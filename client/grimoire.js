@@ -1,3 +1,4 @@
+import { recoverySeconds, remaining } from './combat.js'
 import { fieldMagic } from './elements.js'
 import { spellKeys } from './shortcuts.js'
 import { herbs, master } from './arcana.js'
@@ -42,7 +43,9 @@ export function spellBook(state, button) {
     if (list.length) html += '<h3>' + (known ? 'Deine Sprüche' : 'Bei Alrik lernen') + '</h3>'
     for (const [k, v] of list) {
       const trained = level >= v.level
-      const enough = trained && Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) && p.mp >= v.mana
+      const wait = Math.ceil(remaining(p, k, state.now))
+      const enough =
+        !wait && trained && Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) && p.mp >= v.mana
       const lesson = v.scroll
         ? p.bag[v.scroll]
           ? 'Schriftrolle im Gepäck'
@@ -62,6 +65,9 @@ export function spellBook(state, button) {
         (trained ? 'sys' : 'gold') +
         '">Magie ' +
         v.level +
+        ' · ' +
+        recoverySeconds[k] +
+        ' s Abklingzeit' +
         (known ? '' : ' · ' + lesson) +
         '</small><small>' +
         v.desc +
@@ -72,7 +78,7 @@ export function spellBook(state, button) {
         '</small></div>' +
         (known
           ? '<div class="spell-actions">' +
-            button('Wirken' + spellKeys(p, k), 'cast', k, !enough) +
+            button(wait ? 'Noch ' + wait + ' s' : 'Wirken' + spellKeys(p, k), 'cast', k, !enough) +
             (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '') +
             '</div>'
           : button('Lernen', 'learn', k, !study)) +

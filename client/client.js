@@ -1,3 +1,6 @@
+import { eliteScale } from './combat.js'
+import { layout } from './estate.js'
+import { chapters } from './crown.js'
 import { friendly, cooperation } from './cooperation.js'
 import { speech } from './speech.js'
 import { cameraControls } from './camera.js'
@@ -118,7 +121,7 @@ function cast(spell, field = false) {
 function send(data) {
   if (ready && ws?.readyState === 1) ws.send(JSON.stringify(data))
 }
-function act(key, id) {
+function act(key, id, special) {
   if (!state) return
   const target = state.entities.find((o) => o.id === focus && !o.pet)
   if (!id && [1, 2].includes(key) && friendly(state, focus))
@@ -127,7 +130,7 @@ function act(key, id) {
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable) id = interactable.id
   if (!key && !id && fishing(player)) key = 6
-  send({ op: 'act', key, id })
+  send({ op: 'act', key, id, special })
 }
 function quick(i) {
   if (!state) return
@@ -167,6 +170,7 @@ function connect() {
     if (m.state) {
       if (!ready) {
         log('Willkommen in Eichenwacht!', 'gold')
+        if (!m.me.crown) log('König Aldren braucht Hilfe. Öffne J für den Weg nach Goldhain.', 'gold')
         log(
           'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
@@ -183,6 +187,7 @@ function connect() {
         goal = null
         ready = true
       }
+      player.room = m.me.room
       state = m
       $('#steal').hidden =
         friendly(m, focus) ||
@@ -225,7 +230,7 @@ function connect() {
       ui.conversation(m)
       if (ui.page === 'quests' && m.quest?.speech) speech.speak('npc', m.quest.speech, m.conversation)
     } else if (m.panel) {
-      if (ui.page !== m.panel) ui.open(m.panel, m.shop)
+      if (ui.page !== m.panel || m.panel === 'chronicle') ui.open(m.panel, m.shop)
     } else if (m.fx) effect(m)
   }
 }
@@ -302,6 +307,8 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
+  if (['Comma', 'Period', 'Minus', 'Slash'].includes(e.code))
+    return act(1, undefined, Math.min(2, ['Comma', 'Period', 'Minus', 'Slash'].indexOf(e.code)))
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
@@ -334,6 +341,12 @@ document.addEventListener('focusin', (e) => {
   if (e.target.matches('input,select')) release()
 })
 const verbs = {
+  palace: 'Schloss betreten',
+  tailor: 'Einkleiden',
+  exit: 'Ins Freie',
+  stove: 'Kochen',
+  bed: 'Schlafen',
+  evidence: 'Untersuchen',
   npc: 'Sprechen',
   portal: 'Portal benutzen',
   seal: 'Siegel erwecken',
@@ -352,7 +365,19 @@ const verbs = {
   ),
 }
 function all() {
+  const room = state.me.room
+  if (room)
+    return [
+      ...layout(room)
+        .filter((o) => verbs[o.type])
+        .map((o, i) => ({ ...o, id: o.type === 'bed' ? 'bed' + i : o.type })),
+      ...state.entities.filter((o) => o.id !== player.id),
+    ]
+  const site = chapters[state.me.crown?.stage || 0]?.site
   return [
+    ...localObjects(player, 50)
+      .filter((o) => site && o.title === site)
+      .map((o) => ({ ...o, type: 'evidence' })),
     ...state.loot,
     ...state.homes,
     ...localObjects(player, 50).filter((o) => verbs[o.type] && !state.spent.includes(o.id)),
@@ -368,8 +393,11 @@ function pick(x, y) {
     const t = o.type
     if (dist(o, player) > 38) continue
     let h =
-      species[t]?.height * 0.4 ||
+      (species[t]?.height || (o.elite ? 3 : 0)) * 0.4 * (eliteScale[o.elite] || 1) ||
       {
+        palace: 3.5,
+        tailor: 2.5,
+        evidence: 2.2,
         portal: 1.75,
         tree: 2.52,
         house: 3.3,
@@ -575,6 +603,11 @@ function overlays(arr, now) {
   function tag(id, x, z, h, text, style = '', symbol = '') {
     const pt = view.local(x, z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
+    if (style === 'foe boss' || style === 'foe champion') {
+      pt.x = Math.max(108, Math.min(innerWidth - 108, pt.x))
+      if (pt.y < 210 && pt.x > innerWidth - 310) pt.y = 232
+      if (pt.y < 195 && Math.abs(pt.x - innerWidth / 2) < 207) pt.y = 211
+    }
     if (style === 'foe raider') {
       // Stack nearby labels so the party can still read the attackers' health.
       while (pt.y > 26 && raiders.some((q) => Math.abs(pt.x - q.x) < 151 && Math.abs(pt.y - q.y) < 26))
@@ -606,8 +639,17 @@ function overlays(arr, now) {
         o.x,
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
-        o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
+        o.name + (o.honor ? ' · ' + o.honor : '') + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
         friendly(state, o.id) ? 'deliver' : 'other',
+      )
+    else if (['palace', 'tailor', 'exit', 'evidence'].includes(o.type))
+      tag(
+        o.id,
+        o.x,
+        o.z + (o.type === 'palace' ? 5 : 0),
+        o.type === 'exit' ? 1.5 : o.type === 'palace' ? 5.15 : 4.15,
+        o.title + ' · E',
+        'deliver',
       )
     else if (o.type === 'farm') {
       const siege = state.worldEvent?.kind === 'siege'
@@ -627,7 +669,7 @@ function overlays(arr, now) {
         o.x,
         o.z,
         2.77,
-        (done ? '✓ ' : q ? '? ' : '! ') + o.name + ' · E',
+        (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + ' · E',
         done ? 'deliver' : 'patron',
       )
     } else if (o.type === 'seal' || o.vault)
@@ -643,25 +685,35 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        species[o.type]?.height ||
-          {
-            orc: 2.7,
-            orcChief: 3.58,
-            warden: 3.85,
-            golem: 3.1,
-            skeleton: 2.55,
-            wraith: 2.98,
-            wyrm: 2.78,
-            bat: 2.58,
-          }[o.type] ||
-          1.95,
-        (o.eventId ? '✦ ' : o.level === 1 ? 'Leicht · ' : '') +
-          label[o.type] +
+        o.elite
+          ? (species[o.type].height || 3.35) * eliteScale[o.elite]
+          : species[o.type]?.height ||
+              {
+                orc: 2.7,
+                orcChief: 3.58,
+                warden: 3.85,
+                golem: 3.1,
+                skeleton: 2.55,
+                wraith: 2.98,
+                wyrm: 2.78,
+                bat: 2.58,
+              }[o.type] ||
+              1.95,
+        (o.elite === 'boss'
+          ? '♛ Weltboss · '
+          : o.elite
+            ? '◆ Champion · '
+            : o.eventId
+              ? '✦ '
+              : o.level === 1
+                ? 'Leicht · '
+                : '') +
+          (o.title || label[o.type]) +
           '  ' +
-          o.hp +
+          Math.ceil(o.hp) +
           '/' +
           o.max,
-        o.eventId ? 'foe raider' : 'foe',
+        o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
       )
     else if (
       o.hp &&
@@ -751,14 +803,16 @@ function overlays(arr, now) {
   const msg =
     interactable?.type === 'npc'
       ? 'Mit ' + interactable.name + ' sprechen'
-      : interactable?.type === 'house' && interactable.owner !== player.id
+      : interactable?.type === 'house' && !interactable.key
         ? 'Hausladen'
         : interactable
           ? interactable.type === 'loot' && interactable.eventId
             ? 'Sternensplitter bergen'
             : interactable.type === 'farm' && state.worldEvent?.kind === 'siege'
               ? 'Reparieren · 2 Holz'
-              : interactable.title || verbs[interactable.type]
+              : interactable.type === 'palace'
+                ? 'Schloss betreten'
+                : interactable.title || verbs[interactable.type]
           : fishing(player)
             ? 'Angeln'
             : ''

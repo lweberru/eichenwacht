@@ -55,7 +55,7 @@ test('Banks stop land creatures and building, allow fishing at lakes and sea but
     let shore = { x, z }
     while (bank(shore.x, shore.z) < 1) shore.x -= 0.1
     assert.ok(fishing(shore))
-    const before = p.bag.fish
+    const before = p.bag.fish || 0
     Object.assign(p, shore)
     g.now += 2000
     g.handle(s, { op: 'act', key: 6 })
@@ -65,7 +65,7 @@ test('Banks stop land creatures and building, allow fishing at lakes and sea but
   assert.ok(bank(dock.x, dock.z) < 0 && clear(dock, nearby(dock)) && fishing(dock))
   for (const x of [500, 700]) assert.ok(!fishing({ x, z: 5 }))
 })
-test('Migration retains accounts, edited spawn IDs, inventories, loot and homes and runs only once', () => {
+test('Migration retains accounts, edited spawn IDs, inventories, and loot, discards obsolete homes and runs only once', () => {
   const old = new Game(),
     q = old.create('one', 'Mara')
   Object.assign(q, { x: -10, z: -244 })
@@ -82,8 +82,7 @@ test('Migration retains accounts, edited spawn IDs, inventories, loot and homes 
   assert.ok(!safe(p))
   assert.equal(g.mobs.length, 2)
   assert.equal(item.bag.ore, 22)
-  assert.equal(home.bag.sword, 1)
-  assert.ok(buildable(home, [], [], []))
+  assert.deepEqual(g.db.homes, [])
   for (const o of [p, item]) assert.ok(clear(o, nearby(o, g.db.homes)))
   const snapshot = JSON.stringify(g.db)
   assert.equal(JSON.stringify(new Game(JSON.parse(snapshot)).db), snapshot)

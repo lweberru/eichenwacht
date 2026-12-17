@@ -1,3 +1,4 @@
+import { eliteScale } from './combat.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
 import { warnings } from './hazards.js'
@@ -9,6 +10,7 @@ import { sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import {
+  houseInterior,
   jetty,
   fishingBoat,
   vault,
@@ -316,7 +318,15 @@ export function createView(canvas) {
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
   scene.add(hearth)
+  let interior, roomKey
   function sync(state, p, t) {
+    const key = JSON.stringify(state.me.room)
+    if (key !== roomKey) {
+      if (interior) scene.remove(interior)
+      roomKey = key
+      interior = state.me.room ? houseInterior(state.me.room) : null
+      if (interior) scene.add(interior)
+    }
     showElements(state, p, t)
     showWarnings(state)
     const closest = state.fires.reduce(
@@ -352,7 +362,7 @@ export function createView(canvas) {
           ? 2
           : o.style
       let m = props.get(o.id)
-      if (!m || m.style !== style || m.decor !== o.decor) {
+      if (!m || m.style !== style || m.decor !== o.decor || m.wear !== o.wear || m.size !== o.size) {
         if (m) scene.remove(m)
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
@@ -366,6 +376,8 @@ export function createView(canvas) {
         }
         m.base = m.material
         m.decor = o.decor
+        m.wear = o.wear
+        m.size = o.size
         m.style = style
         props.set(o.id, m)
         scene.add(m)
@@ -401,12 +413,20 @@ export function createView(canvas) {
         m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
       }
-      const inn = o.type === 'farm' || o.type === 'house' || o.type === 'inn',
+      const inn =
+          ['district', 'palace', 'tailor'].includes(o.type) ||
+          o.type === 'farm' ||
+          o.type === 'house' ||
+          o.type === 'inn',
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
-        const r = inn ? 4.6 : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
-        const hidden = dz > -0.3 && dz < (inn ? 9 : tree ? 7 * o.s : 4) && Math.abs(lateral) < r && !cut
+        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
+        const hidden =
+          dz > -0.3 &&
+          dz < (inn ? (o.type === 'palace' ? 17 : 9) : tree ? 7 * o.s : 4) &&
+          Math.abs(lateral) < r &&
+          !cut
         m.material = hidden ? faint : m.base
         if (o === f) {
           aura.visible = gem.visible = !hidden
@@ -422,7 +442,7 @@ export function createView(canvas) {
       }
   }
   function draw(state, p, t, dt, goal, hover, planning) {
-    site.visible = planning && state.buildProblem !== undefined && !depthAt(p)
+    site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
       site.position.set(h.x, 0.09, h.z)
@@ -438,7 +458,7 @@ export function createView(canvas) {
     sun.position.set(x - 24, 36, z + 18)
     sun.target.position.set(x, 0, z)
     const underground = depthAt(p),
-      night = darkness(state.now),
+      night = p.room ? 0 : darkness(state.now),
       lit = burning(state.me, state.now)
     if (underground && !chambers.has(underground)) {
       const v = vault(underground, glow)
@@ -446,7 +466,7 @@ export function createView(canvas) {
       scene.add(v)
     }
     for (const [d, m] of chambers) m.visible = d === underground
-    scene.background.set(underground ? 0x10121f : 0x466635)
+    scene.background.set(p.room ? 0x171422 : underground ? 0x10121f : 0x466635)
     hemisphere.intensity = underground ? 0.44 : 1.76 - night * 1.16
     hemisphere.color.set(underground ? 0x8891c6 : 0xfff9ff)
     hemisphere.color.lerp(new T.Color(0x668cd6), night)
@@ -460,7 +480,7 @@ export function createView(canvas) {
         ? 19
         : night * 10
     torch.position.set(p.x + 0.41, lit ? 3.2 : 3.85, p.z + 0.22)
-    if (!underground) chunksNear(p)
+    if (!underground && !p.room) chunksNear(p)
     sync(state, p, t)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
@@ -480,7 +500,11 @@ export function createView(canvas) {
     if (underground) sun.intensity = 0.34
     else sun.intensity *= 1 - night * 0.89
     sun.color.set(0xffe6be).lerp(new T.Color(0x758ddd), night)
-    selection.material.color.set(state.me.ward > state.now ? 0x79ffff : 0xffdb82)
+    selection.material.color.set(
+      state.me.ward > state.now || state.me.aegis > state.now || state.me.brace > state.now
+        ? 0x79ffff
+        : 0xffdb82,
+    )
     gem.rotation.y = t
     gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
     aura.position.y = gem.position.y
@@ -505,7 +529,7 @@ export function createView(canvas) {
     for (let i = 0; i < dust.length; i++) {
       let m = dust[i],
         wrap = (n, d) => (((n % d) + d) % d) - d * 0.5
-      m.visible = !underground
+      m.visible = !underground && !p.room
       m.material.color.set(snow ? 0xf7ffff : [0xffdb65, 0xffa938, 0xf9efaa][i % 3])
       m.position.set(
         p.x + wrap(i * 239.05 + t * 0.66 - p.x, 40),
@@ -527,7 +551,15 @@ export function createView(canvas) {
           : remote.type
       const attire =
         remote.type === 'player'
-          ? [remote.mount, remote.lit, remote.armorTier, remote.shieldTier, remote.weaponTier].join(':')
+          ? [
+              remote.mount,
+              remote.lit,
+              remote.outfit,
+              JSON.stringify(remote.look),
+              remote.armorTier,
+              remote.shieldTier,
+              remote.weaponTier,
+            ].join(':')
           : ''
       if (
         !m ||
@@ -541,6 +573,31 @@ export function createView(canvas) {
           remote.type === 'player' || remote.type === 'npc'
             ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '', remote)
             : animal(role)
+        if (remote.elite) {
+          const tint = remote.elite === 'boss' ? 0xff6247 : 0xffc054
+          m.scale.multiplyScalar(eliteScale[remote.elite])
+          const colors = new Map()
+          m.traverse((piece) => {
+            if (!piece.material?.isMeshLambertMaterial) return
+            const mat = piece.material
+            if (!colors.has(mat)) {
+              const shaded = mat.clone()
+              shaded.emissive.setHex(tint)
+              shaded.emissiveIntensity = 0.24
+              colors.set(mat, shaded)
+            }
+            piece.material = colors.get(mat)
+          })
+          m.shades = colors
+          const halo = new T.Mesh(
+            new T.RingGeometry(0.88, 0.96, 48),
+            new T.MeshBasicMaterial({ color: tint, side: T.DoubleSide }),
+          )
+          halo.rotation.x = -Math.PI / 2
+          halo.position.y = 0.12
+          m.add(halo)
+          colors.set(halo, halo.material)
+        }
         m.riding = !!remote.mount
         m.attire = attire
         m.weapon = remote.weapon
@@ -591,6 +648,10 @@ export function createView(canvas) {
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {
         scene.remove(m)
+        m.shades?.forEach((mat, part) => {
+          mat.dispose()
+          if (part.isMesh) part.geometry.dispose()
+        })
         actors.delete(k)
       }
     if (t - shadowTime > 0.075) {

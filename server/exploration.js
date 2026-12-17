@@ -5,6 +5,10 @@ import { floorAt, sight } from '../client/depths.js'
 // Send a complete plane on entry, changes and periodically to recover skipped frames.
 export function explore(game, s) {
   const { p } = s
+  if (p.room) {
+    delete s.chart
+    return
+  }
   const chart = chartFor(p)
   const { size, cell, dungeon, zone } = chart
   const radius = Math.floor(visibility(p, game.now))

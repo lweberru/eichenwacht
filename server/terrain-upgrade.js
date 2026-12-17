@@ -1,4 +1,5 @@
 import { towns, portals, dist, safe, clear, nearby, buildable } from '../client/world.js'
+import { species } from '../client/depths.js'
 import { bank } from '../client/land.js'
 
 // Existing worlds own their spawn lists. Never recreate deleted groups, change
@@ -49,4 +50,26 @@ export function upgradeLandscape(db) {
     settled.push(point)
   }
   db.landscapeVersion = 3
+}
+
+// Retain the identity and settings of each spawn shifted by the enlarged city limits.
+export function settle(db) {
+  if (db.settlements) return
+  db.settlements = 1
+  const free = (p) => clear(p, nearby(p, db.homes))
+  for (const o of db.spawns || [])
+    if (o.x < 460 && towns.some((t) => dist(t, o) < t.r + 4)) {
+      const valid = (p) => free(p) && (!species[o.type].dmg || !safe(p))
+      if (!valid(o))
+        moveToLand(
+          o,
+          (p) =>
+            valid(p) &&
+            portals.every((q) => dist(p, q) > 4) &&
+            db.spawns.every((q) => q === o || dist(p, q) > 3),
+        )
+    }
+  for (const o of [...Object.values(db.players), ...db.loot])
+    if (o.x < 460 && towns.some((t) => dist(t, o) < t.r + 4))
+      moveToLand(o, (p) => clear(p, nearby(p, db.homes), 0.32, true))
 }

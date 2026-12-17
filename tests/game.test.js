@@ -2,6 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { objects, dist, river, SAFE } from '../client/world.js'
+import { blueprints } from '../client/estate.js'
+function builder(p) {
+  Object.assign(p.bag, blueprints[0].cost)
+  p.bag.gold += 40
+  Object.assign(p.skills, blueprints[0].skills)
+}
 function setup() {
   const g = new Game(),
     messages = []
@@ -9,6 +15,9 @@ function setup() {
   g.create('second', 'Liora')
   const a = g.login('first', (v) => messages.push(v)),
     b = g.login('second', () => {})
+  // These scenarios use provisioned adventurers. Fresh characters are tested separately.
+  for (const p of [a.p, b.p])
+    Object.assign(p.bag, { gold: 40, potion: 3, fish: 2, resin: 8, herb: 4, dew: 4, shard: 4 })
   function op(s, m) {
     g.now += 5000
     g.handle(s, m)
@@ -86,7 +95,7 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   op(a, { op: 'steal', id: b.p.id })
   assert.equal(b.p.bag.gold, 37)
   assert.equal(a.p.bounty, 10)
-  for (let i = 0; i < 4; i++) act(a, 2, b.p.id)
+  for (let i = 0; i < 6; i++) act(a, 2, b.p.id)
   assert.equal(a.p.bounty, 40)
   assert.ok(b.p.death)
   op(b, { op: 'revive', id: b.p.death.id, choice: 'drop' })
@@ -97,8 +106,8 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(a.p.bag.gold, 80)
   assert.equal(g.db.loot.length, 0)
   b.p.z = SAFE + 1
-  b.p.bag.resin = 4
-  for (let i = 0; i < 4; i++) act(b, 2, a.p.id)
+  b.p.bag.resin = 6
+  for (let i = 0; i < 6; i++) act(b, 2, a.p.id)
   assert.equal(b.p.bag.gold, 40)
   assert.equal(a.p.bounty, 0)
 })
@@ -113,7 +122,7 @@ test('Tame, build and breed, keep the house and its private chest after death an
   assert.equal(fox.hp, 0)
   assert.equal(a.p.pets.length, 2)
   Object.assign(a.p, { x: -25, z: 6.3 })
-  a.p.bag.chest = 1
+  builder(a.p)
   a.p.bag.fish = 3
   op(a, { op: 'build' })
   assert.equal(g.db.homes.length, 1)
@@ -168,7 +177,7 @@ test('Reject invalid prices, spoofed moves, duplicate sessions, malformed names 
 test('Home shops sell listed items but do not grant access to private storage', () => {
   const { g, a, b, op, act, messages } = setup()
   for (const s of [a, b]) Object.assign(s.p, { x: -25, z: 6.3 })
-  b.p.bag.chest = 1
+  builder(b.p)
   op(b, { op: 'build' })
   const shop = g.home(b.p).id
   op(b, { op: 'decor' })
@@ -311,6 +320,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
       m = g.mobs.find((o) => o.type === 'wolf')
     Object.assign(p, { x: 1, z: -25, hp: 30, bag: {} })
     Object.assign(b.p, { x: 2, z: -25, hp: 30 })
+    a.p.team = b.p.team = 'test'
     p.skills.magic = s.level
     if (!p.book.includes(key)) p.book.push(key)
     const cast = () => op(a, { op: 'cast', spell: key, id: s.power ? m.id : undefined })
@@ -474,6 +484,7 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   op(a, { op: 'build' })
   assert.equal(a.p.bag.chest, 1)
   g.db.spawns.pop()
+  builder(a.p)
   assert.equal(g.snapshot(a).buildProblem, '')
   op(a, { op: 'build' })
   assert.equal(g.home(a.p).z, 2)

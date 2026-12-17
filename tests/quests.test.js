@@ -120,12 +120,13 @@ test('Only fresh, server-confirmed work and a real visit count, then the origina
   assert.equal(q.done, 0)
   assert.ok(p.bag.bread >= q.count)
   order('turnIn', q)
-  assert.equal(p.bag.gold, 40)
+  assert.equal(p.bag.gold, 10)
+  p.bag.fish = 1
   send({ op: 'craft', item: 'bread' })
   assert.equal(q.done, 1)
   assert.equal(q.visited, false)
   order('turnIn', q)
-  assert.equal(p.bag.gold, 40)
+  assert.equal(p.bag.gold, 10)
   const site = patrons[0].site
   p.x = site.x + 4
   p.z = site.z
@@ -134,18 +135,18 @@ test('Only fresh, server-confirmed work and a real visit count, then the origina
   const again = fixture(null, structuredClone(g.db))
   const a = again.p
   again.order('turnIn', q)
-  assert.equal(a.bag.gold, 40)
+  assert.equal(a.bag.gold, 10)
   a.x = 0
   a.z = 0
   again.order('turnIn', q, 'nele')
-  assert.equal(a.bag.gold, 40)
+  assert.equal(a.bag.gold, 10)
   a.bag.bread = 0
   again.order('turnIn', q)
-  assert.equal(a.bag.gold, 40)
+  assert.equal(a.bag.gold, 10)
   a.bag.bread = 1
   again.order('turnIn', q)
   again.order('turnIn', q)
-  assert.equal(a.bag.gold, 65)
+  assert.equal(a.bag.gold, 35)
   assert.equal(a.bag.bread, undefined)
   assert.equal(a.bag.rune, 1)
   assert.equal(a.ordersDone, 1)
@@ -207,7 +208,7 @@ test('Unavailable model, invalid proposals, markup, cancellation and logout cann
     order('cancel', q)
     order('turnIn', q)
     assert.deepEqual(p.quests, [])
-    assert.equal(p.bag.gold, 40)
+    assert.equal(p.bag.gold, 10)
   }
   const { g, s, talk, messages } = fixture(async () => proposal)
   talk()

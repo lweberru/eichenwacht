@@ -38,7 +38,11 @@ export class Elements {
     if (!b || b.until <= this.game.now) return
     delete this.blazes[tree.id]
     delete this.game.spent[tree.id]
-    if (b.eventId) this.game.events.contribute(p, b)
+    if (b.eventId) {
+      if (p.name) this.game.events.contribute(p, b)
+      else if (this.game.events.data.active?.id === b.eventId)
+        this.game.events.check(this.game.events.data.active)
+    }
     this.game.note(p, 'Feuer gelöscht · Baum gerettet')
   }
   // A plan has no side effects until spellbook, range, resources and cooldown pass.

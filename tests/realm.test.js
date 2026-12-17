@@ -1,0 +1,526 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { sleep } from '../server/survival.js'
+import { strength } from '../server/frontier.js'
+import { versusPlayer } from '../server/combat.js'
+import { windUp } from '../server/techniques.js'
+import { court, chapters, endings, throne, palace } from '../client/crown.js'
+import { layout, blueprints, furniture, week, extension } from '../client/estate.js'
+import { techniques, thresholds, recoverySeconds } from '../client/combat.js'
+import { outfits, options } from '../client/appearance.js'
+import { armament, slots } from '../client/equipment.js'
+import { houseInterior, model, hero } from '../client/models.js'
+import { depths } from '../client/depths.js'
+import {
+  objects,
+  towns,
+  spells,
+  skills,
+  dist,
+  landmarks,
+  castle,
+  tailors,
+  nearby,
+  clear,
+  move,
+} from '../client/world.js'
+
+function realm(data = { spawns: [] }) {
+  const g = new Game(data)
+  const members = ['Elva', 'Nero', 'Tess'].map((name) => {
+    const messages = []
+    if (!g.db.players[name]) g.create(name, name)
+    const s = g.login(name, (m) => messages.push(m))
+    return {
+      messages,
+      s,
+      p: s.p,
+      op: (op, payload = {}, delta = 1200) => {
+        g.now += delta
+        g.handle(s, { op, ...payload })
+      },
+    }
+  })
+  const [a, b, c] = members
+  return {
+    g,
+    a,
+    b,
+    c,
+    party() {
+      a.op('team', { action: 'create' })
+      a.op('team', { action: 'invite', id: b.p.id })
+      b.op('team', { action: 'accept', id: b.s.invite.id })
+      assert.equal(a.p.team, b.p.team)
+    },
+  }
+}
+function position(p, o, offset = 0) {
+  Object.assign(p, { x: o.x, z: o.z + offset })
+}
+function provision(p) {
+  for (const k of Object.keys(skills)) p.skills[k] = 100
+  Object.assign(p.bag, {
+    wood: 2000,
+    ore: 1200,
+    chest: 75,
+    gold: 9000,
+    core: 20,
+    fish: 2,
+    nettle: 45,
+    herb: 60,
+    rose: 8,
+    sunleaf: 8,
+    shard: 9,
+  })
+}
+function finite(root) {
+  root.updateMatrixWorld(true)
+  root.traverse((m) => {
+    if (m.geometry) assert.ok(m.geometry.attributes.position.array.every(Number.isFinite))
+    assert.ok(m.matrixWorld.elements.every(Number.isFinite))
+  })
+}
+test('A new character has a minimal pack. Tailors enforce stock, distance, ownership and price. Appearance persists.', () => {
+  const { a, g } = realm(),
+    p = a.p
+  assert.deepEqual(p.bag, { gold: 10, herb: 2, torch: 1, potion: 1, resin: 2, bread: 1 })
+  assert.deepEqual(p.clothes, [0])
+  const power = armament(p)
+  const look = { gender: 2, race: 3, skin: 5, hair: 4, cut: 2 }
+  a.op('look', { look, color: 4 })
+  assert.deepEqual(p.look, look)
+  a.op('wear', { item: 7 })
+  assert.equal(p.outfit, 0)
+  p.bag.gold = 200
+  a.op('buyClothes', { item: 2 })
+  assert.equal(p.bag.gold, 200)
+  position(p, tailors[0], 2.2)
+  a.op('buyClothes', { item: 4 })
+  a.op('buyClothes', { item: 2 })
+  a.op('buyClothes', { item: 2 })
+  assert.equal(p.bag.gold, 110)
+  assert.deepEqual(p.clothes, [0, 2])
+  assert.equal(p.outfit, 2)
+  assert.deepEqual(armament(p), power)
+  assert.equal(g.snapshot(a.s).entities.find((q) => q.id === p.id).outfit, 2)
+  const copy = realm(structuredClone(g.db)).a.p
+  assert.deepEqual(copy.look, look)
+  assert.equal(copy.outfit, 2)
+  for (let i = 0; i < outfits.length; i++) {
+    const look = Object.fromEntries(Object.entries(options).map(([k, v]) => [k, i % v.length]))
+    finite(hero('hero', i % 5, 'blade', '', { look, outfit: i }))
+  }
+})
+test('Distinct town sizes, free entrances, palace courtyard and interactive points reachable on foot', () => {
+  assert.deepEqual(
+    towns.map((t) => objects.filter((o) => o.type === 'district' && dist(t, o) < t.r).length),
+    [0, 4, 9, 21, 0],
+  )
+  assert.equal(new Set(towns.map((t) => t.r)).size, 5)
+  for (const o of objects.filter((o) => ['piazza', 'district', 'tailor', 'palace'].includes(o.type)))
+    finite(model(o))
+  for (const o of [
+    ...tailors,
+    castle,
+    ...landmarks.filter((o) => chapters.some((c) => c.site === o.title)),
+  ]) {
+    const t = towns.find((t) => dist(t, o) < t.r + 10)
+    const queue = [{ x: t.x, z: t.z }],
+      seen = new Set(),
+      solids = objects.filter((v) => v.r && dist(t, v) < 50)
+    let found = false
+    for (const p of queue) {
+      if (dist(p, o) < o.r + 2) {
+        found = true
+        break
+      }
+      for (const [x, z] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const q = { x: p.x + x, z: p.z + z },
+          id = q.x + ',' + q.z
+        if (seen.has(id) || dist(q, t) > 44) continue
+        seen.add(id)
+        if (clear(q, solids)) queue.push(q)
+      }
+    }
+    assert.ok(found, o.title)
+  }
+  const p = { x: -140, z: 209 }
+  move(p, 0, -12, nearby(p))
+  assert.ok(dist(p, castle) < castle.r + 1)
+  finite(houseInterior(palace))
+})
+for (const ending of [0, 1])
+  test('Crown story, replay protection, restart and ending ' + endings[ending].title, () => {
+    let { g, a } = realm(),
+      p = a.p
+    const chapter = (stage, choice) => a.op('chapter', { stage, choice })
+    const enter = () => {
+      position(p, throne, 8.35)
+      a.op('act', { key: 0, id: castle.id })
+      assert.equal(p.room?.royal, true)
+      assert.ok(g.snapshot(a.s).entities.find((o) => o.id === 'aldren'))
+    }
+    const visit = (i) => {
+      position(
+        p,
+        court.find((n) => n.id === chapters[i].who),
+        1.85,
+      )
+      chapter(i)
+    }
+    chapter(0)
+    assert.ok(!p.crown)
+    enter()
+    visit(0)
+    chapter(0)
+    assert.equal(p.bag.rune, 3)
+    chapter(2)
+    assert.equal(p.crown.stage, 1)
+    visit(1)
+    a.op('exit')
+    for (let i = 2; i <= 4; i++) {
+      const o = landmarks.find((o) => o.title === chapters[i].site)
+      position(p, o, o.r + 1.35)
+      a.op('act', { key: 0, id: o.id })
+      assert.equal(a.messages.at(-1).panel, 'chronicle')
+      chapter(i)
+      assert.equal(p.crown.stage, i + 1)
+    }
+    assert.equal(p.bag.resin, undefined)
+    enter()
+    visit(5)
+    assert.equal(p.crown.stage, 5)
+    p.bag.ore = 6
+    visit(5)
+    a.op('exit')
+    position(p, depths[0], 5)
+    chapter(6)
+    assert.equal(p.crown.stage, 6)
+    const attack = () =>
+      g.hit(p, { x: 500, z: 5, hp: 3, max: 30, type: 'skeleton', id: 'one', seconds: 35 }, 40)
+    attack()
+    attack()
+    for (const o of objects.filter((o) => o.type === 'seal' && Math.abs(o.x - 500) < 40)) {
+      position(p, o, 1)
+      a.op('act', { key: 0, id: o.id })
+    }
+    chapter(6)
+    assert.equal(p.crown.stage, 6)
+    attack()
+    chapter(6)
+    assert.equal(p.crown.stage, 7)
+    ;({ g, a } = realm(structuredClone(g.db)))
+    p = a.p
+    enter()
+    visit(7)
+    visit(8)
+    assert.equal(p.crown.stage, 8)
+    chapter(8, 3)
+    chapter(8, ending)
+    chapter(8, 1 - ending)
+    assert.deepEqual(p.crown, { stage: 9, ending, kills: 3 })
+    assert.equal(p.honor, endings[ending].title)
+    assert.equal(p.bag.gold, 655)
+    assert.equal(p.bag.core, 3)
+    assert.deepEqual(p.clothes, [0, 7])
+    assert.ok(!p.ordersDone)
+    assert.ok(sleep(g, a.s))
+  })
+test('A single obsolete-house reset, skill and cost gates, expansion, secure storage, furniture and isolation', () => {
+  const { g, a, b, c } = realm({ homes: [{ id: 'old' }], spawns: [] })
+  assert.deepEqual(g.db.homes, [])
+  for (const { p } of [a, b, c]) position(p, { x: -25, z: 6.3 })
+  const p = a.p
+  p.bag = { ...blueprints[0].cost }
+  a.op('build', { item: 0 })
+  assert.equal(g.db.homes.length, 0)
+  Object.assign(p.skills, blueprints[0].skills)
+  p.bag.core--
+  a.op('build', { item: 0 })
+  assert.equal(g.db.homes.length, 0)
+  p.bag.core++
+  a.op('build', { item: 0 })
+  assert.deepEqual(p.bag, {})
+  const h = g.home(p)
+  const enter = (q) => q.op('enter', { item: h.id })
+  enter(b)
+  assert.ok(!b.p.room)
+  a.op('grant', { item: b.p.name })
+  assert.ok(!g.snapshot(c.s).homes[0].key)
+  enter(a)
+  enter(b)
+  assert.ok(b.p.room)
+  assert.equal(g.snapshot(b.s).homes[0].bag, undefined)
+  assert.equal(
+    g.snapshot(c.s).entities.some((v) => v.id === p.id),
+    false,
+  )
+  assert.ok(!sleep(g, b.s))
+  const hp = p.hp
+  g.hurt(p, 50)
+  assert.equal(p.hp, hp)
+  const enemy = { x: h.x, z: h.z, hp: 20, id: 'external', type: 'wolf' }
+  g.mobs.push(enemy)
+  a.op('act', { key: 1, id: enemy.id })
+  a.op('cast', { spell: 'fire', id: enemy.id })
+  assert.equal(enemy.hp, 20)
+  assert.equal(p.mp, 100)
+  provision(p)
+  const cost = extension(2, 0),
+    money = p.bag.gold
+  a.op('expand', { item: 2 })
+  assert.equal(money - p.bag.gold, cost.gold)
+  assert.equal(b.p.room.size, 2)
+  for (const item of Object.keys(furniture)) a.op('furnish', { item })
+  finite(houseInterior(p.room))
+  a.op('cook')
+  assert.equal(p.bag.bread, 2)
+  assert.equal(g.snapshot(a.s).homes[0].free, 1)
+  assert.equal(layout(b.p.room).filter((o) => o.type === 'bed').length, 1)
+  assert.ok(sleep(g, b.s))
+  g.leave(b.s, true)
+  assert.ok(!sleep(g, a.s))
+  const restored = realm(structuredClone(g.db))
+  assert.equal(restored.g.db.homes.length, 1)
+  assert.ok(restored.b.p.room)
+  assert.equal(restored.g.snapshot(restored.a.s).homes[0].free, 1)
+  restored.a.op('revoke', { item: b.p.id })
+  assert.ok(!restored.b.p.room)
+  assert.equal(restored.b.p.x, 0)
+  a.op('revoke', { item: b.p.id })
+  assert.ok(!b.p.room)
+  assert.ok(sleep(g, a.s))
+})
+test('Vacancy counts once per week. An uninhabitable house stays closed until repaired and keeps its chest.', () => {
+  const { g, a } = realm(),
+    p = a.p
+  provision(p)
+  position(p, { x: -25, z: 6.3 })
+  a.op('build', { item: 0 })
+  const h = g.home(p)
+  a.op('stash', { item: 'potion' })
+  g.now += week
+  g.housing.tick()
+  g.housing.tick()
+  assert.equal(h.wear, 1)
+  g.now += week * 3
+  g.housing.tick()
+  assert.equal(h.wear, 4)
+  a.op('enter', { item: h.id })
+  assert.ok(!p.room)
+  const wood = p.bag.wood
+  a.op('repair')
+  assert.equal(wood - p.bag.wood, 32)
+  assert.equal(h.wear, 3)
+  a.op('enter', { item: h.id })
+  assert.ok(p.room)
+  assert.equal(h.bag.potion, 1)
+  const bounds = blueprints[0]
+  move(p, 300, 300, [])
+  assert.ok(Math.abs(p.x - h.center) < bounds.w && p.z < bounds.d)
+})
+test('Every weapon school has three server-validated attacks with costs, shared slot timers and a basic fallback', () => {
+  for (const [weapon, list] of Object.entries(techniques)) {
+    assert.equal(list.length, 3)
+    for (const [special, t] of list.entries()) {
+      const { g, a, b } = realm(),
+        p = a.p
+      position(p, { x: 0, z: -25 })
+      if (slots[weapon]) p.bag[slots[weapon][0]] = 1
+      p.bag.arrow = 5
+      a.op('weapon', { item: weapon })
+      const wolf = { type: 'wolf', x: 0, z: -26, hp: 500, max: 500, id: 'victim', seconds: 10 }
+      const extra = { ...wolf, id: 'extra', x: 1 }
+      g.mobs.push(wolf, extra)
+      const hit = () => a.op('act', { key: 1, id: wolf.id, special })
+      if (thresholds[special]) {
+        p.skills[weapon] = thresholds[special] - 1
+        hit()
+        assert.equal(wolf.hp, 500)
+      }
+      p.skills[weapon] = thresholds[special]
+      const base = armament(p).damage
+      hit()
+      assert.equal(wolf.hp, 500 - Math.round(base * t.factor), t.name)
+      assert.equal(p.sp, 100 - t.sp)
+      assert.equal(p.bag.arrow, weapon !== 'archery' ? 5 : special === 2 ? 2 : 4)
+      assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
+      if (t.effect === 'guard') assert.equal(g.damage(p, 10), 7)
+      if (t.effect === 'snare') assert.ok(wolf.slow > g.now)
+      assert.equal(extra.hp < 500, t.effect === 'sweep')
+      const left = wolf.hp
+      p.weapon = weapon === 'blade' ? 'wrestle' : 'blade'
+      p.skills[p.weapon] = 80
+      hit()
+      assert.equal(wolf.hp, left)
+      a.op('act', { id: wolf.id, key: 1 })
+      assert.ok(wolf.hp < left)
+      assert.equal(b.p.hp, 100)
+    }
+  }
+})
+test('Comparable high-tier physical DPS, bounded PvP strikes and real benefits from specials', () => {
+  const { g, a, b } = realm(),
+    p = a.p
+  provision(p)
+  const melee = []
+  for (const mode of Object.keys(techniques)) {
+    p.weapon = mode
+    if (slots[mode]) p.bag[slots[mode][4]] = 1
+    const { damage, delay } = armament(p)
+    if (['mace', 'fencing', 'blade'].includes(mode)) melee.push((damage * 1000) / delay)
+    const pvp = (versusPlayer(damage, delay) * 1000) / delay
+    assert.ok(pvp >= 31 && pvp <= 38)
+  }
+  assert.ok(Math.max(...melee) / Math.min(...melee) < 1.22)
+  position(p, { x: 0, z: -25 })
+  position(b.p, p, 1)
+  p.weapon = 'blade'
+  a.op('act', { key: 1, id: b.p.id })
+  const light = 100 - b.p.hp
+  a.op('act', { key: 1, id: b.p.id, special: 0 })
+  const heavy = 100 - b.p.hp - light
+  assert.ok(light > 0 && heavy > light && heavy <= Math.ceil(1.55 * light))
+  assert.ok(g.snapshot(b.s).combat > 0)
+})
+test('Team spells exclude strangers and distant allies, require reagents and have independent non-refreshable timers', () => {
+  const { g, a, b, c, party } = realm()
+  party()
+  const p = a.p
+  p.skills.magic = 50
+  p.bag.gold = 180
+  position(
+    p,
+    g.quests.people.find((o) => o.id === 'alrik'),
+  )
+  for (const spell of ['chorus', 'aegis']) a.op('learn', { spell })
+  assert.equal(p.bag.gold, 20)
+  for (const member of [a, b, c]) Object.assign(member.p, { hp: 10, x: 0, z: -32 })
+  position(b.p, p, -19)
+  const cast = (spell) => a.op('cast', { spell })
+  cast('chorus')
+  assert.equal(p.hp, 10)
+  Object.assign(p.bag, { shard: 8, nettle: 3, herb: 10, dew: 3 })
+  cast('chorus')
+  assert.equal(p.hp, 47)
+  assert.equal(b.p.hp, 10)
+  position(b.p, p, -2)
+  cast('aegis')
+  assert.equal(g.damage(b.p, 20), 13)
+  assert.equal(g.damage(c.p, 20), 20)
+  assert.equal(p.aegis, b.p.aegis)
+  assert.equal(p.mp, 30)
+  p.mp = 100
+  cast('chorus')
+  assert.equal(p.mp, 100)
+  assert.equal(p.bag.herb, 7)
+  assert.deepEqual(Object.keys(recoverySeconds).sort(), Object.keys(spells).sort())
+  g.now += 18000
+  cast('chorus')
+  assert.ok(b.p.hp > 10)
+  assert.equal(c.p.hp, 10)
+  cast('aegis')
+  assert.equal(g.damage(b.p, 20), 20)
+  assert.equal(p.mp, 68)
+})
+test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team presence and expiry', () => {
+  const { g, a, b, c, party } = realm({})
+  party()
+  const hunts = g.hunts,
+    data = hunts.data
+  hunts.tick()
+  const minute = 60000
+  assert.ok(data.championAt >= g.now + 3 * minute && data.championAt <= g.now + 6 * minute)
+  assert.ok(data.bossAt >= g.now + 45 * minute && data.bossAt <= g.now + 90 * minute)
+  g.now = data.bossAt
+  g.events.data.enabled = false
+  hunts.tick()
+  assert.ok(!hunts.boss)
+  g.events.data.enabled = true
+  hunts.tick()
+  const boss = hunts.boss
+  assert.ok(boss && boss.max >= 6500)
+  assert.ok(data.bossAt >= g.now + 180 * minute && data.bossAt <= g.now + 300 * minute)
+  assert.ok(boss.strike > strength(boss).strike)
+  assert.equal(hunts.spawn('boss'), undefined)
+  for (let n = 0; n < 4; n++) hunts.spawn('champion')
+  assert.equal(data.roster.length, 4)
+  assert.ok(
+    data.roster
+      .filter((m) => m.elite === 'champion')
+      .every((m) => m.max > strength(m).max && m.strike > strength(m).strike),
+  )
+  assert.ok(c.messages.some((m) => m.worldMessage?.phase === 'start' && m.worldMessage.kind === 'boss'))
+  position(a.p, boss, 1)
+  const hit = () => a.op('act', { key: 1, id: boss.id })
+  hit()
+  assert.equal(a.p.sp, 100)
+  position(b.p, boss, 1)
+  b.s.away = true
+  hit()
+  assert.equal(boss.hp, boss.max)
+  b.s.away = false
+  hit()
+  assert.ok(boss.hp < boss.max)
+  const until = boss.until
+  for (const member of [a, b]) position(member.p, { x: boss.x + 25, z: boss.z })
+  g.tick(0.05, g.now + 100)
+  assert.ok(boss.goal)
+  assert.equal(boss.until, until)
+  const copy = realm(structuredClone(g.db))
+  assert.equal(copy.g.hunts.boss.hp, boss.hp)
+  assert.ok(
+    copy.c.messages.some((m) => m.worldMessage?.kind === 'boss' && m.worldMessage.phase === 'join'),
+  )
+  copy.g.now = until + 1
+  copy.g.hunts.tick()
+  assert.equal(copy.g.hunts.boss, undefined)
+  assert.ok(copy.c.messages.some((m) => m.worldMessage?.phase === 'expired'))
+  position(a.p, boss, 1)
+  position(b.p, boss, 1)
+  g.hit(a.p, boss, boss.max)
+  assert.ok(!g.hunts.boss)
+  assert.equal(g.db.loot.at(-1).bag.core, 3)
+  assert.equal(g.db.loot.at(-1).bag.gold, 900)
+  assert.ok(g.db.loot.at(-1).claim)
+  assert.ok(c.messages.some((m) => m.worldMessage?.phase === 'victory'))
+})
+test('Monster patterns give time to dodge, include frost, fire, roar and alternating elite quakes', () => {
+  for (const [type, tech] of [
+    ['wolf', 'roar'],
+    ['drake', 'ice'],
+    ['dragon', 'fire'],
+    ['golem', 'shock'],
+  ]) {
+    const { g, a, b } = realm(),
+      m = { x: 0, z: -42, hp: 100, max: 500, id: 'foe', type, elite: 'boss' }
+    g.mobs.push(m)
+    position(a.p, m, 1)
+    position(b.p, m, -1)
+    assert.equal(windUp(g, m, a.p, 20), false)
+    assert.ok(windUp(g, m, a.p, 20))
+    const z = g.snapshot(a.s).warnings[0]
+    assert.equal(z.tech, tech)
+    assert.ok(z.delay >= 1400)
+    b.p.x += 7
+    g.now = z.until
+    g.hazards.tick()
+    assert.ok(a.p.hp < 100)
+    assert.equal(b.p.hp, 100)
+    if (tech === 'ice') assert.ok(a.p.slow > g.now)
+    if (tech === 'roar') assert.equal(a.p.sp, 84)
+    g.now = m.techAt
+    assert.ok(windUp(g, m, a.p, 20))
+    assert.equal(g.hazards.zones[0].tech, 'quake')
+    m.hp = 0
+    g.hazards.tick()
+    assert.equal(g.hazards.zones.length, 0)
+  }
+})

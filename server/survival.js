@@ -28,6 +28,8 @@ export function camp(g, s, pay, roll = Math.random) {
 export function sleep(g, s) {
   const { p } = s
   if (p.death) return false
+  if (p.room?.royal) return true
+  if (p.room) return g.housing.sleep(p)
   if (town(p)) return true
   const issue = restProblem(p, g.now)
   if (issue || !atFire(p, g.now)) {

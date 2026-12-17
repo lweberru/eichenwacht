@@ -39,15 +39,15 @@ export function warnings(scene) {
     const d = depthAt(state.me)
     if (d) {
       for (const [x, z] of d.traps) mark(x + d.x, z, 1.52, d.ice ? 0x53cdff : 0xff9a34, null)
-      for (const o of state.warnings || [])
-        mark(
-          o.x,
-          o.z,
-          o.r,
-          o.ice ? 0x00bfff : 0xff391e,
-          Math.max(0.05, 1 - (o.until - state.now) / o.delay),
-        )
     }
+    for (const o of state.warnings || [])
+      mark(
+        o.x,
+        o.z,
+        o.r,
+        o.ice ? 0x00bfff : o.tech === 'roar' ? 0xffc42c : 0xff391e,
+        Math.max(0.05, 1 - (o.until - state.now) / o.delay),
+      )
     for (let i = count; i < groups.length; i++) groups[i].visible = false
   }
 }

@@ -59,11 +59,25 @@ export class Hazards {
     const now = game.now
     const players = game.players
     this.zones = this.zones.filter((z) => {
+      const attacker = z.source ? game.mobs.find((m) => m.id === z.source && m.hp > 0) : null
+      if (z.source && !attacker) return false
       if (z.until > now) return true
+      if (z.tech === 'fire' || z.tech === 'ice') game.elements.plan(z.tech, z)?.(attacker)
       for (const p of players) {
         if (p.death || safe(p) || dist(z, p) > z.r || !sight(z, p)) continue
-        const source = { type: z.boss ? 'warden' : z.ice ? 'frostTrap' : 'fireTrap', x: z.x, z: z.z }
-        game.event(p, z.ice ? 'blizzard' : 'burst', p, game.damage(p, z.damage, true, 0.5))
+        if (attacker && !sight(attacker, p)) continue
+        if (z.tech === 'roar') p.sp = Math.max(0, p.sp - 16)
+        const source = attacker || {
+          type: z.boss ? 'warden' : z.ice ? 'frostTrap' : 'fireTrap',
+          x: z.x,
+          z: z.z,
+        }
+        game.event(
+          p,
+          z.ice ? 'blizzard' : z.tech && z.tech !== 'fire' ? 'splash' : 'burst',
+          p,
+          game.damage(p, z.damage, true, 0.5),
+        )
         if (z.ice) p.slow = now + 1700
         game.hurt(p, z.damage, source, true, 0.5)
       }

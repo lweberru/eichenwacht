@@ -1,0 +1,133 @@
+import { options, fields, outfits, appearance } from './appearance.js'
+import { tailors, dist, town, colors } from './world.js'
+import { hero } from './models.js'
+import * as T from './vendor/three.module.min.js'
+
+export function atelier(p = {}) {
+  const chosen = appearance(p.look)
+  return (
+    '<div class="atelier"><div class="mannequin"></div><div class="cuts">' +
+    Object.entries(options)
+      .map(
+        ([field, list]) =>
+          '<label>' +
+          fields[field] +
+          '<select name="' +
+          field +
+          '">' +
+          list
+            .map(
+              (v, i) =>
+                '<option value="' +
+                i +
+                '" ' +
+                (chosen[field] === i ? 'selected' : '') +
+                '>' +
+                v +
+                '</option>',
+            )
+            .join('') +
+          '</select></label>',
+      )
+      .join('') +
+    '</div></div><div class="swatches">Akzent ' +
+    colors
+      .map(
+        (c, i) =>
+          '<label><input aria-label="' +
+          ['Türkis', 'Violett', 'Zinnober', 'Blau', 'Grün'][i] +
+          '" type="radio" name="color" value="' +
+          i +
+          '" ' +
+          ((p.color || 0) === i ? 'checked' : '') +
+          '><span style="background:' +
+          c +
+          '"></span></label>',
+      )
+      .join('') +
+    '</div>'
+  )
+}
+export function readLook(root) {
+  const look = Object.fromEntries(
+    Object.keys(options).map((field) => [field, +root.querySelector('[name="' + field + '"]').value]),
+  )
+  return { look, color: +root.querySelector('[name=color]:checked').value }
+}
+let renderer
+export function preview(root, outfit = 0) {
+  const holder = root.querySelector('.mannequin')
+  if (!holder) return
+  const { look, color } = readLook(root)
+  draw(look, color, outfit)
+  const canvas = document.createElement('canvas')
+  canvas.width = 300
+  canvas.height = 420
+  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
+  holder.replaceChildren(canvas)
+}
+export function portrait(el, p) {
+  const key = JSON.stringify([p.look, p.color, p.outfit])
+  if (el.dataset.key === key) return
+  el.dataset.key = key
+  draw(p.look, p.color, p.outfit, true)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 172
+  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, 172, 172)
+  el.replaceChildren(canvas)
+}
+function draw(look, color, outfit, close = false) {
+  renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
+  renderer.setSize(300, close ? 300 : 420, false)
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-1.06, 1.06, 1.484, -1.484, 0.05, 12)
+  const key = new T.DirectionalLight(0xffe6c6, 2.1)
+  key.position.set(3, 5, 4)
+  camera.position.set(0, 1.6, 6)
+  camera.lookAt(0, 1.16, 0)
+  if (close) {
+    const h = [1, 1.055, 0.83, 1.09][look?.race || 0]
+    Object.assign(camera, { top: 0.97 * h, bottom: -0.97 * h, left: -0.97 * h, right: 0.97 * h })
+    camera.updateProjectionMatrix()
+    camera.position.set(0, h * 2.2, 6)
+    camera.lookAt(0, h * 1.78, 0)
+  }
+  const body = hero('hero', color, 'wrestle', '', { look, outfit })
+  body.rotation.y = -0.4
+  scene.add(body, key, new T.HemisphereLight(0xfaf6ff, 0xa58986, 1.86))
+  renderer.render(scene, camera)
+}
+export const tailorAt = (p) => tailors.find((o) => dist(o, p) <= o.r + 2.3)
+export function wardrobe(p, button, row) {
+  const shop = tailorAt(p)
+  let html =
+    '<h3>' +
+    (shop?.title || 'Deine Garderobe') +
+    ' · ' +
+    (p.bag.gold || 0) +
+    ' Gold</h3>' +
+    atelier(p) +
+    button('Aussehen speichern', 'look', '', !town(p) && !p.room) +
+    '<p>Ändere deine Merkmale in einem Ort oder im Haus. Kleidung bleibt beim Tod erhalten und verändert keine Kampfwerte.</p>'
+  outfits.forEach((v, i) => {
+    const owned = p.clothes.includes(i)
+    if (!owned && !shop?.stock.includes(i)) return
+    html += row(
+      '',
+      '<i class="dye" style="background:#' + v.cloth.toString(16).padStart(6, '0') + '"></i>' + v.name,
+      button(
+        owned ? (p.outfit === i ? 'Angelegt' : 'Anlegen') : v.price + ' Gold',
+        owned ? 'wear' : 'buyClothes',
+        i,
+        p.outfit === i || (!owned && !(p.bag.gold >= v.price)),
+      ),
+    )
+  })
+  return (
+    html +
+    '<h3>Schneidereien · E</h3>' +
+    tailors
+      .map((o) => '<p>' + o.title + ' · ' + town(o).name + ' (' + o.x + ' / ' + o.z + ')</p>')
+      .join('')
+  )
+}

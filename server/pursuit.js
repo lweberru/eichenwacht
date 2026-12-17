@@ -75,5 +75,5 @@ export function pursue(g, m, dest, q, step, retreat = false) {
     m.z = next.z
     return
   }
-  m.until = 0
+  m.roamUntil = 0
 }

@@ -236,9 +236,9 @@ test('An attack on the farm has three waves. Repair and healing earn the same on
   }
   assert.equal(saved.events.snapshot(), null)
   saved.events.finish('victory')
-  assert.equal(visitor.bag.gold, 40)
+  assert.equal(visitor.bag.gold, 10)
   for (const player of [hero, builder, healer]) {
-    assert.equal(player.bag.gold, 250)
+    assert.equal(player.bag.gold, 220)
     assert.equal(player.bag.rune, 1)
   }
 })
@@ -252,7 +252,7 @@ test('Ignoring a raid costs the harvest, no surviving attackers or rewards', () 
   assert.equal(e.integrity, 0)
   assert.equal(g.events.snapshot(), null)
   assert.equal(g.mobs.length, 0)
-  assert.equal(p.bag.gold, 40)
+  assert.equal(p.bag.gold, 10)
 })
 test('Arsonists light real trees. Dousing saves the last tree and unlocks the next wave', () => {
   const { g, p, s } = setup()
@@ -291,7 +291,7 @@ test('Three burned trees defeat the defenders and stay unavailable for the norma
   }
   assert.equal(g.events.snapshot(), null)
   assert.equal(g.mobs.length, 0)
-  assert.equal(p.bag.gold, 40)
+  assert.equal(p.bag.gold, 10)
 })
 test('Only a permitted tactic can affect a pending wave. No player names, invalid or late commands reach the simulation', async () => {
   const command = commandModel(

@@ -1,0 +1,253 @@
+import { throne } from '../client/crown.js'
+import { randomUUID } from 'node:crypto'
+import { blueprints, furniture, week, extension, layout, repairCost } from '../client/estate.js'
+import { dist, plot, clear, nearby, skills } from '../client/world.js'
+import { rank, train } from '../client/progression.js'
+import { combatTime } from '../client/survival.js'
+
+const access = (p, h) => h && (p.id === h.owner || h.guests.includes(p.id))
+const near = (p, h) => h && (p.room ? p.room.id === h.id : dist(p, h) <= h.r + 2.35)
+const roomData = (h) => ({
+  id: h.id,
+  x: h.center,
+  size: h.size,
+  items: { ...h.items },
+  name: blueprints[h.size].name,
+})
+const capacity = (h) => Math.min(h.items.bed || 0, blueprints[h.size].beds)
+const change = (g, p, message) => {
+  const s = g.online.get(p.id)
+  if (!s) return
+  Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
+  s.send({ reset: true, log: message, tone: 'gold' })
+}
+export class Housing {
+  constructor(game) {
+    this.g = game
+    for (const [i, h] of game.db.homes.entries()) {
+      h.center = 2200 + 100 * i
+      h.size ??= 0
+      h.items ??= {}
+      h.guests ??= []
+      h.sleepers ??= []
+      h.visited ??= game.now
+      h.wear ??= 0
+      this.age(h)
+    }
+    for (const p of Object.values(game.db.players)) if (p.room) this.restore(p)
+  }
+  find(id) {
+    return this.g.db.homes.find((h) => h.id === id)
+  }
+  age(h) {
+    const elapsed = Math.floor((this.g.now - h.visited) / week)
+    if (elapsed > 0) {
+      h.wear = Math.min(4, h.wear + elapsed)
+      h.visited += elapsed * week
+      if (h.wear === 4) {
+        for (const p of Object.values(this.g.db.players)) if (p.room?.id === h.id) this.leave(p, h, true)
+      }
+    }
+  }
+  tick() {
+    for (const h of this.g.db.homes) {
+      if ([...this.g.online.values()].some((s) => !s.away && s.p.room?.id === h.id))
+        h.visited = this.g.now
+      this.age(h)
+    }
+  }
+  restore(p) {
+    if (p.room.royal) return
+    const h = this.find(p.room.id)
+    if (!access(p, h) || h.wear >= 4) return this.leave(p, h, true)
+    p.room = roomData(h)
+    const { w, d } = blueprints[h.size]
+    if (Math.abs(p.x - h.center) > w || Math.abs(p.z) > d) Object.assign(p, { x: h.center, z: 1 })
+  }
+  wake(p) {
+    this.restore(p)
+    const h = this.find(p.room?.id)
+    if (h) h.sleepers = h.sleepers.filter((id) => id !== p.id)
+  }
+  leave(p, h, evict = false) {
+    if (p.room?.royal) {
+      delete p.room
+      Object.assign(p, { x: throne.x, z: throne.z + throne.r + 1 })
+      change(this.g, p, 'Schlosshof · Goldhain')
+      return
+    }
+    delete p.room
+    if (h) h.sleepers = h.sleepers.filter((id) => id !== p.id)
+    const obstacles = h ? nearby(h, this.g.db.homes) : []
+    const exit =
+      h &&
+      !evict &&
+      Array.from({ length: 24 }, (_, i) => ({
+        x: h.x + Math.sin(i * 0.262) * (h.r + 0.9),
+        z: h.z + Math.cos(i * 0.262) * (h.r + 0.9),
+      })).find((q) => clear(q, obstacles))
+    Object.assign(p, exit || { x: 0, z: 0 })
+    change(this.g, p, exit ? 'Zurück im Freien.' : 'Haus geschlossen. Du bist in Lichtfurt.')
+  }
+  sleep(p) {
+    const h = this.find(p.room.id)
+    if (!access(p, h) || h.wear === 4) return false
+    if (!h.items.stove || capacity(h) <= h.sleepers.length) {
+      this.g.note(p, 'Ein Ofen und ein freies Bett sind nötig.', 'bad')
+      return false
+    }
+    h.sleepers.push(p.id)
+    h.visited = this.g.now
+    return true
+  }
+  describe(p, h) {
+    const { id, owner, x, z, r, type, style, decor, size, wear } = h
+    const info = { id, owner, x, z, r, type, style, decor, size, wear, key: !!access(p, h) }
+    if (!info.key) return info
+    Object.assign(info, {
+      items: h.items,
+      free: capacity(h) - h.sleepers.length,
+      holder: this.g.teams.characters.get(owner)?.name,
+    })
+    if (owner === p.id) {
+      info.bag = h.bag
+      info.guests = h.guests.map((id) => ({
+        id,
+        name: this.g.teams.characters.get(id)?.name,
+        sleeping: h.sleepers.includes(id),
+      }))
+    }
+    return info
+  }
+  handle(s, m, pay) {
+    const { p } = s,
+      g = this.g,
+      home = g.home(p),
+      fail = (text) => g.note(p, text, 'bad')
+    const inside = this.find(p.room?.id)
+    if (p.room?.royal && (m.op === 'exit' || m.op === 'act')) {
+      if (m.op === 'exit' || (m.key === 0 && p.z >= 4)) return this.leave(p)
+      return g.note(p, 'Gehe zum Thron oder sprich mit dem Hofstaat.')
+    }
+    if (m.op === 'act' && inside) {
+      if (m.key !== 0) return fail('Im Haus ruht der Kampf.')
+      const entry = layout(p.room).find((o) => o.type === m.id || (!m.id && dist(o, p) < 2))
+      if (entry?.type === 'exit' && dist(entry, p) < 3) return this.leave(p, inside)
+      return s.send({ panel: 'home' })
+    }
+    if (m.op === 'exit' && inside) return this.leave(p, inside)
+    if (m.op === 'enter' && !inside) {
+      const h = this.find(m.item)
+      if (!near(p, h) || !access(p, h)) return fail('Gültiger Hausschlüssel und Nähe zur Tür nötig.')
+      if (combatTime(p, g.now)) return fail('Erst nach dem Kampf eintreten.')
+      if (h.wear >= 4) return fail('Lass das Haus vor dem Betreten reparieren.')
+      h.visited = g.now
+      Object.assign(p, {
+        room: roomData(h),
+        x: h.center,
+        z: blueprints[h.size].d - 2,
+        a: Math.PI,
+        mount: null,
+        hidden: 0,
+      })
+      return change(g, p, 'Willkommen · ' + p.room.name + ' · H für Einrichtung, Schlaf und Ausgang')
+    }
+    if (m.op === 'cook' && inside) {
+      if (!inside.items.stove || !pay(p, { fish: 1, wood: 1 }))
+        return fail('Du brauchst Ofen, Fisch und Holz.')
+      p.bag.bread = (p.bag.bread || 0) + 2
+      train(p, 'cooking')
+      return g.note(p, 'Zwei Fischbrote gebacken.')
+    }
+    if (m.op === 'build' || m.op === 'expand') {
+      const expand = m.op === 'expand',
+        size = Number(m.item ?? 0)
+      if (!Number.isInteger(size) || !blueprints[size]) return fail('Ungültiger Bauplan.')
+      if (combatTime(p, g.now)) return fail('Erst nach dem Kampf bauen.')
+      if (expand ? !near(p, home) || size <= home.size : !!home || !!inside)
+        return fail('Prüfe Standort und Hausgröße.')
+      const problem = expand ? '' : g.buildProblem(plot(p))
+      if (problem) return fail(problem)
+      for (const [k, n] of Object.entries(blueprints[size].skills))
+        if (rank(p, k) < n) return fail(skills[k] + ' ' + n + ' benötigt.')
+      if (!pay(p, extension(size, home?.size)))
+        return fail('Es fehlt Baumaterial. Prüfe den Bauplan unter H.')
+      if (!expand)
+        g.db.homes.push({
+          id: randomUUID(),
+          owner: p.id,
+          ...plot(p),
+          bag: {},
+          type: 'house',
+          style: 0,
+          decor: 0,
+          center: 2200 + g.db.homes.length * 100,
+          size,
+          items: {},
+          guests: [],
+          sleepers: [],
+          wear: 0,
+          visited: g.now,
+        })
+      else {
+        home.size = size
+        this.refresh(home)
+      }
+      train(p, 'craft')
+      return g.note(p, blueprints[size].name + ' fertig · Dein persönlicher Schlüssel liegt unter H.')
+    }
+    if (!near(p, home)) return fail('Besuche dein eigenes Haus.')
+    if (m.op === 'repair') {
+      if (!home.wear) return fail('Das Haus ist intakt.')
+      if (!pay(p, repairCost)) return fail('32 Holz und 12 Erz pro Reparatur nötig.')
+      home.wear--
+      home.visited = g.now
+      train(p, 'craft')
+      return g.note(p, 'Eine Schadensstufe repariert.')
+    }
+    if (m.op === 'grant' || m.op === 'revoke') {
+      const grant = m.op === 'grant'
+      if (typeof m.item !== 'string') return
+      const friend = grant
+        ? [...g.teams.characters.values()].find(
+            (q) => q.name.toLowerCase() === m.item.trim().toLowerCase(),
+          )
+        : g.teams.characters.get(m.item)
+      if (!friend || friend === p || home.guests.includes(friend.id) === grant)
+        return fail('Prüfe den Namen und das aktuelle Schlüsselverzeichnis.')
+      if (grant) {
+        if (home.guests.length >= 20) return fail('Alle 20 Gastschlüssel sind vergeben.')
+        home.guests.push(friend.id)
+      } else {
+        home.guests = home.guests.filter((id) => id !== friend.id)
+        if (friend.room?.id === home.id) this.leave(friend, home, true)
+      }
+      g.note(
+        friend,
+        p.name +
+          (grant
+            ? ' hat dir einen Hausschlüssel gegeben. Siehe H.'
+            : ' hat deinen Gastschlüssel eingezogen.'),
+      )
+      return g.note(p, grant ? 'Gastschlüssel vergeben.' : 'Gastschlüssel eingezogen.')
+    }
+    if (m.op === 'furnish') {
+      const k = m.item
+      if (!inside || inside !== home || typeof k !== 'string' || !Object.hasOwn(furniture, k))
+        return fail('Richte dein Haus von innen ein.')
+      if ((home.items[k] || 0) >= (k === 'bed' ? blueprints[home.size].beds : 1))
+        return fail('Dafür ist kein Platz mehr frei.')
+      if (!pay(p, furniture[k].cost)) return fail('Für dieses Möbel fehlen Materialien.')
+      home.items[k] = (home.items[k] || 0) + 1
+      this.refresh(home)
+      train(p, 'craft')
+      return g.note(p, furniture[k].name + ' eingerichtet.')
+    }
+  }
+  refresh(h) {
+    for (const p of Object.values(this.g.db.players))
+      if (p.room?.id === h.id) {
+        Object.assign(p, { room: roomData(h), x: h.center, z: 1 })
+      }
+  }
+}

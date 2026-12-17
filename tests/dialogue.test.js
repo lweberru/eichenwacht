@@ -1,3 +1,4 @@
+import { palace } from '../client/crown.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -37,10 +38,10 @@ test('Each town has at least two walking contacts and a reachable merchant with 
     prompts.push(messages)
     return 'Guten Tag.'
   })
-  assert.equal(residents.length, 16)
+  assert.equal(residents.length, 19)
   assert.deepEqual(Object.keys(lore).sort(), residents.map((r) => r.id).sort())
   for (const k of ['past', 'bond', 'aim', 'voice', 'everyday', 'question', 'greeting'])
-    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, 16)
+    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, 19)
   for (const t of towns) {
     assert.equal(patrons.filter((n) => n.city === t.name).length, t.name === 'Lichtfurt' ? 3 : 2)
     assert.equal(traders.filter((n) => n.city === t.name).length, 1)
@@ -48,13 +49,16 @@ test('Each town has at least two walking contacts and a reachable merchant with 
   for (const n of residents) {
     const location = n.market || n
     Object.assign(p, { x: location.x, z: location.z + (n.market ? 3 : 0) })
-    assert.ok(
-      dist(
-        p,
-        towns.find((t) => t.name === n.city),
-      ) < 15,
-    )
-    assert.ok(clear(p, nearby(p)), n.name)
+    if (n.court) p.room = palace
+    else {
+      assert.ok(
+        dist(
+          p,
+          towns.find((t) => t.name === n.city),
+        ) < 15,
+      )
+      assert.ok(clear(p, nearby(p)), n.name)
+    }
     const m = tell('open', undefined, n.id)
     assert.ok(m.opened && m.enabled)
     assert.equal(m.greeting, lore[n.id].greeting)
@@ -83,8 +87,8 @@ test('Each town has at least two walking contacts and a reachable merchant with 
       if (o.geometry) assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))
     })
   }
-  assert.equal(prompts.length, 16)
-  assert.equal(Object.keys(g.db.dialogues[p.id]).length, 16)
+  assert.equal(prompts.length, 19)
+  assert.equal(Object.keys(g.db.dialogues[p.id]).length, 19)
 })
 
 test('Model receives only this conversation, the current game context and no login, credentials or character name', async () => {

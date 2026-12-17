@@ -159,7 +159,7 @@ export function iceAt(p, ice) {
     }
   return last
 }
-export const swimming = (p, ice) => wet(p) && !bridge(p) && !iceAt(p, ice)
+export const swimming = (p, ice) => p.x < 2000 && wet(p) && !bridge(p) && !iceAt(p, ice)
 export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   const { x, z } = p

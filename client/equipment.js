@@ -71,7 +71,12 @@ export function armament(p, now = 0) {
     armor,
     shield,
     name: weapon?.name || weapons[mode].name,
-    damage: (weapon?.damage || weapons[mode].d) + bonus + (p.might > now ? 8 : 0),
+    damage:
+      (weapon?.damage || weapons[mode].d) +
+      Math.round(
+        bonus * { blade: 0.74, mace: 1.26, fencing: 0.43, archery: 0.93, wrestle: 0.78 }[mode],
+      ) +
+      (p.might > now ? 8 : 0),
     delay: Math.round(
       weapons[mode].delay *
         (1 - (p.stats.dex - 25) * 0.002 - rank(p, mode) * 0.001 - (weapon?.tier || 0) * 0.02),

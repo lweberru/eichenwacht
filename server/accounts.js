@@ -83,6 +83,8 @@ export function accounts({ game, file, save }) {
             id: p.id,
             name: p.name,
             color: p.color || 0,
+            look: p.look,
+            outfit: p.outfit,
             zone: zone(p),
             hp: Math.ceil(p.hp),
             gold: (p.death?.bag || p.bag).gold || 0,
@@ -340,7 +342,12 @@ export function accounts({ game, file, save }) {
               return fail('Figurenname mit 3–18 Zeichen wählen.')
             if (Object.values(db.players).some((p) => p.name.toLowerCase() === name.toLowerCase()))
               return fail('Figurenname bereits vergeben.')
-            game.create(k, name, Number.isInteger(m.color) && m.color >= 0 && m.color < 5 ? m.color : 0)
+            game.create(
+              k,
+              name,
+              Number.isInteger(m.color) && m.color >= 0 && m.color < 5 ? m.color : 0,
+              m.look,
+            )
           }
           a.chars.push(k)
           save()

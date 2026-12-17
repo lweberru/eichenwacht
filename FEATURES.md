@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.11.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.12.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -18,7 +18,7 @@
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
-| Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
+| Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
 | Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
@@ -28,7 +28,7 @@
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
-| Oberfläche | 720 × 720 m, rund 28-mal so viel Fläche wie in 0.1, fünf geschützte Städte mit Markt und Brunnen, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
+| Oberfläche | 720 × 720 m, rund 28-mal so viel Fläche wie in 0.1, fünf geschützte Orte vom Dorf bis zur Königsstadt, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
 | Landschaft | 20 geschwungene Wege, acht Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
@@ -41,14 +41,21 @@
 | Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilzähler und direktem Schuss per Klick, Fäuste, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
 | Ausrüstung | Je fünf Güten für Klinge, Bogen, Rapier, Streitkolben, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
-| Magie | Zwölf Zauber mit 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit drei Goldlektionen und sieben Schriftrollenlektionen | B, E |
+| Magie | 14 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit fünf Goldlektionen und sieben Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
+| Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
+| Hauptgeschichte | Die achte Glocke mit neun festen Kapiteln, drei Spurensuchen, einer Dungeonprüfung, zwei Enden, Titel und Kronenornat. Eigener Fortschritt je Figur, unabhängig von KI und Nebenaufträgen | J, E |
+| Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
+| Waffenangriffe | 15 Manöver für fünf Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Rang, Ausdauer, Abklingzeit und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
+| Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
+| Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und zweite Bossphase | Wildnis, M |
+| Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, Möbel, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 39 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Reitanimation, Galopp, automatisches Absteigen | 7, H, K, V |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
-| Gespräche | 16 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 16 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
-| Aufträge | Elf umhergehende Auftraggeber in fünf Städten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
+| Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
+| Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
 | HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
@@ -64,7 +71,9 @@
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
-| Weltereignisse | Eine Begegnung gleichzeitig. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
+| Weltereignisse | Eine reguläre Begegnung gleichzeitig, dazu seltene Champions und ein Weltboss. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
+| Eigenheime | Feste Stellplätze für Möbel. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
+| Balance | Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
@@ -88,10 +97,14 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
 - [ ] Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
-- [ ] Begehbare Spielerhäuser, mehr Charakteranpassung und weitere ruhige Musik je Landschaft.
+- [ ] Freies Platzieren von Möbeln, zusätzliche Schlossräume und weitere ruhige Musik je Landschaft.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.12.0** besteht 97 automatisierte Tests mit Handbuchprüfung und Netzwerkspiel. Die elf neuen Tests decken unter anderem beide Enden inklusive Neustart, erreichbare Ortsziele, Kleidung, Schlüsselentzug, Betten, Verfall, die 15 Manöver, Teamzauber, Angriffsmuster und seltene Gegner ab.
+- In einer eigenen Testwelt in Chromium und WebKit mit simuliertem Touch geprüft wurden Figurenerstellung, Kleiderkauf, Schloss, erste Kapitel, Hausbau und Einrichtung, Spezialangriff, Zauberbuch und Journal. Der Browsertest verwendet vorbereitete Figuren und Positionen. Ein physisches iPad und Langzeitsitzungen mit fünf Menschen wurden nicht getestet.
+- Ein Probelauf mit einer Kopie der bestehenden Welt ergab sechs versetzte Spawnpunkte von 836. Konten, vier Figurenpositionen, Erkundungskarten, Beute und Handel blieben erhalten. Ein altes Haus mit leerem Lager entfällt.
 
 - **0.11.0** hat 86 automatisierte Tests bestanden. Neu geprüft sind die fünfte und sechste Teamposition bei offenen Einladungen, die Lagersperre bei Verfolgung und Heilung, alle sechs Kampfstücke, Feuer, Eis, Nachwachsen, beide Verteidigungsziele, Wellen, Verlust, Hilfe und Auszahlung über einen Neustart sowie die Prüfung von Modellantworten.
 - Chromium und WebKit mit simuliertem Touch haben in einer getrennten Testwelt einen Baum angezündet, mit Frost gelöscht, Wasser gefroren und am Sonnenhof die Scheune repariert. Während des Angriffs fehlte im Lagermenü wie vorgesehen die Aktion zum Feuermachen. Chromium prüfte auch Umschalt + 2, Abbrechen und den Lauf auf Eis. Der Browser hat alle sechs Stücke mit Web Audio gerendert. Ein physisches iPad und das Balancing mit großen Gruppen wurden nicht geprüft.
@@ -119,6 +132,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.12.0** erweitert die Orte bis zur Königsstadt Goldhain und führt die Hauptgeschichte, drei Hofrollen, private Wohnräume, Gastschlüssel, Kleidung, Manöver, Teamzauber, Champions und Weltbosse ein.
 
 - **0.11.0** bringt Kampfstatus und regionale Kampfmusik, zwei Verteidigungsereignisse, längere Fristen, taktische Angreifer, brennende Bäume und überquerbares Eis.
 - **0.10.0** ergänzt fünf Dungeon-Ebenen in zwei Verliesen, Teams, Todeswahl, Sprachausgabe, Rangliste, Feuermachen und Rasten. Der Stand erweitert die dauerhafte Erkundung und ändert Übung, Ressourcen, Baumfall, Vollbild und Kamera.

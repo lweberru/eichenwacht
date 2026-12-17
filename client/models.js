@@ -1,5 +1,7 @@
 import { camps } from './frontier.js'
 import { herbs } from './arcana.js'
+import { outfits, skins, hairs } from './appearance.js'
+import { blueprints, layout } from './estate.js'
 import { horse } from './horse.js'
 import { qualities } from './equipment.js'
 import { creature } from './creatures.js'
@@ -476,15 +478,15 @@ function stall() {
   crate(-2.69, 0.84, 0.59, 0.65)
   barrel(2.53, -0.42)
 }
-function flowers(x, z, c, n) {
+function flowers(x, z, c, n, y = 0) {
   for (let i = 0; i < n; i++) {
     let a = rnd() * TAU,
       r = rnd() * 0.49
     const h = 0.22 + rnd() * 0.4,
       X = x + sin(a) * r,
       Z = z + cos(a) * r
-    beam(0x366625, X, 0, Z, X + 0.06, h, Z, 0.035)
-    lump(c, X + 0.06, h, Z, 0.108, 0.103, 0.106)
+    beam(0x366625, X, y, Z, X + 0.06, y + h, Z, 0.035)
+    lump(c, X + 0.06, y + h, Z, 0.108, 0.103, 0.106)
   }
 }
 export function model(o) {
@@ -497,7 +499,7 @@ export function model(o) {
       { bog: 8, orchard: 2 + (id % 2), steppe: 3, frost: 7 }[biome(o.x, o.z)] ??
       (o.z < -22 || o.x < -24 ? 6 : id % 6)
   }
-  let m = cached(t + kind + '-' + (o.decor || 0), () => {
+  let m = cached(t + kind + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
     switch (t) {
       case 'peak':
         mountain(kind)
@@ -561,8 +563,44 @@ export function model(o) {
       case 'tree':
         tree(kind)
         break
+      case 'piazza':
+        square(kind)
+        break
+      case 'palace':
+        palaceFront()
+        break
+      case 'district':
+        townBuilding(kind)
+        break
+      case 'tailor': {
+        const silk = [0x903d7f, 0x245593, 0xae481a][kind]
+        box(timber, 0, 0.43, 0, 3.3, 0.86, 1.58)
+        for (let i = -6; i <= 6; i++) {
+          const shade = i % 2 ? silk : linen
+          box(shade, i * 0.272, 2.64, 0, 0.28, 0.14, 2.7, 0.19)
+          box(shade, i * 0.272, 2.28, 1.3, 0.28, 0.34, 0.11)
+          lump(shade, i * 0.272, 2.1, 1.3, 0.14, 0.12, 0.065)
+        }
+        for (const j of [-1, 1]) {
+          cyl(oak, 1.51 * j, 1.36, -0.57, 0.087, 2.79)
+          lump(gold, 1.51 * j, 2.96, -0.57, 0.129)
+          box(gold, 0, 0.83 * j + 0.87, 0.82, 3.3, 0.08, 0.07)
+        }
+        box(silk, 0, 0.48, 0.84, 3.34, 0.88, 0.1)
+        for (let i = 0; i < 5; i++) {
+          const tint = [0x0a8c94, 0xeba635, 0xcc5258, 0x564987, 0x328068][i]
+          cyl(tint, -1.26 + i * 0.29, 1.39, 0.09, 0.18, 1.02 + i * 0.08, 1, 9, 0.22)
+          box(tint, 0.73, 0.92 + i * 0.125, 0.56, 1.19, 0.13, 0.69)
+        }
+        for (const j of [-1, 1]) box(linen, 0, 0.41, 0.92, 0.07, 0.69, 0.08, 0, 0, j * 0.57)
+        break
+      }
       case 'inn':
       case 'house':
+        if (o.wear)
+          for (let i = 0; i < o.wear; i++)
+            box(0x453123, 0, 0.59 + i * 0.48, 3.15, 2.4, 0.24, 0.14, 0, 0, i % 2 ? -0.3 : 0.3)
+
         building(kind)
         if (o.decor === 1) {
           for (let j of [-1, 1]) {
@@ -753,6 +791,7 @@ export function model(o) {
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
   m.scale.setScalar(o.s || 1)
+  if (t === 'house') m.scale.y *= 1 + (o.size || 0) * 0.14
   return m
 }
 export function crystal() {
@@ -842,6 +881,7 @@ export function meadow(X, Z, lite = false) {
       d = road(x, z),
       b = bank(x, z)
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
+    if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
     if (camps.some((c) => Math.hypot(c.x - x, c.z - z) < 9)) continue
     if (b < -0.46) {
@@ -1030,6 +1070,9 @@ const costumes = {
   oda: [0x231e21, 'kerchief', 0x912642],
   tamo: [0xc7b99b, 'cap', 0x5e4129],
   pera: [0x462617, 'wreath', 0xe77928],
+  aldren: [0xe6e1d7, 'king', 0x9e2736],
+  siva: [0x462024, 'kerchief', 0x7f4f8d],
+  ruen: [0x412c22, 'helmet', 0x294375],
   vale: [0x28212c, 'brim', 0x694376],
 }
 const tierColor = (tier, fallback) => (tier ? parseInt(qualities[tier].color.slice(1), 16) : fallback)
@@ -1044,13 +1087,34 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   if (rider) root.add(rider)
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
-  const [hair, hat, fabric] = costumes[persona] || [npc ? 0x732f1d : 0x522611]
+  const look = kit.look,
+    skin = skins[look?.skin] ?? 0xd88950
+  const outfit = kit.outfit ?? 1
+  const [hair, hat, fabric] = costumes[persona] || [npc ? 0x732f1d : (hairs[look?.hair] ?? 0x522611)]
+  const dressKey = npc ? 'npc' : outfit + '-' + (look?.gender || 0)
+  if (look) {
+    const heights = [1, 1.055, 0.83, 1.09],
+      widths = [1, 0.94, 1.11, 1.13]
+    const w = widths[look.race] * [1, 0.9, 0.95][look.gender]
+    body.scale.set(w, heights[look.race], w)
+  }
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
-  const coat = npc ? 0xe1b354 : variant === 'armor' ? tierColor(armorTier, 0x687889) : 0x40343a
+  const coat = npc
+    ? 0xe1b354
+    : variant === 'armor'
+      ? tierColor(armorTier, 0x687889)
+      : outfits[outfit].cloth
   const parts = []
   let hand, quiver
   const bow = !npc && weapon === 'archery'
-  part(body, 0, 0, 0, variant + tint + 'torso' + (armorTier || 0), () => {
+  part(body, 0, 0, 0, variant + tint + 'torso' + (armorTier || 0) + dressKey, () => {
+    if (!npc && outfit >= 3) {
+      cyl(coat, 0, 0.69, 0, 0.51, 0.89, 0.73, 10)
+      for (const y of [0.29, 0.37]) cyl(outfit === 6 ? gold : accent, 0, y, 0, 0.52, 0.056, 0.97, 10)
+      if (outfit === 4) for (let i = 0; i < 3; i++) cyl(linen, 0, 1.25 + i * 0.115, 0, 0.354, 0.058, 1)
+      if (outfit === 5 || outfit === 6)
+        for (const j of [-1, 1]) box(gold, 0.22 * j, 0.69, 0.412, 0.066, 0.77, 0.048, 0, 0, j * 0.23)
+    }
     // fitted tunic, belts, cloak, scarf
     cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
     cyl(accent, 0, 0.846, 0, 0.428, 0.33, 0.79, 9)
@@ -1088,7 +1152,28 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         box(linen, 0.249, 0.741 + i * 0.08, i * 0.094, 0.118, 0.181, 0.036, 0, 0, -0.43)
       }
     })
-  const head = part(body, 0, 1.995, 0.025, variant + 'head' + persona, () => {
+  if (!npc) cloak.visible = outfit !== 0
+  const head = part(body, 0, 1.995, 0.025, variant + 'head' + persona + JSON.stringify(look), () => {
+    if (!npc && look) {
+      for (const j of [-1, 1]) {
+        if (look.race === 1) cyl(skin, j * 0.405, 0.08, 0, 0.09, 0.38, 0.04, 5, 0, 0, -j * 1.03)
+        if (look.race === 3) cyl(linen, j * 0.126, -0.148, 0.322, 0.046, 0.16, 0.09, 5)
+        if (look.gender === 1) lump(gold, j * 0.329, -0.116, 0.08, 0.044, 0.069, 0.042)
+        if (look.cut === 2) lump(hair, j * 0.29, -0.169, -0.174, 0.158, 0.51, 0.256)
+      }
+      if (look.cut === 1)
+        for (let i = 0; i < 5; i++)
+          lump(
+            hair,
+            0.04 * sin(i * 3),
+            0.12 - i * 0.14,
+            -0.38 - i * 0.038,
+            0.17 - i * 0.014,
+            0.17,
+            0.169,
+          )
+      if (look.race === 2) cyl(gold, 0, 0.188, 0, 0.4, 0.063, 1)
+    }
     lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
     for (let j of [-1, 1]) {
       lump(skin, j * 0.303, 0, 0, 0.082, 0.141, 0.07)
@@ -1099,7 +1184,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     lump(hair, 0, 0.211, -0.074, 0.391, 0.286, 0.404, 0.2, 1)
     for (let i = -2; i <= 2; i++)
       lump(
-        i % 2 || npc ? hair : 0x773b1c,
+        i % 2 || npc || look ? hair : 0x773b1c,
         0.126 * i,
         0.263 - 0.023 * Math.abs(i),
         0.106,
@@ -1109,8 +1194,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         i * 0.21,
       )
     for (let j of [-1, 1]) lump(hair, 0.263 * j, 0.086, -0.073, 0.115, 0.237, 0.256)
-    if (!npc) lump(0x673320, 0, -0.228, 0.114, 0.237, 0.13, 0.177)
-    else if (hat === 'kerchief') {
+    if (!npc) {
+      if (!look || look.cut === 3)
+        lump(hair, 0, -0.262, 0.147, 0.268, look?.race === 2 ? 0.37 : 0.174, 0.21)
+    } else if (hat === 'kerchief') {
       lump(fabric, 0, 0.285, -0.13, 0.436, 0.285, 0.455, 0, 1)
       cyl(fabric, 0, 0.245, -0.03, 0.435, 0.115, 1, 12, -0.24)
       lump(fabric, 0.07, 0.07, -0.486, 0.157)
@@ -1121,6 +1208,16 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       cyl(gold, 0, 0.388, 0, 0.449, 0.097, 0.87)
       lump(0x9fe5ff, 0.057, 0.414, 0.42, 0.103)
       lump(hair, 0, -0.33, 0.183, 0.263, 0.38, 0.235)
+    } else if (hat === 'king') {
+      cyl(gold, 0, 0.32, 0, 0.44, 0.17, 1, 12)
+      for (let j = 0; j < 8; j++) {
+        const a = (j * Math.PI) / 4,
+          x = Math.sin(a) * 0.395,
+          z = Math.cos(a) * 0.395
+        cyl(gold, x, 0.49, z, 0.078, 0.24, 0.1, 6)
+        lump(j % 2 ? 0xa72a37 : 0x1acaaa, x, 0.563, z, 0.051)
+      }
+      lump(hair, 0, -0.245, 0.19, 0.27, 0.25, 0.19)
     } else if (hat === 'helmet') {
       cyl(fabric, 0, 0.32, 0, 0.462, 0.42, 0.71, 10)
       cyl(gold, 0, 0.169, 0, 0.482, 0.065)
@@ -1164,13 +1261,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }),
     )
     parts.push(
-      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j + (armorTier || 0), () => {
+      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j + (armorTier || 0) + dressKey, () => {
         cyl(coat, 0, -0.259, 0, 0.121, 0.46, 1.21, 7)
-        lump(npc ? linen : steel, 0, 0, 0, 0.24, 0.221, 0.246)
+        lump(npc ? linen : variant === 'armor' ? steel : coat, 0, 0, 0, 0.24, 0.221, 0.246)
         cyl(gold, 0, -0.097, 0, 0.222, 0.058, 1, 8)
       }),
     )
-    const forearm = part(parts.at(-1), 0, -0.39, 0, 'forearm', () => {
+    const forearm = part(parts.at(-1), 0, -0.39, 0, 'forearm' + skin, () => {
       cyl(timber, 0, -0.109, 0.031, 0.127, 0.272, 1.15, 7, -0.31)
       cyl(gold, 0, -0.201, 0.063, 0.141, 0.071, 1, 8, -0.31)
       lump(skin, 0, -0.29, 0.083, 0.131, 0.148, 0.143)
@@ -1279,7 +1376,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     head.rotation.x = -tilt * 0.85 + talking * (0.06 + 0.116 * sin(elapsed * 8))
     head.rotation.z = talking * 0.11
     head.rotation.y = 0.087 * sin(t * 1.6)
-    cloak.visible = water < 0.4
+    cloak.visible = water < 0.4 && (npc || outfit !== 0)
     if (hand) hand.visible = water < 0.35
     if (quiver) quiver.visible = water < 0.35
     for (let i = 0; i < 4; i++) {
@@ -1683,4 +1780,280 @@ function monster(type) {
     })
   }
   return root
+}
+
+// A small set of reusable interiors. The open south wall is the entrance.
+export function houseInterior(room) {
+  const royal = room.royal,
+    { w, d } = blueprints[room.size]
+  const root = new T.Group()
+  root.position.x = room.x
+  part(root, 0, 0, 0, royal ? 'throne-hall' : 'chamber' + room.size, () => {
+    const base = royal ? 0x465373 : oak
+    box(dark, 0, -0.3, 0, 2 * w + 0.8, 0.54, 2 * d + 0.8)
+    const n = Math.floor(w * 1.35),
+      rows = royal ? 10 : 17
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < rows; j++) {
+        box(
+          (i + j) % 2 ? base : royal ? 0x566589 : 0xb26b42,
+          ((2 * i + 1) * w) / n - w,
+          0.0,
+          ((2 * j + 1) * d) / rows - d,
+          (2 * w) / n - 0.026,
+          0.055,
+          (2 * d) / rows - 0.032,
+        )
+      }
+    for (const j of [-1, 1]) {
+      box(royal ? stone : timber, j * w, 0.56, 0, 0.4, 1.3, 2 * d)
+      box(royal ? pale : cut, j * w, 1.2, 0, 0.54, 0.2, 2 * d)
+      box(royal ? stone : timber, (j * (w + 1.25)) / 2, 0.4, d, w - 1.25, 0.78, 0.4)
+      box(gold, j * 1.32, 0.62, d, 0.21, 1.24, 0.24)
+      lamp(j * 1.32, 1.29, d)
+    }
+    box(cut, 0, 0.045, d - 0.12, 2.4, 0.09, 0.6)
+    box(royal ? stone : 0xe9bb83, 0, 1.75, -d, w * 2, 3.54, 0.48)
+    const count = royal ? 8 : 6
+    for (let j = 0; j <= count; j++) {
+      const x = -w + (2 * w * j) / count
+      box(royal ? pale : timber, x, 1.78, -d + 0.24, 0.25, 3.66, 0.35)
+      if (j % 2) {
+        box(dark, x, 2.21, -d + 0.35, 1.45, 1.91, 0.25)
+        box(royal ? 0x4398c1 : 0xffcb68, x, 2.21, -d + 0.49, 1.2, 1.64, 0.15)
+        box(cut, x, 2.21, -d + 0.59, 1.32, 0.085, 0.12)
+        box(cut, x, 2.21, -d + 0.59, 0.085, 1.76, 0.12)
+      }
+    }
+    box(royal ? linen : oak, 0, 3.48, -d, 2 * w + 0.6, 0.3, 0.76)
+    if (royal) {
+      box(0x952137, 0, 0.075, 0, 4, 0.065, d * 2)
+      for (const j of [-1, 1]) {
+        box(gold, j * 1.83, 0.12, 0, 0.083, 0.045, d * 2)
+        box(gold, j * 1.66, 0.12, 0, 0.034, 0.045, d * 2)
+        for (const z of [-5.6, -1.7, 2.8]) {
+          const x = 4.08 * j
+          cyl(stone, x, 1.88, z, 0.29, 3.76, 1, 9)
+          for (const y of [0.21, 0.58, 3.61]) cyl(gold, x, y, z, 0.42, 0.18, 1, 9)
+          cyl(pale, x, 3.97, z, 0.54, 0.5)
+          box(0x932039, x, 2.75, z + 0.34, 0.87, 1.96, 0.14)
+          box(gold, x, 2.87, z + 0.45, 0.41, 0.41, 0.07, 0, 0, 0.785)
+          lamp(x, 4.2, z)
+        }
+        box(0x842139, j * 1.97, 2.5, -6.56, 1.35, 3.8, 0.14)
+        box(gold, j * 1.97, 2.7, -6.44, 0.68, 0.68, 0.08, 0, 0, PI / 4)
+      }
+      for (let i = 0; i < 3; i++)
+        box(i % 2 ? pale : stone, 0, 0.16 + i * 0.23, -5.64, 4.9 - i * 0.48, 0.3, 2.52 - i * 0.35)
+      box(gold, 0, 2.06, -6.14, 2.24, 3.32, 0.41)
+      box(0x992238, 0, 2.16, -5.86, 1.84, 2.92, 0.17)
+      for (let j = -2; j <= 2; j++) cyl(gold, j * 0.48, 3.97, -6, 0.245, 1.5 - Math.abs(j) * 0.27, 0, 6)
+      box(0xbe3647, 0, 1.11, -5.46, 2, 0.56, 1.24)
+      for (const j of [-1, 1]) box(gold, j * 1.09, 1.31, -5.33, 0.32, 1.11, 1.52)
+    }
+  })
+  if (room.items.rug)
+    part(root, 0, 0, 0, 'carpet', () => {
+      box(0x164361, 0, 0.06, 0, 3.65, 0.05, 4.6)
+      for (const j of [-1, 1]) {
+        box(gold, j * 1.69, 0.097, 0, 0.072, 0.036, 4.38)
+        box(gold, 0, 0.097, j * 2.15, 3.41, 0.036, 0.08)
+      }
+      for (const [s, y, c] of [
+        [1.87, 0.11, gold],
+        [1.56, 0.126, cloth],
+        [0.86, 0.142, linen],
+        [0.55, 0.16, 0xbe5432],
+      ])
+        box(c, 0, y, 0, s, 0.022, s, 0, 0.785)
+    })
+  for (const o of layout(room)) {
+    if (!o.w || o.type === 'throne') continue
+    part(root, o.x - room.x, 0, o.z, 'furnish-' + o.type, () => {
+      if (o.type === 'bed') {
+        box(oak, 0, 0.4, 0, 1.64, 0.52, 3.06)
+        box(timber, 0, 0.77, -1.43, 1.88, 1.42, 0.22)
+        box(linen, 0, 0.77, 0, 1.53, 0.29, 2.85)
+        box(0x286362, 0, 0.91, 0.39, 1.64, 0.28, 2.05)
+        box(gold, 0, 1.07, -0.38, 1.61, 0.07, 0.17)
+        lump(0xfff7dd, 0, 1.01, -0.93, 0.67, 0.2, 0.39)
+        for (const j of [-1, 1]) cyl(gold, 0.84 * j, 0.83, -1.42, 0.099, 1.67)
+      } else if (o.type === 'stove') {
+        box(iron, 0, 1, 0, 1.91, 2, 1.35)
+        for (const j of [-1, 1])
+          for (let i = 0; i < 5; i++)
+            box(i % 2 ? stone : pale, 0.87 * j, 0.25 + i * 0.4, 0.47, 0.42, 0.38, 0.73)
+        box(stone, 0, 2.02, 0.08, 2.28, 0.33, 1.68)
+        box(iron, 0, 2.63, -0.25, 1.37, 1.39, 0.86)
+        box(0x451923, 0, 0.95, 0.73, 1.33, 1.42, 0.16)
+        for (let i = -2; i < 3; i++)
+          cyl(i % 2 ? 0xffce33 : 0xff5811, i * 0.223, 0.65, 0.92, 0.19, 1 - 0.14 * Math.abs(i), 0, 6)
+        cyl(iron, 0.21, 2.42, 0.16, 0.38, 0.49, 1.2)
+      } else if (o.type === 'table') {
+        box(cut, 0, 1, 0, 2.37, 0.19, 1.48)
+        for (const j of [-1, 1]) {
+          for (const k of [-1, 1]) box(oak, j * 0.91, 0.55, k * 0.58, 0.15, 1, 0.15)
+          box(timber, j * 1.45, 0.42, 0, 0.55, 0.8, 0.86)
+          box(cut, j * 1.71, 0.89, 0, 0.14, 1.27, 0.86)
+          cyl(pale, j * 0.61, 1.12, 0, 0.32, 0.052)
+        }
+        cyl(linen, 0, 1.43, 0, 0.09, 0.68)
+        lump(gold, 0, 1.86, 0, 0.093, 0.173, 0.093)
+      } else if (o.type === 'planter') {
+        cyl(0xb55231, 0, 0.51, 0, 0.4, 0.96, 1.3)
+        flowers(0, 0, 0xff5588, 22, 0.95)
+      } else if (o.type === 'shelf') {
+        box(timber, 0, 1.27, 0, 2, 2.54, 0.67)
+        for (let j = 0; j < 3; j++)
+          for (let i = -4; i <= 4; i++)
+            box(
+              [cloth, 0x842140, cut, linen][(j + i + 4) % 4],
+              i * 0.19,
+              0.55 + j * 0.76,
+              0.32,
+              0.15,
+              0.57,
+              0.29,
+            )
+      }
+    })
+    if (o.type === 'stove') {
+      const light = new T.PointLight(0xff9534, 19, 7)
+      light.position.set(o.x - room.x, 1.42, o.z + 1.58)
+      root.add(light)
+    }
+  }
+  return root
+}
+function palaceFront() {
+  const slate = 0x284467,
+    banner = 0x942e47
+  // Stone forecourt and gold inlay leading from the banners to the gate.
+  for (let i = 0; i < 15; i++)
+    for (let j = -5; j <= 5; j++) {
+      const edge = Math.abs(j) === 5
+      const shade = edge ? slate : [0xa99687, 0x94897c, 0xa59c90][(j + 5 + i * 7) % 3]
+      box(shade, j * 0.81, 0.003, 4 + i * 0.77, 0.797, 0.041, 0.75)
+    }
+  for (const j of [-1, 1]) {
+    box(gold, j * 3.71, 0.031, 9.42, 0.09, 0.024, 11.34)
+    for (const z of [6.9, 11.5]) {
+      box(stone, j * 4.05, 0.42, z, 0.66, 0.83, 0.66)
+      box(gold, j * 4.05, 0.84, z, 0.77, 0.1, 0.77)
+      cyl(timber, j * 4.05, 1.9, z, 0.072, 2.1)
+      lamp(j * 4.05, 2.94, z)
+    }
+  }
+  for (const [w, y, c] of [
+    [2.3, 0.04, gold],
+    [2.07, 0.06, slate],
+    [1.16, 0.08, gold],
+    [0.9, 0.1, banner],
+  ])
+    box(c, 0, y, 10.43, w, 0.021, w, 0, 0.785)
+
+  box(stone, 0, 2.67, 0, 10.43, 5.34, 6.51)
+  box(pale, 0, 5.24, 0, 10.71, 0.41, 6.89)
+  box(dark, 0, 1.91, 3.29, 3.41, 3.82, 0.21)
+  for (const j of [-1, 1]) {
+    const x = j * 4.74
+    cyl(pale, x, 3.34, 1.65, 1.52, 6.68, 1, 10)
+    for (const y of [0.56, 4.76, 6.42]) cyl(stone, x, y, 1.76, 1.69, 0.38, 1, 10)
+    cyl(slate, x, 8, 1.65, 2.04, 3.64, 0.025, 10)
+    cyl(gold, x, 9.87, 1.65, 0.067, 2.04)
+    box(banner, x + 0.6, 10.44, 1.65, 1.34, 0.83, 0.08)
+    box(banner, j * 2.77, 3.5, 3.33, 1.19, 3.59, 0.18)
+    box(gold, j * 2.77, 3.57, 3.46, 0.63, 0.63, 0.12, 0, 0, 0.785)
+    box(oak, j * 0.78, 1.7, 3.46, 1.48, 3.4, 0.21)
+    for (const y of [0.65, 2.65]) box(iron, j * 0.77, y, 3.65, 1.43, 0.2, 0.1)
+    box(linen, j * 1.84, 1.91, 3.51, 0.34, 3.82, 0.53)
+    lamp(j * 2.18, 2, 3.72)
+  }
+  for (let i = -4; i < 5; i++) box(pale, i * 1.12, 5.91, 3, 0.65, 1, 0.86)
+  for (let i = 0; i < 4; i++)
+    box(i % 2 ? pale : stone, 0, 0.38 - i * 0.092, 3.94 + i * 0.55, 4 + i * 0.52, 0.31, 0.64)
+  cyl(linen, 0, 6.69, -0.88, 2.76, 4.1, 1, 8)
+  cyl(slate, 0, 10.1, -0.88, 3.24, 3.83, 0.01, 8)
+  cyl(gold, 0, 12.33, -0.88, 0.085, 1.87)
+  box(banner, 0.86, 12.62, -0.88, 1.79, 1.15, 0.095)
+  for (let i = -1; i <= 1; i++) box(0xffc859, i * 1.29, 7.27, 1.84, 0.5, 1.25, 0.25)
+}
+function townBuilding(kind) {
+  const city = Math.floor(kind / 5),
+    type = kind % 5
+  const accent = [cloth, 0x4f87ac, 0x138578, 0x9f324a, 0xd3873e][city]
+  if (type === 0 || type === 4) {
+    building((kind + city) % 3)
+    for (const s of [-1, 1]) {
+      box(accent, s * 2.26, 3.43, 2.8, 0.91, 2.49, 0.18)
+      box(gold, s * 2.26, 3.59, 2.97, 0.45, 0.45, 0.09, 0, 0, 0.785)
+    }
+    if (city === 1) box(0xe5f2ff, 0, 6.14, 0, 1.2, 0.46, 6.25)
+  } else if (type === 1) {
+    cyl(pale, 0, 2.69, 0, 1.63, 5.36, 1, 10)
+    cyl(stone, 0, 5.42, 0, 1.91, 0.48)
+    cyl(accent, 0, 6.78, 0, 2.05, 2.52, 0, 10)
+    box(dark, 0, 1.16, 1.63, 0.93, 2.33, 0.19)
+    lamp(0, 3.86, 1.76)
+  } else if (type === 2) {
+    for (const j of [-1, 1]) box(oak, j * 1.64, 1.47, 0, 0.18, 2.93, 0.23)
+    for (let i = -5; i <= 5; i++) box(i % 2 ? accent : linen, i * 0.37, 2.77, 0, 0.37, 0.11, 3.23, 0.29)
+    box(timber, 0, 0.42, 0, 3.34, 0.82, 1.62)
+    for (let i = -3; i <= 3; i++)
+      for (let j = -1; j < 2; j++)
+        lump([0x8db93e, 0xffb134, 0xd74328][j + 1], i * 0.42, 1.03, j * 0.47, 0.23)
+  } else if (city === 2) {
+    for (let i = -1; i <= 1; i++) barrel(i, 0)
+    barrel(0.51, 0, 1)
+  } else {
+    cyl(stone, 0, 0.29, 0, 1.59, 0.55)
+    cyl(0x5395b2, 0, 0.61, 0, 1.38, 0.1)
+    cyl(pale, 0, 1.56, 0, 0.33, 2)
+    cyl(gold, 0, 2.5, 0, 0.76, 0.35)
+    lump(0x5dbddd, 0, 3.07, 0, 0.5, 0.75, 0.5)
+  }
+}
+
+function square(kind) {
+  // The capital's crest, harbour compass, frost mosaic and village green.
+  const r = [0, 5.7, 6.7, 8, 3.8][kind]
+  const stone = [0, 0x929dab, 0x97795a, 0xac9683, 0xbe9d63][kind]
+  const rim = [0, 0x3e6176, 0x216764, 0x444256, 0x78623c][kind]
+  cyl(rim, 0, -0.013, 0, r, 0.067, 1, 32)
+  cyl(stone, 0, 0.019, 0, r - 0.37, 0.02, 1, 32)
+  for (let i = 0; i < 48; i++) {
+    const a = (i * TAU) / 48
+    box(
+      i % 3 === 0 ? gold : stone,
+      (r - 0.2) * sin(a),
+      0.029,
+      (r - 0.2) * cos(a),
+      0.088 * r,
+      0.034,
+      0.17,
+      0,
+      a,
+    )
+  }
+  const tips = [0, 6, 8, 8, 4][kind]
+  for (let i = 0; i < tips; i++) {
+    const a = (i * TAU) / tips,
+      len = i % 2 ? r * 0.41 : r * 0.65
+    for (const j of [-1, 1]) {
+      const x = sin(a) * len * 0.47 + j * 0.21 * cos(a),
+        z = cos(a) * len * 0.47 - j * 0.21 * sin(a)
+      box(j === 1 ? rim : gold, x, 0.047, z, 0.31, 0.019, len, 0, a - j * 0.11)
+    }
+  }
+  for (const [rad, y, c] of [
+    [1.38, 0.064, rim],
+    [1.15, 0.077, gold],
+    [0.94, 0.09, rim],
+  ])
+    cyl(c, 0, y, 0, rad, 0.017, 1, tips)
+  if (kind === 3) {
+    box(gold, 0, 0.106, 0.38, 1.14, 0.022, 0.21)
+    for (let j = -1; j < 2; j++)
+      box(gold, j * 0.42, 0.106, 0.12, 0.27, 0.022, j === 0 ? 1.06 : 0.84, 0, -j * 0.21)
+  }
 }

@@ -28,13 +28,13 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
-| Schwertkampf | Stärke | Mit der Klinge treffen. +1 Schaden je 5 Ränge. | Automatisch |
-| Bogenschießen | Geschick | Bogen und Pfeile einsetzen. +1 Schaden je 5 Ränge. | Automatisch |
-| Fechten | Geschick + Tempo | Mit Rapier treffen. +1 Schaden je 5 Ränge. | Automatisch |
-| Keulenkampf | Stärke | Mit Streitkolben treffen. +1 Schaden je 5 Ränge. | Automatisch |
-| Ringen | Stärke | Unbewaffnet treffen. +1 Schaden je 5 Ränge. | Automatisch |
-| Taktik | Intelligenz | Waffentreffer. +1 Schaden je 10 Ränge. | Automatisch |
-| Anatomie | Intelligenz | Nahkampf. +1 Nahkampfschaden je 12 Ränge. | Automatisch |
+| Schwertkampf | Stärke | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Automatisch |
+| Bogenschießen | Geschick | Bogen und Pfeile einsetzen. Stärkere Schüsse und kürzere Pausen. | Automatisch |
+| Fechten | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Automatisch |
+| Keulenkampf | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
+| Ringen | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
+| Taktik | Intelligenz | Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe. | Automatisch |
+| Anatomie | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Automatisch |
 | Parieren | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Automatisch |
 | Konzentration | Geschick + Tempo | Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung und mehr Tempo. | Automatisch |
 
@@ -94,22 +94,46 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
 
+## Spezialangriffe
+
+| Waffe | Taste | Angriff | Rang | Schaden | Ausdauer | Pause | Effekt |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Schwertkampf | , | Wuchthieb | 0 | 165 % | 13 | 5 s | Verstärkter Treffer |
+| Schwertkampf | . | Klingenwall | 10 | 90 % | 17 | 12 s | 4 s lang 30 % weniger Schaden |
+| Schwertkampf | - | Wirbel | 25 | 130 % | 25 | 10 s | Zusätzliche Monster bei halbem Schaden |
+| Keulenkampf | , | Brecher | 0 | 170 % | 16 | 6 s | Verstärkter Treffer |
+| Keulenkampf | . | Knieschlag | 10 | 110 % | 14 | 9 s | Verlangsamt 3 s, im PvP 1,3 s |
+| Keulenkampf | - | Erdbeben | 25 | 145 % | 26 | 12 s | Zusätzliche Monster bei halbem Schaden |
+| Fechten | , | Ausfall | 0 | 145 % | 11 | 4 s | Erhöhte Reichweite +1.5 m |
+| Fechten | . | Riposte | 10 | 115 % | 15 | 12 s | 4 s lang 30 % weniger Schaden |
+| Fechten | - | Herzstich | 25 | 140 % | 22 | 10 s | Doppelter Grundschaden unter 35 % Leben |
+| Bogenschießen | , | Zielschuss | 0 | 150 % | 13 | 5 s | Erhöhte Reichweite +3 m |
+| Bogenschießen | . | Fesselpfeil | 10 | 100 % | 14 | 9 s | Verlangsamt 3 s, im PvP 1,3 s |
+| Bogenschießen | - | Salve | 25 | 120 % | 24 | 11 s | Zusätzliche Monster bei halbem Schaden · Zwei zusätzliche Ziele, drei Pfeile |
+| Ringen | , | Haken | 0 | 170 % | 11 | 4 s | Verstärkter Treffer |
+| Ringen | . | Griff | 10 | 120 % | 14 | 8 s | Verlangsamt 3 s, im PvP 1,3 s |
+| Ringen | - | Finale | 25 | 145 % | 20 | 9 s | Doppelter Grundschaden unter 35 % Leben |
+
+Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Der Standardangriff kostet fünf Ausdauer.
+
 ## Zauber
 
-| Taste | Spruch | Magie ab | Erlernen | Mana | Verbrauch | Grundwirkung |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1 × Glutharz | 26 Schaden · 10 m |
-| 3 | Heilung | 0 | Bei Spielbeginn | 16 | 1 × Sternkraut | Heilt 28 Leben. |
-| F | Frostlanze | 4 | 12 Gold | 15 | 1 × Flusstau, 1 × Mondsplitter | 18 Schaden · 12 m · verlangsamt 4,5 s. |
-| Q | Mondschutz | 8 | 20 Gold | 20 | 2 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
-| Z | Heimkehr | 12 | 28 Gold | 32 | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 2 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
-| R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
-| X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 1 × Glutdistel, 1 × Glutharz | 33 Schaden und halber Schaden an Monstern in 3,5 m. |
-| Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 1 × Blutwurz, 1 × Nachtlotus | 34 Schaden. Entzieht bis zu 17 Leben. |
-| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
-| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 2 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
-| P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 2 × Mondsplitter | 86 Schaden und halber Schaden an Monstern in 5 m. |
+| Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | 26 Schaden · 10 m |
+| 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
+| F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | 18 Schaden · 12 m · verlangsamt 4,5 s. |
+| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 2 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
+| Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
+| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 2 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
+| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 3 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben. |
+| R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
+| X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | 33 Schaden und halber Schaden an Monstern in 3,5 m. |
+| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 3 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
+| Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | 34 Schaden. Entzieht bis zu 17 Leben. |
+| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
+| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 2 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
+| P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 2 × Mondsplitter | 86 Schaden und halber Schaden an Monstern in 5 m. |
 
 ## Kräuter
 
@@ -178,7 +202,7 @@ Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Al
 | Spiegelwall | Episch | – | 6 | – |
 | Siegel des Fährbunds | Legendär | – | 8 | – |
 
-Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Nur Kronenwächter können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.
+Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.
 
 ## Reittiere
 
@@ -236,13 +260,13 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und d
 
 ## Städte
 
-| Ort | X | Z | Schutzradius |
-| --- | --- | --- | --- |
-| Lichtfurt | 0 | 0 | 21 m |
-| Frostwacht | -64 | -263 | 19 m |
-| Dornhafen | 229 | 86 | 19 m |
-| Goldhain | -122 | 212 | 20 m |
-| Falkenfels | -253 | -70 | 18 m |
+| Ort | Art | X | Z | Schutzradius |
+| --- | --- | --- | --- | --- |
+| Lichtfurt | Marktflecken | 0 | 0 | 21 m |
+| Frostwacht | Bergdorf | -64 | -263 | 25 m |
+| Dornhafen | Hafenstadt | 229 | 86 | 31 m |
+| Goldhain | Königsstadt | -122 | 212 | 40 m |
+| Falkenfels | Dorf | -253 | -70 | 18 m |
 
 ## Gesprächspartner
 
@@ -254,7 +278,54 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und d
 | Goldhain | Ida · Kräuterkundige, Lene · Papiermacherin | Pera · Gewürzhändlerin |
 | Falkenfels | Brann · Schlosser, Kuno · Bote | Vale · Pfandleiher |
 
+Im Kronensaal von Schloss Abendrot im Nordwesten von Goldhain findest du König Aldren (König von Eichenwacht), Siva (Hofarchivarin), Ruen (Hauptmann der Wache). **E** öffnet das Kapitel und den Zugang zum freien Gespräch.
+
 Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bei Alrik gehören der Magierang und die bekannten Sprüche dazu. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.
+
+## Die achte Glocke
+
+| Kapitel | Nächstes Ziel | Material | Belohnung |
+| --- | --- | --- | --- |
+| 1 · Der versiegelte Brief | Betritt Schloss Abendrot im Nordwesten von Goldhain und sprich mit König Aldren. | – | 3 × Reiserune |
+| 2 · Das achte Blatt | Frage Siva auf der Westseite des Kronensaals nach dem Siegel des Fährbundes. | – | – |
+| 3 · Was das Rad bewahrt | Untersuche das Mühlrad westlich von Lichtfurt. | – | 45 × Gold |
+| 4 · Licht für die Verlorenen | Bring die Bleiplatte zum Leuchtturm von Dornhafen. Entzünde das Signal mit zwei Glutharz. | 2 × Glutharz | 2 × Reiserune |
+| 5 · Das stumme Geläut | Untersuche die Kerben am Frosttor in Frostwacht. | – | 5 × Mondsplitter |
+| 6 · Der Preis der Rettung | Stelle Hauptmann Ruen im Schloss zur Rede. Bring sechs Eisenerz für eine Gussform mit. | 6 × Eisenerz | 3 × Heiltrank |
+| 7 · Unter der Asche | Betritt die Aschengruft südlich von Lichtfurt. Besiege dort drei Feinde und aktiviere beide Siegel auf Ebene 1. Schließe vor Ort über J ab. | – | 1 × Wächterkern, 100 × Gold |
+| 8 · Das verschwundene Kind | Zeige Siva im Schloss die acht Vögel. | – | – |
+| 9 · Zwei Hände, eine Krone | Entscheide bei König Aldren über das Schicksal des Siegels. | – | 500 × Gold, 5 × Reiserune, 2 × Wächterkern und Kronenornat mit Titel |
+
+Der Hauptauftrag folgt festen Kapiteln. J hält Ziele und gelesene Abschnitte fest. Lieferungen und die beiden kürzeren Auftragsreihen sind freiwillig.
+
+## Schneidereien
+
+| Laden | X / Z | Kleidung und Preis |
+| --- | --- | --- |
+| Nadel & Faden | 10 / 5 | Wanderwams · 25 Gold, Waldläufermantel · 90 Gold, Seidenrobe · 165 Gold |
+| Zur Seidengilde | 234 / 76 | Wanderwams · 25 Gold, Seidenrobe · 165 Gold, Seegewand · 110 Gold |
+| Goldene Spule | -129 / 201 | Waldläufermantel · 90 Gold, Festkleid · 210 Gold, Goldbrokat · 320 Gold |
+
+## Hausbau
+
+| Plan | Betten | Ränge | Gesamtkosten |
+| --- | --- | --- | --- |
+| Waldhütte | 1 | Schreinerei 70, Holzfällen 50, Schmiedekunst 45 | 12 × Bausatz, 220 × Holz, 95 × Eisenerz, 900 × Gold, 2 × Wächterkern |
+| Landhaus | 3 | Schreinerei 82, Holzfällen 62, Schmiedekunst 55 | 24 × Bausatz, 420 × Holz, 180 × Eisenerz, 2100 × Gold, 5 × Wächterkern |
+| Gutshaus | 5 | Schreinerei 95, Holzfällen 75, Schmiedekunst 70 | 42 × Bausatz, 800 × Holz, 340 × Eisenerz, 4500 × Gold, 10 × Wächterkern |
+
+## Einrichtung
+
+| Möbel | Verbrauch je Stück |
+| --- | --- |
+| Steinofen | 18 × Holz, 36 × Eisenerz, 8 × Mondsplitter |
+| Bett | 26 × Holz, 10 × Sternkraut, 6 × Silbernessel |
+| Esstisch mit Stühlen | 20 × Holz, 4 × Eisenerz |
+| Gewebter Teppich | 12 × Silbernessel, 4 × Salzrose |
+| Bücherregal | 15 × Holz, 70 × Gold |
+| Blumenkübel | 6 × Holz, 3 × Sonnenblatt, 2 × Salzrose |
+
+Über H verwaltest du Berechtigungen und Einrichtung. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.
 
 ## Aufträge unter J
 

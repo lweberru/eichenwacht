@@ -18,12 +18,35 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
-3. Über **Neue Figur** wählst du einen Namen und eine Umhangfarbe. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
+3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
 4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
 6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
 7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
+
+## Die achte Glocke
+
+Die Grenzglocke schlägt, obwohl ihr Klöppel in der Truhe des Königs liegt. Ein gefälschtes Siegel öffnet den Toten den Weg nach Goldhain. Was haben acht Vögel auf einer Bleiplatte mit der verschwundenen Fähre zu tun?
+
+1. Öffne **J → Die achte Glocke**. Du kannst direkt mit der Hauptgeschichte beginnen. In Lichtfurt lässt sich unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune herstellen. Die Zutaten erhältst du durch Bergbau und Sammeln. Wähle im Ort **M → Goldhain** oder wandere nach Südwesten.
+2. Gehe vom Marktplatz der Königsstadt nach Nordwesten zum rot beflaggten **Schloss Abendrot bei X −140 / Z 194**. Stelle dich vor das Tor, etwa bei −140 / 202, und drücke **E**. Folge dem Teppich zu **König Aldren**. Mit **E** öffnest du das Kapitel. Bestätige den Auftrag mit **Dem König die Treue schwören**.
+3. Im Saal findest du auch Hofarchivarin Siva und Hauptmann Ruen. **J** zeigt das nächste Ziel und die bisherige Geschichte. Drücke an den Hinweisen in der Welt **E** oder öffne das aktuelle Kapitel am Zielort. In der Aschengruft bestätigst du den Fortschritt direkt auf der ersten Ebene über **J**.
+4. Nach neun Kapiteln entscheidet deine Figur über das Siegel. Beide Enden bringen einen eigenen Titel und das Kronenornat. Jede Figur behält ihren eigenen Verlauf. Die Belohnungen lassen sich nur einmal abholen.
+
+Die Hauptgeschichte ist fest geschrieben und auch ohne KI-Dienst abschließbar. Mit **Freies Gespräch** kannst du zusätzlich mit den drei Personen am Hof reden. Die Lieferaufträge und beiden weiteren Geschichten sind freiwillige Nebenaufträge. Die [Kapitelübersicht im Handbuch](HANDBUCH.md#die-achte-glocke) enthält Hinweise auf spätere Ziele.
+
+![Der Schlosshof von Goldhain](docs/Schloss.jpg)
+
+![König Aldren, Siva und Ruen im Kronensaal](docs/Kronensaal.jpg)
+
+## Aussehen und Kleidung
+
+Neue Figuren tragen ein Leinenhemd und haben zehn Gold, einen Heiltrank, ein Brot, zwei Sternkräuter, zwei Glutharz und eine Fackel. In einem Ort oder im Haus lassen sich auch bestehende Figuren über **I oder O → Aussehen & Kleidung** anpassen. Kleidung bleibt beim Tod erhalten. Aussehen und Volk sind rein kosmetisch.
+
+Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornhafen bei 234 / 76 oder die **Goldene Spule** in Goldhain bei −129 / 201. Mit **E** kaufst du am jeweiligen Stand. Die Kleidung wird direkt angelegt. [Sortimente und Preise](HANDBUCH.md#schneidereien)
+
+![Eine neue Figur mit Vorschau erstellen](docs/Figurenwahl.jpg)
 
 ## Steuerung
 
@@ -40,6 +63,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | B → Gelände oder Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
+| Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
 | 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
 | X, Y, N, U, P | Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
@@ -47,7 +71,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
 | 7, 8 | Tier zähmen, Heiltrank trinken |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
-| J | Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
+| J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
@@ -56,9 +80,9 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
-Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+Mit dem rechten Daumen erreichst du Angriff und drei waffenabhängige Spezialangriffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
-![Steuerung auf dem Tablet im Querformat](docs/Tablet.jpg)
+![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
 ## Rasten und Abmelden
 
@@ -103,11 +127,28 @@ Die Ausgabe ist anfangs ausgeschaltet. Stimmen und Wiedergabe hängen vom Browse
 
 Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 30 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
 
-Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst oder Bogenbau. Epische Rezepte verbrauchen zwei Wächterkerne. Nur ein besiegter Kronenwächter kann ein legendäres Stück hinterlassen, mit 5 % Chance.
+Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst oder Bogenbau. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
+
+## Spezialangriffe und Weltbosse
+
+Unten rechts löst die große rote Schaltfläche deinen Standardangriff aus. Die drei kleineren Felder im Viertelkreis wechseln mit deiner Waffe. Die Zahl mit **R** bezeichnet den nötigen Rang. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. Der Bogen verschießt bei einer Salve drei Pfeile. Flächentreffer erfassen zusätzliche Monster. Für PvP muss eine gegnerische Figur einzeln gewählt werden.
+
+Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Ein Weltboss unter halber Gesundheit greift schneller an und kann mehrere Stellen zugleich markieren.
+
+- **Champions** tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 6.500 bis 10.500 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Mindestens zwei aktive, lebende Mitglieder desselben Teams müssen in Sichtweite und innerhalb von 18 m am Boss sein. Unbeteiligte können ihn allein nicht verletzen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die Gruppe.
+- Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Bei Alrik zaubern lernen
 
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
+
+Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende Zeit. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
+
+| Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
+| --- | --- | --- | --- | --- |
+| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 3 Sternkraut und 1 Flusstau | Heilt Verletzte um 32–52 Leben | 18 s |
+| Sternenwall | Magie 28, 95 Gold | 38 Mana, 3 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 
 Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
 
@@ -197,7 +238,7 @@ In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest 
 
 - Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
 - Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
-- Die 16 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Die 19 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
 - Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
 
 ![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
@@ -208,7 +249,7 @@ Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Pe
 
 **Verlauf löschen** entfernt diese Erinnerung aus der laufenden Welt und verwirft eine noch ausstehende Antwort. Frühere Sicherungen und bereits an den Modelldienst übermittelte Inhalte können davon unberührt bleiben.
 
-## Aufträge in den fünf Städten
+## Nebenaufträge in den fünf Orten
 
 In Lichtfurt gehen drei, in den übrigen Städten je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
 
@@ -268,17 +309,24 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 - **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
 - **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
 - **Tod**. Am Brunnen in Lichtfurt kehrst du nach einer Wahl zurück. Entweder bleiben Gepäck, Ausrüstung und Gold für zehn Minuten frei zugänglich am Todesort oder du behältst sie und verlierst je 5 % deiner drei höchsten positiven Fertigkeiten, auf ganze Ränge aufgerundet. Das Fenster zeigt dir vorher die genauen Folgen. Durch einen niedrigeren Rang kann Ausrüstung vorübergehend unbrauchbar werden. Karte, Grundwerte, gelernte Sprüche, Hauslager, Tiere und Angebote bleiben erhalten.
-- **Wohnsitz und Handel**. Stelle aus acht Holz und zwei Erz einen Bausatz her. Suche außerhalb der Stadt eine Lichtung. Mit **H** errichtest du dein Haus 4,3 Meter nördlich deiner Figur. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
+- **Wohnsitz und Handel**. [Für den Hausbau](#ein-haus-bauen) brauchst du hohe Handwerksränge und zahlreiche Bausätze. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
 - **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
 
 ## Ein Haus bauen
 
-1. Sammle an Bäumen mit **4** acht Holz und an Erzadern mit **5** zwei Eisenerz. Öffne **C → Bausatz → Herstellen**. Du kannst einen Bausatz auch für 52 Gold am Markt kaufen.
-2. Gehe auf eine trockene Lichtung außerhalb der Stadt und öffne **H**. Der Kreis liegt 4,3 Meter nördlich deiner Figur. Bewege dich mit **WASD**, bis der Kreis grün wird. Bei Rot nennt das Menü den Grund. Halte den Platz frei von Bäumen, Personen, Beute, Spawnpunkten und gerade aktiven Patrouillen.
-3. Wähle **Haus errichten**. Du kannst ein Haus pro Figur besitzen. Unter **H** findest du später seine Koordinaten und kannst in der Nähe des Hauses das Lager öffnen.
+1. Stelle unter **C** aus acht Holz und zwei Eisenerz Bausätze her. Ab Schreinerei 10 erhöht sich die Ausbeute. Übe auch Holzfällen und Schmiedekunst. Der Markt verkauft keine fertigen Bausätze.
+2. Suche außerhalb der Orte eine trockene Lichtung. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
+3. Wähle den Bauplan und **Haus errichten**. Die Waldhütte setzt Schreinerei 70, Holzfällen 50 und Schmiedekunst 45 voraus. Sie kostet zwölf Bausätze, 220 Holz, 95 Eisenerz, 900 Gold und zwei Wächterkerne. Pro Figur ist ein Haus möglich. Später kannst du zur nächstgrößeren Stufe oder direkt zum Gutshaus ausbauen. Du zahlst die Differenz. [Alle Baupläne](HANDBUCH.md#hausbau)
+4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt ein anwesender oder schlafender Gast nach Lichtfurt zurück. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
+5. Baue innen über **H** einen Ofen und mindestens ein Bett. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.
+6. Jede Woche ohne Besuch kostet eine Zustandsstufe. Nach vier Stufen ist das Haus unbewohnbar. Jede Stufe lässt sich am Haus mit 32 Holz und 12 Eisenerz beheben. Der Lagerinhalt bleibt erhalten.
 
-![Freie Baufläche im Hausmenü](docs/Hausbau.jpg)
+**Beim Update auf 0.12.0** werden alte Spielerhäuser samt Lager beim ersten Start einmalig entfernt. Sichere vor einer eigenen Aktualisierung den Spielstand. Die neuen Häuser und Gastschlüssel bleiben bei weiteren Neustarts bestehen.
+
+![Die drei Hausgrößen im Baumenü](docs/Hausbau.jpg)
+
+![Ein Landhaus mit zwei Betten, Ofen und Möbeln](docs/Landhaus.jpg)
 
 ## Ersten Admin einrichten
 

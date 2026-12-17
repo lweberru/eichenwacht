@@ -1,3 +1,6 @@
+import { districts } from './city.js'
+import { boutiques } from './appearance.js'
+import { walkInside } from './estate.js'
 import { campAt, outposts } from './frontier.js'
 import { buildDepths } from './labyrinth.js'
 import { floors, depths, depthAt, floorAt, species } from './depths.js'
@@ -26,8 +29,9 @@ export const SAFE = 21,
   SPEED = 5.6
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 export const town = (p) => towns.find((t) => dist(t, p) < t.r)
-export const safe = (p) => !!town(p) || (!!depthAt(p) && p.z > 19)
+export const safe = (p) => !!p.room || !!town(p) || (!!depthAt(p) && p.z > 19)
 export const zone = (p) =>
+  p.room?.name ||
   depthAt(p)?.name ||
   town(p)?.name ||
   campAt(p)?.name ||
@@ -87,7 +91,6 @@ export const price = {
   bread: 5,
   sword: 42,
   armor: 48,
-  chest: 52,
   ruby: 80,
   resin: 3,
   shard: 4,
@@ -399,6 +402,10 @@ buildDepths(floors, add, portals, creatures)
 // Append landmarks so the persistent IDs of trees and chests never move.
 export const farm = Object.assign(add('farm', -78, 178, 3.8), { title: 'Sonnenhof' })
 landmarks.push(farm)
+export const tailors = boutiques.map(({ x, z, title, stock }, i) =>
+  Object.assign(add('tailor', x, z, 1.53), { title, stock, style: i }),
+)
+export const castle = districts(towns, objects, add, dist)
 export const solid = objects.filter((o) => o.r)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -446,6 +453,7 @@ export function clear(p, obstacles, body = 0.32, canSwim = false) {
   return true
 }
 export function move(p, dx, dz, obstacles, ice) {
+  if (p.room) return walkInside(p, dx, dz)
   const passable = (q) => clear(q, obstacles, 0.32, true)
   let swum = 0
   // Slide along obstacle tangents, substep to avoid tunnelling at low frame rates.

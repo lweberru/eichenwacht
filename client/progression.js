@@ -2,13 +2,17 @@
 export const attributes = { str: 'Stärke', dex: 'Geschick', int: 'Intelligenz', agi: 'Tempo' }
 export const groups = {
   'Waffen & Abwehr': {
-    blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. +1 Schaden je 5 Ränge.'],
-    archery: ['Bogenschießen', 'dex', 'Bogen und Pfeile einsetzen. +1 Schaden je 5 Ränge.'],
-    fencing: ['Fechten', 'dex', 'Mit Rapier treffen. +1 Schaden je 5 Ränge.'],
-    mace: ['Keulenkampf', 'str', 'Mit Streitkolben treffen. +1 Schaden je 5 Ränge.'],
-    wrestle: ['Ringen', 'str', 'Unbewaffnet treffen. +1 Schaden je 5 Ränge.'],
-    tactics: ['Taktik', 'int', 'Waffentreffer. +1 Schaden je 10 Ränge.'],
-    anatomy: ['Anatomie', 'int', 'Nahkampf. +1 Nahkampfschaden je 12 Ränge.'],
+    blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen.'],
+    archery: [
+      'Bogenschießen',
+      'dex',
+      'Bogen und Pfeile einsetzen. Stärkere Schüsse und kürzere Pausen.',
+    ],
+    fencing: ['Fechten', 'dex', 'Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen.'],
+    mace: ['Keulenkampf', 'str', 'Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen.'],
+    wrestle: ['Ringen', 'str', 'Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen.'],
+    tactics: ['Taktik', 'int', 'Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe.'],
+    anatomy: ['Anatomie', 'int', 'Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe.'],
     parry: ['Parieren', 'dex', 'Mit Schild getroffen werden. −1 Schaden je 15 Ränge.'],
     focus: [
       'Konzentration',

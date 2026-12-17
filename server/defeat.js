@@ -36,6 +36,8 @@ export function fall(game, p, killer) {
     lastAttack: 0,
     engagedUntil: 0,
     ward: 0,
+    brace: 0,
+    aegis: 0,
     slow: 0,
   })
   const s = game.online.get(p.id)

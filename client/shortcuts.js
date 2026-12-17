@@ -1,3 +1,4 @@
+import { remaining } from './combat.js'
 import { actions, hints, spells, skills } from './world.js'
 import { gear, required, usable, equipped, qualities } from './equipment.js'
 import { weapons, rank } from './progression.js'
@@ -71,7 +72,7 @@ export function assign(p, i, k) {
 }
 export function spellKeys(p, k) {
   const keys = []
-  if (!/^\d$/.test(spells[k].shortcut)) keys.push(spells[k].shortcut)
+  if (/^[A-Z]$/.test(spells[k].shortcut)) keys.push(spells[k].shortcut)
   for (let i = 1; i <= 8; i++) if (binding(p, i) === k) keys.push(i)
   return keys.length ? ' · ' + keys.join(' / ') : ''
 }
@@ -118,7 +119,7 @@ export function editor(p) {
   }
   return html + '<button data-op="resetKeys">Standard wiederherstellen</button>'
 }
-export function refreshBar(bar, p, picture, icon) {
+export function refreshBar(bar, p, picture, icon, now) {
   for (let i = 1; i <= 8; i++) {
     const b = bar.children[i - 1],
       k = binding(p, i),
@@ -127,6 +128,8 @@ export function refreshBar(bar, p, picture, icon) {
     const bow = v.mode === 'archery'
     const count = bow ? p.bag.arrow || 0 : v.count
     const signature = [k, v.title, v.locked, v.active, count].join('/')
+    const wait = remaining(p, k === 'act8' ? 'potion' : k, now)
+    b.dataset.timer = wait ? Math.ceil(wait) + 's' : ''
     if (signature === b.dataset.signature) continue
     b.dataset.signature = signature
     b.dataset.hint = v.hint

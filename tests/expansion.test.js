@@ -114,7 +114,7 @@ test('Merchant rejects unlisted goods. Player trade transfers one actual rare pi
   assert.equal(equipped(b, 'blade'), undefined)
   assert.equal(p.bag.gold, funds + 10)
 })
-test('Only dungeon bosses roll legendary pieces, cores and master scrolls are obtainable', () => {
+test('Only the boss reward table rolls legendary pieces, cores and master scrolls are obtainable', () => {
   const bag = {}
   for (const source of ['wild', 'dungeon', 'chest', 'elite'])
     assert.ok(treasure(bag, source, () => 0).tier < 4)
@@ -240,6 +240,7 @@ test('Night, torch, extinguishing, fuel, expiry and cartography affect vision', 
   assert.equal(darkness(g.now), 1)
   const night = visibility(p, g.now)
   assert.ok(visibility(p, g.now + 720000) > night)
+  p.bag.torch = 2
   op('torch')
   assert.equal(p.bag.torch, 1)
   assert.ok(visibility(p, g.now) > night)

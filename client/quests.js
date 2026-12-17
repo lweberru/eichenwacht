@@ -1,3 +1,4 @@
+import { court } from './crown.js'
 import { markets, towns, landmarks, names, recipes, dist } from './world.js'
 
 // The same definitions drive the journal, server contracts and model context.
@@ -35,12 +36,20 @@ export const traders = [
   ['pera', 'Pera', 'Gewürzhändlerin'],
   ['vale', 'Vale', 'Pfandleiher'],
 ].map(([id, name, job], i) => ({ id, name, job, city: towns[i].name, market: markets[i] }))
-export const residents = [...patrons, ...traders]
+export const residents = [...patrons, ...traders, ...court]
 
 // An animal wandering past the square must not change the action under a finger.
 export function nearbyAction(inReach, player, focus) {
   const priority = (o) =>
-    o.id === focus ? 0 : o.burning || o.type === 'farm' || o.type === 'npc' || o.type === 'stall' ? 1 : 2
+    o.id === focus
+      ? 0
+      : o.burning ||
+          ['palace', 'tailor', 'evidence', 'house', 'exit'].includes(o.type) ||
+          o.type === 'farm' ||
+          o.type === 'npc' ||
+          o.type === 'stall'
+        ? 1
+        : 2
   return inReach.sort((a, b) => priority(a) - priority(b) || dist(a, player) - dist(b, player))[0]
 }
 export const supplies = {

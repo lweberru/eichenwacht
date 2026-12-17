@@ -1,3 +1,7 @@
+import { court, chapters } from '../client/crown.js'
+import { furniture, blueprints } from '../client/estate.js'
+import { techniques, effectText, keys, recoverySeconds, thresholds } from '../client/combat.js'
+import { outfits, boutiques } from '../client/appearance.js'
 import { fieldMagic } from '../client/elements.js'
 import { habitat } from '../client/fieldguide.js'
 import { journeys, goalName } from '../client/journeys.js'
@@ -75,16 +79,39 @@ out.push(
   '',
 )
 table(
+  'Spezialangriffe',
+  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden', 'Ausdauer', 'Pause', 'Effekt'],
+  Object.entries(techniques).flatMap(([k, list]) =>
+    list.map((t, i) => [
+      skills[k],
+      keys[i],
+      t.name,
+      thresholds[i],
+      Math.round(t.factor * 100) + ' %',
+      t.sp,
+      t.seconds + ' s',
+      effectText[t.effect] +
+        (t.range ? ' +' + t.range + ' m' : '') +
+        (k === 'archery' && t.effect === 'sweep' ? ' · Zwei zusätzliche Ziele, drei Pfeile' : ''),
+    ]),
+  ),
+)
+out.push(
+  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Der Standardangriff kostet fünf Ausdauer.',
+  '',
+)
+table(
   'Zauber',
-  ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Verbrauch', 'Grundwirkung'],
-  Object.values(spells)
-    .sort((a, b) => a.level - b.level)
-    .map((s) => [
+  ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Abklingzeit', 'Verbrauch', 'Grundwirkung'],
+  Object.entries(spells)
+    .sort(([, a], [, b]) => a.level - b.level)
+    .map(([id, s]) => [
       s.shortcut,
       s.name,
       s.level,
       s.scroll ? 'Rolle · ' + s.source : s.fee ? s.fee + ' Gold' : 'Bei Spielbeginn',
       s.mana,
+      recoverySeconds[id] + ' s',
       costs(s.cost),
       s.desc,
     ]),
@@ -122,7 +149,7 @@ table(
   ]),
 )
 out.push(
-  'Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Nur Kronenwächter können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.',
+  'Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.',
   '',
 )
 table(
@@ -155,8 +182,8 @@ table(
 )
 table(
   'Städte',
-  ['Ort', 'X', 'Z', 'Schutzradius'],
-  towns.map((t) => [t.name, t.x, t.z, t.r + ' m']),
+  ['Ort', 'Art', 'X', 'Z', 'Schutzradius'],
+  towns.map((t) => [t.name, t.role, t.x, t.z, t.r + ' m']),
 )
 table(
   'Gesprächspartner',
@@ -174,7 +201,55 @@ table(
   }),
 )
 out.push(
+  'Im Kronensaal von Schloss Abendrot im Nordwesten von Goldhain findest du ' +
+    court.map((n) => n.name + ' (' + n.job + ')').join(', ') +
+    '. **E** öffnet das Kapitel und den Zugang zum freien Gespräch.',
+  '',
   'Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bei Alrik gehören der Magierang und die bekannten Sprüche dazu. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.',
+  '',
+)
+table(
+  'Die achte Glocke',
+  ['Kapitel', 'Nächstes Ziel', 'Material', 'Belohnung'],
+  chapters.map((c, i) => [
+    i + 1 + ' · ' + c.title,
+    c.goal,
+    costs(c.cost || {}) || '–',
+    (costs(c.reward || {}) || '–') + (c.choices ? ' und Kronenornat mit Titel' : ''),
+  ]),
+)
+out.push(
+  'Der Hauptauftrag folgt festen Kapiteln. J hält Ziele und gelesene Abschnitte fest. Lieferungen und die beiden kürzeren Auftragsreihen sind freiwillig.',
+  '',
+)
+table(
+  'Schneidereien',
+  ['Laden', 'X / Z', 'Kleidung und Preis'],
+  boutiques.map((o) => [
+    o.title,
+    o.x + ' / ' + o.z,
+    o.stock.map((i) => outfits[i].name + ' · ' + outfits[i].price + ' Gold').join(', '),
+  ]),
+)
+table(
+  'Hausbau',
+  ['Plan', 'Betten', 'Ränge', 'Gesamtkosten'],
+  blueprints.map((h) => [
+    h.name,
+    h.beds,
+    Object.entries(h.skills)
+      .map(([k, n]) => skills[k] + ' ' + n)
+      .join(', '),
+    costs(h.cost),
+  ]),
+)
+table(
+  'Einrichtung',
+  ['Möbel', 'Verbrauch je Stück'],
+  Object.values(furniture).map((f) => [f.name, costs(f.cost)]),
+)
+out.push(
+  'Über H verwaltest du Berechtigungen und Einrichtung. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.',
   '',
 )
 table(

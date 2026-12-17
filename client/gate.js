@@ -1,3 +1,4 @@
+import { atelier, readLook, preview, portrait } from './wardrobe.js'
 import { events } from './events.js'
 import { editor } from './editor.js'
 import { colors, weatherNames } from './world.js'
@@ -82,13 +83,15 @@ export function gate(transmit, leave) {
         input('code', 'Einrichtungscode', 'type="password" autocomplete="off"') +
         '<button type="submit">Admin aktivieren</button></form></details>'
     layout(html)
+    root.querySelectorAll('.character .art').forEach((el, i) => portrait(el, a.chars[i]))
   }
   function create() {
     mode = 'create'
     layout(`<h2>Neue Figur</h2><form>
  ${input('character', 'Figurenname', 'minlength=3 maxlength=18 placeholder="Name in der Spielwelt" autocomplete=off')}
- <div class="swatches">Umhang ${colors.map((c, i) => '<label><input type="radio" name="color" value="' + i + '" ' + (!i ? 'checked' : '') + '><span style="background:' + c + '"></span></label>').join('')}</div>
+ ${atelier()}
  <button type="submit" class="primary">Figur erstellen</button>${button('Zurück', 'back')}</form>`)
+    preview(root)
     q('#character').focus()
   }
   function admin(m) {
@@ -141,7 +144,8 @@ export function gate(transmit, leave) {
     q('button[type=submit]').disabled = true
     transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
   }
-  root.oninput = () => {
+  root.oninput = (e) => {
+    if (mode === 'create' && e.target.name !== 'character') preview(root)
     if (mode === 'admin') q('#account-error').textContent = ''
   }
   root.onsubmit = (e) => {
@@ -159,8 +163,7 @@ export function gate(transmit, leave) {
       })
     if (e.target.id === 'announce')
       return transmit({ op: 'admin', action: 'announce', text: values.text })
-    if (mode === 'create')
-      return transmit({ op: 'create', name: values.character, color: +values.color })
+    if (mode === 'create') return transmit({ op: 'create', name: values.character, ...readLook(root) })
     if (mode === 'register' && values.password !== values.repeat)
       return error('Die Passwörter stimmen nicht überein.')
     const legacy = Object.keys(localStorage)

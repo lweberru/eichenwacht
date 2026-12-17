@@ -211,7 +211,7 @@ test(
     const picked = await a.request({ op: 'select', id: second.chars[1].id }, state)
     assert.equal(picked.me.color, 2)
     assert.ok(!includes(Buffer.from(picked.survey.mask, 'base64')))
-    assert.equal(picked.me.bag.gold, 40)
+    assert.equal(picked.me.bag.gold, 10)
     await a.request({ op: 'logout' }, (m) => m.logout)
     await a.request({ op: 'act', key: 1 }, deny)
     await stop()

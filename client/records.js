@@ -82,6 +82,10 @@ export function restKey({ me: p, weather, now }) {
   return [town(p)?.name, restProblem(p, now), atFire(p, now), p.skills.firemaking, p.bag.wood, weather]
 }
 export function restPanel({ me: p, weather, now }, button) {
+  if (p.room)
+    return p.room.royal
+      ? button('Im Schloss rasten', 'sleep')
+      : '<p>Zum Schlafen brauchst du ein freies Bett und einen Ofen.</p><button data-go="home">Heim & Schlafen</button>'
   const safe = town(p)
   if (safe)
     return (

@@ -104,7 +104,7 @@ test('Single payout includes assists and disconnected contributors across restar
   const { c0, c1, other } = saved.db.players
   for (const m of saved.mobs.slice(1)) saved.hit(c1, m, 300)
   assert.equal(saved.events.snapshot().wave, 2)
-  assert.equal(c0.bag.gold, 40)
+  assert.equal(c0.bag.gold, 10)
   step(saved, 90000)
   for (const m of [...saved.mobs]) saved.hit(c1, m, 500)
   saved.events.finish('victory')
@@ -112,10 +112,10 @@ test('Single payout includes assists and disconnected contributors across restar
   assert.equal(saved.mobs.length, 0)
   assert.equal(saved.db.loot.length, 8)
   for (const p of [c0, c1]) {
-    assert.equal(p.bag.gold, 95)
+    assert.equal(p.bag.gold, 65)
     assert.equal(p.bag.rune, 1)
   }
-  assert.equal(other.bag.gold, 40)
+  assert.equal(other.bag.gold, 10)
   assert.equal(reload(saved).events.snapshot(), null)
 })
 
@@ -137,8 +137,8 @@ test('Star pickup requires proximity, cannot be replayed and credits all collect
   assert.equal(g.events.snapshot(), null)
   assert.equal(g.db.loot.length, 0)
   for (const { p } of sessions) {
-    assert.equal(p.bag.gold, 75)
-    assert.equal(p.bag.shard, 10)
+    assert.equal(p.bag.gold, 45)
+    assert.equal(p.bag.shard, 6)
     assert.equal(p.bag.rune, 1)
   }
 })
@@ -157,5 +157,5 @@ test('Cancellation and offline expiry clean up temporary objects only and award 
   g.hit(sessions[0].p, g.mobs[0], 1)
   g.events.finish('stopped')
   assert.equal(g.mobs.length, 0)
-  assert.equal(sessions[0].p.bag.gold, 40)
+  assert.equal(sessions[0].p.bag.gold, 10)
 })

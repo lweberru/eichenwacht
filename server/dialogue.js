@@ -1,3 +1,4 @@
+import { chapters } from '../client/crown.js'
 import { completion } from './model.js'
 import { history, lore } from './lore.js'
 import { residents, taskHint, readyForReward } from '../client/quests.js'
@@ -13,6 +14,7 @@ function prompt(game, n, p, turns, text) {
   const job = p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
   const state = {
+    Hauptgeschichte: chapters[p.crown?.stage || 0]?.goal || p.honor,
     Wetter: weatherNames[game.weather],
     Unterricht:
       n.id === 'alrik'
@@ -75,7 +77,8 @@ function prompt(game, n, p, turns, text) {
     'Bekannte Bewohner: ' +
       residents.map((r) => r.name + ' (' + r.job + ', ' + r.city + ')').join(', ') +
       '.',
-    'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, J zeigt Ziele und Weg. Die Karte M nennt auch bei Nebel die Wege zu beiden Portalen. Von Lichtfurt 30 m nach Süden zur Aschengruft bei 0 / 30, von Frostwacht 27 m nach Süden zum Eisenschlund bei -64 / -236. E betritt das Portal. Orklager liegen südöstlich bei 56 / 150, nordöstlich bei 214 / -156 und im Nordwesten bei -164 / -284. Mit 0 belegt man die Tasten 1 bis 8. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C, Haus auf einer trockenen Lichtung außerhalb der Stadt mit H bauen. Bogen und Pfeile im Rucksack I ausrüsten. Das Zauberbuch B zeigt Sprüche und Lernbedingungen. Neue Sprüche lernt man vor Ort bei Alrik am Brunnen in Lichtfurt. Die Karte zeigt nur erkundete Gebiete. Mit L kann man Fackeln entzünden und mit V nach dem Zähmen aufsteigen. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
+    'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, J zeigt Ziele und Weg. Die Karte M nennt auch bei Nebel die Wege zu beiden Portalen. Von Lichtfurt 30 m nach Süden zur Aschengruft bei 0 / 30, von Frostwacht 27 m nach Süden zum Eisenschlund bei -64 / -236. E betritt das Portal. Orklager liegen südöstlich bei 56 / 150, nordöstlich bei 214 / -156 und im Nordwesten bei -164 / -284. Mit 0 belegt man die Tasten 1 bis 8. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C. Eine Waldhütte erfordert Schreinerei 70, Holzfällen 50 und Schmiedekunst 45, zwölf Bausätze, 220 Holz, 95 Erz, 900 Gold und zwei Wächterkerne. H zeigt Pläne, Schlüssel, Ofen, Betten und Reparaturen. Bogen und Pfeile im Rucksack I ausrüsten. Das Zauberbuch B zeigt Sprüche und Lernbedingungen. Neue Sprüche lernt man vor Ort bei Alrik am Brunnen in Lichtfurt. Die Karte zeigt nur erkundete Gebiete. Mit L kann man Fackeln entzünden und mit V nach dem Zähmen aufsteigen. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
+    'Die Hauptgeschichte Die achte Glocke beginnt bei König Aldren in Schloss Abendrot im Nordwesten von Goldhain bei -140 / 194. Vor dem Tor E, dann am Thron E. Das Auftragsbuch J zeigt den aktuellen Schritt. Verrate keine späteren Wendungen, vergib keine Kapitel oder Belohnungen im Gespräch. Ein Weltboss erfordert mindestens zwei aktive Teammitglieder in 18 m Nähe. Drei Waffenangriffe je Waffe, Alrik lehrt Chor des Lebens ab Magie 18 und Sternenwall ab 28. Kleidung in Lichtfurt, Goldhain und Dornhafen.',
     'Im Kampf sind Lager und Schlaf bis zwölf Sekunden nach der letzten Gefahr gesperrt. Mit B und Gelände zielen. Feuer entzündet Bäume und schmilzt Eis. Frostlanze und Eissturm löschen Brände oder tragen 60 und 90 Sekunden über Wasser. Mit E für acht Ausdauer löschen. Sonnenhof nordöstlich von Goldhain bei X −78 und Z 178. Zwei Holz und E reparieren die Scheune. Dort und im Hain jeweils drei Wellen abwehren. Drei verbrannte Bäume kosten den Hain.',
     'Hinweise auf Nachfrage. Aschengruft mit zwei Ebenen und Eisenschlund mit drei. E aktiviert die Siegel jeder Ebene, M zeigt Hinweise. Meide leuchtende Kreise. Für den Kronenschatz unten brauchst du alle dortigen Siegel, den Sieg über den Wächter und einen Dietrich. Im Dorf ist die Rast sicher. Draußen über das Porträt oder O ein Lagerfeuer für zwei Holz entzünden und schlafen, sonst bleibt die Figur angreifbar. Das Wetter beeinflusst Feuermachen. Teams bis fünf Figuren über Taste 9, Rangliste mit F2. Du kannst im Team mit Heilung helfen. Beim Tod fallen entweder die Gegenstände oder die drei höchsten Fertigkeiten verlieren je fünf Prozent. Ungeübte Fertigkeiten verlieren je acht wache Stunden einen Rang.',
     'Momentane Situation: ' + JSON.stringify(state),
@@ -108,8 +111,8 @@ export class Dialogue {
       { p, send } = s
     const n = residents.find((n) => n.id === m.npc)
     if (!n) return
-    const speaker = n.market || game.quests.people.find((o) => o.id === n.id)
-    const near = () => dist(p, speaker) <= (n.market ? 5.55 : 2.6)
+    const speaker = n.court ? n : n.market || game.quests.people.find((o) => o.id === n.id)
+    const near = () => dist(p, speaker) <= (n.court ? 2.9 : n.market ? 5.55 : 2.6)
     const memory = game.db.dialogues?.[p.id]
     const turns = memory?.[n.id] || []
     const post = (data) => send({ dialogue: n.id, ...data })

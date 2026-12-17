@@ -1,3 +1,12 @@
+import { court, chapters } from '../client/crown.js'
+import { audience, chronicle, victories } from './crown.js'
+import { Housing } from './housing.js'
+import { appearance, dress, outfits } from '../client/appearance.js'
+import { landmarks, tailors } from '../client/world.js'
+import { windUp } from './techniques.js'
+import { recoverySeconds } from '../client/combat.js'
+import { Hunts } from './hunts.js'
+import { weaponAttack, ready, recharge, versusPlayer, groupTargets, groupSpell } from './combat.js'
 import { rally, chooseTarget, pursue } from './pursuit.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
@@ -26,7 +35,7 @@ import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
 import { Quests } from './quests.js'
-import { upgradeLandscape } from './terrain-upgrade.js'
+import { upgradeLandscape, settle } from './terrain-upgrade.js'
 import { fishing, faceWater, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
@@ -83,26 +92,36 @@ export class Game {
       }
 
     for (const p of Object.values(this.db.players)) {
+      p.look ??= appearance({ cut: 3 })
+      p.outfit ??= 1
+      p.clothes ??= [0, 1]
       p.book ??= ['fire', 'heal', 'ice', 'ward', 'bolt', 'spring', 'recall']
       initialize(p)
+    }
+    if (!this.db.housingVersion) {
+      this.db.homes = []
+      this.db.housingVersion = 1
     }
     this.online = new Map()
     this.teams = new Teams(this)
     upgradeLandscape(this.db)
+    settle(this.db)
     populate(this)
     this.quests = new Quests(this, generate)
     this.spent = this.db.spent ??= {}
     this.timber = this.db.timber ??= {}
     this.now = Date.now()
+    this.housing = new Housing(this)
     this.tickCount = 0
     this.hazards = new Hazards(this)
     this.elements = new Elements(this)
     this.command = command
     this.events = new WorldEvents(this)
+    this.hunts = new Hunts(this)
     this.elements.tick()
     this.dialogue = new Dialogue(this, reply)
     for (const p of Object.values(this.db.players)) {
-      if (p.exposed && !p.death && !town(p)) this.unattended(p)
+      if (p.exposed && !p.death && !town(p) && !p.room?.royal) this.unattended(p)
       else delete p.exposed
     }
   }
@@ -111,7 +130,7 @@ export class Game {
       ? ['sun', 'wind', 'rain', 'storm', 'rain', 'sun', 'wind', 'sun'][Math.floor(this.now / 120000) % 8]
       : this.rules.weather
   }
-  create(token, name, color = 0) {
+  create(token, name, color = 0, look) {
     const i = this.online.size % 6
     const p = (this.db.players[token] = {
       id: uid(),
@@ -123,7 +142,11 @@ export class Game {
       hp: 100,
       mp: 100,
       sp: 100,
-      bag: { gold: 40, potion: 3, bread: 2, fish: 2, resin: 6, shard: 4, dew: 4, herb: 4 },
+      bag: { gold: 10, potion: 1, bread: 1, herb: 2, resin: 2, torch: 1 },
+      lightKit: true,
+      look: appearance(look),
+      clothes: [0],
+      outfit: 0,
       arcana: 1,
       skills: {},
       pets: [],
@@ -139,7 +162,8 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
-    if (!clear(p, nearby(p, this.db.homes), 0.32, true)) {
+    if (p.room) this.housing.wake(p)
+    if (!p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       p.x = 0
       p.z = 0
     }
@@ -155,9 +179,10 @@ export class Game {
       p.mount = null
     const s = { p, send, dx: 0, dz: 0, run: false, next: 0 }
     if (prior) s.next = prior.next
-    if (!town(p) && !p.death) p.exposed = true
+    if (!town(p) && !p.room?.royal && !p.death) p.exposed = true
     this.online.set(p.id, s)
     if (this.events.data.active) this.events.announce('join', send)
+    if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
     this.broadcast({ log: p.name + ' betritt die Welt.', tone: 'sys' })
     return s
   }
@@ -169,7 +194,7 @@ export class Game {
     const { p } = s
     if (this.online.get(p.id) !== s) return
     if (!p.death) explore(this, s)
-    if (!rest && !town(p) && !p.death) {
+    if (!rest && !town(p) && !p.room?.royal && !p.death) {
       this.unattended(p, s.next)
       return
     }
@@ -205,6 +230,8 @@ export class Game {
     fall(this, p, killer)
   }
   damage(p, d, magic = false, pierce = 0) {
+    const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
+    d = Math.ceil(d * protection)
     return Math.max(
       1,
       Math.ceil(d * pierce),
@@ -224,7 +251,7 @@ export class Game {
     this.events.support(p, q)
   }
   hurt(p, d, killer, magic = false, pierce = 0) {
-    if (p.death || allied(p, killer)) return
+    if (p.death || p.room || allied(p, killer)) return
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
@@ -237,27 +264,38 @@ export class Game {
       if (dist(s.p, m) < 18) s.send({ voice, type: m.type, x: m.x, z: m.z })
   }
   hit(p, m, d, magic = false) {
+    if (!this.hunts.canHit(p, m)) return
     p.lastAttack = this.now
     if (m.name) {
-      this.hurt(m, d, p, magic)
+      this.hurt(m, d, p, magic, 0.35)
       return
     }
     if (m.hp <= 0) return
+    if (m.elite) m.hurtAt = this.now
     m.hp -= d + (m.weak > this.now ? m.extra : 0)
     m.peace = 0
     m.target = p.id
     rally(this, m, p)
     if (m.hp <= 0) {
       record(this, p, 'victory', m)
+      victories(this, p, m)
       this.cry(m, 'death')
-      if (!m.eventId) m.returnAt = this.now + m.seconds * 1000
+      if (m.elite) this.hunts.remove(m, 'victory')
+      else if (!m.eventId) m.returnAt = this.now + m.seconds * 1000
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
       if (m.type === 'wyrm') bag.ruby = 1
-      if (!species[m.type].tame) bag = { gold: Math.ceil(m.max / 4), shard: 2, resin: 2, herb: 1 }
+      if (m.elite || !species[m.type].tame)
+        bag = { gold: Math.ceil(m.max / 4), shard: 2, resin: 2, herb: 1 }
       if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
       if (m.type === 'golem') bag.ore = 6
       Object.assign(bag, species[m.type].drop)
       if (species[m.type].dmg) spoils(bag, m, !!depthAt(m))
+      if (m.elite) {
+        const boss = m.elite === 'boss'
+        bag.gold = boss ? 900 : 125
+        bag.core = boss ? 3 : 1
+        treasure(bag, boss ? 'warden' : 'elite')
+      }
       this.db.loot.push({
         x: m.x,
         z: m.z,
@@ -265,10 +303,10 @@ export class Game {
         id: uid(),
         bag,
         until: this.now + 180000,
-        name: label[m.type],
+        name: m.title || label[m.type],
         claim: this.teams.reserve(p, m),
       })
-      this.note(p, label[m.type] + ' besiegt. Mit E plündern.')
+      this.note(p, (m.title || label[m.type]) + ' besiegt. Mit E plündern.')
     }
     if (m.eventId) this.events.contribute(p, m)
   }
@@ -327,6 +365,51 @@ export class Game {
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
       return
     }
+    if (m.op === 'chapter') return chronicle(this, s, m, pay, add)
+    if (p.room?.royal && m.op === 'act' && m.key === 0) {
+      const guest = court.find((n) => (!m.id || n.id === m.id) && dist(n, p) < 2.9)
+      if (guest) return s.send({ panel: 'chronicle', shop: guest.id })
+    }
+    if (m.op === 'look') {
+      if (!town(p) && !p.room) return err('Ändere dein Aussehen im Dorf oder im Haus.')
+      dress(p, m.look, m.color)
+      return this.note(p, 'Aussehen gespeichert.')
+    }
+    if (m.op === 'wear' || m.op === 'buyClothes') {
+      const id = Number(m.item)
+      if (!Number.isInteger(id) || !outfits[id]) return
+      if (m.op === 'buyClothes') {
+        if (!tailors.some((o) => reach(p, o) && o.stock.includes(id)))
+          return err('Besuche die passende Schneiderei.')
+        if (p.clothes.includes(id)) return
+        if (!pay(p, { gold: outfits[id].price })) return err('Zu wenig Gold.')
+        p.clothes.push(id)
+      }
+      if (p.clothes.includes(id)) p.outfit = id
+      return
+    }
+    if (
+      p.room &&
+      ![
+        'dialogue',
+        'act',
+        'exit',
+        'grant',
+        'revoke',
+        'repair',
+        'cook',
+        'furnish',
+        'expand',
+        'stash',
+        'craft',
+        'eat',
+        'weapon',
+        'equip',
+        'bind',
+        'resetKeys',
+      ].includes(m.op)
+    )
+      return err('Im Haus ruht der Kampf. Mit H verlässt du das Haus.')
     if (m.op === 'dialogue') {
       this.dialogue
         .handle(s, m)
@@ -374,6 +457,13 @@ export class Game {
     const home = this.home(p)
     const market = markets.some((o) => reach(p, o, 3.8))
     const max = maxima(p)
+    if (
+      ['build', 'expand', 'enter', 'exit', 'grant', 'revoke', 'repair', 'cook', 'furnish'].includes(
+        m.op,
+      ) ||
+      (p.room && m.op === 'act')
+    )
+      return this.housing.handle(s, m, pay)
     if (m.op === 'camp') return camp(this, s, pay)
     if (m.op === 'learn') return learn(this, s, m.spell, pay)
     if (m.op === 'drink') return drink(this, s, k, pay)
@@ -492,19 +582,8 @@ export class Game {
       }
       return
     }
-    if (m.op === 'build') {
-      if (home) return err('Du hast schon ein Heim.')
-      const h = { id: uid(), owner: p.id, ...plot(p), bag: {}, type: 'house', style: 0, decor: 0 }
-      const problem = this.buildProblem(h)
-      if (problem) return err(problem)
-      if (!pay(p, { chest: 1 })) return err('Stelle zuerst einen Bausatz her.')
-      this.db.homes.push(h)
-      train(p, 'craft')
-      this.note(p, 'Heim errichtet. Dein Lager bleibt auch nach dem Tod erhalten.')
-      return
-    }
     if (m.op === 'decor' || m.op === 'stash' || m.op === 'style' || m.op === 'breed') {
-      if (!reach(p, home)) return err('Geh zu deinem Heim.')
+      if (!reach(p, home) && !(home && p.room?.id === home.id)) return err('Geh zu deinem Heim.')
       if (m.op === 'decor') {
         home.decor = ((home.decor || 0) + 1) % 3
         return
@@ -570,14 +649,25 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      const site = chapters[p.crown?.stage]?.site
+      if (
+        site &&
+        nearest(
+          landmarks.filter((o) => o.title === site),
+          2.45,
+        )
+      )
+        return s.send({ panel: 'chronicle' })
       const o = nearest(
         [
           ...this.quests.people,
           ...this.db.loot,
           ...this.db.homes,
-          ...localObjects(p, 8).filter(
+          ...localObjects(p, 10).filter(
             (o) =>
               [
+                'palace',
+                'tailor',
                 'farm',
                 'portal',
                 'seal',
@@ -619,6 +709,8 @@ export class Game {
           this.event(p, 'recall')
           return
         }
+        if (o.type === 'palace') return audience(this, s)
+        if (o.type === 'tailor') return s.send({ panel: 'wardrobe' })
         if (o.type === 'stall') {
           s.send({ panel: 'market' })
           return
@@ -630,7 +722,7 @@ export class Game {
           return
         }
         if (o.type === 'house') {
-          if (home === o) s.send({ panel: 'home' })
+          if (home === o || o.guests?.includes(p.id)) s.send({ panel: 'home' })
           else s.send({ panel: 'market', shop: o.id })
           return
         }
@@ -696,27 +788,11 @@ export class Game {
       this.cast(s, key === 2 ? 'fire' : 'heal', m.id)
       return
     }
-    if (key === 1) {
-      reconcile(p)
-      const mode = p.weapon
-      const w = weapons[mode]
-      const o = this.enemy(p, m.id, w.range)
-      if (!o) return err('Kein Gegner in Reichweite. Stadtgebiet ist geschützt.')
-      if (p.sp < 5) return err('Zu wenig Ausdauer.')
-      if (mode === 'archery' && !pay(p, { arrow: 1 })) return err('Keine Pfeile im Rucksack.')
-      p.sp -= 5
-      const { damage: d, delay } = armament(p, now)
-      face(o)
-      train(p, mode)
-      train(p, 'tactics')
-      if (mode !== 'archery') train(p, 'anatomy')
-      this.event(p, mode === 'archery' ? 'arrow' : 'swing', o, o.name ? this.damage(o, d) : d)
-      this.hit(p, o, d)
-      s.next = now + delay
-      return
-    }
+    if (key === 1) return weaponAttack(this, s, m, pay)
     if (key === 8) {
+      if (!ready(this, p, 'potion')) return
       if (!pay(p, { potion: 1 })) return err('Keine Heiltränke mehr.')
+      recharge(p, 'potion', now, 10)
       const n = Math.min(max.hp - p.hp, 45 + Math.floor(rank(p, 'alchemy') / 4))
       p.hp += n
       this.event(p, 'heal', p, Math.ceil(n))
@@ -764,7 +840,7 @@ export class Game {
         3.1,
       )
       if (!o) return err('Geh näher an ein Tier heran.')
-      if (!species[o.type].tame) return err('Dieses Monster lässt sich nicht zähmen.')
+      if (o.elite || !species[o.type].tame) return err('Dieses Monster lässt sich nicht zähmen.')
       const horse = mounts[o.type]
       if (horse) {
         if (p.steeds.includes(o.type)) return err('Diese Pferderasse lebt schon in deinem Stall.')
@@ -796,7 +872,7 @@ export class Game {
     }
   }
   enemy(p, id, range) {
-    if (depthAt(p) && safe(p)) return null
+    if (p.room || (depthAt(p) && safe(p))) return null
     const choices = this.mobs.filter((o) => o.hp > 0 && species[o.type].dmg)
     if (id && this.rules.pvp && !safe(p))
       choices.push(...this.players.filter((q) => q !== p && !allied(p, q) && !safe(q)))
@@ -812,8 +888,12 @@ export class Game {
     const spell = spells[key]
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
+    if (!ready(this, p, key)) return
     const field = point !== undefined
     const foe = spell.power && !field ? this.enemy(p, id, spell.range) : null
+    if (foe && !this.hunts.canHit(p, foe, true)) return
+    const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
+    if (group && (!p.team || !group.length)) return err('Kein passendes Teamziel im Umkreis von 18 m.')
     const effect = field
       ? this.elements.target(p, key, point, spell)
       : foe
@@ -840,11 +920,13 @@ export class Game {
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
     if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch mit B.')
     p.mp -= spell.mana
-    s.next = now + spell.delay
+    recharge(p, key, now, recoverySeconds[key])
+    s.next = now + Math.min(spell.delay, 1100)
     const skill = key === 'heal' ? 'heal' : 'magic'
     const bonus = Math.floor((p.skills[skill] || 0) / 5)
     train(p, skill)
     if (skill === 'heal') train(p, 'magic')
+    if (group) return groupSpell(this, p, key, group)
     if (effect) effect(p)
     if (field) {
       p.a = Math.atan2(point.x - p.x, point.z - p.z)
@@ -853,22 +935,25 @@ export class Game {
     }
     if (foe) {
       p.a = Math.atan2(foe.x - p.x, foe.z - p.z)
-      const damage =
+      let damage =
         spell.power +
         (p.insight > now ? 12 : 0) +
         bonus +
         Math.floor(rank(p, 'evaluate') / 10) +
         Math.floor((p.stats.int - 25) / 6)
       train(p, 'evaluate')
-      if (key === 'ice') foe.slow = now + 4500
-      this.event(p, key, foe, foe.name ? this.damage(foe, damage, true) : damage)
+      if (foe.name) damage = versusPlayer(damage, 0, true)
+      if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
+      this.event(p, key, foe, foe.name ? this.damage(foe, damage, true, 0.35) : damage)
       const center = { x: foe.x, z: foe.z }
-      if (key === 'blizzard') foe.slow = now + 6000
+      if (key === 'blizzard') foe.slow = now + (foe.name || foe.elite ? 2000 : 6000)
       if (key === 'drain')
         p.hp = Math.min(
           maxima(p).hp,
           p.hp +
-            Math.floor(Math.min(34, foe.hp, foe.name ? this.damage(foe, damage, true) : damage) / 2),
+            Math.floor(
+              Math.min(34, foe.hp, foe.name ? this.damage(foe, damage, true, 0.35) : damage) / 2,
+            ),
         )
       this.hit(p, foe, damage, true)
       if (spell.radius) {
@@ -876,6 +961,7 @@ export class Game {
           .filter(
             (m) =>
               m !== foe &&
+              this.hunts.canHit(p, m) &&
               m.hp > 0 &&
               species[m.type].dmg &&
               !safe(m) &&
@@ -887,7 +973,7 @@ export class Game {
           .slice(0, key === 'chain' ? 3 : 8)
         for (const m of extra) {
           const half = Math.floor(damage / 2)
-          if (key === 'blizzard') m.slow = now + 6000
+          if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
           this.event(foe, key === 'chain' ? 'jump' : 'splash', m, half)
           this.hit(p, m, half, true)
         }
@@ -924,10 +1010,12 @@ export class Game {
   tick(dt, now = Date.now()) {
     this.now = now
     this.tickCount++
+    if (this.tickCount % 1200 === 0) this.housing.tick()
     if (this.tickCount % 20 === 0)
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
     this.elements.tick()
     this.events.tick()
+    this.hunts.tick()
     this.hazards.tick()
     this.quests.tick(dt)
     const homes = this.db.homes
@@ -993,7 +1081,7 @@ export class Game {
           p.a = Math.atan2(vx, vz)
         }
       }
-      if (town(p)) delete p.exposed
+      if (town(p) || p.room?.royal) delete p.exposed
       else p.exposed = true
       if (p.litUntil) {
         if (p.litUntil <= now) {
@@ -1033,7 +1121,7 @@ export class Game {
       p.mp = Math.min(max.mp, p.mp + dt * (2.7 + rank(p, 'meditation') * 0.018))
       if (p.renewal > now) p.hp = Math.min(max.hp, p.hp + dt * 2)
       if (!p.lastHit || now - p.lastHit > 8000) p.hp = Math.min(max.hp, p.hp + dt * 1.6)
-      if (p.pets.length && !s.away) {
+      if (p.pets.length && !s.away && !p.room) {
         if (!s.pet || dist(s.pet, p) > 10)
           s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
         const pet = s.pet,
@@ -1044,7 +1132,8 @@ export class Game {
           pet.z += (p.z - pet.z) * dt * 4
         }
         const enemy = this.mobs.find(
-          (o) => o.hp > 0 && o.target === p.id && dist(o, p) < 3 && sight(o, p),
+          (o) =>
+            o.hp > 0 && this.hunts.canHit(p, o) && o.target === p.id && dist(o, p) < 3 && sight(o, p),
         )
         if (enemy && !(s.petAt > now)) {
           const damage =
@@ -1060,7 +1149,7 @@ export class Game {
     for (const m of this.mobs) {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
-        if (!m.eventId && now >= m.returnAt)
+        if (!m.elite && !m.eventId && now >= m.returnAt)
           Object.assign(m, {
             ...m.base,
             hp: m.max,
@@ -1070,9 +1159,13 @@ export class Game {
             peace: 0,
             slow: 0,
             attackAt: 0,
+            attacks: 0,
+            techAt: 0,
           })
         continue
       }
+      if (m.elite && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target)
+        m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
       if (!m.eventId && !players.some((p) => dist(p, m) < 52)) continue
       if (m.peace > now) {
         m.target = null
@@ -1080,7 +1173,7 @@ export class Game {
       }
       const kind = species[m.type]
       const visible = players.filter(
-        (p) => !p.death && !(p.hidden > now) && dist(p, m) < 13 && sight(m, p),
+        (p) => !p.death && !(p.hidden > now) && dist(p, m) < (m.elite ? 19 : 13) && sight(m, p),
       )
       if (!(m.callAt > now)) {
         if (
@@ -1092,7 +1185,9 @@ export class Game {
         m.callAt = now + 8000 + Math.random() * 8000
       }
       const valid = (q) =>
-        !safe(q) && (!(m.level > 1) || (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= 21))
+        !safe(q) &&
+        (!(m.level > 1) ||
+          (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= (m.elite ? 42 : 21)))
       const q = chooseTarget(this, m, visible, valid)
       if (q) this.engage(q)
       if (q && m.type === 'warden') this.hazards.challenge(m, q)
@@ -1105,11 +1200,11 @@ export class Game {
         this.events.march(m, dt)
         continue
       }
-      if (!q && (!m.goal || now > m.until)) {
+      if (!q && (!m.goal || now > m.roamUntil)) {
         const a = Math.random() * 6.28,
           r = Math.random() * 3
         m.goal = { x: m.base.x + Math.sin(a) * r, z: m.base.z + Math.cos(a) * r }
-        m.until = now + 3000 + Math.random() * 6000
+        m.roamUntil = now + 3000 + Math.random() * 6000
       }
       const dest = q || m.goal,
         d = dist(m, dest)
@@ -1121,9 +1216,11 @@ export class Game {
       } else if (q && !(now < m.attackAt)) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         this.cry(m, 'attack')
-        if (kind.slow) q.slow = now + kind.slow
         const strike = m.strike ?? kind.dmg,
-          pierce = m.grade ? m.grade * 0.07 : 0
+          pierce = m.elite === 'boss' ? 0.55 : m.elite ? 0.34 : m.grade ? m.grade * 0.07 : 0
+        if (windUp(this, m, q, strike)) continue
+        if (kind.slow) q.slow = now + kind.slow
+        if (m.type === 'dragon') this.elements.plan('fire', q)?.(m)
         this.event(
           m,
           m.type === 'dragon' ? 'fire' : kind.range ? 'bolt' : 'bite',
@@ -1131,17 +1228,21 @@ export class Game {
           this.damage(q, strike, kind.magic, pierce),
         )
         this.hurt(q, strike, m, kind.magic, pierce)
-        m.attackAt = now + (kind.delay || 1300)
+        m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
     }
   }
   snapshot(s) {
     const { p } = s
-    const range = depthAt(p)
-      ? visibility(p, this.now)
-      : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
+    const range = p.room
+      ? 30
+      : depthAt(p)
+        ? visibility(p, this.now)
+        : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
     const near = (o) => dist(p, o) < range && (!depthAt(p) || sight(p, o))
-    const entities = this.quests.people.filter(near).map(({ phase, ...n }) => n)
+    const entities = (p.room?.royal ? court : this.quests.people)
+      .filter(near)
+      .map(({ phase, ...n }) => n)
     for (const { p: q, pet } of this.online.values()) {
       if (q.death || !near(q)) continue
       entities.push({
@@ -1153,8 +1254,11 @@ export class Game {
         away: !!this.online.get(q.id)?.away,
         swimming: swimming(q, this.elements.ice),
         name: q.name,
+        honor: q.honor,
         color: q.color || 0,
-        ward: q.ward > this.now,
+        look: q.look,
+        outfit: q.outfit,
+        ward: q.ward > this.now || q.aegis > this.now || q.brace > this.now,
         hp: q.hp,
         max: maxima(q).hp,
         bounty: q.bounty,
@@ -1171,18 +1275,31 @@ export class Game {
     for (const m of this.mobs)
       if (m.hp > 0 && near(m)) {
         const { x, z, type, a, hp, id, max } = m
-        entities.push({ x, z, type, a, hp, id, max, level: m.level, eventId: m.eventId })
+        entities.push({
+          x,
+          z,
+          type,
+          a,
+          hp,
+          id,
+          max,
+          level: m.level,
+          eventId: m.eventId,
+          elite: m.elite,
+          title: m.title,
+        })
       }
     return {
       state: true,
       combat: combatTime(p, this.now),
       party: this.teams.snapshot(s),
-      warnings: depthAt(p) ? this.hazards.zones.filter((o) => near(o) || dist(p, o) <= o.r) : undefined,
+      warnings: this.hazards.zones.filter((o) => near(o) || dist(p, o) <= o.r),
+      boss: this.hunts.snapshot(),
       survey: explore(this, s),
-      buildProblem: this.home(p) ? undefined : this.buildProblem(plot(p)),
+      buildProblem: p.room || this.home(p) ? undefined : this.buildProblem(plot(p)),
       worldEvent: this.events.snapshot(),
       rules: this.rules,
-      weather: depthAt(p) ? 'cave' : this.weather,
+      weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
       me: p,
       entities,
@@ -1194,7 +1311,7 @@ export class Game {
         .filter((q) => q.fire?.until > this.now && near(q.fire))
         .map((q) => ({ ...q.fire, id: 'camp' + q.id, type: 'brazier', s: 0.6, a: 0 })),
       online: this.online.size,
-      homes: this.db.homes.map(({ bag, ...h }) => (h.owner === p.id ? { ...h, bag } : h)),
+      homes: this.db.homes.map((h) => this.housing.describe(p, h)),
       offers: this.db.offers,
       loot: this.db.loot.map(({ bag, claim, ...b }) => ({ ...b, reserved: claim?.until > this.now })),
       cool: Math.max(0, s.next - this.now),

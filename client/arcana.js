@@ -76,6 +76,8 @@ export const spellLessons = {
   ice: [4, 12],
   ward: [8, 20],
   recall: [12, 28],
+  chorus: [18, 65],
+  aegis: [28, 95],
   spring: [16, 'chest'],
   bolt: [20, 'chest'],
   burst: [25, 'chest'],
@@ -85,6 +87,24 @@ export const spellLessons = {
   meteor: [65, 'crown'],
 }
 export const extraSpells = {
+  chorus: {
+    name: 'Chor des Lebens',
+    shortcut: '–',
+    symbol: '✤',
+    mana: 32,
+    cost: { herb: 3, dew: 1 },
+    delay: 1100,
+    desc: 'Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben.',
+  },
+  aegis: {
+    name: 'Sternenwall',
+    shortcut: '–',
+    symbol: '⛨',
+    mana: 38,
+    cost: { shard: 3, nettle: 1 },
+    delay: 1300,
+    desc: '12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m.',
+  },
   burst: {
     name: 'Feuerring',
     shortcut: 'X',
