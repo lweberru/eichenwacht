@@ -31,6 +31,7 @@ Wenn du Geografie oder Objektverteilung änderst, erzeuge die Grafiken im Projek
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 npm run landschaft
+npm run portraits
 npm run handbuch
 npm test
 ```

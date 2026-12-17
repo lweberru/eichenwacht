@@ -738,3 +738,40 @@ main input[type='range'] {
 body:has(#herald:not([hidden])) #notices {
   top: 205px;
 }
+#panel.guidebook {
+  width: min(940px, 94vw);
+  right: 50%;
+  transform: translate(50%, -50%);
+}
+.bestiary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(258px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.bestiary-grid article {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(112deg, #302e28, #1c2026 58%);
+  border-radius: 7px;
+  border: 1px solid #98764585;
+  padding: 8px;
+}
+.bestiary-grid article > div {
+  width: 86px;
+  height: 86px;
+  flex-shrink: 0;
+  background-image: url(art/wesen.webp);
+  background-size: 600% 500%;
+}
+.bestiary-grid small {
+  display: block;
+  line-height: 1.55;
+  font-size: 12px;
+}
+.bestiary-grid strong {
+  font:
+    bold 15px Title,
+    serif;
+}

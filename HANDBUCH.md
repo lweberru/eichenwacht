@@ -171,8 +171,8 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 
 | Name | Portal X / Z | Empfehlung | Bewohner |
 | --- | --- | --- | --- |
-| Aschengruft | 0 / 30 | Südlich von Lichtfurt – Für Einsteiger | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter |
-| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter |
+| Aschengruft | 0 / 30 | Südlich von Lichtfurt – Für Einsteiger | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
+| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
 
 Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
 
@@ -188,16 +188,32 @@ Folge den leuchtenden Ringen auf der Karte mit **M**. Zum Mitmachen genügt ein 
 
 ## Kreaturen
 
-| Art | Leben | Grundschaden | Angriff | Zähmbar |
-| --- | --- | --- | --- | --- |
-| Orkkrieger | 48 | 7 | Physisch im Nahkampf | Nein |
-| Orkhäuptling | 108 | 13 | Physisch im Nahkampf | Nein |
-| Rotfuchs | 20 | 0 | Friedlich | Ja |
-| Waldwolf | 56 | 10 | Physisch im Nahkampf | Ja |
-| Lindwurm | 145 | 19 | Magisch im Nahkampf | Ja |
-| Glutspinne | 34 | 6 | Physisch mit Verlangsamung | Nein |
-| Knochenknecht | 64 | 9 | Physisch im Nahkampf | Nein |
-| Nebelgeist | 53 | 11 | Magisch auf 6 m | Nein |
-| Frostflatterer | 32 | 6 | Magisch im Nahkampf | Nein |
-| Eisengolem | 126 | 17 | Physisch im Nahkampf | Nein |
-| Kronenwächter | 212 | 19 | Magisch im Nahkampf | Nein |
+| Art | Vorkommen | Leben | Grundschaden | Angriff | Futter zum Zähmen |
+| --- | --- | --- | --- | --- | --- |
+| Kronenhirsch | Wald | 40 | 0 | Friedlich | Sternkraut |
+| Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | Sternkraut |
+| Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | Forelle |
+| Wildkeiler | Obstwiesen | 62 | 9 | Physisch im Nahkampf | Brot |
+| Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – |
+| Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – |
+| Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – |
+| Moorunke | Moor | 58 | 8 | Physisch auf 4 m | – |
+| Weidenwächter | Moor | 156 | 15 | Physisch mit Verlangsamung | – |
+| Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – |
+| Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – |
+| Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – |
+| Aschenschleim | Aschengruft | 38 | 5 | Physisch mit Verlangsamung | – |
+| Truhenbeißer | Aschengruft | 81 | 13 | Physisch im Nahkampf | – |
+| Kristallkäfer | Eisenschlund | 95 | 12 | Physisch im Nahkampf | – |
+| Eiswyvern | Eisenschlund | 118 | 14 | Magisch auf 6 m | – |
+| Orkkrieger | Orkbande | 48 | 7 | Physisch im Nahkampf | – |
+| Orkhäuptling | Orkbande | 108 | 13 | Physisch im Nahkampf | – |
+| Rotfuchs | Wildnis | 20 | 0 | Friedlich | Forelle |
+| Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | Forelle |
+| Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | Feuerherz |
+| Glutspinne | Aschengruft · Eisenschlund | 34 | 6 | Physisch mit Verlangsamung | – |
+| Knochenknecht | Aschengruft | 64 | 9 | Physisch im Nahkampf | – |
+| Nebelgeist | Aschengruft · Eisenschlund | 53 | 11 | Magisch auf 6 m | – |
+| Frostflatterer | Eisenschlund | 32 | 6 | Magisch im Nahkampf | – |
+| Eisengolem | Eisenschlund | 126 | 17 | Physisch im Nahkampf | – |
+| Kronenwächter | Aschengruft · Eisenschlund | 212 | 19 | Magisch im Nahkampf | – |

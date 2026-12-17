@@ -1,3 +1,4 @@
+import { creature } from './creatures.js'
 import { floorAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
@@ -1047,6 +1048,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
   return root
 }
 export function animal(type) {
+  if (species[type].habitat) return creature(type, new T.Group(), { part, box, beam, lump, cyl })
   if (!species[type].tame) return monster(type)
   const fox = type === 'fox',
     dragon = type === 'wyrm',

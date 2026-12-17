@@ -14,7 +14,8 @@ import {
   bridgeModel,
 } from './models.js'
 export function createView(canvas) {
-  const quick = new URLSearchParams(location.search).has('lite')
+  const quick =
+    new URLSearchParams(location.search).has('lite') || matchMedia('(pointer:coarse)').matches
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: !quick,

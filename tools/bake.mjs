@@ -9,7 +9,11 @@ export async function bake(file, draw) {
     await p.route('**/*', async (r) => {
       const f = new URL(r.request().url()).pathname
       if (f === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
-      if (!/^\/[a-z]+\.js$/.test(f)) return r.abort()
+      if (
+        !/^\/[a-z]+\.js$/.test(f) &&
+        !['/vendor/three.module.min.js', '/vendor/three.core.min.js'].includes(f)
+      )
+        return r.abort()
       return r.fulfill({
         contentType: 'application/javascript',
         body: await fs.readFile(new URL('../client' + f, import.meta.url)),

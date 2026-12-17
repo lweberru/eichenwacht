@@ -1,10 +1,11 @@
+import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
 import { swimming } from './land.js'
 import { journal } from './journal.js'
 import { events } from './events.js'
 import { patrons, direction } from './quests.js'
 import { surface } from './chart.js'
-import { depthAt, depths } from './depths.js'
+import { depthAt, depths, species } from './depths.js'
 import { weapons, attributes, groups, maxima, rank } from './progression.js'
 import { spells, weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
 import {
@@ -47,6 +48,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  guidebook: 'Bestiarium',
   quests: 'Auftragsbuch',
   magic: 'Zauberbuch',
   bag: 'Rucksack',
@@ -174,7 +176,7 @@ export function setup(send, act, quality, sound, cast) {
     stories = false,
     signature = '',
     shop = '',
-    lite = new URLSearchParams(location.search).has('lite'),
+    lite = new URLSearchParams(location.search).has('lite') || matchMedia('(pointer:coarse)').matches,
     audio = true,
     channel = 'world',
     lastMap = 0,
@@ -240,6 +242,7 @@ export function setup(send, act, quality, sound, cast) {
   const tip = $('#tip')
   for (const el of document.querySelectorAll('[data-act],.shortcut')) {
     el.onmouseenter = () => {
+      if (document.body.classList.contains('touch')) return
       const key = el.dataset.act,
         k = el.dataset.go,
         u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))
@@ -284,7 +287,7 @@ export function setup(send, act, quality, sound, cast) {
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
     panel.className = page
-    $('#badge').innerHTML = icon(page)
+    $('#badge').innerHTML = icon(page === 'guidebook' ? 'skills' : page)
     $('h2').textContent = shop ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     render()
@@ -563,6 +566,7 @@ export function setup(send, act, quality, sound, cast) {
       html +=
         '<h3>Material finden</h3><p>Fälle Bäume mit 4, gewinne Erz an grauen Felsen mit 5 und angle am Fluss mit 6. Sammle violettes Sternkraut mit E.</p>'
     }
+    if (page === 'guidebook') html = guide(tab, button)
     if (page === 'home') {
       if (!home)
         html =
@@ -610,10 +614,15 @@ export function setup(send, act, quality, sound, cast) {
             button('Züchten', 'breed')
         }
       }
+      html =
+        '<button data-go="guidebook">Bestiarium · ' +
+        Object.keys(species).length +
+        ' Arten</button>' +
+        html
       html +=
         '<h3>Tiere · ' +
         p.pets.length +
-        ' / 6</h3><p>Mit 7 zähmst du einen Fuchs mit Fisch. Wölfe und Lindwürmer musst du vorher schwächen. Lindwürmer fressen Feuerherzen.</p>'
+        ' / 6</h3><p>Mit 7 zähmst du Tiere. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst.</p>'
       p.pets.forEach((v, i) => {
         html += row(
           '',
@@ -752,6 +761,9 @@ export function setup(send, act, quality, sound, cast) {
           )
           .join('') +
         '<h3>Steuerung</h3>'
+      if (document.body.classList.contains('touch'))
+        html +=
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Leiste von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
         ['Maus', 'Klicken oder halten zum Laufen'],
@@ -946,7 +958,7 @@ function map(c, s, full) {
         o.x,
         o.z,
         full ? (depth ? 10 : o.type === 'player' ? 5 : 2.6) : o.type === 'player' ? 8 : 6,
-        o.type === 'fox' ? '#ffba46' : o.type === 'player' ? '#4ed5fa' : '#ff5646',
+        species[o.type]?.dmg === 0 ? '#ffba46' : o.type === 'player' ? '#4ed5fa' : '#ff5646',
         !full,
       )
   if (full && !depth) {

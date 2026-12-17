@@ -1,9 +1,11 @@
+import { touchControls } from './touch.js'
+import { species } from './depths.js'
 import { weapons } from './progression.js'
 import { readyForReward } from './quests.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
-import { spells, localObjects, markets } from './world.js'
+import { names, spells, localObjects, markets } from './world.js'
 import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
 import { announce, setup, log, notice, icon, $, setText } from './ui.js'
@@ -108,6 +110,10 @@ function connect() {
         ready = true
       }
       state = m
+      $('#steal').hidden =
+        !m.rules.pvp ||
+        !focus ||
+        !m.entities.some((o) => o.type === 'player' && o.id === focus && !safe(o) && dist(o, m.me) < 2.4)
       anchor = performance.now()
       if (!dir.dx && !dir.dz) player.a = m.me.a
       ui.update(m)
@@ -160,6 +166,7 @@ function steer(dx, dz, run = false) {
   send({ op: 'move', ...dir })
 }
 function release() {
+  touch.reset()
   keys.clear()
   goal = null
   held = false
@@ -237,14 +244,8 @@ const verbs = {
   well: 'Am Brunnen heilen',
   ruin: 'Feuerherz opfern',
   ...Object.fromEntries(
-    ['spider', 'warden', 'golem', 'bat', 'skeleton', 'wraith', 'orc', 'orcChief'].map((k) => [
-      k,
-      'Angreifen',
-    ]),
+    Object.entries(species).map(([k, v]) => [k, v.dmg ? 'Angreifen' : v.name + ' zähmen']),
   ),
-  wolf: 'Angreifen',
-  wyrm: 'Angreifen',
-  fox: 'Fuchs zähmen',
 }
 function all() {
   return [
@@ -262,6 +263,7 @@ function pick(x, y) {
     const t = o.type
     if (dist(o, player) > 38) continue
     let h =
+      species[t]?.height * 0.4 ||
       {
         portal: 1.75,
         tree: 2.52,
@@ -275,7 +277,8 @@ function pick(x, y) {
         rock: 0.67,
         herb: 0.29,
         loot: o.eventId ? 1 : 0.55,
-      }[t] || 0.67
+      }[t] ||
+      0.67
     const v = view.local(o.x, o.z, h),
       s = view.scale
     const w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
@@ -286,7 +289,45 @@ function pick(x, y) {
   }
   return best
 }
+const touch = touchControls(canvas, {
+  tap: choose,
+  zoom: view.zoom,
+  stop: () => {
+    goal = null
+    held = false
+    keys.clear()
+  },
+  target: (e) => {
+    const o = pick(e.clientX, e.clientY)
+    if (!o?.hp) return
+    goal = null
+    focus = o.id
+    notice((o.name || label[o.type]) + ' anvisiert')
+  },
+  cycle: () => {
+    const targets = state.entities
+      .filter((o) => species[o.type]?.dmg && !o.pet && dist(player, o) < 22)
+      .sort((a, b) => dist(player, a) - dist(player, b))
+    const o = targets[(targets.findIndex((o) => o.id === focus) + 1) % targets.length]
+    focus = o?.id
+    goal = null
+    notice(o ? label[o.type] + ' · ' + Math.round(dist(player, o)) + ' m' : 'Keine Gegner in der Nähe.')
+  },
+  clear: () => {
+    release()
+    focus = null
+    hover = null
+  },
+  steal: () => {
+    if (focus) send({ op: 'steal', id: focus })
+  },
+})
 canvas.onpointerdown = (e) => {
+  if (!ready) return
+  if (e.pointerType === 'touch') touch.start(e)
+  else choose(e)
+}
+function choose(e) {
   if (!ready) return
   const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
   pointer = { x: e.clientX, y: e.clientY }
@@ -308,18 +349,19 @@ canvas.onpointerdown = (e) => {
     return
   }
   if (o) {
-    const shoot = state.me.weapon === 'archery' && o.hp && !o.pet && o.type !== 'fox'
+    const shoot = state.me.weapon === 'archery' && o.hp && !o.pet && species[o.type]?.dmg
     const stop = shoot ? weapons.archery.range - 0.65 : (o.r || 0) + 1.58
     goal = { x: o.x, z: o.z, id: o.id, stop, shoot: !!shoot }
     held = false
   } else {
     goal = view.world(pointer.x, pointer.y)
-    held = true
+    held = e.pointerType !== 'touch'
     pressAt = performance.now()
-    canvas.setPointerCapture(e.pointerId)
+    if (held) canvas.setPointerCapture(e.pointerId)
   }
 }
 canvas.onpointermove = (e) => {
+  if (e.pointerType === 'touch') return touch.move(e)
   pointer = { x: e.clientX, y: e.clientY }
   hover = pick(pointer.x, pointer.y)
   canvas.style.cursor = hover ? 'pointer' : 'crosshair'
@@ -327,11 +369,15 @@ canvas.onpointermove = (e) => {
 canvas.onpointerleave = () => {
   hover = null
 }
-canvas.onpointerup = () => {
+canvas.onpointerup = (e) => {
+  if (e.pointerType === 'touch') return touch.end(e)
   if (held && performance.now() - pressAt > 220) goal = null
   held = false
 }
-canvas.onpointercancel = release
+canvas.onpointercancel = (e) => (e.pointerType === 'touch' ? touch.end(e) : release())
+canvas.onlostpointercapture = (e) => {
+  if (e.pointerType === 'touch') touch.end(e)
+}
 canvas.oncontextmenu = (e) => e.preventDefault()
 canvas.onwheel = (e) => {
   e.preventDefault()
@@ -344,6 +390,11 @@ function walk(dt, now, arr) {
   const down = (a, b) => +(keys.has(a) || keys.has(b))
   let dx = down('d', 'arrowright') - down('a', 'arrowleft'),
     dz = down('s', 'arrowdown') - down('w', 'arrowup')
+  if (touch.axis.x || touch.axis.z) {
+    dx = touch.axis.x
+    dz = touch.axis.z
+    goal = null
+  }
   if (goal) {
     const o = goal.id ? arr.find((o) => o.id === goal.id) : goal
     if (!o) goal = null
@@ -370,7 +421,7 @@ function walk(dt, now, arr) {
   const len = Math.hypot(dx, dz) || 1
   dx /= len
   dz /= len
-  const run = keys.has('shift')
+  const run = keys.has('shift') || touch.axis.run
   steer(dx, dz, run)
   const speed = travelSpeed(state.me, swimming(p), run, state.now),
     obstacles = nearby(p, state.homes)
@@ -433,23 +484,38 @@ function overlays(arr, now) {
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
     } else if (o.type === 'loot' && o.eventId) tag(o.id, o.x, o.z, 2.1, 'Sternensplitter · E', 'deliver')
     else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)
-    else if (o.hp && o.type !== 'fox')
+    else if (o.hp && species[o.type]?.dmg)
       tag(
         o.id,
         o.x,
         o.z,
-        {
-          orc: 2.7,
-          orcChief: 3.58,
-          warden: 3.85,
-          golem: 3.1,
-          skeleton: 2.55,
-          wraith: 2.98,
-          wyrm: 2.78,
-          bat: 2.58,
-        }[o.type] || 1.95,
+        species[o.type]?.height ||
+          {
+            orc: 2.7,
+            orcChief: 3.58,
+            warden: 3.85,
+            golem: 3.1,
+            skeleton: 2.55,
+            wraith: 2.98,
+            wyrm: 2.78,
+            bat: 2.58,
+          }[o.type] ||
+          1.95,
         (o.eventId ? '✦ ' : '') + label[o.type] + '  ' + o.hp + '/' + o.max,
         o.eventId ? 'foe raider' : 'foe',
+      )
+    else if (
+      o.hp &&
+      species[o.type]?.dmg === 0 &&
+      (focus === o.id || hover?.id === o.id || dist(player, o) < 3)
+    )
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        species[o.type].height || 1.85,
+        label[o.type] + ' · ' + names[species[o.type].food],
+        'deliver',
       )
     else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')
       tag(

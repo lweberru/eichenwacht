@@ -206,6 +206,7 @@ export class Game {
       if (!species[m.type].tame) bag = { gold: Math.ceil(m.max / 4), shard: 2, resin: 2, herb: 1 }
       if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
       if (m.type === 'golem') bag.ore = 6
+      Object.assign(bag, species[m.type].drop)
       this.db.loot.push({
         x: m.x,
         z: m.z,
@@ -524,7 +525,7 @@ export class Game {
           this.note(p, '+' + qty + ' Sternkraut')
           return
         }
-        key = { tree: 4, rock: 5, fox: 7 }[o.type] || 1
+        key = species[o.type]?.dmg === 0 ? 7 : { tree: 4, rock: 5 }[o.type] || 1
         m.id = o.id
       }
     }
@@ -607,11 +608,11 @@ export class Game {
       if (!o) return err('Geh näher an ein Tier heran.')
       if (!species[o.type].tame) return err('Dieses Monster lässt sich nicht zähmen.')
       if (p.pets.length >= 6) return err('Dein Stall ist voll.')
-      if (o.type !== 'fox' && o.hp > o.max * (0.5 + rank(p, 'tame') * 0.004))
+      if (species[o.type].dmg && o.hp > o.max * (0.5 + rank(p, 'tame') * 0.004))
         return err(
           'Schwäche das Tier zuerst auf ' + Math.floor(50 + rank(p, 'tame') * 0.4) + ' % Leben.',
         )
-      const food = o.type === 'wyrm' ? 'ruby' : 'fish'
+      const food = species[o.type].food
       if (!pay(p, { [food]: 1 })) return err('Du brauchst ' + names[food] + '.')
       p.pets.unshift(o.type)
       s.pet = null
@@ -624,7 +625,7 @@ export class Game {
   }
   enemy(p, id, range) {
     if (depthAt(p) && safe(p)) return null
-    const choices = this.mobs.filter((o) => o.hp > 0 && o.type !== 'fox')
+    const choices = this.mobs.filter((o) => o.hp > 0 && species[o.type].dmg)
     if (id && this.rules.pvp && !safe(p))
       choices.push(...this.players.filter((q) => q !== p && !safe(q)))
     return choices
@@ -765,9 +766,7 @@ export class Game {
         )
         if (enemy && !(s.petAt > now)) {
           const damage =
-            { fox: 4, wolf: 9, wyrm: 16 }[pet.type] +
-            Math.floor(rank(p, 'lore') / 8) +
-            (p.fed > now ? 5 : 0)
+            species[pet.type].companion + Math.floor(rank(p, 'lore') / 8) + (p.fed > now ? 5 : 0)
           train(p, 'lore')
           this.event(pet, 'swing', enemy, damage)
           this.hit(p, enemy, damage)
@@ -802,13 +801,13 @@ export class Game {
         if (
           visible.length &&
           !m.target &&
-          (m.type === 'fox' || visible.every((q) => safe(q) || dist(q, m) >= 7.8))
+          (!kind.dmg || visible.every((q) => safe(q) || dist(q, m) >= 7.8))
         )
           this.cry(m, 'idle')
         m.callAt = now + 8000 + Math.random() * 8000
       }
       let q = visible.find((p) => p.id === m.target && dist(p, m) < 13 && !safe(p))
-      if (!q && m.type !== 'fox') q = visible.find((p) => !safe(p) && dist(p, m) < 7.8)
+      if (!q && kind.dmg) q = visible.find((p) => !safe(p) && dist(p, m) < 7.8)
       if (m.eventId && q && !this.events.inRange(m, q)) q = null
       if (q && !m.target) this.cry(m, 'alert')
       m.target = q?.id
@@ -828,7 +827,7 @@ export class Game {
         m.a = Math.atan2(dest.x - m.x, dest.z - m.z)
         const step = dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1)
         const next = { x: m.x + Math.sin(m.a) * step, z: m.z + Math.cos(m.a) * step }
-        if ((m.type === 'fox' || !safe(next)) && clear(next, nearby(next, homes))) {
+        if ((!kind.dmg || !safe(next)) && clear(next, nearby(next, homes))) {
           if (m.eventId) m.track.push({ x: m.x, z: m.z })
           m.x = next.x
           m.z = next.z

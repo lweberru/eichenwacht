@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.6.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.7.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -11,6 +11,7 @@
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
 | Browser und Server | 3D mit Zoom, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
+| Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zwei-Finger-Zoom und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
 | Weltereignisse | Zufällige Orkbande, Geisterzug und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
@@ -22,12 +23,13 @@
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
 | Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −64 / −236 |
+| Bestiarium | 27 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | Charakterentwicklung | 41 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, drei Grundwerte bis 100, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
 | Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilzähler und direktem Schuss per Klick, Fäuste, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Magie | Sieben Zauber, Mana und vier sammelbare Zutaten. Angriff, Verlangsamung, Heilung, Schutz, Gruppenheilung und Heimkehr. | B, 4–6, E |
 | Handwerk und Wirtschaft | 13 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
-| Tiere | Drei zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
+| Tiere | Sieben zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
 | Aufträge | Mira, Jorik, Nele, Ida und Brann bewegen sich in fünf Städten. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
@@ -69,7 +71,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 ## Prüfstand und Pflege
 
 - Chromium hat die Anmeldeaufforderung direkt und über die bisherige Adresse mit TLS 1.3 und WSS erreicht. Certbot hat die Erneuerung einschließlich Nginx-Reload erfolgreich simuliert. Der Spielstand stimmte beim Vergleich nach dem Update mit der vorherigen Sicherung überein. OpenTofu meldete keine Abweichungen.
-- 38 automatisierte Tests bestanden. Fünf Tests prüfen Ereignisplanung und Meldungen, Patrouillen, Beiträge, Beute, Ablauf und Spielstand. Zwei weitere prüfen Bogenwechsel, Schussweite, Munition und Bauplatzprüfung. Der Netzwerktest prüft auch Adminrechte und die gespeicherte Automatik.
+- 41 automatisierte Tests bestanden. Drei neue Tests prüfen Lebensräume, einmalige Übernahme, Modellanimation, Lauteinstellungen, Futter, Begleiter und Beute. Tabletansichten und Menüs wurden in Chromium und WebKit mit simulierten Touch-Eingaben geprüft. Chromium prüfte auch Sprint, Abbruch und Zwei-Finger-Zoom. Kein Test auf physischer iPad-Hardware.
+- Die vorherigen 38 Tests bleiben aktiv. Fünf Tests prüfen Ereignisplanung und Meldungen, Patrouillen, Beiträge, Beute, Ablauf und Spielstand. Zwei weitere prüfen Bogenwechsel, Schussweite, Munition und Bauplatzprüfung. Der Netzwerktest prüft auch Adminrechte und die gespeicherte Automatik.
 - Eine lokale Chromium-Testwelt prüft die Bedienung mit Adminstart und Abbruch, Meldung bei eingeklapptem Chat, Karte, Bogenwahl, Schuss per Klick, Pfeilzähler, Einsammeln eines Sternensplitters, Herstellen des Bausatzes und Hausbau.
 - Zwei Tests prüfen Wasser, Ausdauer, Brücken, Grenzen und den Wiedereinstieg im Wasser. Vier weitere spielen beide Entscheidungen beider Reihen durch, einschließlich Speichern nach jedem Kapitel, Abgabebedingungen und Schutz vor mehrfacher Auszahlung.
 - Im isolierten Chromium-Test wurden der Beginn bei Mira, der Weg über den Fluss mit Wassertreten und der Fortschritt im Auftragsbuch geprüft. Die vorhandenen Einzelaufträge wurden erneut geprüft.
@@ -83,6 +86,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.7.0** ergänzt Tabletsteuerung, ein bebildertes Bestiarium und 16 neue Arten.
 - **0.6.0** ergänzt zufällige Weltereignisse mit wandernden Gegnern und Sammelzielen, sichtbare Waffen, Bogenkampf per Klick und Bauplatzvorschau.
 - **0.5.0** führt Schwimmen als 41. Fertigkeit, zwei verzweigte Auftragsreihen und den automatisierten HTTPS-Betrieb ein.
 - **0.4.0** ergänzt das Auftragsbuch und KI-gestützte Aufgaben in allen fünf Städten. Die Spielwelt läuft auf einer mit OpenTofu bereitgestellten STACKIT-VM.

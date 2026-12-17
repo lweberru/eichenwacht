@@ -1,3 +1,4 @@
+import { habitat } from '../client/fieldguide.js'
 import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
 import { patrons, supplies } from '../client/quests.js'
@@ -137,16 +138,17 @@ out.push(
 )
 table(
   'Kreaturen',
-  ['Art', 'Leben', 'Grundschaden', 'Angriff', 'Zähmbar'],
-  Object.values(species).map((s) => [
+  ['Art', 'Vorkommen', 'Leben', 'Grundschaden', 'Angriff', 'Futter zum Zähmen'],
+  Object.entries(species).map(([type, s]) => [
     s.name,
+    habitat(type),
     s.hp,
     s.dmg,
     !s.dmg
       ? 'Friedlich'
       : (s.magic ? 'Magisch' : 'Physisch') +
         (s.range ? ' auf ' + s.range + ' m' : s.slow ? ' mit Verlangsamung' : ' im Nahkampf'),
-    s.tame ? 'Ja' : 'Nein',
+    s.tame ? names[s.food] : '–',
   ]),
 )
 const file = new URL('../HANDBUCH.md', import.meta.url),

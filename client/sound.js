@@ -1,3 +1,4 @@
+import { species } from './depths.js'
 import { safe } from './world.js'
 import { road, bank, swimming } from './land.js'
 // "Am Mondbrunnen" • original 6/8 theme, alternating harp and recorder over bowed fifths.
@@ -219,19 +220,21 @@ export function soundscape() {
     const t = ctx.currentTime
     if (t - lastVoice < 0.115 && action !== 'death') return
     lastVoice = t
-    const [pitch, band, beats, quality] = {
-      orc: [132, 450, 2, 'sawtooth'],
-      orcChief: [83, 245, 3, 'square'],
-      fox: [670, 1800, 2, 'sine'],
-      wolf: [225, 395, 1, 'triangle'],
-      wyrm: [73, 190, 2, 'sawtooth'],
-      spider: [820, 4900, 4, 'triangle'],
-      skeleton: [263, 1070, 3, 'square'],
-      bat: [1620, 5800, 3, 'sine'],
-      wraith: [473, 890, 1, 'sine'],
-      golem: [57, 114, 3, 'triangle'],
-      warden: [109, 245, 2, 'sawtooth'],
-    }[type]
+    const [pitch, band, beats, quality] =
+      species[type]?.voice ||
+      {
+        orc: [132, 450, 2, 'sawtooth'],
+        orcChief: [83, 245, 3, 'square'],
+        fox: [670, 1800, 2, 'sine'],
+        wolf: [225, 395, 1, 'triangle'],
+        wyrm: [73, 190, 2, 'sawtooth'],
+        spider: [820, 4900, 4, 'triangle'],
+        skeleton: [263, 1070, 3, 'square'],
+        bat: [1620, 5800, 3, 'sine'],
+        wraith: [473, 890, 1, 'sine'],
+        golem: [57, 114, 3, 'triangle'],
+        warden: [109, 245, 2, 'sawtooth'],
+      }[type]
     const end = action === 'death',
       attack = action === 'attack'
     const v = (1 - d / 18) ** 1.4 * (action === 'idle' ? 0.58 : 1)

@@ -1,4 +1,4 @@
-import { sight } from '../client/depths.js'
+import { species, sight } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train } from '../client/progression.js'
 function direction(p, q) {
@@ -13,7 +13,7 @@ export function ability(game, s, k, pay) {
   const nearby = game.mobs
     .filter((o) => o.hp > 0 && dist(p, o) < 30 + rank(p, 'track'))
     .sort((a, b) => dist(p, a) - dist(p, b))
-  const foes = nearby.filter((o) => o.type !== 'fox' && dist(p, o) < 9 && sight(p, o))
+  const foes = nearby.filter((o) => species[o.type].dmg && dist(p, o) < 9 && sight(p, o))
   const bonus = rank(p, k)
   p.hidden = 0
   if (k === 'meditation') {

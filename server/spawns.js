@@ -1,3 +1,4 @@
+import { addFauna } from './fauna.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
 import { species } from '../client/depths.js'
@@ -9,8 +10,9 @@ function spawn(point, index) {
 }
 export function populate(game) {
   game.db.spawns ??= creatures
-    .filter((c) => clear(c, nearby(c, game.db.homes)) && (c.type === 'fox' || !safe(c)))
+    .filter((c) => clear(c, nearby(c, game.db.homes)) && (!species[c.type].dmg || !safe(c)))
     .map((c) => ({ ...c, count: 1, seconds: c.seconds || 35 }))
+  addFauna(game.db)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
 }
 export function editSpawn(game, m) {
@@ -43,7 +45,7 @@ export function editSpawn(game, m) {
     Math.abs(x) > 750 ||
     Math.abs(z) > 360 ||
     !clear({ x, z }, nearby({ x, z }, game.db.homes)) ||
-    (type !== 'fox' && safe({ x, z })) ||
+    (species[type].dmg && safe({ x, z })) ||
     portals.some((o) => dist(o, { x, z }) < 3.6)
   )
     return 'Wähle eine freie Fläche außerhalb von Mauern, Portalen, Wasser und Schutzgebieten.'

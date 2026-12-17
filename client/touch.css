@@ -1,0 +1,277 @@
+#stick,
+#touch-tools {
+  display: none;
+}
+.touch #hud,
+.touch #scene {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+.touch {
+  --slot: 54px;
+  --ui: 1;
+  overscroll-behavior: none;
+}
+.touch #stick {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  bottom: max(26px, env(safe-area-inset-bottom));
+  left: max(28px, env(safe-area-inset-left));
+  width: 142px;
+  height: 142px;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  border: 2px solid #e8c17abd;
+  background: radial-gradient(
+    circle,
+    #121d2355 43%,
+    #10141799 45%,
+    #221e1e9e 60%,
+    #ffdb972e 63%,
+    #12191e99 65%
+  );
+  box-shadow:
+    inset 0 0 14px #0007,
+    0 4px 12px #160e1059;
+}
+.touch #stick:before {
+  content: '';
+  width: 78%;
+  height: 78%;
+  position: absolute;
+  border-radius: 50%;
+  border: 2px dashed #ffe4a155;
+}
+#stick i {
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 44% 34%, #766446, #262227 76%);
+  box-shadow: var(--trim);
+  border: 2px solid #f7ce8c;
+  pointer-events: none;
+}
+#stick.run {
+  border-color: #9cffe4;
+  box-shadow: inset 0 0 26px #58f3a978;
+}
+.touch #touch-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: absolute;
+  bottom: 116px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.touch #touch-tools button,
+.touch #use button {
+  min-height: 44px;
+  min-width: 68px;
+  background: var(--panel);
+  border: 1px solid #d5b579;
+  color: #ffe7b0;
+  box-shadow: var(--trim);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.touch #use {
+  bottom: 170px;
+}
+.touch #use kbd,
+.touch #menu kbd,
+.touch #tip,
+.touch #journal b {
+  display: none !important;
+}
+.touch #menu {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  right: max(23px, env(safe-area-inset-right));
+  gap: 10px;
+}
+.touch .shortcut {
+  width: 53px;
+  height: 53px;
+}
+.touch #bar {
+  bottom: max(25px, env(safe-area-inset-bottom));
+}
+.touch #chat {
+  bottom: 193px;
+  left: 22px;
+  width: 290px;
+  z-index: 2;
+}
+.touch #chat.folded {
+  width: 216px;
+}
+.touch #channels,
+.touch #journal,
+.touch #send button,
+.touch #close,
+.touch main button,
+.touch #load button {
+  min-height: 44px;
+}
+.touch #close,
+.touch #send button,
+.touch #fold {
+  min-width: 44px;
+}
+.touch #send {
+  height: 46px;
+}
+.touch input,
+.touch select,
+.touch #load input,
+.touch #line {
+  font-size: 16px;
+}
+.touch #panel main,
+.touch #load {
+  overscroll-behavior: contain;
+}
+.touch #profile,
+.touch #radar {
+  scale: 0.91;
+}
+.touch #profile {
+  transform-origin: top left;
+}
+.touch #radar {
+  transform-origin: top right;
+}
+.touch #journal {
+  top: 128px;
+}
+.touch #world-event:not([hidden]) {
+  top: 184px;
+}
+.touch main .row {
+  flex-wrap: wrap;
+}
+.touch main .row > div:not(.art) {
+  min-width: 105px;
+}
+@media (max-width: 980px) {
+  .touch {
+    --ui: 0.88;
+    --slot: 52px;
+  }
+  .touch #menu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .touch #notices {
+    max-width: 360px;
+  }
+}
+@media (max-width: 740px), (max-height: 620px) {
+  .touch {
+    --ui: 0.76;
+    --slot: 48px;
+  }
+  .touch #menu {
+    right: 12px;
+    gap: 6px;
+  }
+  .touch #stick {
+    width: 120px;
+    height: 120px;
+    left: 16px;
+  }
+  .touch #chat {
+    bottom: 166px;
+    left: 16px;
+  }
+  .touch #history {
+    height: 105px;
+  }
+  .touch #profile,
+  .touch #radar {
+    scale: 0.69;
+  }
+  .touch #journal {
+    top: 104px;
+    left: 20px;
+  }
+  .touch #world-event:not([hidden]) {
+    top: 154px;
+  }
+  .touch #area {
+    top: 14px;
+  }
+}
+@media (max-width: 620px) {
+  .touch {
+    --ui: 0.83;
+    --slot: min(11vw, 49px);
+  }
+  .touch #area {
+    top: 113px;
+    left: 69%;
+  }
+  .touch #area .location {
+    padding: 4px;
+  }
+  .touch #world-event:not([hidden]) {
+    top: 163px;
+    scale: 0.91;
+  }
+  .touch #stick {
+    bottom: 126px;
+  }
+  .touch #chat {
+    bottom: 267px;
+  }
+  .touch #menu {
+    bottom: 118px;
+  }
+  .touch #touch-tools {
+    bottom: 118px;
+    flex-direction: column;
+  }
+  .touch #use {
+    bottom: 326px;
+  }
+  .touch #notices {
+    top: 262px;
+    min-width: 78%;
+  }
+  .touch #herald:not([hidden]) {
+    top: 210px;
+  }
+  .touch #panel {
+    right: 2vw;
+    width: 96vw;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch {
+    --ui: 0.7;
+  }
+  .touch #chat {
+    left: 16px;
+    bottom: 160px;
+  }
+  .touch #chat.folded {
+    left: auto;
+    right: 13px;
+    bottom: 221px;
+  }
+  .touch #use {
+    bottom: 100px;
+    left: 65%;
+  }
+  .touch #touch-tools {
+    bottom: 100px;
+    left: 40%;
+  }
+  .touch #world-event:not([hidden]) {
+    top: 158px;
+    scale: 0.85;
+  }
+}

@@ -40,6 +40,20 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
 
+## Auf dem Tablet spielen
+
+Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Mit zwei Fingern auf der Spielfläche zoomst du. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+
+Die acht Aktionen unten sind Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+
+![Steuerung auf dem Tablet im Querformat](docs/Tablet.jpg)
+
+## Tiere und Monster
+
+Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 27 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für die sieben zähmbaren Arten. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
+
+![Bestiarium mit den 16 neuen Arten im Hochformat](docs/Bestiarium.jpg)
+
 ## Weltereignisse
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf der Weltkarte markiert ein leuchtender Ring die Gruppe. Die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
@@ -183,6 +197,10 @@ Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig l
 ```sh
 PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
 ```
+
+### Neue Arten ab 0.7
+
+Die erste Aktualisierung einer Standardwelt ergänzt bis zu 220 neue Spawnpunkte an freien Stellen. Bestehende Punkte bleiben erhalten. Die Erweiterung läuft nur einmal. Welten ganz ohne Standardpunkte behalten ihre eigene Auswahl. Alle Arten stehen im Spawn-Editor zur Verfügung.
 
 ### Vor dem Wechsel von 0.2 auf 0.3
 

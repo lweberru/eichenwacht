@@ -1,3 +1,4 @@
+import { fauna } from './bestiary.js'
 // The two underground maps occupy isolated coordinate ranges. All rectangles are
 // [centre x, centre z, half width, half depth] relative to the map origin.
 export const depths = [
@@ -33,6 +34,8 @@ export const depths = [
       ['wraith', 0, -16],
       ['skeleton', 20, 7],
       ['warden', 22, -17],
+      ['slime', -5, 6],
+      ['mimic', 24, 10],
     ],
   },
   {
@@ -73,6 +76,8 @@ export const depths = [
       ['golem', 21, -20],
       ['warden', 0, -18],
       ['wraith', -6, -20],
+      ['beetle', -13, 5],
+      ['drake', 22, -10],
     ],
   },
 ]
@@ -95,11 +100,12 @@ export function sight(a, b) {
   return true
 }
 export const species = {
+  ...fauna,
   orc: { name: 'Orkkrieger', hp: 48, dmg: 7, speed: 2.85, delay: 1500 },
   orcChief: { name: 'Orkhäuptling', hp: 108, dmg: 13, speed: 2.55, delay: 1700 },
-  fox: { name: 'Rotfuchs', hp: 20, dmg: 0, tame: true },
-  wolf: { name: 'Waldwolf', hp: 56, dmg: 10, tame: true },
-  wyrm: { name: 'Lindwurm', hp: 145, dmg: 19, magic: true, tame: true },
+  fox: { name: 'Rotfuchs', hp: 20, dmg: 0, tame: true, food: 'fish', companion: 4 },
+  wolf: { name: 'Waldwolf', hp: 56, dmg: 10, tame: true, food: 'fish', companion: 9 },
+  wyrm: { name: 'Lindwurm', hp: 145, dmg: 19, magic: true, tame: true, food: 'ruby', companion: 16 },
   spider: { name: 'Glutspinne', hp: 34, dmg: 6, speed: 4.2, slow: 850 },
   skeleton: { name: 'Knochenknecht', hp: 64, dmg: 9, speed: 2.9 },
   wraith: { name: 'Nebelgeist', hp: 53, dmg: 11, speed: 2.5, magic: true, range: 6 },
