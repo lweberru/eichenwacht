@@ -1,3 +1,4 @@
+import { events } from './events.js'
 import { editor } from './editor.js'
 import { colors, weatherNames } from './world.js'
 const root = document.querySelector('#load')
@@ -92,6 +93,7 @@ export function gate(transmit, leave) {
   }
   function admin(m) {
     mode = 'admin'
+    const active = m.worldEvent
     const r = m.rules,
       check = (v) => (v ? 'checked' : '')
     layout(
@@ -108,6 +110,21 @@ export function gate(transmit, leave) {
    )
    .join('')}</select></label></div>
  <button type="submit">Regeln speichern</button>${button('Sicherung erstellen', 'backup')}</form>
+ <div class="topline"><b>Weltereignisse</b>${button(m.automaticEvents ? 'Automatik pausieren' : 'Automatik einschalten', 'automaticEvents', m.automaticEvents ? 'off' : 'on')}</div>
+ <div class="options">${
+   active
+     ? '<strong>' +
+       esc(events[active.kind].title) +
+       ' · ' +
+       (active.total - active.points.length) +
+       ' / ' +
+       active.total +
+       '</strong>' +
+       button('Ereignis beenden', 'stopEvent', active.id)
+     : Object.entries(events)
+         .map(([k, e]) => button(e.title + ' starten', 'startEvent', k))
+         .join('')
+ }</div>
  <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
  <div class="topline"><b>Konten · ${m.users.length}</b>${button('Aktualisieren', 'admin')}</div>
  ${m.users.map((u) => `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`).join('')}`,
@@ -168,6 +185,7 @@ export function gate(transmit, leave) {
       )
     )
       return
+    if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
     if (['logout', 'import', 'select'].includes(op)) return transmit({ op, id })

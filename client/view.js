@@ -1,7 +1,7 @@
 import { bridge, biome, swimming } from './land.js'
 import { depthAt, depths } from './depths.js'
 import * as T from './vendor/three.module.min.js'
-import { objects, BRIDGES, SAFE, towns, localObjects, markets } from './world.js'
+import { plot, objects, BRIDGES, SAFE, towns, localObjects, markets } from './world.js'
 import {
   jetty,
   fishingBoat,
@@ -209,6 +209,7 @@ export function createView(canvas) {
   }
   const selection = ring(0.82, 0xffdb82),
     route = ring(0.36, 0xfff4b4),
+    site = ring(1, 0x68ffbe),
     focus = ring(0.92, 0xffe699)
   const props = new Map(),
     actors = new Map(),
@@ -321,12 +322,20 @@ export function createView(canvas) {
       let m = props.get(o.id)
       if (!m || m.style !== o.style || m.decor !== o.decor) {
         if (m) scene.remove(m)
-        m = model(o)
+        if (o.type === 'loot' && o.eventId) {
+          m = crystal()
+          m.position.set(o.x, 1, o.z)
+          m.scale.setScalar(0.68)
+        } else m = model(o)
         m.base = m.material
         m.decor = o.decor
         m.style = o.style
         props.set(o.id, m)
         scene.add(m)
+      }
+      if (o.type === 'loot' && o.eventId) {
+        m.rotation.y = t * 1.45
+        m.position.y = 1 + 0.14 * Math.sin(t * 2.7)
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
@@ -356,7 +365,14 @@ export function createView(canvas) {
         props.delete(k)
       }
   }
-  function draw(state, p, t, dt, goal, hover) {
+  function draw(state, p, t, dt, goal, hover, planning) {
+    site.visible = planning && state.buildProblem !== undefined && !depthAt(p)
+    if (site.visible) {
+      const h = plot(state.me)
+      site.position.set(h.x, 0.09, h.z)
+      site.scale.setScalar(h.r)
+      site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
+    }
     center = { x: p.x, z: p.z - 1.08 }
     camera.position.set(center.x, 70 * sin, center.z + 70 * cos)
     let x = Math.round(p.x / 3) * 3,
@@ -432,9 +448,13 @@ export function createView(canvas) {
               ? 'hero'
               : 'friend'
           : remote.type
-      if (!m || m.role !== role || m.tint !== remote.color) {
+      if (!m || m.role !== role || m.tint !== remote.color || m.weapon !== remote.weapon) {
         if (m) scene.remove(m)
-        m = remote.type === 'player' || remote.type === 'npc' ? hero(role, remote.color) : animal(role)
+        m =
+          remote.type === 'player' || remote.type === 'npc'
+            ? hero(role, remote.color, remote.weapon)
+            : animal(role)
+        m.weapon = remote.weapon
         m.tint = remote.color
         m.role = role
         m.position.set(o.x, 0, o.z)

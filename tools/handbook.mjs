@@ -1,4 +1,5 @@
 import { journeys, goalName } from '../client/journeys.js'
+import { events } from '../client/events.js'
 import { patrons, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { groups, attributes } from '../client/progression.js'
@@ -123,6 +124,15 @@ table(
 )
 out.push(
   'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  '',
+)
+table(
+  'Weltereignisse',
+  ['Ereignis', 'Gemeinsames Ziel', 'Bonus pro beteiligter Figur'],
+  Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
+)
+out.push(
+  'Folge den leuchtenden Ringen auf der Karte mit **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.',
   '',
 )
 table(

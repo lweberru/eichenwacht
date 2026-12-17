@@ -1,14 +1,13 @@
 import { waypoints } from './journeys.js'
 import { swimming } from './land.js'
 import { journal } from './journal.js'
-import { patrons } from './quests.js'
+import { events } from './events.js'
+import { patrons, direction } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths } from './depths.js'
 import { weapons, attributes, groups, maxima, rank } from './progression.js'
 import { spells, weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
 import {
-  plot,
-  buildable,
   dist,
   safe,
   zone,
@@ -23,6 +22,8 @@ import {
 } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
+  bow: 'M4 3C10 2 11 6 14 9L15 10C18 13 22 14 21 20M4 3L6 18L21 20M3 21L21 3M15 3H21V9M4 17L7 20',
+  arrow: 'M2 22L21 3M14 4L21 3L20 10L14 4M2 22V17L6 13V18H11L7 22H2',
   quests:
     'M6 3H20Q23 3 22 8H18V6Q18 3 20 3 M18 6V19Q18 22 15 22H4Q1 22 2 17H14Q13 22 16 22 M6 17V6Q6 3 9 3 M9 8H15 M9 12H13',
   magic: 'M12 1L14 9L22 12L14 14L12 23L10 14L2 12L10 9Z M4 3V7 M2 5H6 M20 17V21 M18 19H22',
@@ -67,7 +68,10 @@ export const menus = {
 }
 const picture = (i) =>
   'background-position:' + ((i % 4) * 100) / 3 + '% ' + (Math.floor(i / 4) * 100) / 3 + '%'
-const art = (k) => '<div class="art" style="' + picture(icons[k]) + '"></div>'
+const art = (k) =>
+  ['bow', 'arrow'].includes(k)
+    ? '<div class="art bow-art">' + icon(k) + '</div>'
+    : '<div class="art" style="' + picture(icons[k]) + '"></div>'
 const row = (k, text, btn = '') =>
   '<div class="row">' + (k ? art(k) : '') + '<div>' + text + '</div>' + btn + '</div>'
 const button = (txt, op, item = '', disabled = false) =>
@@ -111,6 +115,45 @@ export function log(text, tone = '') {
   if (tone === 'world' && $('#channels button').className !== 'on') e.hidden = true
   box.scrollTop = box.scrollHeight
 }
+let heraldTimer
+export function announce({ kind, area, message, phase }) {
+  const title = events[kind].title + ' · ' + area
+  log(title + ' · ' + message, 'gold')
+  const el = $('#herald')
+  clearTimeout(heraldTimer)
+  setText(el.querySelector('strong'), title)
+  setText(el.querySelector('span'), message)
+  el.hidden = false
+  heraldTimer = setTimeout(
+    () => {
+      el.hidden = true
+    },
+    phase === 'join' ? 5000 : 7500,
+  )
+}
+function updateEvent(state) {
+  const e = state.worldEvent,
+    card = $('#world-event')
+  card.hidden = !e
+  if (!e) return
+  const p = state.me,
+    info = events[e.kind],
+    seconds = Math.max(0, Math.ceil((e.expires - state.now) / 1000))
+  const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  const point = e.points.reduce((a, b) => (dist(p, b) < dist(p, a) ? b : a))
+  const where = depthAt(p) ? 'An der Oberfläche' : direction(p, point, false)
+  const count = e.total - e.points.length + ' / ' + e.total
+  if (card.dataset.kind !== e.kind) {
+    card.dataset.kind = e.kind
+    card.querySelector('.pennant').innerHTML = icon(e.kind === 'stars' ? 'magic' : 'bad')
+    setText(card.querySelector('strong'), info.title)
+  }
+  setText(card.querySelector('time'), time)
+  setText($('#event-progress'), count + '  ·  ' + where)
+  const target = $('#event-target')
+  if (target)
+    setText(target, count + ' · ' + time + ' übrig\n' + (depthAt(p) ? where : direction(p, point)))
+}
 export function notice(text, tone = 'gold') {
   const e = document.createElement('div'),
     c = $('#notices')
@@ -152,6 +195,11 @@ export function setup(send, act, quality, sound, cast) {
         '"><kbd>' +
         i +
         '</kbd>' +
+        (i === 1
+          ? '<span class="bow-art" hidden>' +
+            icon('bow') +
+            '</span><span id="ammo" class="count" hidden></span>'
+          : '') +
         (i === 8 ? '<span class="count"></span>' : '') +
         '</button>',
     )
@@ -341,15 +389,6 @@ export function setup(send, act, quality, sound, cast) {
       home = state.homes.find((o) => o.owner === p.id),
       near = home && dist(home, p) < 6
     const owner = state.homes.find((h) => h.id === shop)?.owner
-    const canBuild =
-      page === 'home' &&
-      !home &&
-      buildable(
-        plot(p),
-        state.homes,
-        state.entities.filter((o) => o.type === 'player'),
-        state.loot,
-      )
     const sig = JSON.stringify(
       page === 'quests'
         ? [
@@ -364,14 +403,14 @@ export function setup(send, act, quality, sound, cast) {
         : page === 'settings'
           ? [p.name, lite, audio, state.online]
           : page === 'map'
-            ? [town(p)?.name, depthAt(p)?.name, p.bag.rune]
+            ? [town(p)?.name, depthAt(p)?.name, p.bag.rune, state.worldEvent?.id]
             : [
                 p.bag,
                 p.skills,
                 home,
                 p.pets,
                 near,
-                canBuild,
+                page === 'home' ? state.buildProblem : null,
                 state.offers,
                 tab,
                 p.bounty,
@@ -396,24 +435,47 @@ export function setup(send, act, quality, sound, cast) {
             button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !p.bag[w.item]),
           )
           .join('') +
-        '</div><h3>Im Gepäck</h3>'
+        '</div><p class="equipped">Aktiv · ' +
+        weapons[p.weapon].name +
+        ' · ' +
+        weapons[p.weapon].range +
+        ' m' +
+        (p.weapon === 'archery' ? ' · ' + (p.bag.arrow || 0) + ' Pfeile' : '') +
+        '</p>' +
+        (p.weapon === 'archery'
+          ? '<p>' +
+            (p.bag.arrow
+              ? 'Klicke zum Schießen auf einen Gegner oder visiere ihn mit Umschalt + Klick an und drücke 1.'
+              : 'Keine Pfeile. Stelle unter C aus 1 Holz und 1 Eisenerz zehn Pfeile her oder kaufe sie am Markt.') +
+            '</p>'
+          : !p.bag.bow
+            ? '<p>Für den Fernkampf brauchst du einen Bogen und Pfeile. Beides gibt es am Markt und im Handwerk (C).</p>'
+            : '') +
+        '<h3>Im Gepäck</h3>'
       for (const [k, n] of Object.entries(p.bag))
-        if (k !== 'gold')
+        if (k !== 'gold') {
+          const equip =
+            k === 'sword' ? 'blade' : Object.keys(weapons).find((key) => weapons[key].item === k)
           html += row(
             k,
             names[k] + ' × ' + n + '<small>' + (tags[k] || 'Rohstoff') + '</small>',
-            k === 'bandage'
-              ? button('Verbinden', 'bandage')
-              : k === 'potion'
-                ? '<button data-act="8">Trinken</button>'
-                : k === 'bread'
-                  ? button('Essen', 'eat')
-                  : k === 'shield' || k === 'armor' || (k === 'sword' && p.weapon === 'blade')
-                    ? '<span class="sys">Angelegt</span>'
-                    : '',
+            equip
+              ? p.weapon === equip
+                ? '<span class="sys">Angelegt</span>'
+                : button('Anlegen', 'weapon', equip)
+              : k === 'bandage'
+                ? button('Verbinden', 'bandage')
+                : k === 'potion'
+                  ? '<button data-act="8">Trinken</button>'
+                  : k === 'bread'
+                    ? button('Essen', 'eat')
+                    : k === 'shield' || k === 'armor'
+                      ? '<span class="sys">Angelegt</span>'
+                      : '',
           )
+        }
       html +=
-        '<h3>Ausrüstung</h3><p>Werkzeuge und eine einfache Klinge hast du immer dabei. Stahlklinge und Kettenhemd legst du automatisch an. Beim Tod bleibt dein gesamtes Gepäck samt Gold zurück.</p><button data-go="craft">Zum Handwerk</button>'
+        '<h3>Ausrüstung</h3><p>Werkzeuge und eine einfache Klinge hast du immer dabei. Die Klinge verwendet automatisch dein bestes Schwert. Rüstung und Schild wirken, sobald du sie trägst. Beim Tod bleibt dein gesamtes Gepäck samt Gold zurück.</p><button data-go="craft">Zum Handwerk</button>'
     }
     if (page === 'magic') {
       html =
@@ -504,14 +566,14 @@ export function setup(send, act, quality, sound, cast) {
     if (page === 'home') {
       if (!home)
         html =
-          '<p>Suche in der Wildnis eine Lichtung mit 8 m freiem Platz nördlich von dir. Ein Bausatz kostet 8 Holz und 2 Erz. Du kannst ein Haus besitzen.</p>' +
-          (canBuild
-            ? '<span class="sys">Bauplatz frei</span>'
-            : '<span class="gold">Hier kannst du noch nicht bauen.</span>') +
+          '<h3>Ein Haus bauen</h3><p>1. Sammle 8 Holz (4) und 2 Eisenerz (5). Stelle mit C einen Bausatz her oder kaufe ihn am Markt für 52 Gold.</p><p>2. Suche außerhalb der Stadt eine Lichtung. Der Kreis markiert den Bauplatz 4,3 m nördlich von dir. Mit WASD kannst du ihn verschieben.</p>' +
+          (state.buildProblem
+            ? '<span class="gold">' + state.buildProblem + '</span>'
+            : '<span class="sys">Bauplatz frei · Ein Haus pro Figur</span>') +
           row(
             'chest',
             'Bausatz × ' + (p.bag.chest || 0),
-            button('Haus errichten', 'build', '', !p.bag.chest),
+            button('Haus errichten', 'build', '', !p.bag.chest || !!state.buildProblem),
           ) +
           '<button data-go="craft">Zum Handwerk</button>'
       else {
@@ -621,6 +683,21 @@ export function setup(send, act, quality, sound, cast) {
       html =
         '<div class="guide"><div><canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p></div><div>'
       const dungeon = depthAt(p)
+      if (state.worldEvent) {
+        const info = events[state.worldEvent.kind]
+        html +=
+          '<div class="event-guide"><h3>' +
+          info.title +
+          '</h3><b id="event-target"></b><p>' +
+          info.goal +
+          ' ' +
+          (dungeon ? 'Verlasse den Dungeon im Süden.' : 'Folge den leuchtenden Ringen.') +
+          '</p><small>' +
+          (info.pack ? 'Lande einen Treffer' : 'Birg einen Splitter') +
+          ' für den Bonus bei Erfolg · ' +
+          info.gold +
+          ' Gold und eine Reiserune.</small></div>'
+      }
       if (dungeon)
         html +=
           '<h3>' +
@@ -727,6 +804,9 @@ export function setup(send, act, quality, sound, cast) {
     const attack = weapons[p.weapon]
     if (bar.children[0].dataset.weapon !== p.weapon) {
       bar.children[0].dataset.weapon = p.weapon
+      bar.children[0].setAttribute('aria-label', attack.name)
+      bar.querySelector('.bow-art').hidden = p.weapon !== 'archery'
+      $('#ammo').hidden = p.weapon !== 'archery'
       bar.children[0].style.cssText = picture(
         { blade: 1, archery: 4, mace: 5, wrestle: 14, fencing: 1 }[p.weapon],
       )
@@ -740,7 +820,8 @@ export function setup(send, act, quality, sound, cast) {
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
-    setText($('.count'), p.bag.potion || 0)
+    setText($('#bar [data-act="8"] .count'), p.bag.potion || 0)
+    if (p.weapon === 'archery') setText($('#ammo'), String(p.bag.arrow || 0))
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
     const loc = zone(p)
@@ -771,6 +852,7 @@ export function setup(send, act, quality, sound, cast) {
     render()
     if (performance.now() - lastMap > 130) {
       lastMap = performance.now()
+      updateEvent(state)
       map($('#mini'), state, false)
       if (page === 'map') {
         map($('#big'), state, true)
@@ -939,6 +1021,27 @@ function map(c, s, full) {
     g.lineWidth = 3.5
     g.strokeStyle = '#fff7bd'
     g.strokeRect(-size / 2, -size / 2, size, size)
+    g.restore()
+  }
+  if (!depth && s.worldEvent) {
+    const e = s.worldEvent,
+      star = e.kind === 'stars'
+    const size = full && !star ? 18 : 13
+    const points = full && !star ? e.points.slice(0, 1) : e.points
+    g.save()
+    for (const o of points) {
+      disk(o.x, o.z, size, star ? '#194570' : '#892d27', true)
+      g.strokeStyle = star ? '#81fffc' : '#ffb074'
+      g.lineWidth = 4
+      g.beginPath()
+      g.arc(X(o.x), Z(o.z), size + 6 + 4 * Math.sin(s.now * 0.005), 0, Math.PI * 2)
+      g.stroke()
+      g.fillStyle = '#fff9ca'
+      g.font = 'bold ' + size * 1.65 + 'px Inter'
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.fillText(star ? '✦' : '!', X(o.x), Z(o.z) + 1)
+    }
     g.restore()
   }
   g.save()

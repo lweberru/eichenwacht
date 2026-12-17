@@ -196,6 +196,23 @@ export function soundscape() {
         }[fx] || [71, 78],
       )
   }
+  function signal(phase) {
+    if (!ctx) return
+    const notes =
+      phase === 'victory'
+        ? [50, 57, 62, 66]
+        : phase === 'start' || phase === 'join'
+          ? [50, 57, 62]
+          : [57, 50]
+    notes.forEach((n, i) => {
+      const t = ctx.currentTime + i * 0.21,
+        f = hz(n),
+        len = i === notes.length - 1 ? 1.45 : 0.61
+      note('effect', f * 0.985, t, len, 0.22, 'triangle', f, 0.065)
+      note('effect', 2 * f, t, len, 0.066, 'sine', 2.006 * f, 0.09)
+      note('effect', 3 * f, t, len, 0.025, 'sine', 3 * f, 0.08)
+    })
+  }
   let lastVoice = -1
   function voice(type, action, d) {
     if (!ctx || d >= 18 || !active) return
@@ -203,6 +220,8 @@ export function soundscape() {
     if (t - lastVoice < 0.115 && action !== 'death') return
     lastVoice = t
     const [pitch, band, beats, quality] = {
+      orc: [132, 450, 2, 'sawtooth'],
+      orcChief: [83, 245, 3, 'square'],
       fox: [670, 1800, 2, 'sine'],
       wolf: [225, 395, 1, 'triangle'],
       wyrm: [73, 190, 2, 'sawtooth'],
@@ -267,6 +286,7 @@ export function soundscape() {
   return {
     start,
     follow,
+    signal,
     effect,
     voice,
     levels,

@@ -1,3 +1,4 @@
+import { weapons } from './progression.js'
 import { readyForReward } from './quests.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
@@ -5,7 +6,7 @@ import { soundscape, skyEffects } from './sound.js'
 import { spells, localObjects, markets } from './world.js'
 import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
-import { setup, log, notice, icon, $, setText } from './ui.js'
+import { announce, setup, log, notice, icon, $, setText } from './ui.js'
 
 const canvas = $('#scene'),
   load = $('#load')
@@ -57,6 +58,8 @@ function leave() {
   labels.clear()
   $('#history').replaceChildren()
   $('#notices').replaceChildren()
+  $('#herald').hidden = true
+  $('#world-event').hidden = true
   sky(null)
   audio.follow(null, 'sun')
 }
@@ -110,6 +113,9 @@ function connect() {
       ui.update(m)
     } else if (m.voice && player) {
       audio.voice(m.type, m.voice, dist(player, m))
+    } else if (m.worldMessage) {
+      announce(m.worldMessage)
+      audio.signal(m.worldMessage.phase)
     } else if (m.log) {
       log(m.log, m.tone)
       if (m.tone !== 'sys') notice(m.log, m.tone)
@@ -231,7 +237,10 @@ const verbs = {
   well: 'Am Brunnen heilen',
   ruin: 'Feuerherz opfern',
   ...Object.fromEntries(
-    ['spider', 'warden', 'golem', 'bat', 'skeleton', 'wraith'].map((k) => [k, 'Angreifen']),
+    ['spider', 'warden', 'golem', 'bat', 'skeleton', 'wraith', 'orc', 'orcChief'].map((k) => [
+      k,
+      'Angreifen',
+    ]),
   ),
   wolf: 'Angreifen',
   wyrm: 'Angreifen',
@@ -258,12 +267,14 @@ function pick(x, y) {
         tree: 2.52,
         house: 3.3,
         player: o.swimming ? 0.5 : 1.15,
+        orcChief: 1.41,
+        orc: 1.09,
         npc: 1.15,
         stall: 1.6,
         well: 1.34,
         rock: 0.67,
         herb: 0.29,
-        loot: 0.55,
+        loot: o.eventId ? 1 : 0.55,
       }[t] || 0.67
     const v = view.local(o.x, o.z, h),
       s = view.scale
@@ -297,7 +308,9 @@ canvas.onpointerdown = (e) => {
     return
   }
   if (o) {
-    goal = { x: o.x, z: o.z, id: o.id, stop: (o.r || 0) + 1.58 }
+    const shoot = state.me.weapon === 'archery' && o.hp && !o.pet && o.type !== 'fox'
+    const stop = shoot ? weapons.archery.range - 0.65 : (o.r || 0) + 1.58
+    goal = { x: o.x, z: o.z, id: o.id, stop, shoot: !!shoot }
     held = false
   } else {
     goal = view.world(pointer.x, pointer.y)
@@ -337,12 +350,16 @@ function walk(dt, now, arr) {
     else {
       goal.x = o.x
       goal.z = o.z
-      if (dist(p, o) < (o.id ? (o.r || 0) + 1.93 : 0.19)) {
+      if (goal.shoot && state.me.weapon !== 'archery') {
+        release()
+        return
+      }
+      if (dist(p, o) < (goal.shoot ? weapons.archery.range - 0.25 : o.id ? (o.r || 0) + 1.93 : 0.19)) {
         if (o.id && state.cool > 0) {
           steer(0, 0)
           return
         }
-        if (o.id) act(0, o.id)
+        if (o.id) act(goal.shoot ? 1 : 0, o.id)
         goal = null
       } else {
         dx = goal.x - p.x
@@ -414,16 +431,25 @@ function overlays(arr, now) {
     } else if (o.type === 'portal') {
       const behind = o.z > player.z && dist(o, player) < 4.4
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
-    } else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)
+    } else if (o.type === 'loot' && o.eventId) tag(o.id, o.x, o.z, 2.1, 'Sternensplitter · E', 'deliver')
+    else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)
     else if (o.hp && o.type !== 'fox')
       tag(
         o.id,
         o.x,
         o.z,
-        { warden: 3.85, golem: 3.1, skeleton: 2.55, wraith: 2.98, wyrm: 2.78, bat: 2.58 }[o.type] ||
-          1.95,
-        label[o.type] + '  ' + o.hp + '/' + o.max,
-        'foe',
+        {
+          orc: 2.7,
+          orcChief: 3.58,
+          warden: 3.85,
+          golem: 3.1,
+          skeleton: 2.55,
+          wraith: 2.98,
+          wyrm: 2.78,
+          bat: 2.58,
+        }[o.type] || 1.95,
+        (o.eventId ? '✦ ' : '') + label[o.type] + '  ' + o.hp + '/' + o.max,
+        o.eventId ? 'foe raider' : 'foe',
       )
     else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')
       tag(
@@ -453,7 +479,10 @@ function overlays(arr, now) {
         'spark',
       )
       const spark = labels.get('fx' + o.t)
-      if (spark) spark.dataset.spell = o.fx
+      if (spark) {
+        spark.dataset.spell = o.fx
+        if (o.fx === 'arrow') spark.style.rotate = Math.atan2((o.z - o.sz) * 0.704, o.x - o.sx) + 'rad'
+      }
     } else if (t < 1.1)
       tag(
         'num' + o.t,
@@ -479,7 +508,9 @@ function overlays(arr, now) {
     interactable?.type === 'house' && interactable.owner !== player.id
       ? 'Hausladen'
       : interactable
-        ? interactable.title || verbs[interactable.type]
+        ? interactable.type === 'loot' && interactable.eventId
+          ? 'Sternensplitter bergen'
+          : interactable.title || verbs[interactable.type]
         : fishing(player)
           ? 'Angeln'
           : ''
@@ -511,6 +542,7 @@ function frame(now) {
       dt,
       goal,
       arr.find((o) => o.id === (hover?.id || focus)),
+      ui.page === 'home',
     )
     overlays(arr, now)
     sky(state)

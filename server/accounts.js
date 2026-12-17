@@ -30,6 +30,8 @@ export function accounts({ game, file, save }) {
   function status(a) {
     return {
       adminState: true,
+      worldEvent: game.events.snapshot(),
+      automaticEvents: game.events.data.enabled,
       founder: db.founder,
       canPromote: db.founder === a.id,
       rules: game.rules,
@@ -217,6 +219,16 @@ export function accounts({ game, file, save }) {
             peer.adminView = false
             peer.send({ role: target.admin })
           }
+      } else if (m.action === 'startEvent') {
+        const problem = game.events.start(m.id)
+        if (problem) return fail(problem)
+      } else if (m.action === 'stopEvent') {
+        if (!game.events.data.active || m.id !== game.events.data.active.id)
+          return fail('Dieses Ereignis ist bereits beendet. Bitte aktualisieren.')
+        game.events.finish('stopped')
+      } else if (m.action === 'automaticEvents') {
+        if (!['on', 'off'].includes(m.id)) return fail('Ungültige Einstellung.')
+        game.events.data.enabled = m.id === 'on'
       } else if (m.action === 'announce') {
         if (typeof m.text !== 'string' || !m.text.trim()) return fail('Text fehlt.')
         game.broadcast({ log: 'Weltmeldung · ' + m.text.trim().slice(0, 170), tone: 'gold' })
@@ -258,7 +270,11 @@ export function accounts({ game, file, save }) {
           at: Date.now(),
           by: c.acc.id,
           action: m.action,
-          target: target?.id || (!c.adminView ? m.id : undefined),
+          target:
+            target?.id ||
+            (!c.adminView || ['startEvent', 'stopEvent', 'automaticEvents'].includes(m.action)
+              ? m.id
+              : undefined),
         })
         db.audit = db.audit.slice(-100)
         save()

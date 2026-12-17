@@ -40,6 +40,26 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
 
+## Weltereignisse
+
+Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf der Weltkarte markiert ein leuchtender Ring die Gruppe. Die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
+
+- **Orkbande**. Besiegt den Häuptling und drei Krieger. Die Gruppe folgt einer Landstraße, verfolgt Angreifer und kehrt danach auf ihre Route zurück.
+- **Geisterzug**. Zwei Nebelgeister mit Fernangriffen und zwei Knochenknechte ziehen gemeinsam durchs Land.
+- **Sternenregen**. Folge den sechs Markierungen und sammle die schwebenden Kristalle mit **E** ein. Jeder Fund bringt zwei Mondsplitter.
+
+Du kannst direkt mitmachen. Ein Treffer gegen einen markierten Gegner oder ein geborgener Kristall genügt. Erreicht ihr das gemeinsame Ziel in zehn Minuten, erhält jede beteiligte Figur einmal eine Reiserune und je nach [Ereignis](HANDBUCH.md#weltereignisse) 35 bis 60 Gold. Auch Beiträge vor dem Ausloggen zählen. Bei Ablauf oder Abbruch bleibt schon erhaltene Beute im Gepäck. Der Abschlussbonus entfällt.
+
+Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betreten einer neuen Welt. Danach vergehen jeweils 8–15 Minuten bis zum nächsten Ereignis. Ein fälliger Start wartet bei leerer Welt auf Spieler. Die Automatik wiederholt den letzten Typ nicht direkt. Laufende Ereignisse behalten ihre ursprüngliche Frist bei einem Serverneustart.
+
+![Spielerin mit Bogen und umherziehender Orkbande in den Honigauen](docs/Orkbande.jpg)
+
+## Mit dem Bogen kämpfen
+
+1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
+2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl an Taste 1 zeigen die aktive Waffe.
+3. Klicke auf einen Gegner. Die Figur nähert sich bei Bedarf bis auf Schussweite und schießt einmal. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Jeder Schuss kostet einen Pfeil und fünf Ausdauer. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
+
 ## Flüsse und Seen durchschwimmen
 
 Gehe einfach am Ufer ins Wasser oder klicke ans andere Ufer. Deine Figur beginnt automatisch zu schwimmen. In Lichtfurt kannst du es ein paar Schritte nördlich der Ostbrücke ausprobieren. Brücken und der Steg in Dornhafen bleiben begehbar.
@@ -99,6 +119,14 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
 - **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
 
+## Ein Haus bauen
+
+1. Sammle an Bäumen mit **4** acht Holz und an Erzadern mit **5** zwei Eisenerz. Öffne **C → Bausatz → Herstellen**. Du kannst einen Bausatz auch für 52 Gold am Markt kaufen.
+2. Gehe auf eine trockene Lichtung außerhalb der Stadt und öffne **H**. Der Kreis liegt 4,3 Meter nördlich deiner Figur. Bewege dich mit **WASD**, bis der Kreis grün wird. Bei Rot nennt das Menü den Grund. Halte den Platz frei von Bäumen, Personen, Beute, Spawnpunkten und gerade aktiven Patrouillen.
+3. Wähle **Haus errichten**. Du kannst ein Haus pro Figur besitzen. Unter **H** findest du später seine Koordinaten und kannst in der Nähe des Hauses das Lager öffnen.
+
+![Freie Baufläche im Hausmenü](docs/Hausbau.jpg)
+
 ## Ersten Admin einrichten
 
 Bei einer neuen Welt hat zunächst niemand Verwaltungsrechte. Die erste Registrierung erhält keine Sonderrechte. Der Server erzeugt einen einmaligen Code neben dem Spielstand. Auf dem Server kannst du ihn aus dem Projektordner lesen.
@@ -110,6 +138,14 @@ cat data/world.json.admin-code
 Melde dich mit deinem eigenen Konto an. Öffne in der Figurenwahl **Serververwaltung einrichten**, gib den Code ein und bestätige **Admin aktivieren**. Der Server löscht den Code nach der Einrichtung. Nur dieses erste Konto kann über **Welt verwalten** weitere aktive Konten **zum Admin ernennen** und ihnen die Rolle entziehen. Die erste Adminrolle ist gegen Abberufung und Sperre geschützt. Der Code gehört weder in den Chat noch in ein Downloadpaket.
 
 Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Weltmeldungen senden, Registrierungen und PvP steuern, den Ertrag für Holz, Erz und Fisch ändern, Wetter setzen und eine Sicherung anlegen. Über **O → Figur wechseln** erreichst du die Figurenwahl auch während des Spiels.
+
+### Einen weiteren Admin ernennen
+
+Öffne als **Erster Admin** die **Figurenwahl → Welt verwalten → Konten**. Wähle neben dem Anmeldenamen **Zum Admin ernennen** und bestätige. Das gilt sofort für alle Figuren des Kontos, auch wenn die Person gerade abgemeldet ist. Falls das Konto gesperrt ist, gib es vorher frei. An derselben Stelle kannst du **Rolle entziehen** wählen.
+
+### Weltereignisse verwalten
+
+Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der drei Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
 
 ### Spawnpunkte bearbeiten
 
@@ -160,12 +196,12 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Chat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
-- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Weltereignisse sind in `client/events.js` definiert, Planung und Belohnungen in `server/events.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

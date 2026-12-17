@@ -361,8 +361,8 @@ test('Both dungeons have reachable chambers, protected entries, return paths and
   }
 })
 test('Monster attacks, calls heard only nearby, loot and respawn timers for each dungeon species', () => {
-  for (const [type, kind] of Object.entries(species)) {
-    if (kind.tame) continue
+  for (const type of new Set(depths.flatMap((d) => d.packs.map(([k]) => k)))) {
+    const kind = species[type]
     const { g, a, act, messages } = setup()
     const mob = g.mobs.find((o) => o.type === type)
     g.mobs = [mob]
@@ -399,4 +399,64 @@ test('Spawn edits apply immediately to live monsters and survive reloading the s
   assert.equal(group().length, 0)
   const copy = new Game(JSON.parse(JSON.stringify(g.db)))
   assert.ok(!copy.mobs.some((o) => o.point === point.id))
+})
+
+test('The bow can be equipped during recovery, is visible remotely, and shoots at 13 metres', () => {
+  const { g, a, b, op, act, messages } = setup()
+  const p = a.p,
+    mob = g.mobs.find((m) => m.type === 'wolf')
+  Object.assign(p, { x: 0, z: -25 })
+  Object.assign(b.p, { x: 1, z: -25 })
+  Object.assign(mob, { x: 13, z: -25 })
+  op(a, { op: 'weapon', item: 'archery' })
+  assert.equal(p.weapon, 'blade')
+  Object.assign(p.bag, { wood: 5, ore: 1 })
+  for (const item of ['bow', 'arrow']) op(a, { op: 'craft', item })
+  const deadline = a.next
+  g.handle(a, { op: 'weapon', item: 'archery' })
+  assert.equal(p.weapon, 'archery')
+  assert.equal(g.snapshot(b).entities.find((o) => o.id === p.id).weapon, 'archery')
+  assert.equal(a.next, deadline)
+  const hp = mob.hp
+  act(a, 1, mob.id)
+  assert.ok(messages.some((m) => m.fx === 'arrow' && m.to === mob.id))
+  assert.equal(p.bag.arrow, 9)
+  assert.ok(mob.hp < hp)
+  const remaining = mob.hp
+  g.handle(a, { op: 'weapon', item: 'blade' })
+  g.handle(a, { op: 'weapon', item: 'archery' })
+  g.handle(a, { op: 'act', key: 1, id: mob.id })
+  assert.equal(p.bag.arrow, 9)
+  mob.x = 13.1
+  act(a, 1, mob.id)
+  assert.equal(p.bag.arrow, 9)
+  mob.x = 11
+  delete p.bag.arrow
+  act(a, 1, mob.id)
+  assert.equal(p.weapon, 'archery')
+  assert.equal(mob.hp, remaining)
+  assert.ok(messages.some((m) => m.log?.includes('Keine Pfeile')))
+  delete p.bag.bow
+  g.tick(0.05, g.now + 50)
+  assert.equal(p.weapon, 'blade')
+})
+
+test('House preview and placement agree on protected towns, spawn points, clearance and kit consumption', () => {
+  const { g, a, op } = setup()
+  Object.assign(a.p.bag, { wood: 8, ore: 2 })
+  op(a, { op: 'craft', item: 'chest' })
+  assert.match(g.snapshot(a).buildProblem, /Stadt/)
+  op(a, { op: 'build' })
+  assert.equal(a.p.bag.chest, 1)
+  Object.assign(a.p, { x: -25, z: 6.3 })
+  g.db.spawns.push({ x: -25, z: 2 })
+  assert.match(g.snapshot(a).buildProblem, /Spawnpunkt/)
+  op(a, { op: 'build' })
+  assert.equal(a.p.bag.chest, 1)
+  g.db.spawns.pop()
+  assert.equal(g.snapshot(a).buildProblem, '')
+  op(a, { op: 'build' })
+  assert.equal(g.home(a.p).z, 2)
+  assert.equal(a.p.bag.chest, undefined)
+  assert.equal(g.snapshot(a).buildProblem, undefined)
 })

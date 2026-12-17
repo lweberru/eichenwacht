@@ -176,10 +176,22 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 
 Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
 
+## Weltereignisse
+
+| Ereignis | Gemeinsames Ziel | Bonus pro beteiligter Figur |
+| --- | --- | --- |
+| Orkbande | Besiegt den Häuptling und seine drei Krieger. | 60 Gold und eine Reiserune |
+| Geisterzug | Bannt die beiden Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
+| Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter mit E. | 35 Gold und eine Reiserune |
+
+Folge den leuchtenden Ringen auf der Karte mit **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.
+
 ## Kreaturen
 
 | Art | Leben | Grundschaden | Angriff | Zähmbar |
 | --- | --- | --- | --- | --- |
+| Orkkrieger | 48 | 7 | Physisch im Nahkampf | Nein |
+| Orkhäuptling | 108 | 13 | Physisch im Nahkampf | Nein |
 | Rotfuchs | 20 | 0 | Friedlich | Ja |
 | Waldwolf | 56 | 10 | Physisch im Nahkampf | Ja |
 | Lindwurm | 145 | 19 | Magisch im Nahkampf | Ja |

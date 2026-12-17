@@ -95,6 +95,8 @@ export function sight(a, b) {
   return true
 }
 export const species = {
+  orc: { name: 'Orkkrieger', hp: 48, dmg: 7, speed: 2.85, delay: 1500 },
+  orcChief: { name: 'Orkhäuptling', hp: 108, dmg: 13, speed: 2.55, delay: 1700 },
   fox: { name: 'Rotfuchs', hp: 20, dmg: 0, tame: true },
   wolf: { name: 'Waldwolf', hp: 56, dmg: 10, tame: true },
   wyrm: { name: 'Lindwurm', hp: 145, dmg: 19, magic: true, tame: true },

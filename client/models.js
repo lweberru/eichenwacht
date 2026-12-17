@@ -865,7 +865,7 @@ function part(parent, x, y, z, key, draw) {
   g.position.set(x, y, z)
   return g
 }
-export function hero(variant = 'hero', tint = 0) {
+export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
   const root = new T.Group(),
     body = new T.Group()
   root.add(body)
@@ -874,7 +874,8 @@ export function hero(variant = 'hero', tint = 0) {
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
   const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
   const parts = []
-  let sword
+  let hand, quiver
+  const bow = !npc && weapon === 'archery'
   part(body, 0, 0, 0, variant + tint + 'torso', () => {
     // fitted tunic, belts, cloak, scarf
     cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
@@ -904,6 +905,15 @@ export function hero(variant = 'hero', tint = 0) {
       box(gold, j * 0.224, 0.54, -0.543, 0.244, 0.045, 0.122, 0.263)
     }
   })
+  if (bow)
+    quiver = part(body, 0.33, 1.33, -0.43, 'quiver', () => {
+      cyl(0x7d3821, 0, 0, 0, 0.155, 0.86, 1, 8, 0, 0, -0.35)
+      cyl(gold, 0.129, 0.35, 0, 0.17, 0.081, 1, 8, 0, 0, -0.35)
+      for (let i = -1; i <= 1; i++) {
+        beam(cut, 0.126, 0.343, i * 0.085, 0.264, 0.786 + i * 0.08, i * 0.094, 0.045)
+        box(linen, 0.249, 0.741 + i * 0.08, i * 0.094, 0.118, 0.181, 0.036, 0, 0, -0.43)
+      }
+    })
   const head = part(body, 0, 1.995, 0.025, variant + 'head', () => {
     lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
     for (let j of [-1, 1]) {
@@ -951,8 +961,32 @@ export function hero(variant = 'hero', tint = 0) {
       cyl(gold, 0, -0.201, 0.063, 0.141, 0.071, 1, 8, -0.31)
       lump(skin, 0, -0.29, 0.083, 0.131, 0.148, 0.143)
     })
-    if (!npc && j < 0) {
-      sword = part(forearm, 0, 0.39, 0, 'handSword', () => {
+    if (!npc && j < 0 && weapon !== 'wrestle') {
+      hand = part(forearm, 0, 0.39, 0, 'hand-' + weapon, () => {
+        if (bow) {
+          // Recurved limbs, wrapped grip and a taut string.
+          cyl(timber, 0, -0.68, 0.083, 0.061, 0.41, 1, 8)
+          for (const s of [-1, 1]) {
+            cyl(gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
+            beam(cut, 0, -0.68 + s * 0.195, 0.08, 0, -0.68 + s * 0.587, -0.035, 0.111)
+            beam(0xcf792f, 0, -0.68 + s * 0.57, -0.03, 0, -0.68 + s * 0.904, -0.327, 0.09)
+            beam(gold, 0, -0.68 + s * 0.889, -0.32, 0, -0.68 + s * 1.012, -0.3, 0.063)
+          }
+          beam(linen, 0, -1.685, -0.3, 0, 0.323, -0.3, 0.02)
+          return
+        }
+        if (weapon === 'mace') {
+          beam(timber, 0, -0.69, -0.12, 0, -0.69, 1.15, 0.106)
+          lump(iron, 0, -0.69, 1.1, 0.262, 0.248, 0.273)
+          for (let i = 0; i < 4; i++) box(steel, 0, -0.69, 1.1, 0.577, 0.05, 0.225, 0, 0, (i * PI) / 4)
+          return
+        }
+        if (weapon === 'fencing') {
+          beam(timber, 0, -0.69, -0.078, 0, -0.69, 0.374, 0.076)
+          lump(gold, 0, -0.69, 0.348, 0.231, 0.203, 0.106)
+          cyl(0xdefaff, 0, -0.69, 1.027, 0.058, 1.432, 0.09, 6, PI / 2)
+          return
+        }
         box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
         box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
         box(0xd6e6f4, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
@@ -974,19 +1008,39 @@ export function hero(variant = 'hero', tint = 0) {
     head.rotation.x = -tilt * 0.85
     head.rotation.y = 0.087 * sin(t * 1.6)
     cloak.visible = water < 0.4
-    if (sword) sword.visible = water < 0.35
+    if (hand) hand.visible = water < 0.35
+    if (quiver) quiver.visible = water < 0.35
     for (let i = 0; i < 4; i++) {
       const arm = i % 2,
         side = i < 2 ? -1 : 1
       const step = side * k * (arm ? -0.55 : 0.74)
-      const landPitch = arm ? step - 0.14 - (side < 0 ? hit * 1.36 : 0) : step
-      const landSpread = arm ? 0.139 + Math.abs(k) * 0.073 + hit * 0.33 : 0
+      const landPitch =
+        bow && arm
+          ? side < 0
+            ? -0.63 - 0.92 * hit + step * 0.24
+            : -0.32 - 0.83 * hit + step * 0.3
+          : arm
+            ? step - 0.14 - (side < 0 ? hit * 1.36 : 0)
+            : step
+      const landSpread =
+        bow && side < 0 && arm ? 0.59 - hit * 0.54 : arm ? 0.139 + Math.abs(k) * 0.073 + hit * 0.33 : 0
       // Breaststroke: extend, sweep, tuck the elbows, kick and glide.
       const sweep = 1.36 + 0.32 * sin(stroke) + effort * (1.61 - 1.89 * pull)
       const kick = 0.13 + 0.43 * Math.max(0, sin(stroke - 2.6))
       const pitch = arm ? 0.16 * cos(stroke) : -0.12 + 0.3 * sin(stroke - 1.9)
       parts[i].rotation.x = landPitch * (1 - water) + water * pitch
       parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
+      if (bow && arm) {
+        parts[i].rotation.y = (side < 0 ? 0.29 : -0.62) * hit * (1 - water)
+        if (side < 0) {
+          // The bow pivots around the grip as the arm rises to fire.
+          const angle = -landPitch
+          hand.rotation.set(angle, -0.79 * (1 - hit), 0)
+          hand.position.set(0, 0.68, -0.083).applyEuler(hand.rotation)
+          hand.position.y -= 0.29
+          hand.position.z += 0.083
+        }
+      }
       if (arm) parts[i].children[0].rotation.z = side * water * (0.28 + 1.54 * pull * effort)
     }
   }
@@ -1158,7 +1212,87 @@ export function vault(d, glow) {
   return m
 }
 
+// The chief wears a bronze-crested helm. The raiders carry a round buckler and a hooked axe.
+function orc(type) {
+  const chief = type === 'orcChief',
+    root = new T.Group()
+  const hide = chief ? 0x517735 : 0x79a747,
+    jaw = 0x9cb962,
+    red = 0xc1381d
+  const metal = chief ? 0xcc883a : 0x6a8294,
+    ivory = 0xffefb4
+  const body = part(root, 0, 0.98, 0, type + '-torso', () => {
+    cyl(0x543329, 0, 0.02, 0, 0.35, 0.76, 1.52, 8)
+    lump(hide, 0, 0.35, 0.06, 0.653, 0.41, 0.4, 0, 1)
+    cyl(dark, 0, -0.31, 0, 0.47, 0.29, 0.8, 8)
+    cyl(iron, 0, -0.14, 0, 0.416, 0.14, 1, 10)
+    box(gold, 0, -0.14, 0.42, 0.18, 0.16, 0.04)
+    box(red, 0, -0.37, 0.415, 0.239, 0.31, 0.05, -0.13)
+    box(0x663825, -0.04, 0.24, 0.425, 0.17, 0.89, 0.075, 0.05, 0, -0.86)
+    // Broad muzzle, underbite, paired tusks and swept-back ears.
+    lump(hide, 0, 0.72, 0.24, 0.39, 0.395, 0.362, 0, 1)
+    lump(jaw, 0, 0.57, 0.45, 0.34, 0.207, 0.214)
+    box(0x331d1b, 0, 0.598, 0.637, 0.364, 0.051, 0.035)
+    for (const s of [-1, 1]) {
+      cyl(hide, s * 0.37, 0.8, 0.18, 0.132, 0.401, 0, 5, -0.35, 0, -s * 0.98)
+      cyl(ivory, s * 0.168, 0.662, 0.644, 0.064, 0.249, 0, 6, 0.16, 0, -s * 0.16)
+      box(0x30271b, s * 0.148, 0.837, 0.536, 0.214, 0.095, 0.07, 0, s * 0.34, s * 0.26)
+      box(0xffbd3c, s * 0.143, 0.803, 0.562, 0.115, 0.041, 0.045, 0, s * 0.34, s * 0.26)
+      box(red, s * 0.243, 0.713, 0.505, 0.048, 0.155, 0.05, 0, s * 0.48, s * 0.29)
+    }
+    lump(0x486327, 0, 0.712, 0.589, 0.117, 0.088, 0.096)
+    if (chief) {
+      cyl(iron, 0, 1.033, 0.22, 0.393, 0.28, 0.66, 10)
+      cyl(gold, 0, 0.922, 0.22, 0.418, 0.083, 0.99, 10)
+      for (let j = 0; j < 6; j++)
+        lump(red, 0, 1.235 - j * j * 0.012, 0.39 - j * 0.142, 0.094, 0.211, 0.193)
+    } else cyl(red, 0, 0.947, 0.232, 0.336, 0.1, 0.79, 10)
+  })
+  const legs = [],
+    arms = []
+  for (const s of [-1, 1]) {
+    legs.push(
+      part(body, s * 0.235, -0.34, 0, type + '-boot', () => {
+        box(0x684431, 0, -0.19, 0, 0.287, 0.449, 0.299)
+        box(dark, 0, -0.48, 0.06, 0.333, 0.319, 0.436)
+        cyl(metal, 0, -0.355, 0, 0.196, 0.12, 1, 8)
+      }),
+    )
+    arms.push(
+      part(body, s * 0.57, 0.32, 0, type + '-arm' + s, () => {
+        lump(hide, 0, -0.231, 0, 0.218, 0.36, 0.226)
+        lump(metal, 0, 0.027, 0, 0.335, 0.251, 0.354)
+        cyl(ivory, s * 0.111, 0.253, 0, 0.091, 0.304, 0, 6, 0, 0, -s * 0.36)
+        cyl(dark, 0, -0.452, 0.092, 0.183, 0.22, 1, 8, -0.25)
+        lump(hide, 0, -0.599, 0.157, 0.186)
+        if (s > 0) {
+          beam(oak, 0, -0.833, -0.168, 0, -0.038, 0.947, 0.11)
+          box(metal, 0, -0.096, 0.884, 0.164, 0.239, 0.368, -0.54)
+          box(0xc3d9db, 0, -0.27, 1.018, 0.107, 0.296, 0.497, -0.47)
+          box(0xe4f8ff, 0, -0.402, 1.081, 0.083, 0.074, 0.544, -0.47)
+        } else {
+          cyl(metal, -0.07, -0.449, 0.36, 0.41, 0.112, 1, 10, PI / 2)
+          cyl(red, -0.07, -0.449, 0.424, 0.321, 0.061, 1, 10, PI / 2)
+          lump(gold, -0.07, -0.449, 0.46, 0.137)
+        }
+      }),
+    )
+  }
+  root.scale.setScalar(chief ? 1.31 : 1.04)
+  root.animate = (t, k, hit) => {
+    body.position.y = 0.98 + Math.abs(k) * 0.078 + 0.018 * sin(3 * t)
+    body.rotation.y = k * 0.114 - hit * 0.42
+    body.rotation.x = 0.066 + hit * 0.34
+    legs[0].rotation.x = k * 0.57
+    legs[1].rotation.x = -k * 0.57
+    arms[0].rotation.x = -k * 0.29 - hit * 0.36
+    arms[1].rotation.x = k * 0.41 - hit * 1.72
+  }
+  return root
+}
+
 function monster(type) {
+  if (type === 'orc' || type === 'orcChief') return orc(type)
   const root = new T.Group(),
     spider = type === 'spider',
     wing = type === 'bat',

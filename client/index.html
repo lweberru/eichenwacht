@@ -27,6 +27,11 @@
         </div>
       </button>
       <button id="journal" data-go="quests" title="Auftragsbuch · J"></button>
+      <button id="world-event" data-go="map" title="Weltereignis auf der Karte anzeigen · M" hidden>
+        <span class="pennant"></span>
+        <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
+        <time></time>
+      </button>
       <div id="area">
         <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
         <div id="safe"></div>
@@ -67,6 +72,9 @@
       </header>
       <main></main>
     </section>
+    <aside id="herald" role="status" aria-live="polite" hidden>
+      <strong></strong><span></span>
+    </aside>
     <div id="load">
       <div>
         <div class="mark">✦</div>

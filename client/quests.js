@@ -41,17 +41,12 @@ export function taskHint(item) {
 }
 export const readyForReward = (q, bag) =>
   q.done >= q.count && (bag[q.item] || 0) >= q.count && (!q.visit || q.visited)
-export function direction(p, o) {
+export function direction(p, o, coordinates = true) {
   const metres = Math.round(dist(p, o))
   const heading = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'][
     (8 + Math.round((Math.atan2(o.z - p.z, o.x - p.x) * 4) / Math.PI)) % 8
   ]
-  return (
-    (metres > 2 ? heading + ' · ' + metres + ' m' : 'In der Nähe') +
-    '  (' +
-    Math.round(o.x) +
-    ' / ' +
-    Math.round(o.z) +
-    ')'
-  )
+  const text = metres > 2 ? heading + ' · ' + metres + ' m' : 'In der Nähe'
+  if (!coordinates) return text
+  return text + '  (' + Math.round(o.x) + ' / ' + Math.round(o.z) + ')'
 }

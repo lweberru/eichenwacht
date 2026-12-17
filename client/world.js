@@ -455,17 +455,23 @@ export function move(p, dx, dz, obstacles) {
 export function plot(p) {
   return { x: p.x, z: p.z - 4.3, r: 3.75 }
 }
-export function buildable(h, homes, people, loot) {
-  return (
-    towns.every((t) => dist(h, t) >= t.r + 4) &&
-    portals.every((o) => dist(h, o) > 7) &&
-    Math.max(Math.abs(h.x), Math.abs(h.z)) <= SIZE - 6 &&
-    bank(h.x, h.z) >= 6 &&
-    [-1, 0, 1].every((a) => [-1, 0, 1].every((b) => bank(h.x + 3.75 * a, h.z + 3.75 * b) > 0)) &&
-    clear(h, nearby(h, homes), 3.7) &&
-    !people.some((q) => dist(q, h) <= h.r + 0.4) &&
-    !loot.some((q) => dist(q, h) <= h.r)
+export function siteProblem(h, homes, people, loot) {
+  if (towns.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (portals.some((o) => dist(h, o) <= 7)) return 'Halte mehr als 7 m Abstand zum Portal.'
+  if (Math.max(Math.abs(h.x), Math.abs(h.z)) > SIZE - 6)
+    return 'Baue innerhalb der Wildnis, abseits des Kartenrands.'
+  if (
+    bank(h.x, h.z) < 6 ||
+    [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => bank(h.x + 3.75 * a, h.z + 3.75 * b) <= 0))
   )
+    return 'Zu nah am Wasser. Suche eine trockene Lichtung.'
+  if (!clear(h, nearby(h, homes), 3.7)) return 'Ein Hindernis steht auf der Baufläche.'
+  if (people.some((q) => dist(q, h) <= h.r + 0.4)) return 'Eine Figur steht auf der Baufläche.'
+  if (loot.some((q) => dist(q, h) <= h.r)) return 'Auf der Baufläche liegt Beute.'
+  return ''
+}
+export function buildable(h, homes, people, loot) {
+  return !siteProblem(h, homes, people, loot)
 }
 
 export const colors = ['#079a9a', '#9759cc', '#c6482f', '#4b8ce6', '#75982b']
