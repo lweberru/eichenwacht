@@ -5,14 +5,16 @@ import { dist, plot, clear, nearby, skills } from '../client/world.js'
 import { rank, train } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
 
-const access = (p, h) => h && (p.id === h.owner || h.guests.includes(p.id))
+const access = (p, h) =>
+  h && (p.id === h.owner || h.guests.includes(p.id) || (p.guild && h.stone?.id === p.guild))
 const near = (p, h) => h && (p.room ? p.room.id === h.id : dist(p, h) <= h.r + 2.35)
 const roomData = (h) => ({
   id: h.id,
   x: h.center,
   size: h.size,
   items: { ...h.items },
-  name: blueprints[h.size].name,
+  name: h.stone ? 'Gildenhaus · ' + h.stone.name : blueprints[h.size].name,
+  stone: h.stone,
 })
 const capacity = (h) => Math.min(h.items.bed || 0, blueprints[h.size].beds)
 const change = (g, p, message) => {
@@ -35,6 +37,14 @@ export class Housing {
       this.age(h)
     }
     for (const p of Object.values(game.db.players)) if (p.room) this.restore(p)
+  }
+  access(p, h) {
+    return !!access(p, h)
+  }
+  checkAccess(p, h) {
+    if (access(p, h)) return
+    if (p.room?.id === h.id) this.leave(p, h, true)
+    else h.sleepers = h.sleepers.filter((id) => id !== p.id)
   }
   find(id) {
     return this.g.db.homes.find((h) => h.id === id)
@@ -106,6 +116,7 @@ export class Housing {
     if (!info.key) return info
     Object.assign(info, {
       items: h.items,
+      stone: p.guild && h.stone?.id === p.guild ? h.stone : undefined,
       free: capacity(h) - h.sleepers.length,
       holder: this.g.teams.characters.get(owner)?.name,
     })
@@ -132,6 +143,8 @@ export class Housing {
     if (m.op === 'act' && inside) {
       if (m.key !== 0) return fail('Im Haus ruht der Kampf.')
       const entry = layout(p.room).find((o) => o.type === m.id || (!m.id && dist(o, p) < 2))
+      if (entry?.type === 'guildstone' && dist(entry, p) < 3 && p.guild === inside.stone?.id)
+        return s.send({ panel: 'guilds' })
       if (entry?.type === 'exit' && dist(entry, p) < 3) return this.leave(p, inside)
       return s.send({ panel: 'home' })
     }
@@ -196,15 +209,19 @@ export class Housing {
       train(p, 'craft')
       return g.note(p, blueprints[size].name + ' fertig · Dein Schlüssel liegt unter Heim & Tiere.')
     }
-    if (!near(p, home)) return fail('Besuche dein eigenes Haus.')
     if (m.op === 'repair') {
-      if (!home.wear) return fail('Das Haus ist intakt.')
+      const target = m.item ? this.find(m.item) : home
+      const caretaker = p.guildRank >= 2 && p.guild && target?.stone?.id === p.guild
+      if (!near(p, target) || (target !== home && !caretaker))
+        return fail('Repariere am eigenen Haus oder ab Rang 2 am Gildenhaus.')
+      if (!target.wear) return fail('Das Haus ist intakt.')
       if (!pay(p, repairCost)) return fail('32 Holz und 12 Erz pro Reparatur nötig.')
-      home.wear--
-      home.visited = g.now
+      target.wear--
+      target.visited = g.now
       train(p, 'craft')
       return g.note(p, 'Eine Schadensstufe repariert.')
     }
+    if (!near(p, home)) return fail('Besuche dein eigenes Haus.')
     if (m.op === 'grant' || m.op === 'revoke') {
       const grant = m.op === 'grant'
       if (typeof m.item !== 'string') return
@@ -220,7 +237,7 @@ export class Housing {
         home.guests.push(friend.id)
       } else {
         home.guests = home.guests.filter((id) => id !== friend.id)
-        if (friend.room?.id === home.id) this.leave(friend, home, true)
+        this.checkAccess(friend, home)
       }
       g.note(
         friend,

@@ -63,6 +63,7 @@ function transmit(m) {
 function leave() {
   release()
   ui.open('')
+  ui.resetGuildChat()
   speech.connect()
   group.clear()
   jail()
@@ -129,7 +130,7 @@ function cast(spell, field = false) {
     return
   }
   cancelAim()
-  if (ally && spells[spell].power) return notice('Dieses Ziel gehört zu deinem Team.')
+  if (ally && spells[spell].power) return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
   send({
     op: 'cast',
     spell,
@@ -145,7 +146,7 @@ function act(key, id, special) {
   if (!state) return
   const target = state.entities.find((o) => o.id === focus && !o.pet)
   if (!id && [1, 2].includes(key) && friendly(state, focus))
-    return notice('Dieses Ziel gehört zu deinem Team.')
+    return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
   if (key === 3 && friendly(state, focus)) id = focus
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable?.type === 'player') {
@@ -195,7 +196,10 @@ function selectMate(id) {
   focus = focus === id ? null : id
   notice(
     focus
-      ? 'Teamziel · ' + state.party.members.find((q) => q.id === id).name + ' · Heilung wirken'
+      ? 'Heilziel · ' +
+          (state.entities.find((q) => q.id === id)?.name ||
+            state.party?.members.find((q) => q.id === id)?.name) +
+          ' · Heilung wirken'
       : 'Ziel gelöst',
   )
 }
@@ -224,6 +228,7 @@ function connect() {
     if (m.narration) return speech.connect(transmit, audio.playSpeech)
     if (m.clip !== undefined) return speech.receive(m)
     if (lobby.handle(m)) return
+    if (m.guildBook || m.guildChanged || m.guildChat) return ui.guildUpdate(m)
     if (m.state) {
       if (!ready) {
         speech.identify(m.me.id)
@@ -399,13 +404,16 @@ window.addEventListener('keydown', (e) => {
   else if (/^[1-8]$/.test(k)) quick(+k)
   else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
     cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
-  else if (k === 't') send({ op: 'steal', id: focus })
+  else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })
   else if (k === ' ') {
     e.preventDefault()
     act(1)
   } else {
     const page = pageKeys[k]
-    if (page) ui.open(page)
+    if (page) {
+      e.preventDefault()
+      ui.open(page)
+    }
   }
 })
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()))
@@ -413,6 +421,7 @@ document.addEventListener('focusin', (e) => {
   if (e.target.matches('input,select')) release()
 })
 const verbs = {
+  guildstone: 'Gildenstein ansehen',
   venue: 'Eintreten',
   sign: 'Wegweiser lesen',
   relic: 'Untersuchen',
@@ -775,7 +784,10 @@ function overlays(arr, now) {
         o.x,
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
-        o.name + (o.honor ? ' · ' + o.honor : '') + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
+        o.name +
+          (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
+          (o.honor ? ' · ' + o.honor : '') +
+          (o.bounty ? ' · ' + o.bounty + ' G' : ''),
         o.karma < 0 ? 'outlaw' : friendly(state, o.id) ? 'deliver' : 'other',
       )
     else if (o.type === 'guard')
@@ -981,7 +993,7 @@ function updateAction(arr) {
     if (o.type === 'loot')
       msg = o.eventId
         ? 'Sternensplitter bergen'
-        : o.ownerId && friendly(state, o.ownerId)
+        : o.ownerId && (o.guildmate || friendly(state, o.ownerId))
           ? 'Gepäck von ' + o.name + ' bergen'
           : 'Plündern · ' + o.name
     if (o.type === 'farm') msg = 'Reparieren · 2 Holz'

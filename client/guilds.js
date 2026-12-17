@@ -1,0 +1,166 @@
+import { charges, tinctures, shield, crestParts, stoneCost, guildRanks } from './heraldry.js'
+import { condition } from './estate.js'
+import { describe } from './quests.js'
+
+const esc = (s) =>
+  String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+const shape = (points) => points.map((pair) => pair.join(',')).join(' ')
+function crest(index) {
+  const { label, color, points } = crestParts(index)
+  return `<svg class="arms" role="img" aria-label="${label}" viewBox="0 0 40 48">
+ <polygon points="${shape(shield)}" fill="${color}" stroke="#edc780" stroke-width="2.4" stroke-linejoin="round"/>
+ <polygon points="${shape(points)}" fill="#ffdf96"/></svg>`
+}
+export function paintGuild(ctx, x, y, index, large) {
+  const { color, points } = crestParts(index)
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(large ? 0.98 : 0.65, large ? 0.98 : 0.65)
+  const polygon = (outline, fill, stroke) => {
+    ctx.beginPath()
+    for (const [a, b] of outline) ctx.lineTo(a - 20, b - 24)
+    ctx.closePath()
+    ctx.fillStyle = fill
+    ctx.fill()
+    if (stroke) {
+      ctx.lineWidth = 3
+      ctx.strokeStyle = stroke
+      ctx.stroke()
+    }
+  }
+  polygon(shield, color, '#fff2bd')
+  polygon(points, '#ffdf96')
+  ctx.restore()
+}
+const btn = (action, text, id = '', extra = '') =>
+  `<button data-guild="${action}" data-item="${id}" ${extra}>${text}</button>`
+const hero = (index, title, subtitle) =>
+  `<section class="guild-banner">${crest(index)}<div><strong>${esc(title)}</strong><small>${subtitle}</small></div></section>`
+function founding(p, home) {
+  const inside = home && p.room?.id === home.id
+  const ready = Object.entries(stoneCost).every(([key, n]) => (p.bag[key] || 0) >= n)
+  const picker = (name, values) =>
+    values
+      .map(
+        ([label], i) =>
+          `<label class="herald-choice" title="${label}"><input type="radio" name="${name}" value="${i}" aria-label="${label}" ${i === 0 ? 'checked' : ''}><span>${name === 'color' ? `<i style="background:${values[i][1]}"></i>` : crest(i)}</span></label>`,
+      )
+      .join('')
+  return `${hero(0, 'Gildenstein', 'Wähle Schildfarbe und Zeichen')}
+ <p>Der Stein macht dein Haus zum Gildenhaus. Mitglieder können dort eintreten, kochen und mit Ofen und freiem Bett übernachten. Deine Truhe und deine Gastschlüssel bleiben privat.</p>
+ ${!inside ? `<div class="guild-row"><span>${home ? 'Betritt zuerst dein Haus.' : 'Für die Gründung brauchst du ein eigenes Haus.'}</span><button data-go="home">Heim & Tiere</button></div>` : ''}
+ <label>Gildenname<input id="guild-name" maxlength="28" placeholder="z. B. Hüter der Westmühle" autocomplete="off"></label>
+ <h3>Schildfarbe</h3><div class="herald-options">${picker('color', tinctures)}</div>
+ <h3>Wappenzeichen</h3><div class="herald-options">${picker('charge', charges)}</div>
+ <h3>Material für den Stein</h3><p>${describe(stoneCost)}</p>
+ ${btn('create', 'Gildenstein einbauen & gründen', '', inside && ready ? 'class="primary"' : 'disabled')}
+ ${inside && !ready ? '<small>Es fehlen noch Materialien im Rucksack.</small>' : ''}`
+}
+export function previewCrest(main) {
+  const index =
+    Number(main.querySelector('[name=color]:checked').value) * charges.length +
+    Number(main.querySelector('[name=charge]:checked').value)
+  const banner = main.querySelector('.guild-banner')
+  banner.querySelector('.arms').outerHTML = crest(index)
+  banner.querySelector('small').textContent = crestParts(index).label
+  return index
+}
+function directory(book, p) {
+  let html = ''
+  for (const r of book.inbox.filter((r) => r.by))
+    html += `<div class="guild-card"><strong>${esc(r.name)}</strong><p>${esc(r.by)} lädt dich ein.</p>
+ <div class="options">${btn('accept', 'Annehmen', r.id)}${btn('decline', 'Ablehnen', r.id)}</div></div>`
+  html += `<div class="guild-row"><strong>${book.directory.length} Gilden</strong>${btn('list', 'Aktualisieren')}</div>`
+  if (!book.directory.length)
+    html +=
+      '<p>Noch steht kein Gildenstein in Eichenwacht. Unter „Gründen“ kannst du dir die Wappen und Baukosten ansehen.</p>'
+  for (const [i, g] of book.directory.entries()) {
+    const pending = book.inbox.find((r) => r.group === g.id)
+    html += `<div class="guild-row"><b>${i + 1}</b>${crest(g.crest)}<div><strong>${esc(g.name)}</strong><small>${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'} · ${esc(g.master)}</small></div>
+  ${p.guild ? (g.id === p.guild ? btn('mine', 'Öffnen') : '') : pending ? (pending.by ? 'Eingeladen' : btn('cancel', 'Zurückziehen', pending.id)) : btn('apply', 'Bewerben', g.id)}</div>`
+  }
+  if (!p.guild)
+    html +=
+      '<p>Einladung oder Bewerbung gilt sieben Tage. Eine Figur kann einer Gilde angehören. Mit dem Beitritt enden alle anderen Anfragen.</p>'
+  return html
+}
+function memberRow(q, p, hall) {
+  let html = `<div class="guild-row"><i class="guild-dot ${q.online ? 'lit' : ''}" aria-label="${q.online ? 'Online' : 'Offline'}"></i><div><strong>${esc(q.name)}${q.id === p.id ? ' · Du' : ''}</strong><small>${q.rank} · ${guildRanks[q.rank]}${q.id === hall?.owner ? ' · Hausbesitz' : ''}</small></div></div>`
+  if (p.guildRank === 4 && q.id !== p.id)
+    html += `<details class="guild-manage"><summary>${esc(q.name)} verwalten</summary><div class="options">
+ <select aria-label="Rang für ${esc(q.name)}">${guildRanks
+   .slice(1, 4)
+   .map(
+     (title, i) =>
+       `<option value="${i + 1}" ${q.rank === i + 1 ? 'selected' : ''}>${i + 1} · ${title}</option>`,
+   )
+   .join('')}</select>
+ ${btn('rank', 'Rang vergeben', q.id)}</div>
+ <details><summary>Leitung übertragen</summary><p>${esc(q.name)} wird Gildenmeister. Du wirst Vogt. Das Haus bleibt in bisherigem Besitz.</p>${btn('transfer', 'Jetzt übergeben', q.id)}</details>
+ <details><summary>Mitglied ausschließen</summary><p>${q.id === hall?.owner ? 'Das Gildenhaus schließt. ' : ''}Der Zugang zur Gilde endet sofort.</p>${btn('remove', 'Ausschließen', q.id)}</details></details>`
+  return html
+}
+function own(g, state, home) {
+  const p = state.me,
+    hall = state.homes.find((h) => h.stone?.id === g.id)
+  let html = hero(
+    g.crest,
+    g.name,
+    `${guildRanks[p.guildRank]} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'}`,
+  )
+  html += `<div class="options">${btn('chat', 'Gildenchat')}<button data-go="team">Team & Gepäck</button></div>
+ <div class="guild-card"><strong>Anschlagbrett</strong><p>${esc(g.notice || 'Noch kein Aushang.')}</p>
+ ${p.guildRank >= 2 ? `<details><summary>Aushang ändern</summary><div class="options"><input id="guild-notice" aria-label="Aushang" maxlength="200" value="${esc(g.notice || '')}">${btn('notice', 'Speichern')}</div></details>` : ''}</div>`
+  if (hall)
+    html += `<div class="guild-row"><div><strong>Gildenhaus</strong><small>${Math.round(hall.x)} / ${Math.round(hall.z)} · ${condition[hall.wear]} · Betten frei ${hall.free}</small></div>${btn('guide', 'Weg zeigen')}<button data-go="home">Haus</button></div>`
+  else
+    html +=
+      '<p>Der Stein ist eingelagert. Der Gildenmeister kann ihn im eigenen Haus wieder aufstellen.</p>'
+  if (p.guildRank >= 3) {
+    html += `<h3>Einladen</h3><div class="options"><input id="guild-invite" aria-label="Figurenname" placeholder="Figurenname" maxlength="18" autocomplete="off">${btn('invite', 'Einladen')}</div>`
+    for (const r of g.requests)
+      html += `<div class="guild-row"><div><strong>${esc(r.name)}</strong><small>${r.by ? 'Eingeladen von ' + esc(r.by) : 'Bewerbung'}</small></div>
+  ${r.by ? btn('cancel', 'Zurückziehen', r.id) : btn('approve', 'Aufnehmen', r.id) + btn('reject', 'Ablehnen', r.id)}</div>`
+  }
+  html += '<h3>Mitglieder</h3>' + g.members.map((q) => memberRow(q, p, hall)).join('')
+  if (p.guildRank === 4) {
+    if (home && home.id === p.room?.id && !home.stone)
+      html += `<details><summary>Gildenstein hier aufstellen</summary><p>Das bisherige Gildenhaus verliert seinen Gildenzugang.</p>${btn('move', 'Stein versetzen')}</details>`
+    html += `<details><summary>Gilde auflösen</summary><p>Alle Mitgliedschaften enden. Der Stein verfällt. Gib den Gildennamen zur Bestätigung ein.</p><div class="options"><input id="guild-confirm" aria-label="Gildenname bestätigen" autocomplete="off">${btn('disband', 'Auflösen')}</div></details>`
+  } else
+    html += `<details><summary>Gilde verlassen</summary><p>${hall?.owner === p.id ? 'Das Gildenhaus schließt. ' : ''}Der Gildenzugang endet sofort.</p>${btn('leave', 'Austritt bestätigen')}</details>`
+  return html
+}
+export function guildPanel(state, book, pane) {
+  const p = state.me,
+    home = state.homes.find((h) => h.owner === p.id)
+  if (!book || book.mine?.id !== p.guild)
+    return '<p>Gildenverzeichnis wird geladen …</p>' + btn('list', 'Erneut laden')
+  const selected = pane || (p.guild ? 'mine' : 'directory')
+  const tab = (key, text) => btn(key, text, '', selected === key ? 'class="on"' : '')
+  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') : tab('found', 'Gründen')}<button data-go="ranking">Rangliste</button></nav>
+ ${selected === 'directory' ? directory(book, p) : p.guild ? own(book.mine, state, home) : founding(p, home)}
+ <details class="guild-help"><summary>Rechte und Vorteile</summary>
+ <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch einzeln heilen, versiegeltes Gepäck bergen und den Gildenchat nutzen. Teamzauber und Goldteilung bleiben beim Team.</p>
+ <p>1 · Mitglieder haben Zugang zum Gildenhaus.<br>2 · Herolde können den Aushang ändern und das Gildenhaus reparieren.<br>3 · Vögte laden ein und entscheiden über Bewerbungen.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
+}
+export function guildRequest(b, main, book, p) {
+  const action = b.dataset.guild,
+    id = b.dataset.item
+  const guild = action === 'apply' ? id : book?.inbox.find((r) => r.id === id)?.group || p.guild
+  const request = { op: 'guild', action, id, guild }
+  const input = (selector) => main.querySelector(selector)?.value
+  if (action === 'create') {
+    request.name = input('#guild-name')
+    request.crest = previewCrest(main)
+  }
+  if (action === 'invite' && !id) request.name = input('#guild-invite')
+  if (action === 'rank') request.rank = Number(b.parentElement.querySelector('select').value)
+  if (action === 'notice') request.text = input('#guild-notice')
+  if (action === 'disband') request.name = input('#guild-confirm')
+  return request
+}

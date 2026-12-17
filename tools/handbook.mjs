@@ -1,6 +1,7 @@
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
+import { guildRanks, stoneCost, charges, tinctures } from '../client/heraldry.js'
 import { furniture, blueprints } from '../client/estate.js'
 import {
   techniques,
@@ -106,7 +107,7 @@ out.push(
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
-  'Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.',
+  'Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',
   '',
   `Sprinten kostet zu Fuß ${sprintCost({})} Ausdauer je Sekunde. Im Sattel sind es anfangs 7,5 und bei Reiten 100 noch 3,5.`,
   '',
@@ -373,6 +374,26 @@ table(
 )
 out.push(
   'Über H verwaltest du Berechtigungen und Einrichtung. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.',
+  '',
+)
+table(
+  'Gilden unter F3',
+  ['Stufe', 'Rang', 'Zusätzliche Rechte'],
+  guildRanks
+    .slice(1)
+    .map((name, i) => [
+      i + 1,
+      name,
+      [
+        'Gildenchat, Hauszugang, Einzelheilung, Gepäckrettung und gegenseitiger PvP-Schutz',
+        'Anschlagbrett pflegen und Gildenhaus reparieren',
+        'Einladen und Bewerbungen entscheiden',
+        'Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen',
+      ][i],
+    ]),
+)
+out.push(
+  `Gildenstein im eigenen Haus · ${costs(stoneCost)}. Für das Wappen stehen ${charges.length} Zeichen und ${tinctures.length} Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.`,
   '',
 )
 table(

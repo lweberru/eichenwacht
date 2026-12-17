@@ -1,4 +1,5 @@
-import { visitPanel, journeyLabel, follow, paintRoute, discoveries, route } from './visits.js'
+import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
+import { visitPanel, journeyLabel, follow, guideHall, paintRoute, discoveries, route } from './visits.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
@@ -51,6 +52,7 @@ export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
   wardrobe: 'M4 5 9 2Q12 8 15 2L20 5 23 10 18 12V22H6V12L1 10Z',
+  guilds: 'M3 3H21V11Q21 17 12 22Q3 17 3 11ZM12 6L14 10L18 11L14 13L12 17L10 13L6 11L10 10Z',
   team: 'M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4',
   ranking: 'M6 3H18V9Q18 15 12 15T6 9Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V20M7 21H17',
   pick: 'M3 21 16 8M7 3Q19 3 21 17L15 10 12 8Z M15 5 18 2 21 5 19 8',
@@ -97,6 +99,7 @@ const titles = {
   chronicle: 'Die achte Glocke',
   team: 'Team',
   ranking: 'Rangliste',
+  guilds: 'Gilden',
   shortcuts: 'Schnelltasten',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
@@ -257,7 +260,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   const readSurvey = surveyReader()
-  let board
+  let board, guildBook, guildPane
   let page = '',
     tab = 'shop',
     state,
@@ -303,30 +306,65 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   $('#actions').innerHTML = icon('actions') + 'Aktionen'
   const saddle = $('#saddle')
   saddle.innerHTML = icon('ride') + '<span></span>'
-  function chat() {
+  const guildTab = $('[data-channel=guild]')
+  const drafts = { world: '', guild: '', sys: '' }
+  function chooseChannel(next) {
+    const input = $('#line')
+    if (next === 'guild' && guildTab.hidden) return
+    drafts[channel] = input.value
+    channel = next
+    input.value = drafts[channel]
+    input.disabled = channel === 'sys'
+    input.placeholder =
+      channel === 'guild'
+        ? 'Nur an die Gilde'
+        : channel === 'sys'
+          ? 'Systemmeldungen'
+          : 'Nachricht an die Welt'
+    for (const b of document.querySelectorAll('#channels [data-channel]'))
+      b.classList.toggle('on', b.dataset.channel === channel)
+    $('#history').hidden = channel === 'guild'
+    $('#guild-history').hidden = channel !== 'guild'
+    for (const e of document.querySelectorAll('#history .world')) e.hidden = channel !== 'world'
+    if (channel === 'guild') guildTab.classList.remove('unread')
+    const box = channel === 'guild' ? $('#guild-history') : $('#history')
+    box.scrollTop = box.scrollHeight
+  }
+  function resetGuildChat(id) {
+    if (channel === 'guild') $('#line').blur()
+    $('#guild-history').replaceChildren()
+    guildTab.classList.remove('unread')
+    guildTab.hidden = !id
+    $('#line').value = ''
+    drafts.world = drafts.sys = drafts.guild = ''
+    chooseChannel('world')
+    guildBook = null
+    if (page === 'guilds') main.replaceChildren()
+  }
+  function chat(next = channel === 'guild' ? 'guild' : 'world') {
     $('#chat').classList.remove('folded')
-    $('#channels button').click()
+    chooseChannel(next)
     $('#line').focus()
   }
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
     e.preventDefault()
-    let input = $('#line')
-    if (input.value.trim()) send({ op: 'chat', text: input.value })
-    input.value = ''
+    const input = $('#line')
+    if (input.value.trim()) {
+      if (channel === 'guild') send({ op: 'guildChat', guild: state?.me.guild, text: input.value })
+      else if (channel === 'world') send({ op: 'chat', text: input.value })
+    }
+    drafts[channel] = input.value = ''
     input.blur()
   }
-  $('#fold').onclick = () => $('#chat').classList.toggle('folded')
-  ;[...$('#channels').children].slice(0, 2).forEach(
-    (b, i) =>
-      (b.onclick = () => {
-        channel = i ? 'sys' : 'world'
-        $('#channels button.on').classList.remove('on')
-        b.classList.add('on')
-        for (const e of document.querySelectorAll('#history .world')) e.hidden = channel !== 'world'
-        $('#history').scrollTop = $('#history').scrollHeight
-      }),
-  )
+  $('#fold').onclick = () => {
+    if (!$('#chat').classList.toggle('folded')) chooseChannel(channel)
+  }
+  for (const b of document.querySelectorAll('#channels [data-channel]'))
+    b.onclick = () => {
+      $('#chat').classList.remove('folded')
+      chooseChannel(b.dataset.channel)
+    }
   const tip = $('#tip')
   for (const el of document.querySelectorAll('[data-act],.shortcut')) {
     el.onmouseenter = () => {
@@ -385,7 +423,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     reading.close()
     if (reply) speech.stop()
     if (page === 'ranking') board = null
-    if (reply) main.replaceChildren()
+    if (reply || page === 'guilds') main.replaceChildren()
     reply = null
     page = page === k && !(shopID && shopID !== shop) ? '' : k
     panel.hidden = !page
@@ -396,6 +434,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
     if (page === 'ranking') send({ op: 'ranking' })
+    if (page === 'guilds') {
+      guildPane = ''
+      guildBook = null
+      send({ op: 'guild', action: 'list' })
+    }
     panel.className = page
     $('#badge').innerHTML = icon(
       page === 'chronicle'
@@ -425,7 +468,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const { act: key, go, op, item } = b.dataset
     if (main.contains(b) && page === 'actions' && (key || b.dataset.direct)) {
       open('')
-      if (b.dataset.direct === 'chat') return chat()
+      if (b.dataset.direct === 'chat') return chat('world')
+      if (b.dataset.direct === 'guilds') return chat('guild')
       if (b.dataset.direct) return send({ op: b.dataset.direct })
     }
     if (key) {
@@ -436,6 +480,29 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (go) {
       open(go)
       return
+    }
+    if (b.dataset.guild) {
+      const action = b.dataset.guild
+      if (['directory', 'mine', 'found'].includes(action)) {
+        guildPane = action
+        main.scrollTop = 0
+        return render()
+      }
+      if (action === 'chat') {
+        open('')
+        return chat('guild')
+      }
+      if (action === 'guide') {
+        const h = state.homes.find((h) => h.stone?.id === state.me.guild && h.stone)
+        if (h) {
+          guideHall(h)
+          const indoors = !!state.me.room
+          open('')
+          if (indoors) notice('Der Wegweiser erscheint im Freien.')
+        }
+        return
+      }
+      return send(guildRequest(b, main, guildBook, state.me))
     }
     if (!op) return
     if (op === 'enableNarration') {
@@ -581,6 +648,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send({ op, item })
   })
   main.onchange = (e) => {
+    if (page === 'guilds' && e.target.type === 'radio') return previewCrest(main)
     if (!e.target.dataset.bind) return
     send({ op: 'bind', slot: +e.target.dataset.bind, item: e.target.value })
     e.target.blur()
@@ -596,85 +664,96 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       near = home && (p.room ? p.room.id === home.id : dist(home, p) <= home.r + 2.35)
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const sig = JSON.stringify(
-      page === 'team'
-        ? partyKey(state)
-        : page === 'ranking'
-          ? [board, p.name]
-          : page === 'quests'
-            ? [
-                p.quests,
-                p.crown,
-                p.journeys,
-                p.ordersDone,
-                p.bag,
-                Math.round(p.x),
-                Math.round(p.z),
-                state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
-              ]
-            : page === 'settings'
-              ? [p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
-              : page === 'map'
-                ? [
-                    town(p)?.name,
-                    depthAt(p)?.name,
-                    p.seals,
-                    p.bag.rune,
-                    p.discoveries,
-                    state.worldEvent?.id,
-                    state.boss?.title,
-                    camps.map((c) => survey?.known(c.x, c.z)),
-                    depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
-                  ]
-                : [
-                    p.bag,
-                    p.skills,
-                    p.practice,
-                    p.discoveries,
-                    page === 'venue' && Math.ceil(state.now / 1000),
-                    page === 'skills' && p.idle,
-                    home,
-                    p.room,
-                    p.crown,
-                    p.seals,
-                    p.outfit,
-                    p.clothes,
-                    p.color,
-                    p.look,
-                    page === 'home' &&
-                      state.homes.filter((h) => h.key).map((h) => [h, dist(p, h) <= h.r + 2.35]),
-                    page === 'chronicle' && [
-                      Math.round(p.x * 4),
-                      Math.round(p.z * 4),
-                      objective(p, state.entities).ready,
+      page === 'guilds'
+        ? [
+            guildBook,
+            guildPane,
+            p.guild,
+            p.guildRank,
+            p.room?.id,
+            home?.id,
+            p.guild ? state.homes.find((h) => h.stone) : p.bag,
+          ]
+        : page === 'team'
+          ? partyKey(state)
+          : page === 'ranking'
+            ? [board, p.name]
+            : page === 'quests'
+              ? [
+                  p.quests,
+                  p.crown,
+                  p.journeys,
+                  p.ordersDone,
+                  p.bag,
+                  Math.round(p.x),
+                  Math.round(p.z),
+                  state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
+                ]
+              : page === 'settings'
+                ? [p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
+                : page === 'map'
+                  ? [
+                      town(p)?.name,
+                      depthAt(p)?.name,
+                      p.seals,
+                      p.bag.rune,
+                      p.discoveries,
+                      state.worldEvent?.id,
+                      state.boss?.title,
+                      camps.map((c) => survey?.known(c.x, c.z)),
+                      depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
+                    ]
+                  : [
+                      p.bag,
+                      p.skills,
+                      p.practice,
+                      p.discoveries,
+                      page === 'venue' && Math.ceil(state.now / 1000),
+                      page === 'skills' && p.idle,
+                      home,
+                      p.room,
+                      p.crown,
+                      p.seals,
+                      p.outfit,
+                      p.clothes,
+                      p.color,
+                      p.look,
+                      page === 'home' && p.guildRank,
+                      page === 'home' &&
+                        state.homes.filter((h) => h.key).map((h) => [h, dist(p, h) <= h.r + 2.35]),
+                      page === 'chronicle' && [
+                        Math.round(p.x * 4),
+                        Math.round(p.z * 4),
+                        objective(p, state.entities).ready,
+                      ],
+                      page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
+                      page === 'magic' &&
+                        Object.entries(p.cooldowns || {})
+                          .filter(([, n]) => n > state.now)
+                          .map(([k, n]) => [k, Math.ceil((n - state.now) / 1000)]),
+                      p.pets,
+                      near,
+                      page === 'home' ? state.buildProblem : null,
+                      state.offers,
+                      tab,
+                      p.bounty,
+                      p.quick,
+                      p.book,
+                      page === 'magic' && atMaster(state),
+                      Object.keys(elixirs).map((k) => p[k] > state.now),
+                      p.weapon,
+                      p.equipment,
+                      p.wear,
+                      p.mount,
+                      p.steeds,
+                      p.litUntil,
+                      page === 'actions' && burning(p, state.now),
+                      p.torchLeft,
+                      p.stats,
+                      p.training,
+                      state.rules.pvp,
+                      page === 'magic' ? Math.floor(p.mp) : 0,
                     ],
-                    page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
-                    page === 'magic' &&
-                      Object.entries(p.cooldowns || {})
-                        .filter(([, n]) => n > state.now)
-                        .map(([k, n]) => [k, Math.ceil((n - state.now) / 1000)]),
-                    p.pets,
-                    near,
-                    page === 'home' ? state.buildProblem : null,
-                    state.offers,
-                    tab,
-                    p.bounty,
-                    p.quick,
-                    p.book,
-                    page === 'magic' && atMaster(state),
-                    Object.keys(elixirs).map((k) => p[k] > state.now),
-                    p.weapon,
-                    p.equipment,
-                    p.wear,
-                    p.mount,
-                    p.steeds,
-                    p.litUntil,
-                    page === 'actions' && burning(p, state.now),
-                    p.torchLeft,
-                    p.stats,
-                    p.training,
-                    state.rules.pvp,
-                    page === 'magic' ? Math.floor(p.mp) : 0,
-                  ],
     )
     if (sig === signature) return
     signature = sig
@@ -685,7 +764,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html = visitPanel(state, page, shop, button, row, reading.line)
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
-    if (page === 'ranking') html = leaderboard(board, p)
+    if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
+    if (page === 'ranking')
+      html = '<button data-go="guilds">Gildenverzeichnis · F3</button>' + leaderboard(board, p)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'quests')
@@ -1079,7 +1160,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
           ['J', 'Auftragsbuch'],
           ['H / M', 'Heim und Tiere, Weltkarte'],
-          ['Enter', 'Weltchat'],
+          ['F2 / F3', 'Rangliste und Gilden'],
+          ['Enter', 'Aktiver Chatkanal'],
           ['Esc', 'Fenster schließen, Ziel lösen'],
         ])
           html += row('', text, '<strong>' + key + '</strong>')
@@ -1099,7 +1181,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (['team', 'skills', 'settings'].includes(page))
       html =
-        '<div class="options"><button data-go="ranking">Rangliste<span class="key-hint"> · F2</span></button><button data-go="' +
+        '<div class="options"><button data-go="guilds">Gilden · F3</button><button data-go="ranking">Rangliste<span class="key-hint"> · F2</span></button><button data-go="' +
         (page === 'team' ? 'settings' : 'team') +
         '">' +
         (page === 'team' ? 'Lager & Einstellungen' : 'Team<span class="key-hint"> · 9</span>') +
@@ -1165,6 +1247,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       for (const b of animal.querySelectorAll('button')) b.dataset.item = bond.token
       animal.querySelector('[data-op=adopt]').disabled = !bond.available
     }
+    if (
+      state?.me.id !== data.me.id ||
+      state?.me.guild !== data.me.guild ||
+      state?.me.guildRank !== data.me.guildRank
+    ) {
+      if (state?.me.id !== data.me.id || state?.me.guild !== data.me.guild) resetGuildChat(data.me.guild)
+      guildPane = ''
+      if (page === 'guilds') send({ op: 'guild', action: 'list' })
+    }
+    if (route?.hall && !data.homes.some((h) => h.id === route.hall && h.stone)) follow()
     const previousVenue = state?.me.room?.venue
     state = data
     const p = state.me
@@ -1362,6 +1454,25 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   return {
     open,
+    resetGuildChat,
+    guildUpdate(m) {
+      if (m.guildChat) {
+        if (!state?.me.guild || m.guild !== state.me.guild) return
+        const box = $('#guild-history')
+        const line = document.createElement('div')
+        line.textContent = m.name + ' · ' + m.guildChat
+        box.append(line)
+        if (box.children.length > 70) box.firstChild.remove()
+        if (channel !== 'guild' || $('#chat').classList.contains('folded'))
+          guildTab.classList.add('unread')
+        box.scrollTop = box.scrollHeight
+        return
+      }
+      if (page !== 'guilds') return
+      if (m.guildChanged) return send({ op: 'guild', action: 'list' })
+      guildBook = m.guildBook
+      render()
+    },
     leaders(rows) {
       board = rows
       if (page === 'ranking') render()
@@ -1645,6 +1756,15 @@ function map(c, s, full, survey) {
   else {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
+  }
+  if (!depth) {
+    const hall = s.homes.find((o) => o.stone)
+    if (hall && (full || route?.hall === hall.id)) {
+      const x = X(hall.x),
+        z = Z(hall.z)
+      const ratio = full ? 1 : Math.min(1, (h * 0.8) / Math.max(1, Math.hypot(x - h, z - h)))
+      paintGuild(g, h + (x - h) * ratio, h + (z - h) * ratio, hall.stone.crest, full)
+    }
   }
   if (target) {
     const x = X(target.x),

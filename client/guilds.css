@@ -1,0 +1,196 @@
+#panel.guilds {
+  width: min(470px, 95vw);
+}
+.guilds main {
+  overflow-wrap: anywhere;
+}
+.guild-tabs,
+.guild-row,
+.guild-banner,
+.herald-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guild-tabs {
+  margin-bottom: 14px;
+}
+.guild-tabs button {
+  flex: 1;
+  padding-inline: 5px;
+}
+.guild-row {
+  border-bottom: 1px solid #e6bd742e;
+  padding: 10px 0;
+}
+.guild-row > div,
+.guild-row > span,
+.guild-row > strong {
+  flex: 1;
+  min-width: 0;
+}
+.guild-row b {
+  color: #bfae8a;
+  font-variant-numeric: tabular-nums;
+}
+.guild-banner,
+.guild-card {
+  border: 1px solid #c7a36470;
+  border-radius: 8px;
+  padding: 13px;
+  background: linear-gradient(115deg, #203632, #111e23);
+  margin: 12px 0;
+}
+.guild-banner {
+  gap: 16px;
+  background:
+    radial-gradient(circle at 14% 0%, #83663a59, transparent 58%),
+    linear-gradient(116deg, #233732, #172127);
+}
+.guild-banner strong {
+  font:
+    22px Title,
+    Georgia,
+    serif;
+}
+.guilds .arms {
+  width: 34px;
+  height: auto;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 4px #0e14197a);
+}
+.guild-banner .arms {
+  width: 63px;
+}
+.guilds small {
+  display: block;
+  color: #cad2c9;
+}
+.guild-card p {
+  margin: 4px 0;
+}
+.guilds details {
+  margin: 12px 0;
+}
+.guilds summary {
+  color: #eac786;
+  cursor: pointer;
+  padding: 7px 0;
+}
+.guilds .guild-manage {
+  margin: 0 0 0 20px;
+}
+.guilds .options {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 8px;
+}
+.guilds input {
+  min-width: 105px;
+}
+#guild-name {
+  width: 100%;
+  margin-top: 5px;
+}
+.guild-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #687071;
+}
+.guild-dot.lit {
+  background: #6ad9a1;
+  box-shadow: 0 0 7px #7cefc499;
+}
+.herald-choice {
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+}
+.herald-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.herald-choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border: 1px solid #a48f6444;
+  border-radius: 6px;
+  background: #0d191b99;
+}
+.herald-choice input:is(:checked, :focus-visible) + span {
+  border-color: #f1bf69;
+  box-shadow:
+    inset 0 0 0 1px #eec986,
+    0 0 8px #f8d78e17;
+  background: #564326;
+}
+.herald-choice i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #ffdd9f88;
+}
+#channels button[data-channel] {
+  padding-inline: 10px;
+}
+#channels .unread {
+  color: #79f4cf;
+}
+#channels .unread::after {
+  content: ' •';
+}
+#guild-history {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 7px 10px;
+  color: #a0f2d9;
+  user-select: text;
+  max-height: 23vh;
+  height: 112px;
+  line-height: 1.55;
+}
+#chat.folded #guild-history,
+#history[hidden],
+#guild-history[hidden],
+#channels [hidden] {
+  display: none;
+}
+#chat:has([data-channel='guild'].on) {
+  border-color: #66cfb2;
+  background: #091d21ed;
+}
+#chat:has([data-channel='guild'].on) #send {
+  border-top: 1px solid #66cfb260;
+}
+@media (max-width: 520px) {
+  .guilds main {
+    padding-inline: 12px;
+  }
+  .guild-row {
+    flex-wrap: wrap;
+  }
+  .guild-row button {
+    padding-inline: 7px;
+  }
+  .herald-options {
+    gap: 4px;
+  }
+  .herald-choice .arms {
+    width: 27px;
+  }
+}
+.touch #chat.folded #channels button[data-channel] {
+  padding-inline: 7px;
+}
+.herald-choice span {
+  pointer-events: none;
+}

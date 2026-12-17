@@ -1,0 +1,269 @@
+import { randomUUID } from 'node:crypto'
+import { charges, tinctures, guildRanks, stoneCost } from '../client/heraldry.js'
+import { combatTime } from '../client/survival.js'
+
+const clean = (value) =>
+  typeof value === 'string' ? value.normalize('NFC').replace(/\s+/gu, ' ').trim() : ''
+const fold = (name) => name.toLocaleLowerCase('de')
+const week = 7 * 86400000
+export const guildmates = (a, b) => !!a?.guild && a.guild === b?.guild
+
+export class Guilds {
+  constructor(game) {
+    this.game = game
+    this.groups = game.db.guilds ??= []
+    this.characters = game.teams.characters
+  }
+  find(id) {
+    return this.groups.find((g) => g.id === id)
+  }
+  hall(g) {
+    return this.game.db.homes.find((h) => h.stone?.id === g.id)
+  }
+  members(g) {
+    return [...this.characters.values()].filter((q) => q.guild === g.id)
+  }
+  officers(g) {
+    return this.members(g).filter((q) => q.guildRank >= 3)
+  }
+  prune() {
+    for (const g of this.groups)
+      g.requests = g.requests.filter((r) => {
+        const q = this.characters.get(r.player)
+        const sender = this.characters.get(r.by)
+        return (
+          r.until > this.game.now &&
+          q &&
+          !q.guild &&
+          (!r.by || (sender?.guild === g.id && sender.guildRank >= 3))
+        )
+      })
+  }
+  remind(p) {
+    this.prune()
+    if (this.groups.some((g) => g.requests.some((r) => r.by && r.player === p.id)))
+      this.game.note(p, 'Eine Gildeneinladung wartet unter Aktionen → Gilden.')
+    if (p.guildRank >= 3 && this.find(p.guild)?.requests.some((r) => !r.by))
+      this.game.note(p, 'Offene Bewerbungen unter Aktionen → Gilden.')
+  }
+  // Only send the directory on demand. No rosters or correspondence in public snapshots.
+  book(p) {
+    this.prune()
+    const directory = [],
+      inbox = []
+    let mine
+    const byGroup = new Map()
+    for (const q of this.characters.values()) {
+      if (!q.guild) continue
+      if (!byGroup.has(q.guild)) byGroup.set(q.guild, [])
+      byGroup.get(q.guild).push(q)
+    }
+    for (const g of this.groups) {
+      const members = byGroup.get(g.id) || []
+      const summary = {
+        id: g.id,
+        name: g.name,
+        crest: g.crest,
+        count: members.length,
+        master: members.find((q) => q.guildRank === 4)?.name,
+      }
+      directory.push(summary)
+      for (const r of g.requests) {
+        if (r.player === p.id)
+          inbox.push({
+            id: r.id,
+            until: r.until,
+            group: g.id,
+            name: g.name,
+            by: this.characters.get(r.by)?.name,
+          })
+      }
+      if (p.guild !== g.id) continue
+      mine = {
+        ...summary,
+        notice: g.notice,
+        hall: this.hall(g)?.id,
+        members: members
+          .map((q) => ({
+            id: q.id,
+            name: q.name,
+            rank: q.guildRank,
+            online: this.game.online.has(q.id) && !this.game.online.get(q.id).away,
+          }))
+          .sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name, 'de')),
+      }
+      if (p.guildRank >= 3)
+        mine.requests = g.requests.map((r) => ({
+          id: r.id,
+          until: r.until,
+          name: this.characters.get(r.player).name,
+          by: this.characters.get(r.by)?.name,
+        }))
+    }
+    directory.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'de'))
+    return { directory, inbox, mine }
+  }
+  refresh(g, others = []) {
+    this.prune()
+    const affected = new Set([...this.members(g), ...others])
+    for (const q of affected) this.game.online.get(q.id)?.send({ guildChanged: true })
+  }
+  chat(s, m) {
+    const { p } = s,
+      g = this.find(p.guild)
+    if (!g || m.guild !== g.id || this.game.now < s.chatAt) return
+    const text = clean(m.text).slice(0, 160)
+    if (!text) return
+    s.chatAt = this.game.now + 650
+    // Distinct packet, never a world chat, speech bubble or voice request.
+    for (const other of this.game.online.values())
+      if (!other.away && guildmates(p, other.p))
+        other.send({ guildChat: text, guild: g.id, name: p.name })
+  }
+  join(p, g, rank = 1) {
+    p.guild = g.id
+    p.guildRank = rank
+    for (const q of this.members(g)) this.game.note(q, p.name + ' gehört jetzt zu ' + g.name + '.')
+    this.refresh(g)
+  }
+  place(g, h) {
+    h.stone = { id: g.id, name: g.name, crest: g.crest }
+    this.game.housing.refresh(h)
+  }
+  detach(g) {
+    const h = this.hall(g)
+    if (!h) return
+    delete h.stone
+    for (const q of this.members(g)) this.game.housing.checkAccess(q, h)
+    this.game.housing.refresh(h)
+  }
+  handle(s, m, pay) {
+    const game = this.game,
+      { p } = s,
+      { action, id } = m
+    const fail = (text) => game.note(p, text, 'bad')
+    if (action === 'list') return s.send({ guildBook: this.book(p) })
+    if (p.death || p.trip) return fail('Warte, bis du wieder handeln kannst.')
+    this.prune()
+    const home = game.home(p)
+    const canBuild =
+      home && p.room?.id === home.id && !home.stone && home.wear < 4 && !combatTime(p, game.now)
+    if (action === 'create') {
+      if (p.guild || !canBuild)
+        return fail('Betritt dein eigenes Haus, um einen Gildenstein zu errichten.')
+      const name = clean(m.name)
+      if (!/^[\p{L}][\p{L}0-9 -]{2,27}$/u.test(name))
+        return fail('Gildenname mit 3 bis 28 Zeichen nötig.')
+      if (this.groups.some((other) => fold(other.name) === fold(name)))
+        return fail('Dieser Gildenname ist schon vergeben.')
+      if (!Number.isInteger(m.crest) || m.crest < 0 || m.crest >= charges.length * tinctures.length)
+        return fail('Wähle ein Wappen.')
+      if (!pay(p, stoneCost)) return fail('Dir fehlt Material für den Gildenstein.')
+      const g = { id: randomUUID(), name, crest: m.crest, requests: [] }
+      this.groups.push(g)
+      this.place(g, home)
+      return this.join(p, g, 4)
+    }
+    const g = this.find(m.guild)
+    if (!g) return fail('Diese Gilde existiert nicht mehr.')
+    const request = g.requests.find((r) => r.id === id)
+    if (action === 'apply' || action === 'invite') {
+      const invite = action === 'invite'
+      if (invite && (p.guild !== g.id || p.guildRank < 3))
+        return fail('Nur Vogt und Gildenmeister dürfen einladen.')
+      const name = fold(clean(m.name))
+      const target = invite
+        ? id
+          ? this.characters.get(id)
+          : [...this.characters.values()].find((q) => fold(q.name) === name)
+        : p
+      if (!target || target.guild) return fail('Wähle eine Figur ohne Gilde.')
+      if (g.requests.some((r) => r.player === target.id)) return fail('Eine Anfrage ist bereits offen.')
+      if (s.guildAt > game.now) return fail('Warte kurz vor der nächsten Anfrage.')
+      s.guildAt = game.now + 1500
+      g.requests.push({
+        id: randomUUID(),
+        player: target.id,
+        by: invite ? p.id : undefined,
+        until: game.now + week,
+      })
+      if (invite)
+        game.note(target, p.name + ' lädt dich zu „' + g.name + '“ ein. Öffne Aktionen → Gilden.')
+      else for (const q of this.officers(g)) game.note(q, p.name + ' bewirbt sich bei deiner Gilde.')
+      game.note(
+        p,
+        invite ? 'Einladung an ' + target.name + ' versandt.' : 'Bewerbung an ' + g.name + ' versandt.',
+      )
+      return this.refresh(g, [target])
+    }
+    if (['accept', 'decline', 'approve', 'reject', 'cancel'].includes(action)) {
+      if (!request) return fail('Diese Anfrage gilt nicht mehr.')
+      const recipient = request.by ? p.id === request.player : p.guild === g.id && p.guildRank >= 3
+      const sender = request.by ? p.guild === g.id && p.guildRank >= 3 : p.id === request.player
+      if (
+        action === 'cancel'
+          ? !sender
+          : !recipient || !!request.by !== ['accept', 'decline'].includes(action)
+      )
+        return fail('Du darfst diese Anfrage nicht entscheiden.')
+      const q = this.characters.get(request.player)
+      g.requests.splice(g.requests.indexOf(request), 1)
+      if (action === 'approve' || action === 'accept') return this.join(q, g)
+      game.note(q, g.name + ' · Anfrage ' + (action === 'cancel' ? 'zurückgezogen.' : 'abgelehnt.'))
+      return this.refresh(g, [q])
+    }
+    if (p.guild !== g.id) return fail('Du gehörst dieser Gilde nicht an.')
+    if (action === 'notice' && p.guildRank >= 2 && typeof m.text === 'string') {
+      g.notice = clean(m.text).slice(0, 200)
+      game.note(p, 'Anschlagbrett aktualisiert.')
+      return this.refresh(g)
+    }
+    const master = p.guildRank === 4
+    if (action === 'leave' || action === 'remove') {
+      const q = action === 'leave' ? p : this.characters.get(id)
+      if (!q || q.guild !== g.id || (q !== p && !master))
+        return fail('Nur die Gildenleitung kann Mitglieder ausschließen.')
+      if (q.guildRank === 4) return fail('Übergib zuerst die Leitung oder löse die Gilde auf.')
+      const hall = this.hall(g)
+      if (hall?.owner === q.id) this.detach(g)
+      delete q.guild
+      delete q.guildRank
+      if (hall) game.housing.checkAccess(q, hall)
+      game.teams.returnDue()
+      game.note(q, 'Du hast ' + g.name + ' verlassen.')
+      for (const member of this.members(g)) game.note(member, q.name + ' verlässt die Gilde.')
+      return this.refresh(g, [q])
+    }
+    if (!master) return fail('Nur der Gildenmeister darf das.')
+    if (action === 'move') {
+      if (!canBuild) return fail('Betritt dein eigenes Haus, um den Stein zu versetzen.')
+      this.detach(g)
+      this.place(g, home)
+      return this.refresh(g)
+    }
+    if (action === 'disband') {
+      if (m.name !== g.name) return fail('Gib zur Bestätigung den genauen Gildennamen ein.')
+      const recipients = [...this.members(g), ...g.requests.map((r) => this.characters.get(r.player))]
+      this.detach(g)
+      for (const q of this.members(g)) {
+        delete q.guild
+        delete q.guildRank
+        game.note(q, g.name + ' wurde aufgelöst.')
+      }
+      this.groups.splice(this.groups.indexOf(g), 1)
+      game.teams.returnDue()
+      return this.refresh(g, recipients)
+    }
+    const q = this.characters.get(id)
+    if (!q || q === p || q.guild !== g.id) return fail('Wähle ein anderes Gildenmitglied.')
+    if (action === 'transfer') {
+      p.guildRank = 3
+      q.guildRank = 4
+      for (const member of this.members(g)) game.note(member, q.name + ' führt jetzt die Gilde.')
+    } else if (action === 'rank' && Number.isInteger(m.rank) && m.rank >= 1 && m.rank <= 3) {
+      q.guildRank = m.rank
+      game.note(q, 'Dein neuer Rang · ' + guildRanks[q.guildRank])
+    } else return fail('Ungültiger Rang.')
+    this.refresh(g)
+  }
+}

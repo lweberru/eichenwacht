@@ -30,7 +30,8 @@ import { awaken, lock, Hazards } from './dungeons.js'
 import { assign } from '../client/shortcuts.js'
 import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
-import { Teams, allied } from './teams.js'
+import { Teams, allied, friends } from './teams.js'
+import { Guilds, guildmates } from './guilds.js'
 import { learn, drink, rollScroll } from './magic.js'
 import {
   gear,
@@ -147,6 +148,7 @@ export class Game {
     }
     this.online = new Map()
     this.teams = new Teams(this)
+    this.guilds = new Guilds(this)
     upgradeMaps(this.db)
     upgradeLandscape(this.db)
     settle(this.db)
@@ -231,6 +233,7 @@ export class Game {
     if (!town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) p.exposed = true
     this.online.set(p.id, s)
     this.watch.release(s)
+    this.guilds.remind(p)
     if (this.events.data.active) this.events.announce('join', send)
     if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
     this.broadcast({ log: p.name + ' betritt die Welt.', tone: 'sys' })
@@ -282,7 +285,7 @@ export class Game {
     this.online.get(p.id)?.send({ log, tone })
   }
   die(p, killer) {
-    if (p.death || p.jail) return
+    if (p.death || p.jail || guildmates(p, killer)) return
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     fall(this, p, killer)
   }
@@ -318,13 +321,13 @@ export class Game {
       !q.jail &&
       !safe(p) &&
       !safe(q) &&
-      !allied(p, q) &&
+      !friends(p, q) &&
       !invisible(q, this.now)
     )
   }
   hurt(p, d, killer, magic = false, pierce = 0) {
     if (killer?.name && !this.canPvP(killer, p)) return
-    if (p.death || p.jail || p.room || p.trip || allied(p, killer)) return
+    if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
@@ -393,6 +396,7 @@ export class Game {
       this.watch.release(s, m.op === 'bail' ? m.id : undefined)
       return
     }
+    if (m.op === 'guild') return this.guilds.handle(s, m, pay)
     if (m.op === 'ranking') {
       if (!(this.rankedAt > now)) {
         this.rankedAt = now + 750
@@ -408,6 +412,7 @@ export class Game {
       return
     }
     if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)
+    if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
@@ -425,6 +430,7 @@ export class Game {
       return
     }
     if (m.op === 'chat') {
+      if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
       if (msg) this.broadcast({ chat: msg, name: p.name, id: p.id })
@@ -818,7 +824,7 @@ export class Game {
           return
         }
         if (o.type === 'house') {
-          if (home === o || o.guests?.includes(p.id)) s.send({ panel: 'home' })
+          if (this.housing.access(p, o)) s.send({ panel: 'home' })
           else s.send({ panel: 'market', shop: o.id })
           return
         }
@@ -996,13 +1002,11 @@ export class Game {
         patient.death ||
         patient.jail ||
         (patient !== p && invisible(patient, now)) ||
-        (patient !== p && (!allied(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
+        (patient !== p && (!friends(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
       )
-        return err('Wähle ein lebendes Teammitglied in Sichtweite bis 10 m.')
+        return err('Wähle ein lebendes Team- oder Gildenmitglied in Sichtweite bis 10 m.')
       if (patient.hp >= maxima(patient).hp)
-        return err(
-          patient === p ? 'Du bist bereits vollständig geheilt.' : 'Dieses Teammitglied ist gesund.',
-        )
+        return err(patient === p ? 'Du bist bereits vollständig geheilt.' : 'Diese Figur ist gesund.')
     }
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
@@ -1398,6 +1402,8 @@ export class Game {
         type: 'player',
         away: !!away,
         grouped: q.team ? true : undefined,
+        guildmate: guildmates(p, q) || undefined,
+        guilded: q.guild && p.guildRank >= 3 ? true : undefined,
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         vehicle: q.trip?.kind,
@@ -1472,7 +1478,11 @@ export class Game {
       online: this.online.size,
       homes: this.db.homes.map((h) => this.housing.describe(p, h)),
       offers: this.db.offers,
-      loot: this.db.loot.map(({ bag, claim, ...b }) => ({ ...b, reserved: claim?.until > this.now })),
+      loot: this.db.loot.map(({ bag, claim, ...b }) => ({
+        ...b,
+        guildmate: guildmates(p, this.teams.characters.get(b.ownerId)) || undefined,
+        reserved: claim?.until > this.now,
+      })),
       cool: Math.max(0, s.next - this.now),
     }
   }

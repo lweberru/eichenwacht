@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.20.2 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.21.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -18,17 +18,19 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
-| Aktionsmenü | 21 beschriftete Felder mit Symbolen für alle elf Tastaturfenster, Weltchat und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
+| Aktionsmenü | Alle zwölf Tastaturfenster, Weltchat, Gildenchat für Mitglieder und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | Team, 9, Kreuz am Lebensbalken |
+| [Gilden](README.md#gilden) | Öffentliches Verzeichnis, vier Ränge, Übergabe, Einladungen mit Zustimmung, Bewerbungen, interner Chat und Anschlagbrett. Keine gegenseitigen Angriffe oder Diebstähle, Einzelheilung und Gepäckbergung. | Aktionen → Gilden, F3, Rangliste |
+| Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche Serverstimmen für 19 Rollen, Erzähler und Tresen. Kurze Grüße mit stummem Sprachkontext. Musik und Wetter treten während der Wiedergabe zurück. Versionsabhängiger MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
-| Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
+| Karma | Start bei +10. Persönliche Rückgabe von Team- oder Gildengepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
 | Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
 | Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |
 | Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
@@ -72,7 +74,7 @@
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Ausdauer | Sprint zu Fuß für 9 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 7,5 bis 3,5. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
-| Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Teamgepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Teamtrennung. | Große Aktionstaste, 9 |
+| Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und zweite Bossphase | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, Möbel, Verfall und Reparatur | H am Bauplatz und im Haus |
@@ -140,7 +142,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
-- [ ] Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
+- [ ] Private Direktnachrichten und direkter Tausch zwischen Spielern.
+- [ ] Ideen für den weiteren Gildenausbau prüfen. Gemeinsame Aufträge, Werkstattprojekte, eine Gildenkasse mit Buchungsprotokoll und eine Nachfolgeregelung bei langer Abwesenheit der Leitung.
 - [ ] Freies Platzieren von Möbeln, zusätzliche Schlossräume und weitere ruhige Musik je Landschaft.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
@@ -166,6 +169,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.21.0** hat 222 automatisierte Spieltests bestanden. Neun Gildentests prüfen Gründung, Mitgliederrechte, Neustart, Anfragen, Chat zwischen getrennten Gilden, PvP-Schutz, Heilung, Beute, Schlafplätze, Reparatur, Leitungswechsel und Auflösung. In einer getrennten Welt mit zwei Testkonten liefen Gründung mit Wappenwahl, Bewerbung, Aufnahme, Rangvergabe, Gildenchat, Entwürfe und Hauszutritt in Chromium und WebKit mit simulierten Touch-Eingaben. Zusätzlich wurden in WebKit die Einladung per Namen, die Zusage, die Hausmarkierung auf der Karte und die Übergabe der Leitung geprüft. Ein echtes iPad wurde dabei nicht getestet.
 - **0.20.2** hat 213 Spieltests und vier Prüfungen mit dem deutschen Sprachmodell bestanden. Im Servertest reichten 100 Ausdauer zu Fuß für 11 Sekunden Sprint. Geprüft sind auch fünf direkt aufeinanderfolgende Hiebe, der Erholungsbeginn nach dem letzten Schlag und der Verbrauch bei gleichzeitigem Rennen und Arbeiten.
 - Chromium und WebKit spielten die neuen Serveraufnahmen mit simulierten Touch-Eingaben im Auftragsbuch und im Dialog ab. Lokal verglich eine automatische deutsche Transkription (Vosk small DE 0.15) die alte und neue Synthese. Bei 38 Begrüßungen und Zurufen sowie vier Zeilen aus der Hauptgeschichte sank die Zahl der Wortfehler von 455 auf 122 bei 481 Referenzwörtern. Bei vier Prüftexten pro Rolle für 19 Figuren und den Erzähler sank sie von 933 auf 184 bei 1.660 Wörtern. Gezählt werden Auslassungen, Ersetzungen und eingefügte Wörter. Auch Eigennamen führen zu Fehlern. Die Werte schwanken je Aufnahme und messen keine subjektive Hörqualität.
 - **0.20.1** hat 209 automatisierte Tests bestanden. Beide Wege der Hauptgeschichte sind auf die Ausgabe der Ziele vor der Begegnung und die Wiedergabe beim Eintreffen geprüft. Chromium und WebKit haben mit simulierten Touch-Eingaben das Signal der vom Testserver empfangenen MP3 am Audioausgang des Spiels gemessen. Getestet wurden das Auftragsbuch im Schloss, der Auftrag zu Siva, Wiederholung, Rückblick, Sivas Dialog, der Wechsel zur Westmühle und die Annahme eines Einzelauftrags. Lautsprecher und Geräteeinstellungen eines echten iPads bleiben offen.
@@ -237,6 +241,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.21.0** vom 17. Dezember 2026 führt Gilden mit Wappenstein, Hauszugang, Verzeichnis, vier Rängen, Chat, Anschlagbrett und gegenseitiger Hilfe ein. Teams behalten die bisherigen Gruppengrößen und Kampfregeln.
 - **0.20.2** vom 17. Dezember 2026 verbessert die Aussprache kurzer Dialoge, besetzt Mira und Siva neu und senkt während der Sprache Musik und Wetter ab. Sprinten kostet weniger Ausdauer. Holzfällen und Erzabbau kosten mehr und zeigen den Verbrauch direkt am Vorkommen.
 - **0.20.1** vom 17. Dezember 2026 vertont die Zielanweisungen aller Kapitel auch unterwegs. Eine ausgeschaltete NPC-Stimme lässt sich im Auftragsbuch aktivieren. Bei Annahme eines Einzelauftrags bleibt das Fenster zum Zuhören geöffnet.
 - **0.20.0** vom 17. Dezember 2026 führt deutsche Serverstimmen und einen MP3-Cache ein, erweitert die Hauptgeschichte von 9 auf 54 Kapitel und ergänzt eine Einladung mit kostenloser Kutschfahrt zum König sowie einen lokalen Lasttest.

@@ -48,6 +48,16 @@ export function layout(room) {
   if (room.royal) return [...list, { type: 'throne', x: room.x, z: -5.68, w: 1.55, d: 0.88 }]
   if (room.venue)
     list.push({ type: 'counter', x: room.x, z: -1.6, w: 2.05, d: 0.53, r: 1.55, title: room.name })
+  if (room.stone)
+    list.push({
+      type: 'guildstone',
+      x: room.x + w - 1.05,
+      z: 0,
+      w: 0.73,
+      d: 0.62,
+      r: 0.75,
+      title: 'Gildenstein · ' + room.stone.name,
+    })
   const place = (type, x, z, w, d) => {
     if (item[type]) list.push({ type, x: x + room.x, z, w, d, title: furniture[type].name, r: 0.7 })
   }

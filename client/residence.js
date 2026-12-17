@@ -10,7 +10,8 @@ const entry = (p, h, button) => {
   const here = near(p, h)
   let html =
     '<article class="chapter"><small>' +
-    (own ? 'Eigener Schlüssel' : 'Gastschlüssel · ' + h.holder) +
+    (h.stone ? 'Gildenhaus · ' + h.stone.name + ' · ' : '') +
+    (own ? 'Eigener Schlüssel' : h.stone ? 'Gildenschlüssel' : 'Gastschlüssel · ' + h.holder) +
     '</small><h3>' +
     blueprints[h.size].name +
     ' · ' +
@@ -35,11 +36,16 @@ const entry = (p, h, button) => {
     html +=
       button('Aufschließen & eintreten', 'enter', h.id, h.wear === 4) +
       (own ? '' : ' ' + button('Hausladen', 'store', h.id))
-  if (own) {
+  if (h.stone || own)
+    html +=
+      '<p><button data-go="guilds">' +
+      (h.stone ? 'Zur Gilde' : p.guild ? 'Gildenstein verwalten' : 'Gilde gründen') +
+      '</button></p>'
+  if (own || (h.stone && p.guildRank >= 2)) {
     html +=
       '<p>Jede unbesuchte Woche kostet eine Stufe. Nach vier Stufen ist der Zugang bis zur Reparatur gesperrt.</p>'
     if (here && h.wear)
-      html += button('Reparieren · ' + describe(repairCost), 'repair', '', !afford(p, repairCost))
+      html += button('Reparieren · ' + describe(repairCost), 'repair', h.id, !afford(p, repairCost))
   }
   html += '</article>'
   return html

@@ -2,7 +2,9 @@ import { dist, safe, skills } from './world.js'
 import { sight } from './depths.js'
 
 const mates = (state) => state.party?.members || []
-export const friendly = (state, id) => !!id && mates(state).some((q) => q.id === id)
+export const friendly = (state, id) =>
+  !!id &&
+  (mates(state).some((q) => q.id === id) || !!state.entities?.some((q) => q.id === id && q.guildmate))
 const teamButton = (text, action, id = '') =>
   '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
 const nearby = (state) =>
@@ -12,7 +14,7 @@ const nearby = (state) =>
       !o.away &&
       !o.grouped &&
       o.id !== state.me.id &&
-      !friendly(state, o.id) &&
+      !mates(state).some((q) => q.id === o.id) &&
       dist(state.me, o) <= 18 &&
       sight(state.me, o),
   )
@@ -110,7 +112,7 @@ export function actionsForPlayer(state, q) {
   const pack = state.me.rescued?.find((p) => p.ownerId === q.id && canReturn(state, p))
   let reason = ''
   if (q.away) reason = 'Abwesend'
-  else if (mate) reason = 'Im Team'
+  else if (members.some((m) => m.id === q.id)) reason = 'Im Team'
   else if (q.invited) reason = 'Eingeladen'
   else if (q.grouped) reason = 'In einem Team'
   else if (members.length && members[0].id !== state.me.id) reason = 'Nur die Leitung lädt ein'
@@ -138,6 +140,8 @@ export function playerCard(state, q, risk = false) {
       button('Zurück', 'back')
   else {
     if (!reason) options = teamButton('Ins Team einladen', 'invite', q.id)
+    if (state.me.guildRank >= 3 && !q.guilded && !q.away)
+      options += '<button data-guild="invite" data-item="' + q.id + '">In Gilde einladen</button>'
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
     if (mate && !q.away && q.hp < q.max) options += button('Heilen', 'heal')
     if (!options) options = '<button data-go="team">Team</button>'
@@ -146,6 +150,7 @@ export function playerCard(state, q, risk = false) {
   return (
     '<div><strong>' +
     q.name +
+    (q.guildmate ? ' · Gilde' : '') +
     ' · ⚖ ' +
     q.karma +
     '</strong><small><span></span> · ' +
@@ -240,7 +245,7 @@ export function cooperation(send, select, action) {
       Math.round(d.x) +
       ' / ' +
       Math.round(d.z) +
-      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Andere können den Beutel plündern. Teammitglieder können ihn für dich bergen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
+      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Andere können den Beutel plündern. Team- und Gildenmitglieder können ihn für dich bergen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
       (impact
         ? 'Du verlierst je 5 % deiner drei höchsten Fertigkeiten, auf ganze Punkte aufgerundet.'
         : 'Du hast noch keine Fertigkeitspunkte zu verlieren.') +

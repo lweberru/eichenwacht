@@ -1,3 +1,4 @@
+import { crestParts, shield as shieldOutline } from './heraldry.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
@@ -2583,6 +2584,37 @@ export function vault(d, glow) {
 
 // The chief wears a bronze-crested helm. The raiders carry a round buckler and a hooked axe.
 // A small set of reusable interiors. The open south wall is the entrance.
+function guildStone(index) {
+  const { color, points } = crestParts(index)
+  cyl(iron, 0, 0.12, 0, 0.8, 0.24, 0.92, 8)
+  cyl(gold, 0, 0.26, 0, 0.73, 0.07, 1, 8)
+  cyl(stone, 0, 0.44, 0, 0.72, 0.32, 0.78, 8)
+  box(stone, 0, 1.22, 0, 1.16, 1.47, 0.56)
+  box(iron, 0, 2, 0, 1.34, 0.16, 0.69)
+  box(gold, 0, 2.1, 0, 1.22, 0.065, 0.63)
+  for (const side of [-1, 1]) {
+    cyl(pale, side * 0.54, 1.28, 0.27, 0.078, 1.38)
+    cyl(gold, side * 0.54, 1.85, 0.27, 0.11, 0.14)
+  }
+  lump(0x64dbc8, 0, 2.32, 0, 0.16, 0.24, 0.16, 0, 1)
+  const relief = (outline, ink, scale, z) => {
+    const a = outline.map(([x, y]) => new T.Vector2((x - 20) / 40, (24 - y) / 40))
+    shape(
+      'arms/' + outline.join('/'),
+      () => new T.ExtrudeGeometry(new T.Shape(a), { depth: 1, bevelEnabled: false }),
+      ink,
+      0,
+      1.31,
+      z,
+      scale,
+      scale,
+      0.04,
+    )
+  }
+  relief(shieldOutline, gold, 1, 0.29)
+  relief(shieldOutline, color, 0.89, 0.34)
+  relief(points, linen, 0.85, 0.39)
+}
 export function houseInterior(room) {
   const royal = room.royal,
     { w, d } = blueprints[room.size]
@@ -2702,6 +2734,13 @@ export function houseInterior(room) {
   }
   for (const o of layout(room)) {
     if (!o.w || o.type === 'throne' || o.type === 'counter') continue
+    if (o.type === 'guildstone') {
+      const stone = part(root, o.x - room.x, 0, o.z, 'guildstone-' + room.stone.crest, () =>
+        guildStone(room.stone.crest),
+      )
+      stone.rotation.y = -Math.PI * 0.32
+      continue
+    }
     part(root, o.x - room.x, 0, o.z, 'furnish-' + o.type, () => {
       if (o.type === 'bed') {
         box(oak, 0, 0.4, 0, 1.64, 0.52, 3.06)

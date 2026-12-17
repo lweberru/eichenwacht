@@ -74,7 +74,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Rechte Maustaste halten und ziehen | Kamera drehen und neigen. Kompass unter der kleinen Karte setzt die Ansicht zurück. |
 | Augensymbol oder F4 | Zwischen Außenansicht und Augenhöhe wechseln |
 | Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
-| 9, F2 | Team, serverweite Rangliste |
+| 9, F2, F3 | Team, serverweite Rangliste, Gilden |
 | O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
@@ -90,7 +90,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
 | J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
-| Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
+| Enter, Esc | Aktiven Chat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
 
 ## Auf dem Tablet spielen
@@ -104,7 +104,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Einladen | Figur oder Namen antippen und **Ins Team einladen** wählen. Über **Team → In der Nähe** geht es auch ohne genaues Zielen. |
 | Einladung beantworten | **Annehmen** oder **Ablehnen** direkt im Spiel. Ist ein Fenster offen, schließe es oder öffne **Team**. |
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
-| Weltchat, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
+| Weltchat, Gilden, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
 | Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
 | Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder direkt über die Symbole rechts. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
 | Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder Porträt antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
@@ -198,7 +198,7 @@ Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Sp
 
 | Handlung | Karma |
 | --- | ---: |
-| Geborgenes Teamgepäck persönlich zurückgeben | +8 je Besitzer und 30 Minuten |
+| Geborgenes Team- oder Gildengepäck persönlich zurückgeben | +8 je Besitzer und 30 Minuten |
 | Auftrag oder Kapitel abschließen | +10 |
 | Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +20 bzw. +30 |
 | Zu einem gewonnenen Weltereignis beitragen | +25 |
@@ -226,12 +226,39 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
-5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Teammitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
-6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Bei Auflösung der gemeinsamen Teamzugehörigkeit oder zehn Minuten nach dem Bergen stellt der Server das Gepäck automatisch zu. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
+5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
+6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Der Server stellt das Gepäck spätestens zehn Minuten nach der Bergung automatisch zu. Die Rückgabe erfolgt sofort, wenn ihr euch weder ein Team noch eine Gilde teilt. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
 
 ![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
 
 ![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
+
+## Gilden
+
+**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
+
+- **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
+- **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** ihren Namen eingeben, auch wenn sie offline ist. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
+- **Gründen.** Betritt [dein eigenes Haus](#ein-haus-bauen) und öffne **Gilden → Gründen**. Wähle einen freien Namen mit 3 bis 28 Zeichen, eine von sechs Farben und eines von sechs Zeichen. Der Einbau des Gildensteins verbraucht 30 Eisenerz, 8 Mondsplitter und 200 Gold. Damit bist du Gildenmeister.
+
+![Wappen für den Gildenstein mit sechs Farben und sechs Zeichen wählen](docs/Gildenstein.jpg)
+
+Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge und ihren Online-Status. **Weg zeigen** zeigt draußen die Richtung und die Entfernung zum Gildenhaus. Die Weltkarte trägt euer Wappen auch im Nebel, ohne die Umgebung aufzudecken. **H** öffnet vor der Tür die Hausverwaltung.
+
+| Rang | Zusätzliche Rechte |
+| --- | --- |
+| 1 · Mitglied | Gildenchat, Gildenhaus, Einzelheilung und Gepäckbergung |
+| 2 · Herold | Anschlagbrett bearbeiten und Haus mit eigenem Material reparieren |
+| 3 · Vogt | Einladen und über Bewerbungen entscheiden |
+| 4 · Gildenmeister | Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
+
+**Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
+
+**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein verletztes Mitglied an und wirke **Heilung** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
+
+**Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
+
+![Das Gildenhaus mit dem Wappen der Nordwacht auf dem Stein neben dem Ofen](docs/Gildenhaus.jpg)
 
 ## Sprachausgabe
 
@@ -518,7 +545,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 1. Stelle unter **C** aus acht Holz und zwei Eisenerz Bausätze her. Ab Schreinerei 10 erhöht sich die Ausbeute. Übe auch Holzfällen und Schmiedekunst. Der Markt verkauft keine fertigen Bausätze.
 2. Suche außerhalb der Orte eine trockene Lichtung. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Straßen, Häfen, Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
 3. Wähle den Bauplan und **Haus errichten**. Die Waldhütte setzt Schreinerei 70, Holzfällen 50 und Schmiedekunst 45 voraus. Sie kostet zwölf Bausätze, 220 Holz, 95 Eisenerz, 900 Gold und zwei Wächterkerne. Pro Figur ist ein Haus möglich. Später kannst du zur nächstgrößeren Stufe oder direkt zum Gutshaus ausbauen. Du zahlst die Differenz. [Alle Baupläne](HANDBUCH.md#hausbau)
-4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt ein anwesender oder schlafender Gast nach Lichtfurt zurück. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
+4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt der Gast nach Lichtfurt zurück, sofern kein Gildenschlüssel mehr gilt. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
 5. Baue innen über **H** einen Ofen und mindestens ein Bett. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.
 6. Jede Woche ohne Besuch kostet eine Zustandsstufe. Nach vier Stufen ist das Haus unbewohnbar. Jede Stufe lässt sich am Haus mit 32 Holz und 12 Eisenerz beheben. Der Lagerinhalt bleibt erhalten.
 
@@ -609,7 +636,7 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Gilden mit Anfragen und Aushängen, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 

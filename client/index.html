@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="touch.css" />
     <link rel="stylesheet" href="company.css" />
     <link rel="stylesheet" href="release.css" />
+    <link rel="stylesheet" href="guilds.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -69,10 +70,13 @@
       </button>
       <aside id="chat">
         <div id="channels">
-          <button class="on">Welt</button><button>System</button
-          ><button id="fold" title="Chat ein- oder ausblenden">⌄</button>
+          <button data-channel="world" class="on">Welt</button>
+          <button data-channel="sys">System</button>
+          <button data-channel="guild" hidden>Gilde</button>
+          <button id="fold" title="Chat ein- oder ausblenden">⌄</button>
         </div>
         <div id="history"></div>
+        <div id="guild-history" hidden data-scroll role="log" aria-label="Gildenchat"></div>
         <form id="send">
           <span></span
           ><input

@@ -7,8 +7,11 @@ export let route
 export function follow(id, i) {
   route = id ? directions(signs.find((o) => o.id === id))[i] : undefined
 }
+export function guideHall(h) {
+  route = { hall: h.id, name: 'Gildenhaus', points: [{ x: h.x, z: h.z, m: 0 }], distance: 0 }
+}
 export function paintRoute(g, X, Z, scale) {
-  if (!route) return
+  if (!route || route.hall) return
   g.save()
   g.beginPath()
   for (const p of route.points) g.lineTo(X(p.x), Z(p.z))

@@ -1,3 +1,4 @@
+import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
@@ -5,6 +6,7 @@ import { sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
 
 export const allied = (a, b) => !!a?.team && a.team === b?.team
+export const friends = (a, b) => allied(a, b) || guildmates(a, b)
 const limit = 5
 function deposit(p, bag) {
   for (const [k, n] of Object.entries(bag)) p.bag[k] = (p.bag[k] || 0) + n
@@ -164,7 +166,7 @@ export class Teams {
   }
   rescue(p, loot) {
     const owner = this.characters.get(loot.ownerId)
-    if (!owner || owner === p || !allied(p, owner)) return false
+    if (!owner || owner === p || !friends(p, owner)) return false
     // Store separately from usable inventory, including on death, trade or reconnect.
     p.rescued ??= []
     p.rescued.push({
@@ -190,7 +192,7 @@ export class Teams {
       owner.p.death ||
       owner.p.jail ||
       invisible(owner.p, this.game.now) ||
-      !allied(p, owner.p) ||
+      !friends(p, owner.p) ||
       dist(p, owner.p) > 3 ||
       !sight(p, owner.p)
     )
@@ -215,7 +217,7 @@ export class Teams {
     for (const p of this.carriers) {
       for (const pack of [...p.rescued]) {
         const owner = this.characters.get(pack.ownerId)
-        if (owner && (pack.until <= this.game.now || !allied(p, owner))) this.deliver(p, pack, owner)
+        if (owner && (pack.until <= this.game.now || !friends(p, owner))) this.deliver(p, pack, owner)
       }
     }
   }

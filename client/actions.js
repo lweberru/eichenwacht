@@ -7,6 +7,7 @@ export const pageKeys = {
   0: 'shortcuts',
   9: 'team',
   f2: 'ranking',
+  f3: 'guilds',
   b: 'magic',
   i: 'bag',
   k: 'skills',
@@ -33,7 +34,13 @@ export function actionMenu(state, icon, titles) {
   const act = (n, key) => tile(key, n === 1 ? 'Angreifen' : actions[n], 'data-act="' + n + '"')
   const group = (...tiles) => '<div class="action-grid">' + tiles.join('') + '</div>'
   return (
-    group(page('team'), direct('chat', 'Weltchat'), page('ranking')) +
+    group(
+      page('team'),
+      page('guilds'),
+      page('ranking'),
+      direct('chat', 'Weltchat'),
+      ...(p.guild ? [direct('guilds', 'Gildenchat')] : []),
+    ) +
     '<h3>Unterwegs</h3>' +
     group(
       direct('torch', burning(p, state.now) ? 'Fackel aus' : 'Fackel an'),

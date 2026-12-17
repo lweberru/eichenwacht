@@ -55,7 +55,7 @@ Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anh�
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
-Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.
+Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
 Sprinten kostet zu Fuß 9 Ausdauer je Sekunde. Im Sattel sind es anfangs 7,5 und bei Reiten 100 noch 3,5.
 
@@ -519,6 +519,17 @@ Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegn
 | Blumenkübel | 6 × Holz, 3 × Sonnenblatt, 2 × Salzrose |
 
 Über H verwaltest du Berechtigungen und Einrichtung. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.
+
+## Gilden unter F3
+
+| Stufe | Rang | Zusätzliche Rechte |
+| --- | --- | --- |
+| 1 | Mitglied | Gildenchat, Hauszugang, Einzelheilung, Gepäckrettung und gegenseitiger PvP-Schutz |
+| 2 | Herold | Anschlagbrett pflegen und Gildenhaus reparieren |
+| 3 | Vogt | Einladen und Bewerbungen entscheiden |
+| 4 | Gildenmeister | Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen |
+
+Gildenstein im eigenen Haus · 30 × Eisenerz, 8 × Mondsplitter, 200 × Gold. Für das Wappen stehen 6 Zeichen und 6 Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.
 
 ## Aufträge unter J
 
