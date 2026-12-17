@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { Game } from '../server/game.js'
+import { spoils } from '../server/rewards.js'
+import { strength } from '../server/frontier.js'
+import { camps, danger, startingRadius } from '../client/frontier.js'
+import { localObjects, clear, nearby, safe } from '../client/world.js'
+import { binding, shortcut, spellKeys, editor, defaults } from '../client/shortcuts.js'
+import { model, animal } from '../client/models.js'
+import { species } from '../client/depths.js'
+
+test('Four surface bands change spawn health and actual incoming damage, with no scaling inside dungeons', () => {
+  const g = new Game(),
+    p = g.create('one', 'Marlis')
+  g.login('one', () => {})
+  const mobs = g.mobs.filter((m) => m.type === 'wolf')
+  for (const [i, r] of [30, 85, 210, 300].entries()) {
+    const stats = strength({ x: r, z: 0, type: 'wolf' })
+    const m = mobs.find((m) => m.level === i + 1)
+    assert.ok(m)
+    assert.equal(danger({ x: r, z: 0 }), i + 1)
+    assert.equal(m.max, stats.max)
+    assert.equal(m.hp, [31, 56, 74, 95][i])
+    g.mobs = [m]
+    Object.assign(p, { x: m.x, z: m.z, hp: 100 })
+    g.tick(0.05, g.now + 100)
+    assert.equal(100 - p.hp, [5, 10, 13, 17][i])
+  }
+  const early = {}
+  assert.equal(spoils(early, { type: 'wyrm', level: 1 }, false, () => 0).tier, 2)
+  assert.equal(early.core, undefined)
+  assert.deepEqual(strength({ x: 500, z: 3, type: 'spider' }), { max: species.spider.hp })
+  const near = mobs.find((m) => m.level === 2)
+  Object.assign(near, { x: 86, z: 0, base: { x: 86, z: 0 }, target: p.id })
+  Object.assign(p, { x: 84.9, z: 0, hp: 100 })
+  g.mobs = [near]
+  g.tick(0.05, g.now + 3000)
+  assert.equal(p.hp, 100)
+  assert.ok(!near.target)
+})
+test('Orc strongholds use free land, have physical defences, loot and increasing populations. Edits survive upgrades.', () => {
+  const g = new Game()
+  for (const c of camps) {
+    const guards = g.mobs.filter((m) => m.point.startsWith('orc-' + c.id + '-'))
+    assert.equal(guards.length, c.level + 2)
+    assert.equal(guards.filter((m) => m.type === 'orcChief').length, 1)
+    assert.ok(guards.every((m) => clear(m, nearby(m)) && !safe(m) && m.level === c.level))
+    const site = localObjects(c, 8)
+    for (const type of ['lodge', 'watch', 'brazier', 'cache', 'standard', 'stake']) {
+      const o = site.find((o) => o.type === type)
+      assert.ok(o)
+      const shape = model(o)
+      assert.ok(shape.geometry.attributes.position.count > 0)
+      assert.ok(shape.geometry.attributes.position.array.every(Number.isFinite))
+      if (type !== 'cache') assert.equal(clear(o, nearby(o)), false)
+      else assert.equal(clear(o, nearby(o)), true)
+    }
+    for (let z = 2; z < 8; z += 0.2) {
+      const p = { x: c.x, z: c.z + z }
+      assert.ok(clear(p, nearby(p)))
+    }
+  }
+  const original = g.db.spawns.filter((p) => !p.id.startsWith('orc-'))
+  const upgraded = new Game({
+    landscapeVersion: 3,
+    faunaVersion: 1,
+    herdVersion: 1,
+    spawns: structuredClone(original),
+  })
+  assert.deepEqual(upgraded.db.spawns.slice(0, original.length), original)
+  assert.equal(upgraded.db.spawns.length, original.length + 15)
+  upgraded.db.spawns.pop()
+  assert.deepEqual(new Game(structuredClone(upgraded.db)).db.spawns, upgraded.db.spawns)
+  assert.equal(new Game({ spawns: [] }).mobs.length, 0)
+})
+for (const [kind, count, gold] of [
+  ['dragons', 3, 145],
+  ['frost', 5, 95],
+]) {
+  test(
+    kind + ' calls everyone, stays clear of the starting area, fights and pays contributing characters',
+    () => {
+      const g = new Game({ spawns: [] }),
+        p = g.create('one', 'Marlis'),
+        q = g.create('two', 'Kuno')
+      const log = []
+      for (const id of ['one', 'two']) g.login(id, (m) => log.push(m))
+      assert.equal(g.events.start(kind), undefined)
+      const e = g.events.data.active
+      assert.equal(log.filter((m) => m.worldMessage?.phase === 'start').length, 2)
+      assert.ok(e.route.every((r) => Math.hypot(r.x, r.z) >= startingRadius + 18 && !safe(r)))
+      assert.equal(e.members.length, count)
+      const leader = e.members[0]
+      Object.assign(p, { x: leader.x, z: leader.z })
+      g.tick(0.05, g.now + 50)
+      assert.ok(p.hp < 100)
+      if (kind === 'dragons') {
+        assert.equal(leader.type, 'dragon')
+        const dragon = animal(leader.type)
+        dragon.animate(1, 0.2, 0.3)
+        assert.ok(dragon.scale.x > 2)
+        assert.ok(log.some((m) => m.fx === 'fire'))
+      }
+      for (const m of e.members) g.hit(p, m, m.max)
+      assert.equal(g.events.snapshot(), null)
+      assert.equal(p.bag.gold, q.bag.gold + gold)
+      assert.equal(p.bag.rune, 1)
+      assert.equal(g.mobs.length, 0)
+    },
+  )
+}
+test('Hotkeys persist per character. Only learned spells and owned, usable weapons are bindable.', () => {
+  const g = new Game({ spawns: [] }),
+    p = g.create('one', 'Marlis'),
+    q = g.create('two', 'Kuno')
+  const s = g.login('one', () => {})
+  function bind(slot, item) {
+    g.handle(s, { op: 'bind', slot, item })
+  }
+  for (const [slot, item] of [
+    [0, 'fire'],
+    [9, 'heal'],
+    ['1', 'fire'],
+    [1, 'bow'],
+    [2, 'ward'],
+    [3, '__proto__'],
+    [3, {}],
+    [4, 'act0'],
+  ])
+    bind(slot, item)
+  assert.equal(p.quick, undefined)
+  p.bag.bow2 = 1
+  bind(3, 'bow2')
+  assert.equal(p.quick, undefined)
+  p.book.push('ward')
+  bind(2, 'ward')
+  assert.equal(binding(p, 2), 'fire')
+  p.skills.archery = 25
+  p.skills.magic = 8
+  bind(3, 'bow2')
+  bind(2, 'ward')
+  bind(8, 'heal')
+  assert.match(editor(p), /Regenläufer/)
+  assert.equal(spellKeys(p, 'fire'), '')
+  assert.equal(spellKeys(p, 'heal'), ' · 8')
+  const r = new Game(structuredClone(g.db)).db.players.one
+  assert.equal(binding(q, 2), 'fire')
+  assert.equal(binding(r, 2), 'ward')
+  assert.equal(binding(r, 3), 'bow2')
+  assert.equal(shortcut(r, binding(r, 3)).locked, false)
+  delete r.bag.bow2
+  assert.equal(shortcut(r, binding(r, 3)).locked, true)
+  g.handle(s, { op: 'resetKeys' })
+  assert.deepEqual(
+    defaults.map((_, i) => binding(p, i + 1)),
+    defaults,
+  )
+})

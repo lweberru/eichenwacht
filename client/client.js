@@ -1,3 +1,4 @@
+import { binding, shortcut } from './shortcuts.js'
 import { touchControls } from './touch.js'
 import { species } from './depths.js'
 import { weapons } from './progression.js'
@@ -56,6 +57,7 @@ function leave() {
   hover = null
   focus = null
   effects = []
+  view.magic.clear()
   for (const el of labels.values()) el.remove()
   labels.clear()
   $('#history').replaceChildren()
@@ -79,13 +81,21 @@ function act(key, id) {
   if (!key && !id && interactable) id = interactable.id
   if (!key && !id && fishing(player)) key = 6
   send({ op: 'act', key, id })
-  if (key) {
-    const el = $('#bar').children[key - 1]
-    el.classList.add('flash')
-    setTimeout(() => el.classList.remove('flash'), 230)
-  }
 }
-const ui = setup(send, act, (v) => view.quality(v), audio, cast)
+function quick(i) {
+  if (!state) return
+  const p = state.me,
+    v = shortcut(p, binding(p, i))
+  if (v.locked) return notice(v.title + ' ist nicht verfügbar. Prüfe Rang und Gepäck.', 'bad')
+  if (v.spell) cast(v.spell)
+  else if (v.switchTo) send({ op: 'weapon', item: v.switchTo })
+  else if (v.item) send({ op: 'equip', item: v.item })
+  else act(v.action)
+  const el = $('#bar').children[i - 1]
+  el.classList.add('flash')
+  setTimeout(() => el.classList.remove('flash'), 230)
+}
+const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick)
 const lobby = gate(transmit, leave)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -150,6 +160,7 @@ function effect(m) {
   const actor = view.actors.get(m.id)
   if (!actor) return
   actor.swing = 1
+  view.magic.cast(m, actor, performance.now() / 1000)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
   effects.push({ ...m, sx: actor.position.x, sz: actor.position.z, t: performance.now() })
 }
@@ -216,9 +227,11 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.repeat) return
-  if (k === 'e') act(0)
-  else if (/^[1-8]$/.test(k)) act(+k)
-  else if (['f', 'q', 'r', 'g', 'z'].includes(k))
+  if (k === 'l') send({ op: 'torch' })
+  else if (k === 'v') send({ op: 'ride' })
+  else if (k === 'e') act(0)
+  else if (/^[1-8]$/.test(k)) quick(+k)
+  else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
     cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
   else if (k === 't') send({ op: 'steal', id: focus })
   else if (k === ' ') {
@@ -227,6 +240,7 @@ window.addEventListener('keydown', (e) => {
   } else {
     const page = {
       j: 'quests',
+      0: 'shortcuts',
       b: 'magic',
       i: 'bag',
       k: 'skills',
@@ -476,7 +490,7 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        o.swimming ? 1.38 : 2.65,
+        o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
         o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
         'other',
       )
@@ -513,7 +527,12 @@ function overlays(arr, now) {
             bat: 2.58,
           }[o.type] ||
           1.95,
-        (o.eventId ? '✦ ' : '') + label[o.type] + '  ' + o.hp + '/' + o.max,
+        (o.eventId ? '✦ ' : o.level === 1 ? 'Leicht · ' : '') +
+          label[o.type] +
+          '  ' +
+          o.hp +
+          '/' +
+          o.max,
         o.eventId ? 'foe raider' : 'foe',
       )
     else if (
@@ -526,7 +545,12 @@ function overlays(arr, now) {
         o.x,
         o.z,
         species[o.type].height || 1.85,
-        label[o.type] + ' · ' + names[species[o.type].food],
+        label[o.type] +
+          ' · ' +
+          (species[o.type].need
+            ? 'Zähmen ' + species[o.type].need + ' · ' + species[o.type].amount + ' × '
+            : '') +
+          names[species[o.type].food],
         'deliver',
       )
     else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')
@@ -535,7 +559,7 @@ function overlays(arr, now) {
         o.x,
         o.z,
         { tree: 4.7, rock: 1.7, well: 4.35, house: 5.7 }[o.type] || 1.53,
-        label[o.type],
+        o.type === 'herb' ? names[o.plant] : label[o.type],
       )
   }
   effects = effects.filter((o, i) => {
@@ -546,7 +570,7 @@ function overlays(arr, now) {
       tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat)
       return true
     }
-    if (['fire', 'arrow', 'bolt', 'ice'].includes(o.fx) && t < 0.29) {
+    if (o.fx === 'arrow' && t < 0.29) {
       const f = t / 0.29
       tag(
         'fx' + o.t,
@@ -627,7 +651,7 @@ function frame(now) {
     )
     overlays(arr, now)
     sky(state)
-    audio.follow(player, state.weather)
+    audio.follow(player, state.weather, state.me.mount)
     load.style.display = 'none'
   }
   requestAnimationFrame(frame)

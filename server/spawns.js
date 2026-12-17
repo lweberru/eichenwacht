@@ -1,18 +1,22 @@
-import { addFauna } from './fauna.js'
+import { strength, addOrcs } from './frontier.js'
+import { mounts } from '../client/mounts.js'
+import { addHerds, addFauna } from './fauna.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
 import { species } from '../client/depths.js'
 
 function spawn(point, index) {
   const base = { ...point, id: point.id + '~' + index }
-  const max = species[point.type].hp
-  return { ...base, base, hp: max, max, a: Math.random() * 6, point: point.id }
+  const stats = strength(point)
+  return { ...base, base, hp: stats.max, ...stats, a: Math.random() * 6, point: point.id }
 }
 export function populate(game) {
   game.db.spawns ??= creatures
     .filter((c) => clear(c, nearby(c, game.db.homes)) && (!species[c.type].dmg || !safe(c)))
     .map((c) => ({ ...c, count: 1, seconds: c.seconds || 35 }))
   addFauna(game.db)
+  addHerds(game.db, mounts)
+  addOrcs(game.db)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
 }
 export function editSpawn(game, m) {

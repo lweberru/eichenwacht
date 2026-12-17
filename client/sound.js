@@ -179,10 +179,17 @@ export function soundscape() {
       note('effect', 175, t, 0.23, 0.27 * v, 'triangle', 58)
     } else if (fx === 'fish' || fx === 'arrow') {
       noiseBand('effect', 2350, 0.28 * v, 0.38)
-    } else if (fx === 'fire' || fx === 'bolt') {
+    } else if (['chain', 'bolt'].includes(fx)) {
+      noiseBand('effect', 1950, 0.45 * v, 0.4)
+      note('effect', 632, t, 0.22, 0.11 * v, 'sawtooth', 67)
+      note('effect', 105, t + 0.19, 0.68, 0.22 * v, 'sine', 39)
+    } else if (['splash', 'jump'].includes(fx)) return
+    else if (fx === 'drain') chime([72, 67, 62, 55])
+    else if (['fire', 'burst', 'meteor'].includes(fx)) {
+      if (fx !== 'fire') note('effect', 132, t + 0.38, 0.77, 0.24 * v, 'triangle', 32)
       noiseBand('effect', 610, 0.51 * v, 0.91)
       note('effect', 370, t, 0.54, 0.27 * v, 'triangle', 44)
-    } else if (fx === 'ice') {
+    } else if (fx === 'ice' || fx === 'blizzard') {
       chime([86, 91, 98])
       noiseBand('effect', 5600, 0.14 * v, 0.47)
     } else if (['peace', 'music', 'discord'].includes(fx))
@@ -251,18 +258,23 @@ export function soundscape() {
       if (type === 'golem' || type === 'warden') note('effect', p / 2, time, decay, 0.3 * v, 'sine', 37)
     }
   }
-  function follow(p, sky) {
+  function follow(p, sky, mount) {
     if (!ctx) return
     const t = ctx.currentTime
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3) steps += distance
-      if (steps > 1.46) {
+      if (steps > (mount ? 2.45 : 1.46)) {
         steps = 0
         if (swimming(p)) {
           noiseBand('effect', 710, 0.16, 0.33)
           noiseBand('effect', 2450, 0.085, 0.23)
           note('effect', 155, t, 0.16, 0.06, 'sine', 340)
+        } else if (mount) {
+          for (const d of [0, 0.084]) {
+            note('effect', d ? 175 : 132, t + d, 0.085, 0.18, 'triangle', 58)
+            note('effect', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
+          }
         } else {
           const hard = sky === 'cave' || road(p.x, p.z) < 0
           noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)

@@ -1,4 +1,7 @@
+import { campAt, outposts } from './frontier.js'
 import { depths, depthAt, floorAt, species } from './depths.js'
+import { registerMagic, flowerAt, herbs } from './arcana.js'
+import { addEquipment } from './equipment.js'
 import { catalog, rank } from './progression.js'
 import {
   SIZE,
@@ -26,6 +29,7 @@ export const safe = (p) => !!town(p) || (!!depthAt(p) && p.z > 19)
 export const zone = (p) =>
   depthAt(p)?.name ||
   town(p)?.name ||
+  campAt(p)?.name ||
   ruins.find(([x, z]) => Math.hypot(x - p.x, z - p.z) < 28)?.[2] ||
   landmarks.find((o) => dist(o, p) < 9)?.title ||
   localObjects(p, 11).find((o) => o.type === 'peak' && dist(o, p) < o.r + 6)?.title ||
@@ -107,7 +111,7 @@ export const hints = [
   'Am Baum · 5 Ausdauer',
   'Am Felsen · 5 Ausdauer',
   'An Flüssen, Seen und am Meer',
-  'Fuchs oder Wolf mit Fisch, Lindwurm mit Feuerherz',
+  'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter H',
   'Stellt 45 Leben wieder her',
 ]
 export const objects = [],
@@ -126,6 +130,10 @@ export const label = {
 }
 function add(type, x, z, r = 0, a = 0, s = 1) {
   const o = { id: 'o' + objects.length, type, x, z, r, a, s }
+  if (type === 'herb') {
+    o.plant = flowerAt(o, biome(x, z), bank(x, z))
+    o.title = names[o.plant] || herbs[o.plant][0]
+  }
   objects.push(o)
   return o
 }
@@ -381,6 +389,7 @@ for (const [i, d] of depths.entries()) {
   for (const [j, [type, x, z]] of d.packs.entries())
     creatures.push({ type, x: d.x + x, z, id: 'd' + i + '-' + j, seconds: type === 'warden' ? 180 : 55 })
 }
+outposts(add)
 export const solid = objects.filter((o) => o.r)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -408,7 +417,11 @@ export function travelSpeed(p, inWater, run, now) {
     ? p.sp > 0
       ? 2.35 + rank(p, 'swim') * 0.022
       : 1.35
-    : SPEED * (run && p.sp > 1 ? 1.56 : 1)
+    : SPEED *
+      (p.swiftness > now ? 1.2 : 1) *
+      (1 + ((p.stats?.agi ?? 25) - 25) * 0.002) *
+      (p.mount ? species[p.mount].pace + rank(p, 'ride') * 0.002 : 1) *
+      (run && p.sp > 1 ? (p.mount ? 1.32 : 1.56) : 1)
   return speed * (p.slow > now ? 0.45 : 1)
 }
 // Construction, spawns and land creatures still require dry ground.
@@ -457,6 +470,7 @@ export function plot(p) {
 }
 export function siteProblem(h, homes, people, loot) {
   if (towns.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (campAt(h)) return 'Hier verteidigen Orks ihr Lager.'
   if (portals.some((o) => dist(h, o) <= 7)) return 'Halte mehr als 7 m Abstand zum Portal.'
   if (Math.max(Math.abs(h.x), Math.abs(h.z)) > SIZE - 6)
     return 'Baue innerhalb der Wildnis, abseits des Kartenrands.'
@@ -554,6 +568,8 @@ export const spells = {
   },
 }
 Object.assign(names, {
+  torch: 'Fackel',
+  core: 'Wächterkern',
   bow: 'Bogen',
   arrow: 'Pfeil',
   rapier: 'Rapier',
@@ -564,6 +580,8 @@ Object.assign(names, {
   rune: 'Reiserune',
 })
 Object.assign(icons, {
+  torch: 2,
+  core: 10,
   bow: 4,
   arrow: 1,
   rapier: 1,
@@ -574,6 +592,7 @@ Object.assign(icons, {
   rune: 11,
 })
 Object.assign(price, {
+  torch: 7,
   bow: 34,
   arrow: 2,
   rapier: 42,
@@ -586,6 +605,7 @@ Object.assign(price, {
 recipes.potion.skill = 'alchemy'
 recipes.bread.skill = 'cooking'
 Object.assign(recipes, {
+  torch: { cost: { wood: 1, resin: 1 }, skill: 'tinker', qty: 2 },
   bow: { cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
   arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 10 },
   rapier: { cost: { ore: 5, wood: 1 }, skill: 'smith' },
@@ -595,3 +615,5 @@ Object.assign(recipes, {
   bandage: { cost: { herb: 2 }, skill: 'tailoring', qty: 2 },
   rune: { cost: { shard: 1, herb: 1 }, skill: 'inscription' },
 })
+addEquipment(names, icons, recipes)
+registerMagic(spells, names, icons, recipes)

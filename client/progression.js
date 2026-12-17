@@ -1,5 +1,5 @@
 // Display, training and the attribute advanced by a skill share one definition.
-export const attributes = { str: 'Stärke', dex: 'Geschick', int: 'Intelligenz' }
+export const attributes = { str: 'Stärke', dex: 'Geschick', int: 'Intelligenz', agi: 'Tempo' }
 export const groups = {
   'Waffen & Abwehr': {
     blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. +1 Schaden je 5 Ränge.'],
@@ -10,14 +10,23 @@ export const groups = {
     tactics: ['Taktik', 'int', 'Waffentreffer. +1 Schaden je 10 Ränge.'],
     anatomy: ['Anatomie', 'int', 'Nahkampf. +1 Nahkampfschaden je 12 Ränge.'],
     parry: ['Parieren', 'dex', 'Mit Schild getroffen werden. −1 Schaden je 15 Ränge.'],
-    focus: ['Konzentration', 'dex', 'Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung.'],
+    focus: [
+      'Konzentration',
+      'dex',
+      'Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung und mehr Tempo.',
+    ],
   },
   'Magie & Heilung': {
-    magic: ['Magie', 'int', 'Zaubern. +1 Zauberschaden je 5 Ränge.'],
+    magic: ['Magie', 'int', 'Zaubern. +1 Schaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik.'],
     heal: ['Heilkunde', 'int', 'Wunden heilen oder verbinden. Mehr Heilung.'],
     resist: ['Magieresistenz', 'str', 'Magische Treffer erleiden. −1 Schaden je 10 Ränge.'],
     evaluate: ['Magiekunde', 'int', 'Angriffszauber wirken. +1 Schaden je 10 Ränge.'],
-    meditation: ['Meditation', 'int', 'Fehlendes Mana sammeln. +1 Mana je 3 Ränge.', 'Meditieren'],
+    meditation: [
+      'Meditation',
+      'int',
+      'Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration.',
+      'Meditieren',
+    ],
     spirit: [
       'Geistkunde',
       'int',
@@ -30,6 +39,11 @@ export const groups = {
     ],
   },
   'Wildnis & Tiere': {
+    ride: [
+      'Reiten',
+      'agi',
+      'Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden.',
+    ],
     swim: [
       'Schwimmen',
       'dex',
@@ -38,8 +52,12 @@ export const groups = {
     wood: ['Holzfällen', 'str', 'Bäume fällen. +1 Holz je 20 Ränge.'],
     ore: ['Bergbau', 'str', 'Erz abbauen. +1 Erz je 20 Ränge.'],
     fish: ['Angeln', 'dex', 'Am Wasser angeln. +1 Fisch je 20 Ränge.'],
-    herb: ['Kräuterkunde', 'int', 'Sternkraut sammeln. +1 Kraut je 15 Ränge.'],
-    tame: ['Tierzähmung', 'dex', 'Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen.'],
+    herb: ['Kräuterkunde', 'int', 'Kräuter sammeln. +1 Kraut je 15 Ränge.'],
+    tame: [
+      'Tierzähmung',
+      'dex',
+      'Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. Pferde ab Rang 10, 30 und 55.',
+    ],
     lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
     vet: [
       'Tierpflege',
@@ -47,11 +65,16 @@ export const groups = {
       'Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus.',
       'Tier füttern',
     ],
-    track: ['Fährtenlesen', 'int', 'Wildtiere orten. Radius wächst von 30 auf 130 m.', 'Spuren suchen'],
+    track: [
+      'Fährtenlesen',
+      'int',
+      'Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m.',
+      'Spuren suchen',
+    ],
     map: [
       'Kartografie',
       'int',
-      'Neue Gebiete zu Fuß vermessen. Größere Reichweite beim Auffinden von Truhen.',
+      'Neue Gebiete zu Fuß vermessen. Deckt mehr von der Karte auf und findet weiter entfernte Truhen.',
       'Vermessen',
     ],
   },
@@ -60,12 +83,16 @@ export const groups = {
     smith: [
       'Schmiedekunst',
       'str',
-      'Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen.',
+      'Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60.',
     ],
-    alchemy: ['Alchemie', 'int', 'Heiltränke brauen. Höhere Ausbeute und stärkere Tränke.'],
+    alchemy: ['Alchemie', 'int', 'Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke.'],
     cooking: ['Kochen', 'int', 'Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen.'],
     tailoring: ['Schneiderei', 'dex', 'Verbände nähen. Ab Rang 10 zusätzliche Verbände.'],
-    fletcher: ['Bogenbau', 'dex', 'Bögen und Pfeile bauen. Ab Rang 10 zusätzliche Pfeile.'],
+    fletcher: [
+      'Bogenbau',
+      'dex',
+      'Bögen und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Bögen ab 10, 30 und 60.',
+    ],
     tinker: ['Feinmechanik', 'dex', 'Dietriche bauen. Ab Rang 10 zusätzliche Dietriche.'],
     trade: [
       'Handel',
@@ -104,12 +131,25 @@ export const maxima = (p) => ({ hp: 75 + p.stats.str, sp: 75 + p.stats.dex, mp: 
 export function initialize(p) {
   p.stats ??= { str: 25, dex: 25, int: 25 }
   p.training ??= { str: 0, dex: 0, int: 0 }
+  p.stats.agi ??= 25
+  p.training.agi ??= 0
+  p.skills ??= {}
   p.explored ??= []
+  p.steeds ??= []
+  if (!p.lightKit) {
+    p.bag.torch = (p.bag.torch || 0) + 2
+    p.lightKit = true
+  }
   p.weapon ??= 'blade'
 }
 export function train(p, k) {
   const stat = catalog[k][1]
   p.skills[k] = Math.min(100, rank(p, k) + 1)
+  advance(p, stat)
+  if (agilitySkills.includes(k)) advance(p, 'agi')
+}
+export const agilitySkills = ['focus', 'swim', 'track', 'stealth', 'fencing']
+function advance(p, stat) {
   if (++p.training[stat] >= 10) {
     p.training[stat] = 0
     p.stats[stat] = Math.min(100, p.stats[stat] + 1)

@@ -31,18 +31,18 @@ function fixture(reply, db) {
   return { g, p, s, out, tell, say }
 }
 
-test('Each town has two walking contacts and a reachable merchant with individual memories, voice and costume', async () => {
+test('Each town has at least two walking contacts and a reachable merchant with individual memories, voice and costume', async () => {
   const prompts = []
   const { g, p, say, tell } = fixture(async (messages) => {
     prompts.push(messages)
     return 'Guten Tag.'
   })
-  assert.equal(residents.length, 15)
+  assert.equal(residents.length, 16)
   assert.deepEqual(Object.keys(lore).sort(), residents.map((r) => r.id).sort())
   for (const k of ['past', 'bond', 'aim', 'voice', 'everyday', 'question', 'greeting'])
-    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, 15)
+    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, 16)
   for (const t of towns) {
-    assert.equal(patrons.filter((n) => n.city === t.name).length, 2)
+    assert.equal(patrons.filter((n) => n.city === t.name).length, t.name === 'Lichtfurt' ? 3 : 2)
     assert.equal(traders.filter((n) => n.city === t.name).length, 1)
   }
   for (const n of residents) {
@@ -83,8 +83,8 @@ test('Each town has two walking contacts and a reachable merchant with individua
       if (o.geometry) assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))
     })
   }
-  assert.equal(prompts.length, 15)
-  assert.equal(Object.keys(g.db.dialogues[p.id]).length, 15)
+  assert.equal(prompts.length, 16)
+  assert.equal(Object.keys(g.db.dialogues[p.id]).length, 16)
 })
 
 test('Model receives only this conversation, the current game context and no login, credentials or character name', async () => {

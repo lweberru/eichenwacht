@@ -24,6 +24,7 @@ export function beginDialogue(main, id, send) {
     </form>
     <small>Dein Text und bis zu sechs gespeicherte Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte keine privaten Daten eingeben. Die KI kann sich irren.</small>
     <div class="options">
+      ${n.id === 'alrik' ? '<button data-go="magic">Unterricht</button>' : ''}
       ${n.market ? '<button data-go="market">Zum Handel</button>' : '<button data-op="talk" data-item="' + id + '">Aufträge</button>'}
       <button class="forget" disabled>Verlauf löschen</button>
     </div>`

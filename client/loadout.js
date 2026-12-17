@@ -1,0 +1,165 @@
+import { elixirs } from './arcana.js'
+import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
+import { weapons, rank } from './progression.js'
+import { skills, names, travelSpeed } from './world.js'
+import { mounts, ridingLimit } from './mounts.js'
+import { regions } from './bestiary.js'
+import { burning } from './exploration.js'
+
+export function gearName(item) {
+  const v = gear[item]
+  if (!v) return names[item]
+  return '<b style="color:' + qualities[v.tier].color + '">' + v.name + '</b>'
+}
+export function properties(v) {
+  return (
+    qualities[v.tier].name +
+    ' · ' +
+    (v.guard ? v.guard + ' Schutz' : v.damage + ' Grundschaden') +
+    (required(v) ? ' · ' + skills[v.slot] + ' ' + required(v) : '')
+  )
+}
+export function duration(p, now) {
+  const left = Math.ceil((burning(p, now) ? p.litUntil - now : p.torchLeft || 0) / 1000)
+  return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
+}
+export function inventory(p, now, { money, button, row, tags }) {
+  const set = armament(p, now)
+  let html =
+    '<div class="loadout"><div class="options"><b>' +
+    (set.weapon ? gearName(set.weapon.id) : set.name) +
+    '</b><span>' +
+    weapons[p.weapon].range +
+    ' m</span></div>' +
+    '<div class="combat"><span><b>' +
+    set.damage +
+    '</b> Schaden</span><span><b>' +
+    (set.delay / 1000).toFixed(2).replace('.', ',') +
+    ' s</b> je Angriff</span><span><b>' +
+    set.guard +
+    '</b> Schutz</span></div>' +
+    '<small>' +
+    [set.armor?.name || 'Ohne Rüstung', set.shield?.name || 'Ohne Schild'].join(' · ') +
+    '</small></div>'
+  html +=
+    '<h3>Waffenwahl</h3><div class="modes">' +
+    Object.entries(weapons)
+      .map(([k, w]) =>
+        button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !equipped(p, k)),
+      )
+      .join('') +
+    '</div>'
+  if (p.weapon === 'archery')
+    html +=
+      '<p class="equipped">' +
+      (p.bag.arrow || 0) +
+      ' Pfeile · ' +
+      (p.bag.arrow
+        ? 'Auf den Gegner tippen oder Ziel wählen und mit der Leertaste schießen.'
+        : 'Pfeile unter C herstellen oder am Markt kaufen.') +
+      '</p>'
+  html += row(
+    'torch',
+    'Fackeln × ' +
+      (p.bag.torch || 0) +
+      '<small>' +
+      (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
+      ' <span id="fuel"></span> · L</small>',
+    button(
+      burning(p, now) ? 'Löschen' : 'Anzünden',
+      'torch',
+      '',
+      !burning(p, now) && !p.torchLeft && !p.bag.torch,
+    ),
+  )
+  const goods = Object.keys(p.bag)
+    .filter((k) => gear[k])
+    .sort((a, b) => gear[b].tier - gear[a].tier)
+  if (goods.length) html += '<h3>Waffen & Rüstung</h3>'
+  for (const k of goods) {
+    const v = gear[k],
+      active = equipped(p, v.slot)?.id === k && (!weapons[v.slot] || p.weapon === v.slot)
+    html += row(
+      v.base,
+      gearName(k) + (p.bag[k] > 1 ? ' × ' + p.bag[k] : '') + '<small>' + properties(v) + '</small>',
+      active
+        ? '<span class="sys">Angelegt</span>'
+        : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v)),
+    )
+  }
+  html += '<h3>Vorräte</h3>' + money(p)
+  for (const [k, n] of Object.entries(p.bag)) {
+    if (k === 'gold' || k === 'torch' || gear[k]) continue
+    html += row(
+      k,
+      names[k] +
+        ' × ' +
+        n +
+        '<small>' +
+        (elixirs[k]?.desc ||
+          (k.startsWith('scroll_') ? 'Bei Alrik in Lichtfurt lernen' : tags[k] || 'Rohstoff')) +
+        '</small>',
+      elixirs[k]
+        ? button('Trinken', 'drink', k, p[k] > now)
+        : k === 'bandage'
+          ? button('Verbinden', 'bandage')
+          : k === 'potion'
+            ? '<button data-act="8">Trinken</button>'
+            : k === 'bread'
+              ? button('Essen', 'eat')
+              : '',
+    )
+  }
+  return (
+    html +
+    '<h3>Qualitätsstufen</h3><div class="modes">' +
+    qualities.map((q) => '<b style="color:' + q.color + '">' + q.name + '</b>').join(' · ') +
+    '</div><p>Standardmäßig trägst du das stärkste Stück je Art. Mit Anlegen kannst du ein anderes wählen. Werkzeuge und eine einfache Klinge bleiben beim Tod erhalten. Dein Gepäck samt Ausrüstung und Gold bleibt am Todesort.</p><button data-go="craft">Zum Handwerk</button>'
+  )
+}
+export function stables(p, button) {
+  let html =
+    '<h3>Reittiere · ' +
+    p.steeds.length +
+    ' / 3</h3><p>Tierzähmung ' +
+    rank(p, 'tame') +
+    ' · Reiten ' +
+    rank(p, 'ride') +
+    ' · V zum Auf- und Absteigen. Pferde haben eigene Plätze. Du brauchst kein Haus.</p>'
+  for (const [k, v] of Object.entries(mounts)) {
+    const owned = p.steeds.includes(k),
+      limit = ridingLimit(p, v)
+    const speed = travelSpeed({ ...p, slow: 0, mount: k }, false, false, 0)
+    html +=
+      '<div class="row"><i class="steed ' +
+      k +
+      '"></i><div><strong>' +
+      v.name +
+      '</strong> · ' +
+      speed.toFixed(1).replace('.', ',') +
+      ' m/s<small>' +
+      (owned
+        ? limit
+          ? limit + ' benötigt'
+          : p.mount === k
+            ? 'Im Sattel'
+            : 'Im Stall'
+        : regions[v.habitat] +
+          ' · ' +
+          v.amount +
+          ' × ' +
+          names[v.food] +
+          '<br>Zähmen ' +
+          v.need +
+          ' · Reiten ' +
+          v.ride) +
+      '</small></div>' +
+      (owned ? button(p.mount === k ? 'Absteigen' : 'Aufsteigen', 'ride', k, !!limit) : '') +
+      '</div>'
+  }
+  return (
+    html +
+    '<p>Finde Pferde mit Fährtenlesen und zähme sie mit 7. Ab 60 m im Sattel steigt Reiten. An Flüssen und beim Betreten eines Dungeons steigst du ab.</p>' +
+    button('Spuren suchen', 'skill', 'track')
+  )
+}

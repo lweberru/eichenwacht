@@ -166,7 +166,7 @@ test(
     await b.request({ ...point, x: 0, z: 0 }, deny)
     await b.request({ ...point, x: 1e90 }, deny)
     await b.request({ ...point, count: 9 }, deny)
-    await b.request({ ...point, type: 'dragon' }, deny)
+    await b.request({ ...point, type: 'unknown-creature' }, deny)
     const add = await b.request(point, result)
     assert.equal(add.spawnState.length, base.spawnState.length + 1)
     const modify = { ...point, id: add.changed, version: 1, z: 5, seconds: 20 }

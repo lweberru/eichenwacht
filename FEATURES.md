@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.8.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.9.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -14,7 +14,7 @@
 | Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zwei-Finger-Zoom und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
-| Weltereignisse | Zufällige Orkbande, Geisterzug und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
+| Weltereignisse | Orkbande, Drachenüberfall, eisiger Marsch, Geisterzug und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -23,16 +23,22 @@
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
 | Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −64 / −236 |
-| Bestiarium | 27 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
+| Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, geschützte Städte. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
+| Erkundung und Licht | Gespeicherter Nebel je Figur auf Weltkarte, kleiner Karte und in beiden Dungeons. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
+| Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
-| Charakterentwicklung | 41 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, drei Grundwerte bis 100, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
+| Charakterentwicklung | 42 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
 | Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilzähler und direktem Schuss per Klick, Fäuste, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
-| Magie | Sieben Zauber, Mana und vier sammelbare Zutaten. Angriff, Verlangsamung, Heilung, Schutz, Gruppenheilung und Heimkehr. | B, 4–6, E |
-| Handwerk und Wirtschaft | 13 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
-| Tiere | Sieben zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
+| Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
+| Ausrüstung | Je fünf Güten für Klinge, Bogen, Rapier, Streitkolben, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
+| Magie | Zwölf Zauber mit 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit drei Goldlektionen und sieben Schriftrollenlektionen | B, E |
+| Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
+| Handwerk und Wirtschaft | 39 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
+| Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Reitanimation, Galopp, automatisches Absteigen | 7, H, K, V |
+| Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
-| Gespräche | 15 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 15 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
-| Aufträge | Zehn umhergehende Auftraggeber in fünf Städten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
+| Gespräche | 16 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 16 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
+| Aufträge | Elf umhergehende Auftraggeber in fünf Städten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
 | HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
@@ -47,10 +53,10 @@
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
-| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die Karte zeigt die Räume sofort. |
+| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
 | Weltereignisse | Eine Begegnung gleichzeitig. Feste Gruppengrößen und Landstraßen. Nur Treffer einschließlich Begleiter und geborgene Splitter zählen für den Bonus. Keine separate Belohnung für reine Heilung. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
-| Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. |
+| Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
@@ -61,6 +67,8 @@
 
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
+- [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
+- [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
@@ -73,8 +81,12 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
+- **0.9.0** umfasst 62 bestandene automatisierte Tests einschließlich Handbuchprüfung und Integrationstest mit zwei Konten. 15 neue Tests prüfen Qualitätsstufen, Handel, Beute, Pferde, Training, Kartennebel, Fackeln, Kräutersuche, Alchemie, Unterricht, Kampfzauber, Gefahrenstufen, Lager, Ereignisse und gespeicherte Schnelltasten.
+- In lokalen Testwelten mit vorbereiteten Figuren wurden Waffenwahl, Reiten, Fackeln, Nebel, Dungeonkarte und die neue Aktionsleiste geprüft. In Chromium und WebKit wurden Bogen und Schwert über neu belegte Plätze gewechselt. Nach erneuter Figurenwahl funktionierten Mondschutz, Kettenblitz und Sternenfall im Orklager. Chromium zeigte den Drachenüberfall, WebKit die Benachrichtigung in Lichtfurt. In WebKit wurden Alriks Unterricht, der Windtrank und die Sperre eines zu starken Bogens geprüft. Touchtests verwenden simulierte Berührungen, ein Test auf einem physischen iPad steht aus.
+- Die folgenden Einträge dokumentieren frühere Prüfungen und die weiterhin abgedeckten Bereiche.
+
 - Chromium hat die Anmeldeaufforderung direkt und über die bisherige Adresse mit TLS 1.3 und WSS erreicht. Certbot hat die Erneuerung einschließlich Nginx-Reload erfolgreich simuliert. Der Spielstand stimmte beim Vergleich nach dem Update mit der vorherigen Sicherung überein. OpenTofu meldete keine Abweichungen.
-- 47 automatisierte Tests bestanden. Sechs davon prüfen die 15 Rollen, Spielkontext, getrennte Verläufe, Löschen, Neustart, Abstand, Sitzung, Anfragelimit, Modellausfälle und die Auswahl der Aktion bei vorbeilaufenden Tieren. Alle 15 Rollen beantworteten Testfragen mit dem echten STACKIT-Modell in einer isolierten Welt. In Chromium und mit simulierten Berührungen in WebKit wurden Gespräche mit Mira, Tilda und Hanne, Auftrags- und Handelsmenüs sowie das Löschen geprüft. Mira erinnerte sich nach der Figurenwahl an den erfundenen Namen einer Schwester.
+- In 0.8.0 bestanden 47 automatisierte Tests. Sechs davon prüfen die Rollen, Spielkontext, getrennte Verläufe, Löschen, Neustart, Abstand, Sitzung, Anfragelimit, Modellausfälle und die Auswahl der Aktion bei vorbeilaufenden Tieren. Alle damals verfügbaren 15 Rollen beantworteten Testfragen mit dem echten STACKIT-Modell in einer isolierten Welt. In Chromium und mit simulierten Berührungen in WebKit wurden Gespräche mit Mira, Tilda und Hanne, Auftrags- und Handelsmenüs sowie das Löschen geprüft. Mira erinnerte sich nach der Figurenwahl an den erfundenen Namen einer Schwester.
 - Drei Tests prüfen Lebensräume, einmalige Übernahme, Modellanimation, Lauteinstellungen, Futter, Begleiter und Beute. Tabletansichten und Menüs wurden in Chromium und WebKit mit simulierten Touch-Eingaben geprüft. Chromium prüfte auch Sprint, Abbruch und Zwei-Finger-Zoom. Kein Test auf physischer iPad-Hardware.
 - Die vorherigen 38 Tests bleiben aktiv. Fünf Tests prüfen Ereignisplanung und Meldungen, Patrouillen, Beiträge, Beute, Ablauf und Spielstand. Zwei weitere prüfen Bogenwechsel, Schussweite, Munition und Bauplatzprüfung. Der Netzwerktest prüft auch Adminrechte und die gespeicherte Automatik.
 - Eine lokale Chromium-Testwelt prüft die Bedienung mit Adminstart und Abbruch, Meldung bei eingeklapptem Chat, Karte, Bogenwahl, Schuss per Klick, Pfeilzähler, Einsammeln eines Sternensplitters, Herstellen des Bausatzes und Hausbau.
@@ -83,13 +95,14 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Fünf Tests prüfen die Einzelaufträge einschließlich aller Waren, erreichbarer Ziele, Trennung der Spielerdaten, gefälschter Fortschrittsmeldungen, doppelter Abgabe, Neustart und Modellfehlern.
 - In Chromium wurde der Weg von der Annahme über das Backen bis zur Belohnung mit kontrollierter Modellantwort geprüft. Eine isolierte Welt auf der STACKIT-VM erhielt über den echten Modellzugang einen Sternkrautauftrag mit Erkundung und zahlte die Belohnung aus.
 - Bei der Übernahme wurden Konten, Rollen, Figuren, Einstellungen, Häuser, Handel, Beute und Spawnpunkte mit der Sicherung verglichen. Chromium lud direkt und über die Weiterleitung das Anmeldeformular und erhielt die WebSocket-Anmeldeaufforderung. OpenTofu meldete nach der Installation keine Änderungen.
-- Weitere 19 Spielregel- und Landschaftstests sowie ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 41 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
+- Weitere 19 Spielregel- und Landschaftstests sowie ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem die Fertigkeiten und Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
 - Die Landschaftstests prüfen die begehbaren Mittellinien aller Wege, alle elf Brücken, das Angeln, trockene Bauplätze und die einmalige Übernahme gespeicherter Positionen.
 - In Chromium geprüft wurden Registrierung, Ersteinrichtung, Figurenwahl, Spawn-Editor, Weltkarte, Landschaften, Reise nach Frostwacht, Eintritt in die Aschengruft, Kampf, Lautereignisse und messbare Web-Audio-Ausgabe. Diese Prüfung ersetzt keinen Hörtest auf dem Mac.
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
 
+- **0.9.0** ergänzt Alrik, lernbare Sprüche, neue Zaubereffekte, Kräuter, Tränke, Ausrüstungsstufen, Reiten, Tempo, Fackeln, Erkundungsnebel, Schnelltasten, Gefahrenstufen, drei Orklager und die Ereignisse Drachenüberfall und eisiger Marsch.
 - **0.8.0** ergänzt fünf umhergehende Personen, fünf benannte Händler, individuelle Kleidung und freie KI-Gespräche mit allen 15 Bewohnern. Die Aktionstaste zeigt den Namen und bevorzugt die Person vor vorbeilaufenden Tieren.
 - **0.7.0 · Betrieb** ergänzt optionale Domains und ein separates Zertifikat für den DNS-Namen.
 - **0.7.0** ergänzt Tabletsteuerung, ein bebildertes Bestiarium und 16 neue Arten.

@@ -2,6 +2,17 @@ export const history = `Die fünf Städte Eichenwachts lebten vom Fährbund. Unt
 
 // Shared canon above, individual knowledge and voice below.
 export const lore = {
+  alrik: {
+    greeting: 'Zeig mir die leere Seite. Gerade dort steht meistens das Wichtigste.',
+    everyday:
+      'Morgens lasse ich einen Tropfen Tinte im Brunnenwasser tanzen. Die Kinder raten, was daraus wird. Ich bin selbst jedes Mal gespannt.',
+    past: 'Als junger Schreiber entwarf ich das Siegel des Fährbundes. Die Buchstaben sollten erst beim Klang der Frostglocke sichtbar werden. Ich habe damals beide Hälften einzeln geprüft. Gemeinsam hörte ich sie zum ersten Mal in jener Nacht.',
+    bond: 'Tilda brachte mir einen Papierstreifen mit acht winzigen Vögeln. Meine ehemalige Schülerin Ida erkannte die Tinte. Auf meine Frage nach den Namen faltete sie den Streifen schweigend zusammen.',
+    aim: 'Ich möchte den Fehler in meiner Schrift finden, ohne den Schutz der Kinder zu brechen. Deshalb lehre ich meine Schüler zuerst, einen Zauber zu beenden.',
+    voice:
+      'Geduldig, konkret und warmherzig. Bitte gelegentlich darum, etwas selbst zu beobachten. Erkläre das Lernen über das Zauberbuch. Versprich keine Zauber im Gespräch.',
+    question: 'Warum braucht dein Siegel den Klang einer Glocke?',
+  },
   mira: {
     everyday:
       'Wenn die Mühle stillsteht, backe ich gern kleine Brote in Vogelform. Meist verbrennen mir die Schnäbel. Mein Vater brach die dunklen Spitzen ab und behauptete, das sei das Beste daran.',

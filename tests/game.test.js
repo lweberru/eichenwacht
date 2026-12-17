@@ -196,7 +196,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
 
 import { catalog, maxima } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
-test('All 41 skills train through play. Attributes and derived values rise.', () => {
+test('All 42 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
     p = a.p
   const doIt = (m) => op(a, m)
@@ -244,6 +244,8 @@ test('All 41 skills train through play. Attributes and derived values rise.', ()
   at(wolf)
   p.mp = 100
   act(a, 2, wolf.id)
+  p.book.push('ward')
+  p.skills.magic = 8
   doIt({ op: 'cast', spell: 'ward' })
   Object.assign(p, { x: 0, z: 30 })
   Object.assign(b.p, { x: 1, z: 30 })
@@ -255,11 +257,19 @@ test('All 41 skills train through play. Attributes and derived values rise.', ()
     g.handle(a, { op: 'move', dx: 1, dz: 0 })
     g.tick(0.05, g.now + 50)
   }
+  p.steeds = ['pinto']
+  p.skills.tame += 10
+  Object.assign(p, { x: 0, z: 0 })
+  doIt({ op: 'ride' })
+  for (let i = 0; i < 180; i++) {
+    g.handle(a, { op: 'move', dx: i % 2 ? 1 : -1, dz: 0 })
+    g.tick(0.05, g.now + 50)
+  }
   assert.deepEqual(
     Object.keys(catalog).filter((k) => !p.skills[k]),
     [],
   )
-  assert.equal(Object.keys(catalog).length, 41)
+  assert.equal(Object.keys(catalog).length, 42)
   for (const [k, attr] of [
     ['hp', 'str'],
     ['mp', 'int'],
@@ -293,6 +303,8 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
       m = g.mobs.find((o) => o.type === 'wolf')
     Object.assign(p, { x: 1, z: -25, hp: 30, bag: {} })
     Object.assign(b.p, { x: 2, z: -25, hp: 30 })
+    p.skills.magic = s.level
+    if (!p.book.includes(key)) p.book.push(key)
     const cast = () => op(a, { op: 'cast', spell: key, id: m.id })
     cast()
     assert.equal(p.mp, 100)
@@ -300,7 +312,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     cast()
     assert.equal(p.mp, 100 - s.mana, key)
     assert.deepEqual(p.bag, {})
-    if (s.power) assert.equal(m.hp, m.max - s.power)
+    if (s.power) assert.equal(m.hp, m.max - s.power - Math.floor(s.level / 5))
     if (key === 'ice') assert.ok(m.slow > g.now)
     if (key === 'ward') assert.equal(g.damage(p, 10), 2)
     if (key === 'spring') assert.ok(b.p.hp > 30)

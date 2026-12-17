@@ -206,6 +206,9 @@ export function journal(s, dialog, art, stories) {
     const chain = journeys.map((series) => seriesCard(series, n.id)).join('')
     return (
       talkButton(n) +
+      (n.id === 'alrik'
+        ? '<button class="meet" data-go="magic">Zauber lernen · Schriftrollen lesen</button>'
+        : '') +
       chain +
       (chain ? '<h3>Einzelauftrag</h3>' : '') +
       detail(n, q || dialog.quest, !!q) +

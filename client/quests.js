@@ -11,6 +11,7 @@ export const patrons = [
   ['arvo', 'Arvo', 'Glockengießer', 'Frostwacht', 'Frosttor', ['ore', 'herb', 'bread']],
   ['senn', 'Senn', 'Fährmann', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'potion', 'wood']],
   ['lene', 'Lene', 'Papiermacherin', 'Goldhain', 'Goldmühle', ['herb', 'wood', 'bread']],
+  ['alrik', 'Alrik', 'Zaubermeister', 'Lichtfurt', 'Westmühle', ['herb', 'potion', 'bread']],
   ['kuno', 'Kuno', 'Bote', 'Falkenfels', 'Adlertor', ['bread', 'fish', 'lockpick']],
 ].map(([id, name, job, city, place, items], i) => {
   const t = towns.find((t) => t.name === city)
@@ -21,8 +22,8 @@ export const patrons = [
     city,
     items,
     color: i < 5 ? i : (i + 2) % 5,
-    x: t.x + (i < 5 ? 2.25 : -3),
-    z: t.z + (i < 5 ? 0 : 5),
+    x: id === 'alrik' ? -4.3 : t.x + (i < 5 ? 2.25 : -3),
+    z: id === 'alrik' ? 1.3 : t.z + (i < 5 ? 0 : 5),
     site: landmarks.find((o) => o.title === place),
   }
 })

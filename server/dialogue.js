@@ -1,7 +1,7 @@
 import { completion } from './model.js'
 import { history, lore } from './lore.js'
 import { residents, taskHint, readyForReward } from '../client/quests.js'
-import { dist, weatherNames, names } from '../client/world.js'
+import { dist, weatherNames, names, spells } from '../client/world.js'
 import { events } from '../client/events.js'
 import { journeys, chapter, goalName } from '../client/journeys.js'
 
@@ -14,6 +14,18 @@ function prompt(game, n, p, turns, text) {
   const event = game.events.data.active
   const state = {
     Wetter: weatherNames[game.weather],
+    Unterricht:
+      n.id === 'alrik'
+        ? {
+            Magie: p.skills.magic || 0,
+            Bekannt: p.book.map((k) => spells[k].name),
+            Lehrplan: Object.values(spells).map((v) => [
+              v.name,
+              v.level,
+              v.source ? 'Schriftrolle aus ' + v.source : v.fee ? v.fee + ' Gold' : 'Grundzauber',
+            ]),
+          }
+        : undefined,
     Weltereignis: event ? events[event.kind].call : 'Keines',
     Bekanntschaft: p.lastOrder?.[n.id]
       ? 'Die Person hat dir schon geholfen.'
@@ -63,7 +75,7 @@ function prompt(game, n, p, turns, text) {
     'Bekannte Bewohner: ' +
       residents.map((r) => r.name + ' (' + r.job + ', ' + r.city + ')').join(', ') +
       '.',
-    'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, J zeigt Ziele und Weg. Die Karte M zeigt die Städte. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C, Haus auf einer trockenen Lichtung außerhalb der Stadt mit H bauen. Bogen und Pfeile im Rucksack I ausrüsten. Über B zaubern. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
+    'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, J zeigt Ziele und Weg. Die Karte M nennt auch bei Nebel die Wege zu beiden Portalen. Von Lichtfurt 30 m nach Süden zur Aschengruft bei 0 / 30, von Frostwacht 27 m nach Süden zum Eisenschlund bei -64 / -236. E betritt das Portal. Orklager liegen südöstlich bei 56 / 150, nordöstlich bei 214 / -156 und im Nordwesten bei -164 / -284. Mit 0 belegt man die Tasten 1 bis 8. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C, Haus auf einer trockenen Lichtung außerhalb der Stadt mit H bauen. Bogen und Pfeile im Rucksack I ausrüsten. Das Zauberbuch B zeigt Sprüche und Lernbedingungen. Neue Sprüche lernt man vor Ort bei Alrik am Brunnen in Lichtfurt. Die Karte zeigt nur erkundete Gebiete. Mit L kann man Fackeln entzünden und mit V nach dem Zähmen aufsteigen. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
     'Momentane Situation: ' + JSON.stringify(state),
     'Antworte in lebendigem, idiomatischem Deutsch. Bleib beim letzten Gedanken deines Gegenübers. Duze es. Reagiere auf das, was es dir anvertraut. Sei auch mal knapp, skeptisch oder neugierig. Wenn dich etwas ehrlich interessiert, frag nach.',
     'Erzähle höchstens ein neues Detail auf einmal. Lass den Fährbund und die Unglücksnacht ruhen, wenn es um etwas anderes geht. Bereits Gesagtes setzt du als bekannt voraus. Unterscheide eigene Erinnerungen von Gerüchten. Erfinde keine Taten der Reisenden, keine neuen Spielorte, Mechaniken oder Belohnungen. Weißt du etwas nicht, gib es zu.',

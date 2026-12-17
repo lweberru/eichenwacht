@@ -1,6 +1,8 @@
 import { bridge, biome, swimming } from './land.js'
 import { depthAt, depths } from './depths.js'
 import * as T from './vendor/three.module.min.js'
+import { darkness, burning } from './exploration.js'
+import { sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import {
@@ -158,6 +160,7 @@ export function createView(canvas) {
   ctx.fillStyle = g
   ctx.fillRect(0, 0, 128, 128)
   const glowTex = new T.CanvasTexture(c)
+  const magic = sorcery(scene, glowTex)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
       new T.SpriteMaterial({
@@ -178,6 +181,7 @@ export function createView(canvas) {
   gem.position.set(f.x, 3.54, f.z)
   scene.add(gem)
   const aura = glow(0x34faff, 4, f.x, 3.5, f.z + 0.35)
+  for (const o of objects.filter((o) => o.type === 'brazier')) glow(0xff811c, 4.9, o.x, 1.08, o.z + 0.44)
   for (const o of objects.filter((o) => o.type === 'lamp'))
     glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
   for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
@@ -339,7 +343,7 @@ export function createView(canvas) {
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
-      if (['peak', 'beacon', 'mill', 'arch'].includes(o.type)) {
+      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake'].includes(o.type)) {
         const hide = o.z > p.z && o.z - p.z < 11 && Math.abs(o.x - p.x) < o.r + 1
         m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
@@ -379,7 +383,9 @@ export function createView(canvas) {
       z = Math.round(p.z / 3) * 3
     sun.position.set(x - 24, 36, z + 18)
     sun.target.position.set(x, 0, z)
-    const underground = depthAt(p)
+    const underground = depthAt(p),
+      night = darkness(state.now),
+      lit = burning(state.me, state.now)
     if (underground && !chambers.has(underground)) {
       const v = vault(underground, glow)
       chambers.set(underground, v)
@@ -387,13 +393,20 @@ export function createView(canvas) {
     }
     for (const [d, m] of chambers) m.visible = d === underground
     scene.background.set(underground ? 0x10121f : 0x466635)
-    hemisphere.intensity = underground ? 0.79 : 1.76
-    torch.visible = !!underground
-    if (underground) {
-      torch.color.set(underground.tint)
-      torch.intensity = 48 + Math.sin(t * 7) * 2 + Math.sin(t * 13)
-      torch.position.set(p.x, 3.8, p.z + 1)
-    } else chunksNear(p)
+    hemisphere.intensity = underground ? 0.44 : 1.76 - night * 1.16
+    hemisphere.color.set(underground ? 0x8891c6 : 0xfff9ff)
+    hemisphere.color.lerp(new T.Color(0x668cd6), night)
+    hemisphere.groundColor.set(underground ? 0x75647c : 0xd4bac8)
+    torch.visible = lit || !!underground || night > 0
+    torch.color.set(lit ? 0xffac49 : underground ? underground.tint : 0x89bfff)
+    torch.distance = lit ? 18 : 7
+    torch.intensity = lit
+      ? 78 + Math.sin(t * 7) * 4 + Math.sin(t * 13) * 2
+      : underground
+        ? 19
+        : night * 10
+    torch.position.set(p.x + 0.41, lit ? 3.2 : 3.85, p.z + 0.22)
+    if (!underground) chunksNear(p)
     sync(state, p, t)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
@@ -410,6 +423,9 @@ export function createView(canvas) {
         : state.weather === 'rain'
           ? 1.6
           : 2.38
+    if (underground) sun.intensity = 0.34
+    else sun.intensity *= 1 - night * 0.89
+    sun.color.set(0xffe6be).lerp(new T.Color(0x758ddd), night)
     selection.material.color.set(state.me.ward > state.now ? 0x79ffff : 0xffdb82)
     gem.rotation.y = t
     gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
@@ -455,12 +471,24 @@ export function createView(canvas) {
               ? 'hero'
               : 'friend'
           : remote.type
-      if (!m || m.role !== role || m.tint !== remote.color || m.weapon !== remote.weapon) {
+      const attire =
+        remote.type === 'player'
+          ? [remote.mount, remote.lit, remote.armorTier, remote.shieldTier, remote.weaponTier].join(':')
+          : ''
+      if (
+        !m ||
+        m.role !== role ||
+        m.tint !== remote.color ||
+        m.weapon !== remote.weapon ||
+        m.attire !== attire
+      ) {
         if (m) scene.remove(m)
         m =
           remote.type === 'player' || remote.type === 'npc'
-            ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '')
+            ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '', remote)
             : animal(role)
+        m.riding = !!remote.mount
+        m.attire = attire
         m.weapon = remote.weapon
         m.tint = remote.color
         m.role = role
@@ -496,7 +524,15 @@ export function createView(canvas) {
         m.shadow.visible = m.swim < 0.3
         wake(m)
       }
-      m.animate(t, Math.sin(m.step) * m.walk, Math.sin(m.swing * Math.PI), m.swim, m.stroke, m.walk)
+      m.animate(
+        t,
+        Math.sin(m.step) * m.walk,
+        Math.sin(m.swing * Math.PI),
+        m.swim,
+        m.stroke,
+        m.walk,
+        m.step,
+      )
     }
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {
@@ -507,6 +543,7 @@ export function createView(canvas) {
       renderer.shadowMap.needsUpdate = true
       shadowTime = t
     }
+    magic.paint(t, low)
     renderer.render(scene, camera)
   }
   return {
@@ -514,6 +551,7 @@ export function createView(canvas) {
     local,
     world,
     actors,
+    magic,
     speak(id, length) {
       const actor = shopkeepers.get(id) || actors.get(id)
       actor?.speak?.(performance.now() * 0.001, length)

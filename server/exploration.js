@@ -1,0 +1,49 @@
+import { chartFor, indexAt, seen, visibility } from '../client/exploration.js'
+import { floorAt, sight } from '../client/depths.js'
+
+// Store one bitmap per character and plane, outside the 20 Hz player payload.
+// Send a complete plane on entry, changes and periodically to recover skipped frames.
+export function explore(game, s) {
+  const { p } = s
+  const chart = chartFor(p)
+  const { size, cell, dungeon, zone } = chart
+  const radius = Math.floor(visibility(p, game.now))
+  const key = indexAt(chart, p.x, p.z) + ':' + radius
+  const enter = s.chart?.zone !== zone
+  if (enter) {
+    const maps = (game.db.atlases ??= {})
+    const saved = (maps[p.id] ??= {})
+    const bits = saved[zone]
+      ? Buffer.from(saved[zone], 'base64')
+      : Buffer.alloc(Math.ceil((size * size) / 8))
+    s.chart = { zone, bits, saved }
+  }
+  const a = s.chart
+  let changed = enter
+  if (a.key !== key) {
+    a.key = key
+    for (
+      let z = Math.floor((p.z - chart.top - radius) / cell);
+      z <= (p.z - chart.top + radius) / cell;
+      z++
+    ) {
+      for (
+        let x = Math.floor((p.x - chart.left - radius) / cell);
+        x <= (p.x - chart.left + radius) / cell;
+        x++
+      ) {
+        const target = { x: chart.left + (x + 0.5) * cell, z: chart.top + (z + 0.5) * cell }
+        const i = indexAt(chart, target.x, target.z)
+        if (i < 0 || seen(a.bits, i) || Math.hypot(target.x - p.x, target.z - p.z) > radius) continue
+        if (dungeon && (!floorAt(dungeon, target.x, target.z) || !sight(p, target))) continue
+        a.bits[i >> 3] |= 1 << (i & 7)
+        changed = true
+      }
+    }
+  }
+  if (changed) a.saved[zone] = a.bits.toString('base64')
+  if (changed || game.now >= a.refresh) {
+    a.refresh = game.now + 15000
+    return { zone, mask: a.saved[zone] }
+  }
+}

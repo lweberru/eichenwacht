@@ -1,0 +1,174 @@
+export const herbs = {
+  herb: ['Sternkraut', 0xe279ff, 'Alle Regionen'],
+  nettle: ['Silbernessel', 0xe5f6df, 'Wälder und Wiesen'],
+  sunleaf: ['Sonnenblatt', 0xffd21a, 'Obstwiesen und Steppe'],
+  bell: ['Glockentau', 0x448aff, 'Wälder und Flussufer'],
+  ember: ['Glutdistel', 0xff4728, 'Steppe'],
+  moss: ['Totenmoos', 0x79cb32, 'Moor'],
+  lotus: ['Nachtlotus', 0x8838d8, 'Moor'],
+  lily: ['Frostlilie', 0x70e2ff, 'Schneefelder'],
+  rose: ['Salzrose', 0xff81a4, 'Küste'],
+  root: ['Blutwurz', 0xbd233f, 'Obstwiesen und Schneefelder'],
+}
+const flora = {
+  wood: ['nettle', 'bell'],
+  frost: ['lily', 'root'],
+  steppe: ['ember', 'sunleaf'],
+  orchard: ['sunleaf', 'root', 'nettle'],
+  bog: ['lotus', 'moss'],
+  beach: ['rose'],
+}
+export function flowerAt(o, region, water) {
+  const n = Number(o.id.slice(1))
+  if (n === 35 || n % 4 === 0) return 'herb'
+  if (water < 4) return 'bell'
+  const choices = flora[region]
+  return choices[Math.floor(n / 3) % choices.length]
+}
+export const elixirs = {
+  mana: {
+    name: 'Mondtrank',
+    level: 0,
+    cost: { nettle: 1, dew: 1 },
+    desc: 'Stellt 38–88 Mana wieder her.',
+  },
+  energy: {
+    name: 'Ausdauertrank',
+    level: 0,
+    cost: { sunleaf: 1, herb: 1 },
+    desc: 'Stellt 45–95 Ausdauer wieder her.',
+  },
+  swiftness: {
+    name: 'Windtrank',
+    level: 5,
+    cost: { bell: 2, nettle: 1 },
+    desc: '20 % schneller an Land.',
+  },
+  ironhide: {
+    name: 'Steinhaut',
+    level: 10,
+    cost: { moss: 1, root: 1, ore: 1 },
+    desc: '5 Punkte zusätzlicher Schutz.',
+  },
+  might: {
+    name: 'Bärenkraft',
+    level: 15,
+    cost: { root: 1, ember: 1, resin: 1 },
+    desc: '8 zusätzlicher Waffenschaden.',
+  },
+  renewal: {
+    name: 'Lebensquell',
+    level: 20,
+    cost: { lily: 1, rose: 1, dew: 1 },
+    desc: 'Regeneriert auch im Kampf 2 Leben je Sekunde.',
+  },
+  insight: {
+    name: 'Sternenelixier',
+    level: 30,
+    cost: { lotus: 1, bell: 1, shard: 2 },
+    desc: '12 zusätzlicher Zauberschaden.',
+  },
+}
+export const master = 'alrik'
+export const spellLessons = {
+  fire: [0],
+  heal: [0],
+  ice: [4, 12],
+  ward: [8, 20],
+  recall: [12, 28],
+  spring: [16, 'chest'],
+  bolt: [20, 'chest'],
+  burst: [25, 'chest'],
+  drain: [32, 'depth'],
+  chain: [40, 'depth'],
+  blizzard: [50, 'depth'],
+  meteor: [65, 'crown'],
+}
+export const extraSpells = {
+  burst: {
+    name: 'Feuerring',
+    shortcut: 'X',
+    symbol: '☼',
+    mana: 24,
+    power: 33,
+    range: 9,
+    radius: 3.5,
+    cost: { ember: 1, resin: 1 },
+    delay: 1550,
+    desc: '33 Schaden und halber Schaden an Monstern in 3,5 m.',
+  },
+  drain: {
+    name: 'Blutpakt',
+    shortcut: 'Y',
+    symbol: '♦',
+    mana: 23,
+    power: 34,
+    range: 10,
+    cost: { root: 1, lotus: 1 },
+    delay: 1800,
+    desc: '34 Schaden. Entzieht bis zu 17 Leben.',
+  },
+  chain: {
+    name: 'Kettenblitz',
+    shortcut: 'N',
+    symbol: 'ϟ',
+    mana: 35,
+    power: 53,
+    range: 12,
+    radius: 6,
+    cost: { bell: 1, rose: 1, shard: 1 },
+    delay: 2000,
+    desc: '53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über.',
+  },
+  blizzard: {
+    name: 'Eissturm',
+    shortcut: 'U',
+    symbol: '❆',
+    mana: 38,
+    power: 46,
+    range: 12,
+    radius: 5,
+    cost: { lily: 2, dew: 1 },
+    delay: 2200,
+    desc: '46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden.',
+  },
+  meteor: {
+    name: 'Sternenfall',
+    shortcut: 'P',
+    symbol: '✷',
+    mana: 54,
+    power: 86,
+    range: 13,
+    radius: 5,
+    cost: { ember: 1, sunleaf: 1, lotus: 1, shard: 2 },
+    delay: 3200,
+    desc: '86 Schaden und halber Schaden an Monstern in 5 m.',
+  },
+}
+export const libraries = {
+  chest: 'Truhen oder starke Gegner',
+  depth: 'Dungeontruhen oder Kronenwächter',
+  crown: 'Kronenwächter',
+}
+export function registerMagic(spells, names, icons, recipes) {
+  for (const [id, [name]] of Object.entries(herbs)) {
+    names[id] = name
+    icons[id] = 11
+  }
+  for (const [id, v] of Object.entries(elixirs)) {
+    names[id] = v.name
+    icons[id] = 8
+    recipes[id] = { cost: v.cost, skill: 'alchemy', level: v.level }
+  }
+  Object.assign(spells, extraSpells)
+  for (const [id, [level, lesson]] of Object.entries(spellLessons)) {
+    const s = spells[id]
+    s.level = level
+    if (typeof lesson === 'string') {
+      s.scroll = 'scroll_' + id
+      names[s.scroll] = 'Schriftrolle · ' + s.name
+      icons[s.scroll] = 12
+      s.source = libraries[lesson]
+    } else if (lesson) s.fee = lesson
+  }
+}

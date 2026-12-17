@@ -1,3 +1,4 @@
+import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
 import { events } from '../client/events.js'
 import { species } from '../client/depths.js'
@@ -10,7 +11,7 @@ const spacing = 7 // Route samples, at most half a metre apart.
 
 // Choose a stretch of road that is free of houses, water and protected areas.
 // A new patrol never appears within striking distance of a player.
-function road(game) {
+function road(game, combat) {
   const paths = [...trails],
     players = game.players
   while (paths.length) {
@@ -25,9 +26,10 @@ function road(game) {
       for (let j = 1; j <= n; j++) {
         const p = { x: x + (dx * j) / n, z: z + (dz * j) / n }
         if (
+          (combat && Math.hypot(p.x, p.z) < startingRadius + 18) ||
           towns.some((t) => dist(t, p) < t.r + 4) ||
           portals.some((o) => dist(o, p) < 5) ||
-          (route.length < 4 * spacing && players.some((q) => dist(q, p) < 20)) ||
+          (route.length < 5 * spacing && players.some((q) => dist(q, p) < 20)) ||
           !clear(p, nearby(p, game.db.homes), 0.65)
         ) {
           if (route.length >= 160) return route
@@ -88,7 +90,7 @@ export class WorldEvents {
     const game = this.game
     if (this.data.active) return 'Es läuft bereits ein Weltereignis.'
     if (typeof kind !== 'string' || !Object.hasOwn(events, kind)) return 'Unbekanntes Weltereignis.'
-    const route = road(game)
+    const route = road(game, events[kind].pack)
     if (!route) return 'Keine freie Straße gefunden.'
     const { pack, count } = events[kind]
     const e = (this.data.active = {

@@ -3,7 +3,11 @@ import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
 import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
-import { groups, attributes } from '../client/progression.js'
+import { camps, frontier } from '../client/frontier.js'
+import { gear, qualities, required } from '../client/equipment.js'
+import { herbs, elixirs } from '../client/arcana.js'
+import { mounts } from '../client/mounts.js'
+import { groups, attributes, agilitySkills } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
 import { depths, species } from '../client/depths.js'
 
@@ -34,8 +38,10 @@ out.push(
     ' Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
   '- Stärke erhöht die Lebenspunkte und den Waffenschaden.',
-  '- Geschick erhöht die Ausdauer.',
+  '- Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.',
   '- Intelligenz erhöht Mana und den Schaden von Angriffszaubern.',
+  '',
+  '- Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.',
   '',
   'Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.',
   '',
@@ -44,26 +50,95 @@ for (const [group, entries] of Object.entries(groups))
   table(
     group,
     ['Fertigkeit', 'Grundwert', 'Übung und Wirkung', 'Schaltfläche unter K'],
-    Object.values(entries).map(([name, stat, desc, action]) => [
+    Object.entries(entries).map(([id, [name, stat, desc, action]]) => [
       name,
-      attributes[stat],
+      attributes[stat] + (agilitySkills.includes(id) ? ' + Tempo' : ''),
       desc,
       action || 'Automatisch',
     ]),
   )
 out.push(
-  'Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
+  'Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
   '',
 )
 table(
   'Zauber',
-  ['Taste', 'Spruch', 'Mana', 'Verbrauch', 'Grundwirkung'],
-  Object.values(spells).map((s) => [s.shortcut, s.name, s.mana, costs(s.cost), s.desc]),
+  ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Verbrauch', 'Grundwirkung'],
+  Object.values(spells)
+    .sort((a, b) => a.level - b.level)
+    .map((s) => [
+      s.shortcut,
+      s.name,
+      s.level,
+      s.scroll ? 'Rolle · ' + s.source : s.fee ? s.fee + ' Gold' : 'Bei Spielbeginn',
+      s.mana,
+      costs(s.cost),
+      s.desc,
+    ]),
+)
+table(
+  'Kräuter',
+  ['Name', 'Fundort'],
+  Object.values(herbs).map(([name, , region]) => [name, region]),
+)
+out.push(
+  'Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder Schriftrolle werden einmalig verbraucht. Zum Wirken brauchst du den Rang, Mana und die genannten Zutaten.',
+  '',
+)
+table(
+  'Tränke',
+  ['Name', 'Alchemie ab', 'Wirkung'],
+  [
+    [names.potion, 0, 'Heilt 45–70 Leben.'],
+    ...Object.values(elixirs).map((v) => [v.name, v.level, v.desc]),
+  ],
+)
+out.push(
+  'Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Alchemie 45 bis 90 Sekunden. Mehrfaches Trinken derselben Sorte während der Wirkung ist gesperrt.',
+  '',
+)
+table(
+  'Ausrüstung',
+  ['Name', 'Güte', 'Grundschaden', 'Schutz', 'Waffenfertigkeit ab'],
+  Object.values(gear).map((v) => [
+    v.name,
+    qualities[v.tier].name,
+    v.damage || '–',
+    v.guard || '–',
+    v.damage ? skills[v.slot] + ' ' + required(v) : '–',
+  ]),
+)
+out.push(
+  'Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Nur Kronenwächter können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.',
+  '',
+)
+table(
+  'Reittiere',
+  ['Art', 'Gebiet', 'Zähmen ab', 'Reiten ab', 'Futter', 'Standorte', 'Tempo ohne Boni'],
+  Object.entries(mounts).map(([id, v]) => [
+    v.name,
+    habitat(id),
+    v.need,
+    v.ride,
+    v.amount + ' × ' + names[v.food],
+    v.spots,
+    Math.round(v.pace * 100) + ' %',
+  ]),
+)
+out.push(
+  'Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und drücke **7**. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.',
+  '',
 )
 table(
   'Rezepte unter C',
-  ['Grundmenge', 'Herstellung', 'Fertigkeit', 'Material'],
-  Object.entries(recipes).map(([key, r]) => [r.qty || 1, names[key], skills[r.skill], costs(r.cost)]),
+  ['Grundmenge', 'Herstellung', 'Fertigkeit', 'Rang ab', 'Material'],
+  Object.entries(recipes).map(([key, r]) => [
+    r.qty || 1,
+    names[key],
+    skills[r.skill],
+    r.level || 0,
+    costs(r.cost),
+  ]),
 )
 table(
   'Städte',
@@ -86,7 +161,7 @@ table(
   }),
 )
 out.push(
-  'Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.',
+  'Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bei Alrik gehören der Magierang und die bekannten Sprüche dazu. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.',
   '',
 )
 table(
@@ -120,7 +195,7 @@ for (const series of journeys) {
   )
 }
 out.push(
-  'Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle Rauten zeigen den Weg zum Dungeon und dort zu den gesuchten Räumen. Für den Bonus reicht ein Sieg über ein Monster im jeweiligen Dungeon während des letzten Kapitels.',
+  'Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle Rauten zeigen im erkundeten Gelände den Weg zum Dungeon und dort zu den gesuchten Räumen. Für den Bonus reicht ein Sieg über ein Monster im jeweiligen Dungeon während des letzten Kapitels.',
   '',
 )
 table(
@@ -143,7 +218,16 @@ table(
   ]),
 )
 out.push(
-  'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  '',
+)
+table(
+  'Orklager',
+  ['Lager', 'X', 'Z', 'Gefahr', 'Besatzung'],
+  camps.map((c) => [c.name, c.x, c.z, frontier[c.level], 'Häuptling und ' + (c.level + 1) + ' Krieger']),
+)
+out.push(
+  'Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gefahr bei 85 m, schwere bei 210 m und extreme bei 300 m Abstand von Lichtfurt. Gefahrenstufen beziehen sich auf die regulären Gegner an ihrem Spawnpunkt. Stadtgrenzen, Dungeons und Weltereignisse haben eigene Regeln.',
   '',
 )
 table(
@@ -152,12 +236,12 @@ table(
   Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
 )
 out.push(
-  'Folge den leuchtenden Ringen auf der Karte mit **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.',
+  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.',
   '',
 )
 table(
   'Kreaturen',
-  ['Art', 'Vorkommen', 'Leben', 'Grundschaden', 'Angriff', 'Futter zum Zähmen'],
+  ['Art', 'Vorkommen', 'Basisleben', 'Grundschaden', 'Angriff', 'Futter zum Zähmen'],
   Object.entries(species).map(([type, s]) => [
     s.name,
     habitat(type),

@@ -2,13 +2,21 @@ import { species, depths } from './depths.js'
 import { regions } from './bestiary.js'
 import { names } from './world.js'
 export function habitat(type) {
+  if (type === 'dragon') return 'Drachenüberfall'
   const locations = depths.filter((d) => d.packs.some(([k]) => k === type)).map((d) => d.name)
   if (locations.length) return locations.join(' · ')
-  return regions[species[type].habitat] || (type.startsWith('orc') ? 'Orkbande' : 'Wildnis')
+  return regions[species[type].habitat] || (type.startsWith('orc') ? 'Orklager · Orkbande' : 'Wildnis')
 }
 export function guide(filter, button) {
   const list = Object.entries(species)
-  const filters = { shop: 'Alle', pet: 'Zähmbar', surface: 'Wildnis', depth: 'Dungeons', raid: 'Orks' }
+  const filters = {
+    shop: 'Alle',
+    pet: 'Zähmbar',
+    ride: 'Pferde',
+    surface: 'Wildnis',
+    depth: 'Dungeons',
+    raid: 'Orks',
+  }
   let html = '<div class="modes"><button data-go="home">‹ Heim & Tiere</button>'
   for (const [k, v] of Object.entries(filters)) html += button(v, 'tab', k, k === filter)
   html += '</div><div class="bestiary-grid">'
@@ -18,6 +26,7 @@ export function guide(filter, button) {
     if (
       (filter === 'depth' && !dungeon) ||
       (filter === 'surface' && (dungeon || raid)) ||
+      (filter === 'ride' && !s.pace) ||
       (filter === 'pet' && !s.tame) ||
       (filter === 'raid' && !raid)
     )
@@ -39,7 +48,9 @@ export function guide(filter, button) {
       (s.dmg ? s.dmg + ' Schaden' + (s.magic ? ' · Magie' : '') : 'Friedlich') +
       '</small><small class="sys">' +
       (s.tame
-        ? 'Zähmen · ' + names[s.food]
+        ? (s.pace
+            ? 'Zähmen ' + s.need + ' · Reiten ' + s.ride + ' · ' + s.amount + ' × '
+            : 'Zähmen · ') + names[s.food]
         : [s.range ? s.range + ' m' : 'Nahkampf', s.slow ? 'Verlangsamt' : '']
             .filter(Boolean)
             .join(' · ')) +

@@ -82,20 +82,36 @@ export function creature(type, root, { part, box, beam, lump, cyl }) {
       paws.forEach((g, i) => (g.rotation.x = k * 0.634 * (i === 0 || i === 3 ? 1 : -1)))
       body.rotation.x = hit * 0.32
     }
-  } else if (['owl', 'harpy', 'drake'].includes(type)) {
+  } else if (['owl', 'harpy', 'drake', 'dragon'].includes(type)) {
     const owl = type === 'owl',
-      drake = type === 'drake'
-    const feather = owl ? 0xe1e7f1 : drake ? 0x328fc2 : 0xb7423c,
-      tips = owl ? 0x8094ac : drake ? ice : 0x462745
+      fire = type === 'dragon',
+      drake = fire || type === 'drake'
+    const feather = owl ? 0xe1e7f1 : fire ? 0xca331e : drake ? 0x328fc2 : 0xb7423c,
+      tips = owl ? 0x8094ac : fire ? 0xffb819 : drake ? ice : 0x462745
     const body = piece(root, 0, 1.39, 0, 'body', () => {
       lump(feather, 0, 0, 0, 0.366, 0.458, drake ? 0.708 : 0.372, 0, 1)
       lump(owl ? pearl : tips, 0, -0.043, 0.18, 0.289, 0.378, 0.235)
       lump(feather, 0, 0.368, 0.249, 0.373, 0.338, 0.372)
+      if (fire) {
+        // Armoured jaw, swept horns and hooked talons on the larger fire dragon.
+        lump(0x7d2223, 0, 0.24, 0.68, 0.283, 0.134, 0.32)
+        lump(feather, 0, 0.39, 0.72, 0.28, 0.14, 0.29)
+        for (const s of sides) {
+          beam(brass, s * 0.18, 0.59, 0.22, s * 0.42, 1.08, -0.37, 0.083)
+          beam(pearl, s * 0.42, 1.08, -0.37, s * 0.48, 1.27, -0.55, 0.047)
+          lump(ink, s * 0.12, 0.442, 0.945, 0.047)
+          cyl(pearl, s * 0.183, 0.23, 0.897, 0.05, 0.22, 0, 6, PI)
+          for (let j = 0; j < 3; j++) {
+            spike(brass, s * 0.3, 0.29 - j * 0.13, 0.21 - j * 0.12, 0.103, 0.51, -s * 0.92)
+            cyl(ink, s * (0.092 + 0.069 * j), -0.517, 0.251, 0.051, 0.23, 0, 6, PI - 0.62)
+          }
+        }
+      }
       if (drake) {
-        lump(ice, 0, 0.277, 0.576, 0.294, 0.197, 0.289)
-        for (let j = 0; j < 4; j++) spike(ice, 0, 0.371, -0.149 * j, 0.12, 0.362)
+        lump(tips, 0, 0.277, 0.576, 0.294, 0.197, 0.289)
+        for (let j = 0; j < 4; j++) spike(tips, 0, 0.371, -0.149 * j, 0.12, 0.362)
         beam(feather, 0, 0.012, -0.376, 0, -0.064, -1.082, 0.182)
-        spike(ice, 0, 0.037, -1.083, 0.174, 0.322)
+        spike(tips, 0, 0.037, -1.083, 0.174, 0.322)
       }
       for (const s of sides) {
         if (!owl) spike(tips, s * 0.217, 0.673, 0.163, 0.125, 0.391, -s * 0.29)
@@ -108,6 +124,22 @@ export function creature(type, root, { part, box, beam, lump, cyl }) {
     const wings = sides.map((s) =>
       piece(body, s * 0.28, 0.14, 0, 'wing' + s, () => {
         beam(feather, 0, 0, 0.06, s * 0.87, 0.201, -0.16, 0.207)
+        if (fire) {
+          beam(brass, s * 0.87, 0.201, -0.16, s * 1.52, 0.46, 0.022, 0.091)
+          for (let j = 0; j < 4; j++)
+            box(
+              j % 2 ? 0xa82a1d : 0x831e22,
+              s * (0.33 + j * 0.23),
+              0.03 + j * 0.056,
+              -0.3,
+              0.51,
+              0.08,
+              0.8 - j * 0.056,
+              0.164,
+              -s * 0.28,
+              s * 0.19,
+            )
+        }
         for (let i = 0; i < 6; i++) {
           const n = i / 6
           beam(
@@ -123,8 +155,16 @@ export function creature(type, root, { part, box, beam, lump, cyl }) {
         }
       }),
     )
-    root.scale.setScalar(owl ? 0.82 : drake ? 1.23 : 1.035)
+    const tail =
+      fire &&
+      piece(body, 0, -0.041, -0.96, 'flameTail', () => {
+        beam(feather, 0, 0, 0, 0, 0.1, -0.72, 0.121)
+        beam(tips, 0, 0.1, -0.72, 0, 0.42, -1.12, 0.084)
+        lump(ember, 0, 0.43, -1.12, 0.145, 0.154, 0.264)
+      })
+    root.scale.setScalar(owl ? 0.82 : fire ? 2.03 : drake ? 1.23 : 1.035)
     root.animate = (t, k, hit) => {
+      if (tail) tail.rotation.y = 0.77 * sin(t * 3)
       body.position.y = 1.44 + sin(t * 3) * 0.131 + hit * 0.17
       body.rotation.x = 0.12 + hit * 0.59
       wings.forEach((wing, i) => (wing.rotation.z = sides[i] * (0.23 + sin(t * (owl ? 6 : 8)) * 0.547)))

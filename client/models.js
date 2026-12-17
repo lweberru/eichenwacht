@@ -1,3 +1,7 @@
+import { camps } from './frontier.js'
+import { herbs } from './arcana.js'
+import { horse } from './horse.js'
+import { qualities } from './equipment.js'
 import { creature } from './creatures.js'
 import { floorAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
@@ -486,6 +490,7 @@ function flowers(x, z, c, n) {
 export function model(o) {
   let t = o.type,
     kind = o.style || 0
+  if (t === 'herb') kind = o.plant || 'herb'
   if (t === 'tree') {
     const id = Number(o.id.slice(1)) || 0
     kind =
@@ -571,7 +576,85 @@ export function model(o) {
       case 'herb':
         for (let i = 0; i < 9; i++)
           cyl(0x488139, 0.2 * sin(i * 2), 0.23, 0.2 * cos(i * 2), 0.13, 0.65, 0, 5, 0.71, i * 2)
-        flowers(0, 0, 0xe279ff, 14)
+        flowers(0, 0, herbs[kind][1], 14)
+        if (kind !== 'herb')
+          for (const s of [-1, 1])
+            lump(herbs[kind][1], s * 0.18, 0.55 + s * 0.075, 0.06, 0.134, 0.158, 0.134)
+        break
+      case 'lodge': {
+        const red = camps[kind].color
+        cyl(0x51362c, 0, 0.98, 0, 2.25, 2, 0.92, 9)
+        for (let i = 0; i < 18; i++) {
+          const a = (i * TAU) / 18
+          const x = sin(a),
+            z = cos(a)
+          cyl(i % 2 ? timber : oak, 2.1 * x, 1, 2.1 * z, 0.145, 2.24, 1, 6)
+          if (i % 2) beam(dark, 2.57 * x, 1.8, 2.57 * z, 0.15 * x, 4.4, 0.15 * z, 0.146)
+        }
+        cyl(dark, 0, 1.94, 0, 2.68, 0.22, 0.93, 9)
+        cyl(red, 0, 2.76, 0, 2.58, 1.61, 0.39, 9)
+        cyl(0x4d3025, 0, 3.8, 0, 1.16, 0.83, 0.14, 9)
+        box(0x251a20, 0, 0.88, 2.19, 1.39, 1.79, 0.21)
+        box(dark, 0, 1.86, 2.37, 2.4, 0.32, 0.44)
+        for (const j of [-1, 1]) {
+          cyl(iron, j * 0.82, 1, 2.25, 0.17, 2, 1, 6)
+          cyl(linen, j * 1.41, 2.5, 2.07, 0.26, 1.98, 0, 7, -0.12, 0, -j * 0.39)
+          box(gold, j * 1.86, 1.29, 1.24, 0.42, 0.49, 0.39, 0, j * 0.63)
+        }
+        lump(linen, 0, 2.31, 2.23, 0.56, 0.52, 0.33)
+        box(linen, 0, 2, 2.47, 0.5, 0.4, 0.27)
+        for (const j of [-1, 1]) lump(dark, j * 0.21, 2.34, 2.49, 0.157)
+        break
+      }
+      case 'watch': {
+        for (const sign of [-1, 1]) {
+          for (const z of [-1, 1]) {
+            cyl(timber, sign * 0.91, 2.11, z * 0.91, 0.184, 4.33, 1, 6)
+            cyl(dark, sign * 0.91, 4.65, z * 0.91, 0.22, 1.12, 0, 6)
+            beam(oak, sign * 0.9, 0.38, z * 0.93, -sign * 0.9, 2.93, z * 0.93, 0.159)
+          }
+          box(oak, 0, 3.69, sign * 1.16, 2.5, 0.15, 0.15)
+          box(oak, sign * 1.16, 3.69, 0, 0.15, 0.15, 2.5)
+          cyl(timber, sign * 0.39, 1.42, 1.16, 0.067, 3.19)
+        }
+        for (let j = 0; j < 8; j++) box(cut, 0, 0.25 + j * 0.36, 1.19, 0.93, 0.092, 0.1)
+        box(oak, 0, 2.99, 0, 2.72, 0.24, 2.72)
+        box(camps[kind].color, 0, 3.04, 1.32, 0.82, 1.42, 0.09)
+        box(linen, 0, 3.02, 1.39, 0.38, 0.38, 0.05, 0, 0, 0.78)
+        cyl(dark, 0, 4.87, 0, 2.15, 1.17, 0.09, 4, 0, 0.785)
+        break
+      }
+      case 'stake':
+        cyl(oak, 0, 0.84, 0, 0.238, 1.68, 1, 6)
+        cyl(cut, 0, 1.95, 0, 0.24, 0.55, 0, 6)
+        for (const y of [0.5, 1.28]) box(timber, 0, y, 0, 0.62, 0.18, 0.52)
+        break
+      case 'standard':
+        cyl(timber, 0, 1.93, 0, 0.133, 3.86, 1, 6)
+        cyl(linen, 0, 4.03, 0, 0.16, 0.53, 0, 5)
+        box(iron, 0, 3.49, 0, 1.64, 0.15, 0.15)
+        box(camps[kind].color, 0, 2.44, 0.14, 1.26, 1.96, 0.07)
+        for (const j of [-1, 1]) box(linen, j * 0.23, 2.48, 0.21, 0.17, 1.04, 0.05, 0, 0, -j * 0.41)
+        box(gold, 0, 2.95, 0.22, 0.32, 0.32, 0.06, 0, 0, 0.785)
+        break
+      case 'brazier':
+        for (let i = 0; i < 10; i++) {
+          const a = i * 0.628
+          lump(0x564744, 0.83 * sin(a), 0.16, 0.83 * cos(a), 0.27, 0.23, 0.27)
+          cyl(
+            i % 2 ? 0xff6623 : 0xffbd19,
+            0.3 * sin(a),
+            0.62,
+            0.3 * cos(a),
+            0.36,
+            1 + sin(a * 4) * 0.43,
+            0,
+            5,
+            0.31,
+            a,
+          )
+        }
+        cyl(0xffed96, 0, 0.7, 0, 0.41, 1.53, 0, 6)
         break
       case 'portal': {
         const tint = kind ? 0x58f4fa : 0xffa031
@@ -697,6 +780,7 @@ export function meadow(X, Z, lite = false) {
       b = bank(x, z)
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
+    if (camps.some((c) => Math.hypot(c.x - x, c.z - z) < 9)) continue
     if (b < -0.46) {
       // Floating clusters of water lilies are restricted to sheltered shallows.
       if (b > -3.4 && i % 18 === 0 && coast(x, z) > 15 && Math.abs(x - river(z)) > riverWidth(z) + 4) {
@@ -868,6 +952,7 @@ function part(parent, x, y, z, key, draw) {
 }
 // Costume and hair are keyed by resident, independent of the player's equipment.
 const costumes = {
+  alrik: [0xe2d3bb, 'wizard', 0x3e3887],
   mira: [0x773b1c, 'kerchief', 0xffebc3],
   jorik: [0x502e1f, 'helmet', 0x81949e],
   nele: [0x291e23, 'kerchief', 0x325473],
@@ -884,19 +969,25 @@ const costumes = {
   pera: [0x462617, 'wreath', 0xe77928],
   vale: [0x28212c, 'brim', 0x694376],
 }
-export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '') {
+const tierColor = (tier, fallback) => (tier ? parseInt(qualities[tier].color.slice(1), 16) : fallback)
+const fireMaterial = new T.MeshBasicMaterial({ vertexColors: true })
+export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
+  const { mount, lit, armorTier, shieldTier, weaponTier } = kit
+  const rider = mount ? animal(mount, true) : null
+  const edge = tierColor(weaponTier, 0xd6e6f4)
   const root = new T.Group(),
     body = new T.Group()
   root.add(body)
+  if (rider) root.add(rider)
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
   const [hair, hat, fabric] = costumes[persona] || [npc ? 0x732f1d : 0x522611]
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
-  const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
+  const coat = npc ? 0xe1b354 : variant === 'armor' ? tierColor(armorTier, 0x687889) : 0x40343a
   const parts = []
   let hand, quiver
   const bow = !npc && weapon === 'archery'
-  part(body, 0, 0, 0, variant + tint + 'torso', () => {
+  part(body, 0, 0, 0, variant + tint + 'torso' + (armorTier || 0), () => {
     // fitted tunic, belts, cloak, scarf
     cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
     cyl(accent, 0, 0.846, 0, 0.428, 0.33, 0.79, 9)
@@ -961,6 +1052,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
       cyl(fabric, 0, 0.245, -0.03, 0.435, 0.115, 1, 12, -0.24)
       lump(fabric, 0.07, 0.07, -0.486, 0.157)
       box(fabric, 0.195, -0.072, -0.48, 0.136, 0.346, 0.09, 0.16, 0, 0.56)
+    } else if (hat === 'wizard') {
+      cyl(fabric, 0, 0.24, 0, 0.661, 0.102)
+      cyl(fabric, 0, 0.685, 0, 0.482, 0.907, 0.057, 10, 0, 0, -0.116)
+      cyl(gold, 0, 0.388, 0, 0.449, 0.097, 0.87)
+      lump(0x9fe5ff, 0.057, 0.414, 0.42, 0.103)
+      lump(hair, 0, -0.33, 0.183, 0.263, 0.38, 0.235)
     } else if (hat === 'helmet') {
       cyl(fabric, 0, 0.32, 0, 0.462, 0.42, 0.71, 10)
       cyl(gold, 0, 0.169, 0, 0.482, 0.065)
@@ -1004,7 +1101,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
       }),
     )
     parts.push(
-      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j, () => {
+      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j + (armorTier || 0), () => {
         cyl(coat, 0, -0.259, 0, 0.121, 0.46, 1.21, 7)
         lump(npc ? linen : steel, 0, 0, 0, 0.24, 0.221, 0.246)
         cyl(gold, 0, -0.097, 0, 0.222, 0.058, 1, 8)
@@ -1016,14 +1113,23 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
       lump(skin, 0, -0.29, 0.083, 0.131, 0.148, 0.143)
     })
     if (!npc && j < 0 && weapon !== 'wrestle') {
-      hand = part(forearm, 0, 0.39, 0, 'hand-' + weapon, () => {
+      hand = part(forearm, 0, 0.39, 0, 'hand-' + weapon + (weaponTier || 0), () => {
         if (bow) {
           // Recurved limbs, wrapped grip and a taut string.
           cyl(timber, 0, -0.68, 0.083, 0.061, 0.41, 1, 8)
           for (const s of [-1, 1]) {
             cyl(gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
             beam(cut, 0, -0.68 + s * 0.195, 0.08, 0, -0.68 + s * 0.587, -0.035, 0.111)
-            beam(0xcf792f, 0, -0.68 + s * 0.57, -0.03, 0, -0.68 + s * 0.904, -0.327, 0.09)
+            beam(
+              tierColor(weaponTier, 0xcf792f),
+              0,
+              -0.68 + s * 0.57,
+              -0.03,
+              0,
+              -0.68 + s * 0.904,
+              -0.327,
+              0.09,
+            )
             beam(gold, 0, -0.68 + s * 0.889, -0.32, 0, -0.68 + s * 1.012, -0.3, 0.063)
           }
           beam(linen, 0, -1.685, -0.3, 0, 0.323, -0.3, 0.02)
@@ -1032,23 +1138,45 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
         if (weapon === 'mace') {
           beam(timber, 0, -0.69, -0.12, 0, -0.69, 1.15, 0.106)
           lump(iron, 0, -0.69, 1.1, 0.262, 0.248, 0.273)
-          for (let i = 0; i < 4; i++) box(steel, 0, -0.69, 1.1, 0.577, 0.05, 0.225, 0, 0, (i * PI) / 4)
+          for (let i = 0; i < 4; i++) box(edge, 0, -0.69, 1.1, 0.577, 0.05, 0.225, 0, 0, (i * PI) / 4)
           return
         }
         if (weapon === 'fencing') {
           beam(timber, 0, -0.69, -0.078, 0, -0.69, 0.374, 0.076)
           lump(gold, 0, -0.69, 0.348, 0.231, 0.203, 0.106)
-          cyl(0xdefaff, 0, -0.69, 1.027, 0.058, 1.432, 0.09, 6, PI / 2)
+          cyl(edge, 0, -0.69, 1.027, 0.058, 1.432, 0.09, 6, PI / 2)
           return
         }
         box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
         box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
-        box(0xd6e6f4, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
+        box(edge, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
         box(0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
         cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
         lump(gold, 0, -0.696, -0.123, 0.096)
       })
     }
+  }
+  let flame
+  if (lit) {
+    const handle = part(body, 0.47, 1.38, -0.36, 'light-stick', () => {
+      cyl(timber, 0, 0.05, 0, 0.059, 1.47, 1, 7)
+      cyl(iron, 0, 0.747, 0, 0.124, 0.23, 1.33, 9)
+      cyl(gold, 0, 0.812, 0, 0.175, 0.057)
+    })
+    flame = part(handle, 0, 0.864, 0, 'flame', () => {
+      lump(0xff7623, 0, 0.178, 0, 0.195, 0.315, 0.177)
+      cyl(0xff9421, 0.055, 0.4, 0, 0.178, 0.6, 0, 8, 0, 0, -0.23)
+      lump(0xfff481, -0.042, 0.185, 0.052, 0.164, 0.198, 0.161)
+    })
+    flame.material = fireMaterial
+    flame.castShadow = false
+  }
+  if (shieldTier !== undefined && !bow) {
+    part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier, () => {
+      cyl(gold, 0, 0, 0, 0.432, 0.095, 1, 12, 0, 0, PI / 2)
+      cyl(tierColor(shieldTier, 0x673318), 0.053, 0, 0, 0.376, 0.064, 1, 12, 0, 0, PI / 2)
+      lump(gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
+    })
   }
   // A local conversation uses a short nod and one open-handed gesture.
   let start = 0,
@@ -1059,7 +1187,17 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
       duration = Math.min(3.6, 0.8 + length * 0.027)
     }
   // Pivot at chest level. The water surface occludes the submerged part of the mesh.
-  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0) => {
+  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0, phase = t * 6) => {
+    if (flame) {
+      flame.scale.y = 0.94 + 0.15 * sin(t * 11) + 0.09 * sin(t * 19)
+      flame.rotation.x = -0.19 * effort + 0.095 * sin(t * 7)
+      flame.rotation.z = 0.1 * cos(t * 13)
+    }
+    const saddle = rider?.animate(t, k, 0, 0, 0, effort, phase)
+    if (rider) {
+      k = 0
+      water = 0
+    }
     const pull = (1 - cos(stroke)) * 0.5
     const tilt = water * (0.14 + effort * (1.12 - 0.18 * pull))
     body.rotation.x = tilt
@@ -1067,6 +1205,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
     body.position.y =
       (1 - water) * (0.019 * sin(t * 2.7) + 0.073 * Math.abs(k)) +
       water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3))
+    if (rider) {
+      body.position.y = saddle - 0.208 + 0.032 * effort * sin(phase * 2)
+      body.position.z = -0.135
+      body.rotation.x = effort * 0.094
+    }
     const elapsed = t - start
     const talking =
       elapsed > 0 && elapsed < duration ? Math.sin((PI * elapsed) / duration) * (1 - effort) : 0
@@ -1096,6 +1239,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
       const pitch = arm ? 0.16 * cos(stroke) : -0.12 + 0.3 * sin(stroke - 1.9)
       parts[i].rotation.x = landPitch * (1 - water) + water * pitch
       parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
+      if (rider && !arm) {
+        parts[i].position.x = side * 0.482
+        parts[i].rotation.z = side * 0.262
+        parts[i].rotation.x = -0.319
+      }
+      if (rider && arm && !bow && side > 0) parts[i].rotation.x = -0.75
       if (npc && arm && side < 0) {
         parts[i].rotation.x -= talking * (0.53 + 0.12 * sin(5 * elapsed))
         parts[i].rotation.z -= talking * 0.24
@@ -1117,8 +1266,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '')
   }
   return root
 }
-export function animal(type) {
-  if (species[type].habitat) return creature(type, new T.Group(), { part, box, beam, lump, cyl })
+export function animal(type, saddled = false) {
+  if (species[type].pace) return horse(type, new T.Group(), { part, box, beam, lump, cyl }, saddled)
+  if (type === 'dragon' || species[type].habitat)
+    return creature(type, new T.Group(), { part, box, beam, lump, cyl })
   if (!species[type].tame) return monster(type)
   const fox = type === 'fox',
     dragon = type === 'wyrm',

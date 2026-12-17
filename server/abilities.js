@@ -1,3 +1,4 @@
+import { mounts } from '../client/mounts.js'
 import { species, sight } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train } from '../client/progression.js'
@@ -24,8 +25,14 @@ export function ability(game, s, k, pay) {
     p.fed = now + 60000 + bonus * 1500
     game.note(p, 'Dein Begleiter verursacht jetzt 5 Schaden mehr.')
   } else if (k === 'track') {
-    if (!nearby.length) return err('Keine Spuren in Reichweite.')
-    game.note(p, 'Nächste Kreatur · ' + direction(p, nearby[0]))
+    const horse = game.mobs
+      .filter(
+        (o) => o.hp > 0 && mounts[o.type] && !p.steeds.includes(o.type) && dist(p, o) < 50 + bonus * 1.5,
+      )
+      .sort((a, b) => dist(p, a) - dist(p, b))[0]
+    if (horse) game.note(p, mounts[horse.type].name + ' · ' + direction(p, horse))
+    else if (!nearby.length) return err('Keine Spuren in Reichweite.')
+    else game.note(p, 'Nächste Kreatur · ' + direction(p, nearby[0]))
   } else if (k === 'map') {
     const tile = Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40)
     const cache = localObjects(p, 50 + bonus)

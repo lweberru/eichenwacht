@@ -1,0 +1,82 @@
+import { spellKeys } from './shortcuts.js'
+import { herbs, master } from './arcana.js'
+import { rank } from './progression.js'
+import { dist, names, spells } from './world.js'
+export const atMaster = (state) =>
+  state.entities.some((o) => o.id === master && dist(state.me, o) <= 2.6)
+export const herbList = () =>
+  '<h3>Kräuter sammeln · E</h3>' +
+  Object.entries(herbs)
+    .map(
+      ([id, [name, color, region]]) =>
+        '<div class="flora"><i style="background:#' +
+        color.toString(16).padStart(6, '0') +
+        '"></i>' +
+        name +
+        '<span>' +
+        region +
+        '</span></div>',
+    )
+    .join('')
+export function spellBook(state, button) {
+  const p = state.me,
+    level = rank(p, 'magic'),
+    teacher = atMaster(state)
+  let html =
+    '<div class="loadout"><div class="options"><strong>Magie ' +
+    level +
+    ' / 100</strong><span>' +
+    p.book.length +
+    ' / ' +
+    Object.keys(spells).length +
+    ' gelernt</span></div>' +
+    (teacher
+      ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
+      : 'Zaubermeister Alrik steht südlich des Brunnens in Lichtfurt. Lerne bei ihm mit Gold oder einer passenden Schriftrolle.') +
+    '</div>'
+  const ordered = Object.entries(spells).sort((a, b) => a[1].level - b[1].level)
+  for (const known of [true, false]) {
+    const list = ordered.filter(([k]) => p.book.includes(k) === known)
+    if (list.length) html += '<h3>' + (known ? 'Deine Sprüche' : 'Bei Alrik lernen') + '</h3>'
+    for (const [k, v] of list) {
+      const trained = level >= v.level
+      const enough = trained && Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) && p.mp >= v.mana
+      const lesson = v.scroll
+        ? p.bag[v.scroll]
+          ? 'Schriftrolle im Gepäck'
+          : 'Schriftrolle · ' + v.source
+        : v.fee + ' Gold'
+      const study = trained && teacher && (v.scroll ? p.bag[v.scroll] : p.bag.gold >= v.fee)
+      html +=
+        '<div class="row"><span class="sigil ' +
+        k +
+        '">' +
+        v.symbol +
+        '</span><div><strong>' +
+        v.name +
+        '</strong> · ' +
+        v.mana +
+        ' MP<small class="' +
+        (trained ? 'sys' : 'gold') +
+        '">Magie ' +
+        v.level +
+        (known ? '' : ' · ' + lesson) +
+        '</small><small>' +
+        v.desc +
+        '</small><small>' +
+        Object.entries(v.cost)
+          .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
+          .join(' · ') +
+        '</small></div>' +
+        (known
+          ? button('Wirken' + spellKeys(p, k), 'cast', k, !enough)
+          : button('Lernen', 'learn', k, !study)) +
+        '</div>'
+    }
+  }
+  return (
+    html +
+    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Ohne Ziel triffst du das nächste angreifbare Monster.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
+    herbList()
+  )
+}

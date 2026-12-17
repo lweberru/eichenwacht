@@ -1,3 +1,4 @@
+import { mounts } from './mounts.js'
 import { fauna } from './bestiary.js'
 // The two underground maps occupy isolated coordinate ranges. All rectangles are
 // [centre x, centre z, half width, half depth] relative to the map origin.
@@ -100,7 +101,20 @@ export function sight(a, b) {
   return true
 }
 export const species = {
+  ...mounts,
   ...fauna,
+  dragon: {
+    name: 'Glutdrache',
+    hp: 360,
+    dmg: 24,
+    range: 7.5,
+    speed: 2.9,
+    delay: 2100,
+    magic: true,
+    height: 5.7,
+    voice: [45, 179, 3, 'sawtooth'],
+    drop: { ruby: 3, core: 1 },
+  },
   orc: { name: 'Orkkrieger', hp: 48, dmg: 7, speed: 2.85, delay: 1500 },
   orcChief: { name: 'Orkhäuptling', hp: 108, dmg: 13, speed: 2.55, delay: 1700 },
   fox: { name: 'Rotfuchs', hp: 20, dmg: 0, tame: true, food: 'fish', companion: 4 },

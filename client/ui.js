@@ -1,3 +1,12 @@
+import { editor, refreshBar } from './shortcuts.js'
+import { danger, frontier, camps } from './frontier.js'
+import { inventory, stables, gearName, properties, duration } from './loadout.js'
+import { spellBook, atMaster, herbList } from './grimoire.js'
+import { elixirs, herbs } from './arcana.js'
+import { gear, craftingQuantity } from './equipment.js'
+import { agilitySkills } from './progression.js'
+import { readSurvey } from './fog.js'
+import { burning, hour, darkness, chartFor } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
 import { swimming } from './land.js'
@@ -7,21 +16,9 @@ import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths, species } from './depths.js'
-import { weapons, attributes, groups, maxima, rank } from './progression.js'
-import { spells, weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
-import {
-  dist,
-  safe,
-  zone,
-  skills,
-  icons,
-  names,
-  recipes,
-  price,
-  label,
-  actions,
-  hints,
-} from './world.js'
+import { attributes, groups, maxima, rank } from './progression.js'
+import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
+import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   bow: 'M4 3C10 2 11 6 14 9L15 10C18 13 22 14 21 20M4 3L6 18L21 20M3 21L21 3M15 3H21V9M4 17L7 20',
@@ -49,6 +46,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  shortcuts: 'Schnelltasten',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
   quests: 'Auftragsbuch',
@@ -73,9 +71,15 @@ export const menus = {
 const picture = (i) =>
   'background-position:' + ((i % 4) * 100) / 3 + '% ' + (Math.floor(i / 4) * 100) / 3 + '%'
 const art = (k) =>
-  ['bow', 'arrow'].includes(k)
-    ? '<div class="art bow-art">' + icon(k) + '</div>'
-    : '<div class="art" style="' + picture(icons[k]) + '"></div>'
+  herbs[k] || elixirs[k] || k?.startsWith('scroll_')
+    ? '<div class="art item-symbol" style="color:' +
+      (herbs[k] ? '#' + herbs[k][1].toString(16) : elixirs[k] ? '#7edfd5' : '#eec37a') +
+      '">' +
+      (herbs[k] ? '❀' : elixirs[k] ? '⚗' : '✧') +
+      '</div>'
+    : ['bow', 'arrow'].includes(gear[k]?.base || k)
+      ? '<div class="art bow-art">' + icon(gear[k]?.base || k) + '</div>'
+      : '<div class="art" style="' + picture(icons[k]) + '"></div>'
 const row = (k, text, btn = '') =>
   '<div class="row">' + (k ? art(k) : '') + '<div>' + text + '</div>' + btn + '</div>'
 const button = (txt, op, item = '', disabled = false) =>
@@ -92,6 +96,8 @@ const money = (p) => row('gold', '<strong>' + (p.bag.gold || 0) + ' Gold</strong
 const tags = {
   bow: 'Für Fernangriffe mit Pfeilen',
   arrow: 'Munition für den Bogen',
+  torch: 'Sechs Minuten Licht bei Nacht und im Dungeon',
+  core: 'Für epische Ausrüstung aus dem Handwerk',
   shield: 'Pariert automatisch',
   mace: 'Schwere Nahkampfwaffe',
   rapier: 'Schnelle Nahkampfwaffe',
@@ -170,12 +176,13 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast) {
+export function setup(send, act, quality, sound, cast, quick) {
   let page = '',
     tab = 'shop',
     state,
     dialog,
     reply,
+    survey,
     stories = false,
     signature = '',
     shop = '',
@@ -189,25 +196,7 @@ export function setup(send, act, quality, sound, cast) {
   const bar = $('#bar'),
     menu = $('#menu')
   for (let i = 1; i <= 8; i++)
-    bar.insertAdjacentHTML(
-      'beforeend',
-      '<button class="action art" aria-label="' +
-        actions[i] +
-        '" data-act="' +
-        i +
-        '" style="' +
-        picture(i) +
-        '"><kbd>' +
-        i +
-        '</kbd>' +
-        (i === 1
-          ? '<span class="bow-art" hidden>' +
-            icon('bow') +
-            '</span><span id="ammo" class="count" hidden></span>'
-          : '') +
-        (i === 8 ? '<span class="count"></span>' : '') +
-        '</button>',
-    )
+    bar.insertAdjacentHTML('beforeend', '<button class="action art" data-act="' + i + '"></button>')
   for (const [k, v] of Object.entries(menus))
     if (k !== 'map')
       menu.insertAdjacentHTML(
@@ -250,7 +239,7 @@ export function setup(send, act, quality, sound, cast) {
         k = el.dataset.go,
         u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui'))
       tip.innerHTML = key
-        ? '<strong class="gold">' + actions[key] + '</strong><br>' + hints[key]
+        ? '<strong class="gold">' + el.getAttribute('aria-label') + '</strong><br>' + el.dataset.hint
         : titles[k] + ' · ' + menus[k]
       tip.style.display = 'block'
       let r = el.getBoundingClientRect()
@@ -292,7 +281,15 @@ export function setup(send, act, quality, sound, cast) {
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
     panel.className = page
-    $('#badge').innerHTML = icon(page === 'guidebook' ? 'skills' : page === 'dialogue' ? 'chat' : page)
+    $('#badge').innerHTML = icon(
+      page === 'shortcuts'
+        ? 'settings'
+        : page === 'guidebook'
+          ? 'skills'
+          : page === 'dialogue'
+            ? 'chat'
+            : page,
+    )
     $('h2').textContent = shop ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     render()
@@ -303,7 +300,8 @@ export function setup(send, act, quality, sound, cast) {
     if (!b) return
     const { act: key, go, op, item } = b.dataset
     if (key) {
-      act(+key)
+      if (bar.contains(b)) quick(+key)
+      else act(+key)
       return
     }
     if (go) {
@@ -314,6 +312,13 @@ export function setup(send, act, quality, sound, cast) {
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
     if (op === 'journey') {
       send({ op, series: item, step: Number(b.dataset.step), route: Number(b.dataset.route) })
+      return
+    }
+    if (op === 'magnify') {
+      const c = $('#big')
+      c.detail = !c.detail
+      c.cursor = null
+      b.textContent = c.detail ? 'Ganze Welt' : 'Umgebung vergrößern'
       return
     }
     if (op === 'dialogue') {
@@ -335,6 +340,7 @@ export function setup(send, act, quality, sound, cast) {
         send({ op, action, npc, id: item })
       return
     }
+    if (op === 'learn') return send({ op, spell: item })
     if (op === 'cast') {
       cast(item)
       return
@@ -394,6 +400,11 @@ export function setup(send, act, quality, sound, cast) {
     }
     send({ op, item })
   })
+  main.onchange = (e) => {
+    if (!e.target.dataset.bind) return
+    send({ op: 'bind', slot: +e.target.dataset.bind, item: e.target.value })
+    e.target.blur()
+  }
   main.oninput = (e) => {
     if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
   }
@@ -417,7 +428,14 @@ export function setup(send, act, quality, sound, cast) {
         : page === 'settings'
           ? [p.name, lite, audio, state.online]
           : page === 'map'
-            ? [town(p)?.name, depthAt(p)?.name, p.bag.rune, state.worldEvent?.id]
+            ? [
+                town(p)?.name,
+                depthAt(p)?.name,
+                p.bag.rune,
+                state.worldEvent?.id,
+                camps.map((c) => survey?.known(c.x, c.z)),
+                depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
+              ]
             : [
                 p.bag,
                 p.skills,
@@ -428,7 +446,16 @@ export function setup(send, act, quality, sound, cast) {
                 state.offers,
                 tab,
                 p.bounty,
+                p.quick,
+                p.book,
+                page === 'magic' && atMaster(state),
+                Object.keys(elixirs).map((k) => p[k] > state.now),
                 p.weapon,
+                p.equipment,
+                p.mount,
+                p.steeds,
+                p.litUntil,
+                p.torchLeft,
                 p.stats,
                 p.training,
                 state.rules.pvp,
@@ -440,84 +467,9 @@ export function setup(send, act, quality, sound, cast) {
     const pos = main.scrollTop
     let html = ''
     if (page === 'quests') html = journal(state, dialog, art, stories)
-    if (page === 'bag') {
-      html =
-        money(p) +
-        '<h3>Waffenwahl</h3><div class="modes">' +
-        Object.entries(weapons)
-          .map(([k, w]) =>
-            button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !p.bag[w.item]),
-          )
-          .join('') +
-        '</div><p class="equipped">Aktiv · ' +
-        weapons[p.weapon].name +
-        ' · ' +
-        weapons[p.weapon].range +
-        ' m' +
-        (p.weapon === 'archery' ? ' · ' + (p.bag.arrow || 0) + ' Pfeile' : '') +
-        '</p>' +
-        (p.weapon === 'archery'
-          ? '<p>' +
-            (p.bag.arrow
-              ? 'Klicke zum Schießen auf einen Gegner oder visiere ihn mit Umschalt + Klick an und drücke 1.'
-              : 'Keine Pfeile. Stelle unter C aus 1 Holz und 1 Eisenerz zehn Pfeile her oder kaufe sie am Markt.') +
-            '</p>'
-          : !p.bag.bow
-            ? '<p>Für den Fernkampf brauchst du einen Bogen und Pfeile. Beides gibt es am Markt und im Handwerk (C).</p>'
-            : '') +
-        '<h3>Im Gepäck</h3>'
-      for (const [k, n] of Object.entries(p.bag))
-        if (k !== 'gold') {
-          const equip =
-            k === 'sword' ? 'blade' : Object.keys(weapons).find((key) => weapons[key].item === k)
-          html += row(
-            k,
-            names[k] + ' × ' + n + '<small>' + (tags[k] || 'Rohstoff') + '</small>',
-            equip
-              ? p.weapon === equip
-                ? '<span class="sys">Angelegt</span>'
-                : button('Anlegen', 'weapon', equip)
-              : k === 'bandage'
-                ? button('Verbinden', 'bandage')
-                : k === 'potion'
-                  ? '<button data-act="8">Trinken</button>'
-                  : k === 'bread'
-                    ? button('Essen', 'eat')
-                    : k === 'shield' || k === 'armor'
-                      ? '<span class="sys">Angelegt</span>'
-                      : '',
-          )
-        }
-      html +=
-        '<h3>Ausrüstung</h3><p>Werkzeuge und eine einfache Klinge hast du immer dabei. Die Klinge verwendet automatisch dein bestes Schwert. Rüstung und Schild wirken, sobald du sie trägst. Beim Tod bleibt dein gesamtes Gepäck samt Gold zurück.</p><button data-go="craft">Zum Handwerk</button>'
-    }
-    if (page === 'magic') {
-      html =
-        '<p>Umschalt + Klick visiert eine Kreatur an. Ohne Ziel triffst du den nächsten Gegner. Andere Spieler musst du anklicken.</p>'
-      for (const [k, v] of Object.entries(spells)) {
-        const enough = Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) && p.mp >= v.mana
-        html +=
-          '<div class="row"><span class="sigil ' +
-          k +
-          '">' +
-          v.symbol +
-          '</span><div><strong>' +
-          v.name +
-          '</strong> · ' +
-          v.mana +
-          ' MP<small>' +
-          v.desc +
-          '</small><small>' +
-          Object.entries(v.cost)
-            .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
-            .join(' · ') +
-          '</small></div>' +
-          button('Wirken · ' + v.shortcut, 'cast', k, !enough) +
-          '</div>'
-      }
-      html +=
-        '<h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.<br>E · Sammle violettes Sternkraut.</p>'
-    }
+    if (page === 'bag') html = inventory(p, state.now, { money, button, row, tags })
+    if (page === 'magic') html = spellBook(state, button)
+    if (page === 'shortcuts') html = editor(p)
     if (page === 'skills') {
       html =
         '<div class="stats">' +
@@ -527,7 +479,7 @@ export function setup(send, act, quality, sound, cast) {
               '<div>' + n + '<b>' + p.stats[k] + '</b><small>' + p.training[k] + ' / 10</small></div>',
           )
           .join('') +
-        '</div><p>Je zehn Übungen steigern den zugehörigen Grundwert bis 100. Stärke erhöht Leben und Waffenschaden, Geschick die Ausdauer, Intelligenz Mana und Zauberschaden.</p>'
+        '</div><p>Je zehn Übungen steigern den zugehörigen Grundwert bis 100. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
       for (const [group, entries] of Object.entries(groups)) {
         html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of Object.entries(entries)) {
@@ -543,6 +495,7 @@ export function setup(send, act, quality, sound, cast) {
               desc +
               ' · ' +
               attributes[stat] +
+              (agilitySkills.includes(k) ? ' + Tempo' : '') +
               '</small>',
             action ? button(action, 'skill', k) : '',
           )
@@ -554,28 +507,42 @@ export function setup(send, act, quality, sound, cast) {
         ' Gold</h3><p>Außerhalb der Schutzzonen sind Kämpfe und Diebstahl zwischen Spielern möglich. Wer Unschuldige tötet oder stiehlt, bekommt ein Kopfgeld.</p>'
     }
     if (page === 'craft') {
-      html = '<p>Sammle Material und stelle unterwegs Ausrüstung und Vorräte her.</p>'
-      for (const [k, r] of Object.entries(recipes)) {
-        const enough = Object.entries(r.cost).every(([i, n]) => p.bag[i] >= n)
+      html =
+        '<p>Handwerker fertigen bessere Stücke ab Rang 10, 30 und 60. Wächterkerne findest du bei Kronenwächtern und manchmal bei starken Gegnern. Legendäre Ausrüstung hinterlassen nur Kronenwächter.</p>'
+      let quality = 0
+      for (const [k, r] of Object.entries(recipes).sort(
+        (a, b) => (a[1].level || 0) - (b[1].level || 0),
+      )) {
+        if (r.level && quality !== r.level) {
+          quality = r.level
+          html += '<h3>Ab Rang ' + quality + '</h3>'
+        }
+        const enough =
+          Object.entries(r.cost).every(([i, n]) => p.bag[i] >= n) && rank(p, r.skill) >= (r.level || 0)
         html += row(
           k,
           '<strong>' +
-            names[k] +
+            gearName(k) +
             ' × ' +
-            (r.qty || 1) *
-              (1 + (r.skill === 'smith' ? 0 : Math.min(3, Math.floor(rank(p, r.skill) / 10)))) +
+            craftingQuantity(p, r) +
             '</strong><small>' +
             Object.entries(r.cost)
               .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
               .join(' · ') +
             '</small><small>' +
-            tags[k] +
+            skills[r.skill] +
+            ' ' +
+            rank(p, r.skill) +
+            (r.level ? '/' + r.level : '') +
+            ' · ' +
+            (gear[k] ? properties(gear[k]) : elixirs[k]?.desc || tags[k]) +
             '</small>',
           button('Herstellen', 'craft', k, !enough),
         )
       }
       html +=
-        '<h3>Material finden</h3><p>Fälle Bäume mit 4, gewinne Erz an grauen Felsen mit 5 und angle am Fluss mit 6. Sammle violettes Sternkraut mit E.</p>'
+        '<h3>Material finden</h3><p>Fälle Bäume mit 4, gewinne Erz an grauen Felsen mit 5 und angle am Fluss mit 6. Sammle Pflanzen mit E.</p>' +
+        herbList()
     }
     if (page === 'guidebook') html = guide(tab, button)
     if (page === 'home') {
@@ -629,6 +596,7 @@ export function setup(send, act, quality, sound, cast) {
         '<button data-go="guidebook">Bestiarium · ' +
         Object.keys(species).length +
         ' Arten</button>' +
+        stables(p, button) +
         html
       html +=
         '<h3>Tiere · ' +
@@ -670,7 +638,7 @@ export function setup(send, act, quality, sound, cast) {
           html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
       if (tab === 'sell')
         for (const [k, n] of Object.entries(p.bag))
-          if (k !== 'gold')
+          if (k !== 'gold' && Object.hasOwn(price, k))
             html += row(
               k,
               names[k] + ' × ' + n,
@@ -699,7 +667,13 @@ export function setup(send, act, quality, sound, cast) {
         for (const o of offers)
           html += row(
             o.item,
-            names[o.item] + ' · ' + o.gold + ' Gold<small>' + o.name + '</small>',
+            gearName(o.item) +
+              (gear[o.item] ? '<small>' + properties(gear[o.item]) + '</small>' : '') +
+              ' · ' +
+              o.gold +
+              ' Gold<small>' +
+              o.name +
+              '</small>',
             button(o.owner === p.id ? 'Zurücknehmen' : 'Kaufen', 'take', o.id),
           )
       }
@@ -716,13 +690,19 @@ export function setup(send, act, quality, sound, cast) {
           '</h3><b id="event-target"></b><p>' +
           info.goal +
           ' ' +
-          (dungeon ? 'Verlasse den Dungeon im Süden.' : 'Folge den leuchtenden Ringen.') +
+          (dungeon
+            ? 'Verlasse den Dungeon im Süden.'
+            : 'Folge der Richtungsangabe. Ringe erscheinen im erkundeten Gebiet.') +
           '</p><small>' +
           (info.pack ? 'Lande einen Treffer' : 'Birg einen Splitter') +
           ' für den Bonus bei Erfolg · ' +
           info.gold +
           ' Gold und eine Reiserune.</small></div>'
       }
+      html +=
+        '<div class="options"><strong id="survey"></strong>' +
+        (!dungeon ? button('Umgebung vergrößern', 'magnify') : '') +
+        '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel (L).</p>'
       if (dungeon)
         html +=
           '<h3>' +
@@ -732,13 +712,35 @@ export function setup(send, act, quality, sound, cast) {
           '. Der Vorraum ist geschützt.</p>'
       else
         html +=
-          '<h3>Dungeons</h3>' +
+          '<h3>Dungeons · E am Portal</h3>' +
           depths
             .map(
               (d) =>
-                '<p><b>' + d.name + '</b> · ' + d.gate.x + ' / ' + d.gate.z + '<br>' + d.hint + '</p>',
+                '<p><b>' +
+                d.name +
+                '</b> · ' +
+                (survey?.known(d.gate.x, d.gate.z) ? 'Entdeckt' : 'Wegbeschreibung') +
+                '<br>' +
+                d.hint +
+                '<br>X ' +
+                d.gate.x +
+                ' / Z ' +
+                d.gate.z +
+                ' · <span class="gold" id="gate' +
+                d.x +
+                '"></span></p>',
             )
             .join('') +
+          '<h3>Gefahrenstufen</h3><p>Ab Lichtfurt · bis 85 m leicht, ab 85 m mittel, ab 210 m schwer, ab 300 m extrem. Städte bleiben geschützt. Überfälle und Verliese sind eigene Gefahren.</p>' +
+          '<h3>Orklager</h3>' +
+          camps
+            .map((c) =>
+              survey?.known(c.x, c.z)
+                ? '<p><b>' + c.name + '</b> · ' + frontier[c.level] + '<br>' + c.x + ' / ' + c.z + '</p>'
+                : '',
+            )
+            .join('') +
+          '<p>Kundschafter melden ein Lager in den Obstwiesen südöstlich von Lichtfurt. Weitere liegen in der nordöstlichen Steppe und im hohen Nordwesten.</p>' +
           '<h3>Städtereise</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune einsetzen. Vorrat · ' +
           (p.bag.rune || 0) +
           '</p><div class="modes">' +
@@ -779,15 +781,16 @@ export function setup(send, act, quality, sound, cast) {
         '<h3>Steuerung</h3>'
       if (document.body.classList.contains('touch'))
         html +=
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Leiste von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
         ['Maus', 'Klicken oder halten zum Laufen'],
         ['Mausrad', 'Kamera zoomen'],
         ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
         ['E', 'Interagieren oder plündern'],
-        ['1 – 8', 'Aktionsleiste'],
-        ['B', 'Zauberbuch · F, Q, R, G, Z'],
+        ['1 – 8 / 0', 'Aktionen / Schnelltasten belegen'],
+        ['B', 'Zauberbuch und Unterricht · Tasten am Spruch'],
+        ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
         ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
         ['J', 'Auftragsbuch'],
         ['H / M', 'Heim und Tiere, Weltkarte'],
@@ -796,7 +799,7 @@ export function setup(send, act, quality, sound, cast) {
       ])
         html += row('', text, '<strong>' + key + '</strong>')
       html +=
-        '<h3>Unterwegs</h3><p>Klicke ein Ziel an, um hinzugehen und zu interagieren. Klicke einen anderen Spieler an und nutze 1 oder 2 für einen Angriff oder T für Diebstahl. Außerhalb des Schutzkreises kann jeder deine Beute nehmen.</p><p>Deine Figuren sind mit deinem Konto verbunden. Die Verwaltung findest du bei der Figurenwahl. Der Server sichert die Welt alle fünf Sekunden.</p>'
+        '<h3>Unterwegs</h3><p>Klicke ein Ziel an, um hinzugehen und zu interagieren. Klicke einen anderen Spieler an und nutze die Leertaste für einen Angriff oder T für Diebstahl. Außerhalb des Schutzkreises kann jeder deine Beute nehmen.</p><p>Deine Figuren sind mit deinem Konto verbunden. Die Verwaltung findest du bei der Figurenwahl. Der Server sichert die Welt alle fünf Sekunden.</p>'
     }
     if (!state.rules.pvp) {
       html = html
@@ -806,16 +809,18 @@ export function setup(send, act, quality, sound, cast) {
         )
         .replace(/Klicke einen anderen Spieler.*?Diebstahl\./, '')
     }
+    if (['bag', 'magic', 'settings'].includes(page))
+      html = '<div class="options"><button data-go="shortcuts">Schnelltasten · 0</button></div>' + html
     main.innerHTML = html
     if (page === 'map') {
       const chart = $('#big')
       chart.onpointermove = (e) => {
         const r = chart.getBoundingClientRect(),
           d = depthAt(state.me),
-          span = d ? 68 : SIZE * 2 + 30
+          span = d ? 68 : chart.detail ? 132 : SIZE * 2 + 30
         chart.cursor = [
-          (d?.x || 0) + ((e.clientX - r.left) / r.width - 0.5) * span,
-          ((e.clientY - r.top) / r.height - 0.5) * span,
+          (chart.detail ? state.me.x : d?.x || 0) + ((e.clientX - r.left) / r.width - 0.5) * span,
+          (chart.detail ? state.me.z : 0) + ((e.clientY - r.top) / r.height - 0.5) * span,
         ].map(Math.round)
       }
       chart.onpointerleave = () => (chart.cursor = null)
@@ -825,22 +830,13 @@ export function setup(send, act, quality, sound, cast) {
   function update(data) {
     state = data
     const p = state.me
+    if (data.survey) survey = readSurvey(p, data.survey)
+    if (survey?.owner !== p.id || survey?.zone !== chartFor(p).zone) survey = null
     setText($('#name'), p.name)
     const total =
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
     setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))
-    const attack = weapons[p.weapon]
-    if (bar.children[0].dataset.weapon !== p.weapon) {
-      bar.children[0].dataset.weapon = p.weapon
-      bar.children[0].setAttribute('aria-label', attack.name)
-      bar.querySelector('.bow-art').hidden = p.weapon !== 'archery'
-      $('#ammo').hidden = p.weapon !== 'archery'
-      bar.children[0].style.cssText = picture(
-        { blade: 1, archery: 4, mace: 5, wrestle: 14, fencing: 1 }[p.weapon],
-      )
-      actions[1] = attack.name
-      hints[1] = 'Angriff · ' + attack.range + ' m · 5 Ausdauer'
-    }
+    refreshBar(bar, p, picture, icon)
     ;['hp', 'mp', 'sp'].forEach((k, i) => {
       const b = $('#plate').children[i + 1],
         n = Math.ceil(p[k]),
@@ -848,18 +844,17 @@ export function setup(send, act, quality, sound, cast) {
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
-    setText($('#bar [data-act="8"] .count'), p.bag.potion || 0)
-    if (p.weapon === 'archery') setText($('#ammo'), String(p.bag.arrow || 0))
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
-    const loc = zone(p)
-    if (loc + state.rules.pvp + safe(p) !== zoneName) {
-      zoneName = loc + state.rules.pvp + safe(p)
+    const loc = zone(p),
+      threat = frontier[danger(p)]
+    if (loc + threat + state.rules.pvp + safe(p) !== zoneName) {
+      zoneName = loc + threat + state.rules.pvp + safe(p)
       setText($('.location strong'), loc)
       $('#safe').className = safe(p) ? '' : 'danger'
       $('#safe').innerHTML = safe(p)
         ? icon('safe') + 'Schutzzone'
-        : icon('bad') + (depthAt(p) ? 'Dungeon · ' : 'Wildnis · ') + (state.rules.pvp ? 'PvP' : 'PvE')
+        : icon('bad') + (depthAt(p) ? 'Dungeon · ' : threat + ' · ') + (state.rules.pvp ? 'PvP' : 'PvE')
       if (!safe(p)) notice('Beim Tod verlierst du dein Gepäck.', 'bad')
     }
     if (
@@ -872,6 +867,19 @@ export function setup(send, act, quality, sound, cast) {
     setText(
       $('#climate'),
       (state.weather === 'cave' ? 'Unter Tage' : weatherNames[state.weather]) +
+        (depthAt(p)
+          ? ''
+          : darkness(state.now) > 0.7
+            ? ' · Nacht'
+            : darkness(state.now) > 0
+              ? ' · Dämmerung'
+              : '') +
+        (p.mount ? ' · ' + label[p.mount] : '') +
+        Object.keys(elixirs)
+          .filter((k) => p[k] > state.now)
+          .map((k) => ' · ' + names[k] + ' ' + Math.ceil((p[k] - state.now) / 1000) + ' s')
+          .join('') +
+        (burning(p, state.now) ? ' · Fackel ' + duration(p, state.now) : '') +
         (swimming(p) ? ' · Schwimmen ' + rank(p, 'swim') + (p.sp <= 0 ? ' · Erschöpft' : '') : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
         (p.hidden > state.now ? ' · Verborgen' : '') +
@@ -881,9 +889,14 @@ export function setup(send, act, quality, sound, cast) {
     if (performance.now() - lastMap > 130) {
       lastMap = performance.now()
       updateEvent(state)
-      map($('#mini'), state, false)
+      if ($('#fuel'))
+        setText($('#fuel'), p.torchLeft || burning(p, state.now) ? duration(p, state.now) : '')
+      map($('#mini'), state, false, survey)
       if (page === 'map') {
-        map($('#big'), state, true)
+        map($('#big'), state, true, survey)
+        setText($('#survey'), (survey?.percent || '0') + ' % erkundet')
+        for (const d of depths)
+          if ($('#gate' + d.x)) setText($('#gate' + d.x), direction(p, d.gate, false))
         const point = $('#big').cursor
         setText(
           $('#coords'),
@@ -894,10 +907,11 @@ export function setup(send, act, quality, sound, cast) {
             (point ? '　 Ziel · ' + point.join(' / ') : ''),
         )
       }
-      const date = new Date(state.now).toLocaleTimeString('de-DE', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
+      const hourNow = hour(state.now)
+      const date =
+        String(Math.floor(hourNow)).padStart(2, '0') +
+        ':' +
+        String(Math.floor((hourNow % 1) * 60)).padStart(2, '0')
       if ($('#clock').textContent !== date) $('#clock').innerHTML = icon('sun') + date
     }
   }
@@ -912,16 +926,18 @@ export function setup(send, act, quality, sound, cast) {
     },
   }
 }
-function map(c, s, full) {
+function map(c, s, full, survey) {
+  const detail = full && c.detail
   const g = c.getContext('2d'),
     w = c.width,
     h = w / 2,
     depth = depthAt(s.me),
-    k = full ? w / (depth ? 68 : SIZE * 2 + 30) : w / 53,
+    k = full ? w / (depth ? 68 : detail ? 132 : SIZE * 2 + 30) : w / 53,
     p = s.me
-  const X = (x) => h + k * (x - (full ? depth?.x || 0 : p.x)),
-    Z = (z) => h + k * (z - (full ? 0 : p.z))
+  const X = (x) => h + k * (x - (full && !detail ? depth?.x || 0 : p.x)),
+    Z = (z) => h + k * (z - (full && !detail ? 0 : p.z))
   function disk(x, z, r, color, outline = false) {
+    if (!survey?.known(x, z)) return
     g.beginPath()
     g.arc(X(x), Z(z), r, 0, Math.PI * 2)
     g.fillStyle = color
@@ -942,7 +958,7 @@ function map(c, s, full) {
     for (const o of localObjects(p, 65))
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
     disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true)
-  } else if (full && c.background) g.drawImage(c.background, 0, 0)
+  } else if (full && !detail && c.background) g.drawImage(c.background, 0, 0)
   else {
     const done = surface(g, X, Z, k)
     if (!full)
@@ -960,7 +976,7 @@ function map(c, s, full) {
       g.stroke()
     }
 
-    if (full && done) {
+    if (full && done && !detail) {
       c.background = document.createElement('canvas')
       c.background.width = c.background.height = w
       c.background.getContext('2d').drawImage(c, 0, 0)
@@ -982,6 +998,7 @@ function map(c, s, full) {
     g.textAlign = 'center'
     g.lineJoin = 'round'
     function title(x, z, text, font, color) {
+      if (!survey?.known(x, z)) return
       g.font = font
       g.strokeStyle = '#191e1fd6'
       g.lineWidth = 5
@@ -1004,7 +1021,10 @@ function map(c, s, full) {
     ]) {
       title(x, z, name, 'italic 18px Georgia,serif', '#fff7db')
     }
+    if (detail)
+      for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499')
     for (const t of towns) {
+      if (!survey?.known(t.x, t.z)) continue
       const x = X(t.x),
         y = Z(t.z)
       g.fillStyle = '#332426'
@@ -1033,6 +1053,11 @@ function map(c, s, full) {
     }
   }
   if (!depth)
+    for (const camp of camps)
+      if (survey?.known(camp.x, camp.z)) {
+        disk(camp.x, camp.z, 10, '#ed774c', true)
+      }
+  if (!depth)
     for (const n of patrons) {
       const o = s.entities.find((o) => o.id === n.id) || n
       disk(o.x, o.z, full ? 8 : 11, '#ffd267', true)
@@ -1040,6 +1065,7 @@ function map(c, s, full) {
         disk(n.site.x, n.site.z, full ? 9 : 12, '#72ffda', true)
     }
   for (const point of waypoints(p)) {
+    if (!survey?.known(point.x, point.z)) continue
     const size = full ? 17 : 15
     g.save()
     g.translate(X(point.x), Z(point.z))
@@ -1059,6 +1085,7 @@ function map(c, s, full) {
     const points = full && !star ? e.points.slice(0, 1) : e.points
     g.save()
     for (const o of points) {
+      if (!survey?.known(o.x, o.z)) continue
       disk(o.x, o.z, size, star ? '#194570' : '#892d27', true)
       g.strokeStyle = star ? '#81fffc' : '#ffb074'
       g.lineWidth = 4
@@ -1072,6 +1099,11 @@ function map(c, s, full) {
       g.fillText(star ? '✦' : '!', X(o.x), Z(o.z) + 1)
     }
     g.restore()
+  }
+  if (survey) survey.paint(g, X, Z, k)
+  else {
+    g.fillStyle = '#192837'
+    g.fillRect(0, 0, w, w)
   }
   g.save()
   g.translate(X(p.x), Z(p.z))

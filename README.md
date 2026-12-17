@@ -23,7 +23,11 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
 6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
+7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
+
 ## Steuerung
+
+Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschalt ⇧** gedrückt. Das erhöht die Geschwindigkeit zu Fuß um 56 %, im Sattel um 32 %, bis die Ausdauer knapp wird. Im Wasser zählt die Fertigkeit Schwimmen.
 
 | Eingabe | Aktion |
 | --- | --- |
@@ -32,6 +36,9 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
 | 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
+| X, Y, N, U, P | Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
+| 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
+| L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
 | 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
 | 7, 8 | Tier zähmen, Heiltrank trinken |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
@@ -44,34 +51,80 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Mit zwei Fingern auf der Spielfläche zoomst du. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
-Die acht Aktionen unten sind Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
 ![Steuerung auf dem Tablet im Querformat](docs/Tablet.jpg)
 
+## Schnelltasten und Ausrüstung
+
+**0** oder **I, B oder O → Schnelltasten** öffnet acht Auswahllisten. Änderungen speichert der Server für die jeweilige Figur. Wähle zum Beispiel auf **5** deinen Bogen, auf **6** dein Schwert und auf **3** Kettenblitz. Eine Waffentaste wechselt die Ausrüstung. **Angriff** oder die **Leertaste** feuert oder schlägt zu. Ein Spruch wirkt sofort auf dein Ziel, sofern Reichweite, Rang, Mana und Zutaten ausreichen. Geht die Waffe verloren, bleibt ihr Platz gesperrt, bis du wieder ein passendes Stück hast. „Standard wiederherstellen“ setzt die Leiste zurück.
+
+![Schnelltasten einer fortgeschrittenen Figur im Orklager](docs/Schnelltasten.jpg)
+
+Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 30 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
+
+Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst oder Bogenbau. Epische Rezepte verbrauchen zwei Wächterkerne. Nur ein besiegter Kronenwächter kann ein legendäres Stück hinterlassen, mit 5 % Chance.
+
+## Bei Alrik zaubern lernen
+
+Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
+
+Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
+
+Sammle farbige Pflanzen mit **E**. Die zehn Kräuter wachsen je nach Region, etwa Totenmoos im Moor oder Frostlilien im Schnee. Unter **C** findest du die Zutaten der acht Tränke. Trinke sie unter **I**. Lebenspunkte, Mana und Ausdauer steigen sofort. Windtrank, Steinhaut, Bärenkraft, Lebensquell und Sternenelixier wirken je nach Alchemie 45–90 Sekunden. Die Restzeit steht oben im Spiel.
+
 ## Tiere und Monster
 
-Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 27 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für die sieben zähmbaren Arten. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
+Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 31 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für sieben Begleiter und drei Reittiere. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
 
 ![Bestiarium mit den 16 neuen Arten im Hochformat](docs/Bestiarium.jpg)
 
+### Reittiere
+
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran und drücke **7**. Unter **H → Reittiere** kannst du ein Pferd auswählen und anschließend mit **V** auf- und absteigen. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+
+| Pferd | Gebiet | Tierzähmung | Reiten | Futter |
+| --- | --- | --- | --- | --- |
+| Auenschecke | Obstwiesen | 10 | 0 | 6 Sternkraut |
+| Steppenfalbe | Steppe | 30 | 15 | 5 Brot |
+| Frostschimmel | Schneefelder | 55 | 35 | 2 Feuerherzen |
+
+## Gefahrenstufen und Orklager
+
+Lichtfurt ist geschützt. Außerhalb der Stadt sind reguläre Gegner bis 85 m vom Startpunkt leicht. Ab **85 m** ist die Gefahr mittel, ab **210 m** schwer, ab **300 m** extrem. Der Ortsname zeigt die aktuelle Stufe. Die Werte eines Monsters richten sich nach seinem Spawnpunkt. Ein Waldwolf hat in diesen Gebieten der Reihe nach 31, 56, 74 oder 95 Lebenspunkte. Gefährlichere Gegner aus der Umgebung verfolgen dich nicht in das Startgebiet. Dungeons und Weltereignisse haben eigene Gegnerstärken.
+
+| Lager | X / Z | Gefahr | Standardbesatzung |
+| --- | --- | --- | --- |
+| Dornenwacht | 56 / 150 | Mittel | Häuptling und drei Krieger |
+| Aschenzähne | 214 / −156 | Schwer | Häuptling und vier Krieger |
+| Frostbrecher | −164 / −284 | Extrem | Häuptling und fünf Krieger |
+
+Die Palisaden sind am südlichen Tor offen. Halte zwischen Haupthütte und Wachturm nach der Truhe Ausschau. Nimm einen Dietrich mit. Nach dem Erkunden erscheint das Lager auf der Karte.
+
+![Kettenblitz trifft mehrere Gegner in der Dornenwacht](docs/Dornenwacht.jpg)
+
 ## Weltereignisse
 
-Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf der Weltkarte markiert ein leuchtender Ring die Gruppe. Die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
+Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
 
 - **Orkbande**. Besiegt den Häuptling und drei Krieger. Die Gruppe folgt einer Landstraße, verfolgt Angreifer und kehrt danach auf ihre Route zurück.
+- **Drachenüberfall** bringt einen Glutdrachen mit Feuerangriff und zwei Eiswyvern. Besiegt alle drei für 145 Gold und eine Reiserune pro beteiligter Figur.
+- **Der eisige Marsch** bringt zwei Eisengolems und drei Frostflatterer. Bei Erfolg erhält jede beteiligte Figur 95 Gold und eine Reiserune.
 - **Geisterzug**. Zwei Nebelgeister mit Fernangriffen und zwei Knochenknechte ziehen gemeinsam durchs Land.
 - **Sternenregen**. Folge den sechs Markierungen und sammle die schwebenden Kristalle mit **E** ein. Jeder Fund bringt zwei Mondsplitter.
 
-Du kannst direkt mitmachen. Ein Treffer gegen einen markierten Gegner oder ein geborgener Kristall genügt. Erreicht ihr das gemeinsame Ziel in zehn Minuten, erhält jede beteiligte Figur einmal eine Reiserune und je nach [Ereignis](HANDBUCH.md#weltereignisse) 35 bis 60 Gold. Auch Beiträge vor dem Ausloggen zählen. Bei Ablauf oder Abbruch bleibt schon erhaltene Beute im Gepäck. Der Abschlussbonus entfällt.
+Du kannst direkt mitmachen. Ein Treffer gegen einen markierten Gegner oder ein geborgener Kristall genügt. Erreicht ihr das gemeinsame Ziel in zehn Minuten, erhält jede beteiligte Figur einmal eine Reiserune und je nach [Ereignis](HANDBUCH.md#weltereignisse) 35 bis 145 Gold. Auch Beiträge vor dem Ausloggen zählen. Bei Ablauf oder Abbruch bleibt schon erhaltene Beute im Gepäck. Der Abschlussbonus entfällt.
 
 Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betreten einer neuen Welt. Danach vergehen jeweils 8–15 Minuten bis zum nächsten Ereignis. Ein fälliger Start wartet bei leerer Welt auf Spieler. Die Automatik wiederholt den letzten Typ nicht direkt. Laufende Ereignisse behalten ihre ursprüngliche Frist bei einem Serverneustart.
+
+![Drachenüberfall auf einer Handelsstraße](docs/Drachenueberfall.jpg)
 
 ![Spielerin mit Bogen und umherziehender Orkbande in den Honigauen](docs/Orkbande.jpg)
 
 ## Mit dem Bogen kämpfen
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
-2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl an Taste 1 zeigen die aktive Waffe.
+2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
 3. Klicke auf einen Gegner. Die Figur nähert sich bei Bedarf bis auf Schussweite und schießt einmal. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Jeder Schuss kostet einen Pfeil und fünf Ausdauer. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
 
 ## Flüsse und Seen durchschwimmen
@@ -88,20 +141,20 @@ In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest 
 
 - Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
 - Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
-- Die 15 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Die 16 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
 - Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
 
 ![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
 
 ### Was eine Person behält
 
-Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Person im Spielstand. Beim nächsten Senden erhält der KI-Dienst diesen Ausschnitt, deine neue Nachricht, die Rolle, das Wetter, ein aktives Weltereignis sowie den Stand deiner Aufträge bei dieser Person und deiner Auftragsreihen. Kontodaten, Figurenname, Position und Weltchat werden dabei nicht automatisch mitgeschickt. Gib keine persönlichen Daten ein. Andere Spielende sehen das Gespräch nicht im Weltchat.
+Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Person im Spielstand. Beim nächsten Senden erhält der KI-Dienst diesen Ausschnitt, deine neue Nachricht, die Rolle, das Wetter, ein aktives Weltereignis sowie den Stand deiner Aufträge bei dieser Person und deiner Auftragsreihen. Bei Alrik erhält der Dienst zusätzlich deinen Magierang und die Namen der bekannten Sprüche. Kontodaten, Figurenname, Position und Weltchat werden dabei nicht automatisch mitgeschickt. Gib keine persönlichen Daten ein. Andere Spielende sehen das Gespräch nicht im Weltchat.
 
 **Verlauf löschen** entfernt diese Erinnerung aus der laufenden Welt und verwirft eine noch ausstehende Antwort. Frühere Sicherungen und bereits an den Modelldienst übermittelte Inhalte können davon unberührt bleiben.
 
 ## Aufträge in den fünf Städten
 
-In jeder Stadt gehen zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
+In Lichtfurt gehen drei, in den übrigen Städten je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
 
 1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
 2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.
@@ -119,7 +172,7 @@ Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du
 
 Die Zeile **Übergabe** benennt die nächste Person. Die Wahl nach Kapitel eins bleibt für diese Figur bestehen. Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
 
-Auf den Karten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
+In erkundeten Gebieten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
 
 ![Kapitelübersicht im Auftragsbuch](docs/Auftragsreihen.jpg)
 
@@ -131,20 +184,24 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 
 ## Die neue Landschaft erkunden
 
-Öffne **M** für die Übersicht. Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
+Öffne **M** für die Übersicht und wähle „Umgebung vergrößern“ für eine Nahansicht. Die Karte und die kleine Karte am Bildrand zeigen nur erkundete Flächen. Jede Figur deckt die Oberfläche und beide Dungeons getrennt auf. Die Entdeckungen bleiben nach dem Abmelden erhalten. Die Wegbeschreibung zu den Portalen und Meldungen zu Weltereignissen helfen auch im Nebel.
+
+Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
+
+Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
 - Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Zum Angeln reicht ein freies Ufer und die Taste **6**.
 - **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Das Boot ist eine Kulisse.
 - **Frostwacht** liegt zwischen Blausee und Weißgrat. Die Wege führen durch verschneite Nadelwälder und zwischen Felsformationen hindurch.
 - Von **Goldhain** geht es an Getreidefeldern entlang zum Spiegelsee. Im Westen warten das Irrlichtermoor, der Moorturm und die Rabenklamm bei **Falkenfels**.
 
-![Weltkarte mit Städten, Ruinen, Wegen, Gewässern und Reiseoptionen](docs/Weltkarte.jpg)
+![Kartenansicht mit Erkundungsnebel und Wegen zu den Dungeons](docs/Erkundung.jpg)
 
 ## Reisen und Überleben
 
 - **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
 - **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
-- **Orientierung**. Im Dungeon zeigt **M** den Grundriss, die verschlossenen Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
+- **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
 - **Tod**. Dein gesamter Rucksack einschließlich Gold bleibt zehn Minuten am Todesort und ist für alle zugänglich. Du erwachst in Lichtfurt. Hauslager, Fertigkeiten, Haustiere und eingestellte Angebote bleiben erhalten. Monsterbeute verschwindet nach drei Minuten.
 - **Wohnsitz und Handel**. Stelle aus acht Holz und zwei Erz einen Bausatz her. Suche außerhalb der Stadt eine Lichtung. Mit **H** errichtest du dein Haus 4,3 Meter nördlich deiner Figur. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
@@ -176,7 +233,7 @@ Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Wel
 
 ### Weltereignisse verwalten
 
-Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der drei Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
+Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der fünf Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
 
 ### Spawnpunkte bearbeiten
 
@@ -214,6 +271,10 @@ Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig l
 ```sh
 PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
 ```
+
+### Spielstand ab 0.9
+
+Der erste Start ergänzt bei Standardwelten einmalig bis zu zehn Pferde und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
 
 ### Neue Arten ab 0.7
 
