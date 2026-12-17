@@ -128,7 +128,7 @@ export function wardrobe(p, button, row) {
   })
   return (
     html +
-    '<h3>Schneidereien · E</h3>' +
+    '<h3>Schneidereien</h3>' +
     tailors
       .map((o) => '<p>' + o.title + ' · ' + town(o).name + ' (' + o.x + ' / ' + o.z + ')</p>')
       .join('')

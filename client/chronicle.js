@@ -83,11 +83,11 @@ export function chroniclePanel(p, id, button) {
         )
         .join(' ')
     } else if (site)
-      html += '<p>Gehe bis an das Bauwerk und nutze E oder öffne dieses Kapitel erneut.</p>'
+      html += '<p>Gehe bis an das Bauwerk und wähle „Untersuchen“ oder öffne dieses Kapitel erneut.</p>'
     html += '</article>'
   }
   if (p.room?.royal) html += button('Zum Schlosshof', 'exit')
-  html += ' <button data-go="quests">Auftragsbuch · J</button>'
+  html += ' <button data-go="quests">Auftragsbuch<span class="key-hint"> · J</span></button>'
   for (let n = i - 1; n >= 0; n--)
     html +=
       '<details><summary>✓ ' + chapters[n].title + '</summary><p>' + chapters[n].line + '</p></details>'

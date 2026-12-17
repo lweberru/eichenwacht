@@ -6,6 +6,7 @@ import { residence } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
 import { exercises } from './progression.js'
+import { actionIcons, actionMenu } from './actions.js'
 import { partyKey, partyPanel } from './cooperation.js'
 import { speech } from './speech.js'
 import { activated } from './labyrinth.js'
@@ -33,6 +34,7 @@ import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from '.
 import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
+  ...actionIcons,
   wardrobe: 'M4 5 9 2Q12 8 15 2L20 5 23 10 18 12V22H6V12L1 10Z',
   team: 'M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4',
   ranking: 'M6 3H18V9Q18 15 12 15T6 9Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V20M7 21H17',
@@ -72,6 +74,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  actions: 'Aktionen',
   wardrobe: 'Garderobe',
   chronicle: 'Die achte Glocke',
   team: 'Team',
@@ -136,7 +139,7 @@ const tags = {
   rapier: 'Schnelle Nahkampfwaffe',
   lockpick: 'Öffnet eine verschlossene Truhe',
   bandage: 'Versorgt Wunden',
-  rune: 'Reise zwischen Städten über M',
+  rune: 'Reise zwischen Städten über die Weltkarte',
   resin: 'Zauberzutat aus Holz',
   dew: 'Zauberzutat vom Angeln',
   shard: 'Zauberzutat aus Eisenadern',
@@ -277,6 +280,12 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           '</kbd></button>',
       )
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
+  $('#actions').innerHTML = icon('actions') + 'Aktionen'
+  function chat() {
+    $('#chat').classList.remove('folded')
+    $('#channels button').click()
+    $('#line').focus()
+  }
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
     e.preventDefault()
@@ -372,6 +381,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (main.contains(b) && page === 'actions' && (key || b.dataset.direct)) {
+      open('')
+      if (b.dataset.direct === 'chat') return chat()
+      if (b.dataset.direct) return send({ op: b.dataset.direct })
+    }
     if (key) {
       if (bar.contains(b)) quick(+key)
       else act(+key)
@@ -577,6 +591,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                     p.mount,
                     p.steeds,
                     p.litUntil,
+                    page === 'actions' && burning(p, state.now),
                     p.torchLeft,
                     p.stats,
                     p.training,
@@ -588,6 +603,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     signature = sig
     const pos = main.scrollTop
     let html = ''
+    if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
     if (page === 'ranking') html = leaderboard(board, p)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button)
@@ -600,7 +616,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
         attackDetails(p) +
         inventory(p, state.now, { money, button, row, tags })
-    if (page === 'magic') html = spellBook(state, button)
+    if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'))
     if (page === 'shortcuts') html = editor(p)
     if (page === 'skills') {
       html =
@@ -677,7 +693,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         )
       }
       html +=
-        '<h3>Material finden</h3><p>Fälle Bäume mit 4, gewinne Erz an grauen Felsen mit 5 und angle am Fluss mit 6. Sammle Pflanzen mit E.</p>' +
+        '<h3>Material finden</h3><p>Wähle am Baum die Axt, an grauen Felsen die Spitzhacke und am Ufer die Angel. Wähle eine Pflanze, um sie zu sammeln.</p>' +
         herbList()
     }
     if (page === 'guidebook') html = guide(tab, button)
@@ -710,7 +726,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       html +=
         '<h3>Tiere · ' +
         p.pets.length +
-        ' / 6</h3><p>Mit 7 zähmst du Tiere. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst.</p>'
+        ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst.</p>'
       p.pets.forEach((v, i) => {
         html += row(
           '',
@@ -838,11 +854,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       html +=
         '<div class="options"><strong id="survey"></strong>' +
         (!dungeon ? button('Umgebung vergrößern', 'magnify') : '') +
-        '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel (L).</p>'
+        '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel aus dem Rucksack.</p>'
       if (dungeon) html += dungeonGuide(p, dungeon)
       else
         html +=
-          '<h3>Dungeons · E am Portal</h3>' +
+          '<h3>Dungeons · Portal benutzen</h3>' +
           depths
             .map(
               (d) =>
@@ -923,31 +939,42 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         sound.status() +
         '</p>' +
         '<h3>Steuerung</h3>'
-      if (document.body.classList.contains('touch'))
+      if (document.body.classList.contains('touch')) {
         html +=
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Außerhalb des Kampfes zeigt die große Angriffstaste passende Aktionen in der Nähe. Bei Holz und Erz wiederholt tippen, bis der Zähler voll ist. Halte den Steuerknüppel und tippe gleichzeitig auf Angriff, Zauber oder die Karte. Horizontal wischen dreht Sicht und Laufrichtung, vertikal wischen neigt die Kamera. Oben auf der Minikarte ist vor dir. Ein Tipp auf freien Boden bewegt dich nicht. Tippe auf Personen und Objekte in Reichweite, um mit ihnen zu interagieren. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
-      for (const [key, text] of [
-        ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
-        ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
-        ['Rechts ziehen', 'Kamera drehen und neigen'],
-        ['9 / F2', 'Team und Rangliste'],
-        ['O', 'Rasten, Kamera und Sprachausgabe'],
-        ['F4', 'Augenhöhe oder Außenansicht'],
-        ['Mausrad', 'Kamera zoomen'],
-        ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
-        ['E', 'Interagieren oder plündern'],
-        ['1 – 8 / 0', 'Aktionen / Schnelltasten belegen'],
-        ['B', 'Zauberstab anlegen, Zauberbuch und Unterricht'],
-        ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
-        ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
-        ['J', 'Auftragsbuch'],
-        ['H / M', 'Heim und Tiere, Weltkarte'],
-        ['Enter', 'Weltchat'],
-        ['Esc', 'Fenster schließen, Ziel lösen'],
-      ])
-        html += row('', text, '<strong>' + key + '</strong>')
+          '<button data-go="actions">Alle Aktionen</button>' +
+          '<p>Tippe auf eine Figur oder ihren Namen, um sie ins Team einzuladen. Über Team findest du auch Personen in der Nähe. Einladungen beantwortest du direkt im Spiel.</p>' +
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Zwei Finger zoomen. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
+          '<p>Tippe auf ein Objekt in Reichweite oder auf die große Taste unten rechts. Für Holz und Erz wiederholt tippen. Unter Aktionen findest du Fackel, Reittier, Heiltrank und weitere Befehle unabhängig von deiner Leiste. Über Schnelltasten belegst du die acht Felder neu.</p>' +
+          '<p>Halte ein Ziel zum Anvisieren gedrückt. „Ziel“ wechselt den Gegner, „Stopp“ löst das Ziel und hält dich an. Im Zauberbuch wählst du einen Spruch oder „Gelände“. Das × bricht die Auswahl ab.</p>' +
+          (state.rules.pvp
+            ? '<p>Für Angriff und Diebstahl wählst du eine fremde Figur außerhalb der Schutzzone und dann „PvP“.</p>'
+            : '')
+      } else {
+        for (const [key, text] of [
+          ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
+          ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
+          ['Rechts ziehen', 'Kamera drehen und neigen'],
+          ['9 / F2', 'Team und Rangliste'],
+          ['O', 'Rasten, Kamera und Sprachausgabe'],
+          ['F4', 'Augenhöhe oder Außenansicht'],
+          ['Mausrad', 'Kamera zoomen'],
+          ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
+          ['E', 'Interagieren oder plündern'],
+          ['1 – 8 / 0', 'Aktionen / Schnelltasten belegen'],
+          ['B', 'Zauberstab anlegen, Zauberbuch und Unterricht'],
+          ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
+          ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
+          ['J', 'Auftragsbuch'],
+          ['H / M', 'Heim und Tiere, Weltkarte'],
+          ['Enter', 'Weltchat'],
+          ['Esc', 'Fenster schließen, Ziel lösen'],
+        ])
+          html += row('', text, '<strong>' + key + '</strong>')
+        html +=
+          '<h3>Unterwegs</h3><p>Klicke ein Ziel an, um hinzugehen und zu interagieren. Klicke einen anderen Spieler an und nutze die Leertaste für einen Angriff oder T für Diebstahl. Außerhalb des Schutzkreises kann jeder deine Beute nehmen.</p>'
+      }
       html +=
-        '<h3>Unterwegs</h3><p>Klicke ein Ziel an, um hinzugehen und zu interagieren. Klicke einen anderen Spieler an und nutze die Leertaste für einen Angriff oder T für Diebstahl. Außerhalb des Schutzkreises kann jeder deine Beute nehmen.</p><p>Deine Figuren sind mit deinem Konto verbunden. Die Verwaltung findest du bei der Figurenwahl. Der Server sichert die Welt alle fünf Sekunden.</p>'
+        '<p>Deine Figuren sind mit deinem Konto verbunden. Die Verwaltung findest du bei der Figurenwahl. Der Server sichert die Welt alle fünf Sekunden.</p>'
     }
     if (!state.rules.pvp) {
       html = html
@@ -959,16 +986,20 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     }
     if (['team', 'skills', 'settings'].includes(page))
       html =
-        '<div class="options"><button data-go="ranking">Rangliste · F2</button><button data-go="' +
+        '<div class="options"><button data-go="ranking">Rangliste<span class="key-hint"> · F2</span></button><button data-go="' +
         (page === 'team' ? 'settings' : 'team') +
         '">' +
-        (page === 'team' ? 'Lager & Einstellungen' : 'Team · 9') +
+        (page === 'team' ? 'Lager & Einstellungen' : 'Team<span class="key-hint"> · 9</span>') +
         '</button>' +
-        (page === 'settings' ? '<button data-go="shortcuts">Schnelltasten · 0</button>' : '') +
+        (page === 'settings'
+          ? '<button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button>'
+          : '') +
         '</div>' +
         html
     if (['bag', 'magic'].includes(page))
-      html = '<div class="options"><button data-go="shortcuts">Schnelltasten · 0</button></div>' + html
+      html =
+        '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
+        html
     main.innerHTML = html
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
@@ -1053,7 +1084,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         : icon('bad') +
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
-      if (!safe(p)) notice('Ohne Schlaf bleibst du in der Welt. Lager über O oder dein Porträt.', 'bad')
+      if (!safe(p)) notice('Ohne Schlaf bleibst du in der Welt. Lager über dein Porträt.', 'bad')
     }
     if (
       page === 'market' &&
@@ -1138,6 +1169,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     conversation,
     showBook,
     update,
+    chat,
     get page() {
       return page
     },

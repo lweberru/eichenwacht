@@ -414,7 +414,7 @@ export class Game {
         'resetKeys',
       ].includes(m.op)
     )
-      return err('Im Haus ruht der Kampf. Mit H verlässt du das Haus.')
+      return err('Im Haus ruht der Kampf. Wähle „Ins Freie“, um es zu verlassen.')
     if (m.op === 'dialogue') {
       this.dialogue
         .handle(s, m)
@@ -494,16 +494,16 @@ export class Game {
         return this.note(p, 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.')
       }
       if (swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
-      if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle unter C neue Fackeln her.')
+      if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle im Handwerk neue Fackeln her.')
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
-      return this.note(p, 'Fackel entzündet · L zum Löschen')
+      return this.note(p, 'Fackel entzündet · Zum Löschen im Rucksack die Fackel wählen.')
     }
     if (m.op === 'ride') {
       const id = m.item || p.favorite || p.steeds[0]
       if (p.mount && (!m.item || id === p.mount)) {
         p.mount = null
-        return this.note(p, 'Abgestiegen. Mit V wieder aufsteigen.')
+        return this.note(p, 'Abgestiegen. Dein Reittier findest du unter Heim & Tiere.')
       }
       if (!p.steeds.includes(id) || !mounts[id])
         return err('Zähme zuerst ein Reittier. Hinweise unter Heim & Tiere.')
@@ -514,7 +514,7 @@ export class Game {
       p.mount = p.favorite = id
       p.hidden = 0
       this.cry({ type: id, x: p.x, z: p.z }, 'idle')
-      return this.note(p, 'Im Sattel · ' + label[id] + ' · V zum Absteigen')
+      return this.note(p, 'Im Sattel · ' + label[id])
     }
     if (m.op === 'skill') return ability(this, s, m.skill, pay)
     if (m.op === 'bandage') {
@@ -887,7 +887,7 @@ export class Game {
         o.returnAt = now + o.seconds * 1000
         train(p, 'tame')
         this.event(p, 'heal', o)
-        return this.note(p, horse.name + ' gezähmt! Aufsteigen unter H · Reittiere.')
+        return this.note(p, horse.name + ' gezähmt! Aufsteigen unter Heim & Tiere.')
       }
       if (p.pets.length >= 6) return err('Dein Stall ist voll.')
       if (species[o.type].dmg && o.hp > o.max * (0.5 + rank(p, 'tame') * 0.004))
@@ -928,7 +928,7 @@ export class Game {
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
-    if (p.weapon !== 'magic') return err('Lege zuerst deinen Zauberstab an. Öffne das Zauberbuch mit B.')
+    if (p.weapon !== 'magic') return err('Lege zuerst im Zauberbuch deinen Zauberstab an.')
     const spell = spells[key]
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
@@ -963,7 +963,7 @@ export class Game {
     }
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
-    if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch mit B.')
+    if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     p.mp -= spell.mana
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
@@ -1302,7 +1302,7 @@ export class Game {
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
-    for (const { p: q, pet } of this.online.values()) {
+    for (const { p: q, pet, away, invite } of this.online.values()) {
       if (q.death || !near(q)) continue
       entities.push({
         id: q.id,
@@ -1310,7 +1310,10 @@ export class Game {
         z: q.z,
         a: q.a,
         type: 'player',
-        away: !!this.online.get(q.id)?.away,
+        away: !!away,
+        grouped: q.team ? true : undefined,
+        invited:
+          invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         swimming: swimming(q, this.elements.ice),
         name: q.name,
         honor: q.honor,

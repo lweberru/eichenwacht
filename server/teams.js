@@ -43,6 +43,9 @@ export class Teams {
     const announce = (text) => this.members(p).forEach((q) => g.note(q, text))
     if (action === 'returnPack') return this.handOff(p, id)
     if (action === 'decline') {
+      if (!s.invite || (id && s.invite.id !== id)) return
+      const sender = g.online.get(s.invite.owner)
+      if (sender) g.note(sender.p, p.name + ' hat die Einladung abgelehnt.')
       delete s.invite
       return
     }
@@ -51,15 +54,16 @@ export class Teams {
       if (!invite || invite.id !== id) return fail('Diese Einladung gilt nicht mehr.')
       delete s.invite
       const party = this.groups[invite.team],
-        owner = g.online.get(invite.owner)?.p
+        owner = g.online.get(invite.owner)
       if (
         p.team ||
         invite.until <= g.now ||
         !party ||
         !owner ||
-        owner.death ||
-        party[0] !== owner.id ||
-        owner.team !== invite.team
+        owner.away ||
+        owner.p.death ||
+        party[0] !== owner.p.id ||
+        owner.p.team !== invite.team
       )
         return fail('Diese Einladung ist abgelaufen.')
       if (party.length >= limit) return fail('Dieses Team ist voll.')
@@ -68,10 +72,34 @@ export class Teams {
       announce(p.name + ' tritt dem Team bei.')
       return
     }
-    if (action === 'create' && !ids) {
+    const create = () => {
       p.team = randomUUID()
       this.groups[p.team] = [p.id]
       delete s.invite
+    }
+    if (action === 'create' && !ids) return create()
+    if (action === 'invite') {
+      if (ids && !lead) return fail('Nur die Teamleitung kann einladen.')
+      if (ids?.length >= limit) return fail('Dein Team ist voll.')
+      const other = g.online.get(id)
+      if (
+        !other ||
+        other === s ||
+        other.away ||
+        other.p.team ||
+        other.p.death ||
+        dist(p, other.p) > 18 ||
+        !sight(p, other.p)
+      )
+        return fail('Diese Figur ist nicht verfügbar oder zu weit entfernt.')
+      if (other.invite?.until > g.now) return fail('Bei dieser Figur ist noch eine Einladung offen.')
+      if (s.invitedAt > g.now) return fail('Warte kurz vor der nächsten Einladung.')
+      // Only a valid invitation can start a party. A failed tap must leave both players as they were.
+      if (!ids) create()
+      s.invitedAt = g.now + 1500
+      other.invite = { id: randomUUID(), team: p.team, owner: p.id, name: p.name, until: g.now + 45000 }
+      g.note(other.p, p.name + ' lädt dich ins Team ein. Wähle Annehmen oder Ablehnen unter Team.')
+      g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')
       return
     }
     if (!ids) return fail('Gründe erst ein Team.')
@@ -90,24 +118,6 @@ export class Teams {
       ids.splice(ids.indexOf(id), 1)
       ids.unshift(id)
       announce(this.characters.get(id).name + ' leitet jetzt das Team.')
-    } else if (action === 'invite') {
-      const other = g.online.get(id)
-      if (
-        !other ||
-        other.away ||
-        other.p.team ||
-        other.p.death ||
-        dist(p, other.p) > 18 ||
-        !sight(p, other.p)
-      )
-        return fail('Diese Figur ist nicht verfügbar oder zu weit entfernt.')
-      if (ids.length >= limit) return fail('Dein Team ist voll.')
-      if (other.invite?.until > g.now) return fail('Bei dieser Figur ist noch eine Einladung offen.')
-      if (s.invitedAt > g.now) return fail('Warte kurz vor der nächsten Einladung.')
-      s.invitedAt = g.now + 1500
-      other.invite = { id: randomUUID(), team: p.team, owner: p.id, name: p.name, until: g.now + 45000 }
-      g.note(other.p, p.name + ' lädt dich ins Team ein. Öffne Team mit 9.')
-      g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')
     }
   }
   // Credit the killer instantly, including when a long-range shot lands beyond the loot radius.

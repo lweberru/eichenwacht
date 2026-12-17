@@ -1,7 +1,8 @@
 import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
-import { friendly, cooperation } from './cooperation.js'
+import { pageKeys } from './actions.js'
+import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
 import { cameraControls } from './camera.js'
 import { fieldMagic } from './elements.js'
@@ -181,7 +182,18 @@ function selectMate(id) {
       : 'Ziel gelöst',
   )
 }
-const group = cooperation(send, selectMate)
+const group = cooperation(send, selectMate, (choice, id) => {
+  if (choice === 'clear') {
+    focus = null
+    return
+  }
+  const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
+  if (!q) return
+  const { mate, canFight, canSteal } = actionsForPlayer(state, q)
+  if (choice === 'heal' && mate) cast('heal')
+  if (choice === 'attack' && canFight) act(1, id)
+  if (choice === 'steal' && canSteal) send({ op: 'steal', id })
+})
 const lobby = gate(transmit, leave, audio)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -195,9 +207,12 @@ function connect() {
     if (m.state) {
       if (!ready) {
         log('Willkommen in Eichenwacht!', 'gold')
-        if (!m.me.crown) log('König Aldren braucht Hilfe. Öffne J für den Weg nach Goldhain.', 'gold')
+        if (!m.me.crown)
+          log('König Aldren braucht Hilfe. Das Auftragsbuch zeigt den Weg nach Goldhain.', 'gold')
         log(
-          'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
+          document.body.classList.contains('touch')
+            ? 'Tippe auf eine Figur zum Einladen. Unter Aktionen findest du deine Befehle.'
+            : 'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
       if (m.me.death && !state?.me.death) {
@@ -214,11 +229,6 @@ function connect() {
       }
       player.room = m.me.room
       state = m
-      $('#steal').hidden =
-        friendly(m, focus) ||
-        !m.rules.pvp ||
-        !focus ||
-        !m.entities.some((o) => o.type === 'player' && o.id === focus && !safe(o) && dist(o, m.me) < 2.4)
       anchor = performance.now()
       if (!dir.dx && !dir.dz) player.a = m.me.a
       ui.update(m)
@@ -323,8 +333,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'enter') {
     release()
-    $('#chat').classList.remove('folded')
-    $('#line').focus()
+    ui.chat()
     e.preventDefault()
     return
   }
@@ -361,19 +370,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     act(1)
   } else {
-    const page = {
-      j: 'quests',
-      0: 'shortcuts',
-      9: 'team',
-      f2: 'ranking',
-      b: 'magic',
-      i: 'bag',
-      k: 'skills',
-      c: 'craft',
-      m: 'map',
-      o: 'settings',
-      h: 'home',
-    }[k]
+    const page = pageKeys[k]
     if (page) ui.open(page)
   }
 })
@@ -426,11 +423,22 @@ function all() {
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
   ]
 }
-function pick(x, y) {
+function pick(x, y, touchLabel = false) {
   if (!ready) return
   let best,
     weight = 1.1
-  for (const o of all()) {
+  const candidates = all()
+  if (touchLabel && !aiming) {
+    // Match the visible name on release, without a DOM overlay that would intercept camera swipes.
+    const byId = new Map(candidates.map((o) => [o.type === 'stall' ? o.id + 'shop' : o.id, o]))
+    for (const [id, el] of [...labels].reverse()) {
+      const o = byId.get(id)
+      if (!o || !(o.type === 'player' || verbs[o.type]) || dist(o, player) > 38) continue
+      const box = el.getBoundingClientRect()
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return o
+    }
+  }
+  for (const o of candidates) {
     const t = o.type
     if (dist(o, player) > 38) continue
     let h =
@@ -495,9 +503,6 @@ const touch = touchControls(canvas, {
     focus = null
     hover = null
   },
-  steal: () => {
-    if (focus) send({ op: 'steal', id: focus })
-  },
 })
 let orbit
 canvas.onpointerdown = (e) => {
@@ -512,7 +517,7 @@ canvas.onpointerdown = (e) => {
 }
 function choose(e) {
   if (!ready || state?.me.death) return
-  const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
+  const o = e.button === 0 ? pick(e.clientX, e.clientY, e.pointerType === 'touch') : null
   if (aiming) {
     const point =
       o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
@@ -537,13 +542,14 @@ function choose(e) {
   }
   if (o?.type === 'player') {
     goal = null
-    notice(
-      o.name +
-        ' · ' +
-        Math.ceil(o.hp) +
-        ' Leben · ' +
-        (safe(o) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
-    )
+    if (!document.body.classList.contains('touch'))
+      notice(
+        o.name +
+          ' · ' +
+          Math.ceil(o.hp) +
+          ' Leben · ' +
+          (safe(o) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
+      )
     return
   }
   if (action === 'select') {
@@ -665,6 +671,7 @@ function walk(dt, now, arr) {
 function overlays(arr, now) {
   let keep = new Set()
   const raiders = []
+  const useHint = document.body.classList.contains('touch') ? '' : ' · E'
   function tag(id, x, z, h, text, style = '', symbol = '') {
     const pt = view.local(x, z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
@@ -713,7 +720,7 @@ function overlays(arr, now) {
         o.x,
         o.z + (o.type === 'palace' ? 5 : 0),
         o.type === 'exit' ? 1.5 : o.type === 'palace' ? 5.15 : 4.15,
-        o.title + ' · E',
+        o.title + useHint,
         'deliver',
       )
     else if (o.type === 'farm') {
@@ -723,7 +730,7 @@ function overlays(arr, now) {
         o.x,
         o.z,
         5.83,
-        siege ? 'Sonnenhof · ' + state.worldEvent.integrity + ' % · E reparieren' : 'Sonnenhof',
+        siege ? 'Sonnenhof · ' + state.worldEvent.integrity + ' % · Reparieren' + useHint : 'Sonnenhof',
         siege ? 'foe raider' : 'patron',
       )
     } else if (o.type === 'npc') {
@@ -734,15 +741,16 @@ function overlays(arr, now) {
         o.x,
         o.z,
         2.77,
-        (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + ' · E',
+        (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
         done ? 'deliver' : 'patron',
       )
     } else if (o.type === 'seal' || o.vault)
-      tag(o.id, o.x, o.z, o.vault ? 1.46 : 3.26, o.title + ' · E', 'deliver')
+      tag(o.id, o.x, o.z, o.vault ? 1.46 : 3.26, o.title + useHint, 'deliver')
     else if (o.type === 'portal') {
       const behind = view.local(o.x, o.z).y > view.local(player.x, player.z).y && dist(o, player) < 4.4
-      tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
-    } else if (o.type === 'loot' && o.eventId) tag(o.id, o.x, o.z, 2.1, 'Sternensplitter · E', 'deliver')
+      tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + useHint)
+    } else if (o.type === 'loot' && o.eventId)
+      tag(o.id, o.x, o.z, 2.1, 'Sternensplitter' + useHint, 'deliver')
     else if (o.type === 'loot')
       tag(
         o.id,
@@ -810,7 +818,7 @@ function overlays(arr, now) {
         o.x,
         o.z,
         3.8,
-        'Brand · ' + Math.ceil((o.until - state.now) / 1000) + ' s · E löschen',
+        'Brand · ' + Math.ceil((o.until - state.now) / 1000) + ' s · Löschen' + useHint,
         'foe raider',
       )
     else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')

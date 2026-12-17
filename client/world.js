@@ -112,10 +112,10 @@ export const hints = [
   'Nahkampf im Umkreis von 2,8 m',
   'Fernkampf bis 10 m · 12 Mana · 1 Glutharz',
   'Heilt 28 Leben · 16 Mana · 1 Sternkraut',
-  'Am Baum · 5 Ausdauer',
-  'Am Felsen · 5 Ausdauer',
+  'Am Baum · 2 Ausdauer je Hieb',
+  'Am Felsen · 2 Ausdauer je Hieb',
   'An Flüssen, Seen und am Meer',
-  'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter H',
+  'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter Heim & Tiere',
   'Stellt 45 Leben wieder her',
 ]
 export const objects = [],

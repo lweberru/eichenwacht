@@ -47,6 +47,8 @@
         <span>Team</span><b>9</b>
       </button>
       <div id="crew"></div>
+      <div id="invitation" class="player-actions" aria-label="Teameinladung" role="group" hidden></div>
+      <div id="encounter" class="player-actions" aria-label="Gewählte Figur" role="group" hidden></div>
       <button id="return-full" hidden>Zurück ins Vollbild</button>
       <div id="camera-tools">
         <button id="eyes" title="Durch die Augen der Figur" aria-label="Durch die Augen der Figur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="4"/></svg></button>
@@ -87,7 +89,7 @@
       <div id="touch-tools">
         <button id="cycle" title="Nächsten Gegner anvisieren">Ziel</button>
         <button id="untarget" title="Stehen bleiben und Ziel lösen">Stopp</button>
-        <button id="steal" hidden>Stehlen</button>
+        <button id="actions" data-go="actions">Aktionen</button>
       </div>
       <div id="bar"></div>
       <button id="boss-event" data-go="map" hidden></button>

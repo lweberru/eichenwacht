@@ -41,12 +41,15 @@ export function attackDetails(p) {
     skills[p.weapon] +
     '</summary>' +
     techniques[p.weapon]
-      .map((t, i) => '<p><kbd>' + keys[i] + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>')
+      .map(
+        (t, i) =>
+          '<p><kbd class="key-hint">' + keys[i] + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>',
+      )
       .join('') +
     '<p>Trefferchance · ' +
     accuracy(p) +
     ' %. Geschick und Waffentalent erhöhen die Chance. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
-    '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff mit Leertaste · ' +
+    '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
     costText(p.weapon) +
     '.</p></details>'
   )

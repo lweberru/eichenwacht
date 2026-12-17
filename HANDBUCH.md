@@ -12,17 +12,19 @@ Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Für 
 
 - Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.
 
-Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.
+Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack (**I**). Aktive Fertigkeiten lassen sich direkt im Fenster **Fertigkeiten** (**K**) auslösen.
 
 ## Gemeinsam unterwegs
 
-**9** öffnet Teams für bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.
 
-**O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
+Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+
+Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
-Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **9** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.
+Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.
 
 Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe zu je 2 Ausdauer. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
@@ -474,9 +476,9 @@ Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an.
 | Drachenüberfall | Besiegt in zwei Wellen je einen Glutdrachen und zwei Eiswyvern. | 145 Gold und eine Reiserune |
 | Der eisige Marsch | Zerschlagt zwei Wellen mit je zwei Eisengolems und drei Frostflatterern. | 95 Gold und eine Reiserune |
 | Geisterzug | Bannt in zwei Wellen die Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
-| Sturm auf den Sonnenhof | Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit E und zwei Holz. | 210 Gold und eine Reiserune |
-| Brandstifter im Hain | Besiegt drei Wellen. Löscht Brände mit E oder Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
-| Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter mit E. | 35 Gold und eine Reiserune |
+| Sturm auf den Sonnenhof | Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit zwei Holz. | 210 Gold und eine Reiserune |
+| Brandstifter im Hain | Besiegt drei Wellen. Wählt „Feuer löschen“ oder wirkt Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
+| Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter ein. | 35 Gold und eine Reiserune |
 
 Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
 

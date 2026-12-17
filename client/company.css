@@ -394,3 +394,236 @@
     width: 62%;
   }
 }
+
+.player-actions:not([hidden]) {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px 7px 15px;
+  border: 1px solid #e6bf78;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow:
+    var(--trim),
+    0 6px 15px #18161377;
+  white-space: nowrap;
+}
+.player-actions strong,
+.player-actions small {
+  display: block;
+  font-size: 14px;
+  color: #ffdf9a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 155px;
+}
+.player-actions small {
+  margin-top: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ced8dd;
+}
+.player-actions button {
+  min-height: 46px;
+  min-width: 44px;
+  border: 1px solid #b7975a99;
+  color: #f4dfb8;
+  background: #303331;
+  font-size: 13px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  touch-action: manipulation;
+}
+.player-actions button[data-choice='clear'] {
+  font-size: 23px;
+  background: transparent;
+  border-color: transparent;
+  padding: 0;
+}
+.player-actions .danger {
+  color: #ffb598;
+  border-color: #bf7259;
+}
+.player-actions
+  button:is(
+    [data-action='invite'],
+    [data-action='accept'],
+    [data-action='returnPack'],
+    [data-choice='heal']
+  ),
+main button:is([data-action='invite'], [data-action='accept'], [data-action='returnPack']) {
+  border-color: #8dd9b9ba;
+  background: linear-gradient(145deg, #266059, #113136);
+  color: #deffed;
+}
+.player-actions button:active {
+  scale: 0.96;
+}
+#invitation,
+#encounter {
+  bottom: 136px;
+}
+.touch :is(#invitation, #encounter) {
+  bottom: 175px;
+}
+#hud:has(.player-actions:not([hidden])) #use,
+#hud:has(#aim:not([hidden])) .player-actions,
+body:has(#panel:not([hidden])) .player-actions {
+  display: none;
+}
+@media (max-width: 980px) {
+  .player-actions strong,
+  .player-actions small {
+    max-width: 136px;
+  }
+  .player-actions:not([hidden]) {
+    padding-inline: 10px 6px;
+    gap: 5px;
+  }
+  .player-actions button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 620px) {
+  .touch :is(#invitation, #encounter) {
+    top: 224px;
+    bottom: auto;
+    max-width: 96%;
+  }
+  .player-actions > div {
+    min-width: 0;
+  }
+  .touch #team-toggle:not(.invited) span {
+    display: inline;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #notices {
+    top: 300px;
+  }
+  .touch #hud:has(#crew:not(:empty)) #area {
+    top: 222px;
+    left: auto;
+    right: 13px;
+    transform: none;
+    width: 44%;
+  }
+  .touch #hud:has(#crew:not(:empty)) #area .location,
+  .touch #hud:has(#crew:not(:empty)) #climate {
+    display: none;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #area {
+    visibility: hidden;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #crew {
+    max-height: 49px;
+    overflow: auto;
+    pointer-events: auto;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #world-event {
+    top: 298px;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #world-event:not([hidden]) ~ #crew {
+    top: 376px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch :is(#invitation, #encounter) {
+    top: 14px;
+    bottom: auto;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #area {
+    visibility: hidden;
+  }
+}
+/* At tablet portrait widths the radar and portrait still have their full size. */
+@media (min-width: 741px) and (max-width: 980px) and (min-height: 621px) {
+  .touch #camera-tools {
+    top: 215px;
+    right: 47px;
+  }
+  .touch #team-toggle {
+    left: 187px;
+    top: 128px;
+  }
+  .touch #crew {
+    top: 184px;
+    left: 36px;
+  }
+  .touch #world-event:not([hidden]) ~ #crew {
+    top: 266px;
+  }
+}
+@media (min-width: 621px) and (max-width: 980px) {
+  .touch #area {
+    left: 55%;
+    max-width: 32%;
+  }
+  .touch #area .location {
+    padding: 6px;
+    gap: 0;
+  }
+  .touch #area .location span {
+    display: none;
+  }
+  .touch #area .location strong {
+    font-size: 18px;
+    white-space: normal;
+  }
+}
+@media (max-width: 620px) {
+  .touch #team-toggle {
+    left: 164px;
+  }
+  .touch #journal {
+    max-width: 135px;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .touch #use {
+    left: 27%;
+    bottom: calc(var(--stick-base) + var(--stick-size) + 78px);
+    width: 48%;
+  }
+  .touch #use button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .touch #chat.folded {
+    width: min(216px, calc(52vw / var(--ui)));
+  }
+  .touch #hud:has(#chat:not(.folded)) #use {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch #hud:has(.friend) #chat.folded {
+    top: 104px;
+    bottom: auto;
+    left: 257px;
+    width: 65px;
+  }
+  .touch #hud:has(.friend) #chat.folded #channels > button:not(#fold) {
+    display: none;
+  }
+  .touch #hud:has(.friend) #chat.folded #fold {
+    transform: none;
+    font-size: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 44px;
+  }
+  .touch #hud:has(.friend) #chat.folded #fold:before {
+    content: 'Chat';
+    font-size: 15px;
+    color: #ffdf9a;
+  }
+  .touch #crew {
+    max-height: clamp(44px, calc(100dvh / var(--ui) - 365px), 191px);
+  }
+  .touch #world-event:not([hidden]) ~ #crew {
+    max-height: clamp(44px, calc(100dvh / var(--ui) - 449px), 191px);
+  }
+}

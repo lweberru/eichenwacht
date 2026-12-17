@@ -84,7 +84,7 @@ export function residence(state, home, button, row) {
       html += row('', q.name + (q.sleeping ? ' · schläft' : ''), button('Einziehen', 'revoke', q.id))
   } else
     html +=
-      '<h3>Ein Haus bauen</h3><p>Der Kreis liegt 4,3 m nördlich von dir. Fertige die Bausätze unter C und bringe die übrigen Materialien mit. Eine Figur kann ein Haus besitzen.</p><strong>' +
+      '<h3>Ein Haus bauen</h3><p>Der Kreis liegt 4,3 m nördlich von dir. Fertige die Bausätze im Handwerk und bringe die übrigen Materialien mit. Eine Figur kann ein Haus besitzen.</p><strong>' +
       (state.buildProblem || 'Bauplatz frei') +
       '</strong> <button data-go="craft">Handwerk</button>'
   blueprints.forEach((v, i) => {

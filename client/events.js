@@ -35,7 +35,7 @@ export const events = {
   siege: {
     title: 'Sturm auf den Sonnenhof',
     call: 'Orks sammeln sich am Sonnenhof nordöstlich von Goldhain! Verteidigt die Scheune.',
-    goal: 'Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit E und zwei Holz.',
+    goal: 'Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit zwei Holz.',
     success: 'Der Hof ist gerettet. Die Ernte ist sicher!',
     pack: ['orc', 'orc', 'orc', 'orcChief'],
     gold: 210,
@@ -44,7 +44,7 @@ export const events = {
   arson: {
     title: 'Brandstifter im Hain',
     call: 'Brandstifter marschieren auf den Hain zu! Rettet die Bäume.',
-    goal: 'Besiegt drei Wellen. Löscht Brände mit E oder Frost. Wenn drei Bäume verbrennen, ist der Hain verloren.',
+    goal: 'Besiegt drei Wellen. Wählt „Feuer löschen“ oder wirkt Frost. Wenn drei Bäume verbrennen, ist der Hain verloren.',
     success: 'Der Hain ist gerettet. Die Feuer sind aus.',
     pack: ['orc', 'orc', 'orc', 'wraith'],
     gold: 225,
@@ -53,7 +53,7 @@ export const events = {
   stars: {
     title: 'Sternenregen',
     call: 'Sternensplitter sind vom Himmel gefallen.',
-    goal: 'Sammelt gemeinsam alle sechs Sternensplitter mit E.',
+    goal: 'Sammelt gemeinsam alle sechs Sternensplitter ein.',
     success: 'Alle Sternensplitter sind geborgen.',
     count: 6,
     gold: 35,

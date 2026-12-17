@@ -99,7 +99,7 @@ export class WorldEvents {
       muster: 'Die nächste Welle kommt in 90 Sekunden. Bereitet euch vor!',
       wave: 'Welle ' + e.wave + ' von ' + e.waves + ' ist eingetroffen!',
       alarm: 'Die Scheune droht einzustürzen. Bringt Holz!',
-      blaze: 'Ein Baum brennt! Löscht ihn mit E oder Frost.',
+      blaze: 'Ein Baum brennt! Wählt „Feuer löschen“ oder wirkt Frost.',
       loss: 'Ein Baum ist verbrannt. Noch ' + e.integrity + ' bis zur Niederlage.',
       defeat:
         e.kind === 'siege'

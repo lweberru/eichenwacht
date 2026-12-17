@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.16.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.16.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -18,8 +18,10 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Aktionsmenü | 21 beschriftete Felder mit Symbolen für alle elf Tastaturfenster, Weltchat und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
+| Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
-| Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | 9, Kreuz am Lebensbalken |
+| Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | Team, 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
@@ -105,7 +107,7 @@
 
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
-- [ ] Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Touchbedienung mit vollem Team, Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
 - [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
@@ -120,6 +122,9 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.16.1** hat 141 automatisierte Tests bestanden. Neue Tests prüfen Einladungen mit und ohne bestehendes Team, Ablehnung, Ablauf, Entfernung, Teamleitung, Gruppengröße, PvP-Schutz sowie den Zugriff auf die Tastaturfenster, Standardaktionen und alle 14 Sprüche.
+- In einer lokalen Testwelt mit zwei Konten wurden unter anderem Auswahl per Namen, Ablehnen, erneutes Einladen aus der Liste und Annehmen in Chromium und WebKit mit simuliertem Touch geprüft. Dazu kamen Fackel, Aufsteigen, Weltchat und alle elf Fenster über das Aktionsmenü. Die Bedienelemente wurden in beiden Browsern mit einem vollen Testteam bei 360 × 720, 390 × 844, 844 × 390, 820 × 1180 und 1024 × 768 geprüft. Ein physisches iPad stand nicht zur Verfügung.
 
 - **0.16.0** hat 136 automatisierte Tests bestanden. Sie prüfen alle 24 Manöver einschließlich Kosten, Trefferflächen, Abklingzeiten und Schaden mit legendären Waffen. Weitere Tests decken den Stabzwang, Reparatur, Erntegrenzen, Mehrertrag, Konkurrenz am Baum, automatische Verteilung und die genau einmalige Rückgabe nach einem Neustart ab.
 - Die Waffenübungen liefen in Chromium und WebKit bis 390 Pixel Breite in beiden Ansichten. In einer isolierten Spielwelt mit Touchsimulation wurden unter anderem der Waffenwechsel, die zwei Blickachsen, die Minikarte, Angriffe während des Laufens sowie das Öffnen der Karte geprüft. In beiden Browsern wurden außerdem fünf Baumhiebe, zwei Schläge auf Erz, der Schmied, ein Gespräch und eine Übergabe über die Aktionstaste geprüft. Der Test auf echter iPad-Hardware und die langfristige Balance mit mehreren Teams sind offen.
@@ -170,6 +175,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.16.1** vom 17. Dezember 2026 ergänzt das beschriftete Touchmenü, direkte Spieleraktionen und Einladung mit Antwort im Spielfeld. Hinweise für Touch nennen die Aktionen und Menüs.
 - **0.16.0** vom 17. Dezember 2026 führt drei Kampfstile, 24 Spezialangriffe, Stäbe, Armbrüste, Äxte und den Schmied ein. Minikarte und Touchsteuerung folgen dem Blick. Holz und Erz brauchen mehrere Hiebe. Monsterbeute wird sofort verteilt. Spieler können Teamgepäck bergen und über die große Aktionstaste zurückgeben.
 
 - **0.15.2** vom 17. Dezember 2026 trennt Fingertipps und Mausklicks beim Laufen. Kurze Wischbewegungen drehen die Kamera. Ziele in Reichweite lassen sich mit einem Tipp benutzen oder angreifen.

@@ -388,3 +388,88 @@ html {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Named commands stay available when all eight slots have been reassigned. */
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.touch #touch-tools #actions {
+  color: #fff1c8;
+  border-color: #eed799;
+  background: linear-gradient(125deg, #215353fa, #142d33fc);
+}
+#actions svg {
+  width: 19px;
+  height: 19px;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+main .action-grid button {
+  min-height: 59px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 7px 1px;
+  line-height: 1.15;
+  color: #f8eaca;
+  font-size: 12px;
+  background: linear-gradient(140deg, #2c3539, #18232b);
+  border: 1px solid #bd975871;
+  border-radius: 8px;
+}
+.action-grid:first-child button {
+  background: linear-gradient(140deg, #264747, #152d33);
+  border-color: #8ad6b58c;
+}
+.action-grid svg {
+  width: 23px;
+  height: 23px;
+  color: #f3c679;
+}
+.action-grid:first-child svg {
+  color: #a7e8ce;
+}
+main .action-grid button:is(:hover, :active) {
+  border-color: #edcd8b;
+  background: #584228;
+}
+#panel.actions main {
+  padding: 13px 15px 16px;
+}
+#panel.actions h3 {
+  margin: 15px 0 8px;
+}
+.touch #strikepad button kbd,
+.touch .key-hint {
+  display: none;
+}
+.touch #panel main select {
+  min-height: 44px;
+}
+@media (max-width: 620px) {
+  #actions svg {
+    display: none;
+  }
+  .touch #touch-tools #actions {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch #touch-tools {
+    left: 50%;
+  }
+  .touch #use {
+    left: 50%;
+    bottom: 154px;
+  }
+  .touch #hud #menu {
+    bottom: 212px;
+  }
+}

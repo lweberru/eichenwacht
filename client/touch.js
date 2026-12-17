@@ -78,7 +78,7 @@ export function movingButtons(root, controlling) {
 
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear, steal }) {
+export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear }) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
@@ -104,6 +104,8 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
     if (document.body.classList.contains('touch')) return
     document.body.classList.add('touch')
     document.querySelector('#chat').classList.add('folded')
+    document.querySelector('#line').placeholder = 'Nachricht schreiben'
+    document.querySelector('#scene').setAttribute('aria-label', 'Spielwelt, zum Auswählen antippen')
   }
   if (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) show()
   const resetStick = () => {
@@ -159,7 +161,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
       }
   document.querySelector('#cycle').onclick = cycle
   document.querySelector('#untarget').onclick = clear
-  document.querySelector('#steal').onclick = steal
   function start(e) {
     show()
     e.preventDefault()

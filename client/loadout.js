@@ -73,7 +73,7 @@ export function inventory(p, now, { money, button, row, tags }) {
     html +=
       'Spezialschuss · 1 Pfeil (' +
       (p.bag.arrow || 0) +
-      ' im Gepäck). Pfeile unter C herstellen oder am Markt kaufen.'
+      ' im Gepäck). Pfeile im Handwerk herstellen oder am Markt kaufen.'
   else html += 'Ringen benötigt nur Ausdauer.'
   html += '</p>'
   html += row(
@@ -82,7 +82,7 @@ export function inventory(p, now, { money, button, row, tags }) {
       (p.bag.torch || 0) +
       '<small>' +
       (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
-      ' <span id="fuel"></span> · L</small>',
+      ' <span id="fuel"></span><span class="key-hint"> · L</span></small>',
     button(
       burning(p, now) ? 'Löschen' : 'Anzünden',
       'torch',
@@ -148,7 +148,7 @@ export function stables(p, button) {
     rank(p, 'tame') +
     ' · Reiten ' +
     rank(p, 'ride') +
-    ' · V zum Auf- und Absteigen. Pferde haben eigene Plätze. Du brauchst kein Haus.</p>'
+    '<span class="key-hint"> · V zum Auf- und Absteigen</span>. Pferde haben eigene Plätze. Du brauchst kein Haus.</p>'
   for (const [k, v] of Object.entries(mounts)) {
     const owned = p.steeds.includes(k),
       limit = ridingLimit(p, v)

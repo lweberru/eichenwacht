@@ -1,16 +1,20 @@
-import { dist, skills } from './world.js'
+import { dist, safe, skills } from './world.js'
 import { sight } from './depths.js'
 
 const mates = (state) => state.party?.members || []
 export const friendly = (state, id) => !!id && mates(state).some((q) => q.id === id)
+const teamButton = (text, action, id = '') =>
+  '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
 const nearby = (state) =>
   state.entities.filter(
     (o) =>
       o.type === 'player' &&
       !o.away &&
+      !o.grouped &&
       o.id !== state.me.id &&
       !friendly(state, o.id) &&
-      dist(state.me, o) <= 18,
+      dist(state.me, o) <= 18 &&
+      sight(state.me, o),
   )
 function canReturn(state, pack) {
   const q = state.entities.find((o) => o.id === pack.ownerId)
@@ -21,15 +25,14 @@ export function partyKey(state) {
     state.party?.invite,
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away }) => [id, name, online, away]),
-    nearby(state).map((o) => [o.id, o.name]),
+    nearby(state).map((o) => [o.id, o.name, o.invited]),
   ]
 }
 export function partyPanel(state) {
   const team = mates(state),
     lead = team[0]?.id === state.me.id,
     invite = state.party?.invite
-  const button = (text, action, id = '') =>
-    '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
+  const button = teamButton
   let html = ''
   if (state.me.rescued?.length) {
     html +=
@@ -51,12 +54,11 @@ export function partyPanel(state) {
       invite.name +
       ' lädt dich ein</strong><p>Die Einladung gilt 45 Sekunden.</p><div class="options">' +
       button('Annehmen', 'accept', invite.id) +
-      button('Ablehnen', 'decline') +
+      button('Ablehnen', 'decline', invite.id) +
       '</div></section>'
   if (!team.length)
     html +=
-      '<p>Erkunde die Welt mit bis zu vier weiteren Figuren. Geht zum Einladen auf höchstens 18 m aneinander heran.</p>' +
-      button('Team gründen', 'create')
+      '<p>Wähle eine Figur in Sichtweite bis 18 m. Deine erste Einladung gründet ein Team für bis zu fünf Personen.</p>'
   else {
     html += '<h3>Dein Team · ' + team.length + ' / 5</h3>'
     for (const [i, q] of team.entries()) {
@@ -74,35 +76,126 @@ export function partyPanel(state) {
           : '') +
         '</div>'
     }
-    if (lead && team.length < 5) {
-      const people = nearby(state)
-      html +=
-        '<h3>In der Nähe</h3>' +
-        (people
-          .map(
-            (q) =>
-              '<div class="row"><div>' +
-              q.name +
-              '</div>' +
-              button('Einladen', 'invite', q.id) +
-              '</div>',
-          )
-          .join('') || '<p>Keine weiteren Figuren in Sichtweite.</p>')
-    }
-    html += '<p>' + button('Team verlassen', 'leave') + '</p>'
   }
+  if ((!team.length || lead) && team.length < 5) {
+    const people = nearby(state)
+    html +=
+      '<h3>In der Nähe</h3>' +
+      (people
+        .map(
+          (q) =>
+            '<div class="row"><div>' +
+            q.name +
+            '</div>' +
+            (q.invited ? '<small>Eingeladen</small>' : button('Einladen', 'invite', q.id)) +
+            '</div>',
+        )
+        .join('') || '<p>Keine freien Figuren in Sichtweite.</p>')
+  }
+  html +=
+    '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
     '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an. Wähle einen Lebensbalken und wirke Heilung oder tippe direkt auf das Kreuz. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Monsterbeute landet automatisch im Rucksack. Gold wird mit aktiven Teammitgliedern in Sichtweite bis 18 m geteilt. Gepäck gefallener Spieler sammelst du von Hand auf. Das Gepäck deiner Gruppe kannst du hier zurückgeben. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
   )
 }
 
-export function cooperation(send, select) {
+// The card follows a chosen character by ID. An invitation never changes the combat target.
+export function actionsForPlayer(state, q) {
+  const members = mates(state),
+    mate = friendly(state, q.id)
+  const d = dist(q, state.me)
+  const canSee = sight(state.me, q)
+  const canFight = state.rules.pvp && !mate && !safe(q) && !safe(state.me) && canSee
+  const pack = state.me.rescued?.find((p) => p.ownerId === q.id && canReturn(state, p))
+  let reason = ''
+  if (q.away) reason = 'Abwesend'
+  else if (mate) reason = 'Im Team'
+  else if (q.invited) reason = 'Eingeladen'
+  else if (q.grouped) reason = 'In einem Team'
+  else if (members.length && members[0].id !== state.me.id) reason = 'Nur die Leitung lädt ein'
+  else if (members.length >= 5) reason = 'Team voll'
+  else if (d > 18 || !canSee) reason = 'Bis 18 m in Sichtweite'
+  return { reason, mate, pack, canFight, canSteal: canFight && d <= 2.3 }
+}
+export function playerCard(state, q, risk = false) {
+  const { reason, mate, pack, canFight, canSteal } = actionsForPlayer(state, q)
+  const button = (name, action, style = '') =>
+    '<button class="' +
+    style +
+    '" data-person="' +
+    q.id +
+    '" data-choice="' +
+    action +
+    '">' +
+    name +
+    '</button>'
+  let options = ''
+  if (risk && canFight)
+    options =
+      button('Angriff', 'attack', 'danger') +
+      (canSteal ? button('Stehlen', 'steal', 'danger') : '') +
+      button('Zurück', 'back')
+  else {
+    if (!reason) options = teamButton('Ins Team einladen', 'invite', q.id)
+    if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
+    if (mate && !q.away && q.hp < q.max) options += button('Heilen', 'heal')
+    if (!options) options = '<button data-go="team">Team</button>'
+    if (canFight) options += button('PvP', 'risk', 'danger')
+  }
+  return (
+    '<div><strong>' +
+    q.name +
+    '</strong><small><span></span> · ' +
+    (risk && canFight ? 'PvP' : reason || 'In Sichtweite') +
+    '</small></div>' +
+    options +
+    '<button data-choice="clear" aria-label="Ziel lösen">×</button>'
+  )
+}
+export function cooperation(send, select, action) {
   const dock = document.querySelector('#crew'),
     menu = document.querySelector('#team-toggle'),
+    card = document.querySelector('#encounter'),
+    request = document.querySelector('#invitation'),
     modal = document.querySelector('#fallen')
   let key = '',
     deathId = ''
+  let risk,
+    previous = ''
+  card.onclick = (e) => {
+    const b = e.target.closest('[data-choice]')
+    if (!b) return
+    const { choice, person } = b.dataset
+    risk = choice === 'risk' ? person : null
+    if (choice !== 'risk' && choice !== 'back') action(choice, person)
+  }
+  function contact(state, focus) {
+    const invite = state.party?.invite
+    request.hidden = !invite
+    if (invite) {
+      if (request.dataset.id !== invite.id) {
+        request.dataset.id = invite.id
+        request.innerHTML =
+          '<div><strong>' +
+          invite.name +
+          '</strong><small>Teameinladung · <time></time></small></div>' +
+          teamButton('Annehmen', 'accept', invite.id) +
+          teamButton('Ablehnen', 'decline', invite.id)
+      }
+      request.querySelector('time').textContent =
+        Math.max(0, Math.ceil((invite.until - state.now) / 1000)) + ' s'
+    }
+    const q =
+      focus && state.entities.find((o) => o.id === focus && o.type === 'player' && o.id !== state.me.id)
+    card.hidden = !q || !!invite
+    if (!q || risk !== q.id || !actionsForPlayer(state, q).canFight || invite) risk = null
+    if (card.hidden) return
+    const next = playerCard(state, q, risk === q.id)
+    // Keep button nodes stable between pointerdown and pointerup, also while running.
+    if (previous !== next) card.innerHTML = previous = next
+    card.querySelector('small span').textContent = Math.ceil(dist(q, state.me)) + ' m'
+  }
   dock.onclick = (e) => {
     const button = e.target.closest('button')
     if (!button) return
@@ -157,6 +250,7 @@ export function cooperation(send, select) {
   }
   function update(state, focus) {
     death(state.me)
+    contact(state, focus)
     const invite = state.party?.invite
     menu.classList.toggle('invited', !!invite)
     menu.querySelector('span').textContent = invite ? 'Einladung' : 'Team'
@@ -213,6 +307,8 @@ export function cooperation(send, select) {
     clear() {
       key = ''
       dock.replaceChildren()
+      request.hidden = card.hidden = true
+      risk = null
       death(null)
     },
   }

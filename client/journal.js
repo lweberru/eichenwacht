@@ -198,7 +198,7 @@ export function journal(s, dialog, art, stories) {
     return (
       tabs +
       journeys.map((series) => seriesCard(series)).join('') +
-      '<p>Helle Rauten markieren Ziele oder Dungeon-Eingänge auf der Karte.</p><button data-go="map">Weltkarte · M</button>'
+      '<p>Helle Rauten markieren Ziele oder Dungeon-Eingänge auf der Karte.</p><button data-go="map">Weltkarte<span class="key-hint"> · M</span></button>'
     )
   if (dialog) {
     const n = patrons.find((n) => n.id === dialog.conversation)
@@ -254,6 +254,6 @@ export function journal(s, dialog, art, stories) {
   }
   return (
     html +
-    '<p>Gold markiert Kontaktpersonen, Türkis zeigt offene Erkundungsziele.</p><button data-go="map">Weltkarte · M</button>'
+    '<p>Gold markiert Kontaktpersonen, Türkis zeigt offene Erkundungsziele.</p><button data-go="map">Weltkarte<span class="key-hint"> · M</span></button>'
   )
 }

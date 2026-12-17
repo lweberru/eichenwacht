@@ -1,0 +1,157 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { actionsForPlayer, playerCard, partyPanel, partyKey } from '../client/cooperation.js'
+import { actionMenu, pageKeys } from '../client/actions.js'
+import { spellBook } from '../client/grimoire.js'
+import { fieldMagic } from '../client/elements.js'
+import { spells } from '../client/world.js'
+
+function setup(count = 3) {
+  const g = new Game()
+  const sessions = Array.from({ length: count }, (_, i) => {
+    const key = 'Spieler' + i
+    g.create(key, key)
+    const s = g.login(key, () => {})
+    Object.assign(s.p, { x: 2 + i, z: -25 })
+    return s
+  })
+  const team = (s, action, id) => g.handle(s, { op: 'team', action, id })
+  const [a, b, c] = sessions
+  const scene = (s = a, other = b) => {
+    const state = g.snapshot(s)
+    const q = state.entities.find((o) => o.id === other.p.id)
+    return { state, q, card: q && playerCard(state, q) }
+  }
+  return { g, a, b, c, team, scene, sessions }
+}
+test('A tap can invite by character ID from the card or list, including before a team exists', () => {
+  const { a, b, c, team, scene } = setup()
+  const first = scene()
+  const invite = 'data-action="invite" data-item="' + b.p.id + '"'
+  assert.ok(first.card.includes(invite))
+  assert.ok(partyPanel(first.state).includes(invite))
+  const key = partyKey(first.state)
+  team(a, 'invite', b.p.id)
+  assert.ok(a.p.team)
+  assert.ok(!b.p.team)
+  assert.notDeepEqual(partyKey(scene().state), key)
+  assert.match(scene().card, /Eingeladen/)
+  assert.ok(!scene(c, b).q.invited)
+  const id = b.invite.id
+  assert.ok(partyPanel(scene(b, a).state).includes('data-action="accept" data-item="' + id + '"'))
+  team(b, 'accept', id)
+  team(b, 'accept', id)
+  assert.equal(a.p.team, b.p.team)
+  assert.deepEqual(
+    scene().state.party.members.map((q) => q.id),
+    [a.p.id, b.p.id],
+  )
+  assert.doesNotMatch(scene(b, c).card, /data-action="invite"/)
+  team(b, 'invite', c.p.id)
+  assert.equal(c.invite, undefined)
+})
+test('Invalid, duplicate and out-of-range direct invitations never create a team or replace an offer', () => {
+  const { g, a, b, c, team, scene } = setup()
+  team(a, 'invite', a.p.id)
+  team(a, 'invite', 'unknown')
+  b.p.x = a.p.x + 18.1
+  assert.doesNotMatch(scene().card, /data-action="invite"/)
+  team(a, 'invite', b.p.id)
+  b.p.x = a.p.x + 18
+  b.away = true
+  team(a, 'invite', b.p.id)
+  b.away = false
+  assert.deepEqual(g.db.teams, {})
+  team(a, 'invite', b.p.id)
+  const invite = b.invite
+  assert.equal(invite.until - g.now, 45000)
+  team(c, 'invite', b.p.id)
+  assert.ok(!c.p.team)
+  assert.equal(b.invite, invite)
+  team(b, 'decline', 'invalid')
+  assert.equal(b.invite, invite)
+  team(b, 'decline', invite.id)
+  assert.ok(!b.invite)
+  team(a, 'invite', b.p.id)
+  assert.ok(!b.invite)
+  g.now += 1700
+  team(a, 'invite', b.p.id)
+  const id = b.invite.id
+  team(b, 'decline', invite.id)
+  assert.equal(b.invite.id, id)
+  g.now += 45000
+  assert.ok(!g.snapshot(b).party)
+  team(b, 'accept', id)
+  assert.ok(!b.p.team)
+})
+test('Missing leader, occupied target and team size constraints still apply to touch invitations', () => {
+  const { g, a, b, c, team, scene, sessions } = setup(6)
+  team(a, 'invite', b.p.id)
+  a.away = true
+  team(b, 'accept', b.invite.id)
+  assert.ok(!b.p.team)
+  a.away = false
+  for (const other of sessions.slice(1, 5)) {
+    g.now += 1600
+    team(a, 'invite', other.p.id)
+    team(other, 'accept', other.invite.id)
+  }
+  const last = sessions[5]
+  assert.doesNotMatch(scene(last, c).card, /data-action="invite"/)
+  assert.doesNotMatch(scene(a, last).card, /data-action="invite"/)
+  g.now += 1600
+  team(a, 'invite', last.p.id)
+  assert.ok(!last.invite)
+  assert.equal(g.teams.members(a.p).length, 5)
+})
+test('Player selection stays peaceful. PvP needs an extra choice and never targets allies or protected players', () => {
+  const { g, a, b, scene, team } = setup()
+  const options = () => {
+    const { state, q } = scene()
+    return playerCard(state, q, true)
+  }
+  assert.match(scene().card, /data-choice="risk"/)
+  assert.doesNotMatch(scene().card, /data-choice="(attack|steal)"/)
+  assert.match(options(), /data-choice="steal"/)
+  b.p.x += 3
+  assert.match(options(), /data-choice="attack"/)
+  assert.doesNotMatch(options(), /data-choice="steal"/)
+  const peace = () => assert.doesNotMatch(options(), /data-choice="(attack|risk|steal)"/)
+  g.rules.pvp = false
+  peace()
+  g.rules.pvp = true
+  b.p.z = 0
+  peace()
+  b.p.z = a.p.z
+  team(a, 'invite', b.p.id)
+  team(b, 'accept', b.invite.id)
+  b.p.hp -= 30
+  peace()
+  assert.match(scene().card, /data-choice="heal"/)
+  const { state, q } = scene()
+  assert.equal(actionsForPlayer(state, q).canFight, false)
+})
+test('Every keyboard panel, basic action and learned spell remains reachable with a custom touch bar', () => {
+  const { g, a } = setup()
+  const p = a.p
+  p.quick = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i + 1, 'fire']))
+  p.book = Object.keys(spells)
+  p.weapon = 'magic'
+  const state = g.snapshot(a)
+  const html = actionMenu(state, (k) => k, {})
+  for (const page of Object.values(pageKeys)) assert.ok(html.includes('data-go="' + page + '"'), page)
+  for (const action of [0, 1, 4, 5, 6, 7, 8]) assert.ok(html.includes('data-act="' + action + '"'))
+  for (const op of ['ride', 'torch', 'chat']) assert.ok(html.includes('data-direct="' + op + '"'))
+  p.mount = 'pinto'
+  p.litUntil = g.now + 60000
+  const changed = actionMenu(state, (k) => k, {})
+  assert.match(changed, /Absteigen/)
+  assert.match(changed, /Fackel aus/)
+  const book = spellBook(state, (label, op, item) => '[' + op + ':' + item + ' ' + label + ']', true)
+  for (const key of p.book) {
+    assert.ok(book.includes('[cast:' + key + ' '))
+    if (fieldMagic[key]) assert.ok(book.includes('[field:' + key + ' '))
+  }
+  assert.doesNotMatch(book, /Wirken · [A-Z]/)
+})

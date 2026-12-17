@@ -7,7 +7,7 @@ import { dist, names, spells } from './world.js'
 export const atMaster = (state) =>
   state.entities.some((o) => o.id === master && dist(state.me, o) <= 2.6)
 export const herbList = () =>
-  '<h3>Kräuter sammeln · E</h3>' +
+  '<h3>Kräuter sammeln</h3>' +
   Object.entries(herbs)
     .map(
       ([id, [name, color, region]]) =>
@@ -20,7 +20,7 @@ export const herbList = () =>
         '</span></div>',
     )
     .join('')
-export function spellBook(state, button) {
+export function spellBook(state, button, touch = false) {
   const p = state.me,
     level = rank(p, 'magic'),
     teacher = atMaster(state)
@@ -89,7 +89,12 @@ export function spellBook(state, button) {
         '</small></div>' +
         (known
           ? '<div class="spell-actions">' +
-            button(wait ? 'Noch ' + wait + ' s' : 'Wirken' + spellKeys(p, k), 'cast', k, !enough) +
+            button(
+              wait ? 'Noch ' + wait + ' s' : 'Wirken' + (touch ? '' : spellKeys(p, k)),
+              'cast',
+              k,
+              !enough,
+            ) +
             (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '') +
             '</div>'
           : button('Lernen', 'learn', k, !study)) +
@@ -98,7 +103,7 @@ export function spellBook(state, button) {
   }
   return (
     html +
-    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Im Stand öffnet Umschalt + Zaubertaste die Geländewahl. Beim Sprinten wirkt die Taste den normalen Spruch. Wähle unterwegs hier „Gelände“ zum gezielten Wirken. Esc bricht sie ab.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
+    '<p>Halte zum Anvisieren einen Gegner gedrückt. <span class="key-hint">Am Rechner geht auch Umschalt + Klick. Im Stand öffnet Umschalt + Zaubertaste die Geländewahl. </span>Mit „Gelände“ zielst du auch unterwegs auf einen Ort. Mit × brichst du ab.</p><h3>Zutaten finden</h3><p>Bäume liefern Glutharz.<br>Eisenadern liefern Mondsplitter.<br>Angeln liefert Flusstau.</p>' +
     herbList()
   )
 }

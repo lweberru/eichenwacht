@@ -94,7 +94,7 @@ export function editor(p) {
     if (v) (groups[v.group] ??= []).push([k, v])
   }
   let html =
-    '<div class="options"><button data-go="bag">Rucksack</button><button data-go="magic">Zauberbuch</button></div><p>Wähle die Belegung für diese Figur. Waffen legst du mit einem Tastendruck an. Mit Angriff oder der Leertaste schlägst du zu. Auf dem Touchscreen tippst du auf das jeweilige Feld.</p>'
+    '<div class="options"><button data-go="bag">Rucksack</button><button data-go="magic">Zauberbuch</button></div><p>Wähle die Belegung für diese Figur. Wähle für jedes Feld eine Aktion, eine Waffe oder einen Zauber. Tippe später auf das Feld, um es zu benutzen.</p>'
   for (let i = 1; i <= 8; i++) {
     const k = binding(p, i)
     html +=

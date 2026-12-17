@@ -36,7 +36,7 @@ export function dungeonGuide(p, d) {
           '</small></div>',
       )
       .join('') +
-    '<p>Berühre alle Siegel mit E. Sie zählen für dein Team auf dieser Ebene. ' +
+    '<p>Aktiviere alle Siegel. Sie zählen für dein Team auf dieser Ebene. ' +
     (d.stair
       ? 'Abstieg bei ' + coords(d.stair)
       : 'Besiege den Kronenwächter und öffne den Kronenschatz bei ' +

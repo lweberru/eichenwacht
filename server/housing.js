@@ -171,7 +171,7 @@ export class Housing {
       for (const [k, n] of Object.entries(blueprints[size].skills))
         if (rank(p, k) < n) return fail(skills[k] + ' ' + n + ' benötigt.')
       if (!pay(p, extension(size, home?.size)))
-        return fail('Es fehlt Baumaterial. Prüfe den Bauplan unter H.')
+        return fail('Es fehlt Baumaterial. Prüfe den Bauplan unter Heim & Tiere.')
       if (!expand)
         g.db.homes.push({
           id: randomUUID(),
@@ -194,7 +194,7 @@ export class Housing {
         this.refresh(home)
       }
       train(p, 'craft')
-      return g.note(p, blueprints[size].name + ' fertig · Dein persönlicher Schlüssel liegt unter H.')
+      return g.note(p, blueprints[size].name + ' fertig · Dein Schlüssel liegt unter Heim & Tiere.')
     }
     if (!near(p, home)) return fail('Besuche dein eigenes Haus.')
     if (m.op === 'repair') {

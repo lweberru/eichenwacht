@@ -91,6 +91,23 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 ## Auf dem Tablet spielen
 
+**Aktionen** findest du unten neben **Ziel** und **Stopp**. Das Menü zeigt Namen und Symbole. Die acht Schnellplätze kannst du unabhängig davon belegen.
+
+![Geöffnetes Aktionsmenü auf einem Tablet in Lichtfurt](docs/Aktionen.jpg)
+
+| Das möchtest du tun | So geht es per Touch |
+| --- | --- |
+| Einladen | Figur oder Namen antippen und **Ins Team einladen** wählen. Über **Team → In der Nähe** geht es auch ohne genaues Zielen. |
+| Einladung beantworten | **Annehmen** oder **Ablehnen** direkt im Spiel. Ist ein Fenster offen, schließe es oder öffne **Team**. |
+| Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
+| Weltchat, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
+| Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
+| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder direkt über die Symbole rechts. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
+| Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder Porträt antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
+| Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen und für das gewünschte Feld eine Waffe, einen Spruch oder eine Aktion auswählen. |
+| PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
+| Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Geländewahl. **Stopp** hält an und löst das Ziel. |
+
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
 **Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Geh mit dem Steuerknüppel näher heran und tippe erneut. Wenn du im Zauberbuch **Gelände** gewählt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
@@ -147,12 +164,14 @@ Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum
 
 ## Teams und Heilung
 
-1. Öffne **9 → Team gründen**. Gehe auf höchstens 18 m mit Sichtkontakt an die anderen heran und lade sie ein. Eine Einladung gilt 45 Sekunden. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
+1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Teammitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
 6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Bei Auflösung der gemeinsamen Teamzugehörigkeit oder zehn Minuten nach dem Bergen stellt der Server das Gepäck automatisch zu. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
+
+![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
 
 ![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
 
