@@ -1,3 +1,4 @@
+import { changeKarma } from './karma.js'
 import { record } from './journeys.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, supplies, describe, readyForReward } from '../client/quests.js'
@@ -111,6 +112,7 @@ export class Quests {
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
       for (const [item, count] of Object.entries(active.reward)) add(p, item, count)
+      changeKarma(this.game, p, 10, 'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
       this.game.event(p, 'craft')
       this.game.note(p, n.name + ' dankt dir! ' + describe(active.reward))

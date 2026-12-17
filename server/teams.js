@@ -1,3 +1,4 @@
+import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
 import { sight } from '../client/depths.js'
@@ -62,6 +63,7 @@ export class Teams {
         !owner ||
         owner.away ||
         owner.p.death ||
+        owner.p.jail ||
         party[0] !== owner.p.id ||
         owner.p.team !== invite.team
       )
@@ -88,6 +90,8 @@ export class Teams {
         other.away ||
         other.p.team ||
         other.p.death ||
+        other.p.jail ||
+        invisible(other.p, g.now) ||
         dist(p, other.p) > 18 ||
         !sight(p, other.p)
       )
@@ -177,18 +181,22 @@ export class Teams {
   }
   handOff(p, id) {
     const pack = p.rescued?.find((o) => o.id === id)
+    if (pack?.until <= this.game.now) return this.returnDue()
     const owner = this.game.online.get(pack?.ownerId)
     if (
       !pack ||
       !owner ||
       owner.away ||
       owner.p.death ||
+      owner.p.jail ||
+      invisible(owner.p, this.game.now) ||
       !allied(p, owner.p) ||
       dist(p, owner.p) > 3 ||
       !sight(p, owner.p)
     )
       return this.game.note(p, 'Für die Rückgabe braucht ihr Sichtkontakt auf höchstens 3 m.', 'bad')
     this.deliver(p, pack, owner.p)
+    returnedGear(this.game, p, pack)
   }
   deliver(p, pack, owner) {
     const index = p.rescued.indexOf(pack)

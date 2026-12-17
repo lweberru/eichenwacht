@@ -56,7 +56,10 @@ export function ability(game, s, k, pay) {
   } else if (k === 'peace' || k === 'discord') {
     if (!foes.length) return err('Kein Gegner innerhalb von 9 m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')
-    if (k === 'discord') game.engage(p)
+    if (k === 'discord') {
+      delete p.invisibleUntil
+      game.engage(p)
+    }
     p.sp -= 12
     for (const f of foes) {
       if (k === 'peace') {

@@ -627,3 +627,127 @@ body:has(#panel:not([hidden])) .player-actions {
     max-height: clamp(44px, calc(100dvh / var(--ui) - 449px), 191px);
   }
 }
+#identity {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+}
+#identity #name {
+  white-space: nowrap;
+  min-width: 0;
+}
+#karma {
+  font: bold 13px Inter;
+  font-variant-numeric: tabular-nums;
+  color: #a0f4bd;
+  white-space: nowrap;
+}
+.tag.watch {
+  color: #ffe59c;
+  background: #152937eb;
+  border-color: #deb772;
+}
+.tag.outlaw {
+  background: #460a14f2;
+  border-color: #ff5e52;
+  font-weight: bold;
+}
+#karma.outlaw,
+.tag.outlaw,
+.outlaw {
+  color: #ff8577;
+}
+.virtue {
+  color: #96ebba;
+}
+#panel.ranking {
+  width: min(565px, 96vw);
+}
+#panel .scores > div {
+  grid-template-columns: 37px minmax(88px, 1fr) 59px 55px 42px 44px 53px;
+}
+@media (max-width: 480px) {
+  #panel .scores > div {
+    grid-template-columns: 31px minmax(79px, 1fr) 56px 54px 43px 43px 51px;
+  }
+  #panel .scores {
+    font-size: 11px;
+  }
+  #panel.ranking main {
+    padding-inline: 11px;
+  }
+}
+.reputation {
+  background: #0b141c91;
+  margin-top: 12px;
+  padding: 8px 13px;
+  border: 1px solid #efc66c4f;
+  border-radius: 8px;
+}
+.reputation summary {
+  line-height: 36px;
+  font-weight: bold;
+}
+#prison:not([open]) {
+  display: none;
+}
+#prison::backdrop {
+  background: #071019ca;
+  backdrop-filter: blur(6px) saturate(0.35);
+}
+#prison {
+  box-sizing: border-box;
+  width: min(440px, 93vw);
+  max-height: 92dvh;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid #ca9f60;
+  box-shadow:
+    var(--trim),
+    0 30px 80px #040812;
+  padding: 25px 32px;
+  color: #eed7ad;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, #6054428c, transparent 58%),
+    linear-gradient(145deg, #24313a, #0f1822);
+  font: 14px/1.5 Inter;
+}
+#prison svg {
+  color: #eac484;
+}
+#prison h2 {
+  font-size: 24px;
+  margin-top: 9px;
+}
+#prison p,
+#prison small {
+  color: #d2d7d9;
+}
+#prison time {
+  display: block;
+  font: 39px Title;
+  letter-spacing: 3px;
+  color: #ffe8b1;
+  margin: 4px 0 12px;
+}
+#prison button {
+  min-height: 46px;
+  color: #f3d9ac;
+  padding: 8px 20px;
+  touch-action: manipulation;
+}
+#prison #bail {
+  display: block;
+  width: 100%;
+  margin: 0 auto 5px;
+  background: linear-gradient(#745031, #382517);
+  border: 1px solid #dcb26e;
+  border-radius: 6px;
+  color: #fff4d8;
+  font-weight: bold;
+}
+#bail:disabled {
+  opacity: 0.55;
+}

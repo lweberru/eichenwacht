@@ -248,6 +248,7 @@ test('Ranking includes offline characters and scores only usable active equipmen
   assert.deepEqual(Object.keys(other).sort(), [
     'ability',
     'gear',
+    'karma',
     'magic',
     'name',
     'online',

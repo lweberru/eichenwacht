@@ -15,6 +15,8 @@ export const palettes = {
   heal: [0x23ed91, 0xeeff94],
   spring: [0x14eacb, 0xaffeec],
   ward: [0xa444ff, 0xe9b9ff],
+  invisible: [0x599aff, 0x89ffe6],
+  disguise: [0xee8844, 0xffedaa],
   recall: [0x188eff, 0x7affff],
   learn: [0xff9133, 0xffec94],
   elixir: [0x99de49, 0xadffcb],
@@ -223,12 +225,12 @@ export function sorcery(scene, glowTex) {
           -angle,
         )
       }
-      if (key === 'ward' || key === 'learn') {
+      if (key === 'ward' || key === 'disguise' || key === 'learn') {
         dome(to, a, fade * 0.58, 1.64)
         for (let i = 0; i < 3; i++)
           loop(to, b, fade * 0.7, 1.66, 1.66, 1, t * 1.41 + (i * tau) / 3, 0.49)
       }
-      if (key === 'recall' || key === 'learn' || key === 'spring') {
+      if (key === 'recall' || key === 'invisible' || key === 'learn' || key === 'spring') {
         for (let i = 0; i < 4; i++) {
           const z = (u + i * 0.24) % 1
           loop(

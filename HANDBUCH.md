@@ -18,7 +18,11 @@ Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle di
 
 **Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.
 
+Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
+
 Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+
+Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).
 
 Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
@@ -145,8 +149,10 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
 | – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben. |
 | R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
+| – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Sternkraut, 1 × Salzrose | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
 | X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | 33 Schaden und halber Schaden an Monstern in 3,5 m. |
 | – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
+| – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Frostlilie, 1 × Flusstau | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | 34 Schaden. Entzieht bis zu 17 Leben. |
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
 | U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 1 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |

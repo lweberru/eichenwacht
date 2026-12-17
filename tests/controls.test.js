@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
 import { orientation, course } from '../client/camera.js'
-import { lookDelta, movingButtons, worldAction } from '../client/touch.js'
+import { lookDelta, movingButtons, touchControls, worldAction } from '../client/touch.js'
 import { atlas } from '../client/fog.js'
 import { chartFor, indexAt, seen } from '../client/exploration.js'
 import { Game } from '../server/game.js'
@@ -252,4 +252,69 @@ test('Movement and sprint persist on the server while attacking and casting', ()
   assert.ok(p.x > next)
   assert.deepEqual(fx, ['swing', 'fire'])
   assert.ok(s.run && s.dx === 1)
+})
+
+test('One axis per scene swipe, pinch only zooms and an independent stick keeps running', (t) => {
+  const pad = {
+    classList: { toggle() {}, remove() {} },
+    addEventListener() {},
+    setPointerCapture() {},
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+    offsetWidth: 100,
+    querySelector: () => ({ style: {} }),
+  }
+  const doc = {
+    body: { classList: { contains: () => true } },
+    addEventListener() {},
+    querySelector: (id) => (id === '#stick' ? pad : {}),
+  }
+  const prior = { document: globalThis.document, matchMedia: globalThis.matchMedia }
+  Object.assign(globalThis, { document: doc, matchMedia: () => ({ matches: true }) })
+  t.after(() => {
+    for (const [k, v] of Object.entries(prior))
+      if (v === undefined) delete globalThis[k]
+      else globalThis[k] = v
+  })
+  const turns = [],
+    zooms = []
+  let taps = 0
+  const touch = touchControls(pad, {
+    tap: () => taps++,
+    target: () => taps++,
+    stop() {},
+    rotate: (...a) => turns.push(a),
+    zoom: (n) => zooms.push(n),
+  })
+  t.after(touch.reset)
+  const finger = (pointerId, clientX, clientY) => ({
+    pointerId,
+    clientX,
+    clientY,
+    type: 'pointerup',
+    preventDefault() {},
+  })
+  pad.onpointerdown(finger(1, 50, 5))
+  touch.start(finger(2, 400, 240))
+  touch.move(finger(2, 404, 241))
+  touch.move(finger(2, 407, 290))
+  touch.move(finger(2, 464, 340))
+  touch.end(finger(2, 464, 340))
+  touch.start(finger(2, 600, 300))
+  touch.end(finger(2, 500, 305))
+  touch.start(finger(2, 500, 300))
+  touch.start(finger(3, 600, 300))
+  touch.move(finger(3, 620, 390))
+  touch.end(finger(3, 620, 390))
+  touch.move(finger(2, 480, 100))
+  touch.end(finger(2, 480, 100))
+  assert.deepEqual(turns, [
+    [0, 9],
+    [0, 9],
+    [27, 0],
+  ])
+  assert.deepEqual(zooms, [1.5])
+  assert.equal(taps, 0)
+  assert.deepEqual(touch.axis, { x: 0, z: -1, run: true })
+  pad.onpointerup(finger(1, 50, 5))
+  assert.equal(touch.axis.run, false)
 })

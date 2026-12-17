@@ -206,7 +206,7 @@ export function cameraControls(apply, notice, facing) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische auf freier Fläche nach links oder rechts, um Sicht und Laufrichtung zu drehen. Hoch und runter neigt die Kamera. Zwei Finger zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt die Ansicht zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe den Finger zum Richtungswechsel ab. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt die Ansicht zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',

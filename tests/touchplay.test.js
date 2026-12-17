@@ -9,6 +9,8 @@ import { spells } from '../client/world.js'
 
 function setup(count = 3) {
   const g = new Game()
+  // Keep the 18 m invitation and 25 m town protection fixtures visible even during real-time night.
+  g.now = Math.floor(g.now / 1440000) * 1440000 + 720000
   const sessions = Array.from({ length: count }, (_, i) => {
     const key = 'Spieler' + i
     g.create(key, key)

@@ -118,7 +118,7 @@ Mit **WASD** oder den Pfeiltasten kannst du ebenfalls weiterlaufen, während du 
 
 **Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 
-Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz ab, um die Achse zu wechseln. Zwei Finger auf der Spielfläche ändern ausschließlich den Zoom. Ein Finger am Steuerknüppel zählt dabei nicht mit. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
 **Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
@@ -161,6 +161,34 @@ Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähl
 Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Die ersten zehn Ränge kosten je eine Übung. Auf Rang 20 brauchst du drei Übungen, auf Rang 80 dreizehn. Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
 
 **F2**, **Team → Rangliste** oder **Porträt → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch zwölf. Aktive Waffe, Rüstung und Schild bringen je 15, 30, 45, 60 oder 75 Punkte nach Qualität. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+
+## Karma und Stadtwachen
+
+Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Spielständen. Am Porträt siehst du deinen eigenen Wert. In der Rangliste unter **F2** oder **Aktionen → Rangliste** steht das Karma neben dem Namen. Die Platzierung richtet sich weiterhin nach Fertigkeiten, Ausrüstung und Sprüchen.
+
+| Handlung | Karma |
+| --- | ---: |
+| Geborgenes Teamgepäck persönlich zurückgeben | +8 je Besitzer und 30 Minuten |
+| Auftrag oder Kapitel abschließen | +10 |
+| Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +20 bzw. +30 |
+| Zu einem gewonnenen Weltereignis beitragen | +25 |
+| Feindliches Monster besiegen | +1 bis +12 je nach Stärke |
+| Champion oder Weltboss besiegen | +20 bzw. +40 |
+| Im PvP eine Figur mit tatsächlich positivem Karma töten | −100 |
+
+Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und automatische Rückgaben bringen kein Karma. Bei null lassen dich Wachen passieren. Unter null sehen andere Spieler deine Figur, den Namen und deinen Punkt auf der Minikarte rot.
+
+![Rangliste mit Karma und rot markierter Figur in Lichtfurt](docs/Karma.jpg)
+
+**Schutz in Orten.** Für einen Angriff oder Diebstahl zwischen Spielern müssen beide außerhalb von Schutzzonen sein und PvP muss aktiviert sein. Das gilt auch bei negativem Karma und an unbesetzten Wachposten. An der Ortsgrenze kannst du weder hinein- noch hinausschießen.
+
+**Patrouillen.** In jedem Ort geht eine Wache Streife, in Goldhain eine zweite am Schloss. Bei negativem Karma kannst du einen Bogen um sie machen. Eine Wache bemerkt dich auf etwa sechs Meter und warnt dich vor dem ersten Schlag. Du kannst fliehen oder dich gegen deinen Verfolger wehren. Wachen haben 560 Leben. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
+
+![Stadtwache von Lichtfurt mit vollen Lebenspunkten nach ihrer Rückkehr](docs/Stadtwache.jpg)
+
+**Festnahme.** Besiegt dich eine Wache, kommst du mit deiner Ausrüstung und allen Fertigkeiten in den Kerker. Warte drei Minuten, auch offline, oder tippe auf **Freikaufen** für 60 Gold. Danach lassen dich die Wachen zwei Minuten in Ruhe. Dieses freie Geleit ändert deinen Ruf nicht und schützt ausschließlich vor Stadtwachen.
+
+![Kerker von Lichtfurt mit Restzeit und Freikauf](docs/Kerker.jpg)
 
 ## Teams und Heilung
 
@@ -213,7 +241,7 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 
 ## Bei Alrik zaubern lernen
 
-Lege unter **B → Zauberstab anlegen** oder **I → Magie** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 14 erlernbaren Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
+Lege unter **B → Zauberstab anlegen** oder **I → Magie** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 16 erlernbaren Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
 
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
 
@@ -223,6 +251,10 @@ Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende
 | --- | --- | --- | --- | --- |
 | Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt Verletzte um 32–52 Leben | 18 s |
 | Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
+| Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Sternkraut und 1 Salzrose | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
+| Unsichtbarkeit | Magie 30, 85 Gold | 32 Mana, 1 Frostlilie und 1 Flusstau | Verbirgt dich und deinen Begleiter 12 Sekunden lang vor Spielern, Wachen und Monstern | 75 s |
+
+Deinen eigenen Ruf siehst du auch verkleidet unverändert. Angreifen und Stehlen beenden die Unsichtbarkeit. Flächenangriffe können dich weiterhin treffen. Die Restzeiten stehen bei der Wetteranzeige.
 
 Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
 
@@ -257,7 +289,7 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ## Gefahrenstufen und Orklager
 
-Lichtfurt ist geschützt. Außerhalb der Stadt sind reguläre Gegner bis 85 m vom Startpunkt leicht. Ab **85 m** ist die Gefahr mittel, ab **210 m** schwer, ab **300 m** extrem. Der Ortsname zeigt die aktuelle Stufe. Die Werte eines Monsters richten sich nach seinem Spawnpunkt. Ein Waldwolf hat in diesen Gebieten der Reihe nach 31, 56, 74 oder 95 Lebenspunkte. Gefährlichere Gegner aus der Umgebung verfolgen dich nicht in das Startgebiet. Dungeons und Weltereignisse haben eigene Gegnerstärken.
+In Lichtfurt bist du vor PvP und Monstern geschützt. Bei negativem Karma musst du auf die Stadtwache achten. Außerhalb der Stadt sind reguläre Gegner bis 85 m vom Startpunkt leicht. Ab **85 m** ist die Gefahr mittel, ab **210 m** schwer, ab **300 m** extrem. Der Ortsname zeigt die aktuelle Stufe. Die Werte eines Monsters richten sich nach seinem Spawnpunkt. Ein Waldwolf hat in diesen Gebieten der Reihe nach 31, 56, 74 oder 95 Lebenspunkte. Gefährlichere Gegner aus der Umgebung verfolgen dich nicht in das Startgebiet. Dungeons und Weltereignisse haben eigene Gegnerstärken.
 
 | Lager | X / Z | Gefahr | Standardbesatzung |
 | --- | --- | --- | --- |
@@ -494,7 +526,7 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 

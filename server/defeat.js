@@ -1,3 +1,4 @@
+import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { maxima } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
@@ -10,6 +11,8 @@ export function fall(game, p, killer) {
   delete p.fire
   const by = killer?.name || label[killer?.type] || 'die Wildnis'
   if (killer?.name) {
+    if (killer !== p && p.karma > 0)
+      changeKarma(game, killer, -100, 'Spieler mit positivem Karma getötet')
     if (p.bounty) {
       killer.bag.gold = (killer.bag.gold || 0) + p.bounty
       game.note(killer, 'Kopfgeld erhalten · ' + p.bounty + ' Gold')
@@ -29,6 +32,9 @@ export function fall(game, p, killer) {
     hp: 0,
     bag: {},
     hidden: 0,
+    invisibleUntil: 0,
+    disguiseUntil: 0,
+    watchUntil: 0,
     mount: null,
     litUntil: 0,
     torchLeft: 0,

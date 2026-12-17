@@ -122,6 +122,7 @@ export function weaponAttack(g, s, msg, pay) {
     if (['guard', 'riposte'].includes(t.effect)) p.brace = now + 4000
     g.note(p, t.name)
   }
+  delete p.invisibleUntil
   if (magic) p.mp -= cost
   else p.sp -= cost
   const { damage, delay } = armament(p, now)

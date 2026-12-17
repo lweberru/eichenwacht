@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.16.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.17.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -17,17 +17,21 @@
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
-| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | 21 beschriftete Felder mit Symbolen für alle elf Tastaturfenster, Weltchat und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | Team, 9, Kreuz am Lebensbalken |
-| Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
+| Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
+| Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
+| Stadtwachen | Sechs Patrouillen in fünf Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
+| Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |
+| Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
 | Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
@@ -44,7 +48,7 @@
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
 | Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
-| Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, geschützte Städte. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
+| Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, Städte mit PvP-Schutz. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
@@ -52,7 +56,7 @@
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
-| Magie | 14 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit fünf Goldlektionen und sieben Schriftrollenlektionen | B, E |
+| Magie | 16 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit sieben Goldlektionen und sieben Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit neun festen Kapiteln, drei Spurensuchen, einer Dungeonprüfung, zwei Enden, Titel und Kronenornat. Eigener Fortschritt je Figur, unabhängig von KI und Nebenaufträgen | J, E |
@@ -93,6 +97,7 @@
 | Balance | Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
+| Recht und Ruf | Die Patrouillen haben feste Strecken. Der Kerker ist ein Dialog mit Restzeit und Freikauf. Beim Monstertod zählt der letzte Treffer für Karma. Die Rangliste zeigt den Ruf zum Zeitpunkt der Abfrage. Unsichtbarkeit schützt nicht vor Flächenangriffen. |
 | Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
 | iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
@@ -108,6 +113,7 @@
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
 - [ ] Touchbedienung mit vollem Team, Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Karmagewinne, Wachenstärke, Haftzeit und Kosten mit mehreren aktiven Spielergruppen über längere Zeit abstimmen.
 - [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
@@ -123,6 +129,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
+- **0.17.0** hat 153 automatisierte Tests bestanden. Geprüft sind unter anderem Karma nach Quests, Weltereignissen, Gegnerstärke und Rückgaben, PvP mit und ohne Verkleidung, Unsichtbarkeit, Festnahme und Freikauf. Die Tests decken alle fünf Ortsgrenzen in beide Richtungen ab, auch bei besiegter Wache, und prüfen die Rückkehr nach Neustart.
+- In einer lokalen Testwelt mit simuliertem Touch wurden in Chromium und WebKit beide Wischrichtungen, Zoomen, Rangliste, Verkleidung, Unsichtbarkeit, Kerker und Freikauf geprüft. Chromium prüfte auch den senkrechten Wisch bei gehaltenem Laufstick. In WebKit verschwand die besiegte Stadtwache, kehrte nach beschleunigter Wartezeit mit 560 Leben zurück und nahm die geächtete Figur fest. Ein echtes iPad und längere Gruppenpartien stehen noch aus.
 - **0.16.1** hat 141 automatisierte Tests bestanden. Neue Tests prüfen Einladungen mit und ohne bestehendes Team, Ablehnung, Ablauf, Entfernung, Teamleitung, Gruppengröße, PvP-Schutz sowie den Zugriff auf die Tastaturfenster, Standardaktionen und alle 14 Sprüche.
 - In einer lokalen Testwelt mit zwei Konten wurden unter anderem Auswahl per Namen, Ablehnen, erneutes Einladen aus der Liste und Annehmen in Chromium und WebKit mit simuliertem Touch geprüft. Dazu kamen Fackel, Aufsteigen, Weltchat und alle elf Fenster über das Aktionsmenü. Die Bedienelemente wurden in beiden Browsern mit einem vollen Testteam bei 360 × 720, 390 × 844, 844 × 390, 820 × 1180 und 1024 × 768 geprüft. Ein physisches iPad stand nicht zur Verfügung.
 
@@ -175,6 +183,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.17.0** vom 17. Dezember 2026 führt Karma, Patrouillen, Haft und zwei Tarnzauber ein. Pro Wischbewegung wird nur eine Kameraachse bewegt. Zwei Finger auf der freien Spielfläche ändern ausschließlich den Zoom.
 - **0.16.1** vom 17. Dezember 2026 ergänzt das beschriftete Touchmenü, direkte Spieleraktionen und Einladung mit Antwort im Spielfeld. Hinweise für Touch nennen die Aktionen und Menüs.
 - **0.16.0** vom 17. Dezember 2026 führt drei Kampfstile, 24 Spezialangriffe, Stäbe, Armbrüste, Äxte und den Schmied ein. Minikarte und Touchsteuerung folgen dem Blick. Holz und Erz brauchen mehrere Hiebe. Monsterbeute wird sofort verteilt. Spieler können Teamgepäck bergen und über die große Aktionstaste zurückgeben.
 

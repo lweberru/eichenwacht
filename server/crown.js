@@ -1,3 +1,4 @@
+import { changeKarma } from './karma.js'
 import { court, chapters, endings, throne, palace } from '../client/crown.js'
 import { landmarks, dist } from '../client/world.js'
 import { depthAt, depths } from '../client/depths.js'
@@ -40,6 +41,7 @@ export function chronicle(g, s, m, pay, add) {
     if (!p.clothes.includes(7)) p.clothes.push(7)
   }
   for (const [k, n] of Object.entries(c.reward || {})) add(p, k, n)
+  changeKarma(g, p, c.choices ? 30 : 10, 'Der Krone geholfen')
   g.event(p, 'learn')
   g.note(p, p.honor ? 'Die Glocke schweigt · ' + p.honor : 'Kapitel abgeschlossen · ' + c.title)
 }

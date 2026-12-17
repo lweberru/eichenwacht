@@ -6,6 +6,7 @@ import { residence } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
 import { exercises } from './progression.js'
+import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
 import { partyKey, partyPanel } from './cooperation.js'
 import { speech } from './speech.js'
@@ -543,7 +544,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                 state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
               ]
             : page === 'settings'
-              ? [p.name, lite, sound.enabled, state.online, ...restKey(state)]
+              ? [p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
               : page === 'map'
                 ? [
                     town(p)?.name,
@@ -909,6 +910,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
         '</div>' +
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
+        reputation(p) +
         restPanel(state, button) +
         '<div class="options">' +
         button('Figur wechseln', 'roster') +
@@ -943,7 +945,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         html +=
           '<button data-go="actions">Alle Aktionen</button>' +
           '<p>Tippe auf eine Figur oder ihren Namen, um sie ins Team einzuladen. Über Team findest du auch Personen in der Nähe. Einladungen beantwortest du direkt im Spiel.</p>' +
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Zwei Finger zoomen. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Pro Wisch gilt eine Richtung. Zwei Finger auf der freien Fläche zoomen ausschließlich. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
           '<p>Tippe auf ein Objekt in Reichweite oder auf die große Taste unten rechts. Für Holz und Erz wiederholt tippen. Unter Aktionen findest du Fackel, Reittier, Heiltrank und weitere Befehle unabhängig von deiner Leiste. Über Schnelltasten belegst du die acht Felder neu.</p>' +
           '<p>Halte ein Ziel zum Anvisieren gedrückt. „Ziel“ wechselt den Gegner, „Stopp“ löst das Ziel und hält dich an. Im Zauberbuch wählst du einen Spruch oder „Gelände“. Das × bricht die Auswahl ab.</p>' +
           (state.rules.pvp
@@ -1036,6 +1038,10 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     const frost = icy ? '❄ Eis · ' + Math.ceil((sheet.until - state.now) / 1000) + ' s' : ''
     setText(peril, [combatLabel, frost].filter(Boolean).join('  ·  '))
     setText($('#name'), p.name)
+    const karma = $('#karma')
+    setText(karma, '⚖ ' + karmaText(p.karma))
+    karma.classList.toggle('outlaw', p.karma < 0)
+    karma.setAttribute('aria-label', 'Karma ' + p.karma)
     $('#profile').title = [p.name, p.honor, 'Figur & Einstellungen'].filter(Boolean).join(' · ')
     const total =
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
@@ -1075,12 +1081,18 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
     const loc = depthAt(p)?.hall || (town(p) ? town(p).role + ' ' + town(p).name : zone(p)),
       threat = frontier[danger(p)]
-    if (loc + threat + state.rules.pvp + safe(p) !== zoneName) {
-      zoneName = loc + threat + state.rules.pvp + safe(p)
+    const wanted =
+      town(p) &&
+      !p.room &&
+      p.karma < 0 &&
+      !(p.pardonUntil > state.now || p.disguiseUntil > state.now || p.invisibleUntil > state.now)
+    const areaKey = loc + threat + state.rules.pvp + safe(p) + !!wanted
+    if (areaKey !== zoneName) {
+      zoneName = areaKey
       setText($('.location strong'), loc)
-      $('#safe').className = safe(p) ? '' : 'danger'
+      $('#safe').className = safe(p) && !wanted ? '' : 'danger'
       $('#safe').innerHTML = safe(p)
-        ? icon('safe') + 'Schutzzone'
+        ? icon('safe') + (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone')
         : icon('bad') +
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
@@ -1093,6 +1105,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         : !markets.some((o) => dist(o, p) < 5.5))
     )
       open('')
+    const status = lawStatus(p, state.now)
     setText(
       $('#climate'),
       (p.room
@@ -1120,6 +1133,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         (p.aegis > state.now ? ' · Sternenwall ' + Math.ceil((p.aegis - state.now) / 1000) + ' s' : '') +
         (p.brace > state.now ? ' · Parade' : '') +
         (p.hidden > state.now ? ' · Verborgen' : '') +
+        (status ? ' · ' + status : '') +
         (p.slow > state.now ? ' · Verlangsamt' : ''),
     )
     render()
@@ -1216,7 +1230,9 @@ function map(c, s, full, survey) {
             : o.type === 'npc'
               ? '#ffd15e'
               : o.type === 'player'
-                ? '#96caff'
+                ? o.karma < 0
+                  ? '#ff3030'
+                  : '#96caff'
                 : '#bd9461'
       g.beginPath()
       g.arc(px(o.x), pz(o.z), 0.395 * scale, 0, Math.PI * 2)
@@ -1275,7 +1291,15 @@ function map(c, s, full, survey) {
         o.x,
         o.z,
         full ? (depth ? 10 : o.type === 'player' ? 5 : 2.6) : o.type === 'player' ? 8 : 6,
-        species[o.type]?.dmg === 0 ? '#ffba46' : o.type === 'player' ? '#4ed5fa' : '#ff5646',
+        o.type === 'guard'
+          ? '#ffda67'
+          : species[o.type]?.dmg === 0
+            ? '#ffba46'
+            : o.type === 'player'
+              ? o.karma < 0
+                ? '#ff2929'
+                : '#4ed5fa'
+              : '#ff5646',
         !full,
       )
   if (full && !depth) {

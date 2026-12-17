@@ -121,6 +121,7 @@ export const hints = [
 export const objects = [],
   creatures = []
 export const label = {
+  guard: 'Stadtwache',
   tree: 'Baum',
   rock: 'Eisenader',
   herb: 'Sternkraut',

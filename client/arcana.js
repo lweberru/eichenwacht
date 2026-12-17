@@ -75,6 +75,8 @@ export const spellLessons = {
   heal: [0],
   ice: [4, 12],
   ward: [8, 20],
+  disguise: [20, 55],
+  invisible: [30, 85],
   recall: [12, 28],
   chorus: [18, 65],
   aegis: [28, 95],
@@ -87,6 +89,24 @@ export const spellLessons = {
   meteor: [65, 'crown'],
 }
 export const extraSpells = {
+  invisible: {
+    name: 'Unsichtbarkeit',
+    shortcut: '–',
+    symbol: '◌',
+    mana: 32,
+    cost: { lily: 1, dew: 1 },
+    delay: 1000,
+    desc: '12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen.',
+  },
+  disguise: {
+    name: 'Verkleidung',
+    shortcut: '–',
+    symbol: '◈',
+    mana: 24,
+    cost: { herb: 1, rose: 1 },
+    delay: 1000,
+    desc: '90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen.',
+  },
   chorus: {
     name: 'Chor des Lebens',
     shortcut: '–',

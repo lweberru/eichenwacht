@@ -26,7 +26,7 @@
     <div id="hud">
       <button id="profile" data-go="settings" title="Figur & Einstellungen">
         <div id="plate">
-          <div id="name">Eichenwacht</div>
+          <div id="identity"><div id="name">Eichenwacht</div><span id="karma"></span></div>
           <div class="meter red"><i></i><b>100 / 100</b></div>
           <div class="meter blue"><i></i><b>100 / 100</b></div>
           <div class="meter green"><i></i><b>100 / 100</b></div>
@@ -109,6 +109,19 @@
     <aside id="herald" role="status" aria-live="polite" hidden>
       <strong></strong><span></span>
     </aside>
+    <dialog id="prison" aria-labelledby="prison-title">
+      <svg viewBox="0 0 94 78" width="94" height="78" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <path d="M12 72V38a35 35 0 0 1 70 0V72M20 72V38a27 27 0 0 1 54 0V72M5 72H89M47 3V11M24 12L29 18M70 12L65 18M12 38H20M74 38H82M12 54H20M74 54H82"/>
+        <path d="M31 16V72M47 11V72M63 16V72M20 40H74M20 62H74"/>
+        <rect x="38" y="46" width="18" height="12" rx="3" fill="#19222a"/><circle cx="47" cy="51" r="1.25"/>
+      </svg>
+      <h2 id="prison-title">Stadtkerker</h2>
+      <p>Die Wache hat dich festgenommen. Dein Gepäck und deine Fertigkeiten bleiben erhalten.</p>
+      <div>Freilassung in</div><time>3:00</time>
+      <button id="bail"></button><small></small>
+      <p>Die Haftzeit läuft auch offline. Nach der Freilassung lassen dich die Wachen zwei Minuten in Ruhe. Dein Karma bleibt unverändert.</p>
+      <button data-op="roster">Zur Figurenwahl</button>
+    </dialog>
     <dialog id="fallen" tabindex="-1" aria-label="Wiederkehr"></dialog>
     <div id="load">
       <div>

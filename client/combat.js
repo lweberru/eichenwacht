@@ -6,6 +6,8 @@ export const recoverySeconds = {
   heal: 4,
   ice: 6,
   ward: 35,
+  invisible: 75,
+  disguise: 180,
   bolt: 4.5,
   spring: 20,
   recall: 60,

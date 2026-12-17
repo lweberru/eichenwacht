@@ -1,3 +1,4 @@
+import { karmaText } from './justice.js'
 import { activated } from './labyrinth.js'
 import { restProblem, campChance, atFire } from './survival.js'
 import { town, weatherNames } from './world.js'
@@ -52,7 +53,7 @@ export function leaderboard(rows, p) {
   return (
     '<div class="options"><strong>' +
     rows.length +
-    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch 12. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
+    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch 12. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
     rows
       .map(
         (q) =>
@@ -64,6 +65,10 @@ export function leaderboard(rows, p) {
           (q.online ? 'lit' : '') +
           '"></i>' +
           q.name +
+          '</span><span class="' +
+          (q.karma < 0 ? 'outlaw' : 'virtue') +
+          '">' +
+          karmaText(q.karma) +
           '</span><span>' +
           q.ability +
           '</span><span>' +

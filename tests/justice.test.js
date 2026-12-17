@@ -1,0 +1,324 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { monsterKarma } from '../server/karma.js'
+import { town, towns, dist, nearby, clear } from '../client/world.js'
+
+function setUp() {
+  const g = new Game()
+  g.attackRoll = () => 0
+  g.mobs = []
+  g.events.data.enabled = false
+  const [a, b] = ['Ada', 'Bela'].map((key, i) => {
+    const p = g.create(key, key),
+      messages = []
+    Object.assign(p, {
+      x: i,
+      z: -25,
+      weapon: 'magic',
+      bag: { gold: 120, resin: 4, rose: 4, herb: 3, lily: 3, dew: 3 },
+      book: ['invisible', 'disguise', 'fire'],
+      skills: { magic: 90 },
+    })
+    return Object.assign(
+      g.login(key, (m) => messages.push(m)),
+      { messages },
+    )
+  })
+  const act = (s, msg) => g.handle(s, msg)
+  const tick = (ms = 50) => g.tick(0.05, g.now + ms)
+  const watch = g.watch.posts[0]
+  const guard = () => {
+    Object.assign(a.p, { x: watch.x, z: watch.z, karma: -1 })
+    tick()
+  }
+  return { g, a, b, act, tick, guard, watch }
+}
+test('Real karma survives reload, PvP counts a positive victim once and ignores neutral, outlaw and disguised outlaws', () => {
+  for (const karma of [10, 0, -12]) {
+    const { g, a, b } = setUp()
+    b.p.karma = karma
+    b.p.disguiseUntil = g.now + 70000
+    g.hit(a.p, b.p, 500)
+    g.die(b.p, a.p)
+    assert.ok(b.p.death)
+    assert.equal(a.p.karma, karma > 0 ? -90 : 10)
+    const saved = structuredClone(g.db)
+    delete saved.players.Bela.karma
+    const fresh = new Game(saved)
+    assert.equal(fresh.db.players.Ada.karma, a.p.karma)
+    assert.equal(fresh.db.players.Bela.karma, 10)
+  }
+})
+test('Monster karma reflects spawn strength and elite status, peaceful wildlife earns nothing', () => {
+  const { g, a } = setUp()
+  const points = []
+  for (const [type, max, strike] of [
+    ['fox', 20, 0],
+    ['wolf', 32, 5],
+    ['wolf', 56, 10],
+    ['dragon', 600, 32],
+  ]) {
+    const old = a.p.karma,
+      m = { id: type, type, max, hp: 1, strike, seconds: 20, x: 0, z: -25 }
+    g.hit(a.p, m, 10)
+    g.hit(a.p, m, 10)
+    points.push(a.p.karma - old)
+  }
+  assert.deepEqual(points, [0, 1, 2, 12])
+  assert.equal(monsterKarma({ type: 'wolf', elite: 'champion' }), 20)
+  assert.equal(monsterKarma({ type: 'dragon', elite: 'boss' }), 40)
+})
+test('Only completed deliveries and successful events increase karma, once per participant', () => {
+  const { g, a, b, act } = setUp()
+  const n = g.quests.people[0],
+    p = a.p
+  Object.assign(p, {
+    x: n.x,
+    z: n.z,
+    quests: [{ id: 'one', npc: n.id, done: 0, item: 'ore', count: 1, reward: { gold: 20 } }],
+  })
+  const turn = () => act(a, { op: 'quest', action: 'turnIn', id: 'one', npc: n.id })
+  turn()
+  assert.equal(p.karma, 10)
+  p.quests[0].done = p.bag.ore = 1
+  turn()
+  turn()
+  assert.equal(p.karma, 20)
+  for (const phase of ['expired', 'stopped', 'victory']) {
+    g.events.start('orcs')
+    g.events.data.active.participants.push(p.id)
+    g.events.finish(phase)
+  }
+  assert.equal(p.karma, 45)
+  assert.equal(b.p.karma, 10)
+})
+test('Only a manual return of nonempty property gives karma. Repeating the same rescue has a cooldown.', () => {
+  const { g, a, b, act, tick } = setUp()
+  act(a, { op: 'team', action: 'invite', id: b.p.id })
+  act(b, { op: 'team', action: 'accept', id: b.invite.id })
+  const rescue = (id, bag = { ore: 1 }) => {
+    assert.ok(g.teams.rescue(a.p, { bag, id, ownerId: b.p.id }))
+    return () => act(a, { op: 'team', action: 'returnPack', id })
+  }
+  rescue('empty', {})()
+  const hand = rescue('one')
+  hand()
+  hand()
+  rescue('two')()
+  assert.equal(a.p.karma, 18)
+  tick(1800000)
+  rescue('auto')
+  g.tickCount = 19
+  tick(600001)
+  assert.equal(a.p.karma, 18)
+  rescue('three')()
+  assert.equal(a.p.karma, 26)
+  assert.equal(b.p.bag.ore, 4)
+})
+test('Disguise changes the public map, ranking and guard response, never the real score', () => {
+  const { g, a, b, act, tick, guard, watch } = setUp()
+  guard()
+  assert.equal(watch.target, a.p.id)
+  const other = () => g.snapshot(b).entities.find((q) => q.id === a.p.id)?.karma
+  const score = (s) => {
+    act(s, { op: 'ranking' })
+    return s.messages.at(-1).ranking.find((q) => q.name === 'Ada').karma
+  }
+  Object.assign(b.p, { x: a.p.x + 1, z: a.p.z })
+  assert.equal(other(), -1)
+  assert.equal(score(b), -1)
+  act(a, { op: 'cast', spell: 'disguise' })
+  tick()
+  assert.equal(other(), 10)
+  assert.equal(score(b), 10)
+  assert.equal(score(a), -1)
+  assert.equal(a.p.karma, -1)
+  assert.ok(!watch.target)
+  tick(90001)
+  assert.equal(watch.target, a.p.id)
+  assert.equal(score(b), -1)
+  assert.equal(other(), -1)
+})
+test('Invisibility hides player, pet, effects and position from peers and denies blind targeting', () => {
+  const { g, a, b, act, tick } = setUp()
+  a.p.pets = ['wolf']
+  const m = {
+    type: 'wolf',
+    base: { x: 1, z: -25 },
+    hp: 50,
+    max: 50,
+    x: 1,
+    z: -25,
+    id: 'hunter',
+    target: a.p.id,
+  }
+  g.mobs = [m]
+  tick()
+  const visible = () => g.snapshot(b).entities.filter((o) => o.id === a.p.id || o.id === 'pet' + a.p.id)
+  assert.equal(visible().length, 2)
+  b.messages = []
+  b.send = (m) => b.messages.push(m)
+  act(a, { op: 'cast', spell: 'invisible' })
+  tick()
+  assert.ok(a.p.invisibleUntil > g.now)
+  assert.notEqual(m.target, a.p.id)
+  assert.equal(visible().length, 0)
+  assert.ok(g.snapshot(a).entities.some((q) => q.id === a.p.id && q.veiled))
+  assert.equal(g.enemy(b.p, a.p.id, 20), undefined)
+  act(b, { op: 'steal', id: a.p.id })
+  act(b, { op: 'team', action: 'invite', id: a.p.id })
+  assert.equal(a.p.bag.gold, 120)
+  assert.ok(!a.invite)
+  g.event(a.p, 'heal', a.p)
+  assert.ok(!b.messages.some((o) => o.fx && (o.id === a.p.id || o.to === a.p.id)))
+  tick(12001)
+  assert.equal(visible().length, 2)
+  assert.equal(g.enemy(b.p, a.p.id, 20), a.p)
+})
+test('Invisible travellers evade the watch until a hostile action reveals them', () => {
+  const { g, a, act, tick, guard, watch } = setUp()
+  guard()
+  act(a, { op: 'cast', spell: 'invisible' })
+  tick(1500)
+  assert.ok(!watch.target)
+  act(a, { op: 'act', key: 1, heading: 1 })
+  tick()
+  assert.equal(watch.target, a.p.id)
+  assert.ok(!a.p.invisibleUntil)
+})
+test('Watchmen patrol six walkable routes and spare lawful visitors. Outlaws can avoid or defeat them.', () => {
+  const { g, a, b, tick, watch, guard } = setUp()
+  assert.equal(g.watch.posts.length, 6)
+  assert.equal(new Set(g.watch.posts.map((m) => m.town.name)).size, 5)
+  for (const m of g.watch.posts) {
+    for (let i = 0; i <= 20; i++) {
+      const p = {
+        x: m.start.x + ((m.end.x - m.start.x) * i) / 20,
+        z: m.start.z + ((m.end.z - m.start.z) * i) / 20,
+      }
+      assert.equal(town(p), m.town)
+      assert.ok(clear(p, nearby(p)))
+    }
+  }
+  Object.assign(b.p, watch.start)
+  Object.assign(a.p, { x: 0, z: 0, karma: -55 })
+  for (let i = 0; i < 100; i++) tick()
+  assert.ok(!watch.target && dist(watch, watch.start) > 1)
+  guard()
+  assert.equal(g.enemy(a.p, watch.id, 3), watch)
+  assert.ok(!g.enemy(b.p, watch.id, 3))
+  g.handle(a, { op: 'act', key: 1, id: watch.id })
+  assert.ok(watch.hp < watch.max)
+  g.hit(a.p, watch, 800)
+  assert.ok(watch.hp <= 0)
+  assert.equal(a.p.karma, -1)
+  const due = g.now + 180000
+  const alive = () => g.snapshot(a).entities.some((m) => m.id === watch.id)
+  assert.ok(!alive())
+  const restored = new Game(structuredClone(g.db))
+  const post = restored.watch.posts[0]
+  assert.equal(post.hp, 0)
+  restored.tick(0.05, due - 1)
+  assert.equal(post.hp, 0)
+  restored.tick(0.05, due)
+  assert.equal(post.hp, post.max)
+  tick(179999)
+  assert.ok(!alive())
+  tick(1)
+  assert.ok(alive())
+  assert.equal(watch.hp, watch.max)
+  assert.equal(dist(watch, watch.start), 0)
+  assert.ok(!watch.target)
+  tick()
+  assert.equal(watch.target, a.p.id)
+})
+test('Arrest replaces death, locks gameplay across reload and charges bail only once. Safe conduct expires.', () => {
+  const { g, a, b, guard, watch, tick } = setUp()
+  guard()
+  a.p.hp = 4
+  const bag = structuredClone(a.p.bag)
+  tick(1250)
+  const { jail } = a.p
+  assert.ok(jail && !a.p.death)
+  assert.deepEqual(a.p.bag, bag)
+  assert.ok(!g.players.includes(a.p))
+  assert.ok(!g.snapshot(b).entities.some((m) => m.id === a.p.id))
+  assert.ok(!watch.target)
+  const saved = structuredClone(g.db)
+  const copy = new Game(saved),
+    s = copy.login('Ada', () => {})
+  copy.handle(s, { op: 'move', dx: 1, dz: 0 })
+  copy.handle(s, { op: 'cast', spell: 'disguise' })
+  copy.handle(s, { op: 'bail', id: 'no' })
+  assert.equal(s.dx, 0)
+  assert.equal(s.p.disguiseUntil, undefined)
+  assert.deepEqual(s.p.jail, jail)
+  for (let i = 0; i < 2; i++) copy.handle(s, { op: 'bail', id: jail.id })
+  assert.equal(s.p.bag.gold, 60)
+  assert.ok(!s.p.jail)
+  assert.equal(s.p.karma, -1)
+  const w = copy.watch.posts[0]
+  Object.assign(s.p, w.start)
+  copy.tick(0.05, s.p.pardonUntil - 1)
+  assert.ok(!w.target)
+  copy.tick(0.05, s.p.pardonUntil + 1)
+  assert.equal(w.target, s.p.id)
+})
+test('A prisoner without enough gold waits three minutes including offline time, then leaves for free', () => {
+  const { g, a, tick, guard } = setUp()
+  guard()
+  a.p.hp = 1
+  a.p.bag.gold = 2
+  tick(1300)
+  const jail = a.p.jail
+  assert.equal(jail.until - g.now, 180000)
+  g.handle(a, { op: 'bail', id: jail.id })
+  assert.ok(a.p.jail)
+  g.leave(a)
+  tick(180001)
+  g.login('Ada', () => {})
+  assert.ok(!a.p.jail && a.p.pardonUntil > g.now)
+  assert.equal(a.p.bag.gold, 2)
+})
+test('Town protection works both ways for outlaws in all five settlements even with a dead guard', () => {
+  const { g, a, b, act, guard, watch } = setUp()
+  guard()
+  g.hit(a.p, watch, 800)
+  assert.equal(watch.hp, 0)
+  const deny = (s, v) => {
+    const before = [v.p.hp, v.p.bag.gold, v.p.karma, s.p.karma, s.p.mp, s.p.sp]
+    const id = v.p.id
+    assert.equal(g.enemy(s.p, id, 25), undefined)
+    for (const action of [
+      { op: 'act', key: 1, id },
+      { op: 'act', key: 1, id, special: 1 },
+      { op: 'cast', spell: 'fire', id },
+      { op: 'steal', id },
+    ]) {
+      g.now += 200
+      act(s, action)
+    }
+    g.hurt(v.p, 500, s.p)
+    assert.deepEqual([v.p.hp, v.p.bag.gold, v.p.karma, s.p.karma, s.p.mp, s.p.sp], before)
+    assert.ok(!v.p.death)
+  }
+  for (const t of towns) {
+    Object.assign(a.p, { x: t.x, z: t.z + t.r - 0.5 })
+    Object.assign(b.p, { x: t.x, z: t.z + t.r - 1 })
+    assert.equal(town(a.p), t)
+    deny(a, b)
+    deny(b, a)
+    b.p.z = t.z + t.r + 0.5
+    assert.ok(!town(b.p))
+    deny(a, b)
+    deny(b, a)
+    a.p.z = t.z + t.r + 1
+    assert.equal(g.enemy(a.p, b.p.id, 5), b.p)
+  }
+  g.now += 200
+  act(a, { op: 'act', key: 1, id: b.p.id })
+  assert.ok(b.p.hp < 100)
+  act(b, { op: 'cast', spell: 'fire', id: a.p.id })
+  assert.ok(a.p.hp < 100)
+})

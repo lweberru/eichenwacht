@@ -356,6 +356,8 @@ export function soundscape(host = window) {
       chime(
         {
           ward: [55, 62, 69, 74],
+          invisible: [86, 81, 69, 62, 50],
+          disguise: [54, 61, 73, 78, 85],
           heal: [69, 76, 81],
           recall: [81, 76, 72, 69, 62],
           spring: [69, 72, 76, 79],

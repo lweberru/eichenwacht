@@ -146,6 +146,8 @@ export function playerCard(state, q, risk = false) {
   return (
     '<div><strong>' +
     q.name +
+    ' · ⚖ ' +
+    q.karma +
     '</strong><small><span></span> · ' +
     (risk && canFight ? 'PvP' : reason || 'In Sichtweite') +
     '</small></div>' +

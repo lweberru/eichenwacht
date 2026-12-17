@@ -247,6 +247,14 @@ export function createView(canvas) {
     actors = new Map(),
     chunks = new Map()
   const foreground = figureMaterial(true)
+  const outlaw = figureMaterial()
+  outlaw.color.setRGB(1, 0.2, 0.16)
+  outlaw.emissive.setHex(0x720b0b)
+  const veiled = figureMaterial(true)
+  veiled.color.setHex(0x86cff8)
+  veiled.transparent = true
+  veiled.opacity = 0.38
+  veiled.depthWrite = false
   const faint = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,
@@ -640,19 +648,23 @@ export function createView(canvas) {
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
       const role =
-        remote.type === 'player'
-          ? remote.armor
-            ? 'armor'
-            : remote.id === p.id
-              ? 'hero'
-              : 'friend'
-          : remote.type
+        remote.type === 'guard'
+          ? 'armor'
+          : remote.type === 'player'
+            ? remote.armor
+              ? 'armor'
+              : remote.id === p.id
+                ? 'hero'
+                : 'friend'
+            : remote.type
       const attire =
         remote.type === 'player'
           ? [
               remote.mount,
               remote.lit,
               remote.outfit,
+              remote.karma < 0,
+              remote.veiled,
               JSON.stringify(remote.look),
               remote.armorTier,
               remote.shieldTier,
@@ -668,13 +680,16 @@ export function createView(canvas) {
       ) {
         if (m) scene.remove(m)
         m =
-          remote.type === 'player' || remote.type === 'npc'
+          remote.type === 'player' || remote.type === 'npc' || remote.type === 'guard'
             ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '', remote)
             : animal(role)
-        if (remote.id === p.id)
+        if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
+        if (remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
+          const surface = remote.id === p.id ? (remote.veiled ? veiled : foreground) : outlaw
           m.traverse((piece) => {
-            if (piece.material?.isMeshStandardMaterial) piece.material = foreground
+            if (piece.material?.isMeshStandardMaterial) piece.material = surface
           })
+        }
         if (remote.elite) {
           const tint = remote.elite === 'boss' ? 0xff6247 : 0xffc054
           m.scale.multiplyScalar(eliteScale[remote.elite])

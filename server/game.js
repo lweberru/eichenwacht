@@ -1,3 +1,5 @@
+import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
+import { Watch } from './watch.js'
 import { court, chapters } from '../client/crown.js'
 import { audience, chronicle, victories } from './crown.js'
 import { Housing } from './housing.js'
@@ -106,6 +108,7 @@ export class Game {
       }
 
     for (const p of Object.values(this.db.players)) {
+      p.karma ??= startingKarma
       p.look ??= appearance({ cut: 3 })
       p.outfit ??= 1
       p.clothes ??= [0, 1]
@@ -132,6 +135,7 @@ export class Game {
     this.command = command
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
+    this.watch = new Watch(this)
     this.elements.tick()
     this.dialogue = new Dialogue(this, reply)
     for (const p of Object.values(this.db.players)) {
@@ -166,6 +170,7 @@ export class Game {
       pets: [],
       book: ['fire', 'heal'],
       bounty: 0,
+      karma: startingKarma,
     })
     initialize(p)
     this.teams.characters.set(p.id, p)
@@ -195,6 +200,7 @@ export class Game {
     if (prior) s.next = prior.next
     if (!town(p) && !p.room?.royal && !p.death) p.exposed = true
     this.online.set(p.id, s)
+    this.watch.release(s)
     if (this.events.data.active) this.events.announce('join', send)
     if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
     this.broadcast({ log: p.name + ' betritt die Welt.', tone: 'sys' })
@@ -220,10 +226,14 @@ export class Game {
     for (const s of this.online.values()) s.send(m)
   }
   event(p, fx, target = p, value, motion) {
-    this.broadcast({ fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion })
+    const packet = { fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion }
+    // Never reveal a concealed character's coordinates via effects, even with a guessed ID.
+    if (invisible(target, this.now)) return this.online.get(target.id)?.send(packet)
+    if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
+    this.broadcast(packet)
   }
   get players() {
-    return [...this.online.values()].map((s) => s.p).filter((p) => !p.death)
+    return [...this.online.values()].map((s) => s.p).filter((p) => !p.death && !p.jail)
   }
   buildProblem(h) {
     return (
@@ -241,6 +251,8 @@ export class Game {
     this.online.get(p.id)?.send({ log, tone })
   }
   die(p, killer) {
+    if (p.death || p.jail) return
+    if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     fall(this, p, killer)
   }
   damage(p, d, magic = false, pierce = 0) {
@@ -264,8 +276,24 @@ export class Game {
     p.aidedAt = this.now
     this.events.support(p, q)
   }
+  // Town protection applies at both ends, even when the local guard is dead.
+  canPvP(p, q) {
+    return (
+      this.rules.pvp &&
+      p !== q &&
+      !p.death &&
+      !q.death &&
+      !p.jail &&
+      !q.jail &&
+      !safe(p) &&
+      !safe(q) &&
+      !allied(p, q) &&
+      !invisible(q, this.now)
+    )
+  }
   hurt(p, d, killer, magic = false, pierce = 0) {
-    if (p.death || p.room || allied(p, killer)) return
+    if (killer?.name && !this.canPvP(killer, p)) return
+    if (p.death || p.jail || p.room || allied(p, killer)) return
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
@@ -278,7 +306,8 @@ export class Game {
       if (dist(s.p, m) < 18) s.send({ voice, type: m.type, x: m.x, z: m.z })
   }
   hit(p, m, d, magic = false) {
-    if (!this.hunts.canHit(p, m)) return
+    if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
+    if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
       this.hurt(m, d, p, magic, 0.35)
@@ -310,6 +339,7 @@ export class Game {
         bag.core = boss ? 3 : 1
         treasure(bag, boss ? 'warden' : 'elite')
       }
+      changeKarma(this, p, monsterKarma(m), m.title || label[m.type])
       this.teams.reward(p, m, bag)
       this.note(p, (m.title || label[m.type]) + ' besiegt · ' + contents(bag))
     }
@@ -321,12 +351,18 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
+    if (p.jail) {
+      this.watch.release(s, m.op === 'bail' ? m.id : undefined)
+      return
+    }
     if (m.op === 'ranking') {
       if (!(this.rankedAt > now)) {
         this.rankedAt = now + 750
         this.leaders = ranking(this)
       }
-      s.send({ ranking: this.leaders })
+      s.send({
+        ranking: this.leaders.map((row) => (row.name === p.name ? { ...row, karma: p.karma } : row)),
+      })
       return
     }
     if (p.death) {
@@ -640,8 +676,9 @@ export class Game {
     if (m.op === 'steal') {
       if (!this.rules.pvp) return err('Auf dieser Welt ist PvP ausgeschaltet.')
       const q = this.players.find((q) => q.id === m.id)
-      if (!q || q === p || allied(p, q) || !reach(p, q) || !sight(p, q) || safe(q) || safe(p))
+      if (!q || !this.canPvP(p, q) || !reach(p, q) || !sight(p, q))
         return err('Nur in der Wildnis in direkter Nähe möglich.')
+      delete p.invisibleUntil
       s.next = now + 4000
       this.engage(p)
       this.engage(q)
@@ -907,9 +944,13 @@ export class Game {
   }
   enemy(p, id, range, heading) {
     if (p.room || (depthAt(p) && safe(p))) return null
+    const guard = this.watch.posts.find(
+      (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
+    )
+    if (guard) return guard
     const choices = this.mobs.filter((o) => o.hp > 0 && species[o.type].dmg)
-    if (id && this.rules.pvp && !safe(p))
-      choices.push(...this.players.filter((q) => q !== p && !allied(p, q) && !safe(q)))
+    const other = id && this.online.get(id)?.p
+    if (other && this.canPvP(p, other)) choices.push(other)
     return choices
       .filter((o) => {
         if ((id && id !== o.id) || !reach(p, o, range) || !sight(p, o)) return false
@@ -953,6 +994,8 @@ export class Game {
       if (
         !patient ||
         patient.death ||
+        patient.jail ||
+        (patient !== p && invisible(patient, now)) ||
         (patient !== p && (!allied(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
       )
         return err('Wähle ein lebendes Teammitglied in Sichtweite bis 10 m.')
@@ -964,6 +1007,7 @@ export class Game {
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
     if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
+    if (spell.power) delete p.invisibleUntil
     p.mp -= spell.mana
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
@@ -1036,6 +1080,19 @@ export class Game {
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n))
       if (patient !== p) this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
+    } else if (key === 'disguise' || key === 'invisible') {
+      if (key === 'disguise') {
+        p.disguiseUntil = now + 90000
+        this.rankedAt = 0
+      } else {
+        p.invisibleUntil = now + 12000
+        s.pet = null
+        for (const m of this.mobs) if (m.target === p.id) m.target = null
+      }
+      for (const m of this.watch.posts) if (m.target === p.id) m.target = null
+      p.watchUntil = 0
+      this.event(p, key)
+      this.note(p, spell.name + (key === 'disguise' ? ' · 90 Sekunden' : ' · 12 Sekunden'))
     } else if (key === 'ward') {
       p.ward = now + 20000 + rank(p, 'spirit') * 180
       train(p, 'spirit')
@@ -1079,6 +1136,16 @@ export class Game {
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
       if (p.death) continue
+      if (p.jail) {
+        this.watch.release(s)
+        continue
+      }
+      if (p.invisibleUntil <= now) delete p.invisibleUntil
+      if (p.disguiseUntil <= now) {
+        delete p.disguiseUntil
+        this.rankedAt = 0
+      }
+      if (p.pardonUntil <= now) delete p.pardonUntil
       ageSkills(this, p, dt)
       if (p.fire?.until <= now) delete p.fire
       const active = now - s.movingAt < 1600 && (dx || dz)
@@ -1174,7 +1241,7 @@ export class Game {
       p.mp = Math.min(max.mp, p.mp + dt * (2.7 + rank(p, 'meditation') * 0.018))
       if (p.renewal > now) p.hp = Math.min(max.hp, p.hp + dt * 2)
       if (!p.lastHit || now - p.lastHit > 8000) p.hp = Math.min(max.hp, p.hp + dt * 1.6)
-      if (p.pets.length && !s.away && !p.room) {
+      if (p.pets.length && !s.away && !p.room && !invisible(p, now)) {
         if (!s.pet || dist(s.pet, p) > 10)
           s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
         const pet = s.pet,
@@ -1198,7 +1265,8 @@ export class Game {
         }
       }
     }
-    const players = this.players
+    this.watch.tick(dt)
+    const players = this.players.filter((p) => !invisible(p, now))
     for (const m of this.mobs) {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
@@ -1303,7 +1371,7 @@ export class Game {
       .filter(near)
       .map(({ phase, ...n }) => n)
     for (const { p: q, pet, away, invite } of this.online.values()) {
-      if (q.death || !near(q)) continue
+      if (q.death || !near(q) || (q !== p && (invisible(q, this.now) || q.jail))) continue
       entities.push({
         id: q.id,
         x: q.x,
@@ -1324,6 +1392,8 @@ export class Game {
         hp: q.hp,
         max: maxima(q).hp,
         bounty: q.bounty,
+        karma: q === p ? p.karma : shownKarma(q, this.now),
+        veiled: (q === p && invisible(q, this.now)) || undefined,
         mount: q.mount,
         lit: burning(q, this.now),
         armor: !!equipped(q, 'armor'),
@@ -1334,6 +1404,8 @@ export class Game {
       })
       if (pet) entities.push({ ...pet, pet: true })
     }
+    if (!p.room)
+      for (const m of this.watch.posts) if (m.hp > 0 && near(m)) entities.push(this.watch.describe(p, m))
     for (const m of this.mobs)
       if (m.hp > 0 && near(m)) {
         const { x, z, type, a, hp, id, max } = m

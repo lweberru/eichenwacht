@@ -1,3 +1,4 @@
+import { invisible } from './karma.js'
 import { dist } from '../client/world.js'
 const frost = ['bat', 'drake', 'wraith']
 const flame = ['dragon', 'wyrm', 'spider']
@@ -25,7 +26,12 @@ export function windUp(g, m, q, strike) {
   const points = [{ x: point.x, z: point.z }]
   if (enraged)
     for (const p of g.players)
-      if (points.length < 3 && dist(m, p) < 13 && points.every((v) => dist(v, p) > r * 2))
+      if (
+        !invisible(p, g.now) &&
+        points.length < 3 &&
+        dist(m, p) < 13 &&
+        points.every((v) => dist(v, p) > r * 2)
+      )
         points.push({ x: p.x, z: p.z })
   for (const spot of points)
     g.hazards.zones.push({

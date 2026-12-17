@@ -66,7 +66,11 @@ export function pursue(g, m, dest, q, step, retreat = false) {
   for (const offset of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.63, -1.63]) {
     const angle = base + bias + offset * side
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
-    if ((species[m.type].dmg && safe(next)) || !clear(next, obstacles)) continue
+    if (
+      (m.type === 'guard' ? dist(m.town, next) >= m.town.r : species[m.type].dmg && safe(next)) ||
+      !clear(next, obstacles)
+    )
+      continue
     if (pack.some((a) => dist(a, next) < Math.min(0.95, dist(a, m)))) continue
     if (m.eventId) m.track.push({ x: m.x, z: m.z })
     m.detour = offset ? Math.sign(offset) * side : 0

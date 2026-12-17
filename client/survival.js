@@ -11,7 +11,8 @@ export const campChance = (p, weather) =>
   )
 export const atFire = (p, now) => p.fire?.until > now && dist(p, p.fire) <= 3
 export function combatTime(p, now) {
-  if (p.death || town(p)) return 0
+  if (p.death || p.jail) return 0
+  if (town(p)) return Math.max(0, (p.watchUntil || 0) - now)
   return Math.max(
     0,
     (p.lastHit || 0) + 12000 - now,

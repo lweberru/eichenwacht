@@ -1,3 +1,4 @@
+import { changeKarma } from './karma.js'
 import { chapter, delivered, journeys, goalName } from '../client/journeys.js'
 import { describe } from '../client/quests.js'
 import { dist } from '../client/world.js'
@@ -38,6 +39,7 @@ export function advance(game, s, m, pay, add) {
     if (progress.bonus) reward.ruby = 1
     const following = begin(p, series, progress.step + 1, next?.paths ? m.route : progress.route)
     for (const [item, count] of Object.entries(reward)) add(p, item, count)
+    changeKarma(game, p, following ? 10 : 20, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
     game.event(p, 'craft')
     game.note(
       p,

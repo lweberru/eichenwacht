@@ -1,6 +1,7 @@
 import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
+import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
 import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
@@ -60,6 +61,7 @@ function leave() {
   ui.open('')
   speech.stop()
   group.clear()
+  jail()
   ready = false
   state = null
   player = null
@@ -86,6 +88,7 @@ $('#aim').onclick = cancelAim
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
   if (target?.type === 'player') return { id }
+  if (target?.type === 'guard' && target.hostile) return { id }
   if (target && species[target.type]?.dmg) {
     if (dist(player, target) <= range) return { id }
     return { heading: Math.atan2(target.x - player.x, target.z - player.z) }
@@ -194,6 +197,7 @@ const group = cooperation(send, selectMate, (choice, id) => {
   if (choice === 'attack' && canFight) act(1, id)
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
 })
+const jail = prison(send)
 const lobby = gate(transmit, leave, audio)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -215,7 +219,7 @@ function connect() {
             : 'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
-      if (m.me.death && !state?.me.death) {
+      if ((m.me.death && !state?.me.death) || (m.me.jail && !state?.me.jail)) {
         release()
         ui.open('')
         focus = null
@@ -233,6 +237,7 @@ function connect() {
       if (!dir.dx && !dir.dz) player.a = m.me.a
       ui.update(m)
       group.update(m, focus)
+      jail(m)
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
@@ -315,7 +320,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (state?.me.death) return
+  if (state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select')) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -433,7 +438,8 @@ function pick(x, y, touchLabel = false) {
     const byId = new Map(candidates.map((o) => [o.type === 'stall' ? o.id + 'shop' : o.id, o]))
     for (const [id, el] of [...labels].reverse()) {
       const o = byId.get(id)
-      if (!o || !(o.type === 'player' || verbs[o.type]) || dist(o, player) > 38) continue
+      if (!o || !(o.type === 'player' || o.type === 'guard' || verbs[o.type]) || dist(o, player) > 38)
+        continue
       const box = el.getBoundingClientRect()
       if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return o
     }
@@ -451,6 +457,7 @@ function pick(x, y, touchLabel = false) {
         tree: 2.52,
         house: 3.3,
         farm: 2.8,
+        guard: 1.26,
         player: o.swimming ? 0.5 : 1.15,
         orcChief: 1.41,
         orc: 1.09,
@@ -491,7 +498,7 @@ const touch = touchControls(canvas, {
   },
   cycle: () => {
     const targets = state.entities
-      .filter((o) => species[o.type]?.dmg && !o.pet && dist(player, o) < 22)
+      .filter((o) => (species[o.type]?.dmg || o.hostile) && !o.pet && dist(player, o) < 22)
       .sort((a, b) => dist(player, a) - dist(player, b))
     const o = targets[(targets.findIndex((o) => o.id === focus) + 1) % targets.length]
     focus = o?.id
@@ -529,6 +536,12 @@ function choose(e) {
     focus = null
     return
   }
+  if (o?.type === 'guard') {
+    if (!o.hostile) return notice('Stadtwache · Hält Ausschau nach Geächteten.')
+    focus = o.id
+    if (dist(o, player) <= weapons[state.me.weapon].range) return act(1, o.id)
+    return notice('Stadtwache anvisiert · Geh näher heran.')
+  }
   const hostile = o?.hp && !o.pet && species[o.type]?.dmg
   const distance = o && dist(player, o)
   const action = worldAction(e.pointerType, o, distance, hostile && weapons[state.me.weapon].range)
@@ -548,7 +561,7 @@ function choose(e) {
           ' · ' +
           Math.ceil(o.hp) +
           ' Leben · ' +
-          (safe(o) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
+          (safe(o) || safe(state.me) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
       )
     return
   }
@@ -712,7 +725,16 @@ function overlays(arr, now) {
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
         o.name + (o.honor ? ' · ' + o.honor : '') + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
-        friendly(state, o.id) ? 'deliver' : 'other',
+        o.karma < 0 ? 'outlaw' : friendly(state, o.id) ? 'deliver' : 'other',
+      )
+    else if (o.type === 'guard')
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        3.05,
+        '♜ Stadtwache' + (o.hostile || o.hp < o.max ? ' · ' + Math.ceil(o.hp) + ' / ' + o.max : ''),
+        o.hostile ? 'foe raider' : 'watch',
       )
     else if (['palace', 'tailor', 'exit', 'evidence'].includes(o.type))
       tag(
@@ -897,7 +919,8 @@ function overlays(arr, now) {
         (step?.required || strokes(rank(state.me, o.type === 'rock' ? 'ore' : 'wood')))
     }
   }
-  const hostile = focus && state.entities.some((q) => q.id === focus && species[q.type]?.dmg && !q.pet)
+  const hostile =
+    focus && state.entities.some((q) => q.id === focus && (species[q.type]?.dmg || q.hostile) && !q.pet)
   const symbol = interactionIcon(state, fish ? { type: 'fish' } : o, hostile)
   primaryButton($('#strikepad'), state, symbol, msg, icon)
   if ($('#use').dataset.msg !== msg) {
@@ -909,7 +932,7 @@ function overlays(arr, now) {
 // Keep input responsive independently of GPU frame time.
 let lastSim = performance.now()
 function simulate(now, arr) {
-  if (!ready || state.me.death || now <= lastSim) return
+  if (!ready || state.me.death || state.me.jail || now <= lastSim) return
   walk(Math.min(0.085, (now - lastSim) / 1000), now, arr)
   lastSim = now
 }

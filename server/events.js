@@ -1,3 +1,4 @@
+import { changeKarma } from './karma.js'
 import { orders, objective, assaultPack, attackObjective } from './assaults.js'
 import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
@@ -244,6 +245,7 @@ export class WorldEvents {
       const { gold } = events[e.kind]
       for (const p of Object.values(game.db.players)) {
         if (!e.participants.includes(p.id)) continue
+        changeKarma(game, p, 25, 'Weltereignis gewonnen')
         p.bag.gold = (p.bag.gold || 0) + gold
         p.bag.rune = (p.bag.rune || 0) + 1
         game.note(p, 'Weltereignis · +' + gold + ' Gold und eine Reiserune')

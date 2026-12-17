@@ -1,3 +1,4 @@
+import { shownKarma } from './karma.js'
 import { atFire, restProblem, campChance } from '../client/survival.js'
 import { equipped } from '../client/equipment.js'
 import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
@@ -27,7 +28,7 @@ export function camp(g, s, pay, roll = Math.random) {
 }
 export function sleep(g, s) {
   const { p } = s
-  if (p.death) return false
+  if (p.death || p.jail) return false
   if (p.room?.royal) return true
   if (p.room) return g.housing.sleep(p)
   if (town(p)) return true
@@ -51,6 +52,7 @@ export function ranking(game) {
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
       return {
         name: p.name,
+        karma: shownKarma(p, game.now),
         online: game.online.has(p.id),
         ability,
         gear,
