@@ -81,20 +81,23 @@ function draw(look, color, outfit, close = false) {
   renderer.setSize(300, close ? 300 : 420, false)
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1.06, 1.06, 1.484, -1.484, 0.05, 12)
-  const key = new T.DirectionalLight(0xffe6c6, 2.1)
-  key.position.set(3, 5, 4)
+  const key = new T.DirectionalLight(0xffe4be, 2.47)
+  key.position.set(-1.5, 3, 5)
   camera.position.set(0, 1.6, 6)
   camera.lookAt(0, 1.16, 0)
   if (close) {
     const h = [1, 1.055, 0.83, 1.09][look?.race || 0]
-    Object.assign(camera, { top: 0.97 * h, bottom: -0.97 * h, left: -0.97 * h, right: 0.97 * h })
+    Object.assign(camera, { top: 0.684 * h, bottom: -0.684 * h, left: -0.684 * h, right: 0.684 * h })
     camera.updateProjectionMatrix()
     camera.position.set(0, h * 2.2, 6)
     camera.lookAt(0, h * 1.78, 0)
   }
   const body = hero('hero', color, 'wrestle', '', { look, outfit })
+  body.animate(0, 0, 0)
   body.rotation.y = -0.4
-  scene.add(body, key, new T.HemisphereLight(0xfaf6ff, 0xa58986, 1.86))
+  const rim = new T.DirectionalLight(0xffc26e, 2.38)
+  rim.position.set(-4, 3, -4)
+  scene.add(body, key, rim, new T.HemisphereLight(0xe4efff, 0xcdaca1, 1.9))
   renderer.render(scene, camera)
 }
 export const tailorAt = (p) => tailors.find((o) => dist(o, p) <= o.r + 2.3)

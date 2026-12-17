@@ -19,3 +19,7 @@ Use case: stylized-concept. A stunning cinematic widescreen 16:9 horizontal land
 ## Bestiarium
 
 [Die 27 Miniaturen](wesen.webp) sind Renderings der eigenen 3D-Modelle. Die Erzeugung erfolgt lokal über `npm run portraits`.
+
+## Grafikvergleich
+
+Die zehn JPEGs in [vergleich](../vergleich/) zeigen eigene Renderings aus Eichenwacht 0.12.0 und 0.13.0, jeweils mit 1280 × 800 Pixeln. Die vier Außenansichten stammen aus einer lokalen Testwelt in Chromium bei Sonnenschein, gleicher Kameraposition und ausgeblendeter Bedienoberfläche. Für die fünfte Ansicht wurden die originalen Figurenmodelle beider Versionen im gleichen Licht nebeneinander aufgestellt. Die Muster für Holz, Mauerwerk und Wasser erzeugt [surfaces.js](../surfaces.js). Das Laub entsteht im Browser mit [woodland.js](../woodland.js).

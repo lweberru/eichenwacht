@@ -1,3 +1,4 @@
+import { grain, terrainDetail } from './surfaces.js'
 import { eliteScale } from './combat.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
@@ -93,12 +94,9 @@ export function createView(canvas) {
   tex.anisotropy = 4
   const ground = new T.Mesh(new T.PlaneGeometry(192, 192), new T.MeshLambertMaterial({ map: tex }))
   ground.material.transparent = true
-  ground.material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      '#include <map_fragment>\n diffuseColor.a*=1.-smoothstep(.392,.499,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));',
-    )
-  }
+  ground.renderOrder = -2
+  terrainDetail(backdrop.material, 768)
+  terrainDetail(ground.material, 192, true)
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   scene.add(ground)
@@ -110,24 +108,28 @@ export function createView(canvas) {
   const water = new T.Mesh(
     new T.PlaneGeometry(768, 768),
     new T.ShaderMaterial({
-      uniforms: { time, shores: { value: shores } },
+      uniforms: { time, grain: { value: grain() }, daylight: { value: 1 }, shores: { value: shores } },
       vertexShader:
         'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 coord;
     uniform sampler2D shores;
-    uniform float time;
+    uniform float time,daylight; uniform sampler2D grain;
     void main(){
       float d=(texture2D(shores,coord).r*255.-128.)/18.;
       if(d<-.036)discard;
       vec2 p=coord*768.-384.;
-      float x=p.x,y=p.y+time*.47;
-      float w=sin(y*11.+sin(x*2.+time)*1.6)+sin(x*2.-y*19.+sin(.7*y))+sin(x*3.+y*4.-time);
-      vec3 deep=vec3(.012,.107,.177),shoal=vec3(.086,.548,.502);
-      vec3 c=mix(shoal,deep,smoothstep(.04,6.6,d));
-      c+=vec3(.013,.026,.03)*w;
-      float foam=smoothstep(.71,.99,cos(d*11.-time*2.7+.61*sin(x*3.+p.y))) * (1.-smoothstep(.0,.8,d));
-      c+=vec3(.67,.75,.66)*(foam*.58+smoothstep(2.42,2.96,w)*.72+.65*(1.-smoothstep(.0,.09,d)));
-      gl_FragColor=vec4(c,1.);
+      vec2 flow=vec2(.044,-.087)*time;
+      vec2 bend=texture2D(grain,p*.14+flow*.29).aa-.5;
+      float w=texture2D(grain,p*vec2(.098,.32)+flow+bend*.085).a;
+      float crossWave=texture2D(grain,p*vec2(.13,.41)-flow*.62).a;
+      float crest=w*.62+crossWave*.38;
+      vec3 deep=vec3(.014,.073,.131),shoal=vec3(.061,.368,.321);
+      vec3 c=mix(shoal,deep,smoothstep(.04,4.91,d+bend.x));
+      c*=.53+.9*crest+.19*bend.x;
+      float foam=smoothstep(.76,.994,cos(d*11.-time*2.7+3.7*bend.x)) * (1.-smoothstep(.0,.8,d));
+      c+=vec3(.44,.67,.67)*(foam*.31+smoothstep(.55,.78,crest)*.45+.4*(1.-smoothstep(.0,.15,d)));
+      c+=vec3(1.,.87,.6)*smoothstep(.681,.761,crest)*1.25;
+      gl_FragColor=vec4(c*daylight,1.);
       #include <colorspace_fragment>
     }`,
     }),
@@ -237,6 +239,31 @@ export function createView(canvas) {
     depthWrite: false,
     opacity: 0.85,
   })
+  // One instanced draw for diffuse contact shadows, also on touch devices.
+  const contact = new T.InstancedMesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadows, 512)
+  const placement = new T.Matrix4()
+  const footprint = {
+    tree: 4.7,
+    rock: 3.3,
+    inn: 12,
+    house: 12,
+    palace: 21,
+    district: 10,
+    stall: 7,
+    well: 6.5,
+    lamp: 2.5,
+    fence: 3.2,
+    tailor: 7,
+    mill: 8,
+    farm: 10,
+    herb: 1.55,
+    watch: 6,
+    cache: 2.1,
+    portal: 6,
+  }
+  contact.frustumCulled = false
+  contact.renderOrder = -1
+  scene.add(contact)
   const ripple = new T.RingGeometry(0.956, 1, 48)
   const foam = new T.MeshBasicMaterial({
     color: 0xc2fff8,
@@ -339,6 +366,7 @@ export function createView(canvas) {
       hearth.intensity = 8 + Math.sin(9 * t) + Math.cos(17 * t)
     }
     const keep = new Set()
+    contact.count = 0
     for (const o of [
       ...localObjects(p, Math.hypot(width, height / axes.sin) / (2 * scale) + 13),
       ...state.loot,
@@ -432,8 +460,19 @@ export function createView(canvas) {
           aura.visible = gem.visible = !hidden
         }
       }
+      if (m.leaves) {
+        m.leaves.visible = m.material !== faint
+        const wind = state.weather === 'storm' ? 0.046 : state.weather === 'wind' ? 0.033 : 0.012
+        m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
+      }
+      const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
+      if (diameter && contact.count < contact.instanceMatrix.count) {
+        placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, 0.019, o.z)
+        contact.setMatrixAt(contact.count++, placement)
+      }
       if (o.type === 'rock') m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
     }
+    contact.instanceMatrix.needsUpdate = true
     for (const [k, m] of props)
       if (!keep.has(k)) {
         scene.remove(m)
@@ -455,7 +494,7 @@ export function createView(canvas) {
     camera.lookAt(center.x, 0, center.z)
     let x = Math.round(p.x / 3) * 3,
       z = Math.round(p.z / 3) * 3
-    sun.position.set(x - 24, 36, z + 18)
+    sun.position.set(x - 34, 37, z + 9)
     sun.target.position.set(x, 0, z)
     const underground = depthAt(p),
       night = p.room ? 0 : darkness(state.now),
@@ -467,10 +506,10 @@ export function createView(canvas) {
     }
     for (const [d, m] of chambers) m.visible = d === underground
     scene.background.set(p.room ? 0x171422 : underground ? 0x10121f : 0x466635)
-    hemisphere.intensity = underground ? 0.44 : 1.76 - night * 1.16
-    hemisphere.color.set(underground ? 0x8891c6 : 0xfff9ff)
+    hemisphere.intensity = underground ? 0.44 : 1.51 - night * 0.91
+    hemisphere.color.set(underground ? 0x8891c6 : 0xdde8ff)
     hemisphere.color.lerp(new T.Color(0x668cd6), night)
-    hemisphere.groundColor.set(underground ? 0x75647c : 0xd4bac8)
+    hemisphere.groundColor.set(underground ? 0x75647c : 0xc3a3a2)
     torch.visible = lit || !!underground || night > 0
     torch.color.set(lit ? 0xffac49 : underground ? underground.tint : 0x89bfff)
     torch.distance = lit ? 18 : 7
@@ -496,10 +535,12 @@ export function createView(canvas) {
         ? 1.1
         : state.weather === 'rain'
           ? 1.6
-          : 2.38
+          : 3.24
     if (underground) sun.intensity = 0.34
     else sun.intensity *= 1 - night * 0.89
-    sun.color.set(0xffe6be).lerp(new T.Color(0x758ddd), night)
+    water.material.uniforms.daylight.value =
+      (1 - night * 0.76) * (state.weather === 'storm' ? 0.65 : state.weather === 'rain' ? 0.79 : 1)
+    sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
     selection.material.color.set(
       state.me.ward > state.now || state.me.aegis > state.now || state.me.brace > state.now
         ? 0x79ffff
@@ -582,6 +623,7 @@ export function createView(canvas) {
             const mat = piece.material
             if (!colors.has(mat)) {
               const shaded = mat.clone()
+              shaded.onBeforeCompile = mat.onBeforeCompile
               shaded.emissive.setHex(tint)
               shaded.emissiveIntensity = 0.24
               colors.set(mat, shaded)

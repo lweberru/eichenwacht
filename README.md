@@ -4,7 +4,13 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md)
 
-![Die neue Küste von Dornhafen mit Leuchtturm und Fischerboot](docs/Dornhafen.jpg)
+![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
+
+## Die Grafik vergleichen
+
+Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der fünf Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.13.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
+
+Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
 ## Gemeinsam entwickeln
 

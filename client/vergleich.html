@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vorher und nachher · Eichenwacht</title>
+    <style>
+      @font-face {
+        font-family: Title;
+        src: url(vendor/cinzel.woff2);
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(vendor/body.woff2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #e8e4d7;
+        background: radial-gradient(ellipse at 40% -20%, #19383d, transparent 70%), #091419;
+        font:
+          15px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 1280px;
+        width: 94%;
+        margin: auto;
+        padding: 20px 0;
+      }
+      header,
+      nav,
+      footer,
+      .switch {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #c799514f;
+        padding-bottom: 14px;
+      }
+      h1 {
+        font:
+          600 clamp(21px, 3vw, 31px) Title,
+          Georgia,
+          serif;
+        letter-spacing: 1px;
+        color: #ffe1a3;
+        margin: 0;
+      }
+      h1 span {
+        display: inline-block;
+        font:
+          13px Inter,
+          sans-serif;
+        letter-spacing: 0.03em;
+        color: #d4d7cd;
+      }
+      a {
+        color: #f3d291;
+        text-underline-offset: 5px;
+      }
+      button {
+        border: 1px solid #cca36655;
+        border-radius: 6px;
+        min-height: 42px;
+        padding: 8px 17px;
+        color: #e7dfc9;
+        font: inherit;
+        background: #101f24;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: #f9d99b;
+      }
+      button[aria-pressed='true'] {
+        background: #e8c484;
+        color: #1b1915;
+        border-color: #ffe1a4;
+      }
+      nav {
+        margin: 16px 0;
+        justify-content: center;
+        gap: 8px;
+      }
+      article {
+        max-width: 100%;
+        width: clamp(700px, calc((100svh - 247px) * 1.6), 1280px);
+        margin: auto;
+      }
+      figure {
+        --split: 43%;
+        width: 100%;
+        aspect-ratio: 8/5;
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+        border-radius: 7px;
+        outline: 1px solid #b68b53;
+        box-shadow: 0 12px 32px #0006;
+        isolation: isolate;
+      }
+      figure:focus-within {
+        outline: 2px solid #ffdc8a;
+        outline-offset: 3px;
+      }
+      img,
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        user-select: none;
+        pointer-events: none;
+      }
+      #old {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      input {
+        margin: 0;
+        opacity: 0;
+        cursor: ew-resize;
+        pointer-events: auto;
+        touch-action: pan-y;
+      }
+      .bar {
+        position: absolute;
+        left: var(--split);
+        background: #fff1b7;
+        box-shadow: 0 0 9px #0f1414;
+        width: 2px;
+        inset-block: 0;
+        pointer-events: none;
+      }
+      .bar:after {
+        content: '‹ ›';
+        display: grid;
+        place-items: center;
+        position: absolute;
+        left: 1px;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        background: #122529ed;
+        color: #ffe1a4;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 2px solid #ffe1a4;
+        font: 24px/1 system-ui;
+        white-space: pre;
+      }
+      .stamp {
+        position: absolute;
+        top: 12px;
+        padding: 5px 12px;
+        background: #0a151be8;
+        border: 1px solid #ffe2ae77;
+        color: #fff4db;
+        font-size: 13px;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      #before {
+        left: 12px;
+      }
+      #after {
+        right: 12px;
+      }
+      footer {
+        margin-top: 16px;
+        gap: 10px;
+      }
+      .switch {
+        gap: 4px;
+      }
+      .switch button {
+        padding-inline: 13px;
+      }
+      p {
+        margin: 0;
+        color: #cbd5d3;
+      }
+      #note {
+        margin: 12px 0;
+        color: #f5e1ba;
+      }
+      small {
+        color: #a6babb;
+      }
+      @media (max-width: 780px) {
+        main {
+          padding-block: 12px;
+        }
+        button,
+        .switch button {
+          font-size: 13px;
+          padding: 7px 10px;
+        }
+        nav {
+          margin: 12px 0;
+          gap: 5px;
+        }
+        .bar:after {
+          width: 32px;
+          height: 32px;
+          font-size: 20px;
+        }
+        .stamp {
+          font-size: 11px;
+          padding: 3px 6px;
+        }
+        h1 span {
+          display: block;
+        }
+        footer {
+          flex-direction: column-reverse;
+        }
+        p {
+          text-align: center;
+          font-size: 14px;
+        }
+        #note {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Eichenwacht <span>Grafikvergleich</span></h1>
+        <a href="./">Zum Spiel ↗</a>
+      </header>
+      <nav aria-label="Szene auswählen">
+        <button value="hain" aria-pressed="true">Lichtfurt</button>
+        <button value="licht">Marktplatz</button>
+        <button value="stadt">Schlosstor</button>
+        <button value="wald">Flussufer</button>
+        <button value="figuren">Figuren</button>
+      </nav>
+      <article>
+        <figure>
+          <img id="new" src="vergleich/nachher-hain.jpg" alt="Lichtfurt in Version 0.13.0" />
+          <img id="old" src="vergleich/vorher-hain.jpg" alt="Lichtfurt in Version 0.12.0" />
+          <div class="bar" aria-hidden="true"></div>
+          <span class="stamp" id="before">Vorher · 0.12</span>
+          <span class="stamp" id="after">Nachher · 0.13</span>
+          <input aria-label="Anteil der alten Grafik" type="range" min="0" max="100" value="43" />
+        </figure>
+        <footer>
+          <p>Ziehe die Trennlinie mit Maus oder Finger.</p>
+          <div class="switch" role="group" aria-label="Ansicht">
+            <button value="100">Vorher</button>
+            <button value="43">Vergleich</button>
+            <button value="0">Nachher</button>
+          </div>
+        </footer>
+        <p id="note" aria-live="polite"></p>
+        <small
+          >Aufnahmen aus beiden Spielversionen mit gleicher Kamera. Die Weltbilder zeigen einen sonnigen
+          Vormittag ohne Bedienoberfläche. Bewohner, Tiere und Blätter bewegen sich zwischen den
+          Aufnahmen.</small
+        >
+      </article>
+    </main>
+    <script>
+      const find = (selector) => document.querySelector(selector)
+      const slider = find('input')
+      const notes = {
+        hain: 'Am Ortsrand von Lichtfurt fallen die runden Giebelfenster, gewölbten Dachziegel und die feinen Blätter der Bäume auf.',
+        licht:
+          'Auf dem Marktplatz treffen warmes Sonnenlicht und kühle Schatten aufeinander. Achte auf den Wasserlauf am Brunnen und die Maserung des Marktstands.',
+        stadt:
+          'Am Tor von Schloss Abendrot in Goldhain siehst du die Steinlagen, den geschwungenen Torbogen und die Beschläge der Holztüren.',
+        wald: 'Die Strömung bricht das Licht in kleinen Wellen. Am Ufer wachsen Gräser, Stauden und verzweigte Nadelbäume.',
+        figuren:
+          'König Aldren, eine Waldelfin und ein Bogenschütze. Für diese Nahaufnahme stehen die drei Spielfiguren in beiden Versionen vor demselben neutralen Hintergrund.',
+      }
+      function split(n) {
+        slider.value = n
+        slider.setAttribute('aria-valuetext', n + ' Prozent vorher, ' + (100 - n) + ' Prozent nachher')
+        find('figure').style.setProperty('--split', n + '%')
+        find('#before').hidden = n < 30
+        find('#after').hidden = n > 70
+        find('.bar').hidden = n === 0 || n === 100
+        document
+          .querySelectorAll('.switch button')
+          .forEach((button) =>
+            button.setAttribute('aria-pressed', +button.value === (n === 0 || n === 100 ? n : 43)),
+          )
+      }
+      slider.oninput = () => split(+slider.value)
+      for (const button of document.querySelectorAll('.switch button'))
+        button.onclick = () => split(+button.value)
+      const tabs = document.querySelectorAll('nav button')
+      let request = 0
+      async function select(tab) {
+        const id = ++request
+        const { value, textContent } = tab
+        const pair = ['vorher', 'nachher'].map((time) => {
+          const image = new Image()
+          image.src = 'vergleich/' + time + '-' + value + '.jpg'
+          return image
+        })
+        try {
+          await Promise.all(pair.map((image) => image.decode()))
+          if (id !== request) return
+          for (const other of tabs) other.setAttribute('aria-pressed', other === tab)
+          find('#old').src = pair[0].src
+          find('#new').src = pair[1].src
+          find('#old').alt = textContent + ' in Version 0.12.0'
+          find('#new').alt = textContent + ' in Version 0.13.0'
+          find('#note').textContent = notes[value]
+        } catch {
+          if (id === request)
+            find('#note').textContent =
+              'Bilder konnten nicht geladen werden. Wähle die Szene bitte erneut aus.'
+        }
+      }
+      for (const tab of tabs) tab.onclick = () => select(tab)
+      find('#note').textContent = notes.hain
+      split(+slider.value)
+    </script>
+  </body>
+</html>

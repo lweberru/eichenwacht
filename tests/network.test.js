@@ -95,6 +95,12 @@ test(
     }
     await start()
     assert.equal((await fetch(url)).status, 200)
+    const preview = await fetch(url + '/vergleich.html')
+    assert.equal(preview.status, 200)
+    assert.match(await preview.text(), /type="range"/)
+    const photo = await fetch(url + '/vergleich/nachher-hain.jpg')
+    assert.equal(photo.headers.get('content-type'), 'image/jpeg')
+    assert.equal(new DataView(await photo.arrayBuffer()).getUint16(0), 0xffd8)
     for (const path of ['/server/main.js', '/data/world.json', '/data/world.json.admin-code'])
       assert.equal((await fetch(url + path)).status, 404)
     const name = 'Wanderer',

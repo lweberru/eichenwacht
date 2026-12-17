@@ -1,3 +1,5 @@
+import { detailMaterial } from './surfaces.js'
+import { woodland, crown } from './woodland.js'
 import { camps } from './frontier.js'
 import { herbs } from './arcana.js'
 import { outfits, skins, hairs } from './appearance.js'
@@ -24,29 +26,70 @@ const timber = 0x663925,
   cloth = 0x04888a,
   linen = 0xffe6af,
   skin = 0xd88950
-const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+const mat = detailMaterial()
+const wood = new Set([timber, oak, cut, 0x92502a, 0x674029, 0x553320])
+const windows = new Set([0xffcc54, 0xffbf5c, 0xffb343, 0xffbf6a, 0xffc859])
 const primitive = new Map(),
   templates = new Map()
 const v = new T.Vector3(),
+  normal = new T.Vector3(),
   rot = new T.Euler(),
   mx = new T.Matrix4(),
   color = new T.Color()
 let positions = [],
+  normals = [],
+  surfaces = [],
   colors = [],
   rnd = random(512)
 const pick = (a) => a[Math.floor(rnd() * a.length)]
 function shape(key, create, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
   if (!primitive.has(key)) {
     const g = create()
-    primitive.set(key, (g.index ? g.toNonIndexed() : g).attributes.position.array)
+    primitive.set(key, (g.index ? g.toNonIndexed() : g).attributes)
   }
-  const pts = primitive.get(key)
+  const { position, normal: source, uv } = primitive.get(key)
+  const sphere = key.startsWith('orb'),
+    box = key === 'b'
+  const finish = windows.has(c)
+    ? 3
+    : wood.has(c)
+      ? 1
+      : (c === stone || c === pale || c === 0x938071 || c === 0xbba998) &&
+          !sphere &&
+          Math.max(w, h, d) > 1.35
+        ? 2
+        : 0
   color.set(c)
   mx.makeRotationFromEuler(rot.set(rx, ry, rz, 'YXZ'))
-  for (let i = 0; i < pts.length; i += 3) {
-    v.set(pts[i] * w, pts[i + 1] * h, pts[i + 2] * d).applyMatrix4(mx)
+  for (let i = 0; i < position.count; i++) {
+    v.fromBufferAttribute(position, i)
+    if (sphere) normal.copy(v)
+    else normal.fromBufferAttribute(source, i)
+    // Keep baked smooth normals under non-uniform scale. Each face of timber
+    // follows the grain of the longest axis, including tilted beams.
+    v.set(v.x * w, v.y * h, v.z * d)
+    if (box) {
+      const u = normal.x ? v.z : v.x,
+        t = normal.y ? v.z : v.y
+      const swap = finish === 1 && (normal.x ? d : w) > (normal.y ? d : h)
+      surfaces.push((x + (swap ? t : u)) * 0.32, (y + z + (swap ? u : t)) * 0.32, finish)
+    } else {
+      surfaces.push(
+        uv.getX(i) * (key === 'roof' ? 0.21 : key.startsWith('profile') ? 0.59 : Math.max(0.32, w * 2)),
+        uv.getY(i) * (key === 'roof' ? 0.17 : h * 0.34),
+        finish,
+      )
+    }
+    normal.set(normal.x / w, normal.y / h, normal.z / d).transformDirection(mx)
+    normals.push(normal.x, normal.y, normal.z)
+    v.applyMatrix4(mx)
     positions.push(x + v.x, y + v.y, z + v.z)
-    const f = Math.max(0.56, Math.min(1.13, 0.91 + (0.27 * v.y) / h))
+    const f =
+      key === 'roof'
+        ? 0.95
+        : key === 'blade'
+          ? 0.53 + position.getY(i) * 0.78
+          : Math.max(0.56, Math.min(1.13, 0.91 + (0.27 * v.y) / h))
     colors.push(color.r * f, color.g * f, color.b * f)
   }
 }
@@ -54,7 +97,7 @@ function box(c, x, y, z, w, h, d, rx, ry, rz) {
   shape('b', () => new T.BoxGeometry(), c, x, y, z, w, h, d, rx, ry, rz)
 }
 function lump(c, x, y, z, w, h = w, d = w, a = 0, detail = 0) {
-  shape('l' + detail, () => new T.IcosahedronGeometry(1, detail), c, x, y, z, w, h, d, 0, a, 0.13)
+  shape('orb' + detail, () => new T.IcosahedronGeometry(1, detail), c, x, y, z, w, h, d, 0, a, 0.13)
 }
 function cyl(c, x, y, z, r, h, ratio = 1, n = 10, rx = 0, ry = 0, rz = 0) {
   shape(
@@ -70,6 +113,93 @@ function cyl(c, x, y, z, r, h, ratio = 1, n = 10, rx = 0, ry = 0, rz = 0) {
     rx,
     ry,
     rz,
+  )
+}
+// Elliptical sections for fitted garments, turned stone and rounded leather.
+function profile(name, c, x, y, z, sections, depth = 1, rx = 0, rz = 0) {
+  shape(
+    'profile-' + name,
+    () =>
+      new T.LatheGeometry(
+        sections.map(([height, radius]) => new T.Vector2(radius, height)),
+        16,
+      ),
+    c,
+    x,
+    y,
+    z,
+    1,
+    1,
+    depth,
+    rx,
+    0,
+    rz,
+  )
+}
+function oval(c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
+  shape('orb2', () => new T.IcosahedronGeometry(1, 2), c, x, y, z, w, h, d, rx, ry, rz)
+}
+// A tapered sweep for hair, the bow limbs and smaller curved ornaments.
+function sweep(key, c, points, start, end, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  shape(
+    'sweep-' + key,
+    () => {
+      const line = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)))
+      const g = new T.TubeGeometry(line, 10, 1, 7)
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const t = Math.floor(i / 8) / 10
+        const center = line.getPointAt(t)
+        const radius = start * (1 - t * t) + end * t * t
+        p.setXYZ(
+          i,
+          center.x + (p.getX(i) - center.x) * radius,
+          center.y + (p.getY(i) - center.y) * radius,
+          center.z + (p.getZ(i) - center.z) * radius,
+        )
+      }
+      return g
+    },
+    c,
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    rx,
+    ry,
+    rz,
+  )
+}
+function drape(tint, top, bottom) {
+  const key = 'mantle' + top
+  shape(
+    key,
+    () => {
+      const g = new T.PlaneGeometry(1, 1, 24, 5)
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        const s = p.getX(i) * 2,
+          t = top + (0.5 - p.getY(i)) * (bottom - top)
+        const wave = sin(s * PI * 3.5 + t * 0.38)
+        p.setXYZ(
+          i,
+          s * (0.32 + 0.24 * t),
+          0.63 - t * (1.29 - 0.14 * s * s + 0.022 * wave),
+          -0.22 - 0.37 * t * t + 0.115 * s * s + wave * (0.032 + 0.046 * t),
+        )
+      }
+      g.computeVertexNormals()
+      return g
+    },
+    tint,
+    0,
+    -0.63,
+    0,
+    1,
+    1,
+    1,
   )
 }
 function beam(c, x, y, z, X, Y, Z, r) {
@@ -92,7 +222,10 @@ function mesh() {
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
   g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  g.computeVertexNormals()
+  g.setAttribute('normal', new T.Float32BufferAttribute(normals, 3))
+  g.setAttribute('surface', new T.Float32BufferAttribute(surfaces, 3))
+  normals = []
+  surfaces = []
   positions = []
   colors = []
   const m = new T.Mesh(g, mat)
@@ -143,11 +276,32 @@ function lamp(x, y, z) {
   cyl(iron, x, y + 0.43, z, 0.36, 0.25, 0, 4)
   for (let d of [-1, 1]) box(dark, x + d * 0.154, y, z + 0.155, 0.037, 0.58, 0.04)
 }
+// Convex clay tile with a scalloped lip. The same geometry is reused across roofs.
+function tile() {
+  const g = new T.BufferGeometry(),
+    pts = [],
+    uv = [],
+    indices = []
+  for (let i = 0; i < 5; i++) {
+    const z = i * 0.25 - 0.5,
+      curve = 1 - 4 * z * z,
+      tip = 0.26 + 0.23 * curve
+    pts.push(-0.5, curve * 0.26, z, tip, 0.23 + curve * 0.26, z, tip, -0.4, z)
+    uv.push(0, z + 0.5, 1, z + 0.5, 1, z + 0.5)
+    const k = 3 * i
+    if (i > 0) for (let q = k; q < k + 2; q++) indices.push(q - 3, q, q + 1, q - 3, q + 1, q - 2)
+  }
+  g.setAttribute('position', new T.Float32BufferAttribute(pts, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setIndex(indices)
+  g.computeVertexNormals()
+  return g
+}
 function building(style) {
   const roof = [
-    [0x933731, 0xba4b33, 0xcf603a, 0xac3730],
-    [0x2a5161, 0x307578, 0x398a85, 0x285062],
-    [0x42415e, 0x605784, 0x787896, 0x4a506e],
+    [0x923d2d, 0xb35338, 0xb7613d, 0xaa4931],
+    [0x2a4357, 0x376073, 0x466e75, 0x35586a],
+    [0x454059, 0x514967, 0x635c78, 0x50516a],
   ][style]
   box(stone, 0, 0.42, 0, 6.12, 0.84, 5.25)
   box(0xe4be85, 0, 2.46, 0, 5.91, 3.54, 5.05)
@@ -166,44 +320,80 @@ function building(style) {
       for (let h of [2.26, 2.65]) box(timber, x, h, z + j * 0.21, 1.14, 0.095, 0.07)
       box(timber, x, 2.27, z + j * 0.21, 0.086, 1.45, 0.07)
       box(oak, x, 1.55, z + j * 0.23, 1.4, 0.15, 0.39)
-      beam(timber, x - 1, 4.24, z, x, 5.2, z, 0.14)
+      beam(timber, x - Math.sign(x), 4.24, z, x, 5.1, z, 0.14)
+      box(timber, x, 1.43, z + j * 0.36, 1.43, 0.34, 0.41)
+      box(oak, x, 1.56, z + j * 0.37, 1.52, 0.066, 0.45)
+      for (let i = -5; i <= 5; i++) {
+        const X = x + i * 0.119,
+          Y = 1.64 + 0.071 * cos(i * 4.12),
+          Z = z + j * (0.45 + 0.078 * sin(i))
+        lump(i % 2 ? 0x527c36 : 0x346342, X, Y, Z, 0.162, 0.126, 0.159)
+        lump(i % 3 ? 0xff654b : 0xffe6cd, X, Y + 0.083, Z + j * 0.074, 0.077)
+      }
+      for (const d of [-1, 1])
+        beam(timber, x + 0.41 * d, 1.47, z + j * 0.43, x + 0.41 * d, 1.026, z, 0.096)
+    }
+    for (let i = -5; i <= 5; i++) {
+      const a = i * 0.221
+      box(timber, 1.13 * sin(a), 2.21 + 1.17 * cos(a), z + j * 0.219, 0.24, 0.214, 0.27, 0, 0, -a)
     }
     box(dark, 0, 1.49, z, 2.07, 2.97, 0.23)
     for (let i = -3; i <= 3; i++)
       box(i % 2 ? oak : 0x92502a, i * 0.25, 1.38, z + j * 0.14, 0.235, 2.76, 0.14)
     for (let y of [0.56, 2.12]) box(iron, 0, y, z + j * 0.23, 1.77, 0.14, 0.08)
-    lump(gold, 0.52, 1.28, z + j * 0.33, 0.13)
+    for (const level of [0.56, 2.12])
+      for (const x of [-0.748, -0.616, 0.616, 0.748]) lump(gold, x, level, z + j * 0.282, 0.042)
+    cyl(iron, 0.52, 1.28, z + j * 0.275, 0.176, 0.066, 1, 16, PI / 2)
+    lump(gold, 0.52, 1.28, z + j * 0.33, 0.117, 0.11, 0.127, 0, 1)
+    cyl(timber, 0, 5.31, z + j * 0.07, 0.608, 0.301, 1, 20, PI / 2)
+    cyl(0xffbf5c, 0, 5.31, z + j * 0.239, 0.453, 0.067, 1, 20, PI / 2)
+    for (let i = 0; i < 4; i++)
+      box(timber, 0, 5.31, z + j * 0.289, 0.044, 0.917, 0.076, 0, 0, (i * PI) / 4)
+    lump(gold, 0, 5.31, z + j * 0.331, 0.121)
+
     for (let i = 0; i < 3; i++)
       box(0xb7a998, 0, 0.09 + i * 0.15, z + j * (0.8 - i * 0.3), 2.65 - i * 0.2, 0.2, 0.65)
     for (let y of [0.68, 2.4, 4]) box(timber, j * 2.989, y, 0, 0.23, 0.23, 5.27)
     for (let i = -1; i <= 1; i++) box(timber, j * 2.96, 2.32, 1.43 * i, 0.18, 3.4, 0.22)
+    for (const side of [-1, 1]) {
+      const x = j * 3.054
+      box(dark, x, 2.52, side * 0.764, 0.22, 1.39, 0.86)
+      box(0xffbf5c, x + j * 0.122, 2.5, side * 0.764, 0.045, 1.141, 0.665)
+      for (const h of [2.4, 2.85]) box(timber, x + j * 0.152, h, side * 0.764, 0.06, 0.071, 0.73)
+      box(timber, x + j * 0.153, 2.49, side * 0.764, 0.065, 1.19, 0.074)
+      box(timber, x + j * 0.146, 1.84, side * 0.764, 0.39, 0.143, 1.08)
+    }
     // deep eaves and individual overlapping clay shingles
     box(roof[0], j * 1.74, 5.34, 0, 5.09, 0.22, 6.5, 0, 0, (-j * PI) / 4)
-    for (let i = 0; i < 11; i++)
-      for (let q = 0; q < 12; q++) {
-        const x = 0.14 + i * 0.319
-        box(
+    for (let i = 0; i < 14; i++)
+      for (let q = 0; q < 16; q++) {
+        const x = 0.11 + i * 0.249
+        shape(
+          'roof',
+          tile,
           pick(roof),
-          j * (x + 0.085),
+          j * (x + 0.088),
           7.25 - x,
-          q * 0.534 - 2.95 + (i % 2) * 0.08,
-          0.56,
-          0.14,
-          0.515,
+          q * 0.391 - 3.024 + (i % 2) * 0.173,
+          0.57,
+          0.125,
+          0.391,
           0,
-          0,
-          -j * 0.7,
+          j > 0 ? 0 : PI,
+          -0.635,
         )
       }
     for (let t of [-1, 1]) beam(dark, 0, 7.36, t * 3.23, j * 3.68, 3.66, t * 3.23, 0.25)
     box(dark, j * 3.47, 3.65, 0, 0.21, 0.23, 6.59)
   }
-  box(timber, 0, 7.34, 0, 0.31, 0.32, 6.69)
-  for (let i = 0; i < 7; i++)
-    box(i % 2 ? 0x938071 : 0xbba998, 1.9, 5.6 + i * 0.39, -0.9, 0.85, 0.375, 0.84)
+  for (let i = -8; i <= 8; i++) cyl(roof[(i + 8) % 4], 0, 7.36, i * 0.39, 0.191, 0.422, 1.14, 12, PI / 2)
+  box(0x938071, 1.9, 6.65, -0.9, 0.85, 2.91, 0.84)
+  box(0xbba998, 1.9, 7.95, -0.9, 0.97, 0.13, 0.98)
+  for (const s of [-1, 1]) {
+    cyl(0x91452f, 1.9, 8.52, -0.9 + s * 0.211, 0.173, 0.59, 1.12)
+    cyl(0x462e2a, 1.9, 8.822, -0.9 + s * 0.211, 0.201, 0.094)
+  }
   box(iron, 1.9, 8.17, -0.9, 1.02, 0.22, 1.02)
-  box(0x243945, 0, 5.17, 2.69, 1.2, 1.2, 0.19, 0, 0, PI / 4)
-  box(gold, 0, 5.17, 2.83, 0.56, 0.56, 0.16, 0, 0, PI / 4)
   barrel(-2.72, 3.18)
   crate(3, 0, 3.07)
   lamp(1.08, 2.59, 3.1)
@@ -311,116 +501,31 @@ function stoneArch() {
   }
 }
 
-function tree(kind) {
-  const pine = kind >= 6
-  const palette = [
-    [0x33572a, 0x587d2a, 0x7d9d2c, 0xa9bf33, 0xc3cf43],
-    [0x234e34, 0x307343, 0x489336, 0x81b535, 0xa0cc49],
-    [0x99381f, 0xcb531a, 0xf48718, 0xffac20, 0xffd741],
-    [0x733018, 0xa44112, 0xd95619, 0xed7621, 0xffa229],
-  ][[0, 1, 2, 1, 0, 3][kind] || 0]
-  cyl(0x674029, 0, 1.56, 0, 0.49, 3.18, 0.54, 8)
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.047
-    beam(0x553320, 0.16 * sin(a), 1, 0.16 * cos(a), 0.76 * sin(a), 0.02, 0.76 * cos(a), 0.25)
-  }
-  if (kind === 8) {
-    for (let i = 0; i < 14; i++) {
-      const a = i * 2.4,
-        x = sin(a) * 1.38,
-        z = cos(a) * 1.38,
-        h = 3.36 + cos(i) * 0.45
-      beam(timber, 0, 1.53, 0, x, h, z, 0.19)
-      lump(i % 2 ? 0x668741 : 0x547951, x, h, z, 1.16, 0.85, 1.29, a)
-      for (let j = 0; j < 5; j++) {
-        const d = 1.6 + rnd() * 1.42
-        cyl(
-          j % 2 ? 0x7d9e40 : 0x496e41,
-          x + sin(a + j * 0.32),
-          h - d * 0.45,
-          z + cos(a + j * 0.32),
-          0.072,
-          d,
-          2.5,
-          4,
-          0.09,
-          a,
-        )
-      }
-    }
-    return
-  }
-  if (pine) {
-    for (let j = 0; j < 4; j++) {
-      const y = 2.3 + j * 1.12,
-        r = 1.99 - j * 0.31
-      cyl(
-        kind === 7
-          ? [0x486573, 0x6991a0, 0xa5c7d7, 0xe8f5fb][j]
-          : [0x154135, 0x1e6046, 0x277950, 0x42945a][j],
-        0,
-        y,
-        0,
-        r,
-        2.94,
-        0,
-        9,
-        0,
-        j,
-      )
-      for (let i = 0; i < 9; i++) {
-        const a = i * 0.698 + j
-        cyl(
-          kind === 7 ? 0xe4f6ff : j > 1 ? 0x347e50 : 0x245d44,
-          sin(a) * r * 0.69,
-          y - 0.68,
-          r * 0.69 * cos(a),
-          r * 0.41,
-          1.94,
-          0,
-          5,
-          -0.44,
-          a,
-        )
-      }
-    }
-    return
-  }
-  for (let i = 0; i < 11; i++) {
-    const a = i * 2.4,
-      r = i < 6 ? 1.38 : i < 10 ? 0.91 : 0
-    const x = sin(a) * r,
-      z = cos(a) * r,
-      y = 3.12 + (i < 6 ? 0 : i < 10 ? 1.11 : 2.08) + rnd() * 0.45
-    beam(timber, 0, 1.43, 0, x, y, z, 0.27)
-    lump(palette[i < 6 ? 1 : 2], x, y, z, 1.45, 1.28, 1.41, a, 1)
-    for (let j = 0; j < 9; j++) {
-      const b = j * 0.7,
-        h = rnd()
-      lump(
-        palette[Math.min(4, Math.floor(h * 2) + (i < 6 ? 1 : 2) + (j % 2))],
-        x + sin(b) * 0.98,
-        y + h * 1.33 - 0.3,
-        z + cos(b) * 0.95,
-        0.58 + rnd() * 0.29,
-        0.61,
-        0.72,
-        b,
-      )
-    }
-  }
-}
 function well() {
   for (const [r, h, y, c] of [
     [2.24, 0.19, 0.1, stone],
     [2, 0.45, 0.37, 0x596071],
-    [1.84, 0.12, 0.58, 0x1bbac1],
+    [1.84, 0.12, 0.58, 0x239395],
     [0.77, 0.29, 0.72, stone],
-    [0.56, 1.11, 1.23, 0x465573],
+    [0.375, 1.11, 1.23, 0x465573],
     [0.79, 0.16, 1.79, gold],
-    [0.9, 0.19, 1.93, stone],
   ])
-    cyl(c, 0, y, 0, r, h, 1, 16)
+    cyl(c, 0, y, 0, r, h, 1, 32)
+  profile('font', pale, 0, 1.69, 0, [
+    [-0.55, 0.62],
+    [-0.44, 0.591],
+    [-0.36, 0.452],
+    [-0.19, 0.417],
+    [-0.04, 0.637],
+    [0.065, 0.824],
+    [0.127, 0.955],
+    [0.258, 0.973],
+    [0.32, 0.877],
+    [0.228, 0.754],
+    [0.202, 0],
+  ])
+  cyl(0x28b2b4, 0, 2.018, 0, 0.839, 0.039, 1, 32)
+  cyl(gold, 0, 1.877, 0, 0.986, 0.056, 1, 32)
   for (let i = 0; i < 16; i++) {
     const a = (i * TAU) / 16,
       x = sin(a),
@@ -434,16 +539,29 @@ function well() {
     }
     if (i % 2 === 0) {
       box(gold, x * 0.55, 1.32, z * 0.55, 0.107, 0.82, 0.1, 0, a)
-      for (let j = 0; j < 9; j++) {
-        let t = j / 9
+      const curve = () =>
+        new T.TubeGeometry(
+          new T.QuadraticBezierCurve3(
+            new T.Vector3(0, 0, 0.796),
+            new T.Vector3(0, 0.27, 1.43),
+            new T.Vector3(0, -1.34, 1.479),
+          ),
+          14,
+          0.049,
+          5,
+          false,
+        )
+      shape('stream', curve, 0x93ebec, 0, 1.977, 0, 1, 1, 1, 0, a)
+      for (let j = 0; j < 7; j++) {
+        const radius = 1.496 + 0.12 * cos(j * 2.7)
         lump(
-          0x77edfc,
-          x * (0.78 + t * 0.59),
-          1.85 - t * t * 1.34,
-          z * (0.78 + t * 0.59),
-          0.075,
-          0.1 + t * 0.13,
-          0.09,
+          0xb7ecf4,
+          x * radius + 0.071 * sin(j),
+          0.661 + 0.043 * sin(j * 2.4),
+          z * radius + 0.091 * cos(j),
+          0.07,
+          0.064,
+          0.082,
         )
       }
     }
@@ -499,6 +617,8 @@ export function model(o) {
       { bog: 8, orchard: 2 + (id % 2), steppe: 3, frost: 7 }[biome(o.x, o.z)] ??
       (o.z < -22 || o.x < -24 ? 6 : id % 6)
   }
+  const previous = rnd
+  rnd = random(5213 + (Number(kind) || 0) * 61)
   let m = cached(t + kind + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
     switch (t) {
       case 'peak':
@@ -561,7 +681,7 @@ export function model(o) {
           beam(oak, 0, 0.45, 0, 0.72 * sin(i * 1.047), 0.03, 0.72 * cos(i * 1.047), 0.19)
         break
       case 'tree':
-        tree(kind)
+        woodland(kind, cyl)
         break
       case 'piazza':
         square(kind)
@@ -787,6 +907,11 @@ export function model(o) {
         break
     }
   })
+  rnd = previous
+  if (t === 'tree') {
+    m.leaves = crown(kind)
+    m.add(m.leaves)
+  }
   if (t === 'mill') m.rotor = part(m, 0, 5.35, 2.04, 'sails', sails)
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
@@ -872,6 +997,17 @@ export function bridgeModel(z) {
   let m = mesh()
   m.position.set(x, 0, z)
   return m
+}
+function leafBlade() {
+  const g = new T.BufferGeometry()
+  g.setAttribute(
+    'position',
+    new T.Float32BufferAttribute([0, 0, 0, -0.5, 0.53, 0, 0, 0.58, 0.13, 0.5, 0.53, 0, 0, 1, 0.29], 3),
+  )
+  g.setAttribute('uv', new T.Float32BufferAttribute([0.5, 0, 0, 0.5, 0.5, 0.6, 1, 0.5, 0.5, 1], 2))
+  g.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 3])
+  g.computeVertexNormals()
+  return g
 }
 export function meadow(X, Z, lite = false) {
   rnd = random(2702 + X * 911 + Z * 247)
@@ -1012,32 +1148,37 @@ export function meadow(X, Z, lite = false) {
         lump(c, x + rnd() * 0.67, 0.15 + rnd() * 0.15, z + rnd() * 0.67, 0.069, 0.081, 0.071)
     }
     if (i % 28 === 0 && d > 1.3) {
-      for (let j = 0; j < 7; j++)
-        lump(
-          pick([0x427133, 0x609334, 0x609234, 0x8db538]),
-          x + rnd() * 0.68,
-          0.2 + rnd() * 0.18,
-          z + rnd() * 0.58,
-          0.38,
-          rnd() * 0.46 + 0.23,
-          0.37,
-          rnd(),
-        )
+      // Low rosettes with broad outer leaves and a brighter upright heart.
+      for (let j = 0; j < 7; j++) {
+        const a = j * 2.4,
+          X = x + sin(a) * 0.37,
+          Z = z + cos(a) * 0.37
+        const reach = 0.26 + rnd() * 0.23
+        for (let l = 0; l < 9; l++) {
+          const angle = a + l * 2.4
+          const length = reach * (1.17 - l * 0.022),
+            rise = 1.025 - l * 0.127
+          const shade = l < 4 ? 0x457437 : l < 7 ? 0x89ad47 : 0xbcce55
+          shape('blade', leafBlade, shade, X, 0.04, Z, length * 0.39, length, length, rise, angle)
+        }
+      }
     }
     const h = 0.085 + rnd() * 0.27
-    for (let l = 0; l < 5; l++) {
+    for (let l = 0; l < 7; l++) {
       const a = rnd() * TAU,
         X1 = x + rnd() * 0.32,
         Z1 = z + rnd() * 0.28
+      normals.push(0, 1, 0, 0, 1, 0, 0.32 * sin(a), 0.947, 0.32 * cos(a))
+      surfaces.push(0, 0, 0, 0.04, 0, 0, 0, 0.1, 0)
       positions.push(
-        X1 - 0.037,
+        X1 - 0.021,
         0,
         Z1,
-        X1 + 0.047,
+        X1 + 0.026,
         0,
         Z1 + 0.03,
         X1 + h * 0.67 * sin(a),
-        h * (0.56 + rnd()),
+        h * (0.69 + rnd()),
         Z1 + h * 0.47 * cos(a),
       )
       colors.push(0.08, 0.16, 0.012, 0.09, 0.19, 0.021, 0.39 + rnd() * 0.18, 0.58, 0.069)
@@ -1115,33 +1256,149 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       if (outfit === 5 || outfit === 6)
         for (const j of [-1, 1]) box(gold, 0.22 * j, 0.69, 0.412, 0.066, 0.77, 0.048, 0, 0, j * 0.23)
     }
-    // fitted tunic, belts, cloak, scarf
-    cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
-    cyl(accent, 0, 0.846, 0, 0.428, 0.33, 0.79, 9)
-    cyl(0x482525, 0, 1.061, 0, 0.393, 0.148, 0.98, 9)
-    box(gold, 0, 1.063, 0.385, 0.227, 0.157, 0.046)
-    box(0x773f22, 0, 1.36, 0.33, 0.117, 0.752, 0.083, 0, 0, -0.81)
-    box(gold, 0.166, 1.479, 0.38, 0.15, 0.15, 0.06, 0, 0, 0.8)
-    cyl(accent, 0, 1.613, 0, 0.416, 0.22, 0.93)
-    cyl(accent, 0, 1.746, 0, 0.37, 0.11, 1.14)
-    lump(gold, -0.23, 1.636, 0.331, 0.077)
-  })
-  const cloak = part(body, 0, 0, 0, variant + tint + 'cloak', () => {
-    for (let j = -2; j <= 2; j++) {
-      box(
-        j % 2 ? accent : npc ? 0x911d22 : accent,
-        j * 0.161,
-        1.09,
-        -0.387,
-        0.224,
-        1.18,
-        0.117,
-        0.263,
-        0,
-        j * 0.127,
-      )
-      box(gold, j * 0.224, 0.54, -0.543, 0.244, 0.045, 0.122, 0.263)
+    profile(
+      'doublet',
+      coat,
+      0,
+      1.31,
+      0,
+      [
+        [-0.39, 0.31],
+        [-0.16, 0.268],
+        [-0.1, 0.274],
+        [0.13, 0.345],
+        [0.22, 0.344],
+        [0.305, 0.24],
+        [0.335, 0],
+      ],
+      0.81,
+    )
+    profile(
+      'hem',
+      accent,
+      0,
+      0.91,
+      0,
+      [
+        [-0.23, 0.414],
+        [-0.19, 0.408],
+        [-0.06, 0.357],
+        [0.12, 0.315],
+        [0.19, 0.29],
+      ],
+      0.82,
+    )
+    profile(
+      'edging',
+      gold,
+      0,
+      0.91,
+      0,
+      [
+        [-0.202, 0.414],
+        [-0.183, 0.412],
+      ],
+      0.82,
+    )
+    profile(
+      'braid',
+      gold,
+      0,
+      0.91,
+      0,
+      [
+        [-0.159, 0.402],
+        [-0.15, 0.397],
+      ],
+      0.82,
+    )
+    for (let i = -5; i <= 5; i++) {
+      const a = i * 0.243
+      box(gold, 0.385 * sin(a), 0.799, 0.317 * cos(a), 0.033, 0.033, 0.014, 0, a, 0.785)
+      lump(gold, 0.344 * sin(a), 1.07, 0.293 * cos(a), 0.013)
     }
+    profile(
+      'sash',
+      0x482525,
+      0,
+      1.077,
+      0,
+      [
+        [-0.074, 0.34],
+        [0.064, 0.322],
+        [0.071, 0.243],
+      ],
+      0.85,
+    )
+    box(gold, 0, 1.071, 0.288, 0.162, 0.126, 0.041)
+    box(0x573122, 0, 1.071, 0.315, 0.094, 0.069, 0.023)
+    oval(0x723e2a, 0.248, 0.986, 0.173, 0.108, 0.122, 0.075)
+    lump(gold, 0.248, 1.024, 0.245, 0.023)
+    box(0x773f22, 0, 1.364, 0.247, 0.089, 0.696, 0.052, 0, 0, -0.8)
+    for (const j of [-1, 1])
+      box(0xc1894b, j * 0.026, 1.364 - j * 0.026, 0.276, 0.006, 0.668, 0.006, 0, 0, -0.8)
+    box(gold, 0.132, 1.489, 0.278, 0.102, 0.107, 0.026, 0, 0, 0.8)
+    box(0x633822, 0.132, 1.489, 0.294, 0.063, 0.071, 0.016, 0, 0, 0.8)
+    profile(
+      'collar',
+      accent,
+      0,
+      1.634,
+      0,
+      [
+        [-0.135, 0.268],
+        [-0.062, 0.375],
+        [-0.014, 0.365],
+        [0.038, 0.311],
+        [0.119, 0.276],
+        [0.14, 0.136],
+      ],
+      0.9,
+      0.13,
+      0.076,
+    )
+    profile(
+      'fold',
+      accent,
+      0,
+      1.66,
+      0,
+      [
+        [-0.076, 0.318],
+        [-0.016, 0.364],
+        [0.037, 0.321],
+        [0.062, 0.248],
+      ],
+      0.89,
+      0.14,
+      -0.19,
+    )
+    oval(gold, -0.219, 1.603, 0.238, 0.063, 0.071, 0.036)
+    oval(0x19bda9, -0.219, 1.603, 0.274, 0.04, 0.05, 0.024)
+    for (let i = -2; i <= 2; i++) {
+      sweep(
+        'stitch',
+        gold,
+        [
+          [0, 0, 0],
+          [0.018, 0.041, 0.002],
+          [0.004, 0.095, 0],
+        ],
+        0.006,
+        0.002,
+        i * 0.077,
+        1.211,
+        0.243 - 0.028 * Math.abs(i),
+        0.32,
+        0,
+        -i * 0.17,
+      )
+    }
+  })
+  const cloak = part(body, 0, 1.66, 0, variant + tint + 'cloak', () => {
+    drape(accent, 0, 0.944)
+    drape(gold, 0.944, 0.966)
+    drape(accent, 0.966, 1)
   })
   if (bow)
     quiver = part(body, 0.33, 1.33, -0.43, 'quiver', () => {
@@ -1159,7 +1416,6 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         if (look.race === 1) cyl(skin, j * 0.405, 0.08, 0, 0.09, 0.38, 0.04, 5, 0, 0, -j * 1.03)
         if (look.race === 3) cyl(linen, j * 0.126, -0.148, 0.322, 0.046, 0.16, 0.09, 5)
         if (look.gender === 1) lump(gold, j * 0.329, -0.116, 0.08, 0.044, 0.069, 0.042)
-        if (look.cut === 2) lump(hair, j * 0.29, -0.169, -0.174, 0.158, 0.51, 0.256)
       }
       if (look.cut === 1)
         for (let i = 0; i < 5; i++)
@@ -1174,26 +1430,87 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           )
       if (look.race === 2) cyl(gold, 0, 0.188, 0, 0.4, 0.063, 1)
     }
-    lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
+    profile(
+      'face',
+      skin,
+      0,
+      0,
+      0,
+      [
+        [-0.365, 0.04],
+        [-0.327, 0.153],
+        [-0.181, 0.27],
+        [-0.072, 0.318],
+        [0.094, 0.33],
+        [0.201, 0.309],
+        [0.31, 0.24],
+        [0.374, 0],
+      ],
+      0.963,
+    )
     for (let j of [-1, 1]) {
-      lump(skin, j * 0.303, 0, 0, 0.082, 0.141, 0.07)
-      box(0x251c24, j * 0.125, 0.004, 0.292, 0.058, 0.079, 0.04)
-      box(0x542a20, j * 0.128, 0.083, 0.281, 0.123, 0.039, 0.037, 0, 0, j * 0.15)
+      lump(skin, j * 0.303, 0, 0, 0.062, 0.128, 0.066, 0, 1)
+      const x = j * 0.129
+      oval(0x392020, x, 0.01, 0.291, 0.084, 0.048, 0.021, 0, j * 0.37, j * 0.06)
+      oval(0xffead1, x, 0.001, 0.301, 0.073, 0.035, 0.02, 0, j * 0.37)
+      oval(0x356165, x, 0.004, 0.318, 0.039, 0.037, 0.014, 0, j * 0.22)
+      oval(0x241d21, x, 0.005, 0.328, 0.024, 0.031, 0.009)
+      lump(0xfff8d7, x - 0.012, 0.019, 0.335, 0.012)
+      oval(0x623524, x, 0.091, 0.287, 0.086, 0.016, 0.024, 0, j * 0.34, j * 0.13)
     }
-    lump(skin, 0, -0.061, 0.3, 0.069, 0.073, 0.064)
-    lump(hair, 0, 0.211, -0.074, 0.391, 0.286, 0.404, 0.2, 1)
-    for (let i = -2; i <= 2; i++)
-      lump(
-        i % 2 || npc || look ? hair : 0x773b1c,
-        0.126 * i,
-        0.263 - 0.023 * Math.abs(i),
-        0.106,
-        0.151,
-        0.172,
-        0.252,
-        i * 0.21,
-      )
-    for (let j of [-1, 1]) lump(hair, 0.263 * j, 0.086, -0.073, 0.115, 0.237, 0.256)
+    oval(skin, 0, -0.052, 0.307, 0.034, 0.073, 0.04)
+    sweep(
+      'smile',
+      0x77362c,
+      [
+        [-0.079, 0.012, 0],
+        [0, 0, 0.008],
+        [0.079, 0.012, 0],
+      ],
+      0.012,
+      0.006,
+      0,
+      -0.19,
+      0.255,
+    )
+    oval(hair, 0, 0.216, -0.076, 0.385, 0.263, 0.401)
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.343 - 0.08
+      const lock = [
+        [0.04, 0.367, -0.03],
+        [0.055, 0.351, 0.185],
+        [0.032, 0.271, 0.293],
+        [-0.098, 0.088, 0.335],
+      ]
+      sweep('bangs', hair, lock, 0.111, 0.008, 0, 0.023 * cos(i * 4), -0.017, -0.071 + 0.18 * sin(i), a)
+      sweep('fringe', hair, lock, 0.041, 0.006, 0, 0.081 + 0.027 * sin(i), 0.046, -0.06, a + 0.132)
+    }
+    for (let j of [-1, 1]) {
+      oval(hair, 0.303 * j, 0.115, -0.09, 0.088, 0.253, 0.255, 0.32, 0, -0.14 * j)
+      oval(hair, 0.285 * j, 0.099, 0.154, 0.063, 0.189, 0.078, -0.23, 0, 0.24 * j)
+      if (!npc && look?.cut === 2)
+        for (let k = 0; k < 4; k++) {
+          const a = k * 0.38
+          sweep(
+            'mane' + j,
+            hair,
+            [
+              [0, 0.211, 0],
+              [0.036 * j, -0.092, 0.039],
+              [0.11 * j, -0.384, -0.04],
+              [0.065 * j, -0.693, -0.116],
+            ],
+            0.108,
+            0.008,
+            0.319 * j * cos(a),
+            0.074 * sin(a * 7),
+            -0.31 * sin(a) - 0.057,
+            0.31,
+            k * 0.23,
+            j * 0.091,
+          )
+        }
+    }
     if (!npc) {
       if (!look || look.cut === 3)
         lump(hair, 0, -0.262, 0.147, 0.268, look?.race === 2 ? 0.37 : 0.174, 0.21)
@@ -1217,7 +1534,27 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         cyl(gold, x, 0.49, z, 0.078, 0.24, 0.1, 6)
         lump(j % 2 ? 0xa72a37 : 0x1acaaa, x, 0.563, z, 0.051)
       }
-      lump(hair, 0, -0.245, 0.19, 0.27, 0.25, 0.19)
+      oval(hair, 0, -0.245, 0.19, 0.27, 0.25, 0.19)
+      for (let i = -3; i <= 3; i++)
+        sweep(
+          'royal',
+          hair,
+          [
+            [0, -0.013, -0.089],
+            [0.012, -0.067, 0.005],
+            [0.017, -0.147, 0.009],
+            [-0.034, -0.282, -0.065],
+          ],
+          0.053,
+          0.007,
+          i * 0.054,
+          -0.157,
+          0.361 - Math.abs(i) * 0.02,
+          0,
+          0,
+          -i * 0.1,
+        )
+      for (const h of [0.253, 0.388]) cyl(0xffd272, 0, h, 0, 0.455, 0.027, 1, 24)
     } else if (hat === 'helmet') {
       cyl(fabric, 0, 0.32, 0, 0.462, 0.42, 0.71, 10)
       cyl(gold, 0, 0.169, 0, 0.482, 0.065)
@@ -1250,27 +1587,51 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       box(gold, 0, 0.03, 0.35, 0.115, 0.03, 0.04)
     }
   })
+  head.scale.setScalar(0.818)
   for (let j of [-1, 1]) {
     parts.push(
-      part(body, 0.194 * j, 0.88, 0, 'leg', () => {
-        cyl(0x303040, 0, -0.205, 0, 0.157, 0.422, 1.05, 7)
-        cyl(0x562b23, 0, -0.571, 0, 0.154, 0.431, 0.95, 7)
-        cyl(0x985732, 0, -0.42, 0, 0.178, 0.105, 1, 7)
-        box(0x38212a, 0, -0.784, 0.067, 0.276, 0.224, 0.438)
-        box(0x9d6943, 0, -0.677, 0.078, 0.254, 0.067, 0.272)
+      part(body, 0.161 * j, 0.91, 0, 'leg', () => {
+        profile('trouser', 0x303040, 0, -0.21, 0, [
+          [-0.261, 0.113],
+          [-0.151, 0.117],
+          [0.119, 0.159],
+          [0.249, 0.137],
+        ])
+        profile('boot', 0x542a20, 0, -0.53, 0, [
+          [-0.284, 0.128],
+          [-0.128, 0.104],
+          [0.047, 0.138],
+          [0.126, 0.135],
+          [0.149, 0.117],
+        ])
+        cyl(0x8e502e, 0, -0.415, 0, 0.155, 0.091, 1.03, 14)
+        cyl(0x925432, 0, -0.683, 0, 0.123, 0.051, 1, 12)
+        oval(0x472520, 0, -0.791, 0.048, 0.131, 0.126, 0.231, 0.16)
+        oval(0x2d1e23, 0, -0.854, 0.055, 0.139, 0.054, 0.237)
       }),
     )
     parts.push(
-      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j + (armorTier || 0) + dressKey, () => {
-        cyl(coat, 0, -0.259, 0, 0.121, 0.46, 1.21, 7)
-        lump(npc ? linen : variant === 'armor' ? steel : coat, 0, 0, 0, 0.24, 0.221, 0.246)
-        cyl(gold, 0, -0.097, 0, 0.222, 0.058, 1, 8)
+      part(body, 0.354 * j, 1.52, 0, variant + 'arm' + j + (armorTier || 0) + dressKey, () => {
+        profile('sleeve', coat, 0, -0.22, 0, [
+          [-0.225, 0.097],
+          [-0.119, 0.107],
+          [-0.042, 0.122],
+          [0.181, 0.144],
+          [0.243, 0.086],
+        ])
+        oval(npc ? linen : variant === 'armor' ? steel : coat, 0, 0, 0, 0.182, 0.161, 0.192)
+        cyl(gold, 0, -0.089, 0, 0.162, 0.033, 1.05, 16)
+        cyl(0x6a4129, 0, -0.122, 0, 0.144, 0.046, 1.11, 14)
+        for (let i = -2; i <= 2; i++)
+          lump(gold, 0.18 * sin(i * 0.58), -0.039, 0.181 * cos(i * 0.58), 0.014)
       }),
     )
     const forearm = part(parts.at(-1), 0, -0.39, 0, 'forearm' + skin, () => {
-      cyl(timber, 0, -0.109, 0.031, 0.127, 0.272, 1.15, 7, -0.31)
-      cyl(gold, 0, -0.201, 0.063, 0.141, 0.071, 1, 8, -0.31)
-      lump(skin, 0, -0.29, 0.083, 0.131, 0.148, 0.143)
+      cyl(timber, 0, -0.109, 0.031, 0.091, 0.272, 1.26, 12, -0.31)
+      cyl(0x603322, 0, -0.026, 0.009, 0.118, 0.089, 1.066, 14, -0.31)
+      for (const h of [-0.209, -0.047]) cyl(gold, 0, h, -h * 0.31, 0.11, 0.033, 1.02, 12, -0.31)
+      oval(skin, 0, -0.294, 0.083, 0.086, 0.117, 0.098, -0.28)
+      lump(skin, 0.049, -0.292, 0.144, 0.041, 0.068, 0.054, 0, 1)
     })
     if (!npc && j < 0 && weapon !== 'wrestle') {
       hand = part(forearm, 0, 0.39, 0, 'hand-' + weapon + (weaponTier || 0), () => {
@@ -1279,20 +1640,25 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           cyl(timber, 0, -0.68, 0.083, 0.061, 0.41, 1, 8)
           for (const s of [-1, 1]) {
             cyl(gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
-            beam(cut, 0, -0.68 + s * 0.195, 0.08, 0, -0.68 + s * 0.587, -0.035, 0.111)
-            beam(
-              tierColor(weaponTier, 0xcf792f),
+            sweep(
+              'bow' + s,
+              tierColor(weaponTier, 0xbb6829),
+              [
+                [0, s * 0.175, 0.083],
+                [0, s * 0.41, 0.057],
+                [0, s * 0.639, -0.091],
+                [0, s * 0.883, -0.319],
+                [0, s * 1.013, -0.316],
+              ],
+              0.051,
+              0.023,
               0,
-              -0.68 + s * 0.57,
-              -0.03,
+              -0.68,
               0,
-              -0.68 + s * 0.904,
-              -0.327,
-              0.09,
             )
-            beam(gold, 0, -0.68 + s * 0.889, -0.32, 0, -0.68 + s * 1.012, -0.3, 0.063)
+            oval(gold, 0, -0.68 + s * 0.958, -0.326, 0.037, 0.068, 0.036)
           }
-          beam(linen, 0, -1.685, -0.3, 0, 0.323, -0.3, 0.02)
+          cyl(linen, 0, -0.68, -0.316, 0.008, 1.974, 1, 6)
           return
         }
         if (weapon === 'mace') {
@@ -1373,9 +1739,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     const elapsed = t - start
     const talking =
       elapsed > 0 && elapsed < duration ? Math.sin((PI * elapsed) / duration) * (1 - effort) : 0
-    head.rotation.x = -tilt * 0.85 + talking * (0.06 + 0.116 * sin(elapsed * 8))
+    head.rotation.x = -0.105 - tilt * 0.85 + talking * (0.06 + 0.116 * sin(elapsed * 8))
     head.rotation.z = talking * 0.11
     head.rotation.y = 0.087 * sin(t * 1.6)
+    cloak.rotation.x = 0.021 * sin(t * 2.7) + 0.094 * Math.abs(k)
     cloak.visible = water < 0.4 && (npc || outfit !== 0)
     if (hand) hand.visible = water < 0.35
     if (quiver) quiver.visible = water < 0.35
@@ -1392,7 +1759,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
             ? step - 0.14 - (side < 0 ? hit * 1.36 : 0)
             : step
       const landSpread =
-        bow && side < 0 && arm ? 0.59 - hit * 0.54 : arm ? 0.139 + Math.abs(k) * 0.073 + hit * 0.33 : 0
+        bow && side < 0 && arm
+          ? 0.59 - hit * 0.54
+          : arm
+            ? 0.139 + Math.abs(k) * 0.073 + hit * 0.33
+            : 0.088 * (1 - Math.abs(k))
       // Breaststroke: extend, sweep, tuck the elbows, kick and glide.
       const sweep = 1.36 + 0.32 * sin(stroke) + effort * (1.61 - 1.89 * pull)
       const kick = 0.13 + 0.43 * Math.max(0, sin(stroke - 2.6))
@@ -1415,7 +1786,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         if (side < 0) {
           // The bow pivots around the grip as the arm rises to fire.
           const angle = -landPitch
-          hand.rotation.set(angle, -0.79 * (1 - hit), 0)
+          hand.rotation.set(angle, -0.47 * (1 - hit), 1.12 * (1 - hit))
           hand.position.set(0, 0.68, -0.083).applyEuler(hand.rotation)
           hand.position.y -= 0.29
           hand.position.z += 0.083
@@ -1959,7 +2330,7 @@ function palaceFront() {
     const x = j * 4.74
     cyl(pale, x, 3.34, 1.65, 1.52, 6.68, 1, 10)
     for (const y of [0.56, 4.76, 6.42]) cyl(stone, x, y, 1.76, 1.69, 0.38, 1, 10)
-    cyl(slate, x, 8, 1.65, 2.04, 3.64, 0.025, 10)
+    cyl(slate, x, 8, 1.65, 1.915, 3.64, 0.025, 18)
     cyl(gold, x, 9.87, 1.65, 0.067, 2.04)
     box(banner, x + 0.6, 10.44, 1.65, 1.34, 0.83, 0.08)
     box(banner, j * 2.77, 3.5, 3.33, 1.19, 3.59, 0.18)
@@ -1969,7 +2340,47 @@ function palaceFront() {
     box(linen, j * 1.84, 1.91, 3.51, 0.34, 3.82, 0.53)
     lamp(j * 2.18, 2, 3.72)
   }
-  for (let i = -4; i < 5; i++) box(pale, i * 1.12, 5.91, 3, 0.65, 1, 0.86)
+  for (let i = -4; i <= 4; i++) {
+    box(pale, i * 1.12, 5.91, 3, 0.65, 1, 0.86)
+    box(stone, i * 1.12, 6.414, 3, 0.79, 0.146, 1.03)
+    box(stone, i * 1.12, 4.928, 3.319, 0.51, 0.5, 0.5)
+  }
+  for (let i = -7; i <= 7; i++) {
+    const a = i * 0.17
+    box(
+      i === 0 ? gold : pale,
+      1.873 * sin(a),
+      2.49 + 1.944 * cos(a),
+      3.619,
+      0.305,
+      i === 0 ? 0.621 : 0.457,
+      0.49,
+      0,
+      0,
+      -a,
+    )
+    box(timber, 1.517 * sin(a), 2.385 + 1.59 * cos(a), 3.585, 0.269, 0.242, 0.192, 0, 0, -a)
+  }
+  for (let j of [-1, 1]) {
+    const x = 4.74 * j
+    for (let i = -3; i <= 3; i++) {
+      const a = i * 0.65
+      box(dark, x + sin(a) * 1.47, 5.591, 1.65 + cos(a) * 1.47, 0.38, 1.064, 0.127, 0, a)
+      box(0xffbf6a, x + sin(a) * 1.514, 5.59, 1.65 + cos(a) * 1.514, 0.221, 0.866, 0.094, 0, a)
+    }
+    for (let i = 0; i < 7; i++) {
+      const z = 3.649,
+        X = (i + 0.5) * 0.216 * j
+      box(i % 2 ? oak : 0x92502a, X, 1.774, z, 0.205, 3.42, 0.09)
+      for (const y of [0.65, 2.65]) lump(gold, X, y, z + 0.125, 0.048)
+    }
+    cyl(gold, j * 0.282, 1.6, 3.72, 0.125, 0.094, 1, 12, PI / 2)
+    for (const y of [1.035, 4.84, 6.53]) cyl(pale, x, y, 1.65, 1.66, 0.188, 1.045, 24)
+    for (let i = 0; i < 8; i++) {
+      const radius = 2.044 - i * 0.25
+      cyl(slate, x, 6.386 + i * 0.43, 1.65, radius, 0.49, (radius - 0.268) / radius, 18)
+    }
+  }
   for (let i = 0; i < 4; i++)
     box(i % 2 ? pale : stone, 0, 0.38 - i * 0.092, 3.94 + i * 0.55, 4 + i * 0.52, 0.31, 0.64)
   cyl(linen, 0, 6.69, -0.88, 2.76, 4.1, 1, 8)

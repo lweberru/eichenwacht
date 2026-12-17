@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.12.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.13.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -11,6 +11,9 @@
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
+| Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
+| Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
+| Grafikvergleich | Vier Aufnahmen aus der Spielwelt und eine Nahaufnahme der Figuren. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
 | Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
@@ -66,6 +69,7 @@
 
 | Bereich | Grenze |
 | --- | --- |
+| Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
@@ -88,6 +92,7 @@
 
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
+- [ ] Weitere Details für Tiermodelle und Rüstungen, Messungen der Bildrate auf echten iPads und älteren Macs.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
@@ -101,6 +106,9 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.13.0** hat 101 automatisierte Tests mit Handbuchprüfung und Netzwerkspiel bestanden. Die vier neuen Grafiktests prüfen die Baumvarianten, Texturkanäle, Figuren und Bodenvegetation. Der Netzwerktest ruft die Vergleichsseite und ein JPEG ab.
+- Die Spielwelt wurde in Chromium mit hoher Grafik aufgenommen. WebKit mit simuliertem Touch hat in einer getrennten Testwelt Figurenerstellung, Kleiderkauf, Schloss, Hausbau und Kampf durchlaufen. Alle fünf Bildpaare und die Bedienung der Vergleichsseite wurden bei 1440, 1024 und 390 Pixeln Breite geprüft. Ein Test auf einem physischen iPad oder Mac steht aus.
 
 - **0.12.0** besteht 97 automatisierte Tests mit Handbuchprüfung und Netzwerkspiel. Die elf neuen Tests decken unter anderem beide Enden inklusive Neustart, erreichbare Ortsziele, Kleidung, Schlüsselentzug, Betten, Verfall, die 15 Manöver, Teamzauber, Angriffsmuster und seltene Gegner ab.
 - In einer eigenen Testwelt in Chromium und WebKit mit simuliertem Touch geprüft wurden Figurenerstellung, Kleiderkauf, Schloss, erste Kapitel, Hausbau und Einrichtung, Spezialangriff, Zauberbuch und Journal. Der Browsertest verwendet vorbereitete Figuren und Positionen. Ein physisches iPad und Langzeitsitzungen mit fünf Menschen wurden nicht getestet.
@@ -132,6 +140,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.13.0** vom 17. Dezember 2026 überarbeitet Modelle, Vegetation, Materialien, Beleuchtung und Wasser und ergänzt einen interaktiven Bildvergleich. Spielregeln, Kollisionen und Speicherformat bleiben gleich.
 
 - **0.12.0** erweitert die Orte bis zur Königsstadt Goldhain und führt die Hauptgeschichte, drei Hofrollen, private Wohnräume, Gastschlüssel, Kleidung, Manöver, Teamzauber, Champions und Weltbosse ein.
 
