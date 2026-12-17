@@ -1,11 +1,28 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
-import { orbitDegrees, movingButtons } from '../client/touch.js'
+import { orbitDegrees, movingButtons, worldAction } from '../client/touch.js'
 import { atlas } from '../client/fog.js'
 import { chartFor, indexAt, seen } from '../client/exploration.js'
 import { Game } from '../server/game.js'
 import { weapons } from '../client/progression.js'
+
+test('Taps never request travel, while a mouse can still walk and approach on the same display', () => {
+  const tree = { r: 0.5 }
+  assert.equal(worldAction('touch', undefined), 'ignore')
+  assert.equal(worldAction('touch', tree, 9), 'select')
+  assert.equal(worldAction('touch', tree, 2.6), 'use')
+  assert.equal(worldAction('mouse', undefined), 'walk')
+  assert.equal(worldAction('mouse', tree, 9), 'approach')
+})
+
+test('Tapping a monster respects the current weapon range and does not chase it', () => {
+  const monster = { hp: 30 }
+  assert.equal(worldAction('touch', monster, 8, weapons.blade.range), 'select')
+  assert.equal(worldAction('touch', monster, 8, weapons.archery.range), 'attack')
+  assert.equal(worldAction('touch', monster, 1, weapons.blade.range), 'attack')
+  assert.equal(worldAction('mouse', monster, 8, weapons.blade.range), 'approach')
+})
 
 test('One-finger orbits follow the side of the projected character and stay stable at the centre', () => {
   const centre = { x: 590, y: 405, radius: 118 }

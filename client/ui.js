@@ -892,10 +892,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<h3>Steuerung</h3>'
       if (document.body.classList.contains('touch'))
         html +=
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Halte den Steuerknüppel und tippe gleichzeitig auf Angriff, Zauber oder die Karte. Mit einem Finger um die Figur streichen zum Drehen. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Halte den Steuerknüppel und tippe gleichzeitig auf Angriff, Zauber oder die Karte. Mit einem Finger um die Figur streichen zum Drehen. Ein Tipp auf freien Boden bewegt dich nicht. Tippe auf Personen und Objekte in Reichweite, um mit ihnen zu interagieren. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
-        ['Maus', 'Klicken oder halten zum Laufen'],
+        ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
+        ['Rechts ziehen', 'Kamera drehen und neigen'],
         ['9 / F2', 'Team und Rangliste'],
         ['O', 'Rasten, Kamera und Sprachausgabe'],
         ['F4', 'Augenhöhe oder Außenansicht'],

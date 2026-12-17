@@ -1,3 +1,17 @@
+// A small swipe should rotate even when the finger is lifted between frames.
+const tapSlop = 6
+
+export const interactionRange = (target) => (target.r || 0) + 2.35
+
+// Use the event source, since a tablet can also have a mouse or trackpad.
+// Only clicks can create a destination. Taps resolve immediately or select a target.
+export function worldAction(pointerType, target, distance, attackRange) {
+  if (pointerType !== 'touch') return target ? 'approach' : 'walk'
+  if (!target) return 'ignore'
+  if (attackRange) return distance <= attackRange ? 'attack' : 'select'
+  return distance < interactionRange(target) ? 'use' : 'select'
+}
+
 // Orbit follows the signed angle on the glass. Near the player, reduce the
 // leverage instead of flipping the world when a finger crosses the centre.
 export function orbitDegrees(from, to, pivot) {
@@ -194,7 +208,7 @@ export function touchControls(
     } else if (fingers.size === 1 && !pinching) {
       let last = before[0]
       if (!dragging) {
-        if (origin && distance([origin, e]) <= 10) return
+        if (origin && distance([origin, e]) <= tapSlop) return
         clearTimeout(hold)
         last = origin || last
         origin = null
@@ -208,7 +222,7 @@ export function touchControls(
     }
   }
   function end(e) {
-    if (e.type === 'pointerup' && origin && distance([origin, e]) > 10) move(e)
+    if (e.type === 'pointerup' && origin && distance([origin, e]) > tapSlop) move(e)
     if (!fingers.delete(e.pointerId)) return
     clearTimeout(hold)
     if (origin && !pinching && e.type === 'pointerup') tap(e)

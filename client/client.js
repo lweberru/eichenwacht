@@ -6,7 +6,7 @@ import { speech } from './speech.js'
 import { cameraControls } from './camera.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './shortcuts.js'
-import { touchControls } from './touch.js'
+import { interactionRange, touchControls, worldAction } from './touch.js'
 import { species } from './depths.js'
 import { weapons } from './progression.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
@@ -499,18 +499,21 @@ canvas.onpointerdown = (e) => {
 function choose(e) {
   if (!ready || state?.me.death) return
   const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
-  pointer = { x: e.clientX, y: e.clientY }
   if (aiming) {
     const point =
       o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
         ? { x: o.x, z: o.z }
-        : view.world(pointer.x, pointer.y)
+        : view.world(e.clientX, e.clientY)
     if (!point) return notice('Ziele auf den sichtbaren Boden.')
     send({ op: 'cast', spell: aiming, point })
     cancelAim()
     focus = null
     return
   }
+  const hostile = o?.hp && !o.pet && species[o.type]?.dmg
+  const distance = o && dist(player, o)
+  const action = worldAction(e.pointerType, o, distance, hostile && weapons[state.me.weapon].range)
+  if (action === 'ignore') return
   if (friendly(state, o?.id)) return selectMate(o.id)
   focus = o?.id
   if (e.shiftKey && o?.hp && o.type !== 'player') {
@@ -529,8 +532,13 @@ function choose(e) {
     )
     return
   }
-  if (o) {
-    const hostile = o.hp && !o.pet && species[o.type]?.dmg
+  if (action === 'select') {
+    const name = o.name || o.title || label[o.type] || 'Ziel'
+    return notice(name + ' · ' + Math.round(distance) + ' m · Geh näher heran.')
+  }
+  if (action === 'use') return act(0, o.id)
+  if (action === 'attack') return act(1, o.id)
+  if (action === 'approach') {
     if (hostile && steering()) {
       // A manually steered character cannot also follow a click-to-attack goal.
       goal = null
@@ -540,9 +548,10 @@ function choose(e) {
     const stop = shoot ? weapons.archery.range - 0.65 : (o.r || 0) + 1.58
     goal = { x: o.x, z: o.z, id: o.id, stop, shoot: !!shoot }
     held = false
-  } else {
+  } else if (action === 'walk') {
+    pointer = { x: e.clientX, y: e.clientY }
     goal = view.world(pointer.x, pointer.y)
-    held = !!goal && e.pointerType !== 'touch'
+    held = !!goal
     pressAt = performance.now()
     if (held) canvas.setPointerCapture(e.pointerId)
   }
@@ -823,7 +832,7 @@ function overlays(arr, now) {
     arr.filter(
       (o) =>
         verbs[o.type] &&
-        dist(o, player) < (o.r || 0) + 2.35 &&
+        dist(o, player) < interactionRange(o) &&
         (o.type !== 'farm' || (state.worldEvent?.kind === 'siege' && state.worldEvent.integrity < 100)),
     ),
     player,
@@ -884,6 +893,10 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 log('Willkommen in Eichenwacht!', 'gold')
-log('WASD oder Mausklick zum Laufen. E zum Interagieren. M öffnet die Karte.')
+log(
+  document.body.classList.contains('touch')
+    ? 'Links mit dem Steuerknüppel laufen. Auf der Spielwelt wischen zum Drehen. Minikarte antippen für die Weltkarte.'
+    : 'WASD oder Linksklick zum Laufen. Rechts ziehen zum Drehen. M öffnet die Karte.',
+)
 connect()
 requestAnimationFrame(frame)

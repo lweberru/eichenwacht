@@ -62,7 +62,11 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 | Eingabe | Aktion |
 | --- | --- |
-| WASD, Pfeile, Mausklick oder gedrückte Maustaste | Stufenlos laufen. Mit Umschalt sprinten. Das Mausrad zoomt. |
+| WASD oder Pfeiltasten | Laufen, mit Umschalt sprinten |
+| Linksklick auf den Boden | Zum gewählten Punkt laufen |
+| Linke Maustaste auf dem Boden gedrückt halten | Dem Mauszeiger folgen, beim Loslassen anhalten |
+| Linksklick auf ein Objekt oder Monster | Bei Bedarf herangehen und interagieren oder angreifen |
+| Mausrad | Hinein- und herauszoomen |
 | Rechte Maustaste halten und ziehen | Kamera drehen und neigen. Kompass unter der kleinen Karte setzt die Ansicht zurück. |
 | Augensymbol oder F4 | Zwischen Außenansicht und Augenhöhe wechseln |
 | Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
@@ -87,7 +91,9 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 ## Auf dem Tablet spielen
 
-Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den großen Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los.
+**Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
+
+**Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Geh mit dem Steuerknüppel näher heran und tippe erneut. Wenn du im Zauberbuch **Gelände** gewählt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
@@ -253,7 +259,7 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick 
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Klicke auf einen Gegner. Im Stand nähert sich die Figur bei Bedarf bis auf Schussweite und schießt einmal. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
+3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
 
 ## Flüsse und Seen durchschwimmen
 
