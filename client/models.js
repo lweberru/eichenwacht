@@ -866,12 +866,31 @@ function part(parent, x, y, z, key, draw) {
   g.position.set(x, y, z)
   return g
 }
-export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
+// Costume and hair are keyed by resident, independent of the player's equipment.
+const costumes = {
+  mira: [0x773b1c, 'kerchief', 0xffebc3],
+  jorik: [0x502e1f, 'helmet', 0x81949e],
+  nele: [0x291e23, 'kerchief', 0x325473],
+  ida: [0xded7bb, 'wreath', 0x6b972f],
+  brann: [0x9b8272, 'beard', 0x61332b],
+  tilda: [0x38212a, 'cap', 0x21584f],
+  arvo: [0xb27338, 'beard', 0x553540],
+  senn: [0x91786d, 'cap', 0x25445d],
+  lene: [0xe39c4d, 'kerchief', 0x64b1b8],
+  kuno: [0x9f4d28, 'cap', 0x992628],
+  hanne: [0x8c4c33, 'brim', 0xe8a454],
+  oda: [0x231e21, 'kerchief', 0x912642],
+  tamo: [0xc7b99b, 'cap', 0x5e4129],
+  pera: [0x462617, 'wreath', 0xe77928],
+  vale: [0x28212c, 'brim', 0x694376],
+}
+export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '') {
   const root = new T.Group(),
     body = new T.Group()
   root.add(body)
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
+  const [hair, hat, fabric] = costumes[persona] || [npc ? 0x732f1d : 0x522611]
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
   const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
   const parts = []
@@ -915,7 +934,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
         box(linen, 0.249, 0.741 + i * 0.08, i * 0.094, 0.118, 0.181, 0.036, 0, 0, -0.43)
       }
     })
-  const head = part(body, 0, 1.995, 0.025, variant + 'head', () => {
+  const head = part(body, 0, 1.995, 0.025, variant + 'head' + persona, () => {
     lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
     for (let j of [-1, 1]) {
       lump(skin, j * 0.303, 0, 0, 0.082, 0.141, 0.07)
@@ -923,11 +942,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
       box(0x542a20, j * 0.128, 0.083, 0.281, 0.123, 0.039, 0.037, 0, 0, j * 0.15)
     }
     lump(skin, 0, -0.061, 0.3, 0.069, 0.073, 0.064)
-    const hair = npc ? 0x732f1d : 0x522611
     lump(hair, 0, 0.211, -0.074, 0.391, 0.286, 0.404, 0.2, 1)
     for (let i = -2; i <= 2; i++)
       lump(
-        i % 2 ? hair : 0x773b1c,
+        i % 2 || npc ? hair : 0x773b1c,
         0.126 * i,
         0.263 - 0.023 * Math.abs(i),
         0.106,
@@ -937,8 +955,43 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
         i * 0.21,
       )
     for (let j of [-1, 1]) lump(hair, 0.263 * j, 0.086, -0.073, 0.115, 0.237, 0.256)
-    if (npc) lump(hair, 0, 0.24, -0.36, 0.24)
-    else lump(0x673320, 0, -0.228, 0.114, 0.237, 0.13, 0.177)
+    if (!npc) lump(0x673320, 0, -0.228, 0.114, 0.237, 0.13, 0.177)
+    else if (hat === 'kerchief') {
+      lump(fabric, 0, 0.285, -0.13, 0.436, 0.285, 0.455, 0, 1)
+      cyl(fabric, 0, 0.245, -0.03, 0.435, 0.115, 1, 12, -0.24)
+      lump(fabric, 0.07, 0.07, -0.486, 0.157)
+      box(fabric, 0.195, -0.072, -0.48, 0.136, 0.346, 0.09, 0.16, 0, 0.56)
+    } else if (hat === 'helmet') {
+      cyl(fabric, 0, 0.32, 0, 0.462, 0.42, 0.71, 10)
+      cyl(gold, 0, 0.169, 0, 0.482, 0.065)
+      box(accent, 0, 0.554, 0, 0.105, 0.17, 0.676)
+    } else if (hat === 'cap' || hat === 'brim') {
+      cyl(fabric, 0, 0.23, 0, hat === 'cap' ? 0.452 : 0.594, 0.09, 1, 12)
+      lump(fabric, 0.054, 0.365, -0.035, 0.49, 0.242, 0.446, 0, 1)
+      cyl(accent, 0, 0.302, 0, 0.449, 0.07)
+      lump(gold, 0.245, 0.35, 0.345, 0.068)
+    } else if (hat === 'wreath') {
+      lump(hair, 0, 0.24, -0.36, 0.24)
+      for (let j = 0; j < 12; j++)
+        lump(
+          j % 3 ? fabric : linen,
+          0.406 * sin((j * PI) / 6),
+          0.26,
+          0.396 * cos((j * PI) / 6),
+          0.12,
+          0.103,
+          0.119,
+        )
+    }
+    if (hat === 'beard' || persona === 'senn' || persona === 'tamo')
+      lump(hair, 0, -0.254, 0.166, 0.32, 0.294, 0.218)
+    if (persona === 'tilda' || persona === 'vale') {
+      for (const j of [-1, 1]) {
+        cyl(gold, 0.139 * j, 0.003, 0.34, 0.112, 0.036, 1, 10, PI / 2)
+        cyl(0x18323b, 0.139 * j, 0.003, 0.364, 0.084, 0.026, 1, 10, PI / 2)
+      }
+      box(gold, 0, 0.03, 0.35, 0.115, 0.03, 0.04)
+    }
   })
   for (let j of [-1, 1]) {
     parts.push(
@@ -997,6 +1050,14 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
       })
     }
   }
+  // A local conversation uses a short nod and one open-handed gesture.
+  let start = 0,
+    duration = 0
+  if (npc)
+    root.speak = (time, length) => {
+      start = time
+      duration = Math.min(3.6, 0.8 + length * 0.027)
+    }
   // Pivot at chest level. The water surface occludes the submerged part of the mesh.
   root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0) => {
     const pull = (1 - cos(stroke)) * 0.5
@@ -1006,7 +1067,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
     body.position.y =
       (1 - water) * (0.019 * sin(t * 2.7) + 0.073 * Math.abs(k)) +
       water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3))
-    head.rotation.x = -tilt * 0.85
+    const elapsed = t - start
+    const talking =
+      elapsed > 0 && elapsed < duration ? Math.sin((PI * elapsed) / duration) * (1 - effort) : 0
+    head.rotation.x = -tilt * 0.85 + talking * (0.06 + 0.116 * sin(elapsed * 8))
+    head.rotation.z = talking * 0.11
     head.rotation.y = 0.087 * sin(t * 1.6)
     cloak.visible = water < 0.4
     if (hand) hand.visible = water < 0.35
@@ -1031,6 +1096,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade') {
       const pitch = arm ? 0.16 * cos(stroke) : -0.12 + 0.3 * sin(stroke - 1.9)
       parts[i].rotation.x = landPitch * (1 - water) + water * pitch
       parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
+      if (npc && arm && side < 0) {
+        parts[i].rotation.x -= talking * (0.53 + 0.12 * sin(5 * elapsed))
+        parts[i].rotation.z -= talking * 0.24
+        parts[i].children[0].rotation.x = -talking * 0.8
+      }
       if (bow && arm) {
         parts[i].rotation.y = (side < 0 ? 0.29 : -0.62) * hit * (1 - water)
         if (side < 0) {

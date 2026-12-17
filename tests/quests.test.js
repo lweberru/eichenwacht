@@ -38,7 +38,7 @@ function fixture(generate, db) {
 }
 const settle = () => new Promise((resolve) => setImmediate(resolve))
 
-test('The five walking routes stay clear and in town, each tour has an accessible landmark', () => {
+test('The ten walking routes stay clear and in town, each tour has an accessible landmark', () => {
   const { g, p } = fixture()
   p.x = 50
   assert.equal(new Set(patrons.map((n) => n.city)).size, 5)

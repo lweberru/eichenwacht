@@ -1,7 +1,8 @@
 import { bridge, biome, swimming } from './land.js'
 import { depthAt, depths } from './depths.js'
 import * as T from './vendor/three.module.min.js'
-import { plot, objects, BRIDGES, SAFE, towns, localObjects, markets } from './world.js'
+import { traders } from './quests.js'
+import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import {
   jetty,
   fishingBoat,
@@ -180,15 +181,13 @@ export function createView(canvas) {
   for (const o of objects.filter((o) => o.type === 'lamp'))
     glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
   for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
-  const shop = hero('npc')
-  shop.position.set(6.6, 0, -2.61)
-  shop.rotation.y = -0.83
-  scene.add(shop)
-  for (const m of markets.slice(1)) {
-    const n = hero('npc')
+  const shopkeepers = new Map()
+  for (const [i, { market: m, id }] of traders.entries()) {
+    const n = hero('npc', i, undefined, id)
     n.position.set(m.x, 0, m.z + 2.29)
     n.rotation.y = -0.83
     scene.add(n)
+    shopkeepers.set(id, n)
   }
   const gems = objects
     .filter((o) => o.type === 'well' && o !== f)
@@ -415,7 +414,14 @@ export function createView(canvas) {
     gem.rotation.y = t
     gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
     aura.position.y = gem.position.y
-    shop.animate(t, 0, 0)
+    for (const keeper of shopkeepers.values()) {
+      const dx = p.x - keeper.position.x,
+        dz = p.z - keeper.position.z
+      const angle = Math.hypot(dx, dz) < 4 ? Math.atan2(dx, dz) : -0.83
+      const turn = angle - keeper.rotation.y
+      keeper.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6)
+      keeper.animate(t, 0, 0)
+    }
     selection.visible = !swimming(p)
     selection.position.set(p.x, 0.085, p.z)
     route.visible = !!goal
@@ -453,7 +459,7 @@ export function createView(canvas) {
         if (m) scene.remove(m)
         m =
           remote.type === 'player' || remote.type === 'npc'
-            ? hero(role, remote.color, remote.weapon)
+            ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '')
             : animal(role)
         m.weapon = remote.weapon
         m.tint = remote.color
@@ -508,6 +514,10 @@ export function createView(canvas) {
     local,
     world,
     actors,
+    speak(id, length) {
+      const actor = shopkeepers.get(id) || actors.get(id)
+      actor?.speak?.(performance.now() * 0.001, length)
+    },
     zoom: (d) => {
       zoom = Math.max(0.68, Math.min(1.67, zoom * d))
       resize()

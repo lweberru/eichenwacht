@@ -3,7 +3,8 @@ import { waypoints } from './journeys.js'
 import { swimming } from './land.js'
 import { journal } from './journal.js'
 import { events } from './events.js'
-import { patrons, direction } from './quests.js'
+import { beginDialogue, talkButton } from './dialogue.js'
+import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths, species } from './depths.js'
 import { weapons, attributes, groups, maxima, rank } from './progression.js'
@@ -48,6 +49,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
   quests: 'Auftragsbuch',
   magic: 'Zauberbuch',
@@ -173,6 +175,7 @@ export function setup(send, act, quality, sound, cast) {
     tab = 'shop',
     state,
     dialog,
+    reply,
     stories = false,
     signature = '',
     shop = '',
@@ -278,6 +281,8 @@ export function setup(send, act, quality, sound, cast) {
   function open(k, shopID) {
     dialog = null
     if (!state) return
+    if (reply) main.replaceChildren()
+    reply = null
     page = page === k ? '' : k
     panel.hidden = !page
     signature = ''
@@ -287,7 +292,7 @@ export function setup(send, act, quality, sound, cast) {
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
     panel.className = page
-    $('#badge').innerHTML = icon(page === 'guidebook' ? 'skills' : page)
+    $('#badge').innerHTML = icon(page === 'guidebook' ? 'skills' : page === 'dialogue' ? 'chat' : page)
     $('h2').textContent = shop ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     render()
@@ -309,6 +314,12 @@ export function setup(send, act, quality, sound, cast) {
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
     if (op === 'journey') {
       send({ op, series: item, step: Number(b.dataset.step), route: Number(b.dataset.route) })
+      return
+    }
+    if (op === 'dialogue') {
+      open('dialogue')
+      $('h2').textContent = residents.find((n) => n.id === item).name
+      reply = beginDialogue(main, item, send)
       return
     }
     if (op === 'talk') {
@@ -387,7 +398,7 @@ export function setup(send, act, quality, sound, cast) {
     if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
   }
   function render() {
-    if (!page) return
+    if (!page || page === 'dialogue') return
     const p = state.me,
       home = state.homes.find((o) => o.owner === p.id),
       near = home && dist(home, p) < 6
@@ -649,6 +660,11 @@ export function setup(send, act, quality, sound, cast) {
             )
             .join('') +
           '</div>'
+      const vendor = !shop && traders.find((n) => dist(p, n.market) < 5.5)
+      if (vendor) {
+        $('h2').textContent = 'Markt von ' + vendor.city
+        html = talkButton(vendor) + html
+      }
       if (tab === 'shop')
         for (const [k, n] of Object.entries(price))
           html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
@@ -887,6 +903,7 @@ export function setup(send, act, quality, sound, cast) {
   }
   return {
     open,
+    reply: (m) => reply?.(m),
     conversation,
     showBook,
     update,

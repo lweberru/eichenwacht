@@ -21,7 +21,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 3. Über **Neue Figur** wählst du einen Namen und eine Umhangfarbe. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
 4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Geerntete Vorkommen erscheinen nach 20–25 Sekunden wieder. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
-6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. **J** öffnet das Auftragsbuch.
+6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
 ## Steuerung
 
@@ -82,9 +82,26 @@ Alle vier geschwommenen Meter trainierst du **Schwimmen** unter **K → Wildnis 
 
 ![Schwimmen bei Lichtfurt](docs/Schwimmen.jpg)
 
+## Gespräche am Stadtplatz und am Markt
+
+In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
+
+- Gehe nahe heran und drücke **E**, tippe auf **Sprechen** oder öffne den Marktstand. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
+- Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
+- Die 15 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
+
+![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
+
+### Was eine Person behält
+
+Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Person im Spielstand. Beim nächsten Senden erhält der KI-Dienst diesen Ausschnitt, deine neue Nachricht, die Rolle, das Wetter, ein aktives Weltereignis sowie den Stand deiner Aufträge bei dieser Person und deiner Auftragsreihen. Kontodaten, Figurenname, Position und Weltchat werden dabei nicht automatisch mitgeschickt. Gib keine persönlichen Daten ein. Andere Spielende sehen das Gespräch nicht im Weltchat.
+
+**Verlauf löschen** entfernt diese Erinnerung aus der laufenden Welt und verwirft eine noch ausstehende Antwort. Frühere Sicherungen und bereits an den Modelldienst übermittelte Inhalte können davon unberührt bleiben.
+
 ## Aufträge in den fünf Städten
 
-In jeder Stadt trifft deine Figur eine andere [Kontaktperson](HANDBUCH.md#aufträge-unter-j). Sie geht ein kurzes Stück am Stadtplatz entlang und bleibt stehen, wenn du dich näherst. Im Auftragsbuch findest du ihren Beruf, ihren Ort und die Richtung mit Entfernung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
+In jeder Stadt gehen zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
 
 1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
 2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.
@@ -108,7 +125,7 @@ Auf den Karten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon mar
 
 ### Wie die Figuren Aufträge auswählen
 
-Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
+Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, Sprechweise und Motivation, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
 
 **KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
@@ -190,7 +207,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
 | TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
 
-Für KI-Aufträge müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
+Für KI-Aufträge und freie Gespräche müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
 
 Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
 
@@ -214,7 +231,7 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Chat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 

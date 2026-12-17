@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.7.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.8.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -31,9 +31,10 @@
 | Handwerk und Wirtschaft | 13 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Tiere | Sieben zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
-| Aufträge | Mira, Jorik, Nele, Ida und Brann bewegen sich in fünf Städten. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
+| Gespräche | 15 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 15 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
+| Aufträge | Zehn umhergehende Auftraggeber in fünf Städten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
-| KI | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
+| KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
 | HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
 | STACKIT | OpenTofu verwaltet VM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
 | Speicherung | Automatisches Speichern alle fünf Sekunden, Speicherung beim Serverstopp, manuelle Sicherung und Übernahme früherer Spielstände | Datenordner |
@@ -51,7 +52,8 @@
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. |
 | Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. |
-| Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Freier Dialog und ein Editor für Auftragsreihen fehlen. Angebote ohne Annahme gelten für die Sitzung. |
+| Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
+| Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
 | Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. Keine geprüfte Kapazitätsgrenze für gleichzeitige Spieler. |
 
@@ -59,6 +61,7 @@
 
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
+- [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
 - [ ] Mehrstufige Dungeons, weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
@@ -71,7 +74,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 ## Prüfstand und Pflege
 
 - Chromium hat die Anmeldeaufforderung direkt und über die bisherige Adresse mit TLS 1.3 und WSS erreicht. Certbot hat die Erneuerung einschließlich Nginx-Reload erfolgreich simuliert. Der Spielstand stimmte beim Vergleich nach dem Update mit der vorherigen Sicherung überein. OpenTofu meldete keine Abweichungen.
-- 41 automatisierte Tests bestanden. Drei neue Tests prüfen Lebensräume, einmalige Übernahme, Modellanimation, Lauteinstellungen, Futter, Begleiter und Beute. Tabletansichten und Menüs wurden in Chromium und WebKit mit simulierten Touch-Eingaben geprüft. Chromium prüfte auch Sprint, Abbruch und Zwei-Finger-Zoom. Kein Test auf physischer iPad-Hardware.
+- 46 automatisierte Tests bestanden. Fünf davon prüfen die 15 Rollen, Spielkontext, getrennte Verläufe, Löschen, Neustart, Abstand, Sitzung, Anfragelimit und Modellausfälle. Alle 15 Rollen beantworteten Testfragen mit dem echten STACKIT-Modell in einer isolierten Welt. In Chromium und mit simulierten Berührungen in WebKit wurden Gespräche mit Mira, Tilda und Hanne, Auftrags- und Handelsmenüs sowie das Löschen geprüft. Mira erinnerte sich nach der Figurenwahl an den erfundenen Namen einer Schwester.
+- Drei Tests prüfen Lebensräume, einmalige Übernahme, Modellanimation, Lauteinstellungen, Futter, Begleiter und Beute. Tabletansichten und Menüs wurden in Chromium und WebKit mit simulierten Touch-Eingaben geprüft. Chromium prüfte auch Sprint, Abbruch und Zwei-Finger-Zoom. Kein Test auf physischer iPad-Hardware.
 - Die vorherigen 38 Tests bleiben aktiv. Fünf Tests prüfen Ereignisplanung und Meldungen, Patrouillen, Beiträge, Beute, Ablauf und Spielstand. Zwei weitere prüfen Bogenwechsel, Schussweite, Munition und Bauplatzprüfung. Der Netzwerktest prüft auch Adminrechte und die gespeicherte Automatik.
 - Eine lokale Chromium-Testwelt prüft die Bedienung mit Adminstart und Abbruch, Meldung bei eingeklapptem Chat, Karte, Bogenwahl, Schuss per Klick, Pfeilzähler, Einsammeln eines Sternensplitters, Herstellen des Bausatzes und Hausbau.
 - Zwei Tests prüfen Wasser, Ausdauer, Brücken, Grenzen und den Wiedereinstieg im Wasser. Vier weitere spielen beide Entscheidungen beider Reihen durch, einschließlich Speichern nach jedem Kapitel, Abgabebedingungen und Schutz vor mehrfacher Auszahlung.
@@ -86,6 +90,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.8.0** ergänzt fünf umhergehende Personen, fünf benannte Händler, individuelle Kleidung und freie KI-Gespräche mit allen 15 Bewohnern.
 - **0.7.0 · Betrieb** ergänzt optionale Domains und ein separates Zertifikat für den DNS-Namen.
 - **0.7.0** ergänzt Tabletsteuerung, ein bebildertes Bestiarium und 16 neue Arten.
 - **0.6.0** ergänzt zufällige Weltereignisse mit wandernden Gegnern und Sammelzielen, sichtbare Waffen, Bogenkampf per Klick und Bauplatzvorschau.

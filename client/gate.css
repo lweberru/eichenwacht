@@ -775,3 +775,87 @@ body:has(#herald:not([hidden])) #notices {
     bold 15px Title,
     serif;
 }
+
+main .meet,
+.dialogue .speaker,
+.dialogue form,
+.dialogue .options {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+}
+main .meet {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 14px;
+  margin-bottom: 8px;
+  background: linear-gradient(108deg, #21453f, #182e30);
+  border-color: #81aa95;
+}
+.meet span,
+.dialogue .speaker span {
+  font-size: 12px;
+  color: #b1d6c7;
+}
+#panel.dialogue {
+  width: min(450px, 94vw);
+}
+.dialogue .turns {
+  max-height: min(37dvh, 350px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 14px 0 10px;
+}
+.dialogue .turns p {
+  width: fit-content;
+  max-width: 91%;
+  overflow-wrap: anywhere;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 3px 14px 14px 14px;
+  background: #393328;
+  color: #f9ecd4;
+  font-size: 14px;
+  line-height: 1.45;
+  user-select: text;
+}
+.turns b {
+  display: block;
+  color: var(--gold);
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.dialogue .turns .mine {
+  background: #1b3c3b;
+  margin-left: auto;
+  border-radius: 14px 3px 14px 14px;
+}
+.turns .mine b {
+  color: #addece;
+}
+.dialogue .waiting:not(:empty) {
+  color: #e4c185;
+  margin-bottom: 10px;
+}
+.dialogue .seed {
+  border-radius: 16px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+.dialogue form input {
+  font-size: 14px;
+}
+.dialogue form button {
+  background: #654322;
+  color: #fff4d8;
+}
+.dialogue main small {
+  margin: 10px 0 14px;
+  line-height: 1.45;
+}
+.dialogue .forget {
+  background: none;
+  border-color: transparent;
+  color: #cec8bd;
+}

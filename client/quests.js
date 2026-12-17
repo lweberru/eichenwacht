@@ -1,4 +1,4 @@
-import { towns, landmarks, names, recipes, dist } from './world.js'
+import { markets, towns, landmarks, names, recipes, dist } from './world.js'
 
 // The same definitions drive the journal, server contracts and model context.
 export const patrons = [
@@ -7,7 +7,12 @@ export const patrons = [
   ['nele', 'Nele', 'Leuchtfeuerhüterin', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'wood', 'bread']],
   ['ida', 'Ida', 'Kräuterkundige', 'Goldhain', 'Goldmühle', ['potion', 'herb', 'fish']],
   ['brann', 'Brann', 'Schlosser', 'Falkenfels', 'Adlertor', ['lockpick', 'ore', 'wood']],
-].map(([id, name, job, city, place, items], color) => {
+  ['tilda', 'Tilda', 'Archivarin', 'Lichtfurt', 'Westmühle', ['lockpick', 'potion', 'wood']],
+  ['arvo', 'Arvo', 'Glockengießer', 'Frostwacht', 'Frosttor', ['ore', 'herb', 'bread']],
+  ['senn', 'Senn', 'Fährmann', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'potion', 'wood']],
+  ['lene', 'Lene', 'Papiermacherin', 'Goldhain', 'Goldmühle', ['herb', 'wood', 'bread']],
+  ['kuno', 'Kuno', 'Bote', 'Falkenfels', 'Adlertor', ['bread', 'fish', 'lockpick']],
+].map(([id, name, job, city, place, items], i) => {
   const t = towns.find((t) => t.name === city)
   return {
     id,
@@ -15,12 +20,21 @@ export const patrons = [
     job,
     city,
     items,
-    color,
-    x: t.x + 2.25,
-    z: t.z,
+    color: i < 5 ? i : (i + 2) % 5,
+    x: t.x + (i < 5 ? 2.25 : -3),
+    z: t.z + (i < 5 ? 0 : 5),
     site: landmarks.find((o) => o.title === place),
   }
 })
+
+export const traders = [
+  ['hanne', 'Hanne', 'Kornhändlerin'],
+  ['oda', 'Oda', 'Erzhändlerin'],
+  ['tamo', 'Tamo', 'Schiffsausrüster'],
+  ['pera', 'Pera', 'Gewürzhändlerin'],
+  ['vale', 'Vale', 'Pfandleiher'],
+].map(([id, name, job], i) => ({ id, name, job, city: towns[i].name, market: markets[i] }))
+export const residents = [...patrons, ...traders]
 
 export const supplies = {
   wood: [4, 'Fälle einen Baum mit 4.', 'Balken für den Winter'],

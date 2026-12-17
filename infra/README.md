@@ -4,6 +4,8 @@ Dieses Verzeichnis verwaltet eine Welt in einem bestehenden STACKIT-Projekt in `
 
 Die NPCs nutzen [STACKIT AI Model Serving mit geteilten Modellen](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/getting-started/getting-started-with-shared-models/). Der Standard ist `cortecs/Llama-3.3-70B-Instruct-FP8-Dynamic`. Das Spiel erreicht den OpenAI-kompatiblen Dienst über `https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1`. Das Modell läuft beim Anbieter. Auf der VM laufen der Node.js-Spielserver und die Auslieferung des Webclients.
 
+Für freie NPC-Gespräche verwendet der Server denselben Modellzugang wie für Einzelaufträge. Die Gesprächsfunktion sendet Freitext, bis zu sechs vorherige Gesprächsrunden und ausgewählten Spielkontext an den Modelldienst. Details stehen in der [Spielanleitung](../README.md#was-eine-person-behält). Schütze Spielstand und Sicherungen entsprechend. Bei einer Störung des Modells bleiben lokale Aufträge verfügbar und freie Gespräche zeigen einen Fehler an.
+
 ## Bestehende Installation
 
 Auf dem Verwaltungsrechner liegt der gültige Zustand im vorhandenen Projektordner. Verwende dort das Verzeichnis `infra` und den Starter `./run`. Er setzt die Projekt-ID und den Pfad zum Service-Account-Schlüssel, wählt eine vorhandene private OpenTofu-Installation oder OpenTofu aus dem Suchpfad und setzt restriktive Dateirechte.

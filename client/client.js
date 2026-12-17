@@ -1,11 +1,11 @@
 import { touchControls } from './touch.js'
 import { species } from './depths.js'
 import { weapons } from './progression.js'
-import { readyForReward } from './quests.js'
+import { traders, readyForReward } from './quests.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
-import { names, spells, localObjects, markets } from './world.js'
+import { names, spells, localObjects } from './world.js'
 import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
 import { announce, setup, log, notice, icon, $, setText } from './ui.js'
@@ -136,6 +136,9 @@ function connect() {
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
       if (ui.page === 'quests') ui.showBook(true)
+    } else if (m.dialogue) {
+      const words = ui.reply(m)
+      if (words) view.speak(m.dialogue, words.length)
     } else if (m.conversation) {
       ui.conversation(m)
     } else if (m.panel) {
@@ -184,6 +187,14 @@ window.addEventListener('keydown', (e) => {
   }
   const k = e.key.toLowerCase()
   if (e.altKey || e.ctrlKey || e.metaKey || !ready) return
+  if (k === 'enter' && ui.page === 'dialogue') {
+    if (!e.target.matches('button')) {
+      release()
+      $('#panel.dialogue input')?.focus()
+      e.preventDefault()
+    }
+    return
+  }
   if (k === 'enter') {
     release()
     $('#chat').classList.remove('folded')
@@ -456,7 +467,8 @@ function overlays(arr, now) {
     el.style.top = pt.y + 'px'
     setText(el.lastChild, text)
   }
-  for (const o of markets) tag(o.id + 'shop', o.x, o.z + 2.29, 2.77, 'Markt', '', 'market')
+  for (const { market: o, name } of traders)
+    tag(o.id + 'shop', o.x, o.z + 2.29, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
     if (!o.id || dist(o, player) > 27) continue
     if (o.type === 'player')

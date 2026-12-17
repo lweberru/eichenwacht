@@ -120,6 +120,18 @@ Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz 
 | Goldhain | -122 | 212 | 20 m |
 | Falkenfels | -253 | -70 | 18 m |
 
+## Gesprächspartner
+
+| Stadt | Am Stadtplatz | Am Markt |
+| --- | --- | --- |
+| Lichtfurt | Mira · Müllerin, Tilda · Archivarin | Hanne · Kornhändlerin |
+| Frostwacht | Jorik · Torwächter, Arvo · Glockengießer | Oda · Erzhändlerin |
+| Dornhafen | Nele · Leuchtfeuerhüterin, Senn · Fährmann | Tamo · Schiffsausrüster |
+| Goldhain | Ida · Kräuterkundige, Lene · Papiermacherin | Pera · Gewürzhändlerin |
+| Falkenfels | Brann · Schlosser, Kuno · Bote | Vale · Pfandleiher |
+
+Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.
+
 ## Aufträge unter J
 
 | Kontakt | Stadt | Mögliche Lieferungen | Optionales Ziel |
@@ -129,6 +141,11 @@ Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz 
 | Nele · Leuchtfeuerhüterin | Dornhafen | 2 × Forelle, 4 × Holz, 1 × Brot | Feuer von Dornhafen |
 | Ida · Kräuterkundige | Goldhain | 1 × Heiltrank, 2 × Sternkraut, 2 × Forelle | Goldmühle |
 | Brann · Schlosser | Falkenfels | 2 × Dietrich, 3 × Eisenerz, 4 × Holz | Adlertor |
+| Tilda · Archivarin | Lichtfurt | 2 × Dietrich, 1 × Heiltrank, 4 × Holz | Westmühle |
+| Arvo · Glockengießer | Frostwacht | 3 × Eisenerz, 2 × Sternkraut, 1 × Brot | Frosttor |
+| Senn · Fährmann | Dornhafen | 2 × Forelle, 1 × Heiltrank, 4 × Holz | Feuer von Dornhafen |
+| Lene · Papiermacherin | Goldhain | 2 × Sternkraut, 4 × Holz, 1 × Brot | Goldmühle |
+| Kuno · Bote | Falkenfels | 1 × Brot, 2 × Forelle, 2 × Dietrich | Adlertor |
 
 Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
 

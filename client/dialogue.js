@@ -1,0 +1,105 @@
+import { residents } from './quests.js'
+
+export const talkButton = (n) =>
+  '<button class="meet" data-op="dialogue" data-item="' +
+  n.id +
+  '"><strong>Mit ' +
+  n.name +
+  ' reden</strong><span>' +
+  n.job +
+  '　›</span></button>'
+
+// Keep the form and focus intact across world updates. Only the transcript changes.
+export function beginDialogue(main, id, send) {
+  const n = residents.find((n) => n.id === id)
+  const request = (action, text) => send({ op: 'dialogue', action, npc: id, text })
+  main.innerHTML = `
+    <div class="speaker"><strong>${n.job} · ${n.city}</strong><span>KI-Gespräch</span></div>
+    <div class="turns" role="log" aria-label="Gespräch mit ${n.name}"></div>
+    <div class="waiting" role="status">Gespräch wird geöffnet …</div>
+    <button class="seed" hidden></button>
+    <form autocomplete="off">
+      <input maxlength="320" aria-label="Nachricht für ${n.name}" placeholder="Was möchtest du sagen?" enterkeyhint="send" disabled>
+      <button type="submit" disabled>Senden</button>
+    </form>
+    <small>Dein Text und bis zu sechs gespeicherte Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte keine privaten Daten eingeben. Die KI kann sich irren.</small>
+    <div class="options">
+      ${n.market ? '<button data-go="market">Zum Handel</button>' : '<button data-op="talk" data-item="' + id + '">Aufträge</button>'}
+      <button class="forget" disabled>Verlauf löschen</button>
+    </div>`
+  const get = (selector) => main.querySelector(selector)
+  const log = get('.turns'),
+    status = get('.waiting'),
+    seed = get('.seed'),
+    forget = get('.forget'),
+    input = get('input'),
+    submit = get('form button')
+  let turns = [],
+    pending = '',
+    enabled = false,
+    question = '',
+    greeting = ''
+  function line(who, text, own = false) {
+    const row = document.createElement('p'),
+      label = document.createElement('b')
+    if (own) row.className = 'mine'
+    label.textContent = who
+    row.append(label, document.createTextNode(text))
+    log.append(row)
+  }
+  function display(message = '') {
+    log.replaceChildren()
+    if (greeting) line(n.name, greeting)
+    for (const t of turns) {
+      line('Du', t.text, true)
+      line(n.name, t.answer)
+    }
+    if (pending) line('Du', pending, true)
+    status.textContent = message || (pending ? n.name + ' überlegt …' : '')
+    seed.hidden = !question || !enabled || !!pending || turns.length > 0
+    input.disabled = !enabled
+    input.readOnly = !!pending
+    submit.disabled = !enabled || !!pending
+    forget.disabled = !turns.length && !pending
+    log.scrollTop = log.scrollHeight
+  }
+  seed.onclick = () => {
+    input.value = question
+    input.focus()
+  }
+  get('form').onsubmit = (e) => {
+    e.preventDefault()
+    const text = input.value.trim()
+    if (!enabled || pending || !text) return
+    pending = text
+    input.value = ''
+    display()
+    request('say', text)
+  }
+  forget.onclick = () => {
+    if (confirm('Die Erinnerung von ' + n.name + ' an dieses Gespräch für deine Figur löschen?'))
+      request('forget')
+  }
+  request('open')
+  return (m) => {
+    if (m.dialogue !== id) return
+    if (m.opened) {
+      enabled = m.enabled
+      greeting = m.greeting
+      seed.textContent = question = m.question
+    }
+    if (m.error && pending) input.value = pending
+    if (m.forgotten) input.value = ''
+    if (m.turns) turns = m.turns
+    pending = m.pending || ''
+    display(
+      m.error ||
+        (m.forgotten
+          ? 'Verlauf im Spiel gelöscht.'
+          : !enabled
+            ? 'Auf diesem Server ist kein KI-Modell eingerichtet.'
+            : ''),
+    )
+    return m.opened ? m.greeting : m.turns?.at(-1)?.answer
+  }
+}

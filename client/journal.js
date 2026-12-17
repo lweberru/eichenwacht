@@ -1,3 +1,4 @@
+import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
 import { chapter, delivered, goalName, journeys } from './journeys.js'
@@ -204,6 +205,7 @@ export function journal(s, dialog, art, stories) {
     const q = quests.find((q) => q.npc === n.id)
     const chain = journeys.map((series) => seriesCard(series, n.id)).join('')
     return (
+      talkButton(n) +
       chain +
       (chain ? '<h3>Einzelauftrag</h3>' : '') +
       detail(n, q || dialog.quest, !!q) +
@@ -238,7 +240,13 @@ export function journal(s, dialog, art, stories) {
       ' · ' +
       guide(at(n)) +
       '</small></div>' +
-      (close(n) ? '<button data-op="talk" data-item="' + n.id + '">Sprechen</button>' : '') +
+      (close(n)
+        ? '<button data-op="dialogue" data-item="' +
+          n.id +
+          '">Reden</button><button data-op="talk" data-item="' +
+          n.id +
+          '">Auftrag</button>'
+        : '') +
       '</div>'
   }
   return (

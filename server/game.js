@@ -1,3 +1,4 @@
+import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
 import { Quests } from './quests.js'
@@ -40,7 +41,7 @@ function pay(p, items) {
 const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
 export class Game {
-  constructor(data = {}, rules = {}, generate = null) {
+  constructor(data = {}, rules = {}, generate = null, reply = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
       pvp: true,
@@ -66,6 +67,7 @@ export class Game {
     this.now = Date.now()
     this.tickCount = 0
     this.events = new WorldEvents(this)
+    this.dialogue = new Dialogue(this, reply)
   }
   get weather() {
     return this.rules.weather === 'auto'
@@ -259,6 +261,12 @@ export class Game {
       p.name = name
       for (const offer of this.db.offers) if (offer.owner === p.id) offer.name = name
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
+      return
+    }
+    if (m.op === 'dialogue') {
+      this.dialogue
+        .handle(s, m)
+        .catch(() => this.note(p, 'Gespräch unterbrochen. Versuche es erneut.', 'bad'))
       return
     }
     if (m.op === 'journey') return advance(this, s, m, pay, add)

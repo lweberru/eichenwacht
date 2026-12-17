@@ -1,3 +1,4 @@
+import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
@@ -21,6 +22,7 @@ const game = new Game(
     harvest: Math.max(1, Math.min(5, parseInt(process.env.HARVEST, 10) || 1)),
   },
   storyteller(process.env),
+  conversationModel(process.env),
 )
 const mime = {
   '.html': 'text/html; charset=utf-8',

@@ -1,3 +1,5 @@
+import { completion } from './model.js'
+import { lore } from './lore.js'
 import { names, weatherNames } from '../client/world.js'
 import { supplies, taskHint } from '../client/quests.js'
 
@@ -19,6 +21,8 @@ function prompt(npc, choices, weather) {
       content: JSON.stringify({
         name: npc.name,
         beruf: npc.job,
+        stimme: lore[npc.id]?.voice,
+        beweggrund: lore[npc.id]?.aim,
         stadt: npc.city,
         wetter: weatherNames[weather],
         ausflugsziel: npc.site.title,
@@ -34,32 +38,12 @@ function clean(s, length) {
 
 // Only server-owned data leaves the process. No free text, account details or player coordinates.
 export function storyteller(env, request = fetch) {
-  const { OPENAI_API_KEY: key, OPENAI_MODEL: model, OPENAI_BASE_URL: base } = env
-  if (!key || !model || !base) return null
-  let inFlight = 0,
-    backoff = 0
-  const calls = []
+  const ask = completion(env, request, { budget: 60, timeout: 9000, limit: 300, temperature: 0.65 })
+  if (!ask) return null
   return async (npc, choices, weather) => {
-    const now = Date.now()
-    while (calls.length && calls[0] <= now - 3600000) calls.shift()
-    if (now < backoff || inFlight >= 3 || calls.length >= 60) return null
-    inFlight++
-    calls.push(now)
+    const raw = await ask(prompt(npc, choices, weather))
+    if (!raw) return null
     try {
-      const response = await request(base.replace(/\/+$/, '') + '/chat/completions', {
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(9000),
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-        body: JSON.stringify({
-          model,
-          messages: prompt(npc, choices, weather),
-          temperature: 0.65,
-          max_tokens: 300,
-        }),
-      })
-      if (!response.ok) throw new Error()
-      const raw = (await response.json()).choices[0].message.content
       const { item, visit, title, speech } = JSON.parse(
         raw
           .trim()
@@ -75,13 +59,7 @@ export function storyteller(env, request = fetch) {
         return null
       return { item, visit, title: title.trim(), speech: speech.trim() }
     } catch {
-      backoff = Date.now() + 30000
-      console.warn(
-        'Aufträge · Modelldienst nicht erreichbar oder ungültige Antwort. Lokale Aufträge aktiv.',
-      )
       return null
-    } finally {
-      inFlight--
     }
   }
 }

@@ -1,7 +1,7 @@
 import { habitat } from '../client/fieldguide.js'
 import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
-import { patrons, supplies } from '../client/quests.js'
+import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { groups, attributes } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
@@ -69,6 +69,25 @@ table(
   'Städte',
   ['Ort', 'X', 'Z', 'Schutzradius'],
   towns.map((t) => [t.name, t.x, t.z, t.r + ' m']),
+)
+table(
+  'Gesprächspartner',
+  ['Stadt', 'Am Stadtplatz', 'Am Markt'],
+  towns.map((t) => {
+    const contact = (n) => n.name + ' · ' + n.job
+    return [
+      t.name,
+      patrons
+        .filter((n) => n.city === t.name)
+        .map(contact)
+        .join(', '),
+      contact(traders.find((n) => n.city === t.name)),
+    ]
+  }),
+)
+out.push(
+  'Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten und bis zu sechs Gesprächsrunden gehen mit Spielkontext an den KI-Dienst. Bitte gib keine privaten Daten ein. Über „Verlauf löschen“ entfernst du die Erinnerung für diese Figur und Person aus der aktuellen Welt.',
+  '',
 )
 table(
   'Aufträge unter J',
