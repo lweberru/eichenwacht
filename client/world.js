@@ -114,7 +114,7 @@ export const hints = [
   'Heilt 28 Leben · 16 Mana · 1 Sternkraut',
   'Am Baum · 2 Ausdauer je Hieb',
   'Am Felsen · 2 Ausdauer je Hieb',
-  'An Flüssen, Seen und am Meer',
+  'Am Ufer auswerfen · 5 Ausdauer · Beim Biss erneut drücken',
   'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter Heim & Tiere',
   'Stellt 45 Leben wieder her',
 ]

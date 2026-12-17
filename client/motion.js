@@ -79,7 +79,22 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
     // Torso twists about the hips. The opposite arm leads the wind-up.
     off.rotation.x -= 0.48 * active
     free.rotation.x -= 0.54 * active
-    if (weapon === 'crossbow') {
+    if (weapon === 'rod') {
+      const reel = slot === 1
+      lift = (reel ? 0.58 : 0.93) * load - 0.26 * hit
+      wrist = 0.39 * load + 0.06 * hit
+      twist = -0.29 * load + 0.17 * hit
+      step = 0.21 * hit
+      free.rotation.x -= 0.69 * active
+    } else if (weapon === 'gather') {
+      step = 0.69 * active
+      torso.rotation.x += 0.62 * active
+      elbowBend = 0.62 * load
+      lift = 0.13 * active
+      twist = -0.32 * active
+      off.rotation.z += 0.33 * active
+      if (slot === 1) elbowBend += 0.43 * hit
+    } else if (weapon === 'crossbow') {
       twist = -0.32 * active
       lift = 1.28 * active + 0.25 * hit
       wrist = 1.36 * active + 0.2 * hit

@@ -91,18 +91,22 @@ test('Water remains off limits to buildings and land spawns. Shores, piers, map 
 })
 
 function produce(f, item) {
+  f.g.gatherRoll = () => 0
   if (recipes[item]) {
     for (const [k, n] of Object.entries(recipes[item].cost)) f.p.bag[k] = (f.p.bag[k] || 0) + n
     f.send({ op: 'craft', item })
   } else if (item === 'fish') {
     f.go({ x: pier.x + 6, z: pier.z })
-    f.send({ op: 'act', key: 6 })
-    f.send({ op: 'act', key: 6 })
+    for (let i = 0; i < 2; i++) {
+      f.send({ op: 'act', key: 6 })
+      f.g.now += 4000
+      f.send({ op: 'act', key: 6 })
+    }
   } else {
     const type = { wood: 'tree', ore: 'rock', herb: 'herb' }[item]
     const node = objects.find((o) => o.type === type && !f.g.spent[o.id])
     f.go({ x: node.x + 1, z: node.z })
-    for (let i = 0; i < (type === 'herb' ? 1 : 5); i++) f.send({ op: 'act', key: 0, id: node.id })
+    for (let i = 0; i < (type === 'herb' ? 2 : 5); i++) f.send({ op: 'act', key: 0, id: node.id })
   }
 }
 function order(f, id) {

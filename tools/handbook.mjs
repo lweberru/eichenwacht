@@ -79,6 +79,10 @@ out.push(
   '',
   'Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe zu je 2 Ausdauer. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.',
   '',
+  'Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **6** funktioniert für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.',
+  '',
+  'Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.',
+  '',
   'Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.',
   '',
 )

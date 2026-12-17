@@ -320,3 +320,34 @@ body:has(#herald:not([hidden])) #boss-event {
 #strikepad.indoors button:not(:first-child) {
   display: none;
 }
+
+#strikepad button[data-caption]:not([data-caption='']) svg {
+  transform: translateY(-17%);
+  width: 43%;
+}
+#strikepad button[data-caption]:not([data-caption=''])::after {
+  content: attr(data-caption);
+  position: absolute;
+  bottom: 17%;
+  font:
+    bold 11px Inter,
+    sans-serif;
+  text-shadow: 0 1px 3px #001914;
+}
+#strikepad button[data-line]::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: conic-gradient(#93fff1 var(--line-time), #132b33b0 0);
+  mask: radial-gradient(circle, transparent 62%, black 64%);
+}
+#strikepad button[data-line='bite']:first-child {
+  background: radial-gradient(ellipse at 42% 23%, #b1742f, #663011 69%);
+  box-shadow:
+    inset 0 0 0 4px #ffc15d77,
+    0 0 22px #ffc15d;
+}
+#strikepad button[data-line='bite']::before {
+  background: conic-gradient(#ffe49b var(--line-time), #24170b90 0);
+}

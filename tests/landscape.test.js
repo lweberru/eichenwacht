@@ -59,6 +59,9 @@ test('Banks stop land creatures and building, allow fishing at lakes and sea but
     Object.assign(p, shore)
     g.now += 2000
     g.handle(s, { op: 'act', key: 6 })
+    assert.equal(p.bag.fish || 0, before)
+    g.now += 5000
+    g.handle(s, { op: 'act', key: 6 })
     assert.equal(p.bag.fish, before + 1)
   }
   const dock = { x: pier.x + pier.halfLength - 0.2, z: pier.z }

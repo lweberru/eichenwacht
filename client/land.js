@@ -162,6 +162,9 @@ export function iceAt(p, ice) {
 export const swimming = (p, ice) => p.x < 2000 && wet(p) && !bridge(p) && !iceAt(p, ice)
 export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
+  // Cast from the side of a jetty or a bridge, away from the planks.
+  if (onPier(p)) return p.x > pier.x + pier.halfLength - 2 ? Math.PI / 2 : p.z < pier.z ? Math.PI : 0
+  if (bridge(p)) return p.z < BRIDGES.find((z) => abs(z - p.z) < 1.56) ? Math.PI : 0
   const { x, z } = p
   return Math.atan2(bank(x - 0.2, z) - bank(x + 0.2, z), bank(x, z - 0.2) - bank(x, z + 0.2))
 }

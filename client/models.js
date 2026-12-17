@@ -1752,7 +1752,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         oval(skin, -j * 0.032, -0.428, 0.015 + k * 0.034, 0.037, 0.054, 0.023, -0.163)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
-    if (!npc && j < 0 && weapon !== 'wrestle') {
+    if (!npc && j < 0 && weapon !== 'wrestle' && weapon !== 'gather') {
       hand = part(forearm, 0, 0.29, -0.012, 'hand-' + weapon + (weaponTier || 0), () => {
         if (bow) {
           // Recurved limbs, wrapped grip and a taut string.
@@ -1778,6 +1778,29 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
             oval(gold, 0, -0.68 + s * 0.958, -0.326, 0.037, 0.068, 0.036)
           }
           cyl(linen, 0, -0.68, -0.316, 0.008, 1.974, 1, 6)
+          return
+        }
+        if (weapon === 'rod') {
+          beam(timber, 0, -0.69, -0.32, 0, -0.69, 0.55, 0.073)
+          sweep(
+            'trout-rod',
+            0x9f6032,
+            [
+              [0, 0, 0.53],
+              [0, 0.03, 1.21],
+              [0, 0.014, 1.95],
+              [0, -0.06, 2.52],
+              [0, -0.16, 2.97],
+            ],
+            0.038,
+            0.009,
+            0,
+            -0.69,
+            0,
+          )
+          for (const z of [0.16, 0.49, 1.22, 1.91]) cyl(gold, 0, -0.69, z, 0.044, 0.036, 1, 8, PI / 2)
+          oval(iron, -0.052, -0.79, 0.16, 0.057, 0.118, 0.118)
+          oval(gold, -0.111, -0.79, 0.16, 0.016, 0.064, 0.064)
           return
         }
         if (weapon === 'pick') {
@@ -1900,7 +1923,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       lump(gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
     })
   }
-  if (hand || weapon === 'wrestle') {
+  if (hand || weapon === 'wrestle' || weapon === 'gather') {
     const tip = bow
       ? new T.Vector3(0, -0.68, 0.083)
       : hand
@@ -1916,6 +1939,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
                   : 1.6,
           )
         : new T.Vector3(0, -0.39, 0.071)
+    if (weapon === 'rod') tip.set(0, -0.85, 2.97)
     root.weaponTip = () => (hand || parts[1].children[0]).localToWorld(tip.clone())
   }
   const torso = new T.Group()
@@ -2032,6 +2056,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         }
       }
       if (arm) parts[i].children[0].rotation.z = side * water * (0.28 + 1.54 * pull * effort)
+    }
+    if (weapon === 'rod') {
+      parts[1].rotation.x -= 0.42 + 0.026 * sin(2 * t)
+      parts[3].rotation.x -= 0.56
+      parts[3].rotation.z += 0.24
     }
     pose(root.motion, t, water)
   }

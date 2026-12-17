@@ -181,7 +181,20 @@ export function firstPerson(texture) {
       r.position.y += 0.03
     }
     if (kit.shield) l.rotation.set(-0.08, 0.38, 0.26)
-    if (spell) {
+    if (mode === 'rod') {
+      r.position.x = 0.21 * width
+      r.position.y += load * 0.115 - 0.03 * hit
+      r.rotation.set(-1.11 + 0.69 * load - 0.21 * hit + 0.015 * sin(t * 3), 0.15, 0.06)
+      l.rotation.z = -0.66
+      l.position.y -= 0.04
+    } else if (mode === 'gather') {
+      openRight = 1 - hit
+      r.position.x -= 0.17 * active
+      r.position.y -= 0.043 * active
+      r.position.z -= 0.18 * active
+      r.rotation.x -= 0.51 * active
+      l.position.y -= 0.11 * active
+    } else if (spell) {
       const support = slot === 1
       l.position.x -= width * (support ? 0.106 : 0.152) * active
       l.position.y += 0.133 * active + 0.022 * load

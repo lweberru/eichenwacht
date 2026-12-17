@@ -47,7 +47,8 @@ import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
 import { Quests } from './quests.js'
 import { upgradeLandscape, settle } from './terrain-upgrade.js'
-import { fishing, faceWater, swimming } from '../client/land.js'
+import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
+import { fishing, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { initialize, maxima, train, rank, weapons, strokes, yieldAmount } from '../client/progression.js'
@@ -90,6 +91,7 @@ const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
 export class Game {
   attackRoll = Math.random
+  gatherRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
@@ -743,7 +745,7 @@ export class Game {
         2.45,
       )
       if (!o) {
-        if (fishing(p)) key = 6
+        if (!m.id && fishing(p)) key = 6
         else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
         face(o)
@@ -823,16 +825,7 @@ export class Game {
           this.note(p, 'Runensegen · 125 Gold und ein Kettenhemd')
           return
         }
-        if (o.type === 'herb') {
-          const qty = 2 + Math.floor(rank(p, 'herb') / 15)
-          add(p, o.plant, qty)
-          this.quests.collect(p, o.plant, qty)
-          train(p, 'herb')
-          this.spent[o.id] = now + recovery.herb
-          this.event(p, 'craft')
-          this.note(p, '+' + qty + ' ' + names[o.plant])
-          return
-        }
+        if (o.type === 'herb') return gatherHerb(this, s, o)
         key = species[o.type]?.dmg === 0 ? 7 : { tree: 4, rock: 5 }[o.type] || 1
         m.id = o.id
       }
@@ -854,13 +847,12 @@ export class Game {
     }
     if (key >= 4 && key <= 6) {
       const item = ['wood', 'ore', 'fish'][key - 4]
-      const energy = key === 6 ? 5 : 2,
-        level = rank(p, item)
-      if (p.sp < energy) return err('Zu wenig Ausdauer.')
+      const level = rank(p, item)
       if (key === 6) {
-        if (!fishing(p)) return err('Geh zum Ufer eines Sees, des Flusses oder ans Meer.')
-        p.a = faceWater(p)
+        if (!fish(this, s)) return
       } else {
+        const energy = 2
+        if (p.sp < energy) return err('Zu wenig Ausdauer.')
         const o = nearest(
           localObjects(p, 6).filter((o) => o.type === (key === 4 ? 'tree' : 'rock') && avail(o)),
           2.45,
@@ -885,18 +877,12 @@ export class Game {
           s.work = { id: o.id, done, required, until: now + 20000 }
           return
         }
-        // Only the finishing strike owns the resource. Invalidate every other attempt immediately.
-        for (const other of this.online.values()) if (other.work?.id === o.id) delete other.work
-        this.spent[o.id] = now + recovery[o.type]
+        consumeNode(this, o)
         if (o.type === 'tree') this.timber[o.id] = { at: now, angle: Math.atan2(o.x - p.x, o.z - p.z) }
       }
       const n = yieldAmount(item, level, Math.random()) * this.rules.harvest
       add(p, item, n)
       this.quests.collect(p, item, n)
-      if (key === 6) {
-        p.sp -= energy
-        this.event(p, item)
-      }
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
       add(p, reagent, 2)
@@ -1352,6 +1338,7 @@ export class Game {
         m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
     }
+    for (const s of this.online.values()) if (s.work?.kind === 'fish') tendLine(this, s)
   }
   sendSnapshot(s) {
     const frame = this.snapshot(s)
@@ -1370,7 +1357,7 @@ export class Game {
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
-    for (const { p: q, pet, away, invite } of this.online.values()) {
+    for (const { p: q, pet, away, invite, work } of this.online.values()) {
       if (q.death || !near(q) || (q !== p && (invisible(q, this.now) || q.jail))) continue
       entities.push({
         id: q.id,
@@ -1383,6 +1370,7 @@ export class Game {
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         swimming: swimming(q, this.elements.ice),
+        angling: work?.kind === 'fish' || undefined,
         name: q.name,
         honor: q.honor,
         color: q.color || 0,

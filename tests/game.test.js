@@ -213,6 +213,8 @@ test('Shard rules and click destinations are enforced by the server', () => {
   assert.equal(b.p.hp, 100)
   a.p.x = river(-30) - 3
   act(a, 6)
+  assert.equal(a.p.bag.fish, 2)
+  act(a, 6)
   assert.equal(a.p.bag.fish, 4)
   Object.assign(a.p, { x: 0, z: 0 })
   op(a, { op: 'move', dx: 1, dz: 0, x: 1.75, z: 0, stop: 0.1 })
@@ -241,9 +243,10 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
   ]) {
     const o = objects.find((o) => o.type === type)
     at(o)
-    for (let i = 0; i < ([4, 5].includes(key) ? 5 : 1); i++) act(a, key, o.id)
+    for (let i = 0; i < ([4, 5].includes(key) ? 5 : type === 'herb' ? 2 : 1); i++) act(a, key, o.id)
   }
   Object.assign(p, { x: river(0) - 3, z: 0 })
+  act(a, 6)
   act(a, 6)
   const fox = g.mobs.find((o) => o.type === 'fox')
   at(fox)
@@ -261,6 +264,7 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
   skill('hide')
   g.handle(a, { op: 'move', dx: 0, dz: -1 })
   for (let i = 0; i < 13; i++) g.tick(0.05, g.now + 50)
+  p.sp = maxima(p).sp // Isolate sprint training from the cost of the preceding gathering and attacks.
   for (let i = 0; i < 70; i++) {
     g.handle(a, { op: 'move', dx: 0, dz: -1, run: true })
     g.tick(0.05, g.now + 50)

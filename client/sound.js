@@ -325,6 +325,11 @@ export function soundscape(host = window) {
       if (!bow) note('effect', magic ? 987 : 510, hit, 0.46, 0.085 * v, 'triangle', magic ? 1319 : 119)
       return
     }
+    if (fx === 'nibble') {
+      noiseBand('effect', 1250, 0.3 * v, 0.21)
+      return chime([76, 83])
+    }
+    if (fx === 'gather') return noiseBand('effect', 3200, 0.24 * v, 0.43)
     if (fx === 'spark') return chime([74, 81])
     if (fx === 'thunder') {
       noiseBand('world', 90, 0.91, 4)

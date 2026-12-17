@@ -75,8 +75,16 @@ export const groups = {
       'str',
       'Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag.',
     ],
-    fish: ['Angeln', 'dex', 'Am Wasser angeln. +1 Fisch je 20 Ränge.'],
-    herb: ['Kräuterkunde', 'int', 'Kräuter sammeln. +1 Kraut je 15 Ränge.'],
+    fish: [
+      'Angeln',
+      'dex',
+      'Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge.',
+    ],
+    herb: [
+      'Kräuterkunde',
+      'int',
+      'Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge.',
+    ],
     tame: [
       'Tierzähmung',
       'dex',
@@ -189,6 +197,7 @@ function advance(p, stat) {
     p.stats[stat] = Math.min(100, p.stats[stat] + 1)
   }
 }
+export const herbChance = (level) => Math.min(100, 60 + Math.floor(level / 2))
 export const strokes = (level) => Math.max(2, 5 - Math.floor(level / 25))
 export function yieldAmount(item, level, roll) {
   const base = (item === 'wood' ? 4 : item === 'ore' ? 3 : 1) + Math.floor(level / 20)

@@ -32,6 +32,10 @@ Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m 
 
 Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe zu je 2 Ausdauer. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
+Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **6** funktioniert für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
+
+Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.
+
 Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.
 
 ## Waffen & Abwehr
@@ -71,8 +75,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Schwimmen | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
 | Holzfällen | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
 | Bergbau | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
-| Angeln | Geschick | Am Wasser angeln. +1 Fisch je 20 Ränge. | Automatisch |
-| Kräuterkunde | Intelligenz | Kräuter sammeln. +1 Kraut je 15 Ränge. | Automatisch |
+| Angeln | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Automatisch |
+| Kräuterkunde | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Automatisch |
 | Tierzähmung | Geschick | Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. Pferde ab Rang 10, 30 und 55. | Automatisch |
 | Tierkunde | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Automatisch |
 | Tierpflege | Intelligenz | Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus. | Tier füttern |

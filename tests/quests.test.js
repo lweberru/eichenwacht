@@ -158,7 +158,12 @@ test('Only fresh, server-confirmed work and a real visit count, then the origina
 test('All seven products are obtainable by actual harvesting or crafting', async () => {
   for (const item of Object.keys(supplies)) {
     const n = patrons.find((n) => n.items.includes(item))
-    const { p, send, talk, messages, order } = fixture(async () => ({ ...proposal, item, visit: false }))
+    const { g, p, send, talk, messages, order } = fixture(async () => ({
+      ...proposal,
+      item,
+      visit: false,
+    }))
+    g.gatherRoll = () => 0
     p.x = n.x
     p.z = n.z
     talk(n.id)
@@ -170,13 +175,16 @@ test('All seven products are obtainable by actual harvesting or crafting', async
       const o = objects.find((o) => o.type === type)
       p.x = o.x + 1
       p.z = o.z
-      for (let i = 0; i < (type === 'herb' ? 1 : 5); i++) send({ op: 'act', key: 0, id: o.id })
+      for (let i = 0; i < (type === 'herb' ? 2 : 5); i++) send({ op: 'act', key: 0, id: o.id })
     } else if (item === 'fish') {
       p.x = pier.x + pier.halfLength - 0.2
       p.z = pier.z
       assert.ok(fishing(p))
-      send({ op: 'act', key: 6 })
-      send({ op: 'act', key: 6 })
+      for (let i = 0; i < 2; i++) {
+        send({ op: 'act', key: 6 })
+        g.now += 4000
+        send({ op: 'act', key: 6 })
+      }
     } else {
       Object.assign(p.bag, recipes[item].cost)
       send({ op: 'craft', item })

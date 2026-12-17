@@ -353,6 +353,14 @@ function weaponModel(mat, weapon, edge) {
         )
       return
     }
+    if (weapon === 'rod') {
+      ring(oak, 0.09, 0.015, 1.4, 0.004)
+      for (const y of [0.135, 0.18, 0.54, 1.16]) ring(brass, y, 0.017, 0.01)
+      oval(iron, -0.013, 0.11, 0.041, 0.046, 0.048, 0.045)
+      oval(brass, -0.053, 0.11, 0.041, 0.012, 0.029, 0.03)
+      rod(silver, [0, 0.15, 0.035], [0, 1.48, 0.01], 0.001)
+      return
+    }
     if (weapon === 'pick') {
       ring(oak, 0.09, 0.019, 0.48, 0.026)
       ring(brass, 0.465, 0.031, 0.023)
@@ -470,7 +478,7 @@ export function equipment() {
     right.add(handle.arm, handle.palm)
     left.add(other.arm, other.palm)
     bow = mode === 'archery'
-    weapon = mode === 'wrestle' ? null : weaponModel(mat, mode, edge)
+    weapon = mode === 'wrestle' || mode === 'gather' ? null : weaponModel(mat, mode, edge)
     if (weapon) (bow ? other : handle).palm.add(weapon)
     shield = null
     if (!bow && mode !== 'crossbow' && shieldTier !== undefined) {

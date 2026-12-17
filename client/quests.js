@@ -1,3 +1,4 @@
+import { species } from './depths.js'
 import { court } from './crown.js'
 import { markets, towns, landmarks, names, recipes, dist } from './world.js'
 
@@ -38,19 +39,37 @@ export const traders = [
 ].map(([id, name, job], i) => ({ id, name, job, city: towns[i].name, market: markets[i] }))
 export const residents = [...patrons, ...traders, ...court]
 
-// An animal wandering past the square must not change the action under a finger.
-export function nearbyAction(inReach, player, focus) {
-  const priority = (o) =>
-    o.id === focus
-      ? 0
-      : o.burning ||
-          ['palace', 'tailor', 'evidence', 'house', 'exit'].includes(o.type) ||
-          o.type === 'farm' ||
-          o.type === 'npc' ||
-          o.type === 'stall'
-        ? 1
-        : 2
-  return inReach.sort((a, b) => priority(a) - priority(b) || dist(a, player) - dist(b, player))[0]
+// Compare the distance to the edge of a trunk or vein, not its centre.
+// A stray animal or a distant combat target must not cover an available tool.
+const shore = { type: 'fish', id: 'fish' }
+export function nearbyAction(inReach, player, focus, atWater = false, work) {
+  if (atWater && work?.kind === 'fish') return shore
+  const unfinished = work && inReach.find((o) => o.id === work.id && !o.burning)
+  if (unfinished) return unfinished
+  const priority = (o) => {
+    if (o.id === focus && !species[o.type]?.dmg) return 0
+    if (
+      o.burning ||
+      ['palace', 'tailor', 'evidence', 'house', 'exit', 'farm', 'npc', 'stall', 'loot'].includes(o.type)
+    )
+      return 1
+    if (['tree', 'rock', 'herb'].includes(o.type)) return 2
+    if (o.type === 'fish') return 3
+    return species[o.type] ? 5 : 4
+  }
+  let best = atWater ? shore : undefined,
+    value = atWater ? 3 : Infinity,
+    distance = Infinity
+  for (const node of inReach) {
+    const score = priority(node),
+      d = dist(node, player) - (node.r || 0)
+    if (score < value || (score === value && d < distance)) {
+      best = node
+      value = score
+      distance = d
+    }
+  }
+  return best
 }
 export const supplies = {
   wood: [
@@ -63,8 +82,12 @@ export const supplies = {
     'Nutze an einer Eisenader die Spitzhacke, bis das Erz im Gepäck ist.',
     'Eisen für den Wiederaufbau',
   ],
-  fish: [2, 'Angle am Ufer.', 'Ein Fang für die Wache'],
-  herb: [2, 'Sammle Sternkraut an den violetten Blüten.', 'Unter dem Sternenlicht'],
+  fish: [2, 'Wirf am Ufer aus und tippe bei jedem Biss auf Einholen.', 'Ein Fang für die Wache'],
+  herb: [
+    2,
+    'Prüfe violette Blüten und pflücke Sternkraut. Nur brauchbare Kräuter zählen.',
+    'Unter dem Sternenlicht',
+  ],
   potion: [1, 'Braue im Handwerk einen Heiltrank.', 'Für die Verwundeten'],
   bread: [1, 'Backe im Handwerk ein Brot.', 'Ein warmer Laib'],
   lockpick: [2, 'Stelle im Handwerk Dietriche her.', 'Ein klemmendes Schloss'],

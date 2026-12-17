@@ -327,7 +327,7 @@ test('Resource recovery and direction of a falling tree persist for all players 
   ]) {
     const node = objects.find((o) => o.type === type)
     Object.assign(a.p, { x: node.x + 1.5, z: node.z })
-    for (let n = 0; n < (key ? 5 : 1); n++) op(a, 'act', { key, id: node.id })
+    for (let n = 0; n < (key ? 5 : 2); n++) op(a, 'act', { key, id: node.id })
     assert.equal(g.spent[node.id], g.now + recovery[type])
     if (type === 'tree') assert.equal(g.timber[node.id].angle, -Math.PI / 2)
   }

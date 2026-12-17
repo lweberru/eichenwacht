@@ -138,18 +138,30 @@ const actionArt = {
   fish: 'fish',
 }
 export function interactionIcon(state, target, hostile) {
-  if (state.combat > 0 || hostile || !target) return
+  if (state.combat > 0 || !target) return
+  if (hostile && !['tree', 'rock', 'herb', 'fish'].includes(target.type)) return
   if (target.burning) return 'water'
   if (target.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === target.id))
     return 'handback'
   return actionArt[target.type]
 }
-export function primaryButton(root, state, symbol, text, icon) {
+export function primaryButton(root, state, symbol, text, icon, caption = '') {
   const b = root.firstElementChild
   if (!b) return
   const mode = state.me.weapon
   root.hidden = !!state.me.room && !symbol
+  const line = symbol === 'fish' && state.work?.kind === 'fish' ? state.work : null
+  if (line) {
+    const bite = state.now >= line.biteAt
+    const ratio = bite
+      ? (line.until - state.now) / (line.until - line.biteAt)
+      : (state.now - line.castAt) / (line.biteAt - line.castAt)
+    b.style.setProperty('--line-time', Math.max(0, Math.min(1, ratio)) + 'turn')
+    const phase = bite ? 'bite' : 'wait'
+    if (b.dataset.line !== phase) b.dataset.line = phase
+  } else if (b.dataset.line) delete b.dataset.line
   if (b.dataset.symbol === (symbol || '') && b.dataset.label === text) return
+  b.dataset.caption = symbol ? caption : ''
   b.dataset.symbol = symbol || ''
   b.dataset.label = text
   b.dataset.act = symbol ? '0' : '1'

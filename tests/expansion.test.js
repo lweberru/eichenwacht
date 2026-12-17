@@ -265,11 +265,14 @@ test('Night, torch, extinguishing, fuel, expiry and cartography affect vision', 
 })
 test('All plants are harvestable in the real world and all eight potion recipes have real effects', () => {
   const { p, op, g } = setup()
+  g.gatherRoll = () => 0
   for (const k of Object.keys(herbs)) {
     const o = objects.find((o) => o.plant === k)
     assert.ok(o?.title === names[k], k)
     Object.assign(p, { x: o.x, z: o.z })
     const n = p.bag[k] || 0
+    op('act', { key: 0, id: o.id })
+    assert.equal(p.bag[k] || 0, n)
     op('act', { key: 0, id: o.id })
     assert.equal(p.bag[k], n + 2)
   }

@@ -128,6 +128,8 @@ Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz
 
 **Die große Taste rechts unten** zeigt außerhalb des Kampfes die Aktion in deiner Nähe. Tippe auf die Sprechblase zum Reden, auf das Teamzeichen bei anderen Spielern, auf den Beutel zum Bergen oder auf das Werkzeug zum Arbeiten. Im Kampf erscheint wieder die Waffe. **E** bleibt zum Interagieren verfügbar und mit der **Leertaste** kannst du immer angreifen, wenn der Ort es erlaubt.
 
+**Rohstoffe in Reichweite.** Ein heller Kreis markiert das gewählte Vorkommen. Auf der großen Taste steht **Fällen**, **Abbauen**, **Prüfen** oder am freien Ufer **Auswerfen**. Ein zuvor anvisiertes Monster blockiert diese Aktionen außerhalb des Kampfes nicht. Begonnene Arbeit behält Vorrang vor zufällig vorbeilaufenden Tieren.
+
 **Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner gehen auch **4** für Holz, **5** für Erz oder **E**. Jede Bewegung kostet 2 Ausdauer und dauert rund 0,8 Sekunden. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
 
 | Fertigkeitsrang | 0–24 | 25–49 | 50–74 | 75–100 |
@@ -136,7 +138,23 @@ Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz
 
 Der letzte Hieb bringt Material, die Zauberzutat und Übung. Du beginnst mit vier Holz oder drei Erz. Alle 20 Ränge kommt ein Stück hinzu. Die Chance auf ein bis drei weitere Stücke steigt auf bis zu 80 % bei Rang 100. Wenn mehrere an einem Vorkommen arbeiten, erhält die erste Figur mit einer vollständigen Serie den Ertrag.
 
-![Holzfällen in den Südweiden nach zwei von fünf Hieben. Unten rechts ist die Aktionstaste mit Axt zu sehen.](docs/Holzfaellen.jpg)
+![Holzfällen im Bernsteinhain nach zwei von fünf Hieben. Unten rechts ist die Aktionstaste mit Axt zu sehen.](docs/Holzfaellen.jpg)
+
+**Angeln.** Am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen hast du die Angel automatisch dabei. Tippe auf **Auswerfen**. Das kostet 5 Ausdauer. Die Pose beginnt zu wippen. Beim Biss hörst du ein Signal und die Taste leuchtet gold. Tippe auf **Einholen**, solange der Ring abläuft. Auch **6** und am freien Ufer **E** bedienen beide Schritte.
+
+| Angeln | Wartezeit bis zum Biss | Zeit zum Einholen | Forellen bei normalem Ertrag |
+| --- | --- | --- | --- |
+| Rang 0 | 3,5–5 s | 5 s | 1 |
+| Rang 50 | 2,5–4 s | 6,5 s | 3 |
+| Rang 100 | 1,5–3 s | 8 s | 6 |
+
+Frühes Tippen kostet keine weitere Ausdauer. Entfernst du dich mehr als 1,5 m vom Angelplatz, verlässt das Ufer oder gerätst in einen Kampf, bricht der Versuch ab. Verpasst du den Biss, entwischt der Fisch. Nur ein erfolgreicher Fang bringt Forellen, zwei Flusstau, Übung und Auftragsfortschritt.
+
+![Biss am Steg in Dornhafen mit goldener Taste zum Einholen](docs/Angeln.jpg)
+
+**Kräuter.** Tippe bei der Pflanze auf **Prüfen** und innerhalb von 20 Sekunden auf **Pflücken**. Am Rechner geht beides mit **E**. Jeder Schritt kostet eine Einheit Ausdauer. Die Anzeige nennt die erwartete Pflanze und deine Erfolgschance. Sie beginnt bei 60 %, steigt alle zwei Ränge Kräuterkunde um einen Prozentpunkt und erreicht bei Rang 80 volle 100 %.
+
+Bei Erfolg erhältst du zwei Kräuter und ein weiteres je 15 Ränge. Verwechselst du die Pflanze, bleibt nur unbrauchbares Kraut ohne Wert für Rucksack und Aufträge. Auch dann trainierst du Kräuterkunde. Das gepflückte Vorkommen wächst in sechs Minuten nach.
 
 Mit dem rechten Daumen erreichst du außerdem drei waffenabhängige Spezialangriffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
@@ -258,7 +276,7 @@ Deinen eigenen Ruf siehst du auch verkleidet unverändert. Angreifen und Stehlen
 
 Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
 
-Sammle farbige Pflanzen mit **E**. Die zehn Kräuter wachsen je nach Region, etwa Totenmoos im Moor oder Frostlilien im Schnee. Unter **C** findest du die Zutaten der acht Tränke. Trinke sie unter **I**. Lebenspunkte, Mana und Ausdauer steigen sofort. Windtrank, Steinhaut, Bärenkraft, Lebensquell und Sternenelixier wirken je nach Alchemie 45–90 Sekunden. Die Restzeit steht oben im Spiel.
+Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die zehn Kräuter wachsen je nach Region, etwa Totenmoos im Moor oder Frostlilien im Schnee. Unter **C** findest du die Zutaten der acht Tränke. Trinke sie unter **I**. Lebenspunkte, Mana und Ausdauer steigen sofort. Windtrank, Steinhaut, Bärenkraft, Lebensquell und Sternenelixier wirken je nach Alchemie 45–90 Sekunden. Die Restzeit steht oben im Spiel.
 
 ## Feuer und Frost in der Landschaft
 
@@ -404,7 +422,7 @@ Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im 
 
 Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
-- Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Zum Angeln reicht ein freies Ufer und die Taste **6**.
+- Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Wirf am Ufer mit **6** aus und hole beim Biss mit **6** ein.
 - **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Das Boot ist eine Kulisse.
 - **Frostwacht** liegt zwischen Blausee und Weißgrat. Die Wege führen durch verschneite Nadelwälder und zwischen Felsformationen hindurch.
 - Von **Goldhain** geht es an Getreidefeldern entlang zum Spiegelsee. Im Westen warten das Irrlichtermoor, der Moorturm und die Rabenklamm bei **Falkenfels**.

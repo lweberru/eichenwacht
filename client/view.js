@@ -1,3 +1,4 @@
+import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
 import { framing } from './camera.js'
 import { atmosphere } from './horizon.js'
@@ -171,6 +172,7 @@ export function createView(canvas) {
   water.rotation.x = -Math.PI / 2
   water.position.y = 0.026
   scene.add(water)
+  const float = fishingFloat(scene)
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
   const boat = fishingBoat()
   scene.add(jetty(), boat)
@@ -262,6 +264,25 @@ export function createView(canvas) {
     depthWrite: false,
     side: T.FrontSide,
   })
+  // Keep the selected trunk identifiable when its canopy would otherwise hide the player.
+  const selectedTrunk = faint.clone()
+  selectedTrunk.opacity = 0.67
+  const fadedCrowns = new Map()
+  function dimLeaves(material) {
+    if (!fadedCrowns.has(material)) {
+      const faded = material.clone()
+      Object.assign(faded, {
+        transparent: true,
+        opacity: 0.27,
+        alphaTest: 0.105,
+        depthWrite: false,
+        forceSinglePass: true,
+        onBeforeCompile: material.onBeforeCompile,
+      })
+      fadedCrowns.set(material, faded)
+    }
+    return fadedCrowns.get(material)
+  }
   const shadows = new T.MeshBasicMaterial({
     color: 0x160d17,
     map: glowTex,
@@ -376,7 +397,7 @@ export function createView(canvas) {
   const hearth = new T.PointLight(0xff9334, 0, 7)
   scene.add(hearth)
   let interior, roomKey
-  function sync(state, p, t) {
+  function sync(state, p, t, target) {
     const key = JSON.stringify(state.me.room)
     if (key !== roomKey) {
       if (interior) scene.remove(interior)
@@ -447,6 +468,7 @@ export function createView(canvas) {
           m.flame = flame
         }
         m.base = m.material
+        if (m.leaves) m.canopy = m.leaves.material
         m.decor = o.decor
         m.wear = o.wear
         m.size = o.size
@@ -501,13 +523,21 @@ export function createView(canvas) {
           Math.abs(lateral) < r &&
           !cut
         if (frame.perspective && !hidden && inn && o.r) structures.push({ o, height })
-        m.material = hidden ? faint : m.base
+        const activeTree = tree && hidden && target?.id === o.id && Math.hypot(lateral, dz) < o.r + 2.45
+        m.material = hidden
+          ? activeTree && (Math.abs(lateral) > 1.05 || dz < -0.55)
+            ? selectedTrunk
+            : faint
+          : m.base
+        if (m.leaves) {
+          m.leaves.visible = !hidden || activeTree
+          m.leaves.material = activeTree ? dimLeaves(m.canopy) : m.canopy
+        }
         if (o === f) {
           aura.visible = gem.visible = !hidden
         }
       }
       if (m.leaves) {
-        m.leaves.visible = m.material !== faint
         const wind = state.weather === 'storm' ? 0.046 : state.weather === 'wind' ? 0.033 : 0.012
         m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
@@ -578,7 +608,7 @@ export function createView(canvas) {
         : night * 10
     torch.position.set(p.x + 0.41, lit ? 3.2 : 3.85, p.z + 0.22)
     if (!underground && !p.room) chunksNear(p)
-    sync(state, p, t)
+    sync(state, p, t, hover)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
     boat.rotation.z = 0.057 * Math.sin(t * 1.4)
@@ -637,13 +667,16 @@ export function createView(canvas) {
       )
       m.rotation.set(i + t, 2 * t + i, i + Math.sin(t))
     }
+    // Keep the tool in hand between strokes at the same node. Attacks take precedence.
+    const working = state.work && !state.combat && hover?.id === state.work.id && !hover.burning
+    const toolAtNode = working ? { tree: 'axe', rock: 'pick', herb: 'gather' }[hover.type] : null
     let kit
     for (const entity of state.entities) {
       const current = actors.get(entity.id)?.motion
-      const remote =
-        current?.work && t - current.began < current.ms / 1000
-          ? { ...entity, weapon: current.weapon, weaponTier: 0, shieldTier: undefined }
-          : entity
+      const moving = current && t - current.began < current.ms / 1000
+      let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
+      if (moving) tool = current.work ? current.weapon : null
+      const remote = tool ? { ...entity, weapon: tool, weaponTier: 0, shieldTier: undefined } : entity
       if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
@@ -779,6 +812,7 @@ export function createView(canvas) {
       renderer.shadowMap.needsUpdate = true
       shadowTime = t
     }
+    float(state.work, state.now, actors.get(p.id), axes.eyes)
     magic.paint(t, low)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {

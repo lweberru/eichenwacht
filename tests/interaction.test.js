@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
+import { nearbyAction } from '../client/quests.js'
+import { pier } from '../client/land.js'
+import { herbChance } from '../client/progression.js'
 import { objects } from '../client/world.js'
 import { strokes, yieldAmount } from '../client/progression.js'
 import { interactionIcon, primaryButton } from '../client/strikepad.js'
@@ -179,6 +182,8 @@ test('An interaction replaces the main icon in peace and restores the weapon dur
     ['player', 'new', 'team'],
     ['tree', 'oak', 'axe'],
     ['rock', 'iron', 'pick'],
+    ['fish', 'fish', 'fish'],
+    ['herb', 'flower', 'flower'],
     ['loot', 'loot', 'bag'],
   ]) {
     const symbol = interactionIcon(state, { type, id })
@@ -186,10 +191,123 @@ test('An interaction replaces the main icon in peace and restores the weapon dur
     primaryButton(root, state, symbol, 'Benutzen', (s) => s)
     assert.equal(b.dataset.act, '0')
     assert.equal(b.innerHTML, art)
-    assert.ok(!interactionIcon(state, { type, id }, true))
+    assert.equal(
+      interactionIcon(state, { type, id }, true),
+      ['rock', 'tree', 'herb', 'fish'].includes(type) ? art : undefined,
+    )
     const combat = interactionIcon({ ...state, combat: 1 }, { type, id })
     primaryButton(root, state, combat, 'Benutzen', (s) => s)
     assert.equal(b.dataset.act, '1')
     assert.equal(b.innerHTML, 'bow')
+  }
+})
+
+test('A nearby resource or shore wins over wandering creatures and stale combat focus. Keep active work pinned.', () => {
+  const p = { x: 0, z: 0 },
+    wolf = { type: 'wolf', id: 'w', x: 0.1, z: 0 },
+    fox = { ...wolf, id: 'f', type: 'fox' }
+  const nodes = ['tree', 'rock', 'herb'].map((type, i) => ({ x: 1.9, z: 0, id: 'node' + i, type }))
+  for (const node of nodes) {
+    assert.equal(nearbyAction([fox, node, wolf], p, wolf.id, true), node)
+    assert.equal(nearbyAction(nodes, p, null, true, { id: node.id }), node)
+  }
+  assert.equal(nearbyAction([fox, wolf], p, wolf.id, true).type, 'fish')
+  assert.equal(nearbyAction(nodes, p, null, true, { kind: 'fish' }).type, 'fish')
+  assert.equal(nearbyAction([], p, null, false), undefined)
+})
+const dock = { x: pier.x + 6, z: pier.z }
+test('Only reeling in during the bite grants fish, dew, quest credit and practice. Skill changes both timers.', () => {
+  for (const level of [0, 50, 100]) {
+    const { g, a, send } = world(),
+      p = a.p
+    g.gatherRoll = () => 0
+    Object.assign(p, dock)
+    p.skills.fish = level
+    p.quests = [{ item: 'fish', count: 10, npc: 'nele', done: 0 }]
+    const cast = (ms = 1000) => send(a, { op: 'act', key: 6, biteAt: 0, done: 999 }, ms)
+    cast()
+    const line = g.snapshot(a).work
+    assert.equal(line.biteAt - g.now, 3500 - 20 * level)
+    assert.equal(line.until - line.biteAt, 5000 + 30 * level)
+    cast(line.biteAt - g.now - 1)
+    assert.equal(p.sp, 95)
+    assert.equal(p.skills.fish, level)
+    assert.ok(!p.bag.fish && !p.bag.dew && !p.quests[0].done)
+    assert.equal(a.work, line)
+    const messages = []
+    a.send = (m) => messages.push(m)
+    g.mobs = []
+    g.tick(0.05, line.biteAt)
+    g.tick(0.05, line.biteAt + 100)
+    assert.equal(messages.filter((m) => m.bite).length, 1)
+    cast(200)
+    cast(0)
+    assert.ok(!a.work)
+    assert.equal(p.bag.fish, 1 + Math.floor(level / 20))
+    assert.equal(p.bag.dew, 2)
+    assert.equal(p.quests[0].done, p.bag.fish)
+    if (!level) assert.equal(p.skills.fish, 1)
+  }
+})
+test('Leaving a spot, combat, expiry and reconnect invalidate the line without granting a catch', () => {
+  for (const reason of ['movement', 'combat', 'expired', 'logout']) {
+    const { g, a, send } = world(),
+      p = a.p
+    Object.assign(p, dock)
+    g.mobs = []
+    send(a, { op: 'act', key: 6 })
+    const w = a.work
+    if (reason === 'movement') p.x -= 2
+    if (reason === 'combat') p.watchUntil = w.biteAt + 3000
+    if (reason === 'logout') {
+      g.leave(a)
+      const login = g.login('Helfer', () => {})
+      assert.ok(!login.work)
+      continue
+    }
+    g.tick(0.05, reason === 'expired' ? w.until : w.biteAt)
+    assert.ok(!a.work)
+    send(a, { op: 'act', key: 6 })
+    assert.ok(!p.bag.fish && !p.bag.dew && !p.skills.fish)
+  }
+})
+test('Herbalism distinguishes lookalikes. One patch yields one attempt, only good herbs advance a quest.', () => {
+  for (const [level, chance, roll, success] of [
+    [0, 60, 0.6, false],
+    [0, 60, 0.59, true],
+    [40, 80, 0.79, true],
+    [80, 100, 0.999, true],
+    [100, 100, 0.999, true],
+  ]) {
+    const { g, a, b, send } = world(),
+      p = a.p
+    const o = objects.find((o) => o.plant === 'herb')
+    const use = (s) => send(s, { op: 'act', key: 0, id: o.id, plant: 'rose', roll: 0 })
+    assert.equal(herbChance(level), chance)
+    for (const s of [a, b]) Object.assign(s.p, { x: o.x + 1, z: o.z })
+    p.quests = [{ item: 'herb', count: 10, npc: 'mira', done: 0 }]
+    p.skills.herb = level
+    const before = p.bag.herb
+    let rolls = 0
+    g.gatherRoll = () => {
+      rolls++
+      return roll
+    }
+    use(a)
+    use(b)
+    assert.equal(rolls, 0)
+    assert.equal(a.work.done, 1)
+    assert.equal(p.sp, 99)
+    use(a)
+    assert.equal(g.spent[o.id], g.now + 360000)
+    assert.ok(!a.work && !b.work)
+    use(b)
+    use(a)
+    assert.equal(rolls, 1)
+    assert.equal(p.sp, 98)
+    const amount = success ? 2 + Math.floor(level / 15) : 0
+    assert.equal(p.bag.herb, before + amount)
+    assert.equal(p.quests[0].done, amount)
+    if (!level) assert.equal(p.skills.herb, 1)
   }
 })

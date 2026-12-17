@@ -9,8 +9,8 @@ import { cameraControls } from './camera.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './shortcuts.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
-import { species } from './depths.js'
-import { weapons, strokes, rank } from './progression.js'
+import { species, sight } from './depths.js'
+import { weapons, strokes, rank, herbChance } from './progression.js'
 import { interactionIcon, primaryButton } from './strikepad.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
 import { fishing, swimming } from './land.js'
@@ -148,8 +148,8 @@ function act(key, id, special) {
     if (pack) return send({ op: 'team', action: 'returnPack', id: pack.id })
     return ui.open('team')
   }
+  if (!key && !id && interactable?.type === 'fish') key = 6
   if (!key && !id && interactable) id = interactable.id
-  if (!key && !id && fishing(player)) key = 6
   const weapon = state.me.weapon
   const shot =
     key === 1
@@ -246,6 +246,7 @@ function connect() {
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase)
     } else if (m.log) {
+      if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
       if (m.tone !== 'sys') notice(m.log, m.tone)
       if (m.reset) {
@@ -882,24 +883,28 @@ function overlays(arr, now) {
       e.remove()
       labels.delete(k)
     }
+}
+function updateAction(arr) {
   const work = state.work
   const nearby = arr.filter(
     (o) =>
       dist(o, player) < interactionRange(o) &&
+      sight(player, o) &&
       ((o.type === 'player' && !o.away && !state.combat) || verbs[o.type]) &&
       (o.type !== 'farm' || (state.worldEvent?.kind === 'siege' && state.worldEvent.integrity < 100)),
   )
   const handBack = nearby.find(
     (o) => o.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === o.id),
   )
-  interactable =
-    handBack || (work && nearby.find((o) => o.id === work.id)) || nearbyAction(nearby, player, focus)
+  const water = !state.me.room && !state.combat && fishing(player)
+  interactable = nearbyAction(nearby, player, handBack?.id || focus, water, work)
   const o = interactable
-  const fish = !o && fishing(player)
-  let msg = o ? o.title || verbs[o.type] : fish ? 'Angeln' : ''
+  let msg = o ? o.title || verbs[o.type] : ''
+  let caption = ''
   if (o) {
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
-    if (o.type === 'player') msg = handBack ? 'Gepäck an ' + o.name + ' zurückgeben' : 'Team · ' + o.name
+    if (o.type === 'player')
+      msg = handBack === o ? 'Gepäck an ' + o.name + ' zurückgeben' : 'Team · ' + o.name
     if (o.type === 'house' && !o.key) msg = 'Hausladen'
     if (o.type === 'loot')
       msg = o.eventId
@@ -909,8 +914,28 @@ function overlays(arr, now) {
           : 'Plündern · ' + o.name
     if (o.type === 'farm') msg = 'Reparieren · 2 Holz'
     if (o.type === 'palace') msg = 'Schloss betreten'
-    if (o.type === 'herb') msg = names[o.plant] + ' sammeln'
+    if (o.type === 'fish') {
+      const line = work?.kind === 'fish' ? work : null
+      const bite = line && state.now >= line.biteAt
+      caption = !line ? 'Auswerfen' : bite ? 'Einholen' : 'Warten'
+      msg = !line
+        ? 'Angel auswerfen · 5 Ausdauer'
+        : bite
+          ? 'Biss! Einholen · ' + Math.ceil((line.until - state.now) / 1000) + ' s'
+          : 'Angeln · Warte auf einen Biss'
+    }
+    if (o.type === 'herb') {
+      caption = work?.id === o.id ? 'Pflücken' : 'Prüfen'
+      msg =
+        names[o.plant] +
+        ' ' +
+        caption.toLowerCase() +
+        ' · ' +
+        herbChance(rank(state.me, 'herb')) +
+        ' % Erfolg'
+    }
     if (!o.burning && (o.type === 'rock' || o.type === 'tree')) {
+      caption = o.type === 'tree' ? 'Fällen' : 'Abbauen'
       const step = work?.id === o.id ? work : null
       msg +=
         ' · ' +
@@ -921,13 +946,19 @@ function overlays(arr, now) {
   }
   const hostile =
     focus && state.entities.some((q) => q.id === focus && (species[q.type]?.dmg || q.hostile) && !q.pet)
-  const symbol = interactionIcon(state, fish ? { type: 'fish' } : o, hostile)
-  primaryButton($('#strikepad'), state, symbol, msg, icon)
+  const symbol = interactionIcon(state, o, hostile)
+  primaryButton($('#strikepad'), state, symbol, msg, icon, caption)
   if ($('#use').dataset.msg !== msg) {
     $('#use').dataset.msg = msg
-    $('#use').innerHTML = msg ? '<button><kbd>E</kbd></button>' : ''
-    if (msg) $('#use button').append(msg)
+    const button = $('#use button')
+    if (!msg) $('#use').replaceChildren()
+    else if (button) button.lastChild.textContent = msg
+    else {
+      $('#use').innerHTML = '<button><kbd>E</kbd></button>'
+      $('#use button').append(msg)
+    }
   }
+  if (symbol && (o.type === 'tree' || o.type === 'rock' || o.type === 'herb')) return o
 }
 // Keep input responsive independently of GPU frame time.
 let lastSim = performance.now()
@@ -945,13 +976,14 @@ function frame(now) {
   if (ready) {
     const arr = all()
     simulate(now, arr)
+    const resource = updateAction(arr)
     view.draw(
       state,
       player,
       now * 0.001,
       dt,
       goal,
-      arr.find((o) => o.id === (hover?.id || focus)),
+      resource || arr.find((o) => o.id === (hover?.id || focus)),
       ui.page === 'home',
     )
     overlays(arr, now)
