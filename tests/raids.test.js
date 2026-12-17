@@ -12,6 +12,7 @@ import { depths } from '../client/depths.js'
 
 function setup(n = 1, command = null) {
   const g = new Game({ spawns: [] }, {}, null, null, command)
+  g.attackRoll = () => 0 // This fixture checks the effects of successful hits.
   g.rules.weather = 'sun'
   const sessions = Array.from({ length: n }, (_, i) => {
     const name = 'Scout' + i

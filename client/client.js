@@ -1,4 +1,4 @@
-import { eliteScale } from './combat.js'
+import { eliteScale, techniques } from './combat.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
 import { friendly, cooperation } from './cooperation.js'
@@ -37,7 +37,6 @@ let state,
   pointer,
   held = false,
   ready = false,
-  sound = true,
   ctx,
   anchor,
   dir = { dx: 0, dz: 0, run: false },
@@ -50,8 +49,7 @@ let keys = new Set(),
   pressAt = 0
 const audio = soundscape(),
   sky = skyEffects(audio)
-window.addEventListener('pointerdown', audio.start)
-window.addEventListener('keydown', audio.start)
+audio.listen()
 function transmit(m) {
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
@@ -83,18 +81,20 @@ function cancelAim() {
   canvas.classList.remove('aiming')
 }
 $('#aim').onclick = cancelAim
+function aim(id, range) {
+  const target = id && state.entities.find((o) => o.id === id && !o.pet)
+  if (target?.type === 'player') return { id }
+  if (target && species[target.type]?.dmg) {
+    if (dist(player, target) <= range) return { id }
+    return { heading: Math.atan2(target.x - player.x, target.z - player.z) }
+  }
+  return { heading: camera.heading }
+}
 function cast(spell, field = false) {
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
-  const automatic =
-    terrain &&
-    !target &&
-    !ally &&
-    !state.entities.some(
-      (o) => species[o.type]?.dmg && !o.pet && dist(state.me, o) <= spells[spell].range,
-    )
-  if (terrain && (field || automatic || keys.has('shift'))) {
+  if (terrain && (field || keys.has('shift'))) {
     if (aiming === spell) return cancelAim()
     release()
     ui.open('')
@@ -115,7 +115,9 @@ function cast(spell, field = false) {
   send({
     op: 'cast',
     spell,
-    id: spell === 'heal' && ally ? focus : spells[spell].power ? target?.id : undefined,
+    ...(spells[spell].power
+      ? aim(target?.id, spells[spell].range)
+      : { id: spell === 'heal' && ally ? focus : undefined }),
   })
 }
 function send(data) {
@@ -130,7 +132,14 @@ function act(key, id, special) {
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable) id = interactable.id
   if (!key && !id && fishing(player)) key = 6
-  send({ op: 'act', key, id, special })
+  const weapon = state.me.weapon
+  const shot =
+    key === 1
+      ? aim(id, weapons[weapon].range + (techniques[weapon][special]?.range || 0))
+      : key === 2
+        ? aim(id, spells.fire.range)
+        : { id }
+  send({ op: 'act', key, special, ...shot })
 }
 function quick(i) {
   if (!state) return
@@ -145,7 +154,7 @@ function quick(i) {
   el.classList.add('flash')
   setTimeout(() => el.classList.remove('flash'), 230)
 }
-const camera = cameraControls(view.orient, notice)
+const camera = cameraControls(view.orient, notice, () => player?.a)
 const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick, camera)
 function selectMate(id) {
   release()
@@ -157,7 +166,7 @@ function selectMate(id) {
   )
 }
 const group = cooperation(send, selectMate)
-const lobby = gate(transmit, leave)
+const lobby = gate(transmit, leave, audio)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
@@ -237,8 +246,12 @@ function connect() {
 function effect(m) {
   const actor = view.actors.get(m.id)
   if (!actor) return
+  const began = performance.now() / 1000
+  if (m.motion) actor.motion = { ...m.motion, began }
+  else if (Object.hasOwn(spells, m.fx))
+    actor.motion = { weapon: 'spell', slot: spells[m.fx].power ? 0 : 1, ms: 690, began }
   actor.swing = 1
-  view.magic.cast(m, actor, performance.now() / 1000)
+  view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
   effects.push({ ...m, sx: actor.position.x, sz: actor.position.z, t: performance.now() })
 }
@@ -309,6 +322,10 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return
   if (['Comma', 'Period', 'Minus', 'Slash'].includes(e.code))
     return act(1, undefined, Math.min(2, ['Comma', 'Period', 'Minus', 'Slash'].indexOf(e.code)))
+  if (k === 'f4') {
+    e.preventDefault()
+    return camera.toggleEyes()
+  }
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
@@ -414,7 +431,8 @@ function pick(x, y) {
       }[t] ||
       0.67
     const v = view.local(o.x, o.z, h),
-      s = view.scale
+      s = v.scale
+    if (!s) continue
     const w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
     if (w < weight) {
       weight = w
@@ -427,6 +445,7 @@ const touch = touchControls(canvas, {
   tap: choose,
   zoom: view.zoom,
   rotate: camera.rotate,
+  eyes: () => camera.eyes,
   stop: () => {
     goal = null
     held = false
@@ -477,6 +496,7 @@ function choose(e) {
       o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
         ? { x: o.x, z: o.z }
         : view.world(pointer.x, pointer.y)
+    if (!point) return notice('Ziele auf den sichtbaren Boden.')
     send({ op: 'cast', spell: aiming, point })
     cancelAim()
     focus = null
@@ -507,14 +527,17 @@ function choose(e) {
     held = false
   } else {
     goal = view.world(pointer.x, pointer.y)
-    held = e.pointerType !== 'touch'
+    held = !!goal && e.pointerType !== 'touch'
     pressAt = performance.now()
     if (held) canvas.setPointerCapture(e.pointerId)
   }
 }
 canvas.onpointermove = (e) => {
   if (orbit?.pointerId === e.pointerId) {
-    camera.rotate((e.clientX - orbit.clientX) * 0.38, (e.clientY - orbit.clientY) * 0.18)
+    camera.rotate(
+      (e.clientX - orbit.clientX) * (camera.eyes ? -0.25 : 0.38),
+      (e.clientY - orbit.clientY) * 0.18,
+    )
     orbit = e
     hover = null
     return
@@ -759,28 +782,19 @@ function overlays(arr, now) {
       tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat)
       return true
     }
-    if (o.fx === 'arrow' && t < 0.29) {
-      const f = t / 0.29
-      tag(
-        'fx' + o.t,
-        o.sx + (o.x - o.sx) * f,
-        o.sz + (o.z - o.sz) * f,
-        1.5 + Math.sin(f * Math.PI),
-        '',
-        'spark',
-      )
-      const spark = labels.get('fx' + o.t)
-      if (spark) {
-        spark.dataset.spell = o.fx
-        if (o.fx === 'arrow') spark.style.rotate = Math.atan2((o.z - o.sz) * 0.704, o.x - o.sx) + 'rad'
-      }
-    } else if (t < 1.1)
+    if (
+      t < 1.1 &&
+      (o.fx !== 'arrow' || t >= 0.29) &&
+      (o.value !== undefined || !['swing', 'arrow'].includes(o.fx))
+    )
       tag(
         'num' + o.t,
         o.x,
         o.z,
         2.35,
-        (['spring', 'heal'].includes(o.fx) ? '+' : o.value ? '−' : '') + (o.value || '✦'),
+        o.value === 0
+          ? 'Verfehlt'
+          : (['spring', 'heal'].includes(o.fx) ? '+' : o.value ? '−' : '') + (o.value || '✦'),
         'float',
       )
     return t < 1.1

@@ -95,6 +95,17 @@ test(
     }
     await start()
     assert.equal((await fetch(url)).status, 200)
+    const manifest = await fetch(url + '/game.webmanifest')
+    assert.equal(manifest.headers.get('content-type'), 'application/manifest+json')
+    const app = await manifest.json()
+    assert.equal(app.display, 'standalone')
+    assert.equal(new URL(app.start_url, manifest.url).href, url + '/')
+    for (const icon of [...app.icons, { src: 'art/wappen-180.png', sizes: '180x180' }]) {
+      const png = await fetch(url + '/' + icon.src)
+      assert.equal(png.headers.get('content-type'), 'image/png')
+      const data = new DataView(await png.arrayBuffer())
+      assert.equal(data.getUint32(16) + 'x' + data.getUint32(20), icon.sizes)
+    }
     const preview = await fetch(url + '/vergleich.html')
     assert.equal(preview.status, 200)
     assert.match(await preview.text(), /type="range"/)

@@ -70,10 +70,13 @@ export function sorcery(scene, glowTex) {
     return m
   })
   function cast(m, actor, time) {
-    if (!Object.hasOwn(palettes, m.fx)) return
+    if (!Object.hasOwn(palettes, m.fx) && !['arrow', 'swing'].includes(m.fx)) return
     if (alive.length >= 20) alive.shift()
     alive.push({
-      start: time,
+      start: time + (m.motion ? m.motion.ms * (m.fx === 'arrow' ? 0.00058 : 0.00032) : 0),
+      motion: m.motion,
+      weaponTip: m.motion ? actor.weaponTip : null,
+      trace: [],
       from: actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
       to: vec(m.x, 1.03, m.z),
       key: m.fx,
@@ -88,10 +91,56 @@ export function sorcery(scene, glowTex) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
     for (let j = alive.length - 1; j >= 0; j--) {
-      const { start, from, to, key } = alive[j]
+      const { start, from, to, key, motion, weaponTip, trace } = alive[j]
+      if (t < start) continue
       const age = Math.max(0, t - start)
       if (age > 1.55) {
         alive.splice(j, 1)
+        continue
+      }
+      if (key === 'arrow' || key === 'swing') {
+        const spin = motion?.weapon === 'blade' && motion.slot === 2
+        const quake = motion?.weapon === 'mace' && motion.slot === 2
+        const f = age / (spin ? motion.ms * 0.00058 : 0.29)
+        if (f >= 1) {
+          alive.splice(j, 1)
+          continue
+        }
+        if (key === 'arrow') {
+          if (weaponTip && !trace.length) {
+            from.copy(weaponTip())
+            trace.push(from)
+          }
+          const tip = from.clone().lerp(to, f)
+          tip.y += 0.86 * sin(f * PI)
+          const axis = to.clone().sub(from)
+          axis.y += 0.86 * PI * cos(f * PI)
+          axis.normalize()
+          beam(tip, tip.clone().addScaledVector(axis, -0.86), 0xffd998, 1.26, 0.027)
+          gem(tip, 0xffedc4, 1.55, 0.064, 0.148, 0.064, 0, 0, axis)
+        } else {
+          if (weaponTip) {
+            if (quake && age > 0.1)
+              loop(
+                from.clone().setY(0.09),
+                0xffbd73,
+                1 - f,
+                4.1 * (f - 0.33),
+                4.1 * (f - 0.33),
+                1,
+                0,
+                PI / 2,
+              )
+            const tip = weaponTip()
+            if (!trace.length || tip.distanceToSquared(trace.at(-1).tip) > 0.0005) trace.push({ tip, t })
+            while (trace.length > 13 || trace[0]?.t < t - 0.107) trace.shift()
+            for (let i = 1; i < trace.length; i++) {
+              const fade = 1 - (t - trace[i - 1].t) / 0.107
+              beam(trace[i - 1].tip, trace[i].tip, 0xffd5a4, fade * 0.56, fade * 0.019)
+            }
+            continue
+          }
+        }
         continue
       }
       const [a, b] = palettes[key]

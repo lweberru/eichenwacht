@@ -1,9 +1,19 @@
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear, steal }) {
+export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, cycle, clear, steal }) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
+  // Keep drags on the world and stick in the game. Forms, chat and panels retain native scrolling.
+  for (const surface of [canvas, pad]) {
+    surface.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.cancelable) e.preventDefault()
+      },
+      { passive: false },
+    )
+  }
   const fingers = new Map()
   let owner,
     hold,
@@ -99,9 +109,13 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
       const d = distance(fingers.values())
       if (d > 10 && span > 10) zoom(d / span)
       span = d
-    } else if (origin && distance([origin, e]) > 13) {
-      clearTimeout(hold)
-      origin = null
+    } else if (!pinching) {
+      if (origin && distance([origin, e]) > 13) {
+        clearTimeout(hold)
+        origin = null
+      }
+      if (!origin && eyes())
+        rotate((before[0].clientX - e.clientX) * 0.27, (e.clientY - before[0].clientY) * 0.18)
     }
   }
   function end(e) {

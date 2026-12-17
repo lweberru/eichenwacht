@@ -24,6 +24,7 @@ import { biome } from '../client/land.js'
 
 function setup(db) {
   const g = new Game(db)
+  g.attackRoll = () => 0 // This fixture checks the effects of successful hits.
   g.now = 24 * 60000 * 1200
   const p = g.db.players.one || g.create('one', 'Marlis')
   const messages = []

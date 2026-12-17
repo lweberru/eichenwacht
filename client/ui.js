@@ -228,10 +228,17 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     signature = '',
     shop = '',
     lite = new URLSearchParams(location.search).has('lite') || matchMedia('(pointer:coarse)').matches,
-    audio = true,
     channel = 'world',
     lastMap = 0,
     zoneName = ''
+  sound.subscribe(() => {
+    speech.mute(!sound.enabled)
+    const note = $('#sound-note')
+    if (note) {
+      note.textContent = sound.status()
+      $('[data-op="testSound"]').disabled = !Object.values(sound.levels).some(Boolean)
+    }
+  })
   const panel = $('#panel'),
     main = $('main')
   const bar = $('#bar'),
@@ -442,10 +449,10 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       render()
       return
     }
-    if (op === 'sound') {
-      audio = !audio
-      speech.mute(!audio)
-      sound.mute(!audio)
+    if (['sound', 'testSound', 'resetSound'].includes(op)) {
+      if (op === 'sound') sound.mute(sound.enabled)
+      if (op === 'testSound') sound.test(true)
+      if (op === 'resetSound') sound.reset()
       signature = ''
       render()
       return
@@ -505,7 +512,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                 state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
               ]
             : page === 'settings'
-              ? [p.name, lite, audio, state.online, ...restKey(state)]
+              ? [p.name, lite, sound.enabled, state.online, ...restKey(state)]
               : page === 'map'
                 ? [
                     town(p)?.name,
@@ -849,7 +856,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         button('Umbenennen', 'name') +
         '</div><div class="row">' +
         button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
-        button('Ton · ' + (audio ? 'An' : 'Aus'), 'sound') +
+        button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
         '</div>' +
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
         restPanel(state, button) +
@@ -870,6 +877,17 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
               '"></label>',
           )
           .join('') +
+        '<div class="options">' +
+        button(
+          'Spielton neu starten & testen',
+          'testSound',
+          '',
+          !Object.values(sound.levels).some(Boolean),
+        ) +
+        button('Standardpegel', 'resetSound') +
+        '</div><p role="status" id="sound-note">' +
+        sound.status() +
+        '</p>' +
         '<h3>Steuerung</h3>'
       if (document.body.classList.contains('touch'))
         html +=
@@ -879,6 +897,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         ['Maus', 'Klicken oder halten zum Laufen'],
         ['9 / F2', 'Team und Rangliste'],
         ['O', 'Rasten, Kamera und Sprachausgabe'],
+        ['F4', 'Augenhöhe oder Außenansicht'],
         ['Mausrad', 'Kamera zoomen'],
         ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
         ['E', 'Interagieren oder plündern'],

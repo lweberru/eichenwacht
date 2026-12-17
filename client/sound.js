@@ -40,7 +40,8 @@ const air = [
   [74, 0, 0, 0, 0, 0],
 ]
 const hz = (m) => 440 * 2 ** ((m - 69) / 12)
-export function soundscape() {
+export function soundscape(host = window) {
+  const { document } = host
   let ctx,
     noise,
     bus = {},
@@ -54,10 +55,40 @@ export function soundscape() {
     listener,
     steps = 0,
     enabled = true
-  const levels = { music: 0.43, world: 0.48, effect: 0.62 }
+  const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
+  const levels = { ...defaults }
   for (const k in levels) {
-    let v = localStorage.getItem('ew-level-' + k)
-    if (v !== null) levels[k] = Math.max(0, Math.min(1, Number(v) || 0))
+    try {
+      const v = host.localStorage.getItem('ew-level-' + k)
+      if (v?.trim() && Number.isFinite(+v)) levels[k] = Math.max(0, Math.min(1, +v))
+    } catch {}
+  }
+  const subscribers = new Set()
+  const Context = host.AudioContext || host.webkitAudioContext
+  let timer,
+    failed = false
+  function status() {
+    if (!Context) return 'Web Audio fehlt in diesem Browser.'
+    if (!enabled) return 'Spielton ausgeschaltet'
+    if (!Object.values(levels).some(Boolean)) return 'Alle Regler stehen auf null.'
+    if (failed) return 'Spielton blockiert · erneut antippen'
+    if (!ctx) return 'Musik und Effekte'
+    if (document.hidden || ctx.state !== 'running') return 'Spielton pausiert · zum Fortsetzen tippen'
+    return levels.music ? 'Spielton aktiv' : 'Spielton aktiv · Musik aus'
+  }
+  function notify() {
+    for (const fn of subscribers) fn()
+  }
+  function volume(k, v) {
+    if (!Object.hasOwn(defaults, k) || !Number.isFinite(v)) return
+    levels[k] = Math.max(0, Math.min(1, v))
+    try {
+      host.localStorage.setItem('ew-level-' + k, levels[k])
+    } catch {}
+    update()
+  }
+  function reset() {
+    for (const k in defaults) volume(k, defaults[k])
   }
   function gain(dest, value) {
     const g = ctx.createGain()
@@ -105,7 +136,7 @@ export function soundscape() {
     if (old) {
       old.gain.cancelScheduledValues(t)
       old.gain.setTargetAtTime(0, t, 0.08)
-      setTimeout(() => old.disconnect(), 1200)
+      host.setTimeout(() => old.disconnect(), 1200)
     }
     bus.score = gain(bus.music, 0)
     bus.score.gain.setTargetAtTime(1, t, 0.09)
@@ -160,17 +191,30 @@ export function soundscape() {
     }
   }
   function update() {
-    if (!ctx) return
-    for (const k in levels)
-      bus[k].gain.setTargetAtTime(enabled && !document.hidden ? levels[k] : 0, ctx.currentTime, 0.07)
-  }
-  function start() {
-    if (!window.AudioContext) return
-    if (ctx) {
-      if (ctx.state === 'suspended') ctx.resume()
-      return
+    if (ctx && ctx.state !== 'closed') {
+      for (const k in levels)
+        bus[k].gain.setTargetAtTime(enabled && !document.hidden ? levels[k] : 0, ctx.currentTime, 0.07)
+      if (ctx.state === 'running') failed = false
+      score()
     }
-    ctx = new AudioContext()
+    notify()
+  }
+  function release() {
+    host.clearInterval(timer)
+    if (ctx) {
+      ctx.onstatechange = null
+      if (ctx.state !== 'closed') ctx.close().catch(() => {})
+      ctx = null
+    }
+    bus = {}
+    lastVoice = -1
+  }
+  function create() {
+    // Use media playback where available, including on iPad. Older WebKit has no audioSession.
+    try {
+      if (host.navigator.audioSession) host.navigator.audioSession.type = 'playback'
+    } catch {}
+    ctx = new Context()
     const mix = ctx.createDynamicsCompressor()
     mix.connect(ctx.destination)
     for (const k in levels) bus[k] = gain(mix, 0)
@@ -185,14 +229,66 @@ export function soundscape() {
     wind = noiseBand('world', 390, 0, 0, 1.4)
     rain = noiseBand('world', 4200, 0)
     water = noiseBand('world', 1350, 0)
-    switchTrack(-1)
-    update()
-    score()
-    setInterval(score, 120)
-    document.addEventListener('visibilitychange', update)
+    switchTrack(bankId)
+    ctx.onstatechange = update
+    timer = host.setInterval(score, 120)
+  }
+  function start() {
+    if (!Context || document.hidden || !enabled || ctx?.state === 'running') return
+    failed = false
+    try {
+      if (ctx?.state === 'closed') release()
+      if (!ctx) create()
+      // Call resume in the gesture itself, including on first creation and after an iPad interruption.
+      const current = ctx
+      if (ctx.state !== 'running')
+        ctx.resume().then(
+          () => {
+            if (ctx === current) update()
+          },
+          () => {
+            if (ctx !== current || ctx.state === 'running') return
+            failed = true
+            notify()
+          },
+        )
+      update()
+    } catch {
+      release()
+      failed = true
+      notify()
+    }
+  }
+  function listen() {
+    function activate(e) {
+      if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return
+      if (e.target.closest?.('[data-do="playSound"],[data-op="testSound"]')) return
+      start()
+    }
+    for (const event of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+      host.addEventListener(event, activate, { capture: true, passive: true })
+    function restore() {
+      if (ctx) start()
+      update()
+    }
+    document.addEventListener('visibilitychange', restore)
+    host.addEventListener('pageshow', restore)
+    host.addEventListener('focus', restore)
+  }
+  function test(restart = false) {
+    if (restart && ctx) release()
+    enabled = true
+    start()
+    if (!ctx) return
+    const out = ['effect', 'music', 'world'].find((k) => levels[k] > 0)
+    if (out)
+      [62, 69, 74].forEach((m, i) =>
+        note(out, hz(m), ctx.currentTime + 0.06 + i * 0.18, 1.3, 0.26, 'triangle'),
+      )
+    notify()
   }
   function effect(fx, d = 0) {
-    if (!ctx || d > 18) return
+    if (ctx?.state !== 'running' || d > 18) return
     const v = Math.max(0.08, 1 - d / 18),
       t = ctx.currentTime
     const chime = (notes) => notes.forEach((m, i) => note('effect', hz(m), t + 0.084 * i, 1, 0.137 * v))
@@ -233,7 +329,7 @@ export function soundscape() {
       )
   }
   function signal(phase) {
-    if (!ctx) return
+    if (ctx?.state !== 'running') return
     const notes =
       phase === 'victory'
         ? [50, 57, 62, 66]
@@ -251,7 +347,7 @@ export function soundscape() {
   }
   let lastVoice = -1
   function voice(type, action, d) {
-    if (!ctx || d >= 18 || !active) return
+    if (ctx?.state !== 'running' || d >= 18 || !active) return
     const t = ctx.currentTime
     if (t - lastVoice < 0.115 && action !== 'death') return
     lastVoice = t
@@ -287,7 +383,7 @@ export function soundscape() {
     }
   }
   function follow(p, sky, mount, state) {
-    if (!ctx) return
+    if (ctx?.state !== 'running') return
     const area = p && state?.combat ? region(p) : -1
     if (area !== bankId) {
       switchTrack(area)
@@ -338,13 +434,23 @@ export function soundscape() {
     effect,
     voice,
     levels,
+    listen,
+    status,
+    test,
+    volume,
+    reset,
+    subscribe(fn) {
+      subscribers.add(fn)
+    },
+    get enabled() {
+      return enabled
+    },
+    get running() {
+      return enabled && ctx?.state === 'running' && !document.hidden
+    },
     mute(v) {
       enabled = !v
-      update()
-    },
-    volume(k, v) {
-      levels[k] = v
-      localStorage.setItem('ew-level-' + k, v)
+      if (enabled) start()
       update()
     },
   }

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.13.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.14.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -13,7 +13,9 @@
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
 | Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
-| Grafikvergleich | Vier Aufnahmen aus der Spielwelt und eine Nahaufnahme der Figuren. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
+| Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
+| Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
+| Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
@@ -26,6 +28,8 @@
 | Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
 | Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
+| Freie Angriffe | Standardangriffe, 15 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
+| Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
 | Feuer und Eis | Fünf Sprüche wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
@@ -56,7 +60,7 @@
 | Handwerk und Wirtschaft | 39 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Reitanimation, Galopp, automatisches Absteigen | 7, H, K, V |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
-| Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
+| Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
 | Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
@@ -82,6 +86,8 @@
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
+| iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
+| Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive ist der eigene Körper ausgeblendet. |
 | Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen und Vollbild hängen von Browser und Gerät ab. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
@@ -92,7 +98,8 @@
 
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
-- [ ] Weitere Details für Tiermodelle und Rüstungen, Messungen der Bildrate auf echten iPads und älteren Macs.
+- [ ] Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Weitere Details für Tiermodelle und Rüstungen, Hände und Waffen im Vordergrund der Ich-Perspektive. Trefferquoten mit realen Teams auswerten.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
@@ -106,6 +113,10 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.14.0** hat 111 automatisierte Tests einschließlich Handbuch und Netzwerkrunde bestanden. Geprüft sind unter anderem die Trefferprobe bei unterschiedlichem Geschick, leere Angriffe mit Kosten, alle 20 Waffenbewegungen, Projektion und Bodenauswahl sowie Wiederanlauf und Lautstärke der Klangausgabe.
+- Chromium und WebKit mit Touchsimulation haben die sieben Bildpaare und die Waffenübungen bis 390 Pixel Breite durchlaufen. Der separate WebGL-Test `npm run sicht` vergleicht die sichtbaren Pixel der Figur vor und hinter einer Wand bei vier Kamerawinkeln.
+- In beiden Browser-Engines wurde der Spielton vor der Ausgabe für Startseite, Spiel, Unterbrechen, Stummschalten und Wiederanlauf gemessen. Der Vollbildwechsel wurde mit simulierten Browserereignissen geprüft. Ein echter Lautsprecher und native iPad-Gesten sind dadurch nicht getestet.
 
 - **0.13.0** hat 101 automatisierte Tests mit Handbuchprüfung und Netzwerkspiel bestanden. Die vier neuen Grafiktests prüfen die Baumvarianten, Texturkanäle, Figuren und Bodenvegetation. Der Netzwerktest ruft die Vergleichsseite und ein JPEG ab.
 - Die Spielwelt wurde in Chromium mit hoher Grafik aufgenommen. WebKit mit simuliertem Touch hat in einer getrennten Testwelt Figurenerstellung, Kleiderkauf, Schloss, Hausbau und Kampf durchlaufen. Alle fünf Bildpaare und die Bedienung der Vergleichsseite wurden bei 1440, 1024 und 390 Pixeln Breite geprüft. Ein Test auf einem physischen iPad oder Mac steht aus.
@@ -140,6 +151,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.14.0** vom 17. Dezember 2026 ergänzt neue Figuren und Kreaturen, freie Sicht, flache Kamera und Ich-Perspektive, Spielton auf Touchgeräten, Start als Web-App, freie Angriffe, Trefferproben und waffenspezifische Animationen. Das Speicherformat bleibt gleich.
 
 - **0.13.0** vom 17. Dezember 2026 überarbeitet Modelle, Vegetation, Materialien, Beleuchtung und Wasser und ergänzt einen interaktiven Bildvergleich. Spielregeln, Kollisionen und Speicherformat bleiben gleich.
 

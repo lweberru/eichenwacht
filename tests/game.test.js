@@ -11,6 +11,7 @@ function builder(p) {
 function setup() {
   const g = new Game(),
     messages = []
+  g.attackRoll = () => 0 // This fixture checks the effects of successful hits.
   g.create('first', 'Arven')
   g.create('second', 'Liora')
   const a = g.login('first', (v) => messages.push(v)),

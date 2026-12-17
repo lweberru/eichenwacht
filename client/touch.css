@@ -1,3 +1,22 @@
+html {
+  overscroll-behavior: none;
+}
+.touch #camera-tools button,
+.touch #return-full {
+  touch-action: none;
+}
+#return-full {
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: 274px;
+  min-height: 46px;
+  padding: 10px 16px;
+  color: #ffe4ac;
+  background: var(--panel);
+  box-shadow: var(--trim);
+  border-radius: 8px;
+  z-index: 4;
+}
 #stick,
 #touch-tools {
   display: none;

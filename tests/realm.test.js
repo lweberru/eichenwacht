@@ -7,7 +7,7 @@ import { versusPlayer } from '../server/combat.js'
 import { windUp } from '../server/techniques.js'
 import { court, chapters, endings, throne, palace } from '../client/crown.js'
 import { layout, blueprints, furniture, week, extension } from '../client/estate.js'
-import { techniques, thresholds, recoverySeconds } from '../client/combat.js'
+import { accuracy, techniques, thresholds, recoverySeconds } from '../client/combat.js'
 import { outfits, options } from '../client/appearance.js'
 import { armament, slots } from '../client/equipment.js'
 import { houseInterior, model, hero } from '../client/models.js'
@@ -28,6 +28,7 @@ import {
 
 function realm(data = { spawns: [] }) {
   const g = new Game(data)
+  g.attackRoll = () => 0 // This fixture checks the effects of successful hits.
   const members = ['Elva', 'Nero', 'Tess'].map((name) => {
     const messages = []
     if (!g.db.players[name]) g.create(name, name)
@@ -522,5 +523,89 @@ test('Monster patterns give time to dodge, include frost, fire, roar and alterna
     m.hp = 0
     g.hazards.tick()
     assert.equal(g.hazards.zones.length, 0)
+  }
+})
+test('Every weapon and maneuver swings into empty space at full cost without practice credit', () => {
+  for (const mode of Object.keys(techniques))
+    for (const special of [undefined, 0, 1, 2]) {
+      const { g, a } = realm(),
+        p = a.p
+      position(p, { x: 0, z: -25 })
+      if (slots[mode]) p.bag[slots[mode][0]] = 1
+      p.bag.arrow = 5
+      p.skills[mode] = 40
+      a.op('weapon', { item: mode })
+      const t = techniques[mode][special],
+        before = structuredClone(p.skills)
+      a.op('act', { key: 1, special, heading: Math.PI / 2 })
+      const shots = a.messages.filter((o) => o.fx === (mode === 'archery' ? 'arrow' : 'swing'))
+      const n = mode === 'archery' && special === 2 ? 3 : 1
+      assert.equal(shots.length, n, mode)
+      assert.ok(shots.some((m) => m.motion?.weapon === mode && m.motion.slot === (special ?? -1)))
+      assert.ok(shots.every((o) => o.to === undefined && o.x > 0 && Number.isFinite(o.z)))
+      assert.equal(p.sp, 100 - (t?.sp || 5))
+      assert.equal(p.bag.arrow, mode === 'archery' ? 5 - n : 5)
+      assert.equal(a.s.next, g.now + armament(p, g.now).delay)
+      if (t) assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
+      if (t?.effect === 'guard') assert.equal(p.brace, g.now + 4000)
+      assert.deepEqual(p.skills, before)
+    }
+})
+test('Each offensive spell flies without a target, pays once, recharges and awards no idle practice', () => {
+  for (const [key, spell] of Object.entries(spells).filter(([, v]) => v.power)) {
+    const { g, a } = realm(),
+      p = a.p
+    Object.assign(p, { book: [key], x: 0, z: -25, a: 0 })
+    p.skills.magic = 80
+    Object.assign(p.bag, spell.cost)
+    const before = structuredClone(p.skills)
+    a.op('cast', { spell: key })
+    const fx = a.messages.find((m) => m.fx === key)
+    assert.ok(fx, key)
+    assert.equal(fx.to, undefined)
+    assert.equal(fx.x, p.x)
+    assert.equal(fx.z, p.z + spell.range)
+    assert.equal(p.mp, 100 - spell.mana)
+    for (const k in spell.cost) assert.ok(!p.bag[k])
+    assert.equal(p.cooldowns[key], g.now + recoverySeconds[key] * 1000)
+    assert.deepEqual(p.skills, before)
+    a.op('cast', { spell: key }, 1150)
+    assert.equal(a.messages.filter((m) => m.fx === key).length, 1)
+  }
+})
+test('A higher dexterity turns the same roll into a hit. Misses cannot snare, splash or drain.', () => {
+  for (const key of ['mace', 'drain', 'ice', 'chain']) {
+    const { g, a } = realm(),
+      p = a.p
+    Object.assign(p, { x: 0, z: -25, book: [key], hp: 60 })
+    p.skills.magic = 70
+    p.skills.mace = 30
+    p.bag.mace = 1
+    if (key === 'mace') a.op('weapon', { item: key })
+    for (const k in spells[key]?.cost) p.bag[k] = 30
+    const wolf = { type: 'wolf', id: 'front', x: 0, z: -26, hp: 500, max: 500 }
+    const other = { ...wolf, id: 'rear', z: -24.5 }
+    g.mobs.push(wolf, other)
+    const perform = () =>
+      key === 'mace'
+        ? a.op('act', { key: 1, special: 1, heading: Math.PI }, 40000)
+        : a.op('cast', { spell: key, heading: Math.PI }, 40000)
+    const before = structuredClone(p.skills)
+    const chance = accuracy(p, key === 'mace' ? 'mace' : 'magic')
+    g.attackRoll = () => 0.89
+    perform()
+    assert.equal(wolf.hp, 500)
+    assert.equal(other.hp, 500)
+    assert.equal(p.hp, 60)
+    assert.ok(!wolf.slow)
+    assert.ok(a.messages.some((m) => m.fx && m.value === 0))
+    assert.deepEqual(p.skills, before)
+    assert.ok(key === 'mace' ? p.sp < 100 : p.mp < 100)
+    p.stats.dex = 100
+    assert.ok(accuracy(p, key === 'mace' ? 'mace' : 'magic') > chance)
+    perform()
+    assert.ok(wolf.hp < 500, key)
+    if (key !== 'chain') assert.equal(other.hp, 500)
+    if (key === 'drain') assert.ok(p.hp > 60)
   }
 })

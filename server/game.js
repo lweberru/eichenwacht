@@ -6,7 +6,16 @@ import { landmarks, tailors } from '../client/world.js'
 import { windUp } from './techniques.js'
 import { recoverySeconds } from '../client/combat.js'
 import { Hunts } from './hunts.js'
-import { weaponAttack, ready, recharge, versusPlayer, groupTargets, groupSpell } from './combat.js'
+import {
+  freePoint,
+  lands,
+  weaponAttack,
+  ready,
+  recharge,
+  versusPlayer,
+  groupTargets,
+  groupSpell,
+} from './combat.js'
 import { rally, chooseTarget, pursue } from './pursuit.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
@@ -74,6 +83,7 @@ function pay(p, items) {
 const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
 export class Game {
+  attackRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
@@ -205,8 +215,8 @@ export class Game {
   broadcast(m) {
     for (const s of this.online.values()) s.send(m)
   }
-  event(p, fx, target = p, value) {
-    this.broadcast({ fx, id: p.id, x: target.x, z: target.z, to: target.id, value })
+  event(p, fx, target = p, value, motion) {
+    this.broadcast({ fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion })
   }
   get players() {
     return [...this.online.values()].map((s) => s.p).filter((p) => !p.death)
@@ -635,7 +645,7 @@ export class Game {
       return
     }
     if (m.op === 'cast') {
-      this.cast(s, m.spell, m.id, m.point)
+      this.cast(s, m.spell, m.id, m.point, m.heading)
       return
     }
     if (m.op !== 'act' || !Number.isInteger(m.key)) return
@@ -785,7 +795,7 @@ export class Game {
       }
     }
     if (key === 2 || key === 3) {
-      this.cast(s, key === 2 ? 'fire' : 'heal', m.id)
+      this.cast(s, key === 2 ? 'fire' : 'heal', m.id, undefined, m.heading)
       return
     }
     if (key === 1) return weaponAttack(this, s, m, pay)
@@ -871,16 +881,25 @@ export class Game {
       this.note(p, label[o.type] + ' gezähmt! Dein Tier folgt dir und hilft im Kampf.')
     }
   }
-  enemy(p, id, range) {
+  enemy(p, id, range, heading) {
     if (p.room || (depthAt(p) && safe(p))) return null
     const choices = this.mobs.filter((o) => o.hp > 0 && species[o.type].dmg)
     if (id && this.rules.pvp && !safe(p))
       choices.push(...this.players.filter((q) => q !== p && !allied(p, q) && !safe(q)))
     return choices
-      .filter((o) => (!id || id === o.id) && reach(p, o, range) && sight(p, o))
+      .filter((o) => {
+        if ((id && id !== o.id) || !reach(p, o, range) || !sight(p, o)) return false
+        if (id || !Number.isFinite(heading)) return true
+        const dx = o.x - p.x,
+          dz = o.z - p.z,
+          s = Math.sin(heading),
+          c = Math.cos(heading)
+        const along = dx * s + dz * c
+        return along >= 0 && Math.abs(dx * c - dz * s) < 0.62 + along * 0.14
+      })
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
   }
-  cast(s, key, id, point) {
+  cast(s, key, id, point, heading) {
     const { p } = s,
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
@@ -890,7 +909,7 @@ export class Game {
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
     if (!ready(this, p, key)) return
     const field = point !== undefined
-    const foe = spell.power && !field ? this.enemy(p, id, spell.range) : null
+    const foe = spell.power && !field ? this.enemy(p, id, spell.range, heading) : null
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
     if (group && (!p.team || !group.length)) return err('Kein passendes Teamziel im Umkreis von 18 m.')
@@ -900,7 +919,8 @@ export class Game {
         ? this.elements.plan(key, foe)
         : null
     if (field && !effect) return err('Kein passendes Geländeziel in Reichweite.')
-    if (spell.power && !foe && !field) return err('Kein Gegner in Reichweite · ' + spell.range + ' m')
+    if (spell.power && !foe && !field && id)
+      return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
     const patient = key === 'heal' && id && id !== p.id ? this.online.get(id)?.p : p
@@ -922,6 +942,14 @@ export class Game {
     p.mp -= spell.mana
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
+    if (spell.power && !field) {
+      if (!foe) {
+        const impact = freePoint(p, heading, spell.range)
+        this.elements.plan(key, impact)?.(p)
+        return this.event(p, key, impact)
+      }
+      if (!lands(this, p, foe, key, 'magic')) return
+    }
     const skill = key === 'heal' ? 'heal' : 'magic'
     const bonus = Math.floor((p.skills[skill] || 0) / 5)
     train(p, skill)
@@ -934,7 +962,6 @@ export class Game {
       return
     }
     if (foe) {
-      p.a = Math.atan2(foe.x - p.x, foe.z - p.z)
       let damage =
         spell.power +
         (p.insight > now ? 12 : 0) +

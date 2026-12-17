@@ -1,4 +1,4 @@
-import { recoverySeconds, remaining } from './combat.js'
+import { accuracy, recoverySeconds, remaining } from './combat.js'
 import { fieldMagic } from './elements.js'
 import { spellKeys } from './shortcuts.js'
 import { herbs, master } from './arcana.js'
@@ -32,6 +32,9 @@ export function spellBook(state, button) {
     ' / ' +
     Object.keys(spells).length +
     ' gelernt</span></div>' +
+    '<p>Angriffszauber · ' +
+    accuracy(p, 'magic') +
+    ' % Trefferchance. Ohne Gegner fliegt der Zauber geradeaus. Auch dabei verbrauchst du Mana und Zutaten.</p>' +
     '<p>Gelände wählen, dann einen Baum oder Wasser antippen. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'

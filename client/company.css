@@ -243,6 +243,7 @@
   height: 44px;
 }
 #camera-tools button:hover,
+#eyes[aria-pressed='true'],
 #fullscreen[aria-pressed='true'] {
   color: white;
   background: #664728;

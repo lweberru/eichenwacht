@@ -105,3 +105,55 @@ export function terrainDetail(material, size, border = false) {
       )
   }
 }
+
+// Give the local avatar its own depth interval without changing its world
+// position, lighting or shadow projection. Submerged parts still disappear.
+export function figureMaterial(foreground = false) {
+  const mat = new T.MeshStandardMaterial({
+    vertexColors: true,
+    side: T.DoubleSide,
+    roughness: 0.72,
+    metalness: 0.065,
+  })
+  mat.customProgramCacheKey = () => (foreground ? 'traveller' : 'inhabitant')
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.grain = { value: grain() }
+    shader.vertexShader =
+      'varying vec3 localPoint; varying float altitude;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+      localPoint=position;
+      altitude=(modelMatrix*vec4(transformed,1.)).y;
+      ${foreground ? 'gl_Position.z=mix(-.91*gl_Position.w,gl_Position.z,.075);' : ''}
+    `,
+      )
+    shader.fragmentShader =
+      'uniform sampler2D grain; varying vec3 localPoint; varying float altitude;\n' +
+      shader.fragmentShader
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+        ${foreground ? 'if(altitude<.022)discard;' : ''}
+        vec2 st = localPoint.xy+vec2(.51,-.39)*localPoint.z;
+        vec4 weave=texture2D(grain,st*1.6);
+        float thread=texture2D(grain,st*4.5).g;
+        float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        diffuseColor.rgb=mix(vec3(luma),diffuseColor.rgb,.79)*(.20+weave.r*.86+thread*.52);
+      `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+        ${foreground ? 'outgoingLight += diffuseColor.rgb * .24 + vec3(.062,.047,.03)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);' : ''}
+        #include <opaque_fragment>`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+        roughnessFactor=clamp(.36+.52*weave.a+.14*weave.r,.36,.91);
+      `,
+        )
+  }
+  return mat
+}

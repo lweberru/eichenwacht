@@ -1,0 +1,144 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { soundscape } from '../client/sound.js'
+
+// A touch can begin before playback is permitted. Model activation and interruptions
+// separately from the sample-level checks in an actual browser.
+function player(saved = {}) {
+  const timers = new Set(),
+    contexts = []
+  const param = () => ({
+    setValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+    linearRampToValueAtTime() {},
+    setTargetAtTime(v) {
+      this.value = v
+    },
+  })
+  const node = () => ({
+    connect() {},
+    start() {},
+    stop() {},
+    gain: param(),
+    frequency: param(),
+    Q: param(),
+    delayTime: param(),
+  })
+  const host = Object.assign(new EventTarget(), {
+    navigator: { audioSession: { type: 'auto' } },
+    document: Object.assign(new EventTarget(), { hidden: false }),
+    localStorage: {
+      getItem: (key) => saved[key] ?? null,
+      setItem: (key, value) => {
+        saved[key] = String(value)
+      },
+    },
+    setInterval(fn) {
+      timers.add(fn)
+      return fn
+    },
+    clearInterval(fn) {
+      timers.delete(fn)
+    },
+    AudioContext: class {
+      constructor() {
+        contexts.push(this)
+      }
+      state = 'suspended'
+      currentTime = 0
+      sampleRate = 8000
+      resumed = 0
+      notes = 0
+      createGain = node
+      createDynamicsCompressor = node
+      createDelay = node
+      createBufferSource = node
+      createBiquadFilter = node
+      createOscillator() {
+        this.notes++
+        return node()
+      }
+      createBuffer() {
+        return { getChannelData: () => new Float32Array(2) }
+      }
+      async resume() {
+        this.resumed++
+        if (host.deny) throw new Error('gesture required')
+        this.state = 'running'
+        this.onstatechange?.()
+      }
+      async close() {
+        this.state = 'closed'
+      }
+    },
+  })
+  const audio = soundscape(host)
+  audio.listen()
+  const touch = (type) => host.dispatchEvent(Object.assign(new Event(type), { pointerType: 'touch' }))
+  const visible = (shown) => {
+    host.document.hidden = !shown
+    host.document.dispatchEvent(new Event('visibilitychange'))
+  }
+  return { host, audio, touch, visible, contexts, timers }
+}
+
+test('Touch end starts music once, even after a blocked pointer event', async () => {
+  const { host, audio, contexts, touch, timers } = player()
+  touch('pointerdown')
+  assert.equal(contexts.length, 0)
+  host.deny = true
+  touch('pointerup')
+  await Promise.resolve()
+  assert.match(audio.status(), /blockiert/)
+  host.deny = false
+  touch('touchend')
+  touch('click')
+  assert.equal(host.navigator.audioSession.type, 'playback')
+  assert.ok(audio.running)
+  assert.equal(contexts.length, 1)
+  assert.equal(contexts[0].resumed, 2)
+  assert.equal(timers.size, 1)
+  const n = contexts[0].notes
+  assert.ok(n > 0)
+  audio.test()
+  assert.equal(contexts[0].notes, n + 3)
+})
+
+test('Background interruptions recover on visibility, mute survives and closed audio is rebuilt once', () => {
+  const { audio, contexts, touch, timers, visible } = player()
+  touch('keydown')
+  const first = contexts[0]
+  first.state = 'interrupted'
+  visible(false)
+  assert.equal(first.resumed, 1)
+  visible(true)
+  assert.equal(first.resumed, 2)
+  audio.mute(true)
+  first.state = 'interrupted'
+  visible(false)
+  visible(true)
+  touch('touchend')
+  assert.equal(first.resumed, 2)
+  audio.mute(false)
+  assert.ok(audio.running)
+  first.state = 'closed'
+  touch('click')
+  assert.equal(contexts.length, 2)
+  audio.test(true)
+  assert.equal(contexts[1].state, 'closed')
+  assert.equal(contexts.length, 3)
+  assert.equal(timers.size, 1)
+  assert.ok(audio.running)
+})
+
+test('Missing preferences, invalid values and deliberately silent channels stay distinct', () => {
+  const prefs = { 'ew-level-music': 'invalid', 'ew-level-world': '0' }
+  const { audio } = player(prefs)
+  assert.deepEqual(audio.levels, { music: 0.43, world: 0, effect: 0.62 })
+  audio.volume('music', 0)
+  audio.volume('effect', 0)
+  assert.match(audio.status(), /null/)
+  audio.reset()
+  assert.equal(prefs['ew-level-world'], '0.48')
+  assert.deepEqual(player(prefs).audio.levels, { music: 0.43, world: 0.48, effect: 0.62 })
+})

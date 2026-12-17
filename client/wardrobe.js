@@ -90,7 +90,7 @@ function draw(look, color, outfit, close = false) {
     Object.assign(camera, { top: 0.684 * h, bottom: -0.684 * h, left: -0.684 * h, right: 0.684 * h })
     camera.updateProjectionMatrix()
     camera.position.set(0, h * 2.2, 6)
-    camera.lookAt(0, h * 1.78, 0)
+    camera.lookAt(0, h * 2.04, 0)
   }
   const body = hero('hero', color, 'wrestle', '', { look, outfit })
   body.animate(0, 0, 0)

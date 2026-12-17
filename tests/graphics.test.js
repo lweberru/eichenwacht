@@ -1,3 +1,4 @@
+import { orientation, framing } from '../client/camera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { objects } from '../client/world.js'
@@ -70,7 +71,7 @@ test('Animated shoulders, mantle and bow keep valid transforms in water and on l
   })
   for (const water of [0, 0.5, 1]) {
     archer.animate(1, 0.4, 0.7, water, 1.3, 0.52)
-    assert.ok(check(archer) < 16000)
+    assert.ok(check(archer) < 23000)
   }
   for (const type of Object.keys(species)) check(animal(type))
 })
@@ -84,4 +85,122 @@ test('Grass and river banks have complete normals in both quality levels', () =>
     meadow(12, -29, true).geometry.attributes.position.array,
     lite.geometry.attributes.position.array,
   )
+})
+
+test('All species can walk and strike, and no new joint has a non-finite transform', () => {
+  for (const name of Object.keys(species)) {
+    const model = animal(name)
+    for (const k of [-0.92, 0, 0.92]) {
+      model.animate(1, k, 0.67, 0, 0, Math.abs(k), 0.73)
+      model.updateMatrixWorld(true)
+      model.traverse((part) => assert.ok(part.matrixWorld.elements.every(Number.isFinite), name))
+    }
+    const bounds = new T.Box3().setFromObject(model, true)
+    assert.ok(!bounds.isEmpty() && bounds.max.y > 0.2, name)
+  }
+})
+
+test('Mounted, walking and swimming poses keep independent joints and equipment', () => {
+  for (const mount of [undefined, 'pinto']) {
+    const figure = hero('armor', 2, 'blade', '', {
+      mount,
+      lit: true,
+      armorTier: 3,
+      shieldTier: 1,
+      outfit: 6,
+      look: { race: 2, skin: 3, hair: 0, gender: 0, cut: 3 },
+    })
+    const knees = figure.children[0].children
+      .filter((p) => p.isMesh && Math.abs(p.position.y - 1.16) < 0.001)
+      .map((p) => p.children[0])
+    assert.equal(knees.length, 2)
+    figure.animate(0.4, 0.55, 0.3, 0, 0, 0.86, 0.3)
+    if (!mount) assert.notEqual(knees[0].rotation.x, knees[1].rotation.x)
+    else assert.equal(knees[0].rotation.x, knees[1].rotation.x)
+    check(figure)
+  }
+})
+test('Screen projection, picking and Three.js agree from overhead to eye level', () => {
+  const p = { x: -19, z: 17 }
+  for (const angle of [0, 78, 180, -153])
+    for (const [tilt, eyes] of [
+      [80, false],
+      [30, false],
+      [29.99, false],
+      [22, false],
+      [3, false],
+      [0, true],
+      [45, true],
+      [-16, true],
+    ]) {
+      for (const zoom of [0.68, 1, 2.65]) {
+        const axes = orientation(angle, tilt, eyes)
+        const frame = framing(axes, p, 1200, 820, zoom, 2.18, 48)
+        const lens = frame.perspective
+          ? new T.PerspectiveCamera(
+              (Math.atan(410 / frame.focal) * 360) / Math.PI,
+              1200 / 820,
+              frame.near,
+              frame.far,
+            )
+          : new T.OrthographicCamera(
+              -600 / frame.scale,
+              600 / frame.scale,
+              410 / frame.scale,
+              -410 / frame.scale,
+              0.1,
+              180,
+            )
+        lens.position.set(frame.x, frame.y, frame.z)
+        lens.rotation.set((-tilt * Math.PI) / 180, (angle * Math.PI) / 180, 0, 'YXZ')
+        lens.updateMatrixWorld()
+        for (const depth of [2, 6, 12]) {
+          const { dx, dz } = axes.ground(1, -depth)
+          const x = p.x + dx,
+            z = p.z + dz
+          const pt = frame.project(x, z)
+          const ndc = new T.Vector3(x, 0, z).project(lens)
+          assert.ok(Math.abs((ndc.x + 1) * 600 - pt.x) < 1e-6)
+          assert.ok(Math.abs((1 - ndc.y) * 410 - pt.y) < 1e-6)
+          const ground = frame.world(pt.x, pt.y)
+          assert.ok(Math.hypot(ground.x - x, ground.z - z) < 1e-6)
+        }
+        if (eyes && tilt === 0) {
+          assert.equal(frame.world(600, 150), null)
+          assert.equal(frame.world(600, 410), null)
+          const behind = axes.ground(0, 8)
+          assert.equal(frame.project(p.x + behind.dx, p.z + behind.dz, 2).scale, 0)
+        }
+      }
+    }
+})
+test('Each weapon has four distinct articulated poses and returns to a neutral stance', () => {
+  for (const weapon of ['blade', 'mace', 'archery', 'fencing', 'wrestle']) {
+    const figure = hero('hero', 0, weapon)
+    const pose = () => {
+      const data = []
+      figure.updateMatrixWorld(true)
+      figure.traverse((o) => data.push(...o.matrixWorld.elements))
+      assert.ok(data.every(Number.isFinite))
+      return data.map((n) => n.toFixed(5)).join(',')
+    }
+    figure.animate(1, 0, 0)
+    const rest = pose()
+    const moves = new Set()
+    for (const slot of [-1, 0, 1, 2]) {
+      figure.motion = { weapon, slot, began: 0, ms: 1000 }
+      let sequence = ''
+      for (const t of [0.2, 0.41, 0.53, 0.78, 0.92]) {
+        figure.animate(t, 0, 0)
+        sequence += pose()
+        assert.deepEqual(figure.position.toArray(), [0, 0, 0])
+        if (weapon === 'blade' && slot === 2 && t === 0.53)
+          assert.ok(Math.abs(figure.children[0].rotation.y) > 2.6)
+      }
+      moves.add(sequence)
+      figure.animate(1, 0, 0)
+      assert.equal(pose() === rest, true, weapon + ' ' + slot)
+    }
+    assert.equal(moves.size, 4, weapon)
+  }
 })

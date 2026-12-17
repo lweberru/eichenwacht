@@ -8,7 +8,9 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 ## Die Grafik vergleichen
 
-Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der fünf Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.13.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
+Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
+
+Auf dem laufenden Spielserver zeigt **/angriffe.html** die fünf Waffenarten mit Standardangriff und je drei Manövern ohne Anmeldung. Drehe die Figur durch seitliches Ziehen. Mit dem Zeitregler kannst du die Bewegung anhalten und einzelne Haltungen ansehen.
 
 Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
@@ -62,6 +64,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | --- | --- |
 | WASD, Pfeile, Mausklick oder gedrückte Maustaste | Stufenlos laufen. Mit Umschalt sprinten. Das Mausrad zoomt. |
 | Rechte Maustaste halten und ziehen | Kamera drehen und neigen. Kompass unter der kleinen Karte setzt die Ansicht zurück. |
+| Augensymbol oder F4 | Zwischen Außenansicht und Augenhöhe wechseln |
 | Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
 | 9, F2 | Team, serverweite Rangliste |
 | O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
@@ -85,6 +88,12 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 ## Auf dem Tablet spielen
 
 Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+
+**Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte schaust du in ihre Blickrichtung. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
+
+**Vollbild am iPad.** Die Spielfläche und der Steuerknüppel fangen Ziehbewegungen ab. Beendet eine Systemgeste das Vollbild, erscheint kurz **Zurück ins Vollbild**. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
+
+**Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **Porträt → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe unter **Sprachausgabe** prüft ausschließlich die Stimme des Geräts.
 
 Mit dem rechten Daumen erreichst du Angriff und drei waffenabhängige Spezialangriffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
@@ -162,7 +171,7 @@ Sammle farbige Pflanzen mit **E**. Die zehn Kräuter wachsen je nach Region, etw
 
 ## Feuer und Frost in der Landschaft
 
-Wähle im Zauberbuch **B → Gelände** oder halte **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner in Reichweite öffnet sich die Geländewahl bei diesen Sprüchen auch automatisch, wenn kein Ziel ausgewählt ist. Triffst du ein Monster, wirkt der Spruch zusätzlich am Ort des Einschlags.
+Wähle im Zauberbuch **B → Gelände** oder halte **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner fliegt der normale Angriffszauber geradeaus. Auch bei einem freien Schuss oder einem Treffer prüft das Spiel die Geländewirkung am Einschlagort.
 
 - **Feuerkugel, Feuerring und Sternenfall** setzen Bäume im Umkreis von 1,9, 3,5 bzw. 5 Metern in Brand. Wer einen Baum mit **E** für acht Ausdauer oder mit Frost löscht, rettet ihn. Nach 45 Sekunden, bei Regen und Sturm nach 25 Sekunden, bleibt ein Stumpf. Erst dann beginnen die 15 Minuten bis zum Nachwachsen.
 - **Frostlanze** lässt Wasser für 60 Sekunden in einem Radius von 4,7 Metern gefrieren. **Eissturm** schafft 6,5 Meter für 90 Sekunden. Alle Figuren können das Eis überqueren, auch im Sattel. Das Eis bekommt kurz vor dem Tauen größere Risse. Ein Feuerzauber auf das Eis schmilzt die Fläche sofort. Wer dann im Wasser steht, schwimmt automatisch weiter.
@@ -224,11 +233,19 @@ Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betre
 
 ![Spielerin mit Bogen und umherziehender Orkbande in den Honigauen](docs/Orkbande.jpg)
 
+## Freie Angriffe und Treffsicherheit
+
+Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche. Für gezielte Geländemagie bleibt **B → Gelände** verfügbar.
+
+Ein leerer Angriff oder Fehlschlag verbraucht Ausdauer, Pfeile oder Mana und Zutaten. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
+
+Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick oder zwanzig Ränge in der Waffe beziehungsweise Magie kommt ein Prozentpunkt hinzu. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die aktuelle Chance steht unter **I → Angriffe** und im Zauberbuch. Eine Flächenattacke würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
+
 ## Mit dem Bogen kämpfen
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Klicke auf einen Gegner. Die Figur nähert sich bei Bedarf bis auf Schussweite und schießt einmal. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Jeder Schuss kostet einen Pfeil und fünf Ausdauer. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
+3. Klicke auf einen Gegner. Die Figur nähert sich bei Bedarf bis auf Schussweite und schießt einmal. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
 
 ## Flüsse und Seen durchschwimmen
 

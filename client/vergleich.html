@@ -247,14 +247,16 @@
         <button value="stadt">Schlosstor</button>
         <button value="wald">Flussufer</button>
         <button value="figuren">Figuren</button>
+        <button value="gegner">Kreaturen</button>
+        <button value="laub">Unter Bäumen</button>
       </nav>
       <article>
         <figure>
-          <img id="new" src="vergleich/nachher-hain.jpg" alt="Lichtfurt in Version 0.13.0" />
+          <img id="new" src="vergleich/nachher-hain.jpg" alt="Lichtfurt in Version 0.14.0" />
           <img id="old" src="vergleich/vorher-hain.jpg" alt="Lichtfurt in Version 0.12.0" />
           <div class="bar" aria-hidden="true"></div>
           <span class="stamp" id="before">Vorher · 0.12</span>
-          <span class="stamp" id="after">Nachher · 0.13</span>
+          <span class="stamp" id="after">Nachher · 0.14</span>
           <input aria-label="Anteil der alten Grafik" type="range" min="0" max="100" value="43" />
         </figure>
         <footer>
@@ -269,7 +271,7 @@
         <small
           >Aufnahmen aus beiden Spielversionen mit gleicher Kamera. Die Weltbilder zeigen einen sonnigen
           Vormittag ohne Bedienoberfläche. Bewohner, Tiere und Blätter bewegen sich zwischen den
-          Aufnahmen.</small
+          Aufnahmen. <a href="angriffe.html">Angriffe in 3D ansehen ↗</a></small
         >
       </article>
     </main>
@@ -283,6 +285,9 @@
         stadt:
           'Am Tor von Schloss Abendrot in Goldhain siehst du die Steinlagen, den geschwungenen Torbogen und die Beschläge der Holztüren.',
         wald: 'Die Strömung bricht das Licht in kleinen Wellen. Am Ufer wachsen Gräser, Stauden und verzweigte Nadelbäume.',
+        gegner:
+          'Orkhäuptling, Wolf, Skelett und Drache vor neutralem Hintergrund. Achte auf die Kontur der Schädel, die Gelenke und die gespannte Haut zwischen den Flügelknochen.',
+        laub: 'Die Waldelfin steht direkt hinter einem Baum. Die Krone gibt den Blick frei, die Figur bleibt selbst hinter mehreren Hindernissen sichtbar.',
         figuren:
           'König Aldren, eine Waldelfin und ein Bogenschütze. Für diese Nahaufnahme stehen die drei Spielfiguren in beiden Versionen vor demselben neutralen Hintergrund.',
       }
@@ -319,7 +324,7 @@
           find('#old').src = pair[0].src
           find('#new').src = pair[1].src
           find('#old').alt = textContent + ' in Version 0.12.0'
-          find('#new').alt = textContent + ' in Version 0.13.0'
+          find('#new').alt = textContent + ' in Version 0.14.0'
           find('#note').textContent = notes[value]
         } catch {
           if (id === request)

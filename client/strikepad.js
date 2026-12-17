@@ -1,4 +1,4 @@
-import { techniques, remaining, thresholds, techniqueInfo, keys } from './combat.js'
+import { accuracy, techniques, remaining, thresholds, techniqueInfo, keys } from './combat.js'
 import { rank } from './progression.js'
 import { skills } from './world.js'
 const signs = {
@@ -17,6 +17,9 @@ export function attackDetails(p) {
     techniques[p.weapon]
       .map((t, i) => '<p><kbd>' + keys[i] + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>')
       .join('') +
+    '<p>Trefferchance · ' +
+    accuracy(p) +
+    ' %. Geschick und Waffentalent erhöhen die Chance. Ohne Gegner schlägst oder schießt du in Blickrichtung. Das kostet Ausdauer und gegebenenfalls Pfeile.</p>' +
     '<p>Ein Wirbel oder Erdbeben trifft bis zu drei weitere Monster, eine Salve bis zu zwei. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Leertaste für den Standardangriff.</p></details>'
   )
 }

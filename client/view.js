@@ -1,4 +1,6 @@
-import { grain, terrainDetail } from './surfaces.js'
+import { framing } from './camera.js'
+import { atmosphere } from './horizon.js'
+import { grain, terrainDetail, figureMaterial } from './surfaces.js'
 import { eliteScale } from './combat.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
@@ -11,6 +13,7 @@ import { sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import {
+  eyeLevel,
   houseInterior,
   jetty,
   fishingBoat,
@@ -31,12 +34,16 @@ export function createView(canvas) {
     alpha: false,
     powerPreference: 'high-performance',
   })
+  renderer.toneMapping = T.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.09
   renderer.shadowMap.enabled = !quick
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180)
-  let axes
+    overview = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180),
+    lens = new T.PerspectiveCamera(),
+    horizon = atmosphere(scene)
+  let axes, frame
   const orient = (v) => {
     axes = v
   }
@@ -44,7 +51,6 @@ export function createView(canvas) {
     height,
     scale,
     zoom = 1,
-    center = { x: 0, z: 0 },
     low = quick
   function resize() {
     width = innerWidth
@@ -52,24 +58,37 @@ export function createView(canvas) {
     scale = zoom * Math.min(width / 24, height / 16.8)
     renderer.setPixelRatio(low ? Math.min(1, 1024 / width) : Math.min(devicePixelRatio, 2))
     renderer.setSize(width, height, false)
-    Object.assign(camera, {
+    Object.assign(overview, {
       left: -width / (2 * scale),
       right: width / (2 * scale),
       top: height / (2 * scale),
       bottom: -height / (2 * scale),
     })
-    camera.updateProjectionMatrix()
+    overview.updateProjectionMatrix()
   }
   resize()
   window.addEventListener('resize', resize)
-  const local = (x, z, h = 0) => ({
-    x: width * 0.5 + axes.horizontal(x - center.x, z - center.z) * scale,
-    y: height * 0.5 + (axes.depth(x - center.x, z - center.z) * axes.sin - h * axes.cos) * scale,
-  })
-  const world = (x, y) => {
-    const { dx, dz } = axes.ground((x - width * 0.5) / scale, (y - height * 0.5) / axes.sin / scale)
-    return { x: center.x + dx, z: center.z + dz }
+  const hiddenPoint = { x: -Infinity, y: -Infinity, scale: 0 }
+  const structures = []
+  function local(x, z, h = 0) {
+    if (!frame) return hiddenPoint
+    const point = frame.project(x, z, h)
+    if (!frame.perspective || !point.scale || point.x < -120 || point.x > width + 120) return point
+    // At low angles a distant sign or click target must not show through a house.
+    const dx = x - frame.x,
+      dz = z - frame.z,
+      length = dx * dx + dz * dz
+    for (const { o, height } of structures) {
+      const vx = o.x - frame.x,
+        vz = o.z - frame.z
+      const u = (vx * dx + vz * dz) / length
+      if (u <= 0 || u >= 1 || frame.y + u * (h - frame.y) > height) continue
+      if ((x - o.x) ** 2 + (z - o.z) ** 2 < (o.r + 0.4) ** 2) continue
+      if ((vx - u * dx) ** 2 + (vz - u * dz) ** 2 < o.r ** 2) return hiddenPoint
+    }
+    return point
   }
+  const world = (x, y) => frame?.world(x, y) ?? null
   const sun = new T.DirectionalLight(0xffe6be, 2.38)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, near: 1, far: 110 })
@@ -108,10 +127,22 @@ export function createView(canvas) {
   const water = new T.Mesh(
     new T.PlaneGeometry(768, 768),
     new T.ShaderMaterial({
-      uniforms: { time, grain: { value: grain() }, daylight: { value: 1 }, shores: { value: shores } },
-      vertexShader:
-        'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fog: true,
+      uniforms: {
+        ...T.UniformsUtils.clone(T.UniformsLib.fog),
+        time,
+        grain: { value: grain() },
+        daylight: { value: 1 },
+        shores: { value: shores },
+      },
+      vertexShader: `varying vec2 coord;
+        #include <fog_pars_vertex>
+        void main(){coord=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);
+          gl_Position=projectionMatrix*mvPosition;
+          #include <fog_vertex>
+        }`,
       fragmentShader: `varying vec2 coord;
+    #include <fog_pars_fragment>
     uniform sampler2D shores;
     uniform float time,daylight; uniform sampler2D grain;
     void main(){
@@ -130,7 +161,9 @@ export function createView(canvas) {
       c+=vec3(.44,.67,.67)*(foam*.31+smoothstep(.55,.78,crest)*.45+.4*(1.-smoothstep(.0,.15,d)));
       c+=vec3(1.,.87,.6)*smoothstep(.681,.761,crest)*1.25;
       gl_FragColor=vec4(c*daylight,1.);
+      #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      #include <fog_fragment>
     }`,
     }),
   )
@@ -225,12 +258,13 @@ export function createView(canvas) {
   const props = new Map(),
     actors = new Map(),
     chunks = new Map()
+  const foreground = figureMaterial(true)
   const faint = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.074,
     depthWrite: false,
-    side: T.DoubleSide,
+    side: T.FrontSide,
   })
   const shadows = new T.MeshBasicMaterial({
     color: 0x160d17,
@@ -366,16 +400,30 @@ export function createView(canvas) {
       hearth.intensity = 8 + Math.sin(9 * t) + Math.cos(17 * t)
     }
     const keep = new Set()
+    structures.length = 0
     contact.count = 0
     for (const o of [
-      ...localObjects(p, Math.hypot(width, height / axes.sin) / (2 * scale) + 13),
+      ...localObjects(
+        p,
+        frame.perspective ? frame.range + 10 : Math.hypot(width, height / axes.sin) / (2 * scale) + 13,
+      ),
       ...state.loot,
       ...state.fires,
       ...state.homes,
     ]) {
-      if (
-        Math.abs(axes.horizontal(o.x - p.x, o.z - p.z)) > (width / scale) * 0.5 + 7 ||
-        Math.abs(axes.depth(o.x - p.x, o.z - p.z)) > height / (scale * 2 * axes.sin) + 12
+      const lateral = axes.horizontal(o.x - p.x, o.z - p.z),
+        dz = axes.depth(o.x - p.x, o.z - p.z)
+      if (frame.perspective) {
+        const side = (width * 0.5) / frame.focal
+        if (
+          Math.hypot(lateral, dz) > frame.range + 8 ||
+          dz > frame.distance * axes.cos + 9 ||
+          Math.abs(lateral) > (frame.distance - dz * axes.cos + 10) * side + 9
+        )
+          continue
+      } else if (
+        Math.abs(lateral) > width / (2 * scale) + 7 ||
+        Math.abs(dz) > height / (scale * 2 * axes.sin) + 12
       )
         continue
       if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
@@ -434,10 +482,8 @@ export function createView(canvas) {
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
-      const lateral = axes.horizontal(o.x - p.x, o.z - p.z),
-        dz = axes.depth(o.x - p.x, o.z - p.z)
       if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake'].includes(o.type)) {
-        const hide = dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
+        const hide = !axes.eyes && dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
         m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
       }
@@ -450,11 +496,15 @@ export function createView(canvas) {
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
         const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
+        const height = inn ? (o.type === 'palace' ? 14 : 8.6) : tree ? 7 * o.s : 4
+        // At grazing angles a tall crown covers a longer strip of ground.
         const hidden =
-          dz > -0.3 &&
-          dz < (inn ? (o.type === 'palace' ? 17 : 9) : tree ? 7 * o.s : 4) &&
+          !axes.eyes &&
+          dz > -(tree ? r * 0.85 : 0.3) &&
+          dz < (height * axes.cos) / axes.sin + r &&
           Math.abs(lateral) < r &&
           !cut
+        if (frame.perspective && !hidden && inn && o.r) structures.push({ o, height })
         m.material = hidden ? faint : m.base
         if (o === f) {
           aura.visible = gem.visible = !hidden
@@ -488,17 +538,28 @@ export function createView(canvas) {
       site.scale.setScalar(h.r)
       site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
     }
-    const { s, c, sin, cos } = axes
-    center = { x: p.x - 1.08 * s, z: p.z - 1.08 * c }
-    camera.position.set(center.x + 70 * cos * s, 70 * sin, center.z + 70 * cos * c)
-    camera.lookAt(center.x, 0, center.z)
+    const underground = depthAt(p),
+      night = p.room ? 0 : darkness(state.now),
+      lit = burning(state.me, state.now)
+    const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
+    const standing = eyeLevel(state.me.look)
+    const eyeHeight =
+      (swimming(p, state.ice) ? 0.56 : standing + (state.me.mount ? 0.77 : 0)) + (bridge(p) ? 0.204 : 0)
+    frame = framing(axes, p, width, height, zoom, eyeHeight, range)
+    const camera = frame.perspective ? lens : overview
+    if (frame.perspective) {
+      lens.fov = (2 * Math.atan((height * 0.5) / frame.focal) * 180) / Math.PI
+      lens.aspect = width / height
+      lens.near = frame.near
+      lens.far = frame.far
+      lens.updateProjectionMatrix()
+    }
+    camera.position.set(frame.x, frame.y, frame.z)
+    camera.rotation.set((-axes.tilt * Math.PI) / 180, Math.atan2(axes.s, axes.c), 0, 'YXZ')
     let x = Math.round(p.x / 3) * 3,
       z = Math.round(p.z / 3) * 3
     sun.position.set(x - 34, 37, z + 9)
     sun.target.position.set(x, 0, z)
-    const underground = depthAt(p),
-      night = p.room ? 0 : darkness(state.now),
-      lit = burning(state.me, state.now)
     if (underground && !chambers.has(underground)) {
       const v = vault(underground, glow)
       chambers.set(underground, v)
@@ -506,6 +567,7 @@ export function createView(canvas) {
     }
     for (const [d, m] of chambers) m.visible = d === underground
     scene.background.set(p.room ? 0x171422 : underground ? 0x10121f : 0x466635)
+    horizon(frame, state.weather, night, underground || p.room, t)
     hemisphere.intensity = underground ? 0.44 : 1.51 - night * 0.91
     hemisphere.color.set(underground ? 0x8891c6 : 0xdde8ff)
     hemisphere.color.lerp(new T.Color(0x668cd6), night)
@@ -557,7 +619,7 @@ export function createView(canvas) {
       keeper.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6)
       keeper.animate(t, 0, 0)
     }
-    selection.visible = !swimming(p, state.ice)
+    selection.visible = !axes.eyes && !swimming(p, state.ice)
     selection.position.set(p.x, 0.085, p.z)
     route.visible = !!goal
     if (goal) route.position.set(goal.x, 0.09, goal.z)
@@ -614,18 +676,23 @@ export function createView(canvas) {
           remote.type === 'player' || remote.type === 'npc'
             ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '', remote)
             : animal(role)
+        if (remote.id === p.id)
+          m.traverse((piece) => {
+            if (piece.material?.isMeshStandardMaterial) piece.material = foreground
+          })
         if (remote.elite) {
           const tint = remote.elite === 'boss' ? 0xff6247 : 0xffc054
           m.scale.multiplyScalar(eliteScale[remote.elite])
           const colors = new Map()
           m.traverse((piece) => {
-            if (!piece.material?.isMeshLambertMaterial) return
+            if (!piece.material?.isMeshStandardMaterial) return
             const mat = piece.material
             if (!colors.has(mat)) {
               const shaded = mat.clone()
               shaded.onBeforeCompile = mat.onBeforeCompile
+              shaded.customProgramCacheKey = mat.customProgramCacheKey
               shaded.emissive.setHex(tint)
-              shaded.emissiveIntensity = 0.24
+              shaded.emissiveIntensity = 0.105
               colors.set(mat, shaded)
             }
             piece.material = colors.get(mat)
@@ -660,6 +727,7 @@ export function createView(canvas) {
         actors.set(o.id, m)
         scene.add(m)
       }
+      m.visible = !(axes.eyes && remote.id === p.id)
       const prev = m.position.clone(),
         k = o === p ? 1 : 1 - Math.exp(-dt * 17)
       m.position.x += (o.x - m.position.x) * k
@@ -716,7 +784,7 @@ export function createView(canvas) {
       actor?.speak?.(performance.now() * 0.001, length)
     },
     zoom: (d) => {
-      zoom = Math.max(0.68, Math.min(1.67, zoom * d))
+      zoom = Math.max(0.68, Math.min(2.65, zoom * d))
       resize()
     },
     quality: (lite) => {
@@ -729,9 +797,6 @@ export function createView(canvas) {
       chunks.clear()
       lastZone = ''
       resize()
-    },
-    get scale() {
-      return scale
     },
   }
 }

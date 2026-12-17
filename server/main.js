@@ -29,6 +29,7 @@ const game = new Game(
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
+  '.webmanifest': 'application/manifest+json',
   '.js': 'text/javascript',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',

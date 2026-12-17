@@ -5,174 +5,75 @@ const ink = 0x291f2a,
   brass = 0xeaa041,
   ice = 0x7be6ff
 const sides = [-1, 1]
-export function creature(type, root, { part, box, beam, lump, cyl }) {
+export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }) {
   const { sin, cos, PI } = Math
   const piece = (parent, x, y, z, role, draw) => part(parent, x, y, z, 'creature-' + type + role, draw)
   const eyes = (w, y, z, r, color = ink) => {
     for (const s of sides) {
-      lump(color, w * s, y, z, r)
-      lump(0xffffff, s * w, y + r * 0.25, z + r * 0.82, r * 0.26)
+      lump(color, w * s, y, z, r * 0.82, r * 0.61, r * 0.74, 0, 1)
+      lump(0xffffff, s * w, y + r * 0.14, z + r * 0.71, r * 0.133)
     }
   }
   const spike = (c, x, y, z, r, h, lean = 0) => cyl(c, x, y, z, r, h, 0, 6, 0, 0, lean)
-  if (['hare', 'stag', 'boar', 'bear'].includes(type)) {
-    const stag = type === 'stag',
-      hare = type === 'hare',
-      bear = type === 'bear',
-      boar = type === 'boar'
-    const hide = { stag: 0xba6830, hare: 0xdac29d, bear: 0x684034, boar: 0x654035 }[type]
-    const height = stag ? 0.91 : hare ? 0.34 : bear ? 0.92 : 0.67
-    const body = piece(root, 0, height, 0, 'body', () => {
-      lump(hide, 0, 0, 0, stag ? 0.36 : 0.52, stag ? 0.41 : 0.52, 0.78, 0, 1)
-      lump(hare ? pearl : hide, 0, 0.08, -0.739, hare ? 0.23 : 0.124)
-      if (boar) for (let i = 0; i < 6; i++) spike(ink, 0, 0.45, -0.5 + i * 0.15, 0.146, 0.31)
-      if (stag) beam(hide, 0, 0.05, 0.38, 0, 0.74, 0.71, 0.37)
-      if (bear) lump(0x875338, 0, 0.14, 0.29, 0.585, 0.524, 0.464)
-    })
-    const head = piece(body, 0, stag ? 0.74 : 0.25, 0.638, 'head', () => {
-      lump(hide, 0, 0, 0, 0.411, 0.391, 0.399, 0, 1)
-      lump(boar ? 0xbd7864 : pearl, 0, -0.133, 0.347, 0.267, 0.18, 0.229)
-      eyes(0.183, 0.049, 0.339, 0.067)
-      if (boar) eyes(0.088, -0.13, 0.554, 0.044)
-      else lump(ink, 0, -0.064, 0.523, 0.104, 0.081, 0.066)
+  if (type === 'spider') {
+    const shell = 0x34282b
+    const body = piece(root, 0, 0.54, 0, 'body', () => {
+      lump(shell, 0, 0.042, -0.325, 0.364, 0.396, 0.543, 0, 2)
+      lump(0x261d22, 0, -0.013, 0.191, 0.297, 0.243, 0.326, 0, 2)
       for (const s of sides) {
-        lump(hide, s * 0.23, hare ? 0.548 : 0.317, 0, 0.143, hare ? 0.54 : 0.15, 0.121)
-        lump(
-          hare ? 0xec998d : ink,
-          s * 0.23,
-          hare ? 0.565 : 0.32,
-          0.063,
-          0.078,
-          hare ? 0.4 : 0.078,
-          0.072,
-        )
-        if (stag) {
-          beam(pearl, s * 0.25, 0.171, 0, s * 0.49, 0.675, -0.12, 0.081)
-          for (let i = 0; i < 3; i++)
-            beam(
-              pearl,
-              s * (0.29 + i * 0.09),
-              0.27 + i * 0.173,
-              -0.02,
-              s * (0.6 + i * 0.052),
-              0.408 + 0.209 * i,
-              0.066,
-              0.056,
-            )
+        for (let i = 0; i < 4; i++) {
+          const a = i * 0.483
+          lump(0xb13722, s * 0.211 * sin(a + 0.32), 0.072 + 0.035 * cos(a), 0.466 - 0.067 * i, 0.036)
+          lump(0x873424, s * 0.152, 0.397 - 0.022 * i, -0.236 - 0.116 * i, 0.063, 0.029, 0.108)
         }
-        if (boar) spike(pearl, s * 0.231, -0.022, 0.405, 0.074, 0.376, -s * 0.268)
+        sweep(
+          'pincer' + s,
+          pearl,
+          [
+            [s * 0.116, -0.081, 0.397],
+            [s * 0.167, -0.181, 0.536],
+            [s * 0.084, -0.293, 0.583],
+          ],
+          0.056,
+          0.002,
+        )
       }
     })
-    const paws = []
-    for (const x of sides)
-      for (const z of sides)
-        paws.push(
-          piece(body, x * (stag ? 0.19 : 0.282), -0.11, z * 0.426, 'paw' + z, () => {
-            const w = stag ? 0.145 : bear ? 0.329 : 0.24
-            cyl(hide, 0, -height * 0.42, 0, w * 0.56, height * 0.79, 1.31, 7)
-            lump(hare ? pearl : ink, 0, -height + 0.198, 0.067, w * 0.64, 0.147, w * 0.911)
-            if (hare && z < 0) lump(hide, 0, 0.044, -0.1, 0.223, 0.324, 0.255)
+    const legs = []
+    for (const s of sides)
+      for (let i = 0; i < 4; i++) {
+        legs.push(
+          piece(body, s * 0.161, 0, (i - 1.5) * 0.177, 'leg' + s + i, () => {
+            const z = (i - 1.5) * 0.39
+            sweep(
+              'spider' + s + i,
+              shell,
+              [
+                [0, 0, 0],
+                [s * 0.321, 0.202, z * 0.61],
+                [s * 0.592, 0.374, z * 0.91],
+                [s * 0.794, 0.134, z],
+                [s * 0.929, -0.558, z * 1.36],
+              ],
+              0.065,
+              0.009,
+            )
+            lump(0x672c22, s * 0.575, 0.357, z * 0.917, 0.077, 0.081, 0.079, 0, 1)
           }),
         )
-    root.scale.setScalar(hare ? 0.63 : bear ? 1.32 : boar ? 1.08 : 1.04)
+      }
     root.animate = (t, k, hit) => {
-      body.position.y = height + Math.abs(k) * (hare ? 0.424 : 0.071) + 0.018 * sin(t * 3)
-      head.rotation.x = (stag ? 0.22 : 0.077) * sin(t * 1.72) + hit * 0.46
-      head.rotation.y = 0.154 * sin(t * 1.4)
-      paws.forEach((g, i) => (g.rotation.x = k * 0.634 * (i === 0 || i === 3 ? 1 : -1)))
-      body.rotation.x = hit * 0.32
-    }
-  } else if (['owl', 'harpy', 'drake', 'dragon'].includes(type)) {
-    const owl = type === 'owl',
-      fire = type === 'dragon',
-      drake = fire || type === 'drake'
-    const feather = owl ? 0xe1e7f1 : fire ? 0xca331e : drake ? 0x328fc2 : 0xb7423c,
-      tips = owl ? 0x8094ac : fire ? 0xffb819 : drake ? ice : 0x462745
-    const body = piece(root, 0, 1.39, 0, 'body', () => {
-      lump(feather, 0, 0, 0, 0.366, 0.458, drake ? 0.708 : 0.372, 0, 1)
-      lump(owl ? pearl : tips, 0, -0.043, 0.18, 0.289, 0.378, 0.235)
-      lump(feather, 0, 0.368, 0.249, 0.373, 0.338, 0.372)
-      if (fire) {
-        // Armoured jaw, swept horns and hooked talons on the larger fire dragon.
-        lump(0x7d2223, 0, 0.24, 0.68, 0.283, 0.134, 0.32)
-        lump(feather, 0, 0.39, 0.72, 0.28, 0.14, 0.29)
-        for (const s of sides) {
-          beam(brass, s * 0.18, 0.59, 0.22, s * 0.42, 1.08, -0.37, 0.083)
-          beam(pearl, s * 0.42, 1.08, -0.37, s * 0.48, 1.27, -0.55, 0.047)
-          lump(ink, s * 0.12, 0.442, 0.945, 0.047)
-          cyl(pearl, s * 0.183, 0.23, 0.897, 0.05, 0.22, 0, 6, PI)
-          for (let j = 0; j < 3; j++) {
-            spike(brass, s * 0.3, 0.29 - j * 0.13, 0.21 - j * 0.12, 0.103, 0.51, -s * 0.92)
-            cyl(ink, s * (0.092 + 0.069 * j), -0.517, 0.251, 0.051, 0.23, 0, 6, PI - 0.62)
-          }
-        }
-      }
-      if (drake) {
-        lump(tips, 0, 0.277, 0.576, 0.294, 0.197, 0.289)
-        for (let j = 0; j < 4; j++) spike(tips, 0, 0.371, -0.149 * j, 0.12, 0.362)
-        beam(feather, 0, 0.012, -0.376, 0, -0.064, -1.082, 0.182)
-        spike(tips, 0, 0.037, -1.083, 0.174, 0.322)
-      }
-      for (const s of sides) {
-        if (!owl) spike(tips, s * 0.217, 0.673, 0.163, 0.125, 0.391, -s * 0.29)
-        lump(owl ? pearl : ink, s * 0.171, 0.404, 0.506, 0.19, 0.185, 0.127)
-        lump(brass, s * 0.14, -0.386, 0.187, 0.079, 0.13, 0.159)
-      }
-      eyes(0.161, 0.407, 0.607, 0.09, owl ? ink : ember)
-      if (!drake) cyl(brass, 0, 0.288, 0.627, 0.114, 0.238, 0, 5, PI * 0.71)
-    })
-    const wings = sides.map((s) =>
-      piece(body, s * 0.28, 0.14, 0, 'wing' + s, () => {
-        beam(feather, 0, 0, 0.06, s * 0.87, 0.201, -0.16, 0.207)
-        if (fire) {
-          beam(brass, s * 0.87, 0.201, -0.16, s * 1.52, 0.46, 0.022, 0.091)
-          for (let j = 0; j < 4; j++)
-            box(
-              j % 2 ? 0xa82a1d : 0x831e22,
-              s * (0.33 + j * 0.23),
-              0.03 + j * 0.056,
-              -0.3,
-              0.51,
-              0.08,
-              0.8 - j * 0.056,
-              0.164,
-              -s * 0.28,
-              s * 0.19,
-            )
-        }
-        for (let i = 0; i < 6; i++) {
-          const n = i / 6
-          beam(
-            i % 2 ? feather : tips,
-            s * (0.099 + 0.739 * n),
-            n * 0.219,
-            0.029 - n * 0.143,
-            s * (0.34 + 1.013 * n),
-            0.22 * n - 0.081,
-            -0.623 + 0.16 * n,
-            0.165,
-          )
-        }
-      }),
-    )
-    const tail =
-      fire &&
-      piece(body, 0, -0.041, -0.96, 'flameTail', () => {
-        beam(feather, 0, 0, 0, 0, 0.1, -0.72, 0.121)
-        beam(tips, 0, 0.1, -0.72, 0, 0.42, -1.12, 0.084)
-        lump(ember, 0, 0.43, -1.12, 0.145, 0.154, 0.264)
+      body.position.y = 0.54 + 0.028 * sin(3 * t) + hit * 0.151
+      body.rotation.x = hit * 0.413
+      legs.forEach((v, i) => {
+        v.rotation.x = k * (i % 2 ? 0.54 : -0.54)
+        v.rotation.y = k * (i % 2 ? -0.18 : 0.18)
       })
-    root.scale.setScalar(owl ? 0.82 : fire ? 2.03 : drake ? 1.23 : 1.035)
-    root.animate = (t, k, hit) => {
-      if (tail) tail.rotation.y = 0.77 * sin(t * 3)
-      body.position.y = 1.44 + sin(t * 3) * 0.131 + hit * 0.17
-      body.rotation.x = 0.12 + hit * 0.59
-      wings.forEach((wing, i) => (wing.rotation.z = sides[i] * (0.23 + sin(t * (owl ? 6 : 8)) * 0.547)))
     }
   } else if (['crab', 'scorpion', 'beetle'].includes(type)) {
     const scorpion = type === 'scorpion',
       beetle = type === 'beetle'
-    const shell = beetle ? 0x42349a : scorpion ? 0x633048 : 0xcf4025
+    const shell = beetle ? 0x363449 : scorpion ? 0x562b23 : 0x9d462d
     const body = piece(root, 0, 0.438, 0, 'shell', () => {
       lump(shell, 0, 0, 0, beetle ? 0.52 : 0.658, beetle ? 0.442 : 0.281, 0.529, 0, 1)
       if (beetle) {
@@ -216,10 +117,23 @@ export function creature(type, root, { part, box, beam, lump, cyl }) {
     }
   } else if (type === 'treant' || type === 'troll') {
     const tree = type === 'treant',
-      hide = tree ? 0x704126 : 0x5ca7be,
-      light = tree ? 0x8db234 : 0xe5faff
+      hide = tree ? 0x583f25 : 0x576a63,
+      light = tree ? 0x62823b : 0x939d95
     const body = piece(root, 0, 1.21, 0, 'body', () => {
-      cyl(hide, 0, 0.056, 0, 0.521, 0.981, 1.242, 8)
+      form(
+        'titan',
+        hide,
+        [
+          [-0.446, 0.399, 0.336],
+          [-0.057, 0.51, 0.417],
+          [0.364, 0.652, 0.51],
+          [0.556, 0.713, 0.394],
+          [0.72, 0.451, 0.347],
+          [0.884, 0.147, 0.122],
+        ],
+        0.119,
+        32,
+      )
       lump(hide, 0, 0.692, 0.169, 0.504, 0.525, 0.469)
       for (const s of sides) {
         if (tree) {
@@ -289,46 +203,156 @@ export function creature(type, root, { part, box, beam, lump, cyl }) {
       base.rotation.z = k * 0.117
     }
   } else if (type === 'cobra') {
-    const coils = []
-    for (let j = 0; j < 12; j++) {
-      const a = j * 0.654
-      coils.push(
-        piece(
-          root,
-          j < 8 ? 0.5 * cos(a) : 0.186,
-          j < 8 ? 0.18 + j * 0.02 : 0.365 + (j - 8) * 0.238,
-          j < 8 ? 0.51 * sin(a) : 0.34,
-          'coil' + (j % 3),
-          () => {
-            lump([0xdc4433, ink, pearl][j % 3], 0, 0, 0, 0.23, 0.204, 0.25)
-          },
-        ),
+    const hide = 0x663724
+    piece(root, 0, 0, 0, 'coil', () => {
+      for (let j = 0; j < 3; j++) {
+        const points = Array.from({ length: 14 }, (_, k) => {
+          const a = k * 0.51 + j * 1.3
+          return [
+            (0.612 - 0.102 * j) * cos(a),
+            0.126 + j * 0.144 + 0.039 * sin(a * 2),
+            (0.521 - 0.081 * j) * sin(a),
+          ]
+        })
+        sweep('coils' + j, hide, points, 0.132, 0.107)
+      }
+    })
+    const head = piece(root, 0, 0.312, 0.264, 'head', () => {
+      form(
+        'hoodedSnake',
+        hide,
+        [
+          [0, 0.127, 0.144],
+          [0.208, 0.113, 0.126, -0.08],
+          [0.438, 0.183, 0.095, -0.133],
+          [0.611, 0.321, 0.093, -0.126],
+          [0.795, 0.334, 0.105, -0.095],
+          [0.962, 0.214, 0.127],
+          [1.028, 0.116, 0.113, 0.106],
+        ],
+        0.036,
       )
-    }
-    const head = piece(root, 0.163, 1.259, 0.411, 'head', () => {
-      lump(0x9b2b29, 0, -0.091, -0.147, 0.517, 0.532, 0.154)
-      lump(0xe8562c, 0, 0.1, 0.036, 0.331, 0.236, 0.387)
-      eyes(0.157, 0.165, 0.334, 0.073, ember)
-      for (const s of sides) cyl(pearl, s * 0.108, -0.065, 0.303, 0.01, 0.224, 6, 6)
+      sweep(
+        'throat',
+        0x9c7658,
+        [
+          [0, 0, 0.039],
+          [0, 0.358, -0.021],
+          [0, 0.711, -0.014],
+          [0, 0.936, 0.14],
+        ],
+        0.111,
+        0.097,
+      )
+      lump(hide, 0, 1.003, 0.198, 0.201, 0.135, 0.255, 0, 2)
+      lump(ink, 0, 0.932, 0.316, 0.14, 0.037, 0.14)
+      for (const s of sides) {
+        lump(ink, 0.132 * s, 1.042, 0.337, 0.044)
+        lump(ember, 0.146 * s, 1.044, 0.362, 0.024)
+        sweep(
+          'venom' + s,
+          pearl,
+          [
+            [s * 0.093, 0.963, 0.38],
+            [s * 0.1, 0.873, 0.402],
+            [s * 0.097, 0.811, 0.352],
+          ],
+          0.026,
+          0.001,
+        )
+      }
     })
     root.animate = (t, k, hit) => {
-      const offset = sin(t * 3) * 0.153 + k * 0.111
-      for (let j = 8; j < 12; j++) coils[j].position.x = 0.18 + offset * (j - 7) * 0.25
-      head.position.x = 0.18 + offset
-      head.position.z = 0.41 + hit * 0.574
-      head.rotation.x = hit * 0.45
+      head.rotation.z = sin(t * 3) * 0.153 + k * 0.111
+      head.rotation.x = hit * 0.968
     }
   } else {
     const frog = type === 'toad'
     const body = piece(root, 0, 0.413, 0, 'body', () => {
-      lump(frog ? 0x619537 : 0xc9422c, 0, 0, 0, 0.652, 0.456, 0.571, 0, 1)
-      lump(frog ? 0xe1df89 : ember, 0, -0.077, 0.335, 0.484, 0.284, 0.297)
-      for (const s of sides) {
-        lump(frog ? 0x487842 : 0xb72d1e, s * 0.543, -0.172, -0.162, 0.289, 0.263, 0.421)
-        lump(frog ? brass : ink, s * 0.243, 0.28, 0.234, 0.195)
-        if (!frog) spike(ember, s * 0.18, 0.449, -0.132, 0.126, 0.448, -s * 0.31)
+      const hide = frog ? 0x55623c : 0x81321c
+      form(
+        'amphibian' + frog,
+        hide,
+        [
+          [-0.374, 0.274, 0.261],
+          [-0.278, 0.511, 0.458],
+          [-0.133, 0.613, 0.55],
+          [0.028, 0.661, 0.556],
+          [0.161, 0.53, 0.539],
+          [0.249, 0.493, 0.425],
+          [0.31, 0.284, 0.278],
+          [0.386, 0.119, 0.099],
+        ],
+        frog ? 0.046 : 0.139,
+        32,
+      )
+      if (frog) {
+        lump(0x938562, 0, -0.164, 0.331, 0.436, 0.158, 0.268)
+        lump(ink, 0, -0.064, 0.381, 0.446, 0.036, 0.236)
+        lump(hide, 0, 0.066, 0.342, 0.504, 0.183, 0.309)
       }
-      eyes(0.246, 0.309, 0.391, 0.099, frog ? ink : ember)
+      for (let j = 0; j < 26; j++) {
+        const a = j * 2.39,
+          r = 0.14 + 0.265 * sin(j)
+        lump(
+          frog ? 0x74834c : 0x9f4d14,
+          r * sin(a),
+          0.304 - 0.126 * r,
+          0.235 * cos(a),
+          0.063,
+          0.031,
+          0.048,
+        )
+      }
+      for (const s of sides) {
+        if (frog) {
+          lump(hide, s * 0.54, -0.174, -0.16, 0.237, 0.221, 0.447)
+          sweep(
+            'legFrog' + s,
+            hide,
+            [
+              [0.33 * s, 0, 0.156],
+              [0.572 * s, -0.171, 0.119],
+              [0.477 * s, -0.322, 0.451],
+            ],
+            0.127,
+            0.059,
+          )
+          for (let j = -1; j < 2; j++)
+            sweep(
+              'toe' + j,
+              hide,
+              [
+                [0, 0, 0],
+                [j * 0.073, -0.044, 0.116],
+                [j * 0.135, -0.058, 0.237],
+              ],
+              0.031,
+              0.006,
+              s * 0.477,
+              -0.322,
+              0.445,
+            )
+          lump(hide, s * 0.257, 0.218, 0.32, 0.151, 0.139, 0.161)
+          lump(brass, s * 0.264, 0.238, 0.436, 0.083, 0.063, 0.071)
+          lump(ink, s * 0.267, 0.241, 0.494, 0.063, 0.018, 0.021)
+        } else
+          for (let i = 0; i < 3; i++)
+            sweep(
+              'sting' + s,
+              ink,
+              [
+                [0, 0, 0],
+                [s * 0.113, 0.212, 0.019],
+                [s * 0.236, 0.386, -0.086],
+              ],
+              0.074,
+              0.006,
+              0.136 * s,
+              0.16,
+              0.261 - i * 0.184,
+            )
+      }
     })
     root.animate = (t, k, hit) => {
       const bounce = 0.063 * sin(t * 4) + 0.217 * Math.abs(k)

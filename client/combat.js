@@ -59,6 +59,11 @@ export const effectText = {
   reach: 'Erhöhte Reichweite',
 }
 export const thresholds = [0, 10, 25]
+// Only hostile direct actions roll. A sweep, chain or salvo rolls once for its main hit.
+export function accuracy(p, school = p.weapon) {
+  const dexterity = (p.stats.dex - 25) * 0.2
+  return Math.min(98, Math.max(75, Math.round(80 + dexterity + (p.skills[school] || 0) * 0.05)))
+}
 export const keys = [',', '.', '-']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)

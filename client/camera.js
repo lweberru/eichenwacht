@@ -1,5 +1,5 @@
 // These axes serve rendering, occlusion, click picking, and movement.
-export function orientation(angle = 0, tilt = 45) {
+export function orientation(angle = 0, tilt = 45, eyes = false) {
   const r = (angle * Math.PI) / 180,
     c = Math.cos(r),
     s = Math.sin(r)
@@ -7,6 +7,8 @@ export function orientation(angle = 0, tilt = 45) {
   return {
     s,
     c,
+    tilt,
+    eyes,
     sin: Math.sin(a),
     cos: Math.cos(a),
     horizontal: (x, z) => c * x - s * z,
@@ -15,13 +17,79 @@ export function orientation(angle = 0, tilt = 45) {
   }
 }
 
-export function cameraControls(apply, notice) {
+// The same optical model drives the GPU, nameplates and ground picking. Below 30°
+// the lens moves in from infinity while preserving the apparent scale at the target.
+export function framing(axes, p, width, height, zoom, eyeHeight, range) {
+  const { s, c, sin, cos, eyes, tilt } = axes
+  const k = eyes ? 1 : Math.max(0, Math.min(1, (30 - tilt) / 20))
+  const blend = k * k * (3 - 2 * k)
+  const perspective = blend > 0
+  const scale = zoom * Math.min(width / 24, height / 16.8)
+  const radius = Math.max(eyeHeight > 2.65 ? 6.4 : 5.2, 8 / zoom)
+  const distance = eyes ? 0 : perspective ? radius / blend : 70
+  const focus = eyes ? eyeHeight : blend * Math.max(1.05, eyeHeight * 0.76)
+  const offset = (1 - blend) * 1.08
+  const x = p.x - offset * s,
+    z = p.z - offset * c
+  const focal = eyes
+    ? height * 0.83 * Math.min(1.8, Math.max(0.83, zoom))
+    : distance * (scale * (1 - blend) + (height * blend) / (1.04 * radius))
+  const near = perspective ? Math.max(0.07, distance - 64) : 0.1
+  const far = perspective ? distance + range + 12 : 180
+  function project(wx, wz, h = 0) {
+    const depth = axes.depth(wx - x, wz - z)
+    const forward = distance - depth * cos - (h - focus) * sin
+    if (forward < near || forward > far || (perspective && Math.hypot(wx - p.x, wz - p.z) > range))
+      return { x: -Infinity, y: -Infinity, scale: 0 }
+    const size = perspective ? focal / forward : scale
+    return {
+      x: width / 2 + axes.horizontal(wx - x, wz - z) * size,
+      y: height / 2 + (depth * sin - (h - focus) * cos) * size,
+      scale: size,
+    }
+  }
+  function world(px, py) {
+    let right = (px - width / 2) / scale,
+      depth = 0
+    if (perspective) {
+      const row = (py - height / 2) / focal
+      const down = sin + row * cos
+      if (down <= 0) return null
+      const t = (focus + distance * sin) / down
+      if (t < near || t > far) return null
+      right = (t * (px - width / 2)) / focal
+      depth = distance * cos + t * (row * sin - cos)
+      if (Math.hypot(right, depth - offset) > range) return null
+    }
+    if (!perspective) depth = (py - height / 2) / scale / sin
+    const { dx, dz } = axes.ground(right, depth)
+    return { x: x + dx, z: z + dz }
+  }
+  return {
+    x: x + distance * cos * s,
+    y: focus + distance * sin,
+    z: z + distance * cos * c,
+    near,
+    far,
+    perspective,
+    blend,
+    range,
+    distance,
+    scale,
+    focal,
+    project,
+    world,
+  }
+}
+
+export function cameraControls(apply, notice, facing) {
   let angle = 0,
-    tilt = 45
+    tilt = 45,
+    previous
   const key = 'eichenwacht.camera'
   try {
     const v = JSON.parse(localStorage.getItem(key))
-    if (Number.isFinite(v?.angle) && v.tilt >= 30 && v.tilt <= 80) {
+    if (Number.isFinite(v?.angle) && Number.isFinite(v.tilt) && v.tilt >= 3 && v.tilt <= 80) {
       angle = v.angle
       tilt = v.tilt
     }
@@ -30,8 +98,16 @@ export function cameraControls(apply, notice) {
   let save
   function set(yaw, pitch) {
     angle = ((((yaw + 180) % 360) + 360) % 360) - 180
-    tilt = Math.min(80, Math.max(30, pitch))
-    apply(orientation(angle, tilt))
+    const eyes = !!previous
+    tilt = Math.min(80, Math.max(eyes ? -45 : 3, pitch))
+    apply(orientation(angle, tilt, eyes))
+    const button = $('#eyes')
+    button.setAttribute('aria-pressed', String(eyes))
+    button.title = eyes ? 'Zurück zur Außenansicht' : 'Durch die Augen der Figur'
+    button.setAttribute('aria-label', button.title)
+    if ($('#lens')) $('#lens').textContent = eyes ? 'Außenansicht' : 'Augenhöhe'
+    if ($('#tilt')) $('#tilt').min = eyes ? -45 : 3
+
     for (const [id, n] of [
       ['angle', angle],
       ['tilt', tilt],
@@ -43,24 +119,60 @@ export function cameraControls(apply, notice) {
       }
     }
     $('#compass svg').style.transform = 'rotate(' + angle + 'deg)'
+    if (eyes) return
     clearTimeout(save)
+    const saved = JSON.stringify({ angle, tilt })
     save = setTimeout(() => {
       try {
-        localStorage.setItem(key, JSON.stringify({ angle, tilt }))
+        localStorage.setItem(key, saved)
       } catch {}
     }, 250)
   }
   function reset() {
+    previous = null
     set(0, 45)
   }
+  function toggleEyes() {
+    if (previous) {
+      const { yaw, pitch } = previous
+      previous = null
+      set(yaw, pitch)
+    } else {
+      previous = { yaw: angle, pitch: tilt }
+      const a = facing()
+      set(Number.isFinite(a) ? 180 + (a * 180) / Math.PI : angle, 5)
+    }
+  }
+  $('#eyes').onclick = toggleEyes
   function rotate(x, y) {
     set(angle + x, tilt + y)
   }
   $('#compass').onclick = reset
   const full = $('#fullscreen')
+  const restore = $('#return-full')
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  let wasFull = false,
+    leaving = false,
+    timeout
   const active = () => document.fullscreenElement || document.webkitFullscreenElement
   function update() {
-    full.setAttribute('aria-pressed', String(!!active()))
+    const now = !!active()
+    if (now) restore.hidden = true
+    if (
+      wasFull &&
+      !now &&
+      !leaving &&
+      (navigator.maxTouchPoints > 0 || document.body.classList.contains('touch'))
+    ) {
+      // System gestures can exit native fullscreen. Re-entry requires the player's tap.
+      clearTimeout(timeout)
+      restore.hidden = false
+      timeout = setTimeout(() => {
+        restore.hidden = true
+      }, 12000)
+    }
+    wasFull = now
+    full.setAttribute('aria-pressed', String(now))
     full.title = active() ? 'Vollbild verlassen' : 'Vollbild'
     full.setAttribute('aria-label', full.title)
     window.dispatchEvent(new Event('resize'))
@@ -70,12 +182,18 @@ export function cameraControls(apply, notice) {
     const enter = root.requestFullscreen || root.webkitRequestFullscreen
     if (!enter) return notice('Vollbild ist hier nur über das Browsermenü oder als Web-App verfügbar.')
     try {
-      if (active()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+      leaving = !!active()
+      if (leaving) await (document.exitFullscreen || document.webkitExitFullscreen).call(document)
       else await enter.call(root)
       update()
     } catch {
       notice('Der Browser hat Vollbild abgelehnt. Nutze das Browsermenü.', 'bad')
+    } finally {
+      leaving = false
     }
+  }
+  restore.onclick = () => {
+    if (!active()) toggle()
   }
   full.onclick = toggle
   for (const name of ['fullscreenchange', 'webkitfullscreenchange'])
@@ -83,12 +201,30 @@ export function cameraControls(apply, notice) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="30" max="80" id="tilt"><output></output></label><div class="options"><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Auf dem Touchscreen mit zwei Fingern drehen, verschieben oder zoomen. Der Kompass stellt die Ansicht zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Auf dem Touchscreen mit zwei Fingern drehen, verschieben oder zoomen. Auf Augenhöhe kannst du dich auch mit einem Finger umsehen. Der Kompass stellt die Ansicht zurück.</p>'
+    if (navigator.maxTouchPoints && !standalone) {
+      root.insertAdjacentHTML(
+        'beforeend',
+        '<p>Am iPad ohne Browserleiste spielen? Öffne Eichenwacht in Safari und wähle „Teilen“ → „Zum Home-Bildschirm“. Öffne das Spiel anschließend über das Symbol.</p>',
+      )
+    }
     $('#angle').oninput = (e) => set(+e.target.value, tilt)
     $('#tilt').oninput = (e) => set(angle, +e.target.value)
+    $('#lens').onclick = toggleEyes
     $('#north').onclick = reset
     $('#wide').onclick = toggle
     set(angle, tilt)
   }
-  return { rotate, reset, controls }
+  return {
+    rotate,
+    reset,
+    controls,
+    toggleEyes,
+    get eyes() {
+      return !!previous
+    },
+    get heading() {
+      return previous ? (angle * Math.PI) / 180 + Math.PI : undefined
+    },
+  }
 }

@@ -11,7 +11,16 @@ const button = (text, action, id = '') =>
   '<button type="button" data-do="' + action + '" data-id="' + esc(id) + '">' + text + '</button>'
 const input = (id, title, attrs = '') =>
   '<label>' + title + '<input id="' + id + '" name="' + id + '" required ' + attrs + '></label>'
-export function gate(transmit, leave) {
+export function gate(transmit, leave, audio) {
+  function soundButton() {
+    const b = q('[data-do="playSound"]')
+    if (!b) return
+    const silent = !Object.values(audio.levels).some(Boolean)
+    b.textContent =
+      '♫  ' + (silent ? 'Ton zurücksetzen' : audio.running ? 'Tonprobe spielen' : 'Spielton starten')
+    q('#gate-sound').textContent = audio.status()
+  }
+  audio.subscribe(soundButton)
   let key,
     account,
     mode = 'login',
@@ -23,7 +32,9 @@ export function gate(transmit, leave) {
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
+ <div class="sound-strip">${button('Spielton starten', 'playSound')}<span role="status" id="gate-sound"></span></div>
  <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; ${online} online</div><div class="legal"><a href="https://github.com/lweberru/eisenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
+    soundButton()
     root.scrollTop = 0
   }
   function error(text) {
@@ -177,6 +188,10 @@ export function gate(transmit, leave) {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (op === 'playSound') {
+      if (!Object.values(audio.levels).some(Boolean)) audio.reset()
+      return audio.test()
+    }
     if (op === 'register' || op === 'login') return auth(op)
     if (
       ['promote', 'demote'].includes(op) &&
