@@ -1,14 +1,78 @@
 import { chartFor, indexAt, seen } from './exploration.js'
 import { floorAt } from './depths.js'
 
+function decode(chart, mask) {
+  const size = Math.ceil(chart.size ** 2 / 8)
+  if (typeof mask !== 'string' || mask.length !== Math.ceil(size / 3) * 4) return
+  try {
+    const raw = atob(mask)
+    if (raw.length === size) return Uint8Array.from(raw, (c) => c.charCodeAt(0))
+  } catch {
+    /* Ignore incomplete or invalid local data. */
+  }
+}
+
+// Only cache masks received for the active character. No client data is
+// uploaded. A new browser gets the same complete chart from the server.
+export function atlas(storage = () => window.localStorage) {
+  let key, bits, last
+  return (p, packet) => {
+    if (p.room) {
+      key = bits = last = undefined
+      return
+    }
+    const chart = chartFor(p)
+    const id = 'eichenwacht:map:v1:' + p.id + ':' + chart.zone
+    if (key !== id) {
+      key = id
+      bits = last = undefined
+      try {
+        bits = decode(chart, storage().getItem(key))
+      } catch {
+        /* Private browsing. */
+      }
+    }
+    if (packet?.zone === chart.zone && packet.mask !== last) {
+      const incoming = decode(chart, packet.mask)
+      if (incoming) {
+        last = packet.mask
+        // Discovery is permanent. A smaller or late snapshot cannot hide a known cell.
+        if (!bits || incoming.some((v, i) => v & ~bits[i])) {
+          if (bits) for (let i = 0; i < bits.length; i++) incoming[i] |= bits[i]
+          bits = incoming
+          try {
+            storage().setItem(key, btoa(String.fromCharCode(...bits)))
+          } catch {
+            /* The server retains the map. */
+          }
+        }
+      }
+    }
+    return bits
+  }
+}
+
+// Reuse the two drawing surfaces while walking, including across relogs.
+export function surveyReader() {
+  const read = atlas()
+  const veil = document.createElement('canvas'),
+    edge = document.createElement('canvas')
+  let previous, result
+  return (p, packet) => {
+    const data = read(p, packet)
+    if (previous !== data) {
+      previous = data
+      result = data && drawSurvey(p, data, veil, edge)
+    }
+    return result
+  }
+}
+
 // Draw above terrain and markers. Only the player arrow is drawn on top of the mist.
-export function readSurvey(p, { zone, mask }) {
+function drawSurvey(p, data, veil, edge) {
   const chart = chartFor(p)
-  if (chart.zone !== zone) return
-  const data = Uint8Array.from(atob(mask), (c) => c.charCodeAt(0))
-  const veil = document.createElement('canvas')
   const scale = 5
-  veil.width = veil.height = chart.size * scale
+  if (veil.width !== chart.size * scale) veil.width = veil.height = chart.size * scale
   const g = veil.getContext('2d')
   const sky = g.createLinearGradient(0, 0, veil.width, veil.height)
   sky.addColorStop(0, '#2d4652')
@@ -62,14 +126,15 @@ export function readSurvey(p, { zone, mask }) {
   g.globalCompositeOperation = 'source-over'
   // Feather inward on the explored side only. Unexplored terrain remains opaque.
   if (!chart.dungeon) {
-    const edge = document.createElement('canvas')
-    edge.width = edge.height = chart.size
-    edge.getContext('2d').drawImage(veil, 0, 0, edge.width, edge.height)
+    if (edge.width !== chart.size) edge.width = edge.height = chart.size
+    const downsample = edge.getContext('2d')
+    downsample.clearRect(0, 0, edge.width, edge.height)
+    downsample.drawImage(veil, 0, 0, edge.width, edge.height)
     g.imageSmoothingQuality = 'high'
     for (let i = 0; i < 2; i++) g.drawImage(edge, 0, 0, veil.width, veil.height)
   }
   return {
-    zone,
+    zone: chart.zone,
     owner: p.id,
     known: (x, z) => seen(data, indexAt(chart, x, z)),
     percent: ((count * 100) / total).toFixed(1).replace('.', ','),
@@ -82,7 +147,7 @@ export function readSurvey(p, { zone, mask }) {
       ctx.fillStyle = '#192837'
       if (x > 0) ctx.fillRect(0, 0, x, w)
       if (y > 0) ctx.fillRect(0, 0, w, y)
-      if (x + span < w) ctx.fillRect(x + span, 0, w, w - x - span, w)
+      if (x + span < w) ctx.fillRect(x + span, 0, w - x - span, w)
       if (y + span < w) ctx.fillRect(0, y + span, w, w - y - span)
     },
   }

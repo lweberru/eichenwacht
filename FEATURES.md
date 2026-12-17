@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.14.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.15.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -15,8 +15,9 @@
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
 | Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
+| Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 20 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
-| Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Touchbedienung | Größerer Steuerknüppel und Sprint. Ein Finger dreht die Welt um die Figur oder steuert den Blick auf Augenhöhe, auch während des Laufens. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
@@ -41,7 +42,7 @@
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
 | Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
 | Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, geschützte Städte. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
-| Erkundung und Licht | Gespeicherter Nebel je Figur auf Weltkarte, kleiner Karte und in beiden Dungeons. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
+| Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | Charakterentwicklung | 43 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, langsameres Lernen auf hohen Rängen, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
@@ -87,7 +88,7 @@
 | Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
 | iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
-| Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive ist der eigene Körper ausgeblendet. |
+| Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive sind Hände und Unterarme sichtbar. Bei einem Wirbel schwingt die Klinge durchs Bild, die Kamera bleibt ruhig. |
 | Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen und Vollbild hängen von Browser und Gerät ab. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
@@ -99,7 +100,7 @@
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
 - [ ] Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
-- [ ] Weitere Details für Tiermodelle und Rüstungen, Hände und Waffen im Vordergrund der Ich-Perspektive. Trefferquoten mit realen Teams auswerten.
+- [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
@@ -113,6 +114,10 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.15.0** hat 116 automatisierte Tests bestanden. Neue Prüfungen decken alle 20 Bewegungen aus der Ich-Perspektive, Zaubergesten, die Drehrichtung, die Wiederholung ausgelassener Karten und den getrennten Speicher für Figuren und Ebenen ab.
+- In einer eigenen Testwelt blieben in WebKit nach zwei Neuanmeldungen alle erkundeten Felder, der Prozentwert und Stichproben auf der gezeichneten Karte gleich. Ein Durchlauf erfolgte mit geleertem Browserspeicher, einer mit unterdrückten Kartendaten. Ein dauerhafter Verlust war nicht reproduzierbar.
+- Chromium mit simuliertem Touch prüfte das Drehen links, rechts, oberhalb und unterhalb der Figur, beim Sprinten und auf Augenhöhe sowie die Zweifingergeste. Bei 13 Fenstergrößen von 320 bis 1366 Pixel Breite wurden die Abstände der unteren Steuerelemente geprüft. WebKit mit simuliertem Touch prüfte im Spiel die Ich-Ansicht mit Schwert und Feuerkugel. Ein Gerätetest am iPad steht aus.
 
 - **0.14.0** hat 111 automatisierte Tests einschließlich Handbuch und Netzwerkrunde bestanden. Geprüft sind unter anderem die Trefferprobe bei unterschiedlichem Geschick, leere Angriffe mit Kosten, alle 20 Waffenbewegungen, Projektion und Bodenauswahl sowie Wiederanlauf und Lautstärke der Klangausgabe.
 - Chromium und WebKit mit Touchsimulation haben die sieben Bildpaare und die Waffenübungen bis 390 Pixel Breite durchlaufen. Der separate WebGL-Test `npm run sicht` vergleicht die sichtbaren Pixel der Figur vor und hinter einer Wand bei vier Kamerawinkeln.
@@ -152,6 +157,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.15.0** vom 17. Dezember 2026 ergänzt animierte Hände und Waffen auf Augenhöhe, eine umschaltbare Vorschau mit Zaubern, die Einfinger-Drehung um die Figur, den größeren Steuerknüppel und die Absicherung des Kartenspeichers.
 - **0.14.0** vom 17. Dezember 2026 ergänzt neue Figuren und Kreaturen, freie Sicht, flache Kamera und Ich-Perspektive, Spielton auf Touchgeräten, Start als Web-App, freie Angriffe, Trefferproben und waffenspezifische Animationen. Das Speicherformat bleibt gleich.
 
 - **0.13.0** vom 17. Dezember 2026 überarbeitet Modelle, Vegetation, Materialien, Beleuchtung und Wasser und ergänzt einen interaktiven Bildvergleich. Spielregeln, Kollisionen und Speicherformat bleiben gleich.

@@ -361,7 +361,7 @@ export function accounts({ game, file, save }) {
           session = game.login(k, send)
           if (!session) return fail('Diese Figur ist bereits online.')
           c.adminView = false
-          send(game.snapshot(session))
+          game.sendSnapshot(session)
           refresh()
           return
         }

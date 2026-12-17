@@ -4,6 +4,44 @@ const ease = (x) => {
   const u = Math.min(1, Math.max(0, x))
   return u * u * (3 - 2 * u)
 }
+export function attackPhase(motion, t) {
+  if (!motion) return
+  const u = ((t - motion.began) * 1000) / motion.ms
+  if (u < 0 || u >= 1) return
+  const { weapon, slot } = motion
+  const bow = weapon === 'archery'
+  const spin = weapon === 'blade' && slot === 2
+  const hammer = weapon === 'mace'
+  const heavy = hammer || (weapon === 'blade' && slot === 0)
+  const guard = slot === 1 && (weapon === 'blade' || weapon === 'fencing')
+  const thrust = weapon === 'fencing'
+  const release = spin ? 0.27 : bow ? 0.58 : heavy ? 0.46 : 0.34
+  const strike = spin ? 0.81 : bow ? 0.69 : heavy ? 0.67 : 0.56
+  const wind = ease(u / release)
+  const drive = ease((u - release) / (strike - release))
+  const end = ease((u - strike) / (1 - strike))
+  const load = wind - drive,
+    hit = drive - end,
+    active = wind - end
+  const through = Math.sin(Math.PI * drive)
+  return {
+    u,
+    weapon,
+    slot,
+    spin,
+    hammer,
+    heavy,
+    guard,
+    thrust,
+    wind,
+    drive,
+    end,
+    load,
+    hit,
+    active,
+    through,
+  }
+}
 export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, riding) {
   const [leg, arm, back, off] = parts
   const elbow = arm.children[0],
@@ -12,23 +50,25 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
     torso.rotation.set(0, 0, 0)
     torso.position.y = 1.16
     if (!motion || water > 0.32) return
-    const u = ((t - motion.began) * 1000) / motion.ms
-    if (u < 0 || u >= 1) return
-    const { weapon, slot } = motion
-    const spin = weapon === 'blade' && slot === 2
-    const hammer = weapon === 'mace'
-    const heavy = hammer || (weapon === 'blade' && slot === 0)
-    const guard = slot === 1 && (weapon === 'blade' || weapon === 'fencing')
-    const thrust = weapon === 'fencing'
-    const release = spin ? 0.27 : bow ? 0.58 : heavy ? 0.46 : 0.34
-    const strike = spin ? 0.81 : bow ? 0.69 : heavy ? 0.67 : 0.56
-    const wind = ease(u / release)
-    const drive = ease((u - release) / (strike - release))
-    const end = ease((u - strike) / (1 - strike))
-    const load = wind - drive,
-      hit = drive - end,
-      active = wind - end
-    const through = Math.sin(Math.PI * drive)
+    const phase = attackPhase(motion, t)
+    if (!phase) return
+    const {
+      u,
+      weapon,
+      slot,
+      spin,
+      hammer,
+      heavy,
+      guard,
+      thrust,
+      wind,
+      drive,
+      end,
+      load,
+      hit,
+      active,
+      through,
+    } = phase
     let twist = 0,
       step = 0,
       lift = 0,

@@ -1,0 +1,287 @@
+import * as T from './vendor/three.module.min.js'
+import { skins, outfits } from './appearance.js'
+import { qualities } from './equipment.js'
+import { attackPhase } from './motion.js'
+import { equipment } from './gauntlets.js'
+import { palettes } from './sorcery.js'
+
+const V = (...a) => new T.Vector3(...a)
+const { PI, sin, cos } = Math
+const tone = (tier, fallback) => (tier ? qualities[tier].color : fallback)
+function bowstring() {
+  const group = new T.Group()
+  const line = new T.Line(
+    new T.BufferGeometry().setFromPoints([V(), V(), V()]),
+    new T.LineBasicMaterial({ color: 0xffe6b2 }),
+  )
+  const shaft = new T.Mesh(
+    new T.CylinderGeometry(0.003, 0.004, 1, 9),
+    new T.MeshStandardMaterial({ color: 0xcd9853 }),
+  )
+  const head = new T.Mesh(
+    new T.ConeGeometry(0.012, 0.06, 5),
+    new T.MeshStandardMaterial({ color: 0xcad4d7, metalness: 0.35 }),
+  )
+  const nock = V(),
+    grip = V(),
+    axis = V(),
+    up = V(0, 1, 0)
+  group.add(line, shaft, head)
+  line.frustumCulled = false
+  function pose(bow, fingers, draw, nocked) {
+    const points = line.geometry.attributes.position
+    grip.set(-0.017, 0.044, 0)
+    bow.localToWorld(grip)
+    bow.localToWorld(nock.set(0, 0.044, 0.09))
+    fingers.localToWorld(axis.set(0.009, 0.021, -0.021))
+    nock.lerp(axis, draw)
+    points.setXYZ(1, nock.x, nock.y, nock.z)
+    for (const i of [0, 2]) {
+      bow.localToWorld(axis.set(0, (i - 1) * 0.656, 0.076))
+      points.setXYZ(i, axis.x, axis.y, axis.z)
+    }
+    points.needsUpdate = true
+    shaft.visible = head.visible = nocked
+    axis.subVectors(grip, nock).normalize()
+    shaft.position.copy(nock).addScaledVector(axis, 0.37)
+    head.position.copy(nock).addScaledVector(axis, 0.75)
+    shaft.scale.y = 0.74
+    shaft.quaternion.setFromUnitVectors(up, axis)
+    head.quaternion.copy(shaft.quaternion)
+  }
+  return { group, pose }
+}
+function sigil(texture) {
+  const group = new T.Group()
+  const bright = new T.MeshBasicMaterial({
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const glow = bright.clone()
+  const light = new T.PointLight(0xffaa44, 0, 0.62)
+  const hoop = new T.Mesh(new T.TorusGeometry(0.065, 0.0019, 6, 56), bright)
+  const inner = new T.Mesh(new T.TorusGeometry(0.049, 0.0015, 6, 6), glow)
+  const sparks = new T.InstancedMesh(new T.OctahedronGeometry(1), glow, 36)
+  sparks.frustumCulled = false
+  const dust = new T.Object3D()
+  const halo = new T.Sprite(
+    new T.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  )
+  halo.visible = !!texture
+  halo.scale.setScalar(0.32)
+  group.add(hoop, inner, sparks, halo)
+  function pose(hand, phase, key, t) {
+    group.visible = phase?.weapon === 'spell'
+    light.intensity = 0
+    if (!group.visible) return
+    const { active, hit, through, slot } = phase
+    const [c, d] = palettes[key] || palettes.ward
+    bright.color.setHex(c)
+    glow.color.setHex(d)
+    light.color.copy(bright.color)
+    light.intensity = 0.063 * active
+    halo.material.color.copy(bright.color)
+    halo.material.opacity = active * (0.7 + 0.25 * through)
+    bright.opacity = active
+    glow.opacity = active * 0.9
+    hand.getWorldPosition(group.position)
+    group.position.add(V(0.065, 0.108, -0.116))
+    if (slot === 0) group.position.z -= hit * 0.14
+    light.position.copy(group.position)
+    group.rotation.z = 3 * t
+    group.scale.setScalar(0.23 + 0.82 * active + through * 0.52)
+    for (let j = 0; j < sparks.count; j++) {
+      const a = j * 2.4 + t * 1.72,
+        r = 0.041 + 0.059 * (((j * 13) % 36) / 36) + 0.022 * cos(j + t * 8)
+      dust.position.set(r * cos(a), r * sin(a), 0.04 * sin(j + t * 5))
+      dust.scale.set(0.002, 0.003 + Math.abs(sin(j + t * 3)) * 0.009, 0.002)
+      dust.rotation.z = a
+      dust.updateMatrix()
+      sparks.setMatrixAt(j, dust.matrix)
+    }
+    sparks.instanceMatrix.needsUpdate = true
+  }
+  return { group, light, pose }
+}
+
+// Separate depth buffer pass so walls, camera pitch and world zoom never cut into the hands.
+export function firstPerson(texture) {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(64, 16 / 9, 0.022, 5)
+  const kit = equipment(),
+    bow = bowstring(),
+    magic = sigil(texture)
+  const sky = new T.HemisphereLight(0xe4eeff, 0xd7b296, 1.63)
+  const key = new T.DirectionalLight(0xffe8ce, 2.77),
+    rim = new T.DirectionalLight(0xffd392, 2.24)
+  key.position.set(-2, 3, 1)
+  rim.position.set(1, 3, -3)
+  // Keep the light attached when idle to avoid recompiling the material on the first cast.
+  scene.add(kit.root, bow.group, magic.group, magic.light, sky, key, rim)
+  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0) {
+    const mode = look.weapon
+    kit.change({
+      ...look,
+      skin: skins[look.look?.skin] ?? skins[0],
+      cloth: outfits[look.outfit]?.cloth ?? outfits[0].cloth,
+      armor: look.armorTier === undefined ? undefined : tone(look.armorTier, 0x596573),
+      edge: tone(look.weaponTier, 0xc0d3de),
+      rim: tone(look.shieldTier, 0x697478),
+    })
+    if (aspect > 0 && camera.aspect !== aspect) {
+      camera.aspect = aspect
+      camera.fov = (2 * Math.atan(0.625 * Math.max(1, 1.09 / aspect)) * 180) / PI
+      camera.updateProjectionMatrix()
+    }
+    sky.intensity = 1.69 - night * 0.89
+    key.intensity = 2.68 - night * 1.88
+    rim.intensity = look.lit ? 3.5 : 2.08 - night * 1.1
+    rim.color.setHex(look.lit ? 0xff963a : night > 0.5 ? 0x8db0ff : 0xffdcaf)
+    const width = Math.max(0.74, Math.min(1.34, aspect / 1.49))
+    const [left, right] = kit.hands
+    const l = left.palm,
+      r = right.palm
+    const archery = mode === 'archery',
+      fists = mode === 'wrestle'
+    const phase = attackPhase(motion, t)
+    const { active = 0, load = 0, hit = 0, through = 0, slot = -1 } = phase || {}
+    const spell = phase?.weapon === 'spell'
+    const swim = water * (1 - active)
+    const breath = 0.0039 * sin(t * 2.41) + 0.009 * walk * sin(2 * step)
+    const sway = 0.013 * walk * cos(step)
+    const low = Math.max(0, 1.09 / aspect - 1) * 0.172
+    let openLeft = fists || kit.shield || archery ? 0 : 0.42,
+      openRight = archery ? 0.55 : 0
+    l.position.set(0.298 * width - sway, -0.204 + breath - low, -0.54)
+    r.position.set(0.305 * width + sway, -0.187 + breath - low, -0.55)
+    l.rotation.set(-0.13, -0.37, 0.1, 'YXZ')
+    r.rotation.set(-0.51, -0.14, 0.2, 'YXZ')
+    if (archery) {
+      l.rotation.set(-0.03, 0.21, -0.19, 'YXZ')
+      l.position.set(0.25 * width - sway, -0.16 + breath - low, -0.59)
+      r.rotation.set(-0.11, 0.52, -0.14, 'YXZ')
+    }
+    if (fists) {
+      r.rotation.set(0.16, 0.29, -0.34)
+      l.rotation.set(0.19, 0.31, -0.42)
+      l.position.y += 0.04
+      r.position.y += 0.03
+    }
+    if (kit.shield) l.rotation.set(-0.08, 0.38, 0.26)
+    if (spell) {
+      const support = slot === 1
+      l.position.x -= width * (support ? 0.106 : 0.152) * active
+      l.position.y += 0.133 * active + 0.022 * load
+      l.position.z += 0.076 * load - (support ? 0.042 : 0.216) * hit
+      l.rotation.set(0.75 * load + 0.22 * hit, 0.39 * active, -0.9 * active)
+      openLeft += active * (1 - openLeft)
+      r.position.y -= 0.16 * active
+      r.rotation.x -= 0.54 * active
+      if (support && !kit.weapon) {
+        r.position.y += 0.3 * active
+        r.position.x -= 0.083 * active
+        r.rotation.z = -active
+        openRight = active
+      }
+    } else if (phase) {
+      l.position.y -= 0.042 * active
+      if (archery) {
+        const aim = slot === 0
+        const tilt = slot === 1 ? 0.36 : slot === 2 ? -0.23 : aim ? 0.04 : 0.15
+        l.position.x -= (aim ? 0.22 : 0.193) * width * active
+        l.position.y += (aim ? 0.158 : 0.139) * active
+        l.position.z -= 0.131 * active
+        l.rotation.set(-0.06 * hit, 0.09 * active, tilt * active)
+        r.position.x -= (aim ? 0.26 : 0.245) * width * load
+        r.position.y += 0.114 * load + 0.051 * hit
+        r.position.z += (aim ? 0.298 : 0.246) * load - 0.064 * hit
+        r.rotation.y += 0.73 * load
+        // Meet the string first. The fingers guide the nock until the release.
+        if (phase.u < 0.58) {
+          const take = Math.min(1, phase.u / 0.15)
+          const contact = kit.weapon.localToWorld(V(-0.011, 0.023, 0.104))
+          r.position.lerp(contact, take * (1 - load))
+        }
+        openRight = 0.47 * (1 - load) + 0.45 * hit
+      } else if (phase.guard) {
+        l.position.x -= 0.205 * width * load
+        l.position.y += 0.188 * load
+        l.rotation.y -= 0.35 * load
+        openLeft *= 1 - active
+        r.position.x -= (phase.thrust ? 0.25 : 0.156) * width * hit
+        r.position.y += 0.076 * active
+        r.position.z -= 0.18 * hit
+        r.rotation.x -= phase.thrust ? 0.99 * hit : 0.43 * active
+        r.rotation.z += 0.56 * load
+      } else if (phase.thrust || fists) {
+        const hook = fists && slot === 0,
+          grab = fists && slot === 1
+        r.position.z += 0.082 * load - (slot === 0 && !fists ? 0.32 : 0.245) * hit
+        r.position.x += width * (0.03 * load - (hook ? 0.38 : 0.212) * hit)
+        r.position.y += (slot === 2 ? 0.171 : 0.116) * hit - (hook ? 0.02 : 0.047) * load
+        r.rotation.x -= fists ? 0.35 * hit : 1.04 * active
+        r.rotation.y += hook ? 1.32 * hit : 0.25 * hit
+        if (grab) {
+          l.position.x -= 0.221 * width * hit
+          l.position.z -= 0.174 * hit
+          l.position.y += 0.122 * hit
+          openLeft = openRight = load
+        }
+      } else if (phase.heavy && slot !== 1) {
+        const quake = phase.hammer && slot === 2
+        r.position.y += (slot === 0 || quake ? 0.31 : 0.176) * load - (quake ? 0.17 : 0.018) * hit
+        r.position.x -= width * (0.094 * load + 0.228 * hit)
+        r.position.z += 0.072 * load - 0.173 * hit
+        r.rotation.x += 0.66 * load - (quake ? 1.59 : 1.03) * hit
+        r.rotation.z -= 0.38 * load
+        l.position.y += 0.114 * load
+      } else {
+        const spin = phase.spin
+        r.position.x += width * (0.106 * load - (spin ? 0.615 : 0.463) * hit)
+        r.position.y += 0.08 * active + (spin ? 0.06 : 0.1) * through
+        r.position.z -= 0.112 * through
+        r.rotation.z += -0.95 * load + 1.07 * hit
+        r.rotation.x -= spin ? 0.92 * active : 0.41 * active
+        r.rotation.y += 0.59 * hit
+        if (phase.hammer) r.position.y -= 0.12 * hit
+      }
+    }
+    if (swim > 0)
+      for (const h of [l, r]) {
+        h.position.y += swim * (0.053 * cos(step) + 0.032)
+        h.position.x += swim * 0.124 * sin(step)
+        h.rotation.x += swim * 0.86
+      }
+    const visible = swim < 0.35
+    if (kit.weapon) kit.weapon.visible = visible && !(archery && spell && active > 0.16)
+    if (kit.shield) kit.shield.visible = visible && !(spell && active > 0.16)
+    left.pose(openLeft + (1 - openLeft) * swim, width)
+    right.pose(openRight + (1 - openRight) * swim, width)
+    bow.group.visible = archery && kit.weapon.visible
+    if (bow.group.visible)
+      bow.pose(
+        kit.weapon,
+        r,
+        phase && !spell ? Math.min(1, Math.max(0, (phase.u - 0.09) / 0.06), 1 - phase.drive) : 0,
+        !!phase && !spell && phase.u >= 0.12 && phase.u < 0.58,
+      )
+    magic.pose(l, phase, motion?.spell, t)
+  }
+  function render(renderer) {
+    const auto = renderer.autoClear
+    renderer.autoClear = false
+    try {
+      renderer.clearDepth()
+      renderer.render(scene, camera)
+    } finally {
+      renderer.autoClear = auto
+    }
+  }
+  return { pose, render, scene, camera, kit }
+}

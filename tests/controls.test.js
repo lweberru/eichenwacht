@@ -1,0 +1,143 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { firstPerson } from '../client/firstPerson.js'
+import { orbitDegrees } from '../client/touch.js'
+import { atlas } from '../client/fog.js'
+import { chartFor, indexAt, seen } from '../client/exploration.js'
+import { Game } from '../server/game.js'
+import { weapons } from '../client/progression.js'
+
+test('One-finger orbits follow the side of the projected character and stay stable at the centre', () => {
+  const centre = { x: 590, y: 405, radius: 118 }
+  const point = (x, y) => ({ clientX: centre.x + x, clientY: centre.y + y })
+  const drag = (x, y, u, v) => orbitDegrees(point(x, y), point(u, v), centre)
+  assert.ok(drag(250, -60, 250, 60) > 25)
+  assert.equal(drag(250, -60, 250, 60), -drag(-250, -60, -250, 60))
+  assert.equal(drag(-50, -170, 50, -170), -drag(-50, 170, 50, 170))
+  assert.equal(drag(0, 0, 45, 20), 0)
+  assert.ok(Math.abs(drag(-5, 1, 6, 1)) < 0.1)
+  assert.ok(Math.abs(drag(-185, 1, -185, -1)) < 1)
+})
+
+test('All first-person attacks have distinct movement, a neutral recovery and no camera displacement', () => {
+  const view = firstPerson()
+  for (const weapon of Object.keys(weapons)) {
+    const kit = { weapon, look: { skin: 1 }, outfit: 2, armorTier: 2 }
+    const position = (t, motion) => {
+      view.pose(kit, t, 1.44, motion)
+      view.scene.updateMatrixWorld(true)
+      assert.deepEqual(view.camera.position.toArray(), [0, 0, 0])
+      const data = []
+      view.kit.root.traverse((o) => data.push(...o.matrixWorld.elements))
+      assert.ok(data.every(Number.isFinite))
+      return data.map((n) => n.toFixed(5)).join(',')
+    }
+    const rest = position(1)
+    const hands = view.kit.hands
+    const poses = new Set()
+    for (const slot of [-1, 0, 1, 2]) {
+      const motion = { weapon, slot, ms: 1000, began: 0 }
+      const sequence = [0.2, 0.41, 0.53, 0.73, 0.92].map((t) => position(t, motion))
+      assert.ok(sequence.every((v) => v !== rest))
+      poses.add(sequence.join('|'))
+      assert.equal(position(1, motion) === rest, true, weapon + ' ' + slot)
+      assert.equal(view.kit.hands[0], hands[0])
+    }
+    assert.equal(poses.size, 4, weapon)
+    assert.equal(!!view.kit.weapon, weapon !== 'wrestle')
+    if (view.kit.weapon) assert.equal(view.kit.weapon.parent, hands[weapon === 'archery' ? 0 : 1].palm)
+  }
+})
+
+test('Magic opens the fingers, clears the off hand, lights the scene and restores equipment', () => {
+  const view = firstPerson()
+  const kit = { weapon: 'blade', shieldTier: 0, look: { skin: 2 } }
+  const light = view.scene.getObjectByProperty('isPointLight', true)
+  view.pose(kit, 0, 0.62)
+  const palm = view.kit.hands[0].palm
+  const finger = palm.children[1]
+  const closed = finger.rotation.y
+  assert.ok(view.kit.shield.visible)
+  const colors = new Set()
+  for (const [spell, slot] of [
+    ['fire', 0],
+    ['ice', 0],
+    ['heal', 1],
+    ['ward', 1],
+  ]) {
+    const action = { weapon: 'spell', spell, slot, began: 0, ms: 690 }
+    view.pose(kit, 0.3, 0.62, action)
+    assert.ok(finger.rotation.y < closed - 0.7)
+    assert.ok(light.intensity > 0 && !view.kit.shield.visible)
+    colors.add(light.color.getHex())
+    view.pose(kit, 0.8, 0.62, action)
+    assert.equal(light.intensity, 0)
+    assert.equal(finger.rotation.y, closed)
+    assert.ok(view.kit.shield.visible)
+  }
+  assert.equal(colors.size, 4)
+  view.pose(kit, 1, 1.7, undefined, 1, 2, 1)
+  assert.ok(!view.kit.weapon.visible && !view.kit.shield.visible)
+})
+
+test('A skipped survey is included in the next writable frame at login and after movement', () => {
+  const game = new Game()
+  const p = game.create('one', 'Marlis')
+  let blocked = true,
+    received
+  const s = game.login('one', (m) => {
+    if (!m.state) return
+    if (blocked) return false
+    received = m
+    return true
+  })
+  for (const x of [0, 112]) {
+    p.x = x
+    blocked = true
+    game.sendSnapshot(s)
+    blocked = false
+    game.sendSnapshot(s)
+    const data = Buffer.from(received.survey.mask, 'base64')
+    for (const spot of [0, x]) assert.ok(seen(data, indexAt(chartFor(p), spot, p.z)))
+    game.sendSnapshot(s)
+    assert.equal(received.survey, undefined)
+  }
+})
+
+test('Map cache survives reloads, missing packets and older masks, isolated by character and dungeon', () => {
+  const files = new Map()
+  const storage = () => ({ getItem: (k) => files.get(k), setItem: (k, v) => files.set(k, v) })
+  const p = { id: 'a', x: 0, z: 0 }
+  const other = { ...p, id: 'b' },
+    room = { ...p, room: { royal: true } },
+    depth = { ...p, x: 500, z: 24 }
+  const packet = (p, x) => {
+    const chart = chartFor(p)
+    const bits = Buffer.alloc(Math.ceil(chart.size ** 2 / 8))
+    const i = indexAt(chart, x, p.z)
+    bits[i >> 3] |= 1 << (i & 7)
+    return { zone: chart.zone, mask: bits.toString('base64') }
+  }
+  const first = packet(p, 0)
+  const read = atlas(storage)
+  assert.equal(read(p), undefined)
+  read(p, first)
+  const joined = read(p, packet(p, 140))
+  assert.ok(seen(joined, indexAt(chartFor(p), 0, 0)))
+  assert.ok(seen(joined, indexAt(chartFor(p), 140, 0)))
+  assert.equal(read(p, first), joined)
+  assert.equal(read(p, { zone: '0', mask: '!' }), joined)
+  assert.equal(read(other), undefined)
+  assert.equal(read(depth, first), undefined)
+  const cave = read(depth, packet(depth, 500))
+  assert.ok(seen(cave, indexAt(chartFor(depth), 500, 24)))
+  assert.equal(read(room), undefined)
+  assert.deepEqual(read(p), joined)
+  assert.deepEqual(atlas(storage)(p), joined)
+  assert.deepEqual(atlas(storage)(depth), cave)
+  assert.equal(files.size, 2)
+  const denied = atlas(() => {
+    throw new Error('Storage disabled')
+  })
+  assert.deepEqual(denied(p, first), Uint8Array.from(Buffer.from(first.mask, 'base64')))
+})

@@ -27,6 +27,8 @@ html {
   -webkit-user-select: none;
 }
 .touch {
+  --stick-size: clamp(204px, 21vw, 226px);
+  --stick-base: max(26px, env(safe-area-inset-bottom));
   --slot: 54px;
   --ui: 1;
   overscroll-behavior: none;
@@ -35,10 +37,10 @@ html {
   position: absolute;
   display: grid;
   place-items: center;
-  bottom: max(26px, env(safe-area-inset-bottom));
+  bottom: var(--stick-base);
   left: max(28px, env(safe-area-inset-left));
-  width: 142px;
-  height: 142px;
+  width: var(--stick-size);
+  height: var(--stick-size);
   pointer-events: auto;
   touch-action: none;
   border-radius: 50%;
@@ -120,7 +122,7 @@ html {
   bottom: max(25px, env(safe-area-inset-bottom));
 }
 .touch #chat {
-  bottom: 193px;
+  bottom: calc(var(--stick-size) + var(--stick-base) + 15px);
   left: 22px;
   width: 290px;
   z-index: 2;
@@ -180,6 +182,7 @@ html {
   .touch {
     --ui: 0.88;
     --slot: 52px;
+    --stick-size: 204px;
   }
   .touch #menu {
     grid-template-columns: repeat(2, 1fr);
@@ -191,6 +194,7 @@ html {
 @media (max-width: 740px), (max-height: 620px) {
   .touch {
     --ui: 0.76;
+    --stick-size: 183px;
     --slot: 48px;
   }
   .touch #menu {
@@ -198,12 +202,9 @@ html {
     gap: 6px;
   }
   .touch #stick {
-    width: 120px;
-    height: 120px;
     left: 16px;
   }
   .touch #chat {
-    bottom: 166px;
     left: 16px;
   }
   .touch #history {
@@ -224,14 +225,40 @@ html {
     top: 14px;
   }
 }
+@media (min-width: 621px) and (max-width: 980px) {
+  .touch {
+    --slot: clamp(39px, calc((100vw / var(--ui) - 504px) / 8), 52px);
+  }
+  .touch #stick {
+    left: 14px;
+  }
+  .touch #strikepad:not([hidden]) {
+    right: 14px;
+  }
+  .touch #bar {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
 @media (max-width: 620px) {
   .touch {
     --ui: 0.83;
+    --stick-base: 126px;
+    --stick-size: min(196px, calc(50vw / var(--ui) - 60px));
     --slot: min(11vw, 49px);
   }
   .touch #area {
-    top: 113px;
-    left: 69%;
+    top: 158px;
+    left: 28%;
+    max-width: 53%;
+  }
+  .touch #area strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 16px;
+  }
+  .touch #hud:has(#world-event:not([hidden])) #area {
+    top: 222px;
   }
   .touch #area .location {
     padding: 4px;
@@ -240,12 +267,7 @@ html {
     top: 163px;
     scale: 0.91;
   }
-  .touch #stick {
-    bottom: 126px;
-  }
-  .touch #chat {
-    bottom: 267px;
-  }
+
   .touch #menu {
     bottom: 118px;
   }
@@ -274,12 +296,10 @@ html {
   }
   .touch #chat {
     left: 16px;
-    bottom: 160px;
   }
   .touch #chat.folded {
-    left: auto;
-    right: 13px;
-    bottom: 221px;
+    left: 16px;
+    bottom: calc(var(--stick-base) + var(--stick-size) + 10px);
   }
   .touch #use {
     bottom: 100px;
@@ -292,5 +312,19 @@ html {
   .touch #world-event:not([hidden]) {
     top: 158px;
     scale: 0.85;
+  }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+  .touch #hud #strikepad:not([hidden]) {
+    transform: scale(0.75);
+    right: 6px;
+  }
+  .touch #touch-tools button {
+    min-width: 62px;
+    padding-inline: 5px;
+  }
+  .touch #chat.folded {
+    width: 190px;
   }
 }

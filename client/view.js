@@ -1,3 +1,4 @@
+import { firstPerson } from './firstPerson.js'
 import { framing } from './camera.js'
 import { atmosphere } from './horizon.js'
 import { grain, terrainDetail, figureMaterial } from './surfaces.js'
@@ -9,7 +10,7 @@ import { activated } from './labyrinth.js'
 import { depthAt } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
-import { sorcery } from './sorcery.js'
+import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import {
@@ -43,7 +44,7 @@ export function createView(canvas) {
     overview = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180),
     lens = new T.PerspectiveCamera(),
     horizon = atmosphere(scene)
-  let axes, frame
+  let axes, frame, localId, hands
   const orient = (v) => {
     axes = v
   }
@@ -186,20 +187,7 @@ export function createView(canvas) {
     m.scale.setScalar(t.r / SAFE)
     scene.add(m)
   }
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const ctx = c.getContext('2d'),
-    g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-  for (const [n, a] of [
-    [0, 1],
-    [0.12, 0.69],
-    [0.45, 0.19],
-    [1, 0],
-  ])
-    g.addColorStop(n, 'rgba(255,255,255,' + a + ')')
-  ctx.fillStyle = g
-  ctx.fillRect(0, 0, 128, 128)
-  const glowTex = new T.CanvasTexture(c)
+  const glowTex = auraTexture()
   const magic = sorcery(scene, glowTex)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
@@ -531,6 +519,7 @@ export function createView(canvas) {
       }
   }
   function draw(state, p, t, dt, goal, hover, planning) {
+    localId = p.id
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
@@ -641,7 +630,9 @@ export function createView(canvas) {
       )
       m.rotation.set(i + t, 2 * t + i, i + Math.sin(t))
     }
+    let kit
     for (const remote of state.entities) {
+      if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
       const role =
@@ -770,11 +761,38 @@ export function createView(canvas) {
     }
     magic.paint(t, low)
     renderer.render(scene, camera)
+    if (axes.eyes && kit && !state.me.death) {
+      const actor = actors.get(p.id)
+      hands ??= firstPerson(glowTex)
+      hands.pose(
+        kit,
+        t,
+        width / height,
+        actor.motion,
+        actor.walk,
+        actor.swim > 0.5 ? actor.stroke : actor.step,
+        actor.swim,
+        underground ? 0.92 : night,
+      )
+      hands.render(renderer)
+    }
   }
   return {
     draw,
     local,
     orient,
+    pivot: () => {
+      const me = actors.get(localId)
+      const point =
+        me && !axes.eyes
+          ? frame.project(me.position.x, me.position.z, me.riding ? 2 : me.swim > 0.5 ? 0.4 : 1.15)
+          : null
+      return {
+        x: point?.scale ? point.x : width / 2,
+        y: point?.scale ? point.y : height / 2,
+        radius: Math.max(58, Math.min(width, height) * 0.155),
+      }
+    },
     ground: (x, z) => axes.ground(x, z),
     world,
     actors,

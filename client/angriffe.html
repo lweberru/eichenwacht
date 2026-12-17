@@ -99,8 +99,11 @@
       }
       figcaption {
         position: absolute;
-        bottom: 10px;
+        top: 10px;
         left: 15px;
+        background: #0c151bbd;
+        padding: 5px 9px;
+        border-radius: 6px;
         font-size: 13px;
         color: #e6d6b8;
         pointer-events: none;
@@ -141,6 +144,7 @@
     <main>
       <header>
         <h1>Waffenübungen</h1>
+        <button id="pov" aria-pressed="false">Ich-Perspektive</button>
         <a href="vergleich.html">Grafikvergleich</a><a href="./">Zum Spiel ↗</a>
       </header>
       <nav aria-label="Angriff wählen"><select id="weapon" aria-label="Waffe"></select></nav>

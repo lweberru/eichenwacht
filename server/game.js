@@ -1259,6 +1259,12 @@ export class Game {
       }
     }
   }
+  sendSnapshot(s) {
+    const frame = this.snapshot(s)
+    // Keep discoveries even under backpressure. Retry the full chart on the
+    // next writable tick, including when the very first snapshot was dropped.
+    if (s.send(frame) === false && frame.survey) s.chart.refresh = 0
+  }
   snapshot(s) {
     const { p } = s
     const range = p.room

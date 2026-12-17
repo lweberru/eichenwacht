@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
-const palettes = {
+export const palettes = {
   fire: [0xff531e, 0xffcf49],
   burst: [0xff461b, 0xffa305],
   meteor: [0xff3510, 0xffd24b],
@@ -22,6 +22,22 @@ const tau = 2 * Math.PI
 const { cos, sin, PI } = Math
 const up = new T.Vector3(0, 1, 0)
 const vec = (x, y, z) => new T.Vector3(x, y, z)
+export function auraTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d'),
+    g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  for (const [n, a] of [
+    [0, 1],
+    [0.12, 0.69],
+    [0.45, 0.19],
+    [1, 0],
+  ])
+    g.addColorStop(n, 'rgba(255,255,255,' + a + ')')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  return new T.CanvasTexture(c)
+}
 export function sorcery(scene, glowTex) {
   const batches = [],
     alive = [],
@@ -75,7 +91,7 @@ export function sorcery(scene, glowTex) {
     alive.push({
       start: time + (m.motion ? m.motion.ms * (m.fx === 'arrow' ? 0.00058 : 0.00032) : 0),
       motion: m.motion,
-      weaponTip: m.motion ? actor.weaponTip : null,
+      weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
       from: actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
       to: vec(m.x, 1.03, m.z),

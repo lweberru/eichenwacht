@@ -16,8 +16,8 @@ import { spellBook, atMaster, herbList } from './grimoire.js'
 import { elixirs, herbs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { agilitySkills } from './progression.js'
-import { readSurvey } from './fog.js'
-import { burning, hour, darkness, chartFor } from './exploration.js'
+import { surveyReader } from './fog.js'
+import { burning, hour, darkness } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
 import { iceAt, swimming } from './land.js'
@@ -217,6 +217,7 @@ export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
 export function setup(send, act, quality, sound, cast, quick, camera) {
+  const readSurvey = surveyReader()
   let board
   let page = '',
     tab = 'shop',
@@ -891,7 +892,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<h3>Steuerung</h3>'
       if (document.body.classList.contains('touch'))
         html +=
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit einem Finger um die Figur streichen zum Drehen. Tippe auf den Boden zum Laufen, auf Objekte zum Benutzen. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
         ['Maus', 'Klicken oder halten zum Laufen'],
@@ -958,8 +959,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
   function update(data) {
     state = data
     const p = state.me
-    if (data.survey) survey = readSurvey(p, data.survey)
-    if (survey?.owner !== p.id || survey?.zone !== chartFor(p).zone) survey = null
+    const previous = survey
+    survey = readSurvey(p, data.survey)
     const peril = $('#peril')
     const sheet = iceAt(p, state.ice)
     const icy = sheet && swimming(p)
@@ -1057,7 +1058,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         (p.slow > state.now ? ' · Verlangsamt' : ''),
     )
     render()
-    if (performance.now() - lastMap > 130) {
+    if (survey !== previous || performance.now() - lastMap > 130) {
       lastMap = performance.now()
       updateEvent(state)
       if ($('#embers') && p.fire)
@@ -1069,7 +1070,10 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         map($('#big'), state, true, survey)
         if ($('#boss-target') && state.boss)
           setText($('#boss-target'), depthAt(p) ? 'An der Oberfläche' : direction(p, state.boss))
-        setText($('#survey'), (survey?.percent || '0') + ' % erkundet')
+        setText(
+          $('#survey'),
+          survey ? survey.percent + ' % erkundet' : p.room ? 'Innenraum' : 'Karte wird geladen …',
+        )
         for (const d of depths)
           if ($('#gate' + d.x)) setText($('#gate' + d.x), direction(p, d.gate, false))
         const point = $('#big').cursor

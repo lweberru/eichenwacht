@@ -1,6 +1,6 @@
 {
   "name": "eichenwacht",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/main.js",
-    "test": "node tools/handbook.mjs --check && node --test tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/audio.test.js",
+    "test": "node tools/handbook.mjs --check && node --test tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/audio.test.js tests/controls.test.js",
     "handbuch": "node tools/handbook.mjs",
     "sicht": "node tools/visibility.mjs",
     "portraits": "node tools/portraits.mjs",

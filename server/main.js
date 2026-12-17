@@ -83,7 +83,9 @@ ws.on('connection', (sock, req) => {
   sock.alive = true
   sock.on('pong', () => (sock.alive = true))
   const send = (m) => {
-    if (sock.readyState === 1 && sock.bufferedAmount < 262144) sock.send(JSON.stringify(m))
+    if (sock.readyState !== 1 || sock.bufferedAmount >= 262144) return false
+    sock.send(JSON.stringify(m))
+    return true
   }
   const address = req.socket.remoteAddress
   const viaProxy = process.env.TRUST_LOCAL_PROXY === '1' && address === '127.0.0.1'
@@ -114,7 +116,7 @@ setInterval(() => {
   const now = Date.now()
   game.tick(Math.min(0.1, (now - last) / 1000), now)
   last = now
-  for (const s of game.online.values()) if (!s.away) s.send(game.snapshot(s))
+  for (const s of game.online.values()) if (!s.away) game.sendSnapshot(s)
 }, 50)
 setInterval(save, 5000)
 setInterval(() => {

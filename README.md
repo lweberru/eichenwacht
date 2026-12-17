@@ -10,7 +10,7 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
-Auf dem laufenden Spielserver zeigt **/angriffe.html** die fünf Waffenarten mit Standardangriff und je drei Manövern ohne Anmeldung. Drehe die Figur durch seitliches Ziehen. Mit dem Zeitregler kannst du die Bewegung anhalten und einzelne Haltungen ansehen.
+Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der fünf Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
 Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
@@ -87,9 +87,13 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 ## Auf dem Tablet spielen
 
-Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den großen Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los.
 
-**Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte schaust du in ihre Blickrichtung. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
+**Mit einem Finger drehen.** Streiche auf einer freien Stelle der Spielwelt im Bogen um deine Figur. Ziehst du rechts von ihr nach unten, dreht sich die Welt im Uhrzeigersinn. Links bewirkt derselbe Zug die Gegenrichtung. Du kannst dabei mit dem anderen Daumen weiterlaufen. Nahe der Figur ist die Drehung gedämpft.
+
+Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+
+**Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
 **Vollbild am iPad.** Die Spielfläche und der Steuerknüppel fangen Ziehbewegungen ab. Beendet eine Systemgeste das Vollbild, erscheint kurz **Zurück ins Vollbild**. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
 
@@ -305,6 +309,8 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 ## Die neue Landschaft erkunden
 
 Öffne **M** für die Übersicht und wähle „Umgebung vergrößern“ für eine Nahansicht. Die Karte und die kleine Karte am Bildrand zeigen nur erkundete Flächen. Für jede Figur speichert der Server die Oberfläche und jede der fünf Dungeon-Ebenen getrennt. Einmal entdeckte Felder bleiben nach einem Wechsel, einer Abmeldung, einem Gerätewechsel und einem Neustart bekannt. Die Wegbeschreibung zu den Portalen und Meldungen zu Weltereignissen helfen auch im Nebel.
+
+Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
 Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 

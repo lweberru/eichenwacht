@@ -249,7 +249,7 @@ function effect(m) {
   const began = performance.now() / 1000
   if (m.motion) actor.motion = { ...m.motion, began }
   else if (Object.hasOwn(spells, m.fx))
-    actor.motion = { weapon: 'spell', slot: spells[m.fx].power ? 0 : 1, ms: 690, began }
+    actor.motion = { weapon: 'spell', spell: m.fx, slot: spells[m.fx].power ? 0 : 1, ms: 690, began }
   actor.swing = 1
   view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
@@ -446,6 +446,7 @@ const touch = touchControls(canvas, {
   zoom: view.zoom,
   rotate: camera.rotate,
   eyes: () => camera.eyes,
+  pivot: view.pivot,
   stop: () => {
     goal = null
     held = false

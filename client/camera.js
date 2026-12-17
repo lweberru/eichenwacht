@@ -201,7 +201,7 @@ export function cameraControls(apply, notice, facing) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Auf dem Touchscreen mit zwei Fingern drehen, verschieben oder zoomen. Auf Augenhöhe kannst du dich auch mit einem Finger umsehen. Der Kompass stellt die Ansicht zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Ziehe einen Finger im Bogen um deine Figur. Rechts und links dreht dieselbe Wischrichtung die Welt entgegengesetzt. Mit zwei Fingern neigst, drehst oder zoomst du. Auf Augenhöhe steuerst du mit einem Finger die Blickrichtung. Der Kompass stellt die Ansicht zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',

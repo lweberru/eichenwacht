@@ -1,8 +1,10 @@
 import * as T from './vendor/three.module.min.js'
+import { firstPerson } from './firstPerson.js'
 import { hero } from './models.js'
 import { techniques, techniqueInfo } from './combat.js'
 import { weapons } from './progression.js'
-import { sorcery } from './sorcery.js'
+import { spells } from './world.js'
+import { auraTexture, sorcery } from './sorcery.js'
 
 const $ = (s) => document.querySelector(s)
 const canvas = $('canvas'),
@@ -35,7 +37,20 @@ for (const radius of [1.32, 2.42, 2.49]) {
   band.position.y = -0.014
   scene.add(band)
 }
-const magic = sorcery(scene, null)
+const glowTex = auraTexture()
+const magic = sorcery(scene, glowTex)
+let eyes = false,
+  hands,
+  kit
+const demos = ['fire', 'ice', 'heal', 'ward']
+const pov = $('#pov')
+pov.onclick = () => {
+  eyes = !eyes
+  canvas.style.cursor = eyes ? 'default' : 'grab'
+  pov.textContent = eyes ? 'Außenansicht' : 'Ich-Perspektive'
+  pov.setAttribute('aria-pressed', String(eyes))
+  $('figcaption').textContent = eyes ? 'Ich-Perspektive' : 'Seitlich ziehen zum Drehen'
+}
 let figure,
   weapon,
   slot,
@@ -45,37 +60,49 @@ let figure,
   last = 0,
   playing = !matchMedia('(prefers-reduced-motion)').matches
 for (const [id, w] of Object.entries(weapons)) select.add(new Option(w.name, id))
+select.add(new Option('Zauber', 'spell'))
 function choose(index) {
   slot = index
   time = 0
-  ms = Math.min(weapons[weapon].delay, index < 0 ? 540 : 880)
+  ms = weapon === 'spell' ? 690 : Math.min(weapons[weapon].delay, index < 0 ? 540 : 880)
   $('nav')
     .querySelectorAll('button')
     .forEach((el, i) => el.setAttribute('aria-pressed', String(i === index + 1)))
   $('#info').textContent =
-    index < 0 ? weapons[weapon].name + ' · Standardangriff · 5 Ausdauer' : techniqueInfo(weapon, index)
+    weapon === 'spell'
+      ? spells[demos[index + 1]].desc
+      : index < 0
+        ? weapons[weapon].name + ' · Standardangriff · 5 Ausdauer'
+        : techniqueInfo(weapon, index)
 }
 function change() {
   weapon = select.value
   if (figure) scene.remove(figure)
-  figure = hero('armor', 2, weapon, '', {
+  kit = {
+    weapon: weapon === 'spell' ? 'blade' : weapon,
     outfit: 2,
     armorTier: 2,
     weaponTier: 2,
     look: { race: 0, gender: 0, cut: 3, hair: 0, skin: 1 },
-  })
+  }
+  figure = hero('armor', 2, kit.weapon, '', kit)
   scene.add(figure)
   for (const el of $('nav').querySelectorAll('button')) el.remove()
-  for (const [i, name] of ['Standard', ...techniques[weapon].map((v) => v.name)].entries()) {
+  const names =
+    weapon === 'spell'
+      ? demos.map((k) => spells[k].name)
+      : ['Standard', ...techniques[weapon].map((v) => v.name)]
+  for (const [i, name] of names.entries()) {
     const b = document.createElement('button')
     b.textContent = name
     b.onclick = () => choose(i - 1)
     $('nav').append(b)
   }
-  choose(weapon === 'blade' ? 2 : 0)
+  choose(weapon === 'blade' ? 2 : weapon === 'spell' ? -1 : 0)
 }
 select.onchange = change
 change()
+if (new URLSearchParams(location.search).get('blick') === 'ich') pov.click()
 function run(value) {
   playing = value
   play.textContent = value ? 'Pause' : 'Abspielen'
@@ -88,6 +115,7 @@ seek.oninput = () => {
 }
 let drag
 canvas.onpointerdown = (e) => {
+  if (eyes) return
   drag = e.clientX
   canvas.setPointerCapture(e.pointerId)
 }
@@ -114,13 +142,24 @@ function frame(now) {
   if (playing) time = (time + Math.min(80, now - last) * Number(speed.value)) % (ms + 340)
   last = now
   seek.value = Math.min(1000, (time * 1000) / ms)
-  const motion = { weapon, slot, ms, began: 0 }
+  const spell = weapon === 'spell' ? demos[slot + 1] : undefined
+  const motion = { weapon, slot: spell ? (spells[spell].power ? 0 : 1) : slot, spell, ms, began: 0 }
+  if (eyes) {
+    hands ??= firstPerson(glowTex)
+    hands.pose(kit, time / 1000, canvas.clientWidth / canvas.clientHeight, motion)
+    renderer.clear()
+    hands.render(renderer)
+    requestAnimationFrame(frame)
+    return
+  }
   camera.position.set(7 * Math.sin(yaw), 3.7, 7 * Math.cos(yaw))
   camera.lookAt(0, 1.46, 0)
   magic.clear()
   const arrows = weapon === 'archery'
-  for (const x of arrows && slot === 2 ? [-1, 0, 1] : [0])
-    magic.cast({ fx: arrows ? 'arrow' : 'swing', x, z: arrows ? 6 : 2, motion }, figure, 0)
+  if (spell) magic.cast({ fx: spell, x: 0, z: spells[spell].power ? 2 : 0 }, figure, 0)
+  else
+    for (const x of arrows && slot === 2 ? [-1, 0, 1] : [0])
+      magic.cast({ fx: arrows ? 'arrow' : 'swing', x, z: arrows ? 6 : 2, motion }, figure, 0)
   // Scrubbing can jump backwards. Resample the short tip trail before the requested pose.
   for (let i = 8; i >= 0; i--) {
     const t = (time - i * 12) / 1000

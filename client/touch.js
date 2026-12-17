@@ -1,6 +1,22 @@
+// Orbit follows the signed angle on the glass. Near the player, reduce the
+// leverage instead of flipping the world when a finger crosses the centre.
+export function orbitDegrees(from, to, pivot) {
+  const x = from.clientX - pivot.x,
+    y = from.clientY - pivot.y
+  const u = to.clientX - pivot.x,
+    v = to.clientY - pivot.y
+  const cross = x * v - y * u,
+    dot = x * u + y * v
+  const floor = pivot.radius ** 2
+  return (Math.atan2(cross, Math.max(dot, floor)) * 180) / Math.PI
+}
+
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, cycle, clear, steal }) {
+export function touchControls(
+  canvas,
+  { tap, target, zoom, rotate, eyes, pivot, stop, cycle, clear, steal },
+) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
@@ -18,6 +34,8 @@ export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, c
   let owner,
     hold,
     origin,
+    centre,
+    dragging = false,
     pinching = false,
     span = 0
   const distance = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
@@ -39,6 +57,7 @@ export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, c
     clearTimeout(hold)
     origin = null
     pinching = false
+    dragging = false
     fingers.clear()
   }
   function steer(e) {
@@ -90,6 +109,8 @@ export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, c
       if (fingers.size === 2) span = distance(fingers.values())
       return
     }
+    centre = pivot()
+    dragging = false
     origin = e
     hold = setTimeout(() => {
       origin = null
@@ -109,16 +130,24 @@ export function touchControls(canvas, { tap, target, zoom, rotate, eyes, stop, c
       const d = distance(fingers.values())
       if (d > 10 && span > 10) zoom(d / span)
       span = d
-    } else if (!pinching) {
-      if (origin && distance([origin, e]) > 13) {
+    } else if (fingers.size === 1 && !pinching) {
+      let last = before[0]
+      if (!dragging) {
+        if (origin && distance([origin, e]) <= 10) return
         clearTimeout(hold)
+        last = origin || last
         origin = null
+        dragging = true
       }
-      if (!origin && eyes())
-        rotate((before[0].clientX - e.clientX) * 0.27, (e.clientY - before[0].clientY) * 0.18)
+      if (eyes()) rotate((last.clientX - e.clientX) * 0.27, (e.clientY - last.clientY) * 0.18)
+      else {
+        const yaw = orbitDegrees(last, e, centre)
+        if (yaw) rotate(yaw, 0)
+      }
     }
   }
   function end(e) {
+    if (e.type === 'pointerup' && origin && distance([origin, e]) > 10) move(e)
     if (!fingers.delete(e.pointerId)) return
     clearTimeout(hold)
     if (origin && !pinching && e.type === 'pointerup') tap(e)
