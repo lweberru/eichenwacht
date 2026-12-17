@@ -4,7 +4,7 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.
 - Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.
@@ -14,7 +14,32 @@ Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Für 
 
 Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack (**I**). Aktive Fertigkeiten lassen sich direkt im Fenster **Fertigkeiten** (**K**) auslösen.
 
+## Übungen pro Rang
+
+| Rang | Fertigkeit ab 0 | Bis zum nächsten Rang | Grundwert ab 25 | Bis zum nächsten Grundwert |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 21 | – | – |
+| 1 | 21 | 22 | – | – |
+| 10 | 271 | 36 | – | – |
+| 20 | 747 | 64 | – | – |
+| 25 | 1.107 | 85 | 0 | 89 |
+| 30 | 1.583 | 113 | 501 | 118 |
+| 40 | 3.053 | 198 | 2.036 | 206 |
+| 50 | 5.635 | 348 | 4.716 | 359 |
+| 60 | 10.172 | 611 | 9.392 | 627 |
+| 70 | 18.144 | 1.072 | 17.552 | 1.094 |
+| 75 | 24.166 | 1.422 | 23.687 | 1.446 |
+| 80 | 32.150 | 1.885 | 31.791 | 1.910 |
+| 90 | 56.760 | 3.312 | 56.639 | 3.333 |
+| 95 | 75.353 | 4.390 | 75.321 | 4.402 |
+| 99 | 94.500 | 5.500 | 94.500 | 5.500 |
+| 100 | 100.000 | – | 100.000 | – |
+
 ## Gemeinsam unterwegs
+
+Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen im Porträt, um sie auch zu hören. Zum Antworten sprich die Figur an.
+
+Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.
 
 **Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.
 
@@ -81,7 +106,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Tierkunde | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Automatisch |
 | Tierpflege | Intelligenz | Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus. | Tier füttern |
 | Fährtenlesen | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
-| Kartografie | Intelligenz | Neue Gebiete zu Fuß vermessen. Deckt mehr von der Karte auf und findet weiter entfernte Truhen. | Vermessen |
+| Kartografie | Intelligenz | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Deckt mehr auf und findet weiter entfernte Truhen. | Vermessen |
 
 ## Handwerk & Handel
 
@@ -490,7 +515,7 @@ Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an.
 | Brandstifter im Hain | Besiegt drei Wellen. Wählt „Feuer löschen“ oder wirkt Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
 | Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter ein. | 35 Gold und eine Reiserune |
 
-Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
+Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Rechnet auf der Straße mit drei, am Hof und im Hain mit drei bis fünf und gegen Drachen mit vier bis fünf Abenteurern. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
 
 ## Kreaturen
 

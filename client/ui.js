@@ -1,3 +1,4 @@
+import { saddleTime } from './mounts.js'
 import { repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
@@ -5,7 +6,6 @@ import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
-import { exercises } from './progression.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
 import { partyKey, partyPanel } from './cooperation.js'
@@ -18,19 +18,29 @@ import { inventory, stables, gearName, properties, duration } from './loadout.js
 import { spellBook, atMaster, herbList } from './grimoire.js'
 import { elixirs, herbs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
-import { agilitySkills } from './progression.js'
 import { surveyReader } from './fog.js'
 import { burning, hour, darkness } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
 import { iceAt, swimming } from './land.js'
 import { journal } from './journal.js'
-import { events } from './events.js'
+import { events, recommendedParty } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths, species } from './depths.js'
-import { attributes, groups, maxima, rank } from './progression.js'
+import {
+  attributes,
+  groups,
+  maxima,
+  rank,
+  exercises,
+  statExercises,
+  skillValue,
+  statValue,
+  decimal,
+  agilitySkills,
+} from './progression.js'
 import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
 import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
@@ -282,6 +292,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       )
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   $('#actions').innerHTML = icon('actions') + 'Aktionen'
+  const saddle = $('#saddle')
+  saddle.innerHTML = icon('ride') + '<span></span>'
   function chat() {
     $('#chat').classList.remove('folded')
     $('#channels button').click()
@@ -559,7 +571,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                 : [
                     p.bag,
                     p.skills,
-                    page === 'skills' && [p.practice, p.idle],
+                    p.practice,
+                    page === 'skills' && p.idle,
                     home,
                     p.room,
                     p.crown,
@@ -625,10 +638,16 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         Object.entries(attributes)
           .map(
             ([k, n]) =>
-              '<div>' + n + '<b>' + p.stats[k] + '</b><small>' + p.training[k] + ' / 10</small></div>',
+              '<div>' +
+              n +
+              '<b>' +
+              decimal(statValue(p, k)) +
+              '</b><small>' +
+              (p.stats[k] >= 100 ? 'Maximum' : p.training[k] + ' / ' + statExercises(p.stats[k])) +
+              '</small></div>',
           )
           .join('') +
-        '</div><p>Je höher der Rang, desto mehr Übungen brauchst du. Nach je 8 wachen Stunden ohne Übung sinkt die betroffene Fertigkeit um einen Rang. Schlaf pausiert den Abbau. Je zehn Übungen steigern den zugehörigen Grundwert bis 100. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
+        '</div><p>Bis 100 brauchst du je Wert 100.000 Übungen, davon 5.500 für den letzten Rang. Die Nachkommastelle zeigt deinen Fortschritt. Volle Ränge schalten Vorteile frei. Jeder Angriff trainiert denselben Grundwert höchstens einmal. Nach je 8 wachen Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Schlaf pausiert den Abbau. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
       for (const [group, entries] of Object.entries(groups)) {
         html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of Object.entries(entries)) {
@@ -637,9 +656,9 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
             '<strong>' +
               name +
               '</strong> · ' +
-              rank(p, k) +
+              decimal(skillValue(p, k)) +
               '/100<div class="grow"><div style="width:' +
-              rank(p, k) +
+              skillValue(p, k) +
               '%"></div></div><small>' +
               (rank(p, k) < 100
                 ? 'Übung ' + (p.practice?.[k] || 0) + ' / ' + exercises(rank(p, k)) + ' · '
@@ -685,7 +704,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
             '</small><small>' +
             skills[r.skill] +
             ' ' +
-            rank(p, r.skill) +
+            decimal(skillValue(p, r.skill)) +
             (r.level ? '/' + r.level : '') +
             ' · ' +
             (gear[k] ? properties(gear[k]) : elixirs[k]?.desc || tags[k]) +
@@ -838,7 +857,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           info.title +
           '</h3><b id="event-target"></b><p>' +
           info.goal +
-          ' ' +
+          (info.pack
+            ? ' Empfohlen sind ' +
+              recommendedParty(state.worldEvent.kind) +
+              ' Abenteurer. Weicht den markierten Gegenangriffen aus. '
+            : ' ') +
           (dungeon
             ? 'Verlasse den Dungeon im Süden.'
             : 'Folge der Richtungsangabe. Ringe erscheinen im erkundeten Gebiet.') +
@@ -850,7 +873,9 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
               : 'Birg einen Splitter') +
           ' für den Bonus bei Erfolg · ' +
           info.gold +
-          ' Gold und eine Reiserune.</small></div>'
+          ' Gold und eine Reiserune.</small>' +
+          (info.pack ? '<button data-go="team">Team bilden</button>' : '') +
+          '</div>'
       }
       html +=
         '<div class="options"><strong id="survey"></strong>' +
@@ -1026,6 +1051,27 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
   function update(data) {
     state = data
     const p = state.me
+    saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
+    if (!saddle.hidden) {
+      const down = !!p.mount
+      const caption = state.saddle
+        ? down
+          ? 'Steige ab …'
+          : 'Steige auf …'
+        : down
+          ? 'Absteigen'
+          : 'Aufsteigen'
+      setText(saddle.lastChild, caption)
+      saddle.title = caption + ' · ' + label[p.mount || p.favorite || p.steeds[0]] + ' · V'
+      saddle.classList.toggle('mounted', down)
+      saddle.disabled = !!state.saddle || data.cool > 0
+      if (state.saddle)
+        saddle.style.setProperty(
+          '--seat',
+          Math.round(100 * (1 - (state.saddle.until - state.now) / saddleTime)) + '%',
+        )
+      else saddle.style.removeProperty('--seat')
+    }
     const previous = survey
     survey = readSurvey(p, data.survey)
     const peril = $('#peril')
@@ -1127,7 +1173,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           .join('') +
         (burning(p, state.now) ? ' · Fackel ' + duration(p, state.now) : '') +
         (swimming(p, state.ice)
-          ? ' · Schwimmen ' + rank(p, 'swim') + (p.sp <= 0 ? ' · Erschöpft' : '')
+          ? ' · Schwimmen ' + decimal(skillValue(p, 'swim')) + (p.sp <= 0 ? ' · Erschöpft' : '')
           : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
         (p.aegis > state.now ? ' · Sternenwall ' + Math.ceil((p.aegis - state.now) / 1000) + ' s' : '') +

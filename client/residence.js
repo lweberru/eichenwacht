@@ -1,6 +1,6 @@
 import { blueprints, furniture, condition, extension, repairCost } from './estate.js'
 import { dist, skills } from './world.js'
-import { rank } from './progression.js'
+import { rank, decimal, skillValue } from './progression.js'
 import { describe } from './quests.js'
 const near = (p, h) => (p.room ? p.room.id === h.id : dist(p, h) <= h.r + 2.35)
 const afford = (p, cost) => Object.entries(cost).every(([k, n]) => p.bag[k] >= n)
@@ -100,7 +100,7 @@ export function residence(state, home, button, row) {
       (v.beds === 1 ? '' : 'en') +
       '</h3><p>' +
       Object.entries(v.skills)
-        .map(([k, n]) => skills[k] + ' ' + rank(p, k) + '/' + n)
+        .map(([k, n]) => skills[k] + ' ' + decimal(skillValue(p, k)) + '/' + n)
         .join(' · ') +
       '</p><p>' +
       describe(cost) +

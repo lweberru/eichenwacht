@@ -71,8 +71,8 @@ test('Resources are shared, timed, range-limited and materials cannot be duplica
   op(a, { op: 'craft', item: 'sword' })
   assert.equal(a.p.bag.sword, 1)
   assert.equal(a.p.bag.wood, 2)
-  assert.equal(a.p.skills.smith, 1)
-  assert.equal(a.p.skills.wood, 1)
+  assert.equal(a.p.practice.smith, 1)
+  assert.equal(a.p.practice.wood, 1)
 })
 test('Market settles once with an offline seller, private inventory stays private', () => {
   const { g, a, b, op } = setup()
@@ -222,7 +222,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
   assert.ok(Math.abs(a.p.x - 1.65) < 0.00001)
 })
 
-import { catalog, maxima } from '../client/progression.js'
+import { catalog, maxima, statExercises, train } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
 test('All 45 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
@@ -291,15 +291,16 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
     g.tick(0.05, g.now + 50)
   }
   p.steeds = ['pinto']
-  p.skills.tame += 10
+  p.skills.tame = 10
   Object.assign(p, { x: 0, z: 0 })
   doIt({ op: 'ride' })
+  g.tick(0.05, a.saddle.until)
   for (let i = 0; i < 180; i++) {
     g.handle(a, { op: 'move', dx: i % 2 ? 1 : -1, dz: 0 })
     g.tick(0.05, g.now + 50)
   }
   assert.deepEqual(
-    Object.keys(catalog).filter((k) => !p.skills[k]),
+    Object.keys(catalog).filter((k) => p.practice[k] === undefined),
     [],
   )
   assert.equal(Object.keys(catalog).length, 45)
@@ -308,6 +309,9 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
     ['mp', 'int'],
     ['sp', 'dex'],
   ]) {
+    assert.ok(p.training[attr] > 0 || p.stats[attr] > 25, attr)
+    for (let i = 0; i < statExercises(25); i++)
+      train(p, { str: 'wood', dex: 'fish', int: 'magic' }[attr])
     assert.ok(p.stats[attr] > 25, attr)
     assert.ok(maxima(p)[k] > 100, k)
   }

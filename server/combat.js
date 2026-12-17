@@ -140,9 +140,8 @@ export function weaponAttack(g, s, msg, pay) {
   }
   if (!lands(g, p, target, fx, mode, motion, t?.effect === 'snipe' ? 12 : t?.effect === 'beam' ? 8 : 0))
     return
-  train(p, mode)
-  train(p, 'tactics')
-  if (w.group === 'melee') train(p, 'anatomy')
+  if (w.group === 'melee') train(p, mode, 'tactics', 'anatomy')
+  else train(p, mode, 'tactics')
   const kind = t?.effect
   if (kind === 'freeze') g.elements.plan('ice', target)?.(p)
   if (kind === 'riposte') p.sp += 9
@@ -189,8 +188,6 @@ export function groupTargets(g, p, key) {
   )
 }
 export function groupSpell(g, p, key, group) {
-  train(p, 'spirit')
-  if (key === 'chorus') train(p, 'heal')
   for (const q of group) {
     if (key === 'chorus') {
       const amount = Math.min(

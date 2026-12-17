@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.17.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.18.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -33,7 +33,7 @@
 | Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |
 | Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
-| Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
+| Weltereignisse | Bis zu 20 Minuten. Stärkere Wellen mit Rüstungsdurchdringung, Gegenangriffen auf Fernkämpfer und Gruppenempfehlungen. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
 | Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
 | Freie Angriffe | Standardangriffe, 24 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
@@ -54,7 +54,7 @@
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
-| Charakterentwicklung | 45 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, langsameres Lernen auf hohen Rängen, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
+| Charakterentwicklung | 45 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
@@ -72,10 +72,10 @@
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und zweite Bossphase | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, Möbel, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 51 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
-| Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Reitanimation, Galopp, automatisches Absteigen | 7, H, K, V |
+| Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
-| Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
+| Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
 | Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
@@ -113,6 +113,7 @@
 
 ## Offen
 
+- [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
 - [ ] Touchbedienung mit vollem Team, Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
@@ -132,6 +133,9 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.18.0** hat 171 automatisierte Tests bestanden. Darunter sind die vollständigen Trainingskurven, die einmalige Umrechnung mit Restfortschritt und offener Todeswahl, alle 19 Begrüßungen, Gegenangriffe, Reitanimationen und Sammelsperren. In einer kontrollierten ersten Orkwelle unterlag eine einzelne Figur auf Schwertkampfrang 28. Drei gleich ausgerüstete Figuren gewannen im selben Nahkampfszenario mit Standardangriffen.
+- Chromium und WebKit mit simuliertem Touch prüften die Begrüßung am Marktplatz, Zehntel und Übungszähler, den Pferdewechsel zwischen Stall und Sattel, die Werkzeugtaste, die Ich-Ansicht und die Hochformatdarstellung. Auf- und Absteigen per Mausklick und V waren ebenfalls Teil des Tests. Ein Test auf einem echten iPad steht noch aus.
 
 - **0.17.1** hat 157 automatisierte Tests bestanden. Geprüft sind Werkzeugwahl, Kampfwechsel, Ausdauer, Fangfenster, verfrühtes und verspätetes Einholen, Unterbrechungen, Fertigkeitsränge, Verwechslungen, gleichzeitiges Sammeln, Auftragsfortschritt und die Ernte aller zehn Kräuterarten.
 - In Chromium und WebKit mit simuliertem Touch wurden die große Taste am Baum und am Erz, der Wechsel bei Kampfbeginn und nach Kampfende, eine absichtlich fehlgeschlagene Kräuterernte sowie der Fang am Steg geprüft. WebKit prüfte zusätzlich die Angel auf Augenhöhe und einen frühen Tipp. Ein echtes iPad steht noch aus.
@@ -189,6 +193,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.18.0** führt die neue Lernkurve mit Übernahme der bestehenden Figuren, härtere Weltereignisse, persönliche Zurufe und animiertes Auf- und Absteigen per Pferdetaste ein.
 - **0.17.1** vom 17. Dezember 2026 verbessert die Werkzeugwahl der großen Aktionstaste. Angeln erfordert einen rechtzeitig eingeholten Biss. Beim Pflücken entscheidet Kräuterkunde über Verwechslungen und Ertrag.
 - **0.17.0** vom 17. Dezember 2026 führt Karma, Patrouillen, Haft und zwei Tarnzauber ein. Pro Wischbewegung wird nur eine Kameraachse bewegt. Zwei Finger auf der freien Spielfläche ändern ausschließlich den Zoom.
 - **0.16.1** vom 17. Dezember 2026 ergänzt das beschriftete Touchmenü, direkte Spieleraktionen und Einladung mit Antwort im Spielfeld. Hinweise für Touch nennen die Aktionen und Menüs.

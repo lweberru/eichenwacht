@@ -1,7 +1,7 @@
 import { elixirs } from './arcana.js'
 import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
 import { costText, wears, thresholdWear, weaponKey } from './combat.js'
-import { weapons, rank, styles } from './progression.js'
+import { weapons, styles, decimal, skillValue } from './progression.js'
 import { skills, names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
@@ -145,9 +145,9 @@ export function stables(p, button) {
     '<h3>Reittiere · ' +
     p.steeds.length +
     ' / 3</h3><p>Tierzähmung ' +
-    rank(p, 'tame') +
+    decimal(skillValue(p, 'tame')) +
     ' · Reiten ' +
-    rank(p, 'ride') +
+    decimal(skillValue(p, 'ride')) +
     '<span class="key-hint"> · V zum Auf- und Absteigen</span>. Pferde haben eigene Plätze. Du brauchst kein Haus.</p>'
   for (const [k, v] of Object.entries(mounts)) {
     const owned = p.steeds.includes(k),
@@ -177,12 +177,19 @@ export function stables(p, button) {
           ' · Reiten ' +
           v.ride) +
       '</small></div>' +
-      (owned ? button(p.mount === k ? 'Absteigen' : 'Aufsteigen', 'ride', k, !!limit) : '') +
+      (owned
+        ? button(
+            p.mount === k ? 'Absteigen' : 'Aufsteigen',
+            'ride',
+            k,
+            !!limit || (!!p.mount && p.mount !== k),
+          )
+        : '') +
       '</div>'
   }
   return (
     html +
-    '<p>Finde Pferde mit Fährtenlesen und zähme sie mit 7. Ab 60 m im Sattel steigt Reiten. An Flüssen und beim Betreten eines Dungeons steigst du ab.</p>' +
+    '<p>Finde Pferde mit Fährtenlesen und zähme sie mit 7. Je 60 m im Sattel übst du Reiten. Nutze die Pferdetaste zum Auf- und Absteigen. Zum Sammeln und Wechseln des Pferdes musst du absteigen. An Flüssen und beim Betreten eines Dungeons steigst du ab.</p>' +
     button('Spuren suchen', 'skill', 'track')
   )
 }

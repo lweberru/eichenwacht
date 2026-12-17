@@ -541,7 +541,7 @@ test('Every weapon and maneuver swings into empty space at full cost without pra
       p.skills[mode] = 40
       a.op('weapon', { item: mode })
       const t = techniques[mode][special],
-        before = structuredClone(p.skills)
+        before = structuredClone([p.skills, p.practice, p.training])
       a.op('act', { key: 1, special, heading: Math.PI / 2 })
       const ranged = ['archery', 'crossbow'].includes(mode)
       const shots = a.messages.filter(
@@ -559,7 +559,7 @@ test('Every weapon and maneuver swings into empty space at full cost without pra
       else assert.equal(a.s.next, g.now + armament(p, g.now).delay)
       if (t) assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
       if (t?.effect === 'guard') assert.equal(p.brace, g.now + 4000)
-      assert.deepEqual(p.skills, before)
+      assert.deepEqual([p.skills, p.practice, p.training], before)
     }
 })
 test('Each offensive spell flies without a target, pays once, recharges and awards no idle practice', () => {
@@ -569,7 +569,7 @@ test('Each offensive spell flies without a target, pays once, recharges and awar
     Object.assign(p, { book: [key], x: 0, z: -25, a: 0 })
     p.skills.magic = 80
     Object.assign(p.bag, spell.cost)
-    const before = structuredClone(p.skills)
+    const before = structuredClone([p.skills, p.practice, p.training])
     p.weapon = 'magic'
     a.op('cast', { spell: key })
     const fx = a.messages.find((m) => m.fx === key)
@@ -580,7 +580,7 @@ test('Each offensive spell flies without a target, pays once, recharges and awar
     assert.equal(p.mp, 100 - spell.mana)
     for (const k in spell.cost) assert.ok(!p.bag[k])
     assert.equal(p.cooldowns[key], g.now + recoverySeconds[key] * 1000)
-    assert.deepEqual(p.skills, before)
+    assert.deepEqual([p.skills, p.practice, p.training], before)
     a.op('cast', { spell: key }, 1150)
     assert.equal(a.messages.filter((m) => m.fx === key).length, 1)
   }
@@ -602,7 +602,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
       key === 'mace'
         ? a.op('act', { key: 1, special: 1, heading: Math.PI }, 40000)
         : a.op('cast', { spell: key, heading: Math.PI }, 40000)
-    const before = structuredClone(p.skills)
+    const before = structuredClone([p.skills, p.practice, p.training])
     const chance = accuracy(p, key === 'mace' ? 'mace' : 'magic')
     g.attackRoll = () => 0.89
     perform()
@@ -611,7 +611,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     assert.equal(p.hp, 60)
     assert.ok(!wolf.slow)
     assert.ok(a.messages.some((m) => m.fx && m.value === 0))
-    assert.deepEqual(p.skills, before)
+    assert.deepEqual([p.skills, p.practice, p.training], before)
     assert.ok(key === 'mace' ? p.sp < 100 : p.mp < 100)
     p.stats.dex = 100
     assert.ok(accuracy(p, key === 'mace' ? 'mace' : 'magic') > chance)

@@ -260,7 +260,8 @@ test('Training takes more practice at high ranks, neglect affects only untrained
   const { g, a } = setup()
   const p = a.p
   train(p, 'wood')
-  assert.equal(p.skills.wood, 1)
+  assert.equal(p.practice.wood, 1)
+  p.practice.wood = 0
   p.skills.wood = 80
   p.skills.ore = 80
   ageSkills(g, p, 479 * 60)
@@ -287,7 +288,7 @@ test('Rest needs a live nearby fire outside town, bad weather impedes ignition a
   }
   g.rules.weather = 'storm'
   camp(g, a, pay, () => 0.5)
-  assert.equal(p.skills.firemaking, 1)
+  assert.equal(p.practice.firemaking, 1)
   assert.ok(!p.fire)
   g.rules.weather = 'sun'
   camp(g, a, pay, () => 0.5)

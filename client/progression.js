@@ -106,7 +106,7 @@ export const groups = {
     map: [
       'Kartografie',
       'int',
-      'Neue Gebiete zu Fuß vermessen. Deckt mehr von der Karte auf und findet weiter entfernte Truhen.',
+      'Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Deckt mehr auf und findet weiter entfernte Truhen.',
       'Vermessen',
     ],
   },
@@ -174,28 +174,57 @@ export function initialize(p) {
   }
   p.weapon ??= 'blade'
 }
-export const exercises = (n) => 1 + Math.floor(n / 10) + Math.floor((n / 40) ** 2)
-export function train(p, k) {
-  const stat = catalog[k][1]
+// A geometric cost per rank gives logarithmic growth in total practice.
+// Keep integer counters in the save. Only completed ranks unlock equipment and spells.
+// Round cumulative costs instead of individual steps so the full climb is
+// exactly 100,000 attempts. Both curves leave 5,500 for the final rank.
+export const mastery = 100000
+function curve(start, rate) {
+  const thresholds = Array.from({ length: 101 }, (_, n) =>
+    Math.round(
+      (mastery * Math.expm1((rate * Math.max(0, n - start)) / (100 - start))) / Math.expm1(rate),
+    ),
+  )
+  return (n) => (n >= 100 ? 0 : thresholds[n + 1] - thresholds[n])
+}
+export const exercises = curve(0, 5.6363)
+export const statExercises = curve(25, 4.1758)
+export const agilitySkills = ['focus', 'swim', 'track', 'stealth', 'fencing']
+const partial = (n, count, cost) => (n >= 100 ? 100 : n + Math.floor((10 * (count || 0)) / cost(n)) / 10)
+export const skillValue = (p, k) => partial(rank(p, k), p.practice?.[k], exercises)
+export const statValue = (p, k) => partial(p.stats[k], p.training[k], statExercises)
+export const decimal = (n) => n.toFixed(1).replace('.', ',')
+
+// Losing a whole rank preserves the fraction already earned towards the next one.
+export function loseRanks(p, k, loss) {
+  const n = rank(p, k),
+    next = Math.max(0, n - loss)
+  if (p.practice?.[k])
+    p.practice[k] = n >= 100 ? 0 : Math.floor((p.practice[k] * exercises(next)) / exercises(n))
+  p.skills[k] = next
+}
+
+function advance(values, counts, key, cost) {
+  const n = values[key] || 0
+  if (n >= 100) return
+  const count = (counts[key] || 0) + 1
+  if (count >= cost(n)) {
+    values[key] = n + 1
+    counts[key] = 0
+  } else counts[key] = count
+}
+
+export function train(p, ...keys) {
   p.practice ??= {}
   p.idle ??= {}
-  p.idle[k] = 0
-  const n = rank(p, k)
-  if (n < 100) {
-    const count = (p.practice[k] || 0) + 1
-    const improved = count >= exercises(n)
-    p.practice[k] = improved ? 0 : count
-    if (improved) p.skills[k] = n + 1
+  const stats = new Set()
+  for (const k of keys) {
+    p.idle[k] = 0
+    advance(p.skills, p.practice, k, exercises)
+    stats.add(catalog[k][1])
+    if (agilitySkills.includes(k)) stats.add('agi')
   }
-  advance(p, stat)
-  if (agilitySkills.includes(k)) advance(p, 'agi')
-}
-export const agilitySkills = ['focus', 'swim', 'track', 'stealth', 'fencing']
-function advance(p, stat) {
-  if (++p.training[stat] >= 10) {
-    p.training[stat] = 0
-    p.stats[stat] = Math.min(100, p.stats[stat] + 1)
-  }
+  for (const stat of stats) advance(p.stats, p.training, stat, statExercises)
 }
 export const herbChance = (level) => Math.min(100, 60 + Math.floor(level / 2))
 export const strokes = (level) => Math.max(2, 5 - Math.floor(level / 25))

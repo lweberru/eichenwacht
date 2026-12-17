@@ -2,10 +2,10 @@ import { changeKarma } from './karma.js'
 import { orders, objective, assaultPack, attackObjective } from './assaults.js'
 import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
-import { events } from '../client/events.js'
+import { events, recommendedParty } from '../client/events.js'
 import { species } from '../client/depths.js'
 import { trails } from '../client/land.js'
-import { clear, nearby, dist, portals, towns, zone } from '../client/world.js'
+import { clear, nearby, dist, portals, towns, zone, safe } from '../client/world.js'
 
 const seconds = (low, high) => 1000 * (low + Math.floor(Math.random() * (high - low + 1)))
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
@@ -46,6 +46,16 @@ function road(game, combat) {
   }
 }
 
+// These are organized raids. Ordinary spawns and the peaceful star hunt keep their rules.
+function prepareRaider(m, wave) {
+  const base = species[m.type]
+  const max = Math.round(Math.max(150, 3.4 * base.hp) * (1 + 0.25 * (wave - 1)))
+  const strike = Math.round(Math.max(13, 1.5 * base.dmg + 2) * (1 + 0.12 * (wave - 1)))
+  // A pre-update wave keeps its casualties, positions and relative injuries.
+  const hp = m.max ? Math.ceil((Math.max(0, m.hp) * max) / m.max) : max
+  return Object.assign(m, { max, hp, strike })
+}
+
 export class WorldEvents {
   constructor(game) {
     this.game = game
@@ -53,7 +63,10 @@ export class WorldEvents {
     const e = this.data.active
     if (e) {
       if (e.expires <= game.now) this.finish('expired')
-      else game.mobs.push(...e.members)
+      else {
+        for (const m of e.members) if (m.strike == null) prepareRaider(m, e.wave || 1)
+        game.mobs.push(...e.members)
+      }
     }
   }
 
@@ -111,7 +124,11 @@ export class WorldEvents {
       stopped: 'Die Weltverwaltung hat das Ereignis beendet.',
     }[phase]
     const area = zone(e.lanes ? e : this.targets(e)[0] || e)
-    send({ worldMessage: { phase, kind: e.kind, area, message } })
+    const advice =
+      info.pack && (phase === 'start' || phase === 'join')
+        ? ' Empfohlen sind ' + recommendedParty(e.kind) + ' Abenteurer.'
+        : ''
+    send({ worldMessage: { phase, kind: e.kind, area, message: message + advice } })
   }
   start(kind) {
     const game = this.game
@@ -175,8 +192,7 @@ export class WorldEvents {
           return { type, slot, ...e.route[e.index + slot] }
         })
     e.members = units.map((unit) => {
-      const hp = Math.round(species[unit.type].hp * (1 + 0.18 * (e.wave - 1)))
-      return { id: randomUUID(), eventId: e.id, hp, max: hp, a: 0, ...unit, track: [] }
+      return prepareRaider({ id: randomUUID(), eventId: e.id, a: 0, ...unit, track: [] }, e.wave)
     })
     e.total = e.members.length
     game.mobs.push(...e.members)
@@ -222,6 +238,22 @@ export class WorldEvents {
     const e = this.data.active
     if (!e || o.eventId !== e.id) return
     this.credit(p)
+    // A group can counter distant shots without abandoning its mission. The warning
+    // stays at the old impact point. Killing the source or dodging cancels the hit.
+    const g = this.game
+    if (o.hp > 0 && dist(p, o) > 12 && dist(p, o) <= 30 && !safe(p) && !(e.volleyAt > g.now)) {
+      e.volleyAt = g.now + 5000
+      g.hazards.zones.push({
+        x: p.x,
+        z: p.z,
+        r: 2.6,
+        tech: 'shock',
+        source: o.id,
+        delay: 1550,
+        until: g.now + 1550,
+        damage: Math.max(24, o.strike),
+      })
+    }
     this.check(e)
   }
   check(e) {
@@ -307,7 +339,7 @@ export class WorldEvents {
     if (m.track.length >= 160) m.returning = true
     const e = this.data.active
     if (!e || m.eventId !== e.id) return false
-    const limit = e.tactic === 'sturm' ? 6 : e.tactic === 'zange' && m.slot % 2 ? 9 : 16
+    const limit = e.route ? 27 : e.tactic === 'sturm' ? 6 : e.tactic === 'zange' && m.slot % 2 ? 9 : 16
     return !m.returning && dist(q, this.post(m)) <= limit
   }
   blocks(h) {

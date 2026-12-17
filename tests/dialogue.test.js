@@ -216,3 +216,63 @@ test('The action stays on the resident when a fox wanders closer, unless the fox
   assert.equal(nearbyAction([fox, traders[0].market], player, null), traders[0].market)
   assert.equal(nearbyAction([], player, null), undefined)
 })
+
+test('All nineteen people greet privately on approach, including the actual stalls and the royal court', () => {
+  for (const resident of residents) {
+    let requests = 0
+    const { g, p, s, out } = fixture(() => requests++)
+    const others = []
+    g.create('guest', 'Gast')
+    g.login('guest', (m) => others.push(m))
+    if (resident.court) p.room = palace
+    const place = g.quests.people.find((n) => n.id === resident.id) || resident
+    Object.assign(p, { x: place.x, z: place.z + 0.5 })
+    const greet = () => g.dialogue.greet(s)
+    greet()
+    const first = out.at(-1)
+    assert.equal(first.greet, resident.id)
+    assert.equal(first.words, lore[resident.id].call)
+    assert.ok(!others.some((m) => m.greet))
+    g.now += 100000
+    greet()
+    assert.equal(out.filter((m) => m.greet).length, 1)
+    p.z += 14
+    greet()
+    p.z -= 14
+    greet()
+    assert.equal(out.filter((m) => m.greet === resident.id).length, 2)
+    assert.ok(!g.db.dialogues && !p.quests && requests === 0)
+  }
+})
+
+test('Greetings respect visibility, combat, active conversations, reward status and independent cooldowns', () => {
+  const { g, p, s, out } = fixture()
+  const greet = () => g.dialogue.greet(s)
+  const mira = g.quests.people.find((n) => n.id === 'mira')
+  Object.assign(p, { x: mira.x, z: mira.z })
+  for (const key of ['invisibleUntil', 'hidden', 'watchUntil']) {
+    p[key] = g.now + 3000
+    greet()
+    delete p[key]
+  }
+  s.pendingTalk = { npc: 'mira' }
+  greet()
+  delete s.pendingTalk
+  assert.ok(!out.some((m) => m.greet))
+  p.quests = [{ npc: 'mira', item: 'wood', count: 4, done: 4 }]
+  p.bag.wood = 4
+  g.tick(0.05, g.now + 900)
+  for (let i = 0; i < 5; i++) g.tick(0.05, g.now + 50)
+  assert.match(out.find((m) => m.greet)?.words, /Belohnung/)
+  const move = (x, z) => {
+    Object.assign(p, { x, z })
+    greet()
+  }
+  move(-4.3, 1.3)
+  move(40, 40)
+  g.now += 10000
+  move(mira.x, mira.z)
+  assert.equal(out.filter((m) => m.greet).length, 1)
+  move(-4.3, 1.3)
+  assert.equal(out.at(-1).greet, 'alrik')
+})

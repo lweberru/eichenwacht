@@ -176,9 +176,13 @@ Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähl
 
 ## Fertigkeiten und Rangliste
 
-Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Die ersten zehn Ränge kosten je eine Übung. Auf Rang 20 brauchst du drei Übungen, auf Rang 80 dreizehn. Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
+Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Jede Fertigkeit wächst von **0,0 bis 100,0**, jeder Grundwert von **25,0 bis 100,0**. Der gesamte Weg kostet pro Wert **100.000 Übungen** ohne Verluste. Von 0 auf 1 brauchst du 21 Übungen, von 50 auf 51 schon 348 und von 99 auf 100 genau 5.500. Die Anzeige nennt auch die Übungen zwischen zwei Zehnteln. Für Ausrüstung, Zauber und Boni zählt der volle Rang. Ein Nahkampftreffer übt Waffe, Taktik und Anatomie. Für denselben Grundwert zählt er einmal. [Übungen pro Rang](HANDBUCH.md#übungen-pro-rang)
 
-**F2**, **Team → Rangliste** oder **Porträt → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch zwölf. Aktive Waffe, Rüstung und Schild bringen je 15, 30, 45, 60 oder 75 Punkte nach Qualität. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+**Umstellung auf 0.18.0**. Der Server rekonstruiert aus den bisherigen Rängen und Restzählern die bis dahin belegbaren Übungen. Für ältere Figuren zählt jede davon einmalig doppelt. Aus einer Fertigkeit auf 100 wird so 28,5. Zusätzliche Übungen nach Erreichen des alten Maximums lassen sich bei Fertigkeiten nicht rekonstruieren. Jede Figur wird einmal umgestellt, auch wenn sie gerade schläft oder auf die Wiederbelebung wartet. Inventar, Stall, Zauberbuch, Aufträge, Erkundung und Karma bleiben erhalten. Manche Gegenstände, Pferde und Sprüche erfordern wieder Training. Leben, Ausdauer und Mana werden nur auf das neue Maximum begrenzt. Vor dem Update den Spielstand privat sichern und zum Zurückwechseln die alte Sicherung mit dem passenden Server verwenden.
+
+Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
+
+**F2**, **Team → Rangliste** oder **Porträt → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Aktive Waffe, Rüstung und Schild bringen je 15, 30, 45, 60 oder 75 Punkte nach Qualität. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
 
 ## Karma und Stadtwachen
 
@@ -297,7 +301,7 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran und drücke **7**. Unter **H → Reittiere** kannst du ein Pferd auswählen und anschließend mit **V** auf- und absteigen. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran und drücke **7**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
 | Pferd | Gebiet | Tierzähmung | Reiten | Futter |
 | --- | --- | --- | --- | --- |
@@ -323,7 +327,9 @@ Die Palisaden sind am südlichen Tor offen. Halte zwischen Haupthütte und Wacht
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
 
-Ein Weltereignis dauert höchstens **20 Minuten**. Nach jeder besiegten Welle habt ihr 90 Sekunden Zeit zum Verschnaufen. Die zweite Welle hat 18 % mehr Lebenspunkte, die dritte 36 % mehr als die erste.
+Ein Weltereignis dauert höchstens **20 Minuten**. Nach jeder besiegten Welle habt ihr 90 Sekunden Zeit zum Verschnaufen. Für Straßenpatrouillen empfehlen wir drei Personen, für Hof und Hain drei bis fünf und für den Drachenüberfall vier bis fünf. Ein Solo-Versuch bleibt möglich. Beim Sternenregen gibt es keinen Kampf.
+
+Die Angreifer haben in der ersten Welle das 3,4-Fache der üblichen Lebenspunkte ihrer Art, mindestens 150. Die zweite Welle hat 25 % mehr Leben und 12 % mehr Angriffsschaden als die erste. In der dritten Welle sind es 50 % und 24 %. Auch gegen starke Rüstung kommt mindestens 35 % des normalen Angriffsschadens nach Schutzzaubern durch. Straßenpatrouillen verfolgen euch bis 27 m von ihrer Position auf dem Weg. Nach 18 Sekunden ohne Treffer erholen sich Gegner ohne Ziel. Trefft ihr aus mehr als 12 m Entfernung, kann die Gruppe alle fünf Sekunden einen markierten Gegenangriff auslösen. Verlasst den Kreis innerhalb von 1,55 Sekunden oder besiegt den Angreifer.
 
 - **Sturm auf den Sonnenhof** beginnt nordöstlich von Goldhain bei **X −78 / Z 178**. Ihr habt eine Minute Vorlauf. Verteidigt die Scheune gegen vier, fünf und sechs Angreifer. Mit **E** an der Scheune repariert ihr für zwei Holz zehn Prozentpunkte Schaden. Fällt der Schutz auf null, rauben die Orks die Ernte.
 - **Brandstifter im Hain** bedrohen sechs Bäume in einem wechselnden Waldstück. Die erste von drei Wellen startet nach einer Minute. Das Zeichen **♨** markiert den Brand auf erkundetem Gelände. Löscht mit **E** oder Frost. Erst wenn die Gegner besiegt und alle Brände erloschen sind, geht es weiter. Verbrennen drei Bäume, verliert ihr den Hain.
@@ -366,6 +372,8 @@ Alle vier geschwommenen Meter trainierst du **Schwimmen** unter **K → Wildnis 
 ![Schwimmen bei Lichtfurt](docs/Schwimmen.jpg)
 
 ## Gespräche am Stadtplatz und am Markt
+
+Die 19 Gesprächspartner begrüßen dich von sich aus, sobald du bis auf 2,6 m herankommst, am Königshof bis auf 2,9 m. Sie erkennen frühere Begegnungen und weisen auf offene Aufträge oder abholbereite Belohnungen hin. Nur du siehst die Sprechblase und die Nachricht im Protokoll. Über **Porträt → Sprachausgabe → NPCs** kannst du sie auch hören. Für die kurzen, vorab geschriebenen Zurufe wird der KI-Dienst nicht aufgerufen. Das Gesprächsfenster bleibt geschlossen. Zwischen Zurufen liegen mindestens acht Sekunden. Dieselbe Person grüßt frühestens nach 90 Sekunden und erst, wenn du mehr als 4,5 m weg warst.
 
 In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
 

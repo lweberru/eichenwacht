@@ -473,3 +473,55 @@ main .action-grid button:is(:hover, :active) {
     bottom: 212px;
   }
 }
+
+#hud #saddle:not([hidden]) {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 132px;
+  background:
+    linear-gradient(to right, #976021 var(--seat, 0%), transparent var(--seat, 0%)),
+    linear-gradient(130deg, #45352a, #221c17);
+  color: #ffe8b7;
+  border: 1px solid #deb577;
+  border-radius: 10px;
+  box-shadow: var(--trim);
+  padding: 6px 9px;
+  touch-action: none;
+}
+#saddle svg {
+  width: 23px;
+  height: 23px;
+}
+#hud #saddle.mounted {
+  border-color: #ffe596;
+  color: #fff4c8;
+}
+#hud #saddle:disabled {
+  opacity: 0.85;
+}
+body:not(.touch) #touch-tools:has(#saddle:not([hidden])) {
+  display: block;
+  position: absolute;
+  bottom: 122px;
+  left: calc(50% + 176px);
+}
+body:not(.touch) #touch-tools > :not(#saddle) {
+  display: none;
+}
+@media (max-width: 900px) {
+  #hud #saddle:not([hidden]) {
+    min-width: 76px;
+    flex-direction: column;
+    gap: 0;
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+  body:not(.touch) #touch-tools:has(#saddle:not([hidden])) {
+    left: 15%;
+    bottom: 125px;
+  }
+}

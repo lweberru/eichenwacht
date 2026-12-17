@@ -518,6 +518,33 @@ main input[type='range'] {
 #journal b {
   color: #ffe8c8;
 }
+#labels .tag.greeting {
+  max-width: min(275px, 68vw);
+  width: max-content;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 8px 13px;
+  color: #fff1cf;
+  background: #18201df5;
+  border-color: #c3a363;
+  border-radius: 12px;
+  z-index: 2;
+}
+.tag.greeting::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  background: #18201d;
+  border: solid #c3a363;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
 .tag.patron {
   color: #ffe393;
   border-color: #b99156;

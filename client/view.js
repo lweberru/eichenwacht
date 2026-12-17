@@ -1,3 +1,4 @@
+import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
 import { framing } from './camera.js'
@@ -216,9 +217,9 @@ export function createView(canvas) {
     glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
   for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
   const shopkeepers = new Map()
-  for (const [i, { market: m, id }] of traders.entries()) {
+  for (const [i, { x, z, id }] of traders.entries()) {
     const n = hero('npc', i, undefined, id)
-    n.position.set(m.x, 0, m.z + 2.29)
+    n.position.set(x, 0, z)
     n.rotation.y = -0.83
     scene.add(n)
     shopkeepers.set(id, n)
@@ -556,7 +557,7 @@ export function createView(canvas) {
         props.delete(k)
       }
   }
-  function draw(state, p, t, dt, goal, hover, planning) {
+  function draw(state, p, t, dt, goal, hover, planning, clock = state.now) {
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
@@ -569,8 +570,8 @@ export function createView(canvas) {
       lit = burning(state.me, state.now)
     const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
     const standing = eyeLevel(state.me.look)
-    const eyeHeight =
-      (swimming(p, state.ice) ? 0.56 : standing + (state.me.mount ? 0.77 : 0)) + (bridge(p) ? 0.204 : 0)
+    const lift = state.saddle ? seatHeight(seatPhase(state.saddle, clock)) : state.me.mount ? 1 : 0
+    const eyeHeight = (swimming(p, state.ice) ? 0.56 : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
     frame = framing(axes, p, width, height, zoom, eyeHeight, range)
     const camera = frame.perspective ? lens : overview
     if (frame.perspective) {
@@ -676,7 +677,11 @@ export function createView(canvas) {
       const moving = current && t - current.began < current.ms / 1000
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
       if (moving) tool = current.work ? current.weapon : null
-      const remote = tool ? { ...entity, weapon: tool, weaponTier: 0, shieldTier: undefined } : entity
+      const remote = entity.saddle
+        ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, clock) }
+        : tool
+          ? { ...entity, weapon: tool, weaponTier: 0, shieldTier: undefined }
+          : entity
       if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
@@ -750,7 +755,7 @@ export function createView(canvas) {
           m.add(halo)
           colors.set(halo, halo.material)
         }
-        if (current && t - current.began < current.ms / 1000) m.motion = current
+        if (!remote.saddle && current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
         m.attire = attire
         m.weapon = remote.weapon
@@ -771,6 +776,7 @@ export function createView(canvas) {
         actors.set(o.id, m)
         scene.add(m)
       }
+      if (remote.saddle) m.motion = null
       m.visible = !(axes.eyes && remote.id === p.id)
       const prev = m.position.clone(),
         k = o === p ? 1 : 1 - Math.exp(-dt * 17)
@@ -797,6 +803,7 @@ export function createView(canvas) {
         m.stroke,
         m.walk,
         m.step,
+        remote.seat,
       )
     }
     for (const [k, m] of actors)
@@ -839,8 +846,11 @@ export function createView(canvas) {
     world,
     actors,
     magic,
+    actor(id) {
+      return shopkeepers.get(id) || actors.get(id)
+    },
     speak(id, length) {
-      const actor = shopkeepers.get(id) || actors.get(id)
+      const actor = this.actor(id)
       actor?.speak?.(performance.now() * 0.001, length)
     },
     zoom: (d) => {

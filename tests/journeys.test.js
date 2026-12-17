@@ -42,7 +42,7 @@ test('Players swim across a river, practise by distance and recover at rest with
   const { p, s, g, go, send, swim, tick } = setup()
   swim()
   assert.ok(p.x > river(0) + 2.32)
-  assert.equal(p.skills.swim, 1)
+  assert.equal(p.practice.swim, 1)
   assert.ok(p.sp < 100)
   assert.ok(p.swimMeters > 0 && p.swimMeters < 1)
   const before = p.swimMeters
@@ -56,7 +56,7 @@ test('Players swim across a river, practise by distance and recover at rest with
   for (let i = 0; i < 12; i++) tick()
   assert.ok(p.x > -41 && p.x < -40)
   assert.equal(p.sp, 0)
-  assert.equal(p.skills.focus, undefined)
+  assert.equal(p.practice?.focus, undefined)
   const stopped = p.swimMeters
   send({ op: 'move', dx: 0, dz: 0 })
   for (let i = 0; i < 20; i++) tick()

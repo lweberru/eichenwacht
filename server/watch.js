@@ -22,6 +22,7 @@ const stop = (s) =>
     dx: 0,
     dz: 0,
     run: false,
+    saddle: null,
     work: null,
     pet: null,
     pendingTalk: null,

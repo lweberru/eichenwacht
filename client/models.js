@@ -6,6 +6,7 @@ import { camps } from './frontier.js'
 import { herbs } from './arcana.js'
 import { outfits, skins, hairs } from './appearance.js'
 import { blueprints, layout } from './estate.js'
+import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { qualities } from './equipment.js'
 import { sentinel } from './foes.js'
@@ -1960,7 +1961,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       duration = Math.min(3.6, 0.8 + length * 0.027)
     }
   // Pivot at chest level. The water surface occludes the submerged part of the mesh.
-  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0, phase = t * 6) => {
+  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0, phase = t * 6, seat = 1) => {
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     if (root.motion) hit = 0
     if (hand && !bow) {
@@ -1973,8 +1974,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       flame.rotation.x = -0.19 * effort + 0.095 * sin(t * 7)
       flame.rotation.z = 0.1 * cos(t * 13)
     }
-    const saddle = rider?.animate(t, k, 0, 0, 0, effort, phase)
+    const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
+    const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase)
     if (rider) {
+      rider.position.set(1.05 * (1 - smoothStep(seat, 0.32, 0.83)), 0, -1.65 * approach)
+      body.position.x = 0
+      body.rotation.z = 0
       k = 0
       water = 0
     }
@@ -2063,6 +2068,32 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       parts[3].rotation.z += 0.24
     }
     pose(root.motion, t, water)
+    if (rider && seat < 1) {
+      // Keep the near foot by the stirrup while the far leg clears the cantle.
+      // Running the same pose backwards brings both boots back to the ground.
+      const shift = smoothStep(seat, 0.32, 0.83)
+      const reach = sin(PI * smoothStep(seat, 0.04, 0.98))
+      const swing = sin(PI * smoothStep(seat, 0.35, 0.95))
+      const step = sin(PI * smoothStep(seat, 0.06, 0.62))
+      body.position.y = body.position.y * seatHeight(seat) - 0.07 * step
+      body.position.z = -0.135 * shift + 0.12 * reach
+      body.rotation.z = -0.24 * reach
+      torso.rotation.x = 0.46 * reach
+      torso.rotation.y = 0.33 * reach
+      head.rotation.x += 0.12 * reach
+      for (const i of [0, 2]) {
+        const side = i === 0 ? -1 : 1
+        const rise = i === 0 ? step : swing
+        parts[i].position.x = side * (0.127 + 0.355 * shift)
+        parts[i].rotation.x = -0.055 - 0.815 * shift + (i === 0 ? -0.97 : 1.04) * rise
+        parts[i].rotation.z = side * (0.046 + 0.216 * shift + rise * (i === 0 ? 0.34 : 1.44))
+        knees[i / 2].rotation.x = 0.083 + 0.777 * shift + 0.78 * rise
+        const arm = parts[i + 1]
+        arm.rotation.x = -0.14 - 1.02 * reach - (side > 0 ? 0.61 * shift : 0)
+        arm.rotation.z = side * 0.1 + 0.37 * reach
+        arm.children[0].rotation.x -= 0.5 * reach
+      }
+    }
   }
   return root
 }

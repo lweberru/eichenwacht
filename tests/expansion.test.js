@@ -16,7 +16,7 @@ import {
   nearby,
   clear,
 } from '../client/world.js'
-import { train } from '../client/progression.js'
+import { train, statExercises } from '../client/progression.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { chartFor, indexAt, seen, visibility, darkness } from '../client/exploration.js'
 import { hero } from '../client/models.js'
@@ -172,6 +172,8 @@ test('The three herds are rare and persist through admin edits. Taming and ridin
     }
     const pace = travelSpeed(p, false, false, g.now)
     op('ride', { item: id })
+    assert.ok(!p.mount && s.saddle)
+    g.tick(0.05, s.saddle.until)
     assert.equal(p.mount, id)
     assert.ok(travelSpeed(p, false, false, g.now) > pace)
     assert.equal(g.snapshot(s).entities.find((q) => q.id === p.id).mount, id)
@@ -200,15 +202,15 @@ test('Successful practice raises tempo alongside the primary attribute and speed
   const { p, g } = setup()
   const pace = travelSpeed(p, false, false, g.now),
     d = armament(p, g.now)
-  for (let i = 0; i < 10; i++) train(p, 'focus')
+  for (let i = 0; i < statExercises(25); i++) train(p, 'focus')
   assert.equal(p.stats.agi, 26)
   assert.equal(p.stats.dex, 26)
   assert.ok(travelSpeed(p, false, false, g.now) > pace)
   assert.ok(armament(p, g.now).delay < d.delay)
   const quantity = craftingQuantity(p, recipes.potion)
-  for (let i = 0; i < 100; i++) train(p, 'alchemy')
+  for (let i = 0; i < 271; i++) train(p, 'alchemy')
   assert.ok(craftingQuantity(p, recipes.potion) > quantity)
-  assert.equal(p.stats.int, 35)
+  assert.equal(p.stats.int, 27)
 })
 test('Fog is private per character and plane, survives reconnect, respects dungeon walls and does not reveal travel routes', () => {
   const { g, p, s } = setup()

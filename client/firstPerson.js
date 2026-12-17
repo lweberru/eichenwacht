@@ -299,6 +299,15 @@ export function firstPerson(texture) {
         h.position.x += swim * 0.124 * sin(step)
         h.rotation.x += swim * 0.86
       }
+    if (look.seat !== undefined) {
+      const grip = sin(PI * look.seat)
+      l.position.y += 0.145 * grip
+      l.position.z -= 0.15 * grip
+      l.position.x += 0.13 * grip
+      l.rotation.z -= 0.45 * grip
+      r.position.y -= 0.27 * grip
+      r.rotation.x += 0.44 * grip
+    }
     const visible = swim < 0.35
     if (kit.weapon) kit.weapon.visible = visible && !(archery && spell && active > 0.16)
     if (kit.shield) kit.shield.visible = visible && !(spell && active > 0.16)

@@ -1,4 +1,6 @@
 // Shared by the simulation, map, administration and handbook.
+export const recommendedParty = (kind) =>
+  kind === 'dragons' ? '4–5' : events[kind].objective ? '3–5' : '3'
 export const events = {
   orcs: {
     title: 'Orkbande',

@@ -36,7 +36,15 @@ export const traders = [
   ['tamo', 'Tamo', 'Schiffsausrüster'],
   ['pera', 'Pera', 'Gewürzhändlerin'],
   ['vale', 'Vale', 'Pfandleiher'],
-].map(([id, name, job], i) => ({ id, name, job, city: towns[i].name, market: markets[i] }))
+].map(([id, name, job], i) => ({
+  id,
+  name,
+  job,
+  city: towns[i].name,
+  market: markets[i],
+  x: markets[i].x,
+  z: markets[i].z + 2.29,
+}))
 export const residents = [...patrons, ...traders, ...court]
 
 // Compare the distance to the edge of a trunk or vein, not its centre.

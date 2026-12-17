@@ -44,7 +44,9 @@ export function ability(game, s, k, pay) {
     )
     if (p.explored.includes(tile))
       return game.note(p, 'Bereits vermessen. Gehe in ein anderes 40-m-Gebiet.')
+    // A finite map must still allow training after every district has been surveyed.
     p.explored.push(tile)
+    if (p.explored.length > 32) p.explored = p.explored.slice(-32)
   } else if (k === 'hide') {
     if (safe(p) || now - (p.lastHit || 0) < 6000)
       return err('Nur in der Wildnis, 6 s nach dem letzten Treffer.')

@@ -3,6 +3,7 @@ export const history = `Die fünf Orte Eichenwachts lebten vom Fährbund. Unter 
 // Shared canon above, individual knowledge and voice below.
 export const lore = {
   aldren: {
+    call: 'Tritt vor. Was erzählt man sich draußen vor dem Tor?',
     greeting: 'Komm näher. Vom Thron aus hört man immer nur die halbe Wahrheit.',
     everyday:
       'Ich füttere im Morgengrauen die Dohlen. Eine von ihnen bringt mir Münzen aus dem Brunnen.',
@@ -14,6 +15,7 @@ export const lore = {
     question: 'Weshalb liegt der Klöppel in deiner Truhe?',
   },
   siva: {
+    call: 'Leise, bitte. Ich habe eben eine Spur im Register gefunden.',
     greeting: 'Leise. Das Pergament bricht an den Kanten.',
     everyday: 'Morgens nummeriere ich die Rückseiten der Blätter. Mein Vorgänger vergaß das häufig.',
     past: 'Ich wurde als Kind in Goldhain aufgenommen. Der Hofschreiber zog mich auf und lehrte mich die Bleischrift.',
@@ -24,6 +26,7 @@ export const lore = {
     question: 'Was liest du auf der Rückseite eines Blattes?',
   },
   ruen: {
+    call: 'Sei gegrüßt. Woher kommst du um diese Stunde?',
     greeting: 'Ich stehe hier, weil man von hier beide Türen sieht.',
     everyday: 'Abends flicke ich die Handschuhe der Wachleute. Der linke reißt zuerst.',
     past: 'Vor dem Dienst bei der Krone führte ich im Nebel Frachtkähne durch die Fahrrinne von Dornhafen.',
@@ -35,6 +38,7 @@ export const lore = {
   },
 
   alrik: {
+    call: 'Ah, ein neugieriger Blick. Soll ich dir einen Spruch zeigen?',
     greeting: 'Zeig mir die leere Seite. Gerade dort steht meistens das Wichtigste.',
     everyday:
       'Morgens lasse ich einen Tropfen Tinte im Brunnenwasser tanzen. Die Kinder raten, was daraus wird. Ich bin selbst jedes Mal gespannt.',
@@ -46,6 +50,7 @@ export const lore = {
     question: 'Warum braucht dein Siegel den Klang einer Glocke?',
   },
   mira: {
+    call: 'Grüß dich! Hörst du, wie mein Mühlrad stolpert?',
     everyday:
       'Wenn die Mühle stillsteht, backe ich gern kleine Brote in Vogelform. Meist verbrennen mir die Schnäbel. Mein Vater brach die dunklen Spitzen ab und behauptete, das sei das Beste daran.',
     greeting: 'Du hörst das Klopfen? Das Rad hinkt seit jener Nacht um einen Zahn.',
@@ -56,6 +61,7 @@ export const lore = {
     question: 'Warum hast du das Mühlrad angehalten?',
   },
   jorik: {
+    call: 'Halt, einen Augenblick! War der Weg zum Tor frei?',
     everyday:
       'Ich schnitze beim Wachwechsel Schachfiguren aus Holzresten. Mir fehlen noch zwei Pferde. Meine sehen alle aus wie alte Hunde, sagt Arvo.',
     greeting: 'Zwei Schläge. Und im Wachbuch steht nur einer. Was hast du gehört?',
@@ -67,6 +73,7 @@ export const lore = {
     question: 'Was fehlt im Wachbuch?',
   },
   nele: {
+    call: 'Willkommen am Feuer. Von hier sieht man jede Welle.',
     everyday:
       'Im Morgengrauen schwimme ich vor dem Frühstück. Meine Schwester und ich wetteten früher, wer zuerst die Füße ins kalte Wasser setzt. Heute zähle ich leise für uns beide an.',
     greeting: 'Stell dich auf die windabgewandte Seite. Dann kannst du den Docht riechen.',
@@ -78,6 +85,7 @@ export const lore = {
     question: 'Was geschah, als das Licht ausging?',
   },
   ida: {
+    call: 'Komm näher. Erkennst du das Kraut am Duft?',
     everyday:
       'Meine liebste Pflanze ist die Brennnessel. Eine kleine Schale Suppe davon wärmt besser als mein ganzer Ofen. Lene hält das für eine persönliche Beleidigung ihrer Kochkunst.',
     greeting: 'Halt das Blatt schräg ins Licht. Siehst du die Adern unter der Tinte?',
@@ -89,6 +97,7 @@ export const lore = {
     question: 'Wem galt deine unsichtbare Tinte?',
   },
   brann: {
+    call: 'Na, klemmt ein Schloss? Zeig mir mal den Schlüssel.',
     everyday:
       'Ich pfeife beim Feilen. Seit Kuno weg ist, fehlt mir die zweite Stimme. Selbst wenn er immer einen halben Ton zu hoch lag.',
     greeting: 'Ein Schloss kann nicht lügen. Wer es gebaut hat, schon.',
@@ -99,6 +108,7 @@ export const lore = {
     question: 'Wozu brauchtest du einen zweiten Schlüssel?',
   },
   tilda: {
+    call: 'Hast du kurz Zeit? Mir fehlt ein Name im Register.',
     everyday:
       'Ich kann keine Vögel zeichnen. Meine sehen aus wie umgekippte Teekannen. Hanne erkennt trotzdem jeden einzelnen. Wir frühstücken zusammen, sobald der Markt aufmacht.',
     greeting: 'Im Register fehlen drei Fingerbreit Papier. Genau dort, wo die Namen stehen sollten.',
@@ -109,6 +119,7 @@ export const lore = {
     question: 'Warum zählst du Vögel im Register?',
   },
   arvo: {
+    call: 'Still, hör mal. Wie lange klingt sie nach?',
     everyday:
       'Ich tanze gern und schlecht. Jorik behauptet, ich höre jeden falschen Ton, nur den Takt nicht. Das Schlimme ist, er hat recht.',
     greeting: 'Warte, bis das Summen im Becher aufhört. Dann hörst du mich besser.',
@@ -119,6 +130,7 @@ export const lore = {
     question: 'Wieso antwortet der Berg auf deine Glocke?',
   },
   senn: {
+    call: 'Ahoi! Brauchst du eine Hand mit dem Tau?',
     everyday:
       'Ich koche eine Fischsuppe mit viel zu viel Pfeffer. Dafür setzt sich sogar Nele zu mir, wenn sie sonst kein Wort mit mir wechselt.',
     greeting: 'Kannst du einen Knoten mit einer Hand öffnen? Ich zeig dir meinen.',
@@ -129,6 +141,7 @@ export const lore = {
     question: 'Wer war unter dem Segeltuch?',
   },
   lene: {
+    call: 'Grüß dich! Vorsicht, die Bögen hier sind noch nass.',
     everyday:
       'Ich falte aus jedem verdorbenen Bogen ein kleines Schiff. Früher haben Kuno und ich sie um die Wette schwimmen lassen. Seins ist immer zuerst abgesoffen.',
     greeting: 'Sieh dir die Büttenkante an. Die erzählt dir, woher ein Brief kommt.',
@@ -139,6 +152,7 @@ export const lore = {
     question: 'Was bedeuten die zwei Ähren?',
   },
   kuno: {
+    call: 'Ein vertrautes Gesicht wäre mir jetzt lieb. Kommst du von weit her?',
     everyday:
       'Wenn ich Heimweh habe, laufe ich an einer Schmiede vorbei. Ich kann die Hämmer am Schlag unterscheiden. Brann holt zweimal aus, bevor er richtig zuschlägt.',
     greeting: 'Boten sollen laufen, nicht lesen. Das sagt sich leicht.',
@@ -149,6 +163,7 @@ export const lore = {
     question: 'Warum nahmst du den Umweg über den Hafen?',
   },
   hanne: {
+    call: 'Frisches Korn aus Lichtfurt! Komm ruhig näher.',
     everyday:
       'Während ich auf Kundschaft warte, spiele ich mit Tilda ein Ratespiel. Wer zuerst die Farbe des nächsten Umhangs errät, bekommt den dickeren Kanten Brot.',
     greeting: 'Zähl ruhig nach. Bei mir hat jeder Sack sein Gewicht.',
@@ -159,6 +174,7 @@ export const lore = {
     question: 'Was stimmte am Gewicht der Ladung nicht?',
   },
   oda: {
+    call: 'Grüß dich! Hast du auf dem Weg gutes Erz gefunden?',
     everyday:
       'Ich will einmal eine ganze Woche unter freiem Himmel schlafen. Seit dem Einsturz lasse ich sogar bei Schnee das Fenster offen.',
     greeting: 'Ein gutes Stück Erz verrät sich schon durch den Klang.',
@@ -169,6 +185,7 @@ export const lore = {
     question: 'Warum steht dein Zeichen auf dem Lampenöl?',
   },
   tamo: {
+    call: 'Ahoi! Was fehlt dir für die nächste Fahrt?',
     everyday:
       'Abends flicke ich Netze und denke mir Namen für Boote aus. Mein Favorit ist die Blinde Möwe. Nele findet das für ein Schiff eine furchtbare Idee.',
     greeting: 'Tauwerk, Segeltuch, Lampenöl. Heute fragst du wohl nach dem Öl?',
@@ -179,6 +196,7 @@ export const lore = {
     question: 'Wonach roch der Krug aus dem Leuchtturm?',
   },
   pera: {
+    call: 'Willkommen! Riechst du den Zimt von hier aus?',
     everyday:
       'Wenn es regnet, röste ich Kümmel in der Pfanne. Der Geruch erinnert mich an den winzigen Herd meiner Großmutter. Sie hatte für jedes Gewürz einen anderen Löffel.',
     greeting: 'Schließ die Augen. Welche Gewürze erkennst du?',
@@ -190,6 +208,7 @@ export const lore = {
     question: 'Was blieb an deiner Nadel hängen?',
   },
   vale: {
+    call: 'Nur herein. Was hast du mir heute mitgebracht?',
     everyday:
       'Mein wertvollster Besitz ist ein angeschlagener Tonbecher. Mein Sohn hat ihn gemacht. Für den gäbe ich jedes Pfand in meinem Laden her.',
     greeting: 'Ich kaufe Pfänder. Die Geschichten dahinter bekomme ich meistens umsonst.',

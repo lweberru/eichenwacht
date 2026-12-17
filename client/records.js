@@ -1,3 +1,4 @@
+import { decimal, skillValue } from './progression.js'
 import { karmaText } from './justice.js'
 import { activated } from './labyrinth.js'
 import { restProblem, campChance, atFire } from './survival.js'
@@ -53,7 +54,7 @@ export function leaderboard(rows, p) {
   return (
     '<div class="options"><strong>' +
     rows.length +
-    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch 12. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
+    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Ein Fertigkeitsrang bringt einen Punkt, ein Zehntel 0,1 Punkte. Jeder bekannte Spruch bringt 12 Punkte. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
     rows
       .map(
         (q) =>
@@ -70,13 +71,13 @@ export function leaderboard(rows, p) {
           '">' +
           karmaText(q.karma) +
           '</span><span>' +
-          q.ability +
+          decimal(q.ability) +
           '</span><span>' +
           q.gear +
           '</span><span>' +
           q.magic +
           '</span><strong>' +
-          q.total +
+          decimal(q.total) +
           '</strong></div>',
       )
       .join('') +
@@ -84,7 +85,14 @@ export function leaderboard(rows, p) {
   )
 }
 export function restKey({ me: p, weather, now }) {
-  return [town(p)?.name, restProblem(p, now), atFire(p, now), p.skills.firemaking, p.bag.wood, weather]
+  return [
+    town(p)?.name,
+    restProblem(p, now),
+    atFire(p, now),
+    skillValue(p, 'firemaking'),
+    p.bag.wood,
+    weather,
+  ]
 }
 export function restPanel({ me: p, weather, now }, button) {
   if (p.room)
@@ -103,7 +111,7 @@ export function restPanel({ me: p, weather, now }, button) {
   const nearby = atFire(p, now)
   return (
     '<h3>Lager · Feuermachen ' +
-    (p.skills.firemaking || 0) +
+    decimal(skillValue(p, 'firemaking')) +
     '</h3>' +
     '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden und verlernt ungenutzte Fertigkeiten.</p>' +
     (issue

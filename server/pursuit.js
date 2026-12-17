@@ -17,7 +17,7 @@ export function rally(g, m, p) {
     )
       continue
     if (!m.eventId && m.type !== ally.type) continue
-    if (dist(ally, m) < 8 && sight(m, ally)) {
+    if (dist(ally, m) < (m.eventId ? 14 : 8) && sight(m, ally)) {
       ally.warned = p.id
       ally.warnUntil = g.now + 4000
     }
@@ -33,7 +33,7 @@ export function chooseTarget(g, m, visible, valid) {
     const d = dist(q, m),
       current = q.id === m.target
     const warned = m.warnUntil > g.now && m.warned === q.id
-    if (!valid(q) || (!current && !warned && d >= (hunter ? 11 : 7.8))) continue
+    if (!valid(q) || (!current && !warned && d >= (m.eventId ? 12 : hunter ? 11 : 7.8))) continue
     if (m.eventId && !g.events.inRange(m, q)) continue
     const wound = 1 - q.hp / maxima(q).hp
     const healing = q.aidedAt > g.now - 6000

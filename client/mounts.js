@@ -50,3 +50,18 @@ export const ridingLimit = (p, v) =>
     : (p.skills.ride || 0) < v.ride
       ? 'Reiten ' + v.ride
       : ''
+
+export const saddleTime = 1200
+export function seatPhase(change, now) {
+  const remain = Math.max(0, Math.min(1, (change.until - now) / saddleTime))
+  return change.down ? remain : 1 - remain
+}
+export function smoothStep(t, from, to) {
+  const u = Math.max(0, Math.min(1, (t - from) / (to - from)))
+  return u * u * (3 - 2 * u)
+}
+export const seatHeight = (u) =>
+  smoothStep(u, 0.12, 0.68) + 0.21 * Math.sin(Math.PI * smoothStep(u, 0.33, 1))
+export function requiresFooting(o) {
+  return !o.burning && ['tree', 'herb', 'rock', 'fish', 'loot', 'cache'].includes(o.type)
+}

@@ -1,7 +1,10 @@
+import { invisible } from './karma.js'
+import { combatTime } from '../client/survival.js'
+import { sight } from '../client/depths.js'
 import { chapters } from '../client/crown.js'
 import { completion } from './model.js'
 import { history, lore } from './lore.js'
-import { residents, taskHint, readyForReward } from '../client/quests.js'
+import { residents, traders, taskHint, readyForReward } from '../client/quests.js'
 import { dist, weatherNames, names, spells } from '../client/world.js'
 import { events } from '../client/events.js'
 import { journeys, chapter, goalName } from '../client/journeys.js'
@@ -83,6 +86,7 @@ function prompt(game, n, p, turns, text) {
     'Die Hauptgeschichte Die achte Glocke beginnt bei König Aldren in Schloss Abendrot im Nordwesten von Goldhain bei -140 / 194. Am Tor Schloss betreten, dann den König ansprechen. Das Auftragsbuch J zeigt den aktuellen Schritt. Verrate keine späteren Wendungen, vergib keine Kapitel oder Belohnungen im Gespräch. Ein Weltboss erfordert mindestens zwei aktive Teammitglieder in 18 m Nähe. Drei Waffenangriffe je Waffe, Alrik lehrt Chor des Lebens ab Magie 18 und Sternenwall ab 28. Kleidung in Lichtfurt, Goldhain und Dornhafen.',
     'Im Kampf sind Lager und Schlaf bis zwölf Sekunden nach der letzten Gefahr gesperrt. Im Zauberbuch mit Gelände zielen. Feuer entzündet Bäume und schmilzt Eis. Frostlanze und Eissturm löschen Brände oder tragen 60 und 90 Sekunden über Wasser. „Feuer löschen“ kostet acht Ausdauer. Sonnenhof nordöstlich von Goldhain bei X −78 und Z 178. Zwei Holz reparieren die Scheune. Dort und im Hain jeweils drei Wellen abwehren. Drei verbrannte Bäume kosten den Hain.',
     'Hinweise auf Nachfrage. Aschengruft mit zwei Ebenen und Eisenschlund mit drei. Die Siegel jeder Ebene einzeln aktivieren, die Weltkarte zeigt Hinweise. Meide leuchtende Kreise. Für den Kronenschatz unten brauchst du alle dortigen Siegel, den Sieg über den Wächter und einen Dietrich. Im Dorf ist die Rast sicher. Draußen über das Porträt oder O ein Lagerfeuer für zwei Holz entzünden und schlafen, sonst bleibt die Figur angreifbar. Das Wetter beeinflusst Feuermachen. Für ein Team bis fünf Figuren unter Team eine Person in Sichtweite bis 18 m einladen. Am Touchscreen Figur oder Namen antippen und Ins Team einladen wählen. Rangliste unter Team. Du kannst im Team mit Heilung helfen. Holz und Erz brauchen je nach Übung zwei bis fünf Hiebe. Monsterbeute gelangt direkt ins Gepäck. Beim Tod fallen entweder die Gegenstände oder die drei höchsten Fertigkeiten verlieren je fünf Prozent. Spielerbeutel von Hand bergen. Teamgepäck über Team im Umkreis von drei Metern zurückgeben. Ungeübte Fertigkeiten verlieren je acht wache Stunden einen Rang.',
+    'Unter Fertigkeiten oder K sieht man Zehntel und die Übungen bis zum nächsten Rang. Je höher der Rang, desto langsamer lernt man. Für die Orkbande sind drei, für den Drachenüberfall vier bis fünf Reisende ratsam. Weiche markierten Gegenangriffen aus.',
     'Momentane Situation: ' + JSON.stringify(state),
     'Antworte in lebendigem, idiomatischem Deutsch. Bleib beim letzten Gedanken deines Gegenübers. Duze es. Reagiere auf das, was es dir anvertraut. Sei auch mal knapp, skeptisch oder neugierig. Wenn dich etwas ehrlich interessiert, frag nach.',
     'Erzähle höchstens ein neues Detail auf einmal. Lass den Fährbund und die Unglücksnacht ruhen, wenn es um etwas anderes geht. Bereits Gesagtes setzt du als bekannt voraus. Unterscheide eigene Erinnerungen von Gerüchten. Erfinde keine Taten der Reisenden, keine neuen Spielorte, Mechaniken oder Belohnungen. Weißt du etwas nicht, gib es zu.',
@@ -107,6 +111,60 @@ export class Dialogue {
     this.game = game
     this.reply = reply
     this.delays = new WeakMap()
+    this.visits = new WeakMap()
+    this.speakers = [...game.quests.people, ...traders, ...residents.filter((n) => n.court)]
+  }
+  // A greeting is local to the visitor. No model request, quest or chat turn is created.
+  greet(s) {
+    const { p } = s,
+      { now } = this.game
+    if (s.away || p.death || p.jail || (p.room && !p.room.royal)) return
+    let visit = this.visits.get(p)
+    if (!visit) {
+      visit = { inside: new Set(), again: new Map(), next: 0 }
+      this.visits.set(p, visit)
+    }
+    let speaker,
+      distance = Infinity
+    for (const n of this.speakers) {
+      const d = dist(p, n)
+      if (d > 4.5 || !!p.room?.royal !== !!n.court) {
+        visit.inside.delete(n.id)
+        continue
+      }
+      if (d < distance && d <= (n.court ? 2.9 : 2.6) && sight(p, n)) {
+        speaker = n
+        distance = d
+      }
+    }
+    if (
+      !speaker ||
+      s.pendingTalk ||
+      s.waiting ||
+      p.hidden > now ||
+      invisible(p, now) ||
+      combatTime(p, now)
+    )
+      return
+    const { id, name } = speaker
+    if (visit.inside.has(id)) return
+    visit.inside.add(id)
+    if (visit.next > now || visit.again.get(id) > now) return
+    visit.next = now + 8000
+    visit.again.set(id, now + 90000)
+    const q = p.quests?.find((q) => q.npc === id)
+    const known = p.lastOrder?.[id] || this.game.db.dialogues?.[p.id]?.[id]?.length
+    const words =
+      q && readyForReward(q, p.bag)
+        ? 'Da bist du ja, ' + p.name + '! Deine Belohnung liegt bereit.'
+        : q?.visit && !q.visited
+          ? 'Warst du schon dort? Auf deiner Karte findest du den Weg.'
+          : q
+            ? 'Wie kommst du mit meinem Auftrag voran, ' + p.name + '?'
+            : known
+              ? 'Schön, dich wiederzusehen, ' + p.name + '! Wie ist es dir ergangen?'
+              : lore[id].call
+    s.send({ greet: id, name, words })
   }
   async handle(s, m) {
     const { game } = this,

@@ -1,4 +1,5 @@
 import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
+import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
 import { prison } from './justice.js'
@@ -255,6 +256,11 @@ function connect() {
         if (player && m.tone === 'bad') player.x = player.z = 0
         focus = null
       }
+    } else if (m.greet && ready && ui.page !== 'dialogue' && ui.page !== 'quests') {
+      log(m.name + ' · ' + m.words, 'gold')
+      view.speak(m.greet, m.words.length)
+      speech.speak('npc', m.words, m.greet)
+      effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })
     } else if (m.chat) {
       if (m.id === state?.me.id) speech.speak('own', m.chat)
       log(m.name + ' · ' + m.chat, 'world')
@@ -626,6 +632,12 @@ canvas.onwheel = (e) => {
 $('#use').onclick = () => act(0)
 function walk(dt, now, arr) {
   const p = player
+  if (state.saddle) {
+    steer(0, 0)
+    p.x = state.me.x
+    p.z = state.me.z
+    return
+  }
   if (held && now - pressAt > 220) goal = view.world(pointer.x, pointer.y)
   const down = (a, b) => +(keys.has(a) || keys.has(b))
   let dx = down('d', 'arrowright') - down('a', 'arrowleft'),
@@ -715,8 +727,7 @@ function overlays(arr, now) {
     el.style.top = pt.y + 'px'
     setText(el.lastChild, text)
   }
-  for (const { market: o, name } of traders)
-    tag(o.id + 'shop', o.x, o.z + 2.29, 2.77, name + ' · Markt', '', 'market')
+  for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
     if (!o.id || dist(o, player) > 27) continue
     if (o.type === 'player')
@@ -856,9 +867,9 @@ function overlays(arr, now) {
   effects = effects.filter((o, i) => {
     let t = (now - o.t) * 0.001
     if (o.chat) {
-      const m = view.actors.get(o.to)
-      if (t > 4 || !m) return false
-      tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat)
+      const m = view.actor(o.to)
+      if (t > (o.greeting ? 5.5 : 4) || !m) return false
+      tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat, o.greeting ? 'greeting' : '')
       return true
     }
     if (
@@ -888,6 +899,7 @@ function updateAction(arr) {
   const work = state.work
   const nearby = arr.filter(
     (o) =>
+      !(state.me.mount && requiresFooting(o)) &&
       dist(o, player) < interactionRange(o) &&
       sight(player, o) &&
       ((o.type === 'player' && !o.away && !state.combat) || verbs[o.type]) &&
@@ -896,8 +908,10 @@ function updateAction(arr) {
   const handBack = nearby.find(
     (o) => o.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === o.id),
   )
-  const water = !state.me.room && !state.combat && fishing(player)
-  interactable = nearbyAction(nearby, player, handBack?.id || focus, water, work)
+  const water = !state.me.mount && !state.me.room && !state.combat && fishing(player)
+  interactable = state.saddle
+    ? undefined
+    : nearbyAction(nearby, player, handBack?.id || focus, water, work)
   const o = interactable
   let msg = o ? o.title || verbs[o.type] : ''
   let caption = ''
@@ -985,6 +999,7 @@ function frame(now) {
       goal,
       resource || arr.find((o) => o.id === (hover?.id || focus)),
       ui.page === 'home',
+      state.now + Math.min(100, Math.max(0, now - anchor)),
     )
     overlays(arr, now)
     sky(state)

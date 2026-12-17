@@ -2,7 +2,7 @@ import { accuracy, recoverySeconds, remaining } from './combat.js'
 import { fieldMagic } from './elements.js'
 import { spellKeys } from './shortcuts.js'
 import { herbs, master } from './arcana.js'
-import { rank } from './progression.js'
+import { rank, decimal, skillValue } from './progression.js'
 import { dist, names, spells } from './world.js'
 export const atMaster = (state) =>
   state.entities.some((o) => o.id === master && dist(state.me, o) <= 2.6)
@@ -26,7 +26,7 @@ export function spellBook(state, button, touch = false) {
     teacher = atMaster(state)
   let html =
     '<div class="loadout"><div class="options"><strong>Magie ' +
-    level +
+    decimal(skillValue(p, 'magic')) +
     ' / 100</strong><span>' +
     p.book.length +
     ' / ' +

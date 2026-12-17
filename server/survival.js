@@ -2,7 +2,7 @@ import { shownKarma } from './karma.js'
 import { atFire, restProblem, campChance } from '../client/survival.js'
 import { equipped } from '../client/equipment.js'
 import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
-import { train, catalog } from '../client/progression.js'
+import { train, catalog, loseRanks, skillValue } from '../client/progression.js'
 
 export function camp(g, s, pay, roll = Math.random) {
   const { p } = s
@@ -48,7 +48,8 @@ export function ranking(game) {
         (sum, k) => sum + 15 * ((equipped(user, k)?.tier ?? -1) + 1),
         0,
       )
-      const ability = Object.keys(catalog).reduce((sum, k) => sum + (p.skills[k] || 0), 0)
+      const ability =
+        Object.keys(catalog).reduce((sum, k) => sum + Math.round(10 * skillValue(p, k)), 0) / 10
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
       return {
         name: p.name,
@@ -57,7 +58,7 @@ export function ranking(game) {
         ability,
         gear,
         magic,
-        total: ability + gear + magic,
+        total: Math.round(10 * (ability + gear + magic)) / 10,
       }
     })
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'))
@@ -81,7 +82,7 @@ export function ageSkills(game, p, seconds) {
     p.idle[key] = elapsed % 480
     const loss = Math.min(n, Math.floor(elapsed / 480))
     if (loss) {
-      p.skills[key] -= loss
+      loseRanks(p, key, loss)
       game.note(p, skills[key] + ' · −' + loss + ' wegen fehlender Übung.')
     }
   }

@@ -1,9 +1,17 @@
 import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
-import { maxima } from '../client/progression.js'
+import { maxima, loseRanks } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
 import { label, zone } from '../client/world.js'
 import { elixirs } from '../client/arcana.js'
+
+export function deathLosses(p) {
+  return Object.entries(p.skills)
+    .filter(([, n]) => n > 0)
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .slice(0, 3)
+    .map(([key, n]) => ({ key, points: Math.ceil(n / 20) }))
+}
 
 export function fall(game, p, killer) {
   if (p.death) return
@@ -19,11 +27,7 @@ export function fall(game, p, killer) {
       p.bounty = 0
     } else killer.bounty += 30
   }
-  const losses = Object.entries(p.skills)
-    .filter(([, n]) => n > 0)
-    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
-    .slice(0, 3)
-    .map(([key, n]) => ({ key, points: Math.ceil(n / 20) }))
+  const losses = deathLosses(p)
   // Hold the original inventory in escrow while the player decides. Income from
   // sales and later event rewards must not become part of a previous death.
   p.death = { id: randomUUID(), x: p.x, z: p.z, place: zone(p), by, losses, bag: p.bag }
@@ -49,7 +53,16 @@ export function fall(game, p, killer) {
   const s = game.online.get(p.id)
   if (s?.away) game.online.delete(p.id)
   if (s)
-    Object.assign(s, { work: null, dx: 0, dz: 0, run: false, goal: null, pet: null, pendingTalk: null })
+    Object.assign(s, {
+      saddle: null,
+      work: null,
+      dx: 0,
+      dz: 0,
+      run: false,
+      goal: null,
+      pet: null,
+      pendingTalk: null,
+    })
   game.broadcast({ log: p.name + ' fiel im Kampf gegen ' + by + '.', tone: 'bad' })
 }
 
@@ -70,7 +83,7 @@ export function revive(game, s, { id, choice }) {
     })
     Object.assign(p, { weapon: 'blade', equipment: {} })
   } else {
-    for (const { key, points } of d.losses) p.skills[key] = Math.max(0, p.skills[key] - points)
+    for (const { key, points } of d.losses) loseRanks(p, key, points)
     for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
     reconcile(p)
   }

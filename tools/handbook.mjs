@@ -21,7 +21,7 @@ import { camps, frontier } from '../client/frontier.js'
 import { gear, qualities, required } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
-import { groups, attributes, agilitySkills } from '../client/progression.js'
+import { groups, attributes, agilitySkills, exercises, statExercises } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
 import { depths, floors, species } from '../client/depths.js'
 
@@ -49,7 +49,7 @@ out.push(
   '',
   'Unter **K** siehst du alle ' +
     Object.keys(skills).length +
-    ' Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
+    ' Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
   '- Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.',
   '- Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.',
@@ -60,8 +60,26 @@ out.push(
   'Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack (**I**). Aktive Fertigkeiten lassen sich direkt im Fenster **Fertigkeiten** (**K**) auslösen.',
   '',
 )
+const sumUntil = (cost, first, level) =>
+  Array.from({ length: level - first }, (_, i) => cost(first + i)).reduce((sum, n) => sum + n, 0)
+const number = (n) => n.toLocaleString('de-DE')
+table(
+  'Übungen pro Rang',
+  ['Rang', 'Fertigkeit ab 0', 'Bis zum nächsten Rang', 'Grundwert ab 25', 'Bis zum nächsten Grundwert'],
+  [0, 1, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 99, 100].map((level) => [
+    level,
+    number(sumUntil(exercises, 0, level)),
+    level === 100 ? '–' : number(exercises(level)),
+    level < 25 ? '–' : number(sumUntil(statExercises, 25, level)),
+    level < 25 || level === 100 ? '–' : number(statExercises(level)),
+  ]),
+)
 out.push(
   '## Gemeinsam unterwegs',
+  '',
+  'Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen im Porträt, um sie auch zu hören. Zum Antworten sprich die Figur an.',
+  '',
+  'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
   '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.',
   '',
@@ -384,7 +402,7 @@ table(
   Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
 )
 out.push(
-  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
+  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Rechnet auf der Straße mit drei, am Hof und im Hain mit drei bis fünf und gegen Drachen mit vier bis fünf Abenteurern. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
   '',
 )
 table(
