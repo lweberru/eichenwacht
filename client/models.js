@@ -870,7 +870,7 @@ export function hero(variant = 'hero', tint = 0) {
     body = new T.Group()
   root.add(body)
   const npc = variant === 'npc',
-    accent = npc ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
+    accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
   const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
   const parts = []

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.3.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.4.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -27,6 +27,9 @@
 | Handwerk und Wirtschaft | 13 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau | C, H, E |
 | Tiere | Drei zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
+| Aufträge | Mira, Jorik, Nele, Ida und Brann bewegen sich in fünf Städten. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
+| KI | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
+| STACKIT | OpenTofu verwaltet VM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
 | Speicherung | Automatisches Speichern alle fünf Sekunden, Speicherung beim Serverstopp, manuelle Sicherung und Übernahme früherer Spielstände | Datenordner |
 
 ## Teilweise umgesetzt und bekannte Grenzen
@@ -34,13 +37,15 @@
 | Bereich | Grenze |
 | --- | --- |
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
-| Internetbetrieb | HTTPS/WSS mit eigenem Zertifikat ist möglich. Der bisherige Spielzugang auf Port 8080 verwendet HTTP. Kein automatischer Zertifikatsdienst. Der laufende Dienst ist temporär eingerichtet. |
+| Internetbetrieb | HTTPS/WSS mit eigenem Zertifikat ist möglich. Beide Spielzugänge auf Port 8080 verwenden HTTP. Kein automatischer Zertifikatsdienst. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die Karte zeigt die Räume sofort. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden die Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. |
 | Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. |
+| Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Freier Dialog, Kampfaufträge und verzweigte Geschichten fehlen. Angebote ohne Annahme gelten für die Sitzung. |
+| Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. Keine geprüfte Kapazitätsgrenze für gleichzeitige Spieler. |
 
 ## Offen
@@ -48,7 +53,7 @@
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
-- [ ] Zertifikat für den öffentlichen Zugang, dauerhafter automatischer Start nach Rechnerneustart, Sicherungshistorie und Lasttests.
+- [ ] Zertifikat für den öffentlichen Zugang, automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
 - [ ] Mehrstufige Dungeons, weitere Bossmechaniken, individuelle Beutetabellen und umfangreiche Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Gruppenverwaltung, Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
@@ -57,13 +62,17 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
-- 19 automatisierte Spielregeltests und ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 40 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
+- 25 automatisierte Tests bestanden. Fünf davon prüfen die neuen Aufträge einschließlich aller Waren, erreichbarer Ziele, Trennung der Spielerdaten, gefälschter Fortschrittsmeldungen, doppelter Abgabe, Neustart und Modellfehlern.
+- In Chromium wurde der Weg von der Annahme über das Backen bis zur Belohnung mit kontrollierter Modellantwort geprüft. Eine isolierte Welt auf der STACKIT-VM erhielt über den echten Modellzugang einen Sternkrautauftrag mit Erkundung und zahlte die Belohnung aus.
+- Bei der Übernahme wurden Konten, Rollen, Figuren, Einstellungen, Häuser, Handel, Beute und Spawnpunkte mit der Sicherung verglichen. Chromium lud direkt und über die Weiterleitung das Anmeldeformular und erhielt die WebSocket-Anmeldeaufforderung. OpenTofu meldete nach der Installation keine Änderungen.
+- Die übrigen 19 Spielregel- und Landschaftstests sowie ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 40 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
 - Die Landschaftstests prüfen die begehbaren Mittellinien aller Wege, alle elf Brücken, das Angeln, trockene Bauplätze und die einmalige Übernahme gespeicherter Positionen.
 - In Chromium geprüft wurden Registrierung, Ersteinrichtung, Figurenwahl, Spawn-Editor, Weltkarte, Landschaften, Reise nach Frostwacht, Eintritt in die Aschengruft, Kampf, Lautereignisse und messbare Web-Audio-Ausgabe. Diese Prüfung ersetzt keinen Hörtest auf dem Mac.
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
 
+- **0.4.0** ergänzt das Auftragsbuch und KI-gestützte Aufgaben in allen fünf Städten. Die Spielwelt läuft auf einer mit OpenTofu bereitgestellten STACKIT-VM.
 - **0.3.0** ersetzt die symmetrische Verteilung durch regionale Landschaften und unterschiedliche Stadtgrundrisse. Weltkarte, Editor, Spielansicht und Server verwenden die gemeinsame Geografie. Die Projektlizenz und der Leitfaden für Beiträge sind auf GitHub verfügbar.
 - **0.2.0** erweitert die Welt, führt Konten, Verwaltung und bearbeitbare Spawnpunkte ein und ergänzt Dungeons, Monster, Klänge, Magie und Fortschritt.
 - **0.1** brachte die erste gemeinsame 136 × 136 m große Welt mit freier Bewegung, Kampf, Sammeln, Handel, Häusern und Tieren.

@@ -1,3 +1,4 @@
+import { storyteller } from './story.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -13,10 +14,14 @@ const port = Number(process.env.PORT || 8080),
 const root = fileURLToPath(new URL('../client/', import.meta.url))
 const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json', import.meta.url))
 fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
-const game = new Game(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined, {
-  pvp: process.env.PVP !== 'off',
-  harvest: Math.max(1, Math.min(5, parseInt(process.env.HARVEST, 10) || 1)),
-})
+const game = new Game(
+  fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
+  {
+    pvp: process.env.PVP !== 'off',
+    harvest: Math.max(1, Math.min(5, parseInt(process.env.HARVEST, 10) || 1)),
+  },
+  storyteller(process.env),
+)
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',

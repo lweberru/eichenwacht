@@ -460,3 +460,79 @@ main input[type='range'] {
     grid-template-columns: 1fr;
   }
 }
+
+#journal {
+  position: absolute;
+  left: 36px;
+  top: 148px;
+  background: var(--panel);
+  border: 1px solid #b99864;
+  box-shadow: var(--trim);
+  padding: 8px 13px;
+  border-radius: 6px;
+  color: #ffdfa0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+#journal svg {
+  width: 18px;
+  height: 18px;
+}
+#journal b {
+  color: #ffe8c8;
+}
+.tag.patron {
+  color: #ffe393;
+  border-color: #b99156;
+}
+.tag.deliver {
+  color: #93ebca;
+  border-color: #67b9a2;
+}
+.quests .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  font-size: 10px;
+  color: #a9cabf;
+}
+.order {
+  margin-bottom: 16px;
+  padding: 15px;
+  background: #0c171c85;
+  border-radius: 8px;
+  border: 1px solid #b8996559;
+}
+.order h3 {
+  margin: 8px 0;
+  font:
+    20px Title,
+    serif;
+  color: var(--gold);
+}
+.order blockquote {
+  margin: 10px 0;
+  font:
+    italic 16px/1.45 Georgia,
+    serif;
+  color: #e7dcc9;
+}
+.orderActions {
+  margin-top: 12px;
+  display: flex;
+  gap: 12px;
+}
+.orderActions button:first-child {
+  background: #23594b;
+  border-color: #7dbaa3;
+  color: #ecfff2;
+}
+.orderActions button + button {
+  margin-left: auto;
+}
+@media (max-width: 740px) {
+  #journal {
+    top: 120px;
+  }
+}

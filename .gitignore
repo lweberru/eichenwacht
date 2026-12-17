@@ -22,3 +22,11 @@ world*.json
 *.local
 *.sqlite
 *.sqlite3
+.private/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log

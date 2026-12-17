@@ -1,0 +1,57 @@
+import { towns, landmarks, names, recipes, dist } from './world.js'
+
+// The same definitions drive the journal, server contracts and model context.
+export const patrons = [
+  ['mira', 'Mira', 'Müllerin', 'Lichtfurt', 'Westmühle', ['wood', 'herb', 'bread']],
+  ['jorik', 'Jorik', 'Torwächter', 'Frostwacht', 'Frosttor', ['ore', 'potion', 'wood']],
+  ['nele', 'Nele', 'Leuchtfeuerhüterin', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'wood', 'bread']],
+  ['ida', 'Ida', 'Kräuterkundige', 'Goldhain', 'Goldmühle', ['potion', 'herb', 'fish']],
+  ['brann', 'Brann', 'Schlosser', 'Falkenfels', 'Adlertor', ['lockpick', 'ore', 'wood']],
+].map(([id, name, job, city, place, items], color) => {
+  const t = towns.find((t) => t.name === city)
+  return {
+    id,
+    name,
+    job,
+    city,
+    items,
+    color,
+    x: t.x + 2.25,
+    z: t.z,
+    site: landmarks.find((o) => o.title === place),
+  }
+})
+
+export const supplies = {
+  wood: [4, 'Fälle einen Baum mit 4.', 'Balken für den Winter'],
+  ore: [3, 'Baue an einer Erzader mit 5 Erz ab.', 'Eisen für den Wiederaufbau'],
+  fish: [2, 'Angle mit 6 am Ufer.', 'Ein Fang für die Wache'],
+  herb: [2, 'Sammle Sternkraut mit E.', 'Unter dem Sternenlicht'],
+  potion: [1, 'Braue im Handwerk mit C einen Heiltrank.', 'Für die Verwundeten'],
+  bread: [1, 'Backe im Handwerk mit C ein Brot.', 'Ein warmer Laib'],
+  lockpick: [2, 'Stelle im Handwerk mit C Dietriche her.', 'Ein klemmendes Schloss'],
+}
+export const describe = (items) =>
+  Object.entries(items)
+    .map(([k, n]) => n + ' × ' + names[k])
+    .join(' · ')
+export function taskHint(item) {
+  const recipe = recipes[item]
+  return supplies[item][1] + (recipe ? ' Zutaten mitbringen – ' + describe(recipe.cost) + '.' : '')
+}
+export const readyForReward = (q, bag) =>
+  q.done >= q.count && (bag[q.item] || 0) >= q.count && (!q.visit || q.visited)
+export function direction(p, o) {
+  const metres = Math.round(dist(p, o))
+  const heading = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'][
+    (8 + Math.round((Math.atan2(o.z - p.z, o.x - p.x) * 4) / Math.PI)) % 8
+  ]
+  return (
+    (metres > 2 ? heading + ' · ' + metres + ' m' : 'In der Nähe') +
+    '  (' +
+    Math.round(o.x) +
+    ' / ' +
+    Math.round(o.z) +
+    ')'
+  )
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+export PATH="$PWD/.private:$PATH" CHECKPOINT_DISABLE=1
+export TF_VAR_service_key_path="$(realpath ../eisenwacht-credentials.json)"
+TF_VAR_project_id="$(awk '/^projectid:/{print $2}' ../eisenwacht-server.env)"
+[[ $TF_VAR_project_id =~ ^[[:xdigit:]-]{36}$ && -r $TF_VAR_service_key_path ]]
+export TF_VAR_project_id
+exec tofu "$@"

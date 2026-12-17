@@ -1,3 +1,4 @@
+import { readyForReward } from './quests.js'
 import { fishing } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
@@ -93,7 +94,9 @@ function connect() {
     if (m.state) {
       if (!ready) {
         log('Willkommen in Eichenwacht!', 'gold')
-        log('WASD · Laufen   E · Interagieren   B · Zauberbuch   K · Fertigkeiten   M · Weltkarte')
+        log(
+          'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
+        )
       }
       if (!ready || dist(player, m.me) > 3) {
         interactable = null
@@ -119,6 +122,8 @@ function connect() {
     } else if (m.chat) {
       log(m.name + ' · ' + m.chat, 'world')
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
+    } else if (m.conversation) {
+      ui.conversation(m)
     } else if (m.panel) {
       if (ui.page !== m.panel) ui.open(m.panel, m.shop)
     } else if (m.fx) effect(m)
@@ -194,7 +199,16 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     act(1)
   } else {
-    const page = { b: 'magic', i: 'bag', k: 'skills', c: 'craft', m: 'map', o: 'settings', h: 'home' }[k]
+    const page = {
+      j: 'quests',
+      b: 'magic',
+      i: 'bag',
+      k: 'skills',
+      c: 'craft',
+      m: 'map',
+      o: 'settings',
+      h: 'home',
+    }[k]
     if (page) ui.open(page)
   }
 })
@@ -203,6 +217,7 @@ document.addEventListener('focusin', (e) => {
   if (e.target.matches('input,select')) release()
 })
 const verbs = {
+  npc: 'Sprechen',
   portal: 'Portal benutzen',
   cache: 'Schloss öffnen',
   herb: 'Sternkraut sammeln',
@@ -241,6 +256,7 @@ function pick(x, y) {
         tree: 2.52,
         house: 3.3,
         player: 1.15,
+        npc: 1.15,
         stall: 1.6,
         well: 1.34,
         rock: 0.67,
@@ -375,7 +391,18 @@ function overlays(arr, now) {
     if (!o.id || dist(o, player) > 27) continue
     if (o.type === 'player')
       tag(o.id, o.x, o.z, 2.65, o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''), 'other')
-    else if (o.type === 'portal') {
+    else if (o.type === 'npc') {
+      const q = state.me.quests?.find((q) => q.npc === o.id)
+      const done = q && readyForReward(q, state.me.bag)
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        2.77,
+        (done ? '✓ ' : q ? '? ' : '! ') + o.name + ' · E',
+        done ? 'deliver' : 'patron',
+      )
+    } else if (o.type === 'portal') {
       const behind = o.z > player.z && dist(o, player) < 4.4
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
     } else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)

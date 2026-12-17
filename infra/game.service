@@ -1,0 +1,25 @@
+[Unit]
+Description=Eichenwacht Multiplayer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=eichenwacht
+Group=eichenwacht
+WorkingDirectory=/opt/eichenwacht/current
+StateDirectory=eichenwacht
+StateDirectoryMode=0700
+EnvironmentFile=/etc/eichenwacht/game.env
+Environment=HOST=0.0.0.0 PORT=8080 SAVE_FILE=/var/lib/eichenwacht/world.json
+ExecStart=/opt/eichenwacht/node server/main.js
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

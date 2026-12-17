@@ -119,6 +119,18 @@ Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz 
 | Goldhain | -122 | 212 | 20 m |
 | Falkenfels | -253 | -70 | 18 m |
 
+## Aufträge unter J
+
+| Kontakt | Stadt | Mögliche Lieferungen | Optionales Ziel |
+| --- | --- | --- | --- |
+| Mira · Müllerin | Lichtfurt | 4 × Holz, 2 × Sternkraut, 1 × Brot | Westmühle |
+| Jorik · Torwächter | Frostwacht | 3 × Eisenerz, 1 × Heiltrank, 4 × Holz | Frosttor |
+| Nele · Leuchtfeuerhüterin | Dornhafen | 2 × Forelle, 4 × Holz, 1 × Brot | Feuer von Dornhafen |
+| Ida · Kräuterkundige | Goldhain | 1 × Heiltrank, 2 × Sternkraut, 2 × Forelle | Goldmühle |
+| Brann · Schlosser | Falkenfels | 2 × Dietrich, 3 × Eisenerz, 4 × Holz | Adlertor |
+
+Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
+
 ## Landmarken
 
 | Ort | X | Z |

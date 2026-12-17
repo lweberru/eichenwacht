@@ -1,3 +1,5 @@
+import { journal } from './journal.js'
+import { patrons } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths } from './depths.js'
 import { weapons, attributes, groups, maxima, rank } from './progression.js'
@@ -19,6 +21,8 @@ import {
 } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
+  quests:
+    'M6 3H20Q23 3 22 8H18V6Q18 3 20 3 M18 6V19Q18 22 15 22H4Q1 22 2 17H14Q13 22 16 22 M6 17V6Q6 3 9 3 M9 8H15 M9 12H13',
   magic: 'M12 1L14 9L22 12L14 14L12 23L10 14L2 12L10 9Z M4 3V7 M2 5H6 M20 17V21 M18 19H22',
   bag: 'M9 5V4Q9 2 12 2T15 4V5 M4 17V11A7 6 0 0 1 11 5H13A7 6 0 0 1 20 11V19Q20 22 17 22H7Q4 22 4 19Z M8 10H16 M8 21V15H16V21 M12 14V17 M4 13H2V19H4 M20 13H22V19H20',
   skills:
@@ -40,6 +44,7 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  quests: 'Auftragsbuch',
   magic: 'Zauberbuch',
   bag: 'Rucksack',
   skills: 'Fertigkeiten',
@@ -120,6 +125,7 @@ export function setup(send, act, quality, sound, cast) {
   let page = '',
     tab = 'shop',
     state,
+    dialog,
     signature = '',
     shop = '',
     lite = new URLSearchParams(location.search).has('lite'),
@@ -160,6 +166,7 @@ export function setup(send, act, quality, sound, cast) {
           v +
           '</kbd></button>',
       )
+  $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
     e.preventDefault()
@@ -196,7 +203,19 @@ export function setup(send, act, quality, sound, cast) {
     }
     el.onmouseleave = () => (tip.style.display = 'none')
   }
+  function conversation(m) {
+    if (m.update || m.finished) {
+      if (page !== 'quests' || dialog?.conversation !== m.conversation) return
+      if (m.finished) return open('')
+    }
+    if (page !== 'quests') open('quests')
+    dialog = m
+    signature = ''
+    main.scrollTop = 0
+    render()
+  }
   function open(k, shopID) {
+    dialog = null
     if (!state) return
     page = page === k ? '' : k
     panel.hidden = !page
@@ -226,6 +245,25 @@ export function setup(send, act, quality, sound, cast) {
       return
     }
     if (!op) return
+    if (op === 'journal') {
+      dialog = null
+      signature = ''
+      render()
+      return
+    }
+    if (op === 'talk') {
+      act(0, item)
+      return
+    }
+    if (op === 'quest') {
+      const { npc, action } = b.dataset
+      if (
+        action !== 'cancel' ||
+        confirm('Diesen Auftrag wirklich aufgeben? Der Fortschritt geht verloren.')
+      )
+        send({ op, action, npc, id: item })
+      return
+    }
     if (op === 'cast') {
       cast(item)
       return
@@ -304,31 +342,41 @@ export function setup(send, act, quality, sound, cast) {
         state.loot,
       )
     const sig = JSON.stringify(
-      page === 'settings'
-        ? [p.name, lite, audio, state.online]
-        : page === 'map'
-          ? [town(p)?.name, depthAt(p)?.name, p.bag.rune]
-          : [
-              p.bag,
-              p.skills,
-              home,
-              p.pets,
-              near,
-              canBuild,
-              state.offers,
-              tab,
-              p.bounty,
-              p.weapon,
-              p.stats,
-              p.training,
-              state.rules.pvp,
-              page === 'magic' ? Math.floor(p.mp) : 0,
-            ],
+      page === 'quests'
+        ? [
+            p.quests,
+            p.ordersDone,
+            p.bag,
+            Math.round(p.x),
+            Math.round(p.z),
+            state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
+          ]
+        : page === 'settings'
+          ? [p.name, lite, audio, state.online]
+          : page === 'map'
+            ? [town(p)?.name, depthAt(p)?.name, p.bag.rune]
+            : [
+                p.bag,
+                p.skills,
+                home,
+                p.pets,
+                near,
+                canBuild,
+                state.offers,
+                tab,
+                p.bounty,
+                p.weapon,
+                p.stats,
+                p.training,
+                state.rules.pvp,
+                page === 'magic' ? Math.floor(p.mp) : 0,
+              ],
     )
     if (sig === signature) return
     signature = sig
     const pos = main.scrollTop
     let html = ''
+    if (page === 'quests') html = journal(state, dialog, art)
     if (page === 'bag') {
       html =
         money(p) +
@@ -585,7 +633,7 @@ export function setup(send, act, quality, sound, cast) {
           towns
             .map((t) => button(t.name, 'travel', t.name, !town(p) || town(p) === t || !p.bag.rune))
             .join('') +
-          '</div><p>Violett · Dungeon &nbsp; Gold · Schutzgrenze &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
+          '</div><p>Violett · Dungeon &nbsp; Gold · Stadt und Auftrag &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim und Erkundung</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
       html += '</div></div>'
     }
     if (page === 'settings') {
@@ -626,6 +674,7 @@ export function setup(send, act, quality, sound, cast) {
         ['1 – 8', 'Aktionsleiste'],
         ['B', 'Zauberbuch · F, Q, R, G, Z'],
         ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
+        ['J', 'Auftragsbuch'],
         ['H / M', 'Heim und Tiere, Weltkarte'],
         ['Enter', 'Weltchat'],
         ['Esc', 'Fenster schließen, Ziel lösen'],
@@ -662,6 +711,7 @@ export function setup(send, act, quality, sound, cast) {
     state = data
     const p = state.me
     setText($('#name'), p.name)
+    setText($('#journal span'), 'Aufträge' + (p.quests?.length ? ' · ' + p.quests.length : ''))
     const attack = weapons[p.weapon]
     if (bar.children[0].dataset.weapon !== p.weapon) {
       bar.children[0].dataset.weapon = p.weapon
@@ -730,6 +780,7 @@ export function setup(send, act, quality, sound, cast) {
   }
   return {
     open,
+    conversation,
     update,
     get page() {
       return page
@@ -794,7 +845,7 @@ function map(c, s, full) {
   for (const o of s.homes) disk(o.x, o.z, 11, '#4ef7ce', true)
   for (const o of s.loot) disk(o.x, o.z, 7, 'white', true)
   for (const o of s.entities)
-    if (o.id !== p.id && !o.pet)
+    if (o.id !== p.id && o.type !== 'npc' && !o.pet)
       disk(
         o.x,
         o.z,
@@ -856,6 +907,13 @@ function map(c, s, full) {
       title(t.x, t.z === 0 ? -15 : t.z - 22, t.name, 'bold 24px Title,serif', '#ffebaa')
     }
   }
+  if (!depth)
+    for (const n of patrons) {
+      const o = s.entities.find((o) => o.id === n.id) || n
+      disk(o.x, o.z, full ? 8 : 11, '#ffd267', true)
+      if (s.me.quests?.some((q) => q.npc === n.id && q.visit && !q.visited))
+        disk(n.site.x, n.site.z, full ? 9 : 12, '#72ffda', true)
+    }
   g.save()
   g.translate(X(p.x), Z(p.z))
   g.rotate(-p.a)

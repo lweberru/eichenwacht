@@ -21,6 +21,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 3. Über **Neue Figur** wählst du einen Namen und eine Umhangfarbe. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
 4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Geerntete Vorkommen erscheinen nach 20–25 Sekunden wieder. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
+6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. **J** öffnet das Auftragsbuch.
 
 ## Steuerung
 
@@ -34,9 +35,27 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
 | 7, 8 | Tier zähmen, Heiltrank trinken |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
+| J | Auftragsbuch, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+
+## Aufträge in den fünf Städten
+
+In jeder Stadt trifft deine Figur eine andere [Kontaktperson](HANDBUCH.md#aufträge-unter-j). Sie geht ein kurzes Stück am Stadtplatz entlang und bleibt stehen, wenn du dich näherst. Im Auftragsbuch findest du ihren Beruf, ihren Ort und die Richtung mit Entfernung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
+
+1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
+2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.
+3. Bringe die Ware zur selben Person zurück. Ein Häkchen zeigt die mögliche Übergabe. Öffne das Gespräch oder **J** und klicke **Abgeben**. Du erhältst Gold und einen Verband oder bei Erkundungen eine Reiserune. Nach einem Verlust musst du die Ware für die Abgabe ersetzen. Der Fortschritt bleibt bestehen.
+4. Über **Aufgeben** kannst du einen angenommenen Auftrag ohne Auszahlung beenden. Nach einem Abschluss gibt es wieder Arbeit. Die zuletzt gelieferte Ware einer Person ist beim nächsten Auftrag dort ausgeschlossen.
+
+![Gespräch mit Mira in Lichtfurt mit einem Beispielauftrag aus der Testwelt](docs/Auftrag.jpg)
+
+### Wie die Figuren Aufträge auswählen
+
+Der Server sendet dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
+
+**KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
 ## Die neue Landschaft erkunden
 
@@ -95,7 +114,12 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | SAVE_FILE | data/world.json | Eine private Datei pro Welt |
 | PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
 | HARVEST | 1 | Anfangsertrag von 1 bis 5 |
+| OPENAI_BASE_URL | leer | OpenAI-kompatible Basis-URL einschließlich /v1. Der Server ergänzt /chat/completions. |
+| OPENAI_MODEL | leer | Modell-ID aus dem Katalog des Anbieters |
+| OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
 | TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
+
+Für KI-Aufträge müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
 
 Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
 
@@ -113,12 +137,12 @@ Ein öffentlich erreichbarer HTTP-Zugang ist ein Testbetrieb. Benutze dort ein e
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, angenommene Aufträge und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
-- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`.
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

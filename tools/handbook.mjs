@@ -1,3 +1,4 @@
+import { patrons, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { groups, attributes } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
@@ -65,6 +66,20 @@ table(
   'Städte',
   ['Ort', 'X', 'Z', 'Schutzradius'],
   towns.map((t) => [t.name, t.x, t.z, t.r + ' m']),
+)
+table(
+  'Aufträge unter J',
+  ['Kontakt', 'Stadt', 'Mögliche Lieferungen', 'Optionales Ziel'],
+  patrons.map((n) => [
+    n.name + ' · ' + n.job,
+    n.city,
+    n.items.map((k) => supplies[k][0] + ' × ' + names[k]).join(', '),
+    n.site.title,
+  ]),
+)
+out.push(
+  'Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.',
+  '',
 )
 table(
   'Landmarken',

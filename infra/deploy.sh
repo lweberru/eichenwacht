@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+source ./remote.sh
+: "${OPENAI_API_KEY:?}" "${OPENAI_MODEL:?}" "${RELEASE_ID:?}"
+[[ $RELEASE_ID =~ ^[0-9a-f]{64}$ && $OPENAI_API_KEY =~ ^[a-zA-Z0-9_./+=-]+$ ]]
+for i in {1..36}; do
+  if "${remote[@]}" true 2>/dev/null; then break; fi
+  sleep 4
+done
+"${remote[@]}" sudo -n bash -se <<'REMOTE'
+set -eu
+cloud-init status --wait
+install -d -m 755 /opt/eichenwacht
+cd /opt/eichenwacht
+if [[ $(./node --version 2>/dev/null || true) != v22.24.0 ]]; then
+  temp=$(mktemp -d)
+  trap 'rm -rf "$temp"' EXIT
+  curl -fsSL --retry 3 https://nodejs.org/dist/v22.24.0/node-v22.24.0-linux-x64.tar.xz -o "$temp/node.tar.xz"
+  echo "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2  $temp/node.tar.xz" | sha256sum -c
+  tar -xJf "$temp/node.tar.xz" -C "$temp" --strip-components=2 node-v22.24.0-linux-x64/bin/node
+  install -m 755 "$temp/node" node.new
+  mv node.new node
+fi
+id eichenwacht >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/eichenwacht --shell /usr/sbin/nologin eichenwacht
+install -d -o eichenwacht -g eichenwacht -m 700 /var/lib/eichenwacht
+install -d -m 700 /etc/eichenwacht
+REMOTE
+
+# Only tracked runtime files, no database or project credentials.
+target=/opt/eichenwacht/$RELEASE_ID
+git -C .. ls-files -z -- client server package.json |
+  tar -C .. --null -T - -czf - |
+  "${remote[@]}" "sudo -n mkdir -p $target && sudo -n tar -xzf - --no-same-owner -C $target && sudo -n chmod -R a+rX $target"
+"${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht.service' <game.service
+{
+  printf 'OPENAI_API_KEY=%s\nOPENAI_MODEL=%s\n' "$OPENAI_API_KEY" "$OPENAI_MODEL"
+  echo 'OPENAI_BASE_URL=https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1'
+} | "${remote[@]}" 'sudo -n install -m 600 /dev/stdin /etc/eichenwacht/game.env.new && sudo -n mv /etc/eichenwacht/game.env.new /etc/eichenwacht/game.env'
+"${remote[@]}" "sudo -n ln -sfn $target /opt/eichenwacht/current && sudo -n systemctl daemon-reload"

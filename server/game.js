@@ -1,3 +1,4 @@
+import { Quests } from './quests.js'
 import { upgradeLandscape } from './terrain-upgrade.js'
 import { fishing, faceWater } from '../client/land.js'
 import { populate } from './spawns.js'
@@ -37,7 +38,7 @@ function pay(p, items) {
 const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
 export class Game {
-  constructor(data = {}, rules = {}) {
+  constructor(data = {}, rules = {}, generate = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
       pvp: true,
@@ -58,6 +59,7 @@ export class Game {
     this.online = new Map()
     upgradeLandscape(this.db)
     populate(this)
+    this.quests = new Quests(this, generate)
     this.spent = {}
     this.now = Date.now()
     this.tickCount = 0
@@ -242,6 +244,7 @@ export class Game {
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
       return
     }
+    if (m.op === 'quest') return this.quests.handle(s, m, pay, add)
     if (now < s.next) return
     s.next = now + 110
     let k = m.item
@@ -284,6 +287,7 @@ export class Game {
       const qty =
         (r.qty || 1) * (1 + (r.skill === 'smith' ? 0 : Math.min(3, Math.floor(rank(p, r.skill) / 10))))
       add(p, k, qty)
+      this.quests.collect(p, k, qty)
       train(p, r.skill)
       this.note(p, qty + ' × ' + names[k] + ' hergestellt.')
       this.event(p, 'craft')
@@ -419,6 +423,7 @@ export class Game {
     if (key === 0) {
       const o = nearest(
         [
+          ...this.quests.people,
           ...this.db.loot,
           ...this.db.homes,
           ...localObjects(p, 8).filter(
@@ -435,6 +440,7 @@ export class Game {
         else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
         face(o)
+        if (o.type === 'npc') return this.quests.offer(s, o)
         if (o.type === 'portal') {
           Object.assign(p, o.dest, { hidden: 0 })
           Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
@@ -491,6 +497,7 @@ export class Game {
         if (o.type === 'herb') {
           const qty = 2 + Math.floor(rank(p, 'herb') / 15)
           add(p, 'herb', qty)
+          this.quests.collect(p, 'herb', qty)
           train(p, 'herb')
           this.spent[o.id] = now + 25000
           this.event(p, 'craft')
@@ -561,6 +568,7 @@ export class Game {
         ((key === 6 ? 1 : key === 4 ? 4 : 3) + Math.floor((p.skills[item] || 0) / 20)) *
         this.rules.harvest
       add(p, item, n)
+      this.quests.collect(p, item, n)
       p.sp -= 5
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
@@ -657,6 +665,7 @@ export class Game {
   tick(dt, now = Date.now()) {
     this.now = now
     this.tickCount++
+    this.quests.tick(dt)
     const homes = this.db.homes
     if (this.tickCount % 20 === 0) {
       this.db.loot = this.db.loot.filter((b) => b.until > now)
@@ -699,6 +708,7 @@ export class Game {
           p.a = Math.atan2(vx, vz)
         }
       }
+      this.quests.explore(p)
       const max = maxima(p)
       p.sp = Math.min(max.sp, p.sp + dt * (sprint ? -12 : 6 + rank(p, 'focus') / 18))
       p.mp = Math.min(max.mp, p.mp + dt * 2.7)
@@ -793,7 +803,7 @@ export class Game {
   snapshot(s) {
     const { p } = s
     const near = (o) => dist(p, o) < 48
-    const entities = []
+    const entities = this.quests.people.filter(near).map(({ phase, ...n }) => n)
     for (const { p: q, pet } of this.online.values()) {
       if (!near(q)) continue
       entities.push({

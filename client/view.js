@@ -393,7 +393,7 @@ export function createView(canvas) {
           : remote.type
       if (!m || m.role !== role || m.tint !== remote.color) {
         if (m) scene.remove(m)
-        m = remote.type === 'player' ? hero(role, remote.color) : animal(role)
+        m = remote.type === 'player' || remote.type === 'npc' ? hero(role, remote.color) : animal(role)
         m.tint = remote.color
         m.role = role
         m.position.set(o.x, 0, o.z)
