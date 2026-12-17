@@ -1,0 +1,381 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { ranking, camp, ageSkills, sleep } from '../server/survival.js'
+import { campChance, recovery } from '../client/survival.js'
+import { objects, nearby, dist, clear, localObjects } from '../client/world.js'
+import { train, exercises } from '../client/progression.js'
+import { depthAt, floors, species } from '../client/depths.js'
+import { strength } from '../server/frontier.js'
+import { narrator } from '../client/speech.js'
+import { orientation } from '../client/camera.js'
+import { complete } from '../client/labyrinth.js'
+
+function setup() {
+  const g = new Game()
+  const [a, b, c] = ['Ada', 'Bela', 'Cara'].map((key, i) => {
+    const p = g.create(key, key)
+    Object.assign(p, { z: -25, x: i })
+    return g.login(key, () => {})
+  })
+  function op(s, op, data = {}) {
+    g.now += 2000
+    g.handle(s, { op, ...data })
+  }
+  const team = (s, action, id) => op(s, 'team', { action, id })
+  function invite() {
+    team(a, 'create')
+    team(a, 'invite', b.p.id)
+    team(b, 'accept', b.invite.id)
+    assert.equal(b.p.team, a.p.team)
+  }
+  return { g, a, b, c, team, invite, op }
+}
+
+test('A group protects members from friendly fire and theft, validates healing and splits reserved loot', () => {
+  const { g, a, b, c, op, invite } = setup()
+  invite()
+  assert.deepEqual(Object.keys(g.snapshot(a).party.members[1]).sort(), [
+    'away',
+    'hp',
+    'id',
+    'max',
+    'name',
+    'online',
+  ])
+  const id = b.p.id
+  op(a, 'act', { key: 1, id })
+  op(a, 'cast', { spell: 'fire', id })
+  op(a, 'steal', { id })
+  g.hurt(b.p, 500, a.p)
+  assert.equal(b.p.hp, 100)
+  assert.equal(b.p.bag.gold, 40)
+  assert.equal(a.p.mp, 100)
+  c.p.hp = b.p.hp = 20
+  op(a, 'cast', { spell: 'heal', id: c.p.id })
+  b.p.x = 12
+  op(a, 'cast', { spell: 'heal', id })
+  assert.equal(a.p.mp, 100)
+  b.p.x = 1
+  op(a, 'cast', { spell: 'heal', id })
+  assert.equal(b.p.hp, 48)
+  assert.equal(a.p.mp, 84)
+  assert.equal(a.p.bag.herb, 3)
+  const m = g.mobs.find((o) => o.type === 'wolf')
+  Object.assign(m, { x: 1, z: -25 })
+  g.hit(a.p, m, 1000)
+  const loot = g.db.loot[0]
+  assert.ok(loot.claim)
+  loot.bag = { gold: 37, wood: 3 }
+  const take = (s) => op(s, 'act', { key: 0, id: loot.id })
+  take(c)
+  assert.equal(c.p.bag.gold, 40)
+  take(a)
+  assert.equal(b.p.bag.gold, 58)
+  assert.equal(a.p.bag.gold, 59)
+  assert.equal(a.p.bag.wood, 3)
+  assert.equal(g.db.loot.length, 0)
+})
+test('Invites expire, cannot be forged, and only the persisted leader can remove others', () => {
+  const { g, a, b, c, team, invite } = setup()
+  invite()
+  team(a, 'invite', c.p.id)
+  const key = c.invite.id
+  team(c, 'accept', 'forged')
+  assert.ok(!c.p.team)
+  g.now += 46000
+  team(c, 'accept', key)
+  assert.ok(!c.p.team)
+  team(b, 'remove', a.p.id)
+  assert.equal(a.p.team, b.p.team)
+  team(a, 'transfer', b.p.id)
+  const copy = new Game(structuredClone(g.db))
+  const s = copy.login('Bela', () => {})
+  assert.equal(copy.teams.members(s.p)[0].id, b.p.id)
+  copy.handle(s, { op: 'team', action: 'remove', id: a.p.id })
+  assert.ok(!copy.db.players.Ada.team)
+})
+test('Death survives a disconnect, leaves no duplication path and grants only the chosen outcome', () => {
+  const { g, a, op } = setup()
+  const p = a.p
+  p.skills = { archery: 70, magic: 40, wood: 2, ore: 1 }
+  Object.assign(p.bag, { bow4: 1 })
+  p.weapon = 'archery'
+  g.die(p)
+  const id = p.death.id
+  op(a, 'move', { dx: 1, dz: 0 })
+  op(a, 'revive', { id: 'forged', choice: 'keep' })
+  assert.equal(a.dx, 0)
+  assert.equal(g.db.loot.length, 0)
+  assert.equal(p.hp, 0)
+  g.leave(a)
+  const copy = new Game(structuredClone(g.db))
+  const s = copy.login('Ada', () => {})
+  const q = s.p
+  assert.equal(q.death.id, id)
+  q.bag.gold = 17
+  copy.handle(s, { op: 'revive', choice: 'keep', id })
+  assert.deepEqual(q.skills, { archery: 66, magic: 38, wood: 1, ore: 1 })
+  assert.equal(q.bag.gold, 57)
+  assert.equal(q.weapon, 'blade')
+  assert.equal(q.bag.bow4, 1)
+  assert.equal(q.hp, 100)
+  assert.equal(copy.db.loot.length, 0)
+  q.z = -29
+  copy.die(q)
+  copy.handle(s, { op: 'revive', choice: 'keep', id })
+  assert.ok(q.death)
+  const msg = { op: 'revive', choice: 'drop', id: q.death.id }
+  copy.handle(s, msg)
+  copy.handle(s, msg)
+  assert.equal(copy.db.loot.length, 1)
+  const [bag] = copy.db.loot
+  assert.equal(bag.z, -29)
+  assert.equal(bag.bag.gold, 57)
+  assert.equal(bag.until, copy.now + 600000)
+  assert.equal(q.skills.magic, 38)
+  assert.deepEqual(q.bag, {})
+})
+test('All five floors have connected walkable routes to every spawn, trap, chest, seal and stair', () => {
+  assert.equal(floors.length, 5)
+  const g = new Game()
+  for (const d of floors) {
+    const queue = [{ x: d.x, z: 24 }]
+    const seen = new Set()
+    const key = (p) => p.x + ',' + p.z
+    for (const p of queue) {
+      for (const [x, z] of [
+        [-1, 0],
+        [1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const q = { x: p.x + x, z: p.z + z }
+        if (seen.has(key(q)) || !clear(q, nearby(q))) continue
+        seen.add(key(q))
+        queue.push(q)
+      }
+    }
+    for (const o of localObjects(d, 37))
+      assert.ok(
+        queue.some((p) => dist(p, o) < 2.1),
+        d.hall + ' ' + o.title,
+      )
+    for (const [x, z] of [...d.traps, ...d.chests])
+      assert.ok(seen.has(key({ x: d.x + x, z })), d.hall + ' ' + x + ',' + z)
+    const mobs = g.mobs.filter((m) => depthAt(m) === d)
+    for (const m of mobs) assert.ok(seen.has(key(m)), d.hall + ' ' + m.id)
+    assert.equal(mobs.length, d.packs.length)
+  }
+  const power = [...floors]
+    .sort((a, b) => a.grade - b.grade)
+    .map((d) => strength({ ...d, type: 'spider' }))
+  assert.ok(power.every((v, i) => !i || v.max > power[i - 1].max))
+  assert.equal(power[0].max, species.spider.hp)
+})
+test('Sigils unlock the stairs for allies on that floor, the vault also requires a dead warden', () => {
+  const { g, a, b, invite, op } = setup()
+  invite()
+  const p = a.p
+  const use = (o) => {
+    Object.assign(p, { x: o.x, z: o.z + 1.6 })
+    op(a, 'act', { key: 0, id: o.id })
+  }
+  for (const d of floors) {
+    const local = localObjects(d, 35)
+    const end = local.find((o) => o.down || o.vault)
+    b.p.x = d.x
+    b.p.z = 24
+    p.bag.lockpick = 1
+    use(end)
+    assert.equal(depthAt(p), d)
+    assert.equal(p.bag.lockpick, 1)
+    for (const seal of local.filter((o) => o.type === 'seal')) use(seal)
+    assert.ok(complete(p, d) && complete(b.p, d))
+    use(end)
+    if (d.stair) {
+      assert.equal(depthAt(p).x, d.next)
+      use(localObjects(p, 6).find((o) => o.type === 'portal'))
+      assert.equal(depthAt(p), d)
+      assert.ok(clear(p, nearby(p)))
+    } else {
+      assert.equal(p.bag.lockpick, 1)
+      const n = p.bag.core || 0
+      for (const m of g.mobs) if (m.type === 'warden' && depthAt(m) === d) m.hp = 0
+      use(end)
+      assert.equal(p.bag.core, n + 1)
+      assert.ok(!p.bag.lockpick)
+    }
+  }
+})
+test('Dungeon warning is avoidable and applies damage only after the indicated delay', () => {
+  const { g, a } = setup()
+  const d = floors.find((d) => d.grade === 5)
+  const [x, z] = d.traps[0]
+  Object.assign(a.p, { x: d.x + x, z })
+  g.hazards.tick()
+  const hazard = g.snapshot(a).warnings[0]
+  assert.ok(hazard.until > g.now)
+  assert.equal(a.p.hp, 100)
+  a.p.x = d.x
+  a.p.z = 24
+  g.now = hazard.until
+  g.hazards.tick()
+  assert.equal(a.p.hp, 100)
+  const boss = g.mobs.find((m) => m.type === 'warden' && depthAt(m) === d)
+  Object.assign(a.p, { x: boss.x, z: boss.z })
+  g.hazards.challenge(boss, a.p)
+  g.now += 2000
+  g.hazards.tick()
+  assert.ok(a.p.hp < 100 && a.p.slow > g.now)
+})
+test('Ranking includes offline characters and scores only usable active equipment and distinct spells', () => {
+  const { g, a, b } = setup()
+  b.p.z = 0
+  g.leave(b)
+  assert.deepEqual(
+    ranking(g).map((q) => q.place),
+    [1, 1, 1],
+  )
+  const total = () => ranking(g).find((q) => q.name === 'Ada').total
+  const before = total()
+  a.p.bag.bow4 = 2
+  a.p.weapon = 'archery'
+  assert.equal(total(), before)
+  a.p.skills.archery = 70
+  assert.equal(total(), before + 70 + 75)
+  a.p.book.push('ice', 'ice')
+  assert.equal(total(), before + 70 + 75 + 12)
+  assert.equal(ranking(g)[0].name, 'Ada')
+  const other = ranking(g)[1]
+  assert.equal(other.online, false)
+  assert.deepEqual(Object.keys(other).sort(), [
+    'ability',
+    'gear',
+    'magic',
+    'name',
+    'online',
+    'place',
+    'total',
+  ])
+})
+test('Training takes more practice at high ranks, neglect affects only untrained skills in waking time', () => {
+  const { g, a } = setup()
+  const p = a.p
+  train(p, 'wood')
+  assert.equal(p.skills.wood, 1)
+  p.skills.wood = 80
+  p.skills.ore = 80
+  ageSkills(g, p, 479 * 60)
+  train(p, 'wood')
+  ageSkills(g, p, 60)
+  assert.equal(p.skills.ore, 79)
+  assert.equal(p.skills.wood, 80)
+  for (let i = 1; i < exercises(80); i++) train(p, 'wood')
+  assert.equal(p.skills.wood, 81)
+  const db = structuredClone(g.db)
+  const copy = new Game(db)
+  assert.equal(copy.db.players.Ada.idle.ore, 0)
+  assert.ok(exercises(90) > exercises(50) && exercises(50) > exercises(10))
+})
+test('Rest needs a live nearby fire outside town, bad weather impedes ignition and losing the connection leaves one attackable figure', () => {
+  const { g, a, b } = setup()
+  const p = a.p
+  assert.equal(sleep(g, a), false)
+  assert.ok(campChance(p, 'sun') > campChance(p, 'rain'))
+  p.bag.wood = 4
+  const pay = (p, cost) => {
+    p.bag.wood -= cost.wood
+    return true
+  }
+  g.rules.weather = 'storm'
+  camp(g, a, pay, () => 0.5)
+  assert.equal(p.skills.firemaking, 1)
+  assert.ok(!p.fire)
+  g.rules.weather = 'sun'
+  camp(g, a, pay, () => 0.5)
+  assert.ok(p.fire)
+  assert.equal(p.bag.wood, 0)
+  p.x += 6
+  assert.equal(sleep(g, a), false)
+  p.x -= 6
+  g.hurt(p, 5, b.p)
+  assert.equal(sleep(g, a), false)
+  g.leave(a)
+  const away = g.online.get(p.id)
+  assert.ok(away.away)
+  g.hurt(p, 5, b.p)
+  assert.equal(p.hp, 90)
+  const copy = new Game(structuredClone(g.db))
+  assert.ok(copy.online.get(p.id).away)
+  const s = copy.login('Ada', () => {})
+  assert.equal(
+    copy.login('Ada', () => {}),
+    null,
+  )
+  copy.now += 13000
+  assert.ok(sleep(copy, s))
+  copy.leave(s, true)
+  assert.ok(!new Game(structuredClone(copy.db)).online.has(p.id))
+  g.die(p)
+  assert.equal(g.online.has(p.id), false)
+  assert.ok(g.login('Ada', () => {}).p.death)
+})
+test('Resource recovery and direction of a falling tree persist for all players across a restart', () => {
+  const { g, a, op } = setup()
+  for (const [type, key] of [
+    ['tree', 4],
+    ['rock', 5],
+    ['herb', 0],
+  ]) {
+    const node = objects.find((o) => o.type === type)
+    Object.assign(a.p, { x: node.x + 1.5, z: node.z })
+    op(a, 'act', { key, id: node.id })
+    assert.equal(g.spent[node.id], g.now + recovery[type])
+    if (type === 'tree') assert.equal(g.timber[node.id].angle, -Math.PI / 2)
+  }
+  const copy = new Game(structuredClone(g.db))
+  assert.deepEqual(copy.spent, g.spent)
+  assert.deepEqual(copy.timber, g.timber)
+  assert.ok(recovery.rock > recovery.tree && recovery.tree > recovery.herb && recovery.herb >= 300000)
+})
+test('Speech is opt-in for each side, prefers local German voices and respects the audio switch', () => {
+  const lines = []
+  const voice = narrator({
+    SpeechSynthesisUtterance: class {
+      constructor(text) {
+        this.text = text
+      }
+    },
+    speechSynthesis: {
+      speak: (l) => lines.push(l),
+      cancel: () => {},
+      getVoices: () => [
+        { lang: 'de-DE', localService: false },
+        { lang: 'de-DE', localService: true },
+      ],
+    },
+  })
+  voice.speak('npc', 'Nein')
+  voice.options.own = true
+  voice.speak('own', 'Guten Morgen')
+  voice.speak('npc', 'Aus')
+  voice.options.npc = true
+  voice.speak('npc', 'Sei gegrüßt', 'alrik')
+  voice.mute(true)
+  voice.speak('own', 'Stumm')
+  assert.deepEqual(
+    lines.map((l) => l.text),
+    ['Guten Morgen', 'Sei gegrüßt'],
+  )
+  assert.ok(lines.every((l) => l.voice.localService))
+})
+test('Ground picking and steering remain inverse to screen axes for every camera quadrant', () => {
+  for (let angle = -180; angle <= 180; angle += 15)
+    for (const tilt of [30, 45, 80]) {
+      const axis = orientation(angle, tilt)
+      const { dx, dz } = axis.ground(1, 2)
+      assert.ok(Math.abs(axis.horizontal(dx, dz) - 1) < 1e-8)
+      assert.ok(Math.abs(axis.depth(dx, dz) - 2) < 1e-8)
+    }
+})

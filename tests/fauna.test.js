@@ -56,7 +56,7 @@ test('New pets need their own food, defend their owner and persist, wild monster
     a.pet = null
     a.petAt = 0
     g.tick(0.05, g.now + 3000)
-    assert.equal(p.hp, 100 - kind.dmg, type)
+    assert.equal(p.hp, 100 - (mob.strike ?? kind.dmg), type)
     if (kind.tame) {
       mob.hp = 1
       g.handle(a, { op: 'act', key: 7, id: mob.id })

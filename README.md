@@ -19,7 +19,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen und eine Umhangfarbe. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
-4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Geerntete Vorkommen erscheinen nach 20–25 Sekunden wieder. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
+4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
 6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
@@ -32,6 +32,10 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Eingabe | Aktion |
 | --- | --- |
 | WASD, Pfeile, Mausklick oder gedrückte Maustaste | Stufenlos laufen. Mit Umschalt sprinten. Das Mausrad zoomt. |
+| Rechte Maustaste halten und ziehen | Kamera drehen und neigen. Kompass unter der kleinen Karte setzt die Ansicht zurück. |
+| Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
+| 9, F2 | Team, serverweite Rangliste |
+| O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
@@ -49,11 +53,42 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 ## Auf dem Tablet spielen
 
-Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Mit zwei Fingern auf der Spielfläche zoomst du. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
 Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
 ![Steuerung auf dem Tablet im Querformat](docs/Tablet.jpg)
+
+## Rasten und Abmelden
+
+**Im Dorf** kannst du jederzeit die Figur wechseln, dich abmelden oder das Fenster schließen. Das Spiel speichert deine Figur und pausiert den Fertigkeitsabbau.
+
+**Im Freien** steigst du auf trockenem Boden ab und wartest nach einem Kampf zwölf Sekunden. Unter **O → Lager** oder über das Porträt wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
+
+Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähle **Schlafen & Figur wechseln**. Damit verlässt die Figur die Welt und du kommst zur Figurenwahl. Dort kannst du auch das Konto abmelden. Im Dungeon musst du zuerst zurück an die Oberfläche.
+
+**Ohne Schlaf** bleibt deine Figur außerhalb des Dorfs nach Abmeldung, Figurenwechsel oder Verbindungsabbruch stehen. Sie kann angegriffen werden und ungenutzte Fertigkeiten verlieren. Über **Zurückkehren** übernimmst du dieselbe Figur wieder. Falls sie gefallen ist, entscheidest du bei der Rückkehr über das Gepäck.
+
+## Fertigkeiten und Rangliste
+
+Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Die ersten zehn Ränge kosten je eine Übung. Auf Rang 20 brauchst du drei Übungen, auf Rang 80 dreizehn. Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
+
+**F2**, **Team → Rangliste** oder **Porträt → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch zwölf. Aktive Waffe, Rüstung und Schild bringen je 15, 30, 45, 60 oder 75 Punkte nach Qualität. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+
+## Teams und Heilung
+
+1. Öffne **9 → Team gründen**. Gehe auf höchstens 18 m mit Sichtkontakt an die anderen heran und lade sie ein. Eine Einladung gilt 45 Sekunden. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
+2. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
+3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
+4. Sind beim Sieg mindestens zwei Teammitglieder innerhalb von 18 m beim Gegner, ist die Beute 30 Sekunden für sie reserviert. Beim Plündern teilt der Server das Gold unter den noch anwesenden Berechtigten in 18 m Reichweite auf. Restgold und Gegenstände gehen an die plündernde Figur. Monsterbeute verschwindet nach drei Minuten.
+
+![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
+
+## Sprachausgabe
+
+Unter **O → Sprachausgabe** aktivierst du NPCs und die eigene Figur getrennt. NPCs sprechen Auftragsangebote, Begrüßungen und neue Gesprächsantworten. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Wähle Stimme und Tempo, teste mit **Anhören** und beende die Wiedergabe mit **Stopp**. Der Schalter für den Spielton schaltet auch die Stimmen stumm.
+
+Die Ausgabe ist anfangs ausgeschaltet. Stimmen und Wiedergabe hängen vom Browser und den installierten Sprachpaketen ab. Automatik bevorzugt lokale deutsche Stimmen. Je nach Gerät kann der Sprachdienst Text über das Netz verarbeiten. Für eine lokale Stimme achte auf den Zusatz **Gerät**. Die Auswahl wird im Browser gespeichert.
 
 ## Schnelltasten und Ausrüstung
 
@@ -184,7 +219,7 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 
 ## Die neue Landschaft erkunden
 
-Öffne **M** für die Übersicht und wähle „Umgebung vergrößern“ für eine Nahansicht. Die Karte und die kleine Karte am Bildrand zeigen nur erkundete Flächen. Jede Figur deckt die Oberfläche und beide Dungeons getrennt auf. Die Entdeckungen bleiben nach dem Abmelden erhalten. Die Wegbeschreibung zu den Portalen und Meldungen zu Weltereignissen helfen auch im Nebel.
+Öffne **M** für die Übersicht und wähle „Umgebung vergrößern“ für eine Nahansicht. Die Karte und die kleine Karte am Bildrand zeigen nur erkundete Flächen. Für jede Figur speichert der Server die Oberfläche und jede der fünf Dungeon-Ebenen getrennt. Einmal entdeckte Felder bleiben nach einem Wechsel, einer Abmeldung, einem Gerätewechsel und einem Neustart bekannt. Die Wegbeschreibung zu den Portalen und Meldungen zu Weltereignissen helfen auch im Nebel.
 
 Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 
@@ -199,10 +234,19 @@ Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten
 
 ## Reisen und Überleben
 
+Die **Aschengruft** führt von der Halle der Urnen ins Glutgewölbe. Der gefährlichere **Eisenschlund** hat drei Ebenen vom Vorwerk über das Kettenwerk bis ins Herz aus Eis. Das [Handbuch](HANDBUCH.md) enthält alle Ebenen, Siegel und Gegner.
+
+Aktiviere auf jeder Ebene die zwei oder drei Kristallsiegel mit **E**. **M** zeigt Namen und Koordinaten. Alle Teammitglieder auf derselben Ebene erhalten die Aktivierung dauerhaft. Der Abstieg öffnet sich erst nach dem letzten Siegel. Auf der untersten Ebene musst du für den Kronenschatz zusätzlich den Kronenwächter besiegen und einen Dietrich mitbringen. Der Aufstieg im Süden bleibt immer offen.
+
+Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die Treffer durchdringen einen Teil der Rüstung, Frost bremst dich zusätzlich. Der Vorraum ist vor Angriffen geschützt.
+
+![Glutgewölbe auf der zweiten Ebene der Aschengruft mit gedrehter Kamera auf dem Tablet](docs/Glutgewoelbe.jpg)
+
+
 - **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
 - **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
 - **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
-- **Tod**. Dein gesamter Rucksack einschließlich Gold bleibt zehn Minuten am Todesort und ist für alle zugänglich. Du erwachst in Lichtfurt. Hauslager, Fertigkeiten, Haustiere und eingestellte Angebote bleiben erhalten. Monsterbeute verschwindet nach drei Minuten.
+- **Tod**. Am Brunnen in Lichtfurt kehrst du nach einer Wahl zurück. Entweder bleiben Gepäck, Ausrüstung und Gold für zehn Minuten frei zugänglich am Todesort oder du behältst sie und verlierst je 5 % deiner drei höchsten positiven Fertigkeiten, auf ganze Ränge aufgerundet. Das Fenster zeigt dir vorher die genauen Folgen. Durch einen niedrigeren Rang kann Ausrüstung vorübergehend unbrauchbar werden. Karte, Grundwerte, gelernte Sprüche, Hauslager, Tiere und Angebote bleiben erhalten.
 - **Wohnsitz und Handel**. Stelle aus acht Holz und zwei Erz einen Bausatz her. Suche außerhalb der Stadt eine Lichtung. Mit **H** errichtest du dein Haus 4,3 Meter nördlich deiner Figur. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
 - **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
@@ -272,6 +316,10 @@ Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig l
 PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
 ```
 
+### Spielstand ab 0.10
+
+Die Kennungen der Oberflächenkarte und der beiden bisherigen Dungeon-Ebenen bleiben erhalten. Die Erweiterung ergänzt bei Standardwelten einmalig bis zu 50 Spawnpunkte auf drei neuen Ebenen. Ein bestehender Rang bleibt beim Update unverändert. Die Zeit bis zum Abbau beginnt für bisherige Figuren erst im Spiel.
+
 ### Spielstand ab 0.9
 
 Der erste Start ergänzt bei Standardwelten einmalig bis zu zehn Pferde und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
@@ -292,12 +340,12 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
-- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Weltereignisse sind in `client/events.js` definiert, Planung und Belohnungen in `server/events.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` und `client/labyrinth.js` enthalten Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Weltereignisse sind in `client/events.js` definiert, Planung und Belohnungen in `server/events.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

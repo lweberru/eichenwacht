@@ -39,6 +39,12 @@ export const groups = {
     ],
   },
   'Wildnis & Tiere': {
+    firemaking: [
+      'Feuermachen',
+      'dex',
+      'Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm.',
+      'Zum Lager',
+    ],
     ride: [
       'Reiten',
       'agi',
@@ -142,9 +148,19 @@ export function initialize(p) {
   }
   p.weapon ??= 'blade'
 }
+export const exercises = (n) => 1 + Math.floor(n / 10) + Math.floor((n / 40) ** 2)
 export function train(p, k) {
   const stat = catalog[k][1]
-  p.skills[k] = Math.min(100, rank(p, k) + 1)
+  p.practice ??= {}
+  p.idle ??= {}
+  p.idle[k] = 0
+  const n = rank(p, k)
+  if (n < 100) {
+    const count = (p.practice[k] || 0) + 1
+    const improved = count >= exercises(n)
+    p.practice[k] = improved ? 0 : count
+    if (improved) p.skills[k] = n + 1
+  }
   advance(p, stat)
   if (agilitySkills.includes(k)) advance(p, 'agi')
 }

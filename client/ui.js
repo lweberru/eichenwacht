@@ -1,3 +1,8 @@
+import { exercises } from './progression.js'
+import { partyKey, partyPanel } from './cooperation.js'
+import { speech } from './speech.js'
+import { activated } from './labyrinth.js'
+import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar } from './shortcuts.js'
 import { danger, frontier, camps } from './frontier.js'
 import { inventory, stables, gearName, properties, duration } from './loadout.js'
@@ -21,6 +26,8 @@ import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from '.
 import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
+  team: 'M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4',
+  ranking: 'M6 3H18V9Q18 15 12 15T6 9Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V20M7 21H17',
   bow: 'M4 3C10 2 11 6 14 9L15 10C18 13 22 14 21 20M4 3L6 18L21 20M3 21L21 3M15 3H21V9M4 17L7 20',
   arrow: 'M2 22L21 3M14 4L21 3L20 10L14 4M2 22V17L6 13V18H11L7 22H2',
   quests:
@@ -46,6 +53,8 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  team: 'Team',
+  ranking: 'Rangliste',
   shortcuts: 'Schnelltasten',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
@@ -176,7 +185,8 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast, quick) {
+export function setup(send, act, quality, sound, cast, quick, camera) {
+  let board
   let page = '',
     tab = 'shop',
     state,
@@ -270,6 +280,8 @@ export function setup(send, act, quality, sound, cast, quick) {
   function open(k, shopID) {
     dialog = null
     if (!state) return
+    if (reply || page === 'quests') speech.stop()
+    if (page === 'ranking') board = null
     if (reply) main.replaceChildren()
     reply = null
     page = page === k ? '' : k
@@ -280,6 +292,7 @@ export function setup(send, act, quality, sound, cast, quick) {
     tip.style.display = 'none'
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
+    if (page === 'ranking') send({ op: 'ranking' })
     panel.className = page
     $('#badge').innerHTML = icon(
       page === 'shortcuts'
@@ -309,6 +322,17 @@ export function setup(send, act, quality, sound, cast, quick) {
       return
     }
     if (!op) return
+    if (op === 'team') return send({ op, action: b.dataset.action, id: item })
+    if (op === 'skill' && item === 'firemaking') return open('settings')
+    if (
+      (op === 'logout' || op === 'roster') &&
+      state &&
+      !town(state.me) &&
+      !confirm(
+        'Ohne Schlaf bleibt deine Figur angreifbar und verliert mit der Zeit Fertigkeiten. Trotzdem trennen?',
+      )
+    )
+      return
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
     if (op === 'journey') {
       send({ op, series: item, step: Number(b.dataset.step), route: Number(b.dataset.route) })
@@ -372,6 +396,7 @@ export function setup(send, act, quality, sound, cast, quick) {
     }
     if (op === 'sound') {
       audio = !audio
+      speech.mute(!audio)
       sound.mute(!audio)
       signature = ''
       render()
@@ -415,57 +440,65 @@ export function setup(send, act, quality, sound, cast, quick) {
       near = home && dist(home, p) < 6
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const sig = JSON.stringify(
-      page === 'quests'
-        ? [
-            p.quests,
-            p.journeys,
-            p.ordersDone,
-            p.bag,
-            Math.round(p.x),
-            Math.round(p.z),
-            state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
-          ]
-        : page === 'settings'
-          ? [p.name, lite, audio, state.online]
-          : page === 'map'
+      page === 'team'
+        ? partyKey(state)
+        : page === 'ranking'
+          ? [board, p.name]
+          : page === 'quests'
             ? [
-                town(p)?.name,
-                depthAt(p)?.name,
-                p.bag.rune,
-                state.worldEvent?.id,
-                camps.map((c) => survey?.known(c.x, c.z)),
-                depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
-              ]
-            : [
+                p.quests,
+                p.journeys,
+                p.ordersDone,
                 p.bag,
-                p.skills,
-                home,
-                p.pets,
-                near,
-                page === 'home' ? state.buildProblem : null,
-                state.offers,
-                tab,
-                p.bounty,
-                p.quick,
-                p.book,
-                page === 'magic' && atMaster(state),
-                Object.keys(elixirs).map((k) => p[k] > state.now),
-                p.weapon,
-                p.equipment,
-                p.mount,
-                p.steeds,
-                p.litUntil,
-                p.torchLeft,
-                p.stats,
-                p.training,
-                state.rules.pvp,
-                page === 'magic' ? Math.floor(p.mp) : 0,
-              ],
+                Math.round(p.x),
+                Math.round(p.z),
+                state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
+              ]
+            : page === 'settings'
+              ? [p.name, lite, audio, state.online, ...restKey(state)]
+              : page === 'map'
+                ? [
+                    town(p)?.name,
+                    depthAt(p)?.name,
+                    p.seals,
+                    p.bag.rune,
+                    state.worldEvent?.id,
+                    camps.map((c) => survey?.known(c.x, c.z)),
+                    depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
+                  ]
+                : [
+                    p.bag,
+                    p.skills,
+                    page === 'skills' && [p.practice, p.idle],
+                    home,
+                    p.pets,
+                    near,
+                    page === 'home' ? state.buildProblem : null,
+                    state.offers,
+                    tab,
+                    p.bounty,
+                    p.quick,
+                    p.book,
+                    page === 'magic' && atMaster(state),
+                    Object.keys(elixirs).map((k) => p[k] > state.now),
+                    p.weapon,
+                    p.equipment,
+                    p.mount,
+                    p.steeds,
+                    p.litUntil,
+                    p.torchLeft,
+                    p.stats,
+                    p.training,
+                    state.rules.pvp,
+                    page === 'magic' ? Math.floor(p.mp) : 0,
+                  ],
     )
     if (sig === signature) return
     signature = sig
     const pos = main.scrollTop
     let html = ''
+    if (page === 'team') html = partyPanel(state)
+    if (page === 'ranking') html = leaderboard(board, p)
     if (page === 'quests') html = journal(state, dialog, art, stories)
     if (page === 'bag') html = inventory(p, state.now, { money, button, row, tags })
     if (page === 'magic') html = spellBook(state, button)
@@ -479,7 +512,7 @@ export function setup(send, act, quality, sound, cast, quick) {
               '<div>' + n + '<b>' + p.stats[k] + '</b><small>' + p.training[k] + ' / 10</small></div>',
           )
           .join('') +
-        '</div><p>Je zehn Übungen steigern den zugehörigen Grundwert bis 100. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
+        '</div><p>Je höher der Rang, desto mehr Übungen brauchst du. Nach je 8 wachen Stunden ohne Übung sinkt die betroffene Fertigkeit um einen Rang. Schlaf pausiert den Abbau. Je zehn Übungen steigern den zugehörigen Grundwert bis 100. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
       for (const [group, entries] of Object.entries(groups)) {
         html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of Object.entries(entries)) {
@@ -492,6 +525,10 @@ export function setup(send, act, quality, sound, cast, quick) {
               '/100<div class="grow"><div style="width:' +
               rank(p, k) +
               '%"></div></div><small>' +
+              (rank(p, k) < 100
+                ? 'Übung ' + (p.practice?.[k] || 0) + ' / ' + exercises(rank(p, k)) + ' · '
+                : '') +
+              (rank(p, k) ? 'Abbau in ' + (480 - (p.idle?.[k] || 0)) + ' Min. · ' : '') +
               desc +
               ' · ' +
               attributes[stat] +
@@ -703,13 +740,7 @@ export function setup(send, act, quality, sound, cast, quick) {
         '<div class="options"><strong id="survey"></strong>' +
         (!dungeon ? button('Umgebung vergrößern', 'magnify') : '') +
         '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel (L).</p>'
-      if (dungeon)
-        html +=
-          '<h3>' +
-          dungeon.name +
-          '</h3><p>Türkis · Ausgang im Süden &nbsp; Gold · Truhen &nbsp; Rot · Gegner</p><p>Besiege den Kronenwächter. Du findest ihn ' +
-          (dungeon === depths[0] ? 'im Nordosten' : 'in der nördlichen Halle') +
-          '. Der Vorraum ist geschützt.</p>'
+      if (dungeon) html += dungeonGuide(p, dungeon)
       else
         html +=
           '<h3>Dungeons · E am Portal</h3>' +
@@ -762,10 +793,12 @@ export function setup(send, act, quality, sound, cast, quick) {
         button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
         button('Ton · ' + (audio ? 'An' : 'Aus'), 'sound') +
         '</div>' +
+        restPanel(state, button) +
+        '<div class="options">' +
         button('Figur wechseln', 'roster') +
         ' ' +
         button('Abmelden', 'logout') +
-        '<h3>Lautstärke</h3>' +
+        '</div><h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Lautstärke</h3>' +
         Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
           .map(
             ([k, title]) =>
@@ -785,6 +818,8 @@ export function setup(send, act, quality, sound, cast, quick) {
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
         ['Maus', 'Klicken oder halten zum Laufen'],
+        ['9 / F2', 'Team und Rangliste'],
+        ['O', 'Rasten, Kamera und Sprachausgabe'],
         ['Mausrad', 'Kamera zoomen'],
         ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
         ['E', 'Interagieren oder plündern'],
@@ -809,9 +844,23 @@ export function setup(send, act, quality, sound, cast, quick) {
         )
         .replace(/Klicke einen anderen Spieler.*?Diebstahl\./, '')
     }
-    if (['bag', 'magic', 'settings'].includes(page))
+    if (['team', 'skills', 'settings'].includes(page))
+      html =
+        '<div class="options"><button data-go="ranking">Rangliste · F2</button><button data-go="' +
+        (page === 'team' ? 'settings' : 'team') +
+        '">' +
+        (page === 'team' ? 'Lager & Einstellungen' : 'Team · 9') +
+        '</button>' +
+        (page === 'settings' ? '<button data-go="shortcuts">Schnelltasten · 0</button>' : '') +
+        '</div>' +
+        html
+    if (['bag', 'magic'].includes(page))
       html = '<div class="options"><button data-go="shortcuts">Schnelltasten · 0</button></div>' + html
     main.innerHTML = html
+    if (page === 'settings') {
+      camera.controls($('#view-controls'))
+      speech.controls($('#speech'))
+    }
     if (page === 'map') {
       const chart = $('#big')
       chart.onpointermove = (e) => {
@@ -846,7 +895,7 @@ export function setup(send, act, quality, sound, cast, quick) {
     })
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
-    const loc = zone(p),
+    const loc = depthAt(p)?.hall || zone(p),
       threat = frontier[danger(p)]
     if (loc + threat + state.rules.pvp + safe(p) !== zoneName) {
       zoneName = loc + threat + state.rules.pvp + safe(p)
@@ -854,8 +903,10 @@ export function setup(send, act, quality, sound, cast, quick) {
       $('#safe').className = safe(p) ? '' : 'danger'
       $('#safe').innerHTML = safe(p)
         ? icon('safe') + 'Schutzzone'
-        : icon('bad') + (depthAt(p) ? 'Dungeon · ' : threat + ' · ') + (state.rules.pvp ? 'PvP' : 'PvE')
-      if (!safe(p)) notice('Beim Tod verlierst du dein Gepäck.', 'bad')
+        : icon('bad') +
+          (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
+          (state.rules.pvp ? 'PvP' : 'PvE')
+      if (!safe(p)) notice('Ohne Schlaf bleibst du in der Welt. Lager über O oder dein Porträt.', 'bad')
     }
     if (
       page === 'market' &&
@@ -866,7 +917,7 @@ export function setup(send, act, quality, sound, cast, quick) {
       open('')
     setText(
       $('#climate'),
-      (state.weather === 'cave' ? 'Unter Tage' : weatherNames[state.weather]) +
+      (state.weather === 'cave' ? floorStatus(p, depthAt(p)) : weatherNames[state.weather]) +
         (depthAt(p)
           ? ''
           : darkness(state.now) > 0.7
@@ -889,6 +940,8 @@ export function setup(send, act, quality, sound, cast, quick) {
     if (performance.now() - lastMap > 130) {
       lastMap = performance.now()
       updateEvent(state)
+      if ($('#embers') && p.fire)
+        setText($('#embers'), Math.max(0, Math.ceil((p.fire.until - state.now) / 1000)) + ' s')
       if ($('#fuel'))
         setText($('#fuel'), p.torchLeft || burning(p, state.now) ? duration(p, state.now) : '')
       map($('#mini'), state, false, survey)
@@ -917,6 +970,10 @@ export function setup(send, act, quality, sound, cast, quick) {
   }
   return {
     open,
+    leaders(rows) {
+      board = rows
+      if (page === 'ranking') render()
+    },
     reply: (m) => reply?.(m),
     conversation,
     showBook,
@@ -958,6 +1015,10 @@ function map(c, s, full, survey) {
     for (const o of localObjects(p, 65))
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
     disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true)
+    depth.seals.forEach(([x, z], i) =>
+      disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true),
+    )
+    if (depth.stair) disk(depth.x + depth.stair[0], depth.stair[1], full ? 15 : 9, '#b68dff', true)
   } else if (full && !detail && c.background) g.drawImage(c.background, 0, 0)
   else {
     const done = surface(g, X, Z, k)

@@ -1,6 +1,7 @@
+import { expand } from './labyrinth.js'
 import { mounts } from './mounts.js'
 import { fauna } from './bestiary.js'
-// The two underground maps occupy isolated coordinate ranges. All rectangles are
+// The underground maps occupy isolated coordinate ranges. All rectangles are
 // [centre x, centre z, half width, half depth] relative to the map origin.
 export const depths = [
   {
@@ -82,9 +83,10 @@ export const depths = [
     ],
   },
 ]
+export const floors = expand(depths)
 export function depthAt(p) {
   if (p.x < 460) return
-  return depths.find((d) => Math.abs(p.x - d.x) < 40 && Math.abs(p.z) < 40)
+  return floors.find((d) => Math.abs(p.x - d.x) < 40 && Math.abs(p.z) < 40)
 }
 export function floorAt(d, x, z, margin = 0) {
   return d.rooms.some(

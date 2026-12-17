@@ -1,3 +1,4 @@
+import { speech } from './speech.js'
 import { residents } from './quests.js'
 
 export const talkButton = (n) =>
@@ -75,6 +76,7 @@ export function beginDialogue(main, id, send) {
     pending = text
     input.value = ''
     display()
+    speech.speak('own', text)
     request('say', text)
   }
   forget.onclick = () => {
@@ -101,6 +103,6 @@ export function beginDialogue(main, id, send) {
             ? 'Auf diesem Server ist kein KI-Modell eingerichtet.'
             : ''),
     )
-    return m.opened ? m.greeting : m.turns?.at(-1)?.answer
+    if (!m.error && !m.forgotten && !m.pending) return m.opened ? m.greeting : m.turns?.at(-1)?.answer
   }
 }

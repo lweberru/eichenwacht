@@ -1,3 +1,4 @@
+import { sleep } from './survival.js'
 import { editSpawn } from './spawns.js'
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -84,17 +85,19 @@ export function accounts({ game, file, save }) {
             color: p.color || 0,
             zone: zone(p),
             hp: Math.ceil(p.hp),
-            gold: p.bag.gold || 0,
-            online: game.online.has(p.id),
+            gold: (p.death?.bag || p.bag).gold || 0,
+            online: game.online.has(p.id) && !game.online.get(p.id).away,
+            away: !!game.online.get(p.id)?.away,
+            fallen: !!p.death,
           })),
         old: legacy
           .filter((k) => db.players[k])
           .map((k) => ({ name: db.players[k].name, id: db.players[k].id })),
       })
     }
-    function leave() {
+    function leave(rest = false) {
       if (session) {
-        game.leave(session)
+        game.leave(session, rest)
         session = null
         save()
         refresh()
@@ -260,6 +263,11 @@ export function accounts({ game, file, save }) {
           for (const peer of connections)
             if (peer.acc === target)
               peer.logout(target.blocked ? 'Konto gesperrt.' : 'Vom Server abgemeldet.')
+        if (m.action !== 'unblock')
+          for (const k of target.chars) {
+            const session = game.online.get(db.players[k].id)
+            if (session?.away) game.leave(session, true)
+          }
       } else if (m.action === 'backup') {
         fs.writeFileSync(file + '.backup.tmp', JSON.stringify(db), { mode: 0o600 })
         fs.renameSync(file + '.backup.tmp', file + '.backup')
@@ -293,6 +301,13 @@ export function accounts({ game, file, save }) {
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'sleep' && session) {
+          if (sleep(game, session)) {
+            leave(true)
+            roster()
+          }
+          return
+        }
         if (m.op === 'logout') {
           logout('Abgemeldet.')
           return

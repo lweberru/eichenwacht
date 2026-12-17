@@ -1,0 +1,114 @@
+import { activated } from './labyrinth.js'
+import { restProblem, campChance, atFire } from './survival.js'
+import { town, weatherNames } from './world.js'
+
+export function floorStatus(p, d) {
+  return (
+    'Ebene ' +
+    d.floor +
+    ' / ' +
+    d.total +
+    ' · Siegel ' +
+    d.seals.filter((_, i) => activated(p, d.x, i)).length +
+    ' / ' +
+    d.seals.length
+  )
+}
+export function dungeonGuide(p, d) {
+  const coords = ([x, z]) => 'X ' + (d.x + x) + ' · Z ' + z
+  return (
+    '<h3>' +
+    d.hall +
+    ' · ' +
+    d.threat +
+    '</h3><p>' +
+    floorStatus(p, d) +
+    '</p>' +
+    d.seals
+      .map(
+        (seal, i) =>
+          '<div class="row"><strong>' +
+          (activated(p, d.x, i) ? '✓' : '◇') +
+          ' ' +
+          seal[2] +
+          '</strong><small>' +
+          coords(seal) +
+          '</small></div>',
+      )
+      .join('') +
+    '<p>Berühre alle Siegel mit E. Sie zählen für dein Team auf dieser Ebene. ' +
+    (d.stair
+      ? 'Abstieg bei ' + coords(d.stair)
+      : 'Besiege den Kronenwächter und öffne den Kronenschatz bei ' +
+        coords(d.vault) +
+        ' mit einem Dietrich') +
+    '.</p><p>Weiche leuchtenden Kreisen aus. ' +
+    (d.ice ? 'Frost verlangsamt dich. ' : '') +
+    'Im Süden führt der türkis markierte Weg zurück. Der Vorraum ist geschützt.</p>'
+  )
+}
+export function leaderboard(rows, p) {
+  if (!rows) return '<p>Die Rangliste wird geladen …</p>'
+  return (
+    '<div class="options"><strong>' +
+    rows.length +
+    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Jeder Fertigkeitsrang zählt einen Punkt, jeder bekannte Spruch 12. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
+    rows
+      .map(
+        (q) =>
+          '<div class="' +
+          (p.name === q.name ? 'mine' : '') +
+          '"><b>' +
+          q.place +
+          '</b><span><i class="' +
+          (q.online ? 'lit' : '') +
+          '"></i>' +
+          q.name +
+          '</span><span>' +
+          q.ability +
+          '</span><span>' +
+          q.gear +
+          '</span><span>' +
+          q.magic +
+          '</span><strong>' +
+          q.total +
+          '</strong></div>',
+      )
+      .join('') +
+    '</div><small>Grün · in der Welt &nbsp; Grau · abgemeldet</small>'
+  )
+}
+export function restKey({ me: p, weather, now }) {
+  return [town(p)?.name, restProblem(p, now), atFire(p, now), p.skills.firemaking, p.bag.wood, weather]
+}
+export function restPanel({ me: p, weather, now }, button) {
+  const safe = town(p)
+  if (safe)
+    return (
+      '<h3>Rasten in ' +
+      safe.name +
+      '</h3><p>Im Dorf kannst du jederzeit sicher unterbrechen.</p>' +
+      button('Schlafen & Figur wechseln', 'sleep')
+    )
+  const issue = restProblem(p, now)
+  const nearby = atFire(p, now)
+  return (
+    '<h3>Lager · Feuermachen ' +
+    (p.skills.firemaking || 0) +
+    '</h3>' +
+    '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden und verlernt ungenutzte Fertigkeiten.</p>' +
+    (issue
+      ? '<p>' + issue + '</p>'
+      : nearby
+        ? '<p>Dein Feuer brennt noch <strong id="embers"></strong>. Bleibe zum Schlafen im Umkreis von 3 m.</p>' +
+          button('Schlafen & Figur wechseln', 'sleep')
+        : '<p>' +
+          weatherNames[weather] +
+          ' · ' +
+          campChance(p, weather) +
+          ' % Erfolg · ' +
+          (p.bag.wood || 0) +
+          ' Holz im Gepäck. Jeder Versuch verbraucht 2 Holz. Das Feuer brennt 3 Minuten. Wähle danach „Schlafen & Figur wechseln“.</p>' +
+          button('Lagerfeuer entzünden', 'camp', '', !(p.bag.wood >= 2)))
+  )
+}

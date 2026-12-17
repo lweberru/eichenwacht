@@ -1,6 +1,6 @@
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(canvas, { tap, target, zoom, stop, cycle, clear, steal }) {
+export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear, steal }) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
@@ -88,8 +88,14 @@ export function touchControls(canvas, { tap, target, zoom, stop, cycle, clear, s
   }
   function move(e) {
     if (!fingers.has(e.pointerId)) return
+    const before = [...fingers.values()]
     fingers.set(e.pointerId, e)
     if (fingers.size === 2) {
+      const after = [...fingers.values()]
+      const angle = ([a, b]) => Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX)
+      const delta = angle(after) - angle(before)
+      const rise = (e.clientY - before.find((v) => v.pointerId === e.pointerId).clientY) * 0.08
+      if (span > 30) rotate((Math.atan2(Math.sin(delta), Math.cos(delta)) * 180) / Math.PI, rise)
       const d = distance(fingers.values())
       if (d > 10 && span > 10) zoom(d / span)
       span = d

@@ -4,7 +4,7 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 42 Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 43 Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Waffenschaden.
 - Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.
@@ -13,6 +13,14 @@ Unter **K** siehst du alle 42 Fertigkeiten mit ihrem Trainingsfortschritt. Erfol
 - Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.
 
 Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.
+
+## Gemeinsam unterwegs
+
+**9** öffnet Teams für bis zu fünf Figuren. Das Kreuz am Lebensbalken heilt direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+
+**O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
+
+Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.
 
 ## Waffen & Abwehr
 
@@ -44,6 +52,7 @@ Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle di
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
+| Feuermachen | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
 | Reiten | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Automatisch |
 | Schwimmen | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
 | Holzfällen | Stärke | Bäume fällen. +1 Holz je 20 Ränge. | Automatisch |
@@ -302,10 +311,22 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 
 | Name | Portal X / Z | Empfehlung | Bewohner |
 | --- | --- | --- | --- |
-| Aschengruft | 0 / 30 | Südlich von Lichtfurt – Für Einsteiger | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
-| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
+| Aschengruft | 0 / 30 | Südlich von Lichtfurt – Mittel bis schwer · 2 Ebenen | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
+| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Schwer bis extrem · 3 Ebenen | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
 
 Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
+
+## Dungeon-Ebenen und Siegel
+
+| Ebene | Gefahr | Siegel bei X / Z | Ziel bei X / Z | Gegner |
+| --- | --- | --- | --- | --- |
+| Aschengruft 1 · Halle der Urnen | Mittel · 2 Fallen | Asche 477 / -19, Glut 522 / 4 | Abstieg 519 / -20 | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
+| Aschengruft 2 · Glutgewölbe | Schwer · 4 Fallen | Trauer 876 / -23, Flamme 925 / -24 | Kronenschatz 900 / -25 | Knochenknecht, Glutspinne, Nebelgeist, Aschenschleim, Truhenbeißer, Kronenwächter |
+| Eisenschlund 1 · Vorwerk | Schwer · 3 Fallen | Erz 687 / 14, Eis 714 / 14 | Abstieg 700 / -22 | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
+| Eisenschlund 2 · Kettenwerk | Sehr schwer · 5 Fallen | Amboss 1075 / -25, Kette 1125 / 14, Esse 1105 / -5 | Abstieg 1116 / -26 | Frostflatterer, Kristallkäfer, Nebelgeist, Eisengolem, Eiswyvern, Truhenbeißer, Kronenwächter |
+| Eisenschlund 3 · Herz aus Eis | Extrem · 7 Fallen | Winter 1274 / 12, Silber 1277 / -18, Sturm 1326 / 1 | Kronenschatz 1300 / -26 | Kristallkäfer, Frostflatterer, Eisengolem, Nebelgeist, Eiswyvern, Truhenbeißer, Kronenwächter |
+
+Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.
 
 ## Orklager
 
@@ -348,19 +369,19 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – |
 | Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – |
 | Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – |
-| Aschenschleim | Aschengruft | 38 | 5 | Physisch mit Verlangsamung | – |
-| Truhenbeißer | Aschengruft | 81 | 13 | Physisch im Nahkampf | – |
-| Kristallkäfer | Eisenschlund | 95 | 12 | Physisch im Nahkampf | – |
-| Eiswyvern | Eisenschlund | 118 | 14 | Magisch auf 6 m | – |
+| Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe | 38 | 5 | Physisch mit Verlangsamung | – |
+| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 81 | 13 | Physisch im Nahkampf | – |
+| Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 95 | 12 | Physisch im Nahkampf | – |
+| Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 118 | 14 | Magisch auf 6 m | – |
 | Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – |
 | Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – |
 | Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – |
 | Rotfuchs | Wildnis | 20 | 0 | Friedlich | Forelle |
 | Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | Forelle |
 | Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | Feuerherz |
-| Glutspinne | Aschengruft · Eisenschlund | 34 | 6 | Physisch mit Verlangsamung | – |
-| Knochenknecht | Aschengruft | 64 | 9 | Physisch im Nahkampf | – |
-| Nebelgeist | Aschengruft · Eisenschlund | 53 | 11 | Magisch auf 6 m | – |
-| Frostflatterer | Eisenschlund | 32 | 6 | Magisch im Nahkampf | – |
-| Eisengolem | Eisenschlund | 126 | 17 | Physisch im Nahkampf | – |
-| Kronenwächter | Aschengruft · Eisenschlund | 212 | 19 | Magisch im Nahkampf | – |
+| Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe | 34 | 6 | Physisch mit Verlangsamung | – |
+| Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – |
+| Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 53 | 11 | Magisch auf 6 m | – |
+| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 32 | 6 | Magisch im Nahkampf | – |
+| Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 126 | 17 | Physisch im Nahkampf | – |
+| Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 212 | 19 | Magisch im Nahkampf | – |

@@ -1,4 +1,4 @@
-import { species, depths } from './depths.js'
+import { species, floors as depths } from './depths.js'
 import { regions } from './bestiary.js'
 import { names } from './world.js'
 export function habitat(type) {

@@ -1,0 +1,76 @@
+import { randomUUID } from 'node:crypto'
+import { maxima } from '../client/progression.js'
+import { reconcile } from '../client/equipment.js'
+import { label, zone } from '../client/world.js'
+import { elixirs } from '../client/arcana.js'
+
+export function fall(game, p, killer) {
+  if (p.death) return
+  delete p.exposed
+  delete p.fire
+  const by = killer?.name || label[killer?.type] || 'die Wildnis'
+  if (killer?.name) {
+    if (p.bounty) {
+      killer.bag.gold = (killer.bag.gold || 0) + p.bounty
+      game.note(killer, 'Kopfgeld erhalten · ' + p.bounty + ' Gold')
+      p.bounty = 0
+    } else killer.bounty += 30
+  }
+  const losses = Object.entries(p.skills)
+    .filter(([, n]) => n > 0)
+    .sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .slice(0, 3)
+    .map(([key, n]) => ({ key, points: Math.ceil(n / 20) }))
+  // Hold the original inventory in escrow while the player decides. Income from
+  // sales and later event rewards must not become part of a previous death.
+  p.death = { id: randomUUID(), x: p.x, z: p.z, place: zone(p), by, losses, bag: p.bag }
+  for (const id of Object.keys(elixirs)) delete p[id]
+  Object.assign(p, {
+    hp: 0,
+    bag: {},
+    hidden: 0,
+    mount: null,
+    litUntil: 0,
+    torchLeft: 0,
+    lastHit: 0,
+    ward: 0,
+    slow: 0,
+  })
+  const s = game.online.get(p.id)
+  if (s?.away) game.online.delete(p.id)
+  if (s) Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null, pendingTalk: null })
+  game.broadcast({ log: p.name + ' fiel im Kampf gegen ' + by + '.', tone: 'bad' })
+}
+
+export function revive(game, s, { id, choice }) {
+  const { p } = s,
+    d = p.death
+  if (!d || d.id !== id || !['drop', 'keep'].includes(choice)) return
+  if (choice === 'drop') {
+    game.db.loot.push({
+      x: d.x,
+      z: d.z,
+      id: randomUUID(),
+      type: 'loot',
+      bag: d.bag,
+      until: game.now + 600000,
+      name: p.name,
+    })
+    Object.assign(p, { weapon: 'blade', equipment: {} })
+  } else {
+    for (const { key, points } of d.losses) p.skills[key] = Math.max(0, p.skills[key] - points)
+    for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
+    reconcile(p)
+  }
+  delete p.death
+  Object.assign(p, { ...maxima(p), x: 0, z: 0 })
+  Object.assign(s, { next: game.now, dx: 0, dz: 0, run: false, goal: null })
+  s.send({
+    reset: true,
+    log:
+      choice === 'drop'
+        ? 'Am Brunnen erwacht. Deine Beute bleibt 10 Minuten am Todesort.'
+        : 'Am Brunnen erwacht. Du hast dein Gepäck behalten.',
+    tone: 'sys',
+  })
+}

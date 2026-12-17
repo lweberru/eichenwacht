@@ -20,6 +20,13 @@ test(
     const world = new Game()
     const old = world.create(legacy, 'Altspieler')
     old.bag.gold = 777
+    // A distant, already surveyed patch must not depend on the current spawn.
+    const marker = world.login(legacy, () => {})
+    old.z = -115
+    const savedMap = world.snapshot(marker).survey.mask
+    old.z = 0
+    world.leave(marker)
+    const includes = (chart) => Buffer.from(savedMap, 'base64').every((b, i) => (b & chart[i]) === b)
     delete old.arcana
     delete old.stats
     writeFileSync(file, JSON.stringify(world.db))
@@ -182,10 +189,19 @@ test(
     await manage(a, 'promote', target.id)
     await a.request({ op: 'admin', action: 'backup' }, (m) => m.adminOK)
     assert.ok(existsSync(file + '.backup'))
-    await a.request({ op: 'select', id: old.id }, state)
+    const initial = await a.request({ op: 'select', id: old.id }, state)
+    assert.ok(includes(Buffer.from(initial.survey.mask, 'base64')))
     await b.request({ op: 'select', id: mine.chars[0].id }, state)
     const both = await a.wait((m) => m.state && m.online === 2)
     assert.equal(both.me.bag.gold, 777)
+    await a.request({ op: 'team', action: 'create' }, (m) => m.party?.members.length === 1)
+    a.sent({ op: 'team', action: 'invite', id: mine.chars[0].id })
+    const invite = await b.wait((m) => m.party?.invite)
+    await b.request(
+      { op: 'team', action: 'accept', id: invite.party.invite.id },
+      (m) => m.party?.members.length === 2,
+    )
+    assert.equal((await a.wait((m) => m.party?.members.length === 2)).party.members[1].name, 'Nordwind')
     assert.ok(!JSON.stringify(both).includes(password))
     a.sent({ op: 'chat', text: 'Grüße aus Lichtfurt' })
     assert.equal((await b.wait((m) => m.chat === 'Grüße aus Lichtfurt')).name, old.name)
@@ -194,6 +210,7 @@ test(
     await a.request({ op: 'roster' }, roster)
     const picked = await a.request({ op: 'select', id: second.chars[1].id }, state)
     assert.equal(picked.me.color, 2)
+    assert.ok(!includes(Buffer.from(picked.survey.mask, 'base64')))
     assert.equal(picked.me.bag.gold, 40)
     await a.request({ op: 'logout' }, (m) => m.logout)
     await a.request({ op: 'act', key: 1 }, deny)
@@ -218,8 +235,50 @@ test(
     assert.equal(access.users.filter((a) => a.admin).length, 2)
     assert.equal(existsSync(adminFile), false)
     const after = await c.request({ op: 'select', id: old.id }, state)
+    assert.ok(includes(Buffer.from(after.survey.mask, 'base64')))
     assert.ok(after.me.x > 1)
+    const ranking = await c.request({ op: 'ranking' }, (m) => m.ranking)
+    assert.equal(ranking.ranking.length, 3)
+    const sleeping = await c.request({ op: 'sleep' }, roster)
+    assert.equal(sleeping.online, 0)
+    assert.equal(after.party.members[1].online, false)
     assert.equal(after.weather, 'rain')
     assert.equal(after.rules.pvp, false)
+    // Prepare a remote campsite on the isolated save. Exercise the real transport
+    // path for an abrupt disconnect, an unattended restart, and a clean sleep.
+    await stop()
+    const fixture = JSON.parse(readFileSync(file))
+    const camping = Object.values(fixture.players).find((p) => p.id === old.id)
+    Object.assign(camping, {
+      x: 0,
+      z: -25,
+      bag: { ...camping.bag, wood: 4 },
+      skills: { firemaking: 100 },
+    })
+    fixture.spawns = []
+    fixture.settings.weather = 'sun'
+    writeFileSync(file, JSON.stringify(fixture))
+    await start()
+    const d = await client()
+    await d.secret({ op: 'login', name, password })
+    await d.request({ op: 'select', id: old.id }, state)
+    await d.request({ op: 'sleep' }, (m) => m.tone === 'bad')
+    const burning = await d.request({ op: 'camp' }, (m) => m.me?.fire)
+    assert.equal(burning.me.bag.wood, 2)
+    d.close()
+    await once(d, 'close')
+    await stop()
+    await start()
+    const e = await client()
+    const recovered = await e.secret({ op: 'login', name, password })
+    assert.equal(recovered.chars.find((q) => q.id === old.id).away, true)
+    const back = await e.request({ op: 'select', id: old.id }, state)
+    assert.equal(back.online, 1)
+    assert.ok(includes(Buffer.from(back.survey.mask, 'base64')))
+    assert.equal((await e.request({ op: 'sleep' }, roster)).online, 0)
+    assert.equal(
+      Object.values(JSON.parse(readFileSync(file)).players).find((q) => q.id === old.id).exposed,
+      undefined,
+    )
   },
 )

@@ -61,7 +61,7 @@ export function record(game, p, event, value, amount = 1) {
       event === 'victory' &&
       ch.bonus !== undefined &&
       !state.bonus &&
-      depthAt(value) === depths[ch.bonus]
+      depthAt(value)?.ice === depths[ch.bonus].ice
     ) {
       state.bonus = true
       game.note(p, 'Bonus gesichert · Ein Feuerherz bei der Rückkehr')

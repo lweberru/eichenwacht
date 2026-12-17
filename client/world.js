@@ -1,5 +1,6 @@
 import { campAt, outposts } from './frontier.js'
-import { depths, depthAt, floorAt, species } from './depths.js'
+import { buildDepths } from './labyrinth.js'
+import { floors, depths, depthAt, floorAt, species } from './depths.js'
 import { registerMagic, flowerAt, herbs } from './arcana.js'
 import { addEquipment } from './equipment.js'
 import { catalog, rank } from './progression.js'
@@ -124,6 +125,9 @@ export const label = {
   well: 'Mondbrunnen',
   ...Object.fromEntries(Object.entries(species).map(([k, v]) => [k, v.name])),
   portal: 'Dungeon',
+  seal: 'Siegel',
+  fireTrap: 'Glutfalle',
+  frostTrap: 'Frostfalle',
   loot: 'Beute',
   house: 'Heim',
   ruin: 'Runenstein',
@@ -390,6 +394,7 @@ for (const [i, d] of depths.entries()) {
     creatures.push({ type, x: d.x + x, z, id: 'd' + i + '-' + j, seconds: type === 'warden' ? 180 : 55 })
 }
 outposts(add)
+buildDepths(floors, add, portals, creatures)
 export const solid = objects.filter((o) => o.r)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()

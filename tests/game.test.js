@@ -42,7 +42,10 @@ test('Resources are shared, timed, range-limited and materials cannot be duplica
   act(b, 4, tree.id)
   assert.equal(a.p.bag.wood, 4)
   assert.equal(b.p.bag.wood, undefined)
-  g.now += 21000
+  g.now += 60000
+  act(b, 4, tree.id)
+  assert.equal(b.p.bag.wood, undefined)
+  g.now += 15 * 60000
   act(b, 4, tree.id)
   assert.equal(b.p.bag.wood, 4)
   op(a, { op: 'craft', item: 'sword' })
@@ -85,6 +88,8 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(a.p.bounty, 10)
   for (let i = 0; i < 4; i++) act(a, 2, b.p.id)
   assert.equal(a.p.bounty, 40)
+  assert.ok(b.p.death)
+  op(b, { op: 'revive', id: b.p.death.id, choice: 'drop' })
   assert.equal(b.p.z, 0)
   assert.deepEqual(b.p.bag, {})
   assert.equal(g.db.loot.length, 1)
@@ -121,6 +126,7 @@ test('Tame, build and breed, keep the house and its private chest after death an
   assert.equal(b.p.bag.potion, 3)
   assert.equal(g.snapshot(b).homes[0].bag, undefined)
   g.die(a.p)
+  op(a, { op: 'revive', id: a.p.death.id, choice: 'drop' })
   const loaded = new Game(JSON.parse(JSON.stringify(g.db)))
   const s = loaded.login('first', () => {})
   assert.equal(loaded.home(s.p).bag.potion, 1)
@@ -196,7 +202,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
 
 import { catalog, maxima } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
-test('All 42 skills train through play. Attributes and derived values rise.', () => {
+test('All 43 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
     p = a.p
   const doIt = (m) => op(a, m)
@@ -204,6 +210,8 @@ test('All 42 skills train through play. Attributes and derived values rise.', ()
   const at = (o) => Object.assign(p, { x: o.x + 1, z: o.z })
   const bag = p.bag
   for (const k of ['ore', 'wood', 'herb', 'fish', 'dew', 'shard', 'resin', 'rune', 'gold']) bag[k] = 200
+  Object.assign(p, { x: 0, z: -25 })
+  doIt({ op: 'camp' })
   for (const item of Object.keys(recipes)) doIt({ op: 'craft', item })
   for (const [type, key] of [
     ['herb', 0],
@@ -269,7 +277,7 @@ test('All 42 skills train through play. Attributes and derived values rise.', ()
     Object.keys(catalog).filter((k) => !p.skills[k]),
     [],
   )
-  assert.equal(Object.keys(catalog).length, 42)
+  assert.equal(Object.keys(catalog).length, 43)
   for (const [k, attr] of [
     ['hp', 'str'],
     ['mp', 'int'],
@@ -305,7 +313,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     Object.assign(b.p, { x: 2, z: -25, hp: 30 })
     p.skills.magic = s.level
     if (!p.book.includes(key)) p.book.push(key)
-    const cast = () => op(a, { op: 'cast', spell: key, id: m.id })
+    const cast = () => op(a, { op: 'cast', spell: key, id: s.power ? m.id : undefined })
     cast()
     assert.equal(p.mp, 100)
     p.bag = { ...s.cost }
@@ -382,7 +390,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     assert.ok(!messages.some((m) => m.voice))
     Object.assign(a.p, { x: mob.x, z: mob.z + 1 })
     g.tick(0.05, g.now + 50)
-    assert.equal(a.p.hp, 100 - kind.dmg)
+    assert.equal(a.p.hp, 100 - (mob.strike ?? kind.dmg))
     assert.ok(messages.some((m) => m.voice === 'attack' && m.type === type))
     mob.hp = 1
     act(a, 7, mob.id)
@@ -395,7 +403,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     g.tick(0.05, mob.returnAt - 1)
     assert.ok(mob.hp <= 0)
     g.tick(0.05, mob.returnAt)
-    assert.equal(mob.hp, kind.hp)
+    assert.equal(mob.hp, mob.max)
   }
 })
 test('Spawn edits apply immediately to live monsters and survive reloading the saved world', () => {

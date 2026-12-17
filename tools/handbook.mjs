@@ -9,7 +9,7 @@ import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
 import { groups, attributes, agilitySkills } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
-import { depths, species } from '../client/depths.js'
+import { depths, floors, species } from '../client/depths.js'
 
 const out = []
 function table(title, heads, rows) {
@@ -35,7 +35,7 @@ out.push(
   '',
   'Unter **K** siehst du alle ' +
     Object.keys(skills).length +
-    ' Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
+    ' Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
   '- Stärke erhöht die Lebenspunkte und den Waffenschaden.',
   '- Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.',
@@ -44,6 +44,16 @@ out.push(
   '- Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.',
   '',
   'Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.',
+  '',
+)
+out.push(
+  '## Gemeinsam unterwegs',
+  '',
+  '**9** öffnet Teams für bis zu fünf Figuren. Das Kreuz am Lebensbalken heilt direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
+  '',
+  '**O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
+  '',
+  'Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.',
   '',
 )
 for (const [group, entries] of Object.entries(groups))
@@ -219,6 +229,26 @@ table(
 )
 out.push(
   'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  '',
+)
+table(
+  'Dungeon-Ebenen und Siegel',
+  ['Ebene', 'Gefahr', 'Siegel bei X / Z', 'Ziel bei X / Z', 'Gegner'],
+  [...floors]
+    .sort((a, b) => a.grade - b.grade)
+    .map((d) => [
+      (d.ice ? 'Eisenschlund' : 'Aschengruft') + ' ' + d.floor + ' · ' + d.hall,
+      d.threat + ' · ' + d.traps.length + ' Fallen',
+      d.seals.map(([x, z, name]) => name + ' ' + (x + d.x) + ' / ' + z).join(', '),
+      (d.stair ? 'Abstieg ' : 'Kronenschatz ') +
+        (d.x + (d.stair || d.vault)[0]) +
+        ' / ' +
+        (d.stair || d.vault)[1],
+      [...new Set(d.packs.map(([k]) => species[k].name))].join(', '),
+    ]),
+)
+out.push(
+  'Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.',
   '',
 )
 table(

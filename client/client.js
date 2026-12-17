@@ -1,3 +1,6 @@
+import { friendly, cooperation } from './cooperation.js'
+import { speech } from './speech.js'
+import { cameraControls } from './camera.js'
 import { binding, shortcut } from './shortcuts.js'
 import { touchControls } from './touch.js'
 import { species } from './depths.js'
@@ -51,6 +54,8 @@ function transmit(m) {
 function leave() {
   release()
   ui.open('')
+  speech.stop()
+  group.clear()
   ready = false
   state = null
   player = null
@@ -69,7 +74,13 @@ function leave() {
 }
 function cast(spell) {
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
-  send({ op: 'cast', spell, id: spells[spell].power ? target?.id : undefined })
+  const ally = friendly(state, focus)
+  if (ally && spells[spell].power) return notice('Dieses Ziel gehört zu deinem Team.')
+  send({
+    op: 'cast',
+    spell,
+    id: spell === 'heal' && ally ? focus : spells[spell].power ? target?.id : undefined,
+  })
 }
 function send(data) {
   if (ready && ws?.readyState === 1) ws.send(JSON.stringify(data))
@@ -77,6 +88,9 @@ function send(data) {
 function act(key, id) {
   if (!state) return
   const target = state.entities.find((o) => o.id === focus && !o.pet)
+  if (!id && [1, 2].includes(key) && friendly(state, focus))
+    return notice('Dieses Ziel gehört zu deinem Team.')
+  if (key === 3 && friendly(state, focus)) id = focus
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable) id = interactable.id
   if (!key && !id && fishing(player)) key = 6
@@ -95,7 +109,18 @@ function quick(i) {
   el.classList.add('flash')
   setTimeout(() => el.classList.remove('flash'), 230)
 }
-const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick)
+const camera = cameraControls(view.orient, notice)
+const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick, camera)
+function selectMate(id) {
+  release()
+  focus = focus === id ? null : id
+  notice(
+    focus
+      ? 'Teamziel · ' + state.party.members.find((q) => q.id === id).name + ' · Heilung wirken'
+      : 'Ziel gelöst',
+  )
+}
+const group = cooperation(send, selectMate)
 const lobby = gate(transmit, leave)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -113,7 +138,13 @@ function connect() {
           'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
-      if (!ready || dist(player, m.me) > 3) {
+      if (m.me.death && !state?.me.death) {
+        release()
+        ui.open('')
+        focus = null
+        speech.stop()
+      }
+      if (!ready || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
         interactable = null
         player = { ...m.me }
         goal = null
@@ -121,12 +152,16 @@ function connect() {
       }
       state = m
       $('#steal').hidden =
+        friendly(m, focus) ||
         !m.rules.pvp ||
         !focus ||
         !m.entities.some((o) => o.type === 'player' && o.id === focus && !safe(o) && dist(o, m.me) < 2.4)
       anchor = performance.now()
       if (!dir.dx && !dir.dz) player.a = m.me.a
       ui.update(m)
+      group.update(m, focus)
+    } else if (m.ranking) {
+      ui.leaders(m.ranking)
     } else if (m.voice && player) {
       audio.voice(m.type, m.voice, dist(player, m))
     } else if (m.worldMessage) {
@@ -142,15 +177,20 @@ function connect() {
         focus = null
       }
     } else if (m.chat) {
+      if (m.id === state?.me.id) speech.speak('own', m.chat)
       log(m.name + ' · ' + m.chat, 'world')
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
       if (ui.page === 'quests') ui.showBook(true)
     } else if (m.dialogue) {
       const words = ui.reply(m)
-      if (words) view.speak(m.dialogue, words.length)
+      if (words) {
+        view.speak(m.dialogue, words.length)
+        speech.speak('npc', words, m.dialogue)
+      }
     } else if (m.conversation) {
       ui.conversation(m)
+      if (ui.page === 'quests' && m.quest?.speech) speech.speak('npc', m.quest.speech, m.conversation)
     } else if (m.panel) {
       if (ui.page !== m.panel) ui.open(m.panel, m.shop)
     } else if (m.fx) effect(m)
@@ -191,6 +231,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
+  if (state?.me.death) return
   if (e.target.matches('input,select')) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -241,6 +282,8 @@ window.addEventListener('keydown', (e) => {
     const page = {
       j: 'quests',
       0: 'shortcuts',
+      9: 'team',
+      f2: 'ranking',
       b: 'magic',
       i: 'bag',
       k: 'skills',
@@ -259,6 +302,7 @@ document.addEventListener('focusin', (e) => {
 const verbs = {
   npc: 'Sprechen',
   portal: 'Portal benutzen',
+  seal: 'Siegel erwecken',
   cache: 'Schloss öffnen',
   herb: 'Sternkraut sammeln',
   rock: 'Erz abbauen',
@@ -317,6 +361,7 @@ function pick(x, y) {
 const touch = touchControls(canvas, {
   tap: choose,
   zoom: view.zoom,
+  rotate: camera.rotate,
   stop: () => {
     goal = null
     held = false
@@ -347,15 +392,22 @@ const touch = touchControls(canvas, {
     if (focus) send({ op: 'steal', id: focus })
   },
 })
+let orbit
 canvas.onpointerdown = (e) => {
-  if (!ready) return
+  if (!ready || state?.me.death) return
+  if (e.button === 2 && e.pointerType !== 'touch') {
+    orbit = e
+    canvas.setPointerCapture(e.pointerId)
+    return
+  }
   if (e.pointerType === 'touch') touch.start(e)
   else choose(e)
 }
 function choose(e) {
-  if (!ready) return
+  if (!ready || state?.me.death) return
   const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
   pointer = { x: e.clientX, y: e.clientY }
+  if (friendly(state, o?.id)) return selectMate(o.id)
   focus = o?.id
   if (e.shiftKey && o?.hp && o.type !== 'player') {
     goal = null
@@ -386,6 +438,12 @@ function choose(e) {
   }
 }
 canvas.onpointermove = (e) => {
+  if (orbit?.pointerId === e.pointerId) {
+    camera.rotate((e.clientX - orbit.clientX) * 0.38, (e.clientY - orbit.clientY) * 0.18)
+    orbit = e
+    hover = null
+    return
+  }
   if (e.pointerType === 'touch') return touch.move(e)
   pointer = { x: e.clientX, y: e.clientY }
   hover = pick(pointer.x, pointer.y)
@@ -401,6 +459,7 @@ canvas.onpointerup = (e) => {
 }
 canvas.onpointercancel = (e) => (e.pointerType === 'touch' ? touch.end(e) : release())
 canvas.onlostpointercapture = (e) => {
+  if (orbit?.pointerId === e.pointerId) orbit = null
   if (e.pointerType === 'touch') touch.end(e)
 }
 canvas.oncontextmenu = (e) => e.preventDefault()
@@ -420,6 +479,7 @@ function walk(dt, now, arr) {
     dz = touch.axis.z
     goal = null
   }
+  if (!goal) ({ dx, dz } = view.ground(dx, dz))
   if (goal) {
     const o = goal.id ? arr.find((o) => o.id === goal.id) : goal
     if (!o) goal = null
@@ -492,7 +552,7 @@ function overlays(arr, now) {
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
         o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
-        'other',
+        friendly(state, o.id) ? 'deliver' : 'other',
       )
     else if (o.type === 'npc') {
       const q = state.me.quests?.find((q) => q.npc === o.id)
@@ -505,11 +565,14 @@ function overlays(arr, now) {
         (done ? '✓ ' : q ? '? ' : '! ') + o.name + ' · E',
         done ? 'deliver' : 'patron',
       )
-    } else if (o.type === 'portal') {
-      const behind = o.z > player.z && dist(o, player) < 4.4
+    } else if (o.type === 'seal' || o.vault)
+      tag(o.id, o.x, o.z, o.vault ? 1.46 : 3.26, o.title + ' · E', 'deliver')
+    else if (o.type === 'portal') {
+      const behind = view.local(o.x, o.z).y > view.local(player.x, player.z).y && dist(o, player) < 4.4
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
     } else if (o.type === 'loot' && o.eventId) tag(o.id, o.x, o.z, 2.1, 'Sternensplitter · E', 'deliver')
-    else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)
+    else if (o.type === 'loot')
+      tag(o.id, o.x, o.z, 1.3, (o.reserved ? 'Teambeute · ' : 'Beute · ') + o.name)
     else if (o.hp && species[o.type]?.dmg)
       tag(
         o.id,
@@ -627,7 +690,7 @@ function overlays(arr, now) {
 // Keep input responsive independently of GPU frame time.
 let lastSim = performance.now()
 function simulate(now, arr) {
-  if (!ready || now <= lastSim) return
+  if (!ready || state.me.death || now <= lastSim) return
   walk(Math.min(0.085, (now - lastSim) / 1000), now, arr)
   lastSim = now
 }

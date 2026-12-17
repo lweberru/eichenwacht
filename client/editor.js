@@ -1,6 +1,6 @@
 import { surface, ready } from './chart.js'
 import { towns, SIZE, objects } from './world.js'
-import { depths, depthAt, species } from './depths.js'
+import { floors as depths, depthAt, species } from './depths.js'
 export function editor(root, points, transmit, selected, area) {
   const q = (s) => root.querySelector(s)
   const container = q('#editor')

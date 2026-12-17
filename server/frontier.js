@@ -6,7 +6,17 @@ import { clear, nearby, dist } from '../client/world.js'
 // boundary must not heal a creature or change the value of its loot.
 export function strength(point) {
   const { hp, dmg } = species[point.type]
-  if (!dmg || depthAt(point)) return { max: hp }
+  if (!dmg) return { max: hp }
+  const floor = depthAt(point)
+  if (floor) {
+    const boss = point.type === 'warden'
+    const factor = floor.multiplier
+    return {
+      max: Math.round(hp * factor * (boss && floor.vault ? 1.55 : 1)),
+      strike: Math.round(dmg * factor),
+      grade: floor.grade,
+    }
+  }
   const level = danger(point)
   const factor = [0, 0.55, 1, 1.32, 1.7][level]
   return {

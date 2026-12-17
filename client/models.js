@@ -509,6 +509,13 @@ export function model(o) {
       case 'arch':
         stoneArch()
         break
+      case 'stump':
+        cyl(oak, 0, 0.33, 0, 0.52, 0.65, 0.85, 10)
+        cyl(cut, 0, 0.665, 0, 0.416, 0.03, 1, 10)
+        cyl(timber, 0, 0.687, 0, 0.24, 0.02, 1, 10)
+        for (let i = 0; i < 6; i++)
+          beam(oak, 0, 0.45, 0, 0.72 * sin(i * 1.047), 0.03, 0.72 * cos(i * 1.047), 0.19)
+        break
       case 'tree':
         tree(kind)
         break
@@ -656,6 +663,20 @@ export function model(o) {
         }
         cyl(0xffed96, 0, 0.7, 0, 0.41, 1.53, 0, 6)
         break
+      case 'seal': {
+        const tint = kind === 2 ? 0x60ffb9 : kind ? 0x66ebff : 0xff9f36
+        cyl(0x342c44, 0, 0.21, 0, 0.79, 0.42, 0.8, 8)
+        cyl(tint, 0, 0.45, 0, 0.63, 0.1, 1, 8)
+        cyl(0x5d5061, 0, 0.78, 0, 0.57, 0.6, 0.7, 8)
+        cyl(gold, 0, 1.11, 0, 0.53, 0.1, 1, 8)
+        for (let j = 0; j < 4; j++) {
+          const a = (j * PI) / 2
+          cyl(iron, sin(a) * 0.47, 1.42, cos(a) * 0.47, 0.14, 0.77, 0, 5)
+        }
+        for (const s of [-1, 1]) cyl(tint, 0, 1.99 + s * 0.39, 0, 0.5, 0.78, 0, 5, s === 1 ? 0 : PI)
+        box(linen, 0, 1.98, 0.424, 0.254, 0.254, 0.118, 0, 0, 0.785)
+        break
+      }
       case 'portal': {
         const tint = kind ? 0x58f4fa : 0xffa031
         box(0x211c36, 0, 1.2, 0, 2.4, 2.5, 0.65)
@@ -1319,7 +1340,7 @@ export function animal(type, saddled = false) {
 export function vault(d, glow) {
   const m = cached('vault' + d.x, () => {
     const underground = (x, z) => floorAt(d, d.x + x, z)
-    const ice = d.x === 700
+    const ice = d.ice
     const dice = random(d.x)
     const palette = ice
       ? [0x63809c, 0x59748e, 0x678794, 0x536d80]

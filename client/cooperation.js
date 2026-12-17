@@ -1,0 +1,190 @@
+import { dist, skills } from './world.js'
+import { sight } from './depths.js'
+
+const mates = (state) => state.party?.members || []
+export const friendly = (state, id) => !!id && mates(state).some((q) => q.id === id)
+const nearby = (state) =>
+  state.entities.filter(
+    (o) =>
+      o.type === 'player' &&
+      !o.away &&
+      o.id !== state.me.id &&
+      !friendly(state, o.id) &&
+      dist(state.me, o) <= 18,
+  )
+export function partyKey(state) {
+  return [
+    state.party?.invite,
+    mates(state).map(({ id, name, online, away }) => [id, name, online, away]),
+    nearby(state).map((o) => [o.id, o.name]),
+  ]
+}
+export function partyPanel(state) {
+  const team = mates(state),
+    lead = team[0]?.id === state.me.id,
+    invite = state.party?.invite
+  const button = (text, action, id = '') =>
+    '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
+  let html = ''
+  if (invite)
+    html +=
+      '<section class="loadout"><strong>' +
+      invite.name +
+      ' lädt dich ein</strong><p>Die Einladung gilt 45 Sekunden.</p><div class="options">' +
+      button('Annehmen', 'accept', invite.id) +
+      button('Ablehnen', 'decline') +
+      '</div></section>'
+  if (!team.length)
+    html +=
+      '<p>Erkunde die Welt mit bis zu vier weiteren Figuren. Geht zum Einladen auf höchstens 18 m aneinander heran.</p>' +
+      button('Team gründen', 'create')
+  else {
+    html += '<h3>Dein Team · ' + team.length + ' / 5</h3>'
+    for (const [i, q] of team.entries()) {
+      html +=
+        '<div class="row"><div><strong>' +
+        q.name +
+        '</strong><small>' +
+        (i ? 'Mitglied' : 'Leitung') +
+        ' · ' +
+        (q.away ? 'Abwesend' : q.online ? 'Online' : 'Offline') +
+        '</small></div>' +
+        (lead && i
+          ? (q.online && !q.away ? button('Leitung', 'transfer', q.id) : '') +
+            button('Entfernen', 'remove', q.id)
+          : '') +
+        '</div>'
+    }
+    if (lead && team.length < 5) {
+      const people = nearby(state)
+      html +=
+        '<h3>In der Nähe</h3>' +
+        (people
+          .map(
+            (q) =>
+              '<div class="row"><div>' +
+              q.name +
+              '</div>' +
+              button('Einladen', 'invite', q.id) +
+              '</div>',
+          )
+          .join('') || '<p>Keine weiteren Figuren in Sichtweite.</p>')
+    }
+    html += '<p>' + button('Team verlassen', 'leave') + '</p>'
+  }
+  return (
+    html +
+    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Wähle einen Lebensbalken und wirke Heilung oder tippe direkt auf das Kreuz. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Wenn ihr gemeinsam kämpft, ist Monsterbeute 30 Sekunden für die nahen Teammitglieder reserviert. Beim Plündern teilt ihr Gold im Umkreis von 18 m. Den Rest behält die plündernde Figur. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
+  )
+}
+
+export function cooperation(send, select) {
+  const dock = document.querySelector('#crew'),
+    menu = document.querySelector('#team-toggle'),
+    modal = document.querySelector('#fallen')
+  let key = '',
+    deathId = ''
+  dock.onclick = (e) => {
+    const button = e.target.closest('button')
+    if (!button) return
+    if (button.dataset.treat) send({ op: 'cast', spell: 'heal', id: button.dataset.treat })
+    else select(button.dataset.member)
+  }
+  modal.oncancel = (e) => e.preventDefault()
+  modal.onclick = (e) => {
+    const action = e.target.closest('button')?.dataset.choice
+    if (!action) return
+    if (action === 'keep' || action === 'drop') send({ op: 'revive', choice: action, id: deathId })
+  }
+  function death(p) {
+    const d = p?.death
+    if (!d) {
+      deathId = ''
+      if (modal.open) modal.close()
+      return
+    }
+    if (deathId === d.id) return
+    deathId = d.id
+    const impact = d.losses
+      .map(
+        ({ key, points }) =>
+          '<span>' +
+          skills[key] +
+          ' <b>' +
+          p.skills[key] +
+          ' → ' +
+          (p.skills[key] - points) +
+          '</b></span>',
+      )
+      .join('')
+    modal.innerHTML =
+      '<div class="soul-mark">✦</div><h2>Du bist gefallen</h2><p>' +
+      d.by +
+      ' · ' +
+      d.place +
+      ' · ' +
+      Math.round(d.x) +
+      ' / ' +
+      Math.round(d.z) +
+      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Jeder kann sie aufnehmen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
+      (impact
+        ? 'Du verlierst je 5 % deiner drei höchsten Fertigkeiten, auf ganze Punkte aufgerundet.'
+        : 'Du hast noch keine Fertigkeitspunkte zu verlieren.') +
+      '</p><div class="losses">' +
+      impact +
+      '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Beide Wege führen zum Brunnen von Lichtfurt. Grundwerte, Zauber und Karte bleiben erhalten.</small>'
+    modal.showModal()
+    modal.focus()
+  }
+  function update(state, focus) {
+    death(state.me)
+    const invite = state.party?.invite
+    menu.classList.toggle('invited', !!invite)
+    menu.querySelector('span').textContent = invite ? 'Einladung' : 'Team'
+    const members = mates(state).filter((q) => q.id !== state.me.id)
+    const sig = JSON.stringify(members.map((q) => [q.id, q.name]))
+    if (sig !== key) {
+      key = sig
+      dock.innerHTML = members
+        .map(
+          (q) =>
+            '<div class="friend"><button data-member="' +
+            q.id +
+            '"><strong>' +
+            q.name +
+            '</strong><span></span><i></i></button><button data-treat="' +
+            q.id +
+            '" aria-label="' +
+            q.name +
+            ' heilen" title="Heilung · 16 Mana und 1 Sternkraut">✚</button></div>',
+        )
+        .join('')
+    }
+    members.forEach((q, i) => {
+      const row = dock.children[i],
+        btn = row.firstElementChild,
+        heal = row.lastElementChild
+      const here = state.entities.find((o) => o.id === q.id)
+      const active = q.online && q.hp > 0
+      const reach = here && dist(here, state.me) <= 10 && sight(state.me, here)
+      btn.disabled = !active
+      btn.classList.toggle('aimed', focus === q.id)
+      btn.setAttribute('aria-pressed', String(focus === q.id))
+      btn.querySelector('span').textContent = !q.online
+        ? 'Offline'
+        : !q.hp
+          ? 'Gefallen'
+          : q.hp + ' / ' + q.max
+      btn.querySelector('i').style.setProperty('--life', (active ? (100 * q.hp) / q.max : 0) + '%')
+      heal.disabled = !active || !reach || q.hp >= q.max || state.me.mp < 16 || !state.me.bag.herb
+    })
+  }
+  return {
+    update,
+    clear() {
+      key = ''
+      dock.replaceChildren()
+      death(null)
+    },
+  }
+}

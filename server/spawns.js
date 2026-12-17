@@ -17,6 +17,18 @@ export function populate(game) {
   addFauna(game.db)
   addHerds(game.db, mounts)
   addOrcs(game.db)
+  if (!game.db.labyrinthVersion) {
+    game.db.labyrinthVersion = 1
+    const points = game.db.spawns
+    if (points.some((p) => /^(a\d+|d[01]-\d+)$/.test(p.id))) {
+      let free = 1200 - points.reduce((n, p) => n + p.count, 0)
+      for (const c of creatures) {
+        if (!/^d[234]-/.test(c.id) || points.some((p) => p.id === c.id) || free <= 0) continue
+        points.push({ ...c, count: 1 })
+        free--
+      }
+    }
+  }
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
 }
 export function editSpawn(game, m) {
@@ -46,7 +58,7 @@ export function editSpawn(game, m) {
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(z) ||
-    Math.abs(x) > 750 ||
+    Math.abs(x) > 1340 ||
     Math.abs(z) > 360 ||
     !clear({ x, z }, nearby({ x, z }, game.db.homes)) ||
     (species[type].dmg && safe({ x, z })) ||

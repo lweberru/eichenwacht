@@ -29,7 +29,11 @@ test('Four surface bands change spawn health and actual incoming damage, with no
   const early = {}
   assert.equal(spoils(early, { type: 'wyrm', level: 1 }, false, () => 0).tier, 2)
   assert.equal(early.core, undefined)
-  assert.deepEqual(strength({ x: 500, z: 3, type: 'spider' }), { max: species.spider.hp })
+  assert.deepEqual(strength({ x: 500, z: 3, type: 'spider' }), {
+    max: species.spider.hp,
+    strike: species.spider.dmg,
+    grade: 1,
+  })
   const near = mobs.find((m) => m.level === 2)
   Object.assign(near, { x: 86, z: 0, base: { x: 86, z: 0 }, target: p.id })
   Object.assign(p, { x: 84.9, z: 0, hp: 100 })

@@ -76,6 +76,7 @@ test('Six families have improving equipment and increasing skill thresholds. Aut
   g.tick(0.05, g.now + 50)
   assert.equal(p.weapon, 'blade')
   g.die(p)
+  op('revive', { id: p.death.id, choice: 'drop' })
   assert.equal(armament(p, g.now).guard, 0)
   assert.equal(g.db.loot.at(-1).bag.bow4, 1)
 })

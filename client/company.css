@@ -1,0 +1,331 @@
+#team-toggle {
+  position: absolute;
+  top: 148px;
+  left: 205px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  border: 1px solid #b99864;
+  background: var(--panel);
+  box-shadow: var(--trim);
+  color: #ffdfa0;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+#team-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+#team-toggle.invited {
+  color: #bbfff0;
+  border-color: #76dfbf;
+  box-shadow: 0 0 15px #57dfaf91;
+}
+#crew {
+  position: absolute;
+  top: 197px;
+  left: 36px;
+  width: 232px;
+  display: grid;
+  gap: 5px;
+}
+#world-event:not([hidden]) ~ #crew {
+  top: 283px;
+}
+.friend {
+  display: flex;
+  gap: 4px;
+}
+.friend button {
+  border-radius: 6px;
+  background: linear-gradient(112deg, #222934f5, #111923ec);
+  border: 1px solid #947950;
+  box-shadow: 0 1px 5px #0007;
+  color: #ffe8b9;
+  height: 44px;
+}
+.friend [data-member] {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+}
+.friend strong {
+  font: 13px Inter;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 107px;
+  text-align: left;
+  white-space: nowrap;
+}
+.friend span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #ffefe0;
+}
+.friend i {
+  grid-column: span 2;
+  display: block;
+  height: 8px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #0e0b0b;
+  background: linear-gradient(90deg, #ae2921, #ed6554 var(--life), #382223 var(--life));
+}
+.friend [data-treat] {
+  width: 44px;
+  color: #99f2c4;
+  font-size: 21px;
+}
+.friend .aimed {
+  border-color: #9dfccb;
+  box-shadow: 0 0 9px #60eebb81;
+}
+.friend [data-treat]:disabled {
+  color: #8e918d;
+}
+#fallen {
+  padding: 25px 28px;
+  width: min(666px, 94vw);
+  max-height: 92dvh;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at top, #46332a, #171c21 60%);
+  color: #ede8df;
+  text-align: center;
+  border: 1px solid #d6aa66;
+  box-shadow:
+    var(--trim),
+    0 30px 100px #000b;
+}
+#fallen::backdrop {
+  background: #0d101ac9;
+  backdrop-filter: blur(3px) grayscale(0.7);
+}
+#fallen h2 {
+  color: #ffdc94;
+  font: 30px Title;
+  margin: 5px 0;
+}
+#fallen h3 {
+  margin: 0;
+  color: #ffdb9a;
+  font: 18px Title;
+}
+#fallen p,
+#fallen small {
+  font-size: 13px;
+  color: #d4cfc5;
+  line-height: 1.55;
+}
+.soul-mark {
+  color: #ffdaa1;
+  font-size: 35px;
+  text-shadow: 0 0 23px #ff9a32;
+}
+.fates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 17px 0;
+  text-align: left;
+}
+.fates section {
+  border: 1px solid #96734970;
+  background: #10171bbb;
+  border-radius: 9px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.losses {
+  display: grid;
+  gap: 5px;
+  color: #ebcfa7;
+  font-size: 13px;
+  padding-bottom: 15px;
+}
+.losses b {
+  float: right;
+  color: #ffad98;
+}
+.fates button {
+  margin-top: auto;
+  min-height: 45px;
+  border: 1px solid #d1a96c;
+  color: #ffe4a8;
+  background: #332719;
+  border-radius: 5px;
+  font-weight: bold;
+}
+.fates button:hover,
+.fates button:focus-visible {
+  background: #664728;
+}
+.touch #team-toggle {
+  top: 128px;
+  left: 185px;
+  min-height: 44px;
+}
+.touch #team-toggle b {
+  display: none;
+}
+.touch #crew {
+  top: 184px;
+}
+.touch #world-event:not([hidden]) ~ #crew {
+  top: 266px;
+}
+@media (max-width: 980px) {
+  .touch #team-toggle {
+    left: 160px;
+    top: 104px;
+  }
+  .touch #crew {
+    top: 154px;
+    left: 20px;
+  }
+  .touch #world-event:not([hidden]) ~ #crew {
+    top: 238px;
+  }
+}
+@media (max-height: 760px) {
+  #crew {
+    max-height: 185px;
+    overflow: auto;
+    pointer-events: auto;
+  }
+}
+@media (max-width: 620px) {
+  .fates {
+    grid-template-columns: 1fr;
+  }
+  .touch #team-toggle {
+    top: 105px;
+    left: 150px;
+    padding: 5px 9px;
+  }
+  .touch #team-toggle:not(.invited) span {
+    display: none;
+  }
+  .touch #crew {
+    top: 160px;
+    width: 190px;
+  }
+  .friend strong {
+    max-width: 72px;
+  }
+  .touch #world-event:not([hidden]) ~ #crew {
+    top: 242px;
+  }
+}
+#fallen:not([open]) {
+  display: none;
+}
+#camera-tools {
+  position: absolute;
+  top: 230px;
+  right: 61px;
+  display: flex;
+  gap: 12px;
+}
+#camera-tools button {
+  border: 1px solid #b99864;
+  background: var(--panel);
+  box-shadow: var(--trim);
+  color: #ffdfa0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+#camera-tools button:hover,
+#fullscreen[aria-pressed='true'] {
+  color: white;
+  background: #664728;
+}
+#camera-tools svg {
+  width: 21px;
+  height: 21px;
+}
+.touch #camera-tools {
+  top: 215px;
+  right: 56px;
+}
+#view-controls output {
+  font-variant-numeric: tabular-nums;
+  width: 50px;
+  text-align: right;
+}
+#speech select {
+  max-width: 65%;
+  color: #ffd98e;
+  background: #283239;
+}
+#speech .options label {
+  display: flex;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+}
+#speech input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  accent-color: #c49c64;
+}
+#panel .risk {
+  color: #ffbd95;
+}
+#panel.settings .options {
+  margin: 8px 0;
+}
+#panel.settings main > button[data-op='sleep'] {
+  margin-bottom: 5px;
+}
+.scores {
+  margin: 12px 0;
+  overflow: auto;
+  line-height: 1.55;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.scores > div {
+  display: grid;
+  grid-template-columns: 38px minmax(100px, 1fr) 54px 40px 42px 52px;
+  align-items: center;
+  text-align: right;
+  gap: 5px;
+  border-bottom: 1px solid #ffffff25;
+  padding: 10px 5px;
+}
+.scores span:nth-child(2) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.scores i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  margin-right: 5px;
+  background: #888;
+}
+.scores .lit {
+  background: #7cedbf;
+}
+.scores .mine {
+  background: #46856838;
+}
+.scores strong,
+.scores b {
+  color: #ffdc95;
+}
+@media (max-width: 980px) {
+  .touch #camera-tools {
+    top: 168px;
+    right: 34px;
+  }
+}

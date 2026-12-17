@@ -110,7 +110,7 @@ setInterval(() => {
   const now = Date.now()
   game.tick(Math.min(0.1, (now - last) / 1000), now)
   last = now
-  for (const s of game.online.values()) s.send(game.snapshot(s))
+  for (const s of game.online.values()) if (!s.away) s.send(game.snapshot(s))
 }, 50)
 setInterval(save, 5000)
 setInterval(() => {

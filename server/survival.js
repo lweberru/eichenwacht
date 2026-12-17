@@ -1,0 +1,84 @@
+import { atFire, restProblem, campChance } from '../client/survival.js'
+import { equipped } from '../client/equipment.js'
+import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
+import { train, catalog } from '../client/progression.js'
+
+export function camp(g, s, pay, roll = Math.random) {
+  const { p } = s
+  const fail = (text) => g.note(p, text, 'bad')
+  if (town(p)) return fail('Hier im Dorf kannst du jederzeit schlafen.')
+  const issue = restProblem(p, g.now)
+  if (issue) return fail(issue)
+  if (atFire(p, g.now)) return fail('Dein Feuer brennt bereits.')
+  const obstacles = nearby(p, g.db.homes)
+  const spot = Array.from({ length: 12 }, (_, i) => {
+    const a = p.a + (i * Math.PI) / 6
+    return { x: p.x + 1.85 * Math.sin(a), z: p.z + 1.85 * Math.cos(a) }
+  }).find((o) => clear(o, obstacles, 0.7) && g.players.every((q) => dist(q, o) > 1))
+  if (!spot) return fail('Hier ist kein Platz fürs Lager. Suche eine freie Fläche.')
+  if (!pay(p, { wood: 2 })) return fail('Du brauchst 2 Holz für das Lagerfeuer.')
+  const lit = roll() * 100 < campChance(p, g.weather)
+  train(p, 'firemaking')
+  s.next = g.now + 1800
+  if (!lit) return fail('Das Feuer geht aus. Du hast Feuermachen geübt.')
+  p.fire = { ...spot, until: g.now + 180000 }
+  p.hidden = 0
+  g.note(p, 'Das Feuer brennt drei Minuten. Du kannst jetzt im Lager schlafen.')
+}
+export function sleep(g, s) {
+  const { p } = s
+  if (p.death) return false
+  if (town(p)) return true
+  const issue = restProblem(p, g.now)
+  if (issue || !atFire(p, g.now)) {
+    g.note(p, issue || 'Bleibe zum Schlafen höchstens 3 m von deinem Feuer entfernt.', 'bad')
+    return false
+  }
+  delete p.fire
+  return true
+}
+export function ranking(game) {
+  const rows = Object.values(game.db.players)
+    .map((p) => {
+      const user = p.death ? { ...p, bag: p.death.bag } : p
+      const gear = [p.weapon, 'armor', 'shield'].reduce(
+        (sum, k) => sum + 15 * ((equipped(user, k)?.tier ?? -1) + 1),
+        0,
+      )
+      const ability = Object.keys(catalog).reduce((sum, k) => sum + (p.skills[k] || 0), 0)
+      const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12
+      return {
+        name: p.name,
+        online: game.online.has(p.id),
+        ability,
+        gear,
+        magic,
+        total: ability + gear + magic,
+      }
+    })
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de'))
+  let place = 0
+  rows.forEach((v, i) => {
+    if (!i || v.total !== rows[i - 1].total) place = i + 1
+    v.place = place
+  })
+  return rows
+}
+// Never charge for server downtime, sleep or a pending revival.
+export function ageSkills(game, p, seconds) {
+  p.awake = (p.awake || 0) + seconds
+  if (p.awake < 60) return
+  const minutes = Math.floor(p.awake / 60)
+  p.awake -= minutes * 60
+  p.idle ??= {}
+  for (const [key, n] of Object.entries(p.skills)) {
+    if (!n || !Object.hasOwn(catalog, key)) continue
+    const elapsed = (p.idle[key] || 0) + minutes
+    p.idle[key] = elapsed % 480
+    const loss = Math.min(n, Math.floor(elapsed / 480))
+    if (loss) {
+      p.skills[key] -= loss
+      game.note(p, skills[key] + ' · −' + loss + ' wegen fehlender Übung.')
+    }
+  }
+}

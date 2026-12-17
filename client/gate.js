@@ -64,7 +64,7 @@ export function gate(transmit, leave) {
       html +=
         '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
     for (const c of a.chars)
-      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? '<small>Online</small>' : button('Spielen', 'select', c.id)}</div>`
+      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? '<small>Online</small>' : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
     if (a.chars.length < a.limit) {
       for (const c of a.old)
         html +=

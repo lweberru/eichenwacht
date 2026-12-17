@@ -114,7 +114,7 @@ export function inventory(p, now, { money, button, row, tags }) {
     html +
     '<h3>Qualitätsstufen</h3><div class="modes">' +
     qualities.map((q) => '<b style="color:' + q.color + '">' + q.name + '</b>').join(' · ') +
-    '</div><p>Standardmäßig trägst du das stärkste Stück je Art. Mit Anlegen kannst du ein anderes wählen. Werkzeuge und eine einfache Klinge bleiben beim Tod erhalten. Dein Gepäck samt Ausrüstung und Gold bleibt am Todesort.</p><button data-go="craft">Zum Handwerk</button>'
+    '</div><p>Standardmäßig trägst du das stärkste Stück je Art. Mit Anlegen kannst du ein anderes wählen. Werkzeuge und eine einfache Klinge bleiben beim Tod erhalten. Beim Tod kannst du dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p><button data-go="craft">Zum Handwerk</button>'
   )
 }
 export function stables(p, button) {

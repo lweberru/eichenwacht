@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="gate.css" />
     <link rel="stylesheet" href="touch.css" />
+    <link rel="stylesheet" href="company.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -33,6 +34,15 @@
         <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
         <time></time>
       </button>
+      <button id="team-toggle" data-go="team" title="Team · 9">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21"/></svg>
+        <span>Team</span><b>9</b>
+      </button>
+      <div id="crew"></div>
+      <div id="camera-tools">
+        <button id="compass" title="Blick nach Norden · Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path fill="#ffc76d" d="M12 1L19 21L12 16L5 21Z"/><path fill="#b87741" d="M12 1L19 21L12 16Z"/></svg></button>
+        <button id="fullscreen" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
+      </div>
       <div id="area">
         <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
         <div id="safe"></div>
@@ -82,6 +92,7 @@
     <aside id="herald" role="status" aria-live="polite" hidden>
       <strong></strong><span></span>
     </aside>
+    <dialog id="fallen" tabindex="-1" aria-label="Wiederkehr"></dialog>
     <div id="load">
       <div>
         <div class="mark">✦</div>

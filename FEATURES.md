@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.9.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.10.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -10,8 +10,14 @@
 
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
-| Browser und Server | 3D mit Zoom, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
-| Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zwei-Finger-Zoom und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
+| Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Teams | Bis zu fünf Figuren, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
+| Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
+| Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
+| Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
+| Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
+| Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
 | Weltereignisse | Orkbande, Drachenüberfall, eisiger Marsch, Geisterzug und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
@@ -22,12 +28,12 @@
 | Landschaft | 20 geschwungene Wege, acht Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
-| Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −64 / −236 |
+| Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
 | Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, geschützte Städte. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
 | Erkundung und Licht | Gespeicherter Nebel je Figur auf Weltkarte, kleiner Karte und in beiden Dungeons. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
-| Charakterentwicklung | 42 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
+| Charakterentwicklung | 43 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, langsameres Lernen auf hohen Rängen, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilzähler und direktem Schuss per Klick, Fäuste, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
 | Ausrüstung | Je fünf Güten für Klinge, Bogen, Rapier, Streitkolben, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
@@ -53,11 +59,13 @@
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
-| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
+| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
 | Weltereignisse | Eine Begegnung gleichzeitig. Feste Gruppengrößen und Landstraßen. Nur Treffer einschließlich Begleiter und geborgene Splitter zählen für den Bonus. Keine separate Belohnung für reine Heilung. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
-| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. |
+| Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
+| Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
+| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen und Vollbild hängen von Browser und Gerät ab. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
 | Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
@@ -72,14 +80,17 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
-- [ ] Mehrstufige Dungeons, weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
+- [ ] Weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Ereignisse für größere Gruppen skalieren, Unterstützer berücksichtigen und weitere Ereignistypen gestalten.
-- [ ] Gruppenverwaltung, Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
+- [ ] Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
 - [ ] Begehbare Spielerhäuser, mehr Charakteranpassung und zusätzliche Musiktitel.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.10.0** umfasst 74 bestandene automatisierte Tests. Zwei WebSocket-Konten prüfen unter anderem Einladungen, Figurenwechsel und gespeicherte Kartenausschnitte. Der Test trennt zudem die Verbindung im Freien, startet den Server neu und lässt die Figur nach der Rückkehr schlafen. Weitere Tests prüfen alle fünf Grundrisse, Siegel, Fallen, Beute, Heilung, Todeswahl, Rangliste, Fertigkeitsverlauf, Wetter, Rohstofffristen, Kamerageometrie und die Ansteuerung einer simulierten Sprachausgabe.
+- Tests mit vorbereiteten Figuren in Chromium sowie in WebKit mit simuliertem Touch prüfen Teamgründung, Lebensbalken, Heilung, Rangliste, Kamera, Dungeonkarte, Feuer, Holzfällen und Wiederkehr. Der Vollbildwechsel wurde in Chromium geprüft. Beide Browser übergaben eigene Chattexte und NPC-Texte an die simulierte Sprachausgabe. Die hörbare Qualität auf echten Geräten und ein physisches iPad stehen aus.
 
 - **0.9.0** umfasst 62 bestandene automatisierte Tests einschließlich Handbuchprüfung und Integrationstest mit zwei Konten. 15 neue Tests prüfen Qualitätsstufen, Handel, Beute, Pferde, Training, Kartennebel, Fackeln, Kräutersuche, Alchemie, Unterricht, Kampfzauber, Gefahrenstufen, Lager, Ereignisse und gespeicherte Schnelltasten.
 - In lokalen Testwelten mit vorbereiteten Figuren wurden Waffenwahl, Reiten, Fackeln, Nebel, Dungeonkarte und die neue Aktionsleiste geprüft. In Chromium und WebKit wurden Bogen und Schwert über neu belegte Plätze gewechselt. Nach erneuter Figurenwahl funktionierten Mondschutz, Kettenblitz und Sternenfall im Orklager. Chromium zeigte den Drachenüberfall, WebKit die Benachrichtigung in Lichtfurt. In WebKit wurden Alriks Unterricht, der Windtrank und die Sperre eines zu starken Bogens geprüft. Touchtests verwenden simulierte Berührungen, ein Test auf einem physischen iPad steht aus.
@@ -102,6 +113,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.10.0** ergänzt fünf Dungeon-Ebenen in zwei Verliesen, Teams, Todeswahl, Sprachausgabe, Rangliste, Feuermachen und Rasten. Der Stand erweitert die dauerhafte Erkundung und ändert Übung, Ressourcen, Baumfall, Vollbild und Kamera.
 - **0.9.0** ergänzt Alrik, lernbare Sprüche, neue Zaubereffekte, Kräuter, Tränke, Ausrüstungsstufen, Reiten, Tempo, Fackeln, Erkundungsnebel, Schnelltasten, Gefahrenstufen, drei Orklager und die Ereignisse Drachenüberfall und eisiger Marsch.
 - **0.8.0** ergänzt fünf umhergehende Personen, fünf benannte Händler, individuelle Kleidung und freie KI-Gespräche mit allen 15 Bewohnern. Die Aktionstaste zeigt den Namen und bevorzugt die Person vor vorbeilaufenden Tieren.
 - **0.7.0 · Betrieb** ergänzt optionale Domains und ein separates Zertifikat für den DNS-Namen.

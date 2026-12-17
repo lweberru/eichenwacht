@@ -1,5 +1,7 @@
 import { bridge, biome, swimming } from './land.js'
-import { depthAt, depths } from './depths.js'
+import { warnings } from './hazards.js'
+import { activated } from './labyrinth.js'
+import { depthAt } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { sorcery } from './sorcery.js'
@@ -30,10 +32,10 @@ export function createView(canvas) {
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180)
-  const tilt = 0.781,
-    sin = Math.sin(tilt),
-    cos = Math.cos(tilt)
-  camera.rotation.x = -tilt
+  let axes
+  const orient = (v) => {
+    axes = v
+  }
   let width,
     height,
     scale,
@@ -57,13 +59,13 @@ export function createView(canvas) {
   resize()
   window.addEventListener('resize', resize)
   const local = (x, z, h = 0) => ({
-    x: width * 0.5 + (x - center.x) * scale,
-    y: height * 0.5 + ((z - center.z) * sin - h * cos) * scale,
+    x: width * 0.5 + axes.horizontal(x - center.x, z - center.z) * scale,
+    y: height * 0.5 + (axes.depth(x - center.x, z - center.z) * axes.sin - h * axes.cos) * scale,
   })
-  const world = (x, y) => ({
-    x: (x - width * 0.5) / scale + center.x,
-    z: (y - height * 0.5) / sin / scale + center.z,
-  })
+  const world = (x, y) => {
+    const { dx, dz } = axes.ground((x - width * 0.5) / scale, (y - height * 0.5) / axes.sin / scale)
+    return { x: center.x + dx, z: center.z + dz }
+  }
   const sun = new T.DirectionalLight(0xffe6be, 2.38)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, near: 1, far: 110 })
@@ -309,31 +311,58 @@ export function createView(canvas) {
         }
       }
   }
+  const showWarnings = warnings(scene)
+  const hearth = new T.PointLight(0xff9334, 0, 7)
+  scene.add(hearth)
   function sync(state, p, t) {
+    showWarnings(state)
+    const closest = state.fires.reduce(
+      (a, b) => (!a || Math.hypot(p.x - b.x, p.z - b.z) < Math.hypot(p.x - a.x, p.z - a.z) ? b : a),
+      null,
+    )
+    hearth.visible = !!closest
+    if (closest) {
+      hearth.position.set(closest.x, 1.35, closest.z)
+      hearth.intensity = 8 + Math.sin(9 * t) + Math.cos(17 * t)
+    }
     const keep = new Set()
     for (const o of [
-      ...localObjects(p, Math.max(width, height) / scale + 12),
+      ...localObjects(p, Math.hypot(width, height / axes.sin) / (2 * scale) + 13),
       ...state.loot,
+      ...state.fires,
       ...state.homes,
     ]) {
       if (
-        Math.abs(p.x - o.x) > (width / scale) * 0.5 + 7 ||
-        Math.abs(p.z - o.z) > (height / scale) * 0.73 + 12
+        Math.abs(axes.horizontal(o.x - p.x, o.z - p.z)) > (width / scale) * 0.5 + 7 ||
+        Math.abs(axes.depth(o.x - p.x, o.z - p.z)) > height / (scale * 2 * axes.sin) + 12
       )
         continue
       if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
+      const cut = o.type === 'tree' && state.spent.includes(o.id)
+      const fall = cut && state.timber[o.id]
+      const stump = cut && (!fall || state.now - fall.at >= 3200)
+      const style = stump
+        ? 'stump'
+        : o.type === 'seal' && activated(state.me, depthAt(o).x, o.index)
+          ? 2
+          : o.style
       let m = props.get(o.id)
-      if (!m || m.style !== o.style || m.decor !== o.decor) {
+      if (!m || m.style !== style || m.decor !== o.decor) {
         if (m) scene.remove(m)
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
           m.position.set(o.x, 1, o.z)
           m.scale.setScalar(0.68)
-        } else m = model(o)
+        } else m = model(stump ? { ...o, type: 'stump' } : style === o.style ? o : { ...o, style })
+        if (o.type === 'brazier' && o.until) {
+          const flame = glow(0xff9233, 4, 0, 1.27, 0)
+          m.add(flame)
+          m.flame = flame
+        }
         m.base = m.material
         m.decor = o.decor
-        m.style = o.style
+        m.style = style
         props.set(o.id, m)
         scene.add(m)
       }
@@ -341,31 +370,50 @@ export function createView(canvas) {
         m.rotation.y = t * 1.45
         m.position.y = 1 + 0.14 * Math.sin(t * 2.7)
       }
+      if (m.flame) {
+        const flicker = 0.12 * Math.sin(13 * t) + 0.06 * Math.cos(21 * t)
+        m.flame.scale.setScalar(5.5 + 3 * flicker)
+        m.scale.y = o.s * (1 + flicker)
+      }
+      if (fall && !stump) {
+        // Rotate a rigid tree around its root away from the swing. Let the crown
+        // catch the ground first, rebound once and sink into the undergrowth.
+        m.started ??= t - (state.now - fall.at) / 1000
+        const elapsed = Math.max(0, t - m.started)
+        const f = Math.min(1, elapsed / 1.26)
+        const impact = Math.max(0, elapsed - 1.26)
+        const pitch =
+          1.29 * (0.14 * f + 0.86 * f * f) -
+          0.13 * Math.max(0, Math.sin(impact * 10)) * Math.exp(-impact * 4)
+        m.rotation.set(pitch, fall.angle, 0, 'YXZ')
+        m.position.y = -11 * Math.max(0, elapsed - 2.5) ** 2
+      }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
+      const lateral = axes.horizontal(o.x - p.x, o.z - p.z),
+        dz = axes.depth(o.x - p.x, o.z - p.z)
       if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake'].includes(o.type)) {
-        const hide = o.z > p.z && o.z - p.z < 11 && Math.abs(o.x - p.x) < o.r + 1
+        const hide = dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
         m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
       }
-      let dz = o.z - p.z,
-        inn = o.type === 'house' || o.type === 'inn',
+      const inn = o.type === 'house' || o.type === 'inn',
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
         const r = inn ? 4.6 : tree ? 2.45 * o.s : stall ? 2.34 : 1.55
-        const hidden = dz > -0.3 && dz < (inn ? 9 : tree ? 7 * o.s : 4) && Math.abs(o.x - p.x) < r
+        const hidden = dz > -0.3 && dz < (inn ? 9 : tree ? 7 * o.s : 4) && Math.abs(lateral) < r && !cut
         m.material = hidden ? faint : m.base
         if (o === f) {
           aura.visible = gem.visible = !hidden
         }
       }
-      if (o.type === 'rock' || o.type === 'tree')
-        m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
+      if (o.type === 'rock') m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
     }
     for (const [k, m] of props)
       if (!keep.has(k)) {
         scene.remove(m)
+        m.flame?.material.dispose()
         props.delete(k)
       }
   }
@@ -377,8 +425,10 @@ export function createView(canvas) {
       site.scale.setScalar(h.r)
       site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
     }
-    center = { x: p.x, z: p.z - 1.08 }
-    camera.position.set(center.x, 70 * sin, center.z + 70 * cos)
+    const { s, c, sin, cos } = axes
+    center = { x: p.x - 1.08 * s, z: p.z - 1.08 * c }
+    camera.position.set(center.x + 70 * cos * s, 70 * sin, center.z + 70 * cos * c)
+    camera.lookAt(center.x, 0, center.z)
     let x = Math.round(p.x / 3) * 3,
       z = Math.round(p.z / 3) * 3
     sun.position.set(x - 24, 36, z + 18)
@@ -549,6 +599,8 @@ export function createView(canvas) {
   return {
     draw,
     local,
+    orient,
+    ground: (x, z) => axes.ground(x, z),
     world,
     actors,
     magic,
