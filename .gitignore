@@ -14,3 +14,11 @@ world*.json
 *secrets*.json
 *.p12
 *.pfx
+*.env
+*.env.*
+*.sw?
+*~
+*.bak
+*.local
+*.sqlite
+*.sqlite3
