@@ -1,6 +1,6 @@
 # Spielserver auf STACKIT
 
-Dieses Verzeichnis verwaltet eine Welt in einem bestehenden STACKIT-Projekt in `eu01`. OpenTofu erzeugt das Netz, die Netzwerkkarte, eine öffentliche IPv4-Adresse, die Firewall mit zwei Eingangsregeln, eine Ubuntu-24.04-VM vom Typ `g2i.1` mit 20 GB Startvolume und einen eigenen [Model-Serving-Token](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/manage-auth-tokens/). Die zugehörigen Dienste und die Modellaufrufe können Kosten verursachen.
+Dieses Verzeichnis verwaltet eine Welt in einem bestehenden STACKIT-Projekt in `eu01`. OpenTofu erzeugt das Netz, die Netzwerkkarte, eine öffentliche IPv4-Adresse, die Firewall mit vier Eingangsregeln, eine Ubuntu-24.04-VM vom Typ `g2i.1` mit 20 GB Startvolume und einen eigenen [Model-Serving-Token](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/manage-auth-tokens/). Die zugehörigen Dienste und die Modellaufrufe können Kosten verursachen.
 
 Die NPCs nutzen [STACKIT AI Model Serving mit geteilten Modellen](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/getting-started/getting-started-with-shared-models/). Der Standard ist `cortecs/Llama-3.3-70B-Instruct-FP8-Dynamic`. Das Spiel erreicht den OpenAI-kompatiblen Dienst über `https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1`. Das Modell läuft beim Anbieter. Auf der VM laufen der Node.js-Spielserver und die Auslieferung des Webclients.
 
@@ -10,7 +10,7 @@ Auf dem Verwaltungsrechner liegt der gültige Zustand im vorhandenen Projektordn
 
 ```sh
 cd infra
-./run output ip
+./run output game_url
 ./run output model_key_expires
 ./run validate
 ./run plan
@@ -53,16 +53,31 @@ printf 'ssh_source = "192.0.2.1/32"\n' > site.auto.tfvars
 
 Der erste SSH-Kontakt speichert den Hostschlüssel lokal. Vergleiche den Fingerabdruck aus `ssh-keygen -lf .private/known_hosts` mit dem ED25519-Fingerabdruck im STACKIT-Startprotokoll. Für eine Prüfung vor der ersten Übertragung kannst du zunächst nur die Infrastruktur bis zur VM und öffentlichen IP bereitstellen und den bestätigten Hostschlüssel vorher hinterlegen.
 
-Der Dienst startet automatisch. TCP 22 ist nur für die angegebene Einzeladresse offen. TCP 8080 liefert das Spiel per HTTP und WebSocket aus. Nutze dafür ein separates Testpasswort. Für produktive Anmeldungen ist ein geschützter HTTPS/WSS-Zugang nötig.
+## HTTPS und Zertifikat
+
+Öffne die Adresse aus `./run output -raw game_url`. Nginx nimmt HTTPS und WSS auf TCP 443 an und leitet das Spiel an `127.0.0.1:8081` weiter. Nur dieser lokale Proxy darf mit `TRUST_LOCAL_PROXY=1` die Clientadresse für die Anmeldebegrenzung übergeben. Port 80 dient der HTTP-01-Prüfung. Sonstige HTTP-Aufrufe auf 80 und 8080 führen mit Status 308 zur festen HTTPS-Adresse. SSH auf 22 bleibt auf die angegebene Verwaltungsadresse beschränkt.
+
+OpenTofu führt `tls.sh` aus. Dieses installiert Nginx und Certbot 5.12.0, registriert einen ACME-Zugang ohne E-Mail unter Zustimmung zu den Nutzungsbedingungen und beantragt ein [kurzlebiges IP-Zertifikat von Let’s Encrypt](https://letsencrypt.org/2026/03/11/shorter-certs-certbot). Die öffentliche IP muss direkt erreichbar sein. Eine eigene Domain ist dafür nicht erforderlich. Der Zertifikatsschlüssel bleibt auf der VM.
+
+Der Timer `eichenwacht-cert.timer` prüft alle acht Stunden mit einer zufälligen Verzögerung von höchstens 15 Minuten, ob eine Erneuerung ansteht. Certbot kann vor der eigentlichen Anforderung zusätzlich warten. Nach erfolgreicher Verlängerung lädt der Dienst Nginx neu. Auf der VM kannst du Timer, Ablauf und die Testverlängerung prüfen.
+
+```sh
+systemctl list-timers eichenwacht-cert.timer
+sudo journalctl -u eichenwacht-cert.service -n 40
+sudo openssl x509 -in /etc/letsencrypt/live/eichenwacht/fullchain.pem -noout -dates -issuer
+sudo /opt/certbot/bin/certbot renew --cert-name eichenwacht --dry-run --run-deploy-hooks --deploy-hook "systemctl reload nginx"
+```
+
+Der Dienst startet automatisch. Bei einer Neuinstallation mit `start_game = false` steht die Zertifikatsprüfung bereit, während der Spielprozess auf seine Aktivierung wartet.
 
 ## Bestehende Welt übernehmen
 
 1. Setze vor dem ersten Plan `start_game = false` in `site.auto.tfvars`. Wende den Plan an. So wird die Software vorbereitet, ohne eine leere Welt zu starten.
 2. Kontrolliere, dass auf der Ziel-VM noch kein Spielstand existiert. Plane mit `start_game = true`. Falls die bisherige Adresse auf den Verwaltungsrechner zeigt, kannst du zusätzlich `forward_existing = true` setzen. Dafür braucht der lokale Benutzer systemd mit aktiviertem Linger und Port 8080 muss beim Aktivieren frei sein.
 3. Beende die alte Instanz regulär, sichere ihren letzten Stand und lege eine Kopie als `infra/.private/import.json` mit Modus 600 ab. Wende den geprüften Plan an. Das Startskript lehnt das Überschreiben einer vorhandenen Welt ab. Es prüft das JSON und übernimmt die Datei vor dem ersten Start.
-4. Überprüfe HTTP, die Verbindung zu `/welt`, die Figuren und Rollen. Ab jetzt ist die Datei auf der VM maßgeblich. Eine Rückkehr zum alten Server erfordert dessen gestoppten Dienst, eine Sicherung der neuesten Welt von der ebenfalls gestoppten VM und die Aufhebung der Weiterleitung. Betreibe den Stand nur an einer Stelle.
+4. Überprüfe HTTPS, die WSS-Verbindung zu `/welt`, die Figuren und Rollen. Ab jetzt ist die Datei auf der VM maßgeblich. Eine Rückkehr zum alten Server erfordert dessen gestoppten Dienst, eine Sicherung der neuesten Welt von der ebenfalls gestoppten VM und die Aufhebung der Weiterleitung. Betreibe den Stand nur an einer Stelle.
 
-Die optionale Weiterleitung läuft als `systemctl --user status eichenwacht-forward` und führt den alten Port 8080 über SSH zur VM. Sie verändert kein DNS. Der erste Weg vom Browser zum alten Rechner bleibt HTTP. Die VM sieht bei weitergeleiteten Anmeldungen dieselbe Quelladresse. Zum Abschalten die Unit mit `systemctl --user disable --now eichenwacht-forward` beenden und `forward_existing = false` setzen. Das Entfernen einer OpenTofu-Startaktion stoppt keinen laufenden Dienst.
+Die optionale Weiterleitung läuft als `systemctl --user status eichenwacht-forward` und führt den alten Port 8080 über SSH zur VM. Sie verändert kein DNS. Dort erfolgt die Umleitung auf HTTPS. Speichere die HTTPS-Adresse direkt als Lesezeichen. So entfällt der unverschlüsselte erste Aufruf über den alten Rechner. Zum Abschalten die Unit mit `systemctl --user disable --now eichenwacht-forward` beenden und `forward_existing = false` setzen. Das Entfernen einer OpenTofu-Startaktion stoppt keinen laufenden Dienst.
 
 ## Änderungen und Schlüsselwechsel
 

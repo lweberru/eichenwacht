@@ -24,7 +24,7 @@ locals {
 }
 
 resource "terraform_data" "release" {
-  depends_on = [stackit_security_group_rule.inbound]
+  depends_on = [terraform_data.tls]
   triggers_replace = [
     stackit_server.game.id, stackit_public_ip.game.ip, stackit_modelserving_token.quests.token_id,
     var.model, local.release, filesha256("deploy.sh"), filesha256("remote.sh"), filesha256("game.service")
@@ -41,7 +41,7 @@ resource "terraform_data" "release" {
 
 resource "terraform_data" "live" {
   count            = var.start_game ? 1 : 0
-  triggers_replace = [terraform_data.release.id, filesha256("activate.sh")]
+  triggers_replace = [terraform_data.release.id, terraform_data.tls.id, filesha256("activate.sh")]
   provisioner "local-exec" {
     command     = "bash activate.sh"
     environment = local.host

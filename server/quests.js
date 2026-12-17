@@ -1,3 +1,4 @@
+import { record } from './journeys.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, supplies, describe, readyForReward } from '../client/quests.js'
 import { dist, names, price } from '../client/world.js'
@@ -110,12 +111,14 @@ export class Quests {
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
       for (const [item, count] of Object.entries(active.reward)) add(p, item, count)
+      record(this.game, p, 'order', n.id)
       this.game.event(p, 'craft')
       this.game.note(p, n.name + ' dankt dir! ' + describe(active.reward))
     } else return
     s.send({ conversation: n.id, finished: true })
   }
   collect(p, item, count) {
+    record(this.game, p, 'goods', item, count)
     for (const q of p.quests || []) {
       if (q.item !== item || q.done >= q.count) continue
       q.done = Math.min(q.count, q.done + count)

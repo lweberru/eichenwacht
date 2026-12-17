@@ -79,7 +79,9 @@ ws.on('connection', (sock, req) => {
   const send = (m) => {
     if (sock.readyState === 1 && sock.bufferedAmount < 262144) sock.send(JSON.stringify(m))
   }
-  const handle = attach(sock, send, req.socket.remoteAddress)
+  const address = req.socket.remoteAddress
+  const viaProxy = process.env.TRUST_LOCAL_PROXY === '1' && address === '127.0.0.1'
+  const handle = attach(sock, send, viaProxy ? req.headers['x-real-ip'] || address : address)
   sock.on('message', (data) => {
     if (Date.now() > at) {
       at = Date.now() + 1000

@@ -25,8 +25,10 @@ resource "stackit_security_group" "game" {
 
 resource "stackit_security_group_rule" "inbound" {
   for_each = {
-    game = { port = 8080, cidr = "0.0.0.0/0" }
-    ssh  = { port = 22, cidr = var.ssh_source }
+    http  = { port = 80, cidr = "0.0.0.0/0" }
+    https = { port = 443, cidr = "0.0.0.0/0" }
+    game  = { port = 8080, cidr = "0.0.0.0/0" }
+    ssh   = { port = 22, cidr = var.ssh_source }
   }
   project_id        = var.project_id
   security_group_id = stackit_security_group.game.security_group_id

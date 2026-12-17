@@ -1,3 +1,5 @@
+import { waypoints } from './journeys.js'
+import { swimming } from './land.js'
 import { journal } from './journal.js'
 import { patrons } from './quests.js'
 import { surface } from './chart.js'
@@ -126,6 +128,7 @@ export function setup(send, act, quality, sound, cast) {
     tab = 'shop',
     state,
     dialog,
+    stories = false,
     signature = '',
     shop = '',
     lite = new URLSearchParams(location.search).has('lite'),
@@ -203,6 +206,13 @@ export function setup(send, act, quality, sound, cast) {
     }
     el.onmouseleave = () => (tip.style.display = 'none')
   }
+  function showBook(series) {
+    dialog = null
+    stories = series
+    signature = ''
+    main.scrollTop = 0
+    render()
+  }
   function conversation(m) {
     if (m.update || m.finished) {
       if (page !== 'quests' || dialog?.conversation !== m.conversation) return
@@ -245,10 +255,9 @@ export function setup(send, act, quality, sound, cast) {
       return
     }
     if (!op) return
-    if (op === 'journal') {
-      dialog = null
-      signature = ''
-      render()
+    if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
+    if (op === 'journey') {
+      send({ op, series: item, step: Number(b.dataset.step), route: Number(b.dataset.route) })
       return
     }
     if (op === 'talk') {
@@ -345,6 +354,7 @@ export function setup(send, act, quality, sound, cast) {
       page === 'quests'
         ? [
             p.quests,
+            p.journeys,
             p.ordersDone,
             p.bag,
             Math.round(p.x),
@@ -376,7 +386,7 @@ export function setup(send, act, quality, sound, cast) {
     signature = sig
     const pos = main.scrollTop
     let html = ''
-    if (page === 'quests') html = journal(state, dialog, art)
+    if (page === 'quests') html = journal(state, dialog, art, stories)
     if (page === 'bag') {
       html =
         money(p) +
@@ -711,7 +721,9 @@ export function setup(send, act, quality, sound, cast) {
     state = data
     const p = state.me
     setText($('#name'), p.name)
-    setText($('#journal span'), 'Aufträge' + (p.quests?.length ? ' · ' + p.quests.length : ''))
+    const total =
+      (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
+    setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))
     const attack = weapons[p.weapon]
     if (bar.children[0].dataset.weapon !== p.weapon) {
       bar.children[0].dataset.weapon = p.weapon
@@ -751,6 +763,7 @@ export function setup(send, act, quality, sound, cast) {
     setText(
       $('#climate'),
       (state.weather === 'cave' ? 'Unter Tage' : weatherNames[state.weather]) +
+        (swimming(p) ? ' · Schwimmen ' + rank(p, 'swim') + (p.sp <= 0 ? ' · Erschöpft' : '') : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
         (p.hidden > state.now ? ' · Verborgen' : '') +
         (p.slow > state.now ? ' · Verlangsamt' : ''),
@@ -781,6 +794,7 @@ export function setup(send, act, quality, sound, cast) {
   return {
     open,
     conversation,
+    showBook,
     update,
     get page() {
       return page
@@ -914,6 +928,19 @@ function map(c, s, full) {
       if (s.me.quests?.some((q) => q.npc === n.id && q.visit && !q.visited))
         disk(n.site.x, n.site.z, full ? 9 : 12, '#72ffda', true)
     }
+  for (const point of waypoints(p)) {
+    const size = full ? 17 : 15
+    g.save()
+    g.translate(X(point.x), Z(point.z))
+    g.rotate(Math.PI / 4)
+    g.lineWidth = 7
+    g.strokeStyle = '#112633'
+    g.strokeRect(-size / 2, -size / 2, size, size)
+    g.lineWidth = 3.5
+    g.strokeStyle = '#fff7bd'
+    g.strokeRect(-size / 2, -size / 2, size, size)
+    g.restore()
+  }
   g.save()
   g.translate(X(p.x), Z(p.z))
   g.rotate(-p.a)

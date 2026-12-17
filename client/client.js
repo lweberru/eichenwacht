@@ -1,9 +1,9 @@
 import { readyForReward } from './quests.js'
-import { fishing } from './land.js'
+import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
 import { spells, localObjects, markets } from './world.js'
-import { dist, move, nearby, label, SPEED, safe } from './world.js'
+import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
 import { setup, log, notice, icon, $, setText } from './ui.js'
 
@@ -122,6 +122,8 @@ function connect() {
     } else if (m.chat) {
       log(m.name + ' · ' + m.chat, 'world')
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
+    } else if (m.journeyChanged) {
+      if (ui.page === 'quests') ui.showBook(true)
     } else if (m.conversation) {
       ui.conversation(m)
     } else if (m.panel) {
@@ -255,7 +257,7 @@ function pick(x, y) {
         portal: 1.75,
         tree: 2.52,
         house: 3.3,
-        player: 1.15,
+        player: o.swimming ? 0.5 : 1.15,
         npc: 1.15,
         stall: 1.6,
         well: 1.34,
@@ -353,7 +355,7 @@ function walk(dt, now, arr) {
   dz /= len
   const run = keys.has('shift')
   steer(dx, dz, run)
-  const speed = SPEED * (run && state.me.sp > 1 ? 1.56 : 1) * (state.me.slow > state.now ? 0.45 : 1),
+  const speed = travelSpeed(state.me, swimming(p), run, state.now),
     obstacles = nearby(p, state.homes)
   if (dx || dz) {
     let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
@@ -390,7 +392,14 @@ function overlays(arr, now) {
   for (const o of arr) {
     if (!o.id || dist(o, player) > 27) continue
     if (o.type === 'player')
-      tag(o.id, o.x, o.z, 2.65, o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''), 'other')
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        o.swimming ? 1.38 : 2.65,
+        o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
+        'other',
+      )
     else if (o.type === 'npc') {
       const q = state.me.quests?.find((q) => q.npc === o.id)
       const done = q && readyForReward(q, state.me.bag)

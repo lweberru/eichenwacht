@@ -1,5 +1,5 @@
 import { safe } from './world.js'
-import { road, bank } from './land.js'
+import { road, bank, swimming } from './land.js'
 // "Am Mondbrunnen" • original 6/8 theme, alternating harp and recorder over bowed fifths.
 const harmony = [
   [50, 57, 62, 65],
@@ -237,9 +237,15 @@ export function soundscape() {
       if (distance < 3) steps += distance
       if (steps > 1.46) {
         steps = 0
-        const hard = sky === 'cave' || road(p.x, p.z) < 0
-        noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
-        note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
+        if (swimming(p)) {
+          noiseBand('effect', 710, 0.16, 0.33)
+          noiseBand('effect', 2450, 0.085, 0.23)
+          note('effect', 155, t, 0.16, 0.06, 'sine', 340)
+        } else {
+          const hard = sky === 'cave' || road(p.x, p.z) < 0
+          noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
+          note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
+        }
       }
     }
     active = !!p

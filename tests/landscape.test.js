@@ -41,7 +41,7 @@ test('Landmarks, towns, dungeon exits and resources are on dry ground', () => {
   for (const p of [...towns, ...portals.map((o) => o.dest)]) assert.ok(clear(p, nearby(p)))
   for (const [title] of ridges) assert.ok(objects.some((o) => o.title === title))
 })
-test('Banks stop movement and building, allow fishing at lakes and sea but not underground', () => {
+test('Banks stop land creatures and building, allow fishing at lakes and sea but not underground', () => {
   const g = new Game(),
     p = g.create('test', 'Kora'),
     s = g.login('test', () => {})

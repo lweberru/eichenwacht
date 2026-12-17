@@ -151,7 +151,8 @@ export function bank(x, z) {
 export const wet = (p) => bank(p.x, p.z) < 0
 export const bridge = (p) =>
   onPier(p) || (abs(p.x - river(p.z)) <= 5.4 && BRIDGES.some((z) => abs(z - p.z) < 1.56))
-export const fishing = (p) => bank(p.x, p.z) <= 2.58
+export const swimming = (p) => wet(p) && !bridge(p)
+export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   const { x, z } = p
   return Math.atan2(bank(x - 0.2, z) - bank(x + 0.2, z), bank(x, z - 0.2) - bank(x, z + 0.2))

@@ -35,10 +35,18 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
 | 7, 8 | Tier zähmen, Heiltrank trinken |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
-| J | Auftragsbuch, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
+| J | Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+
+## Flüsse und Seen durchschwimmen
+
+Gehe einfach am Ufer ins Wasser oder klicke ans andere Ufer. Deine Figur beginnt automatisch zu schwimmen. In Lichtfurt kannst du es ein paar Schritte nördlich der Ostbrücke ausprobieren. Brücken und der Steg in Dornhafen bleiben begehbar.
+
+Alle vier geschwommenen Meter trainierst du **Schwimmen** unter **K → Wildnis & Tiere**. Die Strecke bleibt beim Abmelden erhalten. Die Fertigkeit steigert das Geschick und erhöht das Tempo von 2,35 auf bis zu 4,55 m/s. Gleichzeitig sinkt der Ausdauerverbrauch von 1,6 auf 0,7 Punkte pro Meter. Ohne Ausdauer schwimmst du mit 1,35 m/s weiter. Bleib kurz stehen, um durch Wassertreten wieder Kraft zu sammeln. Im Wasser gibt es keinen Sprint und kein Ertrinken. Geangelt wird vom Ufer, von Brücken und vom Steg aus.
+
+![Schwimmen bei Lichtfurt](docs/Schwimmen.jpg)
 
 ## Aufträge in den fünf Städten
 
@@ -51,9 +59,22 @@ In jeder Stadt trifft deine Figur eine andere [Kontaktperson](HANDBUCH.md#auftr�
 
 ![Gespräch mit Mira in Lichtfurt mit einem Beispielauftrag aus der Testwelt](docs/Auftrag.jpg)
 
+### Auftragsreihen
+
+Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du kannst beide parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.
+
+- **Die versunkene Fracht** beginnt bei Mira in Lichtfurt. Schwimme vier Meter und suche an der Westmühle nach dem Zeichen der Fährleute. Entscheide anschließend zwischen der Bergung des Kahns und der Rettung der Besatzung. Die Spur führt über Dornhafen in die Aschengruft.
+- **Das gebrochene Siegel** beginnt bei Jorik in Frostwacht. Untersuche das Frosttor, stelle Dietriche her und bringe sie Brann. Du kannst die Fährte am Adlertor verfolgen oder Ida die Tinte untersuchen lassen. Das Finale führt in beide Hallen des Eisenschlunds.
+
+Die Zeile **Übergabe** benennt die nächste Person. Die Wahl nach Kapitel eins bleibt für diese Figur bestehen. Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
+
+Auf den Karten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
+
+![Kapitelübersicht im Auftragsbuch](docs/Auftragsreihen.jpg)
+
 ### Wie die Figuren Aufträge auswählen
 
-Der Server sendet dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
+Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
 
 **KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
@@ -133,16 +154,18 @@ Beende den alten Server und sichere den Datenordner privat. Die neue Version üb
 
 ### Transport und Spielstände
 
-Ein öffentlich erreichbarer HTTP-Zugang ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
+Im [STACKIT-Betrieb](infra/README.md) stellt Nginx den Client über HTTPS und die Spielverbindung über WSS bereit. Die bisherigen HTTP-Adressen führen automatisch zur sicheren Adresse. Browser trennen Websitedaten nach Adresse und Protokoll. Bereits einem Konto zugeordnete Figuren bleiben nach dem Wechsel über die Anmeldung erreichbar.
+
+Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, angenommene Aufträge und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
-- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

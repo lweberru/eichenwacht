@@ -1,4 +1,4 @@
-import { bridge, biome } from './land.js'
+import { bridge, biome, swimming } from './land.js'
 import { depthAt, depths } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { objects, BRIDGES, SAFE, towns, localObjects, markets } from './world.js'
@@ -227,6 +227,46 @@ export function createView(canvas) {
     depthWrite: false,
     opacity: 0.85,
   })
+  const ripple = new T.RingGeometry(0.956, 1, 48)
+  const foam = new T.MeshBasicMaterial({
+    color: 0xc2fff8,
+    transparent: true,
+    opacity: 0.64,
+    depthWrite: false,
+  })
+  const bead = new T.SphereGeometry(0.041, 5, 4)
+  function makeWake(m) {
+    m.wake = new T.Group()
+    m.add(m.wake)
+    for (let i = 0; i < 2; i++) {
+      const crest = new T.Mesh(ripple, foam)
+      crest.rotation.x = -Math.PI / 2
+      m.wake.add(crest)
+    }
+    for (let i = 0; i < 14; i++) m.wake.add(new T.Mesh(bead, foam))
+  }
+  function wake(m) {
+    if (!m.wake && m.swim > 0.02) makeWake(m)
+    if (!m.wake) return
+    m.wake.visible = m.swim > 0.02
+    m.wake.scale.setScalar(m.swim)
+    m.wake.children.forEach((v, i) => {
+      const f = (m.stroke / (2 * Math.PI) + i * 0.5) % 1
+      if (i < 2) {
+        v.position.set(0, 0.053, -f * m.walk * 0.78)
+        v.scale.set(0.49 + f * 0.79, 0.58 + f * 0.83, 1)
+      } else {
+        const age = (f + i * 0.091) % 1
+        v.visible = m.walk > 0.1 && age < 0.64
+        v.position.set(
+          (i % 2 ? -1 : 1) * (0.59 + age * 0.88),
+          0.047 + age * (0.65 - age) * 1.95,
+          0.49 - age * 1.76 - i * 0.041,
+        )
+        v.scale.setScalar(0.45 + m.walk * (1 - age))
+      }
+    })
+  }
   const shade = new T.PlaneGeometry(2.51, 1.98)
   let lastZone = '',
     shadowTime = -1,
@@ -359,6 +399,7 @@ export function createView(canvas) {
     gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
     aura.position.y = gem.position.y
     shop.animate(t, 0, 0)
+    selection.visible = !swimming(p)
     selection.position.set(p.x, 0.085, p.z)
     route.visible = !!goal
     if (goal) route.position.set(goal.x, 0.09, goal.z)
@@ -398,6 +439,8 @@ export function createView(canvas) {
         m.role = role
         m.position.set(o.x, 0, o.z)
         m.rotation.y = o.a
+        m.swim = 0
+        m.stroke = 0
         m.step = 0
         m.walk = 0
         m.swing = 0
@@ -405,6 +448,7 @@ export function createView(canvas) {
         shadow.rotation.x = -Math.PI / 2
         shadow.position.y = 0.044
         m.add(shadow)
+        m.shadow = shadow
         actors.set(o.id, m)
         scene.add(m)
       }
@@ -419,7 +463,13 @@ export function createView(canvas) {
       m.step += dt * Math.max(5, Math.min(17, speed * 2.35))
       m.walk += (Math.min(1, speed * 0.4) - m.walk) * (1 - Math.exp(-dt * 17))
       m.swing = Math.max(0, m.swing - dt * 2.14)
-      m.animate(t, Math.sin(m.step) * m.walk, Math.sin(m.swing * Math.PI))
+      if (remote.type === 'player') {
+        m.swim += ((swimming(m.position) ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
+        m.stroke += dt * (2.35 + 3.45 * m.walk)
+        m.shadow.visible = m.swim < 0.3
+        wake(m)
+      }
+      m.animate(t, Math.sin(m.step) * m.walk, Math.sin(m.swing * Math.PI), m.swim, m.stroke, m.walk)
     }
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {

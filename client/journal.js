@@ -1,9 +1,10 @@
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
+import { chapter, delivered, goalName, journeys } from './journeys.js'
 import { depthAt } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-export function journal(s, dialog, art) {
+export function journal(s, dialog, art, stories) {
   const p = s.me
   const quests = p.quests || []
   const at = (n) => s.entities.find((o) => o.id === n.id) || n
@@ -82,12 +83,135 @@ export function journal(s, dialog, art) {
       '</div></article>'
     )
   }
+  function seriesCard(series, speaker) {
+    const progress = p.journeys?.[series.id]
+    const ch = chapter(series, progress)
+    const step = progress?.step ?? -1
+    if (!ch)
+      return speaker
+        ? ''
+        : '<div class="row"><strong>✓ ' + series.name + '</strong> · Abgeschlossen</div>'
+    const contact = patrons.find((n) => n.id === (progress ? ch.npc : series.start))
+    if (speaker && contact.id !== speaker) return ''
+    const available = close(contact)
+    const ready = !!progress && delivered(ch, progress, p.bag)
+    const paths = series.chapters[step + 1]?.paths
+    const action = (name, route = 0) =>
+      '<button data-op="journey" data-item="' +
+      series.id +
+      '" data-step="' +
+      step +
+      '" data-route="' +
+      route +
+      '" ' +
+      (!available || (progress && !ready) ? 'disabled' : '') +
+      '>' +
+      name +
+      '</button>'
+    const chapters = series.chapters
+      .map((_, i) => '<i class="' + (i < step ? 'past' : i === step ? 'present' : '') + '"></i>')
+      .join('')
+    const location = contact.name + ' · ' + contact.city + ' · ' + guide(at(contact))
+    let body =
+      '<article class="order journey"><div class="eyebrow">' +
+      series.name +
+      ' · ' +
+      (progress
+        ? 'Kapitel ' + (step + 1) + ' / ' + series.chapters.length
+        : series.chapters.length + ' Kapitel') +
+      '</div><div class="stages">' +
+      chapters +
+      '</div><h3>' +
+      ch.title +
+      '</h3><p>' +
+      ch.story +
+      '</p>'
+    if (progress) {
+      ch.goals.forEach((g, i) => {
+        const value = progress.counts[i]
+        let hint = ''
+        if (g.type === 'visit') {
+          const dungeon = depthAt(g.point)
+          if (dungeon)
+            hint =
+              dungeon.name +
+              ' · ' +
+              (depthAt(p) === dungeon ? direction(p, g.point) : 'Eingang · ' + guide(dungeon.gate))
+          else hint = guide(g.point)
+        }
+        if (g.type === 'goods') {
+          hint = recipes[g.item] ? 'C · ' + describe(recipes[g.item].cost) : taskHint(g.item)
+          hint += ' · Im Rucksack ' + (p.bag[g.item] || 0) + ' / ' + g.count
+        }
+        if (g.type === 'order') hint = 'Sprich mit ' + contact.name + ' und wähle den Einzelauftrag.'
+        if (g.type === 'swim') hint = 'Abseits der Brücke ins Wasser gehen'
+        const count =
+          value >= g.count
+            ? '✓'
+            : (g.type === 'swim' ? (Math.floor(value * 10) / 10).toLocaleString('de-DE') : value) +
+              ' / ' +
+              g.count
+        body +=
+          '<div class="row"><div>' +
+          goalName(g) +
+          '<small>' +
+          hint +
+          '</small></div><strong>' +
+          count +
+          '</strong></div>'
+      })
+      if (ch.bonus !== undefined)
+        body +=
+          '<p>' +
+          (progress.bonus ? '✓ ' : 'Optional · ') +
+          'Ein Monster im Dungeon besiegen für ein Feuerherz</p>'
+    }
+    body +=
+      '<div class="row">' +
+      art('gold') +
+      '<div><strong>' +
+      describe(ch.reward) +
+      '</strong><small>' +
+      (progress ? 'Übergabe' : 'Beginn') +
+      ' bei ' +
+      location +
+      '</small></div></div>'
+    if (paths && ready) body += '<p>Wähle deinen weiteren Weg. Diese Wahl bleibt bestehen.</p>'
+    body +=
+      '<div class="pathChoice">' +
+      (!progress
+        ? action('Reihe beginnen')
+        : paths && ready
+          ? paths.map((path, i) => action(path.choice, i)).join('')
+          : action(step + 1 === series.chapters.length ? 'Reihe abschließen' : 'Kapitel abschließen')) +
+      '</div></article>'
+    return body
+  }
+  const tabs =
+    '<div class="bookTabs"><button data-op="journal" class="' +
+    (!stories ? 'on' : '') +
+    '">Einzelaufträge</button><button data-op="stories" class="' +
+    (stories ? 'on' : '') +
+    '">Auftragsreihen</button></div>'
+  if (!dialog && stories)
+    return (
+      tabs +
+      journeys.map((series) => seriesCard(series)).join('') +
+      '<p>Helle Rauten markieren Ziele oder Dungeon-Eingänge auf der Karte.</p><button data-go="map">Weltkarte · M</button>'
+    )
   if (dialog) {
     const n = patrons.find((n) => n.id === dialog.conversation)
     const q = quests.find((q) => q.npc === n.id)
-    return detail(n, q || dialog.quest, !!q) + '<button data-op="journal">Alle Aufträge</button>'
+    const chain = journeys.map((series) => seriesCard(series, n.id)).join('')
+    return (
+      chain +
+      (chain ? '<h3>Einzelauftrag</h3>' : '') +
+      detail(n, q || dialog.quest, !!q) +
+      '<button data-op="journal">Alle Aufträge</button>'
+    )
   }
   let html =
+    tabs +
     '<div class="eyebrow">' +
     quests.length +
     ' aktiv　 /　 ' +

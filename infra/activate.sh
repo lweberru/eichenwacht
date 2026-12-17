@@ -10,4 +10,4 @@ if [[ -f .private/import.json ]]; then
   '"'" < .private/import.json
   mv .private/import.json ".private/imported-$(date -u +%s).json"
 fi
-"${remote[@]}" 'sudo -n systemctl enable eichenwacht && sudo -n systemctl restart eichenwacht && curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/ -o /dev/null'
+"${remote[@]}" 'sudo -n systemctl enable eichenwacht && sudo -n systemctl restart eichenwacht && curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8081/ -o /dev/null && sudo -n /usr/local/sbin/eichenwacht-web'

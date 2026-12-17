@@ -30,6 +30,11 @@ export const groups = {
     ],
   },
   'Wildnis & Tiere': {
+    swim: [
+      'Schwimmen',
+      'dex',
+      'Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen.',
+    ],
     wood: ['Holzfällen', 'str', 'Bäume fällen. +1 Holz je 20 Ränge.'],
     ore: ['Bergbau', 'str', 'Erz abbauen. +1 Erz je 20 Ränge.'],
     fish: ['Angeln', 'dex', 'Am Wasser angeln. +1 Fisch je 20 Ränge.'],

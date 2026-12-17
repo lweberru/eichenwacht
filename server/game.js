@@ -1,6 +1,7 @@
+import { advance, record } from './journeys.js'
 import { Quests } from './quests.js'
 import { upgradeLandscape } from './terrain-upgrade.js'
-import { fishing, faceWater } from '../client/land.js'
+import { fishing, faceWater, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { initialize, maxima, train, rank, weapons } from '../client/progression.js'
@@ -20,7 +21,7 @@ import {
   recipes,
   price,
   label,
-  SPEED,
+  travelSpeed,
   spells,
 } from '../client/world.js'
 const uid = () => randomUUID().slice(0, 12)
@@ -94,7 +95,7 @@ export class Game {
     const p = this.db.players[token]
     if (!p) return null
     if (this.online.has(p.id)) return null
-    if (!clear(p, nearby(p, this.db.homes))) {
+    if (!clear(p, nearby(p, this.db.homes), 0.32, true)) {
       p.x = 0
       p.z = 0
     }
@@ -184,6 +185,7 @@ export class Game {
     m.peace = 0
     m.target = p.id
     if (m.hp <= 0) {
+      record(this, p, 'victory', m)
       this.cry(m, 'death')
       m.returnAt = this.now + m.seconds * 1000
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
@@ -244,6 +246,7 @@ export class Game {
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
       return
     }
+    if (m.op === 'journey') return advance(this, s, m, pay, add)
     if (m.op === 'quest') return this.quests.handle(s, m, pay, add)
     if (now < s.next) return
     s.next = now + 110
@@ -674,10 +677,12 @@ export class Game {
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
       const active = now - s.movingAt < 1600 && (dx || dz)
-      const sprint = active && s.run && p.sp > 1
+      const inWater = swimming(p)
+      const sprint = active && !inWater && s.run && p.sp > 1
+      let distanceInWater = 0
       if (weapons[p.weapon].item && !p.bag[weapons[p.weapon].item]) p.weapon = 'blade'
       if (active) {
-        let step = dt * SPEED * (sprint ? 1.56 : 1) * (p.slow > now ? 0.45 : 1),
+        let step = dt * travelSpeed(p, inWater, s.run, now),
           vx = dx,
           vz = dz
         if (s.goal) {
@@ -690,9 +695,18 @@ export class Game {
         }
         if (step > 0) {
           const before = { x: p.x, z: p.z }
-          move(p, vx * step, vz * step, nearby(p, homes))
+          distanceInWater = move(p, vx * step, vz * step, nearby(p, homes))
+          if (distanceInWater > 0) {
+            p.swimMeters = (p.swimMeters || 0) + distanceInWater
+            if (p.swimMeters >= 4) {
+              p.swimMeters -= 4
+              train(p, 'swim')
+              this.note(p, 'Schwimmen · ' + rank(p, 'swim') + '/100')
+            }
+            record(this, p, 'swim', null, distanceInWater)
+          }
           const length = dist(p, before)
-          if (sprint && length > 0) {
+          if (sprint && !distanceInWater && length > 0) {
             s.ran = (s.ran || 0) + length
             if (s.ran >= 24) {
               s.ran = 0
@@ -708,9 +722,14 @@ export class Game {
           p.a = Math.atan2(vx, vz)
         }
       }
+      record(this, p, 'visit')
       this.quests.explore(p)
       const max = maxima(p)
-      p.sp = Math.min(max.sp, p.sp + dt * (sprint ? -12 : 6 + rank(p, 'focus') / 18))
+      const change =
+        distanceInWater > 0
+          ? -distanceInWater * (1.6 - 0.009 * rank(p, 'swim'))
+          : dt * (sprint ? -12 : inWater ? 3 : 6 + rank(p, 'focus') / 18)
+      p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
       p.mp = Math.min(max.mp, p.mp + dt * 2.7)
       if (!p.lastHit || now - p.lastHit > 8000) p.hp = Math.min(max.hp, p.hp + dt * 1.6)
       if (p.pets.length) {
@@ -812,6 +831,7 @@ export class Game {
         z: q.z,
         a: q.a,
         type: 'player',
+        swimming: swimming(q),
         name: q.name,
         color: q.color || 0,
         ward: q.ward > this.now,

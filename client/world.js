@@ -1,10 +1,11 @@
 import { depths, depthAt, floorAt, species } from './depths.js'
-import { catalog } from './progression.js'
+import { catalog, rank } from './progression.js'
 import {
   SIZE,
   BRIDGES,
   river,
   wet,
+  swimming,
   bridge,
   towns,
   ruins,
@@ -402,18 +403,29 @@ export function nearby(p, extra = [], r = 6) {
     .filter((o) => o.r && Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r)
     .concat(extra)
 }
-export function clear(p, obstacles, body = 0.32) {
+export function travelSpeed(p, inWater, run, now) {
+  const speed = inWater
+    ? p.sp > 0
+      ? 2.35 + rank(p, 'swim') * 0.022
+      : 1.35
+    : SPEED * (run && p.sp > 1 ? 1.56 : 1)
+  return speed * (p.slow > now ? 0.45 : 1)
+}
+// Construction, spawns and land creatures still require dry ground.
+export function clear(p, obstacles, body = 0.32, canSwim = false) {
   const d = depthAt(p)
   if (
     d
       ? !floorAt(d, p.x, p.z, body)
-      : Math.abs(p.x) > SIZE || Math.abs(p.z) > SIZE || (wet(p) && !bridge(p))
+      : Math.abs(p.x) > SIZE || Math.abs(p.z) > SIZE || (!canSwim && swimming(p))
   )
     return false
   for (const o of obstacles) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.r + body) ** 2) return false
   return true
 }
 export function move(p, dx, dz, obstacles) {
+  const passable = (q) => clear(q, obstacles, 0.32, true)
+  let swum = 0
   // Slide along obstacle tangents, substep to avoid tunnelling at low frame rates.
   const n = Math.ceil(Math.hypot(dx, dz) / 0.14)
   for (let i = 0; i < n; i++) {
@@ -427,12 +439,17 @@ export function move(p, dx, dz, obstacles) {
         z = o.z + ((z - o.z) * r) / d
       }
     }
-    if (clear({ x, z }, obstacles)) {
+    const oldX = p.x,
+      oldZ = p.z
+    if (passable({ x, z })) {
       p.x = x
       p.z = z
-    } else if (clear({ x, z: p.z }, obstacles)) p.x = x
-    else if (clear({ x: p.x, z }, obstacles)) p.z = z
+    } else if (passable({ x, z: p.z })) p.x = x
+    else if (passable({ x: p.x, z })) p.z = z
+    if (swimming({ x: (p.x + oldX) / 2, z: (p.z + oldZ) / 2 }))
+      swum += Math.hypot(p.x - oldX, p.z - oldZ)
   }
+  return swum
 }
 
 export function plot(p) {

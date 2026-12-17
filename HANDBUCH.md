@@ -4,7 +4,7 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 40 Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 41 Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Waffenschaden.
 - Geschick erhöht die Ausdauer.
@@ -42,6 +42,7 @@ Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle di
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
+| Schwimmen | Geschick | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
 | Holzfällen | Stärke | Bäume fällen. +1 Holz je 20 Ränge. | Automatisch |
 | Bergbau | Stärke | Erz abbauen. +1 Erz je 20 Ränge. | Automatisch |
 | Angeln | Geschick | Am Wasser angeln. +1 Fisch je 20 Ränge. | Automatisch |
@@ -130,6 +131,28 @@ Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz 
 | Brann · Schlosser | Falkenfels | 2 × Dietrich, 3 × Eisenerz, 4 × Holz | Adlertor |
 
 Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
+
+## Die versunkene Fracht · Beginn bei Mira
+
+| Kapitel | Ziele | Abgabe | Belohnung |
+| --- | --- | --- | --- |
+| 1 · Ein Band im Schilf | Schwimmen in offenem Wasser · Meter × 4, Westmühle erkunden | Mira | 20 × Gold, 1 × Reiserune |
+| 2 · Ein Floß für den Hafen | Bausatz herstellen, Feuer von Dornhafen erkunden | Nele | 80 × Gold, 3 × Verband |
+| 2 · Lichter für die Vermissten | Brot herstellen, Heiltrank herstellen, Feuer von Dornhafen erkunden | Nele | 50 × Gold, 2 × Heiltrank |
+| 3 · Das Schweigen der Hüterin | Einzelauftrag abgeben · Nele | Nele | 35 × Gold, 2 × Reiserune |
+| 4 · Fässer unter der Asche | Westgewölbe erkunden | Mira | 105 × Gold, 1 × Kettenhemd, 2 × Reiserune · optional ein Feuerherz |
+
+## Das gebrochene Siegel · Beginn bei Jorik
+
+| Kapitel | Ziele | Abgabe | Belohnung |
+| --- | --- | --- | --- |
+| 1 · Das Schloss am Frosttor | Frosttor erkunden, Dietrich herstellen × 2 | Brann | 30 × Gold, 1 × Reiserune |
+| 2 · Im Schatten des Adlertors | Adlertor erkunden, Einzelauftrag abgeben · Brann | Brann | 42 × Gold, 2 × Reiserune |
+| 2 · Idas blasse Tinte | Goldmühle erkunden, Einzelauftrag abgeben · Ida | Ida | 52 × Gold, 2 × Reiserune |
+| 3 · Eine zweite Prägung | Reiserune herstellen, Eisenerz sammeln × 3 | Jorik | 55 × Gold, 3 × Heiltrank, 2 × Verband |
+| 4 · Zwei Hälften im Eis | Westhalle erkunden, Osthalle erkunden | Jorik | 150 × Gold, 1 × Stahlklinge, 3 × Reiserune · optional ein Feuerherz |
+
+Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle Rauten zeigen den Weg zum Dungeon und dort zu den gesuchten Räumen. Für den Bonus reicht ein Sieg über ein Monster im jeweiligen Dungeon während des letzten Kapitels.
 
 ## Landmarken
 

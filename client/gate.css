@@ -536,3 +536,48 @@ main input[type='range'] {
     top: 120px;
   }
 }
+
+.bookTabs,
+.pathChoice,
+.stages {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0;
+}
+.bookTabs {
+  margin: 0 0 16px;
+}
+.pathChoice {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+.bookTabs button,
+.pathChoice button {
+  flex: 1;
+}
+.bookTabs .on,
+.pathChoice button:not(:disabled) {
+  background: #265949;
+  border-color: #81baa0;
+  color: #edfff5;
+}
+.stages i {
+  height: 4px;
+  background: #635642;
+  flex: 1;
+  border-radius: 4px;
+}
+.stages .past {
+  background: #80d2b9;
+}
+.stages .present {
+  background: #ffdf91;
+  box-shadow: 0 0 6px #fbc55b70;
+}
+.journey .row strong:last-child {
+  white-space: nowrap;
+  margin-left: auto;
+}
+.journey {
+  background: linear-gradient(125deg, #18352fb5, #0f191ed9);
+}

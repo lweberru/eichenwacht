@@ -874,6 +874,7 @@ export function hero(variant = 'hero', tint = 0) {
   const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
   const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
   const parts = []
+  let sword
   part(body, 0, 0, 0, variant + tint + 'torso', () => {
     // fitted tunic, belts, cloak, scarf
     cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
@@ -882,6 +883,11 @@ export function hero(variant = 'hero', tint = 0) {
     box(gold, 0, 1.063, 0.385, 0.227, 0.157, 0.046)
     box(0x773f22, 0, 1.36, 0.33, 0.117, 0.752, 0.083, 0, 0, -0.81)
     box(gold, 0.166, 1.479, 0.38, 0.15, 0.15, 0.06, 0, 0, 0.8)
+    cyl(accent, 0, 1.613, 0, 0.416, 0.22, 0.93)
+    cyl(accent, 0, 1.746, 0, 0.37, 0.11, 1.14)
+    lump(gold, -0.23, 1.636, 0.331, 0.077)
+  })
+  const cloak = part(body, 0, 0, 0, variant + tint + 'cloak', () => {
     for (let j = -2; j <= 2; j++) {
       box(
         j % 2 ? accent : npc ? 0x911d22 : accent,
@@ -897,9 +903,6 @@ export function hero(variant = 'hero', tint = 0) {
       )
       box(gold, j * 0.224, 0.54, -0.543, 0.244, 0.045, 0.122, 0.263)
     }
-    cyl(accent, 0, 1.613, 0, 0.416, 0.22, 0.93)
-    cyl(accent, 0, 1.746, 0, 0.37, 0.11, 1.14)
-    lump(gold, -0.23, 1.636, 0.331, 0.077)
   })
   const head = part(body, 0, 1.995, 0.025, variant + 'head', () => {
     lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
@@ -941,33 +944,50 @@ export function hero(variant = 'hero', tint = 0) {
         cyl(coat, 0, -0.259, 0, 0.121, 0.46, 1.21, 7)
         lump(npc ? linen : steel, 0, 0, 0, 0.24, 0.221, 0.246)
         cyl(gold, 0, -0.097, 0, 0.222, 0.058, 1, 8)
-        cyl(timber, 0, -0.499, 0.031, 0.127, 0.272, 1.15, 7, -0.31)
-        cyl(gold, 0, -0.591, 0.063, 0.141, 0.071, 1, 8, -0.31)
-        lump(skin, 0, -0.68, 0.083, 0.131, 0.148, 0.143)
-        if (!npc && j < 0) {
-          box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
-          box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
-          box(0xd6e6f4, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
-          box(0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
-          cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
-          lump(gold, 0, -0.696, -0.123, 0.096)
-        }
       }),
     )
+    const forearm = part(parts.at(-1), 0, -0.39, 0, 'forearm', () => {
+      cyl(timber, 0, -0.109, 0.031, 0.127, 0.272, 1.15, 7, -0.31)
+      cyl(gold, 0, -0.201, 0.063, 0.141, 0.071, 1, 8, -0.31)
+      lump(skin, 0, -0.29, 0.083, 0.131, 0.148, 0.143)
+    })
+    if (!npc && j < 0) {
+      sword = part(forearm, 0, 0.39, 0, 'handSword', () => {
+        box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
+        box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
+        box(0xd6e6f4, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
+        box(0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
+        cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
+        lump(gold, 0, -0.696, -0.123, 0.096)
+      })
+    }
   }
-  root.animate = (t, k, hit) => {
-    body.position.y = 0.019 * sin(t * 2.7) + 0.073 * Math.abs(k)
+  // Pivot at chest level. The water surface occludes the submerged part of the mesh.
+  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0) => {
+    const pull = (1 - cos(stroke)) * 0.5
+    const tilt = water * (0.14 + effort * (1.12 - 0.18 * pull))
+    body.rotation.x = tilt
+    body.position.z = -1.35 * sin(tilt)
+    body.position.y =
+      (1 - water) * (0.019 * sin(t * 2.7) + 0.073 * Math.abs(k)) +
+      water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3))
+    head.rotation.x = -tilt * 0.85
     head.rotation.y = 0.087 * sin(t * 1.6)
+    cloak.visible = water < 0.4
+    if (sword) sword.visible = water < 0.35
     for (let i = 0; i < 4; i++) {
-      let arm = i % 2,
+      const arm = i % 2,
         side = i < 2 ? -1 : 1
-      let a = side * k * (arm ? -0.55 : 0.74)
-      if (arm) {
-        a -= 0.14
-        a -= side < 0 ? hit * 1.36 : 0
-        parts[i].rotation.z = side * (0.139 + Math.abs(k) * 0.073 + hit * 0.33)
-      }
-      parts[i].rotation.x = a
+      const step = side * k * (arm ? -0.55 : 0.74)
+      const landPitch = arm ? step - 0.14 - (side < 0 ? hit * 1.36 : 0) : step
+      const landSpread = arm ? 0.139 + Math.abs(k) * 0.073 + hit * 0.33 : 0
+      // Breaststroke: extend, sweep, tuck the elbows, kick and glide.
+      const sweep = 1.36 + 0.32 * sin(stroke) + effort * (1.61 - 1.89 * pull)
+      const kick = 0.13 + 0.43 * Math.max(0, sin(stroke - 2.6))
+      const pitch = arm ? 0.16 * cos(stroke) : -0.12 + 0.3 * sin(stroke - 1.9)
+      parts[i].rotation.x = landPitch * (1 - water) + water * pitch
+      parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
+      if (arm) parts[i].children[0].rotation.z = side * water * (0.28 + 1.54 * pull * effort)
     }
   }
   return root

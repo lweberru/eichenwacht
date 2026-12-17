@@ -28,7 +28,7 @@ test('Continuous movement is normalized, stops on timeout and respects river and
     Object.assign(a.p, { x: river(z) - 2.5, z })
     op(a, { op: 'move', dx: 1, dz: 0 })
     for (let i = 0; i < 20; i++) g.tick(0.05, g.now + 50)
-    if (z === 0) assert.ok(a.p.x <= river(z) - 2.32)
+    if (z === 0) assert.ok(Math.abs(a.p.x - river(z)) < 1 && a.p.sp < 100)
     else assert.ok(a.p.x > river(z) + 2.32)
   }
 })
@@ -196,7 +196,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
 
 import { catalog, maxima } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
-test('All 40 skills train through play. Attributes and derived values rise.', () => {
+test('All 41 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
     p = a.p
   const doIt = (m) => op(a, m)
@@ -215,7 +215,7 @@ test('All 40 skills train through play. Attributes and derived values rise.', ()
     at(o)
     act(a, key, o.id)
   }
-  Object.assign(p, { x: 16, z: 0 })
+  Object.assign(p, { x: river(0) - 3, z: 0 })
   act(a, 6)
   const fox = g.mobs.find((o) => o.type === 'fox')
   at(fox)
@@ -250,11 +250,16 @@ test('All 40 skills train through play. Attributes and derived values rise.', ()
   doIt({ op: 'steal', id: b.p.id })
   Object.assign(p, { x: 6, z: -2 })
   doIt({ op: 'sell', item: 'wood' })
+  Object.assign(p, { x: river(0) - 3, z: 0, sp: 100 })
+  for (let i = 0; i < 55; i++) {
+    g.handle(a, { op: 'move', dx: 1, dz: 0 })
+    g.tick(0.05, g.now + 50)
+  }
   assert.deepEqual(
     Object.keys(catalog).filter((k) => !p.skills[k]),
     [],
   )
-  assert.equal(Object.keys(catalog).length, 40)
+  assert.equal(Object.keys(catalog).length, 41)
   for (const [k, attr] of [
     ['hp', 'str'],
     ['mp', 'int'],

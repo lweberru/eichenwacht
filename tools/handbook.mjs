@@ -1,3 +1,4 @@
+import { journeys, goalName } from '../client/journeys.js'
 import { patrons, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { groups, attributes } from '../client/progression.js'
@@ -79,6 +80,26 @@ table(
 )
 out.push(
   'Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.',
+  '',
+)
+for (const series of journeys) {
+  const who = (id) => patrons.find((n) => n.id === id).name
+  const rows = series.chapters.flatMap((step, i) =>
+    (step.paths || [step]).map((ch) => [
+      i + 1 + ' · ' + ch.title,
+      ch.goals.map((goal) => goalName(goal) + (goal.count > 1 ? ' × ' + goal.count : '')).join(', '),
+      who(ch.npc),
+      costs(ch.reward) + (ch.bonus !== undefined ? ' · optional ein Feuerherz' : ''),
+    ]),
+  )
+  table(
+    series.name + ' · Beginn bei ' + who(series.start),
+    ['Kapitel', 'Ziele', 'Abgabe', 'Belohnung'],
+    rows,
+  )
+}
+out.push(
+  'Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle Rauten zeigen den Weg zum Dungeon und dort zu den gesuchten Räumen. Für den Bonus reicht ein Sieg über ein Monster im jeweiligen Dungeon während des letzten Kapitels.',
   '',
 )
 table(
