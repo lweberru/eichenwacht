@@ -1,88 +1,198 @@
-// The browser owns voice selection and playback. Only read new lines.
+// Alternate positions in the local German voice list, pitch and speaking rate.
+// The last two also distinguish speakers when the device has just one voice.
+const profiles = {
+  aldren: [0, 0.79, 0.88],
+  siva: [1, 1.08, 0.98],
+  ruen: [2, 0.88, 1.06],
+  mira: [3, 1.02, 0.97],
+  jorik: [4, 0.87, 0.92],
+  nele: [5, 1.11, 1.04],
+  ida: [7, 1.06, 0.94],
+  brann: [6, 0.84, 1.02],
+  tilda: [9, 1.13, 1.02],
+  arvo: [8, 0.89, 0.87],
+  senn: [10, 0.93, 0.93],
+  lene: [11, 1.15, 1.09],
+  alrik: [12, 0.91, 0.9],
+  kuno: [14, 1.09, 1.13],
+  hanne: [13, 1.03, 1.04],
+  oda: [15, 0.97, 1.01],
+  tamo: [16, 0.95, 0.96],
+  pera: [17, 1.07, 1.07],
+  vale: [18, 0.92, 1.03],
+  chronist: [19, 0.98, 0.93],
+}
+function profile(id) {
+  if (Object.hasOwn(profiles, id)) return profiles[id]
+  const seed = Array.from(id).reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 0)
+  return [seed, 0.9 + (seed % 7) * 0.035, 0.96 + (seed % 5) * 0.02]
+}
+
 export function narrator(host) {
   const engine = host.speechSynthesis
   const supported = !!(engine && host.SpeechSynthesisUtterance)
+  // Ask the browser to populate its asynchronous voice list before the first greeting.
+  function available() {
+    try {
+      return engine.getVoices()
+    } catch {
+      return []
+    }
+  }
+  if (supported) available()
   const key = 'eichenwacht.voice.1'
-  const options = { npc: false, own: false, rate: 1, voice: '' }
+  const options = { npc: true, own: true, rate: 1, voice: '', assignments: {} }
   try {
     Object.assign(options, JSON.parse(host.localStorage.getItem(key)))
   } catch {}
-  let muted = false
+  if (
+    !options.assignments ||
+    typeof options.assignments !== 'object' ||
+    Array.isArray(options.assignments)
+  )
+    options.assignments = {}
+  let muted = false,
+    player = 'own',
+    editing = ''
   const stop = () => engine?.cancel()
   const voices = () =>
-    engine
-      .getVoices()
+    available()
       .filter((v) => /^de([-_]|$)/i.test(v.lang))
-      .sort((a, b) => Number(b.localService) - Number(a.localService))
+      .sort(
+        (a, b) =>
+          Number(b.localService) - Number(a.localService) ||
+          String(a.voiceURI).localeCompare(String(b.voiceURI), 'de'),
+      )
+  function choose(id) {
+    const all = voices()
+    const assigned = options.assignments[id]
+    const explicit =
+      (assigned && all.find((v) => v.voiceURI === assigned)) ||
+      (options.voice && all.find((v) => v.voiceURI === options.voice))
+    if (explicit) return explicit
+    const local = all.filter((v) => v.localService)
+    const pool = local.length ? local : all
+    if (pool.length) return pool[profile(id)[0] % pool.length]
+  }
   function message(line) {
-    const status = host.document?.querySelector('#speech-note')
+    const status =
+      host.document?.querySelector('#speech-note') || host.document?.querySelector('.voice-note')
     if (status) status.textContent = line
   }
+  const enabled = (role) => supported && !muted && !!options[role]
   function speak(role, text, id = '', test = false) {
     if (!supported || muted || !text || (!test && !options[role])) return
+    const speaker = role === 'own' ? player : String(id)
     const line = new host.SpeechSynthesisUtterance(text)
-    const all = voices()
-    const seed = Array.from(String(id)).reduce((n, c) => (n * 31 + c.codePointAt(0)) % 997, 0)
-    const local = all.filter((v) => v.localService)
-    const voice = all.find((v) => v.voiceURI === options.voice) || local[seed % local.length] || all[0]
+    const voice = choose(speaker)
+    const [, pitch, tempo] = profile(speaker)
     if (voice) line.voice = voice
     line.lang = voice?.lang || 'de-DE'
-    line.rate = Number(options.rate)
-    line.pitch = role === 'own' ? 1.05 : 0.86 + (seed % 7) * 0.045
+    line.rate = Number(options.rate) * tempo
+    line.pitch = pitch
+    const failed = () =>
+      message('Kein Sprachton. Tippe auf „Anhören“ oder prüfe die deutsche Stimme in den Einstellungen.')
     line.onerror = (e) => {
-      if (!['canceled', 'interrupted'].includes(e.error))
-        message('Wiedergabe fehlgeschlagen. Prüfe Ton und deutsche Stimmen auf dem Gerät.')
+      if (!['canceled', 'interrupted'].includes(e.error)) failed()
     }
-    engine.speak(line)
+    try {
+      engine.speak(line)
+    } catch {
+      failed()
+    }
   }
-  function controls(root) {
+  function controls(root, residents, name) {
     if (!supported) {
       root.textContent = 'Auf diesem Gerät ist keine Sprachausgabe verfügbar.'
       return
     }
-    root.innerHTML =
-      '<div class="options"><label><input type="checkbox" data-voice="npc"> NPCs</label><label><input type="checkbox" data-voice="own"> Eigene Figur</label></div><label class="row">Stimme<select data-voice="voice"></select></label><label class="row">Tempo<input type="range" min="0.7" max="1.4" step="0.05" data-voice="rate"></label><div class="options"><button id="sample">Anhören</button><button id="silence">Stopp</button></div><small id="speech-note"></small>'
-    const select = root.querySelector('select')
+    root.innerHTML = `
+      <div class="options"><label><input type="checkbox" data-voice="npc"> NPCs</label><label><input type="checkbox" data-voice="own"> Eigene Figur</label></div>
+      <label class="row">Figur<select id="voice-person"></select></label>
+      <label class="row">Stimme<select data-voice="voice"></select></label>
+      <label class="row">Tempo für alle<input type="range" min="0.7" max="1.4" step="0.05" data-voice="rate"></label>
+      <div class="options"><button id="sample">Anhören</button><button id="silence">Stopp</button></div><small id="speech-note"></small>`
+    const select = root.querySelector('[data-voice=voice]'),
+      person = root.querySelector('#voice-person')
+    person.add(new Option('Allgemein', ''))
+    person.add(new Option(name + ' · Eigene Figur', player))
+    for (const n of residents) person.add(new Option(n.name, n.id))
+    person.add(new Option('Erzähler', 'chronist'))
+    person.value = editing
+    if (person.selectedIndex < 0) person.value = editing = ''
     function refresh() {
       if (!root.isConnected) return
-      select.replaceChildren(new Option('Automatisch · Deutsch', ''))
-      for (const v of voices())
+      const all = voices()
+      select.replaceChildren(new Option(editing ? 'Wie allgemein' : 'Automatisch · je Figur', ''))
+      for (const v of all)
         select.add(new Option(v.name + (v.localService ? ' · Gerät' : ' · Netz'), v.voiceURI))
-      select.value = options.voice
+      select.value = editing ? options.assignments[editing] || '' : options.voice
       if (select.selectedIndex < 0) select.selectedIndex = 0
+      const active = editing && choose(editing)
+      const info = !all.length
+        ? 'Keine deutsche Stimme gemeldet. Der Browser versucht es mit Deutsch. '
+        : active
+          ? 'Aktive Stimme · ' + active.name + '. '
+          : all.length > 1
+            ? 'Die Automatik verteilt deutsche Stimmen auf die Figuren. '
+            : 'Die Figuren unterscheiden sich durch Tonhöhe und Tempo. '
       message(
         muted
           ? 'Der Spielton ist ausgeschaltet.'
-          : 'Je nach Browser und Stimme können Texte an den Sprachdienst deines Geräts gehen. Lokale Stimmen haben in der Automatik Vorrang.',
+          : info +
+              'Lokale Stimmen haben in der Automatik Vorrang. Je nach Stimme kann der Sprachdienst deines Geräts Texte über das Netz verarbeiten.',
       )
     }
     engine.onvoiceschanged = refresh
     refresh()
+    const sample = () => {
+      stop()
+      speak(
+        editing === player ? 'own' : 'npc',
+        'Die Glocken von Lichtfurt rufen uns heim.',
+        editing || 'chronist',
+        true,
+      )
+    }
+    person.onchange = () => {
+      editing = person.value
+      refresh()
+      sample()
+    }
     for (const el of root.querySelectorAll('[data-voice]')) {
-      const name = el.dataset.voice
-      const flag = el.type === 'checkbox'
-      if (flag) el.checked = options[name]
-      else if (name === 'rate') el.value = options[name]
+      const field = el.dataset.voice,
+        flag = el.type === 'checkbox'
+      if (flag) el.checked = options[field]
+      else if (field === 'rate') el.value = options.rate
       el.onchange = () => {
-        options[name] = flag ? el.checked : el.value
+        if (field === 'voice' && editing) {
+          if (el.value) options.assignments[editing] = el.value
+          else delete options.assignments[editing]
+        } else options[field] = flag ? el.checked : el.value
         try {
           host.localStorage.setItem(key, JSON.stringify(options))
         } catch {}
-        stop()
-        if (!flag || el.checked) speak(name, 'Willkommen in Lichtfurt.', '', true)
+        refresh()
+        if (!flag) sample()
+        else {
+          stop()
+          if (el.checked) speak(field, 'Willkommen in Lichtfurt.', 'mira')
+        }
       }
     }
-    root.querySelector('#sample').onclick = () => {
-      stop()
-      speak('npc', 'Die Glocken von Lichtfurt rufen uns heim.', 1, true)
-    }
+    root.querySelector('#sample').onclick = sample
     root.querySelector('#silence').onclick = stop
   }
   return {
+    enabled,
     speak,
     stop,
     controls,
     options,
+    identify(id) {
+      player = 'own:' + id
+      editing = ''
+    },
     mute(v) {
       muted = v
       if (v) stop()
@@ -90,3 +200,53 @@ export function narrator(host) {
   }
 }
 export const speech = narrator(globalThis)
+
+// A panel can be rebuilt every second, for example when a coach countdown changes.
+// Register only authored dialogue, never the surrounding heading, price or quest UI.
+// Keep text out of HTML attributes, including messages from the model and player.
+export function panelSpeech(voice, animate = () => {}) {
+  const heard = new Set()
+  let rows = []
+  function begin() {
+    rows = []
+  }
+  function line(id, text, automatic = true, role = 'npc') {
+    if (!text || !voice.enabled(role)) return ''
+    const index = rows.length
+    rows.push({ id, text, automatic, role })
+    return (
+      '<span class="listen"><button type="button" data-op="readLine" aria-label="Anhören" title="Anhören" data-item="' +
+      index +
+      '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><span>Anhören</span></button>' +
+      '<button type="button" data-op="stopReading" aria-label="Vorlesen stoppen">Stopp</button><small class="voice-note" role="status"></small></span>'
+    )
+  }
+  function play({ id, text, role }) {
+    if (!voice.enabled(role)) return
+    if (role === 'npc') animate(id, text.length)
+    voice.speak(role, text.replace(/^„(.*)“$/s, '$1'), role === 'npc' ? id : '')
+  }
+  function commit() {
+    for (const row of rows) {
+      if (!row.automatic) continue
+      const key = JSON.stringify([row.id, row.text])
+      if (heard.has(key)) continue
+      // Replace ambient greetings, queue the lines of the same exchange in order.
+      if (!heard.size) voice.stop()
+      heard.add(key)
+      play(row)
+    }
+  }
+  function replay(index) {
+    const row = rows[index]
+    if (!row) return
+    voice.stop()
+    play(row)
+  }
+  function close() {
+    if (rows.length || heard.size) voice.stop()
+    begin()
+    heard.clear()
+  }
+  return { begin, line, commit, replay, close }
+}

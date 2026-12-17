@@ -178,7 +178,16 @@ function quick(i) {
   setTimeout(() => el.classList.remove('flash'), 230)
 }
 const camera = cameraControls(view.orient, notice, () => player?.a, view.resetZoom)
-const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick, camera)
+const ui = setup(
+  send,
+  act,
+  (v) => view.quality(v),
+  audio,
+  cast,
+  quick,
+  camera,
+  (id, length) => view.speak(id, length),
+)
 function selectMate(id) {
   cancelAim()
   goal = null
@@ -215,6 +224,7 @@ function connect() {
     if (lobby.handle(m)) return
     if (m.state) {
       if (!ready) {
+        speech.identify(m.me.id)
         gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
         if (!m.me.crown)
@@ -262,7 +272,11 @@ function connect() {
         if (player && m.tone === 'bad') player.x = player.z = 0
         focus = null
       }
-    } else if (m.greet && ready && ui.page !== 'dialogue' && ui.page !== 'quests') {
+    } else if (
+      m.greet &&
+      ready &&
+      !['dialogue', 'quests', 'chronicle', 'venue', 'settings'].includes(ui.page)
+    ) {
       log(m.name + ' · ' + m.words, 'gold')
       view.speak(m.greet, m.words.length)
       speech.speak('npc', m.words, m.greet)
@@ -272,7 +286,7 @@ function connect() {
       log(m.name + ' · ' + m.chat, 'world')
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
-      if (ui.page === 'quests') ui.showBook(true)
+      if (ui.page === 'quests') ui.showBook(true, m.journeyChanged)
     } else if (m.dialogue) {
       const words = ui.reply(m)
       if (words) {
@@ -281,7 +295,6 @@ function connect() {
       }
     } else if (m.conversation) {
       ui.conversation(m)
-      if (ui.page === 'quests' && m.quest?.speech) speech.speak('npc', m.quest.speech, m.conversation)
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)

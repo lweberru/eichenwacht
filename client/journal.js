@@ -5,7 +5,7 @@ import { chapter, delivered, goalName, journeys } from './journeys.js'
 import { depthAt } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-export function journal(s, dialog, art, stories) {
+export function journal(s, dialog, art, stories, read, advanced) {
   const p = s.me
   const quests = p.quests || []
   const at = (n) => s.entities.find((o) => o.id === n.id) || n
@@ -40,6 +40,7 @@ export function journal(s, dialog, art, stories) {
       '<blockquote>„' +
       escape(q.speech) +
       '“</blockquote>' +
+      read(n.id, q.speech, !!dialog) +
       '<div class="row">' +
       art(q.item) +
       '<div><strong>' +
@@ -126,7 +127,8 @@ export function journal(s, dialog, art, stories) {
       ch.title +
       '</h3><p>' +
       ch.story +
-      '</p>'
+      '</p>' +
+      read(contact.id, ch.story, !!speaker || (advanced?.id === series.id && advanced.step === step))
     if (progress) {
       ch.goals.forEach((g, i) => {
         const value = progress.counts[i]

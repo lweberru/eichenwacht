@@ -51,6 +51,8 @@ Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich ro
 
 Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
+Unter **Porträt → Sprachausgabe** wählst du Stimmen für NPCs und deine eigene Figur. Beide sind anfangs eingeschaltet. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
+
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
 Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.

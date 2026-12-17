@@ -14,7 +14,7 @@ export function crownLink(p) {
     '</strong></button>'
   )
 }
-export function chroniclePanel(p, id, button) {
+export function chroniclePanel(p, id, button, read) {
   const i = p.crown?.stage || 0,
     c = chapters[i],
     guest = court.find((n) => n.id === id && dist(p, n) < 2.9)
@@ -30,7 +30,9 @@ export function chroniclePanel(p, id, button) {
       final.title +
       '</h3><p>' +
       final.line +
-      '</p><strong>Abgeschlossen · Kronenornat erhalten</strong></article><button data-go="wardrobe">Kronenornat anlegen</button>'
+      '</p>' +
+      read('chronist', final.line) +
+      '<strong>Abgeschlossen · Kronenornat erhalten</strong></article><button data-go="wardrobe">Kronenornat anlegen</button>'
   } else {
     const actor = court.find((n) => n.id === c.who),
       site = landmarks.find((n) => n.title === c.site)
@@ -73,7 +75,8 @@ export function chroniclePanel(p, id, button) {
         '<blockquote>' +
         (actor ? '<strong>' + actor.name + '</strong><br>' : '') +
         c.line +
-        '</blockquote>'
+        '</blockquote>' +
+        read(c.who || 'chronist', c.line)
       if (c.reward)
         html += '<p>Lohn · ' + describe(c.reward) + (c.choices ? ' · Kronenornat' : '') + '</p>'
       html += (c.choices || [c.action])
@@ -90,6 +93,12 @@ export function chroniclePanel(p, id, button) {
   html += ' <button data-go="quests">Auftragsbuch<span class="key-hint"> · J</span></button>'
   for (let n = i - 1; n >= 0; n--)
     html +=
-      '<details><summary>✓ ' + chapters[n].title + '</summary><p>' + chapters[n].line + '</p></details>'
+      '<details><summary>✓ ' +
+      chapters[n].title +
+      '</summary><p>' +
+      chapters[n].line +
+      '</p>' +
+      read(chapters[n].who || 'chronist', chapters[n].line, false) +
+      '</details>'
   return html
 }

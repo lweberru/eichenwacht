@@ -229,9 +229,15 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 
 ## Sprachausgabe
 
-Unter **O → Sprachausgabe** aktivierst du NPCs und die eigene Figur getrennt. NPCs sprechen Auftragsangebote, Begrüßungen und neue Gesprächsantworten. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Wähle Stimme und Tempo, teste mit **Anhören** und beende die Wiedergabe mit **Stopp**. Der Schalter für den Spielton schaltet auch die Stimmen stumm.
+**NPCs und die eigene Figur sprechen standardmäßig.** Unter **Porträt → Sprachausgabe** oder **O** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
 
-Die Ausgabe ist anfangs ausgeschaltet. Stimmen und Wiedergabe hängen vom Browser und den installierten Sprachpaketen ab. Automatik bevorzugt lokale deutsche Stimmen. Je nach Gerät kann der Sprachdienst Text über das Netz verarbeiten. Für eine lokale Stimme achte auf den Zusatz **Gerät**. Die Auswahl wird im Browser gespeichert.
+- **König Aldren noch einmal hören.** Öffne **Aufträge → Die achte Glocke**. Klappe unten das abgeschlossene Kapitel **Der versiegelte Brief** auf und tippe auf **Anhören**. Stehst du vor Aldren und hast den Treueschwur noch vor dir, hörst du seine Rede direkt im aktuellen Kapitel.
+- **Gespräche.** Du hörst die Begrüßungen, die neuen Antworten im freien Gespräch, die Szenen der Hauptgeschichte, Auftragsdialoge und die Begrüßung am Tresen. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Vorherige Nachrichten kannst du über das Lautsprechersymbol hören. **Stopp** oder Schließen des Gesprächs beendet die Wiedergabe.
+- **Stimme auswählen.** Unter **Figur** wählst du zum Beispiel **König Aldren**, danach unter **Stimme** eine der angebotenen deutschen Stimmen. **Anhören** spielt die Probe ab. Mit **Wie allgemein** kehrt diese Figur zur gemeinsamen Einstellung zurück. Die Automatik verteilt die verfügbaren Stimmen auf die Figuren. Jede der 19 benannten Rollen hat ein eigenes Tempo und eine eigene Tonhöhe. **Tempo für alle** passt die Geschwindigkeit zusätzlich an.
+
+Die Sprachausgabe nutzt die Stimmen des Browsers. Verschiedene Geräte können dieselbe Rolle anders sprechen. Bei einer einzigen Stimme bleiben Tonhöhe und Tempo als Unterschiede, soweit das Gerät sie unterstützt. Die Auswahl wird in diesem Browser gespeichert. Die Automatik bevorzugt deutsche Stimmen mit dem Zusatz **Gerät**. Stimmen mit **Netz** können Texte an den Sprachdienst deines Geräts übermitteln. Falls die automatische Wiedergabe ausbleibt, tippe direkt auf **Anhören** und prüfe die Hörprobe in den Einstellungen.
+
+![König Aldren mit der Vorlesefunktion im Kronensaal](docs/Koenig-Aldren.jpg)
 
 ## Schnelltasten und Ausrüstung
 

@@ -64,7 +64,7 @@ export function discoveries(p) {
       : '<p>Suche abseits der Wege nach alten Denkmälern. Jeder erste Fund bringt 12 Gold.</p>')
   )
 }
-export function visitPanel(state, page, id, button, row) {
+export function visitPanel(state, page, id, button, row, read) {
   const p = state.me,
     gold = p.bag.gold || 0
   if (page === 'sign') {
@@ -106,7 +106,9 @@ export function visitPanel(state, page, id, button, row) {
     o.title +
     '</h3><p>' +
     text +
-    '</p><strong>' +
+    '</p>' +
+    read(o.id, text) +
+    '<strong>' +
     gold +
     ' Gold im Beutel</strong></div>'
   const routes = departures(o)

@@ -12,7 +12,7 @@ import { blueprints, layout } from './estate.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
 import { partyKey, partyPanel } from './cooperation.js'
-import { speech } from './speech.js'
+import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar } from './shortcuts.js'
@@ -252,7 +252,9 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast, quick, camera) {
+export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech) {
+  const reading = panelSpeech(speech, animateSpeech)
+  let advanced
   const readSurvey = surveyReader()
   let board
   let page = '',
@@ -342,7 +344,12 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     }
     el.onmouseleave = () => (tip.style.display = 'none')
   }
-  function showBook(series) {
+  function showBook(series, id) {
+    // The server confirms a chapter before its next character snapshot arrives.
+    const previous = id && state.me.journeys?.[id]?.step
+    // Starting a series in person already read the introduction at the counter.
+    advanced = id && (!dialog || previous !== undefined) ? { id, step: (previous ?? -1) + 1 } : null
+    if (!id) reading.close()
     dialog = null
     stories = series
     signature = ''
@@ -355,6 +362,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       if (m.finished) return open('')
     }
     if (page !== 'quests') open('quests')
+    if (dialog?.conversation !== m.conversation) reading.close()
+    advanced = null
     dialog = m
     signature = ''
     main.scrollTop = 0
@@ -368,7 +377,9 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     if (k === 'map' && state?.me.room) k = state.me.room.royal ? 'chronicle' : 'home'
     dialog = null
     if (!state) return
-    if (reply || page === 'quests') speech.stop()
+    advanced = null
+    reading.close()
+    if (reply) speech.stop()
     if (page === 'ranking') board = null
     if (reply) main.replaceChildren()
     reply = null
@@ -423,6 +434,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       return
     }
     if (!op) return
+    if (op === 'readLine') return reading.replay(+item)
+    if (op === 'stopReading') return speech.stop()
     if (op === 'exploreRoom') return open('')
     if (op === 'board') return send({ op, item, departure: Number(b.dataset.departure) })
     if (op === 'follow') {
@@ -469,7 +482,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     if (op === 'dialogue') {
       open('dialogue')
       $('h2').textContent = residents.find((n) => n.id === item).name
-      reply = beginDialogue(main, item, send)
+      reply = beginDialogue(main, item, send, reading)
       return
     }
     if (op === 'talk') {
@@ -646,16 +659,19 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     if (sig === signature) return
     signature = sig
     const pos = main.scrollTop
+    reading.begin()
     let html = ''
-    if (['venue', 'sign', 'relic'].includes(page)) html = visitPanel(state, page, shop, button, row)
+    if (['venue', 'sign', 'relic'].includes(page))
+      html = visitPanel(state, page, shop, button, row, reading.line)
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
     if (page === 'ranking') html = leaderboard(board, p)
-    if (page === 'chronicle') html = chroniclePanel(p, shop, button)
+    if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'quests')
       html =
-        (dialog ? '' : crownLink(p) + '<h3>Nebenaufträge</h3>') + journal(state, dialog, art, stories)
+        (dialog ? '' : crownLink(p) + '<h3>Nebenaufträge</h3>') +
+        journal(state, dialog, art, stories, reading.line, advanced)
     if (page === 'bag')
       html =
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
@@ -1069,10 +1085,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
     main.innerHTML = html
+    reading.commit()
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
       camera.controls($('#view-controls'))
-      speech.controls($('#speech'))
+      speech.controls($('#speech'), residents, p.name)
     }
     if (page === 'map') {
       const chart = $('#big')

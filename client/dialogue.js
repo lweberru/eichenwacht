@@ -11,11 +11,12 @@ export const talkButton = (n) =>
   '　›</span></button>'
 
 // Keep the form and focus intact across world updates. Only the transcript changes.
-export function beginDialogue(main, id, send) {
+export function beginDialogue(main, id, send, reading) {
   const n = residents.find((n) => n.id === id)
   const request = (action, text) => send({ op: 'dialogue', action, npc: id, text })
   main.innerHTML = `
     <div class="speaker"><strong>${n.job} · ${n.city}</strong><span>KI-Gespräch</span></div>
+    ${speech.enabled('npc') || speech.enabled('own') ? '<button data-op="stopReading" class="silence">Vorlesen stoppen</button><small class="voice-note" role="status"></small>' : ''}
     <div class="turns" role="log" aria-label="Gespräch mit ${n.name}"></div>
     <div class="waiting" role="status">Gespräch wird geöffnet …</div>
     <button class="seed" hidden></button>
@@ -46,10 +47,12 @@ export function beginDialogue(main, id, send) {
       label = document.createElement('b')
     if (own) row.className = 'mine'
     label.textContent = who
+    row.insertAdjacentHTML('beforeend', reading.line(id, text, false, own ? 'own' : 'npc'))
     row.append(label, document.createTextNode(text))
     log.append(row)
   }
   function display(message = '') {
+    reading.begin()
     log.replaceChildren()
     if (greeting) line(n.name, greeting)
     for (const t of turns) {
@@ -93,6 +96,7 @@ export function beginDialogue(main, id, send) {
     }
     if (m.error && pending) input.value = pending
     if (m.forgotten) input.value = ''
+    const answered = !!pending && !m.pending && !!m.turns?.length
     if (m.turns) turns = m.turns
     pending = m.pending || ''
     display(
@@ -103,6 +107,7 @@ export function beginDialogue(main, id, send) {
             ? 'Auf diesem Server ist kein KI-Modell eingerichtet.'
             : ''),
     )
-    if (!m.error && !m.forgotten && !m.pending) return m.opened ? m.greeting : m.turns?.at(-1)?.answer
+    if (m.opened) return greeting
+    if (answered && !m.error && !m.forgotten) return turns.at(-1).answer
   }
 }

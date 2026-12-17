@@ -337,9 +337,10 @@ test('Resource recovery and direction of a falling tree persist for all players 
   assert.deepEqual(copy.timber, g.timber)
   assert.ok(recovery.rock > recovery.tree && recovery.tree > recovery.herb && recovery.herb >= 300000)
 })
-test('Speech is opt-in for each side, prefers local German voices and respects the audio switch', () => {
+test('Saved opt-outs persist independently, local German voices take priority and mute silences speech', () => {
   const lines = []
   const voice = narrator({
+    localStorage: { getItem: () => JSON.stringify({ npc: false, own: false }) },
     SpeechSynthesisUtterance: class {
       constructor(text) {
         this.text = text

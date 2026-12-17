@@ -262,9 +262,18 @@
   text-align: right;
 }
 #speech select {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
   max-width: 65%;
-  color: #ffd98e;
-  background: #283239;
+  margin-left: auto;
+  padding-right: 29px;
+  min-height: 44px;
+  color: #ffe3a2;
+  background:
+    linear-gradient(45deg, transparent 50%, #f0cc87 50%) right 15px center / 6px 6px no-repeat,
+    linear-gradient(135deg, #f0cc87 50%, transparent 50%) right 9px center / 6px 6px no-repeat,
+    #283239;
 }
 #speech .options label {
   display: flex;

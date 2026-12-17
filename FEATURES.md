@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.19.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.19.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -26,7 +26,7 @@
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
-| Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
+| Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Stimmenwahl pro Rolle, 19 individuelle Sprechprofile, Vorlesen am Hof, im freien Gespräch, bei Aufträgen und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
 | Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
@@ -113,7 +113,7 @@
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
 | iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
 | Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive sind Hände und Unterarme sichtbar. Bei einem Wirbel schwingt die Klinge durchs Bild, die Kamera bleibt ruhig. |
-| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen und Vollbild hängen von Browser und Gerät ab. |
+| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen, die genaue Umsetzung von Tonhöhe und Tempo sowie Vollbild hängen von Browser und Gerät ab. Die Stimmenwahl wird im jeweiligen Browser gespeichert. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
 | Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
@@ -127,7 +127,7 @@
 - [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
-- [ ] Touchbedienung mit vollem Team, Spielton, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit mehreren installierten Stimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
 - [ ] Balance der Wartezeit beim Angeln und der Kräutererträge bei niedrigen Rängen mit Spielergruppen prüfen.
 - [ ] Karmagewinne, Wachenstärke, Haftzeit und Kosten mit mehreren aktiven Spielergruppen über längere Zeit abstimmen.
 - [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
@@ -145,6 +145,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
+- **0.19.1** hat 196 automatisierte Tests bestanden. Sieben neue Tests prüfen die Voreinstellungen, Zuordnungen pro Figur, Geräte mit unterschiedlichem Stimmenangebot, Audienzen, beide Enden, Aufträge und zeitgesteuerte Anzeigen am Tresen.
+- Chromium und WebKit mit simulierten Touch-Eingaben und Teststimmen prüften die Rede des Königs, Stopp, Wiederholung nach dem Treueschwur, das freie Gespräch, Siva, Miras Aufträge und die Poststation. Die hörbare Qualität auf echten Geräten bleibt offen.
 - **0.19.0** hat 189 automatisierte Tests bestanden. Zehn neue Tests prüfen die Übernahme der alten Kartenfelder, die Gebäudezugänge, Wegweiser, 24 Fahrtrichtungen, Buchung und Neustart während der Fahrt, Handel, Entdeckungen, Reviere und Fahrzeugmodelle. Acht weitere prüfen Tiertraining, Flucht, Angriffe, Stallgrenzen, gleichzeitige Anfragen, Ablauf und die Freigabe der Browsergesten.
 - In einer eigenen Testwelt in Chromium und WebKit mit simuliertem Touch wurden Einstieg, Fahrt, Ankunft, Brotkauf, Wirtshaus, Wegweiser und ein Fundort ausprobiert. Beide Browser prüften außerdem Zähmen, Freilassen, erneutes Zähmen und die freiwillige Aufnahme. Chromium prüfte die Trennung von Spiel- und Seitenzoom, das Zurückzoomen von 155 auf 100 Prozent, Wischen im Vollbild, den Rückkehrknopf und das bewusste Beenden. Ein physisches iPad und Lasttests mit vielen Fahrgästen stehen aus.
 
@@ -207,6 +209,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.19.1** vom 17. Dezember 2026 schaltet die Sprachausgabe für neue Browserprofile ein und beachtet gespeicherte Einstellungen. Auch die Hauptgeschichte spricht. „Ins Freie“ verdeckt die Gesprächstaste in Innenräumen nicht mehr.
 - **0.19.0** vom 17. Dezember 2026 vergrößert die Oberfläche auf die 2,25-fache Fläche. Neue Viertel, Geschäfte, Kutschen, Küstenschiffe, Wegweiser und ruhige Landstriche ergänzen die Welt. Tierzähmung übt schon beim Versuch, die Aufnahme bleibt freiwillig. Touchgesten für Spielzoom und Vollbild wurden überarbeitet. Die gespeicherten Oberflächenkarten werden nach Weltkoordinaten übertragen. Die Umstellung der unveränderten Standardgruppen lässt bearbeitete und eigene Spawnpunkte bestehen.
 
 - **0.18.0** führt die neue Lernkurve mit Übernahme der bestehenden Figuren, härtere Weltereignisse, persönliche Zurufe und animiertes Auf- und Absteigen per Pferdetaste ein.

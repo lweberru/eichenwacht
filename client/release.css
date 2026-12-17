@@ -131,6 +131,9 @@
   border: 1px solid #d5b579;
   border-radius: 10px;
 }
+#interior {
+  bottom: calc(max(27px, env(safe-area-inset-bottom)) + 105px);
+}
 #boss-event {
   top: 146px;
   left: 50%;
@@ -289,7 +292,7 @@
     top: 220px;
   }
   #interior {
-    bottom: 150px;
+    bottom: 222px;
   }
   .atelier {
     grid-template-columns: 28% 1fr;
@@ -458,4 +461,64 @@ body:has(#herald:not([hidden])) #boss-event {
     max-width: 96vw;
     white-space: normal;
   }
+}
+
+#panel .listen {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 10px;
+}
+#panel .listen button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid #9a814a99;
+  border-radius: 8px;
+  font:
+    13px Inter,
+    sans-serif;
+  background: #0f1b1f92;
+  color: #f8da92;
+  min-height: 36px;
+}
+#panel .listen button:hover {
+  background: #373d35;
+}
+#panel .listen [data-op='stopReading'] {
+  color: #ced9d7;
+  border-color: #94b1ba55;
+}
+#panel .turns .listen {
+  float: right;
+  margin: -3px -6px 0 7px;
+}
+#panel .turns .listen [data-op='stopReading'],
+#panel .turns .listen button span,
+#panel .turns .voice-note {
+  display: none;
+}
+#panel .turns .listen [data-op='readLine'] {
+  width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+#panel .turns p {
+  display: flow-root;
+  min-width: min(165px, 91%);
+}
+#panel .silence {
+  margin-top: 8px;
+  min-height: 44px;
+}
+.touch #panel .listen button {
+  min-height: 44px;
+}
+.listen .voice-note:empty {
+  display: none;
+}
+.listen .voice-note {
+  flex-basis: 100%;
+  color: #e6c27c;
 }
