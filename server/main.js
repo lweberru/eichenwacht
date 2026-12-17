@@ -1,3 +1,4 @@
+import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
 import { accounts } from './accounts.js'
@@ -23,6 +24,7 @@ const game = new Game(
   },
   storyteller(process.env),
   conversationModel(process.env),
+  commandModel(process.env),
 )
 const mime = {
   '.html': 'text/html; charset=utf-8',

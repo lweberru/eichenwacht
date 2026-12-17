@@ -14,7 +14,7 @@ import { readSurvey } from './fog.js'
 import { burning, hour, darkness, chartFor } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
-import { swimming } from './land.js'
+import { iceAt, swimming } from './land.js'
 import { journal } from './journal.js'
 import { events } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
@@ -159,9 +159,29 @@ function updateEvent(state) {
     info = events[e.kind],
     seconds = Math.max(0, Math.ceil((e.expires - state.now) / 1000))
   const time = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-  const point = e.points.reduce((a, b) => (dist(p, b) < dist(p, a) ? b : a))
+  const point =
+    e.points.find((o) => o.fire) || e.points.reduce((a, b) => (dist(p, b) < dist(p, a) ? b : a))
   const where = depthAt(p) ? 'An der Oberfläche' : direction(p, point, false)
-  const count = e.total - e.points.length + ' / ' + e.total
+  const remaining = e.remaining ?? e.points.length
+  const eta = Math.max(0, Math.ceil((e.arrival - state.now) / 1000))
+  const wave = e.waves > 1 ? 'Welle ' + e.wave + '/' + e.waves : ''
+  const count = e.arrival
+    ? wave + ' in ' + eta + ' s'
+    : e.kind === 'siege'
+      ? 'Hof ' + e.integrity + ' % · ' + wave
+      : e.kind === 'arson'
+        ? 'Verlust ' + (3 - e.integrity) + '/3 · ' + wave
+        : (wave ? wave + ' · ' : '') + (e.total - remaining) + '/' + e.total
+  const plan = { sturm: 'Sturmangriff', jagd: 'Jagd auf Verteidiger', zange: 'Zangenangriff' }[e.tactic]
+  const detail = e.arrival
+    ? ''
+    : e.integrity !== undefined
+      ? ' · ' +
+        remaining +
+        ' Gegner' +
+        (e.burning ? ' · ' + (e.burning === 1 ? '1 Brand' : e.burning + ' Brände') : '') +
+        (plan ? ' · ' + plan : '')
+      : ''
   if (card.dataset.kind !== e.kind) {
     card.dataset.kind = e.kind
     card.querySelector('.pennant').innerHTML = icon(e.kind === 'stars' ? 'magic' : 'bad')
@@ -171,7 +191,10 @@ function updateEvent(state) {
   setText($('#event-progress'), count + '  ·  ' + where)
   const target = $('#event-target')
   if (target)
-    setText(target, count + ' · ' + time + ' übrig\n' + (depthAt(p) ? where : direction(p, point)))
+    setText(
+      target,
+      count + detail + ' · ' + time + ' übrig\n' + (depthAt(p) ? where : direction(p, point)),
+    )
 }
 export function notice(text, tone = 'gold') {
   const e = document.createElement('div'),
@@ -365,6 +388,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       return
     }
     if (op === 'learn') return send({ op, spell: item })
+    if (op === 'field') {
+      open('')
+      cast(item, true)
+      return
+    }
     if (op === 'cast') {
       cast(item)
       return
@@ -731,7 +759,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
             ? 'Verlasse den Dungeon im Süden.'
             : 'Folge der Richtungsangabe. Ringe erscheinen im erkundeten Gebiet.') +
           '</p><small>' +
-          (info.pack ? 'Lande einen Treffer' : 'Birg einen Splitter') +
+          (info.objective
+            ? 'Kämpfe, heile Beteiligte oder hilf direkt am Ziel'
+            : info.pack
+              ? 'Kämpfe oder heile Beteiligte'
+              : 'Birg einen Splitter') +
           ' für den Bonus bei Erfolg · ' +
           info.gold +
           ' Gold und eine Reiserune.</small></div>'
@@ -881,6 +913,15 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     const p = state.me
     if (data.survey) survey = readSurvey(p, data.survey)
     if (survey?.owner !== p.id || survey?.zone !== chartFor(p).zone) survey = null
+    const peril = $('#peril')
+    const sheet = iceAt(p, state.ice)
+    const icy = sheet && swimming(p)
+    peril.hidden = !state.combat && !icy
+    $('#area').classList.toggle('danger-now', !!state.combat || !!icy)
+    peril.classList.toggle('frozen', !!icy && !state.combat)
+    const combatLabel = state.combat ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s' : ''
+    const frost = icy ? '❄ Eis · ' + Math.ceil((sheet.until - state.now) / 1000) + ' s' : ''
+    setText(peril, [combatLabel, frost].filter(Boolean).join('  ·  '))
     setText($('#name'), p.name)
     const total =
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
@@ -931,7 +972,9 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           .map((k) => ' · ' + names[k] + ' ' + Math.ceil((p[k] - state.now) / 1000) + ' s')
           .join('') +
         (burning(p, state.now) ? ' · Fackel ' + duration(p, state.now) : '') +
-        (swimming(p) ? ' · Schwimmen ' + rank(p, 'swim') + (p.sp <= 0 ? ' · Erschöpft' : '') : '') +
+        (swimming(p, state.ice)
+          ? ' · Schwimmen ' + rank(p, 'swim') + (p.sp <= 0 ? ' · Erschöpft' : '')
+          : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
         (p.hidden > state.now ? ' · Verborgen' : '') +
         (p.slow > state.now ? ' · Verlangsamt' : ''),
@@ -1139,6 +1182,10 @@ function map(c, s, full, survey) {
     g.strokeRect(-size / 2, -size / 2, size, size)
     g.restore()
   }
+  if (!depth) {
+    for (const o of s.blazes) disk(o.x, o.z, full ? 10 : 6, '#ff912a', true)
+    for (const o of s.ice) disk(o.x, o.z, Math.max(4, k * o.r), '#b2f3ff88')
+  }
   if (!depth && s.worldEvent) {
     const e = s.worldEvent,
       star = e.kind === 'stars'
@@ -1157,7 +1204,7 @@ function map(c, s, full, survey) {
       g.font = 'bold ' + size * 1.65 + 'px Inter'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.fillText(star ? '✦' : '!', X(o.x), Z(o.z) + 1)
+      g.fillText(star ? '✦' : o.fire ? '♨' : '!', X(o.x), Z(o.z) + 1)
     }
     g.restore()
   }

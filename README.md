@@ -37,6 +37,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | 9, F2 | Team, serverweite Rangliste |
 | O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
+| B → Gelände oder Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
 | 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
@@ -63,7 +64,11 @@ Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, 
 
 **Im Dorf** kannst du jederzeit die Figur wechseln, dich abmelden oder das Fenster schließen. Das Spiel speichert deine Figur und pausiert den Fertigkeitsabbau.
 
-**Im Freien** steigst du auf trockenem Boden ab und wartest nach einem Kampf zwölf Sekunden. Unter **O → Lager** oder über das Porträt wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
+**Im Kampf** zeigt die rote Anzeige, wie lange die Gefahr noch anhält. Angriffe, Treffer, Verfolgung und die Heilung eines kämpfenden Teammitglieds halten dich im Kampf. Erst nach zwölf ruhigen Sekunden kannst du draußen wieder ein Lager aufschlagen oder an deinem Feuer schlafen. Bist du auf Eis, siehst du auch dessen Restzeit.
+
+Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Musik** ein.
+
+**Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über das Porträt wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
 
 Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähle **Schlafen & Figur wechseln**. Damit verlässt die Figur die Welt und du kommst zur Figurenwahl. Dort kannst du auch das Konto abmelden. Im Dungeon musst du zuerst zurück an die Oberfläche.
 
@@ -108,6 +113,17 @@ Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suc
 
 Sammle farbige Pflanzen mit **E**. Die zehn Kräuter wachsen je nach Region, etwa Totenmoos im Moor oder Frostlilien im Schnee. Unter **C** findest du die Zutaten der acht Tränke. Trinke sie unter **I**. Lebenspunkte, Mana und Ausdauer steigen sofort. Windtrank, Steinhaut, Bärenkraft, Lebensquell und Sternenelixier wirken je nach Alchemie 45–90 Sekunden. Die Restzeit steht oben im Spiel.
 
+## Feuer und Frost in der Landschaft
+
+Wähle im Zauberbuch **B → Gelände** oder halte **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner in Reichweite öffnet sich die Geländewahl bei diesen Sprüchen auch automatisch, wenn kein Ziel ausgewählt ist. Triffst du ein Monster, wirkt der Spruch zusätzlich am Ort des Einschlags.
+
+- **Feuerkugel, Feuerring und Sternenfall** setzen Bäume im Umkreis von 1,9, 3,5 bzw. 5 Metern in Brand. Wer einen Baum mit **E** für acht Ausdauer oder mit Frost löscht, rettet ihn. Nach 45 Sekunden, bei Regen und Sturm nach 25 Sekunden, bleibt ein Stumpf. Erst dann beginnen die 15 Minuten bis zum Nachwachsen.
+- **Frostlanze** lässt Wasser für 60 Sekunden in einem Radius von 4,7 Metern gefrieren. **Eissturm** schafft 6,5 Meter für 90 Sekunden. Alle Figuren können das Eis überqueren, auch im Sattel. Das Eis bekommt kurz vor dem Tauen größere Risse. Ein Feuerzauber auf das Eis schmilzt die Fläche sofort. Wer dann im Wasser steht, schwimmt automatisch weiter.
+
+![Ein brennender Baum mit verbleibender Löschzeit](docs/Baumbrand.jpg)
+
+![Auf dem Eis in Lichtfurt](docs/Eisweg.jpg)
+
 ## Tiere und Monster
 
 Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 31 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für sieben Begleiter und drei Reittiere. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
@@ -142,13 +158,18 @@ Die Palisaden sind am südlichen Tor offen. Halte zwischen Haupthütte und Wacht
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
 
-- **Orkbande**. Besiegt den Häuptling und drei Krieger. Die Gruppe folgt einer Landstraße, verfolgt Angreifer und kehrt danach auf ihre Route zurück.
-- **Drachenüberfall** bringt einen Glutdrachen mit Feuerangriff und zwei Eiswyvern. Besiegt alle drei für 145 Gold und eine Reiserune pro beteiligter Figur.
-- **Der eisige Marsch** bringt zwei Eisengolems und drei Frostflatterer. Bei Erfolg erhält jede beteiligte Figur 95 Gold und eine Reiserune.
-- **Geisterzug**. Zwei Nebelgeister mit Fernangriffen und zwei Knochenknechte ziehen gemeinsam durchs Land.
-- **Sternenregen**. Folge den sechs Markierungen und sammle die schwebenden Kristalle mit **E** ein. Jeder Fund bringt zwei Mondsplitter.
+Ein Weltereignis dauert höchstens **20 Minuten**. Nach jeder besiegten Welle habt ihr 90 Sekunden Zeit zum Verschnaufen. Die zweite Welle hat 18 % mehr Lebenspunkte, die dritte 36 % mehr als die erste.
 
-Du kannst direkt mitmachen. Ein Treffer gegen einen markierten Gegner oder ein geborgener Kristall genügt. Erreicht ihr das gemeinsame Ziel in zehn Minuten, erhält jede beteiligte Figur einmal eine Reiserune und je nach [Ereignis](HANDBUCH.md#weltereignisse) 35 bis 145 Gold. Auch Beiträge vor dem Ausloggen zählen. Bei Ablauf oder Abbruch bleibt schon erhaltene Beute im Gepäck. Der Abschlussbonus entfällt.
+- **Sturm auf den Sonnenhof** beginnt nordöstlich von Goldhain bei **X −78 / Z 178**. Ihr habt eine Minute Vorlauf. Verteidigt die Scheune gegen vier, fünf und sechs Angreifer. Mit **E** an der Scheune repariert ihr für zwei Holz zehn Prozentpunkte Schaden. Fällt der Schutz auf null, rauben die Orks die Ernte.
+- **Brandstifter im Hain** bedrohen sechs Bäume in einem wechselnden Waldstück. Die erste von drei Wellen startet nach einer Minute. Das Zeichen **♨** markiert den Brand auf erkundetem Gelände. Löscht mit **E** oder Frost. Erst wenn die Gegner besiegt und alle Brände erloschen sind, geht es weiter. Verbrennen drei Bäume, verliert ihr den Hain.
+- Auf der Straße begegnen euch in **zwei Wellen** eine Orkbande mit Häuptling und drei Kriegern, ein Drachenüberfall mit Glutdrache und zwei Eiswyvern, der eisige Marsch mit zwei Eisengolems und drei Frostflatterern oder ein Geisterzug mit zwei Nebelgeistern und zwei Knochenknechten.
+- Beim **Sternenregen** sammelt ihr gemeinsam alle sechs schwebenden Kristalle mit **E** ein. Jeder Fund bringt zwei Mondsplitter.
+
+Beim **Sturmangriff** setzen die Angreifer ihren Auftrag an erste Stelle. Bei der **Zange** nähern sie sich den Verteidigern von zwei Seiten. Bei der **Jagd** verfolgen sie bevorzugt Heiler und Verletzte. Nach jeder abgewehrten Welle am Hof und im Hain ändern die Angreifer ihre Taktik. Auch abseits der Ereignisse können Monster Artgenossen alarmieren und kleinen Hindernissen ausweichen. Fernkämpfer halten zwischen den Schüssen Abstand.
+
+Als Beitrag zählen Treffer gegen markierte Gegner, geborgene Splitter, Reparaturen, gelöschte Ereignisbrände und wirksame Heilung beteiligter Kämpfer in der Nähe der Gegner. Bei Erfolg erhält jede beteiligte Figur einmal eine Reiserune und je nach [Ereignis](HANDBUCH.md#weltereignisse) 35 bis 225 Gold. Auch Beiträge vor dem Ausloggen zählen. Bei Niederlage oder Abbruch bleibt gesammelte Beute im Gepäck. Der Abschlussbonus entfällt.
+
+![Verteidigung des Sonnenhofs mit Kampfstatus und Reparaturaktion](docs/Sonnenhof.jpg)
 
 Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betreten einer neuen Welt. Danach vergehen jeweils 8–15 Minuten bis zum nächsten Ereignis. Ein fälliger Start wartet bei leerer Welt auf Spieler. Die Automatik wiederholt den letzten Typ nicht direkt. Laufende Ereignisse behalten ihre ursprüngliche Frist bei einem Serverneustart.
 
@@ -277,7 +298,7 @@ Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Wel
 
 ### Weltereignisse verwalten
 
-Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der fünf Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
+Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der sieben Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
 
 ### Spawnpunkte bearbeiten
 
@@ -308,7 +329,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
 | TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
 
-Für KI-Aufträge und freie Gespräche müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
+Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
 
 Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
 

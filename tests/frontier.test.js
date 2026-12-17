@@ -106,6 +106,9 @@ for (const [kind, count, gold] of [
         assert.ok(log.some((m) => m.fx === 'fire'))
       }
       for (const m of e.members) g.hit(p, m, m.max)
+      assert.equal(e.wave, 2)
+      g.tick(0.05, e.arrival)
+      for (const m of e.members) g.hit(p, m, m.max)
       assert.equal(g.events.snapshot(), null)
       assert.equal(p.bag.gold, q.bag.gold + gold)
       assert.equal(p.bag.rune, 1)

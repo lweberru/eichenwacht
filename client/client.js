@@ -1,6 +1,7 @@
 import { friendly, cooperation } from './cooperation.js'
 import { speech } from './speech.js'
 import { cameraControls } from './camera.js'
+import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './shortcuts.js'
 import { touchControls } from './touch.js'
 import { species } from './depths.js'
@@ -72,9 +73,41 @@ function leave() {
   sky(null)
   audio.follow(null, 'sun')
 }
-function cast(spell) {
+let aiming
+function cancelAim() {
+  aiming = null
+  $('#aim').hidden = true
+  canvas.classList.remove('aiming')
+}
+$('#aim').onclick = cancelAim
+function cast(spell, field = false) {
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
   const ally = friendly(state, focus)
+  const terrain = fieldMagic[spell]
+  const automatic =
+    terrain &&
+    !target &&
+    !ally &&
+    !state.entities.some(
+      (o) => species[o.type]?.dmg && !o.pet && dist(state.me, o) <= spells[spell].range,
+    )
+  if (terrain && (field || automatic || keys.has('shift'))) {
+    if (aiming === spell) return cancelAim()
+    release()
+    ui.open('')
+    aiming = spell
+    $('#aim').textContent =
+      spells[spell].name +
+      ' · ' +
+      (terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand') +
+      ' wählen · ' +
+      spells[spell].range +
+      ' m   ×'
+    $('#aim').hidden = false
+    canvas.classList.add('aiming')
+    return
+  }
+  cancelAim()
   if (ally && spells[spell].power) return notice('Dieses Ziel gehört zu deinem Team.')
   send({
     op: 'cast',
@@ -220,6 +253,7 @@ function steer(dx, dz, run = false) {
   send({ op: 'move', ...dir })
 }
 function release() {
+  cancelAim()
   touch.reset()
   keys.clear()
   goal = null
@@ -237,7 +271,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
     return
   }
-  const k = e.key.toLowerCase()
+  const k = e.shiftKey && /^Digit[1-8]$/.test(e.code) ? e.code.slice(-1) : e.key.toLowerCase()
   if (e.altKey || e.ctrlKey || e.metaKey || !ready) return
   if (k === 'enter' && ui.page === 'dialogue') {
     if (!e.target.matches('button')) {
@@ -307,6 +341,7 @@ const verbs = {
   herb: 'Sternkraut sammeln',
   rock: 'Erz abbauen',
   tree: 'Holz fällen',
+  farm: 'Scheune reparieren',
   loot: 'Plündern',
   stall: 'Handeln',
   house: 'Heim öffnen',
@@ -321,6 +356,7 @@ function all() {
     ...state.loot,
     ...state.homes,
     ...localObjects(player, 50).filter((o) => verbs[o.type] && !state.spent.includes(o.id)),
+    ...state.blazes.map((b) => ({ ...b, type: 'tree', burning: true, title: 'Feuer löschen', r: 0.49 })),
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
   ]
 }
@@ -337,6 +373,7 @@ function pick(x, y) {
         portal: 1.75,
         tree: 2.52,
         house: 3.3,
+        farm: 2.8,
         player: o.swimming ? 0.5 : 1.15,
         orcChief: 1.41,
         orc: 1.09,
@@ -407,6 +444,16 @@ function choose(e) {
   if (!ready || state?.me.death) return
   const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
   pointer = { x: e.clientX, y: e.clientY }
+  if (aiming) {
+    const point =
+      o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
+        ? { x: o.x, z: o.z }
+        : view.world(pointer.x, pointer.y)
+    send({ op: 'cast', spell: aiming, point })
+    cancelAim()
+    focus = null
+    return
+  }
   if (friendly(state, o?.id)) return selectMate(o.id)
   focus = o?.id
   if (e.shiftKey && o?.hp && o.type !== 'player') {
@@ -508,11 +555,11 @@ function walk(dt, now, arr) {
   dz /= len
   const run = keys.has('shift') || touch.axis.run
   steer(dx, dz, run)
-  const speed = travelSpeed(state.me, swimming(p), run, state.now),
+  const speed = travelSpeed(state.me, swimming(p, state.ice), run, state.now),
     obstacles = nearby(p, state.homes)
   if (dx || dz) {
     let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
-    move(p, dx * step, dz * step, obstacles)
+    move(p, dx * step, dz * step, obstacles, state.ice)
     p.a = Math.atan2(dx, dz)
   }
   // Compare prediction with the most recent authoritative position.
@@ -520,13 +567,21 @@ function walk(dt, now, arr) {
   const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
   const cx = state.me.x + dx * speed * age - p.x,
     cz = state.me.z + dz * speed * age - p.z
-  if (Math.hypot(cx, cz) > 0.007) move(p, cx * factor, cz * factor, obstacles)
+  if (Math.hypot(cx, cz) > 0.007) move(p, cx * factor, cz * factor, obstacles, state.ice)
 }
 function overlays(arr, now) {
   let keep = new Set()
+  const raiders = []
   function tag(id, x, z, h, text, style = '', symbol = '') {
     const pt = view.local(x, z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
+    if (style === 'foe raider') {
+      // Stack nearby labels so the party can still read the attackers' health.
+      while (pt.y > 26 && raiders.some((q) => Math.abs(pt.x - q.x) < 151 && Math.abs(pt.y - q.y) < 26))
+        pt.y -= 26
+      if (pt.y < 99 && Math.abs(pt.x - innerWidth / 2) < 162) return
+      raiders.push(pt)
+    }
     keep.add(id)
     let el = labels.get(id)
     if (!el) {
@@ -554,7 +609,17 @@ function overlays(arr, now) {
         o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''),
         friendly(state, o.id) ? 'deliver' : 'other',
       )
-    else if (o.type === 'npc') {
+    else if (o.type === 'farm') {
+      const siege = state.worldEvent?.kind === 'siege'
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        5.83,
+        siege ? 'Sonnenhof · ' + state.worldEvent.integrity + ' % · E reparieren' : 'Sonnenhof',
+        siege ? 'foe raider' : 'patron',
+      )
+    } else if (o.type === 'npc') {
       const q = state.me.quests?.find((q) => q.npc === o.id)
       const done = q && readyForReward(q, state.me.bag)
       tag(
@@ -616,6 +681,15 @@ function overlays(arr, now) {
           names[species[o.type].food],
         'deliver',
       )
+    else if (o.burning)
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        3.8,
+        'Brand · ' + Math.ceil((o.until - state.now) / 1000) + ' s · E löschen',
+        'foe raider',
+      )
     else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')
       tag(
         o.id,
@@ -665,7 +739,12 @@ function overlays(arr, now) {
       labels.delete(k)
     }
   interactable = nearbyAction(
-    arr.filter((o) => verbs[o.type] && dist(o, player) < (o.r || 0) + 2.35),
+    arr.filter(
+      (o) =>
+        verbs[o.type] &&
+        dist(o, player) < (o.r || 0) + 2.35 &&
+        (o.type !== 'farm' || (state.worldEvent?.kind === 'siege' && state.worldEvent.integrity < 100)),
+    ),
     player,
     focus,
   )
@@ -677,7 +756,9 @@ function overlays(arr, now) {
         : interactable
           ? interactable.type === 'loot' && interactable.eventId
             ? 'Sternensplitter bergen'
-            : interactable.title || verbs[interactable.type]
+            : interactable.type === 'farm' && state.worldEvent?.kind === 'siege'
+              ? 'Reparieren · 2 Holz'
+              : interactable.title || verbs[interactable.type]
           : fishing(player)
             ? 'Angeln'
             : ''
@@ -714,7 +795,7 @@ function frame(now) {
     )
     overlays(arr, now)
     sky(state)
-    audio.follow(player, state.weather, state.me.mount)
+    audio.follow(player, state.weather, state.me.mount, state)
     load.style.display = 'none'
   }
   requestAnimationFrame(frame)

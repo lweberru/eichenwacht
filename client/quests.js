@@ -39,7 +39,8 @@ export const residents = [...patrons, ...traders]
 
 // An animal wandering past the square must not change the action under a finger.
 export function nearbyAction(inReach, player, focus) {
-  const priority = (o) => (o.id === focus ? 0 : o.type === 'npc' || o.type === 'stall' ? 1 : 2)
+  const priority = (o) =>
+    o.id === focus ? 0 : o.burning || o.type === 'farm' || o.type === 'npc' || o.type === 'stall' ? 1 : 2
   return inReach.sort((a, b) => priority(a) - priority(b) || dist(a, player) - dist(b, player))[0]
 }
 export const supplies = {

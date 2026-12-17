@@ -130,6 +130,7 @@ export const label = {
   frostTrap: 'Frostfalle',
   loot: 'Beute',
   house: 'Heim',
+  farm: 'Sonnenhof',
   ruin: 'Runenstein',
 }
 function add(type, x, z, r = 0, a = 0, s = 1) {
@@ -395,6 +396,9 @@ for (const [i, d] of depths.entries()) {
 }
 outposts(add)
 buildDepths(floors, add, portals, creatures)
+// Append landmarks so the persistent IDs of trees and chests never move.
+export const farm = Object.assign(add('farm', -78, 178, 3.8), { title: 'Sonnenhof' })
+landmarks.push(farm)
 export const solid = objects.filter((o) => o.r)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -441,7 +445,7 @@ export function clear(p, obstacles, body = 0.32, canSwim = false) {
   for (const o of obstacles) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.r + body) ** 2) return false
   return true
 }
-export function move(p, dx, dz, obstacles) {
+export function move(p, dx, dz, obstacles, ice) {
   const passable = (q) => clear(q, obstacles, 0.32, true)
   let swum = 0
   // Slide along obstacle tangents, substep to avoid tunnelling at low frame rates.
@@ -464,7 +468,7 @@ export function move(p, dx, dz, obstacles) {
       p.z = z
     } else if (passable({ x, z: p.z })) p.x = x
     else if (passable({ x: p.x, z })) p.z = z
-    if (swimming({ x: (p.x + oldX) / 2, z: (p.z + oldZ) / 2 }))
+    if (swimming({ x: (p.x + oldX) / 2, z: (p.z + oldZ) / 2 }, ice))
       swum += Math.hypot(p.x - oldX, p.z - oldZ)
   }
   return swum

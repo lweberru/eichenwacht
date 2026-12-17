@@ -151,7 +151,15 @@ export function bank(x, z) {
 export const wet = (p) => bank(p.x, p.z) < 0
 export const bridge = (p) =>
   onPier(p) || (abs(p.x - river(p.z)) <= 5.4 && BRIDGES.some((z) => abs(z - p.z) < 1.56))
-export const swimming = (p) => wet(p) && !bridge(p)
+export function iceAt(p, ice) {
+  let last
+  if (ice)
+    for (const o of ice) {
+      if ((!last || o.until > last.until) && (o.x - p.x) ** 2 + (o.z - p.z) ** 2 <= o.r ** 2) last = o
+    }
+  return last
+}
+export const swimming = (p, ice) => wet(p) && !bridge(p) && !iceAt(p, ice)
 export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   const { x, z } = p

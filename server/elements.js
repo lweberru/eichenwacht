@@ -1,0 +1,100 @@
+import { fieldMagic } from '../client/elements.js'
+import { recovery } from '../client/survival.js'
+import { SIZE, swimming } from '../client/land.js'
+import { dist, localObjects } from '../client/world.js'
+import { sight } from '../client/depths.js'
+
+export class Elements {
+  constructor(game) {
+    this.game = game
+    this.data = game.db.elements ??= { ice: [], blazes: {} }
+  }
+  get ice() {
+    return this.data.ice
+  }
+  get blazes() {
+    return this.data.blazes
+  }
+  tick() {
+    const { game: g } = this
+    if (this.ice.length) this.data.ice = this.ice.filter((o) => o.until > g.now)
+    for (const [id, b] of Object.entries(this.blazes)) {
+      if (b.until > g.now) continue
+      delete this.blazes[id]
+      if (b.eventId) g.events.scorched(b)
+    }
+  }
+  ignite(tree, eventId) {
+    const g = this.game
+    if (tree.type !== 'tree' || g.spent[tree.id] > g.now) return false
+    const { x, z, id } = tree
+    const until = g.now + (['rain', 'storm'].includes(g.weather) ? 25000 : 45000)
+    this.blazes[id] = { id, x, z, until, eventId }
+    g.spent[id] = until + recovery.tree
+    return true
+  }
+  extinguish(p, tree) {
+    const b = this.blazes[tree.id]
+    if (!b || b.until <= this.game.now) return
+    delete this.blazes[tree.id]
+    delete this.game.spent[tree.id]
+    if (b.eventId) this.game.events.contribute(p, b)
+    this.game.note(p, 'Feuer gelöscht · Baum gerettet')
+  }
+  // A plan has no side effects until spellbook, range, resources and cooldown pass.
+  plan(key, o) {
+    const g = this.game
+    if (
+      !Object.hasOwn(fieldMagic, key) ||
+      !o ||
+      !Number.isFinite(o.x) ||
+      !Number.isFinite(o.z) ||
+      Math.max(Math.abs(o.x), Math.abs(o.z)) > SIZE
+    )
+      return
+    const v = fieldMagic[key]
+    const trees = localObjects(o, v.r + 0.1).filter(
+      (t) =>
+        t.type === 'tree' &&
+        dist(t, o) <= v.r &&
+        (v.heat ? !(g.spent[t.id] > g.now) && !g.events.protects(t) : this.blazes[t.id]?.until > g.now),
+    )
+    const freeze = !v.heat && swimming(o)
+    const melt = v.heat ? this.ice.filter((patch) => dist(patch, o) < patch.r) : []
+    const overlap = freeze && this.ice.find((patch) => dist(patch, o) < 0.65)
+    const canIce = freeze && (overlap || this.ice.length < 128)
+    if (!trees.length && !canIce && !melt.length) return
+    return (p) => {
+      if (v.heat) {
+        for (const tree of trees) this.ignite(tree)
+        if (trees.length)
+          g.note(p, trees.length === 1 ? 'Ein Baum brennt.' : 'Brennende Bäume · ' + trees.length)
+        if (melt.length) {
+          this.data.ice = this.ice.filter((q) => !melt.includes(q))
+          g.note(p, 'Das Eis schmilzt.')
+        }
+      } else {
+        for (const tree of trees) this.extinguish(p, tree)
+        if (canIce) {
+          const patch = { x: o.x, z: o.z, r: v.r, until: g.now + v.seconds * 1000 }
+          if (overlap) {
+            overlap.r = Math.max(patch.r, overlap.r)
+            overlap.until = Math.max(patch.until, overlap.until)
+          } else this.ice.push(patch)
+          g.note(p, 'Das Wasser trägt dich für ' + v.seconds + ' Sekunden.')
+        }
+      }
+    }
+  }
+  target(p, key, point, spell) {
+    if (
+      !point ||
+      !Number.isFinite(point.x) ||
+      !Number.isFinite(point.z) ||
+      dist(p, point) > spell.range ||
+      !sight(p, point)
+    )
+      return
+    return this.plan(key, point)
+  }
+}

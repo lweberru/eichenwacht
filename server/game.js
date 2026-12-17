@@ -1,5 +1,7 @@
+import { rally, chooseTarget, pursue } from './pursuit.js'
+import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
-import { recovery } from '../client/survival.js'
+import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, Hazards } from './dungeons.js'
 import { assign } from '../client/shortcuts.js'
 import { startingRadius } from '../client/frontier.js'
@@ -63,7 +65,7 @@ function pay(p, items) {
 const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 
 export class Game {
-  constructor(data = {}, rules = {}, generate = null, reply = null) {
+  constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
       pvp: true,
@@ -94,7 +96,10 @@ export class Game {
     this.now = Date.now()
     this.tickCount = 0
     this.hazards = new Hazards(this)
+    this.elements = new Elements(this)
+    this.command = command
     this.events = new WorldEvents(this)
+    this.elements.tick()
     this.dialogue = new Dialogue(this, reply)
     for (const p of Object.values(this.db.players)) {
       if (p.exposed && !p.death && !town(p)) this.unattended(p)
@@ -145,7 +150,7 @@ export class Game {
         !mounts[p.mount] ||
         ridingLimit(p, mounts[p.mount]) ||
         depthAt(p) ||
-        swimming(p))
+        swimming(p, this.elements.ice))
     )
       p.mount = null
     const s = { p, send, dx: 0, dz: 0, run: false, next: 0 }
@@ -209,6 +214,15 @@ export class Game {
         (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
     )
   }
+  engage(p) {
+    if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
+  }
+  support(p, q, n) {
+    if (q === p || n <= 0 || !combatTime(q, this.now)) return
+    this.engage(p)
+    p.aidedAt = this.now
+    this.events.support(p, q)
+  }
   hurt(p, d, killer, magic = false, pierce = 0) {
     if (p.death || allied(p, killer)) return
     if (equipped(p, 'shield')) train(p, 'parry')
@@ -232,6 +246,7 @@ export class Game {
     m.hp -= d + (m.weak > this.now ? m.extra : 0)
     m.peace = 0
     m.target = p.id
+    rally(this, m, p)
     if (m.hp <= 0) {
       record(this, p, 'victory', m)
       this.cry(m, 'death')
@@ -368,7 +383,7 @@ export class Game {
         p.litUntil = 0
         return this.note(p, 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.')
       }
-      if (swimming(p)) return err('Erst an Land gehen.')
+      if (swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
       if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle unter C neue Fackeln her.')
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
@@ -384,7 +399,7 @@ export class Game {
         return err('Zähme zuerst ein Reittier. Hinweise unter Heim & Tiere.')
       const limit = ridingLimit(p, mounts[id])
       if (limit) return err(limit + ' benötigt.')
-      if (swimming(p) || depthAt(p))
+      if (swimming(p, this.elements.ice) || depthAt(p))
         return err('Zum Aufsteigen brauchst du trockenen Boden an der Oberfläche.')
       p.mount = p.favorite = id
       p.hidden = 0
@@ -529,6 +544,8 @@ export class Game {
       if (!q || q === p || allied(p, q) || !reach(p, q) || !sight(p, q) || safe(q) || safe(p))
         return err('Nur in der Wildnis in direkter Nähe möglich.')
       s.next = now + 4000
+      this.engage(p)
+      this.engage(q)
       p.bounty += 10
       let n = Math.min(amount(q, 'gold'), 3 + (p.skills.steal || 0))
       add(q, 'gold', -n)
@@ -539,7 +556,7 @@ export class Game {
       return
     }
     if (m.op === 'cast') {
-      this.cast(s, m.spell, m.id)
+      this.cast(s, m.spell, m.id, m.point)
       return
     }
     if (m.op !== 'act' || !Number.isInteger(m.key)) return
@@ -560,9 +577,19 @@ export class Game {
           ...this.db.homes,
           ...localObjects(p, 8).filter(
             (o) =>
-              ['portal', 'seal', 'stall', 'well', 'herb', 'tree', 'rock', 'ruin', 'cache'].includes(
-                o.type,
-              ) && avail(o),
+              [
+                'farm',
+                'portal',
+                'seal',
+                'stall',
+                'well',
+                'herb',
+                'tree',
+                'rock',
+                'ruin',
+                'cache',
+              ].includes(o.type) &&
+              (avail(o) || this.elements.blazes[o.id]),
           ),
           ...this.mobs.filter((o) => o.hp > 0),
         ],
@@ -573,6 +600,14 @@ export class Game {
         else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
         face(o)
+        if (o.type === 'farm') return this.events.repair(s, pay)
+        if (o.type === 'tree' && this.elements.blazes[o.id]) {
+          if (p.sp < 8) return err('Du brauchst 8 Ausdauer zum Löschen.')
+          p.sp -= 8
+          s.next = now + 1200
+          this.event(p, 'fish', o)
+          return this.elements.extinguish(p, o)
+        }
         if (o.type === 'npc') return this.quests.offer(s, o)
         const problem = lock(this, p, o)
         if (problem) return err(problem)
@@ -703,6 +738,7 @@ export class Game {
           return err(
             key === 4 ? 'Kein verfügbarer Baum in der Nähe.' : 'Keine verfügbare Eisenader in der Nähe.',
           )
+        if (this.events.protects(o)) return err('Dieser Baum gehört zum geschützten Hain.')
         face(o)
         this.spent[o.id] = now + recovery[o.type]
         if (o.type === 'tree') this.timber[o.id] = { at: now, angle: Math.atan2(o.x - p.x, o.z - p.z) }
@@ -768,7 +804,7 @@ export class Game {
       .filter((o) => (!id || id === o.id) && reach(p, o, range) && sight(p, o))
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
   }
-  cast(s, key, id) {
+  cast(s, key, id, point) {
     const { p } = s,
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
@@ -776,8 +812,15 @@ export class Game {
     const spell = spells[key]
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
-    const foe = spell.power ? this.enemy(p, id, spell.range) : null
-    if (spell.power && !foe) return err('Kein Gegner in Reichweite · ' + spell.range + ' m')
+    const field = point !== undefined
+    const foe = spell.power && !field ? this.enemy(p, id, spell.range) : null
+    const effect = field
+      ? this.elements.target(p, key, point, spell)
+      : foe
+        ? this.elements.plan(key, foe)
+        : null
+    if (field && !effect) return err('Kein passendes Geländeziel in Reichweite.')
+    if (spell.power && !foe && !field) return err('Kein Gegner in Reichweite · ' + spell.range + ' m')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
     const patient = key === 'heal' && id && id !== p.id ? this.online.get(id)?.p : p
@@ -802,6 +845,12 @@ export class Game {
     const bonus = Math.floor((p.skills[skill] || 0) / 5)
     train(p, skill)
     if (skill === 'heal') train(p, 'magic')
+    if (effect) effect(p)
+    if (field) {
+      p.a = Math.atan2(point.x - p.x, point.z - p.z)
+      this.event(p, key, { x: point.x, z: point.z })
+      return
+    }
     if (foe) {
       p.a = Math.atan2(foe.x - p.x, foe.z - p.z)
       const damage =
@@ -845,6 +894,7 @@ export class Game {
       }
     } else if (key === 'heal') {
       const n = Math.min(maxima(patient).hp - patient.hp, 28 + bonus)
+      this.support(p, patient, n)
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n))
       if (patient !== p) this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
@@ -864,6 +914,7 @@ export class Game {
       )
       for (const q of friends) {
         const n = Math.min(maxima(q).hp - q.hp, 20 + bonus + Math.floor(rank(p, 'spirit') / 5))
+        this.support(p, q, n)
         q.hp += n
         q.sp = maxima(q).sp
         this.event(p, key, q, Math.ceil(n))
@@ -875,6 +926,7 @@ export class Game {
     this.tickCount++
     if (this.tickCount % 20 === 0)
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
+    this.elements.tick()
     this.events.tick()
     this.hazards.tick()
     this.quests.tick(dt)
@@ -889,7 +941,7 @@ export class Game {
       ageSkills(this, p, dt)
       if (p.fire?.until <= now) delete p.fire
       const active = now - s.movingAt < 1600 && (dx || dz)
-      const inWater = swimming(p)
+      const inWater = swimming(p, this.elements.ice)
       const sprint = active && !inWater && s.run && p.sp > 1
       let distanceInWater = 0
       reconcile(p)
@@ -907,7 +959,7 @@ export class Game {
         }
         if (step > 0) {
           const before = { x: p.x, z: p.z }
-          distanceInWater = move(p, vx * step, vz * step, nearby(p, homes))
+          distanceInWater = move(p, vx * step, vz * step, nearby(p, homes), this.elements.ice)
           if (distanceInWater > 0) {
             p.swimMeters = (p.swimMeters || 0) + distanceInWater
             if (p.swimMeters >= 4) {
@@ -947,7 +999,7 @@ export class Game {
         if (p.litUntil <= now) {
           p.litUntil = 0
           this.note(p, 'Deine Fackel ist abgebrannt.')
-        } else if (distanceInWater > 0 || swimming(p)) {
+        } else if (distanceInWater > 0 || swimming(p, this.elements.ice)) {
           p.torchLeft = p.litUntil - now
           p.litUntil = 0
           this.note(p, 'Im Wasser erlischt deine Fackel.')
@@ -955,7 +1007,10 @@ export class Game {
       }
       if (
         p.mount &&
-        (distanceInWater > 0 || swimming(p) || depthAt(p) || ridingLimit(p, mounts[p.mount]))
+        (distanceInWater > 0 ||
+          swimming(p, this.elements.ice) ||
+          depthAt(p) ||
+          ridingLimit(p, mounts[p.mount]))
       ) {
         p.mount = null
         this.note(p, 'Abgestiegen. Dein Pferd ist im Stall.')
@@ -1003,6 +1058,7 @@ export class Game {
     }
     const players = this.players
     for (const m of this.mobs) {
+      if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
         if (!m.eventId && now >= m.returnAt)
           Object.assign(m, {
@@ -1037,12 +1093,13 @@ export class Game {
       }
       const valid = (q) =>
         !safe(q) && (!(m.level > 1) || (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= 21))
-      let q = visible.find((p) => p.id === m.target && valid(p))
-      if (!q && kind.dmg) q = visible.find((p) => valid(p) && dist(p, m) < 7.8)
-
-      if (m.eventId && q && !this.events.inRange(m, q)) q = null
+      const q = chooseTarget(this, m, visible, valid)
+      if (q) this.engage(q)
       if (q && m.type === 'warden') this.hazards.challenge(m, q)
-      if (q && !m.target) this.cry(m, 'alert')
+      if (q && !m.target) {
+        this.cry(m, 'alert')
+        rally(this, m, q)
+      }
       m.target = q?.id
       if (!q && m.eventId) {
         this.events.march(m, dt)
@@ -1056,15 +1113,11 @@ export class Game {
       }
       const dest = q || m.goal,
         d = dist(m, dest)
-      if (d > (q ? kind.range || 1.52 : 0.15)) {
-        m.a = Math.atan2(dest.x - m.x, dest.z - m.z)
-        const step = dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1)
-        const next = { x: m.x + Math.sin(m.a) * step, z: m.z + Math.cos(m.a) * step }
-        if ((!kind.dmg || !safe(next)) && clear(next, nearby(next, homes))) {
-          if (m.eventId) m.track.push({ x: m.x, z: m.z })
-          m.x = next.x
-          m.z = next.z
-        } else m.until = 0
+      const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
+      if (retreat || d > (q ? kind.range || 1.52 : 0.15)) {
+        const step =
+          dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1) * (retreat ? 0.55 : 1)
+        pursue(this, m, dest, q, step, retreat)
       } else if (q && !(now < m.attackAt)) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         this.cry(m, 'attack')
@@ -1098,7 +1151,7 @@ export class Game {
         a: q.a,
         type: 'player',
         away: !!this.online.get(q.id)?.away,
-        swimming: swimming(q),
+        swimming: swimming(q, this.elements.ice),
         name: q.name,
         color: q.color || 0,
         ward: q.ward > this.now,
@@ -1122,6 +1175,7 @@ export class Game {
       }
     return {
       state: true,
+      combat: combatTime(p, this.now),
       party: this.teams.snapshot(s),
       warnings: depthAt(p) ? this.hazards.zones.filter((o) => near(o) || dist(p, o) <= o.r) : undefined,
       survey: explore(this, s),
@@ -1134,6 +1188,8 @@ export class Game {
       entities,
       spent: Object.keys(this.spent),
       timber: this.timber,
+      blazes: Object.values(this.elements.blazes).filter((o) => dist(o, p) < 65),
+      ice: this.elements.ice.filter((o) => dist(o, p) < 65),
       fires: this.players
         .filter((q) => q.fire?.until > this.now && near(q.fire))
         .map((q) => ({ ...q.fire, id: 'camp' + q.id, type: 'brazier', s: 0.6, a: 0 })),

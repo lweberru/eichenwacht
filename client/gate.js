@@ -116,9 +116,9 @@ export function gate(transmit, leave) {
      ? '<strong>' +
        esc(events[active.kind].title) +
        ' · ' +
-       (active.total - active.points.length) +
-       ' / ' +
-       active.total +
+       (active.waves > 1
+         ? 'Welle ' + active.wave + ' / ' + active.waves
+         : active.total - active.points.length + ' / ' + active.total) +
        '</strong>' +
        button('Ereignis beenden', 'stopEvent', active.id)
      : Object.entries(events)

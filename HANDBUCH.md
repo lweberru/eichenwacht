@@ -20,6 +20,8 @@ Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle di
 
 **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
+Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
+
 Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.
 
 ## Waffen & Abwehr
@@ -304,6 +306,7 @@ Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle R
 | Südwacht | 212 | 288 |
 | Adlertor | -244 | -56 |
 | Frosttor | -54 | -249 |
+| Sonnenhof | -78 | 178 |
 
 Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mauszeiger an. X nimmt nach Osten zu, Z nach Süden. Angeln ist am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen möglich.
 
@@ -338,17 +341,31 @@ Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Mei
 
 Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gefahr bei 85 m, schwere bei 210 m und extreme bei 300 m Abstand von Lichtfurt. Gefahrenstufen beziehen sich auf die regulären Gegner an ihrem Spawnpunkt. Stadtgrenzen, Dungeons und Weltereignisse haben eigene Regeln.
 
+## Geländezauber
+
+| Spruch | Radius | Wirkung |
+| --- | --- | --- |
+| Feuerkugel | 1,9 m | Entzündet Bäume und schmilzt Eis |
+| Feuerring | 3,5 m | Entzündet Bäume und schmilzt Eis |
+| Sternenfall | 5 m | Entzündet Bäume und schmilzt Eis |
+| Frostlanze | 4,7 m | Löscht Brände und bildet Eis für 60 Sekunden |
+| Eissturm | 6,5 m | Löscht Brände und bildet Eis für 90 Sekunden |
+
+Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.
+
 ## Weltereignisse
 
 | Ereignis | Gemeinsames Ziel | Bonus pro beteiligter Figur |
 | --- | --- | --- |
-| Orkbande | Besiegt den Häuptling und seine drei Krieger. | 60 Gold und eine Reiserune |
-| Drachenüberfall | Besiegt den Glutdrachen und beide Eiswyvern. | 145 Gold und eine Reiserune |
-| Der eisige Marsch | Zerschlagt zwei Eisengolems und vertreibt drei Frostflatterer. | 95 Gold und eine Reiserune |
-| Geisterzug | Bannt die beiden Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
+| Orkbande | Besiegt zwei Orkbanden mit je einem Häuptling und drei Kriegern. | 60 Gold und eine Reiserune |
+| Drachenüberfall | Besiegt in zwei Wellen je einen Glutdrachen und zwei Eiswyvern. | 145 Gold und eine Reiserune |
+| Der eisige Marsch | Zerschlagt zwei Wellen mit je zwei Eisengolems und drei Frostflatterern. | 95 Gold und eine Reiserune |
+| Geisterzug | Bannt in zwei Wellen die Nebelgeister und ihre Knochenwache. | 55 Gold und eine Reiserune |
+| Sturm auf den Sonnenhof | Schützt den Sonnenhof in drei Wellen. Repariert die Scheune mit E und zwei Holz. | 210 Gold und eine Reiserune |
+| Brandstifter im Hain | Besiegt drei Wellen. Löscht Brände mit E oder Frost. Wenn drei Bäume verbrennen, ist der Hain verloren. | 225 Gold und eine Reiserune |
 | Sternenregen | Sammelt gemeinsam alle sechs Sternensplitter mit E. | 35 Gold und eine Reiserune |
 
-Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.
+Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.
 
 ## Kreaturen
 

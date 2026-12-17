@@ -1,3 +1,4 @@
+import { fieldMagic } from './elements.js'
 import { spellKeys } from './shortcuts.js'
 import { herbs, master } from './arcana.js'
 import { rank } from './progression.js'
@@ -30,6 +31,7 @@ export function spellBook(state, button) {
     ' / ' +
     Object.keys(spells).length +
     ' gelernt</span></div>' +
+    '<p>Gelände wählen, dann einen Baum oder Wasser antippen. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
       : 'Zaubermeister Alrik steht südlich des Brunnens in Lichtfurt. Lerne bei ihm mit Gold oder einer passenden Schriftrolle.') +
@@ -69,14 +71,17 @@ export function spellBook(state, button) {
           .join(' · ') +
         '</small></div>' +
         (known
-          ? button('Wirken' + spellKeys(p, k), 'cast', k, !enough)
+          ? '<div class="spell-actions">' +
+            button('Wirken' + spellKeys(p, k), 'cast', k, !enough) +
+            (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '') +
+            '</div>'
           : button('Lernen', 'learn', k, !study)) +
         '</div>'
     }
   }
   return (
     html +
-    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Ohne Ziel triffst du das nächste angreifbare Monster.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
+    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Umschalt + Zaubertaste öffnet direkt die Geländewahl. Esc bricht sie ab.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
     herbList()
   )
 }

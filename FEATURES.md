@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.10.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.11.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
 | Touchbedienung | Steuerknüppel und Sprint, Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern und größere Bedienelemente | [Tablet](README.md#auf-dem-tablet-spielen) |
-| Teams | Bis zu fünf Figuren, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
+| Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
@@ -20,7 +20,11 @@
 | Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
-| Weltereignisse | Orkbande, Drachenüberfall, eisiger Marsch, Geisterzug und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
+| Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
+| Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
+| Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
+| Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
+| Feuer und Eis | Fünf Sprüche wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -58,9 +62,9 @@
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
-| Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
+| Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
-| Weltereignisse | Eine Begegnung gleichzeitig. Feste Gruppengrößen und Landstraßen. Nur Treffer einschließlich Begleiter und geborgene Splitter zählen für den Bonus. Keine separate Belohnung für reine Heilung. |
+| Weltereignisse | Eine Begegnung gleichzeitig. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Gruppen und Rangliste | Pro Figur ein Team. Keine Teamkasse und keine Würfelverteilung. Die Rangliste zeigt den aktuellen Stand beim Öffnen und Aktualisieren. Keine Saisonhistorie. |
@@ -82,12 +86,15 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
 - [ ] Weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
-- [ ] Ereignisse für größere Gruppen skalieren, Unterstützer berücksichtigen und weitere Ereignistypen gestalten.
+- [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
 - [ ] Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
-- [ ] Begehbare Spielerhäuser, mehr Charakteranpassung und zusätzliche Musiktitel.
+- [ ] Begehbare Spielerhäuser, mehr Charakteranpassung und weitere ruhige Musik je Landschaft.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.11.0** hat 86 automatisierte Tests bestanden. Neu geprüft sind die fünfte und sechste Teamposition bei offenen Einladungen, die Lagersperre bei Verfolgung und Heilung, alle sechs Kampfstücke, Feuer, Eis, Nachwachsen, beide Verteidigungsziele, Wellen, Verlust, Hilfe und Auszahlung über einen Neustart sowie die Prüfung von Modellantworten.
+- Chromium und WebKit mit simuliertem Touch haben in einer getrennten Testwelt einen Baum angezündet, mit Frost gelöscht, Wasser gefroren und am Sonnenhof die Scheune repariert. Während des Angriffs fehlte im Lagermenü wie vorgesehen die Aktion zum Feuermachen. Chromium prüfte auch Umschalt + 2, Abbrechen und den Lauf auf Eis. Der Browser hat alle sechs Stücke mit Web Audio gerendert. Ein physisches iPad und das Balancing mit großen Gruppen wurden nicht geprüft.
 
 - **0.10.0** umfasst 74 bestandene automatisierte Tests. Zwei WebSocket-Konten prüfen unter anderem Einladungen, Figurenwechsel und gespeicherte Kartenausschnitte. Der Test trennt zudem die Verbindung im Freien, startet den Server neu und lässt die Figur nach der Rückkehr schlafen. Weitere Tests prüfen alle fünf Grundrisse, Siegel, Fallen, Beute, Heilung, Todeswahl, Rangliste, Fertigkeitsverlauf, Wetter, Rohstofffristen, Kamerageometrie und die Ansteuerung einer simulierten Sprachausgabe.
 - Tests mit vorbereiteten Figuren in Chromium sowie in WebKit mit simuliertem Touch prüfen Teamgründung, Lebensbalken, Heilung, Rangliste, Kamera, Dungeonkarte, Feuer, Holzfällen und Wiederkehr. Der Vollbildwechsel wurde in Chromium geprüft. Beide Browser übergaben eigene Chattexte und NPC-Texte an die simulierte Sprachausgabe. Die hörbare Qualität auf echten Geräten und ein physisches iPad stehen aus.
@@ -113,6 +120,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.11.0** bringt Kampfstatus und regionale Kampfmusik, zwei Verteidigungsereignisse, längere Fristen, taktische Angreifer, brennende Bäume und überquerbares Eis.
 - **0.10.0** ergänzt fünf Dungeon-Ebenen in zwei Verliesen, Teams, Todeswahl, Sprachausgabe, Rangliste, Feuermachen und Rasten. Der Stand erweitert die dauerhafte Erkundung und ändert Übung, Ressourcen, Baumfall, Vollbild und Kamera.
 - **0.9.0** ergänzt Alrik, lernbare Sprüche, neue Zaubereffekte, Kräuter, Tränke, Ausrüstungsstufen, Reiten, Tempo, Fackeln, Erkundungsnebel, Schnelltasten, Gefahrenstufen, drei Orklager und die Ereignisse Drachenüberfall und eisiger Marsch.
 - **0.8.0** ergänzt fünf umhergehende Personen, fünf benannte Händler, individuelle Kleidung und freie KI-Gespräche mit allen 15 Bewohnern. Die Aktionstaste zeigt den Namen und bevorzugt die Person vor vorbeilaufenden Tieren.

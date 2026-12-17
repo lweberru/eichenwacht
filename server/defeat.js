@@ -33,6 +33,8 @@ export function fall(game, p, killer) {
     litUntil: 0,
     torchLeft: 0,
     lastHit: 0,
+    lastAttack: 0,
+    engagedUntil: 0,
     ward: 0,
     slow: 0,
   })

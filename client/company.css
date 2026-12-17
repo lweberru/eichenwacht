@@ -329,3 +329,67 @@
     right: 34px;
   }
 }
+#area.danger-now #safe {
+  display: none;
+}
+#peril:not([hidden]) {
+  display: inline-block;
+  background: linear-gradient(90deg, #421114c9, #7e2825, #421114c9);
+  box-shadow: 0 0 15px #e4452433;
+  border: 1px solid #ec9968;
+  color: #ffe8b0;
+  font-size: 13px;
+  border-radius: 20px;
+  padding: 4px 17px;
+  font-weight: bold;
+}
+#peril.frozen:not([hidden]) {
+  background: linear-gradient(90deg, #103849d9, #13516e, #103849d9);
+  color: #e6fcff;
+  border-color: #94e6ff;
+  box-shadow: 0 0 15px #43befb40;
+}
+.spell-actions {
+  display: grid;
+  gap: 6px;
+  max-width: 126px;
+}
+#panel .spell-actions button {
+  margin: 0;
+}
+#aim:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 145px;
+  color: #ffdd91;
+  border: 1px solid #c29759;
+  padding: 12px 19px;
+  font: 15px Inter;
+  background: var(--panel);
+  box-shadow: var(--trim);
+  border-radius: 8px;
+  white-space: nowrap;
+  z-index: 5;
+}
+#hud:has(#aim:not([hidden])) #use {
+  display: none;
+}
+#scene.aiming {
+  cursor: crosshair !important;
+}
+.touch #aim:not([hidden]) {
+  bottom: 210px;
+}
+#world-event:not([hidden]) {
+  min-width: 282px;
+}
+#event-progress {
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  #aim:not([hidden]) {
+    white-space: normal;
+    width: 62%;
+  }
+}

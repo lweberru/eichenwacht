@@ -10,12 +10,21 @@ export const campChance = (p, weather) =>
     { sun: 85, wind: 65, rain: 40, storm: 15 }[weather] + Math.floor(rank(p, 'firemaking') * 0.65),
   )
 export const atFire = (p, now) => p.fire?.until > now && dist(p, p.fire) <= 3
+export function combatTime(p, now) {
+  if (p.death || town(p)) return 0
+  return Math.max(
+    0,
+    (p.lastHit || 0) + 12000 - now,
+    (p.lastAttack || 0) + 12000 - now,
+    (p.engagedUntil || 0) - now,
+  )
+}
 export function restProblem(p, now) {
   if (town(p)) return ''
   if (depthAt(p)) return 'Verlasse das Verlies, um ein Lager aufzuschlagen.'
   if (swimming(p)) return 'Suche festen Boden für dein Lager.'
   if (p.mount) return 'Steige zuerst ab.'
-  if (Math.max(p.lastHit || 0, p.lastAttack || 0) > now - 12000)
-    return 'Warte nach einem Kampf 12 Sekunden.'
+  if (combatTime(p, now))
+    return 'Im Kampf sind Lager und Schlaf gesperrt. Warte zwölf Sekunden ohne Gefahr.'
   return ''
 }

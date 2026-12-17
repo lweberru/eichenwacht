@@ -1,4 +1,5 @@
 import { bridge, biome, swimming } from './land.js'
+import { weatherMagic } from './weatherMagic.js'
 import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
 import { depthAt } from './depths.js'
@@ -311,10 +312,12 @@ export function createView(canvas) {
         }
       }
   }
+  const showElements = weatherMagic(scene, shores, glowTex)
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
   scene.add(hearth)
   function sync(state, p, t) {
+    showElements(state, p, t)
     showWarnings(state)
     const closest = state.fires.reduce(
       (a, b) => (!a || Math.hypot(p.x - b.x, p.z - b.z) < Math.hypot(p.x - a.x, p.z - a.z) ? b : a),
@@ -339,7 +342,8 @@ export function createView(canvas) {
         continue
       if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
-      const cut = o.type === 'tree' && state.spent.includes(o.id)
+      const cut =
+        o.type === 'tree' && state.spent.includes(o.id) && !state.blazes.some((b) => b.id === o.id)
       const fall = cut && state.timber[o.id]
       const stump = cut && (!fall || state.now - fall.at >= 3200)
       const style = stump
@@ -397,11 +401,11 @@ export function createView(canvas) {
         m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
       }
-      const inn = o.type === 'house' || o.type === 'inn',
+      const inn = o.type === 'farm' || o.type === 'house' || o.type === 'inn',
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
-        const r = inn ? 4.6 : tree ? 2.45 * o.s : stall ? 2.34 : 1.55
+        const r = inn ? 4.6 : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
         const hidden = dz > -0.3 && dz < (inn ? 9 : tree ? 7 * o.s : 4) && Math.abs(lateral) < r && !cut
         m.material = hidden ? faint : m.base
         if (o === f) {
@@ -488,7 +492,7 @@ export function createView(canvas) {
       keeper.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 6)
       keeper.animate(t, 0, 0)
     }
-    selection.visible = !swimming(p)
+    selection.visible = !swimming(p, state.ice)
     selection.position.set(p.x, 0.085, p.z)
     route.visible = !!goal
     if (goal) route.position.set(goal.x, 0.09, goal.z)
@@ -569,7 +573,7 @@ export function createView(canvas) {
       m.walk += (Math.min(1, speed * 0.4) - m.walk) * (1 - Math.exp(-dt * 17))
       m.swing = Math.max(0, m.swing - dt * 2.14)
       if (remote.type === 'player') {
-        m.swim += ((swimming(m.position) ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
+        m.swim += ((swimming(m.position, state.ice) ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
         m.stroke += dt * (2.35 + 3.45 * m.walk)
         m.shadow.visible = m.swim < 0.3
         wake(m)

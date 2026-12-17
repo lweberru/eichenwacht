@@ -1,3 +1,4 @@
+import { orders, objective, assaultPack, attackObjective } from './assaults.js'
 import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
 import { events } from '../client/events.js'
@@ -68,9 +69,26 @@ export class WorldEvents {
       x: Math.round(x * 10) / 10,
       z: Math.round(z * 10) / 10,
     }))
-    return { id: e.id, kind: e.kind, expires: e.expires, total: e.total, points }
+    if (e.lanes || !points.length) points.unshift({ x: e.x, z: e.z })
+    const { id, kind, expires, total, arrival, wave, waves, integrity, tactic } = e
+    const fires = Object.values(this.game.elements.blazes).filter((b) => b.eventId === e.id)
+    const burning = fires.length
+    for (const { x, z } of fires) points.unshift({ x, z, fire: true })
+    return {
+      id,
+      kind,
+      expires,
+      total,
+      points,
+      arrival,
+      wave,
+      waves,
+      integrity,
+      tactic,
+      burning,
+      remaining: this.targets(e).length,
+    }
   }
-
   announce(phase, send = (m) => this.game.broadcast(m)) {
     const e = this.data.active,
       info = events[e.kind]
@@ -78,52 +96,52 @@ export class WorldEvents {
       start: info.call,
       join: 'Bereits im Gange. ' + info.goal,
       warning: 'Noch eine Minute! ' + info.goal,
+      muster: 'Die nächste Welle kommt in 90 Sekunden. Bereitet euch vor!',
+      wave: 'Welle ' + e.wave + ' von ' + e.waves + ' ist eingetroffen!',
+      alarm: 'Die Scheune droht einzustürzen. Bringt Holz!',
+      blaze: 'Ein Baum brennt! Löscht ihn mit E oder Frost.',
+      loss: 'Ein Baum ist verbrannt. Noch ' + e.integrity + ' bis zur Niederlage.',
+      defeat:
+        e.kind === 'siege'
+          ? 'Die Orks haben die Ernte geraubt.'
+          : 'Drei Bäume sind verbrannt. Der Hain ist verloren.',
       victory: info.success,
       expired: 'Die Zeit ist abgelaufen.',
       stopped: 'Die Weltverwaltung hat das Ereignis beendet.',
     }[phase]
-    const area = zone(this.targets(e)[0] || e)
+    const area = zone(e.lanes ? e : this.targets(e)[0] || e)
     send({ worldMessage: { phase, kind: e.kind, area, message } })
   }
-
   start(kind) {
     const game = this.game
     if (this.data.active) return 'Es läuft bereits ein Weltereignis.'
     if (typeof kind !== 'string' || !Object.hasOwn(events, kind)) return 'Unbekanntes Weltereignis.'
-    const route = road(game, events[kind].pack)
-    if (!route) return 'Keine freie Straße gefunden.'
-    const { pack, count } = events[kind]
+    const info = events[kind]
+    const site = info.objective ? objective(game, kind) : null
+    if (info.objective && !site) return 'Es gibt gerade keinen freien Anmarschweg zum Ziel.'
+    const route = site ? null : road(game, info.pack)
+    if (!site && !route) return 'Keine freie Straße gefunden.'
     const e = (this.data.active = {
       id: randomUUID(),
       kind,
-      expires: game.now + 600000,
-      total: pack?.length || count,
-      ...route[0],
+      expires: game.now + 1200000,
+      total: info.pack?.length || info.count,
+      wave: 1,
+      waves: site ? 3 : info.pack ? 2 : 1,
       participants: [],
       members: [],
+      ...(site || route[0]),
     })
-    if (pack) {
+    if (site) {
+      e.arrival = game.now + 60000
+      orders(game, e)
+    } else if (info.pack) {
       Object.assign(e, { route, index: 0, step: 1 })
-      e.members = pack.map((type, i) => {
-        const slot = (pack.length - 1 - i) * spacing,
-          hp = species[type].hp
-        return {
-          id: randomUUID(),
-          eventId: e.id,
-          slot,
-          type,
-          hp,
-          max: hp,
-          a: 0,
-          ...route[slot],
-          track: [],
-        }
-      })
-      game.mobs.push(...e.members)
+      this.deploy(e)
     } else {
-      for (let i = 0; i < count; i++)
+      for (let i = 0; i < info.count; i++)
         game.db.loot.push({
-          ...route[Math.round((i * (route.length - 1)) / (count - 1))],
+          ...route[Math.round((i * (route.length - 1)) / (info.count - 1))],
           type: 'loot',
           eventId: e.id,
           id: randomUUID(),
@@ -134,14 +152,89 @@ export class WorldEvents {
     }
     this.announce('start')
   }
-
+  deploy(e) {
+    const { game } = this
+    const { pack } = events[e.kind]
+    if (e.route && e.wave > 1) {
+      // Start reinforcements on the side of the road furthest from the defenders.
+      const last = e.route.length - 1 - (pack.length - 1) * spacing
+      const space = (i) =>
+        Math.min(
+          Infinity,
+          ...game.players.flatMap((p) => pack.map((_, j) => dist(p, e.route[i + j * spacing]))),
+        )
+      e.index = space(last) > space(0) ? last : 0
+      e.step = e.index ? -1 : 1
+      Object.assign(e, e.route[e.index])
+    }
+    const units = e.lanes
+      ? assaultPack(e, pack)
+      : pack.map((type, i) => {
+          const slot = (pack.length - 1 - i) * spacing
+          return { type, slot, ...e.route[e.index + slot] }
+        })
+    e.members = units.map((unit) => {
+      const hp = Math.round(species[unit.type].hp * (1 + 0.18 * (e.wave - 1)))
+      return { id: randomUUID(), eventId: e.id, hp, max: hp, a: 0, ...unit, track: [] }
+    })
+    e.total = e.members.length
+    game.mobs.push(...e.members)
+    delete e.arrival
+  }
+  protects(o) {
+    return this.data.active?.lanes?.some((l) => l.id === o.id && !l.lost)
+  }
+  repair(s, pay) {
+    const { game: g } = this,
+      e = this.data.active,
+      p = s.p
+    if (e?.kind !== 'siege') return g.note(p, 'Sonnenhof · Die Scheune steht sicher.')
+    if (e.integrity >= 100) return g.note(p, 'Die Scheune ist intakt.')
+    if (!pay(p, { wood: 2 })) return g.note(p, 'Zwei Holz zum Reparieren benötigt.', 'bad')
+    s.next = g.now + 1800
+    e.integrity = Math.min(100, e.integrity + 10)
+    this.credit(p)
+    g.event(p, 'craft')
+    g.note(p, 'Scheune verstärkt · ' + e.integrity + ' %')
+  }
+  scorched(b) {
+    const e = this.data.active
+    if (b.eventId !== e?.id || e.kind !== 'arson') return
+    const lane = e.lanes.find((l) => l.id === b.id)
+    if (!lane || lane.lost) return
+    lane.lost = true
+    e.integrity--
+    if (e.integrity <= 0) return this.finish('defeat')
+    this.announce('loss')
+    this.check(e)
+  }
+  support(p, q) {
+    const e = this.data.active
+    if (e && e.participants.includes(q.id) && this.targets(e).some((m) => dist(m, q) < 22))
+      this.credit(p)
+  }
+  credit(p) {
+    const e = this.data.active
+    if (!e.participants.includes(p.id)) e.participants.push(p.id)
+  }
   contribute(p, o) {
     const e = this.data.active
     if (!e || o.eventId !== e.id) return
-    if (!e.participants.includes(p.id)) e.participants.push(p.id)
-    if (!this.targets(e).length) this.finish('victory')
+    this.credit(p)
+    this.check(e)
   }
-
+  check(e) {
+    if (e.arrival || this.targets(e).length) return
+    if (e.kind === 'arson' && Object.values(this.game.elements.blazes).some((b) => b.eventId === e.id))
+      return
+    if (!e.waves || e.wave === e.waves) return this.finish('victory')
+    this.game.mobs = this.game.mobs.filter((m) => m.eventId !== e.id)
+    e.members = []
+    e.wave++
+    e.arrival = this.game.now + 90000
+    if (e.lanes) orders(this.game, e)
+    this.announce('muster')
+  }
   finish(phase) {
     const { game, data } = this,
       e = data.active
@@ -156,13 +249,18 @@ export class WorldEvents {
         game.note(p, 'Weltereignis · +' + gold + ' Gold und eine Reiserune')
       }
     }
+    if (phase === 'stopped')
+      for (const [id, b] of Object.entries(game.elements.blazes)) {
+        if (b.eventId !== e.id) continue
+        delete game.elements.blazes[id]
+        delete game.spent[id]
+      }
     game.mobs = game.mobs.filter((m) => m.eventId !== e.id)
     game.db.loot = game.db.loot.filter((b) => b.eventId !== e.id)
     data.lastKind = e.kind
     delete data.active
     data.nextAt = game.now + seconds(480, 900)
   }
-
   tick() {
     const { data, game } = this,
       e = data.active
@@ -180,8 +278,14 @@ export class WorldEvents {
       e.warned = true
       this.announce('warning')
     }
+    if (e.arrival) {
+      if (game.now >= e.arrival) {
+        this.deploy(e)
+        this.announce('wave')
+      }
+      return
+    }
     if (!e.route) return
-    // Keep the formation together, including while one member is fighting.
     if (
       e.members.every(
         (m) => m.hp <= 0 || (!m.track.length && !m.target && dist(m, this.post(m)) < 0.001),
@@ -193,38 +297,42 @@ export class WorldEvents {
       Object.assign(e, e.route[e.index])
     }
   }
-
   post(m) {
     const e = this.data.active
-    return e.route[e.index + m.slot]
+    return e.lanes ? e.lanes[m.lane].route[m.progress] : e.route[e.index + m.slot]
   }
-
   inRange(m, q) {
-    // Limit both pursuit distance and the size of the saved trail.
     if (m.track.length >= 160) m.returning = true
-    return !m.returning && dist(q, this.post(m)) <= 16
+    const e = this.data.active
+    if (!e || m.eventId !== e.id) return false
+    const limit = e.tactic === 'sturm' ? 6 : e.tactic === 'zange' && m.slot % 2 ? 9 : 16
+    return !m.returning && dist(q, this.post(m)) <= limit
   }
-
   blocks(h) {
     const e = this.data.active
     const touches = (p) => dist(h, p) < h.r + 0.7
     return (
-      e?.route && (e.route.some(touches) || e.members.some((m) => touches(m) || m.track.some(touches)))
+      e &&
+      (e.route?.some(touches) ||
+        e.lanes?.some((l) => l.route.some(touches)) ||
+        e.members.some((m) => touches(m) || m.track.some(touches)))
     )
   }
-
-  // Retrace actual chase steps to avoid getting stuck behind trees on the return trip.
   march(m, dt) {
+    const e = this.data.active
+    if (!e || e.id !== m.eventId) return
     const back = m.track.at(-1),
       to = back || this.post(m),
       d = dist(m, to)
-    const step = (back ? 3.5 : 1.75) * dt * (m.slow > this.game.now ? 0.45 : 1)
+    const step =
+      (back ? 3.5 : e.tactic === 'sturm' ? 2.45 : 1.75) * dt * (m.slow > this.game.now ? 0.45 : 1)
     if (d > 0) m.a = Math.atan2(to.x - m.x, to.z - m.z)
     if (d <= step) {
       m.x = to.x
       m.z = to.z
       if (back) m.track.pop()
       if (!m.track.length) m.returning = false
+      if (!back && e.lanes) attackObjective(this, e, m)
     } else {
       m.x += Math.sin(m.a) * step
       m.z += Math.cos(m.a) * step

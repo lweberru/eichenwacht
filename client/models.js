@@ -509,6 +509,48 @@ export function model(o) {
       case 'arch':
         stoneArch()
         break
+      case 'farm': {
+        // Red timber barn, double doors, a hay loft and grain silos.
+        const red = 0x9b3729,
+          straw = 0xedb34b
+        box(stone, 0, 0.26, 0, 5.4, 0.52, 4.42)
+        box(red, 0, 1.98, 0, 5.32, 3.14, 4.31)
+        box(0xc55137, 0, 3.42, 0, 3.67, 3.67, 4.29, 0, 0, PI / 4)
+        for (const j of [-1, 1]) {
+          const z = j * 2.22
+          for (let x = -2.5; x <= 2.5; x += 0.5)
+            box(x % 1 ? 0xab4231 : red, x, 1.98, z, 0.418, 3.16, 0.11)
+          for (const d of [-1, 1]) {
+            box(oak, d * 0.65, 1.41, z + j * 0.12, 1.28, 2.77, 0.17)
+            for (let i = 0; i < 5; i++)
+              box(timber, d * (0.13 + i * 0.24), 1.41, z + j * 0.21, 0.04, 2.74, 0.07)
+            box(linen, d * 1.35, 1.5, z + j * 0.28, 0.14, 3, 0.13)
+            for (const a of [-1, 1])
+              box(cut, d * 0.65, 1.38, z + j * 0.27, 0.11, 2.88, 0.12, 0, 0, a * 0.41)
+            box(linen, d * 2.6, 1.82, z + 0.01, 0.16, 3.65, 0.21)
+          }
+          box(linen, 0, 3.44, z, 5.45, 0.21, 0.23)
+          box(dark, 0, 4.21, z, 0.94, 1.03, 0.12)
+          box(straw, 0, 3.89, z + j * 0.09, 0.8, 0.36, 0.25)
+          box(0x394251, j * 1.43, 4.34, 0, 3.68, 0.22, 5.18, 0, 0, -j * 0.6)
+          for (let i = -2; i <= 2; i++)
+            box(0x555969, j * 1.43, 4.47, i, 3.71, 0.095, 0.1, 0, 0, -j * 0.6)
+          box(linen, j * 1.43, 4.34, j * 2.6, 3.76, 0.2, 0.17, 0, 0, -j * 0.6)
+          for (let i = -2; i <= 2; i++) box(timber, 2.67 * j, 1.9, i, 0.13, 3.25, 0.12)
+        }
+        box(timber, 0, 5.42, 0, 0.31, 0.25, 5.32)
+        lamp(1.81, 2.48, 2.54)
+        for (let i = 0; i < 3; i++) {
+          const x = -2.13 + (i === 2 ? 0.37 : i * 0.76),
+            y = i === 2 ? 1.09 : 0.42
+          cyl(straw, x, y, 2.78, 0.41, 0.83, 1, 10)
+          for (const d of [-1, 1]) cyl(oak, x, y + 0.23 * d, 2.78, 0.424, 0.052)
+        }
+        cyl(0xada091, 2.97, 1.91, -1.7, 0.98, 3.82, 1, 14)
+        for (let i = 1; i < 6; i++) cyl(iron, 2.97, 0.64 * i, -1.7, 1, 0.065, 1, 14)
+        cyl(0x4c5862, 2.97, 4.27, -1.7, 1.13, 0.97, 0.05, 14)
+        break
+      }
       case 'stump':
         cyl(oak, 0, 0.33, 0, 0.52, 0.65, 0.85, 10)
         cyl(cut, 0, 0.665, 0, 0.416, 0.03, 1, 10)

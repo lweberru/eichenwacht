@@ -1,3 +1,4 @@
+import { region, battleScore, themes } from './battle.js'
 import { species } from './depths.js'
 import { safe } from './world.js'
 import { road, bank, swimming } from './land.js'
@@ -66,7 +67,7 @@ export function soundscape() {
   }
   function note(out, frequency, t, len, volume, kind = 'sine', end = frequency, attack = 0.012) {
     const osc = ctx.createOscillator(),
-      amp = gain(bus[out], 0)
+      amp = gain(out === 'music' ? bus.score : bus[out], 0)
     osc.type = kind
     osc.frequency.setValueAtTime(frequency, t)
     osc.frequency.exponentialRampToValueAtTime(end, t + len)
@@ -95,10 +96,36 @@ export function soundscape() {
     }
     return amp.gain
   }
+  let track = null,
+    bankId = -1
+  const variations = [0, 0, 0]
+  function switchTrack(id) {
+    const t = ctx.currentTime
+    const old = bus.score
+    if (old) {
+      old.gain.cancelScheduledValues(t)
+      old.gain.setTargetAtTime(0, t, 0.08)
+      setTimeout(() => old.disconnect(), 1200)
+    }
+    bus.score = gain(bus.music, 0)
+    bus.score.gain.setTargetAtTime(1, t, 0.09)
+    bankId = id
+    track = id < 0 ? null : themes[2 * id + (variations[id]++ % 2)]
+    tick = 0
+    next = t + 0.02
+  }
   function score() {
     if (!ctx || ctx.state !== 'running') return
     if (next < ctx.currentTime) next = ctx.currentTime + 0.04
     while (next < ctx.currentTime + 0.55) {
+      if (track) {
+        if (tick === track.bass.length * 16) {
+          track = themes[2 * bankId + (variations[bankId]++ % 2)]
+          tick = 0
+        }
+        next += battleScore(track, tick++, next, note, hz)
+        continue
+      }
       const bar = Math.floor(tick / 6) % 16,
         i = tick % 6,
         c = harmony[bar],
@@ -158,6 +185,7 @@ export function soundscape() {
     wind = noiseBand('world', 390, 0, 0, 1.4)
     rain = noiseBand('world', 4200, 0)
     water = noiseBand('world', 1350, 0)
+    switchTrack(-1)
     update()
     score()
     setInterval(score, 120)
@@ -258,15 +286,20 @@ export function soundscape() {
       if (type === 'golem' || type === 'warden') note('effect', p / 2, time, decay, 0.3 * v, 'sine', 37)
     }
   }
-  function follow(p, sky, mount) {
+  function follow(p, sky, mount, state) {
     if (!ctx) return
+    const area = p && state?.combat ? region(p) : -1
+    if (area !== bankId) {
+      switchTrack(area)
+      score()
+    }
     const t = ctx.currentTime
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3) steps += distance
       if (steps > (mount ? 2.45 : 1.46)) {
         steps = 0
-        if (swimming(p)) {
+        if (swimming(p, state?.ice)) {
           noiseBand('effect', 710, 0.16, 0.33)
           noiseBand('effect', 2450, 0.085, 0.23)
           note('effect', 155, t, 0.16, 0.06, 'sine', 340)

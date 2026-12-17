@@ -1,3 +1,4 @@
+import { fieldMagic } from '../client/elements.js'
 import { habitat } from '../client/fieldguide.js'
 import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
@@ -52,6 +53,8 @@ out.push(
   '**9** öffnet Teams für bis zu fünf Figuren. Das Kreuz am Lebensbalken heilt direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
   '',
   '**O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
+  '',
+  'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
   'Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.',
   '',
@@ -261,12 +264,27 @@ out.push(
   '',
 )
 table(
+  'Geländezauber',
+  ['Spruch', 'Radius', 'Wirkung'],
+  Object.entries(fieldMagic).map(([k, v]) => [
+    spells[k].name,
+    v.r.toLocaleString('de-DE') + ' m',
+    v.heat
+      ? 'Entzündet Bäume und schmilzt Eis'
+      : 'Löscht Brände und bildet Eis für ' + v.seconds + ' Sekunden',
+  ]),
+)
+out.push(
+  'Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.',
+  '',
+)
+table(
   'Weltereignisse',
   ['Ereignis', 'Gemeinsames Ziel', 'Bonus pro beteiligter Figur'],
   Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
 )
 out.push(
-  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Zum Mitmachen genügt ein Treffer auf einen markierten Gegner oder das Bergen eines Sternensplitters. Der Bonus wird automatisch bei gemeinsamem Erfolg ausgezahlt.',
+  'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
   '',
 )
 table(
