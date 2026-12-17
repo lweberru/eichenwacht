@@ -94,7 +94,7 @@ out.push(
   '',
   'Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
   '',
-  'Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
+  'Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',

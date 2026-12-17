@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.20.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.20.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -26,7 +26,7 @@
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
-| Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche Serverstimmen für 19 Rollen, Erzähler und Tresen. MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
+| Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche Serverstimmen für 19 Rollen, Erzähler und Tresen. MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
 | Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
@@ -165,6 +165,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.20.1** hat 209 automatisierte Tests bestanden. Beide Wege der Hauptgeschichte sind auf die Ausgabe der Ziele vor der Begegnung und die Wiedergabe beim Eintreffen geprüft. Chromium und WebKit haben mit simulierten Touch-Eingaben das Signal der vom Testserver empfangenen MP3 am Audioausgang des Spiels gemessen. Getestet wurden das Auftragsbuch im Schloss, der Auftrag zu Siva, Wiederholung, Rückblick, Sivas Dialog, der Wechsel zur Westmühle und die Annahme eines Einzelauftrags. Lautsprecher und Geräteeinstellungen eines echten iPads bleiben offen.
+
 - **0.20.0** hat 206 automatisierte Tests bestanden. Beide Wege der 54 Kapitel, erreichbare Ziele, Gegnerbestände, Teamfortschritt, Rätsel, bestehende Abschlüsse, Freifahrt und Wiedereinstieg wurden geprüft. Für die Sprachfunktion sind unter anderem die Rollenzuordnung, der gemeinsame und der private Cache, Fehlerfälle und Stopp abgedeckt.
 - Chromium und WebKit mit simulierten Touch-Eingaben und deaktivierten Systemstimmen haben MP3 aus dem echten Piper-Prozess über Web Audio dekodiert und abgespielt. Beim König waren Original, Wiederholung und Rückblick bytegleich. Die tatsächliche Lautsprecherwiedergabe am iPad steht aus. Der Einstieg mit Kunos Brief, der Fahrplan, die Jagdanzeige und die Karte wurden in WebKit geprüft.
 
@@ -232,6 +234,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.20.1** vom 17. Dezember 2026 vertont die Zielanweisungen aller Kapitel auch unterwegs. Eine ausgeschaltete NPC-Stimme lässt sich im Auftragsbuch aktivieren. Bei Annahme eines Einzelauftrags bleibt das Fenster zum Zuhören geöffnet.
 - **0.20.0** vom 17. Dezember 2026 führt deutsche Serverstimmen und einen MP3-Cache ein, erweitert die Hauptgeschichte von 9 auf 54 Kapitel und ergänzt eine Einladung mit kostenloser Kutschfahrt zum König sowie einen lokalen Lasttest.
 - **0.19.1** vom 17. Dezember 2026 schaltet die Sprachausgabe für neue Browserprofile ein und beachtet gespeicherte Einstellungen. Auch die Hauptgeschichte spricht. „Ins Freie“ verdeckt die Gesprächstaste in Innenräumen nicht mehr.
 - **0.19.0** vom 17. Dezember 2026 vergrößert die Oberfläche auf die 2,25-fache Fläche. Neue Viertel, Geschäfte, Kutschen, Küstenschiffe, Wegweiser und ruhige Landstriche ergänzen die Welt. Tierzähmung übt schon beim Versuch, die Aufnahme bleibt freiwillig. Touchgesten für Spielzoom und Vollbild wurden überarbeitet. Die gespeicherten Oberflächenkarten werden nach Weltkoordinaten übertragen. Die Umstellung der unveränderten Standardgruppen lässt bearbeitete und eigene Spawnpunkte bestehen.

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { narrator, panelSpeech } from '../client/speech.js'
 import { chapters, court, endings, palace } from '../client/crown.js'
-import { chroniclePanel } from '../client/chronicle.js'
+import { chroniclePanel, crownLink } from '../client/chronicle.js'
 import { residents, patrons } from '../client/quests.js'
 import { journal } from '../client/journal.js'
 import { journeys } from '../client/journeys.js'
@@ -91,39 +91,75 @@ test('A specific voice overrides the general voice. Player assignments follow th
     ['A', 'B', 'C', 'B'],
   )
 })
-test('Crown dialogue follows the visible speaker, ignores redraws, supports replays and stays silent away from court', () => {
-  const { render, reading, lines, stops, animations } = audio()
+test('The journal gives the current goal, then the actual court line exactly once in range', () => {
+  const { render, reading, lines, animations } = audio()
   const p = { room: palace, x: 2000, z: 4.7 }
   function show() {
     return render((read) => chroniclePanel(p, 'aldren', empty, read))
   }
-  show()
-  assert.equal(lines.length, 0)
+  assert.match(show(), /Anhören/)
+  assert.equal(lines[0].text, chapters[0].goal)
   p.z = -3
-  const html = show()
-  assert.match(html, /Anhören/)
   for (let i = 0; i < 20; i++) {
     p.z += 0.02
     show()
   }
-  assert.equal(lines.length, 1)
-  assert.equal(lines[0].text, chapters[0].line.slice(1, -1))
-  assert.deepEqual(animations, ['aldren'])
+  assert.deepEqual(
+    lines.map((l) => l.text),
+    [chapters[0].goal, chapters[0].line.slice(1, -1)],
+  )
+  assert.deepEqual(animations, ['chronist', 'aldren'])
   p.crown = { stage: 1 }
   assert.match(show(), /details/)
-  assert.equal(lines.length, 1)
+  assert.equal(lines[2].text, chapters[1].goal)
   reading.replay(0)
-  assert.equal(lines[1].text, lines[0].text)
-  const before = stops()
+  assert.equal(lines[3].text, chapters[1].goal)
+  reading.replay(1)
+  assert.equal(lines[4].text, lines[1].text)
   reading.close()
   reading.replay(0)
-  assert.equal(stops(), before + 1)
-  assert.equal(lines.length, 2)
+  assert.equal(lines.length, 5)
   Object.assign(p, { x: 1994, z: 0 })
   show()
-  assert.deepEqual(animations, ['aldren', 'aldren', 'siva'])
+  assert.equal(animations.at(-1), 'siva')
+  assert.equal(lines.at(-1).text, chapters[1].line.slice(1, -1))
 })
-test('All speaking roles and both endings are read, never the buttons, goals or completed chapters', () => {
+test('Opening the quest book gives a single active objective even after rejoining the castle', () => {
+  const { render, lines, reading } = audio()
+  const p = { room: palace, x: 2000, z: -3, crown: { stage: 1 } }
+  for (let i = 0; i < 10; i++)
+    assert.match(
+      render((read) => crownLink(p, read)),
+      /Frage Siva/,
+    )
+  assert.deepEqual(
+    lines.map((l) => l.text),
+    [chapters[1].goal],
+  )
+  reading.close()
+  assert.match(
+    render((read) => chroniclePanel(p, 'aldren', empty, read)),
+    /Anhören/,
+  )
+  assert.equal(lines[1].text, chapters[1].goal)
+  assert.equal(lines.length, 2)
+})
+test('Coach arrival, unfinished hunts and both trail choices have speech without releasing a later scene', () => {
+  for (const [stage, step] of chapters.entries()) {
+    for (const [trail, c] of (step.paths || [step]).entries()) {
+      const { render, lines, animations } = audio()
+      const p = { x: 10, z: 10, royalRide: true, crown: { stage, trail, kills: 0 } }
+      render((read) => chroniclePanel(p, '', empty, read))
+      assert.deepEqual(
+        lines.map((l) => l.text),
+        [c.goal],
+        c.title,
+      )
+      assert.deepEqual(animations, ['chronist'])
+    }
+  }
+})
+test('All speaking roles and both endings are read, never the buttons or completed chapters', () => {
   for (const [stage, c] of chapters.entries()) {
     if (!c.who) continue
     const n = court.find((n) => n.id === c.who)
@@ -184,4 +220,39 @@ test('Every shop greets once per visit, including when rebuilding a timetable ev
     lines.map((l) => l.text),
     Object.values(trades).map((t) => t[1]),
   )
+})
+test('The journal can enable previously muted NPCs without changing the player voice setting', () => {
+  let data = JSON.stringify({ npc: false, own: false, rate: 1.15 })
+  const v = narrator({
+    localStorage: {
+      getItem: () => data,
+      setItem: (_, s) => {
+        data = s
+      },
+    },
+  })
+  const sent = []
+  v.connect(
+    (m) => sent.push(m),
+    () => {},
+  )
+  const panel = panelSpeech(v)
+  const player = { crown: { stage: 1 } }
+  const show = () => {
+    panel.begin()
+    const html = crownLink(player, panel.line)
+    panel.commit()
+    return html
+  }
+  assert.doesNotMatch(show(), /Anhören/)
+  assert.equal(sent.length, 0)
+  v.enableNPC()
+  assert.match(show(), /Anhören/)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].text, chapters[1].goal)
+  panel.close()
+  const saved = JSON.parse(data)
+  assert.equal(saved.npc, true)
+  assert.equal(saved.own, false)
+  assert.equal(saved.rate, 1.15)
 })

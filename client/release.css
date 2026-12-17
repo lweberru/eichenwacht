@@ -545,3 +545,14 @@ body:has(#herald:not([hidden])) #boss-event {
   border: 1px solid #e6ba71a8;
   background: linear-gradient(120deg, #45372a, #1a2429);
 }
+.story-link .goal {
+  display: block;
+  margin-top: 6px;
+  color: #e7d9bf;
+  font:
+    14px/1.45 Inter,
+    sans-serif;
+}
+#panel .story-link + .listen {
+  margin-top: -10px;
+}

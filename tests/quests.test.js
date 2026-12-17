@@ -98,6 +98,7 @@ test('AI is scoped, private, cannot mint items, and offers survive repeated conv
   assert.equal(q.count, 1)
   assert.deepEqual(q.reward, { gold: 25, rune: 1 })
   order('accept', q)
+  assert.deepEqual(messages.at(-1), { conversation: q.npc, accepted: true, update: true })
   order('accept', q)
   assert.equal(p.quests.length, 1)
   g.create('two', 'Boreas')

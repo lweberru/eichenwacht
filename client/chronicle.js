@@ -3,14 +3,20 @@ import { chapters, court, endings, invitation } from './crown.js'
 import { dist } from './world.js'
 import { describe } from './quests.js'
 const heading = '<small>Hauptgeschichte · Die achte Glocke</small>'
-export function crownLink(p) {
-  const i = p.crown?.stage || 0
+// The journal can read an assignment before the player reaches the speaker.
+// Dialogue and the result of a hunt or riddle stay hidden until the encounter.
+export function crownLink(p, read) {
+  const i = p.crown?.stage || 0,
+    c = chapterFor(p)
   return (
     '<button class="story-link" data-go="chronicle">' +
     heading +
     '<strong>' +
-    (chapterFor(p) ? i + 1 + ' / ' + chapters.length + ' · ' + chapterFor(p).title : p.honor) +
-    '</strong></button>'
+    (c ? i + 1 + ' / ' + chapters.length + ' · ' + c.title : p.honor) +
+    '</strong>' +
+    (c && read ? '<span class="goal">' + c.goal + '</span>' : '') +
+    '</button>' +
+    (c && read ? read('chronist', c.goal) : '')
   )
 }
 export function chroniclePanel(p, id, button, read, people = []) {
@@ -35,10 +41,11 @@ export function chroniclePanel(p, id, button, read, people = []) {
   } else {
     const { place, ready: close, progress, tip, coords = '' } = objective(p, people, c)
     const actor = c.who || c.person ? place : null
+    const letter = i === 0 && !p.room?.royal && !p.royalRide
     if (i === 0 && !p.room?.royal) {
       html +=
         '<article class="chapter invitation"><small>Startauftrag · Einladung des Königs</small><h3>Eine Fahrt nach Goldhain</h3>'
-      if (!p.royalRide)
+      if (letter)
         html +=
           '<p>Bote Kuno hat dir einen Brief zugesteckt.</p><blockquote>' +
           invitation +
@@ -63,6 +70,7 @@ export function chroniclePanel(p, id, button, read, people = []) {
       '</p><strong>' +
       coords +
       '</strong>'
+    if (!close && !letter) html += read('chronist', c.goal)
     if (progress) html += '<p>Siege ' + progress + ' · ' + tip + '</p>'
     if (c.hunt)
       html +=

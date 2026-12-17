@@ -104,6 +104,7 @@ export class Quests {
       p.quests.push(q)
       s.offers.delete(n.id)
       this.game.note(p, 'Angenommen · ' + q.title + ' · Sieh im Auftragsbuch nach')
+      return s.send({ conversation: n.id, accepted: true, update: true })
     } else if (m.action === 'turnIn' && active) {
       if (!readyForReward(active, p.bag) || !pay(p, { [active.item]: active.count }))
         return fail('Auftrag oder Lieferung noch unvollständig.')

@@ -52,6 +52,11 @@ export function narrator(host) {
     Array.isArray(options.assignments)
   )
     options.assignments = {}
+  function saveOptions() {
+    try {
+      host.localStorage.setItem(key, JSON.stringify(options))
+    } catch {}
+  }
   let muted = false,
     player = 'own',
     editing = ''
@@ -190,9 +195,7 @@ export function narrator(host) {
           if (el.value) options.assignments[editing] = el.value
           else delete options.assignments[editing]
         } else options[field] = flag ? el.checked : el.value
-        try {
-          host.localStorage.setItem(key, JSON.stringify(options))
-        } catch {}
+        saveOptions()
         refresh()
         if (!flag) sample()
         else {
@@ -206,6 +209,10 @@ export function narrator(host) {
   }
   return {
     enabled,
+    enableNPC() {
+      options.npc = true
+      saveOptions()
+    },
     speak,
     stop,
     controls,

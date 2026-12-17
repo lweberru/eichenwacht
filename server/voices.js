@@ -55,7 +55,10 @@ function register(id, text) {
   if (text) shared.add(pair(id, text))
 }
 register('kuno', invitation)
-for (const c of [...chapters, ...endings].flatMap((c) => c.paths || [c])) register(speakerFor(c), c.line)
+for (const c of [...chapters, ...endings].flatMap((c) => c.paths || [c])) {
+  register(speakerFor(c), c.line)
+  register('chronist', c.goal)
+}
 for (const j of journeys)
   for (const c of j.chapters.flatMap((c) => c.paths || [c])) register(c.npc, c.story)
 for (const v of venues) register(v.id, trades[v.kind][1])

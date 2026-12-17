@@ -52,7 +52,12 @@ test('Public MP3s are shared across sockets and restarts, by voice and normalize
 test('Every trail, shop, court character and narrator has an authorized speaker', async (t) => {
   const { init, open, calls, out } = await fixture(t)
   const service = init()
-  const lines = chapters.flatMap((c) => c.paths || [c]).map((c) => [speakerFor(c), c.line])
+  const lines = chapters
+    .flatMap((c) => c.paths || [c])
+    .flatMap((c) => [
+      [speakerFor(c), c.line],
+      ['chronist', c.goal],
+    ])
   for (const v of venues) lines.push([v.id, trades[v.kind][1]])
   for (const [id, text] of lines) await open(service).read({ clip: 1, id, text })
   const counters = calls.slice(-venues.length)

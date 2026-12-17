@@ -360,9 +360,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   function conversation(m) {
     if (m.update || m.finished) {
       if (page !== 'quests' || dialog?.conversation !== m.conversation) return
+      // The next snapshot switches to the active quest. Leave the text and stop
+      // button in place even when its audio is still loading.
+      if (m.accepted) return
       if (m.finished) return open('')
     }
-    if (page !== 'quests') open('quests')
+    if (page !== 'quests') return open('quests', undefined, m)
     if (dialog?.conversation !== m.conversation) reading.close()
     advanced = null
     dialog = m
@@ -370,13 +373,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main.scrollTop = 0
     render()
   }
-  function open(k, shopID) {
+  function open(k, shopID, incoming = null) {
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
       k = 'venue'
       shopID = state.me.room.venue
     }
     if (k === 'map' && state?.me.room) k = state.me.room.royal ? 'chronicle' : 'home'
-    dialog = null
+    dialog = incoming
     if (!state) return
     advanced = null
     reading.close()
@@ -435,6 +438,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (!op) return
+    if (op === 'enableNarration') {
+      sound.mute(false)
+      speech.enableNPC()
+      signature = ''
+      render()
+      return
+    }
     if (op === 'readLine') return reading.replay(+item)
     if (op === 'stopReading') return speech.stop()
     if (op === 'exploreRoom') return open('')
@@ -680,7 +690,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'quests')
       html =
-        (dialog ? '' : crownLink(p) + '<h3>Nebenaufträge</h3>') +
+        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + '<h3>Nebenaufträge</h3>') +
         journal(state, dialog, art, stories, reading.line, advanced)
     if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
@@ -1103,6 +1113,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
+    if (['chronicle', 'quests'].includes(page) && !speech.enabled('npc')) {
+      html =
+        '<button data-op="enableNarration">' +
+        (sound.enabled ? 'NPC-Stimmen einschalten' : 'Spielton und NPC-Stimmen einschalten') +
+        '</button>' +
+        html
+    }
     main.innerHTML = html
     reading.commit()
     if (page === 'wardrobe') preview(main, p.outfit)
