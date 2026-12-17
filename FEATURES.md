@@ -34,7 +34,7 @@
 | Aufträge | Mira, Jorik, Nele, Ida und Brann bewegen sich in fünf Städten. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
-| HTTPS | Nginx mit HTTPS und WSS für die öffentliche IP, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
+| HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
 | STACKIT | OpenTofu verwaltet VM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
 | Speicherung | Automatisches Speichern alle fünf Sekunden, Speicherung beim Serverstopp, manuelle Sicherung und Übernahme früherer Spielstände | Datenordner |
 
@@ -43,7 +43,7 @@
 | Bereich | Grenze |
 | --- | --- |
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
-| Internetbetrieb | Der öffentliche Zugang nutzt eine IP-Adresse. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
+| Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die Karte zeigt die Räume sofort. |
@@ -86,6 +86,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.7.0 · Betrieb** ergänzt optionale Domains und ein separates Zertifikat für den DNS-Namen.
 - **0.7.0** ergänzt Tabletsteuerung, ein bebildertes Bestiarium und 16 neue Arten.
 - **0.6.0** ergänzt zufällige Weltereignisse mit wandernden Gegnern und Sammelzielen, sichtbare Waffen, Bogenkampf per Klick und Bauplatzvorschau.
 - **0.5.0** führt Schwimmen als 41. Fertigkeit, zwei verzweigte Auftragsreihen und den automatisierten HTTPS-Betrieb ein.

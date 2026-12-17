@@ -5,7 +5,7 @@ for i in {1..36}; do
   sleep 4
 done
 "${remote[@]}" 'sudo -n install -m 755 /dev/stdin /usr/local/sbin/eichenwacht-web' < web.sh
-"${remote[@]}" sudo -n bash -se -- "$GAME_IP" <<'REMOTE'
+"${remote[@]}" sudo -n bash -se -- "$GAME_IP" "${GAME_DOMAIN:-none}" <<'REMOTE'
 set -euo pipefail
 cloud-init status --wait
 export DEBIAN_FRONTEND=noninteractive
@@ -21,6 +21,15 @@ if [[ -L /etc/nginx/sites-enabled/default ]]; then unlink /etc/nginx/sites-enabl
 /opt/certbot/bin/certbot certonly --non-interactive --agree-tos --register-unsafely-without-email \
   --preferred-profile shortlived --webroot -w /var/www/eichenwacht-acme --cert-name eichenwacht \
   --keep-until-expiring --ip-address "$1"
+# Switch the HTTP redirect only after the new certificate has been issued.
+if [[ $2 != none ]]; then
+  /opt/certbot/bin/certbot certonly --non-interactive --agree-tos --register-unsafely-without-email \
+    --webroot -w /var/www/eichenwacht-acme --cert-name eichenwacht-domain \
+    --keep-until-expiring -d "$2"
+  echo "$2" >/etc/eichenwacht/web-domain
+else
+  : >/etc/eichenwacht/web-domain
+fi
 /usr/local/sbin/eichenwacht-web bootstrap
 cat >/etc/systemd/system/eichenwacht-cert.service <<'UNIT'
 [Unit]
@@ -28,7 +37,7 @@ Description=Renew Eichenwacht TLS certificate
 After=network-online.target nginx.service
 [Service]
 Type=oneshot
-ExecStart=/opt/certbot/bin/certbot renew --cert-name eichenwacht --quiet --deploy-hook "systemctl reload nginx"
+ExecStart=/opt/certbot/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"
 UNIT
 cat >/etc/systemd/system/eichenwacht-cert.timer <<'UNIT'
 [Unit]

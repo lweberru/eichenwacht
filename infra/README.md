@@ -55,6 +55,8 @@ Der erste SSH-Kontakt speichert den Hostschlüssel lokal. Vergleiche den Fingera
 
 ## HTTPS und Zertifikat
 
+Optional kannst du einen DNS-Namen verwenden. Setze zuerst den A-Eintrag auf die Ausgabe von `./run output -raw ip`. Sobald der Name aufgelöst wird, trage in der privaten `site.auto.tfvars` eine Zeile wie `game_domain = "spiel.example.org"` ein. Prüfe `./run plan` und übernimm die Änderung mit `./run apply`. Certbot holt ein eigenes Zertifikat für den Namen. Danach verweisen beide HTTP-Ports auf diesen Namen. Die HTTPS-Verbindung bleibt auf der angeforderten Domain, ebenso der WebSocket. Der direkte IP-Zugang über HTTPS behält sein eigenes Zertifikat. Ohne `game_domain` bleibt die IP das Ziel.
+
 Öffne die Adresse aus `./run output -raw game_url`. Nginx nimmt HTTPS und WSS auf TCP 443 an und leitet das Spiel an `127.0.0.1:8081` weiter. Nur dieser lokale Proxy darf mit `TRUST_LOCAL_PROXY=1` die Clientadresse für die Anmeldebegrenzung übergeben. Port 80 dient der HTTP-01-Prüfung. Sonstige HTTP-Aufrufe auf 80 und 8080 führen mit Status 308 zur festen HTTPS-Adresse. SSH auf 22 bleibt auf die angegebene Verwaltungsadresse beschränkt.
 
 OpenTofu führt `tls.sh` aus. Dieses installiert Nginx und Certbot 5.12.0, registriert einen ACME-Zugang ohne E-Mail unter Zustimmung zu den Nutzungsbedingungen und beantragt ein [kurzlebiges IP-Zertifikat von Let’s Encrypt](https://letsencrypt.org/2026/03/11/shorter-certs-certbot). Die öffentliche IP muss direkt erreichbar sein. Eine eigene Domain ist dafür nicht erforderlich. Der Zertifikatsschlüssel bleibt auf der VM.
