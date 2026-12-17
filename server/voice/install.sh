@@ -3,7 +3,8 @@
 set -euo pipefail
 umask 022
 cd "$(dirname "$0")"
-version=$(sha256sum requirements.txt install.sh | sha256sum | cut -c1-16)
+scripts=$PWD
+version=$(sha256sum requirements.txt install.sh prepare.py | sha256sum | cut -c1-16)
 home=/opt/eichenwacht/voice-$version
 if [[ ! -f $home/.ready ]]; then
   (
@@ -22,7 +23,9 @@ if [[ ! -f $home/.ready ]]; then
 69cd1d2aa5a35839a518966fcc4924b5f93e5f8c948ed0752b1a616ad53f65bf  de_DE-mls-medium.onnx
 b0af1c89ddfdc72d32e015729b0e89b99eec13c2c8caa1db7488d98e9e570b40  de_DE-mls-medium.onnx.json
 HASH
+    bin/python -B "$scripts/prepare.py"
     touch .ready
   ) >&2
 fi
+"$home/bin/python" -B "$scripts/check.py" "$home" >&2
 printf '%s\n' "$home"

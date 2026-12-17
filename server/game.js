@@ -66,6 +66,8 @@ import {
   rank,
   weapons,
   strokes,
+  strokeCost,
+  sprintCost,
   yieldAmount,
 } from '../client/progression.js'
 import { ability } from './abilities.js'
@@ -887,8 +889,8 @@ export class Game {
       if (key === 6) {
         if (!fish(this, s)) return
       } else {
-        const energy = 2
-        if (p.sp < energy) return err('Zu wenig Ausdauer.')
+        const energy = strokeCost[item]
+        if (p.sp < energy) return err('Du brauchst ' + energy + ' Ausdauer je Hieb.')
         const o = nearest(
           localObjects(p, 6).filter((o) => o.type === (key === 4 ? 'tree' : 'rock') && avail(o)),
           2.45,
@@ -903,6 +905,7 @@ export class Game {
         const done = (s.work?.id === o.id && s.work.until > now ? s.work.done : 0) + 1
         p.sp -= energy
         s.next = now + 800
+        s.exertedUntil = s.next
         this.event(p, item, o, undefined, {
           weapon: item === 'wood' ? 'axe' : 'pick',
           slot: 2,
@@ -1228,17 +1231,15 @@ export class Game {
       record(this, p, 'visit')
       this.quests.explore(p)
       const max = maxima(p)
+      // A swing consumes its full recovery interval, including the final hit.
+      // Running or swimming while working still costs stamina.
+      const rest = Math.min(dt, Math.max(0, (now - (s.exertedUntil || 0)) / 1000))
       const change =
         distanceInWater > 0
           ? -distanceInWater * (1.6 - 0.009 * rank(p, 'swim'))
-          : dt *
-            (sprint
-              ? p.mount
-                ? -9 + rank(p, 'ride') * 0.04
-                : -12
-              : inWater
-                ? 3
-                : 6 + rank(p, 'focus') / 18)
+          : sprint
+            ? -dt * sprintCost(p)
+            : rest * (inWater ? 3 : 6 + rank(p, 'focus') / 18)
       p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
       p.mp = Math.min(max.mp, p.mp + dt * (2.7 + rank(p, 'meditation') * 0.018))
       if (p.renewal > now) p.hp = Math.min(max.hp, p.hp + dt * 2)

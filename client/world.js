@@ -7,7 +7,7 @@ import { buildDepths } from './labyrinth.js'
 import { floors, depths, depthAt, floorAt, species } from './depths.js'
 import { registerMagic, flowerAt, herbs } from './arcana.js'
 import { addEquipment } from './equipment.js'
-import { catalog, rank } from './progression.js'
+import { catalog, rank, strokeCost } from './progression.js'
 import {
   SIZE,
   outside,
@@ -117,8 +117,8 @@ export const hints = [
   'Nahkampf im Umkreis von 2,8 m',
   'Fernkampf bis 10 m · 12 Mana · 1 Glutharz',
   'Heilt 28 Leben · 16 Mana · 1 Sternkraut',
-  'Am Baum · 2 Ausdauer je Hieb',
-  'Am Felsen · 2 Ausdauer je Hieb',
+  'Am Baum · ' + strokeCost.wood + ' Ausdauer je Hieb',
+  'Am Felsen · ' + strokeCost.ore + ' Ausdauer je Hieb',
   'Am Ufer auswerfen · 5 Ausdauer · Beim Biss erneut drücken',
   'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter Heim & Tiere',
   'Stellt 45 Leben wieder her',

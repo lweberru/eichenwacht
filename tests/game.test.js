@@ -261,6 +261,8 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
   act(a, 7, fox.id)
   op(a, { op: 'adopt', item: g.snapshot(a).animal.token })
   skill('vet')
+  // This fixture advances the clock between actions without ticking regeneration.
+  p.sp = maxima(p).sp
   const wolf = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
   Object.assign(p, { x: 1, z: -25 })

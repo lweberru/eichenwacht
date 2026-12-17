@@ -14,7 +14,7 @@ import { odds } from './taming.js'
 import { lines, journey } from './routes.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
 import { species, sight } from './depths.js'
-import { weapons, strokes, rank, herbChance } from './progression.js'
+import { weapons, strokes, strokeCost, rank, herbChance } from './progression.js'
 import { interactionIcon, primaryButton } from './strikepad.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
 import { fishing, swimming } from './land.js'
@@ -1024,12 +1024,16 @@ function updateAction(arr) {
     }
     if (!o.burning && (o.type === 'rock' || o.type === 'tree')) {
       caption = o.type === 'tree' ? 'Fällen' : 'Abbauen'
+      const item = o.type === 'rock' ? 'ore' : 'wood'
       const step = work?.id === o.id ? work : null
       msg +=
         ' · ' +
         (step?.done || 0) +
         '/' +
-        (step?.required || strokes(rank(state.me, o.type === 'rock' ? 'ore' : 'wood')))
+        (step?.required || strokes(rank(state.me, item))) +
+        ' · ' +
+        strokeCost[item] +
+        ' Ausdauer je Hieb'
     }
   }
   const hostile =

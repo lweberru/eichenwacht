@@ -2,33 +2,101 @@
 import base64
 import json
 import os
+from pathlib import Path
 import sys
+
 import lameenc
+import numpy as np
 import onnxruntime as ort
-from piper import PiperVoice, SynthesisConfig
+from piper import PiperVoice
 from piper.config import PiperConfig
 
 os.nice(8)
-model = os.path.join(sys.argv[1], "de_DE-mls-medium.onnx")
+home = Path(sys.argv[1])
 opt = ort.SessionOptions()
 opt.intra_op_num_threads = opt.inter_op_num_threads = 1
-with open(model + ".json", encoding="utf-8") as f:
+with (home / "de_DE-mls-medium.onnx.json").open(encoding="utf-8") as f:
     config = PiperConfig.from_dict(json.load(f))
 voice = PiperVoice(config=config, session=ort.InferenceSession(
-    model, sess_options=opt, providers=["CPUExecutionProvider"]))
+    str(home / "speech.onnx"), sess_options=opt, providers=["CPUExecutionProvider"]))
+
+# German MLS can turn a short utterance into unrelated sounds. Give its text
+# encoder a fluent lead-in, with zero duration for every token before the space.
+context = voice.phonemize(
+    "Auf dem Weg in die Stadt sah ich viele Menschen, die sich dort versammelt hatten."
+)[0]
+# phonemes_to_ids includes BOS and trailing EOS. The joint input has only one EOS.
+context_ids = len(voice.phonemes_to_ids(context)) - 1
+
+
+def sentences(text):
+    # Brackets in chat are literal text, never Piper raw phoneme instructions.
+    for phrase in voice.phonemize(text.replace("[", " ").replace("]", " ")):
+        if not any(p.isalpha() for p in phrase):
+            continue
+        # Bound attention cost for long, unpunctuated replies. Prefer clause breaks.
+        while len(phrase) > 200:
+            cuts = [i for i in range(90, 181) if phrase[i] == " "]
+            if not cuts:
+                break
+            cut = max(cuts, key=lambda i: (phrase[i-1] in ",:;", i))
+            yield phrase[:cut]
+            phrase = phrase[cut+1:]
+        yield phrase
+
+
+def render(speaker, phrase):
+    short = len(phrase) < 75
+    ids = voice.phonemes_to_ids(context + [" "] + phrase if short else phrase)
+    spoken = np.ones((1, 1, len(ids)), dtype=np.float32)
+    if short:
+        spoken[:, :, :context_ids] = 0
+
+    # Lower timing noise, with a little more time for the faster voices.
+    length = 1.26 if speaker in (5, 12, 17, 34, 39) else 1.17
+    signal, frames = voice.session.run(None, {
+        "input": np.array([ids], dtype=np.int64),
+        "input_lengths": np.array([len(ids)], dtype=np.int64),
+        "scales": np.array([0.38, length, 0.27], dtype=np.float32),
+        "sid": np.array([speaker], dtype=np.int64),
+        "spoken": spoken,
+    })
+    if short and frames[:, :, :context_ids].any():
+        raise ValueError("Unexpected audio for muted context")
+    return signal.reshape(-1)
+
+
+def pcm(signal):
+    # Normalize voiced audio, keeping headroom for MP3 transients. Fade only the
+    # outer few milliseconds so adjacent sentences do not click.
+    peak = float(np.max(np.abs(signal)))
+    if not np.isfinite(peak) or peak < 1e-8:
+        raise ValueError("Empty speech")
+    active = signal[np.abs(signal) > peak * 0.02]
+    rms = float(np.sqrt(np.mean(active * active)))
+    signal = signal * min(0.19 / rms, 1.25 / peak)
+    signal = 0.94 * np.tanh(signal)
+    n = min(config.sample_rate // 250, len(signal) // 2)
+    if n:
+        fade = np.linspace(0, 1, n)
+        signal[:n] *= fade
+        signal[-n:] *= fade[::-1]
+    return (signal * 32767).astype(np.int16).tobytes()
 
 
 def speak(speaker, text):
     encoder = lameenc.Encoder()
-    encoder.set_bit_rate(64)
+    encoder.set_bit_rate(80)
     encoder.set_in_sample_rate(config.sample_rate)
     encoder.set_channels(1)
-    encoder.set_quality(4)
-    settings = SynthesisConfig(speaker_id=speaker, noise_scale=0.36, noise_w_scale=0.35)
+    encoder.set_quality(3)
     result = bytearray()
-    for chunk in voice.synthesize(text, syn_config=settings):
-        result.extend(encoder.encode(chunk.audio_int16_bytes))
-        result.extend(encoder.encode(bytes(7600)))
+    for i, phrase in enumerate(sentences(text)):
+        if i:
+            result.extend(encoder.encode(bytes(2 * int(config.sample_rate * 0.145))))
+        result.extend(encoder.encode(pcm(render(speaker, phrase))))
+    if not result:
+        raise ValueError("No speech")
     result.extend(encoder.flush())
     return result
 

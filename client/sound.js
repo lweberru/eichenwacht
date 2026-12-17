@@ -45,6 +45,7 @@ export function soundscape(host = window) {
   const { document } = host
   let ctx,
     noise,
+    speaking,
     bus = {},
     next = 0,
     tick = 0,
@@ -191,10 +192,18 @@ export function soundscape(host = window) {
       next += tempo
     }
   }
+  function mixLevels() {
+    if (!ctx || ctx.state === 'closed') return
+    for (const k in levels) {
+      // Keep warning sounds audible and leave saved sliders untouched.
+      const factor = speaking && k !== 'effect' ? 0.38 : 1
+      const value = enabled && !document.hidden ? levels[k] * factor : 0
+      bus[k].gain.setTargetAtTime(value, ctx.currentTime, speaking ? 0.04 : 0.1)
+    }
+  }
   function update() {
     if (ctx && ctx.state !== 'closed') {
-      for (const k in levels)
-        bus[k].gain.setTargetAtTime(enabled && !document.hidden ? levels[k] : 0, ctx.currentTime, 0.07)
+      mixLevels()
       if (ctx.state === 'running') failed = false
       score()
     }
@@ -207,6 +216,7 @@ export function soundscape(host = window) {
       if (ctx.state !== 'closed') ctx.close().catch(() => {})
       ctx = null
     }
+    speaking = null
     bus = {}
     lastVoice = -1
   }
@@ -481,16 +491,23 @@ export function soundscape(host = window) {
       source.buffer = data
       source.playbackRate.value = Math.max(0.7, Math.min(1.4, rate || 1))
       source.connect(output.destination)
-      await new Promise((resolve) => {
-        const cancel = () => source.stop()
-        source.onended = () => {
-          signal.removeEventListener('abort', cancel)
-          source.disconnect()
-          resolve()
+      speaking = source
+      mixLevels()
+      const cancel = () => source.stop()
+      try {
+        await new Promise((resolve) => {
+          source.onended = resolve
+          signal.addEventListener('abort', cancel, { once: true })
+          source.start()
+        })
+      } finally {
+        signal.removeEventListener('abort', cancel)
+        source.disconnect()
+        if (speaking === source) {
+          speaking = null
+          mixLevels()
         }
-        signal.addEventListener('abort', cancel, { once: true })
-        source.start()
-      })
+      }
     },
     follow,
     signal,

@@ -49,10 +49,29 @@ function player(saved = {}) {
       sampleRate = 8000
       resumed = 0
       notes = 0
-      createGain = node
+      gains = []
+      createGain() {
+        const g = node()
+        this.gains.push(g)
+        return g
+      }
       createDynamicsCompressor = node
       createDelay = node
-      createBufferSource = node
+      async decodeAudioData(bytes) {
+        return bytes
+      }
+      createBufferSource() {
+        const source = {
+          ...node(),
+          playbackRate: param(),
+          disconnect() {},
+          stop() {
+            this.onended?.()
+          },
+        }
+        this.lastSource = source
+        return source
+      }
       createBiquadFilter = node
       createOscillator() {
         this.notes++
@@ -141,4 +160,26 @@ test('Missing preferences, invalid values and deliberately silent channels stay 
   audio.reset()
   assert.equal(prefs['ew-level-world'], '0.48')
   assert.deepEqual(player(prefs).audio.levels, { music: 0.43, world: 0.48, effect: 0.62 })
+})
+
+test('Dialogues lower music and weather, then restore current settings after playback or stop', async () => {
+  const { audio, contexts } = player()
+  audio.start()
+  const ctx = contexts[0]
+  const [music, world, effect] = ctx.gains.map((g) => g.gain)
+  for (const stop of [false, true]) {
+    const control = new AbortController()
+    const playing = audio.playSpeech(new ArrayBuffer(16), 1, control.signal)
+    await Promise.resolve()
+    assert.ok(music.value < audio.levels.music / 2)
+    assert.ok(world.value < audio.levels.world / 2)
+    assert.equal(effect.value, audio.levels.effect)
+    audio.volume('music', stop ? 0.7 : 0.25)
+    assert.ok(music.value < audio.levels.music / 2)
+    if (stop) control.abort()
+    else ctx.lastSource.onended()
+    await playing
+    assert.equal(music.value, audio.levels.music)
+    assert.equal(world.value, audio.levels.world)
+  }
 })

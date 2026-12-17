@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { createInterface } from 'node:readline'
@@ -13,9 +14,9 @@ import { lore } from './lore.js'
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
 const roles = {
   aldren: 7,
-  siva: 31,
+  siva: 19,
   ruen: 13,
-  mira: 15,
+  mira: 28,
   jorik: 6,
   nele: 10,
   ida: 26,
@@ -34,6 +35,12 @@ const roles = {
   chronist: 22,
 }
 const digest = (value) => createHash('sha256').update(value).digest('hex')
+// A new voice pipeline must never replay recordings made by an older one.
+const revision = digest(
+  ['worker.py', 'prepare.py', 'requirements.txt', 'install.sh']
+    .map((file) => digest(readFileSync(new URL('./voice/' + file, import.meta.url))))
+    .join(''),
+)
 const seed = (id) => parseInt(digest(id).slice(0, 6), 16)
 // Stable counter voices even when the map generator renumbers unrelated objects.
 const assigned = new Set()
@@ -137,7 +144,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
     }
   }
   async function render(speaker, text, cache) {
-    const key = digest(JSON.stringify(['mls-de-890beba-v1', speaker, text]))
+    const key = digest(JSON.stringify([revision, speaker, text]))
     if (cache?.has(key)) return cache.get(key)
     const file = !cache && path.join(dir, key + '.mp3')
     if (!cache) {

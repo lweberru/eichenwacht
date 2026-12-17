@@ -62,7 +62,7 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 
 ## Steuerung
 
-Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschalt ⇧** gedrückt. Das erhöht die Geschwindigkeit zu Fuß um 56 %, im Sattel um 32 %, bis die Ausdauer knapp wird. Im Wasser zählt die Fertigkeit Schwimmen.
+Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschalt ⇧** gedrückt. Das erhöht die Geschwindigkeit zu Fuß um 56 %, im Sattel um 32 %, bis die Ausdauer knapp wird. Zu Fuß kostet der Sprint 9 Ausdauer je Sekunde, im Sattel je nach Reitkunst 7,5 bis 3,5. Mit 100 Ausdauer sprintest du rund 11 Sekunden am Stück zu Fuß. Im Wasser zählt die Fertigkeit Schwimmen.
 
 | Eingabe | Aktion |
 | --- | --- |
@@ -136,11 +136,13 @@ Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz
 
 **Rohstoffe in Reichweite.** Ein heller Kreis markiert das gewählte Vorkommen. Auf der großen Taste steht **Fällen**, **Abbauen**, **Prüfen** oder am freien Ufer **Auswerfen**. Ein zuvor anvisiertes Monster blockiert diese Aktionen außerhalb des Kampfes nicht. Begonnene Arbeit behält Vorrang vor zufällig vorbeilaufenden Tieren.
 
-**Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner gehen auch **4** für Holz, **5** für Erz oder **E**. Jede Bewegung kostet 2 Ausdauer und dauert rund 0,8 Sekunden. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
+**Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner gehen auch **4** für Holz, **5** für Erz oder **E**. Ein Axthieb kostet 6 Ausdauer, ein Schlag mit der Spitzhacke 7. Während der 0,8 Sekunden pro Schlag pausiert die Erholung. Bei Erschöpfung kannst du direkt am Vorkommen verschnaufen. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
 
 | Fertigkeitsrang | 0–24 | 25–49 | 50–74 | 75–100 |
 | --- | --- | --- | --- | --- |
 | Hiebe je Baum oder Ader | 5 | 4 | 3 | 2 |
+| Ausdauer je Baum | 30 | 24 | 18 | 12 |
+| Ausdauer je Ader | 35 | 28 | 21 | 14 |
 
 Der letzte Hieb bringt Material, die Zauberzutat und Übung. Du beginnst mit vier Holz oder drei Erz. Alle 20 Ränge kommt ein Stück hinzu. Die Chance auf ein bis drei weitere Stücke steigt auf bis zu 80 % bei Rang 100. Wenn mehrere an einem Vorkommen arbeiten, erhält die erste Figur mit einer vollständigen Serie den Ertrag.
 
@@ -240,6 +242,8 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 - **König Aldren noch einmal hören.** Öffne **Aufträge → Die achte Glocke**. Klappe unten das abgeschlossene Kapitel **Der versiegelte Brief** auf und tippe auf **Anhören**. Stehst du vor Aldren und hast den Treueschwur noch vor dir, hörst du seine Rede direkt im aktuellen Kapitel.
 - **Gespräche.** Du hörst die Begrüßungen, die neuen Antworten im freien Gespräch, die Szenen der Hauptgeschichte, Auftragsdialoge und die Begrüßung am Tresen. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Vorherige Nachrichten kannst du über das Lautsprechersymbol hören. **Stopp** oder Schließen des Gesprächs beendet die Wiedergabe.
 - **Stimmen anhören.** Wähle unter **Figur** etwa König Aldren oder Siva aus. Mit **Anhören** wiederholst du die Probe. **Tempo für alle** passt die Geschwindigkeit bei dir an. Auf dem Spielserver haben die 19 benannten Figuren je eine eigene feste deutsche Stimme. Auch der Erzähler, die eigene Figur und die Tresen verwenden Serverstimmen.
+
+Während einer Serverstimme werden Musik, Wind und Wetter leiser. Nach dem letzten Wort oder bei **Stopp** kehren sie zur eingestellten Lautstärke zurück. Kurze Grüße erhalten bei der Berechnung zusätzlichen Sprachkontext, der selbst stumm bleibt. Die Stimmen von Mira und Siva wurden neu besetzt.
 
 Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_PARTY.md) und liefert MP3 über die angemeldete Spielverbindung. Die erste Wiedergabe kann einige Sekunden dauern. Öffentliche Sätze liegen nach der ersten Erzeugung im gemeinsamen Cache. Persönliche Texte und individuelle KI-Antworten bleiben als Ton nur im Arbeitsspeicher der Sitzung. Die [Erinnerung an das Gespräch](#was-eine-person-behält) wird getrennt davon als Text gespeichert. Für die Sprachausgabe geht kein Text an einen externen Sprachdienst.
 

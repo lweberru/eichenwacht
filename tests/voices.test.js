@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { createVoices } from '../server/voices.js'
@@ -153,4 +154,18 @@ test('Server mode without device TTS respects order, cancellation and late clips
   assert.equal(played.length, 2)
   v.connect()
   assert.ok(!v.enabled('npc'))
+})
+
+test('Old recordings remain isolated after a change to the MLS voice pipeline', async (t) => {
+  const { dir, calls, out, open } = await fixture(t)
+  const legacy = createHash('sha256')
+    .update(JSON.stringify(['mls-de-890beba-v1', 7, sample]))
+    .digest('hex')
+  await writeFile(path.join(dir, legacy + '.mp3'), 'unintelligible')
+  const request = { id: 'aldren', text: sample, clip: 1 }
+  await open().read(request)
+  await open().read(request)
+  assert.equal(calls.length, 1)
+  assert.equal(out[0].bytes, out[1].bytes)
+  assert.notEqual(Buffer.from(out[0].bytes, 'base64').toString(), 'unintelligible')
 })

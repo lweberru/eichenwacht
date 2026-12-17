@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { nearbyAction } from '../client/quests.js'
-import { pier } from '../client/land.js'
-import { herbChance } from '../client/progression.js'
+import { pier, swimming } from '../client/land.js'
+import { herbChance, sprintCost } from '../client/progression.js'
 import { objects } from '../client/world.js'
 import { strokes, yieldAmount } from '../client/progression.js'
 import { interactionIcon, primaryButton } from '../client/strikepad.js'
@@ -60,7 +60,7 @@ test('Resource thresholds, extra yield and fishing have bounded, predictable cos
       a.p.skills[item] = rank
       for (let i = 1; i <= n; i++) {
         send(a, { op: 'act', key: i % 2 ? key : 0, id: o.id })
-        assert.equal(a.p.sp, 100 - i * 2)
+        assert.equal(a.p.sp, 100 - i * (item === 'wood' ? 6 : 7))
         if (i < n) {
           assert.equal(g.snapshot(a).work.done, i)
           assert.equal(a.p.bag[item], undefined)
@@ -309,5 +309,55 @@ test('Herbalism distinguishes lookalikes. One patch yields one attempt, only goo
     assert.equal(p.bag.herb, before + amount)
     assert.equal(p.quests[0].done, amount)
     if (!level) assert.equal(p.practice.herb, 1)
+  }
+})
+
+test('Full-speed work pauses regeneration through the last swing and a rejected swing costs nothing', () => {
+  for (const [type, key, cost] of [
+    ['tree', 4, 6],
+    ['rock', 5, 7],
+  ]) {
+    const { g, a, send } = world()
+    const o = objects.find((o) => o.type === type)
+    Object.assign(a.p, { x: o.x + 1, z: o.z, sp: 5 * cost })
+    const hit = () => send(a, { op: 'act', key, id: o.id }, 0)
+    const advance = (ticks) => {
+      for (let i = 0; i < ticks; i++) g.tick(0.05, g.now + 50)
+    }
+    for (let i = 1; i <= 5; i++) {
+      hit()
+      advance(16)
+      assert.equal(a.p.sp, (5 - i) * cost)
+    }
+    assert.ok(g.spent[o.id] > g.now)
+    const other = objects.find(
+      (v) => v.type === type && v.id !== o.id && !swimming({ x: v.x + 1, z: v.z }),
+    )
+    Object.assign(a.p, { x: other.x + 1, z: other.z })
+    send(a, { op: 'act', key, id: other.id }, 0)
+    assert.equal(a.p.sp, 0)
+    assert.ok(!a.work)
+    advance(20)
+    assert.ok(Math.abs(a.p.sp - 6) < 1e-6)
+  }
+})
+test('Sprint costs scale by mount and riding skill, and a swing does not grant free running', () => {
+  const { g, a, send } = world()
+  const run = () => send(a, { op: 'move', dx: 1, dz: 0, run: true }, 0)
+  const advance = () => {
+    for (let i = 0; i < 10; i++) g.tick(0.05, g.now + 50)
+  }
+  const o = objects.find((o) => o.type === 'tree')
+  Object.assign(a.p, { x: o.x + 1, z: o.z })
+  send(a, { op: 'act', key: 4, id: o.id }, 0)
+  run()
+  advance()
+  assert.ok(Math.abs(a.p.sp - 89.5) < 1e-6)
+  for (const [rank, cost] of [
+    [0, 7.5],
+    [100, 3.5],
+  ]) {
+    a.p.skills.ride = rank
+    assert.equal(sprintCost({ ...a.p, mount: 'pinto' }), cost)
   }
 })
