@@ -44,7 +44,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Mit zwei Fingern auf der Spielfläche zoomst du. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
-Die acht Aktionen unten sind Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+Die acht Aktionen unten sind Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
 ![Steuerung auf dem Tablet im Querformat](docs/Tablet.jpg)
 
@@ -86,7 +86,7 @@ Alle vier geschwommenen Meter trainierst du **Schwimmen** unter **K → Wildnis 
 
 In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
 
-- Gehe nahe heran und drücke **E**, tippe auf **Sprechen** oder öffne den Marktstand. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
+- Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
 - Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
 - Die 15 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
 - Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.

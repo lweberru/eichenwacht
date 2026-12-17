@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { conversationModel } from '../server/dialogue.js'
 import { history, lore } from '../server/lore.js'
-import { residents, patrons, traders } from '../client/quests.js'
+import { residents, patrons, traders, nearbyAction } from '../client/quests.js'
 import { towns, weatherNames, dist, clear, nearby } from '../client/world.js'
 import { hero } from '../client/models.js'
 
@@ -201,4 +201,14 @@ test('Parallel, late and abandoned replies cannot cross sessions, restore a dele
     assert.doesNotMatch(JSON.stringify(out), /Schön/)
     if (mode === 'walk') assert.match(out.at(-1).error, /Hörweite/)
   }
+})
+
+test('The action stays on the resident when a fox wanders closer, unless the fox is explicitly targeted', () => {
+  const tilda = { ...patrons.find((n) => n.id === 'tilda'), type: 'npc' }
+  const player = { x: tilda.x, z: tilda.z + 1 }
+  const fox = { ...player, id: 'fox-1', type: 'fox' }
+  assert.equal(nearbyAction([fox, tilda], player, null), tilda)
+  assert.equal(nearbyAction([tilda, fox], player, fox.id), fox)
+  assert.equal(nearbyAction([fox, traders[0].market], player, null), traders[0].market)
+  assert.equal(nearbyAction([], player, null), undefined)
 })

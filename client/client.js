@@ -1,7 +1,7 @@
 import { touchControls } from './touch.js'
 import { species } from './depths.js'
 import { weapons } from './progression.js'
-import { traders, readyForReward } from './quests.js'
+import { traders, readyForReward, nearbyAction } from './quests.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
@@ -577,24 +577,27 @@ function overlays(arr, now) {
       e.remove()
       labels.delete(k)
     }
-  interactable = arr
-    .filter((o) => verbs[o.type] && dist(o, player) < (o.r || 0) + 2.35)
-    .sort(
-      (a, b) => (a.id === focus ? -10 : dist(a, player)) - (b.id === focus ? -10 : dist(b, player)),
-    )[0]
+  interactable = nearbyAction(
+    arr.filter((o) => verbs[o.type] && dist(o, player) < (o.r || 0) + 2.35),
+    player,
+    focus,
+  )
   const msg =
-    interactable?.type === 'house' && interactable.owner !== player.id
-      ? 'Hausladen'
-      : interactable
-        ? interactable.type === 'loot' && interactable.eventId
-          ? 'Sternensplitter bergen'
-          : interactable.title || verbs[interactable.type]
-        : fishing(player)
-          ? 'Angeln'
-          : ''
+    interactable?.type === 'npc'
+      ? 'Mit ' + interactable.name + ' sprechen'
+      : interactable?.type === 'house' && interactable.owner !== player.id
+        ? 'Hausladen'
+        : interactable
+          ? interactable.type === 'loot' && interactable.eventId
+            ? 'Sternensplitter bergen'
+            : interactable.title || verbs[interactable.type]
+          : fishing(player)
+            ? 'Angeln'
+            : ''
   if ($('#use').dataset.msg !== msg) {
     $('#use').dataset.msg = msg
-    $('#use').innerHTML = msg ? '<button><kbd>E</kbd>' + msg + '</button>' : ''
+    $('#use').innerHTML = msg ? '<button><kbd>E</kbd></button>' : ''
+    if (msg) $('#use button').append(msg)
   }
 }
 // Keep input responsive independently of GPU frame time.

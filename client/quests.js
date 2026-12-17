@@ -36,6 +36,11 @@ export const traders = [
 ].map(([id, name, job], i) => ({ id, name, job, city: towns[i].name, market: markets[i] }))
 export const residents = [...patrons, ...traders]
 
+// An animal wandering past the square must not change the action under a finger.
+export function nearbyAction(inReach, player, focus) {
+  const priority = (o) => (o.id === focus ? 0 : o.type === 'npc' || o.type === 'stall' ? 1 : 2)
+  return inReach.sort((a, b) => priority(a) - priority(b) || dist(a, player) - dist(b, player))[0]
+}
 export const supplies = {
   wood: [4, 'Fälle einen Baum mit 4.', 'Balken für den Winter'],
   ore: [3, 'Baue an einer Erzader mit 5 Erz ab.', 'Eisen für den Wiederaufbau'],
