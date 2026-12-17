@@ -1,9 +1,9 @@
 import { bake } from './bake.mjs'
 await bake('karte.webp', async () => {
-  const { trails, bank, biome, forest, river, BRIDGES, pier } = await import('/land.js')
+  const { trails, bank, biome, forest, river, BRIDGES, piers } = await import('/land.js')
   const { objects, random } = await import('/world.js')
   const roll = random(2647),
-    n = 2304,
+    n = 3456,
     c = document.createElement('canvas')
   c.width = c.height = n
   const g = c.getContext('2d'),
@@ -19,8 +19,8 @@ await bake('karte.webp', async () => {
   }
   for (let j = 0, k = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      const x = (i + 0.5) / 3 - 384,
-        z = (j + 0.5) / 3 - 384,
+      const x = (i + 0.5) / 3 - 720,
+        z = (j + 0.5) / 3 - 720,
         b = bank(x, z),
         climate = biome(x, z)
       const f = forest(x, z),
@@ -36,7 +36,7 @@ await bake('karte.webp', async () => {
       a[k++] = 255
     }
   g.putImageData(im, 0, 0)
-  g.translate(n / 2, n / 2)
+  g.translate(n * 0.625, n * 0.625)
   g.scale(3, 3)
   g.lineCap = 'round'
   g.lineJoin = 'round'
@@ -60,8 +60,8 @@ await bake('karte.webp', async () => {
     g.fill()
   }
   for (let i = 0; i < 3200; i++) {
-    const x = roll() * 744 - 372,
-      z = roll() * 744 - 372
+    const x = roll() * 1080 - 684,
+      z = roll() * 1080 - 684
     if (bank(x, z) < -3)
       line(
         [
@@ -75,14 +75,15 @@ await bake('karte.webp', async () => {
   }
   for (const p of trails) line(p, '#77523499', 3.65)
   for (const p of trails) line(p, '#efcf92', 2.2)
-  line(
-    [
-      [pier.x - pier.halfLength, pier.z],
-      [pier.x + pier.halfLength, pier.z],
-    ],
-    '#9c562e',
-    3.1,
-  )
+  for (const pier of piers)
+    line(
+      [
+        [pier.x - pier.halfLength, pier.z],
+        [pier.x + pier.halfLength, pier.z],
+      ],
+      '#9c562e',
+      3.1,
+    )
   for (const z of BRIDGES) {
     const x = river(z)
     line(
@@ -164,7 +165,13 @@ await bake('karte.webp', async () => {
         ],
         cap,
       )
-    } else if (type === 'inn' || type === 'stall' || type === 'ruin') {
+    } else if (
+      type === 'inn' ||
+      type === 'stall' ||
+      type === 'ruin' ||
+      type === 'venue' ||
+      type === 'district'
+    ) {
       g.save()
       g.translate(x, z)
       g.rotate(-o.a)

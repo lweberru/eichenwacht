@@ -102,7 +102,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Bergbau | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
 | Angeln | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Automatisch |
 | Kräuterkunde | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Automatisch |
-| Tierzähmung | Geschick | Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. Pferde ab Rang 10, 30 und 55. | Automatisch |
+| Tierzähmung | Geschick | Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Automatisch |
 | Tierkunde | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Automatisch |
 | Tierpflege | Intelligenz | Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus. | Tier füttern |
 | Fährtenlesen | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
@@ -164,7 +164,7 @@ Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegs
 | Ringen | . | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
 | Ringen | - | Donnerfaust | 25 | 270 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
 
-Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
+Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
 
 ## Zauber
 
@@ -339,13 +339,73 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und d
 
 ## Städte
 
-| Ort | Art | X | Z | Schutzradius |
+| Ort | Art | X | Z | Geschützter Kern | Weitere Viertel |
+| --- | --- | --- | --- | --- | --- |
+| Lichtfurt | Marktflecken | 0 | 0 | 21 m | Brückenviertel, Mühlenweg |
+| Frostwacht | Bergdorf | -64 | -263 | 25 m | Erzmarkt, Eisgärten |
+| Dornhafen | Hafenstadt | 229 | 86 | 31 m | Segelmacher, Salzhöfe |
+| Goldhain | Königsstadt | -122 | 212 | 40 m | Kronenfeld, Honigmarkt, Rosentor |
+| Falkenfels | Dorf | -253 | -70 | 18 m | Falkenhorst, Passmarkt |
+| Weidenbrück | Holzfällerdorf | -492 | -44 | 32 m | – |
+| Hochquell | Passdorf | -315 | -508 | 29 m | – |
+
+## Poststellen und Häfen
+
+| Haltestelle | Schalter bei X / Z | Direkte Ziele |
+| --- | --- | --- |
+| Post · Lichtfurt | -10,9 / -8,5 | Frostwacht, Dornhafen, Goldhain, Falkenfels |
+| Post · Frostwacht | -75,0 / -271,0 | Lichtfurt, Hochquell |
+| Post · Dornhafen | 218,0 / 79,0 | Lichtfurt, Goldhain |
+| Post · Goldhain | -133,0 / 219,0 | Lichtfurt, Dornhafen, Falkenfels |
+| Post · Falkenfels | -262,0 / -80,0 | Lichtfurt, Goldhain, Weidenbrück |
+| Post · Weidenbrück | -490,1 / -38,3 | Falkenfels, Hochquell |
+| Post · Hochquell | -309,2 / -506,5 | Weidenbrück, Frostwacht |
+| Hafen · Dornhafen | 238,0 / 90,4 | Eisbucht, Südkap |
+| Hafen · Eisbucht | 235,6 / -201,3 | Nordlicht, Dornhafen |
+| Hafen · Südkap | 285,3 / 241,7 | Dornhafen |
+| Hafen · Nordlicht | 287,0 / -490,4 | Eisbucht |
+
+## Reisezeiten in beiden Richtungen
+
+| Linie | Zwischen | Und | Fahrpreis | Dauer | Takt |
+| --- | --- | --- | --- | --- | --- |
+| Postkutsche | Lichtfurt | Frostwacht | 5 Gold | 30 s | 72 s |
+| Postkutsche | Lichtfurt | Dornhafen | 4 Gold | 28 s | 72 s |
+| Postkutsche | Lichtfurt | Goldhain | 4 Gold | 30 s | 72 s |
+| Postkutsche | Lichtfurt | Falkenfels | 4 Gold | 28 s | 72 s |
+| Postkutsche | Dornhafen | Goldhain | 6 Gold | 44 s | 72 s |
+| Postkutsche | Goldhain | Falkenfels | 5 Gold | 34 s | 72 s |
+| Postkutsche | Falkenfels | Weidenbrück | 4 Gold | 27 s | 72 s |
+| Postkutsche | Weidenbrück | Hochquell | 8 Gold | 56 s | 72 s |
+| Postkutsche | Frostwacht | Hochquell | 7 Gold | 50 s | 72 s |
+| Küstensegler | Eisbucht | Nordlicht | 7 Gold | 34 s | 96 s |
+| Küstensegler | Dornhafen | Eisbucht | 7 Gold | 35 s | 96 s |
+| Küstensegler | Dornhafen | Südkap | 4 Gold | 20 s | 96 s |
+
+Am Schalter siehst du die verbleibende Zeit. Der Einstieg ist in den letzten 24 Sekunden vor der Kutschfahrt oder 32 Sekunden vor der Schiffsreise möglich. Die Fahrtdauer zählt ab Abfahrt.
+
+## Geschäfte in den Orten
+
+| Ort | Bäckerei | Fischhandel | Schmiede | Wirtshaus |
 | --- | --- | --- | --- | --- |
-| Lichtfurt | Marktflecken | 0 | 0 | 21 m |
-| Frostwacht | Bergdorf | -64 | -263 | 25 m |
-| Dornhafen | Hafenstadt | 229 | 86 | 31 m |
-| Goldhain | Königsstadt | -122 | 212 | 40 m |
-| Falkenfels | Dorf | -253 | -70 | 18 m |
+| Lichtfurt | 3,3 / -14,0 | -47,1 / 10,9 | 32,3 / -5,3 | -15,0 / 4,0 |
+| Frostwacht | -62,0 / -276,0 | -87,9 / -281,9 | -73,0 / -252,0 | -52,0 / -268,0 |
+| Dornhafen | 225,0 / 73,0 | 207,5 / 54,8 | 232,0 / 98,0 | 222,0 / 98,0 |
+| Goldhain | -119,0 / 200,0 | -83,7 / 239,0 | -169,9 / 212,1 | -111,0 / 220,0 |
+| Falkenfels | -248,0 / -59,0 | -295,1 / -56,8 | -242,0 / -79,0 | -260,0 / -60,0 |
+| Weidenbrück | -503,8 / -48,9 | -488,1 / -56,2 | -500,3 / -59,4 | -476,3 / -51,8 |
+| Hochquell | -325,5 / -500,8 | -315,9 / -490,5 | -332,5 / -509,4 | -327,8 / -520,3 |
+
+## Sortiment der Fachgeschäfte
+
+| Geschäft | Ankauf und Verkauf |
+| --- | --- |
+| Bäckerei | Brot |
+| Fischhandel | Forelle |
+| Schmiede | Stahlklinge, Streitaxt, Rapier, Streitkolben, Rundschild, Kettenhemd, Eisenerz |
+| Apotheke | Sternkraut, Heiltrank, Flusstau, Verband |
+| Zimmerei | Holz, Glutharz, Bogen, Pfeil, Armbrust |
+| Edelsteinschleiferei | Feuerherz, Mondsplitter, Eschenstab, Reiserune |
 
 ## Gesprächspartner
 
@@ -519,36 +579,38 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 
 ## Kreaturen
 
-| Art | Vorkommen | Basisleben | Grundschaden | Angriff | Futter zum Zähmen |
-| --- | --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 75 | 0 | Friedlich | Sternkraut |
-| Steppenfalbe | Steppe | 75 | 0 | Friedlich | Brot |
-| Frostschimmel | Schneefelder | 75 | 0 | Friedlich | Feuerherz |
-| Kronenhirsch | Wald | 40 | 0 | Friedlich | Sternkraut |
-| Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | Sternkraut |
-| Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | Forelle |
-| Wildkeiler | Obstwiesen | 62 | 9 | Physisch im Nahkampf | Brot |
-| Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – |
-| Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – |
-| Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – |
-| Moorunke | Moor | 58 | 8 | Physisch auf 4 m | – |
-| Weidenwächter | Moor | 156 | 15 | Physisch mit Verlangsamung | – |
-| Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – |
-| Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – |
-| Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – |
-| Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe | 38 | 5 | Physisch mit Verlangsamung | – |
-| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 81 | 13 | Physisch im Nahkampf | – |
-| Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 95 | 12 | Physisch im Nahkampf | – |
-| Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 118 | 14 | Magisch auf 6 m | – |
-| Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – |
-| Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – |
-| Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – |
-| Rotfuchs | Wildnis | 20 | 0 | Friedlich | Forelle |
-| Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | Forelle |
-| Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | Feuerherz |
-| Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe | 34 | 6 | Physisch mit Verlangsamung | – |
-| Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – |
-| Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 53 | 11 | Magisch auf 6 m | – |
-| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 32 | 6 | Magisch im Nahkampf | – |
-| Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 126 | 17 | Physisch im Nahkampf | – |
-| Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 212 | 19 | Magisch im Nahkampf | – |
+| Art | Vorkommen | Basisleben | Grundschaden | Angriff | Futter je Versuch | Zähmchance beim Einstieg |
+| --- | --- | --- | --- | --- | --- | --- |
+| Auenschecke | Obstwiesen | 75 | 0 | Friedlich | 6 × Sternkraut | 50 % ab Rang 10 |
+| Steppenfalbe | Steppe | 75 | 0 | Friedlich | 5 × Brot | 57 % ab Rang 30 |
+| Frostschimmel | Schneefelder | 75 | 0 | Friedlich | 2 × Feuerherz | 64 % ab Rang 55 |
+| Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 48 % ab Rang 0 |
+| Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 58 % ab Rang 0 |
+| Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 41 % ab Rang 0 |
+| Wildkeiler | Obstwiesen | 62 | 9 | Physisch im Nahkampf | 1 × Brot | 37 % ab Rang 0 |
+| Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – | – |
+| Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – | – |
+| Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – | – |
+| Moorunke | Moor | 58 | 8 | Physisch auf 4 m | – | – |
+| Weidenwächter | Moor | 156 | 15 | Physisch mit Verlangsamung | – | – |
+| Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – | – |
+| Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – | – |
+| Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – | – |
+| Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe | 38 | 5 | Physisch mit Verlangsamung | – | – |
+| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 81 | 13 | Physisch im Nahkampf | – | – |
+| Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 95 | 12 | Physisch im Nahkampf | – | – |
+| Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 118 | 14 | Magisch auf 6 m | – | – |
+| Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – | – |
+| Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – | – |
+| Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – | – |
+| Rotfuchs | Wildnis | 20 | 0 | Friedlich | 1 × Forelle | 55 % ab Rang 0 |
+| Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | 1 × Forelle | 32 % ab Rang 0 |
+| Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | 1 × Feuerherz | 10 % ab Rang 0 |
+| Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe | 34 | 6 | Physisch mit Verlangsamung | – | – |
+| Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – | – |
+| Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 53 | 11 | Magisch auf 6 m | – | – |
+| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 32 | 6 | Magisch im Nahkampf | – | – |
+| Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 126 | 17 | Physisch im Nahkampf | – | – |
+| Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 212 | 19 | Magisch im Nahkampf | – | – |
+
+Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.

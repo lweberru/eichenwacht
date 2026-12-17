@@ -1,6 +1,12 @@
-import { chartFor, indexAt, seen, visibility } from '../client/exploration.js'
+import { expandMap, chartFor, indexAt, seen, visibility } from '../client/exploration.js'
 import { floorAt, sight } from '../client/depths.js'
 
+export function upgradeMaps(db) {
+  for (const planes of Object.values(db.atlases || {})) {
+    if (planes[0]?.length === 5400)
+      planes[0] = Buffer.from(expandMap(Buffer.from(planes[0], 'base64'))).toString('base64')
+  }
+}
 // Store one bitmap per character and plane, outside the 20 Hz player payload.
 // Send a complete plane on entry, changes and periodically to recover skipped frames.
 export function explore(game, s) {

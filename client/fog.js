@@ -1,12 +1,17 @@
-import { chartFor, indexAt, seen } from './exploration.js'
+import { expandMap, chartFor, indexAt, seen } from './exploration.js'
 import { floorAt } from './depths.js'
 
 function decode(chart, mask) {
   const size = Math.ceil(chart.size ** 2 / 8)
-  if (typeof mask !== 'string' || mask.length !== Math.ceil(size / 3) * 4) return
+  if (
+    typeof mask !== 'string' ||
+    (mask.length !== Math.ceil(size / 3) * 4 && (chart.dungeon || mask.length !== 5400))
+  )
+    return
   try {
     const raw = atob(mask)
-    if (raw.length === size) return Uint8Array.from(raw, (c) => c.charCodeAt(0))
+    if (raw.length === size || (!chart.dungeon && raw.length === 4050))
+      return expandMap(Uint8Array.from(raw, (c) => c.charCodeAt(0)))
   } catch {
     /* Ignore incomplete or invalid local data. */
   }

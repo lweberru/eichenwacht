@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { monsterKarma } from '../server/karma.js'
-import { town, towns, dist, nearby, clear } from '../client/world.js'
+import { zones } from '../client/provinces.js'
+import { town, dist, nearby, clear } from '../client/world.js'
 
 function setUp() {
   const g = new Game()
@@ -187,10 +188,10 @@ test('Invisible travellers evade the watch until a hostile action reveals them',
   assert.equal(watch.target, a.p.id)
   assert.ok(!a.p.invisibleUntil)
 })
-test('Watchmen patrol six walkable routes and spare lawful visitors. Outlaws can avoid or defeat them.', () => {
+test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws can avoid or defeat them.', () => {
   const { g, a, b, tick, watch, guard } = setUp()
-  assert.equal(g.watch.posts.length, 6)
-  assert.equal(new Set(g.watch.posts.map((m) => m.town.name)).size, 5)
+  assert.equal(g.watch.posts.length, 8)
+  assert.equal(new Set(g.watch.posts.map((m) => m.town.name)).size, 7)
   for (const m of g.watch.posts) {
     for (let i = 0; i <= 20; i++) {
       const p = {
@@ -281,7 +282,7 @@ test('A prisoner without enough gold waits three minutes including offline time,
   assert.ok(!a.p.jail && a.p.pardonUntil > g.now)
   assert.equal(a.p.bag.gold, 2)
 })
-test('Town protection works both ways for outlaws in all five settlements even with a dead guard', () => {
+test('Town protection works both ways for outlaws across all settlements, districts and ports even with a dead guard', () => {
   const { g, a, b, act, guard, watch } = setUp()
   guard()
   g.hit(a.p, watch, 800)
@@ -303,17 +304,18 @@ test('Town protection works both ways for outlaws in all five settlements even w
     assert.deepEqual([v.p.hp, v.p.bag.gold, v.p.karma, s.p.karma, s.p.mp, s.p.sp], before)
     assert.ok(!v.p.death)
   }
-  for (const t of towns) {
+  for (const t of zones) {
     Object.assign(a.p, { x: t.x, z: t.z + t.r - 0.5 })
     Object.assign(b.p, { x: t.x, z: t.z + t.r - 1 })
-    assert.equal(town(a.p), t)
+    assert.ok(town(a.p) && town(b.p))
     deny(a, b)
     deny(b, a)
-    b.p.z = t.z + t.r + 0.5
+    while (town(b.p) && b.p.z < t.z + t.r + 180) b.p.z += 0.5
+    a.p.z = b.p.z - 0.5
     assert.ok(!town(b.p))
     deny(a, b)
     deny(b, a)
-    a.p.z = t.z + t.r + 1
+    a.p.z = b.p.z + 0.5
     assert.equal(g.enemy(a.p, b.p.id, 5), b.p)
   }
   g.now += 200

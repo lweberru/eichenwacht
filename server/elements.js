@@ -1,6 +1,6 @@
 import { fieldMagic } from '../client/elements.js'
 import { recovery } from '../client/survival.js'
-import { SIZE, swimming } from '../client/land.js'
+import { outside, swimming } from '../client/land.js'
 import { dist, localObjects } from '../client/world.js'
 import { sight } from '../client/depths.js'
 
@@ -53,7 +53,7 @@ export class Elements {
       !o ||
       !Number.isFinite(o.x) ||
       !Number.isFinite(o.z) ||
-      Math.max(Math.abs(o.x), Math.abs(o.z)) > SIZE
+      outside(o)
     )
       return
     const v = fieldMagic[key]

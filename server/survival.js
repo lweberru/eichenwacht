@@ -29,7 +29,8 @@ export function camp(g, s, pay, roll = Math.random) {
 export function sleep(g, s) {
   const { p } = s
   if (p.death || p.jail) return false
-  if (p.room?.royal) return true
+  if (p.trip) return false
+  if (p.room?.royal || p.room?.venue) return true
   if (p.room) return g.housing.sleep(p)
   if (town(p)) return true
   const issue = restProblem(p, g.now)

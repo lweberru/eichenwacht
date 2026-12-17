@@ -351,3 +351,111 @@ body:has(#herald:not([hidden])) #boss-event {
 #strikepad button[data-line='bite']::before {
   background: conic-gradient(#ffe49b var(--line-time), #24170b90 0);
 }
+
+#journey-label:not([hidden]) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  left: 50%;
+  top: calc(117px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  color: #fbe2a7;
+  background: linear-gradient(105deg, #231e1cf5, #232b2ef2);
+  border: 1px solid #c7a674;
+  box-shadow: 0 6px 25px #0006;
+  border-radius: 10px;
+  font: 600 14px Inter;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#journey-label button {
+  padding: 3px 8px;
+  font-size: 19px;
+  color: #ffe8b1;
+}
+.passenger #hud :is(#stick, #strikepad, #saddle, #bar, #use, #touch-tools) {
+  display: none !important;
+}
+.passenger #journey-label:not([hidden]) {
+  top: auto;
+  bottom: calc(30px + env(safe-area-inset-bottom));
+}
+#panel .visit-intro {
+  padding: 16px 18px;
+  background: linear-gradient(115deg, #61422da6, #19292b);
+  border: 1px solid #e8c88c54;
+  border-radius: 9px;
+}
+#panel .visit-intro small {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f8d592;
+}
+#panel .visit-intro h3 {
+  margin: 6px 0;
+  font-size: 23px;
+}
+#panel .visit-intro p {
+  margin: 6px 0 12px;
+}
+#panel .visit-intro strong {
+  color: #f5ce79;
+}
+#panel .departure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 10px 13px 15px;
+  margin-bottom: 8px;
+  border-left: 3px solid #887356;
+  background: #090e1344;
+}
+#panel .departure small,
+#panel .departure span {
+  font-size: 13px;
+  display: block;
+  margin: 4px 0 0;
+  color: #dacbb3;
+}
+#panel .departure.boarding {
+  border-color: #8fcca4;
+  background: #2458504d;
+}
+#panel .boarding span {
+  color: #ace6be;
+}
+#panel .boarding button:enabled {
+  color: #171717;
+  background: linear-gradient(#ffdf9a, #d6a960);
+  font-weight: bold;
+}
+#panel .visit-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+}
+#panel.venue main .row {
+  flex-wrap: wrap;
+}
+#panel.venue main .row > div {
+  min-width: 105px;
+}
+#panel.map details {
+  padding: 7px 0;
+  cursor: pointer;
+}
+#panel.venue button,
+#panel.sign main button {
+  min-height: 42px;
+}
+@media (max-width: 600px) {
+  #journey-label:not([hidden]) {
+    font-size: 12px;
+    max-width: 96vw;
+    white-space: normal;
+  }
+}

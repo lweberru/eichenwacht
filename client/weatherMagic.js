@@ -25,7 +25,7 @@ export function weatherMagic(scene, shores, glowTex) {
        }
        void main(){
         float r=length(local);
-        if(r>1.||texture2D(shores,vec2(world.x,-world.y)/768.+.5).r<.501)discard;
+        if(r>1.||texture2D(shores,vec2(world.x+144.,-world.y-144.)/1152.+.5).r<.501)discard;
         vec2 v=world*1.04;
         float a=3., b=3.;
         for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){

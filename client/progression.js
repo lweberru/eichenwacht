@@ -88,7 +88,7 @@ export const groups = {
     tame: [
       'Tierzähmung',
       'dex',
-      'Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. Pferde ab Rang 10, 30 und 55.',
+      'Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
     ],
     lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
     vet: [

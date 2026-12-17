@@ -1,3 +1,4 @@
+import { offRoad } from './habitats.js'
 import { randomUUID } from 'node:crypto'
 import { species, depthAt, sight } from '../client/depths.js'
 import { clear, nearby, dist, safe, zone, portals } from '../client/world.js'
@@ -89,6 +90,7 @@ export class Hunts {
       const base = { x: source.x + 7 * Math.cos(a), z: source.z + 7 * Math.sin(a) }
       if (
         safe(base) ||
+        !offRoad(base, 10) ||
         !clear(base, nearby(base, g.db.homes), 1.25) ||
         portals.some((o) => dist(o, base) < 12) ||
         g.players.some((p) => dist(p, base) < 35) ||

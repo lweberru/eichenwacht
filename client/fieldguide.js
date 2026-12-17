@@ -1,5 +1,6 @@
 import { species, floors as depths } from './depths.js'
 import { regions } from './bestiary.js'
+import { odds } from './taming.js'
 import { names } from './world.js'
 export function habitat(type) {
   if (type === 'dragon') return 'Drachenüberfall'
@@ -7,7 +8,7 @@ export function habitat(type) {
   if (locations.length) return locations.join(' · ')
   return regions[species[type].habitat] || (type.startsWith('orc') ? 'Orklager · Orkbande' : 'Wildnis')
 }
-export function guide(filter, button) {
+export function guide(filter, button, player) {
   const list = Object.entries(species)
   const filters = {
     shop: 'Alle',
@@ -50,7 +51,9 @@ export function guide(filter, button) {
       (s.tame
         ? (s.pace
             ? 'Zähmen ' + s.need + ' · Reiten ' + s.ride + ' · ' + s.amount + ' × '
-            : 'Zähmen · ') + names[s.food]
+            : 'Zähmen · ') +
+          names[s.food] +
+          (player ? ' · ' + odds(player, k) + ' %' : '')
         : [s.range ? s.range + ' m' : 'Nahkampf', s.slow ? 'Verlangsamt' : '']
             .filter(Boolean)
             .join(' · ')) +

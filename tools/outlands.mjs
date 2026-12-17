@@ -8,7 +8,7 @@ await bake('water.png', async () => {
     im = g.createImageData(n, n)
   for (let j = 0, k = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      const h = 128 - bank(((i + 0.5) * 768) / n - 384, ((j + 0.5) * 768) / n - 384) * 18
+      const h = 128 - bank(((i + 0.5) * 1152) / n - 720, ((j + 0.5) * 1152) / n - 720) * 18
       im.data[k++] = h
       im.data[k++] = h
       im.data[k++] = h
@@ -19,7 +19,7 @@ await bake('water.png', async () => {
 })
 await bake('outlands.webp', async () => {
   const { road, bank, coast, forest } = await import('/land.js')
-  const { objects, towns, ruins, random } = await import('/world.js')
+  const { objects, ruins, random } = await import('/world.js')
   const c = document.createElement('canvas'),
     n = 4096,
     roll = random(5521)
@@ -52,8 +52,8 @@ await bake('outlands.webp', async () => {
   const { sin, cos } = Math
   for (let j = 0, k = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
-      const x = ((i + 0.5) * 768) / n - 384,
-        z = ((j + 0.5) * 768) / n - 384
+      const x = ((i + 0.5) * 1152) / n - 720,
+        z = ((j + 0.5) * 1152) / n - 720
       const f =
         sample(x * 0.067, z * 0.067) * 40 +
         sample(x * 0.24, z * 0.24) * 21 +
@@ -92,8 +92,8 @@ await bake('outlands.webp', async () => {
       a[k++] = 255
     }
   g.putImageData(im, 0, 0)
-  g.translate(n / 2, n / 2)
-  g.scale(n / 768, n / 768)
+  g.translate(n * 0.625, n * 0.625)
+  g.scale(n / 1152, n / 1152)
   function spot(x, z, r, color) {
     const fade = g.createRadialGradient(x, z, 0, x, z, r)
     fade.addColorStop(0, color)
@@ -101,7 +101,7 @@ await bake('outlands.webp', async () => {
     g.fillStyle = fade
     g.fillRect(x - r, z - r, 2 * r, 2 * r)
   }
-  for (const t of towns) spot(t.x, t.z, 16, '#e1be8f')
+  for (const t of (await import('/provinces.js')).zones) spot(t.x, t.z, 16, '#e1be8f')
   for (const [x, z] of ruins) spot(x, z, 14, '#635b6d')
   for (const o of objects) {
     if (o.x > 380) continue

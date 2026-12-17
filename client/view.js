@@ -1,3 +1,5 @@
+import { zones } from './provinces.js'
+import { ORIGIN, piers } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
@@ -106,9 +108,9 @@ export function createView(canvas) {
   const outer = new T.TextureLoader().load('./art/outlands.webp')
   outer.colorSpace = T.SRGBColorSpace
   outer.anisotropy = 4
-  const backdrop = new T.Mesh(new T.PlaneGeometry(768, 768), new T.MeshLambertMaterial({ map: outer }))
+  const backdrop = new T.Mesh(new T.PlaneGeometry(1152, 1152), new T.MeshLambertMaterial({ map: outer }))
   backdrop.rotation.x = -Math.PI / 2
-  backdrop.position.y = -0.018
+  backdrop.position.set(ORIGIN, -0.018, ORIGIN)
   backdrop.receiveShadow = true
   scene.add(backdrop)
   const tex = new T.TextureLoader().load('./art/land.webp')
@@ -117,7 +119,7 @@ export function createView(canvas) {
   const ground = new T.Mesh(new T.PlaneGeometry(192, 192), new T.MeshLambertMaterial({ map: tex }))
   ground.material.transparent = true
   ground.renderOrder = -2
-  terrainDetail(backdrop.material, 768)
+  terrainDetail(backdrop.material, 1152)
   terrainDetail(ground.material, 192, true)
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
@@ -128,7 +130,7 @@ export function createView(canvas) {
   shores.minFilter = T.LinearFilter
   const time = { value: 0 }
   const water = new T.Mesh(
-    new T.PlaneGeometry(768, 768),
+    new T.PlaneGeometry(1152, 1152),
     new T.ShaderMaterial({
       fog: true,
       uniforms: {
@@ -151,7 +153,7 @@ export function createView(canvas) {
     void main(){
       float d=(texture2D(shores,coord).r*255.-128.)/18.;
       if(d<-.036)discard;
-      vec2 p=coord*768.-384.;
+      vec2 p=coord*1152.-576.;
       vec2 flow=vec2(.044,-.087)*time;
       vec2 bend=texture2D(grain,p*.14+flow*.29).aa-.5;
       float w=texture2D(grain,p*vec2(.098,.32)+flow+bend*.085).a;
@@ -171,12 +173,17 @@ export function createView(canvas) {
     }),
   )
   water.rotation.x = -Math.PI / 2
-  water.position.y = 0.026
+  water.position.set(ORIGIN, 0.026, ORIGIN)
   scene.add(water)
   const float = fishingFloat(scene)
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
   const boat = fishingBoat()
   scene.add(jetty(), boat)
+  for (const p of piers.slice(1)) {
+    const dock = jetty()
+    dock.position.set(p.x, 0, p.z)
+    scene.add(dock)
+  }
   const edge = new T.Mesh(
     new T.RingGeometry(SAFE - 0.043, SAFE + 0.043, 180),
     new T.MeshBasicMaterial({ color: 0xffe39e, transparent: true, opacity: 0.76 }),
@@ -184,7 +191,7 @@ export function createView(canvas) {
   edge.rotation.x = -Math.PI / 2
   edge.position.y = 0.075
   scene.add(edge)
-  for (const t of towns.slice(1)) {
+  for (const t of zones.slice(1)) {
     const m = edge.clone()
     m.position.set(t.x, 0.075, t.z)
     m.scale.setScalar(t.r / SAFE)
@@ -298,6 +305,9 @@ export function createView(canvas) {
     tree: 4.7,
     rock: 3.3,
     inn: 12,
+    venue: 12,
+    sign: 1,
+    relic: 4,
     house: 12,
     palace: 21,
     district: 10,
@@ -406,6 +416,7 @@ export function createView(canvas) {
       interior = state.me.room ? houseInterior(state.me.room) : null
       if (interior) scene.add(interior)
     }
+    interior?.attendant?.animate(t, 0, 0)
     showElements(state, p, t)
     showWarnings(state)
     const closest = state.fires.reduce(
@@ -507,7 +518,7 @@ export function createView(canvas) {
         if (m.rotor) m.rotor.visible = !hide
       }
       const inn =
-          ['district', 'palace', 'tailor'].includes(o.type) ||
+          ['venue', 'district', 'palace', 'tailor'].includes(o.type) ||
           o.type === 'farm' ||
           o.type === 'house' ||
           o.type === 'inn',
@@ -571,7 +582,12 @@ export function createView(canvas) {
     const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
     const standing = eyeLevel(state.me.look)
     const lift = state.saddle ? seatHeight(seatPhase(state.saddle, clock)) : state.me.mount ? 1 : 0
-    const eyeHeight = (swimming(p, state.ice) ? 0.56 : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
+    const eyeHeight =
+      (state.me.trip
+        ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
+        : swimming(p, state.ice)
+          ? 0.56
+          : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
     frame = framing(axes, p, width, height, zoom, eyeHeight, range)
     const camera = frame.perspective ? lens : overview
     if (frame.perspective) {
@@ -699,6 +715,7 @@ export function createView(canvas) {
         remote.type === 'player'
           ? [
               remote.mount,
+              remote.vehicle,
               remote.lit,
               remote.outfit,
               remote.karma < 0,
@@ -790,7 +807,9 @@ export function createView(canvas) {
       m.walk += (Math.min(1, speed * 0.4) - m.walk) * (1 - Math.exp(-dt * 17))
       m.swing = Math.max(0, m.swing - dt * 2.14)
       if (remote.type === 'player') {
-        m.swim += ((swimming(m.position, state.ice) ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 12))
+        m.swim +=
+          ((!remote.vehicle && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
+          (1 - Math.exp(-dt * 12))
         m.stroke += dt * (2.35 + 3.45 * m.walk)
         m.shadow.visible = m.swim < 0.3
         wake(m)
@@ -852,6 +871,10 @@ export function createView(canvas) {
     speak(id, length) {
       const actor = this.actor(id)
       actor?.speak?.(performance.now() * 0.001, length)
+    },
+    resetZoom() {
+      zoom = 1
+      resize()
     },
     zoom: (d) => {
       zoom = Math.max(0.68, Math.min(2.65, zoom * d))

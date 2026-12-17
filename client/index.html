@@ -49,7 +49,9 @@
       <div id="crew"></div>
       <div id="invitation" class="player-actions" aria-label="Teameinladung" role="group" hidden></div>
       <div id="encounter" class="player-actions" aria-label="Gewählte Figur" role="group" hidden></div>
+      <div id="animal-offer" role="group" aria-label="Gezähmtes Tier" hidden><span></span><button data-op="adopt">Aufnehmen</button><button data-op="letGo">Freilassen</button></div>
       <button id="return-full" hidden>Zurück ins Vollbild</button>
+      <button id="dismiss-full" aria-label="Vollbildhinweis ausblenden">×</button>
       <div id="camera-tools">
         <button id="eyes" title="Durch die Augen der Figur" aria-label="Durch die Augen der Figur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="4"/></svg></button>
         <button id="compass" title="Blick nach Norden · Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path fill="#ffc76d" d="M12 1L19 21L12 16L5 21Z"/><path fill="#b87741" d="M12 1L19 21L12 16Z"/></svg></button>
@@ -95,7 +97,8 @@
       <div id="bar"></div>
       <button id="boss-event" data-go="map" hidden></button>
       <div id="strikepad" role="group" aria-label="Waffenangriffe"></div>
-      <button id="interior" data-op="exit" hidden>Ins Freie</button>
+      <div id="journey-label" hidden><span></span><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
+      <button id="interior"  data-op="exit" hidden>Ins Freie</button>
       <div id="menu"></div>
       <div id="tip"></div>
     </div>

@@ -58,7 +58,21 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
     if (o.id === focus && !species[o.type]?.dmg) return 0
     if (
       o.burning ||
-      ['palace', 'tailor', 'evidence', 'house', 'exit', 'farm', 'npc', 'stall', 'loot'].includes(o.type)
+      [
+        'venue',
+        'sign',
+        'relic',
+        'counter',
+        'palace',
+        'tailor',
+        'evidence',
+        'house',
+        'exit',
+        'farm',
+        'npc',
+        'stall',
+        'loot',
+      ].includes(o.type)
     )
       return 1
     if (['tree', 'rock', 'herb'].includes(o.type)) return 2

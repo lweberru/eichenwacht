@@ -1,0 +1,274 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { sleep } from '../server/survival.js'
+import { offRoad } from '../server/habitats.js'
+import { nearby, dist, safe, clear, objects, price, town } from '../client/world.js'
+import { lines, departures, journey, schedule, directions } from '../client/routes.js'
+import { signs, sights, venues, zones, settlements, ports, trades, wards } from '../client/provinces.js'
+import { chartFor, indexAt, seen, expandMap } from '../client/exploration.js'
+import { road, bank, biome, piers } from '../client/land.js'
+import { depthAt, species } from '../client/depths.js'
+import { model, houseInterior, hero } from '../client/models.js'
+import { fauna } from '../client/bestiary.js'
+import { atlas } from '../client/fog.js'
+
+const approach = (o) => {
+  for (let i = 0; i < 64; i++) {
+    const a = o.a + (i * Math.PI) / 32,
+      q = { x: o.x + (o.r + 1.4) * Math.sin(a), z: o.z + (o.r + 1.4) * Math.cos(a) }
+    if (clear(q, nearby(q))) return q
+  }
+  assert.fail('Kein Zugang zu ' + o.title)
+}
+function setup() {
+  const g = new Game({ spawns: [] })
+  g.events.data.enabled = false
+  const p = g.create('one', 'Mara'),
+    messages = []
+  const s = g.login('one', (m) => messages.push(m))
+  function op(op, data = {}) {
+    g.now += 180
+    g.handle(s, { op, ...data })
+  }
+  function visit(o) {
+    Object.assign(p, approach(o))
+    op('act', { key: 0, id: o.id })
+    if (o.type === 'venue') assert.equal(p.room?.venue, o.id, o.title)
+  }
+  p.bag.gold = 100
+  return { g, p, s, messages, op, visit }
+}
+const station = (kind, i = 0) => venues.find((o) => o.kind === kind && o.station === i)
+
+test('Known surface cells retain their world coordinates across migration, local cache and a second restart', () => {
+  const old = Buffer.alloc(4050)
+  for (let i = 0; i < old.length; i++) old[i] = (i * 311 + 47) % 256
+  const cave = Buffer.alloc(800, 18).toString('base64')
+  const db = new Game({ spawns: [], atlases: { x: { 0: old.toString('base64'), 500: cave } } }).db
+  const next = Buffer.from(db.atlases.x[0], 'base64'),
+    chart = chartFor({ x: 0, z: 0 })
+  const fromCache = atlas(() => ({ getItem: () => old.toString('base64') }))({ id: 'x', x: 0, z: 0 })
+  assert.deepEqual(Buffer.from(fromCache), next)
+  assert.deepEqual(Buffer.from(expandMap(next)), next)
+  assert.equal(chart.left, -684)
+  for (let i = 0; i < 180 ** 2; i++)
+    assert.equal(
+      seen(next, indexAt(chart, (i % 180) * 4 - 358, Math.floor(i / 180) * 4 - 358)),
+      seen(old, i),
+    )
+  assert.ok(!seen(next, indexAt(chart, -365, 0)))
+  assert.equal(db.atlases.x[500], cave)
+  assert.deepEqual(new Game(structuredClone(db)).db.atlases, db.atlases)
+})
+
+test('All seven settlements have working services. Shop doorsteps, signs and monument approaches are walkable.', () => {
+  assert.equal(settlements.length, 7)
+  assert.equal(wards.length, 11)
+  for (const [i, t] of settlements.entries()) {
+    assert.ok(town(t))
+    for (const kind of ['post', 'forge', 'fish', 'baker', 'inn'])
+      assert.ok(station(kind, i), kind + ' ' + t.name)
+    assert.ok(
+      objects.filter((o) => ['venue', 'district'].includes(o.type) && dist(o, t) < 65).length >= 12,
+    )
+  }
+  for (const o of [...venues, ...signs, ...sights]) {
+    const q = approach(o)
+    if (o.type === 'venue') assert.ok(safe(q), o.title)
+    assert.ok(model(o).geometry.attributes.position.array.every(Number.isFinite))
+  }
+  assert.ok(ports.every((p, i) => station('port', i) && safe(p) && safe(piers[i])))
+})
+test('Wayfinding uses the actual road network and shows nearby towns and ferry landings', () => {
+  assert.ok(signs.length >= 25)
+  const { visit, messages } = setup()
+  for (const o of signs) {
+    const destinations = directions(o)
+    assert.equal(destinations.length, settlements.length + ports.length)
+    for (const d of destinations) {
+      assert.ok(d.distance > 0 && d.dir)
+      assert.ok(d.points.every((p) => road(p.x, p.z) < 0))
+      assert.ok(dist(d.points[0], o) < 6)
+    }
+    visit(o)
+    assert.deepEqual(messages.at(-1), { panel: 'sign', shop: o.id })
+  }
+})
+test('All 24 directions have a return trip, rotation, width for wheels or water under the keel and a protected landing', () => {
+  assert.equal(lines.length, 24)
+  for (const l of lines) {
+    assert.ok(lines.some((r) => r.kind === l.kind && r.from === l.to && r.to === l.from))
+    assert.ok(departures(station(l.kind, l.from)).includes(l))
+    const { departure } = schedule(l, 130000)
+    assert.ok(schedule(l, departure - 2000).open && !schedule(l, departure + 1).open)
+    assert.ok(l.fare > 0 && l.duration >= 15000)
+    let last
+    for (let t = 0; t < l.duration; t += 20) {
+      const p = journey(l, departure, departure + t)
+      assert.ok(Number.isFinite(p.a))
+      if (last) assert.ok(dist(p, last) < 0.27)
+      last = p
+      if (l.kind === 'port') assert.ok(bank(p.x, p.z) < -2, l.id)
+      else assert.ok(road(p.x, p.z) < 0 && clear(p, nearby(p), 1.1), l.id)
+    }
+    assert.ok(safe(l.arrival) && clear(l.arrival, nearby(l.arrival)), l.id)
+    assert.equal(journey(l, departure, departure + l.duration), undefined)
+  }
+})
+for (const kind of ['post', 'port'])
+  test(
+    kind +
+      ' validates origin, departure, payment and keeps passengers protected through reconnect and restart',
+    () => {
+      const { g, p, s, op, visit } = setup(),
+        o = station(kind),
+        l = departures(o)[0]
+      const departure = schedule(l, g.now + 100000).departure
+      const ticket = { item: l.id, departure }
+      g.now = departure - 60000
+      op('board', ticket)
+      assert.equal(p.trip, undefined)
+      visit(o)
+      op('board', ticket)
+      assert.equal(p.bag.gold, 100)
+      g.now = departure - 15000
+      op('board', { ...ticket, departure: departure - 1 })
+      op('board', { ...ticket, item: lines.find((r) => r.kind !== kind).id })
+      assert.ok(!p.trip)
+      p.bag.gold = 0
+      op('board', ticket)
+      assert.ok(!p.trip)
+      p.bag.gold = 100
+      op('board', ticket)
+      assert.ok(p.trip && !p.room)
+      assert.equal(p.bag.gold, 100 - l.fare)
+      op('board', ticket)
+      op('move', { dx: 1, dz: 1 })
+      op('act', { key: 1 })
+      op('camp')
+      g.hurt(p, 999, { type: 'wolf' })
+      assert.equal(p.hp, 100)
+      assert.equal(s.dx, 0)
+      assert.ok(!p.death && !p.fire && safe(p))
+      g.tick(0.05, departure + l.duration * 0.45)
+      assert.ok(dist(journey(l, departure, g.now), p) < 0.01)
+      assert.equal(g.snapshot(s).entities.find((q) => q.id === p.id).vehicle, kind)
+      g.leave(s)
+      assert.ok(!p.exposed)
+      const restarted = new Game(structuredClone(g.db))
+      restarted.now = departure + l.duration * 0.7
+      const s2 = restarted.login('one', () => {})
+      assert.ok(dist(s2.p, journey(l, departure, restarted.now)) < 0.01)
+      restarted.tick(0.05, departure + l.duration + 100)
+      assert.equal(s2.p.trip, undefined)
+      assert.equal(s2.p.bag.gold, 100 - l.fare)
+      assert.ok(dist(s2.p, l.arrival) < 0.01)
+    },
+  )
+test('Specialist inventory, repair, shared interiors, inn, bedroom and the exit survive a reload', () => {
+  const { g, s, p, op, visit } = setup()
+  visit(station('baker'))
+  const start = p.bag.bread
+  op('buy', { item: 'bread' })
+  op('buy', { item: 'sword' })
+  assert.equal(p.bag.bread, start + 1)
+  assert.equal(p.bag.sword, undefined)
+  op('exit')
+  visit(station('fish'))
+  const n = p.bag.gold
+  op('buy', { item: 'fish' })
+  assert.equal(p.bag.fish, 1)
+  op('sell', { item: 'fish' })
+  assert.equal(p.bag.fish, undefined)
+  assert.equal(p.bag.gold, n - price.fish + 3)
+  op('exit')
+  p.wear = { starter: 27 }
+  visit(station('forge'))
+  op('mend', { item: 'starter' })
+  assert.ok(!p.wear.starter)
+  op('buy', { item: 'sword' })
+  assert.equal(p.bag.sword, 1)
+  op('buy', { item: 'sword4' })
+  assert.ok(!p.bag.sword4)
+  op('exit')
+  visit(station('inn'))
+  p.sp = 10
+  p.hp = 10
+  op('meal')
+  assert.equal(p.hp, 100)
+  assert.equal(p.sp, 100)
+  assert.ok(sleep(g, s))
+  g.leave(s, true)
+  const after = new Game(structuredClone(g.db))
+  const a = after.login('one', () => {})
+  assert.equal(a.p.room.kind, 'inn')
+  const door = a.p.room.door
+  after.handle(a, { op: 'exit' })
+  assert.equal(dist(door, a.p), 0)
+  for (const kind of Object.keys(trades)) {
+    const interior = houseInterior({ size: 1, x: 3000, venue: 'test', kind, items: {} })
+    assert.ok(interior.attendant)
+  }
+})
+test('Every discovery pays once per character, even across a save and rejoin', () => {
+  const { p, op, g, s, visit } = setup()
+  for (const o of sights) {
+    op('act', { key: 0, id: o.id })
+    visit(o)
+    visit(o)
+  }
+  assert.equal(p.discoveries.length, 14)
+  assert.equal(p.bag.gold, 100 + 14 * 12)
+  g.leave(s)
+  const after = new Game(structuredClone(g.db))
+  const a = after.login('one', () => {})
+  after.handle(a, { op: 'act', key: 0, id: sights.at(-1).id })
+  assert.equal(a.p.bag.gold, p.bag.gold)
+})
+test('Wildlife occupies sparse regional groups. Migration keeps administrators’ choices and deleted points stay deleted.', () => {
+  const g = new Game()
+  const surface = g.db.spawns.filter((p) => !depthAt(p))
+  assert.ok(surface.length < 320)
+  for (const p of surface) {
+    if (species[p.type].dmg) assert.ok(offRoad(p, 8) && !safe(p) && p.seconds >= 180, p.id)
+    if (!p.rangeId) continue
+    assert.ok(offRoad(p))
+    if (fauna[p.type]) assert.equal(biome(p.x, p.z), fauna[p.type].habitat)
+  }
+  assert.ok(
+    surface.filter(
+      (m) => m.rangeId && surface.some((q) => m !== q && q.rangeId === m.rangeId && dist(m, q) < 22),
+    ).length > 180,
+  )
+  for (const t of zones) assert.ok(!surface.some((p) => dist(p, t) < t.r && species[p.type].dmg))
+  const edited = {
+    ...surface.find((p) => p.type === 'wolf'),
+    id: 'a2',
+    version: 7,
+    count: 3,
+    seconds: 96,
+  }
+  const snapshot = new Game({
+    spawns: [edited],
+    landscapeVersion: 3,
+    faunaVersion: 1,
+    herdVersion: 1,
+    outposts: 1,
+    labyrinthVersion: 1,
+  }).db
+  assert.deepEqual(snapshot.spawns, [edited])
+  const saved = structuredClone(g.db)
+  saved.spawns = saved.spawns.filter((p) => p.type !== 'wolf')
+  assert.deepEqual(new Game(structuredClone(saved)).db.spawns, saved.spawns)
+})
+test('Mounted travel visuals stay finite at rest, on bends and in motion', () => {
+  for (const vehicle of ['port', 'post']) {
+    const m = hero('hero', 0, 'blade', '', { vehicle })
+    for (const step of [0, 1, 2]) {
+      m.animate(3 + step / 30, 0.8, 0, 0, 0, step / 2, step)
+      m.updateMatrixWorld(true)
+      m.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
+    }
+  }
+})

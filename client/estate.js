@@ -46,6 +46,8 @@ export function layout(room) {
     item = room.items
   const list = [{ type: 'exit', x: room.x, z: d - 0.45, r: 0.55, title: 'Ins Freie' }]
   if (room.royal) return [...list, { type: 'throne', x: room.x, z: -5.68, w: 1.55, d: 0.88 }]
+  if (room.venue)
+    list.push({ type: 'counter', x: room.x, z: -1.6, w: 2.05, d: 0.53, r: 1.55, title: room.name })
   const place = (type, x, z, w, d) => {
     if (item[type]) list.push({ type, x: x + room.x, z, w, d, title: furniture[type].name, r: 0.7 })
   }

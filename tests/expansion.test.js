@@ -160,7 +160,10 @@ test('The three herds are rare and persist through admin edits. Taming and ridin
     assert.equal(p.bag[v.food], v.amount)
     assert.ok(!p.steeds.includes(id))
     p.skills.tame++
+    g.tameRoll = () => 0
     op('act', { key: 7, id: horse.id })
+    assert.ok(!p.steeds.includes(id))
+    op('adopt', { item: g.snapshot(s).animal.token })
     assert.equal(horse.hp, 0)
     assert.ok(p.steeds.includes(id))
     assert.equal(p.bag[v.food], undefined)

@@ -1,3 +1,6 @@
+import { visitPanel, journeyLabel, follow, paintRoute, discoveries, route } from './visits.js'
+import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
+import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
 import { repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
@@ -41,7 +44,7 @@ import {
   decimal,
   agilitySkills,
 } from './progression.js'
-import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
+import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
 import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
@@ -85,6 +88,9 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  venue: 'Zu Besuch',
+  sign: 'Wegweiser',
+  relic: 'Entdeckung',
   actions: 'Aktionen',
   wardrobe: 'Garderobe',
   chronicle: 'Die achte Glocke',
@@ -355,6 +361,10 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     render()
   }
   function open(k, shopID) {
+    if (['home', 'map'].includes(k) && state?.me.room?.venue) {
+      k = 'venue'
+      shopID = state.me.room.venue
+    }
     if (k === 'map' && state?.me.room) k = state.me.room.royal ? 'chronicle' : 'home'
     dialog = null
     if (!state) return
@@ -383,7 +393,11 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
               ? 'skills'
               : page === 'dialogue'
                 ? 'chat'
-                : page,
+                : page === 'venue'
+                  ? 'market'
+                  : ['sign', 'relic'].includes(page)
+                    ? 'map'
+                    : page,
     )
     $('h2').textContent = shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
@@ -409,6 +423,17 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       return
     }
     if (!op) return
+    if (op === 'exploreRoom') return open('')
+    if (op === 'board') return send({ op, item, departure: Number(b.dataset.departure) })
+    if (op === 'follow') {
+      follow(shop, +item)
+      open('')
+      return
+    }
+    if (op === 'endRoute') {
+      follow()
+      return
+    }
     if (op === 'strike') return act(1, undefined, +item)
     if (op === 'grant') return send({ op, item: $('#friend').value })
     if (op === 'chapter') return send({ op, stage: +b.dataset.step, choice: +item })
@@ -420,6 +445,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       state &&
       !town(state.me) &&
       !state.me.room?.royal &&
+      !state.me.room?.venue &&
+      !state.me.trip &&
       !confirm(
         state.me.room
           ? 'Ohne Schlaf verliert deine Figur weiter Fertigkeiten. Trotzdem trennen?'
@@ -563,6 +590,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                     depthAt(p)?.name,
                     p.seals,
                     p.bag.rune,
+                    p.discoveries,
                     state.worldEvent?.id,
                     state.boss?.title,
                     camps.map((c) => survey?.known(c.x, c.z)),
@@ -572,6 +600,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                     p.bag,
                     p.skills,
                     p.practice,
+                    p.discoveries,
+                    page === 'venue' && Math.ceil(state.now / 1000),
                     page === 'skills' && p.idle,
                     home,
                     p.room,
@@ -617,6 +647,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     signature = sig
     const pos = main.scrollTop
     let html = ''
+    if (['venue', 'sign', 'relic'].includes(page)) html = visitPanel(state, page, shop, button, row)
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
     if (page === 'ranking') html = leaderboard(board, p)
@@ -716,7 +747,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<h3>Material finden</h3><p>Wähle am Baum die Axt, an grauen Felsen die Spitzhacke und am Ufer die Angel. Wähle eine Pflanze, um sie zu sammeln.</p>' +
         herbList()
     }
-    if (page === 'guidebook') html = guide(tab, button)
+    if (page === 'guidebook') html = guide(tab, button, p)
     if (page === 'home') {
       html = residence(state, home, button, row)
       if (near) {
@@ -746,7 +777,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
       html +=
         '<h3>Tiere · ' +
         p.pets.length +
-        ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst.</p>'
+        ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst. Jeder gültige Versuch mit Futter trainiert, auch bei vollem Stall. Nach Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       p.pets.forEach((v, i) => {
         html += row(
           '',
@@ -792,11 +823,13 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
             button('Reparieren · ' + cost + ' Gold', 'mend', id, !(p.bag.gold >= cost)),
           )
         }
-        html += '<h3>Waren</h3>'
+        html +=
+          '<p>Brot gibt es in der Bäckerei, Forellen beim Fischhandel und Klingen in der Schmiede. Auf der Umgebungskarte stehen die Namen der Läden.</p><h3>Waren</h3>'
       }
       if (tab === 'shop')
         for (const [k, n] of Object.entries(price))
-          html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
+          if (!specialty.includes(k))
+            html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
       if (tab === 'sell')
         for (const [k, n] of Object.entries(p.bag))
           if (k !== 'gold' && Object.hasOwn(price, k))
@@ -849,6 +882,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           state.boss.title +
           '</h3><span id="boss-target"></span><p>Mindestens zwei wache Teammitglieder müssen bis auf 18 m heran. Weicht den markierten Angriffen aus.</p><button data-go="team">Team bilden</button></article>'
       html += crownLink(p)
+      if (!dungeon) html += discoveries(p)
 
       if (state.worldEvent) {
         const info = events[state.worldEvent.kind]
@@ -916,8 +950,15 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           '<h3>Orte und Reiserunen</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune einsetzen. Vorrat · ' +
           (p.bag.rune || 0) +
           '</p><div class="modes">' +
-          towns
-            .map((t) => button(t.name, 'travel', t.name, !town(p) || town(p) === t || !p.bag.rune))
+          settlements
+            .map((t) =>
+              button(
+                t.name,
+                'travel',
+                t.name,
+                !!p.trip || !town(p) || town(p)?.name === t.name || !p.bag.rune,
+              ),
+            )
             .join('') +
           '</div><p>Violett · Dungeon &nbsp; Gold · Stadt und Auftrag &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim und Erkundung</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
       html += '</div></div>'
@@ -1040,8 +1081,8 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           d = depthAt(state.me),
           span = d ? 68 : chart.detail ? 132 : SIZE * 2 + 30
         chart.cursor = [
-          (chart.detail ? state.me.x : d?.x || 0) + ((e.clientX - r.left) / r.width - 0.5) * span,
-          (chart.detail ? state.me.z : 0) + ((e.clientY - r.top) / r.height - 0.5) * span,
+          (chart.detail ? state.me.x : (d?.x ?? ORIGIN)) + ((e.clientX - r.left) / r.width - 0.5) * span,
+          (chart.detail ? state.me.z : d ? 0 : ORIGIN) + ((e.clientY - r.top) / r.height - 0.5) * span,
         ].map(Math.round)
       }
       chart.onpointerleave = () => (chart.cursor = null)
@@ -1049,8 +1090,35 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     main.scrollTop = pos
   }
   function update(data) {
+    if (state?.me.id !== data.me.id) follow()
+    const animal = $('#animal-offer'),
+      bond = data.animal
+    animal.hidden = !bond
+    if (bond) {
+      const seconds = Math.max(0, Math.ceil((bond.until - data.now) / 1000))
+      setText(
+        animal.querySelector('span'),
+        label[bond.type] +
+          ' · ' +
+          (bond.available ? 'Vertraut dir' : species[bond.type].pace ? 'Schon im Stall' : 'Stall voll') +
+          ' · ' +
+          seconds +
+          ' s',
+      )
+      for (const b of animal.querySelectorAll('button')) b.dataset.item = bond.token
+      animal.querySelector('[data-op=adopt]').disabled = !bond.available
+    }
+    const previousVenue = state?.me.room?.venue
     state = data
     const p = state.me
+    if (p.room?.venue && (p.room.venue !== previousVenue || page === 'home')) open('venue', p.room.venue)
+    if (page === 'venue' && !p.room?.venue) open('')
+    const banner = $('#journey-label')
+    const caption = journeyLabel(p, state.now)
+    banner.hidden = !caption
+    if (caption) setText(banner.querySelector('span'), caption)
+    banner.querySelector('button').hidden = !route || !!p.trip
+    document.body.classList.toggle('passenger', !!p.trip)
     saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
     if (!saddle.hidden) {
       const down = !!p.mount
@@ -1125,7 +1193,9 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
     })
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
-    const loc = depthAt(p)?.hall || (town(p) ? town(p).role + ' ' + town(p).name : zone(p)),
+    const loc =
+        depthAt(p)?.hall ||
+        (town(p) ? (town(p).quarter || town(p).role) + ' · ' + town(p).name : zone(p)),
       threat = frontier[danger(p)]
     const wanted =
       town(p) &&
@@ -1172,7 +1242,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
           .map((k) => ' · ' + names[k] + ' ' + Math.ceil((p[k] - state.now) / 1000) + ' s')
           .join('') +
         (burning(p, state.now) ? ' · Fackel ' + duration(p, state.now) : '') +
-        (swimming(p, state.ice)
+        (!p.trip && swimming(p, state.ice)
           ? ' · Schwimmen ' + decimal(skillValue(p, 'swim')) + (p.sp <= 0 ? ' · Erschöpft' : '')
           : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
@@ -1243,8 +1313,8 @@ function map(c, s, full, survey) {
     depth = depthAt(s.me),
     k = full ? w / (depth ? 68 : detail ? 132 : SIZE * 2 + 30) : w / 53,
     p = s.me
-  const X = (x) => h + k * (x - (full && !detail ? depth?.x || 0 : p.x)),
-    Z = (z) => h + k * (z - (full && !detail ? 0 : p.z))
+  const X = (x) => h + k * (x - (full && !detail ? (depth?.x ?? ORIGIN) : p.x)),
+    Z = (z) => h + k * (z - (full && !detail ? (depth ? 0 : ORIGIN) : p.z))
   function disk(x, z, r, color, outline = false) {
     if (!survey?.known(x, z)) return
     g.beginPath()
@@ -1312,7 +1382,7 @@ function map(c, s, full, survey) {
     g.strokeStyle = '#ffe89dcc'
     g.lineWidth = 2.8
     g.beginPath()
-    for (const t of towns) {
+    for (const t of zones) {
       g.beginPath()
       g.arc(X(t.x), Z(t.z), t.r * k, 0, Math.PI * 2)
       g.stroke()
@@ -1323,6 +1393,18 @@ function map(c, s, full, survey) {
       c.background.width = c.background.height = w
       c.background.getContext('2d').drawImage(c, 0, 0)
     }
+  }
+  if (!depth) {
+    paintRoute(g, X, Z, k)
+    for (const o of venues) {
+      const port = o.kind === 'port',
+        station = port || o.kind === 'post'
+      if (!station && full && !detail) continue
+      disk(o.x, o.z, station ? 7 : 4, port ? '#5ef2f9' : station ? '#ffbf57' : '#fff4cd', true)
+    }
+    for (const o of sights)
+      disk(o.x, o.z, 6, p.discoveries?.includes(o.title) ? '#8fffca' : '#ceb1ff', true)
+    if (!full || detail) for (const o of signs) disk(o.x, o.z, 5, '#c79c64', true)
   }
   if (!depth) for (const d of depths) disk(d.gate.x, d.gate.z, full ? 9 : 10, '#b27bff', true)
   if (!depth)
@@ -1360,6 +1442,9 @@ function map(c, s, full, survey) {
       g.fillStyle = color
       g.fillText(text, X(x), Z(z))
     }
+    for (const o of venues)
+      if (detail || (o.kind === 'port' && o.station !== 0))
+        title(o.x, o.z - 2.7, o.title, 'bold 15px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad')
     if (detail)
       for (const o of [castle, ...tailors]) title(o.x, o.z - 4, o.title, 'bold 17px Inter', '#ffdfa0')
     for (const [x, z, name] of [...ruins, [-2, -48, 'Kronenruine']]) {
@@ -1367,6 +1452,11 @@ function map(c, s, full, survey) {
       title(x, z - 10, name, 'bold 18px Inter', '#ffebbd')
     }
     for (const [x, z, name] of [
+      [-525, -194, 'Nachtspiegel'],
+      [-493, 122, 'Schilfmeer'],
+      [-185, -475, 'Glasfjord'],
+      [110, -500, 'Silberauge'],
+      [-526, -295, 'Nachtforst'],
       [-126, 65, 'Spiegelsee'],
       [130, -98, 'Drachensee'],
       [-267, 62, 'Irrlichtermoor'],
@@ -1379,7 +1469,7 @@ function map(c, s, full, survey) {
     }
     if (detail)
       for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499')
-    for (const t of towns) {
+    for (const t of settlements) {
       if (!survey?.known(t.x, t.z)) continue
       const x = X(t.x),
         y = Z(t.z)

@@ -61,9 +61,12 @@ test('New pets need their own food, defend their owner and persist, wild monster
       mob.hp = 1
       g.handle(a, { op: 'act', key: 7, id: mob.id })
       assert.deepEqual(p.pets, [])
+      g.tameRoll = () => 0
       p.bag[kind.food] = 1
       g.now += 2000
       g.handle(a, { op: 'act', key: 7, id: mob.id })
+      assert.deepEqual(p.pets, [])
+      g.handle(a, { op: 'adopt', item: g.snapshot(a).animal.token })
       assert.deepEqual(p.pets, [type])
       const enemy = { x: p.x, z: p.z, type: 'wolf', hp: 100, target: p.id, attackAt: g.now + 1000 }
       g.mobs = [enemy]

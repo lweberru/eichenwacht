@@ -1,3 +1,4 @@
+import { road } from '../client/land.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
@@ -67,7 +68,10 @@ export function pursue(g, m, dest, q, step, retreat = false) {
     const angle = base + bias + offset * side
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
     if (
-      (m.type === 'guard' ? dist(m.town, next) >= m.town.r : species[m.type].dmg && safe(next)) ||
+      (m.type === 'guard'
+        ? dist(m.town, next) >= m.town.r
+        : (species[m.type].dmg || m.anger) && safe(next)) ||
+      ((m.rangeId || m.elite) && species[m.type].dmg && road(next.x, next.z) < 1.4) ||
       !clear(next, obstacles)
     )
       continue

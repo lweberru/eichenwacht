@@ -95,6 +95,8 @@ export function restKey({ me: p, weather, now }) {
   ]
 }
 export function restPanel({ me: p, weather, now }, button) {
+  if (p.trip) return '<p>Sicher unterwegs nach ' + p.trip.name + '.</p>'
+  if (p.room?.venue) return button('Rasten & Figur wechseln', 'sleep')
   if (p.room)
     return p.room.royal
       ? button('Im Schloss rasten', 'sleep')

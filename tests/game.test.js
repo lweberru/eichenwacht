@@ -123,15 +123,18 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
 })
 test('Tame, build and breed, keep the house and its private chest after death and reload', () => {
   const { g, a, b, op, act } = setup()
+  g.tameRoll = () => 0
   const fox = g.mobs.find((o) => o.type === 'fox')
   for (let i = 0; i < 2; i++) {
     let m = g.mobs.filter((o) => o.type === 'fox')[i]
     Object.assign(a.p, { x: m.x, z: m.z })
     act(a, 7, m.id)
+    assert.equal(a.p.pets.length, i)
+    op(a, { op: 'adopt', item: g.snapshot(a).animal.token })
   }
   assert.equal(fox.hp, 0)
   assert.equal(a.p.pets.length, 2)
-  Object.assign(a.p, { x: -25, z: 6.3 })
+  Object.assign(a.p, { x: -70, z: -47.7 })
   builder(a.p)
   a.p.bag.fish = 3
   op(a, { op: 'build' })
@@ -155,9 +158,13 @@ test('Tame, build and breed, keep the house and its private chest after death an
 test('Ranged monster combat grants loot and the northern shrine accepts fire hearts', () => {
   const { g, a, act } = setup()
   const m = g.mobs.find((o) => o.type === 'wyrm')
+  a.p.bag.resin = 20
   Object.assign(a.p, { x: m.x + 6, z: m.z })
   a.p.weapon = 'magic'
-  for (let i = 0; i < 6; i++) act(a, 2, m.id)
+  for (let i = 0; i < 20 && m.hp > 0; i++) {
+    a.p.mp = 100
+    act(a, 2, m.id)
+  }
   assert.ok(m.hp <= 0)
   assert.equal(g.db.loot.length, 0)
   assert.equal(a.p.bag.ruby, 1)
@@ -186,7 +193,7 @@ test('Reject invalid prices, spoofed moves, duplicate sessions, malformed names 
 })
 test('Home shops sell listed items but do not grant access to private storage', () => {
   const { g, a, b, op, act, messages } = setup()
-  for (const s of [a, b]) Object.assign(s.p, { x: -25, z: 6.3 })
+  for (const s of [a, b]) Object.assign(s.p, { x: -70, z: -47.7 })
   builder(b.p)
   op(b, { op: 'build' })
   const shop = g.home(b.p).id
@@ -250,7 +257,9 @@ test('All 45 skills train through play. Attributes and derived values rise.', ()
   act(a, 6)
   const fox = g.mobs.find((o) => o.type === 'fox')
   at(fox)
+  g.tameRoll = () => 0
   act(a, 7, fox.id)
+  op(a, { op: 'adopt', item: g.snapshot(a).animal.token })
   skill('vet')
   const wolf = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
@@ -340,6 +349,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
       m = g.mobs.find((o) => o.type === 'wolf')
     g.mobs = [m]
     m.hp = m.max = 1000
+    Object.assign(m, { x: 0, z: -25 })
     Object.assign(p, { x: 1, z: -25, hp: 30, bag: {} })
     Object.assign(b.p, { x: 2, z: -25, hp: 30 })
     a.p.team = b.p.team = 'test'
@@ -503,8 +513,8 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   assert.match(g.snapshot(a).buildProblem, /Stadt/)
   op(a, { op: 'build' })
   assert.equal(a.p.bag.chest, 1)
-  Object.assign(a.p, { x: -25, z: 6.3 })
-  g.db.spawns.push({ x: -25, z: 2 })
+  Object.assign(a.p, { x: -70, z: -47.7 })
+  g.db.spawns.push({ x: -70, z: -52 })
   assert.match(g.snapshot(a).buildProblem, /Spawnpunkt/)
   op(a, { op: 'build' })
   assert.equal(a.p.bag.chest, 1)
@@ -512,7 +522,7 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   builder(a.p)
   assert.equal(g.snapshot(a).buildProblem, '')
   op(a, { op: 'build' })
-  assert.equal(g.home(a.p).z, 2)
+  assert.equal(g.home(a.p).z, -52)
   assert.equal(a.p.bag.chest, undefined)
   assert.equal(g.snapshot(a).buildProblem, undefined)
 })

@@ -27,7 +27,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
-4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume mit mehreren Hieben. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
+4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume mit mehreren Hieben. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt bekommst du Material, Bögen, Pfeile und Dietriche. Für Klingen gehst du zur Schmiede, für Brot zur Bäckerei.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Wähle zum Zaubern **B → Zauberstab anlegen**. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
 6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
@@ -122,7 +122,9 @@ Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz
 
 **Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
-**Vollbild am iPad.** Die Spielfläche und der Steuerknüppel fangen Ziehbewegungen ab. Beendet eine Systemgeste das Vollbild, erscheint kurz **Zurück ins Vollbild**. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
+**Zoom am iPad.** Ziehe zwei Finger auf der freien Spielfläche auseinander oder zusammen. Mit dem Kompass setzt du Spielzoom, Neigung und Richtung zurück. Ist die ganze Seite bereits vergrößert und sind die Tasten abgeschnitten, ziehe zwei Finger zusammen, bis die Seite wieder ins Fenster passt. Danach steuern zwei Finger wieder die Kamera. Mit einem Finger kannst du weiter durch Listen und den Chat blättern.
+
+**Vollbild am iPad.** Wische zum Umsehen auf der Spielfläche. Gesten vom Bildschirmrand kann iPadOS weiterhin abfangen. Beendet eine Systemgeste das Vollbild, bleibt **Zurück ins Vollbild** stehen, bis du es antippst oder den Hinweis mit **×** schließt. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
 
 **Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **Porträt → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe unter **Sprachausgabe** prüft ausschließlich die Stimme des Geräts.
 
@@ -239,7 +241,7 @@ Die Ausgabe ist anfangs ausgeschaltet. Stimmen und Wiedergabe hängen vom Browse
 
 Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 45 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
 
-Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst, Bogenbau oder Inschriftenkunde. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
+Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst, Bogenbau oder Inschriftenkunde. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
 
 ## Spezialangriffe und Weltbosse
 
@@ -251,7 +253,7 @@ Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder r
 | Fernkampf | 5 Ausdauer und kein Pfeil | Ausdauer und genau ein Pfeil. Die Armbrust durchschlägt eine Reihe oder lässt einen Schuss am Ziel zersplittern. |
 | Magie | 5 Mana und keine Zutat | Mana und ein Sternkraut je Stabmanöver. Sternlanze trifft ein Ziel, Eisblüte bremst am Einschlag und gefriert Wasser, Supernova trifft rundum bis zu acht Monster in 6,5 m. |
 
-**Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
+**Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Die Schmieden und der Reparaturdienst am Marktstand schärfen Waffen für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
 
 **Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Der Server entscheidet beim Auslösen über den Treffer. Klang, Leuchtspuren und Zahlen begleiten die Bewegung. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
@@ -299,9 +301,18 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ![Bestiarium mit den 16 neuen Arten im Hochformat](docs/Bestiarium.jpg)
 
+### Tiere zähmen und üben
+
+1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Zähmen** oder die Standardtaste **7**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
+2. Jeder zulässige Versuch verbraucht eine Futterportion und übt Tierzähmung, auch bei einem Fehlschlag oder mit sechs Begleitern. Ein Rotfuchs braucht eine Forelle und vertraut dir auf Rang 0 in 55 % der Fälle. Vor dem nächsten Versuch vergehen mindestens 2,5 Sekunden. Fehlendes Futter oder ein zu niedriger Rang kosten dich nichts und geben keine Übung.
+3. Scheitert der Versuch, flieht das Tier meistens. In der Wildnis greift es bei einem Fünftel der Fehlschläge bis zu acht Sekunden lang an. In Schutzzonen flieht es immer. Je höher deine Fertigkeit, desto seltener scheitert ein Versuch.
+4. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
+
+![Ein Rotfuchs wartet auf die Entscheidung zwischen Aufnehmen und Freilassen](docs/Tierzaehmung.jpg)
+
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran und drücke **7**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, drücke **7** und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
 | Pferd | Gebiet | Tierzähmung | Reiten | Futter |
 | --- | --- | --- | --- | --- |
@@ -420,7 +431,35 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 
 **KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
+## Postkutsche und Küstensegler
+
+Die **Poststation in Lichtfurt** liegt nordwestlich vom Brunnen bei **X −11 / Z −9**. Achte auf die Uhr über dem Eingang. Klicke den Bau an oder gehe bis zur Tür und tippe auf **Eintreten**. Auf der Tastatur geht das mit **E**.
+
+1. Wähle im Fahrplan eine direkte Verbindung. Aus Lichtfurt fährt die Post nach Dornhafen, Falkenfels, Goldhain und Frostwacht. Die vier Linien starten zeitversetzt. Ein grauer Knopf zählt bis zum nächsten Einstieg herunter.
+2. **Einsteigen** kostet je nach Strecke 4 bis 8 Gold. Du sitzt bis zur Abfahrt im Wagen oder auf dem Schiff. Du siehst die Fahrt durch die Welt und erkundest unterwegs die Karte. Bewegung, Kampf und Sammeln sind währenddessen gesperrt. Beim Wiederanmelden setzt du die bezahlte Fahrt fort oder stehst bereits am Ziel.
+3. Umsteigen kannst du beispielsweise in Falkenfels nach **Weidenbrück** oder in Frostwacht nach **Hochquell**. Für eine Seereise fahre zuerst nach **Dornhafen**. Die Häfen liegen von Nord nach Süd in **Nordlicht, Eisbucht, Dornhafen und Südkap**. Der Steg und das Hafenviertel sind geschützt.
+
+[Alle Stationen mit Koordinaten, Preisen und Fahrzeiten](HANDBUCH.md#poststellen-und-häfen). Kutschen fahren je Richtung alle 72 Sekunden, Schiffe alle 96 Sekunden. Der Einstieg beginnt 24 bzw. 32 Sekunden vorher.
+
+![Postkutsche auf der Straße nach Goldhain mit Wegweiser](docs/Postkutsche.jpg)
+
+## Marktviertel und Gaststuben
+
+In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein Wirtshaus. Öffne **M → Umgebung vergrößern** für die Namen der bereits entdeckten Gebäude. **Umsehen** schließt den Verkauf. Am Tresen öffnet **E** das Angebot erneut. **Ins Freie** führt vor dieselbe Tür zurück.
+
+- In Lichtfurt findest du den Bäcker nördlich des Brunnens bei **3 / −14**, den Fischhandel am Mühlenweg bei **−47 / 11** und die Schmiede jenseits der Brücke bei **32 / −5**. Der Fischhandel nimmt deinen Fang an. Die Schmiede verkauft und repariert Waffen.
+- Im Wirtshaus **Zum stillen Hirsch** bei **−15 / 4** kostet ein Eintopf 4 Gold und füllt Leben und Ausdauer auf. Übernachten und zur Figurenauswahl wechseln ist kostenlos.
+- Apotheken verkaufen Tränke, die Zimmerei führt Bögen und Pfeile. In der Edelsteinschleiferei bekommst du auch Zauberstäbe. Der Spielermarkt bleibt am Marktstand. [Alle Fachgeschäfte](HANDBUCH.md#geschäfte-in-den-orten)
+
 ## Die neue Landschaft erkunden
+
+Die Oberfläche misst **1.080 × 1.080 m** und reicht auf beiden Achsen von −684 bis 396. Die alten Koordinaten bleiben erhalten. Die neuen Gebiete liegen hauptsächlich im Westen und im Norden.
+
+Klicke an einer Kreuzung auf den **Wegweiser** oder tippe in Reichweite auf **Lesen**. Wähle **Weg zeigen** bei einem der Orte oder Häfen. Die goldene Linie erscheint in erkundeten Teilen der Karte. Die Richtungsangabe hilft an der Grenze des Nebels. Mit **×** beendest du die Wegführung.
+
+Suche abseits der Straße nach 14 Denkmälern. Untersuche das erste beispielsweise beim Sonnenbogen nordöstlich von Lichtfurt. Jeder Erstfund gibt deiner Figur 12 Gold und eine Geschichte unter **M → Entdeckungen**.
+
+Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im Moor lauern Kröten und Baumwesen. Viele Landstriche sind ruhig. Wildtiere in den Revieren kehren nach drei bis sechs Minuten zurück. Auf Straßen sind weiterhin angekündigte Überfälle und außerhalb der Schutzzonen PvP möglich.
 
 Öffne **M** für die Übersicht und wähle „Umgebung vergrößern“ für eine Nahansicht. Die Karte und die kleine Karte am Bildrand zeigen nur erkundete Flächen. Für jede Figur speichert der Server die Oberfläche und jede der fünf Dungeon-Ebenen getrennt. Einmal entdeckte Felder bleiben nach einem Wechsel, einer Abmeldung, einem Gerätewechsel und einem Neustart bekannt. Die Wegbeschreibung zu den Portalen und Meldungen zu Weltereignissen helfen auch im Nebel.
 
@@ -431,7 +470,7 @@ Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im 
 Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
 - Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Wirf am Ufer mit **6** aus und hole beim Biss mit **6** ein.
-- **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Das Boot ist eine Kulisse.
+- **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Im Hafenamt bei **238 / 90** buchst du die Weiterfahrt zur Eisbucht oder zum Südkap.
 - **Frostwacht** liegt zwischen Blausee und Weißgrat. Die Wege führen durch verschneite Nadelwälder und zwischen Felsformationen hindurch.
 - Von **Goldhain** geht es an Getreidefeldern entlang zum Spiegelsee. Im Westen warten das Irrlichtermoor, der Moorturm und die Rabenklamm bei **Falkenfels**.
 
@@ -459,7 +498,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 ## Ein Haus bauen
 
 1. Stelle unter **C** aus acht Holz und zwei Eisenerz Bausätze her. Ab Schreinerei 10 erhöht sich die Ausbeute. Übe auch Holzfällen und Schmiedekunst. Der Markt verkauft keine fertigen Bausätze.
-2. Suche außerhalb der Orte eine trockene Lichtung. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
+2. Suche außerhalb der Orte eine trockene Lichtung. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Straßen, Häfen, Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
 3. Wähle den Bauplan und **Haus errichten**. Die Waldhütte setzt Schreinerei 70, Holzfällen 50 und Schmiedekunst 45 voraus. Sie kostet zwölf Bausätze, 220 Holz, 95 Eisenerz, 900 Gold und zwei Wächterkerne. Pro Figur ist ein Haus möglich. Später kannst du zur nächstgrößeren Stufe oder direkt zum Gutshaus ausbauen. Du zahlst die Differenz. [Alle Baupläne](HANDBUCH.md#hausbau)
 4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt ein anwesender oder schlafender Gast nach Lichtfurt zurück. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
 5. Baue innen über **H** einen Ofen und mindestens ein Bett. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.

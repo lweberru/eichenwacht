@@ -620,6 +620,224 @@ function flowers(x, z, c, n, y = 0) {
     lump(c, X + 0.06, y + h, Z, 0.108, 0.103, 0.106)
   }
 }
+const livery = {
+  post: 0xa33024,
+  port: 0x1c5779,
+  baker: 0xde8528,
+  fish: 0x26797e,
+  forge: 0x6a3645,
+  inn: 0x477742,
+  herbs: 0x448476,
+  wood: 0x8c4d2a,
+  jewels: 0x744895,
+}
+function wares(kind, x, y, z) {
+  for (let j = 0; j < 3; j++) {
+    const u = x + (j - 1) * 0.34
+    if (kind === 'baker') {
+      oval(0xd88733, u, y + 0.105, z, 0.15, 0.13, 0.31, 0, 0.2)
+      for (let n = -1; n <= 1; n++)
+        box(0xffcd6b, u, y + 0.224, z + 0.12 * n, 0.18, 0.018, 0.032, 0, 0.33)
+    } else if (kind === 'fish') {
+      oval(0x71acae, u, y + 0.08, z, 0.112, 0.085, 0.29)
+      lump(pale, u, y + 0.09, z - 0.27, 0.13, 0.034, 0.105)
+      lump(dark, u, y + 0.14, z + 0.18, 0.027)
+    } else if (kind === 'forge') {
+      box(iron, u, y + 0.066, z, 0.082, 0.095, 0.64)
+      box(gold, u, y + 0.105, z - 0.21, 0.29, 0.054, 0.06)
+    } else if (kind === 'inn' || kind === 'herbs') {
+      const c = kind === 'inn' ? oak : [0x21736a, 0x844291, 0x9c4924][j]
+      cyl(c, u, y + 0.16, z, 0.115, 0.31, 0.89)
+      cyl(kind === 'inn' ? linen : c, u, y + 0.35, z, 0.084, 0.11)
+      if (kind === 'herbs') cyl(cut, u, y + 0.43, z, 0.05, 0.06)
+    } else if (kind === 'jewels') {
+      lump([0x16bfb8, 0xe53a35, 0x9067d5][j], u, y + 0.14, z, 0.128, 0.18, 0.126)
+    } else if (kind === 'wood') {
+      cyl(timber, u, y + 0.13, z, 0.127, 0.71, 1, 9, PI / 2)
+      cyl(cut, u, y + 0.13, z + 0.357, 0.107, 0.01, 1, 9, PI / 2)
+    } else {
+      cyl(linen, u, y + 0.09, z, 0.09, 0.63, 1, 12, PI / 2)
+      cyl(cloth, u, y + 0.09, z, 0.1, 0.049, 1, 12, PI / 2)
+    }
+  }
+}
+function storefront(o) {
+  const color = livery[o.kind],
+    work = o.kind
+  if (work === 'forge' || work === 'wood') {
+    // Low, open workshop under a timber roof. Brick furnace or stacked sawn logs.
+    box(stone, 0, 0.14, 0, 6.1, 0.28, 5.3)
+    box(work === 'forge' ? stone : oak, 0, 1.82, -2.36, 5.91, 3.54, 0.32)
+    for (const s of [-1, 1]) {
+      for (const z of [-2.32, 0, 2.38]) {
+        box(timber, s * 2.83, 1.98, z, 0.31, 3.78, 0.31)
+        beam(cut, s * 2.83, 2.34, z, s * 1.63, 3.64, z, 0.134)
+      }
+      box(oak, s * 2.83, 3.42, 0, 0.42, 0.28, 5.44)
+      box(work === 'forge' ? 0x394857 : 0x805034, s * 1.64, 4.24, 0, 3.57, 0.28, 6.32, 0, 0, -s * 0.4)
+      for (let i = -5; i <= 5; i++)
+        box(iron, s * 1.64, 4.39, i * 0.592, 3.62, 0.077, 0.081, 0, 0, -s * 0.4)
+      lamp(s * 0.93, 2.83, 2.16)
+    }
+    box(timber, 0, 4.98, 0, 0.39, 0.39, 6.45)
+    box(cut, 0, 3.48, 2.48, 6.32, 0.37, 0.31)
+    if (work === 'forge') {
+      box(0x743c28, -1.47, 1.88, -1, 2.37, 3.52, 1.86)
+      box(dark, -1.47, 1.47, 0.02, 1.59, 1.58, 0.22)
+      for (let j = 0; j < 20; j++)
+        lump(
+          j % 2 ? 0xff6507 : 0xffb526,
+          -1.45 + 0.66 * sin(j),
+          0.98,
+          0.16 + 0.15 * cos(j),
+          0.14,
+          0.36 + 0.17 * sin(j * 3),
+          0.15,
+        )
+      cyl(timber, 0.68, 0.72, 0.92, 0.44, 0.87)
+      box(iron, 0.68, 1.36, 0.92, 1.26, 0.45, 0.54)
+      cyl(iron, -0.16, 1.47, 0.92, 0.26, 0.56, 0.08, 10, 0, 0, PI / 2)
+      for (let i = 0; i < 5; i++) {
+        beam(iron, 2, 0.4, -1 + i * 0.36, 2.53, 2.56, -1 + i * 0.36, 0.08)
+      }
+    } else {
+      for (let row = 0; row < 4; row++)
+        for (let j = 0; j < 4 - row; j++) {
+          const x = -2.21 + j * 0.66 + row * 0.33
+          cyl(oak, x, 0.61 + row * 0.56, -0.1, 0.32, 4, 1, 10, PI / 2)
+          cyl(cut, x, 0.61 + row * 0.56, 1.92, 0.293, 0.051, 1, 10, PI / 2)
+        }
+      for (let i = 0; i < 9; i++) box(i % 2 ? cut : oak, 1.49, 0.39 + 0.16 * i, 0.1, 1.52, 0.144, 4)
+    }
+  } else building(o.style % 3)
+  if (work === 'post') {
+    // Gilded dial above the entrance and a bell in the roof turret.
+    cyl(gold, 0, 5.29, 2.93, 1, 0.25, 1, 32, PI / 2)
+    cyl(linen, 0, 5.29, 3.08, 0.88, 0.08, 1, 32, PI / 2)
+    for (let i = 0; i < 12; i++)
+      box(
+        iron,
+        0.73 * sin((i * PI) / 6),
+        5.29 + 0.73 * cos((i * PI) / 6),
+        3.14,
+        0.068,
+        0.19,
+        0.04,
+        0,
+        0,
+        (-i * PI) / 6,
+      )
+    beam(dark, 0, 5.29, 3.2, 0.5, 5.61, 3.2, 0.046)
+    beam(dark, 0, 5.29, 3.2, -0.37, 5.49, 3.2, 0.065)
+    for (const x of [-0.54, 0.54]) for (const z of [-1.6, -0.52]) cyl(oak, x, 7.44, z, 0.084, 2.14)
+    cyl(gold, 0, 7.89, -1.06, 0.39, 0.66, 0.55)
+    cyl(0x324d59, 0, 9.06, -1.06, 1.28, 1.4, 0.02, 4, 0, PI / 4)
+  }
+  if (work === 'port' || work === 'jewels') {
+    const c = work === 'port' ? 0x245d76 : 0x447880
+    cyl(stone, -2.28, 3.69, -1.06, 1.27, 7.3, 0.77, 12)
+    for (let i = 0; i < 4; i++) cyl(c, -2.28, 2.3 + 1.29 * i, -1.06, 1.24 - i * 0.064, 0.44, 1, 12)
+    cyl(gold, -2.28, 7.74, -1.06, 0.84, 0.86, 1, 12)
+    cyl(iron, -2.28, 7.2, -1.06, 1.19, 0.25, 1, 12)
+    cyl(c, -2.28, 8.94, -1.06, 1.22, 1.65, 0.04, 12)
+    lump(gold, -2.28, 9.9, -1.06, 0.21)
+  }
+  if (work === 'inn') {
+    box(oak, 0, 4.11, 3.05, 6.14, 0.24, 1.05)
+    for (let j = -7; j <= 7; j++) box(timber, j * 0.406, 4.59, 3.49, 0.115, 0.98, 0.12)
+    box(cut, 0, 5.07, 3.49, 6.17, 0.142, 0.19)
+    for (const s of [-1, 1]) {
+      box(timber, s * 2.88, 2.11, 3.41, 0.2, 4.22, 0.21)
+      flowers(s * 2.11, 3.54, 0xf55c46, 28, 4.64)
+    }
+  }
+  // Painted shutters, a striped shop blind, and the profession's display.
+  for (const j of [-1, 1]) {
+    const x = 1.96 * j
+    box(color, x, 3.98, 2.67, 1.08, 0.32, 0.15)
+    box(timber, x, 0.54, 3.04, 1.44, 0.94, 0.71)
+    box(cut, x, 1.06, 3.04, 1.57, 0.14, 0.8)
+    wares(work, x, 1.13, 3.04)
+    for (let k = -3; k <= 3; k++) {
+      const c = k % 2 ? color : linen
+      box(c, x + k * 0.263, 2.64, 3.09, 0.27, 0.11, 1.31, 0.29)
+      box(c, x + k * 0.263, 2.36, 3.7, 0.265, 0.25, 0.07)
+    }
+  }
+  if (work === 'forge' || work === 'baker') {
+    box(stone, -2, 5, -0.65, 0.85, 4, 0.93)
+    for (let j = 0; j < 5; j++) box(iron, -2, 5 + j * 0.48, -0.65, 0.94, 0.098, 1)
+    box(dark, -2, 7, -0.65, 1.1, 0.25, 1.18)
+  }
+  if (work === 'post' || work === 'port') {
+    cyl(timber, 0, 6.45, 0, 0.108, 3.95)
+    for (let i = 0; i < 8; i++)
+      box(
+        i === 3 ? gold : color,
+        0.13 + i * 0.235,
+        7.88,
+        sin(0.76 * i) * 0.16,
+        0.27,
+        0.89 - i * 0.059,
+        0.074,
+        0,
+        -0.35 * cos(0.76 * i),
+      )
+    lump(gold, 0, 8.52, 0, 0.18)
+  }
+  if (work === 'wood' || work === 'inn') for (const s of [-1, 1]) barrel(s * 3.1, -1.23)
+  if (work === 'herbs' || work === 'inn')
+    for (const s of [-1, 1]) flowers(1.87 * s, 2.76, work === 'herbs' ? 0xaa8bfd : 0xe45943, 18, 3.87)
+}
+function monument(kind) {
+  if (kind === 1) {
+    stoneArch()
+    return
+  }
+  if (kind === 2) {
+    well()
+    return
+  }
+  for (let i = 0; i < 3; i++)
+    cyl(i === 1 ? iron : stone, 0, i * 0.22 + 0.11, 0, 1.62 - i * 0.19, 0.22, 0.93, 10)
+  for (let i = 0; i < 6; i++)
+    cyl(i % 2 ? pale : stone, 0, 0.86 + i * 0.4, 0, 0.61 - i * 0.04, 0.4, 0.97, 8)
+  if (kind === 3) {
+    for (let j = 0; j < 12; j++) {
+      const a = (j * PI) / 6
+      beam(
+        gold,
+        0.82 * sin(a),
+        3.62 + 0.82 * cos(a),
+        0,
+        0.82 * sin(a + PI / 6),
+        3.62 + 0.82 * cos(a + PI / 6),
+        0,
+        0.069,
+      )
+    }
+    lump(0x76f2e7, 0, 3.6, 0, 0.29, 0.46, 0.29)
+  } else {
+    cyl(iron, 0, 3.27, 0, 0.95, 0.18)
+    cyl(0x4a898d, 0, 3.75, 0, 0.73, 1, 0.05)
+  }
+}
+function waypost() {
+  cyl(oak, 0, 1.52, 0, 0.112, 3.05, 0.86)
+  for (const [j, s] of [1, -1, 1].entries()) {
+    const y = 2.7 - j * 0.47
+    box(timber, s * 0.41, y, 0.12, 1.84, 0.39, 0.115)
+    box(cut, s * 0.41, y, 0.19, 1.74, 0.312, 0.045)
+    box(cut, s * 1.29, y, 0.17, 0.265, 0.265, 0.125, 0, 0, 0.785)
+    for (let k = 0; k < 2; k++)
+      box(dark, s * 0.89, y + (k - 0.5) * 0.11, 0.22, 0.19, 0.052, 0.04, 0, 0, (k ? -0.69 : 0.69) * s)
+    for (let i = 0; i < 5; i++)
+      box(oak, s * (0.55 - i * 0.142), y, 0.22, 0.062, 0.16 - (i % 2) * 0.069, 0.04)
+  }
+  cyl(iron, 0, 0.26, 0, 0.18, 0.48)
+  cyl(gold, 0, 3.07, 0, 0.189, 0.23, 0.24)
+}
+
 export function model(o) {
   let t = o.type,
     kind = o.style || 0
@@ -634,6 +852,15 @@ export function model(o) {
   rnd = random(5213 + (Number(kind) || 0) * 61)
   let m = cached(t + kind + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
     switch (t) {
+      case 'venue':
+        storefront(o)
+        break
+      case 'relic':
+        monument(kind)
+        break
+      case 'sign':
+        waypost()
+        break
       case 'peak':
         mountain(kind)
         break
@@ -1236,6 +1463,87 @@ const heights = [1, 1.055, 0.83, 1.09]
 export function eyeLevel(look) {
   return 2.19 * (heights[look?.race] ?? 1)
 }
+function transport(root, kind) {
+  const carriage = new T.Group()
+  root.add(carriage)
+  if (kind === 'port') {
+    const ship = fishingBoat()
+    ship.position.set(0, 0.01, 1.4)
+    ship.rotation.set(0, 0, 0)
+    carriage.add(ship)
+    part(carriage, 0, 0, 0, 'passenger-seat', () => {
+      box(cut, 0, 0.67, 0, 1.86, 0.13, 0.51)
+      crate(0.48, 0.33, 2.7, 0.61)
+      barrel(-0.48, 2.75, 0.28)
+    })
+    return (t) => {
+      carriage.position.y = 0.056 + 0.043 * sin(t * 2)
+      carriage.rotation.z = 0.038 * sin(t * 1.7)
+      return carriage.position.y - 0.28
+    }
+  }
+  const bay = animal('dun', false),
+    wheels = []
+  carriage.add(bay)
+  bay.position.set(0, 0, 3.32)
+  part(carriage, 0, 0, 0, 'stagecoach', () => {
+    box(timber, 0, 0.69, 0, 1.78, 0.26, 2.98)
+    box(0x912421, 0, 1.02, 0, 1.76, 0.52, 2.73)
+    box(oak, 0, 1.29, 0, 1.64, 0.15, 0.67)
+    box(0x681525, 0, 1.64, -0.39, 1.6, 0.65, 0.23)
+    for (const side of [-1, 1]) {
+      beam(timber, side * 0.63, 0.75, 1, side * 0.6, 1.12, 3.82, 0.073)
+      beam(cut, side * 0.51, 1.71, 0.56, side * 0.38, 1.88, 4, 0.031)
+      box(0xad3027, side * 0.9, 1.23, 0, 0.135, 0.65, 2.83)
+      for (const y of [0.96, 1.57]) box(gold, side * 0.9, y, 0, 0.16, 0.068, 2.92)
+      for (const z of [-1.25, 1.25]) {
+        cyl(oak, side * 0.8, 1.94, z, 0.071, 1.96)
+        lump(gold, side * 0.8, 2.97, z, 0.105)
+        lamp(side * 0.86, 1.67, z)
+      }
+      for (let i = 0; i < 4; i++) {
+        const x = side * (0.78 - i * 0.216)
+        box(
+          i === 1 ? gold : 0x883428,
+          x,
+          2.94 + 0.18 * (1 - x * x),
+          -0.85,
+          0.24,
+          0.135,
+          1.13,
+          0,
+          0,
+          -0.29 * x,
+        )
+      }
+      crate(side * 0.46, 1.34, -1.02, 0.58)
+    }
+  })
+  for (const x of [-1, 1])
+    for (const z of [-0.97, 0.97]) {
+      const wheel = part(carriage, x * 1.021, 0.635, z, 'coach-wheel', () => {
+        for (let j = 0; j < 16; j++) {
+          const a = (j * PI) / 8,
+            b = a + PI / 8
+          beam(iron, 0, 0.586 * sin(a), 0.586 * cos(a), 0, 0.586 * sin(b), 0.586 * cos(b), 0.077)
+          if (j % 2) beam(cut, 0, 0, 0, 0, 0.586 * sin(a), 0.586 * cos(a), 0.043)
+        }
+        cyl(gold, 0, 0, 0, 0.124, 0.24, 1, 12, 0, 0, PI / 2)
+      })
+      wheels.push(wheel)
+    }
+  let spin = 0,
+    last
+  return (t, k, effort, phase) => {
+    const dt = Math.max(0, Math.min(0.1, t - (last ?? t)))
+    last = t
+    bay.animate(t, k, 0, 0, 0, effort, phase)
+    spin += dt * effort * 15
+    wheels.forEach((w) => (w.rotation.x = spin))
+    return 0.35 + 0.036 * effort * sin(phase * 2)
+  }
+}
+
 export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const { mount, lit, armorTier, shieldTier, weaponTier } = kit
   const rider = mount ? animal(mount, true) : null
@@ -1244,6 +1552,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     body = new T.Group()
   root.add(body)
   if (rider) root.add(rider)
+  const vehicle = kit.vehicle ? transport(root, kit.vehicle) : null
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
   const look = kit.look,
@@ -1974,6 +2283,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       flame.rotation.x = -0.19 * effort + 0.095 * sin(t * 7)
       flame.rotation.z = 0.1 * cos(t * 13)
     }
+    const bench = vehicle?.(t, k, effort, phase)
+    if (vehicle) {
+      water = 0
+      k = 0
+      effort = 0
+    }
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase)
     if (rider) {
@@ -1995,6 +2310,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       body.position.z = -0.135
       body.rotation.x = effort * 0.094
     }
+    if (vehicle) {
+      body.position.y = bench
+      body.position.z = 0
+    }
     const elapsed = t - start
     const talking =
       elapsed > 0 && elapsed < duration ? Math.sin((PI * elapsed) / duration) * (1 - effort) : 0
@@ -2004,7 +2323,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     head.rotation.y = 0.087 * sin(t * 1.6)
     cloak.rotation.x = 0.021 * sin(t * 2.7) + 0.094 * Math.abs(k)
     cloak.visible = water < 0.4 && (npc || outfit !== 0)
-    if (hand) hand.visible = water < 0.35
+    if (hand) hand.visible = !vehicle && water < 0.35
     if (quiver) quiver.visible = water < 0.35
     for (let i = 0; i < 4; i++) {
       const arm = i % 2,
@@ -2012,9 +2331,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       const step = side * k * (arm ? -0.43 : 0.545)
       if (!arm) {
         const lift = Math.max(0, side * cos(phase)) * effort
-        knees[i / 2].rotation.x = rider
-          ? 0.86
-          : (0.083 + (robe ? 0.36 : 0.82) * lift) * (1 - water) + water * (0.14 + 0.525 * pull)
+        knees[i / 2].rotation.x = vehicle
+          ? 1.39
+          : rider
+            ? 0.86
+            : (0.083 + (robe ? 0.36 : 0.82) * lift) * (1 - water) + water * (0.14 + 0.525 * pull)
       }
 
       const landPitch =
@@ -2037,6 +2358,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       const pitch = arm ? 0.16 * cos(stroke) : -0.12 + 0.3 * sin(stroke - 1.9)
       parts[i].rotation.x = landPitch * (robe && !arm ? 0.419 : 1) * (1 - water) + water * pitch
       parts[i].rotation.z = side * (landSpread * (1 - water) + water * (arm ? sweep : kick))
+      if (vehicle) {
+        parts[i].rotation.x = arm ? -0.49 : -1.43
+        parts[i].rotation.z = side * 0.09
+      }
       if (rider && !arm) {
         parts[i].position.x = side * 0.482
         parts[i].rotation.z = side * 0.262
@@ -2342,8 +2667,41 @@ export function houseInterior(room) {
       ])
         box(c, 0, y, 0, s, 0.022, s, 0, 0.785)
     })
+  if (room.venue) {
+    const clerk = hero(
+      'npc',
+      1,
+      undefined,
+      {
+        forge: 'jorik',
+        post: 'brann',
+        port: 'kuno',
+        fish: 'nele',
+        baker: 'tilda',
+        herbs: 'mira',
+        inn: 'hanne',
+        jewels: 'lene',
+        wood: 'senn',
+      }[room.kind],
+    )
+    clerk.position.set(0, 0.04, -2.81)
+    root.add(clerk)
+    root.attendant = clerk
+    part(root, 0, 0, -1.6, 'counter-' + room.kind, () => {
+      box(timber, 0, 0.61, 0, 4.01, 1.19, 0.88)
+      box(livery[room.kind], 0, 0.62, 0.456, 3.86, 0.88, 0.04)
+      box(cut, 0, 1.24, 0, 4.24, 0.15, 1.09)
+      for (const s of [-1, 1]) {
+        box(gold, 0, 0.63 + s * 0.441, 0.48, 3.92, 0.06, 0.05)
+        wares(room.kind, s * 1.04, 1.32, 0)
+        lamp(s * 1.89, 1.49, 0)
+        crate(-4 + s * 0.6, 0.04, -2.23)
+      }
+      barrel(-4, -2.9)
+    })
+  }
   for (const o of layout(room)) {
-    if (!o.w || o.type === 'throne') continue
+    if (!o.w || o.type === 'throne' || o.type === 'counter') continue
     part(root, o.x - room.x, 0, o.z, 'furnish-' + o.type, () => {
       if (o.type === 'bed') {
         box(oak, 0, 0.4, 0, 1.64, 0.52, 3.06)

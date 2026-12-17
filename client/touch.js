@@ -88,16 +88,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
-  // Keep drags on the world and stick in the game. Forms, chat and panels retain native scrolling.
-  for (const surface of [canvas, pad]) {
-    surface.addEventListener(
-      'touchmove',
-      (e) => {
-        if (e.cancelable) e.preventDefault()
-      },
-      { passive: false },
-    )
-  }
   const fingers = new Map()
   let owner,
     hold,

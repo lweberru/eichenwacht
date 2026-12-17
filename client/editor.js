@@ -1,5 +1,7 @@
+import { ORIGIN } from './land.js'
 import { surface, ready } from './chart.js'
-import { towns, SIZE, objects } from './world.js'
+import { zones as towns } from './provinces.js'
+import { SIZE, objects } from './world.js'
 import { floors as depths, depthAt, species } from './depths.js'
 export function editor(root, points, transmit, selected, area) {
   const q = (s) => root.querySelector(s)
@@ -33,9 +35,9 @@ export function editor(root, points, transmit, selected, area) {
   function draw() {
     const d = active()
     scale = 325 / (d ? 33 : SIZE)
-    origin = d?.x || 0
+    origin = d?.x ?? ORIGIN
     const X = (x) => 325 + (x - origin) * scale,
-      Z = (z) => 325 + z * scale
+      Z = (z) => 325 + (z - (d ? 0 : ORIGIN)) * scale
     const dot = (x, z, r, col) => {
       c.fillStyle = col
       c.beginPath()
@@ -99,7 +101,10 @@ export function editor(root, points, transmit, selected, area) {
   map.onclick = (e) => {
     const r = map.getBoundingClientRect()
     fields.x.value = +(origin + (((e.clientX - r.left) / r.width) * 650 - 325) / scale).toFixed(1)
-    fields.z.value = +((((e.clientY - r.top) / r.height) * 650 - 325) / scale).toFixed(1)
+    fields.z.value = +(
+      (active() ? 0 : ORIGIN) +
+      (((e.clientY - r.top) / r.height) * 650 - 325) / scale
+    ).toFixed(1)
     draw()
   }
   form.oninput = draw

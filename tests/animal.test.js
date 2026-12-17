@@ -1,0 +1,201 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { odds } from '../client/taming.js'
+import { species } from '../client/depths.js'
+import { gameGestures } from '../client/gestures.js'
+
+function setup(roll = 0, z = -25) {
+  const g = new Game({ spawns: [] })
+  g.events.data.enabled = false
+  g.tameRoll = () => roll
+  function join(name) {
+    g.create(name, name)
+    const s = g.login(name, () => {})
+    Object.assign(s.p, { x: 1, z, bag: { fish: 12 } })
+    return s
+  }
+  const a = join('Mara'),
+    p = a.p
+  const fox = { type: 'fox', id: 'fox', hp: 20, max: 20, x: 0, z, base: { x: 0, z }, seconds: 180, a: 0 }
+  g.mobs = [fox]
+  const act = (s = a) => g.handle(s, { op: 'act', key: 7 })
+  const choose = (item, op = 'adopt', s = a) => g.handle(s, { op, item })
+  const wait = (ms) => g.tick(0.05, g.now + ms)
+  return { g, a, p, fox, act, choose, wait, join }
+}
+test('Taming practices without recruitment or a free slot, even if the player repeats after release', () => {
+  const { g, a, p, fox, act, choose, wait } = setup()
+  p.pets = Array(6).fill('fox')
+  act()
+  const offer = g.snapshot(a).animal
+  assert.equal(offer.available, false)
+  assert.equal(p.practice.tame, 1)
+  assert.equal(p.bag.fish, 11)
+  choose(offer.token)
+  assert.equal(fox.hp, 20)
+  assert.equal(p.pets.length, 6)
+  choose(offer.token, 'letGo')
+  assert.equal(g.snapshot(a).animal, undefined)
+  wait(500)
+  act()
+  assert.equal(p.practice.tame, 1)
+  wait(2100)
+  act()
+  assert.equal(p.practice.tame, 2)
+  assert.equal(p.bag.fish, 10)
+  assert.equal(p.pets.length, 6)
+  assert.equal(fox.hp, 20)
+})
+test('An offer belongs to one player and one attempt, is consumed once and schedules the usual respawn', () => {
+  const { g, a, join, act, p, fox, choose, wait } = setup()
+  const b = join('Erik')
+  act()
+  const { token } = g.snapshot(a).animal
+  assert.ok(token)
+  assert.equal(g.snapshot(b).animal, undefined)
+  act(b)
+  choose(token, 'adopt', b)
+  assert.equal(b.p.bag.fish, 12)
+  assert.deepEqual(b.p.pets, [])
+  choose(token, 'letGo')
+  wait(2600)
+  act()
+  const next = g.snapshot(a).animal
+  assert.notEqual(next.token, token)
+  choose(token)
+  assert.deepEqual(p.pets, [])
+  choose(next.token)
+  choose(next.token)
+  assert.deepEqual(p.pets, ['fox'])
+  assert.equal(fox.hp, 0)
+  assert.equal(fox.returnAt, g.now + 180000)
+  wait(180000)
+  assert.equal(fox.hp, 20)
+  assert.equal(g.snapshot(a).animal, undefined)
+})
+test('Walking away, a strike, logout and expiration each revoke adoption', () => {
+  for (const why of ['distance', 'damage', 'logout', 'timeout']) {
+    const { g, a, p, fox, act, choose, wait } = setup()
+    act()
+    const { token, until } = g.snapshot(a).animal
+    assert.equal(until - g.now, 20000)
+    if (why === 'distance') p.x = 6
+    if (why === 'damage') g.hit(p, fox, 1)
+    if (why === 'logout') g.leave(a)
+    wait(why === 'timeout' ? 20001 : 50)
+    p.x = 1
+    choose(token)
+    assert.deepEqual(p.pets, [], why)
+    assert.ok(!fox.trust, why)
+  }
+})
+test('An ordinary failure moves the animal away and still counts once for the handler', () => {
+  const { g, a, p, fox, act, wait } = setup(0.7)
+  act()
+  assert.equal(p.practice.tame, 1)
+  assert.equal(p.bag.fish, 11)
+  assert.equal(g.snapshot(a).animal, undefined)
+  assert.ok(fox.flight)
+  for (let i = 0; i < 15; i++) wait(50)
+  assert.ok(fox.x < -1)
+  act()
+  assert.equal(p.practice.tame, 1)
+  assert.equal(p.hp, 100)
+})
+test('A severe failure can turn a peaceful fox against its handler briefly but leaves bystanders alone', () => {
+  const { g, a, p, fox, act, wait, join } = setup(0.99)
+  const b = join('Ida')
+  act()
+  assert.equal(p.practice.tame, 1)
+  assert.equal(fox.anger.owner, p.id)
+  assert.equal(g.enemy(p, fox.id, 3), fox)
+  assert.equal(g.enemy(b.p, fox.id, 3), undefined)
+  assert.equal(g.snapshot(a).entities.find((m) => m.id === fox.id).hostile, true)
+  wait(900)
+  assert.equal(p.hp, 100)
+  wait(100)
+  assert.ok(p.hp < 100)
+  assert.equal(b.p.hp, 100)
+  assert.equal(fox.target, p.id)
+  wait(7100)
+  assert.ok(!fox.anger && !fox.target)
+})
+test('A severe failure in a sanctuary only makes the animal flee', () => {
+  const { p, fox, act, wait } = setup(0.99, 0)
+  act()
+  assert.ok(fox.flight && !fox.anger)
+  wait(1500)
+  assert.equal(p.hp, 100)
+})
+test('Species and skill set the odds, requirements and food are checked before charging or training', () => {
+  const { g, p, fox, act, wait } = setup()
+  assert.equal(odds(p, 'fox'), 55)
+  assert.ok(odds(p, 'hare') > odds(p, 'wolf'))
+  assert.equal(odds(p, 'pinto'), 0)
+  p.bag.fish = 0
+  act()
+  assert.ok(!p.practice?.tame)
+  p.bag.fish = 2
+  fox.type = 'wolf'
+  wait(200)
+  act()
+  assert.equal(p.bag.fish, 2)
+  assert.ok(!p.practice?.tame)
+  p.skills.tame = 100
+  for (const [type, kind] of Object.entries(species))
+    if (kind.tame) {
+      const chance = odds(p, type)
+      assert.ok(chance > odds({ skills: { tame: kind.need || 0 } }, type) && chance < 100, type)
+    }
+  fox.type = 'fox'
+  g.mobs.unshift({ ...fox, id: 'orc', type: 'orc', x: 1 })
+  wait(200)
+  act()
+  assert.equal(p.bag.fish, 1)
+  assert.equal(fox.trust.owner, p.id)
+})
+test('Pinch and browser fullscreen gestures stay in the game but forms, scrolling and an existing browser zoom remain usable', () => {
+  const callbacks = {},
+    classes = new Set()
+  const doc = {
+    documentElement: { classList: { toggle: (k, on) => (on ? classes.add(k) : classes.delete(k)) } },
+    addEventListener: (k, fn, opts) => {
+      assert.equal(opts.passive, false)
+      callbacks[k] = fn
+    },
+  }
+  const viewport = { scale: 1, addEventListener: (k, fn) => (callbacks[k] = fn) }
+  let stops = 0
+  const mode = gameGestures(doc, viewport, () => stops++)
+  function blocked(type, targets = ['#scene'], count = 1) {
+    let result = false
+    callbacks[type]({
+      type,
+      cancelable: true,
+      touches: { length: count },
+      target: { closest: (selectors) => targets.some((t) => selectors.split(',').includes(t)) },
+      preventDefault: () => (result = true),
+    })
+    return result
+  }
+  assert.equal(blocked('gesturechange'), false)
+  mode.setPlaying(true)
+  assert.ok(classes.has('game-input'))
+  assert.equal(blocked('touchstart'), true)
+  assert.equal(blocked('touchmove', ['#stick']), true)
+  assert.equal(blocked('touchmove', ['#hud', '#panel']), false)
+  assert.equal(blocked('touchmove', ['#hud', '#panel'], 2), true)
+  assert.equal(blocked('touchstart', ['input']), false)
+  assert.equal(blocked('gesturestart', []), true)
+  viewport.scale = 1.5
+  callbacks.resize()
+  assert.ok(mode.recovering && classes.has('page-zoom') && !classes.has('game-input'))
+  assert.equal(blocked('touchmove', ['#scene'], 2), false)
+  viewport.scale = 1
+  callbacks.resize()
+  assert.equal(stops, 2)
+  assert.equal(blocked('gesturechange'), true)
+  mode.setPlaying(false)
+  assert.equal(classes.size, 0)
+})

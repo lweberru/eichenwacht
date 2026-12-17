@@ -6,9 +6,12 @@ import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
 import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
+import { gameGestures } from './gestures.js'
 import { cameraControls } from './camera.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './shortcuts.js'
+import { odds } from './taming.js'
+import { lines, journey } from './routes.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
 import { species, sight } from './depths.js'
 import { weapons, strokes, rank, herbChance } from './progression.js'
@@ -63,6 +66,7 @@ function leave() {
   speech.stop()
   group.clear()
   jail()
+  gestures.setPlaying(false)
   ready = false
   state = null
   player = null
@@ -90,7 +94,7 @@ function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
   if (target?.type === 'player') return { id }
   if (target?.type === 'guard' && target.hostile) return { id }
-  if (target && species[target.type]?.dmg) {
+  if (target && (species[target.type]?.dmg || target.hostile)) {
     if (dist(player, target) <= range) return { id }
     return { heading: Math.atan2(target.x - player.x, target.z - player.z) }
   }
@@ -173,7 +177,7 @@ function quick(i) {
   el.classList.add('flash')
   setTimeout(() => el.classList.remove('flash'), 230)
 }
-const camera = cameraControls(view.orient, notice, () => player?.a)
+const camera = cameraControls(view.orient, notice, () => player?.a, view.resetZoom)
 const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick, camera)
 function selectMate(id) {
   cancelAim()
@@ -211,6 +215,7 @@ function connect() {
     if (lobby.handle(m)) return
     if (m.state) {
       if (!ready) {
+        gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
         if (!m.me.crown)
           log('König Aldren braucht Hilfe. Das Auftragsbuch zeigt den Weg nach Goldhain.', 'gold')
@@ -232,6 +237,7 @@ function connect() {
         goal = null
         ready = true
       }
+      player.trip = m.me.trip
       player.room = m.me.room
       state = m
       anchor = performance.now()
@@ -277,7 +283,8 @@ function connect() {
       ui.conversation(m)
       if (ui.page === 'quests' && m.quest?.speech) speech.speak('npc', m.quest.speech, m.conversation)
     } else if (m.panel) {
-      if (ui.page !== m.panel || m.panel === 'chronicle') ui.open(m.panel, m.shop)
+      if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
+        ui.open(m.panel, m.shop)
     } else if (m.fx) effect(m)
   }
 }
@@ -391,6 +398,10 @@ document.addEventListener('focusin', (e) => {
   if (e.target.matches('input,select')) release()
 })
 const verbs = {
+  venue: 'Eintreten',
+  sign: 'Wegweiser lesen',
+  relic: 'Untersuchen',
+  counter: 'Zum Tresen',
   palace: 'Schloss betreten',
   tailor: 'Einkleiden',
   exit: 'Ins Freie',
@@ -457,6 +468,10 @@ function pick(x, y, touchLabel = false) {
     let h =
       (species[t]?.height || (o.elite ? 3 : 0)) * 0.4 * (eliteScale[o.elite] || 1) ||
       {
+        venue: 3.1,
+        sign: 1.55,
+        relic: 1.9,
+        counter: 1,
         palace: 3.5,
         tailor: 2.5,
         evidence: 2.2,
@@ -518,9 +533,10 @@ const touch = touchControls(canvas, {
     hover = null
   },
 })
+const gestures = gameGestures(document, window.visualViewport, release)
 let orbit
 canvas.onpointerdown = (e) => {
-  if (!ready || state?.me.death) return
+  if (gestures.recovering || !ready || state?.me.death) return
   if (e.button === 2 && e.pointerType !== 'touch') {
     orbit = e
     canvas.setPointerCapture(e.pointerId)
@@ -549,7 +565,7 @@ function choose(e) {
     if (dist(o, player) <= weapons[state.me.weapon].range) return act(1, o.id)
     return notice('Stadtwache anvisiert · Geh näher heran.')
   }
-  const hostile = o?.hp && !o.pet && species[o.type]?.dmg
+  const hostile = o?.hp && !o.pet && (species[o.type]?.dmg || o.hostile)
   const distance = o && dist(player, o)
   const action = worldAction(e.pointerType, o, distance, hostile && weapons[state.me.weapon].range)
   if (action === 'ignore') return
@@ -632,6 +648,14 @@ canvas.onwheel = (e) => {
 $('#use').onclick = () => act(0)
 function walk(dt, now, arr) {
   const p = player
+  if (state.me.trip) {
+    const trip = state.me.trip,
+      line = lines.find((l) => l.id === trip.id)
+    const pos = line && journey(line, trip.departure, state.now + Math.min(150, now - anchor))
+    Object.assign(p, pos || { x: state.me.x, z: state.me.z, a: state.me.a })
+    goal = null
+    return
+  }
   if (state.saddle) {
     steer(0, 0)
     p.x = state.me.x
@@ -748,12 +772,24 @@ function overlays(arr, now) {
         '♜ Stadtwache' + (o.hostile || o.hp < o.max ? ' · ' + Math.ceil(o.hp) + ' / ' + o.max : ''),
         o.hostile ? 'foe raider' : 'watch',
       )
-    else if (['palace', 'tailor', 'exit', 'evidence'].includes(o.type))
+    else if (
+      ['venue', 'sign', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
+    )
       tag(
         o.id,
         o.x,
         o.z + (o.type === 'palace' ? 5 : 0),
-        o.type === 'exit' ? 1.5 : o.type === 'palace' ? 5.15 : 4.15,
+        o.type === 'venue'
+          ? 4.7
+          : o.type === 'counter'
+            ? 4.25
+            : o.type === 'sign'
+              ? 3.1
+              : o.type === 'exit'
+                ? 1.5
+                : o.type === 'palace'
+                  ? 5.15
+                  : 4.15,
         o.title + useHint,
         'deliver',
       )
@@ -793,7 +829,7 @@ function overlays(arr, now) {
         1.3,
         (o.ownerId ? 'Gepäck · ' : o.reserved ? 'Teambeute · ' : 'Beute · ') + o.name,
       )
-    else if (o.hp && species[o.type]?.dmg)
+    else if (o.hp && (species[o.type]?.dmg || o.hostile))
       tag(
         o.id,
         o.x,
@@ -812,15 +848,17 @@ function overlays(arr, now) {
                 bat: 2.58,
               }[o.type] ||
               1.95,
-        (o.elite === 'boss'
-          ? '♛ Weltboss · '
-          : o.elite
-            ? '◆ Champion · '
-            : o.eventId
-              ? '✦ '
-              : o.level === 1
-                ? 'Leicht · '
-                : '') +
+        (o.hostile
+          ? 'Wütend · '
+          : o.elite === 'boss'
+            ? '♛ Weltboss · '
+            : o.elite
+              ? '◆ Champion · '
+              : o.eventId
+                ? '✦ '
+                : o.level === 1
+                  ? 'Leicht · '
+                  : '') +
           (o.title || label[o.type]) +
           '  ' +
           Math.ceil(o.hp) +
@@ -843,7 +881,10 @@ function overlays(arr, now) {
           (species[o.type].need
             ? 'Zähmen ' + species[o.type].need + ' · ' + species[o.type].amount + ' × '
             : '') +
-          names[species[o.type].food],
+          names[species[o.type].food] +
+          ' · ' +
+          odds(state.me, o.type) +
+          ' %',
         'deliver',
       )
     else if (o.burning)
@@ -909,14 +950,16 @@ function updateAction(arr) {
     (o) => o.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === o.id),
   )
   const water = !state.me.mount && !state.me.room && !state.combat && fishing(player)
-  interactable = state.saddle
-    ? undefined
-    : nearbyAction(nearby, player, handBack?.id || focus, water, work)
+  interactable =
+    state.me.trip || state.saddle
+      ? undefined
+      : nearbyAction(nearby, player, handBack?.id || focus, water, work)
   const o = interactable
   let msg = o ? o.title || verbs[o.type] : ''
   let caption = ''
   if (o) {
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
+    if (o.hostile && species[o.type]) msg = label[o.type] + ' angreifen'
     if (o.type === 'player')
       msg = handBack === o ? 'Gepäck an ' + o.name + ' zurückgeben' : 'Team · ' + o.name
     if (o.type === 'house' && !o.key) msg = 'Hausladen'
@@ -927,6 +970,22 @@ function updateAction(arr) {
           ? 'Gepäck von ' + o.name + ' bergen'
           : 'Plündern · ' + o.name
     if (o.type === 'farm') msg = 'Reparieren · 2 Holz'
+    if (o.type === 'venue') {
+      msg = o.title + ' betreten'
+      caption = 'Eintreten'
+    }
+    if (species[o.type]?.tame && !species[o.type].dmg && !o.hostile) {
+      msg =
+        label[o.type] +
+        ' · ' +
+        odds(state.me, o.type) +
+        ' % · ' +
+        (species[o.type].amount || 1) +
+        ' × ' +
+        names[species[o.type].food]
+      caption = 'Zähmen'
+    }
+    if (o.type === 'sign') caption = 'Lesen'
     if (o.type === 'palace') msg = 'Schloss betreten'
     if (o.type === 'fish') {
       const line = work?.kind === 'fish' ? work : null

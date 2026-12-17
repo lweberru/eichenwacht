@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.18.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.19.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -16,7 +16,7 @@
 | Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
-| Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
+| Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | 21 beschriftete Felder mit Symbolen für alle elf Tastaturfenster, Weltchat und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
@@ -29,7 +29,7 @@
 | Sprachausgabe | Getrennt zuschaltbare Stimmen für NPCs und eigene Texte, Tempo, Auswahl und Hörprobe über den Browser | O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
-| Stadtwachen | Sechs Patrouillen in fünf Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
+| Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
 | Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |
 | Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
@@ -43,9 +43,13 @@
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
-| Oberfläche | 720 × 720 m, rund 28-mal so viel Fläche wie in 0.1, fünf geschützte Orte vom Dorf bis zur Königsstadt, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
-| Landschaft | 20 geschwungene Wege, acht Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
+| Oberfläche | 1.080 × 1.080 m, sieben geschützte Orte vom Dorf bis zur Königsstadt, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
+| Landschaft | 29 geschwungene Wege, zwölf Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
+| Neue Viertel | Elf Viertel, zwei zusätzliche Dörfer und 62 begehbare Geschäfte, Poststellen, Hafenämter und Wirtshäuser. Eigene Sortimente, Ankauf, Reparaturen, Eintopf und Übernachtung | E, Eintreten, Tresen |
+| Reisen | Neun Kutschlinien und drei Schiffsverbindungen jeweils in beiden Richtungen. Vier geschützte Häfen, versetzte Fahrpläne, bezahlter Einstieg, animierte Fahrt und Wiederaufnahme nach Verbindungsabbruch | Poststation, Hafenamt |
+| Wegweiser und Fundorte | 29 Schilder mit Weglänge und Abzweigung. Wegführung auf der Karte, 14 Geschichten mit einmalig je 12 Gold pro Figur | E, Lesen, M |
+| Reviere | Weniger Oberflächengegner, nach Lebensraum gruppiert. Gewöhnliche Wildnisgruppen kehren nach 180 bis 360 Sekunden zurück und meiden die Straße. Angekündigte Überfälle bleiben möglich | Wald, Küste, Moor, Steppe, Obstwiesen, Schneefelder |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
 | Angeln | Angelrute in beiden Perspektiven, Pose, Wartezeit, Biss mit Ton und goldenem Zeitring. Rang verkürzt die Wartezeit, verlängert das Zeitfenster und erhöht den Ertrag. Abbruch bei Kampf und Ortswechsel. | Auswerfen und Einholen, 6, E |
 | Kräuterkunde | Alle zehn Kräuter in zwei Schritten prüfen und pflücken. Kräuterkunde erhöht die Erfolgschance von 60 auf 100 % und die Menge. Verwechslungen trainieren ebenfalls, bringen aber keine Ware oder Auftragsfortschritte. | Blumentaste, E |
@@ -64,7 +68,7 @@
 | Hauptgeschichte | Die achte Glocke mit neun festen Kapiteln, drei Spurensuchen, einer Dungeonprüfung, zwei Enden, Titel und Kronenornat. Eigener Fortschritt je Figur, unabhängig von KI und Nebenaufträgen | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
 | Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
-| Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur beim Schmied an jedem Marktstand. | I, B, E |
+| Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Teamgepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Teamtrennung. | Große Aktionstaste, 9 |
@@ -73,6 +77,7 @@
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, Möbel, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 51 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
+| Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
@@ -88,11 +93,14 @@
 | Bereich | Grenze |
 | --- | --- |
 | Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
+| iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
-| Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
-| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
+| Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das kleine Fischerboot am Steg bleibt dort. Der Küstensegler fährt nach Fahrplan. |
+| Linienverkehr | Fahrten sind an den Fahrplan gebunden. Es gibt keine freie Steuerung, Sitzplatzwahl oder Zwischenstopps. Durchreisende sehen die Fahrzeuge der Mitspieler. Leerfahrten ohne Fahrgäste werden nicht simuliert. |
+| Ortsleben | Wohnhäuser der Stadtviertel bleiben Kulisse. Der Verkauf am Tresen hat feste Dialoge und Waren. Die freien KI-Gespräche und Nebenaufträge bleiben bei den bisherigen 19 Rollen. |
+| Erkundung | Die Städte teilen sich einige Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
 | Weltereignisse | Eine reguläre Begegnung gleichzeitig, dazu seltene Champions und ein Weltboss. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
 | Eigenheime | Feste Stellplätze für Möbel. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
 | Material und Gepäck | Identische Waffen gleicher Güte teilen die Schärfe je Figur. Beim Sammeln zählt nur der Abschluss, Teilarbeit läuft nach 20 Sekunden ab und wird beim Ausloggen verworfen. Bergung ist auf Teams beschränkt. Außerhalb des Teams können Spielerbeutel wie bisher geplündert werden. |
@@ -112,6 +120,9 @@
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. Keine geprüfte Kapazitätsgrenze für gleichzeitige Spieler. |
 
 ## Offen
+
+- [ ] Fahrpreise und Reisezeiten sowie die Dichte der neuen Reviere mit mehreren aktiven Gruppen über längere Zeit abstimmen.
+- [ ] Weitere begehbare Wohnhäuser und eigene freie Gesprächsrollen in Weidenbrück und Hochquell.
 
 - [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
@@ -133,6 +144,9 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.19.0** hat 189 automatisierte Tests bestanden. Zehn neue Tests prüfen die Übernahme der alten Kartenfelder, die Gebäudezugänge, Wegweiser, 24 Fahrtrichtungen, Buchung und Neustart während der Fahrt, Handel, Entdeckungen, Reviere und Fahrzeugmodelle. Acht weitere prüfen Tiertraining, Flucht, Angriffe, Stallgrenzen, gleichzeitige Anfragen, Ablauf und die Freigabe der Browsergesten.
+- In einer eigenen Testwelt in Chromium und WebKit mit simuliertem Touch wurden Einstieg, Fahrt, Ankunft, Brotkauf, Wirtshaus, Wegweiser und ein Fundort ausprobiert. Beide Browser prüften außerdem Zähmen, Freilassen, erneutes Zähmen und die freiwillige Aufnahme. Chromium prüfte die Trennung von Spiel- und Seitenzoom, das Zurückzoomen von 155 auf 100 Prozent, Wischen im Vollbild, den Rückkehrknopf und das bewusste Beenden. Ein physisches iPad und Lasttests mit vielen Fahrgästen stehen aus.
 
 - **0.18.0** hat 171 automatisierte Tests bestanden. Darunter sind die vollständigen Trainingskurven, die einmalige Umrechnung mit Restfortschritt und offener Todeswahl, alle 19 Begrüßungen, Gegenangriffe, Reitanimationen und Sammelsperren. In einer kontrollierten ersten Orkwelle unterlag eine einzelne Figur auf Schwertkampfrang 28. Drei gleich ausgerüstete Figuren gewannen im selben Nahkampfszenario mit Standardangriffen.
 - Chromium und WebKit mit simuliertem Touch prüften die Begrüßung am Marktplatz, Zehntel und Übungszähler, den Pferdewechsel zwischen Stall und Sattel, die Werkzeugtaste, die Ich-Ansicht und die Hochformatdarstellung. Auf- und Absteigen per Mausklick und V waren ebenfalls Teil des Tests. Ein Test auf einem echten iPad steht noch aus.
@@ -192,6 +206,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.19.0** vom 17. Dezember 2026 vergrößert die Oberfläche auf die 2,25-fache Fläche. Neue Viertel, Geschäfte, Kutschen, Küstenschiffe, Wegweiser und ruhige Landstriche ergänzen die Welt. Tierzähmung übt schon beim Versuch, die Aufnahme bleibt freiwillig. Touchgesten für Spielzoom und Vollbild wurden überarbeitet. Die gespeicherten Oberflächenkarten werden nach Weltkoordinaten übertragen. Die Umstellung der unveränderten Standardgruppen lässt bearbeitete und eigene Spawnpunkte bestehen.
 
 - **0.18.0** führt die neue Lernkurve mit Übernahme der bestehenden Figuren, härtere Weltereignisse, persönliche Zurufe und animiertes Auf- und Absteigen per Pferdetaste ein.
 - **0.17.1** vom 17. Dezember 2026 verbessert die Werkzeugwahl der großen Aktionstaste. Angeln erfordert einen rechtzeitig eingeholten Biss. Beim Pflücken entscheidet Kräuterkunde über Verwechslungen und Ertrag.

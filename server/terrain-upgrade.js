@@ -54,11 +54,16 @@ export function upgradeLandscape(db) {
 
 // Retain the identity and settings of each spawn shifted by the enlarged city limits.
 export function settle(db) {
-  if (db.settlements) return
-  db.settlements = 1
+  if (db.settlements >= 2) return
+  db.settlements = 2
+  const plots = []
+  for (const h of db.homes) {
+    moveToLand(h, (p) => buildable({ ...p, r: h.r }, plots, [], []))
+    plots.push(h)
+  }
   const free = (p) => clear(p, nearby(p, db.homes))
   for (const o of db.spawns || [])
-    if (o.x < 460 && towns.some((t) => dist(t, o) < t.r + 4)) {
+    if (o.x < 460) {
       const valid = (p) => free(p) && (!species[o.type].dmg || !safe(p))
       if (!valid(o))
         moveToLand(
@@ -70,6 +75,5 @@ export function settle(db) {
         )
     }
   for (const o of [...Object.values(db.players), ...db.loot])
-    if (o.x < 460 && towns.some((t) => dist(t, o) < t.r + 4))
-      moveToLand(o, (p) => clear(p, nearby(p, db.homes), 0.32, true))
+    if (o.x < 460 && !o.trip) moveToLand(o, (p) => clear(p, nearby(p, db.homes), 0.32, true))
 }

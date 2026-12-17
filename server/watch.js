@@ -11,8 +11,10 @@ const beats = [
   [-64, -245, -57, -245],
   [207, 86, 215, 86],
   [-129, 240, -115, 240],
-  [-140, 203, -140, 211],
+  [-140, 203, -140, 209],
   [-253, -56, -253, -61],
+  [-492, -53, -500, -53],
+  [-315, -517, -307, -517],
 ]
 const health = 560,
   respawnTime = 180000
@@ -55,6 +57,7 @@ export class Watch {
   wanted(p, m) {
     const now = this.game.now
     return (
+      !p.trip &&
       !p.jail &&
       !p.death &&
       !p.room &&

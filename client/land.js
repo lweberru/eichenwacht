@@ -1,5 +1,8 @@
 // Geometry in world metres. The baker, the browser and the server import these same functions.
-export const SIZE = 360
+export const SIZE = 540,
+  ORIGIN = -144
+export const outside = (p, pad = 0) =>
+  Math.max(Math.abs(p.x - ORIGIN), Math.abs(p.z - ORIGIN)) > SIZE - pad
 export const towns = [
   { name: 'Lichtfurt', x: 0, z: 0, r: 21 },
   { name: 'Frostwacht', x: -64, z: -263, r: 19 },
@@ -14,6 +17,16 @@ export const ruins = [
   [-276, 150, 'Moorturm'],
 ]
 export const lakes = [
+  [-525, -194, 63, 38, 7, 'Nachtspiegel'],
+  [-568, -171, 40, 44, 4, 'Nachtspiegel'],
+  [-495, 123, 46, 74, 7, 'Schilfmeer'],
+  [-433, 161, 39, 29, 5, 'Schilfmeer'],
+  [-185, -475, 65, 56, 7, 'Glasfjord'],
+  [-204, -531, 34, 32, 4, 'Glasfjord'],
+  [-479, -517, 37, 48, 4, 'Wolfsträne'],
+  [110, -500, 49, 32, 5, 'Silberauge'],
+  [-605, 232, 18, 25, 3, 'Torftopf'],
+  [-347, -422, 18, 22, 3, 'Bärenpfuhl'],
   // x,z, east and south radii, irregularity, name
   [-41, -19, 14, 9, 1.3, 'Seerosenteich'],
   [-120, 59, 46, 24, 4, 'Spiegelsee'],
@@ -58,6 +71,10 @@ export const ridges = [
 ]
 export const BRIDGES = [-292, -229, -161, -102, -39, 3, 44, 121, 188, 244, 298]
 const bends = [
+  [-810, 12],
+  [-628, 38],
+  [-549, -40],
+  [-463, 12],
   [-400, -58],
   [-328, -15],
   [-296, 18],
@@ -91,9 +108,9 @@ function course(z) {
 }
 // Sampled curves avoid evaluating the full river and coastline at every grass blade.
 function curve(fn) {
-  const table = Float64Array.from({ length: 3202 }, (_, i) => fn(i * 0.25 - 400))
+  const table = Float64Array.from({ length: 6402 }, (_, i) => fn(i * 0.25 - 800))
   return (z) => {
-    const u = min(3200, max(0, (z + 400) * 4)),
+    const u = min(6400, max(0, (z + 800) * 4)),
       i = floor(u)
     return table[i] + (table[i + 1] - table[i]) * (u - i)
   }
@@ -163,13 +180,17 @@ export const swimming = (p, ice) => p.x < 2000 && wet(p) && !bridge(p) && !iceAt
 export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   // Cast from the side of a jetty or a bridge, away from the planks.
-  if (onPier(p)) return p.x > pier.x + pier.halfLength - 2 ? Math.PI / 2 : p.z < pier.z ? Math.PI : 0
+  if (onPier(p)) {
+    const q = piers.find((q) => abs(q.z - p.z) <= q.halfWidth)
+    return p.x > q.x + q.halfLength - 2 ? Math.PI / 2 : p.z < q.z ? Math.PI : 0
+  }
   if (bridge(p)) return p.z < BRIDGES.find((z) => abs(z - p.z) < 1.56) ? Math.PI : 0
   const { x, z } = p
   return Math.atan2(bank(x - 0.2, z) - bank(x + 0.2, z), bank(x, z - 0.2) - bank(x, z + 0.2))
 }
 export function biome(x, z) {
   const snow = -172 + 22 * sin(0.018 * x) + 11 * sin(x * 0.045 + z * 0.017) - 0.17 * x
+  if (x < -369 && z < -68 && z > -386 && x < -369 - 12 * Math.sin(z / 31)) return 'wood'
   if (z < snow) return 'frost'
   if (coast(x, z) < 13) return 'beach'
   if (x < -163 + 27 * cos(z * 0.036) && z > -26 + sin(x * 0.06) * 31) return 'bog'
@@ -190,6 +211,9 @@ export function landscapeName(p) {
   const { x, z } = p
   if (coast(x, z) < 14) return 'Saphirküste'
   for (const lake of lakeCells.get(cell(x, z)) || []) if (lakeBank(x, z, lake) < 9) return lake[5]
+  if (x < -370)
+    return z < -386 ? 'Schneewüste' : z < -68 ? 'Nachtforst' : z > 0 ? 'Versunkene Mark' : 'Weidenland'
+  if (z < -370) return x > river(z) ? 'Firnküste' : 'Glasland'
   if (Math.hypot(x + 2, z + 48) < 17) return 'Kronenruine'
   return {
     bog: 'Irrlichtermoor',
@@ -392,7 +416,14 @@ const paths = [
 ]
 export const trails = paths.map(spline)
 const sections = new Map()
-for (const path of trails)
+export function addRoad(points) {
+  const line = spline(points)
+  trails.push(line)
+  indexRoad(line)
+  return line
+}
+for (const path of trails) indexRoad(path)
+function indexRoad(path) {
   for (let i = 1; i < path.length; i++) {
     const [x, z] = path[i - 1],
       [u, v] = path[i],
@@ -406,6 +437,7 @@ for (const path of trails)
       1 / (a * a + b * b),
     ])
   }
+}
 export function road(x, z) {
   let d = 40
   const local = sections.get(cell(x, z))
@@ -429,5 +461,6 @@ export function road(x, z) {
 
 // A small wooden pier crosses the tide line at Dornhafen.
 export const pier = { x: 253, z: 86, halfLength: 6.5, halfWidth: 1.55 }
+export const piers = [pier, ...[-195, 248, -496].map((z) => ({ ...pier, x: east(z) + 2, z }))]
 export const onPier = (p) =>
-  Math.abs(p.x - pier.x) <= pier.halfLength && Math.abs(p.z - pier.z) <= pier.halfWidth
+  piers.some((q) => Math.abs(p.x - q.x) <= q.halfLength && Math.abs(p.z - q.z) <= q.halfWidth)

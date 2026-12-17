@@ -1,3 +1,4 @@
+import { provinces, zones } from './provinces.js'
 import { districts } from './city.js'
 import { boutiques } from './appearance.js'
 import { walkInside } from './estate.js'
@@ -9,6 +10,7 @@ import { addEquipment } from './equipment.js'
 import { catalog, rank } from './progression.js'
 import {
   SIZE,
+  outside,
   BRIDGES,
   river,
   wet,
@@ -28,11 +30,14 @@ export { SIZE, BRIDGES, river, wet, bridge, towns, ruins }
 export const SAFE = 21,
   SPEED = 5.6
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
-export const town = (p) => towns.find((t) => dist(t, p) < t.r)
-export const safe = (p) => !!p.room || !!town(p) || (!!depthAt(p) && p.z > 19)
+let expanded = false
+export const town = (p) =>
+  (expanded ? zones : towns).find((t) => Math.abs(t.x - p.x) < t.r && dist(t, p) < t.r)
+export const safe = (p) => !!p.trip || !!p.room || !!town(p) || (!!depthAt(p) && p.z > 19)
 export const zone = (p) =>
   p.room?.name ||
   depthAt(p)?.name ||
+  town(p)?.quarter ||
   town(p)?.name ||
   campAt(p)?.name ||
   ruins.find(([x, z]) => Math.hypot(x - p.x, z - p.z) < 28)?.[2] ||
@@ -121,6 +126,10 @@ export const hints = [
 export const objects = [],
   creatures = []
 export const label = {
+  sign: 'Wegweiser',
+  venue: 'Gebäude',
+  relic: 'Fundort',
+  counter: 'Tresen',
   guard: 'Stadtwache',
   tree: 'Baum',
   rock: 'Eisenader',
@@ -325,7 +334,7 @@ for (const [title, ...knots] of ridges) {
 }
 const reserved = new Map()
 function reserve(o) {
-  const key = Math.floor(o.x / 10) * 100 + Math.floor(o.z / 10)
+  const key = Math.floor(o.x / 10) * 200 + Math.floor(o.z / 10)
   if (!reserved.has(key)) reserved.set(key, [])
   reserved.get(key).push(o)
 }
@@ -335,7 +344,7 @@ function empty(p, d) {
     v = Math.floor(p.z / 10)
   for (let i = u - 1; i <= u + 1; i++)
     for (let j = v - 1; j <= v + 1; j++) {
-      const arr = reserved.get(i * 100 + j)
+      const arr = reserved.get(i * 200 + j)
       if (arr?.some((o) => dist(o, p) < d + o.r)) return false
     }
   return true
@@ -352,28 +361,39 @@ function free(p, margin) {
   )
 }
 // Random, separated sampling with broad contiguous patches of forest and open land.
-for (let i = 0; i < 32200; i++) {
-  const x = roll() * 716 - 358,
-    z = roll() * 716 - 358,
-    p = { x, z }
-  const region = biome(x, z),
-    f = forest(x, z),
-    dense = region === 'bog' || region === 'wood'
-  if (roll() > (dense ? 0.38 : 0.23) + f * 0.55 || !free(p, 1.1)) continue
-  const j = roll()
-  const type =
-    j < 0.014 ? 'cache' : j < 0.194 ? 'herb' : j < 0.194 + (dense ? 0.16 : 0.33) ? 'rock' : 'tree'
-  if (
-    type === 'tree' &&
-    (region === 'beach' || (region === 'steppe' && f < 0.68) || f < 0.29 || !empty(p, 2.65))
-  )
-    continue
-  if (type === 'rock' && region === 'orchard' && f < 0.57) continue
-  const size = type === 'tree' ? 0.72 + roll() * 0.65 : type === 'rock' ? 0.7 + roll() * 0.57 : 1
-  reserve(
-    add(type, x, z, type === 'tree' ? 0.49 * size : type === 'rock' ? 0.8 * size : 0, roll() * 6, size),
-  )
+function scatter(tries, outer = false) {
+  for (let i = 0; i < tries; i++) {
+    const x = outer ? roll() * 1074 - 681 : roll() * 716 - 358,
+      z = outer ? roll() * 1074 - 681 : roll() * 716 - 358,
+      p = { x, z }
+    if (outer && ((x >= -358 && z >= -358) || safe(p))) continue
+    const region = biome(x, z),
+      f = forest(x, z),
+      dense = region === 'bog' || region === 'wood'
+    if (roll() > (dense ? 0.38 : 0.23) + f * 0.55 || !free(p, 1.1)) continue
+    const j = roll()
+    const type =
+      j < 0.014 ? 'cache' : j < 0.194 ? 'herb' : j < 0.194 + (dense ? 0.16 : 0.33) ? 'rock' : 'tree'
+    if (
+      type === 'tree' &&
+      (region === 'beach' || (region === 'steppe' && f < 0.68) || f < 0.29 || !empty(p, 2.65))
+    )
+      continue
+    if (type === 'rock' && region === 'orchard' && f < 0.57) continue
+    const size = type === 'tree' ? 0.72 + roll() * 0.65 : type === 'rock' ? 0.7 + roll() * 0.57 : 1
+    reserve(
+      add(
+        type,
+        x,
+        z,
+        type === 'tree' ? 0.49 * size : type === 'rock' ? 0.8 * size : 0,
+        roll() * 6,
+        size,
+      ),
+    )
+  }
 }
+scatter(32200)
 for (const p of [
   { x: -3, z: 5, type: 'fox' },
   { x: 10, z: 4.3, type: 'fox' },
@@ -407,6 +427,10 @@ export const tailors = boutiques.map(({ x, z, title, stock }, i) =>
   Object.assign(add('tailor', x, z, 1.53), { title, stock, style: i }),
 )
 export const castle = districts(towns, objects, add, dist)
+for (const o of objects.slice(objects.indexOf(portals[0]))) reserve(o)
+provinces(objects, add, dist, reserve, empty)
+expanded = true
+scatter(63500, true)
 export const solid = objects.filter((o) => o.r)
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -444,12 +468,7 @@ export function travelSpeed(p, inWater, run, now) {
 // Construction, spawns and land creatures still require dry ground.
 export function clear(p, obstacles, body = 0.32, canSwim = false) {
   const d = depthAt(p)
-  if (
-    d
-      ? !floorAt(d, p.x, p.z, body)
-      : Math.abs(p.x) > SIZE || Math.abs(p.z) > SIZE || (!canSwim && swimming(p))
-  )
-    return false
+  if (d ? !floorAt(d, p.x, p.z, body) : outside(p) || (!canSwim && swimming(p))) return false
   for (const o of obstacles) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.r + body) ** 2) return false
   return true
 }
@@ -487,11 +506,11 @@ export function plot(p) {
   return { x: p.x, z: p.z - 4.3, r: 3.75 }
 }
 export function siteProblem(h, homes, people, loot) {
-  if (towns.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (zones.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (road(h.x, h.z) < 3.7) return 'Halte die Poststraße frei.'
   if (campAt(h)) return 'Hier verteidigen Orks ihr Lager.'
   if (portals.some((o) => dist(h, o) <= 7)) return 'Halte mehr als 7 m Abstand zum Portal.'
-  if (Math.max(Math.abs(h.x), Math.abs(h.z)) > SIZE - 6)
-    return 'Baue innerhalb der Wildnis, abseits des Kartenrands.'
+  if (outside(h, 6)) return 'Baue innerhalb der Wildnis, abseits des Kartenrands.'
   if (
     bank(h.x, h.z) < 6 ||
     [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => bank(h.x + 3.75 * a, h.z + 3.75 * b) <= 0))

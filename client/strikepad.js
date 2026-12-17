@@ -11,6 +11,7 @@ import {
   keys,
 } from './combat.js'
 import { weapons, rank } from './progression.js'
+import { species } from './depths.js'
 import { skills } from './world.js'
 const signs = {
   volley: 'M12 22V2M9 5 12 2 15 5 M10 22 2 7 2 13M2 7 7 9M14 22 22 7V13M22 7 17 9',
@@ -117,6 +118,10 @@ export function strikepad(root, state, icon) {
 const actionArt = {
   npc: 'chat',
   player: 'team',
+  venue: 'home',
+  sign: 'map',
+  relic: 'quests',
+  counter: 'market',
   stall: 'market',
   tailor: 'wardrobe',
   loot: 'bag',
@@ -143,6 +148,7 @@ export function interactionIcon(state, target, hostile) {
   if (target.burning) return 'water'
   if (target.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === target.id))
     return 'handback'
+  if (species[target.type]?.tame && !species[target.type].dmg && !target.hostile) return 'tame'
   return actionArt[target.type]
 }
 export function primaryButton(root, state, symbol, text, icon, caption = '') {

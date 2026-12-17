@@ -1,4 +1,5 @@
 import { depthAt } from './depths.js'
+import { ORIGIN, SIZE } from './land.js'
 import { rank } from './progression.js'
 
 // One minute of real time is one hour in the world. The server clock is shared.
@@ -18,14 +19,14 @@ export function visibility(p, now) {
 export function chartFor(p) {
   const dungeon = depthAt(p)
   const cell = dungeon ? 1 : 4,
-    size = dungeon ? 80 : 180
+    size = dungeon ? 80 : (SIZE * 2) / cell
   const half = (cell * size) / 2
   return {
     zone: String(dungeon?.x || 0),
     size,
     cell,
-    left: (dungeon?.x || 0) - half,
-    top: -half,
+    left: (dungeon?.x ?? ORIGIN) - half,
+    top: (dungeon ? 0 : ORIGIN) - half,
     dungeon,
   }
 }
@@ -35,3 +36,15 @@ export const indexAt = (chart, x, z) => {
   return i < 0 || j < 0 || i >= chart.size || j >= chart.size ? -1 : j * chart.size + i
 }
 export const seen = (bits, index) => index >= 0 && !!(bits[index >> 3] & (1 << (index & 7)))
+
+export function expandMap(data) {
+  if (data.length !== 4050) return data
+  const chart = chartFor({ x: 0, z: 0 })
+  const result = new Uint8Array(Math.ceil(chart.size ** 2 / 8))
+  for (let i = 0; i < 180 * 180; i++)
+    if (seen(data, i)) {
+      const index = indexAt(chart, -358 + (i % 180) * 4, -358 + Math.floor(i / 180) * 4)
+      result[index >> 3] |= 1 << (index & 7)
+    }
+  return result
+}

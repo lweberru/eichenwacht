@@ -117,7 +117,7 @@ test('A new character has a minimal pack. Tailors enforce stock, distance, owner
 test('Distinct town sizes, free entrances, palace courtyard and interactive points reachable on foot', () => {
   assert.deepEqual(
     towns.map((t) => objects.filter((o) => o.type === 'district' && dist(t, o) < t.r).length),
-    [0, 4, 9, 21, 0],
+    [0, 6, 15, 29, 0],
   )
   assert.equal(new Set(towns.map((t) => t.r)).size, 5)
   for (const o of objects.filter((o) => ['piazza', 'district', 'tailor', 'palace'].includes(o.type)))
@@ -237,7 +237,7 @@ for (const ending of [0, 1])
 test('A single obsolete-house reset, skill and cost gates, expansion, secure storage, furniture and isolation', () => {
   const { g, a, b, c } = realm({ homes: [{ id: 'old' }], spawns: [] })
   assert.deepEqual(g.db.homes, [])
-  for (const { p } of [a, b, c]) position(p, { x: -25, z: 6.3 })
+  for (const { p } of [a, b, c]) position(p, { x: -70, z: -47.7 })
   const p = a.p
   p.bag = { ...blueprints[0].cost }
   a.op('build', { item: 0 })
@@ -303,7 +303,7 @@ test('Vacancy counts once per week. An uninhabitable house stays closed until re
   const { g, a } = realm(),
     p = a.p
   provision(p)
-  position(p, { x: -25, z: 6.3 })
+  position(p, { x: -70, z: -47.7 })
   a.op('build', { item: 0 })
   const h = g.home(p)
   a.op('stash', { item: 'potion' })

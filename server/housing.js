@@ -57,7 +57,7 @@ export class Housing {
     }
   }
   restore(p) {
-    if (p.room.royal) return
+    if (p.room.royal || p.room.venue) return
     const h = this.find(p.room.id)
     if (!access(p, h) || h.wear >= 4) return this.leave(p, h, true)
     p.room = roomData(h)

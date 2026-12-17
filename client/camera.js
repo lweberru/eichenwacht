@@ -85,7 +85,7 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range) {
 export function course(yaw, dx, dz) {
   return Math.hypot(dx, dz) > 0.001 ? yaw + (Math.atan2(dx, -dz) * 180) / Math.PI : 0
 }
-export function cameraControls(apply, notice, facing) {
+export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   let angle = 0,
     tilt = 45,
     previous
@@ -134,6 +134,7 @@ export function cameraControls(apply, notice, facing) {
     }, 250)
   }
   function reset() {
+    resetZoom()
     previous = null
     set(0, 45)
   }
@@ -157,8 +158,7 @@ export function cameraControls(apply, notice, facing) {
   const restore = $('#return-full')
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
   let wasFull = false,
-    leaving = false,
-    timeout
+    leaving = false
   const active = () => document.fullscreenElement || document.webkitFullscreenElement
   function update() {
     const now = !!active()
@@ -170,12 +170,9 @@ export function cameraControls(apply, notice, facing) {
       (navigator.maxTouchPoints > 0 || document.body.classList.contains('touch'))
     ) {
       // System gestures can exit native fullscreen. Re-entry requires the player's tap.
-      clearTimeout(timeout)
       restore.hidden = false
-      timeout = setTimeout(() => {
-        restore.hidden = true
-      }, 12000)
     }
+    if (!now) leaving = false
     wasFull = now
     full.setAttribute('aria-pressed', String(now))
     full.title = active() ? 'Vollbild verlassen' : 'Vollbild'
@@ -183,6 +180,8 @@ export function cameraControls(apply, notice, facing) {
     window.dispatchEvent(new Event('resize'))
   }
   async function toggle() {
+    if (standalone && !active())
+      return notice('App-Ansicht aktiv · Du spielst bereits ohne Browserleiste.')
     const root = document.documentElement
     const enter = root.requestFullscreen || root.webkitRequestFullscreen
     if (!enter) return notice('Vollbild ist hier nur über das Browsermenü oder als Web-App verfügbar.')
@@ -192,31 +191,37 @@ export function cameraControls(apply, notice, facing) {
       else await enter.call(root)
       update()
     } catch {
-      notice('Der Browser hat Vollbild abgelehnt. Nutze das Browsermenü.', 'bad')
-    } finally {
       leaving = false
+      notice('Der Browser hat Vollbild abgelehnt. Nutze das Browsermenü.', 'bad')
     }
   }
   restore.onclick = () => {
     if (!active()) toggle()
   }
+  $('#dismiss-full').onclick = () => {
+    restore.hidden = true
+  }
   full.onclick = toggle
   for (const name of ['fullscreenchange', 'webkitfullscreenchange'])
     document.addEventListener(name, update)
+  if (standalone) {
+    full.hidden = true
+  }
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe den Finger zum Richtungswechsel ab. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt die Ansicht zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe den Finger zum Richtungswechsel ab. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt Richtung, Neigung und Spielzoom zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',
-        '<p>Am iPad ohne Browserleiste spielen? Öffne Eichenwacht in Safari und wähle „Teilen“ → „Zum Home-Bildschirm“. Öffne das Spiel anschließend über das Symbol.</p>',
+        '<p>Am iPad ohne Browserleiste spielen? Öffne Eichenwacht in Safari und wähle „Teilen“ → „Zum Home-Bildschirm“. Aktiviere „Als Web-App öffnen“. Starte dann über das Symbol. So spielst du ohne abwischbares Browser-Vollbild.</p>',
       )
     }
     $('#angle').oninput = (e) => set(+e.target.value, tilt)
     $('#tilt').oninput = (e) => set(angle, +e.target.value)
     $('#lens').onclick = toggleEyes
     $('#north').onclick = reset
+    $('#wide').hidden = !!standalone
     $('#wide').onclick = toggle
     set(angle, tilt)
   }

@@ -1,3 +1,5 @@
+import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
+import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
 import { furniture, blueprints } from '../client/estate.js'
 import {
@@ -12,6 +14,7 @@ import {
 } from '../client/combat.js'
 import { outfits, boutiques } from '../client/appearance.js'
 import { fieldMagic } from '../client/elements.js'
+import { odds } from '../client/taming.js'
 import { habitat } from '../client/fieldguide.js'
 import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
@@ -140,7 +143,7 @@ table(
   ),
 )
 out.push(
-  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
+  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
 table(
@@ -225,8 +228,69 @@ table(
 )
 table(
   'Städte',
-  ['Ort', 'Art', 'X', 'Z', 'Schutzradius'],
-  towns.map((t) => [t.name, t.role, t.x, t.z, t.r + ' m']),
+  ['Ort', 'Art', 'X', 'Z', 'Geschützter Kern', 'Weitere Viertel'],
+  settlements.map((t) => [
+    t.name,
+    t.role,
+    t.x,
+    t.z,
+    t.r + ' m',
+    wards
+      .filter((w) => w.name === t.name)
+      .map((w) => w.quarter)
+      .join(', ') || '–',
+  ]),
+)
+const coordinates = (p) => [p.x, p.z].map((n) => n.toFixed(1).replace('.', ',')).join(' / ')
+table(
+  'Poststellen und Häfen',
+  ['Haltestelle', 'Schalter bei X / Z', 'Direkte Ziele'],
+  venues
+    .filter((o) => ['post', 'port'].includes(o.kind))
+    .map((o) => [
+      (o.kind === 'post' ? 'Post · ' : 'Hafen · ') +
+        (o.kind === 'post' ? settlements : ports)[o.station].name,
+      coordinates(o),
+      lines
+        .filter((l) => l.kind === o.kind && l.from === o.station)
+        .map((l) => l.name)
+        .join(', '),
+    ]),
+)
+table(
+  'Reisezeiten in beiden Richtungen',
+  ['Linie', 'Zwischen', 'Und', 'Fahrpreis', 'Dauer', 'Takt'],
+  lines
+    .filter((l) => l.from < l.to)
+    .map((l) => [
+      l.kind === 'post' ? 'Postkutsche' : 'Küstensegler',
+      (l.kind === 'post' ? settlements : ports)[l.from].name,
+      l.name,
+      l.fare + ' Gold',
+      l.duration / 1000 + ' s',
+      l.kind === 'post' ? '72 s' : '96 s',
+    ]),
+)
+out.push(
+  'Am Schalter siehst du die verbleibende Zeit. Der Einstieg ist in den letzten 24 Sekunden vor der Kutschfahrt oder 32 Sekunden vor der Schiffsreise möglich. Die Fahrtdauer zählt ab Abfahrt.',
+  '',
+)
+table(
+  'Geschäfte in den Orten',
+  ['Ort', 'Bäckerei', 'Fischhandel', 'Schmiede', 'Wirtshaus'],
+  settlements.map((t, i) => [
+    t.name,
+    ...['baker', 'fish', 'forge', 'inn'].map((kind) =>
+      coordinates(venues.find((o) => o.kind === kind && o.station === i && o.harbor === undefined)),
+    ),
+  ]),
+)
+table(
+  'Sortiment der Fachgeschäfte',
+  ['Geschäft', 'Ankauf und Verkauf'],
+  Object.values(trades)
+    .filter((t) => t[2].length)
+    .map(([title, , items]) => [title, items.map((k) => names[k]).join(', ')]),
 )
 table(
   'Gesprächspartner',
@@ -407,7 +471,15 @@ out.push(
 )
 table(
   'Kreaturen',
-  ['Art', 'Vorkommen', 'Basisleben', 'Grundschaden', 'Angriff', 'Futter zum Zähmen'],
+  [
+    'Art',
+    'Vorkommen',
+    'Basisleben',
+    'Grundschaden',
+    'Angriff',
+    'Futter je Versuch',
+    'Zähmchance beim Einstieg',
+  ],
   Object.entries(species).map(([type, s]) => [
     s.name,
     habitat(type),
@@ -417,8 +489,13 @@ table(
       ? 'Friedlich'
       : (s.magic ? 'Magisch' : 'Physisch') +
         (s.range ? ' auf ' + s.range + ' m' : s.slow ? ' mit Verlangsamung' : ' im Nahkampf'),
-    s.tame ? names[s.food] : '–',
+    s.tame ? (s.amount || 1) + ' × ' + names[s.food] : '–',
+    s.tame ? odds({ skills: { tame: s.need || 0 } }, type) + ' % ab Rang ' + (s.need || 0) : '–',
   ]),
+)
+out.push(
+  'Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
+  '',
 )
 const file = new URL('../HANDBUCH.md', import.meta.url),
   content = out.join('\n')

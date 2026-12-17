@@ -1,3 +1,7 @@
+import { attempt, respond, release, offer, react, angry } from './taming.js'
+import { advanceTrip, currentVenue, visit, service } from './visits.js'
+import { trades, specialty, settlements } from '../client/provinces.js'
+import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
 import { Watch } from './watch.js'
 import { court, chapters } from '../client/crown.js'
@@ -41,7 +45,7 @@ import {
 import { spoils, treasure } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
 import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
-import { explore } from './exploration.js'
+import { explore, upgradeMaps } from './exploration.js'
 import { burning, visibility, darkness } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
@@ -65,7 +69,7 @@ import {
   yieldAmount,
 } from '../client/progression.js'
 import { ability } from './abilities.js'
-import { markets, towns, town, localObjects } from '../client/world.js'
+import { markets, town, localObjects } from '../client/world.js'
 import { randomUUID } from 'node:crypto'
 import {
   plot,
@@ -136,6 +140,7 @@ export class Game {
     }
     this.online = new Map()
     this.teams = new Teams(this)
+    upgradeMaps(this.db)
     upgradeLandscape(this.db)
     settle(this.db)
     populate(this)
@@ -154,7 +159,8 @@ export class Game {
     this.elements.tick()
     this.dialogue = new Dialogue(this, reply)
     for (const p of Object.values(this.db.players)) {
-      if (p.exposed && !p.death && !town(p) && !p.room?.royal) this.unattended(p)
+      if (p.exposed && !p.death && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip)
+        this.unattended(p)
       else delete p.exposed
     }
   }
@@ -197,8 +203,8 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
-    if (p.room) this.housing.wake(p)
-    if (!p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
+    if (p.room && !p.room.venue) this.housing.wake(p)
+    if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       p.x = 0
       p.z = 0
     }
@@ -213,8 +219,9 @@ export class Game {
     )
       p.mount = null
     const s = { p, send, dx: 0, dz: 0, run: false, next: 0, greetAt: this.now + 800 }
+    if (p.trip) advanceTrip(s, this.now)
     if (prior) s.next = prior.next
-    if (!town(p) && !p.room?.royal && !p.death) p.exposed = true
+    if (!town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) p.exposed = true
     this.online.set(p.id, s)
     this.watch.release(s)
     if (this.events.data.active) this.events.announce('join', send)
@@ -229,8 +236,9 @@ export class Game {
   leave(s, rest = false) {
     const { p } = s
     if (this.online.get(p.id) !== s) return
+    release(s)
     if (!p.death) explore(this, s)
-    if (!rest && !town(p) && !p.room?.royal && !p.death) {
+    if (!rest && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) {
       this.unattended(p, s.next)
       return
     }
@@ -309,7 +317,7 @@ export class Game {
   }
   hurt(p, d, killer, magic = false, pierce = 0) {
     if (killer?.name && !this.canPvP(killer, p)) return
-    if (p.death || p.jail || p.room || allied(p, killer)) return
+    if (p.death || p.jail || p.room || p.trip || allied(p, killer)) return
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
@@ -331,6 +339,8 @@ export class Game {
     }
     if (m.hp <= 0) return
     if (m.elite || m.eventId) m.hurtAt = this.now
+    delete m.trust
+    delete m.flight
     m.hp -= d + (m.weak > this.now ? m.extra : 0)
     m.peace = 0
     m.target = p.id
@@ -390,7 +400,9 @@ export class Game {
       if (m.op === 'revive') revive(this, s, m)
       return
     }
+    if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)
     if (m.op === 'team') return this.teams.handle(s, m)
+    if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
     if (m.op === 'move') {
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
@@ -450,8 +462,10 @@ export class Game {
       if (p.clothes.includes(id)) p.outfit = id
       return
     }
+    const venue = currentVenue(p)
     if (
       p.room &&
+      !(venue && ['buy', 'sell', 'mend', 'board', 'meal'].includes(m.op)) &&
       ![
         'dialogue',
         'act',
@@ -519,8 +533,9 @@ export class Game {
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
     const home = this.home(p)
     const market = markets.some((o) => reach(p, o, 3.8))
+    if (venue && ['act', 'exit', 'board', 'meal'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
-      if (!market) return err('Geh zum Schmied am Marktstand.')
+      if (!market && venue?.kind !== 'forge') return err('Besuche eine Schmiede oder den Marktstand.')
       if (
         typeof k !== 'string' ||
         !Object.hasOwn(p.wear || {}, k) ||
@@ -569,8 +584,9 @@ export class Game {
       return
     }
     if (m.op === 'travel') {
-      const t = towns.find((o) => o.name === m.name)
-      if (!t || !town(p) || town(p) === t) return err('Wähle in einer Schutzzone eine andere Stadt.')
+      const t = settlements.find((o) => o.name === m.name)
+      if (!t || !town(p) || town(p)?.name === t.name)
+        return err('Wähle in einer Schutzzone eine andere Stadt.')
       if (!pay(p, { rune: 1 })) return err('Eine Reiserune wird benötigt.')
       Object.assign(p, { x: t.x, z: t.z, hidden: 0 })
       Object.assign(s, { dx: 0, dz: 0, goal: null })
@@ -602,7 +618,11 @@ export class Game {
       return
     }
     if (['buy', 'sell', 'offer', 'take'].includes(m.op)) {
-      if (!market && !shop) return err('Geh zum Marktstand oder an die Haustür.')
+      if (venue && !trades[venue.kind][2].includes(k))
+        return err('Hier wird diese Ware nicht gehandelt.')
+      if (!venue && market && m.op === 'buy' && specialty.includes(k))
+        return err('Besuche die Bäckerei, den Fischhandel oder die Schmiede.')
+      if (!market && !shop && !venue) return err('Geh zum Marktstand oder an die Haustür.')
       if (shop && m.op !== 'take' && !(atHome && m.op === 'offer'))
         return err('Hier kannst du nur angebotene Waren kaufen.')
       if (m.op === 'take') {
@@ -729,6 +749,9 @@ export class Game {
           ...localObjects(p, 10).filter(
             (o) =>
               [
+                'venue',
+                'relic',
+                'sign',
                 'palace',
                 'tailor',
                 'farm',
@@ -755,6 +778,7 @@ export class Game {
         face(o)
         if (p.mount && !this.elements.blazes[o.id] && requiresFooting(o))
           return err('Steig zum Sammeln ab. Nutze die Pferdetaste.')
+        if (['sign', 'relic', 'venue'].includes(o.type)) return visit(this, s, o)
         if (o.type === 'farm') return this.events.repair(s, pay)
         if (o.type === 'tree' && this.elements.blazes[o.id]) {
           if (p.sp < 8) return err('Du brauchst 8 Ausdauer zum Löschen.')
@@ -832,7 +856,7 @@ export class Game {
           return
         }
         if (o.type === 'herb') return gatherHerb(this, s, o)
-        key = species[o.type]?.dmg === 0 ? 7 : { tree: 4, rock: 5 }[o.type] || 1
+        key = species[o.type]?.dmg === 0 && !angry(o, p, now) ? 7 : { tree: 4, rock: 5 }[o.type] || 1
         m.id = o.id
       }
     }
@@ -903,39 +927,11 @@ export class Game {
     }
     if (key === 7) {
       const o = nearest(
-        this.mobs.filter((o) => o.hp > 0),
+        this.mobs.filter((o) => o.hp > 0 && (m.id || (species[o.type].tame && !o.elite && !o.eventId))),
         3.1,
       )
       if (!o) return err('Geh näher an ein Tier heran.')
-      if (o.elite || !species[o.type].tame) return err('Dieses Monster lässt sich nicht zähmen.')
-      const horse = mounts[o.type]
-      if (horse) {
-        if (p.steeds.includes(o.type)) return err('Diese Pferderasse lebt schon in deinem Stall.')
-        if (rank(p, 'tame') < horse.need) return err('Tierzähmung ' + horse.need + ' benötigt.')
-        if (!pay(p, { [horse.food]: horse.amount }))
-          return err(horse.amount + ' × ' + names[horse.food] + ' benötigt.')
-        p.steeds.push(o.type)
-        if (!p.favorite) p.favorite = o.type
-        o.hp = 0
-        o.returnAt = now + o.seconds * 1000
-        train(p, 'tame')
-        this.event(p, 'heal', o)
-        return this.note(p, horse.name + ' gezähmt! Aufsteigen unter Heim & Tiere.')
-      }
-      if (p.pets.length >= 6) return err('Dein Stall ist voll.')
-      if (species[o.type].dmg && o.hp > o.max * (0.5 + rank(p, 'tame') * 0.004))
-        return err(
-          'Schwäche das Tier zuerst auf ' + Math.floor(50 + rank(p, 'tame') * 0.4) + ' % Leben.',
-        )
-      const food = species[o.type].food
-      if (!pay(p, { [food]: 1 })) return err('Du brauchst ' + names[food] + '.')
-      p.pets.unshift(o.type)
-      s.pet = null
-      o.hp = 0
-      o.returnAt = now + o.seconds * 1000
-      train(p, 'tame')
-      this.event(p, 'heal', o)
-      this.note(p, label[o.type] + ' gezähmt! Dein Tier folgt dir und hilft im Kampf.')
+      return attempt(this, s, o, pay)
     }
   }
   enemy(p, id, range, heading) {
@@ -944,7 +940,7 @@ export class Game {
       (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
     )
     if (guard) return guard
-    const choices = this.mobs.filter((o) => o.hp > 0 && species[o.type].dmg)
+    const choices = this.mobs.filter((o) => o.hp > 0 && (species[o.type].dmg || angry(o, p, this.now)))
     const other = id && this.online.get(id)?.p
     if (other && this.canPvP(p, other)) choices.push(other)
     return choices
@@ -1132,6 +1128,10 @@ export class Game {
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
       if (p.death) continue
+      if (p.trip) {
+        advanceTrip(s, now)
+        continue
+      }
       if (p.jail) {
         this.watch.release(s)
         continue
@@ -1198,7 +1198,7 @@ export class Game {
           p.a = Math.atan2(vx, vz)
         }
       }
-      if (town(p) || p.room?.royal) delete p.exposed
+      if (town(p) || p.room?.royal || p.room?.venue) delete p.exposed
       else p.exposed = true
       if (p.litUntil) {
         if (p.litUntil <= now) {
@@ -1277,6 +1277,9 @@ export class Game {
             goal: null,
             weak: 0,
             peace: 0,
+            anger: null,
+            trust: null,
+            flight: null,
             slow: 0,
             attackAt: 0,
             attacks: 0,
@@ -1287,6 +1290,7 @@ export class Game {
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target)
         m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
       if (!m.eventId && !players.some((p) => dist(p, m) < 52)) continue
+      if (react(this, m, dt)) continue
       if (m.peace > now) {
         m.target = null
         continue
@@ -1310,9 +1314,12 @@ export class Game {
       }
       const valid = (q) =>
         !safe(q) &&
+        (!(m.rangeId || m.elite) || road(q.x, q.z) > 0.4) &&
         (!(m.level > 1) ||
           (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= (m.elite ? 42 : 21)))
-      const q = chooseTarget(this, m, visible, valid)
+      const q = m.anger
+        ? visible.find((q) => angry(m, q, now) && !safe(q) && dist(m, q) < 9 && dist(m, m.base) < 15)
+        : chooseTarget(this, m, visible, valid)
       if (q) this.engage(q)
       if (q && m.type === 'warden') this.hazards.challenge(m, q)
       if (q && !m.target) {
@@ -1340,7 +1347,7 @@ export class Game {
       } else if (q && !(now < m.attackAt)) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         this.cry(m, 'attack')
-        const strike = m.strike ?? kind.dmg,
+        const strike = m.strike ?? (kind.dmg || (mounts[m.type] ? 8 : 4)),
           pierce =
             m.elite === 'boss' ? 0.55 : m.eventId ? 0.35 : m.elite ? 0.34 : m.grade ? m.grade * 0.07 : 0
         if (windUp(this, m, q, strike)) continue
@@ -1387,7 +1394,8 @@ export class Game {
         grouped: q.team ? true : undefined,
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
-        swimming: swimming(q, this.elements.ice),
+        vehicle: q.trip?.kind,
+        swimming: !q.trip && swimming(q, this.elements.ice),
         angling: work?.kind === 'fish' || undefined,
         name: q.name,
         honor: q.honor,
@@ -1424,6 +1432,7 @@ export class Game {
           hp,
           id,
           max,
+          hostile: angry(m, p, this.now) || undefined,
           level: m.level,
           eventId: m.eventId,
           elite: m.elite,
@@ -1432,6 +1441,7 @@ export class Game {
       }
     return {
       state: true,
+      animal: offer(this, s),
       saddle: s.saddle,
       combat: combatTime(p, this.now),
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,

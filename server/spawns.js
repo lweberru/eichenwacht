@@ -1,3 +1,4 @@
+import { organize } from './habitats.js'
 import { strength, addOrcs } from './frontier.js'
 import { mounts } from '../client/mounts.js'
 import { addHerds, addFauna } from './fauna.js'
@@ -29,6 +30,7 @@ export function populate(game) {
       }
     }
   }
+  organize(game.db)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
 }
 export function editSpawn(game, m) {
@@ -59,7 +61,7 @@ export function editSpawn(game, m) {
     !Number.isFinite(x) ||
     !Number.isFinite(z) ||
     Math.abs(x) > 1340 ||
-    Math.abs(z) > 360 ||
+    Math.abs(z) > 684 ||
     !clear({ x, z }, nearby({ x, z }, game.db.homes)) ||
     (species[type].dmg && safe({ x, z })) ||
     portals.some((o) => dist(o, { x, z }) < 3.6)
