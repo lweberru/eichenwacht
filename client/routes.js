@@ -186,3 +186,7 @@ export function journey(line, departure, now) {
     f = (m - a.m) / (b.m - a.m)
   return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, a: Math.atan2(b.x - a.x, b.z - a.z) }
 }
+
+export function priceForTrip(p, line) {
+  return line.id === 'post-0-3' && !p.royalRide && !p.crown?.stage ? 0 : line.fare
+}

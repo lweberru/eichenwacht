@@ -1,3 +1,4 @@
+import { voiceStream } from './voiceStream.js'
 // Alternate positions in the local German voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
 const profiles = {
@@ -54,7 +55,11 @@ export function narrator(host) {
   let muted = false,
     player = 'own',
     editing = ''
-  const stop = () => engine?.cancel()
+  let remote
+  const stop = () => {
+    remote?.stop()
+    engine?.cancel()
+  }
   const voices = () =>
     available()
       .filter((v) => /^de([-_]|$)/i.test(v.lang))
@@ -77,12 +82,18 @@ export function narrator(host) {
   function message(line) {
     const status =
       host.document?.querySelector('#speech-note') || host.document?.querySelector('.voice-note')
-    if (status) status.textContent = line
+    if (status)
+      status.textContent =
+        line ||
+        (remote && status.id === 'speech-note'
+          ? 'Feste Serverstimmen · Deutsch · Piper MLS. Wähle eine Figur für die Hörprobe.'
+          : '')
   }
-  const enabled = (role) => supported && !muted && !!options[role]
+  const enabled = (role) => !!(remote || supported) && !muted && !!options[role]
   function speak(role, text, id = '', test = false) {
-    if (!supported || muted || !text || (!test && !options[role])) return
+    if ((!remote && !supported) || muted || !text || (!test && !options[role])) return
     const speaker = role === 'own' ? player : String(id)
+    if (remote) return remote.enqueue(speaker, text, Number(options.rate))
     const line = new host.SpeechSynthesisUtterance(text)
     const voice = choose(speaker)
     const [, pitch, tempo] = profile(speaker)
@@ -102,7 +113,7 @@ export function narrator(host) {
     }
   }
   function controls(root, residents, name) {
-    if (!supported) {
+    if (!remote && !supported) {
       root.textContent = 'Auf diesem Gerät ist keine Sprachausgabe verfügbar.'
       return
     }
@@ -122,6 +133,16 @@ export function narrator(host) {
     if (person.selectedIndex < 0) person.value = editing = ''
     function refresh() {
       if (!root.isConnected) return
+      if (remote) {
+        select.parentElement.hidden = true
+        select.parentElement.style.display = 'none'
+        message(
+          muted
+            ? 'Der Spielton ist ausgeschaltet.'
+            : 'Feste Serverstimmen · Deutsch · Piper MLS. Wähle eine Figur für die Hörprobe.',
+        )
+        return
+      }
       const all = voices()
       select.replaceChildren(new Option(editing ? 'Wie allgemein' : 'Automatisch · je Figur', ''))
       for (const v of all)
@@ -143,7 +164,7 @@ export function narrator(host) {
               'Lokale Stimmen haben in der Automatik Vorrang. Je nach Stimme kann der Sprachdienst deines Geräts Texte über das Netz verarbeiten.',
       )
     }
-    engine.onvoiceschanged = refresh
+    if (engine && !remote) engine.onvoiceschanged = refresh
     refresh()
     const sample = () => {
       stop()
@@ -189,6 +210,13 @@ export function narrator(host) {
     stop,
     controls,
     options,
+    connect(send, play) {
+      stop()
+      remote = send ? voiceStream(send, play, message) : undefined
+    },
+    receive(m) {
+      return remote?.receive(m)
+    },
     identify(id) {
       player = 'own:' + id
       editing = ''

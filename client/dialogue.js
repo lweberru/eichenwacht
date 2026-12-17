@@ -79,8 +79,8 @@ export function beginDialogue(main, id, send, reading) {
     pending = text
     input.value = ''
     display()
-    speech.speak('own', text)
     request('say', text)
+    speech.speak('own', text)
   }
   forget.onclick = () => {
     if (confirm('Die Erinnerung von ' + n.name + ' an dieses Gespräch für deine Figur löschen?'))

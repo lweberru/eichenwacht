@@ -522,3 +522,26 @@ body:has(#herald:not([hidden])) #boss-event {
   flex-basis: 100%;
   color: #e6c27c;
 }
+#journey-label:has(.crown-guide:not([hidden])) {
+  padding: 1px 5px 1px 7px;
+  gap: 2px;
+  border-color: #c49b63a6;
+  background: linear-gradient(110deg, #261f18ec, #192327e8);
+}
+#journey-label .crown-guide {
+  font:
+    600 13px/1.35 Inter,
+    sans-serif;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #ffdd94;
+  min-height: 40px;
+}
+#journey-label .crown-guide:hover {
+  color: white;
+}
+#panel article.invitation {
+  border: 1px solid #e6ba71a8;
+  background: linear-gradient(120deg, #45372a, #1a2429);
+}

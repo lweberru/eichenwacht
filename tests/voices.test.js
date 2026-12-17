@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import path from 'node:path'
+import { tmpdir } from 'node:os'
+import { createVoices } from '../server/voices.js'
+import { narrator } from '../client/speech.js'
+import { chapters } from '../client/crown.js'
+import { residents } from '../client/quests.js'
+import { speakerFor } from '../client/questTargets.js'
+import { venues, trades } from '../client/provinces.js'
+const sample = 'Die Glocken von Lichtfurt rufen uns heim.'
+async function fixture(t, limit) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'eichenwacht-audio-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const calls = [],
+    out = []
+  const init = () =>
+    createVoices({
+      dir,
+      limit,
+      synthesize: async (speaker, text) => {
+        calls.push({ speaker, text })
+        await new Promise((resolve) => setImmediate(resolve))
+        return Buffer.from('fake mp3 ' + speaker + ' ' + text).toString('base64')
+      },
+    })
+  return {
+    dir,
+    init,
+    calls,
+    out,
+    open: (service = init()) => service({ id: 'hero' }, (m) => out.push(m)),
+  }
+}
+test('Public MP3s are shared across sockets and restarts, by voice and normalized line', async (t) => {
+  const { init, calls, out, open, dir } = await fixture(t)
+  const service = init()
+  const line = { id: 'aldren', text: chapters[0].line, clip: 1 }
+  await Promise.all([
+    open(service).read(line),
+    open(service).read({ ...line, text: line.text.slice(1, -1) }),
+  ])
+  await open().read({ ...line, text: line.text.replaceAll(' ', '  ') })
+  assert.equal(calls.length, 1)
+  assert.equal(out.length, 3)
+  assert.ok(out.every((o) => o.bytes === out[0].bytes))
+  assert.match((await readdir(dir))[0], /^[a-f0-9]{64}\.mp3$/)
+  for (const n of residents) await open(service).read({ clip: 2, id: n.id, text: sample })
+  assert.equal(new Set(calls.map((c) => c.speaker)).size, residents.length)
+})
+test('Every trail, shop, court character and narrator has an authorized speaker', async (t) => {
+  const { init, open, calls, out } = await fixture(t)
+  const service = init()
+  const lines = chapters.flatMap((c) => c.paths || [c]).map((c) => [speakerFor(c), c.line])
+  for (const v of venues) lines.push([v.id, trades[v.kind][1]])
+  for (const [id, text] of lines) await open(service).read({ clip: 1, id, text })
+  const counters = calls.slice(-venues.length)
+  assert.equal(new Set(counters.map((c) => c.speaker)).size, venues.length)
+  assert.equal(out.length, lines.length)
+  assert.ok(out.every((o) => o.bytes))
+  assert.ok(calls.every((c) => Number.isInteger(c.speaker) && c.speaker >= 0 && c.speaker < 236))
+})
+test('No arbitrary text, impersonation or disk copy of private messages. Forget and logout clear session cache.', async (t) => {
+  const { open, dir, init, calls, out } = await fixture(t)
+  const service = init(),
+    a = open(service),
+    b = open(service)
+  const line = { id: 'siva', clip: 5, text: 'Ein persönlicher Satz.' }
+  await a.read(line)
+  await a.read({ ...line, id: '__proto__', text: sample })
+  a.hear({ dialogue: 'siva', turns: [{ text: 'Wie?', answer: line.text }] })
+  await b.read(line)
+  await a.read({ ...line, id: 'aldren' })
+  assert.ok(out.every((m) => m.bytes === null))
+  await Promise.all([a.read(line), a.read(line)])
+  await a.read(line)
+  assert.equal(calls.length, 1)
+  await a.read({ ...line, id: 'own:hero', text: 'Wie?' })
+  assert.equal(calls.length, 2)
+  assert.deepEqual(await readdir(dir), [])
+  a.hear({ forgotten: true })
+  await a.read(line)
+  assert.equal(out.at(-1).bytes, null)
+  a.hear({ greet: 'siva', words: line.text })
+  await a.read(line)
+  assert.equal(calls.length, 3)
+  const n = out.length
+  const pending = a.read({ ...line, text: sample })
+  a.close()
+  await pending
+  assert.equal(out.length, n)
+})
+test('Cache evicts older files within its byte limit and a failed request can be retried', async (t) => {
+  const { open, dir } = await fixture(t, 70)
+  const s = open()
+  await s.read({ id: 'siva', text: sample, clip: 1 })
+  await s.read({ id: 'mira', text: sample, clip: 2 })
+  assert.equal((await readdir(dir)).length, 1)
+  let attempts = 0
+  const result = []
+  const retry = createVoices({
+    dir,
+    synthesize: async () => {
+      if (!attempts++) throw Error()
+      return 'T0s='
+    },
+  })({ id: 'x' }, (m) => result.push(m))
+  const line = { clip: 4, id: 'ruen', text: sample }
+  await retry.read(line)
+  await retry.read(line)
+  assert.deepEqual(
+    result.map((m) => m.bytes),
+    [null, 'T0s='],
+  )
+})
+test('Server mode without device TTS respects order, cancellation and late clips', async () => {
+  const v = narrator({}),
+    sent = [],
+    played = []
+  let done
+  v.connect(
+    (m) => sent.push(m),
+    (bytes, rate, signal) =>
+      new Promise((resolve) => {
+        done = resolve
+        played.push(signal)
+      }),
+  )
+  v.identify('a')
+  assert.ok(v.enabled('npc'))
+  v.speak('own', 'Meine Frage')
+  v.speak('npc', 'Antwort', 'nele')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].id, 'own:a')
+  const act = v.receive({ clip: sent[0].clip, bytes: 'T0s=' })
+  done()
+  await act
+  assert.equal(sent[1].id, 'nele')
+  const speaking = v.receive({ clip: sent[1].clip, bytes: 'T0s=' })
+  v.stop()
+  assert.ok(played[1].aborted)
+  done()
+  await speaking
+  v.speak('npc', 'Hallo', 'mira')
+  v.mute(true)
+  await v.receive({ clip: sent[2].clip, bytes: 'T0s=' })
+  assert.equal(played.length, 2)
+  v.connect()
+  assert.ok(!v.enabled('npc'))
+})

@@ -51,7 +51,7 @@ Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich ro
 
 Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
-Unter **Porträt → Sprachausgabe** wählst du Stimmen für NPCs und deine eigene Figur. Beide sind anfangs eingeschaltet. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
+Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
@@ -435,9 +435,59 @@ Wähle in der Nähe mit E oder am Stand „Mit … reden“. Freie Nachrichten u
 | 6 · Der Preis der Rettung | Stelle Hauptmann Ruen im Schloss zur Rede. Bring sechs Eisenerz für eine Gussform mit. | 6 × Eisenerz | 3 × Heiltrank |
 | 7 · Unter der Asche | Betritt die Aschengruft südlich von Lichtfurt. Besiege dort drei Feinde und aktiviere beide Siegel auf Ebene 1. Schließe vor Ort über J ab. | – | 1 × Wächterkern, 100 × Gold |
 | 8 · Das verschwundene Kind | Zeige Siva im Schloss die acht Vögel. | – | – |
-| 9 · Zwei Hände, eine Krone | Entscheide bei König Aldren über das Schicksal des Siegels. | – | 500 × Gold, 5 × Reiserune, 2 × Wächterkern und Kronenornat mit Titel |
+| 9 · Ein Fleck aus Mehl | Suche Lene in Goldhain. Zeige ihr den Abdruck der Vögel. | – | – |
+| 10 · Das neunte Brot | Betritt die Bäckerei von Goldhain und sieh im Backbuch nach. | – | 3 × Brot |
+| 11 · Eine Hand am Steuer | Frag Siva nach der Steuerfrau. | – | – |
+| 12 · Eine verkehrte Meile | Lies den Wegweiser nördlich von Schloss Abendrot am Rosentor. | – | 35 × Gold |
+| 13 · Der rote Ärmel | Finde Kuno in Falkenfels. | – | 2 × Heiltrank |
+| 14 · Post im Wolfsbau | Vertreibe drei Waldwölfe im Rudel östlich von Falkenfels. | – | 65 × Gold, 3 × Verband |
+| 15 · Eine Naht aus Kupfer | Bring Brann in Falkenfels zwei Eisenerz für seine feine Zange. | 2 × Eisenerz | 2 × Dietrich |
+| 16 · Eine Melodie im Wind | Untersuche den Fundort „Die singende Esche“ und öffne die Hauptgeschichte. | – | – |
+| 17 · Pferde ohne Reiter | Betritt die Poststation von Weidenbrück und vergleiche die Fahrpläne. | – | 3 × Heiltrank |
+| 18 · Wurzeln über den Speichen | Bezwinge zwei Weidenwächter vor der versunkenen Kapelle im Westen. | – | 90 × Gold, 4 × Holz |
+| 19 · Ein Gesicht für die Toten | Untersuche den Fundort „Versunkene Kapelle“ und öffne die Hauptgeschichte. | – | – |
+| 20 · Die Wahl am Herd | Betritt das Wirtshaus „Zum Schilfboot“ in Weidenbrück. Wärme den Brief am Feuer. | – | – |
+| 21 · Zwei Boten | Entscheide dich am Herd in Weidenbrück für eine der beiden Spuren. | – | 2 × Fackel |
+| 22 A · Das Floß ohne Namen | Untersuche den Fundort „Haus der Flößer“ und öffne die Hauptgeschichte. | – | – |
+| 22 B · Die neunte Lampe | Untersuche den Fundort „Furt der Laternen“ und öffne die Hauptgeschichte. | – | – |
+| 23 A · Asche auf dem Floß | Besiege zwei Bären beim Haus der Flößer im Nordwesten. | – | 95 × Gold |
+| 23 B · Das Licht im Schlamm | Besiege zwei Moorunken nordöstlich des Steinkreises. | – | 95 × Gold |
+| 24 A · Was die Säge freilegt | Betritt die Zimmerei von Weidenbrück mit drei Holz zum Einspannen der Rolle. | 3 × Holz | 2 × Reiserune |
+| 24 B · Ein Zoll für die Heimkehr | Untersuche den Fundort „Schwarzer Deich“ und öffne die Hauptgeschichte. | – | 2 × Reiserune |
+| 25 · Ein Schatten zu viel | Untersuche den Fundort „Steinkreis“ und öffne die Hauptgeschichte. | – | – |
+| 26 · Der Klang der Tiefe | Lege den Brief in das Wasserrad der Goldmühle östlich des Schlosses. | – | – |
+| 27 · Die letzte Zeugin | Sieh am Sonnenhof nordöstlich von Goldhain nach. Bring zwei Brote für die Erntehelfer. | 2 × Brot | 90 × Gold |
+| 28 · Zwei Klöppel | Durchsuche den Wachtturm an der Südwacht westlich des Südkaps. | – | – |
+| 29 · Ein Schiff aus Salz | Betritt das Hafenamt am Südkap. | – | 45 × Gold |
+| 30 · Der verschlossene Reusenweg | Beseitige drei Scherenkrabben südöstlich der Salzhöfe von Dornhafen. | – | 90 × Gold, 2 × Forelle |
+| 31 · Ein Handel unter dem Tresen | Betritt den Fischhandel im Norden Dornhafens und bring zwei Fische. | 2 × Forelle | 5 × Verband |
+| 32 · Eine Beerdigung ohne Leiche | Befrage Senn am Markt von Dornhafen. | – | – |
+| 33 · Wovor das Licht warnt | Frag Nele in Dornhafen, wo Maera an Land ging. | – | 4 × Heiltrank |
+| 34 · Keine Achse läuft umsonst | Untersuche den Fundort „Zöllnerstein“ und öffne die Hauptgeschichte. | – | – |
+| 35 · Das Banner der Jäger | Bezwinge zwei Klippenharpyien nordwestlich von Dornhafen. | – | 120 × Gold, 2 × Reiserune |
+| 36 · Das Rad der Sterne | Untersuche den Fundort „Sternwarte“ und öffne die Hauptgeschichte. | – | – |
+| 37 · Eine Passagierin im Winter | Besuche das Hafenamt von Nordlicht. Von der Eisbucht fährt ein Schiff dorthin. | – | 2 × Fackel |
+| 38 · Im Bauch des Riesen | Untersuche den Fundort „Walknochen“ und öffne die Hauptgeschichte. | – | 1 × Wächterkern |
+| 39 · Die falsche Glocke | Bring den Klöppel zu Arvo in Frostwacht. Er braucht vier Eisenerz. | 4 × Eisenerz | 4 × Heiltrank |
+| 40 · Die zweite Gussform | Steige in der Aschengruft ins Glutgewölbe hinab. Gewinne dort vier Kämpfe und aktiviere beide Siegel. | – | 160 × Gold, 1 × Wächterkern |
+| 41 · Was ein Befehl verschweigt | Lass Tilda in Lichtfurt die Handschrift prüfen. | – | – |
+| 42 · Unter den Krähen | Untersuche den Fundort „Krähenbrunnen“ und öffne die Hauptgeschichte. | – | – |
+| 43 · Der Eid am Tor | Stelle Jorik in Frostwacht zur Rede. | – | 4 × Heiltrank |
+| 44 · Feuer über dem Pass | Erlege zwei Lindwürmer nordwestlich von Frostwacht. | – | 160 × Gold, 2 × Feuerherz |
+| 45 · Die Herberge im Spiegel | Untersuche den Fundort „Das gläserne Tor“ und öffne die Hauptgeschichte. | – | – |
+| 46 · Eine Kette für zwei Hände | Betritt die Schmiede in Hochquell und bring drei Mondsplitter zum Löten. | 3 × Mondsplitter | 5 × Heiltrank |
+| 47 · Die letzte Passwache | Schlage drei Frosttrolle am Pass nordwestlich von Hochquell. | – | 210 × Gold, 6 × Verband |
+| 48 · Sieben Namen | Untersuche den Fundort „Die Glocke im Eis“ und öffne die Hauptgeschichte. | – | – |
+| 49 · Die erste Kette | Betritt den Eisenschlund südlich von Frostwacht. Besiege drei Feinde auf Ebene eins und aktiviere beide Siegel. | – | 5 × Heiltrank, 140 × Gold |
+| 50 · Der Preis eines Namens | Steige ins Kettenwerk. Besiege vier Feinde und aktiviere die drei Siegel. | – | 2 × Wächterkern, 6 × Heiltrank |
+| 51 · Die neunte Stimme | Kämpfe dich bis ins Herz aus Eis vor. Besiege dort fünf Feinde und erwecke alle drei Siegel. | – | 320 × Gold, 2 × Wächterkern |
+| 52 · Ein Platz an der Tafel | Berichte Ruen im Schloss von Maeras Befreiung. | – | – |
+| 53 · Bis neun | Gib Siva das neunte Blatt und den Ring der Königin. | – | 5 × Reiserune |
+| 54 · Zwei Hände, eine Krone | Entscheide bei König Aldren über das Schicksal des Siegels. | – | 500 × Gold, 5 × Reiserune, 2 × Wächterkern und Kronenornat mit Titel |
 
-Der Hauptauftrag folgt festen Kapiteln. J hält Ziele und gelesene Abschnitte fest. Lieferungen und die beiden kürzeren Auftragsreihen sind freiwillig.
+Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die beiden kürzeren Auftragsreihen sind freiwillig.
+
+Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegner im goldenen Kreis. Teammitglieder können dir bis 18 m Entfernung helfen. Bestätige den Abschluss im Jagdgebiet oder auf der jeweiligen Dungeon-Ebene. Läden musst du betreten.
 
 ## Schneidereien
 

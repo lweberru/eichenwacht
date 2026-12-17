@@ -10,7 +10,7 @@ const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
-export function accounts({ game, file, save }) {
+export function accounts({ game, file, save, voices }) {
   const db = game.db
   db.accounts ??= {}
   db.founder ??= Object.values(db.accounts).find((a) => a.admin)?.id
@@ -50,7 +50,11 @@ export function accounts({ game, file, save }) {
   function refresh() {
     for (const c of connections) if (c.adminView && c.acc?.admin) c.send(status(c.acc))
   }
-  function attach(sock, send, ip) {
+  function attach(sock, transmit, ip) {
+    const send = (m) => {
+      session?.voice?.hear(m)
+      return transmit(m)
+    }
     const c = { send, sock }
     connections.add(c)
     let session,
@@ -99,6 +103,7 @@ export function accounts({ game, file, save }) {
     }
     function leave(rest = false) {
       if (session) {
+        session.voice?.close()
         game.leave(session, rest)
         session = null
         save()
@@ -325,6 +330,7 @@ export function accounts({ game, file, save }) {
           return
         }
         if (session) {
+          if (m.op === 'read') return session.voice?.read(m)
           game.handle(session, m)
           return
         }
@@ -361,6 +367,10 @@ export function accounts({ game, file, save }) {
           session = game.login(k, send)
           if (!session) return fail('Diese Figur ist bereits online.')
           c.adminView = false
+          if (voices) {
+            session.voice = voices(session.p, transmit)
+            send({ narration: true })
+          }
           game.sendSnapshot(session)
           refresh()
           return

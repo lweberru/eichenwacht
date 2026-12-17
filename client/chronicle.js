@@ -1,8 +1,7 @@
-import { chapters, court, endings, throne } from './crown.js'
-import { dist, landmarks } from './world.js'
-import { direction, describe } from './quests.js'
-import { depthAt, depths } from './depths.js'
-import { complete } from './labyrinth.js'
+import { chapterFor, objective, speakerFor, firstPost } from './questTargets.js'
+import { chapters, court, endings, invitation } from './crown.js'
+import { dist } from './world.js'
+import { describe } from './quests.js'
 const heading = '<small>Hauptgeschichte · Die achte Glocke</small>'
 export function crownLink(p) {
   const i = p.crown?.stage || 0
@@ -10,13 +9,13 @@ export function crownLink(p) {
     '<button class="story-link" data-go="chronicle">' +
     heading +
     '<strong>' +
-    (chapters[i] ? i + 1 + ' / ' + chapters.length + ' · ' + chapters[i].title : p.honor) +
+    (chapterFor(p) ? i + 1 + ' / ' + chapters.length + ' · ' + chapterFor(p).title : p.honor) +
     '</strong></button>'
   )
 }
-export function chroniclePanel(p, id, button, read) {
+export function chroniclePanel(p, id, button, read, people = []) {
   const i = p.crown?.stage || 0,
-    c = chapters[i],
+    c = chapterFor(p),
     guest = court.find((n) => n.id === id && dist(p, n) < 2.9)
   let html = guest
     ? '<h3>' + guest.name + ' · ' + guest.job + '</h3>' + button('Freies Gespräch', 'dialogue', id)
@@ -34,20 +33,22 @@ export function chroniclePanel(p, id, button, read) {
       read('chronist', final.line) +
       '<strong>Abgeschlossen · Kronenornat erhalten</strong></article><button data-go="wardrobe">Kronenornat anlegen</button>'
   } else {
-    const actor = court.find((n) => n.id === c.who),
-      site = landmarks.find((n) => n.title === c.site)
-    const d = depthAt(p),
-      target = actor || site
-    const crypt = d === depths[0]
-    const close = c.crypt
-      ? crypt && complete(p, d) && p.crown.kills >= 3
-      : dist(p, target) <= 2.6 + (target.r || 0)
-    const coords =
-      p.room?.royal && actor
-        ? direction(p, actor, false)
-        : p.room || d
-          ? ''
-          : direction(p, actor ? throne : site || depths[0].gate)
+    const { place, ready: close, progress, tip, coords = '' } = objective(p, people, c)
+    const actor = c.who || c.person ? place : null
+    if (i === 0 && !p.room?.royal) {
+      html +=
+        '<article class="chapter invitation"><small>Startauftrag · Einladung des Königs</small><h3>Eine Fahrt nach Goldhain</h3>'
+      if (!p.royalRide)
+        html +=
+          '<p>Bote Kuno hat dir einen Brief zugesteckt.</p><blockquote>' +
+          invitation +
+          '</blockquote>' +
+          read('kuno', invitation) +
+          '<p>Betritt die Poststation nordwestlich des Brunnens in Lichtfurt und wähle im Fahrplan Goldhain. Du kannst auch direkt zum Schloss gehen.</p>'
+      if (p.room?.venue === firstPost().id) html += '<button data-go="map">Fahrplan öffnen</button>'
+      html +=
+        '<p>Gehe in Goldhain zum rot beflaggten Schloss im Nordwesten. Tritt am Südtor ein und sprich im Norden des Saals mit König Aldren.</p></article>'
+    }
     html +=
       '<article class="chapter">' +
       heading +
@@ -62,13 +63,10 @@ export function chroniclePanel(p, id, button, read) {
       '</p><strong>' +
       coords +
       '</strong>'
-    if (c.crypt)
+    if (progress) html += '<p>Siege ' + progress + ' · ' + tip + '</p>'
+    if (c.hunt)
       html +=
-        '<p>Siege ' +
-        p.crown.kills +
-        ' / 3 · ' +
-        (crypt && complete(p, d) ? 'Beide Siegel aktiv' : 'Siegel auf Ebene 1 nötig') +
-        '</p>'
+        '<p>Nur Siege im markierten Gebiet zählen. Teammitglieder im selben Kapitel helfen einander bis 18 m Entfernung.</p>'
     if (c.cost) html += '<p>Benötigt · ' + describe(c.cost) + '</p>'
     if (close) {
       html +=
@@ -76,29 +74,38 @@ export function chroniclePanel(p, id, button, read) {
         (actor ? '<strong>' + actor.name + '</strong><br>' : '') +
         c.line +
         '</blockquote>' +
-        read(c.who || 'chronist', c.line)
+        read(speakerFor(c), c.line)
       if (c.reward)
-        html += '<p>Lohn · ' + describe(c.reward) + (c.choices ? ' · Kronenornat' : '') + '</p>'
+        html +=
+          '<p>Lohn · ' +
+          describe(c.reward) +
+          (i === chapters.length - 1 ? ' · Kronenornat' : '') +
+          '</p>'
       html += (c.choices || [c.action])
         .map(
           (v, n) =>
             '<button data-op="chapter" data-step="' + i + '" data-item="' + n + '">' + v + '</button>',
         )
         .join(' ')
-    } else if (site)
+    } else if (c.site)
       html += '<p>Gehe bis an das Bauwerk und wähle „Untersuchen“ oder öffne dieses Kapitel erneut.</p>'
     html += '</article>'
   }
+  if (p.room?.venue)
+    html += '<button data-go="map">Zurück zum Tresen</button> ' + button('Ins Freie', 'exit')
   if (p.room?.royal) html += button('Zum Schlosshof', 'exit')
   html += ' <button data-go="quests">Auftragsbuch<span class="key-hint"> · J</span></button>'
-  for (let n = i - 1; n >= 0; n--)
+  for (let n = i - 1; n >= 0; n--) {
+    if (p.crown?.original && n >= 8 && n < chapters.length - 1) continue
+    const past = chapterFor(p, n)
     html +=
       '<details><summary>✓ ' +
-      chapters[n].title +
+      past.title +
       '</summary><p>' +
-      chapters[n].line +
+      past.line +
       '</p>' +
-      read(chapters[n].who || 'chronist', chapters[n].line, false) +
+      read(speakerFor(past), past.line, false) +
       '</details>'
+  }
   return html
 }

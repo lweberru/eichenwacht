@@ -127,7 +127,8 @@ test('Distinct town sizes, free entrances, palace courtyard and interactive poin
     castle,
     ...landmarks.filter((o) => chapters.some((c) => c.site === o.title)),
   ]) {
-    const t = towns.find((t) => dist(t, o) < t.r + 10)
+    // Country landmarks are approached from outside their immediate obstacles.
+    const t = towns.find((t) => dist(t, o) < t.r + 10) || { x: o.x, z: o.z + 10 }
     const queue = [{ x: t.x, z: t.z }],
       seen = new Set(),
       solids = objects.filter((v) => v.r && dist(t, v) < 50)
@@ -221,12 +222,16 @@ for (const ending of [0, 1])
     p = a.p
     enter()
     visit(7)
-    visit(8)
+    const last = chapters.length - 1
+    chapter(last, ending)
     assert.equal(p.crown.stage, 8)
-    chapter(8, 3)
-    chapter(8, ending)
-    chapter(8, 1 - ending)
-    assert.deepEqual(p.crown, { stage: 9, ending, kills: 3 })
+    // The full journey and both trails are exercised in saga.test.js.
+    p.crown.stage = last
+    visit(last)
+    chapter(last, 3)
+    chapter(last, ending)
+    chapter(last, 1 - ending)
+    assert.deepEqual(p.crown, { stage: chapters.length, ending, kills: 0 })
     assert.equal(p.honor, endings[ending].title)
     assert.equal(p.bag.gold, 655 + 3 * 8) // Three skeletons also pay out immediately.
     assert.equal(p.bag.core, 3)

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.19.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.20.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -26,7 +26,7 @@
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
-| Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Stimmenwahl pro Rolle, 19 individuelle Sprechprofile, Vorlesen am Hof, im freien Gespräch, bei Aufträgen und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
+| Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche Serverstimmen für 19 Rollen, Erzähler und Tresen. MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Persönliche Rückgabe von Teamgepäck, Aufgaben, erfolgreiche Ereignisse und stärkere Gegner verbessern den Ruf. PvP-Tötung bei positivem Karma des Opfers kostet 100 Punkte. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
 | Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
@@ -65,7 +65,7 @@
 | Magie | 16 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit sieben Goldlektionen und sieben Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
-| Hauptgeschichte | Die achte Glocke mit neun festen Kapiteln, drei Spurensuchen, einer Dungeonprüfung, zwei Enden, Titel und Kronenornat. Eigener Fortschritt je Figur, unabhängig von KI und Nebenaufträgen | J, E |
+| Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
 | Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
 | Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
@@ -113,11 +113,11 @@
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
 | iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
 | Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive sind Hände und Unterarme sichtbar. Bei einem Wirbel schwingt die Klinge durchs Bild, die Kamera bleibt ruhig. |
-| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Deutsche Stimmen, die genaue Umsetzung von Tonhöhe und Tempo sowie Vollbild hängen von Browser und Gerät ab. Die Stimmenwahl wird im jeweiligen Browser gespeichert. |
+| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Die Serverstimmen benötigen eine Verbindung. Ohne Piper weichen lokale Browserstimmen je nach Gerät ab. Vollbild und die Freigabe des Spieltons hängen vom Browser ab. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
 | Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
-| Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. Keine geprüfte Kapazitätsgrenze für gleichzeitige Spieler. |
+| Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
 
@@ -127,7 +127,7 @@
 - [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
-- [ ] Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit mehreren installierten Stimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit den Serverstimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
 - [ ] Balance der Wartezeit beim Angeln und der Kräutererträge bei niedrigen Rängen mit Spielergruppen prüfen.
 - [ ] Karmagewinne, Wachenstärke, Haftzeit und Kosten mit mehreren aktiven Spielergruppen über längere Zeit abstimmen.
 - [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
@@ -135,7 +135,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
-- [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und Lasttests.
+- [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und längere Lasttests mit Loginspitzen und großen Kämpfen.
 - [ ] Weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
@@ -143,7 +143,30 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Freies Platzieren von Möbeln, zusätzliche Schlossräume und weitere ruhige Musik je Landschaft.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
+## Lasttest
+
+**Planungswert für die vorhandene STACKIT-VM mit einer vCPU** · 40 bis 60 gleichzeitig aktive Spieler bei gemischter Nutzung. Bei Veranstaltungen mit vielen Figuren am selben Ort zunächst 30 bis 40 vorsehen. Das Spiel erzwingt diese Schätzung nicht als Obergrenze.
+
+Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der Spiel-VM. Jede Figur schickte fünf Bewegungen je Sekunde und alle zwei Sekunden einen Angriff. Pro Stufe kamen zwei neue Piper-Sprachzeilen für die gesamte Gruppe hinzu. Die Tabelle zeigt ausgewählte Stufen mit je zwölf Sekunden Messzeit nach 1,8 Sekunden Aufwärmzeit.
+
+| Verteilung | Spieler | Updates je Sekunde und Spieler | Eingabe bis Antwort p95 | Node-CPU | Nutzdaten gesamt | Sprachzeilen im Messfenster |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 Orte | 40 | 19,7 | 62 ms | 18 % | 31 Mbit/s | 2 von 2 |
+| 5 Orte | 60 | 19,8 | 64 ms | 33 % | 60 Mbit/s | 2 von 2 |
+| 5 Orte | 80 | 19,7 | 68 ms | 44 % | 98 Mbit/s | 2 von 2 |
+| 5 Orte | 100 | 19,6 | 80 ms | 63 % | 145 Mbit/s | 2 von 2 |
+| 5 Orte | 120 | 18,6 | 98 ms | 83 % | 191 Mbit/s | 1 von 2 |
+| Marktplatz | 30 | 19,8 | 62 ms | 20 % | 60 Mbit/s | 2 von 2 |
+| Marktplatz | 40 | 19,9 | 68 ms | 30 % | 102 Mbit/s | 2 von 2 |
+| Marktplatz | 60 | 19,9 | 82 ms | 59 % | 218 Mbit/s | 2 von 2 |
+| Marktplatz | 80 | 15,4 | 157 ms | 86 % | 295 Mbit/s | 0 von 2 |
+
+95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
+
 ## Prüfstand und Pflege
+
+- **0.20.0** hat 206 automatisierte Tests bestanden. Beide Wege der 54 Kapitel, erreichbare Ziele, Gegnerbestände, Teamfortschritt, Rätsel, bestehende Abschlüsse, Freifahrt und Wiedereinstieg wurden geprüft. Für die Sprachfunktion sind unter anderem die Rollenzuordnung, der gemeinsame und der private Cache, Fehlerfälle und Stopp abgedeckt.
+- Chromium und WebKit mit simulierten Touch-Eingaben und deaktivierten Systemstimmen haben MP3 aus dem echten Piper-Prozess über Web Audio dekodiert und abgespielt. Beim König waren Original, Wiederholung und Rückblick bytegleich. Die tatsächliche Lautsprecherwiedergabe am iPad steht aus. Der Einstieg mit Kunos Brief, der Fahrplan, die Jagdanzeige und die Karte wurden in WebKit geprüft.
 
 - **0.19.1** hat 196 automatisierte Tests bestanden. Sieben neue Tests prüfen die Voreinstellungen, Zuordnungen pro Figur, Geräte mit unterschiedlichem Stimmenangebot, Audienzen, beide Enden, Aufträge und zeitgesteuerte Anzeigen am Tresen.
 - Chromium und WebKit mit simulierten Touch-Eingaben und Teststimmen prüften die Rede des Königs, Stopp, Wiederholung nach dem Treueschwur, das freie Gespräch, Siva, Miras Aufträge und die Poststation. Die hörbare Qualität auf echten Geräten bleibt offen.
@@ -209,6 +232,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.20.0** vom 17. Dezember 2026 führt deutsche Serverstimmen und einen MP3-Cache ein, erweitert die Hauptgeschichte von 9 auf 54 Kapitel und ergänzt eine Einladung mit kostenloser Kutschfahrt zum König sowie einen lokalen Lasttest.
 - **0.19.1** vom 17. Dezember 2026 schaltet die Sprachausgabe für neue Browserprofile ein und beachtet gespeicherte Einstellungen. Auch die Hauptgeschichte spricht. „Ins Freie“ verdeckt die Gesprächstaste in Innenräumen nicht mehr.
 - **0.19.0** vom 17. Dezember 2026 vergrößert die Oberfläche auf die 2,25-fache Fläche. Neue Viertel, Geschäfte, Kutschen, Küstenschiffe, Wegweiser und ruhige Landstriche ergänzen die Welt. Tierzähmung übt schon beim Versuch, die Aufnahme bleibt freiwillig. Touchgesten für Spielzoom und Vollbild wurden überarbeitet. Die gespeicherten Oberflächenkarten werden nach Weltkoordinaten übertragen. Die Umstellung der unveränderten Standardgruppen lässt bearbeitete und eigene Spawnpunkte bestehen.
 

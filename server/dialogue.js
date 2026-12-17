@@ -1,7 +1,7 @@
 import { invisible } from './karma.js'
 import { combatTime } from '../client/survival.js'
 import { sight } from '../client/depths.js'
-import { chapters } from '../client/crown.js'
+import { chapterFor } from '../client/questTargets.js'
 import { completion } from './model.js'
 import { history, lore } from './lore.js'
 import { residents, traders, taskHint, readyForReward } from '../client/quests.js'
@@ -17,7 +17,15 @@ function prompt(game, n, p, turns, text) {
   const job = p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
   const state = {
-    Hauptgeschichte: chapters[p.crown?.stage || 0]?.goal || p.honor,
+    Hauptgeschichte: chapterFor(p)?.goal || p.honor,
+    Einladung:
+      !p.crown?.stage && !p.royalRide
+        ? 'Die Poststation in Lichtfurt nordwestlich vom Brunnen bringt diese Figur einmal kostenlos nach Goldhain. Die goldene Raute zeigt den Weg.'
+        : undefined,
+    LetzteSpur:
+      p.crown?.stage && p.crown.ending === undefined
+        ? chapterFor(p, p.crown.stage - 1)?.line
+        : undefined,
     Wetter: weatherNames[game.weather],
     Unterricht:
       n.id === 'alrik'

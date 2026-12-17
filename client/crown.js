@@ -1,3 +1,4 @@
+import { trailsOfTheBell } from './bell.js'
 export const palace = { id: 'palace', royal: true, name: 'Kronensaal', x: 2000, size: 2, items: {} }
 export const court = [
   ['aldren', 'König Aldren', 'König von Eichenwacht', 0, -4, 2],
@@ -17,12 +18,14 @@ export const court = [
   r: 0.27,
 }))
 export const throne = { x: -140, z: 194, r: 6.8 }
+export const invitation =
+  '„Der König bittet dich nach Goldhain. Zeig diesen Brief bei der Post in Lichtfurt vor, dann nimmt die Kutsche dich einmal umsonst mit. Im Schloss erwartet dich Aldren am Ende des roten Teppichs.“'
 export const chapters = [
   {
     title: 'Der versiegelte Brief',
     who: 'aldren',
     goal: 'Betritt Schloss Abendrot im Nordwesten von Goldhain und sprich mit König Aldren.',
-    line: '„Die Grenzglocke schlägt, obwohl ihr Klöppel seit Jahren in meiner Truhe liegt. Jemand öffnet das Eisenlager unter unserem Siegel. In drei Nächten führt die Straße der Toten bis hierher. Findest du heraus, wer meinen Namen benutzt?“',
+    line: '„Die Grenzglocke schlägt, obwohl ihr Klöppel seit Jahren in meiner Truhe liegt. Jemand öffnet das Eisenlager unter unserem Siegel. Mit jedem Schlag reicht die Straße der Toten weiter. Findest du heraus, wer meinen Namen benutzt?“',
     action: 'Dem König die Treue schwören',
     reward: { rune: 3 },
   },
@@ -82,6 +85,7 @@ export const chapters = [
     line: '„Ich war die Jüngste. Als ich lesen lernte, habe ich das achte Blatt selbst entfernt. Mit dem Siegel kann der König die Tore schließen. Aber wer das Blatt besitzt, kennt unsere neuen Namen. Wem würdest du es anvertrauen?“',
     action: 'Sivas Zeugnis mitnehmen',
   },
+  ...trailsOfTheBell,
   {
     title: 'Zwei Hände, eine Krone',
     who: 'aldren',

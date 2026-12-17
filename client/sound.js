@@ -470,6 +470,28 @@ export function soundscape(host = window) {
   }
   return {
     start,
+    async playSpeech(buffer, rate, signal) {
+      start()
+      const output = ctx
+      if (!enabled || !output || document.hidden) throw new Error('Audio unavailable')
+      const data = await output.decodeAudioData(buffer)
+      if (signal.aborted || output !== ctx || !enabled) return
+      if (output.state !== 'running') throw new Error('Audio suspended')
+      const source = output.createBufferSource()
+      source.buffer = data
+      source.playbackRate.value = Math.max(0.7, Math.min(1.4, rate || 1))
+      source.connect(output.destination)
+      await new Promise((resolve) => {
+        const cancel = () => source.stop()
+        source.onended = () => {
+          signal.removeEventListener('abort', cancel)
+          source.disconnect()
+          resolve()
+        }
+        signal.addEventListener('abort', cancel, { once: true })
+        source.start()
+      })
+    },
     follow,
     signal,
     effect,

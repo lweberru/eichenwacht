@@ -1,5 +1,5 @@
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
-import { departures, schedule, directions } from './routes.js'
+import { departures, schedule, directions, priceForTrip } from './routes.js'
 import { dist, price, names } from './world.js'
 import { rank } from './progression.js'
 import { repairCost } from './combat.js'
@@ -118,6 +118,7 @@ export function visitPanel(state, page, id, button, row, read) {
       (o.kind === 'port' ? 'Küstensegler' : 'Postkutsche') +
       '</h3><p>Bezahle beim Einsteigen. Die Fahrt beginnt zur angegebenen Abfahrt.</p>'
     for (const line of routes) {
+      const fare = priceForTrip(p, line)
       const { departure, open } = schedule(line, state.now)
       const seconds = Math.ceil((departure - state.now) / 1000)
       const left = seconds - (o.kind === 'port' ? 32 : 24)
@@ -127,8 +128,8 @@ export function visitPanel(state, page, id, button, row, read) {
         '"><div><strong>' +
         line.name +
         '</strong><small>' +
-        line.fare +
-        ' Gold · ' +
+        (fare ? fare + ' Gold' : 'Einladung des Königs · kostenlos') +
+        ' · ' +
         line.duration / 1000 +
         ' s Fahrt</small><span>Abfahrt in ' +
         seconds +
@@ -137,10 +138,10 @@ export function visitPanel(state, page, id, button, row, read) {
         '" data-departure="' +
         departure +
         '" ' +
-        (!open || gold < line.fare ? 'disabled' : '') +
+        (!open || gold < fare ? 'disabled' : '') +
         '>' +
         (open
-          ? gold < line.fare
+          ? gold < fare
             ? 'Gold fehlt'
             : 'Einsteigen'
           : 'Einstieg in ' + Math.max(1, left) + ' s') +

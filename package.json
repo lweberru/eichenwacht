@@ -1,6 +1,6 @@
 {
   "name": "eichenwacht",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server/main.js",
-    "test": "node tools/handbook.mjs --check && node --test tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/audio.test.js tests/controls.test.js tests/arsenal.test.js tests/interaction.test.js tests/touchplay.test.js tests/justice.test.js tests/progression.test.js tests/provinces.test.js tests/animal.test.js tests/speech.test.js",
+    "test": "node tools/handbook.mjs --check && node --test tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/audio.test.js tests/controls.test.js tests/arsenal.test.js tests/interaction.test.js tests/touchplay.test.js tests/justice.test.js tests/progression.test.js tests/provinces.test.js tests/animal.test.js tests/speech.test.js tests/voices.test.js tests/saga.test.js",
+    "lasttest": "node tools/lasttest.mjs",
     "handbuch": "node tools/handbook.mjs",
     "sicht": "node tools/visibility.mjs",
     "portraits": "node tools/portraits.mjs",

@@ -126,6 +126,11 @@ export class Game {
       }
 
     for (const p of Object.values(this.db.players)) {
+      // Preserve titles earned in the original nine chapters and never pay a second finale.
+      if (p.crown?.stage === 9 && Number.isInteger(p.crown.ending)) {
+        p.crown.stage = chapters.length
+        p.crown.original = true
+      }
       p.karma ??= startingKarma
       p.look ??= appearance({ cut: 3 })
       p.outfit ??= 1

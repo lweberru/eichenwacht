@@ -1,6 +1,7 @@
 import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
+import { createVoices } from './voices.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -63,7 +64,10 @@ app.on('request', (req, res) => {
   })
   fs.createReadStream(target).pipe(res)
 })
-const attach = accounts({ file, game, save })
+const voices =
+  process.env.TTS_HOME &&
+  createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
+const attach = accounts({ file, game, save, voices })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',

@@ -63,7 +63,7 @@ function transmit(m) {
 function leave() {
   release()
   ui.open('')
-  speech.stop()
+  speech.connect()
   group.clear()
   jail()
   gestures.setPlaying(false)
@@ -221,14 +221,16 @@ function connect() {
   }
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data)
+    if (m.narration) return speech.connect(transmit, audio.playSpeech)
+    if (m.clip !== undefined) return speech.receive(m)
     if (lobby.handle(m)) return
     if (m.state) {
       if (!ready) {
         speech.identify(m.me.id)
         gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
-        if (!m.me.crown)
-          log('König Aldren braucht Hilfe. Das Auftragsbuch zeigt den Weg nach Goldhain.', 'gold')
+        if (!m.me.crown?.stage)
+          log('Einladung des Königs · Tippe auf die goldene Weganzeige für den Weg zu Aldren.', 'gold')
         log(
           document.body.classList.contains('touch')
             ? 'Tippe auf eine Figur zum Einladen. Unter Aktionen findest du deine Befehle.'

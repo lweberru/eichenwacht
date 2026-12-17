@@ -4,6 +4,7 @@ import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
 import { repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
+import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence } from './residence.js'
@@ -444,12 +445,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'endRoute') {
-      follow()
+      if (route) follow()
+      else hideStory = true
       return
     }
     if (op === 'strike') return act(1, undefined, +item)
     if (op === 'grant') return send({ op, item: $('#friend').value })
-    if (op === 'chapter') return send({ op, stage: +b.dataset.step, choice: +item })
+    if (op === 'chapter') {
+      hideStory = false
+      main.scrollTop = 0
+      return send({ op, stage: +b.dataset.step, choice: +item })
+    }
     if (op === 'look') return send({ op, ...readLook(main) })
     if (op === 'team') return send({ op, action: b.dataset.action, id: item })
     if (op === 'skill' && item === 'firemaking') return open('settings')
@@ -626,7 +632,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     p.look,
                     page === 'home' &&
                       state.homes.filter((h) => h.key).map((h) => [h, dist(p, h) <= h.r + 2.35]),
-                    page === 'chronicle' && [Math.round(p.x * 4), Math.round(p.z * 4)],
+                    page === 'chronicle' && [
+                      Math.round(p.x * 4),
+                      Math.round(p.z * 4),
+                      objective(p, state.entities).ready,
+                    ],
                     page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
                     page === 'magic' &&
                       Object.entries(p.cooldowns || {})
@@ -666,12 +676,21 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
     if (page === 'ranking') html = leaderboard(board, p)
-    if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line)
+    if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'quests')
       html =
         (dialog ? '' : crownLink(p) + '<h3>Nebenaufträge</h3>') +
         journal(state, dialog, art, stories, reading.line, advanced)
+    if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
+      const { place, ready } = objective(p, state.entities)
+      if (
+        ready &&
+        place &&
+        (place.id === shop || place.id === dialog?.conversation || place.id === p.room?.venue)
+      )
+        html = crownLink(p) + html
+    }
     if (page === 'bag')
       html =
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
@@ -1106,8 +1125,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     main.scrollTop = pos
   }
+  let hideStory = false
   function update(data) {
-    if (state?.me.id !== data.me.id) follow()
+    if (state?.me.id !== data.me.id) {
+      follow()
+      hideStory = false
+    }
     const animal = $('#animal-offer'),
       bond = data.animal
     animal.hidden = !bond
@@ -1132,9 +1155,23 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'venue' && !p.room?.venue) open('')
     const banner = $('#journey-label')
     const caption = journeyLabel(p, state.now)
-    banner.hidden = !caption
-    if (caption) setText(banner.querySelector('span'), caption)
-    banner.querySelector('button').hidden = !route || !!p.trip
+    const guide = banner.querySelector('.crown-guide'),
+      span = banner.querySelector('span')
+    const story = !caption && !hideStory && !p.death && !p.jail && chapterFor(p)
+    banner.hidden = !caption && !story
+    span.hidden = !caption
+    guide.hidden = !story
+    if (caption) setText(span, caption)
+    if (story) {
+      const o = objective(p, state.entities)
+      const name = o.ready
+        ? '⚜ ' + story.title + ' · Öffnen'
+        : ['◆ ' + o.label, o.progress, o.point && direction(p, o.point, false)]
+            .filter(Boolean)
+            .join(' · ')
+      setText(guide, name)
+    }
+    banner.querySelector('[data-op=endRoute]').hidden = !!p.trip
     document.body.classList.toggle('passenger', !!p.trip)
     saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
     if (!saddle.hidden) {
@@ -1344,6 +1381,19 @@ function map(c, s, full, survey) {
       g.stroke()
     }
   }
+  const current = chapterFor(p)
+  const target = objective(p, s.entities).point
+  function marker(x, z, size) {
+    g.save()
+    g.translate(x, z)
+    g.rotate(Math.PI / 4)
+    g.fillStyle = '#ffcf54'
+    g.strokeStyle = '#4b2b15'
+    g.lineWidth = 3
+    g.fillRect(-size, -size, size * 2, size * 2)
+    g.strokeRect(-size, -size, size * 2, size * 2)
+    g.restore()
+  }
   if (p.room) {
     const room = p.room,
       plan = blueprints[room.size],
@@ -1371,6 +1421,7 @@ function map(c, s, full, survey) {
       g.arc(px(o.x), pz(o.z), 0.395 * scale, 0, Math.PI * 2)
       g.fill()
     }
+    if (target) marker(px(target.x), pz(target.z), 9)
     return
   }
   if (depth) {
@@ -1577,6 +1628,22 @@ function map(c, s, full, survey) {
   else {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
+  }
+  if (target) {
+    const x = X(target.x),
+      z = Z(target.z)
+    if (current.hunt) {
+      g.save()
+      g.beginPath()
+      g.arc(x, z, current.hunt.r * k, 0, Math.PI * 2)
+      g.strokeStyle = '#ffc457'
+      g.lineWidth = 4
+      g.setLineDash([12, 6])
+      g.stroke()
+      g.restore()
+    }
+    const ratio = full ? 1 : Math.min(1, (h * 0.83) / Math.max(1, Math.hypot(x - h, z - h)))
+    marker(h + (x - h) * ratio, h + (z - h) * ratio, full ? 12 : 11)
   }
   if (full) {
     g.save()

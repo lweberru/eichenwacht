@@ -1,7 +1,7 @@
 import { clear, nearby } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { venues } from '../client/provinces.js'
-import { journey, lines, departures, schedule } from '../client/routes.js'
+import { journey, lines, departures, schedule, priceForTrip } from '../client/routes.js'
 import { maxima } from '../client/progression.js'
 
 export const currentVenue = (p) => p.room?.venue && venues.find((o) => o.id === p.room.venue)
@@ -70,7 +70,9 @@ export function service(g, s, m, o, pay) {
   const slot = schedule(line, g.now)
   if (!slot.open || slot.departure !== m.departure)
     return fail('Die Abfahrt hat sich geändert. Prüfe den Fahrplan.')
-  if (!pay(p, { gold: line.fare })) return fail('Zu wenig Gold für die Fahrt.')
+  const fare = priceForTrip(p, line)
+  if (fare === 0) p.royalRide = true
+  else if (!pay(p, { gold: fare })) return fail('Zu wenig Gold für die Fahrt.')
   delete p.room
   p.trip = {
     id: line.id,
@@ -79,6 +81,6 @@ export function service(g, s, m, o, pay) {
     kind: line.kind,
     name: line.name,
   }
-  reset(s, 'Eingestiegen · ' + line.name + ' · −' + line.fare + ' Gold')
+  reset(s, 'Eingestiegen · ' + line.name + (fare ? ' · −' + fare + ' Gold' : ' · Einladung des Königs'))
   advanceTrip(s, g.now)
 }

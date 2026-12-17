@@ -1,0 +1,250 @@
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { createInterface } from 'node:readline'
+import { mkdir, readFile, rename, writeFile, readdir, stat, unlink } from 'node:fs/promises'
+import path from 'node:path'
+import { chapters, endings, invitation } from '../client/crown.js'
+import { speakerFor } from '../client/questTargets.js'
+import { journeys } from '../client/journeys.js'
+import { venues, trades } from '../client/provinces.js'
+import { lore } from './lore.js'
+
+// Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
+const roles = {
+  aldren: 7,
+  siva: 31,
+  ruen: 13,
+  mira: 15,
+  jorik: 6,
+  nele: 10,
+  ida: 26,
+  brann: 20,
+  tilda: 40,
+  arvo: 39,
+  senn: 8,
+  lene: 12,
+  alrik: 21,
+  kuno: 32,
+  hanne: 36,
+  oda: 17,
+  tamo: 25,
+  pera: 5,
+  vale: 34,
+  chronist: 22,
+}
+const digest = (value) => createHash('sha256').update(value).digest('hex')
+const seed = (id) => parseInt(digest(id).slice(0, 6), 16)
+// Stable counter voices even when the map generator renumbers unrelated objects.
+const assigned = new Set()
+for (const v of venues) {
+  let slot = seed([v.kind, v.station, v.harbor].join('/')) % 186
+  while (assigned.has(slot) && assigned.size < 186) slot = (slot + 1) % 186
+  assigned.add(slot)
+  roles[v.id] = 50 + slot
+}
+const normalize = (text) =>
+  text
+    .normalize('NFC')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/^„(.*)“$/s, '$1')
+const pair = (id, text) => JSON.stringify([id, normalize(text)])
+const shared = new Set()
+function register(id, text) {
+  if (text) shared.add(pair(id, text))
+}
+register('kuno', invitation)
+for (const c of [...chapters, ...endings].flatMap((c) => c.paths || [c])) register(speakerFor(c), c.line)
+for (const j of journeys)
+  for (const c of j.chapters.flatMap((c) => c.paths || [c])) register(c.npc, c.story)
+for (const v of venues) register(v.id, trades[v.kind][1])
+for (const [id, n] of Object.entries(lore)) {
+  register(id, n.call)
+  register(id, n.greeting)
+}
+const samples = ['Die Glocken von Lichtfurt rufen uns heim.', 'Willkommen in Lichtfurt.']
+
+function worker(home) {
+  let child
+  return (speaker, text) =>
+    new Promise((resolve, reject) => {
+      if (!child) {
+        const proc = spawn(
+          path.join(home, 'bin/python'),
+          ['-B', '-u', fileURLToPath(new URL('./voice/worker.py', import.meta.url)), home],
+          {
+            env: {
+              PATH: '/usr/bin:/bin',
+              LANG: 'C.UTF-8',
+              OPENBLAS_NUM_THREADS: '1',
+              OMP_NUM_THREADS: '1',
+            },
+            stdio: ['pipe', 'pipe', 'ignore'],
+          },
+        )
+        const reader = createInterface({ input: proc.stdout })
+        child = { proc, reader }
+        const lost = () => {
+          if (child?.proc === proc) child = null
+          reader.close()
+        }
+        proc.on('error', lost)
+        proc.stdin.on('error', lost)
+        proc.on('exit', lost)
+      }
+      const { proc, reader } = child
+      const fail = () => finish('')
+      function finish(data) {
+        clearTimeout(timer)
+        reader.off('close', fail)
+        reader.off('line', finish)
+        if (data.length > 32 && data.length < 1400000) resolve(data)
+        else reject(new Error('Speech unavailable'))
+      }
+      const timer = setTimeout(() => {
+        if (child?.proc === proc) child = null
+        proc.kill('SIGKILL')
+        fail()
+      }, 45000)
+      reader.once('line', finish)
+      reader.once('close', fail)
+      proc.stdin.write(JSON.stringify({ speaker, text }) + '\n')
+    })
+}
+
+// Only the finite catalogue of public lines may reach disk. Cache keys never contain dialogue.
+export function createVoices({ home, dir, synthesize = worker(home), limit = 256 * 1024 * 1024 }) {
+  const active = new Map()
+  let next = Promise.resolve()
+  async function trim() {
+    const files = []
+    let total = 0
+    for (const name of await readdir(dir)) {
+      if (!/^[a-f0-9]{64}\.mp3$/.test(name)) continue
+      const file = path.join(dir, name),
+        s = await stat(file)
+      total += s.size
+      files.push({ file, size: s.size, time: s.mtimeMs })
+    }
+    for (const f of files.sort((a, b) => a.time - b.time)) {
+      if (total <= limit) break
+      await unlink(f.file)
+      total -= f.size
+    }
+  }
+  async function render(speaker, text, cache) {
+    const key = digest(JSON.stringify(['mls-de-890beba-v1', speaker, text]))
+    if (cache?.has(key)) return cache.get(key)
+    const file = !cache && path.join(dir, key + '.mp3')
+    if (!cache) {
+      try {
+        return await readFile(file, 'base64')
+      } catch (e) {
+        if (e.code !== 'ENOENT') throw e
+      }
+    }
+    // Serialize inference on the single CPU. Share concurrent reads of a public line.
+    const jobs = cache || active
+    if (jobs.has(key)) return jobs.get(key)
+    if (active.size >= 12) throw new Error('Queue full')
+    const id = cache ? Symbol() : key
+    const task = next
+      .then(async () => {
+        const data = await synthesize(speaker, text)
+        if (!cache) {
+          await mkdir(dir, { recursive: true, mode: 0o700 })
+          await writeFile(file + '.tmp', data, { encoding: 'base64', mode: 0o600 })
+          await rename(file + '.tmp', file)
+          await trim()
+        }
+        return data
+      })
+      .finally(() => active.delete(id))
+    active.set(id, task)
+    next = task.catch(() => {})
+    if (cache) {
+      cache.set(key, task)
+      task.catch(() => cache.delete(key))
+      if (cache.size > 24) cache.delete(cache.keys().next().value)
+    }
+    return task
+  }
+  return function open(p, send) {
+    const own = 'own:' + p.id
+    const heard = new Set(),
+      cache = new Map()
+    let since = 0,
+      count = 0,
+      pending = 0,
+      closed = false
+    function remember(id, line) {
+      if (!line) return
+      heard.add(pair(id, line))
+      if (heard.size > 128) heard.delete(heard.values().next().value)
+    }
+    function hear(m) {
+      if (m.forgotten) {
+        heard.clear()
+        cache.clear()
+      }
+      if (m.greet) remember(m.greet, m.words)
+      if (m.conversation) remember(m.conversation, m.quest?.speech)
+      if (m.chat && m.id === p.id) remember(own, m.chat)
+      if (m.dialogue) {
+        remember(m.dialogue, m.greeting)
+        remember(own, m.pending)
+        for (const t of m.turns || []) {
+          remember(own, t.text)
+          remember(m.dialogue, t.answer)
+        }
+      }
+    }
+    async function read({ clip, id, text }) {
+      if (closed || !Number.isSafeInteger(clip)) return
+      const reject = () => !closed && send({ clip, bytes: null })
+      if (Date.now() > since) {
+        since = Date.now() + 60000
+        count = 0
+      }
+      if (
+        ++count > 40 ||
+        pending >= 3 ||
+        typeof text !== 'string' ||
+        !text.trim() ||
+        text.length > 750 ||
+        typeof id !== 'string' ||
+        (id !== own && !Object.hasOwn(roles, id))
+      )
+        return reject()
+      text = normalize(text)
+      const k = pair(id, text)
+      const common = shared.has(k) || samples.includes(text)
+      if (
+        !common &&
+        !heard.has(k) &&
+        !p.quests?.some((q) => q.npc === id && normalize(q.speech || '') === text)
+      )
+        return reject()
+      const speaker = id === own ? [9, 14, 42, 38, 27, 33][seed(own) % 6] : roles[id]
+      pending++
+      try {
+        const bytes = await render(speaker, text, common ? null : cache)
+        if (!closed) send({ clip, bytes })
+      } catch {
+        reject()
+      } finally {
+        pending--
+      }
+    }
+    return {
+      hear,
+      read,
+      close() {
+        closed = true
+        cache.clear()
+        heard.clear()
+      },
+    }
+  }
+}

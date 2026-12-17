@@ -94,7 +94,7 @@ out.push(
   '',
   'Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
   '',
-  'Unter **Porträt → Sprachausgabe** wählst du Stimmen für NPCs und deine eigene Figur. Beide sind anfangs eingeschaltet. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
+  'Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
@@ -320,15 +320,19 @@ out.push(
 table(
   'Die achte Glocke',
   ['Kapitel', 'Nächstes Ziel', 'Material', 'Belohnung'],
-  chapters.map((c, i) => [
-    i + 1 + ' · ' + c.title,
-    c.goal,
-    costs(c.cost || {}) || '–',
-    (costs(c.reward || {}) || '–') + (c.choices ? ' und Kronenornat mit Titel' : ''),
-  ]),
+  chapters.flatMap((step, i) =>
+    (step.paths || [step]).map((c, k) => [
+      String(i + 1) + (step.paths ? (k ? ' B' : ' A') : '') + ' · ' + c.title,
+      c.goal,
+      costs(c.cost || {}) || '–',
+      (costs(c.reward || {}) || '–') + (i === chapters.length - 1 ? ' und Kronenornat mit Titel' : ''),
+    ]),
+  ),
 )
 out.push(
-  'Der Hauptauftrag folgt festen Kapiteln. J hält Ziele und gelesene Abschnitte fest. Lieferungen und die beiden kürzeren Auftragsreihen sind freiwillig.',
+  'Die Einladung des Königs liegt automatisch bereit. In Lichtfurt führt die goldene Raute zur Post. Eine Freifahrt bringt dich nach Goldhain. Gehe zum Schloss im Nordwesten und im Saal zu Aldren. Die goldene Weganzeige öffnet das Kapitel, J das Auftragsbuch. Die Buchstaben A und B stehen für alternative Wege. Die beiden kürzeren Auftragsreihen sind freiwillig.',
+  '',
+  'Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegner im goldenen Kreis. Teammitglieder können dir bis 18 m Entfernung helfen. Bestätige den Abschluss im Jagdgebiet oder auf der jeweiligen Dungeon-Ebene. Läden musst du betreten.',
   '',
 )
 table(
