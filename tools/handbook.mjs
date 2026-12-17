@@ -1,0 +1,102 @@
+import fs from 'node:fs'
+import { groups, attributes } from '../client/progression.js'
+import { towns, spells, recipes, names, skills } from '../client/world.js'
+import { depths, species } from '../client/depths.js'
+
+const out = []
+function table(title, heads, rows) {
+  out.push(
+    '## ' + title,
+    '',
+    '| ' + heads.join(' | ') + ' |',
+    '| ' + heads.map(() => '---').join(' | ') + ' |',
+  )
+  for (const row of rows) out.push('| ' + row.join(' | ') + ' |')
+  out.push('')
+}
+const costs = (items) =>
+  Object.entries(items)
+    .map(([k, n]) => n + ' × ' + names[k])
+    .join(', ')
+out.push(
+  '# Eichenwacht · Nachschlagewerk',
+  '',
+  'Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) beschreibt den Einstieg. Den Stand der Entwicklung findest du in der [Featureliste](FEATURES.md).',
+  '',
+  '## Grundwerte und Fortschritt',
+  '',
+  'Unter **K** siehst du alle ' +
+    Object.keys(skills).length +
+    ' Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
+  '',
+  '- Stärke erhöht die Lebenspunkte und den Waffenschaden.',
+  '- Geschick erhöht die Ausdauer.',
+  '- Intelligenz erhöht Mana und den Schaden von Angriffszaubern.',
+  '',
+  'Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.',
+  '',
+)
+for (const [group, entries] of Object.entries(groups))
+  table(
+    group,
+    ['Fertigkeit', 'Grundwert', 'Übung und Wirkung', 'Schaltfläche unter K'],
+    Object.values(entries).map(([name, stat, desc, action]) => [
+      name,
+      attributes[stat],
+      desc,
+      action || 'Automatisch',
+    ]),
+  )
+out.push(
+  'Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
+  '',
+)
+table(
+  'Zauber',
+  ['Taste', 'Spruch', 'Mana', 'Verbrauch', 'Grundwirkung'],
+  Object.values(spells).map((s) => [s.shortcut, s.name, s.mana, costs(s.cost), s.desc]),
+)
+table(
+  'Rezepte unter C',
+  ['Grundmenge', 'Herstellung', 'Fertigkeit', 'Material'],
+  Object.entries(recipes).map(([key, r]) => [r.qty || 1, names[key], skills[r.skill], costs(r.cost)]),
+)
+table(
+  'Städte',
+  ['Ort', 'X', 'Z', 'Schutzradius'],
+  towns.map((t) => [t.name, t.x, t.z, t.r + ' m']),
+)
+table(
+  'Dungeons in der Ausgangswelt',
+  ['Name', 'Portal X / Z', 'Empfehlung', 'Bewohner'],
+  depths.map((d) => [
+    d.name,
+    d.gate.x + ' / ' + d.gate.z,
+    d.hint.replace(' · ', ' – '),
+    [...new Set(d.packs.map(([k]) => species[k].name))].join(', '),
+  ]),
+)
+out.push(
+  'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  '',
+)
+table(
+  'Kreaturen',
+  ['Art', 'Leben', 'Grundschaden', 'Angriff', 'Zähmbar'],
+  Object.values(species).map((s) => [
+    s.name,
+    s.hp,
+    s.dmg,
+    !s.dmg
+      ? 'Friedlich'
+      : (s.magic ? 'Magisch' : 'Physisch') +
+        (s.range ? ' auf ' + s.range + ' m' : s.slow ? ' mit Verlangsamung' : ' im Nahkampf'),
+    s.tame ? 'Ja' : 'Nein',
+  ]),
+)
+const file = new URL('../HANDBUCH.md', import.meta.url),
+  content = out.join('\n')
+if (process.argv.includes('--check')) {
+  if (fs.readFileSync(file, 'utf8') !== content)
+    throw new Error('Das Handbuch ist veraltet. Bitte npm run handbuch ausführen.')
+} else fs.writeFileSync(file, content)

@@ -1,0 +1,397 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { objects, dist, river, SAFE } from '../client/world.js'
+function setup() {
+  const g = new Game(),
+    messages = []
+  g.create('first', 'Arven')
+  g.create('second', 'Liora')
+  const a = g.login('first', (v) => messages.push(v)),
+    b = g.login('second', () => {})
+  function op(s, m) {
+    g.now += 5000
+    g.handle(s, m)
+  }
+  const act = (s, key, id) => op(s, { op: 'act', key, id })
+  return { g, a, b, op, act, messages }
+}
+test('Continuous movement is normalized, stops on timeout and respects river and bridge', () => {
+  const { g, a, op } = setup()
+  op(a, { op: 'move', dx: 1000, dz: 1000 })
+  g.tick(0.05, g.now + 50)
+  assert.ok(Math.abs(Math.hypot(a.p.x, a.p.z) - 0.28) < 0.00001)
+  let prev = a.p.x
+  g.tick(0.05, g.now + 1700)
+  assert.equal(prev, a.p.x)
+  for (let z of [0, 3]) {
+    Object.assign(a.p, { x: river(z) - 2.5, z })
+    op(a, { op: 'move', dx: 1, dz: 0 })
+    for (let i = 0; i < 20; i++) g.tick(0.05, g.now + 50)
+    if (z === 0) assert.ok(a.p.x <= river(z) - 2.32)
+    else assert.ok(a.p.x > river(z) + 2.32)
+  }
+})
+test('Resources are shared, timed, range-limited and materials cannot be duplicated', () => {
+  const { g, a, b, act, op } = setup()
+  let tree = objects.find((o) => o.type === 'tree')
+  act(a, 4, tree.id)
+  assert.equal(a.p.bag.wood, undefined)
+  for (const s of [a, b]) Object.assign(s.p, { x: tree.x + 1, z: tree.z })
+  act(a, 4, tree.id)
+  act(b, 4, tree.id)
+  assert.equal(a.p.bag.wood, 4)
+  assert.equal(b.p.bag.wood, undefined)
+  g.now += 21000
+  act(b, 4, tree.id)
+  assert.equal(b.p.bag.wood, 4)
+  op(a, { op: 'craft', item: 'sword' })
+  assert.equal(a.p.bag.wood, 4)
+  a.p.bag.ore = 4
+  op(a, { op: 'craft', item: 'sword' })
+  assert.equal(a.p.bag.sword, 1)
+  assert.equal(a.p.bag.wood, 2)
+  assert.equal(a.p.skills.smith, 1)
+  assert.equal(a.p.skills.wood, 1)
+})
+test('Market settles once with an offline seller, private inventory stays private', () => {
+  const { g, a, b, op } = setup()
+  for (const s of [a, b]) Object.assign(s.p, { x: 6, z: -2 })
+  op(a, { op: 'offer', item: 'fish', gold: 12 })
+  const id = g.db.offers[0].id
+  assert.ok(!JSON.stringify(g.snapshot(b).entities).includes('bag'))
+  g.leave(a)
+  op(b, { op: 'take', id })
+  op(b, { op: 'take', id })
+  assert.equal(b.p.bag.gold, 28)
+  assert.equal(a.p.bag.gold, 52)
+  assert.equal(b.p.bag.fish, 3)
+  assert.equal(a.p.bag.fish, 1)
+  assert.equal(g.db.offers.length, 0)
+})
+test('PvP, stealing, bounty, full loot and resurrection', () => {
+  const { g, a, b, op, act } = setup()
+  act(a, 1, b.p.id)
+  assert.equal(b.p.hp, 100)
+  op(a, { op: 'steal', id: b.p.id })
+  assert.equal(b.p.bag.gold, 40)
+  a.p.z = SAFE + 1
+  b.p.z = SAFE - 0.1
+  act(a, 1, b.p.id)
+  assert.equal(b.p.hp, 100)
+  b.p.z = SAFE + 1
+  op(a, { op: 'steal', id: b.p.id })
+  assert.equal(b.p.bag.gold, 37)
+  assert.equal(a.p.bounty, 10)
+  for (let i = 0; i < 4; i++) act(a, 2, b.p.id)
+  assert.equal(a.p.bounty, 40)
+  assert.equal(b.p.z, 0)
+  assert.deepEqual(b.p.bag, {})
+  assert.equal(g.db.loot.length, 1)
+  act(a, 0, g.db.loot[0].id)
+  assert.equal(a.p.bag.gold, 80)
+  assert.equal(g.db.loot.length, 0)
+  b.p.z = SAFE + 1
+  b.p.bag.resin = 4
+  for (let i = 0; i < 4; i++) act(b, 2, a.p.id)
+  assert.equal(b.p.bag.gold, 40)
+  assert.equal(a.p.bounty, 0)
+})
+test('Tame, build and breed, keep the house and its private chest after death and reload', () => {
+  const { g, a, b, op, act } = setup()
+  const fox = g.mobs.find((o) => o.type === 'fox')
+  for (let i = 0; i < 2; i++) {
+    let m = g.mobs.filter((o) => o.type === 'fox')[i]
+    Object.assign(a.p, { x: m.x, z: m.z })
+    act(a, 7, m.id)
+  }
+  assert.equal(fox.hp, 0)
+  assert.equal(a.p.pets.length, 2)
+  Object.assign(a.p, { x: -25, z: 6.3 })
+  a.p.bag.chest = 1
+  a.p.bag.fish = 3
+  op(a, { op: 'build' })
+  assert.equal(g.db.homes.length, 1)
+  op(a, { op: 'breed' })
+  assert.equal(a.p.pets.length, 3)
+  op(a, { op: 'stash', item: 'potion' })
+  assert.equal(g.db.homes[0].bag.potion, 1)
+  Object.assign(b.p, { x: a.p.x, z: a.p.z })
+  op(b, { op: 'stash', item: 'potion', out: true })
+  assert.equal(b.p.bag.potion, 3)
+  assert.equal(g.snapshot(b).homes[0].bag, undefined)
+  g.die(a.p)
+  const loaded = new Game(JSON.parse(JSON.stringify(g.db)))
+  const s = loaded.login('first', () => {})
+  assert.equal(loaded.home(s.p).bag.potion, 1)
+  assert.equal(s.p.pets.length, 3)
+  assert.ok(dist(s.p, loaded.home(s.p)) > 20)
+})
+test('Ranged monster combat grants loot and the northern shrine accepts fire hearts', () => {
+  const { g, a, act } = setup()
+  const m = g.mobs.find((o) => o.type === 'wyrm')
+  Object.assign(a.p, { x: m.x + 6, z: m.z })
+  for (let i = 0; i < 6; i++) act(a, 2, m.id)
+  assert.ok(m.hp <= 0)
+  a.p.x = m.x + 1
+  act(a, 0, g.db.loot[0].id)
+  assert.equal(a.p.bag.ruby, 1)
+  const shrine = objects.find((o) => o.type === 'ruin')
+  Object.assign(a.p, { x: shrine.x + 2, z: shrine.z })
+  act(a, 0, shrine.id)
+  assert.equal(a.p.bag.armor, 1)
+  assert.equal(a.p.bag.ruby, undefined)
+})
+test('Reject invalid prices, spoofed moves, duplicate sessions, malformed names and hostile item keys', () => {
+  const { g, a, op } = setup()
+  assert.equal(
+    g.login('first', () => {}),
+    null,
+  )
+  op(a, { op: 'move', dx: '2', dz: 1, x: 44, z: 44 })
+  assert.equal(a.dx, 0)
+  op(a, { op: 'name', name: '<img src=x>' })
+  assert.equal(a.p.name, 'Arven')
+  Object.assign(a.p, { x: 6, z: -3 })
+  for (const k of ['__proto__', 'toString', {}, 'gold'])
+    for (const action of ['offer', 'craft', 'buy', 'sell']) op(a, { op: action, item: k, gold: 1 })
+  op(a, { op: 'offer', item: 'fish', gold: -5 })
+  assert.equal(a.p.bag.gold, 40)
+  assert.equal(g.db.offers.length, 0)
+})
+test('Home shops sell listed items but do not grant access to private storage', () => {
+  const { g, a, b, op, act, messages } = setup()
+  for (const s of [a, b]) Object.assign(s.p, { x: -25, z: 6.3 })
+  b.p.bag.chest = 1
+  op(b, { op: 'build' })
+  const shop = g.home(b.p).id
+  op(b, { op: 'decor' })
+  assert.equal(g.home(b.p).decor, 1)
+  op(b, { op: 'offer', item: 'potion', gold: 8, shop })
+  act(a, 0, shop)
+  assert.ok(messages.some((m) => m.shop === shop))
+  op(a, { op: 'take', id: g.db.offers[0].id, shop })
+  assert.equal(a.p.bag.potion, 4)
+  assert.equal(b.p.bag.gold, 48)
+  op(a, { op: 'buy', item: 'fish', shop })
+  assert.equal(a.p.bag.fish, 2)
+})
+test('Shard rules and click destinations are enforced by the server', () => {
+  const { g, a, b, act, op } = setup()
+  g.rules.pvp = false
+  g.rules.harvest = 2
+  a.p.z = b.p.z = -30
+  act(a, 2, b.p.id)
+  op(a, { op: 'steal', id: b.p.id })
+  assert.equal(a.p.bag.gold, 40)
+  assert.equal(b.p.hp, 100)
+  a.p.x = river(-30) - 3
+  act(a, 6)
+  assert.equal(a.p.bag.fish, 4)
+  Object.assign(a.p, { x: 0, z: 0 })
+  op(a, { op: 'move', dx: 1, dz: 0, x: 1.75, z: 0, stop: 0.1 })
+  for (let i = 0; i < 20; i++) g.tick(0.05, g.now + 50)
+  assert.ok(Math.abs(a.p.x - 1.65) < 0.00001)
+})
+
+import { catalog, maxima } from '../client/progression.js'
+import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
+test('All 40 skills train through play. Attributes and derived values rise.', () => {
+  const { g, a, b, op, act } = setup(),
+    p = a.p
+  const doIt = (m) => op(a, m)
+  const skill = (skill) => doIt({ op: 'skill', skill })
+  const at = (o) => Object.assign(p, { x: o.x + 1, z: o.z })
+  const bag = p.bag
+  for (const k of ['ore', 'wood', 'herb', 'fish', 'dew', 'shard', 'resin', 'rune', 'gold']) bag[k] = 200
+  for (const item of Object.keys(recipes)) doIt({ op: 'craft', item })
+  for (const [type, key] of [
+    ['herb', 0],
+    ['rock', 5],
+    ['tree', 4],
+    ['cache', 0],
+  ]) {
+    const o = objects.find((o) => o.type === type)
+    at(o)
+    act(a, key, o.id)
+  }
+  Object.assign(p, { x: 16, z: 0 })
+  act(a, 6)
+  const fox = g.mobs.find((o) => o.type === 'fox')
+  at(fox)
+  act(a, 7, fox.id)
+  skill('vet')
+  const wolf = g.mobs.find((o) => o.type === 'wolf')
+  Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
+  Object.assign(p, { x: 1, z: -25 })
+  for (const item of ['mace', 'fencing', 'wrestle', 'archery', 'blade']) {
+    doIt({ op: 'weapon', item })
+    act(a, 1, wolf.id)
+  }
+  g.tick(0.05, g.now + 50)
+  for (const k of ['track', 'music', 'peace', 'discord', 'map']) skill(k)
+  skill('hide')
+  g.handle(a, { op: 'move', dx: 0, dz: -1 })
+  for (let i = 0; i < 13; i++) g.tick(0.05, g.now + 50)
+  for (let i = 0; i < 70; i++) {
+    g.handle(a, { op: 'move', dx: 0, dz: -1, run: true })
+    g.tick(0.05, g.now + 50)
+  }
+  g.hurt(p, 10, undefined, true)
+  act(a, 3)
+  p.mp = 30
+  skill('meditation')
+  at(wolf)
+  p.mp = 100
+  act(a, 2, wolf.id)
+  doIt({ op: 'cast', spell: 'ward' })
+  Object.assign(p, { x: 0, z: 30 })
+  Object.assign(b.p, { x: 1, z: 30 })
+  doIt({ op: 'steal', id: b.p.id })
+  Object.assign(p, { x: 6, z: -2 })
+  doIt({ op: 'sell', item: 'wood' })
+  assert.deepEqual(
+    Object.keys(catalog).filter((k) => !p.skills[k]),
+    [],
+  )
+  assert.equal(Object.keys(catalog).length, 40)
+  for (const [k, attr] of [
+    ['hp', 'str'],
+    ['mp', 'int'],
+    ['sp', 'dex'],
+  ]) {
+    assert.ok(p.stats[attr] > 25, attr)
+    assert.ok(maxima(p)[k] > 100, k)
+  }
+})
+test('New regions, towns, local queries and rune travel', () => {
+  const { a, g, op } = setup()
+  assert.ok(SIZE >= 360)
+  for (const t of towns) {
+    const nearby = localObjects(t)
+    assert.ok(nearby.some((o) => o.type === 'stall'))
+    assert.ok(nearby.some((o) => o.type === 'well'))
+  }
+  a.p.bag.rune = 4
+  for (const t of towns.slice(1)) {
+    op(a, { op: 'travel', name: t.name })
+    assert.equal(dist(a.p, t), 0)
+  }
+  assert.equal(a.p.bag.rune, undefined)
+  op(a, { op: 'travel', name: towns[0].name })
+  assert.notEqual(a.p.x, 0)
+})
+test('All spells enforce reagents, mana, combat effects and valid targets', () => {
+  for (const [key, s] of Object.entries(spells)) {
+    const { g, a, b, op } = setup()
+    const p = a.p,
+      m = g.mobs.find((o) => o.type === 'wolf')
+    Object.assign(p, { x: 1, z: -25, hp: 30, bag: {} })
+    Object.assign(b.p, { x: 2, z: -25, hp: 30 })
+    const cast = () => op(a, { op: 'cast', spell: key, id: m.id })
+    cast()
+    assert.equal(p.mp, 100)
+    p.bag = { ...s.cost }
+    cast()
+    assert.equal(p.mp, 100 - s.mana, key)
+    assert.deepEqual(p.bag, {})
+    if (s.power) assert.equal(m.hp, m.max - s.power)
+    if (key === 'ice') assert.ok(m.slow > g.now)
+    if (key === 'ward') assert.equal(g.damage(p, 10), 2)
+    if (key === 'spring') assert.ok(b.p.hp > 30)
+    if (key === 'recall') assert.equal(p.z, 0)
+    if (key === 'heal') assert.ok(p.hp > 30)
+  }
+})
+
+import { portals, clear, nearby, safe, town, zone } from '../client/world.js'
+import { depths, depthAt, sight, species } from '../client/depths.js'
+import { editSpawn } from '../server/spawns.js'
+
+test('Both dungeons have reachable chambers, protected entries, return paths and solid walls', () => {
+  const { g, a, b, act, op } = setup()
+  for (const d of depths) {
+    const gate = portals.find((o) => o.dest.x === d.x)
+    const exit = portals.find((o) => o.x === d.x)
+    for (const s of [a, b]) {
+      Object.assign(s.p, { x: gate.x, z: gate.z - 2.6 })
+      act(s, 0, gate.id)
+      assert.equal(depthAt(s.p), d)
+      assert.equal(zone(s.p), d.name)
+      assert.equal(safe(s.p), true)
+      assert.equal(town(s.p), undefined)
+      assert.equal(g.snapshot(s).weather, 'cave')
+    }
+    assert.ok(g.snapshot(a).entities.some((o) => o.id === b.p.id))
+    a.p.bag.rune = 1
+    op(a, { op: 'travel', name: 'Goldhain' })
+    assert.equal(depthAt(a.p), d)
+    assert.equal(a.p.bag.rune, 1)
+    const walk = [{ x: d.x, z: 24 }],
+      seen = new Set()
+    const key = (p) => p.x + ',' + p.z
+    for (const p of walk)
+      for (const [x, z] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const q = { x: p.x + x, z: p.z + z }
+        if (!seen.has(key(q)) && clear(q, nearby(q))) {
+          walk.push(q)
+          seen.add(key(q))
+        }
+      }
+    for (const [type, x, z] of d.packs) assert.ok(seen.has(key({ x: d.x + x, z })), type)
+    for (const [x, z] of d.chests) assert.ok(seen.has(key({ x: d.x + x, z })))
+    assert.equal(sight({ x: d.x + 5, z: 20 }, { x: d.x, z: 14 }), false)
+    assert.equal(clear({ x: d.x + 7, z: 15 }, []), false)
+    for (const s of [a, b]) {
+      act(s, 0, exit.id)
+      assert.equal(depthAt(s.p), undefined)
+      assert.ok(dist(s.p, gate) < 3)
+      assert.ok(clear(s.p, nearby(s.p)))
+    }
+  }
+})
+test('Monster attacks, calls heard only nearby, loot and respawn timers for each dungeon species', () => {
+  for (const [type, kind] of Object.entries(species)) {
+    if (kind.tame) continue
+    const { g, a, act, messages } = setup()
+    const mob = g.mobs.find((o) => o.type === type)
+    g.mobs = [mob]
+    g.tick(0.05, g.now + 50)
+    assert.ok(!messages.some((m) => m.voice))
+    Object.assign(a.p, { x: mob.x, z: mob.z + 1 })
+    g.tick(0.05, g.now + 50)
+    assert.equal(a.p.hp, 100 - kind.dmg)
+    assert.ok(messages.some((m) => m.voice === 'attack' && m.type === type))
+    mob.hp = 1
+    act(a, 7, mob.id)
+    assert.equal(a.p.pets.length, 0)
+    act(a, 1, mob.id)
+    assert.ok(messages.some((m) => m.voice === 'death' && m.type === type))
+    const bag = g.db.loot[0]
+    act(a, 0, bag.id)
+    assert.ok(a.p.bag.gold > 40)
+    g.tick(0.05, mob.returnAt - 1)
+    assert.ok(mob.hp <= 0)
+    g.tick(0.05, mob.returnAt)
+    assert.equal(mob.hp, kind.hp)
+  }
+})
+test('Spawn edits apply immediately to live monsters and survive reloading the saved world', () => {
+  const { g } = setup()
+  const point = { action: 'spawn', id: '', x: 700, z: 5, count: 4, seconds: 10, type: 'bat' }
+  assert.equal(editSpawn(g, point), undefined)
+  const group = () => g.mobs.filter((o) => o.point === point.id)
+  assert.equal(group().length, 4)
+  assert.equal(editSpawn(g, { ...point, version: 1, count: 3, type: 'golem' }), undefined)
+  assert.ok(group().every((o) => o.type === 'golem'))
+  assert.equal(group().length, 3)
+  assert.equal(editSpawn(g, { id: point.id, action: 'removeSpawn', version: 2 }), undefined)
+  assert.equal(group().length, 0)
+  const copy = new Game(JSON.parse(JSON.stringify(g.db)))
+  assert.ok(!copy.mobs.some((o) => o.point === point.id))
+})

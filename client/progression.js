@@ -1,0 +1,119 @@
+// Display, training and the attribute advanced by a skill share one definition.
+export const attributes = { str: 'Stärke', dex: 'Geschick', int: 'Intelligenz' }
+export const groups = {
+  'Waffen & Abwehr': {
+    blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. +1 Schaden je 5 Ränge.'],
+    archery: ['Bogenschießen', 'dex', 'Bogen und Pfeile einsetzen. +1 Schaden je 5 Ränge.'],
+    fencing: ['Fechten', 'dex', 'Mit Rapier treffen. +1 Schaden je 5 Ränge.'],
+    mace: ['Keulenkampf', 'str', 'Mit Streitkolben treffen. +1 Schaden je 5 Ränge.'],
+    wrestle: ['Ringen', 'str', 'Unbewaffnet treffen. +1 Schaden je 5 Ränge.'],
+    tactics: ['Taktik', 'int', 'Waffentreffer. +1 Schaden je 10 Ränge.'],
+    anatomy: ['Anatomie', 'int', 'Nahkampf. +1 Nahkampfschaden je 12 Ränge.'],
+    parry: ['Parieren', 'dex', 'Mit Schild getroffen werden. −1 Schaden je 15 Ränge.'],
+    focus: ['Konzentration', 'dex', 'Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung.'],
+  },
+  'Magie & Heilung': {
+    magic: ['Magie', 'int', 'Zaubern. +1 Zauberschaden je 5 Ränge.'],
+    heal: ['Heilkunde', 'int', 'Wunden heilen oder verbinden. Mehr Heilung.'],
+    resist: ['Magieresistenz', 'str', 'Magische Treffer erleiden. −1 Schaden je 10 Ränge.'],
+    evaluate: ['Magiekunde', 'int', 'Angriffszauber wirken. +1 Schaden je 10 Ränge.'],
+    meditation: ['Meditation', 'int', 'Fehlendes Mana sammeln. +1 Mana je 3 Ränge.', 'Meditieren'],
+    spirit: [
+      'Geistkunde',
+      'int',
+      'Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung.',
+    ],
+    inscription: [
+      'Inschriftenkunde',
+      'int',
+      'Reiserunen schreiben. Ab Rang 10 mehr Runen pro Herstellung.',
+    ],
+  },
+  'Wildnis & Tiere': {
+    wood: ['Holzfällen', 'str', 'Bäume fällen. +1 Holz je 20 Ränge.'],
+    ore: ['Bergbau', 'str', 'Erz abbauen. +1 Erz je 20 Ränge.'],
+    fish: ['Angeln', 'dex', 'Am Wasser angeln. +1 Fisch je 20 Ränge.'],
+    herb: ['Kräuterkunde', 'int', 'Sternkraut sammeln. +1 Kraut je 15 Ränge.'],
+    tame: ['Tierzähmung', 'dex', 'Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen.'],
+    lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
+    vet: [
+      'Tierpflege',
+      'int',
+      'Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus.',
+      'Tier füttern',
+    ],
+    track: ['Fährtenlesen', 'int', 'Wildtiere orten. Radius wächst von 30 auf 130 m.', 'Spuren suchen'],
+    map: [
+      'Kartografie',
+      'int',
+      'Neue Gebiete zu Fuß vermessen. Größere Reichweite beim Auffinden von Truhen.',
+      'Vermessen',
+    ],
+  },
+  'Handwerk & Handel': {
+    craft: ['Schreinerei', 'str', 'Bausätze herstellen und Häuser bauen. Ab Rang 10 mehr Bausätze.'],
+    smith: [
+      'Schmiedekunst',
+      'str',
+      'Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen.',
+    ],
+    alchemy: ['Alchemie', 'int', 'Heiltränke brauen. Höhere Ausbeute und stärkere Tränke.'],
+    cooking: ['Kochen', 'int', 'Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen.'],
+    tailoring: ['Schneiderei', 'dex', 'Verbände nähen. Ab Rang 10 zusätzliche Verbände.'],
+    fletcher: ['Bogenbau', 'dex', 'Bögen und Pfeile bauen. Ab Rang 10 zusätzliche Pfeile.'],
+    tinker: ['Feinmechanik', 'dex', 'Dietriche bauen. Ab Rang 10 zusätzliche Dietriche.'],
+    trade: [
+      'Handel',
+      'int',
+      'Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich.',
+    ],
+  },
+  'List & Musik': {
+    steal: ['Diebeskunst', 'dex', 'Anderen Spielern in der Wildnis Gold stehlen. Höherer Ertrag.'],
+    locks: ['Schlösser öffnen', 'dex', 'Verschlossene Truhen mit Dietrich öffnen. Mehr Gold.'],
+    hide: [
+      'Verbergen',
+      'dex',
+      'In der Wildnis verstecken. Tiere verlieren deine Spur länger.',
+      'Verstecken',
+    ],
+    stealth: ['Schleichen', 'dex', 'Verborgen gehen. Weitere Strecken ohne Entdeckung.'],
+    music: [
+      'Musizieren',
+      'dex',
+      'Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her.',
+      'Musik spielen',
+    ],
+    peace: ['Besänftigen', 'int', 'Tiere mit Musik beruhigen. Wirkung hält länger.', 'Besänftigen'],
+    discord: [
+      'Dissonanz',
+      'int',
+      'Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden.',
+      'Missklang',
+    ],
+  },
+}
+export const catalog = Object.assign({}, ...Object.values(groups))
+export const rank = (p, k) => p.skills[k] || 0
+export const maxima = (p) => ({ hp: 75 + p.stats.str, sp: 75 + p.stats.dex, mp: 75 + p.stats.int })
+export function initialize(p) {
+  p.stats ??= { str: 25, dex: 25, int: 25 }
+  p.training ??= { str: 0, dex: 0, int: 0 }
+  p.explored ??= []
+  p.weapon ??= 'blade'
+}
+export function train(p, k) {
+  const stat = catalog[k][1]
+  p.skills[k] = Math.min(100, rank(p, k) + 1)
+  if (++p.training[stat] >= 10) {
+    p.training[stat] = 0
+    p.stats[stat] = Math.min(100, p.stats[stat] + 1)
+  }
+}
+export const weapons = {
+  blade: { name: 'Klinge', d: 14, range: 2.8, delay: 640 },
+  mace: { name: 'Streitkolben', d: 31, range: 2.6, delay: 980, item: 'mace' },
+  fencing: { name: 'Rapier', d: 17, range: 3, delay: 455, item: 'rapier' },
+  archery: { name: 'Bogen', d: 22, range: 13, delay: 840, item: 'bow' },
+  wrestle: { name: 'Fäuste', d: 10, range: 2.1, delay: 480 },
+}

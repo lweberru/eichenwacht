@@ -1,0 +1,147 @@
+import { accounts } from './accounts.js'
+import https from 'node:https'
+import { spawn } from 'node:child_process'
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { WebSocketServer } from './vendor/ws/wrapper.mjs'
+import { Game } from './game.js'
+
+const port = Number(process.env.PORT || 8080),
+  host = process.env.HOST || '127.0.0.1'
+const root = fileURLToPath(new URL('../client/', import.meta.url))
+const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json', import.meta.url))
+fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
+const game = new Game(fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined, {
+  pvp: process.env.PVP !== 'off',
+  harvest: Math.max(1, Math.min(5, parseInt(process.env.HARVEST, 10) || 1)),
+})
+const mime = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+}
+const secure = process.env.TLS_CERT && process.env.TLS_KEY
+const app = secure
+  ? https.createServer({
+      cert: fs.readFileSync(process.env.TLS_CERT),
+      key: fs.readFileSync(process.env.TLS_KEY),
+    })
+  : http.createServer()
+app.on('request', (req, res) => {
+  let name = req.url.split('?')[0]
+  if (name === '/') name = '/index.html'
+  const target = path.resolve(root, '.' + name),
+    type = mime[path.extname(target)]
+  if (!target.startsWith(root) || !type || !fs.statSync(target, { throwIfNoEntry: false })?.isFile()) {
+    res.writeHead(404)
+    res.end()
+    return
+  }
+  res.writeHead(200, {
+    'Content-Length': fs.statSync(target).size,
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    'Content-Type': type,
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+  })
+  fs.createReadStream(target).pipe(res)
+})
+const attach = accounts({ file, game, save })
+const ws = new WebSocketServer({
+  server: app,
+  path: '/welt',
+  maxPayload: 8192,
+  verifyClient: ({ origin, req }) => {
+    if (!origin) return true
+    try {
+      return new URL(origin).host === req.headers.host
+    } catch {
+      return false
+    }
+  },
+})
+ws.on('connection', (sock, req) => {
+  let count = 0,
+    at = 0
+  sock.alive = true
+  sock.on('pong', () => (sock.alive = true))
+  const send = (m) => {
+    if (sock.readyState === 1 && sock.bufferedAmount < 262144) sock.send(JSON.stringify(m))
+  }
+  const handle = attach(sock, send, req.socket.remoteAddress)
+  sock.on('message', (data) => {
+    if (Date.now() > at) {
+      at = Date.now() + 1000
+      count = 0
+    }
+    if (++count > 100) return sock.close(1008)
+    let m
+    try {
+      m = JSON.parse(data.toString())
+    } catch {
+      return sock.close(1007)
+    }
+    if (m?.token && !m.op) return sock.close(4002, 'update')
+    handle(m)
+  })
+  sock.on('error', () => sock.terminate())
+})
+function save() {
+  fs.writeFileSync(file + '.tmp', JSON.stringify(game.db), { mode: 0o600 })
+  fs.renameSync(file + '.tmp', file)
+}
+let last = Date.now()
+setInterval(() => {
+  const now = Date.now()
+  game.tick(Math.min(0.1, (now - last) / 1000), now)
+  last = now
+  for (const s of game.online.values()) s.send(game.snapshot(s))
+}, 50)
+setInterval(save, 5000)
+setInterval(() => {
+  for (const socket of ws.clients) {
+    if (!socket.alive) socket.terminate()
+    else {
+      socket.alive = false
+      socket.ping()
+    }
+  }
+}, 15000)
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.on(signal, () => {
+    save()
+    process.exit(0)
+  })
+
+ws.on('error', (error) => {
+  console.error(
+    error.code === 'EADDRINUSE'
+      ? 'Port ' + port + ' wird schon benutzt. Wähle einen anderen PORT.'
+      : error.message,
+  )
+  process.exit(1)
+})
+app.listen(port, host, () => {
+  const url =
+    (secure ? 'https://' : 'http://') +
+    (host === '0.0.0.0' ? '127.0.0.1' : host) +
+    ':' +
+    app.address().port
+  console.log('Eichenwacht · ' + url)
+  if (!process.argv.includes('--open')) return
+  const [cmd, ...args] =
+    process.platform === 'win32'
+      ? ['rundll32.exe', 'url.dll,FileProtocolHandler', url]
+      : process.platform === 'darwin'
+        ? ['open', url]
+        : ['xdg-open', url]
+  const appProcess = spawn(cmd, args, { stdio: 'ignore', detached: true })
+  appProcess.on('error', () => console.log('Öffne ' + url + ' im Browser.'))
+  appProcess.unref()
+})

@@ -1,0 +1,255 @@
+import { editor } from './editor.js'
+import { colors, weatherNames } from './world.js'
+const root = document.querySelector('#load')
+const q = (s) => root.querySelector(s)
+const enc = (data) => btoa(String.fromCharCode(...data))
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const crest = `<svg viewBox="0 0 90 84" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M45 3 49 12 45 18 41 12Z" fill="currentColor"/><path id="branch" d="M45 21 C40 12 22 17 24 28 C14 24 7 39 15 43 C6 53 24 61 30 54 C34 58 38 56 40 56 M44 26 42 57 Q41 73 25 74 L40 71 45 81 M43 43 31 33 32 25 M31 33 25 34 M42 52 33 45 21 45 M33 45 34 40 M20 62 12 60 17 67 25 68Z"/><use href="#branch" transform="translate(90,0) scale(-1,1)"/></svg>`
+const button = (text, action, id = '') =>
+  '<button type="button" data-do="' + action + '" data-id="' + esc(id) + '">' + text + '</button>'
+const input = (id, title, attrs = '') =>
+  '<label>' + title + '<input id="' + id + '" name="' + id + '" required ' + attrs + '></label>'
+export function gate(transmit, leave) {
+  let key,
+    account,
+    mode = 'login',
+    busy = false,
+    connected = false,
+    registration = true,
+    online = 0
+  function layout(inner, wide = false) {
+    root.style.display = 'flex'
+    root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
+ <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
+ <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; ${online} online</div><div class="legal"><a href="https://github.com/lweberru/eisenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
+    root.scrollTop = 0
+  }
+  function error(text) {
+    if (q('#account-error')) q('#account-error').textContent = text
+    busy = false
+    const submit = q('button[type=submit]')
+    if (submit) submit.disabled = false
+  }
+  function auth(type = 'login', msg = '') {
+    account = null
+    mode = type
+    const create = type === 'register'
+    layout(`<div class="tabs">${button('Anmelden', 'login')}${button('Registrieren', 'register')}</div>
+ <form>${input('user', 'Kontoname', 'autocomplete="username" minlength="3" maxlength="24" placeholder="Dein Kontoname"')}
+ ${input('password', 'Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password" placeholder="Mindestens 12 Zeichen"')}
+ ${create ? input('repeat', 'Passwort bestätigen', 'type="password" autocomplete="new-password" placeholder="Passwort wiederholen"') : ''}
+ <button class="primary" type="submit">${create ? 'Konto erstellen' : 'Anmelden'} <span>→</span></button></form>
+ ${create ? '<p>3–24 Zeichen für den Kontonamen. Erlaubt sind A–Z, Ziffern, Punkt, Bindestrich und Unterstrich.</p>' : ''}
+ ${!window.isSecureContext ? '<p class="warning">HTTP-Verbindung · Verwende ein eigenes Spielpasswort.</p>' : ''}`)
+    q('[data-do=' + mode + ']').className = 'selected'
+    q('[data-do=register]').disabled = !registration
+    if (!registration && create) q('button[type=submit]').disabled = true
+    if (msg) error(msg)
+  }
+  function roster() {
+    mode = 'roster'
+    const a = account
+    let html =
+      '<div class="topline"><b>' +
+      esc(a.account) +
+      '</b>' +
+      button('Abmelden', 'logout') +
+      '</div><h2>Deine Figuren <small>' +
+      a.chars.length +
+      ' / ' +
+      a.limit +
+      '</small></h2>'
+    if (!a.chars.length && !a.old.length)
+      html +=
+        '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
+    for (const c of a.chars)
+      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? '<small>Online</small>' : button('Spielen', 'select', c.id)}</div>`
+    if (a.chars.length < a.limit) {
+      for (const c of a.old)
+        html +=
+          '<div class="character"><div>' +
+          esc(c.name) +
+          '<small>Alte Figur in diesem Browser</small></div>' +
+          button('Übernehmen', 'import', c.id) +
+          '</div>'
+      html += '<button type="button" class="primary" data-do="new">+ Neue Figur</button>'
+    }
+    if (a.admin) html += button('Welt verwalten', 'admin')
+    if (a.bootstrap)
+      html +=
+        '<details><summary>Serververwaltung einrichten</summary><p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
+        input('code', 'Einrichtungscode', 'type="password" autocomplete="off"') +
+        '<button type="submit">Admin aktivieren</button></form></details>'
+    layout(html)
+  }
+  function create() {
+    mode = 'create'
+    layout(`<h2>Neue Figur</h2><form>
+ ${input('character', 'Figurenname', 'minlength=3 maxlength=18 placeholder="Name in der Spielwelt" autocomplete=off')}
+ <div class="swatches">Umhang ${colors.map((c, i) => '<label><input type="radio" name="color" value="' + i + '" ' + (!i ? 'checked' : '') + '><span style="background:' + c + '"></span></label>').join('')}</div>
+ <button type="submit" class="primary">Figur erstellen</button>${button('Zurück', 'back')}</form>`)
+    q('#character').focus()
+  }
+  function admin(m) {
+    mode = 'admin'
+    const r = m.rules,
+      check = (v) => (v ? 'checked' : '')
+    layout(
+      `<div class="topline"><h2>Weltverwaltung</h2>${button('Zurück', 'back')}</div>
+ ${button('Spawnpunkte bearbeiten', 'spawns')}
+ <form id="rules"><div class="options">
+ <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>
+ <label><input type="checkbox" name="registration" ${check(r.registration)}> Registrierung</label>
+ <label>Ertrag <select name="harvest">${[1, 2, 3, 4, 5].map((i) => '<option value="' + i + '" ' + (r.harvest === i ? 'selected' : '') + '>×' + i + '</option>').join('')}</select></label>
+ <label>Wetter <select name="weather">${Object.entries(weatherNames)
+   .map(
+     ([k, v]) =>
+       '<option value="' + k + '" ' + (k === r.weather ? 'selected' : '') + '>' + v + '</option>',
+   )
+   .join('')}</select></label></div>
+ <button type="submit">Regeln speichern</button>${button('Sicherung erstellen', 'backup')}</form>
+ <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
+ <div class="topline"><b>Konten · ${m.users.length}</b>${button('Aktualisieren', 'admin')}</div>
+ ${m.users.map((u) => `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`).join('')}`,
+      true,
+    )
+  }
+  function secret(payload) {
+    if (busy || !key) return
+    const pair = nacl.box.keyPair(),
+      nonce = nacl.randomBytes(nacl.box.nonceLength)
+    const raw = new TextEncoder().encode(JSON.stringify(payload))
+    const box = nacl.box(raw, nonce, key, pair.secretKey)
+    busy = true
+    q('button[type=submit]').disabled = true
+    transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
+  }
+  root.oninput = () => {
+    if (mode === 'admin') q('#account-error').textContent = ''
+  }
+  root.onsubmit = (e) => {
+    e.preventDefault()
+    const values = Object.fromEntries(new FormData(e.target))
+    if (e.target.id === 'activate') return secret({ op: 'activate', code: values.code.trim() })
+    if (e.target.id === 'rules')
+      return transmit({
+        op: 'admin',
+        action: 'rules',
+        registration: !!values.registration,
+        pvp: !!values.pvp,
+        harvest: Number(values.harvest),
+        weather: values.weather,
+      })
+    if (e.target.id === 'announce')
+      return transmit({ op: 'admin', action: 'announce', text: values.text })
+    if (mode === 'create')
+      return transmit({ op: 'create', name: values.character, color: +values.color })
+    if (mode === 'register' && values.password !== values.repeat)
+      return error('Die Passwörter stimmen nicht überein.')
+    const legacy = Object.keys(localStorage)
+      .filter((k) => k.startsWith('eichenwacht:token:'))
+      .map((k) => localStorage.getItem(k))
+      .filter((v) => /^[a-f0-9]{64}$/.test(v))
+      .slice(0, 40)
+    secret({ op: mode, name: values.user.trim(), password: values.password, legacy })
+  }
+  root.onclick = (e) => {
+    const b = e.target.closest('button[data-do]')
+    if (!b || busy) return
+    const { do: op, id } = b.dataset
+    if (op === 'register' || op === 'login') return auth(op)
+    if (
+      ['promote', 'demote'].includes(op) &&
+      !confirm(
+        b.closest('.character').querySelector('strong').textContent +
+          (op === 'promote'
+            ? ' vollen Zugriff auf die Weltverwaltung erteilen?'
+            : ' die Adminrolle entziehen?'),
+      )
+    )
+      return
+    if (op === 'new') return create()
+    if (op === 'back') return transmit({ op: 'roster' })
+    if (['logout', 'import', 'select'].includes(op)) return transmit({ op, id })
+    if (
+      ['kick', 'block'].includes(op) &&
+      !confirm('Dieses Konto wirklich ' + (op === 'kick' ? 'trennen' : 'sperren') + '?')
+    )
+      return
+    transmit({ op: 'admin', action: op === 'admin' ? 'list' : op, id })
+  }
+  return {
+    disconnect() {
+      connected = false
+      busy = false
+      account = null
+      key = null
+      leave()
+      layout('<p>Verbindung unterbrochen. Neuer Versuch …</p>')
+    },
+    handle(m) {
+      if (m.challenge) {
+        key = Uint8Array.from(atob(m.challenge), (c) => c.charCodeAt(0))
+        online = m.total
+        registration = m.registration
+        if (!connected) {
+          connected = true
+          auth()
+        }
+        return true
+      }
+      if (m.accountError) {
+        error(m.accountError)
+        return true
+      }
+      if (m.logout) {
+        leave()
+        busy = false
+        auth('login', m.reason)
+        return true
+      }
+      if (m.roster) {
+        busy = false
+        leave()
+        account = m
+        online = m.online
+        roster()
+        return true
+      }
+      if (Object.hasOwn(m, 'role')) {
+        if (account) {
+          account.admin = m.role
+          account.bootstrap = false
+          if (root.style.display === 'none') return true
+          if (mode === 'roster' || (!m.role && ['admin', 'spawns'].includes(mode))) roster()
+        }
+        return true
+      }
+      if (m.spawnState) {
+        const area = q('#spawn-area')?.selectedIndex || 0
+        mode = 'spawns'
+        layout('<div id="editor"></div>', true)
+        editor(root, m.spawnState, transmit, m.changed, area)
+        if (m.changed) q('#account-error').textContent = 'Gespeichert.'
+        return true
+      }
+      if (m.adminOK) {
+        q('#account-error').textContent = 'Gespeichert.'
+        return true
+      }
+      if (m.adminState) {
+        if (
+          mode === 'admin' &&
+          q('form:focus-within') &&
+          q('#account-error')?.textContent !== 'Gespeichert.'
+        )
+          return true
+        const ok = q('#account-error')?.textContent === 'Gespeichert.'
+        admin(m)
+        if (ok) q('#account-error').textContent = 'Gespeichert.'
+        return true
+      }
+      return false
+    },
+  }
+}

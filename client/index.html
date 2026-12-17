@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eichenwacht · Online-Rollenspiel</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="gate.css" />
+    <script src="vendor/nacl.js"></script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Spielwelt, zum Laufen klicken"></canvas>
+    <canvas id="sky"></canvas>
+    <div id="shade"></div>
+    <div id="labels"></div>
+    <div id="hud">
+      <button id="profile" data-go="settings" title="Figur & Einstellungen">
+        <div id="plate">
+          <div id="name">Eichenwacht</div>
+          <div class="meter red"><i></i><b>100 / 100</b></div>
+          <div class="meter blue"><i></i><b>100 / 100</b></div>
+          <div class="meter green"><i></i><b>100 / 100</b></div>
+        </div>
+        <div id="portrait">
+          <div class="art"></div>
+          <span class="jewel"></span>
+        </div>
+      </button>
+      <div id="area">
+        <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
+        <div id="safe"></div>
+        <div id="climate"></div>
+      </div>
+      <button id="radar" data-go="map" title="Weltkarte · M">
+        <canvas width="380" height="380" id="mini"></canvas><b>N</b><i></i><i></i><i></i>
+        <div id="clock"></div>
+      </button>
+      <aside id="chat">
+        <div id="channels">
+          <button class="on">Welt</button><button>System</button
+          ><button id="fold" title="Chat ein- oder ausblenden">⌄</button>
+        </div>
+        <div id="history"></div>
+        <form id="send">
+          <span></span
+          ><input
+            id="line"
+            autocomplete="off"
+            placeholder="Enter zum Chatten"
+            maxlength="160"
+            aria-label="Nachricht"
+          /><button title="Senden">↵</button>
+        </form>
+      </aside>
+      <div id="notices"></div>
+      <div id="use"></div>
+      <div id="bar"></div>
+      <div id="menu"></div>
+      <div id="tip"></div>
+    </div>
+    <section id="panel" hidden>
+      <header>
+        <span id="badge"></span>
+        <h2></h2>
+        <button id="close" title="Schließen · Esc">×</button>
+      </header>
+      <main></main>
+    </section>
+    <div id="load">
+      <div>
+        <div class="mark">✦</div>
+        <h1>Eichenwacht</h1>
+        <p>Die Welt erwacht …</p>
+      </div>
+    </div>
+    <script type="module" src="client.js"></script>
+  </body>
+</html>

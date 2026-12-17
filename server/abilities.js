@@ -1,0 +1,66 @@
+import { sight } from '../client/depths.js'
+import { dist, localObjects, safe } from '../client/world.js'
+import { rank, maxima, train } from '../client/progression.js'
+function direction(p, q) {
+  const oct = Math.round((Math.atan2(q.x - p.x, p.z - q.z) * 4) / Math.PI)
+  return Math.round(dist(p, q)) + ' m ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][(oct + 8) % 8]
+}
+export function ability(game, s, k, pay) {
+  const p = s.p,
+    max = maxima(p),
+    now = game.now
+  const err = (msg) => game.note(p, msg, 'bad')
+  const nearby = game.mobs
+    .filter((o) => o.hp > 0 && dist(p, o) < 30 + rank(p, 'track'))
+    .sort((a, b) => dist(p, a) - dist(p, b))
+  const foes = nearby.filter((o) => o.type !== 'fox' && dist(p, o) < 9 && sight(p, o))
+  const bonus = rank(p, k)
+  p.hidden = 0
+  if (k === 'meditation') {
+    if (p.mp >= max.mp) return err('Mana ist bereits voll.')
+    p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3))
+  } else if (k === 'vet') {
+    if (!p.pets.length || !pay(p, { fish: 1 })) return err('Aktives Tier und eine Forelle benötigt.')
+    p.fed = now + 60000 + bonus * 1500
+    game.note(p, 'Dein Begleiter verursacht jetzt 5 Schaden mehr.')
+  } else if (k === 'track') {
+    if (!nearby.length) return err('Keine Spuren in Reichweite.')
+    game.note(p, 'Nächste Kreatur · ' + direction(p, nearby[0]))
+  } else if (k === 'map') {
+    const tile = Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40)
+    const cache = localObjects(p, 50 + bonus)
+      .filter((o) => o.type === 'cache' && !game.spent[o.id] && dist(p, o) <= 50 + bonus)
+      .sort((a, b) => dist(p, a) - dist(p, b))[0]
+    game.note(
+      p,
+      cache ? 'Truhe · ' + direction(p, cache) : 'Keine Truhe im Umkreis von ' + (50 + bonus) + ' m.',
+    )
+    if (p.explored.includes(tile))
+      return game.note(p, 'Bereits vermessen. Gehe in ein anderes 40-m-Gebiet.')
+    p.explored.push(tile)
+  } else if (k === 'hide') {
+    if (safe(p) || now - (p.lastHit || 0) < 6000)
+      return err('Nur in der Wildnis, 6 s nach dem letzten Treffer.')
+    p.hidden = now + 10000 + bonus * 250
+    p.sneak = 0
+  } else if (k === 'music') {
+    for (const q of game.players)
+      if (dist(p, q) < 10) q.sp = Math.min(maxima(q).sp, q.sp + 10 + Math.floor(bonus / 3))
+  } else if (k === 'peace' || k === 'discord') {
+    if (!foes.length) return err('Kein Gegner innerhalb von 9 m.')
+    if (p.sp < 12) return err('12 Ausdauer benötigt.')
+    p.sp -= 12
+    for (const f of foes) {
+      if (k === 'peace') {
+        f.peace = now + 4000 + bonus * 100
+        f.target = null
+      } else {
+        f.weak = now + 11000
+        f.extra = 4 + Math.floor(bonus / 6)
+      }
+    }
+  } else return
+  train(p, k)
+  game.event(p, k)
+  s.next = now + (k === 'meditation' ? 2400 : 1250)
+}

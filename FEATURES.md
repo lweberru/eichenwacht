@@ -1,0 +1,64 @@
+# Eichenwacht · Funktionsstand
+
+**Version 0.2.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Projekt und Mitarbeit
+
+[GitHub](https://github.com/lweberru/eisenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
+
+## Verfügbar und spielbar
+
+| Bereich | Umgesetzt | Wo zu finden |
+| --- | --- | --- |
+| Browser und Server | 3D mit Zoom, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
+| Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Umhangfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
+| Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
+| Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
+| Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
+| Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
+| Oberfläche | 720 × 720 m, rund 28-mal so viel Fläche wie in 0.1, fünf geschützte Städte mit Markt und Brunnen, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
+| Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −10 / −217 |
+| Monster | Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
+| Charakterentwicklung | 40 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, drei Grundwerte bis 100, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
+| Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilen, Fäuste, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
+| Magie | Sieben Zauber, Mana und vier sammelbare Zutaten. Angriff, Verlangsamung, Heilung, Schutz, Gruppenheilung und Heimkehr. | B, 4–6, E |
+| Handwerk und Wirtschaft | 13 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau | C, H, E |
+| Tiere | Drei zähmbare Arten, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
+| Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler. | O |
+| Speicherung | Automatisches Speichern alle fünf Sekunden, Speicherung beim Serverstopp, manuelle Sicherung und Übernahme früherer Spielstände | Datenordner |
+
+## Teilweise umgesetzt und bekannte Grenzen
+
+| Bereich | Grenze |
+| --- | --- |
+| Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
+| Internetbetrieb | HTTPS/WSS mit eigenem Zertifikat ist möglich. Der bisherige Spielzugang auf Port 8080 verwendet HTTP. Kein automatischer Zertifikatsdienst. Der laufende Dienst ist temporär eingerichtet. |
+| Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
+| Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die Karte zeigt die Räume sofort. |
+| Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden die Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
+| Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. |
+| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. |
+| Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. Keine geprüfte Kapazitätsgrenze für gleichzeitige Spieler. |
+
+## Offen
+
+Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
+
+- [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
+- [ ] Zertifikat für den öffentlichen Zugang, dauerhafter automatischer Start nach Rechnerneustart, Sicherungshistorie und Lasttests.
+- [ ] Mehrstufige Dungeons, weitere Bossmechaniken, individuelle Beutetabellen und umfangreiche Auftragsreihen.
+- [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
+- [ ] Gruppenverwaltung, Gilden, private Nachrichten und direkter Tausch zwischen Spielern.
+- [ ] Begehbare Spielerhäuser, mehr Charakteranpassung und zusätzliche Musiktitel.
+- [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
+
+## Prüfstand und Pflege
+
+- 15 automatisierte Spielregeltests und ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 40 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
+- In Chromium geprüft wurden Registrierung, Ersteinrichtung, Figurenwahl, Spawn-Editor, Reise nach Frostwacht, Eintritt in die Aschengruft, Kampf, Lautereignisse und messbare Web-Audio-Ausgabe. Diese Prüfung ersetzt keinen Hörtest auf dem Mac.
+- Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
+
+## Verlauf
+
+- **0.2.0** erweitert die Welt, führt Konten, Verwaltung und bearbeitbare Spawnpunkte ein und ergänzt Dungeons, Monster, Klänge, Magie und Fortschritt.
+- **0.1** brachte die erste gemeinsame 136 × 136 m große Welt mit freier Bewegung, Kampf, Sammeln, Handel, Häusern und Tieren.

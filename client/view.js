@@ -1,0 +1,434 @@
+import { depthAt, depths } from './depths.js'
+import * as T from './vendor/three.module.min.js'
+import { objects, BRIDGES, dist, river, SAFE, towns, localObjects, markets } from './world.js'
+import { vault, model, meadow, hero, animal, crystal, bridgeModel } from './models.js'
+export function createView(canvas) {
+  const quick = new URLSearchParams(location.search).has('lite')
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: !quick,
+    alpha: false,
+    powerPreference: 'high-performance',
+  })
+  renderer.shadowMap.enabled = !quick
+  renderer.shadowMap.autoUpdate = false
+  renderer.shadowMap.type = T.PCFShadowMap
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180)
+  const tilt = 0.781,
+    sin = Math.sin(tilt),
+    cos = Math.cos(tilt)
+  camera.rotation.x = -tilt
+  let width,
+    height,
+    scale,
+    zoom = 1,
+    center = { x: 0, z: 0 },
+    low = quick
+  function resize() {
+    width = innerWidth
+    height = innerHeight
+    scale = zoom * Math.min(width / 24, height / 16.8)
+    renderer.setPixelRatio(low ? Math.min(1, 1024 / width) : Math.min(devicePixelRatio, 2))
+    renderer.setSize(width, height, false)
+    Object.assign(camera, {
+      left: -width / (2 * scale),
+      right: width / (2 * scale),
+      top: height / (2 * scale),
+      bottom: -height / (2 * scale),
+    })
+    camera.updateProjectionMatrix()
+  }
+  resize()
+  window.addEventListener('resize', resize)
+  const local = (x, z, h = 0) => ({
+    x: width * 0.5 + (x - center.x) * scale,
+    y: height * 0.5 + ((z - center.z) * sin - h * cos) * scale,
+  })
+  const world = (x, y) => ({
+    x: (x - width * 0.5) / scale + center.x,
+    z: (y - height * 0.5) / sin / scale + center.z,
+  })
+  const sun = new T.DirectionalLight(0xffe6be, 2.38)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, near: 1, far: 110 })
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.bias = -0.00039
+  sun.shadow.normalBias = 0.036
+  const hemisphere = new T.HemisphereLight(0xfff9ff, 0xd4bac8, 1.76)
+  const torch = new T.PointLight(0xffba57, 48, 13, 1.6)
+  scene.add(sun, sun.target, hemisphere, torch)
+  const chambers = new Map()
+  scene.background = new T.Color(0x466635)
+  const outer = new T.TextureLoader().load('./art/outlands.webp')
+  outer.colorSpace = T.SRGBColorSpace
+  outer.anisotropy = 4
+  const backdrop = new T.Mesh(new T.PlaneGeometry(768, 768), new T.MeshLambertMaterial({ map: outer }))
+  backdrop.rotation.x = -Math.PI / 2
+  backdrop.position.y = -0.018
+  backdrop.receiveShadow = true
+  scene.add(backdrop)
+  const tex = new T.TextureLoader().load('./art/land.webp')
+  tex.colorSpace = T.SRGBColorSpace
+  tex.anisotropy = 4
+  const ground = new T.Mesh(new T.PlaneGeometry(192, 192), new T.MeshLambertMaterial({ map: tex }))
+  ground.material.transparent = true
+  ground.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      '#include <map_fragment>\n diffuseColor.a*=1.-smoothstep(.392,.499,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));',
+    )
+  }
+  ground.rotation.x = -Math.PI / 2
+  ground.receiveShadow = true
+  scene.add(ground)
+  const waterGeometry = new T.BufferGeometry(),
+    pts = [],
+    uv = [],
+    idx = []
+  for (let j = 0; j <= 3072; j++) {
+    const z = j / 4 - 384,
+      x = river(z),
+      i = j * 2
+    pts.push(x - 2.37, 0.029, z, x + 2.37, 0.029, z)
+    uv.push(0, z, 1, z)
+    if (j) idx.push(i - 2, i, i - 1, i - 1, i, i + 1)
+  }
+  waterGeometry.setAttribute('position', new T.Float32BufferAttribute(pts, 3))
+  waterGeometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  waterGeometry.setIndex(idx)
+  const time = { value: 0 }
+  scene.add(
+    new T.Mesh(
+      waterGeometry,
+      new T.ShaderMaterial({
+        uniforms: { time },
+        vertexShader:
+          'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: `varying vec2 coord;uniform float time;
+ void main(){float x=coord.x,y=coord.y-time*.55;
+ float w=sin(y*11.+sin(x*21.+time)*1.6)+sin(x*13.-y*19.+sin(4.*y))+sin(x*41.+y*4.-time);
+ float b=abs(x-.5)*2.+sin(y*7.)*.03;
+ vec3 c=mix(vec3(.016,.222,.28),vec3(.11,.595,.53),b*b+.072*w);
+ c+=vec3(.51,.68,.64)*(smoothstep(2.36,2.89,w)+smoothstep(.94,1.05,b)*.6);gl_FragColor=vec4(c,1.);
+ #include <colorspace_fragment>
+ }`,
+      }),
+    ),
+  )
+  BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
+  const edge = new T.Mesh(
+    new T.RingGeometry(SAFE - 0.043, SAFE + 0.043, 180),
+    new T.MeshBasicMaterial({ color: 0xffe39e, transparent: true, opacity: 0.76 }),
+  )
+  edge.rotation.x = -Math.PI / 2
+  edge.position.y = 0.075
+  scene.add(edge)
+  for (const t of towns.slice(1)) {
+    const m = edge.clone()
+    m.position.set(t.x, 0.075, t.z)
+    m.scale.setScalar(t.r / SAFE)
+    scene.add(m)
+  }
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d'),
+    g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  for (const [n, a] of [
+    [0, 1],
+    [0.12, 0.69],
+    [0.45, 0.19],
+    [1, 0],
+  ])
+    g.addColorStop(n, 'rgba(255,255,255,' + a + ')')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  const glowTex = new T.CanvasTexture(c)
+  function glow(color, size, x, y, z) {
+    const m = new T.Sprite(
+      new T.SpriteMaterial({
+        map: glowTex,
+        color,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        transparent: true,
+      }),
+    )
+    m.position.set(x, y, z)
+    m.scale.setScalar(size)
+    scene.add(m)
+    return m
+  }
+  const gem = crystal(),
+    f = objects.find((o) => o.type === 'well')
+  gem.position.set(f.x, 3.54, f.z)
+  scene.add(gem)
+  const aura = glow(0x34faff, 4, f.x, 3.5, f.z + 0.35)
+  for (const o of objects.filter((o) => o.type === 'lamp'))
+    glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
+  const shop = hero('npc')
+  shop.position.set(6.6, 0, -2.61)
+  shop.rotation.y = -0.83
+  scene.add(shop)
+  for (const m of markets.slice(1)) {
+    const n = hero('npc')
+    n.position.set(m.x, 0, m.z + 2.29)
+    n.rotation.y = -0.83
+    scene.add(n)
+  }
+  const gems = objects
+    .filter((o) => o.type === 'well' && o !== f)
+    .map((o) => {
+      const m = crystal()
+      m.position.set(o.x, 3.54, o.z)
+      scene.add(m)
+      return m
+    })
+  function ring(r, color) {
+    const m = new T.Mesh(
+      new T.RingGeometry(r - 0.042, r, 64),
+      new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, opacity: 0.91 }),
+    )
+    m.rotation.x = -Math.PI / 2
+    m.position.y = 0.08
+    scene.add(m)
+    return m
+  }
+  const selection = ring(0.82, 0xffdb82),
+    route = ring(0.36, 0xfff4b4),
+    focus = ring(0.92, 0xffe699)
+  const props = new Map(),
+    actors = new Map(),
+    chunks = new Map()
+  const faint = new T.MeshLambertMaterial({
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const shadows = new T.MeshBasicMaterial({
+    color: 0x160d17,
+    map: glowTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.85,
+  })
+  const shade = new T.PlaneGeometry(2.51, 1.98)
+  let lastZone = '',
+    shadowTime = -1,
+    dust = []
+  for (let i = 0; i < 75; i++) {
+    const leaf = new T.Mesh(
+      new T.OctahedronGeometry(0.037 + Math.random() * 0.038),
+      new T.MeshBasicMaterial({ color: [0xffdb65, 0xffa938, 0xf9efaa][i % 3] }),
+    )
+    leaf.scale.y = 0.39
+    dust.push(leaf)
+    scene.add(leaf)
+  }
+  function chunksNear(p) {
+    const cx = Math.floor(p.x / 12),
+      cz = Math.floor(p.z / 12),
+      key = cx + ',' + cz
+    if (key === lastZone) return
+    lastZone = key
+    for (const [k, m] of chunks) {
+      let [x, z] = k.split(',').map(Number)
+      if (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) {
+        scene.remove(m)
+        m.geometry.dispose()
+        chunks.delete(k)
+      }
+    }
+    for (let x = cx - 2; x <= cx + 2; x++)
+      for (let z = cz - 2; z <= cz + 2; z++) {
+        const k = x + ',' + z
+        if (!chunks.has(k)) {
+          const m = meadow(x * 12, z * 12, low)
+          scene.add(m)
+          chunks.set(k, m)
+        }
+      }
+  }
+  function sync(state, p, t) {
+    const keep = new Set()
+    for (const o of [
+      ...localObjects(p, Math.max(width, height) / scale + 12),
+      ...state.loot,
+      ...state.homes,
+    ]) {
+      if (
+        Math.abs(p.x - o.x) > (width / scale) * 0.5 + 7 ||
+        Math.abs(p.z - o.z) > (height / scale) * 0.73 + 12
+      )
+        continue
+      if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
+      keep.add(o.id)
+      let m = props.get(o.id)
+      if (!m || m.style !== o.style || m.decor !== o.decor) {
+        if (m) scene.remove(m)
+        m = model(o)
+        m.base = m.material
+        m.decor = o.decor
+        m.style = o.style
+        props.set(o.id, m)
+        scene.add(m)
+      }
+      let dz = o.z - p.z,
+        inn = o.type === 'house' || o.type === 'inn',
+        tree = o.type === 'tree',
+        stall = o.type === 'stall'
+      if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
+        const r = inn ? 4.6 : tree ? 2.45 * o.s : stall ? 2.34 : 1.55
+        const hidden = dz > -0.3 && dz < (inn ? 9 : tree ? 7 * o.s : 4) && Math.abs(o.x - p.x) < r
+        m.material = hidden ? faint : m.base
+        if (o === f) {
+          aura.visible = gem.visible = !hidden
+        }
+      }
+      if (o.type === 'rock' || o.type === 'tree')
+        m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
+    }
+    for (const [k, m] of props)
+      if (!keep.has(k)) {
+        scene.remove(m)
+        props.delete(k)
+      }
+  }
+  function draw(state, p, t, dt, goal, hover) {
+    center = { x: p.x, z: p.z - 1.08 }
+    camera.position.set(center.x, 70 * sin, center.z + 70 * cos)
+    let x = Math.round(p.x / 3) * 3,
+      z = Math.round(p.z / 3) * 3
+    sun.position.set(x - 24, 36, z + 18)
+    sun.target.position.set(x, 0, z)
+    const underground = depthAt(p)
+    if (underground && !chambers.has(underground)) {
+      const v = vault(underground, glow)
+      chambers.set(underground, v)
+      scene.add(v)
+    }
+    for (const [d, m] of chambers) m.visible = d === underground
+    scene.background.set(underground ? 0x10121f : 0x466635)
+    hemisphere.intensity = underground ? 0.79 : 1.76
+    torch.visible = !!underground
+    if (underground) {
+      torch.color.set(underground.tint)
+      torch.intensity = 48 + Math.sin(t * 7) * 2 + Math.sin(t * 13)
+      torch.position.set(p.x, 3.8, p.z + 1)
+    } else chunksNear(p)
+    sync(state, p, t)
+    time.value = t
+    for (const m of gems) {
+      m.rotation.y = t
+      m.position.y = 3.55 + 0.18 * Math.sin(t * 2)
+    }
+    sun.intensity = underground
+      ? 0.72
+      : state.weather === 'storm'
+        ? 1.1
+        : state.weather === 'rain'
+          ? 1.6
+          : 2.38
+    selection.material.color.set(state.me.ward > state.now ? 0x79ffff : 0xffdb82)
+    gem.rotation.y = t
+    gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
+    aura.position.y = gem.position.y
+    shop.animate(t, 0, 0)
+    selection.position.set(p.x, 0.085, p.z)
+    route.visible = !!goal
+    if (goal) route.position.set(goal.x, 0.09, goal.z)
+    focus.visible = !!hover
+    if (hover) {
+      focus.position.set(hover.x, 0.092, hover.z)
+      focus.scale.setScalar((hover.r || 0.37) + 0.59)
+    }
+    for (let i = 0; i < dust.length; i++) {
+      let m = dust[i],
+        wrap = (n, d) => (((n % d) + d) % d) - d * 0.5
+      m.visible = !underground
+      m.position.set(
+        p.x + wrap(i * 239.05 + t * 0.66 - p.x, 40),
+        (((i * 3.141 - t * 0.68) % 8) + 8) % 8,
+        p.z + wrap(i * 78.23 - t * 0.32 - p.z, 30),
+      )
+      m.rotation.set(i + t, 2 * t + i, i + Math.sin(t))
+    }
+    for (const remote of state.entities) {
+      const o = remote.id === p.id ? p : remote
+      let m = actors.get(o.id)
+      const role =
+        remote.type === 'player'
+          ? remote.armor
+            ? 'armor'
+            : remote.id === p.id
+              ? 'hero'
+              : 'friend'
+          : remote.type
+      if (!m || m.role !== role || m.tint !== remote.color) {
+        if (m) scene.remove(m)
+        m = remote.type === 'player' ? hero(role, remote.color) : animal(role)
+        m.tint = remote.color
+        m.role = role
+        m.position.set(o.x, 0, o.z)
+        m.rotation.y = o.a
+        m.step = 0
+        m.walk = 0
+        m.swing = 0
+        const shadow = new T.Mesh(shade, shadows)
+        shadow.rotation.x = -Math.PI / 2
+        shadow.position.y = 0.044
+        m.add(shadow)
+        actors.set(o.id, m)
+        scene.add(m)
+      }
+      const prev = m.position.clone(),
+        k = o === p ? 1 : 1 - Math.exp(-dt * 17)
+      m.position.x += (o.x - m.position.x) * k
+      m.position.z += (o.z - m.position.z) * k
+      m.position.y = Math.abs(m.position.x - river(m.position.z)) < 4.7 ? 0.204 : 0
+      const a = o.a - m.rotation.y
+      m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 19))
+      const speed = Math.hypot(m.position.x - prev.x, m.position.z - prev.z) / Math.max(0.001, dt)
+      m.step += dt * Math.max(5, Math.min(17, speed * 2.35))
+      m.walk += (Math.min(1, speed * 0.4) - m.walk) * (1 - Math.exp(-dt * 17))
+      m.swing = Math.max(0, m.swing - dt * 2.14)
+      m.animate(t, Math.sin(m.step) * m.walk, Math.sin(m.swing * Math.PI))
+    }
+    for (const [k, m] of actors)
+      if (!state.entities.some((o) => o.id === k)) {
+        scene.remove(m)
+        actors.delete(k)
+      }
+    if (t - shadowTime > 0.075) {
+      renderer.shadowMap.needsUpdate = true
+      shadowTime = t
+    }
+    renderer.render(scene, camera)
+  }
+  return {
+    draw,
+    local,
+    world,
+    actors,
+    zoom: (d) => {
+      zoom = Math.max(0.68, Math.min(1.67, zoom * d))
+      resize()
+    },
+    quality: (lite) => {
+      low = lite
+      renderer.shadowMap.enabled = !low
+      for (const m of chunks.values()) {
+        scene.remove(m)
+        m.geometry.dispose()
+      }
+      chunks.clear()
+      lastZone = ''
+      resize()
+    },
+    get scale() {
+      return scale
+    },
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "eichenwacht",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node tools/handbook.mjs --check && node tests/game.test.js && node tests/network.test.js",
+    "handbuch": "node tools/handbook.mjs"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lweberru/eisenwacht.git"
+  }
+}

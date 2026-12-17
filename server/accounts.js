@@ -1,0 +1,339 @@
+import { editSpawn } from './spawns.js'
+import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import fs from 'node:fs'
+import nacl from './vendor/nacl.cjs'
+import { zone } from '../client/world.js'
+const kdf = promisify(scrypt)
+const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
+const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
+const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
+const LIMIT = 6
+export function accounts({ game, file, save }) {
+  const db = game.db
+  db.accounts ??= {}
+  db.founder ??= Object.values(db.accounts).find((a) => a.admin)?.id
+  const adminFile = file + '.admin-code'
+  if (!Object.values(db.accounts).some((a) => a.admin) && !fs.existsSync(adminFile))
+    fs.writeFileSync(adminFile, randomBytes(20).toString('hex') + '\n', { mode: 0o600, flag: 'wx' })
+  const connections = new Set(),
+    attempts = new Map()
+  let jobs = 0
+  function rate(ip) {
+    const now = Date.now()
+    if (attempts.size > 256) for (const [k, v] of attempts) if (v.until < now) attempts.delete(k)
+    if (!attempts.has(ip) || attempts.get(ip).until < now)
+      attempts.set(ip, { count: 0, until: now + 60000 })
+    return ++attempts.get(ip).count <= 24
+  }
+  const list = () => Object.values(db.accounts)
+  function status(a) {
+    return {
+      adminState: true,
+      founder: db.founder,
+      canPromote: db.founder === a.id,
+      rules: game.rules,
+      weather: game.weather,
+      users: list().map((a) => ({
+        id: a.id,
+        name: a.name,
+        admin: a.admin,
+        blocked: a.blocked,
+        names: a.chars.map((k) => db.players[k].name),
+        online: a.chars.filter((k) => game.online.has(db.players[k].id)).map((k) => db.players[k].name),
+      })),
+    }
+  }
+  function refresh() {
+    for (const c of connections) if (c.adminView && c.acc?.admin) c.send(status(c.acc))
+  }
+  function attach(sock, send, ip) {
+    const c = { send, sock }
+    connections.add(c)
+    let session,
+      keys,
+      busy = false,
+      legacy = []
+    function issue() {
+      keys = nacl.box.keyPair()
+      send({
+        challenge: Buffer.from(keys.publicKey).toString('base64'),
+        total: game.online.size,
+        registration: game.rules.registration,
+      })
+    }
+    function fail(error) {
+      send({ accountError: error })
+    }
+    function roster() {
+      const a = c.acc
+      send({
+        roster: true,
+        account: a.name,
+        admin: !!a.admin,
+        bootstrap: !list().some((u) => u.admin),
+        limit: LIMIT,
+        online: game.online.size,
+        chars: a.chars
+          .map((k) => db.players[k])
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            color: p.color || 0,
+            zone: zone(p),
+            hp: Math.ceil(p.hp),
+            gold: p.bag.gold || 0,
+            online: game.online.has(p.id),
+          })),
+        old: legacy
+          .filter((k) => db.players[k])
+          .map((k) => ({ name: db.players[k].name, id: db.players[k].id })),
+      })
+    }
+    function leave() {
+      if (session) {
+        game.leave(session)
+        session = null
+        save()
+        refresh()
+      }
+    }
+    function logout(reason) {
+      c.adminView = false
+      leave()
+      c.acc = null
+      legacy = []
+      send({ logout: true, reason })
+    }
+    c.logout = logout
+    issue()
+    sock.once('close', () => {
+      connections.delete(c)
+      leave()
+    })
+    async function secret(m) {
+      if (!rate(ip) || jobs >= 2) return fail('Bitte warte einen Moment und versuche es erneut.')
+      let input
+      try {
+        const raw = nacl.box.open(decode(m.box), decode(m.nonce), decode(m.pub), keys.secretKey)
+        if (!raw) throw Error()
+        input = JSON.parse(Buffer.from(raw).toString('utf8'))
+      } catch {
+        return fail('Anmeldung ungültig. Bitte erneut versuchen.')
+      } finally {
+        issue()
+      }
+      if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
+      if (c.acc) {
+        if (
+          session ||
+          input.op !== 'activate' ||
+          list().some((a) => a.admin) ||
+          !fs.existsSync(adminFile)
+        )
+          return fail('Einrichtung bereits abgeschlossen.')
+        const code = fs.readFileSync(adminFile, 'utf8').trim()
+        if (typeof input.code !== 'string' || input.code !== code)
+          return fail('Einrichtungscode ungültig.')
+        db.founder = c.acc.id
+        c.acc.admin = true
+        save()
+        fs.unlinkSync(adminFile)
+        roster()
+        for (const peer of connections) if (peer !== c && peer.acc) peer.send({ role: peer.acc.admin })
+        return
+      }
+      const { name, password, op } = input
+      if (
+        typeof name !== 'string' ||
+        !validLogin.test(name) ||
+        typeof password !== 'string' ||
+        password.length < 12 ||
+        password.length > 128
+      )
+        return fail('Kontoname mit 3–24 Zeichen und Passwort mit 12–128 Zeichen erforderlich.')
+      const find = () => list().find((u) => u.name.toLowerCase() === name.toLowerCase())
+      let a = find()
+      const salt = a?.salt || randomBytes(24).toString('hex')
+      jobs++
+      let key
+      try {
+        key = await hash(password, salt)
+      } finally {
+        jobs--
+      }
+      if (sock.readyState !== 1) return
+      if (op === 'register') {
+        if (!game.rules.registration) return fail('Die Registrierung ist geschlossen.')
+        if (find()) return fail('Kontoname bereits vergeben.')
+        a = {
+          id: randomUUID(),
+          name,
+          salt,
+          hash: key.toString('hex'),
+          chars: [],
+          admin: false,
+          blocked: false,
+        }
+        db.accounts[a.id] = a
+        save()
+      } else if (op !== 'login' || !a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
+        return fail('Konto oder Passwort ungültig.')
+      if (a.blocked) return fail('Dieses Konto wurde gesperrt.')
+      c.acc = a
+      if (Array.isArray(input.legacy))
+        legacy = [
+          ...new Set(
+            input.legacy.filter(
+              (k) => typeof k === 'string' && /^[a-f0-9]{64}$/.test(k) && db.players[k],
+            ),
+          ),
+        ]
+      roster()
+      refresh()
+    }
+    function admin(m) {
+      if (!c.acc?.admin) return fail('Verwaltung nur für Administratoren.')
+      if (session) return fail('Wechsle zuerst in die Figurenauswahl.')
+      c.adminView = !['spawns', 'spawn', 'removeSpawn'].includes(m.action)
+      const target =
+        typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null
+      if (m.action === 'spawns') return send({ spawnState: db.spawns })
+      if (m.action === 'spawn' || m.action === 'removeSpawn') {
+        const problem = editSpawn(game, m)
+        if (problem) return fail(problem)
+      } else if (['promote', 'demote'].includes(m.action)) {
+        if (
+          c.acc.id !== db.founder ||
+          !target ||
+          target.id === db.founder ||
+          target.blocked ||
+          target.admin === (m.action === 'promote')
+        )
+          return fail('Nur der erste Admin kann andere aktive Konten ernennen oder abberufen.')
+        target.admin = m.action === 'promote'
+        for (const peer of connections)
+          if (peer.acc === target) {
+            peer.adminView = false
+            peer.send({ role: target.admin })
+          }
+      } else if (m.action === 'announce') {
+        if (typeof m.text !== 'string' || !m.text.trim()) return fail('Text fehlt.')
+        game.broadcast({ log: 'Weltmeldung · ' + m.text.trim().slice(0, 170), tone: 'gold' })
+      } else if (m.action === 'rules') {
+        if (
+          typeof m.pvp !== 'boolean' ||
+          typeof m.registration !== 'boolean' ||
+          !Number.isInteger(m.harvest) ||
+          m.harvest < 1 ||
+          m.harvest > 5 ||
+          !['auto', 'sun', 'wind', 'rain', 'storm'].includes(m.weather)
+        )
+          return fail('Ungültige Weltregeln.')
+        Object.assign(game.rules, {
+          pvp: m.pvp,
+          harvest: m.harvest,
+          weather: m.weather,
+          registration: m.registration,
+        })
+        db.settings = { ...game.rules }
+        game.broadcast({
+          log: 'Weltregeln aktualisiert · PvP ' + (m.pvp ? 'an' : 'aus') + ' · Ertrag ×' + m.harvest,
+          tone: 'gold',
+        })
+      } else if (['kick', 'block', 'unblock'].includes(m.action)) {
+        if (!target || target.admin) return fail('Konto nicht verfügbar.')
+        if (m.action !== 'kick') target.blocked = m.action === 'block'
+        if (m.action !== 'unblock')
+          for (const peer of connections)
+            if (peer.acc === target)
+              peer.logout(target.blocked ? 'Konto gesperrt.' : 'Vom Server abgemeldet.')
+      } else if (m.action === 'backup') {
+        fs.writeFileSync(file + '.backup.tmp', JSON.stringify(db), { mode: 0o600 })
+        fs.renameSync(file + '.backup.tmp', file + '.backup')
+      } else if (m.action !== 'list') return fail('Unbekannter Befehl.')
+      if (m.action !== 'list') {
+        db.audit ??= []
+        db.audit.push({
+          at: Date.now(),
+          by: c.acc.id,
+          action: m.action,
+          target: target?.id || (!c.adminView ? m.id : undefined),
+        })
+        db.audit = db.audit.slice(-100)
+        save()
+        if (!c.adminView) return send({ spawnState: db.spawns, changed: m.id })
+        send({ adminOK: true })
+      }
+      refresh()
+    }
+    return async (m) => {
+      if (!m || typeof m !== 'object' || busy) return
+      try {
+        if (m.op === 'secret') {
+          busy = true
+          await secret(m)
+          return
+        }
+        const a = c.acc
+        if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'logout') {
+          logout('Abgemeldet.')
+          return
+        }
+        if (m.op === 'roster') {
+          c.adminView = false
+          leave()
+          roster()
+          return
+        }
+        if (m.op === 'admin') {
+          admin(m)
+          return
+        }
+        if (session) {
+          game.handle(session, m)
+          return
+        }
+        if (m.op === 'import' || m.op === 'create') {
+          if (a.chars.length >= LIMIT) return fail('Alle Plätze sind belegt.')
+          const k = randomUUID()
+          if (m.op === 'import') {
+            const old = legacy.find((t) => db.players[t]?.id === m.id)
+            if (!old) return fail('Diese Figur steht nicht zur Übernahme bereit.')
+            db.players[k] = db.players[old]
+            delete db.players[old]
+          } else {
+            const name = typeof m.name === 'string' ? m.name.trim().replace(/ +/g, ' ') : ''
+            if (!/^[\p{L}][\p{L}0-9 -]{2,17}$/u.test(name))
+              return fail('Figurenname mit 3–18 Zeichen wählen.')
+            if (Object.values(db.players).some((p) => p.name.toLowerCase() === name.toLowerCase()))
+              return fail('Figurenname bereits vergeben.')
+            game.create(k, name, Number.isInteger(m.color) && m.color >= 0 && m.color < 5 ? m.color : 0)
+          }
+          a.chars.push(k)
+          save()
+          roster()
+          refresh()
+          return
+        }
+        if (m.op === 'select') {
+          const k = a.chars.find((t) => db.players[t].id === m.id)
+          if (!k) return fail('Keine Berechtigung für diese Figur.')
+          session = game.login(k, send)
+          if (!session) return fail('Diese Figur ist bereits online.')
+          c.adminView = false
+          send(game.snapshot(session))
+          refresh()
+          return
+        }
+      } catch (e) {
+        console.error('Kontovorgang fehlgeschlagen:', e.name)
+        fail('Vorgang fehlgeschlagen.')
+      } finally {
+        busy = false
+      }
+    }
+  }
+  return attach
+}

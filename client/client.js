@@ -1,0 +1,488 @@
+import { gate } from './gate.js'
+import { soundscape, skyEffects } from './sound.js'
+import { spells, localObjects, markets } from './world.js'
+import { objects, dist, river, move, nearby, label, SPEED, safe } from './world.js'
+import { createView } from './view.js'
+import { setup, log, notice, icon, $, setText } from './ui.js'
+
+const canvas = $('#scene'),
+  load = $('#load')
+let view
+try {
+  view = createView(canvas)
+} catch (e) {
+  $('#load p').textContent =
+    'WebGL 2 ist nicht verfügbar. Aktiviere die Hardwarebeschleunigung im Browser und lade die Seite neu.'
+  throw e
+}
+let state,
+  player,
+  ws,
+  goal,
+  focus,
+  hover,
+  pointer,
+  held = false,
+  ready = false,
+  sound = true,
+  ctx,
+  anchor,
+  dir = { dx: 0, dz: 0, run: false },
+  lastSend = 0
+let keys = new Set(),
+  last = performance.now(),
+  labels = new Map(),
+  effects = [],
+  interactable,
+  pressAt = 0
+const audio = soundscape(),
+  sky = skyEffects(audio)
+window.addEventListener('pointerdown', audio.start)
+window.addEventListener('keydown', audio.start)
+function transmit(m) {
+  if (ws?.readyState === 1) ws.send(JSON.stringify(m))
+}
+function leave() {
+  release()
+  ui.open('')
+  ready = false
+  state = null
+  player = null
+  hover = null
+  focus = null
+  effects = []
+  for (const el of labels.values()) el.remove()
+  labels.clear()
+  $('#history').replaceChildren()
+  $('#notices').replaceChildren()
+  sky(null)
+  audio.follow(null, 'sun')
+}
+function cast(spell) {
+  const target = state?.entities.find((o) => o.id === focus && !o.pet)
+  send({ op: 'cast', spell, id: spells[spell].power ? target?.id : undefined })
+}
+function send(data) {
+  if (ready && ws?.readyState === 1) ws.send(JSON.stringify(data))
+}
+function act(key, id) {
+  if (!state) return
+  const target = state.entities.find((o) => o.id === focus && !o.pet)
+  if (!id && [1, 2, 7].includes(key) && target) id = target.id
+  if (!key && !id && interactable) id = interactable.id
+  if (!key && !id && Math.abs(player.x - river(player.z)) < 4.8) key = 6
+  send({ op: 'act', key, id })
+  if (key) {
+    const el = $('#bar').children[key - 1]
+    el.classList.add('flash')
+    setTimeout(() => el.classList.remove('flash'), 230)
+  }
+}
+const ui = setup(send, act, (v) => view.quality(v), audio, cast)
+const lobby = gate(transmit, leave)
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
+  ws.onclose = () => {
+    lobby.disconnect()
+    setTimeout(connect, 1800)
+  }
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data)
+    if (lobby.handle(m)) return
+    if (m.state) {
+      if (!ready) {
+        log('Willkommen in Eichenwacht!', 'gold')
+        log('WASD · Laufen   E · Interagieren   B · Zauberbuch   K · Fertigkeiten   M · Weltkarte')
+      }
+      if (!ready || dist(player, m.me) > 3) {
+        interactable = null
+        player = { ...m.me }
+        goal = null
+        ready = true
+      }
+      state = m
+      anchor = performance.now()
+      if (!dir.dx && !dir.dz) player.a = m.me.a
+      ui.update(m)
+    } else if (m.voice && player) {
+      audio.voice(m.type, m.voice, dist(player, m))
+    } else if (m.log) {
+      log(m.log, m.tone)
+      if (m.tone !== 'sys') notice(m.log, m.tone)
+      if (m.reset) {
+        release()
+        ui.open('')
+        if (player && m.tone === 'bad') player.x = player.z = 0
+        focus = null
+      }
+    } else if (m.chat) {
+      log(m.name + ' · ' + m.chat, 'world')
+      effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
+    } else if (m.panel) {
+      if (ui.page !== m.panel) ui.open(m.panel, m.shop)
+    } else if (m.fx) effect(m)
+  }
+}
+function effect(m) {
+  const actor = view.actors.get(m.id)
+  if (!actor) return
+  actor.swing = 1
+  audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
+  effects.push({ ...m, sx: actor.position.x, sz: actor.position.z, t: performance.now() })
+}
+function steer(dx, dz, run = false) {
+  const now = performance.now()
+  if (now - lastSend < 40 && (dx || dz) && (dir.dx || dir.dz)) return
+  if (
+    dx === dir.dx &&
+    dz === dir.dz &&
+    dir.run === run &&
+    now - lastSend < 460 &&
+    (!goal || (goal.x === dir.x && goal.z === dir.z))
+  )
+    return
+  dir = { dx, dz, run, x: goal?.x, z: goal?.z, stop: goal?.stop || 0 }
+  lastSend = now
+  send({ op: 'move', ...dir })
+}
+function release() {
+  keys.clear()
+  goal = null
+  held = false
+  steer(0, 0)
+}
+window.onblur = release
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) release()
+})
+window.addEventListener('keydown', (e) => {
+  if (e.target.matches('input,select')) {
+    if (e.key === 'Escape') e.target.blur()
+    if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
+    return
+  }
+  const k = e.key.toLowerCase()
+  if (e.altKey || e.ctrlKey || e.metaKey || !ready) return
+  if (k === 'enter') {
+    release()
+    $('#chat').classList.remove('folded')
+    $('#line').focus()
+    e.preventDefault()
+    return
+  }
+  if (k === 'escape') {
+    release()
+    ui.open('')
+    focus = null
+    return
+  }
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+    e.preventDefault()
+    keys.add(k)
+    goal = null
+    held = false
+    return
+  }
+  if (e.repeat) return
+  if (k === 'e') act(0)
+  else if (/^[1-8]$/.test(k)) act(+k)
+  else if (['f', 'q', 'r', 'g', 'z'].includes(k))
+    cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
+  else if (k === 't') send({ op: 'steal', id: focus })
+  else if (k === ' ') {
+    e.preventDefault()
+    act(1)
+  } else {
+    const page = { b: 'magic', i: 'bag', k: 'skills', c: 'craft', m: 'map', o: 'settings', h: 'home' }[k]
+    if (page) ui.open(page)
+  }
+})
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()))
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('input,select')) release()
+})
+const verbs = {
+  portal: 'Portal benutzen',
+  cache: 'Schloss öffnen',
+  herb: 'Sternkraut sammeln',
+  rock: 'Erz abbauen',
+  tree: 'Holz fällen',
+  loot: 'Plündern',
+  stall: 'Handeln',
+  house: 'Heim öffnen',
+  well: 'Am Brunnen heilen',
+  ruin: 'Feuerherz opfern',
+  ...Object.fromEntries(
+    ['spider', 'warden', 'golem', 'bat', 'skeleton', 'wraith'].map((k) => [k, 'Angreifen']),
+  ),
+  wolf: 'Angreifen',
+  wyrm: 'Angreifen',
+  fox: 'Fuchs zähmen',
+}
+function all() {
+  return [
+    ...state.loot,
+    ...state.homes,
+    ...localObjects(player, 50).filter((o) => verbs[o.type] && !state.spent.includes(o.id)),
+    ...state.entities.filter((o) => o.id !== player.id && !o.pet),
+  ]
+}
+function pick(x, y) {
+  if (!ready) return
+  let best,
+    weight = 1.1
+  for (const o of all()) {
+    const t = o.type
+    if (dist(o, player) > 38) continue
+    let h =
+      {
+        portal: 1.75,
+        tree: 2.52,
+        house: 3.3,
+        player: 1.15,
+        stall: 1.6,
+        well: 1.34,
+        rock: 0.67,
+        herb: 0.29,
+        loot: 0.55,
+      }[t] || 0.67
+    const v = view.local(o.x, o.z, h),
+      s = view.scale
+    const w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
+    if (w < weight) {
+      weight = w
+      best = o
+    }
+  }
+  return best
+}
+canvas.onpointerdown = (e) => {
+  if (!ready) return
+  const o = e.button === 0 ? pick(e.clientX, e.clientY) : null
+  pointer = { x: e.clientX, y: e.clientY }
+  focus = o?.id
+  if (e.shiftKey && o?.hp && o.type !== 'player') {
+    goal = null
+    notice(label[o.type] + ' anvisiert')
+    return
+  }
+  if (o?.type === 'player') {
+    goal = null
+    notice(
+      o.name +
+        ' · ' +
+        Math.ceil(o.hp) +
+        ' Leben · ' +
+        (safe(o) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
+    )
+    return
+  }
+  if (o) {
+    goal = { x: o.x, z: o.z, id: o.id, stop: (o.r || 0) + 1.58 }
+    held = false
+  } else {
+    goal = view.world(pointer.x, pointer.y)
+    held = true
+    pressAt = performance.now()
+    canvas.setPointerCapture(e.pointerId)
+  }
+}
+canvas.onpointermove = (e) => {
+  pointer = { x: e.clientX, y: e.clientY }
+  hover = pick(pointer.x, pointer.y)
+  canvas.style.cursor = hover ? 'pointer' : 'crosshair'
+}
+canvas.onpointerleave = () => {
+  hover = null
+}
+canvas.onpointerup = () => {
+  if (held && performance.now() - pressAt > 220) goal = null
+  held = false
+}
+canvas.onpointercancel = release
+canvas.oncontextmenu = (e) => e.preventDefault()
+canvas.onwheel = (e) => {
+  e.preventDefault()
+  view.zoom(Math.exp(-e.deltaY * 0.0011))
+}
+$('#use').onclick = () => act(0)
+function walk(dt, now, arr) {
+  const p = player
+  if (held && now - pressAt > 220) goal = view.world(pointer.x, pointer.y)
+  const down = (a, b) => +(keys.has(a) || keys.has(b))
+  let dx = down('d', 'arrowright') - down('a', 'arrowleft'),
+    dz = down('s', 'arrowdown') - down('w', 'arrowup')
+  if (goal) {
+    const o = goal.id ? arr.find((o) => o.id === goal.id) : goal
+    if (!o) goal = null
+    else {
+      goal.x = o.x
+      goal.z = o.z
+      if (dist(p, o) < (o.id ? (o.r || 0) + 1.93 : 0.19)) {
+        if (o.id && state.cool > 0) {
+          steer(0, 0)
+          return
+        }
+        if (o.id) act(0, o.id)
+        goal = null
+      } else {
+        dx = goal.x - p.x
+        dz = goal.z - p.z
+      }
+    }
+  }
+  const len = Math.hypot(dx, dz) || 1
+  dx /= len
+  dz /= len
+  const run = keys.has('shift')
+  steer(dx, dz, run)
+  const speed = SPEED * (run && state.me.sp > 1 ? 1.56 : 1) * (state.me.slow > state.now ? 0.45 : 1),
+    obstacles = nearby(p, state.homes)
+  if (dx || dz) {
+    let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
+    move(p, dx * step, dz * step, obstacles)
+    p.a = Math.atan2(dx, dz)
+  }
+  // Compare prediction with the most recent authoritative position.
+  const age = Math.max(0, Math.min(0.09, (now - anchor) * 0.001))
+  const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
+  const cx = state.me.x + dx * speed * age - p.x,
+    cz = state.me.z + dz * speed * age - p.z
+  if (Math.hypot(cx, cz) > 0.007) move(p, cx * factor, cz * factor, obstacles)
+}
+function overlays(arr, now) {
+  let keep = new Set()
+  function tag(id, x, z, h, text, style = '', symbol = '') {
+    const pt = view.local(x, z, h)
+    if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
+    keep.add(id)
+    let el = labels.get(id)
+    if (!el) {
+      el = document.createElement('div')
+      $('#labels').append(el)
+      labels.set(id, el)
+      if (symbol) el.innerHTML = icon(symbol)
+      el.append(document.createElement('span'))
+    }
+    el.className = style === 'float' || style === 'spark' ? style : 'tag ' + style
+    el.style.left = pt.x + 'px'
+    el.style.top = pt.y + 'px'
+    setText(el.lastChild, text)
+  }
+  for (const o of markets) tag(o.id + 'shop', o.x, o.z + 2.29, 2.77, 'Markt', '', 'market')
+  for (const o of arr) {
+    if (!o.id || dist(o, player) > 27) continue
+    if (o.type === 'player')
+      tag(o.id, o.x, o.z, 2.65, o.name + (o.bounty ? ' · ' + o.bounty + ' G' : ''), 'other')
+    else if (o.type === 'portal') {
+      const behind = o.z > player.z && dist(o, player) < 4.4
+      tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
+    } else if (o.type === 'loot') tag(o.id, o.x, o.z, 1.3, 'Beute · ' + o.name)
+    else if (o.hp && o.type !== 'fox')
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        { warden: 3.85, golem: 3.1, skeleton: 2.55, wraith: 2.98, wyrm: 2.78, bat: 2.58 }[o.type] ||
+          1.95,
+        label[o.type] + '  ' + o.hp + '/' + o.max,
+        'foe',
+      )
+    else if ((focus === o.id || hover?.id === o.id) && o.type !== 'stall')
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        { tree: 4.7, rock: 1.7, well: 4.35, house: 5.7 }[o.type] || 1.53,
+        label[o.type],
+      )
+  }
+  effects = effects.filter((o, i) => {
+    let t = (now - o.t) * 0.001
+    if (o.chat) {
+      const m = view.actors.get(o.to)
+      if (t > 4 || !m) return false
+      tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat)
+      return true
+    }
+    if (['fire', 'arrow', 'bolt', 'ice'].includes(o.fx) && t < 0.29) {
+      const f = t / 0.29
+      tag(
+        'fx' + o.t,
+        o.sx + (o.x - o.sx) * f,
+        o.sz + (o.z - o.sz) * f,
+        1.5 + Math.sin(f * Math.PI),
+        '',
+        'spark',
+      )
+      const spark = labels.get('fx' + o.t)
+      if (spark) spark.dataset.spell = o.fx
+    } else if (t < 1.1)
+      tag(
+        'num' + o.t,
+        o.x,
+        o.z,
+        2.35,
+        (['spring', 'heal'].includes(o.fx) ? '+' : o.value ? '−' : '') + (o.value || '✦'),
+        'float',
+      )
+    return t < 1.1
+  })
+  for (const [k, e] of labels)
+    if (!keep.has(k)) {
+      e.remove()
+      labels.delete(k)
+    }
+  interactable = arr
+    .filter((o) => verbs[o.type] && dist(o, player) < (o.r || 0) + 2.35)
+    .sort(
+      (a, b) => (a.id === focus ? -10 : dist(a, player)) - (b.id === focus ? -10 : dist(b, player)),
+    )[0]
+  const msg =
+    interactable?.type === 'house' && interactable.owner !== player.id
+      ? 'Hausladen'
+      : interactable
+        ? interactable.title || verbs[interactable.type]
+        : Math.abs(player.x - river(player.z)) < 4.8
+          ? 'Angeln'
+          : ''
+  if ($('#use').dataset.msg !== msg) {
+    $('#use').dataset.msg = msg
+    $('#use').innerHTML = msg ? '<button><kbd>E</kbd>' + msg + '</button>' : ''
+  }
+}
+// Keep input responsive independently of GPU frame time.
+let lastSim = performance.now()
+function simulate(now, arr) {
+  if (!ready || now <= lastSim) return
+  walk(Math.min(0.085, (now - lastSim) / 1000), now, arr)
+  lastSim = now
+}
+setInterval(() => {
+  if (ready && performance.now() - lastSim > 22) simulate(performance.now(), goal?.id ? all() : [])
+}, 24)
+function frame(now) {
+  const dt = Math.max(0.001, Math.min(0.09, (now - last) * 0.001))
+  last = now
+  if (ready) {
+    const arr = all()
+    simulate(now, arr)
+    view.draw(
+      state,
+      player,
+      now * 0.001,
+      dt,
+      goal,
+      arr.find((o) => o.id === (hover?.id || focus)),
+    )
+    overlays(arr, now)
+    sky(state)
+    audio.follow(player, state.weather)
+    load.style.display = 'none'
+  }
+  requestAnimationFrame(frame)
+}
+log('Willkommen in Eichenwacht!', 'gold')
+log('WASD oder Mausklick zum Laufen. E zum Interagieren. M öffnet die Karte.')
+connect()
+requestAnimationFrame(frame)

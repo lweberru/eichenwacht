@@ -1,0 +1,143 @@
+# Eichenwacht · Nachschlagewerk
+
+Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) beschreibt den Einstieg. Den Stand der Entwicklung findest du in der [Featureliste](FEATURES.md).
+
+## Grundwerte und Fortschritt
+
+Unter **K** siehst du alle 40 Fertigkeiten mit ihrem Trainingsfortschritt. Erfolgreiche Anwendungen steigern den jeweiligen Rang um eins bis 100. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+
+- Stärke erhöht die Lebenspunkte und den Waffenschaden.
+- Geschick erhöht die Ausdauer.
+- Intelligenz erhöht Mana und den Schaden von Angriffszaubern.
+
+Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack mit **I**. Aktive Fertigkeiten lassen sich direkt im Fenster **K** auslösen.
+
+## Waffen & Abwehr
+
+| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- |
+| Schwertkampf | Stärke | Mit der Klinge treffen. +1 Schaden je 5 Ränge. | Automatisch |
+| Bogenschießen | Geschick | Bogen und Pfeile einsetzen. +1 Schaden je 5 Ränge. | Automatisch |
+| Fechten | Geschick | Mit Rapier treffen. +1 Schaden je 5 Ränge. | Automatisch |
+| Keulenkampf | Stärke | Mit Streitkolben treffen. +1 Schaden je 5 Ränge. | Automatisch |
+| Ringen | Stärke | Unbewaffnet treffen. +1 Schaden je 5 Ränge. | Automatisch |
+| Taktik | Intelligenz | Waffentreffer. +1 Schaden je 10 Ränge. | Automatisch |
+| Anatomie | Intelligenz | Nahkampf. +1 Nahkampfschaden je 12 Ränge. | Automatisch |
+| Parieren | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Automatisch |
+| Konzentration | Geschick | Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung. | Automatisch |
+
+## Magie & Heilung
+
+| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- |
+| Magie | Intelligenz | Zaubern. +1 Zauberschaden je 5 Ränge. | Automatisch |
+| Heilkunde | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Automatisch |
+| Magieresistenz | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Automatisch |
+| Magiekunde | Intelligenz | Angriffszauber wirken. +1 Schaden je 10 Ränge. | Automatisch |
+| Meditation | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge. | Meditieren |
+| Geistkunde | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Automatisch |
+| Inschriftenkunde | Intelligenz | Reiserunen schreiben. Ab Rang 10 mehr Runen pro Herstellung. | Automatisch |
+
+## Wildnis & Tiere
+
+| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- |
+| Holzfällen | Stärke | Bäume fällen. +1 Holz je 20 Ränge. | Automatisch |
+| Bergbau | Stärke | Erz abbauen. +1 Erz je 20 Ränge. | Automatisch |
+| Angeln | Geschick | Am Wasser angeln. +1 Fisch je 20 Ränge. | Automatisch |
+| Kräuterkunde | Intelligenz | Sternkraut sammeln. +1 Kraut je 15 Ränge. | Automatisch |
+| Tierzähmung | Geschick | Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. | Automatisch |
+| Tierkunde | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Automatisch |
+| Tierpflege | Intelligenz | Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus. | Tier füttern |
+| Fährtenlesen | Intelligenz | Wildtiere orten. Radius wächst von 30 auf 130 m. | Spuren suchen |
+| Kartografie | Intelligenz | Neue Gebiete zu Fuß vermessen. Größere Reichweite beim Auffinden von Truhen. | Vermessen |
+
+## Handwerk & Handel
+
+| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- |
+| Schreinerei | Stärke | Bausätze herstellen und Häuser bauen. Ab Rang 10 mehr Bausätze. | Automatisch |
+| Schmiedekunst | Stärke | Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. | Automatisch |
+| Alchemie | Intelligenz | Heiltränke brauen. Höhere Ausbeute und stärkere Tränke. | Automatisch |
+| Kochen | Intelligenz | Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen. | Automatisch |
+| Schneiderei | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. | Automatisch |
+| Bogenbau | Geschick | Bögen und Pfeile bauen. Ab Rang 10 zusätzliche Pfeile. | Automatisch |
+| Feinmechanik | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. | Automatisch |
+| Handel | Intelligenz | Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich. | Automatisch |
+
+## List & Musik
+
+| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- |
+| Diebeskunst | Geschick | Anderen Spielern in der Wildnis Gold stehlen. Höherer Ertrag. | Automatisch |
+| Schlösser öffnen | Geschick | Verschlossene Truhen mit Dietrich öffnen. Mehr Gold. | Automatisch |
+| Verbergen | Geschick | In der Wildnis verstecken. Tiere verlieren deine Spur länger. | Verstecken |
+| Schleichen | Geschick | Verborgen gehen. Weitere Strecken ohne Entdeckung. | Automatisch |
+| Musizieren | Geschick | Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her. | Musik spielen |
+| Besänftigen | Intelligenz | Tiere mit Musik beruhigen. Wirkung hält länger. | Besänftigen |
+| Dissonanz | Intelligenz | Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden. | Missklang |
+
+Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
+
+## Zauber
+
+| Taste | Spruch | Mana | Verbrauch | Grundwirkung |
+| --- | --- | --- | --- | --- |
+| 2 | Feuerkugel | 12 | 1 × Glutharz | 26 Schaden · 10 m |
+| 3 | Heilung | 16 | 1 × Sternkraut | Heilt 28 Leben. |
+| F | Frostlanze | 15 | 1 × Flusstau, 1 × Mondsplitter | 18 Schaden · 12 m · verlangsamt 4,5 s. |
+| Q | Mondschutz | 20 | 2 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
+| R | Donnerkeil | 26 | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
+| G | Quellsegen | 25 | 2 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
+| Z | Heimkehr | 32 | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
+
+## Rezepte unter C
+
+| Grundmenge | Herstellung | Fertigkeit | Material |
+| --- | --- | --- | --- |
+| 1 | Heiltrank | Alchemie | 2 × Sternkraut |
+| 1 | Stahlklinge | Schmiedekunst | 4 × Eisenerz, 2 × Holz |
+| 1 | Kettenhemd | Schmiedekunst | 6 × Eisenerz |
+| 1 | Bausatz | Schreinerei | 8 × Holz, 2 × Eisenerz |
+| 1 | Brot | Kochen | 1 × Forelle, 1 × Sternkraut |
+| 1 | Bogen | Bogenbau | 4 × Holz, 2 × Glutharz |
+| 10 | Pfeil | Bogenbau | 1 × Holz, 1 × Eisenerz |
+| 1 | Rapier | Schmiedekunst | 5 × Eisenerz, 1 × Holz |
+| 1 | Streitkolben | Schmiedekunst | 5 × Eisenerz, 3 × Holz |
+| 1 | Rundschild | Schmiedekunst | 3 × Holz, 2 × Eisenerz |
+| 2 | Dietrich | Feinmechanik | 1 × Eisenerz |
+| 2 | Verband | Schneiderei | 2 × Sternkraut |
+| 1 | Reiserune | Inschriftenkunde | 1 × Mondsplitter, 1 × Sternkraut |
+
+## Städte
+
+| Ort | X | Z | Schutzradius |
+| --- | --- | --- | --- |
+| Lichtfurt | 0 | 0 | 21 m |
+| Frostwacht | -10 | -244 | 19 m |
+| Dornhafen | 244 | 2 | 19 m |
+| Goldhain | 0 | 244 | 19 m |
+| Falkenfels | -244 | 2 | 19 m |
+
+## Dungeons in der Ausgangswelt
+
+| Name | Portal X / Z | Empfehlung | Bewohner |
+| --- | --- | --- | --- |
+| Aschengruft | 0 / 30 | Südlich von Lichtfurt – Für Einsteiger | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter |
+| Eisenschlund | -10 / -217 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter |
+
+Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
+
+## Kreaturen
+
+| Art | Leben | Grundschaden | Angriff | Zähmbar |
+| --- | --- | --- | --- | --- |
+| Rotfuchs | 20 | 0 | Friedlich | Ja |
+| Waldwolf | 56 | 10 | Physisch im Nahkampf | Ja |
+| Lindwurm | 145 | 19 | Magisch im Nahkampf | Ja |
+| Glutspinne | 34 | 6 | Physisch mit Verlangsamung | Nein |
+| Knochenknecht | 64 | 9 | Physisch im Nahkampf | Nein |
+| Nebelgeist | 53 | 11 | Magisch auf 6 m | Nein |
+| Frostflatterer | 32 | 6 | Magisch im Nahkampf | Nein |
+| Eisengolem | 126 | 17 | Physisch im Nahkampf | Nein |
+| Kronenwächter | 212 | 19 | Magisch im Nahkampf | Nein |

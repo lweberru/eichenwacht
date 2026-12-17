@@ -1,0 +1,835 @@
+import { populate } from './spawns.js'
+import { depthAt, species, sight } from '../client/depths.js'
+import { initialize, maxima, train, rank, weapons } from '../client/progression.js'
+import { ability } from './abilities.js'
+import { markets, towns, town, localObjects } from '../client/world.js'
+import { randomUUID } from 'node:crypto'
+import {
+  objects,
+  plot,
+  buildable,
+  safe,
+  clear,
+  nearby,
+  dist,
+  river,
+  wet,
+  move,
+  names,
+  skills,
+  recipes,
+  price,
+  label,
+  SPEED,
+  spells,
+} from '../client/world.js'
+const uid = () => randomUUID().slice(0, 12)
+const amount = (p, k) => p.bag[k] || 0
+const add = (p, k, n) => {
+  p.bag[k] = amount(p, k) + n
+  if (!p.bag[k]) delete p.bag[k]
+}
+const cost = (p, items) => Object.entries(items).every(([k, n]) => amount(p, k) >= n)
+function pay(p, items) {
+  if (!cost(p, items)) return false
+  for (const [k, n] of Object.entries(items)) add(p, k, -n)
+  return true
+}
+const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
+
+export class Game {
+  constructor(data = {}, rules = {}) {
+    this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
+    this.rules = {
+      pvp: true,
+      harvest: 1,
+      weather: 'auto',
+      registration: true,
+      ...rules,
+      ...this.db.settings,
+    }
+    for (const p of Object.values(this.db.players))
+      if (!p.arcana) {
+        Object.assign(p.bag, { resin: 6, shard: 4, dew: 4 })
+        add(p, 'herb', 4)
+        p.arcana = 1
+      }
+
+    for (const p of Object.values(this.db.players)) initialize(p)
+    this.online = new Map()
+    populate(this)
+    this.spent = {}
+    this.now = Date.now()
+    this.tickCount = 0
+  }
+  get weather() {
+    return this.rules.weather === 'auto'
+      ? ['sun', 'wind', 'rain', 'storm', 'rain', 'sun', 'wind', 'sun'][Math.floor(this.now / 120000) % 8]
+      : this.rules.weather
+  }
+  create(token, name, color = 0) {
+    const i = this.online.size % 6
+    const p = (this.db.players[token] = {
+      id: uid(),
+      name,
+      color,
+      x: [0, 1.9, -1.9, 0, 1.9, -1.9][i],
+      z: i < 3 ? 0 : 2,
+      a: 0.38,
+      hp: 100,
+      mp: 100,
+      sp: 100,
+      bag: { gold: 40, potion: 3, bread: 2, fish: 2, resin: 6, shard: 4, dew: 4, herb: 4 },
+      arcana: 1,
+      skills: {},
+      pets: [],
+      bounty: 0,
+    })
+    initialize(p)
+    return p
+  }
+  login(token, send) {
+    const p = this.db.players[token]
+    if (!p) return null
+    if (this.online.has(p.id)) return null
+    if (!clear(p, nearby(p, this.db.homes))) {
+      p.x = 0
+      p.z = 0
+    }
+    const s = { p, send, dx: 0, dz: 0, run: false, next: 0 }
+    this.online.set(p.id, s)
+    this.broadcast({ log: p.name + ' betritt die Welt.', tone: 'sys' })
+    return s
+  }
+  leave(s) {
+    if (this.online.delete(s.p.id))
+      this.broadcast({ log: s.p.name + ' verlässt die Welt.', tone: 'sys' })
+  }
+  broadcast(m) {
+    for (const s of this.online.values()) s.send(m)
+  }
+  event(p, fx, target = p, value) {
+    this.broadcast({ fx, id: p.id, x: target.x, z: target.z, to: target.id, value })
+  }
+  get players() {
+    return [...this.online.values()].map((s) => s.p)
+  }
+  home(p) {
+    return this.db.homes.find((h) => h.owner === p.id)
+  }
+  note(p, log, tone = 'gold') {
+    this.online.get(p.id)?.send({ log, tone })
+  }
+  die(p, killer) {
+    this.db.loot.push({
+      x: p.x,
+      z: p.z,
+      id: uid(),
+      type: 'loot',
+      bag: p.bag,
+      until: this.now + 600000,
+      name: p.name,
+    })
+    if (killer?.name) {
+      if (p.bounty) {
+        add(killer, 'gold', p.bounty)
+        this.note(killer, 'Kopfgeld erhalten · ' + p.bounty + ' Gold')
+        p.bounty = 0
+      } else killer.bounty += 30
+    }
+    this.broadcast({
+      log:
+        p.name + ' fiel im Kampf gegen ' + (killer?.name || label[killer?.type] || 'die Wildnis') + '.',
+      tone: 'bad',
+    })
+    Object.assign(p, { ...maxima(p), hidden: 0, x: 0, z: 0, bag: {}, lastHit: 0, ward: 0, slow: 0 })
+    const s = this.online.get(p.id)
+    Object.assign(s, { dx: 0, dz: 0, run: false })
+    s.send({
+      reset: true,
+      log: 'Am Brunnen erwacht. Deine Beute bleibt 10 Minuten am Todesort.',
+      tone: 'bad',
+    })
+  }
+  damage(p, d, magic = false) {
+    return Math.max(
+      1,
+      d -
+        (p.bag.armor ? 4 : 0) -
+        (p.ward > this.now ? 8 : 0) -
+        (p.bag.shield ? 2 + Math.floor(rank(p, 'parry') / 15) : 0) -
+        (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
+    )
+  }
+  hurt(p, d, killer, magic = false) {
+    if (p.bag.shield) train(p, 'parry')
+    if (magic) train(p, 'resist')
+    p.hidden = 0
+    p.lastHit = this.now
+    p.hp -= this.damage(p, d, magic)
+    if (p.hp <= 0) this.die(p, killer)
+  }
+  cry(m, voice) {
+    for (const s of this.online.values())
+      if (dist(s.p, m) < 18) s.send({ voice, type: m.type, x: m.x, z: m.z })
+  }
+  hit(p, m, d, magic = false) {
+    if (m.name) {
+      this.hurt(m, d, p, magic)
+      return
+    }
+    m.hp -= d + (m.weak > this.now ? m.extra : 0)
+    m.peace = 0
+    m.target = p.id
+    if (m.hp <= 0) {
+      this.cry(m, 'death')
+      m.returnAt = this.now + m.seconds * 1000
+      let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
+      if (m.type === 'wyrm') bag.ruby = 1
+      if (!species[m.type].tame) bag = { gold: Math.ceil(m.max / 4), shard: 2, resin: 2, herb: 1 }
+      if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
+      if (m.type === 'golem') bag.ore = 6
+      this.db.loot.push({
+        x: m.x,
+        z: m.z,
+        type: 'loot',
+        id: uid(),
+        bag,
+        until: this.now + 180000,
+        name: label[m.type],
+      })
+      this.note(p, label[m.type] + ' besiegt. Mit E plündern.')
+    }
+  }
+  handle(s, m) {
+    const { p } = s,
+      now = this.now
+    const err = (log) => this.note(p, log, 'bad')
+    if (!m || typeof m !== 'object') return
+    if (m.op === 'skill' && typeof m.skill !== 'string') return
+    if (m.op === 'move') {
+      if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
+      const len = Math.max(1, Math.hypot(m.dx, m.dz))
+      s.goal =
+        Number.isFinite(m.x) && Number.isFinite(m.z) && Number.isFinite(m.stop)
+          ? { x: m.x, z: m.z, stop: Math.max(0, Math.min(m.stop, 8)) }
+          : null
+      s.movingAt = now
+      s.dx = m.dx / len
+      s.dz = m.dz / len
+      s.run = m.run === true
+      return
+    }
+    if (m.op === 'chat') {
+      if (typeof m.text !== 'string' || now < s.chatAt) return
+      const msg = m.text.trim().slice(0, 160)
+      if (msg) this.broadcast({ chat: msg, name: p.name, id: p.id })
+      s.chatAt = now + 650
+      return
+    }
+    if (m.op === 'name') {
+      if (typeof m.name !== 'string') return err('Ungültiger Name.')
+      const name = m.name.trim().replace(/ +/g, ' ')
+      if (!/^[\p{L}][\p{L}0-9 -]{2,17}$/u.test(name)) return err('Name mit 3 bis 18 Zeichen wählen.')
+      if (
+        Object.values(this.db.players).some(
+          (o) => o.name.toLowerCase() === name.toLowerCase() && o !== p,
+        )
+      )
+        return err('Dieser Name ist vergeben.')
+      p.name = name
+      for (const offer of this.db.offers) if (offer.owner === p.id) offer.name = name
+      this.note(p, 'Dein Name ist jetzt ' + name + '.')
+      return
+    }
+    if (now < s.next) return
+    s.next = now + 110
+    let k = m.item
+    const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
+    const home = this.home(p)
+    const market = markets.some((o) => reach(p, o, 3.8))
+    const max = maxima(p)
+    if (m.op === 'skill') return ability(this, s, m.skill, pay)
+    if (m.op === 'weapon') {
+      if (typeof k !== 'string' || !Object.hasOwn(weapons, k)) return
+      if (weapons[k].item && !p.bag[weapons[k].item]) return err('Passende Waffe fehlt.')
+      p.weapon = k
+      return
+    }
+    if (m.op === 'bandage') {
+      if (p.hp >= max.hp || !pay(p, { bandage: 1 })) return err('Verletzung und Verband nötig.')
+      const n = Math.min(max.hp - p.hp, 17 + Math.floor(rank(p, 'heal') / 3))
+      p.hp += n
+      train(p, 'heal')
+      this.event(p, 'heal', p, Math.ceil(n))
+      s.next = now + 1200
+      return
+    }
+    if (m.op === 'travel') {
+      const t = towns.find((o) => o.name === m.name)
+      if (!t || !town(p) || town(p) === t) return err('Wähle in einer Schutzzone eine andere Stadt.')
+      if (!pay(p, { rune: 1 })) return err('Eine Reiserune wird benötigt.')
+      Object.assign(p, { x: t.x, z: t.z, hidden: 0 })
+      Object.assign(s, { dx: 0, dz: 0, goal: null })
+      s.send({ reset: true, log: 'Ankunft in ' + t.name, tone: 'sys' })
+      this.event(p, 'recall')
+      return
+    }
+    p.hidden = 0
+    const shop = this.db.homes.find((h) => h.id === m.shop && reach(p, h))
+    const atHome = shop && shop === home
+    if (m.op === 'craft' && itemOK && Object.hasOwn(recipes, k)) {
+      const r = recipes[k]
+      if (!pay(p, r.cost)) return err('Dafür fehlen Materialien.')
+      const qty =
+        (r.qty || 1) * (1 + (r.skill === 'smith' ? 0 : Math.min(3, Math.floor(rank(p, r.skill) / 10))))
+      add(p, k, qty)
+      train(p, r.skill)
+      this.note(p, qty + ' × ' + names[k] + ' hergestellt.')
+      this.event(p, 'craft')
+      return
+    }
+    if (m.op === 'eat') {
+      if (!pay(p, { bread: 1 })) return err('Kein Brot im Rucksack.')
+      p.sp = max.sp
+      p.hp = Math.min(max.hp, p.hp + 15 + Math.floor(rank(p, 'cooking') / 3))
+      this.event(p, 'heal')
+      return
+    }
+    if (['buy', 'sell', 'offer', 'take'].includes(m.op)) {
+      if (!market && !shop) return err('Geh zum Marktstand oder an die Haustür.')
+      if (shop && m.op !== 'take' && !(atHome && m.op === 'offer'))
+        return err('Hier kannst du nur angebotene Waren kaufen.')
+      if (m.op === 'take') {
+        const idx = this.db.offers.findIndex((o) => o.id === m.id)
+        if (idx < 0) return err('Angebot ist nicht mehr verfügbar.')
+        const o = this.db.offers[idx]
+        if (shop && o.owner !== shop.owner) return err('Dieser Artikel gehört zu einem anderen Laden.')
+        const owner = Object.values(this.db.players).find((q) => q.id === o.owner)
+        if (owner !== p) {
+          if (!pay(p, { gold: o.gold })) return err('Zu wenig Gold.')
+          add(owner, 'gold', o.gold)
+          this.note(owner, p.name + ' kauft ' + names[o.item] + ' für ' + o.gold + ' Gold.')
+        }
+        this.db.offers.splice(idx, 1)
+        add(p, o.item, 1)
+        this.note(p, names[o.item] + ' erhalten.')
+        return
+      }
+      if (!itemOK) return
+      if (m.op === 'buy') {
+        if (!pay(p, { gold: price[k] })) return err('Zu wenig Gold.')
+        add(p, k, 1)
+        this.note(p, names[k] + ' gekauft.')
+      } else if (m.op === 'sell') {
+        if (!pay(p, { [k]: 1 })) return err('Gegenstand fehlt.')
+        const n = Math.ceil(price[k] * (0.5 + rank(p, 'trade') / 400))
+        train(p, 'trade')
+        add(p, 'gold', n)
+        this.note(p, 'Verkauft · +' + n + ' Gold')
+      } else {
+        if (!Number.isInteger(m.gold) || m.gold < 1 || m.gold > 999)
+          return err('Preis von 1 bis 999 Gold wählen.')
+        if (this.db.offers.filter((o) => o.owner === p.id).length >= 8)
+          return err('Maximal acht Angebote.')
+        if (!pay(p, { [k]: 1 })) return err('Gegenstand fehlt.')
+        this.db.offers.push({ owner: p.id, item: k, id: uid(), gold: m.gold, name: p.name })
+        this.note(p, 'Angebot am Markt veröffentlicht.')
+      }
+      return
+    }
+    if (m.op === 'build') {
+      if (home) return err('Du hast schon ein Heim.')
+      const h = { id: uid(), owner: p.id, ...plot(p), bag: {}, type: 'house', style: 0, decor: 0 }
+      if (
+        this.db.spawns.some((o) => dist(o, h) < h.r + 0.4) ||
+        !buildable(h, this.db.homes, this.players, this.db.loot)
+      )
+        return err('Wähle eine freie Fläche außerhalb der Stadt und abseits von Spawnpunkten.')
+      if (!pay(p, { chest: 1 })) return err('Stelle zuerst einen Bausatz her.')
+      this.db.homes.push(h)
+      train(p, 'craft')
+      this.note(p, 'Heim errichtet. Dein Lager bleibt auch nach dem Tod erhalten.')
+      return
+    }
+    if (m.op === 'decor' || m.op === 'stash' || m.op === 'style' || m.op === 'breed') {
+      if (!reach(p, home)) return err('Geh zu deinem Heim.')
+      if (m.op === 'decor') {
+        home.decor = ((home.decor || 0) + 1) % 3
+        return
+      }
+      if (m.op === 'style') {
+        home.style = (home.style + 1) % 3
+        return
+      }
+      if (m.op === 'breed') {
+        if (
+          p.pets.length >= 6 ||
+          p.pets.filter((t) => t === p.pets[0]).length < 2 ||
+          !pay(p, { fish: 3 })
+        )
+          return err('Zwei Tiere der aktiven Art, drei Fische und ein freier Platz nötig.')
+        p.pets.push(p.pets[0])
+        train(p, 'tame')
+        this.note(p, 'Nachwuchs im Stall!')
+        return
+      }
+      if (!itemOK && k !== 'gold') return
+      let [a, b] = m.out ? [home, p] : [p, home],
+        n = k === 'gold' ? Math.min(10, amount(a, k)) : 1
+      if (n && pay(a, { [k]: n })) add(b, k, n)
+      return
+    }
+    if (m.op === 'pet') {
+      if (!Number.isInteger(m.index) || !p.pets[m.index]) return
+      const [t] = p.pets.splice(m.index, 1)
+      if (!m.release) p.pets.unshift(t)
+      s.pet = null
+      return
+    }
+    if (m.op === 'steal') {
+      if (!this.rules.pvp) return err('Auf dieser Welt ist PvP ausgeschaltet.')
+      const q = this.players.find((q) => q.id === m.id)
+      if (!q || q === p || !reach(p, q) || !sight(p, q) || safe(q) || safe(p))
+        return err('Nur in der Wildnis in direkter Nähe möglich.')
+      s.next = now + 4000
+      p.bounty += 10
+      let n = Math.min(amount(q, 'gold'), 3 + (p.skills.steal || 0))
+      add(q, 'gold', -n)
+      add(p, 'gold', n)
+      train(p, 'steal')
+      this.note(q, p.name + ' stiehlt dir ' + n + ' Gold!', 'bad')
+      this.note(p, n + ' Gold gestohlen. Kopfgeld steigt um 10.')
+      return
+    }
+    if (m.op === 'cast') {
+      this.cast(s, m.spell, m.id)
+      return
+    }
+    if (m.op !== 'act' || !Number.isInteger(m.key)) return
+    let key = m.key
+    const nearest = (arr, range) =>
+      arr
+        .filter((o) => (!m.id || o.id === m.id) && reach(p, o, range) && sight(p, o))
+        .sort((a, b) => dist(p, a) - dist(p, b))[0]
+    const avail = (o) => !(this.spent[o.id] > now)
+    const face = (o) => {
+      p.a = Math.atan2(o.x - p.x, o.z - p.z)
+    }
+    if (key === 0) {
+      const o = nearest(
+        [
+          ...this.db.loot,
+          ...this.db.homes,
+          ...localObjects(p, 8).filter(
+            (o) =>
+              ['portal', 'stall', 'well', 'herb', 'tree', 'rock', 'ruin', 'cache'].includes(o.type) &&
+              avail(o),
+          ),
+          ...this.mobs.filter((o) => o.hp > 0),
+        ],
+        2.45,
+      )
+      if (!o) {
+        if (Math.abs(p.x - river(p.z)) <= 4.9) key = 6
+        else return err('Nichts in Reichweite. Geh näher heran.')
+      } else {
+        face(o)
+        if (o.type === 'portal') {
+          Object.assign(p, o.dest, { hidden: 0 })
+          Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
+          s.send({ reset: true, log: depthAt(p)?.name || 'Zurück an der Oberfläche.', tone: 'sys' })
+          this.event(p, 'recall')
+          return
+        }
+        if (o.type === 'stall') {
+          s.send({ panel: 'market' })
+          return
+        }
+        if (o.type === 'well') {
+          Object.assign(p, max)
+          this.event(p, 'heal')
+          this.note(p, 'Der Mondbrunnen heilt dich.')
+          return
+        }
+        if (o.type === 'house') {
+          if (home === o) s.send({ panel: 'home' })
+          else s.send({ panel: 'market', shop: o.id })
+          return
+        }
+        if (o.type === 'cache') {
+          if (!pay(p, { lockpick: 1 })) return err('Fertige einen Dietrich unter Handwerk an.')
+          const gold = 14 + Math.floor(rank(p, 'locks') * 0.6)
+          add(p, 'gold', gold)
+          add(p, 'rune', 1)
+          train(p, 'locks')
+          this.spent[o.id] = now + 180000
+          this.note(p, 'Truhe geöffnet · ' + gold + ' Gold und eine Reiserune')
+          this.event(p, 'craft')
+          return
+        }
+        if (o.type === 'loot') {
+          for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
+          this.db.loot.splice(this.db.loot.indexOf(o), 1)
+          this.note(
+            p,
+            'Beute · ' +
+              (Object.entries(o.bag)
+                .map(([k, n]) => n + ' ' + names[k])
+                .join(', ') || 'leer'),
+          )
+          return
+        }
+        if (o.type === 'ruin') {
+          if (!pay(p, { ruby: 1 })) return err('Opfere ein Feuerherz aus einem Lindwurm.')
+          add(p, 'gold', 125)
+          add(p, 'armor', 1)
+          this.event(p, 'craft')
+          this.note(p, 'Runensegen · 125 Gold und ein Kettenhemd')
+          return
+        }
+        if (o.type === 'herb') {
+          const qty = 2 + Math.floor(rank(p, 'herb') / 15)
+          add(p, 'herb', qty)
+          train(p, 'herb')
+          this.spent[o.id] = now + 25000
+          this.event(p, 'craft')
+          this.note(p, '+' + qty + ' Sternkraut')
+          return
+        }
+        key = { tree: 4, rock: 5, fox: 7 }[o.type] || 1
+        m.id = o.id
+      }
+    }
+    if (key === 2 || key === 3) {
+      this.cast(s, key === 2 ? 'fire' : 'heal', m.id)
+      return
+    }
+    if (key === 1) {
+      let mode = p.weapon
+      if (weapons[mode].item && !p.bag[weapons[mode].item]) mode = p.weapon = 'blade'
+      const w = weapons[mode]
+      const o = this.enemy(p, m.id, w.range)
+      if (!o) return err('Kein Gegner in Reichweite. Stadtgebiet ist geschützt.')
+      if (p.sp < 5) return err('Zu wenig Ausdauer.')
+      if (mode === 'archery' && !pay(p, { arrow: 1 })) return err('Keine Pfeile im Rucksack.')
+      p.sp -= 5
+      const d =
+        w.d +
+        (mode === 'blade' && p.bag.sword ? 12 : 0) +
+        Math.floor(rank(p, mode) / 5) +
+        Math.floor(rank(p, 'tactics') / 10) +
+        Math.floor((p.stats.str - 25) / 5) +
+        (mode === 'archery' ? 0 : Math.floor(rank(p, 'anatomy') / 12)) +
+        (['blade', 'mace', 'fencing'].includes(mode) ? Math.floor(rank(p, 'smith') / 10) : 0)
+      face(o)
+      train(p, mode)
+      train(p, 'tactics')
+      if (mode !== 'archery') train(p, 'anatomy')
+      this.event(p, mode === 'archery' ? 'arrow' : 'swing', o, o.name ? this.damage(o, d) : d)
+      this.hit(p, o, d)
+      s.next = now + w.delay
+      return
+    }
+    if (key === 8) {
+      if (!pay(p, { potion: 1 })) return err('Keine Heiltränke mehr.')
+      const n = Math.min(max.hp - p.hp, 45 + Math.floor(rank(p, 'alchemy') / 4))
+      p.hp += n
+      this.event(p, 'heal', p, Math.ceil(n))
+      s.next = now + 900
+      return
+    }
+    if (key >= 4 && key <= 6) {
+      const item = ['wood', 'ore', 'fish'][key - 4]
+      if (p.sp < 5) return err('Zu wenig Ausdauer.')
+      if (key === 6) {
+        if (Math.abs(p.x - river(p.z)) > 4.9) return err('Geh ans Ufer des Flusses im Osten.')
+        p.a = p.x < river(p.z) ? 1.57 : -1.57
+      } else {
+        const o = nearest(
+          localObjects(p, 6).filter((o) => o.type === (key === 4 ? 'tree' : 'rock') && avail(o)),
+          2.45,
+        )
+        if (!o)
+          return err(
+            key === 4 ? 'Kein verfügbarer Baum in der Nähe.' : 'Keine verfügbare Eisenader in der Nähe.',
+          )
+        face(o)
+        this.spent[o.id] = now + 20000
+      }
+      const n =
+        ((key === 6 ? 1 : key === 4 ? 4 : 3) + Math.floor((p.skills[item] || 0) / 20)) *
+        this.rules.harvest
+      add(p, item, n)
+      p.sp -= 5
+      train(p, item)
+      const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
+      add(p, reagent, 2)
+      this.event(p, item)
+      this.note(p, '+2 ' + names[reagent])
+      this.note(p, '+' + n + ' ' + names[item] + ' · ' + skills[item] + ' ' + p.skills[item])
+      s.next = now + 850
+      return
+    }
+    if (key === 7) {
+      const o = nearest(
+        this.mobs.filter((o) => o.hp > 0),
+        3.1,
+      )
+      if (!o) return err('Geh näher an ein Tier heran.')
+      if (!species[o.type].tame) return err('Dieses Monster lässt sich nicht zähmen.')
+      if (p.pets.length >= 6) return err('Dein Stall ist voll.')
+      if (o.type !== 'fox' && o.hp > o.max * (0.5 + rank(p, 'tame') * 0.004))
+        return err(
+          'Schwäche das Tier zuerst auf ' + Math.floor(50 + rank(p, 'tame') * 0.4) + ' % Leben.',
+        )
+      const food = o.type === 'wyrm' ? 'ruby' : 'fish'
+      if (!pay(p, { [food]: 1 })) return err('Du brauchst ' + names[food] + '.')
+      p.pets.unshift(o.type)
+      s.pet = null
+      o.hp = 0
+      o.returnAt = now + o.seconds * 1000
+      train(p, 'tame')
+      this.event(p, 'heal', o)
+      this.note(p, label[o.type] + ' gezähmt! Dein Tier folgt dir und hilft im Kampf.')
+    }
+  }
+  enemy(p, id, range) {
+    if (depthAt(p) && safe(p)) return null
+    const choices = this.mobs.filter((o) => o.hp > 0 && o.type !== 'fox')
+    if (id && this.rules.pvp && !safe(p))
+      choices.push(...this.players.filter((q) => q !== p && !safe(q)))
+    return choices
+      .filter((o) => (!id || id === o.id) && reach(p, o, range) && sight(p, o))
+      .sort((a, b) => dist(p, a) - dist(p, b))[0]
+  }
+  cast(s, key, id) {
+    const { p } = s,
+      now = this.now
+    const err = (text) => this.note(p, text, 'bad')
+    if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
+    const spell = spells[key]
+    const foe = spell.power ? this.enemy(p, id, spell.range) : null
+    if (spell.power && !foe) return err('Kein Gegner in Reichweite · ' + spell.range + ' m')
+    if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
+      return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
+    if (key === 'heal' && p.hp >= maxima(p).hp) return err('Du bist bereits vollständig geheilt.')
+    if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
+    if (p.mp < spell.mana) return err('Zu wenig Mana.')
+    if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch mit B.')
+    p.mp -= spell.mana
+    s.next = now + spell.delay
+    const skill = key === 'heal' ? 'heal' : 'magic'
+    const bonus = Math.floor((p.skills[skill] || 0) / 5)
+    train(p, skill)
+    if (foe) {
+      p.a = Math.atan2(foe.x - p.x, foe.z - p.z)
+      const damage =
+        spell.power + bonus + Math.floor(rank(p, 'evaluate') / 10) + Math.floor((p.stats.int - 25) / 6)
+      train(p, 'evaluate')
+      if (key === 'ice') foe.slow = now + 4500
+      this.event(p, key, foe, foe.name ? this.damage(foe, damage, true) : damage)
+      this.hit(p, foe, damage, true)
+    } else if (key === 'heal') {
+      const n = Math.min(maxima(p).hp - p.hp, 28 + bonus)
+      p.hp += n
+      this.event(p, key, p, Math.ceil(n))
+    } else if (key === 'ward') {
+      p.ward = now + 20000 + rank(p, 'spirit') * 180
+      train(p, 'spirit')
+      this.event(p, key)
+    } else if (key === 'recall') {
+      Object.assign(p, { x: 0, z: 0 })
+      Object.assign(s, { dx: 0, dz: 0, goal: null })
+      s.send({ reset: true, log: 'Zurück in Lichtfurt.', tone: 'sys' })
+      this.event(p, key)
+    } else if (key === 'spring') {
+      train(p, 'spirit')
+      const friends = this.players.filter((q) => dist(p, q) <= 7)
+      for (const q of friends) {
+        const n = Math.min(maxima(q).hp - q.hp, 20 + bonus + Math.floor(rank(p, 'spirit') / 5))
+        q.hp += n
+        q.sp = maxima(q).sp
+        this.event(p, key, q, Math.ceil(n))
+      }
+    }
+  }
+  tick(dt, now = Date.now()) {
+    this.now = now
+    this.tickCount++
+    const homes = this.db.homes
+    if (this.tickCount % 20 === 0) {
+      this.db.loot = this.db.loot.filter((b) => b.until > now)
+      for (const id in this.spent) if (this.spent[id] <= now) delete this.spent[id]
+    }
+    for (const s of this.online.values()) {
+      const { p, dx, dz } = s
+      const active = now - s.movingAt < 1600 && (dx || dz)
+      const sprint = active && s.run && p.sp > 1
+      if (weapons[p.weapon].item && !p.bag[weapons[p.weapon].item]) p.weapon = 'blade'
+      if (active) {
+        let step = dt * SPEED * (sprint ? 1.56 : 1) * (p.slow > now ? 0.45 : 1),
+          vx = dx,
+          vz = dz
+        if (s.goal) {
+          const d = dist(s.goal, p)
+          step = Math.min(step, Math.max(0, d - s.goal.stop))
+          if (d > 0) {
+            vx = (s.goal.x - p.x) / d
+            vz = (s.goal.z - p.z) / d
+          }
+        }
+        if (step > 0) {
+          const before = { x: p.x, z: p.z }
+          move(p, vx * step, vz * step, nearby(p, homes))
+          const length = dist(p, before)
+          if (sprint && length > 0) {
+            s.ran = (s.ran || 0) + length
+            if (s.ran >= 24) {
+              s.ran = 0
+              train(p, 'focus')
+            }
+          }
+          if (p.hidden > now) {
+            const last = Math.floor(p.sneak / 2)
+            p.sneak += length
+            if (last !== Math.floor(p.sneak / 2)) train(p, 'stealth')
+            if (sprint || p.sneak >= 4 + rank(p, 'stealth') * 0.23) p.hidden = 0
+          }
+          p.a = Math.atan2(vx, vz)
+        }
+      }
+      const max = maxima(p)
+      p.sp = Math.min(max.sp, p.sp + dt * (sprint ? -12 : 6 + rank(p, 'focus') / 18))
+      p.mp = Math.min(max.mp, p.mp + dt * 2.7)
+      if (!p.lastHit || now - p.lastHit > 8000) p.hp = Math.min(max.hp, p.hp + dt * 1.6)
+      if (p.pets.length) {
+        if (!s.pet || dist(s.pet, p) > 10)
+          s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
+        const pet = s.pet,
+          d = dist(pet, p)
+        if (d > 1.55) {
+          pet.a = Math.atan2(p.x - pet.x, p.z - pet.z)
+          pet.x += (p.x - pet.x) * dt * 4
+          pet.z += (p.z - pet.z) * dt * 4
+        }
+        const enemy = this.mobs.find(
+          (o) => o.hp > 0 && o.target === p.id && dist(o, p) < 3 && sight(o, p),
+        )
+        if (enemy && !(s.petAt > now)) {
+          const damage =
+            { fox: 4, wolf: 9, wyrm: 16 }[pet.type] +
+            Math.floor(rank(p, 'lore') / 8) +
+            (p.fed > now ? 5 : 0)
+          train(p, 'lore')
+          this.event(pet, 'swing', enemy, damage)
+          this.hit(p, enemy, damage)
+          s.petAt = now + 1450
+        }
+      }
+    }
+    const players = this.players
+    for (const m of this.mobs) {
+      if (m.hp <= 0) {
+        if (now >= m.returnAt)
+          Object.assign(m, {
+            ...m.base,
+            hp: m.max,
+            target: null,
+            goal: null,
+            weak: 0,
+            peace: 0,
+            slow: 0,
+            attackAt: 0,
+          })
+        continue
+      }
+      if (!players.some((p) => dist(p, m) < 52)) continue
+      if (m.peace > now) {
+        m.target = null
+        continue
+      }
+      const kind = species[m.type]
+      const visible = players.filter((p) => !(p.hidden > now) && dist(p, m) < 13 && sight(m, p))
+      if (!(m.callAt > now)) {
+        if (
+          visible.length &&
+          !m.target &&
+          (m.type === 'fox' || visible.every((q) => safe(q) || dist(q, m) >= 7.8))
+        )
+          this.cry(m, 'idle')
+        m.callAt = now + 8000 + Math.random() * 8000
+      }
+      let q = visible.find((p) => p.id === m.target && dist(p, m) < 13 && !safe(p))
+      if (!q && m.type !== 'fox') q = visible.find((p) => !safe(p) && dist(p, m) < 7.8)
+      if (q && !m.target) this.cry(m, 'alert')
+      m.target = q?.id
+      if (!q && (!m.goal || now > m.until)) {
+        const a = Math.random() * 6.28,
+          r = Math.random() * 3
+        m.goal = { x: m.base.x + Math.sin(a) * r, z: m.base.z + Math.cos(a) * r }
+        m.until = now + 3000 + Math.random() * 6000
+      }
+      const dest = q || m.goal,
+        d = dist(m, dest)
+      if (d > (q ? kind.range || 1.52 : 0.15)) {
+        m.a = Math.atan2(dest.x - m.x, dest.z - m.z)
+        const step = dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1)
+        const next = { x: m.x + Math.sin(m.a) * step, z: m.z + Math.cos(m.a) * step }
+        if ((m.type === 'fox' || !safe(next)) && clear(next, nearby(next, homes))) {
+          m.x = next.x
+          m.z = next.z
+        } else m.until = 0
+      } else if (q && !(now < m.attackAt)) {
+        m.a = Math.atan2(q.x - m.x, q.z - m.z)
+        this.cry(m, 'attack')
+        if (kind.slow) q.slow = now + kind.slow
+        this.event(m, kind.range ? 'bolt' : 'bite', q, this.damage(q, kind.dmg, kind.magic))
+        this.hurt(q, kind.dmg, m, kind.magic)
+        m.attackAt = now + (kind.delay || 1300)
+      }
+    }
+  }
+  snapshot(s) {
+    const { p } = s
+    const near = (o) => dist(p, o) < 48
+    const entities = []
+    for (const { p: q, pet } of this.online.values()) {
+      if (!near(q)) continue
+      entities.push({
+        id: q.id,
+        x: q.x,
+        z: q.z,
+        a: q.a,
+        type: 'player',
+        name: q.name,
+        color: q.color || 0,
+        ward: q.ward > this.now,
+        hp: q.hp,
+        max: maxima(q).hp,
+        bounty: q.bounty,
+        armor: !!q.bag.armor,
+      })
+      if (pet) entities.push({ ...pet, pet: true })
+    }
+    for (const m of this.mobs)
+      if (m.hp > 0 && near(m)) {
+        const { x, z, type, a, hp, id, max } = m
+        entities.push({ x, z, type, a, hp, id, max })
+      }
+    return {
+      state: true,
+      rules: this.rules,
+      weather: depthAt(p) ? 'cave' : this.weather,
+      now: this.now,
+      me: p,
+      entities,
+      spent: Object.keys(this.spent),
+      online: this.online.size,
+      homes: this.db.homes.map(({ bag, ...h }) => (h.owner === p.id ? { ...h, bag } : h)),
+      offers: this.db.offers,
+      loot: this.db.loot.map(({ bag, ...b }) => b),
+      cool: Math.max(0, s.next - this.now),
+    }
+  }
+}

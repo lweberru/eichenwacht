@@ -1,0 +1,107 @@
+# Eichenwacht
+
+Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
+
+[Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md)
+
+## Gemeinsam entwickeln
+
+[Fork erstellen](https://github.com/lweberru/eisenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eisenwacht/issues)
+
+Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md) erlaubt das gemeinsame Entwickeln, Verändern, kostenlose Weitergeben und Betreiben kostenloser Spielserver. Kommerzielle Angebote wie bezahlter Zugang, Ingame-Verkäufe und Werbeeinnahmen sind ausgeschlossen. Für [Drittbestandteile](THIRD_PARTY.md) gelten die jeweils angegebenen Lizenzen.
+
+## Eine Runde beginnen
+
+Öffne die Adresse deines Spielservers in einem Desktopbrowser mit WebGL 2. Nach dem Wechsel von der alten Version lade die Seite auf dem Mac mit **⌘ Umschalt R** neu.
+
+1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
+2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
+3. Über **Neue Figur** wählst du einen Namen und eine Umhangfarbe. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
+4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Geerntete Vorkommen erscheinen nach 20–25 Sekunden wieder. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
+5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
+
+## Steuerung
+
+| Eingabe | Aktion |
+| --- | --- |
+| WASD, Pfeile, Mausklick oder gedrückte Maustaste | Stufenlos laufen. Mit Umschalt sprinten. Das Mausrad zoomt. |
+| E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
+| Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
+| 1 oder Leertaste | Mit der gewählten Waffe angreifen |
+| 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
+| 4, 5, 6 | Baum fällen, Erz abbauen, am Fluss angeln |
+| 7, 8 | Tier zähmen, Heiltrank trinken |
+| I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
+| H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
+| Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
+| Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+
+## Reisen und Überleben
+
+- **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
+- **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −10 / Z −217. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
+- **Orientierung**. Im Dungeon zeigt **M** den Grundriss, die verschlossenen Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
+- **Tod**. Dein gesamter Rucksack einschließlich Gold bleibt zehn Minuten am Todesort und ist für alle zugänglich. Du erwachst in Lichtfurt. Hauslager, Fertigkeiten, Haustiere und eingestellte Angebote bleiben erhalten. Monsterbeute verschwindet nach drei Minuten.
+- **Wohnsitz und Handel**. Stelle aus acht Holz und zwei Erz einen Bausatz her. Suche außerhalb der Stadt eine Lichtung. Mit **H** errichtest du dein Haus 4,3 Meter nördlich deiner Figur. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
+- **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
+- **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
+
+## Ersten Admin einrichten
+
+Bei einer neuen Welt hat zunächst niemand Verwaltungsrechte. Die erste Registrierung erhält keine Sonderrechte. Der Server erzeugt einen einmaligen Code neben dem Spielstand. Auf dem Server kannst du ihn aus dem Projektordner lesen.
+
+```sh
+cat data/world.json.admin-code
+```
+
+Melde dich mit deinem eigenen Konto an. Öffne in der Figurenwahl **Serververwaltung einrichten**, gib den Code ein und bestätige **Admin aktivieren**. Der Server löscht den Code nach der Einrichtung. Nur dieses erste Konto kann über **Welt verwalten** weitere aktive Konten **zum Admin ernennen** und ihnen die Rolle entziehen. Die erste Adminrolle ist gegen Abberufung und Sperre geschützt. Der Code gehört weder in den Chat noch in ein Downloadpaket.
+
+Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Weltmeldungen senden, Registrierungen und PvP steuern, den Ertrag für Holz, Erz und Fisch ändern, Wetter setzen und eine Sicherung anlegen. Über **O → Figur wechseln** erreichst du die Figurenwahl auch während des Spiels.
+
+### Spawnpunkte bearbeiten
+
+1. Gehe zu **Welt verwalten → Spawnpunkte bearbeiten** und wähle Oberfläche, Aschengruft oder Eisenschlund.
+2. Wähle einen bestehenden Punkt in der Liste oder **Neu**. Setze seine Position per Kartenklick oder gib X und Z ein. Die Dungeonkarte verwendet eigene Koordinaten. Ein Klick in die Karte übernimmt sie automatisch.
+3. Wähle Art, Anzahl von 1 bis 8 und Wartezeit von 5 bis 3600 Sekunden. Speichern ersetzt die zugehörigen Kreaturen sofort. **Löschen** entfernt nach Bestätigung den Punkt und seine Kreaturen. Die Änderungen bleiben nach einem Neustart erhalten.
+4. Für Gegner sind Schutzgebiete gesperrt. Der Server prüft auch Mauern, Wasser, Hindernisse, Portale und die Obergrenze von 1200 Kreaturen. Hat ein anderer Admin denselben Punkt bearbeitet, öffne den Editor erneut, bevor du weiterarbeitest.
+
+## Eigener Server
+
+Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist keine Paketinstallation nötig. Unter Windows startet `Start.cmd` den Server und öffnet den Browser. Unter macOS oder Linux geht das mit `sh Start.command`. Alternativ im Projektordner ausführen und [die lokale Welt](http://127.0.0.1:8080/) öffnen.
+
+```sh
+node server/main.js
+```
+
+Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. Das Terminal bleibt während des Spiels offen. Strg+C speichert und beendet die Welt. Bei niedriger Bildrate kannst du unter **O** die Grafik reduzieren oder die Adresse mit `/?lite` öffnen.
+
+| Umgebungsvariable | Standard | Wirkung |
+| --- | --- | --- |
+| HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
+| PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
+| SAVE_FILE | data/world.json | Eine private Datei pro Welt |
+| PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
+| HARVEST | 1 | Anfangsertrag von 1 bis 5 |
+| TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
+
+Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
+
+```sh
+PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
+```
+
+### Transport und Spielstände
+
+Ein öffentlich erreichbarer HTTP-Zugang ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
+
+Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
+
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Inventar, Fortschritt, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln und Spawnpunkte. Chat, Verbindungen, laufende Kämpfe, aktuelle Positionen der Monster und die Wartezeiten der Ressourcen und Kreaturen werden zurückgesetzt. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+
+### Entwicklung
+
+- `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
+- `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`.
+- Die optionale Neuberechnung der Landschaft über `tools/terrain.mjs` und `tools/outlands.mjs` benötigt Playwright mit Chromium. Alle nötigen Texturen sind im Paket enthalten.
+- Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

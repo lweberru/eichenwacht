@@ -1,0 +1,57 @@
+import { randomUUID } from 'node:crypto'
+import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
+import { species } from '../client/depths.js'
+
+function spawn(point, index) {
+  const base = { ...point, id: point.id + '~' + index }
+  const max = species[point.type].hp
+  return { ...base, base, hp: max, max, a: Math.random() * 6, point: point.id }
+}
+export function populate(game) {
+  game.db.spawns ??= creatures
+    .filter((c) => clear(c, nearby(c, game.db.homes)) && (c.type === 'fox' || !safe(c)))
+    .map((c) => ({ ...c, count: 1, seconds: c.seconds || 35 }))
+  game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
+}
+export function editSpawn(game, m) {
+  const points = game.db.spawns
+  const old = points.find((p) => p.id === m.id)
+  if (m.id !== '' && !old) return 'Spawnpunkt nicht gefunden.'
+  if (!old && m.action === 'removeSpawn') return 'Wähle einen Spawnpunkt.'
+  if (old && m.version !== (old.version || 0))
+    return 'Ein anderer Admin hat diesen Punkt bereits geändert. Bitte neu laden.'
+  if (m.action === 'removeSpawn') {
+    points.splice(points.indexOf(old), 1)
+    game.mobs = game.mobs.filter((o) => o.point !== m.id)
+    return
+  }
+  const { type, x, z, count, seconds } = m
+  if (
+    typeof type !== 'string' ||
+    !Object.hasOwn(species, type) ||
+    !Number.isInteger(count) ||
+    count < 1 ||
+    count > 8 ||
+    !Number.isInteger(seconds) ||
+    seconds < 5 ||
+    seconds > 3600
+  )
+    return 'Art, Anzahl (1–8) und Wartezeit (5–3600 s) prüfen.'
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(z) ||
+    Math.abs(x) > 750 ||
+    Math.abs(z) > 360 ||
+    !clear({ x, z }, nearby({ x, z }, game.db.homes)) ||
+    (type !== 'fox' && safe({ x, z })) ||
+    portals.some((o) => dist(o, { x, z }) < 3.6)
+  )
+    return 'Wähle eine freie Fläche außerhalb von Mauern, Portalen, Wasser und Schutzgebieten.'
+  if (game.mobs.length - (old?.count || 0) + count > 1200) return 'Maximal 1200 Kreaturen pro Welt.'
+  const p = { id: old?.id || randomUUID(), type, x, z, count, seconds, version: (old?.version || 0) + 1 }
+  if (old) points[points.indexOf(old)] = p
+  else points.unshift(p)
+  game.mobs = game.mobs.filter((o) => o.point !== p.id)
+  for (let i = 0; i < count; i++) game.mobs.push(spawn(p, i))
+  m.id = p.id
+}

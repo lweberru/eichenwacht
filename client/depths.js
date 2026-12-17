@@ -1,0 +1,107 @@
+// The two underground maps occupy isolated coordinate ranges. All rectangles are
+// [centre x, centre z, half width, half depth] relative to the map origin.
+export const depths = [
+  {
+    name: 'Aschengruft',
+    x: 500,
+    z: 0,
+    gate: { x: 0, z: 30 },
+    tint: 0xff9c39,
+    hint: 'Südlich von Lichtfurt · Für Einsteiger',
+    rooms: [
+      [0, 24, 7, 6],
+      [0, 14, 2, 6],
+      [0, 5, 8, 7],
+      [-13, 5, 7, 2],
+      [-21, 5, 6, 6],
+      [0, -7, 2, 7],
+      [0, -17, 9, 7],
+      [15, -17, 8, 2],
+      [22, -17, 6, 7],
+      [22, -4, 2, 9],
+      [22, 6, 6, 6],
+    ],
+    chests: [
+      [-24, 4],
+      [25, -21],
+      [24, 9],
+    ],
+    packs: [
+      ['spider', 1, 5],
+      ['skeleton', -21, 4],
+      ['spider', -16, 6],
+      ['wraith', 0, -16],
+      ['skeleton', 20, 7],
+      ['warden', 22, -17],
+    ],
+  },
+  {
+    name: 'Eisenschlund',
+    x: 700,
+    z: 0,
+    gate: { x: -10, z: -217 },
+    tint: 0x68f7ff,
+    hint: 'Südlich von Frostwacht · Für Fortgeschrittene',
+    rooms: [
+      [0, 24, 7, 6],
+      [0, 14, 2, 6],
+      [0, 5, 7, 6],
+      [-14, 5, 9, 2],
+      [-22, 5, 6, 7],
+      [-22, -7, 2, 8],
+      [-22, -19, 7, 7],
+      [-9, -19, 9, 2],
+      [0, -19, 8, 8],
+      [12, -19, 7, 2],
+      [22, -19, 7, 6],
+      [22, -7, 2, 8],
+      [22, 5, 6, 7],
+      [13, 5, 8, 2],
+    ],
+    chests: [
+      [-25, -22],
+      [0, -24],
+      [25, 7],
+    ],
+    packs: [
+      ['bat', 0, 7],
+      ['bat', 4, 4],
+      ['wraith', -19, 4],
+      ['golem', -22, -18],
+      ['spider', 19, 6],
+      ['bat', 22, 1],
+      ['golem', 21, -20],
+      ['warden', 0, -18],
+      ['wraith', -6, -20],
+    ],
+  },
+]
+export function depthAt(p) {
+  if (p.x < 460) return
+  return depths.find((d) => Math.abs(p.x - d.x) < 40 && Math.abs(p.z) < 40)
+}
+export function floorAt(d, x, z, margin = 0) {
+  return d.rooms.some(
+    ([u, v, w, h]) => Math.abs(x - d.x - u) <= w - margin && Math.abs(z - v) <= h - margin,
+  )
+}
+export function sight(a, b) {
+  const d = depthAt(a)
+  if (!d) return !depthAt(b)
+  if (depthAt(b) !== d) return false
+  const n = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) * 5)
+  for (let i = 1; i < n; i++)
+    if (!floorAt(d, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false
+  return true
+}
+export const species = {
+  fox: { name: 'Rotfuchs', hp: 20, dmg: 0, tame: true },
+  wolf: { name: 'Waldwolf', hp: 56, dmg: 10, tame: true },
+  wyrm: { name: 'Lindwurm', hp: 145, dmg: 19, magic: true, tame: true },
+  spider: { name: 'Glutspinne', hp: 34, dmg: 6, speed: 4.2, slow: 850 },
+  skeleton: { name: 'Knochenknecht', hp: 64, dmg: 9, speed: 2.9 },
+  wraith: { name: 'Nebelgeist', hp: 53, dmg: 11, speed: 2.5, magic: true, range: 6 },
+  bat: { name: 'Frostflatterer', hp: 32, dmg: 6, speed: 5.1, magic: true },
+  golem: { name: 'Eisengolem', hp: 126, dmg: 17, speed: 1.9, delay: 1800 },
+  warden: { name: 'Kronenwächter', hp: 212, dmg: 19, speed: 2.8, magic: true, delay: 1600 },
+}

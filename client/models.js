@@ -1,0 +1,944 @@
+import { floorAt, species } from './depths.js'
+import * as T from './vendor/three.module.min.js'
+import { random, river, colors as paletteColors, towns } from './world.js'
+import { road, bank } from './land.js'
+const PI = Math.PI,
+  TAU = PI * 2,
+  sin = Math.sin,
+  cos = Math.cos
+const timber = 0x663925,
+  dark = 0x38212a,
+  oak = 0xa95e31,
+  cut = 0xda934e,
+  iron = 0x374151,
+  stone = 0x858796,
+  pale = 0xd6c6ab,
+  gold = 0xf6b33e,
+  cloth = 0x04888a,
+  linen = 0xffe6af,
+  skin = 0xd88950
+const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
+const primitive = new Map(),
+  templates = new Map()
+const v = new T.Vector3(),
+  rot = new T.Euler(),
+  mx = new T.Matrix4(),
+  color = new T.Color()
+let positions = [],
+  colors = [],
+  rnd = random(512)
+const pick = (a) => a[Math.floor(rnd() * a.length)]
+function shape(key, create, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
+  if (!primitive.has(key)) {
+    const g = create()
+    primitive.set(key, (g.index ? g.toNonIndexed() : g).attributes.position.array)
+  }
+  const pts = primitive.get(key)
+  color.set(c)
+  mx.makeRotationFromEuler(rot.set(rx, ry, rz, 'YXZ'))
+  for (let i = 0; i < pts.length; i += 3) {
+    v.set(pts[i] * w, pts[i + 1] * h, pts[i + 2] * d).applyMatrix4(mx)
+    positions.push(x + v.x, y + v.y, z + v.z)
+    const f = Math.max(0.56, Math.min(1.13, 0.91 + (0.27 * v.y) / h))
+    colors.push(color.r * f, color.g * f, color.b * f)
+  }
+}
+function box(c, x, y, z, w, h, d, rx, ry, rz) {
+  shape('b', () => new T.BoxGeometry(), c, x, y, z, w, h, d, rx, ry, rz)
+}
+function lump(c, x, y, z, w, h = w, d = w, a = 0, detail = 0) {
+  shape('l' + detail, () => new T.IcosahedronGeometry(1, detail), c, x, y, z, w, h, d, 0, a, 0.13)
+}
+function cyl(c, x, y, z, r, h, ratio = 1, n = 10, rx = 0, ry = 0, rz = 0) {
+  shape(
+    'c' + n + '/' + ratio,
+    () => new T.CylinderGeometry(ratio, 1, 1, n),
+    c,
+    x,
+    y,
+    z,
+    r,
+    h,
+    r,
+    rx,
+    ry,
+    rz,
+  )
+}
+function beam(c, x, y, z, X, Y, Z, r) {
+  const dx = X - x,
+    dy = Y - y,
+    dz = Z - z
+  box(
+    c,
+    (x + X) / 2,
+    (y + Y) / 2,
+    (z + Z) / 2,
+    r,
+    Math.hypot(dx, dy, dz),
+    r,
+    Math.atan2(Math.hypot(dx, dz), dy),
+    Math.atan2(dx, dz),
+  )
+}
+function mesh() {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+  g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+  g.computeVertexNormals()
+  positions = []
+  colors = []
+  const m = new T.Mesh(g, mat)
+  m.castShadow = m.receiveShadow = true
+  return m
+}
+function cached(key, draw) {
+  if (!templates.has(key)) {
+    draw()
+    templates.set(key, mesh())
+  }
+  return templates.get(key).clone()
+}
+function barrel(x, z, y = 0) {
+  cyl(oak, x, y + 0.49, z, 0.45, 0.95, 1, 12)
+  for (let i = 0; i < 12; i++) {
+    let a = (i * TAU) / 12
+    box(
+      i % 2 ? 0xa86637 : 0x8e482b,
+      x + 0.43 * sin(a),
+      y + 0.49,
+      z + 0.43 * cos(a),
+      0.22,
+      0.91,
+      0.05,
+      0,
+      a,
+    )
+  }
+  for (let h of [0.12, 0.78, 0.96]) cyl(iron, x, y + h, z, 0.475, 0.071, 1, 12)
+  cyl(cut, x, y + 0.98, z, 0.41, 0.035)
+}
+function crate(x, y, z, s = 0.84) {
+  box(oak, x, y + s / 2, z, s, s, s)
+  for (let a of [-1, 1]) {
+    for (let b of [-1, 1]) {
+      box(cut, x + s * 0.47 * a, y + s * 0.5, z + s * 0.47 * b, 0.09, s, 0.09)
+      box(cut, x, y + s * (0.5 + a * 0.46), z + b * 0.5 * s, s, 0.085, 0.07)
+    }
+    box(cut, x + a * 0.48 * s, y + s, z, 0.08, 0.08, s)
+  }
+  box(cut, x, y + s / 2, z + s * 0.51, s * 1.22, 0.088, 0.05, 0, 0, 0.78)
+}
+function lamp(x, y, z) {
+  box(iron, x, y + 0.31, z, 0.41, 0.1, 0.41)
+  box(iron, x, y - 0.31, z, 0.41, 0.1, 0.41)
+  cyl(0xffcc54, x, y, z, 0.221, 0.58, 1, 6)
+  cyl(iron, x, y + 0.43, z, 0.36, 0.25, 0, 4)
+  for (let d of [-1, 1]) box(dark, x + d * 0.154, y, z + 0.155, 0.037, 0.58, 0.04)
+}
+function building(style) {
+  const roof = [
+    [0x933731, 0xba4b33, 0xcf603a, 0xac3730],
+    [0x2a5161, 0x307578, 0x398a85, 0x285062],
+    [0x42415e, 0x605784, 0x787896, 0x4a506e],
+  ][style]
+  box(stone, 0, 0.42, 0, 6.12, 0.84, 5.25)
+  box(0xe4be85, 0, 2.46, 0, 5.91, 3.54, 5.05)
+  box(0xecc88d, 0, 4.14, 0, 4.16, 4.16, 5.04, 0, 0, PI / 4)
+  for (let j of [-1, 1]) {
+    const z = j * 2.56
+    for (let x of [-2.9, -1.13, 0, 1.13, 2.9]) {
+      let h = 6.9 - Math.abs(x)
+      if (x === 0) box(timber, x, 5.45, z, 0.18, 2.76, 0.18)
+      else box(timber, x, h / 2, z, 0.2, h, 0.21)
+    }
+    for (let y of [0.93, 3.45, 4.22]) box(timber, 0, y, z, 6.1, 0.19, 0.22)
+    for (let x of [-2, 2]) {
+      box(dark, x, 2.27, z, 1.27, 1.57, 0.29)
+      box(0xffb343, x, 2.27, z + j * 0.16, 0.99, 1.26, 0.08)
+      for (let h of [2.26, 2.65]) box(timber, x, h, z + j * 0.21, 1.14, 0.095, 0.07)
+      box(timber, x, 2.27, z + j * 0.21, 0.086, 1.45, 0.07)
+      box(oak, x, 1.55, z + j * 0.23, 1.4, 0.15, 0.39)
+      beam(timber, x - 1, 4.24, z, x, 5.2, z, 0.14)
+    }
+    box(dark, 0, 1.49, z, 2.07, 2.97, 0.23)
+    for (let i = -3; i <= 3; i++)
+      box(i % 2 ? oak : 0x92502a, i * 0.25, 1.38, z + j * 0.14, 0.235, 2.76, 0.14)
+    for (let y of [0.56, 2.12]) box(iron, 0, y, z + j * 0.23, 1.77, 0.14, 0.08)
+    lump(gold, 0.52, 1.28, z + j * 0.33, 0.13)
+    for (let i = 0; i < 3; i++)
+      box(0xb7a998, 0, 0.09 + i * 0.15, z + j * (0.8 - i * 0.3), 2.65 - i * 0.2, 0.2, 0.65)
+    for (let y of [0.68, 2.4, 4]) box(timber, j * 2.989, y, 0, 0.23, 0.23, 5.27)
+    for (let i = -1; i <= 1; i++) box(timber, j * 2.96, 2.32, 1.43 * i, 0.18, 3.4, 0.22)
+    // deep eaves and individual overlapping clay shingles
+    box(roof[0], j * 1.74, 5.34, 0, 5.09, 0.22, 6.5, 0, 0, (-j * PI) / 4)
+    for (let i = 0; i < 11; i++)
+      for (let q = 0; q < 12; q++) {
+        const x = 0.14 + i * 0.319
+        box(
+          pick(roof),
+          j * (x + 0.085),
+          7.25 - x,
+          q * 0.534 - 2.95 + (i % 2) * 0.08,
+          0.56,
+          0.14,
+          0.515,
+          0,
+          0,
+          -j * 0.7,
+        )
+      }
+    for (let t of [-1, 1]) beam(dark, 0, 7.36, t * 3.23, j * 3.68, 3.66, t * 3.23, 0.25)
+    box(dark, j * 3.47, 3.65, 0, 0.21, 0.23, 6.59)
+  }
+  box(timber, 0, 7.34, 0, 0.31, 0.32, 6.69)
+  for (let i = 0; i < 7; i++)
+    box(i % 2 ? 0x938071 : 0xbba998, 1.9, 5.6 + i * 0.39, -0.9, 0.85, 0.375, 0.84)
+  box(iron, 1.9, 8.17, -0.9, 1.02, 0.22, 1.02)
+  box(0x243945, 0, 5.17, 2.69, 1.2, 1.2, 0.19, 0, 0, PI / 4)
+  box(gold, 0, 5.17, 2.83, 0.56, 0.56, 0.16, 0, 0, PI / 4)
+  barrel(-2.72, 3.18)
+  crate(3, 0, 3.07)
+  lamp(1.08, 2.59, 3.1)
+}
+function tree(kind) {
+  const pine = kind >= 6
+  const palette = [
+    [0x33572a, 0x587d2a, 0x7d9d2c, 0xa9bf33, 0xc3cf43],
+    [0x234e34, 0x307343, 0x489336, 0x81b535, 0xa0cc49],
+    [0x99381f, 0xcb531a, 0xf48718, 0xffac20, 0xffd741],
+    [0x733018, 0xa44112, 0xd95619, 0xed7621, 0xffa229],
+  ][[0, 1, 2, 1, 0, 3][kind] || 0]
+  cyl(0x674029, 0, 1.56, 0, 0.49, 3.18, 0.54, 8)
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.047
+    beam(0x553320, 0.16 * sin(a), 1, 0.16 * cos(a), 0.76 * sin(a), 0.02, 0.76 * cos(a), 0.25)
+  }
+  if (pine) {
+    for (let j = 0; j < 4; j++) {
+      const y = 2.3 + j * 1.12,
+        r = 1.99 - j * 0.31
+      cyl([0x154135, 0x1e6046, 0x277950, 0x42945a][j], 0, y, 0, r, 2.94, 0, 9, 0, j)
+      for (let i = 0; i < 9; i++) {
+        const a = i * 0.698 + j
+        cyl(
+          j > 1 ? 0x347e50 : 0x245d44,
+          sin(a) * r * 0.69,
+          y - 0.68,
+          r * 0.69 * cos(a),
+          r * 0.41,
+          1.94,
+          0,
+          5,
+          -0.44,
+          a,
+        )
+      }
+    }
+    return
+  }
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4,
+      r = i < 6 ? 1.38 : i < 10 ? 0.91 : 0
+    const x = sin(a) * r,
+      z = cos(a) * r,
+      y = 3.12 + (i < 6 ? 0 : i < 10 ? 1.11 : 2.08) + rnd() * 0.45
+    beam(timber, 0, 1.43, 0, x, y, z, 0.27)
+    lump(palette[i < 6 ? 1 : 2], x, y, z, 1.45, 1.28, 1.41, a, 1)
+    for (let j = 0; j < 9; j++) {
+      const b = j * 0.7,
+        h = rnd()
+      lump(
+        palette[Math.min(4, Math.floor(h * 2) + (i < 6 ? 1 : 2) + (j % 2))],
+        x + sin(b) * 0.98,
+        y + h * 1.33 - 0.3,
+        z + cos(b) * 0.95,
+        0.58 + rnd() * 0.29,
+        0.61,
+        0.72,
+        b,
+      )
+    }
+  }
+}
+function well() {
+  for (const [r, h, y, c] of [
+    [2.24, 0.19, 0.1, stone],
+    [2, 0.45, 0.37, 0x596071],
+    [1.84, 0.12, 0.58, 0x1bbac1],
+    [0.77, 0.29, 0.72, stone],
+    [0.56, 1.11, 1.23, 0x465573],
+    [0.79, 0.16, 1.79, gold],
+    [0.9, 0.19, 1.93, stone],
+  ])
+    cyl(c, 0, y, 0, r, h, 1, 16)
+  for (let i = 0; i < 16; i++) {
+    const a = (i * TAU) / 16,
+      x = sin(a),
+      z = cos(a)
+    box(i % 2 ? 0xb5b7ba : 0xd9cdb7, x * 1.91, 0.65, z * 1.91, 0.728, 0.31, 0.43, 0, a)
+    box(i % 2 ? stone : 0x777d86, x * 1.88, 0.355, z * 1.88, 0.708, 0.32, 0.38, 0, a)
+    if (i % 4 === 0) {
+      cyl(stone, x * 1.9, 0.94, z * 1.9, 0.23, 0.39, 1, 6)
+      cyl(gold, x * 1.9, 1.17, z * 1.9, 0.28, 0.13, 1, 6)
+      lump(0x42ebed, x * 1.9, 1.37, z * 1.9, 0.17, 0.27, 0.17)
+    }
+    if (i % 2 === 0) {
+      box(gold, x * 0.55, 1.32, z * 0.55, 0.107, 0.82, 0.1, 0, a)
+      for (let j = 0; j < 9; j++) {
+        let t = j / 9
+        lump(
+          0x77edfc,
+          x * (0.78 + t * 0.59),
+          1.85 - t * t * 1.34,
+          z * (0.78 + t * 0.59),
+          0.075,
+          0.1 + t * 0.13,
+          0.09,
+        )
+      }
+    }
+  }
+}
+function stall() {
+  box(timber, 0, 0.56, 0, 4.3, 1.1, 2.11)
+  for (let i = -5; i <= 5; i++) box(i % 2 ? oak : cut, i * 0.39, 0.56, 1.06, 0.37, 0.98, 0.12)
+  box(cut, 0, 1.13, 0, 4.5, 0.15, 2.36)
+  for (let i of [-1, 1]) for (let j of [-1, 1]) box(timber, i * 2, 1.54, j, 0.16, 3.07, 0.16)
+  for (let i = -5; i <= 5; i++) {
+    let x = i * 0.435,
+      c = i % 2 ? 0x00898c : linen
+    for (let j of [-1, 1]) box(c, x, 3.11, j * 0.79, 0.435, 0.115, 1.89, j * 0.55)
+    box(c, x, 2.44, 1.61, 0.43, 0.42, 0.09)
+    cyl(c, x, 2.17, 1.61, 0.223, 0.25, 0, 4, PI, 0)
+  }
+  box(timber, 0, 3.68, 0, 5.09, 0.16, 0.17)
+  for (let i = -1; i <= 1; i++) {
+    box(timber, i * 1.19, 1.31, 0.64, 1.16, 0.19, 0.94)
+    for (let j = 0; j < 15; j++)
+      lump(
+        [0xdf3420, 0x8fb729, 0xffa912][i + 1],
+        i * 1.19 + (rnd() - 0.5) * 0.81,
+        1.53 + rnd() * 0.16,
+        0.66 + (rnd() - 0.5) * 0.64,
+        0.18,
+      )
+  }
+  barrel(2.56, 0.57)
+  crate(-2.62, 0, 0.6)
+  crate(-2.69, 0.84, 0.59, 0.65)
+  barrel(2.53, -0.42)
+}
+function flowers(x, z, c, n) {
+  for (let i = 0; i < n; i++) {
+    let a = rnd() * TAU,
+      r = rnd() * 0.49
+    const h = 0.22 + rnd() * 0.4,
+      X = x + sin(a) * r,
+      Z = z + cos(a) * r
+    beam(0x366625, X, 0, Z, X + 0.06, h, Z, 0.035)
+    lump(c, X + 0.06, h, Z, 0.108, 0.103, 0.106)
+  }
+}
+export function model(o) {
+  let t = o.type,
+    kind = t === 'tree' ? (o.z < -22 || o.x < -24 ? 6 : (+o.id.slice(1) || 0) % 6) : o.style || 0
+  let m = cached(t + kind + '-' + (o.decor || 0), () => {
+    switch (t) {
+      case 'tree':
+        tree(kind)
+        break
+      case 'inn':
+      case 'house':
+        building(kind)
+        if (o.decor === 1) {
+          for (let j of [-1, 1]) {
+            box(oak, j * 2.02, 0.58, 3.39, 1.12, 0.75, 0.48)
+            flowers(j * 2.02, 3.39, 0xff8822, 18)
+          }
+        }
+        if (o.decor === 2) {
+          for (let j of [-1, 1]) {
+            box(timber, j * 1.72, 0.71, 3.18, 0.16, 1.39, 0.16)
+            lamp(j * 1.72, 1.77, 3.18)
+          }
+          box(oak, 2.1, 0.42, 3.91, 1.95, 0.16, 0.51)
+          for (let x of [1.32, 2.87]) box(timber, x, 0.2, 3.91, 0.16, 0.38, 0.42)
+        }
+        break
+      case 'well':
+        well()
+        break
+      case 'stall':
+        stall()
+        break
+      case 'lamp':
+        cyl(timber, 0, 1.78, 0, 0.111, 3.6, 0.89, 8)
+        cyl(iron, 0, 0.41, 0, 0.21, 0.82, 0.7, 8)
+        for (let y of [0.78, 2.72, 3.44]) cyl(gold, 0, y, 0, 0.145, 0.09)
+        box(timber, 0, 3.25, 0, 1.85, 0.13, 0.14)
+        beam(timber, 0, 2.6, 0, 0.7, 3.25, 0, 0.088)
+        lamp(0.72, 2.69, 0)
+        cyl(gold, 0, 3.83, 0, 0.18, 0.5, 0, 5)
+        box(0x087482, -0.48, 2.42, 0, 0.77, 1.51, 0.045)
+        box(gold, -0.48, 2.48, 0.04, 0.41, 0.41, 0.045, 0, 0, PI / 4)
+        box(0x076677, -0.48, 2.48, 0.08, 0.23, 0.23, 0.035, 0, 0, PI / 4)
+        for (let h of [1.73, 3.11]) box(gold, -0.48, h, 0.02, 0.78, 0.065, 0.067)
+        break
+      case 'fence':
+        for (let i of [-1, 0, 1]) {
+          box(timber, i * 1.11, 0.58, 0, 0.17, 1.16, 0.18)
+          box(cut, i * 1.11, 1.18, 0, 0.22, 0.11, 0.21)
+        }
+        for (let h of [0.41, 0.86]) box(oak, 0, h, 0.055, 2.67, 0.135, 0.13, 0, 0, 0.04)
+        flowers(-0.8, 0.29, 0xffbd2d, 11)
+        flowers(0.33, 0.18, 0xfff3cf, 9)
+        break
+      case 'rock':
+        for (let i = 0; i < 8; i++)
+          lump(
+            pick([stone, 0x576473, 0x394252]),
+            rnd() * 1.27 - 0.65,
+            rnd() * 0.31,
+            rnd() * 1.02 - 0.51,
+            0.49 + rnd() * 0.49,
+            0.41 + rnd() * 0.79,
+            0.54,
+            rnd() * 6,
+          )
+        for (let i = -1; i <= 1; i++)
+          cyl(0xa6c0d0, i * 0.32, 0.98, 0.39, 0.2, 0.73, 0, 5, 0.3, 0.2, -i * 0.45)
+        break
+      case 'herb':
+        for (let i = 0; i < 9; i++)
+          cyl(0x488139, 0.2 * sin(i * 2), 0.23, 0.2 * cos(i * 2), 0.13, 0.65, 0, 5, 0.71, i * 2)
+        flowers(0, 0, 0xe279ff, 14)
+        break
+      case 'portal': {
+        const tint = kind ? 0x58f4fa : 0xffa031
+        box(0x211c36, 0, 1.2, 0, 2.4, 2.5, 0.65)
+        for (let i = 0; i < 5; i++) box(0x615268, 0, 0.08 + i * 0.13, 1.3 - i * 0.26, 2.4, 0.15, 0.38)
+        for (const j of [-1, 1]) {
+          for (let i = 0; i < 5; i++)
+            box(i % 2 ? 0x736578 : 0x5c5364, j * 1.2, i * 0.47 + 0.23, 0, 0.62, 0.45, 1)
+          box(tint, j * 0.87, 1.36, 0.41, 0.078, 2, 0.1)
+          lump(tint, j * 1.19, 1.66, 0.61, 0.14, 0.35, 0.14)
+        }
+        for (let i = -5; i <= 5; i++) {
+          const a = i * 0.305
+          box(0x847285, sin(a) * 1.2, 2.16 + cos(a) * 1.2, 0, 0.4, 0.6, 1, 0, 0, -a)
+        }
+        box(tint, 0, 2.27, 0.46, 0.39, 0.39, 0.17, 0, 0, 0.785)
+        break
+      }
+      case 'ruin':
+        for (let i = -1; i <= 1; i++) {
+          box(0x48435a, i * 1.21, 1.7, 0, 1.1, 4.1 - Math.abs(i), 1.4, 0, 0, -i * 0.13)
+          box(0xf1662a, i * 1.25, 2, 0.75, 0.49, 0.49, 0.12, 0, 0, 0.78)
+        }
+        break
+      case 'cache':
+      case 'loot':
+        crate(-0.05, 0, 0, 0.87)
+        box(gold, 0, 0.55, 0.49, 0.32, 0.29, 0.15)
+        break
+    }
+  })
+  m.position.set(o.x, 0, o.z)
+  m.rotation.y = o.a || 0
+  m.scale.setScalar(o.s || 1)
+  return m
+}
+export function crystal() {
+  return cached('crystal', () => {
+    cyl(0x15ddff, 0, -0.55, 0, 0.001, 1.1, 600, 6)
+    cyl(0x8cffff, 0, 0.44, 0, 0.6, 0.88, 0, 6)
+    for (let i = 0; i < 6; i++)
+      beam(0xffffca, 0, -1.1, 0, sin((i * PI) / 3) * 0.6, 0, cos((i * PI) / 3) * 0.6, 0.035)
+  })
+}
+export function bridgeModel(z) {
+  const x = river(z)
+  for (let i = -11; i <= 11; i++) {
+    const y = 0.038 + 0.13 * cos(i * 0.138)
+    box(i % 2 ? oak : 0xbc7740, i * 0.455, y, 0, 0.435, 0.115, 3.54, 0, 0, -i * 0.005)
+    for (let j of [-1, 1]) {
+      if ((i + 10) % 4 === 0) {
+        cyl(timber, i * 0.455, 0.38, j * 1.73, 0.14, 1.42, 1, 7)
+        cyl(cut, i * 0.455, 1.12, j * 1.73, 0.17, 0.1)
+      }
+      box(timber, 0, 0.9, j * 1.73, 10, 0.143, 0.16)
+    }
+  }
+  let m = mesh()
+  m.position.set(x, 0, z)
+  return m
+}
+export function meadow(X, Z, lite = false) {
+  rnd = random(2702 + X * 911 + Z * 247)
+  for (let i = 0; i < (lite ? 185 : 570); i++) {
+    let x = X + rnd() * 12,
+      z = Z + rnd() * 12,
+      d = road(x, z),
+      b = bank(x, z)
+    if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
+    if (b < -0.46 || (d < -0.5 && rnd() < 0.91)) continue
+    if (b < 0.41) {
+      if (i % 3 === 0)
+        lump(
+          pick([stone, 0x535756, 0xafaa8d]),
+          x,
+          0.07,
+          z,
+          0.22 + rnd() * 0.41,
+          0.16 + rnd() * 0.33,
+          0.3,
+          rnd(),
+        )
+      else if (i % 4 === 0)
+        for (let k = 0; k < 6; k++)
+          cyl(
+            0x739547,
+            x + rnd() * 0.3,
+            0.43,
+            z + rnd() * 0.3,
+            0.044,
+            0.7 + rnd() * 0.8,
+            0.5,
+            4,
+            rnd() * 0.32,
+            k,
+          )
+      continue
+    }
+    if (d < 0.4) {
+      if (rnd() < 0.42)
+        lump(pick([0x96836a, 0xd7b684]), x, 0.018, z, 0.05 + rnd() * 0.12, 0.063, 0.12, rnd())
+      continue
+    }
+    if (i % 21 === 0) {
+      const c = pick([0xffcc28, 0xfffcde, 0xfffcde, 0xf59218, 0xc3a3ff, 0xed4933])
+      for (let l = 0; l < 8; l++)
+        lump(c, x + rnd() * 0.67, 0.15 + rnd() * 0.15, z + rnd() * 0.67, 0.069, 0.081, 0.071)
+    }
+    if (i % 28 === 0 && d > 1.3) {
+      for (let j = 0; j < 7; j++)
+        lump(
+          pick([0x427133, 0x609334, 0x609234, 0x8db538]),
+          x + rnd() * 0.68,
+          0.2 + rnd() * 0.18,
+          z + rnd() * 0.58,
+          0.38,
+          rnd() * 0.46 + 0.23,
+          0.37,
+          rnd(),
+        )
+    }
+    const h = 0.085 + rnd() * 0.27
+    for (let l = 0; l < 5; l++) {
+      const a = rnd() * TAU,
+        X1 = x + rnd() * 0.32,
+        Z1 = z + rnd() * 0.28
+      positions.push(
+        X1 - 0.037,
+        0,
+        Z1,
+        X1 + 0.047,
+        0,
+        Z1 + 0.03,
+        X1 + h * 0.67 * sin(a),
+        h * (0.56 + rnd()),
+        Z1 + h * 0.47 * cos(a),
+      )
+      colors.push(0.08, 0.16, 0.012, 0.09, 0.19, 0.021, 0.39 + rnd() * 0.18, 0.58, 0.069)
+    }
+  }
+  let m = mesh()
+  m.castShadow = false
+  return m
+}
+function part(parent, x, y, z, key, draw) {
+  const g = cached(key, draw)
+  parent.add(g)
+  g.position.set(x, y, z)
+  return g
+}
+export function hero(variant = 'hero', tint = 0) {
+  const root = new T.Group(),
+    body = new T.Group()
+  root.add(body)
+  const npc = variant === 'npc',
+    accent = npc ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
+  const steel = variant === 'armor' ? 0xe6e7f2 : 0x8eacc3
+  const coat = npc ? 0xe1b354 : variant === 'armor' ? 0x687889 : 0x40343a
+  const parts = []
+  part(body, 0, 0, 0, variant + tint + 'torso', () => {
+    // fitted tunic, belts, cloak, scarf
+    cyl(coat, 0, 1.23, 0, 0.318, 0.73, 1.22, 8)
+    cyl(accent, 0, 0.846, 0, 0.428, 0.33, 0.79, 9)
+    cyl(0x482525, 0, 1.061, 0, 0.393, 0.148, 0.98, 9)
+    box(gold, 0, 1.063, 0.385, 0.227, 0.157, 0.046)
+    box(0x773f22, 0, 1.36, 0.33, 0.117, 0.752, 0.083, 0, 0, -0.81)
+    box(gold, 0.166, 1.479, 0.38, 0.15, 0.15, 0.06, 0, 0, 0.8)
+    for (let j = -2; j <= 2; j++) {
+      box(
+        j % 2 ? accent : npc ? 0x911d22 : accent,
+        j * 0.161,
+        1.09,
+        -0.387,
+        0.224,
+        1.18,
+        0.117,
+        0.263,
+        0,
+        j * 0.127,
+      )
+      box(gold, j * 0.224, 0.54, -0.543, 0.244, 0.045, 0.122, 0.263)
+    }
+    cyl(accent, 0, 1.613, 0, 0.416, 0.22, 0.93)
+    cyl(accent, 0, 1.746, 0, 0.37, 0.11, 1.14)
+    lump(gold, -0.23, 1.636, 0.331, 0.077)
+  })
+  const head = part(body, 0, 1.995, 0.025, variant + 'head', () => {
+    lump(skin, 0, 0, 0, 0.338, 0.382, 0.317, 0, 1)
+    for (let j of [-1, 1]) {
+      lump(skin, j * 0.303, 0, 0, 0.082, 0.141, 0.07)
+      box(0x251c24, j * 0.125, 0.004, 0.292, 0.058, 0.079, 0.04)
+      box(0x542a20, j * 0.128, 0.083, 0.281, 0.123, 0.039, 0.037, 0, 0, j * 0.15)
+    }
+    lump(skin, 0, -0.061, 0.3, 0.069, 0.073, 0.064)
+    const hair = npc ? 0x732f1d : 0x522611
+    lump(hair, 0, 0.211, -0.074, 0.391, 0.286, 0.404, 0.2, 1)
+    for (let i = -2; i <= 2; i++)
+      lump(
+        i % 2 ? hair : 0x773b1c,
+        0.126 * i,
+        0.263 - 0.023 * Math.abs(i),
+        0.106,
+        0.151,
+        0.172,
+        0.252,
+        i * 0.21,
+      )
+    for (let j of [-1, 1]) lump(hair, 0.263 * j, 0.086, -0.073, 0.115, 0.237, 0.256)
+    if (npc) lump(hair, 0, 0.24, -0.36, 0.24)
+    else lump(0x673320, 0, -0.228, 0.114, 0.237, 0.13, 0.177)
+  })
+  for (let j of [-1, 1]) {
+    parts.push(
+      part(body, 0.194 * j, 0.88, 0, 'leg', () => {
+        cyl(0x303040, 0, -0.205, 0, 0.157, 0.422, 1.05, 7)
+        cyl(0x562b23, 0, -0.571, 0, 0.154, 0.431, 0.95, 7)
+        cyl(0x985732, 0, -0.42, 0, 0.178, 0.105, 1, 7)
+        box(0x38212a, 0, -0.784, 0.067, 0.276, 0.224, 0.438)
+        box(0x9d6943, 0, -0.677, 0.078, 0.254, 0.067, 0.272)
+      }),
+    )
+    parts.push(
+      part(body, 0.414 * j, 1.52, 0, variant + 'arm' + j, () => {
+        cyl(coat, 0, -0.259, 0, 0.121, 0.46, 1.21, 7)
+        lump(npc ? linen : steel, 0, 0, 0, 0.24, 0.221, 0.246)
+        cyl(gold, 0, -0.097, 0, 0.222, 0.058, 1, 8)
+        cyl(timber, 0, -0.499, 0.031, 0.127, 0.272, 1.15, 7, -0.31)
+        cyl(gold, 0, -0.591, 0.063, 0.141, 0.071, 1, 8, -0.31)
+        lump(skin, 0, -0.68, 0.083, 0.131, 0.148, 0.143)
+        if (!npc && j < 0) {
+          box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
+          box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
+          box(0xd6e6f4, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
+          box(0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
+          cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
+          lump(gold, 0, -0.696, -0.123, 0.096)
+        }
+      }),
+    )
+  }
+  root.animate = (t, k, hit) => {
+    body.position.y = 0.019 * sin(t * 2.7) + 0.073 * Math.abs(k)
+    head.rotation.y = 0.087 * sin(t * 1.6)
+    for (let i = 0; i < 4; i++) {
+      let arm = i % 2,
+        side = i < 2 ? -1 : 1
+      let a = side * k * (arm ? -0.55 : 0.74)
+      if (arm) {
+        a -= 0.14
+        a -= side < 0 ? hit * 1.36 : 0
+        parts[i].rotation.z = side * (0.139 + Math.abs(k) * 0.073 + hit * 0.33)
+      }
+      parts[i].rotation.x = a
+    }
+  }
+  return root
+}
+export function animal(type) {
+  if (!species[type].tame) return monster(type)
+  const fox = type === 'fox',
+    dragon = type === 'wyrm',
+    root = new T.Group()
+  const fur = fox ? 0xe76518 : dragon ? 0x9e3432 : 0x515669,
+    light = fox ? 0xffead5 : dragon ? 0xe59547 : 0xbac1c2
+  const b = part(root, 0, 0.57, 0, type + 'body', () => {
+    lump(fur, 0, 0, 0, 0.319, 0.366, 0.647)
+    lump(light, 0, 0.061, 0.406, 0.307, 0.392, 0.324)
+    lump(fur, 0, 0.37, 0.509, 0.369, 0.329, 0.396)
+    lump(light, 0, 0.254, 0.763, 0.238, 0.16, 0.267)
+    lump(0x25212b, 0, 0.316, 0.981, 0.099, 0.085, 0.089)
+    for (let j of [-1, 1]) {
+      cyl(fur, j * 0.211, 0.682, 0.489, 0.177, 0.419, 0, 4, -0.17, 0, -j * 0.21)
+      lump(dragon ? gold : 0x151723, j * 0.158, 0.436, 0.816, 0.05)
+      if (dragon) {
+        box(0x83202a, j * 0.603, 0.41, -0.112, 1.32, 0.081, 0.824, 0.34, 0.2 * j, j * 0.686)
+        beam(gold, 0, 0.19, 0.271, j * 1.23, 0.914, 0.127, 0.072)
+      }
+    }
+  })
+  const tail = part(b, 0, 0.119, -0.4, type + 'tail', () => {
+    lump(fur, 0, 0.106, -0.378, 0.188, 0.225, 0.477)
+    lump(light, 0, 0.21, -0.701, 0.147, 0.152, 0.246)
+  })
+  let legs = []
+  for (let j of [-1, 1])
+    for (let i of [-1, 1])
+      legs.push(
+        part(b, j * 0.156, -0.108, i * 0.325, 'paw', () => {
+          cyl(0x35252a, 0, -0.207, 0, 0.072, 0.448, 1.41, 6)
+          lump(dark, 0, -0.4, 0.046, 0.09, 0.096, 0.134)
+        }),
+      )
+  root.scale.setScalar(fox ? 0.96 : dragon ? 1.54 : 1.26)
+  root.animate = (t, k, hit) => {
+    tail.rotation.y = sin(t * 3) * 0.47
+    b.position.y = 0.57 + 0.057 * Math.abs(k) + hit * 0.16
+    b.rotation.x = hit * 0.25
+    legs.forEach((g, i) => (g.rotation.x = k * (i === 0 || i === 3 ? 0.62 : -0.62)))
+  }
+  return root
+}
+
+// A single static mesh per dungeon. Floor seams, masonry and light fixtures
+// follow exactly the same rectangles as server collision and the map.
+export function vault(d, glow) {
+  const m = cached('vault' + d.x, () => {
+    const underground = (x, z) => floorAt(d, d.x + x, z)
+    const ice = d.x === 700
+    const dice = random(d.x)
+    const palette = ice
+      ? [0x63809c, 0x59748e, 0x678794, 0x536d80]
+      : [0x72667b, 0x857586, 0x7d7386, 0x847980]
+    const accent = ice ? 0x62eeff : 0xffae41
+    for (let x = -30; x < 30; x++)
+      for (let z = -30; z < 30; z++) {
+        const u = x + 0.5,
+          v = z + 0.5
+        if (!underground(u, v)) continue
+        box(palette[Math.floor(dice() * 4)], u, -0.118, v, 0.978, 0.22, 0.978)
+        if (dice() < 0.08)
+          for (let i = 0; i < 5; i++)
+            lump(0x44354a, u + dice() - 0.5, 0.015, v + dice() - 0.5, 0.06 + dice() * 0.06, 0.047, 0.09)
+        for (const [a, b] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          if (underground(u + a, v + b)) continue
+          const px = u + a * 0.84,
+            pz = v + b * 0.84
+          const high = b === -1 ? 5 : b === 1 ? 1 : 3
+          for (let i = 0; i < high; i++) {
+            box(
+              i % 2 ? 0x4c485d : 0x393951,
+              px,
+              0.23 + i * 0.47,
+              pz,
+              a ? 0.69 : 0.985,
+              0.46,
+              b ? 0.69 : 0.985,
+            )
+          }
+          const y = 0.47 * high
+          box(ice ? 0x69849b : 0x8e7c84, px, y, pz, a ? 0.82 : 1, 0.16, b ? 0.82 : 1)
+          if (b === -1 && x % 7 === 0 && (x + z) % 5 !== 0) {
+            box(ice ? 0x075788 : 0x9c2937, px, 1.53, pz + 0.39, 0.85, 1.71, 0.074)
+            box(gold, px, 2.38, pz + 0.4, 1.19, 0.09, 0.19)
+            box(accent, px, 1.57, pz + 0.45, 0.39, 0.39, 0.043, 0, 0, 0.785)
+            box(iron, px, 1.57, pz + 0.49, 0.18, 0.18, 0.035, 0, 0, 0.785)
+          }
+          if ((x + z) % 5 === 0) {
+            box(0x474059, px, y * 0.5, pz, 0.97, y + 0.5, 0.97)
+            box(0xa89277, px, y + 0.28, pz, 1.08, 0.14, 1.08)
+            if (b !== 1) {
+              glow(d.tint, 3.8, px + d.x, y + 1.07, pz + 0.45)
+              glow(ice ? 0xccffff : 0xffe6a3, 1.15, px + d.x, y + 1.05, pz + 0.41)
+              cyl(iron, px, y + 0.52, pz, 0.23, 0.4, 1.55)
+              lump(accent, px, y + 0.94, pz, 0.29, 0.45, 0.28)
+              cyl(ice ? 0xc0fbff : 0xffea86, px, y + 1.07, pz, 0.19, 0.8, 0, 6)
+            }
+          }
+        }
+      }
+    for (const [u, v, w, h] of d.rooms) {
+      if (w < 5 || h < 5) continue
+      const r = Math.min(w, h) * 0.61
+      for (const rad of [r, r - 0.21]) {
+        for (let i = 0; i < 24; i++) {
+          const a = (i * TAU) / 24
+          box(
+            ice ? 0x99ccce : 0xbc976f,
+            u + sin(a) * rad,
+            0.005,
+            v + cos(a) * rad,
+            rad * 0.264,
+            0.018,
+            0.062,
+            0,
+            a,
+          )
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        let a = (i * TAU) / 8
+        box(
+          accent,
+          u + sin(a) * (r - 0.58),
+          0.014,
+          v + cos(a) * (r - 0.58),
+          0.26,
+          0.022,
+          0.26,
+          0,
+          a + 0.785,
+        )
+      }
+      for (let j of [-1, 1])
+        for (let i of [-1, 1]) {
+          const x = u + (w - 0.4) * j,
+            z = v + (h - 0.4) * i
+          for (let n = 0; n < 4; n++) {
+            const h = 0.55 + dice() * 1.25
+            cyl(
+              n % 2 ? accent : ice ? 0x599ddd : 0xce5133,
+              x + dice() * 0.52 - 0.26,
+              0.43 * h,
+              z + dice() * 0.52 - 0.26,
+              0.23,
+              h,
+              0,
+              5,
+              0.24,
+              dice() * 6,
+            )
+          }
+        }
+    }
+  })
+  m.position.x = d.x
+  return m
+}
+
+function monster(type) {
+  const root = new T.Group(),
+    spider = type === 'spider',
+    wing = type === 'bat',
+    ghost = type === 'wraith'
+  const golem = type === 'golem',
+    king = type === 'warden'
+  const limbs = []
+  const rock = golem ? 0x687d94 : king ? 0x514561 : 0xddd2b0
+  const accent = king ? 0xffbe38 : spider ? 0xff5221 : 0x5ffbff
+  const height = spider ? 0.53 : wing ? 1.32 : ghost ? 1.41 : 1.04
+  const b = part(root, 0, height, 0, 'body-' + type, () => {
+    if (spider || wing) {
+      lump(wing ? 0x505491 : 0x572636, 0, 0, -0.16, 0.41, 0.42, 0.55)
+      lump(0x201e3e, 0, 0, 0.39, 0.33, 0.31, 0.32)
+      for (const j of [-1, 1]) {
+        if (wing) cyl(0x9684ca, j * 0.22, 0.31, 0.37, 0.14, 0.52, 0, 5, 0, 0, -j * 0.3)
+        else for (let i = 0; i < 3; i++) box(accent, 0, 0.39, -0.44 + i * 0.24, 0.22, 0.06, 0.12)
+        cyl(pale, j * 0.13, -0.19, 0.61, 0.09, 0.31, 0, 5, PI)
+        lump(accent, j * 0.15, 0.06, 0.65, 0.083)
+      }
+    } else if (ghost) {
+      cyl(0x4e4590, 0, -0.32, 0, 0.67, 1.2, 0.52, 8)
+      lump(0x6657b2, 0, 0.46, 0, 0.48, 0.56, 0.47)
+      lump(0x15213f, 0, 0.43, 0.27, 0.39, 0.39, 0.3)
+      for (let j of [-1, 1]) {
+        lump(accent, j * 0.14, 0.45, 0.54, 0.07)
+        beam(0xab92ff, j * 0.3, 0, 0, j * 0.63, -0.31, 0.48, 0.15)
+        lump(accent, j * 0.66, -0.3, 0.54, 0.14)
+      }
+      for (let i = 0; i < 8; i++)
+        cyl(0x8c7add, 0.48 * sin(i * 0.785), -1, 0.48 * cos(i * 0.785), 0.18, 0.54, 0, 5, PI)
+    } else {
+      if (golem || king) {
+        box(rock, 0, 0.1, 0, 1.03, 0.96, 0.6)
+        for (let i = -1; i <= 1; i++) box(iron, 0, i * 0.22, 0.33, 0.88, 0.18, 0.16)
+        box(accent, 0, 0.21, 0.45, 0.3, 0.3, 0.18, 0, 0, 0.785)
+        if (king) {
+          box(0x932039, 0, -0.31, -0.42, 1.18, 1.39, 0.14, 0.15)
+          for (let i = -2; i <= 2; i++) cyl(gold, i * 0.157, 1.18, 0.14, 0.115, 0.39, 0, 5)
+        }
+      } else {
+        cyl(pale, 0, 0, 0, 0.09, 0.95)
+        for (let i = 0; i < 4; i++) box(rock, 0, i * 0.14 - 0.08, 0.06, 0.66 - i * 0.025, 0.077, 0.3)
+      }
+      box(rock, 0, 0.78, 0, 0.58, 0.52, 0.52)
+      box(king ? gold : iron, 0, 0.8, 0.273, 0.51, 0.15, 0.046)
+      box(rock, 0, 0.53, 0.17, 0.35, 0.17, 0.31)
+      for (let j of [-1, 1]) {
+        box(accent, j * 0.14, 0.81, 0.3, 0.105, 0.069, 0.056)
+        box(king ? gold : rock, j * 0.54, 0.35, 0, golem ? 0.46 : 0.26, 0.27, 0.48)
+      }
+    }
+  })
+  for (let j of [-1, 1]) {
+    if (ghost) continue
+    if (spider) {
+      for (let i = 0; i < 4; i++)
+        limbs.push(
+          part(b, j * 0.18, 0, (i - 1.5) * 0.24, 'leg' + j + i, () => {
+            const z = (i - 1.5) * 0.38
+            beam(0x281e30, 0, 0, 0, j * 0.57, 0.28, z, 0.105)
+            beam(0xbc4432, j * 0.57, 0.28, z, j * 0.96, -0.52, z * 1.25, 0.092)
+          }),
+        )
+    } else if (wing) {
+      limbs.push(
+        part(b, j * 0.21, 0, 0, 'wing' + j, () => {
+          box(0x7964bb, j * 0.6, 0, 0, 1.24, 0.088, 0.73, 0.11, j * 0.25)
+          for (let i = 0; i < 4; i++)
+            beam(0xa7bef3, 0, 0.08, 0.23, j * (0.43 + 0.31 * i), 0.08, -0.28 - i * 0.07, 0.055)
+        }),
+      )
+    } else {
+      const width = golem ? 0.37 : king ? 0.27 : 0.115
+      limbs.push(
+        part(b, j * 0.23, -0.33, 0, type + 'leg', () => {
+          box(rock, 0, -0.32, 0, width, 0.65, width)
+          box(iron, 0, -0.61, 0.045, width + 0.12, 0.19, 0.38)
+        }),
+      )
+      limbs.push(
+        part(b, j * 0.61, 0.32, 0, type + 'arm' + j, () => {
+          box(rock, 0, -0.32, 0.08, width, 0.73, width, 0.19)
+          lump(king ? gold : rock, 0, -0.63, 0.18, width * 0.68 + 0.07)
+          if (j === 1 && !golem) {
+            beam(oak, 0, -0.73, -0.08, 0, -0.48, 0.65, 0.12)
+            beam(0xd0e6f4, 0, -0.48, 0.65, 0, 0.45, 1.14, 0.156)
+            box(gold, 0, -0.44, 0.65, 0.58, 0.11, 0.14)
+          }
+        }),
+      )
+    }
+  }
+  root.scale.setScalar(king ? 1.38 : golem ? 1.25 : 1)
+  root.animate = (t, k, hit) => {
+    b.position.y = height + (wing || ghost ? 0.18 * sin(t * 3) : Math.abs(k) * 0.07) + hit * 0.12
+    b.rotation.x = hit * 0.32
+    limbs.forEach((g, i) => {
+      if (wing) g.rotation.z = (i ? -1 : 1) * 0.86 * sin(t * 13)
+      else if (spider) g.rotation.x = k * 0.5 * (i % 2 ? 1 : -1)
+      else g.rotation.x = (i === 0 || i === 3 ? 1 : -1) * k * 0.64 - (i % 2 ? hit * 1.49 : 0)
+    })
+  }
+  return root
+}
