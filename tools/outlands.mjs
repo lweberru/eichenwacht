@@ -1,77 +1,114 @@
-import { chromium } from 'playwright'
-import fs from 'node:fs'
-import { objects, towns, river, ruins, random } from '../client/world.js'
-const b = await chromium.launch()
-const p = await b.newPage()
-const data = await p.evaluate(
-  ({ objects, towns, ruins, code }) => {
-    const [river, random] = eval(code),
-      roll = random(557),
-      canvas = document.createElement('canvas'),
-      n = 4096
-    canvas.width = canvas.height = n
-    const g = canvas.getContext('2d'),
-      im = g.createImageData(n, n),
-      a = im.data
-    const clip = (t) => Math.max(0, Math.min(1, t)),
-      noise = new Float32Array(512 * 512).map(() => roll() - 0.5)
-    function sample(x, z) {
-      const i = Math.floor(x) + 512 * Math.floor(z),
-        xf = x - Math.floor(x),
-        zf = z - Math.floor(z)
-      return (
-        (noise[i & 262143] * (1 - xf) + noise[(i + 1) & 262143] * xf) * (1 - zf) +
-        (noise[(i + 512) & 262143] * (1 - xf) + noise[(i + 513) & 262143] * xf) * zf
+import { bake } from './bake.mjs'
+await bake('water.png', async () => {
+  const { bank } = await import('/land.js')
+  const c = document.createElement('canvas'),
+    n = 3072
+  c.width = c.height = n
+  const g = c.getContext('2d'),
+    im = g.createImageData(n, n)
+  for (let j = 0, k = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const h = 128 - bank(((i + 0.5) * 768) / n - 384, ((j + 0.5) * 768) / n - 384) * 18
+      im.data[k++] = h
+      im.data[k++] = h
+      im.data[k++] = h
+      im.data[k++] = 255
+    }
+  g.putImageData(im, 0, 0)
+  return c.toDataURL('image/png').split(',')[1]
+})
+await bake('outlands.webp', async () => {
+  const { road, bank, coast, forest } = await import('/land.js')
+  const { objects, towns, ruins, random } = await import('/world.js')
+  const c = document.createElement('canvas'),
+    n = 4096,
+    roll = random(5521)
+  c.width = c.height = n
+  const g = c.getContext('2d'),
+    im = g.createImageData(n, n),
+    a = im.data
+  const clip = (t) => Math.max(0, Math.min(1, t)),
+    noise = Float32Array.from({ length: 65536 }, () => roll() - 0.5)
+  function sample(x, z) {
+    const u = Math.floor(x),
+      v = Math.floor(z),
+      i = u + 256 * v,
+      t = x - u,
+      s = z - v
+    return (
+      ((1 - t) * noise[i & 65535] + t * noise[(i + 1) & 65535]) * (1 - s) +
+      ((1 - t) * noise[(i + 256) & 65535] + t * noise[(i + 257) & 65535]) * s
+    )
+  }
+  const palettes = [
+    [108, 147, 63],
+    [185, 198, 217],
+    [74, 115, 93],
+    [192, 126, 69],
+    [157, 159, 68],
+    [221, 190, 126],
+    [184, 150, 106],
+  ]
+  const { sin, cos } = Math
+  for (let j = 0, k = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const x = ((i + 0.5) * 768) / n - 384,
+        z = ((j + 0.5) * 768) / n - 384
+      const f =
+        sample(x * 0.067, z * 0.067) * 40 +
+        sample(x * 0.24, z * 0.24) * 21 +
+        sample(x * 0.94, z * 0.94) * 26 +
+        sample(x * 2.9, z * 2.9) * 25 +
+        (roll() - 0.5) * 18
+      const e = sample(x * 0.034, z * 0.034) * 19 + f * 0.08
+      const w = bank(x, z)
+      const snow = clip(
+        (-172 + 22 * sin(0.018 * x) + 11 * sin(x * 0.045 + z * 0.017) - 0.17 * x - z + e) / 30 + 0.5,
       )
-    }
-    for (let j = 0, k = 0; j < n; j++)
-      for (let i = 0; i < n; i++) {
-        let x = (i * 768) / n - 384,
-          z = (j * 768) / n - 384
-        let e =
-          sample(x * 0.12, z * 0.12) * 42 +
-          sample(x * 0.7, z * 0.7) * 26 +
-          sample(x * 2, z * 2) * 22 +
-          (roll() - 0.5) * 24
-        let snow = clip((-z - 96 + e * 0.27) / 60),
-          dry = clip((x - 100 + e * 0.25) / 70),
-          bog = clip((-x - 100) / 65),
-          fall = clip((z - 100) / 85)
-        let path = Math.min(
-          Math.abs(x - 1.6 * Math.sin(z * 0.28) - z * 0.04) - 1.75,
-          Math.abs(z - 1.6 - Math.sin(x * 0.29) * 1.7) - 1.65,
-          Math.abs(x - river(z)) - 2.8,
-        )
-        const t = clip(0.51 - path + e * 0.024)
-        const c = [
-          96 + dry * 86 - bog * 36 + fall * 42,
-          138 + fall * 13 - bog * 26,
-          56 + bog * 18 + dry * 17,
-        ]
-        for (let l = 0; l < 3; l++)
-          a[k++] = (c[l] * (1 - snow) + [177, 200, 211][l] * snow) * (1 - t) + [175, 143, 96][l] * t + e
-        a[k++] = 255
+      const bog =
+        clip((-163 + 27 * cos(z * 0.036) - x + e) / 25 + 0.5) *
+        clip((z + 26 - sin(x * 0.06) * 31) / 30 + 0.5) *
+        (1 - snow)
+      const dry =
+        clip((x - 101 - 25 * sin(0.041 * z) - 0.27 * z + e) / 34 + 0.5) *
+        clip((211 - z) / 30 + 0.5) *
+        (1 - snow)
+      const orchard = clip((z - 108 - 25 * sin(x * 0.024) + 0.19 * x + e) / 36 + 0.5) * (1 - dry - bog)
+      const green = 1 - snow - bog - dry - orchard
+      const beach = clip((11 - coast(x, z) + e * 0.28) / 6)
+      const dust = clip(Math.max(0.68 - road(x, z) * 0.83, 1.05 - w * 0.7) + f * 0.013)
+      const shade = 1.09 - 0.24 * forest(x, z) * (1 - beach) * (1 - dust)
+      for (let l = 0; l < 3; l++) {
+        const color =
+          palettes[0][l] * green +
+          palettes[1][l] * snow +
+          palettes[2][l] * bog +
+          palettes[3][l] * dry +
+          palettes[4][l] * orchard
+        a[k++] =
+          ((1 - dust) * (color * (1 - beach) + palettes[5][l] * beach) + dust * palettes[6][l]) * shade +
+          f
       }
-    g.putImageData(im, 0, 0)
-    g.translate(n / 2, n / 2)
-    g.scale(n / 768, n / 768)
-    function spot(x, z, r, color, end = '#09102000') {
-      const s = g.createRadialGradient(x, z, 0, x, z, r)
-      s.addColorStop(0, color)
-      s.addColorStop(1, end)
-      g.fillStyle = s
-      g.fillRect(x - r, z - r, r * 2, r * 2)
+      a[k++] = 255
     }
-    for (const t of towns) spot(t.x, t.z, 14, '#dcac74')
-    for (const [x, z] of ruins) spot(x, z, 18, '#57576a')
-    for (const o of objects) {
-      const r = { inn: 5, tree: 3.3, well: 3, stall: 2.8, rock: 1.75 }[o.type] || 0.6
-      spot(o.x, o.z, r * 1.25, '#101427b0')
-      spot(o.x, o.z, r * 0.56, '#091426a8')
-    }
-    return canvas.toDataURL('image/webp', 0.81).split(',')[1]
-  },
-  { objects, towns, ruins, code: '[' + river + ',' + random + ']' },
-)
-fs.writeFileSync('client/art/outlands.webp', Buffer.from(data, 'base64'))
-await b.close()
+  g.putImageData(im, 0, 0)
+  g.translate(n / 2, n / 2)
+  g.scale(n / 768, n / 768)
+  function spot(x, z, r, color) {
+    const fade = g.createRadialGradient(x, z, 0, x, z, r)
+    fade.addColorStop(0, color)
+    fade.addColorStop(1, '#11101f00')
+    g.fillStyle = fade
+    g.fillRect(x - r, z - r, 2 * r, 2 * r)
+  }
+  for (const t of towns) spot(t.x, t.z, 16, '#e1be8f')
+  for (const [x, z] of ruins) spot(x, z, 14, '#635b6d')
+  for (const o of objects) {
+    if (o.x > 380) continue
+    const r =
+      { inn: 5, tree: 3.3, well: 3, stall: 2.8, rock: 1.75, peak: o.r * 1.72 }[o.type] || o.r || 0.65
+    spot(o.x, o.z, r * 1.25, '#101427a0')
+    spot(o.x, o.z, r * 0.56, '#091426a8')
+  }
+  return c.toDataURL('image/webp', 0.84).split(',')[1]
+})

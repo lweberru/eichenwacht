@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { groups, attributes } from '../client/progression.js'
-import { towns, spells, recipes, names, skills } from '../client/world.js'
+import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
 import { depths, species } from '../client/depths.js'
 
 const out = []
@@ -65,6 +65,15 @@ table(
   'Städte',
   ['Ort', 'X', 'Z', 'Schutzradius'],
   towns.map((t) => [t.name, t.x, t.z, t.r + ' m']),
+)
+table(
+  'Landmarken',
+  ['Ort', 'X', 'Z'],
+  landmarks.map((l) => [l.title, l.x, l.z]),
+)
+out.push(
+  'Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mauszeiger an. X nimmt nach Osten zu, Z nach Süden. Angeln ist am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen möglich.',
+  '',
 )
 table(
   'Dungeons in der Ausgangswelt',

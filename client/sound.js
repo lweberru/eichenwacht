@@ -1,5 +1,5 @@
-import { river, safe } from './world.js'
-import { road } from './land.js'
+import { safe } from './world.js'
+import { road, bank } from './land.js'
 // "Am Mondbrunnen" • original 6/8 theme, alternating harp and recorder over bowed fifths.
 const harmony = [
   [50, 57, 62, 65],
@@ -253,7 +253,7 @@ export function soundscape() {
     )
     rain.setTargetAtTime(!active ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     water.setTargetAtTime(
-      p?.x !== undefined ? Math.max(0, 1 - Math.abs(p.x - river(p.z)) / 11) * 0.19 : 0,
+      p?.x !== undefined ? Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19 : 0,
       t,
       0.19,
     )

@@ -4,6 +4,8 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md)
 
+![Die neue Küste von Dornhafen mit Leuchtturm und Fischerboot](docs/Dornhafen.jpg)
+
 ## Gemeinsam entwickeln
 
 [Fork erstellen](https://github.com/lweberru/eisenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eisenwacht/issues)
@@ -29,17 +31,28 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
 | 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
-| 4, 5, 6 | Baum fällen, Erz abbauen, am Fluss angeln |
+| 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
 | 7, 8 | Tier zähmen, Heiltrank trinken |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Weltchat öffnen oder senden, Fenster schließen oder Ziel lösen |
 | Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
 
+## Die neue Landschaft erkunden
+
+Öffne **M** für die Übersicht. Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
+
+- Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Zum Angeln reicht ein freies Ufer und die Taste **6**.
+- **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Das Boot ist eine Kulisse.
+- **Frostwacht** liegt zwischen Blausee und Weißgrat. Die Wege führen durch verschneite Nadelwälder und zwischen Felsformationen hindurch.
+- Von **Goldhain** geht es an Getreidefeldern entlang zum Spiegelsee. Im Westen warten das Irrlichtermoor, der Moorturm und die Rabenklamm bei **Falkenfels**.
+
+![Weltkarte mit Städten, Ruinen, Wegen, Gewässern und Reiseoptionen](docs/Weltkarte.jpg)
+
 ## Reisen und Überleben
 
 - **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
-- **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −10 / Z −217. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
+- **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
 - **Orientierung**. Im Dungeon zeigt **M** den Grundriss, die verschlossenen Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
 - **Tod**. Dein gesamter Rucksack einschließlich Gold bleibt zehn Minuten am Todesort und ist für alle zugänglich. Du erwachst in Lichtfurt. Hauslager, Fertigkeiten, Haustiere und eingestellte Angebote bleiben erhalten. Monsterbeute verschwindet nach drei Minuten.
 - **Wohnsitz und Handel**. Stelle aus acht Holz und zwei Erz einen Bausatz her. Suche außerhalb der Stadt eine Lichtung. Mit **H** errichtest du dein Haus 4,3 Meter nördlich deiner Figur. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
@@ -90,6 +103,10 @@ Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig l
 PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
 ```
 
+### Vor dem Wechsel von 0.2 auf 0.3
+
+Beende den alten Server und sichere den Datenordner privat. Die neue Version übernimmt den vorhandenen Spielstand beim ersten Start. Figuren innerhalb einer verlegten Stadt reisen zur neuen Stadtmitte. Der Server sucht für blockierte Positionen freie Ersatzplätze und behält Inhalte, Eigentümer und bereits bearbeitete Spawnpunkte bei. Gelöschte Gruppen bleiben gelöscht. Eine ältere Serverversion braucht die alte Sicherung und einen eigenen Speicherpfad.
+
 ### Transport und Spielstände
 
 Ein öffentlich erreichbarer HTTP-Zugang ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
@@ -103,5 +120,5 @@ Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
 - Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` enthält Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`.
-- Die optionale Neuberechnung der Landschaft über `tools/terrain.mjs` und `tools/outlands.mjs` benötigt Playwright mit Chromium. Alle nötigen Texturen sind im Paket enthalten.
+- Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.

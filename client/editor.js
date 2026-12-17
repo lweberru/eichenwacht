@@ -1,4 +1,5 @@
-import { towns, river, SIZE, objects } from './world.js'
+import { surface, ready } from './chart.js'
+import { towns, SIZE, objects } from './world.js'
 import { depths, depthAt, species } from './depths.js'
 export function editor(root, points, transmit, selected, area) {
   const q = (s) => root.querySelector(s)
@@ -49,7 +50,7 @@ export function editor(root, points, transmit, selected, area) {
         c.fillRect(X(origin + x - w), Z(z - h), 2 * w * scale, 2 * h * scale)
       }
     } else {
-      for (let z = -SIZE; z < SIZE; z++) dot(river(z), z, 2.4, '#67b1ce')
+      surface(c, X, Z, scale)
       for (const t of towns) dot(t.x, t.z, t.r * scale, '#69c77c')
       for (const o of objects) if (o.r) dot(o.x, o.z, o.r * scale, '#11262b88')
     }
@@ -122,4 +123,7 @@ export function editor(root, points, transmit, selected, area) {
       transmit({ op: 'admin', action: 'removeSpawn', id: list.value, version: current().version || 0 })
   }
   filter(p?.id)
+  ready(() => {
+    if (map.isConnected) draw()
+  })
 }

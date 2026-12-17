@@ -1,7 +1,18 @@
+import { bridge, biome } from './land.js'
 import { depthAt, depths } from './depths.js'
 import * as T from './vendor/three.module.min.js'
-import { objects, BRIDGES, dist, river, SAFE, towns, localObjects, markets } from './world.js'
-import { vault, model, meadow, hero, animal, crystal, bridgeModel } from './models.js'
+import { objects, BRIDGES, SAFE, towns, localObjects, markets } from './world.js'
+import {
+  jetty,
+  fishingBoat,
+  vault,
+  model,
+  meadow,
+  hero,
+  animal,
+  crystal,
+  bridgeModel,
+} from './models.js'
 export function createView(canvas) {
   const quick = new URLSearchParams(location.search).has('lite')
   const renderer = new T.WebGLRenderer({
@@ -82,41 +93,42 @@ export function createView(canvas) {
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   scene.add(ground)
-  const waterGeometry = new T.BufferGeometry(),
-    pts = [],
-    uv = [],
-    idx = []
-  for (let j = 0; j <= 3072; j++) {
-    const z = j / 4 - 384,
-      x = river(z),
-      i = j * 2
-    pts.push(x - 2.37, 0.029, z, x + 2.37, 0.029, z)
-    uv.push(0, z, 1, z)
-    if (j) idx.push(i - 2, i, i - 1, i - 1, i, i + 1)
-  }
-  waterGeometry.setAttribute('position', new T.Float32BufferAttribute(pts, 3))
-  waterGeometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
-  waterGeometry.setIndex(idx)
+  // Signed distance to the nearest bank, sampled from the same world data as movement.
+  const shores = new T.TextureLoader().load('./art/water.png')
+  shores.generateMipmaps = false
+  shores.minFilter = T.LinearFilter
   const time = { value: 0 }
-  scene.add(
-    new T.Mesh(
-      waterGeometry,
-      new T.ShaderMaterial({
-        uniforms: { time },
-        vertexShader:
-          'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec2 coord;uniform float time;
- void main(){float x=coord.x,y=coord.y-time*.55;
- float w=sin(y*11.+sin(x*21.+time)*1.6)+sin(x*13.-y*19.+sin(4.*y))+sin(x*41.+y*4.-time);
- float b=abs(x-.5)*2.+sin(y*7.)*.03;
- vec3 c=mix(vec3(.016,.222,.28),vec3(.11,.595,.53),b*b+.072*w);
- c+=vec3(.51,.68,.64)*(smoothstep(2.36,2.89,w)+smoothstep(.94,1.05,b)*.6);gl_FragColor=vec4(c,1.);
- #include <colorspace_fragment>
- }`,
-      }),
-    ),
+  const water = new T.Mesh(
+    new T.PlaneGeometry(768, 768),
+    new T.ShaderMaterial({
+      uniforms: { time, shores: { value: shores } },
+      vertexShader:
+        'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec2 coord;
+    uniform sampler2D shores;
+    uniform float time;
+    void main(){
+      float d=(texture2D(shores,coord).r*255.-128.)/18.;
+      if(d<-.036)discard;
+      vec2 p=coord*768.-384.;
+      float x=p.x,y=p.y+time*.47;
+      float w=sin(y*11.+sin(x*2.+time)*1.6)+sin(x*2.-y*19.+sin(.7*y))+sin(x*3.+y*4.-time);
+      vec3 deep=vec3(.012,.107,.177),shoal=vec3(.086,.548,.502);
+      vec3 c=mix(shoal,deep,smoothstep(.04,6.6,d));
+      c+=vec3(.013,.026,.03)*w;
+      float foam=smoothstep(.71,.99,cos(d*11.-time*2.7+.61*sin(x*3.+p.y))) * (1.-smoothstep(.0,.8,d));
+      c+=vec3(.67,.75,.66)*(foam*.58+smoothstep(2.42,2.96,w)*.72+.65*(1.-smoothstep(.0,.09,d)));
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`,
+    }),
   )
+  water.rotation.x = -Math.PI / 2
+  water.position.y = 0.026
+  scene.add(water)
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
+  const boat = fishingBoat()
+  scene.add(jetty(), boat)
   const edge = new T.Mesh(
     new T.RingGeometry(SAFE - 0.043, SAFE + 0.043, 180),
     new T.MeshBasicMaterial({ color: 0xffe39e, transparent: true, opacity: 0.76 }),
@@ -166,6 +178,7 @@ export function createView(canvas) {
   const aura = glow(0x34faff, 4, f.x, 3.5, f.z + 0.35)
   for (const o of objects.filter((o) => o.type === 'lamp'))
     glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
+  for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
   const shop = hero('npc')
   shop.position.set(6.6, 0, -2.61)
   shop.rotation.y = -0.83
@@ -275,6 +288,13 @@ export function createView(canvas) {
         props.set(o.id, m)
         scene.add(m)
       }
+      if (m.rotor)
+        m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
+      if (['peak', 'beacon', 'mill', 'arch'].includes(o.type)) {
+        const hide = o.z > p.z && o.z - p.z < 11 && Math.abs(o.x - p.x) < o.r + 1
+        m.material = hide ? faint : m.base
+        if (m.rotor) m.rotor.visible = !hide
+      }
       let dz = o.z - p.z,
         inn = o.type === 'house' || o.type === 'inn',
         tree = o.type === 'tree',
@@ -320,6 +340,9 @@ export function createView(canvas) {
     } else chunksNear(p)
     sync(state, p, t)
     time.value = t
+    boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
+    boat.rotation.z = 0.057 * Math.sin(t * 1.4)
+    boat.rotation.x = 0.025 * Math.sin(t * 1.7)
     for (const m of gems) {
       m.rotation.y = t
       m.position.y = 3.55 + 0.18 * Math.sin(t * 2)
@@ -344,10 +367,12 @@ export function createView(canvas) {
       focus.position.set(hover.x, 0.092, hover.z)
       focus.scale.setScalar((hover.r || 0.37) + 0.59)
     }
+    const snow = biome(p.x, p.z) === 'frost'
     for (let i = 0; i < dust.length; i++) {
       let m = dust[i],
         wrap = (n, d) => (((n % d) + d) % d) - d * 0.5
       m.visible = !underground
+      m.material.color.set(snow ? 0xf7ffff : [0xffdb65, 0xffa938, 0xf9efaa][i % 3])
       m.position.set(
         p.x + wrap(i * 239.05 + t * 0.66 - p.x, 40),
         (((i * 3.141 - t * 0.68) % 8) + 8) % 8,
@@ -387,7 +412,7 @@ export function createView(canvas) {
         k = o === p ? 1 : 1 - Math.exp(-dt * 17)
       m.position.x += (o.x - m.position.x) * k
       m.position.z += (o.z - m.position.z) * k
-      m.position.y = Math.abs(m.position.x - river(m.position.z)) < 4.7 ? 0.204 : 0
+      m.position.y = bridge({ x: m.position.x, z: m.position.z }) ? 0.204 : 0
       const a = o.a - m.rotation.y
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 19))
       const speed = Math.hypot(m.position.x - prev.x, m.position.z - prev.z) / Math.max(0.001, dt)

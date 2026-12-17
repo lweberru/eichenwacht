@@ -1,7 +1,8 @@
+import { fishing } from './land.js'
 import { gate } from './gate.js'
 import { soundscape, skyEffects } from './sound.js'
 import { spells, localObjects, markets } from './world.js'
-import { objects, dist, river, move, nearby, label, SPEED, safe } from './world.js'
+import { dist, move, nearby, label, SPEED, safe } from './world.js'
 import { createView } from './view.js'
 import { setup, log, notice, icon, $, setText } from './ui.js'
 
@@ -70,7 +71,7 @@ function act(key, id) {
   const target = state.entities.find((o) => o.id === focus && !o.pet)
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable) id = interactable.id
-  if (!key && !id && Math.abs(player.x - river(player.z)) < 4.8) key = 6
+  if (!key && !id && fishing(player)) key = 6
   send({ op: 'act', key, id })
   if (key) {
     const el = $('#bar').children[key - 1]
@@ -443,7 +444,7 @@ function overlays(arr, now) {
       ? 'Hausladen'
       : interactable
         ? interactable.title || verbs[interactable.type]
-        : Math.abs(player.x - river(player.z)) < 4.8
+        : fishing(player)
           ? 'Angeln'
           : ''
   if ($('#use').dataset.msg !== msg) {

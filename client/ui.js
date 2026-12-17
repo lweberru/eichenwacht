@@ -1,16 +1,13 @@
+import { surface } from './chart.js'
 import { depthAt, depths } from './depths.js'
 import { weapons, attributes, groups, maxima, rank } from './progression.js'
 import { spells, weatherNames, towns, ruins, town, localObjects, markets, SIZE } from './world.js'
 import {
-  objects,
   plot,
   buildable,
   dist,
   safe,
   zone,
-  river,
-  BRIDGES,
-  SAFE,
   skills,
   icons,
   names,
@@ -563,7 +560,8 @@ export function setup(send, act, quality, sound, cast) {
       }
     }
     if (page === 'map') {
-      html = '<canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p>'
+      html =
+        '<div class="guide"><div><canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p></div><div>'
       const dungeon = depthAt(p)
       if (dungeon)
         html +=
@@ -587,7 +585,8 @@ export function setup(send, act, quality, sound, cast) {
           towns
             .map((t) => button(t.name, 'travel', t.name, !town(p) || town(p) === t || !p.bag.rune))
             .join('') +
-          '</div><p>Violett · Dungeon &nbsp; Gold · Schutzgrenze &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim</p><p>Im Norden bewachen Lindwürmer die Kronenruine. Bringe ein Feuerherz zum Runenstein.</p>'
+          '</div><p>Violett · Dungeon &nbsp; Gold · Schutzgrenze &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
+      html += '</div></div>'
     }
     if (page === 'settings') {
       html =
@@ -644,6 +643,19 @@ export function setup(send, act, quality, sound, cast) {
         .replace(/Klicke einen anderen Spieler.*?Diebstahl\./, '')
     }
     main.innerHTML = html
+    if (page === 'map') {
+      const chart = $('#big')
+      chart.onpointermove = (e) => {
+        const r = chart.getBoundingClientRect(),
+          d = depthAt(state.me),
+          span = d ? 68 : SIZE * 2 + 30
+        chart.cursor = [
+          (d?.x || 0) + ((e.clientX - r.left) / r.width - 0.5) * span,
+          ((e.clientY - r.top) / r.height - 0.5) * span,
+        ].map(Math.round)
+      }
+      chart.onpointerleave = () => (chart.cursor = null)
+    }
     main.scrollTop = pos
   }
   function update(data) {
@@ -699,7 +711,15 @@ export function setup(send, act, quality, sound, cast) {
       map($('#mini'), state, false)
       if (page === 'map') {
         map($('#big'), state, true)
-        setText($('#coords'), 'Deine Position · ' + Math.round(p.x) + ' / ' + Math.round(p.z))
+        const point = $('#big').cursor
+        setText(
+          $('#coords'),
+          'Standort · ' +
+            Math.round(p.x) +
+            ' / ' +
+            Math.round(p.z) +
+            (point ? '　 Ziel · ' + point.join(' / ') : ''),
+        )
       }
       const date = new Date(state.now).toLocaleTimeString('de-DE', {
         hour: '2-digit',
@@ -736,14 +756,6 @@ function map(c, s, full) {
       g.stroke()
     }
   }
-  function line(x, z, X1, Z1, stroke, width) {
-    g.beginPath()
-    g.moveTo(X(x), Z(z))
-    g.lineTo(X(X1), Z(Z1))
-    g.strokeStyle = stroke
-    g.lineWidth = width
-    g.stroke()
-  }
   if (depth) {
     g.fillStyle = '#10121f'
     g.fillRect(0, 0, w, w)
@@ -756,55 +768,13 @@ function map(c, s, full) {
     disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true)
   } else if (full && c.background) g.drawImage(c.background, 0, 0)
   else {
-    g.fillStyle = '#374d37'
-    g.fillRect(0, 0, w, w)
-    const terrain = g.createLinearGradient(X(-SIZE), 0, X(SIZE), 0)
-    for (const [t, col] of [
-      [0, '#426557'],
-      [0.46, '#879953'],
-      [0.64, '#ac994d'],
-      [1, '#c89a64'],
-    ])
-      terrain.addColorStop(t, col)
-    g.fillStyle = terrain
-    g.fillRect(X(-SIZE), Z(-SIZE), SIZE * 2 * k, SIZE * 2 * k)
-    const frost = g.createLinearGradient(0, Z(-SIZE), 0, Z(-95))
-    frost.addColorStop(0, '#d7e6ea')
-    frost.addColorStop(0.64, '#aec7d1')
-    frost.addColorStop(1, '#aec7d100')
-    g.fillStyle = frost
-    g.fillRect(X(-SIZE), Z(-SIZE), SIZE * 2 * k, (SIZE - 95) * k)
-    for (const t of towns) disk(t.x, t.z, t.r * k, '#afab68')
-    g.lineCap = 'round'
-    for (let i = -SIZE; i < SIZE; i += 2) {
-      if (!full && Math.abs(i - p.x) > 34 && Math.abs(i - p.z) > 34) continue
-      let road = (j) => 1.6 * Math.sin(0.28 * j) + 0.04 * j
-      let path = (j) => 1.6 + Math.sin(j * 0.29) * 1.7
-      line(road(i), i, road(i + 2), i + 2, '#d7c18b', 2.45 * k)
-      line(i, path(i), i + 2, path(i + 2), '#d7c18b', 2.65 * k)
-    }
-    disk(-0.4, -2, 5.1 * k, '#d7c18b')
-    for (let z = full ? -SIZE : Math.floor(p.z) - 30; z < (full ? SIZE : p.z + 30); z++)
-      line(river(z), z, river(z + 1), z + 1, '#3b99ad', k * 4.8)
-    for (let z of BRIDGES) line(river(z) - 4, z, river(z) + 4, z, '#986535', k * 2.7)
-    for (const o of full ? objects : localObjects(p, 30)) {
-      if (o.type === 'tree') {
-        disk(o.x, o.z, k * 1.52, '#284831ad')
-        disk(o.x - 0.28, o.z - 0.24, k * 1.13, '#537441')
+    const done = surface(g, X, Z, k)
+    if (!full)
+      for (const o of localObjects(p, 32)) {
+        if (o.type === 'well') disk(o.x, o.z, 1.14 * k, '#7bfff6', true)
+        if (o.type === 'stall') disk(o.x, o.z, 1.35 * k, '#ffd57b', true)
+        if (o.type === 'ruin') disk(o.x, o.z, 1.2 * k, '#e44536', true)
       }
-      if (o.type === 'inn' || o.type === 'stall' || o.type === 'ruin') {
-        g.save()
-        g.translate(X(o.x), Z(o.z))
-        g.rotate(-o.a)
-        g.fillStyle = o.type === 'stall' ? '#fdd169' : '#9d5736'
-        g.strokeStyle = '#4b392b'
-        g.lineWidth = 2
-        let r = o.type === 'inn' ? 2.63 * k : 1.55 * k
-        g.fillRect(-r, -r, r * 2, r * 2)
-        g.strokeRect(-r, -r, r * 2, r * 2)
-        g.restore()
-      }
-    }
     g.strokeStyle = '#ffe89dcc'
     g.lineWidth = 2.8
     g.beginPath()
@@ -813,9 +783,8 @@ function map(c, s, full) {
       g.arc(X(t.x), Z(t.z), t.r * k, 0, Math.PI * 2)
       g.stroke()
     }
-    for (const o of objects.filter((o) => o.type === 'well')) disk(o.x, o.z, k, '#74faff', true)
 
-    if (full) {
+    if (full && done) {
       c.background = document.createElement('canvas')
       c.background.width = c.background.height = w
       c.background.getContext('2d').drawImage(c, 0, 0)
@@ -834,18 +803,57 @@ function map(c, s, full) {
         !full,
       )
   if (full && !depth) {
-    g.font = 'bold 22px Inter'
     g.textAlign = 'center'
-    g.fillStyle = '#fff5cf'
-    g.strokeStyle = '#282717'
-    g.lineWidth = 5
-    for (const [x, z, title] of [
-      ...towns.map((t) => [t.x, t.z - 24, t.name]),
-      ...ruins,
-      [0, -65, 'Kronenruine'],
+    g.lineJoin = 'round'
+    function title(x, z, text, font, color) {
+      g.font = font
+      g.strokeStyle = '#191e1fd6'
+      g.lineWidth = 5
+      g.strokeText(text, X(x), Z(z))
+      g.fillStyle = color
+      g.fillText(text, X(x), Z(z))
+    }
+    for (const [x, z, name] of [...ruins, [-2, -48, 'Kronenruine']]) {
+      disk(x, z, 6, '#ed9162', true)
+      title(x, z - 10, name, 'bold 18px Inter', '#ffebbd')
+    }
+    for (const [x, z, name] of [
+      [-126, 65, 'Spiegelsee'],
+      [130, -98, 'Drachensee'],
+      [-267, 62, 'Irrlichtermoor'],
+      [193, -56, 'Kupferkamm'],
+      [240, 307, 'Saphirküste'],
+      [-120, -313, 'Weißgrat'],
+      [-89, 167, 'Honigauen'],
     ]) {
-      g.strokeText(title, X(x), Z(z))
-      g.fillText(title, X(x), Z(z))
+      title(x, z, name, 'italic 18px Georgia,serif', '#fff7db')
+    }
+    for (const t of towns) {
+      const x = X(t.x),
+        y = Z(t.z)
+      g.fillStyle = '#332426'
+      g.strokeStyle = '#ffe2a0'
+      g.lineWidth = 2.8
+      g.beginPath()
+      for (const [dx, dz] of [
+        [-11, 9],
+        [-11, -8],
+        [-6, -8],
+        [-6, -3],
+        [-2, -3],
+        [-2, -10],
+        [2, -10],
+        [2, -3],
+        [6, -3],
+        [6, -8],
+        [11, -8],
+        [11, 9],
+      ])
+        g.lineTo(x + dx, y + dz)
+      g.closePath()
+      g.fill()
+      g.stroke()
+      title(t.x, t.z === 0 ? -15 : t.z - 22, t.name, 'bold 24px Title,serif', '#ffebaa')
     }
   }
   g.save()

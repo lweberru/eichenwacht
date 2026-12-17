@@ -21,6 +21,22 @@ Der Server erzeugt die Testwelt in `data/`. Im [Handbuch zur Einrichtung](README
 - Führe `npm test` im Projektordner aus. Der Integrationstest verwendet einen eigenen temporären Spielstand auf einem freien lokalen Port.
 - Öffne einen Pull Request aus deinem Fork gegen `lweberru/eisenwacht` auf dem Branch `main`.
 
+## Landschaft bearbeiten
+
+Die Positionen von Städten, Wasser, Felsketten und Wegen liegen in `client/land.js`. Die Verteilung der Gebäude, Ressourcen und Tiere entsteht in `client/world.js`. Der Server nutzt dieselben Daten für Bewegung, Angeln und Bauplätze. Die Geländetexturen und Kartengrafiken sind fertig enthalten.
+
+Wenn du Geografie oder Objektverteilung änderst, erzeuge die Grafiken im Projektordner neu. Dafür ist lokal Playwright mit Chromium erforderlich. Anschließend sollten alle Wegtests bestehen.
+
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+npm run landschaft
+npm run handbuch
+npm test
+```
+
+Der Generator lädt ausschließlich lokale Module. Prüfe bei weitreichenden Änderungen auch die Übernahme eines Testspielstands mit eigenen Spawnpunkten. `server/terrain-upgrade.js` zeigt den bisherigen Versionswechsel.
+
 ## Rechte an Beiträgen
 
 Mit dem Einreichen stellst du deinen eigenen Beitrag unter die [Projektlizenz für nichtkommerzielle Nutzung](LICENSE.md). Du behältst deine Rechte daran. Reiche nur Inhalte ein, die du unter diesen Bedingungen beisteuern darfst. Gib für Drittbestandteile die Herkunft und die separat geltenden Lizenzbedingungen an.

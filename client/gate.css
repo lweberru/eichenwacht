@@ -423,5 +423,40 @@ main input[type='range'] {
     margin: 12px auto;
   }
 }
-#load .legal {margin-top:9px;text-align:center;font-size:12px;color:#e6dbc5;text-shadow:0 1px 5px #000}
-#load .legal a {color:inherit;text-underline-offset:3px}
+#load .legal {
+  margin-top: 9px;
+  text-align: center;
+  font-size: 12px;
+  color: #e6dbc5;
+  text-shadow: 0 1px 5px #000;
+}
+#load .legal a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+#panel.map {
+  width: min(95vw, calc(77vh + 288px));
+  right: 50%;
+  transform: translate(50%, -50%);
+}
+#panel.map .guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 21px;
+}
+#panel.map #big {
+  max-width: 100%;
+  cursor: crosshair;
+}
+#panel.map #coords {
+  text-align: center;
+  font-size: 12px;
+}
+#panel.map .guide h3:first-child {
+  margin-top: 0;
+}
+@media (max-width: 780px) {
+  #panel.map .guide {
+    grid-template-columns: 1fr;
+  }
+}

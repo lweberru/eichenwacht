@@ -114,17 +114,30 @@ Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz 
 | Ort | X | Z | Schutzradius |
 | --- | --- | --- | --- |
 | Lichtfurt | 0 | 0 | 21 m |
-| Frostwacht | -10 | -244 | 19 m |
-| Dornhafen | 244 | 2 | 19 m |
-| Goldhain | 0 | 244 | 19 m |
-| Falkenfels | -244 | 2 | 19 m |
+| Frostwacht | -64 | -263 | 19 m |
+| Dornhafen | 229 | 86 | 19 m |
+| Goldhain | -122 | 212 | 20 m |
+| Falkenfels | -253 | -70 | 18 m |
+
+## Landmarken
+
+| Ort | X | Z |
+| --- | --- | --- |
+| Westmühle | -19 | 19 |
+| Goldmühle | -105 | 203 |
+| Feuer von Dornhafen | 245 | 81 |
+| Südwacht | 212 | 288 |
+| Adlertor | -244 | -56 |
+| Frosttor | -54 | -249 |
+
+Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mauszeiger an. X nimmt nach Osten zu, Z nach Süden. Angeln ist am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen möglich.
 
 ## Dungeons in der Ausgangswelt
 
 | Name | Portal X / Z | Empfehlung | Bewohner |
 | --- | --- | --- | --- |
 | Aschengruft | 0 / 30 | Südlich von Lichtfurt – Für Einsteiger | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter |
-| Eisenschlund | -10 / -217 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter |
+| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Für Fortgeschrittene | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter |
 
 Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt die Gänge und den Ausgang. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
 

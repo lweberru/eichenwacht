@@ -1,3 +1,5 @@
+import { upgradeLandscape } from './terrain-upgrade.js'
+import { fishing, faceWater } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { initialize, maxima, train, rank, weapons } from '../client/progression.js'
@@ -5,15 +7,12 @@ import { ability } from './abilities.js'
 import { markets, towns, town, localObjects } from '../client/world.js'
 import { randomUUID } from 'node:crypto'
 import {
-  objects,
   plot,
   buildable,
   safe,
   clear,
   nearby,
   dist,
-  river,
-  wet,
   move,
   names,
   skills,
@@ -57,6 +56,7 @@ export class Game {
 
     for (const p of Object.values(this.db.players)) initialize(p)
     this.online = new Map()
+    upgradeLandscape(this.db)
     populate(this)
     this.spent = {}
     this.now = Date.now()
@@ -431,7 +431,7 @@ export class Game {
         2.45,
       )
       if (!o) {
-        if (Math.abs(p.x - river(p.z)) <= 4.9) key = 6
+        if (fishing(p)) key = 6
         else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
         face(o)
@@ -543,8 +543,8 @@ export class Game {
       const item = ['wood', 'ore', 'fish'][key - 4]
       if (p.sp < 5) return err('Zu wenig Ausdauer.')
       if (key === 6) {
-        if (Math.abs(p.x - river(p.z)) > 4.9) return err('Geh ans Ufer des Flusses im Osten.')
-        p.a = p.x < river(p.z) ? 1.57 : -1.57
+        if (!fishing(p)) return err('Geh zum Ufer eines Sees, des Flusses oder ans Meer.')
+        p.a = faceWater(p)
       } else {
         const o = nearest(
           localObjects(p, 6).filter((o) => o.type === (key === 4 ? 'tree' : 'rock') && avail(o)),

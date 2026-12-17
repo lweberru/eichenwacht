@@ -1,7 +1,7 @@
 import { floorAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
-import { road, bank } from './land.js'
+import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
   TAU = PI * 2,
   sin = Math.sin,
@@ -201,6 +201,109 @@ function building(style) {
   crate(3, 0, 3.07)
   lamp(1.08, 2.59, 3.1)
 }
+function mountain(kind) {
+  const palette = [
+    [0x514f55, 0x68676e, 0x959097, 0xc0bdb3],
+    [0x3e5366, 0x64798b, 0xaec8db, 0xf4fcff],
+    [0x733e34, 0x964f35, 0xc27448, 0xe5a05c],
+  ][kind]
+  const seed = random(30 + kind)
+  for (let i = 0; i < 8; i++) {
+    const a = 2.4 * i,
+      r = i === 0 ? 0 : 0.51 + seed() * 0.23
+    const x = r * sin(a),
+      z = r * cos(a),
+      h = (i === 0 ? 1.83 : 1.55 - r * 0.81) * (0.8 + seed() * 0.38)
+    const w = i === 0 ? 0.97 : 0.34 + seed() * 0.23
+    cyl(palette[0], x, h * 0.26, z, w, h * 0.66, 0.74, 7, 0.035, a)
+    cyl(palette[1], x, h * 0.66, z, w * 0.76, h * 0.48, 0.6, 7, 0.13, a)
+    cyl(palette[2], x, h * 0.85, z, w * 0.61, h * 0.32, 0.7, 7, 0.085, a)
+    if (kind === 1 || i % 3 === 0) cyl(palette[3], x, h, z, w * 0.48, h * 0.29, 0.46, 7, 0.12, a)
+    if (i > 0) lump(palette[i % 3], x * 1.35, 0.04, z * 1.35, 0.24, 0.31, 0.25, a)
+  }
+}
+function tower(beacon) {
+  cyl(0x655e60, 0, 0.26, 0, 2.13, 0.53, 0.96, 12)
+  for (let i = 0; i < 7; i++) {
+    const r = 1.99 - i * 0.114
+    cyl(
+      beacon && i % 3 === 2 ? 0xa23425 : i % 2 ? 0xd4c19b : 0xecdfba,
+      0,
+      0.92 + i * 0.81,
+      0,
+      r,
+      0.825,
+      (r - 0.115) / r,
+      12,
+    )
+    if (i === 2 || i === 5)
+      for (let j = 0; j < 4; j++)
+        box(
+          0x263846,
+          Math.sin((j * PI) / 2) * r,
+          0.87 + i * 0.81,
+          Math.cos((j * PI) / 2) * r,
+          0.37,
+          0.67,
+          0.085,
+          0,
+          (j * PI) / 2,
+        )
+  }
+  box(oak, 0, 1.17, 1.9, 1, 1.7, 0.28)
+  for (const i of [-1, 1]) box(timber, i * 0.54, 1.17, 1.95, 0.15, 1.96, 0.29)
+  box(timber, 0, 2.08, 1.95, 1.38, 0.22, 0.35)
+  cyl(timber, 0, 6.22, 0, 1.56, 0.23, 1, 12)
+  if (beacon) {
+    cyl(gold, 0, 6.99, 0, 0.91, 1.37, 1, 12)
+    for (let j = 0; j < 8; j++) {
+      const a = (PI * j) / 4
+      cyl(iron, sin(a) * 1.1, 7, cos(a) * 1.1, 0.07, 1.45)
+      cyl(iron, sin(a) * 1.48, 6.65, cos(a) * 1.48, 0.055, 0.72)
+    }
+    cyl(iron, 0, 7.77, 0, 1.31, 0.2, 1, 12)
+  }
+  const y = beacon ? 8.47 : 7.23
+  cyl(beacon ? 0x305164 : 0x9b4424, 0, y, 0, 1.92, 1.94, 0.04, 12)
+  cyl(gold, 0, y + 1.06, 0, 0.115, 0.56)
+  box(beacon ? 0xedb52e : 0xb53f33, 0.54, y + 1.11, 0, 1, 0.48, 0.06)
+  lamp(-1.27, 0, 1.2)
+}
+function sails() {
+  for (let j = 0; j < 4; j++) {
+    const a = (j * PI) / 2
+    beam(timber, 0, 0, 0, sin(a) * 3.94, cos(a) * 3.94, 0, 0.14)
+    for (let k = 0; k < 8; k++) {
+      let r = 1.23 + k * 0.34
+      box(linen, sin(a) * r + 0.42 * cos(a), cos(a) * r - 0.42 * sin(a), 0, 0.76, 0.325, 0.061, 0, 0, -a)
+    }
+    beam(
+      oak,
+      sin(a) * 1.05 + cos(a) * 0.8,
+      cos(a) * 1.05 - sin(a) * 0.8,
+      0,
+      sin(a) * 3.83 + cos(a) * 0.8,
+      cos(a) * 3.83 - sin(a) * 0.8,
+      0,
+      0.081,
+    )
+  }
+  cyl(timber, 0, 0, -0.35, 0.3, 1.34, 1, 10, PI / 2)
+  lump(gold, 0, 0, 0.41, 0.23)
+}
+function stoneArch() {
+  for (const j of [-1, 1]) {
+    for (let i = 0; i < 7; i++)
+      box(i % 2 ? stone : 0x6a6774, 1.54 * j, i * 0.59 + 0.29, 0, 1.18, 0.568, 1.38, 0, 0, -j * 0.07)
+    box(0x087887, 1.5 * j, 2.41, 0.77, 0.71, 2.26, 0.08)
+    box(gold, 1.5 * j, 2.56, 0.82, 0.39, 0.39, 0.09, 0, 0, 0.79)
+  }
+  for (let i = -5; i <= 5; i++) {
+    let a = i * 0.29
+    box(i === 0 ? pale : stone, 1.6 * sin(a), 3.84 + 1.6 * cos(a), 0, 0.54, 0.91, 1.53, 0, 0, -a)
+  }
+}
+
 function tree(kind) {
   const pine = kind >= 6
   const palette = [
@@ -214,15 +317,54 @@ function tree(kind) {
     const a = i * 1.047
     beam(0x553320, 0.16 * sin(a), 1, 0.16 * cos(a), 0.76 * sin(a), 0.02, 0.76 * cos(a), 0.25)
   }
+  if (kind === 8) {
+    for (let i = 0; i < 14; i++) {
+      const a = i * 2.4,
+        x = sin(a) * 1.38,
+        z = cos(a) * 1.38,
+        h = 3.36 + cos(i) * 0.45
+      beam(timber, 0, 1.53, 0, x, h, z, 0.19)
+      lump(i % 2 ? 0x668741 : 0x547951, x, h, z, 1.16, 0.85, 1.29, a)
+      for (let j = 0; j < 5; j++) {
+        const d = 1.6 + rnd() * 1.42
+        cyl(
+          j % 2 ? 0x7d9e40 : 0x496e41,
+          x + sin(a + j * 0.32),
+          h - d * 0.45,
+          z + cos(a + j * 0.32),
+          0.072,
+          d,
+          2.5,
+          4,
+          0.09,
+          a,
+        )
+      }
+    }
+    return
+  }
   if (pine) {
     for (let j = 0; j < 4; j++) {
       const y = 2.3 + j * 1.12,
         r = 1.99 - j * 0.31
-      cyl([0x154135, 0x1e6046, 0x277950, 0x42945a][j], 0, y, 0, r, 2.94, 0, 9, 0, j)
+      cyl(
+        kind === 7
+          ? [0x486573, 0x6991a0, 0xa5c7d7, 0xe8f5fb][j]
+          : [0x154135, 0x1e6046, 0x277950, 0x42945a][j],
+        0,
+        y,
+        0,
+        r,
+        2.94,
+        0,
+        9,
+        0,
+        j,
+      )
       for (let i = 0; i < 9; i++) {
         const a = i * 0.698 + j
         cyl(
-          j > 1 ? 0x347e50 : 0x245d44,
+          kind === 7 ? 0xe4f6ff : j > 1 ? 0x347e50 : 0x245d44,
           sin(a) * r * 0.69,
           y - 0.68,
           r * 0.69 * cos(a),
@@ -342,9 +484,25 @@ function flowers(x, z, c, n) {
 }
 export function model(o) {
   let t = o.type,
-    kind = t === 'tree' ? (o.z < -22 || o.x < -24 ? 6 : (+o.id.slice(1) || 0) % 6) : o.style || 0
+    kind = o.style || 0
+  if (t === 'tree') {
+    const id = Number(o.id.slice(1)) || 0
+    kind =
+      { bog: 8, orchard: 2 + (id % 2), steppe: 3, frost: 7 }[biome(o.x, o.z)] ??
+      (o.z < -22 || o.x < -24 ? 6 : id % 6)
+  }
   let m = cached(t + kind + '-' + (o.decor || 0), () => {
     switch (t) {
+      case 'peak':
+        mountain(kind)
+        break
+      case 'beacon':
+      case 'mill':
+        tower(t === 'beacon')
+        break
+      case 'arch':
+        stoneArch()
+        break
       case 'tree':
         tree(kind)
         break
@@ -444,6 +602,7 @@ export function model(o) {
         break
     }
   })
+  if (t === 'mill') m.rotor = part(m, 0, 5.35, 2.04, 'sails', sails)
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
   m.scale.setScalar(o.s || 1)
@@ -457,6 +616,60 @@ export function crystal() {
       beam(0xffffca, 0, -1.1, 0, sin((i * PI) / 3) * 0.6, 0, cos((i * PI) / 3) * 0.6, 0.035)
   })
 }
+export function jetty() {
+  const m = cached('jetty', () => {
+    for (let j = -14; j <= 14; j++) {
+      box(j % 4 === 0 ? cut : oak, j * 0.45, 0.09, 0, 0.436, 0.165, 3.24)
+      if ((j + 14) % 4 === 0)
+        for (let k of [-1, 1]) {
+          cyl(timber, j * 0.45, 0.27, k * 1.62, 0.137, 1.31)
+          cyl(cut, j * 0.45, 0.96, k * 1.62, 0.15, 0.13)
+          if (j < 14 && j !== 10)
+            beam(0xb7924d, j * 0.45, 0.82, k * 1.62, (j + 4) * 0.45, 0.82, k * 1.62, 0.065)
+        }
+    }
+    barrel(-3.2, -1.12, 0.16)
+    crate(-2.44, 0.16, -1.17, 0.71)
+  })
+  m.position.set(pier.x, 0, pier.z)
+  return m
+}
+export function fishingBoat() {
+  const m = cached('boat', () => {
+    for (let i = -5; i <= 5; i++) {
+      const width = 1.1 - 0.028 * i * i
+      box(oak, 0, 0.13, i * 0.48, width * 2, 0.4, 0.5)
+      for (const j of [-1, 1]) {
+        box(timber, width * j, 0.44, i * 0.48, 0.18, 0.57, 0.53, 0, -0.105 * i * j)
+        box(cut, width * j, 0.77, i * 0.48, 0.21, 0.13, 0.5, 0, -0.105 * i * j)
+      }
+      if (i === -3 || i === 3) box(cut, 0, 0.6, i * 0.48, width * 2, 0.22, 0.47)
+    }
+    cyl(timber, 0, 2.52, 0, 0.085, 4.7)
+    const yaw = -0.99
+    box(oak, 0, 4.36, 0, 3.38, 0.12, 0.12, 0, yaw)
+    for (let i = 0; i < 11; i++) {
+      const t = i / 10,
+        curve = sin(t * PI) * 0.37
+      box(
+        i > 4 && i < 7 ? 0xc14625 : linen,
+        curve * sin(yaw),
+        4.26 - t * 2.94,
+        curve * cos(yaw),
+        2.95 - t * 0.36,
+        0.337,
+        0.075,
+        -0.37 * cos(t * PI),
+        yaw,
+      )
+    }
+    box(gold, 0.46 * cos(yaw), 4.83, -0.46 * sin(yaw), 0.96, 0.43, 0.07, 0, yaw)
+  })
+  m.position.set(pier.x + 5.33, 0.012, pier.z - 3.1)
+  m.rotation.y = 1.39
+  return m
+}
+
 export function bridgeModel(z) {
   const x = river(z)
   for (let i = -11; i <= 11; i++) {
@@ -481,9 +694,98 @@ export function meadow(X, Z, lite = false) {
       z = Z + rnd() * 12,
       d = road(x, z),
       b = bank(x, z)
+    if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
-    if (b < -0.46 || (d < -0.5 && rnd() < 0.91)) continue
-    if (b < 0.41) {
+    if (b < -0.46) {
+      // Floating clusters of water lilies are restricted to sheltered shallows.
+      if (b > -3.4 && i % 18 === 0 && coast(x, z) > 15 && Math.abs(x - river(z)) > riverWidth(z) + 4) {
+        for (let l = 0; l < 4; l++) {
+          const a = l * 2.4
+          cyl(
+            l % 2 ? 0x67a545 : 0x398052,
+            x + sin(a) * 0.26,
+            0.051,
+            z + cos(a) * 0.26,
+            0.15 + rnd() * 0.14,
+            0.028,
+            1,
+            7,
+          )
+        }
+        for (let l = 0; l < 7; l++)
+          lump(
+            l % 2 ? 0xf8bdde : 0xfff0f3,
+            x + sin(l) * 0.091,
+            0.11,
+            z + cos(l) * 0.091,
+            0.062,
+            0.1,
+            0.082,
+          )
+        lump(0xffc836, x, 0.16, z, 0.062)
+      }
+      continue
+    }
+    if (d < -0.5 && rnd() < 0.91) continue
+    const region = biome(x, z)
+    if (region === 'frost' && b > 0.4) {
+      if (i % 18 === 0)
+        lump(
+          i % 3 ? 0xa2b9cb : 0xf9ffff,
+          x,
+          0.012,
+          z,
+          0.16 + rnd() * 0.48,
+          0.06 + rnd() * 0.16,
+          0.33,
+          rnd(),
+        )
+      continue
+    }
+    if (region === 'beach' && b > 0.6) {
+      if (i % 31 === 0) lump(i % 2 ? 0xebb195 : 0xffe6d3, x, 0.025, z, 0.085, 0.043, 0.15, rnd())
+      continue
+    }
+    if (region === 'steppe' && b > 0.6) {
+      if (i % 12 === 0)
+        for (let j = 0; j < 6; j++)
+          cyl(
+            0xe5b14c,
+            x + 0.15 * sin(j),
+            0.25,
+            z + 0.15 * cos(j),
+            0.084,
+            0.52 + rnd() * 0.33,
+            0,
+            4,
+            0.34,
+            j,
+          )
+      if (i % 36 === 0) lump(0x984729, x, 0.064, z, 0.26, 0.187, 0.33)
+      continue
+    }
+    if (
+      region === 'orchard' &&
+      d > 0 &&
+      Math.hypot(x + 105, z - 203) < 15 &&
+      Math.hypot(x + 105, z - 203) > 4
+    ) {
+      for (let j = 0; j < 4; j++)
+        cyl(
+          j % 2 ? 0xe19b20 : 0xffcc48,
+          x + 0.16 * sin(j * 2),
+          0.34,
+          z + 0.13 * cos(j * 2),
+          0.05,
+          0.82 + rnd() * 0.3,
+          0.54,
+          4,
+          0.19,
+          j,
+        )
+      continue
+    }
+    if (b < (region === 'bog' ? 2.1 : 0.41)) {
       if (i % 3 === 0)
         lump(
           pick([stone, 0x535756, 0xafaa8d]),

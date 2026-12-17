@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.2.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.3.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -17,7 +17,9 @@
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
 | Oberfläche | 720 × 720 m, rund 28-mal so viel Fläche wie in 0.1, fünf geschützte Städte mit Markt und Brunnen, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
-| Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −10 / −217 |
+| Landschaft | 20 geschwungene Wege, acht Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
+| Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
+| Dungeons | Aschengruft und Eisenschlund mit unterschiedlichen Grundrissen, gemeinsamem Spiel, Mauern, geschütztem Vorraum, sechs Truhen insgesamt, Bossen, Beute und Rückweg | Portale bei 0 / 30 und −64 / −236 |
 | Monster | Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | Charakterentwicklung | 40 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, drei Grundwerte bis 100, aktive Fertigkeiten, automatische Steigerungen und sichtbarer Fortschritt | K |
 | Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilen, Fäuste, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
@@ -34,6 +36,7 @@
 | Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | HTTPS/WSS mit eigenem Zertifikat ist möglich. Der bisherige Spielzugang auf Port 8080 verwendet HTTP. Kein automatischer Zertifikatsdienst. Der laufende Dienst ist temporär eingerichtet. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
+| Gelände | Die Bewegungsebene bleibt eben. Die Gebirgszüge sind dreidimensionale Hindernisse mit Pässen. Das Fischerboot ist am Steg festgemacht und lässt sich nicht steuern. |
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit jeweils einer Ebene. Die Karte zeigt die Räume sofort. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden die Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. |
@@ -54,11 +57,13 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
-- 15 automatisierte Spielregeltests und ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 40 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
-- In Chromium geprüft wurden Registrierung, Ersteinrichtung, Figurenwahl, Spawn-Editor, Reise nach Frostwacht, Eintritt in die Aschengruft, Kampf, Lautereignisse und messbare Web-Audio-Ausgabe. Diese Prüfung ersetzt keinen Hörtest auf dem Mac.
+- 19 automatisierte Spielregeltests und ein Integrationstest mit zwei Konten und Serverneustart prüfen unter anderem alle 40 Fertigkeiten und sieben Zauber, Zugriffsrechte, Figurenübernahme, Rollenwechsel, Spawnpunkte, Dungeonwege, Monsterbeute und Respawns.
+- Die Landschaftstests prüfen die begehbaren Mittellinien aller Wege, alle elf Brücken, das Angeln, trockene Bauplätze und die einmalige Übernahme gespeicherter Positionen.
+- In Chromium geprüft wurden Registrierung, Ersteinrichtung, Figurenwahl, Spawn-Editor, Weltkarte, Landschaften, Reise nach Frostwacht, Eintritt in die Aschengruft, Kampf, Lautereignisse und messbare Web-Audio-Ausgabe. Diese Prüfung ersetzt keinen Hörtest auf dem Mac.
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
 
+- **0.3.0** ersetzt die symmetrische Verteilung durch regionale Landschaften und unterschiedliche Stadtgrundrisse. Weltkarte, Editor, Spielansicht und Server verwenden die gemeinsame Geografie. Die Projektlizenz und der Leitfaden für Beiträge sind auf GitHub verfügbar.
 - **0.2.0** erweitert die Welt, führt Konten, Verwaltung und bearbeitbare Spawnpunkte ein und ergänzt Dungeons, Monster, Klänge, Magie und Fortschritt.
 - **0.1** brachte die erste gemeinsame 136 × 136 m große Welt mit freier Bewegung, Kampf, Sammeln, Handel, Häusern und Tieren.

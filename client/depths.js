@@ -39,7 +39,7 @@ export const depths = [
     name: 'Eisenschlund',
     x: 700,
     z: 0,
-    gate: { x: -10, z: -217 },
+    gate: { x: -64, z: -236 },
     tint: 0x68f7ff,
     hint: 'Südlich von Frostwacht · Für Fortgeschrittene',
     rooms: [

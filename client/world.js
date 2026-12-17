@@ -1,48 +1,34 @@
 import { depths, depthAt, floorAt, species } from './depths.js'
 import { catalog } from './progression.js'
-// Shared deterministic geography. Distances are in metres, z points south.
-export const SIZE = 360,
-  SAFE = 21,
-  BRIDGES = [-320, -244, -182, -116, -39, 3, 44, 106, 172, 244, 318],
+import {
+  SIZE,
+  BRIDGES,
+  river,
+  wet,
+  bridge,
+  towns,
+  ruins,
+  landscapeName,
+  bank,
+  road,
+  biome,
+  ridges,
+  spline,
+  forest,
+} from './land.js'
+export { SIZE, BRIDGES, river, wet, bridge, towns, ruins }
+export const SAFE = 21,
   SPEED = 5.6
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
-export const towns = [
-  { name: 'Lichtfurt', x: 0, z: 0, r: 21 },
-  { name: 'Frostwacht', x: -10, z: -244, r: 19 },
-  { name: 'Dornhafen', x: 244, z: 2, r: 19 },
-  { name: 'Goldhain', x: 0, z: 244, r: 19 },
-  { name: 'Falkenfels', x: -244, z: 2, r: 19 },
-]
-export const ruins = [
-  [-215, -190, 'Nebelkloster'],
-  [214, -210, 'Eisaltar'],
-  [220, 206, 'Sonnengrab'],
-  [-208, 221, 'Moorturm'],
-]
 export const town = (p) => towns.find((t) => dist(t, p) < t.r)
 export const safe = (p) => !!town(p) || (!!depthAt(p) && p.z > 19)
 export const zone = (p) =>
   depthAt(p)?.name ||
   town(p)?.name ||
   ruins.find(([x, z]) => Math.hypot(x - p.x, z - p.z) < 28)?.[2] ||
-  (p.z < -125
-    ? 'Nordfrost'
-    : p.x < -120
-      ? 'Nebelmoor'
-      : p.x > 120
-        ? 'Kupfersteppe'
-        : p.z > 125
-          ? 'Honigauen'
-          : p.z < -30
-            ? 'Die Kronenruine'
-            : p.x > river(p.z)
-              ? 'Bernsteinhain'
-              : p.z > 35
-                ? 'Südweiden'
-                : 'Wolfswald')
-export const river = (z) => 16 + Math.sin(z * 0.09) * 3.3 + Math.sin(z * 0.22) * 1.3
-export const wet = (p) => Math.abs(p.x - river(p.z)) < 2.32
-export const bridge = (p) => BRIDGES.some((z) => Math.abs(z - p.z) < 1.56)
+  landmarks.find((o) => dist(o, p) < 9)?.title ||
+  localObjects(p, 11).find((o) => o.type === 'peak' && dist(o, p) < o.r + 6)?.title ||
+  landscapeName(p)
 export function random(seed) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
 }
@@ -119,7 +105,7 @@ export const hints = [
   'Heilt 28 Leben · 16 Mana · 1 Sternkraut',
   'Am Baum · 5 Ausdauer',
   'Am Felsen · 5 Ausdauer',
-  'Am Fluss oder auf der Brücke',
+  'An Flüssen, Seen und am Meer',
   'Fuchs oder Wolf mit Fisch, Lindwurm mit Feuerherz',
   'Stellt 45 Leben wieder her',
 ]
@@ -171,7 +157,7 @@ for (const [x, z, a] of [
 const roll = random(491)
 for (const [x, z, s] of [
   [-10, -1, 1.2],
-  [11, -8, 1.26],
+  [9.7, -7.3, 1.1],
   [-8.5, 7.8, 1.27],
   [9.2, 8.4, 1.18],
   [-3.4, -14, 1.15],
@@ -180,7 +166,7 @@ for (const [x, z, s] of [
   [9.5, -12, 1],
   [-13, 11, 1],
   [13, 13, 1],
-  [12.5, -3, 0.74],
+  [11.3, -3, 0.74],
 ])
   add('tree', x, z, 0.48, roll() * 6, s)
 for (const [x, z] of [
@@ -200,103 +186,189 @@ for (const [x, z] of [
   [-8, -4.5],
 ])
   add('herb', x, z)
-const noneNear = (p, d) => objects.every((o) => dist(o, p) > o.r + d)
-for (let i = 0; i < 910; i++) {
-  const p = { x: roll() * 134 - 67, z: roll() * 134 - 67 }
-  if (
-    Math.hypot(p.x, p.z) < 17 ||
-    Math.abs(p.x - river(p.z)) < 3 ||
-    !noneNear(p, 1.5) ||
-    Math.abs(p.z - 3) < 2 ||
-    Math.abs(p.x) < 2.4
-  )
-    continue
-  let t = roll(),
-    type = t < 0.61 ? 'tree' : t < 0.82 ? 'rock' : 'herb'
-  add(
-    type,
-    p.x,
-    p.z,
-    type === 'tree' ? 0.46 : type === 'rock' ? 0.78 : 0,
-    roll() * 6,
-    0.72 + roll() * 0.64,
-  )
-}
-for (let i = 0; i < 66; i++) {
-  const p =
-    i === 0
-      ? { x: -3, z: 5 }
-      : i === 1
-        ? { x: 10, z: 4.3 }
-        : i === 2
-          ? { x: 0, z: -25 }
-          : i === 3
-            ? { x: 0, z: -45 }
-            : { x: roll() * 124 - 62, z: roll() * 124 - 62 }
-  if (wet(p) || !noneNear(p, 0.55)) continue
-  const type = safe(p) || i % 4 === 0 ? 'fox' : p.z < -34 && i % 2 ? 'wyrm' : 'wolf'
-  creatures.push({ ...p, type, id: 'a' + i })
-}
-
 label.cache = 'Verschlossene Truhe'
+// Each settlement has its own layout, with open arrival and market squares.
+const villages = [
+  null,
+  {
+    inn: [
+      [-11, -8, 0.57],
+      [2, -13, 0],
+      [12, -5, -0.4],
+      [-9, 11, 2.1],
+    ],
+    well: [-5, -3],
+    stall: [6, 5],
+    trees: [
+      [10, 11],
+      [-12, 2],
+      [-12, 6],
+    ],
+  },
+  {
+    inn: [
+      [-11, -7, 0.6],
+      [-4, -13, 0.15],
+      [-7, 12, 2.5],
+      [3, 12, 3],
+    ],
+    well: [-6, 4],
+    stall: [7, -4],
+    trees: [
+      [-14, 6],
+      [1, -7],
+    ],
+  },
+  {
+    inn: [
+      [-11, 7, 2.11],
+      [3, -12, -0.2],
+      [11, 8, -2.14],
+    ],
+    well: [4, 3],
+    stall: [-6, -4],
+    trees: [
+      [1, 11],
+      [-10, -10],
+      [11, -4],
+      [7, 12],
+    ],
+  },
+  {
+    inn: [
+      [-9, -10, 0.21],
+      [5, 11, 2.4],
+      [-7, 10, 2.95],
+      [11, -9, -0.6],
+    ],
+    well: [5, -3],
+    stall: [-7, 1],
+    trees: [
+      [-13, -1],
+      [1, -10],
+      [12, 3],
+    ],
+  },
+]
 for (const [i, t] of towns.entries()) {
   if (!i) continue
-  const { x, z } = t
-  for (const [dx, dz, angle] of [
-    [-11, -9, 0.45],
-    [3, -14, -0.38],
-    [-7, 12, 2.4],
-    [9, 10, -2.61],
-  ]) {
-    if (Math.abs(x + dx - river(z + dz)) > 7) add('inn', x + dx, z + dz, 3.8, angle).style = i % 3
-  }
-  add('well', x - 4, z - 3, 1.96)
-  add('stall', x + 6, z - 5, 1.75, -0.38)
-  add('lamp', x - 6, z + 3, 0.24)
-  add('lamp', x + 3, z - 7, 0.24)
-  for (const j of [-1, 1]) {
-    add('tree', x + 11 * j, z + 4, 0.48)
-    add('herb', x + 5 * j, z + 4)
-    add('rock', x + 9 * j, z - 2, 0.78)
+  const { x, z } = t,
+    v = villages[i]
+  for (const [u, w, a] of v.inn) add('inn', x + u, z + w, 3.8, a).style = (i + 1) % 3
+  add('well', x + v.well[0], z + v.well[1], 1.96)
+  add('stall', x + v.stall[0], z + v.stall[1], 1.75, -0.38)
+  add('lamp', x + v.stall[0] - 2.5, z + v.stall[1] + 1.8, 0.24)
+  for (const [u, w] of v.trees) add('tree', x + u, z + w, 0.49, roll() * 6)
+  for (let j = 0; j < 20; j++) {
+    const p = { x: x + roll() * 26 - 13, z: z + roll() * 26 - 13 }
+    if (dist(p, t) > 6 && road(p.x, p.z) > 0 && objects.every((o) => dist(o, p) > o.r + 1.6) && j % 2)
+      add(j % 3 ? 'herb' : 'rock', p.x, p.z, j % 3 ? 0 : 0.8)
   }
 }
 for (const [x, z] of ruins) {
   add('ruin', x, z, 1.6)
   add('cache', x - 4, z + 3)
-  for (let i = 0; i < 8; i++) {
-    const a = i * 0.785
-    add('rock', x + Math.sin(a) * 8, z + Math.cos(a) * 8, 0.8, a, 1.65)
+  for (let j = 0; j < 9; j++) {
+    const a = j * 0.69 + roll() * 0.24,
+      r = 5 + roll() * 5
+    const u = x + Math.sin(a) * r,
+      v = z + Math.cos(a) * r
+    if (road(u, v) > 0.9 && bank(u, v) > 1) add('rock', u, v, 0.8, a, 1 + roll() * 0.68)
   }
 }
-for (let x = -356; x < 360; x += 6)
-  for (let z = -356; z < 360; z += 6) {
-    const p = { x: x + roll() * 3, z: z + roll() * 3 }
+export const landmarks = [
+  ['mill', -19, 19, 2.2, 'Westmühle'],
+  ['mill', -105, 203, 2.2, 'Goldmühle'],
+  ['beacon', 245, 81, 2.05, 'Feuer von Dornhafen'],
+  ['beacon', 212, 288, 2.05, 'Südwacht'],
+  ['arch', -244, -56, 2, 'Adlertor'],
+  ['arch', -54, -249, 2, 'Frosttor'],
+].map(([type, x, z, r, title]) => Object.assign(add(type, x, z, r), { title }))
+
+// Block out the mountain chains, cutting passes wherever a trail crosses.
+for (const [title, ...knots] of ridges) {
+  let last
+  for (const [x, z] of spline(knots)) {
+    const r = 2.1 + roll() * 3.2
     if (
-      Math.max(Math.abs(p.x), Math.abs(p.z)) < 70 ||
-      Math.abs(p.x - river(p.z)) < 3.6 ||
-      Math.abs(p.x - 1.6 * Math.sin(0.28 * p.z) - 0.04 * p.z) < 2.7 ||
-      Math.abs(p.z - 1.6 - Math.sin(p.x * 0.29) * 1.7) < 2.8 ||
-      towns.some((t) => dist(t, p) < 18) ||
-      ruins.some(([u, v]) => Math.hypot(p.x - u, p.z - v) < 12)
+      (last && dist({ x, z }, last) < last.r * 0.9 + r * 0.5) ||
+      bank(x, z) < r + 1 ||
+      road(x, z) < r + 0.4 ||
+      towns.some((t) => dist(t, { x, z }) < t.r + r + 2) ||
+      objects.some((o) => o.type !== 'peak' && dist({ x, z }, o) < o.r + r + 1)
     )
       continue
-    const r = roll()
-    if (r < 0.036) {
-      const type = p.z < -100 && r < 0.018 ? 'wyrm' : r > 0.027 ? 'fox' : 'wolf'
-      creatures.push({ ...p, type, id: 'a' + (100 + creatures.length) })
-    } else if (r < 0.8) {
-      const t = roll(),
-        type = t < 0.014 ? 'cache' : t < 0.22 ? 'herb' : t < (p.x > 120 ? 0.63 : 0.42) ? 'rock' : 'tree'
-      add(
-        type,
-        p.x,
-        p.z,
-        type === 'tree' ? 0.46 : type === 'rock' ? 0.78 : 0,
-        roll() * 6,
-        0.74 + roll() * 0.65,
-      )
-    }
+    const climate = biome(x, z)
+    last = Object.assign(add('peak', x, z, r, roll() * 6, r), {
+      title,
+      style: climate === 'frost' ? 1 : climate === 'steppe' ? 2 : 0,
+    })
   }
+}
+const reserved = new Map()
+function reserve(o) {
+  const key = Math.floor(o.x / 10) * 100 + Math.floor(o.z / 10)
+  if (!reserved.has(key)) reserved.set(key, [])
+  reserved.get(key).push(o)
+}
+for (const o of objects) reserve(o)
+function empty(p, d) {
+  const u = Math.floor(p.x / 10),
+    v = Math.floor(p.z / 10)
+  for (let i = u - 1; i <= u + 1; i++)
+    for (let j = v - 1; j <= v + 1; j++) {
+      const arr = reserved.get(i * 100 + j)
+      if (arr?.some((o) => dist(o, p) < d + o.r)) return false
+    }
+  return true
+}
+function free(p, margin) {
+  return (
+    bank(p.x, p.z) > margin &&
+    road(p.x, p.z) > margin &&
+    towns.every((t) => dist(t, p) > t.r - 1) &&
+    depths.every((d) => dist(d.gate, p) > 4.8) &&
+    dist(p, { x: -25, z: 2 }) > 5.3 &&
+    landmarks.every((l) => dist(p, l) > 6) &&
+    empty(p, margin + 0.52)
+  )
+}
+// Random, separated sampling with broad contiguous patches of forest and open land.
+for (let i = 0; i < 32200; i++) {
+  const x = roll() * 716 - 358,
+    z = roll() * 716 - 358,
+    p = { x, z }
+  const region = biome(x, z),
+    f = forest(x, z),
+    dense = region === 'bog' || region === 'wood'
+  if (roll() > (dense ? 0.38 : 0.23) + f * 0.55 || !free(p, 1.1)) continue
+  const j = roll()
+  const type =
+    j < 0.014 ? 'cache' : j < 0.194 ? 'herb' : j < 0.194 + (dense ? 0.16 : 0.33) ? 'rock' : 'tree'
+  if (
+    type === 'tree' &&
+    (region === 'beach' || (region === 'steppe' && f < 0.68) || f < 0.29 || !empty(p, 2.65))
+  )
+    continue
+  if (type === 'rock' && region === 'orchard' && f < 0.57) continue
+  const size = type === 'tree' ? 0.72 + roll() * 0.65 : type === 'rock' ? 0.7 + roll() * 0.57 : 1
+  reserve(
+    add(type, x, z, type === 'tree' ? 0.49 * size : type === 'rock' ? 0.8 * size : 0, roll() * 6, size),
+  )
+}
+for (const p of [
+  { x: -3, z: 5, type: 'fox' },
+  { x: 10, z: 4.3, type: 'fox' },
+  { x: 0, z: -25, type: 'wolf' },
+  { x: 0, z: -45, type: 'wyrm' },
+])
+  creatures.push({ ...p, id: 'a' + creatures.length })
+for (let i = 0; i < 1800 && creatures.length < 530; i++) {
+  const p = { x: roll() * 710 - 355, z: roll() * 710 - 355 }
+  if (!free(p, 0.84) || Math.hypot(p.x, p.z) < 30 || safe(p)) continue
+  const type = biome(p.x, p.z) === 'frost' && roll() < 0.57 ? 'wyrm' : roll() < 0.27 ? 'fox' : 'wolf'
+  creatures.push({ ...p, type, id: 'a' + creatures.length })
+}
 export const portals = []
 for (const [i, d] of depths.entries()) {
   const entrance = add('portal', d.gate.x, d.gate.z, 1.3)
@@ -371,7 +443,8 @@ export function buildable(h, homes, people, loot) {
     towns.every((t) => dist(h, t) >= t.r + 4) &&
     portals.every((o) => dist(h, o) > 7) &&
     Math.max(Math.abs(h.x), Math.abs(h.z)) <= SIZE - 6 &&
-    Math.abs(river(h.z) - h.x) >= 9 &&
+    bank(h.x, h.z) >= 6 &&
+    [-1, 0, 1].every((a) => [-1, 0, 1].every((b) => bank(h.x + 3.75 * a, h.z + 3.75 * b) > 0)) &&
     clear(h, nearby(h, homes), 3.7) &&
     !people.some((q) => dist(q, h) <= h.r + 0.4) &&
     !loot.some((q) => dist(q, h) <= h.r)
