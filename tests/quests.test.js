@@ -170,7 +170,7 @@ test('All seven products are obtainable by actual harvesting or crafting', async
       const o = objects.find((o) => o.type === type)
       p.x = o.x + 1
       p.z = o.z
-      send({ op: 'act', key: 0, id: o.id })
+      for (let i = 0; i < (type === 'herb' ? 1 : 5); i++) send({ op: 'act', key: 0, id: o.id })
     } else if (item === 'fish') {
       p.x = pier.x + pier.halfLength - 0.2
       p.z = pier.z

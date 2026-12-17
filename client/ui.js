@@ -1,3 +1,4 @@
+import { repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
@@ -32,8 +33,20 @@ import { weatherNames, towns, ruins, town, localObjects, markets, SIZE } from '.
 import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
+  wardrobe: 'M4 5 9 2Q12 8 15 2L20 5 23 10 18 12V22H6V12L1 10Z',
   team: 'M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21M9 4A4 4 0 1 1 9 12A4 4 0 1 1 9 4',
   ranking: 'M6 3H18V9Q18 15 12 15T6 9Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V20M7 21H17',
+  pick: 'M3 21 16 8M7 3Q19 3 21 17L15 10 12 8Z M15 5 18 2 21 5 19 8',
+  flower:
+    'M12 22V10M12 19Q3 19 3 12Q10 12 12 19M12 22Q14 15 21 15Q21 21 12 22M12 3C7 -2 5 4 7 6C3 8 8 13 12 9C16 13 21 8 17 6C20 3 16 -1 12 3Z',
+  portal: 'M4 21V10A8 8 0 0 1 20 10V21H4ZM12 6V16M8 12 12 16 16 12',
+  water: 'M12 2Q5 11 5 15A7 7 0 0 0 19 15Q19 11 12 2ZM8 15Q8 18 11 19',
+  fish: 'M6 12 2 7V17L6 12Q14 2 22 12Q14 22 6 12ZM16 10V11',
+  handback:
+    'M2 14H6L10 17H15Q19 13 22 15L15 22H8L2 19ZM7 5 13 2 19 5V11L13 14 7 11Z M7 5 13 8 19 5M13 8V14',
+  wand: 'M3 21 15 9M6 17 7 18M12 5 18 2 22 6 19 12 14 10Z M6 4V10M3 7H9M17 15V21M14 18H20',
+  axe: 'M5 22 17 2M8 3Q13 7 21 8L19 12Q18 20 9 18L13 11 6 8Z',
+  crossbow: 'M2 5Q12 11 22 5M3 6 12 16 21 6M10 8V21H14V8 M12 11V2M9 5 12 2 15 5',
   bow: 'M4 3C10 2 11 6 14 9L15 10C18 13 22 14 21 20M4 3L6 18L21 20M3 21L21 3M15 3H21V9M4 17L7 20',
   arrow: 'M2 22L21 3M14 4L21 3L20 10L14 4M2 22V17L6 13V18H11L7 22H2',
   quests:
@@ -94,7 +107,7 @@ const art = (k) =>
       '">' +
       (herbs[k] ? '❀' : elixirs[k] ? '⚗' : '✧') +
       '</div>'
-    : ['bow', 'arrow'].includes(gear[k]?.base || k)
+    : ['bow', 'arrow', 'wand', 'axe', 'crossbow'].includes(gear[k]?.base || k)
       ? '<div class="art bow-art">' + icon(gear[k]?.base || k) + '</div>'
       : '<div class="art" style="' + picture(icons[k]) + '"></div>'
 const row = (k, text, btn = '') =>
@@ -111,8 +124,11 @@ const button = (txt, op, item = '', disabled = false) =>
   '</button>'
 const money = (p) => row('gold', '<strong>' + (p.bag.gold || 0) + ' Gold</strong>')
 const tags = {
-  bow: 'Für Fernangriffe mit Pfeilen',
-  arrow: 'Munition für den Bogen',
+  bow: 'Standardschüsse ohne Munition',
+  crossbow: 'Durchschlägt Gegner mit Spezialschüssen',
+  wand: 'Verstärkt den Stabangriff',
+  axe: 'Für breite Hiebe und Einzeltreffer',
+  arrow: 'Spezialschüsse mit Bogen und Armbrust',
   torch: 'Sechs Minuten Licht bei Nacht und im Dungeon',
   core: 'Für epische Ausrüstung aus dem Handwerk',
   shield: 'Pariert automatisch',
@@ -557,6 +573,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
                     Object.keys(elixirs).map((k) => p[k] > state.now),
                     p.weapon,
                     p.equipment,
+                    p.wear,
                     p.mount,
                     p.steeds,
                     p.litUntil,
@@ -725,6 +742,22 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         $('h2').textContent = 'Markt von ' + vendor.city
         html = talkButton(vendor) + html
       }
+      if (tab === 'shop' && !shop) {
+        const worn = Object.entries(p.wear || {}).filter(
+          ([id, n]) => n > 0 && (id === 'starter' || p.bag[id]),
+        )
+        html += '<h3>Schmied</h3>'
+        if (!worn.length) html += '<p>Alle Nahkampfwaffen sind geschärft.</p>'
+        for (const [id, n] of worn) {
+          const cost = repairCost(n)
+          html += row(
+            id === 'starter' ? 'sword' : gear[id].base,
+            (names[id] || 'Klinge') + ' · ' + (thresholdWear - n) + '/' + thresholdWear,
+            button('Reparieren · ' + cost + ' Gold', 'mend', id, !(p.bag.gold >= cost)),
+          )
+        }
+        html += '<h3>Waren</h3>'
+      }
       if (tab === 'shop')
         for (const [k, n] of Object.entries(price))
           html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
@@ -892,7 +925,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         '<h3>Steuerung</h3>'
       if (document.body.classList.contains('touch'))
         html +=
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Halte den Steuerknüppel und tippe gleichzeitig auf Angriff, Zauber oder die Karte. Mit einem Finger um die Figur streichen zum Drehen. Ein Tipp auf freien Boden bewegt dich nicht. Tippe auf Personen und Objekte in Reichweite, um mit ihnen zu interagieren. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Außerhalb des Kampfes zeigt die große Angriffstaste passende Aktionen in der Nähe. Bei Holz und Erz wiederholt tippen, bis der Zähler voll ist. Halte den Steuerknüppel und tippe gleichzeitig auf Angriff, Zauber oder die Karte. Horizontal wischen dreht Sicht und Laufrichtung, vertikal wischen neigt die Kamera. Oben auf der Minikarte ist vor dir. Ein Tipp auf freien Boden bewegt dich nicht. Tippe auf Personen und Objekte in Reichweite, um mit ihnen zu interagieren. Zwei Finger zoomen. Halte ein Ziel kurz gedrückt, um es anzuvisieren, oder wechsle mit „Ziel“. „Stopp“ löst das Ziel und hält dich an.</p><p>Standardbelegung von links nach rechts · Angriff, Feuerkugel, Heilung, Holz, Erz, Angeln, Zähmen und Heiltrank. Tippe oben rechts auf die Karte oder links auf dein Porträt.</p>'
       for (const [key, text] of [
         ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
         ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
@@ -904,7 +937,7 @@ export function setup(send, act, quality, sound, cast, quick, camera) {
         ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
         ['E', 'Interagieren oder plündern'],
         ['1 – 8 / 0', 'Aktionen / Schnelltasten belegen'],
-        ['B', 'Zauberbuch und Unterricht · Tasten am Spruch'],
+        ['B', 'Zauberstab anlegen, Zauberbuch und Unterricht'],
         ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
         ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
         ['J', 'Auftragsbuch'],
@@ -1336,21 +1369,23 @@ function map(c, s, full, survey) {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
   }
-  g.save()
-  g.translate(X(p.x), Z(p.z))
-  g.rotate(-p.a)
-  g.strokeStyle = '#112633'
-  g.lineWidth = 5
-  g.fillStyle = '#fff4c2'
-  g.beginPath()
-  g.moveTo(0, 20)
-  g.lineTo(13, -15)
-  g.lineTo(0, -9)
-  g.lineTo(-13, -15)
-  g.closePath()
-  g.stroke()
-  g.fill()
-  g.restore()
+  if (full) {
+    g.save()
+    g.translate(X(p.x), Z(p.z))
+    g.rotate(-p.a)
+    g.strokeStyle = '#112633'
+    g.lineWidth = 5
+    g.fillStyle = '#fff4c2'
+    g.beginPath()
+    g.moveTo(0, 20)
+    g.lineTo(13, -15)
+    g.lineTo(0, -9)
+    g.lineTo(-13, -15)
+    g.closePath()
+    g.stroke()
+    g.fill()
+    g.restore()
+  }
   if (!full) {
     const f = g.createRadialGradient(h, h, h * 0.73, h, h, h)
     f.addColorStop(0, '#00000000')

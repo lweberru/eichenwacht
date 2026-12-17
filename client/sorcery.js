@@ -1,3 +1,4 @@
+import { techniqueFX } from './arts.js'
 import * as T from './vendor/three.module.min.js'
 
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
@@ -86,10 +87,12 @@ export function sorcery(scene, glowTex) {
     return m
   })
   function cast(m, actor, time) {
-    if (!Object.hasOwn(palettes, m.fx) && !['arrow', 'swing'].includes(m.fx)) return
+    const technique = m.motion && (m.motion.slot >= 0 || m.fx === 'spark')
+    if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing'].includes(m.fx)) return
     if (alive.length >= 20) alive.shift()
     alive.push({
-      start: time + (m.motion ? m.motion.ms * (m.fx === 'arrow' ? 0.00058 : 0.00032) : 0),
+      technique,
+      start: time + (!technique && m.motion ? m.motion.ms * (m.fx === 'arrow' ? 0.00058 : 0.00032) : 0),
       motion: m.motion,
       weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
@@ -103,6 +106,7 @@ export function sorcery(scene, glowTex) {
     const length = delta.length()
     if (length > 0.001) ray(a.clone().lerp(b, 0.5), c, power, r, length, r, 0, 0, delta.normalize())
   }
+  const art = techniqueFX({ gem, loop, beam, dome })
   function paint(t, low) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
@@ -110,14 +114,16 @@ export function sorcery(scene, glowTex) {
       const { start, from, to, key, motion, weaponTip, trace } = alive[j]
       if (t < start) continue
       const age = Math.max(0, t - start)
-      if (age > 1.55) {
+      if (age > (alive[j].technique ? 2 : 1.55)) {
         alive.splice(j, 1)
         continue
       }
+      if (alive[j].technique) {
+        art(alive[j], age, low, halos[j])
+        continue
+      }
       if (key === 'arrow' || key === 'swing') {
-        const spin = motion?.weapon === 'blade' && motion.slot === 2
-        const quake = motion?.weapon === 'mace' && motion.slot === 2
-        const f = age / (spin ? motion.ms * 0.00058 : 0.29)
+        const f = age / 0.29
         if (f >= 1) {
           alive.splice(j, 1)
           continue
@@ -136,17 +142,6 @@ export function sorcery(scene, glowTex) {
           gem(tip, 0xffedc4, 1.55, 0.064, 0.148, 0.064, 0, 0, axis)
         } else {
           if (weaponTip) {
-            if (quake && age > 0.1)
-              loop(
-                from.clone().setY(0.09),
-                0xffbd73,
-                1 - f,
-                4.1 * (f - 0.33),
-                4.1 * (f - 0.33),
-                1,
-                0,
-                PI / 2,
-              )
             const tip = weaponTip()
             if (!trace.length || tip.distanceToSquared(trace.at(-1).tip) > 0.0005) trace.push({ tip, t })
             while (trace.length > 13 || trace[0]?.t < t - 0.107) trace.shift()

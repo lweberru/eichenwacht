@@ -9,10 +9,10 @@ export function attackPhase(motion, t) {
   const u = ((t - motion.began) * 1000) / motion.ms
   if (u < 0 || u >= 1) return
   const { weapon, slot } = motion
-  const bow = weapon === 'archery'
+  const bow = weapon === 'archery' || weapon === 'crossbow'
   const spin = weapon === 'blade' && slot === 2
-  const hammer = weapon === 'mace'
-  const heavy = hammer || (weapon === 'blade' && slot === 0)
+  const hammer = weapon === 'mace' || weapon === 'pick'
+  const heavy = hammer || (weapon === 'axe' && slot === 2) || (weapon === 'blade' && slot === 0)
   const guard = slot === 1 && (weapon === 'blade' || weapon === 'fencing')
   const thrust = weapon === 'fencing'
   const release = spin ? 0.27 : bow ? 0.58 : heavy ? 0.46 : 0.34
@@ -79,7 +79,16 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
     // Torso twists about the hips. The opposite arm leads the wind-up.
     off.rotation.x -= 0.48 * active
     free.rotation.x -= 0.54 * active
-    if (weapon === 'spell') {
+    if (weapon === 'crossbow') {
+      twist = -0.32 * active
+      lift = 1.28 * active + 0.25 * hit
+      wrist = 1.36 * active + 0.2 * hit
+      elbowBend = 0.16 * load + 0.34 * hit
+      off.rotation.x -= 0.92 * active
+      off.rotation.z += 0.54 * active
+      step = (slot === 0 ? 0.52 : 0.32) * load - 0.23 * hit
+      roll = slot === 2 ? -0.23 * active : slot === 1 ? 0.18 * load : 0
+    } else if (weapon === 'magic' || weapon === 'spell') {
       const protect = slot === 1
       twist = (protect ? 0.13 : -0.33) * load + 0.27 * hit
       lift = (protect ? 1.86 : 2.13) * load + 1.39 * hit
@@ -88,6 +97,13 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
       off.rotation.x -= (protect ? 1.35 : 0.68) * load + 0.87 * hit
       off.rotation.z += (protect ? 0.61 : 0.24) * active
       step = 0.21 * hit
+      wrist = 1.14 * hit + 0.74 * load
+      if (weapon === 'magic') {
+        lift += (slot === 2 ? 0.62 : slot === 0 ? 0.25 : 0) * load
+        spread += (slot === 2 ? 0.9 : slot === 0 ? -0.3 : 0) * active
+        twist += (slot === 2 ? 0.64 : slot === 0 ? -0.41 : 0) * load
+        if (slot === 2) off.rotation.z += 0.93 * active
+      }
     } else if (bow) {
       // Rotate side-on, raise the bow, pull to the cheek, then let the drawing hand recoil.
       twist = (slot === 2 ? 0.49 : 0.29) * active
@@ -149,10 +165,19 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
       free.rotation.x -= grab ? 0.35 * load : 1.13 * active
       roll = finish ? -0.31 * load : 0
       step = (grab ? 0.72 : 0.42) * hit
+    } else if (weapon === 'axe' && slot !== 2) {
+      const wide = slot === 0,
+        draw = slot === 1
+      twist = -(wide ? 1.32 : 0.67) * load + (wide ? 1.26 : 0.72) * hit
+      spread = (wide ? 1.42 : 0.62) * load + 0.25 * hit
+      lift = (draw ? 0.42 : wide ? 1.21 : 1.75) * load + (draw ? 1.9 : 0.93) * hit
+      wrist = 0.6 * load + 1.29 * hit
+      roll = (draw ? -0.31 : 0.18) * load + 0.22 * hit
+      step = (wide ? 0.62 : 0.39) * hit
     } else if (heavy) {
       const quake = hammer && slot === 2,
         knee = hammer && slot === 1
-      const power = slot === 0 || quake
+      const power = slot === 0 || quake || weapon === 'axe'
       twist = -(knee ? 0.91 : power ? 0.71 : 0.55) * load + (knee ? 0.9 : 0.49) * hit
       lift = (knee ? 0.63 : power ? 2.45 : 1.64) * load + (quake ? 0.38 : knee ? 0.53 : 1.15) * hit
       elbowBend = 0.58 * load

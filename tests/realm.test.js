@@ -228,7 +228,7 @@ for (const ending of [0, 1])
     chapter(8, 1 - ending)
     assert.deepEqual(p.crown, { stage: 9, ending, kills: 3 })
     assert.equal(p.honor, endings[ending].title)
-    assert.equal(p.bag.gold, 655)
+    assert.equal(p.bag.gold, 655 + 3 * 8) // Three skeletons also pay out immediately.
     assert.equal(p.bag.core, 3)
     assert.deepEqual(p.clothes, [0, 7])
     assert.ok(!p.ordersDone)
@@ -335,10 +335,10 @@ test('Every weapon school has three server-validated attacks with costs, shared 
         p = a.p
       position(p, { x: 0, z: -25 })
       if (slots[weapon]) p.bag[slots[weapon][0]] = 1
-      p.bag.arrow = 5
+      p.bag.herb = p.bag.arrow = 5
       a.op('weapon', { item: weapon })
       const wolf = { type: 'wolf', x: 0, z: -26, hp: 500, max: 500, id: 'victim', seconds: 10 }
-      const extra = { ...wolf, id: 'extra', x: 1 }
+      const extra = { ...wolf, id: 'extra', x: 0.3 }
       g.mobs.push(wolf, extra)
       const hit = () => a.op('act', { key: 1, id: wolf.id, special })
       if (thresholds[special]) {
@@ -350,12 +350,13 @@ test('Every weapon school has three server-validated attacks with costs, shared 
       const base = armament(p).damage
       hit()
       assert.equal(wolf.hp, 500 - Math.round(base * t.factor), t.name)
-      assert.equal(p.sp, 100 - t.sp)
-      assert.equal(p.bag.arrow, weapon !== 'archery' ? 5 : special === 2 ? 2 : 4)
+      assert.equal(weapon === 'magic' ? p.mp : p.sp, 100 - t.sp + (t.effect === 'riposte' ? 9 : 0))
+      assert.equal(p.bag.arrow, ['archery', 'crossbow'].includes(weapon) ? 4 : 5)
       assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
       if (t.effect === 'guard') assert.equal(g.damage(p, 10), 7)
       if (t.effect === 'snare') assert.ok(wolf.slow > g.now)
-      assert.equal(extra.hp < 500, t.effect === 'sweep')
+      assert.equal(extra.hp < 500, !!t.area)
+      g.now += t.ms
       const left = wolf.hp
       p.weapon = weapon === 'blade' ? 'wrestle' : 'blade'
       p.skills[p.weapon] = 80
@@ -405,6 +406,7 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   assert.equal(p.bag.gold, 20)
   for (const member of [a, b, c]) Object.assign(member.p, { hp: 10, x: 0, z: -32 })
   position(b.p, p, -19)
+  p.weapon = 'magic'
   const cast = (spell) => a.op('cast', { spell })
   cast('chorus')
   assert.equal(p.hp, 10)
@@ -421,7 +423,8 @@ test('Team spells exclude strangers and distant allies, require reagents and hav
   p.mp = 100
   cast('chorus')
   assert.equal(p.mp, 100)
-  assert.equal(p.bag.herb, 7)
+  assert.equal(p.bag.herb, 9)
+  assert.equal(p.bag.shard, 7)
   assert.deepEqual(Object.keys(recoverySeconds).sort(), Object.keys(spells).sort())
   g.now += 18000
   cast('chorus')
@@ -486,11 +489,13 @@ test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team
   assert.ok(copy.c.messages.some((m) => m.worldMessage?.phase === 'expired'))
   position(a.p, boss, 1)
   position(b.p, boss, 1)
+  const before = [a.p.bag.gold, b.p.bag.gold]
   g.hit(a.p, boss, boss.max)
   assert.ok(!g.hunts.boss)
-  assert.equal(g.db.loot.at(-1).bag.core, 3)
-  assert.equal(g.db.loot.at(-1).bag.gold, 900)
-  assert.ok(g.db.loot.at(-1).claim)
+  assert.equal(a.p.bag.core, 3)
+  assert.equal(a.p.bag.gold, before[0] + 450)
+  assert.equal(b.p.bag.gold, before[1] + 450)
+  assert.equal(g.db.loot.length, 0)
   assert.ok(c.messages.some((m) => m.worldMessage?.phase === 'victory'))
 })
 test('Monster patterns give time to dodge, include frost, fire, roar and alternating elite quakes', () => {
@@ -532,20 +537,26 @@ test('Every weapon and maneuver swings into empty space at full cost without pra
         p = a.p
       position(p, { x: 0, z: -25 })
       if (slots[mode]) p.bag[slots[mode][0]] = 1
-      p.bag.arrow = 5
+      p.bag.herb = p.bag.arrow = 5
       p.skills[mode] = 40
       a.op('weapon', { item: mode })
       const t = techniques[mode][special],
         before = structuredClone(p.skills)
       a.op('act', { key: 1, special, heading: Math.PI / 2 })
-      const shots = a.messages.filter((o) => o.fx === (mode === 'archery' ? 'arrow' : 'swing'))
-      const n = mode === 'archery' && special === 2 ? 3 : 1
-      assert.equal(shots.length, n, mode)
-      assert.ok(shots.some((m) => m.motion?.weapon === mode && m.motion.slot === (special ?? -1)))
-      assert.ok(shots.every((o) => o.to === undefined && o.x > 0 && Number.isFinite(o.z)))
-      assert.equal(p.sp, 100 - (t?.sp || 5))
-      assert.equal(p.bag.arrow, mode === 'archery' ? 5 - n : 5)
-      assert.equal(a.s.next, g.now + armament(p, g.now).delay)
+      const ranged = ['archery', 'crossbow'].includes(mode)
+      const shots = a.messages.filter(
+        (o) => o.fx === (ranged ? 'arrow' : mode === 'magic' ? 'spark' : 'swing'),
+      )
+      assert.equal(shots.length, 1, mode)
+      const [m] = shots
+      assert.equal(m.motion.weapon, mode)
+      assert.equal(m.motion.slot, special ?? -1)
+      assert.ok(m.to === undefined && m.x > 0 && Number.isFinite(m.z))
+      assert.equal(mode === 'magic' ? p.mp : p.sp, 100 - (t?.sp || 5))
+      assert.equal(p.bag.arrow, ranged && t ? 4 : 5)
+      assert.equal(p.bag.herb, mode === 'magic' && t ? 4 : 5)
+      if (t) assert.ok(a.s.next >= g.now + t.ms * 0.76 - 1 && a.s.next <= g.now + t.ms)
+      else assert.equal(a.s.next, g.now + armament(p, g.now).delay)
       if (t) assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
       if (t?.effect === 'guard') assert.equal(p.brace, g.now + 4000)
       assert.deepEqual(p.skills, before)
@@ -559,6 +570,7 @@ test('Each offensive spell flies without a target, pays once, recharges and awar
     p.skills.magic = 80
     Object.assign(p.bag, spell.cost)
     const before = structuredClone(p.skills)
+    p.weapon = 'magic'
     a.op('cast', { spell: key })
     const fx = a.messages.find((m) => m.fx === key)
     assert.ok(fx, key)
@@ -581,7 +593,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     p.skills.magic = 70
     p.skills.mace = 30
     p.bag.mace = 1
-    if (key === 'mace') a.op('weapon', { item: key })
+    a.op('weapon', { item: key === 'mace' ? key : 'magic' })
     for (const k in spells[key]?.cost) p.bag[k] = 30
     const wolf = { type: 'wolf', id: 'front', x: 0, z: -26, hp: 500, max: 500 }
     const other = { ...wolf, id: 'rear', z: -24.5 }

@@ -72,7 +72,8 @@ test('New pets need their own food, defend their owner and persist, wild monster
       assert.deepEqual(new Game(structuredClone(g.db)).db.players.one.pets, [type])
     } else {
       g.hit(p, mob, 1000)
-      for (const [k, n] of Object.entries(kind.drop)) assert.equal(g.db.loot.at(-1).bag[k], n)
+      for (const [k, n] of Object.entries(kind.drop)) assert.equal(p.bag[k], n)
+      assert.equal(g.db.loot.length, 0)
     }
   }
 })

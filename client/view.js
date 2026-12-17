@@ -44,7 +44,7 @@ export function createView(canvas) {
     overview = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180),
     lens = new T.PerspectiveCamera(),
     horizon = atmosphere(scene)
-  let axes, frame, localId, hands
+  let axes, frame, hands
   const orient = (v) => {
     axes = v
   }
@@ -519,7 +519,6 @@ export function createView(canvas) {
       }
   }
   function draw(state, p, t, dt, goal, hover, planning) {
-    localId = p.id
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
@@ -631,7 +630,12 @@ export function createView(canvas) {
       m.rotation.set(i + t, 2 * t + i, i + Math.sin(t))
     }
     let kit
-    for (const remote of state.entities) {
+    for (const entity of state.entities) {
+      const current = actors.get(entity.id)?.motion
+      const remote =
+        current?.work && t - current.began < current.ms / 1000
+          ? { ...entity, weapon: current.weapon, weaponTier: 0, shieldTier: undefined }
+          : entity
       if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
@@ -698,6 +702,7 @@ export function createView(canvas) {
           m.add(halo)
           colors.set(halo, halo.material)
         }
+        if (current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
         m.attire = attire
         m.weapon = remote.weapon
@@ -781,18 +786,6 @@ export function createView(canvas) {
     draw,
     local,
     orient,
-    pivot: () => {
-      const me = actors.get(localId)
-      const point =
-        me && !axes.eyes
-          ? frame.project(me.position.x, me.position.z, me.riding ? 2 : me.swim > 0.5 ? 0.4 : 1.15)
-          : null
-      return {
-        x: point?.scale ? point.x : width / 2,
-        y: point?.scale ? point.y : height / 2,
-        radius: Math.max(58, Math.min(width, height) * 0.155),
-      }
-    },
     ground: (x, z) => axes.ground(x, z),
     world,
     actors,

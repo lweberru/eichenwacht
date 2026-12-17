@@ -48,15 +48,22 @@ test('Resources are shared, timed, range-limited and materials cannot be duplica
   act(a, 4, tree.id)
   assert.equal(a.p.bag.wood, undefined)
   for (const s of [a, b]) Object.assign(s.p, { x: tree.x + 1, z: tree.z })
+  for (let n = 0; n < 4; n++) {
+    act(a, 4, tree.id)
+    act(b, 4, tree.id)
+    assert.ok(!g.spent[tree.id])
+    assert.equal(a.p.bag.wood, undefined)
+  }
   act(a, 4, tree.id)
   act(b, 4, tree.id)
+  assert.ok(!b.work)
   assert.equal(a.p.bag.wood, 4)
   assert.equal(b.p.bag.wood, undefined)
   g.now += 60000
   act(b, 4, tree.id)
   assert.equal(b.p.bag.wood, undefined)
   g.now += 15 * 60000
-  act(b, 4, tree.id)
+  for (let i = 0; i < 5; i++) act(b, 4, tree.id)
   assert.equal(b.p.bag.wood, 4)
   op(a, { op: 'craft', item: 'sword' })
   assert.equal(a.p.bag.wood, 4)
@@ -96,6 +103,7 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   op(a, { op: 'steal', id: b.p.id })
   assert.equal(b.p.bag.gold, 37)
   assert.equal(a.p.bounty, 10)
+  a.p.weapon = 'magic'
   for (let i = 0; i < 6; i++) act(a, 2, b.p.id)
   assert.equal(a.p.bounty, 40)
   assert.ok(b.p.death)
@@ -108,6 +116,7 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(g.db.loot.length, 0)
   b.p.z = SAFE + 1
   b.p.bag.resin = 6
+  b.p.weapon = 'magic'
   for (let i = 0; i < 6; i++) act(b, 2, a.p.id)
   assert.equal(b.p.bag.gold, 40)
   assert.equal(a.p.bounty, 0)
@@ -147,10 +156,10 @@ test('Ranged monster combat grants loot and the northern shrine accepts fire hea
   const { g, a, act } = setup()
   const m = g.mobs.find((o) => o.type === 'wyrm')
   Object.assign(a.p, { x: m.x + 6, z: m.z })
+  a.p.weapon = 'magic'
   for (let i = 0; i < 6; i++) act(a, 2, m.id)
   assert.ok(m.hp <= 0)
-  a.p.x = m.x + 1
-  act(a, 0, g.db.loot[0].id)
+  assert.equal(g.db.loot.length, 0)
   assert.equal(a.p.bag.ruby, 1)
   const shrine = objects.find((o) => o.type === 'ruin')
   Object.assign(a.p, { x: shrine.x + 2, z: shrine.z })
@@ -197,6 +206,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
   g.rules.pvp = false
   g.rules.harvest = 2
   a.p.z = b.p.z = -30
+  a.p.weapon = 'magic'
   act(a, 2, b.p.id)
   op(a, { op: 'steal', id: b.p.id })
   assert.equal(a.p.bag.gold, 40)
@@ -212,7 +222,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
 
 import { catalog, maxima } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
-test('All 43 skills train through play. Attributes and derived values rise.', () => {
+test('All 45 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
     p = a.p
   const doIt = (m) => op(a, m)
@@ -231,7 +241,7 @@ test('All 43 skills train through play. Attributes and derived values rise.', ()
   ]) {
     const o = objects.find((o) => o.type === type)
     at(o)
-    act(a, key, o.id)
+    for (let i = 0; i < ([4, 5].includes(key) ? 5 : 1); i++) act(a, key, o.id)
   }
   Object.assign(p, { x: river(0) - 3, z: 0 })
   act(a, 6)
@@ -242,7 +252,7 @@ test('All 43 skills train through play. Attributes and derived values rise.', ()
   const wolf = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
   Object.assign(p, { x: 1, z: -25 })
-  for (const item of ['mace', 'fencing', 'wrestle', 'archery', 'blade']) {
+  for (const item of ['axe', 'crossbow', 'mace', 'fencing', 'wrestle', 'archery', 'blade']) {
     doIt({ op: 'weapon', item })
     act(a, 1, wolf.id)
   }
@@ -256,6 +266,7 @@ test('All 43 skills train through play. Attributes and derived values rise.', ()
     g.tick(0.05, g.now + 50)
   }
   g.hurt(p, 10, undefined, true)
+  a.p.weapon = 'magic'
   act(a, 3)
   p.mp = 30
   skill('meditation')
@@ -287,7 +298,7 @@ test('All 43 skills train through play. Attributes and derived values rise.', ()
     Object.keys(catalog).filter((k) => !p.skills[k]),
     [],
   )
-  assert.equal(Object.keys(catalog).length, 43)
+  assert.equal(Object.keys(catalog).length, 45)
   for (const [k, attr] of [
     ['hp', 'str'],
     ['mp', 'int'],
@@ -319,9 +330,12 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     const { g, a, b, op } = setup()
     const p = a.p,
       m = g.mobs.find((o) => o.type === 'wolf')
+    g.mobs = [m]
+    m.hp = m.max = 1000
     Object.assign(p, { x: 1, z: -25, hp: 30, bag: {} })
     Object.assign(b.p, { x: 2, z: -25, hp: 30 })
     a.p.team = b.p.team = 'test'
+    p.weapon = 'magic'
     p.skills.magic = s.level
     if (!p.book.includes(key)) p.book.push(key)
     const cast = () => op(a, { op: 'cast', spell: key, id: s.power ? m.id : undefined })
@@ -408,8 +422,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     assert.equal(a.p.pets.length, 0)
     act(a, 1, mob.id)
     assert.ok(messages.some((m) => m.voice === 'death' && m.type === type))
-    const bag = g.db.loot[0]
-    act(a, 0, bag.id)
+    assert.equal(g.db.loot.length, 0)
     assert.ok(a.p.bag.gold > 40)
     g.tick(0.05, mob.returnAt - 1)
     assert.ok(mob.hp <= 0)
@@ -438,7 +451,7 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
     mob = g.mobs.find((m) => m.type === 'wolf')
   Object.assign(p, { x: 0, z: -25 })
   Object.assign(b.p, { x: 1, z: -25 })
-  Object.assign(mob, { x: 13, z: -25 })
+  Object.assign(mob, { x: 13, z: -25, hp: 500, max: 500 })
   op(a, { op: 'weapon', item: 'archery' })
   assert.equal(p.weapon, 'blade')
   Object.assign(p.bag, { wood: 5, ore: 1 })
@@ -451,22 +464,25 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
   const hp = mob.hp
   act(a, 1, mob.id)
   assert.ok(messages.some((m) => m.fx === 'arrow' && m.to === mob.id))
-  assert.equal(p.bag.arrow, 9)
+  assert.equal(p.bag.arrow, 10)
   assert.ok(mob.hp < hp)
   const remaining = mob.hp
   g.handle(a, { op: 'weapon', item: 'blade' })
   g.handle(a, { op: 'weapon', item: 'archery' })
   g.handle(a, { op: 'act', key: 1, id: mob.id })
-  assert.equal(p.bag.arrow, 9)
+  assert.equal(p.bag.arrow, 10)
   mob.x = 13.1
   act(a, 1, mob.id)
-  assert.equal(p.bag.arrow, 9)
+  assert.equal(p.bag.arrow, 10)
   mob.x = 11
   delete p.bag.arrow
   act(a, 1, mob.id)
   assert.equal(p.weapon, 'archery')
-  assert.equal(mob.hp, remaining)
-  assert.ok(messages.some((m) => m.log?.includes('Keine Pfeile')))
+  assert.ok(mob.hp < remaining)
+  const after = mob.hp
+  op(a, { op: 'act', key: 1, special: 0, id: mob.id })
+  assert.equal(mob.hp, after)
+  assert.ok(messages.some((m) => m.log?.includes('einen Pfeil')))
   delete p.bag.bow
   g.tick(0.05, g.now + 50)
   assert.equal(p.weapon, 'blade')

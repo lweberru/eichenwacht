@@ -1,3 +1,5 @@
+import { weapons } from './progression.js'
+import { equipped } from './equipment.js'
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
   fire: 1.6,
@@ -15,49 +17,123 @@ export const recoverySeconds = {
   chorus: 18,
   aegis: 32,
 }
-const move = (name, effect, factor, sp, seconds, range = 0) => ({
+const move = (name, effect, factor, sp, seconds, ms, range = 0, area) => ({
   name,
   effect,
   factor,
   sp,
   seconds,
+  ms,
   range,
+  area,
 })
+// Areas are evaluated from the wielder, except for bursts centred on the first hit.
+const circle = (limit, radius) => ({ shape: 'circle', limit, radius })
+const cone = (degrees, limit) => ({ shape: 'cone', degrees, limit })
+const line = (width, limit) => ({ shape: 'line', width, limit })
+const burst = (radius, limit) => ({ shape: 'burst', radius, limit })
 export const techniques = {
   blade: [
-    move('Wuchthieb', 'heavy', 1.65, 13, 5),
-    move('Klingenwall', 'guard', 0.9, 17, 12),
-    move('Wirbel', 'sweep', 1.3, 25, 10),
+    move('Wuchthieb', 'heavy', 2.85, 10, 5, 1140),
+    move('Klingenwall', 'guard', 2.1, 14, 12, 1080, 0.8, cone(120, 3)),
+    move('Wirbel', 'sweep', 2.75, 18, 10, 1460, 1.5, circle(7)),
+  ],
+  axe: [
+    move('Spalter', 'cleave', 2.2, 12, 6, 1360, 1, cone(115, 5)),
+    move('Bluternte', 'leech', 2.4, 14, 12, 1370),
+    move('Richtbeil', 'execute', 2.8, 18, 11, 1660),
   ],
   mace: [
-    move('Brecher', 'heavy', 1.7, 16, 6),
-    move('Knieschlag', 'snare', 1.1, 14, 9),
-    move('Erdbeben', 'sweep', 1.45, 26, 12),
+    move('Brecher', 'break', 2.6, 13, 7, 1430),
+    move('Knieschlag', 'snare', 2.3, 12, 8, 1210, 1),
+    move('Erdbeben', 'quake', 2.05, 19, 14, 1600, 2.7, circle(8)),
   ],
   fencing: [
-    move('Ausfall', 'reach', 1.45, 11, 4, 1.5),
-    move('Riposte', 'guard', 1.15, 15, 12),
-    move('Herzstich', 'execute', 1.4, 22, 10),
+    move('Ausfall', 'reach', 2.95, 9, 4, 1030, 2.2, line(0.85, 3)),
+    move('Riposte', 'riposte', 2.9, 12, 10, 1050),
+    move('Herzstich', 'execute', 3.65, 16, 10, 1290, 0.5),
   ],
   archery: [
-    move('Zielschuss', 'reach', 1.5, 13, 5, 3),
-    move('Fesselpfeil', 'snare', 1, 14, 9),
-    move('Salve', 'sweep', 1.2, 24, 11),
+    move('Adlerauge', 'snipe', 3.95, 13, 8, 1650, 11),
+    move('Fesselpfeil', 'snare', 2.15, 11, 7, 1140, 2),
+    move('Salve', 'volley', 2.05, 16, 10, 1320, 1, cone(72, 5)),
+  ],
+  crossbow: [
+    move('Durchschuss', 'pierce', 2.2, 11, 6, 1320, 4, line(1, 4)),
+    move('Widerhaken', 'break', 2.45, 14, 10, 1420, 2),
+    move('Splitterhagel', 'shatter', 2.25, 17, 13, 1520, 1, burst(4.5, 6)),
+  ],
+  magic: [
+    move('Sternlanze', 'beam', 3.55, 11, 6, 1320, 6),
+    move('Eisblüte', 'freeze', 2.35, 14, 10, 1440, 1, burst(4.8, 6)),
+    move('Supernova', 'nova', 2.7, 20, 14, 1650, 0, circle(8, 6.5)),
   ],
   wrestle: [
-    move('Haken', 'heavy', 1.7, 11, 4),
-    move('Griff', 'snare', 1.2, 14, 8),
-    move('Finale', 'execute', 1.45, 20, 9),
+    move('Haken', 'heavy', 3, 8, 4, 1020),
+    move('Griff', 'snare', 2.45, 10, 8, 1040),
+    move('Donnerfaust', 'wave', 2.7, 15, 10, 1240, 1.7, cone(135, 4)),
   ],
 }
 export const effectText = {
-  heavy: 'Verstärkter Treffer',
-  guard: '4 s lang 30 % weniger Schaden',
-  snare: 'Verlangsamt 3 s, im PvP 1,3 s',
-  sweep: 'Zusätzliche Monster bei halbem Schaden',
-  execute: 'Doppelter Grundschaden unter 35 % Leben',
-  reach: 'Erhöhte Reichweite',
+  heavy: 'Wuchtiger Einzeltreffer',
+  guard: '4 s lang 30 % Schutz',
+  sweep: 'Rundumschlag',
+  cleave: 'Breiter Hieb',
+  leech: 'Heilt um 20 % des Schadens, maximal 18 LP',
+  execute: '50 % mehr Schaden unter 35 % Leben',
+  break: 'Monster erleidet 6 s lang +6 Schaden je Treffer',
+  snare: 'Bremst 4 s, im PvP 1,3 s',
+  quake: 'Bodenwelle bremst 3 s',
+  reach: 'Stich durch die Reihe',
+  riposte: '4 s lang 30 % Schutz und 9 Ausdauer zurück bei Treffer',
+  snipe: 'Präzisionsschuss, +12 Punkte Trefferchance',
+  volley: 'Fünf Pfeile im Fächer',
+  pierce: 'Durchschlägt eine Reihe',
+  shatter: 'Explodiert am Ziel',
+  beam: 'Fokussierter Lichtstrahl, +8 Punkte Trefferchance',
+  freeze: 'Bremst 3 s, gefriert Wasser und löscht Feuer',
+  nova: 'Lichtwelle im ganzen Umkreis',
+  wave: 'Druckwelle nach vorn',
 }
+export const techniqueRange = (mode, t) =>
+  t?.area?.shape === 'circle' && t.area.radius ? t.area.radius : weapons[mode].range + (t?.range || 0)
+export function shapeText(t) {
+  const a = t.area
+  if (!a) return 'Einzelziel'
+  const kind =
+    a.shape === 'circle'
+      ? 'Rundum'
+      : a.shape === 'burst'
+        ? 'Radius ' + a.radius + ' m'
+        : a.shape === 'line'
+          ? 'Linie'
+          : a.degrees + '°'
+  return kind + ' · bis ' + a.limit + ' Ziele'
+}
+export const thresholdWear = 60
+export const repairCost = (wear) => Math.ceil(wear / 6)
+export const wears = (mode) => weapons[mode].group === 'melee' && mode !== 'wrestle'
+export function weaponKey(p) {
+  return equipped(p, p.weapon)?.id || 'starter'
+}
+export function costText(mode, t) {
+  const magic = mode === 'magic'
+  return (
+    (t?.sp || 5) +
+    (magic ? ' Mana' : ' Ausdauer') +
+    (!t
+      ? ''
+      : magic
+        ? ' + 1 Sternkraut'
+        : weapons[mode].group === 'ranged'
+          ? ' + 1 Pfeil'
+          : wears(mode)
+            ? ' + 1 Verschleiß'
+            : '')
+  )
+}
+export const timing = (mode, slot, delay = weapons[mode].delay) =>
+  techniques[mode][slot]?.ms || Math.min(delay, 540)
 export const thresholds = [0, 10, 25]
 // Only hostile direct actions roll. A sweep, chain or salvo rolls once for its main hit.
 export function accuracy(p, school = p.weapon) {
@@ -69,19 +145,23 @@ export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)
 export function techniqueInfo(mode, i) {
   const t = techniques[mode][i]
-  return (
-    t.name +
-    ' · Rang ' +
-    thresholds[i] +
-    ' · ' +
-    Math.round(t.factor * 100) +
-    ' % · ' +
-    t.sp +
-    ' Ausdauer · ' +
-    t.seconds +
-    ' s · ' +
-    effectText[t.effect] +
-    (t.range ? ' +' + t.range + ' m' : '') +
-    (mode === 'archery' && i === 2 ? ' · 3 Pfeile' : '')
+  return [
+    t.name,
+    'Rang ' + thresholds[i],
+    Math.round(t.factor * 100) + ' %',
+    shapeText(t),
+    techniqueRange(mode, t).toLocaleString('de-DE') + ' m',
+    effectText[t.effect],
+    costText(mode, t),
+    'Pause ' + t.seconds + ' s',
+  ].join(' · ')
+}
+
+// Shared cue for impact sparks, audio and numbers, relative to the start of the pose.
+export function contact(motion) {
+  if (!motion || motion.slot < 0) return motion?.weapon === 'magic' ? 390 : 0
+  return Math.round(
+    motion.ms *
+      ({ archery: 0.76, crossbow: 0.76, mace: 0.66, magic: 0.63, axe: 0.61 }[motion.weapon] || 0.55),
   )
 }

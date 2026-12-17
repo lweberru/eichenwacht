@@ -2,12 +2,14 @@
 export const attributes = { str: 'Stärke', dex: 'Geschick', int: 'Intelligenz', agi: 'Tempo' }
 export const groups = {
   'Waffen & Abwehr': {
-    blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen.'],
-    archery: [
-      'Bogenschießen',
+    axe: ['Axtkampf', 'str', 'Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen.'],
+    crossbow: [
+      'Armbrustschießen',
       'dex',
-      'Bogen und Pfeile einsetzen. Stärkere Schüsse und kürzere Pausen.',
+      'Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen.',
     ],
+    blade: ['Schwertkampf', 'str', 'Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen.'],
+    archery: ['Bogenschießen', 'dex', 'Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen.'],
     fencing: ['Fechten', 'dex', 'Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen.'],
     mace: ['Keulenkampf', 'str', 'Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen.'],
     wrestle: ['Ringen', 'str', 'Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen.'],
@@ -21,7 +23,11 @@ export const groups = {
     ],
   },
   'Magie & Heilung': {
-    magic: ['Magie', 'int', 'Zaubern. +1 Schaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik.'],
+    magic: [
+      'Magie',
+      'int',
+      'Mit dem Zauberstab treffen oder zaubern. +1 Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik.',
+    ],
     heal: ['Heilkunde', 'int', 'Wunden heilen oder verbinden. Mehr Heilung.'],
     resist: ['Magieresistenz', 'str', 'Magische Treffer erleiden. −1 Schaden je 10 Ränge.'],
     evaluate: ['Magiekunde', 'int', 'Angriffszauber wirken. +1 Schaden je 10 Ränge.'],
@@ -39,7 +45,7 @@ export const groups = {
     inscription: [
       'Inschriftenkunde',
       'int',
-      'Reiserunen schreiben. Ab Rang 10 mehr Runen pro Herstellung.',
+      'Runen schreiben und Zauberstäbe bauen. Mehr Runen und stärkere Stabangriffe. Bessere Stäbe ab 10, 30 und 60.',
     ],
   },
   'Wildnis & Tiere': {
@@ -59,8 +65,16 @@ export const groups = {
       'dex',
       'Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen.',
     ],
-    wood: ['Holzfällen', 'str', 'Bäume fällen. +1 Holz je 20 Ränge.'],
-    ore: ['Bergbau', 'str', 'Erz abbauen. +1 Erz je 20 Ränge.'],
+    wood: [
+      'Holzfällen',
+      'str',
+      'Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag.',
+    ],
+    ore: [
+      'Bergbau',
+      'str',
+      'Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag.',
+    ],
     fish: ['Angeln', 'dex', 'Am Wasser angeln. +1 Fisch je 20 Ränge.'],
     herb: ['Kräuterkunde', 'int', 'Kräuter sammeln. +1 Kraut je 15 Ränge.'],
     tame: [
@@ -101,7 +115,7 @@ export const groups = {
     fletcher: [
       'Bogenbau',
       'dex',
-      'Bögen und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Bögen ab 10, 30 und 60.',
+      'Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60.',
     ],
     tinker: ['Feinmechanik', 'dex', 'Dietriche bauen. Ab Rang 10 zusätzliche Dietriche.'],
     trade: [
@@ -175,10 +189,20 @@ function advance(p, stat) {
     p.stats[stat] = Math.min(100, p.stats[stat] + 1)
   }
 }
+export const strokes = (level) => Math.max(2, 5 - Math.floor(level / 25))
+export function yieldAmount(item, level, roll) {
+  const base = (item === 'wood' ? 4 : item === 'ore' ? 3 : 1) + Math.floor(level / 20)
+  if (item === 'fish' || roll >= level / 125) return base
+  return base + 1 + Math.floor(level / 40)
+}
+export const styles = { melee: 'Nahkampf', ranged: 'Fernkampf', magic: 'Magie' }
 export const weapons = {
-  blade: { name: 'Klinge', d: 14, range: 2.8, delay: 640 },
-  mace: { name: 'Streitkolben', d: 31, range: 2.6, delay: 980, item: 'mace' },
-  fencing: { name: 'Rapier', d: 17, range: 3, delay: 455, item: 'rapier' },
-  archery: { name: 'Bogen', d: 22, range: 13, delay: 840, item: 'bow' },
-  wrestle: { name: 'Fäuste', d: 10, range: 2.1, delay: 480 },
+  axe: { group: 'melee', name: 'Streitaxt', d: 32, range: 2.9, delay: 930, item: 'axe' },
+  crossbow: { group: 'ranged', name: 'Armbrust', d: 31, range: 15, delay: 1090, item: 'crossbow' },
+  magic: { group: 'magic', name: 'Zauberstab', d: 18, range: 12, delay: 760 },
+  blade: { group: 'melee', name: 'Klinge', d: 14, range: 2.8, delay: 640 },
+  mace: { group: 'melee', name: 'Streitkolben', d: 31, range: 2.6, delay: 980, item: 'mace' },
+  fencing: { group: 'melee', name: 'Rapier', d: 17, range: 3, delay: 455, item: 'rapier' },
+  archery: { group: 'ranged', name: 'Bogen', d: 22, range: 13, delay: 840, item: 'bow' },
+  wrestle: { group: 'melee', name: 'Fäuste', d: 10, range: 2.1, delay: 480 },
 }

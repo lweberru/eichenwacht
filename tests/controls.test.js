@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
-import { orbitDegrees, movingButtons, worldAction } from '../client/touch.js'
+import { orientation, course } from '../client/camera.js'
+import { lookDelta, movingButtons, worldAction } from '../client/touch.js'
 import { atlas } from '../client/fog.js'
 import { chartFor, indexAt, seen } from '../client/exploration.js'
 import { Game } from '../server/game.js'
@@ -24,16 +25,25 @@ test('Tapping a monster respects the current weapon range and does not chase it'
   assert.equal(worldAction('mouse', monster, 8, weapons.blade.range), 'approach')
 })
 
-test('One-finger orbits follow the side of the projected character and stay stable at the centre', () => {
-  const centre = { x: 590, y: 405, radius: 118 }
-  const point = (x, y) => ({ clientX: centre.x + x, clientY: centre.y + y })
-  const drag = (x, y, u, v) => orbitDegrees(point(x, y), point(u, v), centre)
-  assert.ok(drag(250, -60, 250, 60) > 25)
-  assert.equal(drag(250, -60, 250, 60), -drag(-250, -60, -250, 60))
-  assert.equal(drag(-50, -170, 50, -170), -drag(-50, 170, 50, 170))
-  assert.equal(drag(0, 0, 45, 20), 0)
-  assert.ok(Math.abs(drag(-5, 1, 6, 1)) < 0.1)
-  assert.ok(Math.abs(drag(-185, 1, -185, -1)) < 1)
+test('Free swipes use the same yaw and pitch on both sides. Radar and walk share the camera axes.', () => {
+  for (const clientX of [30, 500, 950]) {
+    const from = { clientX, clientY: 100 }
+    assert.deepEqual(lookDelta(from, { clientX: clientX + 100, clientY: 100 }), [-27, 0])
+    assert.deepEqual(lookDelta(from, { clientX, clientY: 200 }), [0, 18])
+  }
+  for (const yaw of [-180, -137, -90, 0, 66, 90, 179]) {
+    for (const [x, z] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ]) {
+      const { dx, dz } = orientation(yaw, 3).ground(x, z)
+      const r = (course(yaw, dx, dz) * Math.PI) / 180
+      assert.ok(Math.abs(Math.sin(r) - x) < 1e-8)
+      assert.ok(Math.abs(Math.cos(r) + z) < 1e-8)
+    }
+  }
 })
 
 test('All first-person attacks have distinct movement, a neutral recovery and no camera displacement', () => {
@@ -236,6 +246,7 @@ test('Movement and sprint persist on the server while attacking and casting', ()
   assert.ok(p.x > x)
   const next = p.x
   g.now = s.next + 1
+  g.handle(s, { op: 'weapon', item: 'magic' })
   g.handle(s, { op: 'cast', spell: 'fire' })
   g.tick(0.05, g.now + 50)
   assert.ok(p.x > next)

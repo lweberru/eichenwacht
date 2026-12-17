@@ -1,6 +1,7 @@
 import { elixirs } from './arcana.js'
 import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
-import { weapons, rank } from './progression.js'
+import { costText, wears, thresholdWear, weaponKey } from './combat.js'
+import { weapons, rank, styles } from './progression.js'
 import { skills, names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
@@ -41,23 +42,40 @@ export function inventory(p, now, { money, button, row, tags }) {
     '<small>' +
     [set.armor?.name || 'Ohne Rüstung', set.shield?.name || 'Ohne Schild'].join(' · ') +
     '</small></div>'
-  html +=
-    '<h3>Waffenwahl</h3><div class="modes">' +
-    Object.entries(weapons)
-      .map(([k, w]) =>
-        button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !equipped(p, k)),
-      )
-      .join('') +
-    '</div>'
-  if (p.weapon === 'archery')
+  for (const [group, title] of Object.entries(styles)) {
     html +=
-      '<p class="equipped">' +
+      '<h3>' +
+      title +
+      '</h3><div class="modes">' +
+      Object.entries(weapons)
+        .filter(([, w]) => w.group === group)
+        .map(([k, w]) =>
+          button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !equipped(p, k)),
+        )
+        .join('') +
+      '</div>'
+  }
+  const mode = p.weapon
+  html += '<p class="equipped">Standard · ' + costText(mode) + '<br>'
+  if (wears(mode))
+    html +=
+      'Schärfe · ' +
+      (thresholdWear - (p.wear?.[weaponKey(p)] || 0)) +
+      '/' +
+      thresholdWear +
+      ' Spezialangriffe. Schmied am Marktstand.'
+  else if (mode === 'magic')
+    html +=
+      'Spezialangriff · 1 Sternkraut (' +
+      (p.bag.herb || 0) +
+      ' im Gepäck). Sprüche im Zauberbuch benötigen eigene Zutaten.'
+  else if (weapons[mode].group === 'ranged')
+    html +=
+      'Spezialschuss · 1 Pfeil (' +
       (p.bag.arrow || 0) +
-      ' Pfeile · ' +
-      (p.bag.arrow
-        ? 'Auf den Gegner tippen oder Ziel wählen und mit der Leertaste schießen.'
-        : 'Pfeile unter C herstellen oder am Markt kaufen.') +
-      '</p>'
+      ' im Gepäck). Pfeile unter C herstellen oder am Markt kaufen.'
+  else html += 'Ringen benötigt nur Ausdauer.'
+  html += '</p>'
   html += row(
     'torch',
     'Fackeln × ' +
@@ -81,7 +99,12 @@ export function inventory(p, now, { money, button, row, tags }) {
       active = equipped(p, v.slot)?.id === k && (!weapons[v.slot] || p.weapon === v.slot)
     html += row(
       v.base,
-      gearName(k) + (p.bag[k] > 1 ? ' × ' + p.bag[k] : '') + '<small>' + properties(v) + '</small>',
+      gearName(k) +
+        (p.bag[k] > 1 ? ' × ' + p.bag[k] : '') +
+        '<small>' +
+        properties(v) +
+        (p.wear?.[k] ? ' · Schärfe ' + (thresholdWear - p.wear[k]) + '/' + thresholdWear : '') +
+        '</small>',
       active
         ? '<span class="sys">Angelegt</span>'
         : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v)),

@@ -82,6 +82,9 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range) {
   }
 }
 
+export function course(yaw, dx, dz) {
+  return Math.hypot(dx, dz) > 0.001 ? yaw + (Math.atan2(dx, -dz) * 180) / Math.PI : 0
+}
 export function cameraControls(apply, notice, facing) {
   let angle = 0,
     tilt = 45,
@@ -95,12 +98,14 @@ export function cameraControls(apply, notice, facing) {
     }
   } catch {}
   const $ = (s) => document.querySelector(s)
-  let save
+  let save, lastCourse
+  const radar = $('#radar')
   function set(yaw, pitch) {
     angle = ((((yaw + 180) % 360) + 360) % 360) - 180
     const eyes = !!previous
     tilt = Math.min(80, Math.max(eyes ? -45 : 3, pitch))
     apply(orientation(angle, tilt, eyes))
+    radar.style.setProperty('--yaw', angle + 'deg')
     const button = $('#eyes')
     button.setAttribute('aria-pressed', String(eyes))
     button.title = eyes ? 'Zurück zur Außenansicht' : 'Durch die Augen der Figur'
@@ -201,7 +206,7 @@ export function cameraControls(apply, notice, facing) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Ziehe einen Finger im Bogen um deine Figur. Rechts und links dreht dieselbe Wischrichtung die Welt entgegengesetzt. Mit zwei Fingern neigst, drehst oder zoomst du. Auf Augenhöhe steuerst du mit einem Finger die Blickrichtung. Der Kompass stellt die Ansicht zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische auf freier Fläche nach links oder rechts, um Sicht und Laufrichtung zu drehen. Hoch und runter neigt die Kamera. Zwei Finger zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt die Ansicht zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',
@@ -222,6 +227,12 @@ export function cameraControls(apply, notice, facing) {
     toggleEyes,
     get eyes() {
       return !!previous
+    },
+    track(dx, dz) {
+      const next = course(angle, dx, dz)
+      if (lastCourse === next) return
+      lastCourse = next
+      radar.style.setProperty('--course', next + 'deg')
     },
     get heading() {
       return previous ? (angle * Math.PI) / 180 + Math.PI : undefined

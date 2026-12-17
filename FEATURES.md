@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.15.2 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.16.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -15,11 +15,11 @@
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
 | Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
-| Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 20 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
+| Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
-| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Ein Finger dreht die Welt um die Figur oder steuert den Blick auf Augenhöhe, auch während des Laufens. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
-| Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
+| Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
@@ -30,10 +30,10 @@
 | Weltereignisse | Bis zu 20 Minuten. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
 | Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
-| Freie Angriffe | Standardangriffe, 15 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
+| Freie Angriffe | Standardangriffe, 24 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
-| Feuer und Eis | Fünf Sprüche wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
+| Feuer und Eis | Fünf Sprüche sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -46,20 +46,24 @@
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
-| Charakterentwicklung | 43 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, langsameres Lernen auf hohen Rängen, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
-| Kampf | Klinge, Rapier, Streitkolben, Bogen mit Pfeilzähler und direktem Schuss per Klick, Fäuste, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
+| Charakterentwicklung | 45 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, langsameres Lernen auf hohen Rängen, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
+| Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
 | Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
-| Ausrüstung | Je fünf Güten für Klinge, Bogen, Rapier, Streitkolben, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
+| Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
 | Magie | 14 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit fünf Goldlektionen und sieben Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit neun festen Kapiteln, drei Spurensuchen, einer Dungeonprüfung, zwei Enden, Titel und Kronenornat. Eigener Fortschritt je Figur, unabhängig von KI und Nebenaufträgen | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
-| Waffenangriffe | 15 Manöver für fünf Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Rang, Ausdauer, Abklingzeit und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
+| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
+| Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur beim Schmied an jedem Marktstand. | I, B, E |
+| Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
+| Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
+| Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Teamgepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Teamtrennung. | Große Aktionstaste, 9 |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und zweite Bossphase | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, Möbel, Verfall und Reparatur | H am Bauplatz und im Haus |
-| Handwerk und Wirtschaft | 39 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
+| Handwerk und Wirtschaft | 51 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Reitanimation, Galopp, automatisches Absteigen | 7, H, K, V |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
@@ -83,6 +87,7 @@
 | Erkundung | Die Städte teilen sich viele Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
 | Weltereignisse | Eine reguläre Begegnung gleichzeitig, dazu seltene Champions und ein Weltboss. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
 | Eigenheime | Feste Stellplätze für Möbel. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
+| Material und Gepäck | Identische Waffen gleicher Güte teilen die Schärfe je Figur. Beim Sammeln zählt nur der Abschluss, Teilarbeit läuft nach 20 Sekunden ab und wird beim Ausloggen verworfen. Bergung ist auf Teams beschränkt. Außerhalb des Teams können Spielerbeutel wie bisher geplündert werden. |
 | Balance | Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
@@ -115,6 +120,9 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Prüfstand und Pflege
+
+- **0.16.0** hat 136 automatisierte Tests bestanden. Sie prüfen alle 24 Manöver einschließlich Kosten, Trefferflächen, Abklingzeiten und Schaden mit legendären Waffen. Weitere Tests decken den Stabzwang, Reparatur, Erntegrenzen, Mehrertrag, Konkurrenz am Baum, automatische Verteilung und die genau einmalige Rückgabe nach einem Neustart ab.
+- Die Waffenübungen liefen in Chromium und WebKit bis 390 Pixel Breite in beiden Ansichten. In einer isolierten Spielwelt mit Touchsimulation wurden unter anderem der Waffenwechsel, die zwei Blickachsen, die Minikarte, Angriffe während des Laufens sowie das Öffnen der Karte geprüft. In beiden Browsern wurden außerdem fünf Baumhiebe, zwei Schläge auf Erz, der Schmied, ein Gespräch und eine Übergabe über die Aktionstaste geprüft. Der Test auf echter iPad-Hardware und die langfristige Balance mit mehreren Teams sind offen.
 
 - **0.15.2** hat 120 automatisierte Tests bestanden. In einer Testwelt blieben bei Fingertipps auf freien Boden und eine entfernte Erzader die Position und die Bewegungsbefehle unverändert. Ein Tipp auf die Schneiderei in Reichweite öffnete den Laden. In Chromium und WebKit mit simuliertem Touch drehte ein kurzer Wisch von neun Pixeln die Kamera. Chromium prüfte mit der Maus Linksklick, Folgen bis zum Loslassen und Drehen mit der rechten Taste. Ein physisches iPad wurde nicht geprüft.
 
@@ -161,6 +169,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.16.0** vom 17. Dezember 2026 führt drei Kampfstile, 24 Spezialangriffe, Stäbe, Armbrüste, Äxte und den Schmied ein. Minikarte und Touchsteuerung folgen dem Blick. Holz und Erz brauchen mehrere Hiebe. Monsterbeute wird sofort verteilt. Spieler können Teamgepäck bergen und über die große Aktionstaste zurückgeben.
 
 - **0.15.2** vom 17. Dezember 2026 trennt Fingertipps und Mausklicks beim Laufen. Kurze Wischbewegungen drehen die Kamera. Ziele in Reichweite lassen sich mit einem Tipp benutzen oder angreifen.
 - **0.15.1** vom 17. Dezember 2026 ermöglicht Angriffe, Zauber und Menüs bei gehaltenem Steuerknüppel und trennt Sprint von der Geländewahl.

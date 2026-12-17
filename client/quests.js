@@ -53,8 +53,12 @@ export function nearbyAction(inReach, player, focus) {
   return inReach.sort((a, b) => priority(a) - priority(b) || dist(a, player) - dist(b, player))[0]
 }
 export const supplies = {
-  wood: [4, 'Fälle einen Baum mit 4.', 'Balken für den Winter'],
-  ore: [3, 'Baue an einer Erzader mit 5 Erz ab.', 'Eisen für den Wiederaufbau'],
+  wood: [4, 'Fälle einen Baum mit 2 bis 5 Hieben. Drücke dafür wiederholt 4.', 'Balken für den Winter'],
+  ore: [
+    3,
+    'Drücke an einer Eisenader mehrmals 5, bis das Erz im Gepäck ist.',
+    'Eisen für den Wiederaufbau',
+  ],
   fish: [2, 'Angle mit 6 am Ufer.', 'Ein Fang für die Wache'],
   herb: [2, 'Sammle Sternkraut mit E.', 'Unter dem Sternenlicht'],
   potion: [1, 'Braue im Handwerk mit C einen Heiltrank.', 'Für die Verwundeten'],

@@ -77,7 +77,7 @@ function sigil(texture) {
   halo.scale.setScalar(0.32)
   group.add(hoop, inner, sparks, halo)
   function pose(hand, phase, key, t) {
-    group.visible = phase?.weapon === 'spell'
+    group.visible = phase?.weapon === 'spell' || phase?.weapon === 'magic'
     light.intensity = 0
     if (!group.visible) return
     const { active, hit, through, slot } = phase
@@ -151,7 +151,7 @@ export function firstPerson(texture) {
       fists = mode === 'wrestle'
     const phase = attackPhase(motion, t)
     const { active = 0, load = 0, hit = 0, through = 0, slot = -1 } = phase || {}
-    const spell = phase?.weapon === 'spell'
+    const spell = phase?.weapon === 'spell' || phase?.weapon === 'magic'
     const swim = water * (1 - active)
     const breath = 0.0039 * sin(t * 2.41) + 0.009 * walk * sin(2 * step)
     const sway = 0.013 * walk * cos(step)
@@ -166,6 +166,13 @@ export function firstPerson(texture) {
       l.rotation.set(-0.03, 0.21, -0.19, 'YXZ')
       l.position.set(0.25 * width - sway, -0.16 + breath - low, -0.59)
       r.rotation.set(-0.11, 0.52, -0.14, 'YXZ')
+    }
+    if (mode === 'crossbow') {
+      r.rotation.set(-0.07, 0.08, 0.04, 'YXZ')
+      openLeft = 0.13
+      r.position.set(0.13 * width, -0.235 + breath - low, -0.46)
+      l.position.set(-0.043 * width, -0.215 + breath - low, -0.79)
+      l.rotation.set(-0.62, 0.26, -1.15)
     }
     if (fists) {
       r.rotation.set(0.16, 0.29, -0.34)
@@ -183,6 +190,13 @@ export function firstPerson(texture) {
       openLeft += active * (1 - openLeft)
       r.position.y -= 0.16 * active
       r.rotation.x -= 0.54 * active
+      if (mode === 'magic') {
+        r.position.x -= (slot === 0 ? 0.195 : slot === 2 ? 0.025 : 0.095) * width * active
+        r.position.y += (slot === 2 ? 0.31 : 0.18) * load + 0.225 * hit
+        r.rotation.z += (support ? 0.61 : slot === 2 ? -0.72 : 0.28) * load
+        r.rotation.x -= (slot === 0 ? 0.55 : 0.31) * hit
+        l.position.x += slot === 2 ? 0.135 * load : 0
+      }
       if (support && !kit.weapon) {
         r.position.y += 0.3 * active
         r.position.x -= 0.083 * active
@@ -209,6 +223,20 @@ export function firstPerson(texture) {
           r.position.lerp(contact, take * (1 - load))
         }
         openRight = 0.47 * (1 - load) + 0.45 * hit
+      } else if (mode === 'crossbow') {
+        for (const h of [l, r]) {
+          h.position.x -= (h === r ? 1 : -1) * (slot === 0 ? 0.124 : 0.082) * width * active
+          h.position.y += (slot === 0 ? 0.103 : 0.071) * active + 0.031 * hit
+          h.position.z += 0.091 * hit
+          h.rotation.z += (slot === 1 ? 0.31 : slot === 2 ? -0.195 : 0) * load
+          h.rotation.x += 0.22 * hit
+        }
+      } else if (mode === 'axe' && slot !== 2) {
+        r.position.x += width * (0.073 * load - (slot === 0 ? 0.59 : 0.326) * hit)
+        r.position.y += (slot === 1 ? -0.083 : 0.17) * load + (slot === 1 ? 0.22 : 0.07) * hit
+        r.rotation.x -= 0.52 * active
+        r.rotation.z += -0.77 * load + (slot === 0 ? 1.43 : 0.68) * hit
+        l.position.y += 0.061 * load
       } else if (phase.guard) {
         l.position.x -= 0.205 * width * load
         l.position.y += 0.188 * load
@@ -234,7 +262,7 @@ export function firstPerson(texture) {
           openLeft = openRight = load
         }
       } else if (phase.heavy && slot !== 1) {
-        const quake = phase.hammer && slot === 2
+        const quake = (phase.hammer || mode === 'axe') && slot === 2
         r.position.y += (slot === 0 || quake ? 0.31 : 0.176) * load - (quake ? 0.17 : 0.018) * hit
         r.position.x -= width * (0.094 * load + 0.228 * hit)
         r.position.z += 0.072 * load - 0.173 * hit
@@ -271,7 +299,7 @@ export function firstPerson(texture) {
         phase && !spell ? Math.min(1, Math.max(0, (phase.u - 0.09) / 0.06), 1 - phase.drive) : 0,
         !!phase && !spell && phase.u >= 0.12 && phase.u < 0.58,
       )
-    magic.pose(l, phase, motion?.spell, t)
+    magic.pose(l, phase, motion?.spell || ['bolt', 'chain', 'ice', 'ward'][slot + 1], t)
   }
   function render(renderer) {
     const auto = renderer.autoClear

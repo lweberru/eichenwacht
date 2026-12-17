@@ -550,7 +550,7 @@ export const spells = {
     shortcut: 'Q',
     symbol: '◈',
     mana: 20,
-    cost: { shard: 2 },
+    cost: { shard: 1 },
     delay: 900,
     desc: '20 Sekunden lang 8 Schaden weniger pro Treffer.',
   },
@@ -570,7 +570,7 @@ export const spells = {
     shortcut: 'G',
     symbol: '✽',
     mana: 25,
-    cost: { dew: 2, herb: 1 },
+    cost: { dew: 1, herb: 1 },
     delay: 1500,
     desc: 'Alle in 7 m erhalten 20 Leben und volle Ausdauer.',
   },
@@ -587,6 +587,9 @@ export const spells = {
 Object.assign(names, {
   torch: 'Fackel',
   core: 'Wächterkern',
+  axe: 'Streitaxt',
+  crossbow: 'Armbrust',
+  wand: 'Eschenstab',
   bow: 'Bogen',
   arrow: 'Pfeil',
   rapier: 'Rapier',
@@ -599,6 +602,9 @@ Object.assign(names, {
 Object.assign(icons, {
   torch: 2,
   core: 10,
+  axe: 4,
+  crossbow: 4,
+  wand: 2,
   bow: 4,
   arrow: 1,
   rapier: 1,
@@ -610,6 +616,9 @@ Object.assign(icons, {
 })
 Object.assign(price, {
   torch: 7,
+  axe: 48,
+  crossbow: 50,
+  wand: 36,
   bow: 34,
   arrow: 2,
   rapier: 42,
@@ -623,6 +632,9 @@ recipes.potion.skill = 'alchemy'
 recipes.bread.skill = 'cooking'
 Object.assign(recipes, {
   torch: { cost: { wood: 1, resin: 1 }, skill: 'tinker', qty: 2 },
+  axe: { cost: { ore: 5, wood: 3 }, skill: 'smith' },
+  crossbow: { single: true, cost: { ore: 3, wood: 4, resin: 1 }, skill: 'fletcher' },
+  wand: { single: true, cost: { wood: 3, shard: 1, herb: 1 }, skill: 'inscription' },
   bow: { cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
   arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 10 },
   rapier: { cost: { ore: 5, wood: 1 }, skill: 'smith' },

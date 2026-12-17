@@ -1780,6 +1780,83 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           cyl(linen, 0, -0.68, -0.316, 0.008, 1.974, 1, 6)
           return
         }
+        if (weapon === 'pick') {
+          beam(timber, 0, -0.69, -0.21, 0, -0.69, 1.21, 0.097)
+          for (const s of [-1, 1])
+            sweep(
+              'pick' + s,
+              iron,
+              [
+                [0, 0, 1.12],
+                [s * 0.17, 0, 1.1],
+                [s * 0.34, 0, 1.035],
+                [s * 0.48, 0, 0.92],
+              ],
+              0.085,
+              0.009,
+              0,
+              -0.69,
+              0,
+            )
+          cyl(gold, 0, -0.69, 1.01, 0.067, 0.067, 1, 9, PI / 2)
+          return
+        }
+        if (weapon === 'axe') {
+          beam(timber, 0, -0.69, -0.21, 0, -0.69, 1.26, 0.092)
+          for (const z of [0.38, 0.91, 1.22]) cyl(gold, 0, -0.69, z, 0.064, 0.043, 1, 9, PI / 2)
+          beam(iron, -0.17, -0.69, 1.08, 0.24, -0.69, 1.08, 0.16)
+          oval(edge, 0.24, -0.69, 1.06, 0.194, 0.054, 0.271)
+          oval(iron, 0.19, -0.69, 1.08, 0.172, 0.062, 0.214)
+          lump(gold, 0, -0.62, 1.08, 0.056)
+          return
+        }
+        if (weapon === 'crossbow') {
+          beam(timber, 0, -0.69, -0.35, 0, -0.69, 1.05, 0.142)
+          beam(iron, 0, -0.61, -0.1, 0, -0.61, 1.12, 0.074)
+          for (const s of [-1, 1]) {
+            sweep(
+              'lath' + s,
+              edge,
+              [
+                [0, 0, 0.89],
+                [s * 0.28, 0, 0.84],
+                [s * 0.54, 0, 0.7],
+                [s * 0.68, 0, 0.47],
+              ],
+              0.048,
+              0.019,
+              0,
+              -0.69,
+              0,
+            )
+            beam(linen, s * 0.68, -0.69, 0.47, 0, -0.55, -0.03, 0.014)
+          }
+          beam(gold, 0, -0.55, -0.03, 0, -0.55, 1.24, 0.026)
+          return
+        }
+        if (weapon === 'magic') {
+          beam(timber, 0, -0.69, -0.34, 0, -0.69, 1.08, 0.079)
+          for (const z of [-0.32, 0.19, 0.61, 0.89, 0.97])
+            cyl(gold, 0, -0.69, z, 0.064, 0.041, 1, 9, PI / 2)
+          for (const s of [-1, 1])
+            sweep(
+              'crown' + s,
+              gold,
+              [
+                [0, 0, 0.85],
+                [s * 0.07, 0, 1.02],
+                [s * 0.161, 0, 1.2],
+                [s * 0.094, 0, 1.395],
+              ],
+              0.034,
+              0.014,
+              0,
+              -0.69,
+              0,
+            )
+          lump(tierColor(weaponTier, 0x68edff), 0, -0.69, 1.216, 0.094, 0.088, 0.19)
+          return
+        }
         if (weapon === 'mace') {
           beam(timber, 0, -0.69, -0.12, 0, -0.69, 1.15, 0.106)
           lump(iron, 0, -0.69, 1.1, 0.262, 0.248, 0.273)
@@ -1816,7 +1893,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     flame.material = fireMaterial
     flame.castShadow = false
   }
-  if (shieldTier !== undefined && !bow) {
+  if (shieldTier !== undefined && !bow && weapon !== 'crossbow') {
     part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier, () => {
       cyl(gold, 0, 0, 0, 0.432, 0.095, 1, 12, 0, 0, PI / 2)
       cyl(tierColor(shieldTier, 0x673318), 0.053, 0, 0, 0.376, 0.064, 1, 12, 0, 0, PI / 2)
@@ -1827,7 +1904,17 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     const tip = bow
       ? new T.Vector3(0, -0.68, 0.083)
       : hand
-        ? new T.Vector3(0, -0.69, weapon === 'mace' ? 1.1 : weapon === 'fencing' ? 1.73 : 1.6)
+        ? new T.Vector3(
+            0,
+            -0.69,
+            ['axe', 'magic', 'crossbow'].includes(weapon)
+              ? 1.22
+              : weapon === 'mace'
+                ? 1.1
+                : weapon === 'fencing'
+                  ? 1.73
+                  : 1.6,
+          )
         : new T.Vector3(0, -0.39, 0.071)
     root.weaponTip = () => (hand || parts[1].children[0]).localToWorld(tip.clone())
   }

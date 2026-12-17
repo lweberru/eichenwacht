@@ -12,9 +12,14 @@ const nearby = (state) =>
       !friendly(state, o.id) &&
       dist(state.me, o) <= 18,
   )
+function canReturn(state, pack) {
+  const q = state.entities.find((o) => o.id === pack.ownerId)
+  return !!q && !q.away && dist(q, state.me) <= 3 && sight(state.me, q)
+}
 export function partyKey(state) {
   return [
     state.party?.invite,
+    state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away }) => [id, name, online, away]),
     nearby(state).map((o) => [o.id, o.name]),
   ]
@@ -26,6 +31,20 @@ export function partyPanel(state) {
   const button = (text, action, id = '') =>
     '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
   let html = ''
+  if (state.me.rescued?.length) {
+    html +=
+      '<h3>Geborgenes Gepäck</h3><p>Gehe bis auf 3 m an die Person heran. Das Gepäck bleibt versiegelt und geht spätestens nach zehn Minuten automatisch zurück.</p>'
+    for (const pack of state.me.rescued) {
+      html +=
+        '<div class="row"><div>' +
+        pack.name +
+        '</div>' +
+        (canReturn(state, pack)
+          ? button('Zurückgeben', 'returnPack', pack.id)
+          : '<small>Außer Reichweite</small>') +
+        '</div>'
+    }
+  }
   if (invite)
     html +=
       '<section class="loadout"><strong>' +
@@ -74,7 +93,7 @@ export function partyPanel(state) {
   }
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Wähle einen Lebensbalken und wirke Heilung oder tippe direkt auf das Kreuz. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Wenn ihr gemeinsam kämpft, ist Monsterbeute 30 Sekunden für die nahen Teammitglieder reserviert. Beim Plündern teilt ihr Gold im Umkreis von 18 m. Den Rest behält die plündernde Figur. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an. Wähle einen Lebensbalken und wirke Heilung oder tippe direkt auf das Kreuz. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Monsterbeute landet automatisch im Rucksack. Gold wird mit aktiven Teammitgliedern in Sichtweite bis 18 m geteilt. Gepäck gefallener Spieler sammelst du von Hand auf. Das Gepäck deiner Gruppe kannst du hier zurückgeben. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
   )
 }
 
@@ -126,7 +145,7 @@ export function cooperation(send, select) {
       Math.round(d.x) +
       ' / ' +
       Math.round(d.z) +
-      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Jeder kann sie aufnehmen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
+      '</p><div class="fates"><section><h3>Fertigkeiten bewahren</h3><p>Deine gesamte Ausrüstung, Vorräte und Gold bleiben 10 Minuten am Todesort. Andere können den Beutel plündern. Teammitglieder können ihn für dich bergen.</p><button data-choice="drop">Gepäck fallen lassen</button></section><section><h3>Gepäck bewahren</h3><p>' +
       (impact
         ? 'Du verlierst je 5 % deiner drei höchsten Fertigkeiten, auf ganze Punkte aufgerundet.'
         : 'Du hast noch keine Fertigkeitspunkte zu verlieren.') +
@@ -156,7 +175,7 @@ export function cooperation(send, select) {
             q.id +
             '" aria-label="' +
             q.name +
-            ' heilen" title="Heilung · 16 Mana und 1 Sternkraut">✚</button></div>',
+            ' heilen" title="Heilung · Zauberstab, 16 Mana und 1 Sternkraut">✚</button></div>',
         )
         .join('')
     }
@@ -176,7 +195,17 @@ export function cooperation(send, select) {
           ? 'Gefallen'
           : q.hp + ' / ' + q.max
       btn.querySelector('i').style.setProperty('--life', (active ? (100 * q.hp) / q.max : 0) + '%')
-      heal.disabled = !active || !reach || q.hp >= q.max || state.me.mp < 16 || !state.me.bag.herb
+      heal.title =
+        state.me.weapon === 'magic'
+          ? 'Heilung · 16 Mana und 1 Sternkraut'
+          : 'Lege im Zauberbuch den Zauberstab an'
+      heal.disabled =
+        state.me.weapon !== 'magic' ||
+        !active ||
+        !reach ||
+        q.hp >= q.max ||
+        state.me.mp < 16 ||
+        !state.me.bag.herb
     })
   }
   return {

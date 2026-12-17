@@ -30,6 +30,21 @@
   background: radial-gradient(ellipse at 42% 23%, #b14e38, #531c16 69%);
   border-color: #ffdaa1;
 }
+#strikepad[data-mode='magic'] button:first-child {
+  background: radial-gradient(ellipse at 42% 23%, #657acc, #1f2054 69%);
+}
+#strikepad button.area {
+  background: radial-gradient(ellipse at 38% 25%, #366f62, #0b2523 65%);
+  border-color: #9ee3c9;
+}
+#strikepad button:disabled::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(#ffe49b var(--ready), transparent 0);
+  mask: radial-gradient(circle, transparent 62%, black 64%);
+}
 #strikepad button:nth-child(2) {
   bottom: 30px;
   right: 135px;
@@ -296,4 +311,12 @@
 }
 body:has(#herald:not([hidden])) #boss-event {
   visibility: hidden;
+}
+#strikepad button[data-act='0']:first-child {
+  background: radial-gradient(ellipse at 42% 23%, #378477, #113e38 69%);
+  border-color: #ffe0a6;
+  color: #ffffe1;
+}
+#strikepad.indoors button:not(:first-child) {
+  display: none;
 }

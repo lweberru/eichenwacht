@@ -1,4 +1,4 @@
-import { remaining } from './combat.js'
+import { costText, remaining } from './combat.js'
 import { actions, hints, spells, skills } from './world.js'
 import { gear, required, usable, equipped, qualities } from './equipment.js'
 import { weapons, rank } from './progression.js'
@@ -21,16 +21,16 @@ export function shortcut(p, k) {
     return {
       group: 'Aktionen',
       title: 'Angriff · ' + (weapon?.name || weapons[p.weapon].name),
-      hint: weapons[p.weapon].range + ' m · 5 Ausdauer',
+      hint: weapons[p.weapon].range + ' m · ' + costText(p.weapon),
       action: 1,
       mode: p.weapon,
     }
   }
-  if (k === 'blade' || k === 'wrestle')
+  if (k === 'blade' || k === 'wrestle' || k === 'magic')
     return {
       group: 'Waffen',
       mode: k,
-      title: k === 'blade' ? 'Klinge wechseln' : 'Fäuste',
+      title: k === 'blade' ? 'Klinge wechseln' : weapons[k].name,
       hint: 'Zur Waffenart wechseln',
       switchTo: k,
       active: p.weapon === k,
@@ -82,6 +82,7 @@ export function editor(p) {
       ...defaults,
       'blade',
       'wrestle',
+      'magic',
       ...p.book,
       ...Object.keys(p.bag),
       ...Object.values(p.quick || {}),
@@ -124,8 +125,10 @@ export function refreshBar(bar, p, picture, icon, now) {
     const b = bar.children[i - 1],
       k = binding(p, i),
       v = shortcut(p, k)
-    const image = v.picture || { blade: 1, archery: 4, mace: 5, wrestle: 14, fencing: 1 }[v.mode]
-    const bow = v.mode === 'archery'
+    const image =
+      v.picture ||
+      { blade: 1, axe: 4, crossbow: 4, magic: 2, archery: 4, mace: 5, wrestle: 14, fencing: 1 }[v.mode]
+    const bow = weapons[v.mode]?.group === 'ranged'
     const count = bow ? p.bag.arrow || 0 : v.count
     const signature = [k, v.title, v.locked, v.active, count].join('/')
     const wait = remaining(p, k === 'act8' ? 'potion' : k, now)
@@ -138,7 +141,11 @@ export function refreshBar(bar, p, picture, icon, now) {
     b.classList.toggle('chosen', !!v.active)
     b.style.cssText = image ? picture(image) : 'background:radial-gradient(#294256,#101520)'
     let content = '<kbd>' + i + '</kbd>'
-    if (bow) content += '<span class="bow-art">' + icon('bow') + '</span>'
+    if (bow || ['magic', 'axe'].includes(v.mode))
+      content +=
+        '<span class="bow-art">' +
+        icon(v.mode === 'magic' ? 'wand' : v.mode === 'archery' ? 'bow' : v.mode) +
+        '</span>'
     if (!image) content += '<span class="sigil ' + v.spell + '">' + v.symbol + '</span>'
     if (v.item)
       content +=

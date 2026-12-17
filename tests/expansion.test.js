@@ -35,9 +35,9 @@ function setup(db) {
   }
   return { g, p, s, op, messages }
 }
-test('Six families have improving equipment and increasing skill thresholds. Automatic equipment respects skill at every hit.', () => {
+test('Nine families have improving equipment and increasing skill thresholds. Automatic equipment respects skill at every hit.', () => {
   const { g, p, s, op } = setup()
-  assert.equal(Object.keys(gear).length, 30)
+  assert.equal(Object.keys(gear).length, 45)
   for (const [slot, items] of Object.entries(slots)) {
     assert.equal(items.length, 5)
     let previous = 0
@@ -345,6 +345,7 @@ test('Alrik checks rank, proximity, actual scroll or gold, duplicate learning an
   assert.deepEqual(saved.p.book, p.book)
   saved.p.skills.magic = 0
   saved.p.bag = { ...spells.ward.cost }
+  saved.op('weapon', { item: 'magic' })
   saved.op('cast', { spell: 'ward' })
   assert.deepEqual(saved.p.bag, spells.ward.cost)
   assert.ok(!saved.p.ward)
@@ -357,7 +358,13 @@ test('Chain lightning damages hostile monsters only and drinking the spell elixi
   const { g, p, op } = setup()
   const wolves = g.mobs.filter((m) => m.type === 'wolf').slice(0, 5)
   g.mobs = [...wolves, g.mobs.find((o) => o.type === 'fox')]
-  Object.assign(p, { x: 0, z: -25, skills: { magic: 60 }, bag: { ...spells.chain.cost, insight: 1 } })
+  Object.assign(p, {
+    x: 0,
+    z: -25,
+    weapon: 'magic',
+    skills: { magic: 60 },
+    bag: { ...spells.chain.cost, insight: 1 },
+  })
   g.mobs.forEach((m, i) => Object.assign(m, { x: 1 + i * 0.7, z: -25, hp: 200 }))
   const q = g.create('two', 'Kero')
   g.login('two', () => {})

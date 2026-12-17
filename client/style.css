@@ -158,8 +158,7 @@ svg {
   border-radius: 50%;
   background-size: 411% 411%;
 }
-.jewel,
-#radar i {
+.jewel {
   width: 13px;
   height: 13px;
   transform: rotate(45deg);
@@ -283,6 +282,8 @@ svg {
   background: #431c17eb;
 }
 #radar {
+  container-type: inline-size;
+  --north: calc(50cqw - 14px);
   position: absolute;
   right: 31px;
   top: 29px;
@@ -294,34 +295,29 @@ svg {
   height: 100%;
   border-radius: 50%;
   display: block;
+  transform: rotate(var(--yaw, 0deg));
 }
+#needle,
 #radar b {
   position: absolute;
-  top: -19px;
-  left: calc(50% - 15px);
-  width: 30px;
-  font: 19px Title;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+#needle {
+  width: 11%;
+  transform: translate(-50%, -50%) rotate(var(--course, 0deg));
+}
+#radar b {
+  transform: translate(-50%, -50%) rotate(var(--yaw, 0deg)) translateY(calc(-1 * var(--north)))
+    rotate(calc(-1 * var(--yaw, 0deg)));
+  font: bold 14px Title;
   color: #ffe1a3;
-  background: #1f2426;
-  border: 1px solid #ceab6c;
+  background: #141c22d9;
   border-radius: 50%;
-}
-#radar i {
-  background: #bc8739;
-  height: 9px;
-  width: 9px;
-  left: -6px;
-  top: 47%;
-}
-#radar i + i {
-  left: auto;
-  right: -6px;
-}
-#radar i + i + i {
-  left: 47%;
-  right: auto;
-  top: auto;
-  bottom: -6px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
 }
 #clock {
   position: absolute;
@@ -600,6 +596,13 @@ kbd,
   font: bold 20px Inter;
   color: #ffe1a7;
   animation: rise 1.1s both;
+}
+.float.critical {
+  color: #fff9cb;
+  font-size: 26px;
+  text-shadow:
+    0 2px 3px #210e0b,
+    0 0 9px #f96025;
 }
 @keyframes rise {
   to {

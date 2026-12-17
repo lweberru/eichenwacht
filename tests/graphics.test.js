@@ -175,7 +175,7 @@ test('Screen projection, picking and Three.js agree from overhead to eye level',
     }
 })
 test('Each weapon has four distinct articulated poses and returns to a neutral stance', () => {
-  for (const weapon of ['blade', 'mace', 'archery', 'fencing', 'wrestle']) {
+  for (const weapon of ['blade', 'mace', 'archery', 'fencing', 'wrestle', 'crossbow', 'magic', 'axe']) {
     const figure = hero('hero', 0, weapon)
     const pose = () => {
       const data = []

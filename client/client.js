@@ -1,4 +1,4 @@
-import { eliteScale, techniques } from './combat.js'
+import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
 import { friendly, cooperation } from './cooperation.js'
@@ -8,7 +8,8 @@ import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './shortcuts.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
 import { species } from './depths.js'
-import { weapons } from './progression.js'
+import { weapons, strokes, rank } from './progression.js'
+import { interactionIcon, primaryButton } from './strikepad.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
 import { fishing, swimming } from './land.js'
 import { gate } from './gate.js'
@@ -94,6 +95,10 @@ function steering() {
   return !!(touch.axis.x || touch.axis.z) || keys.size > (keys.has('shift') ? 1 : 0)
 }
 function cast(spell, field = false) {
+  if (state?.me.weapon !== 'magic') {
+    ui.open('magic')
+    return notice('Lege zuerst deinen Zauberstab an.')
+  }
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
@@ -134,12 +139,17 @@ function act(key, id, special) {
     return notice('Dieses Ziel gehört zu deinem Team.')
   if (key === 3 && friendly(state, focus)) id = focus
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
+  if (!key && !id && interactable?.type === 'player') {
+    const pack = state.me.rescued?.find((o) => o.ownerId === interactable.id)
+    if (pack) return send({ op: 'team', action: 'returnPack', id: pack.id })
+    return ui.open('team')
+  }
   if (!key && !id && interactable) id = interactable.id
   if (!key && !id && fishing(player)) key = 6
   const weapon = state.me.weapon
   const shot =
     key === 1
-      ? aim(id, weapons[weapon].range + (techniques[weapon][special]?.range || 0))
+      ? aim(id, techniqueRange(weapon, techniques[weapon][special]))
       : key === 2
         ? aim(id, spells.fire.range)
         : { id }
@@ -257,9 +267,15 @@ function effect(m) {
   else if (Object.hasOwn(spells, m.fx))
     actor.motion = { weapon: 'spell', spell: m.fx, slot: spells[m.fx].power ? 0 : 1, ms: 690, began }
   actor.swing = 1
+  if (m.motion?.work) {
+    audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
+    return
+  }
   view.magic.cast(m, actor, began)
-  audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
-  effects.push({ ...m, sx: actor.position.x, sz: actor.position.z, t: performance.now() })
+  audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+  const t = performance.now() + contact(m.motion)
+  effects.push({ ...m, t })
+  for (const other of m.motion?.hits || []) effects.push({ ...other, fx: m.fx, motion: m.motion, t })
 }
 function steer(dx, dz, run = false) {
   const now = performance.now()
@@ -453,8 +469,6 @@ const touch = touchControls(canvas, {
   tap: choose,
   zoom: view.zoom,
   rotate: camera.rotate,
-  eyes: () => camera.eyes,
-  pivot: view.pivot,
   stop: () => {
     goal = null
     held = false
@@ -544,8 +558,8 @@ function choose(e) {
       goal = null
       return act(1, o.id)
     }
-    const shoot = state.me.weapon === 'archery' && hostile
-    const stop = shoot ? weapons.archery.range - 0.65 : (o.r || 0) + 1.58
+    const shoot = weapons[state.me.weapon].group !== 'melee' && hostile
+    const stop = shoot ? weapons[state.me.weapon].range - 0.65 : (o.r || 0) + 1.58
     goal = { x: o.x, z: o.z, id: o.id, stop, shoot: !!shoot }
     held = false
   } else if (action === 'walk') {
@@ -608,11 +622,14 @@ function walk(dt, now, arr) {
     else {
       goal.x = o.x
       goal.z = o.z
-      if (goal.shoot && state.me.weapon !== 'archery') {
+      if (goal.shoot && weapons[state.me.weapon].group === 'melee') {
         release()
         return
       }
-      if (dist(p, o) < (goal.shoot ? weapons.archery.range - 0.25 : o.id ? (o.r || 0) + 1.93 : 0.19)) {
+      if (
+        dist(p, o) <
+        (goal.shoot ? weapons[state.me.weapon].range - 0.25 : o.id ? (o.r || 0) + 1.93 : 0.19)
+      ) {
         if (o.id && state.cool > 0) {
           steer(0, 0)
           return
@@ -629,6 +646,7 @@ function walk(dt, now, arr) {
   dx /= len
   dz /= len
   const run = !!(dx || dz) && (keys.has('shift') || touch.axis.run)
+  camera.track(dx, dz)
   steer(dx, dz, run)
   const speed = travelSpeed(state.me, swimming(p, state.ice), run, state.now),
     obstacles = nearby(p, state.homes)
@@ -671,7 +689,7 @@ function overlays(arr, now) {
       if (symbol) el.innerHTML = icon(symbol)
       el.append(document.createElement('span'))
     }
-    el.className = style === 'float' || style === 'spark' ? style : 'tag ' + style
+    el.className = style.startsWith('float') || style === 'spark' ? style : 'tag ' + style
     el.style.left = pt.x + 'px'
     el.style.top = pt.y + 'px'
     setText(el.lastChild, text)
@@ -726,7 +744,13 @@ function overlays(arr, now) {
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + ' · E')
     } else if (o.type === 'loot' && o.eventId) tag(o.id, o.x, o.z, 2.1, 'Sternensplitter · E', 'deliver')
     else if (o.type === 'loot')
-      tag(o.id, o.x, o.z, 1.3, (o.reserved ? 'Teambeute · ' : 'Beute · ') + o.name)
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        1.3,
+        (o.ownerId ? 'Gepäck · ' : o.reserved ? 'Teambeute · ' : 'Beute · ') + o.name,
+      )
     else if (o.hp && species[o.type]?.dmg)
       tag(
         o.id,
@@ -808,18 +832,18 @@ function overlays(arr, now) {
     }
     if (
       t < 1.1 &&
-      (o.fx !== 'arrow' || t >= 0.29) &&
-      (o.value !== undefined || !['swing', 'arrow'].includes(o.fx))
+      t >= (o.fx === 'arrow' && !(o.motion?.slot >= 0) ? 0.29 : 0) &&
+      (o.value !== undefined || !['swing', 'arrow', 'spark'].includes(o.fx))
     )
       tag(
-        'num' + o.t,
+        'num' + o.t + '/' + (o.to || ''),
         o.x,
         o.z,
         2.35,
         o.value === 0
           ? 'Verfehlt'
           : (['spring', 'heal'].includes(o.fx) ? '+' : o.value ? '−' : '') + (o.value || '✦'),
-        'float',
+        o.motion?.slot >= 0 ? 'float critical' : 'float',
       )
     return t < 1.1
   })
@@ -828,32 +852,46 @@ function overlays(arr, now) {
       e.remove()
       labels.delete(k)
     }
-  interactable = nearbyAction(
-    arr.filter(
-      (o) =>
-        verbs[o.type] &&
-        dist(o, player) < interactionRange(o) &&
-        (o.type !== 'farm' || (state.worldEvent?.kind === 'siege' && state.worldEvent.integrity < 100)),
-    ),
-    player,
-    focus,
+  const work = state.work
+  const nearby = arr.filter(
+    (o) =>
+      dist(o, player) < interactionRange(o) &&
+      ((o.type === 'player' && !o.away && !state.combat) || verbs[o.type]) &&
+      (o.type !== 'farm' || (state.worldEvent?.kind === 'siege' && state.worldEvent.integrity < 100)),
   )
-  const msg =
-    interactable?.type === 'npc'
-      ? 'Mit ' + interactable.name + ' sprechen'
-      : interactable?.type === 'house' && !interactable.key
-        ? 'Hausladen'
-        : interactable
-          ? interactable.type === 'loot' && interactable.eventId
-            ? 'Sternensplitter bergen'
-            : interactable.type === 'farm' && state.worldEvent?.kind === 'siege'
-              ? 'Reparieren · 2 Holz'
-              : interactable.type === 'palace'
-                ? 'Schloss betreten'
-                : interactable.title || verbs[interactable.type]
-          : fishing(player)
-            ? 'Angeln'
-            : ''
+  const handBack = nearby.find(
+    (o) => o.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === o.id),
+  )
+  interactable =
+    handBack || (work && nearby.find((o) => o.id === work.id)) || nearbyAction(nearby, player, focus)
+  const o = interactable
+  const fish = !o && fishing(player)
+  let msg = o ? o.title || verbs[o.type] : fish ? 'Angeln' : ''
+  if (o) {
+    if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
+    if (o.type === 'player') msg = handBack ? 'Gepäck an ' + o.name + ' zurückgeben' : 'Team · ' + o.name
+    if (o.type === 'house' && !o.key) msg = 'Hausladen'
+    if (o.type === 'loot')
+      msg = o.eventId
+        ? 'Sternensplitter bergen'
+        : o.ownerId && friendly(state, o.ownerId)
+          ? 'Gepäck von ' + o.name + ' bergen'
+          : 'Plündern · ' + o.name
+    if (o.type === 'farm') msg = 'Reparieren · 2 Holz'
+    if (o.type === 'palace') msg = 'Schloss betreten'
+    if (o.type === 'herb') msg = names[o.plant] + ' sammeln'
+    if (!o.burning && (o.type === 'rock' || o.type === 'tree')) {
+      const step = work?.id === o.id ? work : null
+      msg +=
+        ' · ' +
+        (step?.done || 0) +
+        '/' +
+        (step?.required || strokes(rank(state.me, o.type === 'rock' ? 'ore' : 'wood')))
+    }
+  }
+  const hostile = focus && state.entities.some((q) => q.id === focus && species[q.type]?.dmg && !q.pet)
+  const symbol = interactionIcon(state, fish ? { type: 'fish' } : o, hostile)
+  primaryButton($('#strikepad'), state, symbol, msg, icon)
   if ($('#use').dataset.msg !== msg) {
     $('#use').dataset.msg = msg
     $('#use').innerHTML = msg ? '<button><kbd>E</kbd></button>' : ''
@@ -895,7 +933,7 @@ function frame(now) {
 log('Willkommen in Eichenwacht!', 'gold')
 log(
   document.body.classList.contains('touch')
-    ? 'Links mit dem Steuerknüppel laufen. Auf der Spielwelt wischen zum Drehen. Minikarte antippen für die Weltkarte.'
+    ? 'Links mit dem Steuerknüppel laufen. Waagerecht wischen zum Drehen, senkrecht zum Neigen. Minikarte antippen für die Weltkarte.'
     : 'WASD oder Linksklick zum Laufen. Rechts ziehen zum Drehen. M öffnet die Karte.',
 )
 connect()

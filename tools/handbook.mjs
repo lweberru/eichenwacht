@@ -1,6 +1,15 @@
 import { court, chapters } from '../client/crown.js'
 import { furniture, blueprints } from '../client/estate.js'
-import { techniques, effectText, keys, recoverySeconds, thresholds } from '../client/combat.js'
+import {
+  techniques,
+  techniqueRange,
+  costText,
+  shapeText,
+  effectText,
+  keys,
+  recoverySeconds,
+  thresholds,
+} from '../client/combat.js'
 import { outfits, boutiques } from '../client/appearance.js'
 import { fieldMagic } from '../client/elements.js'
 import { habitat } from '../client/fieldguide.js'
@@ -42,9 +51,9 @@ out.push(
     Object.keys(skills).length +
     ' Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
-  '- Stärke erhöht die Lebenspunkte und den Waffenschaden.',
+  '- Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.',
   '- Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.',
-  '- Intelligenz erhöht Mana und den Schaden von Angriffszaubern.',
+  '- Intelligenz erhöht Mana sowie den Schaden von Stabangriffen und Angriffszaubern.',
   '',
   '- Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.',
   '',
@@ -54,11 +63,15 @@ out.push(
 out.push(
   '## Gemeinsam unterwegs',
   '',
-  '**9** öffnet Teams für bis zu fünf Figuren. Das Kreuz am Lebensbalken heilt direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
+  '**9** öffnet Teams für bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
   '',
   '**O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
+  '',
+  'Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **9** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.',
+  '',
+  'Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe zu je 2 Ausdauer. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.',
   '',
   'Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.',
   '',
@@ -80,7 +93,7 @@ out.push(
 )
 table(
   'Spezialangriffe',
-  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden', 'Ausdauer', 'Pause', 'Effekt'],
+  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden', 'Einsatz', 'Dauer', 'Pause', 'Effekt'],
   Object.entries(techniques).flatMap(([k, list]) =>
     list.map((t, i) => [
       skills[k],
@@ -88,16 +101,18 @@ table(
       t.name,
       thresholds[i],
       Math.round(t.factor * 100) + ' %',
-      t.sp,
+      costText(k, t),
+      (t.ms / 1000).toFixed(2).replace('.', ',') + ' s',
       t.seconds + ' s',
       effectText[t.effect] +
-        (t.range ? ' +' + t.range + ' m' : '') +
-        (k === 'archery' && t.effect === 'sweep' ? ' · Zwei zusätzliche Ziele, drei Pfeile' : ''),
+        (' · ' + techniqueRange(k, t).toLocaleString('de-DE') + ' m') +
+        ' · ' +
+        shapeText(t),
     ]),
   ),
 )
 out.push(
-  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Der Standardangriff kostet fünf Ausdauer.',
+  'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
 table(
@@ -122,7 +137,7 @@ table(
   Object.values(herbs).map(([name, , region]) => [name, region]),
 )
 out.push(
-  'Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder Schriftrolle werden einmalig verbraucht. Zum Wirken brauchst du den Rang, Mana und die genannten Zutaten.',
+  'Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder Schriftrolle werden einmalig verbraucht. Zum Wirken brauchst du den angelegten Zauberstab, den Rang, Mana und die genannten Zutaten.',
   '',
 )
 table(

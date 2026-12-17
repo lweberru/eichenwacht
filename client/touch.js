@@ -12,17 +12,9 @@ export function worldAction(pointerType, target, distance, attackRange) {
   return distance < interactionRange(target) ? 'use' : 'select'
 }
 
-// Orbit follows the signed angle on the glass. Near the player, reduce the
-// leverage instead of flipping the world when a finger crosses the centre.
-export function orbitDegrees(from, to, pivot) {
-  const x = from.clientX - pivot.x,
-    y = from.clientY - pivot.y
-  const u = to.clientX - pivot.x,
-    v = to.clientY - pivot.y
-  const cross = x * v - y * u,
-    dot = x * u + y * v
-  const floor = pivot.radius ** 2
-  return (Math.atan2(cross, Math.max(dot, floor)) * 180) / Math.PI
+// Same response everywhere on the glass, in either camera mode.
+export function lookDelta(from, to) {
+  return [(from.clientX - to.clientX) * 0.27, (to.clientY - from.clientY) * 0.18]
 }
 
 // A second finger can produce pointer events without a browser click.
@@ -86,10 +78,7 @@ export function movingButtons(root, controlling) {
 
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(
-  canvas,
-  { tap, target, zoom, rotate, eyes, pivot, stop, cycle, clear, steal },
-) {
+export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear, steal }) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
@@ -107,7 +96,6 @@ export function touchControls(
   let owner,
     hold,
     origin,
-    centre,
     dragging = false,
     pinching = false,
     span = 0
@@ -184,7 +172,6 @@ export function touchControls(
       if (fingers.size === 2) span = distance(fingers.values())
       return
     }
-    centre = pivot()
     dragging = false
     origin = e
     hold = setTimeout(() => {
@@ -214,11 +201,7 @@ export function touchControls(
         origin = null
         dragging = true
       }
-      if (eyes()) rotate((last.clientX - e.clientX) * 0.27, (e.clientY - last.clientY) * 0.18)
-      else {
-        const yaw = orbitDegrees(last, e, centre)
-        if (yaw) rotate(yaw, 0)
-      }
+      rotate(...lookDelta(last, e))
     }
   }
   function end(e) {

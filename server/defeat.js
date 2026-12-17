@@ -42,7 +42,8 @@ export function fall(game, p, killer) {
   })
   const s = game.online.get(p.id)
   if (s?.away) game.online.delete(p.id)
-  if (s) Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null, pendingTalk: null })
+  if (s)
+    Object.assign(s, { work: null, dx: 0, dz: 0, run: false, goal: null, pet: null, pendingTalk: null })
   game.broadcast({ log: p.name + ' fiel im Kampf gegen ' + by + '.', tone: 'bad' })
 }
 
@@ -59,6 +60,7 @@ export function revive(game, s, { id, choice }) {
       bag: d.bag,
       until: game.now + 600000,
       name: p.name,
+      ownerId: p.id,
     })
     Object.assign(p, { weapon: 'blade', equipment: {} })
   } else {

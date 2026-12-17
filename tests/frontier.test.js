@@ -108,10 +108,18 @@ for (const [kind, count, gold] of [
       for (const m of e.members) g.hit(p, m, m.max)
       assert.equal(e.wave, 2)
       g.tick(0.05, e.arrival)
+      let afterLoot
+      const reward = g.teams.reward.bind(g.teams)
+      g.teams.reward = (...args) => {
+        reward(...args)
+        afterLoot = { ...p.bag }
+      }
       for (const m of e.members) g.hit(p, m, m.max)
       assert.equal(g.events.snapshot(), null)
-      assert.equal(p.bag.gold, q.bag.gold + gold)
-      assert.equal(p.bag.rune, 1)
+      assert.equal(q.bag.gold, 10)
+      assert.ok(afterLoot.gold > 10)
+      assert.equal(p.bag.gold, afterLoot.gold + gold)
+      assert.equal(p.bag.rune, (afterLoot.rune || 0) + 1)
       assert.equal(g.mobs.length, 0)
     },
   )

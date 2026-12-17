@@ -4,7 +4,7 @@ import { Housing } from './housing.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors } from '../client/world.js'
 import { windUp } from './techniques.js'
-import { recoverySeconds } from '../client/combat.js'
+import { recoverySeconds, repairCost } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   freePoint,
@@ -48,7 +48,7 @@ import { upgradeLandscape, settle } from './terrain-upgrade.js'
 import { fishing, faceWater, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
-import { initialize, maxima, train, rank, weapons } from '../client/progression.js'
+import { initialize, maxima, train, rank, weapons, strokes, yieldAmount } from '../client/progression.js'
 import { ability } from './abilities.js'
 import { markets, towns, town, localObjects } from '../client/world.js'
 import { randomUUID } from 'node:crypto'
@@ -69,6 +69,10 @@ import {
   spells,
 } from '../client/world.js'
 const uid = () => randomUUID().slice(0, 12)
+const contents = (bag) =>
+  Object.entries(bag)
+    .map(([k, n]) => n + ' ' + names[k])
+    .join(', ') || 'leer'
 const amount = (p, k) => p.bag[k] || 0
 const add = (p, k, n) => {
   p.bag[k] = amount(p, k) + n
@@ -295,7 +299,7 @@ export class Game {
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
       if (m.type === 'wyrm') bag.ruby = 1
       if (m.elite || !species[m.type].tame)
-        bag = { gold: Math.ceil(m.max / 4), shard: 2, resin: 2, herb: 1 }
+        bag = { gold: Math.ceil((m.max ?? species[m.type].hp) / 4), shard: 2, resin: 2, herb: 1 }
       if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
       if (m.type === 'golem') bag.ore = 6
       Object.assign(bag, species[m.type].drop)
@@ -306,17 +310,8 @@ export class Game {
         bag.core = boss ? 3 : 1
         treasure(bag, boss ? 'warden' : 'elite')
       }
-      this.db.loot.push({
-        x: m.x,
-        z: m.z,
-        type: 'loot',
-        id: uid(),
-        bag,
-        until: this.now + 180000,
-        name: m.title || label[m.type],
-        claim: this.teams.reserve(p, m),
-      })
-      this.note(p, (m.title || label[m.type]) + ' besiegt. Mit E plündern.')
+      this.teams.reward(p, m, bag)
+      this.note(p, (m.title || label[m.type]) + ' besiegt · ' + contents(bag))
     }
     if (m.eventId) this.events.contribute(p, m)
   }
@@ -345,7 +340,7 @@ export class Game {
       const len = Math.max(1, Math.hypot(m.dx, m.dz))
       s.goal =
         Number.isFinite(m.x) && Number.isFinite(m.z) && Number.isFinite(m.stop)
-          ? { x: m.x, z: m.z, stop: Math.max(0, Math.min(m.stop, weapons.archery.range)) }
+          ? { x: m.x, z: m.z, stop: Math.max(0, Math.min(m.stop, weapons.crossbow.range)) }
           : null
       s.movingAt = now
       s.dx = m.dx / len
@@ -466,6 +461,21 @@ export class Game {
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
     const home = this.home(p)
     const market = markets.some((o) => reach(p, o, 3.8))
+    if (m.op === 'mend') {
+      if (!market) return err('Geh zum Schmied am Marktstand.')
+      if (
+        typeof k !== 'string' ||
+        !Object.hasOwn(p.wear || {}, k) ||
+        !p.wear[k] ||
+        (k !== 'starter' && !p.bag[k])
+      )
+        return err('Keine abgenutzte Waffe vorhanden.')
+      const gold = repairCost(p.wear[k])
+      if (!pay(p, { gold })) return err('Die Reparatur kostet ' + gold + ' Gold.')
+      delete p.wear[k]
+      this.event(p, 'craft')
+      return this.note(p, 'Der Schmied hat die Waffe für ' + gold + ' Gold geschärft.')
+    }
     const max = maxima(p)
     if (
       ['build', 'expand', 'enter', 'exit', 'grant', 'revoke', 'repair', 'cook', 'furnish'].includes(
@@ -756,20 +766,16 @@ export class Game {
           return
         }
         if (o.type === 'loot') {
+          if (o.until <= now) return err('Dieser Beutel ist nicht mehr verfügbar.')
           if (!this.teams.collect(p, o)) return err('Diese Beute ist noch für ein Team reserviert.')
-          for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
           this.db.loot.splice(this.db.loot.indexOf(o), 1)
+          if (this.teams.rescue(p, o)) return
+          for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
           if (o.eventId) {
             this.events.contribute(p, o)
             this.event(p, 'craft')
           }
-          this.note(
-            p,
-            'Beute · ' +
-              (Object.entries(o.bag)
-                .map(([k, n]) => n + ' ' + names[k])
-                .join(', ') || 'leer'),
-          )
+          this.note(p, 'Beute · ' + contents(o.bag))
           return
         }
         if (o.type === 'ruin') {
@@ -811,7 +817,9 @@ export class Game {
     }
     if (key >= 4 && key <= 6) {
       const item = ['wood', 'ore', 'fish'][key - 4]
-      if (p.sp < 5) return err('Zu wenig Ausdauer.')
+      const energy = key === 6 ? 5 : 2,
+        level = rank(p, item)
+      if (p.sp < energy) return err('Zu wenig Ausdauer.')
       if (key === 6) {
         if (!fishing(p)) return err('Geh zum Ufer eines Sees, des Flusses oder ans Meer.')
         p.a = faceWater(p)
@@ -826,19 +834,35 @@ export class Game {
           )
         if (this.events.protects(o)) return err('Dieser Baum gehört zum geschützten Hain.')
         face(o)
+        const required = strokes(level)
+        const done = (s.work?.id === o.id && s.work.until > now ? s.work.done : 0) + 1
+        p.sp -= energy
+        s.next = now + 800
+        this.event(p, item, o, undefined, {
+          weapon: item === 'wood' ? 'axe' : 'pick',
+          slot: 2,
+          ms: 760,
+          work: true,
+        })
+        if (done < required) {
+          s.work = { id: o.id, done, required, until: now + 20000 }
+          return
+        }
+        // Only the finishing strike owns the resource. Invalidate every other attempt immediately.
+        for (const other of this.online.values()) if (other.work?.id === o.id) delete other.work
         this.spent[o.id] = now + recovery[o.type]
         if (o.type === 'tree') this.timber[o.id] = { at: now, angle: Math.atan2(o.x - p.x, o.z - p.z) }
       }
-      const n =
-        ((key === 6 ? 1 : key === 4 ? 4 : 3) + Math.floor((p.skills[item] || 0) / 20)) *
-        this.rules.harvest
+      const n = yieldAmount(item, level, Math.random()) * this.rules.harvest
       add(p, item, n)
       this.quests.collect(p, item, n)
-      p.sp -= 5
+      if (key === 6) {
+        p.sp -= energy
+        this.event(p, item)
+      }
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
       add(p, reagent, 2)
-      this.event(p, item)
       this.note(p, '+2 ' + names[reagent])
       this.note(p, '+' + n + ' ' + names[item] + ' · ' + skills[item] + ' ' + p.skills[item])
       s.next = now + 850
@@ -904,6 +928,7 @@ export class Game {
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
+    if (p.weapon !== 'magic') return err('Lege zuerst deinen Zauberstab an. Öffne das Zauberbuch mit B.')
     const spell = spells[key]
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
@@ -1047,6 +1072,7 @@ export class Game {
     this.quests.tick(dt)
     const homes = this.db.homes
     if (this.tickCount % 20 === 0) {
+      this.teams.returnDue()
       this.db.loot = this.db.loot.filter((b) => b.until > now)
       for (const id in this.spent) if (this.spent[id] <= now) delete this.spent[id]
     }
@@ -1325,6 +1351,7 @@ export class Game {
     return {
       state: true,
       combat: combatTime(p, this.now),
+      work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
       warnings: this.hazards.zones.filter((o) => near(o) || dist(p, o) <= o.r),
       boss: this.hunts.snapshot(),

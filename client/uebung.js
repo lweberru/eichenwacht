@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { firstPerson } from './firstPerson.js'
 import { hero } from './models.js'
-import { techniques, techniqueInfo } from './combat.js'
+import { costText, timing, techniques, techniqueInfo } from './combat.js'
 import { weapons } from './progression.js'
 import { spells } from './world.js'
 import { auraTexture, sorcery } from './sorcery.js'
@@ -17,6 +17,9 @@ renderer.toneMapping = T.ACESFilmicToneMapping
 renderer.setPixelRatio(Math.min(2, devicePixelRatio))
 const scene = new T.Scene(),
   camera = new T.OrthographicCamera(-3, 3, 2, -2, 0.05, 30)
+const perspective = new T.PerspectiveCamera(65, 1, 0.04, 40)
+perspective.position.set(0, 1.97, -0.08)
+perspective.lookAt(0, 1.41, 3)
 const key = new T.DirectionalLight(0xffebce, 3),
   rim = new T.DirectionalLight(0xffac56, 2.4)
 key.position.set(-2.4, 4, 5)
@@ -64,7 +67,7 @@ select.add(new Option('Zauber', 'spell'))
 function choose(index) {
   slot = index
   time = 0
-  ms = weapon === 'spell' ? 690 : Math.min(weapons[weapon].delay, index < 0 ? 540 : 880)
+  ms = weapon === 'spell' ? 690 : timing(weapon, index)
   $('nav')
     .querySelectorAll('button')
     .forEach((el, i) => el.setAttribute('aria-pressed', String(i === index + 1)))
@@ -72,14 +75,14 @@ function choose(index) {
     weapon === 'spell'
       ? spells[demos[index + 1]].desc
       : index < 0
-        ? weapons[weapon].name + ' · Standardangriff · 5 Ausdauer'
+        ? weapons[weapon].name + ' · Standardangriff · ' + costText(weapon)
         : techniqueInfo(weapon, index)
 }
 function change() {
   weapon = select.value
   if (figure) scene.remove(figure)
   kit = {
-    weapon: weapon === 'spell' ? 'blade' : weapon,
+    weapon: weapon === 'spell' ? 'magic' : weapon,
     outfit: 2,
     armorTier: 2,
     weaponTier: 2,
@@ -101,7 +104,11 @@ function change() {
   choose(weapon === 'blade' ? 2 : weapon === 'spell' ? -1 : 0)
 }
 select.onchange = change
+const params = new URLSearchParams(location.search)
+if (Object.hasOwn(weapons, params.get('waffe'))) select.value = params.get('waffe')
+else select.value = 'blade'
 change()
+if (['0', '1', '2', '3'].includes(params.get('angriff'))) choose(Number(params.get('angriff')) - 1)
 if (new URLSearchParams(location.search).get('blick') === 'ich') pov.click()
 function run(value) {
   playing = value
@@ -133,6 +140,8 @@ function resize() {
     h = canvas.clientHeight,
     span = Math.max(2.05, (2.92 * h) / w)
   renderer.setSize(w, h, false)
+  perspective.aspect = w / h
+  perspective.updateProjectionMatrix()
   Object.assign(camera, { top: span, bottom: -span, left: (-span * w) / h, right: (span * w) / h })
   camera.updateProjectionMatrix()
 }
@@ -147,19 +156,24 @@ function frame(now) {
   if (eyes) {
     hands ??= firstPerson(glowTex)
     hands.pose(kit, time / 1000, canvas.clientWidth / canvas.clientHeight, motion)
-    renderer.clear()
-    hands.render(renderer)
-    requestAnimationFrame(frame)
-    return
   }
+  figure.visible = !eyes
   camera.position.set(7 * Math.sin(yaw), 3.7, 7 * Math.cos(yaw))
   camera.lookAt(0, 1.46, 0)
   magic.clear()
-  const arrows = weapon === 'archery'
+  const arrows = weapons[weapon]?.group === 'ranged'
   if (spell) magic.cast({ fx: spell, x: 0, z: spells[spell].power ? 2 : 0 }, figure, 0)
   else
-    for (const x of arrows && slot === 2 ? [-1, 0, 1] : [0])
-      magic.cast({ fx: arrows ? 'arrow' : 'swing', x, z: arrows ? 6 : 2, motion }, figure, 0)
+    magic.cast(
+      {
+        fx: arrows ? 'arrow' : weapon === 'magic' ? 'spark' : 'swing',
+        x: 0,
+        z: arrows ? 4.8 : 2,
+        motion,
+      },
+      figure,
+      0,
+    )
   // Scrubbing can jump backwards. Resample the short tip trail before the requested pose.
   for (let i = 8; i >= 0; i--) {
     const t = (time - i * 12) / 1000
@@ -168,7 +182,8 @@ function frame(now) {
     figure.animate(t, 0, 0)
     magic.paint(t, false)
   }
-  renderer.render(scene, camera)
+  renderer.render(scene, eyes ? perspective : camera)
+  if (eyes) hands.render(renderer)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)

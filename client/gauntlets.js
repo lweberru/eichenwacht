@@ -274,6 +274,29 @@ function weaponModel(mat, weapon, edge) {
       ring(brass, side * 0.098, 0.021, 0.013)
       ring(gold, side * 0.098, 0.022, 0.003)
     }
+    if (weapon === 'crossbow') {
+      // Walnut stock, twin steel laths, string, sight and a short quarrel.
+      rod(oak, [0, 0.06, 0.118], [0, 0.09, -0.54], 0.046, 0.026)
+      rod(iron, [0, 0.105, 0.11], [0, 0.124, -0.56], 0.023, 0.017, 6)
+      for (const s of [-1, 1]) {
+        curve(
+          edge,
+          [
+            [0, 0.079, -0.44],
+            [s * 0.14, 0.08, -0.43],
+            [s * 0.26, 0.08, -0.36],
+            [s * 0.36, 0.08, -0.22],
+          ],
+          0.014,
+        )
+        rod(linen, [s * 0.36, 0.08, -0.22], [0, 0.14, 0.08], 0.0025)
+        rod(brass, [s * 0.022, 0.095, -0.43], [s * 0.015, 0.158, -0.43], 0.004)
+      }
+      rod(oak, [0, 0.14, 0.08], [0, 0.15, -0.59], 0.009)
+      rod(silver, [0, 0.15, -0.59], [0, 0.15, -0.685], 0.021, 0.001, 5)
+      for (const z of [-0.42, -0.22, 0.12]) rod(brass, [0, 0.087, z], [0, 0.087, z - 0.018], 0.048)
+      return
+    }
     if (weapon === 'archery') {
       for (const j of [-1, 1]) {
         const points = [
@@ -298,6 +321,67 @@ function weaponModel(mat, weapon, edge) {
     }
     oval(brass, 0, -0.124, 0, 0.027, 0.035, 0.027)
     oval(edge, 0, -0.13, 0.018, 0.014, 0.017, 0.011)
+    if (weapon === 'magic') {
+      ring(oak, 0.1, 0.018, 0.39, 0.027)
+      for (const y of [0.14, 0.18, 0.39, 0.44, 0.49]) ring(gold, y, 0.032, 0.009)
+      for (const s of [-1, 1]) {
+        curve(
+          brass,
+          [
+            [0, 0.34, 0],
+            [0.03 * s, 0.47, 0],
+            [0.083 * s, 0.562, 0],
+            [0.064 * s, 0.627, 0],
+            [0.042 * s, 0.665, 0],
+          ],
+          0.01,
+        )
+        oval(edge, 0.044 * s, 0.665, 0, 0.013, 0.022, 0.013)
+      }
+      const crystal = edge === 0xc0d3de ? 0x75edff : edge
+      rod(crystal, [0, 0.486, 0], [0, 0.56, 0], 0.004, 0.052, 6)
+      rod(crystal, [0, 0.56, 0], [0, 0.672, 0], 0.052, 0.001, 6)
+      for (let j = 0; j < 3; j++)
+        curve(
+          gold,
+          Array.from({ length: 18 }, (_, i) => [
+            0.023 * Math.cos(i * 0.42 + (j * tau) / 3),
+            0.16 + i * 0.014,
+            0.023 * Math.sin(i * 0.42 + (j * tau) / 3),
+          ]),
+          0.0025,
+        )
+      return
+    }
+    if (weapon === 'pick') {
+      ring(oak, 0.09, 0.019, 0.48, 0.026)
+      ring(brass, 0.465, 0.031, 0.023)
+      for (const s of [-1, 1]) {
+        rod(iron, [0, 0.51, 0], [s * 0.14, 0.48, 0], 0.039, 0.023)
+        rod(silver, [s * 0.14, 0.48, 0], [s * 0.245, 0.416, 0], 0.023, 0.001)
+      }
+      return
+    }
+    if (weapon === 'axe') {
+      ring(oak, 0.09, 0.019, 0.48, 0.026)
+      for (const y of [0.135, 0.17, 0.41, 0.54]) ring(brass, y, 0.03, 0.014)
+      rod(iron, [0.072, 0.49, 0], [-0.086, 0.49, 0], 0.032, 0.073)
+      oval(edge, -0.123, 0.482, 0, 0.084, 0.114, 0.021)
+      oval(iron, -0.101, 0.491, 0, 0.077, 0.102, 0.023)
+      curve(
+        silver,
+        [
+          [-0.141, 0.592, 0],
+          [-0.197, 0.534, 0],
+          [-0.204, 0.46, 0],
+          [-0.18, 0.398, 0],
+          [-0.128, 0.353, 0],
+        ],
+        0.009,
+      )
+      oval(gold, 0, 0.49, 0.038, 0.019, 0.019, 0.014)
+      return
+    }
     if (weapon === 'mace') {
       ring(iron, 0.1, 0.017, 0.393, 0.021)
       for (const y of [0.123, 0.16, 0.352, 0.397, 0.51]) ring(brass, y, 0.027, 0.016)
@@ -389,7 +473,7 @@ export function equipment() {
     weapon = mode === 'wrestle' ? null : weaponModel(mat, mode, edge)
     if (weapon) (bow ? other : handle).palm.add(weapon)
     shield = null
-    if (!bow && shieldTier !== undefined) {
+    if (!bow && mode !== 'crossbow' && shieldTier !== undefined) {
       shield = piece(mat, ({ rod, oval }) => {
         const disk = (r, z, c, w) => rod(c, [0, 0, z], [0, 0, z + w], r, r, 48)
         disk(0.261, -0.097, rim, 0.033)

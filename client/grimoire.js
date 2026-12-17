@@ -32,6 +32,10 @@ export function spellBook(state, button) {
     ' / ' +
     Object.keys(spells).length +
     ' gelernt</span></div>' +
+    (p.weapon === 'magic'
+      ? '<p>Zauberstab angelegt · Der Grundangriff kostet 5 Mana.</p>'
+      : '<p>Zum Wirken brauchst du einen Zauberstab.</p>' +
+        button('Zauberstab anlegen', 'weapon', 'magic')) +
     '<p>Angriffszauber · ' +
     accuracy(p, 'magic') +
     ' % Trefferchance. Ohne Gegner fliegt der Zauber geradeaus. Auch dabei verbrauchst du Mana und Zutaten.</p>' +
@@ -48,7 +52,11 @@ export function spellBook(state, button) {
       const trained = level >= v.level
       const wait = Math.ceil(remaining(p, k, state.now))
       const enough =
-        !wait && trained && Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) && p.mp >= v.mana
+        p.weapon === 'magic' &&
+        !wait &&
+        trained &&
+        Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) &&
+        p.mp >= v.mana
       const lesson = v.scroll
         ? p.bag[v.scroll]
           ? 'Schriftrolle im Gepäck'

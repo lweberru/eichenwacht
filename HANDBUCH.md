@@ -4,11 +4,11 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 43 Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Für den Aufstieg bis Rang 100 steigt der Übungsbedarf. Auf Rang 10 brauchst du zwei Übungen, auf Rang 40 sechs und auf Rang 80 dreizehn. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Pro zehn Trainingspunkten desselben Grundwerts steigt dieser von 25 bis höchstens 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
-- Stärke erhöht die Lebenspunkte und den Waffenschaden.
+- Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.
 - Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.
-- Intelligenz erhöht Mana und den Schaden von Angriffszaubern.
+- Intelligenz erhöht Mana sowie den Schaden von Stabangriffen und Angriffszaubern.
 
 - Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.
 
@@ -16,11 +16,15 @@ Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle di
 
 ## Gemeinsam unterwegs
 
-**9** öffnet Teams für bis zu fünf Figuren. Das Kreuz am Lebensbalken heilt direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+**9** öffnet Teams für bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
 
 **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
+
+Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Teamgepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **9** zurück. Nach zehn Minuten oder bei Teamtrennung erfolgt die Rückgabe automatisch.
+
+Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe zu je 2 Ausdauer. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
 Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in zwölf. Die Fristen überdauern einen Serverneustart.
 
@@ -28,8 +32,10 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
+| Axtkampf | Stärke | Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen. | Automatisch |
+| Armbrustschießen | Geschick | Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen. | Automatisch |
 | Schwertkampf | Stärke | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Automatisch |
-| Bogenschießen | Geschick | Bogen und Pfeile einsetzen. Stärkere Schüsse und kürzere Pausen. | Automatisch |
+| Bogenschießen | Geschick | Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen. | Automatisch |
 | Fechten | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Automatisch |
 | Keulenkampf | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
 | Ringen | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
@@ -42,13 +48,13 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
-| Magie | Intelligenz | Zaubern. +1 Schaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Automatisch |
+| Magie | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Automatisch |
 | Heilkunde | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Automatisch |
 | Magieresistenz | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Automatisch |
 | Magiekunde | Intelligenz | Angriffszauber wirken. +1 Schaden je 10 Ränge. | Automatisch |
 | Meditation | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
 | Geistkunde | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Automatisch |
-| Inschriftenkunde | Intelligenz | Reiserunen schreiben. Ab Rang 10 mehr Runen pro Herstellung. | Automatisch |
+| Inschriftenkunde | Intelligenz | Runen schreiben und Zauberstäbe bauen. Mehr Runen und stärkere Stabangriffe. Bessere Stäbe ab 10, 30 und 60. | Automatisch |
 
 ## Wildnis & Tiere
 
@@ -57,8 +63,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Feuermachen | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
 | Reiten | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Automatisch |
 | Schwimmen | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
-| Holzfällen | Stärke | Bäume fällen. +1 Holz je 20 Ränge. | Automatisch |
-| Bergbau | Stärke | Erz abbauen. +1 Erz je 20 Ränge. | Automatisch |
+| Holzfällen | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
+| Bergbau | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
 | Angeln | Geschick | Am Wasser angeln. +1 Fisch je 20 Ränge. | Automatisch |
 | Kräuterkunde | Intelligenz | Kräuter sammeln. +1 Kraut je 15 Ränge. | Automatisch |
 | Tierzähmung | Geschick | Tiere zähmen oder züchten. Erhöht die Lebensgrenze beim Zähmen. Pferde ab Rang 10, 30 und 55. | Automatisch |
@@ -76,7 +82,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Alchemie | Intelligenz | Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke. | Automatisch |
 | Kochen | Intelligenz | Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen. | Automatisch |
 | Schneiderei | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. | Automatisch |
-| Bogenbau | Geschick | Bögen und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Bögen ab 10, 30 und 60. | Automatisch |
+| Bogenbau | Geschick | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Automatisch |
 | Feinmechanik | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. | Automatisch |
 | Handel | Intelligenz | Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich. | Automatisch |
 
@@ -96,25 +102,34 @@ Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegs
 
 ## Spezialangriffe
 
-| Waffe | Taste | Angriff | Rang | Schaden | Ausdauer | Pause | Effekt |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Schwertkampf | , | Wuchthieb | 0 | 165 % | 13 | 5 s | Verstärkter Treffer |
-| Schwertkampf | . | Klingenwall | 10 | 90 % | 17 | 12 s | 4 s lang 30 % weniger Schaden |
-| Schwertkampf | - | Wirbel | 25 | 130 % | 25 | 10 s | Zusätzliche Monster bei halbem Schaden |
-| Keulenkampf | , | Brecher | 0 | 170 % | 16 | 6 s | Verstärkter Treffer |
-| Keulenkampf | . | Knieschlag | 10 | 110 % | 14 | 9 s | Verlangsamt 3 s, im PvP 1,3 s |
-| Keulenkampf | - | Erdbeben | 25 | 145 % | 26 | 12 s | Zusätzliche Monster bei halbem Schaden |
-| Fechten | , | Ausfall | 0 | 145 % | 11 | 4 s | Erhöhte Reichweite +1.5 m |
-| Fechten | . | Riposte | 10 | 115 % | 15 | 12 s | 4 s lang 30 % weniger Schaden |
-| Fechten | - | Herzstich | 25 | 140 % | 22 | 10 s | Doppelter Grundschaden unter 35 % Leben |
-| Bogenschießen | , | Zielschuss | 0 | 150 % | 13 | 5 s | Erhöhte Reichweite +3 m |
-| Bogenschießen | . | Fesselpfeil | 10 | 100 % | 14 | 9 s | Verlangsamt 3 s, im PvP 1,3 s |
-| Bogenschießen | - | Salve | 25 | 120 % | 24 | 11 s | Zusätzliche Monster bei halbem Schaden · Zwei zusätzliche Ziele, drei Pfeile |
-| Ringen | , | Haken | 0 | 170 % | 11 | 4 s | Verstärkter Treffer |
-| Ringen | . | Griff | 10 | 120 % | 14 | 8 s | Verlangsamt 3 s, im PvP 1,3 s |
-| Ringen | - | Finale | 25 | 145 % | 20 | 9 s | Doppelter Grundschaden unter 35 % Leben |
+| Waffe | Taste | Angriff | Rang | Schaden | Einsatz | Dauer | Pause | Effekt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Schwertkampf | , | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Wuchtiger Einzeltreffer · 2,8 m · Einzelziel |
+| Schwertkampf | . | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz · 3,6 m · 120° · bis 3 Ziele |
+| Schwertkampf | - | Wirbel | 25 | 275 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
+| Axtkampf | , | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
+| Axtkampf | . | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
+| Axtkampf | - | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | 50 % mehr Schaden unter 35 % Leben · 2,9 m · Einzelziel |
+| Keulenkampf | , | Brecher | 0 | 260 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
+| Keulenkampf | . | Knieschlag | 10 | 230 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
+| Keulenkampf | - | Erdbeben | 25 | 205 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
+| Fechten | , | Ausfall | 0 | 295 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
+| Fechten | . | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
+| Fechten | - | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | 50 % mehr Schaden unter 35 % Leben · 3,5 m · Einzelziel |
+| Bogenschießen | , | Adlerauge | 0 | 395 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 24 m · Einzelziel |
+| Bogenschießen | . | Fesselpfeil | 10 | 215 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 15 m · Einzelziel |
+| Bogenschießen | - | Salve | 25 | 205 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 14 m · 72° · bis 5 Ziele |
+| Armbrustschießen | , | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 19 m · Linie · bis 4 Ziele |
+| Armbrustschießen | . | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 17 m · Einzelziel |
+| Armbrustschießen | - | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 16 m · Radius 4.5 m · bis 6 Ziele |
+| Magie | , | Sternlanze | 0 | 355 % | 11 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 18 m · Einzelziel |
+| Magie | . | Eisblüte | 10 | 235 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 13 m · Radius 4.8 m · bis 6 Ziele |
+| Magie | - | Supernova | 25 | 270 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 6,5 m · Rundum · bis 8 Ziele |
+| Ringen | , | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
+| Ringen | . | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
+| Ringen | - | Donnerfaust | 25 | 270 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
 
-Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Der Standardangriff kostet fünf Ausdauer.
+Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
 
 ## Zauber
 
@@ -123,17 +138,17 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | 26 Schaden · 10 m |
 | 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | 18 Schaden · 12 m · verlangsamt 4,5 s. |
-| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 2 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
+| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
 | Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 2 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
-| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 3 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben. |
+| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
+| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben. |
 | R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
 | X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | 33 Schaden und halber Schaden an Monstern in 3,5 m. |
-| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 3 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
+| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | 34 Schaden. Entzieht bis zu 17 Leben. |
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
-| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 2 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
-| P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 2 × Mondsplitter | 86 Schaden und halber Schaden an Monstern in 5 m. |
+| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 1 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
+| P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 1 × Mondsplitter | 86 Schaden und halber Schaden an Monstern in 5 m. |
 
 ## Kräuter
 
@@ -150,7 +165,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | Salzrose | Küste |
 | Blutwurz | Obstwiesen und Schneefelder |
 
-Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder Schriftrolle werden einmalig verbraucht. Zum Wirken brauchst du den Rang, Mana und die genannten Zutaten.
+Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder Schriftrolle werden einmalig verbraucht. Zum Wirken brauchst du den angelegten Zauberstab, den Rang, Mana und die genannten Zutaten.
 
 ## Tränke
 
@@ -171,6 +186,21 @@ Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Al
 
 | Name | Güte | Grundschaden | Schutz | Waffenfertigkeit ab |
 | --- | --- | --- | --- | --- |
+| Streitaxt | Gewöhnlich | 32 | – | Axtkampf 0 |
+| Bartaxt | Ungewöhnlich | 36 | – | Axtkampf 10 |
+| Spalter | Selten | 41 | – | Axtkampf 25 |
+| Donnerbeil | Episch | 47 | – | Axtkampf 45 |
+| Weltenkeil | Legendär | 55 | – | Axtkampf 70 |
+| Armbrust | Gewöhnlich | 31 | – | Armbrustschießen 0 |
+| Stahlarmbrust | Ungewöhnlich | 35 | – | Armbrustschießen 10 |
+| Turmwache | Selten | 40 | – | Armbrustschießen 25 |
+| Schattensporn | Episch | 46 | – | Armbrustschießen 45 |
+| Zorn der Jagd | Legendär | 54 | – | Armbrustschießen 70 |
+| Eschenstab | Gewöhnlich | 23 | – | Magie 0 |
+| Runenstab | Ungewöhnlich | 27 | – | Magie 10 |
+| Sternenast | Selten | 32 | – | Magie 25 |
+| Stab der Gezeiten | Episch | 38 | – | Magie 45 |
+| Erstes Licht | Legendär | 46 | – | Magie 70 |
 | Stahlklinge | Gewöhnlich | 26 | – | Schwertkampf 0 |
 | Wachschwert | Ungewöhnlich | 30 | – | Schwertkampf 10 |
 | Falkenschneide | Selten | 35 | – | Schwertkampf 25 |
@@ -224,6 +254,9 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und d
 | 1 | Bausatz | Schreinerei | 0 | 8 × Holz, 2 × Eisenerz |
 | 1 | Brot | Kochen | 0 | 1 × Forelle, 1 × Sternkraut |
 | 2 | Fackel | Feinmechanik | 0 | 1 × Holz, 1 × Glutharz |
+| 1 | Streitaxt | Schmiedekunst | 0 | 5 × Eisenerz, 3 × Holz |
+| 1 | Armbrust | Bogenbau | 0 | 3 × Eisenerz, 4 × Holz, 1 × Glutharz |
+| 1 | Eschenstab | Inschriftenkunde | 0 | 3 × Holz, 1 × Mondsplitter, 1 × Sternkraut |
 | 1 | Bogen | Bogenbau | 0 | 4 × Holz, 2 × Glutharz |
 | 10 | Pfeil | Bogenbau | 0 | 1 × Holz, 1 × Eisenerz |
 | 1 | Rapier | Schmiedekunst | 0 | 5 × Eisenerz, 1 × Holz |
@@ -232,6 +265,15 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und d
 | 2 | Dietrich | Feinmechanik | 0 | 1 × Eisenerz |
 | 2 | Verband | Schneiderei | 0 | 2 × Sternkraut |
 | 1 | Reiserune | Inschriftenkunde | 0 | 1 × Mondsplitter, 1 × Sternkraut |
+| 1 | Bartaxt | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Spalter | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Donnerbeil | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Stahlarmbrust | Bogenbau | 10 | 6 × Holz, 2 × Glutharz, 2 × Mondsplitter |
+| 1 | Turmwache | Bogenbau | 30 | 8 × Holz, 4 × Glutharz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Schattensporn | Bogenbau | 60 | 10 × Holz, 6 × Glutharz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Runenstab | Inschriftenkunde | 10 | 6 × Holz, 2 × Glutharz, 2 × Mondsplitter |
+| 1 | Sternenast | Inschriftenkunde | 30 | 8 × Holz, 4 × Glutharz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Stab der Gezeiten | Inschriftenkunde | 60 | 10 × Holz, 6 × Glutharz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
 | 1 | Wachschwert | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
 | 1 | Falkenschneide | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
 | 1 | Mondstahl | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |

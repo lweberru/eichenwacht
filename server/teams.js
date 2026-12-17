@@ -5,10 +5,14 @@ import { maxima } from '../client/progression.js'
 
 export const allied = (a, b) => !!a?.team && a.team === b?.team
 const limit = 5
+function deposit(p, bag) {
+  for (const [k, n] of Object.entries(bag)) p.bag[k] = (p.bag[k] || 0) + n
+}
 export class Teams {
   constructor(game) {
     this.game = game
     this.groups = game.db.teams ??= {}
+    this.carriers = new Set(Object.values(game.db.players).filter((p) => p.rescued?.length))
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
   }
   members(p) {
@@ -37,6 +41,7 @@ export class Teams {
     const ids = this.groups[p.team]
     const lead = ids?.[0] === p.id
     const announce = (text) => this.members(p).forEach((q) => g.note(q, text))
+    if (action === 'returnPack') return this.handOff(p, id)
     if (action === 'decline') {
       delete s.invite
       return
@@ -77,6 +82,7 @@ export class Teams {
       ids.splice(ids.indexOf(q.id), 1)
       if (!ids.length) delete this.groups[p.team]
       delete q.team
+      this.returnDue()
       return
     }
     if (!lead) return fail('Das kann nur die Teamleitung.')
@@ -104,27 +110,95 @@ export class Teams {
       g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')
     }
   }
-  // Only a group hunt reserves the kill. The list survives relogging and never includes a later recruit.
-  reserve(p, m) {
-    if (!p.team) return
-    const hunters = this.game.players.filter((q) => allied(p, q) && dist(m, q) <= 18)
-    if (hunters.length < 2) return
-    return { team: p.team, ids: hunters.map((q) => q.id), until: this.game.now + 30000 }
+  // Credit the killer instantly, including when a long-range shot lands beyond the loot radius.
+  reward(p, monster, bag) {
+    if (p.team) {
+      const team = this.game.players.filter(
+        (q) =>
+          q !== p &&
+          allied(p, q) &&
+          !this.game.online.get(q.id)?.away &&
+          dist(q, monster) <= 18 &&
+          sight(q, monster),
+      )
+      this.splitGold(p, bag, [p, ...team])
+    }
+    deposit(p, bag)
   }
+  splitGold(p, bag, party) {
+    const share = Math.floor((bag.gold || 0) / party.length)
+    if (!share) return
+    for (const q of party) {
+      if (q === p) continue
+      q.bag.gold = (q.bag.gold || 0) + share
+      bag.gold -= share
+      this.game.note(q, 'Teambeute · +' + share + ' Gold')
+    }
+  }
+  // Old saves may still contain reserved monster drops. New player and event bags stay manual.
   collect(p, loot) {
     const claim = loot.claim
     if (!claim) return true
     const eligible = (q) => claim.team === q.team && claim.ids.includes(q.id)
     if (!eligible(p)) return claim.until <= this.game.now
-    const party = this.game.players.filter((q) => eligible(q) && dist(q, loot) <= 18)
-    const share = Math.floor((loot.bag.gold || 0) / party.length)
-    if (share)
-      for (const q of party) {
-        if (q === p) continue
-        q.bag.gold = (q.bag.gold || 0) + share
-        loot.bag.gold -= share
-        this.game.note(q, 'Teambeute · +' + share + ' Gold')
-      }
+    this.splitGold(
+      p,
+      loot.bag,
+      this.game.players.filter((q) => eligible(q) && dist(q, loot) <= 18),
+    )
     return true
+  }
+  rescue(p, loot) {
+    const owner = this.characters.get(loot.ownerId)
+    if (!owner || owner === p || !allied(p, owner)) return false
+    // Store separately from usable inventory, including on death, trade or reconnect.
+    p.rescued ??= []
+    p.rescued.push({
+      id: loot.id,
+      ownerId: owner.id,
+      name: owner.name,
+      bag: loot.bag,
+      until: this.game.now + 600000,
+    })
+    this.carriers.add(p)
+    this.game.note(p, 'Gepäck von ' + owner.name + ' geborgen. In der Nähe über Team zurückgeben.')
+    this.game.note(owner, p.name + ' hat dein Gepäck geborgen.')
+    return true
+  }
+  handOff(p, id) {
+    const pack = p.rescued?.find((o) => o.id === id)
+    const owner = this.game.online.get(pack?.ownerId)
+    if (
+      !pack ||
+      !owner ||
+      owner.away ||
+      owner.p.death ||
+      !allied(p, owner.p) ||
+      dist(p, owner.p) > 3 ||
+      !sight(p, owner.p)
+    )
+      return this.game.note(p, 'Für die Rückgabe braucht ihr Sichtkontakt auf höchstens 3 m.', 'bad')
+    this.deliver(p, pack, owner.p)
+  }
+  deliver(p, pack, owner) {
+    const index = p.rescued.indexOf(pack)
+    if (index < 0) return
+    p.rescued.splice(index, 1)
+    if (!p.rescued.length) {
+      this.carriers.delete(p)
+      delete p.rescued
+    }
+    deposit(owner, pack.bag)
+    this.game.note(p, 'Gepäck an ' + owner.name + ' zurückgegeben.')
+    this.game.note(owner, 'Dein Gepäck von ' + p.name + ' ist wieder im Rucksack.')
+  }
+  // No permanent hostage bags when a helper disconnects, changes teams or stops playing.
+  returnDue() {
+    for (const p of this.carriers) {
+      for (const pack of [...p.rescued]) {
+        const owner = this.characters.get(pack.ownerId)
+        if (owner && (pack.until <= this.game.now || !allied(p, owner))) this.deliver(p, pack, owner)
+      }
+    }
   }
 }

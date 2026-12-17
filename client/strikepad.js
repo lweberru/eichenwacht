@@ -1,7 +1,26 @@
-import { accuracy, techniques, remaining, thresholds, techniqueInfo, keys } from './combat.js'
-import { rank } from './progression.js'
+import {
+  costText,
+  thresholdWear,
+  weaponKey,
+  wears,
+  accuracy,
+  techniques,
+  remaining,
+  thresholds,
+  techniqueInfo,
+  keys,
+} from './combat.js'
+import { weapons, rank } from './progression.js'
 import { skills } from './world.js'
 const signs = {
+  volley: 'M12 22V2M9 5 12 2 15 5 M10 22 2 7 2 13M2 7 7 9M14 22 22 7V13M22 7 17 9',
+  snipe: 'M12 4A8 8 0 1 1 11.99 4M12 1V7M12 17V23M1 12H7M17 12H23M12 11V13',
+  cleave: 'M2 19Q9 3 22 6Q10 10 7 21Z',
+  leech: 'M12 2C11 6 4 11 5 16A7 7 0 0 0 19 16C20 11 13 6 12 2ZM8 15H16M12 11V19',
+  break: 'M5 2 10 11 3 10 10 21M19 2 14 11 21 10 14 21',
+  quake: 'M2 11Q12 6 22 11M1 17Q12 12 23 17 M11 4 14 9 10 14 14 21',
+  freeze: 'M12 2V22M3 7 21 17M3 17 21 7M9 4 12 7 15 4M9 20 12 17 15 20',
+  nova: 'M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z M4 4 6 6M18 18 20 20M4 20 6 18M18 6 20 4',
   heavy: 'M4 20 17 7M10 5 19 3 21 12M4 11 8 7M13 20 17 16',
   guard: 'M12 2 21 6V12Q20 18 12 22Q4 18 3 12V6Z M12 7V17M8 11H16',
   sweep: 'M4 7C22 -6 28 20 11 20S2 6 13 9 15 16 11 14 M17 4 22 4 21 10',
@@ -9,6 +28,13 @@ const signs = {
   snare: 'M2 5Q12 11 22 5M3 12Q12 18 21 12M5 19Q12 23 19 19M5 7 9 20M19 7 15 20',
   execute: 'M4 10Q4 3 12 3T20 10L17 16V20H7V16ZM7 10 10 12M17 10 14 12M12 20V17',
 }
+Object.assign(signs, {
+  beam: signs.nova,
+  shatter: signs.nova,
+  riposte: signs.guard,
+  pierce: signs.reach,
+  wave: signs.quake,
+})
 export function attackDetails(p) {
   return (
     '<details><summary>Angriffe · ' +
@@ -19,21 +45,25 @@ export function attackDetails(p) {
       .join('') +
     '<p>Trefferchance · ' +
     accuracy(p) +
-    ' %. Geschick und Waffentalent erhöhen die Chance. Ohne Gegner schlägst oder schießt du in Blickrichtung. Das kostet Ausdauer und gegebenenfalls Pfeile.</p>' +
-    '<p>Ein Wirbel oder Erdbeben trifft bis zu drei weitere Monster, eine Salve bis zu zwei. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Leertaste für den Standardangriff.</p></details>'
+    ' %. Geschick und Waffentalent erhöhen die Chance. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
+    '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff mit Leertaste · ' +
+    costText(p.weapon) +
+    '.</p></details>'
   )
 }
+const weaponArt = { archery: 'bow', crossbow: 'crossbow', axe: 'axe', magic: 'wand' }
 export function strikepad(root, state, icon) {
   const p = state.me,
     mode = p.weapon,
     level = rank(p, mode)
-  root.hidden = !!p.room
-  if (root.hidden) return
+  root.classList.toggle('indoors', !!p.room)
   if (root.dataset.mode !== mode) {
     root.dataset.mode = mode
     root.innerHTML =
-      '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste">' +
-      icon(mode === 'archery' ? 'bow' : 'bad') +
+      '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
+      costText(mode) +
+      '">' +
+      icon(weaponArt[mode] || 'bad') +
       '</button>' +
       techniques[mode]
         .map(
@@ -57,8 +87,74 @@ export function strikepad(root, state, icon) {
   for (let i = 0; i < 3; i++) {
     const b = root.children[i + 1],
       delay = remaining(p, 'maneuver' + i, state.now)
-    b.disabled = level < thresholds[i] || delay > 0 || p.sp < techniques[mode][i].sp
-    b.dataset.timer = level < thresholds[i] ? 'R ' + thresholds[i] : delay ? Math.ceil(delay) + 's' : ''
+    const t = techniques[mode][i]
+    const need =
+      mode === 'magic'
+        ? !p.bag.herb
+          ? 'Kraut'
+          : p.mp < t.sp
+            ? 'Mana'
+            : ''
+        : weapons[mode].group === 'ranged' && !p.bag.arrow
+          ? 'Pfeil'
+          : wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
+            ? 'Schmied'
+            : p.sp < t.sp
+              ? 'Kraft'
+              : ''
+    b.dataset.timer =
+      level < thresholds[i] ? 'R ' + thresholds[i] : delay ? Math.ceil(delay) + 's' : need
+    b.disabled = !!b.dataset.timer
+    b.classList.toggle('area', !!t.area)
+    b.style.setProperty('--ready', Math.max(0, 1 - delay / t.seconds) + 'turn')
   }
   root.children[0].classList.toggle('busy', state.cool > 80)
+}
+
+const actionArt = {
+  npc: 'chat',
+  player: 'team',
+  stall: 'market',
+  tailor: 'wardrobe',
+  loot: 'bag',
+  tree: 'axe',
+  rock: 'pick',
+  herb: 'flower',
+  cache: 'bag',
+  farm: 'craft',
+  house: 'home',
+  seal: 'magic',
+  portal: 'portal',
+  well: 'water',
+  ruin: 'magic',
+  palace: 'home',
+  exit: 'portal',
+  evidence: 'quests',
+  stove: 'craft',
+  bed: 'home',
+  fish: 'fish',
+}
+export function interactionIcon(state, target, hostile) {
+  if (state.combat > 0 || hostile || !target) return
+  if (target.burning) return 'water'
+  if (target.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === target.id))
+    return 'handback'
+  return actionArt[target.type]
+}
+export function primaryButton(root, state, symbol, text, icon) {
+  const b = root.firstElementChild
+  if (!b) return
+  const mode = state.me.weapon
+  root.hidden = !!state.me.room && !symbol
+  if (b.dataset.symbol === (symbol || '') && b.dataset.label === text) return
+  b.dataset.symbol = symbol || ''
+  b.dataset.label = text
+  b.dataset.act = symbol ? '0' : '1'
+  b.title = symbol ? text : 'Standardangriff · Leertaste · ' + costText(mode)
+  b.setAttribute('aria-label', symbol ? text : 'Standardangriff')
+  const art = symbol || weaponArt[mode] || 'bad'
+  if (art !== b.dataset.art) {
+    b.innerHTML = icon(art)
+    b.dataset.art = art
+  }
 }

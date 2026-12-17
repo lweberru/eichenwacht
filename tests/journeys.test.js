@@ -102,7 +102,7 @@ function produce(f, item) {
     const type = { wood: 'tree', ore: 'rock', herb: 'herb' }[item]
     const node = objects.find((o) => o.type === type && !f.g.spent[o.id])
     f.go({ x: node.x + 1, z: node.z })
-    f.send({ op: 'act', key: 0, id: node.id })
+    for (let i = 0; i < (type === 'herb' ? 1 : 5); i++) f.send({ op: 'act', key: 0, id: node.id })
   }
 }
 function order(f, id) {

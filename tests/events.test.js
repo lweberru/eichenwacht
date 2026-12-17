@@ -92,8 +92,11 @@ test('Single payout includes assists and disconnected contributors across restar
   g.create('other', 'Zuschauer')
   g.hit(a.p, members[0], 1)
   g.hit(b.p, members[0], 300)
+  const gold = b.p.bag.gold
+  assert.ok(gold > 10)
   g.hit(b.p, members[0], 300)
-  assert.equal(g.db.loot.length, 1)
+  assert.equal(b.p.bag.gold, gold)
+  assert.equal(g.db.loot.length, 0)
   const saved = reload(g)
   const msgs = []
   saved.login('c1', (m) => {
@@ -106,13 +109,23 @@ test('Single payout includes assists and disconnected contributors across restar
   assert.equal(saved.events.snapshot().wave, 2)
   assert.equal(c0.bag.gold, 10)
   step(saved, 90000)
+  let afterLoot
+  const reward = saved.teams.reward.bind(saved.teams)
+  saved.teams.reward = (...args) => {
+    reward(...args)
+    afterLoot = c1.bag.gold
+  }
   for (const m of [...saved.mobs]) saved.hit(c1, m, 500)
+  const earnings = c1.bag.gold
   saved.events.finish('victory')
   assert.deepEqual(msgs, ['join', 'muster', 'wave', 'victory'])
   assert.equal(saved.mobs.length, 0)
-  assert.equal(saved.db.loot.length, 8)
+  assert.equal(saved.db.loot.length, 0)
+  assert.equal(c0.bag.gold, 65)
+  assert.ok(afterLoot > gold)
+  assert.equal(earnings, afterLoot + 55)
+  assert.equal(c1.bag.gold, earnings)
   for (const p of [c0, c1]) {
-    assert.equal(p.bag.gold, 65)
     assert.equal(p.bag.rune, 1)
   }
   assert.equal(other.bag.gold, 10)

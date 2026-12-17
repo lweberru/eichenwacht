@@ -1,3 +1,4 @@
+import { contact } from './combat.js'
 import { region, battleScore, themes } from './battle.js'
 import { species } from './depths.js'
 import { safe } from './world.js'
@@ -287,11 +288,44 @@ export function soundscape(host = window) {
       )
     notify()
   }
-  function effect(fx, d = 0) {
+  function effect(fx, d = 0, motion) {
     if (ctx?.state !== 'running' || d > 18) return
     const v = Math.max(0.08, 1 - d / 18),
       t = ctx.currentTime
     const chime = (notes) => notes.forEach((m, i) => note('effect', hz(m), t + 0.084 * i, 1, 0.137 * v))
+    if (motion?.slot >= 0) {
+      const seconds = contact(motion) / 1000,
+        hit = t + seconds
+      const bow = fx === 'arrow',
+        magic = fx === 'spark'
+      const base = magic ? 440 : bow ? 310 : 134
+      noiseBand('effect', bow ? 2080 : magic ? 1380 : 480, 0.28 * v, seconds)
+      note(
+        'effect',
+        base,
+        t,
+        seconds,
+        0.11 * v,
+        'triangle',
+        base * (1.55 + 0.41 * motion.slot),
+        seconds * 0.6,
+      )
+      const voices = motion.weapon === 'archery' && motion.slot === 2 ? 5 : 1
+      for (let j = 0; j < voices; j++)
+        note(
+          'effect',
+          base * 2.7 + j * 81,
+          hit - 0.16 + j * 0.034,
+          0.29,
+          (0.12 * v) / Math.sqrt(voices),
+          'triangle',
+          base * 0.44,
+        )
+      note('effect', magic ? 225 : bow ? 158 : 103, hit, 0.66, 0.29 * v, 'sine', 39)
+      if (!bow) note('effect', magic ? 987 : 510, hit, 0.46, 0.085 * v, 'triangle', magic ? 1319 : 119)
+      return
+    }
+    if (fx === 'spark') return chime([74, 81])
     if (fx === 'thunder') {
       noiseBand('world', 90, 0.91, 4)
       note('world', 66, t, 3, 0.17, 'sine', 31)

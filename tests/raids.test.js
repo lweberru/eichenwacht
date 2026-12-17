@@ -62,6 +62,7 @@ test('Pursuit alone prevents camping, an existing fire cannot bypass combat and 
   p.fire = { x: p.x, z: p.z, until: g.now + 90000 }
   assert.equal(sleep(g, a), false)
   p.hp -= 10
+  b.p.weapon = 'magic'
   g.handle(b, { op: 'cast', spell: 'heal', id: p.id })
   assert.equal(g.snapshot(b).combat, 12000)
   assert.equal(b.p.aidedAt, g.now)
@@ -123,6 +124,7 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
   const { g, p, s } = setup()
   const tree = objects.find((o) => o.type === 'tree' && o.x === 9.2)
   Object.assign(p, { x: tree.x - 2, z: tree.z })
+  s.p.weapon = 'magic'
   const fire = (point) => g.handle(s, { op: 'cast', spell: 'fire', point })
   for (const bad of [{ x: 300, z: 0 }, { x: NaN, z: 0 }, { x: 1, z: 1 }, null]) {
     fire(bad)
@@ -149,10 +151,12 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
   const mob = { x: tree.x + 0.6, z: tree.z, type: 'orc', id: 'raider', hp: 200 }
   g.mobs.push(mob)
   g.now += 2000
+  s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'fire', id: mob.id })
   assert.ok(mob.hp < 200)
   assert.ok(g.spent[tree.id])
   g.now += 2000
+  s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'ice', point: tree })
   assert.ok(!g.spent[tree.id])
   assert.equal(g.snapshot(s).blazes.length, 0)
@@ -168,6 +172,7 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
   Object.assign(p, center)
   Object.assign(b.p, center)
   assert.ok(swimming(p))
+  s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'ice', point: center })
   assert.equal(g.snapshot(b).ice[0].until, g.now + 60000)
   assert.ok(!swimming(p, g.elements.ice))
@@ -179,6 +184,7 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
   step(copy, copy.elements.ice[0].until - copy.now)
   assert.equal(copy.elements.ice.length, 0)
   assert.ok(swimming(copy.db.players.Scout0, copy.elements.ice))
+  b.p.weapon = 'magic'
   g.handle(b, { op: 'cast', spell: 'fire', point: center })
   assert.equal(g.elements.ice.length, 0)
   step(g)
@@ -222,6 +228,7 @@ test('An attack on the farm has three waves. Repair and healing earn the same on
   assert.equal(e.integrity, 100)
   g.hit(a.p, e.members[0], 1)
   a.p.hp -= 20
+  c.p.weapon = 'magic'
   g.handle(c, { op: 'cast', spell: 'heal', id: a.p.id })
   assert.ok(e.participants.includes(c.p.id))
   for (const m of e.members) g.hit(a.p, m, m.max)
@@ -230,6 +237,13 @@ test('An attack on the farm has three waves. Repair and healing earn the same on
   const saved = new Game(structuredClone(g.db)),
     next = saved.events.data.active
   const { Scout0: hero, Scout1: builder, Scout2: healer, Scout3: visitor } = saved.db.players
+  const party = [hero, builder, healer]
+  let afterLoot
+  const reward = saved.teams.reward.bind(saved.teams)
+  saved.teams.reward = (...args) => {
+    reward(...args)
+    afterLoot = party.map((p) => p.bag.gold)
+  }
   for (const wave of [2, 3]) {
     assert.equal(next.wave, wave)
     deploy(saved, next)
@@ -238,8 +252,8 @@ test('An attack on the farm has three waves. Repair and healing earn the same on
   assert.equal(saved.events.snapshot(), null)
   saved.events.finish('victory')
   assert.equal(visitor.bag.gold, 10)
-  for (const player of [hero, builder, healer]) {
-    assert.equal(player.bag.gold, 220)
+  for (const [i, player] of party.entries()) {
+    assert.equal(player.bag.gold, afterLoot[i] + 210)
     assert.equal(player.bag.rune, 1)
   }
 })

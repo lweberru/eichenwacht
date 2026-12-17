@@ -32,7 +32,7 @@ function setup() {
   return { g, a, b, c, team, invite, op }
 }
 
-test('A group protects members from friendly fire and theft, validates healing and splits reserved loot', () => {
+test('A group protects members from friendly fire and theft, validates healing and splits automatic loot', () => {
   const { g, a, b, c, op, invite } = setup()
   invite()
   assert.deepEqual(Object.keys(g.snapshot(a).party.members[1]).sort(), [
@@ -45,6 +45,7 @@ test('A group protects members from friendly fire and theft, validates healing a
   ])
   const id = b.p.id
   op(a, 'act', { key: 1, id })
+  op(a, 'weapon', { item: 'magic' })
   op(a, 'cast', { spell: 'fire', id })
   op(a, 'steal', { id })
   g.hurt(b.p, 500, a.p)
@@ -64,16 +65,11 @@ test('A group protects members from friendly fire and theft, validates healing a
   const m = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(m, { x: 1, z: -25 })
   g.hit(a.p, m, 1000)
-  const loot = g.db.loot[0]
-  assert.ok(loot.claim)
-  loot.bag = { gold: 37, wood: 3 }
-  const take = (s) => op(s, 'act', { key: 0, id: loot.id })
-  take(c)
   assert.equal(c.p.bag.gold, 10)
-  take(a)
-  assert.equal(b.p.bag.gold, 28)
-  assert.equal(a.p.bag.gold, 29)
-  assert.equal(a.p.bag.wood, 3)
+  assert.equal(b.p.bag.gold, 14)
+  assert.equal(a.p.bag.gold, 15)
+  assert.equal(a.p.bag.ore, 1)
+  assert.ok(!b.p.bag.ore)
   assert.equal(g.db.loot.length, 0)
 })
 test('Invites expire, cannot be forged, and only the persisted leader can remove others', () => {
@@ -330,7 +326,7 @@ test('Resource recovery and direction of a falling tree persist for all players 
   ]) {
     const node = objects.find((o) => o.type === type)
     Object.assign(a.p, { x: node.x + 1.5, z: node.z })
-    op(a, 'act', { key, id: node.id })
+    for (let n = 0; n < (key ? 5 : 1); n++) op(a, 'act', { key, id: node.id })
     assert.equal(g.spent[node.id], g.now + recovery[type])
     if (type === 'tree') assert.equal(g.timber[node.id].angle, -Math.PI / 2)
   }

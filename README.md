@@ -10,7 +10,7 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
-Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der fünf Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
+Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
 Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
@@ -27,8 +27,8 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem Verbindungsabbruch musst du dich erneut anmelden.
-4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
-5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
+4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume mit mehreren Hieben. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt kannst du auch Material, Waffen, Pfeile und Dietriche kaufen.
+5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Wähle zum Zaubern **B → Zauberstab anlegen**. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
 6. Sprich in Lichtfurt mit **Mira**, der Müllerin mit dem goldenen Ausrufezeichen am Stadtplatz. Klicke sie an oder drücke in ihrer Nähe **E**. Wähle **Mit Mira reden** für ein freies Gespräch. **J** öffnet das Auftragsbuch.
 
 7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
@@ -97,11 +97,11 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
-Mit **WASD** oder den Pfeiltasten kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit der Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
+Mit **WASD** oder den Pfeiltasten kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
 
-**Mit einem Finger drehen.** Streiche auf einer freien Stelle der Spielwelt im Bogen um deine Figur. Ziehst du rechts von ihr nach unten, dreht sich die Welt im Uhrzeigersinn. Links bewirkt derselbe Zug die Gegenrichtung. Du kannst dabei mit dem anderen Daumen weiterlaufen. Nahe der Figur ist die Drehung gedämpft.
+**Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 
-Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen dem Bild, die Karten bleiben nach Norden ausgerichtet. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam auf oder ab zum Neigen. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
 **Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
@@ -109,7 +109,19 @@ Spreize zwei Finger zum Zoomen, drehe sie zum Schwenken und ziehe sie gemeinsam 
 
 **Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **Porträt → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe unter **Sprachausgabe** prüft ausschließlich die Stimme des Geräts.
 
-Mit dem rechten Daumen erreichst du Angriff und drei waffenabhängige Spezialangriffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+**Die große Taste rechts unten** zeigt außerhalb des Kampfes die Aktion in deiner Nähe. Tippe auf die Sprechblase zum Reden, auf das Teamzeichen bei anderen Spielern, auf den Beutel zum Bergen oder auf das Werkzeug zum Arbeiten. Im Kampf erscheint wieder die Waffe. **E** bleibt zum Interagieren verfügbar und mit der **Leertaste** kannst du immer angreifen, wenn der Ort es erlaubt.
+
+**Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner gehen auch **4** für Holz, **5** für Erz oder **E**. Jede Bewegung kostet 2 Ausdauer und dauert rund 0,8 Sekunden. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
+
+| Fertigkeitsrang | 0–24 | 25–49 | 50–74 | 75–100 |
+| --- | --- | --- | --- | --- |
+| Hiebe je Baum oder Ader | 5 | 4 | 3 | 2 |
+
+Der letzte Hieb bringt Material, die Zauberzutat und Übung. Du beginnst mit vier Holz oder drei Erz. Alle 20 Ränge kommt ein Stück hinzu. Die Chance auf ein bis drei weitere Stücke steigt auf bis zu 80 % bei Rang 100. Wenn mehrere an einem Vorkommen arbeiten, erhält die erste Figur mit einer vollständigen Serie den Ertrag.
+
+![Holzfällen in den Südweiden nach zwei von fünf Hieben. Unten rechts ist die Aktionstaste mit Axt zu sehen.](docs/Holzfaellen.jpg)
+
+Mit dem rechten Daumen erreichst du außerdem drei waffenabhängige Spezialangriffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
 ![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
@@ -136,9 +148,11 @@ Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum
 ## Teams und Heilung
 
 1. Öffne **9 → Team gründen**. Gehe auf höchstens 18 m mit Sichtkontakt an die anderen heran und lade sie ein. Eine Einladung gilt 45 Sekunden. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
-2. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
-4. Sind beim Sieg mindestens zwei Teammitglieder innerhalb von 18 m beim Gegner, ist die Beute 30 Sekunden für sie reserviert. Beim Plündern teilt der Server das Gold unter den noch anwesenden Berechtigten in 18 m Reichweite auf. Restgold und Gegenstände gehen an die plündernde Figur. Monsterbeute verschwindet nach drei Minuten.
+4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
+5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Teammitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
+6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Bei Auflösung der gemeinsamen Teamzugehörigkeit oder zehn Minuten nach dem Bergen stellt der Server das Gepäck automatisch zu. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
 
 ![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
 
@@ -150,17 +164,27 @@ Die Ausgabe ist anfangs ausgeschaltet. Stimmen und Wiedergabe hängen vom Browse
 
 ## Schnelltasten und Ausrüstung
 
-**0** oder **I, B oder O → Schnelltasten** öffnet acht Auswahllisten. Änderungen speichert der Server für die jeweilige Figur. Wähle zum Beispiel auf **5** deinen Bogen, auf **6** dein Schwert und auf **3** Kettenblitz. Eine Waffentaste wechselt die Ausrüstung. **Angriff** oder die **Leertaste** feuert oder schlägt zu. Ein Spruch wirkt sofort auf dein Ziel, sofern Reichweite, Rang, Mana und Zutaten ausreichen. Geht die Waffe verloren, bleibt ihr Platz gesperrt, bis du wieder ein passendes Stück hast. „Standard wiederherstellen“ setzt die Leiste zurück.
+**0** oder **I, B oder O → Schnelltasten** öffnet acht Auswahllisten. Änderungen speichert der Server für die jeweilige Figur. Wähle zum Beispiel auf **5** deinen Bogen, auf **6** dein Schwert und auf **3** Kettenblitz. Eine Waffentaste wechselt die Ausrüstung. **Angriff** oder die **Leertaste** feuert oder schlägt zu. Du kannst auch den Zauberstab auf eine Taste legen. Ein Spruch wirkt bei angelegtem Stab, sofern Reichweite, Rang, Mana und Zutaten ausreichen. Geht die Waffe verloren, bleibt ihr Platz gesperrt, bis du wieder ein passendes Stück hast. „Standard wiederherstellen“ setzt die Leiste zurück.
 
 ![Schnelltasten einer fortgeschrittenen Figur im Orklager](docs/Schnelltasten.jpg)
 
-Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 30 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
+Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 45 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
 
-Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst oder Bogenbau. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
+Am Markt gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst, Bogenbau oder Inschriftenkunde. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
 
 ## Spezialangriffe und Weltbosse
 
-Unten rechts löst die große rote Schaltfläche deinen Standardangriff aus. Die drei kleineren Felder im Viertelkreis wechseln mit deiner Waffe. Die Zahl mit **R** bezeichnet den nötigen Rang. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. Der Bogen verschießt bei einer Salve drei Pfeile. Flächentreffer erfassen zusätzliche Monster. Für PvP muss eine gegnerische Figur einzeln gewählt werden.
+Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **Komma**, **Punkt** und **Minus** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.
+
+| Stil | Standard | Spezialangriffe |
+| --- | --- | --- |
+| Nahkampf | 5 Ausdauer | Ausdauer und 1 Punkt Schärfe. Der Wirbel trifft bis zu sieben Gegner rundum. Die Streitaxt kann Leben zurückholen. Ein Erdbeben mit dem Streitkolben bremst ganze Gruppen. Ringen kostet nur Ausdauer. |
+| Fernkampf | 5 Ausdauer und kein Pfeil | Ausdauer und genau ein Pfeil. Die Armbrust durchschlägt eine Reihe oder lässt einen Schuss am Ziel zersplittern. |
+| Magie | 5 Mana und keine Zutat | Mana und ein Sternkraut je Stabmanöver. Sternlanze trifft ein Ziel, Eisblüte bremst am Einschlag und gefriert Wasser, Supernova trifft rundum bis zu acht Monster in 6,5 m. |
+
+**Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Der Schmied an jedem Marktstand repariert für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
+
+**Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Der Server entscheidet beim Auslösen über den Treffer. Klang, Leuchtspuren und Zahlen begleiten die Bewegung. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Ein Weltboss unter halber Gesundheit greift schneller an und kann mehrere Stellen zugleich markieren.
 
@@ -170,14 +194,16 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 
 ## Bei Alrik zaubern lernen
 
+Lege unter **B → Zauberstab anlegen** oder **I → Magie** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 14 erlernbaren Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
+
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
 
 Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende Zeit. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
-| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 3 Sternkraut und 1 Flusstau | Heilt Verletzte um 32–52 Leben | 18 s |
-| Sternenwall | Magie 28, 95 Gold | 38 Mana, 3 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
+| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt Verletzte um 32–52 Leben | 18 s |
+| Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 
 Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
 
@@ -251,15 +277,16 @@ Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betre
 
 Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche. Für gezielte Geländemagie bleibt **B → Gelände** verfügbar.
 
-Ein leerer Angriff oder Fehlschlag verbraucht Ausdauer, Pfeile oder Mana und Zutaten. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
+Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
 
 Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick oder zwanzig Ränge in der Waffe beziehungsweise Magie kommt ein Prozentpunkt hinzu. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die aktuelle Chance steht unter **I → Angriffe** und im Zauberbuch. Eine Flächenattacke würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
 
 ## Mit dem Bogen kämpfen
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
-2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
+2. Öffne **I → Fernkampf → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
+3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Der Standardschuss reicht 13 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
+4. **Adlerauge** trifft auf 24 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 14 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
 
 ## Flüsse und Seen durchschwimmen
 

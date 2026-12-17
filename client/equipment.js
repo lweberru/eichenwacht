@@ -8,6 +8,9 @@ export const qualities = [
   { name: 'Legendär', color: '#ffbe59' },
 ]
 const families = [
+  ['axe', 'axe', ['Streitaxt', 'Bartaxt', 'Spalter', 'Donnerbeil', 'Weltenkeil']],
+  ['crossbow', 'crossbow', ['Armbrust', 'Stahlarmbrust', 'Turmwache', 'Schattensporn', 'Zorn der Jagd']],
+  ['wand', 'magic', ['Eschenstab', 'Runenstab', 'Sternenast', 'Stab der Gezeiten', 'Erstes Licht']],
   ['sword', 'blade', ['Stahlklinge', 'Wachschwert', 'Falkenschneide', 'Mondstahl', 'Lichtbrecher']],
   ['bow', 'archery', ['Bogen', 'Eibenbogen', 'Regenläufer', 'Sternensehne', 'Flüstern des Nordens']],
   ['rapier', 'fencing', ['Rapier', 'Silberdegen', 'Dorn von Goldhain', 'Nebelnadel', 'Letzter Tanz']],
@@ -29,7 +32,7 @@ for (const [base, slot, titles] of families) {
   slots[slot] = titles.map((name, tier) => {
     const id = base + (tier || '')
     const damage = weapons[slot]
-      ? weapons[slot].d + (slot === 'blade' ? 12 : 0) + [0, 4, 9, 15, 23][tier]
+      ? weapons[slot].d + (slot === 'blade' ? 12 : slot === 'magic' ? 5 : 0) + [0, 4, 9, 15, 23][tier]
       : 0
     const guard =
       slot === 'armor' ? [4, 6, 9, 12, 16][tier] : slot === 'shield' ? [2, 3, 4, 6, 8][tier] : 0
@@ -59,13 +62,16 @@ export function armament(p, now = 0) {
   const weapon = equipped(p, mode)
   const armor = equipped(p, 'armor')
   const shield = equipped(p, 'shield')
-  const melee = mode !== 'archery'
+  const melee = weapons[mode].group === 'melee',
+    magic = mode === 'magic'
   const bonus =
     Math.floor(rank(p, mode) / 5) +
     Math.floor(rank(p, 'tactics') / 10) +
-    Math.floor((p.stats.str - 25) / 5) +
+    Math.floor(((magic ? p.stats.int : p.stats.str) - 25) / 5) +
     (melee ? Math.floor(rank(p, 'anatomy') / 12) : 0) +
-    (mode === 'wrestle' ? 0 : Math.floor(rank(p, melee ? 'smith' : 'fletcher') / 10))
+    (mode === 'wrestle'
+      ? 0
+      : Math.floor(rank(p, magic ? 'inscription' : melee ? 'smith' : 'fletcher') / 10))
   return {
     weapon,
     armor,
@@ -74,7 +80,17 @@ export function armament(p, now = 0) {
     damage:
       (weapon?.damage || weapons[mode].d) +
       Math.round(
-        bonus * { blade: 0.74, mace: 1.26, fencing: 0.43, archery: 0.93, wrestle: 0.78 }[mode],
+        bonus *
+          {
+            axe: 1.19,
+            crossbow: 1.25,
+            magic: 0.91,
+            blade: 0.74,
+            mace: 1.26,
+            fencing: 0.43,
+            archery: 0.93,
+            wrestle: 0.78,
+          }[mode],
       ) +
       (p.might > now ? 8 : 0),
     delay: Math.round(
@@ -101,10 +117,10 @@ export function addEquipment(names, icons, recipes) {
     icons[v.id] = icons[v.base]
     const level = qualities[v.tier].rank
     if (!level) continue
-    const wood = v.slot === 'archery'
+    const wood = ['magic', 'ranged'].includes(weapons[v.slot]?.group)
     const n = v.tier
     recipes[v.id] = {
-      skill: wood ? 'fletcher' : 'smith',
+      skill: v.slot === 'magic' ? 'inscription' : wood ? 'fletcher' : 'smith',
       level,
       single: true,
       cost: {
