@@ -10,3 +10,7 @@ node_modules/
 *.tmp
 world*.json
 .DS_Store
+*credentials*.json
+*secrets*.json
+*.p12
+*.pfx

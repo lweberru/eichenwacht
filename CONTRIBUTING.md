@@ -12,7 +12,7 @@ Fehlerberichte, Vorschläge und Pull Requests sind willkommen. Die [Featureliste
 npm start
 ```
 
-Der Server erzeugt die Testwelt in `data/`. Im [Handbuch zur Einrichtung](README.md) steht, wie du in deiner eigenen Welt Admin wirst. Verwende immer lokale Testkonten. Veröffentliche keine Spielstände, Kennwörter, Einrichtungscodes, Zugangsschlüssel oder privaten Serveradressen.
+Der Server erzeugt die Testwelt in `data/`. Im [Handbuch zur Einrichtung](README.md) steht, wie du in deiner eigenen Welt Admin wirst. Verwende immer lokale Testkonten. Bewahre private Zugangsdaten außerhalb des Projektordners auf. Veröffentliche keine Spielstände, Kennwörter, Einrichtungscodes, Zugangsschlüssel oder privaten Serveradressen.
 
 ## Änderungen einreichen
 
