@@ -328,3 +328,63 @@ html {
     width: 190px;
   }
 }
+
+/* Keep both thumbs on the game while consulting the chart. */
+.touch #hud #strikepad button,
+.touch #hud #bar button,
+.touch #hud #radar {
+  touch-action: none;
+}
+.touch #panel.map {
+  --clearance: calc((max(var(--stick-size) + var(--stick-base), 230px) + 10px) * var(--ui));
+  --chart-height: calc(100dvh - var(--clearance) - 18px);
+  top: 9px;
+  right: 50%;
+  transform: translateX(50%);
+  width: min(96vw, calc(var(--chart-height) + 154px));
+  max-height: var(--chart-height);
+}
+.touch #panel.map main {
+  max-height: calc(var(--chart-height) - 65px);
+}
+#panel.map .story-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.touch #panel.map .guide > div {
+  min-width: 0;
+}
+.touch #panel.map #big {
+  display: block;
+  max-width: min(100%, max(292px, calc(var(--chart-height) - 138px)));
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .touch #panel.map {
+    --chart-height: calc(100dvh - 112px);
+    top: 5px;
+    width: min(560px, calc(100vw - 312px));
+  }
+  .touch #panel.map header {
+    height: 46px;
+    padding-inline: 12px;
+  }
+  .touch #panel.map h2 {
+    font-size: 16px;
+  }
+  .touch #panel.map main {
+    padding: 8px 12px;
+    max-height: calc(var(--chart-height) - 48px);
+  }
+  .touch #panel.map #big {
+    max-width: min(100%, max(170px, calc(var(--chart-height) - 70px)));
+  }
+  .touch #panel.map .guide {
+    grid-template-columns: minmax(0, 1fr) 44%;
+    gap: 10px;
+  }
+}
+@media (max-width: 730px) and (max-height: 540px) and (orientation: landscape) {
+  .touch #panel.map .guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

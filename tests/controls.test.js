@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
-import { orbitDegrees } from '../client/touch.js'
+import { orbitDegrees, movingButtons } from '../client/touch.js'
 import { atlas } from '../client/fog.js'
 import { chartFor, indexAt, seen } from '../client/exploration.js'
 import { Game } from '../server/game.js'
@@ -140,4 +140,88 @@ test('Map cache survives reloads, missing packets and older masks, isolated by c
     throw new Error('Storage disabled')
   })
   assert.deepEqual(denied(p, first), Uint8Array.from(Buffer.from(first.mask, 'base64')))
+})
+
+test('Secondary touch activates combat on press and map on release exactly once, without stealing a scroll', () => {
+  const handlers = {}
+  let moving = true,
+    actions = 0,
+    blocked = 0
+  const reset = movingButtons({ addEventListener: (name, fn) => (handlers[name] = fn) }, () => moving)
+  const button = (immediate) => ({
+    isConnected: true,
+    disabled: false,
+    click: () => actions++,
+    closest(selector) {
+      return selector.includes('#hud') || immediate ? this : null
+    },
+  })
+  const hit = button(true),
+    map = button(false)
+  const emit = (type, target, overrides = {}) =>
+    handlers[type]({
+      pointerType: 'touch',
+      pointerId: 2,
+      target,
+      isTrusted: true,
+      detail: 1,
+      clientX: 240,
+      clientY: 120,
+      preventDefault() {},
+      stopImmediatePropagation() {
+        blocked++
+      },
+      ...overrides,
+    })
+  emit('pointerdown', hit)
+  assert.equal(actions, 1)
+  emit('pointerup', hit)
+  emit('click', hit)
+  assert.equal(blocked, 1)
+  emit('pointerdown', map)
+  assert.equal(actions, 1)
+  emit('pointerup', map)
+  assert.equal(actions, 2)
+  emit('click', map)
+  assert.equal(blocked, 2)
+  emit('pointerdown', map)
+  emit('pointermove', map, { clientY: 157 })
+  emit('pointerup', map)
+  emit('pointerdown', map)
+  emit('pointercancel', map)
+  emit('pointerup', map)
+  emit('pointerdown', map)
+  reset()
+  emit('pointerup', map)
+  hit.disabled = true
+  emit('pointerdown', hit)
+  emit('pointerup', hit)
+  assert.equal(actions, 2)
+  moving = false
+  emit('pointerdown', map)
+  emit('pointerup', map)
+  emit('click', map)
+  assert.equal(actions, 2)
+  assert.equal(blocked, 2)
+})
+
+test('Movement and sprint persist on the server while attacking and casting', () => {
+  const g = new Game()
+  const p = g.create('one', 'Marlis'),
+    fx = []
+  const s = g.login('one', (m) => {
+    if (m.fx && m.id === p.id) fx.push(m.fx)
+  })
+  g.handle(s, { op: 'move', dx: 1, dz: 0, run: true })
+  const x = p.x
+  g.handle(s, { op: 'act', key: 1 })
+  g.tick(0.05, g.now + 50)
+  assert.ok(p.x > x)
+  const next = p.x
+  g.now = s.next + 1
+  g.handle(s, { op: 'cast', spell: 'fire' })
+  g.tick(0.05, g.now + 50)
+  assert.ok(p.x > next)
+  assert.deepEqual(fx, ['swing', 'fire'])
+  assert.ok(s.run && s.dx === 1)
 })

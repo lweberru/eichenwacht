@@ -69,7 +69,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | 9, F2 | Team, serverweite Rangliste |
 | O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
-| B → Gelände oder Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
+| B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
 | Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
@@ -88,6 +88,10 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 ## Auf dem Tablet spielen
 
 Tippe zum Laufen auf den Boden und zur Interaktion auf eine Person oder einen Gegenstand. Ziehe den großen Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los.
+
+**Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
+
+Mit **WASD** oder den Pfeiltasten kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit der Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
 
 **Mit einem Finger drehen.** Streiche auf einer freien Stelle der Spielwelt im Bogen um deine Figur. Ziehst du rechts von ihr nach unten, dreht sich die Welt im Uhrzeigersinn. Links bewirkt derselbe Zug die Gegenrichtung. Du kannst dabei mit dem anderen Daumen weiterlaufen. Nahe der Figur ist die Drehung gedämpft.
 
@@ -175,7 +179,7 @@ Sammle farbige Pflanzen mit **E**. Die zehn Kräuter wachsen je nach Region, etw
 
 ## Feuer und Frost in der Landschaft
 
-Wähle im Zauberbuch **B → Gelände** oder halte **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner fliegt der normale Angriffszauber geradeaus. Auch bei einem freien Schuss oder einem Treffer prüft das Spiel die Geländewirkung am Einschlagort.
+Wähle im Zauberbuch **B → Gelände** oder halte im Stand **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner fliegt der normale Angriffszauber geradeaus. Auch bei einem freien Schuss oder einem Treffer prüft das Spiel die Geländewirkung am Einschlagort.
 
 - **Feuerkugel, Feuerring und Sternenfall** setzen Bäume im Umkreis von 1,9, 3,5 bzw. 5 Metern in Brand. Wer einen Baum mit **E** für acht Ausdauer oder mit Frost löscht, rettet ihn. Nach 45 Sekunden, bei Regen und Sturm nach 25 Sekunden, bleibt ein Stumpf. Erst dann beginnen die 15 Minuten bis zum Nachwachsen.
 - **Frostlanze** lässt Wasser für 60 Sekunden in einem Radius von 4,7 Metern gefrieren. **Eissturm** schafft 6,5 Meter für 90 Sekunden. Alle Figuren können das Eis überqueren, auch im Sattel. Das Eis bekommt kurz vor dem Tauen größere Risse. Ein Feuerzauber auf das Eis schmilzt die Fläche sofort. Wer dann im Wasser steht, schwimmt automatisch weiter.
@@ -249,7 +253,7 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick 
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Waffenwahl → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Klicke auf einen Gegner. Die Figur nähert sich bei Bedarf bis auf Schussweite und schießt einmal. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
+3. Klicke auf einen Gegner. Im Stand nähert sich die Figur bei Bedarf bis auf Schussweite und schießt einmal. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Ein Standardschuss kostet einen Pfeil und fünf Ausdauer. Die Salve benötigt drei Pfeile. Die Reichweite beträgt 13 Meter. Bei leerem Köcher bleibt der Bogen ausgewählt.
 
 ## Flüsse und Seen durchschwimmen
 

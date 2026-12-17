@@ -90,7 +90,7 @@ export function spellBook(state, button) {
   }
   return (
     html +
-    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Umschalt + Zaubertaste öffnet direkt die Geländewahl. Esc bricht sie ab.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
+    '<p>Umschalt + Klick oder langes Drücken visiert einen Gegner an. Im Stand öffnet Umschalt + Zaubertaste die Geländewahl. Beim Sprinten wirkt die Taste den normalen Spruch. Wähle unterwegs hier „Gelände“ zum gezielten Wirken. Esc bricht sie ab.</p><h3>Zutaten finden</h3><p>4 · Bäume liefern Glutharz.<br>5 · Eisenadern liefern Mondsplitter.<br>6 · Angeln liefert Flusstau.</p>' +
     herbList()
   )
 }

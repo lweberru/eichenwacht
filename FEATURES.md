@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.15.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.15.1 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -18,6 +18,7 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 20 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Wischschutz auf Spielwelt und Steuerknüppel, Rückkehrknopf nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Touchbedienung | Größerer Steuerknüppel und Sprint. Ein Finger dreht die Welt um die Figur oder steuert den Blick auf Augenhöhe, auch während des Laufens. Tippen, langes Drücken, Zielwechsel, Stopp, Zoomen, Drehen und Neigen mit zwei Fingern | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, Beutereservierung und Goldteilung | 9, Kreuz am Lebensbalken |
 | Rangliste | Alle Figuren, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
@@ -32,7 +33,7 @@
 | Freie Angriffe | Standardangriffe, 15 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
-| Feuer und Eis | Fünf Sprüche wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, Umschalt + Zaubertaste, E |
+| Feuer und Eis | Fünf Sprüche wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -115,6 +116,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Prüfstand und Pflege
 
+- **0.15.1** hat 118 automatisierte Tests bestanden. Geprüft sind auch die Eingabe mit dem zweiten Finger, das Verhindern doppelter Aktionen und die gleichzeitige Bewegung beim Angriff und Zaubern. In Chromium ließ sich das zuvor fehlende Klickereignis mit zwei simulierten Berührungen reproduzieren. In WebKit blieb die Weltkarte in zehn Fenstergrößen frei von Überschneidungen mit Steuerknüppel, Aktionsleiste und Angriffstasten. In beiden Browsern kamen beim Sprinten mit simulierten Eingaben Standardangriff, Wuchthieb und Feuerkugel einzeln an. Karte und Rucksack ließen sich ohne Stopp öffnen.
+
 - **0.15.0** hat 116 automatisierte Tests bestanden. Neue Prüfungen decken alle 20 Bewegungen aus der Ich-Perspektive, Zaubergesten, die Drehrichtung, die Wiederholung ausgelassener Karten und den getrennten Speicher für Figuren und Ebenen ab.
 - In einer eigenen Testwelt blieben in WebKit nach zwei Neuanmeldungen alle erkundeten Felder, der Prozentwert und Stichproben auf der gezeichneten Karte gleich. Ein Durchlauf erfolgte mit geleertem Browserspeicher, einer mit unterdrückten Kartendaten. Ein dauerhafter Verlust war nicht reproduzierbar.
 - Chromium mit simuliertem Touch prüfte das Drehen links, rechts, oberhalb und unterhalb der Figur, beim Sprinten und auf Augenhöhe sowie die Zweifingergeste. Bei 13 Fenstergrößen von 320 bis 1366 Pixel Breite wurden die Abstände der unteren Steuerelemente geprüft. WebKit mit simuliertem Touch prüfte im Spiel die Ich-Ansicht mit Schwert und Feuerkugel. Ein Gerätetest am iPad steht aus.
@@ -157,6 +160,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Verlauf
 
+- **0.15.1** vom 17. Dezember 2026 ermöglicht Angriffe, Zauber und Menüs bei gehaltenem Steuerknüppel und trennt Sprint von der Geländewahl.
 - **0.15.0** vom 17. Dezember 2026 ergänzt animierte Hände und Waffen auf Augenhöhe, eine umschaltbare Vorschau mit Zaubern, die Einfinger-Drehung um die Figur, den größeren Steuerknüppel und die Absicherung des Kartenspeichers.
 - **0.14.0** vom 17. Dezember 2026 ergänzt neue Figuren und Kreaturen, freie Sicht, flache Kamera und Ich-Perspektive, Spielton auf Touchgeräten, Start als Web-App, freie Angriffe, Trefferproben und waffenspezifische Animationen. Das Speicherformat bleibt gleich.
 

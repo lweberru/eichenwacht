@@ -11,6 +11,65 @@ export function orbitDegrees(from, to, pivot) {
   return (Math.atan2(cross, Math.max(dot, floor)) * 180) / Math.PI
 }
 
+// A second finger can produce pointer events without a browser click.
+// Use the existing button handlers for both inputs. A native follow-up click
+// must never fire a second attack or close a map that just opened.
+export function movingButtons(root, controlling) {
+  const presses = new Map(),
+    handled = new WeakSet()
+  const buttonAt = (e) => e.target.closest('#hud button, #panel button')
+  function activate(button) {
+    if (!button.isConnected || button.disabled) return
+    handled.add(button)
+    button.click()
+  }
+  root.addEventListener(
+    'pointerdown',
+    (e) => {
+      const button = buttonAt(e)
+      if (!button) return
+      handled.delete(button)
+      if (e.pointerType !== 'touch' || !controlling() || button.disabled) return
+      // Combat controls react on press. Lists remain scrollable and activate on release.
+      if (button.closest('#strikepad,#bar')) {
+        e.preventDefault()
+        activate(button)
+      } else presses.set(e.pointerId, { button, x: e.clientX, y: e.clientY })
+    },
+    true,
+  )
+  const moved = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14
+  root.addEventListener(
+    'pointermove',
+    (e) => {
+      const press = presses.get(e.pointerId)
+      if (press && moved(e, press)) presses.delete(e.pointerId)
+    },
+    true,
+  )
+  root.addEventListener('pointercancel', (e) => presses.delete(e.pointerId), true)
+  root.addEventListener(
+    'pointerup',
+    (e) => {
+      const press = presses.get(e.pointerId)
+      if (!press) return
+      presses.delete(e.pointerId)
+      if (!moved(e, press) && buttonAt(e) === press.button) activate(press.button)
+    },
+    true,
+  )
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (!e.isTrusted || !e.detail || !handled.has(buttonAt(e))) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    },
+    true,
+  )
+  return () => presses.clear()
+}
+
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
 export function touchControls(
@@ -52,7 +111,9 @@ export function touchControls(
     knob.style.transform = ''
     pad.classList.remove('run')
   }
+  const resetButtons = movingButtons(document, () => owner != null || fingers.size > 0)
   function reset() {
+    resetButtons()
     resetStick()
     clearTimeout(hold)
     origin = null

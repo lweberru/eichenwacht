@@ -90,13 +90,17 @@ function aim(id, range) {
   }
   return { heading: camera.heading }
 }
+function steering() {
+  return !!(touch.axis.x || touch.axis.z) || keys.size > (keys.has('shift') ? 1 : 0)
+}
 function cast(spell, field = false) {
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
-  if (terrain && (field || keys.has('shift'))) {
+  // Shift is the sprint modifier while travelling. Explicit field casting
+  // from the spellbook remains available on the move.
+  if (terrain && (field || (keys.has('shift') && !steering() && !goal))) {
     if (aiming === spell) return cancelAim()
-    release()
     ui.open('')
     aiming = spell
     $('#aim').textContent =
@@ -157,7 +161,9 @@ function quick(i) {
 const camera = cameraControls(view.orient, notice, () => player?.a)
 const ui = setup(send, act, (v) => view.quality(v), audio, cast, quick, camera)
 function selectMate(id) {
-  release()
+  cancelAim()
+  goal = null
+  held = false
   focus = focus === id ? null : id
   notice(
     focus
@@ -289,7 +295,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
     return
   }
-  const k = e.shiftKey && /^Digit[1-8]$/.test(e.code) ? e.code.slice(-1) : e.key.toLowerCase()
+  const k = e.shiftKey && /^Digit[0-9]$/.test(e.code) ? e.code.slice(-1) : e.key.toLowerCase()
   if (e.altKey || e.ctrlKey || e.metaKey || !ready) return
   if (k === 'enter' && ui.page === 'dialogue') {
     if (!e.target.matches('button')) {
@@ -307,6 +313,8 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (k === 'escape') {
+    if (ui.page) return ui.open('')
+    if (aiming) return cancelAim()
     release()
     ui.open('')
     focus = null
@@ -522,7 +530,13 @@ function choose(e) {
     return
   }
   if (o) {
-    const shoot = state.me.weapon === 'archery' && o.hp && !o.pet && species[o.type]?.dmg
+    const hostile = o.hp && !o.pet && species[o.type]?.dmg
+    if (hostile && steering()) {
+      // A manually steered character cannot also follow a click-to-attack goal.
+      goal = null
+      return act(1, o.id)
+    }
+    const shoot = state.me.weapon === 'archery' && hostile
     const stop = shoot ? weapons.archery.range - 0.65 : (o.r || 0) + 1.58
     goal = { x: o.x, z: o.z, id: o.id, stop, shoot: !!shoot }
     held = false
@@ -605,7 +619,7 @@ function walk(dt, now, arr) {
   const len = Math.hypot(dx, dz) || 1
   dx /= len
   dz /= len
-  const run = keys.has('shift') || touch.axis.run
+  const run = !!(dx || dz) && (keys.has('shift') || touch.axis.run)
   steer(dx, dz, run)
   const speed = travelSpeed(state.me, swimming(p, state.ice), run, state.now),
     obstacles = nearby(p, state.homes)

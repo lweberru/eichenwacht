@@ -67,7 +67,7 @@ function sigil(texture) {
   const dust = new T.Object3D()
   const halo = new T.Sprite(
     new T.SpriteMaterial({
-      map: texture,
+      map: texture ?? null,
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
