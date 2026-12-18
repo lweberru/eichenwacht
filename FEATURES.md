@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.31.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.31.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -98,6 +98,7 @@
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
+| Vorbereitung | Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben. Kosten und Abklingzeit bleiben gleich. Lebensstrom heilt nur in den noch verbleibenden Sekunden. | Zauberleiste, Zielauswahl, Team |
 | Lebensstrom | Ab Magie 14 bei Alrik für 45 Gold. Heilt dich oder ein Team- oder Gildenmitglied in Sichtweite bis 10 m zehnmal im Sekundenabstand um 3–10 Leben. Kostet 24 Mana, ein Sternkraut und eine Silbernessel. Pro Ziel nur einmal aktiv, 20 s Abklingzeit | Figur oder Lebensbalken, Zauberleiste, B |
 | Sichtbare Zauber | Mondschutz, Sternenwall und Lebensstrom begleiten die Figur bis zum Ablauf. Jedes Symbol über dem eigenen Porträt zählt die Sekunden getrennt herunter, auch in der Ich-Perspektive. Das Heilziel zeigt seine Restzeit. | Porträt und Zielanzeige |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
@@ -117,7 +118,7 @@
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Rückweg zur Abgabe mit Name und Richtung, Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
 | HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
-| STACKIT | OpenTofu verwaltet VM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
+| STACKIT | OpenTofu verwaltet die VM g2i.2 mit 2 vCPUs und 8 GB RAM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. 5 GB zusätzliches Block Storage der Klasse 4 für Spielstand und Sprachcache mit automatischem Einhängen und Startprüfung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
 | Speicherung | Automatisches Speichern alle fünf Sekunden, Speicherung beim Serverstopp, manuelle Sicherung und Übernahme früherer Spielstände | Datenordner |
 
 ## Teilweise umgesetzt und bekannte Grenzen
@@ -158,6 +159,7 @@
 
 ## Offen
 
+- [ ] Kapazität für die neue VM mit zwei vCPUs und separater Datenplatte unter vergleichbarer Last neu messen.
 - [ ] Auf einem echten iPad die Gildensuche bei eingeblendeter Tastatur sowie die Lesbarkeit und Bildrate mehrerer gleichzeitiger Schutz- und Heilzauber prüfen.
 - [ ] Mit Spielergruppen untersuchen, warum bei Rauchnarbe auf Rang 75 die vierte Figur die Siegquote von 7 auf 97 % hebt. Weitere [Kampfsimulationen](BALANCING.md) mit anderer Rollenverteilung, gezielter Deckung sowie Bogen gegen Magie auf hohen Rängen durchführen.
 
@@ -195,7 +197,7 @@ Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 
 
 ## Lasttest
 
-**Planungswert für die vorhandene STACKIT-VM mit einer vCPU** · 40 bis 60 gleichzeitig aktive Spieler bei gemischter Nutzung. Bei Veranstaltungen mit vielen Figuren am selben Ort zunächst 30 bis 40 vorsehen. Das Spiel erzwingt diese Schätzung nicht als Obergrenze.
+**Früherer Planungswert für die STACKIT-VM mit einer vCPU** · 40 bis 60 gleichzeitig aktive Spieler bei gemischter Nutzung. Bei Veranstaltungen mit vielen Figuren am selben Ort zunächst 30 bis 40 vorsehen. Das Spiel erzwingt diese Schätzung nicht als Obergrenze.
 
 Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der Spiel-VM. Jede Figur schickte fünf Bewegungen je Sekunde und alle zwei Sekunden einen Angriff. Pro Stufe kamen zwei neue Piper-Sprachzeilen für die gesamte Gruppe hinzu. Die Tabelle zeigt ausgewählte Stufen mit je zwölf Sekunden Messzeit nach 1,8 Sekunden Aufwärmzeit.
 
@@ -214,6 +216,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.31.1** hat 345 automatisierte Tests bestanden. Bei vollem Leben werden Heilzauber zum normalen Preis ausgelöst, ohne über das Maximum zu heilen. In Chromium und WebKit wirkte eine Testfigur Lebensstrom auf ein gesundes Teammitglied mit 350 Leben. Nach 2,3 Sekunden und einem Treffer für 150 Schaden erreichte es mit den verbleibenden acht Heilungen 280 Leben.
 
 - **0.31.0** hat 343 automatisierte Tests bestanden. Neue Prüfungen decken Suchrechte, Umlaute, offene Einladungen, Zielwahl, Heilgrenze, zu spät ausgeführte Spielschritte, doppelte Zauber, Tod, Neustart und das unabhängige Ende der Effekte ab. In lokalen Testwelten mit Chromium und WebKit wurden Namensvorschläge, Einladungen und die drei gleichzeitig aktiven Zauber geprüft. Eine verletzte Testfigur erhielt in zehn Sekunden 100 Leben. Die Effekte verschwanden einzeln beim Ablauf.
 
@@ -326,6 +330,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.31.1** vom 18. Dezember 2026 erlaubt vorbereitende Heilzauber und erweitert die STACKIT-Konfiguration um eine größere VM und ein eigenes Datenvolume der Leistungsklasse 4.
 
 - **0.31.0** vom 18. Dezember 2026 ergänzt Namensvorschläge für Gildeneinladungen und Lebensstrom für die gezielte Heilung über Zeit. Mondschutz, Sternenwall und Lebensstrom bleiben während ihrer gesamten Wirkung sichtbar.
 

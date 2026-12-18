@@ -104,7 +104,7 @@ export const extraSpells = {
     cost: { herb: 1, nettle: 1 },
     delay: 950,
     duration: 10,
-    desc: 'Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Nicht stapelbar.',
+    desc: 'Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Nicht stapelbar.',
   },
   firewall: {
     name: 'Feuerwand',

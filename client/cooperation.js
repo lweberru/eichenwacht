@@ -144,7 +144,7 @@ export function playerCard(state, q, risk = false) {
     if (state.me.guildRank >= 3 && !q.guilded && !q.away)
       options += '<button data-guild="invite" data-item="' + q.id + '">In Gilde einladen</button>'
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
-    if (mate && !q.away && q.hp < q.max) {
+    if (mate && !q.away && q.hp > 0) {
       options += button('Heilen', 'heal')
       if (state.me.book.includes('lifeflow') && !(q.lifeflowUntil > state.now))
         options += button('Lebensstrom', 'lifeflow')
@@ -318,7 +318,6 @@ export function cooperation(send, select, action) {
         state.me.weapon !== 'magic' ||
         !active ||
         !reach ||
-        q.hp >= q.max ||
         state.me.mp < 16 ||
         (!state.me.freeCombat && !state.me.bag.herb)
     })

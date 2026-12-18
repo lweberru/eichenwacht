@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 source ./remote.sh
-: "${OPENAI_API_KEY:?}" "${OPENAI_MODEL:?}" "${RELEASE_ID:?}"
+: "${OPENAI_API_KEY:?}" "${OPENAI_MODEL:?}" "${RELEASE_ID:?}" "${WORLD_DISK:?}"
+[[ $WORLD_DISK =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]]
 [[ $RELEASE_ID =~ ^[0-9a-f]{64}$ && $OPENAI_API_KEY =~ ^[a-zA-Z0-9_./+=-]+$ ]]
 for i in {1..36}; do
   if "${remote[@]}" true 2>/dev/null; then break; fi
@@ -21,7 +22,6 @@ if [[ $(./node --version 2>/dev/null || true) != v22.24.0 ]]; then
   mv node.new node
 fi
 id eichenwacht >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/eichenwacht --shell /usr/sbin/nologin eichenwacht
-install -d -o eichenwacht -g eichenwacht -m 700 /var/lib/eichenwacht
 install -d -m 700 /etc/eichenwacht
 REMOTE
 
@@ -30,9 +30,10 @@ target=/opt/eichenwacht/$RELEASE_ID
 git -C .. ls-files -z -- client server package.json |
   tar -C .. --null -T - -czf - |
   "${remote[@]}" "sudo -n mkdir -p $target && sudo -n tar -xzf - --no-same-owner -C $target && sudo -n chmod -R a+rX $target"
-"${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht.service' <game.service
 voice=$("${remote[@]}" "sudo -n bash $target/server/voice/install.sh")
 [[ $voice =~ ^/opt/eichenwacht/voice-[a-f0-9]{16}$ ]]
+"${remote[@]}" sudo -n bash -s -- "$WORLD_DISK" <world-disk.sh
+"${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht.service' <game.service
 {
   printf 'TTS_HOME=%s\n' "$voice"
   printf 'OPENAI_API_KEY=%s\nOPENAI_MODEL=%s\n' "$OPENAI_API_KEY" "$OPENAI_MODEL"

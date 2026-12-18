@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 source ./remote.sh
+"${remote[@]}" 'sudo -n mountpoint -q /var/lib/eichenwacht'
 if [[ -f .private/import.json ]]; then
   "${remote[@]}" 'sudo -n bash -ec '"'"'
     cd /var/lib/eichenwacht

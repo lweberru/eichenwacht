@@ -128,6 +128,10 @@ test('Player selection stays peaceful. PvP needs an extra choice and never targe
   b.p.z = a.p.z
   team(a, 'invite', b.p.id)
   team(b, 'accept', b.invite.id)
+  a.p.book.push('lifeflow')
+  assert.equal(b.p.hp, 100)
+  assert.match(scene().card, /data-choice="heal"/)
+  assert.match(scene().card, /data-choice="lifeflow"/)
   b.p.hp -= 30
   peace()
   assert.match(scene().card, /data-choice="heal"/)

@@ -53,7 +53,7 @@ resource "stackit_public_ip" "game" {
 resource "stackit_server" "game" {
   project_id         = var.project_id
   name               = "eisenwacht"
-  machine_type       = "g2i.1"
+  machine_type       = "g2i.2"
   network_interfaces = [stackit_network_interface.game.network_interface_id]
   boot_volume = {
     source_type = "image"
@@ -70,6 +70,23 @@ resource "stackit_server" "game" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+resource "stackit_volume" "world" {
+  project_id        = var.project_id
+  name              = "eichenwacht-world"
+  availability_zone = stackit_server.game.availability_zone
+  size              = 5
+  performance_class = "storage_premium_perf4"
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "stackit_server_volume_attach" "world" {
+  project_id = var.project_id
+  server_id  = stackit_server.game.server_id
+  volume_id  = stackit_volume.world.volume_id
 }
 
 resource "stackit_modelserving_token" "quests" {

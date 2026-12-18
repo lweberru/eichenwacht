@@ -1094,8 +1094,6 @@ export class Game {
         return err('Wähle ein lebendes Team- oder Gildenmitglied in Sichtweite bis 10 m.')
       if (key === 'lifeflow' && patient.lifeflow?.until > now)
         return err('Auf dieser Figur wirkt bereits Lebensstrom.')
-      if (patient.hp >= maxima(patient).hp)
-        return err(patient === p ? 'Du bist bereits vollständig geheilt.' : 'Diese Figur ist gesund.')
     }
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
@@ -1141,8 +1139,8 @@ export class Game {
       const n = Math.min(maxima(patient).hp - patient.hp, healingPower(p, key, patient))
       this.support(p, patient, n)
       patient.hp += n
-      this.event(p, key, patient, Math.ceil(n))
-      if (patient !== p) this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
+      this.event(p, key, patient, Math.ceil(n) || undefined)
+      if (patient !== p && n > 0) this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
     } else if (key === 'disguise' || key === 'invisible') {
       if (key === 'disguise') {
         p.disguiseUntil = now + 90000
@@ -1173,7 +1171,7 @@ export class Game {
         this.support(p, q, n)
         q.hp += n
         q.sp = maxima(q).sp
-        this.event(p, key, q, Math.ceil(n))
+        this.event(p, key, q, Math.ceil(n) || undefined)
       }
     }
   }

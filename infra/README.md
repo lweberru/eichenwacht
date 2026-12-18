@@ -1,6 +1,6 @@
 # Spielserver auf STACKIT
 
-Dieses Verzeichnis verwaltet eine Welt in einem bestehenden STACKIT-Projekt in `eu01`. OpenTofu erzeugt das Netz, die Netzwerkkarte, eine öffentliche IPv4-Adresse, die Firewall mit vier Eingangsregeln, eine Ubuntu-24.04-VM vom Typ `g2i.1` mit 20 GB Startvolume und einen eigenen [Model-Serving-Token](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/manage-auth-tokens/). Die zugehörigen Dienste und die Modellaufrufe können Kosten verursachen.
+Dieses Verzeichnis verwaltet eine Welt in einem bestehenden STACKIT-Projekt in `eu01`. OpenTofu erzeugt das Netz, die Netzwerkkarte, eine öffentliche IPv4-Adresse, die Firewall mit vier Eingangsregeln, eine Ubuntu-24.04-VM vom Typ [`g2i.2`](https://docs.stackit.cloud/products/compute-engine/server/basics/machine-types/) mit 2 vCPUs und 8 GB RAM, 20 GB Startvolume, ein eigenes Datenvolume mit 5 GB und einen eigenen [Model-Serving-Token](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/how-tos/manage-auth-tokens/). Die zugehörigen Dienste und die Modellaufrufe können Kosten verursachen.
 
 Die NPCs nutzen [STACKIT AI Model Serving mit geteilten Modellen](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/getting-started/getting-started-with-shared-models/). Der Standard ist `cortecs/Llama-3.3-70B-Instruct-FP8-Dynamic`. Das Spiel erreicht den OpenAI-kompatiblen Dienst über `https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1`. Das Modell läuft beim Anbieter. Auf der VM laufen der Node.js-Spielserver, die Auslieferung des Webclients und die [deutsche Sprachausgabe](#serverstimmen-auf-der-spiel-vm).
 
@@ -28,9 +28,25 @@ ssh -i .private/deploy -o IdentitiesOnly=yes -o UserKnownHostsFile=.private/know
 
 Auf der VM prüfst du den Dienst mit `sudo systemctl status eichenwacht` und `sudo journalctl -u eichenwacht -n 40`. Der Spielstand liegt in `/var/lib/eichenwacht/world.json`. Bei einer frischen Welt erhältst du den einmaligen Einrichtungscode mit `sudo cat /var/lib/eichenwacht/world.json.admin-code`. Nach Einrichtung des ersten Admins entfällt dieser Schritt. Bei einer Übernahme bleiben vorhandene Rollen erhalten.
 
+## Datenvolume für die Spielwelt
+
+OpenTofu verwaltet das 5-GB-Volume `eichenwacht-world` in der Zone der VM und bindet es über `stackit_server_volume_attach` an. Es nutzt [STACKIT Block Storage der Leistungsklasse 4](https://docs.stackit.cloud/de/products/storage/block-storage/basics/service-plans/) (`storage_premium_perf4`). Das Startvolume trägt Betriebssystem, Software und Sprachmodell. Spielstand, Anmeldeübergabe und Sprachcache liegen auf dem Datenvolume unter `/var/lib/eichenwacht`.
+
+Vor dem ersten Wechsel den Spielstand und den OpenTofu-Zustand getrennt sichern. Die Änderung der VM-Größe kann den Server kurz unterbrechen. Bei der Bereitstellung identifiziert `world-disk.sh` das zusätzliche Laufwerk anhand der Volume-ID und der Virtio-Seriennummer. Es formatiert nur das ausgewählte leere Laufwerk ohne Partitionen oder Signaturen. Das Skript hält den Spieldienst vor der Übernahme an, kopiert und vergleicht den letzten Stand und behält das bisherige Verzeichnis auf dem Startvolume unter `/var/lib/eichenwacht.before-<Volume-ID>`. Bei Daten auf beiden Seiten bricht es vor dem Kopieren ab. Die bisherige Kopie enthält auch Kontodaten. Sie ist nur für root zugänglich und veraltet ab der ersten Speicherung nach der Umstellung.
+
+Der Eintrag in `/etc/fstab` verwendet die Dateisystem-UUID. Bei fehlendem Volume kann die VM zur Fehlerbehebung starten. Der Spieldienst setzt den Mount voraus. So entsteht bei einem fehlenden Laufwerk keine leere Ersatzwelt. Prüfe auf der VM mit
+
+```sh
+sudo findmnt -M /var/lib/eichenwacht -o SOURCE,UUID,FSTYPE,OPTIONS
+sudo systemctl status var-lib-eichenwacht.mount eichenwacht.service
+sudo du -sh /var/lib/eichenwacht
+```
+
+Bei einer Störung zuerst den Dienst anhalten und beide Stände separat sichern. Vor dem Neustart das zugehörige Volume und den neuesten gültigen Spielstand prüfen. Das Datenvolume ist mit `prevent_destroy` geschützt. Kosten fallen auch für ein ungenutztes Volume an. Die Sicherung auf der Startdisk ersetzt keine regelmäßige externe Datensicherung.
+
 ## Neue Installation
 
-Vorausgesetzt sind ein vertrauenswürdiger Git-Checkout, Linux mit Bash, Git, SSH, GNU tar, curl und OpenTofu ab 1.10. Getestet wurde mit 1.12.6 und dem im Lockfile festgelegten STACKIT-Provider 0.124.0. Das Projekt braucht Zugriff auf Compute, Netzwerk, öffentliche IPs und Model Serving. Das angegebene Image und der Maschinentyp müssen in der Region verfügbar sein.
+Vorausgesetzt sind ein vertrauenswürdiger Git-Checkout, Linux mit Bash, Git, SSH, GNU tar, curl und OpenTofu ab 1.10. Getestet wurde mit 1.12.6 und dem im Lockfile festgelegten STACKIT-Provider 0.124.0. Das Projekt braucht Zugriff auf Compute, Block Storage, Netzwerk, öffentliche IPs und Model Serving. Das angegebene Image und der Maschinentyp müssen in der Region verfügbar sein.
 
 1. Lege im Projektstamm `eisenwacht-credentials.json` und `eisenwacht-server.env` privat ab. Das JSON enthält den Service-Account-Schlüssel. In der zweiten Datei stehen je eine Zeile `projectid: PROJEKT-UUID` und `orgid: ORGANISATIONS-UUID`. Die Bereitstellung benötigt nur die Projekt-ID. Der Service-Account-Schlüssel bleibt auf dem Verwaltungsrechner.
 2. Erzeuge für eine neue Installation einen eigenen SSH-Schlüssel und ersetze die Beispieladresse in `site.auto.tfvars` durch die tatsächliche feste öffentliche Ausgangsadresse des Verwaltungsrechners. Für die automatisierte Anmeldung muss der Schlüssel ohne interaktive Passworteingabe nutzbar sein.

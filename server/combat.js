@@ -237,7 +237,7 @@ export function groupTargets(g, p, key) {
       !g.online.get(q.id)?.away &&
       dist(q, p) <= 18 &&
       sight(q, p) &&
-      (key === 'chorus' ? q.hp < maxima(q).hp : !(q.aegis > g.now)),
+      (key === 'chorus' || !(q.aegis > g.now)),
   )
 }
 export function groupSpell(g, p, key, group) {
@@ -246,7 +246,7 @@ export function groupSpell(g, p, key, group) {
       const amount = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
       g.support(p, q, amount)
       q.hp += amount
-      g.event(p, 'spring', q, Math.ceil(amount))
+      g.event(p, 'spring', q, Math.ceil(amount) || undefined)
     } else {
       g.support(p, q, 1)
       q.aegis = g.now + 12000

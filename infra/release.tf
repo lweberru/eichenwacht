@@ -24,10 +24,11 @@ locals {
 }
 
 resource "terraform_data" "release" {
-  depends_on = [terraform_data.tls]
+  depends_on = [terraform_data.tls, stackit_server_volume_attach.world]
   triggers_replace = [
     stackit_server.game.id, stackit_public_ip.game.ip, stackit_modelserving_token.quests.token_id,
-    var.model, local.release, filesha256("deploy.sh"), filesha256("remote.sh"), filesha256("game.service")
+    var.model, local.release, filesha256("deploy.sh"), filesha256("remote.sh"), filesha256("game.service"),
+    stackit_volume.world.volume_id, filesha256("world-disk.sh")
   ]
   provisioner "local-exec" {
     command = "bash deploy.sh"
@@ -35,6 +36,7 @@ resource "terraform_data" "release" {
       OPENAI_API_KEY = stackit_modelserving_token.quests.token
       OPENAI_MODEL   = var.model
       RELEASE_ID     = local.release
+      WORLD_DISK     = stackit_volume.world.volume_id
     })
   }
 }

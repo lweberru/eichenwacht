@@ -232,7 +232,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Je nach Geistkunde 20–38 s lang 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
 | – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
 | Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| – | Lebensstrom | 14 | 45 Gold | 24 | 20 s | 1 × Sternkraut, 1 × Silbernessel | Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Nicht stapelbar. |
+| – | Lebensstrom | 14 | 45 Gold | 24 | 20 s | 1 × Sternkraut, 1 × Silbernessel | Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Nicht stapelbar. |
 | – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Flusstau, 1 × Glockentau | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
 | G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Heilt im Umkreis von 7 m bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
 | – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |

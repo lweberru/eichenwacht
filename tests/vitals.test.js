@@ -381,7 +381,7 @@ test('Lebensstrom heals the selected ally exactly ten times and cannot be stacke
   assert.equal(p.bag.herb, 7)
 })
 
-test('Lebensstrom rejects strangers, hidden or distant allies and full health before paying, and stops on death', () => {
+test('Lebensstrom rejects strangers, hidden or distant allies, accepts healthy guildmates and stops on death', () => {
   const { g, p, s } = realm()
   mage(p)
   const q = g.create('two', 'Kira')
@@ -400,17 +400,64 @@ test('Lebensstrom rejects strangers, hidden or distant allies and full health be
   cast()
   delete q.invisibleUntil
   q.hp = maxima(q).hp
-  cast()
   assert.equal(q.lifeflow, undefined)
   assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [250, 8, 8])
-  q.hp--
   cast()
   assert.ok(q.lifeflow)
+  g.tick(0.05, g.now + 2000)
+  assert.equal(q.hp, maxima(q).hp)
+  q.hp--
+  q.lastHit = g.now
   g.tick(0.05, g.now + 1000)
   assert.equal(q.hp, maxima(q).hp)
   g.die(q)
   assert.ok(q.death)
   assert.equal(q.lifeflow, undefined)
+})
+
+test('A healthy mage can prepare Lebensstrom, with no overheal or saved-up pulses', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const start = g.now
+  const cast = () => g.handle(s, { op: 'cast', spell: 'lifeflow' })
+  cast()
+  assert.equal(p.lifeflow.until, start + 10000)
+  g.tick(0.05, start + 6000)
+  assert.equal(p.hp, 350)
+  p.hp -= 80
+  p.lastHit = g.now
+  g.tick(0.05, start + 7000)
+  assert.equal(p.hp, 280)
+  g.tick(0.05, start + 10000)
+  assert.equal(p.hp, 310)
+  assert.equal(p.lifeflow, undefined)
+  cast()
+  assert.equal(p.lifeflow, undefined)
+  assert.deepEqual([p.bag.herb, p.bag.nettle], [7, 7])
+})
+
+test('Instant healing spells can be cast at full health for normal costs without reporting a miss', () => {
+  const { g, p, s, act } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  p.team = q.team = 'duo'
+  const effects = []
+  s.send = (m) => {
+    if (m.fx) effects.push(m)
+  }
+  for (const spell of ['heal', 'chorus', 'spring']) {
+    const mp = p.mp
+    const before = { ...p.bag }
+    act({ op: 'cast', spell, id: q.id })
+    assert.equal(p.mp, mp - spells[spell].mana)
+    for (const [k, n] of Object.entries(spells[spell].cost)) assert.equal(p.bag[k], before[k] - n)
+    assert.equal(p.hp, maxima(p).hp)
+    assert.equal(q.hp, maxima(q).hp)
+    assert.ok(effects.some((m) => m.to === q.id))
+    assert.ok(effects.every((m) => m.value === undefined))
+    effects.length = 0
+  }
 })
 
 test('Self-cast Lebensstrom skips offline pulses and keeps its original deadline across restarts', () => {
