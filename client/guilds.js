@@ -1,4 +1,5 @@
 import { charges, tinctures, shield, crestParts, stoneCost, guildRanks } from './heraldry.js'
+import { guildOrders, orderById, guildPurse, thresholds, objectiveNames } from './guildOrders.js'
 import { condition } from './estate.js'
 import { describe } from './quests.js'
 
@@ -80,7 +81,7 @@ function directory(book, p) {
       '<p>Noch steht kein Gildenstein in Eichenwacht. Unter „Gründen“ kannst du dir die Wappen und Baukosten ansehen.</p>'
   for (const [i, g] of book.directory.entries()) {
     const pending = book.inbox.find((r) => r.group === g.id)
-    html += `<div class="guild-row"><b>${i + 1}</b>${crest(g.crest)}<div><strong>${esc(g.name)}</strong><small>${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'} · ${esc(g.master)}</small></div>
+    html += `<div class="guild-row"><b>${i + 1}</b>${crest(g.crest)}<div><strong>${esc(g.name)}</strong><small>Stufe ${g.level} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'} · ${esc(g.master)}</small></div>
   ${p.guild ? (g.id === p.guild ? btn('mine', 'Öffnen') : '') : pending ? (pending.by ? 'Eingeladen' : btn('cancel', 'Zurückziehen', pending.id)) : btn('apply', 'Bewerben', g.id)}</div>`
   }
   if (!p.guild)
@@ -104,13 +105,70 @@ function memberRow(q, p, hall) {
  <details><summary>Mitglied ausschließen</summary><p>${q.id === hall?.owner ? 'Das Gildenhaus schließt. ' : ''}Der Zugang zur Gilde endet sofort.</p>${btn('remove', 'Ausschließen', q.id)}</details></details>`
   return html
 }
+function progress(label, value, total) {
+  return `<label class="guild-progress"><span>${label}</span><b>${value} / ${total}</b><progress value="${value}" max="${total}"></progress></label>`
+}
+
+function orders(g, p) {
+  const next = thresholds[g.level]
+  const bonus = (g.level - 1) * 5
+  let html = hero(
+    g.crest,
+    g.name,
+    'Gildenstufe ' + g.level + (bonus ? ' · ' + bonus + ' % mehr Auftragsgold' : ''),
+  )
+  html += next
+    ? progress('Gildenruhm für Stufe ' + (g.level + 1), g.renown, next)
+    : `<p>Höchste Stufe · ${g.renown} Ruhm</p>`
+  if (g.history?.length) {
+    html +=
+      '<details class="guild-receipts"><summary>Chronik · ' +
+      esc(orderById(g.history[0].id).title) +
+      '</summary>'
+    for (const entry of g.history) {
+      html += `<div class="guild-row"><div><strong>${orderById(entry.id).title}</strong><small>${new Date(entry.at).toLocaleDateString('de-DE')} · ${entry.contributors} beteiligt · +${entry.renown} Ruhm</small><small>${entry.gold} Gold verteilt · Dein Anteil ${entry.own} Gold</small></div></div>`
+    }
+    html += '</details>'
+  }
+  const active = g.order
+  html += active ? '<h3>Gemeinsamer Auftrag</h3>' : '<h3>Auftragswahl</h3>'
+  if (!active && p.guildRank < 3)
+    html += '<p>Ein Vogt oder der Gildenmeister wählt den nächsten Auftrag aus.</p>'
+  for (const job of active ? [orderById(active.id)] : guildOrders) {
+    const locked = g.level < job.level
+    const repeat = g.history?.[0]?.id === job.id
+    if (locked) {
+      html += `<div class="guild-row"><div>${job.title}<small>Ab Gildenstufe ${job.level}</small></div></div>`
+      continue
+    }
+    html += `<section class="guild-card guild-order"><strong>${job.title}</strong><p>${job.story}</p>`
+    for (const [key, n] of Object.entries(job.goals)) {
+      html += active
+        ? progress(objectiveNames[key], active.done[key] || 0, n)
+        : `<small>${n} × ${objectiveNames[key]}</small>`
+    }
+    const extra = active?.contributors > 1
+    html += `<p class="guild-prize">${guildPurse(job, g.level)} Gold · ${extra ? job.renown * 1.25 : job.renown} Ruhm${extra ? ' mit Gruppenbonus' : ''}</p>`
+    if (active) {
+      html += `<small>${active.contributors} beteiligt · Dein Beitrag ${Math.round((100 * active.own) / Object.keys(job.goals).length)} %</small>`
+      if (p.guildRank === 4)
+        html += `<details><summary>Auftrag abbrechen</summary><p>Der Fortschritt geht ohne Belohnung verloren.</p>${btn('stopOrder', 'Abbruch bestätigen', active.token)}</details>`
+    } else if (repeat) html += '<small>Nach einem anderen Abschluss wieder verfügbar.</small>'
+    else if (p.guildRank >= 3) html += btn('startOrder', 'Auftrag beginnen', job.id)
+    html += '</section>'
+  }
+  return (
+    html +
+    '<p>Ab Beginn zählt, was ihr sammelt, herstellt und erledigt. Ihr behaltet die Waren. Für jedes Ziel gibt es denselben Anteil am Gold. Ihr teilt ihn nach eurer Leistung. Ab zwei beteiligten Figuren erhält die Gilde 25 % mehr Ruhm. Die Auszahlung erfolgt automatisch, auch offline.</p>'
+  )
+}
 function own(g, state, home) {
   const p = state.me,
     hall = state.homes.find((h) => h.stone?.id === g.id)
   let html = hero(
     g.crest,
     g.name,
-    `${guildRanks[p.guildRank]} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'}`,
+    `${guildRanks[p.guildRank]} · Stufe ${g.level} · ${g.count} ${g.count === 1 ? 'Mitglied' : 'Mitglieder'}`,
   )
   html += `<div class="options">${btn('chat', 'Gildenchat')}<button data-go="team">Team & Gepäck</button></div>
  <div class="guild-card"><strong>Anschlagbrett</strong><p>${esc(g.notice || 'Noch kein Aushang.')}</p>
@@ -142,11 +200,12 @@ export function guildPanel(state, book, pane) {
     return '<p>Gildenverzeichnis wird geladen …</p>' + btn('list', 'Erneut laden')
   const selected = pane || (p.guild ? 'mine' : 'directory')
   const tab = (key, text) => btn(key, text, '', selected === key ? 'class="on"' : '')
-  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') : tab('found', 'Gründen')}<button data-go="ranking">Rangliste</button></nav>
- ${selected === 'directory' ? directory(book, p) : p.guild ? own(book.mine, state, home) : founding(p, home)}
+  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + tab('orders', 'Aufträge') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
+ ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : own(book.mine, state, home)) : founding(p, home)}
+ ${p.guild ? '<button data-go="ranking">Rangliste</button>' : ''}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>
  <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch einzeln heilen, versiegeltes Gepäck bergen und den Gildenchat nutzen. Teamzauber und Goldteilung bleiben beim Team.</p>
- <p>1 · Mitglieder haben Zugang zum Gildenhaus.<br>2 · Herolde können den Aushang ändern und das Gildenhaus reparieren.<br>3 · Vögte laden ein und entscheiden über Bewerbungen.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
+ <p>1 · Mitglieder haben Zugang zum Gildenhaus.<br>2 · Herolde können den Aushang ändern und das Gildenhaus reparieren.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
 }
 export function guildRequest(b, main, book, p) {
   const action = b.dataset.guild,

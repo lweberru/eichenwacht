@@ -259,7 +259,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 
 ## Gilden
 
-**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
+**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
 
 - **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
 - **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** ihren Namen eingeben, auch wenn sie offline ist. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
@@ -273,8 +273,8 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 | --- | --- |
 | 1 · Mitglied | Gildenchat, Gildenhaus, Einzelheilung und Gepäckbergung |
 | 2 · Herold | Anschlagbrett bearbeiten und Haus mit eigenem Material reparieren |
-| 3 · Vogt | Einladen und über Bewerbungen entscheiden |
-| 4 · Gildenmeister | Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
+| 3 · Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
+| 4 · Gildenmeister | Gildenauftrag abbrechen, Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
 
 **Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
 
@@ -283,6 +283,19 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 **Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
 
 ![Das Gildenhaus mit dem Wappen der Nordwacht auf dem Stein neben dem Ofen](docs/Gildenhaus.jpg)
+
+### Gildenaufträge und Stufen
+
+Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge** oder **F3 → Aufträge** einen Auftrag für die ganze Gilde. Alle Mitglieder können dazu beitragen, auch zu unterschiedlichen Zeiten und ohne Team. Der Server zählt nur neu erarbeitete Fortschritte. Einkäufe und Vorräte im Rucksack zählen nicht. Ihr behaltet die Erzeugnisse.
+
+**Die Nacht der Laternen** ist ein guter Einstieg. Stellt im Handwerk zwölf Fackeln und acht Verbände her. Wenn eine Figur alle Fackeln fertigt und eine andere die Verbände, erhält jede 30 Gold. Die Gilde bekommt 60 Ruhm. Schafft eine Figur alles alleine, erhält sie 60 Gold und die Gilde 48 Ruhm.
+
+- **Ruhm und Stufen** gelten für die ganze Gilde. Sie startet auf Stufe 1. Mit 120, 360, 800 und 1.600 Ruhm erreicht sie die Stufen 2 bis 5. Jede Stufe schaltet neue Aufgaben frei und erhöht das Auftragsgold um fünf Prozentpunkte, bis zu 20 %. Die vier persönlichen Ränge und ihre Rechte bleiben unverändert.
+- **Gemeinsame Arbeit** bringt ab zwei beteiligten Figuren 25 % mehr Ruhm. Die Gilde kann jeweils einen Auftrag ohne Frist bearbeiten. Nur der Gildenmeister kann ihn mit Bestätigung abbrechen. Dabei gehen Fortschritt und Anspruch auf Belohnung verloren. Nach einem Abschluss könnt ihr denselben Auftrag erst nach einem anderen Erfolg wiederholen.
+- **Gold** wird automatisch verteilt. Jedes Teilziel ist gleich viel wert. Wer die Hälfte eines Teilziels erfüllt, bekommt die Hälfte seines Goldanteils. Bei einer Jagd zählt jeder Gegner einmal für die Figur, die ihn besiegt. Ein bereits verdienter Anteil bleibt auch nach Austritt oder Ausschluss erhalten, wenn die Gilde den Auftrag abschließt. Abgemeldete Figuren erhalten ihr Gold ebenfalls.
+- **Chronik** zeigt die letzten acht Abschlüsse, den Ruhm, das verteilte Gold und deinen eigenen Anteil. Außerhalb der Gilde ist nur die Stufe im Verzeichnis zu sehen. [Alle acht Gildenaufträge und Belohnungen](HANDBUCH.md#gildenaufträge).
+
+![Gildenmitglieder sehen im Auftragsfenster den gemeinsamen Fortschritt](docs/Gildenauftrag.jpg)
 
 ## Sprachausgabe
 

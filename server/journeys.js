@@ -1,3 +1,4 @@
+import { contribute } from './guildOrders.js'
 import { changeKarma } from './karma.js'
 import { chapter, delivered, journeys, goalName } from '../client/journeys.js'
 import { describe } from '../client/quests.js'
@@ -53,6 +54,7 @@ export function advance(game, s, m, pay, add) {
 
 // This is called only from successful actions and authoritative simulation ticks.
 export function record(game, p, event, value, amount = 1) {
+  if (p.guild) contribute(game.guilds, p, event, value, amount)
   if (!p.journeys) return
   for (const series of journeys) {
     const state = p.journeys[series.id]

@@ -1,6 +1,7 @@
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
+import { guildOrders, thresholds as guildThresholds, objectiveNames } from '../client/guildOrders.js'
 import { guildRanks, stoneCost, charges, tinctures } from '../client/heraldry.js'
 import { furniture, blueprints } from '../client/estate.js'
 import {
@@ -380,7 +381,7 @@ out.push(
 )
 table(
   'Gilden unter F3',
-  ['Stufe', 'Rang', 'Zusätzliche Rechte'],
+  ['Rangnummer', 'Rang', 'Zusätzliche Rechte'],
   guildRanks
     .slice(1)
     .map((name, i) => [
@@ -389,13 +390,38 @@ table(
       [
         'Gildenchat, Hauszugang, Einzelheilung, Gepäckrettung und gegenseitiger PvP-Schutz',
         'Anschlagbrett pflegen und Gildenhaus reparieren',
-        'Einladen und Bewerbungen entscheiden',
-        'Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen',
+        'Einladen, über Bewerbungen entscheiden und Gildenaufträge starten',
+        'Aufträge abbrechen, Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen',
       ][i],
     ]),
 )
 out.push(
   `Gildenstein im eigenen Haus · ${costs(stoneCost)}. Für das Wappen stehen ${charges.length} Zeichen und ${tinctures.length} Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.`,
+  '',
+)
+table(
+  'Gildenaufträge',
+  [
+    'Stufe',
+    'Ruhm zur Freigabe',
+    'Auftrag',
+    'Teilziele',
+    'Ruhm allein / gemeinsam',
+    'Grundbetrag in Gold',
+  ],
+  guildOrders.map((job) => [
+    job.level,
+    guildThresholds[job.level - 1],
+    job.title,
+    Object.entries(job.goals)
+      .map(([key, count]) => count + ' × ' + objectiveNames[key])
+      .join(' · '),
+    job.renown + ' / ' + job.renown * 1.25,
+    job.gold,
+  ]),
+)
+out.push(
+  'Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag für alle Mitglieder. Erst nach einem anderen Abschluss könnt ihr denselben Auftrag wiederholen. Die Gilde erhält ab zwei beteiligten Figuren 25 % mehr Ruhm. Pro Stufe über der ersten steigt der Goldbetrag um 5 %. Ihr teilt ihn nach dem Beitrag zu den einzelnen Zielen. Die Chronik zeigt dir deinen Anteil an den letzten acht Abschlüssen. [Gildenfortschritt](README.md#gildenaufträge-und-stufen).',
   '',
 )
 table(

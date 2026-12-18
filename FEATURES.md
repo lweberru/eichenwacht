@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.22.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.23.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -23,6 +23,7 @@
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | Team, 9, Kreuz am Lebensbalken |
 | [Gilden](README.md#gilden) | Öffentliches Verzeichnis, vier Ränge, Übergabe, Einladungen mit Zustimmung, Bewerbungen, interner Chat und Anschlagbrett. Keine gegenseitigen Angriffe oder Diebstähle, Einzelheilung und Gepäckbergung. | Aktionen → Gilden, F3, Rangliste |
+| [Gildenaufträge](README.md#gildenaufträge-und-stufen) | Acht gemeinsame Aufträge, fünf Gildenstufen, Fortschritt über Neustarts, 25 % mehr Ruhm ab zwei beteiligten Figuren, bis 20 % mehr Auftragsgold, anteilige Auszahlung auch offline und Chronik der letzten acht Abschlüsse | Aktionen → Gilden → Aufträge, F3 |
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
@@ -144,7 +145,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
 - [ ] Private Direktnachrichten und direkter Tausch zwischen Spielern.
-- [ ] Ideen für den weiteren Gildenausbau prüfen. Gemeinsame Aufträge, Werkstattprojekte, eine Gildenkasse mit Buchungsprotokoll und eine Nachfolgeregelung bei langer Abwesenheit der Leitung.
+- [ ] Ideen für den weiteren Gildenausbau prüfen. Werkstattprojekte, eine Gildenkasse mit Buchungsprotokoll und eine Nachfolgeregelung bei langer Abwesenheit der Leitung.
 - [ ] Freies Platzieren von Möbeln und zusätzliche Schlossräume.
 - [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
@@ -170,6 +171,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.23.0** hat 233 automatisierte Spieltests bestanden. Die fünf zusätzlichen Gildentests prüfen alle acht Aufträge, Stufen, Rechte, Fortschritt, Neustart, Ausschluss von fremden Beiträgen, Abbruch, Vergütung, Offline-Anteile und Chronik. In Chromium und WebKit mit simulierten Touch-Eingaben haben zwei Testkonten je ein Teilziel von „Die Nacht der Laternen“ erfüllt. Die Gilde erhielt 60 Ruhm und beide Figuren jeweils 30 Gold. Die langfristige Abstimmung der Belohnungen bleibt offen.
 
 - **0.22.0** hat 228 automatisierte Tests bestanden. Geprüft sind unter anderem die Noten und Instrumentenumfänge der 18 Partituren, die Gebietsauswahl, Stückwechsel, Fortsetzung nach Kämpfen, ein fehlgeschlagener Download und das erneute Verwenden der Instrumentenbank. In Chromium wurden aus jedem Stück 21 Sekunden Stereo ausgegeben und gemessen, in WebKit Ausschnitte aus Titel- und Kampfmusik. Beide Browser luden die MP3 im Spiel und spielten die Aufnahmen nach simulierter Touch-Eingabe. Titelanzeige, Weiterschalten, Unterbrechung, Stummschalten, Neustart und Standardpegel wurden geprüft. Die Hörprobe auf einem physischen iPad steht aus.
 
@@ -244,6 +247,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.23.0** vom 18. Dezember 2026 führt Gildenaufträge, Ruhm, Gildenstufen und eine private Auftragschronik ein. Bestehende Gilden beginnen auf Stufe 1. Persönliche Ränge bleiben bestehen.
 
 - **0.22.0** vom 18. Dezember 2026 ergänzt mehrstimmige Musik für Orte, Tageszeit und Reisen. Die sechs Kampfmelodien haben neue Arrangements. Die Instrumente kommen als gemeinsame Aufnahme vom Spielserver. Im Porträt lassen sich Titel ablesen und wechseln.
 

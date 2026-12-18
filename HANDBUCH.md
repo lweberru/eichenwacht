@@ -524,14 +524,29 @@ Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegn
 
 ## Gilden unter F3
 
-| Stufe | Rang | Zusätzliche Rechte |
+| Rangnummer | Rang | Zusätzliche Rechte |
 | --- | --- | --- |
 | 1 | Mitglied | Gildenchat, Hauszugang, Einzelheilung, Gepäckrettung und gegenseitiger PvP-Schutz |
 | 2 | Herold | Anschlagbrett pflegen und Gildenhaus reparieren |
-| 3 | Vogt | Einladen und Bewerbungen entscheiden |
-| 4 | Gildenmeister | Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen |
+| 3 | Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
+| 4 | Gildenmeister | Aufträge abbrechen, Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen |
 
 Gildenstein im eigenen Haus · 30 × Eisenerz, 8 × Mondsplitter, 200 × Gold. Für das Wappen stehen 6 Zeichen und 6 Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.
+
+## Gildenaufträge
+
+| Stufe | Ruhm zur Freigabe | Auftrag | Teilziele | Ruhm allein / gemeinsam | Grundbetrag in Gold |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 | Ein Steg für die Westmühle | 24 × Holz gewinnen · 12 × Eisenerz abbauen | 48 / 60 | 64 |
+| 1 | 0 | Die Nacht der Laternen | 12 × Fackeln herstellen · 8 × Verbände herstellen | 48 / 60 | 60 |
+| 1 | 0 | Ein Fest am Kai | 12 × Forellen angeln · 6 × Brot im Handwerk backen | 56 / 70 | 80 |
+| 2 | 120 | Die Straßenwacht | 60 × Pfeile herstellen · 8 × Orkkrieger oder Orkhäuptlinge besiegen | 84 / 105 | 116 |
+| 2 | 120 | Hilfe für die Dörfer | 4 × Einzelaufträge bei Einwohnern abgeben · 8 × Heiltränke brauen | 96 / 120 | 144 |
+| 3 | 360 | Licht unter Tage | 16 × Fackeln herstellen · 16 × Monster im Verlies besiegen | 120 / 150 | 176 |
+| 4 | 800 | Der gebrochene Ring | 12 × Orkkrieger oder Orkhäuptlinge besiegen · 18 × Monster im Verlies besiegen · 10 × Heiltränke brauen | 160 / 200 | 232 |
+| 5 | 1600 | Aufgebot der Krone | 5 × Einzelaufträge bei Einwohnern abgeben · 16 × Orkkrieger oder Orkhäuptlinge besiegen · 24 × Monster im Verlies besiegen | 220 / 275 | 320 |
+
+Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag für alle Mitglieder. Erst nach einem anderen Abschluss könnt ihr denselben Auftrag wiederholen. Die Gilde erhält ab zwei beteiligten Figuren 25 % mehr Ruhm. Pro Stufe über der ersten steigt der Goldbetrag um 5 %. Ihr teilt ihn nach dem Beitrag zu den einzelnen Zielen. Die Chronik zeigt dir deinen Anteil an den letzten acht Abschlüssen. [Gildenfortschritt](README.md#gildenaufträge-und-stufen).
 
 ## Aufträge unter J
 

@@ -1,3 +1,6 @@
+import { guildOrders, thresholds, guildPurse, objectiveNames } from '../client/guildOrders.js'
+import { record } from '../server/journeys.js'
+import { depths } from '../client/depths.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -345,4 +348,170 @@ test('Heralds can repair a closed guild hall at the door with personal materials
   assert.equal(h.wear, 3)
   assert.equal(b.p.bag.ore, 12)
   assert.equal(g.snapshot(b).homes.find((v) => v.id === other.id).stone, undefined)
+})
+
+test('Guild missions require officer approval, unlock by renown and cannot be replaced or cancelled with stale tokens', () => {
+  const { a, b, c, create, guild, join, book, g } = realm()
+  create()
+  join(b)
+  assert.equal(book(a).mine.level, 1)
+  for (const id of ['patrol', 'siege', 'unknown', '__proto__', null]) {
+    guild(a, 'startOrder', { id })
+    assert.equal(book(a).mine.order, undefined)
+  }
+  guild(b, 'startOrder', { id: 'bridge' })
+  guild(c, 'startOrder', { id: 'bridge', guild: a.p.guild })
+  assert.equal(book(a).mine.order, undefined)
+  guild(a, 'rank', { id: b.p.id, rank: 3 })
+  guild(b, 'startOrder', { id: 'bridge' })
+  const { token } = book(b).mine.order
+  guild(a, 'startOrder', { id: 'lanterns' })
+  guild(b, 'stopOrder', { id: token })
+  assert.equal(book(a).mine.order.id, 'bridge')
+  guild(a, 'stopOrder', { id: token })
+  guild(a, 'startOrder', { id: 'bridge' })
+  guild(a, 'stopOrder', { id: token })
+  assert.notEqual(book(a).mine.order.token, token)
+  const html = guildPanel(g.snapshot(b), book(b), 'orders')
+  assert.doesNotMatch(html, /data-guild="stopOrder"/)
+  assert.match(html, /Holz gewinnen/)
+  assert.equal(book(c).mine, undefined)
+  assert.equal(book(c).directory[0].level, 1)
+  assert.equal(book(c).directory[0].order, undefined)
+})
+
+test('Crafted items from two guild members add up after restart. Shares are private and credited once, including offline.', () => {
+  const first = realm()
+  first.create()
+  first.join(first.b)
+  first.join(first.c)
+  Object.assign(first.a.p.bag, { torch: 100, wood: 8, resin: 8 })
+  first.guild(first.a, 'startOrder', { id: 'lanterns' })
+  first.guild(first.b, 'contribute', { id: 'lanterns', value: 100 })
+  assert.deepEqual(first.book(first.a).mine.order.done, {})
+  for (let i = 0; i < 7; i++) first.op(first.a, { op: 'craft', item: 'torch' })
+  assert.equal(first.a.p.bag.torch, 114)
+  const { a, b, c, d, op, g, book } = realm(structuredClone(first.g.db))
+  assert.deepEqual(book(b).mine.order.done, { torch: 12 })
+  assert.equal(book(a).mine.order.own, 1)
+  assert.equal(book(b).mine.order.own, 0)
+  g.leave(a, true)
+  d.p.bag.herb = 8
+  op(d, { op: 'craft', item: 'bandage' })
+  assert.equal(book(c).mine.order.done.bandage, undefined)
+  b.p.bag.herb = 10
+  for (let i = 0; i < 5; i++) op(b, { op: 'craft', item: 'bandage' })
+  assert.equal(book(c).mine.order, undefined)
+  assert.equal(book(c).mine.renown, 60)
+  assert.equal(a.p.bag.gold, 30)
+  assert.equal(b.p.bag.gold, 40)
+  assert.equal(c.p.bag.gold, 10)
+  assert.equal(book(c).mine.history[0].own, 0)
+  assert.equal(book(b).mine.history[0].own, 30)
+  assert.ok(!book(c).mine.history[0].payout)
+  assert.equal(book(d).directory[0].history, undefined)
+  const again = realm(structuredClone(g.db))
+  again.guild(again.a, 'startOrder', { id: 'lanterns' })
+  assert.ok(!again.book(again.a).mine.order)
+  assert.equal(again.a.p.bag.gold, 30)
+  assert.match(
+    guildPanel(again.g.snapshot(again.a), again.book(again.a), 'orders'),
+    /Dein Anteil 30 Gold/,
+  )
+})
+
+test('A guild kill counts only once. Overworld kills do not count for dungeon orders, characters cannot forge progress', () => {
+  const { a, b, c, guild, op, create, join, g, book } = realm()
+  create()
+  join(b)
+  const group = g.guilds.find(a.p.guild)
+  group.renown = 360
+  guild(a, 'startOrder', { id: 'patrol' })
+  op(a, { op: 'guild', action: 'progress', guild: a.p.guild, amount: 8, id: 'orcs' })
+  assert.deepEqual(book(a).mine.order.done, {})
+  const enemy = (type, x = 70) => ({ id: 'mob', type, x, z: 2, hp: 3, seconds: 60 })
+  const m = enemy('orc')
+  g.hit(b.p, m, 5)
+  g.hit(b.p, m, 5)
+  g.hit(c.p, enemy('orcChief'), 5)
+  assert.deepEqual(book(a).mine.order.done, { orcs: 1 })
+  guild(a, 'stopOrder', { id: group.order.token })
+  guild(a, 'startOrder', { id: 'depths' })
+  g.hit(b.p, enemy('skeleton'), 5)
+  assert.deepEqual(book(b).mine.order.done, {})
+  g.hit(b.p, enemy('skeleton', depths[0].x), 5)
+  assert.equal(book(a).mine.order.done.underground, 1)
+})
+
+test('Capped contributions, earned shares after leaving, levels, order rotation and eight-entry log', () => {
+  const { a, b, c, create, join, guild, book, g } = realm()
+  create()
+  join(b)
+  join(c)
+  const goods = (s, item, n) => g.quests.collect(s.p, item, n)
+  guild(a, 'startOrder', { id: 'bridge' })
+  goods(b, 'wood', 12)
+  guild(b, 'leave')
+  goods(b, 'ore', 50)
+  assert.ok(!book(a).mine.order.done.ore)
+  goods(a, 'wood', 999)
+  goods(c, 'ore', 12)
+  assert.equal(a.p.bag.gold, 16)
+  assert.equal(b.p.bag.gold, 26)
+  assert.equal(c.p.bag.gold, 42)
+  assert.equal(book(a).mine.renown, 60)
+  guild(a, 'startOrder', { id: 'ferry' })
+  goods(a, 'fish', 12)
+  goods(c, 'bread', 6)
+  assert.equal(book(b).directory[0].level, 2)
+  guild(a, 'startOrder', { id: 'patrol' })
+  assert.equal(book(c).mine.order.id, 'patrol')
+  guild(a, 'stopOrder', { id: book(a).mine.order.token })
+  for (let i = 0; i < 10; i++) {
+    const id = i % 2 ? 'ferry' : 'bridge'
+    guild(a, 'startOrder', { id })
+    for (const [item, n] of Object.entries(i % 2 ? { fish: 12, bread: 6 } : { wood: 24, ore: 12 }))
+      goods(a, item, n)
+    if (!i) assert.equal(book(a).mine.history[0].gold, 67)
+  }
+  assert.equal(book(a).mine.history.length, 8)
+  assert.equal(book(a).mine.level, 3)
+})
+test('All eight contracts accept their advertised server events and split exactly the purse at the unlocked level', () => {
+  const { g, create, join, guild, book, a, b, c } = realm()
+  create()
+  join(b)
+  join(c)
+  const group = g.guilds.find(a.p.guild)
+  assert.equal(guildOrders.length, 8)
+  for (const job of guildOrders) {
+    group.renown = thresholds[job.level - 1]
+    const gold = () => [a, b, c].reduce((n, s) => n + (s.p.bag.gold || 0), 0)
+    const before = gold()
+    guild(a, 'startOrder', { id: job.id })
+    assert.equal(book(a).mine.order.id, job.id)
+    for (const [key, n] of Object.entries(job.goals)) {
+      assert.ok(objectiveNames[key])
+      for (let i = 0; i < n; i++) {
+        const p = [a, b, c][i % 3].p
+        if (key === 'orcs') record(g, p, 'victory', { type: 'orcChief', x: 80, z: 10 })
+        else if (key === 'underground')
+          record(g, p, 'victory', { type: 'skeleton', x: depths[0].x, z: 4 })
+        else if (key === 'errands') record(g, p, 'order', 'mira')
+        else g.quests.collect(p, key, 1)
+      }
+    }
+    assert.equal(book(b).mine.order, undefined)
+    const latest = book(c).mine.history[0]
+    assert.equal(latest.id, job.id)
+    assert.equal(latest.renown, job.renown * 1.25)
+    assert.equal(latest.gold, guildPurse(job, job.level))
+    assert.equal(gold() - before, latest.gold)
+    assert.equal(
+      latest.gold,
+      [a, b, c].reduce((sum, s) => sum + book(s).mine.history[0].own, 0),
+    )
+  }
+  assert.equal(book(a).mine.level, 5)
+  assert.match(guildPanel(g.snapshot(a), book(a), 'orders'), /20 % mehr Auftragsgold/)
 })

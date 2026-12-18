@@ -484,8 +484,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (b.dataset.guild) {
       const action = b.dataset.guild
-      if (['directory', 'mine', 'found'].includes(action)) {
+      if (['directory', 'mine', 'found', 'orders'].includes(action)) {
         guildPane = action
+        if (action === 'orders') send({ op: 'guild', action: 'list' })
         main.scrollTop = 0
         return render()
       }
@@ -1472,6 +1473,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         return
       }
       if (page !== 'guilds') return
+      if (m.guildChanged === 'orders' && guildPane !== 'orders') return
       if (m.guildChanged) return send({ op: 'guild', action: 'list' })
       guildBook = m.guildBook
       render()

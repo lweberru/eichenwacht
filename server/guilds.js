@@ -1,3 +1,5 @@
+import { guildLevel } from '../client/guildOrders.js'
+import { orderView, manageOrder } from './guildOrders.js'
 import { randomUUID } from 'node:crypto'
 import { charges, tinctures, guildRanks, stoneCost } from '../client/heraldry.js'
 import { combatTime } from '../client/survival.js'
@@ -65,6 +67,7 @@ export class Guilds {
         name: g.name,
         crest: g.crest,
         count: members.length,
+        level: guildLevel(g.renown),
         master: members.find((q) => q.guildRank === 4)?.name,
       }
       directory.push(summary)
@@ -81,6 +84,7 @@ export class Guilds {
       if (p.guild !== g.id) continue
       mine = {
         ...summary,
+        ...orderView(g, p),
         notice: g.notice,
         hall: this.hall(g)?.id,
         members: members
@@ -213,6 +217,7 @@ export class Guilds {
       return this.refresh(g, [q])
     }
     if (p.guild !== g.id) return fail('Du gehörst dieser Gilde nicht an.')
+    if (action === 'startOrder' || action === 'stopOrder') return manageOrder(this, g, p, m)
     if (action === 'notice' && p.guildRank >= 2 && typeof m.text === 'string') {
       g.notice = clean(m.text).slice(0, 200)
       game.note(p, 'Anschlagbrett aktualisiert.')
