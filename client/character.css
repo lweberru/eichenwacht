@@ -1,0 +1,462 @@
+#panel.armory {
+  width: min(940px, calc(100vw - 18px));
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  max-height: calc(100dvh - 16px);
+  background: linear-gradient(124deg, #2c3032, #101b20 53%, #18272a);
+}
+#panel.armory header {
+  height: 50px;
+}
+#panel.armory main {
+  max-height: calc(100dvh - 69px);
+  padding: 14px;
+  scrollbar-width: thin;
+}
+#panel .equip-link {
+  width: 100%;
+  margin: 8px 0;
+  color: #ffdfa3;
+  background: linear-gradient(115deg, #274340, #15262c);
+}
+.sheet {
+  --side: clamp(54px, 8.35dvh, 69px);
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  gap: 15px;
+  line-height: 1.45;
+}
+.figure,
+.stock {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.kit-totals {
+  display: flex;
+  justify-content: space-around;
+  gap: 4px;
+  text-align: center;
+  color: #a8c2bb;
+  font-size: 11px;
+}
+.kit-totals b {
+  display: block;
+  color: #ffdf9a;
+  font: bold 18px Title;
+  line-height: 1.3;
+}
+.kit-body {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  padding: 7px;
+  isolation: isolate;
+  border-radius: 8px;
+  position: relative;
+  border: 1px solid #977b4c85;
+  background:
+    repeating-linear-gradient(130deg, #d9bc8b04 0px, transparent 1px, transparent 5px),
+    radial-gradient(ellipse at 50% 40%, #526359, #253d40 36%, #111d26 64%, #081116);
+  box-shadow: inset 0 0 26px #0008;
+}
+.kit-side {
+  display: grid;
+  gap: 5px;
+  grid-auto-rows: var(--side);
+}
+.kit-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  color: #cbd9d1;
+  text-align: center;
+  font-size: 11px;
+}
+.kit-stage:before,
+.kit-stage:after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: 107%;
+  aspect-ratio: 1;
+  border: 1px solid #ffdc9140;
+  box-shadow:
+    0 0 0 6px #0f191740,
+    0 0 0 7px #c2965a52;
+  translate: -50% -50%;
+  border-radius: 50%;
+  z-index: -1;
+}
+.kit-stage:after {
+  width: 114%;
+  border: 1px dashed #e2bf7757;
+  box-shadow: none;
+}
+.kit-title strong {
+  display: block;
+  color: #ffe1a6;
+  font: 18px Title;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 6px #111;
+}
+.kit-model {
+  position: relative;
+  pointer-events: none;
+}
+.kit-model:before {
+  content: '';
+  position: absolute;
+  bottom: 2%;
+  left: 10%;
+  width: 80%;
+  height: 10%;
+  background: radial-gradient(ellipse, #000a, transparent 70%);
+}
+.kit-model canvas {
+  border: none;
+  position: absolute;
+  height: 100%;
+  width: 124%;
+  left: -12%;
+  object-fit: contain;
+  filter: drop-shadow(4px 7px 7px #0009);
+}
+.kit-turn {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  color: #e3cda4;
+}
+#panel .kit-turn button {
+  padding: 1px 5px;
+  min-width: 30px;
+  font-size: 18px;
+  border-radius: 50%;
+  background: #10222b;
+}
+#panel .socket,
+#panel [data-kit] {
+  border: 1px solid #776348;
+  box-shadow: inset 0 0 0 2px #0b1115;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #f1ddba;
+  font-size: 11px;
+  gap: 3px;
+  padding: 2px;
+  background: linear-gradient(#273139, #10171d);
+  line-height: 1.13;
+}
+#panel .socket.empty {
+  color: #acb8b7;
+  border-color: #a5afb347;
+}
+#panel .socket.empty .art {
+  opacity: 0.42;
+  filter: grayscale(0.85);
+}
+#panel .socket[aria-pressed='true'],
+#panel [data-kit][aria-pressed='true'] {
+  border-color: #f8cb7c;
+  box-shadow: inset 0 0 0 1px #ffd78a;
+  background: #473b2b;
+}
+#panel .socket.drawn {
+  color: #91edd4;
+  background: #123d3c;
+  border-color: #7acdb9;
+}
+#panel .socket .art,
+#panel [data-kit] .art,
+.kit-ghost .garment {
+  width: min(43px, calc(var(--side, 74px) - 22px));
+  height: auto;
+  aspect-ratio: 1;
+  border-color: var(--edge);
+}
+#panel .socket:hover,
+#panel [data-kit]:hover {
+  border-color: var(--gold);
+}
+.kit-weapons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#panel .kit-weapons button {
+  height: 55px;
+  flex-direction: row;
+  gap: 7px;
+}
+.kit-weapons kbd {
+  position: absolute;
+  top: -4px;
+  left: -1px;
+  padding: 1px 4px;
+  color: #ffe8b1;
+  background: #0d191f;
+  border: 1px solid #896838;
+  border-radius: 3px;
+  font: 10px Inter;
+}
+.touch .kit-weapons kbd {
+  display: none;
+}
+.kit-sets {
+  text-align: center;
+  color: #bfd6ca;
+  font-size: 12px;
+}
+.stock-head,
+.kit-nav,
+.item-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.stock-head h3 {
+  margin: 0 auto 0 0;
+}
+#panel .stock-head select {
+  color-scheme: dark;
+  appearance: none;
+  background: #13212a;
+  color: #ffdfa3;
+  flex: none;
+  width: auto;
+  max-width: 45%;
+  font-size: 13px;
+}
+.stock-grid {
+  background: #080f14a3;
+  border: 1px solid #85745766;
+  border-radius: 7px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  align-content: start;
+  gap: 6px;
+  height: clamp(170px, 29dvh, 268px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.stock-grid > span {
+  grid-column: 1/-1;
+  color: #c6d3ce;
+  padding: 8px;
+}
+#panel [data-kit] {
+  min-height: 77px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: flex-start;
+  padding: 4px 2px;
+  touch-action: pan-y;
+  color: #f1e7d4;
+}
+#panel [data-kit] .art {
+  width: 39px;
+  touch-action: none;
+  cursor: grab;
+}
+#panel [data-kit] > b,
+#panel [data-kit] > i {
+  position: absolute;
+  right: 2px;
+  top: 3px;
+  background: #060f14ed;
+  font: bold 11px Inter;
+  padding: 1px 3px;
+  border-radius: 4px;
+  color: #f2c887;
+}
+#panel [data-kit] > b {
+  color: #73f4cd;
+}
+#panel .socket .token > b {
+  font-size: 9px;
+  line-height: 1.2;
+}
+#panel .stock-grid .token > b {
+  font-size: 10px;
+}
+.stock-tip {
+  font-size: 12px;
+  color: #b1c8c0;
+}
+.inspect {
+  background: #121c22;
+  border: 1px solid #806744;
+  border-radius: 6px;
+  padding: 11px 13px;
+  color: #c5d3d5;
+  font-size: 12px;
+  line-height: 1.54;
+}
+.item-head {
+  margin-bottom: 5px;
+}
+.item-head .art {
+  width: 48px;
+  height: 48px;
+}
+.item-head strong {
+  font: bold 16px Title;
+  line-height: 1.16;
+}
+#panel .item-head button {
+  margin-left: auto;
+  background: #25403e;
+  min-height: 39px;
+  padding: 6px 12px;
+}
+.item-source {
+  font-size: 11px;
+  color: #b1c8c0;
+  margin-top: 6px;
+  border-top: 1px solid #85745766;
+  padding-top: 5px;
+}
+#panel .stock-head select {
+  padding-right: 25px;
+  background:
+    linear-gradient(45deg, transparent 50%, #f0cc87 50%) right 13px center / 5px 5px no-repeat,
+    linear-gradient(135deg, #f0cc87 50%, transparent 50%) right 8px center / 5px 5px no-repeat,
+    #132128;
+}
+#panel .stock-head option {
+  background: #132128;
+  color: #ffdfa3;
+}
+.item-stat {
+  color: #fff0c8;
+  font-weight: bold;
+  font-size: 14px;
+}
+.set-info {
+  border-top: 1px solid #b1936559;
+  margin-top: 8px;
+  padding-top: 6px;
+}
+.set-info b {
+  color: #ecc888;
+}
+.sheet :is(.owned, .gain, .complete) {
+  color: #84e4c1;
+}
+.sheet .loss {
+  color: #ffac98;
+}
+.kit-nav {
+  margin-top: auto;
+  gap: 5px;
+}
+.kit-nav button {
+  flex: 1;
+}
+.garment {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#493624, #0b1318);
+}
+.garment svg {
+  height: 88%;
+  width: 88%;
+  fill: var(--dye);
+  stroke: #f6dfa3;
+  stroke-width: 1.3;
+}
+@media (max-width: 835px) {
+  .sheet {
+    gap: 9px;
+  }
+  #panel.armory main {
+    padding: 10px;
+  }
+  .kit-body {
+    grid-template-columns: 65px 1fr 65px;
+  }
+  #panel .socket {
+    font-size: 10px;
+  }
+  #panel .kit-weapons button {
+    gap: 3px;
+  }
+  #panel .kit-weapons .art {
+    width: 32px;
+  }
+  .kit-turn {
+    font-size: 10px;
+  }
+  .kit-nav button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 690px) {
+  .sheet {
+    grid-template-columns: 1fr;
+    --side: 48px;
+  }
+  .kit-body {
+    padding: 5px;
+  }
+  .kit-side {
+    gap: 3px;
+  }
+  .kit-totals {
+    font-size: 10px;
+  }
+  .kit-totals b {
+    font-size: 15px;
+  }
+  #panel .kit-weapons button {
+    height: 40px;
+  }
+  #panel .kit-weapons .art {
+    width: 25px;
+  }
+  .kit-stage:before,
+  .kit-stage:after {
+    max-width: 210px;
+  }
+  .stock-grid {
+    height: 166px;
+    grid-template-columns: repeat(auto-fill, minmax(63px, 1fr));
+  }
+  #panel .stock-head select {
+    max-width: 41%;
+  }
+  #panel.armory main {
+    padding: 8px;
+  }
+  .kit-nav button {
+    font-size: 11px;
+  }
+  .figure,
+  .stock {
+    gap: 6px;
+  }
+}
+@media (max-width: 362px) {
+  .kit-body {
+    grid-template-columns: 58px 1fr 58px;
+  }
+  #panel .socket {
+    font-size: 9px;
+  }
+  .stock-head h3 {
+    font-size: 12px;
+  }
+  .kit-turn span {
+    max-width: 63px;
+    overflow-wrap: anywhere;
+  }
+}

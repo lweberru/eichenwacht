@@ -286,6 +286,7 @@ test('Ranking includes offline characters and scores only usable active equipmen
   const before = total()
   a.p.bag.bow4 = 2
   a.p.weapon = 'archery'
+  a.p.equipment.ranged = 'bow4'
   assert.equal(total(), before)
   a.p.skills.archery = 70
   assert.equal(total(), before + 70 + 75)

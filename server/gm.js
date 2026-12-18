@@ -1,6 +1,6 @@
 import { skills, names, zone } from '../client/world.js'
-import { attributes, maxima, weapons } from '../client/progression.js'
-import { gear, usable } from '../client/equipment.js'
+import { attributes, maxima } from '../client/progression.js'
+import { gear, prepare } from '../client/equipment.js'
 import { mounts } from '../client/mounts.js'
 import {
   choices,
@@ -86,10 +86,7 @@ function alter(g, p, op, arg) {
     for (const id of supplies) count(p, id, Math.max(p.bag[id] || 0, gear[id] ? 1 : 50))
   } else if (op === 'ausrusten') {
     const k = lookup(titles(gear), arg)
-    if (!k || !p.bag[k] || !usable(p, gear[k])) return 'Gegenstand fehlt oder Fertigkeit zu niedrig.'
-    const slot = gear[k].slot
-    ;(p.equipment ??= {})[slot] = k
-    if (weapons[slot]) p.weapon = slot
+    if (!k || !prepare(p, gear[k], true)) return 'Gegenstand fehlt oder Fertigkeit zu niedrig.'
   } else if (op === 'reparieren' && !arg) {
     delete p.wear
   } else if (op === 'look') {

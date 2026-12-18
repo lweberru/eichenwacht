@@ -3,22 +3,23 @@ import { slotKey } from './keyboard.js'
 
 // Use one pointer for mouse, pen or thumb. Capture only after leaving the tap
 // threshold, even if an incoming snapshot replaces the original inventory row.
-export function kitDrag(bar, read, send, notice, move) {
+export function kitDrag(bar, read, send, notice, move, putOn) {
   let drag, suppress
   function begin(e) {
     if (drag || e.button !== 0 || !read() || e.target.closest('dialog')) return
     const el =
       e.target.closest(
-        '#bar [data-act],.key-slots [data-slot],[data-drag],[data-pin],[data-choice-key]',
+        '[data-kit],#bar [data-act],.key-slots [data-slot],[data-drag],[data-pin],[data-choice-key]',
       ) ||
       (e.target.closest('.art') && e.target.closest('.row')?.querySelector('[data-pin]'))
     if (!el || el.disabled) return
     const from = Number(el.dataset.slot || el.dataset.act)
     const key = from ? binding(read(), from) : el.dataset.drag || el.dataset.pin || el.dataset.choiceKey
-    if (!shortcut(read(), key)) return
+    if (!el.dataset.kit && !shortcut(read(), key)) return
     const src = el.closest('.row') || el
     drag = {
       source: el,
+      kit: el.dataset.kit,
       id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
@@ -34,6 +35,7 @@ export function kitDrag(bar, read, send, notice, move) {
   }
   function target(e) {
     const over = document.elementFromPoint(e.clientX, e.clientY)
+    if (drag.kit) return over?.closest('#panel.armory [data-place]')
     const editor = over?.closest('#panel.shortcuts [data-slot]')
     if (editor) return editor
     if (inside(bar, e)) return Array.from(bar.children).find((el) => inside(el, e))
@@ -53,7 +55,7 @@ export function kitDrag(bar, read, send, notice, move) {
       const cut =
         box.left < belt.right && box.right > belt.left ? Math.max(0, box.bottom - belt.top + 5) : 0
       document.body.style.setProperty('--kit-cut', cut + 'px')
-      document.body.classList.add('kit-moving')
+      if (!drag.kit) document.body.classList.add('kit-moving')
       drag.source.classList.add('kit-held')
     }
     drag.ghost.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'
@@ -75,6 +77,10 @@ export function kitDrag(bar, read, send, notice, move) {
     d.ghost.remove()
     if (e.type !== 'pointerup') return
     suppress = { x: e.clientX, y: e.clientY, until: performance.now() + 400 }
+    if (d.kit) {
+      if (d.destination) putOn(d.kit, d.destination.dataset.place)
+      return
+    }
     const slot = Number(d.destination?.dataset.slot || d.destination?.dataset.act)
     if (d.spell && d.destination?.dataset.rune) return move(d.spell, d.destination.dataset.rune)
     if (!slot || slot === d.from) return

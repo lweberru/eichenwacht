@@ -1,5 +1,7 @@
 # Wie lange dauern Kämpfe in Eichenwacht?
 
+Der [Ausrüstungsvergleich](docs/Ausruestungsbalance.md) zeigt 1.520 Kämpfe mit den Regeln von 0.32.1 und 0.33.0. Mit `node tools/gear-balance.mjs` wiederholst du die 760 Kämpfe der aktuellen Version.
+
 Die [Magiekämpfe mit Bewegung](docs/Magiekaempfe.md) und die [Einzelwerte für Buch und Stab](docs/Zaubervergleich-0.32.0.md) zeigen den Stand ab 0.32.0.
 
 **Vergleich von 0.29.0 und 0.30.0 · Stand 18. Dezember 2026**

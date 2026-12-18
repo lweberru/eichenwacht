@@ -191,8 +191,8 @@ function quick(i) {
   else if (v.op) send({ op: v.op, item: v.op === 'drink' ? v.key : undefined })
   else if (v.key.startsWith('scroll_')) ui.openScroll(v.key.slice(7))
   else if (v.page) ui.open(v.page, v.page === 'material' ? v.key : undefined)
-  else if (v.switchTo) send({ op: 'weapon', item: v.switchTo })
-  else if (v.item) send({ op: 'equip', item: v.item })
+  else if (v.switchTo) send({ op: 'weapon', item: v.switchTo, group: v.family })
+  else if (v.item) send({ op: 'equip', item: v.item, activate: true })
   else act(v.action)
   const el = $('#bar').children[i - 1]
   el.classList.add('flash')

@@ -40,8 +40,13 @@ import { Guilds, guildmates } from './guilds.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
-  usable,
-  required,
+  requirements,
+  prepare,
+  matching,
+  places,
+  migrateGear,
+  accessories,
+  worn,
   equipped,
   reconcile,
   armament,
@@ -181,6 +186,7 @@ export class Game {
       migrateTraining(p)
       endTest(this, p)
       migrateVitals(p)
+      migrateGear(p)
     }
     if (!this.db.housingVersion) {
       this.db.homes = []
@@ -240,6 +246,8 @@ export class Game {
       arcana: 1,
       trainingVersion: 1,
       vitalsVersion: 1,
+      loadoutVersion: 1,
+      equipment: {},
       skills: {},
       pets: [],
       book: ['fire', 'heal'],
@@ -347,19 +355,17 @@ export class Game {
   }
   damage(p, d, magic = false, pierce = 0) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
+    const kit = armament(p, this.now)
     d = Math.ceil(d * protection)
     return Math.max(
       1,
       Math.ceil(d * pierce),
-      d -
-        armament(p, this.now).guard -
-        (p.ward > this.now ? 8 : 0) -
-        (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
+      d - kit.guard - (p.ward > this.now ? 8 : 0) - (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
     )
   }
   duelDamage(p, damage, magic) {
-    const guard =
-      armament(p, this.now).guard + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
+    const kit = armament(p, this.now)
+    const guard = kit.guard + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
     return Math.max(1, Math.round((damage * protection * 42) / (42 + guard)))
   }
@@ -390,6 +396,8 @@ export class Game {
   hurt(p, d, killer, magic = false, pierce = 0) {
     if (killer?.name && !this.canPvP(killer, p)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
+    if (Object.keys(p.equipment || {}).some((k) => worn(p, k)?.needs.includes('armoring')))
+      train(p, 'armoring')
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
@@ -573,6 +581,8 @@ export class Game {
         'eat',
         'weapon',
         'equip',
+        'unequip',
+        'wear',
         'bind',
         'swapKeys',
         'moveSpell',
@@ -612,22 +622,37 @@ export class Game {
     // Equipment changes do not reset or bypass the current attack cooldown.
     if (m.op === 'equip') {
       const id = m.item
-      if (typeof id !== 'string' || !Object.hasOwn(gear, id) || !p.bag[id])
+      if (typeof id !== 'string' || !Object.hasOwn(gear, id) || !(p.bag[id] > 0))
         return err('Gegenstand fehlt.')
-      const slot = gear[id].slot
-      if (!usable(p, gear[id])) return err(skills[slot] + ' ' + required(gear[id]) + ' benötigt.')
-      p.equipment ??= {}
-      delete p.equipment[slot]
-      if (equipped(p, slot).id !== id) p.equipment[slot] = id
-      if (weapons[slot]) p.weapon = slot
+      const v = gear[id]
+      if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
+      if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      this.rankedAt = 0
+      return
+    }
+    if (m.op === 'unequip') {
+      const place = m.place
+      if (typeof place !== 'string' || !Object.hasOwn(places, place) || p.equipment[place] !== m.item)
+        return
+      delete p.equipment[place]
+      reconcile(p)
+      this.rankedAt = 0
       return
     }
     if (m.op === 'weapon') {
       const k = m.item
       if (typeof k !== 'string' || !Object.hasOwn(weapons, k)) return
-      if (weapons[k].item && !equipped(p, k)) {
-        const owned = Object.values(gear).find((v) => v.slot === k && p.bag[v.id])
-        return err(owned ? skills[k] + ' ' + required(owned) + ' benötigt.' : 'Passende Waffe fehlt.')
+      if (m.group !== undefined) {
+        if (m.group !== weapons[k].group) return
+        const current = worn(p, m.group)?.slot || { melee: 'blade', magic: 'magic' }[m.group]
+        if (current !== k) return err('Waffe im Charakterfenster ausrüsten.')
+      } else if (!equipped(p, k)) {
+        const v = matching(p, k)
+        if (v) prepare(p, v)
+        else if (weapons[k].item) {
+          const owned = Object.values(gear).find((v) => v.slot === k && p.bag[v.id])
+          return err(owned ? requirements(owned, p) + ' benötigt.' : 'Passende Waffe fehlt.')
+        }
       }
       p.weapon = k
       return
@@ -1599,6 +1624,7 @@ export class Game {
         mount: q.mount,
         saddle,
         lit: burning(q, this.now),
+        accessories: accessories(q) || undefined,
         armor: !!equipped(q, 'armor'),
         armorTier: equipped(q, 'armor')?.tier,
         shieldTier: equipped(q, 'shield')?.tier,

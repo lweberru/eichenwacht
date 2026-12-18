@@ -25,7 +25,7 @@ import { events } from '../client/events.js'
 import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
 import { camps, frontier } from '../client/frontier.js'
-import { gear, qualities, required } from '../client/equipment.js'
+import { gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
 import {
@@ -150,13 +150,13 @@ table(
 out.push(
   '## Gemeinsam unterwegs',
   '',
-  'Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen im Porträt, um sie auch zu hören. Zum Antworten sprich die Figur an.',
+  'Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen unter **O → Sprachausgabe**, um sie auch zu hören. Zum Antworten sprich die Figur an.',
   '',
   'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
   '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
   '',
-  'Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Klinge, Bogen oder Armbrust, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.',
+  'Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.',
   '',
   'Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.',
   '',
@@ -170,11 +170,11 @@ out.push(
   '',
   'Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).',
   '',
-  'Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
+  '**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.',
   '',
-  'Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
+  'Unter **O → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
   '',
-  'Unter **Porträt → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekte** bestimmt auch die Lautstärke der Angriffs- und Trefferlaute von Monstern bis 18 m Entfernung. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).',
+  'Unter **O → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekte** bestimmt auch die Lautstärke der Angriffs- und Trefferlaute von Monstern bis 18 m Entfernung. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).',
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
@@ -291,16 +291,36 @@ out.push(
   'Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Alchemie 45 bis 90 Sekunden. Mehrfaches Trinken derselben Sorte während der Wirkung ist gesperrt.',
   '',
 )
+out.push(
+  'Öffne **Charakter** über das Porträt, **F1** oder **I → Charakter & Ausrüstung**. Tippe auf einen der 15 Plätze, um passende Stücke zu sehen. Ziehe ein Symbol aus dem Vorrat auf den Platz oder wähle **Anlegen**. Unter **Details** im Rucksack gelangst du direkt zum Stück.',
+  '',
+  'Zum Waffenwechsel dienen die ersten drei Plätze der unteren Leiste. **Alt + 1/2/3** zieht die vorbereitete Nahkampfwaffe, Fernwaffe oder den Stab. Auf dem Mac nutze **⌥**. Bei freiem Nahkampf- oder Stabplatz bleibt die Übungswaffe spielbar. Für den Fernkampf musst du einen Bogen oder eine Armbrust anlegen. Über **0** kannst du jeden Platz anders belegen.',
+  '',
+  'Rüstungskunde steigt beim Einstecken von Treffern mit mindestens einem Rüstungsteil. Für höhere Güten zählt zusätzlich deine beste Waffenfertigkeit. Schild, Schmuck und Umhang haben eigene Voraussetzungen. Der Server prüft Besitz, Platz und Ränge beim Anlegen und für die Wirkung.',
+  '',
+)
 table(
   'Ausrüstung',
-  ['Name', 'Güte', 'Grundschaden', 'Schutz', 'Waffenfertigkeit ab'],
+  ['Name', 'Platz', 'Güte', 'Wirkung', 'Voraussetzung', 'Set'],
   Object.values(gear).map((v) => [
     v.name,
+    places[v.place],
     qualities[v.tier].name,
-    v.damage || '–',
-    v.guard || '–',
-    v.damage ? skills[v.slot] + ' ' + required(v) : '–',
+    statText(v),
+    requirements(v),
+    v.set?.name || '–',
   ]),
+)
+table(
+  'Setboni',
+  ['Set', 'Gemeinsam tragen', 'Bonus'],
+  sets.map((s) => [s.name, s.ids.map((id) => gear[id].name).join(', '), bonusText(s.stat, s.value)]),
+)
+out.push(
+  'Jedes Set braucht genau die genannten Stücke am Körper. Verschiedene Sets können gleichzeitig wirken. Der gesamte Schutz wird auf ganze Punkte gerundet. Ein Schild addiert je 15 Ränge Parieren einen Punkt. Mit legendärer Ausrüstung und Parieren auf Rang 90 erreichst du ohne Zauber und Tränke 30 Schutz.',
+  '',
+  'Der Bonus auf direkten Zauberschaden wirkt in Duellen zur Hälfte. Bei Fernwaffen im PvP wirkt der Waffenschadensbonus zusätzlich auf den Schuss. Nach einer Viertelsekunde im Stand ist dieser Zuschlag höher als beim Laufen. Das Limit von 35 % der maximalen Lebenspunkte pro Waffentreffer gilt weiterhin.',
+  '',
 )
 out.push(
   'Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.',

@@ -660,5 +660,5 @@ Object.assign(recipes, {
   bandage: { cost: { herb: 2 }, skill: 'tailoring', qty: 2 },
   rune: { cost: { shard: 1, herb: 1 }, skill: 'inscription' },
 })
-addEquipment(names, recipes)
+addEquipment(names, recipes, price)
 registerMagic(spells, names, recipes)

@@ -151,7 +151,7 @@ export function weaponAttack(g, s, msg, pay) {
   delete p.invisibleUntil
   if (magic) p.mp -= cost
   else p.sp -= cost
-  const { damage, delay } = armament(p, now)
+  const { damage, delay, extra } = armament(p, now)
   const ms = timing(mode, i, delay)
   // A fast weapon may cancel the follow-through after contact. Never truncate the wind-up.
   s.next =
@@ -193,7 +193,9 @@ export function weaponAttack(g, s, msg, pay) {
         : 0.89 + 0.0007 * rank(p, mode)
     const spread = 0.82 + 0.36 * g.attackRoll()
     const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
-    const d = Math.min(maxima(m).hp * 0.35, base * power * spread)
+    // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
+    const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
+    const d = Math.min(maxima(m).hp * 0.35, base * power * spread * (1 + focus / 100))
     return { m, d }
   })
   const value = (m, d) => (m.name ? g.duelDamage(m, d, magic) : d + (m.weak > g.now ? m.extra : 0))

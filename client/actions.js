@@ -3,6 +3,7 @@ import { actions } from './world.js'
 
 // The keyboard and the named action menu open exactly the same pages.
 export const pageKeys = {
+  f1: 'armory',
   j: 'quests',
   0: 'shortcuts',
   9: 'team',
@@ -17,6 +18,7 @@ export const pageKeys = {
   h: 'home',
 }
 export const actionIcons = {
+  armory: 'M12 3a4 4 0 1 0 .1 0M3 21v-2q0-6 9-6t9 6v2Z',
   actions: 'M2 7 7 2 12 7 7 12Z M12 7 17 2 22 7 17 12Z M2 17 7 12 12 17 7 22Z M12 17 17 12 22 17 17 22Z',
   torch: 'M10 13Q3 10 11 2Q10 7 14 7L16 4Q20 11 14 13ZM9 13H15L13 22H11Z',
   ride: 'M6 22Q14 20 13 12L9 16 3 14 9 5 8 2 13 4Q22 5 21 22ZM11 8H12',
@@ -55,7 +57,18 @@ export function actionMenu(state, icon, titles) {
     ) +
     '<h3>Figur & Welt</h3>' +
     group(
-      ...['bag', 'magic', 'skills', 'craft', 'home', 'quests', 'map', 'shortcuts', 'settings'].map(page),
+      ...[
+        'armory',
+        'bag',
+        'magic',
+        'skills',
+        'craft',
+        'home',
+        'quests',
+        'map',
+        'shortcuts',
+        'settings',
+      ].map(page),
     )
   )
 }

@@ -466,7 +466,7 @@ export function equipment() {
   let key, handle, other, weapon, shield, bow
   function change(kit) {
     const { look, weapon: mode, armorTier, weaponTier, shieldTier, outfit } = kit
-    const next = [mode, look?.skin, armorTier, weaponTier, shieldTier, outfit].join('/')
+    const next = [mode, look?.skin, armorTier, weaponTier, shieldTier, outfit, kit.bracerTier].join('/')
     if (next === key) return
     key = next
     root.traverse((o) => o.geometry?.dispose())

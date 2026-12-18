@@ -383,7 +383,10 @@ test('Comparable high-tier physical DPS, bounded PvP strikes and real benefits f
   const melee = []
   for (const mode of Object.keys(techniques)) {
     p.weapon = mode
-    if (slots[mode]) p.bag[slots[mode][4]] = 1
+    if (slots[mode]) {
+      p.bag[slots[mode][4]] = 1
+      a.op('equip', { item: slots[mode][4] })
+    }
     const { damage, delay } = armament(p)
     if (['mace', 'fencing', 'blade'].includes(mode)) melee.push((damage * 1000) / delay)
     const pvp = (versusPlayer(damage, delay) * 1000) / delay

@@ -265,8 +265,12 @@ test('Default shortcuts draw equipment and use stock without triggering an attac
     ['potion', 'mana', 'bandage', 'bread', 'torch'],
   )
   Object.assign(p.bag, { bow4: 1, crossbow: 1 })
+  assert.ok(shortcut(p, 'ranged').locked)
+  p.equipment.ranged = 'crossbow'
   assert.equal(shortcut(p, 'ranged').switchTo, 'crossbow')
   p.skills.archery = 70
+  assert.equal(shortcut(p, 'ranged').image, 'crossbow')
+  p.equipment.ranged = 'bow4'
   assert.equal(shortcut(p, 'ranged').image, 'bow4')
   p.quick = { 2: 'heal', 5: 'act1', 7: 'field.fire' }
   assert.equal(binding(p, 2), 'heal')

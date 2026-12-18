@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { Game } from '../server/game.js'
 import { maxima } from '../client/progression.js'
 import { techniques, techniqueRange, thresholds } from '../client/combat.js'
-import { slots, armament } from '../client/equipment.js'
+import { slots, armament, prepare, gear } from '../client/equipment.js'
 import { spells } from '../client/world.js'
 import { regeneration } from '../client/vitals.js'
 import { zonesOfMagic } from '../client/elements.js'
@@ -15,12 +15,20 @@ function mage(g, name, rank, tier) {
   const s = g.login(name, () => {})
   p.weapon = 'magic'
   for (const key in p.stats) p.stats[key] = Math.max(25, rank)
-  for (const key of ['magic', 'evaluate', 'inscription', 'tactics', 'parry', 'resist'])
+  for (const key of ['magic', 'evaluate', 'inscription', 'tactics', 'armoring', 'parry', 'resist'])
     p.skills[key] = rank
-  if (tier !== null) p.bag[slots.magic[tier]] = 1
+  if (tier !== null) {
+    p.bag[slots.magic[tier]] = 1
+    prepare(p, gear[slots.magic[tier]])
+  }
   // At rank 100 only change the staff, keeping the defender's protection fixed.
   const protection = rank === 100 ? 4 : tier
-  if (protection !== null) for (const key of ['armor', 'shield']) p.bag[slots[key][protection]] = 1
+  if (protection !== null)
+    for (const key of Object.keys(slots).filter((k) => !gear[slots[k][0]].damage)) {
+      const id = slots[key][protection]
+      p.bag[id] = 1
+      prepare(p, gear[id])
+    }
   p.book = Object.keys(spells).filter((key) => spells[key].level <= rank)
   for (const key of p.book) for (const item in spells[key].cost) p.bag[item] = 50
   Object.assign(p, maxima(p), { x: 138, z: -306 })

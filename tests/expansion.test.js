@@ -36,33 +36,39 @@ function setup(db) {
   }
   return { g, p, s, op, messages }
 }
-test('Nine families have improving equipment and increasing skill thresholds. Automatic equipment respects skill at every hit.', () => {
+test('All 18 equipment families improve with tier. Equipped items check every requirement at every hit.', () => {
   const { g, p, s, op } = setup()
-  assert.equal(Object.keys(gear).length, 45)
+  assert.equal(Object.keys(gear).length, 90)
   for (const [slot, items] of Object.entries(slots)) {
     assert.equal(items.length, 5)
     let previous = 0
     for (const id of items) {
       const piece = gear[id]
       assert.ok(names[id])
-      const stat = piece.damage || piece.guard
+      const stat = piece.value
       assert.ok(stat > previous)
       previous = stat
       p.bag[id] = 1
       if (required(piece)) {
-        p.skills[slot] = required(piece) - 1
-        op('equip', { item: id })
-        assert.notEqual(equipped(p, slot)?.id, id)
-        p.skills[slot]++
+        for (const key of piece.needs) if (key !== 'combat') p.skills[key] = required(piece)
+        for (const key of piece.needs) {
+          if (key === 'combat') continue
+          p.skills[key]--
+          op('equip', { item: id })
+          assert.notEqual(equipped(p, slot)?.id, id)
+          p.skills[key]++
+        }
       }
       op('equip', { item: id })
       assert.equal(equipped(p, slot).id, id)
       if (piece.tier) assert.equal(price[id], undefined)
     }
   }
-  assert.equal(armament(p, g.now).guard, 24)
-  assert.equal(g.damage(p, 30), 6)
+  assert.equal(armament(p, g.now).guard, 28)
+  assert.equal(g.damage(p, 30), 2)
   op('equip', { item: 'bow4' })
+  assert.notEqual(p.weapon, 'archery')
+  op('weapon', { item: 'archery', group: 'ranged' })
   assert.equal(p.weapon, 'archery')
   const wolf = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(p, { x: 1, z: -25 })
@@ -74,10 +80,12 @@ test('Nine families have improving equipment and increasing skill thresholds. Au
   finishFlights(g)
   assert.equal(wolf.hp, 500 - d.damage)
   p.skills.archery = 0
+  assert.equal(armament(p, g.now).weapon, undefined)
+  op('equip', { item: 'bow' })
   assert.equal(armament(p, g.now).weapon.id, 'bow')
   delete p.bag.bow
   g.tick(0.05, g.now + 50)
-  assert.equal(p.weapon, 'blade')
+  assert.equal(p.weapon, 'mace')
   g.die(p)
   op('revive', { id: p.death.id, choice: 'drop' })
   assert.equal(armament(p, g.now).guard, 0)

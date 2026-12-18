@@ -523,6 +523,7 @@ test('Staff quality boosts direct spells and areas favour the spell book without
   }))
   g.mobs = pack
   p.bag.wand4 = 1
+  p.equipment.magic = 'wand4'
   assert.match(spellText(p, 'fire', spells.fire, g.now), /139 Schaden/)
   p.bag.wand = 1
   p.equipment = { magic: 'wand' }
@@ -564,6 +565,7 @@ test('Only a confirmed PvP impact restores mana, with separate damage for nearby
   mage(p)
   Object.assign(p, { x: 138, z: -306 })
   p.bag.wand4 = 1
+  p.equipment.magic = 'wand4'
   const victim = g.create('guest', 'Greta')
   g.login('guest', () => {})
   Object.assign(victim, { x: 142, z: -306 })
@@ -636,6 +638,7 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
   mage(p)
   Object.assign(p, { x: 138, z: -306 })
   p.bag.wand4 = 1
+  p.equipment.magic = 'wand4'
   const q = g.create('rival', 'Kurt')
   g.login('rival', () => {})
   Object.assign(q, { stats: stats(100), bag: {}, z: p.z })

@@ -129,11 +129,13 @@ export function firstPerson(texture) {
   scene.add(kit.root, bow.group, magic.group, magic.light, sky, key, rim)
   function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0) {
     const mode = look.weapon
+    const bracerTier = look.accessories?.match(/(?:^|,)bracers([0-4]?)(?:,|$)/)?.[1]
     kit.change({
       ...look,
       skin: skins[look.look?.skin] ?? skins[0],
       cloth: outfits[look.outfit]?.cloth ?? outfits[0].cloth,
-      armor: look.armorTier === undefined ? undefined : tone(look.armorTier, 0x596573),
+      bracerTier,
+      armor: bracerTier === undefined ? undefined : tone(Number(bracerTier), 0x596573),
       edge: tone(look.weaponTier, 0xc0d3de),
       rim: tone(look.shieldTier, 0x697478),
     })

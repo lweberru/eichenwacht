@@ -1,5 +1,6 @@
 import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
+import { equipped, accessories } from './gear.js'
 import { hero } from './models.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -55,6 +56,22 @@ export function readLook(root) {
   return { look, color: +root.querySelector('[name=color]:checked').value }
 }
 let renderer
+function equipmentView(p) {
+  return {
+    armorTier: equipped(p, 'armor')?.tier,
+    shieldTier: equipped(p, 'shield')?.tier,
+    weaponTier: equipped(p, p.weapon)?.tier,
+    accessories: accessories(p),
+  }
+}
+export function modelPreview(holder, p, angle) {
+  draw(p.look, p.color, p.outfit, false, equipmentView(p), p.weapon, angle, true)
+  const canvas = document.createElement('canvas')
+  canvas.width = 300
+  canvas.height = 420
+  canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
+  holder.replaceChildren(canvas)
+}
 export function preview(root, outfit = 0) {
   const holder = root.querySelector('.mannequin')
   if (!holder) return
@@ -67,16 +84,26 @@ export function preview(root, outfit = 0) {
   holder.replaceChildren(canvas)
 }
 export function portrait(el, p) {
-  const key = JSON.stringify([p.look, p.color, p.outfit])
+  const kit = equipmentView(p)
+  const key = JSON.stringify([p.look, p.color, p.outfit, kit.accessories, kit.armorTier])
   if (el.dataset.key === key) return
   el.dataset.key = key
-  draw(p.look, p.color, p.outfit, true)
+  draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier })
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 172
   canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, 172, 172)
   el.replaceChildren(canvas)
 }
-function draw(look, color, outfit, close = false) {
+function draw(
+  look,
+  color,
+  outfit,
+  close = false,
+  kit = {},
+  weapon = 'wrestle',
+  angle = -0.4,
+  fit = false,
+) {
   renderer ??= new T.WebGLRenderer({ alpha: true, antialias: true })
   renderer.setSize(300, close ? 300 : 420, false)
   const scene = new T.Scene(),
@@ -92,9 +119,23 @@ function draw(look, color, outfit, close = false) {
     camera.position.set(0, h * 2.2, 6)
     camera.lookAt(0, h * 2.04, 0)
   }
-  const body = hero('hero', color, 'wrestle', '', { look, outfit })
+  const body = hero(kit.armorTier === undefined ? 'hero' : 'armor', color, weapon, '', {
+    look,
+    outfit,
+    ...kit,
+  })
   body.animate(0, 0, 0)
-  body.rotation.y = -0.4
+  body.rotation.y = angle
+  if (fit) {
+    // Keep long weapons in frame as the player turns the model.
+    const box = new T.Box3().setFromObject(body, true)
+    const center = box.getCenter(new T.Vector3())
+    const size = box.getSize(new T.Vector3())
+    camera.zoom = 2.968 / Math.max(size.y + 0.22, (size.x + 0.12) * 1.4)
+    camera.position.set(center.x, center.y + 0.32, 6)
+    camera.lookAt(center.x, center.y, 0)
+    camera.updateProjectionMatrix()
+  }
   const rim = new T.DirectionalLight(0xffc26e, 2.38)
   rim.position.set(-4, 3, -4)
   scene.add(body, key, rim, new T.HemisphereLight(0xe4efff, 0xcdaca1, 1.9))

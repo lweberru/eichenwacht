@@ -2,7 +2,7 @@
 // All movement, attacks, resource consumption and deaths go through Game.
 import { Game } from '../server/game.js'
 import { maxima, weapons } from '../client/progression.js'
-import { slots } from '../client/equipment.js'
+import { slots, gear, prepare } from '../client/equipment.js'
 import { dist, safe, spells } from '../client/world.js'
 import { sight } from '../client/depths.js'
 import { remaining, techniques, techniqueRange, thresholds } from '../client/combat.js'
@@ -43,6 +43,7 @@ function player(g, spec, seat, point, seed, pots) {
   for (const k of Object.keys(p.stats)) p.stats[k] = spec.stats ?? rank
   for (const k of [
     weapon,
+    'armoring',
     'parry',
     'resist',
     'tactics',
@@ -61,7 +62,14 @@ function player(g, spec, seat, point, seed, pots) {
   p.weapon = weapon
   if (tier !== null) {
     p.bag = { potion: pots, mana: pots ? 1 : 0, arrow: 20 }
-    for (const slot of [weapon, 'armor', 'shield']) p.bag[slots[slot][tier]] = 1
+    const loadout = spec.light
+      ? [weapon, 'armor', 'shield']
+      : [weapon, ...Object.keys(slots).filter((k) => !weapons[k])]
+    for (const slot of loadout) {
+      const id = slots[slot][tier]
+      p.bag[id] = 1
+      if (!prepare(p, gear[id])) throw Error('Ausrüstung zu hoch für Rang ' + rank + ': ' + id)
+    }
     p.book = Object.keys(spells).filter((k) => spells[k].level <= rank)
     for (const k of p.book) for (const item in spells[k].cost) p.bag[item] = spec.reagents ?? 20
   }

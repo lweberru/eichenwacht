@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.32.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.33.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -35,7 +35,7 @@
 | Gildeneinladungen | Bis zu fünf passende Figurennamen beim Tippen, auch offline. Berücksichtigt Umlaute und Teilnamen. Bereits gebundene Figuren und offene Anfragen dieser Gilde werden ausgeblendet. | F3 → Meine Gilde → Einladen, Klick, Touch oder ↑ / ↓ und Enter |
 | [Gildenaufträge](README.md#gildenaufträge-und-stufen) | Acht gemeinsame Aufträge, fünf Gildenstufen, Fortschritt über Neustarts, 25 % mehr Ruhm ab zwei beteiligten Figuren, bis 20 % mehr Auftragsgold, anteilige Auszahlung auch offline und Chronik der letzten acht Abschlüsse | Aktionen → Gilden → Aufträge, F3 |
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
-| Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
+| Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Einstellungen |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. Die Warnung erscheint beim Abmelden oder Figurenwechsel. Gebietswechsel lösen keinen Lagerhinweis aus. | O, K |
 | Wiederbelebung | Beide Todesoptionen führen zum nächsten von 22 Schutzpunkten nach Luftlinie oder in den Vorraum der aktuellen Dungeon-Ebene. Die Vorschau zeigt das Ziel auch nach der Wiederanmeldung | Fenster beim Tod |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
@@ -59,7 +59,7 @@
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
 | Feuer und Eis | Fünf Sofortzauber sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
-| Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 46 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 23 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Bis zu 24 private Befehle auf einmal einfügen. Temporäres Testprofil nur für die eigene aktive Figur mit aufgedeckter Karte und wahlweise ohne Verbrauch von Kampfmaterial. | Welt verwalten, Admin am Chat, /admin, /hilfe |
+| Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 47 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 23 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Bis zu 24 private Befehle auf einmal einfügen. Temporäres Testprofil nur für die eigene aktive Figur mit aufgedeckter Karte und wahlweise ohne Verbrauch von Kampfmaterial. | Welt verwalten, Admin am Chat, /admin, /hilfe |
 | Adminreisen | Eigene Figur zum freien Platz am Ort, NPC, Dungeoneingang, zu Koordinaten oder einer aktiven Figur bringen. Private Häuser erfordern Zutritt. | Teleport, /tp |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -80,13 +80,15 @@
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | [Grundwerte und Heilung](HANDBUCH.md#wirkung-der-grundwerte) | Je nach Rang bis zu 350 Leben, 225 Ausdauer, 250 Mana und 20 % mehr Tempo an Land. Stärkere Waffen, Zauber, Trefferchance und Erholung. Vorschau für Tränke und Zauber, Teamheilung je nach Ziel und Obergrenzen auch im Adminmenü. Die einmalige Umstellung erhält den anteiligen Füllstand aller drei Balken. | K, I, B |
-| Charakterentwicklung | 46 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
+| Charakterentwicklung | 47 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, Leertaste, 4 |
-| [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Detailansicht mit Aktionen und direkter Waffenwechsel. | I |
+| [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Aktionsvorschau und direkter Zugang zum Vergleich im Charakterfenster. | I |
 | [Zauberleiste](docs/Zauberleiste.jpg) | Der angelegte Stab öffnet rechts alle 23 Sprüche mit Voraussetzungen, Abklingzeiten und elf Bodenzielen. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Ordnen, Gelände |
-| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 23 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Vorgabe mit drei Waffenwechseln und fünf Vorräten. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
-| Symbole | Bilder für alle 89 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
-| Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
+| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 23 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Drei Plätze folgen der ausgerüsteten Nahkampfwaffe, Fernwaffe und dem Stab, danach fünf Vorräte. Alle acht bleiben belegbar. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
+| Symbole | Bilder für alle 134 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
+| [Charakter](docs/Charakter.jpg) | Drehbare 3D-Figur mit 15 Plätzen für drei Waffen, Kleidung, Schild, Helm, Schulter, Oberkörper, Hose, Schuhe, Armschutz, Halsschutz, Umhang, Ring und Kette. Vorrat filtern, Werte vergleichen, ziehen oder antippen, an- und ablegen. | Porträt, F1, Aktionen, I → Charakter & Ausrüstung |
+| [Ausrüstung](HANDBUCH.md#ausrüstung) | 90 Stücke in fünf Güten. Ränge 0/10/25/45/70. Rüstungskunde durch Treffer in Rüstung und beste Waffenfertigkeit für Rüstung, Parieren für Schilde, Magieresistenz für Schmuck und Umhang. Herstellung, Beute und Handel. Legendäre Stücke nur aus Beute oder Spielerbesitz. | F1, I, C |
+| [Setboni](HANDBUCH.md#setboni) | 15 konkrete Kombinationen. Bis zu drei gleichzeitig für Schutz, Waffenschaden und direkten Zauberschaden. Anzeige getragener und fehlender Teile, sofortige Neuberechnung bei Wechsel, Verlust und Rangabstieg. | F1 → Stück auswählen |
 | Magie | 23 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
 | Stab und Zauberbuch | Direkte Buchzauber profitieren gegen Monster stärker von Magie, Magiekunde und Stabqualität. Flächentreffer aus dem Buch und Supernova treffen weitere Monster mit 75 %, Eisblüte mit 50 %. Manakosten und Aktionspausen stehen im [Vergleich](docs/Zaubervergleich-0.32.0.md). | B, 1–3 |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
@@ -161,6 +163,9 @@
 
 ## Offen
 
+- [ ] Waffenbalance mit gemischten Sets und menschlichen Gegnern vergleichen. Starker Klingenvorteil gegen Bogen auf Rang 25, Stabvorteil gegen Klinge auf Rang 100. Voll ausgestattete Fünfergruppen siegen ab Rang 75 in der Stichprobe immer gegen den Drachenboss.
+- [ ] Die neuen Ausrüstungsplätze und das Verschieben im Hoch- und Querformat auf einem physischen iPad prüfen.
+
 - [ ] Auf einem echten iPad schnelle Richtungswechsel mit dem rechten Daumen beim Laufen sowie die Treffsicherheit an den Grenzen der fünf Kampftasten prüfen.
 - [ ] Magierduelle auf Rang 100 weiter prüfen. Bei 20 Einheiten je Zutat gewann die Kombination aus Buch und Stab alle 100 Duelle gegen Stabangriffe mit Heilung, bei 50 Einheiten noch 84. Große Rangunterschiede, Spielergruppen mit gemischten Fertigkeiten und das Solospiel gegen den Orkchampion brauchen weitere Praxistests.
 - [ ] Kapazität für die neue VM mit zwei vCPUs und separater Datenplatte unter vergleichbarer Last neu messen.
@@ -197,6 +202,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Kampfsimulation
 
+Der [Ausrüstungsvergleich 0.32.1 und 0.33.0](docs/Ausruestungsbalance.md) umfasst 1.520 Kämpfe mit beweglichen Gegnern. Auf Rang 100 gewann die Klinge 21 von 40 Duellen gegen den Bogen statt zuvor 40. Auf Rang 75 besiegte sie den Drachenchampion allein 10 statt 5 Mal. Das Dreierteam gewann dort 16 statt 8 Bosskämpfe.
+
 Der [Vergleich von 0.31.2 und 0.32.0](docs/Magiekaempfe.md) umfasst 12.600 Kämpfe mit wechselnder Bewegung, Angriffsfolgen, Vorräten, unterschiedlichen Rängen, Champions und Bossen. Zu den 43 Begegnungen mit je 100 Kämpfen pro Stand kommen 20 Kontrollreihen je Stand. [90 Einzelmessreihen](docs/Zaubervergleich-0.32.0.md) erfassen Treffer gegen ein und vier Monster, Duellschaden und jeweils 20 Sekunden mit Grundangriffen zwischen den Einsätzen. Die [Ausgangswerte](docs/Magiebalance.md) bleiben dokumentiert.
 
 Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 Kämpfe. Das [lokale Werkzeug](BALANCING.md) prüft den Einstieg, unterschiedliche Ränge und Waffen, normale Wildtiere, zwei Championarten und drei Weltbosse. Der [Vergleich aller 171 Begegnungen](docs/Kampfvergleich.md) zeigt Siege und Dauer. Die Einzelwerte für [0.29.0](docs/Kampfergebnisse-0.29.0.md) und [0.30.0](docs/Kampfergebnisse.md) enthalten auch Niederlagen, Bossschutz, Remis und Zeitlimits.
@@ -223,6 +230,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.33.0** hat 360 automatisierte Tests bestanden. Neun neue Tests prüfen unter anderem die Übernahme älterer Figuren, gemeinsame Rangvoraussetzungen, Waffenwechsel, Übungswaffen, Ausrüstungsverlust, Verfügbarkeit, Setboni und Werteobergrenzen. Chromium und WebKit wurden mit lokalen Figuren geprüft, einschließlich Ablegen, gesperrtem Helm, Ziehen der Armbrust, Kleidung und Wechseln über die drei Leistenplätze. Geprüfte Breiten von 320 bis 1.440 Pixeln. Ein echtes iPad steht noch aus.
 - **0.32.1** hat 351 automatisierte Tests bestanden. Dazu zählen Achsenwechsel und diagonales Wischen bei gehaltenem Steuerknüppel sowie der getrennte Zweifingerzoom. In Chromium und WebKit wurden in einer lokalen Spielwelt bei sechs Fenstergrößen die Trefferflächen geprüft und bei 1024 × 768 alle fünf Aktionen per simuliertem Touch ausgelöst. Bei voller Größe zeigte die pixelweise Prüfung in beiden Browsern keine Lücke zwischen den Tasten.
 - **0.32.0** hat 350 automatisierte Tests bestanden. Darunter sind die neuen Schadenswerte, Mana beim Einschlag und Fehlschuss, die Abwehrgrenze, Selbst- und Teamheilung, flächige Treffer und bewegliche Testfiguren. Chromium und WebKit haben die echten Reichweitenmeldungen und die Werte im Zauberbuch in der lokalen Testwelt angezeigt. Die Prüfung umfasst offenen und gefalteten Chat, Desktop sowie simulierte Touch-Ansichten in Hoch- und Querformat. Ein Test auf einem physischen iPad steht aus.
 
@@ -342,6 +350,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.33.0** vom 18. Dezember 2026 führt die zentrale Charakteransicht, drei vorbereitete Waffen, 45 neue Ausrüstungsstücke, 15 Sets und Rüstungskunde ein. Alte Figuren erhalten einmalig den für ihren besten Brustschutz nötigen Rang bis zur Höhe ihrer besten Waffenfertigkeit. Zu hohe Stücke bleiben im Gepäck. Maximal 30 Schutz aus Ausrüstung und Parieren, maximal 225 Ausrüstungspunkte für die Rangliste.
 - **0.32.1** vom 18. Dezember 2026 erlaubt freie Richtungswechsel und diagonale Kamerabewegungen mit einem Finger. Größere, direkt aneinandergrenzende Tasten füllen den Viertelkreis rechts unten aus.
 - **0.32.0** vom 18. Dezember 2026 stimmt Stab und Zauberbuch für Monster und PvP ab, erweitert die Kampfsimulation und platziert Kurzmeldungen und Ankündigungen beim Chat.
 

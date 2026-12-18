@@ -2,10 +2,20 @@ import { art } from './itemArt.js'
 import { potionText } from './vitalText.js'
 import { pin } from './shortcuts.js'
 import { herbs, elixirs } from './arcana.js'
-import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
+import {
+  gear,
+  usable,
+  requirements,
+  statText,
+  places,
+  bonusText,
+  equipped,
+  armament,
+  qualities,
+} from './equipment.js'
 import { costText, wears, thresholdWear, weaponKey } from './combat.js'
 import { weapons, decimal, skillValue } from './progression.js'
-import { skills, names, travelSpeed } from './world.js'
+import { names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
 import { burning } from './exploration.js'
@@ -16,12 +26,15 @@ export function gearName(item) {
   return '<b style="color:' + qualities[v.tier].color + '">' + v.name + '</b>'
 }
 export function properties(v) {
-  return (
-    qualities[v.tier].name +
-    ' · ' +
-    (v.guard ? v.guard + ' Schutz' : v.damage + ' Grundschaden') +
-    (required(v) ? ' · ' + skills[v.slot] + ' ' + required(v) : '')
-  )
+  return [
+    qualities[v.tier].name,
+    places[v.place],
+    statText(v),
+    requirements(v),
+    v.set && v.set.name + ' · ' + v.set.ids.length + ' Teile für ' + bonusText(v.set.stat, v.set.value),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 export function duration(p, now) {
   const left = Math.ceil((burning(p, now) ? p.litUntil - now : p.torchLeft || 0) / 1000)
@@ -42,8 +55,7 @@ const fold = (text) =>
     .replaceAll('ß', 'ss')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-const active = (p, k) =>
-  gear[k] && equipped(p, gear[k].slot)?.id === k && (!gear[k].damage || p.weapon === gear[k].slot)
+const active = (p, k) => gear[k] && equipped(p, gear[k].slot)?.id === k
 export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' } = {}, tags = {}) {
   const words = fold(search).trim().split(/\s+/)
   const keys = Object.keys(p.bag).filter((k) => names[k] && p.bag[k] > 0)
@@ -81,7 +93,9 @@ function description(p, now, k, { button, tags }) {
   const v = gear[k]
   const detail = v
     ? properties(v) +
-      (wears(v.slot) ? ' · Schärfe ' + (thresholdWear - (p.wear?.[k] || 0)) + '/' + thresholdWear : '')
+      (v.damage && wears(v.slot)
+        ? ' · Schärfe ' + (thresholdWear - (p.wear?.[k] || 0)) + '/' + thresholdWear
+        : '')
     : k === 'torch'
       ? (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
         ' <span id="fuel">' +
@@ -126,6 +140,7 @@ function description(p, now, k, { button, tags }) {
     detail +
     '</small></div><div class="pack-ops">' +
     use +
+    (v ? '<button data-inspect="' + k + '">Details</button>' : '') +
     pin(p, k) +
     '</div></div>'
   )
@@ -188,31 +203,6 @@ export function inventory(p, now, filters) {
             (p.bag.arrow || 0) +
             ' im Gepäck). Im PvP bremst dich das Schießen kurz. Für volle Wirkung vor dem Schuss 0,25 s stillstehen.'
           : 'Ringen braucht nur Ausdauer'
-  const modes = Object.entries(weapons)
-    .map(([k, w]) => {
-      const piece = equipped(p, k)
-      const disabled = !!w.item && !piece
-      const key = w.item ? piece?.id || w.item : k
-      const title = w.name + (piece ? ' · ' + piece.name : disabled ? ' · Keine passende Waffe' : '')
-      return (
-        '<button data-op="weapon" data-item="' +
-        k +
-        '" data-drag="' +
-        key +
-        '" title="' +
-        title +
-        '" aria-label="' +
-        title +
-        '" aria-pressed="' +
-        (p.weapon === k) +
-        '" ' +
-        (disabled ? 'disabled' : '') +
-        '>' +
-        art(piece?.id || w.item || { blade: 'sword', magic: 'wand', wrestle: 'wrestle' }[k]) +
-        '</button>'
-      )
-    })
-    .join('')
   return (
     '<div class="pack-top"><strong>' +
     (set.weapon ? gearName(set.weapon.id) : set.name) +
@@ -224,9 +214,7 @@ export function inventory(p, now, filters) {
     art('gold') +
     (p.bag.gold || 0) +
     '</b></div>' +
-    '<div class="pack-modes" aria-label="Waffenwechsel">' +
-    modes +
-    '</div>' +
+    '<button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button>' +
     '<div class="pack-filter"><input type="search" id="pack-search" placeholder="Gegenstand oder Wirkung suchen" aria-label="Rucksack durchsuchen" autocomplete="off"><select id="pack-sort" aria-label="Sortierung">' +
     ['Gruppe', 'Name', 'Menge', 'Seltenheit']
       .map((k) => '<option ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')
@@ -249,7 +237,7 @@ export function inventory(p, now, filters) {
     usage +
     '</p>' +
     qualities.map((q) => '<b style="color:' + q.color + '">' + q.name + '</b>').join(' · ') +
-    '<p>Standardmäßig trägst du das stärkste nutzbare Stück je Art. Wähle im Raster ein anderes Stück und tippe auf Anlegen. Beim Tod behältst du Werkzeuge und eine einfache Klinge. Du kannst dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p></details>'
+    '<p>Wähle ein Stück im Raster und tippe auf Details für den Vergleich. In der Charakteransicht bereitest du drei Waffen vor. Du ziehst sie über die untere Leiste. Beim Tod behältst du Werkzeuge und eine einfache Klinge. Du kannst dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p></details>'
   )
 }
 export function stables(p, button) {

@@ -54,7 +54,7 @@ export function leaderboard(rows, p) {
   return (
     '<div class="options"><strong>' +
     rows.length +
-    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Ein Fertigkeitsrang bringt einen Punkt, ein Zehntel 0,1 Punkte. Jeder bekannte Spruch bringt 12 Punkte. Aktive Waffe, Rüstung und Schild bringen je nach Qualität je 15 bis 75 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
+    ' Figuren</strong><button data-op="ranking">Aktualisieren</button></div><p>Ein Fertigkeitsrang bringt einen Punkt, ein Zehntel 0,1 Punkte. Jeder bekannte Spruch bringt 12 Punkte. Je Gütestufe zählt die aktive Waffe 15 Punkte, Brust und Schild je 6, die übrigen neun Rüstungs- und Schmuckplätze je 2. Zusammen sind das bis zu 225 Punkte. Karma zeigt den Ruf, zählt aber nicht zur Punktzahl.</p><div class="scores"><div><b>Platz</b><b>Figur</b><b>Karma</b><b>Können</b><b title="Ausrüstung">Ausr.</b><b>Magie</b><b>Gesamt</b></div>' +
     rows
       .map(
         (q) =>

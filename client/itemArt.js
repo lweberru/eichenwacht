@@ -59,6 +59,7 @@ register(
   blizzard meteor target wrestle craft
 `,
 )
+register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 export function art(id) {
   const piece = gear[id]

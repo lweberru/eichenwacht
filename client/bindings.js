@@ -1,5 +1,5 @@
 import { actions, hints, spells, skills, names, recipes } from './world.js'
-import { gear, required, usable, equipped, qualities } from './equipment.js'
+import { gear, requirements, statText, worn, usable, equipped, qualities } from './equipment.js'
 import { elixirs } from './arcana.js'
 import { potionText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
@@ -66,7 +66,14 @@ for (const [n, image] of Object.entries([
 }
 for (const k of Object.keys(modes))
   add(k, 'Kampf', weapons[k].name, modes[k], { switchTo: k, hint: 'Waffenart wechseln' })
-add('ranged', 'Kampf', 'Fernwaffe', 'bow', { switchTo: 'archery', hint: 'Bogen oder Armbrust anlegen' })
+add('blade', 'Kampf', 'Nahkampf', 'sword', {
+  switchTo: 'blade',
+  hint: 'Vorbereitete Nahkampfwaffe ziehen',
+})
+add('ranged', 'Kampf', 'Fernwaffe', 'bow', {
+  switchTo: 'archery',
+  hint: 'Vorbereitete Fernwaffe ziehen',
+})
 for (const [mode, moves] of Object.entries(techniques)) {
   for (const [special, t] of moves.entries())
     add('tech.' + mode + '.' + special, 'Kampf', t.name, weaponArt(mode), {
@@ -84,9 +91,7 @@ for (const [mode, moves] of Object.entries(techniques)) {
 for (const [k, v] of Object.entries(gear))
   add(k, 'Ausrüstung', v.name, k, {
     item: k,
-    hint:
-      qualities[v.tier].name +
-      (v.damage ? ' · ' + skills[v.slot] + ' ' + required(v) : ' · ' + v.guard + ' Schutz'),
+    hint: qualities[v.tier].name + ' · ' + statText(v) + ' · ' + requirements(v),
   })
 const uses = { bread: 'eat', bandage: 'bandage', torch: 'torch' }
 for (const key of Object.keys(names)) {
@@ -141,6 +146,7 @@ for (const [skill, [name, , , action]] of Object.entries(catalog)) {
     })
 }
 export const pages = {
+  armory: 'Charakter',
   bag: 'Rucksack',
   magic: 'Zauberbuch',
   skills: 'Fertigkeiten',
@@ -195,7 +201,7 @@ export function shortcut(p, k, now = 0) {
   } else if (v.item) {
     const g = gear[v.item]
     if (!p.bag[k]) reason = 'Fehlt im Rucksack'
-    else if (!usable(p, g)) reason = skills[g.slot] + ' ' + required(g) + ' benötigt'
+    else if (!usable(p, g)) reason = requirements(g) + ' benötigt'
     active = equipped(p, g.slot)?.id === k && (!g.damage || p.weapon === g.slot)
   } else if (v.action === 1) {
     const weapon = equipped(p, p.weapon)
@@ -211,20 +217,15 @@ export function shortcut(p, k, now = 0) {
     else if (rank(p, v.mode) < thresholds[v.special])
       reason = skills[v.mode] + ' ' + thresholds[v.special] + ' benötigt'
   } else if (v.switchTo) {
-    const mode =
-      k === 'ranged'
-        ? equipped(p, 'archery')
-          ? 'archery'
-          : equipped(p, 'crossbow')
-            ? 'crossbow'
-            : 'archery'
-        : v.switchTo
+    const family = { blade: 'melee', ranged: 'ranged', magic: 'magic' }[k]
+    const mode = (family && worn(p, family)?.slot) || v.switchTo
     const piece = equipped(p, mode)
     const reason = k === 'ranged' && !piece ? 'Ein nutzbarer Bogen oder eine Armbrust fehlt' : ''
     return {
       ...v,
       switchTo: mode,
-      title: piece?.name || v.title,
+      family,
+      title: piece?.name || (k === 'blade' ? 'Übungsklinge' : k === 'magic' ? 'Übungsstab' : v.title),
       image: piece?.id || v.image,
       active: p.weapon === mode,
       reason,

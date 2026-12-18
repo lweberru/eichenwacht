@@ -198,6 +198,7 @@ test('Both shortcuts and the book require a staff. Standard bolts are still poss
 test('Blades keep their wear across switches and reloads. A smith at a stall charges for actual wear.', () => {
   const { g, p, spawn, equip, hit } = encounter()
   p.bag.sword = 2
+  p.equipment.melee = 'sword'
   p.wear = { sword: thresholdWear - 1 }
   const m = spawn(0, 1)
   hit(m, 0)
@@ -234,7 +235,10 @@ test('Specials outperform basic DPS at maximum speed in their intended single or
     const { p, g, s, spawn, hit } = encounter(mode)
     for (const k in catalog) p.skills[k] = 100
     Object.assign(p.stats, { str: 100, dex: 100, int: 100 })
-    if (slots[mode]) p.bag[slots[mode][4]] = 1
+    if (slots[mode]) {
+      p.bag[slots[mode][4]] = 1
+      p.equipment[weapons[mode].group] = slots[mode][4]
+    }
     p.bag.herb = p.bag.arrow = 4
     const base = armament(p)
     for (const [slot, t] of moves.entries()) {

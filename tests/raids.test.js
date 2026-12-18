@@ -351,6 +351,7 @@ test('Sonnenhof: a bow hit between six and twelve metres provokes pursuit and me
     const m = e.members[1]
     outsideBarn(p, m, 8)
     p.bag.bow = 1
+    p.equipment.ranged = 'bow'
     p.weapon = 'archery'
     g.handle(s, { op: 'act', key: 1, id: m.id })
     finishFlights(g)

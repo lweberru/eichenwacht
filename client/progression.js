@@ -16,6 +16,11 @@ export const groups = {
     tactics: ['Taktik', 'int', 'Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe.'],
     anatomy: ['Anatomie', 'int', 'Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe.'],
     parry: ['Parieren', 'dex', 'Mit Schild getroffen werden. −1 Schaden je 15 Ränge.'],
+    armoring: [
+      'Rüstungskunde',
+      'str',
+      'Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei.',
+    ],
     focus: [
       'Konzentration',
       'dex',

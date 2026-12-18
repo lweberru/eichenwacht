@@ -233,7 +233,7 @@ test('Shard rules and click destinations are enforced by the server', () => {
 
 import { catalog, maxima, statExercises, train } from '../client/progression.js'
 import { towns, spells, recipes, localObjects, SIZE } from '../client/world.js'
-test('All 46 skills train through play. Attributes and derived values rise.', () => {
+test('All 47 skills train through play. Attributes and derived values rise.', () => {
   const { g, a, b, op, act } = setup(),
     p = a.p
   const doIt = (m) => op(a, m)
@@ -244,6 +244,7 @@ test('All 46 skills train through play. Attributes and derived values rise.', ()
   Object.assign(p, { x: 0, z: -25 })
   doIt({ op: 'camp' })
   for (const item of Object.keys(recipes)) doIt({ op: 'craft', item })
+  for (const item of ['armor', 'shield']) doIt({ op: 'equip', item })
   for (const [type, key] of [
     ['herb', 0],
     ['rock', 5],
@@ -322,7 +323,7 @@ test('All 46 skills train through play. Attributes and derived values rise.', ()
     Object.keys(catalog).filter((k) => p.practice[k] === undefined),
     [],
   )
-  assert.equal(Object.keys(catalog).length, 46)
+  assert.equal(Object.keys(catalog).length, 47)
   for (const [k, attr] of [
     ['hp', 'str'],
     ['mp', 'int'],

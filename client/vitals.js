@@ -1,3 +1,4 @@
+import { bonuses, worn } from './gear.js'
 import { growth, maxima, rank } from './progression.js'
 
 // Recovery has a flat part plus a share of the capacity above the initial 100.
@@ -5,7 +6,9 @@ import { growth, maxima, rank } from './progression.js'
 export function regeneration(p, max = maxima(p)) {
   return {
     hp: 1.6 + (max.hp - 100) * 0.012,
-    mp: 2.7 + rank(p, 'meditation') * 0.018 + (max.mp - 100) * 0.008,
+    mp:
+      (2.7 + rank(p, 'meditation') * 0.018 + (max.mp - 100) * 0.008) *
+      (1 + (worn(p, 'cloak')?.value || 0) / 100),
     sp: 6 + rank(p, 'focus') / 18 + (max.sp - 100) * 0.02,
     floating: 3 + (max.sp - 100) * 0.01,
   }
@@ -68,12 +71,16 @@ export function spellDamage(p, spell, now, tier = 0, duel = false) {
   const magic = rank(p, 'magic')
   const knowledge = rank(p, 'evaluate')
   const bonus = magicPower(p, now) + Math.floor(magic / 5) + Math.floor(knowledge / 10)
+  const multiplier = 1 + bonuses(p).spell / (duel ? 200 : 100)
   if (duel) {
     // At full aptitude the unbuffed bonus reaches 50 and a legendary staff adds 12.
     const [low, high] = spell.duel
-    return Math.round(low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5)
+    return Math.round((low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5) * multiplier)
   }
-  return spell.power + bonus + Math.round((0.5 * magic + 0.1 * knowledge + 6 * tier) * spell.scaling)
+  return Math.round(
+    (spell.power + bonus + Math.round((0.5 * magic + 0.1 * knowledge + 6 * tier) * spell.scaling)) *
+      multiplier,
+  )
 }
 
 export function fieldDamage(p, field, now) {

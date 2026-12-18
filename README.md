@@ -14,7 +14,7 @@ Unter [Bewegung](https://eisenwacht.klue.de/angriffe.html?bewegung) kannst du Ge
 
 Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
-Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
+Unter **O → Grafik** oder über **Porträt → Einstellungen** schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
 ## Gemeinsam entwickeln
 
@@ -96,7 +96,8 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Augensymbol oder F4 | Zwischen Außenansicht und Augenhöhe wechseln |
 | Vollbildsymbol unter der kleinen Karte | Vollbild ein- und ausschalten, sofern der Browser es unterstützt |
 | 9, F2, F3 | Team, serverweite Rangliste, Gilden |
-| O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
+| F1 oder Porträt | Charakter und Ausrüstung |
+| O | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser, Eis oder für die sechs anhaltenden Zauber einen Bodenpunkt antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
@@ -107,9 +108,9 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
 | L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
-| Alt + 1, Alt + 2, Alt + 3 | Anfangs Klinge, Fernwaffe und Zauberstab |
+| Alt + 1, Alt + 2, Alt + 3 | Vorbereitete Nahkampfwaffe, Fernwaffe und Zauberstab ziehen |
 | 4, 5, 6, 7, 8 | Anfangs Heiltrank, Mondtrank für Mana, Verband, Brot und Fackel |
-| I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
+| I, K, C, B | Rucksack, Fertigkeiten, Handwerk, Zauberbuch |
 | J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Aktiven Chat öffnen oder senden, Fenster schließen oder Ziel lösen |
@@ -131,7 +132,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 | Weltchat, Gilden, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
 | Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
 | Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder über die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
-| Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder Porträt antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
+| Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder **Porträt → Einstellungen** antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
 | Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
 | PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
 | Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Geländewahl. **Stopp** hält an und löst das Ziel. |
@@ -158,7 +159,7 @@ Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um 
 
 **Vollbild am iPad.** Wische zum Umsehen auf der Spielfläche. Gesten vom Bildschirmrand kann iPadOS weiterhin abfangen. Beendet eine Systemgeste das Vollbild, bleibt **Zurück ins Vollbild** stehen, bis du es antippst oder den Hinweis mit **×** schließt. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen mit der goldenen Eiche. Zeigt ein alter Eintrag noch das vorige Bild, kannst du die Seite erneut zum Home-Bildschirm hinzufügen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
 
-**Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **Porträt → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe prüft nur die Sprachausgabe. Für die Rufe der Monster ist der Regler **Effekte** zuständig. In einem Umkreis von 18 m hörst du Angriffe, das Ausholen für Spezialangriffe und Reaktionen auf Treffer.
+**Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **O → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe prüft nur die Sprachausgabe. Für die Rufe der Monster ist der Regler **Effekte** zuständig. In einem Umkreis von 18 m hörst du Angriffe, das Ausholen für Spezialangriffe und Reaktionen auf Treffer.
 
 **Springen und Klettern.** Halte die Laufrichtung und tippe kurz vor dem Ufer auf **Sprung**, links vom großen Angriffsknopf. Zu Fuß überquerst du so schmale Bäche. Mit Anlauf im Sprint springst du weiter. Bei einer Landung im Wasser schwimmst du weiter. Auch ein steiler Anstieg lässt sich mit einem Sprung abkürzen. Gebäude, Bäume und Dungeonwände bleiben feste Hindernisse.
 
@@ -204,7 +205,7 @@ Unten rechts liegt die große Taste für Standardangriff und Interaktion. Die vi
 
 ## Musik
 
-Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über das **Porträt** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
+Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
 Die zwölf Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Bleib zum Beispiel im Wirtshaus für den Geigentanz oder hör bei einer Seefahrt auf die Flöte.
 
@@ -234,7 +235,7 @@ Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Brow
 
 Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Lautstärke → Musik** ein.
 
-**Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über das Porträt wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
+**Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über **Porträt → Einstellungen** wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
 
 Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähle **Schlafen & Figur wechseln**. Damit verlässt die Figur die Welt und du kommst zur Figurenwahl. Dort kannst du auch das Konto abmelden. Im Dungeon musst du zuerst zurück an die Oberfläche.
 
@@ -256,7 +257,7 @@ Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum
 
 Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
 
-**F2**, **Team → Rangliste** oder **Porträt → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Aktive Waffe, Rüstung und Schild bringen je 15, 30, 45, 60 oder 75 Punkte nach Qualität. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
 
 ## Karma und Stadtwachen
 
@@ -347,7 +348,7 @@ Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge
 
 ## Sprachausgabe
 
-**NPCs und die eigene Figur sprechen standardmäßig.** Unter **Porträt → Sprachausgabe** oder **O** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
+**NPCs und die eigene Figur sprechen standardmäßig.** Unter **O → Sprachausgabe** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
 
 - **Aktuelles Ziel anhören.** Beim Öffnen von **Aufträge** hörst du das Ziel der Hauptgeschichte. Hatte dich eine Person losgeschickt, wiederholt sie ihren Auftrag. Sonst übernimmt der Erzähler. Auch unterwegs kannst du die goldene Weganzeige antippen und die Anweisung mit **Anhören** wiederholen. Vor Ort spricht die Figur selbst. Nach dem Treueschwur erklärt dir König Aldren den Weg zu Siva. Sobald du sie erreichst, spricht sie selbst. Während der Einladung liest Kuno den Brief vor.
 - **Nebenaufträge.** Der Name vor dem Text zeigt, wem du zuhörst. Wenn Mira dich zu Nele schickt, hörst du Miras Stimme auch bei der Wiederholung im Buch. Nele reagiert vor Ort auf deine Lieferung. Bei einem abgeschlossenen Einzelauftrag bedankt sich die Person, die ihn dir gegeben hat.
@@ -366,11 +367,11 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 ## Schnelltasten und Ausrüstung
 
-**Waffen und Vorräte.** Die acht Plätze unten wechseln anfangs zwischen Klinge, Fernwaffe und Zauberstab und geben Zugriff auf Heiltrank, Mondtrank, Verband, Brot und Fackel. Der Fernwaffenplatz wählt den nutzbaren Bogen oder ersatzweise eine Armbrust. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
+**Waffen und Vorräte.** Die ersten drei Plätze der unteren Leiste folgen der vorbereiteten Nahkampfwaffe, Fernwaffe und dem Zauberstab. Tauschst du im Charakterfenster den Bogen gegen die Armbrust, ziehst du über denselben Platz die Armbrust. Danach folgen Heiltrank, Mondtrank, Verband, Brot und Fackel. Alle acht Plätze bleiben frei belegbar. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
 
-**Rucksack (I).** Oben wechselst du die Waffenart. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
+**Rucksack (I).** Oben gelangst du zu **Charakter & Ausrüstung**. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
 
-![Rucksack mit Waffenwechsel, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
+![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
@@ -387,13 +388,35 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 - **Gepäck** bietet unter anderem Tränke, Brot, Verbände und die Fackel. Eine Schriftrolle führt zum Spruch im Zauberbuch. **Material** zeigt Vorrat und Verwendung. Über **Handwerk** kannst du ein bestimmtes Rezept direkt ausführen. **Aktionen** und **Fenster** enthalten beispielsweise Aufsteigen, Springen und die Weltkarte.
 - Farbige Ränder und römische Ziffern unterscheiden die höheren Güten einer Waffen- oder Rüstungsart. Eine Schriftrolle trägt das Bild ihres Spruchs. Ein rötlicher Punkt auf einem abgedunkelten Platz zeigt eine Sperre. Tippe darauf, um den Grund zu erfahren.
 
-Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 45 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
+## Charakter und Ausrüstung
 
-Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in Schmiedekunst, Bogenbau oder Inschriftenkunde. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
+Öffne dein **Porträt**, drücke **F1** oder gehe über **I → Charakter & Ausrüstung**. Drehe die Figur mit den Pfeilen und tippe auf einen der 15 Plätze. Im Vorrat siehst du jetzt nur passende Stücke. Ziehe ein Symbol auf den Platz oder tippe auf das Stück und dann auf **Anlegen**. **Ablegen** macht den Platz wieder frei. Im Rucksack führt **Details** direkt zum Vergleich.
+
+![Charakter mit Ausrüstungsplätzen, Vorrat und aktivem Frostwacht-Bonus](docs/Charakter.jpg)
+
+**Waffen vorbereiten und ziehen.** Wähle je eine Nahkampfwaffe, eine Fernwaffe und einen Zauberstab. Deine aktive Waffenart bleibt beim Bestücken erhalten. Wechsle im Spiel mit den ersten drei Tasten der unteren Leiste oder **Alt + 1/2/3** (Mac **⌥ + 1/2/3**). Ohne Ausrüstung bleiben Übungsklinge und Übungsstab verfügbar. Der Fernkampf braucht einen Bogen oder eine Armbrust. Über **0 → Kampf** kannst du die drei wechselnden Plätze wieder einrichten. Über **0 → Ausrüstung** kannst du stattdessen ein bestimmtes Stück fest belegen.
+
+**Was kann ich tragen?** Für gewöhnliche, ungewöhnliche, seltene, epische und legendäre Ausrüstung gelten die Ränge **0, 10, 25, 45 und 70**. Bei einem gesperrten Stück siehst du deine aktuellen und die benötigten Ränge. Neu gefundene Stücke bleiben im Vorrat, bis du sie anlegst.
+
+| Platz | Benötigte Fertigkeit | Wirkung |
+| --- | --- | --- |
+| Nahkampf, Fernkampf, Zauberstab | Passende Waffenfertigkeit | Grundschaden, höheres Angriffstempo ab der zweiten Güte |
+| Helm, Oberkörper, Hose, Schuhe, Schulter, Halsschutz, Armschutz | Rüstungskunde **und** deine höchste Waffenfertigkeit | Schutz, nach dem Zusammenzählen auf ganze Punkte gerundet |
+| Schild | Parieren | Schutz und je ein zusätzlicher Punkt pro 15 Ränge Parieren |
+| Ring | Magieresistenz | 1–5 % mehr Waffenschaden |
+| Kette | Magieresistenz | 1–5 % mehr direkter Zauberschaden, im PvP die Hälfte |
+| Umhang | Magieresistenz | 1–5 % schnellere Manaregeneration |
+| Kleidung | Keine | Aussehen, bleibt beim Tod erhalten |
+
+**Rüstungskunde** übst du, indem du mit mindestens einem der sieben Rüstungsteile Treffer einsteckst. Dafür reicht schon ein gewöhnlicher Helm. Pro Treffer gibt es eine Übung, auch wenn du mehrere Teile trägst. Bei der Übernahme älterer Figuren zählt der nötige Rang für den besten vorhandenen Brustschutz als Startwert, begrenzt auf deine beste Waffenfertigkeit. Zu anspruchsvolle Stücke bleiben im Rucksack.
+
+**Sets.** Trägst du Frostwacht-Helm, Frostwacht-Harnisch, Frostwacht-Kragen und Frostwacht-Beinlinge gemeinsam, erhältst du einen zusätzlichen Schutzpunkt. Im Detailfenster siehst du an Häkchen, welche Teile du trägst. Du kannst gleichzeitig ein zweites Set für Waffenschaden und ein drittes für direkten Zauberschaden aktivieren. Das Handbuch zeigt [alle 90 Stücke](HANDBUCH.md#ausrüstung) und [alle 15 Kombinationen](HANDBUCH.md#setboni).
+
+Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in der passenden Fertigkeit. Dazu gehören Schmiedekunst, Bogenbau, Inschriftenkunde, Feinmechanik und Schneiderei. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
 
 ## Spezialangriffe und Weltbosse
 
-Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **1**, **2** und **3** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.
+Über die untere Leiste wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **1**, **2** und **3** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.
 
 | Stil | Standard | Spezialangriffe |
 | --- | --- | --- |

@@ -316,7 +316,18 @@ test('With the same rank-28 sword build a lone stationary attacker falls and thr
         skills: { blade: 28, anatomy: 28, tactics: 28 },
       })
       Object.assign(p, maxima(p))
-      Object.assign(p.bag, { sword2: 1, armor2: 1, shield2: 1 })
+      Object.assign(p.skills, { armoring: 28, parry: 28 })
+      for (const [place, id] of Object.entries({
+        melee: 'sword2',
+        armor: 'armor2',
+        shield: 'shield2',
+        helm: 'helm2',
+        gorget: 'gorget2',
+        legs: 'legs2',
+      })) {
+        p.bag[id] = 1
+        p.equipment[place] = id
+      }
       const s = g.login(name, () => {})
       party.push(s)
       if (!i) g.handle(s, { op: 'team', action: 'create' })

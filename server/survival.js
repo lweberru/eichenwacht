@@ -1,6 +1,6 @@
 import { shownKarma } from './karma.js'
 import { atFire, restProblem, campChance } from '../client/survival.js'
-import { equipped } from '../client/equipment.js'
+import { equipped, places } from '../client/equipment.js'
 import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
 import { train, catalog, loseRanks, skillValue } from '../client/progression.js'
 
@@ -47,10 +47,14 @@ export function ranking(game) {
       const original = game.db.testProfiles?.[hero.id]
       const p = original ? { ...hero, ...original } : hero
       const user = p.death ? { ...p, bag: p.death.bag } : p
-      const gear = [p.weapon, 'armor', 'shield'].reduce(
-        (sum, k) => sum + 15 * ((equipped(user, k)?.tier ?? -1) + 1),
-        0,
-      )
+      // Preserve the 225 point ceiling. Reserve 75 for the active weapon
+      // and distribute the remaining 150 across the eleven defensive slots.
+      const quality = (k) => (equipped(user, k)?.tier ?? -1) + 1
+      const gear =
+        15 * quality(p.weapon) +
+        Object.keys(places)
+          .filter((k) => !['melee', 'ranged', 'magic', 'outfit'].includes(k))
+          .reduce((sum, k) => sum + (['armor', 'shield'].includes(k) ? 6 : 2) * quality(k), 0)
       const ability =
         Object.keys(catalog).reduce((sum, k) => sum + Math.round(10 * skillValue(p, k)), 0) / 10
       const magic = new Set(p.book.filter((k) => Object.hasOwn(spells, k))).size * 12

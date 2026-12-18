@@ -10,7 +10,7 @@ import { outfits, skins, hairs } from './appearance.js'
 import { blueprints, layout } from './estate.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
-import { qualities } from './equipment.js'
+import { gear, qualities } from './equipment.js'
 import { sentinel } from './foes.js'
 import { quadruped, flying } from './wildlife.js'
 import { creature } from './creatures.js'
@@ -1557,6 +1557,11 @@ function transport(root, kind) {
 
 export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const { mount, lit, armorTier, shieldTier, weaponTier } = kit
+  const pieces = {}
+  for (const id of kit.accessories?.split(',') || []) {
+    const v = gear[id]
+    if (v) pieces[v.place] = tierColor(v.tier, 0x899eaa)
+  }
   const rider = mount ? animal(mount, true) : null
   const edge = tierColor(weaponTier, 0xd6e6f4)
   const root = new T.Group(),
@@ -1730,8 +1735,30 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     cyl(edging, -0.182, 1.845, 0.205, 0.048, 0.03, 1, 16, PI / 2)
     oval(0x285454, -0.182, 1.847, 0.224, 0.031, 0.034, 0.019)
   })
-  const cloak = part(body, 0, 1.927, 0, key + 'cloak', () => {
-    drape(silk, 0, 0.948)
+  if (pieces.gorget)
+    part(body, 0, 1.88, 0, 'gorget' + pieces.gorget, () => {
+      form('gorget', pieces.gorget, [
+        [-0.064, 0.23, 0.184],
+        [0.036, 0.19, 0.152],
+        [0.091, 0.139, 0.136],
+        [0.127, 0.142, 0.137],
+      ])
+      form('rim', edging, [
+        [0.114, 0.145, 0.14],
+        [0.13, 0.144, 0.139],
+      ])
+    })
+  if (pieces.amulet)
+    part(body, 0, 1.68, 0, 'amulet' + pieces.amulet, () => {
+      for (const j of [-1, 1]) {
+        beam(gold, j * 0.168, 0.211, 0.136, j * 0.105, 0.086, 0.211, 0.014)
+        beam(gold, j * 0.105, 0.086, 0.211, 0, 0.01, 0.247, 0.014)
+      }
+      oval(gold, 0, 0, 0.249, 0.055, 0.073, 0.021)
+      oval(pieces.amulet, 0, 0, 0.27, 0.036, 0.05, 0.016)
+    })
+  const cloak = part(body, 0, 1.927, 0, key + 'cloak' + pieces.cloak, () => {
+    drape(pieces.cloak || silk, 0, 0.948)
     drape(edging, 0.948, 0.96)
     drape(silk, 0.96, 1)
   })
@@ -1744,7 +1771,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         box(linen, 0.249, 0.741 + i * 0.08, i * 0.094, 0.118, 0.181, 0.036, 0, 0, -0.43)
       }
     })
-  if (!npc) cloak.visible = outfit !== 0
+  if (!npc) cloak.visible = outfit !== 0 || !!pieces.cloak
   const head = part(body, 0, 2.184, 0.039, variant + 'head' + persona + JSON.stringify(look), () => {
     if (!npc && look) {
       for (const j of [-1, 1]) {
@@ -1933,12 +1960,30 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       box(gold, 0, 0.03, 0.35, 0.115, 0.03, 0.04)
     }
   })
+  if (pieces.helm)
+    part(head, 0, 0, -0.045, 'helm' + pieces.helm, () => {
+      form('helm', pieces.helm, [
+        [0.116, 0.418, 0.48],
+        [0.234, 0.425, 0.485],
+        [0.374, 0.376, 0.423],
+        [0.49, 0.247, 0.31],
+        [0.558, 0.038, 0.071],
+      ])
+      form('brow', edging, [
+        [0.087, 0.429, 0.484],
+        [0.139, 0.436, 0.492],
+      ])
+      for (const j of [-1, 1])
+        oval(pieces.helm, j * 0.34, -0.03, 0.185, 0.077, 0.219, 0.119, 0, -j * 0.39)
+      oval(gold, 0, 0.158, 0.441, 0.06, 0.098, 0.021)
+      oval(pieces.helm, 0, 0.16, 0.457, 0.037, 0.057, 0.015)
+    })
   head.scale.set(0.485, 0.531, 0.545)
   for (const j of [-1, 1]) {
-    const thigh = part(body, j * 0.127, 1.16, 0, 'thigh', () => {
+    const thigh = part(body, j * 0.127, 1.16, 0, 'thigh' + pieces.legs, () => {
       form(
         'thigh',
-        0x373437,
+        pieces.legs || 0x373437,
         [
           [-0.622, 0.069, 0.069, 0.03],
           [-0.532, 0.096, 0.107, 0.041],
@@ -1953,10 +1998,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     })
     parts.push(thigh)
     knees.push(
-      part(thigh, 0, -0.551, 0.032, 'knee', () => {
+      part(thigh, 0, -0.551, 0.032, 'knee' + pieces.boots, () => {
         form(
           'calf',
-          leather,
+          pieces.boots || leather,
           [
             [-0.526, 0.084, 0.093],
             [-0.471, 0.076, 0.085],
@@ -1984,10 +2029,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }),
     )
     boots.push(
-      part(knees.at(-1), 0, -0.48, 0, 'boot', () => {
+      part(knees.at(-1), 0, -0.48, 0, 'boot' + pieces.boots, () => {
         form(
           'shoe',
-          0x3e291e,
+          pieces.boots || 0x3e291e,
           [
             [-0.11, 0.097, 0.192, 0.08],
             [-0.06, 0.1, 0.195, 0.078],
@@ -2009,7 +2054,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         )
       }),
     )
-    const upper = part(body, j * 0.307, 1.834, 0, key + 'upper' + j, () => {
+    const upper = part(body, j * 0.307, 1.834, 0, key + 'upper' + j + pieces.shoulders, () => {
       form(
         'bicep',
         coat,
@@ -2024,7 +2069,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         ],
         0.061,
       )
-      const pauldron = variant === 'armor' ? steel : 0x50372b
+      const pauldron = pieces.shoulders || (variant === 'armor' ? steel : 0x50372b)
       for (let k = 0; k < 3; k++) {
         const y = k * 0.064 - 0.128,
           r = 0.117 + k * 0.013
@@ -2047,7 +2092,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }
     })
     parts.push(upper)
-    const forearm = part(upper, 0, -0.401, 0, key + 'wrist' + j, () => {
+    const forearm = part(upper, 0, -0.401, 0, key + 'wrist' + j + pieces.bracers, () => {
       form(
         'sleeve',
         coat,
@@ -2062,7 +2107,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       )
       form(
         'bracer',
-        leather,
+        pieces.bracers || leather,
         [
           [-0.327, 0.071, 0.083, 0.061],
           [-0.243, 0.078, 0.088, 0.05],
@@ -2078,6 +2123,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         oval(skin, -j * 0.032, -0.428, 0.015 + k * 0.034, 0.037, 0.054, 0.023, -0.163)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
+    if (j > 0 && pieces.ring)
+      part(forearm, -0.032, -0.43, 0.051, 'ring' + pieces.ring, () => {
+        cyl(gold, 0, 0, 0, 0.042, 0.024, 1, 10)
+        oval(pieces.ring, 0.03, 0, 0.026, 0.014, 0.021, 0.022)
+      })
     if (!npc && j < 0 && weapon !== 'wrestle' && weapon !== 'gather') {
       hand = part(forearm, 0, 0.29, -0.012, 'hand-' + weapon + (weaponTier || 0), () => {
         if (bow) {
@@ -2361,7 +2411,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     head.rotation.z = talking * 0.11
     head.rotation.y = 0.087 * sin(t * 1.6)
     cloak.rotation.x = 0.021 * sin(t * 2.7) + 0.094 * weight
-    cloak.visible = water < 0.4 && (npc || outfit !== 0)
+    cloak.visible = water < 0.4 && (npc || outfit !== 0 || !!pieces.cloak)
     if (hand) hand.visible = !vehicle && water < 0.35
     if (quiver) quiver.visible = water < 0.35
     for (let i = 0; i < 4; i++) {

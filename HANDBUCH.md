@@ -10,7 +10,7 @@ Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsb
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 46 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 47 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.
 - Geschick erhöht Ausdauer und Trefferchance. Es verkürzt die Grundpause der Waffe um bis zu 20 %.
@@ -68,13 +68,13 @@ Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grun
 
 ## Gemeinsam unterwegs
 
-Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen im Porträt, um sie auch zu hören. Zum Antworten sprich die Figur an.
+Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer Sprechblase. Aktiviere die NPC-Stimmen unter **O → Sprachausgabe**, um sie auch zu hören. Zum Antworten sprich die Figur an.
 
 Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.
 
 **Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
 
-Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Klinge, Bogen oder Armbrust, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.
+Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.
 
 Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
 
@@ -86,11 +86,11 @@ Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternat
 
 Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).
 
-Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
+**O** oder **Porträt → Einstellungen** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
-Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
+Unter **O → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
 
-Unter **Porträt → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekte** bestimmt auch die Lautstärke der Angriffs- und Trefferlaute von Monstern bis 18 m Entfernung. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).
+Unter **O → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekte** bestimmt auch die Lautstärke der Angriffs- und Trefferlaute von Monstern bis 18 m Entfernung. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
@@ -120,6 +120,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Taktik | Intelligenz | Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe. | Automatisch |
 | Anatomie | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Automatisch |
 | Parieren | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Automatisch |
+| Rüstungskunde | Stärke | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Automatisch |
 | Konzentration | Geschick + Tempo | Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung und mehr Tempo. | Automatisch |
 
 ## Magie & Heilung
@@ -288,55 +289,130 @@ Unterricht gibt es bei Alrik südlich des Mondbrunnens in Lichtfurt. Gold oder S
 
 Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Alchemie 45 bis 90 Sekunden. Mehrfaches Trinken derselben Sorte während der Wirkung ist gesperrt.
 
+Öffne **Charakter** über das Porträt, **F1** oder **I → Charakter & Ausrüstung**. Tippe auf einen der 15 Plätze, um passende Stücke zu sehen. Ziehe ein Symbol aus dem Vorrat auf den Platz oder wähle **Anlegen**. Unter **Details** im Rucksack gelangst du direkt zum Stück.
+
+Zum Waffenwechsel dienen die ersten drei Plätze der unteren Leiste. **Alt + 1/2/3** zieht die vorbereitete Nahkampfwaffe, Fernwaffe oder den Stab. Auf dem Mac nutze **⌥**. Bei freiem Nahkampf- oder Stabplatz bleibt die Übungswaffe spielbar. Für den Fernkampf musst du einen Bogen oder eine Armbrust anlegen. Über **0** kannst du jeden Platz anders belegen.
+
+Rüstungskunde steigt beim Einstecken von Treffern mit mindestens einem Rüstungsteil. Für höhere Güten zählt zusätzlich deine beste Waffenfertigkeit. Schild, Schmuck und Umhang haben eigene Voraussetzungen. Der Server prüft Besitz, Platz und Ränge beim Anlegen und für die Wirkung.
+
 ## Ausrüstung
 
-| Name | Güte | Grundschaden | Schutz | Waffenfertigkeit ab |
-| --- | --- | --- | --- | --- |
-| Streitaxt | Gewöhnlich | 32 | – | Axtkampf 0 |
-| Bartaxt | Ungewöhnlich | 36 | – | Axtkampf 10 |
-| Spalter | Selten | 41 | – | Axtkampf 25 |
-| Donnerbeil | Episch | 47 | – | Axtkampf 45 |
-| Weltenkeil | Legendär | 55 | – | Axtkampf 70 |
-| Armbrust | Gewöhnlich | 31 | – | Armbrustschießen 0 |
-| Stahlarmbrust | Ungewöhnlich | 35 | – | Armbrustschießen 10 |
-| Turmwache | Selten | 40 | – | Armbrustschießen 25 |
-| Schattensporn | Episch | 46 | – | Armbrustschießen 45 |
-| Zorn der Jagd | Legendär | 54 | – | Armbrustschießen 70 |
-| Eschenstab | Gewöhnlich | 23 | – | Magie 0 |
-| Runenstab | Ungewöhnlich | 27 | – | Magie 10 |
-| Sternenast | Selten | 32 | – | Magie 25 |
-| Stab der Gezeiten | Episch | 38 | – | Magie 45 |
-| Erstes Licht | Legendär | 46 | – | Magie 70 |
-| Stahlklinge | Gewöhnlich | 26 | – | Schwertkampf 0 |
-| Wachschwert | Ungewöhnlich | 30 | – | Schwertkampf 10 |
-| Falkenschneide | Selten | 35 | – | Schwertkampf 25 |
-| Mondstahl | Episch | 41 | – | Schwertkampf 45 |
-| Lichtbrecher | Legendär | 49 | – | Schwertkampf 70 |
-| Bogen | Gewöhnlich | 22 | – | Bogenschießen 0 |
-| Eibenbogen | Ungewöhnlich | 26 | – | Bogenschießen 10 |
-| Regenläufer | Selten | 31 | – | Bogenschießen 25 |
-| Sternensehne | Episch | 37 | – | Bogenschießen 45 |
-| Flüstern des Nordens | Legendär | 45 | – | Bogenschießen 70 |
-| Rapier | Gewöhnlich | 17 | – | Fechten 0 |
-| Silberdegen | Ungewöhnlich | 21 | – | Fechten 10 |
-| Dorn von Goldhain | Selten | 26 | – | Fechten 25 |
-| Nebelnadel | Episch | 32 | – | Fechten 45 |
-| Letzter Tanz | Legendär | 40 | – | Fechten 70 |
-| Streitkolben | Gewöhnlich | 31 | – | Keulenkampf 0 |
-| Eisenhammer | Ungewöhnlich | 35 | – | Keulenkampf 10 |
-| Sturmkolben | Selten | 40 | – | Keulenkampf 25 |
-| Basaltstern | Episch | 46 | – | Keulenkampf 45 |
-| Glockenschlag | Legendär | 54 | – | Keulenkampf 70 |
-| Kettenhemd | Gewöhnlich | – | 4 | – |
-| Schuppenpanzer | Ungewöhnlich | – | 6 | – |
-| Frostwacht-Harnisch | Selten | – | 9 | – |
-| Gewand der Asche | Episch | – | 12 | – |
-| Kronenpanzer | Legendär | – | 16 | – |
-| Rundschild | Gewöhnlich | – | 2 | – |
-| Eichenwehr | Ungewöhnlich | – | 3 | – |
-| Flutschild | Selten | – | 4 | – |
-| Spiegelwall | Episch | – | 6 | – |
-| Siegel des Fährbunds | Legendär | – | 8 | – |
+| Name | Platz | Güte | Wirkung | Voraussetzung | Set |
+| --- | --- | --- | --- | --- | --- |
+| Streitaxt | Nahkampf | Gewöhnlich | 32 Grundschaden | Ab Rang 0 | – |
+| Bartaxt | Nahkampf | Ungewöhnlich | 36 Grundschaden | Axtkampf 10 | – |
+| Spalter | Nahkampf | Selten | 41 Grundschaden | Axtkampf 25 | – |
+| Donnerbeil | Nahkampf | Episch | 47 Grundschaden | Axtkampf 45 | – |
+| Weltenkeil | Nahkampf | Legendär | 55 Grundschaden | Axtkampf 70 | – |
+| Armbrust | Fernkampf | Gewöhnlich | 31 Grundschaden | Ab Rang 0 | – |
+| Stahlarmbrust | Fernkampf | Ungewöhnlich | 35 Grundschaden | Armbrustschießen 10 | – |
+| Turmwache | Fernkampf | Selten | 40 Grundschaden | Armbrustschießen 25 | – |
+| Schattensporn | Fernkampf | Episch | 46 Grundschaden | Armbrustschießen 45 | – |
+| Zorn der Jagd | Fernkampf | Legendär | 54 Grundschaden | Armbrustschießen 70 | – |
+| Eschenstab | Zauberstab | Gewöhnlich | 23 Grundschaden | Ab Rang 0 | – |
+| Runenstab | Zauberstab | Ungewöhnlich | 27 Grundschaden | Magie 10 | – |
+| Sternenast | Zauberstab | Selten | 32 Grundschaden | Magie 25 | – |
+| Stab der Gezeiten | Zauberstab | Episch | 38 Grundschaden | Magie 45 | – |
+| Erstes Licht | Zauberstab | Legendär | 46 Grundschaden | Magie 70 | – |
+| Stahlklinge | Nahkampf | Gewöhnlich | 26 Grundschaden | Ab Rang 0 | – |
+| Wachschwert | Nahkampf | Ungewöhnlich | 30 Grundschaden | Schwertkampf 10 | – |
+| Falkenschneide | Nahkampf | Selten | 35 Grundschaden | Schwertkampf 25 | – |
+| Mondstahl | Nahkampf | Episch | 41 Grundschaden | Schwertkampf 45 | – |
+| Lichtbrecher | Nahkampf | Legendär | 49 Grundschaden | Schwertkampf 70 | – |
+| Bogen | Fernkampf | Gewöhnlich | 22 Grundschaden | Ab Rang 0 | – |
+| Eibenbogen | Fernkampf | Ungewöhnlich | 26 Grundschaden | Bogenschießen 10 | – |
+| Regenläufer | Fernkampf | Selten | 31 Grundschaden | Bogenschießen 25 | – |
+| Sternensehne | Fernkampf | Episch | 37 Grundschaden | Bogenschießen 45 | – |
+| Flüstern des Nordens | Fernkampf | Legendär | 45 Grundschaden | Bogenschießen 70 | – |
+| Rapier | Nahkampf | Gewöhnlich | 17 Grundschaden | Ab Rang 0 | – |
+| Silberdegen | Nahkampf | Ungewöhnlich | 21 Grundschaden | Fechten 10 | – |
+| Dorn von Goldhain | Nahkampf | Selten | 26 Grundschaden | Fechten 25 | – |
+| Nebelnadel | Nahkampf | Episch | 32 Grundschaden | Fechten 45 | – |
+| Letzter Tanz | Nahkampf | Legendär | 40 Grundschaden | Fechten 70 | – |
+| Streitkolben | Nahkampf | Gewöhnlich | 31 Grundschaden | Ab Rang 0 | – |
+| Eisenhammer | Nahkampf | Ungewöhnlich | 35 Grundschaden | Keulenkampf 10 | – |
+| Sturmkolben | Nahkampf | Selten | 40 Grundschaden | Keulenkampf 25 | – |
+| Basaltstern | Nahkampf | Episch | 46 Grundschaden | Keulenkampf 45 | – |
+| Glockenschlag | Nahkampf | Legendär | 54 Grundschaden | Keulenkampf 70 | – |
+| Kettenhemd | Oberkörper | Gewöhnlich | +2 Schutz | Ab Rang 0 | Eisenwacht |
+| Schuppenpanzer | Oberkörper | Ungewöhnlich | +3 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Burgwache |
+| Frostwacht-Harnisch | Oberkörper | Selten | +5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Frostwacht |
+| Gewand der Asche | Oberkörper | Episch | +7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Aschenwache |
+| Kronenpanzer | Oberkörper | Legendär | +9 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Kronenwacht |
+| Rundschild | Schild | Gewöhnlich | +2 Schutz | Ab Rang 0 | – |
+| Eichenwehr | Schild | Ungewöhnlich | +3 Schutz | Parieren 10 | – |
+| Flutschild | Schild | Selten | +4 Schutz | Parieren 25 | – |
+| Spiegelwall | Schild | Episch | +6 Schutz | Parieren 45 | – |
+| Siegel des Fährbunds | Schild | Legendär | +8 Schutz | Parieren 70 | – |
+| Eisenkappe | Helm | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Eisenwacht |
+| Helm der Wache | Helm | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Burgwache |
+| Frostwacht-Helm | Helm | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Frostwacht |
+| Aschenvisier | Helm | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Aschenwache |
+| Kronenhelm | Helm | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Kronenwacht |
+| Lederhose | Hose | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Eisenwacht |
+| Schuppenhose | Hose | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Burgwache |
+| Frostwacht-Beinlinge | Hose | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Frostwacht |
+| Aschenbeinschutz | Hose | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Aschenwache |
+| Kronenbeinschutz | Hose | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Kronenwacht |
+| Reisestiefel | Schuhe | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Wanderjäger |
+| Jägerstiefel | Schuhe | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Hainjäger |
+| Stiefel der Klippen | Schuhe | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Klippenjäger |
+| Stiefel des Sturms | Schuhe | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Sturmjäger |
+| Windschritt | Schuhe | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Adlerbund |
+| Lederkoller | Schulter | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Wanderjäger |
+| Jägerschultern | Schulter | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Hainjäger |
+| Klippenplatten | Schulter | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Klippenjäger |
+| Sturmschultern | Schulter | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Sturmjäger |
+| Adlerflügel | Schulter | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Adlerbund |
+| Lederkragen | Halsschutz | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Eisenwacht |
+| Ringkragen | Halsschutz | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Burgwache |
+| Frostwacht-Kragen | Halsschutz | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Frostwacht |
+| Kehlwehr der Asche | Halsschutz | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Aschenwache |
+| Kronenkragen | Halsschutz | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Kronenwacht |
+| Wollumhang | Umhang | Gewöhnlich | +1% Manaregeneration | Ab Rang 0 | Bernsteinlicht |
+| Nebelumhang | Umhang | Ungewöhnlich | +2% Manaregeneration | Magieresistenz 10 | Nebellicht |
+| Gezeitenmantel | Umhang | Selten | +3% Manaregeneration | Magieresistenz 25 | Gezeitenlicht |
+| Mantel der Nacht | Umhang | Episch | +4% Manaregeneration | Magieresistenz 45 | Nachtlicht |
+| Sternenschleier | Umhang | Legendär | +5% Manaregeneration | Magieresistenz 70 | Sternenlicht |
+| Kupferring | Ring | Gewöhnlich | +1% Waffenschaden | Ab Rang 0 | Wanderjäger |
+| Jagdring | Ring | Ungewöhnlich | +2% Waffenschaden | Magieresistenz 10 | Hainjäger |
+| Klippenring | Ring | Selten | +3% Waffenschaden | Magieresistenz 25 | Klippenjäger |
+| Sturmring | Ring | Episch | +4% Waffenschaden | Magieresistenz 45 | Sturmjäger |
+| Falkenauge | Ring | Legendär | +5% Waffenschaden | Magieresistenz 70 | Adlerbund |
+| Bernsteinkette | Kette | Gewöhnlich | +1% direkter Zauberschaden | Ab Rang 0 | Bernsteinlicht |
+| Nebelkette | Kette | Ungewöhnlich | +2% direkter Zauberschaden | Magieresistenz 10 | Nebellicht |
+| Gezeitenkette | Kette | Selten | +3% direkter Zauberschaden | Magieresistenz 25 | Gezeitenlicht |
+| Kette der Nacht | Kette | Episch | +4% direkter Zauberschaden | Magieresistenz 45 | Nachtlicht |
+| Sternenherz | Kette | Legendär | +5% direkter Zauberschaden | Magieresistenz 70 | Sternenlicht |
+| Armschienen | Armschutz | Gewöhnlich | +0,2 Schutz | Ab Rang 0 | Wanderjäger |
+| Jägerschienen | Armschutz | Ungewöhnlich | +0,4 Schutz | Rüstungskunde 10 · Höchste Waffenfertigkeit 10 | Hainjäger |
+| Klippenschienen | Armschutz | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Klippenjäger |
+| Sturmschienen | Armschutz | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Sturmjäger |
+| Adlerklauen | Armschutz | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Adlerbund |
+
+## Setboni
+
+| Set | Gemeinsam tragen | Bonus |
+| --- | --- | --- |
+| Eisenwacht | Eisenkappe, Kettenhemd, Lederkragen, Lederhose | +1 Schutz |
+| Burgwache | Helm der Wache, Schuppenpanzer, Ringkragen, Schuppenhose | +1 Schutz |
+| Frostwacht | Frostwacht-Helm, Frostwacht-Harnisch, Frostwacht-Kragen, Frostwacht-Beinlinge | +1 Schutz |
+| Aschenwache | Aschenvisier, Gewand der Asche, Kehlwehr der Asche, Aschenbeinschutz | +1 Schutz |
+| Kronenwacht | Kronenhelm, Kronenpanzer, Kronenkragen, Kronenbeinschutz | +1 Schutz |
+| Wanderjäger | Lederkoller, Armschienen, Reisestiefel, Kupferring | +2% Waffenschaden |
+| Hainjäger | Jägerschultern, Jägerschienen, Jägerstiefel, Jagdring | +2% Waffenschaden |
+| Klippenjäger | Klippenplatten, Klippenschienen, Stiefel der Klippen, Klippenring | +2% Waffenschaden |
+| Sturmjäger | Sturmschultern, Sturmschienen, Stiefel des Sturms, Sturmring | +2% Waffenschaden |
+| Adlerbund | Adlerflügel, Adlerklauen, Windschritt, Falkenauge | +2% Waffenschaden |
+| Bernsteinlicht | Wollumhang, Bernsteinkette | +2% direkter Zauberschaden |
+| Nebellicht | Nebelumhang, Nebelkette | +2% direkter Zauberschaden |
+| Gezeitenlicht | Gezeitenmantel, Gezeitenkette | +2% direkter Zauberschaden |
+| Nachtlicht | Mantel der Nacht, Kette der Nacht | +2% direkter Zauberschaden |
+| Sternenlicht | Sternenschleier, Sternenherz | +2% direkter Zauberschaden |
+
+Jedes Set braucht genau die genannten Stücke am Körper. Verschiedene Sets können gleichzeitig wirken. Der gesamte Schutz wird auf ganze Punkte gerundet. Ein Schild addiert je 15 Ränge Parieren einen Punkt. Mit legendärer Ausrüstung und Parieren auf Rang 90 erreichst du ohne Zauber und Tränke 30 Schutz.
+
+Der Bonus auf direkten Zauberschaden wirkt in Duellen zur Hälfte. Bei Fernwaffen im PvP wirkt der Waffenschadensbonus zusätzlich auf den Schuss. Nach einer Viertelsekunde im Stand ist dieser Zuschlag höher als beim Laufen. Das Limit von 35 % der maximalen Lebenspunkte pro Waffentreffer gilt weiterhin.
 
 Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.
 
@@ -398,6 +474,42 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Eichenwehr | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
 | 1 | Flutschild | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
 | 1 | Spiegelwall | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Eisenkappe | Schmiedekunst | 0 | 3 × Eisenerz, 1 × Holz |
+| 1 | Helm der Wache | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Frostwacht-Helm | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Aschenvisier | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Lederhose | Schneiderei | 0 | 3 × Sternkraut, 2 × Glutharz |
+| 1 | Schuppenhose | Schneiderei | 10 | 6 × Sternkraut, 2 × Glutharz, 2 × Mondsplitter |
+| 1 | Frostwacht-Beinlinge | Schneiderei | 30 | 8 × Sternkraut, 4 × Glutharz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Aschenbeinschutz | Schneiderei | 60 | 10 × Sternkraut, 6 × Glutharz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Reisestiefel | Schneiderei | 0 | 3 × Sternkraut, 2 × Glutharz |
+| 1 | Jägerstiefel | Schneiderei | 10 | 6 × Sternkraut, 2 × Glutharz, 2 × Mondsplitter |
+| 1 | Stiefel der Klippen | Schneiderei | 30 | 8 × Sternkraut, 4 × Glutharz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Stiefel des Sturms | Schneiderei | 60 | 10 × Sternkraut, 6 × Glutharz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Lederkoller | Schmiedekunst | 0 | 3 × Eisenerz, 1 × Holz |
+| 1 | Jägerschultern | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Klippenplatten | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Sturmschultern | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Lederkragen | Schmiedekunst | 0 | 3 × Eisenerz, 1 × Holz |
+| 1 | Ringkragen | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Frostwacht-Kragen | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Kehlwehr der Asche | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Wollumhang | Schneiderei | 0 | 3 × Sternkraut, 2 × Glutharz |
+| 1 | Nebelumhang | Schneiderei | 10 | 6 × Sternkraut, 2 × Glutharz, 2 × Mondsplitter |
+| 1 | Gezeitenmantel | Schneiderei | 30 | 8 × Sternkraut, 4 × Glutharz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Mantel der Nacht | Schneiderei | 60 | 10 × Sternkraut, 6 × Glutharz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Kupferring | Feinmechanik | 0 | 2 × Eisenerz, 3 × Mondsplitter |
+| 1 | Jagdring | Feinmechanik | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Klippenring | Feinmechanik | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Sturmring | Feinmechanik | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Bernsteinkette | Feinmechanik | 0 | 2 × Eisenerz, 3 × Mondsplitter |
+| 1 | Nebelkette | Feinmechanik | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Gezeitenkette | Feinmechanik | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Kette der Nacht | Feinmechanik | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
+| 1 | Armschienen | Schmiedekunst | 0 | 3 × Eisenerz, 1 × Holz |
+| 1 | Jägerschienen | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
+| 1 | Klippenschienen | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
+| 1 | Sturmschienen | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |
 | 1 | Mondtrank | Alchemie | 0 | 1 × Silbernessel, 1 × Flusstau |
 | 1 | Ausdauertrank | Alchemie | 0 | 1 × Sonnenblatt, 1 × Sternkraut |
 | 1 | Windtrank | Alchemie | 5 | 2 × Glockentau, 1 × Silbernessel |

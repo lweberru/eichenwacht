@@ -1,5 +1,6 @@
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
+import { characterSheet, equipmentAction, showFigure } from './character.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
@@ -57,6 +58,7 @@ import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
 import { depthAt, depths, species } from './depths.js'
 import {
+  weapons,
   attributes,
   groups,
   maxima,
@@ -320,7 +322,24 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const rack = spellRack(send, cast, notice, icon)
   const bar = $('#bar'),
     menu = $('#menu')
-  kitDrag(bar, () => state?.me, send, notice, rack.move)
+  let sheet
+  function selectGear(filter, item) {
+    if (sheet.filter !== filter) sheet.top = 0
+    Object.assign(sheet, { filter, item })
+    const inspect = filter === undefined || item !== undefined
+    signature = ''
+    render()
+    if (inspect && innerWidth <= 690)
+      main.querySelector('.inspect')?.scrollIntoView({ block: 'nearest' })
+  }
+  function putOn(key, place) {
+    if (page !== 'armory') return
+    const action = equipmentAction(state.me, key, place)
+    if (action.error) return notice(action.error, 'bad')
+    sheet.item = key
+    send(action)
+  }
+  kitDrag(bar, () => state?.me, send, notice, rack.move, putOn)
   for (let i = 1; i <= 8; i++)
     bar.insertAdjacentHTML('beforeend', '<button class="action" data-act="' + i + '"></button>')
   for (const [k, v] of Object.entries(menus))
@@ -521,6 +540,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     page = page === k && !(shopID && shopID !== shop) ? '' : k
     panel.hidden = !page
     if (page === 'bag') pack = freshPack()
+    sheet =
+      page === 'armory'
+        ? {
+            filter: '',
+            item: shopID || state.me.equipment?.[weapons[state.me.weapon].group],
+            angle: -0.42,
+            top: 0,
+          }
+        : null
     signature = ''
     selection = undefined
     shop = shopID || ''
@@ -564,6 +592,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.inspect) return open('armory', b.dataset.inspect)
+    if (page === 'armory') {
+      const { place, kit, turn, put, remove } = b.dataset
+      if (place)
+        return selectGear(
+          sheet.filter === place ? '' : place,
+          place === 'outfit' ? 'outfit.' + state.me.outfit : state.me.equipment?.[place],
+        )
+      if (kit) return selectGear(sheet.filter, kit)
+      if (turn) {
+        sheet.angle += (Number(turn) * Math.PI) / 4
+        return showFigure(main, state.me, sheet)
+      }
+      if (put) return putOn(put, gear[put]?.place || 'outfit')
+      if (remove) return send({ op: 'unequip', item: remove, place: gear[remove].place })
+    }
     if (page === 'venue' && b.dataset.route) {
       selection = b.dataset.route
       const onMap = b.classList.contains('station-mark')
@@ -673,6 +717,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.scrollTop = 0
       return send({ op, stage: +b.dataset.step, choice: +item })
     }
+    if (op === 'weapon' && item === 'magic') return send({ op, item, group: 'magic' })
     if (op === 'look') return send({ op, ...readLook(main) })
     if (op === 'team') return send({ op, action: b.dataset.action, id: item })
     if (op === 'skill' && item === 'firemaking') return open('settings')
@@ -786,6 +831,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send({ op, item })
   })
   main.onchange = (e) => {
+    if (e.target.id === 'kit-filter') return selectGear(e.target.value)
     if (e.target.id === 'pack-sort') {
       pack.sort = e.target.value
       return refreshPack(true)
@@ -933,6 +979,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html = '<button data-go="guilds">Gildenverzeichnis · F3</button>' + leaderboard(board, p)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
+    if (page === 'armory') html = characterSheet(p, state.now, sheet)
     if (page === 'quests')
       html =
         (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + '<h3>Nebenaufträge</h3>') +
@@ -1130,7 +1177,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (tab === 'shop')
         for (const [k, n] of Object.entries(price))
           if (!specialty.includes(k))
-            html += row(k, names[k], button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)))
+            html += row(
+              k,
+              names[k] + (gear[k] ? '<small>' + properties(gear[k]) + '</small>' : ''),
+              button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)),
+            )
       if (tab === 'sell')
         for (const [k, n] of Object.entries(p.bag))
           if (k !== 'gold' && Object.hasOwn(price, k))
@@ -1293,7 +1344,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         (document.body.classList.contains('touch') && !p.trip
           ? '<button data-stick-position>Steuerkreis verschieben</button> '
           : '') +
-        '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
+        '<button data-go="armory">Charakter & Ausrüstung</button><button data-go="wardrobe">Aussehen & Kleidung</button>' +
         '<button data-gm-open>Figuren bearbeiten · /admin</button>' +
         reputation(p) +
         restPanel(state, button) +
@@ -1341,8 +1392,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<button data-go="actions">Alle Aktionen</button>' +
           '<p>Tippe auf eine Figur oder ihren Namen, um sie ins Team einzuladen. Über Team findest du auch Personen in der Nähe. Einladungen beantwortest du direkt im Spiel.</p>' +
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Pro Wisch gilt eine Richtung. Zwei Finger auf der freien Fläche zoomen ausschließlich. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
-          '<p>Tippe auf ein Objekt in Reichweite oder auf die große Taste unten rechts. Für Holz und Erz wiederholt tippen. Unter Aktionen findest du Fackel, Reittier, Heiltrank und weitere Befehle unabhängig von deiner Leiste. Über Schnelltasten belegst du die acht Felder neu.</p>' +
+          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Auch diagonal oder mit Richtungswechsel in einer Bewegung. Zwei Finger auf der freien Fläche zoomen ausschließlich. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
+          '<p>Tippe auf ein Objekt in Reichweite oder auf die große Taste unten rechts. Für Holz und Erz wiederholt tippen. Unter Aktionen findest du Fackel, Reittier, Heiltrank und weitere Befehle unabhängig von deiner Leiste. Tippe auf dein Porträt, um deine Ausrüstung zu wechseln. Die ersten drei Plätze unten ziehen die vorbereiteten Waffen. Über Schnelltasten belegst du die acht Felder neu.</p>' +
           '<p>Halte ein Ziel zum Anvisieren gedrückt. „Ziel“ wechselt den Gegner, „Stopp“ löst das Ziel und hält dich an. Im Zauberbuch wählst du einen Spruch oder „Gelände“. Das × bricht die Auswahl ab.</p>' +
           (state.rules.pvp
             ? '<p>Für Angriff und Diebstahl wählst du eine fremde Figur außerhalb der Schutzzone und dann „PvP“.</p>'
@@ -1355,6 +1406,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
           ['Rechts ziehen', 'Kamera drehen und neigen'],
           ['9 / F2', 'Team und Rangliste'],
+          ['F1 / Porträt', 'Charakter und Ausrüstung · Waffen über die Leiste ziehen'],
           ['O', 'Rasten, Kamera und Sprachausgabe'],
           ['F4', 'Augenhöhe oder Außenansicht'],
           ['Mausrad', 'Kamera zoomen'],
@@ -1433,6 +1485,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.querySelectorAll('details').forEach((d, i) => (d.open = !!expanded[i]))
     }
     reading.commit()
+    if (page === 'armory') {
+      showFigure(main, p, sheet)
+      const grid = main.querySelector('.stock-grid')
+      grid.scrollTop = sheet.top
+      grid.onscroll = () => {
+        if (sheet && grid.isConnected) sheet.top = grid.scrollTop
+      }
+    }
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
       camera.controls($('#view-controls'))
@@ -1574,7 +1634,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     setText(karma, '⚖ ' + karmaText(p.karma))
     karma.classList.toggle('outlaw', p.karma < 0)
     karma.setAttribute('aria-label', 'Karma ' + p.karma)
-    $('#profile').title = [p.name, p.honor, 'Figur & Einstellungen'].filter(Boolean).join(' · ')
+    $('#profile').title = [p.name, p.honor, 'Charakter & Ausrüstung · F1'].filter(Boolean).join(' · ')
     const total =
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
     setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))

@@ -114,7 +114,7 @@ function contents(data, page) {
     return (
       button('Ausrüstungspaket ergänzen', '/paket') +
       button('Waffen reparieren', '/reparieren') +
-      '<p>Das Paket ergänzt dauerhaft legendäre Waffen, Rüstung und Schild sowie je 50 Pfeile, Verbände und Zutaten. Setze einen Bestand auf 0, um ihn zu entfernen.</p>' +
+      '<p>Das Paket ergänzt dauerhaft legendäre Waffen, alle Rüstungsteile, Schmuck und Schild sowie je 50 Pfeile, Verbände und Zutaten. Setze einen Bestand auf 0, um ihn zu entfernen.</p>' +
       Object.entries(names)
         .sort(
           ([a], [b]) =>
