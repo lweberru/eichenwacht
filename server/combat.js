@@ -42,6 +42,9 @@ export function versusPlayer(damage, delay, spell = false, lock = delay, techniq
   }
   return Math.min(58, (rate * lock * multiplier) / 1000)
 }
+// Direct magic keeps full potency up close. Taper gently between 5 and 11 m.
+export const duelRange = (p, target) => 1 - 0.09 * Math.min(1, Math.max(0, (dist(p, target) - 5) / 6))
+
 // Free shots only carry a direction. The server owns reach, the impact and damage.
 export function freePoint(p, heading, range) {
   const a = Number.isFinite(heading) ? Math.atan2(Math.sin(heading), Math.cos(heading)) : p.a || 0
@@ -153,7 +156,12 @@ export function weaponAttack(g, s, msg, pay) {
   // A fast weapon may cancel the follow-through after contact. Never truncate the wind-up.
   s.next =
     now +
-    (t ? Math.max(Math.round(ms * 0.76), Math.min(ms, Math.round(delay * t.factor * 0.88))) : delay)
+    (t
+      ? Math.max(
+          Math.round(ms * 0.76),
+          Math.min(ms, Math.round(delay * (t.lockFactor ?? t.factor) * 0.88)),
+        )
+      : delay)
   const motion = { weapon: mode, slot: i ?? -1, ms }
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
   if (bow && target?.name) p.aimUntil = now + (s.next - now) * 0.8
@@ -170,7 +178,10 @@ export function weaponAttack(g, s, msg, pay) {
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
     const factor = (t?.factor || 1) * (crit ? 1.5 : 1)
-    if (!m.name) return { m, d: Math.round(damage * factor) }
+    if (!m.name) {
+      const first = Math.round(damage * factor)
+      return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first }
+    }
     const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
     // A quarter second of steady footing earns the full shot. Keep moving
     // and shooting possible, but make an endless running duel less effective.
@@ -181,7 +192,8 @@ export function weaponAttack(g, s, msg, pay) {
         ? 1.11 + 0.07 * (rank(p, mode) / 100) ** 4
         : 0.89 + 0.0007 * rank(p, mode)
     const spread = 0.82 + 0.36 * g.attackRoll()
-    const d = Math.min(maxima(m).hp * 0.35, base * aim * spread)
+    const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
+    const d = Math.min(maxima(m).hp * 0.35, base * power * spread)
     return { m, d }
   })
   const value = (m, d) => (m.name ? g.duelDamage(m, d, magic) : d + (m.weak > g.now ? m.extra : 0))

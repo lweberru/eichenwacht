@@ -209,6 +209,8 @@ out.push(
   '',
   'Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',
   '',
+  'Kurzmeldungen und Ankündigungen erscheinen am Chat. Auch eingeklappt zeigt er neue Hinweise an. Im Reiter **System** kannst du Servermeldungen nachlesen.',
+  '',
   'Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. Mit der großen Aktionstaste erhältst du Glutharz am Baum, Mondsplitter an einer Eisenader und Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
   '',
 )
@@ -234,6 +236,10 @@ table(
 )
 out.push(
   'Im PvP zählt bei Waffen die gesamte Angriffsdauer. Offensive Spezialangriffe erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Mit Bogen und Armbrust gegen Spieler triffst du härter, wenn du vor dem Schuss eine Viertelsekunde stillstehst. Beim Schießen bewegst du dich kurz langsamer.',
+  '',
+  'Direkte Buchzauber profitieren gegen Monster von Magie, Magiekunde und der Qualität des Stabs. Flächentreffer aus dem Buch treffen weitere Monster mit 75 % des Schadens. Das gilt auch für Supernova. Bei Eisblüte sind es 50 %. Felder behalten ihren Schaden pro Impuls.',
+  '',
+  'Im PvP verursacht jeder direkte Zauber höchstens 35 % des maximalen Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei einem gültigen Spielertreffer die Hälfte der Manakosten oberhalb von 5 Mana zurück, aufgerundet. Nach einem Spielertreffer ist für 8 Sekunden die eigene Sofortheilung auf 21 plus 12 % des maximalen Lebens begrenzt. Wer in diesem Zeitraum **Heilung** auf sich wirkt, löst 9 statt 4 Sekunden Abklingzeit aus.',
   '',
   'Grundreichweiten bei freier Sicht · Zauberstab ' +
     weapons.magic.range +

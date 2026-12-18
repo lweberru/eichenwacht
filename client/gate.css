@@ -701,30 +701,6 @@ main input[type='range'] {
   font-size: 13px;
   color: #ffdea3;
 }
-#herald:not([hidden]) {
-  width: 100%;
-  text-align: center;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #191b21ed 12%,
-    #231e22fa 50%,
-    #191b21ed 88%,
-    transparent
-  );
-  border-block: 1px solid;
-  border-image: linear-gradient(90deg, transparent, #ffcb81, transparent) 1;
-  padding: 12px 9px;
-  text-shadow: 0 1px 3px #000;
-}
-#herald strong {
-  display: block;
-  font:
-    bold 20px Title,
-    serif;
-  margin-bottom: 4px;
-  color: #ffda8b;
-}
 .tag.raider {
   border-color: #ea925c;
   background: #391d18f2;

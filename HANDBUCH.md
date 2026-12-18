@@ -183,6 +183,8 @@ Auf dem Bildschirm liegt der große Standardangriff unten rechts. Im Viertelkrei
 
 Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 
+Kurzmeldungen und Ankündigungen erscheinen am Chat. Auch eingeklappt zeigt er neue Hinweise an. Im Reiter **System** kannst du Servermeldungen nachlesen.
+
 Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. Mit der großen Aktionstaste erhältst du Glutharz am Baum, Mondsplitter an einer Eisenader und Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
 
 ## Spezialangriffe
@@ -207,14 +209,18 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 | Armbrustschießen | 1 | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
 | Armbrustschießen | 2 | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
 | Armbrustschießen | 3 | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
-| Magie | 1 | Sternlanze | 0 | 355 % | 11 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
-| Magie | 2 | Eisblüte | 10 | 235 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 21 m · Radius 4.8 m · bis 6 Ziele |
-| Magie | 3 | Supernova | 25 | 270 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 6,5 m · Rundum · bis 8 Ziele |
+| Magie | 1 | Sternlanze | 0 | 300 % | 16 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
+| Magie | 2 | Eisblüte | 10 | 160 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern · 21 m · Radius 4.8 m · bis 6 Ziele |
+| Magie | 3 | Supernova | 25 | 220 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern · 6,5 m · Rundum · bis 8 Ziele |
 | Ringen | 1 | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
 | Ringen | 2 | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
 | Ringen | 3 | Donnerfaust | 25 | 300 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
 
 Im PvP zählt bei Waffen die gesamte Angriffsdauer. Offensive Spezialangriffe erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Mit Bogen und Armbrust gegen Spieler triffst du härter, wenn du vor dem Schuss eine Viertelsekunde stillstehst. Beim Schießen bewegst du dich kurz langsamer.
+
+Direkte Buchzauber profitieren gegen Monster von Magie, Magiekunde und der Qualität des Stabs. Flächentreffer aus dem Buch treffen weitere Monster mit 75 % des Schadens. Das gilt auch für Supernova. Bei Eisblüte sind es 50 %. Felder behalten ihren Schaden pro Impuls.
+
+Im PvP verursacht jeder direkte Zauber höchstens 35 % des maximalen Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei einem gültigen Spielertreffer die Hälfte der Manakosten oberhalb von 5 Mana zurück, aufgerundet. Nach einem Spielertreffer ist für 8 Sekunden die eigene Sofortheilung auf 21 plus 12 % des maximalen Lebens begrenzt. Wer in diesem Zeitraum **Heilung** auf sich wirkt, löst 9 statt 4 Sekunden Abklingzeit aus.
 
 Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.
 
@@ -226,7 +232,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| – | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
+| – | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
 | – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein befreundetes Ziel um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Je nach Geistkunde 20–38 s lang 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
@@ -236,19 +242,19 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Flusstau, 1 × Glockentau | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
 | G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Heilt im Umkreis von 7 m bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
 | – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
-| R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | Reichweite 16 m · 45 Schaden. |
+| R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | Reichweite 16 m · 45 Schaden. |
 | – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Sternkraut, 1 × Salzrose | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
 | – | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Silbernessel, 1 × Sternkraut | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
-| X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | Reichweite 17 m · 33 Schaden und halber Schaden an Monstern in 3,5 m. |
+| X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
 | – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutharz, 1 × Blutwurz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Erlischt nach 10 s. |
 | – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
 | – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Frostlilie, 1 × Flusstau | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
 | – | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostlilie, 1 × Glockentau | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |
-| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | Reichweite 20 m · 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
-| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 1 × Frostlilie, 1 × Flusstau | Reichweite 20 m · 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
+| N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 28 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | Reichweite 20 m · 53 Schaden. Springt mit 75 % Schaden auf bis zu drei weitere Monster über. |
+| U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 30 | 16 s | 1 × Frostlilie, 1 × Flusstau | Reichweite 20 m · 46 Schaden und 75 % davon an weiteren Monstern in 5 m. Verlangsamt 6 Sekunden. |
 | – | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Mondsplitter | Reichweite 21 m · 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. |
-| P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 1 × Mondsplitter | Reichweite 21 m · 86 Schaden und halber Schaden an Monstern in 5 m. |
+| P | Sternenfall | 65 | Rolle · Kronenwächter | 42 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 1 × Mondsplitter | Reichweite 21 m · 86 Schaden und 75 % davon an weiteren Monstern in 5 m. |
 
 ## Kräuter
 

@@ -20,6 +20,7 @@ export function fall(game, p, killer) {
   delete p.exposed
   delete p.fire
   delete p.lifeflow
+  delete p.duelUntil
   const by = killer?.name || label[killer?.type] || 'die Wildnis'
   if (killer?.name) {
     if (killer !== p && p.karma > 0)

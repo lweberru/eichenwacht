@@ -490,7 +490,6 @@ kbd,
   left: 25px;
   width: 315px;
   border-radius: 7px;
-  overflow: hidden;
   background: linear-gradient(90deg, #0e181fd9, #0d141cad);
   box-shadow: 0 3px 9px #070d162e;
   font-size: 13px;
@@ -502,6 +501,7 @@ kbd,
   align-items: center;
 }
 #channels {
+  border-radius: 6px 6px 0 0;
   background: #0b141a6b;
   border-bottom: 1px solid #e6bd7433;
   height: 32px;
@@ -604,7 +604,6 @@ kbd,
 }
 #tip,
 #use button,
-#notices div,
 .tag {
   background: #101820e8;
   border: 1px solid #a28a5c9e;
@@ -626,11 +625,43 @@ kbd,
   line-height: 1.5;
   z-index: 4;
 }
-#notices {
-  text-align: center;
-  display: grid;
-  gap: 4px;
-  justify-items: center;
+/* Absolute positioning keeps the input, channel tabs and stick stationary. */
+#bulletins {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: -1px;
+  width: calc(100% + 2px);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+#notices div,
+#herald:not([hidden]) {
+  padding: 6px 10px;
+  border-radius: 3px 6px 6px 3px;
+  border-left: 3px solid currentColor;
+  background: linear-gradient(100deg, #101b20f7, #10191ee0);
+  box-shadow: 0 2px 6px #0004;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+#notices div + div,
+#herald:not([hidden]) + #notices:not(:empty) {
+  margin-top: 4px;
+}
+#herald:not([hidden]) {
+  border-color: #e7b961;
+  background: linear-gradient(100deg, #35261af7, #191b1ff0);
+  -webkit-line-clamp: 4;
+}
+#herald strong {
+  display: block;
+  color: #ffda8b;
+}
+#herald:not([hidden]) + #notices div:not(:last-child) {
+  display: none;
 }
 #labels > * {
   position: absolute;

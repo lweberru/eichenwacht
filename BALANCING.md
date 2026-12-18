@@ -1,5 +1,7 @@
 # Wie lange dauern Kämpfe in Eichenwacht?
 
+Die [Magiekämpfe mit Bewegung](docs/Magiekaempfe.md) und die [Einzelwerte für Buch und Stab](docs/Zaubervergleich-0.32.0.md) zeigen den Stand ab 0.32.0.
+
 **Vergleich von 0.29.0 und 0.30.0 · Stand 18. Dezember 2026**
 
 [Alle 171 Begegnungen im Vergleich](docs/Kampfvergleich.md) · [Einzelwerte 0.29.0](docs/Kampfergebnisse-0.29.0.md) · [Einzelwerte 0.30.0](docs/Kampfergebnisse.md) · [Grundwerte und Heilung](HANDBUCH.md#wirkung-der-grundwerte)

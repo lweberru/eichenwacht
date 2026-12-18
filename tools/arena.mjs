@@ -63,7 +63,7 @@ function player(g, spec, seat, point, seed, pots) {
     p.bag = { potion: pots, mana: pots ? 1 : 0, arrow: 20 }
     for (const slot of [weapon, 'armor', 'shield']) p.bag[slots[slot][tier]] = 1
     p.book = Object.keys(spells).filter((k) => spells[k].level <= rank)
-    for (const k of p.book) for (const item in spells[k].cost) p.bag[item] = 20
+    for (const k of p.book) for (const item in spells[k].cost) p.bag[item] = spec.reagents ?? 20
   }
   Object.assign(p, point, maxima(p))
   const s = g.login(key, () => {})
@@ -72,7 +72,7 @@ function player(g, spec, seat, point, seed, pots) {
   return { s, p, role, random, next: 150 + tick * Math.floor(random() * 6), dodge: new Map() }
 }
 
-function move(g, bot, enemy, avoidance, retreat) {
+function move(g, bot, enemy, avoidance, retreat, phase, center) {
   const { s, p, random, dodge } = bot
   let wait = false
   for (const z of g.hazards.zones) {
@@ -96,6 +96,13 @@ function move(g, bot, enemy, avoidance, retreat) {
     return g.handle(s, { op: 'move', dx: bot.direction, dz: 0, run: p.sp > 25 })
   }
   const stop = p.weapon === 'blade' ? 1.8 : bot.role === 'healer' ? 7 : 10
+  // Alternate a short sidestep and a firing pause. Stay on the clearing,
+  // keep pursuing distant targets and give hazard avoidance priority.
+  if (phase !== undefined && p.weapon !== 'blade' && dist(p, enemy) <= stop + 4) {
+    const direction = phase < 1200 ? 1 : phase >= 2400 && phase < 3600 ? -1 : 0
+    const dz = Math.abs(p.z - center + direction) > 7 ? Math.sign(center - p.z) : direction
+    return g.handle(s, { op: 'move', dx: 0, dz })
+  }
   const close = dist(p, enemy) > stop + 0.2
   g.handle(s, {
     op: 'move',
@@ -152,10 +159,12 @@ function action(g, bot, enemy, team, options) {
     if (role === 'magic') {
       const spell =
         (p.hp < max.hp * 0.65 && cast('heal')) ||
-        (p.hp < max.hp * 0.85 && cast('drain', enemy)) ||
-        (enemy.elite && cast('meteor', enemy)) ||
-        cast('bolt', enemy) ||
-        cast('fire', enemy)
+        (!bot.staffOnly &&
+          ((p.hp < max.hp * 0.85 && cast('drain', enemy)) ||
+            (options.field && cast('firewall', enemy)) ||
+            ((enemy.elite || options.finisher) && cast('meteor', enemy)) ||
+            cast('bolt', enemy) ||
+            cast('fire', enemy)))
       if (spell) return spell
     }
   }
@@ -218,6 +227,7 @@ function simulate(options, seed, mirror) {
       pots,
     ),
   )
+  for (const [i, bot] of bots.entries()) bot.staffOnly = lineup[i].staffOnly
   const team = bots.map((b) => b.p)
   if (options.basicOpponent) bots[mirror ? 0 : 1].basic = true
   if (mob) {
@@ -233,11 +243,18 @@ function simulate(options, seed, mirror) {
 
   const started = g.now,
     actions = {}
+  const tracked = (mob ? [...team, mob] : mirror ? [...team].reverse() : team).map((p) => ({
+    p,
+    x: p.x,
+    z: p.z,
+    path: 0,
+  }))
   const result = (outcome) => ({
     outcome,
     seconds: (g.now - started) / 1000,
     alive: team.filter((p) => !p.death).length,
     hp: (mirror && !mob ? [...team].reverse() : team).map((p) => Math.ceil(p.hp)),
+    ...(options.mobile && { paths: tracked.map((q) => q.path) }),
     enemyHP: mob ? Math.max(0, mob.hp) : undefined,
     enemyMax: mob?.max,
     enemy: mob?.title,
@@ -245,10 +262,25 @@ function simulate(options, seed, mirror) {
   })
   for (let elapsed = 0; elapsed <= seconds * 1000; elapsed += tick) {
     if (elapsed) g.tick(tick / 1000, started + elapsed)
+    if (options.mobile)
+      for (const q of tracked) {
+        q.path += dist(q, q.p)
+        q.x = q.p.x
+        q.z = q.p.z
+      }
     for (const [i, bot] of bots.entries()) {
       const enemy = mob || team[1 - i]
       if (enemy.hp <= 0 || bot.p.death) continue
-      if (elapsed % 150 === 0) move(g, bot, enemy, avoidance, options.retreat)
+      if (elapsed % 150 === 0)
+        move(
+          g,
+          bot,
+          enemy,
+          avoidance,
+          options.retreat,
+          options.mobile ? (elapsed + 2400 * i) % 4800 : undefined,
+          origin.z,
+        )
       if (elapsed < bot.next || g.now < bot.s.next) continue
       const msg = action(g, bot, enemy, team, options)
       if (!msg) continue

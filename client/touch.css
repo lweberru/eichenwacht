@@ -188,9 +188,6 @@ html {
   .touch #menu {
     grid-template-columns: repeat(2, 1fr);
   }
-  .touch #notices {
-    max-width: 360px;
-  }
 }
 @media (max-width: 740px), (max-height: 620px) {
   .touch {

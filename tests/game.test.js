@@ -106,7 +106,7 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(b.p.bag.gold, 37)
   assert.equal(a.p.bounty, 10)
   a.p.weapon = 'magic'
-  for (let i = 0; i < 6; i++) act(a, 2, b.p.id)
+  for (let i = 0; i < 8 && !b.p.death; i++) act(a, 2, b.p.id)
   assert.equal(a.p.bounty, 40)
   assert.ok(b.p.death)
   op(b, { op: 'revive', id: b.p.death.id, choice: 'drop' })
@@ -117,9 +117,9 @@ test('PvP, stealing, bounty, full loot and resurrection', () => {
   assert.equal(a.p.bag.gold, 80)
   assert.equal(g.db.loot.length, 0)
   b.p.z = SAFE + 1
-  b.p.bag.resin = 6
+  b.p.bag.resin = 8
   b.p.weapon = 'magic'
-  for (let i = 0; i < 6; i++) act(b, 2, a.p.id)
+  for (let i = 0; i < 8 && !a.p.death; i++) act(b, 2, a.p.id)
   assert.equal(b.p.bag.gold, 40)
   assert.equal(a.p.bounty, 0)
 })
@@ -373,7 +373,11 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     cast()
     assert.equal(p.mp, 100 - s.mana, key)
     assert.deepEqual(p.bag, {})
-    if (s.power) assert.equal(m.hp, m.max - s.power - Math.floor(s.level / 5))
+    if (s.power)
+      assert.equal(
+        m.hp,
+        m.max - s.power - Math.floor(s.level / 5) - Math.round((s.level / 2) * s.scaling),
+      )
     if (key === 'ice') assert.ok(m.slow > g.now)
     if (key === 'ward') assert.equal(g.damage(p, 10), 2)
     if (key === 'spring') assert.ok(b.p.hp > 30)

@@ -59,11 +59,22 @@ export function healingPower(caster, key, patient = caster) {
 export const drainLimit = (p) => 17 + Math.round((maxima(p).hp - 100) * 0.068)
 export const spellBonus = (p) => Math.floor((p.stats.int - 25) / 6 + 8 * growth(p.stats.int))
 const magicPower = (p, now) => spellBonus(p) + (p.insight > now ? potionPower(p, 'insight') : 0)
-export const spellDamage = (p, spell, now) =>
-  spell.power +
-  magicPower(p, now) +
-  Math.floor(rank(p, 'magic') / 5) +
-  Math.floor(rank(p, 'evaluate') / 10)
+// A landed direct spell returns half its mana premium over a basic staff hit.
+// Charge the full cast first so misses and lost targets never grant a refund.
+export const duelRefund = (spell) => Math.round((spell.mana - 5) / 2)
+export const duelHealLimit = (p) => Math.round(21 + 0.12 * maxima(p).hp)
+
+export function spellDamage(p, spell, now, tier = 0, duel = false) {
+  const magic = rank(p, 'magic')
+  const knowledge = rank(p, 'evaluate')
+  const bonus = magicPower(p, now) + Math.floor(magic / 5) + Math.floor(knowledge / 10)
+  if (duel) {
+    // At full aptitude the unbuffed bonus reaches 50 and a legendary staff adds 12.
+    const [low, high] = spell.duel
+    return Math.round(low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5)
+  }
+  return spell.power + bonus + Math.round((0.5 * magic + 0.1 * knowledge + 6 * tier) * spell.scaling)
+}
 
 export function fieldDamage(p, field, now) {
   // Spread the extra damage over the field's lifetime. A trap fires once.

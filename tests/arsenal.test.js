@@ -161,9 +161,12 @@ test('Spherical attacks exclude players and protected bosses, respect the 6.5 m 
   g.create('guest', 'Nero')
   const q = g.login('guest', () => {}).p
   Object.assign(q, { x: p.x + 1, z: p.z })
-  const d = Math.round(armament(p).damage * 2.7)
+  const d = Math.round(armament(p).damage * 2.2)
   hit(front, 2)
-  assert.deepEqual([front.hp, back.hp, outside.hp, boss.hp, q.hp], [1000 - d, 1000 - d, 1000, 1000, 100])
+  assert.deepEqual(
+    [front.hp, back.hp, outside.hp, boss.hp, q.hp],
+    [1000 - d, 1000 - Math.floor(d * 0.75), 1000, 1000, 100],
+  )
   assert.equal(p.bag.herb, 1)
   assert.equal(p.mp, 80)
 })
@@ -226,7 +229,7 @@ test('Blades keep their wear across switches and reloads. A smith at a stall cha
   saved.command('mend', { item: 'sword' })
   assert.equal(q.bag.gold, 4)
 })
-test('All specials beat basic attack damage per second even with legendary weapons at maximum speed', () => {
+test('Specials outperform basic DPS at maximum speed in their intended single or area role', () => {
   for (const [mode, moves] of Object.entries(techniques)) {
     const { p, g, s, spawn, hit } = encounter(mode)
     for (const k in catalog) p.skills[k] = 100
@@ -236,10 +239,14 @@ test('All specials beat basic attack damage per second even with legendary weapo
     const base = armament(p)
     for (const [slot, t] of moves.entries()) {
       const m = spawn(0, 1, { hp: 5000, max: 5000 })
+      // A staff burst trades single-target damage for splash and control.
+      const other = t.splash ? spawn(0.5, 1, { hp: 5000, max: 5000 }) : null
       const launch = hit(m, slot)
       const spent = s.next - launch
+      const splash = other ? 5000 - other.hp : 0
+      if (other) assert.equal(splash, Math.floor((5000 - m.hp) * t.splash))
       assert.ok(t.ms >= 1000 && spent >= contact({ slot, ms: t.ms, weapon: mode }), t.name)
-      assert.ok((5000 - m.hp) / spent > base.damage / base.delay, t.name)
+      assert.ok((5000 - m.hp + splash) / spent > base.damage / base.delay, t.name)
     }
   }
 })

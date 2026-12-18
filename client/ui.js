@@ -247,8 +247,11 @@ export function notice(text, tone = 'gold') {
     c = $('#notices')
   e.textContent = text
   e.className = tone
+  // A repeated warning refreshes its lifetime without displacing another message.
+  for (const other of [...c.children])
+    if (other.className === tone && other.textContent === text) other.remove()
   c.append(e)
-  if (c.children.length > 3) c.firstChild.remove()
+  if (c.children.length > 2) c.firstChild.remove()
   setTimeout(() => e.remove(), 2550)
 }
 export function setText(el, t) {

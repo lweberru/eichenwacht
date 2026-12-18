@@ -193,17 +193,17 @@ test('Direct spells, drain and field pulses use intelligence and active elixir w
   const m = { x: 0, z: -32, id: 'wolf', type: 'wolf', max: 1000, hp: 1000, base: { x: 0, z: -32 } }
   g.mobs = [m]
   act({ op: 'cast', spell: 'fire', id: m.id })
-  assert.equal(m.hp, 924)
+  assert.equal(m.hp, 879)
   p.insight = g.now + 90000
   act({ op: 'cast', spell: 'drain', id: m.id })
-  assert.equal(m.hp, 822)
+  assert.equal(m.hp, 741)
   assert.equal(p.hp, 64)
   act({ op: 'cast', spell: 'firewall', point: { x: m.x, z: m.z } })
-  assert.equal(m.hp, 806)
+  assert.equal(m.hp, 725)
   assert.match(spellText(p, 'firewall', spells.firewall, g.now), /16 Schaden/)
   g.now += 1000
   g.fields.tick()
-  assert.equal(m.hp, 790)
+  assert.equal(m.hp, 709)
 })
 
 test('Progressive health changes the lethal hit, while early mistakes still cost 30 points', () => {
@@ -507,4 +507,153 @@ test('Visible characters carry independent ward and team shield timers until eac
   assert.equal(remote().ward, start + 38000)
   g.now = start + 38000
   assert.equal(remote().ward, undefined)
+})
+
+test('Staff quality boosts direct spells and areas favour the spell book without speeding up staff attacks', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  Object.assign(p, { x: 138, z: -306 })
+  const pack = Array.from({ length: 4 }, (_, i) => ({
+    id: 'mob' + i,
+    type: 'wolf',
+    hp: 10000,
+    max: 10000,
+    x: 142,
+    z: -307 + i,
+  }))
+  g.mobs = pack
+  p.bag.wand4 = 1
+  assert.match(spellText(p, 'fire', spells.fire, g.now), /139 Schaden/)
+  p.bag.wand = 1
+  p.equipment = { magic: 'wand' }
+  assert.match(spellText(p, 'fire', spells.fire, g.now), /121 Schaden/)
+  p.equipment.magic = 'wand4'
+  for (const [key, mana, first, total, lock] of [
+    [0, 16, 312, 312, 1320],
+    [1, 14, 166, 415, 1094],
+    [2, 20, 229, 742, 1254],
+    ['fire', 9, 139, 139, 600],
+    ['bolt', 18, 263, 263, 1100],
+    ['chain', 28, 229, 742, 1100],
+    ['blizzard', 30, 201, 651, 1100],
+    ['meteor', 42, 346, 1123, 1100],
+  ]) {
+    g.now += 30000
+    const start = g.now
+    const target = pack[0]
+    for (const m of pack) m.hp = m.max
+    p.mp = 250
+    g.handle(s, {
+      id: target.id,
+      ...(typeof key === 'number' ? { op: 'act', key: 1, special: key } : { op: 'cast', spell: key }),
+    })
+    assert.equal(p.mp, 250 - mana, String(key))
+    assert.equal(s.next - start, lock, String(key))
+    finishFlights(g)
+    assert.equal(target.max - target.hp, first, String(key))
+    assert.equal(
+      pack.reduce((sum, m) => sum + m.max - m.hp, 0),
+      total,
+      String(key),
+    )
+  }
+})
+
+test('Only a confirmed PvP impact restores mana, with separate damage for nearby creatures and a per-target cap', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  Object.assign(p, { x: 138, z: -306 })
+  p.bag.wand4 = 1
+  const victim = g.create('guest', 'Greta')
+  g.login('guest', () => {})
+  Object.assign(victim, { x: 142, z: -306 })
+  const wolf = { id: 'wolf', type: 'wolf', x: 142, z: -305, hp: 1000, max: 1000 }
+  g.mobs = [wolf]
+  const cast = () => {
+    g.now += 30000
+    p.mp = 250
+    g.handle(s, { op: 'cast', spell: 'meteor', id: victim.id })
+    assert.equal(p.mp, 208)
+  }
+  cast()
+  victim.z = 0
+  finishFlights(g)
+  assert.equal(p.mp, 208)
+  assert.equal(victim.hp, 100)
+  assert.equal(wolf.hp, 1000)
+  victim.z = -306
+  cast()
+  assert.equal(victim.hp, 100)
+  finishFlights(g)
+  assert.equal(victim.hp, 65)
+  assert.equal(p.mp, 227)
+  assert.equal(wolf.hp, 741)
+  g.attackRoll = () => 0.999
+  cast()
+  finishFlights(g)
+  assert.equal(p.mp, 208)
+  assert.equal(victim.hp, 65)
+  assert.equal(wolf.hp, 741)
+})
+
+test('Only a recent PvP wound limits instant self healing. Healing a teammate and PvE stay unchanged', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const q = g.create('rival', 'Gerrit')
+  g.login('rival', () => {})
+  Object.assign(q, { x: 141, z: -306 })
+  Object.assign(p, { x: 138, z: -306 })
+  const ally = g.create('friend', 'Karla')
+  g.login('friend', () => {})
+  Object.assign(ally, { x: 140, z: -306, stats: stats(100) })
+  p.team = ally.team = 'test'
+  const cast = (target, amount, delay) => {
+    target.hp = 30
+    g.handle(s, { op: 'cast', spell: 'heal', id: target.id })
+    assert.equal(target.hp, 30 + amount)
+    assert.equal(p.cooldowns.heal - g.now, delay)
+    g.now += delay
+  }
+  g.hurt(p, 5, q)
+  cast(ally, 88, 4000)
+  cast(p, 63, 9000)
+  g.hurt(p, 5, { type: 'wolf' })
+  cast(p, 88, 4000)
+})
+
+test('Mobile trials follow both sides through real movement and keep the original reporting order', () => {
+  const match = { mobile: true, party: [profile(75, 'magic'), profile(75)], seconds: 6 }
+  const [a, b] = series(match, 2, 12)
+  for (const r of [a, b]) {
+    assert.ok(r.paths[0] > 10 && r.paths[1] > 5)
+    assert.ok(r.actions.bolt && r.actions.special)
+  }
+  assert.deepEqual(series(match, 2, 12), [a, b])
+})
+
+test('PvP differentiates direct spells and limits distance falloff without reducing monster damage', () => {
+  const { g, p, act } = realm()
+  mage(p)
+  Object.assign(p, { x: 138, z: -306 })
+  p.bag.wand4 = 1
+  const q = g.create('rival', 'Kurt')
+  g.login('rival', () => {})
+  Object.assign(q, { stats: stats(100), bag: {}, z: p.z })
+  const cast = (spell, distance, target = q) => {
+    target.x = p.x + distance
+    target.hp = 350
+    p.mp = 250
+    act({ op: 'cast', spell, id: target.id })
+    return 350 - target.hp
+  }
+  assert.equal(cast('fire', 4), 23)
+  assert.equal(cast('bolt', 4), 44)
+  assert.deepEqual(
+    [5, 8, 11, 15].map((d) => cast('meteor', d)),
+    [50, 48, 46, 46],
+  )
+  const m = { id: 'wolf', type: 'wolf', max: 350, z: p.z }
+  g.mobs = [m]
+  assert.equal(cast('meteor', 15, m), 346)
+  assert.equal(p.mp, 208)
 })

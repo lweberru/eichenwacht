@@ -319,9 +319,6 @@
   width: 100%;
   height: 100%;
 }
-#herald:not([hidden]) ~ #boss-event {
-  display: none;
-}
 #strikepad button[data-act='0']:first-child {
   background: radial-gradient(ellipse at 42% 23%, #378477, #113e38 69%);
   border-color: #ffe0a6;
@@ -541,9 +538,6 @@
     --feed-width: 48%;
     --feed-center: 50%;
   }
-  .touch #notices {
-    max-width: 100%;
-  }
 }
 @media (max-height: 500px), (max-width: 620px) {
   #hud-feed {
@@ -553,9 +547,35 @@
   #notices div {
     padding-block: 5px;
   }
-  #notices div:nth-last-child(n + 3),
-  #herald:not([hidden]) ~ #notices div:not(:last-child) {
+  #notices div:not(:last-child) {
     display: none;
+  }
+}
+
+/* On short screens the open chat already shows the server log. Float
+   new messages over its upper lines instead of over the portrait. */
+@media (max-height: 600px) {
+  .touch #chat:not(.folded) #bulletins {
+    bottom: auto;
+    top: 45px;
+    z-index: 1;
+  }
+  .touch #chat #notices div:not(:last-child),
+  .touch #herald:not([hidden]):has(+ #notices:not(:empty)) {
+    display: none;
+  }
+  .touch #chat #bulletins > #herald,
+  .touch #chat #notices div {
+    -webkit-line-clamp: 2;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch #hud:has(.friend) #chat.folded #bulletins {
+    left: auto;
+    right: 0;
+    width: 215px;
+    bottom: auto;
+    top: calc(100% + 5px);
   }
 }
 

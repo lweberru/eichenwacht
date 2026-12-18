@@ -13,15 +13,15 @@ import { Housing } from './housing.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors } from '../client/world.js'
 import { windUp } from './techniques.js'
-import { recoverySeconds, repairCost, longestShot } from '../client/combat.js'
+import { recoverySeconds, duelHealSeconds, repairCost, longestShot } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
+  duelRange,
   freePoint,
   lands,
   weaponAttack,
   ready,
   recharge,
-  versusPlayer,
   groupTargets,
   groupSpell,
 } from './combat.js'
@@ -63,7 +63,15 @@ import { fishing, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { migrateTraining, migrateVitals } from './training.js'
-import { drainLimit, healingPower, potionPower, regeneration, spellDamage } from '../client/vitals.js'
+import {
+  drainLimit,
+  duelRefund,
+  duelHealLimit,
+  healingPower,
+  potionPower,
+  regeneration,
+  spellDamage,
+} from '../client/vitals.js'
 import {
   initialize,
   decimal,
@@ -386,6 +394,7 @@ export class Game {
     if (magic) train(p, 'resist')
     p.hidden = 0
     p.lastHit = this.now
+    if (killer?.name) p.duelUntil = this.now + 8000
     p.hp -= killer?.name ? this.duelDamage(p, d, magic) : this.damage(p, d, magic, pierce)
     if (p.hp <= 0) this.die(p, killer)
   }
@@ -1100,7 +1109,8 @@ export class Game {
     if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     if (spell.power || lasting) delete p.invisibleUntil
     p.mp -= spell.mana
-    recharge(p, key, now, recoverySeconds[key])
+    const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
+    recharge(p, key, now, duelHeal ? duelHealSeconds : recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
@@ -1113,12 +1123,16 @@ export class Game {
     }
     if (foe) {
       if (!lands(this, p, foe, key, 'magic')) return
-      let damage = spellDamage(p, spell, now)
-      if (foe.name) damage = versusPlayer(damage, 0, true)
+      const tier = armament(p, now).weapon?.tier || 0
+      const raw = spellDamage(p, spell, now, tier)
+      const damage = foe.name
+        ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
+        : raw
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
         this.elements.plan(key, foe)?.(p)
-        this.spellImpact(p, key, foe, damage)
+        if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
+        this.spellImpact(p, key, foe, damage, raw)
       })
     }
     if (healing) train(p, 'heal', 'magic')
@@ -1136,11 +1150,16 @@ export class Game {
       this.event(p, key, patient)
       if (patient !== p) this.note(patient, p.name + ' wirkt Lebensstrom auf dich.')
     } else if (key === 'heal') {
-      const n = Math.min(maxima(patient).hp - patient.hp, healingPower(p, key, patient))
+      const n = Math.min(
+        maxima(patient).hp - patient.hp,
+        healingPower(p, key, patient),
+        duelHeal ? duelHealLimit(p) : Infinity,
+      )
       this.support(p, patient, n)
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n) || undefined)
-      if (patient !== p && n > 0) this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
+      if (patient !== p && n > 0)
+        this.note(patient, p.name + ' heilt dich um ' + Math.ceil(n) + ' Leben.')
     } else if (key === 'disguise' || key === 'invisible') {
       if (key === 'disguise') {
         p.disguiseUntil = now + 90000
@@ -1175,7 +1194,7 @@ export class Game {
       }
     }
   }
-  spellImpact(p, key, foe, damage) {
+  spellImpact(p, key, foe, damage, raw) {
     const now = this.now,
       spell = spells[key]
     if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
@@ -1213,7 +1232,7 @@ export class Game {
         .sort((a, b) => dist(center, a) - dist(center, b))
         .slice(0, key === 'chain' ? 3 : 8)
       for (const m of extra) {
-        const half = Math.floor(damage / 2)
+        const splash = Math.floor(raw * 0.75)
         if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
         if (key === 'chain') {
           this.projectiles.launch(
@@ -1222,15 +1241,15 @@ export class Game {
             m,
             undefined,
             () => {
-              this.event(p, 'impact', m, half)
-              this.hit(p, m, half, true)
+              this.event(p, 'impact', m, splash)
+              this.hit(p, m, splash, true)
             },
             [],
             foe,
           )
         } else {
-          this.event(p, 'splash', m, half)
-          this.hit(p, m, half, true)
+          this.event(p, 'splash', m, splash)
+          this.hit(p, m, splash, true)
         }
       }
     }

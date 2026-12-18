@@ -74,17 +74,17 @@
           <div id="peril" hidden></div>
         </div>
         <div id="journey-label" hidden><span></span><button class="crown-guide" data-go="chronicle" hidden></button><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
-        <aside id="herald" role="status" aria-live="polite" hidden>
-          <strong></strong><span></span>
-        </aside>
         <button id="boss-event" data-go="map" hidden></button>
-        <div id="notices"></div>
       </div>
       <button id="radar" data-go="map" title="Weltkarte · M">
         <canvas width="380" height="380" id="mini"></canvas><b>N</b><svg id="needle" viewBox="0 0 34 40" aria-hidden="true"><path fill="#fff1ba" stroke="#132533" stroke-width="3" d="M17 3 31 35 17 29 3 35Z"/></svg>
         <div id="clock"></div>
       </button>
       <aside id="chat">
+        <div id="bulletins">
+          <div id="herald" role="status" hidden><strong></strong><span></span></div>
+          <div id="notices" role="log" aria-label="Spielmeldungen"></div>
+        </div>
         <div id="channels">
           <button data-channel="world" class="on">Welt</button>
           <button data-channel="sys">System</button>

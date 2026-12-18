@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.31.2 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.32.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -22,7 +22,7 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Verschiebbares Menü | Sechs Symbole links neben der Minimap, auf schmalen Telefonen unter den Kameratasten. Der Block lässt sich mit Maus oder Finger ziehen. Das Gerät merkt sich die Position für Hoch- und Querformat getrennt. | Griff oder Symbol ziehen, Rücksetzen unter O |
-| Spielhinweise | Bei verschobenem Menü, geöffneter Zauberleiste und Größenwechsel passen die Hinweise ihre Position und Breite an. Ort, Questziel, Ankündigung oder Bossanzeige und kurze Meldungen stehen untereinander. Die Karte des Weltereignisses bleibt links. Lange Ziele brechen um. Auf kleinen Bildschirmen erscheinen ein bis zwei aktuelle Meldungen. | Oben, Chat |
+| Spielhinweise | Ort, Questziel und Bossanzeige passen sich an Menü und Zauberleiste an. Kurzmeldungen und Ankündigungen erscheinen am Chat, auch eingeklappt. Höchstens zwei Hinweise, bei wenig Platz einer. Wiederholungen erneuern den Hinweis. Auf flachen Touch-Bildschirmen nutzt der offene Chat seine oberen Zeilen. | Chat, System |
 | PC und Web-App | Breite Anmeldung und Figurenwahl, Vollbild schon beim Anmelden und optional beim Klick auf Spielen. Titelleisten und Minimap lassen sich ziehen. Positionen werden je Gerät gespeichert und bei Größenwechsel angepasst. Das Buch öffnet neben der Minimap, in schmalen Fenstern auch darunter. | Alt + Enter, J, O |
 | Tastatur | WASD zum Laufen, Shift kurz zum Springen und halten zum Sprinten. 1–3 für Spezialangriffe, Alt + 1–3 und 4–8 für die Aktionsleiste. Klassische Belegung wählbar. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Der Steuerkreis lässt sich unter Einstellungen verschieben und für Hoch- und Querformat getrennt speichern. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
@@ -88,6 +88,7 @@
 | Symbole | Bilder für alle 89 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
 | Magie | 23 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
+| Stab und Zauberbuch | Direkte Buchzauber profitieren gegen Monster stärker von Magie, Magiekunde und Stabqualität. Flächentreffer aus dem Buch und Supernova treffen weitere Monster mit 75 %, Eisblüte mit 50 %. Manakosten und Aktionspausen stehen im [Vergleich](docs/Zaubervergleich-0.32.0.md). | B, 1–3 |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
@@ -103,6 +104,7 @@
 | Sichtbare Zauber | Mondschutz, Sternenwall und Lebensstrom begleiten die Figur bis zum Ablauf. Jedes Symbol über dem eigenen Porträt zählt die Sekunden getrennt herunter, auch in der Ich-Perspektive. Das Heilziel zeigt seine Restzeit. | Porträt und Zielanzeige |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
 | Duelle | Waffenschaden nach Angriffsdauer, Bonus für offensive Manöver, höchstens 35 % des maximalen Lebens je Waffentreffer vor Abwehr. Bogen und Armbrust treffen aus dem Stand härter und bremsen beim Schuss auf Spieler kurz ab | Waffendetails, 1–3 |
+| Magie im Duell | Eigene Werte je direktem Buchzauber, maximal 35 % des Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei Spielertreffern Mana zurück. Für 8 Sekunden nach einem Spielertreffer heilt **Heilung** auf sich selbst höchstens 21 plus 12 % des maximalen Lebens und löst dann 9 s Abklingzeit aus. | B |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, verschiebbare und drehbare Möbel in Draufsicht, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 51 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
@@ -159,7 +161,7 @@
 
 ## Offen
 
-- [ ] Den [Vorschlag für Stab und Zauberbuch](docs/Magiebalance.md) mit bewegten Gegnern, kombinierten Angriffen und Bossgruppen prüfen. Die Live-Kampfwerte sind unverändert. PvP getrennt bewerten.
+- [ ] Magierduelle auf Rang 100 weiter prüfen. Bei 20 Einheiten je Zutat gewann die Kombination aus Buch und Stab alle 100 Duelle gegen Stabangriffe mit Heilung, bei 50 Einheiten noch 84. Große Rangunterschiede, Spielergruppen mit gemischten Fertigkeiten und das Solospiel gegen den Orkchampion brauchen weitere Praxistests.
 - [ ] Kapazität für die neue VM mit zwei vCPUs und separater Datenplatte unter vergleichbarer Last neu messen.
 - [ ] Auf einem echten iPad die Gildensuche bei eingeblendeter Tastatur sowie die Lesbarkeit und Bildrate mehrerer gleichzeitiger Schutz- und Heilzauber prüfen.
 - [ ] Mit Spielergruppen untersuchen, warum bei Rauchnarbe auf Rang 75 die vierte Figur die Siegquote von 7 auf 97 % hebt. Weitere [Kampfsimulationen](BALANCING.md) mit anderer Rollenverteilung, gezielter Deckung sowie Bogen gegen Magie auf hohen Rängen durchführen.
@@ -194,7 +196,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Kampfsimulation
 
-Der [Magievergleich](docs/Magiebalance.md) stellt die drei Stabangriffe den offensiven Buchzaubern gegenüber. [90 Messreihen](docs/Zaubervergleich.md) erfassen Treffer gegen ein und vier Monster, Duellschaden und jeweils 20 Sekunden mit Grundangriffen zwischen den Einsätzen.
+Der [Vergleich von 0.31.2 und 0.32.0](docs/Magiekaempfe.md) umfasst 12.600 Kämpfe mit wechselnder Bewegung, Angriffsfolgen, Vorräten, unterschiedlichen Rängen, Champions und Bossen. Zu den 43 Begegnungen mit je 100 Kämpfen pro Stand kommen 20 Kontrollreihen je Stand. [90 Einzelmessreihen](docs/Zaubervergleich-0.32.0.md) erfassen Treffer gegen ein und vier Monster, Duellschaden und jeweils 20 Sekunden mit Grundangriffen zwischen den Einsätzen. Die [Ausgangswerte](docs/Magiebalance.md) bleiben dokumentiert.
 
 Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 Kämpfe. Das [lokale Werkzeug](BALANCING.md) prüft den Einstieg, unterschiedliche Ränge und Waffen, normale Wildtiere, zwei Championarten und drei Weltbosse. Der [Vergleich aller 171 Begegnungen](docs/Kampfvergleich.md) zeigt Siege und Dauer. Die Einzelwerte für [0.29.0](docs/Kampfergebnisse-0.29.0.md) und [0.30.0](docs/Kampfergebnisse.md) enthalten auch Niederlagen, Bossschutz, Remis und Zeitlimits.
 
@@ -219,6 +221,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.32.0** hat 350 automatisierte Tests bestanden. Darunter sind die neuen Schadenswerte, Mana beim Einschlag und Fehlschuss, die Abwehrgrenze, Selbst- und Teamheilung, flächige Treffer und bewegliche Testfiguren. Chromium und WebKit haben die echten Reichweitenmeldungen und die Werte im Zauberbuch in der lokalen Testwelt angezeigt. Die Prüfung umfasst offenen und gefalteten Chat, Desktop sowie simulierte Touch-Ansichten in Hoch- und Querformat. Ein Test auf einem physischen iPad steht aus.
 
 - **0.31.2** hat 345 automatisierte Tests bestanden. Chromium und WebKit wechselten in der lokalen Testwelt von der Schutzzone durch alle vier Gefahrenstufen und zurück. Die Gebietsanzeige wechselte ohne Lagerhinweis. Die Rückfrage beim Abmelden in der Wildnis blieb erhalten. Je 450 isolierte Messungen mit den aktuellen Kampfregeln und einer Versuchsvariante lieferten bei Wiederholung dieselben Werte.
 
@@ -335,6 +339,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.32.0** vom 18. Dezember 2026 stimmt Stab und Zauberbuch für Monster und PvP ab, erweitert die Kampfsimulation und platziert Kurzmeldungen und Ankündigungen beim Chat.
 
 - **0.31.2** vom 18. Dezember 2026 entfernt die wiederkehrende Lagerwarnung beim Erkunden. Der Magievergleich ergänzt die lokale Kampfsimulation.
 

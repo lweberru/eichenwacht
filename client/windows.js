@@ -24,7 +24,7 @@ export function menuHome(radar, tools, menu, width, height) {
   return fitWindow(x, y, menu.width, menu.height, width, height)
 }
 
-// Keep the location, route and notifications together. A dragged control may
+// Keep the location, route and boss tracker together. A dragged control may
 // split their row in two. Only move down when neither side has room to read.
 export function feedLane(width, top, height, obstacles, scale = 1) {
   const gap = Math.min(14 * scale, width * 0.02)
@@ -69,9 +69,11 @@ export function gameWindows(panel, radar, tools, menu) {
       const ratio = scale()
       if (!ratio || !hud.offsetWidth) return
       const top = parseFloat(getComputedStyle(feed).top) * ratio
-      const last = feed.lastElementChild.getBoundingClientRect()
-      // Reserve space even when a short-lived message has just disappeared.
-      const height = Math.max(300 * ratio, last.bottom - feed.getBoundingClientRect().top)
+      const topEdge = feed.getBoundingClientRect().top
+      const height = Math.max(
+        160 * ratio,
+        ...Array.from(feed.children, (el) => el.getBoundingClientRect().bottom - topEdge),
+      )
       const boxes = Array.from(blockers, (el) => el.getBoundingClientRect())
       const rect = feedLane(innerWidth, top, height, boxes, ratio)
       Object.assign(feed.style, {

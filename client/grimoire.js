@@ -39,6 +39,7 @@ export function spellBook(state, button, touch = false) {
       ? 'Im Test brauchst du nur Mana. Die Abklingzeit bleibt gleich.'
       : 'Auch dabei verbrauchst du Mana und Zutaten.') +
     '</p>' +
+    '<p>PvP · Direkte Zauber und Stabangriffe verlieren zwischen 5 und 11 m bis zu 9 % Schaden. Ein Treffer verursacht vor Abwehr höchstens 35 % des maximalen Lebens. Direkte Buchzauber geben dir beim Treffer Mana zurück.</p>' +
     '<p>Gelände wählen, dann Wasser, Baum oder freien Boden antippen. Anhaltende Zauber treffen die Monster im Feld und im PvP nur die direkt anvisierte Figur. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'

@@ -1,7 +1,11 @@
+import { duelHealSeconds } from './combat.js'
+import { equipped } from './equipment.js'
 import { speedBonus, maxima } from './progression.js'
 import { zonesOfMagic } from './elements.js'
 import {
   drainLimit,
+  duelRefund,
+  duelHealLimit,
   fieldDamage,
   healingPower,
   potionPower,
@@ -45,18 +49,33 @@ export function spellText(p, key, spell, now) {
       text +
       ' · Bei dir bis zu ' +
       healingPower(p, key) +
-      ' Leben. Bei anderen zählt deren maximales Leben.'
+      ' Leben. Bei anderen zählt deren maximales Leben.' +
+      (key === 'heal'
+        ? ' Nach einem PvP-Treffer gilt 8 s lang bei Selbstheilung ein Limit von ' +
+          Math.min(healingPower(p, key), duelHealLimit(p)) +
+          ' Leben und eine Pause von ' +
+          duelHealSeconds +
+          ' s.'
+        : '')
     )
   }
   const field = zonesOfMagic[key]
   if (!spell.power && !field) return spell.desc
-  const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now)
+  const tier = equipped(p, 'magic')?.tier || 0
+  const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now, tier)
+  const duel = field
+    ? ''
+    : ' PvP · bis zu ' +
+      spellDamage(p, spell, now, tier, true) +
+      ' vor Abwehr, bei Treffer +' +
+      duelRefund(spell) +
+      ' Mana.'
   const suffix = field && !field.trigger ? ' Schaden/s' : ' Schaden'
   const description =
     key === 'drain'
       ? 'Entzieht die Hälfte des Schadens, bis zu ' + drainLimit(p) + ' Leben.'
       : 'Grundwirkung · ' + spell.desc
-  return 'Gegen Monster · ' + amount + suffix + '. ' + description
+  return 'Gegen Monster · ' + amount + suffix + '.' + duel + ' ' + description
 }
 
 export function attributeText(p) {

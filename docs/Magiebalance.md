@@ -1,6 +1,6 @@
 # Wie stark sind die drei Stabangriffe?
 
-**Messung mit 0.31.2 vom 18. Dezember 2026. Die vorgeschlagenen Kampfwerte gelten nur im Versuch.**
+**Historische Messung mit 0.31.2 vom 18. Dezember 2026.** Die PvE-Variante ist ab 0.32.0 spielbar. [Aktuelle Werte](Zaubervergleich-0.32.0.md) · [Ergebnisse mit Bewegung, PvP und Jagdgruppen](Magiekaempfe.md)
 
 Gegen Monster hat der Stab gleich zwei Vorteile. Bessere Waffen verstärken seine Treffer, während Buchzauber von der Stabqualität unabhängig sind. Außerdem trifft eine Eisblüte bis zu sechs und eine Supernova bis zu acht Monster mit voller Kraft. Die direkten Flächenzauber aus dem Buch verursachen an weiteren Monstern nur den halben Schaden.
 
@@ -52,7 +52,7 @@ Ich würde die PvP-Werte separat testen. Die Versuchsvariante lässt alle Duellw
 
 ## Versuchsaufbau
 
-Mit `node tools/magic-balance.mjs` lassen sich die [90 Messreihen für den aktuellen Spielstand](Zaubervergleich.md) ohne Verbindung zum laufenden Spiel wiederholen. Die Ränge 0, 10, 25, 50, 75 und 100 wurden mit dem Grundstab und den fünf Stabqualitäten geprüft. Auf Rang 100 gab es zusätzlich einen Durchlauf mit dem Grundstab. Pro Zeile gibt es fünf Durchläufe, je einen Einzeleinsatz gegen ein Monster, vier Monster und eine Figur sowie zwei Zeitmessungen gegen ein und vier Monster.
+Im Stand 0.31.2 lassen sich mit `node tools/magic-balance.mjs` die [90 Messreihen für 0.31.2](Zaubervergleich.md) ohne Verbindung zum laufenden Spiel wiederholen. Die Ränge 0, 10, 25, 50, 75 und 100 wurden mit dem Grundstab und den fünf Stabqualitäten geprüft. Auf Rang 100 gab es zusätzlich einen Durchlauf mit dem Grundstab. Pro Zeile gibt es fünf Durchläufe, je einen Einzeleinsatz gegen ein Monster, vier Monster und eine Figur sowie zwei Zeitmessungen gegen ein und vier Monster.
 
 Für den Vorschlag lief derselbe Test mit einer separaten Kopie der Kampfregeln. So lässt sich die Variante nachrechnen.
 

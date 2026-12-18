@@ -26,7 +26,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 17.100 Duelle, Wildniskämpfe und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [171 Begegnungen vor und nach dem Update](docs/Kampfvergleich.md)
 
-Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten von Stab und Zauberbuch. [Messwerte](docs/Zaubervergleich.md) · [Auswertung und Vorschlag](docs/Magiebalance.md)
+Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten von Stab und Zauberbuch. Mit `node tools/magic-fights.mjs` prüfst du 43 Begegnungen mit Magie in der Arena. [Schadenswerte](docs/Zaubervergleich-0.32.0.md) · [Duelle und Jagden vor und nach dem Update](docs/Magiekaempfe.md)
 
 ## Eine Runde beginnen
 
@@ -150,7 +150,7 @@ Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **
 
 Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz ab, um die Achse zu wechseln. Zwei Finger auf der Spielfläche ändern ausschließlich den Zoom. Ein Finger am Steuerknüppel zählt dabei nicht mit. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
 
-**Hinweise im Spiel.** Die goldene Zeile unter dem Ortsnamen öffnet dein Questziel. Meldungen und Ankündigungen erscheinen darunter. Wenn viele Meldungen kurz aufeinander folgen, siehst du auf kleinen Bildschirmen nur die neuesten. Im Chat unter **System** kannst du Spielmeldungen nachlesen.
+**Hinweise im Spiel.** Die goldene Zeile unter dem Ortsnamen öffnet dein Questziel. Angriffswarnungen, Zielhinweise und Ankündigungen siehst du direkt über dem Chat, auch wenn er eingeklappt ist. Dort stehen höchstens zwei kurze Hinweise. Wiederholungen erneuern eine vorhandene Meldung. Auf flachen Touch-Bildschirmen erscheint die neueste Nachricht bei offenem Chat in seinen oberen Zeilen. Unter **System** kannst du die Servermeldungen nachlesen.
 
 **Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
@@ -421,6 +421,10 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Duell gegen Spieler** – Die Schadensprozente im Handbuch gelten für Monster. Im PvP zählt bei Waffen die Zeit bis zur nächsten Aktion einschließlich des Ausholens. Offensive Manöver erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Rüstung, Deckung und magischer Schutz reduzieren den Schaden. Wenn du mit Bogen oder Armbrust auf eine andere Figur schießt, bewegst du dich kurz mit 62 % Tempo. Stehst du vor dem Schuss eine Viertelsekunde still, triffst du härter. Gegen Monster kannst du weiter im Laufen mit voller Wirkung schießen.
 
+**Magie im PvP** folgt eigenen Schadenswerten. Die Werte im Zauberbuch gelten vor Abwehr und auf kurze Entfernung. Ab 5 m sinkt die Wirkung direkter Magie und der Stabangriffe allmählich, ab 11 m um 9 %. Pro direktem Treffer gilt dieselbe 35-%-Grenze wie bei Waffen. Triffst du eine andere Figur mit einem direkten Buchzauber, bekommst du die Hälfte der Manakosten über 5 Mana aufgerundet zurück. Für Sternenfall brauchst du 42 Mana und erhältst beim Treffer 19 zurück. Bei Fehlschüssen und Feldern gibt es keine Erstattung.
+
+Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** auf dich selbst höchstens 21 plus 12 % deines maximalen Lebens, gerundet. Bei 350 Leben sind das 63. Dann hat der Spruch 9 statt 4 Sekunden Abklingzeit. Beim Heilen von Verbündeten gelten die normalen Werte. Lebensstrom und Gruppenheilung bleiben unverändert.
+
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
 
 - **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
@@ -432,6 +436,8 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 Lege unter **B → Zauberstab anlegen** oder **I → Stabsymbol** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 23 Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
 
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
+
+**Stab oder Buch?** Sternlanze trifft auf 26 m, Eisblüte bremst Gegner, Supernova trifft rund um dich. Eisblüte macht an weiteren Monstern 50 %, Supernova 75 % Schaden. Bei direkten Buchzaubern zählen jetzt auch Stabqualität, Magie und Magiekunde stärker. Feuerkugel kostet 9 Mana und lässt nach 0,6 Sekunden die nächste Aktion zu. Donnerkeil trifft ein Ziel, Sternenfall trifft auch weitere Monster mit 75 % Schaden. Die [Vergleichstabelle](docs/Zaubervergleich-0.32.0.md) zeigt den Schaden für sieben Ausrüstungs- und Rangstufen.
 
 **Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Sofortige Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
 

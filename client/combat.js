@@ -26,6 +26,8 @@ export const recoverySeconds = {
   chorus: 18,
   aegis: 32,
 }
+// Only self-casting the instant heal after a player hit extends its cooldown.
+export const duelHealSeconds = 9
 const move = (name, effect, factor, sp, seconds, ms, range = 0, area) => ({
   name,
   effect,
@@ -73,9 +75,17 @@ export const techniques = {
     move('Splitterhagel', 'shatter', 2.25, 17, 13, 1520, 1, burst(4.5, 6)),
   ],
   magic: [
-    move('Sternlanze', 'beam', 3.55, 11, 6, 1320, 6),
-    move('Eisblüte', 'freeze', 2.35, 14, 10, 1440, 1, burst(4.8, 6)),
-    move('Supernova', 'nova', 2.7, 20, 14, 1650, 0, circle(8, 6.5)),
+    { ...move('Sternlanze', 'beam', 3, 16, 6, 1320, 6), lockFactor: 3.55 },
+    {
+      ...move('Eisblüte', 'freeze', 1.6, 14, 10, 1440, 1, burst(4.8, 6)),
+      lockFactor: 2.35,
+      splash: 0.5,
+    },
+    {
+      ...move('Supernova', 'nova', 2.2, 20, 14, 1650, 0, circle(8, 6.5)),
+      lockFactor: 2.7,
+      splash: 0.75,
+    },
   ],
   wrestle: [
     move('Haken', 'heavy', 3, 8, 4, 1020),
@@ -100,8 +110,8 @@ export const effectText = {
   pierce: 'Durchschlägt eine Reihe',
   shatter: 'Explodiert am Ziel',
   beam: 'Fokussierter Lichtstrahl, +8 Punkte Trefferchance',
-  freeze: 'Bremst 3 s, gefriert Wasser und löscht Feuer',
-  nova: 'Lichtwelle im ganzen Umkreis',
+  freeze: 'Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern',
+  nova: 'Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern',
   wave: 'Druckwelle nach vorn',
 }
 export const techniqueRange = (mode, t) =>
