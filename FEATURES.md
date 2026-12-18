@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.31.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.31.2 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -36,7 +36,7 @@
 | [Gildenaufträge](README.md#gildenaufträge-und-stufen) | Acht gemeinsame Aufträge, fünf Gildenstufen, Fortschritt über Neustarts, 25 % mehr Ruhm ab zwei beteiligten Figuren, bis 20 % mehr Auftragsgold, anteilige Auszahlung auch offline und Chronik der letzten acht Abschlüsse | Aktionen → Gilden → Aufträge, F3 |
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
-| Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
+| Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. Die Warnung erscheint beim Abmelden oder Figurenwechsel. Gebietswechsel lösen keinen Lagerhinweis aus. | O, K |
 | Wiederbelebung | Beide Todesoptionen führen zum nächsten von 22 Schutzpunkten nach Luftlinie oder in den Vorraum der aktuellen Dungeon-Ebene. Die Vorschau zeigt das Ziel auch nach der Wiederanmeldung | Fenster beim Tod |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
@@ -159,6 +159,7 @@
 
 ## Offen
 
+- [ ] Den [Vorschlag für Stab und Zauberbuch](docs/Magiebalance.md) mit bewegten Gegnern, kombinierten Angriffen und Bossgruppen prüfen. Die Live-Kampfwerte sind unverändert. PvP getrennt bewerten.
 - [ ] Kapazität für die neue VM mit zwei vCPUs und separater Datenplatte unter vergleichbarer Last neu messen.
 - [ ] Auf einem echten iPad die Gildensuche bei eingeblendeter Tastatur sowie die Lesbarkeit und Bildrate mehrerer gleichzeitiger Schutz- und Heilzauber prüfen.
 - [ ] Mit Spielergruppen untersuchen, warum bei Rauchnarbe auf Rang 75 die vierte Figur die Siegquote von 7 auf 97 % hebt. Weitere [Kampfsimulationen](BALANCING.md) mit anderer Rollenverteilung, gezielter Deckung sowie Bogen gegen Magie auf hohen Rängen durchführen.
@@ -193,6 +194,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Kampfsimulation
 
+Der [Magievergleich](docs/Magiebalance.md) stellt die drei Stabangriffe den offensiven Buchzaubern gegenüber. [90 Messreihen](docs/Zaubervergleich.md) erfassen Treffer gegen ein und vier Monster, Duellschaden und jeweils 20 Sekunden mit Grundangriffen zwischen den Einsätzen.
+
 Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 Kämpfe. Das [lokale Werkzeug](BALANCING.md) prüft den Einstieg, unterschiedliche Ränge und Waffen, normale Wildtiere, zwei Championarten und drei Weltbosse. Der [Vergleich aller 171 Begegnungen](docs/Kampfvergleich.md) zeigt Siege und Dauer. Die Einzelwerte für [0.29.0](docs/Kampfergebnisse-0.29.0.md) und [0.30.0](docs/Kampfergebnisse.md) enthalten auch Niederlagen, Bossschutz, Remis und Zeitlimits.
 
 ## Lasttest
@@ -216,6 +219,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.31.2** hat 345 automatisierte Tests bestanden. Chromium und WebKit wechselten in der lokalen Testwelt von der Schutzzone durch alle vier Gefahrenstufen und zurück. Die Gebietsanzeige wechselte ohne Lagerhinweis. Die Rückfrage beim Abmelden in der Wildnis blieb erhalten. Je 450 isolierte Messungen mit den aktuellen Kampfregeln und einer Versuchsvariante lieferten bei Wiederholung dieselben Werte.
 
 - **0.31.1** hat 345 automatisierte Tests bestanden. Bei vollem Leben werden Heilzauber zum normalen Preis ausgelöst, ohne über das Maximum zu heilen. In Chromium und WebKit wirkte eine Testfigur Lebensstrom auf ein gesundes Teammitglied mit 350 Leben. Nach 2,3 Sekunden und einem Treffer für 150 Schaden erreichte es mit den verbleibenden acht Heilungen 280 Leben.
 
@@ -330,6 +335,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.31.2** vom 18. Dezember 2026 entfernt die wiederkehrende Lagerwarnung beim Erkunden. Der Magievergleich ergänzt die lokale Kampfsimulation.
 
 - **0.31.1** vom 18. Dezember 2026 erlaubt vorbereitende Heilzauber und erweitert die STACKIT-Konfiguration um eine größere VM und ein eigenes Datenvolume der Leistungsklasse 4.
 

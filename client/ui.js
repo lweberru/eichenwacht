@@ -1632,7 +1632,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : icon('bad') +
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
-      if (!safe(p)) notice('Ohne Schlaf bleibst du in der Welt. Lager über dein Porträt.', 'bad')
     }
     if (
       page === 'market' &&

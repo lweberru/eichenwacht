@@ -26,6 +26,8 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 17.100 Duelle, Wildniskämpfe und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [171 Begegnungen vor und nach dem Update](docs/Kampfvergleich.md)
 
+Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten von Stab und Zauberbuch. [Messwerte](docs/Zaubervergleich.md) · [Auswertung und Vorschlag](docs/Magiebalance.md)
+
 ## Eine Runde beginnen
 
 Öffne die Adresse deines Spielservers in einem Browser mit WebGL 2. Falls du Eichenwacht noch in einer Version vor **0.26.0** geöffnet hast, lade das Spiel einmal neu.
@@ -236,7 +238,7 @@ Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ u
 
 Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähle **Schlafen & Figur wechseln**. Damit verlässt die Figur die Welt und du kommst zur Figurenwahl. Dort kannst du auch das Konto abmelden. Im Dungeon musst du zuerst zurück an die Oberfläche.
 
-**Ohne Schlaf** bleibt deine Figur außerhalb des Dorfs nach Abmeldung, Figurenwechsel oder Verbindungsabbruch stehen. Sie kann angegriffen werden und ungenutzte Fertigkeiten verlieren. Über **Zurückkehren** übernimmst du dieselbe Figur wieder. Falls sie gefallen ist, entscheidest du bei der Rückkehr über das Gepäck.
+**Ohne Schlaf** bleibt deine Figur außerhalb des Dorfs nach Abmeldung, Figurenwechsel oder Verbindungsabbruch stehen. Sie kann angegriffen werden und ungenutzte Fertigkeiten verlieren. Die Warnung erscheint beim Abmelden oder Wechseln der Figur. Beim Laufen bleibt die Sicht frei. Über **Zurückkehren** übernimmst du dieselbe Figur wieder. Falls sie gefallen ist, entscheidest du bei der Rückkehr über das Gepäck.
 
 ## Fertigkeiten und Rangliste
 
