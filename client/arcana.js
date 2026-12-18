@@ -256,14 +256,12 @@ export const libraries = {
   depth: 'Dungeontruhen oder Kronenwächter',
   crown: 'Kronenwächter',
 }
-export function registerMagic(spells, names, icons, recipes) {
+export function registerMagic(spells, names, recipes) {
   for (const [id, [name]] of Object.entries(herbs)) {
     names[id] = name
-    icons[id] = 11
   }
   for (const [id, v] of Object.entries(elixirs)) {
     names[id] = v.name
-    icons[id] = 8
     recipes[id] = { cost: v.cost, skill: 'alchemy', level: v.level }
   }
   Object.assign(spells, extraSpells)
@@ -273,7 +271,6 @@ export function registerMagic(spells, names, icons, recipes) {
     if (typeof lesson === 'string') {
       s.scroll = 'scroll_' + id
       names[s.scroll] = 'Schriftrolle · ' + s.name
-      icons[s.scroll] = 12
       s.source = libraries[lesson]
     } else if (lesson) s.fee = lesson
   }

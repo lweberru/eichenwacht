@@ -4,8 +4,20 @@ import { Game } from '../server/game.js'
 import { spoils } from '../server/rewards.js'
 import { strength } from '../server/frontier.js'
 import { camps, danger, startingRadius } from '../client/frontier.js'
-import { localObjects, clear, nearby, safe } from '../client/world.js'
-import { binding, shortcut, spellKeys, editor, defaults } from '../client/shortcuts.js'
+import { localObjects, clear, nearby, safe, names, recipes, spells } from '../client/world.js'
+import { categories, entries, assign } from '../client/bindings.js'
+import { fieldMagic } from '../client/elements.js'
+import { techniques } from '../client/combat.js'
+import { art } from '../client/itemArt.js'
+import {
+  binding,
+  shortcut,
+  spellKeys,
+  editor,
+  defaults,
+  picker,
+  refreshBar,
+} from '../client/shortcuts.js'
 import { model, animal } from '../client/models.js'
 import { species } from '../client/depths.js'
 
@@ -124,7 +136,7 @@ for (const [kind, count, gold] of [
     },
   )
 }
-test('Hotkeys persist per character. Only learned spells and owned, usable weapons are bindable.', () => {
+test('Hotkeys persist per character. Reserved spells and equipment still require mastery and ownership to use.', () => {
   const g = new Game({ spawns: [] }),
     p = g.create('one', 'Marlis'),
     q = g.create('two', 'Kuno')
@@ -136,24 +148,42 @@ test('Hotkeys persist per character. Only learned spells and owned, usable weapo
     [0, 'fire'],
     [9, 'heal'],
     ['1', 'fire'],
-    [1, 'bow'],
-    [2, 'ward'],
+    [1, 'field.heal'],
+    [2, 'craft.missing'],
+    [2, 'tech.blade.7'],
     [3, '__proto__'],
     [3, {}],
     [4, 'act0'],
   ])
     bind(slot, item)
   assert.equal(p.quick, undefined)
-  p.bag.bow2 = 1
   bind(3, 'bow2')
-  assert.equal(p.quick, undefined)
-  p.book.push('ward')
   bind(2, 'ward')
-  assert.equal(binding(p, 2), 'fire')
+  assert.equal(binding(p, 2), 'ward')
+  assert.equal(shortcut(p, 'ward').locked, true)
+  assert.equal(shortcut(p, 'bow2').locked, true)
+  p.bag.bow2 = 1
+  p.bag.shard = 2
+  p.weapon = 'magic'
+  const mana = p.mp
+  for (const learned of [false, true]) {
+    if (learned) p.book.push('ward')
+    assert.equal(shortcut(p, 'ward').locked, true)
+    assert.equal(shortcut(p, 'bow2').locked, true)
+    g.handle(s, { op: 'equip', item: 'bow2' })
+    g.now += 200
+    g.handle(s, { op: 'cast', spell: 'ward' })
+    assert.equal(p.weapon, 'magic')
+    assert.equal(p.mp, mana)
+    assert.equal(p.bag.shard, 2)
+  }
   p.skills.archery = 25
   p.skills.magic = 8
-  bind(3, 'bow2')
-  bind(2, 'ward')
+  assert.equal(shortcut(p, 'ward').locked, false)
+  assert.equal(shortcut(p, 'bow2').locked, false)
+  g.now += 200
+  g.handle(s, { op: 'cast', spell: 'ward' })
+  assert.equal(p.bag.shard, 1)
   bind(8, 'heal')
   assert.match(editor(p), /Regenläufer/)
   assert.equal(spellKeys(p, 'fire'), '')
@@ -170,4 +200,44 @@ test('Hotkeys persist per character. Only learned spells and owned, usable weapo
     defaults.map((_, i) => binding(p, i + 1)),
     defaults,
   )
+})
+
+test('All spells, target modes, items, techniques and recipes can be assigned without using them', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('one', 'Marlis')
+  const before = structuredClone(p.bag)
+  const icon = () => '<svg></svg>'
+  const options = categories.map((group) => editor(p, 1, group, icon)).join('')
+  assert.doesNotMatch(options, /undefined|NaN/)
+  const expected = [
+    ...Object.keys(spells),
+    ...Object.keys(fieldMagic).map((k) => 'field.' + k),
+    ...Object.keys(names).map((k) => (k === 'potion' ? 'act8' : k)),
+    ...Object.keys(recipes).map((k) => 'craft.' + k),
+    ...Object.entries(techniques).flatMap(([k, list]) => list.map((_, i) => 'tech.' + k + '.' + i)),
+  ]
+  for (const key of expected) assert.ok(options.includes('data-choice-key="' + key + '"'), key)
+  for (const { key, image } of categories.flatMap(entries)) {
+    assert.equal(assign(p, 1, key), true)
+    assert.equal(binding(p, 1), key)
+    assert.equal(shortcut(p, key).key, key)
+    if (image) assert.match(art(image), /background-image/, key)
+    assert.doesNotMatch(picker(p, key, icon), /undefined|NaN/, key)
+  }
+  assert.deepEqual(p.bag, before)
+  for (const k of Object.keys(names)) assert.match(art(k), /background-image/, k)
+  assert.equal(new Set(Object.keys(spells).map(art)).size, Object.keys(spells).length)
+})
+test('Direct and ground spell bindings display the same cooldown and keep their targeting mode', () => {
+  const p = new Game({ spawns: [] }).create('one', 'Marlis')
+  assign(p, 1, 'field.fire')
+  const buttons = defaults.map(() => ({ dataset: {}, setAttribute() {}, classList: { toggle() {} } }))
+  p.cooldowns = { fire: 3800 }
+  refreshBar({ children: buttons }, p, () => '', 1000)
+  assert.equal(buttons[0].dataset.timer, '3s')
+  assert.equal(buttons[1].dataset.timer, buttons[0].dataset.timer)
+  assert.match(buttons[0].innerHTML, /action-badge/)
+  assert.doesNotMatch(buttons[1].innerHTML, /action-badge/)
+  refreshBar({ children: buttons }, p, () => '', 4000)
+  assert.equal(buttons[0].dataset.timer, '')
 })

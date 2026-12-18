@@ -64,22 +64,6 @@ export const names = {
   shard: 'Mondsplitter',
   dew: 'Flusstau',
 }
-export const icons = {
-  wood: 9,
-  ore: 10,
-  herb: 11,
-  fish: 6,
-  potion: 8,
-  bread: 12,
-  sword: 1,
-  armor: 14,
-  chest: 13,
-  gold: 15,
-  ruby: 2,
-  resin: 9,
-  shard: 10,
-  dew: 6,
-}
 export const skills = Object.fromEntries(Object.entries(catalog).map(([k, v]) => [k, v[0]]))
 export const recipes = {
   potion: { cost: { herb: 2 }, skill: 'heal' },
@@ -629,21 +613,6 @@ Object.assign(names, {
   bandage: 'Verband',
   rune: 'Reiserune',
 })
-Object.assign(icons, {
-  torch: 2,
-  core: 10,
-  axe: 4,
-  crossbow: 4,
-  wand: 2,
-  bow: 4,
-  arrow: 1,
-  rapier: 1,
-  mace: 5,
-  shield: 14,
-  lockpick: 5,
-  bandage: 3,
-  rune: 11,
-})
 Object.assign(price, {
   torch: 7,
   axe: 48,
@@ -674,5 +643,5 @@ Object.assign(recipes, {
   bandage: { cost: { herb: 2 }, skill: 'tailoring', qty: 2 },
   rune: { cost: { shard: 1, herb: 1 }, skill: 'inscription' },
 })
-addEquipment(names, icons, recipes)
-registerMagic(spells, names, icons, recipes)
+addEquipment(names, recipes)
+registerMagic(spells, names, recipes)

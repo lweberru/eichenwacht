@@ -60,6 +60,10 @@ function measure(points) {
   }
   return length
 }
+export function direction(a, b) {
+  const compass = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest']
+  return compass[(8 + Math.round((Math.atan2(b.x - a.x, a.z - b.z) * 4) / Math.PI)) % 8]
+}
 export function directions(sign) {
   return guide
     .map(({ name, way }) => {
@@ -68,9 +72,7 @@ export function directions(sign) {
       const distance = Math.round(measure(points))
       const p = points.find((p) => p.m >= 7) || points.at(-1),
         q = points[0]
-      const dir = ['Nord', 'Nordost', 'Ost', 'Südost', 'Süd', 'Südwest', 'West', 'Nordwest'][
-        (8 + Math.round((Math.atan2(p.x - q.x, q.z - p.z) * 4) / Math.PI)) % 8
-      ]
+      const dir = direction(q, p)
       return { name, dir, distance, points }
     })
     .filter(Boolean)
@@ -169,7 +171,8 @@ export function schedule(line, now) {
   const cycle = line.kind === 'port' ? 96000 : 72000
   const offset = (line.from * 13000 + line.to * 17000) % cycle
   const departure = offset + Math.ceil((now - offset) / cycle) * cycle
-  return { departure, open: departure - now <= cycle / 3 }
+  const opens = departure - cycle / 3
+  return { departure, opens, open: now >= opens }
 }
 export function journey(line, departure, now) {
   if (now >= departure + line.duration) return

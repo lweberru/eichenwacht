@@ -109,7 +109,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
 | Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder direkt über die Symbole rechts. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
 | Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder Porträt antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
-| Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen und für das gewünschte Feld eine Waffe, einen Spruch oder eine Aktion auswählen. |
+| Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
 | PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
 | Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Geländewahl. **Stopp** hält an und löst das Ziel. |
 
@@ -327,9 +327,14 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 ## Schnelltasten und Ausrüstung
 
-**0** oder **I, B oder O → Schnelltasten** öffnet acht Auswahllisten. Änderungen speichert der Server für die jeweilige Figur. Wähle zum Beispiel auf **5** deinen Bogen, auf **6** dein Schwert und auf **3** Kettenblitz. Eine Waffentaste wechselt die Ausrüstung. **Angriff** oder die **Leertaste** feuert oder schlägt zu. Du kannst auch den Zauberstab auf eine Taste legen. Ein Spruch wirkt bei angelegtem Stab, sofern Reichweite, Rang, Mana und Zutaten ausreichen. Geht die Waffe verloren, bleibt ihr Platz gesperrt, bis du wieder ein passendes Stück hast. „Standard wiederherstellen“ setzt die Leiste zurück.
+Öffne **Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
-![Schnelltasten einer fortgeschrittenen Figur im Orklager](docs/Schnelltasten.jpg)
+- **Zauber** zeigt alle 22 Sprüche. Für elf davon kannst du zusätzlich **Gelände** wählen. Dann bestimmt der nächste Tipp in die Welt die Stelle. Beide Varianten teilen sich die Abklingzeit. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
+- **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.
+- **Gepäck** bietet unter anderem Tränke, Brot, Verbände und die Fackel. Eine Schriftrolle führt zum Spruch im Zauberbuch. **Material** zeigt Vorrat und Verwendung. Über **Handwerk** kannst du ein bestimmtes Rezept direkt ausführen. **Aktionen** und **Fenster** enthalten beispielsweise Aufsteigen, Springen und die Weltkarte.
+- Farbige Ränder und römische Ziffern unterscheiden die höheren Güten einer Waffen- oder Rüstungsart. Eine Schriftrolle trägt das Bild ihres Spruchs. Ein rötlicher Punkt auf einem abgedunkelten Platz zeigt eine Sperre. Tippe darauf, um den Grund zu erfahren.
+
+![Schnelltasten mit Zaubern und Geländewahl](docs/Schnelltasten.jpg)
 
 Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 45 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
 
@@ -378,7 +383,7 @@ Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die
 
 ## Anhaltende Flächenzauber
 
-Lege den Zauberstab an. Wähle **B → Gelände** beim gewünschten Spruch und tippe auf den Boden, auch wenn dort noch niemand steht. Mit **Wirken** oder einer Schnelltaste wählst du stattdessen ein Ziel wie beim normalen Angriff. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
+Lege den Zauberstab an. Wähle **B → Gelände** beim gewünschten Spruch und tippe auf den Boden, auch wenn dort noch niemand steht. Mit **Wirken** oder einer direkt belegten Schnelltaste wählst du ein Ziel wie beim normalen Angriff. Eine mit **Gelände** belegte Taste öffnet die Bodenauswahl. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
 
 | Zauber | Magie | Bei Alrik | Wirkung ohne Fertigkeitsbonus | Pause |
 | --- | --- | --- | --- | --- |
@@ -548,8 +553,10 @@ Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für di
 
 Die **Poststation in Lichtfurt** liegt nordwestlich vom Brunnen bei **X −11 / Z −9**. Achte auf die Uhr über dem Eingang. Klicke den Bau an oder gehe bis zur Tür und tippe auf **Eintreten**. Auf der Tastatur geht das mit **E**.
 
-1. Wähle im Fahrplan eine direkte Verbindung. Aus Lichtfurt fährt die Post nach Dornhafen, Falkenfels, Goldhain und Frostwacht. Die vier Linien starten zeitversetzt. Ein grauer Knopf zählt bis zum nächsten Einstieg herunter.
-2. **Einsteigen** kostet je nach Strecke 4 bis 8 Gold. Du sitzt bis zur Abfahrt im Wagen oder auf dem Schiff. Du siehst die Fahrt durch die Welt und erkundest unterwegs die Karte. Bewegung, Kampf und Sammeln sind währenddessen gesperrt. Beim Wiederanmelden setzt du die bezahlte Fahrt fort oder stehst bereits am Ziel.
+![Linienkarte und Fahrplan der Poststation in Lichtfurt](docs/Fahrplan.jpg)
+
+1. Die Karte im Fahrplan zeigt Norden oben. **Türkis** markiert deinen Standort. Tippe auf einen hellen Zielpunkt, seinen Namen oder eine Zeile im Fahrplan. Die gewählte Strecke leuchtet **golden**. Vergleiche Himmelsrichtung, Streckenlänge, Fahrzeit, Preis und Abfahrtszeit. Blasse Orte sind von hier aus nur mit Umstieg erreichbar. Die Linienkarte zeigt öffentliche Verbindungen und verändert deinen Erkundungsnebel nicht. Aus Lichtfurt fährt die Post nach Dornhafen, Falkenfels, Goldhain und Frostwacht. Die vier Linien starten zeitversetzt. Ein grauer Knopf zählt bis zum nächsten Einstieg herunter.
+2. Erst **Einsteigen** bucht die ausgewählte Fahrt zum angezeigten Preis. Die erste Fahrt mit der Einladung des Königs von Lichtfurt nach Goldhain ist kostenlos. Du sitzt bis zur Abfahrt im Wagen oder auf dem Schiff. Du siehst die Fahrt durch die Welt und erkundest unterwegs die Karte. Bewegung, Kampf und Sammeln sind währenddessen gesperrt. Beim Wiederanmelden setzt du die bezahlte Fahrt fort oder stehst bereits am Ziel.
 3. Umsteigen kannst du beispielsweise in Falkenfels nach **Weidenbrück** oder in Frostwacht nach **Hochquell**. Für eine Seereise fahre zuerst nach **Dornhafen**. Die Häfen liegen von Nord nach Süd in **Nordlicht, Eisbucht, Dornhafen und Südkap**. Der Steg und das Hafenviertel sind geschützt.
 
 [Alle Stationen mit Koordinaten, Preisen und Fahrzeiten](HANDBUCH.md#poststellen-und-häfen). Kutschen fahren je Richtung alle 72 Sekunden, Schiffe alle 96 Sekunden. Der Einstieg beginnt 24 bzw. 32 Sekunden vorher.

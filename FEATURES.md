@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.24.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.25.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -54,6 +54,7 @@
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Neue Viertel | Elf Viertel, zwei zusätzliche Dörfer und 62 begehbare Geschäfte, Poststellen, Hafenämter und Wirtshäuser. Eigene Sortimente, Ankauf, Reparaturen, Eintopf und Übernachtung | E, Eintreten, Tresen |
 | Reisen | Neun Kutschlinien und drei Schiffsverbindungen jeweils in beiden Richtungen. Vier geschützte Häfen, versetzte Fahrpläne, bezahlter Einstieg, animierte Fahrt und Wiederaufnahme nach Verbindungsabbruch | Poststation, Hafenamt |
+| Linienkarte | Interaktive Karte im Fahrplan aller sieben Poststationen und vier Häfen. Standort, direkte Ziele, Strecke, Himmelsrichtung, Länge, Fahrzeit, Preis und Countdown. Auswahl auch ohne Gold und außerhalb der Einstiegszeit. Die Vorschau verändert die Erkundung nicht. | Ortsname oder Fahrplanzeile, dann Einsteigen |
 | Wegweiser und Fundorte | 29 Schilder mit Weglänge und Abzweigung. Wegführung auf der Karte, 14 Geschichten mit einmalig je 12 Gold pro Figur | E, Lesen, M |
 | Reviere | Weniger Oberflächengegner, nach Lebensraum gruppiert. Gewöhnliche Wildnisgruppen kehren nach 180 bis 360 Sekunden zurück und meiden die Straße. Angekündigte Überfälle bleiben möglich | Wald, Küste, Moor, Steppe, Obstwiesen, Schneefelder |
 | Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
@@ -66,7 +67,8 @@
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | Charakterentwicklung | 46 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
-| Schnelltasten | Acht pro Figur speicherbare Plätze für Aktionen, Waffen und gelernte Sprüche. Belegung per Maus und Touch, Standard wiederherstellbar | 0 oder I, B, O |
+| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 22 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Direkt am Eintrag oder über acht Kategorien belegbar. | 0, Aktionen → Schnelltasten oder Belegen |
+| Symbole | Bilder für alle 89 Gegenstände und 22 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
 | Magie | 22 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit zehn Goldlektionen und zehn Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
@@ -106,7 +108,8 @@
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Pro Punkt gibt es eine begehbare Bodenhöhe. Überhänge, Sturzschaden und freies Fliegen fehlen. Gebäude und Bäume bleiben Hindernisse. Das kleine Fischerboot am Steg bleibt dort. Der Küstensegler fährt nach Fahrplan. |
-| Linienverkehr | Fahrten sind an den Fahrplan gebunden. Es gibt keine freie Steuerung, Sitzplatzwahl oder Zwischenstopps. Durchreisende sehen die Fahrzeuge der Mitspieler. Leerfahrten ohne Fahrgäste werden nicht simuliert. |
+| Schnelltasten | Auswahl vor dem Erwerb ist möglich. Für die Benutzung gelten alle normalen Voraussetzungen. Rohstoffe zeigen ihre Verwendung an. Passive Fertigkeiten haben keine ausführbare Aktion. |
+| Linienverkehr | Buchbar sind Direktfahrten. Umstiege wählst du am nächsten Schalter selbst. Es gibt keine freie Steuerung, Sitzplatzwahl oder Zwischenstopps. Durchreisende sehen die Fahrzeuge der Mitspieler. Leerfahrten ohne Fahrgäste werden nicht simuliert. |
 | Ortsleben | Wohnhäuser der Stadtviertel bleiben Kulisse. Der Verkauf am Tresen hat feste Dialoge und Waren. Die freien KI-Gespräche und Nebenaufträge bleiben bei den bisherigen 19 Rollen. |
 | Erkundung | Die Städte teilen sich einige Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
 | Weltereignisse | Eine reguläre Begegnung gleichzeitig, dazu seltene Champions und ein Weltboss. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
@@ -175,6 +178,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.25.0** hat 252 automatisierte Spieltests bestanden. Die neuen Prüfungen umfassen alle belegbaren Gegenstände, Rezepte und Zauber, gesperrte Belegungen, gemeinsame Abklingzeiten und die Zielwahl für alle 24 Fahrtrichtungen.
+- In einer lokalen Spielwelt mit simulierten Touch-Eingaben in Chromium und WebKit wurden Belegung, Rücksetzen, Zauber, Geländewahl, Ausrüstung, Verbrauch und Materialanzeige geprüft. Im Fahrplan wurden Ziele in Lichtfurt und Dornhafen per Karte und Liste gewechselt und eine Fahrt ab Lichtfurt gebucht. Für 24 Richtungen bei acht Breiten zwischen 320 und 1.180 Pixeln wurden alle Ortsbeschriftungen in beiden Browsern auf Überlappungen und abgeschnittene Namen geprüft. Der Test auf echter iPad-Hardware bleibt offen.
 - **0.24.1** hat 249 automatisierte Spieltests und vier Prüfungen am echten Piper-Modell bestanden. Getestet wurden unter anderem der Sprint über 14 Sekunden, die Lautausgabe für alle 31 Arten, der Beginn eines Spezialangriffs, die 19 benannten Stimmen und die Sprecherwechsel in beiden Zweigen der Auftragsreihen.
 - In Chromium und WebKit mit simuliertem Touch blieben lange Questziele, Weltmeldungen, Bossanzeige und Kurzmeldungen bei neun Bildschirmgrößen getrennt. Questziel und Schließen waren auch mit Maus in Chromium bei vier Größen erreichbar. In beiden Browsern wurden die Audiosignale von Wolf, Drache, Bär und Golem gemessen. Bei Miras Übergabe bis zum Folgeauftrag für Nele wurden vier Sprachaufträge mit Miras Kennung und echte MP3-Antworten geprüft. Ein Hörtest auf einem echten iPad steht aus.
 
@@ -257,6 +262,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.25.0** vom 18. Dezember 2026 ergänzt Linienkarten an Post und Hafen, erweitert die acht Schnelltasten und bebildert Zauber, Ausrüstung und Vorräte.
 - **0.24.1** vom 18. Dezember 2026 trennt die Hinweise oben im Spiel, unterscheidet Angriffsrufe und Trefferlaute, senkt die Sprintkosten und korrigiert die Stimmen bei Questwechseln und Abgaben.
 
 - **0.24.0** vom 18. Dezember 2026 ergänzt sechs anhaltende Flächenzauber, begehbare Berge, Klettern, Höhenvorteil und Sprung. Bestehende Figuren starten mit Klettern auf Rang 0. Ihre bisherigen Übungen und Gebietskenntnisse bleiben erhalten.

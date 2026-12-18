@@ -1,0 +1,189 @@
+import { actions, hints, spells, skills, names, recipes } from './world.js'
+import { gear, required, usable, equipped, qualities } from './equipment.js'
+import { elixirs } from './arcana.js'
+import { fieldMagic } from './elements.js'
+import { weapons, rank, catalog } from './progression.js'
+import { costText, techniques, thresholds } from './combat.js'
+import { burning } from './exploration.js'
+
+export const defaults = ['act1', 'fire', 'heal', 'act4', 'act5', 'act6', 'act7', 'act8']
+
+// Only keys in this catalogue can be saved. Actual use always goes through
+// the ordinary server checks for the corresponding spell, item or action.
+const choices = new Map()
+const add = (key, group, title, image, data) => choices.set(key, { key, group, title, image, ...data })
+const modes = { blade: 'sword', wrestle: 'wrestle', magic: 'wand' }
+const weaponArt = (mode) => weapons[mode].item || modes[mode]
+const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
+for (const spell of spellOrder) {
+  const s = spells[spell]
+  const hint = 'Magie ' + s.level + ' · ' + s.mana + ' Mana'
+  add(spell, 'Zauber', s.name, spell, { spell, hint })
+  if (Object.hasOwn(fieldMagic, spell))
+    add('field.' + spell, 'Zauber', s.name + ' · Gelände', spell, { spell, field: true, hint })
+}
+for (const [n, image] of Object.entries([
+  'target',
+  'sword',
+  null,
+  null,
+  'chop',
+  'mine',
+  'fish',
+  'tame',
+  'potion',
+])) {
+  if (!image) continue
+  add(+n === 0 ? 'interact' : 'act' + n, +n === 8 ? 'Gepäck' : 'Aktionen', actions[n], image, {
+    action: +n,
+    hint: hints[n],
+  })
+}
+for (const k of Object.keys(modes))
+  add(k, 'Kampf', weapons[k].name, modes[k], { switchTo: k, hint: 'Waffenart wechseln' })
+for (const [mode, moves] of Object.entries(techniques)) {
+  for (const [special, t] of moves.entries())
+    add('tech.' + mode + '.' + special, 'Kampf', t.name, weaponArt(mode), {
+      mode,
+      special,
+      hint: weapons[mode].name + ' ' + thresholds[special] + ' · ' + costText(mode, t),
+    })
+}
+for (const [k, v] of Object.entries(gear))
+  add(k, 'Ausrüstung', v.name, k, {
+    item: k,
+    hint:
+      qualities[v.tier].name +
+      (v.damage ? ' · ' + skills[v.slot] + ' ' + required(v) : ' · ' + v.guard + ' Schutz'),
+  })
+const uses = { bread: 'eat', bandage: 'bandage', torch: 'torch' }
+for (const key of Object.keys(names)) {
+  if (key === 'potion' || Object.hasOwn(gear, key)) continue
+  const op = Object.hasOwn(elixirs, key) ? 'drink' : uses[key]
+  const page =
+    key === 'rune' ? 'map' : key === 'chest' ? 'home' : key.startsWith('scroll_') ? 'magic' : 'material'
+  const hint = {
+    map: 'Reiseziel wählen',
+    home: 'Hausbau öffnen',
+    magic: 'Im Zauberbuch anzeigen',
+    material: 'Vorrat und Verwendung',
+  }[page]
+  add(
+    key,
+    op || page !== 'material' ? 'Gepäck' : 'Material',
+    names[key],
+    key,
+    op
+      ? {
+          op,
+          hint:
+            elixirs[key]?.desc ||
+            { eat: 'Essen', bandage: 'Verbinden', torch: 'Anzünden oder löschen' }[op],
+        }
+      : { page, hint },
+  )
+}
+for (const key of Object.keys(recipes))
+  add('craft.' + key, 'Handwerk', names[key], key, {
+    craft: key,
+    hint: 'Herstellen · ' + skills[recipes[key].skill] + ' ' + (recipes[key].level || 0),
+  })
+add('ride', 'Aktionen', 'Auf- und absteigen', 'ride', { op: 'ride', hint: 'Reittier wechseln' })
+add('leap', 'Aktionen', 'Springen', 'leap', { op: 'leap', hint: 'In Laufrichtung springen' })
+const skillArt = {
+  meditation: 'mana',
+  vet: 'fish',
+  track: 'tame',
+  map: 'rune',
+  hide: 'invisible',
+  music: 'chorus',
+  peace: 'spring',
+  discord: 'chain',
+  firemaking: 'torch',
+}
+for (const [skill, [name, , , action]] of Object.entries(catalog)) {
+  if (action)
+    add('skill.' + skill, 'Aktionen', name, skillArt[skill], {
+      hint: action,
+      ...(skill === 'firemaking' ? { page: 'settings' } : { skill }),
+    })
+}
+export const pages = {
+  bag: 'Rucksack',
+  magic: 'Zauberbuch',
+  skills: 'Fertigkeiten',
+  craft: 'Handwerk',
+  map: 'Weltkarte',
+  home: 'Heim & Tiere',
+  team: 'Team',
+  guilds: 'Gilden',
+  ranking: 'Rangliste',
+  quests: 'Auftragsbuch',
+  chronicle: 'Die achte Glocke',
+  settings: 'Einstellungen',
+  shortcuts: 'Schnelltasten',
+  actions: 'Aktionen',
+}
+for (const [page, name] of Object.entries(pages))
+  add('page.' + page, 'Fenster', name, null, { page, hint: 'Öffnen' })
+
+export const categories = [
+  'Zauber',
+  'Gepäck',
+  'Kampf',
+  'Ausrüstung',
+  'Aktionen',
+  'Material',
+  'Handwerk',
+  'Fenster',
+]
+export const entries = (group) => [...choices.values()].filter((v) => v.group === group)
+export function binding(p, i) {
+  const saved = p.quick?.[i]
+  return choices.has(saved) ? saved : defaults[i - 1]
+}
+export function assign(p, i, k) {
+  if (!Number.isInteger(i) || i < 1 || i > 8 || !choices.has(k)) return false
+  p.quick ??= {}
+  if (k === defaults[i - 1]) delete p.quick[i]
+  else p.quick[i] = k
+  return true
+}
+
+export function shortcut(p, k, now = 0) {
+  const v = choices.get(k)
+  if (!v) return
+  let reason = '',
+    active = false,
+    count
+  if (v.spell) {
+    const s = spells[v.spell]
+    if (!p.book.includes(v.spell)) reason = 'Bei Alrik lernen'
+    else if (rank(p, 'magic') < s.level) reason = 'Magie ' + s.level + ' benötigt'
+  } else if (v.item) {
+    const g = gear[v.item]
+    if (!p.bag[k]) reason = 'Fehlt im Rucksack'
+    else if (!usable(p, g)) reason = skills[g.slot] + ' ' + required(g) + ' benötigt'
+    active = equipped(p, g.slot)?.id === k && (!g.damage || p.weapon === g.slot)
+  } else if (v.action === 1) {
+    const weapon = equipped(p, p.weapon)
+    return {
+      ...v,
+      title: 'Angriff · ' + (weapon?.name || weapons[p.weapon].name),
+      image: weapon?.id || weaponArt(p.weapon),
+      mode: p.weapon,
+      hint: weapons[p.weapon].range + ' m · ' + costText(p.weapon),
+    }
+  } else if (v.special !== undefined) {
+    if (p.weapon !== v.mode) reason = weapons[v.mode].name + ' anlegen'
+    else if (rank(p, v.mode) < thresholds[v.special])
+      reason = skills[v.mode] + ' ' + thresholds[v.special] + ' benötigt'
+  } else if (v.switchTo) active = p.weapon === k
+  else if (k === 'ride') active = !!p.mount
+  else if (v.action === 8 || Object.hasOwn(names, k)) {
+    count = p.bag[v.action === 8 ? 'potion' : k] || 0
+    active = k === 'torch' ? burning(p, now) : v.op === 'drink' && p[k] > now
+    if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
+  }
+  return { ...v, active, count, locked: !!reason, reason }
+}

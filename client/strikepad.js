@@ -13,7 +13,7 @@ import {
 import { weapons, rank } from './progression.js'
 import { species } from './depths.js'
 import { skills } from './world.js'
-const signs = {
+export const signs = {
   volley: 'M12 22V2M9 5 12 2 15 5 M10 22 2 7 2 13M2 7 7 9M14 22 22 7V13M22 7 17 9',
   snipe: 'M12 4A8 8 0 1 1 11.99 4M12 1V7M12 17V23M1 12H7M17 12H23M12 11V13',
   cleave: 'M2 19Q9 3 22 6Q10 10 7 21Z',

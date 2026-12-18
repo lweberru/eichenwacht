@@ -110,11 +110,10 @@ export function craftingQuantity(p, r) {
     (r.qty || 1) * (1 + Math.min(3, Math.floor(level / 10)) + Math.floor(Math.max(0, level - 30) / 35))
   )
 }
-export function addEquipment(names, icons, recipes) {
+export function addEquipment(names, recipes) {
   for (const v of Object.values(gear)) {
     if (!v.tier) continue
     names[v.id] = v.name
-    icons[v.id] = icons[v.base]
     const level = qualities[v.tier].rank
     if (!level) continue
     const wood = ['magic', 'ranged'].includes(weapons[v.slot]?.group)

@@ -24,7 +24,7 @@ export function duration(p, now) {
   const left = Math.ceil((burning(p, now) ? p.litUntil - now : p.torchLeft || 0) / 1000)
   return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
 }
-export function inventory(p, now, { money, button, row, tags }) {
+export function inventory(p, now, { button, row, tags }) {
   const set = armament(p, now)
   let html =
     '<div class="loadout"><div class="options"><b>' +
@@ -98,7 +98,7 @@ export function inventory(p, now, { money, button, row, tags }) {
     const v = gear[k],
       active = equipped(p, v.slot)?.id === k && (!weapons[v.slot] || p.weapon === v.slot)
     html += row(
-      v.base,
+      k,
       gearName(k) +
         (p.bag[k] > 1 ? ' × ' + p.bag[k] : '') +
         '<small>' +
@@ -110,7 +110,7 @@ export function inventory(p, now, { money, button, row, tags }) {
         : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v)),
     )
   }
-  html += '<h3>Vorräte</h3>' + money(p)
+  html += '<h3>Vorräte</h3>' + row('gold', '<strong>' + (p.bag.gold || 0) + ' Gold</strong>')
   for (const [k, n] of Object.entries(p.bag)) {
     if (k === 'gold' || k === 'torch' || gear[k]) continue
     html += row(

@@ -400,35 +400,6 @@
 #panel .visit-intro strong {
   color: #f5ce79;
 }
-#panel .departure {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 13px 10px 13px 15px;
-  margin-bottom: 8px;
-  border-left: 3px solid #887356;
-  background: #090e1344;
-}
-#panel .departure small,
-#panel .departure span {
-  font-size: 13px;
-  display: block;
-  margin: 4px 0 0;
-  color: #dacbb3;
-}
-#panel .departure.boarding {
-  border-color: #8fcca4;
-  background: #2458504d;
-}
-#panel .boarding span {
-  color: #ace6be;
-}
-#panel .boarding button:enabled {
-  color: #171717;
-  background: linear-gradient(#ffdf9a, #d6a960);
-  font-weight: bold;
-}
 #panel .visit-footer {
   display: flex;
   justify-content: space-between;
@@ -576,5 +547,277 @@
   #notices div:nth-last-child(n + 3),
   #herald:not([hidden]) ~ #notices div:not(:last-child) {
     display: none;
+  }
+}
+
+#panel.venue:has(.timetable) {
+  width: min(846px, 94vw);
+}
+#panel .timetable {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(285px, 1fr);
+  gap: 20px;
+}
+.route-map {
+  position: relative;
+  aspect-ratio: 1;
+  background: linear-gradient(130deg, #194657, #122c3b);
+  border: 1px solid #c2a371;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: inset 0 0 38px #031218a8;
+  isolation: isolate;
+}
+.route-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.route-map polyline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.route-map .network {
+  stroke: #dbe4c666;
+  stroke-width: 1.5;
+}
+.route-map .direct {
+  stroke: #d9ebec;
+  stroke-dasharray: 3 5;
+  stroke-width: 2;
+}
+.route-map .backing {
+  stroke: #302516;
+  stroke-width: 7;
+}
+.route-map .selected {
+  stroke: #ffcf6d;
+  stroke-width: 3.5;
+}
+.route-map .route-scale {
+  width: 9.26%;
+  position: absolute;
+  left: 8%;
+  bottom: 6%;
+  font-size: 11px;
+  white-space: nowrap;
+  line-height: 1;
+  text-align: center;
+}
+.route-map .route-scale::after {
+  content: '';
+  display: block;
+  margin-top: 3px;
+  height: 5px;
+  border: solid #dac491;
+  border-width: 0 1px 2px;
+}
+#panel .route-map .station-mark {
+  display: grid;
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+  place-items: center;
+  border: 0;
+  background: none;
+  color: #dae0d5;
+  box-shadow: none;
+  padding: 0;
+  font: 500 12px/1.35 system-ui;
+}
+#panel .route-map span.station-mark {
+  pointer-events: none;
+}
+.station-mark i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: #243633;
+}
+.station-mark b {
+  position: absolute;
+  white-space: nowrap;
+  top: calc(50% + 10px);
+  padding: 2px 5px;
+  color: inherit;
+  text-shadow:
+    0 1px 3px #071a1a,
+    0 1px 6px #071a1a;
+}
+.station-mark.above b {
+  bottom: calc(50% + 10px);
+  top: auto;
+}
+.station-mark.west b {
+  top: auto;
+}
+.station-mark.west b {
+  right: calc(50% + 12px);
+}
+.station-mark.inset b {
+  transform: translateX(12%);
+}
+#panel .route-map button.station-mark,
+#panel .route-map .origin {
+  z-index: 1;
+  color: #e3f9ff;
+}
+#panel .route-map .origin {
+  color: #81ffdd;
+}
+#panel .route-map button.station-mark:is([aria-pressed='true'], :hover, :focus-visible) {
+  color: #ffd37c;
+  z-index: 2;
+}
+.route-map button.station-mark i,
+.route-map .origin i {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  border: 3px solid #122028;
+  box-shadow:
+    0 0 0 2px currentColor,
+    0 2px 7px 2px #03110d99;
+}
+.route-map button.station-mark b,
+.route-map .origin b {
+  background: #101f23f2;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+}
+#panel .route-map .reference {
+  font-size: 11px;
+  opacity: 0.76;
+}
+#panel .timetable p {
+  line-height: 1.4;
+  margin-bottom: 0;
+}
+.trip-ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  background: linear-gradient(110deg, #5b412b69, #9e7b3724);
+  border: 1px solid #a48b56;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.trip-ticket strong,
+.trip-ticket small {
+  grid-column: span 2;
+}
+.trip-ticket strong {
+  font: 18px Title;
+  color: #ffe1a0;
+}
+.trip-ticket small {
+  margin: 3px 0 10px;
+  font-size: 13px;
+}
+#panel .trip-ticket button:enabled {
+  background: linear-gradient(#ffdf9a, #d6a960);
+  color: #171717;
+  font-weight: bold;
+}
+#panel .departure {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  text-align: left;
+  gap: 3px;
+  align-items: center;
+  padding: 9px 13px;
+  margin-top: 7px;
+  background: #090e1344;
+  color: #eddfca;
+  border: 1px solid #a69e8c55;
+}
+#panel .departure[aria-pressed='true'] {
+  background: #a4864747;
+  border-color: #ffd37c;
+  box-shadow: inset 3px 0 #f4c778;
+}
+#panel .departure small,
+#panel .departure span {
+  font-size: 13px;
+  color: #dacbb3;
+  font-variant-numeric: tabular-nums;
+}
+#panel .departure small {
+  grid-column: span 2;
+}
+#panel .boarding span {
+  color: #ace6be;
+}
+@media (max-width: 740px) {
+  #panel.venue:has(.timetable) {
+    width: min(475px, 96vw);
+  }
+  #panel .timetable {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #panel.venue:has(.timetable) main {
+    padding: 10px 12px 20px;
+  }
+  #panel .route-map .station-mark {
+    font-size: 11px;
+  }
+  #panel .route-map .reference {
+    font-size: 10px;
+  }
+}
+#panel.venue:has(.timetable) .visit-intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 12px 15px;
+}
+#panel.venue:has(.timetable) .visit-intro h3 {
+  display: none;
+}
+#panel.venue:has(.timetable) .visit-intro > small {
+  font-size: 13px;
+  font-weight: bold;
+}
+#panel.venue:has(.timetable) .visit-intro p {
+  grid-column: 1;
+  margin: 0;
+}
+#panel.venue:has(.timetable) .visit-intro strong {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+}
+#panel.venue:has(.timetable) .listen {
+  margin: 0;
+  justify-content: end;
+}
+@media (max-width: 740px) {
+  #panel.venue:has(.timetable) .visit-intro {
+    padding: 8px 11px;
+  }
+  #panel.venue:has(.timetable) .visit-intro > small {
+    font-size: 11px;
+  }
+  #panel.venue:has(.timetable) .visit-intro strong {
+    font-size: 12px;
+  }
+  #panel.venue:has(.timetable) .listen button span {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  #panel .route-map .station-mark b {
+    padding: 1px 3px;
+    font-size: 10px;
+    line-height: 1.25;
   }
 }

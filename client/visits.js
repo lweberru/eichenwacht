@@ -1,5 +1,6 @@
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
-import { departures, schedule, directions, priceForTrip } from './routes.js'
+import { timetable } from './routeMap.js'
+import { departures, directions } from './routes.js'
 import { dist, price, names } from './world.js'
 import { rank } from './progression.js'
 import { repairCost } from './combat.js'
@@ -67,7 +68,7 @@ export function discoveries(p) {
       : '<p>Suche abseits der Wege nach alten Denkmälern. Jeder erste Fund bringt 12 Gold.</p>')
   )
 }
-export function visitPanel(state, page, id, button, row, read) {
+export function visitPanel(state, page, id, button, row, read, selection) {
   const p = state.me,
     gold = p.bag.gold || 0
   if (page === 'sign') {
@@ -115,42 +116,7 @@ export function visitPanel(state, page, id, button, row, read) {
     gold +
     ' Gold im Beutel</strong></div>'
   const routes = departures(o)
-  if (routes.length) {
-    html +=
-      '<h3>Fahrplan · ' +
-      (o.kind === 'port' ? 'Küstensegler' : 'Postkutsche') +
-      '</h3><p>Bezahle beim Einsteigen. Die Fahrt beginnt zur angegebenen Abfahrt.</p>'
-    for (const line of routes) {
-      const fare = priceForTrip(p, line)
-      const { departure, open } = schedule(line, state.now)
-      const seconds = Math.ceil((departure - state.now) / 1000)
-      const left = seconds - (o.kind === 'port' ? 32 : 24)
-      html +=
-        '<article class="departure ' +
-        (open ? 'boarding' : '') +
-        '"><div><strong>' +
-        line.name +
-        '</strong><small>' +
-        (fare ? fare + ' Gold' : 'Einladung des Königs · kostenlos') +
-        ' · ' +
-        line.duration / 1000 +
-        ' s Fahrt</small><span>Abfahrt in ' +
-        seconds +
-        ' s</span></div><button data-op="board" data-item="' +
-        line.id +
-        '" data-departure="' +
-        departure +
-        '" ' +
-        (!open || gold < fare ? 'disabled' : '') +
-        '>' +
-        (open
-          ? gold < fare
-            ? 'Gold fehlt'
-            : 'Einsteigen'
-          : 'Einstieg in ' + Math.max(1, left) + ' s') +
-        '</button></article>'
-    }
-  }
+  if (routes.length) html += timetable(state, o, routes, selection)
   if (o.kind === 'inn')
     html +=
       '<h3>Gaststube</h3><p>Der Eintopf füllt Leben und Ausdauer auf. Das Bett ist für Gäste kostenlos.</p>' +

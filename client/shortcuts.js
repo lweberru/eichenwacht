@@ -1,160 +1,242 @@
-import { costText, remaining } from './combat.js'
-import { actions, hints, spells, skills } from './world.js'
-import { gear, required, usable, equipped, qualities } from './equipment.js'
-import { weapons, rank } from './progression.js'
+import { remaining, techniques } from './combat.js'
+import { spells, names, recipes, skills } from './world.js'
+import { gear, craftingQuantity } from './equipment.js'
+import { rank, weapons } from './progression.js'
+import { art } from './itemArt.js'
+import { fieldMagic } from './elements.js'
+import { binding, categories, entries, shortcut } from './bindings.js'
+import { signs } from './strikepad.js'
 
-export const defaults = ['act1', 'fire', 'heal', 'act4', 'act5', 'act6', 'act7', 'act8']
-export const binding = (p, i) => p.quick?.[i] || defaults[i - 1]
-export function shortcut(p, k) {
-  if (/^act[145678]$/.test(k)) {
-    const n = +k.slice(-1)
-    if (n !== 1)
-      return {
-        group: 'Aktionen',
-        title: actions[n],
-        hint: hints[n],
-        picture: n,
-        count: n === 8 ? p.bag.potion || 0 : null,
-        action: n,
-      }
-    const weapon = equipped(p, p.weapon)
-    return {
-      group: 'Aktionen',
-      title: 'Angriff · ' + (weapon?.name || weapons[p.weapon].name),
-      hint: weapons[p.weapon].range + ' m · ' + costText(p.weapon),
-      action: 1,
-      mode: p.weapon,
-    }
-  }
-  if (k === 'blade' || k === 'wrestle' || k === 'magic')
-    return {
-      group: 'Waffen',
-      mode: k,
-      title: k === 'blade' ? 'Klinge wechseln' : weapons[k].name,
-      hint: 'Zur Waffenart wechseln',
-      switchTo: k,
-      active: p.weapon === k,
-    }
-  if (Object.hasOwn(spells, k)) {
-    const s = spells[k]
-    return {
-      group: 'Zauber',
-      title: s.name,
-      hint: s.mana + ' MP · ' + s.desc,
-      symbol: s.symbol,
-      spell: k,
-      picture: k === 'fire' ? 2 : k === 'heal' ? 3 : null,
-      locked: !p.book.includes(k) || rank(p, 'magic') < s.level,
-    }
-  }
-  if (Object.hasOwn(gear, k)) {
-    const v = gear[k]
-    if (!v.damage) return
-    return {
-      group: 'Waffen',
-      mode: v.slot,
-      title: v.name,
-      hint: qualities[v.tier].name + ' · ' + skills[v.slot] + ' ' + required(v),
-      item: k,
-      locked: !p.bag[k] || !usable(p, v),
-      active: p.weapon === v.slot && equipped(p, v.slot)?.id === k,
-    }
-  }
-}
-export function assign(p, i, k) {
-  if (!Number.isInteger(i) || i < 1 || i > 8 || typeof k !== 'string') return false
-  const option = shortcut(p, k)
-  if (!option || option.locked) return false
-  p.quick ??= {}
-  if (k === defaults[i - 1]) delete p.quick[i]
-  else p.quick[i] = k
-  return true
-}
+export { binding, defaults, assign, shortcut } from './bindings.js'
+const slots = [1, 2, 3, 4, 5, 6, 7, 8]
+const assigned = (p, k) => slots.filter((i) => binding(p, i) === k)
 export function spellKeys(p, k) {
   const keys = []
   if (/^[A-Z]$/.test(spells[k].shortcut)) keys.push(spells[k].shortcut)
-  for (let i = 1; i <= 8; i++) if (binding(p, i) === k) keys.push(i)
+  keys.push(...assigned(p, k))
   return keys.length ? ' · ' + keys.join(' / ') : ''
 }
-export function editor(p) {
-  const entries = [
-    ...new Set([
-      ...defaults,
-      'blade',
-      'wrestle',
-      'magic',
-      ...p.book,
-      ...Object.keys(p.bag),
-      ...Object.values(p.quick || {}),
-    ]),
-  ]
-  const groups = {}
-  for (const k of entries) {
-    const v = shortcut(p, k)
-    if (v) (groups[v.group] ??= []).push([k, v])
-  }
-  let html =
-    '<div class="options"><button data-go="bag">Rucksack</button><button data-go="magic">Zauberbuch</button></div><p>Wähle die Belegung für diese Figur. Wähle für jedes Feld eine Aktion, eine Waffe oder einen Zauber. Tippe später auf das Feld, um es zu benutzen.</p>'
-  for (let i = 1; i <= 8; i++) {
-    const k = binding(p, i)
-    html +=
-      '<label class="bind"><b>' + i + '</b><select aria-label="Taste ' + i + '" data-bind="' + i + '">'
-    for (const [group, items] of Object.entries(groups)) {
-      html += '<optgroup label="' + group + '">'
-      for (const [id, v] of items) {
-        if (v.locked && k !== id) continue
-        html +=
-          '<option value="' +
-          id +
-          '" ' +
-          (k === id ? 'selected ' : '') +
-          (v.locked ? 'disabled' : '') +
-          '>' +
-          v.title +
-          (v.locked ? ' · gesperrt' : '') +
-          '</option>'
-      }
-      html += '</optgroup>'
-    }
-    html += '</select></label>'
-  }
-  return html + '<button data-op="resetKeys">Standard wiederherstellen</button>'
+
+export function pin(p, key) {
+  const k = key === 'potion' ? 'act8' : key
+  const used = slots.filter((i) => [k, 'field.' + k].includes(binding(p, i)))
+  return (
+    '<button class="pin" data-pin="' +
+    k +
+    '" title="Auf Schnelltaste legen">' +
+    (used.length ? 'Taste ' + used.join(', ') : 'Belegen') +
+    '</button>'
+  )
 }
-export function refreshBar(bar, p, picture, icon, now) {
-  for (let i = 1; i <= 8; i++) {
+
+function symbol(v, icon) {
+  if (v.special !== undefined) {
+    const t = techniques[v.mode][v.special]
+    return (
+      '<span class="art command"><svg viewBox="0 0 24 24"><path d="' +
+      signs[t.effect] +
+      '"/></svg></span>'
+    )
+  }
+  if (v.page && !v.image)
+    return '<span class="art command">' + icon(v.page === 'chronicle' ? 'quests' : v.page) + '</span>'
+  const badge = v.field ? '◎' : v.craft ? '⚒' : v.action === 1 ? '⚔' : ''
+  return art(v.image) + (badge ? '<i class="action-badge">' + badge + '</i>' : '')
+}
+
+function slotButtons(p, icon, selected, pick) {
+  return (
+    '<div class="key-slots">' +
+    slots
+      .map((i) => {
+        const v = shortcut(p, binding(p, i))
+        return (
+          '<button data-slot="' +
+          i +
+          '" aria-pressed="' +
+          (pick ? v.key === pick : i === selected) +
+          '" aria-label="Taste ' +
+          i +
+          ' · ' +
+          v.title +
+          '" title="' +
+          v.title +
+          '">' +
+          symbol(v, icon) +
+          '<b>' +
+          i +
+          '</b></button>'
+        )
+      })
+      .join('') +
+    '</div>'
+  )
+}
+
+export function picker(p, key, icon) {
+  const v = shortcut(p, key)
+  return (
+    '<div class="pick-title">' +
+    symbol(v, icon) +
+    '<div><small>Schnelltaste wählen</small><h3 id="pick-title">' +
+    v.title +
+    '</h3></div><button data-dismiss aria-label="Abbrechen">×</button></div>' +
+    (v.spell && fieldMagic[v.spell]
+      ? '<div class="options">' +
+        [v.spell, 'field.' + v.spell]
+          .map(
+            (k) =>
+              '<button data-pin="' +
+              k +
+              '" class="' +
+              (k === key ? 'on' : '') +
+              '">' +
+              (k === v.spell ? 'Direkt wirken' : 'Gelände wählen') +
+              '</button>',
+          )
+          .join('') +
+        '</div>'
+      : '') +
+    slotButtons(p, icon, 0, key) +
+    '<p>' +
+    (v.reason ? v.reason + ' · ' : '') +
+    'Tippe auf den Platz, den du ersetzen möchtest.</p>'
+  )
+}
+
+export function editor(p, slot = 1, category = 'Zauber', icon = () => '') {
+  const current = shortcut(p, binding(p, slot))
+  const header =
+    '<div class="bind-head">' +
+    slotButtons(p, icon, slot) +
+    '<div class="bind-current"><strong>' +
+    slot +
+    ' · ' +
+    current.title +
+    '</strong><button data-op="resetKeys">Alle zurücksetzen</button></div>' +
+    '<div class="bind-tabs">' +
+    categories
+      .map(
+        (group) =>
+          '<button data-category="' +
+          group +
+          '" aria-pressed="' +
+          (group === category) +
+          '">' +
+          group +
+          '</button>',
+      )
+      .join('') +
+    '</div></div>'
+  const options = entries(category).filter((v) => !v.field)
+  const priority = (v) => (v.spell ? p.book.includes(v.spell) : !!p.bag[v.key])
+  if (['Zauber', 'Ausrüstung', 'Gepäck', 'Material'].includes(category))
+    options.sort((a, b) => +priority(b) - priority(a))
+  const choose = (key, label) =>
+    '<button data-choice-key="' +
+    key +
+    '" class="' +
+    (current.key === key ? 'on' : '') +
+    '">' +
+    label +
+    '</button>'
+  return (
+    header +
+    '<p>Oben Platz wählen, unten belegen. Gesperrte Einträge werden nutzbar, sobald die Voraussetzungen erfüllt sind.</p>' +
+    options
+      .map(({ key }) => {
+        const v = shortcut(p, key)
+        const used = assigned(p, key)
+        return (
+          '<div class="row key-entry">' +
+          symbol(v, icon) +
+          '<div><strong>' +
+          v.title +
+          '</strong>' +
+          (used.length ? ' · ' + used.join(', ') : '') +
+          '<small>' +
+          v.hint +
+          (v.reason ? ' · <em>' + v.reason + '</em>' : '') +
+          '</small></div><span class="key-options">' +
+          choose(key, current.key === key ? '✓ ' + slot : 'Belegen') +
+          (v.spell && fieldMagic[key] ? choose('field.' + key, 'Gelände') : '') +
+          '</span></div>'
+        )
+      })
+      .join('') +
+    '<div class="options"><button data-go="magic">Zauberbuch</button><button data-go="bag">Rucksack</button></div>'
+  )
+}
+
+// Materials have no "use" command. Show how to spend them and keep the
+// decision to craft (and pay for) a specific recipe with the player.
+export function material(p, key, row, button) {
+  let html = row(key, '<strong>' + names[key] + ' × ' + (p.bag[key] || 0) + '</strong>', pin(p, key))
+  const uses = (table) => Object.entries(table).filter(([, v]) => v.cost[key])
+  const products = uses(recipes)
+  if (products.length) html += '<h3>Herstellen</h3>'
+  for (const [id, r] of products) {
+    const enough =
+      rank(p, r.skill) >= (r.level || 0) && Object.entries(r.cost).every(([k, n]) => p.bag[k] >= n)
+    html += row(
+      id,
+      names[id] +
+        ' × ' +
+        craftingQuantity(p, r) +
+        '<small>' +
+        skills[r.skill] +
+        ' ' +
+        (r.level || 0) +
+        ' · ' +
+        Object.entries(r.cost)
+          .map(([k, n]) => names[k] + ' ' + (p.bag[k] || 0) + '/' + n)
+          .join(' · ') +
+        '</small>',
+      button('Herstellen', 'craft', id, !enough),
+    )
+  }
+  const magic = uses(spells)
+  if (magic.length)
+    html +=
+      '<h3>Zauber</h3>' +
+      magic
+        .map(([k, s]) => row(k, s.name + ' · ' + s.cost[key] + ' × ' + names[key], pin(p, k)))
+        .join('')
+  const tip = {
+    arrow: 'Spezialschüsse verbrauchen einen Pfeil.',
+    lockpick: 'Gehe zu einer verschlossenen Truhe und interagiere mit ihr.',
+    gold: 'Besuche Händler, Poststellen und Häfen, um Gold auszugeben.',
+  }[key]
+  return (
+    html +
+    (tip ? '<p>' + tip + '</p>' : '') +
+    '<button data-go="bag">Rucksack</button> <button data-go="craft">Handwerk</button>'
+  )
+}
+
+export function refreshBar(bar, p, icon, now) {
+  for (const i of slots) {
     const b = bar.children[i - 1],
       k = binding(p, i),
-      v = shortcut(p, k)
-    const image =
-      v.picture ||
-      { blade: 1, axe: 4, crossbow: 4, magic: 2, archery: 4, mace: 5, wrestle: 14, fencing: 1 }[v.mode]
-    const bow = weapons[v.mode]?.group === 'ranged'
-    const count = bow ? p.bag.arrow || 0 : v.count
-    const signature = [k, v.title, v.locked, v.active, count].join('/')
-    const wait = remaining(p, k === 'act8' ? 'potion' : k, now)
+      v = shortcut(p, k, now)
+    const ranged = weapons[v.mode || gear[k]?.slot]?.group === 'ranged'
+    const count = ranged ? p.bag.arrow || 0 : v.count
+    const signature = [k, v.title, v.image, v.reason, v.active, count].join('/')
+    const timer =
+      v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
+    const wait = remaining(p, timer, now)
     b.dataset.timer = wait ? Math.ceil(wait) + 's' : ''
     if (signature === b.dataset.signature) continue
     b.dataset.signature = signature
-    b.dataset.hint = v.hint
+    b.dataset.hint = [v.hint, v.reason].filter(Boolean).join(' · ')
     b.setAttribute('aria-label', v.title)
-    b.disabled = !!v.locked
+    b.classList.toggle('locked', !!v.locked)
     b.classList.toggle('chosen', !!v.active)
-    b.style.cssText = image ? picture(image) : 'background:radial-gradient(#294256,#101520)'
-    let content = '<kbd>' + i + '</kbd>'
-    if (bow || ['magic', 'axe'].includes(v.mode))
-      content +=
-        '<span class="bow-art">' +
-        icon(v.mode === 'magic' ? 'wand' : v.mode === 'archery' ? 'bow' : v.mode) +
-        '</span>'
-    if (!image) content += '<span class="sigil ' + v.spell + '">' + v.symbol + '</span>'
-    if (v.item)
-      content +=
-        '<b class="rarity" style="color:' +
-        qualities[gear[k].tier].color +
-        '">' +
-        ['I', 'II', 'III', 'IV', 'V'][gear[k].tier] +
-        '</b>'
-    if (count != null) content += '<span class="count">' + count + '</span>'
-    b.innerHTML = content
+    b.innerHTML =
+      symbol(v, icon) +
+      '<kbd>' +
+      i +
+      '</kbd>' +
+      (count != null ? '<span class="count">' + count + '</span>' : '')
   }
 }

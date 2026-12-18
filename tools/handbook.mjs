@@ -94,7 +94,9 @@ out.push(
   '',
   'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
-  '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und für anhaltende Felder eine freie Stelle am Boden antippen.',
+  '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
+  '',
+  'Alle 22 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.',
   '',
   'Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.',
   '',
@@ -290,7 +292,7 @@ table(
     ]),
 )
 out.push(
-  'Am Schalter siehst du die verbleibende Zeit. Der Einstieg ist in den letzten 24 Sekunden vor der Kutschfahrt oder 32 Sekunden vor der Schiffsreise möglich. Die Fahrtdauer zählt ab Abfahrt.',
+  'Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein direktes Ziel oder eine Zeile im Fahrplan. Die Strecke leuchtet golden. Prüfe Richtung, Länge, Fahrzeit, Preis und die verbleibende Zeit. Erst **Einsteigen** bucht die Fahrt. Deine Erkundungskarte bleibt beim Vergleichen unverändert. Der Einstieg ist in den letzten 24 Sekunden vor der Kutschfahrt oder 32 Sekunden vor der Schiffsreise möglich. Die Fahrtdauer zählt ab Abfahrt.',
   '',
 )
 table(

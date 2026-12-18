@@ -1,5 +1,6 @@
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
+import { updateDepartures } from './routeMap.js'
 import { visitPanel, journeyLabel, follow, guideHall, paintRoute, discoveries, route } from './visits.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
@@ -18,11 +19,13 @@ import { partyKey, partyPanel } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
-import { editor, refreshBar } from './shortcuts.js'
+import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
+import { pages } from './bindings.js'
+import { art } from './itemArt.js'
 import { danger, frontier, camps } from './frontier.js'
 import { inventory, stables, gearName, properties, duration } from './loadout.js'
 import { spellBook, atMaster, herbList } from './grimoire.js'
-import { elixirs, herbs } from './arcana.js'
+import { elixirs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
 import { burning, hour, darkness } from './exploration.js'
@@ -48,7 +51,7 @@ import {
   agilitySkills,
 } from './progression.js'
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
-import { dist, safe, zone, skills, icons, names, recipes, price, label } from './world.js'
+import { dist, safe, zone, skills, names, recipes, price, label } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
@@ -95,23 +98,11 @@ const titles = {
   venue: 'Zu Besuch',
   sign: 'Wegweiser',
   relic: 'Entdeckung',
-  actions: 'Aktionen',
   wardrobe: 'Garderobe',
-  chronicle: 'Die achte Glocke',
-  team: 'Team',
-  ranking: 'Rangliste',
-  guilds: 'Gilden',
-  shortcuts: 'Schnelltasten',
+  ...pages,
+  material: 'Verwendung',
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
-  quests: 'Auftragsbuch',
-  magic: 'Zauberbuch',
-  bag: 'Rucksack',
-  skills: 'Fertigkeiten',
-  craft: 'Handwerk',
-  home: 'Heim & Tiere',
-  settings: 'Einstellungen',
-  map: 'Weltkarte',
   market: 'Markt von Lichtfurt',
 }
 export const menus = {
@@ -123,18 +114,6 @@ export const menus = {
   settings: 'O',
   map: 'M',
 }
-const picture = (i) =>
-  'background-position:' + ((i % 4) * 100) / 3 + '% ' + (Math.floor(i / 4) * 100) / 3 + '%'
-const art = (k) =>
-  herbs[k] || elixirs[k] || k?.startsWith('scroll_')
-    ? '<div class="art item-symbol" style="color:' +
-      (herbs[k] ? '#' + herbs[k][1].toString(16) : elixirs[k] ? '#7edfd5' : '#eec37a') +
-      '">' +
-      (herbs[k] ? '❀' : elixirs[k] ? '⚗' : '✧') +
-      '</div>'
-    : ['bow', 'arrow', 'wand', 'axe', 'crossbow'].includes(gear[k]?.base || k)
-      ? '<div class="art bow-art">' + icon(gear[k]?.base || k) + '</div>'
-      : '<div class="art" style="' + picture(icons[k]) + '"></div>'
 const row = (k, text, btn = '') =>
   '<div class="row">' + (k ? art(k) : '') + '<div>' + text + '</div>' + btn + '</div>'
 const button = (txt, op, item = '', disabled = false) =>
@@ -261,7 +240,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   const readSurvey = surveyReader()
-  let board, guildBook, guildPane
+  let board, guildBook, guildPane, selection, lastDepartureTick
   let page = '',
     tab = 'shop',
     state,
@@ -286,10 +265,35 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   })
   const panel = $('#panel'),
     main = $('main')
+  const chooser = $('#slot-picker')
+  let slot = 1,
+    category = 'Zauber'
+  function chooseSlot(i) {
+    if (chooser.open) {
+      send({ op: 'bind', slot: i, item: chooser.dataset.key })
+      chooser.close()
+    } else if (page === 'shortcuts') {
+      slot = i
+      signature = ''
+      render()
+    } else quick(i)
+  }
+  function showSlots(key) {
+    chooser.dataset.key = key
+    chooser.innerHTML = picker(state.me, key, icon)
+    if (!chooser.open) chooser.showModal()
+  }
+  chooser.addEventListener('keydown', (e) => {
+    if (/^[1-8]$/.test(e.key)) {
+      e.preventDefault()
+      if (!e.repeat) chooseSlot(+e.key)
+    }
+    e.stopPropagation()
+  })
   const bar = $('#bar'),
     menu = $('#menu')
   for (let i = 1; i <= 8; i++)
-    bar.insertAdjacentHTML('beforeend', '<button class="action art" data-act="' + i + '"></button>')
+    bar.insertAdjacentHTML('beforeend', '<button class="action" data-act="' + i + '"></button>')
   for (const [k, v] of Object.entries(menus))
     if (k !== 'map')
       menu.insertAdjacentHTML(
@@ -414,6 +418,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     render()
   }
   function open(k, shopID, incoming = null) {
+    if (chooser.open) chooser.close()
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
       k = 'venue'
       shopID = state.me.room.venue
@@ -430,6 +435,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     page = page === k && !(shopID && shopID !== shop) ? '' : k
     panel.hidden = !page
     signature = ''
+    selection = undefined
     shop = shopID || ''
     tab = shop ? 'market' : 'shop'
     tip.style.display = 'none'
@@ -443,21 +449,23 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     panel.className = page
     $('#badge').innerHTML = icon(
-      page === 'chronicle'
-        ? 'quests'
-        : page === 'wardrobe'
-          ? 'bag'
-          : page === 'shortcuts'
-            ? 'settings'
-            : page === 'guidebook'
-              ? 'skills'
-              : page === 'dialogue'
-                ? 'chat'
-                : page === 'venue'
-                  ? 'market'
-                  : ['sign', 'relic'].includes(page)
-                    ? 'map'
-                    : page,
+      page === 'material'
+        ? 'bag'
+        : page === 'chronicle'
+          ? 'quests'
+          : page === 'wardrobe'
+            ? 'bag'
+            : page === 'shortcuts'
+              ? 'settings'
+              : page === 'guidebook'
+                ? 'skills'
+                : page === 'dialogue'
+                  ? 'chat'
+                  : page === 'venue'
+                    ? 'market'
+                    : ['sign', 'relic'].includes(page)
+                      ? 'map'
+                      : page,
     )
     $('h2').textContent = shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
@@ -468,6 +476,27 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.route) {
+      selection = b.dataset.route
+      const onMap = b.classList.contains('station-mark')
+      signature = ''
+      render()
+      main
+        .querySelector((onMap ? '.station-mark' : '.departure') + '[aria-pressed=true]')
+        ?.focus({ preventScroll: true })
+      if (!onMap) main.querySelector('.route-map')?.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    if (b.dataset.pin) return showSlots(b.dataset.pin)
+    if (b.dataset.slot) return chooseSlot(+b.dataset.slot)
+    if (b.hasAttribute('data-dismiss')) return chooser.close()
+    if (b.dataset.category) {
+      category = b.dataset.category
+      signature = ''
+      main.scrollTop = 0
+      return render()
+    }
+    if (b.dataset.choiceKey) return send({ op: 'bind', slot, item: b.dataset.choiceKey })
     if (main.contains(b) && page === 'actions' && (key || b.dataset.direct)) {
       open('')
       if (b.dataset.direct === 'chat') return chat('world')
@@ -475,7 +504,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (b.dataset.direct) return send({ op: b.dataset.direct })
     }
     if (key) {
-      if (bar.contains(b)) quick(+key)
+      if (bar.contains(b)) chooseSlot(+key)
       else act(+key)
       return
     }
@@ -654,9 +683,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   })
   main.onchange = (e) => {
     if (page === 'guilds' && e.target.type === 'radio') return previewCrest(main)
-    if (!e.target.dataset.bind) return
-    send({ op: 'bind', slot: +e.target.dataset.bind, item: e.target.value })
-    e.target.blur()
   }
   main.oninput = (e) => {
     if (page === 'wardrobe') preview(main, state.me.outfit)
@@ -713,7 +739,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.skills,
                       p.practice,
                       p.discoveries,
-                      page === 'venue' && Math.ceil(state.now / 1000),
+                      page === 'venue' && p.royalRide,
                       page === 'skills' && p.idle,
                       home,
                       p.room,
@@ -760,13 +786,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'magic' ? Math.floor(p.mp) : 0,
                     ],
     )
-    if (sig === signature) return
+    if (sig === signature) {
+      if (page === 'venue' && lastDepartureTick !== Math.ceil(state.now / 1000)) {
+        lastDepartureTick = Math.ceil(state.now / 1000)
+        updateDepartures(main, state)
+      }
+      return
+    }
     signature = sig
     const pos = main.scrollTop
     reading.begin()
     let html = ''
     if (['venue', 'sign', 'relic'].includes(page))
-      html = visitPanel(state, page, shop, button, row, reading.line)
+      html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team') html = partyPanel(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
@@ -791,9 +823,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
         attackDetails(p) +
-        inventory(p, state.now, { money, button, row, tags })
+        inventory(p, state.now, {
+          button,
+          row: (k, body, actions) =>
+            row(k, body, '<span class="key-options">' + (actions || '') + pin(p, k) + '</span>'),
+          tags,
+        })
     if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'))
-    if (page === 'shortcuts') html = editor(p)
+    if (page === 'shortcuts') html = editor(p, slot, category, icon)
+    if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
       html =
         '<div class="stats">' +
@@ -831,7 +869,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               attributes[stat] +
               (agilitySkills.includes(k) ? ' + Tempo' : '') +
               '</small>',
-            action ? button(action, 'skill', k) : '',
+            action
+              ? '<span class="key-options">' +
+                  button(action, 'skill', k) +
+                  pin(p, 'skill.' + k) +
+                  '</span>'
+              : '',
           )
         }
       }
@@ -871,7 +914,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ' · ' +
             (gear[k] ? properties(gear[k]) : elixirs[k]?.desc || tags[k]) +
             '</small>',
-          button('Herstellen', 'craft', k, !enough),
+          '<span class="key-options">' +
+            button('Herstellen', 'craft', k, !enough) +
+            pin(p, 'craft.' + k) +
+            '</span>',
         )
       }
       html +=
@@ -1235,6 +1281,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (state?.me.id !== data.me.id) {
       follow()
       hideStory = false
+      category = 'Zauber'
+      slot = 1
     }
     const animal = $('#animal-offer'),
       bond = data.animal
@@ -1329,7 +1377,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const total =
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
     setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))
-    refreshBar(bar, p, picture, icon, state.now)
+    refreshBar(bar, p, icon, state.now)
     portrait($('#portrait .art'), p)
     strikepad($('#strikepad'), state, icon)
     $('#interior').hidden = !p.room
@@ -1464,6 +1512,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   return {
     open,
+    chooseSlot,
+    openScroll(key) {
+      if (page !== 'magic') open('magic')
+      main.querySelector('[data-spell-id="' + key + '"]')?.scrollIntoView({ block: 'center' })
+    },
     resetGuildChat,
     guildUpdate(m) {
       if (m.guildChat) {

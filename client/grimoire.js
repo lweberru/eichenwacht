@@ -1,6 +1,7 @@
 import { accuracy, recoverySeconds, remaining } from './combat.js'
 import { fieldMagic } from './elements.js'
-import { spellKeys } from './shortcuts.js'
+import { art } from './itemArt.js'
+import { spellKeys, pin } from './shortcuts.js'
 import { herbs, master } from './arcana.js'
 import { rank, decimal, skillValue } from './progression.js'
 import { dist, names, spells } from './world.js'
@@ -10,14 +11,8 @@ export const herbList = () =>
   '<h3>Kräuter sammeln</h3>' +
   Object.entries(herbs)
     .map(
-      ([id, [name, color, region]]) =>
-        '<div class="flora"><i style="background:#' +
-        color.toString(16).padStart(6, '0') +
-        '"></i>' +
-        name +
-        '<span>' +
-        region +
-        '</span></div>',
+      ([id, [name, , region]]) =>
+        '<div class="flora">' + art(id) + name + '<span>' + region + '</span></div>',
     )
     .join('')
 export function spellBook(state, button, touch = false) {
@@ -64,11 +59,11 @@ export function spellBook(state, button, touch = false) {
         : v.fee + ' Gold'
       const study = trained && teacher && (v.scroll ? p.bag[v.scroll] : p.bag.gold >= v.fee)
       html +=
-        '<div class="row"><span class="sigil ' +
+        '<div class="row" data-spell-id="' +
         k +
         '">' +
-        v.symbol +
-        '</span><div><strong>' +
+        art(k) +
+        '<div><strong>' +
         v.name +
         '</strong> · ' +
         v.mana +
@@ -87,18 +82,17 @@ export function spellBook(state, button, touch = false) {
           .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
           .join(' · ') +
         '</small></div>' +
+        '<span class="spell-actions">' +
         (known
-          ? '<div class="spell-actions">' +
-            button(
+          ? button(
               wait ? 'Noch ' + wait + ' s' : 'Wirken' + (touch ? '' : spellKeys(p, k)),
               'cast',
               k,
               !enough,
-            ) +
-            (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '') +
-            '</div>'
+            ) + (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '')
           : button('Lernen', 'learn', k, !study)) +
-        '</div>'
+        pin(p, k) +
+        '</span></div>'
     }
   }
   return (

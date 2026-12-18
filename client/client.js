@@ -10,7 +10,7 @@ import { speech } from './speech.js'
 import { gameGestures } from './gestures.js'
 import { cameraControls } from './camera.js'
 import { fieldMagic } from './elements.js'
-import { binding, shortcut } from './shortcuts.js'
+import { binding, shortcut } from './bindings.js'
 import { odds } from './taming.js'
 import { lines, journey } from './routes.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
@@ -107,7 +107,7 @@ function steering() {
 }
 function cast(spell, field = false) {
   if (state?.me.weapon !== 'magic') {
-    ui.open('magic')
+    if (ui.page !== 'magic') ui.open('magic')
     return notice('Lege zuerst deinen Zauberstab an.')
   }
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
@@ -170,9 +170,15 @@ function act(key, id, special) {
 function quick(i) {
   if (!state) return
   const p = state.me,
-    v = shortcut(p, binding(p, i))
-  if (v.locked) return notice(v.title + ' ist nicht verfügbar. Prüfe Rang und Gepäck.', 'bad')
-  if (v.spell) cast(v.spell)
+    v = shortcut(p, binding(p, i), state.now)
+  if (v.locked) return notice(v.title + ' · ' + v.reason, 'bad')
+  if (v.spell) cast(v.spell, v.field)
+  else if (v.special !== undefined) act(1, undefined, v.special)
+  else if (v.skill) send({ op: 'skill', skill: v.skill })
+  else if (v.craft) send({ op: 'craft', item: v.craft })
+  else if (v.op) send({ op: v.op, item: v.op === 'drink' ? v.key : undefined })
+  else if (v.key.startsWith('scroll_')) ui.openScroll(v.key.slice(7))
+  else if (v.page) ui.open(v.page, v.page === 'material' ? v.key : undefined)
   else if (v.switchTo) send({ op: 'weapon', item: v.switchTo })
   else if (v.item) send({ op: 'equip', item: v.item })
   else act(v.action)
@@ -422,7 +428,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
-  else if (/^[1-8]$/.test(k)) quick(+k)
+  else if (/^[1-8]$/.test(k)) ui.chooseSlot(+k)
   else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
     cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
   else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })

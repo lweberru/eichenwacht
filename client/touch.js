@@ -29,7 +29,7 @@ export function lookDelta(from, to, axis = direction(from, to)) {
 export function movingButtons(root, controlling) {
   const presses = new Map(),
     handled = new WeakSet()
-  const buttonAt = (e) => e.target.closest('#hud button, #panel button')
+  const buttonAt = (e) => e.target.closest('#hud button, #panel button, #slot-picker button')
   function activate(button) {
     if (!button.isConnected || button.disabled) return
     handled.add(button)

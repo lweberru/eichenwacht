@@ -1,0 +1,82 @@
+import { gear, qualities } from './equipment.js'
+
+// Names follow the painted rows, from left to right. Higher tiers share a
+// silhouette, with a matching rarity edge and numeral in the lower left.
+const artwork = new Map()
+function register(file, width, keys) {
+  keys
+    .trim()
+    .split(/\s+/)
+    .forEach((key, index) => {
+      const column = index % width,
+        row = Math.floor(index / width)
+      artwork.set(
+        key,
+        'background-image:url(art/' +
+          file +
+          ');background-size:' +
+          width * 100 +
+          '% ' +
+          width * 100 +
+          '%;background-position:' +
+          (column * 100) / (width - 1) +
+          '% ' +
+          (row * 100) / (width - 1) +
+          '%',
+      )
+    })
+}
+register(
+  'atlas.png',
+  4,
+  `
+  portrait sword fire heal
+  chop mine fish tame
+  potion wood ore herb
+  bread chest armor gold
+`,
+)
+register(
+  'gepaeck.webp',
+  6,
+  `
+  ruby resin shard dew torch core
+  axe crossbow wand bow arrow rapier
+  mace shield lockpick bandage rune scroll
+  nettle sunleaf bell ember moss lotus
+  lily rose root mana energy swiftness
+  ironhide might renewal insight ride leap
+`,
+)
+register(
+  'zauber.webp',
+  5,
+  `
+  fire heal ice ward bolt
+  spring recall firewall frostfield vortex
+  trap hail meteors invisible disguise
+  chorus aegis burst drain chain
+  blizzard meteor target wrestle craft
+`,
+)
+export function art(id) {
+  const piece = gear[id]
+  const scroll = id.startsWith('scroll_') && id.slice(7)
+  const key = piece?.base || (scroll ? 'scroll' : id)
+  const style = artwork.get(key)
+  if (!style) return ''
+  const rank = piece && piece.tier
+  const badge = scroll
+    ? '<i style="' + artwork.get(scroll) + '"></i>'
+    : rank
+      ? '<b style="color:' + qualities[rank].color + '">' + ['I', 'II', 'III', 'IV', 'V'][rank] + '</b>'
+      : ''
+  return (
+    '<span class="art token" aria-hidden="true" style="' +
+    style +
+    (rank ? ';border-color:' + qualities[rank].color : '') +
+    '">' +
+    badge +
+    '</span>'
+  )
+}

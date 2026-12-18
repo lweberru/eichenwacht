@@ -27,3 +27,34 @@ Die 14 JPEGs in [vergleich](../vergleich/) zeigen eigene Renderings aus Eichenwa
 ## Web-App
 
 Die drei PNG-Symbole mit dem Namen wappen sind Rasterfassungen des eigenen Baums aus [gate.js](../gate.js) auf dunkelgrünem Grund.
+
+## Gepäck und Zaubersprüche
+
+Die beiden Bildtafeln [gepaeck.webp](gepaeck.webp) und [zauber.webp](zauber.webp) für Version 0.25.0 wurden mit dem integrierten OpenAI-Bildgenerator erzeugt und für die Auslieferung als WebP gespeichert. [itemArt.js](../itemArt.js) ordnet die Felder zu. Schriftrollen kombinieren zwei Felder, Ausrüstungsstücke derselben Art unterscheiden sich durch Randfarbe und Gütezahl.
+
+### Gepäck
+
+```text
+Use case: stylized-concept. A production game icon sprite atlas, a perfect SQUARE. Full bleed regular grid of independent equal sized square artworks edge to edge, absolutely NO outer margins, NO borders, NO gaps, NO text, NO letters, NO numbers, NO frames. Each tile is one gorgeous hand-painted inventory icon for a serious AAA medieval fantasy role playing game. Each object is large, occupies 72 percent of its cell and is perfectly CENTERED with breathing room for cropping. Strong simple readable shapes, dramatic bright highlights, thick painterly texture, crisp details. Each has a separate dark softly painted vignette background in a varied complementary jewel tone, moody and cinematic. Distinct directional glow, strong contrast to look great at 40 pixels. No objects crossing from one cell to another. Treat the positions as exact.
+EXACTLY 6 columns by 6 rows, 36 tiles. Each row has SIX items in this precise left to right order.
+ROW 1: a glowing faceted scarlet ruby gem | lump of golden amber resin | jagged white-blue moon crystal cluster | one pure turquoise dewdrop upon a leaf | a lit wooden torch with orange flame | a brass mechanical sphere with a glowing violet eye.
+ROW 2: a double edged steel battle axe | timber and steel medieval crossbow | slender gnarled wizard wand with blue crystal tip | curved wooden longbow with taut string | three feathered arrows | slender silver rapier with an ornate golden swept basket hilt.
+ROW 3: a spiked iron mace on a handle | round viking shield with umbo | two slender steel lockpicks | white rolled linen bandage | small jade stone carved with a spiral | rolled parchment scroll tied with crimson ribbon.
+ROW 4: a sprig of silver serrated nettle leaves | large luminous yellow sun-leaf | hanging blue bell flowers | bright orange spiky thistle | tuft of dark emerald moss | violet water lotus.
+ROW 5: frost-white lily flower | pink wild rose | twisted crimson ginseng roots | a cobalt blue round mana potion flask | tall emerald green potion | a sky-blue vial with feather.
+ROW 6: iron-plated gray potion bottle | orange potion in a horn flask | pink healing potion with leaves | glowing purple potion with a star | chestnut horse head in a bridle | brown leather boot with little white wings.
+Precisely 6 by 6. Every tile is separate.
+```
+
+### Zauber und Aktionen
+
+```text
+Use case: stylized-concept. A production game icon sprite atlas, a perfect SQUARE. Full bleed regular grid of independent equal sized square artworks edge to edge, absolutely NO outer margins, NO borders, NO gaps, NO text, NO letters, NO numbers, NO frames. Each tile is one gorgeous hand-painted inventory icon for a serious AAA medieval fantasy role playing game. Each object is large, occupies 72 percent of its cell and is perfectly CENTERED with breathing room for cropping. Strong simple readable shapes, dramatic bright highlights, thick painterly texture, crisp details. Each has a separate dark softly painted vignette background in a varied complementary jewel tone, moody and cinematic. Distinct directional glow, strong contrast to look great at 40 pixels. No objects crossing from one cell to another. Treat the positions as exact.
+EXACTLY 5 columns by 5 rows. 25 distinct vivid magical fantasy spellbook and action tiles. Each cell has one brilliant magical subject surrounded by dynamic trails or tiny embers against deep shadow. Keep every motif boldly readable, bright and luminous.
+ROW ONE left to right: a flying flaming fireball | a green glowing healer hand and golden spark | a sharp flying blue icicle lance | a silver crescent moon protecting a dark blue shield | a dazzling golden lightning bolt from the sky.
+ROW TWO: luminous green fountain of healing waters | a violet circular portal with distant warm cottage | tall wall of fire | a blue frozen pond with radial ice cracks | greenish white tornado.
+ROW THREE: steel pressure trap with fiery magic sparks | many small bright icicles raining from a storm cloud | shower of three blazing meteors descending diagonally | transparent spectral hooded head dissolving in blue smoke | ornate golden masquerade half mask with emerald jewel.
+ROW FOUR: three green glowing silhouettes with healing halo | golden starlight barrier dome around three silhouettes | blazing orange ring of fire | one crimson blood drop with magenta tendrils | forked purple arcs of chain lightning between targets.
+ROW FIVE: white snowflake in a swirling blizzard | one huge golden shooting star falling from midnight sky | bright blue targeting circle on stony ground | clenched leather armored fist | a blacksmith hammer striking a hot iron anvil.
+Precisely 5 by 5. No gridlines, no frames.
+```

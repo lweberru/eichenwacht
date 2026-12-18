@@ -1,0 +1,300 @@
+/* The same square artwork appears in the world HUD and all inventory rows. */
+.token,
+.command {
+  display: block;
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  background-repeat: no-repeat;
+  flex: none;
+}
+.token > b,
+.action-badge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 1px 3px;
+  font:
+    700 11px/1.35 Inter,
+    sans-serif;
+  background: #10141bed;
+  color: #ffe4a0;
+  border-radius: 3px;
+}
+.token > i {
+  position: absolute;
+  width: 56%;
+  height: 56%;
+  bottom: -3%;
+  right: -3%;
+  border-radius: 50%;
+  border: 1px solid #e8c78b;
+}
+.art.command {
+  display: grid;
+  place-items: center;
+  color: #ffe7a7;
+  background: radial-gradient(ellipse at 42% 18%, #346374, #10212c);
+}
+.command svg {
+  width: 70%;
+  height: 70%;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+#bar .action,
+.key-slots button {
+  padding: 0;
+  position: relative;
+}
+#bar .action > .art,
+.key-slots button > .art {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+#bar .action.locked .art {
+  opacity: 0.46;
+  filter: grayscale(0.7);
+}
+#bar .action.locked:before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  top: 4px;
+  right: 4px;
+  border-radius: 50%;
+  background: #e68f71;
+  box-shadow: 0 0 0 2px #331e1a;
+}
+#bar .action.chosen .art {
+  box-shadow: inset 0 0 0 2px #abffdd;
+}
+#panel:is(.magic, .bag, .craft, .material) {
+  width: min(496px, 94vw);
+}
+#panel .key-options {
+  display: grid;
+  gap: 5px;
+  text-align: center;
+}
+#panel .row:not(.key-entry) .key-options {
+  min-width: 85px;
+}
+#panel .pin {
+  background: linear-gradient(115deg, #183a3e, #1b383b);
+  border-color: #4d7773;
+  color: #c0ece3;
+  white-space: normal;
+}
+#panel .pin:hover {
+  border-color: #9edfd4;
+}
+.flora .token {
+  width: 27px;
+  height: 27px;
+}
+#panel.shortcuts {
+  width: min(542px, 94vw);
+}
+#panel.shortcuts main {
+  padding-top: 0;
+  scroll-padding-top: 235px;
+}
+.bind-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(135deg, #262d30, #151f24);
+  margin: 0 -16px 14px;
+  padding: 15px 16px 12px;
+  box-shadow: 0 5px 12px #080f146b;
+  border-bottom: 1px solid #bca1716b;
+}
+.key-slots {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 9px;
+}
+.key-slots button {
+  aspect-ratio: 1;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #b29564;
+  border-radius: 6px;
+  background: #0f151c;
+}
+.key-slots button > b {
+  position: absolute;
+  left: -4px;
+  top: -5px;
+  display: grid;
+  place-items: center;
+  font:
+    700 12px Inter,
+    sans-serif;
+  color: #ffdaa0;
+  border-radius: 5px;
+  background: #1b2228;
+  border: 1px solid #846d4c;
+  width: 19px;
+  height: 19px;
+}
+.key-slots button[aria-pressed='true'] {
+  outline: 2px solid #ffdc8d;
+  outline-offset: 2px;
+  box-shadow: 0 0 20px #e2a84f46;
+}
+.key-slots button[aria-pressed='true'] > b {
+  background: #ffe5a0;
+  color: #3c2818;
+}
+.bind-current,
+.pick-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bind-current {
+  margin: 9px 0;
+}
+.bind-current button {
+  margin-left: auto;
+}
+.bind-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+#panel .bind-tabs button {
+  padding: 6px 2px;
+}
+.bind-tabs button[aria-pressed='true'] {
+  background: #4d3924;
+  color: #ffe3a3;
+  border-color: #ebb972;
+}
+#panel .key-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.key-entry .art {
+  width: 46px;
+  height: 46px;
+}
+.key-entry .action-badge {
+  display: none;
+}
+.key-entry small {
+  line-height: 1.4;
+}
+.key-entry em {
+  color: #ebbe88;
+  font-style: normal;
+}
+#panel .key-entry button {
+  min-width: 78px;
+}
+#slot-picker {
+  color: #e7e5d7;
+  background: var(--panel);
+  border: 1px solid #cda86d;
+  border-radius: 12px;
+  box-shadow:
+    var(--trim),
+    0 25px 55px #000b;
+  width: min(514px, 94vw);
+  padding: 22px;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+#slot-picker::backdrop {
+  background: #06101599;
+}
+#slot-picker .pick-title {
+  position: relative;
+  margin-bottom: 20px;
+}
+#slot-picker h3 {
+  margin: 3px 0 0;
+  font-size: 18px;
+}
+#slot-picker p {
+  font-size: 13px;
+  margin: 17px 0 0;
+  color: #d0d5cd;
+}
+#slot-picker button[data-dismiss] {
+  margin-left: auto;
+  font-size: 26px;
+  height: 44px;
+  width: 44px;
+}
+#slot-picker .options {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+#slot-picker .options button {
+  min-height: 42px;
+  padding: 7px;
+  font-size: 13px;
+  border-radius: 5px;
+  flex: 1;
+  background: #111e23;
+  border: 1px solid #957d5a;
+}
+#slot-picker .options button.on {
+  background: #624724;
+  color: #ffe4a4;
+  border-color: #ffc873;
+}
+@media (max-width: 470px) {
+  #slot-picker .key-slots {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+  }
+  #panel.shortcuts main {
+    padding-inline: 13px;
+  }
+  .bind-head {
+    padding: 12px 10px 8px;
+    margin-inline: -9px;
+  }
+  .bind-head .key-slots {
+    gap: 5px;
+  }
+  .bind-head .key-slots button {
+    min-height: 0;
+  }
+  .bind-head .key-slots button > b {
+    width: 15px;
+    height: 15px;
+    font-size: 10px;
+  }
+  #panel .bind-tabs button {
+    font-size: 11px;
+  }
+  #panel .row > div:not(.art) {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  #panel .key-options button,
+  #panel .spell-actions button {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 550px) {
+  .bind-head {
+    position: static;
+  }
+  #panel.shortcuts main {
+    scroll-padding-top: 0;
+  }
+}

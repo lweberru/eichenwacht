@@ -11,6 +11,7 @@ import { road, bank, biome, piers } from '../client/land.js'
 import { depthAt, species } from '../client/depths.js'
 import { model, houseInterior, hero } from '../client/models.js'
 import { fauna } from '../client/bestiary.js'
+import { visitPanel } from '../client/visits.js'
 import { atlas } from '../client/fog.js'
 
 const approach = (o) => {
@@ -271,4 +272,32 @@ test('Mounted travel visuals stay finite at rest, on bends and in motion', () =>
       m.traverse((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
     }
   }
+})
+
+test('Every timetable previews only direct destinations, even before boarding and with an empty purse', () => {
+  const { p } = setup()
+  p.bag.gold = 0
+  const empty = () => ''
+  for (const o of venues.filter((o) => departures(o).length)) {
+    const routes = departures(o)
+    p.room = { venue: o.id }
+    const preview = (line, now) =>
+      visitPanel({ me: p, now }, 'venue', o.id, empty, empty, empty, line.id)
+    for (const line of routes) {
+      const t = schedule(line, 185000).departure
+      const before = preview(line, t - 48000)
+      assert.doesNotMatch(before, /NaN|undefined/)
+      assert.equal((before.match(/data-op="board"/g) || []).length, 1)
+      assert.ok(before.includes('data-item="' + line.id + '" data-departure="' + t + '" disabled'))
+      assert.equal((before.match(/data-route="/g) || []).length, routes.length * 2)
+      assert.equal((before.match(/aria-pressed="true"/g) || []).length, 2)
+      assert.ok(before.includes('data-route="' + line.id + '" aria-pressed="true"'))
+      assert.ok(before.includes('→ ' + line.name))
+      assert.ok(before.includes(Math.round(line.length) + ' m'))
+      assert.match(before, /class="selected" points="/)
+      assert.match(preview(line, t - 1500), line.id === 'post-0-3' ? />Einsteigen</ : />Gold fehlt</)
+    }
+  }
+  assert.equal(p.trip, undefined)
+  assert.equal(p.bag.gold, 0)
 })
