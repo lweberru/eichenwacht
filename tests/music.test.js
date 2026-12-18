@@ -1,0 +1,118 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { programs, sceneFor, measure } from '../client/music.js'
+import { songs } from '../client/songbook.js'
+import { samples } from '../client/samples.js'
+import { indexBank, library } from '../client/orchestra.js'
+import { depths } from '../client/depths.js'
+
+test('Title, travel, indoor rooms, time of day, terrain and battle route to local ensembles', () => {
+  const forest = { x: 85, z: 0 },
+    cave = { x: depths[0].x, z: 24 }
+  assert.equal(sceneFor(null), 'gate')
+  assert.equal(sceneFor({ x: 0, z: 0 }), 'town')
+  assert.equal(sceneFor({ room: { stone: {} } }), 'hall')
+  assert.equal(sceneFor({ room: { royal: true } }), 'hall')
+  assert.equal(sceneFor({ room: { kind: 'inn' } }), 'tavern')
+  assert.equal(sceneFor({ trip: { kind: 'port' } }), 'sea')
+  assert.equal(sceneFor({ trip: { kind: 'post' } }), 'journey')
+  assert.equal(sceneFor(forest, { now: 0 }), 'dark')
+  assert.equal(sceneFor(forest, { now: 720000 }), 'forest')
+  assert.equal(sceneFor({ x: 0, z: -330 }), 'cold')
+  assert.equal(sceneFor({ x: -250, z: 43 }), 'bog')
+  assert.equal(sceneFor(cave), 'depths')
+  assert.equal(sceneFor(cave, { combat: 1200 }), 'deepFight')
+  assert.equal(sceneFor(forest, { combat: 1200 }), 'fight')
+  assert.equal(sceneFor({ x: 0, z: -330 }, { combat: 1200 }), 'frostFight')
+  for (const list of Object.values(programs)) {
+    assert.ok(list.length >= 2)
+    assert.equal(new Set(list).size, list.length)
+  }
+})
+
+test('Every arrangement has playable, independent parts and available recordings in range', () => {
+  const all = new Set(Object.values(programs).flat()),
+    used = new Set()
+  assert.equal(all.size, 18)
+  assert.equal(new Set([...all].map((t) => t.name)).size, all.size)
+  let seconds = 0
+  for (const t of all) {
+    const voices = new Set()
+    for (let i = 0; i < t.bars; i++) {
+      const notes = []
+      const length = measure(t, i, (...args) => notes.push(args))
+      seconds += length
+      for (const [v, midi, at, duration, velocity] of notes) {
+        assert.ok(samples[v], v)
+        assert.ok(
+          Math.min(...samples[v].map(([base]) => Math.abs(base - midi))) <= 6.1,
+          t.name + ' ' + v + ' ' + midi,
+        )
+        assert.ok(at >= 0 && at < length && duration > 0 && duration <= 5)
+        assert.ok(velocity > 0 && velocity <= 1)
+        voices.add(v)
+        used.add(v)
+      }
+      assert.ok(new Set(notes.filter((n) => n[2] < 0.1).map((n) => n[0])).size >= 3, t.name)
+    }
+    assert.ok(voices.size >= 7)
+  }
+  assert.ok(seconds > 1200)
+  assert.deepEqual(used, new Set(Object.keys(samples)))
+  for (const t of Object.values(songs)) {
+    assert.equal(t.sections.length, 3)
+    const beats = t.sections[0][0].lead.length
+    for (const section of t.sections) {
+      assert.equal(section.length, 8)
+      for (const { lead, counter } of section) {
+        assert.equal(lead.length, beats)
+        assert.equal(counter.length, beats)
+        for (const n of [...lead, ...counter]) assert.ok(n === '-' || n === '.' || Number.isFinite(n))
+      }
+      assert.notDeepEqual(
+        section.flatMap((b) => b.lead.map(Number.isFinite)),
+        section.flatMap((b) => b.counter.map(Number.isFinite)),
+      )
+    }
+  }
+})
+
+test('Sample offsets compensate decoder padding and reject silence or truncated audio', () => {
+  const size = Object.values(samples)
+    .flat()
+    .reduce((s, [, d]) => s + d + 0.05, 0.2)
+  const pcm = new Float32Array(8000)
+  const buffer = { duration: size, sampleRate: 8000, getChannelData: () => pcm }
+  assert.throws(() => indexBank(buffer), /sync/)
+  pcm[680] = 0.78
+  const bank = indexBank(buffer)
+  assert.equal(bank.voices.harp[0].start, 0.235)
+  assert.ok(bank.voices.gong[0].start + 3.8 < size + 0.04)
+  assert.throws(() => indexBank({ ...buffer, duration: 20 }), /Incomplete/)
+})
+
+test('A failed download falls back and a restart reuses the successful decode', async () => {
+  let fetches = 0,
+    decodes = 0
+  const sounds = library({
+    async fetch() {
+      fetches++
+      return { ok: fetches > 1, arrayBuffer: () => new ArrayBuffer(16) }
+    },
+  })
+  const ctx = {
+    async decodeAudioData() {
+      decodes++
+      const x = new Float32Array(8000)
+      x[400] = 0.66
+      return { getChannelData: () => x, sampleRate: 8000, duration: 242.65 }
+    },
+  }
+  sounds.preload()
+  assert.equal(await sounds.load(ctx), null)
+  const bank = await sounds.load(ctx)
+  assert.ok(bank?.voices.harp)
+  assert.equal(await sounds.load(ctx), bank)
+  assert.equal(fetches, 2)
+  assert.equal(decodes, 1)
+})

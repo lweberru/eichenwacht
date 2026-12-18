@@ -1,45 +1,9 @@
 import { contact } from './combat.js'
-import { region, battleScore, themes } from './battle.js'
+import { library, orchestra } from './orchestra.js'
+import { sceneFor } from './music.js'
 import { species } from './depths.js'
-import { safe } from './world.js'
 import { road, bank, swimming } from './land.js'
-// "Am Mondbrunnen" • original 6/8 theme, alternating harp and recorder over bowed fifths.
-const harmony = [
-  [50, 57, 62, 65],
-  [48, 55, 60, 64],
-  [46, 53, 58, 62],
-  [45, 52, 57, 61],
-  [50, 57, 62, 65],
-  [53, 60, 65, 69],
-  [48, 55, 60, 64],
-  [43, 50, 58, 62],
-  [46, 53, 58, 65],
-  [48, 55, 60, 64],
-  [50, 57, 62, 65],
-  [45, 52, 57, 61],
-  [43, 50, 58, 62],
-  [46, 53, 58, 62],
-  [45, 52, 57, 61],
-  [50, 57, 62, 65],
-]
-const air = [
-  [69, 0, 72, 74, 0, 76],
-  [79, 0, 76, 72, 0, 0],
-  [77, 0, 76, 74, 0, 72],
-  [73, 0, 0, 69, 0, 0],
-  [65, 0, 69, 74, 0, 77],
-  [81, 0, 0, 79, 77, 0],
-  [76, 0, 72, 67, 0, 64],
-  [67, 0, 0, 0, 0, 0],
-  [70, 0, 74, 77, 0, 81],
-  [79, 0, 76, 72, 0, 67],
-  [69, 0, 72, 74, 77, 0],
-  [76, 0, 0, 73, 0, 69],
-  [70, 0, 69, 67, 0, 62],
-  [65, 0, 67, 70, 0, 74],
-  [73, 0, 76, 69, 0, 73],
-  [74, 0, 0, 0, 0, 0],
-]
+
 const hz = (m) => 440 * 2 ** ((m - 69) / 12)
 export function soundscape(host = window) {
   const { document } = host
@@ -47,8 +11,8 @@ export function soundscape(host = window) {
     noise,
     speaking,
     bus = {},
-    next = 0,
-    tick = 0,
+    area = 'gate',
+    band,
     active = false,
     weather = 'sun',
     wind,
@@ -57,6 +21,7 @@ export function soundscape(host = window) {
     listener,
     steps = 0,
     enabled = true
+  const instruments = library(host)
   const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
   const levels = { ...defaults }
   for (const k in levels) {
@@ -76,7 +41,8 @@ export function soundscape(host = window) {
     if (failed) return 'Spielton blockiert · erneut antippen'
     if (!ctx) return 'Musik und Effekte'
     if (document.hidden || ctx.state !== 'running') return 'Spielton pausiert · zum Fortsetzen tippen'
-    return levels.music ? 'Spielton aktiv' : 'Spielton aktiv · Musik aus'
+    if (!levels.music) return 'Spielton aktiv · Musik aus'
+    return band?.title() ? '♫ ' + band.title() : 'Spielton aktiv'
   }
   function notify() {
     for (const fn of subscribers) fn()
@@ -100,7 +66,7 @@ export function soundscape(host = window) {
   }
   function note(out, frequency, t, len, volume, kind = 'sine', end = frequency, attack = 0.012) {
     const osc = ctx.createOscillator(),
-      amp = gain(out === 'music' ? bus.score : bus[out], 0)
+      amp = gain(bus[out], 0)
     osc.type = kind
     osc.frequency.setValueAtTime(frequency, t)
     osc.frequency.exponentialRampToValueAtTime(end, t + len)
@@ -129,68 +95,13 @@ export function soundscape(host = window) {
     }
     return amp.gain
   }
-  let track = null,
-    bankId = -1
-  const variations = [0, 0, 0]
-  function switchTrack(id) {
-    const t = ctx.currentTime
-    const old = bus.score
-    if (old) {
-      old.gain.cancelScheduledValues(t)
-      old.gain.setTargetAtTime(0, t, 0.08)
-      host.setTimeout(() => old.disconnect(), 1200)
-    }
-    bus.score = gain(bus.music, 0)
-    bus.score.gain.setTargetAtTime(1, t, 0.09)
-    bankId = id
-    track = id < 0 ? null : themes[2 * id + (variations[id]++ % 2)]
-    tick = 0
-    next = t + 0.02
-  }
   function score() {
-    if (!ctx || ctx.state !== 'running') return
-    if (next < ctx.currentTime) next = ctx.currentTime + 0.04
-    while (next < ctx.currentTime + 0.55) {
-      if (track) {
-        if (tick === track.bass.length * 16) {
-          track = themes[2 * bankId + (variations[bankId]++ % 2)]
-          tick = 0
-        }
-        next += battleScore(track, tick++, next, note, hz)
-        continue
-      }
-      const bar = Math.floor(tick / 6) % 16,
-        i = tick % 6,
-        c = harmony[bar],
-        gentle = !listener || safe(listener),
-        tempo = weather === 'cave' ? 0.385 : gentle ? 0.335 : 0.275
-      const n = c[[0, 1, 2, 3, 2, 1][i]] - (weather === 'cave' ? 12 : 0)
-      note('music', hz(n), next, 1.34, 0.11, 'triangle')
-      note('music', hz(n + 12), next, 0.82, 0.039)
-      note('music', hz(n + 19), next, 0.39, 0.021)
-      if (!i) {
-        for (const d of [0, 7])
-          note(
-            'music',
-            hz(c[0] - 12 + d),
-            next,
-            tempo * 10,
-            0.112,
-            'sine',
-            hz(c[0] - 12 + d) * 1.002,
-            0.39,
-          )
-      }
-      let lead = air[bar][i]
-      if (lead && !(tick % 192 > 144 && bar < 12)) {
-        if (!gentle || tick % 192 >= 96) lead -= 12
-        note('music', hz(lead) * 0.995, next, 1.85, 0.109, 'sine', hz(lead) * 1.008, 0.119)
-        note('music', hz(lead + 12), next, 1.52, 0.021, 'sine', hz(lead + 12) * 0.998, 0.128)
-      }
-      if (!gentle && i % 3 === 0) note('music', 102, next, 0.5, 0.173, 'sine', 43)
-      tick++
-      next += tempo
+    if (ctx?.state !== 'running' || document.hidden || !enabled || !levels.music) return
+    if (!band) {
+      band = orchestra(ctx, host, bus.music, gain, instruments, notify)
+      band.load()
     }
+    band.schedule(area)
   }
   function mixLevels() {
     if (!ctx || ctx.state === 'closed') return
@@ -211,6 +122,8 @@ export function soundscape(host = window) {
   }
   function release() {
     host.clearInterval(timer)
+    band?.dispose()
+    band = null
     if (ctx) {
       ctx.onstatechange = null
       if (ctx.state !== 'closed') ctx.close().catch(() => {})
@@ -229,18 +142,12 @@ export function soundscape(host = window) {
     const mix = ctx.createDynamicsCompressor()
     mix.connect(ctx.destination)
     for (const k in levels) bus[k] = gain(mix, 0)
-    const echo = ctx.createDelay()
-    echo.delayTime.value = 0.34
-    bus.music.connect(echo)
-    echo.connect(gain(mix, 0.19))
-    echo.connect(gain(echo, 0.2))
     noise = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
     const a = noise.getChannelData(0)
     for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1
     wind = noiseBand('world', 390, 0, 0, 1.4)
     rain = noiseBand('world', 4200, 0)
     water = noiseBand('world', 1350, 0)
-    switchTrack(bankId)
     ctx.onstatechange = update
     timer = host.setInterval(score, 120)
   }
@@ -271,6 +178,7 @@ export function soundscape(host = window) {
     }
   }
   function listen() {
+    if (Context && levels.music) instruments.preload()
     function activate(e) {
       if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return
       if (e.target.closest?.('[data-do="playSound"],[data-op="testSound"]')) return
@@ -435,11 +343,7 @@ export function soundscape(host = window) {
   }
   function follow(p, sky, mount, state) {
     if (ctx?.state !== 'running') return
-    const area = p && state?.combat ? region(p) : -1
-    if (area !== bankId) {
-      switchTrack(area)
-      score()
-    }
+    area = sceneFor(p, state)
     const t = ctx.currentTime
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
@@ -508,6 +412,9 @@ export function soundscape(host = window) {
           mixLevels()
         }
       }
+    },
+    nextSong() {
+      if (enabled && levels.music) band?.skip()
     },
     follow,
     signal,

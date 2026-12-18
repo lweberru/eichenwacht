@@ -10,7 +10,13 @@ Die Lizenz von Eichenwacht lässt die folgenden Bedingungen unberührt.
 | [Cinzel](https://fonts.google.com/specimen/Cinzel) | client/vendor/cinzel.woff2 | [SIL Open Font License](client/vendor/cinzel-LICENSE.txt) |
 | [Inter](https://fonts.google.com/specimen/Inter) | client/vendor/inter.woff2 und body.woff2 | [SIL Open Font License](client/vendor/inter-LICENSE.txt) |
 
-Der [Bildnachweis](client/art/Bildnachweis.md) dokumentiert die Erzeugung der Titelgrafik und Symbole. Die Landschaft, Modelle, Musik und Geräusche werden mit Projektcode erzeugt.
+Der [Bildnachweis](client/art/Bildnachweis.md) dokumentiert die Erzeugung der Titelgrafik und Symbole. Die Landschaft, Modelle und Geräusche werden mit Projektcode erzeugt.
+
+## Instrumente und Musik
+
+Die Stücke in [songbook.js](client/songbook.js) und [battle.js](client/battle.js) sind eigene Kompositionen für Eichenwacht. Die einzelnen Instrumententöne in `client/orchestra.mp3` stammen aus der [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e) unter [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/LICENSE). Sam Gossner und Simon Dalzell haben die Töne aufgenommen, Elan Hickler von Soundemote hat sie geschnitten. Die freien Aufnahmen bleiben von der Projektlizenz unberührt.
+
+[tools/orchestra.py](tools/orchestra.py) enthält die Auswahl und die Originalpfade. Das Skript kürzt die Töne, gleicht Pegel und Stimmung an und erstellt aus dem lokalen Quellbestand die MP3 mit dem zugehörigen Verzeichnis `client/samples.js`. Zum Spielen ist kein Download bei einem Dritten nötig. Für eine neue Instrumentenbank die Versionsnummer in der Adresse der MP3 in [orchestra.js](client/orchestra.js) erhöhen.
 
 ## Deutsche Serverstimmen
 

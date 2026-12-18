@@ -105,6 +105,8 @@ out.push(
   '',
   'Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).',
   '',
+  'Unter **Porträt → Lautstärke** zeigt das Notensymbol den Titel. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).',
+  '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
   'Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',

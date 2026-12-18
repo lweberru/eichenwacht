@@ -95,6 +95,11 @@ test(
     }
     await start()
     assert.equal((await fetch(url)).status, 200)
+    const instruments = await fetch(url + '/orchestra.mp3?v=1')
+    assert.equal(instruments.headers.get('content-type'), 'audio/mpeg')
+    const bank = await instruments.arrayBuffer()
+    assert.equal(new Uint8Array(bank)[0], 0xff)
+    assert.ok(bank.byteLength > 2_000_000 && bank.byteLength < 3_000_000)
     const manifest = await fetch(url + '/game.webmanifest')
     assert.equal(manifest.headers.get('content-type'), 'application/manifest+json')
     const app = await manifest.json()

@@ -168,13 +168,37 @@ Mit dem rechten Daumen erreichst du außerdem drei waffenabhängige Spezialangri
 
 ![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
+## Musik
+
+Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über das **Porträt** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
+
+Die zwölf Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Bleib zum Beispiel im Wirtshaus für den Geigentanz oder hör bei einer Seefahrt auf die Flöte.
+
+| Ort | Erstes Stück |
+| --- | --- |
+| Anmeldung | Am Mondbrunnen |
+| Ortschaft und Wohnhaus | Frühmarkt in Lichtfurt |
+| Wirtshaus | Der tanzende Krug |
+| Thronsaal und Haus mit Gildenstein | Die Halle der Eide |
+| Kutsche und offenes Land | Hinter den Hügeln |
+| Küste, Hafen und Schiff | Salz im Wind |
+| Wald | Wo der Farn sich lichtet |
+| Nacht im Wald und auf offenem Land | Die siebte Laterne |
+| Eisland | Glas über dem Fjord |
+| Moor | Lichter im Schilf |
+| Verlies | Asche unter Stein, danach Ruf aus der Tiefe |
+
+Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr setzen die sechs regionalen Kampfstücke sofort ein. Wenn du im selben Gebiet bleibst, setzt die Erkundungsmusik anschließend beim nächsten Takt fort. Ein Neustart des Spieltons setzt die Stückfolge zurück.
+
+Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Browser in einer gemeinsamen Datei von rund 2,9 MB. Falls sie nicht verfügbar ist, spielt er die Stimmen mit einfacheren Klängen. **Spielton neu starten & testen** versucht erneut, die Instrumente zu laden.
+
 ## Rasten und Abmelden
 
 **Im Dorf** kannst du jederzeit die Figur wechseln, dich abmelden oder das Fenster schließen. Das Spiel speichert deine Figur und pausiert den Fertigkeitsabbau.
 
 **Im Kampf** zeigt die rote Anzeige, wie lange die Gefahr noch anhält. Angriffe, Treffer, Verfolgung und die Heilung eines kämpfenden Teammitglieds halten dich im Kampf. Erst nach zwölf ruhigen Sekunden kannst du draußen wieder ein Lager aufschlagen oder an deinem Feuer schlafen. Bist du auf Eis, siehst du auch dessen Restzeit.
 
-Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Musik** ein.
+Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Lautstärke → Musik** ein.
 
 **Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über das Porträt wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
 

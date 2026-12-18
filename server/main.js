@@ -35,6 +35,7 @@ const mime = {
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
   '.woff2': 'font/woff2',
 }
 const secure = process.env.TLS_CERT && process.env.TLS_KEY

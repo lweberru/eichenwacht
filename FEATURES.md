@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.21.0 vom 17. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.22.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -82,7 +82,8 @@
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
 | Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
-| Klang und Wetter | Eigenes Musikthema, Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
+| Musik | Zwölf eigene Stücke für Orte, Tageszeit und Reisen sowie sechs neu arrangierte Kampfstücke. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
+| Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und räumlich abgeschwächte Kreaturenlaute. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
 | Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
 | Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
@@ -116,7 +117,7 @@
 | Schlafen | Eigenes Feuer an Land, außerhalb von Dungeons. Kein gemeinsames Zelt und keine Wachen. Die Welt läuft für ungeschützte Figuren weiter. |
 | iPad | Der Browser kann vor der ersten Eingabe stumm bleiben. Das Betriebssystem behält die Kontrolle über Systemgesten, Lautstärke und Ausgabegerät. Die Web-App benötigt eine Verbindung zum Server. |
 | Kampfansicht | Die Kamera bestimmt die Blickrichtung. Die Trefferberechnung erfolgt auf dem Server beim Auslösen des Angriffs. Die sichtbare Flugbahn eines Pfeils ist keine physikalische Kollisionssimulation. In der Ich-Perspektive sind Hände und Unterarme sichtbar. Bei einem Wirbel schwingt die Klinge durchs Bild, die Kamera bleibt ruhig. |
-| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Musik und Kreaturenstimmen sind synthetisch erzeugt. Die Serverstimmen benötigen eine Verbindung. Aussprache und Betonung einzelner Eigennamen und Dialekte bleiben zu prüfen. Ohne Piper weichen lokale Browserstimmen je nach Gerät ab. Vollbild und die Freigabe des Spieltons hängen vom Browser ab. |
+| Optik und Ton | Gemeinsames Grundmodell der Figuren, farbige Umhänge, wiederverwendete Symbole. Die Kreaturenstimmen sind synthetisch. Bei fehlenden Instrumentenaufnahmen spielt der Browser die Partituren mit einfachen synthetischen Tönen. Die Serverstimmen benötigen eine Verbindung. Aussprache und Betonung einzelner Eigennamen und Dialekte bleiben zu prüfen. Ohne Piper weichen lokale Browserstimmen je nach Gerät ab. Vollbild und die Freigabe des Spieltons hängen vom Browser ab. |
 | Aufträge und KI | Sieben Waren, fünf mögliche Erkundungsziele und eine aktive Aufgabe je Ansprechperson. Die KI wählt innerhalb der Spielregeln. Die Reihen haben je eine Verzweigung und ein gemeinsames Finale pro Reihe. Ein Editor für Auftragsreihen fehlt. Angebote ohne Annahme gelten für die Sitzung. |
 | Freie Gespräche | Geschriebene Begrüßungen, generierte Antworten. Bei Ausfall des KI-Dienstes pausieren die Gespräche. Aussagen können falsch sein. Die Personen tauschen keine Gesprächsverläufe aus und verändern im Chat weder Gegenstände noch Aufträge. |
 | Cloud | Einzelne VM, lokaler OpenTofu-Zustand und manuelle Schlüsselrotation per Apply. Der frühere Zugang hängt von der Weiterleitung auf dem Verwaltungsrechner ab. |
@@ -144,7 +145,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
 - [ ] Private Direktnachrichten und direkter Tausch zwischen Spielern.
 - [ ] Ideen für den weiteren Gildenausbau prüfen. Gemeinsame Aufträge, Werkstattprojekte, eine Gildenkasse mit Buchungsprotokoll und eine Nachfolgeregelung bei langer Abwesenheit der Leitung.
-- [ ] Freies Platzieren von Möbeln, zusätzliche Schlossräume und weitere ruhige Musik je Landschaft.
+- [ ] Freies Platzieren von Möbeln und zusätzliche Schlossräume.
+- [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
 ## Lasttest
@@ -168,6 +170,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.22.0** hat 228 automatisierte Tests bestanden. Geprüft sind unter anderem die Noten und Instrumentenumfänge der 18 Partituren, die Gebietsauswahl, Stückwechsel, Fortsetzung nach Kämpfen, ein fehlgeschlagener Download und das erneute Verwenden der Instrumentenbank. In Chromium wurden aus jedem Stück 21 Sekunden Stereo ausgegeben und gemessen, in WebKit Ausschnitte aus Titel- und Kampfmusik. Beide Browser luden die MP3 im Spiel und spielten die Aufnahmen nach simulierter Touch-Eingabe. Titelanzeige, Weiterschalten, Unterbrechung, Stummschalten, Neustart und Standardpegel wurden geprüft. Die Hörprobe auf einem physischen iPad steht aus.
 
 - **0.21.0** hat 222 automatisierte Spieltests bestanden. Neun Gildentests prüfen Gründung, Mitgliederrechte, Neustart, Anfragen, Chat zwischen getrennten Gilden, PvP-Schutz, Heilung, Beute, Schlafplätze, Reparatur, Leitungswechsel und Auflösung. In einer getrennten Welt mit zwei Testkonten liefen Gründung mit Wappenwahl, Bewerbung, Aufnahme, Rangvergabe, Gildenchat, Entwürfe und Hauszutritt in Chromium und WebKit mit simulierten Touch-Eingaben. Zusätzlich wurden in WebKit die Einladung per Namen, die Zusage, die Hausmarkierung auf der Karte und die Übergabe der Leitung geprüft. Ein echtes iPad wurde dabei nicht getestet.
 - **0.20.2** hat 213 Spieltests und vier Prüfungen mit dem deutschen Sprachmodell bestanden. Im Servertest reichten 100 Ausdauer zu Fuß für 11 Sekunden Sprint. Geprüft sind auch fünf direkt aufeinanderfolgende Hiebe, der Erholungsbeginn nach dem letzten Schlag und der Verbrauch bei gleichzeitigem Rennen und Arbeiten.
@@ -240,6 +244,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.22.0** vom 18. Dezember 2026 ergänzt mehrstimmige Musik für Orte, Tageszeit und Reisen. Die sechs Kampfmelodien haben neue Arrangements. Die Instrumente kommen als gemeinsame Aufnahme vom Spielserver. Im Porträt lassen sich Titel ablesen und wechseln.
 
 - **0.21.0** vom 17. Dezember 2026 führt Gilden mit Wappenstein, Hauszugang, Verzeichnis, vier Rängen, Chat, Anschlagbrett und gegenseitiger Hilfe ein. Teams behalten die bisherigen Gruppengrößen und Kampfregeln.
 - **0.20.2** vom 17. Dezember 2026 verbessert die Aussprache kurzer Dialoge, besetzt Mira und Siva neu und senkt während der Sprache Musik und Wetter ab. Sprinten kostet weniger Ausdauer. Holzfällen und Erzabbau kosten mehr und zeigen den Verbrauch direkt am Vorkommen.

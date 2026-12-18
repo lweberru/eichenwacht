@@ -116,6 +116,7 @@ export const themes = [
   },
 ].map((t) => ({
   ...t,
+  bars: 24,
   lead: t.lead.map((line) => line.split(' ').map((n) => (n === '-' ? null : Number(n)))),
 }))
 
@@ -124,37 +125,54 @@ export function region(p) {
   return biome(p.x, p.z) === 'frost' ? 1 : 0
 }
 
-export function battleScore(theme, tick, time, note, hz) {
-  const length = theme.bass.length,
-    beat = tick % length,
-    bar = Math.floor(tick / length) % 8
-  const duration = 30 / theme.bpm,
-    tonic = theme.root + theme.chords[bar]
-  const drum = theme.drums[beat]
-  if (drum === 'K' || drum === 'k') {
-    note('music', 135, time, 0.39, drum === 'K' ? 0.39 : 0.22, 'sine', 39)
-    note('music', 258, time, 0.083, 0.086, 'triangle', 64)
-  } else if (drum === 'S' || drum === 't') {
-    for (const f of [185, 279, 411])
-      note('music', f, time, 0.18, drum === 'S' ? 0.085 : 0.041, 'triangle', f * 0.46)
+// Three orchestrations of each motif. First the pursuit, then a half-time
+// response from the horns, finally a full string section over the short bows.
+export function battleScore(theme, index, play) {
+  const size = theme.bass.length,
+    bar = index % 8,
+    act = Math.floor(index / 8)
+  const step = 30 / theme.bpm,
+    length = step * size
+  const root = theme.root + theme.chords[bar],
+    voice = theme.lead[bar]
+  const middle = Math.floor(size / 2)
+  play('bass', root > 39 ? root - 12 : root, 0, length, 0.28)
+  play('cello', root + 12, 0, length * 0.93, 0.24)
+  play('strings', root + 24 + 7, 0, length * 0.95, act === 1 ? 0.12 : 0.19)
+  if (bar === 0 || bar === 4) play('cymbal', 60, 0, 2.1, bar === 0 ? 0.14 : 0.08)
+  if (act === 1 || bar % 4 === 3) {
+    play('horn', root + 12, 0, step * middle, 0.34)
+    play('horn', root + 19, step * middle, step * (size - middle), 0.28)
   }
-  const low = hz(tonic + theme.bass[beat])
-  note('music', low, time, duration * 1.76, 0.18, 'triangle', low, 0.009)
-  if (!beat)
-    for (const d of [0, 7])
-      note('music', hz(tonic + d), time, duration * length, 0.147, 'sine', hz(tonic + d) * 0.994, 0.06)
-  const voice = theme.lead[bar][beat]
-  if (voice !== null) {
-    const f = hz(theme.root + 12 + voice)
-    note('music', f * 0.994, time, duration * 3, 0.127, 'triangle', f, 0.035)
-    note('music', f * 1.008, time, duration * 3.1, 0.084, 'sine', f, 0.056)
-    note(
-      'music',
-      f * (theme.crystal ? 2.99 : 2),
-      time,
-      theme.crystal ? 0.8 : 0.25,
-      theme.crystal ? 0.048 : 0.024,
+  for (let i = 0; i < size; i++) {
+    const at = i * step,
+      accent = i === 0 || i === middle
+    const drum = theme.drums[i]
+    if (drum === 'K' || drum === 'k') {
+      play('kick', 60, at, 0.93, drum === 'K' ? 0.72 : 0.38)
+      play('timp', root + 7, at, 0.85, drum === 'K' ? 0.45 : 0.31)
+    } else if (drum === 'S' || drum === 't') {
+      play('snare', 60, at, 0.42, drum === 'S' ? 0.34 : 0.17)
+    }
+    if (act !== 1 || i % 2 === 0) {
+      play('spic', root + theme.bass[i], at, step * 1.35, accent ? 0.47 : 0.32)
+    }
+    if (act === 2 && !accent) play('tamb', 60, at, 0.23, 0.09)
+    if (bar % 4 === 3 && i >= size - 2)
+      play('snare', 60, at + step * 0.5, 0.23, 0.11 + (i - size + 2) * 0.07)
+    if (voice[i] === null) continue
+    let hold = 1
+    while (voice[i + hold] === null) hold++
+    const midi = theme.root + 12 + voice[i]
+    play(
+      [midi < 55 ? 'cello' : 'fiddle', 'horn', 'strings'][act],
+      act === 1 ? midi - 12 : midi,
+      at,
+      step * hold,
+      accent ? 0.44 : 0.365,
     )
+    if (theme.crystal && (accent || hold > 1)) play('bell', midi + (midi < 63 ? 24 : 12), at, 1.3, 0.09)
+    if (act === 2) play('spic', midi - 12, at, step * hold, 0.23)
   }
-  return duration
+  return length
 }

@@ -101,23 +101,25 @@ test('Alert travels through packs but not between species, hunters pursue healer
     b.p,
   )
 })
-test('Six different regional battle scores produce valid audio through two cycles', () => {
+test('Six regional battle themes change orchestration across three passes', () => {
   assert.equal(region({ x: 0, z: 0 }), 0)
   assert.equal(region({ x: 0, z: -330 }), 1)
   assert.equal(region({ x: depths[0].x, z: 24 }), 2)
   assert.equal(new Set(themes.map((t) => t.name)).size, 6)
   for (const t of themes) {
+    const voices = [new Set(), new Set(), new Set()]
     let time = 0,
       count = 0
-    function note(channel, f, at, d, v, voice, end = f) {
-      assert.equal(channel, 'music')
-      assert.ok([f, d, v, end].every((n) => Number.isFinite(n) && n > 0))
-      assert.equal(at, time)
-      count++
-    }
-    for (let i = 0; i < t.bass.length * 16; i++)
-      time += battleScore(t, i, time, note, (n) => 440 * 2 ** ((n - 69) / 12))
-    assert.ok(time > 16 && time < 42 && count > 225)
+    for (let i = 0; i < t.bars; i++)
+      time += battleScore(t, i, (voice, midi, at, d, v) => {
+        assert.ok([midi, d, v].every((n) => Number.isFinite(n) && n > 0))
+        assert.ok(at >= 0 && at < (t.bass.length * 30) / t.bpm)
+        voices[Math.floor(i / 8)].add(voice)
+        count++
+      })
+    assert.ok(voices[0].has('fiddle') && !voices[1].has('fiddle'))
+    assert.ok(voices[1].has('horn') && voices[2].has('tamb'))
+    assert.ok(time > 27 && time < 55 && count > 320)
   }
 })
 test('Fire costs reagents only for valid targets, survives a restart and delays regrowth until after the burn', () => {

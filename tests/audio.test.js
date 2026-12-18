@@ -8,6 +8,7 @@ function player(saved = {}) {
   const timers = new Set(),
     contexts = []
   const param = () => ({
+    cancelScheduledValues() {},
     setValueAtTime() {},
     exponentialRampToValueAtTime() {},
     linearRampToValueAtTime() {},
@@ -16,6 +17,7 @@ function player(saved = {}) {
     },
   })
   const node = () => ({
+    disconnect() {},
     connect() {},
     start() {},
     stop() {},
@@ -37,6 +39,7 @@ function player(saved = {}) {
       timers.add(fn)
       return fn
     },
+    setTimeout() {},
     clearInterval(fn) {
       timers.delete(fn)
     },
@@ -182,4 +185,68 @@ test('Dialogues lower music and weather, then restore current settings after pla
     assert.equal(music.value, audio.levels.music)
     assert.equal(world.value, audio.levels.world)
   }
+})
+
+test('After combat the local piece continues at its next bar. Subsequent encounters alternate.', () => {
+  const { audio, contexts, timers } = player()
+  audio.start()
+  const ctx = contexts[0],
+    tick = [...timers][0]
+  const location = { x: 0, z: 0 }
+  const move = (p, combat = false) => {
+    audio.follow(p, 'sun', false, { combat })
+    tick()
+  }
+  assert.match(audio.status(), /Mondbrunnen/)
+  move(location)
+  assert.match(audio.status(), /Frühmarkt/)
+  audio.nextSong()
+  tick()
+  assert.match(audio.status(), /Mondbrunnen/)
+  ctx.currentTime = 1
+  move(location, true)
+  assert.match(audio.status(), /Jagd im Farn/)
+  ctx.currentTime = 5
+  move(location)
+  assert.match(audio.status(), /Mondbrunnen/)
+  move(location, true)
+  assert.match(audio.status(), /Hufschlag/)
+  move(location)
+  // Two bars were already scheduled before the last interruption.
+  for (let i = 1; i <= 29; i++) {
+    ctx.currentTime += 3
+    tick()
+  }
+  assert.match(audio.status(), /Mondbrunnen/)
+  ctx.currentTime += 3
+  tick()
+  assert.match(audio.status(), /Salz im Wind/)
+})
+
+test('Brief border crossings do not restart music. Muted and hidden playback schedules no more bars.', () => {
+  const { audio, contexts, timers, visible } = player()
+  audio.start()
+  const ctx = contexts[0],
+    tick = [...timers][0]
+  audio.follow({ x: 0, z: 0 }, 'sun')
+  tick()
+  ctx.currentTime = 3
+  audio.follow({ x: 85, z: 0 }, 'sun')
+  tick()
+  ctx.currentTime = 5
+  tick()
+  assert.match(audio.status(), /Frühmarkt/)
+  ctx.currentTime = 7
+  tick()
+  assert.match(audio.status(), /Farn/)
+  const before = ctx.notes
+  audio.volume('music', 0)
+  ctx.currentTime = 10
+  tick()
+  visible(false)
+  audio.volume('music', 1)
+  tick()
+  assert.equal(ctx.notes, before)
+  visible(true)
+  assert.ok(ctx.notes > before)
 })

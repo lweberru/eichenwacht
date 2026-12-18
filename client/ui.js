@@ -279,6 +279,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const note = $('#sound-note')
     if (note) {
       note.textContent = sound.status()
+      $('[data-op="nextSong"]').disabled = !sound.running || !sound.levels.music
       $('[data-op="testSound"]').disabled = !Object.values(sound.levels).some(Boolean)
     }
   })
@@ -616,6 +617,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       render()
       return
     }
+    if (op === 'nextSong') return sound.nextSong()
     if (['sound', 'testSound', 'resetSound'].includes(op)) {
       if (op === 'sound') sound.mute(sound.enabled)
       if (op === 'testSound') sound.test(true)
@@ -1129,6 +1131,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           !Object.values(sound.levels).some(Boolean),
         ) +
         button('Standardpegel', 'resetSound') +
+        button('Nächstes Stück', 'nextSong', '', !sound.running || !sound.levels.music) +
         '</div><p role="status" id="sound-note">' +
         sound.status() +
         '</p>' +
