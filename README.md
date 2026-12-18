@@ -70,7 +70,9 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 | Eingabe | Aktion |
 | --- | --- |
-| WASD oder Pfeiltasten | Laufen, mit Umschalt sprinten, bergauf automatisch klettern |
+| WASD | Laufen, mit Umschalt sprinten, bergauf automatisch klettern |
+| ← und → | Kamera nach links und rechts drehen. Halte gleichzeitig W, um eine Kurve zu laufen. |
+| ↑ und ↓ | Blick heben und senken, auch in der Ich-Perspektive |
 | # oder Bild ↑ | Zu Fuß springen, auch in Bewegung. Kostet 7 Ausdauer und ist nach einer Sekunde wieder bereit. |
 | Linksklick auf den Boden | Zum gewählten Punkt laufen |
 | Linke Maustaste auf dem Boden gedrückt halten | Dem Mauszeiger folgen, beim Loslassen anhalten |
@@ -123,7 +125,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
-Mit **WASD** oder den Pfeiltasten kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
+Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
 
 **Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 

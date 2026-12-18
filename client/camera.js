@@ -117,6 +117,34 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range, terrain,
 export function course(yaw, dx, dz) {
   return Math.hypot(dx, dz) > 0.001 ? yaw + (Math.atan2(dx, -dz) * 180) / Math.PI : 0
 }
+// Match a free swipe: right looks east from north, up looks towards the horizon.
+// Integrate on key transitions too, so a short tap between frames is not lost.
+export function keyboardLook(rotate) {
+  const held = new Set()
+  let last = 0
+  function update(now) {
+    if (!held.size || now <= last) return
+    const dt = Math.min(0.085, (now - last) / 1000)
+    last = now
+    const yaw = Number(held.has('ArrowLeft')) - Number(held.has('ArrowRight'))
+    const pitch = Number(held.has('ArrowDown')) - Number(held.has('ArrowUp'))
+    if (yaw || pitch) rotate(yaw * 120 * dt, pitch * 60 * dt)
+  }
+  return {
+    key(name, down, now) {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(name)) return false
+      if (held.has(name) !== down) {
+        if (!held.size) last = now
+        update(now)
+        if (down) held.add(name)
+        else held.delete(name)
+      }
+      return true
+    },
+    update,
+    clear: () => held.clear(),
+  }
+}
 export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   let angle = 0,
     tilt = 45,
@@ -242,7 +270,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   set(angle, tilt)
   function controls(root) {
     root.innerHTML =
-      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Rechte Maustaste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe den Finger zum Richtungswechsel ab. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt Richtung, Neigung und Spielzoom zurück.</p>'
+      '<label class="row">Drehung<input type="range" min="-180" max="180" id="angle"><output></output></label><label class="row">Neigung<input type="range" min="3" max="80" id="tilt"><output></output></label><div class="options"><button id="lens">Augenhöhe</button><button id="north">Zurücksetzen</button><button id="wide">Vollbild wechseln</button></div><p>Mit ← und → drehst du die Kamera. ↑ hebt den Blick, ↓ senkt ihn. Du kannst dabei mit WASD laufen. Mit der Maus die rechte Taste halten und ziehen. Wische mit einem Finger auf freier Fläche. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe den Finger zum Richtungswechsel ab. Spreize zwei Finger zum Zoomen. Die Minikarte dreht mit, die Weltkarte zeigt Norden oben. Der Kompass stellt Richtung, Neigung und Spielzoom zurück.</p>'
     if (navigator.maxTouchPoints && !standalone) {
       root.insertAdjacentHTML(
         'beforeend',

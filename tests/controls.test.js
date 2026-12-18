@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
-import { orientation, course } from '../client/camera.js'
+import { orientation, course, keyboardLook } from '../client/camera.js'
 import { lookDelta, movingButtons, touchControls, worldAction } from '../client/touch.js'
 import { atlas } from '../client/fog.js'
 import { chartFor, indexAt, seen } from '../client/exploration.js'
@@ -44,6 +44,53 @@ test('Free swipes use the same yaw and pitch on both sides. Radar and walk share
       assert.ok(Math.abs(Math.cos(r) + z) < 1e-8)
     }
   }
+})
+
+test('Arrow keys follow the swipe directions at the same speed across frame rates', () => {
+  for (const fps of [30, 60, 120]) {
+    let yaw = 0,
+      pitch = 0
+    const arrows = keyboardLook((x, y) => {
+      yaw += x
+      pitch += y
+    })
+    for (const k of ['w', 'a', 's', 'd', 'Shift']) assert.equal(arrows.key(k, true, 0), false)
+    arrows.key('ArrowRight', true, 0)
+    arrows.key('ArrowUp', true, 0)
+    for (let i = 1; i <= fps; i++) {
+      arrows.key('ArrowRight', true, (i * 1000) / fps)
+      arrows.update((i * 1000) / fps)
+    }
+    assert.ok(Math.abs(yaw + 120) < 1e-8)
+    assert.ok(Math.abs(pitch + 60) < 1e-8)
+    const { dx, dz } = orientation(yaw, 45).ground(0, -1)
+    assert.ok(dx > 0 && dz > 0)
+    arrows.key('ArrowRight', false, 1000)
+    arrows.key('ArrowUp', false, 1000)
+    arrows.key('ArrowLeft', true, 1000)
+    arrows.key('ArrowDown', true, 1000)
+    for (let i = 1; i <= fps; i++) arrows.update(1000 + (i * 1000) / fps)
+    assert.ok(Math.abs(yaw) < 1e-8 && Math.abs(pitch) < 1e-8)
+  }
+})
+test('Short camera taps register between frames, opposite arrows cancel and releasing focus stops rotation', () => {
+  const turns = []
+  const arrows = keyboardLook((x, y) => turns.push([x, y]))
+  arrows.key('ArrowRight', true, 10)
+  arrows.key('ArrowRight', false, 20)
+  arrows.update(100)
+  assert.deepEqual(turns, [[-1.2, 0]])
+  arrows.key('ArrowUp', true, 100)
+  arrows.key('ArrowDown', true, 100)
+  arrows.update(150)
+  assert.equal(turns.length, 1)
+  arrows.key('ArrowUp', false, 150)
+  arrows.update(200)
+  assert.deepEqual(turns.at(-1), [0, 3])
+  arrows.clear()
+  arrows.update(400)
+  arrows.key('ArrowDown', false, 410)
+  assert.equal(turns.length, 2)
 })
 
 test('All first-person attacks have distinct movement, a neutral recovery and no camera displacement', () => {

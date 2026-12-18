@@ -9,7 +9,7 @@ import { pageKeys } from './actions.js'
 import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
 import { gameGestures } from './gestures.js'
-import { cameraControls } from './camera.js'
+import { cameraControls, keyboardLook } from './camera.js'
 import { fieldMagic } from './elements.js'
 import { binding, shortcut } from './bindings.js'
 import { odds } from './taming.js'
@@ -190,6 +190,10 @@ function quick(i) {
   setTimeout(() => el.classList.remove('flash'), 230)
 }
 const camera = cameraControls(view.orient, notice, () => player?.a, view.resetZoom)
+const arrows = keyboardLook((yaw, pitch) => {
+  camera.rotate(yaw, pitch)
+  hover = null
+})
 const ui = setup(
   send,
   act,
@@ -250,7 +254,7 @@ function connect() {
         log(
           document.body.classList.contains('touch')
             ? 'Tippe auf eine Figur zum Einladen. Unter Aktionen findest du deine Befehle.'
-            : 'WASD · Laufen   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
+            : 'WASD · Laufen   Pfeiltasten · Kamera   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
       if ((m.me.death && !state?.me.death) || (m.me.jail && !state?.me.jail)) {
@@ -373,6 +377,7 @@ function release() {
   cancelAim()
   touch.reset()
   keys.clear()
+  arrows.clear()
   goal = null
   held = false
   steer(0, 0)
@@ -383,7 +388,7 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('keydown', (e) => {
   if (state?.me.death || state?.me.jail) return
-  if (e.target.matches('input,select')) {
+  if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
     return
@@ -412,7 +417,11 @@ window.addEventListener('keydown', (e) => {
     focus = null
     return
   }
-  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) {
+  if (arrows.key(e.key, true, performance.now())) {
+    e.preventDefault()
+    return
+  }
+  if (['w', 'a', 's', 'd', 'shift'].includes(k)) {
     e.preventDefault()
     keys.add(k)
     goal = null
@@ -448,9 +457,12 @@ window.addEventListener('keydown', (e) => {
     }
   }
 })
-window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()))
+window.addEventListener('keyup', (e) => {
+  arrows.key(e.key, false, performance.now())
+  keys.delete(e.key.toLowerCase())
+})
 document.addEventListener('focusin', (e) => {
-  if (e.target.matches('input,select')) release()
+  if (e.target.matches('input,select,textarea') || e.target.isContentEditable) release()
 })
 const verbs = {
   guildstone: 'Gildenstein ansehen',
@@ -743,9 +755,8 @@ function walk(dt, now, arr) {
     return
   }
   if (held && now - pressAt > 220) goal = view.world(pointer.x, pointer.y)
-  const down = (a, b) => +(keys.has(a) || keys.has(b))
-  let dx = down('d', 'arrowright') - down('a', 'arrowleft'),
-    dz = down('s', 'arrowdown') - down('w', 'arrowup')
+  let dx = Number(keys.has('d')) - Number(keys.has('a')),
+    dz = Number(keys.has('s')) - Number(keys.has('w'))
   if (touch.axis.x || touch.axis.z) {
     dx = touch.axis.x
     dz = touch.axis.z
@@ -1132,6 +1143,7 @@ function updateAction(arr) {
 let lastSim = performance.now()
 function simulate(now, arr) {
   if (!ready || state.me.death || state.me.jail || now <= lastSim) return
+  arrows.update(now)
   walk(Math.min(0.085, (now - lastSim) / 1000), now, arr)
   lastSim = now
 }
@@ -1168,7 +1180,7 @@ log('Willkommen in Eichenwacht!', 'gold')
 log(
   document.body.classList.contains('touch')
     ? 'Links mit dem Steuerknüppel laufen. Waagerecht wischen zum Drehen, senkrecht zum Neigen. Minikarte antippen für die Weltkarte.'
-    : 'WASD oder Linksklick zum Laufen. Rechts ziehen zum Drehen. M öffnet die Karte.',
+    : 'WASD oder Linksklick zum Laufen. Pfeiltasten oder rechte Maustaste zum Umsehen. M öffnet die Karte.',
 )
 connect()
 requestAnimationFrame(frame)

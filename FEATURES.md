@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.26.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.26.2 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -22,6 +22,7 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Spielhinweise | Ort, Questziel, Ankündigung oder Bossanzeige und kurze Meldungen stehen untereinander. Die Karte des Weltereignisses bleibt links. Lange Ziele brechen um. Auf kleinen Bildschirmen erscheinen ein bis zwei aktuelle Meldungen. | Oben, Chat |
+| Tastatur | WASD zum Laufen, Umschalt zum Sprinten. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | Alle zwölf Tastaturfenster, Weltchat, Gildenchat für Mitglieder und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
@@ -184,6 +185,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.26.2** hat 266 automatisierte Tests bestanden. In Chromium und WebKit wurden Drehen und Neigen im Stand, der Wechsel in die Ich-Perspektive, Kurven mit W und →, das Anhalten beim Fensterwechsel und die Cursorbewegung im Chat geprüft. Die Kamerasteuerung wurde bei 30, 60 und 120 Bildern pro Sekunde sowie mit kurzen und gegenläufigen Tastendrücken getestet.
+
 - **0.26.1** hat 264 automatisierte Tests bestanden. In der Testwelt meldete der bisherige Client trotz Klick bei Nele keinen Abschluss. In Chromium mit Maus und WebKit mit Touch wechselte „Ein Floß für den Hafen“ nach der Korrektur zu „Das Schweigen der Hüterin“. Ein Bausatz wurde abgezogen, 80 Gold und drei Verbände wurden einmal gutgeschrieben. Geprüft wurden auch die Entfernungsanzeige, beide Wege bei Mira und die Zielwahl an Post und Hafen.
 
 - **0.26.0** hat 262 automatisierte Tests bestanden. Darunter sind unregelmäßige 20-Hz-Positionsdaten bei simulierten 60 und 120 Bildern pro Sekunde, Richtungswechsel, Unterbrechungen, Fußkontakt, Gelenke und einmalige Rückkehr nach einer Aktualisierung. In Chromium und WebKit wurden die Tastenwinkel und Abstände in acht Bildschirmgrößen von 320 × 568 bis 1180 × 820, die Bewegungsvorschau, die direkte Rückkehr zur selben Figur nach einem Versionswechsel und der Neustart mit gleicher Version ohne Seitenwechsel geprüft. Die Tests liefen lokal ohne physisches iPad.
@@ -273,6 +276,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.26.2** vom 18. Dezember 2026 legt die Kamerasteuerung auf die Pfeiltasten. Die Bewegung mit WASD folgt der Blickrichtung.
 
 - **0.26.1** vom 18. Dezember 2026 trennt die Auswahl von Fahrzielen und Questwegen. Start, Wegwahl und Abschluss beider Auftragsreihen funktionieren wieder im Gespräch und im Buch. Bereits erfüllte Ziele bleiben erhalten.
 

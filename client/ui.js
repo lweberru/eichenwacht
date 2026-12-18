@@ -1194,7 +1194,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             : '')
       } else {
         for (const [key, text] of [
-          ['WASD / Pfeile', 'Laufen · Umschalt zum Sprinten'],
+          ['WASD', 'Laufen · Umschalt zum Sprinten'],
+          ['← / →', 'Kamera nach links oder rechts drehen'],
+          ['↑ / ↓', 'Blick heben oder senken'],
           ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
           ['Rechts ziehen', 'Kamera drehen und neigen'],
           ['9 / F2', 'Team und Rangliste'],
