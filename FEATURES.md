@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.32.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.32.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -25,7 +25,7 @@
 | Spielhinweise | Ort, Questziel und Bossanzeige passen sich an Menü und Zauberleiste an. Kurzmeldungen und Ankündigungen erscheinen am Chat, auch eingeklappt. Höchstens zwei Hinweise, bei wenig Platz einer. Wiederholungen erneuern den Hinweis. Auf flachen Touch-Bildschirmen nutzt der offene Chat seine oberen Zeilen. | Chat, System |
 | PC und Web-App | Breite Anmeldung und Figurenwahl, Vollbild schon beim Anmelden und optional beim Klick auf Spielen. Titelleisten und Minimap lassen sich ziehen. Positionen werden je Gerät gespeichert und bei Größenwechsel angepasst. Das Buch öffnet neben der Minimap, in schmalen Fenstern auch darunter. | Alt + Enter, J, O |
 | Tastatur | WASD zum Laufen, Shift kurz zum Springen und halten zum Sprinten. 1–3 für Spezialangriffe, Alt + 1–3 und 4–8 für die Aktionsleiste. Klassische Belegung wählbar. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
-| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Der Steuerkreis lässt sich unter Einstellungen verschieben und für Hoch- und Querformat getrennt speichern. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
+| Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Der Steuerkreis lässt sich unter Einstellungen verschieben und für Hoch- und Querformat getrennt speichern. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Freier Richtungswechsel ohne Absetzen, diagonales Wischen für beide Achsen zugleich, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | Alle zwölf Tastaturfenster, Weltchat, Gildenchat für Mitglieder und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
@@ -93,7 +93,7 @@
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
-| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Größere Haupttaste, Sprung und drei Spezialtasten in gleichen Abständen auf einem Viertelkreis um die Haupttaste. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
+| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff, Sprung und drei Spezialangriffe bilden einen lückenlosen Viertelkreis mit fünf einzeln antippbaren Feldern. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
 | Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
@@ -161,6 +161,7 @@
 
 ## Offen
 
+- [ ] Auf einem echten iPad schnelle Richtungswechsel mit dem rechten Daumen beim Laufen sowie die Treffsicherheit an den Grenzen der fünf Kampftasten prüfen.
 - [ ] Magierduelle auf Rang 100 weiter prüfen. Bei 20 Einheiten je Zutat gewann die Kombination aus Buch und Stab alle 100 Duelle gegen Stabangriffe mit Heilung, bei 50 Einheiten noch 84. Große Rangunterschiede, Spielergruppen mit gemischten Fertigkeiten und das Solospiel gegen den Orkchampion brauchen weitere Praxistests.
 - [ ] Kapazität für die neue VM mit zwei vCPUs und separater Datenplatte unter vergleichbarer Last neu messen.
 - [ ] Auf einem echten iPad die Gildensuche bei eingeblendeter Tastatur sowie die Lesbarkeit und Bildrate mehrerer gleichzeitiger Schutz- und Heilzauber prüfen.
@@ -222,6 +223,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.32.1** hat 351 automatisierte Tests bestanden. Dazu zählen Achsenwechsel und diagonales Wischen bei gehaltenem Steuerknüppel sowie der getrennte Zweifingerzoom. In Chromium und WebKit wurden in einer lokalen Spielwelt bei sechs Fenstergrößen die Trefferflächen geprüft und bei 1024 × 768 alle fünf Aktionen per simuliertem Touch ausgelöst. Bei voller Größe zeigte die pixelweise Prüfung in beiden Browsern keine Lücke zwischen den Tasten.
 - **0.32.0** hat 350 automatisierte Tests bestanden. Darunter sind die neuen Schadenswerte, Mana beim Einschlag und Fehlschuss, die Abwehrgrenze, Selbst- und Teamheilung, flächige Treffer und bewegliche Testfiguren. Chromium und WebKit haben die echten Reichweitenmeldungen und die Werte im Zauberbuch in der lokalen Testwelt angezeigt. Die Prüfung umfasst offenen und gefalteten Chat, Desktop sowie simulierte Touch-Ansichten in Hoch- und Querformat. Ein Test auf einem physischen iPad steht aus.
 
 - **0.31.2** hat 345 automatisierte Tests bestanden. Chromium und WebKit wechselten in der lokalen Testwelt von der Schutzzone durch alle vier Gefahrenstufen und zurück. Die Gebietsanzeige wechselte ohne Lagerhinweis. Die Rückfrage beim Abmelden in der Wildnis blieb erhalten. Je 450 isolierte Messungen mit den aktuellen Kampfregeln und einer Versuchsvariante lieferten bei Wiederholung dieselben Werte.
@@ -340,6 +342,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.32.1** vom 18. Dezember 2026 erlaubt freie Richtungswechsel und diagonale Kamerabewegungen mit einem Finger. Größere, direkt aneinandergrenzende Tasten füllen den Viertelkreis rechts unten aus.
 - **0.32.0** vom 18. Dezember 2026 stimmt Stab und Zauberbuch für Monster und PvP ab, erweitert die Kampfsimulation und platziert Kurzmeldungen und Ankündigungen beim Chat.
 
 - **0.31.2** vom 18. Dezember 2026 entfernt die wiederkehrende Lagerwarnung beim Erkunden. Der Magievergleich ergänzt die lokale Kampfsimulation.

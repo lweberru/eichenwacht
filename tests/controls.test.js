@@ -304,7 +304,14 @@ test('Movement and sprint persist on the server while attacking and casting', ()
   assert.ok(s.run && s.dx === 1)
 })
 
-test('One axis per scene swipe, pinch only zooms and an independent stick keeps running', (t) => {
+test('Camera suppresses small sideways drift but follows diagonals on both axes', () => {
+  const start = { clientX: 100, clientY: 100 }
+  assert.deepEqual(lookDelta(start, { clientX: 0, clientY: 112 }), [27, 0])
+  assert.deepEqual(lookDelta(start, { clientX: 85, clientY: 0 }), [0, -18])
+  assert.deepEqual(lookDelta(start, { clientX: 150, clientY: 50 }), [-13.5, -9])
+})
+
+test('One finger can switch axes while running and two scene fingers only zoom', (t) => {
   const pad = {
     classList: { toggle() {}, remove() {} },
     addEventListener() {},
@@ -347,8 +354,10 @@ test('One axis per scene swipe, pinch only zooms and an independent stick keeps 
   touch.start(finger(2, 400, 240))
   touch.move(finger(2, 404, 241))
   touch.move(finger(2, 407, 290))
-  touch.move(finger(2, 464, 340))
-  touch.end(finger(2, 464, 340))
+  touch.move(finger(2, 507, 292))
+  touch.move(finger(2, 507, 242))
+  touch.move(finger(2, 457, 292))
+  touch.end(finger(2, 407, 292))
   touch.start(finger(2, 600, 300))
   touch.end(finger(2, 500, 305))
   touch.start(finger(2, 500, 300))
@@ -359,7 +368,10 @@ test('One axis per scene swipe, pinch only zooms and an independent stick keeps 
   touch.end(finger(2, 480, 100))
   assert.deepEqual(turns, [
     [0, 9],
-    [0, 9],
+    [-27, 0],
+    [0, -9],
+    [13.5, 9],
+    [13.5, 0],
     [27, 0],
   ])
   assert.deepEqual(zooms, [1.5])

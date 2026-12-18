@@ -199,15 +199,3 @@ html:is(.game-input, .page-zoom) #display-mode:not([hidden]) {
   white-space: nowrap;
   min-width: 0;
 }
-#strikepad button kbd {
-  z-index: 1;
-}
-#strikepad button:first-child kbd {
-  left: 50%;
-  transform: translateX(-50%);
-  top: -5px;
-}
-#strikepad button[data-op='leap'] kbd {
-  left: -8px;
-  top: -8px;
-}

@@ -1,119 +1,218 @@
+/* One quarter disc: the four adjoining sectors extend behind the larger
+   primary button. Clipping the buttons themselves also shapes the hit areas. */
 #strikepad:not([hidden]) {
   position: absolute;
   right: max(22px, env(safe-area-inset-right));
   bottom: max(27px, env(safe-area-inset-bottom));
-  --primary-size: 112px;
-  --secondary-size: 62px;
-  --center: calc(4px + var(--primary-size) / 2);
-  --radius: 138px;
-  width: calc(var(--center) + var(--radius) + var(--secondary-size) / 2);
-  aspect-ratio: 1;
+  width: 228px;
+  height: 228px;
+  isolation: isolate;
+  border-radius: 100% 0 14px 0;
+  overflow: hidden;
+  filter: drop-shadow(0 3px 6px #0009);
+}
+#strikepad:not(.indoors)::before,
+#strikepad:not(.indoors)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+/* Spokes and rim are painted over the seams and never intercept a press. */
+#strikepad:not(.indoors)::before {
+  z-index: 1;
+  background: url('art/strike-rim.svg') center / 100% 100% no-repeat;
+}
+#strikepad:not(.indoors)::after {
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 1px #201612,
+    inset 0 0 0 3px #edcd8f,
+    inset 0 0 0 5px #342817,
+    inset 0 0 0 6px #bd9758;
 }
 #strikepad button {
   position: absolute;
-  display: grid;
-  place-items: center;
-  width: var(--secondary-size);
-  height: var(--secondary-size);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 38% 25%, #416673, #152630 65%);
-  color: #fff3c8;
-  border: 2px solid #e8c889;
-  box-shadow:
-    inset 0 0 0 3px #16212a,
-    inset 0 0 0 4px #b29d6588,
-    0 2px 6px #000b;
+  top: 0;
+  left: 0;
+  background: radial-gradient(circle 72px at var(--x) var(--y), #365369, #12212c 94%);
+  color: #ffedc3;
   padding: 0;
   touch-action: manipulation;
-}
-#strikepad button:first-child {
-  bottom: 4px;
-  right: 4px;
-  width: var(--primary-size);
-  height: var(--primary-size);
-  background: radial-gradient(ellipse at 42% 23%, #b14e38, #531c16 69%);
-  border-color: #ffdaa1;
-}
-#strikepad[data-mode='magic'] button:first-child {
-  background: radial-gradient(ellipse at 42% 23%, #657acc, #1f2054 69%);
+  translate: none;
+  text-shadow: 0 1px 3px #050907;
 }
 #strikepad button.area {
-  background: radial-gradient(ellipse at 38% 25%, #366f62, #0b2523 65%);
-  border-color: #9ee3c9;
+  background: radial-gradient(circle 75px at var(--x) var(--y), #36685f, #0b2729 92%);
+  color: #c4f6e1;
 }
-#strikepad button:disabled::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  background: conic-gradient(#ffe49b var(--ready), transparent 0);
-  mask: radial-gradient(circle, transparent 62%, black 64%);
+#strikepad button:first-child {
+  z-index: 2;
+  inset: auto 0 0 auto;
+  width: 130px;
+  height: 130px;
+  border-radius: 100% 0 14px 0;
+  --key-x: 74px;
+  --key-y: 111px;
+  --x: 74px;
+  --y: 74px;
+  background: radial-gradient(circle at 57% 51%, #ba5038, #501a16 70%);
+  box-shadow:
+    inset 0 0 0 2px #171216,
+    inset 0 0 0 4px #f4d395,
+    inset 0 0 0 6px #332017,
+    inset 0 0 0 7px #dda85880;
 }
-/* Measure from the centre of the primary button towards the left, then up. */
-#strikepad button:not(:first-child) {
-  --offset: calc(var(--center) - var(--secondary-size) / 2);
-  right: calc(var(--offset) + var(--radius) * cos(var(--angle)));
-  bottom: calc(var(--offset) + var(--radius) * sin(var(--angle)));
+#strikepad[data-mode='magic'] button:first-child {
+  background: radial-gradient(circle at 57% 51%, #657acc, #1f2054 70%);
 }
+/* Boundaries at 22.5°, 45° and 67.5° measured from the lower right.
+   Adjacent polygons overlap under the fine gold dividing lines. */
 #strikepad button[data-op='leap'] {
-  --angle: 0deg;
-  background: radial-gradient(ellipse at 42% 23%, #578da2, #14314a 70%);
-  border-color: #c1e9fa;
+  top: 133px;
+  width: 112px;
+  height: 95px;
+  clip-path: polygon(0 0, 100% 47px, 100% 100%, 0 100%);
+  --x: 53px;
+  --y: 52px;
+  --key-x: 31px;
+  --key-y: 34px;
+  background: radial-gradient(circle 72px at var(--x) var(--y), #467f9a, #12314a 92%);
+  color: #e2f6ff;
 }
 #strikepad button[data-item='0'] {
-  --angle: 30deg;
+  width: 144px;
+  height: 181px;
+  clip-path: polygon(0 0, 144px 144px, 112px 181px, 0 134px);
+  --x: 73px;
+  --y: 119px;
+  --key-x: 40px;
+  --key-y: 130px;
 }
 #strikepad button[data-item='1'] {
-  --angle: 60deg;
+  width: 181px;
+  height: 144px;
+  clip-path: polygon(0 0, 134px 0, 181px 112px, 144px 144px);
+  --x: 131px;
+  --y: 65px;
+  --key-x: 103px;
+  --key-y: 60px;
 }
 #strikepad button[data-item='2'] {
-  --angle: 90deg;
+  left: 133px;
+  width: 95px;
+  height: 112px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 47px 100%);
+  --x: 59px;
+  --y: 44px;
+  --key-x: 79px;
+  --key-y: 19px;
 }
-#strikepad button:not(:first-child) svg {
-  transform: translateY(-10%);
+#strikepad svg,
+#strikepad button span,
+#strikepad button kbd,
+#strikepad [data-timer]:not([data-timer=''])::after {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  pointer-events: none;
 }
 #strikepad svg {
-  width: 53%;
-  height: 53%;
+  width: 32px;
+  height: 32px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 1px 2px #111);
+  filter: drop-shadow(0 2px 2px #101511);
+}
+#strikepad button:first-child svg {
+  width: 57px;
+  height: 57px;
 }
 #strikepad button span {
-  position: absolute;
-  bottom: -6px;
-  font: bold 11px Inter;
-  padding: 2px 5px;
-  background: #121b22dc;
-  border-radius: 6px;
-  white-space: nowrap;
-  pointer-events: none;
+  top: calc(var(--y) + 25px);
+  color: #fff3da;
+  font: bold 11px Inter, sans-serif;
+  letter-spacing: -0.2px;
+}
+#strikepad button[data-item='0'] span {
+  left: 78px;
+  top: 143px;
+}
+#strikepad button[data-item='1'] span {
+  left: 135px;
+}
+#strikepad button[data-item='2'] span {
+  left: 61px;
+  font-size: 10px;
+}
+#strikepad[data-mode='crossbow'] button[data-item='2'] span {
+  scale: 0.9 1;
 }
 #strikepad button kbd {
-  position: absolute;
-  top: -3px;
-  left: -3px;
-  background: #182330;
-  border: 1px solid #bb985c;
-  min-width: 19px;
-  border-radius: 8px;
-  line-height: 16px;
+  left: var(--key-x);
+  top: var(--key-y);
+  background: #10191fdb;
+  border: 1px solid #bc9a61;
+  color: #ffdfa3;
+  padding: 0 3px;
+  min-width: 18px;
+  border-radius: 5px;
+  font: bold 11px/16px Inter, sans-serif;
 }
 #strikepad button:disabled {
   opacity: 1;
   filter: saturate(0.55);
 }
 #strikepad button:enabled:active {
-  scale: 0.93;
+  filter: brightness(1.42);
 }
-#strikepad button.busy,
+#strikepad button:enabled:active svg {
+  scale: 0.9;
+}
+#strikepad button:focus-visible {
+  filter: brightness(1.55);
+  color: white;
+}
+#strikepad button.busy svg {
+  opacity: 0.65;
+}
 #strikepad button:disabled svg {
-  opacity: 0.68;
+  opacity: 0.18;
 }
-#strikepad [data-timer]:not([data-timer=''])::after,
+#strikepad [data-timer]:not([data-timer=''])::after {
+  content: attr(data-timer);
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  padding-inline: 2px;
+  background: #0c141bbd;
+  color: #fff0cb;
+  font: bold 13px Inter, sans-serif;
+}
+#strikepad button[data-timer$='s']::after {
+  border-radius: 50%;
+  height: 34px;
+  min-width: 34px;
+}
+#strikepad button[data-timer$='s']::before {
+  content: '';
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  translate: -50% -50%;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: conic-gradient(#ffe49b var(--ready), transparent 0);
+  mask: radial-gradient(circle, transparent 62%, black 63%);
+}
 #bar [data-timer]:not([data-timer=''])::after {
   content: attr(data-timer);
   position: absolute;
@@ -320,8 +419,9 @@
   height: 100%;
 }
 #strikepad button[data-act='0']:first-child {
+  --key-x: 86px;
+  --key-y: 24px;
   background: radial-gradient(ellipse at 42% 23%, #378477, #113e38 69%);
-  border-color: #ffe0a6;
   color: #ffffe1;
 }
 #strikepad.indoors button:not(:first-child) {
@@ -329,13 +429,16 @@
 }
 
 #strikepad button[data-caption]:not([data-caption='']) svg {
-  transform: translateY(-17%);
-  width: 43%;
+  top: 68px;
+  width: 46px;
+  height: 46px;
 }
 #strikepad button[data-caption]:not([data-caption=''])::after {
   content: attr(data-caption);
   position: absolute;
-  bottom: 17%;
+  bottom: 18px;
+  left: var(--x);
+  translate: -50% 0;
   font:
     bold 11px Inter,
     sans-serif;
@@ -344,10 +447,10 @@
 #strikepad button[data-line]::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: 0;
   border-radius: inherit;
-  background: conic-gradient(#93fff1 var(--line-time), #132b33b0 0);
-  mask: radial-gradient(circle, transparent 62%, black 64%);
+  background: conic-gradient(from -90deg at right bottom, #93fff1 calc(var(--line-time) / 4), #132b33b0 0);
+  mask: radial-gradient(circle at right bottom, transparent 117px, black 118px 122px, transparent 123px);
 }
 #strikepad button[data-line='bite']:first-child {
   background: radial-gradient(ellipse at 42% 23%, #b1742f, #663011 69%);
@@ -356,7 +459,7 @@
     0 0 22px #ffc15d;
 }
 #strikepad button[data-line='bite']::before {
-  background: conic-gradient(#ffe49b var(--line-time), #24170b90 0);
+  background: conic-gradient(from -90deg at right bottom, #ffe49b calc(var(--line-time) / 4), #24170b90 0);
 }
 
 #journey-label:not([hidden]) {

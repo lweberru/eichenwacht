@@ -12,15 +12,15 @@ export function worldAction(pointerType, target, distance, attackRange) {
   return distance < interactionRange(target) ? 'use' : 'select'
 }
 
-// Same response everywhere on the glass, in either camera mode.
-// Choose an axis once, after the tap tolerance. A shaky vertical swipe must never turn a runner.
-function direction(from, to) {
-  return Math.abs(to.clientY - from.clientY) > Math.abs(to.clientX - from.clientX) ? 'pitch' : 'yaw'
-}
-export function lookDelta(from, to, axis = direction(from, to)) {
-  return axis === 'pitch'
-    ? [0, (to.clientY - from.clientY) * 0.18]
-    : [(from.clientX - to.clientX) * 0.27, 0]
+// Ignore slight lateral drift on straight strokes, but reconsider both axes
+// on every segment so turns, corners and diagonal drags need no second touch.
+export function lookDelta(from, to) {
+  const dx = from.clientX - to.clientX,
+    dy = to.clientY - from.clientY
+  return [
+    Math.abs(dx) > Math.abs(dy) * 0.2 ? dx * 0.27 : 0,
+    Math.abs(dy) > Math.abs(dx) * 0.2 ? dy * 0.18 : 0,
+  ]
 }
 
 // A second finger can produce pointer events without a browser click.
@@ -92,7 +92,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
   let owner,
     hold,
     origin,
-    dragAxis,
     pinching = false,
     span = 0
   const distance = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
@@ -118,7 +117,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
     clearTimeout(hold)
     origin = null
     pinching = false
-    dragAxis = null
     fingers.clear()
   }
   function steer(e) {
@@ -169,7 +167,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
       if (fingers.size === 2) span = distance(fingers.values())
       return
     }
-    dragAxis = null
     origin = e
     hold = setTimeout(() => {
       origin = null
@@ -177,27 +174,24 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
     }, 420)
   }
   function move(e) {
-    if (!fingers.has(e.pointerId)) return
-    const before = [...fingers.values()]
+    const before = fingers.get(e.pointerId)
+    if (!before) return
     fingers.set(e.pointerId, e)
     if (fingers.size === 2) {
       const d = distance(fingers.values())
       if (d > 10 && span > 10) zoom(d / span)
       span = d
     } else if (fingers.size === 1 && !pinching) {
-      let last = before[0]
-      if (!dragAxis) {
-        if (origin && distance([origin, e]) <= tapSlop) return
-        clearTimeout(hold)
-        last = origin || last
-        origin = null
-        dragAxis = direction(last, e)
-      }
-      rotate(...lookDelta(last, e, dragAxis))
+      if (origin && distance([origin, e]) <= tapSlop) return
+      clearTimeout(hold)
+      const last = origin || before
+      origin = null
+      rotate(...lookDelta(last, e))
     }
   }
   function end(e) {
-    if (e.type === 'pointerup' && origin && distance([origin, e]) > tapSlop) move(e)
+    const last = fingers.get(e.pointerId)
+    if (last && e.type === 'pointerup' && !pinching && distance([origin || last, e]) > 0) move(e)
     if (!fingers.delete(e.pointerId)) return
     if (fingers.size === 2) span = distance(fingers.values())
     clearTimeout(hold)

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="228" viewBox="0 0 228 228">
+  <defs>
+    <g id="spoke">
+      <path d="M228 228H4" fill="none" stroke="#101720" stroke-width="4"/>
+      <path d="M228 228H4" fill="none" stroke="#deb577" stroke-width="1.25"/>
+      <path d="M6 228l6-3 6 3-6 3Z" fill="#e1ae62" stroke="#342311"/>
+    </g>
+  </defs>
+  <use href="#spoke" transform="rotate(22.5 228 228)"/>
+  <use href="#spoke" transform="rotate(45 228 228)"/>
+  <use href="#spoke" transform="rotate(67.5 228 228)"/>
+</svg>
