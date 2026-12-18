@@ -1,3 +1,5 @@
+import { spellRack } from './spellRack.js'
+import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
 import { hasCommand, linesOf, listError } from './commands.js'
@@ -38,7 +40,7 @@ import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { pages } from './bindings.js'
 import { art } from './itemArt.js'
 import { danger, frontier, camps } from './frontier.js'
-import { inventory, stables, gearName, properties, duration } from './loadout.js'
+import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
 import { spellBook, atMaster, herbList } from './grimoire.js'
 import { elixirs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
@@ -280,10 +282,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   })
   const panel = $('#panel'),
     main = $('main')
-  const windows = gameWindows(panel, $('#radar'), $('#camera-tools'))
+  const windows = gameWindows(panel, $('#radar'), $('#camera-tools'), $('#menu'))
   const chooser = $('#slot-picker')
   let slot = 1,
-    category = 'Zauber'
+    category = 'Gepäck'
   function chooseSlot(i) {
     if (chooser.open) {
       send({ op: 'bind', slot: i, item: chooser.dataset.key })
@@ -306,8 +308,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     e.stopPropagation()
   })
+  const freshPack = () => ({ group: 'Alle', sort: 'Gruppe', search: '' })
+  let pack = freshPack()
+  function refreshPack(reset) {
+    fillPack(main, state.me, state.now, pack, { button, tags }, reset)
+  }
+  const rack = spellRack(send, cast, notice, icon)
   const bar = $('#bar'),
     menu = $('#menu')
+  kitDrag(bar, () => state?.me, send, notice, rack.move)
   for (let i = 1; i <= 8; i++)
     bar.insertAdjacentHTML('beforeend', '<button class="action" data-act="' + i + '"></button>')
   for (const [k, v] of Object.entries(menus))
@@ -441,7 +450,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       let r = el.getBoundingClientRect()
       tip.style.left =
         Math.min((r.left + r.width / 2) / u, innerWidth / u - tip.offsetWidth / 2 - 9) + 'px'
-      tip.style.bottom = (innerHeight - r.top) / u + 20 + 'px'
+      tip.style.bottom =
+        (r.top > tip.offsetHeight * u + 24
+          ? (innerHeight - r.top) / u + 20
+          : (innerHeight - r.bottom) / u - tip.offsetHeight - 10) + 'px'
     }
     el.onmouseleave = () => (tip.style.display = 'none')
   }
@@ -490,6 +502,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     reply = null
     page = page === k && !(shopID && shopID !== shop) ? '' : k
     panel.hidden = !page
+    if (page === 'bag') pack = freshPack()
     signature = ''
     selection = undefined
     shop = shopID || ''
@@ -543,6 +556,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ?.focus({ preventScroll: true })
       if (!onMap) main.querySelector('.route-map')?.scrollIntoView({ block: 'nearest' })
       return
+    }
+    if (page === 'bag') {
+      if (b.dataset.use) return open('material', b.dataset.use)
+      if (b.dataset.pack) {
+        pack.selected = b.dataset.pack
+        return refreshPack()
+      }
+      if (b.dataset.group) {
+        pack.group = b.dataset.group
+        return refreshPack(true)
+      }
     }
     if (b.dataset.pin) return showSlots(b.dataset.pin)
     if (b.dataset.slot) return chooseSlot(+b.dataset.slot)
@@ -744,9 +768,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send({ op, item })
   })
   main.onchange = (e) => {
+    if (e.target.id === 'pack-sort') {
+      pack.sort = e.target.value
+      return refreshPack(true)
+    }
     if (page === 'guilds' && e.target.type === 'radio') return previewCrest(main)
   }
   main.oninput = (e) => {
+    if (e.target.id === 'pack-search') {
+      pack.search = e.target.value
+      return refreshPack(true)
+    }
     if (page === 'wardrobe') preview(main, state.me.outfit)
     if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
   }
@@ -896,16 +928,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       )
         html = crownLink(p) + html
     }
-    if (page === 'bag')
-      html =
-        '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
-        attackDetails(p) +
-        inventory(p, state.now, {
-          button,
-          row: (k, body, actions) =>
-            row(k, body, '<span class="key-options">' + (actions || '') + pin(p, k) + '</span>'),
-          tags,
-        })
+    if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
     if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'))
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
@@ -1263,7 +1286,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           classic ? 'Auf 1, 2, 3 und Shift wechseln' : 'Klassische Belegung verwenden',
           'layoutKeys',
         ) +
-        button('Fenster und Minimap zurücksetzen', 'resetWindows') +
+        button('Fenster, Menü und Minimap zurücksetzen', 'resetWindows') +
         '<h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Lautstärke</h3>' +
         Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
           .map(
@@ -1354,7 +1377,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : '') +
         '</div>' +
         html
-    if (['bag', 'magic'].includes(page))
+    if (page === 'magic')
       html =
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
@@ -1365,7 +1388,25 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '</button>' +
         html
     }
+    const previousGrid = page === 'bag' && main.querySelector('.pack-grid')
+    const scroll = previousGrid?.scrollTop || 0
+    const caret =
+      previousGrid && document.activeElement?.id === 'pack-search'
+        ? document.activeElement.selectionStart
+        : null
+    const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     main.innerHTML = html
+    if (page === 'bag') {
+      const input = $('#pack-search')
+      input.value = pack.search
+      if (caret !== null) {
+        input.focus({ preventScroll: true })
+        input.setSelectionRange(caret, caret)
+      }
+      refreshPack()
+      main.querySelector('.pack-grid').scrollTop = scroll
+      main.querySelectorAll('details').forEach((d, i) => (d.open = !!expanded[i]))
+    }
     reading.commit()
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
@@ -1405,7 +1446,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (state?.me.id !== data.me.id) {
       follow()
       hideStory = false
-      category = 'Zauber'
+      category = 'Gepäck'
       slot = 1
     }
     const animal = $('#animal-offer'),
@@ -1503,6 +1544,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
     setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))
     refreshBar(bar, p, icon, state.now)
+    rack.update(state)
     portrait($('#portrait .art'), p)
     strikepad($('#strikepad'), state, icon)
     $('#interior').hidden = !p.room

@@ -105,7 +105,7 @@ export function picker(p, key, icon) {
   )
 }
 
-export function editor(p, slot = 1, category = 'Zauber', icon = () => '') {
+export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
   const current = shortcut(p, binding(p, slot))
   const header =
     '<div class="bind-head">' +
@@ -143,13 +143,15 @@ export function editor(p, slot = 1, category = 'Zauber', icon = () => '') {
     '</button>'
   return (
     header +
-    '<p>Oben Platz wählen, unten belegen. Gesperrte Einträge werden nutzbar, sobald die Voraussetzungen erfüllt sind.</p>' +
+    '<p>Ziehe Symbole auf einen Platz oder wähle Platz und Eintrag nacheinander. Gesperrte Einträge werden nutzbar, sobald die Voraussetzungen erfüllt sind.</p>' +
     options
       .map(({ key }) => {
         const v = shortcut(p, key)
         const used = assigned(p, key)
         return (
-          '<div class="row key-entry">' +
+          '<div class="row key-entry" data-drag="' +
+          key +
+          '">' +
           symbol(v, icon) +
           '<div><strong>' +
           v.title +
@@ -220,7 +222,7 @@ export function refreshBar(bar, p, icon, now) {
     const b = bar.children[i - 1],
       k = binding(p, i),
       v = shortcut(p, k, now)
-    const ranged = weapons[v.mode || gear[k]?.slot]?.group === 'ranged'
+    const ranged = weapons[v.mode || v.switchTo || gear[k]?.slot]?.group === 'ranged'
     const count = ranged ? (p.freeCombat ? '∞' : p.bag.arrow || 0) : v.count
     const signature = [slotKey(i), k, v.title, v.image, v.hint, v.reason, v.active, count].join('/')
     const timer =

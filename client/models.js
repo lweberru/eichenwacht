@@ -2266,6 +2266,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           )
         : new T.Vector3(0, -0.39, 0.071)
     if (weapon === 'rod') tip.set(0, -0.85, 2.97)
+    root.weaponGrip = () =>
+      parts[1].children[0].localToWorld(new T.Vector3(0, weapon === 'wrestle' ? -0.16 : -0.39, 0.071))
     root.weaponTip = () => (hand || parts[1].children[0]).localToWorld(tip.clone())
   }
   const torso = new T.Group()

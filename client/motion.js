@@ -212,6 +212,39 @@ export function attackRig(body, torso, head, cloak, parts, knees, hand, bow, rid
       step = 0.38 * hit
       roll = 0.13 * hit
     }
+    if (slot === -1) {
+      // Follow the weapon through contact, then settle the shoulders and wrist
+      // back into guard. Offsets vanish before the next locomotion frame.
+      const recoil = Math.sin(Math.PI * end) * (1 - end)
+      const push = through * 0.8 + recoil * 0.35
+      if (bow || weapon === 'crossbow') {
+        twist -= recoil * (bow ? 0.18 : 0.09)
+        elbowBend += recoil * (bow ? 0.24 : 0.36)
+        roll += (bow ? 0.09 : -0.07) * push
+        lift += 0.12 * push
+      } else if (weapon === 'magic') {
+        lift += 0.23 * through - 0.19 * recoil
+        wrist += 0.21 * recoil
+        off.rotation.y -= 0.53 * load
+        free.rotation.x -= 0.33 * through
+        step += 0.11 * through
+      } else if (weapon === 'blade' || weapon === 'axe' || weapon === 'mace') {
+        const weight = weapon === 'mace' ? 1.3 : weapon === 'axe' ? 1.12 : 0.9
+        twist += weight * (0.22 * through + 0.32 * recoil)
+        lift += weight * (0.14 * load - 0.21 * hit - 0.19 * recoil)
+        arm.rotation.y += 0.36 * load - 0.41 * hit
+        roll += weight * (0.16 * load - 0.18 * hit)
+        elbowBend += 0.28 * load + 0.22 * recoil
+        off.rotation.z += 0.37 * load + 0.18 * through
+        step += weight * (0.16 * through - 0.1 * load)
+      } else if (thrust || weapon === 'wrestle') {
+        twist += 0.26 * through - 0.14 * recoil
+        step += 0.19 * through
+        elbowBend += 0.34 * recoil
+        off.rotation.z += 0.27 * through
+      }
+      cloak.rotation.x += 0.22 * recoil
+    }
     torso.rotation.y = twist
     torso.rotation.z = roll
     torso.rotation.x += 0.21 * step

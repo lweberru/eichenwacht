@@ -68,7 +68,9 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 
 **Fenster und Vollbild.** Klicke schon bei der Anmeldung auf **Vollbild** oder nutze **Alt + Enter** (Mac **⌥ + Return**). Wenn du **Beim Spielen im Vollbild starten** aktivierst, wechselt der Klick auf **Spielen** ins Vollbild. Das gilt auch für eine installierte Desktop-App. Der Browser muss diesen Wechsel erlauben. Auf dem Mac kannst du auch den grünen Knopf des App-Fensters benutzen.
 
-**Auftragsbuch und Minimap.** Drücke **J**. Das Buch öffnet neben der runden Karte, bei wenig Platz darüber oder darunter. Ziehe Fenster an der Titelleiste und die Minimap direkt am Kartenbild. Ein kurzer Klick auf die Minimap öffnet die Weltkarte. Die Positionen werden pro Fenster auf dem Gerät gespeichert. Doppelklick auf den Titel setzt dieses Fenster zurück. **O → Fenster und Minimap zurücksetzen** stellt alle Ausgangspositionen wieder her.
+**Auftragsbuch und Minimap.** Drücke **J**. Das Buch öffnet neben der runden Karte, bei wenig Platz darüber oder darunter. Ziehe Fenster an der Titelleiste und die Minimap direkt am Kartenbild. Ein kurzer Klick auf die Minimap öffnet die Weltkarte. Die Positionen werden pro Fenster auf dem Gerät gespeichert. Doppelklick auf den Titel setzt dieses Fenster zurück. **O → Fenster, Menü und Minimap zurücksetzen** stellt alle Ausgangspositionen wieder her.
+
+**Die sechs Menüsymbole** stehen zunächst links neben der Minimap. Ziehe den goldenen Griff oder eines der Symbole mit Finger oder Maus, um alle sechs gemeinsam zu verschieben. Ein kurzer Tipp öffnet das gewählte Fenster. Doppelklick auf den Griff setzt nur den Block zurück. Hoch- und Querformat werden auf deinem Gerät getrennt gespeichert. Auf schmalen Telefonen beginnt der Block unter den Kameratasten. Ortsname, Questziel und Meldungen weichen automatisch aus, wenn du das Menü oder die Minimap verschiebst. Bei wenig Platz rücken die Hinweise unter die Bedienelemente.
 
 ![Auftragsbuch und Minimap in der Ultrawide-Testwelt](docs/Auftragsbuch-Ultrawide.jpg)
 
@@ -94,13 +96,13 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | Leertaste | Mit der gewählten Waffe angreifen |
 | 1, 2, 3 oder Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
-| Alt + 2, Alt + 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
+| F, Q, R, G, Z | Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
 | X, Y, N, U, P | Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
 | Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
 | L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
-| 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
-| 7, 8 | Tier zähmen, Heiltrank trinken |
+| Alt + 1, Alt + 2, Alt + 3 | Anfangs Klinge, Fernwaffe und Zauberstab |
+| 4, 5, 6, 7, 8 | Anfangs Heiltrank, Mondtrank für Mana, Verband, Brot und Fackel |
 | I, K, C, B | Rucksack und Waffe, Fertigkeiten, Handwerk, Zauberbuch |
 | J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
@@ -122,7 +124,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
 | Weltchat, Gilden, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
 | Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
-| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder direkt über die Symbole rechts. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
+| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder über die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
 | Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder Porträt antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
 | Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
 | PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
@@ -136,7 +138,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
-Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + Alt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
+Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten kannst du mit angelegtem Zauberstab rechts die Feuerkugel antippen. Für ein Bodenziel wähle in der Leiste zuerst **Gelände**, dann den Spruch und zuletzt die Stelle in der Welt.
 
 **Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 
@@ -162,7 +164,7 @@ Probiere den **Hirschrücken** nordwestlich von Lichtfurt bei **X −25, Z −37
 
 **Rohstoffe in Reichweite.** Ein heller Kreis markiert das gewählte Vorkommen. Auf der großen Taste steht **Fällen**, **Abbauen**, **Prüfen** oder am freien Ufer **Auswerfen**. Ein zuvor anvisiertes Monster blockiert diese Aktionen außerhalb des Kampfes nicht. Begonnene Arbeit behält Vorrang vor zufällig vorbeilaufenden Tieren.
 
-**Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner gehen auch **4** für Holz, **5** für Erz oder **E**. Ein Axthieb kostet 6 Ausdauer, ein Schlag mit der Spitzhacke 7. Während der 0,8 Sekunden pro Schlag pausiert die Erholung. Bei Erschöpfung kannst du direkt am Vorkommen verschnaufen. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
+**Holz und Erz.** Tippe mehrmals auf die Axt oder Spitzhacke. Am Rechner geht auch **E**. Ein Axthieb kostet 6 Ausdauer, ein Schlag mit der Spitzhacke 7. Während der 0,8 Sekunden pro Schlag pausiert die Erholung. Bei Erschöpfung kannst du direkt am Vorkommen verschnaufen. Die Anzeige zählt deine Treffer am selben Vorkommen. Nach 20 Sekunden Pause, einem Wechsel des Vorkommens oder einem erneuten Login beginnst du von vorn.
 
 | Fertigkeitsrang | 0–24 | 25–49 | 50–74 | 75–100 |
 | --- | --- | --- | --- | --- |
@@ -174,7 +176,7 @@ Der letzte Hieb bringt Material, die Zauberzutat und Übung. Du beginnst mit vie
 
 ![Holzfällen im Bernsteinhain nach zwei von fünf Hieben. Unten rechts ist die Aktionstaste mit Axt zu sehen.](docs/Holzfaellen.jpg)
 
-**Angeln.** Am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen hast du die Angel automatisch dabei. Tippe auf **Auswerfen**. Das kostet 5 Ausdauer. Die Pose beginnt zu wippen. Beim Biss hörst du ein Signal und die Taste leuchtet gold. Tippe auf **Einholen**, solange der Ring abläuft. Auch **6** und am freien Ufer **E** bedienen beide Schritte.
+**Angeln.** Am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen hast du die Angel automatisch dabei. Tippe auf **Auswerfen**. Das kostet 5 Ausdauer. Die Pose beginnt zu wippen. Beim Biss hörst du ein Signal und die Taste leuchtet gold. Tippe auf **Einholen**, solange der Ring abläuft. Am freien Ufer bedient auch **E** beide Schritte.
 
 | Angeln | Wartezeit bis zum Biss | Zeit zum Einholen | Forellen bei normalem Ertrag |
 | --- | --- | --- | --- |
@@ -190,7 +192,7 @@ Frühes Tippen kostet keine weitere Ausdauer. Entfernst du dich mehr als 1,5 m v
 
 Bei Erfolg erhältst du zwei Kräuter und ein weiteres je 15 Ränge. Verwechselst du die Pflanze, bleibt nur unbrauchbares Kraut ohne Wert für Rucksack und Aufträge. Auch dann trainierst du Kräuterkunde. Das gepflückte Vorkommen wächst in sechs Minuten nach.
 
-Unten rechts liegt die große Taste für Standardangriff und Interaktion. Der Viertelkreis beginnt links davon mit **Sprung**. Von dort nach oben folgen die drei Spezialangriffe der gewählten Waffe. Die acht Aktionen unten sind anfangs Angriff, Feuerkugel, Heilung, Holzfällen, Bergbau, Angeln, Zähmen und Heiltrank. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
+Unten rechts liegt die große Taste für Standardangriff und Interaktion. Der Viertelkreis beginnt links davon mit **Sprung**. Von dort nach oben folgen die drei Spezialangriffe der gewählten Waffe. Die acht Schnellplätze unten sind anfangs mit drei Waffenwechseln und fünf Gegenständen belegt. Mit dem Zauberstab klappt rechts die Spruchleiste auf. Über der Leiste erscheint eine passende Aktion wie **Mit Mira sprechen**. Öffne die Karte oben rechts und die Einstellungen über dein Porträt. Touchgeräte mit grobem Zeiger starten mit der sparsamen Grafikoption. In den Einstellungen kannst du die Qualität ändern.
 
 ![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
@@ -273,7 +275,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 ## Teams und Heilung
 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
-2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **Alt + 3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
@@ -350,14 +352,26 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 ## Schnelltasten und Ausrüstung
 
+**Waffen und Vorräte.** Die acht Plätze unten wechseln anfangs zwischen Klinge, Fernwaffe und Zauberstab und geben Zugriff auf Heiltrank, Mondtrank, Verband, Brot und Fackel. Der Fernwaffenplatz wählt den nutzbaren Bogen oder ersatzweise eine Armbrust. Fehlende Gegenstände sind vorgemerkt. Gespeicherte Einzelbelegungen bleiben erhalten.
+
+**Rucksack (I).** Oben wechselst du die Waffenart. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
+
+![Rucksack mit Waffenwechsel, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
+
+**Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
+
+**Zauberleiste.** Wenn du den Stab anlegst, klappt rechts die Leiste mit allen 22 Sprüchen auf. Ein Tipp auf den seitlichen Pfeil klappt sie ein oder aus. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Ungelernte Sprüche zeigen den benötigten Rang, ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken oder wähle vorher **Gelände** für ein Bodenziel.
+
+Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe zuerst den Spruch und dann den Zielplatz an und bestätige mit **Fertig**. Im Ordnungsmodus lässt sich die Reihenfolge mit **↺** zurücksetzen. Der Server speichert sie je Figur getrennt von deinen acht Schnellplätzen.
+
+![Geöffnete Zauberleiste und die sechs Menüsymbole links neben der Minimap](docs/Zauberleiste.jpg)
+
 Öffne **Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
 - **Zauber** zeigt alle 22 Sprüche. Für elf davon kannst du zusätzlich **Gelände** wählen. Dann bestimmt der nächste Tipp in die Welt die Stelle. Beide Varianten teilen sich die Abklingzeit. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
 - **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.
 - **Gepäck** bietet unter anderem Tränke, Brot, Verbände und die Fackel. Eine Schriftrolle führt zum Spruch im Zauberbuch. **Material** zeigt Vorrat und Verwendung. Über **Handwerk** kannst du ein bestimmtes Rezept direkt ausführen. **Aktionen** und **Fenster** enthalten beispielsweise Aufsteigen, Springen und die Weltkarte.
 - Farbige Ränder und römische Ziffern unterscheiden die höheren Güten einer Waffen- oder Rüstungsart. Eine Schriftrolle trägt das Bild ihres Spruchs. Ein rötlicher Punkt auf einem abgedunkelten Platz zeigt eine Sperre. Tippe darauf, um den Grund zu erfahren.
-
-![Schnelltasten mit Zaubern und Geländewahl](docs/Schnelltasten.jpg)
 
 Unter **I** siehst du Waffenschaden, Angriffspause, Schutz und die Eigenschaften jedes Stücks. Die beste verwendbare Ausrüstung je Art wird automatisch gewählt. Du kannst im Rucksack auch ein anderes Stück anlegen. Jede Waffenart zählt separat. Für **gewöhnlich, ungewöhnlich, selten, episch und legendär** brauchst du Rang **0, 10, 25, 45 und 70** in der passenden Waffenfertigkeit. Rüstungen und Schilde brauchen keinen Mindestwert. Die [Liste aller 45 Stücke](HANDBUCH.md#ausrüstung) nennt die Werte.
 
@@ -387,6 +401,8 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Die Schmieden und der Reparaturdienst am Marktstand schärfen Waffen für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
 
+**Standardangriffe ansehen.** In den Waffenübungen kannst du [Klingenschwung](https://eisenwacht.klue.de/angriffe.html?waffe=blade&angriff=0), [Bogen](https://eisenwacht.klue.de/angriffe.html?waffe=archery&angriff=0) und [Stabgeschoss](https://eisenwacht.klue.de/angriffe.html?waffe=magic&angriff=0) auch in Zeitlupe ansehen. Wechsle zwischen Außenansicht und Ich-Perspektive oder ziehe den Zeitregler.
+
 **Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Bei Bogen, Armbrust, Stabangriffen und Geschosszaubern zahlst du beim Auslösen. Erst beim sichtbaren Einschlag entstehen Schaden, Verlangsamung, Geländewirkung und gegebenenfalls Beute. Der Durchschuss trifft nahe Gegner zuerst. Beim Kettenblitz fliegt jeder Folgeblitz vom ersten Ziel aus weiter. Ein inzwischen geschütztes PvP-Ziel bleibt unversehrt. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Ein Weltboss unter halber Gesundheit greift schneller an und kann mehrere Stellen zugleich markieren.
@@ -397,7 +413,7 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 
 ## Bei Alrik zaubern lernen
 
-Lege unter **B → Zauberstab anlegen** oder **I → Magie** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 16 erlernbaren Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
+Lege unter **B → Zauberstab anlegen** oder **I → Stabsymbol** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 22 Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
 
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
 
@@ -456,7 +472,7 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ### Tiere zähmen und üben
 
-1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Zähmen** oder die Standardtaste **7**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
+1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Tier zähmen**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
 2. Jeder zulässige Versuch verbraucht eine Futterportion und übt Tierzähmung, auch bei einem Fehlschlag oder mit sechs Begleitern. Ein Rotfuchs braucht eine Forelle und vertraut dir auf Rang 0 in 55 % der Fälle. Vor dem nächsten Versuch vergehen mindestens 2,5 Sekunden. Fehlendes Futter oder ein zu niedriger Rang kosten dich nichts und geben keine Übung.
 3. Scheitert der Versuch, flieht das Tier meistens. In der Wildnis greift es bei einem Fünftel der Fehlschläge bis zu acht Sekunden lang an. In Schutzzonen flieht es immer. Je höher deine Fertigkeit, desto seltener scheitert ein Versuch.
 4. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
@@ -465,7 +481,7 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, drücke **7** und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
 | Pferd | Gebiet | Tierzähmung | Reiten | Futter |
 | --- | --- | --- | --- | --- |
@@ -523,7 +539,7 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick 
 ## Mit dem Bogen kämpfen
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
-2. Öffne **I → Fernkampf → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
+2. Öffne **I → Bogensymbol** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
 3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
 4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
 
@@ -622,11 +638,11 @@ Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im 
 
 Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
-Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
+Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Fackel → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 
 Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
-- Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Wirf am Ufer mit **6** aus und hole beim Biss mit **6** ein.
+- Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Wirf am Ufer mit der großen Aktionstaste aus und hole beim Biss mit derselben Taste ein.
 - **Dornhafen** erreicht man in der Stadt mit einer Reiserune oder zu Fuß über die östliche Brücke. Gehe vom Marktplatz aus Richtung Leuchtturm zum Steg bei 253 / 86. Im Hafenamt bei **238 / 90** buchst du die Weiterfahrt zur Eisbucht oder zum Südkap.
 - **Frostwacht** liegt zwischen Blausee und Weißgrat. Die Wege führen durch verschneite Nadelwälder und zwischen Felsformationen hindurch.
 - Von **Goldhain** geht es an Getreidefeldern entlang zum Spiegelsee. Im Westen warten das Irrlichtermoor, der Moorturm und die Rabenklamm bei **Falkenfels**.

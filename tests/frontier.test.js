@@ -6,7 +6,9 @@ import { spoils } from '../server/rewards.js'
 import { strength } from '../server/frontier.js'
 import { camps, danger, startingRadius } from '../client/frontier.js'
 import { localObjects, clear, nearby, safe, names, recipes, spells } from '../client/world.js'
-import { categories, entries, assign } from '../client/bindings.js'
+import { spellStatus } from '../client/spellRack.js'
+import { contents } from '../client/loadout.js'
+import { categories, entries, assign, orderedSpells } from '../client/bindings.js'
 import { fieldMagic } from '../client/elements.js'
 import { techniques } from '../client/combat.js'
 import { art } from '../client/itemArt.js'
@@ -191,7 +193,7 @@ test('Hotkeys persist per character. Reserved spells and equipment still require
   assert.equal(spellKeys(p, 'fire'), '')
   assert.equal(spellKeys(p, 'heal'), ' · 8')
   const r = new Game(structuredClone(g.db)).db.players.one
-  assert.equal(binding(q, 2), 'fire')
+  assert.equal(binding(q, 2), 'ranged')
   assert.equal(binding(r, 2), 'ward')
   assert.equal(binding(r, 3), 'bow2')
   assert.equal(shortcut(r, binding(r, 3)).locked, false)
@@ -233,6 +235,7 @@ test('All spells, target modes, items, techniques and recipes can be assigned wi
 test('Direct and ground spell bindings display the same cooldown and keep their targeting mode', () => {
   const p = new Game({ spawns: [] }).create('one', 'Marlis')
   assign(p, 1, 'field.fire')
+  assign(p, 2, 'fire')
   const buttons = defaults.map(() => ({ dataset: {}, setAttribute() {}, classList: { toggle() {} } }))
   p.cooldowns = { fire: 3800 }
   refreshBar({ children: buttons }, p, () => '', 1000)
@@ -242,4 +245,108 @@ test('Direct and ground spell bindings display the same cooldown and keep their 
   assert.doesNotMatch(buttons[1].innerHTML, /action-badge/)
   refreshBar({ children: buttons }, p, () => '', 4000)
   assert.equal(buttons[0].dataset.timer, '')
+})
+
+test('Default shortcuts draw equipment and use stock without triggering an attack, spell or gathering', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('one', 'Marlis')
+  const moves = defaults.map((k) => shortcut(p, k))
+  assert.equal(moves.length, 8)
+  assert.ok(
+    moves.every((v) => !v.spell && !v.field && v.special === undefined && (!v.action || v.action === 8)),
+  )
+  assert.deepEqual(
+    moves.slice(0, 3).map((v) => v.switchTo),
+    ['blade', 'archery', 'magic'],
+  )
+  assert.equal(moves[1].locked, true)
+  assert.deepEqual(
+    moves.slice(3).map((v) => v.image),
+    ['potion', 'mana', 'bandage', 'bread', 'torch'],
+  )
+  Object.assign(p.bag, { bow4: 1, crossbow: 1 })
+  assert.equal(shortcut(p, 'ranged').switchTo, 'crossbow')
+  p.skills.archery = 70
+  assert.equal(shortcut(p, 'ranged').image, 'bow4')
+  p.quick = { 2: 'heal', 5: 'act1', 7: 'field.fire' }
+  assert.equal(binding(p, 2), 'heal')
+  assert.equal(binding(p, 5), 'act1')
+  assert.equal(binding(p, 7), 'field.fire')
+  assert.equal(binding(p, 8), 'torch')
+})
+
+test('Toolbar swaps and spell reordering persist independently per hero, including unlearned spells', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('one', 'Marlis'),
+    q = g.create('two', 'Wiebke')
+  const s = g.login('one', () => {})
+  const before = orderedSpells(p)
+  assert.equal(before.length, 22)
+  assert.deepEqual(before.slice(0, 2), ['fire', 'heal'])
+  for (const bad of ['__proto__', null, {}, 'field.fire', 'missing']) {
+    g.handle(s, { op: 'moveSpell', from: 'heal', to: bad })
+    g.handle(s, { op: 'moveSpell', from: bad, to: 'heal' })
+  }
+  for (const i of [0, 9, '1', 1.25, {}, null]) {
+    g.handle(s, { op: 'swapKeys', from: 1, to: i })
+    g.handle(s, { op: 'swapKeys', from: i, to: 1 })
+  }
+  assert.ok(!p.spellOrder && !p.quick)
+  const bag = structuredClone(p.bag),
+    mana = p.mp
+  g.handle(s, { op: 'bind', slot: 1, item: 'field.fire' })
+  g.handle(s, { op: 'swapKeys', from: 1, to: 8 })
+  g.handle(s, { op: 'moveSpell', from: 'firewall', to: 'fire' })
+  const r = new Game(structuredClone(g.db)).db.players.one
+  assert.equal(binding(r, 8), 'field.fire')
+  assert.equal(binding(r, 1), 'torch')
+  assert.deepEqual(orderedSpells(r), ['firewall', ...before.filter((k) => k !== 'firewall')])
+  assert.deepEqual(orderedSpells(q), before)
+  assert.equal(binding(q, 1), 'blade')
+  assert.deepEqual(p.bag, bag)
+  assert.equal(p.mp, mana)
+  assert.deepEqual(p.book, ['fire', 'heal'])
+  g.handle(s, { op: 'resetKeys' })
+  assert.equal(orderedSpells(p)[0], 'firewall')
+  g.handle(s, { op: 'resetSpells' })
+  assert.deepEqual(orderedSpells(p), before)
+  p.spellOrder = ['heal', 'heal', 'removed', 'fire']
+  assert.equal(orderedSpells(p)[0], 'heal')
+  assert.deepEqual(new Set(orderedSpells(p)), new Set(before))
+})
+
+test('Drawer shows missing reagents, learning, rank, mana and shared recovery including admin testing', () => {
+  const p = new Game({ spawns: [] }).create('one', 'Marlis')
+  assert.equal(spellStatus(p, 'firewall', 0).reason, 'Bei Alrik lernen')
+  p.book.push('firewall')
+  assert.match(spellStatus(p, 'firewall', 0).reason, /Magie/)
+  p.skills.magic = 100
+  p.bag = {}
+  assert.match(spellStatus(p, 'firewall', 0).reason, /Fehlt/)
+  p.freeCombat = true
+  assert.equal(spellStatus(p, 'firewall', 0).reason, '')
+  p.mp = 0
+  assert.match(spellStatus(p, 'firewall', 0).reason, /Mana/)
+  p.cooldowns = { firewall: 3700 }
+  assert.equal(spellStatus(p, 'firewall', 1500).wait, 3)
+})
+
+test('Inventory filters partition the complete catalogue, match effects and preserve a lit last torch', () => {
+  const p = new Game({ spawns: [] }).create('one', 'Marlis')
+  p.bag = Object.fromEntries(Object.keys(names).map((k) => [k, 1]))
+  p.bag.ore = 404
+  const all = contents(p, 0)
+  const grouped = ['Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges'].flatMap(
+    (group) => contents(p, 0, { group }),
+  )
+  assert.deepEqual(all, grouped)
+  assert.deepEqual(new Set(all), new Set(Object.keys(names)))
+  assert.equal(contents(p, 0, { sort: 'Menge' })[0], 'ore')
+  assert.ok(contents(p, 0, { search: 'baren' }).includes('might'))
+  assert.ok(contents(p, 0, { group: 'Vorräte', search: 'Mana' }).includes('mana'))
+  assert.ok(contents(p, 0, { search: 'legendär bogen' }).includes('bow4'))
+  assert.ok(!contents(p, 0, { group: 'Waffen', search: 'holz' }).length)
+  delete p.bag.torch
+  p.torchLeft = 2000
+  assert.ok(contents(p, 0).includes('torch'))
 })

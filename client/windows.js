@@ -5,7 +5,84 @@ export function fitWindow(x, y, width, height, screenWidth, screenHeight) {
     h = Math.max(0, screenHeight - height - 12)
   return { x: 6 + fraction(x - 6, w) * w, y: 6 + fraction(y - 6, h) * h }
 }
-export function gameWindows(panel, radar, tools) {
+export function menuHome(radar, tools, menu, width, height) {
+  const x = radar.left - menu.width - 14
+  const y = radar.top + (radar.height - menu.height) / 2
+  // On phones the character portrait already occupies the space to the left.
+  if (width < 621)
+    return fitWindow(width - menu.width - 12, tools.bottom + 14, menu.width, menu.height, width, height)
+  if (x < 6) return fitWindow(radar.right + 14, y, menu.width, menu.height, width, height)
+  if (x < width * 0.55 && height <= 600)
+    return fitWindow(
+      radar.right - menu.width,
+      Math.max(radar.bottom, tools.bottom) + 13,
+      menu.width,
+      menu.height,
+      width,
+      height,
+    )
+  return fitWindow(x, y, menu.width, menu.height, width, height)
+}
+
+// Keep the location, route and notifications together. A dragged control may
+// split their row in two. Only move down when neither side has room to read.
+export function feedLane(width, top, height, obstacles, scale = 1) {
+  const gap = Math.min(14 * scale, width * 0.02)
+  const minimum = Math.min(width * 0.32, 215 * scale)
+  const sorted = obstacles.filter((b) => b.right > b.left).sort((a, b) => a.left - b.left)
+  let y = top
+  for (;;) {
+    let left = gap,
+      next = Infinity,
+      best
+    function consider(right) {
+      const size = Math.min(510 * scale, right - left)
+      const x = Math.max(left, Math.min((width - size) / 2, right - size))
+      const offset = Math.abs(x + size / 2 - width / 2)
+      if (!best || size > best.width || (size === best.width && offset < best.offset))
+        best = { x, width: size, offset }
+    }
+    for (const box of sorted) {
+      if (box.bottom + gap <= y || box.top >= y + height + gap) continue
+      consider(box.left - gap)
+      left = Math.max(left, box.right + gap)
+      next = Math.min(next, box.bottom + gap)
+    }
+    consider(width - gap)
+    if (best.width >= minimum) return { x: best.x, width: best.width, y }
+    y = next
+  }
+}
+export function gameWindows(panel, radar, tools, menu) {
+  const hud = menu.parentElement
+  const menuKey = () => (innerWidth > innerHeight ? 'menu-wide' : 'menu-tall')
+  const scale = () => hud.getBoundingClientRect().width / hud.offsetWidth || 1
+  const feed = hud.querySelector('#hud-feed')
+  const blockers = hud.querySelectorAll(
+    '#profile, #journal, #team-toggle, #crew, #world-event, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
+  )
+  let pending
+  function scheduleFeed() {
+    if (pending) return
+    pending = requestAnimationFrame(() => {
+      pending = null
+      const ratio = scale()
+      if (!ratio || !hud.offsetWidth) return
+      const top = parseFloat(getComputedStyle(feed).top) * ratio
+      const last = feed.lastElementChild.getBoundingClientRect()
+      // Reserve space even when a short-lived message has just disappeared.
+      const height = Math.max(300 * ratio, last.bottom - feed.getBoundingClientRect().top)
+      const boxes = Array.from(blockers, (el) => el.getBoundingClientRect())
+      const rect = feedLane(innerWidth, top, height, boxes, ratio)
+      Object.assign(feed.style, {
+        left: rect.x / ratio + 'px',
+        width: rect.width / ratio + 'px',
+        marginTop: (rect.y - top) / ratio + 'px',
+        transform: 'none',
+        right: 'auto',
+      })
+    })
+  }
   const key = 'eichenwacht.windows.v1'
   let positions = {},
     page = '',
@@ -30,20 +107,46 @@ export function gameWindows(panel, radar, tools) {
       y = Math.min(a.top, b.top)
     return { x, y, width: Math.max(a.right, b.right) - x, height: Math.max(a.bottom, b.bottom) - y }
   }
+  function positionMenu() {
+    scheduleFeed()
+    if (drag?.name === menuKey()) return
+    const box = menu.getBoundingClientRect()
+    if (!box.width) return
+    if (positions[menuKey()]) return restore(menuKey(), box)
+    const at = menuHome(
+      radar.getBoundingClientRect(),
+      tools.getBoundingClientRect(),
+      box,
+      innerWidth,
+      innerHeight,
+    )
+    setXY(menuKey(), at.x, at.y)
+  }
   function setXY(id, x, y, keep = false) {
-    const box = id === 'mini' ? radarRect() : panel.getBoundingClientRect()
+    const box =
+      id === 'mini'
+        ? radarRect()
+        : id === menuKey()
+          ? menu.getBoundingClientRect()
+          : panel.getBoundingClientRect()
     const pt = fitWindow(x, y, box.width, box.height, innerWidth, innerHeight)
     if (keep)
       positions[id] = [
         fraction(pt.x - 6, innerWidth - box.width - 12),
         fraction(pt.y - 6, innerHeight - box.height - 12),
       ]
-    if (id === 'mini') {
-      const scale = tools.getBoundingClientRect().width / tools.offsetWidth || 1
-      const dx = (pt.x - box.x) / scale,
-        dy = (pt.y - box.y) / scale
+    if (id === menuKey()) {
+      const ratio = scale()
+      menu.style.left = pt.x / ratio + 'px'
+      menu.style.top = pt.y / ratio + 'px'
+      scheduleFeed()
+    } else if (id === 'mini') {
+      const ratio = scale()
+      const dx = (pt.x - box.x) / ratio,
+        dy = (pt.y - box.y) / ratio
       const [oldX, oldY] = (radar.style.translate || '0px 0px').split(' ').map(parseFloat)
       radar.style.translate = tools.style.translate = oldX + dx + 'px ' + ((oldY || 0) + dy) + 'px'
+      scheduleFeed()
     } else
       Object.assign(panel.style, {
         left: pt.x + 'px',
@@ -88,37 +191,47 @@ export function gameWindows(panel, radar, tools) {
   function resize() {
     radar.style.translate = tools.style.translate = ''
     if (positions.mini) restore('mini', radarRect())
+    positionMenu()
     show(page)
   }
-  function bind(el, isMap) {
+  function bind(el) {
+    const isMap = el === radar,
+      isMenu = el === menu
     let moved = false
     el.addEventListener('pointerdown', (e) => {
-      if (drag || e.button !== 0 || (!isMap && e.target.closest('button,input,select,a'))) return
+      if (drag || e.button !== 0 || (el === head && e.target.closest('button,input,select,a'))) return
       moved = false
-      const rect = isMap ? radarRect() : panel.getBoundingClientRect()
+      const rect = isMap ? radarRect() : (isMenu ? menu : panel).getBoundingClientRect()
       drag = {
         id: e.pointerId,
-        name: isMap ? 'mini' : page,
+        name: isMap ? 'mini' : isMenu ? menuKey() : page,
         x: e.clientX,
         y: e.clientY,
         left: rect.x,
         top: rect.y,
       }
-      el.setPointerCapture(e.pointerId)
+      const handle = isMenu ? e.target.closest('button') || el : el
+      handle.setPointerCapture(e.pointerId)
     })
     el.addEventListener('pointermove', (e) => {
       if (e.pointerId !== drag?.id) return
       const x = e.clientX - drag.x,
         y = e.clientY - drag.y
       if (!moved && Math.hypot(x, y) < 6) return
+      if (isMenu) {
+        document.querySelector('#tip').style.display = 'none'
+        menu.classList.add('moving')
+      }
       moved = true
       setXY(drag.name, drag.left + x, drag.top + y, true)
     })
     function end(e) {
       if (e.pointerId !== drag?.id) return
       drag = null
+      if (isMenu) menu.classList.remove('moving')
       if (moved) {
         save()
+        if (isMap) positionMenu()
         if (isMap) show(page)
       }
     }
@@ -127,7 +240,7 @@ export function gameWindows(panel, radar, tools) {
     el.addEventListener(
       'click',
       (e) => {
-        if (!moved || !e.detail || (!isMap && e.target.closest('button'))) return
+        if (!moved || !e.detail || (el === head && e.target.closest('button'))) return
         moved = false
         e.stopImmediatePropagation()
         e.preventDefault()
@@ -135,8 +248,23 @@ export function gameWindows(panel, radar, tools) {
       true,
     )
   }
-  bind(head, false)
-  bind(radar, true)
+  bind(head)
+  bind(radar)
+  bind(menu)
+  menu.ondblclick = (e) => {
+    if (e.target.closest('button')) return
+    delete positions[menuKey()]
+    save()
+    positionMenu()
+  }
+  const menuObserver = new ResizeObserver(positionMenu)
+  for (const el of [menu, radar, hud]) menuObserver.observe(el)
+  const feedObserver = new ResizeObserver(scheduleFeed)
+  for (const el of [...blockers, ...feed.children]) feedObserver.observe(el)
+  new MutationObserver(positionMenu).observe(hud, {
+    attributes: true,
+    attributeFilter: ['class', 'style'],
+  })
   head.ondblclick = (e) => {
     if (e.target.closest('button')) return
     delete positions[page]

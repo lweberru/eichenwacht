@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.27.2 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.28.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -21,7 +21,8 @@
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
-| Spielhinweise | Ort, Questziel, Ankündigung oder Bossanzeige und kurze Meldungen stehen untereinander. Die Karte des Weltereignisses bleibt links. Lange Ziele brechen um. Auf kleinen Bildschirmen erscheinen ein bis zwei aktuelle Meldungen. | Oben, Chat |
+| Verschiebbares Menü | Sechs Symbole links neben der Minimap, auf schmalen Telefonen unter den Kameratasten. Der Block lässt sich mit Maus oder Finger ziehen. Das Gerät merkt sich die Position für Hoch- und Querformat getrennt. | Griff oder Symbol ziehen, Rücksetzen unter O |
+| Spielhinweise | Bei verschobenem Menü, geöffneter Zauberleiste und Größenwechsel passen die Hinweise ihre Position und Breite an. Ort, Questziel, Ankündigung oder Bossanzeige und kurze Meldungen stehen untereinander. Die Karte des Weltereignisses bleibt links. Lange Ziele brechen um. Auf kleinen Bildschirmen erscheinen ein bis zwei aktuelle Meldungen. | Oben, Chat |
 | PC und Web-App | Breite Anmeldung und Figurenwahl, Vollbild schon beim Anmelden und optional beim Klick auf Spielen. Titelleisten und Minimap lassen sich ziehen. Positionen werden je Gerät gespeichert und bei Größenwechsel angepasst. Das Buch öffnet neben der Minimap, in schmalen Fenstern auch darunter. | Alt + Enter, J, O |
 | Tastatur | WASD zum Laufen, Shift kurz zum Springen und halten zum Sprinten. 1–3 für Spezialangriffe, Alt + 1–3 und 4–8 für die Aktionsleiste. Klassische Belegung wählbar. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Der Steuerkreis lässt sich unter Einstellungen verschieben und für Hoch- und Querformat getrennt speichern. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
@@ -50,6 +51,7 @@
 | Geschosstreffer | Pfeile, Bolzen, Stabgeschosse und fliegende Zauber treffen nach der Flugzeit. Der Server prüft das Ziel beim Einschlag erneut. Durchschüsse erreichen nähere Gegner zuerst. Kettenblitze springen erst nach dem Treffer weiter. | Angriffsfeld, Zauberbuch |
 | Freie Angriffe | Standardangriffe, 24 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang, bis zu fünf Prozentpunkte zusätzlich durch Höhenvorsprung. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
 | Fernkampf | Grundangriffe mit Zauberstab bis 20 m, Bogen bis 22 m, Armbrust bis 24 m. Sternlanze bis 26 m, Durchschuss bis 28 m und Adlerauge bis 33 m. Die Zieltaste berücksichtigt Spezialangriffe. 14 offensive Sprüche erreichen 16–21 m. Getroffene Monster können auf Distanz reagieren. | Ziel, I, B, Schnelltasten |
+| Standardangriffe | Alle acht Waffenarten mit Gewichtsverlagerung und Nachbewegung. Die Spur folgt der Klinge. Pfeile und Bolzen zeigen unterschiedliche Flugbahnen, der Zauberstab sendet ein Lichtgeschoss mit zwei Spiralen. Effekte für die Außen- und die Ich-Perspektive. | [Vorschau](https://eisenwacht.klue.de/angriffe.html?waffe=blade&angriff=0) |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
@@ -67,8 +69,8 @@
 | Linienkarte | Interaktive Karte im Fahrplan aller sieben Poststationen und vier Häfen. Standort, direkte Ziele, Strecke, Himmelsrichtung, Länge, Fahrzeit, Preis und Countdown. Auswahl auch ohne Gold und außerhalb der Einstiegszeit. Die Vorschau verändert die Erkundung nicht. | Ortsname oder Fahrplanzeile, dann Einsteigen |
 | Wegweiser und Fundorte | 29 Schilder mit Weglänge und Abzweigung. Wegführung auf der Karte, 14 Geschichten mit einmalig je 12 Gold pro Figur | E, Lesen, M |
 | Reviere | Weniger Oberflächengegner, nach Lebensraum gruppiert. Gewöhnliche Wildnisgruppen kehren nach 180 bis 360 Sekunden zurück und meiden die Straße. Angekündigte Überfälle bleiben möglich | Wald, Küste, Moor, Steppe, Obstwiesen, Schneefelder |
-| Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, 6 oder E |
-| Angeln | Angelrute in beiden Perspektiven, Pose, Wartezeit, Biss mit Ton und goldenem Zeitring. Rang verkürzt die Wartezeit, verlängert das Zeitfenster und erhöht den Ertrag. Abbruch bei Kampf und Ortswechsel. | Auswerfen und Einholen, 6, E |
+| Orientierung und Fischfang | Größere Karte mit Zielkoordinaten, zwei Mühlen, Leuchttürme, Steinbögen, Seerosen und ein begehbarer Angelsteg in Dornhafen. Angeln am Fluss, an Seen und am Meer | M, Auswerfen oder E |
+| Angeln | Angelrute in beiden Perspektiven, Pose, Wartezeit, Biss mit Ton und goldenem Zeitring. Rang verkürzt die Wartezeit, verlängert das Zeitfenster und erhöht den Ertrag. Abbruch bei Kampf und Ortswechsel. | Auswerfen und Einholen, E |
 | Kräuterkunde | Alle zehn Kräuter in zwei Schritten prüfen und pflücken. Kräuterkunde erhöht die Erfolgschance von 60 auf 100 % und die Menge. Verwechslungen trainieren ebenfalls, bringen aber keine Ware oder Auftragsfortschritte. | Blumentaste, E |
 | Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
 | Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, Städte mit PvP-Schutz. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
@@ -76,8 +78,10 @@
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | Charakterentwicklung | 46 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
-| Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, 1, 8 |
-| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 22 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Direkt am Eintrag oder über acht Kategorien belegbar. | 0, Aktionen → Schnelltasten oder Belegen |
+| Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, Leertaste, 4 |
+| [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Detailansicht mit Aktionen und direkter Waffenwechsel. | I |
+| [Zauberleiste](docs/Zauberleiste.jpg) | Der angelegte Stab öffnet rechts alle 22 Sprüche mit Voraussetzungen, Abklingzeiten und elf Bodenzielen. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Ordnen, Gelände |
+| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 22 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Vorgabe mit drei Waffenwechseln und fünf Vorräten. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
 | Symbole | Bilder für alle 89 Gegenstände und 22 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
 | Magie | 22 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit zehn Goldlektionen und zehn Schriftrollenlektionen | B, E |
@@ -122,7 +126,7 @@
 | Figurentests | Die Welt läuft normal weiter. Die vorübergehend sichtbare Karte wird nicht als erkundet gespeichert. Nach dem Test gilt wieder die normale Sicht an der aktuellen Position. Mana, Ausdauer, Abklingzeiten, Bau- und Handwerkskosten gelten auch im Test. Rückgängig werden nur Grundwerte, Übungsstände und Zauber. Ausrüstungspakete, verbrauchte Güter, Quests und Konsequenzen im Spiel bleiben bestehen. Kein Editor für einzelne Queststände, Kontogeheimnisse oder fremde Hausrechte. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Pro Punkt gibt es eine begehbare Bodenhöhe. Überhänge, Sturzschaden und freies Fliegen fehlen. Gebäude und Bäume bleiben Hindernisse. Das kleine Fischerboot am Steg bleibt dort. Der Küstensegler fährt nach Fahrplan. |
-| Schnelltasten | Auswahl vor dem Erwerb ist möglich. Für die Benutzung gelten alle normalen Voraussetzungen. Rohstoffe zeigen ihre Verwendung an. Passive Fertigkeiten haben keine ausführbare Aktion. |
+| Schnelltasten | Eigene Belegungen bleiben erhalten. Die neuen Vorgaben gelten für Plätze ohne eigene Wahl. Auswahl vor dem Erwerb ist möglich. Für die Benutzung gelten alle normalen Voraussetzungen. Rohstoffe zeigen ihre Verwendung an. Passive Fertigkeiten haben keine ausführbare Aktion. |
 | Linienverkehr | Buchbar sind Direktfahrten. Umstiege wählst du am nächsten Schalter selbst. Es gibt keine freie Steuerung, Sitzplatzwahl oder Zwischenstopps. Durchreisende sehen die Fahrzeuge der Mitspieler. Leerfahrten ohne Fahrgäste werden nicht simuliert. |
 | Ortsleben | Wohnhäuser der Stadtviertel bleiben Kulisse. Der Verkauf am Tresen hat feste Dialoge und Waren. Die freien KI-Gespräche und Nebenaufträge bleiben bei den bisherigen 19 Rollen. |
 | Erkundung | Die Städte teilen sich einige Modelle. Dungeons sind von allen Spielern gemeinsam genutzte Orte mit fünf getrennt gespeicherten Karten. Die genaue Erkundung beginnt mit Version 0.9. Ältere Spielstände enthalten keine vollständigen Laufwege. |
@@ -154,12 +158,12 @@
 - [ ] Lernzeiten seltener Berufe, Verlust bei Tod und Abbau bei hohen Rängen im Langzeitspiel prüfen. Weltereignisse mit echten Gruppen, Fernkämpfern und Heilern ausbalancieren.
 Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine festgelegte Reihenfolge oder Termine.
 
-- [ ] Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit den Serverstimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
+- [ ] Ziehen von Symbolen, Questanzeige bei verschobenem Menü, Touchbedienung mit vollem Team, Spielton, Sprachwiedergabe über Lautsprecher mit den Serverstimmen, Rückkehr nach Hintergrundbetrieb, Vollbildgesten und Bildrate an einem echten iPad in Safari und Chrome prüfen. Langzeittest am Mac.
 - [ ] Balance der Wartezeit beim Angeln und der Kräutererträge bei niedrigen Rängen mit Spielergruppen prüfen.
 - [ ] Karmagewinne, Wachenstärke, Haftzeit und Kosten mit mehreren aktiven Spielergruppen über längere Zeit abstimmen.
 - [ ] Weitere Details für Tiermodelle und Rüstungen. Trefferquoten mit realen Teams auswerten.
 - [ ] Weitere Lagertypen, unterschiedliche Grundrisse und eroberbare oder ausbaubare Lager.
-- [ ] Mehr als eine Aktionsleiste, frei wählbare Buchstabentasten und anpassbare Belegung für aktive Fertigkeiten und alle Tränke.
+- [ ] Weitere wechselbare Profile für die untere Leiste und frei wählbare Buchstabentasten.
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und längere Lasttests mit Loginspitzen und großen Kämpfen.
@@ -193,6 +197,9 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.28.0** hat 312 automatisierte Tests bestanden. Darunter sind die Belegung und Speicherung der Leisten, Suche und Sortierung im Rucksack, der Platz für Questtexte bei verschobenem Menü und der Verlauf der Waffenbewegungen.
+- In lokalen Spielwelten mit Chromium und WebKit wurden Rucksack, Waffenwechsel, Ziehen und Ablegen, Reihenfolge und Auslösen der Sprüche sowie das Verschieben und Zurücksetzen des Menüs geprüft. Die acht Standardangriffe wurden in beiden Perspektiven mit Chromium dargestellt. Layoutprüfungen in 15 Fenstergrößen mit und ohne Stab ergaben in beiden Browsern keine Kollision der Questtexte und Meldungen mit dem Menü. Ein Test am physischen iPad steht aus.
 
 - **0.27.2** hat 302 automatisierte Tests bestanden. Geprüft wurden unter anderem der Trefferzeitpunkt bei Schüssen zwischen zwei Server-Takten, Zielwechsel, Kosten und Nebel im Testprofil, private Befehlslisten, Möbelpositionen, Steuerkreis, Kartenmarkierungen und Raumwechsel im Team.
 - In einer eigenen Spielwelt wurden in Chromium und WebKit mit zwei Figuren die Suche über 243 Meter, das Verlassen des Teams und der Heimweg über 329 Meter geprüft. Weitere Durchläufe prüften Befehlslisten, Testprofil, Bau, Einrichtung und Anpassung der Touchsteuerung. Die Touchprüfung erfolgte ohne physisches iPad.
@@ -295,6 +302,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.28.0** vom 18. Dezember 2026 ergänzt die Zauberleiste, einen durchsuchbaren Rucksack, frei verschiebbare Symbole, automatische Platzierung der Questhinweise und neue Animationen für die Standardangriffe.
 - **0.27.2** vom 18. Dezember 2026 ergänzt Heimweg und Teampositionen, verschiebbare Möbel und Touchsteuerung, private Befehlslisten, neue Testoptionen und Schaden beim Einschlag von Geschossen.
 
 - **0.27.1** vom 18. Dezember 2026 verbessert die Gegenwehr aller Monster, die Verfolgung am Sonnenhof und die sichtbaren Angriffe auf die Scheune.

@@ -6,7 +6,7 @@ import { weapons, rank, catalog } from './progression.js'
 import { costText, techniques, thresholds, techniqueRange } from './combat.js'
 import { burning } from './exploration.js'
 
-export const defaults = ['act1', 'fire', 'heal', 'act4', 'act5', 'act6', 'act7', 'act8']
+export const defaults = ['blade', 'ranged', 'magic', 'act8', 'mana', 'bandage', 'bread', 'torch']
 
 // Only keys in this catalogue can be saved. Actual use always goes through
 // the ordinary server checks for the corresponding spell, item or action.
@@ -15,6 +15,30 @@ const add = (key, group, title, image, data) => choices.set(key, { key, group, t
 const modes = { blade: 'sword', wrestle: 'wrestle', magic: 'wand' }
 const weaponArt = (mode) => weapons[mode].item || modes[mode]
 const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
+// Store the order separately from learned spells and the eight optional bindings.
+// Missing entries (including new spells in a future release) always remain accessible.
+export function orderedSpells(p) {
+  const saved = Array.isArray(p.spellOrder) ? p.spellOrder.filter((k) => spellOrder.includes(k)) : []
+  const byKnowledge = spellOrder
+    .slice()
+    .sort((a, b) => Number(p.book.includes(b)) - Number(p.book.includes(a)))
+  return [...new Set([...saved, ...byKnowledge])]
+}
+export function moveSpell(p, from, to) {
+  if (!spellOrder.includes(from) || !spellOrder.includes(to) || from === to) return false
+  const order = orderedSpells(p)
+  const index = order.indexOf(to)
+  order.splice(order.indexOf(from), 1)
+  order.splice(index, 0, from)
+  p.spellOrder = order
+  return true
+}
+export function swapBindings(p, from, to) {
+  if (![from, to].every((i) => Number.isInteger(i) && i >= 1 && i <= 8) || from === to) return false
+  const item = binding(p, from)
+  assign(p, from, binding(p, to))
+  return assign(p, to, item)
+}
 for (const spell of spellOrder) {
   const s = spells[spell]
   const hint = 'Magie ' + s.level + ' · ' + s.mana + ' Mana' + (s.range ? ' · ' + s.range + ' m' : '')
@@ -41,6 +65,7 @@ for (const [n, image] of Object.entries([
 }
 for (const k of Object.keys(modes))
   add(k, 'Kampf', weapons[k].name, modes[k], { switchTo: k, hint: 'Waffenart wechseln' })
+add('ranged', 'Kampf', 'Fernwaffe', 'bow', { switchTo: 'archery', hint: 'Bogen oder Armbrust anlegen' })
 for (const [mode, moves] of Object.entries(techniques)) {
   for (const [special, t] of moves.entries())
     add('tech.' + mode + '.' + special, 'Kampf', t.name, weaponArt(mode), {
@@ -184,8 +209,27 @@ export function shortcut(p, k, now = 0) {
     if (p.weapon !== v.mode) reason = weapons[v.mode].name + ' anlegen'
     else if (rank(p, v.mode) < thresholds[v.special])
       reason = skills[v.mode] + ' ' + thresholds[v.special] + ' benötigt'
-  } else if (v.switchTo) active = p.weapon === k
-  else if (k === 'ride') active = !!p.mount
+  } else if (v.switchTo) {
+    const mode =
+      k === 'ranged'
+        ? equipped(p, 'archery')
+          ? 'archery'
+          : equipped(p, 'crossbow')
+            ? 'crossbow'
+            : 'archery'
+        : v.switchTo
+    const piece = equipped(p, mode)
+    const reason = k === 'ranged' && !piece ? 'Ein nutzbarer Bogen oder eine Armbrust fehlt' : ''
+    return {
+      ...v,
+      switchTo: mode,
+      title: piece?.name || v.title,
+      image: piece?.id || v.image,
+      active: p.weapon === mode,
+      reason,
+      locked: !!reason,
+    }
+  } else if (k === 'ride') active = !!p.mount
   else if (v.action === 8 || Object.hasOwn(names, k)) {
     count = p.bag[v.action === 8 ? 'potion' : k] || 0
     active = k === 'torch' ? burning(p, now) : v.op === 'drink' && p[k] > now

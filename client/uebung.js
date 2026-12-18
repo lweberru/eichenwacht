@@ -204,10 +204,7 @@ function attack() {
   magic.clear()
   const spell = weapon === 'spell' ? demos[slot + 1] : undefined
   const motion = { weapon, slot: spell ? (spells[spell].power ? 0 : 1) : slot, spell, ms, began: 0 }
-  if (eyes) {
-    hands ??= firstPerson(glowTex)
-    hands.pose(kit, time / 1000, canvas.clientWidth / canvas.clientHeight, motion)
-  }
+  if (eyes) hands ??= firstPerson(glowTex)
   const arrows = weapons[weapon]?.group === 'ranged'
   if (spell) magic.cast({ fx: spell, x: 0, z: spells[spell].power ? 2 : 0 }, figure, 0)
   else
@@ -216,6 +213,8 @@ function attack() {
         fx: arrows ? 'arrow' : weapon === 'magic' ? 'spark' : 'swing',
         x: 0,
         z: arrows ? 4.8 : 2,
+        to: 'training',
+        value: 1,
         motion,
       },
       figure,
@@ -225,6 +224,7 @@ function attack() {
   for (let i = 8; i >= 0; i--) {
     const t = (time - i * 12) / 1000
     if (t < 0) continue
+    if (eyes) hands.pose(kit, t, canvas.clientWidth / canvas.clientHeight, motion)
     figure.motion = motion
     figure.animate(t, 0, 0)
     magic.paint(t, false)

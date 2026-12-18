@@ -1,7 +1,9 @@
-import { elixirs } from './arcana.js'
+import { art } from './itemArt.js'
+import { pin } from './shortcuts.js'
+import { herbs, elixirs } from './arcana.js'
 import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
 import { costText, wears, thresholdWear, weaponKey } from './combat.js'
-import { weapons, styles, decimal, skillValue } from './progression.js'
+import { weapons, decimal, skillValue } from './progression.js'
 import { skills, names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
@@ -24,106 +26,77 @@ export function duration(p, now) {
   const left = Math.ceil((burning(p, now) ? p.litUntil - now : p.torchLeft || 0) / 1000)
   return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
 }
-export function inventory(p, now, { button, row, tags }) {
-  const set = armament(p, now)
-  let html =
-    '<div class="loadout"><div class="options"><b>' +
-    (set.weapon ? gearName(set.weapon.id) : set.name) +
-    '</b><span>' +
-    weapons[p.weapon].range +
-    ' m</span></div>' +
-    '<div class="combat"><span><b>' +
-    set.damage +
-    '</b> Schaden</span><span><b>' +
-    (set.delay / 1000).toFixed(2).replace('.', ',') +
-    ' s</b> je Angriff</span><span><b>' +
-    set.guard +
-    '</b> Schutz</span></div>' +
-    '<small>' +
-    [set.armor?.name || 'Ohne Rüstung', set.shield?.name || 'Ohne Schild'].join(' · ') +
-    '</small></div>'
-  for (const [group, title] of Object.entries(styles)) {
-    html +=
-      '<h3>' +
-      title +
-      '</h3><div class="modes">' +
-      Object.entries(weapons)
-        .filter(([, w]) => w.group === group)
-        .map(([k, w]) =>
-          button((p.weapon === k ? '✓ ' : '') + w.name, 'weapon', k, !!w.item && !equipped(p, k)),
-        )
-        .join('') +
-      '</div>'
-  }
-  const mode = p.weapon
-  html += '<p class="equipped">Standard · ' + costText(mode) + '<br>'
-  if (p.freeCombat) html += 'Test · Keine Zauberzutaten, kein Pfeilverbrauch und kein Waffenverschleiß.'
-  else if (wears(mode))
-    html +=
-      'Schärfe · ' +
-      (thresholdWear - (p.wear?.[weaponKey(p)] || 0)) +
-      '/' +
-      thresholdWear +
-      ' Spezialangriffe. Schmied am Marktstand.'
-  else if (mode === 'magic')
-    html +=
-      'Spezialangriff · 1 Sternkraut (' +
-      (p.bag.herb || 0) +
-      ' im Gepäck). Sprüche im Zauberbuch benötigen eigene Zutaten.'
-  else if (weapons[mode].group === 'ranged')
-    html +=
-      'Spezialschuss · 1 Pfeil (' +
-      (p.bag.arrow || 0) +
-      ' im Gepäck). Pfeile im Handwerk herstellen oder am Markt kaufen.'
-  else html += 'Ringen benötigt nur Ausdauer.'
-  html += '</p>'
-  html += row(
-    'torch',
-    'Fackeln × ' +
-      (p.bag.torch || 0) +
-      '<small>' +
-      (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
-      ' <span id="fuel"></span><span class="key-hint"> · L</span></small>',
-    button(
-      burning(p, now) ? 'Löschen' : 'Anzünden',
-      'torch',
-      '',
-      !burning(p, now) && !p.torchLeft && !p.bag.torch,
-    ),
-  )
-  const goods = Object.keys(p.bag)
-    .filter((k) => gear[k])
-    .sort((a, b) => gear[b].tier - gear[a].tier)
-  if (goods.length) html += '<h3>Waffen & Rüstung</h3>'
-  for (const k of goods) {
-    const v = gear[k],
-      active = equipped(p, v.slot)?.id === k && (!weapons[v.slot] || p.weapon === v.slot)
-    html += row(
-      k,
-      gearName(k) +
-        (p.bag[k] > 1 ? ' × ' + p.bag[k] : '') +
-        '<small>' +
-        properties(v) +
-        (p.wear?.[k] ? ' · Schärfe ' + (thresholdWear - p.wear[k]) + '/' + thresholdWear : '') +
-        '</small>',
-      active
-        ? '<span class="sys">Angelegt</span>'
-        : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v)),
+const sections = ['Alle', 'Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges']
+function section(k) {
+  if (gear[k]) return gear[k].damage ? 'Waffen' : 'Schutz'
+  if (k.startsWith('scroll_')) return 'Rollen'
+  if (herbs[k]) return 'Kräuter'
+  if (elixirs[k] || ['bread', 'potion', 'bandage', 'fish'].includes(k)) return 'Vorräte'
+  if (['wood', 'ore', 'resin', 'shard', 'core', 'ruby', 'dew'].includes(k)) return 'Rohstoffe'
+  return 'Sonstiges'
+}
+const fold = (text) =>
+  text
+    .toLowerCase()
+    .replaceAll('ß', 'ss')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+const active = (p, k) =>
+  gear[k] && equipped(p, gear[k].slot)?.id === k && (!gear[k].damage || p.weapon === gear[k].slot)
+export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' } = {}, tags = {}) {
+  const words = fold(search).trim().split(/\s+/)
+  const keys = Object.keys(p.bag).filter((k) => names[k] && p.bag[k] > 0)
+  if ((p.torchLeft || burning(p, now)) && !keys.includes('torch')) keys.push('torch')
+  const result = keys.filter((k) => {
+    if (group !== 'Alle' && section(k) !== group) return false
+    const text = fold(
+      [
+        names[k],
+        section(k),
+        tags[k],
+        elixirs[k]?.desc,
+        gear[k] && properties(gear[k]),
+        gear[k] && weapons[gear[k].slot]?.name,
+      ].join(' '),
     )
-  }
-  html += '<h3>Vorräte</h3>' + row('gold', '<strong>' + (p.bag.gold || 0) + ' Gold</strong>')
-  for (const [k, n] of Object.entries(p.bag)) {
-    if (k === 'gold' || k === 'torch' || gear[k]) continue
-    html += row(
-      k,
-      names[k] +
-        ' × ' +
-        n +
-        '<small>' +
-        (elixirs[k]?.desc ||
-          (k.startsWith('scroll_') ? 'Bei Alrik in Lichtfurt lernen' : tags[k] || 'Rohstoff')) +
-        '</small>',
-      elixirs[k]
+    return words.every((w) => text.includes(w))
+  })
+  const tier = (k) => gear[k]?.tier ?? -1
+  const byTier = (a, b) => tier(b) - tier(a)
+  return result.sort((a, b) => {
+    const delta =
+      sort === 'Menge'
+        ? (p.bag[b] || 0) - (p.bag[a] || 0)
+        : sort === 'Seltenheit'
+          ? byTier(a, b)
+          : sort === 'Name'
+            ? 0
+            : sections.indexOf(section(a)) - sections.indexOf(section(b)) || byTier(a, b)
+    return delta || names[a].localeCompare(names[b], 'de')
+  })
+}
+function description(p, now, k, { button, tags }) {
+  if (!k) return '<div class="pack-empty">Andere Kategorie wählen oder Suche löschen.</div>'
+  const v = gear[k]
+  const detail = v
+    ? properties(v) +
+      (wears(v.slot) ? ' · Schärfe ' + (thresholdWear - (p.wear?.[k] || 0)) + '/' + thresholdWear : '')
+    : k === 'torch'
+      ? (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
+        ' <span id="fuel">' +
+        duration(p, now) +
+        '</span>'
+      : elixirs[k]?.desc ||
+        (k.startsWith('scroll_')
+          ? 'Bei Alrik in Lichtfurt lernen'
+          : tags[k] || herbs[k]?.[2] || (k === 'gold' ? 'Zahlungsmittel' : 'Rohstoff'))
+  const use = v
+    ? active(p, k)
+      ? '<b class="sys">Angelegt</b>'
+      : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v))
+    : k === 'torch'
+      ? button(burning(p, now) ? 'Löschen' : 'Anzünden', 'torch')
+      : elixirs[k]
         ? button('Trinken', 'drink', k, p[k] > now)
         : k === 'bandage'
           ? button('Verbinden', 'bandage')
@@ -131,14 +104,148 @@ export function inventory(p, now, { button, row, tags }) {
             ? '<button data-act="8">Trinken</button>'
             : k === 'bread'
               ? button('Essen', 'eat')
-              : '',
-    )
-  }
+              : k.startsWith('scroll_')
+                ? '<button data-go="magic">Zauberbuch</button>'
+                : k === 'rune'
+                  ? '<button data-go="map">Karte</button>'
+                  : k === 'chest'
+                    ? '<button data-go="home">Hausbau</button>'
+                    : '<button data-use="' + k + '">Verwendung</button>'
   return (
-    html +
-    '<h3>Qualitätsstufen</h3><div class="modes">' +
+    '<div class="pack-detail" data-drag="' +
+    (k === 'potion' ? 'act8' : k) +
+    '">' +
+    art(k) +
+    '<div><strong>' +
+    gearName(k) +
+    ' × ' +
+    (p.bag[k] || 0) +
+    '</strong><small>' +
+    detail +
+    '</small></div><div class="pack-ops">' +
+    use +
+    pin(p, k) +
+    '</div></div>'
+  )
+}
+export function fillPack(main, p, now, filters, ui, reset = false) {
+  const grid = main.querySelector('.pack-grid')
+  const items = contents(p, now, filters, ui.tags)
+  if (!items.includes(filters.selected)) filters.selected = items[0]
+  main.querySelector('#pack-number').textContent = items.length + ' Treffer'
+  const top = reset ? 0 : grid.scrollTop
+  grid.innerHTML =
+    items
+      .map((k) => {
+        const v = gear[k],
+          color = v ? qualities[v.tier].color : '#806744'
+        const count = p.bag[k] || 0
+        return (
+          '<button data-pack="' +
+          k +
+          '" data-drag="' +
+          (k === 'potion' ? 'act8' : k) +
+          '" aria-pressed="' +
+          (k === filters.selected) +
+          '" title="' +
+          names[k] +
+          ' · ' +
+          count +
+          '" style="--quality:' +
+          color +
+          '">' +
+          art(k) +
+          (active(p, k) ? '<b>✓</b>' : '') +
+          (count > 1 ? '<i>' + count + '</i>' : '') +
+          '<span>' +
+          names[k] +
+          '</span></button>'
+        )
+      })
+      .join('') || '<span>Keine passenden Gegenstände</span>'
+  grid.scrollTop = top
+  main.querySelector('#pack-preview').innerHTML = description(p, now, filters.selected, ui)
+  for (const btn of main.querySelectorAll('[data-group]'))
+    btn.setAttribute('aria-pressed', btn.dataset.group === filters.group)
+}
+export function inventory(p, now, filters) {
+  const set = armament(p, now)
+  const mode = p.weapon
+  const usage = p.freeCombat
+    ? 'Test · Ohne Materialverbrauch im Kampf'
+    : wears(mode)
+      ? 'Schärfe ' +
+        (thresholdWear - (p.wear?.[weaponKey(p)] || 0)) +
+        '/' +
+        thresholdWear +
+        ' · Reparatur beim Schmied'
+      : mode === 'magic'
+        ? 'Spezialangriff · 1 Sternkraut (' + (p.bag.herb || 0) + ' im Gepäck)'
+        : weapons[mode].group === 'ranged'
+          ? 'Spezialschuss · 1 Pfeil (' + (p.bag.arrow || 0) + ' im Gepäck)'
+          : 'Ringen braucht nur Ausdauer'
+  const modes = Object.entries(weapons)
+    .map(([k, w]) => {
+      const piece = equipped(p, k)
+      const disabled = !!w.item && !piece
+      const key = w.item ? piece?.id || w.item : k
+      const title = w.name + (piece ? ' · ' + piece.name : disabled ? ' · Keine passende Waffe' : '')
+      return (
+        '<button data-op="weapon" data-item="' +
+        k +
+        '" data-drag="' +
+        key +
+        '" title="' +
+        title +
+        '" aria-label="' +
+        title +
+        '" aria-pressed="' +
+        (p.weapon === k) +
+        '" ' +
+        (disabled ? 'disabled' : '') +
+        '>' +
+        art(piece?.id || w.item || { blade: 'sword', magic: 'wand', wrestle: 'wrestle' }[k]) +
+        '</button>'
+      )
+    })
+    .join('')
+  return (
+    '<div class="pack-top"><strong>' +
+    (set.weapon ? gearName(set.weapon.id) : set.name) +
+    '</strong><span>' +
+    set.damage +
+    ' Schaden · ' +
+    set.guard +
+    ' Schutz</span><b>' +
+    art('gold') +
+    (p.bag.gold || 0) +
+    '</b></div>' +
+    '<div class="pack-modes" aria-label="Waffenwechsel">' +
+    modes +
+    '</div>' +
+    '<div class="pack-filter"><input type="search" id="pack-search" placeholder="Gegenstand oder Wirkung suchen" aria-label="Rucksack durchsuchen" autocomplete="off"><select id="pack-sort" aria-label="Sortierung">' +
+    ['Gruppe', 'Name', 'Menge', 'Seltenheit']
+      .map((k) => '<option ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')
+      .join('') +
+    '</select><span id="pack-number"></span></div>' +
+    '<div class="pack-tabs">' +
+    sections.map((k) => '<button data-group="' + k + '">' + k + '</button>').join('') +
+    '</div>' +
+    '<div class="pack-grid" data-scroll></div><div id="pack-preview"></div>' +
+    '<div class="pack-foot"><span>Symbole auf die Leiste ziehen</span><button data-go="shortcuts">Belegung</button><button data-go="craft">Handwerk</button><button data-go="wardrobe">Kleidung</button></div>' +
+    '<details><summary>Ausrüstung · ' +
+    weapons[mode].range +
+    ' m · ' +
+    (set.delay / 1000).toFixed(2).replace('.', ',') +
+    ' s je Angriff</summary><p>' +
+    [set.armor?.name || 'Ohne Rüstung', set.shield?.name || 'Ohne Schild'].join(' · ') +
+    '<br>Standard · ' +
+    costText(mode) +
+    '<br>' +
+    usage +
+    '</p>' +
     qualities.map((q) => '<b style="color:' + q.color + '">' + q.name + '</b>').join(' · ') +
-    '</div><p>Standardmäßig trägst du das stärkste Stück je Art. Mit Anlegen kannst du ein anderes wählen. Werkzeuge und eine einfache Klinge bleiben beim Tod erhalten. Beim Tod kannst du dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p><button data-go="craft">Zum Handwerk</button>'
+    '<p>Standardmäßig trägst du das stärkste nutzbare Stück je Art. Wähle im Raster ein anderes Stück und tippe auf Anlegen. Beim Tod behältst du Werkzeuge und eine einfache Klinge. Du kannst dein Gepäck gegen einen Verlust an Fertigkeitspunkten behalten.</p></details>'
   )
 }
 export function stables(p, button) {
@@ -190,7 +297,7 @@ export function stables(p, button) {
   }
   return (
     html +
-    '<p>Finde Pferde mit Fährtenlesen und zähme sie mit 7. Je 60 m im Sattel übst du Reiten. Nutze die Pferdetaste zum Auf- und Absteigen. Zum Sammeln und Wechseln des Pferdes musst du absteigen. An Flüssen und beim Betreten eines Dungeons steigst du ab.</p>' +
+    '<p>Finde Pferde mit Fährtenlesen und zähme sie über Aktionen oder die große Aktionstaste. Je 60 m im Sattel übst du Reiten. Nutze die Pferdetaste zum Auf- und Absteigen. Zum Sammeln und Wechseln des Pferdes musst du absteigen. An Flüssen und beim Betreten eines Dungeons steigst du ab.</p>' +
     button('Spuren suchen', 'skill', 'track')
   )
 }

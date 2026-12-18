@@ -530,7 +530,7 @@ export const weatherNames = {
 export const spells = {
   fire: {
     name: 'Feuerkugel',
-    shortcut: '2',
+    shortcut: '–',
     symbol: '☀',
     mana: 12,
     cost: { resin: 1 },
@@ -541,7 +541,7 @@ export const spells = {
   },
   heal: {
     name: 'Heilung',
-    shortcut: '3',
+    shortcut: '–',
     symbol: '✚',
     mana: 16,
     cost: { herb: 1 },

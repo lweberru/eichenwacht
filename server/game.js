@@ -32,7 +32,7 @@ import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, Hazards } from './dungeons.js'
-import { assign } from '../client/bindings.js'
+import { assign, moveSpell, swapBindings } from '../client/bindings.js'
 import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
@@ -520,6 +520,9 @@ export class Game {
         'weapon',
         'equip',
         'bind',
+        'swapKeys',
+        'moveSpell',
+        'resetSpells',
         'resetKeys',
       ].includes(m.op)
     )
@@ -532,6 +535,18 @@ export class Game {
     }
     if (m.op === 'journey') return advance(this, s, m, pay, add)
     if (m.op === 'quest') return this.quests.handle(s, m, pay, add)
+    if (m.op === 'moveSpell') {
+      if (!moveSpell(p, m.from, m.to)) return err('Ungültiger Zauberplatz.')
+      return
+    }
+    if (m.op === 'resetSpells') {
+      delete p.spellOrder
+      return
+    }
+    if (m.op === 'swapKeys') {
+      if (!swapBindings(p, m.from, m.to)) return err('Ungültiger Schnellplatz.')
+      return
+    }
     if (m.op === 'bind') {
       if (!assign(p, m.slot, m.item)) return err('Ungültiger Schnellplatz oder unbekannte Aktion.')
       return

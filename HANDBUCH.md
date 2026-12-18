@@ -6,7 +6,7 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 Am Wappen mit der goldenen Eiche erkennst du Eichenwacht im Browser und auf dem Home-Bildschirm. Ab Version 0.26.0 lädt das Spiel bei einem Versionswechsel die Seite selbst neu. Nach einem geplanten Update kann der aktive Tab die gleiche Figur innerhalb von 90 Sekunden einmalig wieder anmelden. Andernfalls erscheint die Anmeldung.
 
-Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsbuch neben der Minimap. Ziehe an der Titelleiste oder direkt an der Minimap. **O** setzt die Positionen auf Wunsch zurück.
+Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsbuch neben der Minimap. Ziehe an der Titelleiste oder direkt an der Minimap. Die sechs Symbole links neben der Minimap kannst du am Griff oder an einem Symbol zusammen verschieben. **O** setzt die Positionen auf Wunsch zurück.
 
 ## Grundwerte und Fortschritt
 
@@ -49,6 +49,10 @@ Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ d
 
 **Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
 
+Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Klinge, Bogen oder Armbrust, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.
+
+Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
+
 Alle 22 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
 
 Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
@@ -69,9 +73,9 @@ Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m 
 
 Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
 
-Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet 6, Bergbau 7 Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
+Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet 6, Bergbau 7 Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **E**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 
-Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **6** funktioniert für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
+Am Ufer zeigt die große Taste **Auswerfen**. Tippe einmal für 5 Ausdauer. Warte auf Ton und goldenen Ring und wähle **Einholen**. Auch **E** funktioniert am freien Ufer für beide Schritte. Ein höherer Angelrang verkürzt die Wartezeit von 3,5–5 auf 1,5–3 Sekunden und verlängert das Zeitfenster von 5 auf 8 Sekunden. Der Fang bringt zwei Flusstau und pro 20 Ränge eine Forelle mehr. Kampf oder mehr als 1,5 m Abstand vom Angelplatz unterbrechen den Versuch.
 
 Prüfe eine Pflanze mit der Blumentaste und pflücke sie innerhalb von 20 Sekunden mit derselben Taste. Jeder Schritt kostet eine Ausdauer. Kräuterkunde steigt auch durch Fehlversuche. Die Erfolgschance beginnt bei 60 % und erreicht bei Rang 80 volle 100 %. Du bekommst zwei Kräuter und eines je 15 Ränge. Nur brauchbare Funde zählen für Aufträge.
 
@@ -154,7 +158,7 @@ Auf dem Bildschirm liegt der große Standardangriff unten rechts. Im Viertelkrei
 
 Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 
-Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
+Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. Mit der großen Aktionstaste erhältst du Glutharz am Baum, Mondsplitter an einer Eisenader und Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
 
 ## Spezialangriffe
 
@@ -195,8 +199,8 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Alt + 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
-| Alt + 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
+| – | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
+| – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
 | – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
@@ -310,7 +314,7 @@ Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen
 | Steppenfalbe | Steppe | 30 | 15 | 5 × Brot | 3 | 177 % |
 | Frostschimmel | Schneefelder | 55 | 35 | 2 × Feuerherz | 1 | 198 % |
 
-Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und drücke **7**. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
+Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und wähle die Pfotentaste. Wähle dein Pferd unter **H** und steige danach mit **V** auf oder ab. **Umschalt** oder der äußere Rand des Steuerknüppels beschleunigt dich zu Fuß um 56 %, im Sattel um 32 %.
 
 ## Rezepte unter C
 

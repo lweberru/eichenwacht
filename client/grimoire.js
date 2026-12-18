@@ -63,7 +63,9 @@ export function spellBook(state, button, touch = false) {
         : v.fee + ' Gold'
       const study = trained && teacher && (v.scroll ? p.bag[v.scroll] : p.bag.gold >= v.fee)
       html +=
-        '<div class="row" data-spell-id="' +
+        '<div class="row" data-drag="' +
+        k +
+        '" data-spell-id="' +
         k +
         '">' +
         art(k) +

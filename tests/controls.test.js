@@ -1,6 +1,6 @@
 import { fitStick } from '../client/stickPosition.js'
 import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
-import { fitWindow } from '../client/windows.js'
+import { fitWindow, menuHome, feedLane } from '../client/windows.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
@@ -455,4 +455,43 @@ test('Stick adjustments respect the left hand, screen edges and nearby buttons w
   ])
   assert.ok(compact.x <= 12)
   assert.ok(compact.y <= 17)
+})
+
+test('The floating menu docks left of the radar on desktop and clears it on a narrow phone', () => {
+  const radar = { left: 1210, right: 1385, top: 25, height: 175, bottom: 200 }
+  const box = { width: 170, height: 130 }
+  const wide = menuHome(radar, { bottom: 268 }, box, 1440, 900)
+  assert.ok(wide.x + box.width < radar.left)
+  assert.equal(wide.y + box.height / 2, radar.top + radar.height / 2)
+  const phone = menuHome(
+    { ...radar, left: 231, right: 367 },
+    { bottom: 215 },
+    { width: 298, height: 44 },
+    390,
+    844,
+  )
+  assert.ok(phone.y > 215 && phone.x >= 6 && phone.x + 298 < 390)
+  const left = menuHome({ ...radar, left: 6, right: 181 }, { bottom: 215 }, box, 1440, 900)
+  assert.ok(left.x > 181)
+})
+
+test('Quest and status text stay in one clear lane as the menu and map move', () => {
+  const profile = { left: 26, right: 296, top: 24, bottom: 119 }
+  const menu = { left: 695, right: 820, top: 59, bottom: 159 }
+  const mini = { left: 834, right: 993, top: 29, bottom: 188 }
+  const { x, width, y } = feedLane(1024, 17, 300, [mini, menu, profile])
+  assert.ok(x > profile.right && x + width < menu.left && width > 350)
+  assert.equal(y, 17)
+  const dragged = { ...menu, left: 520, right: 645 }
+  const next = feedLane(1024, 17, 300, [profile, dragged, mini])
+  assert.ok(next.x + next.width < dragged.left || next.x > dragged.right || next.y > dragged.bottom)
+  const clear = feedLane(1440, 17, 300, [{ ...menu, top: 510, bottom: 610 }])
+  assert.equal(clear.x + clear.width / 2, 720)
+})
+
+test('A phone can wrap quest text below controls while avoiding a scaled spell drawer', () => {
+  const menu = { left: 80, right: 380, top: 180, bottom: 270 }
+  const rack = { left: 182, right: 382, top: 301, bottom: 555 }
+  const { x, y, width } = feedLane(390, 130, 288, [menu, rack], 0.83)
+  assert.ok(y > menu.bottom && x > 0 && width > 140 && x + width < rack.left)
 })

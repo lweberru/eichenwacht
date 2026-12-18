@@ -1,3 +1,4 @@
+import { trails } from './trails.js'
 import * as T from './vendor/three.module.min.js'
 import { skins, outfits } from './appearance.js'
 import { qualities } from './equipment.js'
@@ -117,6 +118,8 @@ export function firstPerson(texture) {
   const kit = equipment(),
     bow = bowstring(),
     magic = sigil(texture)
+  const trail = trails(scene, 1),
+    trailSamples = []
   const sky = new T.HemisphereLight(0xe4eeff, 0xd7b296, 1.63)
   const key = new T.DirectionalLight(0xffe8ce, 2.77),
     rim = new T.DirectionalLight(0xffd392, 2.24)
@@ -293,6 +296,26 @@ export function firstPerson(texture) {
         if (phase.hammer) r.position.y -= 0.12 * hit
       }
     }
+    if (phase?.slot === -1 && phase.weapon === mode) {
+      const kick = sin(PI * phase.end) * (1 - phase.end)
+      if (mode === 'blade' || mode === 'axe' || mode === 'mace') {
+        const weight = mode === 'blade' ? 1 : 1.32
+        r.position.x -= 0.087 * width * kick
+        r.position.y += weight * (0.045 * load - 0.073 * hit)
+        r.rotation.z += 0.25 * kick
+        r.rotation.x -= 0.13 * through
+        l.position.z += 0.08 * through
+      } else if (archery || mode === 'crossbow') {
+        l.rotation.x -= 0.11 * kick
+        r.position.z += 0.067 * kick
+      } else if (fists || mode === 'fencing') {
+        r.position.z -= 0.105 * through
+        r.rotation.z -= 0.28 * through
+      } else if (mode === 'magic') {
+        r.position.z -= 0.15 * through
+        l.rotation.z += 0.29 * load - 0.14 * kick
+      }
+    }
     if (swim > 0)
       for (const h of [l, r]) {
         h.position.y += swim * (0.053 * cos(step) + 0.032)
@@ -321,6 +344,13 @@ export function firstPerson(texture) {
         phase && !spell ? Math.min(1, Math.max(0, (phase.u - 0.09) / 0.06), 1 - phase.drive) : 0,
         !!phase && !spell && phase.u >= 0.12 && phase.u < 0.58,
       )
+    if (visible && phase?.slot === -1 && ['axe', 'mace', 'fencing', 'blade'].includes(mode)) {
+      const tip = kit.weapon.localToWorld(
+        mode === 'axe' ? V(-0.19, 0.483, 0) : V(0, { blade: 0.816, fencing: 0.91, mace: 0.55 }[mode], 0),
+      )
+      trail.blade(trailSamples, mode, phase, t, tip, r.getWorldPosition(V()), 0.55)
+    } else trailSamples.length = 0
+    trail.flush()
     magic.pose(l, phase, motion?.spell || ['bolt', 'chain', 'ice', 'ward'][slot + 1], t)
   }
   function render(renderer) {

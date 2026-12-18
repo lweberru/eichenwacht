@@ -43,14 +43,14 @@ export function movingButtons(root, controlling) {
       handled.delete(button)
       if (e.pointerType !== 'touch' || !controlling() || button.disabled) return
       // Combat controls react on press. Lists remain scrollable and activate on release.
-      if (button.closest('#strikepad,#bar')) {
+      if (button.closest('#strikepad')) {
         e.preventDefault()
         activate(button)
       } else presses.set(e.pointerId, { button, x: e.clientX, y: e.clientY })
     },
     true,
   )
-  const moved = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14
+  const moved = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 6
   root.addEventListener(
     'pointermove',
     (e) => {

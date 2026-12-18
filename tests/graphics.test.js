@@ -1,3 +1,6 @@
+import { sorcery } from '../client/sorcery.js'
+import { trails } from '../client/trails.js'
+import { flightPoint } from '../client/weaponFX.js'
 import { playback, stride } from '../client/locomotion.js'
 import { orientation, framing } from '../client/camera.js'
 import test from 'node:test'
@@ -308,5 +311,80 @@ test('Boot remains planted through midstance as knee, shoulder and elbow articul
     const values = samples.map((v) => v[i])
     assert.ok(Math.max(...values) - Math.min(...values) > 0.02)
     for (let j = 1; j < values.length; j++) assert.ok(Math.abs(values[j] - values[j - 1]) < 0.17)
+  }
+})
+
+test('Bow and crossbow arcs use their actual origin and endpoint and reach the specified height above the midpoint', () => {
+  const a = new T.Vector3(-3, 4, -2),
+    b = new T.Vector3(8, 2, 0)
+  for (const height of [0.77, 0.18]) {
+    assert.deepEqual(flightPoint(a, b, 0, height), a)
+    assert.deepEqual(flightPoint(a, b, 1, height), b)
+    assert.equal(flightPoint(a, b, 0.5, height).y, 3 + height)
+    assert.ok(flightPoint(a, b, 0.4, height).y > 3.2)
+  }
+  assert.equal(a.y, 4)
+  assert.equal(b.y, 2)
+})
+
+test('Blade trails have bounded geometry and fade out instead of following the recovery or a new attack', () => {
+  const scene = new T.Scene(),
+    brush = trails(scene, 1)
+  const mesh = scene.getObjectByName('Klingenspur')
+  const trace = [],
+    grip = new T.Vector3(0, 1, 0)
+  for (let n = 0; n < 11; n++) {
+    const phase = { u: 0.3 + n * 0.022, end: 0, weapon: 'blade', slot: -1 }
+    const tip = new T.Vector3(Math.sin(n * 0.2), 2, Math.cos(n * 0.2))
+    brush.blade(trace, 'blade', phase, n * 0.01, tip, grip)
+    brush.flush()
+  }
+  assert.ok(mesh.visible)
+  const { position, color } = mesh.geometry.attributes
+  assert.ok(position.array.every(Number.isFinite))
+  assert.ok(color.array.every(Number.isFinite))
+  assert.ok(color.array.some((v, i) => i % 4 === 3 && v > 0.5))
+  assert.ok(mesh.geometry.drawRange.count <= mesh.geometry.index.count)
+  brush.blade(trace, 'blade', undefined, 0.6, grip, grip)
+  brush.flush()
+  assert.equal(trace.length, 0)
+  assert.equal(mesh.visible, false)
+})
+
+test('Every standard attack renders at multiple frame rates with no abandoned meshes', () => {
+  const scene = new T.Scene(),
+    fx = sorcery(scene, null)
+  const count = scene.children.length
+  for (const fps of [20, 60]) {
+    for (const weapon of [
+      'axe',
+      'fencing',
+      'blade',
+      'wrestle',
+      'mace',
+      'archery',
+      'crossbow',
+      'magic',
+    ]) {
+      const actor = hero('hero', 0, weapon)
+      const motion = (actor.motion = { weapon, slot: -1, began: 0, ms: 540 })
+      const kind =
+        weapon === 'magic' ? 'spark' : ['archery', 'crossbow'].includes(weapon) ? 'arrow' : 'swing'
+      fx.cast({ fx: kind, x: 0, z: 3, to: 'dummy', value: 1, motion }, actor, 0)
+      let visible = false
+      for (let i = 0; i < fps; i++) {
+        actor.animate(i / fps, 0, 0)
+        fx.paint(i / fps, fps === 20)
+        for (const mesh of scene.children) {
+          if (!mesh.visible || !mesh.isInstancedMesh || !mesh.count) continue
+          visible = true
+          assert.ok(mesh.instanceMatrix.array.subarray(0, mesh.count * 16).every(Number.isFinite))
+        }
+      }
+      assert.ok(visible, weapon)
+      fx.paint(3, false)
+      assert.equal(scene.children.length, count)
+      assert.ok(!scene.getObjectByName('Klingenspur').visible)
+    }
   }
 })

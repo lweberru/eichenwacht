@@ -1,3 +1,4 @@
+import { weaponFX } from './weaponFX.js'
 import { ground } from './relief.js'
 import { fieldEffects } from './fieldFX.js'
 import { techniqueFX } from './arts.js'
@@ -48,11 +49,11 @@ export function sorcery(scene, glowTex, position = () => undefined) {
   const batches = [],
     alive = [],
     dummy = new T.Object3D()
-  function batch(geometry, limit) {
+  function batch(geometry, limit, additive = true) {
     const material = new T.MeshBasicMaterial({
-      transparent: true,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
+      transparent: additive,
+      blending: additive ? T.AdditiveBlending : T.NormalBlending,
+      depthWrite: !additive,
       side: T.DoubleSide,
     })
     const mesh = new T.InstancedMesh(geometry, material, limit)
@@ -92,22 +93,19 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     return m
   })
   function cast(m, actor, time) {
-    const technique = m.motion && (m.motion.slot >= 0 || m.fx === 'spark')
-    if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing'].includes(m.fx)) return
+    const technique = m.motion && m.motion.slot >= 0
+    if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing', 'spark'].includes(m.fx))
+      return
     if (alive.length >= 20) alive.shift()
     alive.push({
       technique,
-      start:
-        time +
-        (!technique && m.motion
-          ? m.fx === 'arrow'
-            ? arrowRelease(m.motion.ms) / 1000
-            : m.motion.ms * 0.00032
-          : 0),
+      start: time + (!technique && m.motion && m.fx === 'arrow' ? arrowRelease(m.motion.ms) / 1000 : 0),
+      grip: m.motion && actor.visible ? actor.weaponGrip : null,
+      connected: m.value > 0,
       until: time + (m.flight || 0) / 1000,
       target: m.to,
       travel: (m.fx === 'arrow' && !m.motion && m.flight ? m.flight : arrowTravel) / 1000,
-      motion: m.motion,
+      motion: m.motion && { ...m.motion, began: 0 },
       weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
       from: actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
@@ -120,6 +118,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     const length = delta.length()
     if (length > 0.001) ray(a.clone().lerp(b, 0.5), c, power, r, length, r, 0, 0, delta.normalize())
   }
+  const basic = weaponFX(scene, { gem, loop, beam, batch })
   const art = techniqueFX({ gem, loop, beam, dome })
   const paintFields = fieldEffects(scene, { gem, beam, loop, batch })
   function follow(to, id) {
@@ -130,7 +129,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
     for (let j = alive.length - 1; j >= 0; j--) {
-      const { start, from, to, key, motion, weaponTip, trace } = alive[j]
+      const { start, from, to, key, motion } = alive[j]
       if (t < start) continue
       const age = Math.max(0, t - start)
       if (age > (alive[j].technique ? 2 : Math.max(1.55, alive[j].travel))) {
@@ -147,36 +146,8 @@ export function sorcery(scene, glowTex, position = () => undefined) {
         art(alive[j], age, low, halos[j])
         continue
       }
-      if (key === 'arrow' || key === 'swing') {
-        const f = age / shot.travel
-        if (f >= 1) {
-          alive.splice(j, 1)
-          continue
-        }
-        if (key === 'arrow') {
-          if (weaponTip && !trace.length) {
-            from.copy(weaponTip())
-            trace.push(from)
-          }
-          const tip = from.clone().lerp(to, f)
-          tip.y += 0.86 * sin(f * PI)
-          const axis = to.clone().sub(from)
-          axis.y += 0.86 * PI * cos(f * PI)
-          axis.normalize()
-          beam(tip, tip.clone().addScaledVector(axis, -0.86), 0xffd998, 1.26, 0.027)
-          gem(tip, 0xffedc4, 1.55, 0.064, 0.148, 0.064, 0, 0, axis)
-        } else {
-          if (weaponTip) {
-            const tip = weaponTip()
-            if (!trace.length || tip.distanceToSquared(trace.at(-1).tip) > 0.0005) trace.push({ tip, t })
-            while (trace.length > 13 || trace[0]?.t < t - 0.107) trace.shift()
-            for (let i = 1; i < trace.length; i++) {
-              const fade = 1 - (t - trace[i - 1].t) / 0.107
-              beam(trace[i - 1].tip, trace[i].tip, 0xffd5a4, fade * 0.56, fade * 0.019)
-            }
-            continue
-          }
-        }
+      if (key === 'arrow' || key === 'swing' || key === 'spark') {
+        basic.paint(shot, age, low, halos[j])
         continue
       }
       const [a, b] = palettes[key]
@@ -291,6 +262,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
         )
       }
     }
+    basic.flush()
     paintFields(fields, clock, low, p)
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0
@@ -305,6 +277,10 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     paint,
     clear: () => {
       alive.length = 0
+      // The motion preview stops painting attacks when switching to a gait.
+      for (const mesh of batches) mesh.visible = false
+      for (const halo of halos) halo.visible = false
+      basic.flush()
     },
   }
 }
