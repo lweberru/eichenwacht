@@ -157,7 +157,7 @@ export function accuracy(p, school = p.weapon) {
   const dexterity = (p.stats.dex - 25) * 0.2
   return Math.min(98, Math.max(75, Math.round(80 + dexterity + (p.skills[school] || 0) * 0.05)))
 }
-export const keys = [',', '.', '-']
+export const keys = ['1', '2', '3']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)
 export function techniqueInfo(mode, i) {

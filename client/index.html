@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="release.css" />
     <link rel="stylesheet" href="shortcuts.css" />
     <link rel="stylesheet" href="guilds.css" />
+    <link rel="stylesheet" href="desktop.css" />
+    <link rel="stylesheet" href="gm.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -84,6 +86,7 @@
           <button data-channel="world" class="on">Welt</button>
           <button data-channel="sys">System</button>
           <button data-channel="guild" hidden>Gilde</button>
+          <button id="admin-chat" data-gm-open title="Figuren verwalten · /admin" hidden>Admin</button>
           <button id="fold" title="Chat ein- oder ausblenden">⌄</button>
         </div>
         <div id="history"></div>
@@ -144,6 +147,11 @@
         <p>Die Welt erwacht …</p>
       </div>
     </div>
+    <div id="display-mode" hidden>
+      <label><input id="start-full" type="checkbox" /> Beim Spielen im Vollbild starten</label>
+      <button id="gate-full" type="button" aria-keyshortcuts="Alt+Enter" title="Vollbild · Alt + Enter">Vollbild</button>
+    </div>
+    <dialog id="gm" aria-labelledby="gm-title"></dialog>
     <script type="module" src="client.js"></script>
   </body>
 </html>

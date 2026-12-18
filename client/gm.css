@@ -1,0 +1,233 @@
+body:not(.gm-access) [data-gm-open],
+#gm [hidden] {
+  display: none !important;
+}
+#channels #admin-chat {
+  color: #ffd994;
+  padding: 5px 7px;
+}
+#gm select {
+  appearance: none;
+  -webkit-appearance: none;
+  color-scheme: dark;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #efd496 50%),
+    linear-gradient(135deg, #efd496 50%, transparent 50%) !important;
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 11px) 50% !important;
+  background-size: 6px 6px !important;
+  background-repeat: no-repeat !important;
+  padding-right: 30px !important;
+}
+#gm {
+  background: linear-gradient(145deg, #172e32, #111b22 70%);
+  color: #f8eedc;
+  width: min(940px, 97vw);
+  height: min(820px, 93dvh);
+  max-width: 99vw;
+  max-height: 97dvh;
+  padding: clamp(12px, 2.4vw, 27px);
+  border: 1px solid #dcb77a;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 4px #172225,
+    inset 0 0 0 5px #705936,
+    0 30px 60px #01050775;
+}
+#gm[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#gm::backdrop {
+  background: #010a10a6;
+}
+#gm :is(header, .gm-select, nav, .gm-info, .gm-row, form) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#gm header {
+  justify-content: space-between;
+}
+#gm h2 {
+  margin: 3px 0 0;
+  color: #ffe4ad;
+  font: clamp(17px, 2.3vw, 26px) Title;
+}
+#gm small {
+  display: block;
+  color: #a6cfc3;
+  font-size: 12px;
+  line-height: 1.55;
+}
+#gm header small,
+#gm h3 {
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font: bold 12px Inter;
+  color: #a4d5c7;
+}
+#gm h3 {
+  margin: 19px 0 7px;
+}
+#gm :is(button, input, select) {
+  border: 1px solid #9a8b61;
+  background: #203331;
+  color: #ffdf99;
+  min-height: 37px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  max-width: 100%;
+}
+#gm [data-done] {
+  font-size: 22px;
+  border: none;
+}
+#gm :is(input, select) {
+  background: #0d191e;
+  color: #ffeccb;
+  min-width: 0;
+  border-color: #587070;
+}
+#gm input[type='number'] {
+  width: 111px;
+}
+#gm form {
+  max-width: 70%;
+}
+#gm .gm-select,
+#gm .gm-info {
+  flex-wrap: wrap;
+}
+#gm .gm-select span {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+#gm .gm-select select {
+  width: min(310px, 60%);
+}
+#gm .gm-info input {
+  width: min(290px, 60%);
+}
+#gm button:hover,
+#gm [aria-pressed='true'] {
+  color: #102327;
+  background: #f4d18c;
+}
+#gm nav {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#gm nav button {
+  border-color: #61716b;
+  padding-inline: 11px;
+}
+#gm output {
+  font-size: 13px;
+  color: #f2d394;
+  flex: 1;
+}
+#gm section {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  flex: 1;
+  padding: 0 12px 12px 0;
+  scrollbar-color: #928265 #11232b;
+}
+#gm section article {
+  background: #173936;
+  padding: 16px;
+  border: 1px solid #467365;
+  border-radius: 7px;
+}
+#gm p {
+  line-height: 1.6;
+  color: #d4dfda;
+}
+#gm .gm-row {
+  border-bottom: 1px solid #63654e88;
+  padding: 7px 0;
+  min-height: 50px;
+}
+#gm .gm-row span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#gm .gm-row .art {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+}
+#gm section > button {
+  margin: 8px 8px 0 0;
+}
+#gm code {
+  color: #ffdc91;
+  user-select: text;
+  max-width: 50%;
+}
+@media (max-width: 640px), (max-height: 550px) {
+  #gm[open] {
+    gap: 6px;
+    font-size: 13px;
+  }
+  #gm :is(button, input, select) {
+    padding: 4px 6px;
+    min-height: 32px;
+  }
+  #gm nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    touch-action: pan-x;
+  }
+  #gm :is(.gm-row, .gm-info, .gm-select, form) {
+    gap: 5px;
+  }
+  #gm .gm-select span,
+  #gm header small {
+    display: none;
+  }
+  #gm input[type='number'] {
+    width: 81px;
+  }
+  #gm .gm-row .art {
+    width: 25px;
+    height: 25px;
+  }
+  #gm .gm-row:has(.art + button) {
+    flex-wrap: wrap;
+  }
+  #gm .gm-row:has(.art + button) form {
+    margin-left: auto;
+  }
+  #gm .gm-info input {
+    max-width: 46%;
+  }
+  #gm .gm-select select {
+    flex: 1;
+  }
+  #gm section {
+    padding-right: 4px;
+  }
+  #channels:has(#admin-chat:not([hidden])) button {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 400px) {
+  #gm header {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+  }
+  #gm header div {
+    display: none;
+  }
+  #gm .gm-select {
+    padding-right: 40px;
+  }
+}

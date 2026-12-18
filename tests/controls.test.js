@@ -1,3 +1,5 @@
+import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
+import { fitWindow } from '../client/windows.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
@@ -364,4 +366,71 @@ test('One axis per scene swipe, pinch only zooms and an independent stick keeps 
   assert.deepEqual(touch.axis, { x: 0, z: -1, run: true })
   pad.onpointerup(finger(1, 50, 5))
   assert.equal(touch.axis.run, false)
+})
+
+test('Shift tap jumps once, holding sprints, command chords and blur do not jump', () => {
+  const shift = shiftControl()
+  shift.down('ShiftLeft', 100)
+  assert.ok(!shift.sprint(180))
+  assert.ok(shift.up('ShiftLeft', 210))
+  assert.ok(!shift.up('ShiftLeft', 211))
+  shift.down('ShiftRight', 300)
+  assert.ok(shift.sprint(550))
+  assert.ok(!shift.up('ShiftRight', 600))
+  assert.ok(!shift.sprint(650))
+  shift.down('ShiftLeft', 700)
+  shift.chord()
+  assert.ok(!shift.up('ShiftLeft', 705))
+  shift.down('ShiftLeft', 800)
+  shift.clear()
+  assert.ok(!shift.up('ShiftLeft', 825))
+})
+
+test('PC strike shortcuts leave every saved action reachable and the picker selects slots', () => {
+  for (let i = 1; i <= 8; i++) {
+    const key = { code: 'Digit' + i, key: String(i) }
+    assert.deepEqual(numberKey(key), i <= 3 ? { special: i - 1 } : { slot: i })
+    assert.deepEqual(numberKey(key, true), { slot: i })
+    assert.equal(numberKey({ ...key, ctrlKey: true }), undefined)
+    assert.equal(numberKey({ ...key, metaKey: true }), undefined)
+    if (i <= 3) {
+      assert.deepEqual(numberKey({ ...key, key: '!', shiftKey: true }), { special: i - 1 })
+      assert.deepEqual(numberKey({ ...key, key: '¡', altKey: true }), { slot: i })
+      assert.equal(slotKey(i), 'Alt+' + i)
+      assert.equal(specialKey(i - 1), String(i))
+    }
+  }
+  try {
+    useClassic(true)
+    const shift = shiftControl()
+    shift.down('ShiftLeft', 0)
+    assert.ok(shift.sprint(1))
+    assert.ok(!shift.up('ShiftLeft', 10))
+    assert.deepEqual(numberKey({ code: 'Digit2' }), { slot: 2 })
+    assert.equal(slotKey(2), '2')
+    assert.equal(specialKey(2), '-')
+  } finally {
+    useClassic(false)
+  }
+})
+
+test('Dragged panels stay within the visible window after screen size changes', () => {
+  for (const [w, h] of [
+    [3440, 1352],
+    [1200, 1268],
+    [915, 680],
+    [390, 844],
+  ]) {
+    const width = Math.min(w * 0.94, 408)
+    const height = h * 0.9
+    for (const [x, y] of [
+      [-100, -100],
+      [10000, 3000],
+      [24, 40],
+    ]) {
+      const b = fitWindow(x, y, width, height, w, h)
+      assert.ok(b.x >= 6 && b.x + width <= w - 5)
+      assert.ok(b.y >= 6 && b.y + height <= h - 5)
+    }
+  }
 })

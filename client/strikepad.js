@@ -8,8 +8,8 @@ import {
   remaining,
   thresholds,
   techniqueInfo,
-  keys,
 } from './combat.js'
+import { classic, specialKey } from './keyboard.js'
 import { weapons, rank } from './progression.js'
 import { species } from './depths.js'
 import { skills } from './world.js'
@@ -45,7 +45,7 @@ export function attackDetails(p) {
     techniques[p.weapon]
       .map(
         (t, i) =>
-          '<p><kbd class="key-hint">' + keys[i] + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>',
+          '<p><kbd class="key-hint">' + specialKey(i) + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>',
       )
       .join('') +
     '<p>Trefferchance · ' +
@@ -62,7 +62,8 @@ export function strikepad(root, state, icon) {
     mode = p.weapon,
     level = rank(p, mode)
   root.classList.toggle('indoors', !!p.room)
-  if (root.dataset.mode !== mode) {
+  if (root.dataset.mode !== mode || root.dataset.layout !== String(classic)) {
+    root.dataset.layout = String(classic)
     root.dataset.mode = mode
     root.innerHTML =
       '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
@@ -82,13 +83,17 @@ export function strikepad(root, state, icon) {
             '"><svg viewBox="0 0 24 24"><path d="' +
             signs[t.effect] +
             '"/></svg><kbd>' +
-            keys[i] +
+            specialKey(i) +
             '</kbd><span>' +
             t.name +
             '</span></button>',
         )
         .join('') +
-      '<button data-op="leap" aria-label="Springen" title="Springen · # / Bild ↑ · 7 Ausdauer"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M4 20h5M3 16h3M5 12l5-5 5 2 6-5M13 9l-3 5-6 2M10 14l6-1-1 6"/></svg><kbd>#</kbd><span>Sprung</span></button>'
+      '<button data-op="leap" aria-label="Springen" title="Springen · ' +
+      (classic ? '' : 'Shift antippen / ') +
+      '# / Bild ↑ · 7 Ausdauer"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M4 20h5M3 16h3M5 12l5-5 5 2 6-5M13 9l-3 5-6 2M10 14l6-1-1 6"/></svg><kbd>' +
+      (classic ? '#' : 'Shift') +
+      '</kbd><span>Sprung</span></button>'
   }
   const jump = root.lastElementChild,
     wait = remaining(p, 'leap', state.now)
@@ -187,8 +192,9 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
   b.title = symbol ? text : 'Standardangriff · Leertaste · ' + standardInfo(mode)
   b.setAttribute('aria-label', symbol ? text : 'Standardangriff')
   const art = symbol || weaponArt[mode] || 'bad'
-  if (art !== b.dataset.art) {
-    b.innerHTML = icon(art)
+  if (art !== b.dataset.art || b.dataset.hintKey !== (symbol ? 'E' : 'Leertaste')) {
+    b.dataset.hintKey = symbol ? 'E' : 'Leertaste'
+    b.innerHTML = icon(art) + '<kbd>' + b.dataset.hintKey + '</kbd>'
     b.dataset.art = art
   }
 }

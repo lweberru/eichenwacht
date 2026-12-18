@@ -1,3 +1,4 @@
+import { slotKey } from './keyboard.js'
 import { remaining, techniques } from './combat.js'
 import { spells, names, recipes, skills } from './world.js'
 import { gear, craftingQuantity } from './equipment.js'
@@ -13,7 +14,7 @@ const assigned = (p, k) => slots.filter((i) => binding(p, i) === k)
 export function spellKeys(p, k) {
   const keys = []
   if (/^[A-Z]$/.test(spells[k].shortcut)) keys.push(spells[k].shortcut)
-  keys.push(...assigned(p, k))
+  keys.push(...assigned(p, k).map(slotKey))
   return keys.length ? ' · ' + keys.join(' / ') : ''
 }
 
@@ -24,7 +25,7 @@ export function pin(p, key) {
     '<button class="pin" data-pin="' +
     k +
     '" title="Auf Schnelltaste legen">' +
-    (used.length ? 'Taste ' + used.join(', ') : 'Belegen') +
+    (used.length ? 'Taste ' + used.map(slotKey).join(', ') : 'Belegen') +
     '</button>'
   )
 }
@@ -153,7 +154,7 @@ export function editor(p, slot = 1, category = 'Zauber', icon = () => '') {
           '<div><strong>' +
           v.title +
           '</strong>' +
-          (used.length ? ' · ' + used.join(', ') : '') +
+          (used.length ? ' · ' + used.map(slotKey).join(', ') : '') +
           '<small>' +
           v.hint +
           (v.reason ? ' · <em>' + v.reason + '</em>' : '') +
@@ -221,7 +222,7 @@ export function refreshBar(bar, p, icon, now) {
       v = shortcut(p, k, now)
     const ranged = weapons[v.mode || gear[k]?.slot]?.group === 'ranged'
     const count = ranged ? p.bag.arrow || 0 : v.count
-    const signature = [k, v.title, v.image, v.reason, v.active, count].join('/')
+    const signature = [slotKey(i), k, v.title, v.image, v.reason, v.active, count].join('/')
     const timer =
       v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
     const wait = remaining(p, timer, now)
@@ -235,7 +236,7 @@ export function refreshBar(bar, p, icon, now) {
     b.innerHTML =
       symbol(v, icon) +
       '<kbd>' +
-      i +
+      slotKey(i) +
       '</kbd>' +
       (count != null ? '<span class="count">' + count + '</span>' : '')
   }

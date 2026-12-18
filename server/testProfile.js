@@ -1,0 +1,37 @@
+import { skills, spells } from '../client/world.js'
+import { attributes, maxima } from '../client/progression.js'
+import { mounts, ridingLimit } from '../client/mounts.js'
+import { reconcile } from '../client/equipment.js'
+
+// Only copy training and the spell book. Rolling back a bag could duplicate traded items.
+const fields = ['skills', 'stats', 'practice', 'training', 'idle', 'awake', 'book']
+export function testProfile(g, p, level) {
+  const originals = (g.db.testProfiles ??= {})
+  originals[p.id] ??= structuredClone(Object.fromEntries(fields.map((k) => [k, p[k]])))
+  p.skills = Object.fromEntries(Object.keys(skills).map((k) => [k, level]))
+  p.stats = Object.fromEntries(Object.keys(attributes).map((k) => [k, level]))
+  p.practice = {}
+  p.training = Object.fromEntries(Object.keys(attributes).map((k) => [k, 0]))
+  p.idle = {}
+  p.awake = 0
+  p.book = Object.keys(spells)
+  Object.assign(p, maxima(p))
+}
+export function normalizeCharacter(p) {
+  for (const [key, limit] of Object.entries(maxima(p))) p[key] = Math.min(p[key], limit)
+  reconcile(p)
+  if (p.mount && (!p.steeds.includes(p.mount) || !mounts[p.mount] || ridingLimit(p, mounts[p.mount])))
+    p.mount = null
+}
+export function endTest(g, p) {
+  const original = g.db.testProfiles?.[p.id]
+  if (!original) return false
+  for (const key of fields) {
+    if (original[key] === undefined) delete p[key]
+    else p[key] = original[key]
+  }
+  delete g.db.testProfiles[p.id]
+  normalizeCharacter(p)
+  g.rankedAt = 0
+  return true
+}

@@ -31,6 +31,7 @@ export function gate(transmit, leave, audio) {
     registration = true,
     online = 0
   function layout(inner, wide = false) {
+    root.dataset.stage = mode
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
@@ -77,8 +78,10 @@ export function gate(transmit, leave, audio) {
     if (!a.chars.length && !a.old.length)
       html +=
         '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
+    html += '<div class="roster-list">'
     for (const c of a.chars)
       html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? '<small>Online</small>' : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
+    html += '</div>'
     if (a.chars.length < a.limit) {
       for (const c of a.old)
         html +=
@@ -114,6 +117,7 @@ export function gate(transmit, leave, audio) {
       check = (v) => (v ? 'checked' : '')
     layout(
       `<div class="topline"><h2>Weltverwaltung</h2>${button('Zurück', 'back')}</div>
+ <button type="button" data-gm-open>Figuren bearbeiten</button>
  ${button('Spawnpunkte bearbeiten', 'spawns')}
  <form id="rules"><div class="options">
  <label><input type="checkbox" name="pvp" ${check(r.pvp)}> PvP</label>

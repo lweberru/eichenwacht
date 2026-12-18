@@ -1,0 +1,213 @@
+#display-mode:not([hidden]) {
+  position: fixed;
+  z-index: 11;
+  top: 14px;
+  right: 22px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  color: #fdf0cd;
+  font-size: 13px;
+  padding: 5px 5px 5px 16px;
+  background: #0b1c22ed;
+  border: 1px solid #d5bc795e;
+  border-radius: 8px;
+}
+#display-mode label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+#display-mode input {
+  accent-color: #e5b866;
+}
+#gate-full {
+  border: 1px solid #cfaa69;
+  border-radius: 5px;
+  padding: 9px 14px;
+  color: #ffe4a0;
+  background: #283831;
+}
+html:is(.game-input, .page-zoom) #display-mode:not([hidden]) {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 510px) {
+  #display-mode:not([hidden]) {
+    top: 5px;
+    right: 5px;
+    padding: 2px;
+  }
+  #display-mode label {
+    display: none;
+  }
+  #gate-full {
+    padding: 5px 9px;
+  }
+}
+@media (min-width: 960px) and (min-height: 540px) {
+  #load:is([data-stage='login'], [data-stage='register'], [data-stage='roster'], [data-stage='create']) {
+    background:
+      linear-gradient(90deg, #03191e9c, #05141826 48%, #03141ccc),
+      linear-gradient(0deg, #020d11c7, transparent 55%),
+      url(art/lichtfurt.png) center 56% / cover;
+    padding: 78px 5vw 36px;
+    justify-content: center;
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .entry {
+    width: min(90vw, 1580px);
+    margin: 0;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr);
+    column-gap: clamp(35px, 8vw, 180px);
+    grid-template-areas: 'brand pane' 'world audio' 'legal audio';
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .brand {
+    grid-area: brand;
+    align-self: end;
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .brand img {
+    height: clamp(100px, 13vh, 182px);
+  }
+  #load:is([data-stage='login'], [data-stage='register']) h1 {
+    font-size: clamp(40px, 4.2vw, 80px);
+    margin: 18px 0 42px;
+    text-shadow: 0 2px 6px #000;
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .pane {
+    grid-area: pane;
+    padding: clamp(30px, 3vw, 58px);
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .world-status {
+    grid-area: world;
+    margin: 0;
+    font-size: 16px;
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .legal {
+    grid-area: legal;
+    margin-top: 8px;
+  }
+  #load:is([data-stage='login'], [data-stage='register']) .sound-strip {
+    grid-area: audio;
+    margin: 20px auto 0;
+  }
+  #load:is([data-stage='login'], [data-stage='register'])
+    :is(label, .tabs button, input:not([type='checkbox']), .primary) {
+    font-size: clamp(15px, 1vw, 18px);
+  }
+  #load:is([data-stage='roster'], [data-stage='create']) .entry {
+    width: min(90vw, 1280px);
+    margin: 0;
+  }
+  #load:is([data-stage='roster'], [data-stage='create']) .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin: 0 auto 22px;
+  }
+  #load:is([data-stage='roster'], [data-stage='create']) h1 {
+    margin: 0;
+    font-size: clamp(30px, 3vw, 54px);
+  }
+  #load:is([data-stage='roster'], [data-stage='create']) .brand img {
+    height: 56px;
+  }
+  #load[data-stage='roster'] .roster-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(385px, 1fr));
+    gap: 14px;
+  }
+  #load[data-stage='roster'] .character {
+    padding: 18px;
+    gap: 14px;
+    border: 1px solid #ae935c88;
+    border-radius: 7px;
+    background: linear-gradient(125deg, #294241, #102527 75%);
+  }
+  #load[data-stage='roster'] .character .art {
+    width: clamp(64px, 5vw, 94px);
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+  }
+  #load[data-stage='roster'] .character strong {
+    font: 18px Title;
+    overflow-wrap: anywhere;
+  }
+  #load[data-stage='roster'] .character small {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  #load[data-stage='roster'] .character button {
+    font-size: 15px;
+    margin: 0;
+    min-height: 46px;
+  }
+  #load[data-stage='roster'] button[data-do='new'] {
+    width: auto;
+    margin-right: 10px;
+    padding-inline: 30px;
+  }
+  #load[data-stage='create'] .entry {
+    max-width: 890px;
+  }
+  #load[data-stage='create'] .atelier {
+    grid-template-columns: 38% 1fr;
+    gap: 22px;
+  }
+  #load[data-stage='create'] .mannequin canvas {
+    max-height: min(36vh, 340px);
+  }
+  #load[data-stage='create'] .cuts select {
+    font-size: 16px;
+    padding: 9px 12px;
+  }
+  #load[data-stage='create'] .cuts label {
+    font-size: 16px;
+  }
+}
+@media (min-width: 1700px) {
+  #load[data-stage='roster'] .entry {
+    width: min(92vw, 1820px);
+  }
+  #load[data-stage='roster'] .roster-list {
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+  }
+}
+#panel .story-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#panel header,
+#radar {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#panel header:active,
+#radar:active {
+  cursor: grabbing;
+}
+#panel:is(.quests, .chronicle) main {
+  max-height: min(calc(90vh - 64px), calc(var(--reading-height, 100vh) - 64px));
+}
+#panel header h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#strikepad button kbd {
+  z-index: 1;
+}
+#strikepad button:first-child kbd {
+  left: 50%;
+  transform: translateX(-50%);
+  top: -5px;
+}
+#strikepad button[data-op='leap'] kbd {
+  left: -8px;
+  top: -8px;
+}

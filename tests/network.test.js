@@ -166,6 +166,12 @@ test(
     await b.request({ op: 'import', id: old.id }, deny)
     await b.request({ op: 'select', id: old.id }, deny)
     await b.request({ op: 'admin', action: 'list' }, deny)
+    const gm = (m) => m.gm
+    assert.ok((await b.request({ op: 'gm', text: '/admin', target: old.id }, gm)).gm.error)
+    assert.ok(
+      (await a.request({ op: 'gm', text: '/skill Magie 81', target: second.chars[1].id }, gm)).gm
+        .message,
+    )
     const mine = await b.request({ op: 'create', name: 'Nordwind' }, roster)
     const stats = await a.request(
       { op: 'admin', action: 'rules', weather: 'rain', pvp: false, harvest: 2, registration: true },
@@ -224,9 +230,18 @@ test(
     const deleted = await b.request({ ...modify, action: 'removeSpawn', version: 2 }, result)
     assert.equal(deleted.spawnState.length, base.spawnState.length)
     const persist = await b.request(point, result)
+    await b.request({ op: 'select', id: mine.chars[0].id }, state)
+    assert.ok((await b.request({ op: 'chat', text: '/test 100' }, gm)).gm.message)
+    assert.equal((await b.wait((m) => m.testing)).me.skills.magic, 100)
     await manage(a, 'demote', target.id)
     await b.wait((m) => m.role === false)
     await b.request(point, deny)
+    assert.ok((await b.request({ op: 'guildChat', text: ' /wert Gold 9999' }, gm)).gm.error)
+    const regular = await b.wait((m) => m.state)
+    assert.equal(regular.testing, undefined)
+    assert.equal(regular.me.bag.gold, 10)
+    assert.ok(!regular.me.skills.magic)
+    await b.request({ op: 'roster' }, roster)
     await manage(a, 'promote', target.id)
     await a.request({ op: 'admin', action: 'backup' }, (m) => m.adminOK)
     assert.ok(existsSync(file + '.backup'))
@@ -235,6 +250,12 @@ test(
     await b.request({ op: 'select', id: mine.chars[0].id }, state)
     const both = await a.wait((m) => m.state && m.online === 2)
     assert.equal(both.me.bag.gold, 777)
+    const adminLog = await a.request({ op: 'chat', text: '/für Nordwind /skill Holzfällen 39' }, gm)
+    assert.ok(adminLog.gm.message)
+    assert.equal((await b.wait((m) => m.state && m.me.skills.wood === 39)).me.skills.wood, 39)
+    assert.ok((await a.request({ op: 'guildChat', text: '/wert Mana 80' }, gm)).gm.message)
+    assert.ok((await a.request({ op: 'chat', text: ' /falsch' }, gm)).gm.error)
+    assert.ok(!b.events.some((m) => m.gm || m.chat || m.guildChat))
     await a.request({ op: 'team', action: 'create' }, (m) => m.party?.members.length === 1)
     a.sent({ op: 'team', action: 'invite', id: mine.chars[0].id })
     const invite = await b.wait((m) => m.party?.invite)
@@ -251,6 +272,7 @@ test(
     await a.request({ op: 'roster' }, roster)
     const picked = await a.request({ op: 'select', id: second.chars[1].id }, state)
     assert.equal(picked.me.color, 2)
+    assert.equal(picked.me.skills.magic, 81)
     assert.ok(!includes(Buffer.from(picked.survey.mask, 'base64')))
     assert.equal(picked.me.bag.gold, 10)
     await a.request({ op: 'logout' }, (m) => m.logout)

@@ -1,3 +1,4 @@
+import { endTest } from './testProfile.js'
 import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { maxima, loseRanks } from '../client/progression.js'
@@ -15,6 +16,7 @@ export function deathLosses(p) {
 
 export function fall(game, p, killer) {
   if (p.death) return
+  endTest(game, p)
   delete p.exposed
   delete p.fire
   const by = killer?.name || label[killer?.type] || 'die Wildnis'

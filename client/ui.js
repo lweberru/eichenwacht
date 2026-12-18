@@ -1,3 +1,5 @@
+import { gameWindows } from './windows.js'
+import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
 import { updateDepartures } from './routeMap.js'
@@ -265,6 +267,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   })
   const panel = $('#panel'),
     main = $('main')
+  const windows = gameWindows(panel, $('#radar'), $('#camera-tools'))
   const chooser = $('#slot-picker')
   let slot = 1,
     category = 'Zauber'
@@ -470,6 +473,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('h2').textContent = shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     render()
+    windows.show(page)
   }
   $('#close').onclick = () => open('')
   document.addEventListener('click', (e) => {
@@ -537,6 +541,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return send(guildRequest(b, main, guildBook, state.me))
     }
     if (!op) return
+    if (op === 'resetWindows') return windows.reset()
+    if (op === 'layoutKeys') {
+      useClassic(!classic)
+      signature = ''
+      return render()
+    }
     if (op === 'enableNarration') {
       sound.mute(false)
       speech.enableNPC()
@@ -1150,13 +1160,24 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
         '</div>' +
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
+        '<button data-gm-open>Figuren bearbeiten · /admin</button>' +
         reputation(p) +
         restPanel(state, button) +
         '<div class="options">' +
         button('Figur wechseln', 'roster') +
         ' ' +
         button('Abmelden', 'logout') +
-        '</div><h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Lautstärke</h3>' +
+        '</div><h3>PC-Tastatur</h3><p>Leertaste greift an. ' +
+        (classic
+          ? 'Komma, Punkt und Minus lösen Spezialangriffe aus. # springt. Umschalt sprintet. 1–8 nutzen die Aktionsleiste.'
+          : '1, 2 und 3 sind Spezialangriffe. Tippe Umschalt kurz zum Springen oder halte die Taste zum Sprinten. Alt + 1 bis 3 und 4 bis 8 nutzen die Aktionsleiste.') +
+        '</p>' +
+        button(
+          classic ? 'Auf 1, 2, 3 und Shift wechseln' : 'Klassische Belegung verwenden',
+          'layoutKeys',
+        ) +
+        button('Fenster und Minimap zurücksetzen', 'resetWindows') +
+        '<h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Lautstärke</h3>' +
         Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
           .map(
             ([k, title]) =>
@@ -1205,7 +1226,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           ['Mausrad', 'Kamera zoomen'],
           ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
           ['E', 'Interagieren oder plündern'],
-          ['1 – 8 / 0', 'Aktionen / Schnelltasten belegen'],
+          ['Leertaste', 'Standardangriff'],
+          [classic ? ', . −' : '1 / 2 / 3', 'Spezialangriffe ab Waffenrang 0, 10 und 25'],
+          [classic ? '# / Bild ↑' : 'Shift kurz / #', 'Springen'],
+          ['Alt + Enter', 'Vollbild wechseln'],
+          [classic ? '1 – 8 / 0' : 'Alt + 1–3, 4–8 / 0', 'Aktionen / Schnelltasten belegen'],
           ['B', 'Zauberstab anlegen, Zauberbuch und Unterricht'],
           ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
           ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],

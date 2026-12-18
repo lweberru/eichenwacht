@@ -66,6 +66,12 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 
 ## Steuerung
 
+**Fenster und Vollbild.** Klicke schon bei der Anmeldung auf **Vollbild** oder nutze **Alt + Enter** (Mac **⌥ + Return**). Wenn du **Beim Spielen im Vollbild starten** aktivierst, wechselt der Klick auf **Spielen** ins Vollbild. Das gilt auch für eine installierte Desktop-App. Der Browser muss diesen Wechsel erlauben. Auf dem Mac kannst du auch den grünen Knopf des App-Fensters benutzen.
+
+**Auftragsbuch und Minimap.** Drücke **J**. Das Buch öffnet neben der runden Karte, bei wenig Platz darüber oder darunter. Ziehe Fenster an der Titelleiste und die Minimap direkt am Kartenbild. Ein kurzer Klick auf die Minimap öffnet die Weltkarte. Die Positionen werden pro Fenster auf dem Gerät gespeichert. Doppelklick auf den Titel setzt dieses Fenster zurück. **O → Fenster und Minimap zurücksetzen** stellt alle Ausgangspositionen wieder her.
+
+![Auftragsbuch und Minimap in der Ultrawide-Testwelt](docs/Auftragsbuch-Ultrawide.jpg)
+
 Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschalt ⇧** gedrückt. Das erhöht die Geschwindigkeit zu Fuß um 56 %, im Sattel um 32 %, bis die Ausdauer knapp wird. Zu Fuß kostet der Sprint 7 Ausdauer je Sekunde, im Sattel je nach Reitkunst 6 bis 3. Mit 100 Ausdauer sprintest du auf ebenem Boden rund 14 Sekunden am Stück zu Fuß. Im Wasser zählt die Fertigkeit Schwimmen.
 
 | Eingabe | Aktion |
@@ -73,7 +79,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | WASD | Laufen, mit Umschalt sprinten, bergauf automatisch klettern |
 | ← und → | Kamera nach links und rechts drehen. Halte gleichzeitig W, um eine Kurve zu laufen. |
 | ↑ und ↓ | Blick heben und senken, auch in der Ich-Perspektive |
-| # oder Bild ↑ | Zu Fuß springen, auch in Bewegung. Kostet 7 Ausdauer und ist nach einer Sekunde wieder bereit. |
+| Shift kurz antippen, # oder Bild ↑ | Zu Fuß springen, auch in Bewegung. Kostet 7 Ausdauer und ist nach einer Sekunde wieder bereit. |
 | Linksklick auf den Boden | Zum gewählten Punkt laufen |
 | Linke Maustaste auf dem Boden gedrückt halten | Dem Mauszeiger folgen, beim Loslassen anhalten |
 | Linksklick auf ein Objekt oder Monster | Bei Bedarf herangehen und interagieren oder angreifen |
@@ -86,10 +92,11 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
 | B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser, Eis oder für die sechs anhaltenden Zauber einen Bodenpunkt antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
-| 1 oder Leertaste | Mit der gewählten Waffe angreifen |
-| Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
-| 2, 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
+| Leertaste | Mit der gewählten Waffe angreifen |
+| 1, 2, 3 oder Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
+| Alt + 2, Alt + 3, F, Q, R, G, Z | Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
 | X, Y, N, U, P | Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
+| Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
 | L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
 | 4, 5, 6 | Baum fällen, Erz abbauen, an einem Gewässer angeln |
@@ -98,7 +105,9 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Aktiven Chat öffnen oder senden, Fenster schließen oder Ziel lösen |
-| Spieler anklicken, dann 1, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+| Spieler anklicken, dann Leertaste, Angriffszauber oder T | Bei aktivem PvP außerhalb von Schutzzonen angreifen oder Gold stehlen |
+
+Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du beim Loslassen. Halten aktiviert den Sprint. Umschalt zusammen mit einem Mausklick oder einem Befehl löst keinen zusätzlichen Sprung aus. Mit **#** kannst du auch während des Sprints abspringen. Im Belegungsfenster **0** wählst du die Positionen weiterhin direkt mit **1–8**. Wenn du die bisherige Belegung bevorzugst, wähle **O → PC-Tastatur → Klassische Belegung verwenden**. Diese Einstellung gilt pro Gerät.
 
 ## Auf dem Tablet spielen
 
@@ -125,7 +134,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
-Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
+Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten wirkt **Umschalt + Alt + 2** mit angelegtem Zauberstab und Standardbelegung eine Feuerkugel. Für ein Geländeziel beim Laufen wählst du **B → Gelände**.
 
 **Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 
@@ -262,7 +271,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 ## Teams und Heilung
 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
-2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** (anfangs **Alt + 3**). Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
@@ -348,7 +357,7 @@ Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten
 
 ## Spezialangriffe und Weltbosse
 
-Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **Komma**, **Punkt** und **Minus** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.
+Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder rechts unten zeigen die Manöver deiner Waffe. Mit **1**, **2** und **3** löst du sie ab Rang 0, 10 und 25 aus. Ein grüner Rand kennzeichnet Flächenangriffe. Über **I → Angriffe** siehst du Wirkung, Reichweite, Kosten und Pausen. Auch nach einem Waffenwechsel läuft die Pause des jeweiligen Platzes weiter. In der [Tabelle der Manöver](HANDBUCH.md#spezialangriffe) findest du alle 24 Angriffe.
 
 | Stil | Standard | Spezialangriffe |
 | --- | --- | --- |
@@ -507,7 +516,7 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick 
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Fernkampf → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
+3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
 4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
 
 ## Flüsse und Seen durchschwimmen
@@ -665,6 +674,20 @@ Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Wel
 ### Einen weiteren Admin ernennen
 
 Öffne als **Erster Admin** die **Figurenwahl → Welt verwalten → Konten**. Wähle neben dem Anmeldenamen **Zum Admin ernennen** und bestätige. Das gilt sofort für alle Figuren des Kontos, auch wenn die Person gerade abgemeldet ist. Falls das Konto gesperrt ist, gib es vorher frei. An derselben Stelle kannst du **Rolle entziehen** wählen.
+
+### Figuren bearbeiten und teleportieren
+
+Als Admin öffnest du **Figurenwahl → Welt verwalten → Figuren bearbeiten**, im Spiel **Admin** am Chat oder **O → Figuren bearbeiten**. Wähle die Figur oben aus. Der Editor zeigt auch abgemeldete Figuren. Unter **Fertigkeiten**, **Zauber**, **Gepäck**, **Aussehen** und **Tiere** findest du die einzelnen Werte und Aktionen. **Aktualisieren** liest den aktuellen Stand. Die Spielwelt läuft weiter. Bei Tod, Haft und auf Reisen ist die Bearbeitung gesperrt.
+
+![Figurenverwaltung mit Testprofil in der Testwelt](docs/Figurenverwaltung.jpg)
+
+**Vorübergehend testen.** Wähle im Spiel bei deiner eigenen Figur **Rang 100 testen** oder gib `/test 100` ein. Möglich sind Ränge von 25 bis 100. Alle Grundwerte und Fertigkeiten erhalten diesen Rang, alle Sprüche werden gelernt und die drei Balken aufgefüllt. Die Rangliste verwendet weiter die ursprünglichen Fertigkeiten und Sprüche. Mit `/test aus`, bei Abmeldung, Verbindungsabbruch, Serverneustart, Rollenentzug oder Tod kehren die ursprünglichen Grundwerte, Übungsstände und Sprüche zurück. Übung und neu gelernte Zauber aus dem Test werden verworfen. Todesfolgen gelten für die ursprüngliche Figur.
+
+**Die Welt bleibt aktiv.** Inventar, Handel, Karma, Quests und andere Auswirkungen im Spiel bleiben bestehen. `/paket` ergänzt dauerhaft drei legendäre Waffen, Rüstung, Schild, Pfeile, Verbände und Zutaten. Mit `/ausrüsten Erstes Licht` wählst du den Stab, sofern du den nötigen Magierang hast. Nutze zum Ausprobieren am besten eine eigene Testfigur.
+
+**Befehle im Chat.** Drücke **Enter**, tippe den Befehl und sende mit **Enter**. In Welt- und Gildenchat bleiben Eingaben mit führendem Schrägstrich privat, auch bei Tippfehlern. `/hilfe` zeigt die [Befehlsliste](HANDBUCH.md#adminbefehle). Ohne Ziel bearbeitest du die eigene aktive Figur. Mit `/für Ada von See /skill Magie 80` setzt du gezielt den Magierang von Ada von See, auch offline. Rangänderungen beginnen jeweils bei null Teilfortschritt. Reguläre Änderungen speichert der Server sofort und führt die letzten 100 Verwaltungseingriffe im internen Protokoll. Onlinefiguren erhalten bei Eingriffen an ihrer Figur einen Hinweis.
+
+**Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte.
 
 ### Weltereignisse verwalten
 

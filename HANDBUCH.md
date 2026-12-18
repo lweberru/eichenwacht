@@ -6,6 +6,8 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 Am Wappen mit der goldenen Eiche erkennst du Eichenwacht im Browser und auf dem Home-Bildschirm. Ab Version 0.26.0 lädt das Spiel bei einem Versionswechsel die Seite selbst neu. Nach einem geplanten Update kann der aktive Tab die gleiche Figur innerhalb von 90 Sekunden einmalig wieder anmelden. Andernfalls erscheint die Anmeldung.
 
+Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsbuch neben der Minimap. Ziehe an der Titelleiste oder direkt an der Minimap. **O** setzt die Positionen auf Wunsch zurück.
+
 ## Grundwerte und Fortschritt
 
 Unter **K** siehst du alle 46 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
@@ -150,38 +152,38 @@ Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen d
 
 Auf dem Bildschirm liegt der große Standardangriff unten rechts. Im Viertelkreis um diese Taste findest du links den Sprung und im Uhrzeigersinn die drei Spezialangriffe. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.
 
-Mit **Sprung** links neben dem Angriff oder **# / Bild ↑** springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
+Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 
-Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
+Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
 
 ## Spezialangriffe
 
 | Waffe | Taste | Angriff | Rang | Schaden | Einsatz | Dauer | Pause | Effekt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schwertkampf | , | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Wuchtiger Einzeltreffer · 2,8 m · Einzelziel |
-| Schwertkampf | . | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz · 3,6 m · 120° · bis 3 Ziele |
-| Schwertkampf | - | Wirbel | 25 | 275 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
-| Axtkampf | , | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
-| Axtkampf | . | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
-| Axtkampf | - | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | 50 % mehr Schaden unter 35 % Leben · 2,9 m · Einzelziel |
-| Keulenkampf | , | Brecher | 0 | 260 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
-| Keulenkampf | . | Knieschlag | 10 | 230 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
-| Keulenkampf | - | Erdbeben | 25 | 205 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
-| Fechten | , | Ausfall | 0 | 295 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
-| Fechten | . | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
-| Fechten | - | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | 50 % mehr Schaden unter 35 % Leben · 3,5 m · Einzelziel |
-| Bogenschießen | , | Adlerauge | 0 | 395 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 33 m · Einzelziel |
-| Bogenschießen | . | Fesselpfeil | 10 | 215 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 24 m · Einzelziel |
-| Bogenschießen | - | Salve | 25 | 205 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 23 m · 72° · bis 5 Ziele |
-| Armbrustschießen | , | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
-| Armbrustschießen | . | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
-| Armbrustschießen | - | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
-| Magie | , | Sternlanze | 0 | 355 % | 11 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
-| Magie | . | Eisblüte | 10 | 235 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 21 m · Radius 4.8 m · bis 6 Ziele |
-| Magie | - | Supernova | 25 | 270 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 6,5 m · Rundum · bis 8 Ziele |
-| Ringen | , | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
-| Ringen | . | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
-| Ringen | - | Donnerfaust | 25 | 270 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
+| Schwertkampf | 1 | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Wuchtiger Einzeltreffer · 2,8 m · Einzelziel |
+| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz · 3,6 m · 120° · bis 3 Ziele |
+| Schwertkampf | 3 | Wirbel | 25 | 275 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
+| Axtkampf | 1 | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
+| Axtkampf | 2 | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
+| Axtkampf | 3 | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | 50 % mehr Schaden unter 35 % Leben · 2,9 m · Einzelziel |
+| Keulenkampf | 1 | Brecher | 0 | 260 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
+| Keulenkampf | 2 | Knieschlag | 10 | 230 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
+| Keulenkampf | 3 | Erdbeben | 25 | 205 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
+| Fechten | 1 | Ausfall | 0 | 295 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
+| Fechten | 2 | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
+| Fechten | 3 | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | 50 % mehr Schaden unter 35 % Leben · 3,5 m · Einzelziel |
+| Bogenschießen | 1 | Adlerauge | 0 | 395 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 33 m · Einzelziel |
+| Bogenschießen | 2 | Fesselpfeil | 10 | 215 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 24 m · Einzelziel |
+| Bogenschießen | 3 | Salve | 25 | 205 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 23 m · 72° · bis 5 Ziele |
+| Armbrustschießen | 1 | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
+| Armbrustschießen | 2 | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
+| Armbrustschießen | 3 | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
+| Magie | 1 | Sternlanze | 0 | 355 % | 11 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
+| Magie | 2 | Eisblüte | 10 | 235 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 21 m · Radius 4.8 m · bis 6 Ziele |
+| Magie | 3 | Supernova | 25 | 270 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 6,5 m · Rundum · bis 8 Ziele |
+| Ringen | 1 | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
+| Ringen | 2 | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
+| Ringen | 3 | Donnerfaust | 25 | 270 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
 
 Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.
 
@@ -191,8 +193,8 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
-| 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
+| Alt + 2 | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
+| Alt + 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
 | – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
@@ -727,3 +729,30 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 212 | 19 | Magisch im Nahkampf | – | – |
 
 Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
+
+## Adminbefehle
+
+| Befehl | Wirkung |
+| --- | --- |
+| `/test 100` | Eigene Werte, Fertigkeiten und Sprüche vorübergehend maximieren |
+| `/test aus` | Ursprüngliche Werte und Zauber wiederherstellen |
+| `/skill Magie 80` | Eine Fertigkeit setzen. „alle“ setzt alle 46. |
+| `/wert Stärke 90` | Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen |
+| `/zauber Feuerwand an` | Einen Spruch oder „alle“ lernen bzw. mit „aus“ vergessen |
+| `/heilen` | Leben, Mana und Ausdauer auffüllen |
+| `/item Glutharz 20` | Bestand auf eine Menge setzen. Null entfernt den Gegenstand. |
+| `/paket` | Legendäre Ausrüstung, Pfeile, Verbände und Zutaten dauerhaft ergänzen |
+| `/ausrüsten Erstes Licht` | Eine vorhandene Waffe oder Rüstung anlegen |
+| `/reparieren` | Alle Waffen reparieren |
+| `/reittier Frostschimmel an` | Reittier hinzufügen oder mit „aus“ entfernen |
+| `/tier Waldwolf 2` | Anzahl der Begleiter einer Art setzen |
+| `/look Volk Waldelf` | Aussehen ändern, etwa /look Kleidung Seidenrobe |
+| `/name Arin` | Figur umbenennen |
+| `/tp Dornhafen` | Zu einem Ort, einer Sehenswürdigkeit oder einem NPC |
+| `/tp @Ada` | Zu einer aktiven Figur, auch mit Leerzeichen im Namen |
+| `/tp 245 81` | Zu freien Koordinaten auf der Oberfläche |
+| `/admin` | Figuren bearbeiten. Mit /admin Ada direkt auswählen. |
+| `/für Ada /skill Magie 80` | Gezielt eine andere Figur ändern, auch offline |
+| `/hilfe` | Diese Befehle anzeigen |
+
+**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Testprofile setzen nach dem Versuch nur Grundwerte, Fertigkeiten und Sprüche zurück. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)

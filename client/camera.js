@@ -216,7 +216,22 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   $('#compass').onclick = reset
   const full = $('#fullscreen')
   const restore = $('#return-full')
-  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  // A desktop PWA can be a narrow, resizable window even in standalone mode.
+  const standalone =
+    navigator.standalone ||
+    (matchMedia('(display-mode: standalone)').matches && !matchMedia('(any-pointer: fine)').matches)
+  const lobby = $('#gate-full')
+  const remember = $('#start-full')
+  const preference = 'eichenwacht.startFull'
+  try {
+    remember.checked = localStorage.getItem(preference) === 'yes'
+  } catch {}
+  remember.onchange = () => {
+    try {
+      localStorage.setItem(preference, remember.checked ? 'yes' : 'no')
+    } catch {}
+  }
+  $('#display-mode').hidden = !!standalone || !matchMedia('(any-pointer: fine)').matches
   let wasFull = false,
     leaving = false
   const active = () => document.fullscreenElement || document.webkitFullscreenElement
@@ -237,14 +252,23 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     full.setAttribute('aria-pressed', String(now))
     full.title = active() ? 'Vollbild verlassen' : 'Vollbild'
     full.setAttribute('aria-label', full.title)
+    lobby.textContent = full.title
+    lobby.setAttribute('aria-pressed', String(now))
+    if ($('#wide')) $('#wide').textContent = full.title
     window.dispatchEvent(new Event('resize'))
+  }
+  function explain(text) {
+    const output = $('#account-error')
+    if (output && !document.documentElement.classList.contains('game-input')) output.textContent = text
+    else notice(text, 'bad')
   }
   async function toggle() {
     if (standalone && !active())
       return notice('App-Ansicht aktiv · Du spielst bereits ohne Browserleiste.')
     const root = document.documentElement
     const enter = root.requestFullscreen || root.webkitRequestFullscreen
-    if (!enter) return notice('Vollbild ist hier nur über das Browsermenü oder als Web-App verfügbar.')
+    if (!enter)
+      return explain('Vollbild über den grünen Fensterknopf am Mac oder das Browsermenü einschalten.')
     try {
       leaving = !!active()
       if (leaving) await (document.exitFullscreen || document.webkitExitFullscreen).call(document)
@@ -252,7 +276,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
       update()
     } catch {
       leaving = false
-      notice('Der Browser hat Vollbild abgelehnt. Nutze das Browsermenü.', 'bad')
+      explain('Vollbild über den grünen Fensterknopf am Mac oder das Browsermenü einschalten.')
     }
   }
   restore.onclick = () => {
@@ -261,7 +285,27 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
   $('#dismiss-full').onclick = () => {
     restore.hidden = true
   }
-  full.onclick = toggle
+  full.onclick = lobby.onclick = toggle
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey && e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.repeat && !standalone) {
+      e.preventDefault()
+      toggle()
+    }
+  })
+  // Enter during the user's click, before the server replies and activation expires.
+  $('#load').addEventListener(
+    'click',
+    (e) => {
+      if (
+        !$('#display-mode').hidden &&
+        remember.checked &&
+        !active() &&
+        e.target.closest('button[data-do="select"]:enabled')
+      )
+        toggle()
+    },
+    true,
+  )
   for (const name of ['fullscreenchange', 'webkitfullscreenchange'])
     document.addEventListener(name, update)
   if (standalone) {
@@ -281,6 +325,7 @@ export function cameraControls(apply, notice, facing, resetZoom = () => {}) {
     $('#tilt').oninput = (e) => set(angle, +e.target.value)
     $('#lens').onclick = toggleEyes
     $('#north').onclick = reset
+    $('#wide').textContent = full.title
     $('#wide').hidden = !!standalone
     $('#wide').onclick = toggle
     set(angle, tilt)

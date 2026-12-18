@@ -1,3 +1,4 @@
+import { endTest } from './testProfile.js'
 import { airTime, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
@@ -144,6 +145,7 @@ export class Game {
       p.book ??= ['fire', 'heal', 'ice', 'ward', 'bolt', 'spring', 'recall']
       initialize(p)
       migrateTraining(p)
+      endTest(this, p)
     }
     if (!this.db.housingVersion) {
       this.db.homes = []
@@ -250,6 +252,7 @@ export class Game {
   leave(s, rest = false) {
     const { p } = s
     if (this.online.get(p.id) !== s) return
+    endTest(this, p)
     release(s)
     if (!p.death) explore(this, s)
     if (!rest && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) {
@@ -1503,6 +1506,7 @@ export class Game {
       }
     return {
       state: true,
+      testing: this.db.testProfiles?.[p.id] ? true : undefined,
       animal: offer(this, s),
       saddle: s.saddle,
       combat: combatTime(p, this.now),

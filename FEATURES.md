@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.26.2 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.27.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -14,7 +14,7 @@
 | Bewegung der Figuren | Zwischenbilder für Position und Blickrichtung von Mitspielern, NPCs und Kreaturen. Sofortige eigene Steuerung. Gleitender Wechsel zwischen Stand, Gang und Sprint. Bewegliche Fußgelenke, Knie, Hüfte, Schultern und Ellbogen sowie abgestimmte Schritte der Zwei- und Vierbeiner. | [Drehbare Vorschau mit Zeitlupe](https://eisenwacht.klue.de/angriffe.html?bewegung) |
 | Spielupdates | Versionsprüfung bei Verbindungsaufbau, Rückkehr und minütlich im Vordergrund. Automatisches Neuladen bei geändertem Stand. Einmalige Rückkehr zur aktiven Figur im selben Tab bis zu 90 Sekunden nach geplantem Serverstopp. | Browser und Web-App ab 0.26.0 |
 | Wappen | Goldene Eiche auf einem Schild. Eigene Bildgrößen für Browser, iPad und Web-App einschließlich einer Variante für runde App-Symbole. | Anmeldung, Browser-Tab und Home-Bildschirm |
-| Berge und Bewegung | Begehbare Gebirgszüge und Hügel, Höhenanzeige, Felsflächen, Steigungen, Sichtlinien und automatische Kletterbewegung. Zu Fuß je drei Höhenmeter eine Übung. Sprung für sieben Ausdauer, eine Sekunde Abklingzeit. Ebener Baugrund wird geprüft. | Sprung links vom Angriff, # oder Bild ↑ |
+| Berge und Bewegung | Begehbare Gebirgszüge und Hügel, Höhenanzeige, Felsflächen, Steigungen, Sichtlinien und automatische Kletterbewegung. Zu Fuß je drei Höhenmeter eine Übung. Sprung für sieben Ausdauer, eine Sekunde Abklingzeit. Ebener Baugrund wird geprüft. | Sprung links vom Angriff, Shift kurz, # oder Bild ↑ |
 | Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
 | Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
@@ -22,7 +22,8 @@
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |
 | Spielhinweise | Ort, Questziel, Ankündigung oder Bossanzeige und kurze Meldungen stehen untereinander. Die Karte des Weltereignisses bleibt links. Lange Ziele brechen um. Auf kleinen Bildschirmen erscheinen ein bis zwei aktuelle Meldungen. | Oben, Chat |
-| Tastatur | WASD zum Laufen, Umschalt zum Sprinten. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
+| PC und Web-App | Breite Anmeldung und Figurenwahl, Vollbild schon beim Anmelden und optional beim Klick auf Spielen. Titelleisten und Minimap lassen sich ziehen. Positionen werden je Gerät gespeichert und bei Größenwechsel angepasst. Das Buch öffnet neben der Minimap, in schmalen Fenstern auch darunter. | Alt + Enter, J, O |
+| Tastatur | WASD zum Laufen, Shift kurz zum Springen und halten zum Sprinten. 1–3 für Spezialangriffe, Alt + 1–3 und 4–8 für die Aktionsleiste. Klassische Belegung wählbar. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen, langes Drücken, Zielwechsel und Stopp. Eine Achse je Wischbewegung, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | Alle zwölf Tastaturfenster, Weltchat, Gildenchat für Mitglieder und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen neben Ziel und Stopp |
 | Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
@@ -52,6 +53,8 @@
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
 | Feuer und Eis | Fünf Sofortzauber sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
+| Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 46 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 22 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Temporäres Testprofil nur für die eigene aktive Figur. | Welt verwalten, Admin am Chat, /admin, /hilfe |
+| Adminreisen | Eigene Figur zum freien Platz am Ort, NPC, Dungeoneingang, zu Koordinaten oder einer aktiven Figur bringen. Private Häuser erfordern Zutritt. | Teleport, /tp |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
 | Oberfläche | 1.080 × 1.080 m, sieben geschützte Orte vom Dorf bis zur Königsstadt, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
@@ -80,7 +83,7 @@
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
-| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Größere Haupttaste, Sprung und drei Spezialtasten in gleichen Abständen auf einem Viertelkreis um die Haupttaste. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
+| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Größere Haupttaste, Sprung und drei Spezialtasten in gleichen Abständen auf einem Viertelkreis um die Haupttaste. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
 | Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
@@ -111,6 +114,7 @@
 | iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
 | Anmeldung | Neue Anmeldung nach gewöhnlichem Verbindungsabbruch, Serverabsturz, abgelaufener Übergabe oder ohne Sitzungsspeicher. Bereits offene ältere Clients einmal von Hand neu laden. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
+| Figurentests | Die Welt läuft normal weiter. Rückgängig werden nur Grundwerte, Übungsstände und Zauber. Ausrüstungspakete, verbrauchte Güter, Quests und Konsequenzen im Spiel bleiben bestehen. Kein Editor für einzelne Queststände, Kontogeheimnisse oder fremde Hausrechte. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Pro Punkt gibt es eine begehbare Bodenhöhe. Überhänge, Sturzschaden und freies Fliegen fehlen. Gebäude und Bäume bleiben Hindernisse. Das kleine Fischerboot am Steg bleibt dort. Der Küstensegler fährt nach Fahrplan. |
 | Schnelltasten | Auswahl vor dem Erwerb ist möglich. Für die Benutzung gelten alle normalen Voraussetzungen. Rohstoffe zeigen ihre Verwendung an. Passive Fertigkeiten haben keine ausführbare Aktion. |
@@ -184,6 +188,9 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.27.0** hat 275 automatisierte Tests bestanden. Zwei Konten prüfen den Zugriff auf fremde Figuren, die Trennung von Befehlen und öffentlichen Nachrichten sowie den Entzug der Rolle im laufenden Spiel. Weitere Tests decken die Rückkehr aus dem Testprofil bei Tod, Abmeldung und Neustart ab. Die benannten Teleportziele wurden auf freie Landepunkte geprüft.
+- In einer eigenen Testwelt wurden mit Chromium und WebKit Anmeldung, Figurenauswahl, Adminfenster, Zauber, Ausrüstung, Teleport, Testprofil, Sprint, Sprung, beide Tastenbelegungen und das Verschieben von Auftragsbuch und Minimap geprüft. In Chromium wurde der Desktop-App-Modus simuliert und der Wechsel ins Vollbild beim Spielen geprüft. Die Fenstergrößen umfassten 1200 × 1268, 3440 × 1352 und 390 × 844. Die Prüfung erfolgte ohne physischen Mac.
 
 - **0.26.2** hat 266 automatisierte Tests bestanden. In Chromium und WebKit wurden Drehen und Neigen im Stand, der Wechsel in die Ich-Perspektive, Kurven mit W und →, das Anhalten beim Fensterwechsel und die Cursorbewegung im Chat geprüft. Die Kamerasteuerung wurde bei 30, 60 und 120 Bildern pro Sekunde sowie mit kurzen und gegenläufigen Tastendrücken getestet.
 
@@ -276,6 +283,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.27.0** vom 18. Dezember 2026 ergänzt Figurenverwaltung, private Befehle, Testprofile und Teleport, PC-Vollbild beim Start, verschiebbare Fenster und Minimap sowie die neue Kampfbelegung.
 
 - **0.26.2** vom 18. Dezember 2026 legt die Kamerasteuerung auf die Pfeiltasten. Die Bewegung mit WASD folgt der Blickrichtung.
 

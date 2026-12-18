@@ -1,3 +1,4 @@
+import { help as adminHelp } from '../client/gmData.js'
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
@@ -62,6 +63,8 @@ out.push(
   '## Spielstart und Updates',
   '',
   'Am Wappen mit der goldenen Eiche erkennst du Eichenwacht im Browser und auf dem Home-Bildschirm. Ab Version 0.26.0 lädt das Spiel bei einem Versionswechsel die Seite selbst neu. Nach einem geplanten Update kann der aktive Tab die gleiche Figur innerhalb von 90 Sekunden einmalig wieder anmelden. Andernfalls erscheint die Anmeldung.',
+  '',
+  'Am PC schaltest du mit **Alt + Enter** ins Vollbild. **J** öffnet das Auftragsbuch neben der Minimap. Ziehe an der Titelleiste oder direkt an der Minimap. **O** setzt die Positionen auf Wunsch zurück.',
   '',
   '## Grundwerte und Fortschritt',
   '',
@@ -146,9 +149,9 @@ out.push(
   '',
   'Auf dem Bildschirm liegt der große Standardangriff unten rechts. Im Viertelkreis um diese Taste findest du links den Sprung und im Uhrzeigersinn die drei Spezialangriffe. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.',
   '',
-  'Mit **Sprung** links neben dem Angriff oder **# / Bild ↑** springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',
+  'Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',
   '',
-  'Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
+  'Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die Spezialangriffe aus. Über **0** oder im Rucksack belegst du die acht Aktionsplätze für diese Figur. Drücke **Alt + 1** bis **Alt + 3** und **4** bis **8** für diese Plätze. **O → PC-Tastatur** bietet die klassische Belegung. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
   '',
 )
 table(
@@ -189,7 +192,7 @@ table(
   Object.entries(spells)
     .sort(([, a], [, b]) => a.level - b.level)
     .map(([id, s]) => [
-      s.shortcut,
+      /^[123]$/.test(s.shortcut) ? 'Alt + ' + s.shortcut : s.shortcut,
       s.name,
       s.level,
       s.scroll ? 'Rolle · ' + s.source : s.fee ? s.fee + ' Gold' : 'Bei Spielbeginn',
@@ -595,6 +598,15 @@ table(
 )
 out.push(
   'Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
+  '',
+)
+table(
+  'Adminbefehle',
+  ['Befehl', 'Wirkung'],
+  adminHelp.map(([cmd, what]) => ['`' + cmd + '`', what]),
+)
+out.push(
+  '**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Testprofile setzen nach dem Versuch nur Grundwerte, Fertigkeiten und Sprüche zurück. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)',
   '',
 )
 const file = new URL('../HANDBUCH.md', import.meta.url),

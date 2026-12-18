@@ -1,0 +1,77 @@
+import { castle, landmarks, ruins, spells } from './world.js'
+import { depths, species } from './depths.js'
+import { camps } from './frontier.js'
+import { ports, settlements, sights, wards } from './provinces.js'
+import { attributes } from './progression.js'
+import { mounts } from './mounts.js'
+import { fields, options, outfits } from './appearance.js'
+
+export const resources = { hp: 'Leben', mp: 'Mana', sp: 'Ausdauer' }
+export const values = { ...attributes, ...resources, karma: 'Karma', bounty: 'Kopfgeld', gold: 'Gold' }
+export const bounds = (key, p) =>
+  Object.hasOwn(attributes, key)
+    ? [25, 100]
+    : Object.hasOwn(resources, key)
+      ? [key === 'hp' ? 1 : 0, 75 + p.stats[{ hp: 'str', mp: 'int', sp: 'dex' }[key]]]
+      : [key === 'karma' ? -1000000 : 0, 1000000]
+export const places = [
+  ...settlements.map((o) => [o.name, 'Orte', o]),
+  ...ports.map((o) => ['Hafen ' + o.name, 'Häfen', o]),
+  ...wards.map((o) => [o.quarter, 'Viertel', o]),
+  ...[castle, ...landmarks, ...sights].map((o) => [o.title, 'Sehenswürdigkeiten', o]),
+  ...ruins.map(([x, z, title]) => [title, 'Ruinen', { x, z }]),
+  ...depths.map((o) => [o.name, 'Dungeoneingänge', o.gate]),
+  ...camps.map((o) => [o.name, 'Orklager', o]),
+]
+export const titles = (data) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.name]))
+export const spellNames = titles(spells)
+export const pets = titles(
+  Object.fromEntries(Object.entries(species).filter(([k, v]) => v.tame && !Object.hasOwn(mounts, k))),
+)
+export const looks = { ...fields, outfit: 'Kleidung', color: 'Wappenfarbe' }
+export const choices = {
+  ...options,
+  outfit: outfits.map((o) => o.name),
+  color: ['Türkis', 'Violett', 'Rot', 'Blau', 'Grün'],
+}
+export const supplies = [
+  'sword4',
+  'wand4',
+  'bow4',
+  'armor4',
+  'shield4',
+  'arrow',
+  'bandage',
+  ...new Set(Object.values(spells).flatMap((o) => Object.keys(o.cost || {}))),
+]
+export function normalized(s) {
+  return s
+    .toLowerCase()
+    .replaceAll('ß', 'ss')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+}
+export const help = [
+  ['/test 100', 'Eigene Werte, Fertigkeiten und Sprüche vorübergehend maximieren'],
+  ['/test aus', 'Ursprüngliche Werte und Zauber wiederherstellen'],
+  ['/skill Magie 80', 'Eine Fertigkeit setzen. „alle“ setzt alle 46.'],
+  ['/wert Stärke 90', 'Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen'],
+  ['/zauber Feuerwand an', 'Einen Spruch oder „alle“ lernen bzw. mit „aus“ vergessen'],
+  ['/heilen', 'Leben, Mana und Ausdauer auffüllen'],
+  ['/item Glutharz 20', 'Bestand auf eine Menge setzen. Null entfernt den Gegenstand.'],
+  ['/paket', 'Legendäre Ausrüstung, Pfeile, Verbände und Zutaten dauerhaft ergänzen'],
+  ['/ausrüsten Erstes Licht', 'Eine vorhandene Waffe oder Rüstung anlegen'],
+  ['/reparieren', 'Alle Waffen reparieren'],
+  ['/reittier Frostschimmel an', 'Reittier hinzufügen oder mit „aus“ entfernen'],
+  ['/tier Waldwolf 2', 'Anzahl der Begleiter einer Art setzen'],
+  ['/look Volk Waldelf', 'Aussehen ändern, etwa /look Kleidung Seidenrobe'],
+  ['/name Arin', 'Figur umbenennen'],
+  ['/tp Dornhafen', 'Zu einem Ort, einer Sehenswürdigkeit oder einem NPC'],
+  ['/tp @Ada', 'Zu einer aktiven Figur, auch mit Leerzeichen im Namen'],
+  ['/tp 245 81', 'Zu freien Koordinaten auf der Oberfläche'],
+  ['/admin', 'Figuren bearbeiten. Mit /admin Ada direkt auswählen.'],
+  ['/für Ada /skill Magie 80', 'Gezielt eine andere Figur ändern, auch offline'],
+  ['/hilfe', 'Diese Befehle anzeigen'],
+]

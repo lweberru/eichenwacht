@@ -1,3 +1,5 @@
+import { gameMaster } from './gm.js'
+import { endTest } from './testProfile.js'
 import { sleep } from './survival.js'
 import { editSpawn } from './spawns.js'
 import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
@@ -119,6 +121,9 @@ export function accounts({ game, file, save, voices, release, handoff }) {
       send({ logout: true, reason })
     }
     c.logout = logout
+    c.stopTest = () => {
+      if (session) endTest(game, session.p)
+    }
     issue()
     sock.once('close', () => {
       connections.delete(c)
@@ -255,6 +260,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
         for (const peer of connections)
           if (peer.acc === target) {
             peer.adminView = false
+            if (!target.admin) peer.stopTest()
             peer.send({ role: target.admin })
           }
       } else if (m.action === 'startEvent') {
@@ -352,6 +358,19 @@ export function accounts({ game, file, save, voices, release, handoff }) {
           c.adminView = false
           leave()
           roster()
+          return
+        }
+        if (
+          m.op === 'gm' ||
+          (['chat', 'guildChat'].includes(m.op) &&
+            typeof m.text === 'string' &&
+            m.text.trimStart().startsWith('/'))
+        ) {
+          if (!a.admin) return send({ gm: { error: 'Nur für Administratoren.' } })
+          if (m.op !== 'gm' && !session) return fail('Bitte zuerst eine Figur auswählen.')
+          const response = gameMaster(game, a, session, m, save)
+          send(response)
+          if (response.gm.message && !session) refresh()
           return
         }
         if (m.op === 'admin') {

@@ -1,3 +1,5 @@
+import { numberKey, shiftControl } from './keyboard.js'
+import { gmPanel } from './gm.js'
 import { playback } from './locomotion.js'
 import { slope, leap } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
@@ -64,6 +66,7 @@ function transmit(m) {
 }
 const motion = playback()
 function leave() {
+  gm.role(false)
   motion.clear()
   release()
   ui.open('')
@@ -189,6 +192,7 @@ function quick(i) {
   el.classList.add('flash')
   setTimeout(() => el.classList.remove('flash'), 230)
 }
+const shift = shiftControl()
 const camera = cameraControls(view.orient, notice, () => player?.a, view.resetZoom)
 const arrows = keyboardLook((yaw, pitch) => {
   camera.rotate(yaw, pitch)
@@ -231,6 +235,10 @@ const group = cooperation(send, selectMate, (choice, id) => {
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
 })
 const jail = prison(send)
+const gm = gmPanel(transmit, release, (text, tone) => {
+  log(text, tone)
+  notice(text, tone)
+})
 const lobby = gate(transmit, leave, audio)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -242,7 +250,12 @@ function connect() {
     const m = JSON.parse(e.data)
     if (m.narration) return speech.connect(transmit, audio.playSpeech)
     if (m.clip !== undefined) return speech.receive(m)
-    if (lobby.handle(m)) return
+    if (lobby.handle(m)) {
+      if (m.roster) gm.role(m.admin)
+      if (Object.hasOwn(m, 'role')) gm.role(m.role)
+      return
+    }
+    if (m.gm) return gm.receive(m.gm)
     if (m.guildBook || m.guildChanged || m.guildChat) return ui.guildUpdate(m)
     if (m.state) {
       if (!ready) {
@@ -261,6 +274,7 @@ function connect() {
         release()
         ui.open('')
         focus = null
+        gm.close()
         speech.stop()
       }
       if (!ready || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
@@ -272,6 +286,8 @@ function connect() {
       }
       player.trip = m.me.trip
       player.room = m.me.room
+      if (!!m.testing !== !!state?.testing)
+        $('#admin-chat').textContent = m.testing ? 'Test aktiv' : 'Admin'
       state = m
       anchor = performance.now()
       motion.push(m, anchor)
@@ -378,23 +394,46 @@ function release() {
   touch.reset()
   keys.clear()
   arrows.clear()
+  shift.clear()
   goal = null
   held = false
   steer(0, 0)
 }
+window.addEventListener('pointerdown', () => shift.chord(), true)
 window.onblur = release
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (state?.me.death || state?.me.jail) return
+  if (e.defaultPrevented || gm.open || state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
     return
   }
   const k = e.shiftKey && /^Digit[0-9]$/.test(e.code) ? e.code.slice(-1) : e.key.toLowerCase()
-  if (e.altKey || e.ctrlKey || e.metaKey || !ready) return
+  if (!ready) return
+  if (
+    k !== 'shift' &&
+    !['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)
+  )
+    shift.chord()
+  const number = numberKey(e, ui.page === 'shortcuts')
+  if (e.altKey && number) {
+    e.preventDefault()
+    if (!e.repeat) ui.chooseSlot(number.slot)
+    return
+  }
+  if (e.altKey || e.ctrlKey || e.metaKey) return
+  if (e.key === '/' && gm.allowed && !steering()) {
+    e.preventDefault()
+    release()
+    ui.chat('world')
+    const line = $('#line')
+    if (!line.value) line.value = '/'
+    else line.select()
+    return
+  }
   if (k === 'enter' && ui.page === 'dialogue') {
     if (!e.target.matches('button')) {
       release()
@@ -421,7 +460,15 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     return
   }
-  if (['w', 'a', 's', 'd', 'shift'].includes(k)) {
+  if (k === 'shift') {
+    e.preventDefault()
+    if (!e.repeat) {
+      shift.down(e.code, performance.now())
+      keys.add(k)
+    }
+    return
+  }
+  if (['w', 'a', 's', 'd'].includes(k)) {
     e.preventDefault()
     keys.add(k)
     goal = null
@@ -442,8 +489,11 @@ window.addEventListener('keydown', (e) => {
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
-  else if (/^[1-8]$/.test(k)) ui.chooseSlot(+k)
-  else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
+  else if (number) {
+    e.preventDefault()
+    if (number.special !== undefined) act(1, undefined, number.special)
+    else ui.chooseSlot(number.slot)
+  } else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
     cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
   else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })
   else if (k === ' ') {
@@ -459,6 +509,10 @@ window.addEventListener('keydown', (e) => {
 })
 window.addEventListener('keyup', (e) => {
   arrows.key(e.key, false, performance.now())
+  if (e.key === 'Shift') {
+    if (shift.up(e.code, performance.now())) send({ op: 'leap' })
+    if (e.shiftKey) return
+  }
   keys.delete(e.key.toLowerCase())
 })
 document.addEventListener('focusin', (e) => {
@@ -675,7 +729,9 @@ function choose(e) {
           ' · ' +
           Math.ceil(o.hp) +
           ' Leben · ' +
-          (safe(o) || safe(state.me) || !state.rules.pvp ? 'Geschützt' : '1 / 2 Angriff · T Diebstahl'),
+          (safe(o) || safe(state.me) || !state.rules.pvp
+            ? 'Geschützt'
+            : 'Leertaste · Angriff · T Diebstahl'),
       )
     return
   }
@@ -791,7 +847,7 @@ function walk(dt, now, arr) {
   const len = Math.hypot(dx, dz) || 1
   dx /= len
   dz /= len
-  const run = !!(dx || dz) && (keys.has('shift') || touch.axis.run)
+  const run = !!(dx || dz) && (shift.sprint(now) || touch.axis.run)
   camera.track(dx, dz)
   steer(dx, dz, run)
   const speed = travelSpeed(

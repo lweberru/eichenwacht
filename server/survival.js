@@ -43,7 +43,9 @@ export function sleep(g, s) {
 }
 export function ranking(game) {
   const rows = Object.values(game.db.players)
-    .map((p) => {
+    .map((hero) => {
+      const original = game.db.testProfiles?.[hero.id]
+      const p = original ? { ...hero, ...original } : hero
       const user = p.death ? { ...p, bag: p.death.bag } : p
       const gear = [p.weapon, 'armor', 'shield'].reduce(
         (sum, k) => sum + 15 * ((equipped(user, k)?.tier ?? -1) + 1),

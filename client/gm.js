@@ -1,0 +1,286 @@
+import { names, skills, spells } from './world.js'
+import { gear, equipped } from './equipment.js'
+import { groups } from './progression.js'
+import { mounts } from './mounts.js'
+import { help, choices, looks, titles, pets, values, bounds, normalized } from './gmData.js'
+import { art } from './itemArt.js'
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
+const button = (text, cmd) => `<button type="button" data-command="${esc(cmd)}">${esc(text)}</button>`
+const row = (text, right, image = '') => `<div class="gm-row">${image}<span>${text}</span>${right}</div>`
+const section = (title) => `<h3>${title}</h3>`
+const numeric = (label, action, n, min = 0, max = 100, icon = '') =>
+  row(
+    esc(label),
+    `<form data-action="${action}"><input type="number" aria-label="${esc(label)}" required min="${min}" max="${max}" value="${n}"><button>Setzen</button></form>`,
+    icon,
+  )
+const toggle = (on, cmd) => button(on ? 'Entfernen' : 'Hinzufügen', cmd + (on ? ' aus' : ' an'))
+const pages = {
+  stats: 'Figur',
+  skills: 'Fertigkeiten',
+  book: 'Zauber',
+  bag: 'Gepäck',
+  look: 'Aussehen',
+  pets: 'Tiere',
+  tp: 'Teleport',
+  help: 'Befehle',
+}
+
+function contents(data, page) {
+  const p = data.hero
+  if (page === 'help')
+    return help.map(([cmd, what]) => row(esc(what), `<code>${esc(cmd)}</code>`)).join('')
+  if (page === 'tp') {
+    if (!data.self) return '<p>Betritt mit einer Figur die Welt, um dich zu teleportieren.</p>'
+    const places = [
+      ...data.rows.filter((o) => o.active && o.id !== data.self).map((o) => ['@' + o.name, 'Online']),
+      ...data.places,
+    ]
+    let group = ''
+    return (
+      '<p>Reise mit deiner eigenen Figur zum Ziel.</p><form data-action="/tp"><input required pattern="-?[0-9]+ -?[0-9]+" placeholder="X Z, z. B. 245 81" aria-label="Koordinaten"><button>Reisen</button></form>' +
+      places
+        .map(([name, category]) => {
+          const title = group === category ? '' : section(category)
+          group = category
+          return title + row(esc(name), button('Reisen', '/tp ' + name))
+        })
+        .join('')
+    )
+  }
+  if (p.locked) return '<p>Bearbeitung nach Wiederkehr, Haft oder Fahrt möglich.</p>'
+  if (p.testing && p.id !== data.self) return '<p>Diese Figur verwendet gerade ein Testprofil.</p>'
+  if (page === 'stats') {
+    return (
+      (data.self === p.id
+        ? `<article><b>${p.testing ? 'Testprofil aktiv' : 'Hochstufige Figur ausprobieren'}</b>
+  <p>${p.testing ? 'Beim Beenden werden Fertigkeiten, Grundwerte und Zauber zurückgesetzt.' : 'Alle Fertigkeiten und Grundwerte auf 100, alle Sprüche gelernt. Endet bei Abmeldung, Tod oder mit /test aus.'} Gepäck, Quests und die Welt bleiben echt.</p>
+  ${p.testing ? button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
+        : '') +
+      section('Grundwerte und Vorräte') +
+      Object.entries(values)
+        .map(([k, v]) =>
+          numeric(
+            v,
+            '/wert ' + k,
+            Math.ceil(k === 'gold' ? p.bag.gold || 0 : (p.stats[k] ?? p[k] ?? 0)),
+            ...bounds(k, p),
+          ),
+        )
+        .join('') +
+      button('Leben, Mana und Ausdauer auffüllen', '/heilen')
+    )
+  }
+  if (page === 'skills')
+    return (
+      numeric('Alle Fertigkeiten', '/skill alle', '') +
+      Object.entries(groups)
+        .map(
+          ([label, list]) =>
+            section(label) +
+            Object.keys(list)
+              .map((k) => numeric(skills[k], '/skill ' + k, p.skills[k] || 0))
+              .join(''),
+        )
+        .join('')
+    )
+  if (page === 'book')
+    return (
+      button('Alle lernen', '/zauber alle an') +
+      button('Alle vergessen', '/zauber alle aus') +
+      Object.entries(spells)
+        .map(([k, o]) =>
+          row(
+            esc(o.name) +
+              '<small>Magie ' +
+              o.level +
+              (p.book.includes(k) ? ' · gelernt' : '') +
+              '</small>',
+            button(
+              p.book.includes(k) ? 'Vergessen' : 'Lernen',
+              '/zauber ' + k + (p.book.includes(k) ? ' aus' : ' an'),
+            ),
+            art(k),
+          ),
+        )
+        .join('')
+    )
+  if (page === 'bag')
+    return (
+      button('Ausrüstungspaket ergänzen', '/paket') +
+      button('Waffen reparieren', '/reparieren') +
+      '<p>Das Paket ergänzt dauerhaft legendäre Waffen, Rüstung und Schild sowie je 50 Pfeile, Verbände und Zutaten. Setze einen Bestand auf 0, um ihn zu entfernen.</p>' +
+      Object.entries(names)
+        .sort(
+          ([a], [b]) =>
+            Number(!!p.bag[b]) - Number(!!p.bag[a]) || names[a].localeCompare(names[b], 'de'),
+        )
+        .map(([k, v]) => {
+          const equip =
+            gear[k] &&
+            p.bag[k] &&
+            !((p.weapon === gear[k].slot || !gear[k].damage) && equipped(p, gear[k].slot)?.id === k)
+          return numeric(
+            v,
+            '/item ' + k,
+            p.bag[k] || 0,
+            0,
+            1000000,
+            art(k) + (equip ? button('Anlegen', '/ausrüsten ' + k) : ''),
+          )
+        })
+        .join('')
+    )
+  if (page === 'pets')
+    return (
+      section('Reittiere') +
+      Object.entries(titles(mounts))
+        .map(([k, v]) => row(esc(v), toggle(p.steeds.includes(k), '/reittier ' + k)))
+        .join('') +
+      section('Begleiter · ' + p.pets.length + ' / 6') +
+      Object.entries(pets)
+        .map(([k, v]) => numeric(v, '/tier ' + k, p.pets.filter((id) => id === k).length, 0, 6))
+        .join('')
+    )
+  if (page === 'look')
+    return (
+      row(
+        'Name',
+        `<form data-action="/name"><input required maxlength="18" aria-label="Name" value="${esc(p.name)}"><button>Ändern</button></form>`,
+      ) +
+      Object.entries(looks)
+        .map(([k, v]) =>
+          row(
+            v,
+            `<form data-action="/look ${k}"><select aria-label="${v}">${choices[k].map((o, i) => `<option ${(p.look[k] ?? p[k]) === i ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><button>Setzen</button></form>`,
+          ),
+        )
+        .join('')
+    )
+}
+
+export function gmPanel(send, release, feedback) {
+  const dialog = document.querySelector('#gm'),
+    shortcut = document.querySelector('#admin-chat')
+  let current,
+    page = 'stats',
+    filter = '',
+    allowed = false
+  const reset = () => {
+    dialog.close()
+    dialog.replaceChildren()
+    current = null
+    page = 'stats'
+    filter = ''
+  }
+  const request = (text, target) => send({ op: 'gm', text, ...(target ? { target } : {}) })
+  const run = (text) => {
+    if (!text) return
+    const p = current.hero
+    const tp = text.startsWith('/tp ')
+    if (
+      !tp &&
+      (p.id !== current.self || /^\/(?:paket|skill alle|zauber alle aus|name )/.test(text)) &&
+      !confirm(p.name + ' · ' + text + '\nÄnderung übernehmen?')
+    )
+      return
+    request(text, tp ? current.self : p.id)
+  }
+  function applyFilter() {
+    for (const el of dialog.querySelectorAll('.gm-row'))
+      el.hidden = !normalized(el.textContent).includes(normalized(filter))
+    for (const el of dialog.querySelectorAll('h3')) {
+      let next = el.nextElementSibling
+      while (next?.hidden) next = next.nextElementSibling
+      el.hidden = !next?.classList.contains('gm-row')
+    }
+  }
+  function paint(keep = false) {
+    const scroll = keep ? dialog.querySelector('section')?.scrollTop : 0
+    if (!keep) filter = ''
+    const { hero: p, rows, self, message } = current
+    dialog.innerHTML = `<header><div><small>Weltverwaltung</small><h2 id="gm-title">Figuren bearbeiten</h2></div><button data-done aria-label="Schließen">×</button></header>
+   <div class="gm-select"><select aria-label="Figur auswählen" id="gm-target">${rows.map((o) => `<option value="${esc(o.id)}" ${o.id === p.id ? 'selected' : ''}>${esc(o.name)}${o.id === self ? ' · Ich' : o.active ? ' · Online' : ' · Offline'}</option>`).join('')}</select>
+   <span>${esc(p.zone)}${p.testing ? ' · Test aktiv' : ''}</span><button data-refresh>Aktualisieren</button></div>
+   <nav>${Object.entries(pages)
+     .map(([k, v]) => `<button data-tab="${k}" aria-pressed="${k === page}">${v}</button>`)
+     .join('')}</nav>
+   <div class="gm-info"><input id="gm-find" type="search" aria-label="Einträge suchen" placeholder="${pages[page]} durchsuchen" value="${esc(filter)}"><output role="status">${esc(message || (page === 'tp' ? 'Du selbst reist.' : page === 'help' ? 'Befehle im Chat sind privat.' : p.testing ? 'Test aktiv · Gepäck und Welt bleiben echt.' : 'Änderungen werden sofort gespeichert.'))}</output></div>
+   <section data-scroll>${contents(current, page)}</section>`
+    applyFilter()
+    if (scroll) dialog.querySelector('section').scrollTop = scroll
+  }
+  dialog.oninput = (e) => {
+    if (e.target.id !== 'gm-find') return
+    filter = e.target.value
+    applyFilter()
+  }
+  dialog.onchange = (e) => {
+    if (e.target.id !== 'gm-target') return
+    const target = e.target.value
+    e.target.value = current.hero.id
+    request('/admin', target)
+  }
+  dialog.onsubmit = (e) => {
+    e.preventDefault()
+    run(e.target.dataset.action + ' ' + e.target.elements[0].value.trim())
+  }
+  dialog.onclick = (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    if (b.hasAttribute('data-done')) return dialog.close()
+    if (b.hasAttribute('data-refresh')) return request('/admin', current.hero.id)
+    if (b.dataset.tab) {
+      page = b.dataset.tab
+      current.message = ''
+      return paint()
+    }
+    if (b.dataset.command) run(b.dataset.command)
+  }
+  document.addEventListener('click', (e) => {
+    if (allowed && e.target.closest('[data-gm-open]')) request('/admin')
+  })
+  return {
+    role(value) {
+      allowed = !!value
+      shortcut.hidden = !allowed
+      if (!allowed) shortcut.textContent = 'Admin'
+      document.body.classList.toggle('gm-access', allowed)
+      if (!allowed) reset()
+    },
+    get allowed() {
+      return allowed
+    },
+    get open() {
+      return dialog.open
+    },
+    close() {
+      dialog.close()
+    },
+    receive(data) {
+      if (data.error) {
+        if (dialog.open) {
+          dialog.querySelector('output').textContent = data.error
+          dialog.querySelector('#gm-target').value = current.hero.id
+        } else feedback(data.error, 'bad')
+        return
+      }
+      if (!allowed) return
+      if (!data.hero) {
+        if (data.teleported) dialog.close()
+        if (data.message) feedback(data.message, 'gold')
+        return
+      }
+      const keep = dialog.open && current?.hero.id === data.hero.id
+      if (!dialog.open) {
+        page = 'stats'
+        release()
+        dialog.showModal()
+      }
+      if (data.help) page = 'help'
+      current = data
+      paint(keep)
+    },
+  }
+}
