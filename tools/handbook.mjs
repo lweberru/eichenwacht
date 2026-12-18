@@ -94,7 +94,7 @@ out.push(
   '',
   'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
-  '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.',
+  '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und für anhaltende Felder eine freie Stelle am Boden antippen.',
   '',
   'Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.',
   '',
@@ -135,6 +135,8 @@ for (const [group, entries] of Object.entries(groups))
     ]),
   )
 out.push(
+  'Mit **Sprung** links neben dem Angriff oder **# / Bild ↑** springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',
+  '',
   'Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.',
   '',
 )
@@ -512,16 +514,26 @@ out.push(
 )
 table(
   'Geländezauber',
-  ['Spruch', 'Radius', 'Wirkung'],
+  ['Spruch', 'Fläche', 'Wirkung auf die Umgebung'],
   Object.entries(fieldMagic).map(([k, v]) => [
     spells[k].name,
-    v.r.toLocaleString('de-DE') + ' m',
-    v.heat
-      ? 'Entzündet Bäume und schmilzt Eis'
-      : 'Löscht Brände und bildet Eis für ' + v.seconds + ' Sekunden',
+    v.width ? v.r * 2 + ' × ' + v.width * 2 + ' m' : v.r.toLocaleString('de-DE') + ' m Radius',
+    v.wind
+      ? 'Wirbelt Blätter auf und reißt Kräuter aus'
+      : v.heat
+        ? (v.trigger ? 'Bei Auslösung · ' : '') +
+          (v.duration
+            ? 'Verbrennt Kräuter, entzündet Bäume und schmilzt Eis'
+            : 'Entzündet Bäume und schmilzt Eis')
+        : 'Löscht Brände und bildet Eis für ' +
+          v.seconds +
+          ' Sekunden' +
+          (v.duration ? ' ab dem letzten Impuls' : ''),
   ]),
 )
 out.push(
+  'Auf freiem Boden wirken Feuerwand, Eisfläche, Windwirbel, Sprengfalle, Eisregen und Meteoritenschauer. Die Felder bleiben am gewählten Punkt und prüfen jede Sekunde, welche Feinde im Bereich stehen. Die Sprengfalle reagiert bereits beim Betreten. Sie zerfällt nach zehn Sekunden ungenutzt. Nur die direkt anvisierte fremde Figur ist ein mögliches PvP-Ziel. Der erste Treffer gibt pro Feld eine Übung. Für den Bonusschaden zählen Magie und die Hälfte der Magiekunde zusammen. Je 42 Punkte kommt ein Schaden pro Impuls hinzu, bei einer Falle ein Schaden je sechs Punkte.',
+  '',
   'Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.',
   '',
 )

@@ -66,7 +66,8 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 | Eingabe | Aktion |
 | --- | --- |
-| WASD oder Pfeiltasten | Laufen, mit Umschalt sprinten |
+| WASD oder Pfeiltasten | Laufen, mit Umschalt sprinten, bergauf automatisch klettern |
+| # oder Bild ↑ | Zu Fuß springen, auch in Bewegung. Kostet 7 Ausdauer und ist nach einer Sekunde wieder bereit. |
 | Linksklick auf den Boden | Zum gewählten Punkt laufen |
 | Linke Maustaste auf dem Boden gedrückt halten | Dem Mauszeiger folgen, beim Loslassen anhalten |
 | Linksklick auf ein Objekt oder Monster | Bei Bedarf herangehen und interagieren oder angreifen |
@@ -77,7 +78,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | 9, F2, F3 | Team, serverweite Rangliste, Gilden |
 | O oder Porträt | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
-| B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser oder Eis anklicken oder antippen. Esc oder × bricht ab. |
+| B → Gelände oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser, Eis oder für die sechs anhaltenden Zauber einen Bodenpunkt antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | 1 oder Leertaste | Mit der gewählten Waffe angreifen |
 | Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
@@ -131,6 +132,12 @@ Die erste Wischrichtung bestimmt, ob du neigst oder drehst. Hebe den Finger kurz
 **Vollbild am iPad.** Wische zum Umsehen auf der Spielfläche. Gesten vom Bildschirmrand kann iPadOS weiterhin abfangen. Beendet eine Systemgeste das Vollbild, bleibt **Zurück ins Vollbild** stehen, bis du es antippst oder den Hinweis mit **×** schließt. Für eine eigene Spielansicht ohne Browserleiste öffne die Spielseite in Safari und wähle **Teilen → Zum Home-Bildschirm → Als Web-App öffnen → Hinzufügen**. Starte Eichenwacht über das Wappen. Eine Internetverbindung und die Anmeldung beim selben Server bleiben nötig.
 
 **Ton am iPad.** Tippe unter dem Anmeldefeld auf **Spielton starten**. Du hörst eine Dreitonfolge und dann die Musik. Auch das erste Tippen in ein Eingabefeld startet die Musik. Unter **Porträt → Lautstärke** kannst du mit **Spielton neu starten & testen** die Tonverbindung erneuern. **Standardpegel** stellt Musik, Umgebung und Effekte wieder auf 43, 48 und 62 Prozent. Die Sprachprobe unter **Sprachausgabe** prüft ausschließlich die Stimme des Geräts.
+
+**Springen und Klettern.** Halte die Laufrichtung und tippe kurz vor dem Ufer auf **Sprung**, links vom großen Angriffsknopf. Zu Fuß überquerst du so schmale Bäche. Mit Anlauf im Sprint springst du weiter. Bei einer Landung im Wasser schwimmst du weiter. Auch ein steiler Anstieg lässt sich mit einem Sprung abkürzen. Gebäude, Bäume und Dungeonwände bleiben feste Hindernisse.
+
+Probiere den **Hirschrücken** nordwestlich von Lichtfurt bei **X −25, Z −37**. Gehe von Süden auf den Gipfel zu. An steilen Stellen wechselst du automatisch zum Klettern. Alle drei auf diese Weise gewonnenen Höhenmeter trainieren Klettern und Stärke. Höhere Ränge machen den Aufstieg schneller und sparen Ausdauer. Beim Springen und Reiten gibt es keine Kletterübung. Die Höhe steht beim Ortsnamen.
+
+![Blick vom acht Meter hohen Hirschrücken in der Ich-Perspektive](docs/Hirschruecken.jpg)
 
 **Die große Taste rechts unten** zeigt außerhalb des Kampfes die Aktion in deiner Nähe. Tippe auf die Sprechblase zum Reden, auf das Teamzeichen bei anderen Spielern, auf den Beutel zum Bergen oder auf das Werkzeug zum Arbeiten. Im Kampf erscheint wieder die Waffe. **E** bleibt zum Interagieren verfügbar und mit der **Leertaste** kannst du immer angreifen, wenn der Ort es erlaubt.
 
@@ -362,9 +369,30 @@ Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende
 
 Deinen eigenen Ruf siehst du auch verkleidet unverändert. Angreifen und Stehlen beenden die Unsichtbarkeit. Flächenangriffe können dich weiterhin treffen. Die Restzeiten stehen bei der Wetteranzeige.
 
-Für die sieben weiteren Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz und Eissturm brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
+Für zehn Sprüche brauchst du je eine passende Schriftrolle. Suche in Truhen und bei starken Gegnern. Für Blutpakt, Kettenblitz, Eissturm, Eisregen und Meteoritenschauer brauchst du eine Rolle aus einer Dungeontruhe oder vom Kronenwächter. Die Rolle für **Sternenfall** kann nur beim Kronenwächter fallen. Du brauchst Magie 65. Unterricht verbraucht eine Rolle oder Gold, jeder Einsatz verbraucht Mana und Zutaten. **B** zeigt deinen Lernstand und die Fundorte. [Alle Sprüche und Voraussetzungen](HANDBUCH.md#zauber).
 
 Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die zehn Kräuter wachsen je nach Region, etwa Totenmoos im Moor oder Frostlilien im Schnee. Unter **C** findest du die Zutaten der acht Tränke. Trinke sie unter **I**. Lebenspunkte, Mana und Ausdauer steigen sofort. Windtrank, Steinhaut, Bärenkraft, Lebensquell und Sternenelixier wirken je nach Alchemie 45–90 Sekunden. Die Restzeit steht oben im Spiel.
+
+## Anhaltende Flächenzauber
+
+Lege den Zauberstab an. Wähle **B → Gelände** beim gewünschten Spruch und tippe auf den Boden, auch wenn dort noch niemand steht. Mit **Wirken** oder einer Schnelltaste wählst du stattdessen ein Ziel wie beim normalen Angriff. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
+
+| Zauber | Magie | Bei Alrik | Wirkung ohne Fertigkeitsbonus | Pause |
+| --- | --- | --- | --- | --- |
+| Feuerwand | 10 | 32 Gold | 8 × 2 m, 10 s lang 9 Schaden pro Sekunde | 16 s |
+| Eisfläche | 14 | 40 Gold | 3,6 m Radius, 10 s lang 4 Schaden pro Sekunde und 55 % weniger Tempo | 18 s |
+| Windwirbel | 22 | 70 Gold | 4,2 m Radius, 6 s lang 3 Schaden und Rückstoß pro Sekunde | 14 s |
+| Sprengfalle | 26 | Schriftrolle aus einer Truhe oder von starken Gegnern | Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m Radius. Erlischt nach 10 s ohne Auslösung. | 13 s |
+| Eisregen | 38 | Schriftrolle aus Dungeontruhe oder vom Kronenwächter | 4,4 m Radius, 8 s lang 8 Schaden pro Sekunde und kurze Verlangsamung | 21 s |
+| Meteoritenschauer | 55 | Schriftrolle aus Dungeontruhe oder vom Kronenwächter | 4,6 m Radius, 6 s lang 19 Schaden pro Sekunde | 28 s |
+
+Der erste Impuls erfolgt beim Wirken, danach prüft der Server jede Sekunde die aktuelle Position der Gegner. Eine Falle löst auch zwischen den Sekunden aus. Mana und Zutaten zahlst du einmal. Der erste Treffer trainiert Magie und Magiekunde einmal pro Feld. Beide Fertigkeiten erhöhen den Schaden. Champions und Bosse widerstehen einem Teil des Rückstoßes und der Verlangsamung.
+
+Bodenziele treffen feindliche Kreaturen. Im PvP kann ein Feld nur die beim Wirken direkt ausgewählte fremde Figur treffen. Team, Gilde, Unsichtbarkeit und Schutzzonen werden bei jedem Impuls neu geprüft. Die Felder verschwinden beim Tod, Abmelden, Betreten eines Hauses, einer Fahrt, einem Ebenenwechsel oder bei mehr als 42 m Abstand.
+
+Feuerwand, Meteoritenschauer und die Explosion der Falle verbrennen Kräuter, entzünden Bäume und schmelzen Eis. Wind reißt Kräuter aus. Sie wachsen nach sechs Minuten nach. Eisfläche und Eisregen löschen Brände und lassen Wasser nach dem letzten Kältestoß noch 35 bzw. 50 Sekunden gefroren. Die Effekte hörst du in bis zu 18 m Entfernung.
+
+![Windwirbel, Feuerwand und Eisfläche am Hirschrücken in der Touchansicht](docs/Flaechenzauber.jpg)
 
 ## Feuer und Frost in der Landschaft
 
@@ -447,7 +475,7 @@ Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In d
 
 Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
 
-Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick oder zwanzig Ränge in der Waffe beziehungsweise Magie kommt ein Prozentpunkt hinzu. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die aktuelle Chance steht unter **I → Angriffe** und im Zauberbuch. Eine Flächenattacke würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
+Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick oder zwanzig Ränge in der Waffe beziehungsweise Magie kommt ein Prozentpunkt hinzu. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
 
 ## Mit dem Bogen kämpfen
 
@@ -580,7 +608,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 ## Ein Haus bauen
 
 1. Stelle unter **C** aus acht Holz und zwei Eisenerz Bausätze her. Ab Schreinerei 10 erhöht sich die Ausbeute. Übe auch Holzfällen und Schmiedekunst. Der Markt verkauft keine fertigen Bausätze.
-2. Suche außerhalb der Orte eine trockene Lichtung. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Straßen, Häfen, Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
+2. Suche außerhalb der Orte eine trockene, ebene Lichtung. Die Bauvorschau zeigt an, wenn ein Hang zu steil ist. Eine mögliche Wiese liegt bei X −70, Z −52 am Hirschrücken. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Straßen, Häfen, Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
 3. Wähle den Bauplan und **Haus errichten**. Die Waldhütte setzt Schreinerei 70, Holzfällen 50 und Schmiedekunst 45 voraus. Sie kostet zwölf Bausätze, 220 Holz, 95 Eisenerz, 900 Gold und zwei Wächterkerne. Pro Figur ist ein Haus möglich. Später kannst du zur nächstgrößeren Stufe oder direkt zum Gutshaus ausbauen. Du zahlst die Differenz. [Alle Baupläne](HANDBUCH.md#hausbau)
 4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt der Gast nach Lichtfurt zurück, sofern kein Gildenschlüssel mehr gilt. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
 5. Baue innen über **H** einen Ofen und mindestens ein Bett. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.

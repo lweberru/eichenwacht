@@ -16,6 +16,7 @@ import { creature } from './creatures.js'
 import { floorAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
+import { ground } from './relief.js'
 import { road, bank, biome, pier, coast, riverWidth, bridge } from './land.js'
 const PI = Math.PI,
   TAU = PI * 2,
@@ -1257,6 +1258,12 @@ export function meadow(X, Z, lite = false) {
       z = Z + rnd() * 12,
       d = road(x, z),
       b = bank(x, z)
+    if (
+      Math.abs(ground(x + 0.45, z) - ground(x - 0.45, z)) +
+        Math.abs(ground(x, z + 0.45) - ground(x, z - 0.45)) >
+      0.62
+    )
+      continue
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
@@ -1425,6 +1432,8 @@ export function meadow(X, Z, lite = false) {
       colors.push(0.08, 0.16, 0.012, 0.09, 0.19, 0.021, 0.39 + rnd() * 0.18, 0.58, 0.069)
     }
   }
+  for (let i = 0; i < positions.length; i += 3)
+    positions[i + 1] += ground(positions[i], positions[i + 2])
   let m = mesh()
   m.castShadow = false
   return m
@@ -2271,7 +2280,18 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       duration = Math.min(3.6, 0.8 + length * 0.027)
     }
   // Pivot at chest level. The water surface occludes the submerged part of the mesh.
-  root.animate = (t, k, hit, water = 0, stroke = 0, effort = 0, phase = t * 6, seat = 1) => {
+  root.animate = (
+    t,
+    k,
+    hit,
+    water = 0,
+    stroke = 0,
+    effort = 0,
+    phase = t * 6,
+    seat = 1,
+    jump = 0,
+    climb = false,
+  ) => {
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     if (root.motion) hit = 0
     if (hand && !bow) {
@@ -2392,6 +2412,24 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       parts[1].rotation.x -= 0.42 + 0.026 * sin(2 * t)
       parts[3].rotation.x -= 0.56
       parts[3].rotation.z += 0.24
+    }
+    if (jump > 0 || climb) {
+      const amount = jump ? jump / 1.2 : effort
+      body.rotation.x += amount * (jump ? 0.19 : 0.37)
+      head.rotation.x -= amount * 0.28
+      for (const side of [0, 1]) {
+        const pull = side ? 1 : -1
+        const lift = jump ? (side ? 0.84 : 0.25) : 0.54 + 0.43 * pull * sin(phase)
+        const leg = parts[side * 2],
+          arm = parts[side * 2 + 1]
+        leg.rotation.x -= lift * amount
+        knees[side].rotation.x += amount * (lift + 0.24)
+        if (!root.motion || t - root.motion.began > root.motion.ms / 1000) {
+          arm.rotation.x -= amount * (jump ? 0.7 + pull * 0.59 : 2.1 - 0.57 * pull * sin(phase))
+          arm.rotation.z += pull * amount * (jump ? 0.67 : 0.23)
+          arm.children[0].rotation.x -= amount * 0.35
+        }
+      }
     }
     pose(root.motion, t, water)
     if (rider && seat < 1) {

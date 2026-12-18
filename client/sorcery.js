@@ -1,3 +1,5 @@
+import { ground } from './relief.js'
+import { fieldEffects } from './fieldFX.js'
 import { techniqueFX } from './arts.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -99,7 +101,7 @@ export function sorcery(scene, glowTex) {
       weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
       from: actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
-      to: vec(m.x, 1.03, m.z),
+      to: vec(m.x, ground(m.x, m.z) + 1.03, m.z),
       key: m.fx,
     })
   }
@@ -109,7 +111,8 @@ export function sorcery(scene, glowTex) {
     if (length > 0.001) ray(a.clone().lerp(b, 0.5), c, power, r, length, r, 0, 0, delta.normalize())
   }
   const art = techniqueFX({ gem, loop, beam, dome })
-  function paint(t, low) {
+  const paintFields = fieldEffects(scene, { gem, beam, loop, batch })
+  function paint(t, low, fields = [], clock, p) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
     for (let j = alive.length - 1; j >= 0; j--) {
@@ -168,7 +171,7 @@ export function sorcery(scene, glowTex) {
       const path = (f) => {
         const p = from.clone().lerp(to, f)
         p.y += 1.36 * sin(f * PI)
-        if (key === 'meteor') p.set(to.x - 4 * (1 - f), 1 + 10 * (1 - f), to.z - 3 * (1 - f))
+        if (key === 'meteor') p.set(to.x - 4 * (1 - f), to.y + 10 * (1 - f), to.z - 3 * (1 - f))
         return p
       }
       if (fly && age < impact + 0.24) {
@@ -210,7 +213,7 @@ export function sorcery(scene, glowTex) {
       }
       if (age < impact) continue
       const extent = radius * (0.29 + 0.71 * (1 - (1 - u) ** 4)),
-        floor = vec(to.x, 0.143, to.z)
+        floor = vec(to.x, to.y - 0.887, to.z)
       loop(floor, a, fade, extent, extent, 1, 0, PI / 2)
       loop(floor, b, fade, extent * 0.87, extent * 0.87, 1, 0, PI / 2)
       for (let i = 0; i < 12; i++) {
@@ -268,6 +271,7 @@ export function sorcery(scene, glowTex) {
         )
       }
     }
+    paintFields(fields, clock, low, p)
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0
       if (mesh.visible) {

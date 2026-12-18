@@ -1,3 +1,4 @@
+import { ground } from './relief.js'
 import * as T from './vendor/three.module.min.js'
 import { depthAt } from './depths.js'
 
@@ -26,7 +27,7 @@ export function warnings(scene) {
       const i = count++,
         group = (groups[i] ??= make())
       group.visible = true
-      group.position.set(x, 0, z)
+      group.position.set(x, ground(x, z), z)
       group.scale.set(r, 1, r)
       const [disc, rim, inner] = group.rings
       rim.material.color.set(color)

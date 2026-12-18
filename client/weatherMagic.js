@@ -1,3 +1,4 @@
+import { ground } from './relief.js'
 import { objects } from './world.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -107,7 +108,7 @@ export function weatherMagic(scene, shores, glowTex) {
       const d = Math.hypot(p.x - b.x, p.z - b.z)
       if (d > 36 || fires >= 32) continue
       if (d < nearest) {
-        light.position.set(b.x, 2.1, b.z)
+        light.position.set(b.x, ground(b.x, b.z) + 2.1, b.z)
         nearest = d
       }
       const glow = (glows[fires++] ??= new T.Sprite(
@@ -123,12 +124,12 @@ export function weatherMagic(scene, shores, glowTex) {
       glow.material.opacity = 0.85
       glow.scale.setScalar(7 + 0.8 * Math.cos(14 * t))
       const scale = objects[Number(b.id.slice(1))].s
-      glow.position.set(b.x, 6 * scale, b.z)
+      glow.position.set(b.x, ground(b.x, b.z) + 6 * scale, b.z)
       for (let i = 0; i < 32; i++) {
         const a = i * 2.39 + b.x
         const f = (t * 1.35 + i * 0.619) % 1,
           ring = i % 3
-        const y = scale * ([3.35, 4.84, 6.45][ring] + f * 1.68)
+        const y = ground(b.x, b.z) + scale * ([3.35, 4.84, 6.45][ring] + f * 1.68)
         const r = scale * [3.16, 2.61, 1.47][ring] * (1 - 0.18 * f)
         const x = b.x + r * Math.sin(a) + f * 0.34,
           z = b.z + r * Math.cos(a)
@@ -148,14 +149,14 @@ export function weatherMagic(scene, shores, glowTex) {
           part(
             smoke,
             b.x + Math.sin(a + u) + u * 1.55,
-            7 * scale + u * 5,
+            ground(b.x, b.z) + 7 * scale + u * 5,
             b.z + Math.cos(a + u),
             0.29 + u * 0.58,
             0.64 + u * 0.4,
             a + t,
             0x483936,
           )
-        part(embers, x + u, scale * (3 + u * 7), z, 0.048, 0.118, a + t, 0xffdd44)
+        part(embers, x + u, ground(b.x, b.z) + scale * (3 + u * 7), z, 0.048, 0.118, a + t, 0xffdd44)
       }
     }
     for (let i = fires; i < glows.length; i++) glows[i].visible = false

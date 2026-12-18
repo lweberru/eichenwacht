@@ -2,6 +2,12 @@ import { weapons } from './progression.js'
 import { equipped } from './equipment.js'
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
+  firewall: 16,
+  frostfield: 18,
+  vortex: 14,
+  trap: 13,
+  hail: 21,
+  meteors: 28,
   fire: 1.6,
   heal: 4,
   ice: 6,

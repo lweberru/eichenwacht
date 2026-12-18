@@ -250,3 +250,17 @@ test('Brief border crossings do not restart music. Muted and hidden playback sch
   visible(true)
   assert.ok(ctx.notes > before)
 })
+
+test('Jump, each cast and each local field pulse produce sound with distance falloff', () => {
+  const { audio, contexts, touch } = player()
+  touch('touchend')
+  for (const key of ['leap', 'firewall', 'frostfield', 'vortex', 'meteors', 'hail', 'trap']) {
+    for (const cue of key === 'leap' ? [key] : [key, 'pulse-' + key]) {
+      const before = contexts[0].notes
+      audio.effect(cue, 20)
+      assert.equal(contexts[0].notes, before)
+      audio.effect(cue, 3)
+      assert(contexts[0].notes > before, cue)
+    }
+  }
+})

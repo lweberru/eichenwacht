@@ -45,17 +45,23 @@
   background: conic-gradient(#ffe49b var(--ready), transparent 0);
   mask: radial-gradient(circle, transparent 62%, black 64%);
 }
+#strikepad button[data-op='leap'] {
+  right: 105px;
+  bottom: 12px;
+  background: radial-gradient(ellipse at 42% 23%, #578da2, #14314a 70%);
+  border-color: #c1e9fa;
+}
 #strikepad button:nth-child(2) {
-  bottom: 30px;
-  right: 135px;
+  right: 142px;
+  bottom: 94px;
 }
 #strikepad button:nth-child(3) {
-  bottom: 106px;
-  right: 104px;
+  right: 79px;
+  bottom: 139px;
 }
 #strikepad button:nth-child(4) {
-  bottom: 141px;
-  right: 23px;
+  right: 6px;
+  bottom: 118px;
 }
 #strikepad svg {
   width: 53%;

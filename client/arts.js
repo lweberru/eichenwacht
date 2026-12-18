@@ -1,3 +1,4 @@
+import { altitude } from './relief.js'
 import { techniques, contact, techniqueRange } from './combat.js'
 import { weapons } from './progression.js'
 import { Vector3 } from './vendor/three.module.min.js'
@@ -25,7 +26,11 @@ const palettes = {
   cleave: [0xfd9929, 0xffec94],
 }
 const cap = (n) => Math.max(0, Math.min(1, n))
-const polar = (p, a, r, h) => new Vector3(p.x + sin(a) * r, h, p.z + cos(a) * r)
+const polar = (p, a, r, h, absolute = false) => {
+  const v = new Vector3(p.x + sin(a) * r, h, p.z + cos(a) * r)
+  if (!absolute) v.y += altitude(v)
+  return v
+}
 export function techniqueFX({ gem, loop, beam, dome }) {
   // Projectiles fan out even with no target. Real victims replace the closest free trajectories.
   function paths(origin, targets, yaw, distance, kind) {
@@ -37,7 +42,7 @@ export function techniqueFX({ gem, loop, beam, dome }) {
     const angles = [-0.61, -0.3, 0, 0.3, 0.61]
     const aims = [...targets]
     for (const p of targets) {
-      const score = (a) => polar(origin, yaw + a, distance, p.y).distanceToSquared(p)
+      const score = (a) => polar(origin, yaw + a, distance, p.y, true).distanceToSquared(p)
       const closest = angles.reduce((a, b) => (score(a) < score(b) ? a : b))
       angles.splice(angles.indexOf(closest), 1)
     }
@@ -63,13 +68,17 @@ export function techniqueFX({ gem, loop, beam, dome }) {
     const yaw = Math.atan2(to.x - from.x, to.z - from.z)
     const dist = from.distanceTo(to)
     const radius = techniqueRange(weapon, t)
-    const targets = (v.targets ??= [to, ...(motion.hits || []).map((o) => new Vector3(o.x, 1, o.z))])
-    const grip = weaponTip?.() || polar(from, yaw, 0.77, from.y + 0.16)
+    const targets = (v.targets ??= [
+      to,
+      ...(motion.hits || []).map((o) => new Vector3(o.x, 1 + altitude(o), o.z)),
+    ])
+    const grip = weaponTip?.() || polar(from, yaw, 0.77, from.y + 0.16, true)
     const high = magic || ranged
     if (high) v.origin ??= age >= release ? grip.clone() : undefined
     const origin = v.origin || grip
     const center = t?.area?.shape === 'circle' ? from : to
-    const ground = (p, r, c, n, h = 0.08) => loop(p.clone().setY(h), c, n, r, r, 1, 0, PI / 2)
+    const ground = (p, r, c, n, h = 0.08) =>
+      loop(p.clone().setY(altitude(p) + h), c, n, r, r, 1, 0, PI / 2)
     if (halo) {
       halo.visible = true
       halo.material.color.setHex(a)
@@ -155,7 +164,16 @@ export function techniqueFX({ gem, loop, beam, dome }) {
         const angle = j * 2.4
         const p = polar(center, angle, edge * (0.66 + 0.33 * sin(j * 4) ** 2), 0.08)
         const length = (0.24 + sin(j * 3.1) ** 2) * (magic ? 1.88 : 0.84) * flash
-        gem(p.clone().setY(length * 0.56), j % 3 ? a : b, 1.3 * fade, 0.087, length, 0.087, angle, 0.47)
+        gem(
+          p.clone().setY(altitude(p) + length * 0.56),
+          j % 3 ? a : b,
+          1.3 * fade,
+          0.087,
+          length,
+          0.087,
+          angle,
+          0.47,
+        )
         if (kind === 'quake' || kind === 'nova')
           beam(p, polar(center, angle + 0.06, edge * 0.4, 0.04), a, 0.67 * fade, 0.022)
       }
@@ -173,6 +191,7 @@ export function techniqueFX({ gem, loop, beam, dome }) {
           angle,
           speed * Math.sqrt(w),
           p.y + speed * (1.9 * w + cos(i) * w) - 2.36 * w * w,
+          true,
         )
         beam(end, end.clone().lerp(p, 0.21 * fade), i % 3 ? a : b, fade * 1.45, 0.027 * fade)
         gem(end, b, fade, 0.026, 0.067, 0.026, angle, 1)

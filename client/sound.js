@@ -1,3 +1,4 @@
+import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
 import { sceneFor } from './music.js'
@@ -243,6 +244,54 @@ export function soundscape(host = window) {
       if (!bow) note('effect', magic ? 987 : 510, hit, 0.46, 0.085 * v, 'triangle', magic ? 1319 : 119)
       return
     }
+    if (fx === 'leap') {
+      noiseBand('effect', 680, 0.22 * v, 0.32)
+      note('effect', 80, t, 0.2, 0.11 * v, 'triangle', 198)
+      return note('effect', 125, t + 0.69, 0.21, 0.23 * v, 'sine', 39)
+    }
+    if (fx === 'trap') return chime([56, 63, 68])
+    if (['firewall', 'meteors', 'vortex', 'hail', 'frostfield'].includes(fx))
+      return chime(['firewall', 'meteors'].includes(fx) ? [45, 52, 57] : [67, 74, 81])
+    if (fx === 'pulse-trap' || fx === 'pulse-meteors') {
+      const gain = v * (fx === 'pulse-trap' ? 1 : 0.58)
+      noiseBand('effect', 240, 0.83 * gain, 1.08)
+      note('effect', 183, t, 0.86, 0.54 * gain, 'sine', 29)
+      note('effect', 92, t + 0.17, 0.64, 0.26 * gain, 'triangle', 38)
+      if (fx === 'pulse-meteors') note('effect', 731, t + 0.31, 0.52, 0.056 * v, 'triangle', 77)
+      return
+    }
+    if (fx === 'pulse-vortex') {
+      noiseBand('effect', 475, 0.36 * v, 1.32, 1.86)
+      return note('effect', 245, t, 0.94, 0.054 * v, 'sine', 510, 0.42)
+    }
+    if (fx === 'pulse-firewall') {
+      noiseBand('effect', 416, 0.3 * v, 1.3)
+      for (let i = 0; i < 6; i++)
+        note(
+          'effect',
+          1100 + Math.random() * 800,
+          t + Math.random() * 0.95,
+          0.055,
+          v * 0.062,
+          'triangle',
+          122,
+        )
+      return
+    }
+    if (fx === 'pulse-frostfield' || fx === 'pulse-hail') {
+      const hail = fx === 'pulse-hail'
+      noiseBand('effect', hail ? 2650 : 1280, 0.14 * v, 1.15)
+      for (let i = 0; i < (hail ? 8 : 3); i++)
+        note(
+          'effect',
+          hz(76 + [0, 7, 12, 16][Math.floor(Math.random() * 4)]),
+          t + Math.random() * 0.78,
+          hail ? 0.19 : 0.68,
+          0.052 * v,
+          'sine',
+        )
+      return
+    }
     if (fx === 'nibble') {
       noiseBand('effect', 1250, 0.3 * v, 0.21)
       return chime([76, 83])
@@ -347,10 +396,13 @@ export function soundscape(host = window) {
     const t = ctx.currentTime
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
-      if (distance < 3) steps += distance
+      if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance
       if (steps > (mount ? 2.45 : 1.46)) {
         steps = 0
-        if (swimming(p, state?.ice)) {
+        if (state?.me?.climbing) {
+          noiseBand('effect', 850, 0.16, 0.28)
+          note('effect', 152, t, 0.19, 0.12, 'triangle', 72)
+        } else if (swimming(p, state?.ice)) {
           noiseBand('effect', 710, 0.16, 0.33)
           noiseBand('effect', 2450, 0.085, 0.23)
           note('effect', 155, t, 0.16, 0.06, 'sine', 340)

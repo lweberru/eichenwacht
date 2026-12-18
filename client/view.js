@@ -3,9 +3,12 @@ import { ORIGIN, piers } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
-import { framing } from './camera.js'
+import { ground, altitude, leap } from './relief.js'
+import { insideField } from './elements.js'
+import { landscape } from './hills.js'
+import { orientation, framing } from './camera.js'
 import { atmosphere } from './horizon.js'
-import { grain, terrainDetail, figureMaterial } from './surfaces.js'
+import { grain, figureMaterial } from './surfaces.js'
 import { eliteScale } from './combat.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
@@ -77,12 +80,18 @@ export function createView(canvas) {
   const structures = []
   function local(x, z, h = 0) {
     if (!frame) return hiddenPoint
+    h += ground(x, z)
     const point = frame.project(x, z, h)
     if (!frame.perspective || !point.scale || point.x < -120 || point.x > width + 120) return point
     // At low angles a distant sign or click target must not show through a house.
     const dx = x - frame.x,
       dz = z - frame.z,
       length = dx * dx + dz * dz
+    const reach = Math.sqrt(length)
+    for (let d = 0.6; d < Math.min(reach, frame.range); d += 0.9) {
+      const f = d / reach
+      if (ground(x - dx * f, z - dz * f) > h + (frame.y - h) * f + 0.12) return hiddenPoint
+    }
     for (const { o, height } of structures) {
       const vx = o.x - frame.x,
         vz = o.z - frame.z
@@ -105,25 +114,7 @@ export function createView(canvas) {
   scene.add(sun, sun.target, hemisphere, torch)
   const chambers = new Map()
   scene.background = new T.Color(0x466635)
-  const outer = new T.TextureLoader().load('./art/outlands.webp')
-  outer.colorSpace = T.SRGBColorSpace
-  outer.anisotropy = 4
-  const backdrop = new T.Mesh(new T.PlaneGeometry(1152, 1152), new T.MeshLambertMaterial({ map: outer }))
-  backdrop.rotation.x = -Math.PI / 2
-  backdrop.position.set(ORIGIN, -0.018, ORIGIN)
-  backdrop.receiveShadow = true
-  scene.add(backdrop)
-  const tex = new T.TextureLoader().load('./art/land.webp')
-  tex.colorSpace = T.SRGBColorSpace
-  tex.anisotropy = 4
-  const ground = new T.Mesh(new T.PlaneGeometry(192, 192), new T.MeshLambertMaterial({ map: tex }))
-  ground.material.transparent = true
-  ground.renderOrder = -2
-  terrainDetail(backdrop.material, 1152)
-  terrainDetail(ground.material, 192, true)
-  ground.rotation.x = -Math.PI / 2
-  ground.receiveShadow = true
-  scene.add(ground)
+  const land = landscape(scene)
   // Signed distance to the nearest bank, sampled from the same world data as movement.
   const shores = new T.TextureLoader().load('./art/water.png')
   shores.generateMipmaps = false
@@ -245,6 +236,14 @@ export function createView(canvas) {
       new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, opacity: 0.91 }),
     )
     m.rotation.x = -Math.PI / 2
+    m.conform = (o, radius = 1) => {
+      m.position.set(o.x, 0, o.z)
+      m.scale.set(radius, radius, 1)
+      const pos = m.geometry.attributes.position
+      for (let i = 0; i < pos.count; i++)
+        pos.setZ(i, 0.085 + ground(o.x + pos.getX(i) * radius, o.z - pos.getY(i) * radius))
+      pos.needsUpdate = true
+    }
     m.position.y = 0.08
     scene.add(m)
     return m
@@ -425,7 +424,7 @@ export function createView(canvas) {
     )
     hearth.visible = !!closest
     if (closest) {
-      hearth.position.set(closest.x, 1.35, closest.z)
+      hearth.position.set(closest.x, altitude(closest) + 1.35, closest.z)
       hearth.intensity = 8 + Math.sin(9 * t) + Math.cos(17 * t)
     }
     const keep = new Set()
@@ -455,6 +454,7 @@ export function createView(canvas) {
         Math.abs(dz) > height / (scale * 2 * axes.sin) + 12
       )
         continue
+      if (o.type === 'peak') continue
       if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
       const cut =
@@ -485,12 +485,13 @@ export function createView(canvas) {
         m.wear = o.wear
         m.size = o.size
         m.style = style
+        m.position.y += altitude(o)
         props.set(o.id, m)
         scene.add(m)
       }
       if (o.type === 'loot' && o.eventId) {
         m.rotation.y = t * 1.45
-        m.position.y = 1 + 0.14 * Math.sin(t * 2.7)
+        m.position.y = altitude(o) + 1 + 0.14 * Math.sin(t * 2.7)
       }
       if (m.flame) {
         const flicker = 0.12 * Math.sin(13 * t) + 0.06 * Math.cos(21 * t)
@@ -508,7 +509,7 @@ export function createView(canvas) {
           1.29 * (0.14 * f + 0.86 * f * f) -
           0.13 * Math.max(0, Math.sin(impact * 10)) * Math.exp(-impact * 4)
         m.rotation.set(pitch, fall.angle, 0, 'YXZ')
-        m.position.y = -11 * Math.max(0, elapsed - 2.5) ** 2
+        m.position.y = altitude(o) - 11 * Math.max(0, elapsed - 2.5) ** 2
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
@@ -534,7 +535,8 @@ export function createView(canvas) {
           dz < (height * axes.cos) / axes.sin + r &&
           Math.abs(lateral) < r &&
           !cut
-        if (frame.perspective && !hidden && inn && o.r) structures.push({ o, height })
+        if (frame.perspective && !hidden && inn && o.r)
+          structures.push({ o, height: height + altitude(o) })
         const activeTree = tree && hidden && target?.id === o.id && Math.hypot(lateral, dz) < o.r + 2.45
         m.material = hidden
           ? activeTree && (Math.abs(lateral) > 1.05 || dz < -0.55)
@@ -550,12 +552,19 @@ export function createView(canvas) {
         }
       }
       if (m.leaves) {
-        const wind = state.weather === 'storm' ? 0.046 : state.weather === 'wind' ? 0.033 : 0.012
+        const gust = state.fields?.some((f) => f.key === 'vortex' && insideField(f, o))
+        const wind = gust
+          ? 0.24
+          : state.weather === 'storm'
+            ? 0.046
+            : state.weather === 'wind'
+              ? 0.033
+              : 0.012
         m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {
-        placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, 0.019, o.z)
+        placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, altitude(o) + 0.019, o.z)
         contact.setMatrixAt(contact.count++, placement)
       }
       if (o.type === 'rock') m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
@@ -572,8 +581,7 @@ export function createView(canvas) {
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
-      site.position.set(h.x, 0.09, h.z)
-      site.scale.setScalar(h.r)
+      site.conform(h, h.r)
       site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
     }
     const underground = depthAt(p),
@@ -585,10 +593,34 @@ export function createView(canvas) {
     const eyeHeight =
       (state.me.trip
         ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
-        : swimming(p, state.ice)
+        : !leap(state.me, clock) && swimming(p, state.ice)
           ? 0.56
           : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
-    frame = framing(axes, p, width, height, zoom, eyeHeight, range)
+    const air = leap(state.me, clock)
+    let lensAxes = axes
+    const base = altitude(p)
+    if (!axes.eyes && !underground && !p.room) {
+      // Lifting the camera over a ridge keeps the avatar in frame on a descent.
+      let incline = 0
+      for (let d = 1; d <= 17; d += 0.5) {
+        const rise = ground(p.x + d * axes.s, p.z + d * axes.c) - base
+        incline = Math.max(incline, (rise - 0.35) / d)
+      }
+      const pitch = Math.min(79, (Math.atan(incline) * 180) / Math.PI + 2)
+      if (pitch > axes.tilt) lensAxes = orientation((Math.atan2(axes.s, axes.c) * 180) / Math.PI, pitch)
+    }
+    frame = framing(
+      lensAxes,
+      p,
+      width,
+      height,
+      zoom,
+      eyeHeight,
+      range,
+      ground,
+      air * (axes.eyes ? 1 : 0.32),
+    )
+    land(p, frame.perspective ? range + 12 : Math.hypot(width, height / lensAxes.sin) / (2 * scale) + 14)
     const camera = frame.perspective ? lens : overview
     if (frame.perspective) {
       lens.fov = (2 * Math.atan((height * 0.5) / frame.focal) * 180) / Math.PI
@@ -598,11 +630,11 @@ export function createView(canvas) {
       lens.updateProjectionMatrix()
     }
     camera.position.set(frame.x, frame.y, frame.z)
-    camera.rotation.set((-axes.tilt * Math.PI) / 180, Math.atan2(axes.s, axes.c), 0, 'YXZ')
+    camera.rotation.set((-lensAxes.tilt * Math.PI) / 180, Math.atan2(axes.s, axes.c), 0, 'YXZ')
     let x = Math.round(p.x / 3) * 3,
       z = Math.round(p.z / 3) * 3
-    sun.position.set(x - 34, 37, z + 9)
-    sun.target.position.set(x, 0, z)
+    sun.position.set(x - 34, base + 37, z + 9)
+    sun.target.position.set(x, base, z)
     if (underground && !chambers.has(underground)) {
       const v = vault(underground, glow)
       chambers.set(underground, v)
@@ -623,7 +655,7 @@ export function createView(canvas) {
       : underground
         ? 19
         : night * 10
-    torch.position.set(p.x + 0.41, lit ? 3.2 : 3.85, p.z + 0.22)
+    torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     if (!underground && !p.room) chunksNear(p)
     sync(state, p, t, hover)
     time.value = t
@@ -663,13 +695,12 @@ export function createView(canvas) {
       keeper.animate(t, 0, 0)
     }
     selection.visible = !axes.eyes && !swimming(p, state.ice)
-    selection.position.set(p.x, 0.085, p.z)
+    selection.conform(p)
     route.visible = !!goal
-    if (goal) route.position.set(goal.x, 0.09, goal.z)
+    if (goal) route.conform(goal)
     focus.visible = !!hover
     if (hover) {
-      focus.position.set(hover.x, 0.092, hover.z)
-      focus.scale.setScalar((hover.r || 0.37) + 0.59)
+      focus.conform(hover, (hover.r || 0.37) + 0.59)
     }
     const snow = biome(p.x, p.z) === 'frost'
     for (let i = 0; i < dust.length; i++) {
@@ -682,6 +713,7 @@ export function createView(canvas) {
         (((i * 3.141 - t * 0.68) % 8) + 8) % 8,
         p.z + wrap(i * 78.23 - t * 0.32 - p.z, 30),
       )
+      m.position.y += altitude(m.position)
       m.rotation.set(i + t, 2 * t + i, i + Math.sin(t))
     }
     // Keep the tool in hand between strokes at the same node. Attacks take precedence.
@@ -799,7 +831,8 @@ export function createView(canvas) {
         k = o === p ? 1 : 1 - Math.exp(-dt * 17)
       m.position.x += (o.x - m.position.x) * k
       m.position.z += (o.z - m.position.z) * k
-      m.position.y = bridge({ x: m.position.x, z: m.position.z }) ? 0.204 : 0
+      const jump = leap(remote, clock)
+      m.position.y = altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
       const a = o.a - m.rotation.y
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 19))
       const speed = Math.hypot(m.position.x - prev.x, m.position.z - prev.z) / Math.max(0.001, dt)
@@ -808,9 +841,10 @@ export function createView(canvas) {
       m.swing = Math.max(0, m.swing - dt * 2.14)
       if (remote.type === 'player') {
         m.swim +=
-          ((!remote.vehicle && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
+          ((!jump && !remote.vehicle && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
           (1 - Math.exp(-dt * 12))
         m.stroke += dt * (2.35 + 3.45 * m.walk)
+        m.shadow.position.y = 0.044 - jump
         m.shadow.visible = m.swim < 0.3
         wake(m)
       }
@@ -823,6 +857,8 @@ export function createView(canvas) {
         m.walk,
         m.step,
         remote.seat,
+        jump,
+        remote.climbing,
       )
     }
     for (const [k, m] of actors)
@@ -839,7 +875,7 @@ export function createView(canvas) {
       shadowTime = t
     }
     float(state.work, state.now, actors.get(p.id), axes.eyes)
-    magic.paint(t, low)
+    magic.paint(t, low, state.fields, clock, p)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {
       const actor = actors.get(p.id)

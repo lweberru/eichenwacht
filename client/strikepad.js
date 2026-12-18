@@ -49,7 +49,7 @@ export function attackDetails(p) {
       .join('') +
     '<p>Trefferchance · ' +
     accuracy(p) +
-    ' %. Geschick und Waffentalent erhöhen die Chance. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
+    ' %. Geschick und Waffentalent erhöhen die Chance. Von oben erhältst du je halbem Meter Höhe einen weiteren Prozentpunkt bis maximal +5. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
     '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
     costText(p.weapon) +
     '.</p></details>'
@@ -86,8 +86,20 @@ export function strikepad(root, state, icon) {
             t.name +
             '</span></button>',
         )
-        .join('')
+        .join('') +
+      '<button data-op="leap" aria-label="Springen" title="Springen · # / Bild ↑ · 7 Ausdauer"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M4 20h5M3 16h3M5 12l5-5 5 2 6-5M13 9l-3 5-6 2M10 14l6-1-1 6"/></svg><kbd>#</kbd><span>Sprung</span></button>'
   }
+  const jump = root.lastElementChild,
+    wait = remaining(p, 'leap', state.now)
+  jump.disabled = !!(
+    p.mount ||
+    state.saddle ||
+    wait ||
+    p.sp < 7 ||
+    state.entities.find((o) => o.id === p.id)?.swimming
+  )
+  jump.dataset.timer = wait ? wait.toFixed(1) + 's' : ''
+  jump.style.setProperty('--ready', Math.max(0, 1 - wait) + 'turn')
   for (let i = 0; i < 3; i++) {
     const b = root.children[i + 1],
       delay = remaining(p, 'maneuver' + i, state.now)

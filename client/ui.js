@@ -1,9 +1,10 @@
+import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
 import { visitPanel, journeyLabel, follow, guideHall, paintRoute, discoveries, route } from './visits.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
-import { repairCost, thresholdWear } from './combat.js'
+import { recoverySeconds, repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
@@ -528,6 +529,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       else hideStory = true
       return
     }
+    if (op === 'leap') return send({ op })
     if (op === 'strike') return act(1, undefined, +item)
     if (op === 'grant') return send({ op, item: $('#friend').value })
     if (op === 'chapter') {
@@ -732,7 +734,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
                       page === 'magic' &&
                         Object.entries(p.cooldowns || {})
-                          .filter(([, n]) => n > state.now)
+                          .filter(([k, n]) => Object.hasOwn(recoverySeconds, k) && n > state.now)
                           .map(([k, n]) => [k, Math.ceil((n - state.now) / 1000)]),
                       p.pets,
                       near,
@@ -1364,6 +1366,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         depthAt(p)?.hall ||
         (town(p) ? (town(p).quarter || town(p).role) + ' · ' + town(p).name : zone(p)),
       threat = frontier[danger(p)]
+    const meters = Math.round(altitude(p))
+    setText(
+      $('.location strong'),
+      loc + (meters ? ' · ' + meters + ' m' : '') + (p.climbing ? ' · Klettern' : ''),
+    )
     const wanted =
       town(p) &&
       !p.room &&
@@ -1372,7 +1379,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const areaKey = loc + threat + state.rules.pvp + safe(p) + !!wanted
     if (areaKey !== zoneName) {
       zoneName = areaKey
-      setText($('.location strong'), loc)
       $('#safe').className = safe(p) && !wanted ? '' : 'danger'
       $('#safe').innerHTML = safe(p)
         ? icon('safe') + (wanted ? 'PvP-Schutz · Wachen meiden' : 'Schutzzone')
@@ -1409,7 +1415,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           .map((k) => ' · ' + names[k] + ' ' + Math.ceil((p[k] - state.now) / 1000) + ' s')
           .join('') +
         (burning(p, state.now) ? ' · Fackel ' + duration(p, state.now) : '') +
-        (!p.trip && swimming(p, state.ice)
+        (!p.trip && !leap(p, state.now) && swimming(p, state.ice)
           ? ' · Schwimmen ' + decimal(skillValue(p, 'swim')) + (p.sp <= 0 ? ' · Erschöpft' : '')
           : '') +
         (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +

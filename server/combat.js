@@ -13,6 +13,7 @@ import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
 import { dist, safe } from '../client/world.js'
 import { sight, species } from '../client/depths.js'
+import { highGround } from '../client/relief.js'
 import { allied } from './teams.js'
 
 export function recharge(p, key, now, seconds) {
@@ -42,7 +43,8 @@ export function freePoint(p, heading, range) {
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
-  if (g.attackRoll() * 100 < Math.min(98, accuracy(p, school) + bonus)) return true
+  if (g.attackRoll() * 100 < Math.min(98, accuracy(p, school) + bonus + highGround(p, target)))
+    return true
   p.lastAttack = g.now
   g.event(p, fx, { x: target.x, z: target.z }, 0, motion)
   g.note(p, 'Verfehlt.')

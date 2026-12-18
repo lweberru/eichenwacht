@@ -1,4 +1,4 @@
-import { fieldMagic } from '../client/elements.js'
+import { fieldMagic, insideField } from '../client/elements.js'
 import { recovery } from '../client/survival.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, localObjects } from '../client/world.js'
@@ -57,19 +57,40 @@ export class Elements {
     )
       return
     const v = fieldMagic[key]
-    const trees = localObjects(o, v.r + 0.1).filter(
+    const plants = localObjects(o, Math.hypot(v.r, v.width || 0) + 0.1).filter((t) =>
+      insideField(o, t, v),
+    )
+    const herbs =
+      v.duration && (v.wind || v.heat)
+        ? plants.filter((t) => t.type === 'herb' && !(g.spent[t.id] > g.now) && !g.events.protects(t))
+        : []
+    const stripHerbs = () => {
+      for (const t of herbs) g.spent[t.id] = g.now + recovery.herb
+    }
+    if (v.wind) return stripHerbs
+    const trees = plants.filter(
       (t) =>
         t.type === 'tree' &&
-        dist(t, o) <= v.r &&
         (v.heat ? !(g.spent[t.id] > g.now) && !g.events.protects(t) : this.blazes[t.id]?.until > g.now),
     )
-    const freeze = !v.heat && swimming(o)
-    const melt = v.heat ? this.ice.filter((patch) => dist(patch, o) < patch.r) : []
+    const freeze =
+      !v.heat &&
+      (swimming(o) ||
+        (v.duration &&
+          Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((a) =>
+            swimming({ x: o.x + v.r * Math.sin(a), z: o.z + v.r * Math.cos(a) }),
+          )))
+    const melt = v.heat
+      ? this.ice.filter(
+          (patch) => dist(patch, o) < patch.r || (v.duration && insideField(o, patch, v, patch.r)),
+        )
+      : []
     const overlap = freeze && this.ice.find((patch) => dist(patch, o) < 0.65)
     const canIce = freeze && (overlap || this.ice.length < 128)
-    if (!trees.length && !canIce && !melt.length) return
+    if (!herbs.length && !trees.length && !canIce && !melt.length) return
     return (p) => {
       if (v.heat) {
+        stripHerbs()
         for (const tree of trees) this.ignite(tree)
         if (trees.length)
           g.note(p, trees.length === 1 ? 'Ein Baum brennt.' : 'Brennende Bäume · ' + trees.length)
@@ -85,7 +106,7 @@ export class Elements {
             overlap.r = Math.max(patch.r, overlap.r)
             overlap.until = Math.max(patch.until, overlap.until)
           } else this.ice.push(patch)
-          g.note(p, 'Das Wasser trägt dich für ' + v.seconds + ' Sekunden.')
+          if (!overlap || !v.duration) g.note(p, 'Das Wasser trägt dich für ' + v.seconds + ' Sekunden.')
         }
       }
     }

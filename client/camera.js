@@ -19,7 +19,7 @@ export function orientation(angle = 0, tilt = 45, eyes = false) {
 
 // The same optical model drives the GPU, nameplates and ground picking. Below 30°
 // the lens moves in from infinity while preserving the apparent scale at the target.
-export function framing(axes, p, width, height, zoom, eyeHeight, range) {
+export function framing(axes, p, width, height, zoom, eyeHeight, range, terrain, lift = 0) {
   const { s, c, sin, cos, eyes, tilt } = axes
   const k = eyes ? 1 : Math.max(0, Math.min(1, (30 - tilt) / 20))
   const blend = k * k * (3 - 2 * k)
@@ -27,7 +27,10 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range) {
   const scale = zoom * Math.min(width / 24, height / 16.8)
   const radius = Math.max(eyeHeight > 2.65 ? 6.4 : 5.2, 8 / zoom)
   const distance = eyes ? 0 : perspective ? radius / blend : 70
-  const focus = eyes ? eyeHeight : blend * Math.max(1.05, eyeHeight * 0.76)
+  const focus =
+    lift +
+    (terrain ? terrain(p.x, p.z) : 0) +
+    (eyes ? eyeHeight : blend * Math.max(1.05, eyeHeight * 0.76))
   const offset = (1 - blend) * 1.08
   const x = p.x - offset * s,
     z = p.z - offset * c
@@ -51,6 +54,35 @@ export function framing(axes, p, width, height, zoom, eyeHeight, range) {
   function world(px, py) {
     let right = (px - width / 2) / scale,
       depth = 0
+    if (terrain) {
+      // Intersect the actual slope, including terrain above the horizon in first person.
+      const row = (py - height / 2) / (perspective ? focal : scale)
+      const col = (px - width / 2) / (perspective ? focal : scale)
+      const at = (d) => {
+        const k = perspective ? d : 1
+        const local = axes.ground(col * k, (distance - d) * cos + row * k * sin)
+        const wx = x + local.dx,
+          wz = z + local.dz
+        return { x: wx, z: wz, y: focus + (distance - d) * sin - row * k * cos - terrain(wx, wz) }
+      }
+      let last = near
+      for (let d = near; d <= far; d += 0.22) {
+        const q = at(d)
+        if (q.y <= 0) {
+          let hi = d
+          for (let n = 0; n < 11; n++) {
+            const mid = (last + hi) / 2
+            if (at(mid).y <= 0) hi = mid
+            else last = mid
+          }
+          const point = at(hi)
+          if (perspective && Math.hypot(point.x - p.x, point.z - p.z) > range) return null
+          return { x: point.x, z: point.z }
+        }
+        last = d
+      }
+      return null
+    }
     if (perspective) {
       const row = (py - height / 2) / focal
       const down = sin + row * cos

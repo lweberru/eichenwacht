@@ -1,3 +1,4 @@
+import { shapeLand, levelPlot, leap } from './relief.js'
 import { provinces, zones } from './provinces.js'
 import { districts } from './city.js'
 import { boutiques } from './appearance.js'
@@ -431,7 +432,8 @@ for (const o of objects.slice(objects.indexOf(portals[0]))) reserve(o)
 provinces(objects, add, dist, reserve, empty)
 expanded = true
 scatter(63500, true)
-export const solid = objects.filter((o) => o.r)
+shapeLand(objects, zones, random(72489))
+export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
 for (const o of objects) {
@@ -450,10 +452,14 @@ export function localObjects(p, r = 48) {
 }
 export function nearby(p, extra = [], r = 6) {
   return localObjects(p, r + 4)
-    .filter((o) => o.r && Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r)
+    .filter(
+      (o) => o.type !== 'peak' && o.r && Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r,
+    )
     .concat(extra)
 }
-export function travelSpeed(p, inWater, run, now) {
+export function travelSpeed(p, inWater, run, now, grade = 0) {
+  const air = leap(p, now)
+  if (air) inWater = false
   const speed = inWater
     ? p.sp > 0
       ? 2.35 + rank(p, 'swim') * 0.022
@@ -463,7 +469,10 @@ export function travelSpeed(p, inWater, run, now) {
       (1 + ((p.stats?.agi ?? 25) - 25) * 0.002) *
       (p.mount ? species[p.mount].pace + rank(p, 'ride') * 0.002 : 1) *
       (run && p.sp > 1 ? (p.mount ? 1.32 : 1.56) : 1)
-  return speed * (p.slow > now ? 0.45 : 1)
+  const climbing = grade > 0.48 && !inWater
+  const factor = climbing ? (p.sp > 0 ? 0.38 + rank(p, 'climb') * 0.0035 : 0.25) / Math.max(1, grade) : 1
+  const pace = air ? Math.max(speed, run ? 10.4 : 8.6) / Math.max(1, grade * 1.35) : speed * factor
+  return pace * (p.slow > now ? 0.45 : 1)
 }
 // Construction, spawns and land creatures still require dry ground.
 export function clear(p, obstacles, body = 0.32, canSwim = false) {
@@ -516,6 +525,7 @@ export function siteProblem(h, homes, people, loot) {
     [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => bank(h.x + 3.75 * a, h.z + 3.75 * b) <= 0))
   )
     return 'Zu nah am Wasser. Suche eine trockene Lichtung.'
+  if (!levelPlot(h)) return 'Der Hang ist zu steil. Suche ebenes Bauland.'
   if (!clear(h, nearby(h, homes), 3.7)) return 'Ein Hindernis steht auf der Baufläche.'
   if (people.some((q) => dist(q, h) <= h.r + 0.4)) return 'Eine Figur steht auf der Baufläche.'
   if (loot.some((q) => dist(q, h) <= h.r)) return 'Auf der Baufläche liegt Beute.'

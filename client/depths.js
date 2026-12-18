@@ -1,3 +1,4 @@
+import { altitude, ground } from './relief.js'
 import { expand } from './labyrinth.js'
 import { mounts } from './mounts.js'
 import { fauna } from './bestiary.js'
@@ -95,7 +96,19 @@ export function floorAt(d, x, z, margin = 0) {
 }
 export function sight(a, b) {
   const d = depthAt(a)
-  if (!d) return !depthAt(b)
+  if (!d) {
+    if (depthAt(b)) return false
+    const length = Math.hypot(b.x - a.x, b.z - a.z)
+    if (length < 1.6 || a.x > 400) return true
+    if (!Number.isFinite(length) || length > 1600) return false
+    const start = altitude(a) + 1.4,
+      end = altitude(b) + 1.4
+    for (let i = 0.55; i < length; i += 0.55) {
+      const f = i / length
+      if (ground(a.x + (b.x - a.x) * f, a.z + (b.z - a.z) * f) > start + (end - start) * f) return false
+    }
+    return true
+  }
   if (depthAt(b) !== d) return false
   const n = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) * 5)
   for (let i = 1; i < n; i++)

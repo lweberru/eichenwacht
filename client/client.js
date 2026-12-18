@@ -1,3 +1,4 @@
+import { slope, leap } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
@@ -121,7 +122,7 @@ function cast(spell, field = false) {
     $('#aim').textContent =
       spells[spell].name +
       ' · ' +
-      (terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand') +
+      (terrain.duration ? 'Boden' : terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand') +
       ' wählen · ' +
       spells[spell].range +
       ' m   ×'
@@ -130,11 +131,12 @@ function cast(spell, field = false) {
     return
   }
   cancelAim()
-  if (ally && spells[spell].power) return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
+  if (ally && (spells[spell].power || terrain?.duration))
+    return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
   send({
     op: 'cast',
     spell,
-    ...(spells[spell].power
+    ...(spells[spell].power || terrain?.duration
       ? aim(target?.id, spells[spell].range)
       : { id: spell === 'heal' && ally ? focus : undefined }),
   })
@@ -305,16 +307,26 @@ function connect() {
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)
+    } else if (m.pulse && player) {
+      audio.effect('pulse-' + m.pulse, dist(player, m))
+      for (const hit of m.hits) effects.push({ ...hit, fx: m.pulse, t: performance.now() })
     } else if (m.fx) effect(m)
   }
 }
 function effect(m) {
   const actor = view.actors.get(m.id)
   if (!actor) return
+  if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
   const began = performance.now() / 1000
   if (m.motion) actor.motion = { ...m.motion, began }
   else if (Object.hasOwn(spells, m.fx))
-    actor.motion = { weapon: 'spell', spell: m.fx, slot: spells[m.fx].power ? 0 : 1, ms: 690, began }
+    actor.motion = {
+      weapon: 'spell',
+      spell: m.fx,
+      slot: spells[m.fx].power || fieldMagic[m.fx]?.duration ? 0 : 1,
+      ms: 690,
+      began,
+    }
   actor.swing = 1
   if (m.motion?.work) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
@@ -397,6 +409,10 @@ window.addEventListener('keydown', (e) => {
   if (k === 'f4') {
     e.preventDefault()
     return camera.toggleEyes()
+  }
+  if (e.code === 'Backslash' || k === '#' || k === 'pageup') {
+    e.preventDefault()
+    return send({ op: 'leap' })
   }
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
@@ -574,7 +590,7 @@ function choose(e) {
   const o = e.button === 0 ? pick(e.clientX, e.clientY, e.pointerType === 'touch') : null
   if (aiming) {
     const point =
-      o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
+      !fieldMagic[aiming].duration && o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
         ? { x: o.x, z: o.z }
         : view.world(e.clientX, e.clientY)
     if (!point) return notice('Ziele auf den sichtbaren Boden.')
@@ -728,7 +744,13 @@ function walk(dt, now, arr) {
   const run = !!(dx || dz) && (keys.has('shift') || touch.axis.run)
   camera.track(dx, dz)
   steer(dx, dz, run)
-  const speed = travelSpeed(state.me, swimming(p, state.ice), run, state.now),
+  const speed = travelSpeed(
+      state.me,
+      swimming(p, state.ice),
+      run,
+      state.now + now - anchor,
+      slope(p, dx, dz),
+    ),
     obstacles = nearby(p, state.homes)
   if (dx || dz) {
     let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
@@ -783,8 +805,9 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        o.swimming ? 1.38 : o.mount ? 3.9 : 2.65,
+        o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
         o.name +
+          (o.climbing ? ' · Klettern' : '') +
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + o.honor : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : ''),

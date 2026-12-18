@@ -26,11 +26,15 @@ export const groups = {
     magic: [
       'Magie',
       'int',
-      'Mit dem Zauberstab treffen oder zaubern. +1 Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik.',
+      'Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik.',
     ],
     heal: ['Heilkunde', 'int', 'Wunden heilen oder verbinden. Mehr Heilung.'],
     resist: ['Magieresistenz', 'str', 'Magische Treffer erleiden. −1 Schaden je 10 Ränge.'],
-    evaluate: ['Magiekunde', 'int', 'Angriffszauber wirken. +1 Schaden je 10 Ränge.'],
+    evaluate: [
+      'Magiekunde',
+      'int',
+      'Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder.',
+    ],
     meditation: [
       'Meditation',
       'int',
@@ -59,6 +63,11 @@ export const groups = {
       'Reiten',
       'agi',
       'Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden.',
+    ],
+    climb: [
+      'Klettern',
+      'str',
+      'Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg.',
     ],
     swim: [
       'Schwimmen',

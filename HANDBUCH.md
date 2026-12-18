@@ -4,7 +4,7 @@ Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) 
 
 ## Grundwerte und Fortschritt
 
-Unter **K** siehst du alle 45 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
+Unter **K** siehst du alle 46 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
 
 - Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.
 - Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.
@@ -41,7 +41,7 @@ Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer S
 
 Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.
 
-**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und bei Feuer und Frost auch auf Gelände zielen.
+**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Über **Schnelltasten** belegst du die acht Felder. Im **Zauberbuch** kannst du jeden gelernten Spruch auswählen und für anhaltende Felder eine freie Stelle am Boden antippen.
 
 Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
 
@@ -89,10 +89,10 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 | Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- |
-| Magie | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Automatisch |
+| Magie | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Automatisch |
 | Heilkunde | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Automatisch |
 | Magieresistenz | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Automatisch |
-| Magiekunde | Intelligenz | Angriffszauber wirken. +1 Schaden je 10 Ränge. | Automatisch |
+| Magiekunde | Intelligenz | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Automatisch |
 | Meditation | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
 | Geistkunde | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Automatisch |
 | Inschriftenkunde | Intelligenz | Runen schreiben und Zauberstäbe bauen. Mehr Runen und stärkere Stabangriffe. Bessere Stäbe ab 10, 30 und 60. | Automatisch |
@@ -103,6 +103,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | --- | --- | --- | --- |
 | Feuermachen | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
 | Reiten | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Automatisch |
+| Klettern | Stärke | Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg. | Automatisch |
 | Schwimmen | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
 | Holzfällen | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
 | Bergbau | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
@@ -138,6 +139,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Musizieren | Geschick | Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her. | Musik spielen |
 | Besänftigen | Intelligenz | Tiere mit Musik beruhigen. Wirkung hält länger. | Besänftigen |
 | Dissonanz | Intelligenz | Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden. | Missklang |
+
+Mit **Sprung** links neben dem Angriff oder **# / Bild ↑** springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 
 Die Tasten entsprechen der Standardbelegung. Über **0** oder im Rucksack belegst du **1–8** für diese Figur. Die Leertaste greift immer mit der gewählten Waffe an. Unter **B** zeigt das Zauberbuch, welche Zutaten fehlen. **4** liefert Glutharz am Baum, **5** Mondsplitter an einer Eisenader und **6** Flusstau beim Angeln. Sammle violettes Sternkraut mit **E**.
 
@@ -180,17 +183,23 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | 3 | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt 28 Leben. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | 18 Schaden · 12 m · verlangsamt 4,5 s. |
 | Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
+| – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
 | Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
+| – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Flusstau, 1 × Glockentau | 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
 | G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Alle in 7 m erhalten 20 Leben und volle Ausdauer. |
 | – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben. |
 | R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 26 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | 45 Schaden · 8 m |
 | – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Sternkraut, 1 × Salzrose | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
+| – | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Silbernessel, 1 × Sternkraut | 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
 | X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | 33 Schaden und halber Schaden an Monstern in 3,5 m. |
+| – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutharz, 1 × Blutwurz | Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Erlischt nach 10 s. |
 | – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
 | – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Frostlilie, 1 × Flusstau | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | 34 Schaden. Entzieht bis zu 17 Leben. |
+| – | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostlilie, 1 × Glockentau | 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |
 | N | Kettenblitz | 40 | Rolle · Dungeontruhen oder Kronenwächter | 35 | 12 s | 1 × Glockentau, 1 × Salzrose, 1 × Mondsplitter | 53 Schaden. Springt mit halber Kraft auf bis zu drei weitere Monster über. |
 | U | Eissturm | 50 | Rolle · Dungeontruhen oder Kronenwächter | 38 | 16 s | 1 × Frostlilie, 1 × Flusstau | 46 Schaden und halber Schaden an Monstern in 5 m. Verlangsamt 6 Sekunden. |
+| – | Meteoritenschauer | 55 | Rolle · Dungeontruhen oder Kronenwächter | 46 | 28 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Mondsplitter | 6 s lang 19 Schaden pro Sekunde und Feuer im Umkreis von 4,6 m. |
 | P | Sternenfall | 65 | Rolle · Kronenwächter | 54 | 22 s | 1 × Glutdistel, 1 × Sonnenblatt, 1 × Nachtlotus, 1 × Mondsplitter | 86 Schaden und halber Schaden an Monstern in 5 m. |
 
 ## Kräuter
@@ -635,13 +644,21 @@ Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gef
 
 ## Geländezauber
 
-| Spruch | Radius | Wirkung |
+| Spruch | Fläche | Wirkung auf die Umgebung |
 | --- | --- | --- |
-| Feuerkugel | 1,9 m | Entzündet Bäume und schmilzt Eis |
-| Feuerring | 3,5 m | Entzündet Bäume und schmilzt Eis |
-| Sternenfall | 5 m | Entzündet Bäume und schmilzt Eis |
-| Frostlanze | 4,7 m | Löscht Brände und bildet Eis für 60 Sekunden |
-| Eissturm | 6,5 m | Löscht Brände und bildet Eis für 90 Sekunden |
+| Feuerkugel | 1,9 m Radius | Entzündet Bäume und schmilzt Eis |
+| Feuerring | 3,5 m Radius | Entzündet Bäume und schmilzt Eis |
+| Sternenfall | 5 m Radius | Entzündet Bäume und schmilzt Eis |
+| Frostlanze | 4,7 m Radius | Löscht Brände und bildet Eis für 60 Sekunden |
+| Eissturm | 6,5 m Radius | Löscht Brände und bildet Eis für 90 Sekunden |
+| Feuerwand | 8 × 2 m | Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
+| Eisfläche | 3,6 m Radius | Löscht Brände und bildet Eis für 35 Sekunden ab dem letzten Impuls |
+| Windwirbel | 4,2 m Radius | Wirbelt Blätter auf und reißt Kräuter aus |
+| Meteoritenschauer | 4,6 m Radius | Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
+| Eisregen | 4,4 m Radius | Löscht Brände und bildet Eis für 50 Sekunden ab dem letzten Impuls |
+| Sprengfalle | 3,4 m Radius | Bei Auslösung · Verbrennt Kräuter, entzündet Bäume und schmilzt Eis |
+
+Auf freiem Boden wirken Feuerwand, Eisfläche, Windwirbel, Sprengfalle, Eisregen und Meteoritenschauer. Die Felder bleiben am gewählten Punkt und prüfen jede Sekunde, welche Feinde im Bereich stehen. Die Sprengfalle reagiert bereits beim Betreten. Sie zerfällt nach zehn Sekunden ungenutzt. Nur die direkt anvisierte fremde Figur ist ein mögliches PvP-Ziel. Der erste Treffer gibt pro Feld eine Übung. Für den Bonusschaden zählen Magie und die Hälfte der Magiekunde zusammen. Je 42 Punkte kommt ein Schaden pro Impuls hinzu, bei einer Falle ein Schaden je sechs Punkte.
 
 Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.
 

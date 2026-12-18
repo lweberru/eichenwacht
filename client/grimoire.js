@@ -38,8 +38,8 @@ export function spellBook(state, button, touch = false) {
         button('Zauberstab anlegen', 'weapon', 'magic')) +
     '<p>Angriffszauber · ' +
     accuracy(p, 'magic') +
-    ' % Trefferchance. Ohne Gegner fliegt der Zauber geradeaus. Auch dabei verbrauchst du Mana und Zutaten.</p>' +
-    '<p>Gelände wählen, dann einen Baum oder Wasser antippen. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
+    ' % Grundchance für direkte Treffer. Von oben sind bis zu fünf Prozentpunkte zusätzlich möglich. Ohne Gegner fliegt der Zauber geradeaus. Auch dabei verbrauchst du Mana und Zutaten.</p>' +
+    '<p>Gelände wählen, dann Wasser, Baum oder freien Boden antippen. Anhaltende Zauber treffen die Monster im Feld und im PvP nur die direkt anvisierte Figur. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
       : 'Zaubermeister Alrik steht südlich des Brunnens in Lichtfurt. Lerne bei ihm mit Gold oder einer passenden Schriftrolle.') +

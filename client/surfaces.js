@@ -91,6 +91,13 @@ export function terrainDetail(material, size, border = false) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: grain() }
     shader.uniforms.span = { value: size }
+    shader.vertexShader =
+      'varying float rockFace;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nrockFace=1.-normal.y;',
+      )
+    shader.fragmentShader = 'varying float rockFace;\n' + shader.fragmentShader
     shader.fragmentShader =
       'uniform sampler2D grain; uniform float span;\n' +
       shader.fragmentShader.replace(
@@ -99,6 +106,13 @@ export function terrainDetail(material, size, border = false) {
     vec2 p=(vMapUv-.5)*span;
     vec4 textureGrain=texture2D(grain,p*.31);
     float variation=texture2D(grain,p*.048).a-.5;
+    float stone=smoothstep(.04,.31,rockFace+variation*.08);
+    vec2 ledge=vec2(p.x+.43*p.y,p.y*2.7+.58*p.x);
+    float strata=texture2D(grain,ledge*.053+variation*.08).a;
+    float seam=smoothstep(.04,.17,abs(strata-.5));
+    float granite=strata*.48+.26*textureGrain.a+.25*textureGrain.r;
+    vec3 schist=mix(vec3(.051,.052,.059),vec3(.284,.267,.228),granite);
+    diffuseColor.rgb=mix(diffuseColor.rgb,schist*(.63+.37*seam),stone);
     diffuseColor.rgb*=(.735+.46*textureGrain.r+variation*.74)*vec3(.99,.97,1.08);
     ${border ? 'diffuseColor.a*=1.-smoothstep(.392,.499,max(abs(vMapUv.x-.5),abs(vMapUv.y-.5)));' : ''}
    `,

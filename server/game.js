@@ -1,3 +1,4 @@
+import { airTime, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
 import { trades, specialty, settlements } from '../client/provinces.js'
@@ -23,6 +24,8 @@ import {
   groupSpell,
 } from './combat.js'
 import { rally, chooseTarget, pursue } from './pursuit.js'
+import { zonesOfMagic } from '../client/elements.js'
+import { Fields } from './fields.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
 import { combatTime, recovery } from '../client/survival.js'
@@ -161,6 +164,7 @@ export class Game {
     this.tickCount = 0
     this.hazards = new Hazards(this)
     this.elements = new Elements(this)
+    this.fields = new Fields(this)
     this.command = command
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
@@ -416,6 +420,17 @@ export class Game {
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
+    if (m.op === 'leap') {
+      if (p.room || p.mount || s.saddle || swimming(p, this.elements.ice))
+        return err('Springen geht zu Fuß auf festem Boden.')
+      if (!ready(this, p, 'leap')) return
+      if (p.sp < 7) return err('Zum Springen brauchst du 7 Ausdauer.')
+      p.sp -= 7
+      recharge(p, 'leap', now, 1)
+      s.exertedUntil = Math.max(s.exertedUntil || 0, now + airTime)
+      this.event(p, 'leap')
+      return
+    }
     if (m.op === 'move') {
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
       const len = Math.max(1, Math.hypot(m.dx, m.dz))
@@ -981,18 +996,21 @@ export class Game {
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
     if (!ready(this, p, key)) return
     const field = point !== undefined
-    const foe = spell.power && !field ? this.enemy(p, id, spell.range, heading) : null
+    const lasting = Object.hasOwn(zonesOfMagic, key)
+    const foe = (spell.power || lasting) && !field ? this.enemy(p, id, spell.range, heading) : null
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
     if (group && (!p.team || !group.length)) return err('Kein passendes Teamziel im Umkreis von 18 m.')
-    const effect = field
-      ? this.elements.target(p, key, point, spell)
-      : foe
-        ? this.elements.plan(key, foe)
-        : null
-    if (field && !effect) return err('Kein passendes Geländeziel in Reichweite.')
-    if (spell.power && !foe && !field && id)
+    if ((spell.power || lasting) && !foe && !field && id)
       return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
+    const effect = lasting
+      ? this.fields.prepare(p, key, spell.range, point, foe, heading)
+      : field
+        ? this.elements.target(p, key, point, spell)
+        : foe
+          ? this.elements.plan(key, foe)
+          : null
+    if ((field || lasting) && !effect) return err('Kein passendes Geländeziel in Reichweite.')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
     const patient = key === 'heal' && id && id !== p.id ? this.online.get(id)?.p : p
@@ -1011,10 +1029,11 @@ export class Game {
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
     if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
-    if (spell.power) delete p.invisibleUntil
+    if (spell.power || lasting) delete p.invisibleUntil
     p.mp -= spell.mana
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
+    if (lasting) return effect()
     if (spell.power && !field) {
       if (!foe) {
         const impact = freePoint(p, heading, spell.range)
@@ -1130,6 +1149,7 @@ export class Game {
     this.events.tick()
     this.hunts.tick()
     this.hazards.tick()
+    this.fields.tick()
     this.quests.tick(dt)
     const homes = this.db.homes
     if (this.tickCount % 20 === 0) {
@@ -1158,25 +1178,39 @@ export class Game {
       if (p.fire?.until <= now) delete p.fire
       if (s.saddle) finishSeat(this, s)
       const active = !s.saddle && now - s.movingAt < 1600 && (dx || dz)
-      const inWater = swimming(p, this.elements.ice)
+      const airborne = leap(p, now) > 0
+      const inWater = !airborne && swimming(p, this.elements.ice)
+      let gained = 0
+      delete p.climbing
       const sprint = active && !inWater && s.run && p.sp > 1
       let distanceInWater = 0
       reconcile(p)
       if (active) {
-        let step = dt * travelSpeed(p, inWater, s.run, now),
-          vx = dx,
+        let vx = dx,
           vz = dz
         if (s.goal) {
           const d = dist(s.goal, p)
-          step = Math.min(step, Math.max(0, d - s.goal.stop))
           if (d > 0) {
             vx = (s.goal.x - p.x) / d
             vz = (s.goal.z - p.z) / d
           }
         }
+        const grade = slope(p, vx, vz)
+        let step = dt * travelSpeed(p, inWater, s.run, now, grade)
+        if (s.goal) step = Math.min(step, Math.max(0, dist(p, s.goal) - s.goal.stop))
         if (step > 0) {
           const before = { x: p.x, z: p.z }
           distanceInWater = move(p, vx * step, vz * step, nearby(p, homes), this.elements.ice)
+          if (airborne) distanceInWater = 0
+          else if (grade > 0.48 && !p.mount && !distanceInWater) {
+            gained = Math.max(0, altitude(p) - altitude(before))
+            if (gained > 0.001) p.climbing = true
+            p.climbMeters = (p.climbMeters || 0) + gained
+            if (p.climbMeters >= 3) {
+              p.climbMeters -= 3
+              train(p, 'climb')
+            }
+          }
           if (distanceInWater > 0) {
             p.swimMeters = (p.swimMeters || 0) + distanceInWater
             if (p.swimMeters >= 4) {
@@ -1216,7 +1250,7 @@ export class Game {
         if (p.litUntil <= now) {
           p.litUntil = 0
           this.note(p, 'Deine Fackel ist abgebrannt.')
-        } else if (distanceInWater > 0 || swimming(p, this.elements.ice)) {
+        } else if (distanceInWater > 0 || (!airborne && swimming(p, this.elements.ice))) {
           p.torchLeft = p.litUntil - now
           p.litUntil = 0
           this.note(p, 'Im Wasser erlischt deine Fackel.')
@@ -1241,9 +1275,11 @@ export class Game {
       const change =
         distanceInWater > 0
           ? -distanceInWater * (1.6 - 0.009 * rank(p, 'swim'))
-          : sprint
-            ? -dt * sprintCost(p)
-            : rest * (inWater ? 3 : 6 + rank(p, 'focus') / 18)
+          : gained > 0
+            ? -gained * (2 - rank(p, 'climb') * 0.011)
+            : sprint
+              ? -dt * sprintCost(p)
+              : rest * (inWater ? 3 : 6 + rank(p, 'focus') / 18)
       p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
       p.mp = Math.min(max.mp, p.mp + dt * (2.7 + rank(p, 'meditation') * 0.018))
       if (p.renewal > now) p.hp = Math.min(max.hp, p.hp + dt * 2)
@@ -1407,7 +1443,9 @@ export class Game {
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         vehicle: q.trip?.kind,
-        swimming: !q.trip && swimming(q, this.elements.ice),
+        cooldowns: leap(q, this.now) ? { leap: q.cooldowns.leap } : undefined,
+        climbing: q.climbing,
+        swimming: !q.trip && !leap(q, this.now) && swimming(q, this.elements.ice),
         angling: work?.kind === 'fish' || undefined,
         name: q.name,
         honor: q.honor,
@@ -1470,6 +1508,7 @@ export class Game {
       entities,
       spent: Object.keys(this.spent),
       timber: this.timber,
+      fields: this.fields.visible(p, range),
       blazes: Object.values(this.elements.blazes).filter((o) => dist(o, p) < 65),
       ice: this.elements.ice.filter((o) => dist(o, p) < 65),
       fires: this.players

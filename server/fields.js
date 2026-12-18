@@ -1,0 +1,133 @@
+import { zonesOfMagic, insideField } from '../client/elements.js'
+import { species, sight, depthAt, floorAt } from '../client/depths.js'
+import { outside, swimming } from '../client/land.js'
+import { dist, safe, nearby, move } from '../client/world.js'
+import { angry } from './taming.js'
+import { rank, train } from '../client/progression.js'
+import { freePoint, versusPlayer } from './combat.js'
+
+// Only the field geometry goes over the wire. Attribution, rolls, targets
+// and expiry live on the server and never depend on the viewer's frame rate.
+export class Fields {
+  active = []
+  constructor(game) {
+    this.g = game
+  }
+  prepare(p, key, range, point, foe, heading) {
+    const target = point === undefined ? foe || freePoint({ ...p }, heading, range) : point
+    if (
+      !target ||
+      !Number.isFinite(target.x) ||
+      !Number.isFinite(target.z) ||
+      p.room ||
+      dist(p, target) > range + 1e-6
+    )
+      return
+    const { x, z } = target,
+      d = depthAt(p)
+    if ((d ? !floorAt(d, x, z) : outside({ x, z })) || !sight(p, { x, z })) return
+    const a = dist(p, target) > 0.01 ? Math.atan2(x - p.x, z - p.z) : p.a || 0
+    const area = {
+      key,
+      x,
+      z,
+      a,
+      start: this.g.now,
+      until: this.g.now + zonesOfMagic[key].duration * 1000,
+    }
+    return () => {
+      p.a = a
+      const instance = { area, owner: p, duel: foe?.name ? foe.id : null, next: area.start }
+      this.active.push(instance)
+      this.g.event(p, key, { x, z })
+      if (!zonesOfMagic[key].trigger) this.pulse(instance)
+    }
+  }
+  visible(p, range) {
+    return this.active
+      .filter(({ area }) => dist(p, area) < range + 5 && sight(p, area))
+      .map((v) => v.area)
+  }
+  tick() {
+    const g = this.g
+    this.active = this.active.filter((f) => {
+      const { area: o, owner: p } = f
+      const s = g.online.get(p.id)
+      if (
+        !s ||
+        s.away ||
+        s.p !== p ||
+        p.room ||
+        p.death ||
+        p.trip ||
+        p.jail ||
+        depthAt(p) !== depthAt(o) ||
+        dist(p, o) > 42 ||
+        g.now >= o.until
+      )
+        return false
+      if (o.blast) return true
+      const def = zonesOfMagic[o.key]
+      if (def.trigger) {
+        if (g.now - o.start < 550 || !this.targets(f).some((m) => dist(o, m) <= def.trigger)) return true
+        o.blast = g.now
+        o.until = g.now + 690
+        this.pulse(f)
+      } else if (g.now >= f.next) this.pulse(f)
+      return true
+    })
+  }
+  targets({ area, owner: p, duel }) {
+    const g = this.g
+    const inside = (m) => m.hp > 0 && insideField(area, m) && !safe(m) && sight(area, m)
+    const foes = g.mobs.filter(
+      (m) => inside(m) && (species[m.type]?.dmg || angry(m, p, g.now)) && g.hunts.canHit(p, m),
+    )
+    // Ground targeting must never opt bystanders into PvP.
+    const q = duel && g.online.get(duel)?.p
+    if (q && g.canPvP(p, q) && inside(q)) foes.push(q)
+    return foes
+  }
+  push(o, m) {
+    const g = this.g
+    const distance = m.elite ? 0.52 : m.name ? 1.35 : 2.55
+    const a = dist(o, m) < 0.02 ? o.a : Math.atan2(m.x - o.x, m.z - o.z)
+    const obstacles = nearby(m, g.db.homes)
+    for (let d = 0; d < distance; d += 0.1) {
+      const q = { x: m.x, z: m.z }
+      move(q, 0.1 * Math.sin(a), 0.1 * Math.cos(a), obstacles, g.elements.ice)
+      if (safe(q) || (!m.name && swimming(q, g.elements.ice)) || !sight(m, q)) break
+      m.x = q.x
+      m.z = q.z
+    }
+  }
+  pulse(f) {
+    const { area: o, owner: p } = f,
+      g = this.g,
+      def = zonesOfMagic[o.key]
+    // Missed ticks are skipped after a stall. Never stack retroactive damage.
+    f.next = o.start + (Math.floor((g.now - o.start) / 1000) + 1) * 1000
+    g.elements.plan(o.key, o)?.(p)
+    const hits = []
+    for (const m of this.targets(f)) {
+      if (!f.trained) {
+        train(p, 'magic', 'evaluate')
+        f.trained = true
+      }
+      const raw =
+        def.damage + Math.floor((rank(p, 'magic') + rank(p, 'evaluate') * 0.5) / (def.trigger ? 6 : 42))
+      const damage = m.name ? versusPlayer(raw, 0, true) : raw
+      const value = m.name ? g.damage(m, damage, true, 0.35) : damage + (m.weak > g.now ? m.extra : 0)
+      hits.push({ x: m.x, z: m.z, to: m.id, value })
+      if (def.slow)
+        m.slow = Math.max(
+          m.slow || 0,
+          g.now + (m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),
+        )
+      if (def.wind) this.push(o, m)
+      g.hit(p, m, damage, true)
+    }
+    for (const s of g.online.values())
+      if (dist(o, s.p) < 36 && sight(o, s.p)) s.send({ pulse: o.key, x: o.x, z: o.z, hits })
+  }
+}
