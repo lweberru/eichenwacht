@@ -151,6 +151,8 @@
 
 ## Offen
 
+- [ ] Die Wirkung von PvP-Manövern im Verhältnis zur Angriffspause, die Gegenwehr gegen bewegliche Bogenschützen und die sehr kurzen Bosskämpfe starker Fünferteams in weiteren [Kampfsimulationen](BALANCING.md) und mit Spielergruppen testen.
+
 - [ ] Regeneration, Gruppenheilung und Duelllänge bei hohen Grundwerten mit echten Spielergruppen prüfen. Dabei gemischte Teams, Bosse und lange Kämpfe mit Tränken vergleichen.
 
 - [ ] Bildrate, Fußkontakt an steilen Hängen und Übergang nach einem Update auf echten iPads bei wechselnder Netzqualität prüfen. Der Bewegungstest simuliert unterschiedliche Bildraten auf ebenem Boden.
@@ -179,6 +181,10 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 
+## Kampfsimulation
+
+Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 je 100 Kämpfe in 100 Begegnungen. Das [lokale Werkzeug](BALANCING.md) vergleicht Duelle unterschiedlicher Stärke, Waffen und Taktiken, zwei Championarten sowie drei Weltbosse mit Gruppen bis fünf Figuren. Es erfasst Siege, Niederlagen, Bossschutz, Remis, Zeitlimits und die Dauer ab Annäherung. [Alle 10.000 Versuche nach Begegnung](docs/Kampfergebnisse.md)
+
 ## Lasttest
 
 **Planungswert für die vorhandene STACKIT-VM mit einer vCPU** · 40 bis 60 gleichzeitig aktive Spieler bei gemischter Nutzung. Bei Veranstaltungen mit vielen Figuren am selben Ort zunächst 30 bis 40 vorsehen. Das Spiel erzwingt diese Schätzung nicht als Obergrenze.
@@ -200,6 +206,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **Kampfsimulation vom 18. Dezember 2026** · 325 automatisierte Tests bestanden. Vier zusätzliche Tests prüfen Seitenwechsel, Wiederholbarkeit, Heilung und Verbrauch, Bossschutz und die Behandlung von Zeitlimits. Je zwei Kämpfe aus jeder Begegnung sowie alle 100 Versuche eines Duells und eines Bosskampfs wurden mit denselben Zufallswerten wiederholt. Die Ergebnisse stimmten überein. Das Werkzeug läuft getrennt vom Spielbetrieb.
 
 - **0.29.0** hat 321 automatisierte Tests bestanden. Geprüft sind alle 76 Grundwertränge, die einmalige Umrechnung einschließlich gefallener Figuren und unterbrochener Admin-Tests, Erholung im Kampf und in Ruhe, Tränke, Heilung bei unterschiedlichen Lebensbalken sowie die Wirkung von Waffen, Zaubern und Feldern. In Chromium und WebKit wurden mit einer Testfigur die Anzeigen unter K, I und B, die Admin-Grenzen, der Wechsel zu Rang 100 und die Rückkehr zu den ursprünglichen Werten geprüft. Der Test für den Waldüberfall setzt einen Angreifer mit freier Sicht voraus. 350 zufällig gewählte Anmarschwege wurden zusätzlich auf die Reaktion nach einem Treffer geprüft. Tests mit echten Spielergruppen stehen aus.
 
@@ -306,6 +314,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **18. Dezember 2026** ergänzt die Kampfsimulation und eine erste Vergleichsreihe für 0.29.0. Die Spielregeln bleiben unverändert.
 
 - **0.29.0** vom 18. Dezember 2026 verstärkt die Wirkung hoher Grundwerte und passt Erholung, Heilzauber und alle acht Tränke an. Wirbel und Donnerfaust bleiben auch bei hohem Angriffstempo stärker als Standardangriffe. Trefferchance und Schaden gegen andere Spieler behalten ihre bisherigen Obergrenzen.
 - **0.28.0** vom 18. Dezember 2026 ergänzt die Zauberleiste, einen durchsuchbaren Rucksack, frei verschiebbare Symbole, automatische Platzierung der Questhinweise und neue Animationen für die Standardangriffe.

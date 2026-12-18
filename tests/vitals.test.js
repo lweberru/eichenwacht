@@ -11,6 +11,8 @@ import { armament } from '../client/equipment.js'
 import { healingPower, regeneration, potionPower } from '../client/vitals.js'
 import { potionText, spellText } from '../client/vitalText.js'
 import { finishFlights } from './flights.js'
+import { fight, profile } from '../tools/arena.mjs'
+import { scenarios, series, summary } from '../tools/balance.mjs'
 
 const stats = (n) => ({ str: n, dex: n, int: n, agi: n })
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' vs ' + b)
@@ -243,4 +245,67 @@ test('Active recovery follows individual mana and stamina reserves, including te
   p.sp = 224
   act({ op: 'skill', skill: 'music' })
   assert.equal(p.sp, 225)
+})
+
+test('Paired combat trials swap sides but report health and victories in the original order', () => {
+  const cases = scenarios()
+  assert.equal(new Set(cases.map((m) => m.id)).size, cases.length)
+  const [a, b] = series(
+    cases.find((m) => m.id === 'pvp-75-75'),
+    2,
+    290,
+  )
+  assert.equal(a.seed, b.seed)
+  assert.equal(a.seconds, b.seconds)
+  assert.deepEqual(a.hp, [...b.hp].reverse())
+  assert.equal(summary([a, b]).winRate, 50)
+  for (const r of series(
+    cases.find((m) => m.id === 'pvp-75-100'),
+    2,
+    290,
+  )) {
+    assert.equal(r.outcome, r.hp[0] === 0 ? 'loss' : 'win')
+    assert.ok(r.actions.basic && r.actions.special && r.actions.potion)
+  }
+})
+
+test('Team trials reproduce spells, resource use and incoming damage on a fresh game', () => {
+  const match = scenarios().find((m) => m.id === 'boss-dragon-3-50')
+  const first = fight(match, 1834692276)
+  assert.deepEqual(first, fight(match, 1834692276))
+  assert.ok(first.enemyHP < first.enemyMax)
+  assert.ok(first.actions.heal && first.actions.aegis && first.actions.chorus)
+  assert.ok(first.actions.potion > 0 && first.actions.potion <= 6)
+  const dry = fight({ ...match, pots: 0 }, 1834692276)
+  assert.ok(!dry.actions.potion && !dry.actions.mana)
+})
+
+test('Champions admit solo attempts. Boss protection ends a trial as soon as only one remains', () => {
+  const original = Math.random
+  const match = { type: 'dragon', elite: 'boss', party: [profile(25)] }
+  assert.throws(() => fight(match, 7), /Teamgröße/)
+  assert.equal(Math.random, original)
+  const solo = fight({ ...match, elite: 'champion' }, 7)
+  assert.ok(solo.enemyHP < solo.enemyMax && solo.outcome !== 'protected')
+  const pair = fight({ ...match, party: [profile(25), profile(25, 'healer')] }, 1834692276)
+  assert.equal(pair.outcome, 'protected')
+  assert.equal(pair.alive, 1)
+  assert.ok(pair.enemyHP > 0)
+  assert.equal(Math.random, original)
+})
+
+test('Duration excludes timeouts, win rate includes them and a failed fight has no win time', () => {
+  const timeout = fight({ party: [profile(100), profile(100)], seconds: 1 }, 7)
+  assert.equal(timeout.outcome, 'timeout')
+  assert.equal(summary([timeout]).median, null)
+  const stats = summary([
+    timeout,
+    { outcome: 'win', seconds: 10 },
+    { outcome: 'loss', seconds: 30 },
+    { outcome: 'protected', seconds: 15 },
+  ])
+  assert.equal(stats.winRate, 25)
+  assert.equal(stats.median, 15)
+  assert.equal(stats.winMedian, 10)
+  assert.equal(summary([{ outcome: 'loss', seconds: 5 }]).winMedian, null)
 })

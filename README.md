@@ -22,6 +22,10 @@ Unter **O → Grafik** oder über das Porträt schaltest du zwischen **Hoch** un
 
 Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md) erlaubt das gemeinsame Entwickeln, Verändern, kostenlose Weitergeben und Betreiben kostenloser Spielserver. Kommerzielle Angebote wie bezahlter Zugang, Ingame-Verkäufe und Werbeeinnahmen sind ausgeschlossen. Für [Drittbestandteile](THIRD_PARTY.md) gelten die jeweils angegebenen Lizenzen.
 
+### Kampfbalance prüfen
+
+Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 10.000 Duelle und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [Alle Ergebnisse von 0.29.0](docs/Kampfergebnisse.md)
+
 ## Eine Runde beginnen
 
 Öffne die Adresse deines Spielservers in einem Browser mit WebGL 2. Falls du Eichenwacht noch in einer Version vor **0.26.0** geöffnet hast, lade das Spiel einmal neu.
