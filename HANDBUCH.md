@@ -36,14 +36,14 @@ Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grun
 
 ## Heilung und Tränke bei voll ausgebildeten Fertigkeiten
 
-| Grundwert | Heilung | Quellsegen | Chor des Lebens | Heiltrank | Mondtrank | Ausdauertrank |
-| --- | --- | --- | --- | --- | --- | --- |
-| 25 | 48 | 60 | 52 | 70 | 88 | 95 |
-| 38 | 50 | 61 | 54 | 74 | 93 | 100 |
-| 50 | 54 | 65 | 57 | 79 | 98 | 104 |
-| 75 | 67 | 74 | 69 | 96 | 113 | 117 |
-| 90 | 80 | 84 | 80 | 109 | 124 | 126 |
-| 100 | 88 | 90 | 87 | 120 | 133 | 133 |
+| Grundwert | Heilung | Lebensstrom je Sekunde | Quellsegen | Chor des Lebens | Heiltrank | Mondtrank | Ausdauertrank |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 25 | 48 | 7 | 60 | 52 | 70 | 88 | 95 |
+| 38 | 50 | 7 | 61 | 54 | 74 | 93 | 100 |
+| 50 | 54 | 7 | 65 | 57 | 79 | 98 | 104 |
+| 75 | 67 | 8 | 74 | 69 | 96 | 113 | 117 |
+| 90 | 80 | 9 | 84 | 80 | 109 | 124 | 126 |
+| 100 | 88 | 10 | 90 | 87 | 120 | 133 | 133 |
 
 ## Übungen pro Rang
 
@@ -78,11 +78,11 @@ Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Selte
 
 Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
 
-Alle 22 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
+Alle 23 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
 
 Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
 
-Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel für **Heilung** oder **Lebensstrom**. Über dem Porträt siehst du die Restzeiten von Mondschutz, Sternenwall und Lebensstrom. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
 
 Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).
 
@@ -229,9 +229,10 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | – | Feuerkugel | 0 | Bei Spielbeginn | 12 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
 | – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein befreundetes Ziel um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
-| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | 20 Sekunden lang 8 Schaden weniger pro Treffer. |
+| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Je nach Geistkunde 20–38 s lang 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
 | – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
 | Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
+| – | Lebensstrom | 14 | 45 Gold | 24 | 20 s | 1 × Sternkraut, 1 × Silbernessel | Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Nicht stapelbar. |
 | – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Flusstau, 1 × Glockentau | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
 | G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Heilt im Umkreis von 7 m bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
 | – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
@@ -587,7 +588,7 @@ Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegn
 | 3 | Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
 | 4 | Gildenmeister | Aufträge abbrechen, Ränge vergeben, ausschließen, Stein versetzen, Leitung übertragen, Gilde auflösen |
 
-Gildenstein im eigenen Haus · 30 × Eisenerz, 8 × Mondsplitter, 200 × Gold. Für das Wappen stehen 6 Zeichen und 6 Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.
+Gildenstein im eigenen Haus · 30 × Eisenerz, 8 × Mondsplitter, 200 × Gold. Für das Wappen stehen 6 Zeichen und 6 Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Unter **Meine Gilde** schlägt die Suche beim Tippen bis zu fünf Namen vor. Wähle einen Vorschlag und bestätige mit **Einladen**. Einladungen und Bewerbungen verfallen nach sieben Tagen.
 
 ## Gildenaufträge
 

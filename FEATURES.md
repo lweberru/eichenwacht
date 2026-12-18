@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.30.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.31.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -32,6 +32,7 @@
 | Heimweg und Teamkarte | Türkises Haussymbol, farbige Nummern für das Team auf Welt- und Minikarte und am Lebensbalken. Entfernung und Richtung folgen dem Ziel, auch mit Hinweisen für Gebäude und Dungeons. Bei Ankunft oder Abbruch kehrt die Auftragsanzeige zurück. | M, H → Heimweg anzeigen, 9 → Finden |
 | Teams | Bis zu fünf Figuren einschließlich Leitung, Einladung, Leitungswechsel, gemeinsame Siegel, Schutz vor Angriff und Diebstahl im Team, Lebensbalken, gezielte Heilung, automatische Goldteilung, versiegelte Bergung und Rückgabe von Teamgepäck | Team, 9, Kreuz am Lebensbalken |
 | [Gilden](README.md#gilden) | Öffentliches Verzeichnis, vier Ränge, Übergabe, Einladungen mit Zustimmung, Bewerbungen, interner Chat und Anschlagbrett. Keine gegenseitigen Angriffe oder Diebstähle, Einzelheilung und Gepäckbergung. | Aktionen → Gilden, F3, Rangliste |
+| Gildeneinladungen | Bis zu fünf passende Figurennamen beim Tippen, auch offline. Berücksichtigt Umlaute und Teilnamen. Bereits gebundene Figuren und offene Anfragen dieser Gilde werden ausgeblendet. | F3 → Meine Gilde → Einladen, Klick, Touch oder ↑ / ↓ und Enter |
 | [Gildenaufträge](README.md#gildenaufträge-und-stufen) | Acht gemeinsame Aufträge, fünf Gildenstufen, Fortschritt über Neustarts, 25 % mehr Ruhm ab zwei beteiligten Figuren, bis 20 % mehr Auftragsgold, anteilige Auszahlung auch offline und Chronik der letzten acht Abschlüsse | Aktionen → Gilden → Aufträge, F3 |
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
@@ -58,7 +59,7 @@
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
 | Feuer und Eis | Fünf Sofortzauber sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
-| Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 46 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 22 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Bis zu 24 private Befehle auf einmal einfügen. Temporäres Testprofil nur für die eigene aktive Figur mit aufgedeckter Karte und wahlweise ohne Verbrauch von Kampfmaterial. | Welt verwalten, Admin am Chat, /admin, /hilfe |
+| Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 46 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 23 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Bis zu 24 private Befehle auf einmal einfügen. Temporäres Testprofil nur für die eigene aktive Figur mit aufgedeckter Karte und wahlweise ohne Verbrauch von Kampfmaterial. | Welt verwalten, Admin am Chat, /admin, /hilfe |
 | Adminreisen | Eigene Figur zum freien Platz am Ort, NPC, Dungeoneingang, zu Koordinaten oder einer aktiven Figur bringen. Private Häuser erfordern Zutritt. | Teleport, /tp |
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
@@ -82,11 +83,11 @@
 | Charakterentwicklung | 46 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, Leertaste, 4 |
 | [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Detailansicht mit Aktionen und direkter Waffenwechsel. | I |
-| [Zauberleiste](docs/Zauberleiste.jpg) | Der angelegte Stab öffnet rechts alle 22 Sprüche mit Voraussetzungen, Abklingzeiten und elf Bodenzielen. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Ordnen, Gelände |
-| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 22 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Vorgabe mit drei Waffenwechseln und fünf Vorräten. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
-| Symbole | Bilder für alle 89 Gegenstände und 22 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
+| [Zauberleiste](docs/Zauberleiste.jpg) | Der angelegte Stab öffnet rechts alle 23 Sprüche mit Voraussetzungen, Abklingzeiten und elf Bodenzielen. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Ordnen, Gelände |
+| Schnelltasten | Acht gespeicherte Plätze je Figur für alle 23 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Vorgabe mit drei Waffenwechseln und fünf Vorräten. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
+| Symbole | Bilder für alle 89 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
 | Ausrüstung | Je fünf Güten für sieben Waffen, Rüstung und Schild. Waffen erfordern Rang 0/10/25/45/70. Höhere Güten nur durch Herstellung, Beute und Spielerhandel. Legendäre Stücke nur als Bossbeute oder aus Spielerbesitz | I, C |
-| Magie | 22 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit zehn Goldlektionen und zehn Schriftrollenlektionen | B, E |
+| Magie | 23 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
@@ -97,6 +98,8 @@
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
+| Lebensstrom | Ab Magie 14 bei Alrik für 45 Gold. Heilt dich oder ein Team- oder Gildenmitglied in Sichtweite bis 10 m zehnmal im Sekundenabstand um 3–10 Leben. Kostet 24 Mana, ein Sternkraut und eine Silbernessel. Pro Ziel nur einmal aktiv, 20 s Abklingzeit | Figur oder Lebensbalken, Zauberleiste, B |
+| Sichtbare Zauber | Mondschutz, Sternenwall und Lebensstrom begleiten die Figur bis zum Ablauf. Jedes Symbol über dem eigenen Porträt zählt die Sekunden getrennt herunter, auch in der Ich-Perspektive. Das Heilziel zeigt seine Restzeit. | Porträt und Zielanzeige |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
 | Duelle | Waffenschaden nach Angriffsdauer, Bonus für offensive Manöver, höchstens 35 % des maximalen Lebens je Waffentreffer vor Abwehr. Bogen und Armbrust treffen aus dem Stand härter und bremsen beim Schuss auf Spieler kurz ab | Waffendetails, 1–3 |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
@@ -155,6 +158,7 @@
 
 ## Offen
 
+- [ ] Auf einem echten iPad die Gildensuche bei eingeblendeter Tastatur sowie die Lesbarkeit und Bildrate mehrerer gleichzeitiger Schutz- und Heilzauber prüfen.
 - [ ] Mit Spielergruppen untersuchen, warum bei Rauchnarbe auf Rang 75 die vierte Figur die Siegquote von 7 auf 97 % hebt. Weitere [Kampfsimulationen](BALANCING.md) mit anderer Rollenverteilung, gezielter Deckung sowie Bogen gegen Magie auf hohen Rängen durchführen.
 
 - [ ] Regeneration, Gruppenheilung und Duelllänge bei hohen Grundwerten mit echten Spielergruppen prüfen. Dabei gemischte Teams, Bosse und lange Kämpfe mit Tränken vergleichen.
@@ -210,6 +214,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.31.0** hat 343 automatisierte Tests bestanden. Neue Prüfungen decken Suchrechte, Umlaute, offene Einladungen, Zielwahl, Heilgrenze, zu spät ausgeführte Spielschritte, doppelte Zauber, Tod, Neustart und das unabhängige Ende der Effekte ab. In lokalen Testwelten mit Chromium und WebKit wurden Namensvorschläge, Einladungen und die drei gleichzeitig aktiven Zauber geprüft. Eine verletzte Testfigur erhielt in zehn Sekunden 100 Leben. Die Effekte verschwanden einzeln beim Ablauf.
 
 - **0.30.0** hat 335 automatisierte Tests bestanden. Geprüft sind unter anderem die Umstellung laufender Jagden, PvP-Schaden, ein vollständiger Wetter- und Tageszyklus, alle Schutzpunkte, beide Todesoptionen, die Wiederanmeldung und die Schwimmbewegung. Chromium zeigte in einer lokalen Testszene alle sieben Begleiter im Fluss, am Ufer, auf Eis und auf einer Brücke. Zwei Tastendrücke auf V sendeten jeweils einen Reitbefehl. Die 100 Duelle gegen den beweglichen Bogen auf Rang 100 ließen sich mit identischen Ergebnissen wiederholen. Die neuen Bewegungen wurden noch auf keinem echten iPad geprüft.
 
@@ -320,6 +326,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.31.0** vom 18. Dezember 2026 ergänzt Namensvorschläge für Gildeneinladungen und Lebensstrom für die gezielte Heilung über Zeit. Mondschutz, Sternenwall und Lebensstrom bleiben während ihrer gesamten Wirkung sichtbar.
 
 - **0.30.0** vom 18. Dezember 2026 macht Champions und Weltbosse widerstandsfähiger und stärkt Spezialangriffe im PvP. Die Simulation umfasst jetzt auch die ersten Fertigkeitsränge. Mehr Sonne, längere Tage, schwimmende Begleiter und Wiederbelebung in der nächsten Schutzzone verkürzen und erleichtern den Rückweg.
 

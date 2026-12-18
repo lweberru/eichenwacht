@@ -19,6 +19,7 @@ export function fall(game, p, killer) {
   endTest(game, p)
   delete p.exposed
   delete p.fire
+  delete p.lifeflow
   const by = killer?.name || label[killer?.type] || 'die Wildnis'
   if (killer?.name) {
     if (killer !== p && p.karma > 0)

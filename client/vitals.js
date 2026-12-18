@@ -42,6 +42,8 @@ export function healingPower(caster, key, patient = caster) {
   switch (key) {
     case 'heal':
       return 28 + Math.floor(magic / 5) + bonus + Math.round(extra * 0.12)
+    case 'lifeflow':
+      return 3 + Math.floor((magic + rank(caster, 'heal')) / 50) + Math.round(bonus / 10 + extra / 125)
     case 'spring':
       return (
         20 +

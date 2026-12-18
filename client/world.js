@@ -577,7 +577,7 @@ export const spells = {
     mana: 20,
     cost: { shard: 1 },
     delay: 900,
-    desc: '20 Sekunden lang 8 Schaden weniger pro Treffer.',
+    desc: 'Je nach Geistkunde 20–38 s lang 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8.',
   },
   bolt: {
     name: 'Donnerkeil',

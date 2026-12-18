@@ -1,6 +1,7 @@
 import { weaponFX } from './weaponFX.js'
 import { ground } from './relief.js'
 import { fieldEffects } from './fieldFX.js'
+import { sustainedMagic } from './auras.js'
 import { techniqueFX } from './arts.js'
 import { arrowRelease, arrowTravel, impactTime } from './combat.js'
 import * as T from './vendor/three.module.min.js'
@@ -17,6 +18,7 @@ export const palettes = {
   blizzard: [0x277aff, 0xc9ffff],
   drain: [0xd31454, 0xff6893],
   heal: [0x23ed91, 0xeeff94],
+  lifeflow: [0x39ff96, 0xe9ffab],
   spring: [0x14eacb, 0xaffeec],
   ward: [0xa444ff, 0xe9b9ff],
   invisible: [0x599aff, 0x89ffe6],
@@ -49,13 +51,15 @@ export function sorcery(scene, glowTex, position = () => undefined) {
   const batches = [],
     alive = [],
     dummy = new T.Object3D()
-  function batch(geometry, limit, additive = true) {
-    const material = new T.MeshBasicMaterial({
-      transparent: additive,
-      blending: additive ? T.AdditiveBlending : T.NormalBlending,
-      depthWrite: !additive,
-      side: T.DoubleSide,
-    })
+  function batch(geometry, limit, additive = true, custom) {
+    const material =
+      custom ||
+      new T.MeshBasicMaterial({
+        transparent: additive,
+        blending: additive ? T.AdditiveBlending : T.NormalBlending,
+        depthWrite: !additive,
+        side: T.DoubleSide,
+      })
     const mesh = new T.InstancedMesh(geometry, material, limit)
     mesh.count = 0
     mesh.frustumCulled = false
@@ -121,11 +125,12 @@ export function sorcery(scene, glowTex, position = () => undefined) {
   const basic = weaponFX(scene, { gem, loop, beam, batch })
   const art = techniqueFX({ gem, loop, beam, dome })
   const paintFields = fieldEffects(scene, { gem, beam, loop, batch })
+  const paintAuras = sustainedMagic({ gem, beam, loop, batch }, position)
   function follow(to, id) {
     const p = id && position(id)
     if (p && Math.hypot(to.x - p.x, to.z - p.z) < 16) to.set(p.x, p.y + 1.03, p.z)
   }
-  function paint(t, low, fields = [], clock, p) {
+  function paint(t, low, fields = [], clock, p, entities = [], eyes) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
     for (let j = alive.length - 1; j >= 0; j--) {
@@ -264,6 +269,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     }
     basic.flush()
     paintFields(fields, clock, low, p)
+    paintAuras(entities, clock, t, low, eyes)
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0
       if (mesh.visible) {

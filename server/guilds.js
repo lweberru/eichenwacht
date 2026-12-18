@@ -7,6 +7,9 @@ import { combatTime } from '../client/survival.js'
 const clean = (value) =>
   typeof value === 'string' ? value.normalize('NFC').replace(/\s+/gu, ' ').trim() : ''
 const fold = (name) => name.toLocaleLowerCase('de')
+const plain = (name) => name.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ß', 'ss')
+const expanded = (name) =>
+  name.replaceAll('ä', 'ae').replaceAll('ö', 'oe').replaceAll('ü', 'ue').replaceAll('ß', 'ss')
 const week = 7 * 86400000
 export const guildmates = (a, b) => !!a?.guild && a.guild === b?.guild
 
@@ -27,6 +30,25 @@ export class Guilds {
   }
   officers(g) {
     return this.members(g).filter((q) => q.guildRank >= 3)
+  }
+  // Only return a short list for this guild. An offline character can still accept later.
+  suggestions(g, query) {
+    const text = fold(clean(query))
+    if (!text || text.length > 18) return []
+    const term = plain(text)
+    if (!term) return []
+    const pending = new Set(g.requests.map((r) => r.player))
+    const hits = []
+    for (const q of this.characters.values()) {
+      if (q.guild || pending.has(q.id)) continue
+      const name = fold(q.name)
+      const parts = [plain(name), expanded(name)]
+      if (!parts.some((s) => s.includes(term))) continue
+      const priority = name === text ? 0 : parts.some((s) => s.startsWith(term)) ? 1 : 2
+      hits.push({ id: q.id, name: q.name, priority })
+    }
+    hits.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name, 'de'))
+    return hits.slice(0, 5).map(({ id, name }) => ({ id, name }))
   }
   prune() {
     for (const g of this.groups)
@@ -170,11 +192,15 @@ export class Guilds {
     }
     const g = this.find(m.guild)
     if (!g) return fail('Diese Gilde existiert nicht mehr.')
+    if ((action === 'suggest' || action === 'invite') && !(p.guild === g.id && p.guildRank >= 3))
+      return fail('Nur Vogt und Gildenmeister dürfen einladen.')
+    if (action === 'suggest') {
+      if (!Number.isSafeInteger(m.search)) return
+      return s.send({ guildSuggestions: { search: m.search, matches: this.suggestions(g, m.query) } })
+    }
     const request = g.requests.find((r) => r.id === id)
     if (action === 'apply' || action === 'invite') {
       const invite = action === 'invite'
-      if (invite && (p.guild !== g.id || p.guildRank < 3))
-        return fail('Nur Vogt und Gildenmeister dürfen einladen.')
       const name = fold(clean(m.name))
       const target = invite
         ? id

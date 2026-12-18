@@ -179,7 +179,10 @@ function own(g, state, home) {
     html +=
       '<p>Der Stein ist eingelagert. Der Gildenmeister kann ihn im eigenen Haus wieder aufstellen.</p>'
   if (p.guildRank >= 3) {
-    html += `<h3>Einladen</h3><div class="options"><input id="guild-invite" aria-label="Figurenname" placeholder="Figurenname" maxlength="18" autocomplete="off">${btn('invite', 'Einladen')}</div>`
+    html += `<h3>Einladen</h3>
+ <div class="options"><input id="guild-invite" role="combobox" aria-label="Figurenname" placeholder="Figurenname suchen" maxlength="18" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" aria-controls="guild-matches" aria-expanded="false">${btn('invite', 'Einladen', '', 'disabled')}</div>
+ <ul id="guild-matches" role="listbox" aria-label="Gildenlose Figuren" hidden></ul>
+ <small id="guild-hint" role="status"></small>`
     for (const r of g.requests)
       html += `<div class="guild-row"><div><strong>${esc(r.name)}</strong><small>${r.by ? 'Eingeladen von ' + esc(r.by) : 'Bewerbung'}</small></div>
   ${r.by ? btn('cancel', 'Zurückziehen', r.id) : btn('approve', 'Aufnehmen', r.id) + btn('reject', 'Ablehnen', r.id)}</div>`
@@ -192,6 +195,93 @@ function own(g, state, home) {
   } else
     html += `<details><summary>Gilde verlassen</summary><p>${hall?.owner === p.id ? 'Das Gildenhaus schließt. ' : ''}Der Gildenzugang endet sofort.</p>${btn('leave', 'Austritt bestätigen')}</details>`
   return html
+}
+// A response can arrive after editing, choosing a name or reopening the panel.
+let search = 0
+export function bindGuildInvite(main, guild, send) {
+  const field = main.querySelector('#guild-invite')
+  if (!field) return
+  const button = main.querySelector('[data-guild="invite"]')
+  const list = main.querySelector('#guild-matches')
+  const hint = main.querySelector('#guild-hint')
+  let timer,
+    active = -1
+  function close() {
+    clearTimeout(timer)
+    search++
+    active = -1
+    list.hidden = true
+    list.replaceChildren()
+    field.setAttribute('aria-expanded', 'false')
+    field.removeAttribute('aria-activedescendant')
+    hint.textContent = ''
+  }
+  function select(id) {
+    button.dataset.item = id
+    button.disabled = !id
+  }
+  function request() {
+    close()
+    select('')
+    const query = field.value.trim()
+    if (!query) return
+    const token = search
+    timer = setTimeout(() => {
+      if (field.isConnected && search === token)
+        send({ op: 'guild', action: 'suggest', guild, query, search: token })
+    }, 140)
+  }
+  field.oninput = request
+  field.onfocus = () => {
+    if (field.value && !button.dataset.item) request()
+  }
+  field.onblur = close
+  // Leave native button activation to the browser, outside the game's chat and attack shortcuts.
+  button.onkeydown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+  }
+  // Keep focus until click. Cancelling pointerdown also suppresses taps in WebKit.
+  list.onmousedown = (event) => event.preventDefault()
+  field.onkeydown = (event) => {
+    if (event.isComposing || list.hidden) return
+    const { key } = event
+    if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(key)) return
+    event.preventDefault()
+    if (key === 'Escape') return close()
+    const rows = list.children
+    if (key === 'Enter') return rows[Math.max(0, active)].click()
+    if (active >= 0) rows[active].setAttribute('aria-selected', 'false')
+    const step = key === 'ArrowDown' ? 1 : -1
+    active = active < 0 && step < 0 ? rows.length - 1 : (active + step + rows.length) % rows.length
+    rows[active].setAttribute('aria-selected', 'true')
+    field.setAttribute('aria-activedescendant', rows[active].id)
+    rows[active].scrollIntoView({ block: 'nearest' })
+  }
+  return ({ search: token, matches }) => {
+    if (token !== search || !field.isConnected) return
+    if (!matches.length) {
+      hint.textContent = 'Keine passende Figur gefunden, die du einladen kannst.'
+      return
+    }
+    for (const [i, match] of matches.entries()) {
+      const row = document.createElement('li')
+      row.id = 'guild-match-' + i
+      row.setAttribute('role', 'option')
+      row.setAttribute('aria-selected', 'false')
+      row.textContent = match.name
+      row.onclick = (event) => {
+        field.value = match.name
+        select(match.id)
+        close()
+        if (event.detail) field.blur()
+      }
+      list.append(row)
+    }
+    if (matches[0].name.toLowerCase() === field.value.trim().toLowerCase()) select(matches[0].id)
+    list.hidden = false
+    field.setAttribute('aria-expanded', 'true')
+    list.scrollIntoView({ block: 'nearest' })
+  }
 }
 export function guildPanel(state, book, pane) {
   const p = state.me,

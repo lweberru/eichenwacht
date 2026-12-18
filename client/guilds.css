@@ -92,6 +92,47 @@
   width: 100%;
   margin-top: 5px;
 }
+#guild-invite {
+  font-size: 16px;
+}
+#guild-matches {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  max-height: min(220px, 30vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #79603e;
+  border-radius: 6px;
+  background: #101f23;
+}
+#guild-matches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+#guild-matches li + li {
+  border-top: 1px solid #e6bd742e;
+}
+#guild-matches li::after {
+  content: 'Übernehmen';
+  color: #a4dcca;
+  font-size: 12px;
+  margin-left: 8px;
+}
+#guild-matches li:is(:hover, [aria-selected='true']) {
+  background: #25473f;
+  color: #ffdf96;
+}
+#guild-hint:not(:empty) {
+  margin: 0 0 10px;
+  color: #f0cd94;
+}
 .guild-dot {
   width: 8px;
   height: 8px;

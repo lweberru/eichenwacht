@@ -16,7 +16,7 @@ export function releaseInfo(project) {
       .filter((e) => e.isFile())
       .map((e) => path.join(e.parentPath, e.name))
       .sort()) {
-      if (!/\.(js|mjs|cjs|html|css|webmanifest|png|webp|mp3|woff2|jpg)$/.test(entry)) continue
+      if (!/\.(js|mjs|cjs|html|css|webmanifest|png|webp|mp3|woff2|jpg|svg)$/.test(entry)) continue
       hash.update(path.relative(project, entry)).update('\0').update(fs.readFileSync(entry))
     }
   }

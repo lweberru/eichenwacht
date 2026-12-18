@@ -6,7 +6,7 @@ import { gameWindows } from './windows.js'
 import { hasCommand, linesOf, listError } from './commands.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
-import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
+import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
 import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
@@ -69,7 +69,7 @@ import {
   agilitySkills,
 } from './progression.js'
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
-import { dist, safe, zone, skills, names, recipes, price, label } from './world.js'
+import { dist, safe, zone, skills, names, recipes, price, label, spells } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
@@ -258,7 +258,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   const readSurvey = surveyReader()
-  let board, guildBook, guildPane, selection, lastDepartureTick
+  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick
   let page = '',
     tab = 'shop',
     state,
@@ -337,6 +337,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   $('#actions').innerHTML = icon('actions') + 'Aktionen'
   const saddle = $('#saddle')
+  const boons = $('#boons')
+  const effects = ['ward', 'aegis', 'lifeflow']
+  boons.innerHTML = effects
+    .map(
+      (key) =>
+        '<span hidden data-boon="' +
+        key +
+        '" title="' +
+        spells[key].name +
+        '">' +
+        art(key) +
+        '<b></b></span>',
+    )
+    .join('')
   saddle.innerHTML = icon('ride') + '<span></span>'
   const guildTab = $('[data-channel=guild]')
   const drafts = { world: '', guild: '', sys: '' }
@@ -1403,6 +1417,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : null
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     main.innerHTML = html
+    showGuildMatches = page === 'guilds' ? bindGuildInvite(main, p.guild, send) : undefined
     if (page === 'bag') {
       const input = $('#pack-search')
       input.value = pack.search
@@ -1509,6 +1524,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     banner.querySelector('[data-op=endRoute]').hidden = !!p.trip
     document.body.classList.toggle('passenger', !!p.trip)
+    for (const badge of boons.children) {
+      const key = badge.dataset.boon
+      const until = key === 'lifeflow' ? p.lifeflow?.until : p[key]
+      badge.hidden = !(until > state.now)
+      if (!badge.hidden) {
+        const left = Math.ceil((until - state.now) / 1000) + ' s'
+        setText(badge.lastElementChild, left)
+        badge.setAttribute('aria-label', spells[key].name + ' · ' + left)
+      }
+    }
     saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
     if (!saddle.hidden) {
       const down = !!p.mount
@@ -1640,8 +1665,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         (!p.trip && !leap(p, state.now) && swimming(p, state.ice)
           ? ' · Schwimmen ' + decimal(skillValue(p, 'swim')) + (p.sp <= 0 ? ' · Erschöpft' : '')
           : '') +
-        (p.ward > state.now ? ' · Schild ' + Math.ceil((p.ward - state.now) / 1000) + ' s' : '') +
-        (p.aegis > state.now ? ' · Sternenwall ' + Math.ceil((p.aegis - state.now) / 1000) + ' s' : '') +
         (p.brace > state.now ? ' · Parade' : '') +
         (p.hidden > state.now ? ' · Verborgen' : '') +
         (status ? ' · ' + status : '') +
@@ -1731,6 +1754,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         return
       }
       if (page !== 'guilds') return
+      if (m.guildSuggestions) return showGuildMatches?.(m.guildSuggestions)
       if (m.guildChanged === 'orders' && guildPane !== 'orders') return
       if (m.guildChanged) return send({ op: 'guild', action: 'list' })
       guildBook = m.guildBook

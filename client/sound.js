@@ -331,6 +331,7 @@ export function soundscape(host = window) {
           invisible: [86, 81, 69, 62, 50],
           disguise: [54, 61, 73, 78, 85],
           heal: [69, 76, 81],
+          lifeflow: [62, 69, 74, 76, 81],
           recall: [81, 76, 72, 69, 62],
           spring: [69, 72, 76, 79],
         }[fx] || [71, 78],

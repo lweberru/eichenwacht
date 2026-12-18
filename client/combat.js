@@ -10,6 +10,7 @@ export const recoverySeconds = {
   meteors: 28,
   fire: 1.6,
   heal: 4,
+  lifeflow: 20,
   ice: 6,
   ward: 35,
   invisible: 75,

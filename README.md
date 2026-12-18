@@ -287,7 +287,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 ## Teams und Heilung
 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
-2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Erneutes Antippen des Balkens löst das Ziel.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
@@ -308,7 +308,7 @@ Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, in
 **Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
 
 - **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
-- **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** ihren Namen eingeben, auch wenn sie offline ist. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
+- **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** einen Teil ihres Namens eingeben. Du siehst bis zu fünf passende Figuren, auch wenn sie offline sind. Für Jörg genügt beispielsweise `joer`. Tippe auf den Namen oder wähle ihn mit **↑ / ↓** und **Enter**. Erst **Einladen** sendet die Einladung ab. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
 - **Gründen.** Betritt [dein eigenes Haus](#ein-haus-bauen) und öffne **Gilden → Gründen**. Wähle einen freien Namen mit 3 bis 28 Zeichen, eine von sechs Farben und eines von sechs Zeichen. Der Einbau des Gildensteins verbraucht 30 Eisenerz, 8 Mondsplitter und 200 Gold. Damit bist du Gildenmeister.
 
 ![Wappen für den Gildenstein mit sechs Farben und sechs Zeichen wählen](docs/Gildenstein.jpg)
@@ -324,7 +324,7 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 
 **Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
 
-**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein verletztes Mitglied an und wirke **Heilung** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
+**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein verletztes Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
 
 **Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
 
@@ -372,7 +372,7 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
-**Zauberleiste.** Wenn du den Stab anlegst, klappt rechts die Leiste mit allen 22 Sprüchen auf. Ein Tipp auf den seitlichen Pfeil klappt sie ein oder aus. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Ungelernte Sprüche zeigen den benötigten Rang, ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken oder wähle vorher **Gelände** für ein Bodenziel.
+**Zauberleiste.** Wenn du den Stab anlegst, klappt rechts die Leiste mit allen 23 Sprüchen auf. Ein Tipp auf den seitlichen Pfeil klappt sie ein oder aus. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Ungelernte Sprüche zeigen den benötigten Rang, ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken oder wähle vorher **Gelände** für ein Bodenziel.
 
 Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe zuerst den Spruch und dann den Zielplatz an und bestätige mit **Fertig**. Im Ordnungsmodus lässt sich die Reihenfolge mit **↺** zurücksetzen. Der Server speichert sie je Figur getrennt von deinen acht Schnellplätzen.
 
@@ -380,7 +380,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 Öffne **Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
-- **Zauber** zeigt alle 22 Sprüche. Für elf davon kannst du zusätzlich **Gelände** wählen. Dann bestimmt der nächste Tipp in die Welt die Stelle. Beide Varianten teilen sich die Abklingzeit. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
+- **Zauber** zeigt alle 23 Sprüche. Für elf davon kannst du zusätzlich **Gelände** wählen. Dann bestimmt der nächste Tipp in die Welt die Stelle. Beide Varianten teilen sich die Abklingzeit. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
 - **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.
 - **Gepäck** bietet unter anderem Tränke, Brot, Verbände und die Fackel. Eine Schriftrolle führt zum Spruch im Zauberbuch. **Material** zeigt Vorrat und Verwendung. Über **Handwerk** kannst du ein bestimmtes Rezept direkt ausführen. **Aktionen** und **Fenster** enthalten beispielsweise Aufsteigen, Springen und die Weltkarte.
 - Farbige Ränder und römische Ziffern unterscheiden die höheren Güten einer Waffen- oder Rüstungsart. Eine Schriftrolle trägt das Bild ihres Spruchs. Ein rötlicher Punkt auf einem abgedunkelten Platz zeigt eine Sperre. Tippe darauf, um den Grund zu erfahren.
@@ -427,14 +427,19 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 
 ## Bei Alrik zaubern lernen
 
-Lege unter **B → Zauberstab anlegen** oder **I → Stabsymbol** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 22 Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
+Lege unter **B → Zauberstab anlegen** oder **I → Stabsymbol** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 23 Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
 
 Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und ab. Sprich ihn mit **E** an und wähle den Unterricht oder öffne **B** neben ihm. Eine neue Figur beherrscht Feuerkugel und Heilung. Jeder erfolgreiche Einsatz trainiert Magie. Bei Alrik lernst du Frostlanze ab Rang 4 für 12 Gold, Mondschutz ab 8 für 20 Gold und Heimkehr ab 12 für 28 Gold.
+
+**Lebensstrom** heilt eine verletzte Figur zehn Sekunden lang. Wähle den Lebensbalken oder die Figur eines Team- oder Gildenmitglieds in Sichtweite bis 10 m und tippe auf **Lebensstrom**. Ohne ausgewähltes Mitglied heilst du dich selbst. Die erste Heilung erfolgt nach einer Sekunde. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke. Pro Figur kann nur ein Lebensstrom wirken.
+
+**Aktive Zauber** erkennst du an der Figur. Mondschutz schimmert je nach Geistkunde 20 bis 38 Sekunden violett. Sternenwall bildet für zwölf Sekunden eine blaue Hülle. Bei Lebensstrom steigen grüne Funken auf. Über deinem Porträt siehst du die verbleibenden Sekunden auch in der Ich-Perspektive. Bei einer ausgewählten Figur steht die Restzeit von Lebensstrom neben dem Kreuz.
 
 Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende Zeit. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
+| Lebensstrom | Magie 14, 45 Gold | 24 Mana, 1 Sternkraut und 1 Silbernessel | 10 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 20 s |
 | Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
 | Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 | Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Sternkraut und 1 Salzrose | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |

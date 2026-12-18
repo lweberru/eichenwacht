@@ -117,12 +117,21 @@ out.push(
 )
 table(
   'Heilung und Tränke bei voll ausgebildeten Fertigkeiten',
-  ['Grundwert', 'Heilung', 'Quellsegen', 'Chor des Lebens', 'Heiltrank', 'Mondtrank', 'Ausdauertrank'],
+  [
+    'Grundwert',
+    'Heilung',
+    'Lebensstrom je Sekunde',
+    'Quellsegen',
+    'Chor des Lebens',
+    'Heiltrank',
+    'Mondtrank',
+    'Ausdauertrank',
+  ],
   examples.map((p) => {
     const caster = { ...p, skills: { magic: 100, spirit: 100, heal: 100, alchemy: 100 } }
     return [
       p.stats.str,
-      ...['heal', 'spring', 'chorus'].map((key) => healingPower(caster, key)),
+      ...['heal', 'lifeflow', 'spring', 'chorus'].map((key) => healingPower(caster, key)),
       ...['potion', 'mana', 'energy'].map((key) => potionPower(caster, key)),
     ]
   }),
@@ -151,11 +160,13 @@ out.push(
   '',
   'Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.',
   '',
-  'Alle 22 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.',
+  'Alle ' +
+    Object.keys(spells).length +
+    ' Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.',
   '',
   'Auf freier Spielfläche bestimmt die erste Wischrichtung die Kameraachse. Hoch und runter neigt die Kamera, links und rechts dreht sie. Hebe für einen Wechsel den Finger ab. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.',
   '',
-  'Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
+  'Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel für **Heilung** oder **Lebensstrom**. Über dem Porträt siehst du die Restzeiten von Mondschutz, Sternenwall und Lebensstrom. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.',
   '',
   'Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).',
   '',
@@ -471,7 +482,7 @@ table(
     ]),
 )
 out.push(
-  `Gildenstein im eigenen Haus · ${costs(stoneCost)}. Für das Wappen stehen ${charges.length} Zeichen und ${tinctures.length} Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Einladungen und Bewerbungen verfallen nach sieben Tagen.`,
+  `Gildenstein im eigenen Haus · ${costs(stoneCost)}. Für das Wappen stehen ${charges.length} Zeichen und ${tinctures.length} Farben zur Wahl. Nach Übergabe der Leitung wird der bisherige Meister Vogt. Unter **Meine Gilde** schlägt die Suche beim Tippen bis zu fünf Namen vor. Wähle einen Vorschlag und bestätige mit **Einladen**. Einladungen und Bewerbungen verfallen nach sieben Tagen.`,
   '',
 )
 table(

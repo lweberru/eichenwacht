@@ -141,6 +141,8 @@ function cast(spell, field = false) {
     return
   }
   cancelAim()
+  if (spell === 'lifeflow' && target?.type === 'player' && target.id !== state.me.id && !ally)
+    return notice('Wähle ein Mitglied deines Teams oder deiner Gilde.')
   if (ally && (spells[spell].power || terrain?.duration))
     return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
   send({
@@ -148,7 +150,7 @@ function cast(spell, field = false) {
     spell,
     ...(spells[spell].power || terrain?.duration
       ? aim(target?.id, spells[spell].range)
-      : { id: spell === 'heal' && ally ? focus : undefined }),
+      : { id: (spell === 'heal' || spell === 'lifeflow') && ally ? focus : undefined }),
   })
 }
 function send(data) {
@@ -229,7 +231,9 @@ function selectMate(id) {
       ? 'Heilziel · ' +
           (state.entities.find((q) => q.id === id)?.name ||
             state.party?.members.find((q) => q.id === id)?.name) +
-          ' · Heilung wirken'
+          (state.me.book.includes('lifeflow')
+            ? ' · Heilung oder Lebensstrom wirken'
+            : ' · Heilung wirken')
       : 'Ziel gelöst',
   )
 }
@@ -241,7 +245,7 @@ const group = cooperation(send, selectMate, (choice, id) => {
   const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
   if (!q) return
   const { mate, canFight, canSteal } = actionsForPlayer(state, q)
-  if (choice === 'heal' && mate) cast('heal')
+  if (mate && (choice === 'heal' || choice === 'lifeflow')) cast(choice)
   if (choice === 'attack' && canFight) act(1, id)
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
 })
@@ -270,7 +274,7 @@ function connect() {
       if (m.gm.remaining && gm.allowed) ui.restoreCommands(m.gm)
       return gm.receive(m.gm)
     }
-    if (m.guildBook || m.guildChanged || m.guildChat) return ui.guildUpdate(m)
+    if (m.guildBook || m.guildChanged || m.guildChat || m.guildSuggestions) return ui.guildUpdate(m)
     if (m.state) {
       if (!ready) {
         speech.identify(m.me.id)
@@ -372,6 +376,10 @@ function connect() {
   }
 }
 function effect(m) {
+  if (m.fx === 'lifetick') {
+    if (view.actors.has(m.to)) effects.push({ ...m, t: performance.now() })
+    return
+  }
   if (m.fx === 'impact') {
     effects.push({ ...m, t: performance.now() })
     return
@@ -949,6 +957,9 @@ function overlays(arr, now) {
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
         o.name +
           (o.climbing ? ' · Klettern' : '') +
+          (o.lifeflowUntil > state.now
+            ? ' · ✚ ' + Math.ceil((o.lifeflowUntil - state.now) / 1000) + ' s'
+            : '') +
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + o.honor : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : ''),
@@ -1116,8 +1127,9 @@ function overlays(arr, now) {
         2.35,
         o.value === 0
           ? 'Verfehlt'
-          : (['spring', 'heal'].includes(o.fx) ? '+' : o.value ? '−' : '') + (o.value || '✦'),
-        o.motion?.slot >= 0 ? 'float critical' : 'float',
+          : (['spring', 'heal', 'lifetick'].includes(o.fx) ? '+' : o.value ? '−' : '') +
+              (o.value || '✦'),
+        o.fx === 'lifetick' ? 'float lifetick' : o.motion?.slot >= 0 ? 'float critical' : 'float',
       )
     return t < 1.1
   })

@@ -878,7 +878,7 @@ export function createView(canvas) {
       shadowTime = t
     }
     float(state.work, state.now, actors.get(p.id), axes.eyes)
-    magic.paint(t, low, state.fields, clock, p)
+    magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined)
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {

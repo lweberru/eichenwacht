@@ -37,7 +37,7 @@ import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
-import { learn, drink, rollScroll } from './magic.js'
+import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
   usable,
@@ -247,6 +247,12 @@ export class Game {
     if (!p) return null
     const prior = this.online.get(p.id)
     if (prior && !prior.away) return null
+    // Time keeps running while asleep. Do not replay missed healing on login.
+    if (p.lifeflow && !prior) {
+      const { until } = p.lifeflow
+      if (until <= this.now) delete p.lifeflow
+      else p.lifeflow.next = until - 1000 * (Math.ceil((until - this.now) / 1000) - 1)
+    }
     if (p.room && !p.room.venue) this.housing.wake(p)
     if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       p.x = 0
@@ -300,6 +306,12 @@ export class Game {
     // Never reveal a concealed character's coordinates via effects, even with a guessed ID.
     if (invisible(target, this.now)) return this.online.get(target.id)?.send(packet)
     if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
+    if (fx === 'lifetick') {
+      for (const s of this.online.values()) {
+        if (!s.away && dist(s.p, target) < 48 && sight(s.p, target)) s.send(packet)
+      }
+      return
+    }
     this.broadcast(packet)
   }
   get players() {
@@ -1069,8 +1081,9 @@ export class Game {
     if ((field || lasting) && !effect) return err('Kein passendes Geländeziel in Reichweite.')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
-    const patient = key === 'heal' && id && id !== p.id ? this.online.get(id)?.p : p
-    if (key === 'heal') {
+    const healing = key === 'heal' || key === 'lifeflow'
+    const patient = healing && id && id !== p.id ? this.online.get(id)?.p : p
+    if (healing) {
       if (
         !patient ||
         patient.death ||
@@ -1079,6 +1092,8 @@ export class Game {
         (patient !== p && (!friends(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
       )
         return err('Wähle ein lebendes Team- oder Gildenmitglied in Sichtweite bis 10 m.')
+      if (key === 'lifeflow' && patient.lifeflow?.until > now)
+        return err('Auf dieser Figur wirkt bereits Lebensstrom.')
       if (patient.hp >= maxima(patient).hp)
         return err(patient === p ? 'Du bist bereits vollständig geheilt.' : 'Diese Figur ist gesund.')
     }
@@ -1108,12 +1123,21 @@ export class Game {
         this.spellImpact(p, key, foe, damage)
       })
     }
-    if (key === 'heal') train(p, 'heal', 'magic')
+    if (healing) train(p, 'heal', 'magic')
     else if (key === 'chorus') train(p, 'magic', 'spirit', 'heal')
     else if (group || key === 'spring' || key === 'ward') train(p, 'magic', 'spirit')
     else train(p, 'magic')
     if (group) return groupSpell(this, p, key, group)
-    if (key === 'heal') {
+    if (key === 'lifeflow') {
+      patient.lifeflow = {
+        power: healingPower(p, key, patient),
+        next: now + 1000,
+        until: now + spell.duration * 1000,
+      }
+      this.support(p, patient, 1)
+      this.event(p, key, patient)
+      if (patient !== p) this.note(patient, p.name + ' wirkt Lebensstrom auf dich.')
+    } else if (key === 'heal') {
       const n = Math.min(maxima(patient).hp - patient.hp, healingPower(p, key, patient))
       this.support(p, patient, n)
       patient.hp += n
@@ -1234,6 +1258,7 @@ export class Game {
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
       if (p.death) continue
+      if (p.lifeflow) pulseLife(this, p)
       if (p.trip) {
         advanceTrip(s, now)
         continue
@@ -1546,7 +1571,9 @@ export class Game {
         color: q.color || 0,
         look: q.look,
         outfit: q.outfit,
-        ward: q.ward > this.now || q.aegis > this.now || q.brace > this.now,
+        ward: q.ward > this.now ? q.ward : undefined,
+        aegis: q.aegis > this.now ? q.aegis : undefined,
+        lifeflowUntil: q.lifeflow?.until > this.now ? q.lifeflow.until : undefined,
         hp: q.hp,
         max: maxima(q).hp,
         bounty: q.bounty,

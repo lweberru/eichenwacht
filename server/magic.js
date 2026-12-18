@@ -3,6 +3,21 @@ import { spells, dist, names } from '../client/world.js'
 import { maxima, rank } from '../client/progression.js'
 import { potionPower, potionSeconds } from '../client/vitals.js'
 
+// Keep the one-second cadence independent of the frame rate. A delayed tick
+// can settle several pulses, but never more than the original ten.
+export function pulseLife(game, patient) {
+  const flow = patient.lifeflow
+  if (!flow || game.now < flow.next) return
+  const count = 1 + Math.floor((Math.min(game.now, flow.until) - flow.next) / 1000)
+  flow.next += count * 1000
+  const amount = Math.min(maxima(patient).hp - patient.hp, count * flow.power)
+  if (amount > 0) {
+    patient.hp += amount
+    game.event(patient, 'lifetick', patient, Math.ceil(amount))
+  }
+  if (flow.next > flow.until) delete patient.lifeflow
+}
+
 export function learn(game, s, id, pay) {
   const p = s.p
   const fail = (msg) => game.note(p, msg, 'bad')

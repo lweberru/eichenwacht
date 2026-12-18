@@ -27,6 +27,14 @@ export function potionText(p, key) {
 }
 
 export function spellText(p, key, spell, now) {
+  if (key === 'lifeflow')
+    return (
+      'Einzelheilung · Team oder Gilde bis 10 m · ' +
+      spell.duration +
+      ' s lang bei dir +' +
+      healingPower(p, key) +
+      ' Leben/s. Bei anderen zählt deren maximales Leben. Nicht stapelbar.'
+    )
   if (['heal', 'spring', 'chorus'].includes(key)) {
     const text = {
       heal: 'Einzelheilung · Team oder Gilde bis 10 m',

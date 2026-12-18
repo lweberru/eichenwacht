@@ -59,6 +59,7 @@ register(
   blizzard meteor target wrestle craft
 `,
 )
+artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 export function art(id) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)

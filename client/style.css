@@ -110,6 +110,36 @@ svg {
   height: 104px;
   filter: drop-shadow(0 3px 6px #0007);
 }
+#boons {
+  position: absolute;
+  top: -19px;
+  right: 7px;
+  display: flex;
+  gap: 5px;
+  z-index: 1;
+}
+#boons > span:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 5px 1px 1px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: #10161ff7;
+  color: #dec1ff;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#boons .art {
+  width: 20px;
+  height: 20px;
+}
+#boons [data-boon=aegis] {
+  color: #8adfff;
+}
+#boons [data-boon=lifeflow], .float.lifetick {
+  color: #8bffbd;
+}
 #plate {
   position: absolute;
   inset: 2px 0 1px 41px;

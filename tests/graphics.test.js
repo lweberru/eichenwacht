@@ -419,3 +419,32 @@ test('Every standard attack renders at multiple frame rates with no abandoned me
     }
   }
 })
+
+test('Sustained shields and healing follow the visible actor without a cast event and end independently', () => {
+  const scene = new T.Scene()
+  const at = new T.Vector3(2, 0, 1)
+  const fx = sorcery(scene, null, () => at)
+  const person = { type: 'player', id: 'Ada', ward: 38000, aegis: 12000, lifeflowUntil: 10000 }
+  const paint = (ms, people = [person], eyes) => fx.paint(ms / 1000, false, [], ms, {}, people, eyes)
+  const shells = scene.children.find(
+    (m) => m.isInstancedMesh && m.material.isShaderMaterial && m.geometry.type === 'SphereGeometry',
+  )
+  const loops = scene.children.find((m) => m.isInstancedMesh && m.geometry.type === 'TorusGeometry')
+  paint(3200)
+  assert.equal(shells.count, 2)
+  assert.equal(loops.count, 3)
+  at.x = 8
+  paint(7400)
+  assert.equal(shells.instanceMatrix.array[12], 8)
+  assert.equal(at.y, 0)
+  paint(7500, [person], person.id)
+  assert.equal(shells.count + loops.count, 0)
+  paint(8200, [])
+  assert.equal(shells.count + loops.count, 0)
+  paint(10000)
+  assert.equal(loops.count, 2)
+  paint(12000)
+  assert.equal(shells.count, 1)
+  paint(38000)
+  assert.equal(shells.count + loops.count, 0)
+})

@@ -146,6 +146,14 @@ export function firstPerson(texture) {
     key.intensity = 2.68 - night * 1.88
     rim.intensity = look.lit ? 3.5 : 2.08 - night * 1.1
     rim.color.setHex(look.lit ? 0xff963a : night > 0.5 ? 0x8db0ff : 0xffdcaf)
+    if (look.ward || look.aegis) {
+      rim.color.setHex(look.aegis ? 0x59dfff : 0xc07bff)
+      rim.intensity += 2.5 + 0.7 * sin(t * 2.3)
+    }
+    if (look.lifeflowUntil) {
+      key.color.setHex(0x83ffad)
+      key.intensity += 1.6 + sin(t * 2 * PI)
+    } else key.color.setHex(0xffe8ce)
     const width = Math.max(0.74, Math.min(1.34, aspect / 1.49))
     const [left, right] = kit.hands
     const l = left.palm,

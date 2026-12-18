@@ -75,6 +75,7 @@ export const spellLessons = {
   heal: [0],
   ice: [4, 12],
   ward: [8, 20],
+  lifeflow: [14, 45],
   disguise: [20, 55],
   invisible: [30, 85],
   recall: [12, 28],
@@ -95,6 +96,16 @@ export const spellLessons = {
   meteors: [55, 'depth'],
 }
 export const extraSpells = {
+  lifeflow: {
+    name: 'Lebensstrom',
+    shortcut: '–',
+    symbol: '❧',
+    mana: 24,
+    cost: { herb: 1, nettle: 1 },
+    delay: 950,
+    duration: 10,
+    desc: 'Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Nicht stapelbar.',
+  },
   firewall: {
     name: 'Feuerwand',
     shortcut: '–',

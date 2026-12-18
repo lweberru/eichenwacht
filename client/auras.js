@@ -1,0 +1,118 @@
+import * as T from './vendor/three.module.min.js'
+
+const { sin, cos, PI } = Math
+const tau = PI * 2
+
+// One shared translucent surface for all shields. Keep faces clear and let
+// the moving edge catch the light, even when seen from directly above.
+export function sustainedMagic({ batch, loop, gem, beam }, position) {
+  const phase = { value: 0 }
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { phase },
+    vertexShader: `
+      varying vec3 tint;
+      varying vec3 sphere;
+      varying float rim;
+      void main() {
+        vec4 view = modelViewMatrix * instanceMatrix * vec4(position, 1.);
+        vec3 n = normalize(mat3(modelViewMatrix * instanceMatrix) * normal);
+        vec3 eye = isOrthographic ? vec3(0.,0.,1.) : normalize(-view.xyz);
+        rim = 1. - abs(dot(n, eye));
+        sphere = position;
+        tint = instanceColor;
+        gl_Position = projectionMatrix * view;
+      }`,
+    fragmentShader: `
+      uniform float phase;
+      varying vec3 tint;
+      varying vec3 sphere;
+      varying float rim;
+      void main() {
+        float arc = sin(phase + 8. * sphere.y + 2. * sphere.x + sphere.z);
+        float glow = pow(max(rim, 0.), 2.2);
+        float sheen = smoothstep(.96, 1., arc);
+        gl_FragColor = vec4(tint, .035 + glow * (.67 + .24 * arc) + sheen * .14);
+        #include <colorspace_fragment>
+      }`,
+  })
+  const shell = batch(new T.SphereGeometry(1, 32, 20), 128, true, material)
+  // Keep the emerald cores legible on sunlit ground and inside bright shields.
+  const leaf = batch(
+    new T.OctahedronGeometry(1),
+    1024,
+    true,
+    new T.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }),
+  )
+  const center = new T.Vector3(),
+    point = new T.Vector3(),
+    tip = new T.Vector3()
+  function shield(radius, height, team, t, low) {
+    const color = team ? 0x26baff : 0xa265ff
+    const light = team ? 0xabfbff : 0xffdfff
+    const r = radius * (team ? 1.13 : 1) + 0.025 * sin(t * 2.3)
+    shell(center, color, 1, r, height * 1.13, r)
+    const angle = t * (team ? -0.71 : 0.58)
+    const tilt = team ? -0.39 : 0.32
+    loop(center, color, 0.54, r, r, 1, angle, PI / 2 + tilt)
+    const n = low ? 4 : 8
+    for (let i = 0; i < n; i++) {
+      const a = (i * tau) / n
+      const x = r * cos(a),
+        z = r * sin(a) * cos(tilt)
+      point.set(
+        center.x + x * cos(angle) + z * sin(angle),
+        center.y + r * sin(a) * sin(tilt),
+        center.z + z * cos(angle) - x * sin(angle),
+      )
+      const size = 0.033 + 0.015 * sin(a * 3 + t * 3)
+      gem(point, light, 1, size, size * 2.6, size, angle)
+      if (team) gem(point, light, 1, size * 2.2, size, size, angle)
+    }
+  }
+  function heal(r, h, seconds, low) {
+    // The light climbs from the waterline or feet to the shoulders. The
+    // widening wave has the same one-second period as the server pulses.
+    const beat = 1 - (seconds % 1)
+    point.copy(center)
+    point.y -= h * 0.86
+    const width = r * (0.32 + beat * 0.7)
+    loop(point, 0x65ffb2, 1 - beat, width, width, 1, 0, PI / 2)
+    const n = low ? 12 : 24
+    for (let i = 0; i < n; i++) {
+      const f = (i / n + 1 - ((seconds * 0.5) % 1)) % 1
+      const a = PI * (i % 2) + 4.7 * f - seconds * 1.8
+      const d = r * (0.43 + 0.21 * sin(PI * f))
+      point.set(center.x + d * cos(a), center.y + h * (2 * f - 0.87), center.z + d * sin(a))
+      const fade = sin(PI * f)
+      const size = (0.045 + 0.025 * (1 - beat)) * fade
+      leaf(point, i % 3 ? 0x04ed86 : 0x86ff88, 1, size, size * 2.35, size, a, 0.6)
+      gem(point, 0x00ff74, fade * 0.4, size * 1.4, size * 2.9, size * 1.4, a, 0.6)
+      if (i % 6 === 0) {
+        tip.copy(point)
+        tip.y -= 0.18 * fade
+        beam(point, tip, 0x6fffab, fade, 0.012)
+      }
+    }
+  }
+  return (entities, clock, t, low, eyes) => {
+    phase.value = t * 1.9
+    for (const q of entities) {
+      if (q.type !== 'player' || q.id === eyes) continue
+      const ward = q.ward > clock,
+        aegis = q.aegis > clock,
+        flow = q.lifeflowUntil > clock
+      if (!ward && !aegis && !flow) continue
+      const at = position(q.id)
+      if (!at) continue
+      const height = q.mount ? 1.63 : q.swimming ? 0.56 : 1.04
+      const radius = q.mount ? 1.82 : q.swimming ? 1.1 : 0.98
+      center.copy(at)
+      center.y += height
+      if (ward) shield(radius, height, false, t, low)
+      if (aegis) shield(radius, height, true, t, low)
+      if (flow) heal(radius, height, (q.lifeflowUntil - clock) / 1000, low)
+    }
+  }
+}

@@ -109,6 +109,7 @@ export class Watch {
     delete s.invite
     delete p.exposed
     delete p.fire
+    delete p.lifeflow
     Object.assign(p, {
       x: m.town.x,
       z: m.town.z,

@@ -108,6 +108,69 @@ test('Only the owner can build one paid stone from inside. Directory is public, 
   assert.ok(!v.stone)
   assert.equal(c.p.bag.gold, stoneCost.gold)
 })
+test('Guild name suggestions are private to the requesting officer and include offline characters', () => {
+  const { g, a, b, c, d, guild, create, join, book } = realm()
+  create()
+  join(b)
+  create(c, 'Andere Gilde')
+  const query = { guild: a.p.guild, search: 41, query: 'iv' }
+  for (const s of [b, c, d]) {
+    guild(s, 'suggest', query)
+    assert.ok(!s.messages.some((m) => m.guildSuggestions))
+  }
+  assert.doesNotMatch(guildPanel(g.snapshot(b), book(b), 'mine'), /guild-invite/)
+  guild(a, 'rank', { id: b.p.id, rank: 3 })
+  const html = guildPanel(g.snapshot(b), book(b), 'mine')
+  assert.match(html, /id="guild-invite" role="combobox"/)
+  assert.match(html, /data-guild="invite"[^>]+disabled/)
+  g.leave(d, true)
+  guild(b, 'suggest', query)
+  assert.deepEqual(b.messages.at(-1).guildSuggestions, {
+    search: 41,
+    matches: [{ id: d.p.id, name: 'Ivar' }],
+  })
+  assert.ok(!a.messages.some((m) => m.guildSuggestions))
+  assert.equal(book(a).mine.requests.length, 0)
+  g.handle(b, { op: 'guild', action: 'invite', guild: a.p.guild, id: d.p.id })
+  assert.equal(book(d).inbox[0].by, b.p.name)
+  assert.equal(d.p.guild, undefined)
+})
+test('Guild search ranks exact and prefix matches first, supports umlauts and limits replies', () => {
+  const { g, a, guild, create } = realm()
+  create()
+  const matches = (query) => {
+    guild(a, 'suggest', { search: 7, query })
+    return a.messages.at(-1).guildSuggestions.matches.map((q) => q.name)
+  }
+  for (const name of ['Anna von See', 'Annabel', 'Hanna', 'Anna', 'Jörg Weiß', 'Annika', 'Annerose'])
+    g.create(name, name)
+  assert.deepEqual(matches('  aNNa '), ['Anna', 'Anna von See', 'Annabel', 'Hanna'])
+  assert.equal(matches('ann').length, 5)
+  for (const text of ['Jörg', 'joerg', 'jorg', 'weiss', 'JO\u0308RG    WEI'])
+    assert.deepEqual(matches(text), ['Jörg Weiß'])
+  for (const text of ['', ' ', null, {}, 'x'.repeat(19)]) assert.deepEqual(matches(text), [])
+})
+test('The guild picker excludes members, applications and live invitations, and rechecks on send', () => {
+  const { g, a, b, c, d, guild, create, book } = realm()
+  create()
+  const find = (name) => {
+    guild(a, 'suggest', { search: 9, query: name })
+    return a.messages.at(-1).guildSuggestions.matches
+  }
+  assert.deepEqual(find(a.p.name), [])
+  const [picked] = find(c.p.name)
+  create(c, 'Südwacht')
+  assert.deepEqual(find(c.p.name), [])
+  guild(a, 'invite', { id: picked.id })
+  assert.equal(book(a).mine.requests.length, 0)
+  guild(b, 'apply')
+  guild(a, 'invite', { id: d.p.id })
+  assert.deepEqual(find(b.p.name), [])
+  assert.deepEqual(find(d.p.name), [])
+  g.now += week
+  assert.equal(find(b.p.name)[0].id, b.p.id)
+  assert.equal(find(d.p.name)[0].id, d.p.id)
+})
 test('Invitations require the named player and survive restart. Decline, expiry and demotion invalidate them.', () => {
   const first = realm()
   first.create()

@@ -344,3 +344,120 @@ test('Mixed specials beat basic attacks while both sides can win running and ear
   const novice = wins('pvp-start-5-10')
   assert.ok(novice > 0 && novice <= 12)
 })
+
+test('Lebensstrom heals the selected ally exactly ten times and cannot be stacked by a second mage', () => {
+  const { g, p, s } = realm()
+  const q = g.create('two', 'Kira')
+  const target = g.login('two', () => {})
+  p.team = q.team = 'duo'
+  mage(p)
+  mage(q)
+  q.stats.str = 100
+  q.hp = 10
+  const start = g.now
+  q.lastHit = start + 60000
+  g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [226, 7, 7])
+  assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 10000)
+  assert.ok(!p.lifeflow)
+  const mana = q.mp
+  g.handle(target, { op: 'cast', spell: 'lifeflow' })
+  assert.deepEqual([q.mp, q.bag.herb, q.bag.nettle], [mana, 8, 8])
+  for (const [ms, hp] of [
+    [999, 10],
+    [1000, 20],
+    [4300, 50],
+    [9999, 100],
+    [10000, 110],
+    [12000, 110],
+  ]) {
+    g.tick(0.05, start + ms)
+    assert.equal(q.hp, hp, 'At ' + ms + ' ms')
+  }
+  assert.equal(q.lifeflow, undefined)
+  assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, undefined)
+  g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
+  assert.equal(q.lifeflow, undefined)
+  assert.equal(p.bag.herb, 7)
+})
+
+test('Lebensstrom rejects strangers, hidden or distant allies and full health before paying, and stops on death', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  const cast = () => {
+    g.now += 150
+    g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
+  }
+  q.hp = 10
+  cast()
+  p.guild = q.guild = 'verein'
+  q.x = p.x + 11
+  cast()
+  q.x = p.x
+  q.invisibleUntil = g.now + 5000
+  cast()
+  delete q.invisibleUntil
+  q.hp = maxima(q).hp
+  cast()
+  assert.equal(q.lifeflow, undefined)
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [250, 8, 8])
+  q.hp--
+  cast()
+  assert.ok(q.lifeflow)
+  g.tick(0.05, g.now + 1000)
+  assert.equal(q.hp, maxima(q).hp)
+  g.die(q)
+  assert.ok(q.death)
+  assert.equal(q.lifeflow, undefined)
+})
+
+test('Self-cast Lebensstrom skips offline pulses and keeps its original deadline across restarts', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const start = g.now
+  p.hp = 20
+  p.lastHit = start + 60000
+  g.handle(s, { op: 'cast', spell: 'lifeflow' })
+  assert.equal(p.lifeflow.until, start + 10000)
+  assert.match(spellText(p, 'lifeflow', spells.lifeflow, g.now), /10 Leben\/s/)
+  g.leave(s, true)
+  const restored = new Game(structuredClone(g.db))
+  restored.now = start + 3400
+  const back = restored.login('one', () => {}).p
+  restored.tick(0.05, start + 3999)
+  assert.equal(back.hp, 20)
+  restored.tick(0.05, start + 4000)
+  assert.equal(back.hp, 30)
+  restored.tick(0.05, start + 11200)
+  assert.equal(back.hp, 90)
+  assert.equal(back.lifeflow, undefined)
+  g.now = start + 11000
+  g.login('one', () => {})
+  assert.equal(p.lifeflow, undefined)
+  assert.equal(p.hp, 20)
+})
+
+test('Visible characters carry independent ward and team shield timers until each expires', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  const viewer = g.login('two', () => {})
+  p.team = q.team = 'duo'
+  const remote = () => g.snapshot(viewer).entities.find((o) => o.id === p.id)
+  const start = g.now
+  g.handle(s, { op: 'cast', spell: 'ward' })
+  g.now += 2000
+  g.handle(s, { op: 'cast', spell: 'aegis' })
+  assert.equal(remote().ward, start + 38000)
+  assert.equal(remote().aegis, start + 14000)
+  assert.equal(q.aegis, start + 14000)
+  p.invisibleUntil = start + 11000
+  assert.equal(remote(), undefined)
+  g.now = start + 14000
+  assert.equal(remote().aegis, undefined)
+  assert.equal(remote().ward, start + 38000)
+  g.now = start + 38000
+  assert.equal(remote().ward, undefined)
+})

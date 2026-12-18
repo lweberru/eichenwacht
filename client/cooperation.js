@@ -99,7 +99,7 @@ export function partyPanel(state) {
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an. Wähle einen Lebensbalken und wirke Heilung oder tippe direkt auf das Kreuz. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Monsterbeute landet automatisch im Rucksack. Gold wird mit aktiven Teammitgliedern in Sichtweite bis 18 m geteilt. Gepäck gefallener Spieler sammelst du von Hand auf. Das Gepäck deiner Gruppe kannst du hier zurückgeben. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an. Wähle einen Lebensbalken und wirke Heilung oder Lebensstrom. Ein Tipp auf das Kreuz wirkt sofort Heilung. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Monsterbeute landet automatisch im Rucksack. Gold wird mit aktiven Teammitgliedern in Sichtweite bis 18 m geteilt. Gepäck gefallener Spieler sammelst du von Hand auf. Das Gepäck deiner Gruppe kannst du hier zurückgeben. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
   )
 }
 
@@ -144,7 +144,11 @@ export function playerCard(state, q, risk = false) {
     if (state.me.guildRank >= 3 && !q.guilded && !q.away)
       options += '<button data-guild="invite" data-item="' + q.id + '">In Gilde einladen</button>'
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
-    if (mate && !q.away && q.hp < q.max) options += button('Heilen', 'heal')
+    if (mate && !q.away && q.hp < q.max) {
+      options += button('Heilen', 'heal')
+      if (state.me.book.includes('lifeflow') && !(q.lifeflowUntil > state.now))
+        options += button('Lebensstrom', 'lifeflow')
+    }
     if (!options) options = '<button data-go="team">Team</button>'
     if (canFight) options += button('PvP', 'risk', 'danger')
   }
@@ -202,7 +206,12 @@ export function cooperation(send, select, action) {
     const next = playerCard(state, q, risk === q.id)
     // Keep button nodes stable between pointerdown and pointerup, also while running.
     if (previous !== next) card.innerHTML = previous = next
-    card.querySelector('small span').textContent = Math.ceil(dist(q, state.me)) + ' m'
+    card.querySelector('small span').textContent =
+      Math.ceil(dist(q, state.me)) +
+      ' m' +
+      (q.lifeflowUntil > state.now
+        ? ' · ✚ ' + Math.ceil((q.lifeflowUntil - state.now) / 1000) + ' s'
+        : '')
   }
   dock.onclick = (e) => {
     const button = e.target.closest('button')

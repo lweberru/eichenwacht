@@ -281,7 +281,7 @@ test('Toolbar swaps and spell reordering persist independently per hero, includi
     q = g.create('two', 'Wiebke')
   const s = g.login('one', () => {})
   const before = orderedSpells(p)
-  assert.equal(before.length, 22)
+  assert.equal(before.length, 23)
   assert.deepEqual(before.slice(0, 2), ['fire', 'heal'])
   for (const bad of ['__proto__', null, {}, 'field.fire', 'missing']) {
     g.handle(s, { op: 'moveSpell', from: 'heal', to: bad })

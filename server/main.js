@@ -42,6 +42,7 @@ const mime = {
   '.webmanifest': 'application/manifest+json',
   '.js': 'text/javascript',
   '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.mp3': 'audio/mpeg',
