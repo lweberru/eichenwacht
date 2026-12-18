@@ -19,6 +19,8 @@ export const journeys = [
     chapters: [
       {
         title: 'Ein Band im Schilf',
+        waiting: 'Schau am Mühlrad nach. Das Tau müsste noch im Wasser hängen.',
+        ready: 'Die blauen Fasern kenne ich. Wir müssen uns entscheiden, wem wir zuerst helfen.',
         npc: 'mira',
         story:
           'Am Mühlrad hing ein blaues Tau. Schwimm ein Stück durch das Wasser und sieh an der Westmühle nach, ob du das Zeichen der Fährleute findest.',
@@ -30,6 +32,9 @@ export const journeys = [
           {
             choice: 'Den Kahn bergen',
             title: 'Ein Floß für den Hafen',
+            waiting:
+              'Für die Bergung brauche ich den Bausatz. Hast du schon am Leuchtfeuer nachgesehen?',
+            ready: 'Damit bekommen wir den Kahn wieder flott. Wie kann ich dir helfen?',
             npc: 'nele',
             story:
               'Das Tau stammt von Neles Kahn. Baue einen Bausatz für die Bergung und prüfe das Leuchtfeuer am Hafen.',
@@ -39,6 +44,8 @@ export const journeys = [
           {
             choice: 'Die Besatzung retten',
             title: 'Lichter für die Vermissten',
+            waiting: 'Brot und ein Heiltrank würden uns helfen. Denk auch an das Leuchtfeuer.',
+            ready: 'Endlich etwas zu essen! Den Trank bringe ich gleich zum Steuermann.',
             npc: 'nele',
             story:
               'Die Fährleute sind unterkühlt. Bring Nele frisches Brot und einen Heiltrank. Am Leuchtfeuer findest du die letzte Spur.',
@@ -49,14 +56,18 @@ export const journeys = [
       },
       {
         title: 'Das Schweigen der Hüterin',
+        waiting: 'Erledige erst einen Einzelauftrag für mich. Dann reden wir über die Schmuggler.',
+        ready: 'Du hast Wort gehalten. Jetzt zeige ich dir den Weg.',
         npc: 'nele',
         story:
-          'Nele kennt das Versteck der Schmuggler. Erledige einen einzelnen Auftrag für sie und gib ihn ab. Erst dann verrät sie den Zugang.',
+          'Ich kenne das Versteck der Schmuggler. Erledige erst einen einzelnen Auftrag für mich, dann verrate ich dir den Zugang.',
         goals: [order('nele')],
         reward: { gold: 35, rune: 2 },
       },
       {
         title: 'Fässer unter der Asche',
+        waiting: 'Such im Westgewölbe der Aschengruft nach dem Siegel der Fährleute.',
+        ready: 'Das Siegel der Fährleute! Jetzt können wir die Fracht endlich zurückfordern.',
         npc: 'mira',
         story:
           'Die Fracht liegt im Westgewölbe der Aschengruft. Suche dort das Siegel der Fährleute und kehre damit zu Mira zurück.',
@@ -73,9 +84,11 @@ export const journeys = [
     chapters: [
       {
         title: 'Das Schloss am Frosttor',
+        waiting: 'Zeig mir die Kerben vom Frosttor und bring mir zwei Dietriche.',
+        ready: 'Gib mir die Dietriche. Ich sehe schon zwei Spuren, denen wir nachgehen könnten.',
         npc: 'brann',
         story:
-          'Jorik hat Kerben am Frosttor entdeckt. Untersuche das Tor und fertige zwei Dietriche für Brann in Falkenfels.',
+          'Ich habe Kerben am Frosttor entdeckt. Untersuche das Tor und fertige zwei Dietriche für Brann in Falkenfels.',
         goals: [visit('Frosttor'), goods('lockpick', 2)],
         reward: { gold: 30, rune: 1 },
       },
@@ -84,15 +97,19 @@ export const journeys = [
           {
             choice: 'Der Fährte folgen',
             title: 'Im Schatten des Adlertors',
+            waiting: 'Hast du das Adlertor untersucht und meinen Einzelauftrag erledigt?',
+            ready: 'Die Kerben passen genau. Gleich siehst du, was sich dahinter verbirgt.',
             npc: 'brann',
             story:
-              'Der Abdruck unter dem Bogen passt zu Branns Schlüssel. Erkunde das Adlertor und verdiene sein Vertrauen mit einem Einzelauftrag.',
+              'Der Abdruck unter dem Bogen passt zu meinem Schlüssel. Erkunde das Adlertor und erledige einen Einzelauftrag für mich.',
             goals: [visit('Adlertor'), order('brann')],
             reward: { gold: 42, rune: 2 },
           },
           {
             choice: 'Die Tinte untersuchen',
             title: 'Idas blasse Tinte',
+            waiting: 'Sieh an der Goldmühle nach und erledige einen Einzelauftrag für mich.',
+            ready: 'Die Tinte färbt sich schon. Siehst du den Abdruck unter der Schrift?',
             npc: 'ida',
             story:
               'Nur Ida kann die Schrift am Siegel sichtbar machen. Untersuche die Goldmühle und hilf ihr mit einem Einzelauftrag.',
@@ -103,6 +120,8 @@ export const journeys = [
       },
       {
         title: 'Eine zweite Prägung',
+        waiting: 'Ohne Reiserune und drei Stück Eisenerz bleibt die Pforte verschlossen.',
+        ready: 'Ich spüre, wie die Rune im Eisen warm wird. Jetzt gibt das Tor nach.',
         npc: 'jorik',
         story:
           'Zum Öffnen der eisernen Pforte braucht Jorik eine frisch geschriebene Reiserune und drei Stück Eisenerz.',
@@ -111,9 +130,11 @@ export const journeys = [
       },
       {
         title: 'Zwei Hälften im Eis',
+        waiting: 'Mir fehlen noch die Zeichen aus beiden Hallen des Eisenschlunds.',
+        ready: 'Endlich ist die Inschrift vollständig. Das Tor ist wieder sicher.',
         npc: 'jorik',
         story:
-          'Vergleiche die Zeichen in beiden Hallen des Eisenschlunds. Kehre mit der vollständigen Inschrift zum Torwächter zurück.',
+          'Vergleiche die Zeichen in beiden Hallen des Eisenschlunds. Kehre mit der vollständigen Inschrift zu mir zurück.',
         goals: [vault(1, -22, -19, 'Westhalle'), vault(1, 22, -19, 'Osthalle')],
         reward: { gold: 150, sword: 1, rune: 3 },
         bonus: 1,
@@ -125,6 +146,13 @@ export const journeys = [
 export function chapter(series, progress) {
   const step = series.chapters[progress?.step ?? 0]
   return step?.paths ? step.paths[progress.route] : step
+}
+// The previous hand-in names the speaker of the new assignment. The new
+// chapter's npc is the destination and may be someone else entirely.
+export function journeySpeaker(series, progress) {
+  return progress?.step > 0
+    ? chapter(series, { step: progress.step - 1, route: progress.route }).npc
+    : series.start
 }
 export function delivered(ch, progress, bag) {
   return ch.goals.every(

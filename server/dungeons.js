@@ -52,6 +52,7 @@ export class Hazards {
     if (!d || m.type !== 'warden' || m.nextBlast > now) return
     const hard = d.grade >= 3
     this.begin(d, p, hard ? 3.6 : 2.9, hard ? 1450 : 1950, 14 + d.grade * 6, true)
+    this.game.cry(m, 'special')
     m.nextBlast = now + (hard ? 4800 : 6500)
   }
   tick() {

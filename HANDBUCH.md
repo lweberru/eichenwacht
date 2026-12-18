@@ -51,15 +51,15 @@ Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich ro
 
 Das Porträt oder **O** öffnet Kamera, Sprachausgabe und Lager. Im Dorf ist die Unterbrechung sicher. Im Freien brauchst du zwei Holz je Feuerversuch und nach dem Entzünden den Knopf zum Schlafen. Ohne Schlaf bleibt deine Figur in der Welt. Beim Tod kannst du das Gepäck am Todesort lassen oder je 5 % der drei höchsten Fertigkeiten verlieren.
 
-Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
+Unter **Porträt → Sprachausgabe** kannst du dir die festen Serverstimmen anhören und das Tempo einstellen. NPCs und deine Figur sprechen anfangs beide. **Aufträge** liest das aktuelle Hauptziel vor. Nach dem Treueschwur erklärt dir Aldren selbst den Weg zu Siva. Bei einer Abgabe hörst du die Person vor dir. Auch unterwegs kannst du es über die goldene Weganzeige und **Anhören** wiederholen. Sind die Stimmen ausgeschaltet, kannst du sie direkt im Auftragsbuch einschalten. Frühere Reden wie die von König Aldren findest du über **Aufträge → Die achte Glocke → Der versiegelte Brief → Anhören**. [Stimmen und Wiederholung](README.md#sprachausgabe).
 
-Unter **Porträt → Lautstärke** zeigt das Notensymbol den Titel. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).
+Unter **Porträt → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekte** bestimmt auch die Lautstärke der Angriffs- und Trefferlaute von Monstern bis 18 m Entfernung. **Nächstes Stück** wechselt innerhalb der Musik für deinen Aufenthaltsort. Die Musik hat einen eigenen Regler. Nach einem Kampf im gleichen Gebiet geht das unterbrochene Stück weiter. [Musik und Orte](README.md#musik).
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
 Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
-Sprinten kostet zu Fuß 9 Ausdauer je Sekunde. Im Sattel sind es anfangs 7,5 und bei Reiten 100 noch 3,5.
+Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
 
 Am Baum und an der Eisenader brauchst du bei Rang 0, 25, 50 und 75 jeweils 5, 4, 3 und 2 Hiebe. Holzfällen kostet 6, Bergbau 7 Ausdauer pro Hieb. Während der 0,8 Sekunden pro Schlag erholst du dich nicht. Wiederhole die große Aktionstaste oder **4** und **5**. Nach 20 Sekunden ohne Hieb verfällt der Fortschritt. Der letzte Hieb bringt 4 Holz oder 3 Erz, dazu ein Stück je 20 Ränge. Die Chance auf zusätzliche Stücke wächst je Rang um 0,8 Prozentpunkte. Der Bonus umfasst ab Rang 1, 40 und 80 jeweils 1, 2 und 3 Stücke.
 

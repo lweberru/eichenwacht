@@ -73,6 +73,8 @@ export function narrator(host) {
           Number(b.localService) - Number(a.localService) ||
           String(a.voiceURI).localeCompare(String(b.voiceURI), 'de'),
       )
+  // Browsers often add voices to the list after the first greeting.
+  const chosen = new Map()
   function choose(id) {
     const all = voices()
     const assigned = options.assignments[id]
@@ -80,9 +82,15 @@ export function narrator(host) {
       (assigned && all.find((v) => v.voiceURI === assigned)) ||
       (options.voice && all.find((v) => v.voiceURI === options.voice))
     if (explicit) return explicit
+    const prior = all.find((v) => v.voiceURI === chosen.get(id))
+    if (prior) return prior
     const local = all.filter((v) => v.localService)
     const pool = local.length ? local : all
-    if (pool.length) return pool[profile(id)[0] % pool.length]
+    if (pool.length) {
+      const picked = pool[profile(id)[0] % pool.length]
+      chosen.set(id, picked.voiceURI)
+      return picked
+    }
   }
   function message(line) {
     const status =

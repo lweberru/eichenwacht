@@ -352,12 +352,23 @@ test('Sprint costs scale by mount and riding skill, and a swing does not grant f
   send(a, { op: 'act', key: 4, id: o.id }, 0)
   run()
   advance()
-  assert.ok(Math.abs(a.p.sp - 89.5) < 1e-6)
+  assert.ok(Math.abs(a.p.sp - 90.5) < 1e-6)
   for (const [rank, cost] of [
-    [0, 7.5],
-    [100, 3.5],
+    [0, 6],
+    [100, 3],
   ]) {
     a.p.skills.ride = rank
     assert.equal(sprintCost({ ...a.p, mount: 'pinto' }), cost)
   }
+})
+
+test('A fresh character with 100 stamina can sprint for just over 14 seconds on level ground', () => {
+  const { g, a, send } = world()
+  Object.assign(a.p, { x: 0, z: 0, sp: 100 })
+  for (let i = 0; i < 283; i++) {
+    if (i % 10 === 0) send(a, { op: 'move', dx: i % 20 === 0 ? 1 : -1, dz: 0, run: true }, 0)
+    g.tick(0.05, g.now + 50)
+    if (i === 279) assert.ok(Math.abs(a.p.sp - 2) < 1e-6)
+  }
+  assert.ok(a.p.sp <= 1)
 })

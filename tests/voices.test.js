@@ -8,7 +8,9 @@ import { createVoices } from '../server/voices.js'
 import { narrator } from '../client/speech.js'
 import { chapters } from '../client/crown.js'
 import { residents } from '../client/quests.js'
-import { speakerFor } from '../client/questTargets.js'
+import { journeys, chapter } from '../client/journeys.js'
+import { lore } from '../server/lore.js'
+import { speakerFor, chapterFor } from '../client/questTargets.js'
 import { venues, trades } from '../client/provinces.js'
 const sample = 'Die Glocken von Lichtfurt rufen uns heim.'
 async function fixture(t, limit) {
@@ -53,12 +55,14 @@ test('Public MP3s are shared across sockets and restarts, by voice and normalize
 test('Every trail, shop, court character and narrator has an authorized speaker', async (t) => {
   const { init, open, calls, out } = await fixture(t)
   const service = init()
-  const lines = chapters
-    .flatMap((c) => c.paths || [c])
-    .flatMap((c) => [
-      [speakerFor(c), c.line],
-      ['chronist', c.goal],
-    ])
+  const lines = []
+  for (const trail of [0, 1])
+    for (const stage of chapters.keys()) {
+      const p = { crown: { stage, trail } }
+      const c = chapterFor(p)
+      const prior = stage && chapterFor(p, stage - 1)
+      lines.push([speakerFor(c), c.line], [prior ? speakerFor(prior) : 'chronist', c.goal])
+    }
   for (const v of venues) lines.push([v.id, trades[v.kind][1]])
   for (const [id, text] of lines) await open(service).read({ clip: 1, id, text })
   const counters = calls.slice(-venues.length)
@@ -168,4 +172,45 @@ test('Old recordings remain isolated after a change to the MLS voice pipeline', 
   assert.equal(calls.length, 1)
   assert.equal(out[0].bytes, out[1].bytes)
   assert.notEqual(Buffer.from(out[0].bytes, 'base64').toString(), 'unintelligible')
+})
+
+test('Offer, thanks, greeting, chat and both delivery routes use each NPC’s model voice exclusively', async (t) => {
+  const { init, open, out } = await fixture(t)
+  const service = init()
+  const voices = new Map()
+  async function check(id, text, session = open(service)) {
+    await session.read({ id, text, clip: 1 })
+    const encoded = out.at(-1).bytes
+    assert.ok(encoded, id + ' ' + text)
+    const index = Buffer.from(encoded, 'base64').toString().split(' ')[2]
+    if (!voices.has(id)) voices.set(id, index)
+    assert.equal(index, voices.get(id), id + ' ' + text)
+  }
+  for (const n of residents) {
+    await check(n.id, sample)
+    const s = open(service)
+    const text = 'Ich habe eine Aufgabe für dich.'
+    s.hear({ conversation: n.id, quest: { speech: text } })
+    await check(n.id, text, s)
+    await check(n.id, lore[n.id].call)
+    s.hear({ dialogue: n.id, turns: [{ answer: 'Ich kenne den Weg.' }] })
+    await check(n.id, 'Ich kenne den Weg.', s)
+    if (lore[n.id].thanks) await check(n.id, lore[n.id].thanks)
+  }
+  for (const j of journeys)
+    for (const route of [0, 1]) {
+      let giver = j.start
+      for (const step of j.chapters.keys()) {
+        const c = chapter(j, { step, route })
+        await check(giver, c.story)
+        await check(c.npc, c.waiting)
+        await check(c.npc, c.ready)
+        if (giver !== c.npc) {
+          await open(service).read({ clip: 2, id: c.npc, text: c.story })
+          assert.equal(out.at(-1).bytes, null)
+        }
+        giver = c.npc
+      }
+    }
+  assert.equal(new Set(voices.values()).size, residents.length)
 })

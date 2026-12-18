@@ -38,6 +38,7 @@ export const lore = {
   },
 
   alrik: {
+    thanks: 'Das wird mir bei meinen Studien helfen. Nimm deinen Lohn.',
     call: 'Ah, ein neugieriger Blick. Soll ich dir einen Spruch zeigen?',
     greeting: 'Zeig mir die leere Seite. Gerade dort steht meistens das Wichtigste.',
     everyday:
@@ -50,6 +51,7 @@ export const lore = {
     question: 'Warum braucht dein Siegel den Klang einer Glocke?',
   },
   mira: {
+    thanks: 'Danke dir. Jetzt kann ich die Mühle wieder in Gang bringen.',
     call: 'Grüß dich! Hörst du, wie mein Mühlrad stolpert?',
     everyday:
       'Wenn die Mühle stillsteht, backe ich gern kleine Brote in Vogelform. Meist verbrennen mir die Schnäbel. Mein Vater brach die dunklen Spitzen ab und behauptete, das sei das Beste daran.',
@@ -61,6 +63,7 @@ export const lore = {
     question: 'Warum hast du das Mühlrad angehalten?',
   },
   jorik: {
+    thanks: 'Auf dich ist Verlass. Das werde ich der Wache sagen.',
     call: 'Halt, einen Augenblick! War der Weg zum Tor frei?',
     everyday:
       'Ich schnitze beim Wachwechsel Schachfiguren aus Holzresten. Mir fehlen noch zwei Pferde. Meine sehen alle aus wie alte Hunde, sagt Arvo.',
@@ -73,6 +76,7 @@ export const lore = {
     question: 'Was fehlt im Wachbuch?',
   },
   nele: {
+    thanks: 'Im Namen der Fährleute, ich danke dir.',
     call: 'Willkommen am Feuer. Von hier sieht man jede Welle.',
     everyday:
       'Im Morgengrauen schwimme ich vor dem Frühstück. Meine Schwester und ich wetteten früher, wer zuerst die Füße ins kalte Wasser setzt. Heute zähle ich leise für uns beide an.',
@@ -85,6 +89,7 @@ export const lore = {
     question: 'Was geschah, als das Licht ausging?',
   },
   ida: {
+    thanks: 'Genau das habe ich gebraucht. Hab vielen Dank.',
     call: 'Komm näher. Erkennst du das Kraut am Duft?',
     everyday:
       'Meine liebste Pflanze ist die Brennnessel. Eine kleine Schale Suppe davon wärmt besser als mein ganzer Ofen. Lene hält das für eine persönliche Beleidigung ihrer Kochkunst.',
@@ -97,6 +102,7 @@ export const lore = {
     question: 'Wem galt deine unsichtbare Tinte?',
   },
   brann: {
+    thanks: 'Saubere Arbeit. Deinen Lohn hast du dir verdient.',
     call: 'Na, klemmt ein Schloss? Zeig mir mal den Schlüssel.',
     everyday:
       'Ich pfeife beim Feilen. Seit Kuno weg ist, fehlt mir die zweite Stimme. Selbst wenn er immer einen halben Ton zu hoch lag.',
@@ -108,6 +114,7 @@ export const lore = {
     question: 'Wozu brauchtest du einen zweiten Schlüssel?',
   },
   tilda: {
+    thanks: 'Ich werde deinen Namen ins Buch der Helfer eintragen.',
     call: 'Hast du kurz Zeit? Mir fehlt ein Name im Register.',
     everyday:
       'Ich kann keine Vögel zeichnen. Meine sehen aus wie umgekippte Teekannen. Hanne erkennt trotzdem jeden einzelnen. Wir frühstücken zusammen, sobald der Markt aufmacht.',
@@ -119,6 +126,7 @@ export const lore = {
     question: 'Warum zählst du Vögel im Register?',
   },
   arvo: {
+    thanks: 'Du hast mir einen langen Weg erspart. Danke dir.',
     call: 'Still, hör mal. Wie lange klingt sie nach?',
     everyday:
       'Ich tanze gern und schlecht. Jorik behauptet, ich höre jeden falschen Ton, nur den Takt nicht. Das Schlimme ist, er hat recht.',
@@ -130,6 +138,7 @@ export const lore = {
     question: 'Wieso antwortet der Berg auf deine Glocke?',
   },
   senn: {
+    thanks: 'Die nächste Flut kann kommen. Ich danke dir.',
     call: 'Ahoi! Brauchst du eine Hand mit dem Tau?',
     everyday:
       'Ich koche eine Fischsuppe mit viel zu viel Pfeffer. Dafür setzt sich sogar Nele zu mir, wenn sie sonst kein Wort mit mir wechselt.',
@@ -141,6 +150,7 @@ export const lore = {
     question: 'Wer war unter dem Segeltuch?',
   },
   lene: {
+    thanks: 'Jetzt kann ich weiterarbeiten. Das verdanke ich dir.',
     call: 'Grüß dich! Vorsicht, die Bögen hier sind noch nass.',
     everyday:
       'Ich falte aus jedem verdorbenen Bogen ein kleines Schiff. Früher haben Kuno und ich sie um die Wette schwimmen lassen. Seins ist immer zuerst abgesoffen.',
@@ -152,6 +162,7 @@ export const lore = {
     question: 'Was bedeuten die zwei Ähren?',
   },
   kuno: {
+    thanks: 'Du bist schneller als die königliche Post. Vielen Dank.',
     call: 'Ein vertrautes Gesicht wäre mir jetzt lieb. Kommst du von weit her?',
     everyday:
       'Wenn ich Heimweh habe, laufe ich an einer Schmiede vorbei. Ich kann die Hämmer am Schlag unterscheiden. Brann holt zweimal aus, bevor er richtig zuschlägt.',

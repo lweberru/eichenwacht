@@ -5,7 +5,8 @@ import { chapters, court, endings, palace } from '../client/crown.js'
 import { chroniclePanel, crownLink } from '../client/chronicle.js'
 import { residents, patrons } from '../client/quests.js'
 import { journal } from '../client/journal.js'
-import { journeys } from '../client/journeys.js'
+import { chapterFor, speakerFor } from '../client/questTargets.js'
+import { journeys, chapter } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
 import { visitPanel } from '../client/visits.js'
 
@@ -62,6 +63,7 @@ test('German voices follow the speaker across order changes. A single local voic
   const { synth, lines } = audio({}, devices)
   for (const n of court) synth.speak('npc', n.name, n.id)
   devices.reverse()
+  devices.push(voice('AA'))
   synth.speak('npc', 'Wiedersehen', 'aldren')
   assert.deepEqual(
     lines.map((l) => l.voice.voiceURI),
@@ -112,6 +114,8 @@ test('The journal gives the current goal, then the actual court line exactly onc
   p.crown = { stage: 1 }
   assert.match(show(), /details/)
   assert.equal(lines[2].text, chapters[1].goal)
+  assert.equal(animations[2], 'aldren')
+  assert.equal(lines[2].voice, lines[1].voice)
   reading.replay(0)
   assert.equal(lines[3].text, chapters[1].goal)
   reading.replay(1)
@@ -155,7 +159,8 @@ test('Coach arrival, unfinished hunts and both trail choices have speech without
         [c.goal],
         c.title,
       )
-      assert.deepEqual(animations, ['chronist'])
+      const prior = stage && chapterFor(p, stage - 1)
+      assert.deepEqual(animations, [prior ? speakerFor(prior) : 'chronist'])
     }
   }
 })
@@ -255,4 +260,35 @@ test('The journal can enable previously muted NPCs without changing the player v
   assert.equal(saved.npc, true)
   assert.equal(saved.own, false)
   assert.equal(saved.rate, 1.15)
+})
+
+test('Both branches keep the giver for new directions and replay, and use the recipient at hand-in', () => {
+  for (const series of journeys)
+    for (const route of [0, 1]) {
+      let giver = series.start
+      const state = { me: { x: 0, z: 0, bag: {}, journeys: {} }, entities: [] }
+      for (const step of series.chapters.keys()) {
+        const progress = { step, route }
+        const ch = chapter(series, progress)
+        progress.counts = ch.goals.map(() => 0)
+        state.me.journeys[series.id] = progress
+        const { render, reading, animations, lines } = audio()
+        const html = render((read) => journal(state, null, empty, true, read, { id: series.id, step }))
+        assert.ok(html.includes(ch.story))
+        reading.replay(journeys.indexOf(series))
+        assert.equal(lines[0].text, ch.story)
+        assert.deepEqual(animations, [giver, giver])
+        const recipient = { conversation: ch.npc }
+        const show = () => render((read) => journal(state, recipient, empty, false, read))
+        reading.close()
+        show()
+        assert.equal(lines.at(-1).text, ch.waiting)
+        progress.counts = ch.goals.map((g) => g.count)
+        for (const g of ch.goals) if (g.item) state.me.bag[g.item] = g.count
+        show()
+        assert.equal(lines.at(-1).text, ch.ready)
+        assert.deepEqual(animations.slice(2), [ch.npc, ch.npc])
+        giver = ch.npc
+      }
+    }
 })

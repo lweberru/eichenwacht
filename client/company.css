@@ -391,11 +391,24 @@
 .touch #aim:not([hidden]) {
   bottom: 210px;
 }
-#world-event:not([hidden]) {
-  min-width: 282px;
+@media (max-width: 1200px) {
+  #world-event:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px;
+    gap: 6px;
+  }
+  #world-event .pennant {
+    display: none;
+  }
+  #world-event strong {
+    font-size: 16px;
+  }
 }
-#event-progress {
-  white-space: nowrap;
+@media (min-width: 981px) and (max-width: 1100px) {
+  #hud {
+    --feed-center: 53%;
+    --feed-width: 40%;
+  }
 }
 @media (max-width: 620px) {
   #aim:not([hidden]) {
@@ -509,15 +522,18 @@ body:has(#panel:not([hidden])) .player-actions {
   .touch #team-toggle:not(.invited) span {
     display: inline;
   }
-  .touch #hud:has(.player-actions:not([hidden])) #notices {
-    top: 300px;
-  }
-  .touch #hud:has(#crew:not(:empty)) #area {
+  .touch #hud:has(#crew:not(:empty)) #hud-feed {
     top: 222px;
     left: auto;
     right: 13px;
     transform: none;
     width: 44%;
+  }
+  .touch #hud:has(#crew:not(:empty)) #area {
+    width: 100%;
+  }
+  .touch #hud:has(.player-actions:not([hidden])) #hud-feed {
+    top: 300px;
   }
   .touch #hud:has(#crew:not(:empty)) #area .location,
   .touch #hud:has(#crew:not(:empty)) #climate {
@@ -566,9 +582,9 @@ body:has(#panel:not([hidden])) .player-actions {
   }
 }
 @media (min-width: 621px) and (max-width: 980px) {
-  .touch #area {
-    left: 55%;
-    max-width: 32%;
+  .touch #hud {
+    --feed-center: 55%;
+    --feed-width: 32%;
   }
   .touch #area .location {
     padding: 6px;

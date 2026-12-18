@@ -1,7 +1,7 @@
 import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
-import { chapter, delivered, goalName, journeys } from './journeys.js'
+import { chapter, delivered, goalName, journeys, journeySpeaker } from './journeys.js'
 import { depthAt } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -97,6 +97,9 @@ export function journal(s, dialog, art, stories, read, advanced) {
     if (speaker && contact.id !== speaker) return ''
     const available = close(contact)
     const ready = !!progress && delivered(ch, progress, p.bag)
+    const receiving = speaker && progress
+    const author = receiving ? contact : patrons.find((n) => n.id === journeySpeaker(series, progress))
+    const line = receiving ? (ready ? ch.ready : ch.waiting) : ch.story
     const paths = series.chapters[step + 1]?.paths
     const action = (name, route = 0) =>
       '<button data-op="journey" data-item="' +
@@ -125,10 +128,12 @@ export function journal(s, dialog, art, stories, read, advanced) {
       chapters +
       '</div><h3>' +
       ch.title +
-      '</h3><p>' +
-      ch.story +
+      '</h3><p><strong>' +
+      author.name +
+      '</strong> · ' +
+      line +
       '</p>' +
-      read(contact.id, ch.story, !!speaker || (advanced?.id === series.id && advanced.step === step))
+      read(author.id, line, !!speaker || (advanced?.id === series.id && advanced.step === step))
     if (progress) {
       ch.goals.forEach((g, i) => {
         const value = progress.counts[i]

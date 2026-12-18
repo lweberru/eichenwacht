@@ -341,7 +341,7 @@ export class Game {
   }
   cry(m, voice) {
     for (const s of this.online.values())
-      if (dist(s.p, m) < 18) s.send({ voice, type: m.type, x: m.x, z: m.z })
+      if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
   hit(p, m, d, magic = false) {
     if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
@@ -359,6 +359,11 @@ export class Game {
     m.peace = 0
     m.target = p.id
     rally(this, m, p)
+    // Area spells and party attacks can hit one creature several times per tick.
+    if (m.hp > 0 && !(m.gruntAt > this.now)) {
+      this.cry(m, 'hurt')
+      m.gruntAt = this.now + 650
+    }
     if (m.hp <= 0) {
       record(this, p, 'victory', m)
       victories(this, p, m)
@@ -1392,11 +1397,12 @@ export class Game {
         pursue(this, m, dest, q, step, retreat)
       } else if (q && !(now < m.attackAt)) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
-        this.cry(m, 'attack')
         const strike = m.strike ?? (kind.dmg || (mounts[m.type] ? 8 : 4)),
           pierce =
             m.elite === 'boss' ? 0.55 : m.eventId ? 0.35 : m.elite ? 0.34 : m.grade ? m.grade * 0.07 : 0
-        if (windUp(this, m, q, strike)) continue
+        const special = windUp(this, m, q, strike)
+        this.cry(m, special ? 'special' : 'attack')
+        if (special) continue
         if (kind.slow) q.slow = now + kind.slow
         if (m.type === 'dragon') this.elements.plan('fire', q)?.(m)
         this.event(

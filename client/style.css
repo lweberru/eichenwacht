@@ -91,6 +91,8 @@ svg {
     linear-gradient(#03061238, transparent 16%, transparent 79%, #0b121746);
 }
 #hud {
+  --feed-center: 50%;
+  --feed-width: min(510px, 42%);
   width: calc(100% / var(--ui));
   height: calc(100% / var(--ui));
   transform-origin: top left;
@@ -209,11 +211,24 @@ svg {
   inset: 0;
   color: white;
 }
-#area {
+#hud-feed {
   position: absolute;
-  top: 17px;
-  left: 50%;
+  top: calc(17px + env(safe-area-inset-top));
+  bottom: 0;
+  left: var(--feed-center);
   transform: translateX(-50%);
+  width: var(--feed-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+#hud-feed > * {
+  flex: none;
+  max-width: 100%;
+}
+#area {
   text-align: center;
   filter: drop-shadow(0 2px 6px #141514aa);
 }
@@ -234,6 +249,8 @@ svg {
   white-space: nowrap;
 }
 .location strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font: 25px Title;
   letter-spacing: 2px;
   color: #ffebbe;
@@ -527,8 +544,7 @@ kbd,
   transform: rotate(180deg);
 }
 #use,
-#tip,
-#notices {
+#tip {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -560,8 +576,7 @@ kbd,
   z-index: 4;
 }
 #notices {
-  bottom: auto;
-  top: 110px;
+  text-align: center;
   display: grid;
   gap: 4px;
   justify-items: center;
@@ -848,15 +863,11 @@ main .tabs {
   .location span {
     display: none;
   }
-  #area {
-    top: 128px;
-  }
+
   .location strong {
     font-size: 19px;
   }
-  #notices {
-    top: 210px;
-  }
+
   #panel {
     right: 3vw;
   }

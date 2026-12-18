@@ -6,8 +6,8 @@ import { createInterface } from 'node:readline'
 import { mkdir, readFile, rename, writeFile, readdir, stat, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { chapters, endings, invitation } from '../client/crown.js'
-import { speakerFor } from '../client/questTargets.js'
-import { journeys } from '../client/journeys.js'
+import { speakerFor, chapterFor, goalSpeaker } from '../client/questTargets.js'
+import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
 import { lore } from './lore.js'
 
@@ -62,15 +62,36 @@ function register(id, text) {
   if (text) shared.add(pair(id, text))
 }
 register('kuno', invitation)
-for (const c of [...chapters, ...endings].flatMap((c) => c.paths || [c])) {
-  register(speakerFor(c), c.line)
-  register('chronist', c.goal)
+for (const c of endings) register(speakerFor(c), c.line)
+// Enumerate the same transitions as the journal. Only exact, authored
+// (speaker, text) pairs may be cached or requested outside a conversation.
+const trails = Math.max(1, ...chapters.map((c) => c.paths?.length || 0))
+for (let trail = 0; trail < trails; trail++) {
+  for (const stage of chapters.keys()) {
+    const p = { crown: { stage, trail } }
+    const c = chapterFor(p)
+    if (!c) continue
+    register(speakerFor(c), c.line)
+    register(goalSpeaker(p), c.goal)
+  }
 }
-for (const j of journeys)
-  for (const c of j.chapters.flatMap((c) => c.paths || [c])) register(c.npc, c.story)
+for (const j of journeys) {
+  const routes = Math.max(1, ...j.chapters.map((c) => c.paths?.length || 0))
+  for (let route = 0; route < routes; route++) {
+    for (const step of j.chapters.keys()) {
+      const progress = { step, route }
+      const c = chapter(j, progress)
+      if (!c) continue
+      register(journeySpeaker(j, progress), c.story)
+      register(c.npc, c.waiting)
+      register(c.npc, c.ready)
+    }
+  }
+}
 for (const v of venues) register(v.id, trades[v.kind][1])
 for (const [id, n] of Object.entries(lore)) {
   register(id, n.call)
+  register(id, n.thanks)
   register(id, n.greeting)
 }
 const samples = ['Die Glocken von Lichtfurt rufen uns heim.', 'Willkommen in Lichtfurt.']

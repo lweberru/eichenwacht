@@ -58,11 +58,19 @@
         <button id="compass" title="Blick nach Norden · Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path fill="#ffc76d" d="M12 1L19 21L12 16L5 21Z"/><path fill="#b87741" d="M12 1L19 21L12 16Z"/></svg></button>
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
       </div>
-      <div id="area">
-        <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
-        <div id="safe"></div>
-        <div id="climate"></div>
-        <div id="peril" hidden></div>
+      <div id="hud-feed">
+        <div id="area">
+          <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
+          <div id="safe"></div>
+          <div id="climate"></div>
+          <div id="peril" hidden></div>
+        </div>
+        <div id="journey-label" hidden><span></span><button class="crown-guide" data-go="chronicle" hidden></button><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
+        <aside id="herald" role="status" aria-live="polite" hidden>
+          <strong></strong><span></span>
+        </aside>
+        <button id="boss-event" data-go="map" hidden></button>
+        <div id="notices"></div>
       </div>
       <button id="radar" data-go="map" title="Weltkarte · M">
         <canvas width="380" height="380" id="mini"></canvas><b>N</b><svg id="needle" viewBox="0 0 34 40" aria-hidden="true"><path fill="#fff1ba" stroke="#132533" stroke-width="3" d="M17 3 31 35 17 29 3 35Z"/></svg>
@@ -88,7 +96,6 @@
           /><button title="Senden">↵</button>
         </form>
       </aside>
-      <div id="notices"></div>
       <div id="use"></div>
       <button id="aim" hidden></button>
       <div id="stick" aria-label="Steuerknüppel zum Laufen und Sprinten"><i></i></div>
@@ -99,9 +106,7 @@
         <button id="actions" data-go="actions">Aktionen</button>
       </div>
       <div id="bar"></div>
-      <button id="boss-event" data-go="map" hidden></button>
       <div id="strikepad" role="group" aria-label="Waffenangriffe"></div>
-      <div id="journey-label" hidden><span></span><button class="crown-guide" data-go="chronicle" hidden></button><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
       <button id="interior"  data-op="exit" hidden>Ins Freie</button>
       <div id="menu"></div>
       <div id="tip"></div>
@@ -114,9 +119,6 @@
       </header>
       <main></main>
     </section>
-    <aside id="herald" role="status" aria-live="polite" hidden>
-      <strong></strong><span></span>
-    </aside>
     <dialog id="prison" aria-labelledby="prison-title">
       <svg viewBox="0 0 94 78" width="94" height="78" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
         <path d="M12 72V38a35 35 0 0 1 70 0V72M20 72V38a27 27 0 0 1 54 0V72M5 72H89M47 3V11M24 12L29 18M70 12L65 18M12 38H20M74 38H82M12 54H20M74 54H82"/>

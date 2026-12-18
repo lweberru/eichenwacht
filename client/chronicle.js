@@ -1,7 +1,14 @@
-import { chapterFor, objective, speakerFor, firstPost } from './questTargets.js'
+import { chapterFor, objective, speakerFor, goalSpeaker, firstPost } from './questTargets.js'
 import { chapters, court, endings, invitation } from './crown.js'
 import { dist } from './world.js'
-import { describe } from './quests.js'
+import { describe, residents } from './quests.js'
+import { venues } from './provinces.js'
+function directions(p, goal) {
+  const id = goalSpeaker(p)
+  const from =
+    residents.find((n) => n.id === id)?.name || venues.find((v) => v.id === id)?.title || 'Erzähler'
+  return from + ' · ' + goal
+}
 const heading = '<small>Hauptgeschichte · Die achte Glocke</small>'
 // The journal can read an assignment before the player reaches the speaker.
 // Dialogue and the result of a hunt or riddle stay hidden until the encounter.
@@ -14,9 +21,9 @@ export function crownLink(p, read) {
     '<strong>' +
     (c ? i + 1 + ' / ' + chapters.length + ' · ' + c.title : p.honor) +
     '</strong>' +
-    (c && read ? '<span class="goal">' + c.goal + '</span>' : '') +
+    (c && read ? '<span class="goal">' + directions(p, c.goal) + '</span>' : '') +
     '</button>' +
-    (c && read ? read('chronist', c.goal) : '')
+    (c && read ? read(goalSpeaker(p), c.goal) : '')
   )
 }
 export function chroniclePanel(p, id, button, read, people = []) {
@@ -33,7 +40,7 @@ export function chroniclePanel(p, id, button, read, people = []) {
       heading +
       '<h3>' +
       final.title +
-      '</h3><p>' +
+      '</h3><p>Erzähler · ' +
       final.line +
       '</p>' +
       read('chronist', final.line) +
@@ -66,11 +73,11 @@ export function chroniclePanel(p, id, button, read, people = []) {
       ' · ' +
       c.title +
       '</h3><p>' +
-      c.goal +
+      (close || letter ? c.goal : directions(p, c.goal)) +
       '</p><strong>' +
       coords +
       '</strong>'
-    if (!close && !letter) html += read('chronist', c.goal)
+    if (!close && !letter) html += read(goalSpeaker(p), c.goal)
     if (progress) html += '<p>Siege ' + progress + ' · ' + tip + '</p>'
     if (c.hunt)
       html +=

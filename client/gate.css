@@ -649,7 +649,7 @@ main input[type='range'] {
   left: 36px;
   top: 197px;
   display: grid;
-  grid-template-columns: 35px 1fr auto;
+  grid-template-columns: 35px minmax(0, 1fr) auto;
   align-items: center;
   text-align: left;
   border: 1px solid #ca9358;
@@ -658,7 +658,7 @@ main input[type='range'] {
   box-shadow: var(--trim);
   padding: 10px 13px 10px 10px;
   gap: 10px;
-  min-width: 249px;
+  max-width: calc(var(--feed-center) - var(--feed-width) / 2 - 48px);
   font-variant-numeric: tabular-nums;
 }
 #world-event .pennant {
@@ -683,8 +683,14 @@ main input[type='range'] {
   text-transform: uppercase;
   color: #ffcb83;
 }
-#world-event strong {
+#world-event strong,
+#event-progress {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#world-event strong {
   font:
     bold 18px Title,
     serif;
@@ -702,14 +708,7 @@ main input[type='range'] {
   color: #ffdea3;
 }
 #herald:not([hidden]) {
-  position: absolute;
-  z-index: 12;
-  pointer-events: none;
-  left: 50%;
-  top: calc(122px * var(--ui));
-  transform: translateX(-50%) scale(var(--ui));
-  transform-origin: top;
-  width: min(510px, 80vw);
+  width: 100%;
   text-align: center;
   background: linear-gradient(
     90deg,
@@ -754,10 +753,6 @@ main input[type='range'] {
     transform-origin: top left;
     left: 12px;
   }
-  #herald:not([hidden]) {
-    top: 178px;
-    width: 100vw;
-  }
 }
 .bow-art:not([hidden]) {
   display: grid;
@@ -780,9 +775,6 @@ main input[type='range'] {
 }
 #event-target {
   white-space: pre-line;
-}
-body:has(#herald:not([hidden])) #notices {
-  top: 205px;
 }
 #panel.guidebook {
   width: min(940px, 94vw);

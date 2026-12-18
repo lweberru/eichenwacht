@@ -221,8 +221,8 @@ html {
   .touch #world-event:not([hidden]) {
     top: 154px;
   }
-  .touch #area {
-    top: 14px;
+  .touch #hud-feed {
+    top: calc(14px + env(safe-area-inset-top));
   }
 }
 @media (min-width: 621px) and (max-width: 980px) {
@@ -247,25 +247,31 @@ html {
     --stick-size: min(196px, calc(50vw / var(--ui) - 60px));
     --slot: min(11vw, 49px);
   }
+  .touch #hud-feed {
+    top: calc(158px + env(safe-area-inset-top));
+    width: 92%;
+    gap: 5px;
+  }
   .touch #area {
-    top: 158px;
-    left: 28%;
-    max-width: 53%;
+    align-self: flex-start;
+    width: calc(100% - 180px);
   }
   .touch #area strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-size: 16px;
   }
-  .touch #hud:has(#world-event:not([hidden])) #area {
-    top: 222px;
+  .touch #hud:has(#world-event:not([hidden])) #hud-feed {
+    top: calc(230px + env(safe-area-inset-top));
   }
   .touch #area .location {
     padding: 4px;
   }
   .touch #world-event:not([hidden]) {
-    top: 163px;
-    scale: 0.91;
+    top: calc(158px + env(safe-area-inset-top));
+    left: 4%;
+    transform: none;
+    width: calc(92% - 180px);
+    max-width: none;
+    padding-block: 4px;
   }
 
   .touch #menu {
@@ -277,13 +283,6 @@ html {
   }
   .touch #use {
     bottom: 326px;
-  }
-  .touch #notices {
-    top: 262px;
-    min-width: 78%;
-  }
-  .touch #herald:not([hidden]) {
-    top: 210px;
   }
   .touch #panel {
     right: 2vw;

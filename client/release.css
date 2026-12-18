@@ -126,9 +126,6 @@
 }
 #interior,
 #boss-event {
-  position: absolute;
-  right: 24px;
-  bottom: 40px;
   padding: 12px 19px;
   font: bold 15px Inter;
   color: #ffe9bb;
@@ -138,14 +135,12 @@
   border-radius: 10px;
 }
 #interior {
+  position: absolute;
+  right: 24px;
   bottom: calc(max(27px, env(safe-area-inset-bottom)) + 105px);
 }
 #boss-event {
-  top: 146px;
-  left: 50%;
-  transform: translateX(-50%);
-  right: auto;
-  bottom: auto;
+  white-space: normal;
   font-size: 13px;
   border-color: #ea9a64;
   background: linear-gradient(100deg, #401925ee, #201221ef);
@@ -294,9 +289,6 @@
     bottom: 335px;
     right: 12px;
   }
-  #boss-event {
-    top: 220px;
-  }
   #interior {
     bottom: 222px;
   }
@@ -318,8 +310,8 @@
   width: 100%;
   height: 100%;
 }
-body:has(#herald:not([hidden])) #boss-event {
-  visibility: hidden;
+#herald:not([hidden]) ~ #boss-event {
+  display: none;
 }
 #strikepad button[data-act='0']:first-child {
   background: radial-gradient(ellipse at 42% 23%, #378477, #113e38 69%);
@@ -362,13 +354,9 @@ body:has(#herald:not([hidden])) #boss-event {
 }
 
 #journey-label:not([hidden]) {
-  position: absolute;
   display: flex;
   align-items: center;
   gap: 12px;
-  left: 50%;
-  top: calc(117px + env(safe-area-inset-top));
-  transform: translateX(-50%);
   padding: 10px 16px;
   color: #fbe2a7;
   background: linear-gradient(105deg, #231e1cf5, #232b2ef2);
@@ -376,7 +364,7 @@ body:has(#herald:not([hidden])) #boss-event {
   box-shadow: 0 6px 25px #0006;
   border-radius: 10px;
   font: 600 14px Inter;
-  white-space: nowrap;
+  white-space: normal;
   pointer-events: auto;
 }
 #journey-label button {
@@ -388,7 +376,7 @@ body:has(#herald:not([hidden])) #boss-event {
   display: none !important;
 }
 .passenger #journey-label:not([hidden]) {
-  top: auto;
+  position: absolute;
   bottom: calc(30px + env(safe-area-inset-bottom));
 }
 #panel .visit-intro {
@@ -464,8 +452,6 @@ body:has(#herald:not([hidden])) #boss-event {
 @media (max-width: 600px) {
   #journey-label:not([hidden]) {
     font-size: 12px;
-    max-width: 96vw;
-    white-space: normal;
   }
 }
 
@@ -534,7 +520,14 @@ body:has(#herald:not([hidden])) #boss-event {
   border-color: #c49b63a6;
   background: linear-gradient(110deg, #261f18ec, #192327e8);
 }
+#journey-label [data-op='endRoute'] {
+  flex: none;
+  min-width: 38px;
+  min-height: 40px;
+}
 #journey-label .crown-guide {
+  min-width: 0;
+  white-space: normal;
   font:
     600 13px/1.35 Inter,
     sans-serif;
@@ -561,4 +554,27 @@ body:has(#herald:not([hidden])) #boss-event {
 }
 #panel .story-link + .listen {
   margin-top: -10px;
+}
+
+@media (max-height: 500px) and (min-width: 621px) {
+  .touch #hud {
+    --feed-width: 48%;
+    --feed-center: 50%;
+  }
+  .touch #notices {
+    max-width: 100%;
+  }
+}
+@media (max-height: 500px), (max-width: 620px) {
+  #hud-feed {
+    gap: 4px;
+  }
+  #herald:not([hidden]),
+  #notices div {
+    padding-block: 5px;
+  }
+  #notices div:nth-last-child(n + 3),
+  #herald:not([hidden]) ~ #notices div:not(:last-child) {
+    display: none;
+  }
 }

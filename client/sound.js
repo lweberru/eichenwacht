@@ -132,7 +132,7 @@ export function soundscape(host = window) {
     }
     speaking = null
     bus = {}
-    lastVoice = -1
+    calls.clear()
   }
   function create() {
     // Use media playback where available, including on iPad. Older WebKit has no audioSession.
@@ -353,12 +353,22 @@ export function soundscape(host = window) {
       note('effect', 3 * f, t, len, 0.025, 'sine', 3 * f, 0.08)
     })
   }
-  let lastVoice = -1
-  function voice(type, action, d) {
-    if (ctx?.state !== 'running' || d >= 18 || !active) return
+  const calls = new Map()
+  function voice(type, action, d, source = type) {
+    if (ctx?.state !== 'running' || d >= 18 || !active || !enabled || !levels.effect || document.hidden)
+      return
     const t = ctx.currentTime
-    if (t - lastVoice < 0.115 && action !== 'death') return
-    lastVoice = t
+    // An alert, a hit and the first attack often arrive in the same frame.
+    // Thin out a chorus of the same kind without silencing nearby attackers.
+    const key = source + '/' + action
+    let simultaneous = 0
+    for (const [id, at] of calls) {
+      if (t - at >= 0.18) calls.delete(id)
+      else if (id === key) return
+      else if (id.endsWith('/' + action)) simultaneous++
+    }
+    if (simultaneous >= (action === 'idle' ? 1 : action === 'hurt' ? 3 : 6)) return
+    calls.set(key, t)
     const [pitch, band, beats, quality] =
       species[type]?.voice ||
       {
@@ -375,16 +385,23 @@ export function soundscape(host = window) {
         warden: [109, 245, 2, 'sawtooth'],
       }[type]
     const end = action === 'death',
-      attack = action === 'attack'
-    const v = (1 - d / 18) ** 1.4 * (action === 'idle' ? 0.58 : 1)
-    const length = (end ? 1.12 : attack ? 0.44 : 0.74) * (type === 'wraith' ? 1.42 : 1)
-    const f = pitch * (0.9 + Math.random() * 0.2) * (attack ? 1.24 : 1)
+      special = action === 'special',
+      hurt = action === 'hurt',
+      attack = action === 'attack' || special
+    const intensity = attack ? 1.4 : hurt ? 0.93 : action === 'idle' ? 0.46 : 0.85
+    const v = (intensity * (1 - d / 18) ** (attack ? 0.82 : 1.25)) / Math.sqrt(1 + simultaneous)
+    const length =
+      (end ? 1.12 : special ? 1.04 : hurt ? 0.32 : attack ? 0.62 : 0.74) * (type === 'wraith' ? 1.42 : 1)
+    const f = pitch * (0.93 + Math.random() * 0.14) * (hurt ? 1.58 : special ? 0.88 : attack ? 1.24 : 1)
     noiseBand('effect', band, v * (type === 'spider' ? 0.46 : 0.26), length, 0.96)
-    for (let i = 0; i < beats; i++) {
+    // Keep a midrange overtone for deep growls on small speakers.
+    if ((attack || hurt) && pitch < 220) note('effect', f * 3, t, length, 0.105 * v, 'triangle', f * 1.8)
+    const count = hurt ? 1 : special ? beats + 1 : beats
+    for (let i = 0; i < count; i++) {
       const p = f * (1 - i * 0.069),
-        time = t + (i * 0.59 * length) / beats
-      const decay = length / (beats * 0.68)
-      const stop = p * (end ? 0.26 : attack ? 0.56 : 1.47)
+        time = t + (i * 0.59 * length) / count
+      const decay = length / (count * 0.68)
+      const stop = p * (end ? 0.26 : hurt ? 0.44 : special ? 1.68 : attack ? 0.56 : 1.47)
       note('effect', p, time, decay, (quality === 'sine' ? 0.23 : 0.12) * v, quality, stop, 0.024)
       note('effect', p * 1.019, time + 0.019, decay, 0.075 * v, 'sine', stop * 1.035, 0.035)
       if (type === 'golem' || type === 'warden') note('effect', p / 2, time, decay, 0.3 * v, 'sine', 37)
@@ -418,6 +435,7 @@ export function soundscape(host = window) {
         }
       }
     }
+    if (!p) calls.clear()
     active = !!p
     weather = sky
     listener = p ? { x: p.x, z: p.z } : null

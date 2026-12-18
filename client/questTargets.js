@@ -11,6 +11,11 @@ export const chapterFor = (p, i = p.crown?.stage || 0) => {
 }
 const shop = (c) => venues.find((o) => o.kind + o.station === c.venue)
 export const speakerFor = (c) => c.who || c.person || (c.venue && shop(c)?.id) || 'chronist'
+// A spoken direction belongs to the scene that sent the player on their way.
+export function goalSpeaker(p) {
+  const stage = p.crown?.stage
+  return stage ? speakerFor(chapterFor(p, stage - 1)) : 'chronist'
+}
 export const wins = (c) => (c.crypt ? 3 : c.hunt?.count || c.count || 0)
 export const floorFor = (c) =>
   c.crypt ? depths[0] : c.floor ? floors.find((f) => f.x === c.floor) : undefined

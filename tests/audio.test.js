@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { species } from '../client/depths.js'
 import { soundscape } from '../client/sound.js'
 
 // A touch can begin before playback is permitted. Model activation and interruptions
@@ -263,4 +264,43 @@ test('Jump, each cast and each local field pulse produce sound with distance fal
       assert(contexts[0].notes > before, cue)
     }
   }
+})
+
+test('Every species can alert, strike, wind up, take damage and die audibly, even on one frame', () => {
+  const { audio, contexts, touch } = player()
+  touch('touchend')
+  audio.follow({ x: 0, z: 0 }, 'sun')
+  const ctx = contexts[0]
+  for (const type of Object.keys(species)) {
+    ctx.currentTime++
+    for (const cue of ['idle', 'alert', 'attack', 'special', 'hurt', 'death']) {
+      const before = ctx.notes
+      audio.voice(type, cue, 7, 1)
+      assert.ok(ctx.notes > before, type + ' ' + cue)
+    }
+  }
+  ctx.currentTime++
+  audio.voice('wolf', 'attack', 1, 1)
+  const one = ctx.notes
+  audio.voice('wolf', 'attack', 1, 1)
+  audio.voice('wolf', 'attack', 18, 2)
+  assert.equal(ctx.notes, one)
+  audio.voice('wolf', 'attack', 2, 2)
+  assert.ok(ctx.notes > one)
+  for (let id = 3; id < 20; id++) audio.voice('wolf', 'attack', 1, id)
+  const pack = ctx.notes
+  audio.voice('wolf', 'attack', 1, 20)
+  assert.equal(ctx.notes, pack)
+  ctx.currentTime++
+  audio.voice('wolf', 'attack', 1, 1)
+  assert.ok(ctx.notes > pack)
+  audio.volume('effect', 0)
+  const muted = ctx.notes
+  audio.voice('dragon', 'attack', 1, 21)
+  assert.equal(ctx.notes, muted)
+  audio.volume('effect', 1)
+  audio.follow(null, 'sun')
+  const away = ctx.notes
+  audio.voice('golem', 'attack', 1, 22)
+  assert.equal(ctx.notes, away)
 })

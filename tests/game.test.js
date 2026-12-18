@@ -442,7 +442,12 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     Object.assign(a.p, { x: mob.x, z: mob.z + 1 })
     g.tick(0.05, g.now + 50)
     assert.equal(a.p.hp, 100 - (mob.strike ?? kind.dmg))
-    assert.ok(messages.some((m) => m.voice === 'attack' && m.type === type))
+    const heard = (cue) =>
+      messages.filter((m) => m.voice === cue && m.type === type && m.source === mob.id).length
+    assert.equal(heard('attack'), 1)
+    g.hit(a.p, mob, 1)
+    g.hit(a.p, mob, 1, true)
+    assert.equal(heard('hurt'), 1)
     mob.hp = 1
     act(a, 7, mob.id)
     assert.equal(a.p.pets.length, 0)
@@ -533,4 +538,23 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   assert.equal(g.home(a.p).z, -52)
   assert.equal(a.p.bag.chest, undefined)
   assert.equal(g.snapshot(a).buildProblem, undefined)
+})
+
+test('A wolf signals its second attack when the danger zone opens, before damage lands', () => {
+  const { g, a, messages } = setup()
+  const wolf = g.mobs.find((m) => m.type === 'wolf')
+  g.mobs = [wolf]
+  Object.assign(a.p, { x: wolf.x, z: wolf.z + 1 })
+  g.tick(0.05, g.now + 50)
+  const hp = a.p.hp
+  assert.ok(hp < 100)
+  g.tick(0.05, wolf.attackAt + 1)
+  assert.deepEqual(
+    messages
+      .filter((m) => m.source === wolf.id && ['attack', 'special'].includes(m.voice))
+      .map((m) => m.voice),
+    ['attack', 'special'],
+  )
+  assert.ok(g.hazards.zones.some((z) => z.source === wolf.id && z.until > g.now))
+  assert.equal(a.p.hp, hp)
 })

@@ -267,7 +267,7 @@ function connect() {
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
-      audio.voice(m.type, m.voice, dist(player, m))
+      audio.voice(m.type, m.voice, dist(player, m), m.source)
     } else if (m.worldMessage) {
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase)
@@ -304,6 +304,11 @@ function connect() {
       }
     } else if (m.conversation) {
       ui.conversation(m)
+      if (m.thanks) {
+        speech.stop()
+        view.speak(m.conversation, m.thanks.length)
+        speech.speak('npc', m.thanks, m.conversation)
+      }
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)
