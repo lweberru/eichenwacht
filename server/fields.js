@@ -3,7 +3,8 @@ import { species, sight, depthAt, floorAt } from '../client/depths.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, safe, nearby, move } from '../client/world.js'
 import { angry } from './taming.js'
-import { rank, train } from '../client/progression.js'
+import { train } from '../client/progression.js'
+import { fieldDamage } from '../client/vitals.js'
 import { freePoint, versusPlayer } from './combat.js'
 
 // Only the field geometry goes over the wire. Attribution, rolls, targets
@@ -114,8 +115,7 @@ export class Fields {
         train(p, 'magic', 'evaluate')
         f.trained = true
       }
-      const raw =
-        def.damage + Math.floor((rank(p, 'magic') + rank(p, 'evaluate') * 0.5) / (def.trigger ? 6 : 42))
+      const raw = fieldDamage(p, def, g.now)
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
       const value = m.name ? g.damage(m, damage, true, 0.35) : damage + (m.weak > g.now ? m.extra : 0)
       hits.push({ x: m.x, z: m.z, to: m.id, value })

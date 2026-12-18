@@ -1,4 +1,5 @@
 import { help as adminHelp } from '../client/gmData.js'
+import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
@@ -36,6 +37,9 @@ import {
   statExercises,
   strokeCost,
   sprintCost,
+  maxima,
+  speedBonus,
+  weaponBonus,
 } from '../client/progression.js'
 import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
 import { depths, floors, species } from '../client/depths.js'
@@ -73,17 +77,56 @@ out.push(
     ' Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.',
   '',
   '- Stärke erhöht die Lebenspunkte und den Schaden physischer Waffen.',
-  '- Geschick erhöht die Ausdauer und verkürzt die Pause zwischen Angriffen.',
-  '- Intelligenz erhöht Mana sowie den Schaden von Stabangriffen und Angriffszaubern.',
+  '- Geschick erhöht Ausdauer und Trefferchance. Es verkürzt die Grundpause der Waffe um bis zu 20 %.',
+  '- Intelligenz erhöht Mana, die Heilwirkung und den Schaden von Stab und Zaubern. Felder verteilen den Schadensbonus über ihre Laufzeit.',
+  '- Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 20 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.',
   '',
-  '- Tempo erhöht die Lauf- und Reitgeschwindigkeit an Land um bis zu 15 %. Reiten, Sprinten, Schwimmen, Fährtenlesen, Schleichen und Fechten trainieren Tempo.',
-  '',
-  'Jeder Vorrat hat einen Höchstwert von 75 plus zugehörigem Grundwert. Wähle die Waffe im Rucksack (**I**). Aktive Fertigkeiten lassen sich direkt im Fenster **Fertigkeiten** (**K**) auslösen.',
+  'Alle drei Balken starten mit 100 Punkten. Jeder Rang darüber gibt einen Punkt und einen mit dem Rang quadratisch wachsenden Zuschlag. Die Spalten zeigen die Grundwerte einzeln. Der Waffenbonus fließt vor dem Faktor der jeweiligen Waffe in den Schaden ein. Der Zauberbonus gilt für direkte Treffer. Die Prozentangabe für Tempo gilt auch für die verkürzte Grundpause durch Geschick.',
   '',
 )
 const sumUntil = (cost, first, level) =>
   Array.from({ length: level - first }, (_, i) => cost(first + i)).reduce((sum, n) => sum + n, 0)
 const number = (n) => n.toLocaleString('de-DE')
+const examples = [25, 38, 50, 75, 90, 100].map((level) => ({
+  stats: { str: level, dex: level, int: level, agi: level },
+  skills: {},
+}))
+table(
+  'Wirkung der Grundwerte',
+  ['Rang', 'Leben', 'Ausdauer', 'Mana', 'Tempobonus', 'Waffenbonus', 'Zauberbonus', 'Leben/s in Ruhe'],
+  examples.map((p) => {
+    const level = p.stats.str,
+      max = maxima(p)
+    return [
+      level,
+      max.hp,
+      max.sp,
+      max.mp,
+      number(Math.round(1000 * speedBonus(level)) / 10) + ' %',
+      weaponBonus(level),
+      spellBonus(p),
+      number(regeneration(p).hp),
+    ]
+  }),
+)
+out.push(
+  'Die natürliche Heilung beginnt nach acht Sekunden ohne Treffer. Konzentration und Meditation verstärken die Erholung von Ausdauer und Mana. Unter **K** siehst du die Werte deiner Figur. **B** zeigt die Wirkung deiner Zauber, **I** die Wirkung der Tränke.',
+  '',
+  'Für die folgenden Beispiele haben Zaubernde und Empfänger die angegebenen Grundwerte. Magie, Geistkunde, Heilkunde und Alchemie stehen jeweils auf 100. Bei Gruppenheilung wird das maximale Leben jedes einzelnen Ziels berücksichtigt. Die tatsächliche Heilung ist durch die fehlenden Punkte begrenzt.',
+  '',
+)
+table(
+  'Heilung und Tränke bei voll ausgebildeten Fertigkeiten',
+  ['Grundwert', 'Heilung', 'Quellsegen', 'Chor des Lebens', 'Heiltrank', 'Mondtrank', 'Ausdauertrank'],
+  examples.map((p) => {
+    const caster = { ...p, skills: { magic: 100, spirit: 100, heal: 100, alchemy: 100 } }
+    return [
+      p.stats.str,
+      ...['heal', 'spring', 'chorus'].map((key) => healingPower(caster, key)),
+      ...['potion', 'mana', 'energy'].map((key) => potionPower(caster, key)),
+    ]
+  }),
+)
 table(
   'Übungen pro Rang',
   ['Rang', 'Fertigkeit ab 0', 'Bis zum nächsten Rang', 'Grundwert ab 25', 'Bis zum nächsten Grundwert'],
@@ -221,7 +264,7 @@ table(
   'Tränke',
   ['Name', 'Alchemie ab', 'Wirkung'],
   [
-    [names.potion, 0, 'Heilt 45–70 Leben.'],
+    [names.potion, 0, 'Heilt 45–120 Leben. Zehn Sekunden Abklingzeit.'],
     ...Object.values(elixirs).map((v) => [v.name, v.level, v.desc]),
   ],
 )

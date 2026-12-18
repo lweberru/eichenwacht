@@ -2,7 +2,7 @@ import { castle, landmarks, ruins, spells } from './world.js'
 import { depths, species } from './depths.js'
 import { camps } from './frontier.js'
 import { ports, settlements, sights, wards } from './provinces.js'
-import { attributes } from './progression.js'
+import { attributes, maxima } from './progression.js'
 import { mounts } from './mounts.js'
 import { fields, options, outfits } from './appearance.js'
 
@@ -12,7 +12,7 @@ export const bounds = (key, p) =>
   Object.hasOwn(attributes, key)
     ? [25, 100]
     : Object.hasOwn(resources, key)
-      ? [key === 'hp' ? 1 : 0, 75 + p.stats[{ hp: 'str', mp: 'int', sp: 'dex' }[key]]]
+      ? [key === 'hp' ? 1 : 0, maxima(p)[key]]
       : [key === 'karma' ? -1000000 : 0, 1000000]
 export const places = [
   ...settlements.map((o) => [o.name, 'Orte', o]),

@@ -1,4 +1,5 @@
-import { rank, weapons } from './progression.js'
+import { rank, speedBonus, weaponBonus, weapons } from './progression.js'
+import { potionPower } from './vitals.js'
 
 export const qualities = [
   { name: 'Gewöhnlich', color: '#e4dfcb', rank: 0 },
@@ -67,7 +68,7 @@ export function armament(p, now = 0) {
   const bonus =
     Math.floor(rank(p, mode) / 5) +
     Math.floor(rank(p, 'tactics') / 10) +
-    Math.floor(((magic ? p.stats.int : p.stats.str) - 25) / 5) +
+    weaponBonus(magic ? p.stats.int : p.stats.str) +
     (melee ? Math.floor(rank(p, 'anatomy') / 12) : 0) +
     (mode === 'wrestle'
       ? 0
@@ -92,13 +93,13 @@ export function armament(p, now = 0) {
             wrestle: 0.78,
           }[mode],
       ) +
-      (p.might > now ? 8 : 0),
+      (p.might > now ? potionPower(p, 'might') : 0),
     delay: Math.round(
       weapons[mode].delay *
-        (1 - (p.stats.dex - 25) * 0.002 - rank(p, mode) * 0.001 - (weapon?.tier || 0) * 0.02),
+        (1 - speedBonus(p.stats.dex) - rank(p, mode) * 0.001 - (weapon?.tier || 0) * 0.02),
     ),
     guard:
-      (p.ironhide > now ? 5 : 0) +
+      (p.ironhide > now ? potionPower(p, 'ironhide') : 0) +
       (armor?.guard || 0) +
       (shield ? shield.guard + Math.floor(rank(p, 'parry') / 15) : 0),
   }

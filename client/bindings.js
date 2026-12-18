@@ -1,6 +1,7 @@
 import { actions, hints, spells, skills, names, recipes } from './world.js'
 import { gear, required, usable, equipped, qualities } from './equipment.js'
 import { elixirs } from './arcana.js'
+import { potionText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { weapons, rank, catalog } from './progression.js'
 import { costText, techniques, thresholds, techniqueRange } from './combat.js'
@@ -238,6 +239,8 @@ export function shortcut(p, k, now = 0) {
   const hint =
     v.special !== undefined
       ? v.details + costText(v.mode, techniques[v.mode][v.special], p.freeCombat)
-      : v.hint
+      : v.action === 8 || v.op === 'drink'
+        ? potionText(p, v.action === 8 ? 'potion' : k)
+        : v.hint
   return { ...v, hint, active, count, locked: !!reason, reason }
 }

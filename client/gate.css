@@ -338,6 +338,16 @@
   color: #ffdd93;
   font: 23px Title;
 }
+.stats span {
+  display: block;
+  color: #abe6d2;
+  margin-bottom: 4px;
+}
+@media (max-width: 470px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .spark[data-spell='ice'] {
   box-shadow: 0 0 15px 8px #2ce3ff;
 }

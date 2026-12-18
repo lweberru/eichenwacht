@@ -1,4 +1,5 @@
 import { spellRack } from './spellRack.js'
+import { attributeText, potionText } from './vitalText.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
@@ -164,7 +165,7 @@ const tags = {
   armor: '−4 Schaden durch Kreaturen',
   sword: '+12 Nahkampfschaden',
   ruby: 'Opfergabe oder Tierfutter',
-  potion: 'Heilt 45 Leben',
+  potion: 'Heilt 45–120 Leben',
   bread: 'Heilt 15 Leben und füllt Ausdauer',
   chest: 'Zum Hausbau',
   fish: 'Zum Zähmen und Züchten',
@@ -933,6 +934,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
+      const gains = attributeText(p)
       html =
         '<div class="stats">' +
         Object.entries(attributes)
@@ -942,12 +944,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               n +
               '<b>' +
               decimal(statValue(p, k)) +
-              '</b><small>' +
+              '</b><span>' +
+              gains[k] +
+              '</span><small>' +
               (p.stats[k] >= 100 ? 'Maximum' : p.training[k] + ' / ' + statExercises(p.stats[k])) +
               '</small></div>',
           )
           .join('') +
-        '</div><p>Bis 100 brauchst du je Wert 100.000 Übungen, davon 5.500 für den letzten Rang. Die Nachkommastelle zeigt deinen Fortschritt. Volle Ränge schalten Vorteile frei. Jeder Angriff trainiert denselben Grundwert höchstens einmal. Nach je 8 wachen Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Schlaf pausiert den Abbau. Stärke erhöht Leben und Waffenschaden, Geschick Ausdauer und Angriffstempo, Intelligenz Mana und Zauberschaden. Tempo steigert die Bewegung an Land um bis zu 15 %.</p>'
+        '</div><p>' +
+        gains.rates +
+        '</p><p>Hohe Ränge geben größere Boni. Stärke verbessert auch Waffenschaden, Geschick die Treffsicherheit und Angriffsgeschwindigkeit, Intelligenz den Stab, Zauber und Heilung. Tempo steigert die Bewegung an Land um bis zu 20 %.</p>' +
+        '<p>Bis 100 brauchst du je Wert 100.000 Übungen, davon 5.500 für den letzten Rang. Die Nachkommastelle zeigt deinen Fortschritt. Volle Ränge schalten Vorteile frei. Jeder Angriff trainiert denselben Grundwert höchstens einmal. Nach je 8 wachen Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Schlaf pausiert den Abbau.</p>'
       for (const [group, entries] of Object.entries(groups)) {
         html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of Object.entries(entries)) {
@@ -1012,7 +1019,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             decimal(skillValue(p, r.skill)) +
             (r.level ? '/' + r.level : '') +
             ' · ' +
-            (gear[k] ? properties(gear[k]) : elixirs[k]?.desc || tags[k]) +
+            (gear[k] ? properties(gear[k]) : elixirs[k] || k === 'potion' ? potionText(p, k) : tags[k]) +
             '</small>',
           '<span class="key-options">' +
             button('Herstellen', 'craft', k, !enough) +

@@ -168,7 +168,16 @@ export const groups = {
 }
 export const catalog = Object.assign({}, ...Object.values(groups))
 export const rank = (p, k) => p.skills[k] || 0
-export const maxima = (p) => ({ hp: 75 + p.stats.str, sp: 75 + p.stats.dex, mp: 75 + p.stats.int })
+// Only completed ranks count. Keep the starter values and add a quadratic
+// bonus to the original point per rank. These rules also drive the admin UI.
+export const growth = (level) => ((level - 25) / 75) ** 2
+export const maxima = ({ stats: { str, dex, int } }) => ({
+  hp: 75 + str + Math.round(175 * growth(str)),
+  sp: 75 + dex + Math.round(50 * growth(dex)),
+  mp: 75 + int + Math.round(75 * growth(int)),
+})
+export const speedBonus = (level = 25) => (level - 25) * 0.002 + 0.05 * growth(level)
+export const weaponBonus = (level) => Math.floor((level - 25) / 5 + 9 * growth(level))
 export function initialize(p) {
   p.stats ??= { str: 25, dex: 25, int: 25 }
   p.training ??= { str: 0, dex: 0, int: 0 }

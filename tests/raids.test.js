@@ -9,7 +9,7 @@ import { combatTime, recovery } from '../client/survival.js'
 import { farm, objects, clear, nearby, dist } from '../client/world.js'
 import { swimming, river, road } from '../client/land.js'
 import { region, battleScore, themes } from '../client/battle.js'
-import { depths, species } from '../client/depths.js'
+import { depths, sight, species } from '../client/depths.js'
 
 function setup(n = 1, command = null) {
   const g = new Game({ spawns: [] }, {}, null, null, command)
@@ -445,7 +445,10 @@ test('The same hit response also overrides a direct march on the grove, then rel
   e.tactic = 'sturm'
   deploy(g, e)
   const m = e.members[0]
-  Object.assign(p, e.lanes[m.lane].route[17])
+  // The random grove can put a ridge between the attacker and waypoint 17.
+  const spot = e.lanes[m.lane].route.slice(6, 18).findLast((point) => sight(m, point))
+  assert.ok(spot, 'The attacker needs a clear shot from outside melee range')
+  Object.assign(p, spot)
   g.hit(p, m, 1)
   step(g)
   assert.equal(m.target, p.id)

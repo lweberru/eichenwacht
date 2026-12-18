@@ -1,6 +1,6 @@
 import { names, skills, spells } from './world.js'
 import { gear, equipped } from './equipment.js'
-import { groups } from './progression.js'
+import { groups, maxima } from './progression.js'
 import { mounts } from './mounts.js'
 import { help, choices, looks, titles, pets, values, bounds, normalized } from './gmData.js'
 import { art } from './itemArt.js'
@@ -52,6 +52,7 @@ function contents(data, page) {
   if (p.locked) return '<p>Bearbeitung nach Wiederkehr, Haft oder Fahrt möglich.</p>'
   if (p.testing && p.id !== data.self) return '<p>Diese Figur verwendet gerade ein Testprofil.</p>'
   if (page === 'stats') {
+    const max = maxima(p)
     return (
       (data.self === p.id
         ? `<article><b>${p.testing ? 'Testprofil aktiv' : 'Hochstufige Figur ausprobieren'}</b>
@@ -61,6 +62,7 @@ function contents(data, page) {
   ${p.testing ? button(p.freeCombat ? 'Verbrauch einschalten' : 'Verbrauch ausschalten', p.freeCombat ? '/verbrauch an' : '/verbrauch aus') + ' ' + button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
         : '') +
       section('Grundwerte und Vorräte') +
+      `<p>Höchstwerte dieser Figur · ${max.hp} Leben · ${max.sp} Ausdauer · ${max.mp} Mana. Erhöhe zuerst Stärke, Geschick oder Intelligenz und fülle anschließend die Balken auf.</p>` +
       Object.entries(values)
         .map(([k, v]) =>
           numeric(

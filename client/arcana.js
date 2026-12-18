@@ -30,43 +30,43 @@ export const elixirs = {
     name: 'Mondtrank',
     level: 0,
     cost: { nettle: 1, dew: 1 },
-    desc: 'Stellt 38–88 Mana wieder her.',
+    desc: 'Stellt je nach Alchemie und Manavorrat 38–133 Mana wieder her.',
   },
   energy: {
     name: 'Ausdauertrank',
     level: 0,
     cost: { sunleaf: 1, herb: 1 },
-    desc: 'Stellt 45–95 Ausdauer wieder her.',
+    desc: 'Stellt je nach Alchemie und Höchstwert 45–133 Ausdauer wieder her.',
   },
   swiftness: {
     name: 'Windtrank',
     level: 5,
     cost: { bell: 2, nettle: 1 },
-    desc: '20 % schneller an Land.',
+    desc: 'Je nach Tempo 20–25 % schneller an Land.',
   },
   ironhide: {
     name: 'Steinhaut',
     level: 10,
     cost: { moss: 1, root: 1, ore: 1 },
-    desc: '5 Punkte zusätzlicher Schutz.',
+    desc: 'Je nach Stärke 5–8 Punkte zusätzlicher Schutz.',
   },
   might: {
     name: 'Bärenkraft',
     level: 15,
     cost: { root: 1, ember: 1, resin: 1 },
-    desc: '8 zusätzlicher Waffenschaden.',
+    desc: 'Je nach Stärke 8–12 zusätzlicher Waffenschaden.',
   },
   renewal: {
     name: 'Lebensquell',
     level: 20,
     cost: { lily: 1, rose: 1, dew: 1 },
-    desc: 'Regeneriert auch im Kampf 2 Leben je Sekunde.',
+    desc: 'Regeneriert auch im Kampf 2–4,5 Leben je Sekunde.',
   },
   insight: {
     name: 'Sternenelixier',
     level: 30,
     cost: { lotus: 1, bell: 1, shard: 2 },
-    desc: '12 zusätzlicher Zauberschaden.',
+    desc: 'Je nach Intelligenz 12–18 zusätzlicher Zauberschaden, bei Feldern über die Dauer verteilt.',
   },
 }
 export const master = 'alrik'
@@ -180,7 +180,7 @@ export const extraSpells = {
     mana: 32,
     cost: { herb: 1, dew: 1 },
     delay: 1100,
-    desc: 'Heilt verletzte Teammitglieder in Sichtweite bis 18 m um 32–52 Leben.',
+    desc: 'Heilt verletzte Teammitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person.',
   },
   aegis: {
     name: 'Sternenwall',
@@ -212,7 +212,7 @@ export const extraSpells = {
     range: 18,
     cost: { root: 1, lotus: 1 },
     delay: 1800,
-    desc: '34 Schaden. Entzieht bis zu 17 Leben.',
+    desc: '34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte.',
   },
   chain: {
     name: 'Kettenblitz',

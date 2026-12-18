@@ -1,0 +1,246 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { testProfile } from '../server/testProfile.js'
+import { versusPlayer } from '../server/combat.js'
+import { bounds } from '../client/gmData.js'
+import { maxima, catalog } from '../client/progression.js'
+import { travelSpeed, spells } from '../client/world.js'
+import { accuracy } from '../client/combat.js'
+import { armament } from '../client/equipment.js'
+import { healingPower, regeneration, potionPower } from '../client/vitals.js'
+import { potionText, spellText } from '../client/vitalText.js'
+import { finishFlights } from './flights.js'
+
+const stats = (n) => ({ str: n, dex: n, int: n, agi: n })
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' vs ' + b)
+function realm(level = 100) {
+  const g = new Game({ spawns: [] })
+  g.attackRoll = () => 0
+  g.events.data.enabled = false
+  const p = g.create('one', 'Lina')
+  const s = g.login('one', () => {})
+  p.stats = stats(level)
+  Object.assign(p, maxima(p))
+  const act = (msg) => {
+    g.now += 30000
+    g.handle(s, msg)
+    finishFlights(g)
+  }
+  return { g, p, s, act }
+}
+function mage(p) {
+  for (const k in catalog) p.skills[k] = 100
+  p.weapon = 'magic'
+  p.book = Object.keys(spells)
+  for (const spell of Object.values(spells)) for (const key in spell.cost) p.bag[key] = 8
+}
+
+test('All agreed scale points, admin ranges and dry movement use the same completed ranks', () => {
+  const { p } = realm()
+  for (const [level, hp, sp, mp, pace] of [
+    [25, 100, 100, 100, 5.6],
+    [38, 118, 115, 115, 5.75],
+    [50, 144, 131, 133, 5.91],
+    [75, 228, 172, 183, 6.28],
+    [90, 296, 203, 221, 6.54],
+    [100, 350, 225, 250, 6.72],
+  ]) {
+    p.stats = stats(level)
+    assert.deepEqual(maxima(p), { hp, sp, mp })
+    for (const k of ['hp', 'mp', 'sp']) assert.equal(bounds(k, p)[1], maxima(p)[k])
+    assert.equal(+travelSpeed(p, false, false, 0).toFixed(2), pace)
+  }
+  assert.equal(+travelSpeed(p, false, true, 0).toFixed(2), 10.48)
+  assert.equal(travelSpeed(p, true, true, 0), 2.35)
+  p.stats = { str: 38, dex: 75, int: 90, agi: 25 }
+  assert.deepEqual(maxima(p), { hp: 118, sp: 172, mp: 221 })
+  assert.equal(travelSpeed(p, false, false, 0), 5.6)
+})
+
+test('All 76 ranks increase maximum pools and never reduce recovery, power, accuracy or speed', () => {
+  const { p } = realm()
+  let prev
+  for (let n = 25; n <= 100; n++) {
+    p.stats = stats(n)
+    const { damage, delay } = armament(p)
+    const vals = [
+      ...Object.values(maxima(p)),
+      ...Object.values(regeneration(p)),
+      damage,
+      -delay,
+      accuracy(p),
+      travelSpeed(p, false, false, 0),
+      healingPower(p, 'heal'),
+      potionPower(p, 'potion'),
+    ]
+    if (prev) vals.forEach((v, i) => assert.ok(i < 3 ? v > prev[i] : v >= prev[i], n + ' / ' + i))
+    prev = vals
+  }
+  assert.equal(accuracy(p), 97)
+  p.skills.blade = 100
+  assert.equal(accuracy(p), 98)
+  assert.equal(armament(p).delay, 448)
+  assert.equal(versusPlayer(1000, 448), 16)
+  assert.equal(versusPlayer(1000, 0, true), 34)
+})
+
+test('Old saves preserve resource fractions once, including sleepers, pending deaths and interrupted tests', () => {
+  const { g, p } = realm()
+  const dead = g.create('dead', 'Ella'),
+    profile = g.create('gm', 'Erek')
+  for (const q of [p, dead, profile]) delete q.vitalsVersion
+  Object.assign(p, { hp: 87.5, sp: 175, mp: 0 })
+  p.training.str = 425
+  Object.assign(dead, { stats: stats(100), hp: 0, death: { id: 'gone', bag: { wood: 7 } } })
+  profile.stats = stats(38)
+  testProfile(g, profile, 100)
+  profile.hp = 113
+  const next = new Game(structuredClone(g.db))
+  const { one, dead: ghost, gm } = next.db.players
+  assert.deepEqual([one.hp, one.sp, one.mp], [175, 225, 0])
+  assert.equal(one.training.str, 425)
+  assert.equal(ghost.hp, 0)
+  assert.equal(ghost.death.bag.wood, 7)
+  assert.equal(gm.hp, 118)
+  assert.equal(gm.stats.str, 38)
+  assert.deepEqual(new Game(structuredClone(next.db)).db.players, next.db.players)
+})
+
+test('Regeneration scales per second, retains the eight second injury timer and respects caps', () => {
+  const { g, p } = realm()
+  Object.assign(p, { hp: 50, mp: 20, sp: 10, lastHit: g.now })
+  p.skills.focus = p.skills.meditation = 100
+  g.tick(1, g.now + 1000)
+  assert.equal(p.hp, 50)
+  close(p.mp, 25.7)
+  close(p.sp, 18.5 + 100 / 18)
+  p.renewal = g.now + 60000
+  g.tick(1, g.now + 1000)
+  close(p.hp, 54.5)
+  g.tick(1, g.now + 7000)
+  close(p.hp, 63.6)
+  Object.assign(p, { hp: 349, mp: 249, sp: 224 })
+  g.tick(1, g.now + 1000)
+  assert.deepEqual([p.hp, p.mp, p.sp], [350, 250, 225])
+})
+
+test('Healing uses the actual patient for individual and team casts, without overhealing', () => {
+  const { g, p, act } = realm(25)
+  mage(p)
+  p.stats.int = 100
+  p.mp = 250
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  q.stats.str = 100
+  p.team = q.team = 'same'
+  q.hp = p.hp = 5
+  act({ op: 'cast', spell: 'heal', id: q.id })
+  assert.equal(q.hp, 93)
+  assert.equal(p.hp, 5)
+  act({ op: 'cast', spell: 'chorus' })
+  assert.equal(q.hp, 180)
+  assert.equal(p.hp, 67)
+  q.sp = 1
+  act({ op: 'cast', spell: 'spring' })
+  assert.equal(q.hp, 270)
+  assert.equal(p.hp, 100)
+  assert.equal(q.sp, 100)
+  act({ op: 'cast', spell: 'heal', id: q.id })
+  assert.equal(q.hp, 350)
+  assert.match(spellText(p, 'heal', spells.heal, g.now), /58 Leben/)
+})
+
+test('Scaled consumables respect stock, limits, duration and the healing cooldown', () => {
+  const { g, p, s, act } = realm()
+  p.skills.alchemy = 100
+  p.bag.potion = 3
+  act({ op: 'act', key: 8 })
+  assert.equal(p.bag.potion, 3)
+  p.hp = p.mp = p.sp = 10
+  act({ op: 'act', key: 8 })
+  assert.equal(p.hp, 130)
+  assert.match(potionText(p, 'potion'), /120 Leben/)
+  g.now += 1000
+  g.handle(s, { op: 'act', key: 8 })
+  assert.equal(p.bag.potion, 2)
+  for (const key of ['mana', 'energy']) {
+    p.bag[key] = 2
+    act({ op: 'drink', item: key })
+    assert.equal(p[key === 'mana' ? 'mp' : 'sp'], 143)
+    act({ op: 'drink', item: key })
+  }
+  assert.equal(p.mp, 250)
+  assert.equal(p.sp, 225)
+  for (const key of ['might', 'ironhide', 'swiftness', 'renewal', 'insight']) {
+    p.bag[key] = 1
+    act({ op: 'drink', item: key })
+    assert.equal(p[key] - g.now, 90000)
+    assert.ok(!p.bag[key])
+    if (key === 'might') assert.equal(armament(p, g.now).damage - armament(p, g.now + 90000).damage, 12)
+    if (key === 'ironhide') assert.equal(g.damage(p, 20), 12)
+    if (key === 'swiftness') close(travelSpeed(p, false, false, g.now), 8.4)
+    if (key === 'renewal') assert.equal(potionPower(p, key), 4.5)
+  }
+})
+
+test('Direct spells, drain and field pulses use intelligence and active elixir without multiplying the entire bonus per pulse', () => {
+  const { g, p, act } = realm()
+  mage(p)
+  Object.assign(p, { x: 0, z: -28, hp: 30 })
+  const m = { x: 0, z: -32, id: 'wolf', type: 'wolf', max: 1000, hp: 1000, base: { x: 0, z: -32 } }
+  g.mobs = [m]
+  act({ op: 'cast', spell: 'fire', id: m.id })
+  assert.equal(m.hp, 924)
+  p.insight = g.now + 90000
+  act({ op: 'cast', spell: 'drain', id: m.id })
+  assert.equal(m.hp, 822)
+  assert.equal(p.hp, 64)
+  act({ op: 'cast', spell: 'firewall', point: { x: m.x, z: m.z } })
+  assert.equal(m.hp, 806)
+  assert.match(spellText(p, 'firewall', spells.firewall, g.now), /16 Schaden/)
+  g.now += 1000
+  g.fields.tick()
+  assert.equal(m.hp, 790)
+})
+
+test('Progressive health changes the lethal hit, while early mistakes still cost 30 points', () => {
+  const { g, p } = realm(25)
+  for (const [level, lethal] of [
+    [25, 4],
+    [38, 4],
+    [50, 5],
+    [75, 8],
+    [90, 10],
+    [100, 12],
+  ]) {
+    p.stats = stats(level)
+    p.hp = maxima(p).hp
+    const wolf = { type: 'wolf' }
+    for (let i = 1; i < lethal; i++) {
+      g.hurt(p, 30, wolf)
+      assert.ok(p.hp > 0 && !p.death)
+    }
+    g.hurt(p, 30, wolf)
+    assert.equal(p.hp, 0)
+    assert.ok(p.death)
+    g.handle(g.online.get(p.id), { op: 'revive', choice: 'keep', id: p.death.id })
+    assert.equal(p.hp, maxima(p).hp)
+  }
+})
+
+test('Active recovery follows individual mana and stamina reserves, including teammates within reach', () => {
+  const { g, p, act } = realm()
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  p.skills.meditation = p.skills.music = 100
+  p.mp = p.sp = q.sp = 0
+  act({ op: 'skill', skill: 'meditation' })
+  assert.equal(p.mp, 74)
+  act({ op: 'skill', skill: 'music' })
+  assert.equal(p.sp, 56)
+  assert.equal(q.sp, 43)
+  p.sp = 224
+  act({ op: 'skill', skill: 'music' })
+  assert.equal(p.sp, 225)
+})

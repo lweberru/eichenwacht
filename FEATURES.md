@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.28.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.29.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -77,6 +77,7 @@
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
 | Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
+| [Grundwerte und Heilung](HANDBUCH.md#wirkung-der-grundwerte) | Je nach Rang bis zu 350 Leben, 225 Ausdauer, 250 Mana und 20 % mehr Tempo an Land. Stärkere Waffen, Zauber, Trefferchance und Erholung. Vorschau für Tränke und Zauber, Teamheilung je nach Ziel und Obergrenzen auch im Adminmenü. Die einmalige Umstellung erhält den anteiligen Füllstand aller drei Balken. | K, I, B |
 | Charakterentwicklung | 46 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
 | Kampf | Nahkampf mit Klinge, Rapier, Streitaxt, Streitkolben und Fäusten, Fernkampf mit Bogen und Armbrust, Magie mit Zauberstab, sichtbarer Waffenwechsel für Mitspieler, Rüstung, Schild, Verbände, Tränke, Tod und zeitlich begrenzte Beute | I, Leertaste, 4 |
 | [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Detailansicht mit Aktionen und direkter Waffenwechsel. | I |
@@ -150,6 +151,8 @@
 
 ## Offen
 
+- [ ] Regeneration, Gruppenheilung und Duelllänge bei hohen Grundwerten mit echten Spielergruppen prüfen. Dabei gemischte Teams, Bosse und lange Kämpfe mit Tränken vergleichen.
+
 - [ ] Bildrate, Fußkontakt an steilen Hängen und Übergang nach einem Update auf echten iPads bei wechselnder Netzqualität prüfen. Der Bewegungstest simuliert unterschiedliche Bildraten auf ebenem Boden.
 
 - [ ] Fahrpreise und Reisezeiten sowie die Dichte der neuen Reviere mit mehreren aktiven Gruppen über längere Zeit abstimmen.
@@ -197,6 +200,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.29.0** hat 321 automatisierte Tests bestanden. Geprüft sind alle 76 Grundwertränge, die einmalige Umrechnung einschließlich gefallener Figuren und unterbrochener Admin-Tests, Erholung im Kampf und in Ruhe, Tränke, Heilung bei unterschiedlichen Lebensbalken sowie die Wirkung von Waffen, Zaubern und Feldern. In Chromium und WebKit wurden mit einer Testfigur die Anzeigen unter K, I und B, die Admin-Grenzen, der Wechsel zu Rang 100 und die Rückkehr zu den ursprünglichen Werten geprüft. Der Test für den Waldüberfall setzt einen Angreifer mit freier Sicht voraus. 350 zufällig gewählte Anmarschwege wurden zusätzlich auf die Reaktion nach einem Treffer geprüft. Tests mit echten Spielergruppen stehen aus.
 
 - **0.28.0** hat 312 automatisierte Tests bestanden. Darunter sind die Belegung und Speicherung der Leisten, Suche und Sortierung im Rucksack, der Platz für Questtexte bei verschobenem Menü und der Verlauf der Waffenbewegungen.
 - In lokalen Spielwelten mit Chromium und WebKit wurden Rucksack, Waffenwechsel, Ziehen und Ablegen, Reihenfolge und Auslösen der Sprüche sowie das Verschieben und Zurücksetzen des Menüs geprüft. Die acht Standardangriffe wurden in beiden Perspektiven mit Chromium dargestellt. Layoutprüfungen in 15 Fenstergrößen mit und ohne Stab ergaben in beiden Browsern keine Kollision der Questtexte und Meldungen mit dem Menü. Ein Test am physischen iPad steht aus.
@@ -302,6 +307,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.29.0** vom 18. Dezember 2026 verstärkt die Wirkung hoher Grundwerte und passt Erholung, Heilzauber und alle acht Tränke an. Wirbel und Donnerfaust bleiben auch bei hohem Angriffstempo stärker als Standardangriffe. Trefferchance und Schaden gegen andere Spieler behalten ihre bisherigen Obergrenzen.
 - **0.28.0** vom 18. Dezember 2026 ergänzt die Zauberleiste, einen durchsuchbaren Rucksack, frei verschiebbare Symbole, automatische Platzierung der Questhinweise und neue Animationen für die Standardangriffe.
 - **0.27.2** vom 18. Dezember 2026 ergänzt Heimweg und Teampositionen, verschiebbare Möbel und Touchsteuerung, private Befehlslisten, neue Testoptionen und Schaden beim Einschlag von Geschossen.
 

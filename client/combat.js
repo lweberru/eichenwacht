@@ -1,4 +1,4 @@
-import { weapons } from './progression.js'
+import { growth, weapons } from './progression.js'
 import { equipped } from './equipment.js'
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
@@ -44,7 +44,7 @@ export const techniques = {
   blade: [
     move('Wuchthieb', 'heavy', 2.85, 10, 5, 1140),
     move('Klingenwall', 'guard', 2.1, 14, 12, 1080, 0.8, cone(120, 3)),
-    move('Wirbel', 'sweep', 2.75, 18, 10, 1460, 1.5, circle(7)),
+    move('Wirbel', 'sweep', 2.95, 18, 10, 1460, 1.5, circle(7)),
   ],
   axe: [
     move('Spalter', 'cleave', 2.2, 12, 6, 1360, 1, cone(115, 5)),
@@ -79,7 +79,7 @@ export const techniques = {
   wrestle: [
     move('Haken', 'heavy', 3, 8, 4, 1020),
     move('Griff', 'snare', 2.45, 10, 8, 1040),
-    move('Donnerfaust', 'wave', 2.7, 15, 10, 1240, 1.7, cone(135, 4)),
+    move('Donnerfaust', 'wave', 3, 15, 10, 1240, 1.7, cone(135, 4)),
   ],
 }
 export const effectText = {
@@ -154,7 +154,7 @@ export const timing = (mode, slot, delay = weapons[mode].delay) =>
 export const thresholds = [0, 10, 25]
 // Only hostile direct actions roll. A sweep, chain or salvo rolls once for its main hit.
 export function accuracy(p, school = p.weapon) {
-  const dexterity = (p.stats.dex - 25) * 0.2
+  const dexterity = (p.stats.dex - 25) * 0.2 + 2 * growth(p.stats.dex)
   return Math.min(98, Math.max(75, Math.round(80 + dexterity + (p.skills[school] || 0) * 0.05)))
 }
 export const keys = ['1', '2', '3']

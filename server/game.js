@@ -62,7 +62,8 @@ import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
 import { fishing, swimming } from '../client/land.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
-import { migrateTraining } from './training.js'
+import { migrateTraining, migrateVitals } from './training.js'
+import { drainLimit, healingPower, potionPower, regeneration, spellDamage } from '../client/vitals.js'
 import {
   initialize,
   decimal,
@@ -147,6 +148,7 @@ export class Game {
       initialize(p)
       migrateTraining(p)
       endTest(this, p)
+      migrateVitals(p)
     }
     if (!this.db.housingVersion) {
       this.db.homes = []
@@ -205,6 +207,7 @@ export class Game {
       outfit: 0,
       arcana: 1,
       trainingVersion: 1,
+      vitalsVersion: 1,
       skills: {},
       pets: [],
       book: ['fire', 'heal'],
@@ -919,9 +922,10 @@ export class Game {
     if (key === 1) return weaponAttack(this, s, m, pay)
     if (key === 8) {
       if (!ready(this, p, 'potion')) return
+      if (p.hp >= max.hp) return err('Du bist bereits vollständig geheilt.')
       if (!pay(p, { potion: 1 })) return err('Keine Heiltränke mehr.')
       recharge(p, 'potion', now, 10)
-      const n = Math.min(max.hp - p.hp, 45 + Math.floor(rank(p, 'alchemy') / 4))
+      const n = Math.min(max.hp - p.hp, potionPower(p, 'potion', max))
       p.hp += n
       this.event(p, 'heal', p, Math.ceil(n))
       s.next = now + 900
@@ -1056,7 +1060,6 @@ export class Game {
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
     if (lasting) return effect()
-    const bonus = Math.floor((p.skills.magic || 0) / 5)
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
       p.a = Math.atan2(aim.x - p.x, aim.z - p.z)
@@ -1067,12 +1070,7 @@ export class Game {
     }
     if (foe) {
       if (!lands(this, p, foe, key, 'magic')) return
-      let damage =
-        spell.power +
-        (p.insight > now ? 12 : 0) +
-        bonus +
-        Math.floor(rank(p, 'evaluate') / 10) +
-        Math.floor((p.stats.int - 25) / 6)
+      let damage = spellDamage(p, spell, now)
       if (foe.name) damage = versusPlayer(damage, 0, true)
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
@@ -1086,7 +1084,7 @@ export class Game {
     else train(p, 'magic')
     if (group) return groupSpell(this, p, key, group)
     if (key === 'heal') {
-      const n = Math.min(maxima(patient).hp - patient.hp, 28 + bonus)
+      const n = Math.min(maxima(patient).hp - patient.hp, healingPower(p, key, patient))
       this.support(p, patient, n)
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n))
@@ -1117,7 +1115,7 @@ export class Game {
         (q) => dist(p, q) <= 7 && sight(p, q) && (!p.team || allied(p, q)),
       )
       for (const q of friends) {
-        const n = Math.min(maxima(q).hp - q.hp, 20 + bonus + Math.floor(rank(p, 'spirit') / 5))
+        const n = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
         this.support(p, q, n)
         q.hp += n
         q.sp = maxima(q).sp
@@ -1141,7 +1139,13 @@ export class Game {
       p.hp = Math.min(
         maxima(p).hp,
         p.hp +
-          Math.floor(Math.min(34, foe.hp, foe.name ? this.damage(foe, damage, true, 0.35) : damage) / 2),
+          Math.floor(
+            Math.min(
+              2 * drainLimit(p),
+              foe.hp,
+              foe.name ? this.damage(foe, damage, true, 0.35) : damage,
+            ) / 2,
+          ),
       )
     this.hit(p, foe, damage, true)
     if (spell.radius) {
@@ -1312,6 +1316,7 @@ export class Game {
       record(this, p, 'visit')
       this.quests.explore(p)
       const max = maxima(p)
+      const regen = regeneration(p, max)
       // A swing consumes its full recovery interval, including the final hit.
       // Running or swimming while working still costs stamina.
       const rest = Math.min(dt, Math.max(0, (now - (s.exertedUntil || 0)) / 1000))
@@ -1322,11 +1327,12 @@ export class Game {
             ? -gained * (2 - rank(p, 'climb') * 0.011)
             : sprint
               ? -dt * sprintCost(p)
-              : rest * (inWater ? 3 : 6 + rank(p, 'focus') / 18)
+              : rest * (inWater ? regen.floating : regen.sp)
       p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
-      p.mp = Math.min(max.mp, p.mp + dt * (2.7 + rank(p, 'meditation') * 0.018))
-      if (p.renewal > now) p.hp = Math.min(max.hp, p.hp + dt * 2)
-      if (!p.lastHit || now - p.lastHit > 8000) p.hp = Math.min(max.hp, p.hp + dt * 1.6)
+      p.mp = Math.min(max.mp, p.mp + dt * regen.mp)
+      const natural = !p.lastHit || now - p.lastHit > 8000 ? regen.hp : 0
+      const elixir = p.renewal > now ? potionPower(p, 'renewal', max) : 0
+      p.hp = Math.min(max.hp, p.hp + dt * (natural + elixir))
       if (p.pets.length && !s.away && !p.room && !invisible(p, now)) {
         if (!s.pet || dist(s.pet, p) > 10)
           s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }

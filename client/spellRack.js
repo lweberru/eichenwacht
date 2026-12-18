@@ -1,4 +1,5 @@
 import { spells, names } from './world.js'
+import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { remaining, recoverySeconds } from './combat.js'
 import { orderedSpells, shortcut } from './bindings.js'
@@ -178,13 +179,14 @@ export function spellRack(send, cast, notice, icon) {
               : reason
                 ? 'spent'
                 : 'ready'
-      const sig = [mode, selected === k, field, reason].join('/')
+      const desc = spellText(p, k, s, state.now)
+      const sig = [mode, selected === k, field, reason, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = field ? 'field.' + k : k
       b.dataset.state = mode
       b.classList.toggle('rack-selected', selected === k)
-      const title = [s.name, s.mana + ' Mana', recoverySeconds[k] + ' s Pause', s.desc, reason]
+      const title = [s.name, s.mana + ' Mana', recoverySeconds[k] + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title

@@ -1,4 +1,5 @@
 import { art } from './itemArt.js'
+import { potionText } from './vitalText.js'
 import { pin } from './shortcuts.js'
 import { herbs, elixirs } from './arcana.js'
 import { gear, usable, required, equipped, armament, qualities } from './equipment.js'
@@ -86,10 +87,11 @@ function description(p, now, k, { button, tags }) {
         ' <span id="fuel">' +
         duration(p, now) +
         '</span>'
-      : elixirs[k]?.desc ||
-        (k.startsWith('scroll_')
+      : elixirs[k] || k === 'potion'
+        ? potionText(p, k)
+        : k.startsWith('scroll_')
           ? 'Bei Alrik in Lichtfurt lernen'
-          : tags[k] || herbs[k]?.[2] || (k === 'gold' ? 'Zahlungsmittel' : 'Rohstoff'))
+          : tags[k] || herbs[k]?.[2] || (k === 'gold' ? 'Zahlungsmittel' : 'Rohstoff')
   const use = v
     ? active(p, k)
       ? '<b class="sys">Angelegt</b>'

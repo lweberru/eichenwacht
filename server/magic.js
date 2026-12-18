@@ -1,6 +1,7 @@
 import { elixirs, master, spellLessons } from '../client/arcana.js'
 import { spells, dist, names } from '../client/world.js'
 import { maxima, rank } from '../client/progression.js'
+import { potionPower, potionSeconds } from '../client/vitals.js'
 
 export function learn(game, s, id, pay) {
   const p = s.p
@@ -26,14 +27,13 @@ export function drink(game, s, id, pay) {
   if (typeof id !== 'string' || !Object.hasOwn(elixirs, id)) return
   const p = s.p,
     limit = maxima(p),
-    skill = rank(p, 'alchemy'),
     now = game.now
   const stat = id === 'mana' ? 'mp' : id === 'energy' ? 'sp' : null
   if (stat ? p[stat] >= limit[stat] : p[id] > now)
     return game.note(p, 'Bereits voll oder Wirkung noch aktiv.', 'bad')
   if (!pay(p, { [id]: 1 })) return game.note(p, 'Trank fehlt.', 'bad')
-  if (stat) p[stat] = Math.min(limit[stat], p[stat] + (id === 'mana' ? 38 : 45) + Math.floor(skill / 2))
-  else p[id] = now + 45000 + skill * 450
+  if (stat) p[stat] = Math.min(limit[stat], p[stat] + potionPower(p, id, limit))
+  else p[id] = now + Math.round(potionSeconds(p) * 1000)
   s.next = now + 1200
   game.note(p, names[id] + ' getrunken.')
   game.event(p, 'elixir')

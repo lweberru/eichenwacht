@@ -17,6 +17,7 @@ import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
 import { allied } from './teams.js'
 import { freeCombat } from './testProfile.js'
+import { healingPower } from '../client/vitals.js'
 
 export function recharge(p, key, now, seconds) {
   p.cooldowns ??= {}
@@ -224,10 +225,7 @@ export function groupTargets(g, p, key) {
 export function groupSpell(g, p, key, group) {
   for (const q of group) {
     if (key === 'chorus') {
-      const amount = Math.min(
-        maxima(q).hp - q.hp,
-        32 + Math.floor((rank(p, 'heal') + rank(p, 'magic')) / 10),
-      )
+      const amount = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
       g.support(p, q, amount)
       q.hp += amount
       g.event(p, 'spring', q, Math.ceil(amount))

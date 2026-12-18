@@ -8,7 +8,8 @@ import { buildDepths } from './labyrinth.js'
 import { floors, depths, depthAt, floorAt, species } from './depths.js'
 import { registerMagic, flowerAt, herbs } from './arcana.js'
 import { addEquipment } from './equipment.js'
-import { catalog, rank, strokeCost } from './progression.js'
+import { catalog, rank, speedBonus, strokeCost } from './progression.js'
+import { potionPower } from './vitals.js'
 import {
   SIZE,
   outside,
@@ -101,12 +102,12 @@ export const hints = [
   'Nächstes Ziel benutzen',
   'Nahkampf im Umkreis von 2,8 m',
   'Feuerkugel · 12 Mana · 1 Glutharz',
-  'Heilt 28 Leben · 16 Mana · 1 Sternkraut',
+  'Heilt bis zu 88 Leben · 16 Mana · 1 Sternkraut',
   'Am Baum · ' + strokeCost.wood + ' Ausdauer je Hieb',
   'Am Felsen · ' + strokeCost.ore + ' Ausdauer je Hieb',
   'Am Ufer auswerfen · 5 Ausdauer · Beim Biss erneut drücken',
   'Tiere mit ihrem Lieblingsfutter zähmen · Bestiarium unter Heim & Tiere',
-  'Stellt 45 Leben wieder her',
+  'Stellt 45–120 Leben wieder her',
 ]
 export const objects = [],
   creatures = []
@@ -449,8 +450,8 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
       ? 2.35 + rank(p, 'swim') * 0.022
       : 1.35
     : SPEED *
-      (p.swiftness > now ? 1.2 : 1) *
-      (1 + ((p.stats?.agi ?? 25) - 25) * 0.002) *
+      (p.swiftness > now ? 1 + potionPower(p, 'swiftness') / 100 : 1) *
+      (1 + speedBonus(p.stats?.agi)) *
       (p.mount ? species[p.mount].pace + rank(p, 'ride') * 0.002 : 1) *
       (run && p.sp > 1 ? (p.mount ? 1.32 : 1.56) : 1)
   const climbing = grade > 0.48 && !inWater
@@ -546,7 +547,7 @@ export const spells = {
     mana: 16,
     cost: { herb: 1 },
     delay: 900,
-    desc: 'Heilt 28 Leben.',
+    desc: 'Heilt dich oder ein befreundetes Ziel um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels.',
   },
   ice: {
     name: 'Frostlanze',
@@ -586,7 +587,7 @@ export const spells = {
     mana: 25,
     cost: { dew: 1, herb: 1 },
     delay: 1500,
-    desc: 'Alle in 7 m erhalten 20 Leben und volle Ausdauer.',
+    desc: 'Heilt im Umkreis von 7 m bis zu 90 Leben pro Person und füllt die Ausdauer auf.',
   },
   recall: {
     name: 'Heimkehr',

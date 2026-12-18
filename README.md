@@ -238,6 +238,14 @@ Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähl
 
 Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Jede Fertigkeit wächst von **0,0 bis 100,0**, jeder Grundwert von **25,0 bis 100,0**. Der gesamte Weg kostet pro Wert **100.000 Übungen** ohne Verluste. Von 0 auf 1 brauchst du 21 Übungen, von 50 auf 51 schon 348 und von 99 auf 100 genau 5.500. Die Anzeige nennt auch die Übungen zwischen zwei Zehnteln. Für Ausrüstung, Zauber und Boni zählt der volle Rang. Ein Nahkampftreffer übt Waffe, Taktik und Anatomie. Für denselben Grundwert zählt er einmal. [Übungen pro Rang](HANDBUCH.md#übungen-pro-rang)
 
+**Was bringt ein höherer Grundwert?** Bei Rang 25 startest du mit je 100 Leben, Ausdauer und Mana. Mit Stärke 38 hast du 118 Leben, mit 75 schon 228 und mit 100 dann 350. Stärke erhöht auch den Waffenschaden. Geschick bringt bis zu 225 Ausdauer, verbessert die Trefferchance und verkürzt die Grundpause deiner Waffe um bis zu 20 %. Intelligenz bringt bis zu 250 Mana und verstärkt Stab, Zauber und Heilung. Mit Tempo 100 bist du an Land zu Fuß und auf dem Reittier 20 % schneller. [Vergleich der Grundwerte](HANDBUCH.md#wirkung-der-grundwerte)
+
+**Erholung und Heilung.** Unter **K** siehst du, wie schnell sich die drei Balken deiner Figur erholen. Acht Sekunden nach dem letzten Treffer beginnt die natürliche Heilung mit 1,6 bis 4,6 Leben pro Sekunde. **Lebensquell** wirkt auch im Kampf. Unter **I** siehst du die Wirkung deiner Tränke und unter **B** die deiner Zauber. Heilzauber berücksichtigen das maximale Leben jeder geheilten Figur einzeln. Bei voll ausgebildeten Figuren heilt **Heilung** bis zu 88 Leben, **Quellsegen** bis zu 90 und **Chor des Lebens** bis zu 87 pro Person. Ein Heiltrank bringt bis zu 120 Leben. Bei voller Gesundheit bleibt er im Rucksack. [Heilung und Tränke im Vergleich](HANDBUCH.md#heilung-und-tränke-bei-voll-ausgebildeten-fertigkeiten)
+
+![Grundwerte und Erholung pro Sekunde im Fertigkeitenfenster einer Testfigur](docs/Grundwerte.jpg)
+
+**Umstellung auf 0.29.0** – Beim ersten Start übernimmt der Server den Füllstand jedes Balkens anteilig. Ein halb voller Balken bleibt halb voll. Gefallene Figuren bleiben gefallen. Übungen, Ränge und Trainingskosten bleiben gleich.
+
 **Umstellung auf 0.18.0**. Der Server rekonstruiert aus den bisherigen Rängen und Restzählern die bis dahin belegbaren Übungen. Für ältere Figuren zählt jede davon einmalig doppelt. Aus einer Fertigkeit auf 100 wird so 28,5. Zusätzliche Übungen nach Erreichen des alten Maximums lassen sich bei Fertigkeiten nicht rekonstruieren. Jede Figur wird einmal umgestellt, auch wenn sie gerade schläft oder auf die Wiederbelebung wartet. Inventar, Stall, Zauberbuch, Aufträge, Erkundung und Karma bleiben erhalten. Manche Gegenstände, Pferde und Sprüche erfordern wieder Training. Leben, Ausdauer und Mana werden nur auf das neue Maximum begrenzt. Vor dem Update den Spielstand privat sichern und zum Zurückwechseln die alte Sicherung mit dem passenden Server verwenden.
 
 Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
@@ -421,7 +429,7 @@ Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
-| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt Verletzte um 32–52 Leben | 18 s |
+| Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
 | Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 | Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Sternkraut und 1 Salzrose | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
 | Unsichtbarkeit | Magie 30, 85 Gold | 32 Mana, 1 Frostlilie und 1 Flusstau | Verbirgt dich und deinen Begleiter 12 Sekunden lang vor Spielern, Wachen und Monstern | 75 s |
@@ -436,7 +444,7 @@ Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die
 
 Lege den Zauberstab an. Wähle **B → Gelände** beim gewünschten Spruch und tippe auf den Boden, auch wenn dort noch niemand steht. Mit **Wirken** oder einer direkt belegten Schnelltaste wählst du ein Ziel wie beim normalen Angriff. Eine mit **Gelände** belegte Taste öffnet die Bodenauswahl. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
 
-| Zauber | Magie | Bei Alrik | Wirkung ohne Fertigkeitsbonus | Pause |
+| Zauber | Magie | Bei Alrik | Grundwirkung ohne Boni | Pause |
 | --- | --- | --- | --- | --- |
 | Feuerwand | 10 | 32 Gold | 8 × 2 m, 10 s lang 9 Schaden pro Sekunde | 16 s |
 | Eisfläche | 14 | 40 Gold | 3,6 m Radius, 10 s lang 4 Schaden pro Sekunde und 55 % weniger Tempo | 18 s |
@@ -534,7 +542,7 @@ Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In d
 
 Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
 
-Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick oder zwanzig Ränge in der Waffe beziehungsweise Magie kommt ein Prozentpunkt hinzu. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
+Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang bis zu 17 Prozentpunkte, die Waffenfertigkeit oder Magie bis zu fünf weitere. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
 
 ## Mit dem Bogen kämpfen
 
@@ -709,6 +717,8 @@ Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Wel
 Als Admin öffnest du **Figurenwahl → Welt verwalten → Figuren bearbeiten**, im Spiel **Admin** am Chat oder **O → Figuren bearbeiten**. Wähle die Figur oben aus. Der Editor zeigt auch abgemeldete Figuren. Unter **Fertigkeiten**, **Zauber**, **Gepäck**, **Aussehen** und **Tiere** findest du die einzelnen Werte und Aktionen. **Aktualisieren** liest den aktuellen Stand. Die Spielwelt läuft weiter. Bei Tod, Haft und auf Reisen ist die Bearbeitung gesperrt.
 
 ![Figurenverwaltung mit Testprofil in der Testwelt](docs/Figurenverwaltung.jpg)
+
+**Maximales Leben ändern.** Mit `/wert Leben` setzt du den aktuellen Füllstand bis zur Obergrenze. Für dauerhaft 350 maximale Lebenspunkte gib zuerst `/wert Stärke 100` und dann `/heilen` ein. Auch bei Ausdauer und Mana bestimmen die Grundwerte die Obergrenze.
 
 **Vorübergehend testen.** Wähle im Spiel bei deiner eigenen Figur **Rang 100 testen** oder gib `/test 100` ein. Möglich sind Ränge von 25 bis 100. Alle Grundwerte und Fertigkeiten erhalten diesen Rang, alle Sprüche werden gelernt und die drei Balken aufgefüllt. Die Rangliste verwendet weiter die ursprünglichen Fertigkeiten und Sprüche. Mit `/test aus`, bei Abmeldung, Verbindungsabbruch, Serverneustart, Rollenentzug oder Tod kehren die ursprünglichen Grundwerte, Übungsstände und Sprüche zurück. Übung und neu gelernte Zauber aus dem Test werden verworfen. Todesfolgen gelten für die ursprüngliche Figur.
 

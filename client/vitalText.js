@@ -1,0 +1,71 @@
+import { speedBonus, maxima } from './progression.js'
+import { zonesOfMagic } from './elements.js'
+import {
+  drainLimit,
+  fieldDamage,
+  healingPower,
+  potionPower,
+  potionSeconds,
+  regeneration,
+  spellDamage,
+} from './vitals.js'
+
+const number = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 }).format
+export function potionText(p, key) {
+  const amount = number(potionPower(p, key))
+  if (key === 'potion') return 'Heilt bis zu ' + amount + ' Leben · 10 s Abklingzeit'
+  if (key === 'mana' || key === 'energy')
+    return 'Stellt bis zu ' + amount + (key === 'mana' ? ' Mana' : ' Ausdauer') + ' wieder her'
+  const unit = {
+    renewal: ' Leben/s auch im Kampf',
+    ironhide: ' Schutz',
+    might: ' Waffenschaden',
+    insight: ' Zauberschaden, bei Feldern verteilt',
+    swiftness: ' % Tempo an Land',
+  }[key]
+  return '+' + amount + unit + ' · ' + number(potionSeconds(p)) + ' s'
+}
+
+export function spellText(p, key, spell, now) {
+  if (['heal', 'spring', 'chorus'].includes(key)) {
+    const text = {
+      heal: 'Einzelheilung · Team oder Gilde bis 10 m',
+      spring: 'Quellsegen bis 7 m · volle Ausdauer',
+      chorus: 'Teamheilung in Sichtweite bis 18 m',
+    }[key]
+    return (
+      text +
+      ' · Bei dir bis zu ' +
+      healingPower(p, key) +
+      ' Leben. Bei anderen zählt deren maximales Leben.'
+    )
+  }
+  const field = zonesOfMagic[key]
+  if (!spell.power && !field) return spell.desc
+  const amount = field ? fieldDamage(p, field, now) : spellDamage(p, spell, now)
+  const suffix = field && !field.trigger ? ' Schaden/s' : ' Schaden'
+  const description =
+    key === 'drain'
+      ? 'Entzieht die Hälfte des Schadens, bis zu ' + drainLimit(p) + ' Leben.'
+      : 'Grundwirkung · ' + spell.desc
+  return 'Gegen Monster · ' + amount + suffix + '. ' + description
+}
+
+export function attributeText(p) {
+  const max = maxima(p),
+    regen = regeneration(p, max)
+  return {
+    str: max.hp + ' Leben',
+    dex: max.sp + ' Ausdauer',
+    int: max.mp + ' Mana',
+    agi: '+' + number(100 * speedBonus(p.stats.agi)) + ' % an Land',
+    rates:
+      'Erholung pro Sekunde · ' +
+      number(regen.hp) +
+      ' Leben ab 8 s ohne Treffer, ' +
+      number(regen.sp) +
+      ' Ausdauer an Land in Ruhe, ' +
+      number(regen.mp) +
+      ' Mana.',
+  }
+}

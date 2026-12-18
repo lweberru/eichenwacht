@@ -19,7 +19,7 @@ export function ability(game, s, k, pay) {
   p.hidden = 0
   if (k === 'meditation') {
     if (p.mp >= max.mp) return err('Mana ist bereits voll.')
-    p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3))
+    p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3) + Math.round((max.mp - 100) * 0.15))
   } else if (k === 'vet') {
     if (!p.pets.length || !pay(p, { fish: 1 })) return err('Aktives Tier und eine Forelle benötigt.')
     p.fed = now + 60000 + bonus * 1500
@@ -53,8 +53,11 @@ export function ability(game, s, k, pay) {
     p.hidden = now + 10000 + bonus * 250
     p.sneak = 0
   } else if (k === 'music') {
-    for (const q of game.players)
-      if (dist(p, q) < 10) q.sp = Math.min(maxima(q).sp, q.sp + 10 + Math.floor(bonus / 3))
+    for (const q of game.players) {
+      if (dist(p, q) >= 10) continue
+      const limit = maxima(q).sp
+      q.sp = Math.min(limit, q.sp + 10 + Math.floor(bonus / 3) + Math.round((limit - 100) * 0.1))
+    }
   } else if (k === 'peace' || k === 'discord') {
     if (!foes.length) return err('Kein Gegner innerhalb von 9 m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')

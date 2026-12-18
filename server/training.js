@@ -3,6 +3,24 @@ import { reconcile } from '../client/equipment.js'
 import { mounts, ridingLimit } from '../client/mounts.js'
 import { deathLosses } from './defeat.js'
 
+// Run once, after restoring any interrupted admin test. Never refill a
+// partially spent bar on login or during normal attribute progression.
+export function migrateVitals(p) {
+  if (p.vitalsVersion >= 1) return
+  const max = maxima(p)
+  for (const [key, stat] of [
+    ['hp', 'str'],
+    ['sp', 'dex'],
+    ['mp', 'int'],
+  ]) {
+    const old = 75 + p.stats[stat]
+    const value = Math.max(0, Math.min(old, p[key]))
+    p[key] = value === old ? max[key] : value * (max[key] / old)
+  }
+  if (p.death) p.hp = 0
+  p.vitalsVersion = 1
+}
+
 // Version 0.17 stored completed ranks plus individual attempts, not lifetime totals.
 // Count each recoverable attempt twice as a one-off credit for existing characters.
 const legacyCost = (n) => 1 + Math.floor(n / 10) + Math.floor((n / 40) ** 2)

@@ -1,4 +1,5 @@
 import { accuracy, recoverySeconds, remaining } from './combat.js'
+import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { art } from './itemArt.js'
 import { spellKeys, pin } from './shortcuts.js'
@@ -84,7 +85,7 @@ export function spellBook(state, button, touch = false) {
         ' s Abklingzeit' +
         (known ? '' : ' · ' + lesson) +
         '</small><small>' +
-        v.desc +
+        spellText(p, k, v, state.now) +
         '</small><small>' +
         (p.freeCombat
           ? 'Test · Keine Zutaten nötig'
