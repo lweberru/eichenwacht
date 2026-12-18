@@ -187,20 +187,20 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 
 ## Spezialangriffe
 
-| Waffe | Taste | Angriff | Rang | Schaden | Einsatz | Dauer | Pause | Effekt |
+| Waffe | Taste | Angriff | Rang | Schaden gegen Monster | Einsatz | Dauer | Pause | Effekt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Schwertkampf | 1 | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Wuchtiger Einzeltreffer · 2,8 m · Einzelziel |
-| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz · 3,6 m · 120° · bis 3 Ziele |
+| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP · 3,6 m · 120° · bis 3 Ziele |
 | Schwertkampf | 3 | Wirbel | 25 | 295 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
 | Axtkampf | 1 | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
 | Axtkampf | 2 | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
-| Axtkampf | 3 | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | 50 % mehr Schaden unter 35 % Leben · 2,9 m · Einzelziel |
+| Axtkampf | 3 | Richtbeil | 25 | 280 % | 18 Ausdauer + 1 Verschleiß | 1,66 s | 11 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 2,9 m · Einzelziel |
 | Keulenkampf | 1 | Brecher | 0 | 260 % | 13 Ausdauer + 1 Verschleiß | 1,43 s | 7 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 2,6 m · Einzelziel |
 | Keulenkampf | 2 | Knieschlag | 10 | 230 % | 12 Ausdauer + 1 Verschleiß | 1,21 s | 8 s | Bremst 4 s, im PvP 1,3 s · 3,6 m · Einzelziel |
 | Keulenkampf | 3 | Erdbeben | 25 | 205 % | 19 Ausdauer + 1 Verschleiß | 1,60 s | 14 s | Bodenwelle bremst 3 s · 5,3 m · Rundum · bis 8 Ziele |
 | Fechten | 1 | Ausfall | 0 | 295 % | 9 Ausdauer + 1 Verschleiß | 1,03 s | 4 s | Stich durch die Reihe · 5,2 m · Linie · bis 3 Ziele |
-| Fechten | 2 | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
-| Fechten | 3 | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | 50 % mehr Schaden unter 35 % Leben · 3,5 m · Einzelziel |
+| Fechten | 2 | Riposte | 10 | 290 % | 12 Ausdauer + 1 Verschleiß | 1,05 s | 10 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP und 9 Ausdauer zurück bei Treffer · 3 m · Einzelziel |
+| Fechten | 3 | Herzstich | 25 | 365 % | 16 Ausdauer + 1 Verschleiß | 1,29 s | 10 s | Unter 35 % Leben bis zu 50 % mehr Schaden, im PvP bis zu 25 % · 3,5 m · Einzelziel |
 | Bogenschießen | 1 | Adlerauge | 0 | 395 % | 13 Ausdauer + 1 Pfeil | 1,65 s | 8 s | Präzisionsschuss, +12 Punkte Trefferchance · 33 m · Einzelziel |
 | Bogenschießen | 2 | Fesselpfeil | 10 | 215 % | 11 Ausdauer + 1 Pfeil | 1,14 s | 7 s | Bremst 4 s, im PvP 1,3 s · 24 m · Einzelziel |
 | Bogenschießen | 3 | Salve | 25 | 205 % | 16 Ausdauer + 1 Pfeil | 1,32 s | 10 s | Fünf Pfeile im Fächer · 23 m · 72° · bis 5 Ziele |
@@ -213,6 +213,8 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 | Ringen | 1 | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
 | Ringen | 2 | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
 | Ringen | 3 | Donnerfaust | 25 | 300 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
+
+Im PvP zählt bei Waffen die gesamte Angriffsdauer. Offensive Spezialangriffe erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Mit Bogen und Armbrust gegen Spieler triffst du härter, wenn du vor dem Schuss eine Viertelsekunde stillstehst. Beim Schießen bewegst du dich kurz langsamer.
 
 Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.
 

@@ -83,7 +83,7 @@ test('All 76 ranks increase maximum pools and never reduce recovery, power, accu
   p.skills.blade = 100
   assert.equal(accuracy(p), 98)
   assert.equal(armament(p).delay, 448)
-  assert.equal(versusPlayer(1000, 448), 16)
+  assert.equal(versusPlayer(1000, 448), 15.68)
   assert.equal(versusPlayer(1000, 0, true), 34)
 })
 
@@ -308,4 +308,39 @@ test('Duration excludes timeouts, win rate includes them and a failed fight has 
   assert.equal(stats.median, 15)
   assert.equal(stats.winMedian, 10)
   assert.equal(summary([{ outcome: 'loss', seconds: 5 }]).winMedian, null)
+})
+
+test('New characters start with one potion and zero skill, and can survive the first wolf', () => {
+  const cases = scenarios()
+  const wolf = cases.find((m) => m.id === 'wild-1-wolf-0')
+  assert.deepEqual(wolf.party, [{ rank: 0, stats: 25, role: 'blade', tier: null }])
+  const trial = series(wolf, 2, 290)
+  assert.ok(
+    trial.every(
+      (r) =>
+        r.enemyMax === 50 && r.actions.special && r.actions.basic && r.outcome === 'win' && !r.mirror,
+    ),
+  )
+  assert.notEqual(trial[0].seed, trial[1].seed)
+  const newcomers = series(
+    cases.find((m) => m.id === 'pvp-start-0-0'),
+    4,
+    290,
+  )
+  assert.ok(newcomers.every((r) => r.actions.potion === 2))
+})
+
+test('Mixed specials beat basic attacks while both sides can win running and early duels', () => {
+  const cases = scenarios()
+  const wins = (id) =>
+    series(
+      cases.find((m) => m.id === id),
+      20,
+      290,
+    ).filter((r) => r.outcome === 'win').length
+  assert.ok(wins('pvp-100-vs-basic') > 10)
+  const blade = wins('pvp-100-bow-retreat')
+  assert.ok(blade >= 4 && blade <= 16)
+  const novice = wins('pvp-start-5-10')
+  assert.ok(novice > 0 && novice <= 12)
 })

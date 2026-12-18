@@ -184,7 +184,9 @@ export function inventory(p, now, filters) {
       : mode === 'magic'
         ? 'Spezialangriff · 1 Sternkraut (' + (p.bag.herb || 0) + ' im Gepäck)'
         : weapons[mode].group === 'ranged'
-          ? 'Spezialschuss · 1 Pfeil (' + (p.bag.arrow || 0) + ' im Gepäck)'
+          ? 'Spezialschuss · 1 Pfeil (' +
+            (p.bag.arrow || 0) +
+            ' im Gepäck). Im PvP bremst dich das Schießen kurz. Für volle Wirkung vor dem Schuss 0,25 s stillstehen.'
           : 'Ringen braucht nur Ausdauer'
   const modes = Object.entries(weapons)
     .map(([k, w]) => {

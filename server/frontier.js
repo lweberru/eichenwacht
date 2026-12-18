@@ -20,7 +20,7 @@ export function strength(point) {
   const level = danger(point)
   const factor = [0, 0.55, 1, 1.32, 1.7][level]
   return {
-    max: Math.min(level === 1 ? 32 : Infinity, Math.round(hp * factor)),
+    max: level === 1 ? Math.min(68, Math.round(hp * 0.9)) : Math.round(hp * factor),
     strike: Math.min(level === 1 ? 5 : Infinity, Math.round(dmg * factor)),
     level,
   }

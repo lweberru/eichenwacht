@@ -243,6 +243,33 @@ test('Fog is private per character and plane, survives reconnect, respects dunge
   const after = setup(structuredClone(g.db))
   assert.ok(contains(after.g.snapshot(after.s).survey, 112, 0))
 })
+test('A complete day has 18 bright hours, four dark hours and two continuous transitions', () => {
+  const { g, p } = setup({ spawns: [] })
+  const at = (hour) => darkness(g.now + hour * 60000)
+  assert.deepEqual([0, 2, 2.5, 3, 12, 21, 21.5, 22, 24].map(at), [1, 1, 0.5, 0, 0, 0, 0.5, 1, 1])
+  const samples = Array.from({ length: 1440 }, (_, minute) => at((minute + 0.5) / 60))
+  assert.equal(samples.filter((d) => d === 0).length, 1080)
+  assert.equal(samples.filter((d) => d === 1).length, 240)
+  assert.equal(visibility(p, g.now + 3 * 60000), visibility(p, g.now + 12 * 60000))
+})
+test('Automatic weather has 80% dry intervals and manual overrides keep working', () => {
+  const { g, s } = setup({ spawns: [] })
+  const origin = g.now,
+    counts = {}
+  for (let i = 0; i < 20; i++) {
+    g.now = origin + i * 120000
+    counts[g.weather] = (counts[g.weather] || 0) + 1
+    assert.equal(g.snapshot(s).weather, g.weather)
+  }
+  assert.deepEqual(counts, { sun: 13, wind: 3, rain: 3, storm: 1 })
+  g.now = origin + 40 * 60000
+  for (const key of Object.keys(counts)) {
+    g.rules.weather = key
+    assert.equal(g.snapshot(s).weather, key)
+  }
+  g.rules.weather = 'auto'
+  assert.equal(g.weather, 'sun')
+})
 test('Night, torch, extinguishing, fuel, expiry and cartography affect vision', () => {
   const { g, p, s, op } = setup()
   assert.equal(darkness(g.now), 1)

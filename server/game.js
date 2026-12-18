@@ -97,6 +97,30 @@ import {
   spells,
 } from '../client/world.js'
 const uid = () => randomUUID().slice(0, 12)
+// A 40-minute weather cycle drifts across the 24-minute day. Keep it
+// independent of ticks and restarts, including an override returning to auto.
+const forecast = [
+  'sun',
+  'sun',
+  'wind',
+  'rain',
+  'sun',
+  'sun',
+  'sun',
+  'wind',
+  'storm',
+  'rain',
+  'sun',
+  'sun',
+  'sun',
+  'sun',
+  'wind',
+  'rain',
+  'sun',
+  'sun',
+  'sun',
+  'sun',
+]
 const contents = (bag) =>
   Object.entries(bag)
     .map(([k, n]) => n + ' ' + names[k])
@@ -185,7 +209,7 @@ export class Game {
   }
   get weather() {
     return this.rules.weather === 'auto'
-      ? ['sun', 'wind', 'rain', 'storm', 'rain', 'sun', 'wind', 'sun'][Math.floor(this.now / 120000) % 8]
+      ? forecast[Math.floor(this.now / 120000) % forecast.length]
       : this.rules.weather
   }
   create(token, name, color = 0, look) {
@@ -313,6 +337,12 @@ export class Game {
         (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
     )
   }
+  duelDamage(p, damage, magic) {
+    const guard =
+      armament(p, this.now).guard + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
+    const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
+    return Math.max(1, Math.round((damage * protection * 42) / (42 + guard)))
+  }
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
   }
@@ -344,7 +374,7 @@ export class Game {
     if (magic) train(p, 'resist')
     p.hidden = 0
     p.lastHit = this.now
-    p.hp -= this.damage(p, d, magic, pierce)
+    p.hp -= killer?.name ? this.duelDamage(p, d, magic) : this.damage(p, d, magic, pierce)
     if (p.hp <= 0) this.die(p, killer)
   }
   cry(m, voice) {
@@ -356,7 +386,7 @@ export class Game {
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
-      this.hurt(m, d, p, magic, 0.35)
+      this.hurt(m, d, p, magic)
       return
     }
     if (m.hp <= 0) return
@@ -1131,7 +1161,7 @@ export class Game {
       p,
       'impact',
       foe,
-      foe.name ? this.damage(foe, damage, true, 0.35) : damage + (foe.weak > now ? foe.extra : 0),
+      foe.name ? this.duelDamage(foe, damage, true) : damage + (foe.weak > now ? foe.extra : 0),
     )
     const center = { x: foe.x, z: foe.z }
     if (key === 'blizzard') foe.slow = now + (foe.name || foe.elite ? 2000 : 6000)
@@ -1140,11 +1170,8 @@ export class Game {
         maxima(p).hp,
         p.hp +
           Math.floor(
-            Math.min(
-              2 * drainLimit(p),
-              foe.hp,
-              foe.name ? this.damage(foe, damage, true, 0.35) : damage,
-            ) / 2,
+            Math.min(2 * drainLimit(p), foe.hp, foe.name ? this.duelDamage(foe, damage, true) : damage) /
+              2,
           ),
       )
     this.hit(p, foe, damage, true)
@@ -1268,6 +1295,7 @@ export class Game {
             record(this, p, 'swim', null, distanceInWater)
           }
           const length = dist(p, before)
+          if (length > 0.01) s.movedAt = now
           if (p.mount && !distanceInWater) {
             p.rideMeters = (p.rideMeters || 0) + length
             if (p.rideMeters >= 60) {

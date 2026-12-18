@@ -55,7 +55,7 @@ export function attackDetails(p) {
     '<p>Trefferchance · ' +
     accuracy(p) +
     ' %. Geschick und Waffentalent erhöhen die Chance. Von oben erhältst du je halbem Meter Höhe einen weiteren Prozentpunkt bis maximal +5. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
-    '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
+    '<p>Die Schadensprozente gelten gegen Monster. Flächenangriffe treffen weitere Monster in Sichtweite. Im PvP zählt die Angriffsdauer. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
     standardInfo(p.weapon) +
     '.</p></details>'
   )

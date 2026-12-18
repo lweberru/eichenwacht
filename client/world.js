@@ -36,6 +36,16 @@ let expanded = false
 export const town = (p) =>
   (expanded ? zones : towns).find((t) => Math.abs(t.x - p.x) < t.r && dist(t, p) < t.r)
 export const safe = (p) => !!p.trip || !!p.room || !!town(p) || (!!depthAt(p) && p.z > 19)
+// Dungeon coordinates are local to each floor. Its protected entrance is
+// reachable without crossing a portal. Outside, compare the actual spawn sites.
+export function revivalPoint(death) {
+  const floor = depthAt(death)
+  if (floor) return { x: floor.x, z: 24, name: floor.name + ' · Vorraum' }
+  const nearest = zones.reduce((a, b) => (dist(death, b) < dist(death, a) ? b : a))
+  const { x, z, role, quarter, name } = nearest
+  const place = quarter ? name + ' · ' + quarter : role === 'Hafen' ? 'Hafen ' + name : name
+  return { x, z, name: place }
+}
 export const zone = (p) =>
   p.room?.name ||
   depthAt(p)?.name ||
@@ -457,7 +467,7 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
   const climbing = grade > 0.48 && !inWater
   const factor = climbing ? (p.sp > 0 ? 0.38 + rank(p, 'climb') * 0.0035 : 0.25) / Math.max(1, grade) : 1
   const pace = air ? Math.max(speed, run ? 10.4 : 8.6) / Math.max(1, grade * 1.35) : speed * factor
-  return pace * (p.slow > now ? 0.45 : 1)
+  return pace * (p.slow > now ? 0.45 : p.aimUntil > now ? 0.62 : 1)
 }
 // Construction, spawns and land creatures still require dry ground.
 export function clear(p, obstacles, body = 0.32, canSwim = false) {

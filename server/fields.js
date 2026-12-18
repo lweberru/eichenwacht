@@ -117,7 +117,7 @@ export class Fields {
       }
       const raw = fieldDamage(p, def, g.now)
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
-      const value = m.name ? g.damage(m, damage, true, 0.35) : damage + (m.weak > g.now ? m.extra : 0)
+      const value = m.name ? g.duelDamage(m, damage, true) : damage + (m.weak > g.now ? m.extra : 0)
       hits.push({ x: m.x, z: m.z, to: m.id, value })
       if (def.slow)
         m.slow = Math.max(

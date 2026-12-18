@@ -387,7 +387,7 @@ test('Comparable high-tier physical DPS, bounded PvP strikes and real benefits f
     const { damage, delay } = armament(p)
     if (['mace', 'fencing', 'blade'].includes(mode)) melee.push((damage * 1000) / delay)
     const pvp = (versusPlayer(damage, delay) * 1000) / delay
-    assert.ok(pvp >= 31 && pvp <= 38)
+    assert.ok(pvp >= 25 && pvp <= 35)
   }
   assert.ok(Math.max(...melee) / Math.min(...melee) < 1.22)
   position(p, { x: 0, z: -25 })
@@ -397,8 +397,37 @@ test('Comparable high-tier physical DPS, bounded PvP strikes and real benefits f
   const light = 100 - b.p.hp
   a.op('act', { key: 1, id: b.p.id, special: 0 })
   const heavy = 100 - b.p.hp - light
-  assert.ok(light > 0 && heavy > light && heavy <= Math.ceil(1.55 * light))
+  const { delay } = armament(p)
+  const recovery = a.s.next - g.now
+  assert.ok(light > 0 && heavy <= 35)
+  assert.ok(heavy / recovery > light / delay)
   assert.ok(g.snapshot(b.s).combat > 0)
+})
+test('Old champions and bosses retain their health fraction, location and lifetime exactly once', () => {
+  const until = Date.now() + 100000
+  const roster = ['boss', 'champion'].map((elite, i) => ({
+    elite,
+    type: 'dragon',
+    id: 'legacy' + i,
+    base: { x: 142, z: -306 },
+    x: 141,
+    z: -305,
+    until,
+    hp: i ? 675 : 5250,
+    max: i ? 1350 : 10500,
+    strike: 40,
+  }))
+  const g = new Game({ spawns: [], hunts: { roster } })
+  assert.deepEqual(
+    g.hunts.data.roster.map((m) => [m.max, m.hp, m.strike]),
+    [
+      [26250, 13125, 90],
+      [4725, 2363, Math.round(strength({ ...roster[1].base, type: 'dragon' }).strike * 1.7)],
+    ],
+  )
+  const again = new Game(structuredClone(g.db))
+  assert.deepEqual(again.hunts.data.roster, roster)
+  assert.ok(roster.every((m) => m.x === 141 && m.z === -305 && m.until === until))
 })
 test('Team spells exclude strangers and distant allies, require reagents and have independent non-refreshable timers', () => {
   const { g, a, b, c, party } = realm()

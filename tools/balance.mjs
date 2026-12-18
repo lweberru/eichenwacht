@@ -49,6 +49,40 @@ export function scenarios() {
   hunt('boss', 'dragon', 3, [75, 50, 25])
   hunt('boss', 'dragon', 3, [50, 75, 25])
   hunt('boss', 'dragon', 5, [75, 50, 25, 50, 25])
+  // Keep the first 100 profiles intact so their original trials can be replayed.
+  const beginner = (n, tier = null, role = 'blade') => ({
+    ...profile(n, role, tier),
+    stats: 25 + Math.floor(n / 3),
+  })
+  for (const n of [0, 5, 10, 15, 20, 25]) {
+    duel('start-' + n + '-' + n, beginner(n), beginner(n))
+    if (n < 25) duel('start-' + n + '-' + (n + 5), beginner(n), beginner(n + 5))
+    if (n === 0 || n === 10 || n === 25) {
+      duel('start-' + n + '-gear', beginner(n), beginner(n, 0), { pots: 1 })
+      duel('start-' + n + '-vs-basic', beginner(n), beginner(n), { basicOpponent: true })
+      for (const role of ['archery', 'magic'])
+        duel('start-' + n + '-' + role, beginner(n, 0), beginner(n, 0, role), { pots: 1 })
+      duel('start-' + n + '-moving', beginner(n, 0), beginner(n, 0, 'archery'), {
+        pots: 1,
+        retreat: true,
+      })
+      for (const type of ['wolf', 'bear'])
+        for (const region of [1, 2])
+          rows.push({ id: 'wild-' + region + '-' + type + '-' + n, region, type, party: [beginner(n)] })
+    }
+  }
+  for (const n of [25, 50, 90]) {
+    for (const delta of [1, 5, 10])
+      duel(n + '-' + (n + delta) + '-same', profile(n), profile(n + delta, 'blade', Math.floor(n / 25)))
+    duel(n + '-vs-basic', profile(n), profile(n), { basicOpponent: true })
+    duel(n + '-bow', profile(n), profile(n, 'archery'))
+    duel(n + '-bow-retreat', profile(n), profile(n, 'archery'), { retreat: true })
+  }
+  for (const n of [35, 60, 65, 70, 85]) {
+    hunt('champion', 'dragon', 1, n)
+    hunt('boss', 'dragon', 3, n)
+    hunt('boss', 'dragon', 5, n)
+  }
   return rows
 }
 
@@ -57,12 +91,12 @@ export function scenarios() {
 export function series(match, runs, seed) {
   const results = []
   for (let i = 0; i < runs; i++) {
-    const index = match.elite ? i : Math.floor(i / 2)
+    const index = match.elite || match.region ? i : Math.floor(i / 2)
     const roll = createHash('sha256')
       .update(seed + '/' + index)
       .digest()
       .readUInt32LE()
-    const mirror = !match.elite && i % 2 === 1
+    const mirror = !match.elite && !match.region && i % 2 === 1
     results.push({ seed: roll, mirror, ...fight(match, roll, mirror) })
   }
   return results

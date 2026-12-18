@@ -5,7 +5,7 @@ const flame = ['dragon', 'wyrm', 'spider']
 const beasts = ['wolf', 'bear', 'boar', 'harpy', 'skeleton', 'orc', 'orcChief', 'troll']
 export function windUp(g, m, q, strike) {
   const boss = m.elite === 'boss'
-  const enraged = boss && m.hp < m.max / 2
+  const enraged = m.elite && m.hp < m.max * (boss ? 0.6 : 0.33)
   const attacks = (m.attacks = (m.attacks || 0) + 1)
   if (attacks === 1 || m.techAt > g.now || m.type === 'warden') return false
   // With a visible wind-up, players can dodge by leaving the marked area.
@@ -28,9 +28,9 @@ export function windUp(g, m, q, strike) {
     for (const p of g.players)
       if (
         !invisible(p, g.now) &&
-        points.length < 3 &&
+        points.length < (boss ? 3 : 2) &&
         dist(m, p) < 13 &&
-        points.every((v) => dist(v, p) > r * 2)
+        points.every((v) => dist(v, p) > r * 1.65)
       )
         points.push({ x: p.x, z: p.z })
   for (const spot of points)
@@ -44,7 +44,7 @@ export function windUp(g, m, q, strike) {
       until: g.now + delay,
       damage,
     })
-  m.techAt = g.now + (enraged ? 4500 : boss ? 6500 : m.elite ? 8000 : 10500)
+  m.techAt = g.now + (boss ? (enraged ? 3800 : 5800) : m.elite ? (enraged ? 5500 : 7400) : 10500)
   m.attackAt = g.now + delay + 800
   return true
 }

@@ -6,7 +6,8 @@ import { rank } from './progression.js'
 export const hour = (now) => (now / 60000) % 24
 export function darkness(now) {
   const t = hour(now)
-  return Math.max(0, Math.min(1, Math.abs(t - 12) - 7))
+  // Full daylight 03:00–21:00, one hour of twilight at either end.
+  return Math.max(0, Math.min(1, Math.abs(t - 12) - 9))
 }
 export const burning = (p, now) => p.litUntil > now
 export function visibility(p, now) {

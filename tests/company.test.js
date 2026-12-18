@@ -5,7 +5,8 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { ranking, camp, ageSkills, sleep } from '../server/survival.js'
 import { campChance, recovery } from '../client/survival.js'
-import { objects, nearby, dist, clear, localObjects } from '../client/world.js'
+import { objects, nearby, dist, clear, localObjects, revivalPoint, safe } from '../client/world.js'
+import { zones } from '../client/provinces.js'
 import { train, exercises } from '../client/progression.js'
 import { depthAt, floors, species } from '../client/depths.js'
 import { strength } from '../server/frontier.js'
@@ -134,6 +135,51 @@ test('Death survives a disconnect, leaves no duplication path and grants only th
   assert.equal(bag.until, copy.now + 600000)
   assert.equal(q.skills.magic, 38)
   assert.deepEqual(q.bag, {})
+})
+test('Every protected settlement, ward and port offers a dry, walkable resurrection site', () => {
+  for (const zone of zones) {
+    const point = revivalPoint(zone)
+    assert.equal(dist(point, zone), 0)
+    assert.ok(point.name.includes(zone.quarter || zone.name))
+    assert.ok(safe(point) && clear(point, nearby(point)), point.name)
+  }
+  assert.equal(revivalPoint({ x: -522, z: -130 }).name, 'Weidenbrück')
+  assert.equal(revivalPoint({ x: 224, z: 170 }).name, 'Dornhafen · Salzhöfe')
+})
+test('A pending death after a restart uses the original death site and ignores client coordinates', () => {
+  const { g, a } = setup()
+  Object.assign(a.p, { x: 200, z: -195 })
+  assert.ok(!safe(a.p))
+  g.die(a.p)
+  const id = a.p.death.id
+  const point = revivalPoint(a.p.death)
+  assert.equal(point.name, 'Hafen Eisbucht')
+  Object.assign(a.p, { x: 0, z: 0 })
+  const copy = new Game(structuredClone(g.db))
+  const messages = []
+  const s = copy.login('Ada', (m) => messages.push(m))
+  copy.handle(s, { op: 'revive', choice: 'keep', id, x: -492, z: -44 })
+  assert.equal(dist(s.p, point), 0)
+  assert.ok(messages.some((m) => m.reset && m.log.includes(point.name)))
+  assert.equal(copy.db.loot.length, 0)
+})
+test('Both death choices return to the same protected dungeon entrance and leave drops at the fall', () => {
+  const { g, a, op } = setup()
+  for (const d of floors) {
+    const death = { x: d.x, z: 7 }
+    for (const choice of ['keep', 'drop']) {
+      Object.assign(a.p, death)
+      a.p.bag.gold = 13
+      g.die(a.p)
+      op(a, 'revive', { choice, id: a.p.death.id })
+      assert.equal(depthAt(a.p), d)
+      assert.ok(safe(a.p) && clear(a.p, nearby(a.p)))
+      assert.equal(a.p.z, 24)
+      if (choice === 'keep') assert.equal(a.p.bag.gold, 13)
+      else assert.equal(dist(g.db.loot.at(-1), death), 0)
+    }
+  }
+  assert.equal(g.db.loot.length, floors.length)
 })
 test('All five floors have connected walkable routes to every spawn, trap, chest, seal and stair', () => {
   assert.equal(floors.length, 5)

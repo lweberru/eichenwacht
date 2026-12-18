@@ -17,11 +17,31 @@ const bosses = {
   treant: 'Der Wurzelkönig',
 }
 const coords = (m) => zone(m) + ' · X ' + Math.round(m.x) + ' / Z ' + Math.round(m.z)
+function eliteStats(base, type, boss) {
+  const stats = strength({ ...base, type })
+  return {
+    level: stats.level,
+    max: boss
+      ? Math.min(26250, Math.max(16250, stats.max * 73))
+      : Math.max(1450, Math.min(4725, Math.round(stats.max * 17.5))),
+    strike: boss
+      ? Math.min(90, Math.max(40, Math.round(stats.strike * 2.2)))
+      : Math.max(18, Math.round(stats.strike * 1.7)),
+    huntVersion: 1,
+  }
+}
 export class Hunts {
   constructor(g) {
     this.g = g
     this.data = g.db.hunts ??= { roster: [] }
     this.data.roster = this.data.roster.filter((m) => m.hp > 0 && m.until > g.now)
+    for (const m of this.data.roster) {
+      if (m.huntVersion >= 1) continue
+      const stats = eliteStats(m.base, m.type, m.elite === 'boss')
+      // Preserve current progress, location and lifetime of ongoing hunts.
+      const hp = Math.max(1, Math.round(stats.max * Math.min(1, m.hp / m.max)))
+      Object.assign(m, stats, { hp })
+    }
     g.mobs.push(...this.data.roster)
   }
   get boss() {
@@ -99,13 +119,7 @@ export class Hunts {
       )
         continue
       const type = source.type
-      const stats = strength({ ...base, type })
-      const max = boss
-        ? Math.min(10500, Math.max(6500, stats.max * 29))
-        : Math.max(420, Math.min(1350, stats.max * 5))
-      const strike = boss
-        ? Math.min(80, Math.max(36, Math.round(stats.strike * 1.95)))
-        : Math.max(16, Math.round(stats.strike * 1.5))
+      const stats = eliteStats(base, type, boss)
       const m = {
         ...base,
         base,
@@ -113,10 +127,8 @@ export class Hunts {
         id: randomUUID(),
         title: boss ? bosses[type] : species[type].name,
         elite: role,
-        level: stats.level,
-        hp: max,
-        max,
-        strike,
+        ...stats,
+        hp: stats.max,
         a,
         until: g.now + (boss ? 45 : 32) * 60000,
       }

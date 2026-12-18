@@ -268,16 +268,35 @@ export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
       paws.push({ s, e, upper, shin })
     }
   root.scale.setScalar(fox ? 0.76 : deer ? 1.16 : bear ? 1.43 : boar ? 1.07 : hare ? 0.416 : 1.04)
-  root.animate = (t, k, hit, water, stroke, effort = Math.abs(k), phase = t * 6) => {
-    head.rotation.x = (deer ? 0.216 : 0.06) * sin(t * 1.83) + hit * 0.4
+  root.paddles = true
+  root.animate = (t, k, hit, water = 0, stroke = 0, effort = Math.abs(k), phase = t * 6) => {
+    const land = 1 - water
+    // Float at shoulder depth. The boar has a much lower snout than the deer.
+    const pitch = boar ? -0.26 : deer ? -0.055 : -0.12
+    const draft = boar ? 0.015 : deer ? -0.19 : -0.125
+    const bob = (0.012 + 0.021 * effort) * sin(2 * stroke)
+    head.rotation.x =
+      land * ((deer ? 0.216 : 0.06) * sin(t * 1.83) + hit * 0.4) + water * (-0.075 - bob + hit * 0.12)
     head.rotation.y = 0.148 * sin(1.43 * t)
-    torso.position.y = h + 0.011 * sin(3 * t) + k * k * (hare ? 0.271 : 0.053)
-    torso.rotation.x = hit * 0.238
-    tail.rotation.y = 0.28 * sin(t * 3.1)
+    torso.position.y =
+      land * (h + 0.011 * sin(3 * t) + k * k * (hare ? 0.271 : 0.053)) + water * (draft + bob)
+    torso.rotation.x = land * hit * 0.238 + water * (pitch + 0.018 * cos(2 * stroke))
+    torso.rotation.z = water * 0.049 * sin(stroke)
+    tail.rotation.x = water * (canine ? 0.32 : 0.1)
+    tail.rotation.y = land * 0.28 * sin(t * 3.1) + water * 0.16 * sin(stroke - 0.7)
     for (const { s, e, upper, shin } of paws) {
       const lift = Math.max(0, -cos(phase) * s * e) ** 2 * effort
-      upper.rotation.x = k * 0.53 * e * s - lift * e * 0.31
-      shin.rotation.x = lift * e * 0.79
+      upper.rotation.x = land * (k * 0.53 * e * s - lift * e * 0.31)
+      shin.rotation.x = land * lift * e * 0.79
+      if (water > 0) {
+        // Alternate forelegs, folding the wrist on recovery. Hind legs
+        // trail and kick a little later, even while treading in place.
+        const cycle = stroke + (e < 0 ? PI - 0.65 : 0)
+        const pull = s * sin(cycle)
+        const fold = 0.5 - 0.5 * s * cos(cycle)
+        upper.rotation.x += water * ((e > 0 ? -0.28 : 0.62) + (0.34 + 0.31 * effort) * pull)
+        shin.rotation.x += water * e * (0.16 + 0.94 * fold)
+      }
     }
   }
   return root

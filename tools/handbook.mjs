@@ -203,7 +203,7 @@ out.push(
 )
 table(
   'Spezialangriffe',
-  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden', 'Einsatz', 'Dauer', 'Pause', 'Effekt'],
+  ['Waffe', 'Taste', 'Angriff', 'Rang', 'Schaden gegen Monster', 'Einsatz', 'Dauer', 'Pause', 'Effekt'],
   Object.entries(techniques).flatMap(([k, list]) =>
     list.map((t, i) => [
       skills[k],
@@ -222,6 +222,8 @@ table(
   ),
 )
 out.push(
+  'Im PvP zählt bei Waffen die gesamte Angriffsdauer. Offensive Spezialangriffe erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Mit Bogen und Armbrust gegen Spieler triffst du härter, wenn du vor dem Schuss eine Viertelsekunde stillstehst. Beim Schießen bewegst du dich kurz langsamer.',
+  '',
   'Grundreichweiten bei freier Sicht · Zauberstab ' +
     weapons.magic.range +
     ' m, Bogen ' +

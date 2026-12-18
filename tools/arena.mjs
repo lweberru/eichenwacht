@@ -10,7 +10,7 @@ import { potionPower } from '../client/vitals.js'
 
 const tick = 50
 const start = { x: 142, z: -306 }
-export const limit = 120
+export const limit = 300
 
 // Separate streams keep hit rolls independent of positioning/decision frequency.
 function stream(seed) {
@@ -40,7 +40,7 @@ function player(g, spec, seat, point, seed, pots) {
   const key = 'Bot' + seat
   const p = g.create(key, key)
   const weapon = role === 'healer' ? 'magic' : role
-  for (const k of Object.keys(p.stats)) p.stats[k] = rank
+  for (const k of Object.keys(p.stats)) p.stats[k] = spec.stats ?? rank
   for (const k of [
     weapon,
     'parry',
@@ -57,12 +57,14 @@ function player(g, spec, seat, point, seed, pots) {
     'heal',
     'alchemy',
   ])
-    p.skills[k] = rank
+    if (rank) p.skills[k] = rank
   p.weapon = weapon
-  p.bag = { potion: pots, mana: pots ? 1 : 0, arrow: 20 }
-  for (const slot of [weapon, 'armor', 'shield']) p.bag[slots[slot][tier]] = 1
-  p.book = Object.keys(spells).filter((k) => spells[k].level <= rank)
-  for (const k of p.book) for (const item in spells[k].cost) p.bag[item] = 20
+  if (tier !== null) {
+    p.bag = { potion: pots, mana: pots ? 1 : 0, arrow: 20 }
+    for (const slot of [weapon, 'armor', 'shield']) p.bag[slots[slot][tier]] = 1
+    p.book = Object.keys(spells).filter((k) => spells[k].level <= rank)
+    for (const k of p.book) for (const item in spells[k].cost) p.bag[item] = 20
+  }
   Object.assign(p, point, maxima(p))
   const s = g.login(key, () => {})
   if (dist(p, point) > 0 || safe(p) || p.weapon !== weapon) throw Error('Ungültige Testfigur')
@@ -162,7 +164,7 @@ function action(g, bot, enemy, team, options) {
     for (const i of p.weapon === 'blade' ? [1, 0, 2] : [0, 1, 2]) {
       const t = techniques[p.weapon][i]
       if (
-        p.skills[p.weapon] >= thresholds[i] &&
+        (p.skills[p.weapon] || 0) >= thresholds[i] &&
         energy >= t.sp &&
         ready('maneuver' + i) &&
         distance <= techniqueRange(p.weapon, t) &&
@@ -190,12 +192,18 @@ export function fight(options, seed, mirror = false) {
 
 function simulate(options, seed, mirror) {
   const { party, elite, type, distance = 10, pots = 2, avoidance = 0.6, seconds = limit } = options
-  if (elite ? party.length > 5 || party.length < (elite === 'boss' ? 2 : 1) : party.length !== 2)
+  const normal = options.region
+  if (
+    elite || normal ? party.length > 5 || party.length < (elite === 'boss' ? 2 : 1) : party.length !== 2
+  )
     throw Error('Unzulässige Teamgröße')
-  const g = new Game({ spawns: [] }, { weather: 'sun' })
+  const origin = !normal ? start : normal === 1 ? { x: -26.17, z: -36.33 } : { x: -88, z: 9 }
+  const spawns = normal ? [{ id: 'training', ...origin, type, count: 1, seconds: 180 }] : []
+  const g = new Game({ spawns }, { weather: 'sun' })
   g.events.data.enabled = false
   g.attackRoll = stream(seed)
-  const mob = elite && encounter(g, elite, type)
+  const mob = normal ? g.mobs[0] : elite && encounter(g, elite, type)
+  if (normal && (mob?.type !== type || mob.level !== normal)) throw Error('Falsches Revier')
   const lineup = mirror && !mob ? [...party].reverse() : party
   const bots = lineup.map((spec, i) =>
     player(
@@ -203,8 +211,8 @@ function simulate(options, seed, mirror) {
       spec,
       i,
       {
-        x: start.x - (!mob && i ? 0 : distance),
-        z: start.z + [0, -2.5, 2.5, -5, 5][i] * (mob ? 1 : 0),
+        x: origin.x - (!mob && i ? 0 : distance),
+        z: origin.z + [0, -2.5, 2.5, -5, 5][i] * (mob ? 1 : 0),
       },
       seed,
       pots,

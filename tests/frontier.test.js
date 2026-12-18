@@ -35,7 +35,7 @@ test('Four surface bands change spawn health and actual incoming damage, with no
     assert.ok(m)
     assert.equal(danger({ x: r, z: 0 }), i + 1)
     assert.equal(m.max, stats.max)
-    assert.equal(m.hp, [31, 56, 74, 95][i])
+    assert.equal(m.hp, [50, 56, 74, 95][i])
     g.mobs = [m]
     Object.assign(p, { x: m.x, z: m.z, hp: 100 })
     g.tick(0.05, g.now + 100)

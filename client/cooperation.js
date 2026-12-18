@@ -1,5 +1,5 @@
 import { memberLink } from './partyMap.js'
-import { dist, safe, skills } from './world.js'
+import { dist, revivalPoint, safe, skills } from './world.js'
 import { sight } from './depths.js'
 
 const mates = (state) => state.party?.members || []
@@ -252,7 +252,9 @@ export function cooperation(send, select, action) {
         : 'Du hast noch keine Fertigkeitspunkte zu verlieren.') +
       '</p><div class="losses">' +
       impact +
-      '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Beide Wege führen zum Brunnen von Lichtfurt. Grundwerte, Zauber und Karte bleiben erhalten.</small>'
+      '</div><button data-choice="keep">Gepäck behalten</button></section></div><small>Wiederbelebung · <b>' +
+      revivalPoint(d).name +
+      '</b><br>Grundwerte, Zauber und Karte bleiben erhalten.</small>'
     modal.showModal()
     modal.focus()
   }

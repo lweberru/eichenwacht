@@ -1626,7 +1626,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : weatherNames[state.weather]) +
         (p.room || depthAt(p)
           ? ''
-          : darkness(state.now) > 0.7
+          : darkness(state.now) === 1
             ? ' · Nacht'
             : darkness(state.now) > 0
               ? ' · Dämmerung'

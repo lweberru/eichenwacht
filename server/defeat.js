@@ -3,7 +3,7 @@ import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { maxima, loseRanks } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
-import { label, zone } from '../client/world.js'
+import { label, revivalPoint, zone } from '../client/world.js'
 import { elixirs } from '../client/arcana.js'
 
 export function deathLosses(p) {
@@ -51,6 +51,7 @@ export function fall(game, p, killer) {
     brace: 0,
     aegis: 0,
     slow: 0,
+    aimUntil: 0,
   })
   const s = game.online.get(p.id)
   if (s?.away) game.online.delete(p.id)
@@ -89,15 +90,19 @@ export function revive(game, s, { id, choice }) {
     for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
     reconcile(p)
   }
+  const { x, z, name } = revivalPoint(d)
   delete p.death
-  Object.assign(p, { ...maxima(p), x: 0, z: 0 })
+  Object.assign(p, { ...maxima(p), x, z })
   Object.assign(s, { next: game.now, dx: 0, dz: 0, run: false, goal: null })
   s.send({
     reset: true,
     log:
-      choice === 'drop'
-        ? 'Am Brunnen erwacht. Deine Beute bleibt 10 Minuten am Todesort.'
-        : 'Am Brunnen erwacht. Du hast dein Gepäck behalten.',
+      'Wiederbelebt · ' +
+      name +
+      '. ' +
+      (choice === 'drop'
+        ? 'Deine Beute bleibt 10 Minuten am Todesort.'
+        : 'Du hast dein Gepäck behalten.'),
     tone: 'sys',
   })
 }

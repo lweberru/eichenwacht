@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.29.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.30.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -36,6 +36,7 @@
 | Gildenhaus | Im eigenen Haus einen Gildenstein mit einer von 36 Wappenvarianten einbauen. Wegweiser und Kartenwappen für Mitglieder, Zugang und Übernachtung, Reparatur ab Rang 2. Die Truhe bleibt privat. | H, F3 → Meine Gilde |
 | Rangliste | Alle Figuren, Karma, Online-Status, geteilte Plätze, Aufschlüsselung nach Fertigkeiten, aktiver Ausrüstung und bekannten Sprüchen | F2, Team, Porträt |
 | Rasten | Im Dorf sofort, in der Wildnis nach wetterabhängigem Feuermachen. Ohne Rast bleibt eine getrennte Figur außerhalb der Dörfer in der Welt. | O, K |
+| Wiederbelebung | Beide Todesoptionen führen zum nächsten von 22 Schutzpunkten nach Luftlinie oder in den Vorraum der aktuellen Dungeon-Ebene. Die Vorschau zeigt das Ziel auch nach der Wiederanmeldung | Fenster beim Tod |
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche Serverstimmen für 19 Rollen, Erzähler und Tresen. Die Stimme bleibt bei Folgeauftrag und Wiederholung beim Auftraggeber. Bei der Abgabe antwortet die angesprochene Person. Kurze Grüße mit stummem Sprachkontext. Musik und Wetter treten während der Wiedergabe zurück. Versionsabhängiger MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
@@ -97,13 +98,16 @@
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
-| Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und zweite Bossphase | Wildnis, M |
+| Duelle | Waffenschaden nach Angriffsdauer, Bonus für offensive Manöver, höchstens 35 % des maximalen Lebens je Waffentreffer vor Abwehr. Bogen und Armbrust treffen aus dem Stand härter und bremsen beim Schuss auf Spieler kurz ab | Waffendetails, 1–3 |
+| Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, verschiebbare und drehbare Möbel in Draufsicht, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 51 Rezepte, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
 | Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten von Begleitern, Stall für sechs Tiere je Figur, aktiver Kampfgefährte, Füttern, Freilassen und Zucht | 7, H, K |
 | Musik | Zwölf eigene Stücke für Orte, Tageszeit und Reisen sowie sechs neu arrangierte Kampfstücke. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
+| Wetter und Tageslicht | Automatisch 65 % Sonne, 15 % Wind, 15 % Regen, 5 % Gewitter. Ein voller Tag umfasst 18 helle Minuten, je eine Minute Dämmerung und vier dunkle Minuten | Uhr unter der Minikarte |
+| Schwimmende Begleiter | Fünf Bodentiere paddeln mit eigener Wasserlage und Wellen. Auf Brücken und Eis laufen sie. Schnee-Eule und Lindwurm bleiben in der Luft. Auf- und Absteigen bleibt auf V | H, V |
 | Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und entfernungsabhängige Kreaturenlaute bis 18 m. Eigene Laute für Angriff, Spezialangriff und Treffer. Gleichzeitige Rufe werden nach Art des Lautes begrenzt. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
 | Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
@@ -151,7 +155,7 @@
 
 ## Offen
 
-- [ ] Die Wirkung von PvP-Manövern im Verhältnis zur Angriffspause, die Gegenwehr gegen bewegliche Bogenschützen und die sehr kurzen Bosskämpfe starker Fünferteams in weiteren [Kampfsimulationen](BALANCING.md) und mit Spielergruppen testen.
+- [ ] Mit Spielergruppen untersuchen, warum bei Rauchnarbe auf Rang 75 die vierte Figur die Siegquote von 7 auf 97 % hebt. Weitere [Kampfsimulationen](BALANCING.md) mit anderer Rollenverteilung, gezielter Deckung sowie Bogen gegen Magie auf hohen Rängen durchführen.
 
 - [ ] Regeneration, Gruppenheilung und Duelllänge bei hohen Grundwerten mit echten Spielergruppen prüfen. Dabei gemischte Teams, Bosse und lange Kämpfe mit Tränken vergleichen.
 
@@ -183,7 +187,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 
 ## Kampfsimulation
 
-Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 je 100 Kämpfe in 100 Begegnungen. Das [lokale Werkzeug](BALANCING.md) vergleicht Duelle unterschiedlicher Stärke, Waffen und Taktiken, zwei Championarten sowie drei Weltbosse mit Gruppen bis fünf Figuren. Es erfasst Siege, Niederlagen, Bossschutz, Remis, Zeitlimits und die Dauer ab Annäherung. [Alle 10.000 Versuche nach Begegnung](docs/Kampfergebnisse.md)
+Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 Kämpfe. Das [lokale Werkzeug](BALANCING.md) prüft den Einstieg, unterschiedliche Ränge und Waffen, normale Wildtiere, zwei Championarten und drei Weltbosse. Der [Vergleich aller 171 Begegnungen](docs/Kampfvergleich.md) zeigt Siege und Dauer. Die Einzelwerte für [0.29.0](docs/Kampfergebnisse-0.29.0.md) und [0.30.0](docs/Kampfergebnisse.md) enthalten auch Niederlagen, Bossschutz, Remis und Zeitlimits.
 
 ## Lasttest
 
@@ -206,6 +210,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.30.0** hat 335 automatisierte Tests bestanden. Geprüft sind unter anderem die Umstellung laufender Jagden, PvP-Schaden, ein vollständiger Wetter- und Tageszyklus, alle Schutzpunkte, beide Todesoptionen, die Wiederanmeldung und die Schwimmbewegung. Chromium zeigte in einer lokalen Testszene alle sieben Begleiter im Fluss, am Ufer, auf Eis und auf einer Brücke. Zwei Tastendrücke auf V sendeten jeweils einen Reitbefehl. Die 100 Duelle gegen den beweglichen Bogen auf Rang 100 ließen sich mit identischen Ergebnissen wiederholen. Die neuen Bewegungen wurden noch auf keinem echten iPad geprüft.
 
 - **Kampfsimulation vom 18. Dezember 2026** · 325 automatisierte Tests bestanden. Vier zusätzliche Tests prüfen Seitenwechsel, Wiederholbarkeit, Heilung und Verbrauch, Bossschutz und die Behandlung von Zeitlimits. Je zwei Kämpfe aus jeder Begegnung sowie alle 100 Versuche eines Duells und eines Bosskampfs wurden mit denselben Zufallswerten wiederholt. Die Ergebnisse stimmten überein. Das Werkzeug läuft getrennt vom Spielbetrieb.
 
@@ -314,6 +320,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.30.0** vom 18. Dezember 2026 macht Champions und Weltbosse widerstandsfähiger und stärkt Spezialangriffe im PvP. Die Simulation umfasst jetzt auch die ersten Fertigkeitsränge. Mehr Sonne, längere Tage, schwimmende Begleiter und Wiederbelebung in der nächsten Schutzzone verkürzen und erleichtern den Rückweg.
 
 - **18. Dezember 2026** ergänzt die Kampfsimulation und eine erste Vergleichsreihe für 0.29.0. Die Spielregeln bleiben unverändert.
 

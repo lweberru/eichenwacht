@@ -348,7 +348,7 @@ export function createView(canvas) {
     if (!m.wake && m.swim > 0.02) makeWake(m)
     if (!m.wake) return
     m.wake.visible = m.swim > 0.02
-    m.wake.scale.setScalar(m.swim)
+    m.wake.scale.set(m.swim, m.swim / m.scale.y, m.swim)
     m.wake.children.forEach((v, i) => {
       const f = (m.stroke / (2 * Math.PI) + i * 0.5) % 1
       if (i < 2) {
@@ -840,11 +840,13 @@ export function createView(canvas) {
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
       stride(m, distance, dt)
       m.swing = Math.max(0, m.swing - dt * 2.14)
-      if (remote.type === 'player') {
+      // Check the companion's interpolated position. It can still be on
+      // the bank, on a bridge or on ice while its owner is already swimming.
+      if (remote.type === 'player' || (remote.pet && m.paddles)) {
         m.swim +=
           ((!jump && !remote.vehicle && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
           (1 - Math.exp(-dt * 12))
-        m.stroke += dt * (2.35 + 3.45 * m.walk)
+        m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
         m.shadow.position.y = 0.044 - jump
         m.shadow.visible = m.swim < 0.3
         wake(m)

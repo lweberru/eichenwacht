@@ -29,10 +29,18 @@ export function ready(g, p, key) {
   g.note(p, 'Noch ' + left.toFixed(1) + ' s Abklingzeit.', 'bad')
   return false
 }
-// Treat player combat separately. Rapid weapons have a lower burst ceiling.
-export function versusPlayer(damage, delay, spell = false) {
-  const cap = spell ? 34 : Math.max(12, Math.round((35 * delay) / 1000))
-  return Math.min(cap, Math.round(damage * (spell ? 0.72 : 0.69)))
+// Budget damage by the time the action actually locks, including the wind-up.
+// Heavy hits get a premium. A block already buys four seconds of protection.
+export function versusPlayer(damage, delay, spell = false, lock = delay, technique, execute = false) {
+  if (spell) return Math.min(34, Math.round(damage * 0.72))
+  const rate = Math.min(35, 20 + (damage * 62.5) / delay)
+  let multiplier = 1
+  if (technique) {
+    const defensive = ['guard', 'riposte'].includes(technique.effect)
+    multiplier = defensive ? 1 : 1 + 0.065 * technique.factor
+    if (execute) multiplier *= 1.25
+  }
+  return Math.min(58, (rate * lock * multiplier) / 1000)
 }
 // Free shots only carry a direction. The server owns reach, the impact and damage.
 export function freePoint(p, heading, range) {
@@ -148,6 +156,7 @@ export function weaponAttack(g, s, msg, pay) {
     (t ? Math.max(Math.round(ms * 0.76), Math.min(ms, Math.round(delay * t.factor * 0.88))) : delay)
   const motion = { weapon: mode, slot: i ?? -1, ms }
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
+  if (bow && target?.name) p.aimUntil = now + (s.next - now) * 0.8
   if (!target) {
     const point = freePoint(p, msg.heading, range)
     if (t?.effect === 'freeze')
@@ -161,12 +170,21 @@ export function weaponAttack(g, s, msg, pay) {
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
     const factor = (t?.factor || 1) * (crit ? 1.5 : 1)
-    const d = m.name
-      ? Math.round(versusPlayer(damage, delay) * Math.min(1.55, factor))
-      : Math.round(damage * factor)
+    if (!m.name) return { m, d: Math.round(damage * factor) }
+    const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
+    // A quarter second of steady footing earns the full shot. Keep moving
+    // and shooting possible, but make an endless running duel less effective.
+    const steady = s.movedAt === undefined || now - s.movedAt >= 250
+    const aim = !bow
+      ? 1
+      : steady
+        ? 1.11 + 0.07 * (rank(p, mode) / 100) ** 4
+        : 0.89 + 0.0007 * rank(p, mode)
+    const spread = 0.82 + 0.36 * g.attackRoll()
+    const d = Math.min(maxima(m).hp * 0.35, base * aim * spread)
     return { m, d }
   })
-  const value = (m, d) => (m.name ? g.damage(m, d, magic, 0.35) : d + (m.weak > g.now ? m.extra : 0))
+  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic) : d + (m.weak > g.now ? m.extra : 0))
   function apply(m, d) {
     if (['snare', 'quake', 'freeze'].includes(kind))
       m.slow = Math.max(

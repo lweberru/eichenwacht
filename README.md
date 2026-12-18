@@ -24,7 +24,7 @@ Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md)
 
 ### Kampfbalance prüfen
 
-Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 10.000 Duelle und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [Alle Ergebnisse von 0.29.0](docs/Kampfergebnisse.md)
+Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 17.100 Duelle, Wildniskämpfe und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [171 Begegnungen vor und nach dem Update](docs/Kampfvergleich.md)
 
 ## Eine Runde beginnen
 
@@ -417,10 +417,12 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Bei Bogen, Armbrust, Stabangriffen und Geschosszaubern zahlst du beim Auslösen. Erst beim sichtbaren Einschlag entstehen Schaden, Verlangsamung, Geländewirkung und gegebenenfalls Beute. Der Durchschuss trifft nahe Gegner zuerst. Beim Kettenblitz fliegt jeder Folgeblitz vom ersten Ziel aus weiter. Ein inzwischen geschütztes PvP-Ziel bleibt unversehrt. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
-Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Ein Weltboss unter halber Gesundheit greift schneller an und kann mehrere Stellen zugleich markieren.
+**Duell gegen Spieler** – Die Schadensprozente im Handbuch gelten für Monster. Im PvP zählt bei Waffen die Zeit bis zur nächsten Aktion einschließlich des Ausholens. Offensive Manöver erhalten einen Schadensbonus. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Rüstung, Deckung und magischer Schutz reduzieren den Schaden. Wenn du mit Bogen oder Armbrust auf eine andere Figur schießt, bewegst du dich kurz mit 62 % Tempo. Stehst du vor dem Schuss eine Viertelsekunde still, triffst du härter. Gegen Monster kannst du weiter im Laufen mit voller Wirkung schießen.
 
-- **Champions** tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
-- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 6.500 bis 10.500 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Mindestens zwei aktive, lebende Mitglieder desselben Teams müssen in Sichtweite und innerhalb von 18 m am Boss sein. Unbeteiligte können ihn allein nicht verletzen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die Gruppe.
+Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
+
+- **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Mindestens zwei aktive, lebende Mitglieder desselben Teams müssen in Sichtweite und innerhalb von 18 m am Boss sein. Unbeteiligte können ihn allein nicht verletzen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Bei Alrik zaubern lernen
@@ -490,6 +492,8 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 4. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
 
 ![Ein Rotfuchs wartet auf die Entscheidung zwischen Aufnehmen und Freilassen](docs/Tierzaehmung.jpg)
+
+**Begleiter im Wasser** – Rotfuchs, Waldwolf, Kronenhirsch, Wiesenhase und Wildkeiler paddeln, sobald sie selbst ins Wasser kommen. Auf Eis und Brücken laufen sie weiter. Schnee-Eule und Lindwurm fliegen über das Wasser.
 
 ### Reittiere
 
@@ -650,7 +654,9 @@ Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im 
 
 Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
-Ein Tag dauert 24 Minuten. Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Fackel → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
+Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. Die Wetterautomatik prüft alle zwei Minuten das Wetter. In 40 Minuten gibt es 26 Minuten Sonne, je sechs Minuten Wind und Regen sowie zwei Minuten Gewitter. Die manuelle Wetterwahl durch Admins hat Vorrang.
+
+Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Fackel → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 
 Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
@@ -675,7 +681,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 - **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
 - **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
 - **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
-- **Tod**. Am Brunnen in Lichtfurt kehrst du nach einer Wahl zurück. Entweder bleiben Gepäck, Ausrüstung und Gold für zehn Minuten frei zugänglich am Todesort oder du behältst sie und verlierst je 5 % deiner drei höchsten positiven Fertigkeiten, auf ganze Ränge aufgerundet. Das Fenster zeigt dir vorher die genauen Folgen. Durch einen niedrigeren Rang kann Ausrüstung vorübergehend unbrauchbar werden. Karte, Grundwerte, gelernte Sprüche, Hauslager, Tiere und Angebote bleiben erhalten.
+- **Tod**. Das Fenster zeigt dir vor der Wahl, wo du wieder erwachst. An der Oberfläche ist das der nächstgelegene Schutzpunkt in einem Ort, Stadtviertel oder Hafen, gemessen in Luftlinie vom Todesort. Im Dungeon erwachst du im geschützten Vorraum derselben Ebene. Beide Möglichkeiten führen zum gleichen Ziel. Entweder bleiben Gepäck, Ausrüstung und Gold für zehn Minuten frei zugänglich am Todesort oder du behältst sie und verlierst je 5 % deiner drei höchsten positiven Fertigkeiten, auf ganze Ränge aufgerundet. Durch einen niedrigeren Rang kann Ausrüstung vorübergehend unbrauchbar werden. Karte, Grundwerte, gelernte Sprüche, Hauslager, Tiere und Angebote bleiben erhalten.
 - **Wohnsitz und Handel**. [Für den Hausbau](#ein-haus-bauen) brauchst du hohe Handwerksränge und zahlreiche Bausätze. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
 - **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
 - **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.

@@ -104,6 +104,37 @@ test('All species can walk and strike, and no new joint has a non-finite transfo
   }
 })
 
+test('Ground companions float nose up, paddle while idle and recover their dry stride', () => {
+  for (const [type, info] of Object.entries(species)) {
+    if (!info.companion) continue
+    const m = animal(type)
+    if (type === 'owl' || type === 'wyrm') {
+      assert.ok(!m.paddles)
+      continue
+    }
+    assert.ok(m.paddles)
+    const [body] = m.children
+    const [head, , , left, , right] = body.children
+    m.animate(1, 0.7, 0)
+    const dry = new T.Box3().setFromObject(m, true)
+    for (const effort of [0, 1]) {
+      const reach = []
+      for (let i = 0; i < 32; i++) {
+        const stroke = (i * Math.PI) / 16
+        m.animate(1, effort, 1, 1, stroke, effort)
+        const nose = head.localToWorld(new T.Vector3(0, -0.094, 0.434))
+        assert.ok(nose.y > 0.026, type)
+        assert.ok(body.position.y < 0.06, type)
+        reach.push(left.rotation.x - right.rotation.x)
+      }
+      assert.ok(Math.max(...reach) > 0.6 && Math.min(...reach) < -0.6, type)
+    }
+    m.animate(1, 0.7, 0)
+    m.updateMatrixWorld(true)
+    assert.deepEqual(new T.Box3().setFromObject(m, true), dry)
+  }
+})
+
 test('Mounted, walking and swimming poses keep independent joints and equipment', () => {
   for (const mount of [undefined, 'pinto']) {
     const figure = hero('armor', 2, 'blade', '', {

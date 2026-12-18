@@ -5,7 +5,7 @@ import { Game } from '../server/game.js'
 import { techniques, thresholdWear, contact, techniqueRange, weaponReach } from '../client/combat.js'
 import { armament, slots } from '../client/equipment.js'
 import { weapons, catalog } from '../client/progression.js'
-import { markets, spells, dist } from '../client/world.js'
+import { markets, spells, dist, travelSpeed } from '../client/world.js'
 import { river, swimming } from '../client/land.js'
 import { shortcut } from '../client/shortcuts.js'
 
@@ -47,6 +47,34 @@ function encounter(mode = 'blade', db = { spawns: [] }) {
   const hit = (m, special) => command('act', { key: 1, id: m?.id, special, heading: 0 })
   return { g, p, s, messages, command, equip, spawn, hit }
 }
+
+test('PvP bow and crossbow shots slow the shooter temporarily. Movement before firing reduces damage only in duels', () => {
+  for (const mode of ['archery', 'crossbow']) {
+    const shoot = (age, duel = true) => {
+      const { g, s, p, spawn } = encounter(mode)
+      const target = duel ? g.create('other', 'Lina') : spawn(0, 5)
+      if (duel) {
+        g.login('other', () => {})
+        Object.assign(target, { x: p.x, z: p.z + 5 })
+      }
+      const initial = target.hp,
+        speed = travelSpeed(p, false, true, g.now)
+      s.movedAt = g.now - age
+      g.handle(s, { op: 'act', key: 1, id: target.id })
+      assert.equal(target.hp, initial)
+      const pace = travelSpeed(p, false, true, g.now)
+      if (duel) {
+        assert.ok(pace > 0 && pace < speed)
+        assert.equal(travelSpeed(p, false, true, p.aimUntil), speed)
+      } else assert.equal(pace, speed)
+      finishFlights(g)
+      assert.ok(target.hp < initial)
+      return initial - target.hp
+    }
+    assert.ok(shoot(250) > shoot(249))
+    assert.equal(shoot(250, false), shoot(0, false))
+  }
+})
 
 test('All eight basic attacks work without arrows or herbs. Only the matching bar changes.', () => {
   assert.equal(Object.keys(weapons).length, 8)
