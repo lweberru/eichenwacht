@@ -125,11 +125,20 @@ export function attackObjective(controller, e, m) {
   }
   const target = objects[Number(lane.id.slice(1))]
   m.a = Math.atan2(target.x - m.x, target.z - m.z)
-  if (lane.lost || m.raidAt > g.now) return
+  if (lane.lost) return
   if (e.kind === 'siege') {
-    m.raidAt = g.now + 25000
-    e.integrity = Math.max(0, e.integrity - (m.type === 'orcChief' ? 3 : 1))
-    g.event(m, 'swing', farm)
+    // Stagger the first blows, including raiders saved with the old 25 s timer.
+    const interval = 2500
+    if (!m.raidAt || m.raidAt > g.now + interval) m.raidAt = g.now + m.slot * 350
+    if (m.raidAt > g.now) return
+    m.raidAt = g.now + interval
+    // Share tenths of a percentage point so ten visible blows do the old damage.
+    e.breach = (e.breach || 0) + (m.type === 'orcChief' ? 3 : 1)
+    const damage = Math.floor(e.breach / 10)
+    e.breach %= 10
+    e.integrity = Math.max(0, e.integrity - damage)
+    g.event(m, 'swing', farm, damage || undefined)
+    if (damage) g.cry(m, 'attack')
     if (e.integrity <= 0) controller.finish('defeat')
     else if (!e.alarm && e.integrity <= 40) {
       e.alarm = true

@@ -1,17 +1,19 @@
 import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
 import { changeKarma } from './karma.js'
+import { retaliating } from './pursuit.js'
 import { orders, objective, assaultPack, attackObjective } from './assaults.js'
 import { startingRadius } from '../client/frontier.js'
 import { randomUUID } from 'node:crypto'
 import { events, recommendedParty } from '../client/events.js'
 import { species } from '../client/depths.js'
 import { trails } from '../client/land.js'
-import { clear, nearby, dist, portals, zone, safe } from '../client/world.js'
+import { clear, nearby, dist, portals, zone } from '../client/world.js'
 
 const seconds = (low, high) => 1000 * (low + Math.floor(Math.random() * (high - low + 1)))
 const pick = (items) => items[Math.floor(Math.random() * items.length)]
 const spacing = 7 // Route samples, at most half a metre apart.
+const pursuitRadius = (e) => (e.route ? 27 : 22)
 
 // Choose a stretch of road that is free of houses, water and protected areas.
 // A new patrol never appears within striking distance of a player.
@@ -240,23 +242,29 @@ export class WorldEvents {
     const e = this.data.active
     if (!e || o.eventId !== e.id) return
     this.credit(p)
+    this.check(e)
+  }
+  counter(m, p) {
     // A group can counter distant shots without abandoning its mission. The warning
     // stays at the old impact point. Killing the source or dodging cancels the hit.
-    const g = this.game
-    if (o.hp > 0 && dist(p, o) > 12 && dist(p, o) <= longestShot && !safe(p) && !(e.volleyAt > g.now)) {
-      e.volleyAt = g.now + 5000
-      g.hazards.zones.push({
-        x: p.x,
-        z: p.z,
-        r: 2.6,
-        tech: 'shock',
-        source: o.id,
-        delay: 1550,
-        until: g.now + 1550,
-        damage: Math.max(24, o.strike),
-      })
-    }
-    this.check(e)
+    const g = this.game,
+      e = this.data.active
+    if (e.volleyAt > g.now || dist(p, m) > longestShot) return
+    if (dist(p, m) <= 12 && !m.returning && dist(p, this.post(m)) <= pursuitRadius(e)) return
+    e.volleyAt = g.now + 5000
+    m.shotUntil = g.now + 450
+    g.cry(m, 'special')
+    if (m.type === 'orc' || m.type === 'orcChief') g.event(m, 'arrow', p)
+    g.hazards.zones.push({
+      x: p.x,
+      z: p.z,
+      r: 2.6,
+      tech: 'shock',
+      source: m.id,
+      delay: 1550,
+      until: g.now + 1550,
+      damage: Math.max(24, m.strike),
+    })
   }
   check(e) {
     if (e.arrival || this.targets(e).length) return
@@ -338,11 +346,18 @@ export class WorldEvents {
     return e.lanes ? e.lanes[m.lane].route[m.progress] : e.route[e.index + m.slot]
   }
   inRange(m, q) {
-    if (m.track.length >= 160) m.returning = true
     const e = this.data.active
     if (!e || m.eventId !== e.id) return false
-    const limit = e.route ? 27 : e.tactic === 'sturm' ? 6 : e.tactic === 'zange' && m.slot % 2 ? 9 : 16
-    return !m.returning && dist(q, this.post(m)) <= limit
+    // Leave room for the longer flanking route around the barn at 20 ticks/s.
+    if (m.track.length >= (e.kind === 'siege' ? 220 : 160)) m.returning = true
+    if (m.returning) return false
+    const distance = dist(q, this.post(m))
+    if (distance > pursuitRadius(e)) return false
+    if (e.route || retaliating(m, q, this.game.now)) return true
+    if (m.target === q.id && dist(m, q) < 3) return true
+    if (e.kind === 'siege' && e.tactic === 'sturm' && e.members.find((a) => a.hp > 0) === m)
+      return distance <= 16
+    return distance <= (e.tactic === 'sturm' ? 6 : e.tactic === 'zange' && m.slot % 2 ? 9 : 16)
   }
   blocks(h) {
     const e = this.data.active
@@ -356,7 +371,7 @@ export class WorldEvents {
   }
   march(m, dt) {
     const e = this.data.active
-    if (!e || e.id !== m.eventId) return
+    if (!e || e.id !== m.eventId || m.shotUntil > this.game.now) return
     const back = m.track.at(-1),
       to = back || this.post(m),
       d = dist(m, to)

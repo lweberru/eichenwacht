@@ -6,9 +6,9 @@ import { commandModel } from '../server/assaults.js'
 import { chooseTarget, rally } from '../server/pursuit.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { farm, objects, clear, nearby, dist } from '../client/world.js'
-import { swimming, river } from '../client/land.js'
+import { swimming, river, road } from '../client/land.js'
 import { region, battleScore, themes } from '../client/battle.js'
-import { depths } from '../client/depths.js'
+import { depths, species } from '../client/depths.js'
 
 function setup(n = 1, command = null) {
   const g = new Game({ spawns: [] }, {}, null, null, command)
@@ -100,6 +100,126 @@ test('Alert travels through packs but not between species, hunters pursue healer
     chooseTarget(g, { ...m, type: 'wraith' }, [p, b.p], () => true),
     b.p,
   )
+})
+test('Every hostile species turns to the last attacker and favours it over an injured healer', () => {
+  const {
+    g,
+    p,
+    sessions: [, b],
+  } = setup(2)
+  const base = { x: 95, z: -227 }
+  Object.assign(p, { x: 95, z: -218 })
+  Object.assign(b.p, { x: 94, z: -227, hp: 15, aidedAt: g.now })
+  for (const [type, kind] of Object.entries(species)) {
+    if (!kind.dmg) continue
+    const m = {
+      ...base,
+      base,
+      type,
+      id: 'enemy',
+      hp: 1000,
+      max: 1000,
+      target: b.p.id,
+      attackAt: g.now + 3000,
+      a: -Math.PI / 2,
+    }
+    g.mobs = [m]
+    g.hit(p, m, 1)
+    assert.equal(m.target, p.id, type)
+    assert.equal(m.a, 0, type)
+    step(g)
+    assert.equal(m.target, p.id, type)
+    assert.ok(dist(p, m) < 9, type)
+    const ready = m.attackAt
+    g.hit(b.p, m, 1, true)
+    assert.equal(m.a, Math.atan2(b.p.x - m.x, b.p.z - m.z), type)
+    step(g)
+    assert.equal(m.target, b.p.id, type)
+    assert.equal(m.attackAt, ready, type)
+  }
+})
+test('Champions, bosses and wild packs answer the attacker on a road but leave bystanders alone', () => {
+  for (const elite of [undefined, 'champion', 'boss']) {
+    const {
+      g,
+      p,
+      s,
+      sessions: [, b],
+    } = setup(2)
+    group(g, s, 'create')
+    group(g, s, 'invite', b.p.id)
+    group(g, b, 'accept', b.invite.id)
+    const base = { x: 152, z: -169 }
+    const m = {
+      ...base,
+      base,
+      id: 'beast',
+      type: 'wolf',
+      level: 2,
+      rangeId: 'pack',
+      elite,
+      hp: 300,
+      max: 300,
+      goal: base,
+      roamUntil: g.now + 50000,
+    }
+    g.mobs = [m]
+    for (const q of [p, b.p]) Object.assign(q, { x: 150, z: -169 })
+    assert.ok(road(p.x, p.z) < 0 && road(m.x, m.z) > 1.4)
+    step(g)
+    assert.ok(!m.target)
+    g.hit(p, m, 1)
+    for (let i = 0; i < 10; i++) step(g)
+    assert.equal(m.target, p.id)
+    assert.ok(p.hp < 100 && b.p.hp === 100)
+    p.invisibleUntil = g.now + 10000
+    step(g)
+    assert.ok(!m.target && !m.retaliation)
+  }
+})
+test('A direct hit takes priority for ten seconds, then the usual target choice resumes', () => {
+  const {
+    g,
+    p,
+    sessions: [, b],
+  } = setup(2)
+  const base = { x: 95, z: -227 }
+  const m = { ...base, base, type: 'wraith', id: 'enemy', hp: 300, max: 300 }
+  g.mobs = [m]
+  Object.assign(p, { x: 95, z: -217 })
+  Object.assign(b.p, { x: 94, z: -227 })
+  g.hit(p, m, 1)
+  step(g, 9999)
+  assert.equal(m.target, p.id)
+  step(g, 1)
+  assert.equal(m.target, b.p.id)
+  assert.ok(!m.retaliation)
+})
+test('Hidden attackers and safe zones break retaliation, even when a spell keeps causing damage', () => {
+  const { g, p } = setup()
+  const base = { x: 95, z: -227 }
+  const m = {
+    ...base,
+    base,
+    type: 'wolf',
+    id: 'beast',
+    hp: 300,
+    max: 300,
+    goal: base,
+    roamUntil: g.now + 50000,
+  }
+  g.mobs = [m]
+  Object.assign(p, { x: 95, z: -215 })
+  g.hit(p, m, 1, true)
+  step(g)
+  assert.equal(m.target, p.id)
+  p.hidden = g.now + 2000
+  step(g)
+  g.hit(p, m, 1, true)
+  assert.ok(!m.target && !m.retaliation)
+  Object.assign(p, { x: 0, z: 0, hidden: 0 })
+  g.hit(p, m, 1, true)
+  assert.ok(!m.target && !m.retaliation)
 })
 test('Six regional battle themes change orchestration across three passes', () => {
   assert.equal(region({ x: 0, z: 0 }), 0)
@@ -204,6 +324,129 @@ function march(g, e, until, steps = 480) {
   }
   assert.ok(until(), 'Attackers must reach the objective')
 }
+function atBarn(tactic = 'sturm') {
+  const { g, p, s } = setup()
+  assert.equal(g.events.start('siege'), undefined)
+  const e = g.events.data.active
+  e.tactic = tactic
+  deploy(g, e)
+  march(g, e, () => e.members.every((m) => m.raidAt))
+  return { g, p, s, e }
+}
+function outsideBarn(p, m, distance) {
+  const a = Math.atan2(m.x - farm.x, m.z - farm.z)
+  p.x = m.x + Math.sin(a) * distance
+  p.z = m.z + Math.cos(a) * distance
+  assert.ok(clear(p, nearby(p)))
+}
+test('Sonnenhof: a bow hit between six and twelve metres provokes pursuit and melee in every tactic', () => {
+  for (const tactic of ['sturm', 'zange', 'jagd']) {
+    const { g, p, e, s } = atBarn(tactic)
+    const m = e.members[1]
+    outsideBarn(p, m, 8)
+    p.bag.bow = 1
+    p.weapon = 'archery'
+    g.handle(s, { op: 'act', key: 1, id: m.id })
+    assert.ok(m.hp < m.max)
+    step(g)
+    assert.equal(m.target, p.id, tactic)
+    assert.ok(dist(p, m) < 8)
+    for (let i = 0; i < 80 && !m.attacks; i++) step(g)
+    assert.ok(m.attacks && p.hp < 100, tactic)
+    assert.ok(!g.hazards.zones.some((z) => z.tech === 'shock'))
+  }
+})
+test('Sonnenhof: a sentry intercepts a defender, the rest keep battering the barn at the old damage rate', () => {
+  const { g, p, e, s } = atBarn()
+  const strikes = []
+  s.send = (m) => {
+    if (m.fx === 'swing' && m.to === farm.id) strikes.push(m.id)
+  }
+  const sentry = e.members[0]
+  outsideBarn(p, sentry, 9)
+  const before = e.integrity
+  for (let i = 0; i < 110; i++) step(g)
+  assert.ok(p.hp < 100)
+  assert.deepEqual(
+    e.members.filter((m) => m.target),
+    [sentry],
+  )
+  assert.ok(strikes.length >= 6)
+  assert.equal(new Set(strikes).size, 3)
+  assert.ok(before - e.integrity >= 1 && before - e.integrity <= 2)
+})
+test('Sonnenhof: ranged defenders draw out the struck raider, can dodge and break pursuit by disappearing', () => {
+  const { g, p, e } = atBarn()
+  const m = e.members[0]
+  outsideBarn(p, m, 20)
+  g.hit(p, m, 1)
+  g.hit(p, m, 1)
+  assert.equal(g.hazards.zones.length, 1)
+  p.x += 3
+  for (let i = 0; i < 40; i++) step(g)
+  assert.ok(dist(p, m) < 16)
+  assert.equal(p.hp, 100)
+  p.invisibleUntil = g.now + 12000
+  for (let i = 0; i < 60; i++) step(g)
+  assert.ok(!m.target)
+  assert.equal(m.track.length, 0)
+  assert.equal(dist(m, g.events.post(m)), 0)
+})
+test('Sonnenhof: a warrior can round the barn to reach the attacker without crossing its walls', () => {
+  const { g, p, e } = atBarn()
+  const m = e.members[0]
+  for (const other of e.members.slice(1)) g.hit(p, other, other.max)
+  outsideBarn(p, m, -11)
+  g.hit(p, m, 1)
+  for (let i = 0; i < 155 && !m.attacks; i++) {
+    step(g)
+    assert.ok(clear(m, nearby(m)))
+  }
+  assert.ok(m.attacks && p.hp < 100)
+})
+test('Sonnenhof: a flanking chief has time to reach a distant caster around the barn', () => {
+  const { g, p, e } = atBarn('zange')
+  const chief = e.members[3]
+  p.x = chief.x - 10
+  p.z = chief.z + Math.sqrt(300)
+  assert.ok(clear(p, nearby(p)))
+  g.hit(p, chief, 1, true)
+  for (let i = 0; i < 200 && !chief.attacks; i++) step(g)
+  assert.ok(chief.attacks)
+  assert.ok(dist(chief, p) < 1.53)
+})
+test('Sonnenhof: far shots draw visible, dodgeable counterfire without pulling the wave off the farm', () => {
+  const { g, p, s, e } = atBarn()
+  const m = e.members[1]
+  outsideBarn(p, m, 32)
+  const arrows = []
+  s.send = (packet) => {
+    if (packet.fx === 'arrow') arrows.push(packet.id)
+  }
+  g.hit(p, m, 1)
+  g.hit(p, e.members[2], 1)
+  assert.deepEqual(arrows, [m.id])
+  assert.equal(g.hazards.zones.length, 1)
+  for (let i = 0; i < 35; i++) step(g)
+  assert.ok(p.hp < 100)
+  assert.ok(e.members.every((o) => !o.target && !o.track.length))
+})
+test('The same hit response also overrides a direct march on the grove, then releases the arsonist', () => {
+  const { g, p } = setup()
+  assert.equal(g.events.start('arson'), undefined)
+  const e = g.events.data.active
+  e.tactic = 'sturm'
+  deploy(g, e)
+  const m = e.members[0]
+  Object.assign(p, e.lanes[m.lane].route[17])
+  g.hit(p, m, 1)
+  step(g)
+  assert.equal(m.target, p.id)
+  assert.ok(m.track.length)
+  Object.assign(p, { x: 0, z: 0 })
+  for (let i = 0; i < 10; i++) step(g)
+  assert.ok(!m.target && !m.track.length && m.progress > 1)
+})
 test('An attack on the farm has three waves. Repair and healing earn the same one-time reward as combat, also after a restart', () => {
   const {
     g,
@@ -265,7 +508,7 @@ test('Ignoring a raid costs the harvest, no surviving attackers or rewards', () 
   const e = g.events.data.active
   deploy(g, e)
   march(g, e, () => e.integrity < 100)
-  for (let i = 0; i < 25 && g.events.snapshot(); i++) step(g, 25000)
+  for (let i = 0; i < 250 && g.events.snapshot(); i++) step(g, 2500)
   assert.equal(e.integrity, 0)
   assert.equal(g.events.snapshot(), null)
   assert.equal(g.mobs.length, 0)

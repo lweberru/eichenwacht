@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.27.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.27.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -44,8 +44,8 @@
 | Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |
 | Weltereignisse | Bis zu 20 Minuten. Stärkere Wellen mit Rüstungsdurchdringung, Gegenangriffen auf Fernkämpfer und Gruppenempfehlungen. Hofangriff und Brandstifter mit drei Wellen, vier Straßenpatrouillen mit zwei Wellen und Sternenregen. Serverweite Ankündigung mit Signal, Beitrittsmeldung, Minutenwarnung, Ausgang, Kartenmarkern, gemeinsamer Fortschrittsanzeige und automatischer Belohnung. | [Ereignisse](README.md#weltereignisse), M, E |
-| Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
-| Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
+| Verteidigung | Am Sonnenhof fängt beim Sturmangriff ein Ork die Verteidiger ab. Getroffene Orks laufen um die Scheune und schießen aus der Ferne zurück. Versetzte Hiebe alle 2,5 Sekunden. Hof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
+| Gegnerverhalten | Monster, Champions, Bosse und Ereignisgruppen wenden sich dem letzten sichtbaren Angreifer zu und bevorzugen ihn bis zu zehn Sekunden lang. Lokaler Alarm, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
 | Freie Angriffe | Standardangriffe, 24 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang, bis zu fünf Prozentpunkte zusätzlich durch Höhenvorsprung. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
 | Fernkampf | Grundangriffe mit Zauberstab bis 20 m, Bogen bis 22 m, Armbrust bis 24 m. Sternlanze bis 26 m, Durchschuss bis 28 m und Adlerauge bis 33 m. Die Zieltaste berücksichtigt Spezialangriffe. 14 offensive Sprüche erreichen 16–21 m. Getroffene Monster können auf Distanz reagieren. | Ziel, I, B, Schnelltasten |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
@@ -125,7 +125,7 @@
 | Eigenheime | Feste Stellplätze für Möbel. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
 | Material und Gepäck | Identische Waffen gleicher Güte teilen die Schärfe je Figur. Beim Sammeln zählt nur der Abschluss, Teilarbeit läuft nach 20 Sekunden ab und wird beim Ausloggen verworfen. Bergung ist auf Teams beschränkt. Außerhalb des Teams können Spielerbeutel wie bisher geplündert werden. |
 | Balance | Reichweite erfordert freie Sicht. Dunkelheit und Dungeons begrenzen sichtbare Ziele. Beim Weltboss müssen Angreifer und ein aktives Teammitglied innerhalb von 18 m sein. Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
-| Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
+| Gegner | Schutzgebiete, Tarnung und Sichtverlust beenden die Verfolgung. Gruppen bleiben an ihre Einsatzorte gebunden. Bei Gedränge erreicht die hintere Reihe nicht immer den Nahkampf. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Fischfang und Kräuter | Ein erfolgreich eingezogener Fang besteht überall aus Forellen und Flusstau. Ein Fehlgriff bei Pflanzen gibt keinen verwertbaren Gegenstand. Begonnene Sammelversuche enden beim Abmelden. |
 | Recht und Ruf | Die Patrouillen haben feste Strecken. Der Kerker ist ein Dialog mit Restzeit und Freikauf. Beim Monstertod zählt der letzte Treffer für Karma. Die Rangliste zeigt den Ruf zum Zeitpunkt der Abfrage. Unsichtbarkeit schützt nicht vor Flächenangriffen. |
@@ -188,6 +188,9 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.27.1** hat 286 automatisierte Tests bestanden. Alle 24 feindlichen Arten wechseln nach einem Treffer das Ziel. Weitere Tests prüfen Champions und Bosse, Rückzug, Tarnung, Straßen, Brandstifter, Gegenfeuer, Heilprioritäten und den Weg um die Scheune.
+- In einer lokalen Simulation am Sonnenhof erreichten einzelne Angreifer in 1.899 von 1.899 Fällen den Nahkampf. Mit vollständigen Wellen erreichte in 1.470 von 1.470 Fällen mindestens ein Ork die feststehende Testfigur. In 124 Fällen kam der getroffene Ork selbst nicht bis in die erste Reihe. Die Figur blieb für die Wegprüfung am Leben. Das ist keine Messung der Siegeschancen.
 
 - **0.27.0** hat 275 automatisierte Tests bestanden. Zwei Konten prüfen den Zugriff auf fremde Figuren, die Trennung von Befehlen und öffentlichen Nachrichten sowie den Entzug der Rolle im laufenden Spiel. Weitere Tests decken die Rückkehr aus dem Testprofil bei Tod, Abmeldung und Neustart ab. Die benannten Teleportziele wurden auf freie Landepunkte geprüft.
 - In einer eigenen Testwelt wurden mit Chromium und WebKit Anmeldung, Figurenauswahl, Adminfenster, Zauber, Ausrüstung, Teleport, Testprofil, Sprint, Sprung, beide Tastenbelegungen und das Verschieben von Auftragsbuch und Minimap geprüft. In Chromium wurde der Desktop-App-Modus simuliert und der Wechsel ins Vollbild beim Spielen geprüft. Die Fenstergrößen umfassten 1200 × 1268, 3440 × 1352 und 390 × 844. Die Prüfung erfolgte ohne physischen Mac.
@@ -283,6 +286,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.27.1** vom 18. Dezember 2026 verbessert die Gegenwehr aller Monster, die Verfolgung am Sonnenhof und die sichtbaren Angriffe auf die Scheune.
 
 - **0.27.0** vom 18. Dezember 2026 ergänzt Figurenverwaltung, private Befehle, Testprofile und Teleport, PC-Vollbild beim Start, verschiebbare Fenster und Minimap sowie die neue Kampfbelegung.
 

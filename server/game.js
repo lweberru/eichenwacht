@@ -24,7 +24,7 @@ import {
   groupTargets,
   groupSpell,
 } from './combat.js'
-import { rally, chooseTarget, pursue } from './pursuit.js'
+import { rally, retaliate, retaliating, chooseTarget, pursue } from './pursuit.js'
 import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
@@ -360,11 +360,7 @@ export class Game {
     delete m.flight
     m.hp -= d + (m.weak > this.now ? m.extra : 0)
     m.peace = 0
-    m.target = p.id
-    // A hit reveals only its attacker. Do not expand the ambient detection radius
-    // or pull event patrols away from their objective.
-    if (!m.eventId && m.hp > 0 && dist(p, m) >= 13) m.retaliation = { id: p.id, until: this.now + 10000 }
-    rally(this, m, p)
+    retaliate(this, m, p)
     // Area spells and party attacks can hit one creature several times per tick.
     if (m.hp > 0 && !(m.gruntAt > this.now)) {
       this.cry(m, 'hurt')
@@ -1353,13 +1349,14 @@ export class Game {
         continue
       }
       const kind = species[m.type]
-      const retaliating = (p) =>
-        m.retaliation?.until > now && m.retaliation.id === p.id && m.target === p.id
+      // Boss fights are local: the party must be within 18 m to land a hit.
+      // Changing focus must not extend a boss's chase after the party withdraws.
+      const vision = m.eventId ? 28 : m.elite ? 19 : 13
       const visible = players.filter(
         (p) =>
           !p.death &&
           !(p.hidden > now) &&
-          dist(p, m) < (retaliating(p) ? longestShot + 3 : m.eventId ? 28 : m.elite ? 19 : 13) &&
+          dist(p, m) < (m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision) &&
           sight(m, p),
       )
       if (!(m.callAt > now)) {
@@ -1371,14 +1368,22 @@ export class Game {
           this.cry(m, 'idle')
         m.callAt = now + 8000 + Math.random() * 8000
       }
-      const valid = (q) =>
-        !safe(q) &&
-        (!(m.rangeId || m.elite) || road(q.x, q.z) > 0.4) &&
-        (!(m.level > 1) ||
-          (Math.hypot(q.x, q.z) >= startingRadius &&
-            dist(q, m.base) <= (m.elite || retaliating(q) ? 42 : 21)))
+      const valid = (q) => {
+        if (safe(q)) return false
+        if (retaliating(m, q, now)) return !(m.level > 1) || dist(q, m.base) <= 42
+        if ((m.rangeId || m.elite) && road(q.x, q.z) <= 0.4) return false
+        return (
+          !(m.level > 1) ||
+          (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= (m.elite ? 42 : 21))
+        )
+      }
       const q = m.anger
-        ? visible.find((q) => angry(m, q, now) && !safe(q) && dist(m, q) < 9 && dist(m, m.base) < 15)
+        ? visible.find(
+            (q) =>
+              angry(m, q, now) &&
+              !safe(q) &&
+              (retaliating(m, q, now) || (dist(m, q) < 9 && dist(m, m.base) < 15)),
+          )
         : chooseTarget(this, m, visible, valid)
       if (q) this.engage(q)
       if (q && m.type === 'warden') this.hazards.challenge(m, q)
@@ -1387,6 +1392,7 @@ export class Game {
         rally(this, m, q)
       }
       m.target = q?.id
+      if (m.retaliation && (!q || !retaliating(m, q, now))) delete m.retaliation
       if (!q && m.eventId) {
         this.events.march(m, dt)
         continue
@@ -1404,8 +1410,9 @@ export class Game {
         const step =
           dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1) * (retreat ? 0.55 : 1)
         pursue(this, m, dest, q, step, retreat)
-      } else if (q && !(now < m.attackAt)) {
+      } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
+        if (now < m.attackAt) continue
         const strike = m.strike ?? (kind.dmg || (mounts[m.type] ? 8 : 4)),
           pierce =
             m.elite === 'boss' ? 0.55 : m.eventId ? 0.35 : m.elite ? 0.34 : m.grade ? m.grade * 0.07 : 0

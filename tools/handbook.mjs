@@ -183,6 +183,8 @@ out.push(
     weapons.crossbow.range +
     ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.',
   '',
+  'Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
+  '',
   'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
@@ -569,6 +571,8 @@ table(
   Object.values(events).map((e) => [e.title, e.goal, e.gold + ' Gold und eine Reiserune']),
 )
 out.push(
+  'Am **Sonnenhof** fängt beim Sturmangriff ein Ork die Verteidiger ab. Weitere Orks lösen sich bei Treffern vom Hof und verfolgen euch bis zu 22 m von ihrem Posten. Weicht den markierten Gegenschüssen aus. Die übrigen Orks schlagen alle 2,5 Sekunden auf die Scheune ein. Mehrere Hiebe zusammen kosten den Hof einen Prozentpunkt Schutz.',
+  '',
   'Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die Ringe unter **M**. Ihr habt bis zu 20 Minuten. Vor Angriffen auf Hof und Hain bleibt eine Minute zur Vorbereitung. Zwischen Wellen liegen 90 Sekunden. Rechnet auf der Straße mit drei, am Hof und im Hain mit drei bis fünf und gegen Drachen mit vier bis fünf Abenteurern. Achtet bei Fernbeschuss auf die markierten Gegenangriffe. Jede weitere Welle hat mehr Leben und verursacht höheren Schaden. Treffer, Splitter, Reparaturen, Löschen der Ereignisbrände und Heilung beteiligter Kämpfer bei den Gegnern zählen. Der Bonus wird bei Erfolg einmal je Figur ausgezahlt.',
   '',
 )

@@ -1,7 +1,25 @@
 import { road } from '../client/land.js'
-import { dist, safe, clear, nearby } from '../client/world.js'
+import { dist, safe, clear, nearby, farm } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
+import { invisible } from './karma.js'
+
+const focusTime = 10000
+
+// Damage may come from a lingering field whose owner is now hidden or behind a hill.
+// Only the monster that was hit remembers the attacker. The alarm has its own radius.
+export function retaliate(g, m, p) {
+  if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now || !sight(m, p)) return
+  rally(g, m, p)
+  if (m.hp <= 0) return
+  if (species[m.type].dmg) delete m.anger
+  m.target = p.id
+  m.a = Math.atan2(p.x - m.x, p.z - m.z)
+  m.retaliation = { id: p.id, until: g.now + focusTime }
+  if (m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
+}
+export const retaliating = (m, q, now) =>
+  m.retaliation?.until > now && m.retaliation.id === q.id && m.target === q.id
 
 // Sound a short local alarm. Ordinary wildlife only defends its own species.
 export function rally(g, m, p) {
@@ -36,6 +54,7 @@ export function chooseTarget(g, m, visible, valid) {
     const warned = m.warnUntil > g.now && m.warned === q.id
     if (!valid(q) || (!current && !warned && d >= (m.eventId ? 12 : hunter ? 11 : 7.8))) continue
     if (m.eventId && !g.events.inRange(m, q)) continue
+    if (retaliating(m, q, g.now)) return q
     const wound = 1 - q.hp / maxima(q).hp
     const healing = q.aidedAt > g.now - 6000
     const value =
@@ -51,34 +70,54 @@ export function chooseTarget(g, m, visible, valid) {
   }
   return target
 }
+// Take the shorter arc outside the orcs battering the barn. Hugging the wall
+// leaves no room to pass a stationary ally, especially during a pincer attack.
+function aroundBarn(m, q, heading) {
+  if (dist(m, farm) > farm.r + 3) return
+  const a = Math.atan2(m.x - farm.x, m.z - farm.z)
+  const delta = Math.atan2(q.x - farm.x, q.z - farm.z) - a
+  if (Math.cos(delta) > 0.8 || Math.cos(heading - a) > 0.35) return
+  const ahead = a + Math.sign(Math.sin(delta)) * 0.35
+  const radius = farm.r + 2.55
+  return Math.atan2(farm.x + Math.sin(ahead) * radius - m.x, farm.z + Math.cos(ahead) * radius - m.z)
+}
 // Prefer a direct line, then slide around the obstruction on a consistent side.
 // Try short arcs only. A blocked creature cannot step through a wall or out of a dungeon.
 export function pursue(g, m, dest, q, step, retreat = false) {
   const obstacles = nearby(m, g.db.homes)
   const base = Math.atan2(dest.x - m.x, dest.z - m.z) + (retreat ? Math.PI : 0)
-  const tactical = m.eventId && g.events.data.active?.tactic === 'zange' && q && dist(m, q) > 3
+  const raid = m.eventId && g.events.data.active
+  // Flank on approach, then close directly instead of circling the barn for the whole chase.
+  const tactical =
+    raid?.tactic === 'zange' && q && dist(m, q) > 3 && (raid.kind !== 'siege' || m.track.length < 80)
   const bias = tactical ? (m.slot % 2 ? 1 : -1) * 0.52 : 0
+  const detour = raid?.kind === 'siege' && q ? aroundBarn(m, q, base + bias) : undefined
   const side = m.detour || 1
+  const answering = q && retaliating(m, q, g.now)
+  // Roads stay quiet for passers-by. A creature may answer a shot from the road
+  // and must also be able to leave the road again after the chase.
+  const avoidRoad = (m.rangeId || m.elite) && species[m.type].dmg && !answering && road(m.x, m.z) >= 1.4
   // Let the front rank fight. Arriving raiders fan out around a defender.
   const pack =
     m.eventId && q
       ? g.events.data.active.members.filter((a) => a !== m && a.hp > 0 && dist(m, a) < 1.5)
       : []
   for (const offset of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.63, -1.63]) {
-    const angle = base + bias + offset * side
+    const angle = (detour ?? base + bias) + offset * side
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
     if (
       (m.type === 'guard'
         ? dist(m.town, next) >= m.town.r
         : (species[m.type].dmg || m.anger) && safe(next)) ||
-      ((m.rangeId || m.elite) && species[m.type].dmg && road(next.x, next.z) < 1.4) ||
+      (avoidRoad && road(next.x, next.z) < 1.4) ||
       !clear(next, obstacles)
     )
       continue
     if (pack.some((a) => dist(a, next) < Math.min(0.95, dist(a, m)))) continue
     if (m.eventId) m.track.push({ x: m.x, z: m.z })
     m.detour = offset ? Math.sign(offset) * side : 0
-    m.a = retreat ? base - Math.PI : angle
+    const turning = answering && m.retaliation.until - g.now > focusTime - 400
+    m.a = retreat ? base - Math.PI : turning ? base : angle
     m.x = next.x
     m.z = next.z
     return
