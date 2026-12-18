@@ -414,19 +414,22 @@ export function sentinel(type, root, { form, sweep, oval, part, cyl, lump, shape
     arms.push({ arm, s })
   }
   root.scale.setScalar(king ? 1.42 : chief ? 1.35 : stone ? 1.31 : 1.03)
-  root.animate = (t, k, hit) => {
-    body.position.y = h + (ghost ? 0.146 * sin(t * 2) : 0.057 * Math.abs(k)) + 0.012 * sin(t * 2.7)
+  root.animate = (t, k, hit, water, stroke, effort = 0, phase = t * 6) => {
+    const swing = k * 0.98 - 0.18 * effort * cos(phase)
+    body.position.y =
+      h + (ghost ? 0.146 * sin(t * 2) : 0.026 * effort - 0.065 * k * k) + 0.012 * sin(t * 2.7)
     body.rotation.y = 0.097 * k - hit * 0.39
     body.rotation.x = 0.066 + 0.241 * hit
     head.rotation.x = -0.114 + 0.077 * sin(t * 2.1)
     head.rotation.y = 0.134 * sin(t * 1.49)
     for (const { hip, shin, s } of legs) {
-      hip.rotation.x = s * k * 0.576 - 0.131
-      shin.rotation.x = 0.181 + Math.max(0, k * s) * 0.491
+      const lift = Math.max(0, -s * cos(phase)) ** 2 * effort
+      hip.rotation.x = s * k * 0.507 - 0.131 - lift * 0.44
+      shin.rotation.x = 0.181 + lift * 0.85
     }
     for (const { arm, s } of arms) {
       arm.rotation.z = s * (0.138 + 0.033 * sin(t * 2.3))
-      arm.rotation.x = -s * k * 0.387 - (s > 0 ? hit * 1.407 : hit * 0.287)
+      arm.rotation.x = -s * swing * 0.387 - (s > 0 ? hit * 1.407 : hit * 0.287)
     }
   }
   return root

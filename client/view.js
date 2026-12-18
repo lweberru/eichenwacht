@@ -1,3 +1,4 @@
+import { stride } from './locomotion.js'
 import { zones } from './provinces.js'
 import { ORIGIN, piers } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
@@ -577,7 +578,7 @@ export function createView(canvas) {
         props.delete(k)
       }
   }
-  function draw(state, p, t, dt, goal, hover, planning, clock = state.now) {
+  function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock) {
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
@@ -721,12 +722,13 @@ export function createView(canvas) {
     const toolAtNode = working ? { tree: 'axe', rock: 'pick', herb: 'gather' }[hover.type] : null
     let kit
     for (const entity of state.entities) {
+      const time = entity.id === p.id ? clock : remoteClock
       const current = actors.get(entity.id)?.motion
       const moving = current && t - current.began < current.ms / 1000
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
       if (moving) tool = current.work ? current.weapon : null
       const remote = entity.saddle
-        ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, clock) }
+        ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, time) }
         : tool
           ? { ...entity, weapon: tool, weaponTier: 0, shieldTier: undefined }
           : entity
@@ -765,6 +767,7 @@ export function createView(canvas) {
         m.weapon !== remote.weapon ||
         m.attire !== attire
       ) {
+        const previous = m
         if (m) scene.remove(m)
         m =
           remote.type === 'player' || remote.type === 'npc' || remote.type === 'guard'
@@ -811,11 +814,12 @@ export function createView(canvas) {
         m.tint = remote.color
         m.role = role
         m.position.set(o.x, 0, o.z)
-        m.rotation.y = o.a
-        m.swim = 0
-        m.stroke = 0
-        m.step = 0
-        m.walk = 0
+        m.rotation.y = previous?.rotation.y ?? o.a
+        m.swim = previous?.swim ?? 0
+        m.stroke = previous?.stroke ?? 0
+        m.step = previous?.step ?? 0
+        m.walk = previous?.walk ?? 0
+        m.pace = previous?.pace ?? 0
         m.swing = 0
         const shadow = new T.Mesh(shade, shadows)
         shadow.rotation.x = -Math.PI / 2
@@ -827,17 +831,14 @@ export function createView(canvas) {
       }
       if (remote.saddle) m.motion = null
       m.visible = !(axes.eyes && remote.id === p.id)
-      const prev = m.position.clone(),
-        k = o === p ? 1 : 1 - Math.exp(-dt * 17)
-      m.position.x += (o.x - m.position.x) * k
-      m.position.z += (o.z - m.position.z) * k
-      const jump = leap(remote, clock)
+      const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
+      m.position.x = o.x
+      m.position.z = o.z
+      const jump = leap(remote, time)
       m.position.y = altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
       const a = o.a - m.rotation.y
-      m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 19))
-      const speed = Math.hypot(m.position.x - prev.x, m.position.z - prev.z) / Math.max(0.001, dt)
-      m.step += dt * Math.max(5, Math.min(17, speed * 2.35))
-      m.walk += (Math.min(1, speed * 0.4) - m.walk) * (1 - Math.exp(-dt * 17))
+      m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
+      stride(m, distance, dt)
       m.swing = Math.max(0, m.swing - dt * 2.14)
       if (remote.type === 'player') {
         m.swim +=

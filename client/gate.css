@@ -24,9 +24,11 @@
   color: #eccc88;
   filter: drop-shadow(0 3px 6px #0008);
 }
-.brand svg {
-  height: 66px;
-  width: 78px;
+.brand img,
+#load .mark {
+  height: 70px;
+  width: auto;
+  border-radius: 20%;
 }
 #load h1 {
   font: clamp(29px, 3.8vw, 47px) Title;
@@ -291,7 +293,7 @@
   }
 }
 @media (max-height: 760px) {
-  .brand svg {
+  .brand img {
     height: 40px;
   }
   #load h1 {

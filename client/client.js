@@ -1,3 +1,4 @@
+import { playback } from './locomotion.js'
 import { slope, leap } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
 import { requiresFooting } from './mounts.js'
@@ -61,7 +62,9 @@ audio.listen()
 function transmit(m) {
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
+const motion = playback()
 function leave() {
+  motion.clear()
   release()
   ui.open('')
   ui.resetGuildChat()
@@ -258,6 +261,7 @@ function connect() {
       }
       if (!ready || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
         interactable = null
+        motion.clear()
         player = { ...m.me }
         goal = null
         ready = true
@@ -266,6 +270,7 @@ function connect() {
       player.room = m.me.room
       state = m
       anchor = performance.now()
+      motion.push(m, anchor)
       if (!dir.dx && !dir.dz) player.a = m.me.a
       ui.update(m)
       group.update(m, focus)
@@ -552,7 +557,8 @@ function pick(x, y, touchLabel = false) {
         loot: o.eventId ? 1 : 0.55,
       }[t] ||
       0.67
-    const v = view.local(o.x, o.z, h),
+    const pos = view.actors.get(o.id)?.position || o,
+      v = view.local(pos.x, pos.z, h),
       s = v.scale
     if (!s) continue
     const w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
@@ -802,7 +808,8 @@ function overlays(arr, now) {
   const raiders = []
   const useHint = document.body.classList.contains('touch') ? '' : ' · E'
   function tag(id, x, z, h, text, style = '', symbol = '') {
-    const pt = view.local(x, z, h)
+    const pos = view.actors.get(id)?.position
+    const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
     if (style === 'foe boss' || style === 'foe champion') {
       pt.x = Math.max(108, Math.min(innerWidth - 108, pt.x))
@@ -1138,8 +1145,9 @@ function frame(now) {
     const arr = all()
     simulate(now, arr)
     const resource = updateAction(arr)
+    const visual = motion.sample(now)
     view.draw(
-      state,
+      { ...state, entities: visual.entities },
       player,
       now * 0.001,
       dt,
@@ -1147,6 +1155,7 @@ function frame(now) {
       resource || arr.find((o) => o.id === (hover?.id || focus)),
       ui.page === 'home',
       state.now + Math.min(100, Math.max(0, now - anchor)),
+      visual.clock,
     )
     overlays(arr, now)
     sky(state)

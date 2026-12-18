@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.25.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.26.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -11,6 +11,9 @@
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
+| Bewegung der Figuren | Zwischenbilder für Position und Blickrichtung von Mitspielern, NPCs und Kreaturen. Sofortige eigene Steuerung. Gleitender Wechsel zwischen Stand, Gang und Sprint. Bewegliche Fußgelenke, Knie, Hüfte, Schultern und Ellbogen sowie abgestimmte Schritte der Zwei- und Vierbeiner. | [Drehbare Vorschau mit Zeitlupe](https://eisenwacht.klue.de/angriffe.html?bewegung) |
+| Spielupdates | Versionsprüfung bei Verbindungsaufbau, Rückkehr und minütlich im Vordergrund. Automatisches Neuladen bei geändertem Stand. Einmalige Rückkehr zur aktiven Figur im selben Tab bis zu 90 Sekunden nach geplantem Serverstopp. | Browser und Web-App ab 0.26.0 |
+| Wappen | Goldene Eiche auf einem Schild. Eigene Bildgrößen für Browser, iPad und Web-App einschließlich einer Variante für runde App-Symbole. | Anmeldung, Browser-Tab und Home-Bildschirm |
 | Berge und Bewegung | Begehbare Gebirgszüge und Hügel, Höhenanzeige, Felsflächen, Steigungen, Sichtlinien und automatische Kletterbewegung. Zu Fuß je drei Höhenmeter eine Übung. Sprung für sieben Ausdauer, eine Sekunde Abklingzeit. Ebener Baugrund wird geprüft. | Sprung links vom Angriff, # oder Bild ↑ |
 | Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
@@ -76,7 +79,7 @@
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
-| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff und drei Spezialtasten im Viertelkreis. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
+| Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Größere Haupttaste, Sprung und drei Spezialtasten in gleichen Abständen auf einem Viertelkreis um die Haupttaste. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, Komma, Punkt, Minus |
 | Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
@@ -105,7 +108,7 @@
 | --- | --- |
 | Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
 | iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
-| Anmeldung | Neue Anmeldung nach Verbindungsabbruch. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
+| Anmeldung | Neue Anmeldung nach gewöhnlichem Verbindungsabbruch, Serverabsturz, abgelaufener Übergabe oder ohne Sitzungsspeicher. Bereits offene ältere Clients einmal von Hand neu laden. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
 | Weltgestaltung | Der Admin-Editor bearbeitet Kreaturengruppen. Räume, Gelände, Häuser der Städte, Portale und Rohstoffvorkommen sind in den Weltdaten definiert. |
 | Gelände | Brände springen nicht selbst auf andere Bäume oder Häuser über. Eis trägt Figuren, eignet sich aber nicht zum Bauen oder Lagern. Pro Punkt gibt es eine begehbare Bodenhöhe. Überhänge, Sturzschaden und freies Fliegen fehlen. Gebäude und Bäume bleiben Hindernisse. Das kleine Fischerboot am Steg bleibt dort. Der Küstensegler fährt nach Fahrplan. |
@@ -132,6 +135,8 @@
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
+
+- [ ] Bildrate, Fußkontakt an steilen Hängen und Übergang nach einem Update auf echten iPads bei wechselnder Netzqualität prüfen. Der Bewegungstest simuliert unterschiedliche Bildraten auf ebenem Boden.
 
 - [ ] Fahrpreise und Reisezeiten sowie die Dichte der neuen Reviere mit mehreren aktiven Gruppen über längere Zeit abstimmen.
 - [ ] Weitere begehbare Wohnhäuser und eigene freie Gesprächsrollen in Weidenbrück und Hochquell.
@@ -178,6 +183,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.26.0** hat 262 automatisierte Tests bestanden. Darunter sind unregelmäßige 20-Hz-Positionsdaten bei simulierten 60 und 120 Bildern pro Sekunde, Richtungswechsel, Unterbrechungen, Fußkontakt, Gelenke und einmalige Rückkehr nach einer Aktualisierung. In Chromium und WebKit wurden die Tastenwinkel und Abstände in acht Bildschirmgrößen von 320 × 568 bis 1180 × 820, die Bewegungsvorschau, die direkte Rückkehr zur selben Figur nach einem Versionswechsel und der Neustart mit gleicher Version ohne Seitenwechsel geprüft. Die Tests liefen lokal ohne physisches iPad.
 
 - **0.25.1** hat 257 automatisierte Spieltests bestanden. Für Grundangriffe und alle Manöver mit Zauberstab, Bogen und Armbrust sowie alle 14 offensiven Sprüche wurden die genaue Reichweite und ein Zentimeter darüber geprüft. Weitere Tests prüfen Hügel, Team- und Ortsschutz, die Reaktion eines Wolfs auf einen Fernschuss und Unsichtbarkeit.
 - Mit simulierten Fingertipps in WebKit und Chromium wurden in einer lokalen Spielwelt die Zieltaste und Treffer auf 33 m (Adlerauge), 22 m (Bogen), 24 m (Armbrust), 20 m (Zauberstab), 26 m (Sternlanze) und 18 m (Feuerkugel) geprüft. Ein echter iPad-Test und die Langzeitbalance bleiben offen.
@@ -264,6 +271,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.26.0** vom 18. Dezember 2026 ergänzt flüssigere Bewegungen, eine interaktive Gangvorschau, die größere Haupttaste mit vier Tasten im Viertelkreis, automatische Versionswechsel und das neue App-Wappen.
 
 - **0.25.1** vom 18. Dezember 2026 vergrößert die Reichweiten von Stab, Bogen, Armbrust und Angriffszaubern. Die Zielwahl schließt lange Spezialschüsse ein. Schaden, Wirkflächen, Kosten, Heilung und Abklingzeiten bleiben gleich.
 - **0.25.0** vom 18. Dezember 2026 ergänzt Linienkarten an Post und Hafen, erweitert die acht Schnelltasten und bebildert Zauber, Ausrüstung und Vorräte.

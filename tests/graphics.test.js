@@ -1,3 +1,4 @@
+import { playback, stride } from '../client/locomotion.js'
 import { orientation, framing } from '../client/camera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -202,5 +203,110 @@ test('Each weapon has four distinct articulated poses and returns to a neutral s
       assert.equal(pose() === rest, true, weapon + ' ' + slot)
     }
     assert.equal(moves.size, 4, weapon)
+  }
+})
+
+test('A 20 Hz stream renders continuously at 60 and 120 Hz, with jitter and no local input delay', () => {
+  for (const fps of [60, 120]) {
+    const stream = playback()
+    let packet = 0,
+      previous,
+      lastClock
+    const arrivals = [0, 5, -4, 15, -9, 6, -5]
+    for (let frame = 0; frame < fps * 3; frame++) {
+      const now = (frame * 1000) / fps
+      while (packet * 50 + arrivals[packet % arrivals.length] <= now) {
+        const t = packet * 50
+        stream.push(
+          {
+            now: t,
+            me: { id: 'self' },
+            entities: [
+              { id: 'self', x: t },
+              { id: 'wolf', type: 'wolf', x: t * 0.004, z: 1, a: 0, hp: packet },
+            ],
+          },
+          t + arrivals[packet % arrivals.length],
+        )
+        packet++
+      }
+      const {
+        clock,
+        entities: [me, wolf],
+      } = stream.sample(now)
+      assert.equal(me.x, (packet - 1) * 50)
+      assert.equal(wolf.hp, packet - 1)
+      if (now > 160) {
+        assert.ok(clock > lastClock)
+        assert.ok(Math.abs((wolf.x - previous) * fps - 4) < 0.25)
+      }
+      lastClock = clock
+      previous = wolf.x
+    }
+  }
+})
+test('Turning crosses the angle seam and actors do not skate through respawns, lost packets or hiding', () => {
+  const stream = playback()
+  const send = (t, x, a = 0, id = 'me') =>
+    stream.push({ now: t, me: { id }, entities: x == null ? [] : [{ id: 'orc', x, z: 4, a }] }, t)
+  send(0, 0, Math.PI - 0.1)
+  send(50, 1, -Math.PI + 0.1)
+  send(100, 2)
+  const mid = stream.sample(115).entities[0]
+  assert.ok(Math.abs(mid.a - Math.PI) < 1e-8)
+  assert.equal(mid.x, 0.5)
+  send(150, 35)
+  assert.equal(stream.sample(150).entities[0].x, 35)
+  send(200, null)
+  assert.equal(stream.sample(200).entities.length, 0)
+  send(250, 34)
+  assert.equal(stream.sample(250).entities[0].x, 34)
+  send(550, 35)
+  assert.equal(stream.sample(550).entities[0].x, 35)
+  send(600, 36, 0, 'someoneElse')
+  assert.equal(stream.sample(600).entities[0].x, 36)
+  assert.equal(stream.sample(1800).entities[0].x, 36)
+})
+test('The stride blends into a run and back to rest independently of frame rate', () => {
+  const animate = (fps) => {
+    const actor = { pace: 0, walk: 0, step: 0, scale: { y: 1 } }
+    for (const speed of [5.6, 8.7, 0]) {
+      const before = actor.walk
+      stride(actor, speed / fps, 1 / fps)
+      assert.ok(Math.abs(before - actor.walk) < 0.13)
+      for (let i = 1; i < fps; i++) stride(actor, speed / fps, 1 / fps)
+      assert.ok(speed ? actor.walk > 0.99 : actor.walk === 0)
+    }
+    const rest = actor.step
+    stride(actor, 10, 1 / fps)
+    assert.equal(actor.step, rest)
+    assert.equal(actor.walk, 0)
+    return rest
+  }
+  assert.ok(Math.abs(animate(60) - animate(120)) < 0.16)
+})
+test('Boot remains planted through midstance as knee, shoulder and elbow articulate', () => {
+  const actor = hero(),
+    body = actor.children[0]
+  const leg = body.children[1],
+    knee = leg.children[0],
+    boot = knee.children[0]
+  const arm = body.children[2].children.at(-1),
+    elbow = arm.children[0]
+  const foot = new T.Vector3(),
+    samples = []
+  for (let i = -6; i <= 6; i++) {
+    const phase = i / 10
+    actor.position.z = (phase * 5.6) / (4.3 + 1.12 * 5.6)
+    actor.animate(i / 120, Math.sin(phase), 0, 0, 0, 1, phase)
+    boot.getWorldPosition(foot)
+    assert.ok(Math.abs(foot.z) < 0.01)
+    assert.ok(Math.abs(foot.y - 0.134) < 0.018)
+    samples.push([leg, knee, boot, arm, elbow].map((j) => j.rotation.x))
+  }
+  for (let i = 0; i < 5; i++) {
+    const values = samples.map((v) => v[i])
+    assert.ok(Math.max(...values) - Math.min(...values) > 0.02)
+    for (let j = 1; j < values.length; j++) assert.ok(Math.abs(values[j] - values[j - 1]) < 0.17)
   }
 })

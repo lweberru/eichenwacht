@@ -10,7 +10,7 @@ const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
-export function accounts({ game, file, save, voices }) {
+export function accounts({ game, file, save, voices, release, handoff }) {
   const db = game.db
   db.accounts ??= {}
   db.founder ??= Object.values(db.accounts).find((a) => a.admin)?.id
@@ -64,6 +64,7 @@ export function accounts({ game, file, save, voices }) {
     function issue() {
       keys = nacl.box.keyPair()
       send({
+        build: release.build,
         challenge: Buffer.from(keys.publicKey).toString('base64'),
         total: game.online.size,
         registration: game.rules.registration,
@@ -123,6 +124,24 @@ export function accounts({ game, file, save, voices }) {
       connections.delete(c)
       leave()
     })
+    function select(id, proof) {
+      const a = c.acc
+      const k = a.chars.find((t) => db.players[t].id === id)
+      if (!k) return fail('Keine Berechtigung für diese Figur.')
+      session = game.login(k, send)
+      if (!session) return fail('Diese Figur ist bereits online.')
+      handoff.revoke(a.id, id)
+      if (typeof proof === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(proof))
+        session.transfer = { account: a.id, proof }
+      c.adminView = false
+      if (voices) {
+        session.voice = voices(session.p, transmit)
+        send({ narration: true })
+      }
+      game.sendSnapshot(session)
+      refresh()
+      return
+    }
     async function secret(m) {
       if (!rate(ip) || jobs >= 2) return fail('Bitte warte einen Moment und versuche es erneut.')
       let input
@@ -154,6 +173,15 @@ export function accounts({ game, file, save, voices }) {
         roster()
         for (const peer of connections) if (peer !== c && peer.acc) peer.send({ role: peer.acc.admin })
         return
+      }
+      if (input.op === 'resume') {
+        const ticket = handoff.take(input.token)
+        const owner = ticket && db.accounts[ticket.account]
+        if (!owner || owner.blocked || !owner.chars.some((k) => db.players[k]?.id === ticket.character))
+          return fail('Der Server wurde aktualisiert. Bitte melde dich erneut an.')
+        c.acc = owner
+        roster()
+        return select(ticket.character, input.proof)
       }
       const { name, password, op } = input
       if (
@@ -265,6 +293,7 @@ export function accounts({ game, file, save, voices }) {
         })
       } else if (['kick', 'block', 'unblock'].includes(m.action)) {
         if (!target || target.admin) return fail('Konto nicht verfügbar.')
+        if (m.action !== 'unblock') handoff.revoke(target.id)
         if (m.action !== 'kick') target.blocked = m.action === 'block'
         if (m.action !== 'unblock')
           for (const peer of connections)
@@ -361,20 +390,7 @@ export function accounts({ game, file, save, voices }) {
           refresh()
           return
         }
-        if (m.op === 'select') {
-          const k = a.chars.find((t) => db.players[t].id === m.id)
-          if (!k) return fail('Keine Berechtigung für diese Figur.')
-          session = game.login(k, send)
-          if (!session) return fail('Diese Figur ist bereits online.')
-          c.adminView = false
-          if (voices) {
-            session.voice = voices(session.p, transmit)
-            send({ narration: true })
-          }
-          game.sendSnapshot(session)
-          refresh()
-          return
-        }
+        if (m.op === 'select') return select(m.id, m.proof)
       } catch (e) {
         console.error('Kontovorgang fehlgeschlagen:', e.name)
         fail('Vorgang fehlgeschlagen.')

@@ -9,7 +9,8 @@
   "background_color": "#101b20",
   "theme_color": "#101b20",
   "icons": [
-    { "src": "art/wappen-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "art/wappen-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "art/eisenwacht-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "art/eisenwacht-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "art/eisenwacht-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

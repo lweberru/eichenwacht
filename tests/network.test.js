@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 import nacl from '../server/vendor/nacl.cjs'
+import { transfers } from '../server/updates.js'
 import { Game } from '../server/game.js'
 test(
   'Accounts, protected profiles, legacy import, admin privileges, multiplayer and restart',
@@ -90,11 +91,21 @@ test(
         )
       }
       await once(ws, 'open')
-      await ws.wait((m) => m.challenge)
+      ws.build = (await ws.wait((m) => m.challenge)).build
       return ws
     }
     await start()
-    assert.equal((await fetch(url)).status, 200)
+    const home = await fetch(url)
+    assert.equal(home.status, 200)
+    assert.equal(home.headers.get('cache-control'), 'no-store')
+    const html = await home.text()
+    const info = await fetch(url + '/version.json')
+    assert.equal(info.headers.get('cache-control'), 'no-store')
+    const { build, version } = await info.json()
+    assert.equal(version, JSON.parse(readFileSync('package.json')).version)
+    assert.match(build, /^[a-f0-9]{64}$/)
+    assert.ok(html.includes('name="eichenwacht-build" content="' + build + '"'))
+    assert.equal(await (await fetch(url + '/index.html?ew-update=' + build)).text(), html)
     const instruments = await fetch(url + '/orchestra.mp3?v=1')
     assert.equal(instruments.headers.get('content-type'), 'audio/mpeg')
     const bank = await instruments.arrayBuffer()
@@ -105,7 +116,13 @@ test(
     const app = await manifest.json()
     assert.equal(app.display, 'standalone')
     assert.equal(new URL(app.start_url, manifest.url).href, url + '/')
-    for (const icon of [...app.icons, { src: 'art/wappen-180.png', sizes: '180x180' }]) {
+    assert.ok(app.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512'))
+    const browserIcons = [32, 48, 180].map((n) => ({
+      src: 'art/eisenwacht-' + n + '.png',
+      sizes: n + 'x' + n,
+    }))
+    for (const icon of browserIcons) assert.ok(html.includes('href="' + icon.src + '"'))
+    for (const icon of [...app.icons, ...browserIcons]) {
       const png = await fetch(url + '/' + icon.src)
       assert.equal(png.headers.get('content-type'), 'image/png')
       const data = new DataView(await png.arrayBuffer())
@@ -123,9 +140,11 @@ test(
       password = 'Testkonto #' + randomBytes(16).toString('hex')
     const a = await client(),
       b = await client()
+    assert.equal(a.build, build)
     const deny = (m) => m.accountError,
       roster = (m) => m.roster,
       state = (m) => m.state
+    await a.secret({ op: 'resume', token: randomBytes(32).toString('base64') }, deny)
     await a.request({ op: 'select', id: old.id }, deny)
     const first = await a.secret({ op: 'register', name, password, legacy: [legacy] })
     assert.equal(first.admin, false)
@@ -241,6 +260,7 @@ test(
     assert.ok(!readFileSync(file, 'utf8').includes(legacy))
     await start()
     const c = await client()
+    assert.equal(c.build, build)
     await c.secret({ op: 'login', name, password: password + 'x' }, deny)
     const saved = await c.secret({ op: 'login', name, password })
     assert.equal(saved.chars.length, 2)
@@ -302,5 +322,59 @@ test(
       Object.values(JSON.parse(readFileSync(file)).players).find((q) => q.id === old.id).exposed,
       undefined,
     )
+    // Simulate deployment after a graceful stop, leaving the test checkout intact.
+    const raw = randomBytes(32)
+    const token = raw.toString('base64')
+    const proof = Buffer.from(nacl.hash(raw)).toString('base64')
+    await e.request({ op: 'select', id: old.id, proof }, state)
+    child.kill('SIGTERM')
+    await once(child, 'exit')
+    const transfer = JSON.parse(readFileSync(file + '.handoff'))
+    assert.equal(transfer.build, build)
+    assert.equal(transfer.entries.length, 1)
+    assert.equal(transfer.entries[0][0], proof)
+    assert.ok(!readFileSync(file, 'utf8').includes(proof))
+    writeFileSync(file + '.handoff', JSON.stringify({ ...transfer, build: 'previous' }))
+    await start()
+    const f = await client()
+    const resumed = await f.secret({ op: 'resume', token }, state)
+    assert.equal(resumed.me.id, old.id)
+    await f.request({ op: 'logout' }, (m) => m.logout)
+    await f.secret({ op: 'resume', token }, deny)
   },
 )
+
+test('A release handoff is one-use and carries only active characters with a matching secret', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'eichenwacht-update-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'world.json')
+  const raw = randomBytes(32)
+  const proof = Buffer.from(nacl.hash(raw)).toString('base64')
+  const token = raw.toString('base64')
+  const prepare = (away = false) => {
+    transfers(file, 'old').prepare([
+      { p: { id: 'hero' }, away, transfer: { account: 'owner', proof } },
+      { p: { id: 'offline' } },
+    ])
+  }
+  prepare(true)
+  assert.ok(!existsSync(file + '.handoff'))
+  prepare()
+  assert.equal(readFileSync(file + '.handoff', 'utf8').includes(token), false)
+  const handoff = transfers(file, 'new')
+  assert.ok(!existsSync(file + '.handoff'))
+  assert.equal(handoff.take(proof), undefined)
+  assert.equal(handoff.take(randomBytes(32).toString('base64')), undefined)
+  assert.deepEqual(handoff.take(token), { account: 'owner', character: 'hero' })
+  assert.equal(handoff.take(token), undefined)
+  prepare()
+  const blocked = transfers(file, 'new')
+  blocked.revoke('owner')
+  assert.equal(blocked.take(token), undefined)
+  prepare()
+  assert.equal(transfers(file, 'old').take(token), undefined)
+  prepare()
+  const data = JSON.parse(readFileSync(file + '.handoff'))
+  writeFileSync(file + '.handoff', JSON.stringify({ ...data, until: Date.now() - 1 }))
+  assert.equal(transfers(file, 'new').take(token), undefined)
+})

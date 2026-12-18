@@ -2,6 +2,10 @@
 
 Diese Übersicht entsteht direkt aus den Spieldaten. Die [Anleitung](README.md) beschreibt den Einstieg. Den Stand der Entwicklung findest du in der [Featureliste](FEATURES.md).
 
+## Spielstart und Updates
+
+Am Wappen mit der goldenen Eiche erkennst du Eichenwacht im Browser und auf dem Home-Bildschirm. Ab Version 0.26.0 lädt das Spiel bei einem Versionswechsel die Seite selbst neu. Nach einem geplanten Update kann der aktive Tab die gleiche Figur innerhalb von 90 Sekunden einmalig wieder anmelden. Andernfalls erscheint die Anmeldung.
+
 ## Grundwerte und Fortschritt
 
 Unter **K** siehst du alle 46 Fertigkeiten mit ihrem Trainingsfortschritt. Die Anzeige zeigt Zehntel und die genaue Zahl der Übungen für den nächsten Rang. Für Boni und Freischaltungen zählen volle Ränge. Eine ungenutzte Fertigkeit verliert nach je acht wachen Spielstunden einen Rang. Übung setzt den Zähler zurück. Grundwerte beginnen bei 25 und steigen ebenfalls immer langsamer bis 100. Ein Nahkampftreffer kann gleichzeitig die Waffe, Taktik und Anatomie trainieren. Dabei wird jeder betroffene Grundwert einmal geübt. Auch auf Rang 100 zählt weiteres Üben für den Grundwert.
@@ -141,6 +145,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Musizieren | Geschick | Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her. | Musik spielen |
 | Besänftigen | Intelligenz | Tiere mit Musik beruhigen. Wirkung hält länger. | Besänftigen |
 | Dissonanz | Intelligenz | Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden. | Missklang |
+
+Auf dem Bildschirm liegt der große Standardangriff unten rechts. Im Viertelkreis um diese Taste findest du links den Sprung und im Uhrzeigersinn die drei Spezialangriffe. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.
 
 Mit **Sprung** links neben dem Angriff oder **# / Bild ↑** springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 

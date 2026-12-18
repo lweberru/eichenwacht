@@ -87,7 +87,7 @@ export function horse(type, root, { part, box, beam, lump, cyl }, saddled) {
     for (const { upper, lower, s, end } of legs) {
       const beat = phase + (s * end < 0 ? PI : 0) + (end < 0 ? 0.29 : 0)
       upper.rotation.x = effort * (0.6 * cos(beat) - 0.147)
-      lower.rotation.x = effort * Math.max(0, sin(beat)) * 0.83
+      lower.rotation.x = effort * Math.max(0, sin(beat)) ** 2 * 0.83
     }
     return body.position.y
   }

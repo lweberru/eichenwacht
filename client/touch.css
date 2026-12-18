@@ -314,7 +314,19 @@ html {
   }
 }
 
-@media (max-width: 380px) and (orientation: portrait) {
+@media (max-width: 430px) and (orientation: portrait) {
+  .touch #stick {
+    left: 8px;
+  }
+  .touch #touch-tools {
+    left: calc(50% - 9px);
+  }
+  .touch #hud #strikepad:not([hidden]) {
+    transform: scale(0.84);
+    right: 6px;
+  }
+}
+@media (max-width: 386px) and (orientation: portrait) {
   .touch #hud #strikepad:not([hidden]) {
     transform: scale(0.75);
     right: 6px;
@@ -325,6 +337,11 @@ html {
   }
   .touch #chat.folded {
     width: 190px;
+  }
+}
+@media (max-width: 350px) and (orientation: portrait) {
+  .touch #hud #strikepad:not([hidden]) {
+    transform: scale(0.67);
   }
 }
 

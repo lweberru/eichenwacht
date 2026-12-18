@@ -2,6 +2,7 @@ import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
 import { createVoices } from './voices.js'
+import { releaseInfo, transfers } from './updates.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -17,6 +18,11 @@ const port = Number(process.env.PORT || 8080),
 const root = fileURLToPath(new URL('../client/', import.meta.url))
 const file = process.env.SAVE_FILE || fileURLToPath(new URL('../data/world.json', import.meta.url))
 fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
+const release = releaseInfo(path.dirname(path.resolve(root)))
+const handoff = transfers(file, release.build)
+const index = Buffer.from(
+  fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build),
+)
 const game = new Game(
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
   {
@@ -47,6 +53,10 @@ const app = secure
   : http.createServer()
 app.on('request', (req, res) => {
   let name = req.url.split('?')[0]
+  if (name === '/version.json') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    return res.end(JSON.stringify(release))
+  }
   if (name === '/') name = '/index.html'
   const target = path.resolve(root, '.' + name),
     type = mime[path.extname(target)]
@@ -55,20 +65,22 @@ app.on('request', (req, res) => {
     res.end()
     return
   }
+  const entry = target === path.join(root, 'index.html')
   res.writeHead(200, {
-    'Content-Length': fs.statSync(target).size,
+    'Content-Length': entry ? index.length : fs.statSync(target).size,
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'DENY',
     'Content-Type': type,
-    'Cache-Control': 'no-cache',
+    'Cache-Control': entry ? 'no-store' : 'no-cache',
     'X-Content-Type-Options': 'nosniff',
   })
+  if (entry) return res.end(index)
   fs.createReadStream(target).pipe(res)
 })
 const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
-const attach = accounts({ file, game, save, voices })
+const attach = accounts({ file, game, save, voices, release, handoff })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
@@ -136,6 +148,7 @@ setInterval(() => {
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
     save()
+    handoff.prepare(game.online)
     process.exit(0)
   })
 

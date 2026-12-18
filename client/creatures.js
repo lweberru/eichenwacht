@@ -113,7 +113,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       legs.forEach((g, i) => (g.rotation.x = k * (i % 2 ? 0.547 : -0.547)))
       claws.forEach((g, i) => (g.rotation.y = sides[i] * (sin(3 * t) * 0.15 - hit * 0.77)))
       body.rotation.x = hit * 0.276
-      body.position.y = 0.445 + 0.049 * Math.abs(k)
+      body.position.y = 0.445 + 0.049 * k * k
     }
   } else if (type === 'treant' || type === 'troll') {
     const tree = type === 'treant',
@@ -173,7 +173,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       )
     }
     root.animate = (t, k, hit) => {
-      body.position.y = 1.214 + sin(t * 2) * 0.036 + Math.abs(k) * 0.085
+      body.position.y = 1.214 + sin(t * 2) * 0.036 + k * k * 0.085
       body.rotation.x = 0.1 + hit * 0.376
       for (let i = 0; i < 2; i++) {
         arms[i].rotation.x = -sides[i] * k * 0.453 - hit * 1.35
@@ -199,7 +199,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
     })
     root.animate = (t, k, hit) => {
       lid.rotation.x = -0.48 - 0.184 * sin(4 * t) + 0.34 * hit
-      base.position.y = 0.494 + 0.214 * Math.abs(k)
+      base.position.y = 0.494 + 0.214 * k * k
       base.rotation.z = k * 0.117
     }
   } else if (type === 'cobra') {
@@ -355,7 +355,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       }
     })
     root.animate = (t, k, hit) => {
-      const bounce = 0.063 * sin(t * 4) + 0.217 * Math.abs(k)
+      const bounce = 0.063 * sin(t * 4) + 0.217 * k * k
       body.position.y = 0.435 + bounce + hit * 0.112
       body.scale.y = 1 + bounce
       body.scale.x = 1 - bounce * 0.53

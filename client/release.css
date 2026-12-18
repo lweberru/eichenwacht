@@ -2,15 +2,19 @@
   position: absolute;
   right: max(22px, env(safe-area-inset-right));
   bottom: max(27px, env(safe-area-inset-bottom));
-  width: 200px;
-  height: 200px;
+  --primary-size: 112px;
+  --secondary-size: 62px;
+  --center: calc(4px + var(--primary-size) / 2);
+  --radius: 138px;
+  width: calc(var(--center) + var(--radius) + var(--secondary-size) / 2);
+  aspect-ratio: 1;
 }
 #strikepad button {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: var(--secondary-size);
+  height: var(--secondary-size);
   border-radius: 50%;
   background: radial-gradient(ellipse at 38% 25%, #416673, #152630 65%);
   color: #fff3c8;
@@ -25,8 +29,8 @@
 #strikepad button:first-child {
   bottom: 4px;
   right: 4px;
-  width: 87px;
-  height: 87px;
+  width: var(--primary-size);
+  height: var(--primary-size);
   background: radial-gradient(ellipse at 42% 23%, #b14e38, #531c16 69%);
   border-color: #ffdaa1;
 }
@@ -45,23 +49,28 @@
   background: conic-gradient(#ffe49b var(--ready), transparent 0);
   mask: radial-gradient(circle, transparent 62%, black 64%);
 }
+/* Measure from the centre of the primary button towards the left, then up. */
+#strikepad button:not(:first-child) {
+  --offset: calc(var(--center) - var(--secondary-size) / 2);
+  right: calc(var(--offset) + var(--radius) * cos(var(--angle)));
+  bottom: calc(var(--offset) + var(--radius) * sin(var(--angle)));
+}
 #strikepad button[data-op='leap'] {
-  right: 105px;
-  bottom: 12px;
+  --angle: 0deg;
   background: radial-gradient(ellipse at 42% 23%, #578da2, #14314a 70%);
   border-color: #c1e9fa;
 }
-#strikepad button:nth-child(2) {
-  right: 142px;
-  bottom: 94px;
+#strikepad button[data-item='0'] {
+  --angle: 30deg;
 }
-#strikepad button:nth-child(3) {
-  right: 79px;
-  bottom: 139px;
+#strikepad button[data-item='1'] {
+  --angle: 60deg;
 }
-#strikepad button:nth-child(4) {
-  right: 6px;
-  bottom: 118px;
+#strikepad button[data-item='2'] {
+  --angle: 90deg;
+}
+#strikepad button:not(:first-child) svg {
+  transform: translateY(-10%);
 }
 #strikepad svg {
   width: 53%;
@@ -75,8 +84,8 @@
 }
 #strikepad button span {
   position: absolute;
-  top: 98%;
-  font: bold 12px Inter;
+  bottom: -6px;
+  font: bold 11px Inter;
   padding: 2px 5px;
   background: #121b22dc;
   border-radius: 6px;
@@ -118,7 +127,7 @@
 }
 #hud #menu,
 .touch #hud #menu {
-  bottom: 257px;
+  bottom: 273px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -264,7 +273,7 @@
   #hud #menu,
   .touch #hud #menu {
     grid-template-columns: repeat(3, 1fr);
-    bottom: 203px;
+    bottom: 232px;
     right: 12px;
     gap: 6px;
   }
@@ -286,7 +295,7 @@
   }
   #hud #menu,
   .touch #hud #menu {
-    bottom: 335px;
+    bottom: 345px;
     right: 12px;
   }
   #interior {

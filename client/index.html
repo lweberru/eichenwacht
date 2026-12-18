@@ -3,13 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="manifest" href="game.webmanifest" />
+    <link rel="manifest" href="game.webmanifest?v=2" />
     <meta name="theme-color" content="#101b20" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Eichenwacht" />
-    <link rel="apple-touch-icon" href="art/wappen-180.png" />
-    <link rel="icon" href="art/wappen-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="art/eisenwacht-180.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="art/eisenwacht-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="art/eisenwacht-48.png" />
+    <meta name="eichenwacht-build" content="__BUILD__" />
     <title>Eichenwacht · Online-Rollenspiel</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="gate.css" />
@@ -137,7 +139,7 @@
     <dialog id="fallen" tabindex="-1" aria-label="Wiederkehr"></dialog>
     <div id="load">
       <div>
-        <div class="mark">✦</div>
+        <img class="mark" src="art/eisenwacht-192.png" width="72" height="72" alt="" />
         <h1>Eichenwacht</h1>
         <p>Die Welt erwacht …</p>
       </div>

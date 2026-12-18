@@ -268,15 +268,16 @@ export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
       paws.push({ s, e, upper, shin })
     }
   root.scale.setScalar(fox ? 0.76 : deer ? 1.16 : bear ? 1.43 : boar ? 1.07 : hare ? 0.416 : 1.04)
-  root.animate = (t, k, hit, water, stroke, effort, phase = t * 6) => {
+  root.animate = (t, k, hit, water, stroke, effort = Math.abs(k), phase = t * 6) => {
     head.rotation.x = (deer ? 0.216 : 0.06) * sin(t * 1.83) + hit * 0.4
     head.rotation.y = 0.148 * sin(1.43 * t)
-    torso.position.y = h + 0.011 * sin(3 * t) + Math.abs(k) * (hare ? 0.271 : 0.053)
+    torso.position.y = h + 0.011 * sin(3 * t) + k * k * (hare ? 0.271 : 0.053)
     torso.rotation.x = hit * 0.238
     tail.rotation.y = 0.28 * sin(t * 3.1)
     for (const { s, e, upper, shin } of paws) {
-      upper.rotation.x = k * 0.53 * e * s
-      shin.rotation.x = Math.max(0, cos(phase) * s * e) * Math.abs(k) * e * 0.79
+      const lift = Math.max(0, -cos(phase) * s * e) ** 2 * effort
+      upper.rotation.x = k * 0.53 * e * s - lift * e * 0.31
+      shin.rotation.x = lift * e * 0.79
     }
   }
   return root

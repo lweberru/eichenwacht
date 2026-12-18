@@ -58,3 +58,11 @@ ROW FOUR: three green glowing silhouettes with healing halo | golden starlight b
 ROW FIVE: white snowflake in a swirling blizzard | one huge golden shooting star falling from midnight sky | bright blue targeting circle on stony ground | clenched leather armored fist | a blacksmith hammer striking a hot iron anvil.
 Precisely 5 by 5. No gridlines, no frames.
 ```
+
+## App-Wappen
+
+Das Motiv der goldenen Eiche auf einem Schild entstand mit dem integrierten OpenAI-Bildgenerator Imagegen. Der Browser verwendet [32](eisenwacht-32.png) und [48](eisenwacht-48.png) Pixel, der Apple-Home-Bildschirm [180](eisenwacht-180.png) Pixel. Für die Web-App gibt es [192](eisenwacht-192.png) und [512](eisenwacht-512.png) Pixel sowie [eine Variante mit Sicherheitsrand](eisenwacht-maskable.png) für abgerundete und runde Symbole.
+
+### Prompt für das Wappen
+
+Use case: logo-brand. Design a gorgeous original SQUARE app icon for a serious atmospheric medieval fantasy RPG. One striking, bold, memorable heraldic oak tree forged from warm polished antique GOLD on a deep petrol-teal enamel, darkened forged iron heater shield with a single beveled silver steel outline and a fine gold edge. Powerful branching twisting single trunk, broad three-lobed crown of large sculptural solid gold oak leaves, three spreading strong roots, stark dark negative spaces between them. The silhouette of the whole golden tree is very legible and iconic at extremely small size, simple and easily recognized. Place one modest bright faceted cyan diamond jewel at the center of the roots near the base. Square, precisely centered, symmetrical composition, perfectly front-on. The single shield is large, occupies about 82% of image height, strong top shoulders and pointed bottom, with the entire meaningful tree within the middle 70% of the square. No lettering, numbers, glyphs, ribbons, title, weapons, crowns, scenery or additional motifs. Rich cinematic rim light and selective sparkle, realistic high-relief craftsmanship and detailed brushed metal material. Full bleed dark midnight deep-teal textured background to all four edges with subtle radial illumination behind the shield. No square frame, no rounded app corners, no mockup, no transparency, no tiny filigree. One premium finished icon.

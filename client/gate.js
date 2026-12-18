@@ -1,3 +1,4 @@
+import { watchRelease } from './updates.js'
 import { atelier, readLook, preview, portrait } from './wardrobe.js'
 import { events } from './events.js'
 import { editor } from './editor.js'
@@ -6,12 +7,13 @@ const root = document.querySelector('#load')
 const q = (s) => root.querySelector(s)
 const enc = (data) => btoa(String.fromCharCode(...data))
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
-const crest = `<svg viewBox="0 0 90 84" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"><path d="M45 3 49 12 45 18 41 12Z" fill="currentColor"/><path id="branch" d="M45 21 C40 12 22 17 24 28 C14 24 7 39 15 43 C6 53 24 61 30 54 C34 58 38 56 40 56 M44 26 42 57 Q41 73 25 74 L40 71 45 81 M43 43 31 33 32 25 M31 33 25 34 M42 52 33 45 21 45 M33 45 34 40 M20 62 12 60 17 67 25 68Z"/><use href="#branch" transform="translate(90,0) scale(-1,1)"/></svg>`
+const crest = '<img src="art/eisenwacht-192.png" alt="">'
 const button = (text, action, id = '') =>
   '<button type="button" data-do="' + action + '" data-id="' + esc(id) + '">' + text + '</button>'
 const input = (id, title, attrs = '') =>
   '<label>' + title + '<input id="' + id + '" name="' + id + '" required ' + attrs + '></label>'
 export function gate(transmit, leave, audio) {
+  const updates = watchRelease()
   function soundButton() {
     const b = q('[data-do="playSound"]')
     if (!b) return
@@ -206,7 +208,8 @@ export function gate(transmit, leave, audio) {
     if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
-    if (['logout', 'import', 'select'].includes(op)) return transmit({ op, id })
+    if (op === 'select') return transmit({ op, id, proof: updates.proof() })
+    if (['logout', 'import'].includes(op)) return transmit({ op, id })
     if (
       ['kick', 'block'].includes(op) &&
       !confirm('Dieses Konto wirklich ' + (op === 'kick' ? 'trennen' : 'sperren') + '?')
@@ -224,13 +227,17 @@ export function gate(transmit, leave, audio) {
       layout('<p>Verbindung unterbrochen. Neuer Versuch …</p>')
     },
     handle(m) {
+      updates.observe(m)
       if (m.challenge) {
+        if (updates.changed(m.build)) return true
         key = Uint8Array.from(atob(m.challenge), (c) => c.charCodeAt(0))
         online = m.total
         registration = m.registration
         if (!connected) {
           connected = true
+          const token = updates.take()
           auth()
+          if (token) secret({ op: 'resume', token, proof: updates.proof() })
         }
         return true
       }
