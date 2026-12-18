@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.25.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.25.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -42,6 +42,7 @@
 | Verteidigung | Sonnenhof reparieren, Waldbrände löschen, Sieg und Niederlage. Unterstützer erhalten den Abschlussbonus auch für wirksame Heilung in der Nähe beteiligter Kämpfer, Reparatur und Löschen. | M, E, B |
 | Gegnerverhalten | Lokaler Alarm, Zielwahl, Ausweichen und Abstand im Fernkampf. Die KI kann für jede Welle am Hof und im Hain Sturmangriff, Zange oder Jagd wählen. Der Server übernimmt bei Ausfällen. | [Weltereignisse](README.md#weltereignisse) |
 | Freie Angriffe | Standardangriffe, 24 Manöver und offensive Sprüche auch ohne Gegner mit Verbrauch und Abklingzeit. Trefferchance durch Geschick und Rang, bis zu fünf Prozentpunkte zusätzlich durch Höhenvorsprung. Bei Fehlschlag keine Schadens- oder Kontrolleffekte. | I, B, Angriffsfeld |
+| Fernkampf | Grundangriffe mit Zauberstab bis 20 m, Bogen bis 22 m, Armbrust bis 24 m. Sternlanze bis 26 m, Durchschuss bis 28 m und Adlerauge bis 33 m. Die Zieltaste berücksichtigt Spezialangriffe. 14 offensive Sprüche erreichen 16–21 m. Getroffene Monster können auf Distanz reagieren. | Ziel, I, B, Schnelltasten |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
@@ -115,7 +116,7 @@
 | Weltereignisse | Eine reguläre Begegnung gleichzeitig, dazu seltene Champions und ein Weltboss. Feste Gruppengrößen je Welle. Die KI bestimmt höchstens die Taktik der Gruppe. Es gibt keine freie Planung einzelner Monster oder dauerhafte Schäden an der Scheune. |
 | Eigenheime | Feste Stellplätze für Möbel. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
 | Material und Gepäck | Identische Waffen gleicher Güte teilen die Schärfe je Figur. Beim Sammeln zählt nur der Abschluss, Teilarbeit läuft nach 20 Sekunden ab und wird beim Ausloggen verworfen. Bergung ist auf Teams beschränkt. Außerhalb des Teams können Spielerbeutel wie bisher geplündert werden. |
-| Balance | Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
+| Balance | Reichweite erfordert freie Sicht. Dunkelheit und Dungeons begrenzen sichtbare Ziele. Beim Weltboss müssen Angreifer und ein aktives Teammitglied innerhalb von 18 m sein. Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
 | Gegner | Kreaturen suchen Ziele in Sichtweite. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Fischfang und Kräuter | Ein erfolgreich eingezogener Fang besteht überall aus Forellen und Flusstau. Ein Fehlgriff bei Pflanzen gibt keinen verwertbaren Gegenstand. Begonnene Sammelversuche enden beim Abmelden. |
@@ -178,6 +179,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.25.1** hat 257 automatisierte Spieltests bestanden. Für Grundangriffe und alle Manöver mit Zauberstab, Bogen und Armbrust sowie alle 14 offensiven Sprüche wurden die genaue Reichweite und ein Zentimeter darüber geprüft. Weitere Tests prüfen Hügel, Team- und Ortsschutz, die Reaktion eines Wolfs auf einen Fernschuss und Unsichtbarkeit.
+- Mit simulierten Fingertipps in WebKit und Chromium wurden in einer lokalen Spielwelt die Zieltaste und Treffer auf 33 m (Adlerauge), 22 m (Bogen), 24 m (Armbrust), 20 m (Zauberstab), 26 m (Sternlanze) und 18 m (Feuerkugel) geprüft. Ein echter iPad-Test und die Langzeitbalance bleiben offen.
 - **0.25.0** hat 252 automatisierte Spieltests bestanden. Die neuen Prüfungen umfassen alle belegbaren Gegenstände, Rezepte und Zauber, gesperrte Belegungen, gemeinsame Abklingzeiten und die Zielwahl für alle 24 Fahrtrichtungen.
 - In einer lokalen Spielwelt mit simulierten Touch-Eingaben in Chromium und WebKit wurden Belegung, Rücksetzen, Zauber, Geländewahl, Ausrüstung, Verbrauch und Materialanzeige geprüft. Im Fahrplan wurden Ziele in Lichtfurt und Dornhafen per Karte und Liste gewechselt und eine Fahrt ab Lichtfurt gebucht. Für 24 Richtungen bei acht Breiten zwischen 320 und 1.180 Pixeln wurden alle Ortsbeschriftungen in beiden Browsern auf Überlappungen und abgeschnittene Namen geprüft. Der Test auf echter iPad-Hardware bleibt offen.
 - **0.24.1** hat 249 automatisierte Spieltests und vier Prüfungen am echten Piper-Modell bestanden. Getestet wurden unter anderem der Sprint über 14 Sekunden, die Lautausgabe für alle 31 Arten, der Beginn eines Spezialangriffs, die 19 benannten Stimmen und die Sprecherwechsel in beiden Zweigen der Auftragsreihen.
@@ -262,6 +265,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.25.1** vom 18. Dezember 2026 vergrößert die Reichweiten von Stab, Bogen, Armbrust und Angriffszaubern. Die Zielwahl schließt lange Spezialschüsse ein. Schaden, Wirkflächen, Kosten, Heilung und Abklingzeiten bleiben gleich.
 - **0.25.0** vom 18. Dezember 2026 ergänzt Linienkarten an Post und Hafen, erweitert die acht Schnelltasten und bebildert Zauber, Ausrüstung und Vorräte.
 - **0.24.1** vom 18. Dezember 2026 trennt die Hinweise oben im Spiel, unterscheidet Angriffsrufe und Trefferlaute, senkt die Sprintkosten und korrigiert die Stimmen bei Questwechseln und Abgaben.
 

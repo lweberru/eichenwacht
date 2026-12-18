@@ -28,6 +28,7 @@ import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
 import {
   groups,
+  weapons,
   attributes,
   agilitySkills,
   exercises,
@@ -163,6 +164,14 @@ table(
   ),
 )
 out.push(
+  'Grundreichweiten bei freier Sicht · Zauberstab ' +
+    weapons.magic.range +
+    ' m, Bogen ' +
+    weapons.archery.range +
+    ' m, Armbrust ' +
+    weapons.crossbow.range +
+    ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.',
+  '',
   'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
@@ -179,7 +188,7 @@ table(
       s.mana,
       recoverySeconds[id] + ' s',
       costs(s.cost),
-      s.desc,
+      (s.range ? 'Reichweite ' + s.range + ' m · ' : '') + s.desc,
     ]),
 )
 table(

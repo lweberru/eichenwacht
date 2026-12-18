@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { techniques, thresholdWear, contact } from '../client/combat.js'
+import { techniques, thresholdWear, contact, techniqueRange, weaponReach } from '../client/combat.js'
 import { armament, slots } from '../client/equipment.js'
 import { weapons, catalog } from '../client/progression.js'
-import { markets } from '../client/world.js'
+import { markets, spells, dist } from '../client/world.js'
 import { river, swimming } from '../client/land.js'
 import { shortcut } from '../client/shortcuts.js'
 
@@ -61,9 +61,9 @@ test('All eight basic attacks work without arrows or herbs. Only the matching ba
     assert.equal(p.mp, mode === 'magic' ? 95 : 100)
   }
 })
-test('Adlerauge reaches 24 metres. Outside its range or with an empty quiver no cost or timer is applied.', () => {
+test('Adlerauge reaches 33 metres. Outside its range or with an empty quiver no cost or timer is applied.', () => {
   const { p, spawn, hit, g, messages } = encounter('archery')
-  const m = spawn(0, 24.01)
+  const m = spawn(0, 33.01)
   p.bag.arrow = 1
   hit(m, 0)
   assert.equal(p.bag.arrow, 1)
@@ -84,7 +84,7 @@ test('Salve pays once and damages at most five targets in the forward fan, inclu
   const row = [-3, -2, -1, 0, 1, 2, 3].map((x) => spawn(x, 7))
   const behind = spawn(0, -2),
     wide = spawn(6, 5),
-    far = spawn(0, 15)
+    far = spawn(0, 23.01)
   p.bag.arrow = 2
   const d = armament(p).damage
   hit(row[3], 2)
@@ -254,4 +254,135 @@ test('Execution, life steal and armor break have different uses and cannot earn 
   const s = g.online.get(p.id)
   g.handle(s, { op: 'act', key: 1, id: m.id })
   assert.equal(before - m.hp, next + 6)
+})
+
+test('Staff, bow and crossbow use their full reach, including specials and their actual costs', () => {
+  for (const [mode, limits] of Object.entries({
+    magic: [20, 26, 21, 6.5],
+    archery: [22, 33, 24, 23],
+    crossbow: [24, 28, 26, 25],
+  })) {
+    assert.equal(weaponReach[mode], Math.max(...limits))
+    for (const [i, d] of limits.entries()) {
+      const special = i === 0 ? undefined : i - 1
+      const move = techniques[mode][special]
+      assert.equal(techniqueRange(mode, move), d)
+      const { p, spawn, hit } = encounter(mode)
+      p.bag.herb = p.bag.arrow = 3
+      const victim = spawn(0, d + 0.01)
+      const before = structuredClone([p.sp, p.mp, p.bag, p.cooldowns])
+      hit(victim, special)
+      assert.deepEqual([p.sp, p.mp, p.bag, p.cooldowns], before)
+      assert.equal(victim.hp, victim.max)
+      victim.z = p.z + d
+      hit(victim, special)
+      assert.ok(victim.hp < victim.max, mode + ' ' + d + ' m')
+      assert.equal(mode === 'magic' ? p.mp : p.sp, 100 - (move?.sp || 5))
+      assert.equal(p.bag.arrow, mode !== 'magic' && move ? 2 : 3)
+      assert.equal(p.bag.herb, mode === 'magic' && move ? 2 : 3)
+    }
+  }
+})
+
+test('All fourteen offensive spells reach a distant target or ground point, but reject one centimetre beyond', () => {
+  const ranges = {
+    fire: 18,
+    ice: 20,
+    bolt: 16,
+    burst: 17,
+    drain: 18,
+    chain: 20,
+    blizzard: 20,
+    meteor: 21,
+    firewall: 18,
+    frostfield: 19,
+    vortex: 18,
+    trap: 17,
+    hail: 20,
+    meteors: 21,
+  }
+  assert.deepEqual(
+    Object.keys(spells)
+      .filter((k) => spells[k].range)
+      .sort(),
+    Object.keys(ranges).sort(),
+  )
+  for (const [key, d] of Object.entries(ranges)) {
+    const { g, p, spawn, command } = encounter('magic')
+    const spell = spells[key]
+    assert.equal(spell.range, d)
+    const m = spawn(0, d + 0.01)
+    p.skills.magic = 100
+    p.book = [key]
+    Object.assign(p.bag, spell.cost)
+    const cast = () =>
+      command('cast', { spell: key, ...(spell.power ? { id: m.id } : { point: { x: m.x, z: m.z } }) })
+    const before = structuredClone([p.mp, p.bag, p.cooldowns])
+    cast()
+    assert.deepEqual([p.mp, p.bag, p.cooldowns], before, key)
+    assert.equal(g.fields.active.length, 0)
+    assert.equal(m.hp, m.max)
+    m.z = p.z + d
+    cast()
+    assert.equal(p.mp, 100 - spell.mana, key)
+    if (spell.power) assert.ok(m.hp < m.max, key)
+    else assert.equal(dist(p, g.fields.active[0].area), d, key)
+  }
+})
+
+test('A wolf can answer a distant hit without detecting passers-by or tracking invisible archers', () => {
+  const { g, p, spawn, hit } = encounter('archery')
+  g.create('guest', 'Nero')
+  const passer = g.login('guest', () => {}).p
+  Object.assign(passer, { x: p.x, z: p.z + 12 })
+  const m = spawn(0, 33, { type: 'wolf', level: 2, a: 0, base: { x: p.x, z: p.z + 33 } })
+  const step = () => g.tick(0.05, g.now + 50)
+  g.events.data.enabled = false
+  m.goal = { ...m.base }
+  m.roamUntil = g.now + 60000
+  step()
+  assert.ok(!m.target)
+  p.bag.arrow = 1
+  hit(m, 0)
+  step()
+  assert.equal(m.target, p.id)
+  assert.ok(dist(p, m) < 33)
+  p.invisibleUntil = g.now + 10000
+  step()
+  assert.ok(!m.target)
+})
+
+test('A ridge still blocks aimed fire at the longer distances', () => {
+  const { p, spawn, hit } = encounter('crossbow')
+  p.z = -60
+  const m = spawn(0, 19)
+  hit(m)
+  assert.equal(m.hp, m.max)
+  assert.equal(p.sp, 100)
+})
+
+test('Long shots still respect team and town protection and need an explicit PvP target', () => {
+  const { g, p, hit } = encounter('archery')
+  g.rules.pvp = true
+  g.create('guest', 'Nero')
+  const q = g.login('guest', () => {}).p
+  p.bag.arrow = 3
+  Object.assign(p, { x: 0, z: -25 })
+  Object.assign(q, { x: 0, z: 8 })
+  hit(q, 0)
+  assert.equal(q.hp, 100)
+  Object.assign(q, { x: 0, z: -58 })
+  p.team = q.team = 'together'
+  hit(q, 0)
+  assert.equal(q.hp, 100)
+  assert.equal(p.bag.arrow, 3)
+  delete p.team
+  delete q.team
+  Object.assign(p, { x: 0, z: -58 })
+  Object.assign(q, { x: 0, z: -25 })
+  hit(undefined, 0)
+  assert.equal(q.hp, 100)
+  hit(q, 0)
+  assert.ok(q.hp < 100)
+  assert.equal(p.bag.arrow, 1)
 })

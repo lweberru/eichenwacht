@@ -3,7 +3,7 @@ import { gear, required, usable, equipped, qualities } from './equipment.js'
 import { elixirs } from './arcana.js'
 import { fieldMagic } from './elements.js'
 import { weapons, rank, catalog } from './progression.js'
-import { costText, techniques, thresholds } from './combat.js'
+import { costText, techniques, thresholds, techniqueRange } from './combat.js'
 import { burning } from './exploration.js'
 
 export const defaults = ['act1', 'fire', 'heal', 'act4', 'act5', 'act6', 'act7', 'act8']
@@ -17,7 +17,7 @@ const weaponArt = (mode) => weapons[mode].item || modes[mode]
 const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
 for (const spell of spellOrder) {
   const s = spells[spell]
-  const hint = 'Magie ' + s.level + ' · ' + s.mana + ' Mana'
+  const hint = 'Magie ' + s.level + ' · ' + s.mana + ' Mana' + (s.range ? ' · ' + s.range + ' m' : '')
   add(spell, 'Zauber', s.name, spell, { spell, hint })
   if (Object.hasOwn(fieldMagic, spell))
     add('field.' + spell, 'Zauber', s.name + ' · Gelände', spell, { spell, field: true, hint })
@@ -46,7 +46,14 @@ for (const [mode, moves] of Object.entries(techniques)) {
     add('tech.' + mode + '.' + special, 'Kampf', t.name, weaponArt(mode), {
       mode,
       special,
-      hint: weapons[mode].name + ' ' + thresholds[special] + ' · ' + costText(mode, t),
+      hint:
+        weapons[mode].name +
+        ' ' +
+        thresholds[special] +
+        ' · ' +
+        techniqueRange(mode, t).toLocaleString('de-DE') +
+        ' m · ' +
+        costText(mode, t),
     })
 }
 for (const [k, v] of Object.entries(gear))

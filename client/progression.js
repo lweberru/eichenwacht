@@ -247,11 +247,11 @@ export function yieldAmount(item, level, roll) {
 export const styles = { melee: 'Nahkampf', ranged: 'Fernkampf', magic: 'Magie' }
 export const weapons = {
   axe: { group: 'melee', name: 'Streitaxt', d: 32, range: 2.9, delay: 930, item: 'axe' },
-  crossbow: { group: 'ranged', name: 'Armbrust', d: 31, range: 15, delay: 1090, item: 'crossbow' },
-  magic: { group: 'magic', name: 'Zauberstab', d: 18, range: 12, delay: 760 },
+  crossbow: { group: 'ranged', name: 'Armbrust', d: 31, range: 24, delay: 1090, item: 'crossbow' },
+  magic: { group: 'magic', name: 'Zauberstab', d: 18, range: 20, delay: 760 },
   blade: { group: 'melee', name: 'Klinge', d: 14, range: 2.8, delay: 640 },
   mace: { group: 'melee', name: 'Streitkolben', d: 31, range: 2.6, delay: 980, item: 'mace' },
   fencing: { group: 'melee', name: 'Rapier', d: 17, range: 3, delay: 455, item: 'rapier' },
-  archery: { group: 'ranged', name: 'Bogen', d: 22, range: 13, delay: 840, item: 'bow' },
+  archery: { group: 'ranged', name: 'Bogen', d: 22, range: 22, delay: 840, item: 'bow' },
   wrestle: { group: 'melee', name: 'Fäuste', d: 10, range: 2.1, delay: 480 },
 }

@@ -1,5 +1,5 @@
 import { slope, leap } from './relief.js'
-import { contact, techniqueRange, eliteScale, techniques } from './combat.js'
+import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
 import { chapters } from './crown.js'
@@ -507,7 +507,17 @@ function pick(x, y, touchLabel = false) {
     const byId = new Map(candidates.map((o) => [o.type === 'stall' ? o.id + 'shop' : o.id, o]))
     for (const [id, el] of [...labels].reverse()) {
       const o = byId.get(id)
-      if (!o || !(o.type === 'player' || o.type === 'guard' || verbs[o.type]) || dist(o, player) > 38)
+      if (
+        !o ||
+        !(
+          o.type === 'player' ||
+          o.type === 'guard' ||
+          species[o.type]?.dmg ||
+          o.hostile ||
+          verbs[o.type]
+        ) ||
+        dist(o, player) > 38
+      )
         continue
       const box = el.getBoundingClientRect()
       if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return o
@@ -553,6 +563,17 @@ function pick(x, y, touchLabel = false) {
   }
   return best
 }
+function targetText(o) {
+  const d = dist(player, o)
+  const { weapon } = state.me
+  const name = o.name || o.title || label[o.type] || 'Ziel'
+  const text = name + ' · ' + Math.ceil(d) + ' m'
+  if (d <= weapons[weapon].range) return text
+  const shot = techniques[weapon].find(
+    (t, i) => rank(state.me, weapon) >= thresholds[i] && d <= techniqueRange(weapon, t),
+  )
+  return text + ' · ' + (shot ? shot.name + ' in Reichweite' : 'Geh näher heran.')
+}
 const touch = touchControls(canvas, {
   tap: choose,
   zoom: view.zoom,
@@ -567,16 +588,17 @@ const touch = touchControls(canvas, {
     if (!o?.hp) return
     goal = null
     focus = o.id
-    notice((o.name || label[o.type]) + ' anvisiert')
+    notice(species[o.type]?.dmg || o.hostile ? targetText(o) : (o.name || label[o.type]) + ' anvisiert')
   },
   cycle: () => {
+    const reach = Math.max(22, weaponReach[state.me.weapon])
     const targets = state.entities
-      .filter((o) => (species[o.type]?.dmg || o.hostile) && !o.pet && dist(player, o) < 22)
+      .filter((o) => (species[o.type]?.dmg || o.hostile) && !o.pet && dist(player, o) <= reach)
       .sort((a, b) => dist(player, a) - dist(player, b))
     const o = targets[(targets.findIndex((o) => o.id === focus) + 1) % targets.length]
     focus = o?.id
     goal = null
-    notice(o ? label[o.type] + ' · ' + Math.round(dist(player, o)) + ' m' : 'Keine Gegner in der Nähe.')
+    notice(o ? targetText(o) : 'Keine Gegner in der Nähe.')
   },
   clear: () => {
     release()
@@ -624,7 +646,7 @@ function choose(e) {
   focus = o?.id
   if (e.shiftKey && o?.hp && o.type !== 'player') {
     goal = null
-    notice(label[o.type] + ' anvisiert')
+    notice(hostile ? targetText(o) : label[o.type] + ' anvisiert')
     return
   }
   if (o?.type === 'player') {
@@ -640,6 +662,7 @@ function choose(e) {
     return
   }
   if (action === 'select') {
+    if (hostile) return notice(targetText(o))
     const name = o.name || o.title || label[o.type] || 'Ziel'
     return notice(name + ' · ' + Math.round(distance) + ' m · Geh näher heran.')
   }
@@ -734,8 +757,7 @@ function walk(dt, now, arr) {
         return
       }
       if (
-        dist(p, o) <
-        (goal.shoot ? weapons[state.me.weapon].range - 0.25 : o.id ? (o.r || 0) + 1.93 : 0.19)
+        dist(p, o) <= (goal.shoot ? weapons[state.me.weapon].range : o.id ? (o.r || 0) + 1.93 : 0.19)
       ) {
         if (o.id && state.cool > 0) {
           steer(0, 0)
@@ -810,7 +832,8 @@ function overlays(arr, now) {
   }
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
-    if (!o.id || dist(o, player) > 27) continue
+    const limit = o.hp && !o.pet ? Math.max(27, weaponReach[state.me.weapon]) : 27
+    if (!o.id || dist(o, player) > limit) continue
     if (o.type === 'player')
       tag(
         o.id,

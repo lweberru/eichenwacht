@@ -115,7 +115,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
-**Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Geh mit dem Steuerknüppel näher heran und tippe erneut. Wenn du im Zauberbuch **Gelände** gewählt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
+**Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Über **Ziel** kannst du auch Gegner in Reichweite deiner Spezialangriffe auswählen. Reicht der normale Angriff zu kurz, nennt dir die Anzeige ein passendes Manöver, sofern du den nötigen Rang hast. Du kannst auch mit dem Steuerknüppel näher herangehen. Wenn du im Zauberbuch **Gelände** gewählt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
@@ -350,6 +350,18 @@ Unter **I** wählst du Nahkampf, Fernkampf oder Magie. Die drei kleinen Felder r
 | Fernkampf | 5 Ausdauer und kein Pfeil | Ausdauer und genau ein Pfeil. Die Armbrust durchschlägt eine Reihe oder lässt einen Schuss am Ziel zersplittern. |
 | Magie | 5 Mana und keine Zutat | Mana und ein Sternkraut je Stabmanöver. Sternlanze trifft ein Ziel, Eisblüte bremst am Einschlag und gefriert Wasser, Supernova trifft rundum bis zu acht Monster in 6,5 m. |
 
+**Reichweite bei freier Sicht**
+
+| Waffe | Grundangriff | Erstes Manöver | Zweites Manöver | Drittes Manöver |
+| --- | --- | --- | --- | --- |
+| Zauberstab | 20 m | Sternlanze 26 m | Eisblüte 21 m | Supernova 6,5 m um dich herum |
+| Bogen | 22 m | Adlerauge 33 m | Fesselpfeil 24 m | Salve 23 m |
+| Armbrust | 24 m | Durchschuss 28 m | Widerhaken 26 m | Splitterhagel 25 m |
+
+Im **Zauberbuch** steht die Reichweite neben den Manakosten. Die 14 Angriffs- und Flächenzauber lassen sich je nach Spruch aus 16 bis 21 m Entfernung wirken. Bei einer Feuerwand kannst du beispielsweise die Mitte bis zu 18 m entfernt platzieren. Die Wand selbst ist 8 m lang und 2 m breit.
+
+Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände können den Schuss blockieren. Im Dunkeln hilft eine Fackel beim Anvisieren. Getroffene Monster können dich nach einem Fernschuss bis zu zehn Sekunden über ihre übliche Sichtweite hinaus verfolgen, solange sie dich sehen. Bei Weltereignissen können Gegner aus der Ferne zurückschlagen. Achte auf den Warnkreis.
+
 **Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Die Schmieden und der Reparaturdienst am Marktstand schärfen Waffen für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
 
 **Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Der Server entscheidet beim Auslösen über den Treffer. Klang, Leuchtspuren und Zahlen begleiten die Bewegung. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
@@ -489,8 +501,8 @@ Mit 25 Geschick und Rang 0 triffst du zu 80 %. Je fünf weitere Punkte Geschick 
 
 1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
 2. Öffne **I → Fernkampf → Bogen** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Der Standardschuss reicht 13 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
-4. **Adlerauge** trifft auf 24 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 14 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
+3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit **1** oder der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
+4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
 
 ## Flüsse und Seen durchschwimmen
 

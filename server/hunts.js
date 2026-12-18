@@ -68,7 +68,7 @@ export class Hunts {
     if (!allowed && notify)
       this.g.note(
         p,
-        'Der Weltboss ist geschützt. Ein zweites aktives Teammitglied muss bis auf 18 m heran.',
+        'Der Weltboss ist geschützt. Du und ein zweites aktives Teammitglied müsst bis auf 18 m heran.',
         'bad',
       )
     return !!allowed

@@ -79,7 +79,12 @@ test('Six field spells use individual cooldowns, reject invalid coordinates, wor
   for (const [key, def] of Object.entries(zonesOfMagic)) {
     const { g, p, a, cast, step } = realm()
     const stock = structuredClone(p.bag)
-    for (const point of [null, { x: Infinity, z: 1 }, { x: {}, z: 0 }, { x: 16, z: -28 }]) {
+    for (const point of [
+      null,
+      { x: Infinity, z: 1 },
+      { x: {}, z: 0 },
+      { x: p.x + spells[key].range + 0.01, z: p.z },
+    ]) {
       g.now += 1200
       cast(key, point)
       assert.equal(p.mp, 100)

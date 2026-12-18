@@ -476,13 +476,13 @@ test('Spawn edits apply immediately to live monsters and survive reloading the s
   assert.ok(!copy.mobs.some((o) => o.point === point.id))
 })
 
-test('The bow can be equipped during recovery, is visible remotely, and shoots at 13 metres', () => {
+test('The bow can be equipped during recovery, is visible remotely, and shoots at 22 metres', () => {
   const { g, a, b, op, act, messages } = setup()
   const p = a.p,
     mob = g.mobs.find((m) => m.type === 'wolf')
   Object.assign(p, { x: 0, z: -25 })
   Object.assign(b.p, { x: 1, z: -25 })
-  Object.assign(mob, { x: 13, z: -25, hp: 500, max: 500 })
+  Object.assign(mob, { x: 22, z: -25, hp: 500, max: 500 })
   op(a, { op: 'weapon', item: 'archery' })
   assert.equal(p.weapon, 'blade')
   Object.assign(p.bag, { wood: 5, ore: 1 })
@@ -502,8 +502,9 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
   g.handle(a, { op: 'weapon', item: 'archery' })
   g.handle(a, { op: 'act', key: 1, id: mob.id })
   assert.equal(p.bag.arrow, 10)
-  mob.x = 13.1
+  mob.x = 22.1
   act(a, 1, mob.id)
+  assert.equal(mob.hp, remaining)
   assert.equal(p.bag.arrow, 10)
   mob.x = 11
   delete p.bag.arrow

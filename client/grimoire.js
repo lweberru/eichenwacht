@@ -67,7 +67,9 @@ export function spellBook(state, button, touch = false) {
         v.name +
         '</strong> · ' +
         v.mana +
-        ' MP<small class="' +
+        ' MP' +
+        (v.range ? ' · ' + v.range + ' m' : '') +
+        '<small class="' +
         (trained ? 'sys' : 'gold') +
         '">Magie ' +
         v.level +

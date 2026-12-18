@@ -11,7 +11,7 @@ import { Housing } from './housing.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors } from '../client/world.js'
 import { windUp } from './techniques.js'
-import { recoverySeconds, repairCost } from '../client/combat.js'
+import { recoverySeconds, repairCost, longestShot } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   freePoint,
@@ -358,6 +358,9 @@ export class Game {
     m.hp -= d + (m.weak > this.now ? m.extra : 0)
     m.peace = 0
     m.target = p.id
+    // A hit reveals only its attacker. Do not expand the ambient detection radius
+    // or pull event patrols away from their objective.
+    if (!m.eventId && m.hp > 0 && dist(p, m) >= 13) m.retaliation = { id: p.id, until: this.now + 10000 }
     rally(this, m, p)
     // Area spells and party attacks can hit one creature several times per tick.
     if (m.hp > 0 && !(m.gruntAt > this.now)) {
@@ -1324,6 +1327,7 @@ export class Game {
             ...m.base,
             hp: m.max,
             target: null,
+            retaliation: null,
             goal: null,
             weak: 0,
             peace: 0,
@@ -1346,11 +1350,13 @@ export class Game {
         continue
       }
       const kind = species[m.type]
+      const retaliating = (p) =>
+        m.retaliation?.until > now && m.retaliation.id === p.id && m.target === p.id
       const visible = players.filter(
         (p) =>
           !p.death &&
           !(p.hidden > now) &&
-          dist(p, m) < (m.eventId ? 28 : m.elite ? 19 : 13) &&
+          dist(p, m) < (retaliating(p) ? longestShot + 3 : m.eventId ? 28 : m.elite ? 19 : 13) &&
           sight(m, p),
       )
       if (!(m.callAt > now)) {
@@ -1366,7 +1372,8 @@ export class Game {
         !safe(q) &&
         (!(m.rangeId || m.elite) || road(q.x, q.z) > 0.4) &&
         (!(m.level > 1) ||
-          (Math.hypot(q.x, q.z) >= startingRadius && dist(q, m.base) <= (m.elite ? 42 : 21)))
+          (Math.hypot(q.x, q.z) >= startingRadius &&
+            dist(q, m.base) <= (m.elite || retaliating(q) ? 42 : 21)))
       const q = m.anger
         ? visible.find((q) => angry(m, q, now) && !safe(q) && dist(m, q) < 9 && dist(m, m.base) < 15)
         : chooseTarget(this, m, visible, valid)

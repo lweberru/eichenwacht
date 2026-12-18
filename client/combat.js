@@ -105,6 +105,15 @@ export const effectText = {
 }
 export const techniqueRange = (mode, t) =>
   t?.area?.shape === 'circle' && t.area.radius ? t.area.radius : weapons[mode].range + (t?.range || 0)
+// Selection must include long shots even when the basic attack falls short.
+export const weaponReach = Object.fromEntries(
+  Object.entries(techniques).map(([mode, moves]) => [
+    mode,
+    Math.max(weapons[mode].range, ...moves.map((t) => techniqueRange(mode, t))),
+  ]),
+)
+export const longestShot = Math.max(...Object.values(weaponReach))
+
 export function shapeText(t) {
   const a = t.area
   if (!a) return 'Einzelziel'

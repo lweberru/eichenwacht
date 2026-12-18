@@ -36,6 +36,7 @@ Object.assign(signs, {
   pierce: signs.reach,
   wave: signs.quake,
 })
+const standardInfo = (mode) => weapons[mode].range.toLocaleString('de-DE') + ' m · ' + costText(mode)
 export function attackDetails(p) {
   return (
     '<details><summary>Angriffe · ' +
@@ -51,7 +52,7 @@ export function attackDetails(p) {
     accuracy(p) +
     ' %. Geschick und Waffentalent erhöhen die Chance. Von oben erhältst du je halbem Meter Höhe einen weiteren Prozentpunkt bis maximal +5. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
     '<p>Flächenangriffe treffen weitere Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
-    costText(p.weapon) +
+    standardInfo(p.weapon) +
     '.</p></details>'
   )
 }
@@ -65,7 +66,7 @@ export function strikepad(root, state, icon) {
     root.dataset.mode = mode
     root.innerHTML =
       '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
-      costText(mode) +
+      standardInfo(mode) +
       '">' +
       icon(weaponArt[mode] || 'bad') +
       '</button>' +
@@ -183,7 +184,7 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
   b.dataset.symbol = symbol || ''
   b.dataset.label = text
   b.dataset.act = symbol ? '0' : '1'
-  b.title = symbol ? text : 'Standardangriff · Leertaste · ' + costText(mode)
+  b.title = symbol ? text : 'Standardangriff · Leertaste · ' + standardInfo(mode)
   b.setAttribute('aria-label', symbol ? text : 'Standardangriff')
   const art = symbol || weaponArt[mode] || 'bad'
   if (art !== b.dataset.art) {

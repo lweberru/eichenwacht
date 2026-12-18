@@ -1,3 +1,4 @@
+import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
 import { changeKarma } from './karma.js'
 import { orders, objective, assaultPack, attackObjective } from './assaults.js'
@@ -242,7 +243,7 @@ export class WorldEvents {
     // A group can counter distant shots without abandoning its mission. The warning
     // stays at the old impact point. Killing the source or dodging cancels the hit.
     const g = this.game
-    if (o.hp > 0 && dist(p, o) > 12 && dist(p, o) <= 30 && !safe(p) && !(e.volleyAt > g.now)) {
+    if (o.hp > 0 && dist(p, o) > 12 && dist(p, o) <= longestShot && !safe(p) && !(e.volleyAt > g.now)) {
       e.volleyAt = g.now + 5000
       g.hazards.zones.push({
         x: p.x,
