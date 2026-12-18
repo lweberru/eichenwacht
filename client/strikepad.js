@@ -45,7 +45,11 @@ export function attackDetails(p) {
     techniques[p.weapon]
       .map(
         (t, i) =>
-          '<p><kbd class="key-hint">' + specialKey(i) + '</kbd> ' + techniqueInfo(p.weapon, i) + '</p>',
+          '<p><kbd class="key-hint">' +
+          specialKey(i) +
+          '</kbd> ' +
+          techniqueInfo(p.weapon, i, p.freeCombat) +
+          '</p>',
       )
       .join('') +
     '<p>Trefferchance · ' +
@@ -62,8 +66,13 @@ export function strikepad(root, state, icon) {
     mode = p.weapon,
     level = rank(p, mode)
   root.classList.toggle('indoors', !!p.room)
-  if (root.dataset.mode !== mode || root.dataset.layout !== String(classic)) {
+  if (
+    root.dataset.mode !== mode ||
+    root.dataset.layout !== String(classic) ||
+    root.dataset.free !== String(!!p.freeCombat)
+  ) {
     root.dataset.layout = String(classic)
+    root.dataset.free = String(!!p.freeCombat)
     root.dataset.mode = mode
     root.innerHTML =
       '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
@@ -77,7 +86,7 @@ export function strikepad(root, state, icon) {
             '<button data-op="strike" data-item="' +
             i +
             '" title="' +
-            techniqueInfo(mode, i) +
+            techniqueInfo(mode, i, p.freeCombat) +
             '" aria-label="' +
             t.name +
             '"><svg viewBox="0 0 24 24"><path d="' +
@@ -112,14 +121,14 @@ export function strikepad(root, state, icon) {
     const t = techniques[mode][i]
     const need =
       mode === 'magic'
-        ? !p.bag.herb
+        ? !p.freeCombat && !p.bag.herb
           ? 'Kraut'
           : p.mp < t.sp
             ? 'Mana'
             : ''
-        : weapons[mode].group === 'ranged' && !p.bag.arrow
+        : !p.freeCombat && weapons[mode].group === 'ranged' && !p.bag.arrow
           ? 'Pfeil'
-          : wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
+          : !p.freeCombat && wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
             ? 'Schmied'
             : p.sp < t.sp
               ? 'Kraft'

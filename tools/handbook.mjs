@@ -183,7 +183,7 @@ out.push(
     weapons.crossbow.range +
     ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.',
   '',
-  'Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
+  'Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
   '',
   'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
@@ -402,7 +402,7 @@ table(
   Object.values(furniture).map((f) => [f.name, costs(f.cost)]),
 )
 out.push(
-  'Über H verwaltest du Berechtigungen und Einrichtung. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.',
+  'Über H verwaltest du Berechtigungen und Einrichtung. Unter „Möbel verschieben“ ziehst du einzelne Möbel mit Maus oder Finger an einen neuen Platz. „Drehen“ ändert die Ausrichtung um 90 Grad. Eine Erweiterung verbraucht nur die Differenz der Baukosten. Pro sieben Tagen ohne Besuch verfällt das Haus um eine Stufe. Die vierte sperrt den Zutritt. Die Reparatur einer Stufe am Haus kostet 32 Holz und 12 Eisenerz.',
   '',
 )
 table(
@@ -610,7 +610,7 @@ table(
   adminHelp.map(([cmd, what]) => ['`' + cmd + '`', what]),
 )
 out.push(
-  '**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Testprofile setzen nach dem Versuch nur Grundwerte, Fertigkeiten und Sprüche zurück. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)',
+  '**Nur für Admins.** Nutze **/admin** oder die Schaltfläche **Admin** im Chat. Im Chat kannst du bis zu 24 Befehle auf einmal einfügen, einen pro Zeile. Testprofile zeigen die Karte ohne Nebel und verzichten zunächst auf Materialkosten im Kampf. Nach dem Test gelten wieder die normale Erkundung und die bisherigen Grundwerte, Fertigkeiten und Sprüche. Inventar und Spielwelt bleiben verändert. [Hinweise zu Tests und Berechtigungen](README.md#figuren-bearbeiten-und-teleportieren)',
   '',
 )
 const file = new URL('../HANDBUCH.md', import.meta.url),

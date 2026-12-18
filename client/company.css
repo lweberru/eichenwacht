@@ -776,3 +776,28 @@ body:has(#panel:not([hidden])) .player-actions {
 #bail:disabled {
   opacity: 0.55;
 }
+
+#panel .mate-link {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  gap:9px;
+  padding:8px;
+  margin-bottom:5px;
+  width:100%;
+  border-color:#607d8b;
+  background:linear-gradient(110deg, #1a3444, #14242c);
+  white-space:normal;
+}
+.mate-link b {
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  color:#102335;
+  flex:none;
+}
+.mate-link span {flex:1}
+.mate-link small {display:block;color:#cadade;margin-top:3px}
+.mate-link strong {color:#b4e6f4}

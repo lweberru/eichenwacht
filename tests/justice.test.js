@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -210,6 +211,7 @@ test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws c
   assert.equal(g.enemy(a.p, watch.id, 3), watch)
   assert.ok(!g.enemy(b.p, watch.id, 3))
   g.handle(a, { op: 'act', key: 1, id: watch.id })
+  finishFlights(g)
   assert.ok(watch.hp < watch.max)
   g.hit(a.p, watch, 800)
   assert.ok(watch.hp <= 0)
@@ -320,7 +322,9 @@ test('Town protection works both ways for outlaws across all settlements, distri
   }
   g.now += 200
   act(a, { op: 'act', key: 1, id: b.p.id })
+  finishFlights(g)
   assert.ok(b.p.hp < 100)
   act(b, { op: 'cast', spell: 'fire', id: a.p.id })
+  finishFlights(g)
   assert.ok(a.p.hp < 100)
 })

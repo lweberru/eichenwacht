@@ -1,9 +1,22 @@
+import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
+import { hasCommand, linesOf, listError } from './commands.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, previewCrest, paintGuild } from './guilds.js'
 import { updateDepartures } from './routeMap.js'
-import { visitPanel, journeyLabel, follow, guideHall, paintRoute, discoveries, route } from './visits.js'
+import {
+  visitPanel,
+  journeyLabel,
+  follow,
+  guideHall,
+  guideHome,
+  guideMate,
+  paintRoute,
+  discoveries,
+  route,
+} from './visits.js'
+import { paintHome } from './homePin.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
@@ -317,12 +330,45 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   saddle.innerHTML = icon('ride') + '<span></span>'
   const guildTab = $('[data-channel=guild]')
   const drafts = { world: '', guild: '', sys: '' }
+  const input = $('#line'),
+    hint = $('#command-note')
+  function previewCommands() {
+    const lines = hasCommand(input.value) ? linesOf(input.value) : []
+    const error = lines.length
+      ? listError(lines)
+      : input.value.length > 160
+        ? 'Höchstens 160 Zeichen pro Nachricht.'
+        : ''
+    input.rows = Math.min(7, input.value.split('\n').length)
+    hint.hidden = !error && lines.length < 2
+    hint.classList.toggle('bad', !!error)
+    hint.textContent = error || lines.length + ' Befehle · Privat · ↵ Ausführen'
+    return error
+  }
+  input.oninput = previewCommands
+  input.onpaste = (e) => {
+    const pasted = e.clipboardData?.getData('text/plain')
+    if (!pasted) return
+    // The / shortcut already inserts the first slash.
+    if (input.value === '/' && pasted.trimStart().startsWith('/')) input.select()
+    if (!/[\r\n\u2028\u2029]/.test(pasted)) return
+    e.preventDefault()
+    const text = linesOf(pasted).join(hasCommand(pasted) || hasCommand(input.value) ? '\n' : ' ')
+    input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end')
+    previewCommands()
+    input.scrollTop = 0
+  }
+  input.onkeydown = (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return
+    e.preventDefault()
+    if (!e.repeat) $('#send').requestSubmit()
+  }
   function chooseChannel(next) {
-    const input = $('#line')
     if (next === 'guild' && guildTab.hidden) return
     drafts[channel] = input.value
     channel = next
     input.value = drafts[channel]
+    previewCommands()
     input.disabled = channel === 'sys'
     input.placeholder =
       channel === 'guild'
@@ -358,12 +404,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
     e.preventDefault()
-    const input = $('#line')
+    if (previewCommands()) return input.focus()
     if (input.value.trim()) {
-      if (channel === 'guild') send({ op: 'guildChat', guild: state?.me.guild, text: input.value })
-      else if (channel === 'world') send({ op: 'chat', text: input.value })
+      const text = hasCommand(input.value)
+        ? linesOf(input.value).join('\n')
+        : input.value.replace(/[\r\n]+/g, ' ')
+      const packet =
+        channel === 'guild' ? { op: 'guildChat', guild: state?.me.guild, text } : { op: 'chat', text }
+      if (new TextEncoder().encode(JSON.stringify(packet)).length > 8192)
+        return notice('Befehlsliste zu groß. Bitte in zwei Teilen senden.', 'bad')
+      if (channel !== 'sys') send(packet)
     }
     drafts[channel] = input.value = ''
+    previewCommands()
     input.blur()
   }
   $('#fold').onclick = () => {
@@ -563,6 +616,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       open('')
       return
     }
+    if (op === 'guideMate') return startMate(item)
+    if (op === 'guideHome') return startHome()
     if (op === 'endRoute') {
       if (route) follow()
       else hideStory = true
@@ -695,6 +750,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'wardrobe') preview(main, state.me.outfit)
     if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
   }
+  function startMate(id) {
+    if (!state.party?.members.some((q) => q.id === id && q.position)) return
+    guideMate(id)
+    open('')
+  }
+  function startHome() {
+    const home = state.homes.find((h) => h.owner === state.me.id)
+    if (!home) return
+    guideHome(state.me, home)
+    open('')
+  }
   function render() {
     if (!page || page === 'dialogue') return
     const p = state.me,
@@ -731,6 +797,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 ? [p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
                 : page === 'map'
                   ? [
+                      state.testing,
+                      home?.id,
+                      state.party?.members.map((q) => [q.id, q.name, !!q.position]),
                       town(p)?.name,
                       depthAt(p)?.name,
                       p.seals,
@@ -777,6 +846,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.bounty,
                       p.quick,
                       p.book,
+                      p.freeCombat,
                       page === 'magic' && atMaster(state),
                       Object.keys(elixirs).map((k) => p[k] > state.now),
                       p.weapon,
@@ -1060,6 +1130,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<div class="guide"><div><canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p></div><div>'
       const dungeon = depthAt(p)
+      if (home)
+        html +=
+          '<button class="home-link" data-op="guideHome">' +
+          icon('home') +
+          '<span><strong>Mein Haus · ' +
+          blueprints[home.size].name +
+          '</strong><small id="home-distance"></small></span><b>Heimweg ›</b></button>'
+      if (state.party) html += state.party.members.map(memberLink).join('')
       if (state.boss)
         html +=
           '<article class="chapter"><small>Weltboss</small><h3>' +
@@ -1098,7 +1176,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html +=
         '<div class="options"><strong id="survey"></strong>' +
         (!dungeon ? button('Umgebung vergrößern', 'magnify') : '') +
-        '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel aus dem Rucksack.</p>'
+        (state.testing
+          ? '</div><p>Die Karte ist im Test vollständig sichtbar. Dein persönlicher Erkundungsstand bleibt erhalten.</p>'
+          : '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel aus dem Rucksack.</p>')
       if (dungeon) html += dungeonGuide(p, dungeon)
       else
         html +=
@@ -1109,7 +1189,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 '<p><b>' +
                 d.name +
                 '</b> · ' +
-                (survey?.known(d.gate.x, d.gate.z) ? 'Entdeckt' : 'Wegbeschreibung') +
+                (state.testing
+                  ? 'Testansicht'
+                  : survey?.known(d.gate.x, d.gate.z)
+                    ? 'Entdeckt'
+                    : 'Wegbeschreibung') +
                 '<br>' +
                 d.hint +
                 '<br>X ' +
@@ -1159,6 +1243,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
         button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
         '</div>' +
+        (document.body.classList.contains('touch') && !p.trip
+          ? '<button data-stick-position>Steuerkreis verschieben</button> '
+          : '') +
         '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
         '<button data-gm-open>Figuren bearbeiten · /admin</button>' +
         reputation(p) +
@@ -1287,6 +1374,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (page === 'map') {
       const chart = $('#big')
+      chart.onclick = (e) => {
+        const r = chart.getBoundingClientRect()
+        const scale = r.width / chart.width
+        const nearby = [chart.homePin, ...(chart.partyPins || [])]
+          .filter(Boolean)
+          .map((pin) => ({
+            pin,
+            distance: Math.hypot(e.clientX - r.left - pin.x * scale, e.clientY - r.top - pin.y * scale),
+          }))
+          .sort((a, b) => a.distance - b.distance)[0]
+        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.id ? 25 : 37)))
+          nearby.pin.id ? startMate(nearby.pin.id) : startHome()
+      }
       chart.onpointermove = (e) => {
         const r = chart.getBoundingClientRect(),
           d = depthAt(state.me),
@@ -1335,13 +1435,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (page === 'guilds') send({ op: 'guild', action: 'list' })
     }
     if (route?.hall && !data.homes.some((h) => h.id === route.hall && h.stone)) follow()
+    if (route?.home && !data.homes.some((h) => h.id === route.home && h.owner === data.me.id)) follow()
     const previousVenue = state?.me.room?.venue
     state = data
     const p = state.me
     if (p.room?.venue && (p.room.venue !== previousVenue || page === 'home')) open('venue', p.room.venue)
     if (page === 'venue' && !p.room?.venue) open('')
     const banner = $('#journey-label')
-    const caption = journeyLabel(p, state.now)
+    const caption = journeyLabel(p, state.now, state.party)
     const guide = banner.querySelector('.crown-guide'),
       span = banner.querySelector('span')
     const story = !caption && !hideStory && !p.death && !p.jail && chapterFor(p)
@@ -1382,7 +1483,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       else saddle.style.removeProperty('--seat')
     }
     const previous = survey
-    survey = readSurvey(p, data.survey)
+    survey = readSurvey(p, data.survey, data.testing)
     const peril = $('#peril')
     const sheet = iceAt(p, state.ice)
     const icy = sheet && swimming(p)
@@ -1506,13 +1607,26 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if ($('#fuel'))
         setText($('#fuel'), p.torchLeft || burning(p, state.now) ? duration(p, state.now) : '')
       map($('#mini'), state, false, survey)
+      if (page === 'team' || page === 'map') updateLinks(main, state)
       if (page === 'map') {
         map($('#big'), state, true, survey)
+        const home = state.homes.find((h) => h.owner === p.id)
+        if (home && $('#home-distance'))
+          setText(
+            $('#home-distance'),
+            depthAt(p) ? 'Über den Ausgang zur Oberfläche' : direction(p, home),
+          )
         if ($('#boss-target') && state.boss)
           setText($('#boss-target'), depthAt(p) ? 'An der Oberfläche' : direction(p, state.boss))
         setText(
           $('#survey'),
-          survey ? survey.percent + ' % erkundet' : p.room ? 'Innenraum' : 'Karte wird geladen …',
+          p.room
+            ? 'Innenraum'
+            : state.testing
+              ? 'Test · Ohne Nebel'
+              : survey
+                ? survey.percent + ' % erkundet'
+                : 'Karte wird geladen …',
         )
         for (const d of depths)
           if ($('#gate' + d.x)) setText($('#gate' + d.x), direction(p, d.gate, false))
@@ -1542,6 +1656,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.querySelector('[data-spell-id="' + key + '"]')?.scrollIntoView({ block: 'center' })
     },
     resetGuildChat,
+    restoreCommands({ remaining, channel: origin }) {
+      if (!remaining || !state || (origin === 'guild' && guildTab.hidden)) return
+      if (origin !== channel) {
+        drafts[origin] = [remaining, drafts[origin]].filter(Boolean).join('\n')
+        return
+      }
+      input.value = [remaining, input.value].filter(Boolean).join('\n')
+      previewCommands()
+      input.focus()
+      input.setSelectionRange(0, remaining.split('\n')[0].length)
+      input.scrollTop = 0
+    },
     guildUpdate(m) {
       if (m.guildChat) {
         if (!state?.me.guild || m.guild !== state.me.guild) return
@@ -1598,7 +1724,8 @@ function map(c, s, full, survey) {
     }
   }
   const current = chapterFor(p)
-  const target = objective(p, s.entities).point
+  const target = route?.home || route?.mate ? null : objective(p, s.entities).point
+  c.homePin = undefined
   function marker(x, z, size) {
     g.save()
     g.translate(x, z)
@@ -1638,6 +1765,7 @@ function map(c, s, full, survey) {
       g.fill()
     }
     if (target) marker(px(target.x), pz(target.z), 9)
+    paintParty(c, s, px, pz, full, route?.mate)
     return
   }
   if (depth) {
@@ -1851,7 +1979,13 @@ function map(c, s, full, survey) {
       const x = X(hall.x),
         z = Z(hall.z)
       const ratio = full ? 1 : Math.min(1, (h * 0.8) / Math.max(1, Math.hypot(x - h, z - h)))
-      paintGuild(g, h + (x - h) * ratio, h + (z - h) * ratio, hall.stone.crest, full)
+      paintGuild(
+        g,
+        h + (x - h) * ratio + (full && hall.owner === p.id ? (x > h ? -42 : 42) : 0),
+        h + (z - h) * ratio,
+        hall.stone.crest,
+        full,
+      )
     }
   }
   if (target) {
@@ -1870,6 +2004,21 @@ function map(c, s, full, survey) {
     const ratio = full ? 1 : Math.min(1, (h * 0.83) / Math.max(1, Math.hypot(x - h, z - h)))
     marker(h + (x - h) * ratio, h + (z - h) * ratio, full ? 12 : 11)
   }
+  let pin
+  const home = s.homes.find((o) => o.owner === p.id)
+  if (home && (!depth || route?.home)) {
+    const goal = depth ? { x: depth.x, z: 27 } : home
+    pin = paintHome(
+      g,
+      { x: X(goal.x), y: Z(goal.z) },
+      { x: X(p.x), y: Z(p.z) },
+      full,
+      !!route?.home,
+      full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
+    )
+    if (full && !depth) c.homePin = pin
+  }
+  paintParty(c, s, X, Z, full, route?.mate, pin)
   if (full) {
     g.save()
     g.translate(X(p.x), Z(p.z))

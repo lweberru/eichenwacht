@@ -1,6 +1,7 @@
 import { ground } from './relief.js'
 import { fieldEffects } from './fieldFX.js'
 import { techniqueFX } from './arts.js'
+import { arrowRelease, arrowTravel, impactTime } from './combat.js'
 import * as T from './vendor/three.module.min.js'
 
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
@@ -43,7 +44,7 @@ export function auraTexture() {
   ctx.fillRect(0, 0, 128, 128)
   return new T.CanvasTexture(c)
 }
-export function sorcery(scene, glowTex) {
+export function sorcery(scene, glowTex, position = () => undefined) {
   const batches = [],
     alive = [],
     dummy = new T.Object3D()
@@ -96,7 +97,16 @@ export function sorcery(scene, glowTex) {
     if (alive.length >= 20) alive.shift()
     alive.push({
       technique,
-      start: time + (!technique && m.motion ? m.motion.ms * (m.fx === 'arrow' ? 0.00058 : 0.00032) : 0),
+      start:
+        time +
+        (!technique && m.motion
+          ? m.fx === 'arrow'
+            ? arrowRelease(m.motion.ms) / 1000
+            : m.motion.ms * 0.00032
+          : 0),
+      until: time + (m.flight || 0) / 1000,
+      target: m.to,
+      travel: (m.fx === 'arrow' && !m.motion && m.flight ? m.flight : arrowTravel) / 1000,
       motion: m.motion,
       weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
@@ -112,6 +122,10 @@ export function sorcery(scene, glowTex) {
   }
   const art = techniqueFX({ gem, loop, beam, dome })
   const paintFields = fieldEffects(scene, { gem, beam, loop, batch })
+  function follow(to, id) {
+    const p = id && position(id)
+    if (p && Math.hypot(to.x - p.x, to.z - p.z) < 16) to.set(p.x, p.y + 1.03, p.z)
+  }
   function paint(t, low, fields = [], clock, p) {
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
@@ -119,16 +133,22 @@ export function sorcery(scene, glowTex) {
       const { start, from, to, key, motion, weaponTip, trace } = alive[j]
       if (t < start) continue
       const age = Math.max(0, t - start)
-      if (age > (alive[j].technique ? 2 : 1.55)) {
+      if (age > (alive[j].technique ? 2 : Math.max(1.55, alive[j].travel))) {
         alive.splice(j, 1)
         continue
+      }
+      const shot = alive[j]
+      if (t <= shot.until) {
+        follow(to, shot.target)
+        if (shot.targets && motion?.hits)
+          motion.hits.forEach((hit, i) => follow(shot.targets[i + 1], hit.to))
       }
       if (alive[j].technique) {
         art(alive[j], age, low, halos[j])
         continue
       }
       if (key === 'arrow' || key === 'swing') {
-        const f = age / 0.29
+        const f = age / shot.travel
         if (f >= 1) {
           alive.splice(j, 1)
           continue
@@ -165,7 +185,7 @@ export function sorcery(scene, glowTex) {
       const fly = cold || key === 'fire' || key === 'drain' || key === 'meteor' || key === 'burst'
       const wide = ['blizzard', 'spring', 'burst', 'meteor'].includes(key)
       const radius = wide ? 4.6 : 2
-      const impact = fly ? 0.41 : spark ? 0.16 : 0
+      const impact = impactTime(key) / 1000
       const u = Math.min(1, Math.max(0, (age - impact) / (1.46 - impact)))
       const fade = (1 - u) ** 1.4
       const path = (f) => {

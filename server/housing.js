@@ -1,6 +1,14 @@
 import { throne } from '../client/crown.js'
 import { randomUUID } from 'node:crypto'
-import { blueprints, furniture, week, extension, layout, repairCost } from '../client/estate.js'
+import {
+  blueprints,
+  furniture,
+  week,
+  extension,
+  layout,
+  repairCost,
+  placementError,
+} from '../client/estate.js'
 import { dist, plot, clear, nearby, skills } from '../client/world.js'
 import { rank, train } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
@@ -13,6 +21,7 @@ const roomData = (h) => ({
   x: h.center,
   size: h.size,
   items: { ...h.items },
+  positions: h.positions,
   name: h.stone ? 'Gildenhaus · ' + h.stone.name : blueprints[h.size].name,
   stone: h.stone,
 })
@@ -248,23 +257,61 @@ export class Housing {
       )
       return g.note(p, grant ? 'Gastschlüssel vergeben.' : 'Gastschlüssel eingezogen.')
     }
+    if (m.op === 'arrange') {
+      if (!inside || inside !== home || m.house !== inside.id)
+        return fail('Nur im eigenen Haus möglich.')
+      const room = roomData(home)
+      const pieces = layout(room).filter((o) => o.key)
+      const piece = pieces.find((o) => o.key === m.item)
+      const position = { x: m.x, z: m.z, turn: m.turn }
+      const error = placementError(room, piece, position, this.occupants(home))
+      if (error) return fail(error)
+      // Pin the entire existing arrangement so a later extension never moves
+      // an untouched neighbour on top of a hand-placed piece.
+      home.positions = Object.fromEntries(
+        pieces.map((o) => [o.key, home.positions?.[o.key] ?? { x: o.x - room.x, z: o.z, turn: o.turn }]),
+      )
+      home.positions[piece.key] = position
+      this.refresh(home)
+      return
+    }
     if (m.op === 'furnish') {
       const k = m.item
       if (!inside || inside !== home || typeof k !== 'string' || !Object.hasOwn(furniture, k))
         return fail('Richte dein Haus von innen ein.')
       if ((home.items[k] || 0) >= (k === 'bed' ? blueprints[home.size].beds : 1))
         return fail('Dafür ist kein Platz mehr frei.')
+      const room = roomData(home)
+      const count = (room.items[k] || 0) + 1
+      room.items[k] = count
+      const added = layout(room).find((o) => o.key === (k === 'bed' ? 'bed' + (count - 1) : k))
+      const occupants = this.occupants(home)
+      let position = { x: added.x - room.x, z: added.z, turn: 0 }
+      if (placementError(room, added, position, occupants)) {
+        position = this.freePlace(room, added, occupants)
+        if (!position) return fail('Kein freier Platz. Verschiebe zuerst andere Möbel.')
+      }
       if (!pay(p, furniture[k].cost)) return fail('Für dieses Möbel fehlen Materialien.')
-      home.items[k] = (home.items[k] || 0) + 1
+      home.items[k] = count
+      ;(home.positions ??= {})[added.key] = position
       this.refresh(home)
       train(p, 'craft')
       return g.note(p, furniture[k].name + ' eingerichtet.')
     }
   }
-  refresh(h) {
-    for (const p of Object.values(this.g.db.players))
-      if (p.room?.id === h.id) {
-        Object.assign(p, { room: roomData(h), x: h.center, z: 1 })
-      }
+  occupants(home) {
+    return Object.values(this.g.db.players).filter((p) => p.room?.id === home.id)
+  }
+  freePlace(room, piece, occupants) {
+    const { w, d } = blueprints[room.size]
+    for (const turn of [0, 1])
+      for (let z = 1 - d; z < d; z += 0.5)
+        for (let x = 1 - w; x < w; x += 0.5) {
+          const pos = { x, z, turn }
+          if (!placementError(room, piece, pos, occupants)) return pos
+        }
+  }
+  refresh(home) {
+    for (const p of this.occupants(home)) p.room = roomData(home)
   }
 }

@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -56,6 +57,7 @@ test('New pets need their own food, defend their owner and persist, wild monster
     a.pet = null
     a.petAt = 0
     g.tick(0.05, g.now + 3000)
+    finishFlights(g)
     assert.equal(p.hp, 100 - (mob.strike ?? kind.dmg), type)
     if (kind.tame) {
       mob.hp = 1

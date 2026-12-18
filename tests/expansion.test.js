@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -69,8 +70,9 @@ test('Nine families have improving equipment and increasing skill thresholds. Au
   p.bag.arrow = 3
   const d = armament(p, g.now)
   op('act', { key: 1, id: wolf.id })
-  assert.equal(wolf.hp, 500 - d.damage)
   assert.equal(s.next, g.now + d.delay)
+  finishFlights(g)
+  assert.equal(wolf.hp, 500 - d.damage)
   p.skills.archery = 0
   assert.equal(armament(p, g.now).weapon.id, 'bow')
   delete p.bag.bow
@@ -382,6 +384,7 @@ test('Chain lightning damages hostile monsters only and drinking the spell elixi
   p.book.push('chain')
   op('drink', { item: 'insight' })
   op('cast', { spell: 'chain', id: wolves[0].id })
+  finishFlights(g)
   assert.equal(wolves[0].hp, 200 - 53 - 12 - 12)
   assert.equal(wolves.filter((m) => m.hp < 200).length, 4)
   assert.equal(q.hp, 100)

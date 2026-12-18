@@ -1,5 +1,5 @@
 import { altitude } from './relief.js'
-import { techniques, contact, techniqueRange } from './combat.js'
+import { techniques, contact, techniqueRange, arrowRelease } from './combat.js'
 import { weapons } from './progression.js'
 import { Vector3 } from './vendor/three.module.min.js'
 
@@ -57,8 +57,8 @@ export function techniqueFX({ gem, loop, beam, dome }) {
     const [a, b] = palettes[kind] || [0xff702e, 0xffe6a5]
     const ranged = weapons[weapon].group === 'ranged',
       magic = weapon === 'magic'
-    const hit = slot < 0 ? 0.39 : contact(motion) / 1000,
-      release = ranged ? 0.00058 * ms : hit * 0.62
+    const hit = contact(motion) / 1000,
+      release = ranged ? arrowRelease(ms) / 1000 : hit * 0.62
     const f = cap(age / release),
       u = cap((age - release) / (hit - release)),
       w = cap((age - hit) / 0.65)

@@ -55,6 +55,8 @@ export function normalized(s) {
 }
 export const help = [
   ['/test 100', 'Eigene Werte, Fertigkeiten und Sprüche vorübergehend maximieren'],
+  ['/verbrauch an', 'Im Test wieder Zutaten, Pfeile und Waffenschärfe verbrauchen'],
+  ['/verbrauch aus', 'Im Test ohne Zutaten, Pfeile und Verschleiß kämpfen (Voreinstellung)'],
   ['/test aus', 'Ursprüngliche Werte und Zauber wiederherstellen'],
   ['/skill Magie 80', 'Eine Fertigkeit setzen. „alle“ setzt alle 46.'],
   ['/wert Stärke 90', 'Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen'],

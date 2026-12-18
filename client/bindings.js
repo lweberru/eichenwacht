@@ -46,14 +46,13 @@ for (const [mode, moves] of Object.entries(techniques)) {
     add('tech.' + mode + '.' + special, 'Kampf', t.name, weaponArt(mode), {
       mode,
       special,
-      hint:
+      details:
         weapons[mode].name +
         ' ' +
         thresholds[special] +
         ' · ' +
         techniqueRange(mode, t).toLocaleString('de-DE') +
-        ' m · ' +
-        costText(mode, t),
+        ' m · ',
     })
 }
 for (const [k, v] of Object.entries(gear))
@@ -192,5 +191,9 @@ export function shortcut(p, k, now = 0) {
     active = k === 'torch' ? burning(p, now) : v.op === 'drink' && p[k] > now
     if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
   }
-  return { ...v, active, count, locked: !!reason, reason }
+  const hint =
+    v.special !== undefined
+      ? v.details + costText(v.mode, techniques[v.mode][v.special], p.freeCombat)
+      : v.hint
+  return { ...v, hint, active, count, locked: !!reason, reason }
 }

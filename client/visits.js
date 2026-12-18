@@ -4,6 +4,8 @@ import { departures, directions } from './routes.js'
 import { dist, price, names } from './world.js'
 import { rank } from './progression.js'
 import { repairCost } from './combat.js'
+import { depthAt } from './depths.js'
+import { direction } from './quests.js'
 export let route
 export function follow(id, i) {
   route = id ? directions(signs.find((o) => o.id === id))[i] : undefined
@@ -11,8 +13,15 @@ export function follow(id, i) {
 export function guideHall(h) {
   route = { hall: h.id, name: 'Gildenhaus', points: [{ x: h.x, z: h.z, m: 0 }], distance: 0 }
 }
+export function guideHome(p, h) {
+  if (!h || h.owner !== p.id || p.room?.id === h.id) return
+  route = { home: h.id, name: 'Mein Haus', points: [{ x: h.x, z: h.z, m: 0 }], distance: 0 }
+}
+export function guideMate(id) {
+  route = { mate: id }
+}
 export function paintRoute(g, X, Z, scale) {
-  if (!route || route.hall) return
+  if (!route || route.hall || route.home || route.mate) return
   g.save()
   g.beginPath()
   for (const p of route.points) g.lineTo(X(p.x), Z(p.z))
@@ -25,7 +34,8 @@ export function paintRoute(g, X, Z, scale) {
   g.stroke()
   g.restore()
 }
-export function journeyLabel(p, now) {
+export function journeyLabel(p, now, party) {
+  if (route?.mate && !party?.members.some((q) => q.id === route.mate && q.position)) route = undefined
   if (p.trip) {
     const { kind, name, departure, arrival } = p.trip
     return (
@@ -38,6 +48,24 @@ export function journeyLabel(p, now) {
         : 'Ankunft in ' + Math.max(0, Math.ceil((arrival - now) / 1000))) +
       ' s'
     )
+  }
+  if (route?.mate) {
+    const mate = party.members.find((q) => q.id === route.mate)
+    const { position: point } = mate
+    if (!point.via && dist(point, p) < 3) {
+      route = undefined
+      return mate.name + ' erreicht'
+    }
+    return [mate.name, point.via, direction(p, point, false)].filter(Boolean).join(' · ')
+  }
+  if (route?.home) {
+    if (p.room?.id === route.home) {
+      route = undefined
+      return 'Zuhause angekommen'
+    }
+    if (p.room) return 'Heimweg · Ins Freie gehen'
+    const depth = depthAt(p)
+    if (depth) return 'Heimweg · Zum Ausgang · ' + direction(p, { x: depth.x, z: 27 }, false)
   }
   if (!route || p.room || p.x > 400) return ''
   const end = route.points.at(-1)

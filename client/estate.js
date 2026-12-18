@@ -58,16 +58,73 @@ export function layout(room) {
       r: 0.75,
       title: 'Gildenstein · ' + room.stone.name,
     })
-  const place = (type, x, z, w, d) => {
-    if (item[type]) list.push({ type, x: x + room.x, z, w, d, title: furniture[type].name, r: 0.7 })
+  const place = (type, x, z, w, d, key = type) => {
+    if (!item[type]) return
+    const saved = room.positions?.[key]
+    const turn = saved?.turn || 0
+    if (turn % 2) [w, d] = [d, w]
+    list.push({
+      type,
+      key,
+      x: room.x + (saved?.x ?? x),
+      z: saved?.z ?? z,
+      w,
+      d,
+      turn,
+      title: furniture[type].name,
+      r: 0.7,
+    })
   }
-  place('stove', w - 1.42, 1.05 - d, 1.04, 0.8)
-  for (let i = 0; i < item.bed; i++) place('bed', 1.45 - w + i * 2.15, 1.94 - d, 0.81, 1.49)
-  place('table', -w * 0.39, d * 0.34, 1.68, 1.05)
-  place('shelf', 0.26 * w, -d + 0.54, 1, 0.48)
+  place('rug', 0, 0, 1.825, 2.3)
+  place('stove', w - 1.42, 1.3 - d, 1.14, 1.09)
+  for (let i = 0; i < item.bed; i++) place('bed', 1.45 - w + i * 2.15, 1.94 - d, 0.94, 1.54, 'bed' + i)
+  place('table', Math.min(-2.16, -w * 0.39), d * 0.34, 1.78, 1.05)
+  place('shelf', 0.26 * w, -d + 0.7, 1, 0.48)
   place('planter', w - 1, d - 1, 0.55, 0.55)
   return list
 }
+export function movedPiece(room, piece, { x, z, turn }) {
+  const swap = (turn + piece.turn) % 2
+  return { ...piece, x: room.x + x, z, turn, w: swap ? piece.d : piece.w, d: swap ? piece.w : piece.d }
+}
+
+// Coordinates in the save file are relative to the house. The server may
+// allocate a new interior centre when loading a different set of houses.
+export function placementError(room, piece, position, occupants = []) {
+  const { x, z, turn } = position
+  if (
+    !piece?.key ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(z) ||
+    !Number.isInteger(turn) ||
+    turn < 0 ||
+    turn > 3
+  )
+    return 'Ungültige Möbelposition.'
+  const { w, d } = blueprints[room.size]
+  const o = movedPiece(room, piece, position)
+  if (Math.abs(x) + o.w > w - 0.18 || Math.abs(z) + o.d > d - 0.18) return 'Halte Abstand zu den Wänden.'
+  if (piece.type === 'rug') return ''
+  if (Math.abs(x) < o.w + 0.35 && z + o.d >= -0.35) return 'Lass den Weg zur Tür frei.'
+  // Keep the passage to the guild stone usable, even if it is installed later.
+  if ((x + o.w > 0 && Math.abs(z) < o.d + 0.35) || (x + o.w > w - 1.94 && Math.abs(z) < o.d + 0.85))
+    return 'Halte den Platz und den Weg zum Gildenstein frei.'
+  if (
+    layout(room).some(
+      (q) =>
+        q.key &&
+        q.key !== piece.key &&
+        q.type !== 'rug' &&
+        Math.abs(q.x - o.x) < q.w + o.w + 0.03 &&
+        Math.abs(q.z - o.z) < q.d + o.d + 0.03,
+    )
+  )
+    return 'Hier steht schon ein Möbelstück.'
+  if (occupants.some((p) => Math.abs(p.x - o.x) < o.w + 0.32 && Math.abs(p.z - o.z) < o.d + 0.32))
+    return 'Hier steht eine Figur.'
+  return ''
+}
+
 export function walkInside(p, dx, dz) {
   const r = p.room,
     { w, d } = blueprints[r.size]
@@ -75,7 +132,9 @@ export function walkInside(p, dx, dz) {
   const allowed = (x, z) =>
     Math.abs(x - r.x) < w - 0.46 &&
     Math.abs(z) < d - 0.46 &&
-    !parts.some((o) => o.w && Math.abs(x - o.x) < o.w + 0.24 && Math.abs(z - o.z) < o.d + 0.24)
+    !parts.some(
+      (o) => o.type !== 'rug' && o.w && Math.abs(x - o.x) < o.w + 0.24 && Math.abs(z - o.z) < o.d + 0.24,
+    )
   const n = Math.ceil(Math.hypot(dx, dz) / 0.15)
   for (let i = 0; i < n; i++) {
     if (allowed(p.x + dx / n, p.z)) p.x += dx / n

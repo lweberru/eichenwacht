@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -18,7 +19,10 @@ function encounter(mode = 'blade', db = { spawns: [] }) {
   Object.assign(p, { x: 100, z: -100, a: 0 })
   function command(op, body = {}) {
     g.now += 20000
+    const launch = g.now
     g.handle(s, { op, ...body })
+    finishFlights(g)
+    return launch
   }
   function equip(mode) {
     if (weapons[mode].item) p.bag[weapons[mode].item] = 1
@@ -204,8 +208,8 @@ test('All specials beat basic attack damage per second even with legendary weapo
     const base = armament(p)
     for (const [slot, t] of moves.entries()) {
       const m = spawn(0, 1, { hp: 5000, max: 5000 })
-      hit(m, slot)
-      const spent = s.next - g.now
+      const launch = hit(m, slot)
+      const spent = s.next - launch
       assert.ok(t.ms >= 1000 && spent >= contact({ slot, ms: t.ms, weapon: mode }), t.name)
       assert.ok((5000 - m.hp) / spent > base.damage / base.delay, t.name)
     }
@@ -385,4 +389,147 @@ test('Long shots still respect team and town protection and need an explicit PvP
   hit(q, 0)
   assert.ok(q.hp < 100)
   assert.equal(p.bag.arrow, 1)
+})
+
+test('A lethal arrow only kills, rewards and displays damage when it arrives in the simulation', () => {
+  const { g, s, p, spawn, messages } = encounter('archery')
+  Object.assign(p, { x: 95, z: -227 })
+  const base = { x: 95, z: -215 }
+  const m = spawn(0, 12, { hp: 1, base, goal: base, roamUntil: g.now + 20000, seconds: 30 })
+  const gold = p.bag.gold
+  const launch = g.now
+  g.handle(s, { op: 'act', key: 1, id: m.id })
+  const shot = messages.find((o) => o.fx === 'arrow')
+  assert.ok(shot.flight > 290)
+  assert.equal(shot.value, undefined)
+  assert.equal(p.sp, 95)
+  g.tick(0.05, launch + shot.flight - 1)
+  assert.equal(m.hp, 1)
+  assert.ok(!m.target)
+  assert.equal(p.bag.gold, gold)
+  assert.ok(!messages.some((o) => o.fx === 'impact' || o.log?.includes('besiegt')))
+  g.tick(0.001, launch + shot.flight)
+  assert.ok(m.hp <= 0)
+  assert.ok(p.bag.gold > gold)
+  assert.equal(m.returnAt, g.now + 30000)
+  g.tick(0.05, g.now + 50)
+  assert.equal(messages.filter((o) => o.fx === 'impact').length, 1)
+  assert.equal(messages.filter((o) => o.log?.includes('besiegt')).length, 1)
+})
+
+test('A shot fired between simulation ticks gets its entire flight time', () => {
+  const { g, s, spawn, messages } = encounter('archery')
+  const target = spawn(0, 7)
+  const sent = g.now + 45
+  g.projectiles.clock = () => sent
+  g.handle(s, { op: 'act', key: 1, id: target.id })
+  const shot = messages.find((o) => o.fx === 'arrow')
+  g.now = sent + shot.flight - 1
+  g.projectiles.tick()
+  assert.equal(target.hp, 1000)
+  g.now++
+  g.projectiles.tick()
+  assert.ok(target.hp < 1000)
+})
+
+test('Staff, crossbow, special shots and spells wait for their own animation and hit the moving target once', () => {
+  for (const [mode, special, spell, expected] of [
+    ['archery', 0, null, 1254],
+    ['archery', 1, null, 866],
+    ['crossbow', 1, null, 1079],
+    ['magic', undefined, null, 390],
+    ['magic', 1, null, 907],
+    ['magic', undefined, 'fire', 410],
+  ]) {
+    const { g, s, p, spawn, messages } = encounter(mode)
+    const m = spawn(0, 8)
+    p.bag.arrow = 1
+    if (spell) {
+      p.book = [spell]
+      Object.assign(p.bag, spells[spell].cost)
+      g.handle(s, { op: 'cast', spell, id: m.id })
+    } else g.handle(s, { op: 'act', key: 1, id: m.id, special })
+    const shot = messages.find((o) => o.flight)
+    assert.equal(shot?.flight, expected, mode + ' ' + special)
+    assert.equal(shot.value, undefined)
+    assert.ok(!p.bag.arrow || mode === 'magic')
+    g.now += shot.flight - 1
+    g.projectiles.tick()
+    assert.equal(m.hp, 1000)
+    assert.ok(!m.target && !m.slow && !m.weak)
+    m.x++
+    p.weapon = 'blade'
+    g.now++
+    g.projectiles.tick()
+    assert.equal(m.target, p.id)
+    assert.ok(m.hp < 1000)
+    if (special === 1) assert.ok(m.slow > g.now || m.weak > g.now)
+    const impacts = messages.filter((o) => o.fx === 'impact')
+    assert.equal(impacts.length, 1)
+    assert.equal(impacts[0].x, m.x)
+    assert.equal(impacts[0].value, 1000 - m.hp)
+  }
+})
+test('Through shot reaches the close enemy first, chain lightning starts a second flight on contact', () => {
+  for (const chain of [false, true]) {
+    const { g, p, s, spawn, messages } = encounter(chain ? 'magic' : 'crossbow')
+    const near = spawn(0, 6),
+      far = spawn(0, 11)
+    if (chain) {
+      p.book = ['chain']
+      Object.assign(p.bag, spells.chain.cost)
+      g.handle(s, { op: 'cast', spell: 'chain', id: near.id })
+    } else {
+      p.bag.arrow = 1
+      g.handle(s, { op: 'act', key: 1, id: far.id, special: 0 })
+    }
+    const start = g.now
+    const shot = messages.find((o) => o.flight)
+    assert.equal(near.hp, 1000)
+    assert.equal(far.hp, 1000)
+    g.now += chain ? 160 : shot.flight - 1
+    g.projectiles.tick()
+    assert.ok(near.hp < 1000)
+    assert.equal(far.hp, 1000)
+    if (chain) {
+      assert.equal(messages.find((o) => o.fx === 'jump').flight, 160)
+      g.now = start + 319
+      g.projectiles.tick()
+      assert.equal(far.hp, 1000)
+    }
+    g.now++
+    g.projectiles.tick()
+    assert.ok(far.hp < 1000)
+    assert.equal(messages.filter((o) => o.fx === 'impact').length, 2)
+  }
+})
+test('A missile cannot hit a replacement, survive a logout or harm someone who joined the team', () => {
+  for (const reason of ['replacement', 'logout', 'dead', 'friend', 'miss']) {
+    const { g, p, s, spawn, messages } = encounter('archery')
+    const team = reason === 'friend'
+    const m = team ? g.create('target', 'Tara') : spawn(0, 8)
+    if (team) {
+      g.rules.pvp = true
+      g.login('target', () => {})
+      Object.assign(m, { x: p.x, z: p.z + 8 })
+    }
+    const hp = m.hp
+    if (reason === 'miss') g.attackRoll = () => 1
+    g.handle(s, { op: 'act', key: 1, id: m.id })
+    assert.ok(
+      messages.some((o) => o.flight),
+      reason,
+    )
+    assert.ok(!messages.some((o) => o.fx === 'impact' || o.log === 'Verfehlt.'))
+    if (team) p.team = m.team = 'allies'
+    if (reason === 'replacement') g.mobs = [{ ...m }]
+    if (reason === 'dead') p.hp = 0
+    if (reason === 'logout') g.leave(s)
+    finishFlights(g)
+    assert.equal(m.hp, hp)
+    if (reason === 'replacement') assert.equal(g.mobs[0].hp, hp)
+    const impacts = messages.filter((o) => o.fx === 'impact')
+    if (reason === 'miss') assert.equal(impacts[0].value, 0)
+    else assert.equal(impacts.length, 0)
+  }
 })

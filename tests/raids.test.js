@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -254,6 +255,7 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
   }
   assert.equal(p.bag.resin, 10)
   fire(tree)
+  finishFlights(g)
   assert.equal(p.bag.resin, 9)
   const blaze = g.snapshot(s).blazes[0]
   assert.equal(blaze.until, g.now + 45000)
@@ -275,11 +277,13 @@ test('Fire costs reagents only for valid targets, survives a restart and delays 
   g.now += 2000
   s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'fire', id: mob.id })
+  finishFlights(g)
   assert.ok(mob.hp < 200)
   assert.ok(g.spent[tree.id])
   g.now += 2000
   s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'ice', point: tree })
+  finishFlights(g)
   assert.ok(!g.spent[tree.id])
   assert.equal(g.snapshot(s).blazes.length, 0)
 })
@@ -296,6 +300,7 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
   assert.ok(swimming(p))
   s.p.weapon = 'magic'
   g.handle(s, { op: 'cast', spell: 'ice', point: center })
+  finishFlights(g)
   assert.equal(g.snapshot(b).ice[0].until, g.now + 60000)
   assert.ok(!swimming(p, g.elements.ice))
   g.handle(s, { op: 'move', dx: 1, dz: 0 })
@@ -308,6 +313,7 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
   assert.ok(swimming(copy.db.players.Scout0, copy.elements.ice))
   b.p.weapon = 'magic'
   g.handle(b, { op: 'cast', spell: 'fire', point: center })
+  finishFlights(g)
   assert.equal(g.elements.ice.length, 0)
   step(g)
   assert.ok(p.swimMeters > 0)
@@ -347,6 +353,7 @@ test('Sonnenhof: a bow hit between six and twelve metres provokes pursuit and me
     p.bag.bow = 1
     p.weapon = 'archery'
     g.handle(s, { op: 'act', key: 1, id: m.id })
+    finishFlights(g)
     assert.ok(m.hp < m.max)
     step(g)
     assert.equal(m.target, p.id, tactic)

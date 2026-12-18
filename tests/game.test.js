@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -22,6 +23,7 @@ function setup() {
   function op(s, m) {
     g.now += 5000
     g.handle(s, m)
+    finishFlights(g)
   }
   const act = (s, key, id) => op(s, { op: 'act', key, id })
   return { g, a, b, op, act, messages }
@@ -441,6 +443,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     assert.ok(!messages.some((m) => m.voice))
     Object.assign(a.p, { x: mob.x, z: mob.z + 1 })
     g.tick(0.05, g.now + 50)
+    finishFlights(g)
     assert.equal(a.p.hp, 100 - (mob.strike ?? kind.dmg))
     const heard = (cue) =>
       messages.filter((m) => m.voice === cue && m.type === type && m.source === mob.id).length

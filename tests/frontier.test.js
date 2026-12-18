@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Game } from '../server/game.js'
@@ -109,6 +110,7 @@ for (const [kind, count, gold] of [
       const leader = e.members[0]
       Object.assign(p, { x: leader.x, z: leader.z })
       g.tick(0.05, g.now + 50)
+      finishFlights(g)
       assert.ok(p.hp < 100)
       if (kind === 'dragons') {
         assert.equal(leader.type, 'dragon')

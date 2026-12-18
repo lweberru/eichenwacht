@@ -2751,21 +2751,6 @@ export function houseInterior(room) {
       for (const j of [-1, 1]) box(gold, j * 1.09, 1.31, -5.33, 0.32, 1.11, 1.52)
     }
   })
-  if (room.items.rug)
-    part(root, 0, 0, 0, 'carpet', () => {
-      box(0x164361, 0, 0.06, 0, 3.65, 0.05, 4.6)
-      for (const j of [-1, 1]) {
-        box(gold, j * 1.69, 0.097, 0, 0.072, 0.036, 4.38)
-        box(gold, 0, 0.097, j * 2.15, 3.41, 0.036, 0.08)
-      }
-      for (const [s, y, c] of [
-        [1.87, 0.11, gold],
-        [1.56, 0.126, cloth],
-        [0.86, 0.142, linen],
-        [0.55, 0.16, 0xbe5432],
-      ])
-        box(c, 0, y, 0, s, 0.022, s, 0, 0.785)
-    })
   if (room.venue) {
     const clerk = hero(
       'npc',
@@ -2799,6 +2784,7 @@ export function houseInterior(room) {
       barrel(-4, -2.9)
     })
   }
+  root.pieces = new Map()
   for (const o of layout(room)) {
     if (!o.w || o.type === 'throne' || o.type === 'counter') continue
     if (o.type === 'guildstone') {
@@ -2808,7 +2794,29 @@ export function houseInterior(room) {
       stone.rotation.y = -Math.PI * 0.32
       continue
     }
-    part(root, o.x - room.x, 0, o.z, 'furnish-' + o.type, () => {
+    const piece = new T.Group()
+    piece.position.set(o.x - room.x, 0, o.z)
+    piece.rotation.y = (-o.turn * Math.PI) / 2
+    root.pieces.set(o.key, piece)
+    root.add(piece)
+    if (o.type === 'rug') {
+      part(piece, 0, 0, 0, 'carpet', () => {
+        box(0x164361, 0, 0.06, 0, 3.65, 0.05, 4.6)
+        for (const j of [-1, 1]) {
+          box(gold, j * 1.69, 0.097, 0, 0.072, 0.036, 4.38)
+          box(gold, 0, 0.097, j * 2.15, 3.41, 0.036, 0.08)
+        }
+        for (const [s, y, c] of [
+          [1.87, 0.11, gold],
+          [1.56, 0.126, cloth],
+          [0.86, 0.142, linen],
+          [0.55, 0.16, 0xbe5432],
+        ])
+          box(c, 0, y, 0, s, 0.022, s, 0, 0.785)
+      })
+      continue
+    }
+    part(piece, 0, 0, 0, 'furnish-' + o.type, () => {
       if (o.type === 'bed') {
         box(oak, 0, 0.4, 0, 1.64, 0.52, 3.06)
         box(timber, 0, 0.77, -1.43, 1.88, 1.42, 0.22)
@@ -2858,8 +2866,8 @@ export function houseInterior(room) {
     })
     if (o.type === 'stove') {
       const light = new T.PointLight(0xff9534, 19, 7)
-      light.position.set(o.x - room.x, 1.42, o.z + 1.58)
-      root.add(light)
+      light.position.set(0, 1.42, 1.58)
+      piece.add(light)
     }
   }
   return root

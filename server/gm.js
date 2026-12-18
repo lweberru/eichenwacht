@@ -13,8 +13,9 @@ import {
   supplies,
   normalized,
 } from '../client/gmData.js'
-import { testProfile, endTest, normalizeCharacter } from './testProfile.js'
+import { testProfile, endTest, normalizeCharacter, freeCombat } from './testProfile.js'
 import { teleport, destinations } from './teleport.js'
+import { linesOf, listError } from '../client/commands.js'
 
 // Resolve only canonical keys from the shared catalogs. No arbitrary property paths.
 function lookup(table, name) {
@@ -115,6 +116,45 @@ export function gameMaster(g, account, s, m, save) {
   const bad = (error) => ({ gm: { error } })
   if (!account?.admin || account.blocked) return bad('Nur für Administratoren.')
   if (s && (s.away || g.online.get(s.p.id) !== s)) return bad('Bitte melde deine Figur neu an.')
+  if (s && ['chat', 'guildChat'].includes(m.op) && typeof m.text === 'string') {
+    const lines = linesOf(m.text)
+    if (lines.length > 1) {
+      const error = listError(lines)
+      if (error) return bad(error)
+      // One synchronous pass with the same checks and audit entries as individual
+      // commands. Save the successful prefix once, including on a later error.
+      let dirty = false,
+        result
+      for (const [i, text] of lines.entries()) {
+        result = singleCommand(g, account, s, { op: m.op, text }, () => {
+          dirty = true
+        }).gm
+        if (result.error) {
+          result.error =
+            'Zeile ' +
+            (i + 1) +
+            ' · ' +
+            result.error +
+            ' · ' +
+            i +
+            ' von ' +
+            lines.length +
+            ' ausgeführt.'
+          result.remaining = lines.slice(i).join('\n')
+          result.channel = m.op === 'guildChat' ? 'guild' : 'world'
+          break
+        }
+      }
+      if (dirty) save()
+      if (!result.error) result.message = lines.length + ' Befehle ausgeführt.'
+      return { gm: result }
+    }
+  }
+  return singleCommand(g, account, s, m, save)
+}
+
+function singleCommand(g, account, s, m, save) {
+  const bad = (error) => ({ gm: { error } })
   if (typeof m.text !== 'string' || m.text.length > 160) return bad('Befehl fehlt oder ist zu lang.')
   const text = m.text.trim().replace(/\s+/g, ' ')
   const panel = m.op === 'gm'
@@ -138,9 +178,16 @@ export function gameMaster(g, account, s, m, save) {
   if (!inspect) {
     if (p.death || p.jail || p.trip) return bad('Erst nach Wiederkehr, Haft oder Fahrt bearbeiten.')
     if (testing() && p !== s?.p) return bad('Die Figur testet gerade ein Profil.')
-    if (op === 'tp' || op === 'teleport' || op === 'test') {
+    if (op === 'tp' || op === 'teleport' || op === 'test' || op === 'verbrauch') {
       if (!s || p !== s.p) return bad('Nur für die eigene aktive Figur.')
-      if (op === 'test') {
+      if (op === 'verbrauch') {
+        if (!testing()) return bad('Starte zuerst mit /test 100 ein Testprofil.')
+        if (arg !== 'an' && arg !== 'aus') return bad('Nutze /verbrauch an oder /verbrauch aus.')
+        g.db.testProfiles[p.id].freeCombat = arg === 'aus'
+        message = freeCombat(g, p)
+          ? 'Test ohne Zutaten, Pfeile und Waffenverschleiß. Mana und Ausdauer zählen weiter.'
+          : 'Im Test gelten die normalen Materialkosten und der Waffenverschleiß.'
+      } else if (op === 'test') {
         if (arg === 'aus') {
           if (!endTest(g, p)) return bad('Kein Testprofil aktiv.')
           message = 'Ursprüngliche Werte und Zauber wiederhergestellt.'
@@ -149,7 +196,12 @@ export function gameMaster(g, account, s, m, save) {
             return bad('Nutze /test 25 bis /test 100 oder /test aus.')
           testProfile(g, p, +arg)
           message =
-            'Testprofil ' + arg + ' aktiv · /test aus beendet den Test. Gepäck und Welt bleiben echt.'
+            'Testprofil ' +
+            arg +
+            (freeCombat(g, p)
+              ? ' · Ohne Materialverbrauch im Kampf · /verbrauch an für normale Kosten.'
+              : ' · Mit Materialverbrauch im Kampf.') +
+            ' Ende mit /test aus. Gepäck und Welt bleiben echt.'
         }
       } else {
         if (!arg) return bad('Gib ein Ziel an, etwa /tp Dornhafen.')
@@ -211,7 +263,13 @@ export function gameMaster(g, account, s, m, save) {
       help: op === 'hilfe',
       self: s?.p.id,
       rows,
-      hero: { ...data, zone: zone(p), testing: testing(), locked: !!(p.death || p.jail || p.trip) },
+      hero: {
+        ...data,
+        zone: zone(p),
+        testing: testing(),
+        freeCombat: freeCombat(g, p),
+        locked: !!(p.death || p.jail || p.trip),
+      },
       places: destinations(g).map(([name, group]) => [name, group]),
     },
   }

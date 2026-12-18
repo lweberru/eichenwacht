@@ -254,7 +254,8 @@ export class WorldEvents {
     e.volleyAt = g.now + 5000
     m.shotUntil = g.now + 450
     g.cry(m, 'special')
-    if (m.type === 'orc' || m.type === 'orcChief') g.event(m, 'arrow', p)
+    if (m.type === 'orc' || m.type === 'orcChief')
+      g.event(m, 'arrow', { x: p.x, z: p.z }, undefined, undefined, 1550)
     g.hazards.zones.push({
       x: p.x,
       z: p.z,

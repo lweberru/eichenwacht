@@ -1,3 +1,4 @@
+import { testSurvey } from '../client/fog.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -225,4 +226,173 @@ test('All examples displayed in private help are executable', () => {
   q.name = 'Ada'
   g.login('y', () => {})
   for (const [command] of help) apply(command)
+})
+
+test('Only the active admin profile can skip materials. It still pays mana, stamina and cooldowns.', () => {
+  const { g, p, q, s, apply, send } = setup()
+  const act = (msg, delay = 20000) => {
+    g.now += delay
+    g.handle(s, msg)
+  }
+  const fire = { op: 'cast', spell: 'fire', freeCombat: true }
+  assert.ok(send('/verbrauch aus').error)
+  assert.ok(send('/für Ada von See /test 100').error)
+  apply('/test 100')
+  assert.ok(send('/für Ada von See /verbrauch aus').error)
+  assert.equal(g.db.testProfiles[q.id], undefined)
+  assert.equal(g.snapshot(s).me.freeCombat, true)
+  assert.equal(p.freeCombat, undefined)
+  p.bag = { bow: 1 }
+  act({ op: 'weapon', item: 'magic' })
+  const mp = p.mp
+  act(fire)
+  assert.equal(p.mp, mp - spells.fire.mana)
+  act(fire, 1200)
+  assert.equal(p.mp, mp - spells.fire.mana)
+  const special = { op: 'act', key: 1, special: 0 }
+  act(special)
+  assert.ok(p.mp < mp - spells.fire.mana)
+  p.mp = 0
+  const last = p.cooldowns.fire
+  act(fire)
+  assert.equal(p.cooldowns.fire, last)
+  apply('/heilen')
+  act({ op: 'weapon', item: 'archery' })
+  const sp = p.sp
+  act(special)
+  assert.ok(p.sp < sp)
+  act({ op: 'weapon', item: 'blade' })
+  const after = p.sp
+  act(special)
+  assert.ok(p.sp < after)
+  assert.ok(!p.wear)
+  assert.deepEqual(p.bag, { bow: 1 })
+  apply('/verbrauch an')
+  assert.equal(g.snapshot(s).me.freeCombat, undefined)
+  act({ op: 'weapon', item: 'magic' })
+  act(fire)
+  assert.equal(p.mp, mp)
+  apply('/verbrauch aus')
+  act(fire)
+  assert.equal(p.mp, mp - spells.fire.mana)
+  apply('/test aus')
+  assert.equal(g.snapshot(s).me.freeCombat, undefined)
+  assert.ok(send('/verbrauch aus').error)
+  apply('/skill Magie 60')
+  apply('/zauber alle an')
+  const normal = p.mp
+  act(fire)
+  assert.equal(p.mp, normal)
+})
+
+test('Test exploration is only a preview, with no writes to the real world or dungeon maps', () => {
+  const { g, p, s, apply } = setup()
+  const first = g.snapshot(s).survey
+  const saved = structuredClone(g.db.atlases)
+  const { x, z } = p
+  apply('/test 100')
+  apply('/tp Dornhafen')
+  assert.equal(g.snapshot(s).survey, undefined)
+  assert.ok(testSurvey(p).known(-100, -100))
+  Object.assign(p, { x: depths[0].x, z: 0 })
+  assert.equal(g.snapshot(s).survey, undefined)
+  const map = testSurvey(p)
+  assert.ok(map.known(p.x + 20, 0))
+  assert.ok(!map.known(0, 0))
+  assert.deepEqual(g.db.atlases, saved)
+  Object.assign(p, { x, z })
+  apply('/test aus')
+  assert.deepEqual(g.snapshot(s).survey, first)
+  apply('/test 100')
+  apply('/tp Dornhafen')
+  g.leave(s)
+  assert.deepEqual(g.db.atlases, saved)
+})
+
+test('Admin walkthrough builds a real cabin, guild stone, bed and stove, still paid for and retained', () => {
+  const { g, s, p, apply } = setup()
+  const act = (op, item, more = {}) => {
+    g.now += 1800
+    g.handle(s, { op, item, ...more })
+  }
+  apply('/test 100')
+  apply('/tp -70 -47.7')
+  act('build')
+  assert.equal(g.db.homes.length, 0)
+  for (const command of [
+    '/item Bausatz 12',
+    '/item Holz 220',
+    '/item Eisenerz 125',
+    '/item Wächterkern 2',
+    '/item Mondsplitter 8',
+    '/wert Gold 1100',
+  ])
+    apply(command)
+  act('build')
+  const home = g.db.homes[0]
+  assert.equal(home.owner, p.id)
+  act('enter', home.id)
+  act('guild', undefined, { action: 'create', name: 'Die Morgenwacht', crest: 7 })
+  assert.equal(p.guildRank, 4)
+  assert.equal(p.bag.gold, undefined)
+  act('furnish', 'bed')
+  assert.ok(!home.items.bed)
+  for (const command of [
+    '/item Holz 44',
+    '/item Sternkraut 10',
+    '/item Silbernessel 6',
+    '/item Eisenerz 36',
+    '/item Mondsplitter 8',
+  ])
+    apply(command)
+  act('furnish', 'bed')
+  act('furnish', 'stove')
+  apply('/test aus')
+  assert.deepEqual(home.items, { bed: 1, stove: 1 })
+  assert.equal(home.stone.id, p.guild)
+  assert.equal(g.housing.sleep(p), true)
+})
+
+test('Command lists keep line breaks, repeat the normal permission checks and stop at the first error', () => {
+  const { p, q, apply, send, saves, db, account } = setup()
+  const commands = [
+    '/test 100',
+    '/item Bausatz 12',
+    '/item Holz 264',
+    '/item Eisenerz 161',
+    '/item Wächterkern 2',
+    '/item Mondsplitter 16',
+    '/wert Gold 1100',
+    '/item Sternkraut 10',
+    '/item Silbernessel 6',
+    '/tp -70 -47.7',
+  ]
+  const text = commands.join('\r\n  \r\n ')
+  assert.ok(text.length > 160)
+  assert.equal(apply(text).message, '10 Befehle ausgeführt.')
+  assert.deepEqual(
+    [p.bag.wood, p.bag.ore, p.bag.shard, p.bag.gold, p.x, p.z],
+    [264, 161, 16, 1100, -70, -47.7],
+  )
+  assert.equal(saves(), 1)
+  assert.equal(db.audit.length, 10)
+  const result = send('/item Holz 44\n/für Ada von See /test 50\n/item Holz 8', { op: 'guildChat' })
+  assert.match(result.error, /Zeile 2/)
+  assert.equal(result.remaining, '/für Ada von See /test 50\n/item Holz 8')
+  assert.equal(result.channel, 'guild')
+  assert.equal(p.bag.wood, 44)
+  assert.ok(!q.skills.magic)
+  assert.equal(saves(), 2)
+  assert.equal(db.audit.length, 11)
+  for (const text of [
+    '/item Holz 2\nkeine Nachricht',
+    '/item Holz 2\n/' + 'x'.repeat(160),
+    '/item Holz 2\n'.repeat(25),
+  ]) {
+    assert.ok(send(text).error)
+  }
+  account.admin = false
+  assert.ok(send('/item Holz 3\n/item Holz 4').error)
+  assert.equal(p.bag.wood, 44)
+  assert.equal(saves(), 2)
 })

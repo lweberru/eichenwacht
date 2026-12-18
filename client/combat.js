@@ -133,12 +133,12 @@ export const wears = (mode) => weapons[mode].group === 'melee' && mode !== 'wres
 export function weaponKey(p) {
   return equipped(p, p.weapon)?.id || 'starter'
 }
-export function costText(mode, t) {
+export function costText(mode, t, freeCombat = false) {
   const magic = mode === 'magic'
   return (
     (t?.sp || 5) +
     (magic ? ' Mana' : ' Ausdauer') +
-    (!t
+    (!t || freeCombat
       ? ''
       : magic
         ? ' + 1 Sternkraut'
@@ -160,7 +160,7 @@ export function accuracy(p, school = p.weapon) {
 export const keys = ['1', '2', '3']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)
-export function techniqueInfo(mode, i) {
+export function techniqueInfo(mode, i, freeCombat = false) {
   const t = techniques[mode][i]
   return [
     t.name,
@@ -169,7 +169,7 @@ export function techniqueInfo(mode, i) {
     shapeText(t),
     techniqueRange(mode, t).toLocaleString('de-DE') + ' m',
     effectText[t.effect],
-    costText(mode, t),
+    costText(mode, t, freeCombat),
     'Pause ' + t.seconds + ' s',
   ].join(' · ')
 }
@@ -181,4 +181,16 @@ export function contact(motion) {
     motion.ms *
       ({ archery: 0.76, crossbow: 0.76, mace: 0.66, magic: 0.63, axe: 0.61 }[motion.weapon] || 0.55),
   )
+}
+
+// Milliseconds from the start of the pose to the first frame of the impact.
+export const arrowRelease = (ms) => Math.round(ms * 0.58)
+export const arrowTravel = 290
+export function impactTime(fx, motion) {
+  if (fx === 'arrow')
+    return motion?.slot >= 0 ? contact(motion) : arrowRelease(motion?.ms || 0) + arrowTravel
+  if (fx === 'spark') return contact(motion)
+  if (['bolt', 'chain', 'jump'].includes(fx)) return 160
+  if (['fire', 'ice', 'blizzard', 'drain', 'meteor', 'burst'].includes(fx)) return 410
+  return 0
 }

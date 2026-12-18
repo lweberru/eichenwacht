@@ -5,6 +5,8 @@ import { slope, leap } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
+import { stickPosition } from './stickPosition.js'
+import { roomEditor } from './arrange.js'
 import { chapters } from './crown.js'
 import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
@@ -66,6 +68,8 @@ function transmit(m) {
 }
 const motion = playback()
 function leave() {
+  editor.close()
+  stickEditor.close()
   gm.role(false)
   motion.clear()
   release()
@@ -208,6 +212,13 @@ const ui = setup(
   camera,
   (id, length) => view.speak(id, length),
 )
+const editor = roomEditor(() => state, send)
+document.addEventListener('click', (e) => {
+  if (!ready || !e.target.closest('[data-arrange]')) return
+  release()
+  ui.open('')
+  editor.open()
+})
 function selectMate(id) {
   cancelAim()
   goal = null
@@ -255,7 +266,10 @@ function connect() {
       if (Object.hasOwn(m, 'role')) gm.role(m.role)
       return
     }
-    if (m.gm) return gm.receive(m.gm)
+    if (m.gm) {
+      if (m.gm.remaining && gm.allowed) ui.restoreCommands(m.gm)
+      return gm.receive(m.gm)
+    }
     if (m.guildBook || m.guildChanged || m.guildChat) return ui.guildUpdate(m)
     if (m.state) {
       if (!ready) {
@@ -286,9 +300,16 @@ function connect() {
       }
       player.trip = m.me.trip
       player.room = m.me.room
-      if (!!m.testing !== !!state?.testing)
-        $('#admin-chat').textContent = m.testing ? 'Test aktiv' : 'Admin'
+      if (!!m.testing !== !!state?.testing || !!m.me.freeCombat !== !!state?.me.freeCombat) {
+        const admin = $('#admin-chat')
+        admin.textContent = m.testing ? (m.me.freeCombat ? 'Test ∞' : 'Test aktiv') : 'Admin'
+        admin.title = m.testing
+          ? 'Test · Karte ohne Nebel · ' +
+            (m.me.freeCombat ? 'Ohne Materialverbrauch im Kampf' : 'Normale Kampfkosten')
+          : 'Figuren verwalten · /admin'
+      }
       state = m
+      editor.update(m)
       anchor = performance.now()
       motion.push(m, anchor)
       if (!dir.dx && !dir.dz) player.a = m.me.a
@@ -303,6 +324,7 @@ function connect() {
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase)
     } else if (m.log) {
+      if (m.tone === 'bad') editor.error(m.log)
       if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
       if (m.tone !== 'sys') notice(m.log, m.tone)
@@ -350,6 +372,10 @@ function connect() {
   }
 }
 function effect(m) {
+  if (m.fx === 'impact') {
+    effects.push({ ...m, t: performance.now() })
+    return
+  }
   const actor = view.actors.get(m.id)
   if (!actor) return
   if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
@@ -370,6 +396,7 @@ function effect(m) {
   }
   view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+  if (m.flight) return
   const t = performance.now() + contact(m.motion)
   effects.push({ ...m, t })
   for (const other of m.motion?.hits || []) effects.push({ ...other, fx: m.fx, motion: m.motion, t })
@@ -405,7 +432,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || gm.open || state?.me.death || state?.me.jail) return
+  if (e.defaultPrevented || gm.open || editor.active || state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -677,6 +704,12 @@ const touch = touchControls(canvas, {
     focus = null
     hover = null
   },
+})
+const stickEditor = stickPosition($('#stick'), release)
+document.addEventListener('click', (e) => {
+  if (!ready || !e.target.closest('[data-stick-position]')) return
+  ui.open('')
+  stickEditor.open()
 })
 const gestures = gameGestures(document, window.visualViewport, release)
 let orbit
@@ -1224,6 +1257,7 @@ function frame(now) {
       ui.page === 'home',
       state.now + Math.min(100, Math.max(0, now - anchor)),
       visual.clock,
+      editor,
     )
     overlays(arr, now)
     sky(state)

@@ -57,7 +57,8 @@ export function inventory(p, now, { button, row, tags }) {
   }
   const mode = p.weapon
   html += '<p class="equipped">Standard · ' + costText(mode) + '<br>'
-  if (wears(mode))
+  if (p.freeCombat) html += 'Test · Keine Zauberzutaten, kein Pfeilverbrauch und kein Waffenverschleiß.'
+  else if (wears(mode))
     html +=
       'Schärfe · ' +
       (thresholdWear - (p.wear?.[weaponKey(p)] || 0)) +

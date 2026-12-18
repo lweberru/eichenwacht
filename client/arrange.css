@@ -1,0 +1,115 @@
+#arrange {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffedc8;
+  user-select: none;
+  touch-action: none;
+  overflow: hidden;
+}
+#arrange::backdrop {
+  background: transparent;
+}
+body:has(#arrange[open]) :is(#labels, #shade, #hud) {
+  visibility: hidden;
+}
+#arrange section {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+#arrange [data-piece] {
+  position: absolute;
+  margin-left: 50vw;
+  margin-top: 50dvh;
+  border: 1px dashed #ffedc499;
+  border-radius: 5px;
+  cursor: grab;
+}
+#arrange [data-piece]:active {
+  cursor: grabbing;
+}
+#arrange .chosen {
+  background: #38ffb315;
+  outline: 2px solid #6fffc9;
+  box-shadow: inset 0 0 18px #3bffbd55;
+}
+#arrange .blocked {
+  background: #ea301955;
+  outline-color: #ff816d;
+  box-shadow: inset 0 0 18px #ff5b4355;
+}
+#arrange header,
+#arrange footer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 97vw;
+  background: var(--panel);
+  border: 1px solid #b0864b;
+  box-shadow: var(--trim);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+#arrange header {
+  top: max(6px, env(safe-area-inset-top));
+}
+#arrange footer {
+  bottom: max(6px, env(safe-area-inset-bottom));
+}
+#arrange strong {
+  font:
+    bold 16px Title,
+    serif;
+  color: var(--gold);
+}
+#arrange select,
+#arrange button {
+  min-height: 34px;
+  background: #141d23;
+  border: 1px solid #937243;
+  border-radius: 6px;
+  padding: 4px 11px;
+  color: #ffedc8;
+}
+#arrange select {
+  max-width: 39vw;
+  min-width: 0;
+  font-size: 16px;
+}
+#arrange [data-finish] {
+  background: #21564b;
+  border-color: #5da38e;
+}
+#arrange output {
+  color: #a4efd5;
+  text-align: center;
+}
+#arrange .bad {
+  color: #ffad95;
+}
+@media (max-width: 630px) {
+  #arrange strong {
+    display: none;
+  }
+  #arrange header,
+  #arrange footer {
+    gap: 5px;
+    font-size: 12px;
+    padding: 7px;
+  }
+  #arrange button {
+    padding: 4px 9px;
+  }
+}

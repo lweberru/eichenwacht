@@ -33,6 +33,9 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+// A shot can arrive between two simulation ticks. Count its full flight
+// from receipt instead of backdating it to the last frame.
+game.projectiles.clock = Date.now
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',

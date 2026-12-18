@@ -1,4 +1,5 @@
-import { endTest } from './testProfile.js'
+import { endTest, freeCombat } from './testProfile.js'
+import { Projectiles } from './projectiles.js'
 import { airTime, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
@@ -167,6 +168,7 @@ export class Game {
     this.hazards = new Hazards(this)
     this.elements = new Elements(this)
     this.fields = new Fields(this)
+    this.projectiles = new Projectiles(this)
     this.command = command
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
@@ -252,9 +254,9 @@ export class Game {
   leave(s, rest = false) {
     const { p } = s
     if (this.online.get(p.id) !== s) return
+    if (!p.death) explore(this, s)
     endTest(this, p)
     release(s)
-    if (!p.death) explore(this, s)
     if (!rest && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) {
       this.unattended(p, s.next)
       return
@@ -266,8 +268,8 @@ export class Game {
   broadcast(m) {
     for (const s of this.online.values()) s.send(m)
   }
-  event(p, fx, target = p, value, motion) {
-    const packet = { fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion }
+  event(p, fx, target = p, value, motion, flight) {
+    const packet = { fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion, flight }
     // Never reveal a concealed character's coordinates via effects, even with a guessed ID.
     if (invisible(target, this.now)) return this.online.get(target.id)?.send(packet)
     if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
@@ -423,6 +425,7 @@ export class Game {
       return
     }
     if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)
+    if (m.op === 'arrange') return this.housing.handle(s, m, pay)
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
@@ -1013,9 +1016,7 @@ export class Game {
       ? this.fields.prepare(p, key, spell.range, point, foe, heading)
       : field
         ? this.elements.target(p, key, point, spell)
-        : foe
-          ? this.elements.plan(key, foe)
-          : null
+        : null
     if ((field || lasting) && !effect) return err('Kein passendes Geländeziel in Reichweite.')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
@@ -1034,35 +1035,23 @@ export class Game {
     }
     if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
-    if (!pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
+    if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     if (spell.power || lasting) delete p.invisibleUntil
     p.mp -= spell.mana
     recharge(p, key, now, recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)
     if (lasting) return effect()
-    if (spell.power && !field) {
-      if (!foe) {
-        const impact = freePoint(p, heading, spell.range)
-        this.elements.plan(key, impact)?.(p)
-        return this.event(p, key, impact)
-      }
-      if (!lands(this, p, foe, key, 'magic')) return
-    }
-    const skill = key === 'heal' ? 'heal' : 'magic'
-    const bonus = Math.floor((p.skills[skill] || 0) / 5)
-    if (key === 'heal') train(p, skill, 'magic')
-    else if (key === 'chorus') train(p, skill, 'spirit', 'heal')
-    else if (group || key === 'spring' || key === 'ward') train(p, skill, 'spirit')
-    else if (foe && !field) train(p, skill, 'evaluate')
-    else train(p, skill)
-    if (group) return groupSpell(this, p, key, group)
-    if (effect) effect(p)
-    if (field) {
-      p.a = Math.atan2(point.x - p.x, point.z - p.z)
-      this.event(p, key, { x: point.x, z: point.z })
-      return
+    const bonus = Math.floor((p.skills.magic || 0) / 5)
+    if (field || (spell.power && !foe)) {
+      const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
+      p.a = Math.atan2(aim.x - p.x, aim.z - p.z)
+      return this.projectiles.launch(p, key, aim, undefined, () => {
+        if (field) train(p, 'magic')
+        this.elements.plan(key, aim)?.(p)
+      })
     }
     if (foe) {
+      if (!lands(this, p, foe, key, 'magic')) return
       let damage =
         spell.power +
         (p.insight > now ? 12 : 0) +
@@ -1070,42 +1059,18 @@ export class Game {
         Math.floor(rank(p, 'evaluate') / 10) +
         Math.floor((p.stats.int - 25) / 6)
       if (foe.name) damage = versusPlayer(damage, 0, true)
-      if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
-      this.event(p, key, foe, foe.name ? this.damage(foe, damage, true, 0.35) : damage)
-      const center = { x: foe.x, z: foe.z }
-      if (key === 'blizzard') foe.slow = now + (foe.name || foe.elite ? 2000 : 6000)
-      if (key === 'drain')
-        p.hp = Math.min(
-          maxima(p).hp,
-          p.hp +
-            Math.floor(
-              Math.min(34, foe.hp, foe.name ? this.damage(foe, damage, true, 0.35) : damage) / 2,
-            ),
-        )
-      this.hit(p, foe, damage, true)
-      if (spell.radius) {
-        const extra = this.mobs
-          .filter(
-            (m) =>
-              m !== foe &&
-              this.hunts.canHit(p, m) &&
-              m.hp > 0 &&
-              species[m.type].dmg &&
-              !safe(m) &&
-              dist(center, m) <= spell.radius &&
-              sight(center, m) &&
-              sight(p, m),
-          )
-          .sort((a, b) => dist(center, a) - dist(center, b))
-          .slice(0, key === 'chain' ? 3 : 8)
-        for (const m of extra) {
-          const half = Math.floor(damage / 2)
-          if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
-          this.event(foe, key === 'chain' ? 'jump' : 'splash', m, half)
-          this.hit(p, m, half, true)
-        }
-      }
-    } else if (key === 'heal') {
+      return this.projectiles.launch(p, key, foe, undefined, () => {
+        train(p, 'magic', 'evaluate')
+        this.elements.plan(key, foe)?.(p)
+        this.spellImpact(p, key, foe, damage)
+      })
+    }
+    if (key === 'heal') train(p, 'heal', 'magic')
+    else if (key === 'chorus') train(p, 'magic', 'spirit', 'heal')
+    else if (group || key === 'spring' || key === 'ward') train(p, 'magic', 'spirit')
+    else train(p, 'magic')
+    if (group) return groupSpell(this, p, key, group)
+    if (key === 'heal') {
       const n = Math.min(maxima(patient).hp - patient.hp, 28 + bonus)
       this.support(p, patient, n)
       patient.hp += n
@@ -1142,6 +1107,63 @@ export class Game {
         q.hp += n
         q.sp = maxima(q).sp
         this.event(p, key, q, Math.ceil(n))
+      }
+    }
+  }
+  spellImpact(p, key, foe, damage) {
+    const now = this.now,
+      spell = spells[key]
+    if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
+    this.event(
+      p,
+      'impact',
+      foe,
+      foe.name ? this.damage(foe, damage, true, 0.35) : damage + (foe.weak > now ? foe.extra : 0),
+    )
+    const center = { x: foe.x, z: foe.z }
+    if (key === 'blizzard') foe.slow = now + (foe.name || foe.elite ? 2000 : 6000)
+    if (key === 'drain')
+      p.hp = Math.min(
+        maxima(p).hp,
+        p.hp +
+          Math.floor(Math.min(34, foe.hp, foe.name ? this.damage(foe, damage, true, 0.35) : damage) / 2),
+      )
+    this.hit(p, foe, damage, true)
+    if (spell.radius) {
+      const extra = this.mobs
+        .filter(
+          (m) =>
+            m !== foe &&
+            this.hunts.canHit(p, m) &&
+            m.hp > 0 &&
+            species[m.type].dmg &&
+            !safe(m) &&
+            dist(center, m) <= spell.radius &&
+            sight(center, m) &&
+            sight(p, m),
+        )
+        .sort((a, b) => dist(center, a) - dist(center, b))
+        .slice(0, key === 'chain' ? 3 : 8)
+      for (const m of extra) {
+        const half = Math.floor(damage / 2)
+        if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
+        if (key === 'chain') {
+          this.projectiles.launch(
+            p,
+            'jump',
+            m,
+            undefined,
+            () => {
+              this.event(p, 'impact', m, half)
+              this.hit(p, m, half, true)
+            },
+            [],
+            foe,
+          )
+        } else {
+          this.event(p, 'splash', m, half)
+          this.hit(p, m, half, true)
+        }
       }
     }
   }
@@ -1314,6 +1336,7 @@ export class Game {
         }
       }
     }
+    this.projectiles.tick()
     this.watch.tick(dt)
     if (this.tickCount % 5 === 0)
       for (const s of this.online.values()) if (now >= s.greetAt) this.dialogue.greet(s)
@@ -1419,15 +1442,15 @@ export class Game {
         const special = windUp(this, m, q, strike)
         this.cry(m, special ? 'special' : 'attack')
         if (special) continue
-        if (kind.slow) q.slow = now + kind.slow
-        if (m.type === 'dragon') this.elements.plan('fire', q)?.(m)
-        this.event(
-          m,
-          m.type === 'dragon' ? 'fire' : kind.range ? 'bolt' : 'bite',
-          q,
-          this.damage(q, strike, kind.magic, pierce),
-        )
-        this.hurt(q, strike, m, kind.magic, pierce)
+        const attack = () => {
+          if (kind.slow) q.slow = this.now + kind.slow
+          if (m.type === 'dragon') this.elements.plan('fire', q)?.(m)
+          this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce))
+          this.hurt(q, strike, m, kind.magic, pierce)
+        }
+        if (kind.range)
+          this.projectiles.launch(m, m.type === 'dragon' ? 'fire' : 'bolt', q, undefined, attack)
+        else attack()
         m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
     }
@@ -1527,7 +1550,7 @@ export class Game {
       rules: this.rules,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: p,
+      me: freeCombat(this, p) ? { ...p, freeCombat: true } : p,
       entities,
       spent: Object.keys(this.spent),
       timber: this.timber,

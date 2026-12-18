@@ -1,4 +1,5 @@
 import { gameMaster } from './gm.js'
+import { hasCommand } from '../client/commands.js'
 import { endTest } from './testProfile.js'
 import { sleep } from './survival.js'
 import { editSpawn } from './spawns.js'
@@ -360,12 +361,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
           roster()
           return
         }
-        if (
-          m.op === 'gm' ||
-          (['chat', 'guildChat'].includes(m.op) &&
-            typeof m.text === 'string' &&
-            m.text.trimStart().startsWith('/'))
-        ) {
+        if (m.op === 'gm' || (['chat', 'guildChat'].includes(m.op) && hasCommand(m.text))) {
           if (!a.admin) return send({ gm: { error: 'Nur für Administratoren.' } })
           if (m.op !== 'gm' && !session) return fail('Bitte zuerst eine Figur auswählen.')
           const response = gameMaster(game, a, session, m, save)

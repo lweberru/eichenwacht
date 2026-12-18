@@ -1,3 +1,5 @@
+import { guideHome, guideMate, journeyLabel, route, follow } from '../client/visits.js'
+import { partyPins } from '../client/partyMap.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -42,6 +44,7 @@ test('A group protects members from friendly fire and theft, validates healing a
     'max',
     'name',
     'online',
+    'position',
   ])
   const id = b.p.id
   op(a, 'act', { key: 1, id })
@@ -377,4 +380,88 @@ test('Ground picking and steering remain inverse to screen axes for every camera
       assert.ok(Math.abs(axis.horizontal(dx, dz) - 1) < 1e-8)
       assert.ok(Math.abs(axis.depth(dx, dz) - 2) < 1e-8)
     }
+})
+
+test('Team positions stay private, track active players beyond sight and vanish with stealth or a leave', () => {
+  const { g, a, b, c, invite, team } = setup()
+  invite()
+  const snap = () => g.snapshot(a).party
+  const locate = () => snap().members.find((m) => m.id === b.p.id)?.position
+  Object.assign(b.p, { x: 220, z: 80 })
+  assert.ok(!g.snapshot(a).entities.some((e) => e.id === b.p.id))
+  assert.deepEqual([locate().x, locate().z], [220, 80])
+  assert.ok(!g.snapshot(c).party)
+  const saved = g.db.atlases[a.p.id][0]
+  guideMate(b.p.id)
+  assert.match(journeyLabel(a.p, g.now, snap()), /Bela · SO/)
+  b.p.x = -150
+  assert.match(journeyLabel(a.p, g.now, snap()), /Bela · SW/)
+  for (const k of ['invisibleUntil', 'hidden', 'death', 'jail']) {
+    b.p[k] = g.now + 1000
+    assert.equal(locate(), undefined)
+    delete b.p[k]
+  }
+  b.away = true
+  assert.equal(locate(), undefined)
+  assert.equal(journeyLabel(a.p, g.now, snap()), '')
+  assert.equal(route, undefined)
+  b.away = false
+  assert.equal(g.db.atlases[a.p.id][0], saved)
+  team(b, 'leave')
+  assert.equal(locate(), undefined)
+  assert.ok(!g.snapshot(b).party)
+})
+
+test('Team navigation shows the appropriate gate or stairs, never coordinates in an unrelated interior', () => {
+  const { g, a, b, invite } = setup()
+  invite()
+  const locate = () => g.snapshot(a).party.members[1].position
+  Object.assign(b.p, { x: 900, z: 5 })
+  assert.equal(locate().x, 0)
+  assert.equal(locate().z, 30)
+  assert.match(locate().via, /Aschengruft · Ebene 2/)
+  Object.assign(a.p, { x: 500, z: 5 })
+  assert.equal(locate().via, 'Zur Treppe')
+  Object.assign(a.p, { x: 900, z: 9 })
+  assert.equal(locate().x, 900)
+  assert.equal(locate().via, undefined)
+  Object.assign(b.p, { x: 100, z: -100 })
+  assert.equal(locate().via, 'Zum Ausgang')
+  Object.assign(a.p, { x: 5, z: 9 })
+  g.db.homes.push({ id: 'cabin', x: -70, z: -52, guests: [] })
+  Object.assign(b.p, { x: 2201, z: -1, room: { x: 2200, id: 'cabin', size: 0 } })
+  assert.deepEqual(locate(), { x: -70, z: -52, via: 'Hauseingang' })
+  Object.assign(a.p, { x: 2200, z: 0, room: { x: 2200, id: 'cabin', size: 0 } })
+  assert.equal(locate().x, 2201)
+  delete b.p.room
+  Object.assign(b.p, { x: -70, z: -52 })
+  assert.equal(locate().via, 'Ins Freie')
+})
+test('Home guidance uses the owner only, survives a dungeon visit and restores the quest when reached', () => {
+  follow()
+  const p = { id: 'a', x: 0, z: 0 },
+    home = { id: 'h', owner: 'a', x: -70, z: -52 }
+  guideHome({ id: 'b' }, home)
+  assert.equal(route, undefined)
+  guideHome(p, home)
+  assert.equal(journeyLabel(p, 1), 'Mein Haus · NW · 87 m')
+  assert.match(journeyLabel({ ...p, x: 500, z: 10 }, 1), /Zum Ausgang/)
+  assert.match(journeyLabel({ ...p, x: -70, z: -47.7 }, 1), /erreicht/)
+  assert.equal(route, undefined)
+})
+test('Four distant or overlapping teammate pins stay legible within both charts', () => {
+  const player = { id: 0, x: 0, z: 0 }
+  for (const full of [true, false]) {
+    const width = full ? 900 : 380
+    const project = (n) => width / 2 + n
+    for (const x of [0, 20, 900, -900]) {
+      const group = Array.from({ length: 5 }, (_, id) => ({ id, position: { x, z: x } }))
+      const pins = partyPins(group, project, project, width, player, full)
+      assert.equal(pins.length, 4)
+      for (const p of pins) {
+        assert.ok(p.x > p.r && p.y > p.r && p.x < width - p.r && p.y < width - p.r)
+        assert.ok(pins.every((q) => q === p || Math.hypot(p.x - q.x, p.y - q.y) > 2 * p.r))
+      }
+    }
+  }
 })

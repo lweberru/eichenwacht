@@ -36,6 +36,7 @@ const entry = (p, h, button) => {
     html +=
       button('Aufschließen & eintreten', 'enter', h.id, h.wear === 4) +
       (own ? '' : ' ' + button('Hausladen', 'store', h.id))
+  else if (own) html += button('Heimweg anzeigen', 'guideHome')
   if (h.stone || own)
     html +=
       '<p><button data-go="guilds">' +
@@ -66,6 +67,8 @@ export function residence(state, home, button, row) {
     if (p.room) {
       html +=
         '<h3>Einrichtung</h3><p>Zum Übernachten braucht jede Figur ein freies Bett. Ein Ofen genügt für alle Gäste.</p>'
+      if (Object.values(home.items).some(Boolean))
+        html += '<button data-arrange>Möbel verschieben</button>'
       for (const [k, v] of Object.entries(furniture)) {
         const n = home.items[k] || 0,
           max = k === 'bed' ? blueprints[home.size].beds : 1

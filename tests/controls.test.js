@@ -1,3 +1,4 @@
+import { fitStick } from '../client/stickPosition.js'
 import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
 import { fitWindow } from '../client/windows.js'
 import test from 'node:test'
@@ -433,4 +434,25 @@ test('Dragged panels stay within the visible window after screen size changes', 
       assert.ok(b.y >= 6 && b.y + height <= h - 5)
     }
   }
+})
+
+test('Stick adjustments respect the left hand, screen edges and nearby buttons without altering default steering', () => {
+  const box = { left: 28, right: 254, top: 568, bottom: 794 }
+  const obstacles = [
+    { left: 366, top: 725, bottom: 794, width: 448 },
+    { left: 476, top: 600, bottom: 710, width: 228 },
+  ]
+  const fit = (x, y) => fitStick(x, y, box, 1180, 820, obstacles)
+  assert.deepEqual(fit(64, -53), { x: 64, y: -53 })
+  assert.deepEqual(fit(0, 0), { x: 0, y: 0 })
+  assert.deepEqual(fit(-500, 500), { x: -22, y: 20 })
+  assert.equal(fit(500, 0).x, 104)
+  assert.ok(fit(500, -500).y >= -190)
+  assert.ok(fit(500, -120).x > 104)
+  const compact = fitStick(500, 80, { left: 6, right: 148, top: 590, bottom: 734 }, 390, 844, [
+    { left: 168, top: 535, bottom: 755, width: 55 },
+    { left: 18, top: 759, bottom: 821, width: 350 },
+  ])
+  assert.ok(compact.x <= 12)
+  assert.ok(compact.y <= 17)
 })

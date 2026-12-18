@@ -130,6 +130,8 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
+**Steuerkreis anpassen.** Öffne auf dem Touchscreen das Zahnrad und tippe auf **Steuerkreis verschieben**. Ziehe den Kreis mit dem Finger an die gewünschte Stelle und bestätige mit **Fertig**. **Standard → Fertig** stellt die ursprüngliche Position wieder her. Dein Browser merkt sich Hoch- und Querformat getrennt.
+
 **Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Über **Ziel** kannst du auch Gegner in Reichweite deiner Spezialangriffe auswählen. Reicht der normale Angriff zu kurz, nennt dir die Anzeige ein passendes Manöver, sofern du den nötigen Rang hast. Du kannst auch mit dem Steuerknüppel näher herangehen. Wenn du im Zauberbuch **Gelände** gewählt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
@@ -277,6 +279,12 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
 6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Der Server stellt das Gepäck spätestens zehn Minuten nach der Bergung automatisch zu. Die Rückgabe erfolgt sofort, wenn ihr euch weder ein Team noch eine Gilde teilt. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
 
+**Teammitglieder wiederfinden.** Die Nummer am Lebensbalken entspricht der Markierung auf Weltkarte und Minikarte. Am Rand der Minikarte erkennst du, in welcher Richtung entfernte Mitglieder sind. Wähle **Team (9) → Finden** beim Namen oder tippe auf die Nummer auf der Weltkarte (**M**). Richtung und Entfernung folgen der Figur. In anderen Räumen und Dungeons siehst du zuerst den passenden Zugang oder Ausgang. Bei Ankunft oder mit **×** erscheint dein vorheriges Auftragsziel wieder.
+
+Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, inhaftierte oder gefallene Figuren verschwinden von der Karte. Entdeckte Gebiete bleiben für jede Figur getrennt.
+
+![Hagen und die eigene Waldhütte auf der Weltkarte mit Entfernung und Richtung](docs/Teamkarte.jpg)
+
 ![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
 
 ![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
@@ -379,7 +387,7 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Die Schmieden und der Reparaturdienst am Marktstand schärfen Waffen für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
 
-**Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Der Server entscheidet beim Auslösen über den Treffer. Klang, Leuchtspuren und Zahlen begleiten die Bewegung. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
+**Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Bei Bogen, Armbrust, Stabangriffen und Geschosszaubern zahlst du beim Auslösen. Erst beim sichtbaren Einschlag entstehen Schaden, Verlangsamung, Geländewirkung und gegebenenfalls Beute. Der Durchschuss trifft nahe Gegner zuerst. Beim Kettenblitz fliegt jeder Folgeblitz vom ersten Ziel aus weiter. Ein inzwischen geschütztes PvP-Ziel bleibt unversehrt. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Ein Weltboss unter halber Gesundheit greift schneller an und kann mehrere Stellen zugleich markieren.
 
@@ -650,14 +658,19 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 2. Suche außerhalb der Orte eine trockene, ebene Lichtung. Die Bauvorschau zeigt an, wenn ein Hang zu steil ist. Eine mögliche Wiese liegt bei X −70, Z −52 am Hirschrücken. Unter **H** erscheint der Baukreis 4,3 m nördlich deiner Figur. Bewege dich bis der Kreis grün wird. Halte Abstand zu Straßen, Häfen, Personen, Beute, Patrouillen und Spawnpunkten. Während eines Kampfes kannst du weder bauen noch eintreten.
 3. Wähle den Bauplan und **Haus errichten**. Die Waldhütte setzt Schreinerei 70, Holzfällen 50 und Schmiedekunst 45 voraus. Sie kostet zwölf Bausätze, 220 Holz, 95 Eisenerz, 900 Gold und zwei Wächterkerne. Pro Figur ist ein Haus möglich. Später kannst du zur nächstgrößeren Stufe oder direkt zum Gutshaus ausbauen. Du zahlst die Differenz. [Alle Baupläne](HANDBUCH.md#hausbau)
 4. Am Haus öffnet **E** das Hausmenü. Wähle **Aufschließen & eintreten**. Dein Schlüssel ist an die Figur gebunden. Unter **H** kannst du den Namen einer anderen Figur eingeben und ihr einen Gastschlüssel geben. Ziehst du ihn wieder ein, kehrt der Gast nach Lichtfurt zurück, sofern kein Gildenschlüssel mehr gilt. Nur der Eigentümer hat Zugriff auf das Lager und darf umbauen.
-5. Baue innen über **H** einen Ofen und mindestens ein Bett. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.
-6. Jede Woche ohne Besuch kostet eine Zustandsstufe. Nach vier Stufen ist das Haus unbewohnbar. Jede Stufe lässt sich am Haus mit 32 Holz und 12 Eisenerz beheben. Der Lagerinhalt bleibt erhalten.
+5. Öffne drinnen **H → Einrichtung**. Wähle **Bauen** neben **Bett** für 26 Holz, 10 Sternkraut und 6 Silbernesseln. Zum Schlafen brauchst du zusätzlich einen **Steinofen** für 18 Holz, 36 Eisenerz und 8 Mondsplitter. Waldhütte, Landhaus und Gutshaus haben Platz für ein, drei oder fünf Betten. Wer mit **Schlafen & Figur wechseln** rastet, belegt ein Bett bis zur Rückkehr. Gäste dürfen kochen und ein freies Bett benutzen. Ein Ofen genügt für alle. Zusätzlich kannst du Tisch, Teppich, Regal und Blumenkübel herstellen. Innen sind Kämpfe gesperrt. Mit **Ins Freie** verlässt du das Haus.
+6. Über **H → Möbel verschieben** siehst du den ganzen Raum von oben. Ziehe das Möbelstück mit Maus oder Finger an einen freien Platz. Du kannst es auch oben auswählen und auf das Ziel tippen. Grün zeigt einen freien Platz, Rot erklärt das Hindernis. Loslassen speichert eine gültige Position. **Drehen** oder **R** dreht um 90 Grad. Für Feinarbeit nutze die Pfeiltasten und bestätige mit Enter. Der Teppich bleibt begehbar. Mit **Fertig** kehrst du zur bisherigen Kamera zurück.
+7. Jede Woche ohne Besuch kostet eine Zustandsstufe. Nach vier Stufen ist das Haus unbewohnbar. Jede Stufe lässt sich am Haus mit 32 Holz und 12 Eisenerz beheben. Der Lagerinhalt bleibt erhalten.
 
 **Beim Update auf 0.12.0** werden alte Spielerhäuser samt Lager beim ersten Start einmalig entfernt. Sichere vor einer eigenen Aktualisierung den Spielstand. Die neuen Häuser und Gastschlüssel bleiben bei weiteren Neustarts bestehen.
+
+**Nach Hause finden.** Tippe auf das türkisfarbene Haus auf der Weltkarte (**M**) oder wähle **H → Heimweg anzeigen**. Die Minikarte weist dir die Richtung. Oben siehst du die verbleibende Luftlinie in Metern. Am Haus oder mit **×** endet die Führung und dein bisheriges Auftragsziel erscheint wieder.
 
 ![Die drei Hausgrößen im Baumenü](docs/Hausbau.jpg)
 
 ![Ein Landhaus mit zwei Betten, Ofen und Möbeln](docs/Landhaus.jpg)
+
+![Möbel verschieben in der Waldhütte mit ausgewähltem Steinofen](docs/Einrichtung.jpg)
 
 ## Ersten Admin einrichten
 
@@ -683,9 +696,30 @@ Als Admin öffnest du **Figurenwahl → Welt verwalten → Figuren bearbeiten**,
 
 **Vorübergehend testen.** Wähle im Spiel bei deiner eigenen Figur **Rang 100 testen** oder gib `/test 100` ein. Möglich sind Ränge von 25 bis 100. Alle Grundwerte und Fertigkeiten erhalten diesen Rang, alle Sprüche werden gelernt und die drei Balken aufgefüllt. Die Rangliste verwendet weiter die ursprünglichen Fertigkeiten und Sprüche. Mit `/test aus`, bei Abmeldung, Verbindungsabbruch, Serverneustart, Rollenentzug oder Tod kehren die ursprünglichen Grundwerte, Übungsstände und Sprüche zurück. Übung und neu gelernte Zauber aus dem Test werden verworfen. Todesfolgen gelten für die ursprüngliche Figur.
 
+**Kampf und Karte im Test.** Der Chat zeigt **Test ∞**. Zauber und Stabtechniken verbrauchen keine Zutaten, Spezialschüsse keine Pfeile und Nahkampfmanöver keine Waffenschärfe. Die passende Waffe, Fertigkeiten, Mana, Ausdauer und Abklingzeiten gelten weiter. Mit `/verbrauch an` spielst du mit normalen Kampfkosten, mit `/verbrauch aus` wieder ohne Materialkosten. Du kannst das auch im Adminfenster umstellen. Karte und Minikarte zeigen die ganze jeweilige Ebene. Während des Tests trägt der Server keine Entdeckungen in deine gespeicherte Karte ein. Nach dem Test erkundest du an deiner aktuellen Position normal weiter.
+
 **Die Welt bleibt aktiv.** Inventar, Handel, Karma, Quests und andere Auswirkungen im Spiel bleiben bestehen. `/paket` ergänzt dauerhaft drei legendäre Waffen, Rüstung, Schild, Pfeile, Verbände und Zutaten. Mit `/ausrüsten Erstes Licht` wählst du den Stab, sofern du den nötigen Magierang hast. Nutze zum Ausprobieren am besten eine eigene Testfigur.
 
 **Befehle im Chat.** Drücke **Enter**, tippe den Befehl und sende mit **Enter**. In Welt- und Gildenchat bleiben Eingaben mit führendem Schrägstrich privat, auch bei Tippfehlern. `/hilfe` zeigt die [Befehlsliste](HANDBUCH.md#adminbefehle). Ohne Ziel bearbeitest du die eigene aktive Figur. Mit `/für Ada von See /skill Magie 80` setzt du gezielt den Magierang von Ada von See, auch offline. Rangänderungen beginnen jeweils bei null Teilfortschritt. Reguläre Änderungen speichert der Server sofort und führt die letzten 100 Verwaltungseingriffe im internen Protokoll. Onlinefiguren erhalten bei Eingriffen an ihrer Figur einen Hinweis.
+
+**Mehrere Befehle einfügen.** Kopiere bis zu 24 Zeilen in den Chat, jeweils einen Befehl pro Zeile mit höchstens 160 Zeichen. Prüfe die Vorschau und drücke einmal **Enter** oder tippe auf **↵**. Mit **Umschalt + Enter** fügst du eine Zeile ein. Leere Zeilen werden übersprungen. Text zwischen Befehlen blockiert die ganze Liste. Scheitert ein Befehl, bleiben vorherige Änderungen wirksam. Die fehlerhafte Zeile und alle folgenden stehen zur Korrektur wieder im Chat.
+
+**Waldhütte mit Gilde, Bett und Ofen testen.** Nutze eine eigene Figur ohne Haus und Gilde. Die Mengen sind Zielbestände. Die Befehle können auch vorhandene Vorräte verringern. Kopiere den ganzen Block.
+
+```text
+/test 100
+/item Bausatz 12
+/item Holz 264
+/item Eisenerz 161
+/item Wächterkern 2
+/item Mondsplitter 16
+/wert Gold 1100
+/item Sternkraut 10
+/item Silbernessel 6
+/tp -70 -47.7
+```
+
+Der letzte Befehl führt zu einem möglichen Bauplatz. Ist er belegt, gehe bis zur grünen Vorschau weiter. Wähle **H → Waldhütte → Haus errichten** und **Aufschließen & eintreten**. Baue unter **H → Einrichtung** ein Bett und einen Steinofen. Wähle im eigenen Haus **Gilde gründen → Gründen**, gib den Namen ein und wähle das Wappen. Bestätige mit **Gildenstein einbauen & gründen**. Haus, Möbel, Gilde und Inventar bleiben nach `/test aus` bestehen.
 
 **Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte.
 

@@ -1,3 +1,4 @@
+import { memberLink } from './partyMap.js'
 import { dist, safe, skills } from './world.js'
 import { sight } from './depths.js'
 
@@ -26,7 +27,7 @@ export function partyKey(state) {
   return [
     state.party?.invite,
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
-    mates(state).map(({ id, name, online, away }) => [id, name, online, away]),
+    mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
     nearby(state).map((o) => [o.id, o.name, o.invited]),
   ]
 }
@@ -62,7 +63,7 @@ export function partyPanel(state) {
     html +=
       '<p>Wähle eine Figur in Sichtweite bis 18 m. Deine erste Einladung gründet ein Team für bis zu fünf Personen.</p>'
   else {
-    html += '<h3>Dein Team · ' + team.length + ' / 5</h3>'
+    html += '<h3>Dein Team · ' + team.length + ' / 5</h3>' + team.map(memberLink).join('')
     for (const [i, q] of team.entries()) {
       html +=
         '<div class="row"><div><strong>' +
@@ -262,7 +263,7 @@ export function cooperation(send, select, action) {
     menu.classList.toggle('invited', !!invite)
     menu.querySelector('span').textContent = invite ? 'Einladung' : 'Team'
     const members = mates(state).filter((q) => q.id !== state.me.id)
-    const sig = JSON.stringify(members.map((q) => [q.id, q.name]))
+    const sig = JSON.stringify(mates(state).map((q) => [q.id, q.name]))
     if (sig !== key) {
       key = sig
       dock.innerHTML = members
@@ -271,6 +272,8 @@ export function cooperation(send, select, action) {
             '<div class="friend"><button data-member="' +
             q.id +
             '"><strong>' +
+            (mates(state).indexOf(q) + 1) +
+            ' · ' +
             q.name +
             '</strong><span></span><i></i></button><button data-treat="' +
             q.id +
@@ -298,7 +301,7 @@ export function cooperation(send, select, action) {
       btn.querySelector('i').style.setProperty('--life', (active ? (100 * q.hp) / q.max : 0) + '%')
       heal.title =
         state.me.weapon === 'magic'
-          ? 'Heilung · 16 Mana und 1 Sternkraut'
+          ? 'Heilung · 16 Mana' + (state.me.freeCombat ? ' · Ohne Zutaten' : ' und 1 Sternkraut')
           : 'Lege im Zauberbuch den Zauberstab an'
       heal.disabled =
         state.me.weapon !== 'magic' ||
@@ -306,7 +309,7 @@ export function cooperation(send, select, action) {
         !reach ||
         q.hp >= q.max ||
         state.me.mp < 16 ||
-        !state.me.bag.herb
+        (!state.me.freeCombat && !state.me.bag.herb)
     })
   }
   return {

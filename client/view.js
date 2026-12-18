@@ -190,7 +190,7 @@ export function createView(canvas) {
     scene.add(m)
   }
   const glowTex = auraTexture()
-  const magic = sorcery(scene, glowTex)
+  const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
       new T.SpriteMaterial({
@@ -578,7 +578,7 @@ export function createView(canvas) {
         props.delete(k)
       }
   }
-  function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock) {
+  function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock, editor) {
     site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
     if (site.visible) {
       const h = plot(state.me)
@@ -877,6 +877,7 @@ export function createView(canvas) {
     }
     float(state.work, state.now, actors.get(p.id), axes.eyes)
     magic.paint(t, low, state.fields, clock, p)
+    if (editor?.active) return editor.render(renderer, scene, interior, width, height)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {
       const actor = actors.get(p.id)

@@ -2,7 +2,10 @@ import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
-import { sight } from '../client/depths.js'
+import { depthAt, depths, sight } from '../client/depths.js'
+import { blueprints } from '../client/estate.js'
+import { throne } from '../client/crown.js'
+import { currentVenue } from './visits.js'
 import { maxima } from '../client/progression.js'
 
 export const allied = (a, b) => !!a?.team && a.team === b?.team
@@ -21,6 +24,43 @@ export class Teams {
   members(p) {
     return (this.groups[p.team] || []).map((id) => this.characters.get(id)).filter(Boolean)
   }
+  // Show the next meeting point in the viewer's plane. Never send another
+  // interior's coordinates, its contents or a teammate's exploration mask.
+  position(p, q) {
+    const g = this.game,
+      session = g.online.get(q.id)
+    if (
+      q === p ||
+      q.team !== p.team ||
+      !session ||
+      session.away ||
+      q.death ||
+      q.jail ||
+      invisible(q, g.now) ||
+      q.hidden > g.now
+    )
+      return
+    const here = depthAt(p),
+      there = depthAt(q)
+    const point = (o, via) => o && { x: o.x, z: o.z, via }
+    if (p.room && p.room.x !== q.room?.x)
+      return point({ x: p.room.x, z: blueprints[p.room.size].d - 0.45 }, 'Ins Freie')
+    if (here && here !== there) {
+      if (there && here.ice === there.ice && here.floor < there.floor && here.stair)
+        return point({ x: here.x + here.stair[0], z: here.stair[1] }, 'Zur Treppe')
+      return point({ x: here.x, z: 27 }, 'Zum Ausgang')
+    }
+    if (there && !here) {
+      const dungeon = depths.find((d) => d.ice === there.ice)
+      return point(dungeon.gate, dungeon.name + ' · Ebene ' + there.floor)
+    }
+    if (q.room && !p.room) {
+      if (q.room.royal) return point(throne, 'Schloss')
+      if (q.room.venue) return point(currentVenue(q), q.room.name)
+      return point(g.housing.find(q.room.id), 'Hauseingang')
+    }
+    return point(q)
+  }
   snapshot(s) {
     const { p } = s
     if (s.invite?.until <= this.game.now) delete s.invite
@@ -34,6 +74,7 @@ export class Teams {
         away: !!this.game.online.get(q.id)?.away,
         hp: Math.ceil(q.hp),
         max: maxima(q).hp,
+        position: this.position(p, q),
       })),
     }
   }

@@ -57,13 +57,29 @@ export function atlas(storage = () => window.localStorage) {
   }
 }
 
+// Test visibility is a view, never a bitmap. Feeding an all-ones mask into
+// atlas() would permanently union it into the character's local discoveries.
+export function testSurvey(p) {
+  const chart = chartFor(p)
+  return {
+    zone: chart.zone,
+    owner: p.id,
+    known: (x, z) => indexAt(chart, x, z) >= 0,
+    paint() {},
+  }
+}
+
 // Reuse the two drawing surfaces while walking, including across relogs.
 export function surveyReader() {
   const read = atlas()
   const veil = document.createElement('canvas'),
     edge = document.createElement('canvas')
-  let previous, result
-  return (p, packet) => {
+  let previous, result, preview
+  return (p, packet, testing = false) => {
+    if (testing && !p.room) {
+      if (preview?.owner !== p.id || preview.zone !== chartFor(p).zone) preview = testSurvey(p)
+      return preview
+    }
     const data = read(p, packet)
     if (previous !== data) {
       previous = data

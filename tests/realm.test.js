@@ -1,3 +1,4 @@
+import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -6,7 +7,7 @@ import { strength } from '../server/frontier.js'
 import { versusPlayer } from '../server/combat.js'
 import { windUp } from '../server/techniques.js'
 import { court, chapters, endings, throne, palace } from '../client/crown.js'
-import { layout, blueprints, furniture, week, extension } from '../client/estate.js'
+import { layout, blueprints, furniture, week, extension, walkInside } from '../client/estate.js'
 import { accuracy, techniques, thresholds, recoverySeconds } from '../client/combat.js'
 import { outfits, options } from '../client/appearance.js'
 import { armament, slots } from '../client/equipment.js'
@@ -354,14 +355,16 @@ test('Every weapon school has three server-validated attacks with costs, shared 
       p.skills[weapon] = thresholds[special]
       const base = armament(p).damage
       hit()
+      const launch = g.now
+      finishFlights(g)
       assert.equal(wolf.hp, 500 - Math.round(base * t.factor), t.name)
       assert.equal(weapon === 'magic' ? p.mp : p.sp, 100 - t.sp + (t.effect === 'riposte' ? 9 : 0))
       assert.equal(p.bag.arrow, ['archery', 'crossbow'].includes(weapon) ? 4 : 5)
-      assert.equal(p.cooldowns['maneuver' + special], g.now + t.seconds * 1000)
+      assert.equal(p.cooldowns['maneuver' + special], launch + t.seconds * 1000)
       if (t.effect === 'guard') assert.equal(g.damage(p, 10), 7)
       if (t.effect === 'snare') assert.ok(wolf.slow > g.now)
       assert.equal(extra.hp < 500, !!t.area)
-      g.now += t.ms
+      g.now = launch + t.ms
       const left = wolf.hp
       p.weapon = weapon === 'blade' ? 'wrestle' : 'blade'
       p.skills[p.weapon] = 80
@@ -611,6 +614,7 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     const chance = accuracy(p, key === 'mace' ? 'mace' : 'magic')
     g.attackRoll = () => 0.89
     perform()
+    finishFlights(g)
     assert.equal(wolf.hp, 500)
     assert.equal(other.hp, 500)
     assert.equal(p.hp, 60)
@@ -621,8 +625,96 @@ test('A higher dexterity turns the same roll into a hit. Misses cannot snare, sp
     p.stats.dex = 100
     assert.ok(accuracy(p, key === 'mace' ? 'mace' : 'magic') > chance)
     perform()
+    finishFlights(g)
     assert.ok(wolf.hp < 500, key)
     if (key !== 'chain') assert.equal(other.hp, 500)
     if (key === 'drain') assert.ok(p.hp > 60)
   }
+})
+
+test('Moving and turning furniture updates the actual room, collision and guest view across restart and expansion', () => {
+  const { g, a, b } = realm()
+  const p = a.p
+  provision(p)
+  for (const q of [p, b.p]) position(q, { x: -70, z: -47.7 })
+  a.op('build')
+  const h = g.home(p)
+  a.op('grant', { item: b.p.name })
+  for (const u of [a, b]) u.op('enter', { item: h.id })
+  a.op('furnish', { item: 'bed' })
+  a.op('furnish', { item: 'rug' })
+  a.op('furnish', { item: 'stove' })
+  const cost = structuredClone(p.bag)
+  const before = structuredClone(h.positions)
+  const request = { house: h.id, item: 'bed0', x: -1.6, z: -1.55, turn: 1 }
+  b.op('arrange', request)
+  position(b.p, { x: h.center - 1.6, z: -1.55 })
+  a.op('arrange', request)
+  assert.deepEqual(h.positions, before)
+  position(b.p, { x: h.center, z: 1 })
+  for (const invalid of [
+    { x: NaN },
+    { z: Infinity },
+    { x: 7 },
+    { turn: 0.5 },
+    { turn: 4 },
+    { item: '__proto__' },
+    { item: 'exit' },
+    { item: 'guildstone' },
+    { item: 'bed1' },
+    { house: 'other' },
+    { x: 0, z: 2 },
+    { x: 3, z: -2 },
+    { x: 3, z: 0 },
+  ]) {
+    a.op('arrange', { ...request, ...invalid })
+    assert.deepEqual(h.positions, before)
+  }
+  a.op('arrange', request)
+  const bed = layout(p.room).find((o) => o.key === 'bed0')
+  assert.equal(bed.w, 1.54)
+  assert.equal(bed.x, h.center - 1.6)
+  assert.equal(bed.z, -1.55)
+  assert.deepEqual(p.bag, cost)
+  assert.deepEqual(p.room.positions, b.p.room.positions)
+  assert.equal(b.p.z, 1)
+  const model = houseInterior(p.room)
+  finite(model)
+  assert.equal(model.pieces.get('bed0').rotation.y, -Math.PI / 2)
+  assert.equal(model.pieces.get('bed0').position.z, bed.z)
+  const walker = { room: b.p.room, x: h.center, z: 1 }
+  walkInside(walker, 0, -3)
+  assert.ok(walker.z < 1 && walker.z > bed.z)
+  a.op('arrange', { ...request, item: 'rug', x: 0, z: 1, turn: 0 })
+  assert.equal(p.room.positions.rug.z, 1)
+  a.op('expand', { item: 1 })
+  a.op('furnish', { item: 'bed' })
+  assert.equal(layout(p.room).filter((o) => o.type === 'bed').length, 2)
+  const restored = realm(JSON.parse(JSON.stringify(g.db)))
+  assert.deepEqual(restored.b.p.room.positions.bed0, { x: -1.6, z: -1.55, turn: 1 })
+  const copy = restored.g.home(restored.a.p)
+  restored.a.op('exit')
+  restored.a.op('arrange', { ...request, x: 4 })
+  assert.deepEqual(copy.positions.bed0, { x: -1.6, z: -1.55, turn: 1 })
+})
+test('New furniture finds a vacant spot when its original position is occupied and carpets remain walkable', () => {
+  const { g, a } = realm()
+  const p = a.p
+  provision(p)
+  position(p, { x: -70, z: -47.7 })
+  a.op('build')
+  const h = g.home(p)
+  a.op('enter', { item: h.id })
+  a.op('furnish', { item: 'rug' })
+  a.op('furnish', { item: 'planter' })
+  a.op('arrange', { house: h.id, item: 'planter', x: -3.75, z: -2.26, turn: 0 })
+  a.op('furnish', { item: 'bed' })
+  const parts = layout(p.room)
+  const bed = parts.find((o) => o.key === 'bed0')
+  const pot = parts.find((o) => o.key === 'planter')
+  assert.equal(pot.x, h.center - 3.75)
+  assert.ok(Math.abs(bed.x - pot.x) > pot.w + bed.w || Math.abs(bed.z - pot.z) > pot.d + bed.d)
+  const walker = { room: p.room, x: h.center, z: 2 }
+  walkInside(walker, 0, -1.9)
+  assert.ok(walker.z < 0.2)
 })

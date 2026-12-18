@@ -28,7 +28,7 @@ html {
 }
 .touch {
   --stick-size: clamp(204px, 21vw, 226px);
-  --stick-base: max(26px, env(safe-area-inset-bottom));
+  --stick-base: calc(max(26px, env(safe-area-inset-bottom)) + var(--stick-lift, 0px));
   --slot: 54px;
   --ui: 1;
   overscroll-behavior: none;
@@ -38,6 +38,7 @@ html {
   display: grid;
   place-items: center;
   bottom: var(--stick-base);
+  translate: var(--stick-x, 0px) 0;
   left: max(28px, env(safe-area-inset-left));
   width: var(--stick-size);
   height: var(--stick-size);
@@ -144,7 +145,7 @@ html {
   min-width: 44px;
 }
 .touch #send {
-  height: 46px;
+  min-height: 46px;
 }
 .touch input,
 .touch select,
@@ -243,7 +244,7 @@ html {
 @media (max-width: 620px) {
   .touch {
     --ui: 0.83;
-    --stick-base: 126px;
+    --stick-base: calc(126px + var(--stick-lift, 0px));
     --stick-size: min(196px, calc(50vw / var(--ui) - 60px));
     --slot: min(11vw, 49px);
   }
@@ -650,4 +651,46 @@ html.page-zoom :is(#hud, #hud *, #scene, #panel, #panel *) {
     padding: 6px;
     max-width: 64%;
   }
+}
+
+#stick-position {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: max(16px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  border: none;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  color: #ffedc8;
+}
+#stick-position::backdrop { background: #04101355 }
+#stick-position > div {
+  margin: auto;
+  width: fit-content;
+  max-width: 90vw;
+  background: var(--panel);
+  border: 1px solid #977545;
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 14px;
+  box-shadow: var(--trim);
+}
+#stick-position button {
+  min-height: 44px;
+  margin: 10px 4px 0;
+  background: #121b22;
+  border: 1px solid #95733f;
+  border-radius: 7px;
+  padding: 6px 12px;
+}
+#stick-position [data-save] {background: #1b544a; border-color: #6ea897}
+.touch:has(#stick-position[open]) #stick {
+  border-color: #9fffd4;
+  box-shadow: 0 0 0 4px #a0ffdd55, 0 0 25px #70ffbb77;
 }

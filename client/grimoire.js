@@ -33,7 +33,11 @@ export function spellBook(state, button, touch = false) {
         button('Zauberstab anlegen', 'weapon', 'magic')) +
     '<p>Angriffszauber · ' +
     accuracy(p, 'magic') +
-    ' % Grundchance für direkte Treffer. Von oben sind bis zu fünf Prozentpunkte zusätzlich möglich. Ohne Gegner fliegt der Zauber geradeaus. Auch dabei verbrauchst du Mana und Zutaten.</p>' +
+    ' % Grundchance für direkte Treffer. Von oben sind bis zu fünf Prozentpunkte zusätzlich möglich. Ohne Gegner fliegt der Zauber geradeaus. ' +
+    (p.freeCombat
+      ? 'Im Test brauchst du nur Mana. Die Abklingzeit bleibt gleich.'
+      : 'Auch dabei verbrauchst du Mana und Zutaten.') +
+    '</p>' +
     '<p>Gelände wählen, dann Wasser, Baum oder freien Boden antippen. Anhaltende Zauber treffen die Monster im Feld und im PvP nur die direkt anvisierte Figur. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
@@ -50,7 +54,7 @@ export function spellBook(state, button, touch = false) {
         p.weapon === 'magic' &&
         !wait &&
         trained &&
-        Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n) &&
+        (p.freeCombat || Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n)) &&
         p.mp >= v.mana
       const lesson = v.scroll
         ? p.bag[v.scroll]
@@ -80,9 +84,11 @@ export function spellBook(state, button, touch = false) {
         '</small><small>' +
         v.desc +
         '</small><small>' +
-        Object.entries(v.cost)
-          .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
-          .join(' · ') +
+        (p.freeCombat
+          ? 'Test · Keine Zutaten nötig'
+          : Object.entries(v.cost)
+              .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
+              .join(' · ')) +
         '</small></div>' +
         '<span class="spell-actions">' +
         (known

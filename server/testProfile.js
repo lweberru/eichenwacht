@@ -5,9 +5,12 @@ import { reconcile } from '../client/equipment.js'
 
 // Only copy training and the spell book. Rolling back a bag could duplicate traded items.
 const fields = ['skills', 'stats', 'practice', 'training', 'idle', 'awake', 'book']
+// Only the server's test session grants this exemption. Never use a client flag or fake inventory.
+export const freeCombat = (g, p) => g.db.testProfiles?.[p.id]?.freeCombat === true
 export function testProfile(g, p, level) {
   const originals = (g.db.testProfiles ??= {})
   originals[p.id] ??= structuredClone(Object.fromEntries(fields.map((k) => [k, p[k]])))
+  originals[p.id].freeCombat ??= true
   p.skills = Object.fromEntries(Object.keys(skills).map((k) => [k, level]))
   p.stats = Object.fromEntries(Object.keys(attributes).map((k) => [k, level]))
   p.practice = {}

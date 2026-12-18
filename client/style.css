@@ -520,7 +520,13 @@ kbd,
   color: #cdaf81;
   border-top: 1px solid #dfcd9429;
 }
-#send input {
+#send textarea {
+  font: inherit;
+  line-height: 1.35;
+  resize: none;
+  scrollbar-width: thin;
+  max-height: 30dvh;
+  overscroll-behavior: contain;
   padding: 9px 0;
   color: #fffaed;
   flex: 1;
@@ -530,8 +536,23 @@ kbd,
   font-size: 12px;
   min-width: 0;
 }
-#send input::placeholder {
+#send textarea::placeholder {
   color: #d9d9d4ad;
+}
+#command-note {
+  color: #ffda92;
+  background: #101f27;
+  padding: 6px 10px;
+  border-top: 1px solid #dfcd9466;
+}
+#command-note.bad {
+  color: #ffb398;
+}
+#chat.folded #command-note {
+  display: none;
+}
+#chat:has(#command-note:not([hidden])) #send {
+  background: #0e1a20f5;
 }
 #send svg {
   width: 16px;
@@ -901,3 +922,32 @@ main .tabs {
   transform: scaleY(var(--remaining));
   transition: transform 50ms linear;
 }
+
+#panel .home-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 10px;
+  border-color: #69beaa;
+  background: linear-gradient(110deg, #123f38, #172b2c);
+  color: #fff0c1;
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: left;
+  white-space: normal;
+}
+#panel .home-link svg {
+  color: #96ffdc;
+  width: 23px;
+  height: 23px;
+}
+#panel .home-link span { display: contents; }
+#panel .home-link strong { grid-column: 2 / 4; }
+#panel .home-link small {
+  grid-column: 1 / 3;
+  display: block;
+  color: #b6d4c8;
+}
+#panel .home-link b { color: #8af2cf; white-space: nowrap; }

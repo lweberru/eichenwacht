@@ -11,7 +11,9 @@ export function upgradeMaps(db) {
 // Send a complete plane on entry, changes and periodically to recover skipped frames.
 export function explore(game, s) {
   const { p } = s
-  if (p.room) {
+  // The test map is drawn locally. Never merge test trips or the boosted map radius
+  // into the permanent atlas. Force a normal survey when the test ends.
+  if (p.room || game.db.testProfiles?.[p.id]) {
     delete s.chart
     return
   }

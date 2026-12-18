@@ -56,7 +56,9 @@ function contents(data, page) {
       (data.self === p.id
         ? `<article><b>${p.testing ? 'Testprofil aktiv' : 'Hochstufige Figur ausprobieren'}</b>
   <p>${p.testing ? 'Beim Beenden werden Fertigkeiten, Grundwerte und Zauber zurückgesetzt.' : 'Alle Fertigkeiten und Grundwerte auf 100, alle Sprüche gelernt. Endet bei Abmeldung, Tod oder mit /test aus.'} Gepäck, Quests und die Welt bleiben echt.</p>
-  ${p.testing ? button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
+  <p><b>Karte ohne Nebel</b> · Während des Tests bleibt dein Erkundungsstand unverändert.</p>
+  <p><b>${!p.testing || p.freeCombat ? 'Ohne Verbrauch' : 'Mit Verbrauch'}</b> · Zutaten, Pfeile und Waffenverschleiß im Kampf. Mana, Ausdauer und Abklingzeiten gelten immer.</p>
+  ${p.testing ? button(p.freeCombat ? 'Verbrauch einschalten' : 'Verbrauch ausschalten', p.freeCombat ? '/verbrauch an' : '/verbrauch aus') + ' ' + button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
         : '') +
       section('Grundwerte und Vorräte') +
       Object.entries(values)

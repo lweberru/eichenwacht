@@ -1,5 +1,6 @@
 import {
   accuracy,
+  impactTime,
   techniqueRange,
   timing,
   wears,
@@ -15,6 +16,7 @@ import { dist, safe } from '../client/world.js'
 import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
 import { allied } from './teams.js'
+import { freeCombat } from './testProfile.js'
 
 export function recharge(p, key, now, seconds) {
   p.cooldowns ??= {}
@@ -46,8 +48,16 @@ export function lands(g, p, target, fx, school, motion, bonus = 0) {
   if (g.attackRoll() * 100 < Math.min(98, accuracy(p, school) + bonus + highGround(p, target)))
     return true
   p.lastAttack = g.now
-  g.event(p, fx, { x: target.x, z: target.z }, 0, motion)
-  g.note(p, 'Verfehlt.')
+  const point = { x: target.x, z: target.z }
+  if (impactTime(fx, motion)) {
+    g.projectiles.launch(p, fx, point, motion, () => {
+      g.event(p, 'impact', point, 0)
+      g.note(p, 'Verfehlt.')
+    })
+  } else {
+    g.event(p, fx, point, 0, motion)
+    g.note(p, 'Verfehlt.')
+  }
   return false
 }
 function areaTargets(g, p, t, range, main, heading) {
@@ -108,7 +118,7 @@ export function weaponAttack(g, s, msg, pay) {
     cost = t?.sp || 5
   if ((magic ? p.mp : p.sp) < cost)
     return fail('Du brauchst ' + cost + (magic ? ' Mana.' : ' Ausdauer.'))
-  if (t) {
+  if (t && !freeCombat(g, p)) {
     if (bow && !pay(p, { arrow: 1 })) return fail('Für diesen Schuss brauchst du einen Pfeil.')
     if (magic && !pay(p, { herb: 1 })) return fail('Du brauchst ein Sternkraut.')
     if (wears(mode)) {
@@ -120,6 +130,8 @@ export function weaponAttack(g, s, msg, pay) {
       if (wear === thresholdWear - 1 || wear === thresholdWear - 6)
         g.note(p, 'Waffe abgenutzt. Der Schmied am Marktstand hilft dir.')
     }
+  }
+  if (t) {
     recharge(p, key, now, t.seconds)
     if (['guard', 'riposte'].includes(t.effect)) p.brace = now + 4000
     g.note(p, t.name)
@@ -137,15 +149,13 @@ export function weaponAttack(g, s, msg, pay) {
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
   if (!target) {
     const point = freePoint(p, msg.heading, range)
-    if (t?.effect === 'freeze') g.elements.plan('ice', point)?.(p)
+    if (t?.effect === 'freeze')
+      return g.projectiles.launch(p, fx, point, motion, () => g.elements.plan('ice', point)?.(p))
     return g.event(p, fx, point, undefined, motion)
   }
   if (!lands(g, p, target, fx, mode, motion, t?.effect === 'snipe' ? 12 : t?.effect === 'beam' ? 8 : 0))
     return
-  if (w.group === 'melee') train(p, mode, 'tactics', 'anatomy')
-  else train(p, mode, 'tactics')
   const kind = t?.effect
-  if (kind === 'freeze') g.elements.plan('ice', target)?.(p)
   if (kind === 'riposte') p.sp += 9
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
@@ -153,30 +163,52 @@ export function weaponAttack(g, s, msg, pay) {
     const d = m.name
       ? Math.round(versusPlayer(damage, delay) * Math.min(1.55, factor))
       : Math.round(damage * factor)
-    const value = m.name ? g.damage(m, d, magic, 0.35) : d + (m.weak > now ? m.extra : 0)
-    return { m, d, value }
+    return { m, d }
   })
-  // A single event owns the animation, projectiles and the damage labels of the whole swing.
-  if (others.length)
-    motion.hits = hits.slice(1).map(({ m, value }) => ({ x: m.x, z: m.z, to: m.id, value }))
-  g.event(p, fx, target, hits[0].value, motion)
-  if (kind === 'leech')
-    p.hp = Math.min(
-      maxima(p).hp,
-      p.hp + Math.min(18, Math.ceil(Math.min(target.hp, hits[0].value) * 0.2)),
-    )
-  for (const { m, d } of hits) {
+  const value = (m, d) => (m.name ? g.damage(m, d, magic, 0.35) : d + (m.weak > g.now ? m.extra : 0))
+  function apply(m, d) {
     if (['snare', 'quake', 'freeze'].includes(kind))
       m.slow = Math.max(
         m.slow || 0,
-        now + (m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000),
+        g.now + (m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000),
       )
     g.hit(p, m, d, magic)
-    if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > now) || m.extra <= 6)) {
-      m.weak = Math.max(m.weak || 0, now + 6000)
+    if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
+      m.weak = Math.max(m.weak || 0, g.now + 6000)
       m.extra = 6
     }
   }
+  if (others.length)
+    motion.hits = hits.slice(1).map(({ m, d }) => ({
+      x: m.x,
+      z: m.z,
+      to: m.id,
+      value: bow || magic ? undefined : value(m, d),
+    }))
+  if (bow || magic) {
+    let trained = false
+    return g.projectiles.launch(
+      p,
+      fx,
+      target,
+      motion,
+      (m) => {
+        if (!trained) train(p, mode, 'tactics')
+        trained = true
+        const { d } = hits.find((hit) => hit.m === m)
+        if (kind === 'freeze' && m === target) g.elements.plan('ice', m)?.(p)
+        g.event(p, 'impact', m, value(m, d), motion.slot >= 0 ? { slot: motion.slot } : undefined)
+        apply(m, d)
+      },
+      others,
+    )
+  }
+  train(p, mode, 'tactics', 'anatomy')
+  const primary = value(target, hits[0].d)
+  g.event(p, fx, target, primary, motion)
+  if (kind === 'leech')
+    p.hp = Math.min(maxima(p).hp, p.hp + Math.min(18, Math.ceil(Math.min(target.hp, primary) * 0.2)))
+  for (const { m, d } of hits) apply(m, d)
 }
 
 export function groupTargets(g, p, key) {

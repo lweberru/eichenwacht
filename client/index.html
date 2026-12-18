@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="guilds.css" />
     <link rel="stylesheet" href="desktop.css" />
     <link rel="stylesheet" href="gm.css" />
+    <link rel="stylesheet" href="arrange.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -91,15 +92,19 @@
         </div>
         <div id="history"></div>
         <div id="guild-history" hidden data-scroll role="log" aria-label="Gildenchat"></div>
+        <div id="command-note" role="status" hidden></div>
         <form id="send">
           <span></span
-          ><input
+          ><textarea
             id="line"
+            rows="1"
+            wrap="off"
+            enterkeyhint="send"
             autocomplete="off"
             placeholder="Enter zum Chatten"
-            maxlength="160"
             aria-label="Nachricht"
-          /><button title="Senden">↵</button>
+            aria-describedby="command-note"
+          ></textarea><button title="Senden">↵</button>
         </form>
       </aside>
       <div id="use"></div>
@@ -152,6 +157,22 @@
       <button id="gate-full" type="button" aria-keyshortcuts="Alt+Enter" title="Vollbild · Alt + Enter">Vollbild</button>
     </div>
     <dialog id="gm" aria-labelledby="gm-title"></dialog>
+    <dialog id="stick-position" aria-label="Steuerkreis verschieben">
+      <div>
+        Ziehe den linken Steuerkreis an die gewünschte Stelle.
+        <br><button data-default>Standard</button><button data-save autofocus>Fertig</button>
+      </div>
+    </dialog>
+    <dialog id="arrange" aria-label="Möbel verschieben">
+      <section aria-label="Einrichtung von oben"></section>
+      <header>
+        <strong>Einrichtung</strong>
+        <select aria-label="Möbelstück auswählen"></select>
+        <button data-turn title="Um 90 Grad drehen · R">↻ Drehen</button>
+        <button data-finish autofocus>Fertig</button>
+      </header>
+      <footer><output role="status"></output></footer>
+    </dialog>
     <script type="module" src="client.js"></script>
   </body>
 </html>

@@ -221,8 +221,8 @@ export function refreshBar(bar, p, icon, now) {
       k = binding(p, i),
       v = shortcut(p, k, now)
     const ranged = weapons[v.mode || gear[k]?.slot]?.group === 'ranged'
-    const count = ranged ? p.bag.arrow || 0 : v.count
-    const signature = [slotKey(i), k, v.title, v.image, v.reason, v.active, count].join('/')
+    const count = ranged ? (p.freeCombat ? '∞' : p.bag.arrow || 0) : v.count
+    const signature = [slotKey(i), k, v.title, v.image, v.hint, v.reason, v.active, count].join('/')
     const timer =
       v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
     const wait = remaining(p, timer, now)
