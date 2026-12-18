@@ -32,7 +32,7 @@ import { burning, hour, darkness } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { waypoints } from './journeys.js'
 import { iceAt, swimming } from './land.js'
-import { journal } from './journal.js'
+import { journal, journeyRequest } from './journal.js'
 import { events, recommendedParty } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
@@ -476,7 +476,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
-    if (b.dataset.route) {
+    if (page === 'venue' && b.dataset.route) {
       selection = b.dataset.route
       const onMap = b.classList.contains('station-mark')
       signature = ''
@@ -584,10 +584,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     )
       return
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
-    if (op === 'journey') {
-      send({ op, series: item, step: Number(b.dataset.step), route: Number(b.dataset.route) })
-      return
-    }
+    if (op === 'journey') return send(journeyRequest(b.dataset))
     if (op === 'magnify') {
       const c = $('#big')
       c.detail = !c.detail

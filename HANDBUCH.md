@@ -585,6 +585,8 @@ Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag
 
 Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
 
+Bei Auftragsreihen zeigt **Zurück zu …** nach erfüllten Zielen die Kontaktperson an. Geh bis auf 2,6 m heran und wähle im Gespräch oder unter **J → Auftragsreihen** einen Weg oder schließe das Kapitel ab. Bei der Übergabe gibst du die geforderte Menge aus deinem Rucksack ab.
+
 ## Die versunkene Fracht · Beginn bei Mira
 
 | Kapitel | Ziele | Abgabe | Belohnung |

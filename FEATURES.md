@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.26.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.26.1 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -96,7 +96,7 @@
 | Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und entfernungsabhängige Kreaturenlaute bis 18 m. Eigene Laute für Angriff, Spezialangriff und Treffer. Gleichzeitige Rufe werden nach Art des Lautes begrenzt. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
 | Gespräche | 19 KI-Rollen rund um den Fährbund mit persönlichen Erinnerungen, Beziehungen und eigener Sprechweise. Wetter, laufendes Ereignis und Spielfortschritt fließen ein. Alle 19 reagieren mit Gesten und begrüßen nahe Figuren persönlich mit Sprechblase und optionaler Stimme. Hinweise zu Aufträgen und Belohnungen. Sechs Runden je Figur und Person mit Löschfunktion. | [Mit … reden](README.md#gespräche-am-stadtplatz-und-am-markt) |
 | Aufträge | Elf umhergehende Auftraggeber in fünf Orten, darunter Tilda, Arvo, Senn, Lene und Kuno. Gespräch, Annahme, Sammeln, Angeln, Handwerk, optionale Erkundung, Rückkehr zur selben Person und Abgabe gegen Gold und Gegenstand. Fortschritt und Abschlusszahl pro Figur. | E, J, M, [Handbuch](HANDBUCH.md#aufträge-unter-j) |
-| Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
+| Auftragsreihen | Zwei Geschichten mit je vier Kapiteln, dauerhaft gespeicherter Wegentscheidung und wechselnden Kontaktpersonen. Rückweg zur Abgabe mit Name und Richtung, Schwimmstrecke, Erkundung, Lieferungen, Einzelaufträge, Dungeonziele, optionale Kampfauszahlung und Belohnungen je Kapitel. | E bei Mira oder Jorik, J → Auftragsreihen, M |
 | KI-Aufträge | OpenAI-kompatibler Modellzugang auf dem Server. Auswahl aus überprüfbaren Aufgaben, deutsche Texte, Zeitlimit, Anfragelimit und lokale Ersatzaufträge. | Kennzeichnung KI oder Lokal im Auftragsbuch |
 | HTTPS | Nginx mit HTTPS und WSS für eine eigene Domain und die öffentliche IP mit getrennten Zertifikaten, HTTP-Weiterleitung, Let’s-Encrypt-Zertifikat und automatischer Erneuerung über systemd. Der Spielprozess ist nur lokal erreichbar. | [HTTPS-Betrieb](infra/README.md#https-und-zertifikat) |
 | STACKIT | OpenTofu verwaltet VM, Netz, IP, Firewall, Modelltoken, Installation, Dienststart und optionale Weiterleitung. Der Dienst ist für den automatischen Start eingerichtet. | [Betriebsanleitung](infra/README.md) |
@@ -183,6 +183,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.26.1** hat 264 automatisierte Tests bestanden. In der Testwelt meldete der bisherige Client trotz Klick bei Nele keinen Abschluss. In Chromium mit Maus und WebKit mit Touch wechselte „Ein Floß für den Hafen“ nach der Korrektur zu „Das Schweigen der Hüterin“. Ein Bausatz wurde abgezogen, 80 Gold und drei Verbände wurden einmal gutgeschrieben. Geprüft wurden auch die Entfernungsanzeige, beide Wege bei Mira und die Zielwahl an Post und Hafen.
 
 - **0.26.0** hat 262 automatisierte Tests bestanden. Darunter sind unregelmäßige 20-Hz-Positionsdaten bei simulierten 60 und 120 Bildern pro Sekunde, Richtungswechsel, Unterbrechungen, Fußkontakt, Gelenke und einmalige Rückkehr nach einer Aktualisierung. In Chromium und WebKit wurden die Tastenwinkel und Abstände in acht Bildschirmgrößen von 320 × 568 bis 1180 × 820, die Bewegungsvorschau, die direkte Rückkehr zur selben Figur nach einem Versionswechsel und der Neustart mit gleicher Version ohne Seitenwechsel geprüft. Die Tests liefen lokal ohne physisches iPad.
 
@@ -271,6 +273,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.26.1** vom 18. Dezember 2026 trennt die Auswahl von Fahrzielen und Questwegen. Start, Wegwahl und Abschluss beider Auftragsreihen funktionieren wieder im Gespräch und im Buch. Bereits erfüllte Ziele bleiben erhalten.
 
 - **0.26.0** vom 18. Dezember 2026 ergänzt flüssigere Bewegungen, eine interaktive Gangvorschau, die größere Haupttaste mit vier Tasten im Viertelkreis, automatische Versionswechsel und das neue App-Wappen.
 

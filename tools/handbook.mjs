@@ -457,6 +457,10 @@ out.push(
   'Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.',
   '',
 )
+out.push(
+  'Bei Auftragsreihen zeigt **Zurück zu …** nach erfüllten Zielen die Kontaktperson an. Geh bis auf 2,6 m heran und wähle im Gespräch oder unter **J → Auftragsreihen** einen Weg oder schließe das Kapitel ab. Bei der Übergabe gibst du die geforderte Menge aus deinem Rucksack ab.',
+  '',
+)
 for (const series of journeys) {
   const who = (id) => patrons.find((n) => n.id === id).name
   const rows = series.chapters.flatMap((step, i) =>

@@ -5,6 +5,10 @@ import { chapter, delivered, goalName, journeys, journeySpeaker } from './journe
 import { depthAt } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+// Only transport buttons use data-route. A branch is a choice within a quest.
+export function journeyRequest({ item, step, branch }) {
+  return { op: 'journey', series: item, step: Number(step), route: Number(branch) }
+}
 export function journal(s, dialog, art, stories, read, advanced) {
   const p = s.me
   const quests = p.quests || []
@@ -101,13 +105,13 @@ export function journal(s, dialog, art, stories, read, advanced) {
     const author = receiving ? contact : patrons.find((n) => n.id === journeySpeaker(series, progress))
     const line = receiving ? (ready ? ch.ready : ch.waiting) : ch.story
     const paths = series.chapters[step + 1]?.paths
-    const action = (name, route = 0) =>
+    const action = (name, branch = 0) =>
       '<button data-op="journey" data-item="' +
       series.id +
       '" data-step="' +
       step +
-      '" data-route="' +
-      route +
+      '" data-branch="' +
+      branch +
       '" ' +
       (!available || (progress && !ready) ? 'disabled' : '') +
       '>' +
@@ -184,15 +188,19 @@ export function journal(s, dialog, art, stories, read, advanced) {
       ' bei ' +
       location +
       '</small></div></div>'
-    if (paths && ready) body += '<p>Wähle deinen weiteren Weg. Diese Wahl bleibt bestehen.</p>'
-    body +=
-      '<div class="pathChoice">' +
-      (!progress
-        ? action('Reihe beginnen')
-        : paths && ready
-          ? paths.map((path, i) => action(path.choice, i)).join('')
-          : action(step + 1 === series.chapters.length ? 'Reihe abschließen' : 'Kapitel abschließen')) +
-      '</div></article>'
+    let controls
+    if (!progress) {
+      controls = action('Reihe beginnen')
+    } else if (ready && !available) {
+      const where = depthAt(p) ? 'Oberfläche' : direction(p, at(contact), false)
+      controls = action('Zurück zu ' + contact.name + ' · ' + where)
+    } else if (paths && ready) {
+      body += '<p>Wähle deinen weiteren Weg. Diese Wahl bleibt bestehen.</p>'
+      controls = paths.map((path, i) => action(path.choice, i)).join('')
+    } else {
+      controls = action(step + 1 === series.chapters.length ? 'Reihe abschließen' : 'Kapitel abschließen')
+    }
+    body += '<div class="pathChoice">' + controls + '</div></article>'
     return body
   }
   const tabs =

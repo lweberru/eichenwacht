@@ -553,7 +553,9 @@ Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du
 - **Die versunkene Fracht** beginnt bei Mira in Lichtfurt. Schwimme vier Meter und suche an der Westmühle nach dem Zeichen der Fährleute. Entscheide anschließend zwischen der Bergung des Kahns und der Rettung der Besatzung. Die Spur führt über Dornhafen in die Aschengruft.
 - **Das gebrochene Siegel** beginnt bei Jorik in Frostwacht. Untersuche das Frosttor, stelle Dietriche her und bringe sie Brann. Du kannst die Fährte am Adlertor verfolgen oder Ida die Tinte untersuchen lassen. Das Finale führt in beide Hallen des Eisenschlunds.
 
-Die Zeile **Übergabe** benennt die nächste Person. Die Wahl nach Kapitel eins bleibt für diese Figur bestehen. Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
+Die Zeile **Übergabe** benennt die nächste Person. Sind alle Ziele erfüllt, zeigt **Zurück zu …** den Weg dorthin. Geh bis auf 2,6 m an die Person heran. Im Gespräch oder unter **J → Auftragsreihen** kannst du jetzt **Kapitel abschließen** oder am Ende **Reihe abschließen** wählen. Nach dem ersten Kapitel entscheidest du dich direkt für einen der beiden Wege. Die Wahl bleibt für diese Figur bestehen.
+
+Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
 
 In erkundeten Gebieten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
 

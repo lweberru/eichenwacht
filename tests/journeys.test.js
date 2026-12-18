@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
+import { journal, journeyRequest } from '../client/journal.js'
 import { chapter, journeys, delivered, waypoints } from '../client/journeys.js'
 import {
   objects,
@@ -37,6 +38,73 @@ function setup(db) {
   }
   return { g, p, s, go, at, send, tick, swim }
 }
+
+// Exercise the action produced by the actual journal in both the NPC dialogue
+// and the book. data-route belongs to the timetable, even for the value "0".
+function buttons(f, series, speaker) {
+  const empty = () => ''
+  const html = journal(f.g.snapshot(f.s), speaker ? { conversation: speaker } : null, empty, true, empty)
+  return [...html.matchAll(/<button (data-op="journey"[^>]*)>([^<]+)<\/button>/g)]
+    .map(([, attrs, label]) => {
+      const data = Object.fromEntries(
+        [...attrs.matchAll(/data-(\w+)="([^"]*)"/g)].map(([, k, v]) => [k, v]),
+      )
+      assert.ok(!Object.hasOwn(data, 'route'))
+      return { label, disabled: attrs.includes('disabled'), request: journeyRequest(data) }
+    })
+    .filter((b) => b.request.series === series)
+}
+
+test('Dornhafen hand-in shows the return trip, consumes one kit and rewards the player once', () => {
+  const f = setup()
+  const { p, at, send } = f
+  p.journeys = { cargo: { step: 1, route: 0, counts: [1, 1], bonus: false } }
+  Object.assign(p.bag, { chest: 2, gold: 10, bandage: 0 })
+  at('nele')
+  p.x += 13
+  const [far] = buttons(f, 'cargo')
+  assert.equal(far.label, 'Zurück zu Nele · W · 13 m')
+  assert.ok(far.disabled)
+  send(far.request)
+  assert.equal(p.journeys.cargo.step, 1)
+  at('nele')
+  const [here] = buttons(f, 'cargo', 'nele')
+  assert.equal(here.label, 'Kapitel abschließen')
+  assert.ok(!here.disabled)
+  assert.deepEqual(here.request, { op: 'journey', series: 'cargo', step: 1, route: 0 })
+  send(here.request)
+  send(here.request)
+  assert.equal(p.journeys.cargo.step, 2)
+  assert.equal(p.bag.chest, 1)
+  assert.equal(p.bag.gold, 90)
+  assert.equal(p.bag.bandage, 3)
+})
+
+test('Starting a series and choosing either branch through the journal preserve the quest route', () => {
+  for (const series of journeys)
+    for (const route of [0, 1]) {
+      const f = setup()
+      f.at(series.start)
+      const [start] = buttons(f, series.id, series.start)
+      assert.ok(!start.disabled)
+      assert.equal(start.request.step, -1)
+      f.send(start.request)
+      const progress = f.p.journeys[series.id]
+      const first = chapter(series, progress)
+      f.at(first.npc)
+      progress.counts = first.goals.map((g) => g.count)
+      for (const g of first.goals) if (g.item) f.p.bag[g.item] = g.count
+      const options = buttons(f, series.id)
+      assert.deepEqual(
+        options.map((o) => o.label),
+        series.chapters[1].paths.map((path) => path.choice),
+      )
+      assert.ok(!options[route].disabled)
+      f.send(options[route].request)
+      assert.equal(f.p.journeys[series.id].step, 1)
+      assert.equal(f.p.journeys[series.id].route, route)
+    }
+})
 
 test('Players swim across a river, practise by distance and recover at rest without sprint credit', () => {
   const { p, s, g, go, send, swim, tick } = setup()
