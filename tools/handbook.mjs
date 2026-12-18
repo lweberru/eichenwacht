@@ -19,7 +19,18 @@ import {
 import { outfits, boutiques } from '../client/appearance.js'
 import { fieldMagic } from '../client/elements.js'
 import { odds } from '../client/taming.js'
-import { habitat } from '../client/fieldguide.js'
+import { habitat, preferences } from '../client/fieldguide.js'
+import {
+  rates,
+  sourceNames,
+  percent,
+  totalChance,
+  bosses,
+  relicId,
+  strongTypes,
+  focusChance,
+  crownTier,
+} from '../client/finds.js'
 import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
 import { patrons, traders, supplies } from '../client/quests.js'
@@ -178,7 +189,7 @@ out.push(
   '',
   'Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.',
   '',
-  'Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',
+  'Monsterbeute geht direkt in den Rucksack. Aktive Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold und würfeln jeweils unabhängig auf Ausrüstung. Materialien und Schriftrollen gehen an die Figur mit dem letzten Treffer. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.',
   '',
   `Sprinten kostet zu Fuß ${sprintCost({})} Ausdauer je Sekunde. Im Sattel sind es anfangs ${sprintCost({ mount: true, skills: {} })} und bei Reiten 100 noch ${sprintCost({ mount: true, skills: { ride: 100 } })}. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.`,
   '',
@@ -323,7 +334,59 @@ out.push(
   '',
 )
 out.push(
-  'Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.',
+  'Der örtliche Handel führt gewöhnliche Ausrüstung. Höhere Güten stammen aus dem Handwerk bis einschließlich episch, aus Beute, aus Aufträgen oder dem Spielerhandel. Unter **I → Beutechancen** findest du die gleichen Tabellen im Spiel.',
+  '',
+)
+table(
+  'Beutechancen',
+  ['Quelle', 'Mindestens ungewöhnlich', ...qualities.slice(1).map((q) => q.name)],
+  Object.entries(rates).map(([id, row]) => [
+    sourceNames[id],
+    percent(totalChance(id)),
+    ...row.map((n) => (n ? percent(n) : '–')),
+  ]),
+)
+out.push(
+  'Jede Zeile gibt die Wahrscheinlichkeit pro Figur und Sieg, Öffnung oder Abschluss an. Die Güten schließen einander aus. Die erste Zahl ist die Summe der fünf Güten. Gold, Materialien, Schriftrollen und feste Belohnungen wie das gewöhnliche Kettenhemd des Kronenwächters kommen getrennt dazu.',
+  '',
+  'Der Wurf der Figur mit dem letzten Treffer gilt auch auf Distanz. Im Team erhalten lebende, aktive Mitglieder mit Sichtkontakt innerhalb von 18 m ebenfalls je einen Wurf. Beruf, Schaden und Gruppengröße ändern die Einzelchance nicht. Ein Champion oder Weltboss verwendet nur seine eigene Zeile.',
+  '',
+  'Starke Arten sind ' +
+    strongTypes.map((t) => species[t].name).join(', ') +
+    '. Im leichten Startgebiet gilt für alle gewöhnlichen Gegner die erste Zeile. Im Eisenschlund verwenden starke Arten die extreme Stufe. Bei Überfällen gilt mindestens die schwere Stufe. Auf der untersten Ebene jedes Dungeons gilt für den Kronenwächter die Zeile am Kronenschatz.',
+  '',
+  'Für einen bezahlten Gildenbeitrag gilt die Chance eines Einzelauftrags. Jede abgeschlossene Nebenreihe gibt mindestens ein seltenes Stück. Das Finale der Hauptgeschichte gewährt einmalig eine freie Wahl (' +
+    qualities[crownTier].name +
+    ') über **J → Die achte Glocke → Königsgabe wählen**. Beide Enden und ältere abgeschlossene Spielstände sind berechtigt.',
+  '',
+  'Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythische Funde werden mit Figur und Herkunft in der ganzen Welt angekündigt. Handwerk, Handel und zurückgegebenes Gepäck lösen keinen solchen Hinweis aus.',
+  '',
+)
+table(
+  'Bevorzugte Ausrüstung',
+  ['Kreatur', 'Bevorzugte Waffenarten und Plätze'],
+  Object.entries(species)
+    .filter(([, v]) => v.dmg)
+    .map(([type, v]) => [v.name, preferences(type)]),
+)
+out.push(
+  'Bei einem erfolgreichen Monsterwurf auf ungewöhnliche bis legendäre Ausrüstung wählt der Server zu ' +
+    Math.round(100 * focusChance) +
+    ' % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).',
+  '',
+)
+table(
+  'Mythische Siegelringe',
+  ['Weltboss', 'Art', 'Ring', 'Zusätzliche Wirkung'],
+  Object.entries(bosses).map(([type, title]) => [
+    title,
+    species[type].name,
+    gear[relicId(type)].name,
+    gear[relicId(type)].power,
+  ]),
+)
+out.push(
+  'Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.',
   '',
 )
 table(

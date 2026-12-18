@@ -49,7 +49,7 @@ export function ranking(game) {
       const user = p.death ? { ...p, bag: p.death.bag } : p
       // Preserve the 225 point ceiling. Reserve 75 for the active weapon
       // and distribute the remaining 150 across the eleven defensive slots.
-      const quality = (k) => (equipped(user, k)?.tier ?? -1) + 1
+      const quality = (k) => Math.min(5, (equipped(user, k)?.tier ?? -1) + 1)
       const gear =
         15 * quality(p.weapon) +
         Object.keys(places)

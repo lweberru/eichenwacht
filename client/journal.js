@@ -1,3 +1,4 @@
+import { questHint } from './finds.js'
 import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
@@ -71,7 +72,9 @@ export function journal(s, dialog, art, stories, read, advanced) {
       art('gold') +
       '<div><strong>' +
       describe(q.reward) +
-      '</strong><small>Lieferung an ' +
+      '</strong><small>' +
+      questHint('order') +
+      '<br>Lieferung an ' +
       n.name +
       ' · ' +
       n.city +
@@ -184,6 +187,8 @@ export function journal(s, dialog, art, stories, read, advanced) {
       '<div><strong>' +
       describe(ch.reward) +
       '</strong><small>' +
+      questHint(Math.max(step, 0) + 1 === series.chapters.length ? 'series' : 'journey') +
+      '<br>' +
       (progress ? 'Übergabe' : 'Beginn') +
       ' bei ' +
       location +
@@ -198,7 +203,9 @@ export function journal(s, dialog, art, stories, read, advanced) {
       body += '<p>Wähle deinen weiteren Weg. Diese Wahl bleibt bestehen.</p>'
       controls = paths.map((path, i) => action(path.choice, i)).join('')
     } else {
-      controls = action(step + 1 === series.chapters.length ? 'Reihe abschließen' : 'Kapitel abschließen')
+      controls = action(
+        step + 1 === series.chapters.length ? 'Reihe abschließen' : 'Kapitel abschließen',
+      )
     }
     body += '<div class="pathChoice">' + controls + '</div></article>'
     return body

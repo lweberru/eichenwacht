@@ -1,3 +1,4 @@
+import { monsterName, monsterSource, treasure, grant } from './rewards.js'
 import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
@@ -167,20 +168,32 @@ export class Teams {
       announce(this.characters.get(id).name + ' leitet jetzt das Team.')
     }
   }
-  // Credit the killer instantly, including when a long-range shot lands beyond the loot radius.
+  // The killer keeps the material drop, including shots from beyond the group radius.
+  // Nearby teammates (including healers) each get their own independent gear roll.
   reward(p, monster, bag) {
+    const g = this.game
+    const from = monsterName(monster)
     if (p.team) {
-      const team = this.game.players.filter(
+      const team = g.players.filter(
         (q) =>
           q !== p &&
           allied(p, q) &&
-          !this.game.online.get(q.id)?.away &&
+          !q.room &&
+          !q.trip &&
+          !g.online.get(q.id)?.away &&
           dist(q, monster) <= 18 &&
           sight(q, monster),
       )
-      this.splitGold(p, bag, [p, ...team])
+      const source = monsterSource(monster)
+      const share = Math.floor((bag.gold || 0) / (team.length + 1))
+      for (const q of team) {
+        const items = share ? { gold: share } : {}
+        if (share) bag.gold -= share
+        if (source) treasure(items, source, g.lootRoll, monster.type)
+        grant(g, q, items, from, true)
+      }
     }
-    deposit(p, bag)
+    grant(g, p, bag, from, true)
   }
   splitGold(p, bag, party) {
     const share = Math.floor((bag.gold || 0) / party.length)

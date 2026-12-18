@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="arrange.css" />
     <link rel="stylesheet" href="kit.css" />
     <link rel="stylesheet" href="character.css" />
+    <link rel="stylesheet" href="loot.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -68,6 +69,7 @@
         <button id="fullscreen" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button>
       </div>
       <div id="hud-feed">
+        <div id="find-lane"><div id="discovery" hidden role="status"></div></div>
         <div id="area">
           <div class="location"><span></span><strong>Lichtfurt</strong><span></span></div>
           <div id="safe"></div>
@@ -83,6 +85,7 @@
       </button>
       <aside id="chat">
         <div id="bulletins">
+          <div id="find-pocket"><div id="pickup" hidden role="status"></div></div>
           <div id="herald" role="status" hidden><strong></strong><span></span></div>
           <div id="notices" role="log" aria-label="Spielmeldungen"></div>
         </div>
@@ -137,6 +140,7 @@
       </aside>
       <div id="tip"></div>
     </div>
+    <div id="find-overlay"></div>
     <section id="panel" hidden>
       <header>
         <span id="badge"></span>

@@ -1,3 +1,4 @@
+import { lootFeed } from './loot.js'
 import { numberKey, shiftControl } from './keyboard.js'
 import { gmPanel } from './gm.js'
 import { playback } from './locomotion.js'
@@ -66,6 +67,7 @@ audio.listen()
 function transmit(m) {
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
+const finds = lootFeed(log)
 const motion = playback()
 function leave() {
   editor.close()
@@ -89,6 +91,7 @@ function leave() {
   for (const el of labels.values()) el.remove()
   labels.clear()
   $('#history').replaceChildren()
+  finds.clear()
   $('#notices').replaceChildren()
   $('#herald').hidden = true
   $('#world-event').hidden = true
@@ -324,6 +327,10 @@ function connect() {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
       audio.voice(m.type, m.voice, dist(player, m), m.source)
+    } else if (m.pickup) {
+      finds.pickup(m.pickup, m.log)
+    } else if (m.discovery) {
+      finds.discovery(m.discovery)
     } else if (m.worldMessage) {
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase)

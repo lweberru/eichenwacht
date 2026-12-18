@@ -1,3 +1,4 @@
+import { questReward } from './rewards.js'
 import { randomUUID } from 'node:crypto'
 import { guildLevel, guildPurse, orderById } from '../client/guildOrders.js'
 import { depthAt } from '../client/depths.js'
@@ -78,7 +79,7 @@ function complete(guilds, group, job) {
   // cannot redirect another player's earned share to the remaining members.
   for (const [id, n] of Object.entries(payout)) {
     const q = characters.get(id)
-    if (q && n) q.bag.gold = (q.bag.gold || 0) + n
+    if (q && n) questReward(game, q, { gold: n }, 'order', job.title)
   }
   for (const member of guilds.members(group)) {
     const paid = payout[member.id]

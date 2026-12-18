@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.33.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.34.0 vom 18. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -85,9 +85,9 @@
 | [Rucksack](docs/Rucksack.jpg) | Raster mit Mengen, Güte und angelegten Stücken. Wortsuche, Kategorien und Sortierung nach Gruppe, Name, Menge oder Seltenheit. Aktionsvorschau und direkter Zugang zum Vergleich im Charakterfenster. | I |
 | [Zauberleiste](docs/Zauberleiste.jpg) | Der angelegte Stab öffnet rechts alle 23 Sprüche mit Voraussetzungen, Abklingzeiten und elf Bodenzielen. Verschieben oder zwei Plätze im Ordnungsmodus antippen. Reihenfolge je Figur gespeichert. | Stab, Ordnen, Gelände |
 | Schnelltasten | Acht gespeicherte Plätze je Figur für alle 23 Zauber und elf Geländevarianten, 24 Waffenmanöver, Ausrüstung, Verbrauchsgüter, Materialien, Rezepte, aktive Fertigkeiten, Aktionen und Fenster. Drei Plätze folgen der ausgerüsteten Nahkampfwaffe, Fernwaffe und dem Stab, danach fünf Vorräte. Alle acht bleiben belegbar. Symbole mit Maus oder Finger direkt auf Plätze ziehen, Belegungen tauschen oder aus acht Kategorien auswählen. | 0, Aktionen → Schnelltasten oder Belegen |
-| Symbole | Bilder für alle 134 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
+| Symbole | Bilder für alle 142 Gegenstände und 23 Zauber. Schriftrollen zeigen den Spruch, Ausrüstung ab der zweiten Güte trägt Randfarbe und römische Zahl. | I, B, C und Schnelltasten |
 | [Charakter](docs/Charakter.jpg) | Drehbare 3D-Figur mit 15 Plätzen für drei Waffen, Kleidung, Schild, Helm, Schulter, Oberkörper, Hose, Schuhe, Armschutz, Halsschutz, Umhang, Ring und Kette. Vorrat filtern, Werte vergleichen, ziehen oder antippen, an- und ablegen. | Porträt, F1, Aktionen, I → Charakter & Ausrüstung |
-| [Ausrüstung](HANDBUCH.md#ausrüstung) | 90 Stücke in fünf Güten. Ränge 0/10/25/45/70. Rüstungskunde durch Treffer in Rüstung und beste Waffenfertigkeit für Rüstung, Parieren für Schilde, Magieresistenz für Schmuck und Umhang. Herstellung, Beute und Handel. Legendäre Stücke nur aus Beute oder Spielerbesitz. | F1, I, C |
+| [Ausrüstung](HANDBUCH.md#ausrüstung) | 98 Stücke in sechs Güten. Ränge 0/10/25/45/70/85. Rüstungskunde durch Treffer in Rüstung und beste Waffenfertigkeit für Rüstung, Parieren für Schilde, Magieresistenz für Schmuck und Umhang. Herstellung, Beute und Handel. Legendäre und mythische Stücke nur aus Beute oder Spielerbesitz. | F1, I, C |
 | [Setboni](HANDBUCH.md#setboni) | 15 konkrete Kombinationen. Bis zu drei gleichzeitig für Schutz, Waffenschaden und direkten Zauberschaden. Anzeige getragener und fehlender Teile, sofortige Neuberechnung bei Wechsel, Verlust und Rangabstieg. | F1 → Stück auswählen |
 | Magie | 23 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
 | Stab und Zauberbuch | Direkte Buchzauber profitieren gegen Monster stärker von Magie, Magiekunde und Stabqualität. Flächentreffer aus dem Buch und Supernova treffen weitere Monster mit 75 %, Eisblüte mit 50 %. Manakosten und Aktionspausen stehen im [Vergleich](docs/Zaubervergleich-0.32.0.md). | B, 1–3 |
@@ -100,6 +100,10 @@
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
+| [Beutechancen](HANDBUCH.md#beutechancen) | 23 Tabellen nach Region, Dungeon, Gegner, Truhe und Auftrag. 24 kämpfende Arten mit bevorzugten Fundstücken. Je ein Ausrüstungswurf für die Figur mit dem letzten Treffer und für jedes lebende, aktive Teammitglied mit Sichtkontakt im Umkreis von 18 m. | [I → Beutechancen](docs/Beutechancen.jpg), Bestiarium |
+| [Weltbossringe](HANDBUCH.md#mythische-siegelringe) | Acht Weltbosse mit jeweils einem eigenen mythischen Siegelring, besonderer Wirkung und farbigem Leuchten. Chance pro berechtigter Figur 0,2 %. Tragbar ab Magieresistenz 85. | F1, I |
+| [Fundanzeigen](docs/Beutefund.jpg) | Eigene automatische Funde mit Bildern und Mengen für 2,9 Sekunden über dem Chat. Epische, legendäre und mythische Funde laufen für alle für je 4,7 Sekunden mit Name, Gegenstand und Quelle durchs Bild. | Automatisch, Systemchat |
+| Königsgabe und Auftragsbeute | Zusätzliche Ausrüstung bei Einzelaufträgen, vergüteten Gildenbeiträgen und Kapiteln. Am Ende einer Nebenreihe mindestens ein seltenes Stück. Das Finale der Hauptgeschichte gewährt pro Figur einmalig eines von 18 epischen Stücken nach Wahl, auch nach einem früheren Abschluss. | J → Die achte Glocke → Königsgabe wählen |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold wird mit nahen aktiven Teammitgliedern geteilt. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
 | Vorbereitung | Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben. Kosten und Abklingzeit bleiben gleich. Lebensstrom heilt nur in den noch verbleibenden Sekunden. | Zauberleiste, Zielauswahl, Team |
 | Lebensstrom | Ab Magie 14 bei Alrik für 45 Gold. Heilt dich oder ein Team- oder Gildenmitglied in Sichtweite bis 10 m zehnmal im Sekundenabstand um 3–10 Leben. Kostet 24 Mana, ein Sternkraut und eine Silbernessel. Pro Ziel nur einmal aktiv, 20 s Abklingzeit | Figur oder Lebensbalken, Zauberleiste, B |
@@ -191,7 +195,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Längerfristige Beziehungen zu Einwohnern und Reaktionen auf gemeinsam erlebte Ereignisse über das Gespräch hinaus.
 - [ ] Passwortwiederherstellung, zusätzliche Anmeldebestätigung und Wiederherstellung der ersten Adminrolle.
 - [ ] Automatischer Modellschlüsselwechsel, externe Sicherungshistorie und längere Lasttests mit Loginspitzen und großen Kämpfen.
-- [ ] Weitere Bossmechaniken, individuelle Beutetabellen und zusätzliche Enden für Auftragsreihen.
+- [ ] Funde pro Spielstunde und Teamgröße im Livebetrieb auswerten. Mehrere gleichzeitige Funde nach Flächenangriffen auf einem physischen iPad prüfen.
+- [ ] Weitere Bossmechaniken und zusätzliche Enden für Auftragsreihen.
 - [ ] Bearbeiten von Gelände, Gebäuden, Rohstoffpunkten und Portalen im Spiel.
 - [ ] Größe der Angriffswellen an die Zahl der Verteidiger anpassen und weitere Ereignistypen gestalten.
 - [ ] Private Direktnachrichten und direkter Tausch zwischen Spielern.
@@ -230,6 +235,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.34.0** hat 368 automatisierte Tests bestanden. Alle 10.000 Ergebnisse jeder der 23 Beutetabellen wurden einzeln geprüft. Die neuen Tests decken unter anderem Teambeute, private Meldungen, alle acht Weltbosse mit ihren Ringen sowie die einmalige Wahl der Königsgabe für neue und ältere Spielstände ab. In Chromium und WebKit wurden Fundanzeigen, Bannerfolge, Beuteübersicht, Ringdetails und die Wahl der Königsgabe auf einer lokalen Testwelt geprüft. Der Test auf einem physischen iPad steht aus.
 - **0.33.0** hat 360 automatisierte Tests bestanden. Neun neue Tests prüfen unter anderem die Übernahme älterer Figuren, gemeinsame Rangvoraussetzungen, Waffenwechsel, Übungswaffen, Ausrüstungsverlust, Verfügbarkeit, Setboni und Werteobergrenzen. Chromium und WebKit wurden mit lokalen Figuren geprüft, einschließlich Ablegen, gesperrtem Helm, Ziehen der Armbrust, Kleidung und Wechseln über die drei Leistenplätze. Geprüfte Breiten von 320 bis 1.440 Pixeln. Ein echtes iPad steht noch aus.
 - **0.32.1** hat 351 automatisierte Tests bestanden. Dazu zählen Achsenwechsel und diagonales Wischen bei gehaltenem Steuerknüppel sowie der getrennte Zweifingerzoom. In Chromium und WebKit wurden in einer lokalen Spielwelt bei sechs Fenstergrößen die Trefferflächen geprüft und bei 1024 × 768 alle fünf Aktionen per simuliertem Touch ausgelöst. Bei voller Größe zeigte die pixelweise Prüfung in beiden Browsern keine Lücke zwischen den Tasten.
 - **0.32.0** hat 350 automatisierte Tests bestanden. Darunter sind die neuen Schadenswerte, Mana beim Einschlag und Fehlschuss, die Abwehrgrenze, Selbst- und Teamheilung, flächige Treffer und bewegliche Testfiguren. Chromium und WebKit haben die echten Reichweitenmeldungen und die Werte im Zauberbuch in der lokalen Testwelt angezeigt. Die Prüfung umfasst offenen und gefalteten Chat, Desktop sowie simulierte Touch-Ansichten in Hoch- und Querformat. Ein Test auf einem physischen iPad steht aus.
@@ -350,6 +356,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Verlauf
 
+- **0.34.0** vom 18. Dezember 2026 führt persönliche Ausrüstungswürfe im Team, regionale Fundchancen, acht mythische Siegelringe, Auftragsbeute, die Königsgabe, private Fundanzeigen und weltweite Banner ein.
 - **0.33.0** vom 18. Dezember 2026 führt die zentrale Charakteransicht, drei vorbereitete Waffen, 45 neue Ausrüstungsstücke, 15 Sets und Rüstungskunde ein. Alte Figuren erhalten einmalig den für ihren besten Brustschutz nötigen Rang bis zur Höhe ihrer besten Waffenfertigkeit. Zu hohe Stücke bleiben im Gepäck. Maximal 30 Schutz aus Ausrüstung und Parieren, maximal 225 Ausrüstungspunkte für die Rangliste.
 - **0.32.1** vom 18. Dezember 2026 erlaubt freie Richtungswechsel und diagonale Kamerabewegungen mit einem Finger. Größere, direkt aneinandergrenzende Tasten füllen den Viertelkreis rechts unten aus.
 - **0.32.0** vom 18. Dezember 2026 stimmt Stab und Zauberbuch für Monster und PvP ab, erweitert die Kampfsimulation und platziert Kurzmeldungen und Ankündigungen beim Chat.

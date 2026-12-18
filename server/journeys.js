@@ -1,3 +1,4 @@
+import { questReward } from './rewards.js'
 import { contribute } from './guildOrders.js'
 import { changeKarma } from './karma.js'
 import { chapter, delivered, journeys, goalName } from '../client/journeys.js'
@@ -14,7 +15,7 @@ function begin(p, series, step, route) {
   return current
 }
 
-export function advance(game, s, m, pay, add) {
+export function advance(game, s, m, pay) {
   const p = s.p
   const series = journeys.find((a) => a.id === m.series)
   if (!series) return
@@ -39,7 +40,7 @@ export function advance(game, s, m, pay, add) {
     const reward = { ...ch.reward }
     if (progress.bonus) reward.ruby = 1
     const following = begin(p, series, progress.step + 1, next?.paths ? m.route : progress.route)
-    for (const [item, count] of Object.entries(reward)) add(p, item, count)
+    questReward(game, p, reward, following ? 'journey' : 'series', ch.title)
     changeKarma(game, p, following ? 10 : 20, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
     game.event(p, 'craft')
     game.note(

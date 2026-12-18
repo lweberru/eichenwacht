@@ -1,3 +1,4 @@
+import { grant } from './rewards.js'
 import { longestShot } from '../client/combat.js'
 import { zones } from '../client/provinces.js'
 import { changeKarma } from './karma.js'
@@ -289,9 +290,7 @@ export class WorldEvents {
       for (const p of Object.values(game.db.players)) {
         if (!e.participants.includes(p.id)) continue
         changeKarma(game, p, 25, 'Weltereignis gewonnen')
-        p.bag.gold = (p.bag.gold || 0) + gold
-        p.bag.rune = (p.bag.rune || 0) + 1
-        game.note(p, 'Weltereignis · +' + gold + ' Gold und eine Reiserune')
+        grant(game, p, { gold, rune: 1 }, events[e.kind].title)
       }
     }
     if (phase === 'stopped')

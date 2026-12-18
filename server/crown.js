@@ -1,6 +1,9 @@
+import { gear } from '../client/gear.js'
+import { crownTier } from '../client/finds.js'
+import { questReward, grant } from './rewards.js'
 import { changeKarma } from './karma.js'
 import { chapterFor, objective, floorFor, wins, inHunt } from '../client/questTargets.js'
-import { endings, throne, palace } from '../client/crown.js'
+import { chapters, endings, throne, palace } from '../client/crown.js'
 import { dist } from '../client/world.js'
 import { depthAt } from '../client/depths.js'
 import { combatTime } from '../client/survival.js'
@@ -19,7 +22,17 @@ export function audience(g, s) {
   Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
   s.send({ reset: true, log: 'Schloss Abendrot · Der König erwartet dich im Norden.' })
 }
-export function chronicle(g, s, m, pay, add) {
+// The choice belongs to the saved ending, including endings earned before this feature.
+// No claim state lives on the client or in a tradable inventory token.
+export function claimCrown(g, p, id) {
+  const c = p.crown
+  if (c?.stage !== chapters.length || !Number.isInteger(c.ending) || !endings[c.ending] || c.gift) return
+  if (typeof id !== 'string' || !Object.hasOwn(gear, id) || gear[id].tier !== crownTier) return
+  c.gift = id
+  grant(g, p, { [id]: 1 }, 'König Aldren · Die achte Glocke')
+  g.event(p, 'learn')
+}
+export function chronicle(g, s, m, pay) {
   const p = s.p,
     index = p.crown?.stage || 0,
     c = chapterFor(p)
@@ -39,7 +52,7 @@ export function chronicle(g, s, m, pay, add) {
     p.honor = endings[m.choice].title
     if (!p.clothes.includes(7)) p.clothes.push(7)
   }
-  for (const [k, n] of Object.entries(c.reward || {})) add(p, k, n)
+  questReward(g, p, c.reward, final ? null : 'story', c.title)
   changeKarma(g, p, final ? 30 : 10, 'Der Krone geholfen')
   g.event(p, 'learn')
   g.note(p, p.honor ? 'Die Glocke schweigt · ' + p.honor : 'Kapitel abgeschlossen · ' + c.title)

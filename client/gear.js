@@ -1,3 +1,4 @@
+import { relics, relicId } from './finds.js'
 import { catalog, rank, weapons } from './progression.js'
 
 export const qualities = [
@@ -6,6 +7,7 @@ export const qualities = [
   { name: 'Selten', color: '#77ccff', rank: 30 },
   { name: 'Episch', color: '#d7a1ff', rank: 60 },
   { name: 'Legendär', color: '#ffbe59' },
+  { name: 'Mythisch', color: '#ff8699' },
 ]
 const families = [
   ['axe', 'axe', ['Streitaxt', 'Bartaxt', 'Spalter', 'Donnerbeil', 'Weltenkeil']],
@@ -96,7 +98,8 @@ export const effectNames = {
 export const numberText = (n) => String(n).replace('.', ',')
 export const bonusText = (key, n) =>
   '+' + numberText(n) + (key !== 'guard' ? '' : ' ') + effectNames[key]
-export const statText = (v) => (v.damage ? v.damage + ' Grundschaden' : bonusText(v.effect, v.value))
+export const statText = (v) =>
+  v.damage ? v.damage + ' Grundschaden' : bonusText(v.effect, v.value) + (v.power ? ' · ' + v.power : '')
 export const sets = []
 // A set refers to exact item IDs. Mixing tiers or merely carrying them cannot unlock it.
 for (const [family, members, stat, value] of [
@@ -158,7 +161,12 @@ for (const [base, slot, titles] of families) {
     return id
   })
 }
-export const required = (v) => [0, 10, 25, 45, 70][v.tier]
+// Relics are exclusive alternatives, never part of a regular random pool or a set.
+for (const [boss, [name, power, glow]] of Object.entries(relics)) {
+  const id = relicId(boss)
+  gear[id] = { ...gear.ring4, id, name, tier: 5, boss, power, glow, set: undefined }
+}
+export const required = (v) => [0, 10, 25, 45, 70, 85][v.tier]
 const combatKeys = Object.keys(weapons)
 export const levelFor = (p, key) =>
   key === 'combat' ? Math.max(...combatKeys.map((k) => rank(p, k))) : rank(p, key)
@@ -176,6 +184,7 @@ export function worn(p, place) {
   const v = gear[p.equipment?.[place]]
   if (v && v.place === place && p.bag[v.id] > 0 && usable(p, v)) return v
 }
+export const relicOf = (p) => worn(p, 'ring')?.boss
 export function equipped(p, slot) {
   const piece = worn(p, weapons[slot]?.group || slot)
   if (piece?.slot === slot) return piece

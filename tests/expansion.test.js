@@ -38,7 +38,7 @@ function setup(db) {
 }
 test('All 18 equipment families improve with tier. Equipped items check every requirement at every hit.', () => {
   const { g, p, s, op } = setup()
-  assert.equal(Object.keys(gear).length, 90)
+  assert.equal(Object.keys(gear).length, 98)
   for (const [slot, items] of Object.entries(slots)) {
     assert.equal(items.length, 5)
     let previous = 0
@@ -129,8 +129,8 @@ test('Only the boss reward table rolls legendary pieces, cores and master scroll
   const bag = {}
   for (const source of ['wild', 'dungeon', 'chest', 'elite'])
     assert.ok(treasure(bag, source, () => 0).tier < 4)
-  assert.equal(treasure(bag, 'warden', () => 0.049).tier, 4)
-  assert.equal(treasure(bag, 'warden', () => 0.05).tier, 3)
+  assert.equal(treasure(bag, 'warden', () => 0.00099).tier, 4)
+  assert.equal(treasure(bag, 'warden', () => 0.001).tier, 3)
   assert.equal(
     treasure(bag, 'wild', () => 0.98),
     undefined,

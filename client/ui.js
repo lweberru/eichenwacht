@@ -552,7 +552,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     signature = ''
     selection = undefined
     shop = shopID || ''
-    tab = shop ? 'market' : 'shop'
+    tab = page === 'guidebook' && shopID === 'finds' ? 'finds' : shop ? 'market' : 'shop'
     tip.style.display = 'none'
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
     if (!page) return
@@ -592,6 +592,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.lootGuide) return open('guidebook', 'finds')
     if (b.dataset.inspect) return open('armory', b.dataset.inspect)
     if (page === 'armory') {
       const { place, kit, turn, put, remove } = b.dataset
@@ -712,6 +713,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'leap') return send({ op })
     if (op === 'strike') return act(1, undefined, +item)
     if (op === 'grant') return send({ op, item: $('#friend').value })
+    if (op === 'claimCrown') {
+      if (
+        gear[item] &&
+        confirm(
+          '„' +
+            gear[item].name +
+            '“ als einmalige Königsgabe wählen? Diese Wahl kann nicht geändert werden.',
+        )
+      ) {
+        main.scrollTop = 0
+        send({ op, item })
+      }
+      return
+    }
     if (op === 'chapter') {
       hideStory = false
       main.scrollTop = 0

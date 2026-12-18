@@ -1468,6 +1468,13 @@ const costumes = {
   ruen: [0x412c22, 'helmet', 0x294375],
   vale: [0x28212c, 'brim', 0x694376],
 }
+const sigilMaterial = new T.MeshBasicMaterial({
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.88,
+  depthWrite: false,
+  blending: T.AdditiveBlending,
+})
 const tierColor = (tier, fallback) => (tier ? parseInt(qualities[tier].color.slice(1), 16) : fallback)
 const fireMaterial = new T.MeshBasicMaterial({ vertexColors: true })
 const heights = [1, 1.055, 0.83, 1.09]
@@ -1558,9 +1565,11 @@ function transport(root, kind) {
 export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const { mount, lit, armorTier, shieldTier, weaponTier } = kit
   const pieces = {}
+  let sigil, light
   for (const id of kit.accessories?.split(',') || []) {
     const v = gear[id]
-    if (v) pieces[v.place] = tierColor(v.tier, 0x899eaa)
+    if (v) pieces[v.place] = v.glow || tierColor(v.tier, 0x899eaa)
+    if (v?.glow) light = v.glow
   }
   const rider = mount ? animal(mount, true) : null
   const edge = tierColor(weaponTier, 0xd6e6f4)
@@ -2123,6 +2132,16 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         oval(skin, -j * 0.032, -0.428, 0.015 + k * 0.034, 0.037, 0.054, 0.023, -0.163)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
+    if (j > 0 && light) {
+      sigil = part(forearm, 0, -0.33, 0.06, 'sigil' + light, () => {
+        for (let i = 0; i < 6; i++) {
+          const a = (i * PI) / 3
+          oval(light, cos(a) * 0.143, 0, sin(a) * 0.143, 0.018, 0.036, 0.018)
+        }
+      })
+      // One shared luminous material, no point lights per player.
+      sigil.material = sigilMaterial
+    }
     if (j > 0 && pieces.ring)
       part(forearm, -0.032, -0.43, 0.051, 'ring' + pieces.ring, () => {
         cyl(gold, 0, 0, 0, 0.042, 0.024, 1, 10)
@@ -2350,6 +2369,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     jump = 0,
     climb = false,
   ) => {
+    if (sigil) {
+      sigil.rotation.y = t * 1.9
+      sigil.scale.setScalar(1 + 0.12 * sin(4 * t))
+    }
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     if (root.motion) hit = 0
     if (hand && !bow) {

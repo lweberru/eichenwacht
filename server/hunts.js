@@ -1,3 +1,4 @@
+import { bosses } from '../client/finds.js'
 import { offRoad } from './habitats.js'
 import { randomUUID } from 'node:crypto'
 import { species, depthAt, sight } from '../client/depths.js'
@@ -6,16 +7,6 @@ import { allied } from './teams.js'
 import { strength } from './frontier.js'
 
 const minutes = (min, max) => Math.round((min + Math.random() * (max - min)) * 60000)
-const bosses = {
-  dragon: 'Rauchnarbe',
-  golem: 'Der Eisenschmied',
-  troll: 'Der Torbrecher',
-  wyrm: 'Nachtzahn',
-  orcChief: 'Grimmfaust',
-  drake: 'Frostklaue',
-  bear: 'Graurücken',
-  treant: 'Der Wurzelkönig',
-}
 const coords = (m) => zone(m) + ' · X ' + Math.round(m.x) + ' / Z ' + Math.round(m.z)
 function eliteStats(base, type, boss) {
   const stats = strength({ ...base, type })
@@ -93,7 +84,7 @@ export class Hunts {
       )
     return !!allowed
   }
-  spawn(role) {
+  spawn(role, random = Math.random) {
     const { g, data } = this,
       boss = role === 'boss'
     if (boss ? this.boss : data.roster.filter((m) => m.elite === 'champion').length >= 3) return
@@ -104,9 +95,17 @@ export class Hunts {
         species[o.type].dmg &&
         (!boss || bosses[o.type]),
     )
+    // Three bosses only have ordinary relatives in dungeons or invasions.
+    // Choose the boss independently of spawn density, then try suitable existing
+    // high-danger territory before falling back to other valid boss habitat.
+    const kinds = Object.keys(bosses)
+    const chosen = boss ? kinds[Math.floor(random() * kinds.length)] : null
+    const host = { dragon: 'wyrm', golem: 'orcChief', drake: 'troll' }[chosen]
+    const home = boss ? pool.filter((o) => o.type === chosen || o.type === host) : []
     for (let i = 0; i < 80 && pool.length; i++) {
-      const source = pool[Math.floor(Math.random() * pool.length)]
-      const a = Math.random() * Math.PI * 2
+      const area = i < 40 && home.length ? home : pool
+      const source = area[Math.floor(random() * area.length)]
+      const a = random() * Math.PI * 2
       const base = { x: source.x + 7 * Math.cos(a), z: source.z + 7 * Math.sin(a) }
       if (
         safe(base) ||
@@ -118,7 +117,7 @@ export class Hunts {
         g.mobs.some((o) => o.hp > 0 && dist(o, base) < 3)
       )
         continue
-      const type = source.type
+      const type = chosen || source.type
       const stats = eliteStats(base, type, boss)
       const m = {
         ...base,

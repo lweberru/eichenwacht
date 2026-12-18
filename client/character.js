@@ -13,6 +13,7 @@ import {
   required,
   numberText,
 } from './equipment.js'
+import { bosses } from './finds.js'
 import { names, price, recipes, skills } from './world.js'
 import { weapons, rank } from './progression.js'
 import { outfits } from './appearance.js'
@@ -260,7 +261,9 @@ function detail(p, k, now) {
       Object.entries(recipe.cost)
         .map(([id, n]) => n + ' × ' + names[id])
         .join(', ')
-    : 'Legendäre Beute von Weltbossen und Kronenwächtern'
+    : v.boss
+      ? 'Nur von ' + bosses[v.boss] + ' · Weltboss'
+      : 'Legendäre Beute von Weltbossen und Kronenwächtern'
   return (
     html +
     '<div class="item-source">' +

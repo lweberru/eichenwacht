@@ -1,32 +1,72 @@
 import { rollScroll } from './magic.js'
-import { gear, slots } from '../client/equipment.js'
+import { gear, slots } from '../client/gear.js'
+import { rates, favored, focusChance, strongTypes, relicId, bosses } from '../client/finds.js'
+import { danger } from '../client/frontier.js'
+import { depthAt, species } from '../client/depths.js'
 
-// Each row is a cumulative table, from legendary to uncommon. Only a boss can roll tier 4.
-export const chances = {
-  warden: [0.05, 0.3, 0.75, 1],
-  elite: [0, 0.06, 0.24, 0.55],
-  dungeon: [0, 0.01, 0.09, 0.28],
-  chest: [0, 0, 0.06, 0.24],
-  wild: [0, 0, 0.02, 0.12],
+const families = Object.keys(slots)
+export function treasure(bag, source, random = Math.random, type) {
+  const row = rates[source]
+  let ticket = Math.floor(random() * 10000)
+  for (let tier = row.length; tier > 0; tier--) {
+    ticket -= row[tier - 1]
+    if (ticket >= 0) continue
+    let id
+    if (tier === 5) {
+      if (!Object.hasOwn(bosses, type)) return
+      id = relicId(type)
+    } else {
+      const pool = favored[type] && random() < focusChance ? favored[type] : families
+      id = slots[pool[Math.floor(random() * pool.length)]][tier]
+    }
+    bag[id] = (bag[id] || 0) + 1
+    return gear[id]
+  }
 }
-export function treasure(bag, source, random = Math.random) {
-  const roll = random()
-  const index = chances[source].findIndex((x) => roll < x)
-  if (index < 0) return
-  const pool = Object.values(slots)
-  const id = pool[Math.floor(random() * pool.length)][4 - index]
-  bag[id] = (bag[id] || 0) + 1
-  return gear[id]
+
+export function monsterSource(m, floor = depthAt(m)) {
+  if (!species[m.type]?.dmg) return
+  if (m.elite === 'boss') return 'boss'
+  if (m.elite === 'champion') return 'champion'
+  if (m.level === 1) return 'wild'
+  if (m.type === 'warden') return floor?.vault ? 'vaultGuard' : 'warden'
+  const grade = floor?.grade || m.grade
+  const level = grade ? (grade <= 2 ? 3 : 4) : m.level || (m.eventId ? Math.max(3, danger(m)) : 2)
+  if (strongTypes.includes(m.type)) return level >= 4 ? 'elite4' : level === 3 ? 'elite3' : 'elite'
+  if (floor || grade) return grade > 1 ? 'dungeon' + grade : 'dungeon'
+  return level > 1 ? 'wild' + level : 'wild'
 }
-export function spoils(bag, m, underground, random = Math.random) {
-  if (m.level === 1) return treasure(bag, 'wild', random)
-  if (m.type === 'warden') bag.core = 1
-  const elite = ['dragon', 'golem', 'drake', 'wyrm', 'orcChief'].includes(m.type)
-  if (elite || m.type === 'warden') rollScroll(bag, elite ? 'elite' : 'crown', random)
-  if (elite && random() < 0.2) bag.core = 1
-  return treasure(
-    bag,
-    m.type === 'warden' ? 'warden' : elite ? 'elite' : underground ? 'dungeon' : 'wild',
-    random,
-  )
+export function monsterName(m) {
+  const name = species[m.type]?.name || m.title || 'Teambeute'
+  if (m.elite === 'boss') return (m.title || bosses[m.type]) + ' · ' + name
+  return m.elite === 'champion' ? 'Champion · ' + name : name
+}
+// Shared resources are awarded only once, even when everyone rolls for equipment.
+export function spoils(bag, m, floor = depthAt(m), random = Math.random) {
+  const source = monsterSource(m, floor)
+  if (!source) return
+  if (m.level !== 1) {
+    if (m.type === 'warden') bag.core = 1
+    const strong = strongTypes.includes(m.type)
+    if (strong || m.type === 'warden') rollScroll(bag, strong ? 'elite' : 'crown', random)
+    if (strong && random() < 0.2) bag.core = 1
+  }
+  return treasure(bag, source, random, m.type)
+}
+
+// Called only for a newly earned reward. Trading, rejoining and recovering a
+// player's bag must never announce its contents or create a second payout.
+export function grant(game, p, items, from, defeated = false) {
+  const entries = Object.entries(items)
+  if (!entries.length) return
+  for (const [id, n] of entries) p.bag[id] = (p.bag[id] || 0) + n
+  game.online.get(p.id)?.send({ pickup: { from, items }, log: defeated ? from + ' besiegt' : from })
+  for (const [id] of entries) {
+    if (gear[id]?.tier >= 3) game.broadcast({ discovery: { player: p.name, item: id, from } })
+  }
+}
+export function questReward(game, p, base, source, from) {
+  const items = { ...base }
+  if (source) treasure(items, source, game.lootRoll)
+  grant(game, p, items, from)
 }

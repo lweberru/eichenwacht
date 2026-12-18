@@ -1,15 +1,17 @@
-import { bonuses, worn } from './gear.js'
+import { bonuses, worn, relicOf } from './gear.js'
 import { growth, maxima, rank } from './progression.js'
 
 // Recovery has a flat part plus a share of the capacity above the initial 100.
 // Rates stay fractional. Only one-off effects are rounded to whole points.
 export function regeneration(p, max = maxima(p)) {
+  const ring = relicOf(p)
   return {
-    hp: 1.6 + (max.hp - 100) * 0.012,
+    hp: 1.6 + (ring === 'bear' ? 0.25 : 0) + (max.hp - 100) * 0.012,
     mp:
       (2.7 + rank(p, 'meditation') * 0.018 + (max.mp - 100) * 0.008) *
-      (1 + (worn(p, 'cloak')?.value || 0) / 100),
-    sp: 6 + rank(p, 'focus') / 18 + (max.sp - 100) * 0.02,
+        (1 + (worn(p, 'cloak')?.value || 0) / 100) +
+      (ring === 'wyrm' ? 0.25 : 0),
+    sp: 6 + (ring === 'golem' ? 0.4 : 0) + rank(p, 'focus') / 18 + (max.sp - 100) * 0.02,
     floating: 3 + (max.sp - 100) * 0.01,
   }
 }
@@ -17,11 +19,26 @@ export function regeneration(p, max = maxima(p)) {
 export function potionPower(p, key, max) {
   switch (key) {
     case 'potion':
-      return 45 + Math.floor(rank(p, 'alchemy') / 4) + Math.round(((max ?? maxima(p)).hp - 100) * 0.2)
+      return (
+        (relicOf(p) === 'orcChief' ? 5 : 0) +
+        45 +
+        Math.floor(rank(p, 'alchemy') / 4) +
+        Math.round(((max ?? maxima(p)).hp - 100) * 0.2)
+      )
     case 'mana':
-      return 38 + Math.floor(rank(p, 'alchemy') / 2) + Math.round(((max ?? maxima(p)).mp - 100) * 0.3)
+      return (
+        (relicOf(p) === 'dragon' ? 4 : 0) +
+        38 +
+        Math.floor(rank(p, 'alchemy') / 2) +
+        Math.round(((max ?? maxima(p)).mp - 100) * 0.3)
+      )
     case 'energy':
-      return 45 + Math.floor(rank(p, 'alchemy') / 2) + Math.round(((max ?? maxima(p)).sp - 100) * 0.3)
+      return (
+        (relicOf(p) === 'troll' ? 6 : 0) +
+        45 +
+        Math.floor(rank(p, 'alchemy') / 2) +
+        Math.round(((max ?? maxima(p)).sp - 100) * 0.3)
+      )
     case 'renewal':
       return 2 + ((max ?? maxima(p)).hp - 100) * 0.01
     case 'ironhide':
@@ -44,7 +61,13 @@ export function healingPower(caster, key, patient = caster) {
   const bonus = Math.round(10 * growth(caster.stats.int))
   switch (key) {
     case 'heal':
-      return 28 + Math.floor(magic / 5) + bonus + Math.round(extra * 0.12)
+      return (
+        (relicOf(caster) === 'treant' ? 3 : 0) +
+        28 +
+        Math.floor(magic / 5) +
+        bonus +
+        Math.round(extra * 0.12)
+      )
     case 'lifeflow':
       return 3 + Math.floor((magic + rank(caster, 'heal')) / 50) + Math.round(bonus / 10 + extra / 125)
     case 'spring':
@@ -56,7 +79,13 @@ export function healingPower(caster, key, patient = caster) {
         Math.round(extra * 0.08)
       )
     case 'chorus':
-      return 32 + Math.floor((rank(caster, 'heal') + magic) / 10) + bonus + Math.round(extra * 0.1)
+      return (
+        (relicOf(caster) === 'drake' ? 2 : 0) +
+        32 +
+        Math.floor((rank(caster, 'heal') + magic) / 10) +
+        bonus +
+        Math.round(extra * 0.1)
+      )
   }
 }
 export const drainLimit = (p) => 17 + Math.round((maxima(p).hp - 100) * 0.068)

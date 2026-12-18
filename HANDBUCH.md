@@ -94,7 +94,7 @@ Unter **O → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekt
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
-Monsterbeute geht direkt in den Rucksack. Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
+Monsterbeute geht direkt in den Rucksack. Aktive Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold und würfeln jeweils unabhängig auf Ausrüstung. Materialien und Schriftrollen gehen an die Figur mit dem letzten Treffer. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
 Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
 
@@ -389,6 +389,14 @@ Rüstungskunde steigt beim Einstecken von Treffern mit mindestens einem Rüstung
 | Klippenschienen | Armschutz | Selten | +0,5 Schutz | Rüstungskunde 25 · Höchste Waffenfertigkeit 25 | Klippenjäger |
 | Sturmschienen | Armschutz | Episch | +0,7 Schutz | Rüstungskunde 45 · Höchste Waffenfertigkeit 45 | Sturmjäger |
 | Adlerklauen | Armschutz | Legendär | +1 Schutz | Rüstungskunde 70 · Höchste Waffenfertigkeit 70 | Adlerbund |
+| Glutsiegel | Ring | Mythisch | +5% Waffenschaden · +4 Mana je Mondtrank | Magieresistenz 85 | – |
+| Eisenpuls | Ring | Mythisch | +5% Waffenschaden · +0,4 Ausdauer pro Sekunde bei Erholung | Magieresistenz 85 | – |
+| Torbrechers Eid | Ring | Mythisch | +5% Waffenschaden · +6 Ausdauer je Ausdauertrank | Magieresistenz 85 | – |
+| Nachthauch | Ring | Mythisch | +5% Waffenschaden · +0,25 Mana pro Sekunde bei Erholung | Magieresistenz 85 | – |
+| Blutschwur | Ring | Mythisch | +5% Waffenschaden · +5 Leben je Heiltrank | Magieresistenz 85 | – |
+| Winterstern | Ring | Mythisch | +5% Waffenschaden · +2 Leben je Gruppenheilung und Ziel | Magieresistenz 85 | – |
+| Herz des Nordens | Ring | Mythisch | +5% Waffenschaden · +0,25 Leben pro Sekunde in Ruhe | Magieresistenz 85 | – |
+| Wurzelbund | Ring | Mythisch | +5% Waffenschaden · +3 Leben bei direkter Einzelheilung | Magieresistenz 85 | – |
 
 ## Setboni
 
@@ -414,7 +422,91 @@ Jedes Set braucht genau die genannten Stücke am Körper. Verschiedene Sets kön
 
 Der Bonus auf direkten Zauberschaden wirkt in Duellen zur Hälfte. Bei Fernwaffen im PvP wirkt der Waffenschadensbonus zusätzlich auf den Schuss. Nach einer Viertelsekunde im Stand ist dieser Zuschlag höher als beim Laufen. Das Limit von 35 % der maximalen Lebenspunkte pro Waffentreffer gilt weiterhin.
 
-Der örtliche Handel führt gewöhnliche Ausrüstung. Für höhere Stufen helfen Handwerk, Beute und Handel zwischen Spielern. Kronenwächter und Weltbosse können ein legendäres Stück hinterlassen. Die Chance beträgt 5 % je Sieg.
+Der örtliche Handel führt gewöhnliche Ausrüstung. Höhere Güten stammen aus dem Handwerk bis einschließlich episch, aus Beute, aus Aufträgen oder dem Spielerhandel. Unter **I → Beutechancen** findest du die gleichen Tabellen im Spiel.
+
+## Beutechancen
+
+| Quelle | Mindestens ungewöhnlich | Ungewöhnlich | Selten | Episch | Legendär | Mythisch |
+| --- | --- | --- | --- | --- | --- | --- |
+| Wildnis · leicht | 0,5 % | 0,48 % | 0,02 % | – | – | – |
+| Wildnis · mittel | 1,5 % | 1,35 % | 0,15 % | – | – | – |
+| Wildnis · schwer | 2,3 % | 1,98 % | 0,31 % | 0,01 % | – | – |
+| Wildnis · extrem | 3,5 % | 2,87 % | 0,6 % | 0,03 % | – | – |
+| Starke Art · mittel | 5 % | 4 % | 0,94 % | 0,06 % | – | – |
+| Starke Art · schwer | 7 % | 5,4 % | 1,48 % | 0,12 % | – | – |
+| Starke Art · extrem | 9 % | 6,8 % | 2 % | 0,2 % | – | – |
+| Aschengruft I | 4 % | 3,3 % | 0,66 % | 0,04 % | – | – |
+| Aschengruft II | 5 % | 4 % | 0,93 % | 0,07 % | – | – |
+| Eisenschlund I | 6 % | 4,7 % | 1,2 % | 0,1 % | – | – |
+| Eisenschlund II | 7 % | 5,27 % | 1,58 % | 0,15 % | – | – |
+| Eisenschlund III | 8 % | 6 % | 1,8 % | 0,2 % | – | – |
+| Champion | 16 % | 11,5 % | 4 % | 0,5 % | – | – |
+| Kronenwächter | 20 % | 14,5 % | 4,9 % | 0,5 % | 0,1 % | – |
+| Kronenwächter am Kronenschatz | 30 % | 20 % | 8,8 % | 1 % | 0,2 % | – |
+| Weltboss | 100 % | 67,8 % | 25 % | 6 % | 1 % | 0,2 % |
+| Truhe im Freien | 4 % | 3,5 % | 0,5 % | – | – | – |
+| Dungeontruhe | 9 % | 7 % | 1,9 % | 0,1 % | – | – |
+| Kronenschatz | 20 % | 13,5 % | 6,1 % | 0,4 % | – | – |
+| Einzelauftrag | 5 % | 4,3 % | 0,68 % | 0,02 % | – | – |
+| Etappe einer Nebenreihe | 12 % | 10,8 % | 1,1 % | 0,1 % | – | – |
+| Finale einer Nebenreihe | 100 % | – | 98 % | 2 % | – | – |
+| Hauptgeschichte vor dem Finale | 10 % | 8,4 % | 1,55 % | 0,05 % | – | – |
+
+Jede Zeile gibt die Wahrscheinlichkeit pro Figur und Sieg, Öffnung oder Abschluss an. Die Güten schließen einander aus. Die erste Zahl ist die Summe der fünf Güten. Gold, Materialien, Schriftrollen und feste Belohnungen wie das gewöhnliche Kettenhemd des Kronenwächters kommen getrennt dazu.
+
+Der Wurf der Figur mit dem letzten Treffer gilt auch auf Distanz. Im Team erhalten lebende, aktive Mitglieder mit Sichtkontakt innerhalb von 18 m ebenfalls je einen Wurf. Beruf, Schaden und Gruppengröße ändern die Einzelchance nicht. Ein Champion oder Weltboss verwendet nur seine eigene Zeile.
+
+Starke Arten sind Glutdrache, Eisengolem, Eiswyvern, Lindwurm, Orkhäuptling. Im leichten Startgebiet gilt für alle gewöhnlichen Gegner die erste Zeile. Im Eisenschlund verwenden starke Arten die extreme Stufe. Bei Überfällen gilt mindestens die schwere Stufe. Auf der untersten Ebene jedes Dungeons gilt für den Kronenwächter die Zeile am Kronenschatz.
+
+Für einen bezahlten Gildenbeitrag gilt die Chance eines Einzelauftrags. Jede abgeschlossene Nebenreihe gibt mindestens ein seltenes Stück. Das Finale der Hauptgeschichte gewährt einmalig eine freie Wahl (Episch) über **J → Die achte Glocke → Königsgabe wählen**. Beide Enden und ältere abgeschlossene Spielstände sind berechtigt.
+
+Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythische Funde werden mit Figur und Herkunft in der ganzen Welt angekündigt. Handwerk, Handel und zurückgegebenes Gepäck lösen keinen solchen Hinweis aus.
+
+## Bevorzugte Ausrüstung
+
+| Kreatur | Bevorzugte Waffenarten und Plätze |
+| --- | --- |
+| Wildkeiler | Helm · Schulter · Streitaxt |
+| Zottelbär | Oberkörper · Streitkolben · Hose |
+| Scherenkrabbe | Schild · Armschutz · Halsschutz |
+| Dornskorpion | Rapier · Ring · Armschutz |
+| Moorunke | Umhang · Zauberstab · Schuhe |
+| Weidenwächter | Bogen · Zauberstab · Schild |
+| Klippenharpyie | Bogen · Schulter · Schuhe |
+| Korallenschlange | Rapier · Kette · Ring |
+| Frosttroll | Streitkolben · Streitaxt · Schulter |
+| Aschenschleim | Hose · Schuhe · Umhang |
+| Truhenbeißer | Ring · Kette · Armbrust |
+| Kristallkäfer | Oberkörper · Schild · Helm |
+| Eiswyvern | Helm · Oberkörper · Halsschutz · Hose |
+| Glutdrache | Zauberstab · Kette · Umhang |
+| Orkkrieger | Klinge · Streitaxt · Schild |
+| Orkhäuptling | Streitaxt · Streitkolben · Oberkörper · Helm |
+| Waldwolf | Schuhe · Armschutz · Bogen |
+| Lindwurm | Rapier · Ring · Kette |
+| Glutspinne | Armbrust · Armschutz · Hose |
+| Knochenknecht | Klinge · Schild · Halsschutz |
+| Nebelgeist | Zauberstab · Umhang · Kette |
+| Frostflatterer | Armbrust · Umhang · Schuhe |
+| Eisengolem | Oberkörper · Schild · Streitkolben |
+| Kronenwächter | Helm · Oberkörper · Halsschutz · Hose |
+
+Bei einem erfolgreichen Monsterwurf auf ungewöhnliche bis legendäre Ausrüstung wählt der Server zu 60 % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).
+
+## Mythische Siegelringe
+
+| Weltboss | Art | Ring | Zusätzliche Wirkung |
+| --- | --- | --- | --- |
+| Rauchnarbe | Glutdrache | Glutsiegel | +4 Mana je Mondtrank |
+| Der Eisenschmied | Eisengolem | Eisenpuls | +0,4 Ausdauer pro Sekunde bei Erholung |
+| Der Torbrecher | Frosttroll | Torbrechers Eid | +6 Ausdauer je Ausdauertrank |
+| Nachtzahn | Lindwurm | Nachthauch | +0,25 Mana pro Sekunde bei Erholung |
+| Grimmfaust | Orkhäuptling | Blutschwur | +5 Leben je Heiltrank |
+| Frostklaue | Eiswyvern | Winterstern | +2 Leben je Gruppenheilung und Ziel |
+| Graurücken | Zottelbär | Herz des Nordens | +0,25 Leben pro Sekunde in Ruhe |
+| Der Wurzelkönig | Weidenwächter | Wurzelbund | +3 Leben bei direkter Einzelheilung |
+
+Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.
 
 ## Reittiere
 

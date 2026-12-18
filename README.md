@@ -52,7 +52,7 @@ Die Grenzglocke schlägt, obwohl ihr Klöppel in der Truhe des Königs liegt. Ei
 3. Im Saal findest du auch Hofarchivarin Siva und Hauptmann Ruen. **J** zeigt das nächste Ziel und die bisherige Geschichte. Drücke an den Hinweisen in der Welt **E** oder öffne das aktuelle Kapitel am Zielort. Die erste Prüfung in der Aschengruft bestätigst du direkt auf der ersten Ebene über **J**.
 4. Folge der goldenen Raute und tippe am Ziel auf die Weganzeige. Betritt die geforderten Läden, untersuche Wegweiser und Fundorte und halte nach umhergehenden Personen Ausschau. Die Raute zeigt auch im Nebel die Richtung, ohne das Gelände aufzudecken. Eine aktiv gewählte Straßenroute hat in der Anzeige Vorrang.
 5. Bei einer Jagd müssen du und das richtige Monster im goldenen Kreis sein. Siege von Teamkameraden helfen dir innerhalb von 18 m. Im Dungeon zählen die passende Ebene und ihre Siegel. Schließe diese Schritte direkt im Gebiet ab. Bei falschen Rätselantworten erhältst du Hinweise und darfst es nochmals versuchen.
-6. In Weidenbrück wählst du einen von zwei Wegen. Nach 54 Kapiteln entscheidet deine Figur über das Siegel. Beide Enden bringen einen eigenen Titel und das Kronenornat. Jede Figur behält ihren eigenen Verlauf. Die Belohnungen lassen sich nur einmal abholen.
+6. In Weidenbrück wählst du einen von zwei Wegen. Nach 54 Kapiteln entscheidet deine Figur über das Siegel. Beide Enden bringen einen eigenen Titel, das Kronenornat und eine einmalige epische Königsgabe nach Wahl. Jede Figur behält ihren eigenen Verlauf. Die Belohnungen lassen sich nur einmal abholen.
 
 Auf jeder Route liegen sieben regionale Jagden und fünf Dungeonprüfungen mit zusammen 36 Siegen. Zwischen den Zielen liegen rund 8,5 bis 8,6 km Luftlinie an der Oberfläche. Die vertonten Kapiteltexte dauern zusammen etwa 11½ Minuten bei normalem Tempo. Die Spielzeit hängt vor allem von Erkundung, Kampf, Transport und Ausrüstung ab. Bestehende Figuren behalten ihre erreichten Kapitel. Wer die frühere Fassung schon beendet hat, behält das Ende und den Titel.
 
@@ -257,7 +257,7 @@ Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum
 
 Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
 
-**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
+**F2**, **Team → Rangliste** oder **O → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär und mythisch zählen als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
 
 ## Karma und Stadtwachen
 
@@ -292,7 +292,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
-4. Monsterbeute wandert direkt in den Rucksack der Figur, die den Gegner besiegt hat. Das Gold teilt sie mit aktiven Teammitgliedern in Sichtweite bis 18 m vom Monster. Unteilbares Restgold und Gegenstände bleiben bei ihr. Das gilt auch für Fernangriffe, Begleiter und Weltbosse.
+4. Monsterbeute wandert direkt in den Rucksack. Den Wurf auf Ausrüstung erhält die Figur mit dem letzten Treffer auch aus der Ferne. Lebende, aktive Teammitglieder mit Sichtkontakt zum Gegner innerhalb von 18 m bekommen je einen eigenen Wurf. Das gilt auch für Heiler. Das Team teilt das Gold. Restgold, Materialien und Schriftrollen bleiben bei der Figur mit dem letzten Treffer.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
 6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Der Server stellt das Gepäck spätestens zehn Minuten nach der Bergung automatisch zu. Die Rückgabe erfolgt sofort, wenn ihr euch weder ein Team noch eine Gilde teilt. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
 
@@ -396,7 +396,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 **Waffen vorbereiten und ziehen.** Wähle je eine Nahkampfwaffe, eine Fernwaffe und einen Zauberstab. Deine aktive Waffenart bleibt beim Bestücken erhalten. Wechsle im Spiel mit den ersten drei Tasten der unteren Leiste oder **Alt + 1/2/3** (Mac **⌥ + 1/2/3**). Ohne Ausrüstung bleiben Übungsklinge und Übungsstab verfügbar. Der Fernkampf braucht einen Bogen oder eine Armbrust. Über **0 → Kampf** kannst du die drei wechselnden Plätze wieder einrichten. Über **0 → Ausrüstung** kannst du stattdessen ein bestimmtes Stück fest belegen.
 
-**Was kann ich tragen?** Für gewöhnliche, ungewöhnliche, seltene, epische und legendäre Ausrüstung gelten die Ränge **0, 10, 25, 45 und 70**. Bei einem gesperrten Stück siehst du deine aktuellen und die benötigten Ränge. Neu gefundene Stücke bleiben im Vorrat, bis du sie anlegst.
+**Was kann ich tragen?** Für gewöhnliche, ungewöhnliche, seltene, epische, legendäre und mythische Ausrüstung gelten die Ränge **0, 10, 25, 45, 70 und 85**. Bei einem gesperrten Stück siehst du deine aktuellen und die benötigten Ränge. Neu gefundene Stücke bleiben im Vorrat, bis du sie anlegst.
 
 | Platz | Benötigte Fertigkeit | Wirkung |
 | --- | --- | --- |
@@ -410,9 +410,21 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 **Rüstungskunde** übst du, indem du mit mindestens einem der sieben Rüstungsteile Treffer einsteckst. Dafür reicht schon ein gewöhnlicher Helm. Pro Treffer gibt es eine Übung, auch wenn du mehrere Teile trägst. Bei der Übernahme älterer Figuren zählt der nötige Rang für den besten vorhandenen Brustschutz als Startwert, begrenzt auf deine beste Waffenfertigkeit. Zu anspruchsvolle Stücke bleiben im Rucksack.
 
-**Sets.** Trägst du Frostwacht-Helm, Frostwacht-Harnisch, Frostwacht-Kragen und Frostwacht-Beinlinge gemeinsam, erhältst du einen zusätzlichen Schutzpunkt. Im Detailfenster siehst du an Häkchen, welche Teile du trägst. Du kannst gleichzeitig ein zweites Set für Waffenschaden und ein drittes für direkten Zauberschaden aktivieren. Das Handbuch zeigt [alle 90 Stücke](HANDBUCH.md#ausrüstung) und [alle 15 Kombinationen](HANDBUCH.md#setboni).
+**Sets.** Trägst du Frostwacht-Helm, Frostwacht-Harnisch, Frostwacht-Kragen und Frostwacht-Beinlinge gemeinsam, erhältst du einen zusätzlichen Schutzpunkt. Im Detailfenster siehst du an Häkchen, welche Teile du trägst. Du kannst gleichzeitig ein zweites Set für Waffenschaden und ein drittes für direkten Zauberschaden aktivieren. Das Handbuch zeigt [alle 98 Stücke](HANDBUCH.md#ausrüstung) und [alle 15 Kombinationen](HANDBUCH.md#setboni).
 
-Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in der passenden Fertigkeit. Dazu gehören Schmiedekunst, Bogenbau, Inschriftenkunde, Feinmechanik und Schneiderei. Epische Rezepte verbrauchen zwei Wächterkerne. Kronenwächter und Weltbosse hinterlassen mit 5 % Chance ein legendäres Stück.
+Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in der passenden Fertigkeit. Dazu gehören Schmiedekunst, Bogenbau, Inschriftenkunde, Feinmechanik und Schneiderei. Epische Rezepte verbrauchen zwei Wächterkerne. Die Chance auf ein legendäres Stück liegt beim Kronenwächter bei 0,1 %, am Kronenschatz bei 0,2 % und beim Weltboss bei 1 %.
+
+### Beute und Königsgabe
+
+**Was habe ich erhalten?** Über dem Chat erscheinen kurz die Bilder und Mengen deiner automatisch eingesammelten Beute. Im Systemchat kannst du die Funde nachlesen. Bei epischen, legendären und mythischen Funden sehen alle im Spiel ein laufendes Banner mit Figur, Gegenstand und Quelle. Bei einem Monster steht dort sein Name, bei einer Aufgabe der Auftrag. Deine übrige Beute bleibt privat.
+
+![Ein epischer Fund mit Weltbanner und persönlicher Beute über dem Chat](docs/Beutefund.jpg)
+
+**Wo finde ich ein bestimmtes Stück?** Öffne **I → Beutechancen** für die [vollständige Tabelle](HANDBUCH.md#beutechancen). Wie gut ein Fund ausfällt, hängt von Gegner, Region und Dungeon ab. Ist ein Stück ausgewürfelt, wird seine Art zu 60 % aus den [Vorlieben der Kreatur](HANDBUCH.md#bevorzugte-ausrüstung) bestimmt, sonst aus allen 18 Arten. Eine Ausnahme sind die [acht mythischen Siegelringe](HANDBUCH.md#mythische-siegelringe). Jeder Weltboss hat genau einen eigenen Ring mit besonderer Wirkung. Die Chance beträgt 0,2 % pro berechtigter Figur und Sieg. Zum Tragen brauchst du Magieresistenz 85.
+
+**Was bringen Aufträge?** Einzelaufträge und vergütete Gildenbeiträge haben 5 % Chance auf zusätzliche Ausrüstung. Bei Etappen von Nebenreihen sind es 12 %, bei Kapiteln der Hauptgeschichte 10 %. Am Ende einer Nebenreihe bekommst du garantiert ein seltenes (98 %) oder episches (2 %) Stück.
+
+**Wie hole ich die Königsgabe ab?** Nach dem Finale öffnest du **J → Die achte Glocke → Königsgabe wählen**. Entscheide dich für eines von 18 epischen Stücken und bestätige die Wahl. Du kannst dir Zeit lassen und später wiederkommen. Jede Figur kann die Gabe einmal abholen, auch wenn sie das Finale vor Version 0.34.0 abgeschlossen hat.
 
 ## Spezialangriffe und Weltbosse
 

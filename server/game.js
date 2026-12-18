@@ -8,7 +8,7 @@ import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
 import { Watch } from './watch.js'
 import { court, chapters } from '../client/crown.js'
-import { audience, chronicle, victories } from './crown.js'
+import { audience, chronicle, victories, claimCrown } from './crown.js'
 import { Housing } from './housing.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors } from '../client/world.js'
@@ -51,9 +51,8 @@ import {
   reconcile,
   armament,
   craftingQuantity,
-  qualities,
 } from '../client/equipment.js'
-import { spoils, treasure } from './rewards.js'
+import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
 import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
@@ -154,6 +153,7 @@ const reach = (p, o, r = 2.3) => o && dist(p, o) <= r + (o.r || 0)
 export class Game {
   attackRoll = Math.random
   gatherRoll = Math.random
+  lootRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
     this.rules = {
@@ -448,16 +448,14 @@ export class Game {
       if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
       if (m.type === 'golem') bag.ore = 6
       Object.assign(bag, species[m.type].drop)
-      if (species[m.type].dmg) spoils(bag, m, !!depthAt(m))
+      spoils(bag, m, depthAt(m), this.lootRoll)
       if (m.elite) {
         const boss = m.elite === 'boss'
         bag.gold = boss ? 900 : 125
         bag.core = boss ? 3 : 1
-        treasure(bag, boss ? 'warden' : 'elite')
       }
       changeKarma(this, p, monsterKarma(m), m.title || label[m.type])
       this.teams.reward(p, m, bag)
-      this.note(p, (m.title || label[m.type]) + ' besiegt · ' + contents(bag))
     }
     if (m.eventId) this.events.contribute(p, m)
   }
@@ -539,7 +537,8 @@ export class Game {
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
       return
     }
-    if (m.op === 'chapter') return chronicle(this, s, m, pay, add)
+    if (m.op === 'claimCrown') return claimCrown(this, p, m.item)
+    if (m.op === 'chapter') return chronicle(this, s, m, pay)
     if (p.room?.royal && m.op === 'act' && m.key === 0) {
       const guest = court.find((n) => (!m.id || n.id === m.id) && dist(n, p) < 2.9)
       if (guest) return s.send({ panel: 'chronicle', shop: guest.id })
@@ -597,8 +596,8 @@ export class Game {
         .catch(() => this.note(p, 'Gespräch unterbrochen. Versuche es erneut.', 'bad'))
       return
     }
-    if (m.op === 'journey') return advance(this, s, m, pay, add)
-    if (m.op === 'quest') return this.quests.handle(s, m, pay, add)
+    if (m.op === 'journey') return advance(this, s, m, pay)
+    if (m.op === 'quest') return this.quests.handle(s, m, pay)
     if (m.op === 'moveSpell') {
       if (!moveSpell(p, m.from, m.to)) return err('Ungültiger Zauberplatz.')
       return
@@ -949,19 +948,14 @@ export class Game {
         if (o.type === 'cache') {
           if (!pay(p, { lockpick: 1 })) return err('Fertige einen Dietrich unter Handwerk an.')
           const gold = (o.vault ? depthAt(p).grade * 50 : 14) + Math.floor(rank(p, 'locks') * 0.6)
-          if (o.vault) {
-            add(p, 'core', 1)
-            this.note(p, 'Kronenschatz · +1 Wächterkern')
-          }
-          add(p, 'gold', gold)
-          add(p, 'rune', 1)
+          const underground = depthAt(p)
+          const items = { gold, rune: 1 }
+          if (o.vault) items.core = 1
           train(p, 'locks')
-          const scroll = rollScroll(p.bag, depthAt(p) ? 'depth' : 'chest')
-          if (scroll) this.note(p, names[scroll] + ' · Bei Alrik lernen')
-          const bonus = treasure(p.bag, o.vault ? 'elite' : depthAt(p) ? 'dungeon' : 'chest')
-          if (bonus) this.note(p, qualities[bonus.tier].name + ' · ' + bonus.name)
+          rollScroll(items, underground ? 'depth' : 'chest')
+          treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
+          grant(this, p, items, o.vault ? 'Kronenschatz' : underground ? 'Dungeontruhe' : 'Schatztruhe')
           this.spent[o.id] = now + recovery.cache
-          this.note(p, 'Truhe geöffnet · ' + gold + ' Gold und eine Reiserune')
           this.event(p, 'craft')
           return
         }
@@ -980,10 +974,8 @@ export class Game {
         }
         if (o.type === 'ruin') {
           if (!pay(p, { ruby: 1 })) return err('Opfere ein Feuerherz aus einem Lindwurm.')
-          add(p, 'gold', 125)
-          add(p, 'armor', 1)
+          grant(this, p, { gold: 125, armor: 1 }, 'Runensegen')
           this.event(p, 'craft')
-          this.note(p, 'Runensegen · 125 Gold und ein Kettenhemd')
           return
         }
         if (o.type === 'herb') return gatherHerb(this, s, o)

@@ -71,11 +71,16 @@ export function art(id) {
   const badge = scroll
     ? '<i style="' + artwork.get(scroll) + '"></i>'
     : rank
-      ? '<b style="color:' + qualities[rank].color + '">' + ['I', 'II', 'III', 'IV', 'V'][rank] + '</b>'
+      ? '<b style="color:' +
+        qualities[rank].color +
+        '">' +
+        ['I', 'II', 'III', 'IV', 'V', 'VI'][rank] +
+        '</b>'
       : ''
   return (
     '<span class="art token" aria-hidden="true" style="' +
     style +
+    (piece?.glow ? ';box-shadow:inset 0 0 12px #' + piece.glow.toString(16).padStart(6, '0') : '') +
     (rank ? ';border-color:' + qualities[rank].color : '') +
     '">' +
     badge +

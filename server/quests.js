@@ -1,3 +1,4 @@
+import { questReward } from './rewards.js'
 import { lore } from './lore.js'
 import { changeKarma } from './karma.js'
 import { record } from './journeys.js'
@@ -84,7 +85,7 @@ export class Quests {
     s.waiting = true
     this.generate(patron, choices, this.game.weather).then(finish, () => finish(null))
   }
-  handle(s, m, pay, add) {
+  handle(s, m, pay) {
     const { p } = s
     const fail = (text) => this.game.note(p, text, 'bad')
     const n = this.people.find((n) => n.id === m.npc)
@@ -113,7 +114,7 @@ export class Quests {
       p.ordersDone = (p.ordersDone || 0) + 1
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
-      for (const [item, count] of Object.entries(active.reward)) add(p, item, count)
+      questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
       changeKarma(this.game, p, 10, 'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
       this.game.event(p, 'craft')

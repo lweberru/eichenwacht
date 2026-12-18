@@ -214,7 +214,7 @@ export function inventory(p, now, filters) {
     art('gold') +
     (p.bag.gold || 0) +
     '</b></div>' +
-    '<button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button>' +
+    '<div class="pack-links"><button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button><button data-loot-guide="true">Beutechancen ›</button></div>' +
     '<div class="pack-filter"><input type="search" id="pack-search" placeholder="Gegenstand oder Wirkung suchen" aria-label="Rucksack durchsuchen" autocomplete="off"><select id="pack-sort" aria-label="Sortierung">' +
     ['Gruppe', 'Name', 'Menge', 'Seltenheit']
       .map((k) => '<option ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')

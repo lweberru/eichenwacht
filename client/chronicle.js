@@ -1,3 +1,6 @@
+import { questHint, crownTier } from './finds.js'
+import { gear, places, qualities, statText, requirements } from './gear.js'
+import { art } from './itemArt.js'
 import { chapterFor, objective, speakerFor, goalSpeaker, firstPost } from './questTargets.js'
 import { chapters, court, endings, invitation } from './crown.js'
 import { dist } from './world.js'
@@ -12,6 +15,38 @@ function directions(p, goal) {
 const heading = '<small>Hauptgeschichte · Die achte Glocke</small>'
 // The journal can read an assignment before the player reaches the speaker.
 // Dialogue and the result of a hunt or riddle stay hidden until the encounter.
+const giftTier = qualities[crownTier].name
+function royalGift(p) {
+  const gift = gear[p.crown.gift]
+  if (gift)
+    return '<p class="royal-gift">' + art(gift.id) + 'Königsgabe erhalten · ' + gift.name + '</p>'
+  const choices = Object.values(gear).filter((v) => v.tier === crownTier)
+  return (
+    '<section class="royal-choice"><h3>Königsgabe wählen</h3><p>' +
+    giftTier +
+    ' · Wähle genau ein Stück für deine Figur. Du kannst es auch später im Auftragsbuch abholen. Die Ränge gelten erst beim Anlegen.</p><div class="royal-grid">' +
+    choices
+      .map(
+        (v) =>
+          '<button data-op="claimCrown" data-item="' +
+          v.id +
+          '">' +
+          art(v.id) +
+          '<span><strong>' +
+          v.name +
+          '</strong><small>' +
+          places[v.place] +
+          ' · ' +
+          statText(v) +
+          '</small><small>' +
+          requirements(v) +
+          (v.set ? ' · ' + v.set.name : '') +
+          '</small></span></button>',
+      )
+      .join('') +
+    '</div></section>'
+  )
+}
 export function crownLink(p, read) {
   const i = p.crown?.stage || 0,
     c = chapterFor(p)
@@ -19,7 +54,9 @@ export function crownLink(p, read) {
     '<button class="story-link" data-go="chronicle">' +
     heading +
     '<strong>' +
-    (c ? i + 1 + ' / ' + chapters.length + ' · ' + c.title : p.honor) +
+    (c
+      ? i + 1 + ' / ' + chapters.length + ' · ' + c.title
+      : p.honor + (p.crown.gift ? '' : ' · Königsgabe wählen')) +
     '</strong>' +
     (c && read ? '<span class="goal">' + directions(p, c.goal) + '</span>' : '') +
     '</button>' +
@@ -44,7 +81,9 @@ export function chroniclePanel(p, id, button, read, people = []) {
       final.line +
       '</p>' +
       read('chronist', final.line) +
-      '<strong>Abgeschlossen · Kronenornat erhalten</strong></article><button data-go="wardrobe">Kronenornat anlegen</button>'
+      '<strong>Abgeschlossen · Kronenornat erhalten</strong></article>' +
+      royalGift(p) +
+      '<button data-go="wardrobe">Kronenornat anlegen</button>'
   } else {
     const { place, ready: close, progress, tip, coords = '' } = objective(p, people, c)
     const actor = c.who || c.person ? place : null
@@ -83,6 +122,12 @@ export function chroniclePanel(p, id, button, read, people = []) {
       html +=
         '<p>Nur Siege im markierten Gebiet zählen. Teammitglieder im selben Kapitel helfen einander bis 18 m Entfernung.</p>'
     if (c.cost) html += '<p>Benötigt · ' + describe(c.cost) + '</p>'
+    html +=
+      '<p class="loot-hint">' +
+      (i === chapters.length - 1
+        ? 'Garantierte Königsgabe · ' + giftTier + ' · Freie Wahl'
+        : questHint('story')) +
+      '</p>'
     if (close) {
       html +=
         '<blockquote>' +
