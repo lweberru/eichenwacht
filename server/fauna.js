@@ -78,10 +78,10 @@ export function addHerds(db, mounts) {
   }
 }
 
-// Aquatic and amphibious dangers populate deep lakes, remote coasts and marshes according to danger level.
+// Aquatic and amphibious dangers populate lakes, coastal waters and marshes according to danger level.
 export function addWaterFauna(db) {
-  if (db.waterFaunaVersion >= 1) return
-  db.waterFaunaVersion = 1
+  if (db.waterFaunaVersion >= 2) return
+  db.waterFaunaVersion = 2
   const points = db.spawns
   if (!points.some((p) => /^(a\d+|d[01]-\d+|wild-.*)$/.test(p.id))) return
   let room = 1200 - points.reduce((n, p) => n + p.count, 0)
@@ -115,40 +115,50 @@ export function addWaterFauna(db) {
     return true
   }
 
-  // Reef sharks roam remote coastal waters at danger level 3-4.
+  // Reef sharks patrol coastal waters and open sea at danger level 2-4 (well outside ports).
   let sharks = points.filter((p) => p.type === 'shark').length
-  for (let i = 0; i < 12000 && sharks < 12 && room > 0; i++) {
+  for (let i = 0; i < 16000 && sharks < 18 && room > 0; i++) {
     const x = roll() * 1040 - 660,
       z = roll() * 1040 - 660
-    if (coast(x, z) > -4.5 || danger({ x, z }) < 3) continue
-    if (place('shark', x, z, 'water', 26, 'water-shark-' + i)) sharks++
+    if (coast(x, z) > -3.5 || danger({ x, z }) < 2) continue
+    if (place('shark', x, z, 'water', 24, 'water-shark-' + i)) sharks++
   }
 
-  // Sea serpents inhabit large deep lakes outside the starting radius.
-  const deepLakes = new Set(['Drachensee', 'Glasfjord', 'Nachtspiegel', 'Wolfsträne', 'Silberauge', 'Schilfmeer'])
+  // Sea serpents inhabit all mid-to-high danger lakes (leaving tiny ponds near Lichtfurt peaceful).
+  const dangerLakes = new Set([
+    'Spiegelsee',
+    'Drachensee',
+    'Blausee',
+    'Korallenweiher',
+    'Glasfjord',
+    'Nachtspiegel',
+    'Wolfsträne',
+    'Silberauge',
+    'Schilfmeer',
+  ])
   let serpents = points.filter((p) => p.type === 'serpent').length
   for (const lake of lakes) {
-    if (!deepLakes.has(lake[5])) continue
+    if (!dangerLakes.has(lake[5])) continue
     const [cx, cz, w, h] = lake
-    let local = 0
-    for (let i = 0; i < 600 && local < 2 && serpents < 12 && room > 0; i++) {
+    let local = points.filter((q) => q.type === 'serpent' && Math.hypot(q.x - cx, q.z - cz) < Math.max(w, h) + 8).length
+    for (let i = 0; i < 700 && local < 2 && serpents < 22 && room > 0; i++) {
       const x = cx + (roll() * 2 - 1) * w * 0.72,
         z = cz + (roll() * 2 - 1) * h * 0.72
-      if (bank(x, z) > -3.5 || danger({ x, z }) < 2) continue
-      if (place('serpent', x, z, 'water', 18, 'water-serpent-' + Math.round(cx) + '-' + i)) {
+      if (bank(x, z) > -2.5 || danger({ x, z }) < 2) continue
+      if (place('serpent', x, z, 'water', 15, 'water-serpent-' + Math.round(cx) + '-' + Math.round(cz) + '-' + i)) {
         local++
         serpents++
       }
     }
   }
 
-  // Marsh crocodiles patrol bog shorelines and shallows at danger level 2+.
+  // Marsh crocodiles patrol bog waters and shorelines at danger level 2+.
   let crocs = points.filter((p) => p.type === 'croc').length
-  for (let i = 0; i < 14000 && crocs < 10 && room > 0; i++) {
+  for (let i = 0; i < 16000 && crocs < 14 && room > 0; i++) {
     const x = roll() * 680 - 650,
       z = roll() * 440 - 60
     const b = bank(x, z)
     if (biome(x, z) !== 'bog' || danger({ x, z }) < 2 || b > 5 || b < -5) continue
-    if (place('croc', x, z, true, 22, 'water-croc-' + i)) crocs++
+    if (place('croc', x, z, true, 20, 'water-croc-' + i)) crocs++
   }
 }

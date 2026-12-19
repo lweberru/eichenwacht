@@ -1732,6 +1732,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   root.add(body)
   if (rider) root.add(rider)
   const vehicle = kit.vehicle ? transport(root, kit.vehicle) : null
+  const boating = !!kit.boat && !vehicle
   const npc = variant === 'npc',
     accent = npc && !tint ? 0xa63727 : parseInt(paletteColors[tint].slice(1), 16)
   const look = kit.look,
@@ -2518,7 +2519,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     torso.add(part)
   }
   body.add(torso)
-  const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || vehicle))
+  const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || vehicle || boating))
   const pose = attackRig(body, torso, head, cloak, parts, knees, hand, bow, !!rider)
   // A local conversation uses a short nod and one open-handed gesture.
   let start = 0,
@@ -2559,7 +2560,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       flame.rotation.z = 0.1 * cos(t * 13)
     }
     const bench = vehicle?.(t, k, effort, phase)
-    if (vehicle) {
+    if (vehicle || boating) {
       water = 0
       k = 0
       effort = 0
@@ -2576,7 +2577,9 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     // The supporting boot sweeps backwards under the hip. The other knee
     // folds on the return stroke. Shoulders lead the hands by a small angle.
     const gait =
-      vehicle || rider || robe || climb ? 0 : effort * (1 - water) * (1 - Math.min(1, jump * 2))
+      vehicle || boating || rider || robe || climb
+        ? 0
+        : effort * (1 - water) * (1 - Math.min(1, jump * 2))
     const travel = Math.min(0.6, (root.travel ?? 0.53) / body.scale.z)
     const weight = k * k
     const sway = (rider ? 0 : effort) * cos(phase) * (1 - water)
@@ -2596,6 +2599,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     if (vehicle) {
       body.position.y = bench
+      body.position.z = 0
+    }
+    if (boating) {
+      body.position.y = -0.34
       body.position.z = 0
     }
     const elapsed = t - start
@@ -2625,11 +2632,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       const step = side * (arm ? -0.438 * armSwing : k * (0.466 + 0.134 * weight))
       const lift = arm ? 0 : Math.max(0, -side * cos(phase)) ** 2 * effort
       if (!arm) {
-        knees[i / 2].rotation.x = vehicle
-          ? 1.39
-          : rider
-            ? 0.86
-            : (0.083 + (robe ? 0.42 : 1.18) * lift) * (1 - water) + water * (0.14 + 0.525 * pull)
+        knees[i / 2].rotation.x =
+          vehicle || boating
+            ? 1.39
+            : rider
+              ? 0.86
+              : (0.083 + (robe ? 0.42 : 1.18) * lift) * (1 - water) + water * (0.14 + 0.525 * pull)
       }
 
       const landPitch =
@@ -2660,6 +2668,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       if (vehicle) {
         parts[i].rotation.x = arm ? -0.49 : -1.43
         parts[i].rotation.z = side * 0.09
+      }
+      if (boating && !arm) {
+        parts[i].rotation.x = -1.43
+        parts[i].rotation.z = side * 0.12
       }
       if (rider && !arm) {
         parts[i].position.x = side * 0.482

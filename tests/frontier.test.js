@@ -84,7 +84,7 @@ test('Orc strongholds use free land, have physical defences, loot and increasing
     landscapeVersion: 3,
     faunaVersion: 1,
     herdVersion: 1,
-    waterFaunaVersion: 1,
+    waterFaunaVersion: 2,
     spawns: structuredClone(original),
   })
   assert.deepEqual(upgraded.db.spawns.slice(0, original.length), original)

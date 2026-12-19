@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.38.0 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.38.1 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -274,6 +274,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.38.1** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Figuren sitzen im privaten Boot nun mit angewinkelten Beinen ohne Laufbewegung (Fernkampfwaffe/Stab bleibt sichtbar), animierte Fische schwimmen sichtbar an der Wasseroberfläche mit Wasserringen und gelegentlichen Sprüngen in Flüssen, Seen und im Meer, und Riffhai, Seeschlange sowie Moorkrokodil bevölkern über eine einmalige Migration (`waterFaunaVersion: 2`) sowohl Seen (inkl. Spiegelsee, Drachensee, Blausee, Korallenweiher, Glasfjord, Nachtspiegel, Schilfmeer, Wolfsträne, Silberauge) als auch Küste und Meer ab Gefahr 2.
+
 - **0.38.0** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Acht neue Tests in `tests/seafaring.test.js` prüfen das Limit von zwei Häusern mit Prozentanzeige und sicherem Abriss (inkl. Gildenstein-Einlagerung), drei private Bootgrößen mit Limit von zwei, Segelfarben/-mustern, langsamem Verfall, Holzreparatur, Team-Mitfahrt, Brückendurchfahrt, Brand/Löschen und Schutz geparkter Boote, Kampfregeln auf Booten und beim Schwimmen, Lebenspunkte im PvP-Snapshot, Wasserfauna/Amphibien samt Geländegrenzen und Gegenwehr, die 60-Sekunden-Sprengfalle mit maximal drei aktiven Fallen sowie den neuen Standort des Orklagers Dornenwacht (24 / 116) samt einmaliger Spawn-Migration. Der Bestiarium-Atlas (`client/art/wesen.webp`) wurde mit allen 34 3D-Modellen neu gerendert. Eine lokale Chromium-Prüfung mit zwei Spielern bestätigte sichtbare Lebensbalken, Haus-/Boot-UI, Bestiarium und 0 Konsolenfehler. Ein physisches iPad wurde noch nicht getestet.
 
 - **Projektübergabe vom 19. Dezember 2026** · Das lokale Briefing wurde im Git-Checkout, im Archiv ohne Git und mit abweichenden Versionsständen geprüft. In einer getrennten Kopie ohne private Konfiguration bestanden alle 429 Spieltests sowie der lokale Start mit Speichern beim Beenden. Die Spielversion bleibt 0.37.2.
@@ -408,6 +410,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.38.1** vom 19. Dezember 2026 setzt Figuren im privaten Boot hin (ohne Laufanimation), macht die animierten Fische an der Wasseroberfläche in Flüssen, Seen und im Meer sichtbar und erweitert die Verbreitung von Seeschlangen, Riffhaien und Moorkrokodilen auf alle gefährlichen Seen sowie die Saphirküste.
 
 - **0.38.0** vom 19. Dezember 2026 erweitert Häuser auf höchstens zwei je Figur mit Prozentanzeige und Abriss, führt drei Größen privater Boote mit Segelgestaltung, Team-Mitfahrt, Verfall, Brand und Löschung ein, ergänzt animierte Fische sowie Riffhai, Seeschlange und Moorkrokodil mit eigenen Schwimm- und Boot-Kampfregeln, zeigt Lebensbalken über Spielern und Monstern, erweitert die Sprengfalle auf 60 Sekunden und bis zu drei gleichzeitige Fallen und versetzt das Orklager Dornenwacht weiter nach Nordwesten (24 / 116), weg von Bauer Tammes Hof Goldhalm.
 

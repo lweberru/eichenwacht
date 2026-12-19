@@ -19,7 +19,7 @@ import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
 import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
-import { depthAt } from './depths.js'
+import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { auraTexture, sorcery } from './sorcery.js'
@@ -666,7 +666,7 @@ export function createView(canvas) {
       (state.me.trip
         ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
         : state.me.boat
-          ? standing + 0.44
+          ? standing + 0.12
           : !leap(state.me, clock) && swimming(p, state.ice)
             ? 0.56
             : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
@@ -834,6 +834,7 @@ export function createView(canvas) {
           ? [
               remote.mount,
               remote.vehicle,
+              !!remote.boat,
               remote.lit,
               remote.outfit,
               remote.karma < 0,
@@ -935,7 +936,7 @@ export function createView(canvas) {
         : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
       const a = o.a - m.rotation.y
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
-      stride(m, distance, dt)
+      stride(m, aboard ? 0 : distance, dt)
       m.swing = Math.max(0, m.swing - dt * 2.14)
       // Check the companion's interpolated position. It can still be on
       // the bank, on a bridge or on ice while its owner is already swimming.
@@ -946,6 +947,10 @@ export function createView(canvas) {
         m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
         m.shadow.position.y = 0.044 - jump
         m.shadow.visible = m.swim < 0.3 && !remote.boat
+        wake(m)
+      } else if (species[remote.type]?.aquatic || (species[remote.type]?.amphibious && swimming(m.position, state.ice))) {
+        m.swim = 1
+        m.shadow.visible = false
         wake(m)
       }
       if (remote.type === 'player') {

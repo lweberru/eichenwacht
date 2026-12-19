@@ -437,9 +437,10 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
         0.02,
       )
     })
+    root.scale.setScalar(1.25)
     root.animate = (t, k, hit) => {
       const sway = sin(t * (5.2 + k * 4.5))
-      body.position.y = 0.22 + 0.06 * sin(t * 2.4) + hit * 0.12
+      body.position.y = 0.26 + 0.06 * sin(t * 2.4) + hit * 0.12
       body.rotation.y = sway * (0.09 + 0.08 * k)
       body.rotation.x = -hit * 0.22
       tail.rotation.y = -sway * (0.34 + 0.28 * k)
@@ -554,9 +555,10 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
             )
           }),
         )
+    root.scale.setScalar(1.18)
     root.animate = (t, k, hit) => {
       const sway = sin(t * (4.6 + k * 4.2))
-      body.position.y = 0.31 + 0.03 * sin(t * 3.5)
+      body.position.y = 0.32 + 0.03 * sin(t * 3.5)
       body.rotation.y = sway * (0.06 + 0.08 * k)
       head.rotation.x = -hit * 0.34
       tail.rotation.y = -sway * (0.28 + 0.28 * k)

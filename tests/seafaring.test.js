@@ -14,7 +14,7 @@ import {
   waterClear,
   boatSpeed,
 } from '../client/boats.js'
-import { privateBoat } from '../client/models.js'
+import { privateBoat, hero } from '../client/models.js'
 import { BRIDGES, bank, coast, river, swimming } from '../client/land.js'
 import { danger } from '../client/frontier.js'
 import { species } from '../client/depths.js'
@@ -321,9 +321,12 @@ test('Water fauna & amphibians obey terrain boundaries, ignore peaceful boaters,
   const serpents = full.mobs.filter((m) => m.type === 'serpent')
   const crocs = full.mobs.filter((m) => m.type === 'croc')
   assert.ok(sharks.length >= 6 && serpents.length >= 4 && crocs.length >= 5)
-  for (const m of sharks) assert.ok(coast(m.x, m.z) < 0 && danger(m) >= 3 && !species.shark.tame)
+  for (const m of sharks) assert.ok(coast(m.x, m.z) < 0 && danger(m) >= 2 && !species.shark.tame)
   for (const m of serpents) assert.ok(bank(m.x, m.z) < 0 && danger(m) >= 2 && !species.serpent.tame)
   for (const m of crocs) assert.ok(danger(m) >= 2 && !species.croc.tame)
+  // Verify Spiegelsee and Drachensee (lakes) and coast (sea) all have water creatures.
+  assert.ok(serpents.some((m) => Math.hypot(m.x + 120, m.z - 59) < 55), 'Spiegelsee has serpents')
+  assert.ok(serpents.some((m) => Math.hypot(m.x - 123, m.z + 103) < 60), 'Drachensee has serpents')
 
   // Isolated encounter in Drachensee: shark attacks swimmer, ignores peaceful boater, retaliates when shot from boat!
   const { g, a } = world()
@@ -413,7 +416,7 @@ test('Dornenwacht orc camp sits well away from Tammes farm and migrates old stoc
     settlements: 2,
     faunaVersion: 1,
     herdVersion: 1,
-    waterFaunaVersion: 1,
+    waterFaunaVersion: 2,
     outposts: 1,
     habitats: 1,
     labyrinthVersion: 1,
@@ -427,4 +430,13 @@ test('Dornenwacht orc camp sits well away from Tammes farm and migrates old stoc
   const edited = migrated.db.spawns.find((p) => p.id === 'orc-thorn-1')
   assert.equal(chief.x, 24)
   assert.equal(edited.x, 53.2)
+
+  // Seated boat pose: legs stay bent in seated position even while moving at full pace.
+  const seated = hero('hero', 0, 'archery', '', { boat: 'b1' })
+  seated.animate(1.2, 0.9, 0, 0, 0, 1, 2.1, 0, 0, 0)
+  seated.updateMatrixWorld(true)
+  const walking = hero('hero', 0, 'archery', '', {})
+  walking.animate(1.2, 0.9, 0, 0, 0, 1, 2.1, 0, 0, 0)
+  walking.updateMatrixWorld(true)
+  assert.notEqual(seated.children[0].position.y, walking.children[0].position.y)
 })
