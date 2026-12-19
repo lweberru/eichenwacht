@@ -137,7 +137,11 @@ export function guide(filter, button, player) {
             : 'Zähmen · ') +
           names[s.food] +
           (player ? ' · ' + odds(player, k) + ' %' : '')
-        : [s.range ? s.range + ' m' : 'Nahkampf', s.slow ? 'Verlangsamt' : '']
+        : [
+            s.aquatic ? 'Nur Wasser' : s.amphibious ? 'Land & Wasser' : '',
+            s.range ? s.range + ' m' : 'Nahkampf',
+            s.slow ? 'Verlangsamt' : '',
+          ]
             .filter(Boolean)
             .join(' · ')) +
       '</small>' +

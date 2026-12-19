@@ -144,7 +144,7 @@ export const extraSpells = {
     range: 17,
     cost: { resin: 1, root: 1 },
     delay: 900,
-    desc: 'Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Erlischt nach 10 s.',
+    desc: 'Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig.',
   },
   hail: {
     name: 'Eisregen',

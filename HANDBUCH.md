@@ -247,7 +247,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Sternkraut, 1 × Salzrose | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
 | – | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Silbernessel, 1 × Sternkraut | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
 | X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
-| – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutharz, 1 × Blutwurz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Erlischt nach 10 s. |
+| – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutharz, 1 × Blutwurz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. |
 | – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
 | – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Frostlilie, 1 × Flusstau | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
@@ -479,6 +479,9 @@ Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythis
 | Truhenbeißer | Ring · Kette · Armbrust |
 | Kristallkäfer | Oberkörper · Schild · Helm |
 | Eiswyvern | Helm · Oberkörper · Halsschutz · Hose |
+| Riffhai | Streitaxt · Klinge · Armschutz |
+| Seeschlange | Zauberstab · Kette · Umhang |
+| Moorkrokodil | Oberkörper · Schild · Schuhe |
 | Glutdrache | Zauberstab · Kette · Umhang |
 | Orkkrieger | Klinge · Streitaxt · Schild |
 | Orkhäuptling | Streitaxt · Streitkolben · Oberkörper · Helm |
@@ -780,6 +783,18 @@ Die Jagd zählt nur während des aktiven Kapitels. Bleibe mit dem richtigen Gegn
 | Landhaus | 3 | Schreinerei 82, Holzfällen 62, Schmiedekunst 55 | 24 × Bausatz, 420 × Holz, 180 × Eisenerz, 2100 × Gold, 5 × Wächterkern |
 | Gutshaus | 5 | Schreinerei 95, Holzfällen 75, Schmiedekunst 70 | 42 × Bausatz, 800 × Holz, 340 × Eisenerz, 4500 × Gold, 10 × Wächterkern |
 
+Jede Figur darf höchstens 2 Häuser besitzen und eigene Häuser mit leerer Truhe wieder entfernen. Der Zustand wird in Prozent angezeigt und sinkt unbesucht langsam um 25 % pro Woche.
+
+## Private Boote
+
+| Boot | Plätze | Tempo | Sprint | Haltbarkeit | Ränge | Material |
+| --- | --- | --- | --- | --- | --- | --- |
+| Segelkahn | 1 (Solo) | 6,4 m/s | 7,6 m/s | 100 | Schreinerei 20, Holzfällen 15 | 45 × Holz, 10 × Eisenerz, 120 × Gold |
+| Flussjacht | 3 (Team) | 7,6 m/s | 9 m/s | 160 | Schreinerei 45, Holzfällen 35, Schmiedekunst 25 | 4 × Bausatz, 110 × Holz, 35 × Eisenerz, 420 × Gold |
+| Hochseesegler | 5 (Team) | 8,8 m/s | 10,4 m/s | 240 | Schreinerei 70, Holzfällen 55, Schmiedekunst 45 | 10 × Bausatz, 220 × Holz, 75 × Eisenerz, 1100 × Gold, 1 × Wächterkern |
+
+Jede Figur darf höchstens 2 Boote besitzen, Segel in 8 Farben und 6 Mustern gestalten, Schäden mit Holz reparieren und Boote wieder entfernen. Ungenutzte Boote verrotten langsam um 10 % pro Woche und können nicht angegriffen werden. Vom Boot aus sind nur Fernkampf und Magie erlaubt. Feuerangriffe können ein bemanntes Boot entzünden; mit **E** oder Frostzaubern wird das Feuer gelöscht.
+
 ## Einrichtung
 
 | Möbel | Verbrauch je Stück |
@@ -900,7 +915,7 @@ Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Mei
 
 | Lager | X | Z | Gefahr | Besatzung |
 | --- | --- | --- | --- | --- |
-| Dornenwacht | 56 | 150 | Mittel | Häuptling und 3 Krieger |
+| Dornenwacht | 24 | 116 | Mittel | Häuptling und 3 Krieger |
 | Aschenzähne | 214 | -156 | Schwer | Häuptling und 4 Krieger |
 | Frostbrecher | -164 | -284 | Extrem | Häuptling und 5 Krieger |
 
@@ -965,6 +980,9 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 81 | 13 | Physisch im Nahkampf | – | – |
 | Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 95 | 12 | Physisch im Nahkampf | – | – |
 | Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 118 | 14 | Magisch auf 6 m | – | – |
+| Riffhai | Küste & Meer | 118 | 16 | Physisch im Nahkampf | – | – |
+| Seeschlange | Tiefe Seen | 142 | 15 | Physisch auf 5.5 m | – | – |
+| Moorkrokodil | Moor | 96 | 13 | Physisch mit Verlangsamung | – | – |
 | Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – | – |
 | Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – | – |
 | Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – | – |

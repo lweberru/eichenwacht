@@ -29,6 +29,7 @@ export function combatTime(p, now) {
 export function restProblem(p, now) {
   if (town(p)) return ''
   if (depthAt(p)) return 'Verlasse das Verlies, um ein Lager aufzuschlagen.'
+  if (p.boat) return 'Steige zuerst an Land aus.'
   if (swimming(p)) return 'Suche festen Boden für dein Lager.'
   if (p.mount) return 'Steige zuerst ab.'
   if (combatTime(p, now))

@@ -5,6 +5,7 @@ import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
 import { woodland, crown } from './woodland.js'
+import { boatPlans, boatWearStage, sailColors } from './boats.js'
 import { camps } from './frontier.js'
 import { herbs } from './arcana.js'
 import { outfits, skins, hairs } from './appearance.js'
@@ -981,9 +982,18 @@ export function model(o) {
       }
       case 'inn':
       case 'house':
-        if (o.wear)
+        if (o.wear) {
           for (let i = 0; i < o.wear; i++)
             box(0x453123, 0, 0.59 + i * 0.48, 3.15, 2.4, 0.24, 0.14, 0, 0, i % 2 ? -0.3 : 0.3)
+          if (o.wear >= 2)
+            for (const s of [-1, 1]) {
+              box(0x4e4b36, s * 2.1, 1.05, 2.66, 0.95, 0.6, 0.08)
+              box(0x3b3529, s * 1.4, 3.2, 2.64, 0.72, 0.38, 0.08)
+            }
+          if (o.wear >= 3)
+            for (const s of [-1, 1])
+              box(0x453123, s * 2, 2.27, 2.77, 1.32, 0.2, 0.09, 0, 0, s * 0.26)
+        }
 
         building(kind)
         if (o.decor === 1) {
@@ -1243,6 +1253,128 @@ export function fishingBoat() {
   m.position.set(pier.x + 5.33, 0.012, pier.z - 3.1)
   m.rotation.y = 1.39
   return m
+}
+
+function sailTileColor(u, v, base, accent, pattern) {
+  if (pattern === 1) return v % 2 === 1 ? accent : base // Querstreifen
+  if (pattern === 2) return u % 2 === 1 ? accent : base // Längsstreifen
+  if (pattern === 3) return u === 3 || v === 3 ? accent : base // Kreuz
+  if (pattern === 4) return Math.abs(v - Math.abs(u - 3) - 2) <= 0 ? accent : base // Sparren
+  if (pattern === 5) return Math.abs(u - 3) + Math.abs(v - 3) <= 2 ? accent : base // Raute
+  return base
+}
+
+export function privateBoat(o) {
+  const size = boatPlans[o?.size] ? o.size : 0
+  const stage = boatWearStage(o)
+  const colorIdx = sailColors[o?.sailColor] ? o.sailColor : 0
+  const accentIdx = sailColors[o?.sailAccent] ? o.sailAccent : 1
+  const pattern = Number.isInteger(o?.sailPattern) ? o.sailPattern : 0
+  const key = `pboat-${size}-${stage}-${colorIdx}-${accentIdx}-${pattern}`
+  return cached(key, () => {
+    const plan = boatPlans[size]
+    const hullTone = [0x8b532f, 0x7a4e32, 0x674936, 0x513e31, 0x3c322c][stage]
+    const ribTone = [0x59341d, 0x503320, 0x453124, 0x392a21, 0x2a221d][stage]
+    const deckTone = [0xc99c67, 0xb68d5e, 0x9b7c58, 0x7c674f, 0x5d5144][stage]
+    const trimTone = stage >= 3 ? 0x4a4540 : size === 2 ? gold : iron
+    const steps = size === 0 ? 4 : size === 1 ? 6 : 8
+    const stepLen = plan.length / (steps * 2 + 1)
+    // Narrow beam across all three sizes so rivers and bridges remain navigable.
+    const beamHalf = 0.68
+    for (let i = -steps; i <= steps; i++) {
+      const t = i / steps
+      const width = beamHalf * (1 - 0.56 * t * t * (t > 0 ? 1.15 : 0.72))
+      const z = i * stepLen
+      box(hullTone, 0, 0.14, z, width * 2, 0.34, stepLen + 0.05)
+      box(deckTone, 0, 0.32, z, Math.max(0.22, width * 1.82), 0.08, stepLen + 0.02)
+      for (const side of [-1, 1]) {
+        const yaw = -0.14 * t * side
+        box(ribTone, width * side, 0.44, z, 0.12, 0.44, stepLen + 0.06, 0, yaw)
+        box(deckTone, width * side, 0.67, z, 0.15, 0.09, stepLen + 0.04, 0, yaw)
+      }
+    }
+    // Pointed prow & bowsprit on larger craft
+    const bowZ = steps * stepLen + stepLen * 0.4
+    cyl(ribTone, 0, 0.42, bowZ, 0.11, 0.62, 0.45, 6, 0.42)
+    box(trimTone, 0, 0.68, bowZ + 0.08, 0.14, 0.14, 0.24)
+    if (size >= 1) {
+      cyl(hullTone, 0, 0.72, bowZ + 0.48, 0.048, 1.05, 0.65, 6, 1.24)
+    }
+    // Stern tiller & seats
+    const sternZ = -steps * stepLen - 0.06
+    box(ribTone, 0, 0.42, sternZ, 0.86, 0.46, 0.14)
+    box(trimTone, 0, 0.66, sternZ + 0.25, 0.07, 0.07, 0.62, -0.16)
+    const seatCount = size + 1
+    for (let s = 0; s < seatCount; s++) {
+      const sz = -plan.length * 0.24 + (s / Math.max(1, seatCount)) * plan.length * 0.48
+      box(deckTone, 0, 0.46, sz, beamHalf * 1.65, 0.09, 0.34)
+    }
+    // Aft cabin & lantern on the largest vessel
+    if (size === 2) {
+      box(hullTone, 0, 0.78, sternZ + 0.72, 1.02, 0.56, 1.08)
+      box(deckTone, 0, 1.08, sternZ + 0.72, 1.08, 0.09, 1.14)
+      box(0xffc966, 0, 0.82, sternZ + 1.28, 0.28, 0.22, 0.06)
+      box(trimTone, 0, 1.25, sternZ + 0.26, 0.16, 0.24, 0.16)
+    }
+    // Visible weathering patches / hull damage
+    if (stage >= 2) {
+      for (let w = 0; w < stage; w++) {
+        const s = w % 2 ? 1 : -1
+        box(0x2d241e, s * 0.62, 0.45, (w - 1) * 0.62, 0.16, 0.19, 0.44, 0, 0, s * 0.18)
+      }
+    }
+    // Mast & custom patterned sail
+    const mastH = size === 0 ? 3.2 : size === 1 ? 4.1 : 4.9
+    const mastZ = size === 2 ? 0.45 : 0.2
+    const broken = stage === 4
+    cyl(ribTone, 0, (broken ? mastH * 0.52 : mastH) / 2 + 0.25, mastZ, 0.075, broken ? mastH * 0.52 : mastH)
+    const baseHex = sailColors[colorIdx].color
+    const accentHex = sailColors[accentIdx].color
+    if (!broken) {
+      const sailW = size === 0 ? 1.85 : size === 1 ? 2.25 : 2.65
+      const sailH = size === 0 ? 1.95 : size === 1 ? 2.55 : 3.05
+      const topY = mastH - 0.18
+      box(hullTone, 0, topY + 0.06, mastZ, sailW + 0.28, 0.09, 0.09)
+      const cols = 7,
+        rows = 7
+      const cw = sailW / cols,
+        ch = sailH / rows
+      for (let r = 0; r < rows; r++) {
+        const t = r / (rows - 1)
+        const billow = sin(t * PI) * 0.34
+        const tilt = -0.32 * cos(t * PI)
+        for (let c = 0; c < cols; c++) {
+          // Frayed gaps on worn sails
+          if (stage === 2 && r === rows - 1 && (c === 1 || c === 5)) continue
+          if (stage === 3 && ((r === rows - 1 && c % 2 === 0) || (r === 2 && c === 4))) continue
+          const tile = sailTileColor(c, r, baseHex, accentHex, pattern)
+          box(
+            tile,
+            (c - (cols - 1) / 2) * cw,
+            topY - (r + 0.5) * ch,
+            mastZ + 0.06 + billow,
+            cw + 0.015,
+            ch + 0.02,
+            0.055,
+            tilt,
+          )
+        }
+      }
+      // Pennant at masthead
+      box(accentHex, 0.36, mastH + 0.16, mastZ, 0.68, 0.24, 0.04)
+      // Fore-sail on size 2
+      if (size === 2) {
+        const foreZ = bowZ - 0.15
+        cyl(ribTone, 0, 1.75, foreZ, 0.055, 3.1)
+        box(hullTone, 0, 3.15, foreZ, 1.65, 0.07, 0.07)
+        for (let r = 0; r < 5; r++) {
+          const billow = sin((r / 4) * PI) * 0.22
+          const tile = r === 2 && pattern > 0 ? accentHex : baseHex
+          box(tile, 0, 3.0 - r * 0.36, foreZ + 0.05 + billow, 1.48 - r * 0.08, 0.37, 0.05)
+        }
+      }
+    }
+  })
 }
 
 export function bridgeModel(z) {

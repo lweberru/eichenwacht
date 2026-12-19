@@ -102,15 +102,17 @@ export function pursue(g, m, dest, q, step, retreat = false) {
     m.eventId && q
       ? g.events.data.active.members.filter((a) => a !== m && a.hp > 0 && dist(m, a) < 1.5)
       : []
+  const kind = species[m.type]
+  const mode = kind?.aquatic ? 'water' : kind?.amphibious ? true : false
   for (const offset of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.63, -1.63]) {
     const angle = (detour ?? base + bias) + offset * side
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
     if (
       (m.type === 'guard'
         ? dist(m.town, next) >= m.town.r
-        : (species[m.type].dmg || m.anger) && safe(next)) ||
+        : (kind?.dmg || m.anger) && safe(next)) ||
       (avoidRoad && road(next.x, next.z) < 1.4) ||
-      !clear(next, obstacles)
+      !clear(next, obstacles, 0.32, mode)
     )
       continue
     if (pack.some((a) => dist(a, next) < Math.min(0.95, dist(a, m)))) continue

@@ -1,7 +1,7 @@
 import { organize } from './habitats.js'
 import { strength, addOrcs } from './frontier.js'
 import { mounts } from '../client/mounts.js'
-import { addHerds, addFauna } from './fauna.js'
+import { addHerds, addFauna, addWaterFauna } from './fauna.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
 import { species } from '../client/depths.js'
@@ -18,6 +18,7 @@ export function populate(game) {
   addFauna(game.db)
   addHerds(game.db, mounts)
   addOrcs(game.db)
+  addWaterFauna(game.db)
   if (!game.db.labyrinthVersion) {
     game.db.labyrinthVersion = 1
     const points = game.db.spawns
@@ -57,16 +58,17 @@ export function editSpawn(game, m) {
     seconds > 3600
   )
     return 'Art, Anzahl (1–8) und Wartezeit (5–3600 s) prüfen.'
+  const mode = species[type]?.aquatic ? 'water' : species[type]?.amphibious ? true : false
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(z) ||
     Math.abs(x) > 1340 ||
     Math.abs(z) > 684 ||
-    !clear({ x, z }, nearby({ x, z }, game.db.homes)) ||
+    !clear({ x, z }, nearby({ x, z }, game.db.homes), 0.32, mode) ||
     (species[type].dmg && safe({ x, z })) ||
     portals.some((o) => dist(o, { x, z }) < 3.6)
   )
-    return 'Wähle eine freie Fläche außerhalb von Mauern, Portalen, Wasser und Schutzgebieten.'
+    return 'Wähle eine freie Fläche passend zum Lebensraum außerhalb von Mauern, Portalen und Schutzgebieten.'
   if (game.mobs.length - (old?.count || 0) + count > 1200) return 'Maximal 1200 Kreaturen pro Welt.'
   const p = { id: old?.id || randomUUID(), type, x, z, count, seconds, version: (old?.version || 0) + 1 }
   if (old) points[points.indexOf(old)] = p

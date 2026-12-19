@@ -548,6 +548,17 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   op(a, { op: 'build' })
   assert.equal(g.home(a.p).z, -52)
   assert.equal(a.p.bag.chest, undefined)
+  assert.notEqual(g.snapshot(a).buildProblem, '')
+  let second
+  for (let x = -110; x <= -40 && !second; x += 2)
+    for (let z = -70; z <= -25 && !second; z += 2) {
+      Object.assign(a.p, { x, z })
+      if (g.snapshot(a).buildProblem === '') second = { x, z }
+    }
+  assert.ok(second)
+  builder(a.p)
+  op(a, { op: 'build' })
+  assert.equal(g.homesOf(a.p).length, 2)
   assert.equal(g.snapshot(a).buildProblem, undefined)
 })
 

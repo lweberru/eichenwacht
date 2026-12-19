@@ -43,10 +43,19 @@ export function upgradeLandscape(db) {
   for (const item of db.loot) moveToLand(item, open)
   const settled = []
   for (const point of db.spawns || []) {
+    const mode = species[point.type]?.aquatic ? 'water' : species[point.type]?.amphibious ? true : false
     const valid = (p) =>
-      open(p) && (point.type === 'fox' || !safe(p)) && portals.every((o) => dist(o, p) >= 3.6)
+      clear(p, nearby(p, plots), 0.32, mode) &&
+      (point.type === 'fox' || !safe(p)) &&
+      portals.every((o) => dist(o, p) >= 3.6)
     if (!valid(point))
-      moveToLand(point, (p) => valid(p) && bank(p.x, p.z) > 0.65 && settled.every((o) => dist(o, p) > 5))
+      moveToLand(
+        point,
+        (p) =>
+          valid(p) &&
+          (mode === 'water' || bank(p.x, p.z) > 0.65) &&
+          settled.every((o) => dist(o, p) > 5),
+      )
     settled.push(point)
   }
   db.landscapeVersion = 3
@@ -61,10 +70,11 @@ export function settle(db) {
     moveToLand(h, (p) => buildable({ ...p, r: h.r }, plots, [], []))
     plots.push(h)
   }
-  const free = (p) => clear(p, nearby(p, db.homes))
   for (const o of db.spawns || [])
     if (o.x < 460) {
-      const valid = (p) => free(p) && (!species[o.type].dmg || !safe(p))
+      const mode = species[o.type]?.aquatic ? 'water' : species[o.type]?.amphibious ? true : false
+      const valid = (p) =>
+        clear(p, nearby(p, db.homes), 0.32, mode) && (!species[o.type].dmg || !safe(p))
       if (!valid(o))
         moveToLand(
           o,

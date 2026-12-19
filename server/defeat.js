@@ -16,6 +16,7 @@ export function deathLosses(p) {
 
 export function fall(game, p, killer) {
   if (p.death) return
+  if (p.boat) game.boats.leave(p, true, null)
   endTest(game, p)
   delete p.exposed
   delete p.fire

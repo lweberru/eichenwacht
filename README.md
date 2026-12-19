@@ -597,7 +597,7 @@ In Lichtfurt bist du vor PvP und Monstern geschützt. Bei negativem Karma musst 
 
 | Lager | X / Z | Gefahr | Standardbesatzung |
 | --- | --- | --- | --- |
-| Dornenwacht | 56 / 150 | Mittel | Häuptling und drei Krieger |
+| Dornenwacht | 24 / 116 | Mittel | Häuptling und drei Krieger |
 | Aschenzähne | 214 / −156 | Schwer | Häuptling und vier Krieger |
 | Frostbrecher | −164 / −284 | Extrem | Häuptling und fünf Krieger |
 

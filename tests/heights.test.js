@@ -177,7 +177,9 @@ test('Traps arm, wait for a hostile step, explode once at full radius and expire
   step(13000)
   g.mobs = []
   cast('trap', tree)
-  step(10001)
+  step(59999)
+  assert.equal(g.fields.active.length, 1)
+  step(2)
   assert.equal(g.fields.active.length, 0)
   assert(!g.spent[tree.id])
   assert.equal(logs.filter((m) => m.pulse === 'trap').length, 1)

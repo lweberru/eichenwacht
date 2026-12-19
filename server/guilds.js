@@ -172,7 +172,8 @@ export class Guilds {
     if (action === 'list') return s.send({ guildBook: this.book(p) })
     if (p.death || p.trip) return fail('Warte, bis du wieder handeln kannst.')
     this.prune()
-    const home = game.home(p)
+    const inside = p.room ? game.housing.find(p.room.id) : null
+    const home = inside?.owner === p.id ? inside : game.home(p)
     const canBuild =
       home && p.room?.id === home.id && !home.stone && home.wear < 4 && !combatTime(p, game.now)
     if (action === 'create') {

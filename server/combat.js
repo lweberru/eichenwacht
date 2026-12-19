@@ -13,6 +13,7 @@ import {
 import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
 import { dist, safe } from '../client/world.js'
+import { swimming } from '../client/land.js'
 import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
 import { allied } from './teams.js'
@@ -114,6 +115,9 @@ export function weaponAttack(g, s, msg, pay) {
   const mode = p.weapon,
     w = weapons[mode],
     i = msg.special
+  if (!p.boat && swimming(p, g.elements.ice))
+    return fail('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
+  if (p.boat && w.group === 'melee') return fail('Vom Boot aus sind nur Fernkampf und Magie möglich.')
   if (i !== undefined && (!Number.isInteger(i) || i < 0 || i > 2)) return
   const t = techniques[mode][i],
     key = 'maneuver' + i

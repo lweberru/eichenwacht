@@ -1,6 +1,9 @@
 import { fauna } from '../client/bestiary.js'
-import { biome, bank } from '../client/land.js'
-import { clear, nearby, dist, towns, portals, random, creatures } from '../client/world.js'
+import { biome, bank, coast, lakes, piers } from '../client/land.js'
+import { danger } from '../client/frontier.js'
+import { zones } from '../client/provinces.js'
+import { offRoad } from './habitats.js'
+import { clear, nearby, dist, towns, portals, random, creatures, safe } from '../client/world.js'
 
 // Append only new IDs once. Administrator edits and deleted groups stay intact.
 export function addFauna(db) {
@@ -28,7 +31,7 @@ export function addFauna(db) {
   for (const p of creatures) if (p.type in fauna) place(p, 3.8)
   const roll = random(39071)
   for (const [type, kind] of Object.entries(fauna)) {
-    if (['crypt', 'mine'].includes(kind.habitat)) continue
+    if (['crypt', 'mine', 'sea', 'lake'].includes(kind.habitat) || kind.aquatic || kind.amphibious) continue
     let count = 0
     for (let i = 0; i < 8500 && count < 18 && room; i++) {
       const x = roll() * 696 - 348,
@@ -72,5 +75,80 @@ export function addHerds(db, mounts) {
       count++
       room--
     }
+  }
+}
+
+// Aquatic and amphibious dangers populate deep lakes, remote coasts and marshes according to danger level.
+export function addWaterFauna(db) {
+  if (db.waterFaunaVersion >= 1) return
+  db.waterFaunaVersion = 1
+  const points = db.spawns
+  if (!points.some((p) => /^(a\d+|d[01]-\d+|wild-.*)$/.test(p.id))) return
+  let room = 1200 - points.reduce((n, p) => n + p.count, 0)
+  const ids = new Set(points.map((p) => p.id))
+  const roll = random(714523)
+  const place = (type, x, z, mode, gap, id) => {
+    const p = { x, z }
+    if (
+      room <= 0 ||
+      ids.has(id) ||
+      safe(p) ||
+      !offRoad(p, 9) ||
+      !clear(p, nearby(p, db.homes), 0.65, mode) ||
+      zones.some((t) => dist(t, p) < t.r + 20) ||
+      piers.some((q) => dist(q, p) < 20) ||
+      portals.some((q) => dist(q, p) < 10) ||
+      points.some((q) => dist(q, p) < gap)
+    )
+      return false
+    points.push({
+      id,
+      type,
+      x,
+      z,
+      count: 1,
+      seconds: 195 + Math.floor(roll() * 145),
+      rangeId: 'water-' + type,
+    })
+    ids.add(id)
+    room--
+    return true
+  }
+
+  // Reef sharks roam remote coastal waters at danger level 3-4.
+  let sharks = points.filter((p) => p.type === 'shark').length
+  for (let i = 0; i < 12000 && sharks < 12 && room > 0; i++) {
+    const x = roll() * 1040 - 660,
+      z = roll() * 1040 - 660
+    if (coast(x, z) > -4.5 || danger({ x, z }) < 3) continue
+    if (place('shark', x, z, 'water', 26, 'water-shark-' + i)) sharks++
+  }
+
+  // Sea serpents inhabit large deep lakes outside the starting radius.
+  const deepLakes = new Set(['Drachensee', 'Glasfjord', 'Nachtspiegel', 'Wolfsträne', 'Silberauge', 'Schilfmeer'])
+  let serpents = points.filter((p) => p.type === 'serpent').length
+  for (const lake of lakes) {
+    if (!deepLakes.has(lake[5])) continue
+    const [cx, cz, w, h] = lake
+    let local = 0
+    for (let i = 0; i < 600 && local < 2 && serpents < 12 && room > 0; i++) {
+      const x = cx + (roll() * 2 - 1) * w * 0.72,
+        z = cz + (roll() * 2 - 1) * h * 0.72
+      if (bank(x, z) > -3.5 || danger({ x, z }) < 2) continue
+      if (place('serpent', x, z, 'water', 18, 'water-serpent-' + Math.round(cx) + '-' + i)) {
+        local++
+        serpents++
+      }
+    }
+  }
+
+  // Marsh crocodiles patrol bog shorelines and shallows at danger level 2+.
+  let crocs = points.filter((p) => p.type === 'croc').length
+  for (let i = 0; i < 14000 && crocs < 10 && room > 0; i++) {
+    const x = roll() * 680 - 650,
+      z = roll() * 440 - 60
+    const b = bank(x, z)
+    if (biome(x, z) !== 'bog' || danger({ x, z }) < 2 || b > 5 || b < -5) continue
+    if (place('croc', x, z, true, 22, 'water-croc-' + i)) crocs++
   }
 }

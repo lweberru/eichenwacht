@@ -207,7 +207,7 @@ test('Riders fight but cannot harvest by ID or keyboard shortcuts. Mounting inte
       type === 'fish'
         ? { x: 258, z: 86 }
         : type === 'loot'
-          ? { x: 100, z: -100, id: 'drop', type, bag: { gold: 3 }, until: g.now + 50000 }
+          ? { x: 70, z: -100, id: 'drop', type, bag: { gold: 3 }, until: g.now + 50000 }
           : objects.find((o) => o.type === type)
     if (type === 'loot') g.db.loot.push(o)
     Object.assign(p, { x: o.x + 1, z: o.z })

@@ -113,9 +113,12 @@ test('Every hostile species turns to the last attacker and favours it over an in
   Object.assign(b.p, { x: 94, z: -227, hp: 15, aidedAt: g.now })
   for (const [type, kind] of Object.entries(species)) {
     if (!kind.dmg) continue
+    const spot = kind.aquatic ? { x: 123, z: -103 } : base
+    Object.assign(p, { x: spot.x, z: spot.z + 9 })
+    Object.assign(b.p, { x: spot.x - 1, z: spot.z, hp: 15, aidedAt: g.now })
     const m = {
-      ...base,
-      base,
+      ...spot,
+      base: spot,
       type,
       id: 'enemy',
       hp: 1000,
@@ -295,11 +298,12 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
     sessions: [, b],
   } = setup(2)
   const center = { x: river(-9), z: -9 }
+  const bankPoint = { x: river(-9) - 3.6, z: -9 }
   Object.assign(p, center)
-  Object.assign(b.p, center)
+  Object.assign(b.p, bankPoint)
   assert.ok(swimming(p))
-  s.p.weapon = 'magic'
-  g.handle(s, { op: 'cast', spell: 'ice', point: center })
+  b.p.weapon = 'magic'
+  g.handle(b, { op: 'cast', spell: 'ice', point: center })
   finishFlights(g)
   assert.equal(g.snapshot(b).ice[0].until, g.now + 60000)
   assert.ok(!swimming(p, g.elements.ice))
@@ -311,10 +315,11 @@ test('Walking on a frozen river does not train swimming. Time or fire melts the 
   step(copy, copy.elements.ice[0].until - copy.now)
   assert.equal(copy.elements.ice.length, 0)
   assert.ok(swimming(copy.db.players.Scout0, copy.elements.ice))
-  b.p.weapon = 'magic'
+  g.now += 2000
   g.handle(b, { op: 'cast', spell: 'fire', point: center })
   finishFlights(g)
   assert.equal(g.elements.ice.length, 0)
+  g.handle(s, { op: 'move', dx: 1, dz: 0 })
   step(g)
   assert.ok(p.swimMeters > 0)
 })

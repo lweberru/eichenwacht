@@ -18,7 +18,7 @@ Use case: stylized-concept. A stunning cinematic widescreen 16:9 horizontal land
 
 ## Bestiarium
 
-[Die 31 Miniaturen](wesen.webp) sind Renderings der eigenen 3D-Modelle. Die Erzeugung erfolgt lokal über `npm run portraits`.
+[Die 34 Miniaturen](wesen.webp) sind Renderings der eigenen 3D-Modelle. Die Erzeugung erfolgt lokal über `npm run portraits`.
 
 ## Grafikvergleich
 

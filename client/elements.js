@@ -13,7 +13,7 @@ export const zonesOfMagic = {
   vortex: { r: 4.2, wind: true, duration: 6, damage: 3 },
   meteors: { r: 4.6, heat: true, duration: 6, damage: 19 },
   hail: { r: 4.4, seconds: 50, duration: 8, damage: 8, slow: 850 },
-  trap: { r: 3.4, trigger: 1.15, heat: true, duration: 10, damage: 55 },
+  trap: { r: 3.4, trigger: 1.15, heat: true, duration: 60, limit: 3, damage: 55 },
 }
 Object.assign(fieldMagic, zonesOfMagic)
 export function insideField(o, point, def = zonesOfMagic[o.key], padding = 0) {

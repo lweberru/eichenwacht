@@ -5,7 +5,8 @@ import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
 import { guildOrders, thresholds as guildThresholds, objectiveNames } from '../client/guildOrders.js'
 import { guildRanks, stoneCost, charges, tinctures } from '../client/heraldry.js'
-import { furniture, blueprints } from '../client/estate.js'
+import { furniture, blueprints, maxHomes } from '../client/estate.js'
+import { boatPlans, maxBoats, sailColors, sailPatterns } from '../client/boats.js'
 import {
   techniques,
   techniqueRange,
@@ -553,6 +554,29 @@ table(
       .join(', '),
     costs(h.cost),
   ]),
+)
+out.push(
+  `Jede Figur darf höchstens ${maxHomes} Häuser besitzen und eigene Häuser mit leerer Truhe wieder entfernen. Der Zustand wird in Prozent angezeigt und sinkt unbesucht langsam um 25 % pro Woche.`,
+  '',
+)
+table(
+  'Private Boote',
+  ['Boot', 'Plätze', 'Tempo', 'Sprint', 'Haltbarkeit', 'Ränge', 'Material'],
+  boatPlans.map((b) => [
+    b.name,
+    b.seats === 1 ? '1 (Solo)' : b.seats + ' (Team)',
+    b.speed.toLocaleString('de-DE') + ' m/s',
+    b.sprint.toLocaleString('de-DE') + ' m/s',
+    b.hp,
+    Object.entries(b.skills)
+      .map(([k, n]) => skills[k] + ' ' + n)
+      .join(', '),
+    costs(b.cost),
+  ]),
+)
+out.push(
+  `Jede Figur darf höchstens ${maxBoats} Boote besitzen, Segel in ${sailColors.length} Farben und ${sailPatterns.length} Mustern gestalten, Schäden mit Holz reparieren und Boote wieder entfernen. Ungenutzte Boote verrotten langsam um 10 % pro Woche und können nicht angegriffen werden. Vom Boot aus sind nur Fernkampf und Magie erlaubt. Feuerangriffe können ein bemanntes Boot entzünden; mit **E** oder Frostzaubern wird das Feuer gelöscht.`,
+  '',
 )
 table(
   'Einrichtung',

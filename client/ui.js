@@ -17,11 +17,13 @@ import {
   follow,
   guideHall,
   guideHome,
+  guideBoat,
   guideMate,
   paintRoute,
   discoveries,
   route,
 } from './visits.js'
+import { boatPlans } from './boats.js'
 import { paintHome } from './homePin.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
@@ -31,7 +33,7 @@ import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
-import { residence } from './residence.js'
+import { residence, boatsSection } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
@@ -727,7 +729,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'guideMate') return startMate(item)
-    if (op === 'guideHome') return startHome()
+    if (op === 'guideHome') return startHome(item)
+    if (op === 'guideBoat') return startBoat(item)
     if (op === 'endRoute') {
       if (route) follow()
       else hideStory = true
@@ -735,7 +738,27 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (op === 'leap') return send({ op })
     if (op === 'strike') return act(1, undefined, +item)
-    if (op === 'grant') return send({ op, item: $('#friend').value })
+    if (op === 'demolish') {
+      if (confirm('Dieses Haus wirklich dauerhaft entfernen? Dieser Schritt lässt sich nicht rückgängig machen.'))
+        send({ op, item, house: b.dataset.house || item })
+      return
+    }
+    if (op === 'boat') {
+      const action = b.dataset.action
+      if (action === 'remove' && !confirm('Dieses Boot wirklich dauerhaft entfernen?')) return
+      if (action === 'build') return send({ op, action, size: +item })
+      if (action === 'paint')
+        return send({
+          op,
+          action,
+          id: item,
+          color: +b.dataset.color,
+          accent: +b.dataset.accent,
+          pattern: +b.dataset.pattern,
+        })
+      return send({ op, action, id: item })
+    }
+    if (op === 'grant') return send({ op, item: $('#friend')?.value || '', house: b.dataset.house })
     if (op === 'claimCrown') {
       if (
         gear[item] &&
@@ -869,7 +892,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'stash' || op === 'out') {
-      send({ op: 'stash', out: op === 'out', item })
+      send({ op: 'stash', out: op === 'out', item, house: b.dataset.house })
       return
     }
     if (op === 'pet' || op === 'release') {
@@ -877,7 +900,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       send({ op: 'pet', index: +item, release: op === 'release' })
       return
     }
-    send({ op, item })
+    send(b.dataset.house ? { op, item, house: b.dataset.house } : { op, item })
   })
   main.onchange = (e) => {
     if (e.target.id === 'kit-filter') return selectGear(e.target.value)
@@ -900,16 +923,38 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     guideMate(id)
     open('')
   }
-  function startHome() {
-    const home = state.homes.find((h) => h.owner === state.me.id)
+  function startHome(id) {
+    const owned = state.homes.filter((h) => h.owner === state.me.id)
+    const home = (id && owned.find((h) => h.id === id)) || owned[0]
     if (!home) return
     guideHome(state.me, home)
     open('')
   }
+  function startBoat(id) {
+    const own = (state.boats || []).filter((b) => b.owner === state.me.id)
+    const boat = (id && own.find((b) => b.id === id)) || own[0]
+    if (!boat) return
+    guideBoat(state.me, boat)
+    open('')
+  }
+  function activeHome(p) {
+    const owned = state.homes.filter((o) => o.owner === p.id)
+    if (!owned.length) return undefined
+    if (p.room) {
+      const inside = owned.find((o) => o.id === p.room.id)
+      if (inside) return inside
+    }
+    return (
+      owned
+        .filter((o) => dist(o, p) <= o.r + 2.35)
+        .sort((a, b) => dist(a, p) - dist(b, p))[0] || owned[0]
+    )
+  }
   function render() {
     if (!page || page === 'dialogue') return
     const p = state.me,
-      home = state.homes.find((o) => o.owner === p.id),
+      ownHomes = state.homes.filter((o) => o.owner === p.id),
+      home = activeHome(p),
       near = home && (p.room ? p.room.id === home.id : dist(home, p) <= home.r + 2.35)
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const sig = JSON.stringify(
@@ -994,6 +1039,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       state.canCook,
                       near,
                       page === 'home' ? state.buildProblem : null,
+                      page === 'home' ? state.boatProblem : null,
+                      page === 'home' ? state.boats : null,
+                      page === 'home' ? ownHomes : null,
+                      p.boat,
                       state.offers,
                       tab,
                       p.bounty,
@@ -1212,13 +1261,26 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 ' · Hier ' +
                 (home.bag[k] || 0) +
                 '</small>',
-              button('Lagern', 'stash', k, !p.bag[k]) + button('Nehmen', 'out', k, !home.bag[k]),
+              '<button data-op="stash" data-item="' +
+                k +
+                '" data-house="' +
+                home.id +
+                '"' +
+                (!p.bag[k] ? ' disabled' : '') +
+                '>Lagern</button><button data-op="out" data-item="' +
+                k +
+                '" data-house="' +
+                home.id +
+                '"' +
+                (!home.bag[k] ? ' disabled' : '') +
+                '>Nehmen</button>',
             )
         if (!p.room)
           html +=
             '<h3>Zucht</h3><p>Du brauchst zwei Tiere der aktiven Art und drei Forellen.</p>' +
             button('Züchten', 'breed')
       }
+      html += boatsSection(state)
       html +=
         '<h3>Tiere und Reittiere</h3><button data-go="guidebook">Bestiarium · ' +
         Object.keys(species).length +
@@ -1324,13 +1386,32 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<div class="guide"><div><canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p></div><div>'
       const dungeon = depthAt(p)
-      if (home)
+      for (const h of ownHomes)
         html +=
-          '<button class="home-link" data-op="guideHome">' +
+          '<button class="home-link" data-op="guideHome" data-item="' +
+          h.id +
+          '">' +
           icon('home') +
           '<span><strong>Mein Haus · ' +
-          blueprints[home.size].name +
-          '</strong><small id="home-distance"></small></span><b>Heimweg ›</b></button>'
+          blueprints[h.size].name +
+          ' (' +
+          (h.condition ?? 100) +
+          ' %)</strong><small data-home-dist="' +
+          h.id +
+          '"></small></span><b>Heimweg ›</b></button>'
+      for (const b of (state.boats || []).filter((o) => o.own))
+        html +=
+          '<button class="home-link" data-op="guideBoat" data-item="' +
+          b.id +
+          '">' +
+          icon('water') +
+          '<span><strong>Mein Boot · ' +
+          boatPlans[b.size].name +
+          ' (' +
+          b.condition +
+          ' %)</strong><small data-boat-dist="' +
+          b.id +
+          '"></small></span><b>Zum Boot ›</b></button>'
       html += legend(state)
       if (state.party) html += state.party.members.map(memberLink).join('')
       if (state.boss)
@@ -1600,15 +1681,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       chart.onclick = (e) => {
         const r = chart.getBoundingClientRect()
         const scale = r.width / chart.width
-        const nearby = [chart.homePin, ...(chart.partyPins || [])]
+        const nearby = [...(chart.homePins || []), ...(chart.partyPins || [])]
           .filter(Boolean)
           .map((pin) => ({
             pin,
             distance: Math.hypot(e.clientX - r.left - pin.x * scale, e.clientY - r.top - pin.y * scale),
           }))
           .sort((a, b) => a.distance - b.distance)[0]
-        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.id ? 25 : 37)))
-          nearby.pin.id ? startMate(nearby.pin.id) : startHome()
+        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.mate ? 25 : 37))) {
+          if (nearby.pin.homeId) startHome(nearby.pin.homeId)
+          else if (nearby.pin.id) startMate(nearby.pin.id)
+        }
       }
       chart.onpointermove = (e) => {
         const r = chart.getBoundingClientRect(),
@@ -1659,6 +1742,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (route?.hall && !data.homes.some((h) => h.id === route.hall && h.stone)) follow()
     if (route?.home && !data.homes.some((h) => h.id === route.home && h.owner === data.me.id)) follow()
+    if (route?.boat && !(data.boats || []).some((b) => b.id === route.boat && b.owner === data.me.id)) follow()
     const previousVenue = state?.me.room?.venue
     if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
     state = data
@@ -1852,12 +1936,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (page === 'team' || page === 'map') updateLinks(main, state)
       if (page === 'map') {
         map($('#big'), state, true, survey)
-        const home = state.homes.find((h) => h.owner === p.id)
-        if (home && $('#home-distance'))
-          setText(
-            $('#home-distance'),
-            depthAt(p) ? 'Über den Ausgang zur Oberfläche' : direction(p, home),
-          )
+        for (const el of main.querySelectorAll('[data-home-dist]')) {
+          const h = state.homes.find((o) => o.id === el.dataset.homeDist)
+          if (h) setText(el, depthAt(p) ? 'Über den Ausgang zur Oberfläche' : direction(p, h))
+        }
+        for (const el of main.querySelectorAll('[data-boat-dist]')) {
+          const b = (state.boats || []).find((o) => o.id === el.dataset.boatDist)
+          if (b) setText(el, depthAt(p) ? 'Über den Ausgang zur Oberfläche' : direction(p, b))
+        }
         if ($('#boss-target') && state.boss)
           setText($('#boss-target'), depthAt(p) ? 'An der Oberfläche' : direction(p, state.boss))
         setText(
@@ -1967,7 +2053,7 @@ function map(c, s, full, survey) {
     }
   }
   const current = chapterFor(p)
-  const target = s.duel || route?.home || route?.mate ? null : objective(p, s.entities).point
+  const target = s.duel || route?.home || route?.boat || route?.mate ? null : objective(p, s.entities).point
   c.homePin = undefined
   function marker(x, z, size) {
     g.save()
@@ -2249,18 +2335,41 @@ function map(c, s, full, survey) {
     marker(h + (x - h) * ratio, h + (z - h) * ratio, full ? 12 : 11)
   }
   let pin
-  const home = s.homes.find((o) => o.owner === p.id)
-  if (home && (!depth || route?.home)) {
-    const goal = depth ? { x: depth.x, z: 27 } : home
-    pin = paintHome(
-      g,
-      { x: X(goal.x), y: Z(goal.z) },
-      { x: X(p.x), y: Z(p.z) },
-      full,
-      !!route?.home,
-      full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
-    )
-    if (full && !depth) c.homePin = pin
+  const ownHomes = s.homes.filter((o) => o.owner === p.id)
+  if (full && !depth) c.homePins = []
+  for (const home of ownHomes) {
+    if (!depth || route?.home === home.id) {
+      const goal = depth ? { x: depth.x, z: 27 } : home
+      const painted = paintHome(
+        g,
+        { x: X(goal.x), y: Z(goal.z) },
+        { x: X(p.x), y: Z(p.z) },
+        full,
+        route?.home === home.id,
+        full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
+      )
+      if (painted) {
+        pin ??= painted
+        if (full && !depth) c.homePins.push({ ...painted, homeId: home.id })
+      }
+    }
+  }
+  if (!depth) {
+    for (const b of (s.boats || []).filter((o) => o.own)) {
+      const bx = X(b.x),
+        bz = Z(b.z)
+      if (full && (bx < 0 || bz < 0 || bx > c.width || bz > c.height)) continue
+      g.save()
+      g.translate(bx, bz)
+      g.beginPath()
+      g.arc(0, 0, full ? 12 : 7, 0, Math.PI * 2)
+      g.fillStyle = b.burning > s.now ? '#e84a36' : '#25769c'
+      g.fill()
+      g.lineWidth = full ? 3.5 : 2
+      g.strokeStyle = route?.boat === b.id ? '#ffe39a' : '#a8eeff'
+      g.stroke()
+      g.restore()
+    }
   }
   paintParty(c, s, X, Z, full, route?.mate, pin)
   if (full) {

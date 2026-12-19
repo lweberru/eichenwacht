@@ -679,6 +679,81 @@ kbd,
   align-items: center;
   gap: 6px;
 }
+.tag.has-bar {
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 8px;
+}
+.tag .hp-bar {
+  display: block;
+  width: 82px;
+  height: 6px;
+  border-radius: 3px;
+  background: #141214cc;
+  border: 1px solid #000000aa;
+  overflow: hidden;
+  box-shadow: 0 1px 2px #00000099;
+}
+.tag .hp-bar b {
+  display: block;
+  height: 100%;
+  background: #e64c3c;
+  transition: width 0.12s linear;
+}
+.tag.deliver .hp-bar b {
+  background: #52d878;
+}
+.tag.other .hp-bar b {
+  background: #58c9d4;
+}
+.tag.outlaw .hp-bar b {
+  background: #ff4f42;
+}
+.tag.boss .hp-bar,
+.tag.champion .hp-bar {
+  width: 118px;
+  height: 8px;
+}
+.tag.boss .hp-bar b {
+  background: linear-gradient(90deg, #ff4b33, #ffaa3b);
+}
+.sail-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0 8px;
+}
+.sail-swatch {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: 5px;
+  border: 2px solid #2b241d;
+}
+.sail-swatch.on {
+  border-color: #ffe39a;
+  box-shadow: 0 0 0 2px #ffe39a66;
+}
+.condition-bar {
+  height: 7px;
+  border-radius: 4px;
+  background: #1b1714;
+  border: 1px solid #4e3f2d;
+  overflow: hidden;
+  margin: 5px 0 8px;
+}
+.condition-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #58c97a, #8be09f);
+}
+.condition-bar.warn i {
+  background: linear-gradient(90deg, #e09c3b, #f3c862);
+}
+.condition-bar.bad i {
+  background: linear-gradient(90deg, #d84339, #f07152);
+}
 .tag.foe {
   color: #ffb39e;
 }

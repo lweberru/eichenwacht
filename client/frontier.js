@@ -2,7 +2,7 @@ import { depthAt, depths } from './depths.js'
 
 // Places are also used by the server, so the warning in the HUD matches the encounters.
 export const camps = [
-  { id: 'thorn', name: 'Dornenwacht', x: 56, z: 150, level: 2, color: 0xb33823 },
+  { id: 'thorn', name: 'Dornenwacht', x: 24, z: 116, level: 2, color: 0xb33823 },
   { id: 'ash', name: 'Aschenzähne', x: 214, z: -156, level: 3, color: 0xa94709 },
   { id: 'winter', name: 'Frostbrecher', x: -164, z: -284, level: 4, color: 0x345693 },
 ]

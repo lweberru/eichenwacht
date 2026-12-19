@@ -1,3 +1,4 @@
+export const maxHomes = 2
 export const blueprints = [
   {
     name: 'Waldhütte',
@@ -33,6 +34,7 @@ export const furniture = {
   planter: { name: 'Blumenkübel', cost: { wood: 6, sunleaf: 3, rose: 2 } },
 }
 export const condition = ['Gepflegt', 'Verwittert', 'Beschädigt', 'Baufällig', 'Unbewohnbar']
+export const houseCondition = (h) => Math.max(0, Math.min(100, Math.round(100 - (h?.wear || 0) * 25)))
 export const week = 7 * 86400000
 export const repairCost = { wood: 32, ore: 12 }
 export function extension(size, old) {

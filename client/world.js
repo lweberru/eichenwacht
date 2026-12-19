@@ -19,6 +19,7 @@ import {
   wet,
   swimming,
   bridge,
+  onPier,
   towns,
   ruins,
   landscapeName,
@@ -480,9 +481,18 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
   return pace * (p.slow > now ? 0.45 : p.aimUntil > now ? 0.62 : 1)
 }
 // Construction, spawns and land creatures still require dry ground.
+// canSwim accepts false (land only), true (land & water) or 'water' (aquatic creatures).
 export function clear(p, obstacles, body = 0.32, canSwim = false) {
   const d = depthAt(p)
-  if (d ? !floorAt(d, p.x, p.z, body) : outside(p) || (!canSwim && swimming(p))) return false
+  if (d) {
+    if (canSwim === 'water' || !floorAt(d, p.x, p.z, body)) return false
+  } else if (outside(p)) {
+    return false
+  } else if (canSwim === 'water') {
+    if (!wet(p) || onPier(p)) return false
+  } else if (!canSwim && swimming(p)) {
+    return false
+  }
   for (const o of obstacles) if ((o.x - p.x) ** 2 + (o.z - p.z) ** 2 < (o.r + body) ** 2) return false
   return true
 }

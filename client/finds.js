@@ -89,6 +89,9 @@ export const favored = {
   bat: ['crossbow', 'cloak', 'boots'],
   golem: ['armor', 'shield', 'mace'],
   warden: ['helm', 'armor', 'gorget', 'legs'],
+  shark: ['axe', 'blade', 'bracers'],
+  serpent: ['magic', 'amulet', 'cloak'],
+  croc: ['armor', 'shield', 'boots'],
 }
 export const bosses = {
   dragon: 'Rauchnarbe',

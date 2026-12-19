@@ -73,6 +73,11 @@ export class Elements {
         t.type === 'tree' &&
         (v.heat ? !(g.spent[t.id] > g.now) && !g.events.protects(t) : this.blazes[t.id]?.until > g.now),
     )
+    const boats = (g.db.boats || []).filter(
+      (b) =>
+        insideField(o, b, v, 1.4) &&
+        (v.heat ? g.boats.inUse(b) : b.fireUntil > g.now),
+    )
     const freeze =
       !v.heat &&
       (swimming(o) ||
@@ -87,11 +92,12 @@ export class Elements {
       : []
     const overlap = freeze && this.ice.find((patch) => dist(patch, o) < 0.65)
     const canIce = freeze && (overlap || this.ice.length < 128)
-    if (!herbs.length && !trees.length && !canIce && !melt.length) return
+    if (!herbs.length && !trees.length && !boats.length && !canIce && !melt.length) return
     return (p) => {
       if (v.heat) {
         stripHerbs()
         for (const tree of trees) this.ignite(tree)
+        for (const boat of boats) g.boats.ignite(boat, p)
         if (trees.length)
           g.note(p, trees.length === 1 ? 'Ein Baum brennt.' : 'Brennende Bäume · ' + trees.length)
         if (melt.length) {
@@ -100,6 +106,7 @@ export class Elements {
         }
       } else {
         for (const tree of trees) this.extinguish(p, tree)
+        for (const boat of boats) g.boats.extinguish(p, boat, true)
         if (canIce) {
           const patch = { x: o.x, z: o.z, r: v.r, until: g.now + v.seconds * 1000 }
           if (overlap) {

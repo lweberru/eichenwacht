@@ -25,11 +25,14 @@ import { darkness, burning } from './exploration.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
+import { boatWearStage, launchSpot } from './boats.js'
+import { createFishSchool } from './fish.js'
 import {
   eyeLevel,
   houseInterior,
   jetty,
   fishingBoat,
+  privateBoat,
   vault,
   model,
   meadow,
@@ -174,6 +177,8 @@ export function createView(canvas) {
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
   const boat = fishingBoat()
   scene.add(jetty(), boat)
+  const fishSchool = createFishSchool(scene, lowQuality())
+  const vessels = new Map()
   for (const p of piers.slice(1)) {
     const dock = jetty()
     dock.position.set(p.x, 0, p.z)
@@ -586,13 +591,70 @@ export function createView(canvas) {
         m.flame?.material.dispose()
         props.delete(k)
       }
+    const keepVessels = new Set()
+    if (!p.room && !depthAt(p)) {
+      for (const b of state.boats || []) {
+        if (Math.hypot(b.x - p.x, b.z - p.z) > frame.range + 16) continue
+        keepVessels.add(b.id)
+        const stage = boatWearStage(b)
+        const key = `${b.size}:${stage}:${b.sailColor}:${b.sailAccent}:${b.sailPattern}`
+        let m = vessels.get(b.id)
+        if (!m || m.vesselKey !== key) {
+          if (m) {
+            scene.remove(m)
+            m.flame?.material.dispose()
+          }
+          m = privateBoat(b)
+          m.vesselKey = key
+          vessels.set(b.id, m)
+          scene.add(m)
+        }
+        const bob = 0.045 * Math.sin(t * 1.65 + b.x * 0.4 + b.z * 0.3)
+        m.position.set(b.x, 0.03 + bob - (stage === 4 ? 0.16 : 0), b.z)
+        m.rotation.y = b.a || 0
+        const list = stage >= 4 ? 0.24 : stage === 3 ? 0.13 : stage === 2 ? 0.06 : 0
+        m.rotation.z = list + 0.048 * Math.sin(t * 1.4 + b.z * 0.2)
+        m.rotation.x = 0.022 * Math.sin(t * 1.8 + b.x * 0.2)
+        const hot = b.burning > state.now
+        if (hot && !m.flame) {
+          const fl = glow(0xff6b22, 5.2, 0, 1.35, 0)
+          m.add(fl)
+          m.flame = fl
+        } else if (!hot && m.flame) {
+          m.remove(m.flame)
+          m.flame.material.dispose()
+          m.flame = null
+        }
+        if (m.flame) {
+          const flicker = 0.16 * Math.sin(14 * t + b.x) + 0.08 * Math.cos(23 * t)
+          m.flame.scale.setScalar(5.4 + 2.8 * flicker)
+        }
+      }
+    }
+    for (const [k, m] of vessels)
+      if (!keepVessels.has(k)) {
+        scene.remove(m)
+        m.flame?.material.dispose()
+        vessels.delete(k)
+      }
   }
   function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock, editor) {
-    site.visible = planning && !p.room && state.buildProblem !== undefined && !depthAt(p)
+    const boatPlan = planning === 'boat'
+    const boatSpot = boatPlan ? launchSpot(state.me, state.ice, state.boats) : null
+    site.visible =
+      !!planning &&
+      !p.room &&
+      !depthAt(p) &&
+      (boatPlan ? state.boatProblem !== undefined && !!boatSpot : state.buildProblem !== undefined)
     if (site.visible) {
-      const h = plot(state.me)
-      site.conform(h, h.r)
-      site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
+      if (boatPlan) {
+        site.conform(boatSpot, 1.65)
+        site.material.color.set(state.boatProblem ? 0xff5945 : 0x68ffbe)
+      } else {
+        const h = plot(state.me)
+        site.conform(h, h.r)
+        site.material.color.set(state.buildProblem ? 0xff5945 : 0x68ffbe)
+      }
     }
     const underground = depthAt(p),
       night = p.room ? 0 : darkness(state.now),
@@ -603,9 +665,11 @@ export function createView(canvas) {
     const eyeHeight =
       (state.me.trip
         ? standing + (state.me.trip.kind === 'post' ? 0.35 : -0.21)
-        : !leap(state.me, clock) && swimming(p, state.ice)
-          ? 0.56
-          : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
+        : state.me.boat
+          ? standing + 0.44
+          : !leap(state.me, clock) && swimming(p, state.ice)
+            ? 0.56
+            : standing + 0.77 * lift) + (bridge(p) ? 0.204 : 0)
     const air = leap(state.me, clock)
     let lensAxes = axes
     const base = altitude(p)
@@ -668,6 +732,7 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     if (!underground && !p.room) chunksNear(p)
     sync(state, p, t, hover)
+    fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
     boat.rotation.z = 0.057 * Math.sin(t * 1.4)
@@ -864,7 +929,10 @@ export function createView(canvas) {
       m.position.x = o.x
       m.position.z = o.z
       const jump = leap(remote, time)
-      m.position.y = altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
+      const aboard = remote.boat && state.boats?.find((b) => b.id === remote.boat)
+      m.position.y = aboard
+        ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
+        : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
       const a = o.a - m.rotation.y
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
       stride(m, distance, dt)
@@ -873,11 +941,11 @@ export function createView(canvas) {
       // the bank, on a bridge or on ice while its owner is already swimming.
       if (remote.type === 'player' || (remote.pet && m.paddles)) {
         m.swim +=
-          ((!jump && !remote.vehicle && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
+          ((!jump && !remote.vehicle && !remote.boat && swimming(m.position, state.ice) ? 1 : 0) - m.swim) *
           (1 - Math.exp(-dt * 12))
         m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
         m.shadow.position.y = 0.044 - jump
-        m.shadow.visible = m.swim < 0.3
+        m.shadow.visible = m.swim < 0.3 && !remote.boat
         wake(m)
       }
       if (remote.type === 'player') {

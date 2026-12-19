@@ -235,7 +235,7 @@ test('Wildlife occupies sparse regional groups. Migration keeps administratorsâ€
     if (species[p.type].dmg) assert.ok(offRoad(p, 8) && !safe(p) && p.seconds >= 180, p.id)
     if (!p.rangeId) continue
     assert.ok(offRoad(p))
-    if (fauna[p.type]) assert.equal(biome(p.x, p.z), fauna[p.type].habitat)
+    if (fauna[p.type] && !fauna[p.type].aquatic) assert.equal(biome(p.x, p.z), fauna[p.type].habitat)
   }
   assert.ok(
     surface.filter(
@@ -255,6 +255,7 @@ test('Wildlife occupies sparse regional groups. Migration keeps administratorsâ€
     landscapeVersion: 3,
     faunaVersion: 1,
     herdVersion: 1,
+    waterFaunaVersion: 1,
     outposts: 1,
     labyrinthVersion: 1,
   }).db

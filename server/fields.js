@@ -38,6 +38,15 @@ export class Fields {
     }
     return () => {
       p.a = a
+      const maxActive = zonesOfMagic[key].limit
+      if (maxActive) {
+        const mine = this.active.filter((f) => f.owner === p && f.area.key === key && !f.area.blast)
+        while (mine.length >= maxActive) {
+          const oldest = mine.shift()
+          const idx = this.active.indexOf(oldest)
+          if (idx >= 0) this.active.splice(idx, 1)
+        }
+      }
       const instance = { area, owner: p, duel: foe?.name ? foe.id : null, next: area.start }
       this.active.push(instance)
       this.g.event(p, key, { x, z })
@@ -99,7 +108,10 @@ export class Fields {
     for (let d = 0; d < distance; d += 0.1) {
       const q = { x: m.x, z: m.z }
       move(q, 0.1 * Math.sin(a), 0.1 * Math.cos(a), obstacles, g.elements.ice)
-      if (safe(q) || (!m.name && swimming(q, g.elements.ice)) || !sight(m, q)) break
+      const wetSpot = swimming(q, g.elements.ice)
+      const kind = !m.name && species[m.type]
+      const blocked = kind?.aquatic ? !wetSpot : !m.name && !kind?.amphibious && wetSpot
+      if (safe(q) || blocked || !sight(m, q)) break
       m.x = q.x
       m.z = q.z
     }

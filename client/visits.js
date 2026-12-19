@@ -17,11 +17,15 @@ export function guideHome(p, h) {
   if (!h || h.owner !== p.id || p.room?.id === h.id) return
   route = { home: h.id, name: 'Mein Haus', points: [{ x: h.x, z: h.z, m: 0 }], distance: 0 }
 }
+export function guideBoat(p, b) {
+  if (!b || b.owner !== p.id || p.boat === b.id) return
+  route = { boat: b.id, name: 'Mein Boot', points: [{ x: b.x, z: b.z, m: 0 }], distance: 0 }
+}
 export function guideMate(id) {
   route = { mate: id }
 }
 export function paintRoute(g, X, Z, scale) {
-  if (!route || route.hall || route.home || route.mate) return
+  if (!route || route.hall || route.home || route.boat || route.mate) return
   g.save()
   g.beginPath()
   for (const p of route.points) g.lineTo(X(p.x), Z(p.z))
@@ -66,6 +70,15 @@ export function journeyLabel(p, now, party) {
     if (p.room) return 'Heimweg · Ins Freie gehen'
     const depth = depthAt(p)
     if (depth) return 'Heimweg · Zum Ausgang · ' + direction(p, { x: depth.x, z: 27 }, false)
+  }
+  if (route?.boat) {
+    if (p.boat === route.boat) {
+      route = undefined
+      return 'Boot erreicht'
+    }
+    if (p.room) return 'Zum Boot · Ins Freie gehen'
+    const depth = depthAt(p)
+    if (depth) return 'Zum Boot · Zum Ausgang · ' + direction(p, { x: depth.x, z: 27 }, false)
   }
   if (!route || p.room || p.x > 400) return ''
   const end = route.points.at(-1)

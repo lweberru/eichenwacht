@@ -106,43 +106,44 @@ export function strikepad(root, state, icon) {
   }
   const jump = root.lastElementChild,
     wait = remaining(p, 'leap', state.now)
-  jump.disabled = !!(
-    p.mount ||
-    state.saddle ||
-    wait ||
-    p.sp < 7 ||
-    state.entities.find((o) => o.id === p.id)?.swimming
-  )
+  const meEntity = state.entities.find((o) => o.id === p.id)
+  const inWater = !p.boat && !!meEntity?.swimming
+  const meleeBlocked = !!p.boat && weapons[mode].group === 'melee'
+  jump.disabled = !!(p.mount || p.boat || state.saddle || wait || p.sp < 7 || inWater)
   jump.dataset.timer = wait ? wait.toFixed(1) + 's' : ''
   jump.style.setProperty('--ready', Math.max(0, 1 - wait) + 'turn')
   for (let i = 0; i < 3; i++) {
     const b = root.children[i + 1],
       delay = remaining(p, 'maneuver' + i, state.now)
     const t = techniques[mode][i]
-    const need =
-      mode === 'magic'
-        ? !p.freeCombat && !p.bag.herb
-          ? 'Kraut'
-          : p.mp < t.sp
-            ? 'Mana'
-            : ''
-        : !p.freeCombat && weapons[mode].group === 'ranged' && !p.bag.arrow
-          ? 'Pfeil'
-          : !p.freeCombat && wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
-            ? 'Schmied'
-            : p.sp < t.sp
-              ? 'Kraft'
+    const need = inWater
+      ? 'Wasser'
+      : meleeBlocked
+        ? 'Fern'
+        : mode === 'magic'
+          ? !p.freeCombat && !p.bag.herb
+            ? 'Kraut'
+            : p.mp < t.sp
+              ? 'Mana'
               : ''
+          : !p.freeCombat && weapons[mode].group === 'ranged' && !p.bag.arrow
+            ? 'Pfeil'
+            : !p.freeCombat && wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
+              ? 'Schmied'
+              : p.sp < t.sp
+                ? 'Kraft'
+                : ''
     b.dataset.timer =
       level < thresholds[i] ? 'R ' + thresholds[i] : delay ? Math.ceil(delay) + 's' : need
     b.disabled = !!b.dataset.timer
     b.classList.toggle('area', !!t.area)
     b.style.setProperty('--ready', Math.max(0, 1 - delay / t.seconds) + 'turn')
   }
-  root.children[0].classList.toggle('busy', state.cool > 80)
+  root.children[0].classList.toggle('busy', state.cool > 80 || inWater || meleeBlocked)
 }
 
 const actionArt = {
+  boat: 'water',
   npc: 'chat',
   player: 'team',
   venue: 'home',

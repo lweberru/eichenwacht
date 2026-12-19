@@ -16,7 +16,7 @@ function encounter(mode = 'blade', db = { spawns: [] }) {
   if (!g.db.players.Held) g.create('Held', 'Elin')
   const s = g.login('Held', (m) => messages.push(m)),
     p = s.p
-  Object.assign(p, { x: 100, z: -100, a: 0 })
+  Object.assign(p, { x: 70, z: -100, a: 0 })
   function command(op, body = {}) {
     g.now += 20000
     const launch = g.now
@@ -257,8 +257,8 @@ test('Specials outperform basic DPS at maximum speed in their intended single or
 
 test('Ice blossom freezes water at the impact point only after paying for a landed hit', () => {
   const { p, g, spawn, hit } = encounter('magic')
-  Object.assign(p, { x: river(-9) - 1, z: -9 })
-  const mob = spawn(1, 0)
+  Object.assign(p, { x: river(-9) - 3.5, z: -9 })
+  const mob = spawn(3.5, 0)
   assert.ok(swimming(mob))
   g.attackRoll = () => 0.999
   hit(mob, 1)
@@ -397,7 +397,7 @@ test('A wolf can answer a distant hit without detecting passers-by or tracking i
 
 test('A ridge still blocks aimed fire at the longer distances', () => {
   const { p, spawn, hit } = encounter('crossbow')
-  p.z = -60
+  Object.assign(p, { x: 100, z: -60 })
   const m = spawn(0, 19)
   hit(m)
   assert.equal(m.hp, m.max)

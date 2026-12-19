@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.37.2 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.38.0 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,6 +12,11 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
+| Private Boote | Bis zu zwei persistente Boote je Figur in drei Größen (Segelkahn, Flussjacht, Hochseesegler) mit gleicher schmaler Breite für Flüsse und Brücken, steigendem Tempo und Haltbarkeit, Team-Mitfahrt in größeren Booten, acht Segelfarben und sechs Mustern, langsamem Verfall in Prozent (10 %/Woche), Holzreparatur, Entfernen sowie Brand durch Feuerangriffe auf bemannte Boote und Löschen per E oder Frostzauber. | H → Private Boote, E, V |
+| Wasserfauna & Schwimmen | Animierte Fischschwärme in Flüssen, Seen und an der Küste. Riffhai, Seeschlange und das amphibische Moorkrokodil in passenden Gefahrengebieten (nicht zähmbar). Landmonster bleiben an Land, Wasserwesen im Wasser. Schwimmer können nicht kämpfen (nur heilen); auf Booten ist nur Nahkampf gesperrt. Wasserwesen greifen Boote nur nach Gegenwehr an. | Bestiarium (34 Arten), Küste, Seen, Moor |
+| Lebensbalken | Sichtbare Lebensbalken samt exakten Lebenspunkten über allen Spielern (auch im PvP) sowie über Monstern, Wachen, Bauern und Vieh. | Spielwelt |
+| Sprengfalle | Bleibt 60 Sekunden lang scharf. Bis zu drei gleichzeitige Fallen pro Figur; beim Legen einer vierten erlischt die älteste aktive Falle. | B → Sprengfalle |
+| Eigenheime | Bis zu zwei Häuser je Figur, drei ausbaubare Größen, Prozentanzeige und sichtbarer Verfall, Entfernen leerer Häuser (mit sicherer Einlagerung eines Gildensteins), private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, Ofen, verschiebbare Möbel und Reparatur. | H am Bauplatz und im Haus |
 | Grafik und PWA | Hoch als Voreinstellung, Auswahl pro Browser oder Web-App gespeichert. Der Steuerknüppel erkennt verlorene Kontakte und prüft nach Browserzoom die sichtbare Breite beim nächsten Drücken erneut. | Einstellungen → Grafik, Spielansicht |
 | Höfe | Sechs Bauern mit Scheunen, 54 erntbare Parzellen, zwölf Kühe und zwölf Schweine in umzäunten Weiden. Getreide, Rohfleisch, Landbrot, Braten. Karmaabzug bei Diebstahl und Viehtötung, Verfolgung und Haft bei Niederlage. | Goldene Kartenpunkte, z. B. Lindenacker bei 79 / −17 |
 | KI-Entwürfe | Die KI erstellt eine Biografie und alle 47 Neigungen zusammen. Optionale Stichworte, Vorschau, Verwerfen, Übernehmen und manuelle Korrektur bei neuen und bestehenden Figuren. | Welt verwalten → KI-Abenteurer → KI-Entwurf erstellen |
@@ -70,7 +75,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Handarbeit und Interaktionen | Acht Handwerksbereiche mit Werkzeugen, darunter Teig kneten und Brot herausheben, Tränke anrühren, Pfeile bearbeiten und mit Feder schreiben. Dazu Feuer, Löschen, Reparieren, Möbel, Schlösser, Stehlen, Beute aufheben, Handel, Gespräche, Übergabe, Lesen, Umkleiden, Essen, Trinken und Verbinden. | C, H, I, Aktionen |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
 | Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
-| Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen und Sprengfalle wirken bis zu zehn Sekunden. Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
+| Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen (bis zu 10 s) sowie Sprengfalle (60 s, bis zu drei Fallen gleichzeitig). Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
 | Feuer und Eis | Fünf Sofortzauber sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
 | Figurenverwaltung | Rollenprüfung je Befehl, private Antworten, Online- und Offlinefiguren. Name, Erscheinung, alle 47 Fertigkeiten, vier Grundwerte, Leben, Mana, Ausdauer, 23 Zauber, Inventar, Ausrüstung, Tiere, Karma, Kopfgeld. Bis zu 24 private Befehle auf einmal einfügen. Temporäres Testprofil nur für die eigene aktive Figur mit aufgedeckter Karte und wahlweise ohne Verbrauch von Kampfmaterial. | Welt verwalten, Admin am Chat, /admin, /hilfe |
@@ -91,7 +96,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Dungeons | Aschengruft und Eisenschlund mit zwei bzw. drei verzweigten Ebenen, steigender Gefahr, Siegeln, Druckplatten, Bossangriffen mit Vorwarnung, Kronenschätzen und Aufstiegen | Portale bei 0 / 30 und −64 / −236 |
 | Gefahr und Lager | Vier Gefahrenstufen, schwächere Gegner rund um Lichtfurt, Städte mit PvP-Schutz. Drei Orklager mit Wachturm, Hütten, Palisaden, Truhe, Häuptling und Wachen. | [Standorte](README.md#gefahrenstufen-und-orklager) |
 | Erkundung und Licht | Gemeinsamer Erkundungsstand für Weltkarte und Minikarte. Server und Browser speichern ihn getrennt pro Figur und Ebene. Bei überlasteter Verbindung wiederholt der Server die Übertragung. Nahansicht, Wegbeschreibung zu den Portalen, Tag und Nacht, Fackel mit Restzeit | M, L, I |
-| Bestiarium | 31 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 16 neue Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons. | H → Bestiarium |
+| Bestiarium | 34 Arten mit Bildern, Lebensräumen, Schadenswerten und Futter. 19 erweiterte Arten mit eigenen Lauten, Bewegungen und regionalen Gruppen, darunter vier Arten in Dungeons sowie Riffhai, Seeschlange und Moorkrokodil. | H → Bestiarium |
 | Monster | Orkkrieger, Orkhäuptling, Glutspinne, Knochenknecht, Nebelgeist, Frostflatterer, Eisengolem und Kronenwächter mit unterschiedlich starken Angriffen, Bewegungen und Stimmen. Zusätzlich Fuchs, Wolf und Lindwurm. | Wildnis, Dungeons und Editor |
 | [Grundwerte und Heilung](HANDBUCH.md#wirkung-der-grundwerte) | Je nach Rang bis zu 350 Leben, 225 Ausdauer, 250 Mana und 20 % mehr Tempo an Land. Stärkere Waffen, Zauber, Trefferchance und Erholung. Vorschau für Tränke und Zauber, Teamheilung je nach Ziel und Obergrenzen auch im Adminmenü. Die einmalige Umstellung erhält den anteiligen Füllstand aller drei Balken. | K, I, B |
 | Charakterentwicklung | 47 klassenlose Fertigkeiten mit konkreten Übungen und Vorteilen, vier Grundwerte bis 100 mit Tempo, Geschick, Intelligenz und Stärke, aktive Fertigkeiten, 100.000 Übungen je Wert mit 5.500 für den letzten Rang, einmalige Umrechnung älterer Figuren, Zehntel in der Anzeige und der Rangliste, Abbau nach acht wachen Stunden ohne Übung, sichtbarer Fortschritt | K |
@@ -126,7 +131,6 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | PvP | Waffenschaden nach Angriffsdauer, Bonus für offensive Manöver, höchstens 35 % des maximalen Lebens je Waffentreffer vor Abwehr. Bogen und Armbrust treffen aus dem Stand härter und bremsen beim Schuss auf Spieler kurz ab | Waffendetails, 1–3 |
 | Magie im PvP | Eigene Werte je direktem Buchzauber, maximal 35 % des Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei Spielertreffern Mana zurück. Für 8 Sekunden nach einem Spielertreffer heilt **Heilung** auf sich selbst höchstens 21 plus 12 % des maximalen Lebens und löst dann 9 s Abklingzeit aus. | B |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
-| Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, verschiebbare und drehbare Möbel in Draufsicht, Verfall und Reparatur | H am Bauplatz und im Haus |
 | Handwerk und Wirtschaft | 91 Rezepte einschließlich Gütestufen, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
 | Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
@@ -270,6 +274,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.38.0** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Acht neue Tests in `tests/seafaring.test.js` prüfen das Limit von zwei Häusern mit Prozentanzeige und sicherem Abriss (inkl. Gildenstein-Einlagerung), drei private Bootgrößen mit Limit von zwei, Segelfarben/-mustern, langsamem Verfall, Holzreparatur, Team-Mitfahrt, Brückendurchfahrt, Brand/Löschen und Schutz geparkter Boote, Kampfregeln auf Booten und beim Schwimmen, Lebenspunkte im PvP-Snapshot, Wasserfauna/Amphibien samt Geländegrenzen und Gegenwehr, die 60-Sekunden-Sprengfalle mit maximal drei aktiven Fallen sowie den neuen Standort des Orklagers Dornenwacht (24 / 116) samt einmaliger Spawn-Migration. Der Bestiarium-Atlas (`client/art/wesen.webp`) wurde mit allen 34 3D-Modellen neu gerendert. Eine lokale Chromium-Prüfung mit zwei Spielern bestätigte sichtbare Lebensbalken, Haus-/Boot-UI, Bestiarium und 0 Konsolenfehler. Ein physisches iPad wurde noch nicht getestet.
+
 - **Projektübergabe vom 19. Dezember 2026** · Das lokale Briefing wurde im Git-Checkout, im Archiv ohne Git und mit abweichenden Versionsständen geprüft. In einer getrennten Kopie ohne private Konfiguration bestanden alle 429 Spieltests sowie der lokale Start mit Speichern beim Beenden. Die Spielversion bleibt 0.37.2.
 
 - **0.37.2** hat 429 automatisierte Tests bestanden. Neun neue Fälle prüfen unter anderem Verlust und Erhalt von Rängen, wertvolles Gepäck, Wiederanmeldung, Bewachung, Plünderung, Rückgabe durch Verbündete und erneuten Tod bei der Bergung. Eine zusätzliche lokale Simulation erreichte an 24 von 24 begehbaren, unbewachten Todesorten mit höchstens 95 m Luftlinie den eigenen Beutel binnen zwei Spielminuten. Das ist keine Erfolgsquote für Kämpfe auf dem Live-Server.
@@ -402,6 +408,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.38.0** vom 19. Dezember 2026 erweitert Häuser auf höchstens zwei je Figur mit Prozentanzeige und Abriss, führt drei Größen privater Boote mit Segelgestaltung, Team-Mitfahrt, Verfall, Brand und Löschung ein, ergänzt animierte Fische sowie Riffhai, Seeschlange und Moorkrokodil mit eigenen Schwimm- und Boot-Kampfregeln, zeigt Lebensbalken über Spielern und Monstern, erweitert die Sprengfalle auf 60 Sekunden und bis zu drei gleichzeitige Fallen und versetzt das Orklager Dornenwacht weiter nach Nordwesten (24 / 116), weg von Bauer Tammes Hof Goldhalm.
 
 - **0.37.2** vom 19. Dezember 2026 ergänzt Entscheidungen nach dem Tod, Gefahrenerinnerungen und die Bergung eigener Ausrüstung für KI-Abenteurer.
 

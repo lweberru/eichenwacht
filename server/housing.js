@@ -2,6 +2,7 @@ import { perform } from './performance.js'
 import { throne } from '../client/crown.js'
 import { randomUUID } from 'node:crypto'
 import {
+  maxHomes,
   blueprints,
   furniture,
   week,
@@ -9,6 +10,7 @@ import {
   layout,
   repairCost,
   placementError,
+  houseCondition,
 } from '../client/estate.js'
 import { dist, plot, clear, nearby, skills } from '../client/world.js'
 import { rank, train } from '../client/progression.js'
@@ -123,7 +125,20 @@ export class Housing {
   }
   describe(p, h) {
     const { id, owner, x, z, r, type, style, decor, size, wear } = h
-    const info = { id, owner, x, z, r, type, style, decor, size, wear, key: !!access(p, h) }
+    const info = {
+      id,
+      owner,
+      x,
+      z,
+      r,
+      type,
+      style,
+      decor,
+      size,
+      wear,
+      condition: houseCondition(h),
+      key: !!access(p, h),
+    }
     if (!info.key) return info
     Object.assign(info, {
       items: h.items,
@@ -144,7 +159,7 @@ export class Housing {
   handle(s, m, pay) {
     const { p } = s,
       g = this.g,
-      home = g.home(p),
+      home = g.home(p, m.house),
       fail = (text) => g.note(p, text, 'bad')
     const inside = this.find(p.room?.id)
     if (p.room?.royal && (m.op === 'exit' || m.op === 'act')) {
@@ -165,6 +180,7 @@ export class Housing {
       if (!near(p, h) || !access(p, h)) return fail('Gültiger Hausschlüssel und Nähe zur Tür nötig.')
       if (combatTime(p, g.now)) return fail('Erst nach dem Kampf eintreten.')
       if (h.wear >= 4) return fail('Lass das Haus vor dem Betreten reparieren.')
+      if (p.boat) g.boats.leave(p, false, null)
       h.visited = g.now
       Object.assign(p, {
         room: roomData(h),
@@ -191,13 +207,18 @@ export class Housing {
         size = Number(m.item ?? 0)
       if (!Number.isInteger(size) || !blueprints[size]) return fail('Ungültiger Bauplan.')
       if (combatTime(p, g.now)) return fail('Erst nach dem Kampf bauen.')
-      if (expand ? !near(p, home) || size <= home.size : !!home || !!inside)
-        return fail('Prüfe Standort und Hausgröße.')
+      if (expand) {
+        if (!home || !near(p, home) || size <= home.size) return fail('Prüfe Standort und Hausgröße.')
+      } else {
+        if (inside || p.boat) return fail('Prüfe Standort und Hausgröße.')
+        if (g.homesOf(p).length >= maxHomes)
+          return fail('Du kannst höchstens ' + maxHomes + ' Häuser besitzen. Reiße zuerst ein Haus ab.')
+      }
       const problem = expand ? '' : g.buildProblem(plot(p))
       if (problem) return fail(problem)
       for (const [k, n] of Object.entries(blueprints[size].skills))
         if (rank(p, k) < n) return fail(skills[k] + ' ' + n + ' benötigt.')
-      if (!pay(p, extension(size, home?.size)))
+      if (!pay(p, extension(size, expand ? home?.size : undefined)))
         return fail('Es fehlt Baumaterial. Prüfe den Bauplan unter Heim & Tiere.')
       if (!expand)
         g.db.homes.push({
@@ -224,10 +245,27 @@ export class Housing {
       perform(g, p, 'craft')
       return g.note(p, blueprints[size].name + ' fertig · Dein Schlüssel liegt unter Heim & Tiere.')
     }
+    if (m.op === 'demolish') {
+      const target = g.home(p, m.house || m.item)
+      if (!target || target.owner !== p.id || !near(p, target))
+        return fail('Besuche dein eigenes Haus zum Abreißen.')
+      if (combatTime(p, g.now)) return fail('Erst nach dem Kampf abreißen.')
+      if (Object.values(target.bag || {}).some((n) => n > 0))
+        return fail('Leere zuerst die Haustruhe, bevor du das Haus entfernst.')
+      if (target.stone) {
+        const guild = g.guilds.find(target.stone.id)
+        if (guild) g.guilds.detach(guild)
+      }
+      for (const q of this.occupants(target)) this.leave(q, target, true)
+      const idx = g.db.homes.indexOf(target)
+      if (idx >= 0) g.db.homes.splice(idx, 1)
+      perform(g, p, 'craft')
+      return g.note(p, blueprints[target.size].name + ' wurde entfernt.')
+    }
     if (m.op === 'repair') {
       const target = m.item ? this.find(m.item) : home
       const caretaker = p.guildRank >= 2 && p.guild && target?.stone?.id === p.guild
-      if (!near(p, target) || (target !== home && !caretaker))
+      if (!near(p, target) || (target?.owner !== p.id && !caretaker))
         return fail('Repariere am eigenen Haus oder ab Rang 2 am Gildenhaus.')
       if (!target.wear) return fail('Das Haus ist intakt.')
       if (!pay(p, repairCost)) return fail('32 Holz und 12 Erz pro Reparatur nötig.')

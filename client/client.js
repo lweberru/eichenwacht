@@ -4,6 +4,7 @@ import { gmPanel } from './gm.js'
 import { playback } from './locomotion.js'
 import { slope, leap } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
+import { boatPlans, boatSpeed, moveBoat } from './boats.js'
 import { requiresFooting } from './mounts.js'
 import { layout } from './estate.js'
 import { stickPosition } from './stickPosition.js'
@@ -600,6 +601,7 @@ const verbs = {
   loot: 'Plündern',
   stall: 'Handeln',
   house: 'Heim öffnen',
+  boat: 'Boot benutzen',
   well: 'Am Brunnen heilen',
   ruin: 'Feuerherz opfern',
   ...Object.fromEntries(
@@ -622,6 +624,12 @@ function all() {
       .map((o) => ({ ...o, type: 'evidence' })),
     ...state.loot,
     ...state.homes,
+    ...(state.boats || []).map((b) => ({
+      ...b,
+      type: 'boat',
+      r: 1.45,
+      burning: b.burning > state.now ? b.burning : 0,
+    })),
     ...localObjects(player, 50).filter((o) => verbs[o.type] && !state.spent.includes(o.id)),
     ...state.blazes.map((b) => ({ ...b, type: 'tree', burning: true, title: 'Feuer löschen', r: 0.49 })),
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
@@ -928,12 +936,41 @@ function walk(dt, now, arr) {
       }
     }
   }
+  const vessel = state.me.boat ? state.boats?.find((b) => b.id === state.me.boat) : null
+  if (vessel && vessel.helm !== state.me.id) {
+    steer(0, 0, false)
+    const factor = 1 - Math.exp(-dt * 16)
+    p.x += (state.me.x - p.x) * factor
+    p.z += (state.me.z - p.z) * factor
+    return
+  }
   const len = Math.hypot(dx, dz) || 1
   dx /= len
   dz /= len
   const run = !!(dx || dz) && (shift.sprint(now) || touch.axis.run)
   camera.track(dx, dz)
   steer(dx, dz, run)
+  if (vessel) {
+    const speed = boatSpeed(state.me, vessel, run, state.now + now - anchor)
+    const hull = { id: vessel.id, x: p.x, z: p.z }
+    if (dx || dz) {
+      let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
+      moveBoat(hull, dx * step, dz * step, state.ice, state.boats)
+      p.x = hull.x
+      p.z = hull.z
+      p.a = Math.atan2(dx, dz)
+    }
+    const age = Math.max(0, Math.min(0.09, (now - anchor) * 0.001))
+    const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
+    const cx = state.me.x + dx * speed * age - p.x,
+      cz = state.me.z + dz * speed * age - p.z
+    if (Math.hypot(cx, cz) > 0.01) {
+      moveBoat(hull, cx * factor, cz * factor, state.ice, state.boats)
+      p.x = hull.x
+      p.z = hull.z
+    }
+    return
+  }
   const speed = travelSpeed(
       state.me,
       swimming(p, state.ice),
@@ -958,7 +995,7 @@ function overlays(arr, now) {
   let keep = new Set()
   const raiders = []
   const useHint = document.body.classList.contains('touch') ? '' : ' · E'
-  function tag(id, x, z, h, text, style = '', symbol = '') {
+  function tag(id, x, z, h, text, style = '', symbol = '', bar = null) {
     const pos = view.actors.get(id)?.position
     const pt = view.local(pos?.x ?? x, pos?.z ?? z, h)
     if (pt.x < -100 || pt.x > innerWidth + 100 || pt.y < 0 || pt.y > innerHeight + 100) return
@@ -983,10 +1020,27 @@ function overlays(arr, now) {
       if (symbol) el.innerHTML = icon(symbol)
       el.append(document.createElement('span'))
     }
-    el.className = style.startsWith('float') || style === 'spark' ? style : 'tag ' + style
+    const baseClass = style.startsWith('float') || style === 'spark' ? style : 'tag ' + style
+    el.className = bar ? baseClass + ' has-bar' : baseClass
     el.style.left = pt.x + 'px'
     el.style.top = pt.y + 'px'
-    setText(el.lastChild, text)
+    const textNode = el.querySelector('span')
+    setText(textNode, text)
+    if (bar && bar.max > 0) {
+      if (!el._bar) {
+        const track = document.createElement('i')
+        track.className = 'hp-bar'
+        const fill = document.createElement('b')
+        track.append(fill)
+        el.append(track)
+        el._bar = fill
+      }
+      const pct = Math.max(0, Math.min(100, Math.round((bar.hp / bar.max) * 100))) + '%'
+      if (el._bar.style.width !== pct) el._bar.style.width = pct
+    } else if (el._bar) {
+      el._bar.parentElement.remove()
+      el._bar = null
+    }
   }
   for (const { id, x, z, name } of traders) tag(id + 'shop', x, z, 2.77, name + ' · Markt', '', 'market')
   for (const o of arr) {
@@ -997,7 +1051,7 @@ function overlays(arr, now) {
         o.id,
         o.x,
         o.z,
-        o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
+        o.boat ? 3.1 : o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
         o.name +
           (o.automated ? ' · KI' : '') +
           (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +
@@ -1007,7 +1061,8 @@ function overlays(arr, now) {
             : '') +
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + o.honor : '') +
-          (o.bounty ? ' · ' + o.bounty + ' G' : ''),
+          (o.bounty ? ' · ' + o.bounty + ' G' : '') +
+          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : ''),
         state.duel
           ? o.hostile
             ? 'outlaw'
@@ -1017,15 +1072,41 @@ function overlays(arr, now) {
             : friendly(state, o.id)
               ? 'deliver'
               : 'other',
+        '',
+        o.max ? { hp: o.hp, max: o.max } : null,
       )
-    else if (['cow', 'pig', 'farmer'].includes(o.type))
+    else if (o.type === 'boat') {
+      const plan = boatPlans[o.size] || boatPlans[0]
+      if (o.burning)
+        tag(
+          o.id,
+          o.x,
+          o.z,
+          3.4,
+          plan.name + ' brennt · ' + o.condition + ' % · Löschen' + useHint,
+          'foe raider',
+          '',
+          { hp: o.condition, max: 100 },
+        )
+      else if (focus === o.id || hover?.id === o.id || dist(player, o) < 7.5)
+        tag(
+          o.id,
+          o.x,
+          o.z,
+          2.6,
+          plan.name + ' · ' + o.condition + ' %' + (o.own ? '' : o.holder ? ' · ' + o.holder : ''),
+          o.own || o.canBoard ? 'deliver' : 'other',
+        )
+    } else if (['cow', 'pig', 'farmer'].includes(o.type))
       tag(
         o.id,
         o.x,
         o.z,
         o.type === 'farmer' ? 2.95 : o.type === 'cow' ? 2 : 1.35,
-        o.title + (o.hp < o.max || focus === o.id ? ' · ' + Math.ceil(o.hp) + ' / ' + o.max : ''),
+        o.title + (o.hp < o.max || focus === o.id ? ' · ' + Math.ceil(o.hp) + '/' + o.max : ''),
         o.hostile ? 'foe raider' : focus === o.id ? 'deliver' : 'watch',
+        '',
+        o.hostile || o.hp < o.max || focus === o.id ? { hp: o.hp, max: o.max } : null,
       )
     else if (o.type === 'guard')
       tag(
@@ -1033,8 +1114,10 @@ function overlays(arr, now) {
         o.x,
         o.z,
         3.05,
-        '♜ Stadtwache' + (o.hostile || o.hp < o.max ? ' · ' + Math.ceil(o.hp) + ' / ' + o.max : ''),
+        '♜ Stadtwache' + (o.hostile || o.hp < o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : ''),
         o.hostile ? 'foe raider' : 'watch',
+        '',
+        o.hostile || o.hp < o.max ? { hp: o.hp, max: o.max } : null,
       )
     else if (
       ['venue', 'sign', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
@@ -1129,6 +1212,8 @@ function overlays(arr, now) {
           '/' +
           o.max,
         o.elite ? 'foe ' + o.elite : o.eventId ? 'foe raider' : 'foe',
+        '',
+        { hp: o.hp, max: o.max },
       )
     else if (
       o.hp &&
@@ -1214,7 +1299,7 @@ function updateAction(arr) {
   const handBack = nearby.find(
     (o) => o.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === o.id),
   )
-  const water = !state.me.mount && !state.me.room && !state.combat && fishing(player)
+  const water = !state.me.mount && !state.me.boat && !state.me.room && !state.combat && fishing(player)
   interactable =
     state.me.trip || state.saddle
       ? undefined
@@ -1223,6 +1308,22 @@ function updateAction(arr) {
   let msg = o ? o.title || verbs[o.type] : ''
   let caption = ''
   if (o) {
+    if (o.type === 'boat') {
+      const plan = boatPlans[o.size] || boatPlans[0]
+      if (o.burning) {
+        msg = 'Feuer auf ' + plan.name + ' löschen'
+        caption = 'Löschen'
+      } else if (state.me.boat === o.id) {
+        msg = plan.name + ' verlassen'
+        caption = 'Aussteigen'
+      } else if (o.canBoard) {
+        msg = plan.name + ' betreten · ' + o.condition + ' %'
+        caption = 'Einsteigen'
+      } else if (o.own && o.condition <= 0) {
+        msg = plan.name + ' (0 %) · unter H reparieren'
+        caption = 'Boot'
+      }
+    }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
     if (o.hostile && species[o.type]) msg = label[o.type] + ' angreifen'
     if (o.type === 'player')
@@ -1336,7 +1437,7 @@ function frame(now) {
       dt,
       goal,
       resource || arr.find((o) => o.id === (hover?.id || focus)),
-      ui.page === 'home',
+      ui.page === 'home' ? (state.boatProblem !== undefined && state.buildProblem === undefined ? 'boat' : 'home') : false,
       state.now + Math.min(100, Math.max(0, now - anchor)),
       visual.clock,
       editor,

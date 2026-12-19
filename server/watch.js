@@ -105,6 +105,7 @@ export class Watch {
   arrest(s, m, source = 'Die Wache von ' + m.town.name) {
     const { p } = s,
       g = this.game
+    if (p.boat) g.boats.leave(p, true, null)
     stop(s)
     delete s.invite
     delete p.exposed

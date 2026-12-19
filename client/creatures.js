@@ -362,5 +362,210 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       body.rotation.x = hit * 0.421
     }
   }
+  if (type === 'shark') {
+    const back = 0x4b6276,
+      belly = 0xdbe4ea,
+      fin = 0x3a4d5e
+    const body = piece(root, 0, 0.22, 0, 'body', () => {
+      form(
+        'shark-hull',
+        back,
+        [
+          [-0.95, 0.08, 0.09, 0.02],
+          [-0.55, 0.22, 0.24, 0.03],
+          [-0.1, 0.34, 0.36, 0.04],
+          [0.38, 0.33, 0.34, 0.03],
+          [0.82, 0.24, 0.22, 0.02],
+          [1.22, 0.07, 0.08, 0.04],
+        ],
+        0.02,
+        18,
+        PI / 2,
+      )
+      lump(belly, 0, -0.12, 0.12, 0.25, 0.16, 0.88, 0, 1)
+      // Iconic dorsal fin breaking the water surface
+      sweep(
+        'shark-dorsal',
+        fin,
+        [
+          [0, 0.24, 0.12],
+          [0, 0.62, -0.02],
+          [0, 0.94, -0.22],
+        ],
+        0.13,
+        0.025,
+      )
+      for (const s of sides) {
+        sweep(
+          'shark-pectoral' + s,
+          fin,
+          [
+            [s * 0.24, -0.06, 0.22],
+            [s * 0.62, -0.16, 0.04],
+            [s * 0.92, -0.22, -0.16],
+          ],
+          0.12,
+          0.02,
+        )
+        for (let g = 0; g < 3; g++) box(ink, s * 0.27, 0.02, 0.42 - g * 0.09, 0.03, 0.12, 0.025)
+      }
+      eyes(0.19, 0.09, 0.84, 0.055, ink)
+      for (let t = -2; t <= 2; t++)
+        spike(pearl, t * 0.06, -0.11, 0.95 - Math.abs(t) * 0.05, 0.024, 0.09, PI)
+    })
+    const tail = piece(body, 0, 0.03, -0.88, 'tail', () => {
+      sweep(
+        'shark-tail-up',
+        fin,
+        [
+          [0, 0, 0],
+          [0, 0.16, -0.34],
+          [0, 0.56, -0.68],
+        ],
+        0.12,
+        0.022,
+      )
+      sweep(
+        'shark-tail-dn',
+        fin,
+        [
+          [0, 0, 0],
+          [0, -0.12, -0.28],
+          [0, -0.36, -0.48],
+        ],
+        0.09,
+        0.02,
+      )
+    })
+    root.animate = (t, k, hit) => {
+      const sway = sin(t * (5.2 + k * 4.5))
+      body.position.y = 0.22 + 0.06 * sin(t * 2.4) + hit * 0.12
+      body.rotation.y = sway * (0.09 + 0.08 * k)
+      body.rotation.x = -hit * 0.22
+      tail.rotation.y = -sway * (0.34 + 0.28 * k)
+    }
+    return root
+  }
+  if (type === 'serpent') {
+    const scale = 0x286764,
+      belly = 0x8ab89c,
+      crest = 0xd8a848
+    const mid = piece(root, 0, 0.34, 0, 'mid', () => {
+      lump(scale, 0, 0.04, 0, 0.32, 0.3, 0.62, 0, 1)
+      lump(belly, 0, -0.1, 0, 0.22, 0.16, 0.52, 0, 1)
+      for (let i = -1; i <= 1; i++) spike(crest, 0, 0.32, i * 0.22, 0.045, 0.22)
+    })
+    const neck = piece(mid, 0, 0.12, 0.42, 'neck', () => {
+      sweep(
+        'serpent-neck',
+        scale,
+        [
+          [0, -0.06, 0],
+          [0, 0.42, 0.26],
+          [0, 0.98, 0.36],
+          [0, 1.32, 0.62],
+        ],
+        0.24,
+        0.15,
+      )
+      for (let i = 0; i < 4; i++) spike(crest, 0, 0.28 + i * 0.28, 0.08 + i * 0.1, 0.04, 0.22, -0.45)
+    })
+    const head = piece(neck, 0, 1.32, 0.64, 'head', () => {
+      lump(scale, 0, 0.02, 0.12, 0.23, 0.19, 0.36, 0, 1)
+      lump(belly, 0, -0.09, 0.16, 0.17, 0.08, 0.28, 0, 1)
+      eyes(0.14, 0.08, 0.22, 0.06, brass)
+      for (const s of sides) {
+        spike(crest, s * 0.14, 0.18, -0.04, 0.036, 0.26, -0.5 * s)
+        spike(pearl, s * 0.09, -0.1, 0.34, 0.026, 0.13, PI)
+      }
+    })
+    const tail = piece(mid, 0, -0.02, -0.48, 'tail', () => {
+      sweep(
+        'serpent-tail',
+        scale,
+        [
+          [0, 0, 0],
+          [0, -0.06, -0.58],
+          [0, 0.04, -1.16],
+          [0, 0.2, -1.68],
+        ],
+        0.22,
+        0.04,
+      )
+      for (let i = 0; i < 3; i++) spike(crest, 0, 0.16, -0.32 - i * 0.38, 0.038, 0.2)
+    })
+    root.animate = (t, k, hit) => {
+      const wave = sin(t * (4.4 + k * 3.8))
+      mid.position.y = 0.34 + 0.08 * sin(t * 2.8)
+      mid.rotation.y = wave * 0.16
+      neck.rotation.y = -wave * 0.18
+      neck.rotation.x = 0.12 * sin(t * 2.6) + hit * 0.42
+      head.rotation.x = -0.1 * sin(t * 2.6) - hit * 0.25
+      tail.rotation.y = sin(t * (4.4 + k * 3.8) - 1.2) * (0.35 + 0.25 * k)
+    }
+    return root
+  }
+  if (type === 'croc') {
+    const hide = 0x3d5531,
+      ridge = 0x283a22,
+      belly = 0x8f9968
+    const body = piece(root, 0, 0.31, 0, 'body', () => {
+      lump(hide, 0, 0.04, 0, 0.42, 0.24, 0.88, 0, 1)
+      lump(belly, 0, -0.09, 0, 0.34, 0.12, 0.78, 0, 1)
+      for (let i = -3; i <= 3; i++)
+        for (const s of sides) box(ridge, s * 0.12, 0.2, i * 0.2, 0.09, 0.08, 0.13)
+    })
+    const head = piece(body, 0, 0.06, 0.76, 'head', () => {
+      box(hide, 0, 0.04, 0.36, 0.34, 0.18, 0.78)
+      box(belly, 0, -0.07, 0.36, 0.28, 0.09, 0.72)
+      eyes(0.14, 0.16, 0.08, 0.058, brass)
+      for (const s of sides)
+        for (let i = 0; i < 4; i++) spike(pearl, s * 0.14, -0.04, 0.22 + i * 0.14, 0.022, 0.08, PI)
+    })
+    const tail = piece(body, 0, 0.02, -0.78, 'tail', () => {
+      sweep(
+        'croc-tail',
+        hide,
+        [
+          [0, 0, 0],
+          [0, -0.02, -0.58],
+          [0, -0.04, -1.18],
+        ],
+        0.22,
+        0.045,
+      )
+      for (let i = 0; i < 4; i++) box(ridge, 0, 0.14 - i * 0.02, -0.18 - i * 0.24, 0.07, 0.12, 0.14)
+    })
+    const legs = []
+    for (const s of sides)
+      for (const f of [-1, 1])
+        legs.push(
+          piece(body, s * 0.34, -0.06, f * 0.44, 'leg' + s + f, () => {
+            sweep(
+              'croc-leg' + s + f,
+              hide,
+              [
+                [0, 0, 0],
+                [s * 0.22, -0.08, f * 0.06],
+                [s * 0.28, -0.25, f * 0.18],
+              ],
+              0.095,
+              0.055,
+            )
+          }),
+        )
+    root.animate = (t, k, hit) => {
+      const sway = sin(t * (4.6 + k * 4.2))
+      body.position.y = 0.31 + 0.03 * sin(t * 3.5)
+      body.rotation.y = sway * (0.06 + 0.08 * k)
+      head.rotation.x = -hit * 0.34
+      tail.rotation.y = -sway * (0.28 + 0.28 * k)
+      legs.forEach((leg, i) => {
+        const phase = i === 0 || i === 3 ? 0 : PI
+        leg.rotation.x = sin(t * 7.2 + phase) * 0.48 * k
+      })
+    }
+    return root
+  }
   return root
 }

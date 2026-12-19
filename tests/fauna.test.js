@@ -18,9 +18,10 @@ test('New wildlife occupies suitable ground and upgrades standard worlds once, r
   for (const [type, kind] of Object.entries(fauna)) {
     const group = g.mobs.filter((m) => m.type === type)
     assert.ok(group.length, type)
+    const mode = kind.aquatic ? 'water' : kind.amphibious ? true : false
     for (const m of group) {
-      assert.ok(!safe(m) && clear(m, nearby(m)), type)
-      if (!depthAt(m)) assert.equal(biome(m.x, m.z), kind.habitat)
+      assert.ok(!safe(m) && clear(m, nearby(m), 0.32, mode), type)
+      if (!depthAt(m) && !kind.aquatic) assert.equal(biome(m.x, m.z), kind.habitat)
     }
   }
   g.db.spawns = g.db.spawns.filter((p) => p.type !== 'drake' && p.type !== 'hare')
@@ -42,7 +43,7 @@ test('All new models animate with finite coordinates, distinct call profiles and
     assert.ok(all.includes(kind.name))
   }
   assert.equal(seen.size, Object.keys(fauna).length)
-  assert.equal(Object.keys(species).length, 31)
+  assert.equal(Object.keys(species).length, 34)
 })
 test('New pets need their own food, defend their owner and persist, wild monsters fight and drop regional loot', () => {
   const g = new Game()

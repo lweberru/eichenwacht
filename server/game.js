@@ -13,6 +13,9 @@ import { Watch } from './watch.js'
 import { court, chapters } from '../client/crown.js'
 import { audience, chronicle, victories, claimCrown } from './crown.js'
 import { Housing } from './housing.js'
+import { Boats } from './boats.js'
+import { maxHomes } from '../client/estate.js'
+import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors } from '../client/world.js'
 import { windUp } from './techniques.js'
@@ -217,6 +220,7 @@ export class Game {
     this.tickCount = 0
     this.hazards = new Hazards(this)
     this.elements = new Elements(this)
+    this.boats = new Boats(this)
     this.fields = new Fields(this)
     this.projectiles = new Projectiles(this)
     this.command = command
@@ -312,6 +316,7 @@ export class Game {
     this.teams.reconnect(p)
     this.rankedAt = 0
     this.online.set(p.id, s)
+    if (p.boat) this.boats.rejoin(p)
     this.watch.release(s)
     this.guilds.remind(p)
     if (this.events.data.active) this.events.announce('join', send)
@@ -340,6 +345,7 @@ export class Game {
     this.duels.disconnect(s)
     this.teams.depart(s, disconnected)
     if (!p.death) explore(this, s)
+    if (p.boat) this.boats.leave(p, true, null)
     endTest(this, p)
     release(s)
     if (!rest && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) {
@@ -407,8 +413,21 @@ export class Game {
       ? !!this.housing.find(p.room.id)?.items?.stove
       : this.players.some((q) => q.fire?.until > this.now && dist(p, q.fire) <= 3 && sight(p, q.fire))
   }
-  home(p) {
-    return this.db.homes.find((h) => h.owner === p.id)
+  homesOf(p) {
+    return this.db.homes.filter((h) => h.owner === p.id)
+  }
+  home(p, id) {
+    const owned = this.homesOf(p)
+    if (!owned.length) return undefined
+    if (id) return owned.find((h) => h.id === id)
+    if (p.room) {
+      const inside = owned.find((h) => h.id === p.room.id)
+      if (inside) return inside
+    }
+    const close = owned
+      .filter((h) => dist(p, h) <= h.r + 3.5)
+      .sort((a, b) => dist(p, a) - dist(p, b))[0]
+    return close || owned[0]
   }
   note(p, log, tone = 'gold') {
     this.online.get(p.id)?.send({ log, tone })
@@ -547,8 +566,13 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
-    if (p.automated && (m.op === 'build' || (m.op === 'guild' && m.action === 'create')))
-      return err('KI-Figuren dürfen weder Häuser bauen noch Gilden gründen.')
+    if (
+      p.automated &&
+      (m.op === 'build' ||
+        (m.op === 'boat' && m.action === 'build') ||
+        (m.op === 'guild' && m.action === 'create'))
+    )
+      return err('KI-Figuren dürfen weder Häuser noch Boote bauen oder Gilden gründen.')
     if (!this.arena && m.op === 'duel') return this.duels.handle(s, m)
     if (s.match) return this.duels.route(s, m)
     if (p.jail) {
@@ -577,7 +601,7 @@ export class Game {
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
     if (m.op === 'leap') {
-      if (p.room || p.mount || s.saddle || swimming(p, this.elements.ice))
+      if (p.room || p.mount || p.boat || s.saddle || swimming(p, this.elements.ice))
         return err('Springen geht zu Fuß auf festem Boden.')
       if (!ready(this, p, 'leap')) return
       if (p.sp < 7) return err('Zum Springen brauchst du 7 Ausdauer.')
@@ -673,6 +697,7 @@ export class Game {
         'instrument',
         'furnish',
         'expand',
+        'demolish',
         'stash',
         'craft',
         'eat',
@@ -762,8 +787,9 @@ export class Game {
     s.next = now + 110
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
-    const home = this.home(p)
+    const home = this.home(p, m.house)
     const market = markets.some((o) => reach(p, o, 3.8))
+    if (m.op === 'boat') return this.boats.handle(s, m, pay)
     if (venue && ['act', 'exit', 'board', 'meal'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
       if (!market && venue?.kind !== 'forge') return err('Besuche eine Schmiede oder den Marktstand.')
@@ -782,9 +808,18 @@ export class Game {
     }
     const max = maxima(p)
     if (
-      ['build', 'expand', 'enter', 'exit', 'grant', 'revoke', 'repair', 'cook', 'furnish'].includes(
-        m.op,
-      ) ||
+      [
+        'build',
+        'expand',
+        'demolish',
+        'enter',
+        'exit',
+        'grant',
+        'revoke',
+        'repair',
+        'cook',
+        'furnish',
+      ].includes(m.op) ||
       (p.room && m.op === 'act')
     )
       return this.housing.handle(s, m, pay)
@@ -798,14 +833,17 @@ export class Game {
         perform(this, p, 'light')
         return this.note(p, 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.')
       }
-      if (swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
+      if (!p.boat && swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
       if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle im Handwerk neue Fackeln her.')
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
       perform(this, p, 'light')
       return this.note(p, 'Fackel entzündet · Zum Löschen im Rucksack die Fackel wählen.')
     }
-    if (m.op === 'ride') return changeSeat(this, s, m.item)
+    if (m.op === 'ride') {
+      if (p.boat) return this.boats.leave(p, false)
+      return changeSeat(this, s, m.item)
+    }
     if (m.op === 'instrument') {
       if (k === 'voice' || (typeof k === 'string' && ['flute', 'lute'].includes(k) && p.bag[k]))
         p.instrument = k
@@ -841,6 +879,7 @@ export class Game {
       if (!t || !town(p) || town(p)?.name === t.name)
         return err('Wähle in einer Schutzzone eine andere Stadt.')
       if (!pay(p, { rune: 1 })) return err('Eine Reiserune wird benötigt.')
+      if (p.boat) this.boats.leave(p, false, null)
       Object.assign(p, { x: t.x, z: t.z, hidden: 0 })
       Object.assign(s, { dx: 0, dz: 0, goal: null })
       s.send({ reset: true, log: 'Ankunft in ' + t.name, tone: 'sys' })
@@ -1021,6 +1060,20 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      const activeBoat = this.boats.active(p)
+      if (activeBoat && activeBoat.fireUntil > now)
+        return this.boats.extinguish(p, activeBoat, false)
+      const burningBoat = this.boats.nearest(p, 5.2, (b) => b.fireUntil > now)
+      if (burningBoat && (!m.id || m.id === burningBoat.id))
+        return this.boats.extinguish(p, burningBoat, false)
+      if (m.id) {
+        const clickedBoat = this.boats.find(m.id)
+        if (clickedBoat && dist(p, clickedBoat) <= 5.2) {
+          if (clickedBoat.fireUntil > now) return this.boats.extinguish(p, clickedBoat, false)
+          if (p.boat === clickedBoat.id) return this.boats.leave(p, false)
+          return this.boats.board(s, clickedBoat.id)
+        }
+      }
       const site = chapters[p.crown?.stage]?.site
       if (
         site &&
@@ -1062,8 +1115,13 @@ export class Game {
         2.45,
       )
       if (!o) {
-        if (!m.id && fishing(p)) key = 6
-        else return err('Nichts in Reichweite. Geh näher heran.')
+        if (!m.id) {
+          if (activeBoat) return this.boats.leave(p, false)
+          const nearBoat = this.boats.nearest(p, 4.4, (b) => this.boats.canBoard(p, b))
+          if (nearBoat) return this.boats.board(s, nearBoat.id)
+          if (fishing(p)) key = 6
+          else return err('Nichts in Reichweite. Geh näher heran.')
+        } else return err('Nichts in Reichweite. Geh näher heran.')
       } else {
         face(o)
         if (p.mount && !this.elements.blazes[o.id] && requiresFooting(o))
@@ -1085,6 +1143,7 @@ export class Game {
         if (problem) return err(problem)
         if (o.type === 'seal') return awaken(this, p, o)
         if (o.type === 'portal') {
+          if (p.boat) this.boats.leave(p, false, null)
           Object.assign(p, o.dest, { hidden: 0, mount: null })
           Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
           s.send({ reset: true, log: depthAt(p)?.name || 'Zurück an der Oberfläche.', tone: 'sys' })
@@ -1263,6 +1322,9 @@ export class Game {
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
+    const healingSpell = ['heal', 'lifeflow', 'spring', 'chorus'].includes(key)
+    if (!p.boat && swimming(p, this.elements.ice) && !healingSpell)
+      return err('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
     if (p.weapon !== 'magic') return err('Lege zuerst im Zauberbuch deinen Zauberstab an.')
     const spell = spells[key]
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
@@ -1326,6 +1388,8 @@ export class Game {
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
         this.elements.plan(key, foe)?.(p)
+        if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
+          this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
         this.spellImpact(p, key, foe, damage, raw)
       })
@@ -1495,15 +1559,37 @@ export class Game {
       ageSkills(this, p, dt)
       if (p.fire?.until <= now) delete p.fire
       if (s.saddle) finishSeat(this, s)
+      const vessel = this.boats.active(p)
       const active = !s.saddle && now - s.movingAt < 1600 && (dx || dz)
-      const airborne = leap(p, now) > 0
-      const inWater = !airborne && swimming(p, this.elements.ice)
+      const airborne = !vessel && leap(p, now) > 0
+      const inWater = !vessel && !airborne && swimming(p, this.elements.ice)
       let gained = 0
       delete p.climbing
-      const sprint = active && !inWater && s.run && p.sp > 1
+      const sprint = active && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
       let distanceInWater = 0
       reconcile(p)
-      if (active) {
+      if (vessel) {
+        if (vessel.helm === p.id && active) {
+          let vx = dx,
+            vz = dz
+          if (s.goal) {
+            const d = dist(s.goal, vessel)
+            if (d > 0) {
+              vx = (s.goal.x - vessel.x) / d
+              vz = (s.goal.z - vessel.z) / d
+            }
+          }
+          let step = dt * boatSpeed(p, vessel, s.run, now)
+          if (s.goal) step = Math.min(step, Math.max(0, dist(vessel, s.goal) - s.goal.stop))
+          if (step > 0) {
+            const moved = moveBoat(vessel, vx * step, vz * step, this.elements.ice, this.db.boats)
+            vessel.a = Math.atan2(vx, vz)
+            p.a = vessel.a
+            this.boats.placeCrew(vessel)
+            if (moved > 0.01) s.movedAt = now
+          }
+        }
+      } else if (active) {
         let vx = dx,
           vz = dz
         if (s.goal) {
@@ -1569,7 +1655,7 @@ export class Game {
         if (p.litUntil <= now) {
           p.litUntil = 0
           this.note(p, 'Deine Fackel ist abgebrannt.')
-        } else if (distanceInWater > 0 || (!airborne && swimming(p, this.elements.ice))) {
+        } else if (!vessel && (distanceInWater > 0 || (!airborne && swimming(p, this.elements.ice)))) {
           p.torchLeft = p.litUntil - now
           p.litUntil = 0
           this.note(p, 'Im Wasser erlischt deine Fackel.')
@@ -1598,7 +1684,7 @@ export class Game {
           : gained > 0
             ? -gained * (2 - rank(p, 'climb') * 0.011)
             : sprint
-              ? -dt * sprintCost(p)
+              ? -dt * (vessel ? 4 : sprintCost(p))
               : rest * (inWater ? regen.floating : regen.sp)
       p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
       p.mp = Math.min(max.mp, p.mp + dt * regen.mp)
@@ -1641,6 +1727,7 @@ export class Game {
         }
       }
     }
+    this.boats.tick(dt)
     this.projectiles.tick()
     this.watch.tick(dt)
     if (!this.arena) this.farms.tick(dt)
@@ -1699,7 +1786,12 @@ export class Game {
       }
       const valid = (q) => {
         if (safe(q)) return false
-        if (retaliating(m, q, now)) return !(m.level > 1) || dist(q, m.base) <= 42
+        const answering = retaliating(m, q, now)
+        if (kind.aquatic || kind.amphibious) {
+          if (q.boat) return answering && (!(m.level > 1) || dist(q, m.base) <= 42)
+          if (kind.aquatic && !answering && !swimming(q, this.elements.ice)) return false
+        }
+        if (answering) return !(m.level > 1) || dist(q, m.base) <= 42
         if ((m.rangeId || m.elite) && road(q.x, q.z) <= 0.4) return false
         return (
           !(m.level > 1) ||
@@ -1750,7 +1842,10 @@ export class Game {
         if (special) continue
         const attack = () => {
           if (kind.slow) q.slow = this.now + kind.slow
-          if (m.type === 'dragon') this.elements.plan('fire', q)?.(m)
+          if (m.type === 'dragon') {
+            this.elements.plan('fire', q)?.(m)
+            if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)
+          }
           this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce))
           this.hurt(q, strike, m, kind.magic, pierce)
         }
@@ -1829,9 +1924,10 @@ export class Game {
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         vehicle: q.trip?.kind,
+        boat: q.boat || undefined,
         cooldowns: leap(q, this.now) ? { leap: q.cooldowns.leap } : undefined,
         climbing: q.climbing,
-        swimming: !q.trip && !leap(q, this.now) && swimming(q, this.elements.ice),
+        swimming: !q.trip && !q.boat && !leap(q, this.now) && swimming(q, this.elements.ice),
         angling: work?.kind === 'fish' || undefined,
         activity: visibleAction(session, this.now),
         sneaking: q.hidden > this.now ? q.hidden : undefined,
@@ -1905,7 +2001,12 @@ export class Game {
       canTrack: this.hasTrack(s) || undefined,
       lobby: this.duels.describe(s),
       survey: this.arena ? undefined : explore(this, s),
-      buildProblem: p.room || this.home(p) ? undefined : this.buildProblem(plot(p)),
+      buildProblem:
+        p.room || this.homesOf(p).length >= maxHomes ? undefined : this.buildProblem(plot(p)),
+      boatProblem:
+        p.room || p.boat || this.boats.of(p).length >= maxBoats
+          ? undefined
+          : boatSiteProblem(p, this.db.boats, this.elements.ice),
       worldEvent: this.events.snapshot(),
       rules: this.rules,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
@@ -1923,6 +2024,7 @@ export class Game {
       online: this.onlineCount,
       presence: this.presence,
       homes: this.db.homes.map((h) => this.housing.describe(p, h)),
+      boats: this.db.boats.map((b) => this.boats.describe(p, b)),
       offers: this.db.offers,
       loot: this.db.loot.map(({ bag, claim, ...b }) => ({
         ...b,
