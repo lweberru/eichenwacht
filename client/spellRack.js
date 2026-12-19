@@ -1,7 +1,7 @@
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
-import { remaining, recoverySeconds } from './combat.js'
+import { remaining, recoverySeconds, cooldownDial } from './combat.js'
 import { orderedSpells, shortcut } from './bindings.js'
 import { art } from './itemArt.js'
 
@@ -12,7 +12,7 @@ export function spellStatus(p, key, now) {
   const reason =
     shortcut(p, key).reason ||
     (wait
-      ? 'Noch ' + wait + ' s'
+      ? 'In Erholung'
       : p.mp < s.mana
         ? 'Zu wenig Mana'
         : missing.length
@@ -179,6 +179,7 @@ export function spellRack(send, cast, notice, icon) {
               : reason
                 ? 'spent'
                 : 'ready'
+      cooldownDial(b, p, k, state.now)
       const desc = spellText(p, k, s, state.now)
       const sig = [mode, selected === k, field, reason, desc].join('/')
       if (b.dataset.sig === sig) continue
@@ -192,15 +193,7 @@ export function spellRack(send, cast, notice, icon) {
       b.title = title
       b.setAttribute('aria-label', title)
       b.lastElementChild.textContent =
-        mode === 'learn'
-          ? s.level
-          : mode === 'wait'
-            ? wait + 's'
-            : mode === 'spent'
-              ? '!'
-              : field
-                ? '◎'
-                : ''
+        mode === 'learn' ? s.level : mode === 'wait' ? '' : mode === 'spent' ? '!' : field ? '◎' : ''
     }
     label()
   }

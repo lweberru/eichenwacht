@@ -47,7 +47,11 @@ function prompt(game, n, p, turns, text) {
       ? {
           Fortschritt: job.done + ' von ' + job.count + ' ' + names[job.item] + ' beschafft',
           Beschaffung: taskHint(job.item),
-          Erkundung: job.visit && !job.visited ? n.site.title + ' besuchen' : 'keine offen',
+          Jagd: job.hunt
+            ? job.hunt.name + ' ' + job.hunt.kills + '/' + job.hunt.count + ' im markierten Revier'
+            : 'keine',
+          Erkundung:
+            job.visit && !job.visited ? (job.site || n.site).title + ' besuchen' : 'keine offen',
           Übergabe: readyForReward(job, p.bag) ? 'jetzt möglich' : 'noch nicht möglich',
         }
       : 'Kein laufender Auftrag bei dir.',

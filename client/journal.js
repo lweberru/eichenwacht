@@ -58,14 +58,44 @@ export function journal(s, dialog, art, stories, read, advanced) {
       '<small>' +
       taskHint(q.item) +
       '</small></div></div>' +
+      (q.hunt
+        ? '<div class="row">' +
+          art('sword') +
+          '<div><strong>Jagd · ' +
+          q.hunt.name +
+          ' ' +
+          q.hunt.kills +
+          '/' +
+          q.hunt.count +
+          '</strong><small>Im markierten Revier besiegen · Radius ' +
+          q.hunt.r +
+          ' m · ' +
+          guide(q.hunt) +
+          '</small></div></div>'
+        : '') +
       (q.visit
         ? '<div class="row">' +
           art('rune') +
           '<div>' +
+          (q.hunt
+            ? '<div class="row">' +
+              art('sword') +
+              '<div><strong>Jagd · ' +
+              q.hunt.name +
+              ' ' +
+              q.hunt.kills +
+              '/' +
+              q.hunt.count +
+              '</strong><small>Im markierten Revier besiegen · Radius ' +
+              q.hunt.r +
+              ' m · ' +
+              guide(q.hunt) +
+              '</small></div></div>'
+            : '') +
           (q.visited ? '✓ ' : '') +
-          n.site.title +
+          (q.site || n.site).title +
           ' erkunden<small>Bis auf 6 m nähern · ' +
-          guide(n.site) +
+          guide(q.site || n.site) +
           '</small></div></div>'
         : '') +
       '<div class="row">' +

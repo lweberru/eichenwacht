@@ -317,7 +317,7 @@ test(
     assert.equal(ranking.ranking.length, 3)
     const sleeping = await c.request({ op: 'sleep' }, roster)
     assert.equal(sleeping.online, 0)
-    assert.equal(after.party.members[1].online, false)
+    assert.equal(after.party, undefined, 'Switching characters leaves the former team')
     assert.equal(after.weather, 'rain')
     assert.equal(after.rules.pvp, false)
     // Prepare a remote campsite on the isolated save. Exercise the real transport

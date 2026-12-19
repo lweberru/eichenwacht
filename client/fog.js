@@ -1,4 +1,12 @@
-import { expandMap, chartFor, indexAt, seen } from './exploration.js'
+import {
+  blockSize,
+  blocksAcross,
+  mistOpacity,
+  expandMap,
+  chartFor,
+  indexAt,
+  seen,
+} from './exploration.js'
 import { floorAt } from './depths.js'
 
 function decode(chart, mask) {
@@ -74,23 +82,25 @@ export function surveyReader() {
   const read = atlas()
   const veil = document.createElement('canvas'),
     edge = document.createElement('canvas')
-  let previous, result, preview
+  let previous, result, preview, ageKey
   return (p, packet, testing = false) => {
     if (testing && !p.room) {
       if (preview?.owner !== p.id || preview.zone !== chartFor(p).zone) preview = testSurvey(p)
       return preview
     }
     const data = read(p, packet)
-    if (previous !== data) {
+    const nextAge = packet?.dates ? JSON.stringify([packet.day, packet.dates, p.skills?.map]) : ageKey
+    if (previous !== data || ageKey !== nextAge) {
+      ageKey = nextAge
       previous = data
-      result = data && drawSurvey(p, data, veil, edge)
+      result = data && drawSurvey(p, data, veil, edge, packet)
     }
     return result
   }
 }
 
 // Draw above terrain and markers. Only the player arrow is drawn on top of the mist.
-function drawSurvey(p, data, veil, edge) {
+function drawSurvey(p, data, veil, edge, packet) {
   const chart = chartFor(p)
   const scale = 5
   if (veil.width !== chart.size * scale) veil.width = veil.height = chart.size * scale
@@ -153,6 +163,21 @@ function drawSurvey(p, data, veil, edge) {
     downsample.drawImage(veil, 0, 0, edge.width, edge.height)
     g.imageSmoothingQuality = 'high'
     for (let i = 0; i < 2; i++) g.drawImage(edge, 0, 0, veil.width, veil.height)
+  }
+  if (packet?.dates) {
+    const n = blocksAcross(chart),
+      side = blockSize * scale
+    g.fillStyle = '#192837'
+    for (let i = 0; i < n * n; i++) {
+      const opacity = mistOpacity(
+        packet.day - (packet.dates[i] ?? packet.dates.since),
+        p.skills.map || 0,
+      )
+      if (!opacity) continue
+      g.globalAlpha = opacity
+      g.fillRect((i % n) * side, Math.floor(i / n) * side, side, side)
+    }
+    g.globalAlpha = 1
   }
   return {
     zone: chart.zone,

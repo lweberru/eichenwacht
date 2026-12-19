@@ -20,13 +20,14 @@ import { freeCombat } from './testProfile.js'
 import { healingPower } from '../client/vitals.js'
 
 export function recharge(p, key, now, seconds) {
+  if (key === 'heal') p.healDelay = seconds
   p.cooldowns ??= {}
   p.cooldowns[key] = now + seconds * 1000
 }
 export function ready(g, p, key) {
   const left = remaining(p, key, g.now)
   if (!left) return true
-  g.note(p, 'Noch ' + left.toFixed(1) + ' s Abklingzeit.', 'bad')
+  g.note(p, 'Noch nicht bereit.', 'bad')
   return false
 }
 // Budget damage by the time the action actually locks, including the wind-up.
@@ -82,12 +83,12 @@ function areaTargets(g, p, t, range, main, heading) {
       : p.a || 0
   const c = Math.cos(yaw),
     s = Math.sin(yaw)
-  return g.mobs
+  return (g.arena ? g.players : g.mobs)
     .filter((m) => {
       if (
         m === main ||
         m.hp <= 0 ||
-        !species[m.type].dmg ||
+        (g.arena ? !g.canPvP(p, m) : !species[m.type].dmg) ||
         safe(m) ||
         dist(p, m) > range ||
         !sight(p, m) ||

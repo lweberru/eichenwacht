@@ -4,7 +4,9 @@ import { changeKarma } from './karma.js'
 import { record } from './journeys.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, supplies, describe, readyForReward } from '../client/quests.js'
-import { dist, names, price } from '../client/world.js'
+import { depthAt, species, sight } from '../client/depths.js'
+import { allied } from './teams.js'
+import { dist, names, price, landmarks, safe } from '../client/world.js'
 
 const byId = (id) => patrons.find((n) => n.id === id)
 
@@ -33,6 +35,50 @@ function contract(n, choices, suggestion, completed) {
   }
 }
 
+// Only send a hunter to a concrete, permanent spawn. Select another species
+// before repeating the last hunt. A single spawn never requires a respawn.
+export function variation(game, p, n, q, slot) {
+  const phase = slot % 4
+  const active = p.quests || []
+  if (phase === 1 || phase === 3) {
+    const avoid = new Set([...active.map((v) => v.hunt?.type), p.lastHunt])
+    const sites = game.db.spawns.filter(
+      (o) => species[o.type]?.dmg && !depthAt(o) && !safe(o) && o.count > 0 && o.type !== 'warden',
+    )
+    const cost = (o) =>
+      dist(n, o) + (avoid.has(o.type) ? 200 : 0) + Math.max(0, species[o.type].hp - 70) * 1.6
+    const target = sites.sort((a, b) => cost(a) - cost(b))[0]
+    if (target) {
+      const { x, z, type } = target
+      const count = Math.min(
+        3,
+        sites.filter((o) => o.type === type && dist(o, target) < 30).reduce((a, b) => a + b.count, 0),
+      )
+      q.hunt = { type, name: species[type].name, x, z, r: 45, count, kills: 0 }
+      q.speech += ' Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert.'
+      q.visit = false
+      q.reward = { gold: price[q.item] * q.count + 12 + count * 16, bandage: 2 }
+      return
+    }
+  }
+  if (phase !== 0 && q.visit) {
+    q.visit = false
+    q.reward = { gold: price[q.item] * q.count + 8, bandage: 1 }
+  }
+  if (!q.visit) return
+  const recent = new Set([
+    ...(p.lastSites || []),
+    ...active.filter((v) => v.visit).map((v) => v.site?.title || byId(v.npc)?.site.title),
+  ])
+  const place = recent.has(n.site.title)
+    ? landmarks.filter((o) => !recent.has(o.title)).sort((a, b) => dist(n, a) - dist(n, b))[0]
+    : n.site
+  if (place) q.site = { title: place.title, x: place.x, z: place.z }
+  else {
+    q.visit = false
+    q.reward = { gold: price[q.item] * q.count + 8, bandage: 1 }
+  }
+}
 export class Quests {
   constructor(game, generate) {
     this.game = game
@@ -76,6 +122,7 @@ export class Quests {
       if (this.game.online.get(p.id) !== s) return
       const q = contract(patron, choices, answer, complete)
       s.offers ??= new Map()
+      variation(this.game, p, patron, q, complete + (p.quests?.length || 0) + s.offers.size)
       s.offers.set(n.id, q)
       send({ conversation: n.id, quest: q, update: true })
     }
@@ -112,6 +159,11 @@ export class Quests {
         return fail('Auftrag oder Lieferung noch unvollständig.')
       p.quests.splice(p.quests.indexOf(active), 1)
       p.ordersDone = (p.ordersDone || 0) + 1
+      if (active.hunt) p.lastHunt = active.hunt.type
+      if (active.visit)
+        p.lastSites = [...(p.lastSites || []), active.site?.title || byId(active.npc).site.title].slice(
+          -3,
+        )
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
       questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
@@ -130,10 +182,24 @@ export class Quests {
       this.game.note(p, byId(q.npc).name + ' · ' + names[item] + ' ' + q.done + '/' + q.count)
     }
   }
+  victory(killer, m) {
+    if (depthAt(m)) return
+    const g = this.game
+    for (const p of killer.team ? g.players : [killer]) {
+      if (p !== killer && (!allied(killer, p) || !g.connected(p.id) || dist(m, p) > 18 || !sight(p, m)))
+        continue
+      for (const q of p.quests || []) {
+        const h = q.hunt
+        if (!h || h.kills >= h.count || h.type !== m.type || dist(h, m) > h.r) continue
+        h.kills++
+        g.note(p, q.title + ' · ' + h.name + ' ' + h.kills + '/' + h.count)
+      }
+    }
+  }
   explore(p) {
     for (const q of p.quests || []) {
       if (!q.visit || q.visited) continue
-      const site = byId(q.npc).site
+      const site = q.site || byId(q.npc).site
       if (dist(p, site) < 6) {
         q.visited = true
         this.game.note(p, site.title + ' erkundet · ' + q.title)

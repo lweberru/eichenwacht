@@ -1,5 +1,5 @@
 import { slotKey } from './keyboard.js'
-import { remaining, techniques } from './combat.js'
+import { remaining, techniques, cooldownDial } from './combat.js'
 import { spells, names, recipes, skills } from './world.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { rank, weapons } from './progression.js'
@@ -228,6 +228,7 @@ export function refreshBar(bar, p, icon, now) {
     const timer =
       v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
     const wait = remaining(p, timer, now)
+    cooldownDial(b, p, timer, now)
     b.dataset.timer = wait ? Math.ceil(wait) + 's' : ''
     if (signature === b.dataset.signature) continue
     b.dataset.signature = signature

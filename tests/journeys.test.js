@@ -162,6 +162,7 @@ function produce(f, item) {
   f.g.gatherRoll = () => 0
   if (recipes[item]) {
     for (const [k, n] of Object.entries(recipes[item].cost)) f.p.bag[k] = (f.p.bag[k] || 0) + n
+    if (item === 'bread') f.p.fire = { x: f.p.x, z: f.p.z, until: f.g.now + 9000 }
     f.send({ op: 'craft', item })
   } else if (item === 'fish') {
     f.go({ x: pier.x + 6, z: pier.z })

@@ -178,6 +178,7 @@ export class Housing {
       if (!inside.items.stove || !pay(p, { fish: 1, wood: 1 }))
         return fail('Du brauchst Ofen, Fisch und Holz.')
       p.bag.bread = (p.bag.bread || 0) + 2
+      g.quests.collect(p, 'bread', 2)
       train(p, 'cooking')
       return g.note(p, 'Zwei Fischbrote gebacken.')
     }

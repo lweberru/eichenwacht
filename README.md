@@ -289,7 +289,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und 
 
 ## Teams und Heilung
 
-1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Bis zu fünf Figuren bleiben auch über Abmeldung und Neustart hinaus verbunden.
+1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack. Den Wurf auf Ausrüstung erhält die Figur mit dem letzten Treffer auch aus der Ferne. Lebende, aktive Teammitglieder mit Sichtkontakt zum Gegner innerhalb von 18 m bekommen je einen eigenen Wurf. Das gilt auch für Heiler. Das Team teilt das Gold. Restgold, Materialien und Schriftrollen bleiben bei der Figur mit dem letzten Treffer.
@@ -305,6 +305,13 @@ Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, in
 ![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
 
 ![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
+
+### Übungsduelle
+
+1. Trefft euch draußen zu Fuß und außerhalb eines Kampfes. Öffne **9 → Team → Übungsduell**. Wähle **Jeder gegen jeden** für zwei bis acht Personen oder **Zwei Seiten** für bis zu vier pro Seite.
+2. Lade sichtbare Figuren im Umkreis von 18 m ein. Bei zwei Seiten ordnest du jede Einladung Blau oder Rot zu. Auch Freunde aus Team und Gilde können mitkämpfen. Die Runde hat 90 Sekunden für die Anmeldung. Bei geänderter Besetzung müssen die Eingeladenen erneut zustimmen.
+3. Sobald alle angenommen haben, wählt die Leitung **Duell starten**. Nach drei Sekunden geht es im eigenen Kampfring los. Wähle dein Ziel und nutze die üblichen Angriffe. Wer zuletzt steht, gewinnt. Nach fünf Minuten endet das Duell spätestens.
+4. Über **Team → Aufgeben** kehrst du zurück. Auch nach einer Niederlage oder Trennung bleibt die ursprüngliche Figur erhalten. Nur die Kopien im Ring kämpfen. Von außen sind Angriffe und Heilung ausgeschlossen. Ein Duell kostet weder Gegenstände noch Karma und bringt keine dauerhafte Übung oder Beute.
 
 ## Gilden
 
@@ -480,7 +487,7 @@ Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und 
 
 **Aktive Zauber** erkennst du an der Figur. Mondschutz schimmert je nach Geistkunde 20 bis 38 Sekunden violett. Sternenwall bildet für zwölf Sekunden eine blaue Hülle. Bei Lebensstrom steigen grüne Funken auf. Über deinem Porträt siehst du die verbleibenden Sekunden auch in der Ich-Perspektive. Bei einer ausgewählten Figur steht die Restzeit von Lebensstrom neben dem Kreuz.
 
-Jeder Spruch hat eine eigene Abklingzeit. Über **B** siehst du die verbleibende Zeit. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
+Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis zeigt im Zauberbuch **B**, an der Spruchleiste, bei den Schnelltasten und am Angriffsrad, wann du den Spruch wieder wirken kannst. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
@@ -534,6 +541,19 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ![Bestiarium mit den 16 neuen Arten im Hochformat](docs/Bestiarium.jpg)
 
+### Fertigkeiten im Alltag
+
+**Skills** links neben **Sprung** zeigt bis zu fünf passende Aktionen gleichzeitig. Über **Weitere** blätterst du, über **Alle Fertigkeiten** oder **K** öffnest du die Übersicht. **Aktiv** zeigt Handlungen, die du selbst startest. **Begleitend** zeigt, was du dabei übst. Die [Prüfung aller 47 Fertigkeiten](docs/Fertigkeiten.md) erläutert den Nutzen und Aufwand.
+
+![Spur und verfügbare Aktionen im Gelände](docs/Fertigkeiten.jpg)
+
+- **Spuren suchen** legt eine sichtbare Pfotenspur zum gefundenen Ziel. Die Spur folgt ihm je nach Rang 45 bis 90 Sekunden. **Vermessen** kann dich eine Minute zu einer Truhe führen. Die gepunktete Linie auf der Karte zeigt ebenfalls die Richtung. Um Felsen und Gebäude musst du selbst herumgehen.
+- **Verbergen & schleichen** verbirgt dich in der Wildnis vor gewöhnlichen Monstern. Gehe ohne Sprint weiter. Alle zwei Meter übst du Schleichen. Sprinten bricht das Verbergen ab.
+- **Runen schreiben** geht mit einem Mondsplitter aus dem Bergbau und einem Sternkraut über **Skills → Rune schreiben**, **K → Inschriftenkunde** oder **C → Reiserune**. In einer Schutzzone kannst du über **M** mit der Rune zu einem anderen geschützten Ort reisen.
+- **Kochen** braucht ein brennendes Lagerfeuer in höchstens drei Metern Entfernung oder Zugang zu einem Hausofen. Am Markt kannst du für einen Dietrich ein **Übungsschloss** öffnen. Dafür erhältst du Übung, jedoch kein Gold.
+- **Stehlen** erscheint bei aktivem PvP in der Wildnis neben einer sichtbaren fremden Onlinefigur in höchstens 2,3 m Abstand. Wähle **Skills → Stehlen** und Gold, Holz oder Eisenerz. Mit **T** versuchst du Gold zu nehmen. Je nach Rang sind es höchstens 3 bis 8 Gold oder ein bis zwei Rohstoffe. Ein Erfolg bringt 10 Kopfgeld und löst Kampf aus. Danach musst du 30 Sekunden warten. Das Opfer ist zwei Minuten vor weiterem Diebstahl geschützt. Team, Gilde, Ausrüstung und alle anderen Gegenstände sind ausgeschlossen.
+- **Musizieren** geht sofort mit Gesang. Baue unter **C** eine **Hirtenflöte** aus zwei Holz und einem Glutharz oder eine **Reiselaute** aus vier Holz, zwei Glutharz und einem Eisenerz. Wähle den Klang unter **K**. Mit der Flöte reicht das Lied vier Meter weiter. Die Laute gibt fünf zusätzliche Ausdauer, verlängert Besänftigen um zwei und Missklang um drei Sekunden.
+
 ### Tiere zähmen und üben
 
 1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Tier zähmen**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
@@ -542,6 +562,10 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 4. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
 
 ![Ein Rotfuchs wartet auf die Entscheidung zwischen Aufnehmen und Freilassen](docs/Tierzaehmung.jpg)
+
+**Heim & Tiere** unter **H** zeigt für jedes deiner sechs möglichen Begleittiere Stufe, Erfahrung, nächsten Aufstieg und Schaden mit allen Boni. **Einstallen** behält das Tier und seine Erfahrung. **Rufen** macht es zum aktiven Gefährten. **Freilassen** entfernt es.
+
+Eine Forelle sättigt das aktive Tier eine Minute und bringt je nach Tierpflege 6 bis 16 dauerhafte Erfahrungspunkte bis zum Höchstwert von 1.000. Treffer des Tiers bringen je einen weiteren Punkt. Dabei trainierst du Tierkunde und, solange das Tier satt ist, auch Tierpflege. Auf Stufe 3, 5, 7, 9 und 11 steigt der Schaden jeweils dauerhaft um eins. Der Bonus aus Tierkunde kommt separat dazu.
 
 **Begleiter im Wasser** – Rotfuchs, Waldwolf, Kronenhirsch, Wiesenhase und Wildkeiler paddeln, sobald sie selbst ins Wasser kommen. Auf Eis und Brücken laufen sie weiter. Schnee-Eule und Lindwurm fliegen über das Wasser.
 
@@ -708,6 +732,12 @@ Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 U
 
 Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Fackel → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 
+**Aufträge auf der Karte.** Dein türkisfarbener Pfeil mit Leuchtring hebt sich auf der [Auftragskarte](docs/Auftragskarte.jpg) ab. Die Hauptgeschichte ist goldfarben, die mintfarbene Raute steht für Auftragsreihen, das violette Ausrufezeichen für Einzelaufträge. Ein rotes Kreuz mit Umkreis zeigt Jagdgebiete, ein grüner Haken die Rückgabe. Markierungen können auch über unerkundetem Gelände liegen.
+
+Bei wiederholbaren Einzelaufträgen kannst du zusätzlich zur Lieferung eine Jagd erhalten. Erlege ein bis drei Monster der genannten Art im markierten Gebiet von 45 m Radius. Bleibt im Team höchstens 18 m voneinander entfernt und in Sicht. Kehre zur Abgabe zur auftraggebenden Person zurück. Die Aufgaben sind wiederholbar und haben keinen mitternächtlichen Wechsel.
+
+**Kartografie.** Lange unbesuchte Gebiete werden mit der Zeit dunkler. Das beginnt auf Rang 0 nach 14 echten Tagen, auf Rang 100 nach 56 Tagen. Die Schattierung steigt allmählich bis maximal 65 %. Bei einem erneuten Besuch wird der Bereich wieder hell. Erkundete Flächen bleiben gespeichert.
+
 Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten, Z nach Süden.
 
 - Von Lichtfurt aus liegt die **Westmühle** bei −19 / 19. Nordwestlich der Stadt liegt der Seerosenteich. Wirf am Ufer mit der großen Aktionstaste aus und hole beim Biss mit derselben Taste ein.
@@ -733,7 +763,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 - **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
 - **Tod**. Das Fenster zeigt dir vor der Wahl, wo du wieder erwachst. An der Oberfläche ist das der nächstgelegene Schutzpunkt in einem Ort, Stadtviertel oder Hafen, gemessen in Luftlinie vom Todesort. Im Dungeon erwachst du im geschützten Vorraum derselben Ebene. Beide Möglichkeiten führen zum gleichen Ziel. Entweder bleiben Gepäck, Ausrüstung und Gold für zehn Minuten frei zugänglich am Todesort oder du behältst sie und verlierst je 5 % deiner drei höchsten positiven Fertigkeiten, auf ganze Ränge aufgerundet. Durch einen niedrigeren Rang kann Ausrüstung vorübergehend unbrauchbar werden. Karte, Grundwerte, gelernte Sprüche, Hauslager, Tiere und Angebote bleiben erhalten.
 - **Wohnsitz und Handel**. [Für den Hausbau](#ein-haus-bauen) brauchst du hohe Handwerksränge und zahlreiche Bausätze. Halte Abstand zu Spawnpunkten. Am Haus kannst du Gegenstände einlagern, Waren anbieten, Vorplatz und Dach ändern und Tiere züchten. Angebote bleiben auch bei Abwesenheit aktiv.
-- **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das erste Tier in **H** hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
+- **Begleiter**. Zähme einen Fuchs mit Fisch. Schwäche einen Wolf oder Lindwurm vor dem Zähmen. Ein Lindwurm benötigt ein Feuerherz. Das unter **H** gerufene Tier hilft im Kampf. Am Runenstein bringt ein Feuerherz alternativ Gold und ein Kettenhemd.
 - **Ton**. Musik startet nach der ersten Eingabe. Unter **O** regelst du Musik, Umgebung und Effekte getrennt. Die Kreaturenlaute werden im Umkreis von 18 m mit der Entfernung leiser. Das Spiel erzeugt Musik und Klänge lokal über Web Audio.
 
 ## Ein Haus bauen
@@ -874,7 +904,7 @@ Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Te
 
 Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
 
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Gilden mit Anfragen und Aushängen, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten, Siegel, Gruppen, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Gilden mit Anfragen und Aushängen, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten mit Besuchszeiten, Siegel, Tierstufen, Teamplätze mit kurzer Rückkehrfrist, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
 
 ### Entwicklung
 

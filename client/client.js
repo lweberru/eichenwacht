@@ -291,7 +291,11 @@ function connect() {
             : 'WASD · Laufen   Pfeiltasten · Kamera   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
-      if ((m.me.death && !state?.me.death) || (m.me.jail && !state?.me.jail)) {
+      if (
+        state?.duel?.id !== m.duel?.id ||
+        (m.me.death && !state?.me.death) ||
+        (m.me.jail && !state?.me.jail)
+      ) {
         release()
         ui.open('')
         focus = null
@@ -393,6 +397,7 @@ function effect(m) {
   }
   const actor = view.actors.get(m.id)
   if (!actor) return
+  if (m.motion?.instrument) return audio.effect(m.fx, dist(player, m), m.motion)
   if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
   const began = performance.now() / 1000
   if (m.motion) actor.motion = { ...m.motion, began }
@@ -963,6 +968,7 @@ function overlays(arr, now) {
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
         o.name +
+          (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +
           (o.climbing ? ' · Klettern' : '') +
           (o.lifeflowUntil > state.now
             ? ' · ✚ ' + Math.ceil((o.lifeflowUntil - state.now) / 1000) + ' s'
@@ -970,7 +976,15 @@ function overlays(arr, now) {
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + o.honor : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : ''),
-        o.karma < 0 ? 'outlaw' : friendly(state, o.id) ? 'deliver' : 'other',
+        state.duel
+          ? o.hostile
+            ? 'outlaw'
+            : 'deliver'
+          : o.karma < 0
+            ? 'outlaw'
+            : friendly(state, o.id)
+              ? 'deliver'
+              : 'other',
       )
     else if (o.type === 'guard')
       tag(

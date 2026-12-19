@@ -57,6 +57,7 @@ export class Fields {
       if (
         !s ||
         s.away ||
+        s.match ||
         s.p !== p ||
         p.room ||
         p.death ||
@@ -84,6 +85,7 @@ export class Fields {
     const foes = g.mobs.filter(
       (m) => inside(m) && (species[m.type]?.dmg || angry(m, p, g.now)) && g.hunts.canHit(p, m),
     )
+    if (g.arena) return g.players.filter((q) => g.canPvP(p, q) && inside(q))
     // Ground targeting must never opt bystanders into PvP.
     const q = duel && g.online.get(duel)?.p
     if (q && g.canPvP(p, q) && inside(q)) foes.push(q)
@@ -128,6 +130,6 @@ export class Fields {
       g.hit(p, m, damage, true)
     }
     for (const s of g.online.values())
-      if (dist(o, s.p) < 36 && sight(o, s.p)) s.send({ pulse: o.key, x: o.x, z: o.z, hits })
+      if (!s.match && dist(o, s.p) < 36 && sight(o, s.p)) s.send({ pulse: o.key, x: o.x, z: o.z, hits })
   }
 }

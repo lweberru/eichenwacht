@@ -41,6 +41,7 @@ import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
 import {
   groups,
+  skillMode,
   weapons,
   attributes,
   agilitySkills,
@@ -205,12 +206,20 @@ out.push(
 for (const [group, entries] of Object.entries(groups))
   table(
     group,
-    ['Fertigkeit', 'Grundwert', 'Übung und Wirkung', 'Schaltfläche unter K'],
+    ['Fertigkeit', 'Training', 'Grundwert', 'Übung und Wirkung', 'Schaltfläche unter K'],
     Object.entries(entries).map(([id, [name, stat, desc, action]]) => [
       name,
+      skillMode(id),
       attributes[stat] + (agilitySkills.includes(id) ? ' + Tempo' : ''),
       desc,
-      action || 'Automatisch',
+      action ||
+        (id === 'inscription'
+          ? 'Rune schreiben'
+          : id === 'cooking'
+            ? 'Brot backen'
+            : skillMode(id) === 'Aktiv'
+              ? 'Am Ziel oder im Handwerk'
+              : 'Begleitend'),
     ]),
   )
 out.push(

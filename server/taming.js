@@ -60,7 +60,9 @@ export function respond(g, s, msg) {
     p.steeds.push(m.type)
     p.favorite ??= m.type
   } else {
+    ;(p.petProgress ??= []).unshift({ type: m.type, xp: 0 })
     p.pets.unshift(m.type)
+    delete p.stabled
     s.pet = null
   }
   release(s)

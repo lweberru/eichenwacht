@@ -3,6 +3,8 @@ import { gear, qualities } from './equipment.js'
 // Names follow the painted rows, from left to right. Higher tiers share a
 // silhouette, with a matching rarity edge and numeral in the lower left.
 const artwork = new Map()
+for (const k of ['lute', 'flute'])
+  artwork.set(k, 'background-image:url(art/' + k + '.svg);background-size:cover')
 function register(file, width, keys) {
   keys
     .trim()

@@ -28,6 +28,12 @@ export const recoverySeconds = {
 }
 // Only self-casting the instant heal after a player hit extends its cooldown.
 export const duelHealSeconds = 9
+export function cooldownDial(button, p, key, now) {
+  const left = remaining(p, key, now)
+  const duration = (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10
+  button.classList.toggle('on-cooldown', left > 0)
+  if (left > 0) button.style?.setProperty('--ready', Math.max(0, 1 - left / duration) + 'turn')
+}
 const move = (name, effect, factor, sp, seconds, ms, range = 0, area) => ({
   name,
   effect,

@@ -66,7 +66,7 @@ export class Hunts {
     const allowed =
       p.team &&
       dist(m, p) <= 18 &&
-      this.g.online.has(p.id) &&
+      this.g.connected(p.id) &&
       this.g.players.some(
         (q) =>
           q !== p &&

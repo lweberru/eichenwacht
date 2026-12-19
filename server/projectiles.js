@@ -37,6 +37,7 @@ export class Projectiles {
             if (
               !session ||
               session.away ||
+              session.match ||
               g.online.get(source.id) !== session ||
               g.db.testProfiles?.[source.id] !== profile ||
               source.room ||
@@ -56,7 +57,7 @@ export class Projectiles {
             )
               return
             if (m.name) {
-              if (!victim || victim !== g.online.get(m.id) || m.jail || safe(m)) return
+              if (!victim || victim.match || victim !== g.online.get(m.id) || m.jail || safe(m)) return
               if (source.name && !g.canPvP(source, m)) return
             } else if (m.type === 'guard') {
               if (!g.watch.target(source, m)) return

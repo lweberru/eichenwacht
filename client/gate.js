@@ -36,7 +36,7 @@ export function gate(transmit, leave, audio) {
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
  <div class="sound-strip">${button('Spielton starten', 'playSound')}<span role="status" id="gate-sound"></span></div>
- <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; ${online} online</div><div class="legal"><a href="https://github.com/lweberru/eisenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
+ <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; <span data-online>${online}</span> online</div><div class="legal"><a href="https://github.com/lweberru/eisenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
     soundButton()
     root.scrollTop = 0
   }
@@ -232,6 +232,12 @@ export function gate(transmit, leave, audio) {
     },
     handle(m) {
       updates.observe(m)
+      if (Number.isInteger(m.population)) {
+        online = m.population
+        const n = root.querySelector('[data-online]')
+        if (n) n.textContent = online
+        return true
+      }
       if (m.challenge) {
         if (updates.changed(m.build)) return true
         key = Uint8Array.from(atob(m.challenge), (c) => c.charCodeAt(0))

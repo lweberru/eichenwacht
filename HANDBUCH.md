@@ -108,75 +108,75 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 ## Waffen & Abwehr
 
-| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- |
-| Axtkampf | Stärke | Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen. | Automatisch |
-| Armbrustschießen | Geschick | Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen. | Automatisch |
-| Schwertkampf | Stärke | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Automatisch |
-| Bogenschießen | Geschick | Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen. | Automatisch |
-| Fechten | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Automatisch |
-| Keulenkampf | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
-| Ringen | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Automatisch |
-| Taktik | Intelligenz | Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe. | Automatisch |
-| Anatomie | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Automatisch |
-| Parieren | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Automatisch |
-| Rüstungskunde | Stärke | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Automatisch |
-| Konzentration | Geschick + Tempo | Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung und mehr Tempo. | Automatisch |
+| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- |
+| Axtkampf | Begleitend | Stärke | Mit der Axt treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
+| Armbrustschießen | Begleitend | Geschick | Mit der Armbrust treffen. Stärkere Schüsse und schnelleres Nachladen. | Begleitend |
+| Schwertkampf | Begleitend | Stärke | Mit der Klinge treffen. Stärkere Hiebe und kürzere Pausen. | Begleitend |
+| Bogenschießen | Begleitend | Geschick | Mit dem Bogen treffen. Stärkere Schüsse und kürzere Pausen. | Begleitend |
+| Fechten | Begleitend | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Begleitend |
+| Keulenkampf | Begleitend | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
+| Ringen | Begleitend | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
+| Taktik | Begleitend | Intelligenz | Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe. | Begleitend |
+| Anatomie | Begleitend | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Begleitend |
+| Parieren | Begleitend | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Begleitend |
+| Rüstungskunde | Begleitend | Stärke | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Begleitend |
+| Konzentration | Begleitend | Geschick + Tempo | Beim Sprinten Ausdauer verbrauchen. Alle 24 m eine Übung. Schnellere Erholung und Training für Tempo. | Begleitend |
 
 ## Magie & Heilung
 
-| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- |
-| Magie | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Automatisch |
-| Heilkunde | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Automatisch |
-| Magieresistenz | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Automatisch |
-| Magiekunde | Intelligenz | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Automatisch |
-| Meditation | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
-| Geistkunde | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Automatisch |
-| Inschriftenkunde | Intelligenz | Runen schreiben und Zauberstäbe bauen. Mehr Runen und stärkere Stabangriffe. Bessere Stäbe ab 10, 30 und 60. | Automatisch |
+| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- |
+| Magie | Begleitend | Intelligenz | Mit dem Zauberstab treffen oder zaubern. +1 direkter Zauberschaden je 5 Ränge. Neue Sprüche ab 4 bis 65 bei Alrik. | Begleitend |
+| Heilkunde | Begleitend | Intelligenz | Wunden heilen oder verbinden. Mehr Heilung. | Begleitend |
+| Magieresistenz | Begleitend | Stärke | Magische Treffer erleiden. −1 Schaden je 10 Ränge. | Begleitend |
+| Magiekunde | Begleitend | Intelligenz | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Begleitend |
+| Meditation | Aktiv | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
+| Geistkunde | Begleitend | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Begleitend |
+| Inschriftenkunde | Aktiv | Intelligenz | Unter C aus 1 Mondsplitter und 1 Sternkraut Reiserunen schreiben. Zwischen Schutzzonen mit M reisen. Mehr Runen und stärkere Stäbe. Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
 
 ## Wildnis & Tiere
 
-| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- |
-| Feuermachen | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
-| Reiten | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Automatisch |
-| Klettern | Stärke | Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg. | Automatisch |
-| Schwimmen | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Automatisch |
-| Holzfällen | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
-| Bergbau | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Automatisch |
-| Angeln | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Automatisch |
-| Kräuterkunde | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Automatisch |
-| Tierzähmung | Geschick | Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Automatisch |
-| Tierkunde | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Automatisch |
-| Tierpflege | Intelligenz | Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus. | Tier füttern |
-| Fährtenlesen | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
-| Kartografie | Intelligenz | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Deckt mehr auf und findet weiter entfernte Truhen. | Vermessen |
+| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- |
+| Feuermachen | Aktiv | Geschick | Entzünde im Freien mit 2 Holz ein Lagerfeuer. Übung hilft bei Wind, Regen und Sturm. | Zum Lager |
+| Reiten | Begleitend | Tempo | Alle 60 m im Sattel üben. Mehr Reittempo, weniger Ausdauer beim Galopp und Zugang zu anspruchsvollen Pferden. | Begleitend |
+| Klettern | Begleitend | Stärke | Auf steilen Hängen alle 3 Höhenmeter üben. Mehr Tempo und weniger Ausdauerverbrauch beim Aufstieg. | Begleitend |
+| Schwimmen | Begleitend | Geschick + Tempo | Je 4 m im Wasser trainieren. Mehr Tempo und weniger Ausdauerverbrauch. Treibe im Wasser, um dich zu erholen. | Begleitend |
+| Holzfällen | Aktiv | Stärke | Bäume fällen. 5 bis 2 Hiebe, +1 Holz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
+| Bergbau | Aktiv | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
+| Angeln | Aktiv | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
+| Kräuterkunde | Aktiv | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Am Ziel oder im Handwerk |
+| Tierzähmung | Aktiv | Geschick | Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Am Ziel oder im Handwerk |
+| Tierkunde | Begleitend | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
+| Tierpflege | Aktiv | Intelligenz | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. | Tier füttern |
+| Fährtenlesen | Aktiv | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
+| Kartografie | Aktiv | Intelligenz | Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Truhen bis 50–150 m. Aufgedeckte Orte verblassen erst nach 14–56 Tagen. | Vermessen |
 
 ## Handwerk & Handel
 
-| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- |
-| Schreinerei | Stärke | Bausätze herstellen und Häuser bauen. Ab Rang 10 mehr Bausätze. | Automatisch |
-| Schmiedekunst | Stärke | Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60. | Automatisch |
-| Alchemie | Intelligenz | Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke. | Automatisch |
-| Kochen | Intelligenz | Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen. | Automatisch |
-| Schneiderei | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. | Automatisch |
-| Bogenbau | Geschick | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Automatisch |
-| Feinmechanik | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. | Automatisch |
-| Handel | Intelligenz | Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich. | Automatisch |
+| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- |
+| Schreinerei | Aktiv | Stärke | Bausätze, Flöten und Lauten herstellen. Ab Rang 10 mehr Bausätze. Häuser ab hohem Rang. | Am Ziel oder im Handwerk |
+| Schmiedekunst | Aktiv | Stärke | Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60. | Am Ziel oder im Handwerk |
+| Alchemie | Aktiv | Intelligenz | Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke. | Am Ziel oder im Handwerk |
+| Kochen | Aktiv | Intelligenz | Am Lagerfeuer oder Hausofen Brot backen. Höhere Ausbeute und bessere Heilung beim Essen. | Brot backen |
+| Schneiderei | Aktiv | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. Fertige Umhänge, Beinlinge und Schuhe. | Am Ziel oder im Handwerk |
+| Bogenbau | Aktiv | Geschick | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Am Ziel oder im Handwerk |
+| Feinmechanik | Aktiv | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. Stelle Ringe und Ketten her. | Am Ziel oder im Handwerk |
+| Handel | Aktiv | Intelligenz | Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich. | Am Ziel oder im Handwerk |
 
 ## List & Musik
 
-| Fertigkeit | Grundwert | Übung und Wirkung | Schaltfläche unter K |
-| --- | --- | --- | --- |
-| Diebeskunst | Geschick | Anderen Spielern in der Wildnis Gold stehlen. Höherer Ertrag. | Automatisch |
-| Schlösser öffnen | Geschick | Verschlossene Truhen mit Dietrich öffnen. Mehr Gold. | Automatisch |
-| Verbergen | Geschick | In der Wildnis verstecken. Tiere verlieren deine Spur länger. | Verstecken |
-| Schleichen | Geschick + Tempo | Verborgen gehen. Weitere Strecken ohne Entdeckung. | Automatisch |
-| Musizieren | Geschick | Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her. | Musik spielen |
-| Besänftigen | Intelligenz | Tiere mit Musik beruhigen. Wirkung hält länger. | Besänftigen |
-| Dissonanz | Intelligenz | Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden. | Missklang |
+| Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
+| --- | --- | --- | --- | --- |
+| Diebeskunst | Aktiv | Geschick | In der Wildnis bei fremden Spielern bis 2,3 m über die Fähigkeiten neben Sprung. 3–8 Gold oder 1–2 Holz bzw. Erz. +10 Kopfgeld. | Am Ziel oder im Handwerk |
+| Schlösser öffnen | Aktiv | Geschick | Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute. | Am Ziel oder im Handwerk |
+| Verbergen | Aktiv | Geschick | In der Wildnis verstecken. Gewöhnliche Monster verlieren deine Spur 10 bis 35 Sekunden. Andere Spieler sehen dich. | Verstecken |
+| Schleichen | Begleitend | Geschick + Tempo | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
+| Musizieren | Aktiv | Geschick | Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf. | Musik spielen |
+| Besänftigen | Aktiv | Intelligenz | Gewöhnliche Gegner bis 9 m beruhigen. 4–14 Sekunden Ruhe bis zum nächsten Treffer. | Besänftigen |
+| Dissonanz | Aktiv | Intelligenz | Missklang nahe gewöhnlicher Gegner. Für 11 Sekunden +4 bis +20 Schaden je Treffer. | Missklang |
 
 Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.
 
@@ -527,6 +527,8 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Kettenhemd | Schmiedekunst | 0 | 6 × Eisenerz |
 | 1 | Bausatz | Schreinerei | 0 | 8 × Holz, 2 × Eisenerz |
 | 1 | Brot | Kochen | 0 | 1 × Forelle, 1 × Sternkraut |
+| 1 | Hirtenflöte | Schreinerei | 0 | 2 × Holz, 1 × Glutharz |
+| 1 | Reiselaute | Schreinerei | 0 | 4 × Holz, 2 × Glutharz, 1 × Eisenerz |
 | 2 | Fackel | Feinmechanik | 0 | 1 × Holz, 1 × Glutharz |
 | 1 | Streitaxt | Schmiedekunst | 0 | 5 × Eisenerz, 3 × Holz |
 | 1 | Armbrust | Bogenbau | 0 | 3 × Eisenerz, 4 × Holz, 1 × Glutharz |

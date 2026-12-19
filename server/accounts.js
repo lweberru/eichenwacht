@@ -46,7 +46,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
         admin: a.admin,
         blocked: a.blocked,
         names: a.chars.map((k) => db.players[k].name),
-        online: a.chars.filter((k) => game.online.has(db.players[k].id)).map((k) => db.players[k].name),
+        online: a.chars.filter((k) => game.connected(db.players[k].id)).map((k) => db.players[k].name),
       })),
     }
   }
@@ -69,7 +69,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
       send({
         build: release.build,
         challenge: Buffer.from(keys.publicKey).toString('base64'),
-        total: game.online.size,
+        total: game.onlineCount,
         registration: game.rules.registration,
       })
     }
@@ -84,7 +84,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
         admin: !!a.admin,
         bootstrap: !list().some((u) => u.admin),
         limit: LIMIT,
-        online: game.online.size,
+        online: game.onlineCount,
         chars: a.chars
           .map((k) => db.players[k])
           .map((p) => ({
@@ -105,10 +105,10 @@ export function accounts({ game, file, save, voices, release, handoff }) {
           .map((k) => ({ name: db.players[k].name, id: db.players[k].id })),
       })
     }
-    function leave(rest = false) {
+    function leave(rest = false, disconnected = false) {
       if (session) {
         session.voice?.close()
-        game.leave(session, rest)
+        game.leave(session, rest, disconnected)
         session = null
         save()
         refresh()
@@ -128,7 +128,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
     issue()
     sock.once('close', () => {
       connections.delete(c)
-      leave()
+      leave(false, true)
     })
     function select(id, proof) {
       const a = c.acc
@@ -344,6 +344,8 @@ export function accounts({ game, file, save, voices, release, handoff }) {
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (session?.match && ['sleep', 'gm', 'read'].includes(m.op))
+          return fail('Beende zuerst das Duell.')
         if (m.op === 'sleep' && session) {
           if (sleep(game, session)) {
             leave(true)

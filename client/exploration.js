@@ -38,6 +38,17 @@ export const indexAt = (chart, x, z) => {
 }
 export const seen = (bits, index) => index >= 0 && !!(bits[index >> 3] & (1 << (index & 7)))
 
+// Age blocks independently of the permanent discovery bitmap.
+export const dayMs = 86400000
+export const blockSize = 10
+export const blocksAcross = (chart) => Math.ceil(chart.size / blockSize)
+export const blockIndex = (chart, x, z) =>
+  Math.floor(x / blockSize) + Math.floor(z / blockSize) * blocksAcross(chart)
+export function mistOpacity(days, rank) {
+  const fresh = 14 + Math.floor(0.42 * rank)
+  return Math.min(0.65, Math.max(0, (days - fresh) / (fresh * 2)) * 0.65)
+}
+
 export function expandMap(data) {
   if (data.length !== 4050) return data
   const chart = chartFor({ x: 0, z: 0 })

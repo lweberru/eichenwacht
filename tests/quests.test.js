@@ -123,6 +123,7 @@ test('Only fresh, server-confirmed work and a real visit count, then the origina
   order('turnIn', q)
   assert.equal(p.bag.gold, 10)
   p.bag.fish = 1
+  p.fire = { x: p.x, z: p.z, until: g.now + 9000 }
   send({ op: 'craft', item: 'bread' })
   assert.equal(q.done, 1)
   assert.equal(q.visited, false)
@@ -191,6 +192,7 @@ test('All seven products are obtainable by actual harvesting or crafting', async
       }
     } else {
       Object.assign(p.bag, recipes[item].cost)
+      if (item === 'bread') p.fire = { x: p.x, z: p.z, until: g.now + 9000 }
       send({ op: 'craft', item })
     }
     assert.ok(readyForReward(q, p.bag), item)

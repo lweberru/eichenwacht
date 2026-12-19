@@ -1,0 +1,201 @@
+import { dist, safe, town, localObjects, names, markets } from './world.js'
+import { species, sight } from './depths.js'
+import { maxima } from './progression.js'
+import { actionsForPlayer } from './cooperation.js'
+import { restProblem, atFire } from './survival.js'
+import { fishing } from './land.js'
+
+export function opportunities(s) {
+  const p = s.me,
+    now = s.now,
+    items = []
+  const add = (name, image, op, item, id) => items.push({ name, image, op, item, id })
+  if (p.trip || p.death || p.jail) return items
+  if (s.canCook && p.bag.fish && p.bag.herb) add('Brot backen', 'bread', 'craft', 'bread')
+  if (!p.room && !s.duel) {
+    const around = s.entities
+      .filter((o) => !o.pet && o.id !== p.id && sight(p, o))
+      .sort((a, b) => dist(p, a) - dist(p, b))
+    const victim = around.find((o) => o.type === 'player' && actionsForPlayer(s, o).canSteal)
+    if (victim && !(p.stealAt > now)) add('Stehlen · ' + victim.name, 'gold', 'theft', null, victim.id)
+    const reach = (o) => dist(p, o) <= 2.3 + (o.r || 0)
+    if (!p.mount) {
+      if (p.bag.lockpick && !(p.lockLesson > now) && markets.some((o) => dist(o, p) <= 3.8 + (o.r || 0)))
+        add('Übungsschloss · 1 Dietrich', 'lockpick', 'skill', 'locks')
+      const nodes = localObjects(p, 5).filter((o) => reach(o) && !s.spent?.includes(o.id))
+      for (const [type, title, art] of [
+        ['tree', 'Holz fällen', 'wood'],
+        ['rock', 'Erz abbauen', 'ore'],
+        ['herb', 'Kraut prüfen', 'herb'],
+        ['cache', 'Schloss öffnen', 'lockpick'],
+      ]) {
+        const o = nodes.find((o) => o.type === type)
+        if (o && (type !== 'cache' || p.bag.lockpick)) add(title, art, 'act', 0, o.id)
+      }
+      if (fishing(p)) add(s.work?.kind === 'fish' ? 'Einholen' : 'Angeln', 'fish', 'act', 6)
+    }
+    const pet = around.find((o) => species[o.type]?.tame && !o.elite && !o.eventId && dist(p, o) < 3.1)
+    if (pet) add('Zähmen · ' + species[pet.type].name, 'tame', 'act', 7, pet.id)
+    if (
+      !(p.songUntil > now) &&
+      p.sp >= 12 &&
+      around.some(
+        (o) =>
+          species[o.type]?.dmg &&
+          !o.elite &&
+          dist(p, o) < (p.instrument === 'flute' && p.bag.flute ? 13 : 9),
+      )
+    ) {
+      add('Besänftigen', 'spring', 'skill', 'peace')
+      add('Missklang', 'chain', 'skill', 'discord')
+    }
+    if (!safe(p) && now - (p.lastHit || 0) >= 6000 && !(p.hidden > now))
+      add('Verbergen & schleichen', 'invisible', 'skill', 'hide')
+    if (s.canTrack) add('Spuren suchen', 'tame', 'skill', 'track')
+    add('Vermessen', 'rune', 'skill', 'map')
+    if (!town(p) && !restProblem(p, now) && !atFire(p, now) && p.bag.wood >= 2)
+      add('Feuer machen', 'torch', 'camp')
+    if (p.pets.length) {
+      if (p.stabled) add('Begleiter rufen', 'tame', 'pet', 0)
+      else if (p.bag.fish && !(p.petProgress?.[0]?.until > now))
+        add('Begleiter füttern', 'fish', 'skill', 'vet')
+    }
+  }
+  if (!p.room && p.mp < maxima(p).mp) add('Meditieren', 'mana', 'skill', 'meditation')
+  if (!p.room && !(p.songUntil > now))
+    add('Musizieren', p.bag[p.instrument] ? p.instrument : 'chorus', 'skill', 'music')
+  if (!s.duel && p.bag.shard && p.bag.herb) add('Rune schreiben', 'rune', 'craft', 'rune')
+  if (!p.room && p.hp < maxima(p).hp && p.bag.bandage) add('Verbinden', 'bandage', 'bandage')
+  return items
+}
+
+export function skillMenu(send, act, open, art, icon) {
+  const root = document.querySelector('#local-skills'),
+    toggle = root.firstElementChild,
+    list = root.lastElementChild
+  const pad = document.querySelector('#strikepad'),
+    hud = root.parentElement
+  toggle.innerHTML = icon('skills') + '<span>Skills</span>'
+  let state,
+    page = 0,
+    who,
+    signature = '',
+    shown = [],
+    layout = ''
+  const close = () => {
+    list.hidden = true
+    toggle.setAttribute('aria-expanded', 'false')
+    page = 0
+    who = null
+  }
+  function place() {
+    const rect = pad.getBoundingClientRect(),
+      base = hud.getBoundingClientRect(),
+      scale = base.width / hud.offsetWidth
+    if (!rect.width || !scale) return
+    const ratio = rect.width / 228 / scale
+    const right =
+      innerWidth <= 620 && innerWidth < innerHeight && document.body.classList.contains('touch')
+        ? base.width / 2 / scale - 26 + (innerWidth <= 430 ? 9 : 0)
+        : (base.right - rect.left) / scale + 6
+    const bar = document.querySelector('#bar').getBoundingClientRect()
+    const bottom = Math.max(
+      (base.bottom - rect.bottom) / scale + 7 * ratio,
+      bar.right > rect.left - 78 * scale ? (base.bottom - bar.top) / scale + 8 : 0,
+    )
+    root.style.right = right + 'px'
+    root.style.bottom = bottom + 'px'
+    list.style.maxHeight = Math.max(160, (rect.bottom - base.top) / scale - 86) + 'px'
+  }
+  function paint() {
+    const choices = opportunities(state)
+    if (who && !choices.some((i) => i.id === who && i.op === 'theft')) who = null
+    const rows = who
+      ? ['gold', 'wood', 'ore'].map((key) => ({
+          name: names[key],
+          image: key,
+          op: 'steal',
+          item: key,
+          id: who,
+        }))
+      : choices
+    if (page * 5 >= rows.length) page = 0
+    const key = JSON.stringify([rows, page])
+    if (signature === key) return
+    signature = key
+    shown = rows.slice(page * 5, page * 5 + 5)
+    list.innerHTML =
+      (who ? '<strong>Beute wählen · +10 Kopfgeld</strong>' : '') +
+      shown
+        .map(
+          (v, i) =>
+            '<button data-local="' + i + '">' + art(v.image) + '<span>' + v.name + '</span></button>',
+        )
+        .join('') +
+      (rows.length > 5
+        ? '<button data-more>Weitere · ' +
+          (page + 1) +
+          ' / ' +
+          Math.ceil(rows.length / 5) +
+          ' ›</button>'
+        : '') +
+      '<button data-all>' +
+      (who ? 'Zurück' : 'Alle Fertigkeiten') +
+      '</button>'
+  }
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b || !state) return
+    e.stopPropagation()
+    if (b === toggle) {
+      if (!list.hidden) return close()
+      paint()
+      list.hidden = false
+      toggle.setAttribute('aria-expanded', 'true')
+      return
+    }
+    if (b.hasAttribute('data-more')) {
+      page++
+      return paint()
+    }
+    if (b.hasAttribute('data-all')) {
+      if (who) {
+        who = null
+        return paint()
+      }
+      close()
+      return open('skills')
+    }
+    const action = shown[+b.dataset.local]
+    if (!action) return
+    const { op, item, id } = action
+    if (op === 'theft') {
+      who = id
+      page = 0
+      return paint()
+    }
+    close()
+    if (op === 'act') return act(item, id)
+    if (op === 'pet') return send({ op, index: item })
+    if (op === 'skill') return send({ op, skill: item })
+    send({ op, item, id })
+  })
+  document.addEventListener('pointerdown', (e) => {
+    if (!root.contains(e.target) && !e.target.closest('#stick')) close()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close()
+  })
+  return (next) => {
+    if (state?.me.id !== next.me.id || state?.duel?.id !== next.duel?.id) close()
+    state = next
+    const p = state.me
+    root.hidden = !!(p.jail || p.death || p.trip)
+    const nextLayout = [innerWidth, innerHeight, p.room?.id, document.body.className].join('/')
+    if (layout !== nextLayout) {
+      layout = nextLayout
+      place()
+    }
+    if (!list.hidden) paint()
+  }
+}

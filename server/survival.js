@@ -61,7 +61,7 @@ export function ranking(game) {
       return {
         name: p.name,
         karma: shownKarma(p, game.now),
-        online: game.online.has(p.id),
+        online: game.connected(p.id),
         ability,
         gear,
         magic,

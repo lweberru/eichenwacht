@@ -24,7 +24,7 @@ export const groups = {
     focus: [
       'Konzentration',
       'dex',
-      'Beim Sprinten Ausdauer verbrauchen. Schnellere Erholung und mehr Tempo.',
+      'Beim Sprinten Ausdauer verbrauchen. Alle 24 m eine Übung. Schnellere Erholung und Training für Tempo.',
     ],
   },
   'Magie & Heilung': {
@@ -54,7 +54,7 @@ export const groups = {
     inscription: [
       'Inschriftenkunde',
       'int',
-      'Runen schreiben und Zauberstäbe bauen. Mehr Runen und stärkere Stabangriffe. Bessere Stäbe ab 10, 30 und 60.',
+      'Unter C aus 1 Mondsplitter und 1 Sternkraut Reiserunen schreiben. Zwischen Schutzzonen mit M reisen. Mehr Runen und stärkere Stäbe. Bessere Stäbe ab 10, 30 und 60.',
     ],
   },
   'Wildnis & Tiere': {
@@ -108,7 +108,7 @@ export const groups = {
     vet: [
       'Tierpflege',
       'int',
-      'Aktives Tier mit Fisch stärken. Verlängert den Schadensbonus.',
+      'Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung.',
       'Tier füttern',
     ],
     track: [
@@ -120,26 +120,42 @@ export const groups = {
     map: [
       'Kartografie',
       'int',
-      'Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Deckt mehr auf und findet weiter entfernte Truhen.',
+      'Gebiete von 40 m vermessen. Nach 32 anderen Gebieten erneut möglich. Truhen bis 50–150 m. Aufgedeckte Orte verblassen erst nach 14–56 Tagen.',
       'Vermessen',
     ],
   },
   'Handwerk & Handel': {
-    craft: ['Schreinerei', 'str', 'Bausätze herstellen und Häuser bauen. Ab Rang 10 mehr Bausätze.'],
+    craft: [
+      'Schreinerei',
+      'str',
+      'Bausätze, Flöten und Lauten herstellen. Ab Rang 10 mehr Bausätze. Häuser ab hohem Rang.',
+    ],
     smith: [
       'Schmiedekunst',
       'str',
       'Klingen, Rüstungen und Waffen schmieden. Mehr Schaden mit Metallwaffen. Bessere Stücke ab 10, 30 und 60.',
     ],
     alchemy: ['Alchemie', 'int', 'Tränke brauen. Mehr Ausbeute, stärkere oder länger wirksame Tränke.'],
-    cooking: ['Kochen', 'int', 'Proviant zubereiten. Höhere Ausbeute und bessere Heilung beim Essen.'],
-    tailoring: ['Schneiderei', 'dex', 'Verbände nähen. Ab Rang 10 zusätzliche Verbände.'],
+    cooking: [
+      'Kochen',
+      'int',
+      'Am Lagerfeuer oder Hausofen Brot backen. Höhere Ausbeute und bessere Heilung beim Essen.',
+    ],
+    tailoring: [
+      'Schneiderei',
+      'dex',
+      'Verbände nähen. Ab Rang 10 zusätzliche Verbände. Fertige Umhänge, Beinlinge und Schuhe.',
+    ],
     fletcher: [
       'Bogenbau',
       'dex',
       'Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60.',
     ],
-    tinker: ['Feinmechanik', 'dex', 'Dietriche bauen. Ab Rang 10 zusätzliche Dietriche.'],
+    tinker: [
+      'Feinmechanik',
+      'dex',
+      'Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. Stelle Ringe und Ketten her.',
+    ],
     trade: [
       'Handel',
       'int',
@@ -147,30 +163,70 @@ export const groups = {
     ],
   },
   'List & Musik': {
-    steal: ['Diebeskunst', 'dex', 'Anderen Spielern in der Wildnis Gold stehlen. Höherer Ertrag.'],
-    locks: ['Schlösser öffnen', 'dex', 'Verschlossene Truhen mit Dietrich öffnen. Mehr Gold.'],
+    steal: [
+      'Diebeskunst',
+      'dex',
+      'In der Wildnis bei fremden Spielern bis 2,3 m über die Fähigkeiten neben Sprung. 3–8 Gold oder 1–2 Holz bzw. Erz. +10 Kopfgeld.',
+    ],
+    locks: [
+      'Schlösser öffnen',
+      'dex',
+      'Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute.',
+    ],
     hide: [
       'Verbergen',
       'dex',
-      'In der Wildnis verstecken. Tiere verlieren deine Spur länger.',
+      'In der Wildnis verstecken. Gewöhnliche Monster verlieren deine Spur 10 bis 35 Sekunden. Andere Spieler sehen dich.',
       'Verstecken',
     ],
-    stealth: ['Schleichen', 'dex', 'Verborgen gehen. Weitere Strecken ohne Entdeckung.'],
+    stealth: [
+      'Schleichen',
+      'dex',
+      'Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m.',
+    ],
     music: [
       'Musizieren',
       'dex',
-      'Eine Weise spielen. Stellt mehr Ausdauer in der Gruppe her.',
+      'Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf.',
       'Musik spielen',
     ],
-    peace: ['Besänftigen', 'int', 'Tiere mit Musik beruhigen. Wirkung hält länger.', 'Besänftigen'],
+    peace: [
+      'Besänftigen',
+      'int',
+      'Gewöhnliche Gegner bis 9 m beruhigen. 4–14 Sekunden Ruhe bis zum nächsten Treffer.',
+      'Besänftigen',
+    ],
     discord: [
       'Dissonanz',
       'int',
-      'Wilde Gegner mit einem Missklang schwächen. Verstärkt Schaden.',
+      'Missklang nahe gewöhnlicher Gegner. Für 11 Sekunden +4 bis +20 Schaden je Treffer.',
       'Missklang',
     ],
   },
 }
+// Active skills have an explicit action, including those started on a target or recipe.
+export const skillMode = (key) =>
+  catalog[key]?.[3] ||
+  [
+    'wood',
+    'ore',
+    'fish',
+    'herb',
+    'tame',
+    'locks',
+    'steal',
+    'trade',
+    'craft',
+    'smith',
+    'tinker',
+    'fletcher',
+    'cooking',
+    'tailoring',
+    'alchemy',
+    'inscription',
+  ].includes(key)
+    ? 'Aktiv'
+    : 'Begleitend'
 export const catalog = Object.assign({}, ...Object.values(groups))
 export const rank = (p, k) => p.skills[k] || 0
 // Only completed ranks count. Keep the starter values and add a quadratic

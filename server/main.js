@@ -139,7 +139,16 @@ setInterval(() => {
   last = now
   for (const s of game.online.values()) if (!s.away) game.sendSnapshot(s)
 }, 50)
-setInterval(save, 5000)
+let presence = 0
+setInterval(() => {
+  save()
+  if (presence !== game.presence) {
+    presence = game.presence
+    const packet = JSON.stringify({ population: game.onlineCount })
+    for (const socket of ws.clients)
+      if (socket.readyState === 1 && socket.bufferedAmount < 262144) socket.send(packet)
+  }
+}, 5000)
 setInterval(() => {
   for (const socket of ws.clients) {
     if (!socket.alive) socket.terminate()

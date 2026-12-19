@@ -1,4 +1,12 @@
-import { expandMap, chartFor, indexAt, seen, visibility } from '../client/exploration.js'
+import {
+  blockIndex,
+  dayMs,
+  expandMap,
+  chartFor,
+  indexAt,
+  seen,
+  visibility,
+} from '../client/exploration.js'
 import { floorAt, sight } from '../client/depths.js'
 
 export function upgradeMaps(db) {
@@ -20,7 +28,8 @@ export function explore(game, s) {
   const chart = chartFor(p)
   const { size, cell, dungeon, zone } = chart
   const radius = Math.floor(visibility(p, game.now))
-  const key = indexAt(chart, p.x, p.z) + ':' + radius
+  const day = Math.floor(game.now / dayMs)
+  const key = indexAt(chart, p.x, p.z) + ':' + radius + ':' + day
   const enter = s.chart?.zone !== zone
   if (enter) {
     const maps = (game.db.atlases ??= {})
@@ -28,7 +37,10 @@ export function explore(game, s) {
     const bits = saved[zone]
       ? Buffer.from(saved[zone], 'base64')
       : Buffer.alloc(Math.ceil((size * size) / 8))
-    s.chart = { zone, bits, saved }
+    const visits = (game.db.visits ??= {})
+    const planes = (visits[p.id] ??= {})
+    const dates = (planes[zone] ??= { since: day })
+    s.chart = { zone, bits, saved, dates }
   }
   const a = s.chart
   let changed = enter
@@ -46,8 +58,14 @@ export function explore(game, s) {
       ) {
         const target = { x: chart.left + (x + 0.5) * cell, z: chart.top + (z + 0.5) * cell }
         const i = indexAt(chart, target.x, target.z)
-        if (i < 0 || seen(a.bits, i) || Math.hypot(target.x - p.x, target.z - p.z) > radius) continue
+        if (i < 0 || Math.hypot(target.x - p.x, target.z - p.z) > radius) continue
         if (dungeon && (!floorAt(dungeon, target.x, target.z) || !sight(p, target))) continue
+        const block = blockIndex(chart, x, z)
+        if ((a.dates[block] ?? a.dates.since) !== day) {
+          a.dates[block] = day
+          changed = true
+        }
+        if (seen(a.bits, i)) continue
         a.bits[i >> 3] |= 1 << (i & 7)
         changed = true
       }
@@ -56,6 +74,6 @@ export function explore(game, s) {
   if (changed) a.saved[zone] = a.bits.toString('base64')
   if (changed || game.now >= a.refresh) {
     a.refresh = game.now + 15000
-    return { zone, mask: a.saved[zone] }
+    return { zone, mask: a.saved[zone], day, dates: a.dates }
   }
 }

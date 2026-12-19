@@ -75,9 +75,15 @@ function alter(g, p, op, arg) {
   } else if (op === 'tier') {
     const k = lookup(pets, key)
     if (!k || !inRange(n, 0, 6)) return 'Nutze /tier Waldwolf 1. Höchstens sechs Begleiter.'
+    const previous = p.petProgress || []
     const others = p.pets.filter((id) => id !== k)
     if (others.length + n > 6) return 'Höchstens sechs Begleiter.'
     p.pets = [...Array(n).fill(k), ...others]
+    const remaining = [...previous]
+    p.petProgress = p.pets.map((type) => {
+      const index = remaining.findIndex((v) => v.type === type)
+      return index < 0 ? { type, xp: 0 } : remaining.splice(index, 1)[0]
+    })
   } else if (op === 'item') {
     const k = lookup(names, key)
     if (!k || !inRange(n, 0, 1000000)) return 'Nutze /item Holz 30. Erlaubt sind 0 bis 1.000.000.'

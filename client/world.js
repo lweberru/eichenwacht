@@ -644,9 +644,13 @@ Object.assign(price, {
   bandage: 6,
   rune: 18,
 })
+Object.assign(names, { flute: 'Hirtenflöte', lute: 'Reiselaute' })
+Object.assign(price, { flute: 15, lute: 36 })
 recipes.potion.skill = 'alchemy'
 recipes.bread.skill = 'cooking'
 Object.assign(recipes, {
+  flute: { cost: { wood: 2, resin: 1 }, skill: 'craft', single: true },
+  lute: { cost: { wood: 4, resin: 2, ore: 1 }, skill: 'craft', single: true },
   torch: { cost: { wood: 1, resin: 1 }, skill: 'tinker', qty: 2 },
   axe: { cost: { ore: 5, wood: 3 }, skill: 'smith' },
   crossbow: { single: true, cost: { ore: 3, wood: 4, resin: 1 }, skill: 'fletcher' },

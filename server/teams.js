@@ -22,6 +22,34 @@ export class Teams {
     this.carriers = new Set(Object.values(game.db.players).filter((p) => p.rescued?.length))
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
   }
+  waiting = new Set()
+  resume() {
+    for (const p of this.characters.values()) {
+      if (!p.team) continue
+      p.teamUntil ??= this.game.now + 60000
+      this.waiting.add(p)
+    }
+    this.expire()
+  }
+  expire() {
+    for (const p of this.waiting) if (p.teamUntil <= this.game.now) this.depart({ p })
+  }
+  reconnect(p) {
+    this.expire()
+    this.waiting.delete(p)
+    delete p.teamUntil
+  }
+  depart(s, disconnected = false) {
+    const { p } = s
+    if (p.team && disconnected) {
+      p.teamUntil = this.game.now + 60000
+      this.waiting.add(p)
+      return
+    }
+    this.waiting.delete(p)
+    delete p.teamUntil
+    if (p.team) this.handle(s, { action: 'leave' })
+  }
   members(p) {
     return (this.groups[p.team] || []).map((id) => this.characters.get(id)).filter(Boolean)
   }
@@ -35,6 +63,7 @@ export class Teams {
       q.team !== p.team ||
       !session ||
       session.away ||
+      session.match ||
       q.death ||
       q.jail ||
       invisible(q, g.now) ||
@@ -71,7 +100,7 @@ export class Teams {
       members: this.members(p).map((q) => ({
         id: q.id,
         name: q.name,
-        online: this.game.online.has(q.id),
+        online: this.game.connected(q.id),
         away: !!this.game.online.get(q.id)?.away,
         hp: Math.ceil(q.hp),
         max: maxima(q).hp,
@@ -106,6 +135,7 @@ export class Teams {
         !party ||
         !owner ||
         owner.away ||
+        owner.match ||
         owner.p.death ||
         owner.p.jail ||
         party[0] !== owner.p.id ||
@@ -132,6 +162,7 @@ export class Teams {
         !other ||
         other === s ||
         other.away ||
+        other.match ||
         other.p.team ||
         other.p.death ||
         other.p.jail ||
@@ -158,6 +189,8 @@ export class Teams {
       ids.splice(ids.indexOf(q.id), 1)
       if (!ids.length) delete this.groups[p.team]
       delete q.team
+      this.waiting.delete(q)
+      delete q.teamUntil
       this.returnDue()
       return
     }

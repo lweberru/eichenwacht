@@ -309,7 +309,7 @@ export class WorldEvents {
     const { data, game } = this,
       e = data.active
     if (!e) {
-      if (!data.enabled || !game.online.size) return
+      if (!data.enabled || !game.onlineCount) return
       if (!data.nextAt) data.nextAt = game.now + seconds(90, 150)
       if (game.now >= data.nextAt) {
         const choices = Object.keys(events).filter((k) => k !== data.lastKind)

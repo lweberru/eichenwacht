@@ -111,7 +111,7 @@ export const supplies = {
     'Unter dem Sternenlicht',
   ],
   potion: [1, 'Braue im Handwerk einen Heiltrank.', 'Für die Verwundeten'],
-  bread: [1, 'Backe im Handwerk ein Brot.', 'Ein warmer Laib'],
+  bread: [1, 'Backe im Handwerk am Lagerfeuer oder Hausofen ein Brot.', 'Ein warmer Laib'],
   lockpick: [2, 'Stelle im Handwerk Dietriche her.', 'Ein klemmendes Schloss'],
 }
 export const describe = (items) =>
@@ -123,7 +123,10 @@ export function taskHint(item) {
   return supplies[item][1] + (recipe ? ' Zutaten mitbringen – ' + describe(recipe.cost) + '.' : '')
 }
 export const readyForReward = (q, bag) =>
-  q.done >= q.count && (bag[q.item] || 0) >= q.count && (!q.visit || q.visited)
+  q.done >= q.count &&
+  (bag[q.item] || 0) >= q.count &&
+  (!q.visit || q.visited) &&
+  (!q.hunt || q.hunt.kills >= q.hunt.count)
 export function direction(p, o, coordinates = true) {
   const metres = Math.round(dist(p, o))
   const heading = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'][

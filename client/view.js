@@ -1,3 +1,4 @@
+import { footprints } from './footprints.js'
 import { stride } from './locomotion.js'
 import { zones } from './provinces.js'
 import { ORIGIN, piers } from './land.js'
@@ -249,6 +250,8 @@ export function createView(canvas) {
     scene.add(m)
     return m
   }
+  const showTrack = footprints(scene)
+  const boundary = ring(1, 0xfee3a3)
   const selection = ring(0.82, 0xffdb82),
     route = ring(0.36, 0xfff4b4),
     site = ring(1, 0x68ffbe),
@@ -697,6 +700,12 @@ export function createView(canvas) {
     }
     selection.visible = !axes.eyes && !swimming(p, state.ice)
     selection.conform(p)
+    boundary.visible = !!state.duel
+    if (state.duel && boundary.match !== state.duel.id) {
+      boundary.match = state.duel.id
+      boundary.conform(state.duel.center, state.duel.center.r)
+    }
+    showTrack(p, state.trail, t)
     route.visible = !!goal
     if (goal) route.conform(goal)
     focus.visible = !!hover

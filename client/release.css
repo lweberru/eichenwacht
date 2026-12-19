@@ -196,11 +196,7 @@
   color: #fff0cb;
   font: bold 13px Inter, sans-serif;
 }
-#strikepad button[data-timer$='s']::after {
-  border-radius: 50%;
-  height: 34px;
-  min-width: 34px;
-}
+#strikepad button[data-timer$='s']::after { content:none; }
 #strikepad button[data-timer$='s']::before {
   content: '';
   position: absolute;
@@ -214,15 +210,7 @@
   mask: radial-gradient(circle, transparent 62%, black 63%);
 }
 #bar [data-timer]:not([data-timer=''])::after {
-  content: attr(data-timer);
-  position: absolute;
-  display: grid;
-  place-items: center;
-  background: #120d14bc;
-  color: #fff4d9;
-  font: bold 17px Inter;
-  inset: 2px;
-  border-radius: inherit;
+  content:none;
 }
 #hud #menu,
 .touch #hud #menu {

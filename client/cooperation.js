@@ -1,3 +1,4 @@
+import { duelKey } from './duels.js'
 import { memberLink } from './partyMap.js'
 import { dist, revivalPoint, safe, skills } from './world.js'
 import { sight } from './depths.js'
@@ -25,6 +26,7 @@ function canReturn(state, pack) {
 }
 export function partyKey(state) {
   return [
+    duelKey(state),
     state.party?.invite,
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
@@ -71,7 +73,7 @@ export function partyPanel(state) {
         '</strong><small>' +
         (i ? 'Mitglied' : 'Leitung') +
         ' · ' +
-        (q.away ? 'Abwesend' : q.online ? 'Online' : 'Offline') +
+        (q.away ? 'Offline · unbewacht' : q.online ? 'Online' : 'Offline') +
         '</small></div>' +
         (lead && i
           ? (q.online && !q.away ? button('Leitung', 'transfer', q.id) : '') +
@@ -119,7 +121,7 @@ export function actionsForPlayer(state, q) {
   else if (members.length && members[0].id !== state.me.id) reason = 'Nur die Leitung lädt ein'
   else if (members.length >= 5) reason = 'Team voll'
   else if (d > 18 || !canSee) reason = 'Bis 18 m in Sichtweite'
-  return { reason, mate, pack, canFight, canSteal: canFight && d <= 2.3 }
+  return { reason, mate, pack, canFight, canSteal: canFight && !state.duel && !q.away && d <= 2.3 }
 }
 export function playerCard(state, q, risk = false) {
   const { reason, mate, pack, canFight, canSteal } = actionsForPlayer(state, q)
@@ -134,7 +136,8 @@ export function playerCard(state, q, risk = false) {
     name +
     '</button>'
   let options = ''
-  if (risk && canFight)
+  if (state.duel && canFight) options = button('Angriff', 'attack', 'danger')
+  else if (risk && canFight)
     options =
       button('Angriff', 'attack', 'danger') +
       (canSteal ? button('Stehlen', 'steal', 'danger') : '') +
@@ -159,7 +162,13 @@ export function playerCard(state, q, risk = false) {
     ' · ⚖ ' +
     q.karma +
     '</strong><small><span></span> · ' +
-    (risk && canFight ? 'PvP' : reason || 'In Sichtweite') +
+    (state.duel
+      ? mate
+        ? 'Verbündet'
+        : 'Duellgegner'
+      : risk && canFight
+        ? 'PvP'
+        : reason || 'In Sichtweite') +
     '</small></div>' +
     options +
     '<button data-choice="clear" aria-label="Ziel lösen">×</button>'
@@ -271,8 +280,24 @@ export function cooperation(send, select, action) {
     death(state.me)
     contact(state, focus)
     const invite = state.party?.invite
-    menu.classList.toggle('invited', !!invite)
-    menu.querySelector('span').textContent = invite ? 'Einladung' : 'Team'
+    const duel = state.duel,
+      request = state.lobby?.entries.some((q) => q.id === state.me.id && !q.ok)
+    menu.classList.toggle('invited', !!invite || !!request)
+    menu.querySelector('span').textContent = duel
+      ? (duel.start > state.now
+          ? 'Start ' + Math.ceil((duel.start - state.now) / 1000)
+          : duel.mode === 'solo'
+            ? 'Duell'
+            : duel.side) +
+        ' · ' +
+        duel.count
+      : request
+        ? 'Duellanfrage'
+        : state.lobby
+          ? 'Zum Duell'
+          : invite
+            ? 'Einladung'
+            : 'Team'
     const members = mates(state).filter((q) => q.id !== state.me.id)
     const sig = JSON.stringify(mates(state).map((q) => [q.id, q.name]))
     if (sig !== key) {

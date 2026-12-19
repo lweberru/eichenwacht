@@ -34,6 +34,11 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
+import { cooldownDial } from './combat.js'
+import { skillMenu } from './skillMenu.js'
+import { questPins, markOrders, legend } from './markers.js'
+import { companionList } from './companions.js'
+import { duels } from './duels.js'
 import { partyKey, partyPanel } from './cooperation.js'
 import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
@@ -49,7 +54,6 @@ import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
 import { burning, hour, darkness } from './exploration.js'
 import { guide } from './fieldguide.js'
-import { waypoints } from './journeys.js'
 import { iceAt, swimming } from './land.js'
 import { journal, journeyRequest } from './journal.js'
 import { events, recommendedParty } from './events.js'
@@ -61,6 +65,7 @@ import {
   weapons,
   attributes,
   groups,
+  skillMode,
   maxima,
   rank,
   exercises,
@@ -262,7 +267,9 @@ export function setText(el, t) {
 export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech) {
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
+  let trainingFilter = 'Alle'
   const readSurvey = surveyReader()
+  const localSkills = skillMenu(send, act, open, art, icon)
   let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick
   let page = '',
     tab = 'shop',
@@ -592,6 +599,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.training) {
+      trainingFilter = b.dataset.training
+      signature = ''
+      return render()
+    }
     if (b.dataset.lootGuide) return open('guidebook', 'finds')
     if (b.dataset.inspect) return open('armory', b.dataset.inspect)
     if (page === 'armory') {
@@ -734,6 +746,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (op === 'weapon' && item === 'magic') return send({ op, item, group: 'magic' })
     if (op === 'look') return send({ op, ...readLook(main) })
+    if (op === 'duel')
+      return send({
+        op,
+        action: b.dataset.action,
+        id: b.dataset.match,
+        mode: item,
+        target: item,
+        side: Number(b.dataset.side),
+      })
     if (op === 'team') return send({ op, action: b.dataset.action, id: item })
     if (op === 'skill' && item === 'firemaking') return open('settings')
     if (
@@ -789,6 +810,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'skill') {
+      if (item === 'track' || item === 'map' || item === 'hide') open('')
       send({ op, skill: item })
       return
     }
@@ -909,6 +931,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 : page === 'map'
                   ? [
                       state.testing,
+                      p.quests,
+                      p.journeys,
+                      state.trail?.until,
                       home?.id,
                       state.party?.members.map((q) => [q.id, q.name, !!q.position]),
                       town(p)?.name,
@@ -950,6 +975,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                           .filter(([k, n]) => Object.hasOwn(recoverySeconds, k) && n > state.now)
                           .map(([k, n]) => [k, Math.ceil((n - state.now) / 1000)]),
                       p.pets,
+                      p.petProgress,
+                      p.stabled,
+                      p.petProgress?.[0]?.until > state.now,
+                      p.instrument,
+                      state.canCook,
                       near,
                       page === 'home' ? state.buildProblem : null,
                       state.offers,
@@ -988,7 +1018,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
     if (page === 'actions') html = actionMenu(state, icon, titles)
-    if (page === 'team') html = partyPanel(state)
+    if (page === 'team')
+      html = state.lobby || state.duel ? duels(state) : partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
     if (page === 'ranking')
       html = '<button data-go="guilds">Gildenverzeichnis · F3</button>' + leaderboard(board, p)
@@ -1034,14 +1065,51 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         gains.rates +
         '</p><p>Hohe Ränge geben größere Boni. Stärke verbessert auch Waffenschaden, Geschick die Treffsicherheit und Angriffsgeschwindigkeit, Intelligenz den Stab, Zauber und Heilung. Tempo steigert die Bewegung an Land um bis zu 20 %.</p>' +
         '<p>Bis 100 brauchst du je Wert 100.000 Übungen, davon 5.500 für den letzten Rang. Die Nachkommastelle zeigt deinen Fortschritt. Volle Ränge schalten Vorteile frei. Jeder Angriff trainiert denselben Grundwert höchstens einmal. Nach je 8 wachen Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Schlaf pausiert den Abbau.</p>'
+      html +=
+        '<h3>Instrument</h3><p>Gesang ohne Instrument. Die Flöte trägt 4 m weiter. Die Laute schenkt 5 Ausdauer mehr, verlängert Ruhe um 2 und Missklang um 3 Sekunden. Beide baust du unter C.</p><div class="tunes">' +
+        ['voice', 'flute', 'lute']
+          .map((i) =>
+            button(
+              (p.bag[p.instrument] ? p.instrument : 'voice') === i
+                ? '✓ ' + (names[i] || 'Gesang')
+                : names[i] || 'Gesang',
+              'instrument',
+              i,
+              i !== 'voice' && !p.bag[i],
+            ),
+          )
+          .join('') +
+        '</div><p>Aktive Fertigkeiten startest du selbst, zum Beispiel an einem Baum oder über ein Rezept. Begleitende Fertigkeiten steigen während anderer Aktionen.</p>'
+      html +=
+        '<div class="tunes">' +
+        ['Alle', 'Aktiv', 'Begleitend']
+          .map(
+            (label) =>
+              '<button data-training="' +
+              label +
+              '" aria-pressed="' +
+              (label === trainingFilter) +
+              '">' +
+              label +
+              '</button>',
+          )
+          .join('') +
+        '</div>'
       for (const [group, entries] of Object.entries(groups)) {
+        const visible = Object.entries(entries).filter(
+          ([id]) => trainingFilter === 'Alle' || skillMode(id) === trainingFilter,
+        )
+        if (!visible.length) continue
         html += '<h3>' + group + '</h3>'
-        for (const [k, [name, stat, desc, action]] of Object.entries(entries)) {
+        for (const [k, [name, stat, desc, action]] of visible) {
           html += row(
             '',
             '<strong>' +
               name +
               '</strong> · ' +
+              '<b class="skill-type">' +
+              skillMode(k) +
+              '</b> · ' +
               decimal(skillValue(p, k)) +
               '/100<div class="grow"><div style="width:' +
               skillValue(p, k) +
@@ -1060,7 +1128,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   button(action, 'skill', k) +
                   pin(p, 'skill.' + k) +
                   '</span>'
-              : '',
+              : k === 'inscription'
+                ? button('Rune schreiben', 'craft', 'rune', !p.bag.shard || !p.bag.herb)
+                : k === 'cooking'
+                  ? button('Brot backen', 'craft', 'bread', !state.canCook || !p.bag.fish || !p.bag.herb)
+                  : '',
           )
         }
       }
@@ -1081,7 +1153,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           html += '<h3>Ab Rang ' + quality + '</h3>'
         }
         const enough =
-          Object.entries(r.cost).every(([i, n]) => p.bag[i] >= n) && rank(p, r.skill) >= (r.level || 0)
+          (r.skill !== 'cooking' || state.canCook) &&
+          Object.entries(r.cost).every(([i, n]) => p.bag[i] >= n) &&
+          rank(p, r.skill) >= (r.level || 0)
         html += row(
           k,
           '<strong>' +
@@ -1093,6 +1167,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
               .join(' · ') +
             '</small><small>' +
+            (r.skill === 'cooking' && !state.canCook ? 'Feuer oder Hausofen fehlt · ' : '') +
             skills[r.skill] +
             ' ' +
             decimal(skillValue(p, r.skill)) +
@@ -1141,13 +1216,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '<h3>Tiere · ' +
         p.pets.length +
         ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst. Jeder gültige Versuch mit Futter trainiert, auch bei vollem Stall. Nach Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
-      p.pets.forEach((v, i) => {
-        html += row(
-          '',
-          label[v] + (!i ? ' · Aktiv' : ''),
-          (i ? button('Aktiv', 'pet', i) : '') + button('Freilassen', 'release', i),
-        )
-      })
+      html += companionList(p, state.now, row, button)
     }
     if (page === 'market') {
       html = shop
@@ -1250,6 +1319,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '<span><strong>Mein Haus · ' +
           blueprints[home.size].name +
           '</strong><small id="home-distance"></small></span><b>Heimweg ›</b></button>'
+      html += legend(state)
       if (state.party) html += state.party.members.map(memberLink).join('')
       if (state.boss)
         html +=
@@ -1578,15 +1648,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (route?.hall && !data.homes.some((h) => h.id === route.hall && h.stone)) follow()
     if (route?.home && !data.homes.some((h) => h.id === route.home && h.owner === data.me.id)) follow()
     const previousVenue = state?.me.room?.venue
+    if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
     state = data
+    localSkills(data)
     const p = state.me
     if (p.room?.venue && (p.room.venue !== previousVenue || page === 'home')) open('venue', p.room.venue)
     if (page === 'venue' && !p.room?.venue) open('')
     const banner = $('#journey-label')
-    const caption = journeyLabel(p, state.now, state.party)
+    const caption = state.duel ? '' : journeyLabel(p, state.now, state.party)
     const guide = banner.querySelector('.crown-guide'),
       span = banner.querySelector('span')
-    const story = !caption && !hideStory && !p.death && !p.jail && chapterFor(p)
+    const story = !state.duel && !caption && !hideStory && !p.death && !p.jail && chapterFor(p)
     banner.hidden = !caption && !story
     span.hidden = !caption
     guide.hidden = !story
@@ -1641,7 +1713,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     peril.hidden = !state.combat && !icy
     $('#area').classList.toggle('danger-now', !!state.combat || !!icy)
     peril.classList.toggle('frozen', !!icy && !state.combat)
-    const combatLabel = state.combat ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s' : ''
+    const combatLabel = state.duel
+      ? state.duel.start > state.now
+        ? 'Duell beginnt in ' + Math.ceil((state.duel.start - state.now) / 1000)
+        : 'Übungsduell · ' + Math.ceil((state.duel.end - state.now) / 1000) + ' s'
+      : state.combat
+        ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s'
+        : ''
     const frost = icy ? '❄ Eis · ' + Math.ceil((sheet.until - state.now) / 1000) + ' s' : ''
     setText(peril, [combatLabel, frost].filter(Boolean).join('  ·  '))
     setText($('#name'), p.name)
@@ -1685,6 +1763,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
+    if (page === 'magic')
+      for (const el of main.querySelectorAll('[data-op=cast],[data-op=field]'))
+        cooldownDial(el, p, el.dataset.item, data.now)
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
     const loc =
@@ -1874,7 +1955,7 @@ function map(c, s, full, survey) {
     }
   }
   const current = chapterFor(p)
-  const target = route?.home || route?.mate ? null : objective(p, s.entities).point
+  const target = s.duel || route?.home || route?.mate ? null : objective(p, s.entities).point
   c.homePin = undefined
   function marker(x, z, size) {
     g.save()
@@ -1906,7 +1987,7 @@ function map(c, s, full, survey) {
             : o.type === 'npc'
               ? '#ffd15e'
               : o.type === 'player'
-                ? o.karma < 0
+                ? o.hostile || o.karma < 0
                   ? '#ff3030'
                   : '#96caff'
                 : '#bd9461'
@@ -1986,7 +2067,7 @@ function map(c, s, full, survey) {
           : species[o.type]?.dmg === 0
             ? '#ffba46'
             : o.type === 'player'
-              ? o.karma < 0
+              ? o.hostile || o.karma < 0
                 ? '#ff2929'
                 : '#4ed5fa'
               : '#ff5646',
@@ -2075,23 +2156,7 @@ function map(c, s, full, survey) {
     for (const n of patrons) {
       const o = s.entities.find((o) => o.id === n.id) || n
       disk(o.x, o.z, full ? 8 : 11, '#ffd267', true)
-      if (s.me.quests?.some((q) => q.npc === n.id && q.visit && !q.visited))
-        disk(n.site.x, n.site.z, full ? 9 : 12, '#72ffda', true)
     }
-  for (const point of waypoints(p)) {
-    if (!survey?.known(point.x, point.z)) continue
-    const size = full ? 17 : 15
-    g.save()
-    g.translate(X(point.x), Z(point.z))
-    g.rotate(Math.PI / 4)
-    g.lineWidth = 7
-    g.strokeStyle = '#112633'
-    g.strokeRect(-size / 2, -size / 2, size, size)
-    g.lineWidth = 3.5
-    g.strokeStyle = '#fff7bd'
-    g.strokeRect(-size / 2, -size / 2, size, size)
-    g.restore()
-  }
   if (!depth) {
     for (const o of s.blazes) disk(o.x, o.z, full ? 10 : 6, '#ff912a', true)
     for (const o of s.ice) disk(o.x, o.z, Math.max(4, k * o.r), '#b2f3ff88')
@@ -2122,6 +2187,20 @@ function map(c, s, full, survey) {
   else {
     g.fillStyle = '#192837'
     g.fillRect(0, 0, w, w)
+  }
+  markOrders(g, s, X, Z, k, full, questPins(s))
+  if (s.duel) {
+    const c = s.duel.center
+    g.save()
+    g.beginPath()
+    g.arc(X(c.x), Z(c.z), c.r * k, 0, Math.PI * 2)
+    g.strokeStyle = '#ffde9a'
+    g.lineWidth = 4
+    g.stroke()
+    for (const o of s.entities)
+      if (o.type === 'player' && o.id !== p.id)
+        disk(o.x, o.z, 9, o.hostile ? '#fa5755' : '#58e4fd', true)
+    g.restore()
   }
   if (!depth) {
     const hall = s.homes.find((o) => o.stone)
@@ -2172,10 +2251,21 @@ function map(c, s, full, survey) {
   if (full) {
     g.save()
     g.translate(X(p.x), Z(p.z))
+    g.beginPath()
+    g.arc(0, 0, 29, 0, Math.PI * 2)
+    g.lineWidth = 7
+    g.strokeStyle = '#061425'
+    g.stroke()
+    g.fillStyle = '#061e32ce'
+    g.fill()
+    g.lineWidth = 4
+    g.strokeStyle = '#5ffff8'
+    g.stroke()
     g.rotate(-p.a)
+    g.scale(1.2, 1.2)
     g.strokeStyle = '#112633'
     g.lineWidth = 5
-    g.fillStyle = '#fff4c2'
+    g.fillStyle = '#96fffc'
     g.beginPath()
     g.moveTo(0, 20)
     g.lineTo(13, -15)

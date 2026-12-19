@@ -322,9 +322,25 @@ export function soundscape(host = window) {
     } else if (fx === 'ice' || fx === 'blizzard') {
       chime([86, 91, 98])
       noiseBand('effect', 5600, 0.14 * v, 0.47)
-    } else if (['peace', 'music', 'discord'].includes(fx))
-      chime(fx === 'discord' ? [62, 63, 69, 70] : [62, 69, 74, 77, 76, 74])
-    else
+    } else if (['peace', 'music', 'discord'].includes(fx)) {
+      const phrase =
+        fx === 'discord'
+          ? [62, 63, 69, 70, 65, 63]
+          : fx === 'peace'
+            ? [74, 72, 69, 65, 64, 62]
+            : [62, 69, 74, 77, 76, 74]
+      if (motion?.instrument === 'lute')
+        phrase.forEach((m, i) => {
+          const at = t + i * 0.18
+          note('effect', hz(m), at, 0.75, 0.17 * v, 'triangle')
+          note('effect', hz(i % 2 ? 57 : 50), at, 0.6, 0.095 * v)
+        })
+      else if (motion?.instrument === 'flute')
+        phrase.forEach((m, i) =>
+          note('effect', hz(m + 12), t + i * 0.22, 0.38, 0.16 * v, 'sine', hz(m + 12), 0.055),
+        )
+      else chime(phrase)
+    } else
       chime(
         {
           ward: [55, 62, 69, 74],

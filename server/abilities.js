@@ -1,5 +1,6 @@
+import { petStats, roster } from '../client/companions.js'
 import { mounts } from '../client/mounts.js'
-import { species, sight } from '../client/depths.js'
+import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train } from '../client/progression.js'
 function direction(p, q) {
@@ -11,28 +12,54 @@ export function ability(game, s, k, pay) {
     max = maxima(p),
     now = game.now
   const err = (msg) => game.note(p, msg, 'bad')
+  const playing = ['music', 'peace', 'discord'].includes(k)
+  const instrument =
+    p.bag[p.instrument] && ['flute', 'lute'].includes(p.instrument) ? p.instrument : 'voice'
+  const radius = instrument === 'flute' ? 13 : 9
+  if (playing && p.songUntil > now) return err('Deine Melodie klingt noch nach.')
   const nearby = game.mobs
     .filter((o) => o.hp > 0 && dist(p, o) < 30 + rank(p, 'track'))
     .sort((a, b) => dist(p, a) - dist(p, b))
-  const foes = nearby.filter((o) => !o.elite && species[o.type].dmg && dist(p, o) < 9 && sight(p, o))
+  const foes = nearby.filter(
+    (o) => !o.elite && species[o.type].dmg && dist(p, o) < radius && sight(p, o),
+  )
+  if (!['meditation', 'vet', 'track', 'map', 'hide', 'music', 'peace', 'discord'].includes(k)) return
   const bonus = rank(p, k)
   p.hidden = 0
   if (k === 'meditation') {
     if (p.mp >= max.mp) return err('Mana ist bereits voll.')
     p.mp = Math.min(max.mp, p.mp + 18 + Math.floor(bonus / 3) + Math.round((max.mp - 100) * 0.15))
   } else if (k === 'vet') {
-    if (!p.pets.length || !pay(p, { fish: 1 })) return err('Aktives Tier und eine Forelle benötigt.')
-    p.fed = now + 60000 + bonus * 1500
-    game.note(p, 'Dein Begleiter verursacht jetzt 5 Schaden mehr.')
+    if (!p.pets.length || p.stabled) return err('Rufe zuerst ein Tier unter Heim & Tiere.')
+    const data = roster(p)[0]
+    if (data.until > now) return err('Dein Begleiter ist noch satt.')
+    if (!pay(p, { fish: 1 })) return err('Eine Forelle benötigt.')
+    data.until = now + 60000
+    const xp = Math.min(1000 - data.xp, 6 + Math.floor(bonus / 10))
+    data.xp += xp
+    const stats = petStats(p)
+    game.note(
+      p,
+      species[data.type].name +
+        ' · +' +
+        xp +
+        ' EP · Stufe ' +
+        stats.level +
+        ' · dauerhaft +' +
+        stats.bond +
+        ' Schaden · 1 Minute satt',
+    )
   } else if (k === 'track') {
     const horse = game.mobs
       .filter(
         (o) => o.hp > 0 && mounts[o.type] && !p.steeds.includes(o.type) && dist(p, o) < 50 + bonus * 1.5,
       )
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
-    if (horse) game.note(p, mounts[horse.type].name + ' · ' + direction(p, horse))
-    else if (!nearby.length) return err('Keine Spuren in Reichweite.')
-    else game.note(p, 'Nächste Kreatur · ' + direction(p, nearby[0]))
+    const prey = horse || nearby[0]
+    if (!prey) return err('Keine Spuren in Reichweite.')
+    const name = species[prey.type].name
+    s.trail = { id: prey.id, name, until: now + 45000 + bonus * 450, zone: depthAt(p)?.x }
+    game.note(p, name + ' · ' + direction(p, prey) + ' · Folge den leuchtenden Spuren.')
   } else if (k === 'map') {
     const tile = Math.floor(p.x / 40) + ',' + Math.floor(p.z / 40)
     const cache = localObjects(p, 50 + bonus)
@@ -42,6 +69,16 @@ export function ability(game, s, k, pay) {
       p,
       cache ? 'Truhe · ' + direction(p, cache) : 'Keine Truhe im Umkreis von ' + (50 + bonus) + ' m.',
     )
+    if (cache)
+      s.trail = {
+        id: cache.id,
+        cache: true,
+        x: cache.x,
+        z: cache.z,
+        name: 'Truhe',
+        until: now + 60000,
+        zone: depthAt(p)?.x,
+      }
     if (p.explored.includes(tile))
       return game.note(p, 'Bereits vermessen. Gehe in ein anderes 40-m-Gebiet.')
     // A finite map must still allow training after every district has been surveyed.
@@ -52,14 +89,32 @@ export function ability(game, s, k, pay) {
       return err('Nur in der Wildnis, 6 s nach dem letzten Treffer.')
     p.hidden = now + 10000 + bonus * 250
     p.sneak = 0
+    game.note(
+      p,
+      'Verborgen vor Monstern · Schleiche bis zu ' +
+        Math.floor(4 + rank(p, 'stealth') * 0.23) +
+        ' m ohne zu sprinten.',
+    )
   } else if (k === 'music') {
     for (const q of game.players) {
-      if (dist(p, q) >= 10) continue
+      if (
+        dist(p, q) >= radius + 1 ||
+        !sight(p, q) ||
+        game.online.get(q.id)?.away ||
+        (game.arena && q !== p && (!p.team || p.team !== q.team))
+      )
+        continue
       const limit = maxima(q).sp
-      q.sp = Math.min(limit, q.sp + 10 + Math.floor(bonus / 3) + Math.round((limit - 100) * 0.1))
+      q.sp = Math.min(
+        limit,
+        q.sp +
+          (instrument === 'lute' ? 15 : 10) +
+          Math.floor(bonus / 3) +
+          Math.round((limit - 100) * 0.1),
+      )
     }
   } else if (k === 'peace' || k === 'discord') {
-    if (!foes.length) return err('Kein Gegner innerhalb von 9 m.')
+    if (!foes.length) return err('Kein gewöhnlicher Gegner innerhalb von ' + radius + ' m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')
     if (k === 'discord') {
       delete p.invisibleUntil
@@ -68,15 +123,18 @@ export function ability(game, s, k, pay) {
     p.sp -= 12
     for (const f of foes) {
       if (k === 'peace') {
-        f.peace = now + 4000 + bonus * 100
+        f.peace = now + (instrument === 'lute' ? 6000 : 4000) + bonus * 100
         f.target = null
       } else {
-        f.weak = now + 11000
+        f.weak = now + (instrument === 'lute' ? 14000 : 11000)
         f.extra = 4 + Math.floor(bonus / 6)
       }
     }
   } else return
   train(p, k)
-  game.event(p, k)
+  if (playing) {
+    p.songUntil = now + 2400
+    game.event(p, k, p, undefined, { instrument })
+  } else game.event(p, k)
   s.next = now + (k === 'meditation' ? 2400 : 1250)
 }

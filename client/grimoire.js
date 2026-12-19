@@ -96,12 +96,8 @@ export function spellBook(state, button, touch = false) {
         '</small></div>' +
         '<span class="spell-actions">' +
         (known
-          ? button(
-              wait ? 'Noch ' + wait + ' s' : 'Wirken' + (touch ? '' : spellKeys(p, k)),
-              'cast',
-              k,
-              !enough,
-            ) + (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '')
+          ? button(wait ? 'Wirken' : 'Wirken' + (touch ? '' : spellKeys(p, k)), 'cast', k, !enough) +
+            (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '')
           : button('Lernen', 'learn', k, !study)) +
         pin(p, k) +
         '</span></div>'

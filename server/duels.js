@@ -1,0 +1,276 @@
+import { randomUUID } from 'node:crypto'
+import { dist } from '../client/world.js'
+import { depthAt, sight } from '../client/depths.js'
+import { combatTime } from '../client/survival.js'
+import { maxima } from '../client/progression.js'
+import { invisible } from './karma.js'
+
+const center = { x: -56, z: 152, r: 15 }
+const combatOps = new Set(['move', 'leap', 'weapon', 'equip', 'unequip', 'bandage', 'drink', 'eat'])
+const available = (g, s) =>
+  s &&
+  !s.away &&
+  !s.match &&
+  !s.p.room &&
+  !s.p.trip &&
+  !s.p.death &&
+  !s.p.jail &&
+  !s.saddle &&
+  !s.p.mount &&
+  !depthAt(s.p) &&
+  !s.p.rescued?.length &&
+  !g.db.testProfiles?.[s.p.id] &&
+  !combatTime(s.p, g.now) &&
+  !invisible(s.p, g.now)
+const near = (a, b) => dist(a.p, b.p) <= 18 && sight(a.p, b.p)
+export class Duels {
+  constructor(game) {
+    this.g = game
+  }
+  active = new Set()
+  lobbies = new Set()
+  handle(s, m) {
+    const g = this.g,
+      p = s.p,
+      fail = (text) => g.note(p, text, 'bad')
+    if (s.match) {
+      if (m.action === 'leave' && s.match.id === m.id) this.disconnect(s)
+      return
+    }
+    const l = s.lobby
+    if (m.action === 'create' && !l) {
+      if (!available(g, s)) return fail('Nur kampffrei, zu Fuß, im Freien und ohne geborgenes Gepäck.')
+      if (!['solo', 'sides'].includes(m.mode) || s.inviteAfter > g.now) return
+      const lobby = {
+        id: randomUUID(),
+        host: s,
+        mode: m.mode,
+        until: g.now + 90000,
+        entries: new Map([[s, { side: 0, ok: true }]]),
+      }
+      s.lobby = lobby
+      this.lobbies.add(lobby)
+      return
+    }
+    if (!l || l.id !== m.id || l.until <= g.now) return
+    if (m.action === 'leave') return this.disconnect(s)
+    if (!available(g, s) || !near(s, l.host))
+      return fail('Bleibe kampffrei und in der Nähe der Duellleitung.')
+    const entry = l.entries.get(s)
+    if (m.action === 'accept') {
+      entry.ok = true
+      return
+    }
+    if (l.host !== s) return
+    if (m.action === 'invite') {
+      const q = g.online.get(m.target)
+      if (!available(g, q) || q.lobby || !near(s, q) || l.entries.size >= 8 || q.blockInvite > g.now)
+        return fail('Diese Figur steht für ein Duell gerade nicht zur Verfügung.')
+      const side = l.mode === 'solo' ? null : m.side === 0 ? 0 : 1
+      if (side !== null && [...l.entries.values()].filter((e) => e.side === side).length >= 4)
+        return fail('Diese Seite ist voll.')
+      for (const [member, entry] of l.entries) if (member !== s) entry.ok = false
+      q.lobby = l
+      l.entries.set(q, { side, ok: false })
+      g.note(q.p, p.name + ' lädt zum Übungsduell ein · Team → Duell')
+      return
+    }
+    if (m.action !== 'start') return
+    const entries = [...l.entries]
+    if (
+      entries.length < 2 ||
+      entries.some(([q, e]) => !e.ok || q.lobby !== l || !available(g, q) || !near(s, q)) ||
+      (l.mode === 'sides' && !entries.some(([, e]) => e.side === 1))
+    )
+      return fail(
+        'Alle müssen zustimmen, kampffrei und in Reichweite bleiben. Beide Seiten brauchen Teilnehmer.',
+      )
+    this.close(l)
+    this.start(l, entries)
+  }
+  close(l) {
+    for (const s of l.entries.keys()) delete s.lobby
+    this.lobbies.delete(l)
+  }
+  disconnect(s) {
+    const l = s.lobby
+    if (l) {
+      if (l.host === s) {
+        this.close(l)
+        s.inviteAfter = this.g.now + 3000
+      } else {
+        l.entries.delete(s)
+        for (const [q, e] of l.entries) if (q !== l.host) e.ok = false
+        delete s.lobby
+        s.blockInvite = this.g.now + 10000
+      }
+    }
+    if (s.match) this.exit(s.match, s, 'Duell verlassen')
+  }
+  describe(s) {
+    const l = s.lobby
+    if (!l) return
+    return {
+      id: l.id,
+      mode: l.mode,
+      host: l.host.p.id,
+      until: l.until,
+      entries: [...l.entries].map(([q, e]) => ({ id: q.p.id, name: q.p.name, ...e })),
+    }
+  }
+  // An isolated simulation uses the normal combat engine. Only the original
+  // characters live in the persistent world, including in the middle of a save.
+  start(l, entries) {
+    const g = this.g
+    const arena = new g.constructor({ spawns: [] })
+    arena.now = g.now
+    arena.arena = true
+    arena.mobs = []
+    arena.db.spawns = []
+    arena.watch.posts = []
+    arena.quests.people = []
+    const match = {
+      id: l.id,
+      mode: l.mode,
+      arena,
+      start: g.now + 3000,
+      end: g.now + 303000,
+      players: new Map(),
+    }
+    this.active.add(match)
+    for (const [i, [outer, e]] of entries.entries()) {
+      const p = structuredClone(outer.p)
+      for (const key of [
+        'guild',
+        'guildRank',
+        'team',
+        'fire',
+        'lifeflow',
+        'hidden',
+        'ward',
+        'invisibleUntil',
+        'slow',
+        'disguiseUntil',
+        'lastHit',
+        'lastAttack',
+        'engagedUntil',
+        'cooldowns',
+        'leap',
+        'mount',
+        'petProgress',
+        'duelUntil',
+      ])
+        delete p[key]
+      const side = l.mode === 'solo' ? p.id : e.side ? 'Rot' : 'Blau'
+      const a = (i / entries.length) * 2 * Math.PI
+      Object.assign(p, maxima(p), {
+        x: center.x + 4 * Math.sin(a),
+        z: center.z + 4 * Math.cos(a),
+        a: a + Math.PI,
+        pets: [],
+      })
+      if (l.mode === 'sides') {
+        p.team = side
+        const ids = (arena.db.teams[side] ??= [])
+        p.x = center.x + (e.side ? 4 : -4)
+        p.z = center.z + [0, 3, -3, 6][ids.length]
+        p.a = e.side ? -Math.PI / 2 : Math.PI / 2
+        ids.push(p.id)
+      }
+      arena.db.players[p.id] = p
+      arena.teams.characters.set(p.id, p)
+      const fighter = { p, send: outer.send, dx: 0, dz: 0, next: 0 }
+      arena.online.set(p.id, fighter)
+      delete outer.trail
+      Object.assign(outer, { match, dx: 0, dz: 0, goal: null, work: null, pet: null })
+      match.players.set(outer, { fighter, side })
+      outer.send({
+        reset: true,
+        log: 'Übungsduell · Start in 3 Sekunden · ' + (l.mode === 'solo' ? 'Jeder gegen jeden' : side),
+      })
+    }
+  }
+  route(s, m) {
+    const { arena, players, start } = s.match
+    if (this.g.now < start || players.get(s).fighter.p.hp <= 0) return
+    const { fighter } = players.get(s)
+    if (
+      combatOps.has(m.op) ||
+      (m.op === 'act' && [1, 2, 3, 8].includes(m.key)) ||
+      (m.op === 'cast' && m.spell !== 'recall') ||
+      (m.op === 'skill' && ['meditation', 'music'].includes(m.skill))
+    )
+      arena.handle(fighter, m)
+    else
+      this.g.note(s.p, 'Im Duell sind nur Kampf und Versorgung möglich. Unter Team kannst du aufgeben.')
+  }
+  snapshot(s) {
+    const m = s.match,
+      { fighter, side } = m.players.get(s)
+    const frame = m.arena.snapshot(fighter)
+    frame.online = this.g.onlineCount
+    frame.duel = {
+      center,
+      id: m.id,
+      mode: m.mode,
+      side,
+      start: m.start,
+      end: m.end,
+      count: m.players.size,
+    }
+    frame.combat = m.end - this.g.now
+    return frame
+  }
+  exit(m, s, text) {
+    const { fighter, side } = m.players.get(s)
+    fighter.p.hp = 0
+    m.arena.online.delete(s.p.id)
+    const ids = m.arena.db.teams[side]
+    if (ids) ids.splice(ids.indexOf(s.p.id), 1)
+    m.players.delete(s)
+    delete s.match
+    delete s.chart
+    s.send({ reset: true, log: text, tone: 'gold' })
+    if (new Set([...m.players.values()].map((v) => v.side)).size < 2) this.finish(m, true)
+  }
+  finish(m, won) {
+    this.active.delete(m)
+    for (const [s, v] of m.players) {
+      delete s.match
+      delete s.chart
+      s.send({
+        reset: true,
+        log: won
+          ? 'Duell gewonnen · ' + (m.mode === 'solo' ? s.p.name : 'Team ' + v.side)
+          : 'Duell endet unentschieden.',
+        tone: 'gold',
+      })
+    }
+    m.players.clear()
+  }
+  tick(dt) {
+    const g = this.g
+    for (const l of this.lobbies) if (l.until <= g.now || !available(g, l.host)) this.close(l)
+    for (const m of this.active) {
+      if (g.now >= m.end) {
+        this.finish(m, false)
+        continue
+      }
+      m.arena.tick(dt, g.now)
+      for (const [
+        s,
+        {
+          fighter: { p },
+        },
+      ] of m.players) {
+        if (p.hp <= 0) {
+          this.exit(m, s, 'Duell verloren · Du bist unverletzt zurück.')
+          continue
+        }
+        const distance = dist(p, center)
+        if (distance > center.r)
+          for (const k of ['x', 'z']) p[k] = center[k] + ((p[k] - center[k]) * center.r) / distance
+      }
+    }
+  }
+}
