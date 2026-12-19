@@ -102,7 +102,7 @@ export class Watch {
       this.game.note(p, 'Stadtwache besiegt. Der Posten bleibt drei Minuten frei.')
     }
   }
-  arrest(s, m) {
+  arrest(s, m, source = 'Die Wache von ' + m.town.name) {
     const { p } = s,
       g = this.game
     stop(s)
@@ -124,7 +124,7 @@ export class Watch {
       jail: { id: randomUUID(), town: m.town.name, until: g.now + 180000, fee: 60 },
     })
     for (const o of this.posts) if (o.target === p.id) o.target = null
-    s.send({ reset: true, tone: 'sys', log: 'Die Wache von ' + p.jail.town + ' hat dich festgenommen.' })
+    s.send({ reset: true, tone: 'sys', log: source + ' hat dich festgenommen.' })
   }
   release(s, bail) {
     const { p } = s,

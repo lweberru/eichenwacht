@@ -13,6 +13,7 @@ import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { gear, qualities } from './equipment.js'
 import { sentinel } from './foes.js'
+import { livestock } from './livestock.js'
 import { quadruped, flying } from './wildlife.js'
 import { creature } from './creatures.js'
 import { floorAt, species } from './depths.js'
@@ -875,6 +876,25 @@ export function model(o) {
       case 'arch':
         stoneArch()
         break
+      case 'rail':
+        cyl(timber, -0.826, 0.54, 0, 0.105, 1.53, 0.81, 7)
+        for (const y of [0.46, 0.99]) box(oak, 0, y, 0.041, 1.71, 0.135, 0.091)
+        break
+      case 'wheat':
+        for (let i = 0; i < 10; i++) {
+          const x = (i - 4.5) * 0.32
+          box(i % 2 ? 0x895328 : 0x73502d, x, -0.045, 0, 0.321, 0.14, 3.2)
+          for (let j = 0; j < 12; j++) {
+            const z = (j - 5.5) * 0.266 + rnd() * 0.12,
+              u = x + 0.12 * (rnd() - 0.5),
+              h = 0.62 + rnd() * 0.46
+            cyl(0xc69b34, u, h / 2, z, 0.023, h, 0.53, 4)
+            cyl(j % 3 ? 0xffce56 : 0xe9a138, u + 0.03, h, z, 0.064, 0.276, 0.3, 5, 0, 0, -0.28)
+            cyl(0xa6a039, u - 0.08, h * 0.6, z, 0.032, 0.47, 0.12, 4, 0, 0, 0.42)
+          }
+        }
+        break
+      case 'barn':
       case 'farm': {
         // Red timber barn, double doors, a hay loft and grain silos.
         const red = 0x9b3729,
@@ -1449,6 +1469,7 @@ function part(parent, x, y, z, key, draw) {
 }
 // Costume and hair are keyed by resident, independent of the player's equipment.
 const costumes = {
+  farmer: [0x613925, 'brim', 0xe8b84e],
   alrik: [0xe2d3bb, 'wizard', 0x3e3887],
   mira: [0x773b1c, 'kerchief', 0xffebc3],
   jorik: [0x502e1f, 'helmet', 0x81949e],
@@ -2625,6 +2646,7 @@ export function animal(type, saddled = false) {
     sweep,
     shape,
   }
+  if (type === 'cow' || type === 'pig') return livestock(type, root, kit)
   if (species[type].pace) return horse(type, root, kit, saddled)
   if (['fox', 'wolf', 'bear', 'stag', 'boar', 'hare'].includes(type)) return quadruped(type, root, kit)
   if (['owl', 'harpy', 'wyrm', 'drake', 'dragon', 'bat'].includes(type)) return flying(type, root, kit)

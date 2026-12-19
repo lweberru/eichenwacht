@@ -3,7 +3,13 @@ import { town, dist } from './world.js'
 import { swimming } from './land.js'
 import { depthAt } from './depths.js'
 
-export const recovery = { tree: 15 * 60000, rock: 25 * 60000, herb: 6 * 60000, cache: 12 * 60000 }
+export const recovery = {
+  wheat: 15 * 60000,
+  tree: 15 * 60000,
+  rock: 25 * 60000,
+  herb: 6 * 60000,
+  cache: 12 * 60000,
+}
 export const campChance = (p, weather) =>
   Math.min(
     100,

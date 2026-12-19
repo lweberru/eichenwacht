@@ -59,6 +59,8 @@ export class Projectiles {
             if (m.name) {
               if (!victim || victim.match || victim !== g.online.get(m.id) || m.jail || safe(m)) return
               if (source.name && !g.canPvP(source, m)) return
+            } else if (m.holding) {
+              if (!g.farms.target(source, m)) return
             } else if (m.type === 'guard') {
               if (!g.watch.target(source, m)) return
             } else if (!g.mobs.includes(m) || !g.hunts.canHit(source, m) || (safe(m) && !safe(aim)))

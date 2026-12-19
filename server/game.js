@@ -7,6 +7,8 @@ import { advanceTrip, currentVenue, visit, service } from './visits.js'
 import { trades, specialty, settlements } from '../client/provinces.js'
 import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
+import { Autonomy } from './autonomy.js'
+import { Farmsteads } from './farms.js'
 import { Watch } from './watch.js'
 import { court, chapters } from '../client/crown.js'
 import { audience, chronicle, victories, claimCrown } from './crown.js'
@@ -221,10 +223,20 @@ export class Game {
     this.events = new WorldEvents(this)
     this.hunts = new Hunts(this)
     this.watch = new Watch(this)
+    this.farms = new Farmsteads(this)
+    this.agents = new Autonomy(this)
     this.elements.tick()
     this.dialogue = new Dialogue(this, reply)
     for (const p of Object.values(this.db.players)) {
-      if (p.exposed && !p.death && !town(p) && !p.room?.royal && !p.room?.venue && !p.trip)
+      if (
+        !p.automated &&
+        p.exposed &&
+        !p.death &&
+        !town(p) &&
+        !p.room?.royal &&
+        !p.room?.venue &&
+        !p.trip
+      )
         this.unattended(p)
       else delete p.exposed
     }
@@ -407,6 +419,11 @@ export class Game {
       return
     }
     if (this.online.get(p.id)?.match || p.death || p.jail || guildmates(p, killer)) return
+    if (killer?.type === 'farmer') {
+      const post = this.watch.posts.reduce((a, b) => (dist(p, a) < dist(p, b) ? a : b))
+      delete killer.target
+      return this.watch.arrest(this.online.get(p.id), post, killer.title)
+    }
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     fall(this, p, killer)
   }
@@ -456,6 +473,8 @@ export class Game {
     if (this.online.get(p.id)?.match) return
     if (killer?.name && !this.canPvP(killer, p)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
+    const brain = p.automated && this.agents.active.get(p.id)
+    if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + 12000 }
     if (Object.keys(p.equipment || {}).some((k) => worn(p, k)?.needs.includes('armoring')))
       train(p, 'armoring')
     if (equipped(p, 'shield')) train(p, 'parry')
@@ -473,6 +492,7 @@ export class Game {
   hit(p, m, d, magic = false) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
+    if (m.holding) return this.farms.hit(p, m, d)
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
@@ -527,6 +547,8 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
+    if (p.automated && (m.op === 'build' || (m.op === 'guild' && m.action === 'create')))
+      return err('KI-Figuren dürfen weder Häuser bauen noch Gilden gründen.')
     if (!this.arena && m.op === 'duel') return this.duels.handle(s, m)
     if (s.match) return this.duels.route(s, m)
     if (p.jail) {
@@ -841,9 +863,13 @@ export class Game {
       return
     }
     if (m.op === 'eat') {
-      if (!pay(p, { bread: 1 })) return err('Kein Brot im Rucksack.')
+      const meal = k === 'loaf' || k === 'roast' ? k : 'bread'
+      if (!pay(p, { [meal]: 1 })) return err('Kein ' + names[meal] + ' im Rucksack.')
       p.sp = max.sp
-      p.hp = Math.min(max.hp, p.hp + 15 + Math.floor(rank(p, 'cooking') / 3))
+      p.hp = Math.min(
+        max.hp,
+        p.hp + { bread: 15, loaf: 18, roast: 24 }[meal] + Math.floor(rank(p, 'cooking') / 3),
+      )
       this.event(p, 'heal', p, undefined, { activity: 'eat' })
       return
     }
@@ -966,6 +992,7 @@ export class Game {
       this.engage(p)
       this.engage(q)
       p.bounty += 10
+      changeKarma(this, p, -12, 'Diebstahl')
       add(q, item, -n)
       add(p, item, n)
       perform(this, p, 'steal', q)
@@ -1013,6 +1040,7 @@ export class Game {
                 'palace',
                 'tailor',
                 'farm',
+                ...(m.id ? ['wheat'] : []),
                 'portal',
                 'seal',
                 'stall',
@@ -1111,6 +1139,7 @@ export class Game {
           this.event(p, 'craft', p, undefined, { activity: 'offering' })
           return
         }
+        if (o.type === 'wheat') return this.farms.harvest(s, o)
         if (o.type === 'herb') return gatherHerb(this, s, o)
         key = species[o.type]?.dmg === 0 && !angry(o, p, now) ? 7 : { tree: 4, rock: 5 }[o.type] || 1
         m.id = o.id
@@ -1198,6 +1227,16 @@ export class Game {
       (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
     )
     if (guard) return guard
+    if (!this.arena) {
+      const farmer = this.farms.actors.find(
+        (m) =>
+          (id ? m.id === id : m.type === 'farmer' && !Number.isFinite(heading)) &&
+          this.farms.target(p, m) &&
+          reach(p, m, range) &&
+          sight(p, m),
+      )
+      if (farmer) return farmer
+    }
     const choices = this.mobs.filter((o) => o.hp > 0 && (species[o.type].dmg || angry(o, p, this.now)))
     const other = id && this.online.get(id)?.p
     if (other && this.canPvP(p, other)) choices.push(other)
@@ -1410,7 +1449,10 @@ export class Game {
     this.now = now
     this.tickCount++
     this.teams.expire()
-    if (!this.arena) this.duels.tick(dt)
+    if (!this.arena) {
+      this.duels.tick(dt)
+      this.agents.tick()
+    }
     if (this.tickCount % 1200 === 0) this.housing.tick()
     if (this.tickCount % 20 === 0)
       for (const id in this.timber) if (this.timber[id].at + 5000 < now) delete this.timber[id]
@@ -1597,6 +1639,7 @@ export class Game {
     }
     this.projectiles.tick()
     this.watch.tick(dt)
+    if (!this.arena) this.farms.tick(dt)
     if (!this.arena && this.tickCount % 5 === 0)
       for (const s of this.online.values()) if (!s.match && now >= s.greetAt) this.dialogue.greet(s)
     const players = this.players.filter((p) => !invisible(p, now))
@@ -1773,6 +1816,7 @@ export class Game {
         a: q.a,
         type: 'player',
         away: !!away,
+        automated: q.automated || undefined,
         hostile: (this.arena && this.canPvP(p, q)) || undefined,
         side: this.arena ? q.team : undefined,
         grouped: q.team ? true : undefined,
@@ -1819,6 +1863,9 @@ export class Game {
         })
       }
     }
+    if (!p.room && !this.arena)
+      for (const m of this.farms.actors)
+        if (m.hp > 0 && near(m)) entities.push(this.farms.describe(p, m))
     if (!p.room)
       for (const m of this.watch.posts) if (m.hp > 0 && near(m)) entities.push(this.watch.describe(p, m))
     for (const m of this.mobs)

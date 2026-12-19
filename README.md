@@ -14,6 +14,8 @@ Unter [Bewegung](https://eisenwacht.klue.de/angriffe.html?bewegung) kannst du Ge
 
 Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
+Beim ersten Start ist **Hoch** voreingestellt, auch auf dem iPad. Die Wahl bleibt im lokalen Speicher des Browsers oder der installierten Web-App erhalten. Andere Geräte, getrennte Browserprofile und gelöschte Websitedaten beginnen mit der Voreinstellung. Der Link mit `?lite` startet bei noch fehlender Auswahl sparsam.
+
 Unter **O → Grafik** oder über **Porträt → Einstellungen** schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
 ## Gemeinsam entwickeln
@@ -601,6 +603,26 @@ Die Palisaden sind am südlichen Tor offen. Halte zwischen Haupthütte und Wacht
 
 ![Kettenblitz trifft mehrere Gegner in der Dornenwacht](docs/Dornenwacht.jpg)
 
+## Bauernhöfe und Ernte
+
+Die goldenen Punkte auf der Karte markieren sechs Höfe. Lindenacker liegt bei **79 / −17** östlich von Lichtfurt. Auf dem Hof findest du eine Scheune, einen Acker und eine Weide mit einem offenen Tor.
+
+| Hof | X | Z | Bauer |
+| --- | ---: | ---: | --- |
+| Lindenacker | 79 | −17 | Jost |
+| Sonnenhof | −84 | 164 | Jakob |
+| Möwenhof | 168 | 110 | Ole |
+| Rotweide | −272 | −9 | Konrad |
+| Distelgrund | −55 | −93 | Emil |
+| Goldhalm | 76 | 157 | Tamme |
+
+Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp Sonnenhof` führt weiter zum alten Ereignisziel.
+
+* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
+* **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
+* **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
+* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
+
 ## Weltereignisse
 
 Ein Hornsignal und eine Meldung erreichen alle Figuren in der Welt, auch im Dungeon und bei geschlossenem Chat. Links unter dem Auftragsbuch stehen das Ziel, die gemeinsame Fortschrittsanzeige, Richtung und Restzeit. Klicke darauf oder öffne **M**. Auf erkundetem Gelände markieren leuchtende Ringe die Gruppe und die kleine Karte zeigt die einzelnen Gegner. Unter Tage musst du zuerst zum Ausgang im Süden.
@@ -806,6 +828,19 @@ Melde dich mit deinem eigenen Konto an. Öffne in der Figurenwahl **Serververwal
 
 Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Weltmeldungen senden, Registrierungen und PvP steuern, den Ertrag für Holz, Erz und Fisch ändern, Wetter setzen und eine Sicherung anlegen. Über **O → Figur wechseln** erreichst du die Figurenwahl auch während des Spiels.
 
+### KI-Abenteurer verwalten
+
+1. Gehe aus dem Spiel in die Figurenauswahl und öffne **Welt verwalten → KI-Abenteurer → KI-Figur anlegen**.
+2. Wähle Namen, Hintergrundgeschichte, Gesinnung und eine der fünf Vorlagen. Klappe **Neigungen** auf, um die 47 Fertigkeiten einzeln von 1 bis 5 zu gewichten. Der Wechsel der Vorlage setzt die Gewichte zurück. Die Zahlen steuern Interessen und verleihen keine Fertigkeitsränge.
+3. Lege Spielzeit und Schlafzeit in Minuten fest, jeweils zwischen 1 und 1.440. Mit den Vorgaben spielt die Figur 45 Minuten und schläft 90 Minuten. **Schlafende Figur erstellen** speichert sie zunächst abgemeldet.
+4. **Aktivieren** startet die erste Spielphase. **Aktualisieren** zeigt Tätigkeit, offene Restzeit und erledigte Aufträge. Unter **Profil und Zeiten bearbeiten** kannst du den Plan ändern. Zeiten zählen vom Beginn der aktuellen Phase. **Deaktivieren** beendet das Spiel sofort, auch in der Wildnis. Die Figur verlässt dabei das Team und bleibt bis zur Aktivierung abgemeldet. Schlafzeiten laufen bei einem Serverneustart weiter. Für Ausfallzeiten erhält sie keine Übung.
+
+Bis zu zwölf Zeitpläne können gleichzeitig aktiv sein. Die Figuren tragen die Kennzeichnung **KI** in der Welt und Rangliste. Sie erhalten die übliche Startausrüstung und entwickeln sich durch echte Aktionen. Sie erledigen Nebenaufträge, sammeln, fertigen Gegenstände, handeln, kämpfen, zähmen Tiere, nehmen Einladungen an und laden andere zur Gruppe ein. Erst wenn du eine Einladung annimmst, trittst du dem Team bei. Eine eingeladene KI folgt der Teamleitung an der Oberfläche und unterstützt sie. KI-Figuren bauen keine Häuser und gründen keine Gilden.
+
+Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Teamleitung schon bei leichteren Verletzungen. **Böse Figuren dürfen selbst angreifen** und fremdes Eigentum stehlen. Für Angriffe auf Spieler muss PvP aktiv sein. Beide Seiten müssen sich außerhalb von Schutzzonen befinden. Team- und Gildenschutz gelten weiterhin. Eine KI sucht sich keine abgemeldeten Figuren als Opfer. Nach einem begonnenen Überfall bleibt das Ziel zehn Minuten vor neuen KI-Überfällen geschützt, solange der Server läuft.
+
+Alle vier Minuten kann der konfigurierte Modelldienst je wacher Figur ein Ziel vorschlagen. Übermittle in der Hintergrundgeschichte nur erfundene Inhalte. Zum Modell gehen Geschichte, Gesinnung, Interessen, Fertigkeitsränge, Lebenspunkte, Teamstatus, Tätigkeit und eigene Auftragsfortschritte. Der Server akzeptiert daraus nur eine bekannte Fertigkeit oder ein Auftragsziel. Bewegung, Kampf und Belohnungen laufen über die Spielregeln weiter, auch wenn der Dienst nicht antwortet. Für diese Planung stehen insgesamt 180 Anfragen pro Stunde zur Verfügung.
+
 ### Einen weiteren Admin ernennen
 
 Öffne als **Erster Admin** die **Figurenwahl → Welt verwalten → Konten**. Wähle neben dem Anmeldenamen **Zum Admin ernennen** und bestätige. Das gilt sofort für alle Figuren des Kontos, auch wenn die Person gerade abgemeldet ist. Falls das Konto gesperrt ist, gib es vorher frei. An derselben Stelle kannst du **Rolle entziehen** wählen.
@@ -847,7 +882,27 @@ Der letzte Befehl führt zu einem möglichen Bauplatz. Ist er belegt, gehe bis z
 
 **Teleport.** Mit `/tp Dornhafen`, `/tp Feuer von Dornhafen`, `/tp Nele`, `/tp 245 81` oder `/tp @Ada von See` reist du selbst. Im Reiter **Teleport** stehen Orte, Ziele und aktuell anwesende Figuren. Dungeonziele führen zum Eingang. Gebäude und Bäume werden bei der Landung berücksichtigt. Für private Häuser gelten weiter die Zutrittsrechte.
 
-### Weltereignisse verwalten
+### Bauernhöfe und Ernte
+
+Die goldenen Punkte auf der Karte markieren sechs Höfe. Lindenacker liegt bei **79 / −17** östlich von Lichtfurt. Auf dem Hof findest du eine Scheune, einen Acker und eine Weide mit einem offenen Tor.
+
+| Hof | X | Z | Bauer |
+| --- | ---: | ---: | --- |
+| Lindenacker | 79 | −17 | Jost |
+| Sonnenhof | −84 | 164 | Jakob |
+| Möwenhof | 168 | 110 | Ole |
+| Rotweide | −272 | −9 | Konrad |
+| Distelgrund | −55 | −93 | Emil |
+| Goldhalm | 76 | 157 | Tamme |
+
+Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp Sonnenhof` führt weiter zum alten Ereignisziel.
+
+* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
+* **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
+* **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
+* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
+
+## Weltereignisse verwalten
 
 Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt eine der sieben Begegnungen starten und eine aktive Begegnung beenden. **Automatik pausieren** verhindert weitere Zufallsstarts und lässt das laufende Ereignis ausspielen. Manuelle Starts bleiben möglich. Mit **Aktualisieren** rufst du den aktuellen Stand ab.
 
@@ -866,7 +921,7 @@ Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist
 node server/main.js
 ```
 
-Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. Das Terminal bleibt während des Spiels offen. Strg+C speichert und beendet die Welt. Bei niedriger Bildrate kannst du unter **O** die Grafik reduzieren oder die Adresse mit `/?lite` öffnen.
+Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. Das Terminal bleibt während des Spiels offen. Strg+C speichert und beendet die Welt. Bei niedriger Bildrate kannst du unter **O** die Grafik reduzieren. Ohne gespeicherte Wahl kannst du auch mit `/?lite` starten.
 
 | Umgebungsvariable | Standard | Wirkung |
 | --- | --- | --- |

@@ -1,3 +1,4 @@
+import { agentPanel, agentInput, biases } from './agents.js'
 import { watchRelease } from './updates.js'
 import { atelier, readLook, preview, portrait } from './wardrobe.js'
 import { events } from './events.js'
@@ -145,6 +146,7 @@ export function gate(transmit, leave, audio) {
          .map(([k, e]) => button(e.title + ' starten', 'startEvent', k))
          .join('')
  }</div>
+ ${agentPanel(m, esc, button)}
  <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
  <div class="topline"><b>Konten · ${m.users.length}</b>${button('Aktualisieren', 'admin')}</div>
  ${m.users.map((u) => `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`).join('')}`,
@@ -162,12 +164,16 @@ export function gate(transmit, leave, audio) {
     transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
   }
   root.oninput = (e) => {
+    if (e.target.name === 'profile' && e.target.form?.classList.contains('traveller'))
+      for (const [k, v] of Object.entries(biases(e.target.value)))
+        e.target.form.elements['pref-' + k].value = v
     if (mode === 'create' && e.target.name !== 'character') preview(root)
     if (mode === 'admin') q('#account-error').textContent = ''
   }
   root.onsubmit = (e) => {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.target))
+    if (e.target.classList.contains('traveller')) return transmit(agentInput(e.target, values))
     if (e.target.id === 'activate') return secret({ op: 'activate', code: values.code.trim() })
     if (e.target.id === 'rules')
       return transmit({

@@ -45,7 +45,8 @@ function section(k) {
   if (gear[k]) return gear[k].damage ? 'Waffen' : 'Schutz'
   if (k.startsWith('scroll_')) return 'Rollen'
   if (herbs[k]) return 'Kräuter'
-  if (elixirs[k] || ['bread', 'potion', 'bandage', 'fish'].includes(k)) return 'Vorräte'
+  if (elixirs[k] || ['grain', 'meat', 'loaf', 'roast', 'bread', 'potion', 'bandage', 'fish'].includes(k))
+    return 'Vorräte'
   if (['wood', 'ore', 'resin', 'shard', 'core', 'ruby', 'dew'].includes(k)) return 'Rohstoffe'
   return 'Sonstiges'
 }
@@ -118,8 +119,8 @@ function description(p, now, k, { button, tags }) {
           ? button('Verbinden', 'bandage')
           : k === 'potion'
             ? '<button data-act="8">Trinken</button>'
-            : k === 'bread'
-              ? button('Essen', 'eat')
+            : ['bread', 'roast', 'loaf'].includes(k)
+              ? button('Essen', 'eat', k)
               : k.startsWith('scroll_')
                 ? '<button data-go="magic">Zauberbuch</button>'
                 : k === 'rune'

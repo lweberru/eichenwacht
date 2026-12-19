@@ -93,7 +93,7 @@ for (const [k, v] of Object.entries(gear))
     item: k,
     hint: qualities[v.tier].name + ' · ' + statText(v) + ' · ' + requirements(v),
   })
-const uses = { bread: 'eat', bandage: 'bandage', torch: 'torch' }
+const uses = { roast: 'eat', loaf: 'eat', bread: 'eat', bandage: 'bandage', torch: 'torch' }
 for (const key of Object.keys(names)) {
   if (key === 'potion' || Object.hasOwn(gear, key)) continue
   const op = Object.hasOwn(elixirs, key) ? 'drink' : uses[key]

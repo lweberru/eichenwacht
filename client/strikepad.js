@@ -154,6 +154,7 @@ const actionArt = {
   loot: 'bag',
   tree: 'axe',
   rock: 'pick',
+  wheat: 'flower',
   herb: 'flower',
   cache: 'bag',
   farm: 'craft',

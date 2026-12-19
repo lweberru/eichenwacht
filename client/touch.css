@@ -573,8 +573,9 @@ html.page-zoom :is(#hud, #hud *, #scene, #panel, #panel *) {
   touch-action: auto !important;
   touch-action: pinch-zoom !important;
 }
+/* Keep the pad hit-testable even if WebKit misses the final resize event. */
 .page-zoom #stick {
-  pointer-events: none;
+  pointer-events: auto;
 }
 #dismiss-full {
   display: none;

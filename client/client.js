@@ -107,7 +107,7 @@ function cancelAim() {
 $('#aim').onclick = cancelAim
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
-  if (target?.type === 'player') return { id }
+  if (target?.type === 'player' || ['pig', 'cow'].includes(target?.type)) return { id }
   if (target?.type === 'guard' && target.hostile) return { id }
   if (target && (species[target.type]?.dmg || target.hostile)) {
     if (dist(player, target) <= range) return { id }
@@ -191,7 +191,7 @@ function quick(i) {
   else if (v.special !== undefined) act(1, undefined, v.special)
   else if (v.skill) send({ op: 'skill', skill: v.skill })
   else if (v.craft) send({ op: 'craft', item: v.craft })
-  else if (v.op) send({ op: v.op, item: v.op === 'drink' ? v.key : undefined })
+  else if (v.op) send({ op: v.op, item: ['eat', 'drink'].includes(v.op) ? v.key : undefined })
   else if (v.key.startsWith('scroll_')) ui.openScroll(v.key.slice(7))
   else if (v.page) ui.open(v.page, v.page === 'material' ? v.key : undefined)
   else if (v.switchTo) send({ op: 'weapon', item: v.switchTo, group: v.family })
@@ -441,6 +441,7 @@ function steer(dx, dz, run = false) {
   send({ op: 'move', ...dir })
 }
 function release() {
+  orbit = null
   cancelAim()
   touch.reset()
   keys.clear()
@@ -586,6 +587,7 @@ const verbs = {
   seal: 'Siegel erwecken',
   cache: 'Schloss öffnen',
   herb: 'Sternkraut sammeln',
+  wheat: 'Getreide ernten · −12 Karma',
   rock: 'Erz abbauen',
   tree: 'Holz fällen',
   farm: 'Scheune reparieren',
@@ -633,7 +635,7 @@ function pick(x, y, touchLabel = false) {
         !o ||
         !(
           o.type === 'player' ||
-          o.type === 'guard' ||
+          ['cow', 'pig', 'farmer', 'guard'].includes(o.type) ||
           species[o.type]?.dmg ||
           o.hostile ||
           verbs[o.type]
@@ -662,6 +664,10 @@ function pick(x, y, touchLabel = false) {
         tree: 2.52,
         house: 3.3,
         farm: 2.8,
+        cow: 1.04,
+        pig: 0.65,
+        wheat: 0.6,
+        farmer: 1.3,
         guard: 1.26,
         player: o.swimming ? 0.5 : 1.15,
         orcChief: 1.41,
@@ -735,8 +741,8 @@ document.addEventListener('click', (e) => {
   ui.open('')
   stickEditor.open()
 })
-const gestures = gameGestures(document, window.visualViewport, release)
 let orbit
+const gestures = gameGestures(document, window.visualViewport, release, touch.reset)
 canvas.onpointerdown = (e) => {
   if (gestures.recovering || !ready || state?.me.death) return
   if (e.button === 2 && e.pointerType !== 'touch') {
@@ -760,6 +766,21 @@ function choose(e) {
     cancelAim()
     focus = null
     return
+  }
+  if (o?.type === 'cow' || o?.type === 'pig' || o?.type === 'farmer') {
+    if (o.type === 'farmer' && !o.hostile) return notice(o.title + ' bewacht das Vieh und die Ernte.')
+    goal = null
+    if (focus === o.id || o.hostile) {
+      focus = o.id
+      return act(1, o.id)
+    }
+    focus = o.id
+    return notice(
+      o.title +
+        ' ausgewählt · Töten kostet ' +
+        (o.type === 'cow' ? 24 : 18) +
+        ' Karma · Erneut antippen oder angreifen.',
+    )
   }
   if (o?.type === 'guard') {
     if (!o.hostile) return notice('Stadtwache · Hält Ausschau nach Geächteten.')
@@ -972,6 +993,7 @@ function overlays(arr, now) {
         o.z,
         o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
         o.name +
+          (o.automated ? ' · KI' : '') +
           (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +
           (o.climbing ? ' · Klettern' : '') +
           (o.lifeflowUntil > state.now
@@ -989,6 +1011,15 @@ function overlays(arr, now) {
             : friendly(state, o.id)
               ? 'deliver'
               : 'other',
+      )
+    else if (['cow', 'pig', 'farmer'].includes(o.type))
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        o.type === 'farmer' ? 2.95 : o.type === 'cow' ? 2 : 1.35,
+        o.title + (o.hp < o.max || focus === o.id ? ' · ' + Math.ceil(o.hp) + ' / ' + o.max : ''),
+        o.hostile ? 'foe raider' : focus === o.id ? 'deliver' : 'watch',
       )
     else if (o.type === 'guard')
       tag(
@@ -1197,6 +1228,7 @@ function updateAction(arr) {
         : o.ownerId && (o.guildmate || friendly(state, o.ownerId))
           ? 'Gepäck von ' + o.name + ' bergen'
           : 'Plündern · ' + o.name
+    if (o.type === 'wheat') msg = 'Ernten · ' + (work?.id === o.id ? 1 : 0) + '/2 · −12 Karma'
     if (o.type === 'farm') msg = 'Reparieren · 2 Holz'
     if (o.type === 'venue') {
       msg = o.title + ' betreten'
@@ -1250,7 +1282,13 @@ function updateAction(arr) {
     }
   }
   const hostile =
-    focus && state.entities.some((q) => q.id === focus && (species[q.type]?.dmg || q.hostile) && !q.pet)
+    focus &&
+    state.entities.some(
+      (q) =>
+        q.id === focus &&
+        (['cow', 'pig'].includes(q.type) || species[q.type]?.dmg || q.hostile) &&
+        !q.pet,
+    )
   const symbol = interactionIcon(state, o, hostile)
   primaryButton($('#strikepad'), state, symbol, msg, icon, caption)
   if ($('#use').dataset.msg !== msg) {
@@ -1263,7 +1301,8 @@ function updateAction(arr) {
       $('#use button').append(msg)
     }
   }
-  if (symbol && (o.type === 'tree' || o.type === 'rock' || o.type === 'herb')) return o
+  if (symbol && (o.type === 'wheat' || o.type === 'tree' || o.type === 'rock' || o.type === 'herb'))
+    return o
 }
 // Keep input responsive independently of GPU frame time.
 let lastSim = performance.now()

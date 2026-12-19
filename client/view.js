@@ -1,3 +1,4 @@
+import { lowQuality } from './quality.js'
 import { activityTime } from './activity.js'
 import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
@@ -38,8 +39,7 @@ import {
   bridgeModel,
 } from './models.js'
 export function createView(canvas) {
-  const quick =
-    new URLSearchParams(location.search).has('lite') || matchMedia('(pointer:coarse)').matches
+  const quick = lowQuality()
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: !quick,
@@ -323,6 +323,9 @@ export function createView(canvas) {
     tailor: 7,
     mill: 8,
     farm: 10,
+    barn: 10,
+    rail: 2,
+    wheat: 2,
     herb: 1.55,
     watch: 6,
     cache: 2.1,
@@ -461,7 +464,7 @@ export function createView(canvas) {
       )
         continue
       if (o.type === 'peak') continue
-      if (['herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
+      if (['wheat', 'herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
       const cut =
         o.type === 'tree' && state.spent.includes(o.id) && !state.blazes.some((b) => b.id === o.id)
@@ -527,6 +530,7 @@ export function createView(canvas) {
       const inn =
           ['venue', 'district', 'palace', 'tailor'].includes(o.type) ||
           o.type === 'farm' ||
+          o.type === 'barn' ||
           o.type === 'house' ||
           o.type === 'inn',
         tree = o.type === 'tree',
@@ -730,7 +734,9 @@ export function createView(canvas) {
     }
     // Keep the tool in hand between strokes at the same node. Attacks take precedence.
     const working = state.work && !state.combat && hover?.id === state.work.id && !hover.burning
-    const toolAtNode = working ? { tree: 'axe', rock: 'pick', herb: 'gather' }[hover.type] : null
+    const toolAtNode = working
+      ? { tree: 'axe', rock: 'pick', wheat: 'gather', herb: 'gather' }[hover.type]
+      : null
     let kit
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
@@ -747,15 +753,17 @@ export function createView(canvas) {
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
       const role =
-        remote.type === 'guard'
-          ? 'armor'
-          : remote.type === 'player'
-            ? remote.armor
-              ? 'armor'
-              : remote.id === p.id
-                ? 'hero'
-                : 'friend'
-            : remote.type
+        remote.type === 'farmer'
+          ? 'friend'
+          : remote.type === 'guard'
+            ? 'armor'
+            : remote.type === 'player'
+              ? remote.armor
+                ? 'armor'
+                : remote.id === p.id
+                  ? 'hero'
+                  : 'friend'
+              : remote.type
       const attire =
         remote.type === 'player'
           ? [
@@ -782,8 +790,17 @@ export function createView(canvas) {
         const previous = m
         if (m) scene.remove(m)
         m =
-          remote.type === 'player' || remote.type === 'npc' || remote.type === 'guard'
-            ? hero(role, remote.color, remote.weapon, remote.type === 'npc' ? remote.id : '', remote)
+          remote.type === 'player' ||
+          remote.type === 'npc' ||
+          remote.type === 'guard' ||
+          remote.type === 'farmer'
+            ? hero(
+                role,
+                remote.color,
+                remote.weapon,
+                remote.type === 'npc' ? remote.id : remote.type === 'farmer' ? 'farmer' : '',
+                remote,
+              )
             : animal(role)
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
         if (remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {

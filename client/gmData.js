@@ -1,3 +1,4 @@
+import { farms } from './farms.js'
 import { castle, landmarks, ruins, spells } from './world.js'
 import { depths, species } from './depths.js'
 import { camps } from './frontier.js'
@@ -19,6 +20,7 @@ export const places = [
   ...ports.map((o) => ['Hafen ' + o.name, 'Häfen', o]),
   ...wards.map((o) => [o.quarter, 'Viertel', o]),
   ...[castle, ...landmarks, ...sights].map((o) => [o.title, 'Sehenswürdigkeiten', o]),
+  ...farms.map((o) => ['Hof ' + o.title, 'Bauernhöfe', o]),
   ...ruins.map(([x, z, title]) => [title, 'Ruinen', { x, z }]),
   ...depths.map((o) => [o.name, 'Dungeoneingänge', o.gate]),
   ...camps.map((o) => [o.name, 'Orklager', o]),

@@ -11,25 +11,30 @@ export function opportunities(s) {
     items = []
   const add = (name, image, op, item, id) => items.push({ name, image, op, item, id })
   if (p.trip || p.death || p.jail) return items
+  if (s.canCook && p.bag.grain >= 2) add('Landbrot backen', 'loaf', 'craft', 'loaf')
+  if (s.canCook && p.bag.meat && p.bag.herb) add('Braten zubereiten', 'roast', 'craft', 'roast')
   if (s.canCook && p.bag.fish && p.bag.herb) add('Brot backen', 'bread', 'craft', 'bread')
   if (!p.room && !s.duel) {
     const around = s.entities
       .filter((o) => !o.pet && o.id !== p.id && sight(p, o))
       .sort((a, b) => dist(p, a) - dist(p, b))
     const victim = around.find((o) => o.type === 'player' && actionsForPlayer(s, o).canSteal)
-    if (victim && !(p.stealAt > now)) add('Stehlen · ' + victim.name, 'gold', 'theft', null, victim.id)
+    if (victim && !(p.stealAt > now))
+      add('Stehlen · −12 Karma · ' + victim.name, 'gold', 'theft', null, victim.id)
     const reach = (o) => dist(p, o) <= 2.3 + (o.r || 0)
     if (!p.mount) {
       if (p.bag.lockpick && !(p.lockLesson > now) && markets.some((o) => dist(o, p) <= 3.8 + (o.r || 0)))
         add('Übungsschloss · 1 Dietrich', 'lockpick', 'skill', 'locks')
       const nodes = localObjects(p, 5).filter((o) => reach(o) && !s.spent?.includes(o.id))
       for (const [type, title, art] of [
+        ['wheat', 'Getreide ernten · −12 Karma', 'grain'],
         ['tree', 'Holz fällen', 'wood'],
         ['rock', 'Erz abbauen', 'ore'],
         ['herb', 'Kraut prüfen', 'herb'],
         ['cache', 'Schloss öffnen', 'lockpick'],
       ]) {
-        const o = nodes.find((o) => o.type === type)
+        const o =
+          nodes.find((o) => o.type === type && o.id === s.work?.id) || nodes.find((o) => o.type === type)
         if (o && (type !== 'cache' || p.bag.lockpick)) add(title, art, 'act', 0, o.id)
       }
       if (fishing(p)) add(s.work?.kind === 'fish' ? 'Einholen' : 'Angeln', 'fish', 'act', 6)

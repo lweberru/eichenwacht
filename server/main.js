@@ -1,3 +1,4 @@
+import { completion } from './model.js'
 import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
@@ -33,6 +34,12 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+game.agents.planner = completion(process.env, fetch, {
+  budget: 180,
+  timeout: 8500,
+  limit: 64,
+  temperature: 0.65,
+})
 // A shot can arrive between two simulation ticks. Count its full flight
 // from receipt instead of backdating it to the last frame.
 game.projectiles.clock = Date.now
@@ -137,7 +144,7 @@ setInterval(() => {
   const now = Date.now()
   game.tick(Math.min(0.1, (now - last) / 1000), now)
   last = now
-  for (const s of game.online.values()) if (!s.away) game.sendSnapshot(s)
+  for (const s of game.online.values()) if (!s.away && !s.p.automated) game.sendSnapshot(s)
 }, 50)
 let presence = 0
 setInterval(() => {

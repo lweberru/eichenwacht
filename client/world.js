@@ -1,3 +1,4 @@
+import { seedFarms, farms, onFarm } from './farms.js'
 import { shapeLand, levelPlot, leap } from './relief.js'
 import { provinces, zones } from './provinces.js'
 import { districts } from './city.js'
@@ -51,6 +52,7 @@ export const zone = (p) =>
   depthAt(p)?.name ||
   town(p)?.quarter ||
   town(p)?.name ||
+  farms.find((f) => onFarm(p, f, 2))?.title ||
   campAt(p)?.name ||
   ruins.find(([x, z]) => Math.hypot(x - p.x, z - p.z) < 28)?.[2] ||
   landmarks.find((o) => dist(o, p) < 9)?.title ||
@@ -65,6 +67,10 @@ export const names = {
   herb: 'Sternkraut',
   fish: 'Forelle',
   potion: 'Heiltrank',
+  grain: 'Getreide',
+  meat: 'Rohfleisch',
+  loaf: 'Landbrot',
+  roast: 'Braten',
   bread: 'Brot',
   sword: 'Stahlklinge',
   armor: 'Kettenhemd',
@@ -81,6 +87,8 @@ export const recipes = {
   sword: { cost: { ore: 4, wood: 2 }, skill: 'smith' },
   armor: { cost: { ore: 6 }, skill: 'smith' },
   chest: { cost: { wood: 8, ore: 2 }, skill: 'craft' },
+  loaf: { cost: { grain: 2 }, skill: 'cooking' },
+  roast: { cost: { meat: 1, herb: 1 }, skill: 'cooking' },
   bread: { cost: { fish: 1, herb: 1 }, skill: 'craft' },
 }
 export const price = {
@@ -140,6 +148,7 @@ export const label = {
   loot: 'Beute',
   house: 'Heim',
   farm: 'Sonnenhof',
+  wheat: 'Getreide · Ernte kostet 12 Karma',
   ruin: 'Runenstein',
 }
 function add(type, x, z, r = 0, a = 0, s = 1) {
@@ -428,6 +437,7 @@ provinces(objects, add, dist, reserve, empty)
 expanded = true
 scatter(63500, true)
 shapeLand(objects, zones, random(72489))
+seedFarms(objects, add)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -511,6 +521,7 @@ export function plot(p) {
 }
 export function siteProblem(h, homes, people, loot) {
   if (zones.some((t) => dist(h, t) < t.r + 4)) return 'Halte mindestens 4 m Abstand zur Stadtgrenze.'
+  if (farms.some((f) => onFarm(h, f, 4))) return 'Halte Felder und Weiden frei.'
   if (road(h.x, h.z) < 3.7) return 'Halte die Poststraße frei.'
   if (campAt(h)) return 'Hier verteidigen Orks ihr Lager.'
   if (portals.some((o) => dist(h, o) <= 7)) return 'Halte mehr als 7 m Abstand zum Portal.'

@@ -162,6 +162,8 @@ test(
     assert.equal(other.old.length, 0)
     assert.equal(other.bootstrap, false)
     await b.secret({ op: 'activate', code }, deny)
+    await b.request({ op: 'admin', action: 'agentSave' }, deny)
+    await b.request({ op: 'admin', action: 'agentOn' }, deny)
     await b.request({ op: 'admin', action: 'spawns' }, deny)
     await b.request({ op: 'import', id: old.id }, deny)
     await b.request({ op: 'select', id: old.id }, deny)

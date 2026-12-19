@@ -526,6 +526,8 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Stahlklinge | Schmiedekunst | 0 | 4 × Eisenerz, 2 × Holz |
 | 1 | Kettenhemd | Schmiedekunst | 0 | 6 × Eisenerz |
 | 1 | Bausatz | Schreinerei | 0 | 8 × Holz, 2 × Eisenerz |
+| 1 | Landbrot | Kochen | 0 | 2 × Getreide |
+| 1 | Braten | Kochen | 0 | 1 × Rohfleisch, 1 × Sternkraut |
 | 1 | Brot | Kochen | 0 | 1 × Forelle, 1 × Sternkraut |
 | 1 | Hirtenflöte | Schreinerei | 0 | 2 × Holz, 1 × Glutharz |
 | 1 | Reiselaute | Schreinerei | 0 | 4 × Holz, 2 × Glutharz, 1 × Eisenerz |

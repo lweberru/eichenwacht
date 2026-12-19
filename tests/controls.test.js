@@ -377,7 +377,14 @@ test('One finger can switch axes while running and two scene fingers only zoom',
   assert.deepEqual(zooms, [1.5])
   assert.equal(taps, 0)
   assert.deepEqual(touch.axis, { x: 0, z: -1, run: true })
+  // A browser pinch can discard the primary pointer without a pointerup.
+  pad.onpointerdown({ ...finger(8, 95, 50), isPrimary: true })
   pad.onpointerup(finger(1, 50, 5))
+  assert.equal(touch.axis.x, 1)
+  pad.hasPointerCapture = () => false
+  pad.onpointerdown(finger(9, 5, 50))
+  assert.equal(touch.axis.x, -1)
+  pad.onpointercancel(finger(9, 5, 50))
   assert.equal(touch.axis.run, false)
 })
 

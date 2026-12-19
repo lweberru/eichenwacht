@@ -1,3 +1,5 @@
+import { lowQuality, rememberQuality } from './quality.js'
+import { farms } from './farms.js'
 import { spellRack } from './spellRack.js'
 import { attributeText, potionText } from './vitalText.js'
 import { characterSheet, equipmentAction, showFigure } from './character.js'
@@ -173,6 +175,10 @@ const tags = {
   sword: '+12 Nahkampfschaden',
   ruby: 'Opfergabe oder Tierfutter',
   potion: 'Heilt 45–120 Leben',
+  grain: 'Vom Acker · für Landbrot',
+  meat: 'Von Rind oder Schwein · für Braten',
+  loaf: 'Heilt 18 Leben und füllt Ausdauer',
+  roast: 'Heilt 24 Leben und füllt Ausdauer',
   bread: 'Heilt 15 Leben und füllt Ausdauer',
   chest: 'Zum Hausbau',
   fish: 'Zum Zähmen und Züchten',
@@ -280,7 +286,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     stories = false,
     signature = '',
     shop = '',
-    lite = new URLSearchParams(location.search).has('lite') || matchMedia('(pointer:coarse)').matches,
+    lite = lowQuality(),
     channel = 'world',
     lastMap = 0,
     zoneName = ''
@@ -831,6 +837,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'quality') {
       lite = !lite
       quality(lite)
+      rememberQuality(lite)
       signature = ''
       render()
       return
@@ -2039,6 +2046,7 @@ function map(c, s, full, survey) {
   }
   if (!depth) {
     paintRoute(g, X, Z, k)
+    for (const f of farms) disk(f.x, f.z, full ? 8 : 6, '#edb746', true)
     for (const o of venues) {
       const port = o.kind === 'port',
         station = port || o.kind === 'post'
@@ -2062,15 +2070,17 @@ function map(c, s, full, survey) {
         o.x,
         o.z,
         full ? (depth ? 10 : o.type === 'player' ? 5 : 2.6) : o.type === 'player' ? 8 : 6,
-        o.type === 'guard'
-          ? '#ffda67'
-          : species[o.type]?.dmg === 0
-            ? '#ffba46'
-            : o.type === 'player'
-              ? o.hostile || o.karma < 0
-                ? '#ff2929'
-                : '#4ed5fa'
-              : '#ff5646',
+        ['cow', 'pig', 'farmer'].includes(o.type) && !o.hostile
+          ? '#dbc58d'
+          : o.type === 'guard'
+            ? '#ffda67'
+            : species[o.type]?.dmg === 0
+              ? '#ffba46'
+              : o.type === 'player'
+                ? o.hostile || o.karma < 0
+                  ? '#ff2929'
+                  : '#4ed5fa'
+                : '#ff5646',
         !full,
       )
   if (full && !depth) {

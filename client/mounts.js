@@ -63,5 +63,5 @@ export function smoothStep(t, from, to) {
 export const seatHeight = (u) =>
   smoothStep(u, 0.12, 0.68) + 0.21 * Math.sin(Math.PI * smoothStep(u, 0.33, 1))
 export function requiresFooting(o) {
-  return !o.burning && ['tree', 'herb', 'rock', 'fish', 'loot', 'cache'].includes(o.type)
+  return !o.burning && ['tree', 'wheat', 'herb', 'rock', 'fish', 'loot', 'cache'].includes(o.type)
 }

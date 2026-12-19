@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.36.0 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.37.0 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -10,6 +10,9 @@
 
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
+| Grafik und PWA | Hoch als Voreinstellung, Auswahl pro Browser oder Web-App gespeichert. Der Steuerknüppel erkennt verlorene Kontakte und prüft nach Browserzoom die sichtbare Breite beim nächsten Drücken erneut. | Einstellungen → Grafik, Spielansicht |
+| Höfe | Sechs Bauern mit Scheunen, 54 erntbare Parzellen, zwölf Kühe und zwölf Schweine in umzäunten Weiden. Getreide, Rohfleisch, Landbrot, Braten. Karmaabzug bei Diebstahl und Viehtötung, Verfolgung und Haft bei Niederlage. | Goldene Kartenpunkte, z. B. Lindenacker bei 79 / −17 |
+| KI-Abenteurer | Freie Biografie, drei Gesinnungen, fünf Vorlagen und Gewichte für alle 47 Fertigkeiten. Bis zu zwölf aktive Zeitpläne, Abmelden, wiederkehrende Spiel- und Schlafphasen, Modellimpulse und lokale Steuerung. Nebenaufträge, Sammeln, Handwerk, Tierhaltung, Teamspiel, PvE und bei bösen Figuren auch eigenständiges PvP. | Welt verwalten → KI-Abenteurer |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
 | Bewegung der Figuren | Zwischenbilder für Position und Blickrichtung von Mitspielern, NPCs und Kreaturen. Sofortige eigene Steuerung. Gleitender Wechsel zwischen Stand, Gang und Sprint. Bewegliche Fußgelenke, Knie, Hüfte, Schultern und Ellbogen sowie abgestimmte Schritte der Zwei- und Vierbeiner. | [Drehbare Vorschau mit Zeitlupe](https://eisenwacht.klue.de/angriffe.html?bewegung) |
 | Spielupdates | Versionsprüfung bei Verbindungsaufbau, Rückkehr und minütlich im Vordergrund. Automatisches Neuladen bei geändertem Stand. Einmalige Rückkehr zur aktiven Figur im selben Tab bis zu 90 Sekunden nach geplantem Serverstopp. | Browser und Web-App ab 0.26.0 |
@@ -118,7 +121,7 @@
 | Magie im PvP | Eigene Werte je direktem Buchzauber, maximal 35 % des Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei Spielertreffern Mana zurück. Für 8 Sekunden nach einem Spielertreffer heilt **Heilung** auf sich selbst höchstens 21 plus 12 % des maximalen Lebens und löst dann 9 s Abklingzeit aus. | B |
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung und Anwesenheitsprüfung für zwei Teammitglieder. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
 | Eigenheime | Drei ausbaubare Größen, private Innenräume, Schlüssel für bis zu 20 Gäste, ein bis fünf Betten, reservierter Schlafplatz, Ofen zum Kochen, verschiebbare und drehbare Möbel in Draufsicht, Verfall und Reparatur | H am Bauplatz und im Haus |
-| Handwerk und Wirtschaft | 89 Rezepte einschließlich Gütestufen, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
+| Handwerk und Wirtschaft | 91 Rezepte einschließlich Gütestufen, fünf Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
 | Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten, bis zu sechs Begleiter je Figur. Rufen, Einstallen, Füttern, Freilassen und Zucht. Einzeltierwerte, Stufe 1–11, dauerhaft bis zu fünf zusätzliche Schadenspunkte durch Treffer und Pflege. Sättigung dauert eine Minute. | 7, H, K |
@@ -143,6 +146,8 @@
 
 | Bereich | Grenze |
 | --- | --- |
+| KI-Figuren | Die erste Fassung spielt auf der Oberfläche. Sie beherrscht ausgewählte Rezepte, Kampf- und Zauberfolgen. Die Gewichte für passive Fertigkeiten beeinflussen die zugehörigen Tätigkeiten. Keine eigenständige Hauptgeschichte, Innenraum- oder Dungeonplanung. Hausbau und Gildengründung sind absichtlich gesperrt. |
+| Höfe | Kein Landbesitz oder Aussäen durch Spieler. Das Vieh wird nur durch gezielte Treffer verletzt. Die Sichtprüfung des Bauern berücksichtigt die eigene Scheune und Tarnung. |
 | Bewegungen | Verwandte Aktionen und Rezepte teilen sich Handgriffe. Die Figur arbeitet vor dem Körper. Hände und Werkzeug sind auf unebenem Gelände oder bei bewegten Tieren nicht immer exakt am Ziel. Beim Schlafen blendet die Figurenauswahl ein. Es bleibt keine schlafende Figur in der Welt. |
 | Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
 | iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
@@ -177,6 +182,10 @@
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
+
+- [ ] Seltenen Browserzoom unter echter iPadOS-Web-App mit mehreren Fingern im Kampf und nach App-Wechsel über längere Zeit prüfen.
+- [ ] Auswirkungen dauerhaft aktiver KI-Figuren auf Rohstoffvorräte, Handel, PvP und Serverlast messen. Wegfindung für größere Umwege, Berufsrezepte und Gruppenverhalten ausbauen.
+- [ ] Ausbeute und Karma auf Höfen mit mehreren gleichzeitigen Spielern abstimmen.
 
 - [ ] Hände bei wechselnden Abständen zu Öfen, Feuerstellen und Tieren genauer am jeweiligen Objekt ausrichten. Überdeckungen mit großen Schulterteilen und langen Umhängen auf physischen Tablets prüfen.
 
@@ -251,6 +260,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.37.0** hat 405 automatisierte Tests bestanden. Neue Fälle umfassen verlorene Berührungen, fehlendes Zoomende, Grafik, Ernte, Vieh, Festnahme, Berechtigungen, Zeitpläne, Modellgrenzen, Teams, PvP und einen vollständig gespielten Nebenauftrag. Chromium und WebKit wurden lokal mit Touchkonfiguration geprüft. Fehlende Zoomereignisse und veraltete Maßstäbe wurden simuliert. Sechs Testfiguren absolvierten in 650 simulierten Sekunden jeweils mindestens einen Auftrag. Das konfigurierte STACKIT-Modell lieferte für ein erfundenes Profil ein gültiges Sammelziel. Ein echter iPad-Langzeittest und ein Lasttest mit KI stehen aus.
 
 - **0.36.0** hat 390 automatisierte Tests bestanden. Darunter sind die Zuordnung aller 25 aktiven Fertigkeiten und 89 Rezepte, die 39 neuen Bewegungen aus beiden Perspektiven, das Wiederherstellen von Waffen und Schild, die Sichtbarkeit im Mehrspielermodus, Feuermachen mit und ohne Erfolg und die Reaktion des Begleiters. Chromium und WebKit zeigten in einer isolierten Spielwelt die Laute, Gesang eines zweiten Spielers, Füttern, Spurensuche, Vermessen, Backen und Runenschreiben. Die stumme MP4-Vorschau zeigt neun Abläufe mit den Spielmodellen in einer separaten Szene. Ein physisches iPad wurde nicht geprüft.
 
@@ -376,6 +387,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.37.0** vom 19. Dezember 2026 ergänzt Höfe, KI-Abenteurer mit Zeitplänen, Zoom-Wiederherstellung und gespeicherte Grafikqualität.
 
 - **0.36.0** vom 19. Dezember 2026 ergänzt Bewegungen für Fertigkeiten und alltägliche Handlungen mit Werkzeugen, sichtbaren Handgriffen und Reaktionen der Begleiter. Die Vorschau zeigt neun Abläufe aus beiden Kameras.
 

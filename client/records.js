@@ -66,6 +66,7 @@ export function leaderboard(rows, p) {
           (q.online ? 'lit' : '') +
           '"></i>' +
           q.name +
+          (q.automated ? ' · KI' : '') +
           '</span><span class="' +
           (q.karma < 0 ? 'outlaw' : 'virtue') +
           '">' +

@@ -139,10 +139,15 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
       'px)'
   }
   pad.onpointerdown = (e) => {
-    if (owner != null) return
+    if (owner != null && !e.isPrimary && pad.hasPointerCapture?.(owner) !== false) return
+    resetStick()
     e.preventDefault()
+    try {
+      pad.setPointerCapture(e.pointerId)
+    } catch {
+      return
+    }
     owner = e.pointerId
-    pad.setPointerCapture(owner)
     stop()
     steer(e)
   }
@@ -158,7 +163,11 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
   function start(e) {
     show()
     e.preventDefault()
-    canvas.setPointerCapture(e.pointerId)
+    try {
+      canvas.setPointerCapture(e.pointerId)
+    } catch {
+      return
+    }
     fingers.set(e.pointerId, e)
     clearTimeout(hold)
     if (fingers.size > 1 || pinching) {

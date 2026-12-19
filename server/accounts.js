@@ -34,6 +34,8 @@ export function accounts({ game, file, save, voices, release, handoff }) {
   function status(a) {
     return {
       adminState: true,
+      agents: game.agents.report(),
+      planner: !!game.agents.planner,
       worldEvent: game.events.snapshot(),
       automaticEvents: game.events.data.enabled,
       founder: db.founder,
@@ -246,7 +248,10 @@ export function accounts({ game, file, save, voices, release, handoff }) {
       const target =
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null
       if (m.action === 'spawns') return send({ spawnState: db.spawns })
-      if (m.action === 'spawn' || m.action === 'removeSpawn') {
+      if (['agentSave', 'agentOn', 'agentOff'].includes(m.action)) {
+        const problem = game.agents.manage(m)
+        if (problem) return fail(problem)
+      } else if (m.action === 'spawn' || m.action === 'removeSpawn') {
         const problem = editSpawn(game, m)
         if (problem) return fail(problem)
       } else if (['promote', 'demote'].includes(m.action)) {
@@ -324,7 +329,10 @@ export function accounts({ game, file, save, voices, release, handoff }) {
           action: m.action,
           target:
             target?.id ||
-            (!c.adminView || ['startEvent', 'stopEvent', 'automaticEvents'].includes(m.action)
+            (!c.adminView ||
+            ['agentSave', 'agentOn', 'agentOff', 'startEvent', 'stopEvent', 'automaticEvents'].includes(
+              m.action,
+            )
               ? m.id
               : undefined),
         })
