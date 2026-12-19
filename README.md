@@ -4,6 +4,8 @@ Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md)
 
+**Neu in der Entwicklung?** Die [Projektübergabe für Menschen und Agenten](docs/UEBERGABE.md) bündelt den letzten bestätigten Stand, wichtige Entscheidungen und den Einstieg in den Code. Mit `node tools/kontext.mjs` erhältst du ein kurzes Briefing für einen neuen Chat.
+
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
 ## Die Grafik vergleichen

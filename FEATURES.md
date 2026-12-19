@@ -6,6 +6,8 @@
 
 [GitHub](https://github.com/lweberru/eisenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
+Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
 ## Verfügbar und spielbar
 
 | Bereich | Umgesetzt | Wo zu finden |
@@ -267,6 +269,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **Projektübergabe vom 19. Dezember 2026** · Das lokale Briefing wurde im Git-Checkout, im Archiv ohne Git und mit abweichenden Versionsständen geprüft. In einer getrennten Kopie ohne private Konfiguration bestanden alle 429 Spieltests sowie der lokale Start mit Speichern beim Beenden. Die Spielversion bleibt 0.37.2.
 
 - **0.37.2** hat 429 automatisierte Tests bestanden. Neun neue Fälle prüfen unter anderem Verlust und Erhalt von Rängen, wertvolles Gepäck, Wiederanmeldung, Bewachung, Plünderung, Rückgabe durch Verbündete und erneuten Tod bei der Bergung. Eine zusätzliche lokale Simulation erreichte an 24 von 24 begehbaren, unbewachten Todesorten mit höchstens 95 m Luftlinie den eigenen Beutel binnen zwei Spielminuten. Das ist keine Erfolgsquote für Kämpfe auf dem Live-Server.
 
