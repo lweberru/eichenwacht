@@ -1,4 +1,4 @@
-import { agentPanel, agentInput, biases } from './agents.js'
+import { agentPanel, agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
 import { atelier, readLook, preview, portrait } from './wardrobe.js'
 import { events } from './events.js'
@@ -15,6 +15,7 @@ const input = (id, title, attrs = '') =>
   '<label>' + title + '<input id="' + id + '" name="' + id + '" required ' + attrs + '></label>'
 export function gate(transmit, leave, audio) {
   const updates = watchRelease()
+  const drafts = draftControls(transmit)
   function soundButton() {
     const b = q('[data-do="playSound"]')
     if (!b) return
@@ -32,6 +33,7 @@ export function gate(transmit, leave, audio) {
     registration = true,
     online = 0
   function layout(inner, wide = false) {
+    drafts.reset()
     root.dataset.stage = mode
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
@@ -164,6 +166,7 @@ export function gate(transmit, leave, audio) {
     transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
   }
   root.oninput = (e) => {
+    if (e.target.form?.classList.contains('traveller')) e.target.form.dataset.edited = 'true'
     if (e.target.name === 'profile' && e.target.form?.classList.contains('traveller'))
       for (const [k, v] of Object.entries(biases(e.target.value)))
         e.target.form.elements['pref-' + k].value = v
@@ -200,6 +203,14 @@ export function gate(transmit, leave, audio) {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
+    if (['agentDraft', 'applyDraft', 'discardDraft'].includes(op)) {
+      q('#account-error').textContent = ''
+      return drafts.click(b)
+    }
+    if (op === 'admin' && mode === 'admin' && q('.traveller[data-edited]')) {
+      if (!confirm('Ungespeicherte Eingaben zu KI-Figuren verwerfen und neu laden?')) return
+      for (const form of root.querySelectorAll('.traveller')) delete form.dataset.edited
+    }
     if (op === 'playSound') {
       if (!Object.values(audio.levels).some(Boolean)) audio.reset()
       return audio.test()
@@ -300,6 +311,10 @@ export function gate(transmit, leave, audio) {
         if (m.changed) q('#account-error').textContent = 'Gespeichert.'
         return true
       }
+      if (m.agentDraft) {
+        drafts.receive(m.agentDraft)
+        return true
+      }
       if (m.adminOK) {
         q('#account-error').textContent = 'Gespeichert.'
         return true
@@ -307,7 +322,7 @@ export function gate(transmit, leave, audio) {
       if (m.adminState) {
         if (
           mode === 'admin' &&
-          q('form:focus-within') &&
+          (q('form:focus-within') || q('.traveller[data-edited]')) &&
           q('#account-error')?.textContent !== 'Gespeichert.'
         )
           return true

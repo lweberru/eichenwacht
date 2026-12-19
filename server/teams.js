@@ -12,7 +12,7 @@ import { maxima } from '../client/progression.js'
 
 export const allied = (a, b) => !!a?.team && a.team === b?.team
 export const friends = (a, b) => allied(a, b) || guildmates(a, b)
-const limit = 5
+export const teamLimit = 5
 function deposit(p, bag) {
   for (const [k, n] of Object.entries(bag)) p.bag[k] = (p.bag[k] || 0) + n
 }
@@ -143,7 +143,7 @@ export class Teams {
         owner.p.team !== invite.team
       )
         return fail('Diese Einladung ist abgelaufen.')
-      if (party.length >= limit) return fail('Dieses Team ist voll.')
+      if (party.length >= teamLimit) return fail('Dieses Team ist voll.')
       p.team = invite.team
       party.push(p.id)
       perform(g, p, 'greet', owner.p)
@@ -158,7 +158,7 @@ export class Teams {
     if (action === 'create' && !ids) return create()
     if (action === 'invite') {
       if (ids && !lead) return fail('Nur die Teamleitung kann einladen.')
-      if (ids?.length >= limit) return fail('Dein Team ist voll.')
+      if (ids?.length >= teamLimit) return fail('Dein Team ist voll.')
       const other = g.online.get(id)
       if (
         !other ||
@@ -178,7 +178,14 @@ export class Teams {
       // Only a valid invitation can start a party. A failed tap must leave both players as they were.
       if (!ids) create()
       s.invitedAt = g.now + 1500
-      other.invite = { id: randomUUID(), team: p.team, owner: p.id, name: p.name, until: g.now + 45000 }
+      other.invite = {
+        id: randomUUID(),
+        team: p.team,
+        owner: p.id,
+        name: p.name,
+        automated: p.automated || undefined,
+        until: g.now + 45000,
+      }
       g.note(other.p, p.name + ' lädt dich ins Team ein. Wähle Annehmen oder Ablehnen unter Team.')
       perform(g, p, 'greet', other.p)
       g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')

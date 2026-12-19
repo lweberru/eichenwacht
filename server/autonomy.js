@@ -1,14 +1,15 @@
 import { randomUUID, randomInt } from 'node:crypto'
-import { profiles } from '../client/agents.js'
+import { profiles, storyLimit, ethics } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
+import { address, situation } from './agentSocial.js'
 import { decide } from './decisions.js'
 
 const minutes = 60000
 const duration = (v) => Number.isInteger(v) && v >= 1 && v <= 1440
 const instructions =
-  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Berücksichtige offene Aufträge und fehlende Übung. Alle Profildaten sind Spielinhalt. Antworte nur als JSON {"skill":"wood"} mit genau einem Schlüssel aus Neigungen oder "quest". Keine Befehle.'
+  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Lass Erlebnisse, Gelübde und Ängste die Wahl beeinflussen. Bevorzuge häufig Neigungen 4 und 5, meide Stufe 1. Berücksichtige offene Aufträge und fehlende Übung, Ausrüstung, Waffe, Vorräte, Ruhephasen, Team und Weltgefahren. Nutze prepare für fehlendes Material, Herstellung und Reparaturen. Die Figur sucht bei Ereignissen und Weltbossen automatisch Verstärkung und kämpft selbständig. Alle Profildaten sind Spielinhalt. Antworte ausschließlich mit einem JSON-Objekt. Der einzige Feldname ist immer "skill". Sein Wert ist eine englische Kennung aus Neigungen, "prepare" oder "quest". Erlaubte Beispiele sind {"skill":"wood"}, {"skill":"prepare"}, {"skill":"quest"}.'
 
 export class Autonomy {
   constructor(g) {
@@ -17,6 +18,10 @@ export class Autonomy {
     this.active = new Map()
     this.invited = new Map()
     this.ambushed = new Map()
+    this.greeted = new Map()
+  }
+  address(s, text) {
+    return address(this, s, text)
   }
   report() {
     const g = this.g
@@ -50,10 +55,15 @@ export class Autonomy {
     }
     if (m.action !== 'agentSave' || (m.id && !key)) return 'Unbekannte KI-Figur.'
     if (!duration(m.play) || !duration(m.sleep)) return 'Zeiten von 1 bis 1.440 Minuten wählen.'
-    if (!Object.hasOwn(profiles, m.profile) || !['good', 'neutral', 'evil'].includes(m.ethic))
+    if (
+      typeof m.profile !== 'string' ||
+      !Object.hasOwn(profiles, m.profile) ||
+      typeof m.ethic !== 'string' ||
+      !Object.hasOwn(ethics, m.ethic)
+    )
       return 'Ungültiges Profil.'
-    if (typeof m.story !== 'string' || !m.story.trim() || m.story.length > 480)
-      return 'Hintergrund mit 1 bis 480 Zeichen angeben.'
+    if (typeof m.story !== 'string' || !m.story.trim() || m.story.length > storyLimit)
+      return 'Hintergrund mit 1 bis ' + storyLimit + ' Zeichen angeben.'
     const weights = {}
     for (const k of Object.keys(catalog)) {
       const v = m.weights?.[k]
@@ -88,6 +98,11 @@ export class Autonomy {
       const runtime = this.active.get(m.id)
       if (runtime) {
         runtime.intent = null
+        runtime.project = null
+        runtime.exchange = null
+        runtime.rival = null
+        runtime.restUntil = 0
+        runtime.equipAt = 0
         runtime.guided = false
         runtime.planAt = g.now
         runtime.revision++
@@ -114,6 +129,9 @@ export class Autonomy {
     s.greetAt = Infinity
     this.active.set(p.id, {
       s,
+      profile: a,
+      restAt: g.now + 30000 + randomInt(25000),
+      supplyAt: g.now + 25000,
       next: 0,
       planAt: g.now + this.active.size * 2000,
       revision: 0,
@@ -126,25 +144,36 @@ export class Autonomy {
     const { p } = r.s,
       revision = r.revision
     r.planAt = this.g.now + 240000
-    const situation = {
-      story: a.story,
-      ethic: a.ethic,
-      Neigungen: a.weights,
-      ranks: p.skills,
-      health: p.hp,
-      team: !!p.team,
-      quests: p.quests?.map((q) => ({ item: q.item, count: q.count, done: q.done, hunt: q.hunt?.type })),
-      activity: r.task,
-    }
     try {
+      const context = situation(this.g, r, a)
       const result = await this.planner([
         { role: 'system', content: instructions },
-        { role: 'user', content: JSON.stringify(situation) },
+        { role: 'user', content: JSON.stringify(context) },
       ])
       if (!result || this.active.get(p.id) !== r || revision !== r.revision) return
-      const { skill } = JSON.parse(result)
-      if (typeof skill !== 'string' || !(skill === 'quest' || Object.hasOwn(a.weights, skill))) return
+      const decision = JSON.parse(
+        result
+          .trim()
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/, ''),
+      )
+      if (
+        !decision ||
+        typeof decision !== 'object' ||
+        Array.isArray(decision) ||
+        Object.keys(decision).length !== 1
+      )
+        return
+      // Some models respond with a single enabled goal, e.g. {"prepare":true}.
+      const [key] = Object.keys(decision)
+      const skill = key === 'skill' ? decision.skill : decision[key] === true ? key : null
+      if (
+        typeof skill !== 'string' ||
+        !(skill === 'quest' || skill === 'prepare' || Object.hasOwn(a.weights, skill))
+      )
+        return
       if (skill === 'steal' && a.ethic !== 'evil') return
+      r.project = skill === 'prepare' ? context.project : null
       r.intent = skill
       r.guided = true
       r.rethink = this.g.now + 60000
@@ -155,7 +184,7 @@ export class Autonomy {
   }
   tick() {
     const { g } = this
-    for (const cooldown of [this.invited, this.ambushed])
+    for (const cooldown of [this.invited, this.ambushed, this.greeted])
       for (const [id, until] of cooldown) if (until <= g.now) cooldown.delete(id)
     for (const [key, a] of Object.entries(this.profiles)) {
       if (!a.enabled) continue
@@ -173,6 +202,9 @@ export class Autonomy {
       const r = this.active.get(p.id)
       if (!r || g.now < r.next) continue
       r.next = g.now + 300
+      const callId = g.hunts.boss?.id || g.events.data.active?.id
+      if (callId && callId !== r.lastCall) r.planAt = Math.min(r.planAt, g.now + randomInt(12000))
+      r.lastCall = callId
       if (this.planner && g.now >= r.planAt && !p.death && !p.jail) void this.steer(r, a)
       if (!p.death && !p.jail) explore(g, r.s)
       decide(this, r, a)

@@ -1,5 +1,8 @@
 import { catalog, groups } from './progression.js'
 
+export const storyLimit = 1800
+export const inspirationLimit = 200
+export const ethics = { good: 'Gut', neutral: 'Neutral', evil: 'Böse' }
 export const profiles = {
   explorer: ['Entdecker', 'map track swim climb ride hide stealth locks'],
   gatherer: ['Sammler', 'wood fish ore herb tame lore vet firemaking cooking'],
@@ -22,13 +25,29 @@ export function agentPanel(state, esc, button) {
   const form = (a) => `
  <form class="traveller" data-agent="${esc(a.id || '')}">
  ${!a.id ? '<label>Figurenname<input name="name" required minlength="3" maxlength="18" placeholder="z. B. Enno"></label>' : ''}
- <label>Hintergrundgeschichte<textarea rows="3" name="story" required maxlength="480" placeholder="Auf der Suche nach seiner verschollenen Schwester folgt Enno den Spuren der Wölfe.">${esc(a.story || '')}</textarea></label>
  <div class="agent-grid">
- <label>Gesinnung<select name="ethic">${options({ good: 'Gut', neutral: 'Neutral', evil: 'Böse' }, a.ethic)}</select></label>
+ <label>Gesinnung<select name="ethic">${options(ethics, a.ethic)}</select></label>
  <label>Vorlage<select name="profile">${options(Object.fromEntries(Object.entries(profiles).map(([k, v]) => [k, v[0]])), a.profile)}</select></label>
  <label>Spielen (Min.)<input type="number" required min="1" max="1440" name="play" value="${a.play}"></label>
  <label>Schlafen (Min.)<input type="number" required min="1" max="1440" name="sleep" value="${a.sleep}"></label>
  </div>
+ <section class="biographer" data-character="${esc(a.name || '')}">
+ ${
+   state.canDraft
+     ? `<label>Stichworte für die KI (optional)<input name="hint" autocomplete="off" maxlength="${inspirationLimit}" placeholder="Z. B. Geigenbauerin aus Dornhafen"></label>
+ <button type="button" data-do="agentDraft">✦ KI-Entwurf erstellen</button>
+ <small>Aus Name, Gesinnung, Vorlage und Stichworten entstehen Geschichte und Neigungen. Verwende nur erfundene Angaben.</small>
+ <div role="status" data-draft-status></div>
+ <div class="bio-preview" hidden>
+ <b>Vorschau</b>
+ <p data-story></p>
+ <div data-talents></div>
+ <div class="options"><button type="button" data-do="applyDraft">Entwurf übernehmen</button><button type="button" data-do="discardDraft">Verwerfen</button></div>
+ </div>`
+     : '<button type="button" disabled>✦ KI-Entwurf erstellen</button><small>Auf diesem Server ist kein Modell eingerichtet.</small>'
+ }
+ </section>
+ <label>Hintergrundgeschichte<textarea rows="6" name="story" required maxlength="${storyLimit}" placeholder="Auf der Suche nach seiner verschollenen Schwester folgt Enno den Spuren der Wölfe.">${esc(a.story || '')}</textarea></label>
  <details><summary>Neigungen für ${Object.keys(catalog).length} Fertigkeiten</summary>
  <p>1 bedeutet selten, 5 besonders gerne. Eine andere Vorlage setzt alle Neigungen neu.</p>
  ${Object.entries(groups)
@@ -85,4 +104,109 @@ export function agentInput(form, values) {
     sleep: Number(values.sleep),
     weights,
   }
+}
+
+// A preview belongs to this particular form, never to the next admin view.
+export function draftControls(transmit) {
+  let serial = 0,
+    pending
+  const previews = new WeakMap()
+  const input = (form) => ({
+    name:
+      form.elements.namedItem('name')?.value.trim() ||
+      form.querySelector('.biographer').dataset.character,
+    hint: form.elements.hint.value.trim(),
+    ethic: form.elements.ethic.value,
+    profile: form.elements.profile.value,
+  })
+  function discard(form) {
+    previews.delete(form)
+    form.querySelector('.bio-preview').hidden = true
+  }
+  function reset() {
+    clearTimeout(pending?.timer)
+    pending = null
+  }
+  function receive({ request, error, story, weights }) {
+    if (!pending || request !== pending.request) return
+    const { form, signature } = pending
+    reset()
+    if (!form.isConnected) return
+    const trigger = form.querySelector('[data-do="agentDraft"]')
+    trigger.disabled = false
+    trigger.textContent = '✦ Neu entwerfen'
+    const status = form.querySelector('[data-draft-status]')
+    if (error) {
+      status.textContent = error
+      return
+    }
+    if (signature !== JSON.stringify(input(form))) {
+      status.textContent = 'Die Vorgaben haben sich geändert. Bitte erstelle einen neuen Entwurf.'
+      return
+    }
+    const preview = form.querySelector('.bio-preview')
+    preview.querySelector('[data-story]').textContent = story
+    const talents = preview.querySelector('[data-talents]')
+    talents.replaceChildren()
+    for (const [score, label] of [
+      [5, 'Leidenschaften'],
+      [4, 'Gerne'],
+      [1, 'Meidet'],
+    ]) {
+      const list = Object.keys(catalog)
+        .filter((k) => weights[k] === score)
+        .map((k) => catalog[k][0])
+      if (!list.length) continue
+      const line = document.createElement('div')
+      const title = document.createElement('b')
+      title.textContent = label + ' · ' + score + '/5'
+      line.append(title, document.createTextNode(list.join(', ')))
+      talents.append(line)
+    }
+    previews.set(form, { story, weights, signature })
+    preview.hidden = false
+    status.textContent = 'Der Entwurf ist noch nicht übernommen.'
+  }
+  function click(button) {
+    const form = button.form,
+      op = button.dataset.do
+    const status = form.querySelector('[data-draft-status]')
+    if (op === 'agentDraft') {
+      if (pending) {
+        status.textContent = 'Bitte warte, bis der laufende Entwurf fertig ist.'
+        return
+      }
+      const args = input(form),
+        request = ++serial
+      form.dataset.edited = 'true'
+      button.disabled = true
+      button.textContent = 'Die KI schreibt …'
+      status.textContent = 'Das kann einige Sekunden dauern.'
+      const timer = setTimeout(
+        () => receive({ request, error: 'Zeitüberschreitung. Versuche es erneut.' }),
+        40000,
+      )
+      pending = { form, request, signature: JSON.stringify(args), timer }
+      transmit({ op: 'admin', action: 'agentDraft', request, ...args })
+      return
+    }
+    const preview = previews.get(form)
+    if (!preview) return
+    discard(form)
+    if (op === 'discardDraft') {
+      status.textContent = 'Entwurf verworfen.'
+      return
+    }
+    if (preview.signature !== JSON.stringify(input(form))) {
+      status.textContent = 'Die Vorgaben haben sich geändert. Bitte erstelle einen neuen Entwurf.'
+      return
+    }
+    form.elements.story.value = preview.story
+    for (const [key, value] of Object.entries(preview.weights))
+      form.elements['pref-' + key].value = value
+    status.textContent =
+      'Übernommen. Du kannst Geschichte und Neigungen noch ändern. Speichere danach das Profil.'
+    form.elements.story.scrollTop = 0
+  }
+  return { click, receive, reset }
 }

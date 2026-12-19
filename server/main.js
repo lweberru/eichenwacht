@@ -1,3 +1,4 @@
+import { biographer } from './biography.js'
 import { completion } from './model.js'
 import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
@@ -39,6 +40,12 @@ game.agents.planner = completion(process.env, fetch, {
   timeout: 8500,
   limit: 64,
   temperature: 0.65,
+})
+game.agents.converse = completion(process.env, fetch, {
+  budget: 120,
+  timeout: 11000,
+  limit: 90,
+  temperature: 0.72,
 })
 // A shot can arrive between two simulation ticks. Count its full flight
 // from receipt instead of backdating it to the last frame.
@@ -91,7 +98,7 @@ app.on('request', (req, res) => {
 const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
-const attach = accounts({ file, game, save, voices, release, handoff })
+const attach = accounts({ file, game, save, voices, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',

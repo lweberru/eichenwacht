@@ -57,7 +57,10 @@ export function partyPanel(state) {
     html +=
       '<section class="loadout"><strong>' +
       invite.name +
-      ' lädt dich ein</strong><p>Die Einladung gilt 45 Sekunden.</p><div class="options">' +
+      (invite.automated ? ' (KI)' : '') +
+      ' lädt dich ein' +
+      (invite.reason ? ' · ' + invite.reason : '') +
+      '</strong><p>Die Einladung gilt 45 Sekunden.</p><div class="options">' +
       button('Annehmen', 'accept', invite.id) +
       button('Ablehnen', 'decline', invite.id) +
       '</div></section>'
@@ -121,10 +124,17 @@ export function actionsForPlayer(state, q) {
   else if (members.length && members[0].id !== state.me.id) reason = 'Nur die Leitung lädt ein'
   else if (members.length >= 5) reason = 'Team voll'
   else if (d > 18 || !canSee) reason = 'Bis 18 m in Sichtweite'
-  return { reason, mate, pack, canFight, canSteal: canFight && !state.duel && !q.away && d <= 2.3 }
+  return {
+    reason,
+    mate,
+    pack,
+    canFight,
+    canTalk: !!q.automated && !state.duel && !q.away && canSee && d <= 12,
+    canSteal: canFight && !state.duel && !q.away && d <= 2.3,
+  }
 }
 export function playerCard(state, q, risk = false) {
-  const { reason, mate, pack, canFight, canSteal } = actionsForPlayer(state, q)
+  const { reason, mate, pack, canFight, canSteal, canTalk } = actionsForPlayer(state, q)
   const button = (name, action, style = '') =>
     '<button class="' +
     style +
@@ -152,6 +162,7 @@ export function playerCard(state, q, risk = false) {
       if (state.me.book.includes('lifeflow') && !(q.lifeflowUntil > state.now))
         options += button('Lebensstrom', 'lifeflow')
     }
+    if (canTalk) options += button('Ansprechen', 'talk')
     if (!options) options = '<button data-go="team">Team</button>'
     if (canFight) options += button('PvP', 'risk', 'danger')
   }
@@ -168,7 +179,11 @@ export function playerCard(state, q, risk = false) {
         : 'Duellgegner'
       : risk && canFight
         ? 'PvP'
-        : reason || 'In Sichtweite') +
+        : q.automated
+          ? canTalk
+            ? 'KI · Privates Gespräch'
+            : 'KI · Gespräch bis 12 m'
+          : reason || 'In Sichtweite') +
     '</small></div>' +
     options +
     '<button data-choice="clear" aria-label="Ziel lösen">×</button>'
@@ -200,7 +215,10 @@ export function cooperation(send, select, action) {
         request.innerHTML =
           '<div><strong>' +
           invite.name +
-          '</strong><small>Teameinladung · <time></time></small></div>' +
+          (invite.automated ? ' (KI)' : '') +
+          '</strong><small>' +
+          (invite.reason || 'Teameinladung') +
+          ' · <time></time></small></div>' +
           teamButton('Annehmen', 'accept', invite.id) +
           teamButton('Ablehnen', 'decline', invite.id)
       }

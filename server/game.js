@@ -604,6 +604,10 @@ export class Game {
       if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
+      if (msg.startsWith('@') && !this.arena && this.agents.address(s, msg)) {
+        s.chatAt = now + 650
+        return
+      }
       if (msg && !visibleAction(s, now)) perform(this, p, 'speak')
       if (msg) this.broadcast({ chat: msg, name: p.name, id: p.id })
       s.chatAt = now + 650

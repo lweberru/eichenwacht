@@ -10,13 +10,15 @@ import {
   town,
   spells,
 } from '../client/world.js'
-import { gear, usable, worn } from '../client/gear.js'
+import { matching } from '../client/gear.js'
 import { farms } from '../client/farms.js'
 import { depthAt, sight, species } from '../client/depths.js'
 import { patrons, readyForReward } from '../client/quests.js'
 import { fishing, swimming } from '../client/land.js'
 import { approach, halt, shore } from './navigation.js'
-import { invisible } from './karma.js'
+import { specialty } from '../client/provinces.js'
+import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
+import { nearbyPlayer, occasion, recruit, pause } from './agentSocial.js'
 
 const scraps = { wood: 'tree', ore: 'rock', resin: 'tree', shard: 'rock', herb: 'herb' }
 const workshops = {
@@ -57,6 +59,7 @@ export function decide(controller, r, a) {
   const skill = (k) => send('skill', { skill: k })
   const finish = () => {
     r.intent = null
+    r.project = null
     r.guided = false
     r.shore = null
     r.next = now + 1200
@@ -82,20 +85,17 @@ export function decide(controller, r, a) {
   if (r.detour > now) return
   if (now < s.next) return
   if (r.blocked.size > 0) for (const [id, t] of r.blocked) if (t <= now) r.blocked.delete(id)
+  r.onMission = false
   const full = maxima(p)
   const food = ['roast', 'loaf', 'bread'].find((k) => p.bag[k])
-  const leader = g.teams.members(p)[0]
-  const close = (q, radius) =>
-    q &&
-    g.connected(q.id) &&
-    !q.room &&
-    !q.trip &&
-    !q.death &&
-    !q.jail &&
-    !depthAt(q) &&
-    !invisible(q, now) &&
-    dist(p, q) < radius &&
-    sight(p, q)
+  const party = g.teams.members(p),
+    leader = party[0],
+    call = occasion(g)
+  const close = (q, radius) => nearbyPlayer(g, p, q, radius)
+  if (!(r.equipAt > now)) {
+    outfit(g, s, a)
+    r.equipAt = now + 6000
+  }
   const combatant = (q) => close(q, 23) && g.canPvP(p, q)
   const eligible = (m) =>
     m.hp > 0 && !m.elite && !depthAt(m) && !m.eventId && species[m.type]?.dmg && unblocked(m)
@@ -105,11 +105,12 @@ export function decide(controller, r, a) {
     [...g.watch.posts, ...g.farms.actors, ...foes],
     (m) =>
       m.hp > 0 &&
-      (m.target === p.id || (leader && leader !== p && m.target === leader.id && eligible(m))) &&
+      (m.target === p.id ||
+        (party.some((q) => m.target === q.id) && foes.includes(m) && species[m.type]?.dmg)) &&
       dist(m, p) < 18,
   )
   if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
-  if (!threat && a.ethic === 'evil' && !safe(p) && g.rules.pvp) {
+  if (!threat && !call && !(r.restUntil > now) && a.ethic === 'evil' && !safe(p) && g.rules.pvp) {
     if (r.rival?.until > now && combatant(r.rival.player)) threat = r.rival.player
     else if (!(r.prowl > now) && p.hp > full.hp * 0.68) {
       r.prowl = now + 5000
@@ -142,14 +143,34 @@ export function decide(controller, r, a) {
     return finish()
   }
   function fight(m) {
-    r.task = 'Kampf · ' + (m.name || m.title || species[m.type]?.name || 'Wache')
-    if (p.weapon === 'magic' && p.mp < 7) send('weapon', { item: 'blade' })
-    if (!approach(g, r, m, weapons[p.weapon].range * 0.87)) return
-    if (p.weapon === 'magic' && p.mp > 25 && p.bag.herb && Math.random() < 0.32)
+    const d = dist(p, m)
+    r.onMission = true
+    const name = g.online.has(m.id) ? 'Spieler' : m.name || m.title || species[m.type]?.name || 'Wache'
+    r.task = (d > 24 ? 'Unterwegs · ' : 'Kampf · ') + name
+    if (m.elite === 'boss' && !g.hunts.canHit(p, m)) {
+      if (d <= 18) r.task = 'Wartet auf Verstärkung · ' + m.title
+      if (m.target === p.id && d < 21)
+        return approach(g, r, { x: p.x + (p.x - m.x || 1) * 3, z: p.z + (p.z - m.z) * 3 }, 1)
+      if (party.length > 1 && d > 17) return approach(g, r, m, 16)
+      return halt(g, r)
+    }
+    if (!chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
+    if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, weapons[p.weapon].range * 0.87)))
+      return
+    if (
+      p.weapon === 'magic' &&
+      p.mp > 25 &&
+      p.book.includes('fire') &&
+      p.bag.resin &&
+      !(p.cooldowns?.fire > now) &&
+      d <= spells.fire.range &&
+      Math.random() < 0.32
+    )
       send('cast', { spell: 'fire', id: m.id })
-    else act(1, m, rank(p, p.weapon) >= 15 && Math.random() < 0.28 ? 0 : undefined)
+    else act(1, m, Math.random() < 0.28 ? maneuver(p, now) : undefined)
   }
   if (threat) {
+    r.restUntil = 0
     if (
       species[threat.type]?.dmg &&
       !threat.elite &&
@@ -167,34 +188,20 @@ export function decide(controller, r, a) {
     r.task = 'Holt Luft'
     return halt(g, r)
   }
-  if (!p.team && now >= r.inviteAt) {
-    r.inviteAt = now + 120000
-    const other = distance(
-      p,
-      g.players,
-      (q) =>
-        q !== p &&
-        !q.team &&
-        close(q, 12) &&
-        !(controller.invited.get(q.id) > now) &&
-        !g.online.get(q.id)?.invite,
-    )
-    if (other) {
-      send('team', { action: 'invite', id: other.id })
-      controller.invited.set(other.id, now + 900000)
-      r.invitedAt = now
-    }
-  }
-  if (p.team && leader === p && g.teams.members(p).length === 1 && now - (r.invitedAt || 0) > 50000)
-    send('team', { action: 'leave' })
-  if (leader && leader !== p && close(leader, 1000)) {
+  recruit(controller, r, call, party)
+  const following = leader && leader !== p && close(leader, 1000)
+  if (following) {
     if (dist(p, leader) > 6) {
+      r.restUntil = 0
+      r.onMission = true
       r.task = 'Folgt der Teamleitung'
       return approach(g, r, leader, 3)
     }
     if (
       leader.hp < maxima(leader).hp * (a.ethic === 'good' ? 0.85 : 0.57) &&
       p.mp > 20 &&
+      p.book.includes('heal') &&
+      !(p.cooldowns?.heal > now) &&
       p.bag.herb &&
       !(r.healAt > now)
     ) {
@@ -203,19 +210,70 @@ export function decide(controller, r, a) {
       return send('cast', { spell: 'heal', id: leader.id })
     }
   }
-  if (!(r.equipAt > now)) {
-    r.equipAt = now + 12000
-    for (const id of Object.keys(p.bag)) {
-      const v = gear[id]
-      if (v && usable(p, v) && v.tier > (worn(p, v.place)?.tier ?? -1)) send('equip', { item: id })
-    }
+  if (!(r.learnAt > now)) {
+    r.learnAt = now + 12000
     const scroll = Object.entries(spells).find(
       ([key, v]) => v.scroll && p.bag[v.scroll] && rank(p, 'magic') >= v.level && !p.book.includes(key),
     )
     if (scroll) send('learn', { spell: scroll[0] })
   }
+  // Follow the team leader. Only the leader chooses to travel to the
+  // event. Followers help once the party reaches its destination.
+  if (call) {
+    const target = call.boss ? call.goal : distance(p, g.events.targets(call.event)) || call.goal
+    const partner = party.find((q) => close(q, 30))
+    if (partner && (!leader || leader === p || (following && dist(leader, target) < 25))) {
+      r.restUntil = 0
+      r.onMission = true
+      r.task = 'Unterwegs · ' + call.name
+      if (target.hp > 0) return fight(target)
+      if (target.type === 'loot' && target.eventId === call.id) {
+        if (approach(g, r, target, 1.5)) act(0, target)
+        return
+      }
+      return approach(g, r, target, 6)
+    }
+    if (
+      !following &&
+      !partner &&
+      !(r.restUntil > now) &&
+      (r.searchUntil > now || r.invitedAt + 45000 > now)
+    ) {
+      r.task = 'Sucht ein Team · ' + call.name
+      if (!(r.invitedAt + 45000 > now) && !p.team && dist(p, target) > 27)
+        return approach(g, r, target, 26)
+      return halt(g, r)
+    }
+  }
+  if (pause(controller, r, a, call)) return
+  if (following) {
+    // Stay in formation. Only make what we already have the supplies for.
+    if (now >= r.supplyAt) {
+      r.supplyAt = now + 30000
+      const item = nextProject(p, a)?.item
+      if (item && !Object.keys(missing(p, item)).length) {
+        halt(g, r)
+        r.task = 'Stellt ' + names[item] + ' her'
+        r.equipAt = 0
+        return send('craft', { item })
+      }
+    }
+    r.task = 'Bleibt bei der Teamleitung'
+    return halt(g, r)
+  }
   const quest = p.quests?.[0]
+  if (now >= r.supplyAt && !r.guided && r.intent !== 'prepare') {
+    r.supplyAt = now + 45000
+    const project = nextProject(p, a)
+    if (project) {
+      r.intent = 'prepare'
+      r.project = project
+      r.rethink = now + 65000
+      r.shore = null
+    }
+  }
   if (!r.intent || now >= r.rethink) {
+    r.project = null
     r.turn++
     r.guided = false
     r.intent = r.turn === 1 || r.turn % 3 === 0 || (quest && r.turn % 2 === 0) ? 'quest' : interest(a, p)
@@ -224,8 +282,13 @@ export function decide(controller, r, a) {
     r.shore = null
   }
   const intent = r.intent
-  r.task = intent === 'quest' ? 'Auftrag' : catalog[intent][0]
-  function work(item) {
+  r.task =
+    intent === 'prepare'
+      ? 'Bereitet Ausrüstung vor'
+      : intent === 'quest'
+        ? 'Auftrag'
+        : catalog[intent][0]
+  function work(item, ingredient = false) {
     r.task = item === 'wheat' ? 'Erntet fremdes Getreide' : 'Sammelt ' + names[item]
     if (p.mount) return send('ride', { item: p.mount })
     if (item === 'fish') {
@@ -256,21 +319,40 @@ export function decide(controller, r, a) {
     if (!node) return finish()
     if (!approach(g, r, node, 1.9 + (node.r || 0))) return
     act(0, node)
-    if (g.spent[node.id] > now && intent !== 'quest') finish()
+    if (
+      g.spent[node.id] > now &&
+      !ingredient &&
+      intent !== 'quest' &&
+      (!r.project?.resource || p.bag[item] >= 2)
+    )
+      finish()
   }
   function make(item) {
     const recipe = recipes[item]
     if (!recipe) return finish()
-    const missing = Object.entries(recipe.cost).find(([k, n]) => !(p.bag[k] >= n))
-    if (missing) return work(missing[0])
+    const need = Object.keys(missing(p, item))[0]
+    if (need) {
+      if (
+        price[need] &&
+        p.bag.gold >= price[need] &&
+        !specialty.includes(need) &&
+        markets.some((m) => dist(p, m) <= 3.5)
+      ) {
+        r.task = 'Kauft ' + names[need] + ' für ' + names[item]
+        halt(g, r)
+        return send('buy', { item: need })
+      }
+      return work(need, true)
+    }
     if (recipe.skill === 'cooking' && !g.canCook(p)) return fire()
     r.task = 'Stellt ' + names[item] + ' her'
     halt(g, r)
     send('craft', { item })
+    r.equipAt = 0
     if (intent !== 'quest') finish()
   }
   function fire() {
-    if (!(p.bag.wood >= 2)) return work('wood')
+    if (!(p.bag.wood >= 2)) return work('wood', true)
     if (town(p) || swimming(p)) {
       const tree = distance(p, localObjects(p, 95), (o) => o.type === 'tree' && !safe(o) && unblocked(o))
       if (!tree) return finish()
@@ -296,10 +378,22 @@ export function decide(controller, r, a) {
       : ['focus', 'resist', 'evaluate', 'spirit', 'heal'].includes(intent)
         ? 'magic'
         : 'blade'
-    if (p.weapon !== mode && (!weapons[mode].item || p.bag[weapons[mode].item]))
-      send('weapon', { item: mode })
-    if (!h && weapons[mode].item && !p.bag[weapons[mode].item]) return make(weapons[mode].item)
+    if (!h && weapons[mode].item && !matching(p, mode)) return make(weapons[mode].item)
     fight(monster)
+  }
+  if (intent === 'prepare') {
+    const project = (r.project ??= nextProject(p, a))
+    if (!project) return finish()
+    if (project.resource) return work(project.resource)
+    if (project.item) return make(project.item)
+    r.task = 'Besucht den Schmied'
+    const shop = distance(p, markets, unblocked)
+    if (!shop) return finish()
+    if (approach(g, r, shop, 3.5)) {
+      send('mend', { item: project.repair })
+      finish()
+    }
+    return
   }
   if (intent === 'quest') {
     const n = distance(p, g.quests.people, (o) => unblocked(o) && (!quest || quest.npc === o.id))

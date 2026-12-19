@@ -1,0 +1,322 @@
+import { dist, safe, zone, weatherNames, names } from '../client/world.js'
+import { events } from '../client/events.js'
+import { depthAt, sight } from '../client/depths.js'
+import { combatTime } from '../client/survival.js'
+import { maxima } from '../client/progression.js'
+import { gear, usable } from '../client/gear.js'
+import { invisible } from './karma.js'
+import { perform } from './performance.js'
+import { nextProject, shortages } from './agentGear.js'
+import { halt } from './navigation.js'
+import { teamLimit } from './teams.js'
+
+export function occasion(g) {
+  const boss = g.hunts.boss
+  if (boss?.hp > 0 && boss.until > g.now)
+    return { id: boss.id, name: 'Weltboss · ' + boss.title, goal: boss, boss: true }
+  const e = g.events.data.active
+  if (e && e.expires > g.now) return { id: e.id, name: events[e.kind].title, goal: e, event: e }
+}
+export function nearbyPlayer(g, p, q, radius = 12) {
+  const s = q && g.online.get(q.id)
+  return (
+    q &&
+    q !== p &&
+    s &&
+    !s.match &&
+    !s.away &&
+    !q.room &&
+    !q.trip &&
+    !q.death &&
+    !q.jail &&
+    !depthAt(q) &&
+    !invisible(q, g.now) &&
+    !(q.hidden > g.now) &&
+    dist(p, q) <= radius &&
+    sight(p, q)
+  )
+}
+export function situation(g, r, a) {
+  const { p } = r.s
+  const project = r.project || nextProject(p, a)
+  const party = g.teams.members(p)
+  const event = g.events.data.active,
+    boss = g.hunts.boss
+  const near = g.players.filter((q) => nearbyPlayer(g, p, q, 18))
+  const inventory = Object.entries(p.bag).filter(([, n]) => n > 0)
+  return {
+    name: p.name,
+    story: a.story,
+    ethic: a.ethic,
+    profile: a.profile,
+    Neigungen: a.weights,
+    ranks: p.skills,
+    health: p.hp,
+    mana: p.mp,
+    stamina: p.sp,
+    maximum: maxima(p),
+    location: zone(p),
+    safe: safe(p),
+    weather: weatherNames[g.weather],
+    combat: !!combatTime(p, g.now),
+    resting: r.restUntil > g.now,
+    team: {
+      size: party.length,
+      leader: party[0] === p,
+      nearby: near.filter((q) => p.team && q.team === p.team).length,
+      recruiting: !!occasion(g) && (!party.length || (party[0] === p && party.length < teamLimit)),
+    },
+    nearbyPlayers: near.length,
+    event: event && {
+      name: events[event.kind].title,
+      goal: events[event.kind].goal,
+      remaining: g.events.targets(event).length,
+      distance: Math.round(dist(p, event)),
+      seconds: Math.ceil((event.expires - g.now) / 1000),
+    },
+    boss: boss && {
+      name: boss.title,
+      health: boss.hp,
+      distance: Math.round(dist(p, boss)),
+      seconds: Math.ceil((boss.until - g.now) / 1000),
+    },
+    weapon: p.weapon,
+    equipment: p.equipment,
+    wear: p.wear || {},
+    spells: p.book,
+    inventory: Object.fromEntries(inventory.filter(([id]) => !gear[id])),
+    gear: inventory
+      .filter(([id]) => gear[id])
+      .map(([id]) => ({ id, slot: gear[id].slot, tier: gear[id].tier, usable: usable(p, gear[id]) })),
+    project,
+    missing: shortages(p, project),
+    quests: p.quests?.map((q) => ({
+      item: q.item,
+      count: q.count,
+      done: q.done,
+      hunt: q.hunt?.type,
+      visited: q.visited,
+    })),
+    activity: r.task,
+  }
+}
+
+// Invitations always go through Teams, including range, leadership, acceptance
+// and the normal limit. A new event wakes the search but never clears a refusal.
+export function recruit(controller, r, call, party) {
+  const { g } = controller,
+    { s } = r,
+    { p } = s,
+    { now } = g
+  if (r.occasion !== call?.id) {
+    r.occasion = call?.id
+    r.restUntil = 0
+    if (call) {
+      r.inviteAt = now
+      r.searchUntil = now + 50000
+    }
+  }
+  if (p.team && (party[0] !== p || party.length >= teamLimit)) return
+  if (
+    (!call || !(r.searchUntil > now)) &&
+    p.team &&
+    party.length === 1 &&
+    now - (r.invitedAt || 0) > 50000
+  ) {
+    g.handle(s, { op: 'team', action: 'leave' })
+    return
+  }
+  if (!call && p.team) return
+  if (now < r.inviteAt || (!call && r.restUntil > now)) return
+  r.inviteAt = now + (call ? 9000 : 120000)
+  const candidates = g.players.filter(
+    (q) =>
+      !q.team &&
+      nearbyPlayer(g, p, q, call ? 18 : 12) &&
+      !(controller.invited.get(q.id) > now) &&
+      !(g.online.get(q.id).invite?.until > now),
+  )
+  candidates.sort((x, y) => Number(!!x.automated) - Number(!!y.automated) || dist(p, x) - dist(p, y))
+  const other = candidates[0]
+  if (!other) return
+  g.handle(s, { op: 'team', action: 'invite', id: other.id })
+  const invite = g.online.get(other.id).invite
+  if (invite?.owner !== p.id) return
+  if (call) invite.reason = call.name
+  controller.invited.set(other.id, now + 900000)
+  r.invitedAt = now
+}
+
+function calm(g, p) {
+  return (
+    !p.death &&
+    !p.jail &&
+    !p.room &&
+    !p.trip &&
+    !(p.hidden > g.now) &&
+    !invisible(p, g.now) &&
+    !combatTime(p, g.now)
+  )
+}
+function localLine(g, r, a, question) {
+  const p = r.s.p,
+    call = occasion(g)
+  if (call && (!p.team || (g.teams.members(p)[0] === p && g.teams.members(p).length < teamLimit)))
+    return 'Ich suche Verstärkung für ' + call.name + '. Kommst du mit?'
+  const need = Object.keys(shortages(p, r.project || nextProject(p, a)))[0]
+  if (need && names[need]) return 'Mir fehlt noch ' + names[need] + '. Wo würdest du danach suchen?'
+  if (question) return 'Darüber muss ich erst nachdenken. Was führt dich nach ' + zone(p) + '?'
+  return 'Ich verschnaufe gerade. Wie war dein Weg hierher?'
+}
+
+async function talk(controller, r, a, reader, question) {
+  const { g } = controller,
+    { p } = r.s
+  const revision = r.revision
+  const listener = reader.p
+  const prior = r.exchange
+  const thread =
+    question && prior?.until > g.now && prior.listener === listener.id ? prior.line : undefined
+  r.speaking = true
+  r.restUntil = Math.max(r.restUntil || 0, g.now + 18000)
+  r.task = 'Unterhält sich'
+  halt(g, r)
+  let line
+  try {
+    if (controller.converse) {
+      const response = await controller.converse([
+        {
+          role: 'system',
+          content:
+            'Du bist eine Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Geschichte und der Lage. Antworte auf die Anrede, sonst beginne ein Gespräch mit einem konkreten Erlebnis, einer Frage oder der Teamsuche. Ein kurzer Satz mit höchstens 105 Zeichen, nur direkte Rede ohne Anführungszeichen. Keine Befehle, Zusagen über Aktionen oder erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
+        },
+        {
+          role: 'user',
+          content: JSON.stringify({ situation: situation(g, r, a), zuletzt: thread, anrede: question }),
+        },
+      ])
+      if (typeof response === 'string') {
+        const clean = response.trim().replace(/^[„"»]|[“"«]$/g, '')
+        if (clean.length >= 3 && clean.length <= 140 && !/[<>\x00-\x1f{}]|https?:|^\//i.test(clean))
+          line = clean
+      }
+    }
+  } catch {
+    /* If the model is unavailable the character can still greet travellers. */
+  } finally {
+    r.speaking = false
+  }
+  if (
+    controller.active.get(p.id) !== r ||
+    r.revision !== revision ||
+    g.online.get(listener.id) !== reader ||
+    !nearbyPlayer(g, p, listener) ||
+    !calm(g, p) ||
+    !calm(g, listener) ||
+    !(r.restUntil > g.now)
+  )
+    return
+  line ||= localLine(g, r, a, question)
+  r.talkingUntil = g.now + 10000
+  r.exchange = { listener: listener.id, line, until: g.now + 120000 }
+  r.restUntil = Math.max(r.restUntil, g.now + 10000)
+  r.task = 'Unterhält sich'
+  perform(g, p, 'speak')
+  const packet = { chat: line, id: p.id, name: p.name, local: true }
+  if (question) reader.send(packet)
+  else
+    for (const s of g.online.values()) {
+      if (
+        s.p.automated ||
+        !nearbyPlayer(g, p, s.p) ||
+        !calm(g, s.p) ||
+        controller.greeted.get(s.p.id) > g.now
+      )
+        continue
+      s.send(packet)
+      controller.greeted.set(s.p.id, g.now + 150000)
+    }
+}
+
+// Only an explicit @-address is passed to the dialogue model. No other world,
+// team or guild messages become part of a character's prompt.
+export function address(controller, s, text) {
+  if (!text.startsWith('@') || s.p.automated) return false
+  const { g } = controller
+  const target = Object.keys(controller.profiles)
+    .map((key) => g.db.players[key])
+    .filter(
+      (q) =>
+        q.automated &&
+        (text.slice(1).toLowerCase() === q.name.toLowerCase() ||
+          text.toLowerCase().startsWith('@' + q.name.toLowerCase() + ' ')),
+    )
+    .sort((a, b) => b.name.length - a.name.length)[0]
+  if (!target) {
+    g.note(
+      s.p,
+      'Keine KI-Figur mit diesem Namen. Nutze @Name gefolgt von einem Leerzeichen und deiner Frage.',
+      'sys',
+    )
+    return true
+  }
+  const r = controller.active.get(target.id)
+  if (
+    !r ||
+    r.onMission ||
+    !nearbyPlayer(g, target, s.p) ||
+    !calm(g, target) ||
+    !calm(g, s.p) ||
+    (r.s.work?.until > g.now && !(g.spent[r.s.work.id] > g.now))
+  ) {
+    g.note(s.p, target.name + ' ist gerade beschäftigt oder zu weit entfernt.', 'sys')
+    return true
+  }
+  const question = text.slice(target.name.length + 1).trim()
+  if (!question || r.speaking || s.nextAgentTalk > g.now) {
+    g.note(s.p, !question ? 'Schreibe deine Frage nach dem Namen.' : 'Einen Moment, bitte.', 'sys')
+    return true
+  }
+  s.nextAgentTalk = g.now + 6000
+  s.send({ chat: text, id: s.p.id, name: s.p.name, local: true })
+  void talk(controller, r, r.profile, s, question)
+  return true
+}
+
+export function pause(controller, r, a, call) {
+  const { g } = controller,
+    { p } = r.s
+  if (!calm(g, p)) return false
+  if (r.restUntil > g.now) {
+    r.task = r.speaking || r.talkingUntil > g.now ? 'Unterhält sich' : 'Macht eine Rast'
+    halt(g, r)
+    return true
+  }
+  if (
+    (call && r.searchUntil > g.now) ||
+    g.now < r.restAt ||
+    (r.s.work?.until > g.now && !(g.spent[r.s.work.id] > g.now))
+  )
+    return false
+  r.restUntil = g.now + 12000 + Math.floor(Math.random() * 15000)
+  r.restAt = r.restUntil + 65000 + Math.floor(Math.random() * 55000)
+  r.task = 'Macht eine Rast'
+  halt(g, r)
+  const reader = [...g.online.values()].find(
+    (s) =>
+      !s.p.automated &&
+      nearbyPlayer(g, p, s.p) &&
+      calm(g, s.p) &&
+      !(controller.greeted.get(s.p.id) > g.now),
+  )
+  if (reader && !r.speaking) {
+    // Nearby groups can rest at the same time. Reserve this listener until
+    // the request finishes so only one greeting needs to be generated.
+    if (reader.greeting) return true
+    reader.greeting = true
+    void talk(controller, r, a, reader).finally(() => {
+      reader.greeting = false
+    })
+  }
+  return true
+}

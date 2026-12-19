@@ -35,7 +35,14 @@ test(
     const sockets = []
     async function start() {
       child = spawn(process.execPath, ['server/main.js'], {
-        env: { ...process.env, TLS_CERT: '', PORT: '0', HOST: '127.0.0.1', SAVE_FILE: file },
+        env: {
+          ...process.env,
+          OPENAI_API_KEY: '',
+          TLS_CERT: '',
+          PORT: '0',
+          HOST: '127.0.0.1',
+          SAVE_FILE: file,
+        },
       })
       child.stderr.pipe(process.stderr)
       const [out] = await once(child.stdout, 'data')
@@ -162,6 +169,10 @@ test(
     assert.equal(other.old.length, 0)
     assert.equal(other.bootstrap, false)
     await b.secret({ op: 'activate', code }, deny)
+    await b.request({ op: 'admin', action: 'agentDraft', request: 1 }, deny)
+    const draft = await a.request({ op: 'admin', action: 'agentDraft', request: 2 }, (m) => m.agentDraft)
+    assert.equal(draft.agentDraft.request, 2)
+    assert.match(draft.agentDraft.error, /kein Modell/)
     await b.request({ op: 'admin', action: 'agentSave' }, deny)
     await b.request({ op: 'admin', action: 'agentOn' }, deny)
     await b.request({ op: 'admin', action: 'spawns' }, deny)

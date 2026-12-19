@@ -1,0 +1,129 @@
+import { weapons, rank } from '../client/progression.js'
+import { gear, usable, worn, matching } from '../client/gear.js'
+import { thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
+import { recipes, spells } from '../client/world.js'
+
+// Only recommend items owned and usable by this character. All actual changes
+// still go through equip/weapon, including the three separate weapon slots.
+function score(p, a, v) {
+  if (v.damage) return v.damage + a.weights[v.slot] * 2 + rank(p, v.slot) * 0.16
+  const set = v.set?.ids.filter((id) => p.equipment?.[gear[id].place] === id).length || 0
+  return v.tier * 4 + v.value + set * 0.6
+}
+export function outfit(g, s, a) {
+  const { p } = s,
+    best = {}
+  for (const id of Object.keys(p.bag)) {
+    const v = gear[id]
+    if (!v || !p.bag[id] || !usable(p, v)) continue
+    if (!best[v.place] || score(p, a, v) > score(p, a, best[v.place])) best[v.place] = v
+  }
+  for (const v of Object.values(best))
+    if (worn(p, v.place)?.id !== v.id) g.handle(s, { op: 'equip', item: v.id })
+}
+export function chooseWeapon(g, s, a, intent, distance) {
+  const { p } = s
+  let choice = p.weapon,
+    high = -Infinity
+  for (const [mode, w] of Object.entries(weapons)) {
+    const v = worn(p, w.group)
+    if (v ? v.slot !== mode : w.item) continue
+    if (mode === 'magic' ? p.mp < 5 : p.sp < 5) continue
+    const suitable = distance <= 3 ? w.group === 'melee' : distance <= w.range
+    const value =
+      (suitable ? 45 : 0) +
+      (mode === intent ? 10 : 0) +
+      a.weights[mode] * 3 +
+      rank(p, mode) * 0.22 +
+      (v?.damage || w.d) * 0.5 +
+      (p.weapon === mode ? 2 : 0) +
+      (distance > 3 && w.group === 'ranged' ? 4 : 0)
+    if (value > high) {
+      choice = mode
+      high = value
+    }
+  }
+  if (high === -Infinity) return false
+  if (choice !== p.weapon) g.handle(s, { op: 'weapon', item: choice })
+  return true
+}
+export function maneuver(p, now) {
+  const mode = p.weapon
+  if (
+    (weapons[mode].group === 'ranged' && !p.bag.arrow) ||
+    (mode === 'magic' && !p.bag.herb) ||
+    (wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear)
+  )
+    return
+  return [2, 1, 0].find(
+    (i) =>
+      rank(p, mode) >= thresholds[i] &&
+      !(p.cooldowns?.['maneuver' + i] > now) &&
+      (mode === 'magic' ? p.mp : p.sp) >= (techniques[mode][i].sp || 5),
+  )
+}
+export function missing(p, item, amount = 1) {
+  const cost = recipes[item]?.cost || {}
+  const batches = Math.ceil(amount / (recipes[item]?.qty || 1))
+  return Object.fromEntries(
+    Object.entries(cost)
+      .filter(([k, n]) => n * batches > (p.bag[k] || 0))
+      .map(([k, n]) => [k, n * batches - (p.bag[k] || 0)]),
+  )
+}
+export function nextProject(p, a) {
+  const wornOut = Object.keys(p.wear || {}).find(
+    (k) =>
+      p.wear[k] >= thresholdWear * 0.8 &&
+      (k === 'starter' || p.bag[k]) &&
+      p.bag.gold >= repairCost(p.wear[k]),
+  )
+  if (wornOut) return { repair: wornOut }
+  const plan = ['archery', 'crossbow', 'magic', 'axe', 'fencing', 'mace', 'blade'].sort(
+    (x, y) => a.weights[y] - a.weights[x] || rank(p, y) - rank(p, x),
+  )
+  const preferred = plan.find((k) => a.weights[k] >= 4) || 'blade'
+  const primary = weapons[preferred].group
+  const item = weapons[preferred].item || (preferred === 'magic' ? 'wand' : 'sword')
+  if (!worn(p, primary) && !matching(p, preferred)) return { item }
+  if (worn(p, 'ranged') && !(p.bag.arrow >= 3)) return { item: 'arrow' }
+  if (worn(p, 'magic') && !(p.bag.resin >= 2)) return { resource: 'resin' }
+  if (!p.bag.potion) return { item: 'potion' }
+  if (!(p.bag.herb >= 2)) return { resource: 'herb' }
+  const order = [
+    'armor',
+    'shield',
+    'helm',
+    'legs',
+    'boots',
+    'bracers',
+    'shoulders',
+    'cloak',
+    'gorget',
+    'ring',
+    'amulet',
+  ]
+  const upgrade = order.find((k) => !worn(p, gear[k].place) && !p.bag[k])
+  if (upgrade) return { item: upgrade }
+  const reserve = ['melee', 'ranged', 'magic'].find((place) => !worn(p, place))
+  if (reserve) return { item: { melee: 'sword', ranged: 'bow', magic: 'wand' }[reserve] }
+}
+export function shortages(p, project) {
+  const need = project?.resource
+    ? { [project.resource]: Math.max(0, 2 - (p.bag[project.resource] || 0)) }
+    : missing(p, project?.item)
+  for (const q of p.quests || []) {
+    const n = Math.max(q.count - q.done, q.count - (p.bag[q.item] || 0))
+    if (n <= 0) continue
+    if (!recipes[q.item]) need[q.item] = Math.max(need[q.item] || 0, n)
+    else
+      for (const [key, count] of Object.entries(missing(p, q.item, n)))
+        need[key] = Math.max(need[key] || 0, count)
+  }
+  for (const id of ['fire', 'heal'])
+    if (p.book.includes(id))
+      for (const [key, count] of Object.entries(spells[id].cost))
+        if (!(p.bag[key] >= count)) need[key] = Math.max(need[key] || 0, count)
+  if (worn(p, 'ranged') && !p.bag.arrow) need.arrow = 1
+  return need
+}

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.37.0 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.37.1 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,6 +12,9 @@
 | --- | --- | --- |
 | Grafik und PWA | Hoch als Voreinstellung, Auswahl pro Browser oder Web-App gespeichert. Der Steuerknüppel erkennt verlorene Kontakte und prüft nach Browserzoom die sichtbare Breite beim nächsten Drücken erneut. | Einstellungen → Grafik, Spielansicht |
 | Höfe | Sechs Bauern mit Scheunen, 54 erntbare Parzellen, zwölf Kühe und zwölf Schweine in umzäunten Weiden. Getreide, Rohfleisch, Landbrot, Braten. Karmaabzug bei Diebstahl und Viehtötung, Verfolgung und Haft bei Niederlage. | Goldene Kartenpunkte, z. B. Lindenacker bei 79 / −17 |
+| KI-Entwürfe | Die KI erstellt eine Biografie und alle 47 Neigungen zusammen. Optionale Stichworte, Vorschau, Verwerfen, Übernehmen und manuelle Korrektur bei neuen und bestehenden Figuren. | Welt verwalten → KI-Abenteurer → KI-Entwurf erstellen |
+| KI im Team | Häufigere Teamsuche bei Weltbossen und Ereignissen. Die Einladung nennt den Anlass. Folgen, gemeinsamer Angriff, Verteidigung und Heilung der Leitung. Rast mit gelegentlicher Begrüßung und privaten Antworten in 12 m Sichtweite. | Team, Figur → Ansprechen oder im Weltchat `@Figurenname Frage` |
+| KI und Vorräte | Tragbare Beute und Set-Teile prüfen, Ausrüstung zusammenstellen, Waffen situationsabhängig wechseln, Materialien sammeln und einkaufen, Vorräte herstellen, Waffen reparieren. Geschichte und aktueller Spielzustand fließen in Zielwahl und Gespräche ein. | Welt verwalten → KI-Abenteurer → Aktualisieren |
 | KI-Abenteurer | Freie Biografie, drei Gesinnungen, fünf Vorlagen und Gewichte für alle 47 Fertigkeiten. Bis zu zwölf aktive Zeitpläne, Abmelden, wiederkehrende Spiel- und Schlafphasen, Modellimpulse und lokale Steuerung. Nebenaufträge, Sammeln, Handwerk, Tierhaltung, Teamspiel, PvE und bei bösen Figuren auch eigenständiges PvP. | Welt verwalten → KI-Abenteurer |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
 | Bewegung der Figuren | Zwischenbilder für Position und Blickrichtung von Mitspielern, NPCs und Kreaturen. Sofortige eigene Steuerung. Gleitender Wechsel zwischen Stand, Gang und Sprint. Bewegliche Fußgelenke, Knie, Hüfte, Schultern und Ellbogen sowie abgestimmte Schritte der Zwei- und Vierbeiner. | [Drehbare Vorschau mit Zeitlupe](https://eisenwacht.klue.de/angriffe.html?bewegung) |
@@ -146,7 +149,7 @@
 
 | Bereich | Grenze |
 | --- | --- |
-| KI-Figuren | Die erste Fassung spielt auf der Oberfläche. Sie beherrscht ausgewählte Rezepte, Kampf- und Zauberfolgen. Die Gewichte für passive Fertigkeiten beeinflussen die zugehörigen Tätigkeiten. Keine eigenständige Hauptgeschichte, Innenraum- oder Dungeonplanung. Hausbau und Gildengründung sind absichtlich gesperrt. |
+| KI-Figuren | Die Figuren spielen auf der Oberfläche mit ausgewählten Rezepten, Kampf- und Zauberfolgen. Die Wegfindung über weite Entfernungen kann scheitern. Dialoge können unzutreffende Aussagen enthalten. Sie lösen keine Spielaktionen aus. Die Gewichte für passive Fertigkeiten beeinflussen die zugehörigen Tätigkeiten. Keine eigenständige Hauptgeschichte, Innenraum- oder Dungeonplanung. Hausbau und Gildengründung sind absichtlich gesperrt. |
 | Höfe | Kein Landbesitz oder Aussäen durch Spieler. Das Vieh wird nur durch gezielte Treffer verletzt. Die Sichtprüfung des Bauern berücksichtigt die eigene Scheune und Tarnung. |
 | Bewegungen | Verwandte Aktionen und Rezepte teilen sich Handgriffe. Die Figur arbeitet vor dem Körper. Hände und Werkzeug sind auf unebenem Gelände oder bei bewegten Tieren nicht immer exakt am Ziel. Beim Schlafen blendet die Figurenauswahl ein. Es bleibt keine schlafende Figur in der Welt. |
 | Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
@@ -182,6 +185,8 @@
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
+
+- [ ] Neue Teamsuche auf langen Wegen zu Weltbossen mit menschlicher Teamleitung erproben. Begrüßungen in belebten Orten und Materialverbrauch bei langen Einsätzen beobachten.
 
 - [ ] Seltenen Browserzoom unter echter iPadOS-Web-App mit mehreren Fingern im Kampf und nach App-Wechsel über längere Zeit prüfen.
 - [ ] Auswirkungen dauerhaft aktiver KI-Figuren auf Rohstoffvorräte, Handel, PvP und Serverlast messen. Wegfindung für größere Umwege, Berufsrezepte und Gruppenverhalten ausbauen.
@@ -260,6 +265,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.37.1** hat 420 automatisierte Tests bestanden. Dazu gehören die Rechte für Entwürfe, vollständige Neigungen, Zielwahl, Gruppenbildung, Weltbossschutz, private Gespräche, veraltete Antworten, Waffenwechsel und Beschaffung mit und ohne Gold. Das KI-Menü wurde in Chromium und WebKit mit einer aufgezeichneten Modellantwort und simulierten Fehlern geprüft. Separate Anfragen an das eingerichtete STACKIT-Modell prüften erfundene Biografien, Zielwahl und Gespräch. Eine lokale Simulation mit sechs KI-Figuren erprobte die Reaktion auf eine Orkbande und einen Weltboss. Ein längerer Gruppeneinsatz mit menschlichen Spielern steht noch aus.
 
 - **0.37.0** hat 405 automatisierte Tests bestanden. Neue Fälle umfassen verlorene Berührungen, fehlendes Zoomende, Grafik, Ernte, Vieh, Festnahme, Berechtigungen, Zeitpläne, Modellgrenzen, Teams, PvP und einen vollständig gespielten Nebenauftrag. Chromium und WebKit wurden lokal mit Touchkonfiguration geprüft. Fehlende Zoomereignisse und veraltete Maßstäbe wurden simuliert. Sechs Testfiguren absolvierten in 650 simulierten Sekunden jeweils mindestens einen Auftrag. Das konfigurierte STACKIT-Modell lieferte für ein erfundenes Profil ein gültiges Sammelziel. Ein echter iPad-Langzeittest und ein Lasttest mit KI stehen aus.
 
@@ -387,6 +394,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.37.1** vom 19. Dezember 2026 ergänzt KI-Entwürfe mit 47 Neigungen, Teamsuche bei Weltgefahren, Pausen, Gespräche, Ausrüstungswahl und Nachschub.
 
 - **0.37.0** vom 19. Dezember 2026 ergänzt Höfe, KI-Abenteurer mit Zeitplänen, Zoom-Wiederherstellung und gespeicherte Grafikqualität.
 

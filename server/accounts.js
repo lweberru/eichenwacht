@@ -13,7 +13,8 @@ const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
-export function accounts({ game, file, save, voices, release, handoff }) {
+export function accounts({ game, file, save, voices, release, handoff, author }) {
+  const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
   db.founder ??= Object.values(db.accounts).find((a) => a.admin)?.id
@@ -36,6 +37,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
       adminState: true,
       agents: game.agents.report(),
       planner: !!game.agents.planner,
+      canDraft: !!author,
       worldEvent: game.events.snapshot(),
       automaticEvents: game.events.data.enabled,
       founder: db.founder,
@@ -241,12 +243,40 @@ export function accounts({ game, file, save, voices, release, handoff }) {
       roster()
       refresh()
     }
+    async function draft(m) {
+      const owner = c.acc,
+        request = m.request
+      if (!Number.isSafeInteger(request)) return fail('Ungültige Entwurfsanfrage.')
+      const answer = (data) => {
+        if (
+          connections.has(c) &&
+          c.acc === owner &&
+          owner.admin &&
+          !owner.blocked &&
+          c.adminView &&
+          !session
+        )
+          send({ agentDraft: { request, ...data } })
+      }
+      if (!author) return answer({ error: 'Für KI-Entwürfe ist kein Modell eingerichtet.' })
+      if (drafting.has(owner.id)) return answer({ error: 'Ein Entwurf wird bereits erstellt.' })
+      drafting.add(owner.id)
+      try {
+        const { name, hint, profile, ethic } = m
+        answer(await author({ name, hint, profile, ethic }))
+      } catch {
+        answer({ error: 'Der Entwurf ist fehlgeschlagen. Versuche es erneut.' })
+      } finally {
+        drafting.delete(owner.id)
+      }
+    }
     function admin(m) {
       if (!c.acc?.admin) return fail('Verwaltung nur für Administratoren.')
       if (session) return fail('Wechsle zuerst in die Figurenauswahl.')
       c.adminView = !['spawns', 'spawn', 'removeSpawn'].includes(m.action)
       const target =
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null
+      if (m.action === 'agentDraft') return draft(m)
       if (m.action === 'spawns') return send({ spawnState: db.spawns })
       if (['agentSave', 'agentOn', 'agentOff'].includes(m.action)) {
         const problem = game.agents.manage(m)
@@ -381,8 +411,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
           return
         }
         if (m.op === 'admin') {
-          admin(m)
-          return
+          return admin(m)
         }
         if (session) {
           if (m.op === 'read') return session.voice?.read(m)

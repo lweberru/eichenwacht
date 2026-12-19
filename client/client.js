@@ -247,7 +247,8 @@ const group = cooperation(send, selectMate, (choice, id) => {
   }
   const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
   if (!q) return
-  const { mate, canFight, canSteal } = actionsForPlayer(state, q)
+  const { mate, canFight, canSteal, canTalk } = actionsForPlayer(state, q)
+  if (choice === 'talk' && canTalk) return ui.chat('world', q.name)
   if (mate && (choice === 'heal' || choice === 'lifeflow')) cast(choice)
   if (choice === 'attack' && canFight) act(1, id)
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
@@ -360,7 +361,12 @@ function connect() {
       effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })
     } else if (m.chat) {
       if (m.id === state?.me.id) speech.speak('own', m.chat)
-      log(m.name + ' · ' + m.chat, 'world')
+      log(
+        (m.local ? (m.id === state?.me.id ? 'Du an KI' : 'KI in der Nähe · @' + m.name) : m.name) +
+          ' · ' +
+          m.chat,
+        'world',
+      )
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
       if (ui.page === 'quests') ui.showBook(true, m.journeyChanged)

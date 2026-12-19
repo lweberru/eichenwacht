@@ -455,10 +455,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     guildBook = null
     if (page === 'guilds') main.replaceChildren()
   }
-  function chat(next = channel === 'guild' ? 'guild' : 'world') {
+  function chat(next = channel === 'guild' ? 'guild' : 'world', recipient) {
     $('#chat').classList.remove('folded')
     chooseChannel(next)
-    $('#line').focus()
+    if (recipient) {
+      if (!input.value.trim()) input.value = '@' + recipient + ' '
+      else if (!input.value.startsWith('@' + recipient + ' '))
+        notice('Dein Entwurf ist noch offen. Leere die Chatzeile für das KI-Gespräch.', 'sys')
+    }
+    input.focus()
   }
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
