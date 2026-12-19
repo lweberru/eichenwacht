@@ -1394,6 +1394,26 @@ export function bridgeModel(z) {
   m.position.set(x, 0, z)
   return m
 }
+export function streamBridgeModel(b) {
+  const half = b.halfLen || 5.2
+  const planks = Math.max(9, Math.round(half / 0.455))
+  const span = planks * 2 * 0.455
+  for (let i = -planks; i <= planks; i++) {
+    const y = 0.038 + 0.13 * cos((i / planks) * 1.5)
+    box(i % 2 ? oak : 0xbc7740, 0, y, i * 0.455, 3.7, 0.115, 0.435, i * 0.004)
+    for (let j of [-1, 1]) {
+      if ((i + planks) % 4 === 0) {
+        cyl(timber, j * 1.8, 0.38, i * 0.455, 0.14, 1.42, 1, 7)
+        cyl(cut, j * 1.8, 1.12, i * 0.455, 0.17, 0.1)
+      }
+    }
+  }
+  for (let j of [-1, 1]) box(timber, j * 1.8, 0.9, 0, 0.16, 0.143, span)
+  const m = mesh()
+  m.position.set(b.x, 0, b.z)
+  m.rotation.y = b.a
+  return m
+}
 function leafBlade() {
   const g = new T.BufferGeometry()
   g.setAttribute(

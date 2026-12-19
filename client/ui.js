@@ -24,7 +24,7 @@ import {
   route,
 } from './visits.js'
 import { boatPlans } from './boats.js'
-import { paintHome } from './homePin.js'
+import { paintHome, paintBoat } from './homePin.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN } from './land.js'
 import { saddleTime } from './mounts.js'
@@ -1681,15 +1681,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       chart.onclick = (e) => {
         const r = chart.getBoundingClientRect()
         const scale = r.width / chart.width
-        const nearby = [...(chart.homePins || []), ...(chart.partyPins || [])]
+        const nearby = [...(chart.homePins || []), ...(chart.boatPins || []), ...(chart.partyPins || [])]
           .filter(Boolean)
           .map((pin) => ({
             pin,
             distance: Math.hypot(e.clientX - r.left - pin.x * scale, e.clientY - r.top - pin.y * scale),
           }))
           .sort((a, b) => a.distance - b.distance)[0]
-        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.mate ? 25 : 37))) {
+        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.id && !nearby.pin.homeId && !nearby.pin.boatId ? 25 : 37))) {
           if (nearby.pin.homeId) startHome(nearby.pin.homeId)
+          else if (nearby.pin.boatId) startBoat(nearby.pin.boatId)
           else if (nearby.pin.id) startMate(nearby.pin.id)
         }
       }
@@ -1742,7 +1743,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (route?.hall && !data.homes.some((h) => h.id === route.hall && h.stone)) follow()
     if (route?.home && !data.homes.some((h) => h.id === route.home && h.owner === data.me.id)) follow()
-    if (route?.boat && !(data.boats || []).some((b) => b.id === route.boat && b.owner === data.me.id)) follow()
+    if (route?.boat) {
+      const b = (data.boats || []).find((o) => o.id === route.boat && o.owner === data.me.id)
+      if (!b) follow()
+      else route.points = [{ x: b.x, z: b.z, m: 0 }]
+    }
     const previousVenue = state?.me.room?.venue
     if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
     state = data
@@ -2354,21 +2359,24 @@ function map(c, s, full, survey) {
       }
     }
   }
-  if (!depth) {
-    for (const b of (s.boats || []).filter((o) => o.own)) {
-      const bx = X(b.x),
-        bz = Z(b.z)
-      if (full && (bx < 0 || bz < 0 || bx > c.width || bz > c.height)) continue
-      g.save()
-      g.translate(bx, bz)
-      g.beginPath()
-      g.arc(0, 0, full ? 12 : 7, 0, Math.PI * 2)
-      g.fillStyle = b.burning > s.now ? '#e84a36' : '#25769c'
-      g.fill()
-      g.lineWidth = full ? 3.5 : 2
-      g.strokeStyle = route?.boat === b.id ? '#ffe39a' : '#a8eeff'
-      g.stroke()
-      g.restore()
+  const ownBoats = (s.boats || []).filter((o) => o.own)
+  if (full && !depth) c.boatPins = []
+  for (const b of ownBoats) {
+    if (!depth || route?.boat === b.id) {
+      const goal = depth ? { x: depth.x, z: 27 } : b
+      const painted = paintBoat(
+        g,
+        { x: X(goal.x), y: Z(goal.z) },
+        { x: X(p.x), y: Z(p.z) },
+        full,
+        route?.boat === b.id,
+        full ? 0 : parseFloat(c.parentElement.style.getPropertyValue('--yaw')) || 0,
+        b.burning > s.now,
+      )
+      if (painted) {
+        pin ??= painted
+        if (full && !depth) c.boatPins.push({ ...painted, boatId: b.id })
+      }
     }
   }
   paintParty(c, s, X, Z, full, route?.mate, pin)

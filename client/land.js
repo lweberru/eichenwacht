@@ -135,8 +135,11 @@ export const south = curve(
 )
 export const coast = (x, z) => min(east(z) - x, south(x) - z)
 export const riverWidth = (z) =>
-  2.32 + clip((abs(z) - 60) / 25) * (0.81 + 0.46 * sin(z * 0.163) + 0.55 * cos(z * 0.074))
+  2.32 +
+  clip((abs(z) - 60) / 25) * (0.81 + 0.46 * sin(z * 0.163) + 0.55 * cos(z * 0.074)) +
+  clip((z - 285) / 62) ** 2 * 9.5
 const lakeCells = new Map()
+const streamCells = new Map()
 const cell = (x, z) => floor(x / 16) * 100 + floor(z / 16)
 function index(map, x1, z1, x2, z2, item) {
   for (let x = floor(x1 / 16); x <= floor(x2 / 16); x++)
@@ -150,6 +153,149 @@ for (const lake of lakes) {
   const [x, z, w, h] = lake
   index(lakeCells, x - w - 27, z - h - 27, x + w + 27, z + h + 27, lake)
 }
+// Connected tributaries link inland lakes to the main river and the southern/eastern sea.
+const streamSpecs = [
+  // Northern glacial chain: Wolfsträne -> Bärenpfuhl -> Glasfjord -> main river
+  {
+    w: 2.35,
+    pts: [
+      [-452, -492],
+      [-408, -460],
+      [-368, -432],
+      [-347, -422],
+      [-312, -432],
+      [-270, -455],
+      [-228, -468],
+    ],
+  },
+  {
+    w: 2.45,
+    pts: [
+      [-132, -468],
+      [-82, -452],
+      [-35, -436],
+      [14, -426],
+    ],
+  },
+  // Silberauge -> eastern sea (estuary widens near the coast)
+  {
+    w: 2.4,
+    mouth: true,
+    pts: [
+      [148, -498],
+      [198, -482],
+      [250, -466],
+      [322, -456],
+    ],
+  },
+  // Western bog & lake chain: Nachtspiegel -> Schilfmeer -> southern sea
+  {
+    w: 2.4,
+    pts: [
+      [-548, -140],
+      [-568, -80],
+      [-565, -10],
+      [-540, 45],
+      [-508, 72],
+    ],
+  },
+  {
+    w: 2.65,
+    mouth: true,
+    pts: [
+      [-475, 180],
+      [-456, 232],
+      [-434, 286],
+      [-414, 354],
+    ],
+  },
+  // Torftopf -> southern sea
+  {
+    w: 2.25,
+    mouth: true,
+    pts: [
+      [-598, 250],
+      [-585, 294],
+      [-566, 354],
+    ],
+  },
+  // Central western lakes: Irrlichtermoor -> Spiegelsee -> main river (+ Seerosenteich)
+  {
+    w: 2.25,
+    pts: [
+      [-236, 102],
+      [-206, 87],
+      [-176, 75],
+    ],
+  },
+  {
+    w: 2.35,
+    pts: [
+      [-80, 56],
+      [-46, 56],
+      [-12, 52],
+      [18, 48],
+    ],
+  },
+  {
+    w: 2.1,
+    pts: [
+      [-48, -12],
+      [-64, 8],
+      [-86, 30],
+    ],
+  },
+  // Biberteich -> main river
+  {
+    w: 2.15,
+    pts: [
+      [30, 80],
+      [18, 77],
+      [4, 74],
+    ],
+  },
+  // Blausee -> main river
+  {
+    w: 2.3,
+    pts: [
+      [-120, -222],
+      [-76, -218],
+      [-28, -214],
+      [26, -216],
+    ],
+  },
+  // Drachensee <-> main river (north shore) AND Drachensee -> eastern sea
+  {
+    w: 2.35,
+    pts: [
+      [104, -130],
+      [72, -132],
+      [36, -128],
+      [18, -124],
+    ],
+  },
+  {
+    w: 2.6,
+    mouth: true,
+    pts: [
+      [172, -82],
+      [218, -76],
+      [266, -78],
+      [332, -80],
+    ],
+  },
+  // Korallenweiher -> eastern sea
+  {
+    w: 2.4,
+    mouth: true,
+    pts: [
+      [190, 161],
+      [234, 164],
+      [276, 166],
+      [334, 168],
+    ],
+  },
+]
 export function lakeBank(x, z, lake) {
   const [cx, cz, w, h, r] = lake
   const a =
@@ -158,16 +304,49 @@ export function lakeBank(x, z, lake) {
     (z - cz + r * (0.66 * sin(x * 0.17) + 0.36 * cos(z * 0.35 - x * 0.07) + cos(x * 0.61) * 0.12)) / h
   return (sqrt(a * a + b * b) - 1) * min(w, h)
 }
-export function bank(x, z) {
+function streamBank(x, z) {
+  const list = streamCells.get(cell(x, z))
+  if (!list) return Infinity
+  let d = Infinity
+  for (const s of list) {
+    const u = x - s[0],
+      v = z - s[1],
+      t = clip((u * s[2] + v * s[3]) * s[4])
+    const distSq = (u - t * s[2]) ** 2 + (v - t * s[3]) ** 2
+    const w = s[5] + (s[6] - s[5]) * t + 0.22 * sin(x * 0.23 + z * 0.19)
+    const edge = sqrt(distSq) - w
+    if (edge < d) d = edge
+  }
+  return d
+}
+export function landBank(x, z) {
   if (x > 400) return Infinity
   let d = min(coast(x, z), abs(x - river(z)) - riverWidth(z))
   const group = lakeCells.get(cell(x, z))
   if (group) for (const l of group) d = min(d, lakeBank(x, z, l))
   return d
 }
+export function bank(x, z) {
+  if (x > 400) return Infinity
+  return min(landBank(x, z), streamBank(x, z))
+}
 export const wet = (p) => bank(p.x, p.z) < 0
+export const streamBridges = []
+export function streamBridgeAt(p) {
+  for (const b of streamBridges) {
+    const dx = p.x - b.x,
+      dz = p.z - b.z
+    const bound = b.halfLen + 3
+    if (abs(dx) > bound || abs(dz) > bound) continue
+    const along = dx * b.s + dz * b.c,
+      across = dx * b.c - dz * b.s
+    if (abs(along) <= b.halfLen && abs(across) <= b.halfWid) return b
+  }
+}
 export const bridge = (p) =>
-  onPier(p) || (abs(p.x - river(p.z)) <= 5.4 && BRIDGES.some((z) => abs(z - p.z) < 1.56))
+  onPier(p) ||
+  (abs(p.x - river(p.z)) <= 5.4 && BRIDGES.some((z) => abs(z - p.z) < 1.56)) ||
+  !!streamBridgeAt(p)
 export function iceAt(p, ice) {
   let last
   if (ice)
@@ -183,6 +362,11 @@ export function faceWater(p) {
   if (onPier(p)) {
     const q = piers.find((q) => abs(q.z - p.z) <= q.halfWidth)
     return p.x > q.x + q.halfLength - 2 ? Math.PI / 2 : p.z < q.z ? Math.PI : 0
+  }
+  const sb = streamBridgeAt(p)
+  if (sb) {
+    const across = (p.x - sb.x) * sb.c - (p.z - sb.z) * sb.s
+    return sb.a + (across < 0 ? -Math.PI / 2 : Math.PI / 2)
   }
   if (bridge(p)) return p.z < BRIDGES.find((z) => abs(z - p.z) < 1.56) ? Math.PI : 0
   const { x, z } = p
@@ -416,13 +600,82 @@ const paths = [
 ]
 export const trails = paths.map(spline)
 const sections = new Map()
+function bridgeTrail(path) {
+  let run = null
+  const flush = () => {
+    if (!run) return
+    const first = run[0],
+      last = run.at(-1)
+    const x = (first.x + last.x) / 2,
+      z = (first.z + last.z) / 2
+    const dx = last.x - first.x || last.tx,
+      dz = last.z - first.z || last.tz
+    const a = Math.atan2(dx, dz)
+    const span = Math.hypot(last.x - first.x, last.z - first.z)
+    if (!streamBridges.some((q) => Math.hypot(q.x - x, q.z - z) < 5))
+      streamBridges.push({
+        x,
+        z,
+        a,
+        s: Math.sin(a),
+        c: Math.cos(a),
+        halfLen: max(5.4, span / 2 + 2.8),
+        halfWid: 2.25,
+      })
+    run = null
+  }
+  for (let i = 1; i < path.length; i++) {
+    const [x1, z1] = path[i - 1],
+      [x2, z2] = path[i]
+    for (let k = 0; k < 6; k++) {
+      const f = k / 6
+      const x = x1 + (x2 - x1) * f,
+        z = z1 + (z2 - z1) * f
+      if (streamBank(x, z) < 0.45) {
+        run ??= []
+        run.push({ x, z, tx: x2 - x1, tz: z2 - z1 })
+      } else flush()
+    }
+  }
+  flush()
+}
+// Build indexed tributary segments before registering bridges for all initial and added roads.
+for (const spec of streamSpecs) {
+  const line = spline(spec.pts)
+  const total = line.length - 1
+  for (let i = 1; i < line.length; i++) {
+    const [x, z] = line[i - 1],
+      [u, v] = line[i],
+      a = u - x,
+      b = v - z,
+      lenSq = a * a + b * b
+    if (lenSq < 1e-6) continue
+    const t0 = (i - 1) / total,
+      t1 = i / total
+    const w0 = spec.w + (spec.mouth ? clip((t0 - 0.72) / 0.28) ** 2 * 4.2 : 0)
+    const w1 = spec.w + (spec.mouth ? clip((t1 - 0.72) / 0.28) ** 2 * 4.2 : 0)
+    index(streamCells, min(x, u) - 18, min(z, v) - 18, max(x, u) + 18, max(z, v) + 18, [
+      x,
+      z,
+      a,
+      b,
+      1 / lenSq,
+      w0,
+      w1,
+    ])
+  }
+}
 export function addRoad(points) {
   const line = spline(points)
   trails.push(line)
   indexRoad(line)
+  bridgeTrail(line)
   return line
 }
-for (const path of trails) indexRoad(path)
+for (const path of trails) {
+  indexRoad(path)
+  bridgeTrail(path)
+}
 function indexRoad(path) {
   for (let i = 1; i < path.length; i++) {
     const [x, z] = path[i - 1],

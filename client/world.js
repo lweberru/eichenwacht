@@ -24,6 +24,7 @@ import {
   ruins,
   landscapeName,
   bank,
+  landBank,
   road,
   biome,
   ridges,
@@ -325,7 +326,7 @@ for (const [title, ...knots] of ridges) {
     const r = 2.1 + roll() * 3.2
     if (
       (last && dist({ x, z }, last) < last.r * 0.9 + r * 0.5) ||
-      bank(x, z) < r + 1 ||
+      landBank(x, z) < r + 1 ||
       road(x, z) < r + 0.4 ||
       towns.some((t) => dist(t, { x, z }) < t.r + r + 2) ||
       objects.some((o) => o.type !== 'peak' && dist({ x, z }, o) < o.r + r + 1)
@@ -357,7 +358,7 @@ function empty(p, d) {
 }
 function free(p, margin) {
   return (
-    bank(p.x, p.z) > margin &&
+    landBank(p.x, p.z) > margin &&
     road(p.x, p.z) > margin &&
     towns.every((t) => dist(t, p) > t.r - 1) &&
     depths.every((d) => dist(d.gate, p) > 4.8) &&
@@ -439,6 +440,32 @@ expanded = true
 scatter(63500, true)
 shapeLand(objects, zones, random(72489))
 seedFarms(objects, add)
+// Nudge any scattered resource nodes or peaks overlapping the newly connected tributaries
+// onto the nearest dry bank so every object keeps its stable index and ID (`o` + index).
+for (const o of objects) {
+  if (o.x > 360 || !['tree', 'rock', 'herb', 'cache', 'peak'].includes(o.type) || bank(o.x, o.z) >= o.r + 0.25)
+    continue
+  for (let i = 1; i <= 260; i++) {
+    const a = 2.4 * i,
+      r = 3.2 + i * 0.08,
+      u = o.x + Math.sin(a) * r,
+      v = o.z + Math.cos(a) * r
+    const pt = { x: u, z: v }
+    if (
+      outside(pt, 6) ||
+      bank(u, v) < o.r + 1.2 ||
+      road(u, v) < (o.type === 'peak' ? 2.5 : o.r + 1.2) ||
+      towns.some((t) => dist(t, pt) < t.r + 2) ||
+      farms.some((f) => onFarm(pt, f, 2 + o.r)) ||
+      portals.some((q) => dist(q, pt) < 6) ||
+      (o.type !== 'peak' && !empty(pt, o.r + 0.9))
+    )
+      continue
+    Object.assign(o, pt)
+    reserve(o)
+    break
+  }
+}
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()

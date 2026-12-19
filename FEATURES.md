@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.38.1 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.38.2 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,7 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
-| Private Boote | Bis zu zwei persistente Boote je Figur in drei Größen (Segelkahn, Flussjacht, Hochseesegler) mit gleicher schmaler Breite für Flüsse und Brücken, steigendem Tempo und Haltbarkeit, Team-Mitfahrt in größeren Booten, acht Segelfarben und sechs Mustern, langsamem Verfall in Prozent (10 %/Woche), Holzreparatur, Entfernen sowie Brand durch Feuerangriffe auf bemannte Boote und Löschen per E oder Frostzauber. | H → Private Boote, E, V |
+| Private Boote | Bis zu zwei persistente Boote je Figur in drei Größen (Segelkahn, Flussjacht, Hochseesegler) mit gleicher schmaler Breite für Flüsse und Brücken, Sitzhaltung an Bord, steigendem Tempo und Haltbarkeit, Team-Mitfahrt in größeren Booten, acht Segelfarben und sechs Mustern, langsamem Verfall in Prozent (10 %/Woche), Holzreparatur, Entfernen, eigenem Boot-Symbol samt Navigationshilfe auf Welt- und Minikarte sowie Brand durch Feuerangriffe auf bemannte Boote und Löschen per E oder Frostzauber. | H → Private Boote, M, E, V |
 | Wasserfauna & Schwimmen | Animierte Fischschwärme in Flüssen, Seen und an der Küste. Riffhai, Seeschlange und das amphibische Moorkrokodil in passenden Gefahrengebieten (nicht zähmbar). Landmonster bleiben an Land, Wasserwesen im Wasser. Schwimmer können nicht kämpfen (nur heilen); auf Booten ist nur Nahkampf gesperrt. Wasserwesen greifen Boote nur nach Gegenwehr an. | Bestiarium (34 Arten), Küste, Seen, Moor |
 | Lebensbalken | Sichtbare Lebensbalken samt exakten Lebenspunkten über allen Spielern (auch im PvP) sowie über Monstern, Wachen, Bauern und Vieh. | Spielwelt |
 | Sprengfalle | Bleibt 60 Sekunden lang scharf. Bis zu drei gleichzeitige Fallen pro Figur; beim Legen einer vierten erlischt die älteste aktive Falle. | B → Sprengfalle |
@@ -83,7 +83,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Verwaltung | Konten und Onlinefiguren, Trennen, Sperren, Freigeben, Weltmeldung, Ereignis starten und beenden, Automatik pausieren, PvP, Ertrag, Registrierung, Wetter, manuelle Sicherung und interne Liste der letzten 100 Verwaltungsänderungen | Welt verwalten |
 | Weltgestaltung | Standardpunkte und eigene Spawnpunkte anlegen, bewegen, ändern und löschen. Auswahl von Kreatur, Anzahl und Wartezeit. Änderungen wirken sofort und werden gesichert. | Spawnpunkte bearbeiten |
 | Oberfläche | 1.080 × 1.080 m, sieben geschützte Orte vom Dorf bis zur Königsstadt, elf Brücken, fünf Ruinenorte, Reiserunen und Truhen | M, E |
-| Landschaft | 29 geschwungene Wege, zwölf Felsketten, Seen, Flussbiegungen, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
+| Landschaft | 29 geschwungene Wege, zwölf Felsketten, zusammenhängendes Fluss- und Seennetz mit Flussmündungen ins Ost- und Südmeer sowie Nebenflussbrücken, Küstenbuchten, Moor, schneebedeckte Nadelbäume, Kopfweiden, Getreidefelder und regionale Baumgruppen | M, Minikarte und Spawn-Editor |
 | Schwimmen | Automatischer Wechsel in Flüssen, Seen und im Meer, eigener Brustschwimmstil, Wassertreten, Spritzer, Wellen und Geräusche. Training alle vier Meter, mehr Tempo und geringerer Ausdauerverbrauch. | Bewegung, K |
 | Neue Viertel | Elf Viertel, zwei zusätzliche Dörfer und 62 begehbare Geschäfte, Poststellen, Hafenämter und Wirtshäuser. Eigene Sortimente, Ankauf, Reparaturen, Eintopf und Übernachtung | E, Eintreten, Tresen |
 | Reisen | Neun Kutschlinien und drei Schiffsverbindungen jeweils in beiden Richtungen. Vier geschützte Häfen, versetzte Fahrpläne, bezahlter Einstieg, animierte Fahrt und Wiederaufnahme nach Verbindungsabbruch | Poststation, Hafenamt |
@@ -274,6 +274,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.38.2** hat 438 automatisierte Tests bestanden (inkl. Handbuchprüfung). Das Wasserwegenetz verbindet alle großen Seen über Nebenflüsse und Nebenflussbrücken schiffbar mit dem Hauptfluss sowie dem Ost- und Südmeer (mit verbreiterter Hauptflussmündung), die Landschafts- und Kartenbilder (`land.webp`, `water.png`, `outlands.webp`, `karte.webp`) wurden neu erzeugt, und eigene Boote erhalten auf Weltkarte und Minikarte ein anklickbares Segelboot-Symbol samt gestrichelter Navigationslinie und Richtungsanzeige.
+
 - **0.38.1** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Figuren sitzen im privaten Boot nun mit angewinkelten Beinen ohne Laufbewegung (Fernkampfwaffe/Stab bleibt sichtbar), animierte Fische schwimmen sichtbar an der Wasseroberfläche mit Wasserringen und gelegentlichen Sprüngen in Flüssen, Seen und im Meer, und Riffhai, Seeschlange sowie Moorkrokodil bevölkern über eine einmalige Migration (`waterFaunaVersion: 2`) sowohl Seen (inkl. Spiegelsee, Drachensee, Blausee, Korallenweiher, Glasfjord, Nachtspiegel, Schilfmeer, Wolfsträne, Silberauge) als auch Küste und Meer ab Gefahr 2.
 
 - **0.38.0** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Acht neue Tests in `tests/seafaring.test.js` prüfen das Limit von zwei Häusern mit Prozentanzeige und sicherem Abriss (inkl. Gildenstein-Einlagerung), drei private Bootgrößen mit Limit von zwei, Segelfarben/-mustern, langsamem Verfall, Holzreparatur, Team-Mitfahrt, Brückendurchfahrt, Brand/Löschen und Schutz geparkter Boote, Kampfregeln auf Booten und beim Schwimmen, Lebenspunkte im PvP-Snapshot, Wasserfauna/Amphibien samt Geländegrenzen und Gegenwehr, die 60-Sekunden-Sprengfalle mit maximal drei aktiven Fallen sowie den neuen Standort des Orklagers Dornenwacht (24 / 116) samt einmaliger Spawn-Migration. Der Bestiarium-Atlas (`client/art/wesen.webp`) wurde mit allen 34 3D-Modellen neu gerendert. Eine lokale Chromium-Prüfung mit zwei Spielern bestätigte sichtbare Lebensbalken, Haus-/Boot-UI, Bestiarium und 0 Konsolenfehler. Ein physisches iPad wurde noch nicht getestet.
@@ -410,6 +412,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.38.2** vom 19. Dezember 2026 verbindet Seen, Hauptfluss und Meer über ein zusammenhängendes, schiffbares Flusssystem mit Flussmündungen und Nebenflussbrücken, erzeugt die Weltkarte und Wassertexturen neu und ergänzt eigene Boot-Symbole samt Navigationshilfe auf Welt- und Minikarte.
 
 - **0.38.1** vom 19. Dezember 2026 setzt Figuren im privaten Boot hin (ohne Laufanimation), macht die animierten Fische an der Wasseroberfläche in Flüssen, Seen und im Meer sichtbar und erweitert die Verbreitung von Seeschlangen, Riffhaien und Moorkrokodilen auf alle gefährlichen Seen sowie die Saphirküste.
 

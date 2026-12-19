@@ -1,6 +1,6 @@
 import { bake } from './bake.mjs'
 await bake('karte.webp', async () => {
-  const { trails, bank, biome, forest, river, BRIDGES, piers } = await import('/land.js')
+  const { trails, bank, biome, forest, river, BRIDGES, streamBridges, piers } = await import('/land.js')
   const { objects, random } = await import('/world.js')
   const roll = random(2647),
     n = 3456,
@@ -98,6 +98,26 @@ await bake('karte.webp', async () => {
       [
         [x - 5, z],
         [x + 5, z],
+      ],
+      '#cd9860',
+      2.2,
+    )
+  }
+  for (const b of streamBridges) {
+    const dx = b.s * b.halfLen,
+      dz = b.c * b.halfLen
+    line(
+      [
+        [b.x - dx, b.z - dz],
+        [b.x + dx, b.z + dz],
+      ],
+      '#4b3427',
+      3.5,
+    )
+    line(
+      [
+        [b.x - dx, b.z - dz],
+        [b.x + dx, b.z + dz],
       ],
       '#cd9860',
       2.2,

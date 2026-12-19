@@ -15,7 +15,8 @@ import {
   boatSpeed,
 } from '../client/boats.js'
 import { privateBoat, hero } from '../client/models.js'
-import { BRIDGES, bank, coast, river, swimming } from '../client/land.js'
+import { BRIDGES, bank, coast, river, swimming, streamBridges } from '../client/land.js'
+import { guideBoat, journeyLabel, follow } from '../client/visits.js'
 import { danger } from '../client/frontier.js'
 import { species } from '../client/depths.js'
 import { spells, skills, dist, travelSpeed, clear, nearby } from '../client/world.js'
@@ -439,4 +440,49 @@ test('Dornenwacht orc camp sits well away from Tammes farm and migrates old stoc
   walking.animate(1.2, 0.9, 0, 0, 0, 1, 2.1, 0, 0, 0)
   walking.updateMatrixWorld(true)
   assert.notEqual(seated.children[0].position.y, walking.children[0].position.y)
+})
+
+test('Connected river-and-lake network reaches the sea and boat navigation guides owners to their boat', () => {
+  // Check continuous water connectivity along key links and the river estuary into the sea.
+  const links = [
+    [
+      [-80, 56],
+      [-46, 56],
+      [-12, 52],
+      [16, 48],
+    ], // Spiegelsee -> main river
+    [
+      [172, -82],
+      [218, -76],
+      [266, -78],
+      [330, -80],
+    ], // Drachensee -> eastern sea
+    [
+      [river(300), 300],
+      [river(330), 330],
+      [river(350), 350],
+    ], // Main river mouth -> southern sea
+  ]
+  for (const pts of links) {
+    for (let i = 1; i < pts.length; i++) {
+      const [x1, z1] = pts[i - 1],
+        [x2, z2] = pts[i]
+      for (let k = 0; k <= 8; k++) {
+        const pt = { x: x1 + ((x2 - x1) * k) / 8, z: z1 + ((z2 - z1) * k) / 8 }
+        assert.ok(waterClear(pt, []), 'waterway blocked at ' + Math.round(pt.x) + ',' + Math.round(pt.z))
+      }
+    }
+  }
+  assert.ok(streamBridges.length >= 10)
+
+  // Boat navigation works only for the owner and clears upon boarding.
+  const owner = { id: 'o1', x: 0, z: 0 }
+  const stranger = { id: 'o2', x: 0, z: 0 }
+  const boat = { id: 'b1', owner: 'o1', x: 120, z: 80 }
+  follow()
+  guideBoat(stranger, boat)
+  assert.equal(journeyLabel(stranger, 0), '')
+  guideBoat(owner, boat)
+  assert.match(journeyLabel(owner, 0), /Mein Boot/)
+  assert.equal(journeyLabel({ ...owner, boat: 'b1' }, 0), 'Boot erreicht')
 })

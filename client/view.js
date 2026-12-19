@@ -4,7 +4,7 @@ import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
 import { stride } from './locomotion.js'
 import { zones } from './provinces.js'
-import { ORIGIN, piers } from './land.js'
+import { ORIGIN, piers, streamBridges } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
@@ -40,6 +40,7 @@ import {
   animal,
   crystal,
   bridgeModel,
+  streamBridgeModel,
 } from './models.js'
 export function createView(canvas) {
   const quick = lowQuality()
@@ -175,6 +176,7 @@ export function createView(canvas) {
   scene.add(water)
   const float = fishingFloat(scene)
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
+  streamBridges.forEach((b) => scene.add(streamBridgeModel(b)))
   const boat = fishingBoat()
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
