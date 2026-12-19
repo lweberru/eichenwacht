@@ -350,3 +350,78 @@ test('The market practice lock consumes one pick, pays nothing, and is unavailab
   assert.equal(p.bag.gold, before)
   assert.equal(p.practice.locks, 1)
 })
+
+test('Action cues require a successful action, follow visibility and never enter the save', () => {
+  const { g, a, b, send } = world()
+  const see = (viewer) => g.snapshot(viewer).entities.find((v) => v.id === a.p.id)?.activity
+  Object.assign(a.p.bag, { fish: 3, herb: 3 })
+  send(a, 'craft', { item: 'bread' })
+  assert.equal(see(a), undefined)
+  b.p.fire = { x: a.p.x + 1, z: a.p.z, until: g.now + 10000 }
+  send(a, 'craft', { item: 'bread' })
+  assert.equal(see(a).kind, 'cooking')
+  assert.deepEqual(see(b), see(a))
+  assert.ok(!('activity' in a.p))
+  a.p.invisibleUntil = g.now + 500
+  assert.equal(see(b), undefined)
+  assert.equal(see(a).kind, 'cooking')
+  g.now += 1000
+  assert.equal(see(b).kind, 'cooking')
+  g.now += 1500
+  assert.equal(see(b), undefined)
+  send(a, 'skill', { skill: 'map' })
+  assert.equal(see(b).kind, 'map')
+  send(a, 'act', { key: 1 })
+  assert.equal(see(b), undefined)
+  g.now += 1000
+  assert.equal(see(a), undefined)
+})
+test('Feeding turns an active companion, picks the height for this species and ends automatically', () => {
+  const { g, a, b, send } = world()
+  a.p.pets = ['wolf']
+  a.p.bag.fish = 2
+  g.tick(0.05, g.now + 50)
+  send(a, 'skill', { skill: 'vet' })
+  const since = g.now
+  for (let i = 0; i < 10; i++) g.tick(0.05, g.now + 50)
+  const pair = g.snapshot(b).entities
+  assert.equal(pair.find((o) => o.id === a.p.id).activity.animal, 'wolf')
+  const pet = pair.find((o) => o.pet)
+  assert.equal(pet.feeding, since)
+  assert.ok(Math.abs(Math.atan2(a.p.x - pet.x, a.p.z - pet.z) - pet.a) < 0.001)
+  g.now += 2000
+  assert.equal(g.snapshot(a).entities.find((o) => o.pet).feeding, undefined)
+  assert.ok(a.p.petProgress[0].until > g.now)
+})
+test('Singing and instrument cues are exclusive, stealth stays crouched after its entry gesture', () => {
+  const { g, a, b, send } = world()
+  const actor = () => g.snapshot(b).entities.find((o) => o.id === a.p.id)
+  for (const item of ['voice', 'lute', 'flute']) {
+    if (item !== 'voice') a.p.bag[item] = 1
+    send(a, 'instrument', { item })
+    send(a, 'skill', { skill: 'music' })
+    assert.equal(actor().activity.kind, item)
+  }
+  g.now += 3000
+  send(a, 'skill', { skill: 'hide' })
+  assert.equal(actor().activity.kind, 'hide')
+  g.now += 2000
+  assert.ok(actor().sneaking > g.now)
+  assert.equal(actor().activity, undefined)
+})
+test('A failed ignition still strikes tinder, but does not permit baking', () => {
+  const { g, a, send } = world(1)
+  Object.assign(a.p, { x: 0, z: -25 })
+  a.p.bag.wood = 4
+  g.rules.weather = 'storm'
+  g.campRoll = () => 0.999
+  send(a, 'camp')
+  assert.equal(a.activity.kind, 'firemaking')
+  assert.equal(g.canCook(a.p), false)
+  assert.equal(a.p.bag.wood, 2)
+  g.now += 2000
+  g.campRoll = () => 0
+  send(a, 'camp')
+  assert.equal(a.activity.start, g.now)
+  assert.equal(g.canCook(a.p), true)
+})

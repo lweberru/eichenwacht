@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { randomUUID } from 'node:crypto'
 import { species, sight } from '../client/depths.js'
 import { mounts } from '../client/mounts.js'
@@ -46,6 +47,7 @@ export function respond(g, s, msg) {
     return g.note(p, 'Dieses Tier wartet nicht mehr hier.', 'bad')
   const animal = species[m.type]
   if (msg.op === 'letGo') {
+    perform(g, p, 'release', m)
     release(s)
     m.peace = g.now + 2500
     return g.note(p, animal.name + ' bleibt in der Wildnis.')
@@ -56,6 +58,7 @@ export function respond(g, s, msg) {
       mounts[m.type] ? 'Diese Rasse ist schon im Stall.' : 'Alle sechs Tierplätze sind belegt.',
       'bad',
     )
+  perform(g, p, 'call', m)
   if (mounts[m.type]) {
     p.steeds.push(m.type)
     p.favorite ??= m.type
@@ -95,6 +98,7 @@ export function attempt(g, s, m, pay) {
   const amount = animal.amount || 1
   if (!pay(p, { [animal.food]: amount })) return fail(amount + ' × ' + names[animal.food] + ' benötigt.')
   release(s)
+  perform(g, p, 'tame', m, animal.food)
   train(p, 'tame')
   p.tamingAt = now + 2500
   m.target = null
@@ -108,7 +112,7 @@ export function attempt(g, s, m, pay) {
     m.trust = { owner: p.id, token: randomUUID(), until: now + 20000 }
     m.peace = m.trust.until
     s.bond = m
-    g.event(p, 'heal', m)
+    g.event(p, 'heal', m, undefined, { activity: 'tame' })
     return g.note(p, animal.name + ' vertraut dir. Tierzähmung geübt.', 'gold')
   }
   g.cry(m, 'alert')

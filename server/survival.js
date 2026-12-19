@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { shownKarma } from './karma.js'
 import { atFire, restProblem, campChance } from '../client/survival.js'
 import { equipped, places } from '../client/equipment.js'
@@ -19,6 +20,7 @@ export function camp(g, s, pay, roll = Math.random) {
   if (!spot) return fail('Hier ist kein Platz fürs Lager. Suche eine freie Fläche.')
   if (!pay(p, { wood: 2 })) return fail('Du brauchst 2 Holz für das Lagerfeuer.')
   const lit = roll() * 100 < campChance(p, g.weather)
+  perform(g, p, 'firemaking', spot)
   train(p, 'firemaking')
   s.next = g.now + 1800
   if (!lit) return fail('Das Feuer geht aus. Du hast Feuermachen geübt.')

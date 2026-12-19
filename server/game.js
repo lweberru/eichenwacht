@@ -1,3 +1,4 @@
+import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { airTime, leap, slope, altitude } from '../client/relief.js'
@@ -341,7 +342,28 @@ export class Game {
     for (const s of this.online.values()) if (!s.match || !m.fx) s.send(m)
   }
   event(p, fx, target = p, value, motion, flight) {
-    const packet = { fx, id: p.id, x: target.x, z: target.z, to: target.id, value, motion, flight }
+    const owner = this.online.get(p.id)
+    const activity =
+      motion?.activity ||
+      motion?.instrument ||
+      (fx === 'craft' ? 'craft' : fx === 'learn' ? 'study' : fx === 'elixir' ? 'drink' : undefined)
+    if (activity) {
+      // Some skills have already recorded a specific target and the food offered.
+      if (owner?.activity?.kind !== activity || owner.activity.start !== this.now)
+        perform(this, p, activity, activity === 'vet' ? owner?.pet : undefined)
+    } else if (owner && (motion?.weapon || fx === 'leap' || Object.hasOwn(spells, fx)))
+      delete owner.activity
+    const packet = {
+      fx,
+      id: p.id,
+      x: target.x,
+      z: target.z,
+      to: target.id,
+      value,
+      motion,
+      flight,
+      activity,
+    }
     // Never reveal a concealed character's coordinates via effects, even with a guessed ID.
     if (invisible(target, this.now)) return this.online.get(target.id)?.send(packet)
     if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
@@ -560,6 +582,7 @@ export class Game {
       if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
+      if (msg && !visibleAction(s, now)) perform(this, p, 'speak')
       if (msg) this.broadcast({ chat: msg, name: p.name, id: p.id })
       s.chatAt = now + 650
       return
@@ -587,6 +610,7 @@ export class Game {
     }
     if (m.op === 'look') {
       if (!town(p) && !p.room) return err('Ändere dein Aussehen im Dorf oder im Haus.')
+      perform(this, p, 'dress')
       dress(p, m.look, m.color)
       return this.note(p, 'Aussehen gespeichert.')
     }
@@ -600,7 +624,10 @@ export class Game {
         if (!pay(p, { gold: outfits[id].price })) return err('Zu wenig Gold.')
         p.clothes.push(id)
       }
-      if (p.clothes.includes(id)) p.outfit = id
+      if (p.clothes.includes(id)) {
+        p.outfit = id
+        perform(this, p, m.op === 'wear' ? 'dress' : 'trade')
+      }
       return
     }
     const venue = currentVenue(p)
@@ -671,6 +698,7 @@ export class Game {
       const v = gear[id]
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      perform(this, p, m.activate ? 'draw' : 'dress')
       this.rankedAt = 0
       return
     }
@@ -678,6 +706,7 @@ export class Game {
       const place = m.place
       if (typeof place !== 'string' || !Object.hasOwn(places, place) || p.equipment[place] !== m.item)
         return
+      perform(this, p, 'dress')
       delete p.equipment[place]
       reconcile(p)
       this.rankedAt = 0
@@ -698,6 +727,7 @@ export class Game {
           return err(owned ? requirements(owned, p) + ' benötigt.' : 'Passende Waffe fehlt.')
         }
       }
+      if (p.weapon !== k) perform(this, p, 'draw')
       p.weapon = k
       return
     }
@@ -721,7 +751,7 @@ export class Game {
       const gold = repairCost(p.wear[k])
       if (!pay(p, { gold })) return err('Die Reparatur kostet ' + gold + ' Gold.')
       delete p.wear[k]
-      this.event(p, 'craft')
+      this.event(p, 'craft', p, undefined, { activity: 'smith' })
       return this.note(p, 'Der Schmied hat die Waffe für ' + gold + ' Gold geschärft.')
     }
     const max = maxima(p)
@@ -732,19 +762,21 @@ export class Game {
       (p.room && m.op === 'act')
     )
       return this.housing.handle(s, m, pay)
-    if (m.op === 'camp') return camp(this, s, pay)
+    if (m.op === 'camp') return camp(this, s, pay, this.campRoll)
     if (m.op === 'learn') return learn(this, s, m.spell, pay)
     if (m.op === 'drink') return drink(this, s, k, pay)
     if (m.op === 'torch') {
       if (burning(p, now)) {
         p.torchLeft = p.litUntil - now
         p.litUntil = 0
+        perform(this, p, 'light')
         return this.note(p, 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.')
       }
       if (swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
       if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle im Handwerk neue Fackeln her.')
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
+      perform(this, p, 'light')
       return this.note(p, 'Fackel entzündet · Zum Löschen im Rucksack die Fackel wählen.')
     }
     if (m.op === 'ride') return changeSeat(this, s, m.item)
@@ -754,6 +786,7 @@ export class Game {
       return
     }
     if (m.op === 'stable') {
+      if (p.pets.length && !p.stabled) perform(this, p, 'release', s.pet)
       p.stabled = true
       delete s.pet
       return
@@ -764,7 +797,7 @@ export class Game {
       if (!pay(p, { lockpick: 1 })) return err('Für eine Übung brauchst du einen Dietrich.')
       p.lockLesson = now + 4000
       train(p, 'locks')
-      this.event(p, 'craft')
+      this.event(p, 'craft', p, undefined, { activity: 'locks' })
       return this.note(p, 'Übungsschloss geöffnet · Schlösser öffnen ' + decimal(skillValue(p, 'locks')))
     }
     if (m.op === 'skill') return ability(this, s, m.skill, pay)
@@ -773,7 +806,7 @@ export class Game {
       const n = Math.min(max.hp - p.hp, 17 + Math.floor(rank(p, 'heal') / 3))
       p.hp += n
       train(p, 'heal')
-      this.event(p, 'heal', p, Math.ceil(n))
+      this.event(p, 'heal', p, Math.ceil(n), { activity: 'bandage' })
       s.next = now + 1200
       return
     }
@@ -804,14 +837,14 @@ export class Game {
       this.quests.collect(p, k, qty)
       train(p, r.skill)
       this.note(p, qty + ' × ' + names[k] + ' hergestellt.')
-      this.event(p, 'craft')
+      this.event(p, 'craft', p, undefined, { activity: r.skill })
       return
     }
     if (m.op === 'eat') {
       if (!pay(p, { bread: 1 })) return err('Kein Brot im Rucksack.')
       p.sp = max.sp
       p.hp = Math.min(max.hp, p.hp + 15 + Math.floor(rank(p, 'cooking') / 3))
-      this.event(p, 'heal')
+      this.event(p, 'heal', p, undefined, { activity: 'eat' })
       return
     }
     if (['buy', 'sell', 'offer', 'take'].includes(m.op)) {
@@ -835,6 +868,7 @@ export class Game {
         }
         this.db.offers.splice(idx, 1)
         add(p, o.item, 1)
+        perform(this, p, 'trade')
         this.note(p, names[o.item] + ' erhalten.')
         return
       }
@@ -859,15 +893,18 @@ export class Game {
         this.db.offers.push({ owner: p.id, item: k, id: uid(), gold: m.gold, name: p.name })
         this.note(p, 'Angebot am Markt veröffentlicht.')
       }
+      perform(this, p, m.op === 'offer' ? 'inscription' : 'trade')
       return
     }
     if (m.op === 'decor' || m.op === 'stash' || m.op === 'style' || m.op === 'breed') {
       if (!reach(p, home) && !(home && p.room?.id === home.id)) return err('Geh zu deinem Heim.')
       if (m.op === 'decor') {
+        perform(this, p, 'move')
         home.decor = ((home.decor || 0) + 1) % 3
         return
       }
       if (m.op === 'style') {
+        perform(this, p, 'craft')
         home.style = (home.style + 1) % 3
         return
       }
@@ -881,17 +918,22 @@ export class Game {
         p.pets.push(p.pets[0])
         roster(p)
         train(p, 'tame')
+        perform(this, p, 'vet')
         this.note(p, 'Nachwuchs im Stall!')
         return
       }
       if (!itemOK && k !== 'gold') return
       let [a, b] = m.out ? [home, p] : [p, home],
         n = k === 'gold' ? Math.min(10, amount(a, k)) : 1
-      if (n && pay(a, { [k]: n })) add(b, k, n)
+      if (n && pay(a, { [k]: n })) {
+        add(b, k, n)
+        perform(this, p, m.out ? 'loot' : 'handover')
+      }
       return
     }
     if (m.op === 'pet') {
       if (!Number.isInteger(m.index) || !p.pets[m.index]) return
+      perform(this, p, m.release ? 'release' : 'call')
       const [data] = roster(p).splice(m.index, 1)
       const [t] = p.pets.splice(m.index, 1)
       if (!m.release) {
@@ -926,6 +968,7 @@ export class Game {
       p.bounty += 10
       add(q, item, -n)
       add(p, item, n)
+      perform(this, p, 'steal', q)
       train(p, 'steal')
       const what = n + ' × ' + names[item]
       this.note(q, p.name + ' stiehlt dir ' + what + '! Zwei Minuten vor Diebstahl geschützt.', 'bad')
@@ -999,10 +1042,13 @@ export class Game {
           if (p.sp < 8) return err('Du brauchst 8 Ausdauer zum Löschen.')
           p.sp -= 8
           s.next = now + 1200
-          this.event(p, 'fish', o)
+          this.event(p, 'fish', o, undefined, { activity: 'extinguish' })
           return this.elements.extinguish(p, o)
         }
-        if (o.type === 'npc') return this.quests.offer(s, o)
+        if (o.type === 'npc') {
+          perform(this, p, 'greet')
+          return this.quests.offer(s, o)
+        }
         const problem = lock(this, p, o)
         if (problem) return err(problem)
         if (o.type === 'seal') return awaken(this, p, o)
@@ -1014,6 +1060,7 @@ export class Game {
           return
         }
         if (o.type === 'palace') return audience(this, s)
+        if (o.type === 'tailor' || o.type === 'stall') perform(this, p, 'greet')
         if (o.type === 'tailor') return s.send({ panel: 'wardrobe' })
         if (o.type === 'stall') {
           s.send({ panel: 'market' })
@@ -1021,7 +1068,7 @@ export class Game {
         }
         if (o.type === 'well') {
           Object.assign(p, max)
-          this.event(p, 'heal')
+          this.event(p, 'heal', p, undefined, { activity: 'drink' })
           this.note(p, 'Der Mondbrunnen heilt dich.')
           return
         }
@@ -1041,18 +1088,19 @@ export class Game {
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
           grant(this, p, items, o.vault ? 'Kronenschatz' : underground ? 'Dungeontruhe' : 'Schatztruhe')
           this.spent[o.id] = now + recovery.cache
-          this.event(p, 'craft')
+          this.event(p, 'craft', p, undefined, { activity: 'locks' })
           return
         }
         if (o.type === 'loot') {
           if (o.until <= now) return err('Dieser Beutel ist nicht mehr verfügbar.')
           if (!this.teams.collect(p, o)) return err('Diese Beute ist noch für ein Team reserviert.')
+          perform(this, p, 'loot')
           this.db.loot.splice(this.db.loot.indexOf(o), 1)
           if (this.teams.rescue(p, o)) return
           for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
           if (o.eventId) {
             this.events.contribute(p, o)
-            this.event(p, 'craft')
+            this.event(p, 'craft', p, undefined, { activity: 'loot' })
           }
           this.note(p, 'Beute · ' + contents(o.bag))
           return
@@ -1060,7 +1108,7 @@ export class Game {
         if (o.type === 'ruin') {
           if (!pay(p, { ruby: 1 })) return err('Opfere ein Feuerherz aus einem Lindwurm.')
           grant(this, p, { gold: 125, armor: 1 }, 'Runensegen')
-          this.event(p, 'craft')
+          this.event(p, 'craft', p, undefined, { activity: 'offering' })
           return
         }
         if (o.type === 'herb') return gatherHerb(this, s, o)
@@ -1080,7 +1128,7 @@ export class Game {
       recharge(p, 'potion', now, 10)
       const n = Math.min(max.hp - p.hp, potionPower(p, 'potion', max))
       p.hp += n
-      this.event(p, 'heal', p, Math.ceil(n))
+      this.event(p, 'heal', p, Math.ceil(n), { activity: 'drink' })
       s.next = now + 900
       return
     }
@@ -1516,7 +1564,18 @@ export class Game {
           s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
         const pet = s.pet,
           d = dist(pet, p)
-        if (d > 1.55) {
+        const feeding = visibleAction(s, now)?.kind === 'vet'
+        if (feeding && d > 0.01 && d < 2.5) {
+          pet.a = Math.atan2(p.x - pet.x, p.z - pet.z)
+          const distance =
+            { hare: 0.94, fox: 1.41, boar: 1.71, wolf: 1.97, stag: 2.06, owl: 1.25, wyrm: 2.04 }[
+              pet.type
+            ] ?? 1.4
+          const delta = (d - distance) * Math.min(1, dt * 7)
+          const x = pet.x + delta * Math.sin(pet.a),
+            z = pet.z + delta * Math.cos(pet.a)
+          if (clear({ x, z }, nearby(pet, this.db.homes), 0.27, true)) Object.assign(pet, { x, z })
+        } else if (d > 1.55) {
           pet.a = Math.atan2(p.x - pet.x, p.z - pet.z)
           pet.x += (p.x - pet.x) * dt * 4
           pet.z += (p.z - pet.z) * dt * 4
@@ -1704,7 +1763,8 @@ export class Game {
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
-    for (const { p: q, pet, away, invite, work, saddle, match } of this.online.values()) {
+    for (const session of this.online.values()) {
+      const { p: q, pet, away, invite, work, saddle, match } = session
       if (match || q.death || !near(q) || (q !== p && (invisible(q, this.now) || q.jail))) continue
       entities.push({
         id: q.id,
@@ -1725,6 +1785,8 @@ export class Game {
         climbing: q.climbing,
         swimming: !q.trip && !leap(q, this.now) && swimming(q, this.elements.ice),
         angling: work?.kind === 'fish' || undefined,
+        activity: visibleAction(session, this.now),
+        sneaking: q.hidden > this.now ? q.hidden : undefined,
         name: q.name,
         honor: q.honor,
         color: q.color || 0,
@@ -1748,7 +1810,14 @@ export class Game {
         weaponTier: equipped(q, q.weapon)?.tier || 0,
         weapon: q.weapon,
       })
-      if (pet) entities.push({ ...pet, pet: true })
+      if (pet) {
+        const feeding = visibleAction(session, this.now)
+        entities.push({
+          ...pet,
+          pet: true,
+          feeding: feeding?.kind === 'vet' ? feeding.start : undefined,
+        })
+      }
     }
     if (!p.room)
       for (const m of this.watch.posts) if (m.hp > 0 && near(m)) entities.push(this.watch.describe(p, m))

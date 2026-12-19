@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { questReward } from './rewards.js'
 import { lore } from './lore.js'
 import { changeKarma } from './karma.js'
@@ -152,6 +153,7 @@ export class Quests {
       p.quests ??= []
       p.quests.push(q)
       s.offers.delete(n.id)
+      perform(this.game, p, 'read', n)
       this.game.note(p, 'Angenommen · ' + q.title + ' · Sieh im Auftragsbuch nach')
       return s.send({ conversation: n.id, accepted: true, update: true })
     } else if (m.action === 'turnIn' && active) {
@@ -169,7 +171,7 @@ export class Quests {
       questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
       changeKarma(this.game, p, 10, 'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
-      this.game.event(p, 'craft')
+      this.game.event(p, 'craft', p, undefined, { activity: 'handover' })
       this.game.note(p, n.name + ' · ' + lore[n.id].thanks + ' · ' + describe(active.reward))
     } else return
     s.send({ conversation: n.id, finished: true, thanks: lore[n.id].thanks })

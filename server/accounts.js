@@ -76,10 +76,11 @@ export function accounts({ game, file, save, voices, release, handoff }) {
     function fail(error) {
       send({ accountError: error })
     }
-    function roster() {
+    function roster(asleep = false) {
       const a = c.acc
       send({
         roster: true,
+        asleep: asleep === true || undefined,
         account: a.name,
         admin: !!a.admin,
         bootstrap: !list().some((u) => u.admin),
@@ -349,7 +350,7 @@ export function accounts({ game, file, save, voices, release, handoff }) {
         if (m.op === 'sleep' && session) {
           if (sleep(game, session)) {
             leave(true)
-            roster()
+            roster(true)
           }
           return
         }

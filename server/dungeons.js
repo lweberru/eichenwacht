@@ -24,7 +24,7 @@ export function awaken(game, p, o) {
             : 'Alle Siegel leuchten. Suche den Kronenschatz.'),
     )
   }
-  game.event(p, 'learn', o)
+  game.event(p, 'learn', o, undefined, { activity: 'offering' })
 }
 export function lock(game, p, o) {
   if (!o.down && !o.vault) return

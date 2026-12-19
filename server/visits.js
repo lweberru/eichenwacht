@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { clear, nearby } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { venues } from '../client/provinces.js'
@@ -11,6 +12,7 @@ function reset(s, text) {
 }
 export function visit(g, s, o) {
   const p = s.p
+  if (o.type === 'sign' || o.type === 'relic') perform(g, p, 'read')
   if (o.type === 'sign') return s.send({ panel: 'sign', shop: o.id })
   if (o.type === 'relic') {
     const discoveries = (p.discoveries ??= [])
@@ -32,6 +34,7 @@ export function visit(g, s, o) {
   p.room = { venue, kind, x, name, items, size: kind === 'inn' ? 2 : 1, door: { x: p.x, z: p.z } }
   Object.assign(p, { x, z: 0.45, mount: null, a: Math.PI, hidden: 0 })
   delete p.exposed
+  perform(g, p, 'door')
   reset(s, name + ' · Willkommen!')
 }
 export function advanceTrip(s, now) {
@@ -54,6 +57,7 @@ export function service(g, s, m, o, pay) {
     const q = p.room.door
     delete p.room
     Object.assign(p, clear(q, nearby(q, g.db.homes)) ? q : { x: 0, z: 0 })
+    perform(g, p, 'door')
     return reset(s, 'Zurück im Freien.')
   }
   if (m.op === 'act' && m.key === 0) return s.send({ panel: 'venue', shop: o.id })
@@ -62,6 +66,7 @@ export function service(g, s, m, o, pay) {
     const max = maxima(p)
     p.hp = max.hp
     p.sp = max.sp
+    perform(g, p, 'eat')
     return g.note(p, 'Der Eintopf hat Leben und Ausdauer aufgefüllt.')
   }
   if (m.op !== 'board') return
@@ -74,6 +79,7 @@ export function service(g, s, m, o, pay) {
   if (fare === 0) p.royalRide = true
   else if (!pay(p, { gold: fare })) return fail('Zu wenig Gold für die Fahrt.')
   delete p.room
+  perform(g, p, 'trade')
   p.trip = {
     id: line.id,
     departure: slot.departure,

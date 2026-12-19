@@ -48,7 +48,7 @@ function material() {
   }
   return mat
 }
-function piece(mat, draw) {
+export function piece(mat, draw) {
   const pts = [],
     ns = [],
     col = [],
@@ -98,7 +98,8 @@ function piece(mat, draw) {
       c,
     )
   const lathe = (c, rows, folds = 0, n = 24) => add(contours(rows, folds, n), c)
-  draw({ oval, rod, ring, curve, lathe })
+  const box = (c, x, y, z, w, h, d) => add(new T.BoxGeometry(w, h, d), c, V(x, y, z))
+  draw({ oval, rod, ring, curve, lathe, box })
   const g = new T.BufferGeometry()
   for (const [name, data] of Object.entries({ position: pts, normal: ns, color: col }))
     g.setAttribute(name, new T.Float32BufferAttribute(data, 3))

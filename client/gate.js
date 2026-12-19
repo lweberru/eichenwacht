@@ -267,6 +267,14 @@ export function gate(transmit, leave, audio) {
         account = m
         online = m.online
         roster()
+        if (m.asleep && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+          root.animate(
+            [
+              { clipPath: 'inset(49.9% 0 round 50%)', opacity: 0 },
+              { clipPath: 'inset(0 round 0%)', opacity: 1 },
+            ],
+            { duration: 760, easing: 'ease-out' },
+          )
         return true
       }
       if (Object.hasOwn(m, 'role')) {

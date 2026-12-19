@@ -448,3 +448,77 @@ test('Sustained shields and healing follow the visible actor without a cast even
   paint(38000)
   assert.equal(shells.count + loops.count, 0)
 })
+
+import { duration, activityTime } from '../client/activity.js'
+import { activityPose } from '../client/activityPose.js'
+import { firstPerson } from '../client/firstPerson.js'
+import { recipes } from '../client/world.js'
+import { catalog, skillMode } from '../client/progression.js'
+
+test('Every active skill and recipe has a gesture, instrument or existing gathering tool', () => {
+  const existing = ['wood', 'ore', 'fish', 'herb', 'music', 'peace', 'discord']
+  for (const name of Object.keys(catalog)) {
+    if (skillMode(name) === 'Aktiv' && !existing.includes(name)) assert.ok(duration[name], name)
+  }
+  for (const [id, recipe] of Object.entries(recipes)) assert.ok(duration[recipe.skill], id)
+  for (const kind of ['lute', 'flute', 'voice']) assert.ok(duration[kind])
+  assert.equal(activityTime({ kind: 'constructor', start: 0 }, 120), undefined)
+})
+test('Poses share a clock, use finite transforms in both cameras and release equipment cleanly', () => {
+  const h = hero('hero', 0, 'blade', '', { shieldTier: 0 }),
+    hands = firstPerson()
+  const basis = () => {
+    h.updateMatrixWorld(true)
+    const list = []
+    h.traverseVisible((o) => list.push(...o.matrixWorld.elements))
+    return list
+  }
+  h.animate(0.5, 0, 0)
+  const idle = basis()
+  const outfit = { weapon: 'blade', shieldTier: 0 }
+  for (const [kind, d] of Object.entries(duration)) {
+    const action = { kind, start: 123, angle: 1.9 }
+    assert.equal(activityPose(action, 122), undefined)
+    for (const u of [0.05, 0.31, 0.52, 0.76, 0.98]) {
+      const pose = activityPose(action, 123 + u * d)
+      assert.ok(pose, kind)
+      h.activity = pose
+      h.animate(0.5, 0, 0)
+      hands.pose(outfit, 0.5, 1.52, null, 0, 0, 0, 0, pose)
+      hands.scene.updateMatrixWorld(true)
+      assert.ok(basis().every(Number.isFinite), kind)
+      hands.scene.traverseVisible((o) => assert.ok(o.matrixWorld.elements.every(Number.isFinite), kind))
+      if (u === 0.52) {
+        assert.notDeepEqual(basis(), idle, kind)
+        assert.equal(hands.kit.weapon.visible, kind === 'draw', kind)
+      }
+    }
+    h.activity = activityPose(action, 123 + d)
+    assert.equal(h.activity, undefined)
+    h.animate(0.5, 0, 0)
+    assert.deepEqual(basis(), idle, kind)
+    hands.pose(outfit, 0.5, 1.52)
+    assert.ok(hands.kit.weapon.visible && hands.kit.shield.visible)
+  }
+})
+test('Hands use different grips and workpieces as a task progresses', () => {
+  const at = (kind, u) => activityPose({ kind, start: 0 }, u * duration[kind])
+  for (const [kind, prop] of Object.entries({
+    vet: 'trout',
+    lute: 'lute',
+    flute: 'flute',
+    map: 'compass',
+    inscription: 'quill',
+    smith: 'hammer',
+    locks: 'pick',
+    alchemy: 'pestle',
+  })) {
+    assert.ok(at(kind, 0.43).items.some(([key]) => key === prop))
+  }
+  assert.ok(at('track', 0.3).squat > at('track', 0.8).squat)
+  const visible = (u, key) =>
+    at('cooking', u).items.some(([name, , , scale]) => name === key && scale > 0)
+  assert.ok(visible(0.25, 'dough') && !visible(0.25, 'loaf'))
+  assert.ok(!visible(0.75, 'dough') && visible(0.75, 'loaf'))
+  assert.notDeepEqual(at('lute', 0.29).r, at('lute', 0.44).r)
+})

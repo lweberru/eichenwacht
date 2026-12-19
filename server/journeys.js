@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { questReward } from './rewards.js'
 import { contribute } from './guildOrders.js'
 import { changeKarma } from './karma.js'
@@ -28,6 +29,7 @@ export function advance(game, s, m, pay) {
   if (!npc || dist(p, npc) > 2.6) return game.note(p, 'Sprich vor Ort mit ' + npc.name + '.', 'bad')
   if (!progress) {
     begin(p, series, 0)
+    perform(game, p, 'read', npc)
     game.note(p, series.name + ' · ' + ch.title)
   } else {
     const next = series.chapters[progress.step + 1]
@@ -42,7 +44,7 @@ export function advance(game, s, m, pay) {
     const following = begin(p, series, progress.step + 1, next?.paths ? m.route : progress.route)
     questReward(game, p, reward, following ? 'journey' : 'series', ch.title)
     changeKarma(game, p, following ? 10 : 20, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
-    game.event(p, 'craft')
+    game.event(p, 'craft', p, undefined, { activity: 'handover' })
     game.note(
       p,
       (following ? 'Weiter · ' + following.title : series.name + ' abgeschlossen') +

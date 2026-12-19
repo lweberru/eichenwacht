@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { guildLevel } from '../client/guildOrders.js'
 import { orderView, manageOrder } from './guildOrders.js'
 import { randomUUID } from 'node:crypto'
@@ -188,6 +189,7 @@ export class Guilds {
       const g = { id: randomUUID(), name, crest: m.crest, requests: [] }
       this.groups.push(g)
       this.place(g, home)
+      perform(game, p, 'craft')
       return this.join(p, g, 4)
     }
     const g = this.find(m.guild)
@@ -211,6 +213,7 @@ export class Guilds {
       if (g.requests.some((r) => r.player === target.id)) return fail('Eine Anfrage ist bereits offen.')
       if (s.guildAt > game.now) return fail('Warte kurz vor der nächsten Anfrage.')
       s.guildAt = game.now + 1500
+      perform(game, p, 'inscription')
       g.requests.push({
         id: randomUUID(),
         player: target.id,
@@ -246,6 +249,7 @@ export class Guilds {
     if (action === 'startOrder' || action === 'stopOrder') return manageOrder(this, g, p, m)
     if (action === 'notice' && p.guildRank >= 2 && typeof m.text === 'string') {
       g.notice = clean(m.text).slice(0, 200)
+      perform(game, p, 'inscription')
       game.note(p, 'Anschlagbrett aktualisiert.')
       return this.refresh(g)
     }
@@ -270,6 +274,7 @@ export class Guilds {
       if (!canBuild) return fail('Betritt dein eigenes Haus, um den Stein zu versetzen.')
       this.detach(g)
       this.place(g, home)
+      perform(game, p, 'craft')
       return this.refresh(g)
     }
     if (action === 'disband') {

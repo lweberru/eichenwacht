@@ -1,3 +1,4 @@
+import { heldTools } from './activityRig.js'
 import { trails } from './trails.js'
 import * as T from './vendor/three.module.min.js'
 import { skins, outfits } from './appearance.js'
@@ -115,6 +116,7 @@ function sigil(texture) {
 export function firstPerson(texture) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(64, 16 / 9, 0.022, 5)
+  const work = heldTools(scene)
   const kit = equipment(),
     bow = bowstring(),
     magic = sigil(texture)
@@ -127,7 +129,7 @@ export function firstPerson(texture) {
   rim.position.set(1, 3, -3)
   // Keep the light attached when idle to avoid recompiling the material on the first cast.
   scene.add(kit.root, bow.group, magic.group, magic.light, sky, key, rim)
-  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0) {
+  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0, task, sneak = 0) {
     const mode = look.weapon
     const bracerTier = look.accessories?.match(/(?:^|,)bracers([0-4]?)(?:,|$)/)?.[1]
     kit.change({
@@ -341,7 +343,17 @@ export function firstPerson(texture) {
       r.position.y -= 0.27 * grip
       r.rotation.x += 0.44 * grip
     }
-    const visible = swim < 0.35
+    work(task, l, r, breath, sway)
+    if (task) {
+      openLeft += (task.openL - openLeft) * task.weight
+      openRight += (task.openR - openRight) * task.weight
+    } else if (sneak) {
+      for (const h of [l, r]) {
+        h.position.y -= 0.069 * sneak
+        h.rotation.x -= 0.21 * sneak
+      }
+    }
+    const visible = swim < 0.35 && !(task && task.kind !== 'draw' && task.weight > 0.095)
     if (kit.weapon) kit.weapon.visible = visible && !(archery && spell && active > 0.16)
     if (kit.shield) kit.shield.visible = visible && !(spell && active > 0.16)
     left.pose(openLeft + (1 - openLeft) * swim, width)

@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { monsterName, monsterSource, treasure, grant } from './rewards.js'
 import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
@@ -145,6 +146,7 @@ export class Teams {
       if (party.length >= limit) return fail('Dieses Team ist voll.')
       p.team = invite.team
       party.push(p.id)
+      perform(g, p, 'greet', owner.p)
       announce(p.name + ' tritt dem Team bei.')
       return
     }
@@ -178,6 +180,7 @@ export class Teams {
       s.invitedAt = g.now + 1500
       other.invite = { id: randomUUID(), team: p.team, owner: p.id, name: p.name, until: g.now + 45000 }
       g.note(other.p, p.name + ' lädt dich ins Team ein. Wähle Annehmen oder Ablehnen unter Team.')
+      perform(g, p, 'greet', other.p)
       g.note(p, 'Einladung an ' + other.p.name + ' gesendet.')
       return
     }
@@ -296,6 +299,7 @@ export class Teams {
       delete p.rescued
     }
     deposit(owner, pack.bag)
+    perform(this.game, p, 'handover')
     this.game.note(p, 'Gepäck an ' + owner.name + ' zurückgegeben.')
     this.game.note(owner, 'Dein Gepäck von ' + p.name + ' ist wieder im Rucksack.')
   }

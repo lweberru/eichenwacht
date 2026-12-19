@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { petStats, roster } from '../client/companions.js'
 import { mounts } from '../client/mounts.js'
 import { species, sight, depthAt } from '../client/depths.js'
@@ -79,8 +80,10 @@ export function ability(game, s, k, pay) {
         until: now + 60000,
         zone: depthAt(p)?.x,
       }
-    if (p.explored.includes(tile))
+    if (p.explored.includes(tile)) {
+      perform(game, p, 'map')
       return game.note(p, 'Bereits vermessen. Gehe in ein anderes 40-m-Gebiet.')
+    }
     // A finite map must still allow training after every district has been surveyed.
     p.explored.push(tile)
     if (p.explored.length > 32) p.explored = p.explored.slice(-32)
@@ -135,6 +138,6 @@ export function ability(game, s, k, pay) {
   if (playing) {
     p.songUntil = now + 2400
     game.event(p, k, p, undefined, { instrument })
-  } else game.event(p, k)
+  } else game.event(p, k, p, undefined, { activity: k })
   s.next = now + (k === 'meditation' ? 2400 : 1250)
 }

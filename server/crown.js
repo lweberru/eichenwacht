@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { gear } from '../client/gear.js'
 import { crownTier } from '../client/finds.js'
 import { questReward, grant } from './rewards.js'
@@ -20,6 +21,7 @@ export function audience(g, s) {
     hidden: 0,
   })
   Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
+  perform(g, p, 'door')
   s.send({ reset: true, log: 'Schloss Abendrot · Der König erwartet dich im Norden.' })
 }
 // The choice belongs to the saved ending, including endings earned before this feature.

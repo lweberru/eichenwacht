@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { throne } from '../client/crown.js'
 import { randomUUID } from 'node:crypto'
 import {
@@ -89,6 +90,7 @@ export class Housing {
     if (h) h.sleepers = h.sleepers.filter((id) => id !== p.id)
   }
   leave(p, h, evict = false) {
+    if (!evict) perform(this.g, p, 'door')
     if (p.room?.royal) {
       delete p.room
       Object.assign(p, { x: throne.x, z: throne.z + throne.r + 1 })
@@ -172,6 +174,7 @@ export class Housing {
         mount: null,
         hidden: 0,
       })
+      perform(g, p, 'door')
       return change(g, p, 'Willkommen · ' + p.room.name + ' · H für Einrichtung, Schlaf und Ausgang')
     }
     if (m.op === 'cook' && inside) {
@@ -180,6 +183,7 @@ export class Housing {
       p.bag.bread = (p.bag.bread || 0) + 2
       g.quests.collect(p, 'bread', 2)
       train(p, 'cooking')
+      perform(g, p, 'cooking')
       return g.note(p, 'Zwei Fischbrote gebacken.')
     }
     if (m.op === 'build' || m.op === 'expand') {
@@ -217,6 +221,7 @@ export class Housing {
         this.refresh(home)
       }
       train(p, 'craft')
+      perform(g, p, 'craft')
       return g.note(p, blueprints[size].name + ' fertig · Dein Schlüssel liegt unter Heim & Tiere.')
     }
     if (m.op === 'repair') {
@@ -229,6 +234,7 @@ export class Housing {
       target.wear--
       target.visited = g.now
       train(p, 'craft')
+      perform(g, p, 'craft')
       return g.note(p, 'Eine Schadensstufe repariert.')
     }
     if (!near(p, home)) return fail('Besuche dein eigenes Haus.')
@@ -256,6 +262,7 @@ export class Housing {
             ? ' hat dir einen Hausschlüssel gegeben. Siehe H.'
             : ' hat deinen Gastschlüssel eingezogen.'),
       )
+      perform(g, p, 'inscription')
       return g.note(p, grant ? 'Gastschlüssel vergeben.' : 'Gastschlüssel eingezogen.')
     }
     if (m.op === 'arrange') {
@@ -273,6 +280,7 @@ export class Housing {
         pieces.map((o) => [o.key, home.positions?.[o.key] ?? { x: o.x - room.x, z: o.z, turn: o.turn }]),
       )
       home.positions[piece.key] = position
+      perform(g, p, 'move')
       this.refresh(home)
       return
     }
@@ -297,6 +305,7 @@ export class Housing {
       ;(home.positions ??= {})[added.key] = position
       this.refresh(home)
       train(p, 'craft')
+      perform(g, p, 'craft')
       return g.note(p, furniture[k].name + ' eingerichtet.')
     }
   }

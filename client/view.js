@@ -1,3 +1,5 @@
+import { activityTime } from './activity.js'
+import { activityPose, ramp } from './activityPose.js'
 import { footprints } from './footprints.js'
 import { stride } from './locomotion.js'
 import { zones } from './provinces.js'
@@ -861,6 +863,22 @@ export function createView(canvas) {
         m.shadow.visible = m.swim < 0.3
         wake(m)
       }
+      if (remote.type === 'player') {
+        const blocked = moving || remote.saddle || jump || remote.climbing || m.swim > 0.32
+        m.activity = blocked ? undefined : activityPose(remote.activity, time)
+        const sneak = !blocked && remote.sneaking ? ramp(remote.sneaking - time, 0, 290) : 0
+        m.sneak = (m.sneak || 0) + (sneak - (m.sneak || 0)) * (1 - Math.exp(-dt * 12))
+      }
+      if (remote.pet) {
+        const u = activityTime(
+          remote.feeding === undefined ? null : { kind: 'vet', start: remote.feeding },
+          time,
+        )
+        m.nibble =
+          u === undefined
+            ? 0
+            : ramp(u, 0.23, 0.47) * (1 - ramp(u, 0.71, 0.9)) * (0.8 + 0.2 * Math.cos(u * 32))
+      }
       m.animate(
         t,
         Math.sin(m.step) * m.walk,
@@ -903,6 +921,8 @@ export function createView(canvas) {
         actor.swim > 0.5 ? actor.stroke : actor.step,
         actor.swim,
         underground ? 0.92 : night,
+        actor.activity,
+        actor.sneak,
       )
       hands.render(renderer)
     }

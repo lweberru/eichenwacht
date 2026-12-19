@@ -1,3 +1,4 @@
+import { perform } from './performance.js'
 import { invisible } from './karma.js'
 import { combatTime } from '../client/survival.js'
 import { sight } from '../client/depths.js'
@@ -198,6 +199,7 @@ export class Dialogue {
     }
     if (!near()) return error('Geh näher zu ' + n.name + ', um zu sprechen.')
     if (m.action === 'open') {
+      perform(game, p, 'greet', n)
       const { greeting, question } = lore[n.id]
       return post({
         opened: true,
@@ -214,6 +216,7 @@ export class Dialogue {
     if (this.delays.get(p) > game.now) return error('Warte bitte kurz vor der nächsten Nachricht.')
     const text = typeof m.text === 'string' ? m.text.replace(/[\x00-\x1f\x7f]/g, ' ').trim() : ''
     if (!text || text.length > 320) return error('Schreibe 1 bis 320 Zeichen.')
+    perform(game, p, 'speak', n)
     this.delays.set(p, game.now + 2000)
     const pending = (s.pendingTalk = { npc: n.id, text })
     post({ pending: text })

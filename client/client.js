@@ -397,7 +397,11 @@ function effect(m) {
   }
   const actor = view.actors.get(m.id)
   if (!actor) return
-  if (m.motion?.instrument) return audio.effect(m.fx, dist(player, m), m.motion)
+  if (m.activity) {
+    audio.effect(m.fx, dist(player, m), m.motion)
+    if (m.value !== undefined) effects.push({ ...m, t: performance.now() })
+    return
+  }
   if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
   const began = performance.now() / 1000
   if (m.motion) actor.motion = { ...m.motion, began }

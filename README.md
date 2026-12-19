@@ -543,6 +543,14 @@ Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 
 
 ### Fertigkeiten im Alltag
 
+[Neun Bewegungsabläufe aus beiden Perspektiven ansehen](docs/Aktionen.mp4) · 19 Sekunden, ohne Ton
+
+![Brot backen aus der Außenansicht und der Ich-Perspektive](docs/Brot-backen.jpg)
+
+An den Bewegungen erkennst du, was jemand gerade tut. Beim Spurenlesen beugt sich die Figur zum Boden und schaut anschließend in die Ferne. Beim Vermessen wechselt der Blick zwischen Karte, Kompass und Umgebung. Zum Musizieren hält die Figur das gewählte Instrument. Beim Füttern reicht sie dem Tier eine Forelle. Im Freien dreht sich der Begleiter zu ihr und senkt den Kopf.
+
+Die Bewegungen starten automatisch. In der Ich-Perspektive siehst du die eigenen Hände und Werkzeuge. Die angelegte Waffe bleibt ausgerüstet. Du kannst weiterlaufen und nach den üblichen Spielregeln angreifen. Die Bewegungen verlängern keine Wartezeit. Der tatsächliche Fortschritt und der Verbrauch richten sich weiterhin nach der Rückmeldung des Servers.
+
 **Skills** links neben **Sprung** zeigt bis zu fünf passende Aktionen gleichzeitig. Über **Weitere** blätterst du, über **Alle Fertigkeiten** oder **K** öffnest du die Übersicht. **Aktiv** zeigt Handlungen, die du selbst startest. **Begleitend** zeigt, was du dabei übst. Die [Prüfung aller 47 Fertigkeiten](docs/Fertigkeiten.md) erläutert den Nutzen und Aufwand.
 
 ![Spur und verfügbare Aktionen im Gelände](docs/Fertigkeiten.jpg)

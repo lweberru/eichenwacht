@@ -29,6 +29,8 @@ test('Taming practices without recruitment or a free slot, even if the player re
   p.pets = Array(6).fill('fox')
   act()
   const offer = g.snapshot(a).animal
+  assert.equal(a.activity.kind, 'tame')
+  assert.equal(a.activity.food, 'fish')
   assert.equal(offer.available, false)
   assert.equal(p.practice.tame, 1)
   assert.equal(p.bag.fish, 11)
@@ -93,6 +95,8 @@ test('Walking away, a strike, logout and expiration each revoke adoption', () =>
 test('An ordinary failure moves the animal away and still counts once for the handler', () => {
   const { g, a, p, fox, act, wait } = setup(0.7)
   act()
+  assert.equal(a.activity.kind, 'tame')
+  assert.equal(a.activity.food, 'fish')
   assert.equal(p.practice.tame, 1)
   assert.equal(p.bag.fish, 11)
   assert.equal(g.snapshot(a).animal, undefined)

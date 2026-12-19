@@ -242,7 +242,9 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   const bag = p.bag
   for (const k of ['ore', 'wood', 'herb', 'fish', 'dew', 'shard', 'resin', 'rune', 'gold']) bag[k] = 200
   Object.assign(p, { x: 0, z: -25 })
+  g.campRoll = () => 0 // This test also needs a lit fire to exercise cooking.
   doIt({ op: 'camp' })
+  assert.ok(g.canCook(p))
   for (const item of Object.keys(recipes)) doIt({ op: 'craft', item })
   for (const item of ['armor', 'shield']) doIt({ op: 'equip', item })
   for (const [type, key] of [

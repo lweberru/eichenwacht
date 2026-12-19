@@ -1,5 +1,6 @@
 import { crestParts, shield as shieldOutline } from './heraldry.js'
 import { plantFoot, hipDrop } from './locomotion.js'
+import { activityRig } from './activityRig.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
@@ -1988,6 +1989,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       oval(pieces.helm, 0, 0.16, 0.457, 0.037, 0.057, 0.015)
     })
   head.scale.set(0.485, 0.531, 0.545)
+  const fingers = []
   for (const j of [-1, 1]) {
     const thigh = part(body, j * 0.127, 1.16, 0, 'thigh' + pieces.legs, () => {
       form(
@@ -2128,10 +2130,25 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       for (const y of [-0.301, -0.161])
         cyl(0x997047, 0, y, -0.211 * y, y < -0.2 ? 0.085 : 0.099, 0.023, 1.023, 16, -0.21)
       oval(skin, 0, -0.39, 0.071, 0.058, 0.094, 0.067, -0.13)
-      for (let k = 0; k < 4; k++)
-        oval(skin, -j * 0.032, -0.428, 0.015 + k * 0.034, 0.037, 0.054, 0.023, -0.163)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
+    fingers.push(
+      part(forearm, -j * 0.027, -0.415, 0.065, key + 'fingers' + j, () => {
+        for (let k = 0; k < 4; k++)
+          oval(
+            skin,
+            -j * 0.01,
+            -0.035 + (k === 0 ? 0.016 : 0),
+            -0.05 + k * 0.034,
+            0.026,
+            0.067,
+            0.021,
+            -0.163,
+            0,
+            -j * 0.14,
+          )
+      }),
+    )
     if (j > 0 && light) {
       sigil = part(forearm, 0, -0.33, 0.06, 'sigil' + light, () => {
         for (let i = 0; i < 6; i++) {
@@ -2311,8 +2328,9 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     flame.material = fireMaterial
     flame.castShadow = false
   }
+  let shield
   if (shieldTier !== undefined && !bow && weapon !== 'crossbow') {
-    part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier, () => {
+    shield = part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier, () => {
       cyl(gold, 0, 0, 0, 0.432, 0.095, 1, 12, 0, 0, PI / 2)
       cyl(tierColor(shieldTier, 0x673318), 0.053, 0, 0, 0.376, 0.064, 1, 12, 0, 0, PI / 2)
       lump(gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
@@ -2347,6 +2365,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     torso.add(part)
   }
   body.add(torso)
+  const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || vehicle))
   const pose = attackRig(body, torso, head, cloak, parts, knees, hand, bow, !!rider)
   // A local conversation uses a short nod and one open-handed gesture.
   let start = 0,
@@ -2380,6 +2399,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       hand.rotation.set(0, 0, 0)
     }
     parts[1].rotation.y = parts[3].rotation.y = 0
+    parts[1].children[0].rotation.y = parts[3].children[0].rotation.y = 0
     if (flame) {
       flame.scale.y = 0.94 + 0.15 * sin(t * 11) + 0.09 * sin(t * 19)
       flame.rotation.x = -0.19 * effort + 0.095 * sin(t * 7)
@@ -2435,7 +2455,16 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     head.rotation.y = 0.087 * sin(t * 1.6)
     cloak.rotation.x = 0.021 * sin(t * 2.7) + 0.094 * weight
     cloak.visible = water < 0.4 && (npc || outfit !== 0 || !!pieces.cloak)
-    if (hand) hand.visible = !vehicle && water < 0.35
+    const task = root.activity
+    const busy = task && task.weight > 0.095 && task.kind !== 'draw'
+    for (let i = 0; i < 2; i++) {
+      const open = task ? task.weight * (i ? task.openL : task.openR) : 0
+      fingers[i].rotation.z = (i ? -1 : 1) * (0.86 - 1.11 * open)
+      fingers[i].scale.y = 0.84 + 0.26 * open
+    }
+    if (hand) hand.visible = !busy && !vehicle && water < 0.35
+    if (shield) shield.visible = !busy && water < 0.35
+    if (sigil) sigil.visible = !busy
     if (quiver) quiver.visible = water < 0.35
     for (let i = 0; i < 4; i++) {
       const arm = i % 2,
@@ -2536,6 +2565,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     torso.rotation.x += 0.069 * effort * (rider ? 0 : 1 - water)
     head.rotation.y += 0.061 * k * (1 - water)
     head.rotation.z += 0.023 * sway
+    perform(task, effort, root.rotation.y, root.sneak || 0)
     if (rider && seat < 1) {
       // Keep the near foot by the stirrup while the far leg clears the cantle.
       // Running the same pose backwards brings both boots back to the ground.

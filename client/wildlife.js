@@ -277,6 +277,7 @@ export function quadruped(type, root, { form, sweep, oval, part, cyl, lump }) {
     const bob = (0.012 + 0.021 * effort) * sin(2 * stroke)
     head.rotation.x =
       land * ((deer ? 0.216 : 0.06) * sin(t * 1.83) + hit * 0.4) + water * (-0.075 - bob + hit * 0.12)
+    head.rotation.x += (root.nibble || 0) * 0.39
     head.rotation.y = 0.148 * sin(1.43 * t)
     torso.position.y =
       land * (h + 0.011 * sin(3 * t) + k * k * (hare ? 0.271 : 0.053)) + water * (draft + bob)
@@ -610,7 +611,7 @@ export function flying(type, root, { part, form, sweep, shape, oval, lump }) {
     body.rotation.x = 0.066 * sin(t * 2) + hit * 0.541
     wings.forEach((g, i) => (g.rotation.z = sides[i] * (0.135 + 0.54 * sin(phase))))
     head.rotation.y = 0.148 * sin(t * 1.9)
-    head.rotation.x = 0.067 + hit * 0.22
+    head.rotation.x = 0.067 + hit * 0.22 + (root.nibble || 0) * 0.32
     tail.rotation.y = 0.297 * sin(t * 2.06)
   }
   return root
