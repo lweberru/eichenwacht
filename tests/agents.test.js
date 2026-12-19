@@ -359,3 +359,205 @@ test('Eine begleitende KI stellt im Stand ihre Pfeile her und bleibt bei der Gru
   assert.ok(!p.bag.ore && !p.bag.wood)
   assert.ok(!s.dx && !s.dz)
 })
+
+function defeat(t, enemy = { type: 'wolf' }, where = { x: 79, z: -17 }) {
+  const { g, p, step } = t
+  Object.assign(p, where)
+  g.die(p, enemy)
+  step()
+  assert.ok(p.death)
+  step(4500)
+  assert.ok(!p.death)
+}
+function veteran() {
+  const t = setup()
+  t.p.skills.archery = 65
+  t.p.bag = { bow: 1, arrow: 8, gold: 3 }
+  outfit(t.g, t.s, profile)
+  return t
+}
+test('Niederlage kostet bevorzugt die regulären Ränge und die KI erinnert sich auch nach einem Neustart', () => {
+  const t = setup(),
+    { g, p, r } = t
+  Object.assign(p.skills, { wood: 5, archery: 7, swim: 2, ore: 3 })
+  p.bag.wood = 3
+  const before = structuredClone(p.bag)
+  defeat(t)
+  assert.deepEqual(p.bag, before)
+  assert.deepEqual(p.skills, { wood: 4, archery: 6, swim: 2, ore: 2 })
+  assert.equal(g.db.loot.length, 0)
+  const snapshot = situation(g, r, r.profile)
+  assert.match(snapshot.lastDefeat, /Waldwolf.*Gepäck behalten/)
+  assert.equal(snapshot.avoid[0].place, 'Lindenacker')
+  const restored = new Game(structuredClone(g.db))
+  restored.now = g.now
+  restored.agents.tick()
+  assert.match(restored.agents.report()[0].lastDefeat, /Waldwolf/)
+  assert.equal(restored.agents.report()[0].lessons, undefined)
+})
+test('Auch teures Training rechtfertigt weder ein Risiko mit seltener Beute noch gefährliche Rückwege', () => {
+  for (const mode of [
+    'rare',
+    'boss',
+    'champion',
+    'event',
+    'gold',
+    'quest',
+    'far',
+    'unknown',
+    'pvp',
+    'novice',
+  ]) {
+    const t = veteran(),
+      { g, p, r } = t
+    const enemy = { type: 'wolf' }
+    if (mode === 'rare') p.bag.sword4 = 1
+    if (mode === 'gold') p.bag.gold = 500
+    if (mode === 'quest') {
+      p.quests = [{ item: 'wood', count: 3, done: 1 }]
+      p.bag.wood = 1
+    }
+    if (mode === 'boss' || mode === 'champion') enemy.elite = mode
+    if (mode === 'event') enemy.eventId = 'attack'
+    if (mode === 'novice') p.skills = {}
+    const killer = mode === 'pvp' ? t.join('PrivaterSpieler').p : mode === 'unknown' ? {} : enemy
+    const bag = structuredClone(p.bag)
+    defeat(t, killer, mode === 'far' ? { x: -600, z: -600 } : undefined)
+    assert.deepEqual(p.bag, bag, mode)
+    assert.equal(g.db.loot.length, 0, mode)
+    assert.equal(p.skills.archery, mode === 'novice' ? undefined : 61, mode)
+    assert.doesNotMatch(JSON.stringify(situation(g, r, r.profile)), /PrivaterSpieler/)
+  }
+})
+test('Bergung geht vor Aufträgen und Weltereignissen. Rückweg, Einsammeln und Ausrüsten laufen über die Spielregeln', () => {
+  const t = veteran(),
+    { g, p, r } = t
+  const bag = structuredClone(p.bag)
+  defeat(t)
+  assert.equal(p.skills.archery, 65)
+  assert.deepEqual(p.bag, {})
+  const [pack] = g.db.loot
+  assert.equal(pack.ownerId, p.id)
+  assert.equal(r.profile.retrieval.id, pack.id)
+  assert.equal(pack.until - g.now, 600000)
+  assert.ok(Math.hypot(pack.x - p.x, pack.z - p.z) > 20)
+  g.db.loot.unshift({ ...pack, id: 'foreign', ownerId: 'another', bag: { gold: 5000 } })
+  assert.equal(g.events.start('orcs'), undefined)
+  for (let i = 0; i < 800 && r.profile.retrieval; i++) g.tick(0.1, g.now + 100)
+  assert.ok(!r.profile.retrieval, r.task)
+  assert.ok(Math.hypot(pack.x - p.x, pack.z - p.z) < 2.5)
+  assert.deepEqual(p.bag, bag)
+  assert.ok(g.db.loot.some((o) => o.id === 'foreign'))
+  assert.match(g.agents.report()[0].lastDefeat, /geborgen/)
+  t.step()
+  assert.equal(p.equipment.ranged, 'bow')
+})
+test('Die Bergung übersteht einen Neustart, wartet bei Bewachung und setzt den Rückweg fort', () => {
+  const t = veteran()
+  defeat(t)
+  const g = new Game(structuredClone(t.g.db))
+  g.now = t.g.now + 2000
+  g.agents.tick()
+  const r = g.agents.active.get(t.p.id),
+    { p } = r.s
+  const pack = g.db.loot[0]
+  assert.equal(r.profile.retrieval.id, pack.id)
+  Object.assign(p, { x: pack.x - 10, z: pack.z })
+  const wolf = { type: 'wolf', x: p.x + 1, z: p.z, hp: 40, id: 'wolf' }
+  g.mobs.push(wolf)
+  g.now += 500
+  g.agents.tick()
+  assert.match(r.task, /sicheren Weg/)
+  assert.equal(r.s.dx, 0)
+  assert.equal(r.s.dz, 0)
+  wolf.hp = 0
+  g.now += 500
+  g.agents.tick()
+  assert.match(r.task, /Holt sein Gepäck/)
+})
+test('Leergeplünderte, gesicherte und verfallene Beutel werden nie dupliziert', () => {
+  for (const mode of ['expired', 'plundered', 'secured']) {
+    const t = veteran(),
+      { g, p, join, r, step } = t
+    const other = join('Otto')
+    if (mode === 'secured') {
+      g.handle(other, { op: 'team', action: 'invite', id: p.id })
+      g.handle(t.s, { op: 'team', action: 'accept', id: t.s.invite.id })
+    }
+    defeat(t)
+    const pack = g.db.loot[0]
+    if (mode === 'expired') pack.until = g.now
+    else {
+      Object.assign(other.p, { x: pack.x, z: pack.z })
+      g.handle(other, { op: 'act', key: 0, id: pack.id })
+      assert.equal(g.db.loot.length, 0)
+    }
+    step()
+    assert.ok(!r.profile.retrieval)
+    assert.deepEqual(p.bag, {})
+    if (mode === 'secured') {
+      assert.match(r.task, /gesichert/)
+      Object.assign(other.p, { x: p.x, z: p.z })
+      g.handle(other, { op: 'team', action: 'returnPack', id: pack.id })
+      step()
+      assert.equal(p.bag.bow, 1)
+      assert.equal(p.equipment.ranged, 'bow')
+    }
+  }
+})
+test('Nach erneuter Niederlage wird der erste Beutel nicht vergessen. Die KI wartet auf Hilfe', () => {
+  const t = veteran(),
+    { g, p, step, r } = t
+  defeat(t)
+  const id = g.db.loot[0].id
+  p.bag.wood = 1
+  defeat(t)
+  assert.equal(p.bag.wood, 1)
+  assert.equal(g.db.loot.length, 1)
+  assert.equal(r.profile.retrieval.id, id)
+  step(65000)
+  assert.match(r.task, /sicheren Weg/)
+  assert.equal(r.profile.lessons[0].until - g.now, 835000)
+  const ally = t.join('Ritter')
+  Object.assign(ally.p, { x: p.x, z: p.z })
+  g.handle(ally, { op: 'team', action: 'invite', id: p.id })
+  step()
+  assert.match(r.task, /Holt sein Gepäck/)
+})
+test('KI meidet den Gegner und den Todesort allein, verteidigt sich aber weiterhin', () => {
+  const t = setup(),
+    { g, p, r, step } = t
+  defeat(t)
+  const wolf = { id: 'wolf', type: 'wolf', x: p.x + 2, z: p.z, hp: 40, max: 40 }
+  g.mobs.push(wolf)
+  Object.assign(r, { intent: 'blade', rethink: g.now + 10000 })
+  step()
+  assert.notEqual(r.task, 'Kampf · Waldwolf')
+  wolf.target = p.id
+  step()
+  assert.equal(r.task, 'Kampf · Waldwolf')
+})
+test('Ein Tod ohne Besitz erzeugt weder einen leeren Beutel noch unnötigen Rangverlust', () => {
+  const t = veteran()
+  defeat(t)
+  const pack = t.g.db.loot[0]
+  defeat(t)
+  assert.equal(t.p.skills.archery, 65)
+  assert.equal(t.g.db.loot.length, 1)
+  assert.equal(t.r.profile.retrieval.id, pack.id)
+  assert.match(t.g.agents.report()[0].lastDefeat, /Leerer Rucksack/)
+})
+test('Eine begonnene Modellantwort darf den Tod und die Bergung nicht überschreiben', async () => {
+  const t = veteran()
+  let finish
+  t.g.agents.planner = () =>
+    new Promise((resolve) => {
+      finish = resolve
+    })
+  const pending = t.g.agents.steer(t.r, t.r.profile)
+  defeat(t)
+  finish('{"skill":"wood"}')
+  await pending
+  assert.equal(t.r.intent, null)
+  assert.equal(t.r.profile.retrieval.id, t.g.db.loot[0].id)
+})

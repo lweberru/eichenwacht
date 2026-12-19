@@ -35,6 +35,13 @@ export function fall(game, p, killer) {
   // Hold the original inventory in escrow while the player decides. Income from
   // sales and later event rewards must not become part of a previous death.
   p.death = { id: randomUUID(), x: p.x, z: p.z, place: zone(p), by, losses, bag: p.bag }
+  // Only AI needs the category for future decisions, never a player's identity.
+  if (p.automated)
+    p.death.cause = {
+      type: killer?.name ? 'pvp' : killer?.type,
+      elite: killer?.elite,
+      eventId: killer?.eventId,
+    }
   for (const id of Object.keys(elixirs)) delete p[id]
   Object.assign(p, {
     hp: 0,
@@ -75,17 +82,21 @@ export function revive(game, s, { id, choice }) {
   const { p } = s,
     d = p.death
   if (!d || d.id !== id || !['drop', 'keep'].includes(choice)) return
+  let dropId
   if (choice === 'drop') {
-    game.db.loot.push({
-      x: d.x,
-      z: d.z,
-      id: randomUUID(),
-      type: 'loot',
-      bag: d.bag,
-      until: game.now + 600000,
-      name: p.name,
-      ownerId: p.id,
-    })
+    if (!p.automated || Object.values(d.bag).some((n) => n > 0)) {
+      dropId = randomUUID()
+      game.db.loot.push({
+        x: d.x,
+        z: d.z,
+        id: dropId,
+        type: 'loot',
+        bag: d.bag,
+        until: game.now + 600000,
+        name: p.name,
+        ownerId: p.id,
+      })
+    }
     Object.assign(p, { weapon: 'blade', equipment: {} })
   } else {
     for (const { key, points } of d.losses) loseRanks(p, key, points)
@@ -107,4 +118,5 @@ export function revive(game, s, { id, choice }) {
         : 'Du hast dein Gepäck behalten.'),
     tone: 'sys',
   })
+  return dropId
 }

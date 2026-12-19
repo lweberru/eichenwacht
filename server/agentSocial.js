@@ -6,6 +6,7 @@ import { maxima } from '../client/progression.js'
 import { gear, usable } from '../client/gear.js'
 import { invisible } from './karma.js'
 import { perform } from './performance.js'
+import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
 import { teamLimit } from './teams.js'
@@ -97,6 +98,9 @@ export function situation(g, r, a) {
       hunt: q.hunt?.type,
       visited: q.visited,
     })),
+    lastDefeat: lastLesson(a, g.now),
+    recoveringGear: !!a.retrieval,
+    avoid: a.lessons?.filter((h) => h.until > g.now).map((h) => ({ place: h.place, cause: h.cause })),
     activity: r.task,
   }
 }

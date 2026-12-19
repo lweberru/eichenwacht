@@ -16,6 +16,7 @@ import { depthAt, sight, species } from '../client/depths.js'
 import { patrons, readyForReward } from '../client/quests.js'
 import { fishing, swimming } from '../client/land.js'
 import { approach, halt, shore } from './navigation.js'
+import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
 import { nearbyPlayer, occasion, recruit, pause } from './agentSocial.js'
@@ -65,16 +66,8 @@ export function decide(controller, r, a) {
     r.next = now + 1200
     halt(g, r)
   }
-  const unblocked = (o) => !(r.blocked.get(o.id) > now)
   if (p.death) {
-    if (!r.reviveAt) r.reviveAt = now + 4500
-    r.task = 'Erholt sich nach einer Niederlage'
-    if (now >= r.reviveAt) {
-      send('revive', { choice: 'keep', id: p.death.id })
-      r.reviveAt = 0
-      r.rival = null
-      finish()
-    }
+    if (reviveAgent(g, r, a)) finish()
     return
   }
   if (p.jail || p.trip || p.room) {
@@ -92,6 +85,9 @@ export function decide(controller, r, a) {
     leader = party[0],
     call = occasion(g)
   const close = (q, radius) => nearbyPlayer(g, p, q, radius)
+  r.escorted = party.some((q) => close(q, 18))
+  const unblocked = (o) =>
+    !(r.blocked.get(o.id) > now) && (r.escorted || (!species[o.type] && safe(o)) || !danger(a, o, now))
   if (!(r.equipAt > now)) {
     outfit(g, s, a)
     r.equipAt = now + 6000
@@ -110,7 +106,16 @@ export function decide(controller, r, a) {
       dist(m, p) < 18,
   )
   if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
-  if (!threat && !call && !(r.restUntil > now) && a.ethic === 'evil' && !safe(p) && g.rules.pvp) {
+  if (
+    !threat &&
+    !call &&
+    !a.retrieval &&
+    !(a.lessons?.[0]?.until > now) &&
+    !(r.restUntil > now) &&
+    a.ethic === 'evil' &&
+    !safe(p) &&
+    g.rules.pvp
+  ) {
     if (r.rival?.until > now && combatant(r.rival.player)) threat = r.rival.player
     else if (!(r.prowl > now) && p.hp > full.hp * 0.68) {
       r.prowl = now + 5000
@@ -188,6 +193,11 @@ export function decide(controller, r, a) {
     r.task = 'Holt Luft'
     return halt(g, r)
   }
+  if (a.retrieval) {
+    if (a.retrieval.escort || r.guarded)
+      recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
+    if (retrieve(g, r, a, r.escorted)) return
+  }
   recruit(controller, r, call, party)
   const following = leader && leader !== p && close(leader, 1000)
   if (following) {
@@ -222,6 +232,12 @@ export function decide(controller, r, a) {
   if (call) {
     const target = call.boss ? call.goal : distance(p, g.events.targets(call.event)) || call.goal
     const partner = party.find((q) => close(q, 30))
+    // After losing to this event, regroup before setting off again.
+    const risky = danger(a, { ...target, eventId: call.event?.id }, now)
+    if (risky && !following && party.filter((q) => close(q, 18)).length < (call.boss ? 2 : 1)) {
+      r.task = 'Sucht mehr Verstärkung · ' + call.name
+      return halt(g, r)
+    }
     if (partner && (!leader || leader === p || (following && dist(leader, target) < 25))) {
       r.restUntil = 0
       r.onMission = true

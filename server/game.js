@@ -567,7 +567,7 @@ export class Game {
       return
     }
     if (p.death) {
-      if (m.op === 'revive') revive(this, s, m)
+      if (m.op === 'revive') return revive(this, s, m)
       return
     }
     if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)

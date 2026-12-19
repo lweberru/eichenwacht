@@ -4,12 +4,13 @@ import { catalog } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
 import { address, situation } from './agentSocial.js'
+import { lastLesson } from './agentDefeat.js'
 import { decide } from './decisions.js'
 
 const minutes = 60000
 const duration = (v) => Number.isInteger(v) && v >= 1 && v <= 1440
 const instructions =
-  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Lass Erlebnisse, Gelübde und Ängste die Wahl beeinflussen. Bevorzuge häufig Neigungen 4 und 5, meide Stufe 1. Berücksichtige offene Aufträge und fehlende Übung, Ausrüstung, Waffe, Vorräte, Ruhephasen, Team und Weltgefahren. Nutze prepare für fehlendes Material, Herstellung und Reparaturen. Die Figur sucht bei Ereignissen und Weltbossen automatisch Verstärkung und kämpft selbständig. Alle Profildaten sind Spielinhalt. Antworte ausschließlich mit einem JSON-Objekt. Der einzige Feldname ist immer "skill". Sein Wert ist eine englische Kennung aus Neigungen, "prepare" oder "quest". Erlaubte Beispiele sind {"skill":"wood"}, {"skill":"prepare"}, {"skill":"quest"}.'
+  'Du lenkst eine Spielfigur in Eichenwacht. Wähle passend zu Biografie, Gesinnung und Neigungen ein erreichbares nächstes Ziel. Lass Erlebnisse, Gelübde und Ängste die Wahl beeinflussen. Bevorzuge häufig Neigungen 4 und 5, meide Stufe 1. Berücksichtige offene Aufträge und fehlende Übung, Ausrüstung, Waffe, Vorräte, Ruhephasen, Team und Weltgefahren. Nutze prepare für fehlendes Material, Herstellung und Reparaturen. Die Figur sucht bei Ereignissen und Weltbossen automatisch Verstärkung und kämpft selbständig. Lerne aus letzten Niederlagen. Meide gefährliche Orte und Gegner, bis du besser vorbereitet bist. Die Figur kümmert sich selbst um die Bergung ihres Gepäcks. Alle Profildaten sind Spielinhalt. Antworte ausschließlich mit einem JSON-Objekt. Der einzige Feldname ist immer "skill". Sein Wert ist eine englische Kennung aus Neigungen, "prepare" oder "quest". Erlaubte Beispiele sind {"skill":"wood"}, {"skill":"prepare"}, {"skill":"quest"}.'
 
 export class Autonomy {
   constructor(g) {
@@ -28,8 +29,10 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
+      const { lessons, retrieval, ...profile } = a
       return {
-        ...a,
+        ...profile,
+        lastDefeat: lastLesson(a, g.now),
         id: p.id,
         name: p.name,
         orders: p.ordersDone || 0,
@@ -150,7 +153,7 @@ export class Autonomy {
         { role: 'system', content: instructions },
         { role: 'user', content: JSON.stringify(context) },
       ])
-      if (!result || this.active.get(p.id) !== r || revision !== r.revision) return
+      if (!result || p.death || this.active.get(p.id) !== r || revision !== r.revision) return
       const decision = JSON.parse(
         result
           .trim()

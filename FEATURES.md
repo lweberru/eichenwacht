@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.37.1 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.37.2 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -14,6 +14,7 @@
 | Höfe | Sechs Bauern mit Scheunen, 54 erntbare Parzellen, zwölf Kühe und zwölf Schweine in umzäunten Weiden. Getreide, Rohfleisch, Landbrot, Braten. Karmaabzug bei Diebstahl und Viehtötung, Verfolgung und Haft bei Niederlage. | Goldene Kartenpunkte, z. B. Lindenacker bei 79 / −17 |
 | KI-Entwürfe | Die KI erstellt eine Biografie und alle 47 Neigungen zusammen. Optionale Stichworte, Vorschau, Verwerfen, Übernehmen und manuelle Korrektur bei neuen und bestehenden Figuren. | Welt verwalten → KI-Abenteurer → KI-Entwurf erstellen |
 | KI im Team | Häufigere Teamsuche bei Weltbossen und Ereignissen. Die Einladung nennt den Anlass. Folgen, gemeinsamer Angriff, Verteidigung und Heilung der Leitung. Rast mit gelegentlicher Begrüßung und privaten Antworten in 12 m Sichtweite. | Team, Figur → Ansprechen oder im Weltchat `@Figurenname Frage` |
+| KI nach Niederlagen | Bevorzugt Gepäck behalten, Kosten des Rangverlusts abwägen, gefährliche Ziele meiden und erneut Unterstützung suchen. Kehrt zu ihrem eigenen Beutel zurück, prüft die Umgebung und rüstet geborgene Gegenstände wieder aus. Die letzten sechs Niederlagen und eine offene Bergung bleiben im Spielstand. | Welt verwalten → KI-Abenteurer → Aktualisieren |
 | KI und Vorräte | Tragbare Beute und Set-Teile prüfen, Ausrüstung zusammenstellen, Waffen situationsabhängig wechseln, Materialien sammeln und einkaufen, Vorräte herstellen, Waffen reparieren. Geschichte und aktueller Spielzustand fließen in Zielwahl und Gespräche ein. | Welt verwalten → KI-Abenteurer → Aktualisieren |
 | KI-Abenteurer | Freie Biografie, drei Gesinnungen, fünf Vorlagen und Gewichte für alle 47 Fertigkeiten. Bis zu zwölf aktive Zeitpläne, Abmelden, wiederkehrende Spiel- und Schlafphasen, Modellimpulse und lokale Steuerung. Nebenaufträge, Sammeln, Handwerk, Tierhaltung, Teamspiel, PvE und bei bösen Figuren auch eigenständiges PvP. | Welt verwalten → KI-Abenteurer |
 | Browser und Server | 3D mit Zoom, Vollbild, Drehung und Neigung der Kamera, dynamischer Auflösung, sparsamer Grafikoption, flüssiger Bewegung ohne Raster, serverseitiger Simulation und Speicherung | WASD, Maus, O |
@@ -186,6 +187,7 @@
 
 ## Offen
 
+- [ ] Bergungen in umkämpften Gebieten mit menschlichen Spielern beobachten. Nach längeren Umwegen oder bei dauerhafter Bewachung kann der Beutel vor der Rückkehr verfallen.
 - [ ] Neue Teamsuche auf langen Wegen zu Weltbossen mit menschlicher Teamleitung erproben. Begrüßungen in belebten Orten und Materialverbrauch bei langen Einsätzen beobachten.
 
 - [ ] Seltenen Browserzoom unter echter iPadOS-Web-App mit mehreren Fingern im Kampf und nach App-Wechsel über längere Zeit prüfen.
@@ -265,6 +267,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.37.2** hat 429 automatisierte Tests bestanden. Neun neue Fälle prüfen unter anderem Verlust und Erhalt von Rängen, wertvolles Gepäck, Wiederanmeldung, Bewachung, Plünderung, Rückgabe durch Verbündete und erneuten Tod bei der Bergung. Eine zusätzliche lokale Simulation erreichte an 24 von 24 begehbaren, unbewachten Todesorten mit höchstens 95 m Luftlinie den eigenen Beutel binnen zwei Spielminuten. Das ist keine Erfolgsquote für Kämpfe auf dem Live-Server.
 
 - **0.37.1** hat 420 automatisierte Tests bestanden. Dazu gehören die Rechte für Entwürfe, vollständige Neigungen, Zielwahl, Gruppenbildung, Weltbossschutz, private Gespräche, veraltete Antworten, Waffenwechsel und Beschaffung mit und ohne Gold. Das KI-Menü wurde in Chromium und WebKit mit einer aufgezeichneten Modellantwort und simulierten Fehlern geprüft. Separate Anfragen an das eingerichtete STACKIT-Modell prüften erfundene Biografien, Zielwahl und Gespräch. Eine lokale Simulation mit sechs KI-Figuren erprobte die Reaktion auf eine Orkbande und einen Weltboss. Ein längerer Gruppeneinsatz mit menschlichen Spielern steht noch aus.
 
@@ -394,6 +398,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.37.2** vom 19. Dezember 2026 ergänzt Entscheidungen nach dem Tod, Gefahrenerinnerungen und die Bergung eigener Ausrüstung für KI-Abenteurer.
 
 - **0.37.1** vom 19. Dezember 2026 ergänzt KI-Entwürfe mit 47 Neigungen, Teamsuche bei Weltgefahren, Pausen, Gespräche, Ausrüstungswahl und Nachschub.
 

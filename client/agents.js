@@ -83,6 +83,7 @@ export function agentPanel(state, esc, button) {
  <div class="topline"><b>${esc(a.name)}</b>${button(a.enabled ? 'Deaktivieren' : 'Aktivieren', a.enabled ? 'agentOff' : 'agentOn', a.id)}</div>
  <p>${!a.enabled ? 'Deaktiviert' : (a.awake ? 'Spielt' : 'Schläft') + ' · noch ' + a.minutes + ' Min.'} · ${a.orders} Aufträge erledigt</p>
  ${a.awake ? '<p>' + esc(a.task) + ' · ' + (a.guided ? 'Modellimpuls' : 'Lokale Entscheidung') + '</p>' : ''}
+ ${a.lastDefeat ? '<p><b>Letzte Niederlage</b> · ' + esc(a.lastDefeat) + '</p>' : ''}
  <details><summary>Profil und Zeiten bearbeiten</summary>${form(a)}</details>
  </article>`,
    )
