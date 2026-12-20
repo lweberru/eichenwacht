@@ -881,6 +881,10 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | OPENAI_MODEL | leer | Modell-ID aus dem Katalog des Anbieters |
 | OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
 | TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
+| PUBLIC_URL | automatisch | Öffentliche HTTPS-Adresse des Servers für SEO-Links, Sitemap und Serververzeichnis |
+| SERVER_NAME, SERVER_DESCRIPTION, SERVER_REGION | Lichtfurt / DE | Angezeigter Name, Beschreibung und Region im Spielserver-Verzeichnis |
+| DIRECTORY_URL, DIRECTORY_TOKEN | leer | Optional: Ziel-Heartbeat-URL einer zentralen Eichenwacht-Homepage (z. B. `https://eisenwacht.klue.de/api/servers/heartbeat`), damit dieser Community-Server dort live gelistet wird |
+| IMPRESSUM_NAME, IMPRESSUM_ADDRESS, IMPRESSUM_EMAIL, IMPRESSUM_PHONE | leer | Optionale Betreiberdaten für `/impressum` und `/datenschutz` (privat auf dem Server in `/etc/eichenwacht/site.env`, niemals in Git) |
 
 Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
 

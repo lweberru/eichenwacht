@@ -13,6 +13,7 @@ WorkingDirectory=/opt/eichenwacht/current
 StateDirectory=eichenwacht
 StateDirectoryMode=0700
 EnvironmentFile=/etc/eichenwacht/game.env
+EnvironmentFile=-/etc/eichenwacht/site.env
 Environment=HOST=127.0.0.1 PORT=8081 TRUST_LOCAL_PROXY=1 SAVE_FILE=/var/lib/eichenwacht/world.json
 ExecStart=/opt/eichenwacht/node server/main.js
 Restart=on-failure

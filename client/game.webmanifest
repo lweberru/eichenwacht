@@ -1,9 +1,9 @@
 {
-  "id": "./",
+  "id": "/spielen",
   "name": "Eichenwacht",
   "short_name": "Eichenwacht",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/spielen",
+  "scope": "/",
   "lang": "de",
   "display": "standalone",
   "background_color": "#101b20",

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Benutzerhandbuch – Eichenwacht Online-Rollenspiel</title>
+    <meta
+      name="description"
+      content="Das offizielle Benutzerhandbuch für Spieler von Eichenwacht: Einstieg in Lichtfurt, Steuerung auf PC und iPad, Freihand-Spracheingabe, 47 Fertigkeiten, Magie, Dungeons, Häuser, Boote und Gilden."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#101b20" />
+    <link rel="canonical" href="__ORIGIN__/handbuch" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/art/eisenwacht-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/art/eisenwacht-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/art/eisenwacht-180.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content="Eichenwacht" />
+    <meta property="og:title" content="Benutzerhandbuch – Eichenwacht" />
+    <meta
+      property="og:description"
+      content="Alles für deinen Start in Eichenwacht: Steuerung, Spracheingabe, Fertigkeiten, Magie, Dungeons, Handwerk, Eigenheim und Gemeinschaft."
+    />
+    <meta property="og:url" content="__ORIGIN__/handbuch" />
+    <meta property="og:image" content="__ORIGIN__/vergleich/nachher-hain.jpg" />
+    <link rel="stylesheet" href="/home.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href="/">
+          <img src="/art/eisenwacht-192.png" width="192" height="192" alt="" />
+          <span>Eichenwacht</span>
+        </a>
+        <nav class="nav" aria-label="Hauptnavigation">
+          <a href="/">Startseite</a>
+          <a href="/#vorschau">Einblick</a>
+          <a href="/#server">Server</a>
+          <a href="/handbuch" aria-current="page">Handbuch</a>
+        </nav>
+        <a class="btn btn-primary btn-sm" href="/spielen">Jetzt spielen →</a>
+      </div>
+    </header>
+
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Anleitung für Spieler · Version __VERSION__</span>
+        <h1>Benutzerhandbuch</h1>
+        <p>
+          Alles Wichtige für deinen Start und deine Abenteuer in Eichenwacht – kompakt erklärt für PC, Mac und iPad.
+        </p>
+      </div>
+    </section>
+
+    <main id="inhalt" class="wrap doc-layout">
+      <aside class="doc-toc" aria-label="Inhaltsverzeichnis">
+        <strong>Inhalt</strong>
+        <ul>
+          <li><a href="#einstieg">1. Erste Schritte in Lichtfurt</a></li>
+          <li><a href="#steuerung">2. Steuerung (PC, iPad &amp; Stimme)</a></li>
+          <li><a href="#fertigkeiten">3. Grundwerte &amp; 47 Fertigkeiten</a></li>
+          <li><a href="#kampf">4. Kampf &amp; Elementarmagie</a></li>
+          <li><a href="#welt">5. Welt, Dungeons &amp; Reisen</a></li>
+          <li><a href="#heim">6. Handwerk, Häuser &amp; Begleiter</a></li>
+          <li><a href="#gemeinschaft">7. Teams, Gilden &amp; Karma</a></li>
+          <li><a href="#technik">8. Klang, Grafik &amp; Updates</a></li>
+        </ul>
+      </aside>
+
+      <div class="doc-content">
+        <section id="einstieg" class="doc-section">
+          <h2>1. Erste Schritte in Lichtfurt</h2>
+          <p>
+            Öffne die <a href="/spielen">Spielseite</a> in einem aktuellen Browser mit WebGL 2. Wähle
+            <strong>Registrieren</strong> für ein neues Konto (Kontoname 3–24 Zeichen, Passwort 12–128 Zeichen). Eine
+            E-Mail-Adresse ist nicht nötig – merke dir dein Passwort daher gut.
+          </p>
+          <ol>
+            <li>
+              <strong>Figur gestalten:</strong> Über <strong>Neue Figur</strong> legst du Name, Volk, Aussehen,
+              Frisur und Akzentfarbe in der 3D-Vorschau fest. Pro Konto hast du sechs Figurenplätze. Dein Aussehen
+              kannst du später in jedem Ort oder im eigenen Haus über <kbd>I</kbd> oder <kbd>O</kbd> erneut
+              anpassen.
+            </li>
+            <li>
+              <strong>Die ersten Minuten:</strong> Du startest in der Schutzzone <strong>Lichtfurt</strong> mit
+              Leinenhemd, 10 Gold, Heiltrank, Brot, ersten Zauberzutaten und einer Fackel. Sammle Kräuter, schürfe
+              Erz und fälle Bäume. Der <strong>Mondbrunnen</strong> füllt Leben, Mana und Ausdauer wieder auf.
+            </li>
+            <li>
+              <strong>Erster Auftrag:</strong> Sprich am Stadtplatz mit der Müllerin <strong>Mira</strong> (goldenes
+              Ausrufezeichen) per Klick oder <kbd>E</kbd>. Mit <kbd>J</kbd> öffnest du jederzeit dein Auftragsbuch.
+            </li>
+            <li>
+              <strong>Erster Dungeon:</strong> Rund 30 Meter südlich des Startpunkts wartet die
+              <strong>Aschengruft</strong> (X 0 / Z 30). Nimm eine Fackel und einen Dietrich vom Markt mit.
+            </li>
+          </ol>
+        </section>
+
+        <section id="steuerung" class="doc-section">
+          <h2>2. Steuerung am PC, iPad &amp; per Sprache</h2>
+          <h3>Tastatur und Maus (PC &amp; Mac)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Eingabe</th>
+                  <th>Aktion im Spiel</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td>
+                  <td>Laufen; mit gehaltener <kbd>Shift</kbd>-Taste sprinten; bergauf automatisch klettern</td>
+                </tr>
+                <tr>
+                  <td><kbd>Shift</kbd> kurz tippen oder <kbd>#</kbd></td>
+                  <td>Springen (auch aus dem Lauf heraus)</td>
+                </tr>
+                <tr>
+                  <td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> oder rechte Maustaste</td>
+                  <td>Kamera frei drehen und neigen; Mausrad zoomt stufenlos</td>
+                </tr>
+                <tr>
+                  <td><kbd>F4</kbd> oder Augensymbol</td>
+                  <td>Zwischen Außenansicht und Ich-Perspektive wechseln</td>
+                </tr>
+                <tr>
+                  <td><kbd>E</kbd> oder Linksklick</td>
+                  <td>Mit Personen, Ressourcen, Portalen, Läden und Beute interagieren</td>
+                </tr>
+                <tr>
+                  <td><kbd>Leertaste</kbd> &amp; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td>
+                  <td>Standardangriff und die drei Spezialmanöver deiner ausgerüsteten Waffe</td>
+                </tr>
+                <tr>
+                  <td><kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>3</kbd> und <kbd>4</kbd>–<kbd>8</kbd></td>
+                  <td>Frei belegbare Schnellplätze für Waffen, Tränke, Werkzeuge und Zauber (<kbd>0</kbd> zum Belegen)</td>
+                </tr>
+                <tr>
+                  <td><kbd>F</kbd> <kbd>Q</kbd> <kbd>R</kbd> <kbd>G</kbd> <kbd>Z</kbd></td>
+                  <td>Direktzauber: Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr</td>
+                </tr>
+                <tr>
+                  <td><kbd>L</kbd> und <kbd>V</kbd></td>
+                  <td>Fackel entzünden/löschen und aufs Reittier auf- oder absteigen</td>
+                </tr>
+                <tr>
+                  <td><kbd>I</kbd> <kbd>K</kbd> <kbd>C</kbd> <kbd>B</kbd> <kbd>J</kbd> <kbd>H</kbd> <kbd>M</kbd></td>
+                  <td>Rucksack, Fertigkeiten, Handwerk, Zauberbuch, Auftragsbuch, Heim &amp; Tiere, Weltkarte</td>
+                </tr>
+                <tr>
+                  <td><kbd>9</kbd>, <kbd>F1</kbd>, <kbd>F2</kbd>, <kbd>F3</kbd>, <kbd>O</kbd></td>
+                  <td>Team, Charakter &amp; Ausrüstung, Rangliste, Gilden, Einstellungen &amp; Rasten</td>
+                </tr>
+                <tr>
+                  <td><kbd>Alt</kbd>+<kbd>Enter</kbd> (Mac <kbd>⌥</kbd>+<kbd>Return</kbd>)</td>
+                  <td>Vollbild ein- und ausschalten</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Spielen auf dem iPad &amp; Tablet</h3>
+          <p>
+            Auf Touchgeräten steuerst du deine Figur über den verschiebbaren linken Steuerkreis. Ein Finger auf der
+            Welt dreht und neigt die Kamera stufenlos, zwei Finger zoomen. Unten stehen <strong>Ziel</strong>,
+            <strong>Stopp</strong> und das klar beschriftete Menü <strong>Aktionen</strong> für Kampf, Handwerk,
+            Team, Reittier, Chat und Einstellungen bereit.
+          </p>
+
+          <h3>Freihand-Spracheingabe (optional)</h3>
+          <p>
+            Über das Mikrofonsymbol am Chat oder <kbd>O</kbd> → <strong>Spracheingabe</strong> kannst du die
+            Freihand-Spracherkennung aktivieren. Sie erkennt automatisch, wenn du sprichst – ganz ohne Taste:
+          </p>
+          <ul>
+            <li>
+              <strong>Zauber &amp; Befehle:</strong> Sag einfach <em>„Feuerkugel“</em>, <em>„Heilung“</em>,
+              <em>„Aufsteigen“</em>, <em>„Absteigen“</em>, <em>„Lagerfeuer“</em>, <em>„Fackel“</em> oder
+              <em>„Schlafen“</em> / <em>„Ausloggen“</em> (im Ort sofort, in der Wildnis am Lagerfeuer).
+            </li>
+            <li>
+              <strong>Bewohner ansprechen:</strong> Sag in der Nähe eines Bewohners z.&nbsp;B.
+              <em>„Hallo Mira“</em> oder <em>„Hallo Tilda“</em>, nimm Aufträge natürlich mit <em>„Übernehm ich“</em>
+              an und beende das Gespräch mit <em>„Tschüss“</em> oder einfach durch Weglaufen.
+            </li>
+          </ul>
+        </section>
+
+        <section id="fertigkeiten" class="doc-section">
+          <h2>3. Grundwerte &amp; 47 Fertigkeiten</h2>
+          <p>
+            Unter <kbd>K</kbd> siehst du alle 47 Fertigkeiten und deine vier Grundwerte. Es gibt keine festen
+            Charakterklassen: Jede Tätigkeit trainiert direkt die passende Fertigkeit von Rang 0 bis 100 sowie die
+            beteiligten Grundwerte von 25 bis 100.
+          </p>
+          <ul>
+            <li><strong>Stärke:</strong> Erhöht maximale Lebenspunkte und den Schaden physischer Waffen.</li>
+            <li><strong>Geschick:</strong> Erhöht Ausdauer, Treffsicherheit und verkürzt die Angriffspause um bis zu 20 %.</li>
+            <li><strong>Intelligenz:</strong> Erhöht Mana, Heilwirkung und Zauberschaden.</li>
+            <li><strong>Tempo:</strong> Erhöht Lauf- und Reitgeschwindigkeit an Land um bis zu 20 %.</li>
+          </ul>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Grundwert-Rang</th>
+                  <th>Leben</th>
+                  <th>Ausdauer</th>
+                  <th>Mana</th>
+                  <th>Tempobonus</th>
+                  <th>Waffenbonus</th>
+                  <th>Zauberbonus</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>25 (Start)</td><td>100</td><td>100</td><td>100</td><td>0 %</td><td>+0</td><td>+0</td></tr>
+                <tr><td>50</td><td>144</td><td>131</td><td>133</td><td>+5,6 %</td><td>+6</td><td>+5</td></tr>
+                <tr><td>75</td><td>228</td><td>172</td><td>183</td><td>+12,2 %</td><td>+14</td><td>+11</td></tr>
+                <tr><td>100 (Meister)</td><td>350</td><td>225</td><td>250</td><td>+20 %</td><td>+24</td><td>+20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="kampf" class="doc-section">
+          <h2>4. Kampf, Waffen &amp; Elementarmagie</h2>
+          <p>
+            Eichenwacht bietet acht Waffenarten (darunter Schwert, Axt, Speer, Streitkolben, Dolch, Zweihänder,
+            Bogen und Zauberstab). Jede Waffe schaltet auf Rang 0, 10 und 25 drei eigene
+            <strong>Spezialmanöver</strong> auf den Tasten <kbd>1</kbd>, <kbd>2</kbd> und <kbd>3</kbd> frei.
+          </p>
+          <ul>
+            <li>
+              <strong>Zaubern lernen:</strong> Besuche <strong>Alrik</strong> in Lichtfurt, um neue Sprüche zu
+              erlernen, und lege über <kbd>B</kbd> einen Zauberstab an. Deine Zauberleiste gliedert sich in drei
+              Bereiche (Kampf, Heilung &amp; Schutz, Rest) mit bis zu 16 aktiven Sprüchen.
+            </li>
+            <li>
+              <strong>Elementare Flächenzauber:</strong> Entfessle Feuerwände, Eisflächen, Heilfelder oder
+              Laternenlicht direkt im Gelände. Feuer und Frost beeinflussen sogar Bäume, Wasser und Brände in der
+              Welt.
+            </li>
+            <li>
+              <strong>Heilung &amp; Schutz:</strong> Gruppen-Sprüche wirken automatisch auf nahe Team- und
+              Gildenmitglieder. Einzelzauber heilen oder schützen dich selbst – oder ein gezielt ausgewähltes
+              Teammitglied.
+            </li>
+          </ul>
+        </section>
+
+        <section id="welt" class="doc-section">
+          <h2>5. Welt, Provinzen, Dungeons &amp; Reisen</h2>
+          <p>
+            Die Welt umfasst fünf friedliche Orte – <strong>Lichtfurt</strong>, <strong>Dornhafen</strong>,
+            <strong>Goldhain</strong>, <strong>Nordfrost</strong> und <strong>Dornenwacht</strong> – umgeben von
+            Wäldern, Küsten, Gebirgen, bewirtschafteten Bauernhöfen und feindlichen Bastionen
+            (<em>Nebelfeste</em>, <em>Nachtschatten</em>, <em>Aschenzirkel</em>).
+          </p>
+          <ul>
+            <li>
+              <strong>Vier Dungeons &amp; Team-Instanzen:</strong> Erkunde die <strong>Aschengruft</strong>, den
+              <strong>Eisenschlund</strong>, die <strong>Smaragdkaverne</strong> (Kristallkoloss) und den
+              <strong>Sternenriss</strong> (Astralweber). Gruppen betreten gemeinsame Team-Instanzen – und mit dem
+              Zauber <strong>Teamportal</strong> holst du Gefährten direkt nach.
+            </li>
+            <li>
+              <strong>Reisen zu Land &amp; Wasser:</strong> Nutze Postkutschen und Küstensegler nach Fahrplan, reite
+              auf eigenen Pferden oder baue bis zu zwei eigene segelbare <strong>Boote</strong> in drei Größen mit
+              Platz für dein Team. Alle Seen, Nebenflüsse und Meere sind schiffbar verbunden.
+            </li>
+            <li>
+              <strong>Rasten &amp; Überleben:</strong> Ortschaften und dein Haus sind Schutzzonen. In der Wildnis
+              kannst du ein Lagerfeuer entzünden, Nahrung zubereiten und nach einer Niederlage dein verlorenes
+              Gepäck bergen.
+            </li>
+          </ul>
+        </section>
+
+        <section id="heim" class="doc-section">
+          <h2>6. Handwerk, Eigenheim &amp; Gefährten</h2>
+          <ul>
+            <li>
+              <strong>Handwerk &amp; Handel:</strong> Verarbeite Holz, Erz, Leder, Fisch und Kräuter in Schmiede,
+              Bäckerei und Alchemie (<kbd>C</kbd>). Schneidereien bieten zusätzliche Kleidung, die beim Tod erhalten
+              bleibt.
+            </li>
+            <li>
+              <strong>Eigene Häuser:</strong> Jede Figur kann bis zu zwei Häuser bauen, frei mit Möbeln einrichten
+              und mit Truhen, Ofen und Bett ausstatten.
+            </li>
+            <li>
+              <strong>Tiere zähmen:</strong> Mit etwas Geduld und passendem Futter zähmst du Wildtiere wie Füchse,
+              Wölfe oder Reittiere, die dich begleiten oder in deinem Heim auf dich warten (<kbd>H</kbd>).
+            </li>
+          </ul>
+        </section>
+
+        <section id="gemeinschaft" class="doc-section">
+          <h2>7. Teams, Gilden, Karma &amp; KI-Abenteurer</h2>
+          <ul>
+            <li>
+              <strong>Teams:</strong> Bis zu fünf Spieler können gemeinsam kämpfen, heilen, Erfahrung teilen und
+              Dungeons betreten. Gegenseitiger PvP-Schaden ist im Team und in der Gilde deaktiviert.
+            </li>
+            <li>
+              <strong>Gilden:</strong> Gründe eine Gilde mit eigenem Wappen, Rangsystem, gemeinsamem Gildenchat,
+              Gildenaufträgen und einem Gildenhaus.
+            </li>
+            <li>
+              <strong>Karma &amp; Stadtwachen:</strong> Gute Taten heben deinen Ruf. Wer friedliche Tiere tötet,
+              Brände legt, fremde Beute plündert oder Stadtwachen angreift, sammelt negatives Karma und muss sich in
+              Ortschaften vor den Wachen in Acht nehmen.
+            </li>
+            <li>
+              <strong>KI-Abenteurer:</strong> In der Welt triffst du auf eigenständige KI-Abenteurer mit eigenen
+              Stimmen und Lebensgeschichten. Sprich sie im lokalen Chat oder per Stimme an – sie reagieren frei auf
+              deine Fragen und Bitten.
+            </li>
+          </ul>
+        </section>
+
+        <section id="technik" class="doc-section">
+          <h2>8. Klang, Grafik &amp; automatische Updates</h2>
+          <p>
+            <strong>Musik &amp; Stimmen:</strong> Eichenwacht besitzt eigene Orchesterkompositionen und deutsche
+            Sprachausgabe. Ton und Musik starten erst auf der Spielseite – niemals unerwartet auf der Startseite.
+            Unter <kbd>O</kbd> regelst du Musik, Effekte und Stimmen getrennt.
+          </p>
+          <p>
+            <strong>Grafikstufen:</strong> Unter <kbd>O</kbd> → <strong>Grafik</strong> wechselst du jederzeit
+            zwischen <strong>Hoch</strong> (Schatten, höhere Auflösung) und <strong>Sparsam</strong> (ideal für
+            ältere Tablets oder Notebooks).
+          </p>
+          <p>
+            <strong>Nahtlose Updates:</strong> Bei einer neuen Spielversion lädt dein Browser automatisch die
+            aktuelle Fassung und meldet deine aktive Figur nach einem kurzen Server-Neustart innerhalb von 90
+            Sekunden wieder an.
+          </p>
+          <p>
+            Für vollständige Tabellen zu allen Rezepten, Zaubern, Gegnern und Beutechancen findest du zusätzlich das
+            automatisch erzeugte
+            <a
+              href="https://github.com/lweberru/eisenwacht/blob/main/HANDBUCH.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Detail-Nachschlagewerk auf GitHub</a
+            >.
+          </p>
+        </section>
+
+        <div class="cta-banner">
+          <div>
+            <h3>Alles klar für den Start?</h3>
+            <p>Lichtfurt wartet schon – betritt jetzt direkt die Spielwelt.</p>
+          </div>
+          <div class="cta-banner-actions">
+            <a class="btn btn-primary" href="/spielen">Jetzt spielen →</a>
+            <a class="btn" href="/">Zurück zur Startseite</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-bottom">
+        <span>© __YEAR__ Eichenwacht · Benutzerhandbuch (Version __VERSION__)</span>
+        <span>
+          <a href="/">Startseite</a> · <a href="/spielen">Spielen</a> · <a href="/impressum">Impressum</a> ·
+          <a href="/datenschutz">Datenschutz</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -102,7 +102,10 @@ test(
       return ws
     }
     await start()
-    const home = await fetch(url)
+    const landing = await fetch(url)
+    assert.equal(landing.status, 200)
+    assert.ok((await landing.text()).includes('href="/spielen"'))
+    const home = await fetch(url + '/spielen')
     assert.equal(home.status, 200)
     assert.equal(home.headers.get('cache-control'), 'no-store')
     const html = await home.text()
@@ -122,7 +125,7 @@ test(
     assert.equal(manifest.headers.get('content-type'), 'application/manifest+json')
     const app = await manifest.json()
     assert.equal(app.display, 'standalone')
-    assert.equal(new URL(app.start_url, manifest.url).href, url + '/')
+    assert.equal(new URL(app.start_url, manifest.url).href, url + '/spielen')
     assert.ok(app.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512'))
     const browserIcons = [32, 48, 180].map((n) => ({
       src: 'art/eisenwacht-' + n + '.png',

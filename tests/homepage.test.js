@@ -1,0 +1,306 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createDirectory, normalizeServerUrl, startHeartbeat } from '../server/directory.js'
+import { createPages } from '../server/pages.js'
+
+test('Server directory validates URLs, protects tokens, expires stale entries and lists online servers', () => {
+  let clock = 1_000_000
+  const game = { onlineCount: 4, rules: { pvp: true } }
+  const release = { version: '0.43.0', build: 'a'.repeat(64) }
+  const dir = createDirectory({
+    game,
+    release,
+    env: {
+      PUBLIC_URL: 'https://eisenwacht.klue.de',
+      SERVER_NAME: 'Eichenwacht · Hauptwelt',
+    },
+    now: () => clock,
+  })
+
+  // Initial listing has the local official server.
+  const initial = dir.list('https://eisenwacht.klue.de')
+  assert.equal(initial.totalServers, 1)
+  assert.equal(initial.totalOnline, 4)
+  assert.equal(initial.servers[0].playUrl, '/spielen')
+  assert.equal(initial.servers[0].official, true)
+
+  // Reject private/HTTP/malformed URLs.
+  assert.equal(normalizeServerUrl('http://example.com'), null)
+  assert.equal(normalizeServerUrl('https://127.0.0.1:8080'), null)
+  assert.equal(normalizeServerUrl('https://192.168.1.5'), null)
+  assert.equal(normalizeServerUrl('https://localhost'), null)
+  assert.equal(normalizeServerUrl('https://user:pass@welt.example.de'), null)
+  assert.ok(normalizeServerUrl('https://welt.example.de'))
+
+  const badUrl = dir.register({ url: 'http://welt2.example.de', token: 'a'.repeat(24), name: 'Welt 2' }, '1.2.3.4')
+  assert.equal(badUrl.status, 400)
+
+  const selfDup = dir.register(
+    { url: 'https://eisenwacht.klue.de', token: 'a'.repeat(24), name: 'Duplikat' },
+    '1.2.3.4',
+  )
+  assert.equal(selfDup.status, 400)
+
+  // Register a valid community server.
+  const reg = dir.register(
+    {
+      url: 'https://nordmark.example.de',
+      playUrl: '/spielen',
+      token: 'secret-token-for-nordmark-01',
+      name: 'Nordmark Rollenspiel',
+      description: 'Friedlicher Community-Server',
+      region: 'Österreich (EU)',
+      language: 'Deutsch',
+      version: '0.43.0',
+      online: 9,
+      capacity: 50,
+      pvp: false,
+    },
+    '203.0.113.10',
+  )
+  assert.equal(reg.status, 200)
+  assert.equal(reg.ok, true)
+
+  const listed = dir.list('https://eisenwacht.klue.de')
+  assert.equal(listed.totalServers, 2)
+  assert.equal(listed.totalOnline, 13)
+  assert.equal(listed.servers[1].name, 'Nordmark Rollenspiel')
+  assert.equal(listed.servers[1].playUrl, 'https://nordmark.example.de/spielen')
+  assert.equal(listed.servers[1].official, false)
+  assert.equal(listed.servers[1].pvp, false)
+  assert.equal(listed.servers[1].tokenHash, undefined)
+
+  // Reject cross-origin playUrl.
+  const badPlay = dir.register(
+    {
+      url: 'https://suedmark.example.de',
+      playUrl: 'https://evil.example.org/phish',
+      token: 'secret-token-for-suedmark-01',
+      name: 'Südmark',
+    },
+    '203.0.113.11',
+  )
+  assert.equal(badPlay.status, 400)
+
+  // Reject hijack with a different token while active.
+  const hijack = dir.register(
+    {
+      url: 'https://nordmark.example.de',
+      token: 'attacker-token-00000000000',
+      name: 'Gehijackt',
+      online: 999,
+    },
+    '198.51.100.7',
+  )
+  assert.equal(hijack.status, 403)
+
+  // Updating with matching token works.
+  clock += 30_000
+  const upd = dir.register(
+    {
+      url: 'https://nordmark.example.de',
+      token: 'secret-token-for-nordmark-01',
+      name: 'Nordmark Rollenspiel',
+      online: 12,
+    },
+    '203.0.113.10',
+  )
+  assert.equal(upd.status, 200)
+  assert.equal(dir.list().totalOnline, 16)
+
+  // Stale entry expires cleanly after TTL.
+  clock += dir.ttlMs + 1000
+  assert.equal(dir.list().totalServers, 1)
+
+  // Re-register and cleanly sign off via status: 'offline'.
+  dir.register(
+    {
+      url: 'https://nordmark.example.de',
+      token: 'secret-token-for-nordmark-02',
+      name: 'Nordmark',
+      online: 2,
+    },
+    '203.0.113.10',
+  )
+  assert.equal(dir.list().totalServers, 2)
+  const bye = dir.register(
+    {
+      url: 'https://nordmark.example.de',
+      token: 'secret-token-for-nordmark-02',
+      status: 'offline',
+    },
+    '203.0.113.10',
+  )
+  assert.equal(bye.status, 200)
+  assert.equal(bye.removed, true)
+  assert.equal(dir.list().totalServers, 1)
+})
+
+test('Heartbeat reporter posts live status to central directory when configured', async () => {
+  const calls = []
+  const reporter = startHeartbeat({
+    game: { onlineCount: 7, rules: { pvp: true } },
+    release: { version: '0.43.0' },
+    env: {
+      PUBLIC_URL: 'https://community.example.de',
+      DIRECTORY_URL: 'https://eisenwacht.klue.de/api/servers/heartbeat',
+      DIRECTORY_TOKEN: 'fixed-community-token-1234',
+      SERVER_NAME: 'Eichenhain',
+    },
+    fetchImpl: async (url, init) => {
+      calls.push({ url, body: JSON.parse(init.body) })
+      return { ok: true }
+    },
+  })
+  await reporter.beat('online')
+  reporter.stop()
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, 'https://eisenwacht.klue.de/api/servers/heartbeat')
+  assert.equal(calls[0].body.url, 'https://community.example.de')
+  assert.equal(calls[0].body.playUrl, 'https://community.example.de/spielen')
+  assert.equal(calls[0].body.online, 7)
+  assert.equal(calls[0].body.name, 'Eichenhain')
+})
+
+test('Legal pages inject escaped operator details when IMPRESSUM_* env vars are set', () => {
+  const pages = createPages({
+    root: join(process.cwd(), 'client'),
+    release: { version: '0.43.0' },
+    env: {
+      PUBLIC_URL: 'https://eisenwacht.klue.de',
+      IMPRESSUM_NAME: 'Max <Mustermann>',
+      IMPRESSUM_ADDRESS: 'Eichenweg 1; 12345 Musterstadt',
+      IMPRESSUM_EMAIL: 'kontakt@example.de',
+    },
+  })
+  const impressum = pages.render('impressum').toString('utf8')
+  assert.ok(impressum.includes('Max &lt;Mustermann&gt;'))
+  assert.ok(impressum.includes('Eichenweg 1<br />12345 Musterstadt'))
+  assert.ok(impressum.includes('mailto:kontakt@example.de'))
+  assert.ok(!impressum.includes('Max <Mustermann>'))
+})
+
+test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Range video and server API', { timeout: 20000 }, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'eichenwacht-home-'))
+  let child
+  t.after(() => {
+    child?.kill('SIGTERM')
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  child = spawn(process.execPath, ['server/main.js'], {
+    env: {
+      ...process.env,
+      PORT: '0',
+      HOST: '127.0.0.1',
+      SAVE_FILE: join(dir, 'world.json'),
+      OPENAI_API_KEY: '',
+      PUBLIC_URL: 'https://eisenwacht.klue.de',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  const base = await new Promise((resolve, reject) => {
+    let err = ''
+    child.stderr.on('data', (d) => (err += d))
+    child.stdout.on('data', (d) => {
+      const m = d.toString().match(/http:\/\/127\.0\.0\.1:\d+/)
+      if (m) resolve(m[0])
+    })
+    child.on('exit', (code) => reject(new Error(err || 'exit ' + code)))
+  })
+
+  // Homepage at /
+  const homeRes = await fetch(base + '/')
+  assert.equal(homeRes.status, 200)
+  const homeHtml = await homeRes.text()
+  assert.ok(homeHtml.includes('<h1>Betritt die Welt von Eichenwacht</h1>'))
+  assert.ok(homeHtml.includes('href="/spielen"'))
+  assert.ok(homeHtml.includes('href="/handbuch"'))
+  assert.ok(homeHtml.includes('href="/impressum"'))
+  assert.ok(homeHtml.includes('href="/datenschutz"'))
+  assert.ok(homeHtml.includes('"@type": "VideoGame"'))
+  assert.ok(homeHtml.includes('src="/art/vorschau.webm"'))
+  assert.ok(homeHtml.includes('src="/art/vorschau.mp4"'))
+  assert.ok(homeHtml.includes('muted'))
+  // Homepage must NOT load the game engine or audio scripts.
+  assert.ok(!homeHtml.includes('client.js'))
+  assert.ok(!homeHtml.includes('sound.js'))
+  assert.ok(!homeHtml.includes('orchestra.mp3'))
+
+  // Game & Login at /spielen + redirect from /spielen/
+  const gameRes = await fetch(base + '/spielen')
+  assert.equal(gameRes.status, 200)
+  assert.equal(gameRes.headers.get('cache-control'), 'no-store')
+  const gameHtml = await gameRes.text()
+  assert.ok(gameHtml.includes('name="eichenwacht-build"'))
+  assert.ok(gameHtml.includes('src="client.js"'))
+
+  const redir = await fetch(base + '/spielen/', { redirect: 'manual' })
+  assert.equal(redir.status, 308)
+  assert.equal(redir.headers.get('location'), '/spielen')
+
+  // Manual & Legal pages
+  for (const [route, snippet] of [
+    ['/handbuch', '<h1>Benutzerhandbuch</h1>'],
+    ['/impressum', '<h1>Impressum</h1>'],
+    ['/datenschutz', '<h1>Datenschutzerklärung</h1>'],
+  ]) {
+    const r = await fetch(base + route)
+    assert.equal(r.status, 200, route)
+    const html = await r.text()
+    assert.ok(html.includes(snippet), route)
+    assert.ok(html.includes(`rel="canonical" href="https://eisenwacht.klue.de${route}"`), route)
+  }
+
+  // SEO endpoints
+  const robots = await (await fetch(base + '/robots.txt')).text()
+  assert.ok(robots.includes('Sitemap: https://eisenwacht.klue.de/sitemap.xml'))
+  assert.ok(robots.includes('Disallow: /api/'))
+
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text()
+  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/spielen</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/handbuch</loc>'))
+
+  // Video Range streaming (206 Partial Content for Safari/iPad compatibility)
+  for (const [asset, expectedType] of [
+    ['/art/vorschau.webm', 'video/webm'],
+    ['/art/vorschau.mp4', 'video/mp4'],
+  ]) {
+    const videoRange = await fetch(base + asset, { headers: { Range: 'bytes=0-1023' } })
+    assert.equal(videoRange.status, 206, asset)
+    assert.equal(videoRange.headers.get('content-type'), expectedType, asset)
+    assert.equal(videoRange.headers.get('accept-ranges'), 'bytes', asset)
+    assert.match(videoRange.headers.get('content-range'), /^bytes 0-1023\/\d+$/)
+    assert.equal((await videoRange.arrayBuffer()).byteLength, 1024)
+  }
+
+  // Live server directory API + external heartbeat
+  const postRes = await fetch(base + '/api/servers/heartbeat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url: 'https://ostmark.example.de',
+      token: 'ostmark-heartbeat-token-99',
+      name: 'Ostmark RP',
+      description: 'Rollenspiel-Server Ostmark',
+      region: 'Schweiz (EU)',
+      online: 5,
+      version: '0.43.0',
+    }),
+  })
+  assert.equal(postRes.status, 200)
+  const listRes = await fetch(base + '/api/servers')
+  assert.equal(listRes.status, 200)
+  const listData = await listRes.json()
+  assert.equal(listData.totalServers, 2)
+  assert.equal(listData.totalOnline, 5)
+  assert.equal(listData.servers[0].playUrl, '/spielen')
+  assert.equal(listData.servers[1].name, 'Ostmark RP')
+  assert.equal(listData.servers[1].playUrl, 'https://ostmark.example.de/spielen')
+})

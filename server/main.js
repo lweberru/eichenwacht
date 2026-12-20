@@ -6,6 +6,8 @@ import { storyteller } from './story.js'
 import { createVoices } from './voices.js'
 import { createSTT } from './stt.js'
 import { releaseInfo, transfers } from './updates.js'
+import { createDirectory, startHeartbeat } from './directory.js'
+import { createPages, resolveOrigin } from './pages.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
 import { spawn } from 'node:child_process'
@@ -53,16 +55,62 @@ game.agents.converse = completion(process.env, fetch, {
 game.projectiles.clock = Date.now
 const mime = {
   '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css',
+  '.css': 'text/css; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
-  '.js': 'text/javascript',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.woff2': 'font/woff2',
 }
+const directory = createDirectory({ game, release, env: process.env })
+const pages = createPages({ root, release, env: process.env })
+const heartbeat = startHeartbeat({ game, release, env: process.env })
+const clientIp = (req) => {
+  const address = req.socket.remoteAddress
+  const viaProxy = process.env.TRUST_LOCAL_PROXY === '1' && address === '127.0.0.1'
+  return viaProxy ? req.headers['x-real-ip'] || address : address
+}
+const sendBuffer = (req, res, status, type, body, extra = {}) => {
+  res.writeHead(status, {
+    'Content-Length': body.length,
+    'Content-Type': type,
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
+    'X-Content-Type-Options': 'nosniff',
+    ...extra,
+  })
+  res.end(req.method === 'HEAD' ? undefined : body)
+}
+const readJsonBody = (req, limit = 4096) =>
+  new Promise((resolve, reject) => {
+    let size = 0
+    const chunks = []
+    req.on('data', (chunk) => {
+      size += chunk.length
+      if (size > limit) {
+        reject(Object.assign(new Error('too-large'), { status: 413 }))
+        req.destroy()
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      } catch {
+        reject(Object.assign(new Error('invalid-json'), { status: 400 }))
+      }
+    })
+    req.on('error', () => reject(Object.assign(new Error('read-error'), { status: 400 })))
+  })
 const secure = process.env.TLS_CERT && process.env.TLS_KEY
 const app = secure
   ? https.createServer({
@@ -70,30 +118,139 @@ const app = secure
       key: fs.readFileSync(process.env.TLS_KEY),
     })
   : http.createServer()
-app.on('request', (req, res) => {
+app.on('request', async (req, res) => {
   let name = req.url.split('?')[0]
   if (name === '/version.json') {
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-    return res.end(JSON.stringify(release))
+    return sendBuffer(req, res, 200, 'application/json; charset=utf-8', Buffer.from(JSON.stringify(release)), {
+      'Cache-Control': 'no-store',
+    })
   }
-  if (name === '/') name = '/index.html'
+  if (name === '/robots.txt') {
+    return sendBuffer(req, res, 200, 'text/plain; charset=utf-8', pages.robots(req), {
+      'Cache-Control': 'public, max-age=3600',
+    })
+  }
+  if (name === '/sitemap.xml') {
+    return sendBuffer(req, res, 200, 'application/xml; charset=utf-8', pages.sitemap(req), {
+      'Cache-Control': 'public, max-age=3600',
+    })
+  }
+  if (name === '/api/servers') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { Allow: 'GET, HEAD' })
+      return res.end()
+    }
+    const body = Buffer.from(JSON.stringify(directory.list(resolveOrigin(req, process.env))))
+    return sendBuffer(req, res, 200, 'application/json; charset=utf-8', body, {
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    })
+  }
+  if (name === '/api/servers/heartbeat') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' })
+      return res.end()
+    }
+    try {
+      const payload = await readJsonBody(req)
+      const result = directory.register(payload, clientIp(req))
+      const body = Buffer.from(JSON.stringify(result))
+      return sendBuffer(req, res, result.status, 'application/json; charset=utf-8', body, {
+        'Cache-Control': 'no-store',
+      })
+    } catch (err) {
+      const code = err.status || 400
+      const msg = code === 413 ? 'Anfrage zu groß.' : 'Ungültige JSON-Daten.'
+      return sendBuffer(
+        req,
+        res,
+        code,
+        'application/json; charset=utf-8',
+        Buffer.from(JSON.stringify({ status: code, error: msg })),
+        { 'Cache-Control': 'no-store' },
+      )
+    }
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD' })
+    return res.end()
+  }
+  if (name === '/spielen/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
+    const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
+    res.writeHead(308, { Location: name.slice(0, -1) + query })
+    return res.end()
+  }
+  if (name === '/') {
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('home', req), {
+      'Cache-Control': 'no-cache',
+    })
+  }
+  if (name === '/handbuch') {
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('handbuch', req), {
+      'Cache-Control': 'no-cache',
+    })
+  }
+  if (name === '/impressum') {
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('impressum', req), {
+      'Cache-Control': 'no-cache',
+    })
+  }
+  if (name === '/datenschutz') {
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('datenschutz', req), {
+      'Cache-Control': 'no-cache',
+    })
+  }
+  if (name === '/spielen' || name === '/index.html') {
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', index, {
+      'Cache-Control': 'no-store',
+    })
+  }
   const target = path.resolve(root, '.' + name),
-    type = mime[path.extname(target)]
-  if (!target.startsWith(root) || !type || !fs.statSync(target, { throwIfNoEntry: false })?.isFile()) {
+    ext = path.extname(target),
+    type = mime[ext]
+  const stat = fs.statSync(target, { throwIfNoEntry: false })
+  if (!target.startsWith(root) || !type || !stat?.isFile()) {
     res.writeHead(404)
     res.end()
     return
   }
-  const entry = target === path.join(root, 'index.html')
-  res.writeHead(200, {
-    'Content-Length': entry ? index.length : fs.statSync(target).size,
+  const mediaCache = /\.(mp4|webm|jpg|png|webp|woff2|svg|mp3)$/.test(ext) ? 'public, max-age=3600' : 'no-cache'
+  const baseHeaders = {
     'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'DENY',
     'Content-Type': type,
-    'Cache-Control': entry ? 'no-store' : 'no-cache',
+    'Cache-Control': mediaCache,
     'X-Content-Type-Options': 'nosniff',
+    'Accept-Ranges': 'bytes',
+  }
+  const range = req.headers.range
+  if (range && /^bytes=\d*-\d*$/.test(range)) {
+    const [rawStart, rawEnd] = range.slice(6).split('-')
+    let start = rawStart ? Number(rawStart) : 0
+    let end = rawEnd ? Number(rawEnd) : stat.size - 1
+    if (!rawStart && rawEnd) {
+      start = Math.max(0, stat.size - Number(rawEnd))
+      end = stat.size - 1
+    }
+    if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= stat.size) {
+      res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` })
+      return res.end()
+    }
+    end = Math.min(end, stat.size - 1)
+    res.writeHead(206, {
+      ...baseHeaders,
+      'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+      'Content-Length': end - start + 1,
+    })
+    if (req.method === 'HEAD') return res.end()
+    fs.createReadStream(target, { start, end }).pipe(res)
+    return
+  }
+  res.writeHead(200, {
+    ...baseHeaders,
+    'Content-Length': stat.size,
   })
-  if (entry) return res.end(index)
+  if (req.method === 'HEAD') return res.end()
   fs.createReadStream(target).pipe(res)
 })
 const voices =
@@ -177,6 +334,7 @@ setInterval(() => {
 }, 15000)
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.on(signal, () => {
+    heartbeat.stop()
     save()
     handoff.prepare(game.online)
     process.exit(0)
