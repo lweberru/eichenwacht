@@ -39,10 +39,9 @@ function operatorHtml(env) {
 
   return [
     '<div class="legal-notice">',
-    '  <p><strong>Nichtkommerzielles Community- und Open-Source-Spielprojekt „Eichenwacht“</strong></p>',
-    '  <p>Dieser Spielserver wird nichtkommerziell, kostenlos und werbefrei bereitgestellt. Für diese Instanz wurden noch keine individuellen Betreiber-Kontaktdaten hinterlegt.</p>',
-    '  <p><strong>Hinweis für den Serverbetreiber:</strong> Trage deine gesetzlich erforderlichen Angaben gemäß § 5 DDG (Name, ladungsfähige Anschrift, E-Mail-Adresse) über die Server-Umgebungsvariablen <code>IMPRESSUM_NAME</code>, <code>IMPRESSUM_ADDRESS</code> und <code>IMPRESSUM_EMAIL</code> (optional <code>IMPRESSUM_PHONE</code>, <code>IMPRESSUM_NOTE</code>) in <code>/etc/eichenwacht/site.env</code> ein – so bleiben persönliche Daten außerhalb des öffentlichen Quellcodes.</p>',
-    '  <p>Projektseite &amp; Kontakt zum Quellcode-Projekt: <a href="https://github.com/lweberru/eisenwacht" target="_blank" rel="noopener noreferrer">github.com/lweberru/eisenwacht</a></p>',
+    '  <p><strong>Eichenwacht – Nichtkommerzielles, privates Spielprojekt</strong></p>',
+    '  <p>Dieser Spielserver wird privat, kostenlos, werbefrei und ohne kommerzielle Absicht bereitgestellt.</p>',
+    '  <p>Kontakt &amp; Projektseite: <a href="https://github.com/lweberru/eisenwacht" target="_blank" rel="noopener noreferrer">github.com/lweberru/eisenwacht</a></p>',
     '</div>',
   ].join('\n')
 }

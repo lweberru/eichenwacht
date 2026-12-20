@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.43.0 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.43.1 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -284,6 +284,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.43.1** hat 460 automatisierte Tests bestanden (inkl. Handbuchprüfung). Ersetzt das Startseiten-Vorschauvideo durch einen neu aufgenommenen, flüssigen 18-FPS-Action-Trailer (`client/art/vorschau.webm` 2,2 MB & `client/art/vorschau.mp4` 3,3 MB, stumm) mit vier geschnittenen Spielszenen (Schwertkampf gegen Orks in Dornenwacht, Drachenkampf gegen Glutdrache & Eiswyvern im Bernsteinhain, Lichtfurt sowie Dungeon-Kampf gegen Eisengolem & Skelette in der Smaragdkaverne) und bereinigt den öffentlichen Impressums-Fallback in `server/pages.js` (ohne technische Konfigurationshinweise).
 
 - **0.43.0** hat 460 automatisierte Tests bestanden (inkl. Handbuchprüfung). Vier neue Testgruppen in `tests/homepage.test.js` sowie aktualisierte Prüfungen in `tests/network.test.js` decken die neue spielerorientierte Startseite unter `/` (ohne Spiel-/Audio-Skripte), die ausgelagerte Spiel- und Anmelde-Unterseite `/spielen` (inkl. 308-Weiterleitung von `/spielen/` und PWA-`start_url`), das Benutzerhandbuch `/handbuch`, deutsche Rechtsseiten (`/impressum` mit sicher escapten `IMPRESSUM_*`-Umgebungsvariablen, `/datenschutz`), SEO-Endpunkte (`/robots.txt`, `/sitemap.xml`, `VideoGame`-JSON-LD), HTTP-Range-Streaming (`206 Partial Content`) für `/art/vorschau.webm` und `/art/vorschau.mp4` sowie das zentrale Spielserver-Verzeichnis (`/api/servers` & Heartbeat `/api/servers/heartbeat` mit URL-/Same-Origin-/Token-Schutz, TTL-Ablauf und ausgehendem Heartbeat-Reporter) ab. Eine lokale Chromium-Prüfung (Desktop 1440×900 & Mobil 390×844) bestätigte Darstellung, stumme Videowiedergabe, Live-Serverliste, Handbuch und den Login auf `/spielen` mit 0 Konsolen- oder HTTP-Fehlern.
 
