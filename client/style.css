@@ -754,6 +754,29 @@ kbd,
 .condition-bar.bad i {
   background: linear-gradient(90deg, #d84339, #f07152);
 }
+#talk-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px;
+  font-size: 12px;
+  color: #c8ffea;
+  background: linear-gradient(90deg, #123632e6, #172736e6);
+  border-top: 1px solid #59c9a5;
+}
+#talk-banner[hidden] {
+  display: none;
+}
+#talk-banner button {
+  background: none;
+  border: 0;
+  color: #ffe39a;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
 #stt-preview {
   padding: 4px 9px;
   font-size: 12px;

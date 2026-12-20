@@ -4,7 +4,7 @@ set -euo pipefail
 umask 022
 cd "$(dirname "$0")"
 scripts=$PWD
-version=$(sha256sum install.sh worker.py check.py | sha256sum | cut -c1-16)
+version=$(sha256sum install.sh check.py | sha256sum | cut -c1-16)
 home=/opt/eichenwacht/stt-$version
 if [[ ! -f $home/.ready ]]; then
   (

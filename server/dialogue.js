@@ -8,7 +8,8 @@ import { history, lore } from './lore.js'
 import { residents, traders, taskHint, readyForReward } from '../client/quests.js'
 import { dist, weatherNames, names, spells } from '../client/world.js'
 import { events } from '../client/events.js'
-import { journeys, chapter, goalName } from '../client/journeys.js'
+import { journeys, chapter, delivered, goalName } from '../client/journeys.js'
+import { advance } from './journeys.js'
 
 export const conversationModel = (env, request = fetch) =>
   completion(env, request, { budget: 240, timeout: 14000, limit: 210, temperature: 0.62 })
@@ -121,6 +122,122 @@ function prompt(game, n, p, turns, text) {
 
 const unavailable =
   'Der KI-Dienst ist gerade nicht erreichbar oder ausgelastet. Versuche es gleich noch einmal.'
+
+const FAREWELL_RE =
+  /\b(tsch[üu](?:ss|ß)?|tschau|ciao|bye|auf\s+wiedersehen|wiedersehen|adee?|adieu|mach(?:'?s|\s+es)\s+gut|bis\s+(?:bald|sp[äa]ter|dann)|leb(?:e)?\s+wohl|sch[öo]nen\s+tag(?:\s+noch)?|wir\s+sehen\s+uns|servus)\b/i
+const PURE_GREET_RE =
+  /^(?:hallo|hi|hey|servus|moin|guten\s+(?:tag|morgen|abend)|gr[üu](?:ß|ss)\s+dich|sei\s+gegr[üu](?:ß|ss)t|na)\b[\s,!?.]*$/i
+const ACCEPT_RE =
+  /\b([üu]bernehm(?:e)?\s+ich|mach(?:e)?\s+ich|geht\s+klar|bin\s+dabei|nehm(?:e)?\s+ich(?:\s+an)?|einverstanden|abgemacht|deal|klingt\s+gut|ja\s+gern(?:e)?|auf\s+jeden\s+fall|k[üu]mmer(?:e)?\s+mich\s+drum|erledige\s+ich)\b/i
+const TURNIN_RE =
+  /\b(abgeben|ich\s+hab(?:e)?\s+alles|hier\s+(?:sind|ist|hast\s+du)|auftrag\s+(?:fertig|erledigt)|bin\s+fertig|alles\s+dabei|belohnung)\b/i
+const CANCEL_RE =
+  /\b(abbrechen|aufgeben|breche?\s+ab|stornier|will\s+ich\s+nicht\s+mehr|lass\s+mal|nein\s+danke)\b/i
+const MARKET_RE = /\b(handeln|handel|markt|kaufen|verkaufen|waren|angebot\s+zeigen)\b/i
+
+function foldWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s']/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function escapeReg(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function nameAliases(n) {
+  const full = n.name.toLowerCase()
+  const parts = full.split(/\s+/).filter((w) => w.length >= 3 && !['könig', 'hauptmann'].includes(w))
+  return [...new Set([full, ...parts])]
+}
+
+function stripName(text, n) {
+  let rest = String(text || '')
+  for (const alias of nameAliases(n)) {
+    rest = rest.replace(new RegExp('\\b' + escapeReg(alias) + '\\b', 'giu'), ' ')
+  }
+  return rest.replace(/^[\s,!?:.-]+|[\s,!?:.-]+$/g, '').replace(/\s+/g, ' ')
+}
+
+function availableVoiceActions(game, s, n) {
+  const p = s.p
+  const actions = {}
+  const active = p.quests?.find((q) => q.npc === n.id)
+  const offer = !active && s.offers?.get(n.id)
+  if (offer) {
+    actions.accept_order = {
+      id: offer.id,
+      summary:
+        offer.title +
+        ' (' +
+        offer.count +
+        ' × ' +
+        names[offer.item] +
+        (offer.site ? ', Besuch: ' + offer.site.title : '') +
+        (offer.hunt ? ', Jagd: ' + offer.hunt.name : '') +
+        ')',
+    }
+  }
+  if (active && readyForReward(active, p.bag)) {
+    actions.turn_in_order = { id: active.id, summary: active.title }
+  }
+  if (active) {
+    actions.cancel_order = { id: active.id, summary: active.title }
+  }
+  for (const series of journeys) {
+    const prog = p.journeys?.[series.id]
+    if (!prog && series.start === n.id) {
+      actions.advance_journey = {
+        series: series.id,
+        step: -1,
+        summary: 'Auftragsreihe beginnen: ' + series.name,
+      }
+      break
+    }
+    if (prog) {
+      const ch = chapter(series, prog)
+      const next = series.chapters[prog.step + 1]
+      if (ch && ch.npc === n.id && delivered(ch, prog, p.bag) && !next?.paths) {
+        actions.advance_journey = {
+          series: series.id,
+          step: prog.step,
+          summary: 'Kapitel abgeben: ' + ch.title + ' (' + series.name + ')',
+        }
+        break
+      }
+    }
+  }
+  if (n.market) actions.open_market = { summary: 'Marktstand öffnen' }
+  return actions
+}
+
+function fallbackIntent(text, actions) {
+  if (FAREWELL_RE.test(text)) return 'goodbye'
+  if (actions.turn_in_order && TURNIN_RE.test(text)) return 'turn_in_order'
+  if (actions.accept_order && ACCEPT_RE.test(text)) return 'accept_order'
+  if (actions.advance_journey && (ACCEPT_RE.test(text) || TURNIN_RE.test(text))) return 'advance_journey'
+  if (actions.cancel_order && CANCEL_RE.test(text)) return 'cancel_order'
+  if (actions.open_market && MARKET_RE.test(text)) return 'open_market'
+  return 'none'
+}
+
+function parseVoiceAnswer(raw, allowed, userText) {
+  const valid = new Set(['none', 'goodbye', ...Object.keys(allowed)])
+  const trimmed = String(raw || '').trim()
+  const jsonMatch = trimmed.match(/\{[\s\S]*\}/)
+  if (jsonMatch) {
+    try {
+      const parsed = JSON.parse(jsonMatch[0])
+      const reply = typeof parsed.reply === 'string' ? parsed.reply.replace(/\s+/g, ' ').trim() : ''
+      const action = typeof parsed.action === 'string' && valid.has(parsed.action) ? parsed.action : 'none'
+      if (reply) return { reply, action }
+    } catch {}
+  }
+  return { reply: trimmed.replace(/\s+/g, ' ').trim(), action: fallbackIntent(userText, allowed) }
+}
+
 export class Dialogue {
   constructor(game, reply) {
     this.game = game
@@ -128,6 +245,222 @@ export class Dialogue {
     this.delays = new WeakMap()
     this.visits = new WeakMap()
     this.speakers = [...game.quests.people, ...traders, ...residents.filter((n) => n.court)]
+  }
+  speakerFor(n) {
+    return n.court ? n : n.market || this.game.quests.people.find((o) => o.id === n.id)
+  }
+  findAddressed(p, text) {
+    const clean = foldWords(text)
+    if (!clean) return null
+    let best = null,
+      bestDist = Infinity
+    for (const n of residents) {
+      if (!!p.room?.royal !== !!n.court) continue
+      if (p.room && !p.room.royal) continue
+      const speaker = this.speakerFor(n)
+      if (!speaker) continue
+      const maxD = n.market || n.court ? 6.5 : 6.0
+      const d = dist(p, speaker)
+      if (d > maxD || d >= bestDist || !sight(p, speaker)) continue
+      const matched = nameAliases(n).some((alias) =>
+        new RegExp('(?:^|\\s)' + escapeReg(alias) + '(?:$|\\s)', 'u').test(clean),
+      )
+      if (matched) {
+        best = { n, speaker }
+        bestDist = d
+      }
+    }
+    return best
+  }
+  closeVoiceTalk(s, sayGoodbye = false) {
+    const id = s.talkNpc
+    if (!id) return
+    s.talkNpc = null
+    s.send({ talkEnd: true })
+    if (sayGoodbye) {
+      const n = residents.find((r) => r.id === id)
+      if (n) {
+        const words = 'Mach’s gut, ' + s.p.name + '! Bis bald.'
+        s.send({ greet: n.id, name: n.name, words })
+      }
+    }
+  }
+  checkTalk(s) {
+    if (!s.talkNpc) return
+    const { p } = s
+    const n = residents.find((r) => r.id === s.talkNpc)
+    const speaker = n && this.speakerFor(n)
+    if (
+      !n ||
+      !speaker ||
+      p.death ||
+      p.jail ||
+      p.trip ||
+      s.away ||
+      !!p.room?.royal !== !!n.court ||
+      combatTime(p, this.game.now) > 0 ||
+      dist(p, speaker) > 9.5 ||
+      !sight(p, speaker)
+    ) {
+      this.closeVoiceTalk(s, false)
+    }
+  }
+  executeVoiceAction(s, n, action, actions, pay) {
+    const { game } = this
+    if (action === 'accept_order' && actions.accept_order) {
+      game.quests.handle(s, { npc: n.id, action: 'accept', id: actions.accept_order.id }, pay)
+      return true
+    }
+    if (action === 'turn_in_order' && actions.turn_in_order) {
+      game.quests.handle(s, { npc: n.id, action: 'turnIn', id: actions.turn_in_order.id }, pay)
+      return true
+    }
+    if (action === 'cancel_order' && actions.cancel_order) {
+      game.quests.handle(s, { npc: n.id, action: 'cancel', id: actions.cancel_order.id }, pay)
+      return true
+    }
+    if (action === 'advance_journey' && actions.advance_journey) {
+      advance(game, s, actions.advance_journey, pay)
+      return true
+    }
+    if (action === 'open_market' && actions.open_market) {
+      s.send({ panel: 'market' })
+      return true
+    }
+    return false
+  }
+  hear(s, msg, pay) {
+    const { game } = this,
+      { p } = s
+    if (!msg || p.death || p.jail || p.trip || combatTime(p, game.now) > 0) return false
+    if (s.talkNpc) {
+      this.checkTalk(s)
+      if (s.talkNpc) {
+        const n = residents.find((r) => r.id === s.talkNpc)
+        if (n) {
+          this.voiceTurn(s, n, msg, pay)
+          return true
+        }
+      }
+    }
+    const addressed = this.findAddressed(p, msg)
+    if (!addressed) return false
+    const { n, speaker } = addressed
+    s.talkNpc = n.id
+    if ('a' in speaker) speaker.a = Math.atan2(p.x - speaker.x, p.z - speaker.z)
+    perform(game, p, 'greet', n)
+    s.send({ talkNpc: { id: n.id, name: n.name } })
+    if (!n.market && !n.court) game.quests.offer(s, speaker)
+    const remainder = stripName(msg, n)
+    if (!remainder || PURE_GREET_RE.test(remainder)) {
+      const q = p.quests?.find((o) => o.npc === n.id)
+      const offer = !q && s.offers?.get(n.id)
+      const words =
+        q && readyForReward(q, p.bag)
+          ? 'Hallo ' + p.name + '! Du hast alles für meinen Auftrag beisammen. Willst du abgeben?'
+          : offer
+            ? lore[n.id].greeting + ' ' + offer.speech
+            : lore[n.id].greeting
+      s.send({ greet: n.id, name: n.name, words })
+      return true
+    }
+    this.voiceTurn(s, n, msg, pay)
+    return true
+  }
+  async voiceTurn(s, n, text, pay) {
+    const { game } = this,
+      { p, send } = s
+    const speaker = this.speakerFor(n)
+    if (!speaker || dist(p, speaker) > 9.5 || !sight(p, speaker)) {
+      this.closeVoiceTalk(s, false)
+      return
+    }
+    if (FAREWELL_RE.test(text)) {
+      this.closeVoiceTalk(s, true)
+      return
+    }
+    if ('a' in speaker) speaker.a = Math.atan2(p.x - speaker.x, p.z - speaker.z)
+    const actions = availableVoiceActions(game, s, n)
+    const memory = game.db.dialogues?.[p.id]
+    const turns = memory?.[n.id] || []
+    const post = (data) => send({ dialogue: n.id, ...data })
+    perform(game, p, 'speak', n)
+
+    if (!this.reply) {
+      const action = fallbackIntent(text, actions)
+      if (action === 'goodbye') return this.closeVoiceTalk(s, true)
+      const did = this.executeVoiceAction(s, n, action, actions, pay)
+      const reply = did
+        ? action === 'accept_order'
+          ? 'Abgemacht! Ich habe dir den Auftrag eingetragen.'
+          : action === 'turn_in_order'
+            ? lore[n.id].thanks || 'Vielen Dank! Hier ist deine Belohnung.'
+            : action === 'cancel_order'
+              ? 'In Ordnung, wir streichen den Auftrag.'
+              : action === 'open_market'
+                ? 'Schau dich gern an meinem Stand um.'
+                : 'Sehr gut, wir gehen den nächsten Schritt an.'
+        : 'Sprich mich gern auf meine Aufgaben an oder sag einfach „übernehm ich“.'
+      const next = [...turns, { text, answer: reply }].slice(-6)
+      game.db.dialogues ??= {}
+      game.db.dialogues[p.id] ??= {}
+      game.db.dialogues[p.id][n.id] = next
+      post({ turns: next })
+      return
+    }
+
+    if (s.pendingTalk) return
+    this.delays.set(p, game.now + 1500)
+    const pending = (s.pendingTalk = { npc: n.id, text })
+    post({ pending: text })
+    const messages = prompt(game, n, p, turns, text)
+    const actionList = Object.entries(actions)
+      .map(([k, v]) => k + ': ' + v.summary)
+      .join(' | ')
+    messages[0] = {
+      role: 'system',
+      content:
+        messages[0].content +
+        '\nSprachgespräch-Modus: Der Spieler spricht direkt mit dir. Mögliche Spielaktionen jetzt: ' +
+        (actionList || 'keine') +
+        '. Antworte ausschließlich als JSON-Objekt {"reply":"<deine 1-2 kurzen gesprochenen Sätze>","action":"<none|goodbye' +
+        (Object.keys(actions).length ? '|' + Object.keys(actions).join('|') : '') +
+        '>"}. Wähle accept_order, wenn der Spieler dem Angebot zustimmt (z. B. übernehm ich, mach ich, geht klar, einverstanden, bin dabei). Wähle turn_in_order, wenn er abgeben will. Wähle goodbye, wenn er sich verabschiedet.',
+    }
+    let raw
+    try {
+      raw = await this.reply(messages)
+    } catch {
+      raw = null
+    }
+    if (s.pendingTalk !== pending || game.online.get(p.id) !== s) return
+    s.pendingTalk = null
+    if (dist(p, speaker) > 9.5 || !sight(p, speaker)) {
+      this.closeVoiceTalk(s, false)
+      return
+    }
+    const parsed =
+      typeof raw === 'string' && raw.trim() && !/[<>\x00-\x08]/.test(raw)
+        ? parseVoiceAnswer(raw, actions, text)
+        : { reply: '', action: fallbackIntent(text, actions) }
+    const did = parsed.action !== 'none' && parsed.action !== 'goodbye'
+      ? this.executeVoiceAction(s, n, parsed.action, actions, pay)
+      : false
+    const answer =
+      parsed.reply ||
+      (did
+        ? parsed.action === 'accept_order'
+          ? 'Abgemacht! Viel Erfolg unterwegs.'
+          : parsed.action === 'turn_in_order'
+            ? lore[n.id].thanks || 'Vielen Dank!'
+            : 'In Ordnung.'
+        : unavailable)
+    const next = [...turns, { text, answer }].slice(-6)
+    game.db.dialogues ??= {}
+    game.db.dialogues[p.id] ??= {}
+    game.db.dialogues[p.id][n.id] = next
+    post({ turns: next })
+    if (parsed.action === 'goodbye') this.closeVoiceTalk(s, false)
   }
   // A greeting is local to the visitor. No model request, quest or chat turn is created.
   greet(s) {
@@ -184,10 +517,12 @@ export class Dialogue {
   async handle(s, m) {
     const { game } = this,
       { p, send } = s
+    if (m.action === 'close') return this.closeVoiceTalk(s, false)
     const n = residents.find((n) => n.id === m.npc)
     if (!n) return
     const speaker = n.court ? n : n.market || game.quests.people.find((o) => o.id === n.id)
-    const near = () => dist(p, speaker) <= (n.court ? 2.9 : n.market ? 5.55 : 2.6)
+    const near = () =>
+      dist(p, speaker) <= (s.talkNpc === n.id ? 9.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6)
     const memory = game.db.dialogues?.[p.id]
     const turns = memory?.[n.id] || []
     const post = (data) => send({ dialogue: n.id, ...data })

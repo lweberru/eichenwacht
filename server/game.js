@@ -641,6 +641,10 @@ export class Game {
         s.chatAt = now + 650
         return
       }
+      if (!this.arena && this.dialogue.hear(s, msg, pay)) {
+        s.chatAt = now + 650
+        return
+      }
       if (msg && !visibleAction(s, now)) perform(this, p, 'speak')
       if (msg) {
         this.broadcast({ chat: msg, name: p.name, id: p.id })
@@ -1803,7 +1807,11 @@ export class Game {
     this.instances.tick()
     if (!this.arena) this.farms.tick(dt)
     if (!this.arena && this.tickCount % 5 === 0)
-      for (const s of this.online.values()) if (!s.match && now >= s.greetAt) this.dialogue.greet(s)
+      for (const s of this.online.values()) {
+        if (s.match) continue
+        this.dialogue.checkTalk(s)
+        if (now >= s.greetAt) this.dialogue.greet(s)
+      }
     const players = this.players.filter((p) => !invisible(p, now))
     for (const m of this.mobs) {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue

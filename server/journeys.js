@@ -26,7 +26,8 @@ export function advance(game, s, m, pay) {
   if (!ch) return
   const target = progress ? ch.npc : series.start
   const npc = game.quests.people.find((n) => n.id === target)
-  if (!npc || dist(p, npc) > 2.6) return game.note(p, 'Sprich vor Ort mit ' + npc.name + '.', 'bad')
+  if (!npc || dist(p, npc) > (s.talkNpc === npc.id ? 6.5 : 2.6))
+    return game.note(p, 'Sprich vor Ort mit ' + npc.name + '.', 'bad')
   if (!progress) {
     begin(p, series, 0)
     perform(game, p, 'read', npc)

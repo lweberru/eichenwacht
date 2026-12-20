@@ -118,7 +118,7 @@ function spawnWorker(home) {
       }
     }, WORKER_TIMEOUT_MS)
     try {
-      child.stdin.write(JSON.stringify({ pcm: job.pcm }) + '\n')
+      child.stdin.write(JSON.stringify(job.payload) + '\n')
     } catch {
       clearTimeout(job.timer)
       current = null
@@ -128,15 +128,21 @@ function spawnWorker(home) {
 
   return {
     preload: () => start(),
-    run(pcm) {
+    run(pcm, sid = '', cache = true) {
       if (queue.length >= MAX_QUEUE) return Promise.reject(new Error('Spracherkennung ausgelastet.'))
       return start().then(
         () =>
           new Promise((resolve, reject) => {
-            queue.push({ pcm, resolve, reject, timer: null })
+            queue.push({ payload: { pcm, sid, cache }, resolve, reject, timer: null })
             pump()
           }),
       )
+    },
+    clearSession(sid) {
+      if (!sid || !child?.stdin?.writable) return
+      try {
+        child.stdin.write(JSON.stringify({ clear: sid }) + '\n')
+      } catch {}
     },
     close() {
       failAll('STT closed')
@@ -153,7 +159,7 @@ function spawnWorker(home) {
 export function createSTT({ home, transcribe, preload = true } = {}) {
   const worker = transcribe ? null : home ? spawnWorker(home) : null
   if (worker && preload) worker.preload()
-  const run = transcribe || (worker ? (pcm) => worker.run(pcm) : null)
+  const run = transcribe || (worker ? (pcm, sid, cache) => worker.run(pcm, sid, cache) : null)
   if (!run) return null
 
   const factory = (player, send) => {
@@ -161,6 +167,7 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
     let busy = false
     let lastAt = 0
     const recent = []
+    const sid = String(player?.id || '')
 
     return {
       hear(m) {
@@ -184,7 +191,7 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
         busy = true
         lastAt = now
         recent.push(now)
-        Promise.resolve(run(m.pcm))
+        Promise.resolve(run(m.pcm, sid, m.cache !== false))
           .then((text) => {
             busy = false
             const clean = String(text || '')
@@ -200,6 +207,7 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
       },
       close() {
         closed = true
+        worker?.clearSession(sid)
       },
     }
   }

@@ -152,7 +152,7 @@ export class Quests {
       s.send({ conversation: n.id, finished: true })
       return
     }
-    if (dist(p, n) > 2.6) return fail('Sprich vor Ort mit ' + n.name + '.')
+    if (dist(p, n) > (s.talkNpc === n.id ? 6.5 : 2.6)) return fail('Sprich vor Ort mit ' + n.name + '.')
     if (m.action === 'accept') {
       const q = s.offers?.get(n.id)
       if (!q || q.id !== m.id || p.quests?.some((a) => a.npc === n.id))

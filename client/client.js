@@ -82,6 +82,7 @@ function leave() {
   speech.connect()
   stt.connect()
   stt.setPlaying(false)
+  setTalkNpc(null)
   group.clear()
   jail()
   gestures.setPlaying(false)
@@ -224,13 +225,30 @@ const arrows = keyboardLook((yaw, pitch) => {
   camera.rotate(yaw, pitch)
   hover = null
 })
+let activeTalkNpc = null
+function setTalkNpc(info) {
+  activeTalkNpc = info || null
+  const banner = $('#talk-banner')
+  if (!banner) return
+  banner.hidden = !activeTalkNpc
+  if (activeTalkNpc)
+    banner.querySelector('span').textContent =
+      '💬 Im Gespräch mit ' + activeTalkNpc.name + ' · „Tschüss“ zum Beenden'
+}
+$('#talk-end')?.addEventListener('click', () => {
+  if (!activeTalkNpc) return
+  transmit({ op: 'dialogue', action: 'close' })
+  setTalkNpc(null)
+})
 const stt = speechInput(window, {
   getWeapon: () => state?.me?.weapon,
+  isTalking: () => !!activeTalkNpc,
   onTranscript({ text, command }) {
     if (!ready || !state || state.me.death || state.me.jail) return
     const msg = text.trim().slice(0, 160)
     if (msg) transmit({ op: 'chat', text: msg })
     if (!command) return
+    if (activeTalkNpc && command.type !== 'stop') return
     if (command.type === 'cast') {
       if (state.me.weapon !== 'magic') transmit({ op: 'weapon', item: 'magic', group: 'magic' })
       cast(command.spell)
@@ -324,6 +342,8 @@ function connect() {
     if (m.clip !== undefined) return speech.receive(m)
     if (m.dictation) return stt.connect(transmit)
     if (m.sttResult) return stt.receive(m.sttResult)
+    if (m.talkNpc) return setTalkNpc(m.talkNpc)
+    if (m.talkEnd) return setTalkNpc(null)
     if (lobby.handle(m)) {
       if (m.roster) gm.role(m.admin)
       if (Object.hasOwn(m, 'role')) gm.role(m.role)

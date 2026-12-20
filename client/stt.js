@@ -3,7 +3,8 @@ import { matchVoiceCommand } from './voiceCommands.js'
 const STORAGE_KEY = 'eichenwacht.stt.2'
 const TARGET_RATE = 16000
 const PRE_ROLL_MS = 300
-const SILENCE_MS = 450
+const SHORT_SILENCE_MS = 320
+const LONG_SILENCE_MS = 480
 const MIN_SPEECH_MS = 200
 const MAX_CLIP_MS = 9500
 const ECHO_COOLDOWN_MS = 380
@@ -50,7 +51,7 @@ export function pcmToBase64(pcm) {
   return btoa(bin)
 }
 
-export function speechInput(host, { onTranscript, getWeapon }) {
+export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
   const hasMedia = !!host.navigator?.mediaDevices?.getUserMedia
   const AudioCtx = host.AudioContext || host.webkitAudioContext
   const browserSupported = hasMedia && !!AudioCtx
@@ -174,7 +175,7 @@ export function speechInput(host, { onTranscript, getWeapon }) {
     const id = ++requestSeq
     pendingId = id
     setStatus('🎙 Erkenne …')
-    sendPacket({ op: 'stt', id, pcm: pcmToBase64(pcm) })
+    sendPacket({ op: 'stt', id, pcm: pcmToBase64(pcm), cache: !isTalking?.() })
     // Failsafe in case a packet is dropped on reconnect
     setTimeout(() => {
       if (pendingId === id) {
@@ -221,7 +222,8 @@ export function speechInput(host, { onTranscript, getWeapon }) {
     clipSamples += copy.length
     if (level >= options.threshold * 0.78) lastVoiceAt = now
     const clipMs = (clipSamples / sampleRate) * 1000
-    if (now - lastVoiceAt >= SILENCE_MS || clipMs >= MAX_CLIP_MS) flushClip(sampleRate)
+    const silenceLimit = now - speechStartAt < 1400 ? SHORT_SILENCE_MS : LONG_SILENCE_MS
+    if (now - lastVoiceAt >= silenceLimit || clipMs >= MAX_CLIP_MS) flushClip(sampleRate)
   }
 
   function stopMic() {

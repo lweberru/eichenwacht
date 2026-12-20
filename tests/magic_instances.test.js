@@ -231,3 +231,72 @@ test('Server STT rejects oversized or invalid PCM and ignores jailed/dead player
   assert.equal(calls, 1)
   assert.equal(replies.at(-1).sttResult.text, 'Hallo Welt')
 })
+
+test('Addressing nearby NPCs by voice opens a private conversation, accepts/turns in quests via AI intent and closes on farewell or walking away', async () => {
+  const { matchVoiceCommand } = await import('../client/voiceCommands.js')
+  assert.equal(matchVoiceCommand('Abstieg')?.op, 'ride')
+  assert.equal(matchVoiceCommand('Absteigen')?.op, 'ride')
+  assert.equal(matchVoiceCommand('Aufsteigen')?.op, 'ride')
+
+  const llmReplies = [
+    JSON.stringify({ reply: 'Super, ich zähle auf dich!', action: 'accept_order' }),
+    JSON.stringify({ reply: 'Hervorragend, hier ist dein Lohn!', action: 'turn_in_order' }),
+  ]
+  const g = new Game(undefined, undefined, undefined, async () => llmReplies.shift() || '{"reply":"Alles klar.","action":"none"}')
+  g.events.data.enabled = false
+  const p = g.create('v1', 'Vala')
+  const sent = []
+  const s = g.login('v1', (m) => sent.push(m))
+  const otherSent = []
+  g.create('v2', 'Bystander')
+  g.login('v2', (m) => otherSent.push(m))
+
+  const tilda = g.quests.people.find((n) => n.id === 'tilda')
+  Object.assign(p, { x: tilda.x + 4.2, z: tilda.z })
+
+  // Saying "Hallo Tilda" within 6 m opens voice talk, prepares offer and does NOT broadcast to world chat
+  g.handle(s, { op: 'chat', text: 'Hallo Tilda' })
+  assert.equal(s.talkNpc, 'tilda')
+  assert.ok(sent.some((m) => m.talkNpc?.id === 'tilda'))
+  assert.ok(sent.some((m) => m.greet === 'tilda'))
+  assert.ok(s.offers?.get('tilda'))
+  assert.ok(!otherSent.some((m) => m.chat === 'Hallo Tilda'))
+
+  // Agreeing ("Übernehm ich") lets AI + server accept the quest
+  g.now += 2000
+  g.handle(s, { op: 'chat', text: 'Übernehm ich, mache ich gern!' })
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(p.quests?.length, 1)
+  assert.equal(p.quests[0].npc, 'tilda')
+  assert.ok(!otherSent.some((m) => m.chat?.includes('Übernehm')))
+
+  // Completing requirements and saying "Ich hab alles dabei" turns in the quest
+  const q = p.quests[0]
+  q.done = q.count
+  q.visited = true
+  if (q.hunt) q.hunt.kills = q.hunt.count
+  p.bag[q.item] = (p.bag[q.item] || 0) + q.count
+  const doneBefore = p.ordersDone || 0
+  g.now += 2500
+  g.handle(s, { op: 'chat', text: 'Ich hab alles dabei, hier bitte!' })
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(p.ordersDone, doneBefore + 1)
+  assert.equal(p.quests.length, 0)
+
+  // Saying "Tschüss" ends the conversation cleanly; subsequent chat goes to world chat again
+  g.now += 2500
+  g.handle(s, { op: 'chat', text: 'Tschüss Tilda, machs gut!' })
+  assert.equal(s.talkNpc, null)
+  assert.ok(sent.some((m) => m.talkEnd === true))
+  g.now += 1000
+  g.handle(s, { op: 'chat', text: 'Hallo Weltchat!' })
+  assert.ok(otherSent.some((m) => m.chat === 'Hallo Weltchat!'))
+
+  // Walking away > 9.5 m also closes an active NPC conversation automatically
+  g.now += 1000
+  g.handle(s, { op: 'chat', text: 'Hallo Tilda' })
+  assert.equal(s.talkNpc, 'tilda')
+  p.x = tilda.x + 15
+  g.dialogue.checkTalk(s)
+  assert.equal(s.talkNpc, null)
+})

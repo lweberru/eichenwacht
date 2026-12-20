@@ -108,7 +108,19 @@ add(['heiltrank', 'trank trinken'], { type: 'act', key: 8, label: 'Heiltrank' })
 add(['verband', 'verbinden'], { type: 'op', op: 'bandage', label: 'Verband' })
 add(['brot essen'], { type: 'op', op: 'eat', item: 'bread', label: 'Brot essen' })
 add(['fackel', 'fackel an', 'fackel aus', 'licht an'], { type: 'op', op: 'torch', label: 'Fackel' })
-add(['aufsteigen', 'absteigen', 'pferd rufen', 'reittier'], { type: 'op', op: 'ride', label: 'Reiten / Aussteigen' })
+add(
+  [
+    'aufsteigen',
+    'aufstieg',
+    'absteigen',
+    'abstieg',
+    'vom pferd',
+    'runter vom pferd',
+    'pferd rufen',
+    'reittier',
+  ],
+  { type: 'op', op: 'ride', label: 'Reiten / Absteigen' },
+)
 add(['boot verlassen', 'aus dem boot'], { type: 'boatLeave', label: 'Boot verlassen' })
 add(['lagerfeuer', 'feuer machen'], { type: 'op', op: 'camp', label: 'Lagerfeuer' })
 add(['stopp', 'anhalten'], { type: 'stop', label: 'Stopp' })
