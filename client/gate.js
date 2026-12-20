@@ -31,7 +31,8 @@ export function gate(transmit, leave, audio) {
     busy = false,
     connected = false,
     registration = true,
-    online = 0
+    online = 0,
+    shownRecovery = ''
   function layout(inner, wide = false) {
     drafts.reset()
     root.dataset.stage = mode
@@ -51,14 +52,27 @@ export function gate(transmit, leave, audio) {
   }
   function auth(type = 'login', msg = '') {
     account = null
+    shownRecovery = ''
     mode = type
     const create = type === 'register'
+    const reset = type === 'resetPassword'
+    if (reset) {
+      layout(`<div class="topline"><h2>Passwort zurücksetzen</h2>${button('Zur Anmeldung', 'login')}</div>
+ <form>${input('user', 'Kontoname', 'autocomplete="username" minlength="3" maxlength="24" placeholder="Dein Kontoname"')}
+ ${input('code', 'Wiederherstellungscode', 'autocomplete="off" minlength="16" maxlength="40" placeholder="EW-XXXX-XXXX-XXXX-XXXX"')}
+ ${input('password', 'Neues Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Mindestens 12 Zeichen"')}
+ ${input('repeat', 'Passwort bestätigen', 'type="password" autocomplete="new-password" placeholder="Passwort wiederholen"')}
+ <button class="primary" type="submit">Passwort neu setzen <span>→</span></button></form>
+ <p>Nach dem Zurücksetzen erhältst du automatisch einen neuen Wiederherstellungscode.</p>`)
+      if (msg) error(msg)
+      return
+    }
     layout(`<div class="tabs">${button('Anmelden', 'login')}${button('Registrieren', 'register')}</div>
  <form>${input('user', 'Kontoname', 'autocomplete="username" minlength="3" maxlength="24" placeholder="Dein Kontoname"')}
  ${input('password', 'Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password" placeholder="Mindestens 12 Zeichen"')}
  ${create ? input('repeat', 'Passwort bestätigen', 'type="password" autocomplete="new-password" placeholder="Passwort wiederholen"') : ''}
  <button class="primary" type="submit">${create ? 'Konto erstellen' : 'Anmelden'} <span>→</span></button></form>
- ${create ? '<p>3–24 Zeichen für den Kontonamen. Erlaubt sind A–Z, Ziffern, Punkt, Bindestrich und Unterstrich.</p>' : ''}
+ ${create ? '<p>3–24 Zeichen für den Kontonamen. Nach der Registrierung erhältst du einmalig einen Wiederherstellungscode.</p>' : '<p class="auth-help">' + button('Passwort vergessen? Mit Wiederherstellungscode zurücksetzen', 'resetPassword') + '</p>'}
  ${!window.isSecureContext ? '<p class="warning">HTTP-Verbindung · Verwende ein eigenes Spielpasswort.</p>' : ''}`)
     q('[data-do=' + mode + ']').className = 'selected'
     q('[data-do=register]').disabled = !registration
@@ -73,7 +87,21 @@ export function gate(transmit, leave, audio) {
       esc(a.account) +
       '</b>' +
       button('Abmelden', 'logout') +
-      '</div><h2>Deine Figuren <small>' +
+      '</div>'
+    if (shownRecovery)
+      html +=
+        '<div class="recovery-box" role="region" aria-label="Wiederherstellungscode">' +
+        '<strong>Dein Wiederherstellungscode (einmalig angezeigt)</strong>' +
+        '<p>Notiere oder speichere diesen Code sicher – nur damit kannst du ein vergessenes Passwort zurücksetzen.</p>' +
+        '<code id="recovery-value">' +
+        esc(shownRecovery) +
+        '</code>' +
+        '<div class="recovery-actions">' +
+        button('Code kopieren', 'copyRecovery') +
+        button('Sicher notiert', 'dismissRecovery') +
+        '</div></div>'
+    html +=
+      '<h2>Deine Figuren <small>' +
       a.chars.length +
       ' / ' +
       a.limit +
@@ -96,6 +124,16 @@ export function gate(transmit, leave, audio) {
       html += '<button type="button" class="primary" data-do="new">+ Neue Figur</button>'
     }
     if (a.admin) html += button('Welt verwalten', 'admin')
+    html +=
+      '<details class="recovery-panel"><summary>Kontoschutz · ' +
+      (a.hasRecovery ? 'Wiederherstellungscode aktiv' : 'Wiederherstellungscode einrichten') +
+      '</summary><p>' +
+      (a.hasRecovery
+        ? 'Du kannst jederzeit einen neuen Wiederherstellungscode erzeugen. Der vorherige Code wird dadurch ungültig.'
+        : 'Richte einen einmaligen Wiederherstellungscode ein, um dein Konto bei vergessenem Passwort wiederherstellen zu können.') +
+      '</p><form id="new-recovery">' +
+      input('currentPassword', 'Aktuelles Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
+      '<button type="submit">Neuen Code erzeugen</button></form></details>'
     if (a.bootstrap)
       html +=
         '<details><summary>Serververwaltung einrichten</summary><p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
@@ -151,7 +189,18 @@ export function gate(transmit, leave, audio) {
  ${agentPanel(m, esc, button)}
  <form id="announce"><input name="text" required maxlength="170" aria-label="Weltmeldung" placeholder="Nachricht an alle Spieler"><button type="submit">Senden</button></form>
  <div class="topline"><b>Konten · ${m.users.length}</b>${button('Aktualisieren', 'admin')}</div>
- ${m.users.map((u) => `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`).join('')}`,
+ ${m.users
+   .map((u) => {
+     const muted = u.mutedUntil === -1 || u.mutedUntil > Date.now()
+     const muteTag =
+       u.mutedUntil === -1
+         ? ' · Stumm'
+         : muted
+           ? ' · Stumm (' + Math.max(1, Math.ceil((u.mutedUntil - Date.now()) / 60000)) + ' Min.)'
+           : ''
+     return `<div class="character"><div><strong>${esc(u.name)}</strong> ${u.id === m.founder ? '· Erster Admin' : u.admin ? '· Admin' : u.blocked ? '· Gesperrt' : ''}${muteTag}<small>${u.names.map(esc).join(', ') || 'Noch keine Figur'}</small><small class="sys">${u.online.length ? 'Online · ' + u.online.map(esc).join(', ') : ''}</small></div>${u.admin ? '' : (u.online.length ? button('Trennen', 'kick', u.id) : '') + button(muted ? 'Ton frei' : 'Stumm (1 Std.)', muted ? 'unmute' : 'mute', u.id) + button(u.blocked ? 'Freigeben' : 'Sperren', u.blocked ? 'unblock' : 'block', u.id)}${m.canPromote && !u.blocked && m.founder !== u.id ? button(u.admin ? 'Rolle entziehen' : 'Zum Admin ernennen', u.admin ? 'demote' : 'promote', u.id) : ''}</div>`
+   })
+   .join('')}`,
       true,
     )
   }
@@ -178,6 +227,7 @@ export function gate(transmit, leave, audio) {
     const values = Object.fromEntries(new FormData(e.target))
     if (e.target.classList.contains('traveller')) return transmit(agentInput(e.target, values))
     if (e.target.id === 'activate') return secret({ op: 'activate', code: values.code.trim() })
+    if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
     if (e.target.id === 'rules')
       return transmit({
         op: 'admin',
@@ -190,8 +240,15 @@ export function gate(transmit, leave, audio) {
     if (e.target.id === 'announce')
       return transmit({ op: 'admin', action: 'announce', text: values.text })
     if (mode === 'create') return transmit({ op: 'create', name: values.character, ...readLook(root) })
-    if (mode === 'register' && values.password !== values.repeat)
+    if ((mode === 'register' || mode === 'resetPassword') && values.password !== values.repeat)
       return error('Die Passwörter stimmen nicht überein.')
+    if (mode === 'resetPassword')
+      return secret({
+        op: 'resetPassword',
+        name: values.user.trim(),
+        code: values.code.trim(),
+        password: values.password,
+      })
     const legacy = Object.keys(localStorage)
       .filter((k) => k.startsWith('eichenwacht:token:'))
       .map((k) => localStorage.getItem(k))
@@ -215,7 +272,16 @@ export function gate(transmit, leave, audio) {
       if (!Object.values(audio.levels).some(Boolean)) audio.reset()
       return audio.test()
     }
-    if (op === 'register' || op === 'login') return auth(op)
+    if (op === 'register' || op === 'login' || op === 'resetPassword') return auth(op)
+    if (op === 'copyRecovery') {
+      navigator.clipboard?.writeText(shownRecovery).catch(() => {})
+      b.textContent = 'Kopiert ✓'
+      return
+    }
+    if (op === 'dismissRecovery') {
+      shownRecovery = ''
+      return roster()
+    }
     if (
       ['promote', 'demote'].includes(op) &&
       !confirm(
@@ -232,11 +298,15 @@ export function gate(transmit, leave, audio) {
     if (op === 'select') return transmit({ op, id, proof: updates.proof() })
     if (['logout', 'import'].includes(op)) return transmit({ op, id })
     if (
-      ['kick', 'block'].includes(op) &&
-      !confirm('Dieses Konto wirklich ' + (op === 'kick' ? 'trennen' : 'sperren') + '?')
+      ['kick', 'block', 'mute'].includes(op) &&
+      !confirm(
+        'Dieses Konto wirklich ' +
+          (op === 'kick' ? 'trennen' : op === 'mute' ? 'für 1 Stunde stummschalten' : 'sperren') +
+          '?',
+      )
     )
       return
-    transmit({ op: 'admin', action: op === 'admin' ? 'list' : op, id })
+    transmit({ op: 'admin', action: op === 'admin' ? 'list' : op, id, ...(op === 'mute' ? { minutes: 60 } : {}) })
   }
   return {
     disconnect() {
@@ -283,6 +353,7 @@ export function gate(transmit, leave, audio) {
         leave()
         account = m
         online = m.online
+        if (m.recoveryCode) shownRecovery = m.recoveryCode
         roster()
         if (m.asleep && !matchMedia('(prefers-reduced-motion: reduce)').matches)
           root.animate(

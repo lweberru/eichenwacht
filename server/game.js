@@ -248,6 +248,47 @@ export class Game {
       else delete p.exposed
     }
   }
+  mutedUntil(p) {
+    const accounts = this.db.accounts
+    if (!accounts) return 0
+    for (const a of Object.values(accounts)) {
+      if (!a.mutedUntil) continue
+      if (a.chars?.some((k) => this.db.players[k] === p)) {
+        if (a.mutedUntil === -1) return -1
+        return a.mutedUntil > this.now ? a.mutedUntil : 0
+      }
+    }
+    return 0
+  }
+  checkChat(s, text, { duplicate = true } = {}) {
+    const { p } = s,
+      now = this.now
+    const until = this.mutedUntil(p)
+    if (until === -1) {
+      this.note(p, 'Du bist derzeit dauerhaft für den Chat stummgeschaltet.', 'bad')
+      return false
+    }
+    if (until > now) {
+      const mins = Math.max(1, Math.ceil((until - now) / 60_000))
+      this.note(p, `Du bist derzeit stummgeschaltet (noch ${mins} Min.).`, 'bad')
+      return false
+    }
+    const list = (s.chatTimes = (s.chatTimes || []).filter((t) => now - t < 12_000))
+    if (list.length >= 6) {
+      this.note(p, 'Bitte schreibe etwas langsamer im Chat.', 'bad')
+      return false
+    }
+    if (duplicate && text && s.lastChat === text && now - (s.lastChatAt || 0) < 6000) {
+      this.note(p, 'Bitte wiederhole dieselbe Nachricht nicht so schnell.', 'bad')
+      return false
+    }
+    list.push(now)
+    if (duplicate) {
+      s.lastChat = text
+      s.lastChatAt = now
+    }
+    return true
+  }
   get weather() {
     return this.rules.weather === 'auto'
       ? forecast[Math.floor(this.now / 120000) % forecast.length]
@@ -645,8 +686,12 @@ export class Game {
         s.chatAt = now + 650
         return
       }
-      if (msg && !visibleAction(s, now)) perform(this, p, 'speak')
       if (msg) {
+        if (!this.checkChat(s, msg)) {
+          s.chatAt = now + 650
+          return
+        }
+        if (!visibleAction(s, now)) perform(this, p, 'speak')
         this.broadcast({ chat: msg, name: p.name, id: p.id })
         if (!this.arena) this.agents.overhear(s, msg)
       }

@@ -13,6 +13,15 @@ const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+const normalizeRecovery = (code) =>
+  typeof code === 'string' ? code.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^EW/, '') : ''
+export function generateRecoveryCode() {
+  const bytes = randomBytes(16)
+  let raw = ''
+  for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
+  return 'EW-' + raw.match(/.{4}/g).join('-')
+}
 export function accounts({ game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
@@ -22,7 +31,9 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
   if (!Object.values(db.accounts).some((a) => a.admin) && !fs.existsSync(adminFile))
     fs.writeFileSync(adminFile, randomBytes(20).toString('hex') + '\n', { mode: 0o600, flag: 'wx' })
   const connections = new Set(),
-    attempts = new Map()
+    attempts = new Map(),
+    registrations = new Map()
+  const regLimit = Math.max(1, parseInt(process.env.REGISTER_LIMIT || '6', 10) || 6)
   let jobs = 0
   function rate(ip) {
     const now = Date.now()
@@ -31,8 +42,20 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       attempts.set(ip, { count: 0, until: now + 60000 })
     return ++attempts.get(ip).count <= 24
   }
+  function canRegister(ip) {
+    const now = Date.now()
+    if (registrations.size > 256) for (const [k, v] of registrations) if (v.until < now) registrations.delete(k)
+    if (!registrations.has(ip) || registrations.get(ip).until < now)
+      registrations.set(ip, { count: 0, until: now + 3_600_000 })
+    return registrations.get(ip).count < regLimit
+  }
+  function noteRegistration(ip) {
+    const entry = registrations.get(ip)
+    if (entry) entry.count += 1
+  }
   const list = () => Object.values(db.accounts)
   function status(a) {
+    const now = Date.now()
     return {
       adminState: true,
       agents: game.agents.report(),
@@ -44,13 +67,14 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       canPromote: db.founder === a.id,
       rules: game.rules,
       weather: game.weather,
-      users: list().map((a) => ({
-        id: a.id,
-        name: a.name,
-        admin: a.admin,
-        blocked: a.blocked,
-        names: a.chars.map((k) => db.players[k].name),
-        online: a.chars.filter((k) => game.connected(db.players[k].id)).map((k) => db.players[k].name),
+      users: list().map((u) => ({
+        id: u.id,
+        name: u.name,
+        admin: u.admin,
+        blocked: u.blocked,
+        mutedUntil: u.mutedUntil === -1 ? -1 : u.mutedUntil > now ? u.mutedUntil : 0,
+        names: u.chars.map((k) => db.players[k].name),
+        online: u.chars.filter((k) => game.connected(db.players[k].id)).map((k) => db.players[k].name),
       })),
     }
   }
@@ -80,11 +104,13 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
     function fail(error) {
       send({ accountError: error })
     }
-    function roster(asleep = false) {
+    function roster(asleep = false, recoveryCode) {
       const a = c.acc
       send({
         roster: true,
         asleep: asleep === true || undefined,
+        recoveryCode: recoveryCode || undefined,
+        hasRecovery: !!a.recoveryHash,
         account: a.name,
         admin: !!a.admin,
         bootstrap: !list().some((u) => u.admin),
@@ -172,6 +198,29 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       }
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
       if (c.acc) {
+        if (input.op === 'newRecovery') {
+          if (session) return fail('Wechsle zuerst in die Figurenauswahl.')
+          if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
+            return fail('Gib dein aktuelles Passwort ein.')
+          jobs++
+          let checkKey, recSalt, recHash, newCode
+          try {
+            checkKey = await hash(input.password, c.acc.salt)
+            if (!timingSafeEqual(checkKey, Buffer.from(c.acc.hash, 'hex')))
+              return fail('Aktuelles Passwort ungültig.')
+            newCode = generateRecoveryCode()
+            recSalt = randomBytes(24).toString('hex')
+            recHash = (await hash(normalizeRecovery(newCode), recSalt)).toString('hex')
+          } finally {
+            jobs--
+          }
+          if (sock.readyState !== 1) return
+          c.acc.recoverySalt = recSalt
+          c.acc.recoveryHash = recHash
+          save()
+          roster(false, newCode)
+          return
+        }
         if (
           session ||
           input.op !== 'activate' ||
@@ -199,6 +248,47 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         roster()
         return select(ticket.character, input.proof)
       }
+      if (input.op === 'resetPassword') {
+        const { name, code, password } = input
+        const normCode = normalizeRecovery(code)
+        if (
+          typeof name !== 'string' ||
+          !validLogin.test(name) ||
+          normCode.length < 16 ||
+          typeof password !== 'string' ||
+          password.length < 12 ||
+          password.length > 128
+        )
+          return fail('Kontoname, gültiger Wiederherstellungscode und neues Passwort (12–128 Zeichen) erforderlich.')
+        const target = list().find((u) => u.name.toLowerCase() === name.toLowerCase())
+        const recSalt = target?.recoverySalt || randomBytes(24).toString('hex')
+        jobs++
+        let checkRec, nextSalt, nextHash, nextCode, nextRecSalt, nextRecHash
+        try {
+          checkRec = await hash(normCode, recSalt)
+          if (!target || !target.recoveryHash || !timingSafeEqual(checkRec, Buffer.from(target.recoveryHash, 'hex')))
+            return fail('Konto oder Wiederherstellungscode ungültig.')
+          if (target.blocked) return fail('Dieses Konto wurde gesperrt.')
+          nextSalt = randomBytes(24).toString('hex')
+          nextHash = (await hash(password, nextSalt)).toString('hex')
+          nextCode = generateRecoveryCode()
+          nextRecSalt = randomBytes(24).toString('hex')
+          nextRecHash = (await hash(normalizeRecovery(nextCode), nextRecSalt)).toString('hex')
+        } finally {
+          jobs--
+        }
+        if (sock.readyState !== 1) return
+        target.salt = nextSalt
+        target.hash = nextHash
+        target.recoverySalt = nextRecSalt
+        target.recoveryHash = nextRecHash
+        handoff.revoke(target.id)
+        save()
+        c.acc = target
+        roster(false, nextCode)
+        refresh()
+        return
+      }
       const { name, password, op } = input
       if (
         typeof name !== 'string' ||
@@ -211,10 +301,21 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       const find = () => list().find((u) => u.name.toLowerCase() === name.toLowerCase())
       let a = find()
       const salt = a?.salt || randomBytes(24).toString('hex')
+      let issuedRecovery
+      if (op === 'register') {
+        if (!game.rules.registration) return fail('Die Registrierung ist geschlossen.')
+        if (!canRegister(ip)) return fail('Zu viele Registrierungen von dieser Verbindung. Bitte versuche es später erneut.')
+        if (a) return fail('Kontoname bereits vergeben.')
+      }
       jobs++
-      let key
+      let key, recSalt, recHash
       try {
         key = await hash(password, salt)
+        if (op === 'register') {
+          issuedRecovery = generateRecoveryCode()
+          recSalt = randomBytes(24).toString('hex')
+          recHash = (await hash(normalizeRecovery(issuedRecovery), recSalt)).toString('hex')
+        }
       } finally {
         jobs--
       }
@@ -227,11 +328,14 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           name,
           salt,
           hash: key.toString('hex'),
+          recoverySalt: recSalt,
+          recoveryHash: recHash,
           chars: [],
           admin: false,
           blocked: false,
         }
         db.accounts[a.id] = a
+        noteRegistration(ip)
         save()
       } else if (op !== 'login' || !a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')
@@ -245,7 +349,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
             ),
           ),
         ]
-      roster()
+      roster(false, issuedRecovery)
       refresh()
     }
     async function draft(m) {
@@ -339,6 +443,26 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           log: 'Weltregeln aktualisiert · PvP ' + (m.pvp ? 'an' : 'aus') + ' · Ertrag ×' + m.harvest,
           tone: 'gold',
         })
+      } else if (m.action === 'mute' || m.action === 'unmute') {
+        if (!target || target.admin) return fail('Konto nicht verfügbar.')
+        if (m.action === 'unmute') {
+          delete target.mutedUntil
+          for (const k of target.chars) {
+            const p = db.players[k]
+            if (p) game.note(p, 'Deine Chat-Stummschaltung wurde aufgehoben.', 'gold')
+          }
+        } else {
+          const mins = m.minutes === 0 ? 0 : Math.max(1, Math.min(43200, parseInt(m.minutes, 10) || 60))
+          target.mutedUntil = mins === 0 ? -1 : Date.now() + mins * 60_000
+          const note =
+            mins === 0
+              ? 'Dein Konto wurde dauerhaft für den Chat stummgeschaltet.'
+              : `Dein Konto wurde für ${mins} Minuten für den Chat stummgeschaltet.`
+          for (const k of target.chars) {
+            const p = db.players[k]
+            if (p) game.note(p, note, 'bad')
+          }
+        }
       } else if (['kick', 'block', 'unblock'].includes(m.action)) {
         if (!target || target.admin) return fail('Konto nicht verfügbar.')
         if (m.action !== 'unblock') handoff.revoke(target.id)

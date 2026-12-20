@@ -36,10 +36,26 @@ stt=$("${remote[@]}" "sudo -n bash $target/server/stt/install.sh")
 [[ $stt =~ ^/opt/eichenwacht/stt-[a-f0-9]{16}$ ]]
 "${remote[@]}" sudo -n bash -s -- "$WORLD_DISK" <world-disk.sh
 "${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht.service' <game.service
+"${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht-backup.service' <eichenwacht-backup.service
+"${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht-backup.timer' <eichenwacht-backup.timer
 {
   printf 'TTS_HOME=%s\n' "$voice"
   printf 'STT_HOME=%s\n' "$stt"
   printf 'OPENAI_API_KEY=%s\nOPENAI_MODEL=%s\n' "$OPENAI_API_KEY" "$OPENAI_MODEL"
   echo 'OPENAI_BASE_URL=https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1'
 } | "${remote[@]}" 'sudo -n install -m 600 /dev/stdin /etc/eichenwacht/game.env.new && sudo -n mv /etc/eichenwacht/game.env.new /etc/eichenwacht/game.env'
-"${remote[@]}" "sudo -n ln -sfn $target /opt/eichenwacht/current && sudo -n systemctl daemon-reload"
+if [[ -n ${BACKUP_BUCKET:-} && -n ${BACKUP_ACCESS_KEY:-} && -n ${BACKUP_SECRET_KEY:-} ]]; then
+  {
+    printf 'BACKUP_BUCKET=%s\n' "$BACKUP_BUCKET"
+    printf 'BACKUP_ACCESS_KEY=%s\n' "$BACKUP_ACCESS_KEY"
+    printf 'BACKUP_SECRET_KEY=%s\n' "$BACKUP_SECRET_KEY"
+    echo 'BACKUP_ENDPOINT=https://object.storage.eu01.onstackit.cloud'
+  } | "${remote[@]}" 'sudo -n bash -ec '\''
+    if [[ ! -s /etc/eichenwacht/backup.key ]]; then
+      /opt/eichenwacht/node -e "console.log(require(\"node:crypto\").randomBytes(32).toString(\"hex\"))" | install -m 600 /dev/stdin /etc/eichenwacht/backup.key
+    fi
+    { cat; printf "BACKUP_ENCRYPTION_KEY=%s\n" "$(cat /etc/eichenwacht/backup.key)"; } | install -m 600 /dev/stdin /etc/eichenwacht/backup.env.new
+    mv /etc/eichenwacht/backup.env.new /etc/eichenwacht/backup.env
+  '\'''
+fi
+"${remote[@]}" "sudo -n ln -sfn $target /opt/eichenwacht/current && sudo -n systemctl daemon-reload && sudo -n systemctl enable --now eichenwacht-backup.timer"

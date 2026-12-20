@@ -28,15 +28,20 @@ resource "terraform_data" "release" {
   triggers_replace = [
     stackit_server.game.id, stackit_public_ip.game.ip, stackit_modelserving_token.quests.token_id,
     var.model, local.release, filesha256("deploy.sh"), filesha256("remote.sh"), filesha256("game.service"),
+    filesha256("eichenwacht-backup.service"), filesha256("eichenwacht-backup.timer"),
+    stackit_objectstorage_bucket.backups.name, stackit_objectstorage_credential.backups.credential_id,
     stackit_volume.world.volume_id, filesha256("world-disk.sh")
   ]
   provisioner "local-exec" {
     command = "bash deploy.sh"
     environment = merge(local.host, {
-      OPENAI_API_KEY = stackit_modelserving_token.quests.token
-      OPENAI_MODEL   = var.model
-      RELEASE_ID     = local.release
-      WORLD_DISK     = stackit_volume.world.volume_id
+      OPENAI_API_KEY    = stackit_modelserving_token.quests.token
+      OPENAI_MODEL      = var.model
+      RELEASE_ID        = local.release
+      WORLD_DISK        = stackit_volume.world.volume_id
+      BACKUP_BUCKET     = stackit_objectstorage_bucket.backups.name
+      BACKUP_ACCESS_KEY = stackit_objectstorage_credential.backups.access_key
+      BACKUP_SECRET_KEY = stackit_objectstorage_credential.backups.secret_access_key
     })
   }
 }

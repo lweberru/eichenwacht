@@ -463,6 +463,60 @@ main input[type='range'] {
   color: inherit;
   text-underline-offset: 3px;
 }
+#load .auth-help {
+  margin: 12px 0 0;
+  text-align: center;
+}
+#load .auth-help button {
+  background: none;
+  border: none;
+  color: #e7c680;
+  font-weight: normal;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 0;
+}
+#load .recovery-box {
+  margin: 12px 0 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #d7ad60;
+  background: rgba(215, 173, 96, 0.12);
+}
+#load .recovery-box strong {
+  display: block;
+  color: #ffe9b7;
+  margin-bottom: 6px;
+}
+#load .recovery-box p {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+#load .recovery-box code {
+  display: block;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0d161b;
+  border: 1px solid #b59156;
+  color: #ffe6a8;
+  user-select: all;
+  margin-bottom: 10px;
+}
+#load .recovery-actions {
+  display: flex;
+  gap: 8px;
+}
+#load .recovery-actions button {
+  flex: 1;
+}
+#load .recovery-panel {
+  margin-top: 12px;
+}
 #panel.map {
   width: min(95vw, calc(77vh + 288px));
   right: 50%;

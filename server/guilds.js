@@ -141,6 +141,10 @@ export class Guilds {
     if (!g || m.guild !== g.id || this.game.now < s.chatAt) return
     const text = clean(m.text).slice(0, 160)
     if (!text) return
+    if (!this.game.checkChat(s, text, { duplicate: false })) {
+      s.chatAt = this.game.now + 650
+      return
+    }
     s.chatAt = this.game.now + 650
     // Distinct packet, never a world chat, speech bubble or voice request.
     for (const other of this.game.online.values())
