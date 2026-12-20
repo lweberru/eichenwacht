@@ -123,6 +123,10 @@ add(
 )
 add(['boot verlassen', 'aus dem boot'], { type: 'boatLeave', label: 'Boot verlassen' })
 add(['lagerfeuer', 'feuer machen'], { type: 'op', op: 'camp', label: 'Lagerfeuer' })
+add(
+  ['schlafen', 'schlafen legen', 'rasten', 'ausloggen', 'abmelden', 'figur wechseln'],
+  { type: 'sleep', label: 'Schlafen & Abmelden' },
+)
 add(['stopp', 'anhalten'], { type: 'stop', label: 'Stopp' })
 
 // Longest phrases first so multi-word commands always win over shorter fragments.

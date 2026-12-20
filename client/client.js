@@ -13,6 +13,7 @@ import { chapters } from './crown.js'
 import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
 import { friendly, teammate, cooperation, actionsForPlayer } from './cooperation.js'
+import { restProblem, atFire } from './survival.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
 import { gameGestures } from './gestures.js'
@@ -264,6 +265,16 @@ const stt = speechInput(window, {
       goal = null
       focus = null
       steer(0, 0, false)
+    } else if (command.type === 'sleep') {
+      if (town(state.me)) {
+        transmit({ op: 'sleep' })
+      } else {
+        const issue = restProblem(state.me, state.now)
+        if (issue) notice(issue, 'bad')
+        else if (!atFire(state.me, state.now))
+          notice('Entzünde zuerst ein Lagerfeuer (sag „Lagerfeuer“) und bleibe innerhalb von 3 m.', 'bad')
+        else transmit({ op: 'sleep' })
+      }
     } else if (command.type === 'op') {
       transmit({ op: command.op, item: command.item })
     }
@@ -271,6 +282,7 @@ const stt = speechInput(window, {
 })
 speech.setBusyHandler((busy) => stt.setEchoBlock(busy))
 stt.bindButton($('#mic'), $('#stt-preview'))
+stt.bindIntro($('#stt-intro'))
 const ui = setup(
   send,
   act,

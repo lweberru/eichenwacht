@@ -1,6 +1,7 @@
 import { matchVoiceCommand } from './voiceCommands.js'
 
 const STORAGE_KEY = 'eichenwacht.stt.2'
+const INTRO_KEY = 'eichenwacht.stt.intro.1'
 const TARGET_RATE = 16000
 const PRE_ROLL_MS = 300
 const SHORT_SILENCE_MS = 320
@@ -97,6 +98,26 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
   let micButton = null
   let previewEl = null
   let settingsRoot = null
+  let introDialog = null
+  let introSeen = false
+  try {
+    introSeen = host.localStorage?.getItem(INTRO_KEY) === '1'
+  } catch {}
+
+  function markIntroSeen() {
+    introSeen = true
+    try {
+      host.localStorage?.setItem(INTRO_KEY, '1')
+    } catch {}
+  }
+
+  function maybeShowIntro() {
+    if (!introDialog || introSeen || options.enabled || !available() || !playing) return
+    if (introDialog.open) return
+    try {
+      introDialog.showModal?.()
+    } catch {}
+  }
 
   const available = () => browserSupported && serverReady
 
@@ -322,6 +343,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     }
     options.enabled = !!value
     if (options.enabled) {
+      markIntroSeen()
       blockedUntil = 0
       startMic()
     } else {
@@ -367,6 +389,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     }
     syncUi()
     if (settingsRoot) controls(settingsRoot)
+    maybeShowIntro()
   }
 
   function receive(msg) {
@@ -391,10 +414,36 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     if (!playing) {
       pendingId = 0
       stopMic()
+      if (introDialog?.open) {
+        try {
+          introDialog.close?.()
+        } catch {}
+      }
     } else if (options.enabled && available()) {
       startMic()
     }
     syncUi()
+    maybeShowIntro()
+  }
+
+  function bindIntro(dialog) {
+    introDialog = dialog
+    if (!introDialog) return
+    const accept = introDialog.querySelector?.('[data-stt-accept]')
+    const later = introDialog.querySelector?.('[data-stt-later]')
+    if (accept)
+      accept.onclick = () => {
+        markIntroSeen()
+        introDialog.close?.()
+        setEnabled(true)
+      }
+    if (later)
+      later.onclick = () => {
+        markIntroSeen()
+        introDialog.close?.()
+      }
+    introDialog.oncancel = () => markIntroSeen()
+    maybeShowIntro()
   }
 
   function bindButton(button, preview) {
@@ -463,6 +512,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     setEchoBlock,
     setPlaying,
     bindButton,
+    bindIntro,
     controls,
     // Exposed for deterministic unit testing of the VAD state machine
     _onAudioFrame: onAudioFrame,

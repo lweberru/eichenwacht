@@ -831,6 +831,84 @@ kbd,
   background: #ffe999;
   box-shadow: 0 0 4px #000;
 }
+#stt-intro {
+  padding: 0;
+  border: 1px solid #d6aa66;
+  border-radius: 14px;
+  width: min(490px, 92vw);
+  background: radial-gradient(ellipse at top, #283649, #151a24 72%);
+  color: #f0e4cc;
+  box-shadow: 0 24px 70px #000c;
+}
+#stt-intro::backdrop {
+  background: #090c14c8;
+  backdrop-filter: blur(3px);
+}
+.stt-intro-card {
+  padding: 22px 24px 18px;
+}
+.stt-intro-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #173c36;
+  border: 1px solid #5bd8a8;
+  color: #a8ffe0;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.stt-intro-card h2 {
+  margin: 0 0 8px;
+  font: 22px Title, serif;
+  color: #ffe2a4;
+}
+.stt-intro-card p {
+  margin: 0 0 12px;
+  line-height: 1.45;
+  color: #e6dac4;
+}
+.stt-intro-card ul {
+  margin: 0 0 16px;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.stt-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.stt-intro-actions [data-stt-accept] {
+  flex: 1 1 210px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #84ffdb;
+  background: linear-gradient(135deg, #1b5c4d, #133c3d);
+  color: #eafff7;
+  font: 600 14px Inter, sans-serif;
+  cursor: pointer;
+}
+.stt-intro-actions [data-stt-later] {
+  flex: 0 1 auto;
+  min-height: 42px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid #7f6c52;
+  background: #1b202b;
+  color: #d6cab4;
+  font: 14px Inter, sans-serif;
+  cursor: pointer;
+}
+.stt-intro-card small {
+  display: block;
+  color: #b7a98f;
+  font-size: 12px;
+}
 .tag.foe {
   color: #ffb39e;
 }

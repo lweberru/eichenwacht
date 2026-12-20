@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.42.0 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.42.1 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -283,6 +283,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.42.1** hat 456 automatisierte Tests bestanden (inkl. Handbuchprüfung). Ergänzt einen einmaligen Vorstellungsdialog beim ersten Spielstart, über den neue Spieler die Freihand-Spracheingabe kennenlernen und direkt aktivieren können, sowie die Sprachbefehle *„Schlafen“*, *„Rasten“*, *„Ausloggen“* und *„Abmelden“* (mit regulärer Stadt-/Lagerfeuer-Prüfung).
 
 - **0.42.0** hat 455 automatisierte Tests bestanden (inkl. Handbuchprüfung). Normale NPCs (alle 19 Bewohner) reagieren nun auf direkte Ansprache (*„Hallo Tilda“* bis 6 m), halten ein privates Sprachgespräch außerhalb des Weltchats mit sichtbarem Banner, erkennen Zustimmung (*„übernehm ich“*, *„mach ich“*), Abgabe, Abbruch, Markt, Auftragsreihen und Abschied (*„Tschüss“*, *„Auf Wiedersehen“*) per KI (mit serverseitiger Regelprüfung und Regel-Fallback) und schließen automatisch beim Weglaufen oder im Kampf. `Absteigen`/`Abstieg` werden zuverlässig erkannt, und `server/stt/worker.py` ergänzt Stille-Trimming, verkürzte Kurz-Dekodierung sowie einen privaten Session-Kurzbefehl-Cache (Log-Mel + Band-DTW im RAM) für wiederholte Zauber.
 

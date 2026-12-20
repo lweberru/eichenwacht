@@ -309,6 +309,10 @@ test('Voice command matcher recognizes spells, active skills, maneuvers and acti
   assert.equal(matchVoiceCommand('Adlerauge', 'archery')?.type, 'maneuver')
   assert.equal(matchVoiceCommand('Sprung')?.op, 'leap')
   assert.equal(matchVoiceCommand('Heiltrank')?.key, 8)
+  assert.equal(matchVoiceCommand('Ausloggen')?.type, 'sleep')
+  assert.equal(matchVoiceCommand('Abmelden')?.type, 'sleep')
+  assert.equal(matchVoiceCommand('Schlafen')?.type, 'sleep')
+  assert.equal(matchVoiceCommand('Rasten')?.type, 'sleep')
   // Ordinary conversation without command keywords triggers nothing.
   assert.equal(matchVoiceCommand('Hallo Merle, wie geht es dir heute in Lichtfurt?'), null)
   assert.equal(matchVoiceCommand('Eine gute Erheilung wünsche ich dir'), null)
@@ -398,4 +402,71 @@ test('Hands-free VAD STT detects speech above threshold, downsamples to 16kHz PC
   const down = downsampleTo16k([new Float32Array(4800).fill(0.5)], 48000)
   assert.equal(down.length, 1600)
   assert.equal(Buffer.from(pcmToBase64(down), 'base64').length, 3200)
+})
+
+test('STT intro dialog appears once for new users, can activate STT directly and respects dismissal', async () => {
+  const store = new Map()
+  const makeDialog = () => {
+    const accept = { onclick: null }
+    const later = { onclick: null }
+    return {
+      open: false,
+      shown: 0,
+      accept,
+      later,
+      querySelector: (s) => (s === '[data-stt-accept]' ? accept : s === '[data-stt-later]' ? later : null),
+      showModal() {
+        this.open = true
+        this.shown++
+      },
+      close() {
+        this.open = false
+      },
+    }
+  }
+  const tracks = [{ stop() {} }]
+  class FakeAudioCtx {
+    sampleRate = 48000
+    state = 'running'
+    destination = {}
+    createMediaStreamSource() { return { connect() {}, disconnect() {} } }
+    createScriptProcessor() { return { connect() {}, disconnect() {} } }
+    createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} } }
+    close() {}
+  }
+  const host = {
+    AudioContext: FakeAudioCtx,
+    navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => tracks }) } },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  }
+
+  // Case 1: Dismissing with "Später vielleicht" remembers choice and does not re-open
+  const dlg1 = makeDialog()
+  const stt1 = speechInput(host, { onTranscript: () => {}, getWeapon: () => 'magic' })
+  stt1.bindIntro(dlg1)
+  assert.equal(dlg1.shown, 0)
+  stt1.connect(() => {})
+  stt1.setPlaying(true)
+  assert.equal(dlg1.shown, 1)
+  assert.equal(dlg1.open, true)
+  dlg1.later.onclick()
+  assert.equal(dlg1.open, false)
+  assert.equal(stt1.enabled, false)
+  assert.equal(store.get('eichenwacht.stt.intro.1'), '1')
+  stt1.setPlaying(false)
+  stt1.setPlaying(true)
+  assert.equal(dlg1.shown, 1)
+
+  // Case 2: Accepting activates STT directly and marks intro seen
+  store.clear()
+  const dlg2 = makeDialog()
+  const stt2 = speechInput(host, { onTranscript: () => {}, getWeapon: () => 'magic' })
+  stt2.bindIntro(dlg2)
+  stt2.connect(() => {})
+  stt2.setPlaying(true)
+  assert.equal(dlg2.shown, 1)
+  dlg2.accept.onclick()
+  assert.equal(dlg2.open, false)
+  assert.equal(stt2.enabled, true)
+  assert.equal(store.get('eichenwacht.stt.intro.1'), '1')
 })

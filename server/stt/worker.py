@@ -37,7 +37,8 @@ PROMPT = (
     "Sternenwall, Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen, Sprengfalle, "
     "Unsichtbarkeit, Verkleidung, Laternenlicht, Teamportal. "
     "Aktionen: Aufsteigen, Absteigen, Sprung, Fackel, Stopp, Meditation, Spurensuche, "
-    "Verbergen, Musizieren, Hallo, Tschüss, Auf Wiedersehen, übernehm ich, mach ich."
+    "Verbergen, Musizieren, Lagerfeuer, Schlafen, Rasten, Ausloggen, Abmelden, "
+    "Hallo, Tschüss, Auf Wiedersehen, übernehm ich, mach ich."
 )
 
 HALLUCINATIONS = re.compile(
