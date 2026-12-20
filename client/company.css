@@ -511,10 +511,11 @@ main button:is([data-action='invite'], [data-action='accept'], [data-action='ret
   scale: 0.96;
 }
 #invitation,
+#trade-invite,
 #encounter {
   bottom: 136px;
 }
-.touch :is(#invitation, #encounter) {
+.touch :is(#invitation, #trade-invite, #encounter) {
   bottom: 175px;
 }
 #hud:has(.player-actions:not([hidden])) #use,

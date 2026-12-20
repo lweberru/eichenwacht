@@ -330,8 +330,10 @@ const group = cooperation(send, selectMate, (choice, id) => {
   }
   const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
   if (!q) return
-  const { canFight, canSteal, canTalk } = actionsForPlayer(state, q)
+  const { canFight, canSteal, canTalk, canTrade, canWhisper } = actionsForPlayer(state, q)
   if (choice === 'talk' && canTalk) return ui.chat('world', q.name)
+  if (choice === 'trade' && canTrade) return send({ op: 'trade', action: 'invite', id })
+  if (choice === 'whisper' && canWhisper) return ui.whisper(q.name)
   if (teammate(state, q.id) && ['heal', 'lifeflow', 'ward'].includes(choice)) cast(choice)
   if (choice === 'attack' && canFight) act(1, id)
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
@@ -366,6 +368,8 @@ function connect() {
       return gm.receive(m.gm)
     }
     if (m.guildBook || m.guildChanged || m.guildChat || m.guildSuggestions) return ui.guildUpdate(m)
+    if (Object.hasOwn(m, 'tradeState') || Object.hasOwn(m, 'tradeInvite')) return ui.tradeUpdate(m)
+    if (m.whisper) return ui.whisperUpdate(m)
     if (m.state) {
       if (!ready) {
         speech.identify(m.me.id)

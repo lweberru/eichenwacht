@@ -44,6 +44,7 @@ import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
+import { Trading } from './trading.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
@@ -208,6 +209,7 @@ export class Game {
     this.online = new Map()
     this.teams = new Teams(this)
     this.guilds = new Guilds(this)
+    this.trading = new Trading(this)
     upgradeMaps(this.db)
     upgradeLandscape(this.db)
     settle(this.db)
@@ -288,6 +290,29 @@ export class Game {
       s.lastChatAt = now
     }
     return true
+  }
+  whisper(s, rawTarget, rawText) {
+    const { p } = s,
+      now = this.now
+    if (now < s.chatAt) return
+    const text = typeof rawText === 'string' ? rawText.trim().slice(0, 160) : ''
+    if (!text) return
+    if (!this.checkChat(s, text, { duplicate: false })) {
+      s.chatAt = now + 650
+      return
+    }
+    const needle = typeof rawTarget === 'string' ? rawTarget.trim().toLocaleLowerCase('de') : ''
+    if (!needle) return this.note(p, 'Empfänger fehlt · z. B. /w Name Nachricht', 'bad')
+    const target = [...this.online.values()].find(
+      (o) => !o.away && o.p !== p && o.p.name.toLocaleLowerCase('de') === needle,
+    )
+    if (!target) return this.note(p, 'Spieler „' + rawTarget + '“ ist nicht online.', 'bad')
+    if (target.p.automated) return this.note(p, 'Sprich KI-Abenteurer mit @' + target.p.name + ' an.')
+    s.chatAt = now + 650
+    s.lastWhisper = target.p.name
+    target.lastWhisper = p.name
+    s.send({ whisper: text, from: p.name, to: target.p.name, dir: 'out' })
+    target.send({ whisper: text, from: p.name, to: target.p.name, dir: 'in' })
   }
   get weather() {
     return this.rules.weather === 'auto'
@@ -387,6 +412,7 @@ export class Game {
     this.rankedAt = 0
     this.presence++
     this.duels.disconnect(s)
+    this.trading.cancel(p.id, 'Handel abgebrochen.')
     this.teams.depart(s, disconnected)
     if (!p.death) explore(this, s)
     if (p.boat) this.boats.leave(p, true, null)
@@ -647,6 +673,8 @@ export class Game {
     if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)
     if (m.op === 'arrange') return this.housing.handle(s, m, pay)
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
+    if (m.op === 'trade') return this.trading.handle(s, m)
+    if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
@@ -678,6 +706,29 @@ export class Game {
       if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
+      if (/^\/(?:w|f|flüstern)\s+/i.test(msg)) {
+        const rest = msg.replace(/^\/(?:w|f|flüstern)\s+/i, '').trim()
+        const quoted = rest.match(/^"([^"]+)"\s+([\s\S]+)$/)
+        if (quoted) return this.whisper(s, quoted[1], quoted[2])
+        // Match longest active online player name prefix so multi-word names work without quotes.
+        const candidates = [...this.online.values()]
+          .filter((o) => !o.away && o.p !== p)
+          .sort((a, b) => b.p.name.length - a.p.name.length)
+        const lower = rest.toLocaleLowerCase('de')
+        const matched = candidates.find(
+          (o) =>
+            lower.startsWith(o.p.name.toLocaleLowerCase('de') + ' ') &&
+            rest.slice(o.p.name.length).trim().length > 0,
+        )
+        if (matched) return this.whisper(s, matched.p.name, rest.slice(matched.p.name.length).trim())
+        const sp = rest.indexOf(' ')
+        if (sp > 0) return this.whisper(s, rest.slice(0, sp), rest.slice(sp + 1))
+        return this.note(p, 'Verwendung: /w Name Nachricht', 'bad')
+      }
+      if (/^\/r\s+/i.test(msg)) {
+        if (!s.lastWhisper) return this.note(p, 'Noch niemandem geflüstert · nutze /w Name Nachricht.', 'bad')
+        return this.whisper(s, s.lastWhisper, msg.replace(/^\/r\s+/i, ''))
+      }
       if (msg.startsWith('@') && !this.arena && this.agents.address(s, msg)) {
         s.chatAt = now + 650
         return
@@ -1634,6 +1685,7 @@ export class Game {
   }
   tick(dt, now = Date.now()) {
     this.now = now
+    this.trading.tick()
     this.tickCount++
     this.teams.expire()
     if (!this.arena) {

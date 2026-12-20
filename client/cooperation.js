@@ -146,11 +146,13 @@ export function actionsForPlayer(state, q) {
     pack,
     canFight,
     canTalk: !!q.automated && !state.duel && !q.away && canSee && d <= 12,
+    canTrade: !q.automated && !state.duel && !q.away && canSee && d <= 6,
+    canWhisper: !q.automated && !q.away,
     canSteal: canFight && !state.duel && !q.away && d <= 2.3,
   }
 }
 export function playerCard(state, q, risk = false) {
-  const { reason, mate, pack, canFight, canSteal, canTalk } = actionsForPlayer(state, q)
+  const { reason, mate, pack, canFight, canSteal, canTalk, canTrade, canWhisper } = actionsForPlayer(state, q)
   const button = (name, action, style = '') =>
     '<button class="' +
     style +
@@ -180,6 +182,8 @@ export function playerCard(state, q, risk = false) {
       if (state.me.book.includes('ward') && !(q.ward > state.now))
         options += button('Mondschutz', 'ward')
     }
+    if (canTrade) options += button('Handeln', 'trade')
+    if (canWhisper) options += button('Flüstern', 'whisper')
     if (canTalk) options += button('Ansprechen', 'talk')
     if (!options) options = '<button data-go="team">Team</button>'
     if (canFight) options += button('PvP', 'risk', 'danger')

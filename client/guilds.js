@@ -2,6 +2,8 @@ import { charges, tinctures, shield, crestParts, stoneCost, guildRanks } from '.
 import { guildOrders, orderById, guildPurse, thresholds, objectiveNames } from './guildOrders.js'
 import { condition } from './estate.js'
 import { describe } from './quests.js'
+import { names } from './world.js'
+import { tradeableItems } from './tradeRules.js'
 
 const esc = (s) =>
   String(s)
@@ -283,6 +285,47 @@ export function bindGuildInvite(main, guild, send) {
     list.scrollIntoView({ block: 'nearest' })
   }
 }
+function vaultView(g, state) {
+  const p = state.me
+  const v = g.vault || { gold: 0, items: {}, log: [], insideHall: false, canWithdraw: p.guildRank >= 2 }
+  let html = hero(g.crest, g.name, 'Gildenkasse · ' + v.gold + ' Gold')
+  if (!v.insideHall) {
+    html +=
+      '<p>Betritt euer <strong>Gildenhaus</strong>, um Gold oder Gegenstände einzulagern oder zu entnehmen.</p>' +
+      (g.hall ? `<div class="options">${btn('guide', 'Weg zum Gildenhaus')}</div>` : '')
+  } else {
+    html += `<div class="guild-card"><strong>Gildenkasse (${v.gold} Gold)</strong>
+ <div class="options"><input id="guild-vault-gold" type="number" min="1" max="1000000" value="50" aria-label="Goldbetrag">${btn('vaultPut', 'Einzahlen', 'gold')}${v.canWithdraw ? btn('vaultTake', 'Entnehmen', 'gold') : ''}</div>
+ ${!v.canWithdraw ? '<small>Entnahmen sind ab Rang 2 (Herold) möglich.</small>' : ''}</div>`
+  }
+  const stored = Object.entries(v.items || {})
+    .filter(([, n]) => n > 0)
+    .sort(([a], [b]) => (names[a] || a).localeCompare(names[b] || b, 'de'))
+  html += '<h3>In der Gildentruhe (' + stored.length + ' / 40)</h3>'
+  if (!stored.length) html += '<p>Die Gildentruhe ist leer.</p>'
+  for (const [k, n] of stored) {
+    html += `<div class="guild-row"><div><strong>${esc(names[k] || k)}</strong><small>${n} × vorhanden</small></div>${
+      v.insideHall && v.canWithdraw
+        ? btn('vaultTake', '−1', k, 'data-amount="1"') + (n > 1 ? btn('vaultTake', 'Alle', k, 'data-amount="' + n + '"') : '')
+        : ''
+    }</div>`
+  }
+  if (v.insideHall) {
+    const mine = tradeableItems(p.bag)
+    html += '<h3>Aus deinem Rucksack einlagern</h3>'
+    if (!mine.length) html += '<p>Keine handelbaren Gegenstände im Rucksack.</p>'
+    for (const [k, n] of mine) {
+      html += `<div class="guild-row"><div><strong>${esc(names[k] || k)}</strong><small>${n} × im Rucksack</small></div>${btn('vaultPut', '+1', k, 'data-amount="1"')}${n > 1 ? btn('vaultPut', 'Alle', k, 'data-amount="' + n + '"') : ''}</div>`
+    }
+  }
+  html += '<h3>Buchungsprotokoll</h3>'
+  if (!v.log?.length) html += '<p>Noch keine Buchungen vorhanden.</p>'
+  for (const entry of v.log || []) {
+    const label = entry.item === 'gold' ? 'Gold' : names[entry.item] || entry.item
+    html += `<div class="guild-row"><div><strong>${entry.dir === '+' ? '+' : '−'}${entry.amount} × ${esc(label)}</strong><small>${esc(entry.by)} · ${new Date(entry.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div></div>`
+  }
+  return html
+}
 export function guildPanel(state, book, pane) {
   const p = state.me,
     home = state.homes.find((h) => h.owner === p.id)
@@ -290,12 +333,12 @@ export function guildPanel(state, book, pane) {
     return '<p>Gildenverzeichnis wird geladen …</p>' + btn('list', 'Erneut laden')
   const selected = pane || (p.guild ? 'mine' : 'directory')
   const tab = (key, text) => btn(key, text, '', selected === key ? 'class="on"' : '')
-  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + tab('orders', 'Aufträge') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
- ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : own(book.mine, state, home)) : founding(p, home)}
+  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + tab('orders', 'Aufträge') + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
+ ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : selected === 'vault' ? vaultView(book.mine, state) : own(book.mine, state, home)) : founding(p, home)}
  ${p.guild ? '<button data-go="ranking">Rangliste</button>' : ''}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>
- <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch einzeln heilen, versiegeltes Gepäck bergen und den Gildenchat nutzen. Teamzauber und Goldteilung bleiben beim Team.</p>
- <p>1 · Mitglieder haben Zugang zum Gildenhaus.<br>2 · Herolde können den Aushang ändern und das Gildenhaus reparieren.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
+ <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch einzeln heilen, versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Teamzauber und Goldteilung bleiben beim Team.</p>
+ <p>1 · Mitglieder haben Zugang zum Gildenhaus und dürfen in Kasse &amp; Truhe einlagern.<br>2 · Herolde können den Aushang ändern, das Gildenhaus reparieren und aus Kasse &amp; Truhe entnehmen.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
 }
 export function guildRequest(b, main, book, p) {
   const action = b.dataset.guild,
@@ -311,5 +354,9 @@ export function guildRequest(b, main, book, p) {
   if (action === 'rank') request.rank = Number(b.parentElement.querySelector('select').value)
   if (action === 'notice') request.text = input('#guild-notice')
   if (action === 'disband') request.name = input('#guild-confirm')
+  if (action === 'vaultPut' || action === 'vaultTake') {
+    request.item = id
+    request.amount = id === 'gold' ? Math.max(1, parseInt(input('#guild-vault-gold'), 10) || 0) : Math.max(1, parseInt(b.dataset.amount, 10) || 1)
+  }
   return request
 }

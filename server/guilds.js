@@ -4,6 +4,19 @@ import { orderView, manageOrder } from './guildOrders.js'
 import { randomUUID } from 'node:crypto'
 import { charges, tinctures, guildRanks, stoneCost } from '../client/heraldry.js'
 import { combatTime } from '../client/survival.js'
+import { names } from '../client/world.js'
+import { reconcile } from '../client/equipment.js'
+import { isTradeable } from '../client/tradeRules.js'
+
+const MAX_VAULT_SLOTS = 40
+const MAX_VAULT_LOG = 30
+function ensureVault(g) {
+  g.vault ??= { gold: 0, items: {}, log: [] }
+  g.vault.gold = Math.max(0, Math.floor(Number(g.vault.gold) || 0))
+  g.vault.items ??= {}
+  g.vault.log ??= []
+  return g.vault
+}
 
 const clean = (value) =>
   typeof value === 'string' ? value.normalize('NFC').replace(/\s+/gu, ' ').trim() : ''
@@ -105,11 +118,20 @@ export class Guilds {
           })
       }
       if (p.guild !== g.id) continue
+      const hall = this.hall(g)
+      const vault = ensureVault(g)
       mine = {
         ...summary,
         ...orderView(g, p),
         notice: g.notice,
-        hall: this.hall(g)?.id,
+        hall: hall?.id,
+        vault: {
+          gold: vault.gold,
+          items: { ...vault.items },
+          log: vault.log.slice(-MAX_VAULT_LOG).reverse(),
+          insideHall: Boolean(hall && p.room?.id === hall.id),
+          canWithdraw: p.guildRank >= 2,
+        },
         members: members
           .map((q) => ({
             id: q.id,
@@ -258,6 +280,51 @@ export class Guilds {
       game.note(p, 'Anschlagbrett aktualisiert.')
       return this.refresh(g)
     }
+    if (action === 'vaultPut' || action === 'vaultTake') {
+      const hall = this.hall(g)
+      if (!hall || p.room?.id !== hall.id)
+        return fail('Betritt das Gildenhaus, um die Gildentruhe und Kasse zu nutzen.')
+      const item = m.item
+      const amount = Math.floor(Number(m.amount))
+      if (!Number.isFinite(amount) || amount < 1 || amount > 1_000_000) return fail('Ungültige Menge.')
+      const vault = ensureVault(g)
+      if (action === 'vaultPut') {
+        if (!isTradeable(item)) return fail('Dieser Gegenstand kann nicht in die Gildentruhe gelegt werden.')
+        const owned = p.bag[item] || 0
+        if (amount > owned) return fail('Nicht genug im Rucksack.')
+        if (item === 'gold') {
+          p.bag.gold = owned - amount
+          vault.gold += amount
+        } else {
+          if (!Object.hasOwn(vault.items, item) && Object.keys(vault.items).length >= MAX_VAULT_SLOTS)
+            return fail('Die Gildentruhe ist voll (max. ' + MAX_VAULT_SLOTS + ' Fächer).')
+          p.bag[item] = owned - amount
+          if (p.bag[item] <= 0) delete p.bag[item]
+          vault.items[item] = (vault.items[item] || 0) + amount
+          reconcile(p)
+        }
+        vault.log.push({ at: game.now, by: p.name, dir: '+', item, amount })
+        vault.log = vault.log.slice(-MAX_VAULT_LOG)
+        game.note(p, amount + ' × ' + (item === 'gold' ? 'Gold' : names[item] || item) + ' in die Gildentruhe gelegt.')
+        return this.refresh(g)
+      }
+      if (p.guildRank < 2) return fail('Entnahmen aus der Gildentruhe sind erst ab Rang 2 (Herold) erlaubt.')
+      if (item === 'gold') {
+        if (amount > vault.gold) return fail('Nicht genug Gold in der Gildenkasse.')
+        vault.gold -= amount
+        p.bag.gold = (p.bag.gold || 0) + amount
+      } else {
+        const stored = vault.items[item] || 0
+        if (amount > stored) return fail('Nicht genug in der Gildentruhe.')
+        vault.items[item] = stored - amount
+        if (vault.items[item] <= 0) delete vault.items[item]
+        p.bag[item] = (p.bag[item] || 0) + amount
+      }
+      vault.log.push({ at: game.now, by: p.name, dir: '-', item, amount })
+      vault.log = vault.log.slice(-MAX_VAULT_LOG)
+      game.note(p, amount + ' × ' + (item === 'gold' ? 'Gold' : names[item] || item) + ' aus der Gildentruhe genommen.')
+      return this.refresh(g)
+    }
     const master = p.guildRank === 4
     if (action === 'leave' || action === 'remove') {
       const q = action === 'leave' ? p : this.characters.get(id)
@@ -284,6 +351,9 @@ export class Guilds {
     }
     if (action === 'disband') {
       if (m.name !== g.name) return fail('Gib zur Bestätigung den genauen Gildennamen ein.')
+      const vault = ensureVault(g)
+      if (vault.gold > 0) p.bag.gold = (p.bag.gold || 0) + vault.gold
+      for (const [k, n] of Object.entries(vault.items)) if (n > 0) p.bag[k] = (p.bag[k] || 0) + n
       const recipients = [...this.members(g), ...g.requests.map((r) => this.characters.get(r.player))]
       this.detach(g)
       for (const q of this.members(g)) {

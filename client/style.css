@@ -543,6 +543,9 @@ kbd,
 .bad {
   color: #ffac85;
 }
+.whisper {
+  color: #e0b8ff;
+}
 #send {
   background: #0b1318ab;
   padding: 0 10px;

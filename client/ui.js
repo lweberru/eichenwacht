@@ -10,6 +10,7 @@ import { hasCommand, linesOf, listError } from './commands.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
+import { tradePanel } from './tradePanel.js'
 import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
@@ -133,6 +134,7 @@ const titles = {
   dialogue: 'Gespräch',
   guidebook: 'Bestiarium',
   market: 'Markt von Lichtfurt',
+  trade: 'Handel',
 }
 export const menus = {
   magic: 'B',
@@ -278,7 +280,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   let trainingFilter = 'Alle'
   const readSurvey = surveyReader()
   const localSkills = skillMenu(send, act, open, art, icon)
-  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick
+  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite
   let page = '',
     tab = 'shop',
     state,
@@ -467,6 +469,36 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     input.focus()
   }
+  function whisper(recipient) {
+    $('#chat').classList.remove('folded')
+    chooseChannel('world')
+    if (recipient) {
+      const target = /\s/.test(recipient) ? '"' + recipient + '"' : recipient
+      input.value = '/w ' + target + ' '
+    }
+    input.focus()
+  }
+  function renderTradeInvite() {
+    const box = $('#trade-invite')
+    if (!box) return
+    if (!tradeInvite) {
+      box.hidden = true
+      box.replaceChildren()
+      return
+    }
+    box.hidden = false
+    box.innerHTML =
+      '<div><strong>Handelsanfrage · ' +
+      tradeInvite.name.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';') +
+      '</strong></div><div><button data-trade-inv="accept">Annehmen</button><button data-trade-inv="decline">Ablehnen</button></div>'
+  }
+  $('#trade-invite')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-trade-inv]')
+    if (!b || !tradeInvite) return
+    send({ op: 'trade', action: b.dataset.tradeInv, id: tradeInvite.id })
+    tradeInvite = null
+    renderTradeInvite()
+  })
   $('#send span').innerHTML = icon('chat')
   $('#send').onsubmit = (e) => {
     e.preventDefault()
@@ -575,18 +607,29 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     tab = page === 'guidebook' && shopID === 'finds' ? 'finds' : shop ? 'market' : 'shop'
     tip.style.display = 'none'
     for (const el of menu.children) el.classList.toggle('on', el.dataset.go === page)
-    if (!page) return
+    if (!page) {
+      if (activeTrade) {
+        activeTrade = null
+        send({ op: 'trade', action: 'cancel' })
+      }
+      return
+    }
     if (page === 'ranking') send({ op: 'ranking' })
     if (page === 'guilds') {
       guildPane = ''
       guildBook = null
       send({ op: 'guild', action: 'list' })
     }
+    if (page === 'trade') {
+      /* Trade panel uses activeTrade state */
+    }
     panel.className = page
     $('#badge').innerHTML = icon(
       page === 'material'
         ? 'bag'
-        : page === 'chronicle'
+        : page === 'trade'
+          ? 'market'
+          : page === 'chronicle'
           ? 'quests'
           : page === 'wardrobe'
             ? 'bag'
@@ -681,11 +724,29 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       open(go)
       return
     }
+    if (b.dataset.trade) {
+      const action = b.dataset.trade
+      if (action === 'gold') {
+        const amount = Math.max(0, parseInt(main.querySelector('#trade-gold')?.value, 10) || 0)
+        return send({ op: 'trade', action: 'gold', amount })
+      }
+      if (action === 'item') {
+        return send({
+          op: 'trade',
+          action: 'item',
+          item: b.dataset.item,
+          amount: Math.max(0, parseInt(b.dataset.amount, 10) || 0),
+        })
+      }
+      if (action === 'confirm') return send({ op: 'trade', action: 'confirm', ready: b.dataset.ready !== '0' })
+      if (action === 'cancel') return send({ op: 'trade', action: 'cancel' })
+      return
+    }
     if (b.dataset.guild) {
       const action = b.dataset.guild
-      if (['directory', 'mine', 'found', 'orders'].includes(action)) {
+      if (['directory', 'mine', 'found', 'orders', 'vault'].includes(action)) {
         guildPane = action
-        if (action === 'orders') send({ op: 'guild', action: 'list' })
+        if (action === 'orders' || action === 'vault') send({ op: 'guild', action: 'list' })
         main.scrollTop = 0
         return render()
       }
@@ -1087,6 +1148,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'team')
       html = state.lobby || state.duel ? duels(state) : partyPanel(state) + duels(state)
     if (page === 'guilds') html = guildPanel(state, guildBook, guildPane)
+    if (page === 'trade') html = tradePanel(state, activeTrade)
     if (page === 'ranking')
       html = '<button data-go="guilds">Gildenverzeichnis · F3</button>' + leaderboard(board, p)
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
@@ -2034,6 +2096,31 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       guildBook = m.guildBook
       render()
     },
+    tradeUpdate(m) {
+      if (Object.hasOwn(m, 'tradeInvite')) {
+        tradeInvite = m.tradeInvite
+        renderTradeInvite()
+        if (tradeInvite) notice('Handelsanfrage von ' + tradeInvite.name + '.', 'gold')
+      }
+      if (Object.hasOwn(m, 'tradeState')) {
+        activeTrade = m.tradeState
+        if (activeTrade) {
+          if (page !== 'trade') open('trade')
+          else {
+            signature = ''
+            render()
+          }
+        } else if (page === 'trade') {
+          open('')
+        }
+      }
+    },
+    whisperUpdate(m) {
+      const prefix = m.dir === 'out' ? 'An ' + m.to : 'Flüstern von ' + m.from
+      log(prefix + ' · ' + m.whisper, 'whisper')
+      if (m.dir === 'in' && $('#chat').classList.contains('folded'))
+        notice(prefix + ': ' + m.whisper, 'whisper')
+    },
     leaders(rows) {
       board = rows
       if (page === 'ranking') render()
@@ -2043,6 +2130,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     showBook,
     update,
     chat,
+    whisper,
     get page() {
       return page
     },
