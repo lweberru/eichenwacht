@@ -2,35 +2,40 @@
 
 Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
 
-[Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md)
-
-**Neu in der Entwicklung?** Die [Projektübergabe für Menschen und Agenten](docs/UEBERGABE.md) bündelt den letzten bestätigten Stand, wichtige Entscheidungen und den Einstieg in den Code. Mit `node tools/kontext.mjs` erhältst du ein kurzes Briefing für einen neuen Chat.
+[Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-## Die Grafik vergleichen
+## Wegweiser · Zwei Lesepfade
 
-Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
+Diese Anleitung richtet sich an zwei Gruppen. Nach der gemeinsamen Einleitung oben kannst du direkt in den passenden Bereich springen:
 
-Unter [Bewegung](https://eisenwacht.klue.de/angriffe.html?bewegung) kannst du Gehen und Sprinten sowie den Gang eines Orks und eines Wolfs ohne Anmeldung ansehen. Ziehe seitlich, um das Modell zu drehen. Wähle **Halbes Tempo** oder **Vierteltempo** oder halte die Bewegung mit dem Schieberegler an. Auf einem eigenen Server erreichst du die Vorschau über **/angriffe.html?bewegung**.
+### A · Für Spieler
 
-Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
+Alles rund um den Einstieg, Bedienung am PC und iPad, Geschichte, Kampf, Magie, Gemeinschaft, Erkundung, Dungeons und Eigenheim (→ [direkt zu Lesepfad A](#lesepfad-a--für-spieler)):
 
-Beim ersten Start ist **Hoch** voreingestellt, auch auf dem iPad. Die Wahl bleibt im lokalen Speicher des Browsers oder der installierten Web-App erhalten. Andere Geräte, getrennte Browserprofile und gelöschte Websitedaten beginnen mit der Voreinstellung. Der Link mit `?lite` startet bei noch fehlender Auswahl sparsam.
+- **Einstieg & Bedienung:** [Eine Runde beginnen](#eine-runde-beginnen) · [Die Grafik vergleichen](#die-grafik-vergleichen) · [Aussehen und Kleidung](#aussehen-und-kleidung) · [Steuerung](#steuerung) · [Auf dem Tablet spielen](#auf-dem-tablet-spielen) · [Sprachausgabe](#sprachausgabe) · [Musik](#musik) · [Rasten und Abmelden](#rasten-und-abmelden)
+- **Geschichte & Aufträge:** [Die achte Glocke](#die-achte-glocke) · [Gespräche am Stadtplatz und am Markt](#gespräche-am-stadtplatz-und-am-markt) · [Nebenaufträge in den fünf Orten](#nebenaufträge-in-den-fünf-orten)
+- **Charakter, Kampf & Magie:** [Fertigkeiten und Rangliste](#fertigkeiten-und-rangliste) · [Schnelltasten und Ausrüstung](#schnelltasten-und-ausrüstung) · [Charakter und Ausrüstung](#charakter-und-ausrüstung) · [Spezialangriffe und Weltbosse](#spezialangriffe-und-weltbosse) · [Freie Angriffe und Treffsicherheit](#freie-angriffe-und-treffsicherheit) · [Mit dem Bogen kämpfen](#mit-dem-bogen-kämpfen) · [Bei Alrik zaubern lernen](#bei-alrik-zaubern-lernen) · [Anhaltende Flächenzauber](#anhaltende-flächenzauber) · [Feuer und Frost in der Landschaft](#feuer-und-frost-in-der-landschaft)
+- **Gemeinschaft & Ruf:** [Karma und Stadtwachen](#karma-und-stadtwachen) · [Teams und Heilung](#teams-und-heilung) · [Gilden](#gilden)
+- **Welt, Dungeons & Eigenheim:** [Tiere und Monster](#tiere-und-monster) · [Gefahrenstufen und Orklager](#gefahrenstufen-und-orklager) · [Bauernhöfe und Ernte](#bauernhöfe-und-ernte) · [Weltereignisse](#weltereignisse) · [Flüsse und Seen durchschwimmen](#flüsse-und-seen-durchschwimmen) · [Postkutsche und Küstensegler](#postkutsche-und-küstensegler) · [Marktviertel und Gaststuben](#marktviertel-und-gaststuben) · [Die neue Landschaft erkunden](#die-neue-landschaft-erkunden) · [Reisen und Überleben](#reisen-und-überleben) · [Ein Haus bauen](#ein-haus-bauen)
 
-Unter **O → Grafik** oder über **Porträt → Einstellungen** schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
+### B · Für Entwickler und Betreiber
 
-## Gemeinsam entwickeln
+Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb, Spielständen und Administration (→ [direkt zu Lesepfad B](#lesepfad-b--für-entwickler-und-betreiber)):
 
-[Fork erstellen](https://github.com/lweberru/eisenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eisenwacht/issues)
+- **Systemgrundlage:** [System und Architektur (ARCHITEKTUR.md)](ARCHITEKTUR.md) – Eigenentwickelter Node.js-Spieleserver, WebSockets, JSON-Persistenz, Three.js-Client ohne Build-Step und optionale Dienste.
+- **Mitarbeit & Tests:** [Gemeinsam entwickeln](#gemeinsam-entwickeln) · [Kampfbalance prüfen](#kampfbalance-prüfen) · [Entwicklung](#entwicklung)
+- **Eigener Betrieb & Spielstände:** [Eigener Server](#eigener-server) · [Transport und Spielstände](#transport-und-spielstände)
+- **Administration & KI-Verwaltung:** [Ersten Admin einrichten](#ersten-admin-einrichten) · [KI-Abenteurer verwalten](#ki-abenteurer-verwalten) · [Figuren bearbeiten und teleportieren](#figuren-bearbeiten-und-teleportieren) · [Weltereignisse verwalten](#weltereignisse-verwalten) · [Spawnpunkte bearbeiten](#spawnpunkte-bearbeiten)
 
-Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md) erlaubt das gemeinsame Entwickeln, Verändern, kostenlose Weitergeben und Betreiben kostenloser Spielserver. Kommerzielle Angebote wie bezahlter Zugang, Ingame-Verkäufe und Werbeeinnahmen sind ausgeschlossen. Für [Drittbestandteile](THIRD_PARTY.md) gelten die jeweils angegebenen Lizenzen.
+**Neu in der Entwicklung?** Die [Projektübergabe für Menschen und Agenten](docs/UEBERGABE.md) bündelt den letzten bestätigten Stand, wichtige Entscheidungen und den Einstieg in den Code. Mit `node tools/kontext.mjs` erhältst du ein kurzes Briefing für einen neuen Chat.
 
-### Kampfbalance prüfen
+---
 
-Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 17.100 Duelle, Wildniskämpfe und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [171 Begegnungen vor und nach dem Update](docs/Kampfvergleich.md)
+## Lesepfad A · Für Spieler
 
-Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten von Stab und Zauberbuch. Mit `node tools/magic-fights.mjs` prüfst du 43 Begegnungen mit Magie in der Arena. [Schadenswerte](docs/Zaubervergleich-0.32.0.md) · [Duelle und Jagden vor und nach dem Update](docs/Magiekaempfe.md)
+*Du suchst stattdessen Serverbetrieb, Architektur, Admin-Werkzeuge oder Entwicklung? Spring direkt zu [Lesepfad B · Für Entwickler und Betreiber](#lesepfad-b--für-entwickler-und-betreiber) oder in die [Architekturübersicht](ARCHITEKTUR.md).*
 
 ## Eine Runde beginnen
 
@@ -47,24 +52,17 @@ Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten v
 
 7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
 
-## Die achte Glocke
+## Die Grafik vergleichen
 
-Die Grenzglocke schlägt, obwohl ihr Klöppel in der Truhe des Königs liegt. Ein gefälschtes Siegel öffnet den Toten den Weg nach Goldhain. Was haben acht Vögel auf einer Bleiplatte mit der verschwundenen Fähre zu tun?
+Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
-1. **Einladung des Königs.** Alle Figuren ohne begonnenes erstes Kapitel erhalten sie automatisch. Tippe auf die goldene Weganzeige oder öffne **J → Die achte Glocke**. In Lichtfurt führt die goldene Raute zur Poststation nordwestlich des Brunnens. Der Fahrplan bietet eine kostenlose Fahrt nach Goldhain. Der einmalige Fahrschein wird beim Einsteigen eingelöst. Du kannst auch direkt zum König gehen.
-2. Gehe vom Marktplatz der Königsstadt nach Nordwesten zum rot beflaggten **Schloss Abendrot bei X −140 / Z 194**. Stelle dich vor das Tor, etwa bei −140 / 202, und drücke **E**. Folge dem Teppich zu **König Aldren**. Mit **E** öffnest du das Kapitel. Bestätige den Auftrag mit **Dem König die Treue schwören**.
-3. Im Saal findest du auch Hofarchivarin Siva und Hauptmann Ruen. **J** zeigt das nächste Ziel und die bisherige Geschichte. Drücke an den Hinweisen in der Welt **E** oder öffne das aktuelle Kapitel am Zielort. Die erste Prüfung in der Aschengruft bestätigst du direkt auf der ersten Ebene über **J**.
-4. Folge der goldenen Raute und tippe am Ziel auf die Weganzeige. Betritt die geforderten Läden, untersuche Wegweiser und Fundorte und halte nach umhergehenden Personen Ausschau. Die Raute zeigt auch im Nebel die Richtung, ohne das Gelände aufzudecken. Eine aktiv gewählte Straßenroute hat in der Anzeige Vorrang.
-5. Bei einer Jagd müssen du und das richtige Monster im goldenen Kreis sein. Siege von Teamkameraden helfen dir innerhalb von 18 m. Im Dungeon zählen die passende Ebene und ihre Siegel. Schließe diese Schritte direkt im Gebiet ab. Bei falschen Rätselantworten erhältst du Hinweise und darfst es nochmals versuchen.
-6. In Weidenbrück wählst du einen von zwei Wegen. Nach 54 Kapiteln entscheidet deine Figur über das Siegel. Beide Enden bringen einen eigenen Titel, das Kronenornat und eine einmalige epische Königsgabe nach Wahl. Jede Figur behält ihren eigenen Verlauf. Die Belohnungen lassen sich nur einmal abholen.
+Unter [Bewegung](https://eisenwacht.klue.de/angriffe.html?bewegung) kannst du Gehen und Sprinten sowie den Gang eines Orks und eines Wolfs ohne Anmeldung ansehen. Ziehe seitlich, um das Modell zu drehen. Wähle **Halbes Tempo** oder **Vierteltempo** oder halte die Bewegung mit dem Schieberegler an. Auf einem eigenen Server erreichst du die Vorschau über **/angriffe.html?bewegung**.
 
-Auf jeder Route liegen sieben regionale Jagden und fünf Dungeonprüfungen mit zusammen 36 Siegen. Zwischen den Zielen liegen rund 8,5 bis 8,6 km Luftlinie an der Oberfläche. Die vertonten Kapiteltexte dauern zusammen etwa 11½ Minuten bei normalem Tempo. Die Spielzeit hängt vor allem von Erkundung, Kampf, Transport und Ausrüstung ab. Bestehende Figuren behalten ihre erreichten Kapitel. Wer die frühere Fassung schon beendet hat, behält das Ende und den Titel.
+Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
-Die Hauptgeschichte ist fest geschrieben und auch ohne KI-Dienst abschließbar. Mit **Freies Gespräch** kannst du zusätzlich mit den drei Personen am Hof reden. Die Lieferaufträge und beiden weiteren Geschichten sind freiwillige Nebenaufträge. Die [Kapitelübersicht im Handbuch](HANDBUCH.md#die-achte-glocke) enthält Hinweise auf spätere Ziele.
+Beim ersten Start ist **Hoch** voreingestellt, auch auf dem iPad. Die Wahl bleibt im lokalen Speicher des Browsers oder der installierten Web-App erhalten. Andere Geräte, getrennte Browserprofile und gelöschte Websitedaten beginnen mit der Voreinstellung. Der Link mit `?lite` startet bei noch fehlender Auswahl sparsam.
 
-![Der Schlosshof von Goldhain](docs/Schloss.jpg)
-
-![König Aldren, Siva und Ruen im Kronensaal](docs/Kronensaal.jpg)
+Unter **O → Grafik** oder über **Porträt → Einstellungen** schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, mehr Bewuchs und eine höhere Auflösungsgrenze. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
 
 ## Aussehen und Kleidung
 
@@ -207,6 +205,25 @@ Unten rechts liegt die große Taste für Standardangriff und Interaktion. Die vi
 
 ![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
+## Sprachausgabe
+
+**NPCs und die eigene Figur sprechen standardmäßig.** Unter **O → Sprachausgabe** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
+
+- **Aktuelles Ziel anhören.** Beim Öffnen von **Aufträge** hörst du das Ziel der Hauptgeschichte. Hatte dich eine Person losgeschickt, wiederholt sie ihren Auftrag. Sonst übernimmt der Erzähler. Auch unterwegs kannst du die goldene Weganzeige antippen und die Anweisung mit **Anhören** wiederholen. Vor Ort spricht die Figur selbst. Nach dem Treueschwur erklärt dir König Aldren den Weg zu Siva. Sobald du sie erreichst, spricht sie selbst. Während der Einladung liest Kuno den Brief vor.
+- **Nebenaufträge.** Der Name vor dem Text zeigt, wem du zuhörst. Wenn Mira dich zu Nele schickt, hörst du Miras Stimme auch bei der Wiederholung im Buch. Nele reagiert vor Ort auf deine Lieferung. Bei einem abgeschlossenen Einzelauftrag bedankt sich die Person, die ihn dir gegeben hat.
+- **Stille bei Aufträgen.** Falls die NPC-Stimmen in deinem Browser ausgeschaltet sind, kannst du sie direkt im Auftragsbuch einschalten. Bei ausgeschaltetem Spielton schaltet die Taste auch den Ton wieder ein. Wenn du einen Einzelauftrag annimmst, bleibt das Fenster zum Zuhören geöffnet. Mit **Stopp** oder dem Schließen des Fensters beendest du die Wiedergabe.
+- **König Aldren noch einmal hören.** Öffne **Aufträge → Die achte Glocke**. Klappe unten das abgeschlossene Kapitel **Der versiegelte Brief** auf und tippe auf **Anhören**. Stehst du vor Aldren und hast den Treueschwur noch vor dir, hörst du seine Rede direkt im aktuellen Kapitel.
+- **Gespräche.** Du hörst die Begrüßungen, die neuen Antworten im freien Gespräch, die Szenen der Hauptgeschichte, Auftragsdialoge und die Begrüßung am Tresen. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Vorherige Nachrichten kannst du über das Lautsprechersymbol hören. **Stopp** oder Schließen des Gesprächs beendet die Wiedergabe.
+- **Stimmen anhören.** Wähle unter **Figur** etwa König Aldren oder Siva aus. Mit **Anhören** wiederholst du die Probe. **Tempo für alle** passt die Geschwindigkeit bei dir an. Auf dem Spielserver haben die 19 benannten Figuren je eine eigene feste deutsche Stimme. Auch der Erzähler, die eigene Figur und die Tresen verwenden Serverstimmen.
+
+Während einer Serverstimme werden Musik, Wind und Wetter leiser. Nach dem letzten Wort oder bei **Stopp** kehren sie zur eingestellten Lautstärke zurück. Kurze Grüße erhalten bei der Berechnung zusätzlichen Sprachkontext, der selbst stumm bleibt. Die Stimmen von Mira und Siva wurden neu besetzt.
+
+Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_PARTY.md) und liefert MP3 über die angemeldete Spielverbindung. Die erste Wiedergabe kann einige Sekunden dauern. Öffentliche Sätze liegen nach der ersten Erzeugung im gemeinsamen Cache. Persönliche Texte und individuelle KI-Antworten bleiben als Ton nur im Arbeitsspeicher der Sitzung. Die [Erinnerung an das Gespräch](#was-eine-person-behält) wird getrennt davon als Text gespeichert. Für die Sprachausgabe geht kein Text an einen externen Sprachdienst.
+
+**Eigener Server.** Das [OpenTofu-Deployment](infra/README.md) richtet Piper ein. Ohne `TTS_HOME` nutzt der Client die bisherigen Browserstimmen mit individueller Wahl. Sie können je nach Gerät abweichen. Stimmen mit dem Zusatz **Netz** können Texte an den Sprachdienst des Geräts senden.
+
+![König Aldren mit der Vorlesefunktion im Kronensaal](docs/Koenig-Aldren.jpg)
+
 ## Musik
 
 Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
@@ -245,6 +262,76 @@ Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähl
 
 **Ohne Schlaf** bleibt deine Figur außerhalb des Dorfs nach Abmeldung, Figurenwechsel oder Verbindungsabbruch stehen. Sie kann angegriffen werden und ungenutzte Fertigkeiten verlieren. Die Warnung erscheint beim Abmelden oder Wechseln der Figur. Beim Laufen bleibt die Sicht frei. Über **Zurückkehren** übernimmst du dieselbe Figur wieder. Falls sie gefallen ist, entscheidest du bei der Rückkehr über das Gepäck.
 
+## Die achte Glocke
+
+Die Grenzglocke schlägt, obwohl ihr Klöppel in der Truhe des Königs liegt. Ein gefälschtes Siegel öffnet den Toten den Weg nach Goldhain. Was haben acht Vögel auf einer Bleiplatte mit der verschwundenen Fähre zu tun?
+
+1. **Einladung des Königs.** Alle Figuren ohne begonnenes erstes Kapitel erhalten sie automatisch. Tippe auf die goldene Weganzeige oder öffne **J → Die achte Glocke**. In Lichtfurt führt die goldene Raute zur Poststation nordwestlich des Brunnens. Der Fahrplan bietet eine kostenlose Fahrt nach Goldhain. Der einmalige Fahrschein wird beim Einsteigen eingelöst. Du kannst auch direkt zum König gehen.
+2. Gehe vom Marktplatz der Königsstadt nach Nordwesten zum rot beflaggten **Schloss Abendrot bei X −140 / Z 194**. Stelle dich vor das Tor, etwa bei −140 / 202, und drücke **E**. Folge dem Teppich zu **König Aldren**. Mit **E** öffnest du das Kapitel. Bestätige den Auftrag mit **Dem König die Treue schwören**.
+3. Im Saal findest du auch Hofarchivarin Siva und Hauptmann Ruen. **J** zeigt das nächste Ziel und die bisherige Geschichte. Drücke an den Hinweisen in der Welt **E** oder öffne das aktuelle Kapitel am Zielort. Die erste Prüfung in der Aschengruft bestätigst du direkt auf der ersten Ebene über **J**.
+4. Folge der goldenen Raute und tippe am Ziel auf die Weganzeige. Betritt die geforderten Läden, untersuche Wegweiser und Fundorte und halte nach umhergehenden Personen Ausschau. Die Raute zeigt auch im Nebel die Richtung, ohne das Gelände aufzudecken. Eine aktiv gewählte Straßenroute hat in der Anzeige Vorrang.
+5. Bei einer Jagd müssen du und das richtige Monster im goldenen Kreis sein. Siege von Teamkameraden helfen dir innerhalb von 18 m. Im Dungeon zählen die passende Ebene und ihre Siegel. Schließe diese Schritte direkt im Gebiet ab. Bei falschen Rätselantworten erhältst du Hinweise und darfst es nochmals versuchen.
+6. In Weidenbrück wählst du einen von zwei Wegen. Nach 54 Kapiteln entscheidet deine Figur über das Siegel. Beide Enden bringen einen eigenen Titel, das Kronenornat und eine einmalige epische Königsgabe nach Wahl. Jede Figur behält ihren eigenen Verlauf. Die Belohnungen lassen sich nur einmal abholen.
+
+Auf jeder Route liegen sieben regionale Jagden und fünf Dungeonprüfungen mit zusammen 36 Siegen. Zwischen den Zielen liegen rund 8,5 bis 8,6 km Luftlinie an der Oberfläche. Die vertonten Kapiteltexte dauern zusammen etwa 11½ Minuten bei normalem Tempo. Die Spielzeit hängt vor allem von Erkundung, Kampf, Transport und Ausrüstung ab. Bestehende Figuren behalten ihre erreichten Kapitel. Wer die frühere Fassung schon beendet hat, behält das Ende und den Titel.
+
+Die Hauptgeschichte ist fest geschrieben und auch ohne KI-Dienst abschließbar. Mit **Freies Gespräch** kannst du zusätzlich mit den drei Personen am Hof reden. Die Lieferaufträge und beiden weiteren Geschichten sind freiwillige Nebenaufträge. Die [Kapitelübersicht im Handbuch](HANDBUCH.md#die-achte-glocke) enthält Hinweise auf spätere Ziele.
+
+![Der Schlosshof von Goldhain](docs/Schloss.jpg)
+
+![König Aldren, Siva und Ruen im Kronensaal](docs/Kronensaal.jpg)
+
+## Gespräche am Stadtplatz und am Markt
+
+Die 19 Gesprächspartner begrüßen dich von sich aus, sobald du bis auf 2,6 m herankommst, am Königshof bis auf 2,9 m. Sie erkennen frühere Begegnungen und weisen auf offene Aufträge oder abholbereite Belohnungen hin. Nur du siehst die Sprechblase und die Nachricht im Protokoll. Über **Porträt → Sprachausgabe → NPCs** kannst du sie auch hören. Für die kurzen, vorab geschriebenen Zurufe wird der KI-Dienst nicht aufgerufen. Das Gesprächsfenster bleibt geschlossen. Zwischen Zurufen liegen mindestens acht Sekunden. Dieselbe Person grüßt frühestens nach 90 Sekunden und erst, wenn du mehr als 4,5 m weg warst.
+
+In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
+
+- Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
+- Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
+- Die 19 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
+
+![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
+
+### Was eine Person behält
+
+Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Person im Spielstand. Beim nächsten Senden erhält der KI-Dienst diesen Ausschnitt, deine neue Nachricht, die Rolle, das Wetter, ein aktives Weltereignis sowie den Stand deiner Aufträge bei dieser Person und deiner Auftragsreihen. Bei Alrik erhält der Dienst zusätzlich deinen Magierang und die Namen der bekannten Sprüche. Kontodaten, Figurenname, Position und Weltchat werden dabei nicht automatisch mitgeschickt. Gib keine persönlichen Daten ein. Andere Spielende sehen das Gespräch nicht im Weltchat.
+
+**Verlauf löschen** entfernt diese Erinnerung aus der laufenden Welt und verwirft eine noch ausstehende Antwort. Frühere Sicherungen und bereits an den Modelldienst übermittelte Inhalte können davon unberührt bleiben.
+
+## Nebenaufträge in den fünf Orten
+
+In Lichtfurt gehen drei, in den übrigen Städten je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
+
+1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
+2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.
+3. Bringe die Ware zur selben Person zurück. Ein Häkchen zeigt die mögliche Übergabe. Öffne das Gespräch oder **J** und klicke **Abgeben**. Du erhältst Gold und einen Verband oder bei Erkundungen eine Reiserune. Nach einem Verlust musst du die Ware für die Abgabe ersetzen. Der Fortschritt bleibt bestehen.
+4. Über **Aufgeben** kannst du einen angenommenen Auftrag ohne Auszahlung beenden. Nach einem Abschluss gibt es wieder Arbeit. Die zuletzt gelieferte Ware einer Person ist beim nächsten Auftrag dort ausgeschlossen.
+
+![Gespräch mit Mira in Lichtfurt mit einem Beispielauftrag aus der Testwelt](docs/Auftrag.jpg)
+
+### Auftragsreihen
+
+Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du kannst beide parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.
+
+- **Die versunkene Fracht** beginnt bei Mira in Lichtfurt. Schwimme vier Meter und suche an der Westmühle nach dem Zeichen der Fährleute. Entscheide anschließend zwischen der Bergung des Kahns und der Rettung der Besatzung. Die Spur führt über Dornhafen in die Aschengruft.
+- **Das gebrochene Siegel** beginnt bei Jorik in Frostwacht. Untersuche das Frosttor, stelle Dietriche her und bringe sie Brann. Du kannst die Fährte am Adlertor verfolgen oder Ida die Tinte untersuchen lassen. Das Finale führt in beide Hallen des Eisenschlunds.
+
+Die Zeile **Übergabe** benennt die nächste Person. Sind alle Ziele erfüllt, zeigt **Zurück zu …** den Weg dorthin. Geh bis auf 2,6 m an die Person heran. Im Gespräch oder unter **J → Auftragsreihen** kannst du jetzt **Kapitel abschließen** oder am Ende **Reihe abschließen** wählen. Nach dem ersten Kapitel entscheidest du dich direkt für einen der beiden Wege. Die Wahl bleibt für diese Figur bestehen.
+
+Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
+
+In erkundeten Gebieten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
+
+![Kapitelübersicht im Auftragsbuch](docs/Auftragsreihen.jpg)
+
+### Wie die Figuren Aufträge auswählen
+
+Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, Sprechweise und Motivation, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
+
+**KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
+
 ## Fertigkeiten und Rangliste
 
 Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum Abbau jeder erlernten Fertigkeit. Jede Fertigkeit wächst von **0,0 bis 100,0**, jeder Grundwert von **25,0 bis 100,0**. Der gesamte Weg kostet pro Wert **100.000 Übungen** ohne Verluste. Von 0 auf 1 brauchst du 21 Übungen, von 50 auf 51 schon 348 und von 99 auf 100 genau 5.500. Die Anzeige nennt auch die Übungen zwischen zwei Zehnteln. Für Ausrüstung, Zauber und Boni zählt der volle Rang. Ein Nahkampftreffer übt Waffe, Taktik und Anatomie. Für denselben Grundwert zählt er einmal. [Übungen pro Rang](HANDBUCH.md#übungen-pro-rang)
@@ -262,127 +349,6 @@ Unter **K** siehst du die Übung für den nächsten Rang und die Minuten bis zum
 Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede Übung setzt ihre Frist zurück. Es zählt die wache Zeit in der laufenden Welt, auch bei einer zurückgelassenen Figur. Beim Schlafen, nach dem Tod und während eines Serverstillstands ruht die Frist. Die vier Grundwerte bleiben erhalten.
 
 **F2**, **Team → Rangliste** oder **O → Rangliste** zeigt alle Figuren dieser Welt, auch abgemeldete. Jeder Fertigkeitsrang zählt einen Punkt, jedes Zehntel 0,1 Punkte und jeder bekannte Spruch zwölf Punkte. Pro Gütestufe zählt die gezogene Waffe 15 Punkte, Brustschutz und Schild je sechs und die neun übrigen Rüstungs- und Schmuckplätze je zwei. Gewöhnlich zählt als Stufe eins, legendär und mythisch zählen als fünf. Das Maximum für Ausrüstung bleibt bei 225 Punkten. Doppelte Gegenstände im Rucksack zählen nicht mit. Bei Gleichstand teilen sich Figuren den Platz. Grün kennzeichnet Figuren in der Welt.
-
-## Karma und Stadtwachen
-
-Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Spielständen. Am Porträt siehst du deinen eigenen Wert. In der Rangliste unter **F2** oder **Aktionen → Rangliste** steht das Karma neben dem Namen. Die Platzierung richtet sich weiterhin nach Fertigkeiten, Ausrüstung und Sprüchen.
-
-| Handlung | Karma |
-| --- | ---: |
-| Geborgenes Team- oder Gildengepäck persönlich zurückgeben | +4 je Besitzer und 30 Minuten |
-| Auftrag oder Etappe abschließen | +4 bzw. +5 |
-| Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +10 bzw. +15 |
-| Zu einem gewonnenen Weltereignis beitragen | +12 |
-| Stärkeres feindliches Monster besiegen | +1 bis +5 je nach Stärke (schwache Gegner 0) |
-| Champion, Dungeon-Endboss oder Weltboss besiegen | +10, +15 bzw. +20 |
-| Bäume mit Feuermagie entzünden | −4 |
-| Friedliches, zähmbares Wildtier töten | −6 |
-| Taschendiebstahl oder fremdes Getreide ernten | −12 |
-| Fremdes Gepäck plündern | −15 |
-| Fremdes bemanntes Boot in Brand setzen oder Hofschwein töten | −18 |
-| Hofkuh töten | −24 |
-| Bauern töten | −45 |
-| Stadtwache töten | −60 |
-| Im PvP eine Figur mit tatsächlich positivem Karma töten | −100 |
-
-Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töten kostet Karma; leere Beutel und automatische Rückgaben ändern das Karma nicht. Bei null lassen dich Wachen passieren. Unter null sehen andere Spieler deine Figur, den Namen und deinen Punkt auf der Minikarte rot.
-
-![Rangliste mit Karma und rot markierter Figur in Lichtfurt](docs/Karma.jpg)
-
-**Schutz in Orten.** Für einen Angriff oder Diebstahl zwischen Spielern müssen beide außerhalb von Schutzzonen sein und PvP muss aktiviert sein. Das gilt auch bei negativem Karma und an unbesetzten Wachposten. An der Ortsgrenze kannst du weder hinein- noch hinausschießen.
-
-**Patrouillen.** In jedem Ort geht eine Wache Streife, in Goldhain eine zweite am Schloss. Bei negativem Karma kannst du einen Bogen um sie machen. Eine Wache bemerkt dich auf etwa sechs Meter und warnt dich vor dem ersten Schlag. Du kannst fliehen oder dich gegen deinen Verfolger wehren. Wachen haben 560 Leben. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
-
-![Stadtwache von Lichtfurt mit vollen Lebenspunkten nach ihrer Rückkehr](docs/Stadtwache.jpg)
-
-**Festnahme.** Besiegt dich eine Wache, kommst du mit deiner Ausrüstung und allen Fertigkeiten in den Kerker. Warte drei Minuten, auch offline, oder tippe auf **Freikaufen** für 60 Gold. Danach lassen dich die Wachen zwei Minuten in Ruhe. Dieses freie Geleit ändert deinen Ruf nicht und schützt ausschließlich vor Stadtwachen.
-
-![Kerker von Lichtfurt mit Restzeit und Freikauf](docs/Kerker.jpg)
-
-## Teams und Heilung
-
-1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
-2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
-3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
-4. Monsterbeute wandert direkt in den Rucksack. Den Wurf auf Ausrüstung erhält die Figur mit dem letzten Treffer auch aus der Ferne. Lebende, aktive Teammitglieder mit Sichtkontakt zum Gegner innerhalb von 18 m bekommen je einen eigenen Wurf. Das gilt auch für Heiler. Das Team teilt das Gold. Restgold, Materialien und Schriftrollen bleiben bei der Figur mit dem letzten Treffer.
-5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
-6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Der Server stellt das Gepäck spätestens zehn Minuten nach der Bergung automatisch zu. Die Rückgabe erfolgt sofort, wenn ihr euch weder ein Team noch eine Gilde teilt. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
-
-**Teammitglieder wiederfinden.** Die Nummer am Lebensbalken entspricht der Markierung auf Weltkarte und Minikarte. Am Rand der Minikarte erkennst du, in welcher Richtung entfernte Mitglieder sind. Wähle **Team (9) → Finden** beim Namen oder tippe auf die Nummer auf der Weltkarte (**M**). Richtung und Entfernung folgen der Figur. In anderen Räumen und Dungeons siehst du zuerst den passenden Zugang oder Ausgang. Bei Ankunft oder mit **×** erscheint dein vorheriges Auftragsziel wieder.
-
-Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, inhaftierte oder gefallene Figuren verschwinden von der Karte. Entdeckte Gebiete bleiben für jede Figur getrennt.
-
-![Hagen und die eigene Waldhütte auf der Weltkarte mit Entfernung und Richtung](docs/Teamkarte.jpg)
-
-![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
-
-![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
-
-### Übungsduelle
-
-1. Trefft euch draußen zu Fuß und außerhalb eines Kampfes. Öffne **9 → Team → Übungsduell**. Wähle **Jeder gegen jeden** für zwei bis acht Personen oder **Zwei Seiten** für bis zu vier pro Seite.
-2. Lade sichtbare Figuren im Umkreis von 18 m ein. Bei zwei Seiten ordnest du jede Einladung Blau oder Rot zu. Auch Freunde aus Team und Gilde können mitkämpfen. Die Runde hat 90 Sekunden für die Anmeldung. Bei geänderter Besetzung müssen die Eingeladenen erneut zustimmen.
-3. Sobald alle angenommen haben, wählt die Leitung **Duell starten**. Nach drei Sekunden geht es im eigenen Kampfring los. Wähle dein Ziel und nutze die üblichen Angriffe. Wer zuletzt steht, gewinnt. Nach fünf Minuten endet das Duell spätestens.
-4. Über **Team → Aufgeben** kehrst du zurück. Auch nach einer Niederlage oder Trennung bleibt die ursprüngliche Figur erhalten. Nur die Kopien im Ring kämpfen. Von außen sind Angriffe und Heilung ausgeschlossen. Ein Duell kostet weder Gegenstände noch Karma und bringt keine dauerhafte Übung oder Beute.
-
-## Gilden
-
-**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
-
-- **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
-- **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** einen Teil ihres Namens eingeben. Du siehst bis zu fünf passende Figuren, auch wenn sie offline sind. Für Jörg genügt beispielsweise `joer`. Tippe auf den Namen oder wähle ihn mit **↑ / ↓** und **Enter**. Erst **Einladen** sendet die Einladung ab. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
-- **Gründen.** Betritt [dein eigenes Haus](#ein-haus-bauen) und öffne **Gilden → Gründen**. Wähle einen freien Namen mit 3 bis 28 Zeichen, eine von sechs Farben und eines von sechs Zeichen. Der Einbau des Gildensteins verbraucht 30 Eisenerz, 8 Mondsplitter und 200 Gold. Damit bist du Gildenmeister.
-
-![Wappen für den Gildenstein mit sechs Farben und sechs Zeichen wählen](docs/Gildenstein.jpg)
-
-Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge und ihren Online-Status. **Weg zeigen** zeigt draußen die Richtung und die Entfernung zum Gildenhaus. Die Weltkarte trägt euer Wappen auch im Nebel, ohne die Umgebung aufzudecken. **H** öffnet vor der Tür die Hausverwaltung.
-
-| Rang | Zusätzliche Rechte |
-| --- | --- |
-| 1 · Mitglied | Gildenchat, Gildenhaus, Einzelheilung und Gepäckbergung |
-| 2 · Herold | Anschlagbrett bearbeiten und Haus mit eigenem Material reparieren |
-| 3 · Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
-| 4 · Gildenmeister | Gildenauftrag abbrechen, Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
-
-**Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
-
-**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
-
-**Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
-
-![Das Gildenhaus mit dem Wappen der Nordwacht auf dem Stein neben dem Ofen](docs/Gildenhaus.jpg)
-
-### Gildenaufträge und Stufen
-
-Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge** oder **F3 → Aufträge** einen Auftrag für die ganze Gilde. Alle Mitglieder können dazu beitragen, auch zu unterschiedlichen Zeiten und ohne Team. Der Server zählt nur neu erarbeitete Fortschritte. Einkäufe und Vorräte im Rucksack zählen nicht. Ihr behaltet die Erzeugnisse.
-
-**Die Nacht der Laternen** ist ein guter Einstieg. Stellt im Handwerk zwölf Fackeln und acht Verbände her. Wenn eine Figur alle Fackeln fertigt und eine andere die Verbände, erhält jede 30 Gold. Die Gilde bekommt 60 Ruhm. Schafft eine Figur alles alleine, erhält sie 60 Gold und die Gilde 48 Ruhm.
-
-- **Ruhm und Stufen** gelten für die ganze Gilde. Sie startet auf Stufe 1. Mit 120, 360, 800 und 1.600 Ruhm erreicht sie die Stufen 2 bis 5. Jede Stufe schaltet neue Aufgaben frei und erhöht das Auftragsgold um fünf Prozentpunkte, bis zu 20 %. Die vier persönlichen Ränge und ihre Rechte bleiben unverändert.
-- **Gemeinsame Arbeit** bringt ab zwei beteiligten Figuren 25 % mehr Ruhm. Die Gilde kann jeweils einen Auftrag ohne Frist bearbeiten. Nur der Gildenmeister kann ihn mit Bestätigung abbrechen. Dabei gehen Fortschritt und Anspruch auf Belohnung verloren. Nach einem Abschluss könnt ihr denselben Auftrag erst nach einem anderen Erfolg wiederholen.
-- **Gold** wird automatisch verteilt. Jedes Teilziel ist gleich viel wert. Wer die Hälfte eines Teilziels erfüllt, bekommt die Hälfte seines Goldanteils. Bei einer Jagd zählt jeder Gegner einmal für die Figur, die ihn besiegt. Ein bereits verdienter Anteil bleibt auch nach Austritt oder Ausschluss erhalten, wenn die Gilde den Auftrag abschließt. Abgemeldete Figuren erhalten ihr Gold ebenfalls.
-- **Chronik** zeigt die letzten acht Abschlüsse, den Ruhm, das verteilte Gold und deinen eigenen Anteil. Außerhalb der Gilde ist nur die Stufe im Verzeichnis zu sehen. [Alle acht Gildenaufträge und Belohnungen](HANDBUCH.md#gildenaufträge).
-
-![Gildenmitglieder sehen im Auftragsfenster den gemeinsamen Fortschritt](docs/Gildenauftrag.jpg)
-
-## Sprachausgabe
-
-**NPCs und die eigene Figur sprechen standardmäßig.** Unter **O → Sprachausgabe** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
-
-- **Aktuelles Ziel anhören.** Beim Öffnen von **Aufträge** hörst du das Ziel der Hauptgeschichte. Hatte dich eine Person losgeschickt, wiederholt sie ihren Auftrag. Sonst übernimmt der Erzähler. Auch unterwegs kannst du die goldene Weganzeige antippen und die Anweisung mit **Anhören** wiederholen. Vor Ort spricht die Figur selbst. Nach dem Treueschwur erklärt dir König Aldren den Weg zu Siva. Sobald du sie erreichst, spricht sie selbst. Während der Einladung liest Kuno den Brief vor.
-- **Nebenaufträge.** Der Name vor dem Text zeigt, wem du zuhörst. Wenn Mira dich zu Nele schickt, hörst du Miras Stimme auch bei der Wiederholung im Buch. Nele reagiert vor Ort auf deine Lieferung. Bei einem abgeschlossenen Einzelauftrag bedankt sich die Person, die ihn dir gegeben hat.
-- **Stille bei Aufträgen.** Falls die NPC-Stimmen in deinem Browser ausgeschaltet sind, kannst du sie direkt im Auftragsbuch einschalten. Bei ausgeschaltetem Spielton schaltet die Taste auch den Ton wieder ein. Wenn du einen Einzelauftrag annimmst, bleibt das Fenster zum Zuhören geöffnet. Mit **Stopp** oder dem Schließen des Fensters beendest du die Wiedergabe.
-- **König Aldren noch einmal hören.** Öffne **Aufträge → Die achte Glocke**. Klappe unten das abgeschlossene Kapitel **Der versiegelte Brief** auf und tippe auf **Anhören**. Stehst du vor Aldren und hast den Treueschwur noch vor dir, hörst du seine Rede direkt im aktuellen Kapitel.
-- **Gespräche.** Du hörst die Begrüßungen, die neuen Antworten im freien Gespräch, die Szenen der Hauptgeschichte, Auftragsdialoge und die Begrüßung am Tresen. Die eigene Figur liest deine Beiträge im Gespräch und Weltchat. Vorherige Nachrichten kannst du über das Lautsprechersymbol hören. **Stopp** oder Schließen des Gesprächs beendet die Wiedergabe.
-- **Stimmen anhören.** Wähle unter **Figur** etwa König Aldren oder Siva aus. Mit **Anhören** wiederholst du die Probe. **Tempo für alle** passt die Geschwindigkeit bei dir an. Auf dem Spielserver haben die 19 benannten Figuren je eine eigene feste deutsche Stimme. Auch der Erzähler, die eigene Figur und die Tresen verwenden Serverstimmen.
-
-Während einer Serverstimme werden Musik, Wind und Wetter leiser. Nach dem letzten Wort oder bei **Stopp** kehren sie zur eingestellten Lautstärke zurück. Kurze Grüße erhalten bei der Berechnung zusätzlichen Sprachkontext, der selbst stumm bleibt. Die Stimmen von Mira und Siva wurden neu besetzt.
-
-Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_PARTY.md) und liefert MP3 über die angemeldete Spielverbindung. Die erste Wiedergabe kann einige Sekunden dauern. Öffentliche Sätze liegen nach der ersten Erzeugung im gemeinsamen Cache. Persönliche Texte und individuelle KI-Antworten bleiben als Ton nur im Arbeitsspeicher der Sitzung. Die [Erinnerung an das Gespräch](#was-eine-person-behält) wird getrennt davon als Text gespeichert. Für die Sprachausgabe geht kein Text an einen externen Sprachdienst.
-
-**Eigener Server.** Das [OpenTofu-Deployment](infra/README.md) richtet Piper ein. Ohne `TTS_HOME` nutzt der Client die bisherigen Browserstimmen mit individueller Wahl. Sie können je nach Gerät abweichen. Stimmen mit dem Zusatz **Netz** können Texte an den Sprachdienst des Geräts senden.
-
-![König Aldren mit der Vorlesefunktion im Kronensaal](docs/Koenig-Aldren.jpg)
 
 ## Schnelltasten und Ausrüstung
 
@@ -485,6 +451,21 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 - **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Weltbosse können allein oder im Team bekämpft werden – allein sind sie äußerst gefährlich, doch es gibt keine feste Team-Sperre mehr, auch nicht wenn Verbündete fallen oder sich zurückziehen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
+## Freie Angriffe und Treffsicherheit
+
+Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche. Für gezielte Geländemagie bleibt **B → Gelände** verfügbar.
+
+Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
+
+Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang bis zu 17 Prozentpunkte, die Waffenfertigkeit oder Magie bis zu fünf weitere. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
+
+## Mit dem Bogen kämpfen
+
+1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
+2. Öffne **I → Bogensymbol** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
+3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
+4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
+
 ## Bei Alrik zaubern lernen
 
 Lege unter **B → Zauberstab anlegen** oder **I → Stabsymbol** den Stab an. Jede Figur hat einen einfachen Grundstab. Ein besserer Stab erhöht den Schaden der Stabangriffe. Für die 23 Sprüche gelten eigene Kosten. Je genannter Zutat brauchst du nur eine Einheit.
@@ -546,6 +527,108 @@ Wähle im Zauberbuch **B → Gelände** oder halte im Stand **Umschalt** beim Au
 ![Ein brennender Baum mit verbleibender Löschzeit](docs/Baumbrand.jpg)
 
 ![Auf dem Eis in Lichtfurt](docs/Eisweg.jpg)
+
+## Karma und Stadtwachen
+
+Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Spielständen. Am Porträt siehst du deinen eigenen Wert. In der Rangliste unter **F2** oder **Aktionen → Rangliste** steht das Karma neben dem Namen. Die Platzierung richtet sich weiterhin nach Fertigkeiten, Ausrüstung und Sprüchen.
+
+| Handlung | Karma |
+| --- | ---: |
+| Geborgenes Team- oder Gildengepäck persönlich zurückgeben | +4 je Besitzer und 30 Minuten |
+| Auftrag oder Etappe abschließen | +4 bzw. +5 |
+| Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +10 bzw. +15 |
+| Zu einem gewonnenen Weltereignis beitragen | +12 |
+| Stärkeres feindliches Monster besiegen | +1 bis +5 je nach Stärke (schwache Gegner 0) |
+| Champion, Dungeon-Endboss oder Weltboss besiegen | +10, +15 bzw. +20 |
+| Bäume mit Feuermagie entzünden | −4 |
+| Friedliches, zähmbares Wildtier töten | −6 |
+| Taschendiebstahl oder fremdes Getreide ernten | −12 |
+| Fremdes Gepäck plündern | −15 |
+| Fremdes bemanntes Boot in Brand setzen oder Hofschwein töten | −18 |
+| Hofkuh töten | −24 |
+| Bauern töten | −45 |
+| Stadtwache töten | −60 |
+| Im PvP eine Figur mit tatsächlich positivem Karma töten | −100 |
+
+Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töten kostet Karma; leere Beutel und automatische Rückgaben ändern das Karma nicht. Bei null lassen dich Wachen passieren. Unter null sehen andere Spieler deine Figur, den Namen und deinen Punkt auf der Minikarte rot.
+
+![Rangliste mit Karma und rot markierter Figur in Lichtfurt](docs/Karma.jpg)
+
+**Schutz in Orten.** Für einen Angriff oder Diebstahl zwischen Spielern müssen beide außerhalb von Schutzzonen sein und PvP muss aktiviert sein. Das gilt auch bei negativem Karma und an unbesetzten Wachposten. An der Ortsgrenze kannst du weder hinein- noch hinausschießen.
+
+**Patrouillen.** In jedem Ort geht eine Wache Streife, in Goldhain eine zweite am Schloss. Bei negativem Karma kannst du einen Bogen um sie machen. Eine Wache bemerkt dich auf etwa sechs Meter und warnt dich vor dem ersten Schlag. Du kannst fliehen oder dich gegen deinen Verfolger wehren. Wachen haben 560 Leben. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
+
+![Stadtwache von Lichtfurt mit vollen Lebenspunkten nach ihrer Rückkehr](docs/Stadtwache.jpg)
+
+**Festnahme.** Besiegt dich eine Wache, kommst du mit deiner Ausrüstung und allen Fertigkeiten in den Kerker. Warte drei Minuten, auch offline, oder tippe auf **Freikaufen** für 60 Gold. Danach lassen dich die Wachen zwei Minuten in Ruhe. Dieses freie Geleit ändert deinen Ruf nicht und schützt ausschließlich vor Stadtwachen.
+
+![Kerker von Lichtfurt mit Restzeit und Freikauf](docs/Kerker.jpg)
+
+## Teams und Heilung
+
+1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
+3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
+4. Monsterbeute wandert direkt in den Rucksack. Den Wurf auf Ausrüstung erhält die Figur mit dem letzten Treffer auch aus der Ferne. Lebende, aktive Teammitglieder mit Sichtkontakt zum Gegner innerhalb von 18 m bekommen je einen eigenen Wurf. Das gilt auch für Heiler. Das Team teilt das Gold. Restgold, Materialien und Schriftrollen bleiben bei der Figur mit dem letzten Treffer.
+5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
+6. Gehe mit dem geborgenen Gepäck zur Person. Tippe auf die Hand mit dem Paket oder wähle **9 → Geborgenes Gepäck → Zurückgeben**. Dafür braucht ihr Sichtkontakt und höchstens drei Meter Abstand. Der Server stellt das Gepäck spätestens zehn Minuten nach der Bergung automatisch zu. Die Rückgabe erfolgt sofort, wenn ihr euch weder ein Team noch eine Gilde teilt. Ein Neustart oder der Tod der helfenden Figur hebt die Sicherung nicht auf.
+
+**Teammitglieder wiederfinden.** Die Nummer am Lebensbalken entspricht der Markierung auf Weltkarte und Minikarte. Am Rand der Minikarte erkennst du, in welcher Richtung entfernte Mitglieder sind. Wähle **Team (9) → Finden** beim Namen oder tippe auf die Nummer auf der Weltkarte (**M**). Richtung und Entfernung folgen der Figur. In anderen Räumen und Dungeons siehst du zuerst den passenden Zugang oder Ausgang. Bei Ankunft oder mit **×** erscheint dein vorheriges Auftragsziel wieder.
+
+Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, inhaftierte oder gefallene Figuren verschwinden von der Karte. Entdeckte Gebiete bleiben für jede Figur getrennt.
+
+![Hagen und die eigene Waldhütte auf der Weltkarte mit Entfernung und Richtung](docs/Teamkarte.jpg)
+
+![Marlis wählt Fenja in Lichtfurt und kann sie direkt einladen](docs/Einladung.jpg)
+
+![Zielauswahl, Lebenspunkte und gezielte Heilung in Lichtfurt](docs/Team.jpg)
+
+### Übungsduelle
+
+1. Trefft euch draußen zu Fuß und außerhalb eines Kampfes. Öffne **9 → Team → Übungsduell**. Wähle **Jeder gegen jeden** für zwei bis acht Personen oder **Zwei Seiten** für bis zu vier pro Seite.
+2. Lade sichtbare Figuren im Umkreis von 18 m ein. Bei zwei Seiten ordnest du jede Einladung Blau oder Rot zu. Auch Freunde aus Team und Gilde können mitkämpfen. Die Runde hat 90 Sekunden für die Anmeldung. Bei geänderter Besetzung müssen die Eingeladenen erneut zustimmen.
+3. Sobald alle angenommen haben, wählt die Leitung **Duell starten**. Nach drei Sekunden geht es im eigenen Kampfring los. Wähle dein Ziel und nutze die üblichen Angriffe. Wer zuletzt steht, gewinnt. Nach fünf Minuten endet das Duell spätestens.
+4. Über **Team → Aufgeben** kehrst du zurück. Auch nach einer Niederlage oder Trennung bleibt die ursprüngliche Figur erhalten. Nur die Kopien im Ring kämpfen. Von außen sind Angriffe und Heilung ausgeschlossen. Ein Duell kostet weder Gegenstände noch Karma und bringt keine dauerhafte Übung oder Beute.
+
+## Gilden
+
+**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
+
+- **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
+- **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** einen Teil ihres Namens eingeben. Du siehst bis zu fünf passende Figuren, auch wenn sie offline sind. Für Jörg genügt beispielsweise `joer`. Tippe auf den Namen oder wähle ihn mit **↑ / ↓** und **Enter**. Erst **Einladen** sendet die Einladung ab. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
+- **Gründen.** Betritt [dein eigenes Haus](#ein-haus-bauen) und öffne **Gilden → Gründen**. Wähle einen freien Namen mit 3 bis 28 Zeichen, eine von sechs Farben und eines von sechs Zeichen. Der Einbau des Gildensteins verbraucht 30 Eisenerz, 8 Mondsplitter und 200 Gold. Damit bist du Gildenmeister.
+
+![Wappen für den Gildenstein mit sechs Farben und sechs Zeichen wählen](docs/Gildenstein.jpg)
+
+Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge und ihren Online-Status. **Weg zeigen** zeigt draußen die Richtung und die Entfernung zum Gildenhaus. Die Weltkarte trägt euer Wappen auch im Nebel, ohne die Umgebung aufzudecken. **H** öffnet vor der Tür die Hausverwaltung.
+
+| Rang | Zusätzliche Rechte |
+| --- | --- |
+| 1 · Mitglied | Gildenchat, Gildenhaus, Einzelheilung und Gepäckbergung |
+| 2 · Herold | Anschlagbrett bearbeiten und Haus mit eigenem Material reparieren |
+| 3 · Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
+| 4 · Gildenmeister | Gildenauftrag abbrechen, Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
+
+**Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
+
+**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
+
+**Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
+
+![Das Gildenhaus mit dem Wappen der Nordwacht auf dem Stein neben dem Ofen](docs/Gildenhaus.jpg)
+
+### Gildenaufträge und Stufen
+
+Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge** oder **F3 → Aufträge** einen Auftrag für die ganze Gilde. Alle Mitglieder können dazu beitragen, auch zu unterschiedlichen Zeiten und ohne Team. Der Server zählt nur neu erarbeitete Fortschritte. Einkäufe und Vorräte im Rucksack zählen nicht. Ihr behaltet die Erzeugnisse.
+
+**Die Nacht der Laternen** ist ein guter Einstieg. Stellt im Handwerk zwölf Fackeln und acht Verbände her. Wenn eine Figur alle Fackeln fertigt und eine andere die Verbände, erhält jede 30 Gold. Die Gilde bekommt 60 Ruhm. Schafft eine Figur alles alleine, erhält sie 60 Gold und die Gilde 48 Ruhm.
+
+- **Ruhm und Stufen** gelten für die ganze Gilde. Sie startet auf Stufe 1. Mit 120, 360, 800 und 1.600 Ruhm erreicht sie die Stufen 2 bis 5. Jede Stufe schaltet neue Aufgaben frei und erhöht das Auftragsgold um fünf Prozentpunkte, bis zu 20 %. Die vier persönlichen Ränge und ihre Rechte bleiben unverändert.
+- **Gemeinsame Arbeit** bringt ab zwei beteiligten Figuren 25 % mehr Ruhm. Die Gilde kann jeweils einen Auftrag ohne Frist bearbeiten. Nur der Gildenmeister kann ihn mit Bestätigung abbrechen. Dabei gehen Fortschritt und Anspruch auf Belohnung verloren. Nach einem Abschluss könnt ihr denselben Auftrag erst nach einem anderen Erfolg wiederholen.
+- **Gold** wird automatisch verteilt. Jedes Teilziel ist gleich viel wert. Wer die Hälfte eines Teilziels erfüllt, bekommt die Hälfte seines Goldanteils. Bei einer Jagd zählt jeder Gegner einmal für die Figur, die ihn besiegt. Ein bereits verdienter Anteil bleibt auch nach Austritt oder Ausschluss erhalten, wenn die Gilde den Auftrag abschließt. Abgemeldete Figuren erhalten ihr Gold ebenfalls.
+- **Chronik** zeigt die letzten acht Abschlüsse, den Ruhm, das verteilte Gold und deinen eigenen Anteil. Außerhalb der Gilde ist nur die Stufe im Verzeichnis zu sehen. [Alle acht Gildenaufträge und Belohnungen](HANDBUCH.md#gildenaufträge).
+
+![Gildenmitglieder sehen im Auftragsfenster den gemeinsamen Fortschritt](docs/Gildenauftrag.jpg)
 
 ## Tiere und Monster
 
@@ -658,21 +741,6 @@ Die erste automatische Begegnung beginnt 90–150 Sekunden nach dem ersten Betre
 
 ![Spielerin mit Bogen und umherziehender Orkbande in den Honigauen](docs/Orkbande.jpg)
 
-## Freie Angriffe und Treffsicherheit
-
-Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche. Für gezielte Geländemagie bleibt **B → Gelände** verfügbar.
-
-Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
-
-Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang bis zu 17 Prozentpunkte, die Waffenfertigkeit oder Magie bis zu fünf weitere. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
-
-## Mit dem Bogen kämpfen
-
-1. Stelle unter **C** einen Bogen aus 4 Holz und 2 Glutharz her. Aus 1 Holz und 1 Eisenerz erhältst du mindestens 10 Pfeile. Alternativ verkauft der Markt Bögen für 34 Gold und Pfeile für je 2 Gold.
-2. Öffne **I → Bogensymbol** oder klicke beim Bogen auf **Anlegen**. Ein Häkchen, der Köcher und die Pfeilzahl am Angriffsfeld zeigen die aktive Waffe.
-3. Tippe auf einen Gegner in Schussweite, um einmal zu schießen. Mit einem Linksklick der Maus nähert sich die stehende Figur bei Bedarf bis auf Schussweite. Wenn du selbst mit Tasten oder Steuerknüppel läufst, schießt sie direkt. Oder visiere eine Kreatur mit **Umschalt + Klick** an und feuere mit der **Leertaste**. Der Standardschuss reicht 22 m und kostet nur fünf Ausdauer, auch bei leerem Köcher.
-4. **Adlerauge** trifft auf 33 m mit 395 % Grundschaden. Der **Fesselpfeil** verlangsamt Verfolger auf bis zu 24 m. Für die **Salve** reicht ein Pfeil im Rucksack. Fünf Geschosse decken einen Fächer von 72° und 23 m ab. Bis zu fünf Monster erleiden je 205 % eines normalen Treffers. Die Prozentwerte beziehen sich auf Monster.
-
 ## Flüsse und Seen durchschwimmen
 
 Gehe einfach am Ufer ins Wasser oder klicke ans andere Ufer. Deine Figur beginnt automatisch zu schwimmen. In Lichtfurt kannst du es ein paar Schritte nördlich der Ostbrücke ausprobieren. Brücken und der Steg in Dornhafen bleiben begehbar.
@@ -680,57 +748,6 @@ Gehe einfach am Ufer ins Wasser oder klicke ans andere Ufer. Deine Figur beginnt
 Alle vier geschwommenen Meter trainierst du **Schwimmen** unter **K → Wildnis & Tiere**. Die Strecke bleibt beim Abmelden erhalten. Die Fertigkeit steigert das Geschick und erhöht das Tempo von 2,35 auf bis zu 4,55 m/s. Gleichzeitig sinkt der Ausdauerverbrauch von 1,6 auf 0,7 Punkte pro Meter. Ohne Ausdauer schwimmst du mit 1,35 m/s weiter. Bleib kurz stehen, um durch Wassertreten wieder Kraft zu sammeln. Im Wasser gibt es keinen Sprint und kein Ertrinken. Geangelt wird vom Ufer, von Brücken und vom Steg aus.
 
 ![Schwimmen bei Lichtfurt](docs/Schwimmen.jpg)
-
-## Gespräche am Stadtplatz und am Markt
-
-Die 19 Gesprächspartner begrüßen dich von sich aus, sobald du bis auf 2,6 m herankommst, am Königshof bis auf 2,9 m. Sie erkennen frühere Begegnungen und weisen auf offene Aufträge oder abholbereite Belohnungen hin. Nur du siehst die Sprechblase und die Nachricht im Protokoll. Über **Porträt → Sprachausgabe → NPCs** kannst du sie auch hören. Für die kurzen, vorab geschriebenen Zurufe wird der KI-Dienst nicht aufgerufen. Das Gesprächsfenster bleibt geschlossen. Zwischen Zurufen liegen mindestens acht Sekunden. Dieselbe Person grüßt frühestens nach 90 Sekunden und erst, wenn du mehr als 4,5 m weg warst.
-
-In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
-
-- Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
-- Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
-- Die 19 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
-- Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
-
-![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
-
-### Was eine Person behält
-
-Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Person im Spielstand. Beim nächsten Senden erhält der KI-Dienst diesen Ausschnitt, deine neue Nachricht, die Rolle, das Wetter, ein aktives Weltereignis sowie den Stand deiner Aufträge bei dieser Person und deiner Auftragsreihen. Bei Alrik erhält der Dienst zusätzlich deinen Magierang und die Namen der bekannten Sprüche. Kontodaten, Figurenname, Position und Weltchat werden dabei nicht automatisch mitgeschickt. Gib keine persönlichen Daten ein. Andere Spielende sehen das Gespräch nicht im Weltchat.
-
-**Verlauf löschen** entfernt diese Erinnerung aus der laufenden Welt und verwirft eine noch ausstehende Antwort. Frühere Sicherungen und bereits an den Modelldienst übermittelte Inhalte können davon unberührt bleiben.
-
-## Nebenaufträge in den fünf Orten
-
-In Lichtfurt gehen drei, in den übrigen Städten je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
-
-1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
-2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.
-3. Bringe die Ware zur selben Person zurück. Ein Häkchen zeigt die mögliche Übergabe. Öffne das Gespräch oder **J** und klicke **Abgeben**. Du erhältst Gold und einen Verband oder bei Erkundungen eine Reiserune. Nach einem Verlust musst du die Ware für die Abgabe ersetzen. Der Fortschritt bleibt bestehen.
-4. Über **Aufgeben** kannst du einen angenommenen Auftrag ohne Auszahlung beenden. Nach einem Abschluss gibt es wieder Arbeit. Die zuletzt gelieferte Ware einer Person ist beim nächsten Auftrag dort ausgeschlossen.
-
-![Gespräch mit Mira in Lichtfurt mit einem Beispielauftrag aus der Testwelt](docs/Auftrag.jpg)
-
-### Auftragsreihen
-
-Unter **J → Auftragsreihen** findest du zwei zusammenhängende Geschichten. Du kannst beide parallel zu deinen Einzelaufträgen spielen. Beginne vor Ort über **E → Reihe beginnen** oder über das Buch in der Nähe der jeweiligen Person.
-
-- **Die versunkene Fracht** beginnt bei Mira in Lichtfurt. Schwimme vier Meter und suche an der Westmühle nach dem Zeichen der Fährleute. Entscheide anschließend zwischen der Bergung des Kahns und der Rettung der Besatzung. Die Spur führt über Dornhafen in die Aschengruft.
-- **Das gebrochene Siegel** beginnt bei Jorik in Frostwacht. Untersuche das Frosttor, stelle Dietriche her und bringe sie Brann. Du kannst die Fährte am Adlertor verfolgen oder Ida die Tinte untersuchen lassen. Das Finale führt in beide Hallen des Eisenschlunds.
-
-Die Zeile **Übergabe** benennt die nächste Person. Sind alle Ziele erfüllt, zeigt **Zurück zu …** den Weg dorthin. Geh bis auf 2,6 m an die Person heran. Im Gespräch oder unter **J → Auftragsreihen** kannst du jetzt **Kapitel abschließen** oder am Ende **Reihe abschließen** wählen. Nach dem ersten Kapitel entscheidest du dich direkt für einen der beiden Wege. Die Wahl bleibt für diese Figur bestehen.
-
-Erledige die Aufgaben des aktuellen Kapitels und bringe geforderte Waren im Rucksack mit. Für eine Aufgabe mit dem Ziel **Einzelauftrag abgeben** musst du im laufenden Kapitel genau bei der genannten Person einen Einzelauftrag abschließen. Du kannst diesen im Gespräch unterhalb der Reihe annehmen.
-
-In erkundeten Gebieten zeigen helle Rauten den Weg zu Orten und Portalen. Im Dungeon markieren sie die gesuchten Räume. Die Endkapitel verlangen keinen Sieg. Besiegst du dort ein Monster, erhältst du bei der Schlussabgabe zusätzlich ein Feuerherz. Jede Figur kann jede Reihe einmal abschließen. Alle Kapitel und Belohnungen stehen im [Handbuch](HANDBUCH.md).
-
-![Kapitelübersicht im Auftragsbuch](docs/Auftragsreihen.jpg)
-
-### Wie die Figuren Aufträge auswählen
-
-Die Reihen haben feste Kapitel und enthalten dynamische Einzelaufträge. Für die Einzelaufträge sendet der Server dem Modell den Beruf und Namen der auftraggebenden Person, ihre Stadt, Sprechweise und Motivation, das Wetter, einen bekannten Ort und eine Auswahl mit Waren, Mengen und Beschaffungswegen. Konten, Heldennamen und Chattexte bleiben dabei auf dem Spielserver. Das Modell wählt eine angebotene Ware, entscheidet über die Erkundung und schreibt Titel und Ansprache. Maßgeblich sind die vom Server erzeugten Auftragszeilen. Der Server prüft Fortschritt, Waren, Empfänger und Distanz und zahlt genau einmal aus.
-
-**KI** kennzeichnet Aufträge mit Modellantwort. Bei fehlender Konfiguration, ungültiger Antwort, Zeitüberschreitung oder ausgeschöpftem Kontingent erzeugt der Server einen **lokalen** Auftrag. Die Spieler können beide Varianten zu Ende führen. Der Server startet höchstens drei Anfragen gleichzeitig und 60 pro Stunde, mit 20 Sekunden Abstand je Figur und neun Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert er 30 Sekunden.
 
 ## Postkutsche und Küstensegler
 
@@ -797,7 +814,6 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 
 ![Glutgewölbe auf der zweiten Ebene der Aschengruft mit gedrehter Kamera auf dem Tablet](docs/Glutgewoelbe.jpg)
 
-
 - **Aschengruft**. Gehe von Lichtfurt 30 Meter nach Süden zum Portal bei X 0 / Z 30. Drücke **E** und verlasse den geschützten Vorraum nach Norden. Auf dem Weg zum Kronenwächter im Nordosten lauern Glutspinnen, Knochenknechte und ein Nebelgeist.
 - **Eisenschlund**. Stelle unter **C** aus einem Mondsplitter und einem Sternkraut eine Reiserune her und reise in der Stadt über **M** nach Frostwacht. Folge dem Weg nach Süden bis X −64 / Z −236. Die Gänge führen von zwei Seiten zum Thronsaal im Norden. Nimm Verbände, Tränke, einen Schild und Dietriche mit.
 - **Orientierung**. Im Dungeon zeigt **M** die erkundeten Gänge, entdeckte Truhen und den südlichen Ausgang. Auf der Oberfläche sind die Portale violett. Die Startbesetzung beider Dungeons lässt sich durch Admins ändern.
@@ -825,6 +841,89 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 ![Ein Landhaus mit zwei Betten, Ofen und Möbeln](docs/Landhaus.jpg)
 
 ![Möbel verschieben in der Waldhütte mit ausgewähltem Steinofen](docs/Einrichtung.jpg)
+
+---
+
+## Lesepfad B · Für Entwickler und Betreiber
+
+*Technische Basisinformationen zu Spieleserver, Client, Persistenz und Zusatzdiensten stehen kompakt in [ARCHITEKTUR.md](ARCHITEKTUR.md). Für den Spieleinstieg siehe [Lesepfad A · Für Spieler](#lesepfad-a--für-spieler).*
+
+## Gemeinsam entwickeln
+
+[Fork erstellen](https://github.com/lweberru/eisenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eisenwacht/issues)
+
+Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md) erlaubt das gemeinsame Entwickeln, Verändern, kostenlose Weitergeben und Betreiben kostenloser Spielserver. Kommerzielle Angebote wie bezahlter Zugang, Ingame-Verkäufe und Werbeeinnahmen sind ausgeschlossen. Für [Drittbestandteile](THIRD_PARTY.md) gelten die jeweils angegebenen Lizenzen.
+
+### Kampfbalance prüfen
+
+Mit `node tools/balance.mjs --case boss-dragon-3-50` tritt ein Dreierteam auf Rang 50 in 100 getrennten Versuchen gegen Rauchnarbe an. `node tools/balance.mjs --list` zeigt alle Begegnungen. Ohne Optionen simuliert das Werkzeug 17.100 Duelle, Wildniskämpfe und Jagden in eigenen Spielwelten. [Versuchsaufbau und Auswertung](BALANCING.md) · [171 Begegnungen vor und nach dem Update](docs/Kampfvergleich.md)
+
+Mit `node tools/magic-balance.mjs` misst du Schaden, Kosten und Angriffszeiten von Stab und Zauberbuch. Mit `node tools/magic-fights.mjs` prüfst du 43 Begegnungen mit Magie in der Arena. [Schadenswerte](docs/Zaubervergleich-0.32.0.md) · [Duelle und Jagden vor und nach dem Update](docs/Magiekaempfe.md)
+
+## Eigener Server
+
+Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist keine Paketinstallation nötig. Unter Windows startet `Start.cmd` den Server und öffnet den Browser. Unter macOS oder Linux geht das mit `sh Start.command`. Alternativ im Projektordner ausführen und [die lokale Welt](http://127.0.0.1:8080/) öffnen.
+
+```sh
+node server/main.js
+```
+
+Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. Das Terminal bleibt während des Spiels offen. Strg+C speichert und beendet die Welt. Bei niedriger Bildrate kannst du unter **O** die Grafik reduzieren. Ohne gespeicherte Wahl kannst du auch mit `/?lite` starten.
+
+| Umgebungsvariable | Standard | Wirkung |
+| --- | --- | --- |
+| HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
+| PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
+| SAVE_FILE | data/world.json | Eine private Datei pro Welt |
+| PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
+| HARVEST | 1 | Anfangsertrag von 1 bis 5 |
+| OPENAI_BASE_URL | leer | OpenAI-kompatible Basis-URL einschließlich /v1. Der Server ergänzt /chat/completions. |
+| OPENAI_MODEL | leer | Modell-ID aus dem Katalog des Anbieters |
+| OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
+| TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
+
+Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
+
+Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
+
+```sh
+PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
+```
+
+### Spielstand ab 0.10
+
+Die Kennungen der Oberflächenkarte und der beiden bisherigen Dungeon-Ebenen bleiben erhalten. Die Erweiterung ergänzt bei Standardwelten einmalig bis zu 50 Spawnpunkte auf drei neuen Ebenen. Ein bestehender Rang bleibt beim Update unverändert. Die Zeit bis zum Abbau beginnt für bisherige Figuren erst im Spiel.
+
+### Spielstand ab 0.9
+
+Der erste Start ergänzt bei Standardwelten einmalig bis zu zehn Pferde und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
+
+### Neue Arten ab 0.7
+
+Die erste Aktualisierung einer Standardwelt ergänzt bis zu 220 neue Spawnpunkte an freien Stellen. Bestehende Punkte bleiben erhalten. Die Erweiterung läuft nur einmal. Welten ganz ohne Standardpunkte behalten ihre eigene Auswahl. Alle Arten stehen im Spawn-Editor zur Verfügung.
+
+### Vor dem Wechsel von 0.2 auf 0.3
+
+Beende den alten Server und sichere den Datenordner privat. Die neue Version übernimmt den vorhandenen Spielstand beim ersten Start. Figuren innerhalb einer verlegten Stadt reisen zur neuen Stadtmitte. Der Server sucht für blockierte Positionen freie Ersatzplätze und behält Inhalte, Eigentümer und bereits bearbeitete Spawnpunkte bei. Gelöschte Gruppen bleiben gelöscht. Eine ältere Serverversion braucht die alte Sicherung und einen eigenen Speicherpfad.
+
+### Transport und Spielstände
+
+Im [STACKIT-Betrieb](infra/README.md) stellt Nginx den Client über HTTPS und die Spielverbindung über WSS bereit. Die bisherigen HTTP-Adressen führen automatisch zur sicheren Adresse. Browser trennen Websitedaten nach Adresse und Protokoll. Bereits einem Konto zugeordnete Figuren bleiben nach dem Wechsel über die Anmeldung erreichbar.
+
+Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
+
+Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
+
+Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Gilden mit Anfragen und Aushängen, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten mit Besuchszeiten, Siegel, Tierstufen, Teamplätze mit kurzer Rückkehrfrist, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
+
+### Entwicklung
+
+- `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
+- `npm run lasttest` erzeugt eine leere Testwelt mit lokalen WebSocket-Spielern an fünf Orten. `npm run lasttest -- --platz` versammelt alle in Lichtfurt. Beide Durchläufe starten bei fünf Figuren und enden bei Überlast oder nach 120 Figuren. Mit gesetztem `TTS_HOME` kommen je Stufe zwei neue Sprachzeilen hinzu. [Messwerte und Grenzen](FEATURES.md#lasttest).
+- `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
+- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` und `client/labyrinth.js` enthalten Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Weltereignisse sind in `client/events.js` definiert, Planung und Belohnungen in `server/events.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
+- Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
+- Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.
 
 ## Ersten Admin einrichten
 
@@ -942,68 +1041,3 @@ Unter **Welt verwalten → Weltereignisse** können alle Admins bei freier Welt 
 2. Wähle einen bestehenden Punkt in der Liste oder **Neu**. Setze seine Position per Kartenklick oder gib X und Z ein. Die Dungeonkarte verwendet eigene Koordinaten. Ein Klick in die Karte übernimmt sie automatisch.
 3. Wähle Art, Anzahl von 1 bis 8 und Wartezeit von 5 bis 3600 Sekunden. Speichern ersetzt die zugehörigen Kreaturen sofort. **Löschen** entfernt nach Bestätigung den Punkt und seine Kreaturen. Die Änderungen bleiben nach einem Neustart erhalten.
 4. Für Gegner sind Schutzgebiete gesperrt. Der Server prüft auch Mauern, Wasser, Hindernisse, Portale und die Obergrenze von 1200 Kreaturen. Hat ein anderer Admin denselben Punkt bearbeitet, öffne den Editor erneut, bevor du weiterarbeitest.
-
-## Eigener Server
-
-Für eine unabhängige Welt entpacke das ZIP vollständig. Mit Node.js ab 22 ist keine Paketinstallation nötig. Unter Windows startet `Start.cmd` den Server und öffnet den Browser. Unter macOS oder Linux geht das mit `sh Start.command`. Alternativ im Projektordner ausführen und [die lokale Welt](http://127.0.0.1:8080/) öffnen.
-
-```sh
-node server/main.js
-```
-
-Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. Das Terminal bleibt während des Spiels offen. Strg+C speichert und beendet die Welt. Bei niedriger Bildrate kannst du unter **O** die Grafik reduzieren. Ohne gespeicherte Wahl kannst du auch mit `/?lite` starten.
-
-| Umgebungsvariable | Standard | Wirkung |
-| --- | --- | --- |
-| HOST | 127.0.0.1 | Bindeadresse. Für alle IPv4-Schnittstellen gilt 0.0.0.0. |
-| PORT | 8080 | Gemeinsamer Port für Browser und WebSocket unter /welt |
-| SAVE_FILE | data/world.json | Eine private Datei pro Welt |
-| PVP | on | Mit off Spielerangriffe und Diebstahl deaktivieren |
-| HARVEST | 1 | Anfangsertrag von 1 bis 5 |
-| OPENAI_BASE_URL | leer | OpenAI-kompatible Basis-URL einschließlich /v1. Der Server ergänzt /chat/completions. |
-| OPENAI_MODEL | leer | Modell-ID aus dem Katalog des Anbieters |
-| OPENAI_API_KEY | leer | Geheimer Zugriffsschlüssel, ausschließlich im Serverprozess |
-| TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
-
-Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.
-
-Gespeicherte Weltregeln haben Vorrang vor den Anfangswerten. Jede gleichzeitig laufende Welt braucht einen eigenen Port und eine eigene Datei. Für einen zweiten lokalen Test ist beispielsweise folgender Aufruf möglich.
-
-```sh
-PORT=8081 PVP=off SAVE_FILE=data/testwelt.json node server/main.js
-```
-
-### Spielstand ab 0.10
-
-Die Kennungen der Oberflächenkarte und der beiden bisherigen Dungeon-Ebenen bleiben erhalten. Die Erweiterung ergänzt bei Standardwelten einmalig bis zu 50 Spawnpunkte auf drei neuen Ebenen. Ein bestehender Rang bleibt beim Update unverändert. Die Zeit bis zum Abbau beginnt für bisherige Figuren erst im Spiel.
-
-### Spielstand ab 0.9
-
-Der erste Start ergänzt bei Standardwelten einmalig bis zu zehn Pferde und 15 Orks. Geänderte und gelöschte Gruppen bleiben erhalten. Die drei Lager stehen an festen Orten. Admins können ihre Besatzung ändern. Bestehende Figuren behalten die sieben früher verfügbaren Sprüche als gelernt. Zum Wirken gelten die neuen Ranggrenzen. Jede Figur erhält einmalig zwei Fackeln. Die bisherige Kartografie bleibt erhalten. Da frühere Spielstände keine genauen Laufwege enthalten, beginnt die neue Erkundungskarte beim nächsten Einloggen am aktuellen Standort.
-
-### Neue Arten ab 0.7
-
-Die erste Aktualisierung einer Standardwelt ergänzt bis zu 220 neue Spawnpunkte an freien Stellen. Bestehende Punkte bleiben erhalten. Die Erweiterung läuft nur einmal. Welten ganz ohne Standardpunkte behalten ihre eigene Auswahl. Alle Arten stehen im Spawn-Editor zur Verfügung.
-
-### Vor dem Wechsel von 0.2 auf 0.3
-
-Beende den alten Server und sichere den Datenordner privat. Die neue Version übernimmt den vorhandenen Spielstand beim ersten Start. Figuren innerhalb einer verlegten Stadt reisen zur neuen Stadtmitte. Der Server sucht für blockierte Positionen freie Ersatzplätze und behält Inhalte, Eigentümer und bereits bearbeitete Spawnpunkte bei. Gelöschte Gruppen bleiben gelöscht. Eine ältere Serverversion braucht die alte Sicherung und einen eigenen Speicherpfad.
-
-### Transport und Spielstände
-
-Im [STACKIT-Betrieb](infra/README.md) stellt Nginx den Client über HTTPS und die Spielverbindung über WSS bereit. Die bisherigen HTTP-Adressen führen automatisch zur sicheren Adresse. Browser trennen Websitedaten nach Adresse und Protokoll. Bereits einem Konto zugeordnete Figuren bleiben nach dem Wechsel über die Anmeldung erreichbar.
-
-Ein selbst betriebener, öffentlich erreichbarer HTTP-Zugang ohne TLS ist ein Testbetrieb. Benutze dort ein eigenes Testpasswort. Die Anmeldedaten werden vor dem Versand mit TweetNaCl verpackt. Per HTTP lässt sich der gelieferte Client samt Schlüsseln manipulieren. Schütze Anmeldungen und Administration mit HTTPS/WSS oder einem vertrauenswürdigen Tunnel. Im Projekt liegen keine Zertifikate. Für eine TLS-Konfiguration setze beide PEM-Pfade und nutze die passende HTTPS-Adresse. Siehe die [OWASP-Empfehlungen zum Transport von Passwörtern](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#transmit-passwords-only-over-tls-or-other-strong-transport).
-
-Der Server speichert Passwörter als [scrypt-Ableitungen mit eigenem Salt](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt) pro Konto. Der Datenordner enthält auch alte Zugangsschlüssel bis zur Übernahme der Figuren. Halte alle Spielstände und Sicherungen privat und außerhalb von `client/`.
-
-Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält Konten, Rollen, Figuren, Gilden mit Anfragen und Aushängen, Karma, Haftzeiten, Rückkehrzeiten der Wachen, Inventar, Fortschritt, Schwimmstrecke, angenommene Aufträge, NPC-Gespräche, Kapitelstände, Entscheidungen und Abschlüsse, Häuser, Lager, Angebote, Kopfgeld, Haustiere, Beute mit Ablaufzeit, Weltregeln, Spawnpunkte und Weltereignisse einschließlich Patrouillen, Beteiligung und nächstem Termin. Weltchat, Verbindungen, reguläre Kämpfe, Positionen der übrigen Monster und die Wartezeiten regulärer Kreaturen werden zurückgesetzt. Erkundungskarten mit Besuchszeiten, Siegel, Tierstufen, Teamplätze mit kurzer Rückkehrfrist, offene Todesentscheidungen, zurückgelassene Figuren, Übungszeiten und die Fristen geernteter Ressourcen bleiben gespeichert. Die Schaltfläche **Sicherung erstellen** ersetzt die letzte Datei `world.json.backup`. Für eine Wiederherstellung den Server anhalten, den aktuellen Stand separat sichern, die gewünschte Kopie als Spielstand einsetzen und neu starten.
-
-### Entwicklung
-
-- `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
-- `npm run lasttest` erzeugt eine leere Testwelt mit lokalen WebSocket-Spielern an fünf Orten. `npm run lasttest -- --platz` versammelt alle in Lichtfurt. Beide Durchläufe starten bei fünf Figuren und enden bei Überlast oder nach 120 Figuren. Mit gesetztem `TTS_HOME` kommen je Stufe zwei neue Sprachzeilen hinzu. [Messwerte und Grenzen](FEATURES.md#lasttest).
-- `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.
-- Der Server simuliert mit 20 Schritten pro Sekunde. Bewegung, Kollisionen und die Darstellung nutzen gemeinsame Weltdaten. `client/depths.js` und `client/labyrinth.js` enthalten Raumpläne und Kreaturen, `client/progression.js` beschreibt die Fertigkeiten. Die Serverregeln liegen in `server/game.js`, `server/abilities.js`, `server/accounts.js` und `server/spawns.js`. Weltereignisse sind in `client/events.js` definiert, Planung und Belohnungen in `server/events.js`. Die Aufgaben stehen in `client/quests.js`, die Prüfungen und Vergabe in `server/quests.js` und der Modellzugriff in `server/story.js`. Die Reihen sind in `client/journeys.js` definiert. `server/journeys.js` prüft die Kapitelübergänge und bucht die Belohnungen.
-- Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
-- Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.
