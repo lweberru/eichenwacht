@@ -1,7 +1,8 @@
 import { impactTime, arrowRelease, techniques } from '../client/combat.js'
-import { depthAt, sight } from '../client/depths.js'
+import { sight } from '../client/depths.js'
 import { dist, safe } from '../client/world.js'
 import { invisible } from './karma.js'
+import { samePlane } from './instances.js'
 
 // Never persist shots or trust client clocks. Keep the actual objects, not just
 // IDs: a new wave, replacement spawn or new session must not inherit a hit.
@@ -14,7 +15,7 @@ export class Projectiles {
     const g = this.g
     const launched = this.clock ? Math.max(this.clock(), g.now) : g.now
     const ms = impactTime(fx, motion)
-    const origin = { x: from.x, z: from.z }
+    const origin = { x: from.x, z: from.z, instance: from.instance || null }
     const shooter = { x: source.x, z: source.z }
     const session = source.name && g.online.get(source.id)
     const profile = g.db.testProfiles?.[source.id]
@@ -52,7 +53,7 @@ export class Projectiles {
               m.death ||
               dist(aim, m) > 16 ||
               invisible(m, g.now) ||
-              depthAt(m) !== depthAt(origin) ||
+              !samePlane(origin, m) ||
               !sight(origin, m)
             )
               return

@@ -4,11 +4,12 @@ import { activated, complete } from '../client/labyrinth.js'
 import { maxima, train } from '../client/progression.js'
 import { allied } from './teams.js'
 import { perform } from './performance.js'
+import { samePlane } from './instances.js'
 
 export function awaken(game, p, o) {
   const d = depthAt(p)
   if (!d) return
-  const group = game.players.filter((q) => q === p || (allied(q, p) && depthAt(q) === d))
+  const group = game.players.filter((q) => q === p || (allied(q, p) && samePlane(q, p)))
   if (group.every((q) => activated(q, d.x, o.index)))
     return game.note(p, 'Dieses Siegel leuchtet bereits.')
   for (const q of group) {
@@ -34,7 +35,7 @@ export function lock(game, p, o) {
   if (!d || !complete(p, d)) return 'Erwecke zuerst die Siegel dieser Ebene. M zeigt Hinweise.'
   if (
     o.vault &&
-    game.mobs.some((m) => m.hp > 0 && (m.type === 'warden' || species[m.type]?.dungeonBoss) && depthAt(m) === d)
+    game.mobs.some((m) => m.hp > 0 && (m.type === 'warden' || species[m.type]?.dungeonBoss) && samePlane(m, p))
   )
     return 'Der Wächter oder Endboss dieser Ebene lebt noch.'
 }
@@ -75,9 +76,9 @@ export class Hazards {
     this.zones = []
     this.recharge = new Map()
   }
-  begin(d, point, r, delay, damage, boss = false) {
+  begin(d, point, r, delay, damage, boss = false, instance = null) {
     const { x, z } = point
-    this.zones.push({ x, z, r, ice: d.ice, boss, delay, until: this.game.now + delay, damage })
+    this.zones.push({ x, z, r, ice: d.ice, boss, delay, until: this.game.now + delay, damage, instance })
   }
   challenge(m, p) {
     const d = depthAt(m),
@@ -87,7 +88,7 @@ export class Hazards {
     const hard = d.grade >= 3 || isBoss
     const radius = isBoss ? 4.1 : hard ? 3.6 : 2.9
     const dmg = isBoss ? 46 : 14 + d.grade * 6
-    this.begin(d, p, radius, hard ? 1450 : 1950, dmg, true)
+    this.begin(d, p, radius, hard ? 1450 : 1950, dmg, true, m.instance || null)
     this.game.cry(m, 'special')
     m.nextBlast = now + (isBoss ? 4200 : hard ? 4800 : 6500)
   }
@@ -101,13 +102,14 @@ export class Hazards {
       if (z.until > now) return true
       if (z.tech === 'fire' || z.tech === 'ice') game.elements.plan(z.tech, z)?.(attacker)
       for (const p of players) {
-        if (p.death || safe(p) || dist(z, p) > z.r || !sight(z, p)) continue
+        if (p.death || safe(p) || !samePlane(z, p) || dist(z, p) > z.r || !sight(z, p)) continue
         if (attacker && !sight(attacker, p)) continue
         if (z.tech === 'roar') p.sp = Math.max(0, p.sp - 16)
         const source = attacker || {
           type: z.boss ? 'warden' : z.ice ? 'frostTrap' : 'fireTrap',
           x: z.x,
           z: z.z,
+          instance: z.instance || null,
         }
         game.event(
           p,
@@ -123,11 +125,13 @@ export class Hazards {
     for (const p of players) {
       const d = depthAt(p)
       if (!d || p.death) continue
+      const inst = p.instance || ''
       for (const plate of d.traps) {
         const target = { x: d.x + plate[0], z: plate[1] }
-        if (this.recharge.get(plate) > now || dist(p, target) > 1.65 || !sight(p, target)) continue
-        this.recharge.set(plate, now + 7000)
-        this.begin(d, target, 2.4, 1800 - d.grade * 100, 9 + d.grade * 5)
+        const key = inst + ':' + d.x + ':' + plate[0] + ',' + plate[1]
+        if (this.recharge.get(key) > now || dist(p, target) > 1.65 || !sight(p, target)) continue
+        this.recharge.set(key, now + 7000)
+        this.begin(d, target, 2.4, 1800 - d.grade * 100, 9 + d.grade * 5, false, p.instance || null)
         game.note(p, d.ice ? 'Frostfalle! Verlasse den Kreis.' : 'Glutfalle! Verlasse den Kreis.', 'bad')
       }
     }

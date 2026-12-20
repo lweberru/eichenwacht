@@ -286,8 +286,8 @@ test('Toolbar swaps and spell reordering persist independently per hero, includi
     q = g.create('two', 'Wiebke')
   const s = g.login('one', () => {})
   const before = orderedSpells(p)
-  assert.equal(before.length, 23)
-  assert.deepEqual(before.slice(0, 2), ['fire', 'heal'])
+  assert.equal(before.length, 16)
+  assert.equal(before[0], 'fire')
   for (const bad of ['__proto__', null, {}, 'field.fire', 'missing']) {
     g.handle(s, { op: 'moveSpell', from: 'heal', to: bad })
     g.handle(s, { op: 'moveSpell', from: bad, to: 'heal' })
@@ -296,7 +296,7 @@ test('Toolbar swaps and spell reordering persist independently per hero, includi
     g.handle(s, { op: 'swapKeys', from: 1, to: i })
     g.handle(s, { op: 'swapKeys', from: i, to: 1 })
   }
-  assert.ok(!p.spellOrder && !p.quick)
+  assert.ok(!p.spellRack && !p.quick)
   const bag = structuredClone(p.bag),
     mana = p.mp
   g.handle(s, { op: 'bind', slot: 1, item: 'field.fire' })
@@ -315,9 +315,8 @@ test('Toolbar swaps and spell reordering persist independently per hero, includi
   assert.equal(orderedSpells(p)[0], 'firewall')
   g.handle(s, { op: 'resetSpells' })
   assert.deepEqual(orderedSpells(p), before)
-  p.spellOrder = ['heal', 'heal', 'removed', 'fire']
-  assert.equal(orderedSpells(p)[0], 'heal')
-  assert.deepEqual(new Set(orderedSpells(p)), new Set(before))
+  p.spellRack = ['heal', 'heal', 'removed', 'fire']
+  assert.deepEqual(orderedSpells(p), ['fire', 'heal'])
 })
 
 test('Drawer shows missing reagents, learning, rank, mana and shared recovery including admin testing', () => {

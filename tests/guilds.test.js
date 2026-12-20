@@ -287,7 +287,7 @@ test('Notices are member-only, escaped and editable from rank two', () => {
   assert.doesNotMatch(html, /<img/)
   assert.doesNotMatch(guildPanel(g.snapshot(b), book(b), 'mine'), /data-guild="transfer"/)
 })
-test('Guild protection prevents PvP, theft and damage. Healing and rescue work without sharing team spells or loot.', () => {
+test('Guild protection prevents PvP, theft and damage. Group spells include nearby guildmates while single-target heals require a team.', () => {
   const { g, a, b, c, create, join, op, guild } = realm()
   const home = create()
   join(b)
@@ -311,11 +311,21 @@ test('Guild protection prevents PvP, theft and damage. Healing and rescue work w
     frame.entities.find((q) => q.id === b.p.id),
     true,
   )
-  assert.doesNotMatch(card, /data-choice="(risk|attack|steal)"/)
-  assert.match(card, /data-choice="heal"/)
+  assert.doesNotMatch(card, /data-choice="(risk|attack|steal|heal|lifeflow|ward)"/)
   assert.match(card, /data-action="invite"/)
-  assert.deepEqual(groupTargets(g, a.p, 'chorus'), [])
+  // Group spells reach nearby guildmates; single-target heal does not
+  assert.deepEqual(
+    groupTargets(g, a.p, 'chorus').map((q) => q.id),
+    [a.p.id, b.p.id],
+  )
   op(a, { op: 'cast', spell: 'heal', id: b.p.id })
+  assert.equal(b.p.hp, 50)
+  a.p.book.push('chorus')
+  a.p.skills.magic = 30
+  a.p.bag.herb = 3
+  a.p.bag.dew = 3
+  a.p.mp = 100
+  op(a, { op: 'cast', spell: 'chorus' })
   assert.ok(b.p.hp > 50)
   g.teams.reward(a.p, { x: 2, z: -25 }, { gold: 30 })
   assert.equal(b.p.bag.gold, 10)

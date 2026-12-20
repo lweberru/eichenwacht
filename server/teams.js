@@ -9,6 +9,8 @@ import { blueprints } from '../client/estate.js'
 import { throne } from '../client/crown.js'
 import { currentVenue } from './visits.js'
 import { maxima } from '../client/progression.js'
+import { combatTime } from '../client/survival.js'
+import { samePlane } from './instances.js'
 
 export const allied = (a, b) => !!a?.team && a.team === b?.team
 export const friends = (a, b) => allied(a, b) || guildmates(a, b)
@@ -24,6 +26,36 @@ export class Teams {
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
   }
   waiting = new Set()
+  portals = new Map()
+  openPortal(p, place, durationSeconds) {
+    if (!p.team) return null
+    const portal = {
+      id: randomUUID(),
+      owner: p.id,
+      ownerName: p.name,
+      x: p.x,
+      z: p.z,
+      floor: depthAt(p)?.x || 0,
+      place,
+      instance: p.instance || null,
+      until: this.game.now + durationSeconds * 1000,
+    }
+    this.portals.set(p.team, portal)
+    for (const q of this.members(p)) {
+      if (q !== p)
+        this.game.note(q, p.name + ' hat ein Teamportal geöffnet · ' + place + ' (' + durationSeconds + ' s).')
+    }
+    return portal
+  }
+  portalFor(p) {
+    if (!p?.team) return null
+    const portal = this.portals.get(p.team)
+    if (!portal || portal.until <= this.game.now) {
+      if (portal) this.portals.delete(p.team)
+      return null
+    }
+    return portal
+  }
   resume() {
     for (const p of this.characters.values()) {
       if (!p.team) continue
@@ -77,12 +109,12 @@ export class Teams {
     if (p.room && p.room.x !== q.room?.x)
       return point({ x: p.room.x, z: blueprints[p.room.size].d - 0.45 }, 'Ins Freie')
     if (here && here !== there) {
-      if (there && here.ice === there.ice && here.floor < there.floor && here.stair)
+      if (there && here.theme === there.theme && here.floor < there.floor && here.stair)
         return point({ x: here.x + here.stair[0], z: here.stair[1] }, 'Zur Treppe')
       return point({ x: here.x, z: 27 }, 'Zum Ausgang')
     }
     if (there && !here) {
-      const dungeon = depths.find((d) => d.ice === there.ice)
+      const dungeon = depths.find((d) => d.theme === there.theme)
       return point(dungeon.gate, dungeon.name + ' · Ebene ' + there.floor)
     }
     if (q.room && !p.room) {
@@ -96,8 +128,18 @@ export class Teams {
     const { p } = s
     if (s.invite?.until <= this.game.now) delete s.invite
     if (!p.team && !s.invite) return
+    const portal = this.portalFor(p)
     return {
       invite: s.invite,
+      portal: portal
+        ? {
+            id: portal.id,
+            owner: portal.owner,
+            ownerName: portal.ownerName,
+            place: portal.place,
+            until: portal.until,
+          }
+        : undefined,
       members: this.members(p).map((q) => ({
         id: q.id,
         name: q.name,
@@ -192,12 +234,35 @@ export class Teams {
       return
     }
     if (!ids) return fail('Gründe erst ein Team.')
+    if (action === 'portal') {
+      const portal = this.portalFor(p)
+      if (!portal) return fail('Es ist derzeit kein Teamportal geöffnet.')
+      if (p.death || p.jail || p.trip || s.match) return fail('Du kannst das Portal gerade nicht nutzen.')
+      if (combatTime(p, g.now) > 0) return fail('Im Kampf kannst du das Teamportal nicht nutzen.')
+      if (p.boat) g.boats.leave(p, false, null)
+      delete p.room
+      Object.assign(p, { x: portal.x, z: portal.z, hidden: 0, mount: null })
+      if (portal.floor) {
+        const inst = portal.instance || g.instances.keyFor(p)
+        p.instance = inst
+        g.instances.ensure(inst, depthAt(p))
+      } else {
+        g.instances.leave(p)
+      }
+      Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
+      s.send({ reset: true, log: 'Durch das Teamportal gereist · ' + portal.place, tone: 'sys' })
+      g.event(p, 'portal', p)
+      return
+    }
     if (action === 'leave' || (action === 'remove' && lead && id !== p.id)) {
       const q = action === 'leave' ? p : this.members(p).find((o) => o.id === id)
       if (!q) return
       announce(q.name + ' verlässt das Team.')
       ids.splice(ids.indexOf(q.id), 1)
-      if (!ids.length) delete this.groups[p.team]
+      if (!ids.length) {
+        delete this.groups[p.team]
+        this.portals.delete(p.team)
+      }
       delete q.team
       this.waiting.delete(q)
       delete q.teamUntil
@@ -221,6 +286,7 @@ export class Teams {
         (q) =>
           q !== p &&
           allied(p, q) &&
+          samePlane(q, monster) &&
           !q.room &&
           !q.trip &&
           !g.online.get(q.id)?.away &&

@@ -272,7 +272,7 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt) {
+export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate) {
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   let trainingFilter = 'Alle'
@@ -354,7 +354,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     sheet.item = key
     send(action)
   }
-  kitDrag(bar, () => state?.me, send, notice, rack.move, putOn)
+  kitDrag(bar, () => state?.me, send, notice, rack.move, putOn, rack.remove, rack.isEditing)
   for (let i = 1; i <= 8; i++)
     bar.insertAdjacentHTML('beforeend', '<button class="action" data-act="' + i + '"></button>')
   for (const [k, v] of Object.entries(menus))
@@ -834,6 +834,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'learn') return send({ op, spell: item })
+    if (op === 'addRackSpell' || op === 'removeRackSpell') return send({ op, spell: item })
     if (op === 'field') {
       open('')
       cast(item, true)
@@ -919,8 +920,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
   }
   function startMate(id) {
-    if (!state.party?.members.some((q) => q.id === id && q.position)) return
-    guideMate(id)
+    if (!state.party?.members.some((q) => q.id === id)) return
+    if (onSelectMate) onSelectMate(id)
+    if (state.party.members.some((q) => q.id === id && q.position)) guideMate(id)
     open('')
   }
   function startHome(id) {
@@ -1048,6 +1050,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       tab,
                       p.bounty,
                       p.quick,
+                      p.spellRack,
+                      page === 'magic' && state.combat > 0,
                       p.book,
                       p.freeCombat,
                       page === 'magic' && atMaster(state),

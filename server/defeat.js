@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { maxima, loseRanks } from '../client/progression.js'
 import { reconcile } from '../client/equipment.js'
 import { label, revivalPoint, zone } from '../client/world.js'
+import { depthAt } from '../client/depths.js'
 import { elixirs } from '../client/arcana.js'
 
 export function deathLosses(p) {
@@ -35,7 +36,16 @@ export function fall(game, p, killer) {
   const losses = deathLosses(p)
   // Hold the original inventory in escrow while the player decides. Income from
   // sales and later event rewards must not become part of a previous death.
-  p.death = { id: randomUUID(), x: p.x, z: p.z, place: zone(p), by, losses, bag: p.bag }
+  p.death = {
+    id: randomUUID(),
+    x: p.x,
+    z: p.z,
+    place: zone(p),
+    by,
+    losses,
+    bag: p.bag,
+    instance: p.instance || null,
+  }
   // Only AI needs the category for future decisions, never a player's identity.
   if (p.automated)
     p.death.cause = {
@@ -96,6 +106,7 @@ export function revive(game, s, { id, choice }) {
         until: game.now + 600000,
         name: p.name,
         ownerId: p.id,
+        instance: d.instance || undefined,
       })
     }
     Object.assign(p, { weapon: 'blade', equipment: {} })
@@ -107,6 +118,11 @@ export function revive(game, s, { id, choice }) {
   const { x, z, name } = revivalPoint(d)
   delete p.death
   Object.assign(p, { ...maxima(p), x, z })
+  if (!depthAt(p)) delete p.instance
+  else if (d.instance) {
+    p.instance = d.instance
+    game.instances.ensure(d.instance, depthAt(p))
+  }
   Object.assign(s, { next: game.now, dx: 0, dz: 0, run: false, goal: null })
   s.send({
     reset: true,

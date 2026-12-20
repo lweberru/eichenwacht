@@ -63,6 +63,8 @@ register(
 )
 register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
+artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
+artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')
 export function art(id) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)

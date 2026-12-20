@@ -12,7 +12,7 @@ import { roomEditor } from './arrange.js'
 import { chapters } from './crown.js'
 import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
-import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
+import { friendly, teammate, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
 import { speechInput } from './stt.js'
 import { gameGestures } from './gestures.js'
@@ -127,6 +127,7 @@ function cast(spell, field = false) {
     return notice('Lege zuerst deinen Zauberstab an.')
   }
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
+  const isMate = teammate(state, focus)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
   // Shift is the sprint modifier while travelling. Explicit field casting
@@ -147,16 +148,23 @@ function cast(spell, field = false) {
     return
   }
   cancelAim()
-  if (spell === 'lifeflow' && target?.type === 'player' && target.id !== state.me.id && !ally)
-    return notice('Wähle ein Mitglied deines Teams oder deiner Gilde.')
-  if (ally && (spells[spell].power || terrain?.duration))
-    return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
+  const singleSupport = spell === 'heal' || spell === 'lifeflow' || spell === 'ward'
+  const offensive = !!(spells[spell].power || terrain?.duration)
+  if (offensive && isMate) {
+    // Automatically deselect a chosen teammate as soon as you cast an offensive spell.
+    focus = null
+  } else if (offensive && ally) {
+    return notice('Dieses Ziel gehört zu deiner Gilde.')
+  }
+  const activeTarget = state?.entities.find((o) => o.id === focus && !o.pet)
+  if (singleSupport && activeTarget?.type === 'player' && activeTarget.id !== state.me.id && !isMate)
+    return notice('Nur Teammitglieder können einzeln geheilt oder geschützt werden.')
   send({
     op: 'cast',
     spell,
-    ...(spells[spell].power || terrain?.duration
-      ? aim(target?.id, spells[spell].range)
-      : { id: (spell === 'heal' || spell === 'lifeflow') && ally ? focus : undefined }),
+    ...(offensive
+      ? aim(activeTarget?.id, spells[spell].range)
+      : { id: singleSupport && isMate ? focus : undefined }),
   })
 }
 function send(data) {
@@ -164,10 +172,15 @@ function send(data) {
 }
 function act(key, id, special) {
   if (!state) return
+  const isMate = teammate(state, focus)
+  if (!id && [1, 2].includes(key) && isMate) {
+    // Deselect teammate automatically when starting a combat attack.
+    focus = null
+  } else if (!id && [1, 2].includes(key) && friendly(state, focus)) {
+    return notice('Dieses Ziel gehört zu deiner Gilde.')
+  }
   const target = state.entities.find((o) => o.id === focus && !o.pet)
-  if (!id && [1, 2].includes(key) && friendly(state, focus))
-    return notice('Dieses Ziel gehört zu deinem Team oder deiner Gilde.')
-  if (key === 3 && friendly(state, focus)) id = focus
+  if (key === 3 && isMate) id = focus
   if (!id && [1, 2, 7].includes(key) && target) id = target.id
   if (!key && !id && interactable?.type === 'player') {
     const pack = state.me.rescued?.find((o) => o.ownerId === interactable.id)
@@ -249,7 +262,11 @@ const ui = setup(
   camera,
   (id, length) => view.speak(id, length),
   stt,
+  selectMate,
 )
+$('#profile')?.addEventListener('click', () => {
+  if (teammate(state, focus)) focus = null
+})
 const editor = roomEditor(() => state, send)
 document.addEventListener('click', (e) => {
   if (!ready || !e.target.closest('[data-arrange]')) return
@@ -261,16 +278,18 @@ function selectMate(id) {
   cancelAim()
   goal = null
   held = false
+  if (!teammate(state, id)) {
+    focus = null
+    return
+  }
   focus = focus === id ? null : id
   notice(
     focus
-      ? 'Heilziel · ' +
+      ? 'Teamziel · ' +
           (state.entities.find((q) => q.id === id)?.name ||
             state.party?.members.find((q) => q.id === id)?.name) +
-          (state.me.book.includes('lifeflow')
-            ? ' · Heilung oder Lebensstrom wirken'
-            : ' · Heilung wirken')
-      : 'Ziel gelöst',
+          ' · Einzel-Heil- & Schutzzauber wirken auf dieses Mitglied'
+      : 'Teamziel abgewählt',
   )
 }
 const group = cooperation(send, selectMate, (choice, id) => {
@@ -280,9 +299,9 @@ const group = cooperation(send, selectMate, (choice, id) => {
   }
   const q = state?.entities.find((o) => o.id === id && o.id === focus && o.type === 'player')
   if (!q) return
-  const { mate, canFight, canSteal, canTalk } = actionsForPlayer(state, q)
+  const { canFight, canSteal, canTalk } = actionsForPlayer(state, q)
   if (choice === 'talk' && canTalk) return ui.chat('world', q.name)
-  if (mate && (choice === 'heal' || choice === 'lifeflow')) cast(choice)
+  if (teammate(state, q.id) && ['heal', 'lifeflow', 'ward'].includes(choice)) cast(choice)
   if (choice === 'attack' && canFight) act(1, id)
   if (choice === 'steal' && canSteal) send({ op: 'steal', id })
 })
@@ -845,7 +864,11 @@ function choose(e) {
   const distance = o && dist(player, o)
   const action = worldAction(e.pointerType, o, distance, hostile && weapons[state.me.weapon].range)
   if (action === 'ignore') return
-  if (friendly(state, o?.id)) return selectMate(o.id)
+  if (teammate(state, o?.id)) return selectMate(o.id)
+  if (o?.id === state?.me?.id) {
+    focus = null
+    return
+  }
   focus = o?.id
   if (e.shiftKey && o?.hp && o.type !== 'player') {
     goal = null

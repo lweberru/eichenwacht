@@ -3,6 +3,7 @@ import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { art } from './itemArt.js'
 import { spellKeys, pin } from './shortcuts.js'
+import { orderedSpells, spellCategory, rackCategories, maxRackTotal } from './bindings.js'
 import { herbs, master } from './arcana.js'
 import { rank, decimal, skillValue } from './progression.js'
 import { dist, names, spells } from './world.js'
@@ -45,6 +46,15 @@ export function spellBook(state, button, touch = false) {
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
       : 'Zaubermeister Alrik steht südlich des Brunnens in Lichtfurt. Lerne bei ihm mit Gold oder einer passenden Schriftrolle.') +
     '</div>'
+  const rackSet = new Set(orderedSpells(p))
+  const catNames = Object.fromEntries(rackCategories)
+  const inFight = state.combat > 0
+  html +=
+    '<p>Zauberleiste · <strong>' +
+    rackSet.size +
+    ' / ' +
+    maxRackTotal +
+    '</strong> Plätze belegt (je Kategorie 2 × 3). Ziehe Sprüche außerhalb des Kampfes in die Zauberleiste rechts oder nutze <b>+ Leiste / − Leiste</b>.</p>'
   const ordered = Object.entries(spells).sort((a, b) => a[1].level - b[1].level)
   for (const known of [true, false]) {
     const list = ordered.filter(([k]) => p.book.includes(k) === known)
@@ -52,6 +62,7 @@ export function spellBook(state, button, touch = false) {
     for (const [k, v] of list) {
       const trained = level >= v.level
       const wait = Math.ceil(remaining(p, k, state.now))
+      const inRack = rackSet.has(k)
       const enough =
         p.weapon === 'magic' &&
         !wait &&
@@ -79,7 +90,9 @@ export function spellBook(state, button, touch = false) {
         (v.range ? ' · ' + v.range + ' m' : '') +
         '<small class="' +
         (trained ? 'sys' : 'gold') +
-        '">Magie ' +
+        '">' +
+        catNames[spellCategory(k)] +
+        ' · Magie ' +
         v.level +
         ' · ' +
         recoverySeconds[k] +
@@ -99,6 +112,12 @@ export function spellBook(state, button, touch = false) {
           ? button(wait ? 'Wirken' : 'Wirken' + (touch ? '' : spellKeys(p, k)), 'cast', k, !enough) +
             (fieldMagic[k] ? button('Gelände', 'field', k, !enough) : '')
           : button('Lernen', 'learn', k, !study)) +
+        button(
+          inRack ? '− Leiste' : '+ Leiste',
+          inRack ? 'removeRackSpell' : 'addRackSpell',
+          k,
+          inFight || (!inRack && rackSet.size >= maxRackTotal),
+        ) +
         pin(p, k) +
         '</span></div>'
     }

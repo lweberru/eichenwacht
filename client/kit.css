@@ -61,9 +61,57 @@
   stroke-width: 1.5;
 }
 #rack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.rack-group {
+  background: #0f162499;
+  border: 1px solid #7f6b4a7a;
+  border-radius: 8px;
+  padding: 5px 6px 6px;
+}
+.rack-group header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #e9d29f;
+}
+.rack-group header small {
+  color: #b4a386;
+  font-size: 10px;
+}
+.rack-grid {
   display: grid;
-  grid-template-columns: repeat(var(--cols), var(--cell));
-  gap: 6px;
+  grid-template-columns: repeat(2, var(--cell));
+  gap: 5px;
+  justify-content: center;
+}
+#rack-list .rack-empty {
+  border: 1px dashed #937d57aa;
+  background: #141d2e80;
+  color: #c8b38a;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+}
+#rack-list .rack-remove {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #9c2a24;
+  border: 1px solid #ffd8c2;
+  color: #fff;
+  font: bold 12px/15px Inter, sans-serif;
+  text-align: center;
+  z-index: 2;
+  cursor: pointer;
 }
 #rack-list.scroll {
   overflow-y: auto;

@@ -407,7 +407,8 @@ test('Both dungeons have reachable chambers, protected entries, return paths and
       assert.equal(town(s.p), undefined)
       assert.equal(g.snapshot(s).weather, 'cave')
     }
-    assert.ok(g.snapshot(a).entities.some((o) => o.id === b.p.id))
+    assert.ok(!g.snapshot(a).entities.some((o) => o.id === b.p.id))
+    assert.notEqual(a.p.instance, b.p.instance)
     a.p.bag.rune = 1
     op(a, { op: 'travel', name: 'Goldhain' })
     assert.equal(depthAt(a.p), d)

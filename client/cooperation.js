@@ -4,6 +4,7 @@ import { dist, revivalPoint, safe, skills } from './world.js'
 import { sight } from './depths.js'
 
 const mates = (state) => state.party?.members || []
+export const teammate = (state, id) => !!id && mates(state).some((q) => q.id === id)
 export const friendly = (state, id) =>
   !!id &&
   (mates(state).some((q) => q.id === id) || !!state.entities?.some((q) => q.id === id && q.guildmate))
@@ -28,6 +29,7 @@ export function partyKey(state) {
   return [
     duelKey(state),
     state.party?.invite,
+    state.party?.portal?.id,
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
     nearby(state).map((o) => [o.id, o.name, o.invited]),
@@ -64,6 +66,20 @@ export function partyPanel(state) {
       button('Annehmen', 'accept', invite.id) +
       button('Ablehnen', 'decline', invite.id) +
       '</div></section>'
+  if (state.party?.portal && state.party.portal.until > state.now) {
+    const portal = state.party.portal
+    const left = Math.max(1, Math.ceil((portal.until - state.now) / 1000))
+    html +=
+      '<section class="loadout"><strong>◎ Teamportal · ' +
+      portal.place +
+      '</strong><p>Geöffnet von ' +
+      portal.ownerName +
+      ' · noch ' +
+      left +
+      ' s.</p><div class="options">' +
+      button('Durch Teamportal reisen', 'portal') +
+      '</div></section>'
+  }
   if (!team.length)
     html +=
       '<p>Wähle eine Figur in Sichtweite bis 18 m. Deine erste Einladung gründet ein Team für bis zu fünf Personen.</p>'
@@ -104,7 +120,7 @@ export function partyPanel(state) {
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an. Wähle einen Lebensbalken und wirke Heilung oder Lebensstrom. Ein Tipp auf das Kreuz wirkt sofort Heilung. Reichweite 10 m mit Sichtkontakt. Erneutes Antippen des Balkens löst das Ziel.</p><p>Monsterbeute landet automatisch im Rucksack. Gold wird mit aktiven Teammitgliedern in Sichtweite bis 18 m geteilt. Gepäck gefallener Spieler sammelst du von Hand auf. Das Gepäck deiner Gruppe kannst du hier zurückgeben. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons landet dein Team automatisch in derselben Team-Instanz. Monsterbeute landet automatisch im Rucksack, Gold wird bis 18 m geteilt. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
   )
 }
 
@@ -157,10 +173,12 @@ export function playerCard(state, q, risk = false) {
     if (state.me.guildRank >= 3 && !q.guilded && !q.away)
       options += '<button data-guild="invite" data-item="' + q.id + '">In Gilde einladen</button>'
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
-    if (mate && !q.away && q.hp > 0) {
+    if (teammate(state, q.id) && !q.away && q.hp > 0) {
       options += button('Heilen', 'heal')
       if (state.me.book.includes('lifeflow') && !(q.lifeflowUntil > state.now))
         options += button('Lebensstrom', 'lifeflow')
+      if (state.me.book.includes('ward') && !(q.ward > state.now))
+        options += button('Mondschutz', 'ward')
     }
     if (canTalk) options += button('Ansprechen', 'talk')
     if (!options) options = '<button data-go="team">Team</button>'
@@ -243,8 +261,8 @@ export function cooperation(send, select, action) {
   dock.onclick = (e) => {
     const button = e.target.closest('button')
     if (!button) return
-    if (button.dataset.treat) send({ op: 'cast', spell: 'heal', id: button.dataset.treat })
-    else select(button.dataset.member)
+    if (button.dataset.portal) send({ op: 'team', action: 'portal' })
+    else if (button.dataset.member) select(button.dataset.member)
   }
   modal.oncancel = (e) => e.preventDefault()
   modal.onclick = (e) => {
@@ -317,52 +335,55 @@ export function cooperation(send, select, action) {
             ? 'Einladung'
             : 'Team'
     const members = mates(state).filter((q) => q.id !== state.me.id)
-    const sig = JSON.stringify(mates(state).map((q) => [q.id, q.name]))
+    const portal = state.party?.portal && state.party.portal.until > state.now ? state.party.portal : null
+    const sig = JSON.stringify([mates(state).map((q) => [q.id, q.name]), portal?.id || ''])
     if (sig !== key) {
       key = sig
-      dock.innerHTML = members
-        .map(
-          (q) =>
-            '<div class="friend"><button data-member="' +
-            q.id +
-            '"><strong>' +
-            (mates(state).indexOf(q) + 1) +
-            ' · ' +
-            q.name +
-            '</strong><span></span><i></i></button><button data-treat="' +
-            q.id +
-            '" aria-label="' +
-            q.name +
-            ' heilen" title="Heilung · Zauberstab, 16 Mana und 1 Sternkraut">✚</button></div>',
-        )
-        .join('')
+      dock.innerHTML =
+        (portal
+          ? '<button class="team-portal" data-portal="1" title="Durch das Teamportal reisen">◎ Teamportal · ' +
+            portal.place +
+            ' <b></b></button>'
+          : '') +
+        members
+          .map(
+            (q) =>
+              '<div class="friend"><button data-member="' +
+              q.id +
+              '"><strong>' +
+              (mates(state).indexOf(q) + 1) +
+              ' · ' +
+              q.name +
+              '</strong><span></span><i></i></button></div>',
+          )
+          .join('')
     }
+    if (portal) {
+      const pBtn = dock.querySelector('.team-portal')
+      if (pBtn) {
+        pBtn.querySelector('b').textContent =
+          Math.max(1, Math.ceil((portal.until - state.now) / 1000)) + ' s'
+        pBtn.disabled = state.combat > 0
+      }
+    }
+    const rows = dock.querySelectorAll('.friend')
     members.forEach((q, i) => {
-      const row = dock.children[i],
-        btn = row.firstElementChild,
-        heal = row.lastElementChild
-      const here = state.entities.find((o) => o.id === q.id)
+      const row = rows[i],
+        btn = row?.firstElementChild
+      if (!btn) return
       const active = q.online && q.hp > 0
-      const reach = here && dist(here, state.me) <= 10 && sight(state.me, here)
+      const aimed = focus === q.id
       btn.disabled = !active
-      btn.classList.toggle('aimed', focus === q.id)
-      btn.setAttribute('aria-pressed', String(focus === q.id))
+      btn.classList.toggle('aimed', aimed)
+      btn.setAttribute('aria-pressed', String(aimed))
+      const num = mates(state).indexOf(q) + 1
+      btn.querySelector('strong').textContent = (aimed ? '◆ ' : '') + num + ' · ' + q.name
       btn.querySelector('span').textContent = !q.online
         ? 'Offline'
         : !q.hp
           ? 'Gefallen'
           : q.hp + ' / ' + q.max
       btn.querySelector('i').style.setProperty('--life', (active ? (100 * q.hp) / q.max : 0) + '%')
-      heal.title =
-        state.me.weapon === 'magic'
-          ? 'Heilung · 16 Mana' + (state.me.freeCombat ? ' · Ohne Zutaten' : ' und 1 Sternkraut')
-          : 'Lege im Zauberbuch den Zauberstab an'
-      heal.disabled =
-        state.me.weapon !== 'magic' ||
-        !active ||
-        !reach ||
-        state.me.mp < 16 ||
-        (!state.me.freeCombat && !state.me.bag.herb)
     })
   }
   return {

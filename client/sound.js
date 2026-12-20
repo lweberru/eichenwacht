@@ -349,6 +349,8 @@ export function soundscape(host = window) {
           heal: [69, 76, 81],
           lifeflow: [62, 69, 74, 76, 81],
           recall: [81, 76, 72, 69, 62],
+          light: [74, 79, 86],
+          portal: [62, 69, 74, 81, 86],
           spring: [69, 72, 76, 79],
         }[fx] || [71, 78],
       )

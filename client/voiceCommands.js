@@ -53,6 +53,8 @@ const spellAliases = {
   trap: ['spreng falle', 'falle legen'],
   invisible: ['unsichtbar'],
   disguise: ['verkleiden'],
+  light: ['laternen licht', 'licht zauber', 'licht'],
+  portal: ['team portal', 'portal öffnen', 'portal'],
 }
 for (const [key, s] of Object.entries(spells)) {
   add([s.name, ...(spellAliases[key] || [])], { type: 'cast', spell: key, label: s.name })

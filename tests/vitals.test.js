@@ -345,7 +345,7 @@ test('Mixed specials beat basic attacks while both sides can win running and ear
   assert.ok(novice > 0 && novice <= 12)
 })
 
-test('Lebensstrom heals the selected ally exactly ten times and cannot be stacked by a second mage', () => {
+test('Lebensstrom heals the selected ally for twenty seconds with a 3 s cooldown and cannot be stacked by a second mage', () => {
   const { g, p, s } = realm()
   const q = g.create('two', 'Kira')
   const target = g.login('two', () => {})
@@ -358,7 +358,7 @@ test('Lebensstrom heals the selected ally exactly ten times and cannot be stacke
   q.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
   assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [226, 7, 7])
-  assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 10000)
+  assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 20000)
   assert.ok(!p.lifeflow)
   const mana = q.mp
   g.handle(target, { op: 'cast', spell: 'lifeflow' })
@@ -369,19 +369,21 @@ test('Lebensstrom heals the selected ally exactly ten times and cannot be stacke
     [4300, 50],
     [9999, 100],
     [10000, 110],
-    [12000, 110],
+    [20000, 210],
+    [22000, 210],
   ]) {
     g.tick(0.05, start + ms)
     assert.equal(q.hp, hp, 'At ' + ms + ' ms')
   }
   assert.equal(q.lifeflow, undefined)
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, undefined)
+  // 3 s cooldown has long elapsed by 22 s, so recasting works immediately
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
-  assert.equal(q.lifeflow, undefined)
-  assert.equal(p.bag.herb, 7)
+  assert.ok(q.lifeflow)
+  assert.equal(p.bag.herb, 6)
 })
 
-test('Lebensstrom rejects strangers, hidden or distant allies, accepts healthy guildmates and stops on death', () => {
+test('Lebensstrom rejects strangers, guild-only players, hidden or distant allies, accepts healthy teammates and stops on death', () => {
   const { g, p, s } = realm()
   mage(p)
   const q = g.create('two', 'Kira')
@@ -392,7 +394,11 @@ test('Lebensstrom rejects strangers, hidden or distant allies, accepts healthy g
   }
   q.hp = 10
   cast()
+  // Guild-only members cannot be single-target healed
   p.guild = q.guild = 'verein'
+  cast()
+  assert.equal(q.lifeflow, undefined)
+  p.team = q.team = 'duo'
   q.x = p.x + 11
   cast()
   q.x = p.x
@@ -415,25 +421,26 @@ test('Lebensstrom rejects strangers, hidden or distant allies, accepts healthy g
   assert.equal(q.lifeflow, undefined)
 })
 
-test('A healthy mage can prepare Lebensstrom, with no overheal or saved-up pulses', () => {
+test('A healthy mage can prepare Lebensstrom for 20 s, with no overheal or saved-up pulses', () => {
   const { g, p, s } = realm()
   mage(p)
   const start = g.now
   const cast = () => g.handle(s, { op: 'cast', spell: 'lifeflow' })
   cast()
-  assert.equal(p.lifeflow.until, start + 10000)
-  g.tick(0.05, start + 6000)
+  assert.equal(p.lifeflow.until, start + 20000)
+  g.tick(0.05, start + 16000)
   assert.equal(p.hp, 350)
   p.hp -= 80
   p.lastHit = g.now
-  g.tick(0.05, start + 7000)
+  g.tick(0.05, start + 17000)
   assert.equal(p.hp, 280)
-  g.tick(0.05, start + 10000)
+  g.tick(0.05, start + 20000)
   assert.equal(p.hp, 310)
   assert.equal(p.lifeflow, undefined)
+  // Cooldown is 3 s, so immediately casting again after 20 s succeeds
   cast()
-  assert.equal(p.lifeflow, undefined)
-  assert.deepEqual([p.bag.herb, p.bag.nettle], [7, 7])
+  assert.ok(p.lifeflow)
+  assert.deepEqual([p.bag.herb, p.bag.nettle], [6, 6])
 })
 
 test('Instant healing spells can be cast at full health for normal costs without reporting a miss', () => {
@@ -467,7 +474,7 @@ test('Self-cast Lebensstrom skips offline pulses and keeps its original deadline
   p.hp = 20
   p.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow' })
-  assert.equal(p.lifeflow.until, start + 10000)
+  assert.equal(p.lifeflow.until, start + 20000)
   assert.match(spellText(p, 'lifeflow', spells.lifeflow, g.now), /10 Leben\/s/)
   g.leave(s, true)
   const restored = new Game(structuredClone(g.db))
@@ -477,10 +484,10 @@ test('Self-cast Lebensstrom skips offline pulses and keeps its original deadline
   assert.equal(back.hp, 20)
   restored.tick(0.05, start + 4000)
   assert.equal(back.hp, 30)
-  restored.tick(0.05, start + 11200)
-  assert.equal(back.hp, 90)
+  restored.tick(0.05, start + 21200)
+  assert.equal(back.hp, 190)
   assert.equal(back.lifeflow, undefined)
-  g.now = start + 11000
+  g.now = start + 21000
   g.login('one', () => {})
   assert.equal(p.lifeflow, undefined)
   assert.equal(p.hp, 20)

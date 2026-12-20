@@ -17,7 +17,7 @@ import { Boats } from './boats.js'
 import { maxHomes } from '../client/estate.js'
 import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
-import { landmarks, tailors } from '../client/world.js'
+import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp } from './techniques.js'
 import { recoverySeconds, duelHealSeconds, repairCost, longestShot } from '../client/combat.js'
 import { Hunts } from './hunts.js'
@@ -38,7 +38,8 @@ import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
 import { combatTime, recovery } from '../client/survival.js'
 import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js'
-import { assign, moveSpell, swapBindings } from '../client/bindings.js'
+import { assign, moveSpell, addRackSpell, removeRackSpell, swapBindings } from '../client/bindings.js'
+import { Instances, samePlane } from './instances.js'
 import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
@@ -222,6 +223,8 @@ export class Game {
     this.elements = new Elements(this)
     this.boats = new Boats(this)
     this.fields = new Fields(this)
+    this.instances = new Instances(this)
+    this.instances.restore()
     this.projectiles = new Projectiles(this)
     this.command = command
     this.events = new WorldEvents(this)
@@ -387,11 +390,16 @@ export class Game {
     if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
     if (fx === 'lifetick') {
       for (const s of this.online.values()) {
-        if (!s.away && dist(s.p, target) < 48 && sight(s.p, target)) s.send(packet)
+        if (!s.away && samePlane(s.p, target) && dist(s.p, target) < 48 && sight(s.p, target))
+          s.send(packet)
       }
       return
     }
-    this.broadcast(packet)
+    for (const s of this.online.values()) {
+      if (s.match && packet.fx) continue
+      if (depthAt(p) && !samePlane(s.p, p)) continue
+      s.send(packet)
+    }
   }
   get players() {
     return [...this.online.values()]
@@ -484,6 +492,7 @@ export class Game {
       !q.jail &&
       !safe(p) &&
       !safe(q) &&
+      samePlane(p, q) &&
       !friends(p, q) &&
       !invisible(q, this.now)
     )
@@ -711,6 +720,8 @@ export class Game {
         'bind',
         'swapKeys',
         'moveSpell',
+        'addRackSpell',
+        'removeRackSpell',
         'resetSpells',
         'resetKeys',
       ].includes(m.op)
@@ -724,12 +735,23 @@ export class Game {
     }
     if (m.op === 'journey') return advance(this, s, m, pay)
     if (m.op === 'quest') return this.quests.handle(s, m, pay)
-    if (m.op === 'moveSpell') {
-      if (!moveSpell(p, m.from, m.to)) return err('Ungültiger Zauberplatz.')
-      return
-    }
-    if (m.op === 'resetSpells') {
+    if (['moveSpell', 'addRackSpell', 'removeRackSpell', 'resetSpells'].includes(m.op)) {
+      if (combatTime(p, now) > 0) return err('Zauberleiste nur außerhalb des Kampfes ändern.')
+      if (m.op === 'moveSpell') {
+        if (!moveSpell(p, m.from, m.to)) return err('Ungültiger Zauberplatz.')
+        return
+      }
+      if (m.op === 'addRackSpell') {
+        const res = addRackSpell(p, m.spell, m.before)
+        if (!res.ok) return err(res.reason || 'Ungültiger Zauberplatz.')
+        return
+      }
+      if (m.op === 'removeRackSpell') {
+        if (!removeRackSpell(p, m.spell)) return err('Spruch nicht in der Zauberleiste.')
+        return
+      }
       delete p.spellOrder
+      delete p.spellRack
       return
     }
     if (m.op === 'swapKeys') {
@@ -1058,7 +1080,7 @@ export class Game {
       arr
         .filter((o) => (!m.id || o.id === m.id) && reach(p, o, range) && sight(p, o))
         .sort((a, b) => dist(p, a) - dist(p, b))[0]
-    const avail = (o) => !(this.spent[o.id] > now)
+    const avail = (o) => !this.instances.isSpent(p, o, now)
     const face = (o) => {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
@@ -1089,7 +1111,7 @@ export class Game {
       const o = nearest(
         [
           ...this.quests.people,
-          ...this.db.loot,
+          ...this.db.loot.filter((o) => samePlane(p, o)),
           ...this.db.homes,
           ...localObjects(p, 10).filter(
             (o) =>
@@ -1115,7 +1137,7 @@ export class Game {
               ].includes(o.type) &&
               (avail(o) || this.elements.blazes[o.id]),
           ),
-          ...this.mobs.filter((o) => o.hp > 0),
+          ...this.mobs.filter((o) => o.hp > 0 && samePlane(p, o)),
         ],
         2.45,
       )
@@ -1151,9 +1173,17 @@ export class Game {
         if (o.type === 'inscription') return readInscription(this, p, o)
         if (o.type === 'portal') {
           if (p.boat) this.boats.leave(p, false, null)
+          const wasUnderground = !!depthAt(p)
+          const destFloor = depthAt(o.dest)
           Object.assign(p, o.dest, { hidden: 0, mount: null })
+          if (destFloor) {
+            if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor)
+            else if (!wasUnderground) this.instances.enter(p, destFloor)
+          } else {
+            this.instances.leave(p)
+          }
           Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
-          s.send({ reset: true, log: depthAt(p)?.name || 'Zurück an der Oberfläche.', tone: 'sys' })
+          s.send({ reset: true, log: destFloor?.name || 'Zurück an der Oberfläche.', tone: 'sys' })
           this.event(p, 'recall')
           return
         }
@@ -1185,7 +1215,7 @@ export class Game {
           rollScroll(items, underground ? 'depth' : 'chest')
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
           grant(this, p, items, o.vault ? 'Kronenschatz' : underground ? 'Dungeontruhe' : 'Schatztruhe')
-          this.spent[o.id] = now + recovery.cache
+          this.instances.markSpent(p, o, now + recovery.cache)
           this.event(p, 'craft', p, undefined, { activity: 'locks' })
           return
         }
@@ -1313,7 +1343,9 @@ export class Game {
       )
       if (farmer) return farmer
     }
-    const choices = this.mobs.filter((o) => o.hp > 0 && (species[o.type].dmg || angry(o, p, this.now)))
+    const choices = this.mobs.filter(
+      (o) => o.hp > 0 && samePlane(p, o) && (species[o.type].dmg || angry(o, p, this.now)),
+    )
     const other = id && this.online.get(id)?.p
     if (other && this.canPvP(p, other)) choices.push(other)
     if (this.arena && !id) choices.push(...this.players.filter((q) => this.canPvP(p, q)))
@@ -1335,7 +1367,7 @@ export class Game {
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
-    const healingSpell = ['heal', 'lifeflow', 'spring', 'chorus'].includes(key)
+    const healingSpell = ['heal', 'lifeflow', 'spring', 'chorus', 'ward', 'light'].includes(key)
     if (!p.boat && swimming(p, this.elements.ice) && !healingSpell)
       return err('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
     if (p.weapon !== 'magic') return err('Lege zuerst im Zauberbuch deinen Zauberstab an.')
@@ -1348,7 +1380,7 @@ export class Game {
     const foe = (spell.power || lasting) && !field ? this.enemy(p, id, spell.range, heading) : null
     if (foe && !this.hunts.canHit(p, foe, true)) return
     const group = key === 'chorus' || key === 'aegis' ? groupTargets(this, p, key) : null
-    if (group && (!p.team || !group.length)) return err('Kein passendes Teamziel im Umkreis von 18 m.')
+    if (group && !group.length) return err('Kein passendes Team- oder Gildenziel im Umkreis von 18 m.')
     if ((spell.power || lasting) && !foe && !field && id)
       return err('Kein gültiges Ziel in Reichweite · ' + spell.range + ' m')
     const effect = lasting
@@ -1359,22 +1391,30 @@ export class Game {
     if ((field || lasting) && !effect) return err('Kein passendes Geländeziel in Reichweite.')
     if (key === 'recall' && p.lastHit && now - p.lastHit < 10000)
       return err('Rückkehr erst 10 Sekunden nach dem letzten Treffer möglich.')
+    if (key === 'portal') {
+      if (!p.team) return err('Für ein Teamportal brauchst du ein Team.')
+      if (p.room || p.trip || p.jail || this.arena)
+        return err('Hier lässt sich kein Teamportal öffnen.')
+    }
     const healing = key === 'heal' || key === 'lifeflow'
-    const patient = healing && id && id !== p.id ? this.online.get(id)?.p : p
-    if (healing) {
+    const singleSupport = healing || key === 'ward'
+    const patient = singleSupport && id && id !== p.id ? this.online.get(id)?.p : p
+    if (singleSupport) {
       if (patient && this.online.get(patient.id)?.match) return err('Die Figur ist im Duell.')
       if (
         !patient ||
         patient.death ||
         patient.jail ||
         (patient !== p && invisible(patient, now)) ||
-        (patient !== p && (!friends(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
+        (patient !== p &&
+          (!allied(p, patient) || !samePlane(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
       )
-        return err('Wähle ein lebendes Team- oder Gildenmitglied in Sichtweite bis 10 m.')
+        return err('Wähle ein lebendes Teammitglied in Sichtweite bis 10 m.')
       if (key === 'lifeflow' && patient.lifeflow?.until > now)
         return err('Auf dieser Figur wirkt bereits Lebensstrom.')
+      if (key === 'ward' && patient.ward > now)
+        return err(patient === p ? 'Der Schild ist bereits aktiv.' : 'Auf dieser Figur wirkt bereits Mondschutz.')
     }
-    if (key === 'ward' && p.ward > now) return err('Der Schild ist bereits aktiv.')
     if (p.mp < spell.mana) return err('Zu wenig Mana.')
     if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     if (spell.power || lasting) delete p.invisibleUntil
@@ -1446,18 +1486,34 @@ export class Game {
       this.event(p, key)
       this.note(p, spell.name + (key === 'disguise' ? ' · 90 Sekunden' : ' · 12 Sekunden'))
     } else if (key === 'ward') {
-      p.ward = now + 20000 + rank(p, 'spirit') * 180
-      this.event(p, key)
+      patient.ward = now + 20000 + rank(p, 'spirit') * 180
+      this.support(p, patient, 1)
+      this.event(p, key, patient)
+      if (patient !== p) this.note(patient, p.name + ' wirkt Mondschutz auf dich.')
+    } else if (key === 'light') {
+      p.litUntil = Math.max(p.litUntil || 0, now + spell.duration * 1000)
+      this.event(p, key, p)
+      this.note(p, 'Laternenlicht erhellt deine Umgebung für 3 Minuten.')
+    } else if (key === 'portal') {
+      const place = depthAt(p)?.name || zone(p)
+      this.teams.openPortal(p, place, spell.duration)
+      this.event(p, key, p)
+      this.note(p, 'Teamportal geöffnet · 90 Sekunden (' + place + ').')
     } else if (key === 'recall') {
+      this.instances.leave(p)
       Object.assign(p, { x: 0, z: 0 })
       Object.assign(s, { dx: 0, dz: 0, goal: null })
       s.send({ reset: true, log: 'Zurück in Lichtfurt.', tone: 'sys' })
       this.event(p, key)
     } else if (key === 'spring') {
-      const friends = this.players.filter(
-        (q) => dist(p, q) <= 7 && sight(p, q) && (q === p || (!this.arena && !p.team) || allied(p, q)),
+      const friendsList = this.players.filter(
+        (q) =>
+          samePlane(p, q) &&
+          dist(p, q) <= 7 &&
+          sight(p, q) &&
+          (q === p || (this.arena ? allied(p, q) : friends(p, q))),
       )
-      for (const q of friends) {
+      for (const q of friendsList) {
         const n = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
         this.support(p, q, n)
         q.hp += n
@@ -1493,6 +1549,7 @@ export class Game {
         .filter(
           (m) =>
             m !== foe &&
+            samePlane(p, m) &&
             this.hunts.canHit(p, m) &&
             m.hp > 0 &&
             (this.arena ? this.canPvP(p, m) : species[m.type].dmg) &&
@@ -1743,6 +1800,7 @@ export class Game {
     this.boats.tick(dt)
     this.projectiles.tick()
     this.watch.tick(dt)
+    this.instances.tick()
     if (!this.arena) this.farms.tick(dt)
     if (!this.arena && this.tickCount % 5 === 0)
       for (const s of this.online.values()) if (!s.match && now >= s.greetAt) this.dialogue.greet(s)
@@ -1771,7 +1829,7 @@ export class Game {
       }
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target)
         m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
-      if (!m.eventId && !players.some((p) => dist(p, m) < 52)) continue
+      if (!m.eventId && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
       if (react(this, m, dt)) continue
       if (m.peace > now) {
         m.target = null
@@ -1784,6 +1842,7 @@ export class Game {
       const visible = players.filter(
         (p) =>
           !p.death &&
+          samePlane(p, m) &&
           !(p.hidden > now) &&
           dist(p, m) < (m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision) &&
           sight(m, p),
@@ -1914,7 +1973,7 @@ export class Game {
       : depthAt(p)
         ? visibility(p, this.now)
         : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
-    const near = (o) => dist(p, o) < range && (!depthAt(p) || sight(p, o))
+    const near = (o) => samePlane(p, o) && dist(p, o) < range && (!depthAt(p) || sight(p, o))
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
@@ -2008,7 +2067,7 @@ export class Game {
       combat: combatTime(p, this.now),
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
-      warnings: this.hazards.zones.filter((o) => near(o) || dist(p, o) <= o.r),
+      warnings: this.hazards.zones.filter((o) => samePlane(p, o) && (near(o) || dist(p, o) <= o.r)),
       boss: this.hunts.snapshot(),
       trail: this.trail(s),
       canTrack: this.hasTrack(s) || undefined,
@@ -2026,7 +2085,7 @@ export class Game {
       now: this.now,
       me: freeCombat(this, p) ? { ...p, freeCombat: true } : p,
       entities,
-      spent: Object.keys(this.spent),
+      spent: this.instances.visibleSpent(p, this.now),
       timber: this.timber,
       fields: this.fields.visible(p, range),
       blazes: Object.values(this.elements.blazes).filter((o) => dist(o, p) < 65),
@@ -2039,7 +2098,9 @@ export class Game {
       homes: this.db.homes.map((h) => this.housing.describe(p, h)),
       boats: this.db.boats.map((b) => this.boats.describe(p, b)),
       offers: this.db.offers,
-      loot: this.db.loot.map(({ bag, claim, ...b }) => ({
+      loot: this.db.loot
+        .filter((o) => samePlane(p, o))
+        .map(({ bag, claim, instance, ...b }) => ({
         ...b,
         guildmate: guildmates(p, this.teams.characters.get(b.ownerId)) || undefined,
         reserved: claim?.until > this.now,

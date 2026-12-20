@@ -16,9 +16,10 @@ import { dist, safe } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
-import { allied } from './teams.js'
+import { allied, friends } from './teams.js'
 import { freeCombat } from './testProfile.js'
 import { healingPower } from '../client/vitals.js'
+import { samePlane } from './instances.js'
 
 export function recharge(p, key, now, seconds) {
   if (key === 'heal') p.healDelay = seconds
@@ -89,6 +90,7 @@ function areaTargets(g, p, t, range, main, heading) {
       if (
         m === main ||
         m.hp <= 0 ||
+        !samePlane(p, m) ||
         (g.arena ? !g.canPvP(p, m) : !species[m.type].dmg) ||
         safe(m) ||
         dist(p, m) > range ||
@@ -250,9 +252,11 @@ export function weaponAttack(g, s, msg, pay) {
 }
 
 export function groupTargets(g, p, key) {
+  if (!p.team && !p.guild) return []
   return g.players.filter(
     (q) =>
-      allied(p, q) &&
+      (q === p || (g.arena ? allied(p, q) : friends(p, q))) &&
+      samePlane(p, q) &&
       !g.online.get(q.id)?.away &&
       dist(q, p) <= 18 &&
       sight(q, p) &&
@@ -271,6 +275,6 @@ export function groupSpell(g, p, key, group) {
       q.aegis = g.now + 12000
       g.event(p, 'ward', q)
     }
-    g.note(q, key === 'chorus' ? 'Chor des Lebens · Teamheilung' : 'Sternenwall · Teamschutz für 12 s')
+    g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · Gruppenschutz für 12 s')
   }
 }

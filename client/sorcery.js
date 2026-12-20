@@ -24,6 +24,8 @@ export const palettes = {
   invisible: [0x599aff, 0x89ffe6],
   disguise: [0xee8844, 0xffedaa],
   recall: [0x188eff, 0x7affff],
+  light: [0xffd86b, 0xfff8c9],
+  portal: [0xb470ff, 0x7cf7ff],
   learn: [0xff9133, 0xffec94],
   elixir: [0x99de49, 0xadffcb],
 }

@@ -78,11 +78,11 @@ Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Selte
 
 Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
 
-Alle 23 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
+Alle 25 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
 
 Wische auf freier Spielfläche nach oben oder unten, um die Kamera zu neigen, und nach links oder rechts, um sie zu drehen. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
 
-Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Mit angelegtem Zauberstab heilt das Kreuz am Lebensbalken direkt für 16 Mana und ein Sternkraut auf bis zu 10 m mit Sichtkontakt. Der Balken selbst setzt das Ziel für **Heilung** oder **Lebensstrom**. Über dem Porträt siehst du die Restzeiten von Mondschutz, Sternenwall und Lebensstrom. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
+Tippe auf eine Figur oder ihren Namen und wähle **Ins Team einladen**. Alternativ findest du unter **Team** (Taste **9**) freie Figuren bis 18 m mit Sichtkontakt. Die erste Einladung erstellt das Team. **Annehmen** oder **Ablehnen** erscheint für 45 Sekunden. Ein Team umfasst bis zu fünf Figuren. Ein Klick auf den Balken in der Teamliste links oben oder auf der Karte wählt das Teammitglied sichtbar als Ziel für Einzelzauber (**Heilung**, **Lebensstrom** oder **Mondschutz** bis 10 m mit Sichtkontakt). Gruppenzauber (**Quellsegen**, **Chor des Lebens**, **Sternenwall**) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt. In Dungeons landet dein Team automatisch in derselben Team-Instanz. Über dem Porträt siehst du die Restzeiten von Mondschutz, Sternenwall und Lebensstrom. **Aktionen → Rangliste** oder **F2** zeigt die Rangliste aus Fertigkeitsrängen, Sprüchen und Ausrüstung.
 
 Die zusätzliche Spalte **Karma** zeigt den Ruf. Unter null sehen andere dich rot. Stadtwachen können dich verhaften. Du kannst drei Minuten warten oder 60 Gold zahlen. Danach hast du zwei Minuten freies Geleit. Besiegte Wachen kehren nach drei Minuten zurück. PvP und Diebstahl setzen voraus, dass beide Figuren außerhalb der Schutzzonen stehen. [Karma und Stadtwachen](README.md#karma-und-stadtwachen).
 
@@ -234,21 +234,23 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | – | Feuerkugel | 0 | Bei Spielbeginn | 9 | 1.6 s | 1 × Glutharz | Reichweite 18 m · 26 Schaden. |
-| – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein befreundetes Ziel um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
+| – | Heilung | 0 | Bei Spielbeginn | 16 | 4 s | 1 × Sternkraut | Heilt dich oder ein gewähltes Teammitglied bis 10 m um 28–88 Leben, abhängig von Magie, Intelligenz und maximalem Leben des Ziels. |
 | F | Frostlanze | 4 | 12 Gold | 15 | 6 s | 1 × Flusstau, 1 × Mondsplitter | Reichweite 20 m · 18 Schaden und 4,5 s Verlangsamung. |
-| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Je nach Geistkunde 20–38 s lang 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
+| – | Laternenlicht | 6 | 16 Gold | 14 | 20 s | 1 × Glutharz | Erhellt 3 Minuten lang deine Umgebung wie eine Laterne – kürzer als eine Fackel, aber jederzeit in Nacht und Dungeon wirkbar. |
+| Q | Mondschutz | 8 | 20 Gold | 20 | 35 s | 1 × Mondsplitter | Schützt dich oder ein gewähltes Teammitglied bis 10 m je nach Geistkunde 20–38 s lang um 8 Schaden weniger pro Monstertreffer. Im PvP erhöht sich die Abwehr um 8. |
 | – | Feuerwand | 10 | 32 Gold | 24 | 16 s | 1 × Glutharz, 1 × Sonnenblatt | Reichweite 18 m · 8 × 2 m quer zur Zielrichtung. 10 s lang 9 Schaden pro Sekunde. |
 | Z | Heimkehr | 12 | 28 Gold | 32 | 60 s | 1 × Glutharz, 1 × Sternkraut, 1 × Flusstau | Nach 10 s ohne Treffer zurück nach Lichtfurt. |
-| – | Lebensstrom | 14 | 45 Gold | 24 | 20 s | 1 × Sternkraut, 1 × Silbernessel | Heilt dich oder ein gewähltes Team- oder Gildenmitglied in Sichtweite bis 10 m für 10 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Nicht stapelbar. |
+| – | Lebensstrom | 14 | 45 Gold | 24 | 3 s | 1 × Sternkraut, 1 × Silbernessel | Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Nicht stapelbar. |
 | – | Eisfläche | 14 | 40 Gold | 20 | 18 s | 1 × Flusstau, 1 × Glockentau | Reichweite 19 m · 10 s lang 4 Schaden pro Sekunde und −55 % Tempo im Umkreis von 3,6 m. |
-| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Heilt im Umkreis von 7 m bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
-| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt verletzte Teammitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
+| G | Quellsegen | 16 | Rolle · Truhen oder starke Gegner | 25 | 20 s | 1 × Flusstau, 1 × Sternkraut | Heilt dich, dein Team und nahe Gildenmitglieder im Umkreis von 7 m um bis zu 90 Leben pro Person und füllt die Ausdauer auf. |
+| – | Chor des Lebens | 18 | 65 Gold | 32 | 18 s | 1 × Sternkraut, 1 × Flusstau | Heilt dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m um bis zu 87 Leben pro Person. |
 | R | Donnerkeil | 20 | Rolle · Truhen oder starke Gegner | 18 | 4.5 s | 1 × Glutharz, 1 × Mondsplitter | Reichweite 16 m · 45 Schaden. |
 | – | Verkleidung | 20 | 55 Gold | 24 | 180 s | 1 × Sternkraut, 1 × Salzrose | 90 Sekunden lang sehen Wachen und andere Spieler mindestens +10 Karma. Dein echter Wert bleibt bestehen. |
 | – | Windwirbel | 22 | 70 Gold | 24 | 14 s | 1 × Silbernessel, 1 × Sternkraut | Reichweite 18 m · 6 s lang 3 Schaden pro Sekunde und Rückstoß in 4,2 m. Entwurzelt Kräuter. |
+| – | Teamportal | 24 | 75 Gold | 40 | 90 s | 1 × Mondsplitter, 1 × Sternkraut, 1 × Flusstau | Öffnet 90 Sekunden lang ein magisches Portal an deinem Standort, durch das Teammitglieder zu dir reisen können – auch in deine Dungeon-Instanz. |
 | X | Feuerring | 25 | Rolle · Truhen oder starke Gegner | 24 | 7 s | 1 × Glutdistel, 1 × Glutharz | Reichweite 17 m · 33 Schaden und 75 % davon an weiteren Monstern in 3,5 m. |
 | – | Sprengfalle | 26 | Rolle · Truhen oder starke Gegner | 23 | 13 s | 1 × Glutharz, 1 × Blutwurz | Reichweite 17 m · Nach 0,55 s scharf. Bei Annäherung auf 1,15 m einmal 55 Schaden in 3,4 m. Hält 60 s, bis zu 3 Fallen gleichzeitig. |
-| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für das Team in Sichtweite bis 18 m. |
+| – | Sternenwall | 28 | 95 Gold | 38 | 32 s | 1 × Mondsplitter, 1 × Silbernessel | 12 s lang 35 % weniger Schaden für dein Team und nahe Gildenmitglieder in Sichtweite bis 18 m. |
 | – | Unsichtbarkeit | 30 | 85 Gold | 32 | 75 s | 1 × Frostlilie, 1 × Flusstau | 12 Sekunden vor Spielern, Wachen und Monstern verborgen. Angriff oder Diebstahl beendet den Zauber. Flächen können dich treffen. |
 | Y | Blutpakt | 32 | Rolle · Dungeontruhen oder Kronenwächter | 23 | 10 s | 1 × Blutwurz, 1 × Nachtlotus | Reichweite 18 m · 34 Grundschaden. Entzieht bis zur Hälfte des Schadens, je nach maximalem Leben höchstens 17–34 Punkte. |
 | – | Eisregen | 38 | Rolle · Dungeontruhen oder Kronenwächter | 34 | 21 s | 1 × Frostlilie, 1 × Glockentau | Reichweite 20 m · 8 s lang 8 Schaden pro Sekunde und kurze Kältestöße in 4,4 m. |

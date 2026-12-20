@@ -81,11 +81,36 @@
   font-size: 21px;
 }
 .friend .aimed {
-  border-color: #9dfccb;
-  box-shadow: 0 0 9px #60eebb81;
+  border-color: #84ffdb;
+  border-width: 2px;
+  background: linear-gradient(112deg, #1b4b4af8, #122c38f2);
+  box-shadow:
+    0 0 12px #5ef6c799,
+    inset 0 0 8px #84ffdb33;
+  color: #e9fff7;
 }
-.friend [data-treat]:disabled {
-  color: #8e918d;
+.team-portal {
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 10px;
+  margin-bottom: 4px;
+  border-radius: 7px;
+  border: 1px solid #b484ff;
+  background: linear-gradient(112deg, #321f58f2, #1a1936ec);
+  color: #efe2ff;
+  font: 600 12px Inter, sans-serif;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 0 10px #9662ff55;
+}
+.team-portal b {
+  color: #8df6ff;
+  font-variant-numeric: tabular-nums;
+}
+.team-portal:disabled {
+  opacity: 0.55;
 }
 #fallen {
   padding: 25px 28px;

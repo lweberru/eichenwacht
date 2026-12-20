@@ -33,7 +33,7 @@ export function potionText(p, key) {
 export function spellText(p, key, spell, now) {
   if (key === 'lifeflow')
     return (
-      'Einzelheilung · Team oder Gilde bis 10 m · ' +
+      'Einzelheilung · Selbst oder Team bis 10 m · ' +
       spell.duration +
       ' s lang bei dir +' +
       healingPower(p, key) +
@@ -41,9 +41,9 @@ export function spellText(p, key, spell, now) {
     )
   if (['heal', 'spring', 'chorus'].includes(key)) {
     const text = {
-      heal: 'Einzelheilung · Team oder Gilde bis 10 m',
-      spring: 'Quellsegen bis 7 m · volle Ausdauer',
-      chorus: 'Teamheilung in Sichtweite bis 18 m',
+      heal: 'Einzelheilung · Selbst oder Team bis 10 m',
+      spring: 'Gruppenheilung (Team & Gilde) bis 7 m · volle Ausdauer',
+      chorus: 'Gruppenheilung (Team & Gilde) in Sichtweite bis 18 m',
     }[key]
     return (
       text +

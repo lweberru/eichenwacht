@@ -1,12 +1,14 @@
 import { binding, shortcut } from './bindings.js'
 import { slotKey } from './keyboard.js'
+import { spells } from './world.js'
 
 // Use one pointer for mouse, pen or thumb. Capture only after leaving the tap
 // threshold, even if an incoming snapshot replaces the original inventory row.
-export function kitDrag(bar, read, send, notice, move, putOn) {
+export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEditing = () => false) {
   let drag, suppress
   function begin(e) {
-    if (drag || e.button !== 0 || !read() || e.target.closest('dialog')) return
+    if (drag || e.button !== 0 || !read() || e.target.closest('dialog') || e.target.closest('[data-rack-remove]'))
+      return
     const el =
       e.target.closest(
         '[data-kit],#bar [data-act],.key-slots [data-slot],[data-drag],[data-pin],[data-choice-key]',
@@ -17,6 +19,7 @@ export function kitDrag(bar, read, send, notice, move, putOn) {
     const key = from ? binding(read(), from) : el.dataset.drag || el.dataset.pin || el.dataset.choiceKey
     if (!el.dataset.kit && !shortcut(read(), key)) return
     const src = el.closest('.row') || el
+    const rawSpell = el.dataset.rune || (Object.hasOwn(spells, key) ? key : null)
     drag = {
       source: el,
       kit: el.dataset.kit,
@@ -25,7 +28,8 @@ export function kitDrag(bar, read, send, notice, move, putOn) {
       y: e.clientY,
       from,
       key,
-      spell: el.dataset.rune,
+      spell: rawSpell,
+      fromRack: !!el.dataset.rune,
       image: src.querySelector('.art')?.cloneNode(true),
     }
   }
@@ -39,7 +43,8 @@ export function kitDrag(bar, read, send, notice, move, putOn) {
     const editor = over?.closest('#panel.shortcuts [data-slot]')
     if (editor) return editor
     if (inside(bar, e)) return Array.from(bar.children).find((el) => inside(el, e))
-    if (drag.spell) return over?.closest('[data-rune]')
+    if (drag.spell)
+      return over?.closest('[data-rune]') || over?.closest('[data-rack-drop]') || over?.closest('.rack-group')
   }
   function track(e) {
     if (drag?.id !== e.pointerId) return
@@ -83,6 +88,9 @@ export function kitDrag(bar, read, send, notice, move, putOn) {
     }
     const slot = Number(d.destination?.dataset.slot || d.destination?.dataset.act)
     if (d.spell && d.destination?.dataset.rune) return move(d.spell, d.destination.dataset.rune)
+    if (d.spell && (d.destination?.dataset.rackDrop || d.destination?.dataset.rackCat))
+      return move(d.spell, 'cat:' + (d.destination.dataset.rackDrop || d.destination.dataset.rackCat))
+    if (d.fromRack && !d.destination && !slot && isEditing() && removeSpell) return removeSpell(d.spell)
     if (!slot || slot === d.from) return
     if (d.from) send({ op: 'swapKeys', from: d.from, to: slot })
     else send({ op: 'bind', item: d.key, slot })

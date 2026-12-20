@@ -6,6 +6,7 @@ import { angry } from './taming.js'
 import { train } from '../client/progression.js'
 import { fieldDamage } from '../client/vitals.js'
 import { freePoint, versusPlayer } from './combat.js'
+import { samePlane } from './instances.js'
 
 // Only the field geometry goes over the wire. Attribution, rolls, targets
 // and expiry live on the server and never depend on the viewer's frame rate.
@@ -15,7 +16,11 @@ export class Fields {
     this.g = game
   }
   prepare(p, key, range, point, foe, heading) {
-    const target = point === undefined ? foe || freePoint({ ...p }, heading, range) : point
+    const defaultDist = zonesOfMagic[key].width ? 3.2 : 3.8
+    const target =
+      point === undefined
+        ? foe || freePoint({ ...p }, heading, Math.min(range, defaultDist))
+        : point
     if (
       !target ||
       !Number.isFinite(target.x) ||
@@ -33,6 +38,7 @@ export class Fields {
       x,
       z,
       a,
+      instance: p.instance || null,
       start: this.g.now,
       until: this.g.now + zonesOfMagic[key].duration * 1000,
     }
@@ -55,8 +61,8 @@ export class Fields {
   }
   visible(p, range) {
     return this.active
-      .filter(({ area }) => dist(p, area) < range + 5 && sight(p, area))
-      .map((v) => v.area)
+      .filter(({ area }) => samePlane(p, area) && dist(p, area) < range + 5 && sight(p, area))
+      .map(({ area: { instance, ...v } }) => v)
   }
   tick() {
     const g = this.g
@@ -72,7 +78,7 @@ export class Fields {
         p.death ||
         p.trip ||
         p.jail ||
-        depthAt(p) !== depthAt(o) ||
+        !samePlane(p, o) ||
         dist(p, o) > 42 ||
         g.now >= o.until
       )
@@ -92,7 +98,11 @@ export class Fields {
     const g = this.g
     const inside = (m) => m.hp > 0 && insideField(area, m) && !safe(m) && sight(area, m)
     const foes = g.mobs.filter(
-      (m) => inside(m) && (species[m.type]?.dmg || angry(m, p, g.now)) && g.hunts.canHit(p, m),
+      (m) =>
+        samePlane(p, m) &&
+        inside(m) &&
+        (species[m.type]?.dmg || angry(m, p, g.now)) &&
+        g.hunts.canHit(p, m),
     )
     if (g.arena) return g.players.filter((q) => g.canPvP(p, q) && inside(q))
     // Ground targeting must never opt bystanders into PvP.
