@@ -40,8 +40,8 @@ export class Hunts {
   }
   announce(m, phase, send = (v) => this.g.broadcast(v)) {
     const message = {
-      start: 'Ein Weltboss ist erschienen! Zieht als Team los.',
-      join: 'Der Weltboss wartet. Mindestens zwei Teammitglieder.',
+      start: 'Ein Weltboss ist erschienen! Kämpft allein oder im Team.',
+      join: 'Ein Weltboss streift durch die Wildnis.',
       victory: 'Der Weltboss ist gefallen!',
       expired: 'Der Weltboss hat sich zurückgezogen.',
     }[phase]
@@ -62,27 +62,7 @@ export class Hunts {
       if (notify) this.g.note(p, 'Zu weit vom Revier des Gegners entfernt.', 'bad')
       return false
     }
-    if (m.elite !== 'boss') return true
-    const allowed =
-      p.team &&
-      dist(m, p) <= 18 &&
-      this.g.connected(p.id) &&
-      this.g.players.some(
-        (q) =>
-          q !== p &&
-          allied(p, q) &&
-          !safe(q) &&
-          !this.g.online.get(q.id)?.away &&
-          dist(m, q) <= 18 &&
-          sight(q, m),
-      )
-    if (!allowed && notify)
-      this.g.note(
-        p,
-        'Der Weltboss ist geschützt. Du und ein zweites aktives Teammitglied müsst bis auf 18 m heran.',
-        'bad',
-      )
-    return !!allowed
+    return true
   }
   spawn(role, random = Math.random) {
     const { g, data } = this,

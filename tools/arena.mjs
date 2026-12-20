@@ -210,9 +210,7 @@ export function fight(options, seed, mirror = false) {
 function simulate(options, seed, mirror) {
   const { party, elite, type, distance = 10, pots = 2, avoidance = 0.6, seconds = limit } = options
   const normal = options.region
-  if (
-    elite || normal ? party.length > 5 || party.length < (elite === 'boss' ? 2 : 1) : party.length !== 2
-  )
+  if (elite || normal ? party.length > 5 || party.length < 1 : party.length !== 2)
     throw Error('Unzulässige Teamgröße')
   const origin = !normal ? start : normal === 1 ? { x: -26.17, z: -36.33 } : { x: -88, z: 9 }
   const spawns = normal ? [{ id: 'training', ...origin, type, count: 1, seconds: 180 }] : []
@@ -310,7 +308,6 @@ function simulate(options, seed, mirror) {
       if (mob.hp <= 0) return result('win')
       const alive = team.filter((p) => !p.death).length
       if (!alive) return result('loss')
-      if (elite === 'boss' && alive < 2) return result('protected')
     }
   }
   return result('timeout')

@@ -141,6 +141,134 @@ export const journeys = [
       },
     ],
   },
+  {
+    id: 'echo',
+    name: 'Kristall und Sternenlicht',
+    start: 'tilda',
+    chapters: [
+      {
+        title: 'Die alten Steine',
+        waiting: 'Sieh am Steinkreis von Silberhang und am Schrein der alten Eiche nach den Runen.',
+        ready: 'Beide Zeichen zeigen dieselbe grüne Ader tief unter der Steppe. Wähle deine Spur.',
+        npc: 'tilda',
+        story:
+          'Im Archiv fand ich Skizzen einer leuchtenden Höhlenwelt. Besuche den Steinkreis von Silberhang und den Schrein der alten Eiche, um die Peilung zu prüfen.',
+        goals: [visit('Steinkreis von Silberhang'), visit('Schrein der alten Eiche')],
+        reward: { gold: 38, rune: 1 },
+      },
+      {
+        paths: [
+          {
+            choice: 'Über die Kupfersteppe',
+            title: 'Schatten auf der Sonnenuhr',
+            waiting: 'Prüfe die Sonnenuhr der Steppe und bring mir einen Heiltrank für die Kartografen.',
+            ready: 'Der Zeiger weist genau zur Smaragdkaverne im Osten. Jetzt kennen wir den Zugang.',
+            npc: 'lene',
+            story:
+              'Die Sonnenuhr der Steppe soll zur Mittagszeit den Höhleneingang markieren. Suche sie auf und braue einen Heiltrank für Lene in Goldhain.',
+            goals: [visit('Sonnenuhr der Steppe'), goods('potion')],
+            reward: { gold: 56, rune: 2 },
+          },
+          {
+            choice: 'An der Saphirküste entlang',
+            title: 'Treibgut am Südkap',
+            waiting: 'Schau beim Schiffswrack am Südkap vorbei und bring mir zwei frische Fische.',
+            ready: 'Die Seekarte aus dem Wrack nennt tatsächlich eine grüne Grotte unter der Steppe.',
+            npc: 'senn',
+            story:
+              'Am Schiffswrack am Südkap tauchten grüne Kristallsplitter auf. Untersuche das Wrack und fange zwei Fische für Senn in Dornhafen.',
+            goals: [visit('Schiffswrack am Südkap'), goods('fish', 2)],
+            reward: { gold: 56, bandage: 3 },
+          },
+        ],
+      },
+      {
+        title: 'Schlüssel für die Grotte',
+        waiting: 'Hilf mir mit einem Einzelauftrag und bring zwei Dietriche für die versunkenen Truhen.',
+        ready: 'Damit bist du bereit für die Smaragdkaverne. Pass auf die Golems und den Koloss auf.',
+        npc: 'tilda',
+        story:
+          'Bevor du hinabsteigst, erledige bitte einen Einzelauftrag für mich und stelle zwei Dietriche her.',
+        goals: [order('tilda'), goods('lockpick', 2)],
+        reward: { gold: 65, potion: 2, rune: 2 },
+      },
+      {
+        title: 'Das Herz der Smaragdkaverne',
+        waiting: 'Erkunde beide großen Hallen der Smaragdkaverne und berichte mir von dem Leuchten.',
+        ready: 'Unglaublich – eine ganze Höhlenlandschaft unter der Steppe! Diese Entdeckung gehört ins Archiv.',
+        npc: 'tilda',
+        story:
+          'Steige in die Smaragdkaverne östlich der Kupfersteppe hinab. Erkunde die Westgrotte und die Ostgrotte und kehre zu Tilda zurück.',
+        goals: [vault(2, -19, 10, 'Westgrotte'), vault(2, 20, -10, 'Ostgrotte')],
+        reward: { gold: 185, armor: 1, rune: 3 },
+        bonus: 2,
+      },
+    ],
+  },
+  {
+    id: 'shadow',
+    name: 'Schatten über den Bastionen',
+    start: 'arvo',
+    chapters: [
+      {
+        title: 'Wache im Nordfrost',
+        waiting: 'Prüfe die Alte Wetterwarte und die Eisstatue der Nordwacht auf Spuren des Risses.',
+        ready: 'Die Nadeln der Wetterwarte schlagen nach Westen aus. Dort draußen sammeln sich fremde Mächte.',
+        npc: 'arvo',
+        story:
+          'Über dem Nachtforst flackert ein violetter Schein. Untersuche die Alte Wetterwarte und die Eisstatue der Nordwacht und melde mir, was du siehst.',
+        goals: [visit('Alte Wetterwarte'), visit('Eisstatue der Nordwacht')],
+        reward: { gold: 48, rune: 1 },
+      },
+      {
+        paths: [
+          {
+            choice: 'Die Moorlichter prüfen',
+            title: 'Nebel über Schilfgrund',
+            waiting: 'Sieh an der Sumpflaterne von Schilfgrund nach und bring zwei Verbände mit.',
+            ready: 'Das Licht im Moor reagiert auf das Geisterschloss und das Dunkelelfen-Dorf. Eine ernste Warnung.',
+            npc: 'alrik',
+            story:
+              'Im Irrlichtermoor meldet man unheimliche Laternen nahe der Kultisten und Dunkelelfen. Besuche die Sumpflaterne von Schilfgrund und bring Alrik zwei Verbände.',
+            goals: [visit('Sumpflaterne von Schilfgrund'), goods('bandage', 2)],
+            reward: { gold: 64, rune: 2 },
+          },
+          {
+            choice: 'Den Klippen folgen',
+            title: 'Echo am Klippenmonolith',
+            waiting: 'Besuche den Klippenmonolith und bring mir drei Eisenerz für neue Hufeisen.',
+            ready: 'Der Monolith summt im selben Takt wie der Sternenriss im fernen Nordwesten.',
+            npc: 'kuno',
+            story:
+              'Reiter hörten am Klippenmonolith ein fremdes Summen. Untersuche den Stein und bring Kuno drei Eisenerz.',
+            goals: [visit('Klippenmonolith'), goods('ore', 3)],
+            reward: { gold: 68, potion: 2 },
+          },
+        ],
+      },
+      {
+        title: 'Bann gegen den Riss',
+        waiting: 'Hilf mir mit einem Einzelauftrag und bring eine frische Reiserune als Anker.',
+        ready: 'Der Anker hält. Du kannst den Sternenriss im tiefen Nachtforst betreten.',
+        npc: 'arvo',
+        story:
+          'Die Parallelwelt hinter dem Sternenriss verzerrt den Rückweg. Erledige einen Einzelauftrag für Arvo in Frostwacht und bring ihm eine frische Reiserune.',
+        goals: [order('arvo'), goods('rune')],
+        reward: { gold: 78, potion: 3, rune: 2 },
+      },
+      {
+        title: 'Jenseits des Sternenrisses',
+        waiting: 'Kartografiere die beiden schwebenden Inseln im Sternenriss und kehre lebend zurück.',
+        ready: 'Du hast das Reich jenseits des Risses gesehen und bist zurückgekehrt. Ganz Eichenwacht schuldet dir Dank.',
+        npc: 'alrik',
+        story:
+          'Betritt den Sternenriss tief im Nachtforst, erreiche die Westinsel und die Ostinsel und berichte Alrik von dieser Parallelwelt.',
+        goals: [vault(3, -18, 10, 'Westinsel'), vault(3, 19, 10, 'Ostinsel')],
+        reward: { gold: 220, sword: 1, rune: 4 },
+        bonus: 3,
+      },
+    ],
+  },
 ]
 
 export function chapter(series, progress) {

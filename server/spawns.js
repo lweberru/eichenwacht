@@ -1,5 +1,5 @@
 import { organize } from './habitats.js'
-import { strength, addOrcs } from './frontier.js'
+import { strength, addOrcs, addBastions } from './frontier.js'
 import { mounts } from '../client/mounts.js'
 import { addHerds, addFauna, addWaterFauna } from './fauna.js'
 import { randomUUID } from 'node:crypto'
@@ -18,14 +18,17 @@ export function populate(game) {
   addFauna(game.db)
   addHerds(game.db, mounts)
   addOrcs(game.db)
+  addBastions(game.db)
   addWaterFauna(game.db)
-  if (!game.db.labyrinthVersion) {
-    game.db.labyrinthVersion = 1
+  if ((game.db.labyrinthVersion || 0) < 2) {
+    const prev = game.db.labyrinthVersion || 0
+    game.db.labyrinthVersion = 2
     const points = game.db.spawns
     if (points.some((p) => /^(a\d+|d[01]-\d+)$/.test(p.id))) {
       let free = 1200 - points.reduce((n, p) => n + p.count, 0)
+      const pattern = prev < 1 ? /^d[2345678]-/ : /^d[5678]-/
       for (const c of creatures) {
-        if (!/^d[234]-/.test(c.id) || points.some((p) => p.id === c.id) || free <= 0) continue
+        if (!pattern.test(c.id) || points.some((p) => p.id === c.id) || free <= 0) continue
         points.push({ ...c, count: 1 })
         free--
       }

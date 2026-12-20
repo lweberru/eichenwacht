@@ -504,13 +504,11 @@ test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team
   assert.ok(c.messages.some((m) => m.worldMessage?.phase === 'start' && m.worldMessage.kind === 'boss'))
   position(a.p, boss, 1)
   const hit = () => a.op('act', { key: 1, id: boss.id })
+  a.s.away = true
   hit()
   assert.equal(a.p.sp, 100)
-  position(b.p, boss, 1)
-  b.s.away = true
-  hit()
   assert.equal(boss.hp, boss.max)
-  b.s.away = false
+  a.s.away = false
   hit()
   assert.ok(boss.hp < boss.max)
   const until = boss.until

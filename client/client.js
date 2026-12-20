@@ -629,6 +629,8 @@ const verbs = {
   npc: 'Sprechen',
   portal: 'Portal benutzen',
   seal: 'Siegel erwecken',
+  shrine: 'Schrein nutzen',
+  inscription: 'Inschrift lesen',
   cache: 'Schloss öffnen',
   herb: 'Sternkraut sammeln',
   wheat: 'Getreide ernten · −12 Karma',
@@ -1198,8 +1200,15 @@ function overlays(arr, now) {
         (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
         done ? 'deliver' : 'patron',
       )
-    } else if (o.type === 'seal' || o.vault)
-      tag(o.id, o.x, o.z, o.vault ? 1.46 : 3.26, o.title + useHint, 'deliver')
+    } else if (o.type === 'seal' || o.type === 'shrine' || o.type === 'inscription' || o.vault)
+      tag(
+        o.id,
+        o.x,
+        o.z,
+        o.vault ? 1.46 : o.type === 'shrine' ? 2.35 : o.type === 'inscription' ? 2.25 : 3.26,
+        o.title + useHint,
+        'deliver',
+      )
     else if (o.type === 'portal') {
       const behind = view.local(o.x, o.z).y > view.local(player.x, player.z).y && dist(o, player) < 4.4
       tag(o.id, o.x, o.z, behind ? -0.27 : 3.98, o.title + useHint)
@@ -1238,11 +1247,13 @@ function overlays(arr, now) {
             ? '♛ Weltboss · '
             : o.elite
               ? '◆ Champion · '
-              : o.eventId
-                ? '✦ '
-                : o.level === 1
-                  ? 'Leicht · '
-                  : '') +
+              : species[o.type]?.dungeonBoss
+                ? '◆ Endboss · '
+                : o.eventId
+                  ? '✦ '
+                  : o.level === 1
+                    ? 'Leicht · '
+                    : '') +
           (o.title || label[o.type]) +
           '  ' +
           Math.ceil(o.hp) +

@@ -67,9 +67,10 @@ test('Monster karma reflects spawn strength and elite status, peaceful wildlife 
     g.hit(a.p, m, 10)
     points.push(a.p.karma - old)
   }
-  assert.deepEqual(points, [0, 1, 2, 12])
-  assert.equal(monsterKarma({ type: 'wolf', elite: 'champion' }), 20)
-  assert.equal(monsterKarma({ type: 'dragon', elite: 'boss' }), 40)
+  assert.deepEqual(points, [-6, 0, 1, 5])
+  assert.equal(monsterKarma({ type: 'wolf', elite: 'champion' }), 10)
+  assert.equal(monsterKarma({ type: 'dragon', elite: 'boss' }), 20)
+  assert.equal(monsterKarma({ type: 'colossus' }), 15)
 })
 test('Only completed deliveries and successful events increase karma, once per participant', () => {
   const { g, a, b, act } = setUp()
@@ -86,13 +87,13 @@ test('Only completed deliveries and successful events increase karma, once per p
   p.quests[0].done = p.bag.ore = 1
   turn()
   turn()
-  assert.equal(p.karma, 20)
+  assert.equal(p.karma, 14)
   for (const phase of ['expired', 'stopped', 'victory']) {
     g.events.start('orcs')
     g.events.data.active.participants.push(p.id)
     g.events.finish(phase)
   }
-  assert.equal(p.karma, 45)
+  assert.equal(p.karma, 26)
   assert.equal(b.p.karma, 10)
 })
 test('Only a manual return of nonempty property gives karma. Repeating the same rescue has a cooldown.', () => {
@@ -108,14 +109,14 @@ test('Only a manual return of nonempty property gives karma. Repeating the same 
   hand()
   hand()
   rescue('two')()
-  assert.equal(a.p.karma, 18)
+  assert.equal(a.p.karma, 14)
   tick(1800000)
   rescue('auto')
   g.tickCount = 19
   tick(600001)
-  assert.equal(a.p.karma, 18)
+  assert.equal(a.p.karma, 14)
   rescue('three')()
-  assert.equal(a.p.karma, 26)
+  assert.equal(a.p.karma, 18)
   assert.equal(b.p.bag.ore, 4)
 })
 test('Disguise changes the public map, ranking and guard response, never the real score', () => {
@@ -215,7 +216,7 @@ test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws c
   assert.ok(watch.hp < watch.max)
   g.hit(a.p, watch, 800)
   assert.ok(watch.hp <= 0)
-  assert.equal(a.p.karma, -1)
+  assert.equal(a.p.karma, -61)
   const due = g.now + 180000
   const alive = () => g.snapshot(a).entities.some((m) => m.id === watch.id)
   assert.ok(!alive())

@@ -480,7 +480,7 @@ export function createView(canvas) {
       const style = stump
         ? 'stump'
         : o.type === 'seal' && activated(state.me, depthAt(o).x, o.index)
-          ? 2
+          ? 9
           : o.style
       let m = props.get(o.id)
       if (!m || m.style !== style || m.decor !== o.decor || m.wear !== o.wear || m.size !== o.size) {
@@ -717,12 +717,34 @@ export function createView(canvas) {
       scene.add(v)
     }
     for (const [d, m] of chambers) m.visible = d === underground
-    scene.background.set(p.room ? 0x171422 : underground ? 0x10121f : 0x466635)
+    const caveBg =
+      underground?.theme === 'cavern'
+        ? 0x0d1c17
+        : underground?.theme === 'astral'
+          ? 0x120a24
+          : 0x10121f
+    scene.background.set(p.room ? 0x171422 : underground ? caveBg : 0x466635)
     horizon(frame, state.weather, night, underground || p.room, t)
-    hemisphere.intensity = underground ? 0.44 : 1.51 - night * 0.91
-    hemisphere.color.set(underground ? 0x8891c6 : 0xdde8ff)
+    hemisphere.intensity = underground ? 0.48 : 1.51 - night * 0.91
+    hemisphere.color.set(
+      underground
+        ? underground.theme === 'cavern'
+          ? 0x78c7a3
+          : underground.theme === 'astral'
+            ? 0xa480e8
+            : 0x8891c6
+        : 0xdde8ff,
+    )
     hemisphere.color.lerp(new T.Color(0x668cd6), night)
-    hemisphere.groundColor.set(underground ? 0x75647c : 0xc3a3a2)
+    hemisphere.groundColor.set(
+      underground
+        ? underground.theme === 'cavern'
+          ? 0x405c4d
+          : underground.theme === 'astral'
+            ? 0x4b3575
+            : 0x75647c
+        : 0xc3a3a2,
+    )
     torch.visible = lit || !!underground || night > 0
     torch.color.set(lit ? 0xffac49 : underground ? underground.tint : 0x89bfff)
     torch.distance = lit ? 18 : 7

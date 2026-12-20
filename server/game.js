@@ -37,7 +37,7 @@ import { Fields } from './fields.js'
 import { Elements } from './elements.js'
 import { ageSkills, camp, ranking } from './survival.js'
 import { combatTime, recovery } from '../client/survival.js'
-import { awaken, lock, Hazards } from './dungeons.js'
+import { awaken, lock, useShrine, readInscription, Hazards } from './dungeons.js'
 import { assign, moveSpell, swapBindings } from '../client/bindings.js'
 import { startingRadius } from '../client/frontier.js'
 import { fall, revive } from './defeat.js'
@@ -1103,6 +1103,8 @@ export class Game {
                 ...(m.id ? ['wheat'] : []),
                 'portal',
                 'seal',
+                'shrine',
+                'inscription',
                 'stall',
                 'well',
                 'herb',
@@ -1145,6 +1147,8 @@ export class Game {
         const problem = lock(this, p, o)
         if (problem) return err(problem)
         if (o.type === 'seal') return awaken(this, p, o)
+        if (o.type === 'shrine') return useShrine(this, p, o)
+        if (o.type === 'inscription') return readInscription(this, p, o)
         if (o.type === 'portal') {
           if (p.boat) this.boats.leave(p, false, null)
           Object.assign(p, o.dest, { hidden: 0, mount: null })
@@ -1191,6 +1195,12 @@ export class Game {
           perform(this, p, 'loot')
           this.db.loot.splice(this.db.loot.indexOf(o), 1)
           if (this.teams.rescue(p, o)) return
+          if (
+            o.ownerId &&
+            o.ownerId !== p.id &&
+            Object.values(o.bag || {}).some((n) => n > 0)
+          )
+            changeKarma(this, p, -15, 'Fremdes Gepäck geplündert')
           for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
           if (o.eventId) {
             this.events.contribute(p, o)

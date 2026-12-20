@@ -569,5 +569,183 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
     }
     return root
   }
+  if (type === 'colossus') {
+    const rock = 0x3b4547,
+      gem = 0x38e59a,
+      darkRock = 0x262f32
+    const torso = piece(root, 0, 1.85, 0, 'torso', () => {
+      lump(rock, 0, 0.25, 0, 0.92, 0.96, 0.72, 0, 1)
+      lump(darkRock, 0, -0.45, 0, 0.68, 0.42, 0.56, 0, 1)
+      lump(gem, 0, 0.28, 0.54, 0.28, 0.34, 0.22, 0, 1)
+      lump(rock, 0, 1.18, 0.08, 0.42, 0.4, 0.42, 0, 1)
+      eyes(0.16, 1.24, 0.42, 0.075, gem)
+      for (const s of sides) {
+        lump(rock, s * 0.96, 0.72, 0, 0.48, 0.46, 0.48, 0, 1)
+        spike(gem, s * 1.02, 1.28, -0.05, 0.16, 0.85, -s * 0.32)
+        spike(gem, s * 0.56, 1.22, -0.35, 0.14, 0.78, -s * 0.18)
+      }
+      spike(gem, 0, 1.52, -0.38, 0.17, 0.95, 0)
+    })
+    const arms = sides.map((s) =>
+      piece(torso, s * 1.14, 0.54, 0, 'arm' + s, () => {
+        box(darkRock, 0, -0.52, 0.06, 0.44, 0.95, 0.44)
+        lump(rock, 0, -1.16, 0.14, 0.36, 0.42, 0.42, 0, 1)
+        spike(gem, s * 0.16, -0.95, 0.28, 0.1, 0.48, s * 0.35)
+      }),
+    )
+    const legs = sides.map((s) =>
+      piece(root, s * 0.5, 1.12, 0, 'leg' + s, () => {
+        box(darkRock, 0, -0.45, 0, 0.46, 0.88, 0.48)
+        box(rock, 0, -0.96, 0.08, 0.52, 0.28, 0.62)
+      }),
+    )
+    root.scale.setScalar(1.24)
+    root.animate = (t, k, hit) => {
+      torso.position.y = 1.85 + 0.05 * sin(t * 2.5) + 0.08 * Math.abs(k)
+      torso.rotation.y = 0.08 * k + hit * 0.24
+      arms[0].rotation.x = -0.35 * k - hit * 1.15
+      arms[1].rotation.x = 0.35 * k - hit * 1.05
+      legs[0].rotation.x = 0.42 * k
+      legs[1].rotation.x = -0.42 * k
+    }
+    return root
+  }
+  if (type === 'astralLord') {
+    const robe = 0x20183a,
+      star = 0xc88cff,
+      gold = 0xf0c965
+    const body = piece(root, 0, 1.7, 0, 'body', () => {
+      cyl(robe, 0, -0.45, 0, 0.55, 1.45, 0.22, 8)
+      cyl(0x312358, 0, 0.45, 0, 0.46, 0.78, 0.72, 8)
+      lump(star, 0, 0.45, 0.34, 0.2, 0.26, 0.16, 0, 1)
+      lump(0x161028, 0, 1.16, 0, 0.32, 0.36, 0.32, 0, 1)
+      eyes(0.11, 1.18, 0.28, 0.055, gold)
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * PI * 2
+        spike(gold, sin(a) * 0.26, 1.54, cos(a) * 0.26, 0.055, 0.38, 0)
+      }
+    })
+    const halo = piece(body, 0, 0.55, 0, 'halo', () => {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * PI * 2
+        box(i % 2 ? gold : star, sin(a) * 1.05, cos(a) * 0.35, cos(a) * 1.05, 0.14, 0.08, 0.14, 0, a)
+      }
+    })
+    const arms = sides.map((s) =>
+      piece(body, s * 0.56, 0.62, 0, 'arm' + s, () => {
+        cyl(robe, s * 0.12, -0.32, 0.12, 0.13, 0.72, 0.65, 7, 0.35)
+        if (s > 0) {
+          cyl(gold, 0.16, -0.1, 0.52, 0.045, 1.95, 1, 6)
+          lump(star, 0.16, 0.92, 0.52, 0.2, 0.26, 0.2, 0, 1)
+        }
+      }),
+    )
+    root.scale.setScalar(1.22)
+    root.animate = (t, k, hit) => {
+      body.position.y = 1.7 + 0.16 * sin(t * 2.4)
+      halo.rotation.y = t * 1.35
+      halo.rotation.z = 0.28 * sin(t * 1.8)
+      arms[0].rotation.x = -0.25 - hit * 0.85
+      arms[1].rotation.x = -0.35 - hit * 1.15
+    }
+    return root
+  }
+  if (type === 'dreadKnight') {
+    const steel = 0x262934,
+      trim = 0x5c677d,
+      glowCol = 0x6cecff
+    const body = piece(root, 0, 1.35, 0, 'body', () => {
+      box(steel, 0, 0.22, 0, 0.68, 0.82, 0.44)
+      box(0x1b2430, 0, -0.18, -0.26, 0.74, 1.25, 0.08, 0.12)
+      lump(steel, 0, 0.92, 0, 0.28, 0.32, 0.3, 0, 1)
+      box(glowCol, 0, 0.92, 0.25, 0.32, 0.07, 0.08)
+      for (const s of sides) {
+        lump(trim, s * 0.48, 0.58, 0, 0.24, 0.22, 0.26, 0, 1)
+        spike(trim, s * 0.22, 1.24, 0.02, 0.06, 0.42, -s * 0.45)
+      }
+    })
+    const arms = sides.map((s) =>
+      piece(body, s * 0.48, 0.48, 0, 'arm' + s, () => {
+        box(steel, 0, -0.34, 0.06, 0.2, 0.66, 0.22)
+        if (s > 0) {
+          box(trim, 0, -0.62, 0.62, 0.1, 0.08, 1.48)
+          box(glowCol, 0, -0.62, 0.76, 0.04, 0.11, 1.15)
+        } else {
+          box(steel, -0.14, -0.52, 0.18, 0.12, 0.72, 0.52)
+          box(glowCol, -0.21, -0.52, 0.18, 0.04, 0.32, 0.14)
+        }
+      }),
+    )
+    const legs = sides.map((s) =>
+      piece(root, s * 0.2, 0.94, 0, 'leg' + s, () => {
+        box(steel, 0, -0.45, 0, 0.22, 0.88, 0.24)
+      }),
+    )
+    root.scale.setScalar(1.16)
+    root.animate = (t, k, hit) => {
+      body.position.y = 1.35 + 0.04 * Math.abs(k)
+      body.rotation.y = hit * 0.28
+      arms[0].rotation.x = -0.25 + 0.35 * k
+      arms[1].rotation.x = -0.35 - 0.35 * k - hit * 1.35
+      legs[0].rotation.x = 0.52 * k
+      legs[1].rotation.x = -0.52 * k
+    }
+    return root
+  }
+  if (type === 'drowScout' || type === 'drowBlade' || type === 'drowMage' || type === 'cultist') {
+    const isCult = type === 'cultist'
+    const skin = isCult ? 0xd8c3a5 : 0x4b425e
+    const hair = isCult ? 0x261d1e : 0xe9e6f6
+    const cloth = isCult ? 0x5c1f25 : type === 'drowMage' ? 0x3b1e59 : 0x231d33
+    const accent = isCult ? 0xff7a33 : type === 'drowMage' ? 0xbe73ff : 0x8055c9
+    const body = piece(root, 0, 1.24, 0, 'body', () => {
+      box(cloth, 0, 0.22, 0, 0.48, 0.72, 0.3)
+      if (isCult || type === 'drowMage') cyl(cloth, 0, -0.26, 0, 0.36, 0.76, 0.65, 8)
+      box(accent, 0, 0.14, -0.2, 0.52, 0.98, 0.06, 0.1)
+      lump(skin, 0, 0.8, 0, 0.2, 0.23, 0.21, 0, 1)
+      lump(hair, 0, 0.86, -0.05, 0.22, 0.22, 0.22, 0, 1)
+      eyes(0.08, 0.82, 0.18, 0.036, isCult ? ember : accent)
+      if (!isCult)
+        for (const s of sides) spike(skin, s * 0.22, 0.82, -0.02, 0.035, 0.18, -s * 1.15)
+      if (isCult) box(0xd8b154, 0, 0.8, 0.18, 0.2, 0.24, 0.06)
+    })
+    const arms = sides.map((s) =>
+      piece(body, s * 0.34, 0.45, 0, 'arm' + s, () => {
+        box(cloth, 0, -0.28, 0.04, 0.14, 0.56, 0.15)
+        if (s > 0 && (type === 'drowMage' || isCult)) {
+          cyl(0x3a2a24, 0.02, -0.1, 0.36, 0.032, 1.55, 1, 6)
+          lump(accent, 0.02, 0.68, 0.36, 0.12, 0.16, 0.12, 0, 1)
+        } else if (type === 'drowBlade') {
+          box(0xbac6d6, 0, -0.52, 0.38, 0.05, 0.08, 0.88)
+        } else if (s < 0 && type === 'drowScout') {
+          sweep(
+            'drow-bow',
+            0x2a1f36,
+            [
+              [0, -0.55, 0.22],
+              [0, -0.1, 0.46],
+              [0, 0.35, 0.22],
+            ],
+            0.038,
+            0.028,
+          )
+        }
+      }),
+    )
+    const legs = sides.map((s) =>
+      piece(root, s * 0.14, 0.86, 0, 'leg' + s, () => {
+        box(0x1b1724, 0, -0.42, 0, 0.16, 0.82, 0.18)
+      }),
+    )
+    root.animate = (t, k, hit) => {
+      body.position.y = 1.24 + 0.03 * Math.abs(k)
+      body.rotation.y = hit * 0.24
+      arms[0].rotation.x = type === 'drowScout' ? -0.68 - hit * 0.55 : -0.15 + 0.4 * k - hit * 0.8
+      arms[1].rotation.x = -0.25 - 0.4 * k - hit * 1.25
+      legs[0].rotation.x = 0.55 * k
+      legs[1].rotation.x = -0.55 * k
+    }
+    return root
+  }
   return root
 }

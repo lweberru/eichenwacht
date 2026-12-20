@@ -105,8 +105,8 @@ export function guide(filter, button, player) {
   if (filter === 'finds') return html + '</div>' + equipmentGuide()
   html += '</div><div class="bestiary-grid">'
   for (const [i, [k, s]] of list.entries()) {
-    const dungeon = depths.some((d) => d.packs.some(([type]) => type === k)),
-      raid = k.startsWith('orc')
+    const dungeon = depths.some((d) => d.packs.some(([type]) => type === k)) || !!s.dungeonBoss,
+      raid = k.startsWith('orc') || !!s.bastion
     if (
       (filter === 'depth' && !dungeon) ||
       (filter === 'surface' && (dungeon || raid)) ||

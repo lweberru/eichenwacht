@@ -71,9 +71,16 @@ export function variation(game, p, n, q, slot) {
     ...(p.lastSites || []),
     ...active.filter((v) => v.visit).map((v) => v.site?.title || byId(v.npc)?.site.title),
   ])
-  const place = recent.has(n.site.title)
-    ? landmarks.filter((o) => !recent.has(o.title)).sort((a, b) => dist(n, a) - dist(n, b))[0]
-    : n.site
+  const candidates = landmarks.filter((o) => !recent.has(o.title)).sort((a, b) => dist(n, a) - dist(n, b))
+  const pool = candidates.slice(0, Math.min(candidates.length, 6))
+  const place =
+    !recent.has(n.site.title) && slot === 0
+      ? n.site
+      : pool.length
+        ? pool[(slot + n.id.charCodeAt(0)) % pool.length]
+        : !recent.has(n.site.title)
+          ? n.site
+          : undefined
   if (place) q.site = { title: place.title, x: place.x, z: place.z }
   else {
     q.visit = false
@@ -164,12 +171,12 @@ export class Quests {
       if (active.hunt) p.lastHunt = active.hunt.type
       if (active.visit)
         p.lastSites = [...(p.lastSites || []), active.site?.title || byId(active.npc).site.title].slice(
-          -3,
+          -7,
         )
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
       questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
-      changeKarma(this.game, p, 10, 'Auftrag erfüllt')
+      changeKarma(this.game, p, 4, 'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
       this.game.event(p, 'craft', p, undefined, { activity: 'handover' })
       this.game.note(p, n.name + ' · ' + lore[n.id].thanks + ' · ' + describe(active.reward))

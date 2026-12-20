@@ -1,7 +1,7 @@
 import { farms } from './farms.js'
 import { castle, landmarks, ruins, spells } from './world.js'
 import { depths, species } from './depths.js'
-import { camps } from './frontier.js'
+import { camps, bastions } from './frontier.js'
 import { ports, settlements, sights, wards } from './provinces.js'
 import { attributes, maxima } from './progression.js'
 import { mounts } from './mounts.js'
@@ -24,6 +24,7 @@ export const places = [
   ...ruins.map(([x, z, title]) => [title, 'Ruinen', { x, z }]),
   ...depths.map((o) => [o.name, 'Dungeoneingänge', o.gate]),
   ...camps.map((o) => [o.name, 'Orklager', o]),
+  ...bastions.map((o) => [o.name + ' · ' + o.kind, 'Bastionen', o]),
 ]
 export const titles = (data) => Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v.name]))
 export const spellNames = titles(spells)

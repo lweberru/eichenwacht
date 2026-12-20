@@ -3,6 +3,7 @@ import { recovery } from '../client/survival.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, localObjects } from '../client/world.js'
 import { sight } from '../client/depths.js'
+import { changeKarma } from './karma.js'
 
 export class Elements {
   constructor(game) {
@@ -98,8 +99,10 @@ export class Elements {
         stripHerbs()
         for (const tree of trees) this.ignite(tree)
         for (const boat of boats) g.boats.ignite(boat, p)
-        if (trees.length)
+        if (trees.length) {
           g.note(p, trees.length === 1 ? 'Ein Baum brennt.' : 'Brennende Bäume · ' + trees.length)
+          if (p?.name && !g.arena) changeKarma(g, p, -4, 'Waldbrand gelegt')
+        }
         if (melt.length) {
           this.data.ice = this.ice.filter((q) => !melt.includes(q))
           g.note(p, 'Das Eis schmilzt.')

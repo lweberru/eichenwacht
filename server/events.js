@@ -289,7 +289,7 @@ export class WorldEvents {
       const { gold } = events[e.kind]
       for (const p of Object.values(game.db.players)) {
         if (!e.participants.includes(p.id)) continue
-        changeKarma(game, p, 25, 'Weltereignis gewonnen')
+        changeKarma(game, p, 12, 'Weltereignis gewonnen')
         grant(game, p, { gold, rune: 1 }, events[e.kind].title)
       }
     }

@@ -161,6 +161,8 @@ const actionArt = {
   farm: 'craft',
   house: 'home',
   seal: 'magic',
+  shrine: 'water',
+  inscription: 'map',
   portal: 'portal',
   well: 'water',
   ruin: 'magic',

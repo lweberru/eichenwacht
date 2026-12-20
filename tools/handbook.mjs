@@ -36,7 +36,7 @@ import { journeys, goalName } from '../client/journeys.js'
 import { events } from '../client/events.js'
 import { patrons, traders, supplies } from '../client/quests.js'
 import fs from 'node:fs'
-import { camps, frontier } from '../client/frontier.js'
+import { camps, bastions, frontier } from '../client/frontier.js'
 import { gear, qualities, places, requirements, sets, statText, bonusText } from '../client/equipment.js'
 import { herbs, elixirs } from '../client/arcana.js'
 import { mounts } from '../client/mounts.js'
@@ -268,7 +268,7 @@ out.push(
     weapons.archery.range +
     ' m, Armbrust ' +
     weapons.crossbow.range +
-    ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.',
+    ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Weltbosse können allein oder im Team bekämpft werden.',
   '',
   'Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
   '',
@@ -699,7 +699,7 @@ table(
   [...floors]
     .sort((a, b) => a.grade - b.grade)
     .map((d) => [
-      (d.ice ? 'Eisenschlund' : 'Aschengruft') + ' ' + d.floor + ' · ' + d.hall,
+      d.name.split(' · ')[0] + ' ' + d.floor + ' · ' + d.hall,
       d.threat + ' · ' + d.traps.length + ' Fallen',
       d.seals.map(([x, z, name]) => name + ' ' + (x + d.x) + ' / ' + z).join(', '),
       (d.stair ? 'Abstieg ' : 'Kronenschatz ') +
@@ -710,13 +710,25 @@ table(
     ]),
 )
 out.push(
-  'Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.',
+  'Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Heilquellen stellen 50 % Leben, Mana und Ausdauer wieder her und gewähren 20 Sekunden Schutz. Inschriften erzählen Hintergründe und belohnen die erste Entdeckung. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter oder Endboss und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.',
   '',
 )
 table(
   'Orklager',
   ['Lager', 'X', 'Z', 'Gefahr', 'Besatzung'],
   camps.map((c) => [c.name, c.x, c.z, frontier[c.level], 'Häuptling und ' + (c.level + 1) + ' Krieger']),
+)
+table(
+  'Feindliche Bastionen',
+  ['Bastion', 'Art', 'X', 'Z', 'Gefahr', 'Bewohner'],
+  bastions.map((b) => [
+    b.name,
+    b.kind,
+    b.x,
+    b.z,
+    frontier[b.level],
+    [...new Set(b.roster.map(([k]) => species[k].name))].join(', '),
+  ]),
 )
 out.push(
   'Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gefahr bei 85 m, schwere bei 210 m und extreme bei 300 m Abstand von Lichtfurt. Gefahrenstufen beziehen sich auf die regulären Gegner an ihrem Spawnpunkt. Stadtgrenzen, Dungeons und Weltereignisse haben eigene Regeln.',

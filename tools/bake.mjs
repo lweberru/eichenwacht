@@ -16,7 +16,7 @@ export async function render(draw) {
       const f = new URL(r.request().url()).pathname
       if (f === '/') return r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })
       if (
-        !/^\/[a-z]+\.js$/.test(f) &&
+        !/^\/[a-zA-Z]+\.js$/.test(f) &&
         !['/vendor/three.module.min.js', '/vendor/three.core.min.js'].includes(f)
       )
         return r.abort()

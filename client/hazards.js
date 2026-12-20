@@ -39,7 +39,9 @@ export function warnings(scene) {
     }
     const d = depthAt(state.me)
     if (d) {
-      for (const [x, z] of d.traps) mark(x + d.x, z, 1.52, d.ice ? 0x53cdff : 0xff9a34, null)
+      const trapColor =
+        d.theme === 'cavern' ? 0x38e59a : d.theme === 'astral' ? 0xc88cff : d.ice ? 0x53cdff : 0xff9a34
+      for (const [x, z] of d.traps) mark(x + d.x, z, 1.52, trapColor, null)
     }
     for (const o of state.warnings || [])
       mark(

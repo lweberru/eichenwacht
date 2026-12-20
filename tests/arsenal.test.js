@@ -157,7 +157,7 @@ test('Spherical attacks exclude players and protected bosses, respect the 6.5 m 
   const front = spawn(0, 1),
     back = spawn(0, -6.5),
     outside = spawn(0, -6.51)
-  const boss = spawn(1, 1, { elite: 'boss', base: { x: p.x, z: p.z } })
+  const boss = spawn(1, 1, { elite: 'boss', base: { x: p.x + 50, z: p.z } })
   g.create('guest', 'Nero')
   const q = g.login('guest', () => {}).p
   Object.assign(q, { x: p.x + 1, z: p.z })

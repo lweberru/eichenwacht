@@ -256,8 +256,9 @@ test('Wildlife occupies sparse regional groups. Migration keeps administratorsâ€
     faunaVersion: 1,
     herdVersion: 1,
     waterFaunaVersion: 2,
+    bastionVersion: 1,
     outposts: 1,
-    labyrinthVersion: 1,
+    labyrinthVersion: 2,
   }).db
   assert.deepEqual(snapshot.spawns, [edited])
   const saved = structuredClone(g.db)

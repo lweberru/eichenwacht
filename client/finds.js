@@ -92,6 +92,13 @@ export const favored = {
   shark: ['axe', 'blade', 'bracers'],
   serpent: ['magic', 'amulet', 'cloak'],
   croc: ['armor', 'shield', 'boots'],
+  colossus: ['armor', 'helm', 'mace', 'shield'],
+  astralLord: ['magic', 'amulet', 'ring', 'cloak'],
+  dreadKnight: ['blade', 'armor', 'helm', 'shield'],
+  drowScout: ['archery', 'crossbow', 'boots'],
+  drowBlade: ['fencing', 'blade', 'bracers'],
+  drowMage: ['magic', 'ring', 'cloak'],
+  cultist: ['magic', 'amulet', 'gorget'],
 }
 export const bosses = {
   dragon: 'Rauchnarbe',

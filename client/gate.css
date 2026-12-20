@@ -755,7 +755,7 @@ main input[type='range'] {
   height: 86px;
   flex-shrink: 0;
   background-image: url(art/wesen.webp);
-  background-size: 600% 600%;
+  background-size: 600% 700%;
 }
 .bestiary-grid small {
   display: block;
@@ -879,7 +879,7 @@ main .meet {
 .steed {
   width: 67px;
   height: 67px;
-  background: url(art/wesen.webp) 0 0/600% 600%;
+  background: url(art/wesen.webp) 0 0/600% 700%;
 }
 .steed.dun {
   background-position: 20% 0;

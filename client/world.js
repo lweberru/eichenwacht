@@ -4,8 +4,8 @@ import { provinces, zones } from './provinces.js'
 import { districts } from './city.js'
 import { boutiques } from './appearance.js'
 import { walkInside } from './estate.js'
-import { campAt, outposts } from './frontier.js'
-import { buildDepths } from './labyrinth.js'
+import { campAt, bastionAt, outposts, buildBastions } from './frontier.js'
+import { buildDepths, buildDungeonFeatures } from './labyrinth.js'
 import { floors, depths, depthAt, floorAt, species } from './depths.js'
 import { registerMagic, flowerAt, herbs } from './arcana.js'
 import { addEquipment } from './equipment.js'
@@ -56,6 +56,7 @@ export const zone = (p) =>
   town(p)?.name ||
   farms.find((f) => onFarm(p, f, 2))?.title ||
   campAt(p)?.name ||
+  bastionAt(p)?.name ||
   ruins.find(([x, z]) => Math.hypot(x - p.x, z - p.z) < 28)?.[2] ||
   landmarks.find((o) => dist(o, p) < 9)?.title ||
   localObjects(p, 11).find((o) => o.type === 'peak' && dist(o, p) < o.r + 6)?.title ||
@@ -361,7 +362,7 @@ function free(p, margin) {
     landBank(p.x, p.z) > margin &&
     road(p.x, p.z) > margin &&
     towns.every((t) => dist(t, p) > t.r - 1) &&
-    depths.every((d) => dist(d.gate, p) > 4.8) &&
+    depths.slice(0, 2).every((d) => dist(d.gate, p) > 4.8) &&
     dist(p, { x: -25, z: 2 }) > 5.3 &&
     landmarks.every((l) => dist(p, l) > 6) &&
     empty(p, margin + 0.52)
@@ -415,7 +416,7 @@ for (let i = 0; i < 1800 && creatures.length < 530; i++) {
   creatures.push({ ...p, type, id: 'a' + creatures.length })
 }
 export const portals = []
-for (const [i, d] of depths.entries()) {
+for (const [i, d] of depths.slice(0, 2).entries()) {
   const entrance = add('portal', d.gate.x, d.gate.z, 1.3)
   const exit = add('portal', d.x, 27, 1.3)
   Object.assign(entrance, { style: i, title: d.name, dest: { x: d.x, z: 24 } })
@@ -426,7 +427,7 @@ for (const [i, d] of depths.entries()) {
     creatures.push({ type, x: d.x + x, z, id: 'd' + i + '-' + j, seconds: type === 'warden' ? 180 : 55 })
 }
 outposts(add)
-buildDepths(floors, add, portals, creatures)
+buildDepths(floors.slice(0, 5), add, portals, creatures)
 // Append landmarks so the persistent IDs of trees and chests never move.
 export const farm = Object.assign(add('farm', -78, 178, 3.8), { title: 'Sonnenhof' })
 landmarks.push(farm)
@@ -459,6 +460,51 @@ for (const o of objects) {
       farms.some((f) => onFarm(pt, f, 2 + o.r)) ||
       portals.some((q) => dist(q, pt) < 6) ||
       (o.type !== 'peak' && !empty(pt, o.r + 0.9))
+    )
+      continue
+    Object.assign(o, pt)
+    reserve(o)
+    break
+  }
+}
+// Append new dungeons, dungeon features, monster bastions and surface landmarks
+// after all legacy objects so existing IDs stay 100% stable across saves.
+buildDungeonFeatures(floors, add, portals, creatures)
+buildBastions(add)
+const extraLandmarks = [
+  ['stoneCircle', -120, -132, 2.2, 'Steinkreis von Silberhang'],
+  ['sundial', 132, 18, 1.85, 'Sonnenuhr der Steppe'],
+  ['tower', 120, -340, 2.35, 'Alte Wetterwarte'],
+  ['statue', -280, -312, 1.9, 'Eisstatue der Nordwacht'],
+  ['wreck', 100, 330, 2.3, 'Schiffswrack am Südkap'],
+  ['oakShrine', -132, -19, 2.1, 'Schrein der alten Eiche'],
+  ['obelisk', 90, -172, 1.6, 'Klippenmonolith'],
+  ['lanternPost', -360, 94, 1.5, 'Sumpflaterne von Schilfgrund'],
+].map(([type, x, z, r, title]) => Object.assign(add(type, x, z, r), { title }))
+landmarks.push(...extraLandmarks)
+// Nudge any scattered resource nodes away from the newly added bastions, portals and landmarks.
+const keepClear = [
+  ...portals.filter((p) => p.x < 400).map((p) => ({ x: p.x, z: p.z, r: 5.5 })),
+  ...extraLandmarks.map((l) => ({ x: l.x, z: l.z, r: l.r + 3.5 })),
+  ...[-400, -430, -240].map((x, i) => ({ x, z: [-160, 220, 160][i], r: 13.5 })),
+]
+for (const o of objects) {
+  if (o.x > 360 || !['tree', 'rock', 'herb', 'cache'].includes(o.type)) continue
+  if (!keepClear.some((z) => dist(o, z) < z.r + o.r)) continue
+  for (let i = 1; i <= 260; i++) {
+    const a = 2.4 * i,
+      r = 14.5 + i * 0.12,
+      u = o.x + Math.sin(a) * r,
+      v = o.z + Math.cos(a) * r
+    const pt = { x: u, z: v }
+    if (
+      outside(pt, 6) ||
+      bank(u, v) < o.r + 1.2 ||
+      road(u, v) < o.r + 1.2 ||
+      towns.some((t) => dist(t, pt) < t.r + 2) ||
+      farms.some((f) => onFarm(pt, f, 2 + o.r)) ||
+      keepClear.some((z) => dist(pt, z) < z.r + o.r + 1) ||
+      !empty(pt, o.r + 0.9)
     )
       continue
     Object.assign(o, pt)
@@ -561,6 +607,7 @@ export function siteProblem(h, homes, people, loot) {
   if (farms.some((f) => onFarm(h, f, 4))) return 'Halte Felder und Weiden frei.'
   if (road(h.x, h.z) < 3.7) return 'Halte die Poststraße frei.'
   if (campAt(h)) return 'Hier verteidigen Orks ihr Lager.'
+  if (bastionAt(h)) return 'Dieses Gebiet gehört einer feindlichen Bastion.'
   if (portals.some((o) => dist(h, o) <= 7)) return 'Halte mehr als 7 m Abstand zum Portal.'
   if (outside(h, 6)) return 'Baue innerhalb der Wildnis, abseits des Kartenrands.'
   if (

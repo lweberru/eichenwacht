@@ -33,13 +33,13 @@ export function objective(p, people = [], c = chapterFor(p)) {
     point,
     tip = ''
   if (floor) {
-    const gate = depths.find((f) => f.ice === floor.ice).gate
+    const gate = depths.find((f) => f.theme === floor.theme).gate
     label = floor.name.split(' · ').at(-1)
     if (!p.room && !d) point = gate
     else if (d) {
       ready = d === floor && complete(p, d) && count >= required
       const missing = d.seals.findIndex((_, i) => !activated(p, d.x, i))
-      if (d.ice !== floor.ice || d.floor > floor.floor) {
+      if (d.theme !== floor.theme || d.floor > floor.floor) {
         point = { x: d.x, z: 27 }
         label = 'Zum Ausgang'
       } else if (missing >= 0) {

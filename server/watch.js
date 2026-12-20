@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { town, dist } from '../client/world.js'
 import { maxima } from '../client/progression.js'
-import { invisible, shownKarma } from './karma.js'
+import { invisible, shownKarma, changeKarma } from './karma.js'
 import { pursue } from './pursuit.js'
 
 // One short beat per settlement, plus a second at the royal castle.
@@ -99,6 +99,7 @@ export class Watch {
       m.hp = 0
       this.absent[m.id] = this.game.now + respawnTime
       m.target = null
+      changeKarma(this.game, p, -60, 'Stadtwache getötet')
       this.game.note(p, 'Stadtwache besiegt. Der Posten bleibt drei Minuten frei.')
     }
   }

@@ -223,7 +223,7 @@ Direkte Buchzauber profitieren gegen Monster von Magie, Magiekunde und der Quali
 
 Im PvP verursacht jeder direkte Zauber höchstens 35 % des maximalen Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei einem gültigen Spielertreffer die Hälfte der Manakosten oberhalb von 5 Mana zurück, aufgerundet. Nach einem Spielertreffer ist für 8 Sekunden die eigene Sofortheilung auf 21 plus 12 % des maximalen Lebens begrenzt. Wer in diesem Zeitraum **Heilung** auf sich wirkt, löst 9 statt 4 Sekunden Abklingzeit aus.
 
-Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Für Weltbosse gilt weiterhin die Teamgrenze von 18 m.
+Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Weltbosse können allein oder im Team bekämpft werden.
 
 Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.
 
@@ -482,6 +482,13 @@ Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythis
 | Riffhai | Streitaxt · Klinge · Armschutz |
 | Seeschlange | Zauberstab · Kette · Umhang |
 | Moorkrokodil | Oberkörper · Schild · Schuhe |
+| Kristallkoloss | Oberkörper · Helm · Streitkolben · Schild |
+| Astralweber | Zauberstab · Kette · Ring · Umhang |
+| Schattenritter | Klinge · Oberkörper · Helm · Schild |
+| Dunkelelfen-Späher | Bogen · Armbrust · Schuhe |
+| Dunkelelfen-Klinge | Rapier · Klinge · Armschutz |
+| Dunkelelfen-Magierin | Zauberstab · Ring · Umhang |
+| Aschenkultist | Zauberstab · Kette · Halsschutz |
 | Glutdrache | Zauberstab · Kette · Umhang |
 | Orkkrieger | Klinge · Streitaxt · Schild |
 | Orkhäuptling | Streitaxt · Streitkolben · Oberkörper · Helm |
@@ -843,12 +850,12 @@ Unter **F3 → Aufträge** startet ein Vogt oder der Gildenmeister einen Auftrag
 | Nele · Leuchtfeuerhüterin | Dornhafen | 2 × Forelle, 4 × Holz, 1 × Brot | Feuer von Dornhafen |
 | Ida · Kräuterkundige | Goldhain | 1 × Heiltrank, 2 × Sternkraut, 2 × Forelle | Goldmühle |
 | Brann · Schlosser | Falkenfels | 2 × Dietrich, 3 × Eisenerz, 4 × Holz | Adlertor |
-| Tilda · Archivarin | Lichtfurt | 2 × Dietrich, 1 × Heiltrank, 4 × Holz | Westmühle |
-| Arvo · Glockengießer | Frostwacht | 3 × Eisenerz, 2 × Sternkraut, 1 × Brot | Frosttor |
-| Senn · Fährmann | Dornhafen | 2 × Forelle, 1 × Heiltrank, 4 × Holz | Feuer von Dornhafen |
-| Lene · Papiermacherin | Goldhain | 2 × Sternkraut, 4 × Holz, 1 × Brot | Goldmühle |
-| Alrik · Zaubermeister | Lichtfurt | 2 × Sternkraut, 1 × Heiltrank, 1 × Brot | Westmühle |
-| Kuno · Bote | Falkenfels | 1 × Brot, 2 × Forelle, 2 × Dietrich | Adlertor |
+| Tilda · Archivarin | Lichtfurt | 2 × Dietrich, 1 × Heiltrank, 4 × Holz | Steinkreis von Silberhang |
+| Arvo · Glockengießer | Frostwacht | 3 × Eisenerz, 2 × Sternkraut, 1 × Brot | Eisstatue der Nordwacht |
+| Senn · Fährmann | Dornhafen | 2 × Forelle, 1 × Heiltrank, 4 × Holz | Schiffswrack am Südkap |
+| Lene · Papiermacherin | Goldhain | 2 × Sternkraut, 4 × Holz, 1 × Brot | Sonnenuhr der Steppe |
+| Alrik · Zaubermeister | Lichtfurt | 2 × Sternkraut, 1 × Heiltrank, 1 × Brot | Schrein der alten Eiche |
+| Kuno · Bote | Falkenfels | 1 × Brot, 2 × Forelle, 2 × Dietrich | Klippenmonolith |
 
 Jede Person vergibt jeweils eine Lieferung, manchmal mit einem Erkundungsziel. Beschaffe die Ware nach Annahme selbst. Gehe bei einer Erkundung bis auf sechs Meter an das Ziel heran. Gib die Ware persönlich ab. Der Goldbetrag entspricht dem Warenwert plus acht Gold. Bei einer Erkundung erhältst du zusätzlich zwölf Gold und eine Reiserune, sonst einen Verband.
 
@@ -874,6 +881,26 @@ Bei Auftragsreihen zeigt **Zurück zu …** nach erfüllten Zielen die Kontaktpe
 | 3 · Eine zweite Prägung | Reiserune herstellen, Eisenerz sammeln × 3 | Jorik | 55 × Gold, 3 × Heiltrank, 2 × Verband |
 | 4 · Zwei Hälften im Eis | Westhalle erkunden, Osthalle erkunden | Jorik | 150 × Gold, 1 × Stahlklinge, 3 × Reiserune · optional ein Feuerherz |
 
+## Kristall und Sternenlicht · Beginn bei Tilda
+
+| Kapitel | Ziele | Abgabe | Belohnung |
+| --- | --- | --- | --- |
+| 1 · Die alten Steine | Steinkreis von Silberhang erkunden, Schrein der alten Eiche erkunden | Tilda | 38 × Gold, 1 × Reiserune |
+| 2 · Schatten auf der Sonnenuhr | Sonnenuhr der Steppe erkunden, Heiltrank herstellen | Lene | 56 × Gold, 2 × Reiserune |
+| 2 · Treibgut am Südkap | Schiffswrack am Südkap erkunden, Forelle sammeln × 2 | Senn | 56 × Gold, 3 × Verband |
+| 3 · Schlüssel für die Grotte | Einzelauftrag abgeben · Tilda, Dietrich herstellen × 2 | Tilda | 65 × Gold, 2 × Heiltrank, 2 × Reiserune |
+| 4 · Das Herz der Smaragdkaverne | Westgrotte erkunden, Ostgrotte erkunden | Tilda | 185 × Gold, 1 × Kettenhemd, 3 × Reiserune · optional ein Feuerherz |
+
+## Schatten über den Bastionen · Beginn bei Arvo
+
+| Kapitel | Ziele | Abgabe | Belohnung |
+| --- | --- | --- | --- |
+| 1 · Wache im Nordfrost | Alte Wetterwarte erkunden, Eisstatue der Nordwacht erkunden | Arvo | 48 × Gold, 1 × Reiserune |
+| 2 · Nebel über Schilfgrund | Sumpflaterne von Schilfgrund erkunden, Verband herstellen × 2 | Alrik | 64 × Gold, 2 × Reiserune |
+| 2 · Echo am Klippenmonolith | Klippenmonolith erkunden, Eisenerz sammeln × 3 | Kuno | 68 × Gold, 2 × Heiltrank |
+| 3 · Bann gegen den Riss | Einzelauftrag abgeben · Arvo, Reiserune herstellen | Arvo | 78 × Gold, 3 × Heiltrank, 2 × Reiserune |
+| 4 · Jenseits des Sternenrisses | Westinsel erkunden, Ostinsel erkunden | Alrik | 220 × Gold, 1 × Stahlklinge, 4 × Reiserune · optional ein Feuerherz |
+
 Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle Rauten zeigen im erkundeten Gelände den Weg zum Dungeon und dort zu den gesuchten Räumen. Für den Bonus reicht ein Sieg über ein Monster im jeweiligen Dungeon während des letzten Kapitels.
 
 ## Landmarken
@@ -887,6 +914,14 @@ Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle R
 | Adlertor | -244 | -56 |
 | Frosttor | -54 | -249 |
 | Sonnenhof | -78 | 178 |
+| Steinkreis von Silberhang | -120 | -132 |
+| Sonnenuhr der Steppe | 132 | 18 |
+| Alte Wetterwarte | 120 | -340 |
+| Eisstatue der Nordwacht | -280 | -312 |
+| Schiffswrack am Südkap | 100 | 330 |
+| Schrein der alten Eiche | -132 | -19 |
+| Klippenmonolith | 90 | -172 |
+| Sumpflaterne von Schilfgrund | -360 | 94 |
 
 Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mauszeiger an. X nimmt nach Osten zu, Z nach Süden. Angeln ist am Fluss, an Seen, an der Küste und auf dem Steg von Dornhafen möglich.
 
@@ -896,6 +931,8 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 | --- | --- | --- | --- |
 | Aschengruft | 0 / 30 | Südlich von Lichtfurt – Mittel bis schwer · 2 Ebenen | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
 | Eisenschlund | -64 / -236 | Südlich von Frostwacht – Schwer bis extrem · 3 Ebenen | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
+| Smaragdkaverne | 236 / -30 | Östlich der Kupfersteppe – Höhlenlandschaft · 2 Ebenen | Glutspinne, Aschenschleim, Kristallkäfer, Moorunke, Eisengolem, Truhenbeißer |
+| Sternenriss | -480 / -308 | Tief im Nachtforst – Parallelwelt · 2 Ebenen | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter |
 
 Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
 
@@ -906,10 +943,14 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 | Aschengruft 1 · Halle der Urnen | Mittel · 2 Fallen | Asche 477 / -19, Glut 522 / 4 | Abstieg 519 / -20 | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
 | Aschengruft 2 · Glutgewölbe | Schwer · 4 Fallen | Trauer 876 / -23, Flamme 925 / -24 | Kronenschatz 900 / -25 | Knochenknecht, Glutspinne, Nebelgeist, Aschenschleim, Truhenbeißer, Kronenwächter |
 | Eisenschlund 1 · Vorwerk | Schwer · 3 Fallen | Erz 687 / 14, Eis 714 / 14 | Abstieg 700 / -22 | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
+| Smaragdkaverne 1 · Leuchtende Grotte | Schwer · 3 Fallen | Moos 1479 / 12, Smaragd 1521 / -12 | Abstieg 1518 / -24 | Glutspinne, Aschenschleim, Kristallkäfer, Moorunke, Eisengolem, Truhenbeißer |
 | Eisenschlund 2 · Kettenwerk | Sehr schwer · 5 Fallen | Amboss 1075 / -25, Kette 1125 / 14, Esse 1105 / -5 | Abstieg 1116 / -26 | Frostflatterer, Kristallkäfer, Nebelgeist, Eisengolem, Eiswyvern, Truhenbeißer, Kronenwächter |
+| Smaragdkaverne 2 · Kristalldom | Sehr schwer · 5 Fallen | Quarz 1679 / -15, Beryll 1721 / -15 | Kronenschatz 1700 / -25 | Kristallkäfer, Aschenschleim, Eisengolem, Glutspinne, Kristallkoloss |
+| Sternenriss 1 · Schwebende Brücken | Sehr schwer · 4 Fallen | Äther 1880 / 12, Spiegel 1921 / -12 | Abstieg 1900 / -20 | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter |
 | Eisenschlund 3 · Herz aus Eis | Extrem · 7 Fallen | Winter 1274 / 12, Silber 1277 / -18, Sturm 1326 / 1 | Kronenschatz 1300 / -26 | Kristallkäfer, Frostflatterer, Eisengolem, Nebelgeist, Eiswyvern, Truhenbeißer, Kronenwächter |
+| Sternenriss 2 · Sanktum der Sterne | Extrem · 5 Fallen | Zenit 2078 / 12, Nadir 2122 / 12, Horizont 2100 / -4 | Kronenschatz 2100 / -25 | Nebelgeist, Aschenkultist, Schattenritter, Astralweber |
 
-Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.
+Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Heilquellen stellen 50 % Leben, Mana und Ausdauer wieder her und gewähren 20 Sekunden Schutz. Inschriften erzählen Hintergründe und belohnen die erste Entdeckung. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter oder Endboss und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.
 
 ## Orklager
 
@@ -918,6 +959,14 @@ Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Mei
 | Dornenwacht | 24 | 116 | Mittel | Häuptling und 3 Krieger |
 | Aschenzähne | 214 | -156 | Schwer | Häuptling und 4 Krieger |
 | Frostbrecher | -164 | -284 | Extrem | Häuptling und 5 Krieger |
+
+## Feindliche Bastionen
+
+| Bastion | Art | X | Z | Gefahr | Bewohner |
+| --- | --- | --- | --- | --- | --- |
+| Nebelfeste | Geisterschloss | -400 | -160 | Schwer | Schattenritter, Nebelgeist, Knochenknecht |
+| Nachtschatten | Dunkelelfen-Dorf | -430 | 220 | Schwer | Dunkelelfen-Magierin, Dunkelelfen-Klinge, Dunkelelfen-Späher |
+| Aschenzirkel | Kultistenfeste | -240 | 160 | Mittel | Aschenkultist, Nebelgeist, Moorunke |
 
 Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gefahr bei 85 m, schwere bei 210 m und extreme bei 300 m Abstand von Lichtfurt. Gefahrenstufen beziehen sich auf die regulären Gegner an ihrem Spawnpunkt. Stadtgrenzen, Dungeons und Weltereignisse haben eigene Regeln.
 
@@ -971,30 +1020,37 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – | – |
 | Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – | – |
 | Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – | – |
-| Moorunke | Moor | 58 | 8 | Physisch auf 4 m | – | – |
+| Moorunke | Smaragdkaverne | 58 | 8 | Physisch auf 4 m | – | – |
 | Weidenwächter | Moor | 156 | 15 | Physisch mit Verlangsamung | – | – |
 | Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – | – |
 | Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – | – |
 | Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – | – |
-| Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe | 38 | 5 | Physisch mit Verlangsamung | – | – |
-| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 81 | 13 | Physisch im Nahkampf | – | – |
-| Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 95 | 12 | Physisch im Nahkampf | – | – |
-| Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 118 | 14 | Magisch auf 6 m | – | – |
+| Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe · Smaragdkaverne · Smaragdkaverne · Kristalldom | 38 | 5 | Physisch mit Verlangsamung | – | – |
+| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne | 81 | 13 | Physisch im Nahkampf | – | – |
+| Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 95 | 12 | Physisch im Nahkampf | – | – |
+| Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 118 | 14 | Magisch auf 6 m | – | – |
 | Riffhai | Küste & Meer | 118 | 16 | Physisch im Nahkampf | – | – |
 | Seeschlange | Tiefe Seen | 142 | 15 | Physisch auf 5.5 m | – | – |
 | Moorkrokodil | Moor | 96 | 13 | Physisch mit Verlangsamung | – | – |
+| Kristallkoloss | Smaragdkaverne · Kristalldom | 6200 | 34 | Physisch im Nahkampf | – | – |
+| Astralweber | Sternenriss · Sanktum der Sterne | 7400 | 38 | Magisch auf 7 m | – | – |
+| Schattenritter | Sternenriss · Sternenriss · Sanktum der Sterne | 195 | 19 | Physisch im Nahkampf | – | – |
+| Dunkelelfen-Späher | Nachtschatten · Dunkelelfen-Dorf | 92 | 12 | Physisch auf 8 m | – | – |
+| Dunkelelfen-Klinge | Nachtschatten · Dunkelelfen-Dorf | 136 | 15 | Physisch im Nahkampf | – | – |
+| Dunkelelfen-Magierin | Nachtschatten · Dunkelelfen-Dorf | 168 | 17 | Magisch auf 7.5 m | – | – |
+| Aschenkultist | Sternenriss · Sternenriss · Sanktum der Sterne | 118 | 14 | Magisch auf 6.5 m | – | – |
 | Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – | – |
 | Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – | – |
 | Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – | – |
 | Rotfuchs | Wildnis | 20 | 0 | Friedlich | 1 × Forelle | 55 % ab Rang 0 |
 | Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | 1 × Forelle | 32 % ab Rang 0 |
 | Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | 1 × Feuerherz | 10 % ab Rang 0 |
-| Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe | 34 | 6 | Physisch mit Verlangsamung | – | – |
+| Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Smaragdkaverne · Smaragdkaverne · Kristalldom | 34 | 6 | Physisch mit Verlangsamung | – | – |
 | Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – | – |
-| Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 53 | 11 | Magisch auf 6 m | – | – |
-| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 32 | 6 | Magisch im Nahkampf | – | – |
-| Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 126 | 17 | Physisch im Nahkampf | – | – |
-| Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 212 | 19 | Magisch im Nahkampf | – | – |
+| Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss · Sternenriss · Sanktum der Sterne | 53 | 11 | Magisch auf 6 m | – | – |
+| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 32 | 6 | Magisch im Nahkampf | – | – |
+| Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 126 | 17 | Physisch im Nahkampf | – | – |
+| Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 212 | 19 | Magisch im Nahkampf | – | – |
 
 Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
 

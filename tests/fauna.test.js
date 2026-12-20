@@ -21,7 +21,7 @@ test('New wildlife occupies suitable ground and upgrades standard worlds once, r
     const mode = kind.aquatic ? 'water' : kind.amphibious ? true : false
     for (const m of group) {
       assert.ok(!safe(m) && clear(m, nearby(m), 0.32, mode), type)
-      if (!depthAt(m) && !kind.aquatic) assert.equal(biome(m.x, m.z), kind.habitat)
+      if (!depthAt(m) && !kind.aquatic && !kind.bastion) assert.equal(biome(m.x, m.z), kind.habitat)
     }
   }
   g.db.spawns = g.db.spawns.filter((p) => p.type !== 'drake' && p.type !== 'hare')
@@ -43,7 +43,7 @@ test('All new models animate with finite coordinates, distinct call profiles and
     assert.ok(all.includes(kind.name))
   }
   assert.equal(seen.size, Object.keys(fauna).length)
-  assert.equal(Object.keys(species).length, 34)
+  assert.equal(Object.keys(species).length, 41)
 })
 test('New pets need their own food, defend their owner and persist, wild monsters fight and drop regional loot', () => {
   const g = new Game()
@@ -77,7 +77,7 @@ test('New pets need their own food, defend their owner and persist, wild monster
       assert.ok(enemy.hp < 100 && Number.isFinite(enemy.hp))
       assert.deepEqual(new Game(structuredClone(g.db)).db.players.one.pets, [type])
     } else {
-      g.hit(p, mob, 1000)
+      g.hit(p, mob, kind.hp + 100)
       for (const [k, n] of Object.entries(kind.drop)) assert.equal(p.bag[k], n)
       assert.equal(g.db.loot.length, 0)
     }

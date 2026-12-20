@@ -50,7 +50,7 @@ import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './re
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { pages } from './bindings.js'
 import { art } from './itemArt.js'
-import { danger, frontier, camps } from './frontier.js'
+import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
 import { spellBook, atMaster, herbList } from './grimoire.js'
 import { elixirs } from './arcana.js'
@@ -1001,6 +1001,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       state.worldEvent?.id,
                       state.boss?.title,
                       camps.map((c) => survey?.known(c.x, c.z)),
+                      bastions.map((b) => survey?.known(b.x, b.z)),
                       depths.map((d) => survey?.known(d.gate.x, d.gate.z)),
                     ]
                   : [
@@ -1418,7 +1419,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<article class="chapter"><small>Weltboss</small><h3>' +
           state.boss.title +
-          '</h3><span id="boss-target"></span><p>Mindestens zwei wache Teammitglieder müssen bis auf 18 m heran. Weicht den markierten Angriffen aus.</p><button data-go="team">Team bilden</button></article>'
+          '</h3><span id="boss-target"></span><p>Ein mächtiger Weltboss streift umher. Allein äußerst gefährlich – im Team steigen die Chancen. Weicht den markierten Angriffen aus.</p><button data-go="team">Team bilden</button></article>'
       html += crownLink(p)
       if (!dungeon) html += discoveries(p)
 
@@ -1482,15 +1483,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             )
             .join('') +
           '<h3>Gefahrenstufen</h3><p>Ab Lichtfurt · bis 85 m leicht, ab 85 m mittel, ab 210 m schwer, ab 300 m extrem. Städte bleiben geschützt. Überfälle und Verliese sind eigene Gefahren.</p>' +
-          '<h3>Orklager</h3>' +
+          '<h3>Orklager & Bastionen</h3>' +
           camps
             .map((c) =>
               survey?.known(c.x, c.z)
-                ? '<p><b>' + c.name + '</b> · ' + frontier[c.level] + '<br>' + c.x + ' / ' + c.z + '</p>'
+                ? '<p><b>' + c.name + '</b> · Orklager · ' + frontier[c.level] + '<br>' + c.x + ' / ' + c.z + '</p>'
                 : '',
             )
             .join('') +
-          '<p>Kundschafter melden ein Lager in den Obstwiesen südöstlich von Lichtfurt. Weitere liegen in der nordöstlichen Steppe und im hohen Nordwesten.</p>' +
+          bastions
+            .map((b) =>
+              survey?.known(b.x, b.z)
+                ? '<p><b>' + b.name + '</b> · ' + b.kind + ' · ' + frontier[b.level] + '<br>' + b.x + ' / ' + b.z + '</p>'
+                : '',
+            )
+            .join('') +
+          '<p>Kundschafter melden Orklager in den Obstwiesen, der nordöstlichen Steppe und im Nordwesten sowie drei feindliche Bastionen im tiefen Westen: Geisterschloss, Dunkelelfen-Dorf und Kultistenfeste.</p>' +
           '<h3>Orte und Reiserunen</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune einsetzen. Vorrat · ' +
           (p.bag.rune || 0) +
           '</p><div class="modes">' +
@@ -2104,14 +2112,26 @@ function map(c, s, full, survey) {
     return
   }
   if (depth) {
-    g.fillStyle = '#10121f'
+    g.fillStyle =
+      depth.theme === 'cavern' ? '#0b1914' : depth.theme === 'astral' ? '#130b24' : '#10121f'
     g.fillRect(0, 0, w, w)
+    const roomCol =
+      depth.theme === 'cavern'
+        ? '#3f5d4e'
+        : depth.theme === 'astral'
+          ? '#403166'
+          : depth.ice
+            ? '#4d6073'
+            : '#585468'
     for (const [x, z, r, t] of depth.rooms) {
-      g.fillStyle = z === 24 ? '#44767b' : '#585468'
+      g.fillStyle = z === 24 ? '#44767b' : roomCol
       g.fillRect(X(depth.x + x - r), Z(z - t), 2 * k * r, 2 * k * t)
     }
-    for (const o of localObjects(p, 65))
+    for (const o of localObjects(p, 65)) {
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
+      if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true)
+      if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true)
+    }
     disk(depth.x, 27, full ? 15 : 9, '#65ffe7', true)
     depth.seals.forEach(([x, z], i) =>
       disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true),
@@ -2217,8 +2237,11 @@ function map(c, s, full, survey) {
     ]) {
       title(x, z, name, 'italic 18px Georgia,serif', '#fff7db')
     }
-    if (detail)
+    if (detail) {
       for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499')
+      for (const b of bastions)
+        title(b.x, b.z - 5, b.name + ' · ' + b.kind, 'bold 18px Title,serif', '#e3c0ff')
+    }
     for (const t of settlements) {
       if (!survey?.known(t.x, t.z)) continue
       const x = X(t.x),
@@ -2254,11 +2277,16 @@ function map(c, s, full, survey) {
       )
     }
   }
-  if (!depth)
+  if (!depth) {
     for (const camp of camps)
       if (survey?.known(camp.x, camp.z)) {
         disk(camp.x, camp.z, 10, '#ed774c', true)
       }
+    for (const b of bastions)
+      if (survey?.known(b.x, b.z)) {
+        disk(b.x, b.z, 11, '#' + b.color.toString(16).padStart(6, '0'), true)
+      }
+  }
   if (!depth)
     for (const n of patrons) {
       const o = s.entities.find((o) => o.id === n.id) || n

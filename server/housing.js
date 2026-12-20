@@ -39,7 +39,7 @@ export class Housing {
   constructor(game) {
     this.g = game
     for (const [i, h] of game.db.homes.entries()) {
-      h.center = 2200 + 100 * i
+      h.center = 2600 + 100 * i
       h.size ??= 0
       h.items ??= {}
       h.guests ??= []
@@ -229,7 +229,7 @@ export class Housing {
           type: 'house',
           style: 0,
           decor: 0,
-          center: 2200 + g.db.homes.length * 100,
+          center: 2600 + g.db.homes.length * 100,
           size,
           items: {},
           guests: [],

@@ -1138,34 +1138,221 @@ export function model(o) {
         cyl(0xffed96, 0, 0.7, 0, 0.41, 1.53, 0, 6)
         break
       case 'seal': {
-        const tint = kind === 2 ? 0x60ffb9 : kind ? 0x66ebff : 0xff9f36
+        const tint = [0xff9f36, 0x66ebff, 0x38e59a, 0xc88cff][kind] || 0x60ffb9
         cyl(0x342c44, 0, 0.21, 0, 0.79, 0.42, 0.8, 8)
         cyl(tint, 0, 0.45, 0, 0.63, 0.1, 1, 8)
         cyl(0x5d5061, 0, 0.78, 0, 0.57, 0.6, 0.7, 8)
-        cyl(gold, 0, 1.11, 0, 0.53, 0.1, 1, 8)
+        cyl(kind === 9 ? 0x8dffcf : gold, 0, 1.11, 0, 0.53, 0.1, 1, 8)
         for (let j = 0; j < 4; j++) {
           const a = (j * PI) / 2
           cyl(iron, sin(a) * 0.47, 1.42, cos(a) * 0.47, 0.14, 0.77, 0, 5)
         }
         for (const s of [-1, 1]) cyl(tint, 0, 1.99 + s * 0.39, 0, 0.5, 0.78, 0, 5, s === 1 ? 0 : PI)
-        box(linen, 0, 1.98, 0.424, 0.254, 0.254, 0.118, 0, 0, 0.785)
+        box(kind === 9 ? 0x9effdb : linen, 0, 1.98, 0.424, 0.254, 0.254, 0.118, 0, 0, 0.785)
         break
       }
       case 'portal': {
+        if (kind === 2) {
+          // Smaragdkaverne: natural rocky cavern arch with emerald crystals and glowing cave mushrooms
+          const rock = 0x565a57,
+            darkRock = 0x3b403e,
+            moss = 0x45734a,
+            gem = 0x38e59a
+          box(0x0c1a16, 0, 1.3, -0.15, 2.7, 2.6, 0.7)
+          for (let i = -6; i <= 6; i++) {
+            const a = i * 0.255
+            const rx = sin(a) * 1.68,
+              ry = 1.62 + cos(a) * 1.52
+            lump(i % 2 ? rock : darkRock, rx, ry, 0, 0.62, 0.56, 0.92, a * 0.5, 1)
+          }
+          for (const j of [-1, 1]) {
+            lump(darkRock, j * 1.75, 0.78, 0.1, 0.74, 0.88, 1.05, 0, 1)
+            lump(moss, j * 1.48, 1.55, 0.35, 0.52, 0.38, 0.55, 0, 1)
+            cyl(gem, j * 1.32, 0.72, 0.62, 0.12, 0.95, 0, 6, 0.2, 0, -j * 0.28)
+            cyl(gem, j * 1.62, 0.5, 0.55, 0.09, 0.65, 0, 6, 0.15, 0, -j * 0.45)
+            cyl(0xdde8cc, j * 1.05, 0.18, 0.85, 0.06, 0.35)
+            lump(gem, j * 1.05, 0.38, 0.85, 0.2, 0.11, 0.2, 0, 1)
+          }
+          cyl(gem, 0, 3.05, 0.38, 0.14, 0.78, 0, 6, 0.15)
+          for (let i = 0; i < 4; i++)
+            box(darkRock, 0, 0.06 + i * 0.09, 1.45 - i * 0.32, 2.5, 0.12, 0.42)
+          break
+        }
+        if (kind === 3) {
+          // Sternenriss: fractured floating obsidian monoliths around a violet-gold astral rift
+          const obs = 0x221938,
+            star = 0xc88cff,
+            ring = 0xf2ca63
+          box(0x130a26, 0, 1.6, 0, 2.2, 2.9, 0.3)
+          box(star, 0, 1.6, 0.16, 1.75, 2.45, 0.08)
+          for (const j of [-1, 1]) {
+            box(obs, j * 1.42, 1.35, 0.05, 0.52, 2.65, 0.62, 0, 0, -j * 0.12)
+            box(obs, j * 1.78, 2.88, -0.1, 0.38, 0.95, 0.44, 0, 0, j * 0.28)
+            box(ring, j * 1.12, 1.55, 0.32, 0.1, 2.2, 0.1)
+            lump(star, j * 1.42, 3.15, 0.12, 0.2, 0.26, 0.2, 0, 1)
+          }
+          for (let i = -3; i <= 3; i++) {
+            const a = i * 0.42
+            box(i % 2 ? obs : ring, sin(a) * 1.48, 2.75 + cos(a) * 0.95, 0.08, 0.36, 0.36, 0.36, 0, 0, a)
+          }
+          cyl(obs, 0, 0.14, 0.45, 1.95, 0.28, 1.05, 8)
+          cyl(ring, 0, 0.29, 0.45, 1.52, 0.06, 1, 8)
+          break
+        }
+        // Enhanced Aschengruft (0: mossy stone mausoleum) & Eisenschlund (1: dwarven frost mine)
         const tint = kind ? 0x58f4fa : 0xffa031
-        box(0x211c36, 0, 1.2, 0, 2.4, 2.5, 0.65)
-        for (let i = 0; i < 5; i++) box(0x615268, 0, 0.08 + i * 0.13, 1.3 - i * 0.26, 2.4, 0.15, 0.38)
+        const stoneA = kind ? 0x5c6d7d : 0x6f6270,
+          stoneB = kind ? 0x445566 : 0x514756
+        box(0x161224, 0, 1.35, -0.15, 2.6, 2.7, 0.72)
+        for (let i = 0; i < 6; i++) box(stoneB, 0, 0.08 + i * 0.12, 1.65 - i * 0.28, 2.9, 0.14, 0.38)
         for (const j of [-1, 1]) {
-          for (let i = 0; i < 5; i++)
-            box(i % 2 ? 0x736578 : 0x5c5364, j * 1.2, i * 0.47 + 0.23, 0, 0.62, 0.45, 1)
-          box(tint, j * 0.87, 1.36, 0.41, 0.078, 2, 0.1)
-          lump(tint, j * 1.19, 1.66, 0.61, 0.14, 0.35, 0.14)
+          for (let i = 0; i < 6; i++)
+            box(i % 2 ? stoneA : stoneB, j * 1.42, i * 0.48 + 0.24, 0, 0.74, 0.47, 1.15)
+          box(stoneA, j * 1.95, 0.75, 0.55, 0.58, 1.5, 0.62)
+          cyl(iron, j * 1.95, 1.65, 0.55, 0.24, 0.32, 1.4)
+          lump(tint, j * 1.95, 1.92, 0.55, 0.22, 0.34, 0.22, 0, 1)
+          box(tint, j * 1.0, 1.45, 0.46, 0.09, 2.25, 0.1)
+          if (kind === 1) cyl(0x9ff6ff, j * 1.55, 3.15, 0.35, 0.14, 0.85, 0, 5, 0.1, 0, -j * 0.25)
         }
-        for (let i = -5; i <= 5; i++) {
-          const a = i * 0.305
-          box(0x847285, sin(a) * 1.2, 2.16 + cos(a) * 1.2, 0, 0.4, 0.6, 1, 0, 0, -a)
+        for (let i = -6; i <= 6; i++) {
+          const a = i * 0.255
+          box(stoneA, sin(a) * 1.45, 2.22 + cos(a) * 1.38, 0, 0.44, 0.64, 1.12, 0, 0, -a)
         }
-        box(tint, 0, 2.27, 0.46, 0.39, 0.39, 0.17, 0, 0, 0.785)
+        // Pediment crown above the arch
+        box(stoneB, 0, 3.55, 0, 3.2, 0.34, 1.18)
+        box(tint, 0, 2.48, 0.54, 0.46, 0.46, 0.18, 0, 0, 0.785)
+        break
+      }
+      case 'shrine': {
+        const glowCol = [0xffb44c, 0x6ef7ff, 0x38e59a, 0xc88cff][kind] || 0x8ef7ff
+        cyl(stone, 0, 0.28, 0, 0.82, 0.56, 0.88, 8)
+        cyl(0x4b4658, 0, 0.82, 0, 0.56, 0.54, 1.25, 8)
+        cyl(glowCol, 0, 1.14, 0, 0.42, 0.18, 0.8, 8)
+        lump(glowCol, 0, 1.62, 0, 0.22, 0.32, 0.22, 0, 1)
+        break
+      }
+      case 'inscription': {
+        const glowCol = [0xffb44c, 0x6ef7ff, 0x38e59a, 0xc88cff][kind] || 0xffd27a
+        box(stone, 0, 0.16, 0, 1.05, 0.32, 0.62)
+        box(0x4e495a, 0, 1.05, 0, 0.82, 1.56, 0.28, -0.06)
+        for (let i = 0; i < 4; i++) box(glowCol, 0, 0.62 + i * 0.28, 0.15, 0.52, 0.06, 0.04)
+        break
+      }
+      case 'pillar': {
+        const col = kind === 2 ? 0x4c524f : kind === 3 ? 0x261c42 : kind === 1 ? 0x5c7288 : 0x6b6070
+        const trim = [0xffb44c, 0x6ef7ff, 0x38e59a, 0xc88cff][kind] || gold
+        cyl(col, 0, 1.55, 0, 0.56, 3.1, 0.92, 8)
+        box(col, 0, 0.18, 0, 1.28, 0.36, 1.28)
+        box(col, 0, 3.05, 0, 1.28, 0.32, 1.28)
+        cyl(trim, 0, 1.85, 0, 0.6, 0.12, 1, 8)
+        break
+      }
+      case 'keep': {
+        // Haunted castle keep for Nebelfeste
+        const darkStone = 0x3c424d,
+          slate = 0x262c38,
+          ghost = 0x6cecff
+        box(darkStone, 0, 2.6, 0, 5.4, 5.2, 4.8)
+        for (const sx of [-1, 1])
+          for (const sz of [-1, 1]) {
+            cyl(slate, sx * 2.55, 3.4, sz * 2.25, 1.1, 6.8, 0.95, 8)
+            cyl(0x1f2836, sx * 2.55, 7.6, sz * 2.25, 1.28, 1.8, 0, 8)
+          }
+        box(0x101822, 0, 1.2, 2.42, 1.7, 2.4, 0.25)
+        for (const sx of [-1.4, 1.4]) box(ghost, sx, 3.2, 2.44, 0.55, 1.1, 0.08)
+        for (let i = -2; i <= 2; i++) box(slate, i * 1.1, 5.45, 2.3, 0.62, 0.55, 0.42)
+        break
+      }
+      case 'wall': {
+        const darkStone = 0x3e4450
+        box(darkStone, 0, 1.5, 0, 4.2, 3.0, 0.9)
+        for (let i = -2; i <= 2; i++) box(0x2a303c, i * 0.92, 3.2, 0, 0.55, 0.45, 0.95)
+        break
+      }
+      case 'drowHouse': {
+        // Dark elf village building (no functional shop)
+        const ebony = 0x261e34,
+          violet = 0x6839a6,
+          lampCol = 0xc585ff
+        box(ebony, 0, 1.45, 0, 3.8, 2.9, 3.4)
+        cyl(violet, 0, 3.85, 0, 2.65, 2.3, 0, 4, 0, PI / 4)
+        box(0x161122, 0, 1.0, 1.72, 1.0, 2.0, 0.14)
+        for (const sx of [-1.15, 1.15]) {
+          box(lampCol, sx, 1.65, 1.74, 0.42, 0.82, 0.08)
+          cyl(ebony, sx * 1.55, 1.1, 1.9, 0.08, 2.2)
+          lump(lampCol, sx * 1.55, 2.35, 1.9, 0.18, 0.24, 0.18, 0, 1)
+        }
+        break
+      }
+      case 'drowAltar': {
+        const glowCol = kind === 2 ? 0xff6238 : 0xbd75ff
+        cyl(0x2a213a, 0, 0.25, 0, 1.55, 0.5, 1, 8)
+        box(0x3a2e4f, 0, 0.78, 0, 1.45, 0.62, 0.95)
+        lump(glowCol, 0, 1.42, 0, 0.34, 0.45, 0.34, 0, 1)
+        break
+      }
+      case 'monolith': {
+        const glowCol = kind === 2 ? 0xff6238 : 0xc88cff
+        box(0x2f2838, 0, 1.85, 0, 0.92, 3.7, 0.72, 0.06)
+        box(glowCol, 0, 2.1, 0.38, 0.22, 1.8, 0.06)
+        break
+      }
+      case 'stoneCircle': {
+        for (let i = 0; i < 7; i++) {
+          const a = (i / 7) * TAU
+          box(stone, sin(a) * 2.15, 1.25 + (i % 2) * 0.45, cos(a) * 2.15, 0.62, 2.5 + (i % 2) * 0.9, 0.45, 0, a)
+        }
+        cyl(0x4b5552, 0, 0.18, 0, 1.35, 0.36, 1, 8)
+        lump(0x74ffe2, 0, 1.15, 0, 0.32, 0.46, 0.32, 0, 1)
+        break
+      }
+      case 'sundial': {
+        cyl(stone, 0, 0.32, 0, 1.75, 0.64, 0.92, 10)
+        cyl(gold, 0, 0.68, 0, 1.28, 0.12, 1, 12)
+        box(gold, 0, 1.45, -0.15, 0.12, 1.65, 0.85, -0.45)
+        break
+      }
+      case 'tower': {
+        cyl(stone, 0, 2.9, 0, 1.95, 5.8, 0.85, 10)
+        cyl(0x733a2d, 0, 6.65, 0, 2.2, 2.1, 0, 10)
+        box(gold, 0, 7.95, 0, 0.95, 0.28, 0.08)
+        box(0x1f1924, 0, 1.05, 1.88, 1.0, 2.1, 0.2)
+        break
+      }
+      case 'statue': {
+        box(0x526478, 0, 0.55, 0, 2.1, 1.1, 2.1)
+        cyl(0x9ce2f2, 0, 2.25, 0, 0.68, 2.35, 0.82, 8)
+        lump(0xbef5ff, 0, 3.68, 0, 0.38, 0.42, 0.38, 0, 1)
+        box(0xdafbff, 0.52, 2.6, 0.58, 0.14, 2.2, 0.16)
+        break
+      }
+      case 'wreck': {
+        for (let i = -4; i <= 4; i++) {
+          const w = 1.05 - 0.04 * i * i
+          box(0x5a3e2c, i * 0.52, 0.26, 0, 0.54, 0.42, w * 2, 0.26, 0.12, -0.18)
+        }
+        cyl(0x453022, 0.2, 1.45, 0, 0.09, 2.9, 1, 6, 0.35, 0, -0.45)
+        box(linen, 0.75, 1.9, 0.15, 1.35, 0.95, 0.07, 0.2, 0.4, -0.35)
+        break
+      }
+      case 'oakShrine': {
+        cyl(timber, 0, 1.75, 0, 0.72, 3.5, 0.78, 8)
+        lump(0x487a38, 0, 4.05, 0, 2.35, 1.55, 2.15, 0, 1)
+        lump(0xdca83b, 0, 4.35, 0.35, 1.45, 0.95, 1.35, 0, 1)
+        cyl(stone, 0, 0.35, 1.35, 0.85, 0.7, 1, 8)
+        lump(0xffdf7a, 0, 0.95, 1.35, 0.22, 0.3, 0.22, 0, 1)
+        break
+      }
+      case 'obelisk': {
+        box(0x3a4352, 0, 0.45, 0, 1.75, 0.9, 1.75)
+        cyl(0x56647a, 0, 3.2, 0, 0.72, 4.8, 0.18, 4, 0, PI / 4)
+        box(0x69f2ff, 0, 2.8, 0.46, 0.18, 2.1, 0.08)
+        break
+      }
+      case 'lanternPost': {
+        cyl(timber, 0, 2.2, 0, 0.22, 4.4, 0.75, 6)
+        box(timber, 0.55, 3.9, 0, 1.35, 0.18, 0.18)
+        lump(0x88ffd6, 1.1, 3.52, 0, 0.32, 0.42, 0.32, 0, 1)
         break
       }
       case 'ruin':
@@ -2824,12 +3011,21 @@ export function animal(type, saddled = false) {
 export function vault(d, glow) {
   const m = cached('vault' + d.x, () => {
     const underground = (x, z) => floorAt(d, d.x + x, z)
-    const ice = d.ice
+    const theme = d.theme || (d.ice ? 'mine' : 'crypt')
+    const ice = theme === 'mine',
+      cavern = theme === 'cavern',
+      astral = theme === 'astral'
     const dice = random(d.x)
-    const palette = ice
-      ? [0x63809c, 0x59748e, 0x678794, 0x536d80]
-      : [0x72667b, 0x857586, 0x7d7386, 0x847980]
-    const accent = ice ? 0x62eeff : 0xffae41
+    const palette = cavern
+      ? [0x4c544e, 0x3f4a43, 0x545952, 0x3b453d]
+      : astral
+        ? [0x21183b, 0x2a1f4a, 0x1b1533, 0x312358]
+        : ice
+          ? [0x63809c, 0x59748e, 0x678794, 0x536d80]
+          : [0x72667b, 0x857586, 0x7d7386, 0x847980]
+    const wallA = cavern ? 0x454a46 : astral ? 0x271b48 : 0x4c485d
+    const wallB = cavern ? 0x343a36 : astral ? 0x1a1233 : 0x393951
+    const accent = cavern ? 0x38e59a : astral ? 0xc88cff : ice ? 0x62eeff : 0xffae41
     for (let x = -30; x < 30; x++)
       for (let z = -30; z < 30; z++) {
         const u = x + 0.5,
@@ -2838,7 +3034,15 @@ export function vault(d, glow) {
         box(palette[Math.floor(dice() * 4)], u, -0.118, v, 0.978, 0.22, 0.978)
         if (dice() < 0.08)
           for (let i = 0; i < 5; i++)
-            lump(0x44354a, u + dice() - 0.5, 0.015, v + dice() - 0.5, 0.06 + dice() * 0.06, 0.047, 0.09)
+            lump(
+              cavern ? 0x3a6443 : astral ? 0x7f58c7 : 0x44354a,
+              u + dice() - 0.5,
+              0.015,
+              v + dice() - 0.5,
+              0.06 + dice() * 0.06,
+              0.047,
+              0.09,
+            )
         for (const [a, b] of [
           [1, 0],
           [-1, 0],
@@ -2849,34 +3053,63 @@ export function vault(d, glow) {
           const px = u + a * 0.84,
             pz = v + b * 0.84
           const high = b === -1 ? 5 : b === 1 ? 1 : 3
-          for (let i = 0; i < high; i++) {
-            box(
-              i % 2 ? 0x4c485d : 0x393951,
+          if (cavern) {
+            lump(
+              (x + z) % 2 ? wallA : wallB,
               px,
-              0.23 + i * 0.47,
+              high * 0.28,
               pz,
-              a ? 0.69 : 0.985,
-              0.46,
-              b ? 0.69 : 0.985,
+              a ? 0.65 : 0.72,
+              high * 0.34,
+              b ? 0.65 : 0.72,
+              0,
+              1,
             )
-          }
-          const y = 0.47 * high
-          box(ice ? 0x69849b : 0x8e7c84, px, y, pz, a ? 0.82 : 1, 0.16, b ? 0.82 : 1)
-          if (b === -1 && x % 7 === 0 && (x + z) % 5 !== 0) {
-            box(ice ? 0x075788 : 0x9c2937, px, 1.53, pz + 0.39, 0.85, 1.71, 0.074)
-            box(gold, px, 2.38, pz + 0.4, 1.19, 0.09, 0.19)
-            box(accent, px, 1.57, pz + 0.45, 0.39, 0.39, 0.043, 0, 0, 0.785)
-            box(iron, px, 1.57, pz + 0.49, 0.18, 0.18, 0.035, 0, 0, 0.785)
-          }
-          if ((x + z) % 5 === 0) {
-            box(0x474059, px, y * 0.5, pz, 0.97, y + 0.5, 0.97)
-            box(0xa89277, px, y + 0.28, pz, 1.08, 0.14, 1.08)
-            if (b !== 1) {
-              glow(d.tint, 3.8, px + d.x, y + 1.07, pz + 0.45)
-              glow(ice ? 0xccffff : 0xffe6a3, 1.15, px + d.x, y + 1.05, pz + 0.41)
-              cyl(iron, px, y + 0.52, pz, 0.23, 0.4, 1.55)
-              lump(accent, px, y + 0.94, pz, 0.29, 0.45, 0.28)
-              cyl(ice ? 0xc0fbff : 0xffea86, px, y + 1.07, pz, 0.19, 0.8, 0, 6)
+            if ((x + z) % 5 === 0 && b !== 1) {
+              cyl(accent, px, high * 0.52 + 0.35, pz, 0.14, 0.95, 0, 6)
+              glow(d.tint, 3.6, px + d.x, high * 0.52 + 0.6, pz + 0.3)
+            }
+          } else if (astral) {
+            if ((x + z) % 3 === 0) {
+              box(wallA, px, high * 0.34 + 0.25, pz, 0.58, high * 0.55, 0.58)
+              box(gold, px, high * 0.62 + 0.25, pz, 0.66, 0.1, 0.66)
+            } else {
+              box(wallB, px, 0.22, pz, a ? 0.45 : 0.96, 0.42, b ? 0.45 : 0.96)
+            }
+            if ((x + z) % 6 === 0 && b !== 1) {
+              lump(accent, px, high * 0.65 + 0.5, pz, 0.22, 0.32, 0.22, 0, 1)
+              glow(d.tint, 4.1, px + d.x, high * 0.65 + 0.6, pz + 0.3)
+            }
+          } else {
+            for (let i = 0; i < high; i++) {
+              box(
+                i % 2 ? wallA : wallB,
+                px,
+                0.23 + i * 0.47,
+                pz,
+                a ? 0.69 : 0.985,
+                0.46,
+                b ? 0.69 : 0.985,
+              )
+            }
+            const y = 0.47 * high
+            box(ice ? 0x69849b : 0x8e7c84, px, y, pz, a ? 0.82 : 1, 0.16, b ? 0.82 : 1)
+            if (b === -1 && x % 7 === 0 && (x + z) % 5 !== 0) {
+              box(ice ? 0x075788 : 0x9c2937, px, 1.53, pz + 0.39, 0.85, 1.71, 0.074)
+              box(gold, px, 2.38, pz + 0.4, 1.19, 0.09, 0.19)
+              box(accent, px, 1.57, pz + 0.45, 0.39, 0.39, 0.043, 0, 0, 0.785)
+              box(iron, px, 1.57, pz + 0.49, 0.18, 0.18, 0.035, 0, 0, 0.785)
+            }
+            if ((x + z) % 5 === 0) {
+              box(0x474059, px, y * 0.5, pz, 0.97, y + 0.5, 0.97)
+              box(0xa89277, px, y + 0.28, pz, 1.08, 0.14, 1.08)
+              if (b !== 1) {
+                glow(d.tint, 3.8, px + d.x, y + 1.07, pz + 0.45)
+                glow(ice ? 0xccffff : 0xffe6a3, 1.15, px + d.x, y + 1.05, pz + 0.41)
+                cyl(iron, px, y + 0.52, pz, 0.23, 0.4, 1.55)
+                lump(accent, px, y + 0.94, pz, 0.29, 0.45, 0.28)
+                cyl(ice ? 0xc0fbff : 0xffea86, px, y + 1.07, pz, 0.19, 0.8, 0, 6)
+              }
             }
           }
         }

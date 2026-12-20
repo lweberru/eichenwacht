@@ -269,15 +269,23 @@ Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Sp
 
 | Handlung | Karma |
 | --- | ---: |
-| Geborgenes Team- oder Gildengepäck persönlich zurückgeben | +8 je Besitzer und 30 Minuten |
-| Auftrag oder Kapitel abschließen | +10 |
-| Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +20 bzw. +30 |
-| Zu einem gewonnenen Weltereignis beitragen | +25 |
-| Feindliches Monster besiegen | +1 bis +12 je nach Stärke |
-| Champion oder Weltboss besiegen | +20 bzw. +40 |
+| Geborgenes Team- oder Gildengepäck persönlich zurückgeben | +4 je Besitzer und 30 Minuten |
+| Auftrag oder Etappe abschließen | +4 bzw. +5 |
+| Letztes Kapitel einer Auftragsreihe oder der Königsgeschichte abschließen | +10 bzw. +15 |
+| Zu einem gewonnenen Weltereignis beitragen | +12 |
+| Stärkeres feindliches Monster besiegen | +1 bis +5 je nach Stärke (schwache Gegner 0) |
+| Champion, Dungeon-Endboss oder Weltboss besiegen | +10, +15 bzw. +20 |
+| Bäume mit Feuermagie entzünden | −4 |
+| Friedliches, zähmbares Wildtier töten | −6 |
+| Taschendiebstahl oder fremdes Getreide ernten | −12 |
+| Fremdes Gepäck plündern | −15 |
+| Fremdes bemanntes Boot in Brand setzen oder Hofschwein töten | −18 |
+| Hofkuh töten | −24 |
+| Bauern töten | −45 |
+| Stadtwache töten | −60 |
 | Im PvP eine Figur mit tatsächlich positivem Karma töten | −100 |
 
-Bei einem Monster zählt der letzte Treffer. Friedliche Tiere, leere Beutel und automatische Rückgaben bringen kein Karma. Bei null lassen dich Wachen passieren. Unter null sehen andere Spieler deine Figur, den Namen und deinen Punkt auf der Minikarte rot.
+Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töten kostet Karma; leere Beutel und automatische Rückgaben ändern das Karma nicht. Bei null lassen dich Wachen passieren. Unter null sehen andere Spieler deine Figur, den Namen und deinen Punkt auf der Minikarte rot.
 
 ![Rangliste mit Karma und rot markierter Figur in Lichtfurt](docs/Karma.jpg)
 
@@ -474,7 +482,7 @@ Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
 
 - **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
-- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Mindestens zwei aktive, lebende Mitglieder desselben Teams müssen in Sichtweite und innerhalb von 18 m am Boss sein. Unbeteiligte können ihn allein nicht verletzen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die Gruppe.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Weltbosse können allein oder im Team bekämpft werden – allein sind sie äußerst gefährlich, doch es gibt keine feste Team-Sperre mehr, auch nicht wenn Verbündete fallen oder sich zurückziehen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Bei Alrik zaubern lernen
@@ -781,7 +789,7 @@ Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten
 
 ## Reisen und Überleben
 
-Die **Aschengruft** führt von der Halle der Urnen ins Glutgewölbe. Der gefährlichere **Eisenschlund** hat drei Ebenen vom Vorwerk über das Kettenwerk bis ins Herz aus Eis. Das [Handbuch](HANDBUCH.md) enthält alle Ebenen, Siegel und Gegner.
+Die **Aschengruft** führt von der Halle der Urnen ins Glutgewölbe. Der gefährlichere **Eisenschlund** hat drei Ebenen vom Vorwerk über das Kettenwerk bis ins Herz aus Eis. Hinzu kommen zwei völlig andersartige Verliese mit je zwei Ebenen und mächtigen Endbossen (stärker als Champions, deutlich unter einem Weltboss): die leuchtende Höhlenlandschaft **Smaragdkaverne** (X 236 / Z −30, Endboss **Kristallkoloss**) und die schwebende Parallelwelt **Sternenriss** tief im Nachtforst (X −480 / Z −308, Endboss **Astralweber**). In allen Dungeons warten neben Fallen auch **Heilquellen/Schreine** (50 % Erholung + 20 s Schutz), entdeckbare **Inschriften** und schützende **Säulen**. Das [Handbuch](HANDBUCH.md) enthält alle Ebenen, Siegel, Gegner und die drei neuen feindlichen **Bastionen** (**Nebelfeste** als Geisterschloss, **Nachtschatten** als ungeschütztes Dunkelelfen-Dorf und **Aschenzirkel** als Kultistenfeste).
 
 Aktiviere auf jeder Ebene die zwei oder drei Kristallsiegel mit **E**. **M** zeigt Namen und Koordinaten. Alle Teammitglieder auf derselben Ebene erhalten die Aktivierung dauerhaft. Der Abstieg öffnet sich erst nach dem letzten Siegel. Auf der untersten Ebene musst du für den Kronenschatz zusätzlich den Kronenwächter besiegen und einen Dietrich mitbringen. Der Aufstieg im Süden bleibt immer offen.
 

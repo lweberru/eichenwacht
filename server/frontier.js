@@ -1,12 +1,14 @@
-import { danger, camps } from '../client/frontier.js'
+import { danger, camps, bastions } from '../client/frontier.js'
 import { depthAt, species } from '../client/depths.js'
 import { clear, nearby, dist } from '../client/world.js'
 
 // Strength is fixed for the lifetime of a spawn. Chasing a player across a
 // boundary must not heal a creature or change the value of its loot.
 export function strength(point) {
-  const { hp, dmg } = species[point.type]
+  const kind = species[point.type]
+  const { hp, dmg } = kind
   if (!dmg) return { max: hp }
+  if (kind.dungeonBoss) return { max: hp, strike: dmg, grade: 5 }
   const floor = depthAt(point)
   if (floor) {
     const boss = point.type === 'warden'
@@ -69,6 +71,33 @@ export function addOrcs(db) {
       if (!existing) continue
       const next = { x: thorn.x + x, z: thorn.z + z }
       if (clear(next, nearby(next, db.homes))) Object.assign(existing, next)
+    }
+  }
+}
+
+export function addBastions(db) {
+  if (db.bastionVersion >= 1) return
+  db.bastionVersion = 1
+  if (!db.spawns.some((p) => /^a\d+$/.test(p.id))) return
+  let room = 1200 - db.spawns.reduce((n, p) => n + p.count, 0)
+  for (const b of bastions) {
+    for (const [i, [type, dx, dz]] of b.roster.entries()) {
+      const p = {
+        id: 'bastion-' + b.id + '-' + i,
+        x: b.x + dx,
+        z: b.z + dz,
+        type,
+        seconds: i === 0 ? 240 : 195,
+        count: 1,
+      }
+      if (
+        room < 1 ||
+        !clear(p, nearby(p, db.homes)) ||
+        db.spawns.some((q) => q.id === p.id || dist(q, p) < 1.25)
+      )
+        continue
+      db.spawns.push(p)
+      room--
     }
   }
 }

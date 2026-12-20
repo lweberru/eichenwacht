@@ -22,6 +22,7 @@ import { rank, train } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
 import { depthAt } from '../client/depths.js'
 import { allied } from './teams.js'
+import { changeKarma } from './karma.js'
 import { perform } from './performance.js'
 
 const BOARD_RANGE = 5.2
@@ -181,7 +182,10 @@ export class Boats {
       g.engage(q)
       if (fresh) g.note(q, 'Dein Boot brennt! Mit E oder Frostzauber löschen.', 'bad')
     }
-    if (attacker?.name && fresh) g.note(attacker, 'Du hast das Boot in Brand gesetzt!')
+    if (attacker?.name && fresh) {
+      g.note(attacker, 'Du hast das Boot in Brand gesetzt!')
+      if (b.owner !== attacker.id) changeKarma(g, attacker, -18, 'Fremdes Boot angezündet')
+    }
     return true
   }
   extinguish(p, b, magical = false) {

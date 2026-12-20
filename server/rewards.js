@@ -28,6 +28,7 @@ export function monsterSource(m, floor = depthAt(m)) {
   if (!species[m.type]?.dmg) return
   if (m.elite === 'boss') return 'boss'
   if (m.elite === 'champion') return 'champion'
+  if (species[m.type]?.dungeonBoss) return 'vaultGuard'
   if (m.level === 1) return 'wild'
   if (m.type === 'warden') return floor?.vault ? 'vaultGuard' : 'warden'
   const grade = floor?.grade || m.grade
@@ -47,8 +48,10 @@ export function spoils(bag, m, floor = depthAt(m), random = Math.random) {
   if (!source) return
   if (m.level !== 1) {
     if (m.type === 'warden') bag.core = 1
+    if (species[m.type]?.dungeonBoss) bag.core = 2
     const strong = strongTypes.includes(m.type)
-    if (strong || m.type === 'warden') rollScroll(bag, strong ? 'elite' : 'crown', random)
+    if (strong || m.type === 'warden' || species[m.type]?.dungeonBoss)
+      rollScroll(bag, strong ? 'elite' : 'crown', random)
     if (strong && random() < 0.2) bag.core = 1
   }
   return treasure(bag, source, random, m.type)

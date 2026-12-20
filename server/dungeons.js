@@ -1,7 +1,9 @@
 import { dist, safe } from '../client/world.js'
-import { sight, depthAt } from '../client/depths.js'
+import { sight, depthAt, species } from '../client/depths.js'
 import { activated, complete } from '../client/labyrinth.js'
+import { maxima, train } from '../client/progression.js'
 import { allied } from './teams.js'
+import { perform } from './performance.js'
 
 export function awaken(game, p, o) {
   const d = depthAt(p)
@@ -30,8 +32,39 @@ export function lock(game, p, o) {
   if (!o.down && !o.vault) return
   const d = depthAt(p)
   if (!d || !complete(p, d)) return 'Erwecke zuerst die Siegel dieser Ebene. M zeigt Hinweise.'
-  if (o.vault && game.mobs.some((m) => m.hp > 0 && m.type === 'warden' && depthAt(m) === d))
-    return 'Der Kronenwächter dieser Ebene lebt noch.'
+  if (
+    o.vault &&
+    game.mobs.some((m) => m.hp > 0 && (m.type === 'warden' || species[m.type]?.dungeonBoss) && depthAt(m) === d)
+  )
+    return 'Der Wächter oder Endboss dieser Ebene lebt noch.'
+}
+
+export function useShrine(game, p, o) {
+  p.shrines ??= {}
+  if (p.shrines[o.id] > game.now) {
+    const left = Math.ceil((p.shrines[o.id] - game.now) / 1000)
+    return game.note(p, o.title + ' ruht noch (' + left + ' s).', 'bad')
+  }
+  const max = maxima(p)
+  p.hp = Math.min(max.hp, p.hp + Math.round(max.hp * 0.5))
+  p.mp = Math.min(max.mp, p.mp + Math.round(max.mp * 0.5))
+  p.sp = Math.min(max.sp, p.sp + Math.round(max.sp * 0.5))
+  p.ward = Math.max(p.ward || 0, game.now + 20000)
+  p.shrines[o.id] = game.now + 180000
+  game.event(p, 'heal', o, undefined, { activity: 'offering' })
+  game.note(p, o.title + ' erfrischt dich und schenkt 20 s Schutz.')
+}
+
+export function readInscription(game, p, o) {
+  p.inscriptions ??= []
+  const first = !p.inscriptions.includes(o.id)
+  if (first) {
+    p.inscriptions.push(o.id)
+    p.bag.gold = (p.bag.gold || 0) + 18
+    train(p, 'map')
+  }
+  perform(game, p, 'study', o)
+  game.note(p, o.title + ' · ' + o.lore + (first ? ' (+18 Gold · Entdeckung)' : ''))
 }
 
 // Fixed pressure plates and targeted boss attacks use the same timed preview.
@@ -49,11 +82,14 @@ export class Hazards {
   challenge(m, p) {
     const d = depthAt(m),
       now = this.game.now
-    if (!d || m.type !== 'warden' || m.nextBlast > now) return
-    const hard = d.grade >= 3
-    this.begin(d, p, hard ? 3.6 : 2.9, hard ? 1450 : 1950, 14 + d.grade * 6, true)
+    const isBoss = species[m.type]?.dungeonBoss
+    if (!d || (m.type !== 'warden' && !isBoss) || m.nextBlast > now) return
+    const hard = d.grade >= 3 || isBoss
+    const radius = isBoss ? 4.1 : hard ? 3.6 : 2.9
+    const dmg = isBoss ? 46 : 14 + d.grade * 6
+    this.begin(d, p, radius, hard ? 1450 : 1950, dmg, true)
     this.game.cry(m, 'special')
-    m.nextBlast = now + (hard ? 4800 : 6500)
+    m.nextBlast = now + (isBoss ? 4200 : hard ? 4800 : 6500)
   }
   tick() {
     const { game } = this

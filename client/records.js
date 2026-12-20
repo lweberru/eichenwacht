@@ -41,10 +41,21 @@ export function dungeonGuide(p, d) {
     '<p>Aktiviere alle Siegel. Sie zählen für dein Team auf dieser Ebene. ' +
     (d.stair
       ? 'Abstieg bei ' + coords(d.stair)
-      : 'Besiege den Kronenwächter und öffne den Kronenschatz bei ' +
+      : 'Besiege den ' +
+        (d.packs.some(([k]) => k === 'colossus' || k === 'astralLord') ? 'Endboss' : 'Kronenwächter') +
+        ' und öffne den Kronenschatz bei ' +
         coords(d.vault) +
         ' mit einem Dietrich') +
-    '.</p><p>Weiche leuchtenden Kreisen aus. ' +
+    '.</p>' +
+    ((d.shrines?.length || d.inscriptions?.length)
+      ? '<p>Entdeckungen · ' +
+        [
+          ...(d.shrines || []).map((s) => 'Heilquelle ' + s[2] + ' (' + coords(s) + ')'),
+          ...(d.inscriptions || []).map((t) => 'Inschrift ' + t[2] + ' (' + coords(t) + ')'),
+        ].join(' · ') +
+        '</p>'
+      : '') +
+    '<p>Weiche leuchtenden Kreisen aus. ' +
     (d.ice ? 'Frost verlangsamt dich. ' : '') +
     'Im Süden führt der türkis markierte Weg zurück. Der Vorraum ist geschützt.</p>'
   )

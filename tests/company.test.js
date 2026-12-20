@@ -181,8 +181,8 @@ test('Both death choices return to the same protected dungeon entrance and leave
   }
   assert.equal(g.db.loot.length, floors.length)
 })
-test('All five floors have connected walkable routes to every spawn, trap, chest, seal and stair', () => {
-  assert.equal(floors.length, 5)
+test('All nine dungeon floors have connected walkable routes to every spawn, trap, chest, seal and stair', () => {
+  assert.equal(floors.length, 9)
   const g = new Game()
   for (const d of floors) {
     const queue = [{ x: d.x, z: 24 }]
@@ -215,7 +215,8 @@ test('All five floors have connected walkable routes to every spawn, trap, chest
   const power = [...floors]
     .sort((a, b) => a.grade - b.grade)
     .map((d) => strength({ ...d, type: 'spider' }))
-  assert.ok(power.every((v, i) => !i || v.max > power[i - 1].max))
+  assert.ok(power.every((v, i) => !i || v.max >= power[i - 1].max))
+  assert.ok(power.at(-1).max > power[0].max)
   assert.equal(power[0].max, species.spider.hp)
 })
 test('Sigils unlock the stairs for allies on that floor, the vault also requires a dead warden', () => {
@@ -246,7 +247,8 @@ test('Sigils unlock the stairs for allies on that floor, the vault also requires
     } else {
       assert.equal(p.bag.lockpick, 1)
       const n = p.bag.core || 0
-      for (const m of g.mobs) if (m.type === 'warden' && depthAt(m) === d) m.hp = 0
+      for (const m of g.mobs)
+        if ((m.type === 'warden' || species[m.type]?.dungeonBoss) && depthAt(m) === d) m.hp = 0
       use(end)
       assert.equal(p.bag.core, n + 1)
       assert.ok(!p.bag.lockpick)

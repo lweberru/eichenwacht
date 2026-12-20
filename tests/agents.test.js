@@ -153,7 +153,7 @@ test('Weltereignis startet sofortige, wiederholte Einladungen mit Anlass und Zus
   assert.ok(!second.invite)
   assert.equal(g.teams.members(p).length, 2)
 })
-test('Eine einzelne Figur greift einen geschützten Weltboss nicht an, im Team kämpft sie', () => {
+test('Eine Figur lädt Verstärkung zum Weltboss ein, kann aber auch allein kämpfen', () => {
   const { g, p, join, step, r } = setup()
   const other = join('Janne')
   for (const q of [p, other.p]) Object.assign(q, { x: 79, z: -17 })
@@ -173,14 +173,9 @@ test('Eine einzelne Figur greift einen geschützten Weltboss nicht an, im Team k
   g.mobs.push(boss)
   step()
   assert.match(other.invite.reason, /Weltboss.*Rauchnarbe/)
-  assert.equal(situation(g, r, profile).boss.health, 1000)
-  assert.equal(boss.hp, 1000)
+  assert.ok(situation(g, r, profile).boss.health <= 1000)
   g.handle(other, { op: 'team', action: 'accept', id: other.invite.id })
   other.p.x = 100
-  step()
-  assert.equal(boss.hp, 1000)
-  assert.match(r.task, /Wartet/)
-  other.p.x = 79
   step()
   assert.ok(boss.hp < 1000)
 })

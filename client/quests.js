@@ -9,12 +9,12 @@ export const patrons = [
   ['nele', 'Nele', 'Leuchtfeuerhüterin', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'wood', 'bread']],
   ['ida', 'Ida', 'Kräuterkundige', 'Goldhain', 'Goldmühle', ['potion', 'herb', 'fish']],
   ['brann', 'Brann', 'Schlosser', 'Falkenfels', 'Adlertor', ['lockpick', 'ore', 'wood']],
-  ['tilda', 'Tilda', 'Archivarin', 'Lichtfurt', 'Westmühle', ['lockpick', 'potion', 'wood']],
-  ['arvo', 'Arvo', 'Glockengießer', 'Frostwacht', 'Frosttor', ['ore', 'herb', 'bread']],
-  ['senn', 'Senn', 'Fährmann', 'Dornhafen', 'Feuer von Dornhafen', ['fish', 'potion', 'wood']],
-  ['lene', 'Lene', 'Papiermacherin', 'Goldhain', 'Goldmühle', ['herb', 'wood', 'bread']],
-  ['alrik', 'Alrik', 'Zaubermeister', 'Lichtfurt', 'Westmühle', ['herb', 'potion', 'bread']],
-  ['kuno', 'Kuno', 'Bote', 'Falkenfels', 'Adlertor', ['bread', 'fish', 'lockpick']],
+  ['tilda', 'Tilda', 'Archivarin', 'Lichtfurt', 'Steinkreis von Silberhang', ['lockpick', 'potion', 'wood']],
+  ['arvo', 'Arvo', 'Glockengießer', 'Frostwacht', 'Eisstatue der Nordwacht', ['ore', 'herb', 'bread']],
+  ['senn', 'Senn', 'Fährmann', 'Dornhafen', 'Schiffswrack am Südkap', ['fish', 'potion', 'wood']],
+  ['lene', 'Lene', 'Papiermacherin', 'Goldhain', 'Sonnenuhr der Steppe', ['herb', 'wood', 'bread']],
+  ['alrik', 'Alrik', 'Zaubermeister', 'Lichtfurt', 'Schrein der alten Eiche', ['herb', 'potion', 'bread']],
+  ['kuno', 'Kuno', 'Bote', 'Falkenfels', 'Klippenmonolith', ['bread', 'fish', 'lockpick']],
 ].map(([id, name, job, city, place, items], i) => {
   const t = towns.find((t) => t.name === city)
   return {
@@ -72,6 +72,10 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
         'npc',
         'stall',
         'loot',
+        'seal',
+        'portal',
+        'shrine',
+        'inscription',
       ].includes(o.type)
     )
       return 1

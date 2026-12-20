@@ -5,7 +5,7 @@ const vestibule = [
   [0, 15, 2, 6],
 ]
 export function expand(entries) {
-  const [crypt, mine] = entries
+  const [crypt, mine, cavern, astral] = entries
   Object.assign(crypt, {
     grade: 1,
     floor: 1,
@@ -30,7 +30,29 @@ export function expand(entries) {
     [13, 6, 7, 2],
     [10, 12, 2, 6],
     [16, 15, 6, 3],
+    // Additional hidden crypt alcove, southern loop and ossuary gallery
+    [-12, 14, 5, 3],
+    [-10, 10, 2, 4],
+    [-25, -10, 3, 4],
+    [11, -6, 4, 4],
+    [15, -6, 5, 2],
+    [5, -6, 4, 2],
   )
+  crypt.shrines = [[11, -6, 'Aschenschrein']]
+  crypt.inscriptions = [
+    [
+      -13,
+      15,
+      'Grabschrift der Urnen',
+      '„Acht Glocken trugen die Gründer hinab. Wer das Westgewölbe betritt, meide die Glutplatten im Norden.“',
+    ],
+  ]
+  crypt.pillars = [
+    [-4, 5, 0.72],
+    [4, 5, 0.72],
+    [-4, -17, 0.72],
+    [4, -17, 0.72],
+  ]
   Object.assign(mine, {
     grade: 3,
     floor: 1,
@@ -58,7 +80,27 @@ export function expand(entries) {
     [-16, -7, 5, 2],
     [13, -7, 4, 4],
     [16, -7, 5, 2],
+    // Additional mining shafts & hidden ore vault
+    [0, -7, 4, 4],
+    [-6, -7, 4, 2],
+    [6, -7, 4, 2],
+    [0, -1, 2, 4],
   )
+  mine.shrines = [[0, -7, 'Frostquell']]
+  mine.inscriptions = [
+    [
+      -13,
+      -5,
+      'Tafel der Stollenmeister',
+      '„Im tiefsten Eis ruht das Herz des Schlunds. Nur wer beide Siegel weckt, öffnet die Kettenkammer.“',
+    ],
+  ]
+  mine.pillars = [
+    [-3, -19, 0.72],
+    [3, -19, 0.72],
+    [-19, -15, 0.72],
+    [19, -15, 0.72],
+  ]
   const kiln = {
     x: 900,
     floor: 2,
@@ -106,6 +148,19 @@ export function expand(entries) {
       [25, 11],
       [-21, -7],
       [24, -14],
+    ],
+    shrines: [[-4, -6, 'Schrein der Glut']],
+    inscriptions: [
+      [
+        23,
+        -22,
+        'Chronik des Glutgewölbes',
+        '„Zwischen Trauer und Flamme wacht der Hüter über den Kronenschatz. Ein Schritt zur Seite rettet vor seinem Schlag.“',
+      ],
+    ],
+    pillars: [
+      [-4, -21, 0.72],
+      [4, -21, 0.72],
     ],
     packs: [
       ['skeleton', 1, 7],
@@ -182,6 +237,19 @@ export function expand(entries) {
       [13, 12],
       [25, -16],
     ],
+    shrines: [[-13, -12, 'Eisbrunnen des Kettenwerks']],
+    inscriptions: [
+      [
+        -4,
+        -24,
+        'Inschrift der Esse',
+        '„Drei Siegel binden die Tiefen. Der östliche Bogen verbirgt eine Abkürzung am Rand des Abgrunds.“',
+      ],
+    ],
+    pillars: [
+      [-22, -23, 0.72],
+      [24, -10, 0.72],
+    ],
     packs: [
       ['bat', 1, 9],
       ['beetle', -12, 9],
@@ -257,6 +325,19 @@ export function expand(entries) {
       [25, -24],
       [-3, -7],
     ],
+    shrines: [[-2, -8, 'Schrein des Nordlichts']],
+    inscriptions: [
+      [
+        23,
+        -22,
+        'Vermächtnis des Herzens',
+        '„Kalt wie Glas, tief wie der Fjord – wer die drei Zeichen im Ring entfacht, fordert den letzten Wächter.“',
+      ],
+    ],
+    pillars: [
+      [-5, -22, 0.76],
+      [5, -22, 0.76],
+    ],
     packs: [
       ['beetle', 2, 9],
       ['bat', -12, 6],
@@ -279,10 +360,210 @@ export function expand(entries) {
       ['wraith', 6, -20],
     ],
   }
-  const floors = [crypt, mine, kiln, foundry, heart]
+  Object.assign(cavern, {
+    grade: 3,
+    floor: 1,
+    total: 2,
+    hall: 'Leuchtende Grotte',
+    next: 1700,
+    seals: [
+      [-21, 12, 'Moos'],
+      [21, -12, 'Smaragd'],
+    ],
+    stair: [18, -24],
+    traps: [
+      [-11, 7],
+      [10, 6],
+      [-2, -18],
+    ],
+    shrines: [[-22, -7, 'Smaragdquelle']],
+    inscriptions: [
+      [
+        0,
+        6,
+        'Bergmannszeichen der Grotte',
+        '„Tief unter der Steppe wachsen grüne Kristalle wie Bäume. Hüte dich vor dem lebenden Koloss im Dom darunter.“',
+      ],
+    ],
+    pillars: [
+      [3, -15, 0.72],
+      [15, 13, 0.72],
+    ],
+  })
+  const crystalDome = {
+    x: 1700,
+    floor: 2,
+    grade: 4,
+    above: 1500,
+    hall: 'Kristalldom',
+    rooms: [
+      ...vestibule,
+      [0, 8, 6, 5],
+      [-10, 8, 6, 3],
+      [-19, 8, 6, 7],
+      [-20, -3, 3, 7],
+      [-19, -14, 6, 7],
+      [-11, -18, 6, 3],
+      [10, 8, 6, 3],
+      [19, 8, 6, 7],
+      [20, -3, 3, 7],
+      [19, -14, 6, 7],
+      [11, -18, 6, 3],
+      [0, -18, 10, 9],
+      [0, -4, 5, 5],
+      [0, 2, 2, 5],
+      [0, -10, 2, 5],
+    ],
+    seals: [
+      [-21, -15, 'Quarz'],
+      [21, -15, 'Beryll'],
+    ],
+    vault: [0, -25],
+    traps: [
+      [-19, -3],
+      [19, -3],
+      [0, -10],
+      [-6, -18],
+      [6, -18],
+    ],
+    chests: [
+      [-22, 11],
+      [22, 11],
+      [-22, -18],
+      [22, -18],
+    ],
+    shrines: [[0, -4, 'Heilquelle der Tiefe']],
+    inscriptions: [
+      [
+        -19,
+        10,
+        'Steintafel des Kristalldoms',
+        '„Der Kristallkoloss erwacht im Zentrum. Lock ihn um die Säulen herum, wenn die Erde bebt.“',
+      ],
+    ],
+    pillars: [
+      [-7, -14, 0.72],
+      [7, -14, 0.72],
+    ],
+    packs: [
+      ['beetle', -18, 8],
+      ['slime', -19, -13],
+      ['golem', -11, -18],
+      ['beetle', 18, 8],
+      ['spider', 19, -13],
+      ['golem', 11, -18],
+      ['colossus', 0, -19],
+    ],
+  }
+  Object.assign(astral, {
+    grade: 4,
+    floor: 1,
+    total: 2,
+    hall: 'Schwebende Brücken',
+    next: 2100,
+    seals: [
+      [-20, 12, 'Äther'],
+      [21, -12, 'Spiegel'],
+    ],
+    stair: [0, -20],
+    traps: [
+      [-10, 6],
+      [10, 6],
+      [-11, -14],
+      [11, -14],
+    ],
+    shrines: [[19, 13, 'Sternenbrunnen']],
+    inscriptions: [
+      [
+        -4,
+        8,
+        'Riss-Chronik I',
+        '„Jenseits des Nachtforsts schweben die Splitter einer älteren Welt. Nur wer die schmalen Brücken meistert, erreicht das Sanktum.“',
+      ],
+    ],
+    pillars: [
+      [-15, -13, 0.72],
+      [15, -13, 0.72],
+    ],
+  })
+  const astralSanctum = {
+    x: 2100,
+    floor: 2,
+    grade: 5,
+    above: 1900,
+    hall: 'Sanktum der Sterne',
+    rooms: [
+      ...vestibule,
+      [0, 8, 6, 5],
+      [-11, 9, 7, 2],
+      [-20, 10, 6, 6],
+      [-22, -1, 2, 7],
+      [-20, -12, 6, 6],
+      [-12, -16, 5, 2],
+      [11, 9, 7, 2],
+      [20, 10, 6, 6],
+      [22, -1, 2, 7],
+      [20, -12, 6, 6],
+      [12, -16, 5, 2],
+      [0, -18, 10, 9],
+      [0, -4, 4, 4],
+      [0, 2, 2, 5],
+      [0, -10, 2, 5],
+    ],
+    seals: [
+      [-22, 12, 'Zenit'],
+      [22, 12, 'Nadir'],
+      [0, -4, 'Horizont'],
+    ],
+    vault: [0, -25],
+    traps: [
+      [-22, -1],
+      [22, -1],
+      [-6, -18],
+      [6, -18],
+      [0, -12],
+    ],
+    chests: [
+      [-23, -14],
+      [23, -14],
+      [-22, 8],
+      [22, 8],
+    ],
+    shrines: [[0, 8, 'Astralquelle']],
+    inscriptions: [
+      [
+        -20,
+        -11,
+        'Riss-Chronik II',
+        '„Der Astralweber lenkt Sternenfeuer aus der Ferne. Suche Schutz hinter den Säulen und schlage zwischen seinen Wellen zu.“',
+      ],
+    ],
+    pillars: [
+      [-7, -14, 0.72],
+      [7, -14, 0.72],
+    ],
+    packs: [
+      ['wraith', -19, 10],
+      ['cultist', -20, -12],
+      ['dreadKnight', -12, -16],
+      ['wraith', 19, 10],
+      ['cultist', 20, -12],
+      ['dreadKnight', 12, -16],
+      ['astralLord', 0, -19],
+    ],
+  }
+  const floors = [crypt, mine, kiln, foundry, heart, cavern, crystalDome, astral, astralSanctum]
   for (const d of floors) {
-    const root = d === crypt || d === kiln ? crypt : mine
+    const root =
+      d === crypt || d === kiln
+        ? crypt
+        : d === mine || d === foundry || d === heart
+          ? mine
+          : d === cavern || d === crystalDome
+            ? cavern
+            : astral
     d.ice = root === mine
+    d.theme = root.theme
     d.total = root.total
     d.z = 0
     d.tint = root.tint
@@ -294,15 +575,18 @@ export function expand(entries) {
 }
 export const activated = (p, x, index) => !!(p.seals?.[x] & (1 << index))
 export const complete = (p, d) => d.seals.every((_, i) => activated(p, d.x, i))
-export function buildDepths(floors, add, portals, creatures) {
-  for (const [i, d] of floors.entries()) {
+const portalStyle = (d) => (d.theme === 'cavern' ? 2 : d.theme === 'astral' ? 3 : +d.ice)
+export function buildDepths(floors, add, portals, creatures, allFloors = floors, offset = 0) {
+  for (const [k, d] of floors.entries()) {
+    const i = offset + k
+    const st = portalStyle(d)
     if (d.above) {
-      const parent = floors.find((v) => v.x === d.above)
+      const parent = allFloors.find((v) => v.x === d.above)
       const [a, b] = parent.stair
       const up = add('portal', d.x, 27, 1.3)
       Object.assign(up, {
         title: 'Aufstieg · ' + parent.hall,
-        style: +d.ice,
+        style: st,
         dest: { x: d.above + a, z: b + 2.6 },
       })
       portals.push(up)
@@ -313,20 +597,20 @@ export function buildDepths(floors, add, portals, creatures) {
           x: d.x + x,
           z,
           id: 'd' + i + '-' + j,
-          seconds: type === 'warden' ? 300 : 95,
+          seconds: type === 'warden' || type === 'colossus' || type === 'astralLord' ? 360 : 95,
         })
     }
     for (const [j, [x, z, title]] of d.seals.entries()) {
       const o = add('seal', d.x + x, z, 0.64)
-      Object.assign(o, { title: 'Siegel · ' + title, style: +d.ice, index: j })
+      Object.assign(o, { title: 'Siegel · ' + title, style: st, index: j })
     }
     if (d.stair) {
       const [x, z] = d.stair
       const gate = add('portal', d.x + x, z, 1.3)
-      const next = floors.find((q) => q.x === d.next)
+      const next = allFloors.find((q) => q.x === d.next)
       Object.assign(gate, {
         title: 'Abstieg · ' + next.hall,
-        style: +d.ice,
+        style: st,
         down: true,
         dest: { x: d.next, z: 24 },
       })
@@ -335,5 +619,27 @@ export function buildDepths(floors, add, portals, creatures) {
       const [x, z] = d.vault
       Object.assign(add('cache', d.x + x, z), { vault: true, title: 'Kronenschatz' })
     }
+  }
+}
+export function buildDungeonFeatures(floors, add, portals, creatures) {
+  for (const [idx, d] of floors.entries()) {
+    const st = portalStyle(d)
+    if (idx >= 5 && !d.above) {
+      const entrance = add('portal', d.gate.x, d.gate.z, 1.3)
+      const exit = add('portal', d.x, 27, 1.3)
+      Object.assign(entrance, { style: st, title: d.name, dest: { x: d.x, z: 24 } })
+      Object.assign(exit, { style: st, title: 'Ausgang', dest: { x: d.gate.x, z: d.gate.z - 2.6 } })
+      portals.push(entrance, exit)
+      for (const [x, z] of d.chests) add('cache', d.x + x, z)
+      for (const [j, [type, x, z]] of d.packs.entries())
+        creatures.push({ type, x: d.x + x, z, id: 'd' + idx + '-' + j, seconds: 95 })
+    }
+    if (idx >= 5) buildDepths([d], add, portals, creatures, floors, idx)
+    for (const [x, z, title] of d.shrines || [])
+      Object.assign(add('shrine', d.x + x, z, 0.72), { title, style: st })
+    for (const [x, z, title, lore] of d.inscriptions || [])
+      Object.assign(add('inscription', d.x + x, z, 0.52), { title, lore, style: st })
+    for (const [x, z, r] of d.pillars || [])
+      Object.assign(add('pillar', d.x + x, z, r || 0.75), { style: st })
   }
 }

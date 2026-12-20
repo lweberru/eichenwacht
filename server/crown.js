@@ -55,7 +55,7 @@ export function chronicle(g, s, m, pay) {
     if (!p.clothes.includes(7)) p.clothes.push(7)
   }
   questReward(g, p, c.reward, final ? null : 'story', c.title)
-  changeKarma(g, p, final ? 30 : 10, 'Der Krone geholfen')
+  changeKarma(g, p, final ? 15 : 5, 'Der Krone geholfen')
   g.event(p, 'learn')
   g.note(p, p.honor ? 'Die Glocke schweigt · ' + p.honor : 'Kapitel abgeschlossen · ' + c.title)
 }

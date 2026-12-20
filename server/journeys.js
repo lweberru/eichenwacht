@@ -43,7 +43,7 @@ export function advance(game, s, m, pay) {
     if (progress.bonus) reward.ruby = 1
     const following = begin(p, series, progress.step + 1, next?.paths ? m.route : progress.route)
     questReward(game, p, reward, following ? 'journey' : 'series', ch.title)
-    changeKarma(game, p, following ? 10 : 20, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
+    changeKarma(game, p, following ? 5 : 10, following ? 'Etappe beendet' : 'Auftragsreihe vollendet')
     game.event(p, 'craft', p, undefined, { activity: 'handover' })
     game.note(
       p,
@@ -68,7 +68,7 @@ export function record(game, p, event, value, amount = 1) {
       event === 'victory' &&
       ch.bonus !== undefined &&
       !state.bonus &&
-      depthAt(value)?.ice === depths[ch.bonus].ice
+      depthAt(value)?.theme === depths[ch.bonus].theme
     ) {
       state.bonus = true
       game.note(p, 'Bonus gesichert · Ein Feuerherz bei der Rückkehr')

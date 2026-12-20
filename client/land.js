@@ -355,7 +355,7 @@ export function iceAt(p, ice) {
     }
   return last
 }
-export const swimming = (p, ice) => p.x < 2000 && wet(p) && !bridge(p) && !iceAt(p, ice)
+export const swimming = (p, ice) => p.x < 2500 && wet(p) && !bridge(p) && !iceAt(p, ice)
 export const fishing = (p) => !swimming(p) && bank(p.x, p.z) <= 2.58
 export function faceWater(p) {
   // Cast from the side of a jetty or a bridge, away from the planks.

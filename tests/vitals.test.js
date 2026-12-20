@@ -280,17 +280,17 @@ test('Team trials reproduce spells, resource use and incoming damage on a fresh 
   assert.ok(!dry.actions.potion && !dry.actions.mana)
 })
 
-test('Champions admit solo attempts. Boss protection ends a trial as soon as only one remains', () => {
+test('Champions and world bosses both admit solo attempts and continue even if only one ally remains', () => {
   const original = Math.random
   const match = { type: 'dragon', elite: 'boss', party: [profile(25)] }
-  assert.throws(() => fight(match, 7), /Teamgröße/)
+  const soloBoss = fight(match, 7)
+  assert.ok(soloBoss.enemyHP < soloBoss.enemyMax && soloBoss.outcome !== 'protected')
   assert.equal(Math.random, original)
   const solo = fight({ ...match, elite: 'champion' }, 7)
   assert.ok(solo.enemyHP < solo.enemyMax && solo.outcome !== 'protected')
   const pair = fight({ ...match, party: [profile(25), profile(25, 'healer')] }, 1834692276)
-  assert.equal(pair.outcome, 'protected')
-  assert.equal(pair.alive, 1)
-  assert.ok(pair.enemyHP > 0)
+  assert.notEqual(pair.outcome, 'protected')
+  assert.ok(pair.enemyHP < pair.enemyMax)
   assert.equal(Math.random, original)
 })
 

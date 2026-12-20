@@ -20,12 +20,14 @@ export function changeKarma(game, p, delta, reason) {
 }
 export function monsterKarma(m) {
   const kind = species[m.type]
-  if (!kind?.dmg) return 0
-  if (m.elite === 'boss') return 40
-  if (m.elite === 'champion') return 20
-  // Rate the actual spawn, not the damage of the finishing blow.
+  if (!kind) return 0
+  if (!kind.dmg) return kind.tame && !m.anger ? -6 : 0
+  if (m.elite === 'boss') return 20
+  if (m.elite === 'champion') return 10
+  if (kind.dungeonBoss) return 15
+  // Positive karma grows deliberately slower: weak wildlife gives 0, tough foes +1 to +5.
   const power = (m.max ?? kind.hp) + 4 * (m.strike ?? kind.dmg)
-  return power < 70 ? 1 : power < 110 ? 2 : power < 155 ? 3 : power < 220 ? 5 : power < 320 ? 8 : 12
+  return power < 85 ? 0 : power < 155 ? 1 : power < 240 ? 2 : power < 340 ? 3 : 5
 }
 export function returnedGear(game, p, pack) {
   if (!Object.values(pack.bag).some((n) => n > 0)) return
@@ -33,5 +35,5 @@ export function returnedGear(game, p, pack) {
   for (const [id, until] of Object.entries(credits)) if (until <= game.now) delete credits[id]
   if (credits[pack.ownerId]) return
   credits[pack.ownerId] = game.now + 1800000
-  changeKarma(game, p, 8, 'Gepäck zurückgegeben')
+  changeKarma(game, p, 4, 'Gepäck zurückgegeben')
 }
