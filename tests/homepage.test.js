@@ -267,6 +267,10 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/spielen</loc>'))
   assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/handbuch</loc>'))
 
+  const verify = await fetch(base + '/google169ec90d0b2f5bdc.html')
+  assert.equal(verify.status, 200)
+  assert.equal((await verify.text()).trim(), 'google-site-verification: google169ec90d0b2f5bdc.html')
+
   // Video Range streaming (206 Partial Content for Safari/iPad compatibility)
   for (const [asset, expectedType] of [
     ['/art/vorschau.webm', 'video/webm'],
