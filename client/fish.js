@@ -4,7 +4,7 @@ import { depthAt } from './depths.js'
 
 // Ambient swimming fish breaking the opaque water surface in rivers, lakes and the sea.
 export function createFishSchool(scene, lite = false) {
-  const count = lite ? 16 : 36
+  const count = lite ? 8 : 18
   const group = new T.Group()
   const bodyGeo = new T.SphereGeometry(0.145, 9, 7)
   bodyGeo.scale(0.54, 0.72, 2.25)
@@ -12,7 +12,7 @@ export function createFishSchool(scene, lite = false) {
   finGeo.rotateX(-0.35)
   const tailGeo = new T.ConeGeometry(0.105, 0.24, 4)
   tailGeo.rotateX(Math.PI / 2)
-  const ringGeo = new T.RingGeometry(0.16, 0.29, 14)
+  const ringGeo = new T.RingGeometry(0.14, 0.24, 14)
   ringGeo.rotateX(-Math.PI / 2)
   const palette = [0x82b4c9, 0x6ea0b5, 0x9bc4b0, 0xd8b97c]
   const mats = palette.map(
@@ -21,7 +21,7 @@ export function createFishSchool(scene, lite = false) {
   const ringMat = new T.MeshBasicMaterial({
     color: 0xdff6ff,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.38,
     depthWrite: false,
   })
   const fish = []
@@ -46,10 +46,10 @@ export function createFishSchool(scene, lite = false) {
       ring,
       cx: 0,
       cz: 0,
-      r: 0.75 + (i % 5) * 0.38,
-      speed: 0.62 + (i % 7) * 0.13,
+      r: 0.75 + (i % 5) * 0.35,
+      speed: 0.62 + (i % 7) * 0.12,
       phase: i * 1.43,
-      scale: 0.8 + (i % 4) * 0.16,
+      scale: 0.4 + (i % 4) * 0.08,
       dir: i % 2 ? 1 : -1,
       active: false,
     })
@@ -61,8 +61,8 @@ export function createFishSchool(scene, lite = false) {
     anchorX = p.x
     anchorZ = p.z
     let placed = 0
-    for (let ring = 2.5; ring <= 36 && placed < count; ring += 2.2) {
-      const steps = Math.max(10, Math.round(ring * 2))
+    for (let ring = 3; ring <= 36 && placed < count; ring += 3.2) {
+      const steps = Math.max(8, Math.round(ring * 1.4))
       for (let j = 0; j < steps && placed < count; j++) {
         const a = (j / steps) * Math.PI * 2 + ring * 0.65
         const x = Math.round((p.x + Math.sin(a) * ring) * 0.5) * 2
@@ -71,7 +71,7 @@ export function createFishSchool(scene, lite = false) {
           const f = fish[placed++]
           f.cx = x
           f.cz = z
-          f.r = Math.min(2.1, Math.max(0.35, Math.abs(bank(x, z)) * 0.36))
+          f.r = Math.min(2.0, Math.max(0.35, Math.abs(bank(x, z)) * 0.34))
           f.active = true
           f.mesh.scale.setScalar(f.scale)
           f.mesh.visible = true
@@ -99,14 +99,14 @@ export function createFishSchool(scene, lite = false) {
       f.mesh.visible = true
       const vx = Math.cos(angle) * f.r * f.dir
       const vz = -Math.sin(angle) * f.r * 0.8 * f.dir
-      const hop = Math.pow(Math.max(0, Math.sin(t * 0.55 + f.phase * 2.1)), 12) * 0.28
-      const surfaceY = 0.068 + 0.018 * Math.sin(t * 2.8 + f.phase)
+      const hop = Math.pow(Math.max(0, Math.sin(t * 0.55 + f.phase * 2.1)), 14) * 0.18
+      const surfaceY = 0.048 + 0.012 * Math.sin(t * 2.8 + f.phase)
       f.mesh.position.set(x, surfaceY + hop, z)
       f.mesh.rotation.y = Math.atan2(vx, vz)
-      f.body.rotation.x = hop > 0.02 ? -Math.cos(t * 0.55 + f.phase * 2.1) * 0.45 : 0
+      f.body.rotation.x = hop > 0.015 ? -Math.cos(t * 0.55 + f.phase * 2.1) * 0.4 : 0
       f.tail.rotation.y = Math.sin(t * 11.5 + f.phase) * 0.48
-      f.ring.position.y = 0.042 - (surfaceY + hop)
-      const pulse = 0.85 + 0.45 * ((t * 0.9 + f.phase) % 1)
+      f.ring.position.y = (0.038 - (surfaceY + hop)) / f.scale
+      const pulse = 0.85 + 0.4 * ((t * 0.9 + f.phase) % 1)
       f.ring.scale.setScalar(pulse)
     }
   }

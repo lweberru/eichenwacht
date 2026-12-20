@@ -754,6 +754,30 @@ kbd,
 .condition-bar.bad i {
   background: linear-gradient(90deg, #d84339, #f07152);
 }
+#stt-preview {
+  padding: 4px 9px;
+  font-size: 12px;
+  color: #ffe39a;
+  background: #171412d6;
+  border-top: 1px solid #4d3e2d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mic {
+  min-width: 34px;
+  padding: 0 7px;
+  font-size: 15px;
+}
+#mic.on {
+  border-color: #e6b85a;
+  color: #ffe39a;
+}
+#mic.listening {
+  background: #78221c;
+  border-color: #ff7e66;
+  box-shadow: 0 0 8px #ff5a4588;
+}
 .tag.foe {
   color: #ffb39e;
 }

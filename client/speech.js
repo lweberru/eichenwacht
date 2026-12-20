@@ -61,9 +61,12 @@ export function narrator(host) {
     player = 'own',
     editing = ''
   let remote
+  let onBusy = null
+  const notifyBusy = (flag) => onBusy?.(!!flag)
   const stop = () => {
     remote?.stop()
     engine?.cancel()
+    notifyBusy(false)
   }
   const voices = () =>
     available()
@@ -116,7 +119,10 @@ export function narrator(host) {
     line.pitch = pitch
     const failed = () =>
       message('Kein Sprachton. Tippe auf „Anhören“ oder prüfe die deutsche Stimme in den Einstellungen.')
+    line.onstart = () => notifyBusy(true)
+    line.onend = () => notifyBusy(false)
     line.onerror = (e) => {
+      notifyBusy(false)
       if (!['canceled', 'interrupted'].includes(e.error)) failed()
     }
     try {
@@ -227,7 +233,20 @@ export function narrator(host) {
     options,
     connect(send, play) {
       stop()
-      remote = send ? voiceStream(send, play, message) : undefined
+      const wrappedPlay = play
+        ? async (buf, rate, signal) => {
+            notifyBusy(true)
+            try {
+              return await play(buf, rate, signal)
+            } finally {
+              notifyBusy(false)
+            }
+          }
+        : undefined
+      remote = send ? voiceStream(send, wrappedPlay, message) : undefined
+    },
+    setBusyHandler(fn) {
+      onBusy = typeof fn === 'function' ? fn : null
     },
     receive(m) {
       return remote?.receive(m)

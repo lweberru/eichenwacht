@@ -14,6 +14,7 @@ import { prison } from './justice.js'
 import { pageKeys } from './actions.js'
 import { friendly, cooperation, actionsForPlayer } from './cooperation.js'
 import { speech } from './speech.js'
+import { speechInput } from './stt.js'
 import { gameGestures } from './gestures.js'
 import { cameraControls, keyboardLook } from './camera.js'
 import { fieldMagic } from './elements.js'
@@ -79,6 +80,7 @@ function leave() {
   ui.open('')
   ui.resetGuildChat()
   speech.connect()
+  stt.setPlaying(false)
   group.clear()
   jail()
   gestures.setPlaying(false)
@@ -208,6 +210,35 @@ const arrows = keyboardLook((yaw, pitch) => {
   camera.rotate(yaw, pitch)
   hover = null
 })
+const stt = speechInput(window, {
+  getWeapon: () => state?.me?.weapon,
+  onTranscript({ text, command }) {
+    if (!ready || !state || state.me.death || state.me.jail) return
+    const msg = text.trim().slice(0, 160)
+    if (msg) transmit({ op: 'chat', text: msg })
+    if (!command) return
+    if (command.type === 'cast') {
+      if (state.me.weapon !== 'magic') transmit({ op: 'weapon', item: 'magic', group: 'magic' })
+      cast(command.spell)
+    } else if (command.type === 'skill') {
+      transmit({ op: 'skill', skill: command.skill })
+    } else if (command.type === 'maneuver') {
+      act(1, undefined, command.index)
+    } else if (command.type === 'act') {
+      act(command.key)
+    } else if (command.type === 'boatLeave') {
+      transmit({ op: 'boat', action: 'leave' })
+    } else if (command.type === 'stop') {
+      goal = null
+      focus = null
+      steer(0, 0, false)
+    } else if (command.type === 'op') {
+      transmit({ op: command.op, item: command.item })
+    }
+  },
+})
+speech.setBusyHandler((busy) => stt.setEchoBlock(busy))
+stt.bindButton($('#mic'), $('#stt-preview'))
 const ui = setup(
   send,
   act,
@@ -217,6 +248,7 @@ const ui = setup(
   quick,
   camera,
   (id, length) => view.speak(id, length),
+  stt,
 )
 const editor = roomEditor(() => state, send)
 document.addEventListener('click', (e) => {
@@ -310,6 +342,7 @@ function connect() {
         player = { ...m.me }
         goal = null
         ready = true
+        stt.setPlaying(true)
       }
       player.trip = m.me.trip
       player.room = m.me.room
@@ -362,6 +395,10 @@ function connect() {
       effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })
     } else if (m.chat) {
       if (m.id === state?.me.id) speech.speak('own', m.chat)
+      else if (m.voiceId) {
+        view.speak(m.id, m.chat.length)
+        speech.speak('npc', m.chat, m.voiceId)
+      }
       log(
         (m.local ? (m.id === state?.me.id ? 'Du an KI' : 'KI in der Nähe · @' + m.name) : m.name) +
           ' · ' +

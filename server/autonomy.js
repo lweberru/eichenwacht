@@ -3,7 +3,7 @@ import { profiles, storyLimit, ethics } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
 import { options } from '../client/appearance.js'
 import { explore } from './exploration.js'
-import { address, situation } from './agentSocial.js'
+import { address, overhear, situation } from './agentSocial.js'
 import { lastLesson } from './agentDefeat.js'
 import { decide } from './decisions.js'
 
@@ -23,6 +23,9 @@ export class Autonomy {
   }
   address(s, text) {
     return address(this, s, text)
+  }
+  overhear(s, text) {
+    return overhear(this, s, text)
   }
   report() {
     const g = this.g

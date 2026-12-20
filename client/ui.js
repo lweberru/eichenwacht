@@ -272,7 +272,7 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech) {
+export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt) {
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   let trainingFilter = 'Alle'
@@ -1540,7 +1540,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           'layoutKeys',
         ) +
         button('Fenster, Menü und Minimap zurücksetzen', 'resetWindows') +
-        '<h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Lautstärke</h3>' +
+        '<h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Spracheingabe (Mikrofon)</h3><div id="stt"></div><h3>Lautstärke</h3>' +
         Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
           .map(
             ([k, title]) =>
@@ -1675,6 +1675,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'settings') {
       camera.controls($('#view-controls'))
       speech.controls($('#speech'), residents, p.name)
+      stt?.controls($('#stt'))
     }
     if (page === 'map') {
       const chart = $('#big')

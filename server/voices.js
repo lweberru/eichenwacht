@@ -42,6 +42,7 @@ const revision = digest(
     .join(''),
 )
 const seed = (id) => parseInt(digest(id).slice(0, 6), 16)
+const isAgentVoice = (id) => typeof id === 'string' && /^agent:[A-Za-z0-9_-]{1,64}$/.test(id)
 // Stable counter voices even when the map generator renumbers unrelated objects.
 const assigned = new Set()
 for (const v of venues) {
@@ -222,6 +223,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       if (m.greet) remember(m.greet, m.words)
       if (m.conversation) remember(m.conversation, m.quest?.speech)
       if (m.chat && m.id === p.id) remember(own, m.chat)
+      if (m.chat && isAgentVoice(m.voiceId)) remember(m.voiceId, m.chat)
       if (m.dialogue) {
         remember(m.dialogue, m.greeting)
         remember(own, m.pending)
@@ -245,19 +247,24 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         !text.trim() ||
         text.length > 750 ||
         typeof id !== 'string' ||
-        (id !== own && !Object.hasOwn(roles, id))
+        (id !== own && !Object.hasOwn(roles, id) && !isAgentVoice(id))
       )
         return reject()
       text = normalize(text)
       const k = pair(id, text)
-      const common = shared.has(k) || samples.includes(text)
+      const common = !isAgentVoice(id) && (shared.has(k) || samples.includes(text))
       if (
         !common &&
         !heard.has(k) &&
         !p.quests?.some((q) => q.npc === id && normalize(q.speech || '') === text)
       )
         return reject()
-      const speaker = id === own ? [9, 14, 42, 38, 27, 33][seed(own) % 6] : roles[id]
+      const speaker =
+        id === own
+          ? [9, 14, 42, 38, 27, 33][seed(own) % 6]
+          : isAgentVoice(id)
+            ? 50 + (seed(id) % 186)
+            : roles[id]
       pending++
       try {
         const bytes = await render(speaker, text, common ? null : cache)

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.38.2 vom 19. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 0.38.3 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,6 +12,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 | Bereich | Umgesetzt | Wo zu finden |
 | --- | --- | --- |
+| Spracheingabe (STT) | Optionale Mikrofon-Spracheingabe über die Browser-Web-Speech-API (niedrige Latenz, 0 Serverlast, Echo-Schutz während TTS). Gesprochenes wird zu Chattext im Spiel; erkannte Zaubersprüche, aktive Fertigkeiten, Manöver und Grundaktionen werden direkt ausgeführt. | O → Spracheingabe, 🎙 am Chat |
+| KI-Gespräche & TTS | KI-Abenteurer sprechen Antworten und Grüße mit eigener deutscher TTS-Stimme (privater Session-Cache). Sie hören normale Chatnachrichten in 12 m Sichtweite auch ohne Anklicken oder `@Name` mit und entscheiden anhand ihrer Geschichte, Gesinnung und Lage frei, ob sie Bitten nachkommen (z. B. begleiten, Team, Heilen, Sammeln, Jagen, Musizieren, Rasten) oder ablehnen. | Chat in 12 m Nähe, `@Name`, O → Sprachausgabe |
 | Private Boote | Bis zu zwei persistente Boote je Figur in drei Größen (Segelkahn, Flussjacht, Hochseesegler) mit gleicher schmaler Breite für Flüsse und Brücken, Sitzhaltung an Bord, steigendem Tempo und Haltbarkeit, Team-Mitfahrt in größeren Booten, acht Segelfarben und sechs Mustern, langsamem Verfall in Prozent (10 %/Woche), Holzreparatur, Entfernen, eigenem Boot-Symbol samt Navigationshilfe auf Welt- und Minikarte sowie Brand durch Feuerangriffe auf bemannte Boote und Löschen per E oder Frostzauber. | H → Private Boote, M, E, V |
 | Wasserfauna & Schwimmen | Animierte Fischschwärme in Flüssen, Seen und an der Küste. Riffhai, Seeschlange und das amphibische Moorkrokodil in passenden Gefahrengebieten (nicht zähmbar). Landmonster bleiben an Land, Wasserwesen im Wasser. Schwimmer können nicht kämpfen (nur heilen); auf Booten ist nur Nahkampf gesperrt. Wasserwesen greifen Boote nur nach Gegenwehr an. | Bestiarium (34 Arten), Küste, Seen, Moor |
 | Lebensbalken | Sichtbare Lebensbalken samt exakten Lebenspunkten über allen Spielern (auch im PvP) sowie über Monstern, Wachen, Bauern und Vieh. | Spielwelt |
@@ -274,6 +276,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.38.3** hat 441 automatisierte Tests bestanden (inkl. Handbuchprüfung). Neue Tests decken private Session-TTS mit fester deutscher Stimme für KI-Abenteurer (ohne Festplattencache), lokales Mithören innerhalb von 12 m Sichtweite (bei strengem Ausschluss entfernter Chatnachrichten), freie KI-Entscheidungen über Bitten samt Server-Prüfung erlaubter Aktionen, die Spracherkennung für alle 23 Zauber, aktiven Fertigkeiten, Manöver und Aktionen sowie das optionale STT-Modul mit Frühauslösung, Deduplizierung und Echo-Schutz ab. Anzahl und Größe der animierten Fische wurden halbiert.
+
 - **0.38.2** hat 438 automatisierte Tests bestanden (inkl. Handbuchprüfung). Das Wasserwegenetz verbindet alle großen Seen über Nebenflüsse und Nebenflussbrücken schiffbar mit dem Hauptfluss sowie dem Ost- und Südmeer (mit verbreiterter Hauptflussmündung), die Landschafts- und Kartenbilder (`land.webp`, `water.png`, `outlands.webp`, `karte.webp`) wurden neu erzeugt, und eigene Boote erhalten auf Weltkarte und Minikarte ein anklickbares Segelboot-Symbol samt gestrichelter Navigationslinie und Richtungsanzeige.
 
 - **0.38.1** hat 437 automatisierte Tests bestanden (inkl. Handbuchprüfung). Figuren sitzen im privaten Boot nun mit angewinkelten Beinen ohne Laufbewegung (Fernkampfwaffe/Stab bleibt sichtbar), animierte Fische schwimmen sichtbar an der Wasseroberfläche mit Wasserringen und gelegentlichen Sprüngen in Flüssen, Seen und im Meer, und Riffhai, Seeschlange sowie Moorkrokodil bevölkern über eine einmalige Migration (`waterFaunaVersion: 2`) sowohl Seen (inkl. Spiegelsee, Drachensee, Blausee, Korallenweiher, Glasfjord, Nachtspiegel, Schilfmeer, Wolfsträne, Silberauge) als auch Küste und Meer ab Gefahr 2.
@@ -412,6 +416,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 - Für jede Änderung Datum und betroffene Zeilen anpassen, abgeschlossene offene Punkte verschieben und die tatsächlich ausgeführten Prüfungen festhalten. `npm test` erkennt Abweichungen zwischen Spieldaten und Handbuch.
 
 ## Verlauf
+
+- **0.38.3** vom 20. Dezember 2026 gibt KI-Charakteren eigene deutsche TTS-Stimmen, lässt sie lokalen Chat in 12 m Nähe direkt aufgreifen und frei über Bitten entscheiden, führt optionale Spracheingabe (STT) mit direkter Ausführung erkannter Zauber und Fähigkeiten ein und halbiert Anzahl und Größe der animierten Fische.
 
 - **0.38.2** vom 19. Dezember 2026 verbindet Seen, Hauptfluss und Meer über ein zusammenhängendes, schiffbares Flusssystem mit Flussmündungen und Nebenflussbrücken, erzeugt die Weltkarte und Wassertexturen neu und ergänzt eigene Boot-Symbole samt Navigationshilfe auf Welt- und Minikarte.
 

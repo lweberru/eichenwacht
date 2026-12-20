@@ -212,31 +212,54 @@ test('Eine Rast unterbricht Bewegung, grüßt nur sichtbare Nachbarn, endet und 
   assert.ok(r.intent)
   assert.equal(p.death, undefined)
 })
-test('Nur direkte Anrede erreicht das Modell und die Antwort bleibt privat. Entfernung verwirft verspätete Antworten', async () => {
-  const { g, join, step } = setup()
+test('Nur direkte Anrede und lokaler Chat in 12 m erreichen das Modell; KI entscheidet frei über Bitten und nutzt TTS', async () => {
+  const { g, p, r, join, step } = setup()
   const asker = join('Lutz'),
-    neighbor = join('Mara')
+    neighbor = join('Mara'),
+    far = join('Otto')
+  far.p.x = 30
   let response, request
   g.agents.converse = (messages) =>
     new Promise((resolve) => {
       request = JSON.parse(messages[1].content)
       response = resolve
     })
-  const say = (text) => g.handle(asker, { op: 'chat', text })
-  say('Weltgeheimnis')
+  const say = (who, text) => g.handle(who, { op: 'chat', text })
+  // Distant world chat never reaches the AI model.
+  say(far, 'Weltgeheimnis')
   assert.equal(request, undefined)
+  // Direct @-address stays private to the asker and attaches a stable agent voiceId for TTS.
   g.now += 1000
-  say('@Merle Bach Wo ist dein Bogen?')
+  say(asker, '@Merle Bach Wo ist dein Bogen?')
   assert.equal(request.anrede, 'Wo ist dein Bogen?')
   assert.equal(request.situation.story, profile.story)
-  assert.doesNotMatch(JSON.stringify(request), /Weltgeheimnis|Lutz|Mara/)
+  assert.doesNotMatch(JSON.stringify(request), /Weltgeheimnis|Lutz|Mara|Otto/)
   response('Beim Bogner am Kai.')
   await settle()
   assert.equal(asker.messages.at(-1).chat, 'Beim Bogner am Kai.')
+  assert.equal(asker.messages.at(-1).voiceId, 'agent:' + p.id)
   assert.ok(!neighbor.messages.some((m) => m.local || m.chat?.includes('Bogen')))
+  // Nearby plain chat (without @ or clicking) is overheard and can trigger an AI-chosen action.
   step(7000)
-  say('@Merle Bach Und morgen?')
+  say(asker, 'Kommst du mit Holz fällen?')
+  assert.equal(request.anrede, 'Kommst du mit Holz fällen?')
+  assert.equal(request.mitgehoert, true)
   assert.equal(request.zuletzt, 'Beim Bogner am Kai.')
+  response(JSON.stringify({ say: 'Gern, ich gehe gleich ans Holz.', action: 'wood' }))
+  await settle()
+  assert.equal(asker.messages.at(-1).chat, 'Gern, ich gehe gleich ans Holz.')
+  assert.equal(asker.messages.at(-1).voiceId, 'agent:' + p.id)
+  assert.equal(r.intent, 'wood')
+  // AI can freely decline a request (or invalid action is ignored by the server).
+  step(7000)
+  say(asker, 'Bau mir bitte ein Haus!')
+  response(JSON.stringify({ say: 'Das mache ich nicht.', action: 'build' }))
+  await settle()
+  assert.equal(asker.messages.at(-1).chat, 'Das mache ich nicht.')
+  assert.equal(r.intent, 'wood')
+  // Walking away before the reply arrives discards the late answer.
+  step(7000)
+  say(asker, '@Merle Bach Und morgen?')
   asker.p.x = 60
   response('Auf der Reise.')
   await settle()

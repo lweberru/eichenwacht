@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { narrator, panelSpeech } from '../client/speech.js'
+import { matchVoiceCommand } from '../client/voiceCommands.js'
+import { speechInput } from '../client/stt.js'
 import { chapters, court, endings, palace } from '../client/crown.js'
 import { chroniclePanel, crownLink } from '../client/chronicle.js'
 import { residents, patrons } from '../client/quests.js'
@@ -291,4 +293,72 @@ test('Both branches keep the giver for new directions and replay, and use the re
         giver = ch.npc
       }
     }
+})
+
+test('Voice command matcher recognizes spells, active skills, maneuvers and actions without false positives', () => {
+  assert.equal(matchVoiceCommand('Feuerkugel')?.spell, 'fire')
+  assert.equal(matchVoiceCommand('Feuerkugel')?.exact, true)
+  assert.equal(matchVoiceCommand('Ich wirke jetzt Heilung!')?.spell, 'heal')
+  assert.equal(matchVoiceCommand('Ich wirke jetzt Heilung!')?.exact, false)
+  assert.equal(matchVoiceCommand('Chor des Lebens')?.spell, 'chorus')
+  assert.equal(matchVoiceCommand('Sprengfalle')?.spell, 'trap')
+  assert.equal(matchVoiceCommand('Spurensuche')?.skill, 'track')
+  assert.equal(matchVoiceCommand('Verbergen')?.skill, 'hide')
+  assert.equal(matchVoiceCommand('Meditation')?.skill, 'meditate')
+  assert.equal(matchVoiceCommand('Adlerauge', 'archery')?.type, 'maneuver')
+  assert.equal(matchVoiceCommand('Sprung')?.op, 'leap')
+  assert.equal(matchVoiceCommand('Heiltrank')?.key, 8)
+  // Ordinary conversation without command keywords triggers nothing.
+  assert.equal(matchVoiceCommand('Hallo Merle, wie geht es dir heute in Lichtfurt?'), null)
+  assert.equal(matchVoiceCommand('Eine gute Erheilung wünsche ich dir'), null)
+})
+
+test('Optional STT starts disabled, toggles cleanly, respects echo blocking and deduplicates early command commits', async () => {
+  let instance
+  class FakeRecognition {
+    constructor() {
+      instance = this
+    }
+    start() {
+      this.started = true
+      this.onstart?.()
+    }
+    abort() {
+      this.aborted = true
+    }
+  }
+  const store = new Map()
+  const events = []
+  const stt = speechInput(
+    {
+      SpeechRecognition: FakeRecognition,
+      localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    },
+    { onTranscript: (e) => events.push(e), getWeapon: () => 'magic' },
+  )
+  assert.equal(stt.supported, true)
+  assert.equal(stt.enabled, false)
+  stt.setPlaying(true)
+  assert.equal(instance, undefined)
+  stt.setEnabled(true)
+  assert.equal(stt.enabled, true)
+  assert.ok(instance?.started)
+  // Interim exact command triggers early commit, and subsequent isFinal is deduplicated.
+  instance.onresult({
+    resultIndex: 0,
+    results: [{ isFinal: false, 0: { transcript: 'Feuerkugel' } }],
+  })
+  await new Promise((r) => setTimeout(r, 380))
+  assert.equal(events.length, 1)
+  assert.equal(events[0].command?.spell, 'fire')
+  instance.onresult({
+    resultIndex: 0,
+    results: [{ isFinal: true, 0: { transcript: 'Feuerkugel' } }],
+  })
+  assert.equal(events.length, 1)
+  // Echo block during TTS playback prevents feedback loop.
+  stt.setEchoBlock(true)
+  assert.ok(instance.aborted)
+  stt.setEnabled(false)
+  assert.equal(stt.enabled, false)
 })

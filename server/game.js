@@ -633,7 +633,10 @@ export class Game {
         return
       }
       if (msg && !visibleAction(s, now)) perform(this, p, 'speak')
-      if (msg) this.broadcast({ chat: msg, name: p.name, id: p.id })
+      if (msg) {
+        this.broadcast({ chat: msg, name: p.name, id: p.id })
+        if (!this.arena) this.agents.overhear(s, msg)
+      }
       s.chatAt = now + 650
       return
     }

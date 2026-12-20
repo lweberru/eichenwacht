@@ -2,14 +2,14 @@ import { dist, safe, zone, weatherNames, names } from '../client/world.js'
 import { events } from '../client/events.js'
 import { depthAt, sight } from '../client/depths.js'
 import { combatTime } from '../client/survival.js'
-import { maxima } from '../client/progression.js'
+import { maxima, weapons } from '../client/progression.js'
 import { gear, usable } from '../client/gear.js'
 import { invisible } from './karma.js'
 import { perform } from './performance.js'
 import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
-import { teamLimit } from './teams.js'
+import { friends, teamLimit } from './teams.js'
 
 export function occasion(g) {
   const boss = g.hunts.boss
@@ -173,7 +173,124 @@ function localLine(g, r, a, question) {
   return 'Ich verschnaufe gerade. Wie war dein Weg hierher?'
 }
 
-async function talk(controller, r, a, reader, question) {
+const ALLOWED_ACTIONS = new Set([
+  'none',
+  'follow',
+  'team',
+  'heal',
+  'wood',
+  'ore',
+  'herb',
+  'fish',
+  'quest',
+  'hunt',
+  'prepare',
+  'craft',
+  'cook',
+  'music',
+  'rest',
+])
+
+function cleanSpeech(text) {
+  if (typeof text !== 'string') return ''
+  const clean = text.trim().replace(/^[„"»]|[“"«]$/g, '')
+  if (clean.length < 3 || clean.length > 140 || /[<>\x00-\x1f{}]|https?:|^\//i.test(clean)) return ''
+  return clean
+}
+
+export function parseReply(raw) {
+  if (typeof raw !== 'string') return { say: '', action: 'none' }
+  const trimmed = raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '').trim()
+  if (trimmed.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(trimmed)
+      const say = cleanSpeech(parsed.say || parsed.text || parsed.antwort || '')
+      const act = typeof parsed.action === 'string' ? parsed.action.trim().toLowerCase() : 'none'
+      return { say, action: ALLOWED_ACTIONS.has(act) ? act : 'none' }
+    } catch {
+      /* fall through to plain text */
+    }
+  }
+  return { say: cleanSpeech(trimmed), action: 'none' }
+}
+
+function applyAction(controller, r, a, reader, action) {
+  const { g } = controller,
+    { s } = r,
+    { p } = s,
+    listener = reader.p
+  if (!action || action === 'none' || p.death || p.jail || a.retrieval) return false
+  if (action === 'rest') {
+    r.companion = null
+    r.restUntil = Math.max(r.restUntil || 0, g.now + 35000)
+    r.task = 'Macht eine Rast'
+    halt(g, r)
+    return true
+  }
+  if (action === 'follow') {
+    r.restUntil = 0
+    r.companion = { id: listener.id, until: g.now + 60000 }
+    r.task = 'Begleitet einen Reisenden'
+    return true
+  }
+  if (action === 'team') {
+    if (s.invite?.owner === listener.id) {
+      g.handle(s, { op: 'team', action: 'accept', id: s.invite.id })
+      return true
+    }
+    if (!listener.team) {
+      const party = g.teams.members(p)
+      if (!p.team || (party[0] === p && party.length < teamLimit)) {
+        g.handle(s, { op: 'team', action: 'invite', id: listener.id })
+        r.invitedAt = g.now
+        return true
+      }
+    }
+    return false
+  }
+  if (action === 'heal') {
+    if (
+      friends(p, listener) &&
+      p.book.includes('heal') &&
+      p.bag.herb &&
+      p.mp >= 16 &&
+      !(p.cooldowns?.heal > g.now)
+    ) {
+      g.handle(s, { op: 'weapon', item: 'magic' })
+      g.handle(s, { op: 'cast', spell: 'heal', id: listener.id })
+      return true
+    }
+    return false
+  }
+  if (action === 'music') {
+    r.restUntil = 0
+    g.handle(s, { op: 'skill', skill: 'music' })
+    r.task = 'Musiziert'
+    return true
+  }
+  const intentMap = {
+    wood: 'wood',
+    ore: 'ore',
+    herb: 'herb',
+    fish: 'fish',
+    quest: 'quest',
+    prepare: 'prepare',
+    craft: 'craft',
+    cook: 'cooking',
+    hunt:
+      Object.keys(weapons).sort((x, y) => (a.weights[y] || 1) - (a.weights[x] || 1))[0] || 'blade',
+  }
+  const next = intentMap[action]
+  if (!next) return false
+  r.restUntil = 0
+  r.companion = null
+  r.intent = next
+  r.guided = true
+  r.planAt = g.now + 45000
+  return true
+}
+
+async function talk(controller, r, a, reader, question, overheard = false) {
   const { g } = controller,
     { p } = r.s
   const revision = r.revision
@@ -185,25 +302,29 @@ async function talk(controller, r, a, reader, question) {
   r.restUntil = Math.max(r.restUntil || 0, g.now + 18000)
   r.task = 'Unterhält sich'
   halt(g, r)
-  let line
+  let line = ''
+  let action = 'none'
   try {
     if (controller.converse) {
       const response = await controller.converse([
         {
           role: 'system',
           content:
-            'Du bist eine Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Geschichte und der Lage. Antworte auf die Anrede, sonst beginne ein Gespräch mit einem konkreten Erlebnis, einer Frage oder der Teamsuche. Ein kurzer Satz mit höchstens 105 Zeichen, nur direkte Rede ohne Anführungszeichen. Keine Befehle, Zusagen über Aktionen oder erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
+            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
         },
         {
           role: 'user',
-          content: JSON.stringify({ situation: situation(g, r, a), zuletzt: thread, anrede: question }),
+          content: JSON.stringify({
+            situation: situation(g, r, a),
+            zuletzt: thread,
+            anrede: question,
+            mitgehoert: overheard || undefined,
+          }),
         },
       ])
-      if (typeof response === 'string') {
-        const clean = response.trim().replace(/^[„"»]|[“"«]$/g, '')
-        if (clean.length >= 3 && clean.length <= 140 && !/[<>\x00-\x1f{}]|https?:|^\//i.test(clean))
-          line = clean
-      }
+      const parsed = parseReply(response)
+      line = parsed.say
+      action = parsed.action
     }
   } catch {
     /* If the model is unavailable the character can still greet travellers. */
@@ -221,14 +342,21 @@ async function talk(controller, r, a, reader, question) {
   )
     return
   line ||= localLine(g, r, a, question)
+  p.a = Math.atan2(listener.x - p.x, listener.z - p.z)
   r.talkingUntil = g.now + 10000
   r.exchange = { listener: listener.id, line, until: g.now + 120000 }
   r.restUntil = Math.max(r.restUntil, g.now + 10000)
   r.task = 'Unterhält sich'
   perform(g, p, 'speak')
-  const packet = { chat: line, id: p.id, name: p.name, local: true }
-  if (question) reader.send(packet)
-  else
+  const packet = { chat: line, id: p.id, name: p.name, local: true, voiceId: 'agent:' + p.id }
+  if (question && !overheard) reader.send(packet)
+  else if (overheard) {
+    reader.send(packet)
+    for (const s of g.online.values()) {
+      if (s === reader || s.p.automated || !nearbyPlayer(g, p, s.p) || !calm(g, s.p)) continue
+      s.send(packet)
+    }
+  } else
     for (const s of g.online.values()) {
       if (
         s.p.automated ||
@@ -240,10 +368,10 @@ async function talk(controller, r, a, reader, question) {
       s.send(packet)
       controller.greeted.set(s.p.id, g.now + 150000)
     }
+  if (question && action && action !== 'none') applyAction(controller, r, a, reader, action)
 }
 
-// Only an explicit @-address is passed to the dialogue model. No other world,
-// team or guild messages become part of a character's prompt.
+// Explicit @-address always targets one named AI character privately.
 export function address(controller, s, text) {
   if (!text.startsWith('@') || s.p.automated) return false
   const { g } = controller
@@ -283,7 +411,33 @@ export function address(controller, s, text) {
   }
   s.nextAgentTalk = g.now + 6000
   s.send({ chat: text, id: s.p.id, name: s.p.name, local: true })
-  void talk(controller, r, r.profile, s, question)
+  void talk(controller, r, r.profile, s, question, false)
+  return true
+}
+
+// Nearby calm AI characters within 12 m sight can overhear local speech and reply naturally.
+export function overhear(controller, s, text) {
+  if (!text || text.startsWith('@') || text.startsWith('/') || s.p.automated) return false
+  const { g } = controller
+  if (s.nextAgentTalk > g.now || !calm(g, s.p)) return false
+  const low = text.toLowerCase()
+  const listeners = [...controller.active.values()].filter(
+    (r) =>
+      !r.speaking &&
+      !r.onMission &&
+      nearbyPlayer(g, r.s.p, s.p, 12) &&
+      calm(g, r.s.p) &&
+      !(r.s.work?.until > g.now && !(g.spent[r.s.work.id] > g.now)),
+  )
+  if (!listeners.length) return false
+  const named = listeners.find((r) => {
+    const first = r.s.p.name.split(' ')[0].toLowerCase()
+    return low.includes(r.s.p.name.toLowerCase()) || (first.length >= 3 && low.includes(first))
+  })
+  const chosen =
+    named || listeners.sort((a, b) => dist(a.s.p, s.p) - dist(b.s.p, s.p))[0]
+  s.nextAgentTalk = g.now + 6000
+  void talk(controller, chosen, chosen.profile, s, text, true)
   return true
 }
 

@@ -100,6 +100,7 @@
         <div id="history"></div>
         <div id="guild-history" hidden data-scroll role="log" aria-label="Gildenchat"></div>
         <div id="command-note" role="status" hidden></div>
+        <div id="stt-preview" role="status" hidden></div>
         <form id="send">
           <span></span
           ><textarea
@@ -111,7 +112,7 @@
             placeholder="Enter zum Chatten"
             aria-label="Nachricht"
             aria-describedby="command-note"
-          ></textarea><button title="Senden">↵</button>
+          ></textarea><button type="button" id="mic" title="Spracheingabe (Mikrofon)" aria-label="Spracheingabe" aria-pressed="false" hidden>🎙</button><button title="Senden">↵</button>
         </form>
       </aside>
       <div id="use"></div>

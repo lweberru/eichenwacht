@@ -214,3 +214,22 @@ test('Offer, thanks, greeting, chat and both delivery routes use each NPC’s mo
     }
   assert.equal(new Set(voices.values()).size, residents.length)
 })
+
+test('AI character lines use private session TTS with stable voices and never write to disk', async (t) => {
+  const { init, open, dir, out } = await fixture(t)
+  const service = init()
+  const a = open(service),
+    b = open(service)
+  const voiceId = 'agent:merle_1'
+  const text = 'Ich helfe dir gern beim Holzfällen.'
+  // Unheard line is rejected.
+  await a.read({ id: voiceId, text, clip: 1 })
+  assert.equal(out.at(-1).bytes, null)
+  // After receiving the AI chat packet, the recipient can play TTS, while another session cannot.
+  a.hear({ chat: text, id: 'merle_1', name: 'Merle Bach', local: true, voiceId })
+  await b.read({ id: voiceId, text, clip: 2 })
+  assert.equal(out.at(-1).bytes, null)
+  await a.read({ id: voiceId, text, clip: 3 })
+  assert.ok(out.at(-1).bytes)
+  assert.deepEqual(await readdir(dir), [])
+})

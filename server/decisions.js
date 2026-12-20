@@ -220,6 +220,18 @@ export function decide(controller, r, a) {
       return send('cast', { spell: 'heal', id: leader.id })
     }
   }
+  if (r.companion?.until > now) {
+    const partner = g.online.get(r.companion.id)?.p
+    if (partner && close(partner, 36)) {
+      if (dist(p, partner) > 3.6) {
+        r.task = 'Begleitet einen Reisenden'
+        return approach(g, r, partner, 2.5)
+      }
+      r.task = 'Begleitet einen Reisenden'
+      return halt(g, r)
+    }
+    r.companion = null
+  }
   if (!(r.learnAt > now)) {
     r.learnAt = now + 12000
     const scroll = Object.entries(spells).find(
