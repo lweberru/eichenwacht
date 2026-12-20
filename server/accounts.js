@@ -13,7 +13,7 @@ const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
-export function accounts({ game, file, save, voices, release, handoff, author }) {
+export function accounts({ game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -113,6 +113,7 @@ export function accounts({ game, file, save, voices, release, handoff, author })
     function leave(rest = false, disconnected = false) {
       if (session) {
         session.voice?.close()
+        session.stt?.close()
         game.leave(session, rest, disconnected)
         session = null
         save()
@@ -148,6 +149,10 @@ export function accounts({ game, file, save, voices, release, handoff, author })
       if (voices) {
         session.voice = voices(session.p, transmit)
         send({ narration: true })
+      }
+      if (stt) {
+        session.stt = stt(session.p, transmit)
+        send({ dictation: true })
       }
       game.sendSnapshot(session)
       refresh()
@@ -415,6 +420,7 @@ export function accounts({ game, file, save, voices, release, handoff, author })
         }
         if (session) {
           if (m.op === 'read') return session.voice?.read(m)
+          if (m.op === 'stt') return session.stt?.hear(m)
           game.handle(session, m)
           return
         }

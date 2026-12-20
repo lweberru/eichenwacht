@@ -197,61 +197,37 @@ test('Instanced team dungeons group teammates into one shared instance while iso
   assert.equal(b.p.instance, a.p.instance)
 })
 
-test('STT uses single-shot mode on Safari/iPadOS without auto-restart loops and commits interim Safari transcripts on end', () => {
-  const instances = []
-  class FakeRecognition {
-    constructor() {
-      instances.push(this)
-    }
-    start() {
-      this.started = true
-      this.onstart?.()
-    }
-    abort() {
-      this.aborted = true
-    }
-    stop() {
-      this.stopped = true
-    }
-  }
-  const storage = new Map([['eichenwacht.stt.1', JSON.stringify({ enabled: true, commands: true })]])
-  const host = {
-    webkitSpeechRecognition: FakeRecognition,
-    navigator: {
-      userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
-      platform: 'iPad',
-      maxTouchPoints: 5,
+test('Server STT rejects oversized or invalid PCM and ignores jailed/dead players without writing to disk', async () => {
+  const { createSTT } = await import('../server/stt.js')
+  let calls = 0
+  const srv = createSTT({
+    transcribe: async () => {
+      calls++
+      return 'Hallo Welt'
     },
-    localStorage: {
-      getItem: (k) => storage.get(k) ?? null,
-      setItem: (k, v) => storage.set(k, v),
-    },
-  }
-  const received = []
-  const stt = speechInput(host, {
-    getWeapon: () => 'magic',
-    onTranscript: (v) => received.push(v),
   })
-  // Never auto-starts on Safari/iPadOS even if localStorage previously had enabled=true
-  assert.equal(stt.singleShot, true)
-  assert.equal(stt.enabled, false)
-  stt.setPlaying(true)
-  assert.equal(instances.length, 0)
+  const replies = []
+  const player = { id: 'p1', death: null, jail: null }
+  const handle = srv(player, (m) => replies.push(m))
 
-  // Manual tap starts a single-shot (continuous=false) recognition
-  stt.setEnabled(true)
-  assert.equal(instances.length, 1)
-  assert.equal(instances[0].continuous, false)
+  // Invalid base64 rejected
+  handle.hear({ id: 1, pcm: '!!!not-base64!!!' })
+  assert.match(replies.at(-1).sttResult.error, /Ungültige/)
 
-  // Safari delivers an interim transcript and closes with onend without isFinal=true -> still committed!
-  instances[0].onresult({
-    resultIndex: 0,
-    results: [{ isFinal: false, 0: { transcript: 'Hallo Merle' } }],
-  })
-  instances[0].onend()
-  assert.equal(received.length, 1)
-  assert.equal(received[0].text, 'Hallo Merle')
-  // Does not re-arm enabled or schedule infinite restarts
-  assert.equal(stt.enabled, false)
-  assert.equal(instances.length, 1)
+  // Oversized clip (>12 s) rejected
+  handle.hear({ id: 2, pcm: 'A'.repeat(530000) })
+  assert.match(replies.at(-1).sttResult.error, /zu lang/)
+
+  // Dead player silently ignored
+  player.death = { id: 'd1' }
+  handle.hear({ id: 3, pcm: Buffer.alloc(6400).toString('base64') })
+  assert.equal(replies.at(-1).sttResult.text, '')
+  assert.equal(calls, 0)
+
+  // Valid clip transcribed cleanly
+  player.death = null
+  handle.hear({ id: 4, pcm: Buffer.alloc(6400).toString('base64') })
+  await new Promise((r) => setTimeout(r, 15))
+  assert.equal(calls, 1)
+  assert.equal(replies.at(-1).sttResult.text, 'Hallo Welt')
 })

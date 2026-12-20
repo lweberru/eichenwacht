@@ -39,7 +39,7 @@ Im lokalen Einzelbetrieb genügt ein einfacher Aufruf von `node server/main.js` 
 - **nginx** als Reverse Proxy mit HTTPS/TLS (Let’s Encrypt) und WebSocket-Weiterleitung (`wss://…/welt`) vor dem lokal gebundenen Node.js-Prozess auf einer einzelnen Ubuntu-VM (verwaltet mit OpenTofu unter `infra/`).
 - **Piper** (separater lokaler Python-/ONNX-Prozess) für die deutschen Server-Stimmen (TTS) mit Cache auf der VM.
 - **OpenAI-kompatible Modell-API** (im Live-Betrieb STACKIT Model Serving) für freie NPC-Gespräche, optionale Einzelauftrags-Vorschläge, Wellentaktik und Zielplanung/Gespräche der KI-Abenteurer. Fällt das Modell aus, läuft das Spiel mit lokalen Regeln und Standardtexten weiter.
-- **Browser-Web-Speech-API (optional):** Für die mikrofonbasierte Spracheingabe (STT) im Browser – ohne zusätzliche Serverlast.
+- **faster-whisper (STT):** Separater lokaler Python-/CTranslate2-Prozess (`whisper-small`, `int8`, Deutsch) auf der VM. Der Browser misst lokal den Mikrofonpegel (VAD mit einstellbarer Sprachschwelle und Mute-Button) und sendet nur kurze 16-kHz-Sprachclips im Arbeitsspeicher per WebSocket – browserunabhängig auf Mac, PC und iPad.
 
 ## Bewusste Stärken und Grenzen dieser Bauweise
 

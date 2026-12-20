@@ -1,67 +1,103 @@
-import { matchVoiceCommand, normalizeVoiceText } from './voiceCommands.js'
+import { matchVoiceCommand } from './voiceCommands.js'
 
-const STORAGE_KEY = 'eichenwacht.stt.1'
-const EARLY_COMMIT_MS = 320
+const STORAGE_KEY = 'eichenwacht.stt.2'
+const TARGET_RATE = 16000
+const PRE_ROLL_MS = 300
+const SILENCE_MS = 450
+const MIN_SPEECH_MS = 200
+const MAX_CLIP_MS = 9500
 const ECHO_COOLDOWN_MS = 380
-const ECHO_FAILSAFE_MS = 15000
+const ECHO_FAILSAFE_MS = 12000
 
-function detectSingleShot(host) {
-  const nav = host.navigator || {}
-  const ua = String(nav.userAgent || '')
-  const isIOS =
-    /iPad|iPhone|iPod/.test(ua) || (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints || 0) > 1)
-  const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua)
-  return isIOS || isSafari
+export function rmsLevel(samples) {
+  if (!samples?.length) return 0
+  let sum = 0
+  for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i]
+  const rms = Math.sqrt(sum / samples.length)
+  return Math.min(100, Math.round(Math.sqrt(rms) * 260))
 }
 
-const errorMessages = {
-  'not-allowed': 'Mikrofonzugriff verweigert. Bitte Mikrofon für diese Seite erlauben.',
-  'service-not-allowed':
-    'Spracherkennung im System/Browser blockiert. Prüfe Mikrofonrechte und macOS/iPadOS-Diktierfunktion.',
-  'audio-capture': 'Kein Mikrofon gefunden oder Mikrofon belegt.',
-  network: 'Spracherkennungsdienst nicht erreichbar (Netzwerk/Browser).',
-  'language-not-supported': 'Deutsch (de-DE) wird von der Spracherkennung nicht unterstützt.',
-  'no-speech': 'Keine Sprache erkannt – zum erneuten Sprechen 🎙 antippen.',
+export function downsampleTo16k(chunks, inputRate) {
+  let total = 0
+  for (const c of chunks) total += c.length
+  if (!total || !inputRate) return new Int16Array(0)
+  const merged = new Float32Array(total)
+  let off = 0
+  for (const c of chunks) {
+    merged.set(c, off)
+    off += c.length
+  }
+  const ratio = inputRate / TARGET_RATE
+  const outLen = Math.max(1, Math.floor(total / ratio))
+  const out = new Int16Array(outLen)
+  for (let i = 0; i < outLen; i++) {
+    const start = Math.floor(i * ratio)
+    const end = Math.min(total, Math.max(start + 1, Math.floor((i + 1) * ratio)))
+    let acc = 0
+    for (let j = start; j < end; j++) acc += merged[j]
+    const v = Math.max(-1, Math.min(1, acc / (end - start)))
+    out[i] = v < 0 ? Math.round(v * 32768) : Math.round(v * 32767)
+  }
+  return out
+}
+
+export function pcmToBase64(pcm) {
+  const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength)
+  let bin = ''
+  const step = 0x8000
+  for (let i = 0; i < bytes.length; i += step)
+    bin += String.fromCharCode(...bytes.subarray(i, Math.min(bytes.length, i + step)))
+  return btoa(bin)
 }
 
 export function speechInput(host, { onTranscript, getWeapon }) {
-  const Recognition = host.SpeechRecognition || host.webkitSpeechRecognition
-  const supported = !!Recognition
-  const singleShot = detectSingleShot(host)
-  const options = { enabled: false, commands: true }
+  const hasMedia = !!host.navigator?.mediaDevices?.getUserMedia
+  const AudioCtx = host.AudioContext || host.webkitAudioContext
+  const browserSupported = hasMedia && !!AudioCtx
+
+  const options = { enabled: false, commands: true, threshold: 18 }
   try {
     const stored = JSON.parse(host.localStorage?.getItem(STORAGE_KEY) || '{}')
     options.commands = stored.commands !== false
-    // Never auto-start STT from storage on Safari/iPadOS — WebKit requires a direct user gesture
-    // and background restarts can lock touch input on iPadOS.
-    options.enabled = singleShot ? false : !!stored.enabled
+    if (Number.isFinite(stored.threshold))
+      options.threshold = Math.max(5, Math.min(60, Math.round(stored.threshold)))
   } catch {}
 
   function save() {
     try {
       host.localStorage?.setItem(
         STORAGE_KEY,
-        JSON.stringify({ enabled: singleShot ? false : options.enabled, commands: options.commands }),
+        JSON.stringify({ commands: options.commands, threshold: options.threshold }),
       )
     } catch {}
   }
 
-  let rec = null
-  let listening = false
+  let serverReady = false
+  let sendPacket = null
   let playing = false
   let blockedUntil = 0
-  let restartTimer = null
-  let earlyTimer = null
-  let clearStatusTimer = null
-  let lastInterim = ''
-  let emittedInSession = false
-  let rapidErrors = 0
-  let lastStartAt = 0
-  let lastEarly = { norm: '', at: 0 }
+  let stream = null
+  let ctx = null
+  let processor = null
+  let source = null
+  let muteGain = null
+  let preRoll = []
+  let preRollSamples = 0
+  let clip = []
+  let clipSamples = 0
+  let speaking = false
+  let speechStartAt = 0
+  let lastVoiceAt = 0
+  let pendingId = 0
+  let requestSeq = 0
+  let currentLevel = 0
   let statusText = ''
+  let clearStatusTimer = null
   let micButton = null
   let previewEl = null
   let settingsRoot = null
+
+  const available = () => browserSupported && serverReady
 
   function setStatus(text, autoClearMs = 0) {
     clearTimeout(clearStatusTimer)
@@ -80,220 +116,214 @@ export function speechInput(host, { onTranscript, getWeapon }) {
     }
   }
 
+  function paintMeter(level) {
+    currentLevel = level
+    const bar = settingsRoot?.querySelector('#stt-meter-fill')
+    if (bar) {
+      bar.style.width = level + '%'
+      bar.classList.toggle('hot', level >= options.threshold)
+    }
+    const mark = settingsRoot?.querySelector('#stt-meter-mark')
+    if (mark) mark.style.left = options.threshold + '%'
+    const val = settingsRoot?.querySelector('#stt-thresh-val')
+    if (val) val.textContent = options.threshold + ' %'
+  }
+
   function syncUi() {
     if (micButton) {
-      micButton.hidden = !supported
-      micButton.classList.toggle('listening', listening && options.enabled)
+      micButton.hidden = !available()
       micButton.classList.toggle('on', options.enabled)
+      micButton.classList.toggle('listening', options.enabled && speaking)
+      micButton.classList.toggle('muted', !options.enabled)
       micButton.setAttribute('aria-pressed', String(options.enabled))
-      micButton.title = singleShot
-        ? options.enabled
-          ? 'Aufnahme läuft · Tippen zum Beenden'
-          : 'Tippen zum Sprechen (Spracheingabe)'
-        : options.enabled
-          ? 'Spracheingabe aktiv · Tippen zum Ausschalten'
-          : 'Spracheingabe (Mikrofon) einschalten'
+      micButton.title = options.enabled
+        ? 'Mikrofon aktiv (Freihand) · Tippen zum Stummschalten'
+        : 'Mikrofon stumm · Tippen zum Einschalten'
     }
     const en = settingsRoot?.querySelector('[data-stt=enabled]')
     if (en) en.checked = options.enabled
     const cmd = settingsRoot?.querySelector('[data-stt=commands]')
     if (cmd) cmd.checked = options.commands
+    const thr = settingsRoot?.querySelector('[data-stt=threshold]')
+    if (thr && Number(thr.value) !== options.threshold) thr.value = String(options.threshold)
+    paintMeter(options.enabled ? currentLevel : 0)
   }
 
-  function emit(text, fromEarly = false) {
-    const clean = String(text || '').trim()
-    if (!clean) return false
-    const now = Date.now()
-    if (now < blockedUntil) return false
-    const norm = normalizeVoiceText(clean)
-    if (!norm) return false
-    if (
-      !fromEarly &&
-      lastEarly.norm &&
-      now - lastEarly.at < 2600 &&
-      (norm === lastEarly.norm || norm.includes(lastEarly.norm))
-    ) {
-      lastEarly = { norm: '', at: 0 }
-      return false
+  function resetCapture() {
+    speaking = false
+    clip = []
+    clipSamples = 0
+    preRoll = []
+    preRollSamples = 0
+  }
+
+  function flushClip(inputRate) {
+    const chunks = clip
+    const speechMs = Math.max(0, lastVoiceAt - speechStartAt)
+    resetCapture()
+    syncUi()
+    if (!chunks.length || speechMs < MIN_SPEECH_MS || !sendPacket || !playing || pendingId) {
+      if (statusText === '🎙 Hört zu …') setStatus('')
+      return
     }
-    if (fromEarly) lastEarly = { norm, at: now }
-    emittedInSession = true
-    const command = options.commands ? matchVoiceCommand(clean, getWeapon?.()) : null
-    onTranscript?.({ text: clean, command })
-    return true
+    const pcm = downsampleTo16k(chunks, inputRate)
+    if (pcm.length < 1600) {
+      if (statusText === '🎙 Hört zu …') setStatus('')
+      return
+    }
+    const id = ++requestSeq
+    pendingId = id
+    setStatus('🎙 Erkenne …')
+    sendPacket({ op: 'stt', id, pcm: pcmToBase64(pcm) })
+    // Failsafe in case a packet is dropped on reconnect
+    setTimeout(() => {
+      if (pendingId === id) {
+        pendingId = 0
+        if (statusText === '🎙 Erkenne …') setStatus('')
+      }
+    }, 15000)
   }
 
-  function stopRecognition(useStop = false) {
-    clearTimeout(restartTimer)
-    clearTimeout(earlyTimer)
-    restartTimer = earlyTimer = null
-    listening = false
-    lastInterim = ''
-    if (rec) {
-      const active = rec
-      rec = null
+  function onAudioFrame(input, sampleRate) {
+    if (!options.enabled || !playing) return
+    const now = Date.now()
+    const level = rmsLevel(input)
+    paintMeter(level)
+    if (now < blockedUntil) {
+      if (speaking) {
+        resetCapture()
+        if (statusText === '🎙 Hört zu …') setStatus('')
+        syncUi()
+      }
+      return
+    }
+    const copy = new Float32Array(input.length)
+    copy.set(input)
+    if (!speaking) {
+      preRoll.push(copy)
+      preRollSamples += copy.length
+      const maxPre = Math.ceil((sampleRate * PRE_ROLL_MS) / 1000)
+      while (preRollSamples > maxPre && preRoll.length > 1) preRollSamples -= preRoll.shift().length
+      if (level >= options.threshold && !pendingId) {
+        speaking = true
+        speechStartAt = now
+        lastVoiceAt = now
+        clip = preRoll.slice()
+        clipSamples = preRollSamples
+        preRoll = []
+        preRollSamples = 0
+        setStatus('🎙 Hört zu …')
+        syncUi()
+      }
+      return
+    }
+    clip.push(copy)
+    clipSamples += copy.length
+    if (level >= options.threshold * 0.78) lastVoiceAt = now
+    const clipMs = (clipSamples / sampleRate) * 1000
+    if (now - lastVoiceAt >= SILENCE_MS || clipMs >= MAX_CLIP_MS) flushClip(sampleRate)
+  }
+
+  function stopMic() {
+    resetCapture()
+    currentLevel = 0
+    if (processor) {
       try {
-        active.onresult = active.onerror = active.onend = active.onstart = null
-        if (useStop && typeof active.stop === 'function') active.stop()
-        else active.abort()
+        processor.onaudioprocess = null
+        processor.disconnect()
       } catch {}
+      processor = null
+    }
+    if (source) {
+      try {
+        source.disconnect()
+      } catch {}
+      source = null
+    }
+    if (muteGain) {
+      try {
+        muteGain.disconnect()
+      } catch {}
+      muteGain = null
+    }
+    if (ctx) {
+      try {
+        ctx.close()
+      } catch {}
+      ctx = null
+    }
+    if (stream) {
+      try {
+        for (const track of stream.getTracks()) track.stop()
+      } catch {}
+      stream = null
     }
     syncUi()
   }
 
-  function startRecognition(userInitiated = false) {
-    if (!supported || !options.enabled || !playing) return
-    if (userInitiated) blockedUntil = 0
-    if (Date.now() < blockedUntil) return
-    if (rec) return
+  async function startMic() {
+    if (!available() || !options.enabled || !playing || stream) return
+    setStatus('🎙 Mikrofon wird verbunden …')
     try {
-      const r = new Recognition()
-      r.lang = 'de-DE'
-      r.continuous = !singleShot
-      r.interimResults = true
-      r.maxAlternatives = 1
-      lastInterim = ''
-      emittedInSession = false
-      lastStartAt = Date.now()
-      setStatus('🎙 Mikrofon startet …')
-      r.onstart = () => {
-        if (rec !== r) return
-        listening = true
-        rapidErrors = 0
-        setStatus(singleShot ? '🎙 Sprich jetzt …' : '🎙 Hört zu …')
-        syncUi()
+      const media = await host.navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+        },
+      })
+      if (!options.enabled || !playing) {
+        for (const t of media.getTracks()) t.stop()
+        return
       }
-      r.onresult = (event) => {
-        if (rec !== r || Date.now() < blockedUntil) return
-        let interim = ''
-        const startIdx = Number.isInteger(event.resultIndex) ? event.resultIndex : 0
-        for (let i = startIdx; i < event.results.length; i++) {
-          const res = event.results[i]
-          const transcript = res?.[0]?.transcript?.trim() || ''
-          if (!transcript) continue
-          if (res.isFinal) {
-            clearTimeout(earlyTimer)
-            earlyTimer = null
-            lastInterim = ''
-            setStatus('')
-            emit(transcript, false)
-          } else {
-            interim += (interim ? ' ' : '') + transcript
-          }
-        }
-        if (interim) {
-          lastInterim = interim
-          setStatus('🎙 ' + interim.slice(0, 72))
-          clearTimeout(earlyTimer)
-          const quick = options.commands ? matchVoiceCommand(interim, getWeapon?.()) : null
-          if (quick?.exact) {
-            const snapshot = interim
-            earlyTimer = setTimeout(() => {
-              earlyTimer = null
-              lastInterim = ''
-              setStatus('')
-              emit(snapshot, true)
-              if (singleShot && rec === r) {
-                options.enabled = false
-                stopRecognition(true)
-              }
-            }, EARLY_COMMIT_MS)
-          }
-        }
-      }
-      r.onerror = (e) => {
-        if (rec !== r) return
-        const code = String(e?.error || '')
-        const fatal =
-          code === 'not-allowed' ||
-          code === 'service-not-allowed' ||
-          code === 'audio-capture' ||
-          code === 'language-not-supported'
-        if (fatal) {
-          options.enabled = false
-          save()
-          stopRecognition()
-          setStatus(errorMessages[code] || 'Spracheingabe fehlgeschlagen (' + code + ').', 7000)
-          return
-        }
-        if (code === 'no-speech') {
-          if (singleShot) {
-            options.enabled = false
-            setStatus(errorMessages['no-speech'], 3500)
-          }
-          return
-        }
-        if (code && code !== 'aborted') {
-          rapidErrors++
-          setStatus(errorMessages[code] || 'Spracherkennung: ' + code, 5000)
-          if (rapidErrors >= 3 || singleShot) {
-            options.enabled = false
-            save()
-            stopRecognition()
-          }
-        }
-      }
-      r.onend = () => {
-        if (rec !== r) return
-        clearTimeout(earlyTimer)
-        earlyTimer = null
-        // Safari/WebKit often delivers only interim results and ends without setting isFinal=true.
-        const leftover = !emittedInSession ? lastInterim : ''
-        lastInterim = ''
-        listening = false
-        rec = null
-        if (leftover) emit(leftover, false)
-        if (singleShot) {
-          // Single-shot mode on Safari/iPadOS ends cleanly after each utterance without background restarts.
-          options.enabled = false
-          if (statusText.startsWith('🎙')) setStatus('')
-          syncUi()
-          return
-        }
-        if (statusText === '🎙 Hört zu …' || statusText === '🎙 Mikrofon startet …') setStatus('')
-        const shortRun = Date.now() - lastStartAt < 800
-        if (shortRun) rapidErrors++
-        else rapidErrors = 0
-        if (rapidErrors >= 3) {
-          options.enabled = false
-          save()
-          setStatus('Spracheingabe wurde pausiert. Tippe 🎙 zum erneuten Starten.', 5000)
-          syncUi()
-          return
-        }
-        syncUi()
-        if (options.enabled && playing) {
-          const wait = Math.max(350, blockedUntil - Date.now() + 100)
-          clearTimeout(restartTimer)
-          restartTimer = setTimeout(() => startRecognition(false), wait)
-        }
-      }
-      rec = r
-      r.start()
+      stream = media
+      ctx = new AudioCtx()
+      if (ctx.state === 'suspended') await ctx.resume()
+      source = ctx.createMediaStreamSource(stream)
+      processor = ctx.createScriptProcessor(2048, 1, 1)
+      muteGain = ctx.createGain()
+      muteGain.gain.value = 0
+      processor.onaudioprocess = (ev) => onAudioFrame(ev.inputBuffer.getChannelData(0), ctx.sampleRate)
+      source.connect(processor)
+      processor.connect(muteGain)
+      muteGain.connect(ctx.destination)
+      setStatus('🎙 Mikrofon bereit – sprich einfach los', 2500)
       syncUi()
     } catch (err) {
-      rec = null
-      listening = false
       options.enabled = false
-      save()
-      setStatus('Mikrofon konnte nicht gestartet werden.', 5000)
+      stopMic()
+      const name = err?.name || ''
+      const msg =
+        name === 'NotAllowedError' || name === 'PermissionDeniedError'
+          ? 'Mikrofonzugriff verweigert. Bitte Mikrofon für diese Seite erlauben.'
+          : name === 'NotFoundError'
+            ? 'Kein Mikrofon gefunden.'
+            : 'Mikrofon konnte nicht gestartet werden.'
+      setStatus(msg, 6000)
       syncUi()
     }
   }
 
   function setEnabled(value) {
-    if (!supported) {
+    if (!browserSupported) {
       options.enabled = false
-      setStatus('Spracheingabe wird von diesem Browser nicht unterstützt (nutze Chrome, Edge oder Safari).', 6000)
+      setStatus('Dieser Browser unterstützt keinen Mikrofonzugriff (HTTPS & Web Audio benötigt).', 6000)
+      syncUi()
+      return
+    }
+    if (!serverReady) {
+      options.enabled = false
+      setStatus('Spracherkennung ist auf diesem Server nicht aktiviert.', 5000)
       syncUi()
       return
     }
     options.enabled = !!value
-    rapidErrors = 0
-    save()
-    if (options.enabled) startRecognition(true)
-    else {
-      stopRecognition(singleShot)
+    if (options.enabled) {
+      blockedUntil = 0
+      startMic()
+    } else {
+      stopMic()
       setStatus('')
     }
     syncUi()
@@ -305,31 +335,64 @@ export function speechInput(host, { onTranscript, getWeapon }) {
     syncUi()
   }
 
-  // Pause STT briefly while TTS plays over speakers to prevent echo feedback loops.
+  function setThreshold(value) {
+    const n = Number(value)
+    if (!Number.isFinite(n)) return
+    options.threshold = Math.max(5, Math.min(60, Math.round(n)))
+    save()
+    paintMeter(currentLevel)
+  }
+
   function setEchoBlock(busy) {
     if (busy) {
       blockedUntil = Date.now() + ECHO_FAILSAFE_MS
-      if (rec) {
-        if (singleShot) options.enabled = false
-        stopRecognition()
+      if (speaking) {
+        resetCapture()
+        if (statusText === '🎙 Hört zu …') setStatus('')
+        syncUi()
       }
     } else {
       blockedUntil = Date.now() + ECHO_COOLDOWN_MS
-      if (!singleShot && options.enabled && playing && !rec) {
-        clearTimeout(restartTimer)
-        restartTimer = setTimeout(() => startRecognition(false), ECHO_COOLDOWN_MS + 40)
-      }
     }
+  }
+
+  function connect(send) {
+    serverReady = typeof send === 'function'
+    sendPacket = serverReady ? send : null
+    if (!serverReady) {
+      options.enabled = false
+      stopMic()
+    }
+    syncUi()
+    if (settingsRoot) controls(settingsRoot)
+  }
+
+  function receive(msg) {
+    if (!msg) return
+    if (msg.id && msg.id === pendingId) pendingId = 0
+    if (msg.error) {
+      setStatus('🎙 ' + msg.error, 4500)
+      return
+    }
+    const text = String(msg.text || '').trim()
+    if (!text) {
+      if (statusText === '🎙 Erkenne …') setStatus('')
+      return
+    }
+    setStatus('🎙 „' + text.slice(0, 68) + '“', 2200)
+    const command = options.commands ? matchVoiceCommand(text, getWeapon?.()) : null
+    onTranscript?.({ text, command })
   }
 
   function setPlaying(active) {
     playing = !!active
     if (!playing) {
-      if (singleShot) options.enabled = false
-      stopRecognition()
-    } else if (!singleShot && options.enabled) {
-      startRecognition(false)
+      pendingId = 0
+      stopMic()
+    } else if (options.enabled && available()) {
+      startMic()
     }
+    syncUi()
   }
 
   function bindButton(button, preview) {
@@ -347,44 +410,59 @@ export function speechInput(host, { onTranscript, getWeapon }) {
   function controls(root) {
     settingsRoot = root
     if (!root) return
-    if (!supported) {
+    if (!browserSupported) {
       root.innerHTML =
-        '<p>Spracheingabe (Speech-to-Text) wird in diesem Browser nicht unterstützt. Nutze Chrome, Edge oder Safari (auch auf dem iPad).</p>'
+        '<p>Mikrofonzugriff wird von diesem Browser oder ohne HTTPS nicht unterstützt.</p>'
+      return
+    }
+    if (!serverReady) {
+      root.innerHTML =
+        '<p>Die serverseitige Spracherkennung ist auf diesem Server derzeit nicht eingerichtet.</p>'
       return
     }
     root.innerHTML =
       '<div class="options">' +
-      '<label><input type="checkbox" data-stt="enabled"> ' +
-      (singleShot ? 'Spracheingabe starten (Tippen zum Sprechen)' : 'Spracheingabe aktivieren (Mikrofon)') +
-      '</label>' +
+      '<label><input type="checkbox" data-stt="enabled"> Freihand-Spracheingabe aktiv (🎙 am Chat = Stummschaltung)</label>' +
       '<label><input type="checkbox" data-stt="commands"> Erkannte Zauber &amp; Fähigkeiten direkt ausführen</label>' +
       '</div>' +
-      '<p><small>' +
-      (singleShot
-        ? 'Auf Safari und iPad tippst du für jeden Satz oder Befehl kurz auf 🎙 am Chat. '
-        : '') +
-      'Gesprochener Text erscheint im Chat und nahe KI-Figuren können direkt darauf antworten. Zauber und Fähigkeiten wie „Feuerkugel“, „Heilung“, „Spurensuche“, „Verbergen“ oder „Sprung“ werden zusätzlich direkt ausgelöst.</small></p>' +
+      '<label class="row stt-thresh"><span>Sprachschwelle (<b id="stt-thresh-val">' +
+      options.threshold +
+      ' %</b>)</span><input type="range" min="5" max="60" value="' +
+      options.threshold +
+      '" data-stt="threshold"></label>' +
+      '<div class="stt-meter" aria-label="Mikrofonpegel"><div id="stt-meter-fill"></div><i id="stt-meter-mark"></i></div>' +
+      '<p><small>Funktioniert in jedem Browser auf Mac, PC und iPad. Sobald dein Mikrofonpegel die Schwelle überschreitet, wird dein Satz automatisch erkannt – 🎙 am Chat schaltet das Mikrofon stumm oder wieder aktiv.</small></p>' +
       '<small id="stt-note"></small>'
     root.querySelector('[data-stt=enabled]').onchange = (e) => setEnabled(e.target.checked)
     root.querySelector('[data-stt=commands]').onchange = (e) => setCommands(e.target.checked)
+    root.querySelector('[data-stt=threshold]').oninput = (e) => setThreshold(e.target.value)
     setStatus(statusText)
     syncUi()
   }
 
   return {
-    supported,
-    singleShot,
+    get supported() {
+      return available()
+    },
     get enabled() {
       return options.enabled
     },
     get commands() {
       return options.commands
     },
+    get threshold() {
+      return options.threshold
+    },
+    connect,
+    receive,
     setEnabled,
     setCommands,
+    setThreshold,
     setEchoBlock,
     setPlaying,
     bindButton,
     controls,
+    // Exposed for deterministic unit testing of the VAD state machine
+    _onAudioFrame: onAudioFrame,
   }
 }

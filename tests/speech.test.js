@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { narrator, panelSpeech } from '../client/speech.js'
 import { matchVoiceCommand } from '../client/voiceCommands.js'
-import { speechInput } from '../client/stt.js'
+import { speechInput, downsampleTo16k, rmsLevel, pcmToBase64 } from '../client/stt.js'
+import { createSTT } from '../server/stt.js'
 import { chapters, court, endings, palace } from '../client/crown.js'
 import { chroniclePanel, crownLink } from '../client/chronicle.js'
 import { residents, patrons } from '../client/quests.js'
@@ -313,52 +314,88 @@ test('Voice command matcher recognizes spells, active skills, maneuvers and acti
   assert.equal(matchVoiceCommand('Eine gute Erheilung wünsche ich dir'), null)
 })
 
-test('Optional STT starts disabled, toggles cleanly, respects echo blocking and deduplicates early command commits', async () => {
-  let instance
-  class FakeRecognition {
-    constructor() {
-      instance = this
-    }
-    start() {
-      this.started = true
-      this.onstart?.()
-    }
-    abort() {
-      this.aborted = true
-    }
-  }
+test('Hands-free VAD STT detects speech above threshold, downsamples to 16kHz PCM, respects echo block and server limits', async () => {
   const store = new Map()
   const events = []
-  const stt = speechInput(
-    {
-      SpeechRecognition: FakeRecognition,
-      localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  const sent = []
+  const tracks = [{ stopped: false, stop() { this.stopped = true } }]
+  class FakeAudioCtx {
+    sampleRate = 48000
+    state = 'running'
+    destination = {}
+    createMediaStreamSource() { return { connect() {}, disconnect() {} } }
+    createScriptProcessor() { return { connect() {}, disconnect() {} } }
+    createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} } }
+    close() { this.closed = true }
+  }
+  const host = {
+    AudioContext: FakeAudioCtx,
+    navigator: {
+      mediaDevices: {
+        getUserMedia: async () => ({ getTracks: () => tracks }),
+      },
     },
-    { onTranscript: (e) => events.push(e), getWeapon: () => 'magic' },
-  )
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+  }
+  const stt = speechInput(host, { onTranscript: (e) => events.push(e), getWeapon: () => 'magic' })
+  assert.equal(stt.supported, false)
+  stt.connect((m) => sent.push(m))
   assert.equal(stt.supported, true)
   assert.equal(stt.enabled, false)
   stt.setPlaying(true)
-  assert.equal(instance, undefined)
+  stt.setThreshold(20)
+  assert.equal(stt.threshold, 20)
   stt.setEnabled(true)
+  await new Promise((r) => setTimeout(r, 10))
   assert.equal(stt.enabled, true)
-  assert.ok(instance?.started)
-  // Interim exact command triggers early commit, and subsequent isFinal is deduplicated.
-  instance.onresult({
-    resultIndex: 0,
-    results: [{ isFinal: false, 0: { transcript: 'Feuerkugel' } }],
-  })
-  await new Promise((r) => setTimeout(r, 380))
+
+  // Quiet noise below threshold triggers no packet
+  const quiet = new Float32Array(2048).fill(0.001)
+  assert.ok(rmsLevel(quiet) < 20)
+  stt._onAudioFrame(quiet, 48000)
+  assert.equal(sent.length, 0)
+
+  // Loud speech above threshold followed by >450ms silence sends a downsampled 16kHz PCM clip
+  const loud = new Float32Array(2048).map((_, i) => Math.sin(i * 0.2) * 0.35)
+  assert.ok(rmsLevel(loud) >= 20)
+  stt._onAudioFrame(loud, 48000)
+  await new Promise((r) => setTimeout(r, 240))
+  stt._onAudioFrame(loud, 48000)
+  await new Promise((r) => setTimeout(r, 480))
+  stt._onAudioFrame(quiet, 48000)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].op, 'stt')
+  assert.ok(sent[0].pcm.length > 100)
+
+  // Server STT validates PCM and returns transcript, which client turns into command + text
+  const replies = []
+  const srv = createSTT({ transcribe: async () => 'Feuerkugel' })
+  const handle = srv({ id: 'p1', death: null, jail: null }, (m) => replies.push(m))
+  handle.hear(sent[0])
+  await new Promise((r) => setTimeout(r, 15))
+  assert.equal(replies.length, 1)
+  assert.equal(replies[0].sttResult.text, 'Feuerkugel')
+  stt.receive(replies[0].sttResult)
   assert.equal(events.length, 1)
+  assert.equal(events[0].text, 'Feuerkugel')
   assert.equal(events[0].command?.spell, 'fire')
-  instance.onresult({
-    resultIndex: 0,
-    results: [{ isFinal: true, 0: { transcript: 'Feuerkugel' } }],
-  })
-  assert.equal(events.length, 1)
-  // Echo block during TTS playback prevents feedback loop.
+
+  // Echo block suppresses audio frames while TTS plays
   stt.setEchoBlock(true)
-  assert.ok(instance.aborted)
+  stt._onAudioFrame(loud, 48000)
+  await new Promise((r) => setTimeout(r, 240))
+  stt._onAudioFrame(loud, 48000)
+  await new Promise((r) => setTimeout(r, 480))
+  stt._onAudioFrame(quiet, 48000)
+  assert.equal(sent.length, 1)
+
+  // Muting releases microphone tracks immediately
   stt.setEnabled(false)
   assert.equal(stt.enabled, false)
+  assert.equal(tracks[0].stopped, true)
+
+  // Verify resampler ratio (48kHz -> 16kHz = 1/3 length) & base64 roundtrip
+  const down = downsampleTo16k([new Float32Array(4800).fill(0.5)], 48000)
+  assert.equal(down.length, 1600)
+  assert.equal(Buffer.from(pcmToBase64(down), 'base64').length, 3200)
 })

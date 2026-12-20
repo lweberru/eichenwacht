@@ -80,6 +80,7 @@ function leave() {
   ui.open('')
   ui.resetGuildChat()
   speech.connect()
+  stt.connect()
   stt.setPlaying(false)
   group.clear()
   jail()
@@ -321,6 +322,8 @@ function connect() {
     const m = JSON.parse(e.data)
     if (m.narration) return speech.connect(transmit, audio.playSpeech)
     if (m.clip !== undefined) return speech.receive(m)
+    if (m.dictation) return stt.connect(transmit)
+    if (m.sttResult) return stt.receive(m.sttResult)
     if (lobby.handle(m)) {
       if (m.roster) gm.role(m.admin)
       if (Object.hasOwn(m, 'role')) gm.role(m.role)
@@ -334,6 +337,7 @@ function connect() {
     if (m.state) {
       if (!ready) {
         speech.identify(m.me.id)
+        stt.setPlaying(true)
         gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
         if (!m.me.crown?.stage)

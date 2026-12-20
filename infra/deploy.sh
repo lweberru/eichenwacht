@@ -32,10 +32,13 @@ git -C .. ls-files -z -- client server package.json |
   "${remote[@]}" "sudo -n mkdir -p $target && sudo -n tar -xzf - --no-same-owner -C $target && sudo -n chmod -R a+rX $target"
 voice=$("${remote[@]}" "sudo -n bash $target/server/voice/install.sh")
 [[ $voice =~ ^/opt/eichenwacht/voice-[a-f0-9]{16}$ ]]
+stt=$("${remote[@]}" "sudo -n bash $target/server/stt/install.sh")
+[[ $stt =~ ^/opt/eichenwacht/stt-[a-f0-9]{16}$ ]]
 "${remote[@]}" sudo -n bash -s -- "$WORLD_DISK" <world-disk.sh
 "${remote[@]}" 'sudo -n install -m 644 /dev/stdin /etc/systemd/system/eichenwacht.service' <game.service
 {
   printf 'TTS_HOME=%s\n' "$voice"
+  printf 'STT_HOME=%s\n' "$stt"
   printf 'OPENAI_API_KEY=%s\nOPENAI_MODEL=%s\n' "$OPENAI_API_KEY" "$OPENAI_MODEL"
   echo 'OPENAI_BASE_URL=https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1'
 } | "${remote[@]}" 'sudo -n install -m 600 /dev/stdin /etc/eichenwacht/game.env.new && sudo -n mv /etc/eichenwacht/game.env.new /etc/eichenwacht/game.env'

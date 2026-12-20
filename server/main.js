@@ -4,6 +4,7 @@ import { commandModel } from './assaults.js'
 import { conversationModel } from './dialogue.js'
 import { storyteller } from './story.js'
 import { createVoices } from './voices.js'
+import { createSTT } from './stt.js'
 import { releaseInfo, transfers } from './updates.js'
 import { accounts } from './accounts.js'
 import https from 'node:https'
@@ -98,11 +99,12 @@ app.on('request', (req, res) => {
 const voices =
   process.env.TTS_HOME &&
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
-const attach = accounts({ file, game, save, voices, release, handoff, author: biographer(process.env) })
+const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
+const attach = accounts({ file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
-  maxPayload: 8192,
+  maxPayload: 524288,
   verifyClient: ({ origin, req }) => {
     if (!origin) return true
     try {
@@ -137,6 +139,7 @@ ws.on('connection', (sock, req) => {
     } catch {
       return sock.close(1007)
     }
+    if (data.length > 8192 && m?.op !== 'stt') return sock.close(1009)
     if (m?.token && !m.op) return sock.close(4002, 'update')
     handle(m)
   })

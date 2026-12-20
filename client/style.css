@@ -768,15 +768,45 @@ kbd,
   min-width: 34px;
   padding: 0 7px;
   font-size: 15px;
+  opacity: 0.72;
 }
 #mic.on {
-  border-color: #e6b85a;
-  color: #ffe39a;
+  opacity: 1;
+  border-color: #6ce8b2;
+  color: #baffdf;
+  background: #14362c;
 }
 #mic.listening {
   background: #78221c;
   border-color: #ff7e66;
-  box-shadow: 0 0 8px #ff5a4588;
+  color: #fff2cc;
+  box-shadow: 0 0 10px #ff5a45aa;
+}
+.stt-meter {
+  position: relative;
+  height: 10px;
+  margin: 6px 0 8px;
+  border-radius: 5px;
+  background: #111824;
+  border: 1px solid #6c5b43;
+  overflow: hidden;
+}
+#stt-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4b8f7a, #72e6b0);
+  transition: width 60ms linear;
+}
+#stt-meter-fill.hot {
+  background: linear-gradient(90deg, #e0a63b, #ff6c4c);
+}
+#stt-meter-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #ffe999;
+  box-shadow: 0 0 4px #000;
 }
 .tag.foe {
   color: #ffb39e;
