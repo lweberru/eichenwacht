@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.43.1 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.43.2 vom 20. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -284,6 +284,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.43.2** hat 460 automatisierte Tests bestanden (inkl. Handbuchprüfung). Ersetzt das Startseiten-Video durch einen bildgenau in **exakt 1,00× Echtzeit bei 24 FPS** aufgenommenen Action-Trailer (`client/art/vorschau.webm` 3,1 MB VP9 & `client/art/vorschau.mp4` 3,6 MB H.264, 960×540, 15 s, stumm) mit vier nahtlosen Spielszenen (Schwertkampf & Wirbel im Orklager Dornenwacht, Glutdrache & Eiswyvern im Elementarmagie-Feuerwerk mit Feuerwand/Eissturm/Windwirbel/Sternenfall, Galopp im Sattel durch Lichtfurt am Mondbrunnen vorbei sowie Dungeon-Kampf in der Smaragdkaverne mit Eisfläche & Feuerring) und ergänzt auf der Homepage eine prominente Highlight-Sektion **„Sprich mit der Welt – Stimme & KI in beide Richtungen“** aus Spielersicht (Zauber auf Zuruf, freie Gespräche mit allen 19 Bewohnern und eigenständige KI-Abenteurer mit eigener Geschichte und Stimme).
 
 - **0.43.1** hat 460 automatisierte Tests bestanden (inkl. Handbuchprüfung). Ersetzt das Startseiten-Vorschauvideo durch einen neu aufgenommenen, flüssigen 18-FPS-Action-Trailer (`client/art/vorschau.webm` 2,2 MB & `client/art/vorschau.mp4` 3,3 MB, stumm) mit vier geschnittenen Spielszenen (Schwertkampf gegen Orks in Dornenwacht, Drachenkampf gegen Glutdrache & Eiswyvern im Bernsteinhain, Lichtfurt sowie Dungeon-Kampf gegen Eisengolem & Skelette in der Smaragdkaverne) und bereinigt den öffentlichen Impressums-Fallback in `server/pages.js` (ohne technische Konfigurationshinweise).
 
