@@ -11,6 +11,7 @@ resource "stackit_objectstorage_credentials_group" "backups" {
   project_id = var.project_id
   name       = "eichenwacht-backup-writer"
   region     = "eu01"
+  depends_on = [stackit_objectstorage_bucket.backups]
 }
 
 resource "stackit_objectstorage_credential" "backups" {
