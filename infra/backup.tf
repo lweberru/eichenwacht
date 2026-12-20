@@ -16,7 +16,6 @@ resource "stackit_objectstorage_credentials_group" "backups" {
 resource "stackit_objectstorage_credential" "backups" {
   project_id           = var.project_id
   credentials_group_id = stackit_objectstorage_credentials_group.backups.credentials_group_id
-  name                 = "eichenwacht-backup-key"
   region               = "eu01"
 }
 
