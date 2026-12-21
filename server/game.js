@@ -46,6 +46,7 @@ import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
 import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
+import { ENCHANT_SKILL, runes, runeFits, activeEnchants } from '../client/enchanting.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
@@ -571,18 +572,21 @@ export class Game {
   damage(p, d, magic = false, pierce = 0) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
     const kit = armament(p, this.now)
-    d = Math.ceil(d * protection)
+    const ench = activeEnchants(p)
+    d = Math.ceil(d * protection * (1 - ench.mitigation))
     return Math.max(
       1,
       Math.ceil(d * pierce),
-      d - kit.guard - (p.ward > this.now ? 8 : 0) - (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
+      d - kit.guard - ench.armorBonus - (p.ward > this.now ? 8 : 0) - (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
     )
   }
   duelDamage(p, damage, magic) {
     const kit = armament(p, this.now)
-    const guard = kit.guard + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
+    const ench = activeEnchants(p)
+    const guard =
+      kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
-    return Math.max(1, Math.round((damage * protection * 42) / (42 + guard)))
+    return Math.max(1, Math.round((damage * protection * (1 - ench.mitigation) * 42) / (42 + guard)))
   }
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
@@ -1071,11 +1075,34 @@ export class Game {
       if (!pay(p, r.cost)) return err('Dafür fehlen Materialien.')
       const qty = craftingQuantity(p, r)
       add(p, k, qty)
+      let masterwork = false
+      if (gear[k] && rank(p, r.skill) >= 25) {
+        p.makers ??= {}
+        p.makers[k] = p.name
+        masterwork = true
+      }
       if (['flute', 'lute'].includes(k)) p.instrument = k
       this.quests.collect(p, k, qty)
       train(p, r.skill)
-      this.note(p, qty + ' × ' + names[k] + ' hergestellt.')
+      this.note(p, qty + ' × ' + names[k] + (masterwork ? ' (Meisterstück signiert)' : '') + ' hergestellt.')
       this.event(p, 'craft', p, undefined, { activity: r.skill })
+      return
+    }
+    if (m.op === 'enchant') {
+      const item = m.item
+      const runeId = m.rune
+      const rune = runes[runeId]
+      if (!item || !rune || !(p.bag[item] > 0)) return err('Wähle einen vorhandenen Ausrüstungsgegenstand und eine Rune.')
+      if (!runeFits(item, runeId)) return err(rune.name + ' passt nicht auf ' + (names[item] || item) + '.')
+      if (rank(p, 'inscription') < ENCHANT_SKILL && rank(p, 'alchemy') < ENCHANT_SKILL)
+        return err('Inschriftenkunde ' + ENCHANT_SKILL + ' oder Alchemie ' + ENCHANT_SKILL + ' benötigt.')
+      if (!pay(p, rune.cost)) return err('Für die ' + rune.name + ' fehlen Zutaten.')
+      p.enchants ??= {}
+      p.enchants[item] = runeId
+      train(p, 'inscription')
+      train(p, 'alchemy')
+      this.note(p, rune.name + ' in ' + (names[item] || item) + ' graviert.', 'gold')
+      this.event(p, 'craft', p, undefined, { activity: 'inscription' })
       return
     }
     if (m.op === 'eat') {
@@ -1564,10 +1591,12 @@ export class Game {
       if (key === 'ward' && patient.ward > now)
         return err(patient === p ? 'Der Schild ist bereits aktiv.' : 'Auf dieser Figur wirkt bereits Mondschutz.')
     }
-    if (p.mp < spell.mana) return err('Zu wenig Mana.')
+    const ench = activeEnchants(p)
+    const manaCost = Math.max(1, spell.mana - ench.manaSave)
+    if (p.mp < manaCost) return err('Zu wenig Mana.')
     if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     if (spell.power || lasting) delete p.invisibleUntil
-    p.mp -= spell.mana
+    p.mp -= manaCost
     this.completeOnboarding(p, 'magic')
     const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
     recharge(p, key, now, duelHeal ? duelHealSeconds : recoverySeconds[key])
@@ -1584,7 +1613,7 @@ export class Game {
     if (foe) {
       if (!lands(this, p, foe, key, 'magic')) return
       const tier = armament(p, now).weapon?.tier || 0
-      const raw = spellDamage(p, spell, now, tier)
+      const raw = Math.round(spellDamage(p, spell, now, tier) * ench.spellMult)
       const damage = foe.name
         ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
         : raw
@@ -1979,6 +2008,7 @@ export class Game {
             attackAt: 0,
             attacks: 0,
             techAt: 0,
+            phase: 1,
           })
         continue
       }

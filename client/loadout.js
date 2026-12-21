@@ -14,6 +14,7 @@ import {
   qualities,
 } from './equipment.js'
 import { costText, wears, thresholdWear, weaponKey } from './combat.js'
+import { runes, runeFits, ENCHANT_SKILL } from './enchanting.js'
 import { weapons, decimal, skillValue } from './progression.js'
 import { names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
@@ -92,11 +93,47 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
 function description(p, now, k, { button, tags }) {
   if (!k) return '<div class="pack-empty">Andere Kategorie wählen oder Suche löschen.</div>'
   const v = gear[k]
+  const maker = v && p.makers?.[k] ? ' · Meisterstück von ' + p.makers[k] : ''
+  const activeRune = v && p.enchants?.[k] && runes[p.enchants[k]]
+  const runeTag = activeRune ? ' · ✦ ' + activeRune.name : ''
+  const fittingRunes = v ? Object.values(runes).filter((r) => runeFits(k, r.id)) : []
+  const enchantBox =
+    v && fittingRunes.length
+      ? '<details class="enchant-box"><summary>Rune gravieren' +
+        (activeRune ? ' (' + activeRune.name + ')' : '') +
+        '</summary>' +
+        fittingRunes
+          .map(
+            (r) =>
+              '<div class="row"><div><strong>' +
+              r.name +
+              '</strong><small>' +
+              r.desc +
+              ' · ' +
+              Object.entries(r.cost)
+                .map(([ik, n]) => n + ' × ' + (names[ik] || ik))
+                .join(', ') +
+              '</small></div><button data-op="enchant" data-item="' +
+              k +
+              '" data-rune="' +
+              r.id +
+              '">Gravieren</button></div>',
+          )
+          .join('') +
+        '<small>Benötigt Inschriftenkunde ' +
+        ENCHANT_SKILL +
+        ' oder Alchemie ' +
+        ENCHANT_SKILL +
+        '.</small></details>'
+      : ''
   const detail = v
     ? properties(v) +
       (v.damage && wears(v.slot)
         ? ' · Schärfe ' + (thresholdWear - (p.wear?.[k] || 0)) + '/' + thresholdWear
-        : '')
+        : '') +
+      runeTag +
+      maker +
+      enchantBox
     : k === 'torch'
       ? (burning(p, now) ? 'Brennt' : p.torchLeft ? 'Restzeit' : '6 Minuten je Fackel') +
         ' <span id="fuel">' +

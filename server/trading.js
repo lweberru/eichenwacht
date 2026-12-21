@@ -253,6 +253,14 @@ export class Trading {
         from.bag[k] -= n
         if (from.bag[k] <= 0) delete from.bag[k]
         to.bag[k] = (to.bag[k] || 0) + n
+        if (from.makers?.[k] && !to.makers?.[k]) {
+          to.makers ??= {}
+          to.makers[k] = from.makers[k]
+        }
+        if (from.enchants?.[k] && !to.enchants?.[k]) {
+          to.enchants ??= {}
+          to.enchants[k] = from.enchants[k]
+        }
       }
     }
     move(pa, pb, trade.a)

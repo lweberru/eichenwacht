@@ -97,14 +97,21 @@ export function pursue(g, m, dest, q, step, retreat = false) {
   // Roads stay quiet for passers-by. A creature may answer a shot from the road
   // and must also be able to leave the road again after the chase.
   const avoidRoad = (m.rangeId || m.elite) && species[m.type].dmg && !answering && road(m.x, m.z) >= 1.4
-  // Let the front rank fight. Arriving raiders fan out around a defender.
-  const pack =
-    m.eventId && q
-      ? g.events.data.active.members.filter((a) => a !== m && a.hp > 0 && dist(m, a) < 1.5)
-      : []
+  // Let the front rank fight. Both raiders and regular melee packs fan out around a target
+  // instead of stacking directly behind each other.
+  const pack = q
+    ? (m.eventId ? g.events.data.active?.members || [] : g.mobs).filter(
+        (a) => a !== m && a.hp > 0 && dist(m, a) < 1.35,
+      )
+    : []
   const kind = species[m.type]
   const mode = kind?.aquatic ? 'water' : kind?.amphibious ? true : false
-  for (const offset of [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.63, -1.63]) {
+  // When navigating around a corner or pillar, keep trying wider arcs on the chosen side before flipping.
+  const angles =
+    m.detourUntil > g.now
+      ? [0, 0.45, 0.9, 1.35, 1.75, 2.15, -0.45, -0.9, -1.35, -1.75]
+      : [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.75, -1.75, 2.15, -2.15]
+  for (const offset of angles) {
     const angle = (detour ?? base + bias) + offset * side
     const next = { x: m.x + Math.sin(angle) * step, z: m.z + Math.cos(angle) * step }
     if (
@@ -117,12 +124,19 @@ export function pursue(g, m, dest, q, step, retreat = false) {
       continue
     if (pack.some((a) => dist(a, next) < Math.min(0.95, dist(a, m)))) continue
     if (m.eventId) m.track.push({ x: m.x, z: m.z })
-    m.detour = offset ? Math.sign(offset) * side : 0
+    if (offset) {
+      m.detour = Math.sign(offset) * side
+      m.detourUntil = g.now + 1200
+    } else if (!(m.detourUntil > g.now)) {
+      m.detour = 0
+    }
     const turning = answering && m.retaliation.until - g.now > focusTime - 400
     m.a = retreat ? base - Math.PI : turning ? base : angle
     m.x = next.x
     m.z = next.z
     return
   }
+  m.detour = -(m.detour || 1)
+  m.detourUntil = g.now + 900
   m.roamUntil = 0
 }

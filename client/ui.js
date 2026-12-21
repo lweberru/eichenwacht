@@ -800,6 +800,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return send(guildRequest(b, main, guildBook, state.me))
     }
     if (!op) return
+    if (op === 'enchant') return send({ op: 'enchant', item: b.dataset.item, rune: b.dataset.rune })
     if (op === 'resetWindows') return windows.reset()
     if (op === 'layoutKeys') {
       useClassic(!classic)

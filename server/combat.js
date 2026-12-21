@@ -20,6 +20,7 @@ import { allied, friends } from './teams.js'
 import { freeCombat } from './testProfile.js'
 import { healingPower } from '../client/vitals.js'
 import { samePlane } from './instances.js'
+import { activeEnchants } from '../client/enchanting.js'
 
 export function recharge(p, key, now, seconds) {
   if (key === 'heal') p.healDelay = seconds
@@ -182,11 +183,13 @@ export function weaponAttack(g, s, msg, pay) {
     return
   const kind = t?.effect
   if (kind === 'riposte') p.sp += 9
+  const ench = activeEnchants(p)
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
-    const factor = (t?.factor || 1) * (crit ? 1.5 : 1)
+    const factor = (t?.factor || 1) * (crit ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
-      const first = Math.round(damage * factor)
+      const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
+      const first = Math.round(damage * factor) + burn
       return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first }
     }
     const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
@@ -212,6 +215,7 @@ export function weaponAttack(g, s, msg, pay) {
         m.slow || 0,
         g.now + (m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000),
       )
+    if (!m.name && !magic && ench.slowMs > 0) m.slow = Math.max(m.slow || 0, g.now + ench.slowMs)
     g.hit(p, m, d, magic)
     if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
       m.weak = Math.max(m.weak || 0, g.now + 6000)
