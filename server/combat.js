@@ -65,8 +65,7 @@ export function freePoint(p, heading, range) {
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
-  const darkPenalty =
-    !g.arena && !target.name && !safe(p) ? darknessCombat(p, g.now, g.activeFires?.() || []).accuracyPenalty : 0
+  const darkPenalty = !target.name ? (g.darkState ? g.darkState(p).accuracyPenalty : 0) : 0
   if (
     g.attackRoll() * 100 <
     Math.min(98, Math.max(15, accuracy(p, school) + bonus + windedBonus + darkPenalty + highGround(p, target)))
@@ -217,7 +216,7 @@ export function weaponAttack(g, s, msg, pay) {
   const ench = activeEnchants(p)
   const weaponRune = p.enchants?.[p.equipment?.[mode]]
   const elem = weaponAttackElement(mode, kind, weaponRune)
-  const darkAtk = !g.arena && !safe(p) ? darknessCombat(p, g.now, g.activeFires?.() || []).attackMult : 1
+  const darkAtk = g.darkState ? g.darkState(p).attackMult : 1
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
     const factor = (t?.factor || 1) * (crit ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)

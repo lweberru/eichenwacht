@@ -275,6 +275,10 @@ const stt = speechInput(window, {
           notice('Entzünde zuerst ein Lagerfeuer (sag „Lagerfeuer“) und bleibe innerhalb von 3 m.', 'bad')
         else transmit({ op: 'sleep' })
       }
+    } else if (command.type === 'weapon') {
+      transmit({ op: 'weapon', item: command.weapon, group: command.weapon })
+    } else if (command.type === 'panel') {
+      ui.open(command.page)
     } else if (command.type === 'op') {
       transmit({ op: command.op, item: command.item })
     }

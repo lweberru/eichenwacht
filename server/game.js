@@ -221,6 +221,7 @@ export class Game {
     this.spent = this.db.spent ??= {}
     this.timber = this.db.timber ??= {}
     this.now = Date.now()
+    this.createdAt = this.now
     this.teams.resume()
     this.housing = new Housing(this)
     this.tickCount = 0
@@ -577,10 +578,16 @@ export class Game {
     }
     return out
   }
+  darkState(p, now = this.now) {
+    if (this.arena || safe(p)) return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
+    if (!depthAt(p) && now === this.createdAt)
+      return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
+    return darknessCombat(p, now, this.activeFires())
+  }
   damage(p, d, magic = false, pierce = 0, ranged = false) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.85 : 1
-    const darkDef = !this.arena && !safe(p) ? darknessCombat(p, this.now, this.activeFires()).defenseMult : 1
+    const darkDef = this.darkState(p).defenseMult
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
     d = Math.ceil(d * protection * shieldRanged * darkDef * (1 - ench.mitigation))
@@ -1633,8 +1640,7 @@ export class Game {
       const exposed = !foe.name && foe.exposedUntil > now ? 1.35 : 1
       const elem = spellElement[key] || null
       const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
-      const darkAtk =
-        !this.arena && !foe.name && !safe(p) ? darknessCombat(p, now, this.activeFires()).attackMult : 1
+      const darkAtk = !foe.name ? this.darkState(p, now).attackMult : 1
       const raw = Math.max(
         1,
         Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk),

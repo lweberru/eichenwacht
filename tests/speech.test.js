@@ -526,3 +526,43 @@ test('Unmuting switches WebKit audioSession to play-and-record and falls back to
   stt.setEnabled(false)
   assert.equal(audioSession.type, 'playback')
 })
+
+test('Voice commands support all crafting recipes, skills, gathering, weapons, panels and Whisper split errors like "Heil trankbrauen"', () => {
+  // Whisper compound-word split error "Heil trankbrauen" must match crafting potion, NOT drinking it!
+  const splitBrew = matchVoiceCommand('Heil trankbrauen')
+  assert.equal(splitBrew?.op, 'craft')
+  assert.equal(splitBrew?.item, 'potion')
+
+  assert.equal(matchVoiceCommand('Heiltrank brauen')?.op, 'craft')
+  assert.equal(matchVoiceCommand('Heiltrank brauen')?.item, 'potion')
+  assert.equal(matchVoiceCommand('Heiltrank trinken')?.type, 'act')
+  assert.equal(matchVoiceCommand('Heiltrank')?.type, 'act')
+
+  assert.equal(matchVoiceCommand('Brot herstellen')?.item, 'bread')
+  assert.equal(matchVoiceCommand('Brot backen')?.item, 'bread')
+  assert.equal(matchVoiceCommand('Landbrot backen')?.item, 'loaf')
+  assert.equal(matchVoiceCommand('Braten kochen')?.item, 'roast')
+  assert.equal(matchVoiceCommand('Dietrich herstellen')?.item, 'lockpick')
+  assert.equal(matchVoiceCommand('Die trich herstellen')?.item, 'lockpick')
+  assert.equal(matchVoiceCommand('Bau satz herstellen')?.item, 'chest')
+  assert.equal(matchVoiceCommand('Pfeile schnitzen')?.item, 'arrow')
+  assert.equal(matchVoiceCommand('Stahlklinge schmieden')?.item, 'sword')
+
+  assert.equal(matchVoiceCommand('Mondtrank brauen')?.op, 'craft')
+  assert.equal(matchVoiceCommand('Mondtrank brauen')?.item, 'mana')
+  assert.equal(matchVoiceCommand('Mondtrank trinken')?.op, 'drink')
+  assert.equal(matchVoiceCommand('Mondtrank trinken')?.item, 'mana')
+  assert.equal(matchVoiceCommand('Bärenkraft')?.op, 'drink')
+  assert.equal(matchVoiceCommand('Bärenkraft')?.item, 'might')
+
+  assert.equal(matchVoiceCommand('Holz fällen')?.key, 0)
+  assert.equal(matchVoiceCommand('Erz abbauen')?.key, 0)
+  assert.equal(matchVoiceCommand('Kräuter pflücken')?.key, 0)
+  assert.equal(matchVoiceCommand('Angeln')?.key, 6)
+  assert.equal(matchVoiceCommand('Zähmen')?.key, 7)
+
+  assert.equal(matchVoiceCommand('Schwert ziehen')?.weapon, 'blade')
+  assert.equal(matchVoiceCommand('Bogen anlegen')?.weapon, 'archery')
+  assert.equal(matchVoiceCommand('Handwerk öffnen')?.page, 'craft')
+  assert.equal(matchVoiceCommand('Rucksack öffnen')?.page, 'bag')
+})

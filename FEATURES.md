@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.55.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.56.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -308,6 +308,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.56.0** hat 493 automatisierte Tests bestanden (inkl. erweitertem Sprachsteuerungs-Test in `tests/speech.test.js` für alle 85 Handwerks-/Brau-/Koch-/Schmiede-Rezepte, Elixiere, Sammel-/Angel-/Zähm-Fertigkeiten, Waffenwechsel, Menüs, erweitertes Whisper-Vokabular in `server/stt/worker.py` und Worttrennungs-Toleranz wie *„Heil trankbrauen“*).
 - **0.55.0** hat 492 automatisierte Tests bestanden (inkl. Ökologie-Test in `tests/landscape.test.js`, Dunkelheits-Kampftest in `tests/tactical_combat.test.js`, Minimap-Himmelsrichtungen N/O/S/W sowie Fix für das `#quest-done[hidden]`-Banner nach Auftragsabgabe).
 - **0.54.0** hat 490 automatisierte Tests bestanden (inkl. zweier neuer Tests in `tests/quest_tracker.test.js` für 8-Wege-Kompasspfeil, Auftrags-Sortierung mit Vorrang für erfüllte Aufträge, Anzeigelimit mit Überlaufhinweis sowie einklappbarem HUD-Markup).
 - **0.53.0** vereinheitlicht Domain, GitHub-Repository und Web-App-Icons auf **Eichenwacht** (`https://eichenwacht.klue.de/` mit dauerhafter `301`-Weiterleitung von `https://eisenwacht.klue.de/`, `github.com/lweberru/eichenwacht`, `client/art/eichenwacht-*.png`, OpenTofu-Variable `redirect_domain` + Multi-Domain-Let's-Encrypt-Zertifikat) – alle 488 automatisierten Tests bestanden.

@@ -30,15 +30,15 @@ FP_FRAMES = 28
 
 PROMPT = (
     "Eichenwacht, Lichtfurt, Frostwacht, Dornhafen, Goldhain, Falkenfels. "
-    "Bewohner: Mira, Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, "
-    "Hanne, Oda, Tamo, Pera, Vale, König Aldren, Siva, Hauptmann Ruen. "
-    "Zauber: Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr, "
-    "Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall, Lebensstrom, Chor des Lebens, "
-    "Sternenwall, Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen, Sprengfalle, "
-    "Unsichtbarkeit, Verkleidung, Laternenlicht, Teamportal. "
-    "Aktionen: Aufsteigen, Absteigen, Sprung, Fackel, Stopp, Meditation, Spurensuche, "
-    "Verbergen, Musizieren, Lagerfeuer, Schlafen, Rasten, Ausloggen, Abmelden, "
-    "Hallo, Tschüss, Auf Wiedersehen, übernehm ich, mach ich."
+    "Bewohner: Mira, Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, Hanne, Oda, Tamo, Pera, Vale, Aldren, Siva, Ruen. "
+    "Zauber: Feuerkugel, Heilung, Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr, Feuerring, Blutpakt, Kettenblitz, "
+    "Eissturm, Sternenfall, Lebensstrom, Chor des Lebens, Sternenwall, Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, "
+    "Eisregen, Sprengfalle, Unsichtbarkeit, Verkleidung, Laternenlicht, Teamportal. "
+    "Handwerk & Tränke: Heiltrank brauen, Mondtrank, Ausdauertrank, Windtrank, Steinhaut, Bärenkraft, Lebensquell, Sternenelixier, "
+    "Brot backen, Landbrot, Braten kochen, Dietrich herstellen, Bausatz, Fackel, Verband, Pfeile schnitzen, Stahlklinge schmieden, "
+    "Reiserune, Hirtenflöte, Reiselaute. "
+    "Fertigkeiten: Holz fällen, Erz abbauen, Kräuter sammeln, Angeln, Zähmen, Meditation, Spurensuche, Verbergen, Vermessen, "
+    "Musizieren, Lagerfeuer, Aufsteigen, Absteigen, Schlafen, Rasten, Abmelden, Stopp, Hallo, Tschüss."
 )
 
 HALLUCINATIONS = re.compile(

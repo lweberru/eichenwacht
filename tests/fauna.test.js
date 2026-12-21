@@ -47,6 +47,7 @@ test('All new models animate with finite coordinates, distinct call profiles and
 })
 test('New pets need their own food, defend their owner and persist, wild monsters fight and drop regional loot', () => {
   const g = new Game()
+  g.now = 12 * 60000
 
   const p = g.create('one', 'Marlis'),
     a = g.login('one', () => {})

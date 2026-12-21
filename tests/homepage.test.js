@@ -189,7 +189,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   let child
   t.after(() => {
     child?.kill('SIGTERM')
-    rmSync(dir, { recursive: true, force: true })
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 40 })
   })
 
   child = spawn(process.execPath, ['server/main.js'], {
