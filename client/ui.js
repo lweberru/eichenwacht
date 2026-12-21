@@ -31,7 +31,7 @@ import { paintHome, paintBoat } from './homePin.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
 import { saddleTime } from './mounts.js'
-import { recoverySeconds, repairCost, thresholdWear } from './combat.js'
+import { recoverySeconds, repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
@@ -1731,18 +1731,24 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             )
             .join('') +
           '<p>Kundschafter melden Orklager in den Obstwiesen, der nordöstlichen Steppe und im Nordwesten sowie drei feindliche Bastionen im tiefen Westen: Geisterschloss, Dunkelelfen-Dorf und Kultistenfeste.</p>' +
-          '<h3>Orte und Reiserunen</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune einsetzen. Vorrat · ' +
+          '<h3>Orte und Reiserunen</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune zu bereits entdeckten Städten einsetzen (25 Min. Pause). Vorrat · ' +
           (p.bag.rune || 0) +
+          (() => {
+            const left = remaining(p, 'travel', state.now)
+            return left > 0 ? ' · Bereit in ' + Math.max(1, Math.ceil(left / 60)) + ' Min.' : ''
+          })() +
           '</p><div class="modes">' +
           settlements
-            .map((t) =>
-              button(
-                t.name,
+            .map((t) => {
+              const visited = (p.visitedTowns || ['Lichtfurt']).includes(t.name)
+              const wait = remaining(p, 'travel', state.now) > 0
+              return button(
+                (visited ? '' : '🔒 ') + t.name,
                 'travel',
                 t.name,
-                !!p.trip || !town(p) || town(p)?.name === t.name || !p.bag.rune,
-              ),
-            )
+                !!p.trip || !town(p) || town(p)?.name === t.name || !p.bag.rune || !visited || wait,
+              )
+            })
             .join('') +
           '</div><p>Violett · Dungeon &nbsp; Gold · Stadt und Auftrag &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim und Erkundung</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
       html += '</div></div>'

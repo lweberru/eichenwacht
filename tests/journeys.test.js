@@ -161,6 +161,8 @@ test('Water remains off limits to buildings and land spawns. Shores, piers, map 
 function produce(f, item) {
   f.g.gatherRoll = () => 0
   if (recipes[item]) {
+    if (recipes[item].level)
+      f.p.skills[recipes[item].skill] = Math.max(f.p.skills[recipes[item].skill] || 0, recipes[item].level)
     for (const [k, n] of Object.entries(recipes[item].cost)) f.p.bag[k] = (f.p.bag[k] || 0) + n
     if (item === 'bread') f.p.fire = { x: f.p.x, z: f.p.z, until: f.g.now + 9000 }
     f.send({ op: 'craft', item })

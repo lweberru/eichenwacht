@@ -824,6 +824,7 @@ Object.assign(names, {
   shield: 'Rundschild',
   lockpick: 'Dietrich',
   bandage: 'Verband',
+  parchment: 'Pergament',
   rune: 'Reiserune',
 })
 Object.assign(price, {
@@ -838,7 +839,8 @@ Object.assign(price, {
   shield: 28,
   lockpick: 8,
   bandage: 8,
-  rune: 18,
+  parchment: 5,
+  rune: 45,
 })
 Object.assign(names, { flute: 'Hirtenflöte', lute: 'Reiselaute' })
 Object.assign(price, { flute: 15, lute: 36 })
@@ -858,7 +860,8 @@ Object.assign(recipes, {
   shield: { cost: { wood: 3, ore: 2 }, skill: 'smith' },
   lockpick: { cost: { ore: 1 }, skill: 'tinker', qty: 2 },
   bandage: { cost: { herb: 2 }, skill: 'tailoring', qty: 2 },
-  rune: { cost: { shard: 1, herb: 1 }, skill: 'inscription' },
+  parchment: { cost: { wood: 1, herb: 1 }, skill: 'inscription' },
+  rune: { single: true, level: 25, cost: { shard: 3, herb: 2, resin: 2 }, skill: 'inscription' },
 })
 addEquipment(names, recipes, price)
 registerMagic(spells, names, recipes)

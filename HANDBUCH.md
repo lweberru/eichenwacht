@@ -133,7 +133,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Magiekunde | Begleitend | Intelligenz | Angriffszauber wirken. +1 direkter Schaden je 10 Ränge. Verstärkt auch anhaltende Felder. | Begleitend |
 | Meditation | Aktiv | Intelligenz | Fehlendes Mana sammeln. +1 Mana je 3 Ränge und schnellere Regeneration. | Meditieren |
 | Geistkunde | Begleitend | Intelligenz | Mondschutz oder Quellsegen wirken. Längerer Schutz und stärkere Gruppenheilung. | Begleitend |
-| Inschriftenkunde | Aktiv | Intelligenz | Unter C aus 1 Mondsplitter und 1 Sternkraut Reiserunen schreiben. Zwischen Schutzzonen mit M reisen. Mehr Runen und stärkere Stäbe. Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
+| Inschriftenkunde | Aktiv | Intelligenz | Unter C ab Rang 0 Pergament (1 Holz, 1 Sternkraut) und Eschenstäbe fertigen. Ab Rang 25 Reiserunen (3 Mondsplitter, 2 Sternkraut, 2 Glutharz) für entdeckte Städte (25 Min. Pause). Bessere Stäbe ab 10, 30 und 60. | Rune schreiben |
 
 ## Wildnis & Tiere
 
@@ -559,7 +559,8 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Rundschild | Schmiedekunst | 0 | 3 × Holz, 2 × Eisenerz |
 | 2 | Dietrich | Feinmechanik | 0 | 1 × Eisenerz |
 | 2 | Verband | Schneiderei | 0 | 2 × Sternkraut |
-| 1 | Reiserune | Inschriftenkunde | 0 | 1 × Mondsplitter, 1 × Sternkraut |
+| 1 | Pergament | Inschriftenkunde | 0 | 1 × Holz, 1 × Sternkraut |
+| 1 | Reiserune | Inschriftenkunde | 25 | 3 × Mondsplitter, 2 × Sternkraut, 2 × Glutharz |
 | 1 | Bartaxt | Schmiedekunst | 10 | 6 × Eisenerz, 2 × Holz, 2 × Mondsplitter |
 | 1 | Spalter | Schmiedekunst | 30 | 8 × Eisenerz, 4 × Holz, 4 × Mondsplitter, 1 × Feuerherz |
 | 1 | Donnerbeil | Schmiedekunst | 60 | 10 × Eisenerz, 6 × Holz, 6 × Mondsplitter, 2 × Feuerherz, 2 × Wächterkern |

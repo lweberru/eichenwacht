@@ -182,13 +182,13 @@ test('Merchant margins give traders a real profit (25%-40% buyback) and prevent 
     assert.ok(high >= low && high < retail, `${k}: master sell ${high} must be < retail ${retail}`)
   }
 
-  // Reiserune example: buying shard (9) + herb (8) = 17 G, selling 1 rune yields 4 G (novice) / 7 G (master).
+  // Reiserune example: retail 45 G, selling 1 rune yields 11 G (novice) / 18 G (master), far below ingredients (59 G).
   assert.equal(price.shard, 9)
   assert.equal(price.herb, 8)
-  assert.equal(price.rune, 18)
-  assert.equal(sellPrice(novice, 'rune'), 4)
-  assert.equal(sellPrice(master, 'rune'), 7)
-  assert.ok(sellPrice(novice, 'rune') < price.shard + price.herb)
+  assert.equal(price.rune, 45)
+  assert.equal(sellPrice(novice, 'rune'), 11)
+  assert.equal(sellPrice(master, 'rune'), 17)
+  assert.ok(sellPrice(master, 'rune') < price.shard * 3 + price.herb * 2 + price.resin * 2)
 
   // Bow crafting produces 1 bow per craft like all other weapons.
   assert.equal(craftingQuantity({ skills: { fletcher: 100 } }, recipes.bow), 1)
@@ -243,4 +243,58 @@ test('Shops maintain real stock limits, restock over time, keep bakeries stocked
   // After 2 minutes, stock partially replenishes automatically.
   g.now += 120_000
   assert.ok(g.snapshot(s).shopStock.herb >= 6)
+})
+
+test('Travel runes require Inscription 25, only allow visited towns, enforce 25-minute cooldown, and parchment trains Inscription from rank 0', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('tok_rune', 'Schreiber')
+  const s = g.login('tok_rune', () => true)
+  p.x = 0
+  p.z = 0
+
+  // Rank 0 can craft Parchment to train Inscription, but CANNOT craft Travel Runes yet.
+  p.bag = { wood: 2, herb: 4, shard: 6, resin: 4, rune: 2 }
+  g.handle(s, { op: 'craft', item: 'parchment' })
+  assert.equal(p.bag.parchment, 1)
+  assert.ok((p.practice?.inscription || 0) >= 1)
+
+  g.now += 3000
+  g.handle(s, { op: 'craft', item: 'rune' })
+  assert.equal(p.bag.rune, 2) // blocked below rank 25
+
+  // At rank 25+, crafting rune always yields single=1 rune (even at rank 100!).
+  p.skills.inscription = 100
+  g.now += 3000
+  g.handle(s, { op: 'craft', item: 'rune' })
+  assert.equal(p.bag.rune, 3)
+
+  // Unvisited town Goldhain is blocked for travel rune!
+  g.now += 3000
+  g.handle(s, { op: 'travel', name: 'Goldhain' })
+  assert.equal(p.x, 0)
+  assert.equal(p.bag.rune, 3)
+
+  // Walking into Goldhain discovers it automatically.
+  p.x = -122
+  p.z = 212
+  g.tick(0.05, g.now + 500)
+  assert.ok(p.visitedTowns.includes('Goldhain'))
+
+  // Travel from Goldhain back to Lichtfurt succeeds and starts 25-minute cooldown.
+  g.now += 3000
+  g.handle(s, { op: 'travel', name: 'Lichtfurt' })
+  assert.equal(p.x, 0)
+  assert.equal(p.bag.rune, 2)
+
+  // Immediate second travel back to Goldhain is blocked by the 25-minute cooldown!
+  g.now += 60_000
+  g.handle(s, { op: 'travel', name: 'Goldhain' })
+  assert.equal(p.x, 0)
+  assert.equal(p.bag.rune, 2)
+
+  // After 25 minutes, travel works again.
+  g.now += 1_500_000
+  g.handle(s, { op: 'travel', name: 'Goldhain' })
+  assert.equal(p.x, -122)
+  assert.equal(p.bag.rune, 1)
 })

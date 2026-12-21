@@ -30,6 +30,7 @@ export const recoverySeconds = {
 }
 // Only self-casting the instant heal after a player hit extends its cooldown.
 export const duelHealSeconds = 9
+export const travelCooldownSeconds = 1500
 export function cooldownDial(button, p, key, now) {
   const left = remaining(p, key, now)
   const duration = (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10

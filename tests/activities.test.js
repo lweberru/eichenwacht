@@ -185,7 +185,7 @@ test('A companion gains bounded permanent damage, preserves its own progress and
 test('Only a nearby flame permits cooking. Writing and travelling consume the correct ingredients', () => {
   const { g, a, b, send } = world(),
     p = a.p
-  Object.assign(p.bag, { fish: 3, shard: 2, herb: 3, rune: 0 })
+  Object.assign(p.bag, { wood: 2, fish: 3, shard: 2, herb: 3, rune: 0 })
   const count = p.bag.bread
   send(a, 'craft', { item: 'bread' })
   assert.equal(p.bag.bread, count)
@@ -193,10 +193,15 @@ test('Only a nearby flame permits cooking. Writing and travelling consume the co
   assert.ok(opportunities(g.snapshot(a)).some((v) => v.item === 'bread'))
   send(a, 'craft', { item: 'bread' })
   assert.equal(p.bag.bread, count + 1)
+  send(a, 'craft', { item: 'parchment' })
+  assert.equal(p.bag.parchment, 1)
+  assert.equal(p.practice.inscription, 1)
+  p.skills.inscription = 25
+  Object.assign(p.bag, { shard: 4, herb: 3, resin: 3 })
   send(a, 'craft', { item: 'rune' })
   assert.equal(p.bag.rune, 1)
-  assert.equal(p.practice.inscription, 1)
   assert.equal(p.bag.shard, 1)
+  p.visitedTowns = ['Lichtfurt', 'Goldhain']
   Object.assign(p, { x: 0, z: 0 })
   send(a, 'travel', { name: 'Goldhain' })
   assert.ok(!p.bag.rune && Math.hypot(p.x, p.z) > 10)

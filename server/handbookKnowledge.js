@@ -218,7 +218,7 @@ const topics = [
   {
     id: 'boats',
     keys: ['boot', 'boote', 'schiff', 'segel', 'meer', 'fluss', 'schwimm', 'hafen', 'pier', 'steg', 'fahrplan', 'kutsche', 'reis'],
-    text: 'Boote & Reisen: Unter H → Private Boote kannst du bis zu zwei eigene Boote in drei Größen bauen (Segelkahn, Flussjacht, Hochseesegler), Segelfarbe & Muster wählen, Teammitglieder mitnehmen und mit Holz reparieren. Brennende Boote löscht man mit E oder Frostzauber. Auf Booten ist Nahkampf gesperrt; Schwimmer können nur heilen. Kutschen fahren ab Lichtfurt (−11 / −9) und zwischen Städten; Linienschiffe verkehren zwischen Nordlicht, Eisbucht, Dornhafen und Südkap.',
+    text: 'Boote & Reisen: Unter H → Private Boote kannst du bis zu zwei eigene Boote in drei Größen bauen (Segelkahn, Flussjacht, Hochseesegler), Segelfarbe & Muster wählen, Teammitglieder mitnehmen und mit Holz reparieren. Brennende Boote löscht man mit E oder Frostzauber. Auf Booten ist Nahkampf gesperrt; Schwimmer können nur heilen. Kutschen fahren ab Lichtfurt (−11 / −9) und zwischen Städten; Linienschiffe verkehren zwischen Nordlicht, Eisbucht, Dornhafen und Südkap. Reiserunen (ab Inschriftenkunde 25, teuer) erlauben alle 25 Minuten eine Schnellreise aus einer Schutzzone in eine bereits selbst entdeckte Stadt; zum Üben von Inschriftenkunde ab Rang 0 dient Pergament (1 Holz, 1 Sternkraut).',
   },
   {
     id: 'dungeons',

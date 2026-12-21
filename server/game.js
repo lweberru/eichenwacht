@@ -19,7 +19,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { recoverySeconds, duelHealSeconds, repairCost, longestShot } from '../client/combat.js'
+import { recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -68,7 +68,7 @@ import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
 import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
-import { burning, visibility, darkness, darknessCombat } from '../client/exploration.js'
+import { burning, visibility, darkness, darknessCombat, chartFor, indexAt, seen } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
@@ -206,6 +206,21 @@ export class Game {
       endTest(this, p)
       migrateVitals(p)
       migrateGear(p)
+      if (!Array.isArray(p.visitedTowns)) {
+        const found = new Set(['Lichtfurt'])
+        const here = town(p)
+        if (here) found.add(here.name)
+        const rawMask = this.db.atlases?.[p.id]?.['0']
+        if (typeof rawMask === 'string') {
+          const bits = Buffer.from(rawMask, 'base64')
+          const chart = chartFor({ x: 0, z: 0 })
+          for (const st of settlements) {
+            const idx = indexAt(chart, st.x, st.z)
+            if (idx >= 0 && seen(bits, idx)) found.add(st.name)
+          }
+        }
+        p.visitedTowns = [...found]
+      }
     }
     if (!this.db.housingVersion) {
       this.db.homes = []
@@ -397,6 +412,7 @@ export class Game {
       skills: {},
       pets: [],
       book: ['fire', 'heal'],
+      visitedTowns: ['Lichtfurt'],
       bounty: 0,
       karma: startingKarma,
     })
@@ -1076,7 +1092,16 @@ export class Game {
       const t = settlements.find((o) => o.name === m.name)
       if (!t || !town(p) || town(p)?.name === t.name)
         return err('Wähle in einer Schutzzone eine andere Stadt.')
+      p.visitedTowns ??= ['Lichtfurt']
+      if (!p.visitedTowns.includes(t.name))
+        return err('Entdecke ' + t.name + ' zuerst auf dem Land- oder Seeweg.')
+      const waitSec = remaining(p, 'travel', now)
+      if (waitSec > 0) {
+        const mins = Math.max(1, Math.ceil(waitSec / 60))
+        return err('Reiserune erst wieder in ' + mins + ' Min. bereit.')
+      }
       if (!pay(p, { rune: 1 })) return err('Eine Reiserune wird benötigt.')
+      recharge(p, 'travel', now, travelCooldownSeconds)
       if (p.boat) this.boats.leave(p, false, null)
       Object.assign(p, { x: t.x, z: t.z, hidden: 0 })
       Object.assign(s, { dx: 0, dz: 0, goal: null })
@@ -1959,7 +1984,15 @@ export class Game {
           p.a = Math.atan2(vx, vz)
         }
       }
-      if (town(p) || p.room?.royal || p.room?.venue) delete p.exposed
+      const currentTown = town(p)
+      if (currentTown || p.room?.royal || p.room?.venue) delete p.exposed
+      if (currentTown) {
+        p.visitedTowns ??= ['Lichtfurt']
+        if (!p.visitedTowns.includes(currentTown.name)) {
+          p.visitedTowns.push(currentTown.name)
+          this.note(p, 'Stadt entdeckt: ' + currentTown.name + ' (ab sofort per Reiserune erreichbar).', 'gold')
+        }
+      }
       else p.exposed = true
       if (p.litUntil) {
         if (p.litUntil <= now) {

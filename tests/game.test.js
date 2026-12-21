@@ -348,11 +348,14 @@ test('New regions, towns, local queries and rune travel', () => {
     assert.ok(nearby.some((o) => o.type === 'well'))
   }
   a.p.bag.rune = 4
+  a.p.visitedTowns = towns.map((t) => t.name)
   for (const t of towns.slice(1)) {
+    g.now += 1500_000 + 1000
     op(a, { op: 'travel', name: t.name })
     assert.equal(dist(a.p, t), 0)
   }
   assert.equal(a.p.bag.rune, undefined)
+  g.now += 1500_000 + 1000
   op(a, { op: 'travel', name: towns[0].name })
   assert.notEqual(a.p.x, 0)
 })

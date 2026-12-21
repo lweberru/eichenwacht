@@ -23,7 +23,8 @@ function itemSpec(kind, item) {
   if (['potion', 'torch', 'lockpick', 'bandage'].includes(item))
     return { max: 16, start: 12, step: 2, every: 75_000 }
   if (item === 'shard') return { max: 10, start: 6, step: 1, every: 120_000 }
-  if (item === 'rune') return { max: 6, start: 4, step: 1, every: 150_000 }
+  if (item === 'rune') return { max: 2, start: 1, step: 1, every: 420_000 }
+  if (item === 'parchment') return { max: 10, start: 6, step: 2, every: 90_000 }
   if (item === 'ruby') return { max: 2, start: 1, step: 1, every: 300_000 }
   if (gear[item]) return { max: 3, start: 2, step: 1, every: 210_000 }
   return { max: 6, start: 4, step: 1, every: 120_000 }

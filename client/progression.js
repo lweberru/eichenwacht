@@ -54,7 +54,7 @@ export const groups = {
     inscription: [
       'Inschriftenkunde',
       'int',
-      'Unter C aus 1 Mondsplitter und 1 Sternkraut Reiserunen schreiben. Zwischen Schutzzonen mit M reisen. Mehr Runen und stärkere Stäbe. Bessere Stäbe ab 10, 30 und 60.',
+      'Unter C ab Rang 0 Pergament (1 Holz, 1 Sternkraut) und Eschenstäbe fertigen. Ab Rang 25 Reiserunen (3 Mondsplitter, 2 Sternkraut, 2 Glutharz) für entdeckte Städte (25 Min. Pause). Bessere Stäbe ab 10, 30 und 60.',
     ],
   },
   'Wildnis & Tiere': {

@@ -68,7 +68,7 @@ artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:
 export function art(id) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)
-  const key = piece?.base || (scroll ? 'scroll' : id)
+  const key = piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
   const style = artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier
