@@ -622,6 +622,190 @@ body:has(#panel:not([hidden])) #onboarding {
     width: min(240px, calc(100vw - 20px));
   }
 }
+#journal.ready {
+  border-color: #95ed71;
+  color: #e9ffd8;
+  box-shadow: 0 0 14px rgba(149, 237, 113, 0.45), var(--trim);
+}
+#quest-tracker {
+  position: absolute;
+  left: 36px;
+  top: 192px;
+  z-index: 4;
+  width: min(272px, calc(100vw - 56px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: var(--trim);
+  padding: 7px 9px;
+  pointer-events: auto;
+  font-size: 12px;
+}
+#world-event:not([hidden]) ~ #quest-tracker {
+  top: 278px;
+}
+#hud:has(#crew:not(:empty)) #quest-tracker {
+  left: 276px;
+}
+#hud:has(#onboarding:not([hidden])) #quest-tracker {
+  top: auto;
+  bottom: 165px;
+  left: 14px;
+}
+#quest-tracker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+#quest-tracker .qt-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--gold);
+  font-family: Title, serif;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+#quest-tracker .qt-ready-pill {
+  background: rgba(149, 237, 113, 0.22);
+  border: 1px solid #95ed71;
+  color: #d9ffc4;
+  font-family: sans-serif;
+  font-size: 10.5px;
+  font-weight: bold;
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+#quest-tracker .qt-toggle {
+  background: none;
+  border: 0;
+  color: #c8b691;
+  font-size: 14px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+#quest-tracker ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+#quest-tracker li {
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(9, 16, 21, 0.62);
+  border: 1px solid rgba(185, 152, 100, 0.28);
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+}
+#quest-tracker li:hover {
+  border-color: rgba(236, 201, 123, 0.68);
+}
+#quest-tracker li.ready {
+  border-color: #95ed71;
+  background: linear-gradient(120deg, rgba(28, 56, 30, 0.85), rgba(13, 24, 20, 0.82));
+  box-shadow: 0 0 10px rgba(149, 237, 113, 0.25);
+}
+#quest-tracker .qt-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff0cb;
+  font-size: 12px;
+  line-height: 1.25;
+}
+#quest-tracker li.ready .qt-head {
+  color: #e2ffd1;
+}
+#quest-tracker .qt-mark {
+  flex: 0 0 auto;
+  color: #d29aff;
+  font-weight: bold;
+}
+#quest-tracker li.ready .qt-mark {
+  color: #95ed71;
+}
+#quest-tracker .qt-meta {
+  color: #cfd8da;
+  font-size: 11px;
+}
+#quest-tracker .qt-nav {
+  color: #ffdc96;
+  font-size: 11px;
+  font-weight: 600;
+}
+#quest-tracker li.ready .qt-nav {
+  color: #a9f788;
+}
+#quest-tracker .qt-more {
+  margin-top: 5px;
+  width: 100%;
+  background: rgba(20, 29, 36, 0.72);
+  border: 1px solid rgba(185, 152, 100, 0.35);
+  border-radius: 5px;
+  color: #e4cfa2;
+  font-size: 11px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
+#quest-done {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 1px solid #95ed71;
+  background: linear-gradient(180deg, rgba(25, 52, 30, 0.94), rgba(13, 25, 22, 0.94));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), 0 0 18px rgba(149, 237, 113, 0.35);
+  color: #e8ffd8;
+  cursor: pointer;
+  animation: qtPop 0.32s ease-out;
+}
+#quest-done strong {
+  color: #a9f788;
+  font-family: Title, serif;
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+#quest-done span {
+  color: #f6e7c4;
+  font-size: 12px;
+}
+@keyframes qtPop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+body:has(#panel:not([hidden])) #quest-tracker {
+  display: none;
+}
+@media (max-width: 720px) {
+  #quest-tracker {
+    left: 10px;
+    top: 156px;
+    width: min(226px, calc(100vw - 24px));
+    font-size: 11px;
+  }
+  #hud:has(#crew:not(:empty)) #quest-tracker {
+    left: 10px;
+    top: 230px;
+  }
+}
 #send {
   background: #0b1318ab;
   padding: 0 10px;

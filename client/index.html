@@ -50,6 +50,7 @@
         </div>
       </button>
       <button id="journal" data-go="quests" title="Auftragsbuch · J"></button>
+      <aside id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
       <button id="world-event" data-go="map" title="Weltereignis auf der Karte anzeigen · M" hidden>
         <span class="pennant"></span>
         <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
@@ -81,6 +82,7 @@
           <div id="peril" hidden></div>
         </div>
         <div id="journey-label" hidden><span></span><button class="crown-guide" data-go="chronicle" hidden></button><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
+        <button id="quest-done" data-go="quests" role="status" hidden></button>
         <button id="boss-event" data-go="map" hidden></button>
       </div>
       <button id="radar" data-go="map" title="Weltkarte · M">

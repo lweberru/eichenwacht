@@ -362,6 +362,15 @@ export function soundscape(host = window) {
       note('effect', 320, t, 0.26, 0.12 * v, 'sine', 680, 0.02)
       return
     }
+    if (fx === 'quest-ready') {
+      const notes = [62, 66, 69, 74]
+      notes.forEach((m, i) => {
+        const at = t + i * 0.085
+        note('effect', hz(m), at, i === 3 ? 0.95 : 0.42, 0.16 * v, 'triangle', hz(m), 0.01)
+        note('effect', hz(m + 12), at + 0.01, i === 3 ? 0.85 : 0.32, 0.06 * v, 'sine', hz(m + 12), 0.012)
+      })
+      return
+    }
     if (fx === 'leap') {
       noiseBand('effect', 680, 0.22 * v, 0.32)
       note('effect', 80, t, 0.2, 0.11 * v, 'triangle', 198)

@@ -12,6 +12,7 @@ import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
 import { tradePanel } from './tradePanel.js'
 import { onboardingView } from './onboarding.js'
+import { collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from './questTracker.js'
 import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
@@ -288,6 +289,85 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (claim) return send({ op: 'onboarding', action: 'claim', id: claim.dataset.obClaim })
     if (e.target.closest('[data-ob-dismiss]')) return send({ op: 'onboarding', action: 'dismiss' })
   })
+  const qtEl = $('#quest-tracker'),
+    qdEl = $('#quest-done')
+  let qtCollapsed = false,
+    lastQtHtml = '',
+    qtOwner = '',
+    qtKnownReady = new Set(),
+    qtBannerTimer = 0
+  try {
+    qtCollapsed = localStorage.getItem('ew-qt-collapsed') === '1'
+  } catch {}
+  qtEl?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-qt-toggle]')) {
+      qtCollapsed = !qtCollapsed
+      try {
+        localStorage.setItem('ew-qt-collapsed', qtCollapsed ? '1' : '0')
+      } catch {}
+      lastQtHtml = ''
+      renderQuestTracker()
+      return
+    }
+    if (e.target.closest('[data-go="quests"]')) open('quests')
+  })
+  qdEl?.addEventListener('click', () => {
+    qdEl.hidden = true
+    open('quests')
+  })
+  function showQuestDoneBanner(item) {
+    if (!qdEl || !item) return
+    clearTimeout(qtBannerTimer)
+    const esc = (s) => String(s || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    qdEl.innerHTML =
+      `<strong>✓ Auftrag erfüllt · ${esc(item.title)}</strong>` +
+      `<span>${esc(item.detail)}${item.nav ? ' · ' + esc(item.nav) : ''}</span>`
+    qdEl.hidden = false
+    sound.effect('quest-ready', 0)
+    qtBannerTimer = setTimeout(() => {
+      if (qdEl) qdEl.hidden = true
+    }, 6500)
+  }
+  function renderQuestTracker() {
+    if (!state) return
+    const p = state.me
+    const limit = innerWidth <= 720 ? 3 : TRACKER_LIMIT
+    const view = collectTrackedQuests(state, limit)
+    const journalBtn = $('#journal')
+    if (journalBtn) {
+      journalBtn.classList.toggle('ready', view.readyCount > 0)
+      setText(
+        $('#journal span'),
+        'Aufträge' +
+          (view.total ? ' · ' + view.total : '') +
+          (view.readyCount ? ' (✓ ' + view.readyCount + ')' : ''),
+      )
+    }
+    // Initialize known ready quests silently on character join, then announce newly completed ones.
+    if (qtOwner !== p.id) {
+      qtOwner = p.id
+      qtKnownReady = new Set(view.readyList.map((o) => o.key))
+    } else {
+      const currentReady = new Set(view.readyList.map((o) => o.key))
+      const newlyReady = view.readyList.find((o) => !qtKnownReady.has(o.key))
+      qtKnownReady = currentReady
+      if (newlyReady) showQuestDoneBanner(newlyReady)
+    }
+    if (!qtEl) return
+    if (!view.total || state.duel) {
+      if (!qtEl.hidden) {
+        qtEl.hidden = true
+        qtEl.replaceChildren()
+        lastQtHtml = ''
+      }
+      return
+    }
+    const html = renderTrackerHtml(view, qtCollapsed)
+    if (html === lastQtHtml) return
+    lastQtHtml = html
+    qtEl.hidden = false
+    qtEl.innerHTML = html
+  }
   function renderOnboarding() {
     if (!obEl || !state) return
     const view = onboardingView(state.me, state.homes, state.boats)
@@ -1939,9 +2019,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     karma.classList.toggle('outlaw', p.karma < 0)
     karma.setAttribute('aria-label', 'Karma ' + p.karma)
     $('#profile').title = [p.name, p.honor, 'Charakter & Ausrüstung · F1'].filter(Boolean).join(' · ')
-    const total =
-      (p.quests?.length || 0) + Object.values(p.journeys || {}).filter((j) => j.counts.length).length
-    setText($('#journal span'), 'Aufträge' + (total ? ' · ' + total : ''))
+    renderQuestTracker()
     refreshBar(bar, p, icon, state.now)
     rack.update(state)
     portrait($('#portrait .art'), p)
