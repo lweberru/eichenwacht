@@ -470,3 +470,59 @@ test('STT intro dialog appears once for new users, can activate STT directly and
   assert.equal(stt2.enabled, true)
   assert.equal(store.get('eichenwacht.stt.intro.1'), '1')
 })
+
+test('Unmuting switches WebKit audioSession to play-and-record and falls back to plain audio constraints on OverconstrainedError', async () => {
+  const store = new Map()
+  const calls = []
+  const tracks = [{ readyState: 'live', stop() {} }]
+  const audioSession = { type: 'playback' }
+  const host = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, String(v)),
+    },
+    navigator: {
+      audioSession,
+      mediaDevices: {
+        getUserMedia: async (opts) => {
+          calls.push(opts)
+          if (calls.length === 1) {
+            const err = new Error('unsupported constraint')
+            err.name = 'OverconstrainedError'
+            throw err
+          }
+          return { getTracks: () => tracks }
+        },
+      },
+    },
+    AudioContext: class {
+      state = 'running'
+      sampleRate = 16000
+      destination = {}
+      async resume() {}
+      close() {}
+      createMediaStreamSource() {
+        return { connect() {}, disconnect() {} }
+      }
+      createScriptProcessor() {
+        return { connect() {}, disconnect() {} }
+      }
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} }
+      }
+    },
+    setTimeout,
+    clearTimeout,
+  }
+  const stt = speechInput(host, { onTranscript: () => {}, getWeapon: () => 'magic' })
+  stt.connect(() => {})
+  stt.setPlaying(true)
+  stt.setEnabled(true)
+  await new Promise((r) => setTimeout(r, 15))
+  assert.equal(calls.length, 2)
+  assert.deepEqual(calls[1], { audio: true })
+  assert.equal(audioSession.type, 'play-and-record')
+  assert.equal(stt.enabled, true)
+  stt.setEnabled(false)
+  assert.equal(audioSession.type, 'playback')
+})

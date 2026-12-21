@@ -155,8 +155,10 @@ export function soundscape(host = window) {
   }
   function create() {
     // Use media playback where available, including on iPad. Older WebKit has no audioSession.
+    // Never downgrade an active play-and-record session used by microphone speech input.
     try {
-      if (host.navigator.audioSession) host.navigator.audioSession.type = 'playback'
+      if (host.navigator.audioSession && host.navigator.audioSession.type !== 'play-and-record')
+        host.navigator.audioSession.type = 'playback'
     } catch {}
     ctx = new Context()
     const mix = ctx.createDynamicsCompressor()

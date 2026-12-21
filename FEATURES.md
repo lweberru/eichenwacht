@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.52.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.52.1 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -306,6 +306,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.52.1** hat 487 automatisierte Tests bestanden (inkl. neuem Mikrofon-Fallback- & `audioSession`-Test in `tests/speech.test.js` – schaltet WebKit/iPad/Safari `navigator.audioSession` beim Unmute auf `play-and-record`, legt den `AudioContext` synchron in der Nutzer-Geste an, fällt bei restriktiven Mikrofonen automatisch auf `{ audio: true }` zurück und fängt übergroße Static-File-Anfragen `ENAMETOOLONG` in `server/main.js` sicher als 404 ab).
 - **0.52.0** hat 486 automatisierte Tests bestanden (inkl. Handbuchprüfung, Kampfsimulation und drei neuer Testgruppen in `tests/elements_affinity.test.js` für alle vier Elemente Feuer/Eis/Erde/Luft, symmetrische Waffen-/Zauber-Multiplikatoren, die Statuseffekte Brennen/Verlangsamung/Bluten/Windstoß sowie Bestiarium- und KI-Wissensanzeige).
 - **0.51.0** hat 483 automatisierte Tests bestanden (inkl. Handbuchprüfung und drei neuer Testgruppen in `tests/encounters_knowledge_recovery.test.js` für Monster-Schwärme, mittlere Gruppen, alle 5 neuen Großwesen samt 3D-Animation & Telegraphen, kombinierte Anführer+Gefolge-Rudel, `lookupHandbook`-Spielwissen für NPCs & KI-Abenteurer sowie In-Game-Wiederherstellungscode-Erstellung für Bestandskonten).
 - **0.50.0** hat 480 automatisierte Tests bestanden (inkl. neuem Weltrand-Test in `tests/landscape.test.js` für das unpassierbare West-/Nord-Hochgebirge, die Küstenklippen, den nahtlosen Relief-Übergang und das 3D-Rand-Panorama aus Ozean & Alpengipfeln).

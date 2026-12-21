@@ -281,27 +281,59 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
       } catch {}
       stream = null
     }
+    try {
+      if (host.navigator?.audioSession && host.navigator.audioSession.type === 'play-and-record')
+        host.navigator.audioSession.type = 'playback'
+    } catch {}
     syncUi()
   }
 
-  async function startMic() {
-    if (!available() || !options.enabled || !playing || stream) return
-    setStatus('🎙 Mikrofon wird verbunden …')
+  async function requestStream() {
+    const md = host.navigator.mediaDevices
     try {
-      const media = await host.navigator.mediaDevices.getUserMedia({
+      return await md.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
-          channelCount: 1,
         },
       })
+    } catch (err) {
+      const name = err?.name || ''
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'NotFoundError')
+        throw err
+      // Bluetooth headsets, aggregate devices and some Safari/WebKit builds reject DSP constraints; retry plain audio.
+      return await md.getUserMedia({ audio: true })
+    }
+  }
+
+  async function startMic() {
+    if (!available() || !options.enabled || !playing) return
+    if (stream) {
+      const alive = stream.getTracks?.().some((t) => t.readyState !== 'ended')
+      if (alive) return
+      stopMic()
+    }
+    setStatus('🎙 Mikrofon wird verbunden …')
+    // Switch iOS/macOS WebKit audioSession to play-and-record BEFORE requesting the microphone,
+    // and create the AudioContext synchronously inside the user gesture so Safari does not lock it.
+    try {
+      if (host.navigator?.audioSession) host.navigator.audioSession.type = 'play-and-record'
+    } catch {}
+    let localCtx = null
+    try {
+      localCtx = new AudioCtx()
+      if (localCtx.state === 'suspended') localCtx.resume().catch(() => {})
+      const media = await requestStream()
       if (!options.enabled || !playing) {
         for (const t of media.getTracks()) t.stop()
+        try {
+          localCtx.close()
+        } catch {}
         return
       }
       stream = media
-      ctx = new AudioCtx()
+      ctx = localCtx
       if (ctx.state === 'suspended') await ctx.resume()
       source = ctx.createMediaStreamSource(stream)
       processor = ctx.createScriptProcessor(2048, 1, 1)
@@ -314,16 +346,23 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
       setStatus('🎙 Mikrofon bereit – sprich einfach los', 2500)
       syncUi()
     } catch (err) {
+      if (localCtx && localCtx !== ctx) {
+        try {
+          localCtx.close()
+        } catch {}
+      }
       options.enabled = false
       stopMic()
       const name = err?.name || ''
       const msg =
         name === 'NotAllowedError' || name === 'PermissionDeniedError'
-          ? 'Mikrofonzugriff verweigert. Bitte Mikrofon für diese Seite erlauben.'
-          : name === 'NotFoundError'
-            ? 'Kein Mikrofon gefunden.'
-            : 'Mikrofon konnte nicht gestartet werden.'
-      setStatus(msg, 6000)
+          ? 'Mikrofonzugriff blockiert. Tippe in der Adressleiste auf das Schloss/Website-Symbol und erlaube das Mikrofon.'
+          : name === 'NotFoundError' || name === 'DevicesNotFoundError'
+            ? 'Kein Mikrofon gefunden. Prüfe, ob ein Mikrofon angeschlossen ist.'
+            : name === 'NotReadableError' || name === 'TrackStartError'
+              ? 'Mikrofon wird gerade von einer anderen App oder einem anderen Tab benutzt.'
+              : 'Mikrofon konnte nicht gestartet werden' + (name ? ' (' + name + ')' : '') + '.'
+      setStatus(msg, 7500)
       syncUi()
     }
   }

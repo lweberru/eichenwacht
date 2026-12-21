@@ -208,7 +208,14 @@ app.on('request', async (req, res) => {
   const target = path.resolve(root, '.' + name),
     ext = path.extname(target),
     type = mime[ext]
-  const stat = fs.statSync(target, { throwIfNoEntry: false })
+  let stat = null
+  if (target.startsWith(root) && type) {
+    try {
+      stat = fs.statSync(target, { throwIfNoEntry: false })
+    } catch {
+      stat = null
+    }
+  }
   if (!target.startsWith(root) || !type || !stat?.isFile()) {
     res.writeHead(404)
     res.end()
