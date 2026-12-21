@@ -661,8 +661,8 @@ body:has(#panel:not([hidden])) #onboarding {
   pointer-events: auto;
   font-size: 12px;
 }
-#world-event:not([hidden]) ~ #quest-tracker {
-  top: 278px;
+#hud:has(#world-event:not([hidden])) #quest-tracker {
+  top: 294px;
 }
 #hud:has(#crew:not(:empty)) #quest-tracker {
   left: 276px;
@@ -824,9 +824,15 @@ body:has(#panel:not([hidden])) #quest-tracker {
     width: min(226px, calc(100vw - 24px));
     font-size: 11px;
   }
+  #hud:has(#world-event:not([hidden])) #quest-tracker {
+    top: 266px;
+  }
   #hud:has(#crew:not(:empty)) #quest-tracker {
     left: 10px;
     top: 230px;
+  }
+  #hud:has(#world-event:not([hidden])):has(#crew:not(:empty)) #quest-tracker {
+    top: 320px;
   }
 }
 #send {

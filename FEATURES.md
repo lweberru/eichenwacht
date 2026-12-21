@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.57.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.57.1 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -309,6 +309,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.57.1** behebt die HUD-Überlagerung zwischen `#quest-tracker` und `#world-event` (`#hud:has(#world-event:not([hidden])) #quest-tracker` + DOM-Reihenfolge in `client/index.html`) – alle 494 Tests bestanden.
 - **0.57.0** hat 494 automatisierte Tests bestanden (inkl. aktualisierter Gefahrenstufen-Prüfung in `tests/frontier.test.js` und neuem Lautsprecher-Schutz-, Rauschboden- & Push-to-Talk-Test in `tests/speech.test.js`).
 - **0.56.0** hat 493 automatisierte Tests bestanden (inkl. erweitertem Sprachsteuerungs-Test in `tests/speech.test.js` für alle 85 Handwerks-/Brau-/Koch-/Schmiede-Rezepte, Elixiere, Sammel-/Angel-/Zähm-Fertigkeiten, Waffenwechsel, Menüs, erweitertes Whisper-Vokabular in `server/stt/worker.py` und Worttrennungs-Toleranz wie *„Heil trankbrauen“*).
 - **0.55.0** hat 492 automatisierte Tests bestanden (inkl. Ökologie-Test in `tests/landscape.test.js`, Dunkelheits-Kampftest in `tests/tactical_combat.test.js`, Minimap-Himmelsrichtungen N/O/S/W sowie Fix für das `#quest-done[hidden]`-Banner nach Auftragsabgabe).
