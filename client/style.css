@@ -546,6 +546,82 @@ kbd,
 .whisper {
   color: #e0b8ff;
 }
+#onboarding {
+  position: fixed;
+  left: 14px;
+  top: 150px;
+  z-index: 4;
+  width: min(268px, calc(100vw - 28px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--trim);
+  padding: 9px 11px;
+  pointer-events: auto;
+  font-size: 12px;
+}
+#onboarding header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#onboarding header strong {
+  color: var(--gold);
+  font-family: Title, serif;
+  letter-spacing: 0.5px;
+  font-size: 12.5px;
+}
+#onboarding header button {
+  color: #c8b691;
+  font-size: 15px;
+  padding: 0 4px;
+}
+#onboarding ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+#onboarding li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(9, 16, 21, 0.55);
+}
+#onboarding li.done {
+  opacity: 0.72;
+}
+#onboarding li small {
+  display: block;
+  color: #b7c2c5;
+  font-size: 11px;
+}
+#onboarding .ob-claim {
+  background: linear-gradient(180deg, #ecc97b, #c59143);
+  color: #151c1f;
+  font-weight: bold;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+body:has(#panel:not([hidden])) #onboarding {
+  display: none;
+}
+@media (max-width: 720px) {
+  #onboarding {
+    top: auto;
+    bottom: 185px;
+    left: 10px;
+    width: min(240px, calc(100vw - 20px));
+  }
+}
 #send {
   background: #0b1318ab;
   padding: 0 10px;

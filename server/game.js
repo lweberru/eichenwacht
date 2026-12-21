@@ -45,6 +45,7 @@ import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
+import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
@@ -290,6 +291,52 @@ export class Game {
       s.lastChatAt = now
     }
     return true
+  }
+  completeOnboarding(p, stepId) {
+    if (!p || p.automated) return false
+    const step = ONBOARDING_STEPS.find((s) => s.id === stepId)
+    if (!step) return false
+    if (p.onboarding?.dismissed || p.onboarding?.done) return false
+    if (!p.onboarding?.active && isVeteran(p, this.db.homes, this.db.boats)) return false
+    p.onboarding ??= { active: true, steps: {}, claimed: {} }
+    p.onboarding.active = true
+    p.onboarding.steps ??= {}
+    p.onboarding.claimed ??= {}
+    if (p.onboarding.steps[stepId]) return false
+    p.onboarding.steps[stepId] = true
+    this.note(p, 'Startpfad · ' + step.title + ' erledigt (' + step.rewardText + ' abholbereit)!', 'gold')
+    return true
+  }
+  handleOnboarding(s, m) {
+    const p = s.p
+    if (!p || p.automated) return
+    p.onboarding ??= { active: true, steps: {}, claimed: {} }
+    p.onboarding.steps ??= {}
+    p.onboarding.claimed ??= {}
+    if (m.action === 'dismiss') {
+      p.onboarding.dismissed = true
+      return
+    }
+    if (m.action === 'claim') {
+      const ids = m.id ? [m.id] : ONBOARDING_STEPS.map((st) => st.id)
+      let claimedAny = false
+      for (const id of ids) {
+        const step = ONBOARDING_STEPS.find((st) => st.id === id)
+        if (!step || !p.onboarding.steps[id] || p.onboarding.claimed[id]) continue
+        p.onboarding.claimed[id] = true
+        for (const [k, n] of Object.entries(step.reward)) p.bag[k] = (p.bag[k] || 0) + n
+        claimedAny = true
+      }
+      if (claimedAny) {
+        const allDone = ONBOARDING_STEPS.every((st) => p.onboarding.steps[st.id] && p.onboarding.claimed[st.id])
+        if (allDone) {
+          p.onboarding.done = true
+          this.note(p, 'Startpfad gemeistert! Alle fünf Provinzen stehen dir offen.', 'gold')
+        } else {
+          this.note(p, 'Startpfad-Belohnung eingesammelt.', 'gold')
+        }
+      }
+    }
   }
   whisper(s, rawTarget, rawText) {
     const { p } = s,
@@ -675,6 +722,7 @@ export class Game {
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
     if (m.op === 'trade') return this.trading.handle(s, m)
     if (m.op === 'whisper') return this.whisper(s, m.to, m.text)
+    if (m.op === 'onboarding') return this.handleOnboarding(s, m)
     if (m.op === 'team') return this.teams.handle(s, m)
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
@@ -1279,6 +1327,7 @@ export class Game {
           if (destFloor) {
             if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor)
             else if (!wasUnderground) this.instances.enter(p, destFloor)
+            this.completeOnboarding(p, 'dungeon')
           } else {
             this.instances.leave(p)
           }
@@ -1519,6 +1568,7 @@ export class Game {
     if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
     if (spell.power || lasting) delete p.invisibleUntil
     p.mp -= spell.mana
+    this.completeOnboarding(p, 'magic')
     const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
     recharge(p, key, now, duelHeal ? duelHealSeconds : recoverySeconds[key])
     s.next = now + Math.min(spell.delay, 1100)

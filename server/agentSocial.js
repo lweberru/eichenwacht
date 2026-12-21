@@ -10,6 +10,7 @@ import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
 import { friends, teamLimit } from './teams.js'
+import { remember, recall, speechFact } from './memories.js'
 
 export function occasion(g) {
   const boss = g.hunts.boss
@@ -310,12 +311,13 @@ async function talk(controller, r, a, reader, question, overheard = false) {
         {
           role: 'system',
           content:
-            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
+            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
         },
         {
           role: 'user',
           content: JSON.stringify({
             situation: situation(g, r, a),
+            erinnerungenAnSpieler: recall(g, listener.id, 'agent:' + p.id),
             zuletzt: thread,
             anrede: question,
             mitgehoert: overheard || undefined,
@@ -368,7 +370,23 @@ async function talk(controller, r, a, reader, question, overheard = false) {
       s.send(packet)
       controller.greeted.set(s.p.id, g.now + 150000)
     }
-  if (question && action && action !== 'none') applyAction(controller, r, a, reader, action)
+  if (question) {
+    remember(g, listener.id, 'agent:' + p.id, speechFact(question))
+    if (action && action !== 'none') {
+      const acted = applyAction(controller, r, a, reader, action)
+      if (acted) {
+        const note =
+          action === 'follow'
+            ? 'Begleitete ' + listener.name + ' auf Wunsch'
+            : action === 'team'
+              ? 'Bildete ein Team mit ' + listener.name
+              : action === 'heal'
+                ? 'Heilte ' + listener.name + ' unterwegs'
+                : ''
+        if (note) remember(g, listener.id, 'agent:' + p.id, note)
+      }
+    }
+  }
 }
 
 // Explicit @-address always targets one named AI character privately.

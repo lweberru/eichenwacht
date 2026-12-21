@@ -11,6 +11,7 @@ import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
 import { tradePanel } from './tradePanel.js'
+import { onboardingView } from './onboarding.js'
 import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
@@ -280,7 +281,39 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   let trainingFilter = 'Alle'
   const readSurvey = surveyReader()
   const localSkills = skillMenu(send, act, open, art, icon)
-  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite
+  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite, lastObSig = ''
+  const obEl = $('#onboarding')
+  obEl?.addEventListener('click', (e) => {
+    const claim = e.target.closest('[data-ob-claim]')
+    if (claim) return send({ op: 'onboarding', action: 'claim', id: claim.dataset.obClaim })
+    if (e.target.closest('[data-ob-dismiss]')) return send({ op: 'onboarding', action: 'dismiss' })
+  })
+  function renderOnboarding() {
+    if (!obEl || !state) return
+    const view = onboardingView(state.me, state.homes, state.boats)
+    const sig = view ? JSON.stringify(view.steps.map((s) => [s.done, s.claimed])) : 'off'
+    if (sig === lastObSig) return
+    lastObSig = sig
+    if (!view) {
+      obEl.hidden = true
+      obEl.replaceChildren()
+      return
+    }
+    obEl.hidden = false
+    obEl.innerHTML =
+      `<header><strong>Startpfad · ${view.doneCount} / ${view.total}</strong><button type="button" data-ob-dismiss title="Dauerhaft ausblenden" aria-label="Startpfad ausblenden">×</button></header><ul>` +
+      view.steps
+        .map(
+          (s) =>
+            `<li class="${s.done && s.claimed ? 'done' : ''}"><div><span>${s.done ? '✓ ' : '○ '}${s.title}</span><small>${s.done ? s.rewardText : s.hint}</small></div>${
+              s.done && !s.claimed
+                ? `<button type="button" class="ob-claim" data-ob-claim="${s.id}">Abholen</button>`
+                : ''
+            }</li>`,
+        )
+        .join('') +
+      '</ul>'
+  }
   let page = '',
     tab = 'shop',
     state,
@@ -1968,6 +2001,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
     }
+    renderOnboarding()
     if (
       page === 'market' &&
       (shop

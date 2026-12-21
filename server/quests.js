@@ -3,6 +3,7 @@ import { questReward } from './rewards.js'
 import { lore } from './lore.js'
 import { changeKarma } from './karma.js'
 import { record } from './journeys.js'
+import { remember } from './memories.js'
 import { randomUUID } from 'node:crypto'
 import { patrons, supplies, describe, readyForReward } from '../client/quests.js'
 import { depthAt, species, sight } from '../client/depths.js'
@@ -175,6 +176,7 @@ export class Quests {
         )
       p.lastOrder ??= {}
       p.lastOrder[n.id] = active.item
+      remember(this.game, p.id, 'npc:' + n.id, 'Half beim Auftrag (' + (names[active.item] || active.item) + ')')
       questReward(this.game, p, active.reward, 'order', 'Auftrag bei ' + n.name)
       changeKarma(this.game, p, 4, 'Auftrag erfüllt')
       record(this.game, p, 'order', n.id)
@@ -184,6 +186,7 @@ export class Quests {
     s.send({ conversation: n.id, finished: true, thanks: lore[n.id].thanks })
   }
   collect(p, item, count) {
+    this.game.completeOnboarding(p, 'gather')
     record(this.game, p, 'goods', item, count)
     for (const q of p.quests || []) {
       if (q.item !== item || q.done >= q.count) continue
@@ -192,6 +195,7 @@ export class Quests {
     }
   }
   victory(killer, m) {
+    this.game.completeOnboarding(killer, 'combat')
     if (depthAt(m)) return
     const g = this.game
     for (const p of killer.team ? g.players : [killer]) {
