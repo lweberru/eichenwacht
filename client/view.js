@@ -934,6 +934,7 @@ export function createView(canvas) {
         m.role = role
         m.position.set(o.x, 0, o.z)
         m.rotation.y = previous?.rotation.y ?? o.a
+        m.baseScale = m.scale.x
         m.swim = previous?.swim ?? 0
         m.stroke = previous?.stroke ?? 0
         m.step = previous?.step ?? 0
@@ -1005,6 +1006,84 @@ export function createView(canvas) {
         jump,
         remote.climbing,
       )
+      if (remote.type !== 'player' && remote.type !== 'npc' && remote.type !== 'guard' && remote.type !== 'farmer') {
+        const base = m.baseScale || 1
+        const wu = remote.windup && remote.windup.until > state.now ? remote.windup : null
+        const exp = !wu && remote.exposed && remote.exposed > state.now
+        if (wu) {
+          m.wasWindup = true
+          const u = Math.min(1, Math.max(0, 1 - (wu.until - state.now) / Math.max(1, wu.delay || 1500)))
+          const ease = u * u * (3 - 2 * u)
+          const tremor = u > 0.62 ? Math.sin(t * 48) * 0.055 * ((u - 0.62) / 0.38) : 0
+          if (wu.kind === 'charge') {
+            m.rotation.x = 0.24 * ease
+            m.rotation.z = tremor
+            m.scale.set(base * (1 + 0.07 * ease), base * (1 - 0.06 * ease), base * (1 + 0.09 * ease))
+          } else if (wu.kind === 'slam') {
+            m.rotation.x = -0.32 * ease
+            m.rotation.z = tremor
+            m.position.y += 0.22 * ease
+            m.scale.set(base * (1 + 0.06 * ease), base * (1 + 0.13 * ease), base * (1 + 0.06 * ease))
+          } else {
+            m.rotation.x = -0.26 * ease
+            m.rotation.z = 0.12 * ease + tremor
+            m.position.y += 0.08 * ease
+            m.scale.setScalar(base * (1 + 0.09 * ease))
+          }
+          if (!m.telegraph) {
+            const ring = new T.Mesh(
+              new T.RingGeometry(0.76, 1.06, 40),
+              new T.MeshBasicMaterial({ color: 0xff391e, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }),
+            )
+            ring.rotation.x = -Math.PI / 2
+            ring.position.y = 0.11
+            m.add(ring)
+            m.telegraph = ring
+          }
+          const color =
+            wu.tech === 'ice' ? 0x00bfff : wu.kind === 'charge' || wu.tech === 'roar' ? 0xffa629 : 0xff391e
+          m.telegraph.visible = true
+          m.telegraph.material.color.setHex(color)
+          m.telegraph.material.opacity = 0.45 + 0.5 * ease
+          m.telegraph.scale.setScalar(0.85 + 0.35 * ease)
+        } else {
+          if (m.wasWindup) {
+            m.wasWindup = false
+            m.swing = 1
+            m.releaseAt = t
+          }
+          const snap = m.releaseAt ? Math.max(0, 1 - (t - m.releaseAt) / 0.28) : 0
+          if (snap > 0) {
+            m.rotation.x = 0.34 * Math.sin(snap * Math.PI)
+            m.rotation.z = 0
+            m.scale.setScalar(base * (1 + 0.05 * snap))
+            if (m.telegraph) m.telegraph.visible = false
+          } else if (exp) {
+            m.rotation.x = 0.18 + 0.04 * Math.sin(t * 14)
+            m.rotation.z = 0.07 * Math.sin(t * 11)
+            m.scale.setScalar(base)
+            if (!m.telegraph) {
+              const ring = new T.Mesh(
+                new T.RingGeometry(0.76, 1.06, 40),
+                new T.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }),
+              )
+              ring.rotation.x = -Math.PI / 2
+              ring.position.y = 0.11
+              m.add(ring)
+              m.telegraph = ring
+            }
+            m.telegraph.visible = true
+            m.telegraph.material.color.setHex(0xffd95a)
+            m.telegraph.material.opacity = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 12))
+            m.telegraph.scale.setScalar(1.02)
+          } else {
+            m.rotation.x = 0
+            m.rotation.z = 0
+            m.scale.setScalar(base)
+            if (m.telegraph) m.telegraph.visible = false
+          }
+        }
+      }
     }
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {
@@ -1013,6 +1092,10 @@ export function createView(canvas) {
           mat.dispose()
           if (part.isMesh) part.geometry.dispose()
         })
+        if (m.telegraph) {
+          m.telegraph.geometry.dispose()
+          m.telegraph.material.dispose()
+        }
         actors.delete(k)
       }
     if (t - shadowTime > 0.075) {

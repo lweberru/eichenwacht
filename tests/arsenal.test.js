@@ -161,7 +161,7 @@ test('Spherical attacks exclude players and protected bosses, respect the 6.5 m 
   g.create('guest', 'Nero')
   const q = g.login('guest', () => {}).p
   Object.assign(q, { x: p.x + 1, z: p.z })
-  const d = Math.round(armament(p).damage * 2.2)
+  const d = Math.round(armament(p).damage * 2.85)
   hit(front, 2)
   assert.deepEqual(
     [front.hp, back.hp, outside.hp, boss.hp, q.hp],

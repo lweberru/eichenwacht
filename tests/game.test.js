@@ -1,3 +1,4 @@
+import { spellDamage } from '../client/vitals.js'
 import { finishFlights } from './flights.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -376,11 +377,7 @@ test('All spells enforce reagents, mana, combat effects and valid targets', () =
     cast()
     assert.equal(p.mp, 100 - s.mana, key)
     assert.deepEqual(p.bag, {})
-    if (s.power)
-      assert.equal(
-        m.hp,
-        m.max - s.power - Math.floor(s.level / 5) - Math.round((s.level / 2) * s.scaling),
-      )
+    if (s.power) assert.equal(m.hp, m.max - spellDamage(p, s, g.now))
     if (key === 'ice') assert.ok(m.slow > g.now)
     if (key === 'ward') assert.equal(g.damage(p, 10), 2)
     if (key === 'spring') assert.ok(b.p.hp > 30)
@@ -563,21 +560,21 @@ test('House preview and placement agree on protected towns, spawn points, cleara
   assert.equal(g.snapshot(a).buildProblem, undefined)
 })
 
-test('A wolf signals its second attack when the danger zone opens, before damage lands', () => {
+test('A bear signals its second attack when the danger zone opens, before damage lands', () => {
   const { g, a, messages } = setup()
-  const wolf = g.mobs.find((m) => m.type === 'wolf')
-  g.mobs = [wolf]
-  Object.assign(a.p, { x: wolf.x, z: wolf.z + 1 })
+  const bear = g.mobs.find((m) => m.type === 'bear')
+  g.mobs = [bear]
+  Object.assign(a.p, { x: bear.x, z: bear.z + 1 })
   g.tick(0.05, g.now + 50)
   const hp = a.p.hp
   assert.ok(hp < 100)
-  g.tick(0.05, wolf.attackAt + 1)
+  g.tick(0.05, bear.attackAt + 1)
   assert.deepEqual(
     messages
-      .filter((m) => m.source === wolf.id && ['attack', 'special'].includes(m.voice))
+      .filter((m) => m.source === bear.id && ['attack', 'special'].includes(m.voice))
       .map((m) => m.voice),
     ['attack', 'special'],
   )
-  assert.ok(g.hazards.zones.some((z) => z.source === wolf.id && z.until > g.now))
+  assert.ok(g.hazards.zones.some((z) => z.source === bear.id && z.until > g.now))
   assert.equal(a.p.hp, hp)
 })

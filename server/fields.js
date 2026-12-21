@@ -139,7 +139,7 @@ export class Fields {
         train(p, 'magic', 'evaluate')
         f.trained = true
       }
-      const raw = fieldDamage(p, def, g.now)
+      const raw = fieldDamage(p, def, g.now, !!m.name)
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
       const value = m.name ? g.duelDamage(m, damage, true) : damage + (m.weak > g.now ? m.extra : 0)
       hits.push({ x: m.x, z: m.z, to: m.id, value })

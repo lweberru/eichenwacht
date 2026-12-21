@@ -33,7 +33,7 @@ export function armament(p, now = 0) {
             {
               axe: 1.19,
               crossbow: 1.25,
-              magic: 0.91,
+              magic: 0.72,
               blade: 0.74,
               mace: 1.26,
               fencing: 0.43,

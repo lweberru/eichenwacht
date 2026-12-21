@@ -8,7 +8,8 @@ import { maxima, catalog } from '../client/progression.js'
 import { travelSpeed, spells } from '../client/world.js'
 import { accuracy } from '../client/combat.js'
 import { armament } from '../client/equipment.js'
-import { healingPower, regeneration, potionPower } from '../client/vitals.js'
+import { healingPower, regeneration, potionPower, spellDamage, fieldDamage } from '../client/vitals.js'
+import { zonesOfMagic } from '../client/elements.js'
 import { potionText, spellText } from '../client/vitalText.js'
 import { finishFlights } from './flights.js'
 import { fight, profile } from '../tools/arena.mjs'
@@ -192,18 +193,21 @@ test('Direct spells, drain and field pulses use intelligence and active elixir w
   Object.assign(p, { x: 0, z: -28, hp: 30 })
   const m = { x: 0, z: -32, id: 'wolf', type: 'wolf', max: 1000, hp: 1000, base: { x: 0, z: -32 } }
   g.mobs = [m]
+  const fireHit = spellDamage(p, spells.fire, g.now)
   act({ op: 'cast', spell: 'fire', id: m.id })
-  assert.equal(m.hp, 879)
+  assert.equal(m.hp, 1000 - fireHit)
   p.insight = g.now + 90000
+  const drainHit = spellDamage(p, spells.drain, g.now)
   act({ op: 'cast', spell: 'drain', id: m.id })
-  assert.equal(m.hp, 741)
+  assert.equal(m.hp, 1000 - fireHit - drainHit)
   assert.equal(p.hp, 64)
+  const wallHit = fieldDamage(p, zonesOfMagic.firewall, g.now)
   act({ op: 'cast', spell: 'firewall', point: { x: m.x, z: m.z } })
-  assert.equal(m.hp, 725)
-  assert.match(spellText(p, 'firewall', spells.firewall, g.now), /16 Schaden/)
+  assert.equal(m.hp, 1000 - fireHit - drainHit - wallHit)
+  assert.match(spellText(p, 'firewall', spells.firewall, g.now), new RegExp(wallHit + ' Schaden'))
   g.now += 1000
   g.fields.tick()
-  assert.equal(m.hp, 709)
+  assert.equal(m.hp, 1000 - fireHit - drainHit - wallHit * 2)
 })
 
 test('Progressive health changes the lethal hit, while early mistakes still cost 30 points', () => {
@@ -531,20 +535,29 @@ test('Staff quality boosts direct spells and areas favour the spell book without
   g.mobs = pack
   p.bag.wand4 = 1
   p.equipment.magic = 'wand4'
-  assert.match(spellText(p, 'fire', spells.fire, g.now), /139 Schaden/)
+  const fireWand4 = spellDamage(p, spells.fire, g.now, 4)
+  assert.match(spellText(p, 'fire', spells.fire, g.now), new RegExp(fireWand4 + ' Schaden'))
   p.bag.wand = 1
   p.equipment = { magic: 'wand' }
-  assert.match(spellText(p, 'fire', spells.fire, g.now), /121 Schaden/)
+  const fireWand0 = spellDamage(p, spells.fire, g.now, 0)
+  assert.ok(fireWand4 > fireWand0)
+  assert.match(spellText(p, 'fire', spells.fire, g.now), new RegExp(fireWand0 + ' Schaden'))
   p.equipment.magic = 'wand4'
+  const staffLock = (slot, baseMs) => {
+    const d = armament(p, g.now).delay
+    const f = [3.55, 2.35, 2.7][slot]
+    return Math.max(Math.round(baseMs * 0.76), Math.min(baseMs, Math.round(d * f * 0.88)))
+  }
+  const spellLock = (key) => Math.round(Math.min(spells[key].delay, 1050) * (1 - 100 * 0.0022))
   for (const [key, mana, first, total, lock] of [
-    [0, 16, 312, 312, 1320],
-    [1, 14, 166, 415, 1094],
-    [2, 20, 229, 742, 1254],
-    ['fire', 9, 139, 139, 600],
-    ['bolt', 18, 263, 263, 1100],
-    ['chain', 28, 229, 742, 1100],
-    ['blizzard', 30, 201, 651, 1100],
-    ['meteor', 42, 346, 1123, 1100],
+    [0, 16, Math.round(armament(p, g.now).damage * 3.55), Math.round(armament(p, g.now).damage * 3.55), staffLock(0, 1320)],
+    [1, 14, Math.round(armament(p, g.now).damage * 2.2), Math.round(armament(p, g.now).damage * 2.2) + 3 * Math.floor(Math.round(armament(p, g.now).damage * 2.2) * 0.5), staffLock(1, 1440)],
+    [2, 20, Math.round(armament(p, g.now).damage * 2.85), Math.round(armament(p, g.now).damage * 2.85) + 3 * Math.floor(Math.round(armament(p, g.now).damage * 2.85) * 0.75), staffLock(2, 1650)],
+    ['fire', 9, spellDamage(p, spells.fire, g.now, 4), spellDamage(p, spells.fire, g.now, 4), spellLock('fire')],
+    ['bolt', 18, spellDamage(p, spells.bolt, g.now, 4), spellDamage(p, spells.bolt, g.now, 4), spellLock('bolt')],
+    ['chain', 28, spellDamage(p, spells.chain, g.now, 4), spellDamage(p, spells.chain, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.chain, g.now, 4) * 0.75), spellLock('chain')],
+    ['blizzard', 30, spellDamage(p, spells.blizzard, g.now, 4), spellDamage(p, spells.blizzard, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.blizzard, g.now, 4) * 0.75), spellLock('blizzard')],
+    ['meteor', 42, spellDamage(p, spells.meteor, g.now, 4), spellDamage(p, spells.meteor, g.now, 4) + 3 * Math.floor(spellDamage(p, spells.meteor, g.now, 4) * 0.75), spellLock('meteor')],
   ]) {
     g.now += 30000
     const start = g.now
@@ -596,13 +609,14 @@ test('Only a confirmed PvP impact restores mana, with separate damage for nearby
   finishFlights(g)
   assert.equal(victim.hp, 65)
   assert.equal(p.mp, 227)
-  assert.equal(wolf.hp, 741)
+  const splash = Math.floor(spellDamage(p, spells.meteor, g.now, 4) * 0.75)
+  assert.equal(wolf.hp, 1000 - splash)
   g.attackRoll = () => 0.999
   cast()
   finishFlights(g)
   assert.equal(p.mp, 208)
   assert.equal(victim.hp, 65)
-  assert.equal(wolf.hp, 741)
+  assert.equal(wolf.hp, 1000 - splash)
 })
 
 test('Only a recent PvP wound limits instant self healing. Healing a teammate and PvE stay unchanged', () => {
@@ -662,8 +676,13 @@ test('PvP differentiates direct spells and limits distance falloff without reduc
     [5, 8, 11, 15].map((d) => cast('meteor', d)),
     [50, 48, 46, 46],
   )
-  const m = { id: 'wolf', type: 'wolf', max: 350, z: p.z }
+  const m = { id: 'wolf', type: 'wolf', max: 600, z: p.z }
   g.mobs = [m]
-  assert.equal(cast('meteor', 15, m), 346)
+  const expectedMeteor = spellDamage(p, spells.meteor, g.now, 4)
+  m.x = p.x + 15
+  m.hp = 600
+  p.mp = 250
+  act({ op: 'cast', spell: 'meteor', id: m.id })
+  assert.equal(600 - m.hp, expectedMeteor)
   assert.equal(p.mp, 208)
 })

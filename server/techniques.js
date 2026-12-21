@@ -3,28 +3,89 @@ import { dist } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { samePlane } from './instances.js'
 
-const frost = ['bat', 'drake', 'wraith', 'astralWeaver']
-const flame = ['dragon', 'wyrm', 'spider']
-const beasts = ['wolf', 'bear', 'boar', 'harpy', 'skeleton', 'orc', 'orcChief', 'troll']
-const phasedBossTypes = new Set(['crystalColossus', 'astralWeaver'])
+const frost = ['bat', 'drake', 'wraith', 'astralLord', 'astralWeaver']
+const flame = ['dragon', 'wyrm', 'spider', 'cultist']
+const beasts = ['wolf', 'bear', 'boar', 'harpy', 'skeleton', 'orc', 'orcChief', 'troll', 'croc', 'shark']
+const phasedBossTypes = new Set(['colossus', 'astralLord', 'crystalColossus', 'astralWeaver'])
+
+// Small mobs stick to quick basic strikes unless promoted to elite/event.
+export const smallMobs = new Set([
+  'slime',
+  'spider',
+  'bat',
+  'crab',
+  'cobra',
+  'toad',
+  'wolf',
+  'orc',
+  'wraith',
+])
+
+const chargeTypes = new Set(['boar', 'bear', 'beetle', 'shark', 'croc', 'dreadKnight', 'drowBlade'])
+const coneTypes = new Set([
+  'skeleton',
+  'scorpion',
+  'mimic',
+  'orcChief',
+  'drowScout',
+  'drake',
+  'wyrm',
+  'dragon',
+  'serpent',
+])
+const slamTypes = new Set(['treant', 'troll', 'golem', 'colossus', 'crystalColossus', 'warden'])
+
+export function isSmallMob(m) {
+  if (!m) return true
+  if (m.elite || m.eventId || phasedBossTypes.has(m.type)) return false
+  const kind = species[m.type]
+  if (!kind || !kind.dmg) return true
+  return smallMobs.has(m.type)
+}
 
 export function isPhasedBoss(m) {
   return Boolean(m && (m.elite === 'boss' || phasedBossTypes.has(m.type)))
 }
 
+function setWindup(m, now, delay, kind, tech) {
+  m.windupUntil = now + delay
+  m.windupDelay = delay
+  m.windupKind = kind
+  m.windupTech = tech
+}
+
 function phaseMessage(m, phase) {
   const label = m.title || species[m.type]?.name || 'Boss'
-  if (m.type === 'crystalColossus')
+  if (m.type === 'colossus' || m.type === 'crystalColossus')
     return phase === 2
       ? label + ' lässt den Boden erzittern – weicht den Kristallringen aus!'
       : label + ' bricht in tödliche Kristallsplitter aus – Bewegung halten!'
-  if (m.type === 'astralWeaver')
+  if (m.type === 'astralLord' || m.type === 'astralWeaver')
     return phase === 2
       ? label + ' zerreißt den Raum – meidet die leuchtenden Rissfelder!'
       : label + ' entfesselt den Sternenwirbel – weicht den Einschlägen aus!'
   return phase === 2
     ? label + ' gerät in Raserei – weicht den markierten Flächen aus!'
     : label + ' sammelt seine letzte Kraft für einen vernichtenden Ansturm!'
+}
+
+// Interrupt a regular (non-boss) mob's telegraphed big attack and open a counter window.
+export function interruptWindUp(g, m, p) {
+  if (!m || m.name || !(m.windupUntil > g.now)) return false
+  if (isPhasedBoss(m) || m.elite === 'boss') return false
+  const before = g.hazards.zones.length
+  g.hazards.zones = g.hazards.zones.filter((z) => z.source !== m.id)
+  m.windupUntil = 0
+  m.windupDelay = 0
+  m.windupKind = undefined
+  m.windupTech = undefined
+  if (g.hazards.zones.length === before) return false
+  m.exposedUntil = Math.max(m.exposedUntil || 0, g.now + 2600)
+  m.attackAt = Math.max(m.attackAt || 0, g.now + 1300)
+  const label = m.title || species[m.type]?.name || 'Gegner'
+  g.note(p, 'Unterbrochen! ' + label + ' gerät kurz ins Wanken.', 'gold')
+  g.event(m, 'splash', m)
+  return true
 }
 
 // Check boss HP thresholds (65% -> Phase 2, 30% -> Phase 3) and fire a clearly telegraphed salvo.
@@ -40,9 +101,9 @@ export function triggerBossPhase(g, m, q, strike) {
     if (samePlane(p, m) && dist(p, m) <= 30) g.note(p, notice, 'gold')
   }
   const type =
-    m.type === 'crystalColossus'
+    m.type === 'colossus' || m.type === 'crystalColossus'
       ? 'quake'
-      : m.type === 'astralWeaver'
+      : m.type === 'astralLord' || m.type === 'astralWeaver'
         ? 'shock'
         : flame.includes(m.type)
           ? 'fire'
@@ -69,6 +130,7 @@ export function triggerBossPhase(g, m, q, strike) {
     g.hazards.zones.push({
       ...spot,
       r,
+      shape: 'circle',
       ice: type === 'ice',
       tech: type,
       phase: next,
@@ -76,6 +138,7 @@ export function triggerBossPhase(g, m, q, strike) {
       delay,
       until: g.now + delay,
       damage,
+      instance: m.instance || null,
     })
   }
   // Wave 2 follows 1.4s later as staggered perimeter rings around the boss, rewarding movement without overlapping wave 1.
@@ -87,6 +150,7 @@ export function triggerBossPhase(g, m, q, strike) {
       x: m.x + Math.sin(a) * 3.8,
       z: m.z + Math.cos(a) * 3.8,
       r: 2.6,
+      shape: 'circle',
       ice: false,
       tech: 'quake',
       phase: next,
@@ -94,21 +158,27 @@ export function triggerBossPhase(g, m, q, strike) {
       delay: wave2Delay,
       until: g.now + wave2Delay,
       damage,
+      instance: m.instance || null,
     })
   }
+  setWindup(m, g.now, delay, 'slam', type)
   m.techAt = g.now + wave2Delay + 2800
   m.attackAt = g.now + delay + 900
   return true
 }
 
 export function windUp(g, m, q, strike) {
+  if (isSmallMob(m)) return false
   const boss = m.elite === 'boss' || phasedBossTypes.has(m.type)
   const enraged = (m.elite || phasedBossTypes.has(m.type)) && m.hp < m.max * (boss ? 0.6 : 0.33)
   const attacks = (m.attacks = (m.attacks || 0) + 1)
   if (attacks === 1 || m.techAt > g.now || m.type === 'warden') return false
   if (triggerBossPhase(g, m, q, strike)) return true
-  // With a visible wind-up, players can dodge by leaving the marked area.
-  const alternate = (m.elite || phasedBossTypes.has(m.type)) && (m.pattern = (m.pattern || 0) + 1) % 2 === 0
+
+  const aim = Math.atan2(q.x - m.x, q.z - m.z)
+  m.a = aim
+  const step = (m.pattern = (m.pattern || 0) + 1)
+  const alternate = (m.elite || phasedBossTypes.has(m.type)) && step % 2 === 0
   const type = alternate
     ? 'quake'
     : flame.includes(m.type)
@@ -118,32 +188,101 @@ export function windUp(g, m, q, strike) {
         : beasts.includes(m.type)
           ? 'roar'
           : 'shock'
-  const point = type === 'quake' || (type === 'roar' && dist(m, q) < 2) ? m : q
-  const delay = boss ? 1700 : 1450
-  const r = boss ? 3.9 : m.elite ? 3.1 : 2.25
-  const damage = Math.round(strike * (type === 'roar' ? 1.1 : 1.38))
-  const points = [{ x: point.x, z: point.z }]
-  if (enraged)
-    for (const p of g.players)
-      if (
-        !invisible(p, g.now) &&
-        points.length < (boss ? 3 : 2) &&
-        dist(m, p) < 13 &&
-        points.every((v) => dist(v, p) > r * 1.65)
-      )
-        points.push({ x: p.x, z: p.z })
-  for (const spot of points)
+
+  // Choose tactical attack shape by creature archetype (bosses keep circle/quake compatibility).
+  let shape = 'circle'
+  let windupKind = 'cast'
+  if (type === 'quake' || (!boss && slamTypes.has(m.type))) {
+    shape = 'circle'
+    windupKind = 'slam'
+  } else if (!boss && chargeTypes.has(m.type)) {
+    shape = 'line'
+    windupKind = 'charge'
+  } else if (!boss && coneTypes.has(m.type)) {
+    shape = 'cone'
+    windupKind = 'cleave'
+  } else if (boss) {
+    windupKind = type === 'roar' ? 'cleave' : type === 'quake' ? 'slam' : 'cast'
+  }
+
+  const delay = boss
+    ? 1750
+    : shape === 'line'
+      ? 1400
+      : shape === 'cone'
+        ? 1550
+        : windupKind === 'slam'
+          ? 1650
+          : 1500
+  const r = boss ? 3.9 : m.elite ? 3.2 : shape === 'cone' ? 5.2 : windupKind === 'slam' ? 3.3 : 2.5
+  const damage = Math.round(strike * (type === 'roar' ? 1.15 : shape === 'line' ? 1.45 : 1.42))
+
+  if (shape === 'line') {
+    const length = m.elite ? 7.2 : 6.0
+    const width = m.elite ? 2.5 : 2.1
     g.hazards.zones.push({
-      ...spot,
-      r,
+      x: m.x,
+      z: m.z,
+      a: aim,
+      length,
+      width,
+      r: length,
+      shape: 'line',
       ice: type === 'ice',
       tech: type,
       source: m.id,
       delay,
       until: g.now + delay,
       damage,
+      instance: m.instance || null,
     })
-  m.techAt = g.now + (boss ? (enraged ? 3800 : 5800) : m.elite ? (enraged ? 5500 : 7400) : 10500)
+  } else if (shape === 'cone') {
+    const arc = m.elite ? 1.95 : 1.65
+    g.hazards.zones.push({
+      x: m.x,
+      z: m.z,
+      a: aim,
+      r,
+      arc,
+      shape: 'cone',
+      ice: type === 'ice',
+      tech: type,
+      source: m.id,
+      delay,
+      until: g.now + delay,
+      damage,
+      instance: m.instance || null,
+    })
+  } else {
+    const centered = type === 'quake' || windupKind === 'slam' || (type === 'roar' && dist(m, q) < 2)
+    const point = centered ? m : q
+    const points = [{ x: point.x, z: point.z }]
+    if (enraged)
+      for (const p of g.players)
+        if (
+          !invisible(p, g.now) &&
+          points.length < (boss ? 3 : 2) &&
+          dist(m, p) < 13 &&
+          points.every((v) => dist(v, p) > r * 1.65)
+        )
+          points.push({ x: p.x, z: p.z })
+    for (const spot of points)
+      g.hazards.zones.push({
+        ...spot,
+        r,
+        shape: 'circle',
+        ice: type === 'ice',
+        tech: type,
+        source: m.id,
+        delay,
+        until: g.now + delay,
+        damage,
+        instance: m.instance || null,
+      })
+  }
+
+  setWindup(m, g.now, delay, windupKind, type)
+  m.techAt = g.now + (boss ? (enraged ? 3800 : 5800) : m.elite ? (enraged ? 5400 : 7200) : 8600)
   m.attackAt = g.now + delay + 800
   return true
 }

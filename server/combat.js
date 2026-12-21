@@ -21,6 +21,7 @@ import { freeCombat } from './testProfile.js'
 import { healingPower } from '../client/vitals.js'
 import { samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
+import { interruptWindUp } from './techniques.js'
 
 export function recharge(p, key, now, seconds) {
   if (key === 'heal') p.healDelay = seconds
@@ -210,8 +211,9 @@ export function weaponAttack(g, s, msg, pay) {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
     const factor = (t?.factor || 1) * (crit ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
+      const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const first = Math.round(damage * factor) + burn
+      const first = Math.round(damage * factor * exposed) + burn
       return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first }
     }
     const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
@@ -239,6 +241,8 @@ export function weaponAttack(g, s, msg, pay) {
       m.slow = Math.max(m.slow || 0, g.now + dur)
     }
     if (!m.name && !magic && ench.slowMs > 0) m.slow = Math.max(m.slow || 0, g.now + ench.slowMs)
+    if (!m.name && ['lunge', 'heavy', 'quake', 'break', 'snare', 'freeze', 'wave', 'cleave'].includes(kind))
+      interruptWindUp(g, m, p)
     g.hit(p, m, d, magic, rangedHit)
     if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
       m.weak = Math.max(m.weak || 0, g.now + 6000)

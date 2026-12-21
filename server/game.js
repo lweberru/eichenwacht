@@ -18,7 +18,7 @@ import { maxHomes } from '../client/estate.js'
 import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.js'
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
-import { windUp } from './techniques.js'
+import { windUp, interruptWindUp } from './techniques.js'
 import { recoverySeconds, duelHealSeconds, repairCost, longestShot } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
@@ -1602,7 +1602,12 @@ export class Game {
     this.completeOnboarding(p, 'magic')
     const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
     recharge(p, key, now, duelHeal ? duelHealSeconds : recoverySeconds[key])
-    s.next = now + Math.min(spell.delay, 1100)
+    const pvpCast = !!(foe?.name || duelHeal || p.duelUntil > now)
+    s.next =
+      now +
+      Math.round(
+        Math.min(spell.delay, pvpCast ? 1100 : 1050) * (1 - rank(p, 'magic') * (pvpCast ? 0.0011 : 0.0022)),
+      )
     if (lasting) return effect()
     if (field || (spell.power && !foe)) {
       const aim = field ? { x: point.x, z: point.z } : freePoint(p, heading, spell.range)
@@ -1615,12 +1620,14 @@ export class Game {
     if (foe) {
       if (!lands(this, p, foe, key, 'magic')) return
       const tier = armament(p, now).weapon?.tier || 0
-      const raw = Math.round(spellDamage(p, spell, now, tier) * ench.spellMult)
+      const exposed = !foe.name && foe.exposedUntil > now ? 1.35 : 1
+      const raw = Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed)
       const damage = foe.name
         ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
         : raw
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
+        if (!foe.name && ['ice', 'bolt', 'blizzard', 'chain'].includes(key)) interruptWindUp(this, foe, p)
         this.elements.plan(key, foe)?.(p)
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
@@ -2090,6 +2097,7 @@ export class Game {
         m.goal = { x: m.base.x + Math.sin(a) * r, z: m.base.z + Math.cos(a) * r }
         m.roamUntil = now + 3000 + Math.random() * 6000
       }
+      if (m.windupUntil > now) continue
       const dest = q || m.goal,
         d = dist(m, dest)
       const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
@@ -2250,6 +2258,16 @@ export class Game {
           eventId: m.eventId,
           elite: m.elite,
           title: m.title,
+          windup:
+            m.windupUntil > this.now
+              ? {
+                  until: m.windupUntil,
+                  delay: m.windupDelay,
+                  kind: m.windupKind,
+                  tech: m.windupTech,
+                }
+              : undefined,
+          exposed: m.exposedUntil > this.now ? m.exposedUntil : undefined,
         })
       }
     return {
@@ -2261,7 +2279,9 @@ export class Game {
       combat: combatTime(p, this.now),
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
-      warnings: this.hazards.zones.filter((o) => samePlane(p, o) && (near(o) || dist(p, o) <= o.r)),
+      warnings: this.hazards.zones.filter(
+        (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0)),
+      ),
       boss: this.hunts.snapshot(),
       trail: this.trail(s),
       canTrack: this.hasTrack(s) || undefined,

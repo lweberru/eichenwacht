@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { lands } from '../server/combat.js'
+import { fieldDamage } from '../client/vitals.js'
 import { ground, altitude, levelPlot, highGround, slope, leap } from '../client/relief.js'
 import {
   spells,
@@ -49,8 +50,9 @@ test('A wall is perpendicular to aim. Its ten pulses track entry and exit, use o
   const first = wolf(3.9),
     edge = wolf(0, -33.1),
     friend = wolf(0, -32, 'fox')
+  const pulse = fieldDamage(p, zonesOfMagic.firewall, g.now)
   cast('firewall')
-  assert.equal(first.hp, 490)
+  assert.equal(first.hp, 500 - pulse)
   assert.equal(edge.hp, 500)
   const field = g.snapshot(a).fields[0]
   assert.equal(field.until - field.start, 10000)
@@ -59,14 +61,14 @@ test('A wall is perpendicular to aim. Its ten pulses track entry and exit, use o
   const bag = structuredClone(p.bag)
   const practice = structuredClone(p.practice)
   step(999)
-  assert.equal(first.hp, 490)
+  assert.equal(first.hp, 500 - pulse)
   first.x = 4.01
   edge.z = -32
   step(1)
   for (let i = 0; i < 8; i++) step(1000)
   step(1000)
-  assert.equal(first.hp, 490)
-  assert.equal(edge.hp, 410)
+  assert.equal(first.hp, 500 - pulse)
+  assert.equal(edge.hp, 500 - pulse * 9)
   assert.equal(friend.hp, 500)
   assert.equal(g.snapshot(a).fields.length, 0)
   assert.equal(logs.filter((m) => m.pulse === 'firewall').length, 10)

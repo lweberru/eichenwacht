@@ -83,14 +83,14 @@ export const techniques = {
     move('Splitterhagel', 'shatter', 2.25, 17, 13, 1520, 1, burst(4.5, 6)),
   ],
   magic: [
-    { ...move('Sternlanze', 'beam', 3, 16, 6, 1320, 6), lockFactor: 3.55 },
+    { ...move('Sternlanze', 'beam', 3.55, 16, 6, 1320, 6), lockFactor: 3.55 },
     {
-      ...move('Eisblüte', 'freeze', 1.6, 14, 10, 1440, 1, burst(4.8, 6)),
+      ...move('Eisblüte', 'freeze', 2.2, 14, 10, 1440, 1, burst(4.8, 6)),
       lockFactor: 2.35,
       splash: 0.5,
     },
     {
-      ...move('Supernova', 'nova', 2.2, 20, 14, 1650, 0, circle(8, 6.5)),
+      ...move('Supernova', 'nova', 2.85, 20, 14, 1650, 0, circle(8, 6.5)),
       lockFactor: 2.7,
       splash: 0.75,
     },

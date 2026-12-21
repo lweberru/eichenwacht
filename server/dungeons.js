@@ -1,10 +1,32 @@
-import { dist, safe } from '../client/world.js'
+import { dist, safe, clear, nearby } from '../client/world.js'
 import { sight, depthAt, species } from '../client/depths.js'
 import { activated, complete } from '../client/labyrinth.js'
 import { maxima, train } from '../client/progression.js'
 import { allied } from './teams.js'
 import { perform } from './performance.js'
 import { samePlane } from './instances.js'
+
+// Authoritative hit check for circular zones, frontal cones and charge lanes.
+export function zoneHits(z, p) {
+  if (z.shape === 'line') {
+    const dx = p.x - z.x,
+      dz = p.z - z.z
+    const sa = Math.sin(z.a || 0),
+      ca = Math.cos(z.a || 0)
+    const along = dx * sa + dz * ca
+    const perp = Math.abs(dx * ca - dz * sa)
+    return along >= -0.45 && along <= (z.length || z.r || 6) && perp <= (z.width || 2.1) / 2 + 0.25
+  }
+  if (z.shape === 'cone') {
+    const d = dist(z, p)
+    if (d > (z.r || 4.8)) return false
+    if (d < 0.75) return true
+    const angle = Math.atan2(p.x - z.x, p.z - z.z)
+    const diff = Math.abs(Math.atan2(Math.sin(angle - (z.a || 0)), Math.cos(angle - (z.a || 0))))
+    return diff <= (z.arc || 1.65) / 2 + 0.08
+  }
+  return dist(z, p) <= z.r
+}
 
 export function awaken(game, p, o) {
   const d = depthAt(p)
@@ -100,10 +122,37 @@ export class Hazards {
       const attacker = z.source ? game.mobs.find((m) => m.id === z.source && m.hp > 0) : null
       if (z.source && !attacker) return false
       if (z.until > now) return true
+      if (attacker && attacker.windupUntil <= now) {
+        attacker.windupUntil = 0
+        attacker.windupDelay = 0
+        attacker.windupKind = undefined
+        attacker.windupTech = undefined
+      }
+      if (attacker && z.shape === 'line') {
+        const a = z.a || 0
+        const want = Math.min((z.length || 6) * 0.72, 4.8)
+        const obstacles = nearby(attacker, game.db.homes)
+        let moved = 0
+        for (let step = 0.4; step <= want + 0.01; step += 0.4) {
+          const pt = {
+            x: attacker.x + Math.sin(a) * Math.min(step, want),
+            z: attacker.z + Math.cos(a) * Math.min(step, want),
+          }
+          if (safe(pt) || !clear(pt, obstacles, 0.4)) break
+          moved = Math.min(step, want)
+        }
+        if (moved > 0) {
+          attacker.x += Math.sin(a) * moved
+          attacker.z += Math.cos(a) * moved
+          attacker.a = a
+        }
+      }
       if (z.tech === 'fire' || z.tech === 'ice') game.elements.plan(z.tech, z)?.(attacker)
+      let hits = 0
       for (const p of players) {
-        if (p.death || safe(p) || !samePlane(z, p) || dist(z, p) > z.r || !sight(z, p)) continue
-        if (attacker && !sight(attacker, p)) continue
+        if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !sight(z, p)) continue
+        if (attacker && z.shape !== 'line' && !sight(attacker, p)) continue
+        hits++
         if (z.tech === 'roar') p.sp = Math.max(0, p.sp - 16)
         const source = attacker || {
           type: z.boss ? 'warden' : z.ice ? 'frostTrap' : 'fireTrap',
@@ -119,6 +168,16 @@ export class Hazards {
         )
         if (z.ice) p.slow = now + 1700
         game.hurt(p, z.damage, source, true, 0.5)
+      }
+      if (attacker) {
+        if (hits === 0) {
+          attacker.exposedUntil = Math.max(attacker.exposedUntil || 0, now + 3000)
+          const label = attacker.title || species[attacker.type]?.name || 'Gegner'
+          for (const p of players)
+            if (!p.death && samePlane(attacker, p) && dist(attacker, p) <= 14)
+              game.note(p, 'Ausgewichen! ' + label + ' ist kurz offen.', 'gold')
+        }
+        game.event(attacker, z.shape === 'line' ? 'bite' : 'splash', attacker)
       }
       return false
     })

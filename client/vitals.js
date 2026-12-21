@@ -107,16 +107,26 @@ export function spellDamage(p, spell, now, tier = 0, duel = false) {
     return Math.round((low + (high - low) * Math.min(1, (bonus + 3 * tier) / 62) ** 1.5) * multiplier)
   }
   return Math.round(
-    (spell.power + bonus + Math.round((0.5 * magic + 0.1 * knowledge + 6 * tier) * spell.scaling)) *
+    (spell.power * 1.18 +
+      bonus * 1.15 +
+      Math.round((0.68 * magic + 0.14 * knowledge + 11 * tier) * spell.scaling)) *
       multiplier,
   )
 }
 
-export function fieldDamage(p, field, now) {
+export function fieldDamage(p, field, now, duel = false) {
   // Spread the extra damage over the field's lifetime. A trap fires once.
   const pulses = field.trigger ? 1 : field.duration
   const skill = rank(p, 'magic') + rank(p, 'evaluate') * 0.5
+  if (duel) {
+    return (
+      field.damage + Math.floor(skill / (field.trigger ? 6 : 42)) + Math.round(magicPower(p, now) / pulses)
+    )
+  }
+  const tier = worn(p, 'magic')?.tier || 0
   return (
-    field.damage + Math.floor(skill / (field.trigger ? 6 : 42)) + Math.round(magicPower(p, now) / pulses)
+    field.damage +
+    Math.floor(skill / (field.trigger ? 4.5 : 22)) +
+    Math.round((magicPower(p, now) * 1.35 + tier * 6) / pulses)
   )
 }

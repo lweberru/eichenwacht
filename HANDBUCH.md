@@ -210,9 +210,9 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 | Armbrustschießen | 1 | Durchschuss | 0 | 220 % | 11 Ausdauer + 1 Pfeil | 1,32 s | 6 s | Durchschlägt eine Reihe · 28 m · Linie · bis 4 Ziele |
 | Armbrustschießen | 2 | Widerhaken | 10 | 245 % | 14 Ausdauer + 1 Pfeil | 1,42 s | 10 s | Monster erleidet 6 s lang +6 Schaden je Treffer · 26 m · Einzelziel |
 | Armbrustschießen | 3 | Splitterhagel | 25 | 225 % | 17 Ausdauer + 1 Pfeil | 1,52 s | 13 s | Explodiert am Ziel · 25 m · Radius 4.5 m · bis 6 Ziele |
-| Magie | 1 | Sternlanze | 0 | 300 % | 16 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
-| Magie | 2 | Eisblüte | 10 | 160 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern · 21 m · Radius 4.8 m · bis 6 Ziele |
-| Magie | 3 | Supernova | 25 | 220 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern · 6,5 m · Rundum · bis 8 Ziele |
+| Magie | 1 | Sternlanze | 0 | 355 % | 16 Mana + 1 Sternkraut | 1,32 s | 6 s | Fokussierter Lichtstrahl, +8 Punkte Trefferchance · 26 m · Einzelziel |
+| Magie | 2 | Eisblüte | 10 | 220 % | 14 Mana + 1 Sternkraut | 1,44 s | 10 s | Bremst 3 s, gefriert Wasser und löscht Feuer · 50 % an weiteren Monstern · 21 m · Radius 4.8 m · bis 6 Ziele |
+| Magie | 3 | Supernova | 25 | 285 % | 20 Mana + 1 Sternkraut | 1,65 s | 14 s | Lichtwelle im ganzen Umkreis · 75 % an weiteren Monstern · 6,5 m · Rundum · bis 8 Ziele |
 | Ringen | 1 | Haken | 0 | 300 % | 8 Ausdauer | 1,02 s | 4 s | Wuchtiger Einzeltreffer · 2,1 m · Einzelziel |
 | Ringen | 2 | Griff | 10 | 245 % | 10 Ausdauer | 1,04 s | 8 s | Bremst 4 s, im PvP 1,3 s · 2,1 m · Einzelziel |
 | Ringen | 3 | Donnerfaust | 25 | 300 % | 15 Ausdauer | 1,24 s | 10 s | Druckwelle nach vorn · 3,8 m · 135° · bis 4 Ziele |
@@ -311,11 +311,11 @@ Rüstungskunde steigt beim Einstecken von Treffern mit mindestens einem Rüstung
 | Turmwache | Fernkampf | Selten | 40 Grundschaden | Armbrustschießen 25 | – |
 | Schattensporn | Fernkampf | Episch | 46 Grundschaden | Armbrustschießen 45 | – |
 | Zorn der Jagd | Fernkampf | Legendär | 54 Grundschaden | Armbrustschießen 70 | – |
-| Eschenstab | Zauberstab | Gewöhnlich | 23 Grundschaden | Ab Rang 0 | – |
-| Runenstab | Zauberstab | Ungewöhnlich | 27 Grundschaden | Magie 10 | – |
-| Sternenast | Zauberstab | Selten | 32 Grundschaden | Magie 25 | – |
-| Stab der Gezeiten | Zauberstab | Episch | 38 Grundschaden | Magie 45 | – |
-| Erstes Licht | Zauberstab | Legendär | 46 Grundschaden | Magie 70 | – |
+| Eschenstab | Zauberstab | Gewöhnlich | 19 Grundschaden | Ab Rang 0 | – |
+| Runenstab | Zauberstab | Ungewöhnlich | 23 Grundschaden | Magie 10 | – |
+| Sternenast | Zauberstab | Selten | 28 Grundschaden | Magie 25 | – |
+| Stab der Gezeiten | Zauberstab | Episch | 34 Grundschaden | Magie 45 | – |
+| Erstes Licht | Zauberstab | Legendär | 42 Grundschaden | Magie 70 | – |
 | Stahlklinge | Nahkampf | Gewöhnlich | 26 Grundschaden | Ab Rang 0 | – |
 | Wachschwert | Nahkampf | Ungewöhnlich | 30 Grundschaden | Schwertkampf 10 | – |
 | Falkenschneide | Nahkampf | Selten | 35 Grundschaden | Schwertkampf 25 | – |

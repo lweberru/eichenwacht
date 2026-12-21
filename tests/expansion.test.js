@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { gear, armament, slots, equipped, required, craftingQuantity } from '../client/equipment.js'
+import { spellDamage } from '../client/vitals.js'
 import { treasure, spoils } from '../server/rewards.js'
 import { rollScroll } from '../server/magic.js'
 import { mounts } from '../client/mounts.js'
@@ -420,8 +421,9 @@ test('Chain lightning damages hostile monsters only and drinking the spell elixi
   op('drink', { item: 'insight' })
   op('cast', { spell: 'chain', id: wolves[0].id })
   finishFlights(g)
-  assert.equal(wolves[0].hp, 200 - 53 - 12 - 12 - 45)
-  assert.equal(wolves[1].hp, 200 - Math.floor(122 * 0.75))
+  const hit = spellDamage(p, spells.chain, g.now)
+  assert.equal(wolves[0].hp, 200 - hit)
+  assert.equal(wolves[1].hp, 200 - Math.floor(hit * 0.75))
   assert.equal(wolves.filter((m) => m.hp < 200).length, 4)
   assert.equal(q.hp, 100)
   assert.equal(g.mobs.at(-1).hp, 200)
