@@ -2,12 +2,33 @@ import { organize } from './habitats.js'
 import { strength, addOrcs, addBastions } from './frontier.js'
 import { mounts } from '../client/mounts.js'
 import { addHerds, addFauna, addWaterFauna } from './fauna.js'
+import { addEncounters } from './encounters.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
 import { species } from '../client/depths.js'
+import { fauna } from '../client/bestiary.js'
+import { biome } from '../client/land.js'
 
-function spawn(point, index) {
-  const base = { ...point, id: point.id + '~' + index }
+function spawn(point, index, homes = []) {
+  let x = point.x,
+    z = point.z
+  if (point.count > 1) {
+    const a = (index / point.count) * Math.PI * 2 + 0.4
+    const r = point.count >= 4 ? 1.9 + (index % 2) * 0.65 : 1.45
+    const cand = { x: point.x + Math.sin(a) * r, z: point.z + Math.cos(a) * r }
+    const kind = fauna[point.type]
+    const mode = species[point.type]?.aquatic ? 'water' : species[point.type]?.amphibious ? true : false
+    const sameBiome =
+      !kind?.habitat ||
+      ['crypt', 'mine', 'sea', 'lake'].includes(kind.habitat) ||
+      kind.bastion ||
+      biome(cand.x, cand.z) === kind.habitat
+    if (sameBiome && clear(cand, nearby(cand, homes), 0.45, mode) && (!species[point.type]?.dmg || !safe(cand))) {
+      x = cand.x
+      z = cand.z
+    }
+  }
+  const base = { ...point, x, z, id: point.id + '~' + index }
   const stats = strength(point)
   return { ...base, base, hp: stats.max, ...stats, a: Math.random() * 6, point: point.id }
 }
@@ -35,7 +56,8 @@ export function populate(game) {
     }
   }
   organize(game.db)
-  game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i)))
+  addEncounters(game.db)
+  game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
 }
 export function editSpawn(game, m) {
   const points = game.db.spawns

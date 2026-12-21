@@ -32,7 +32,76 @@ export function gate(transmit, leave, audio) {
     connected = false,
     registration = true,
     online = 0,
-    shownRecovery = ''
+    shownRecovery = '',
+    ingameRecovery = { code: '', error: '' },
+    ingameRecoveryEl = null
+
+  function renderIngameRecovery() {
+    if (!ingameRecoveryEl || !ingameRecoveryEl.isConnected) return
+    const has = !!account?.hasRecovery
+    let html =
+      '<p>' +
+      (has
+        ? 'Wiederherstellungscode ist aktiv. Aus Sicherheitsgründen wird ein Code nie im Klartext gespeichert – mit deinem Passwort kannst du jederzeit einen neuen Code erzeugen (der alte wird dadurch ungültig).'
+        : 'Dein Konto hat noch keinen Wiederherstellungscode. Gib dein aktuelles Passwort ein, um jetzt deinen persönlichen Code zu erstellen.') +
+      '</p>'
+    if (ingameRecovery.code) {
+      html +=
+        '<div class="recovery-box" style="margin:.5rem 0;padding:.6rem .75rem;border:1px solid #d5b579;border-radius:8px;background:rgba(36,28,18,.78)">' +
+        '<strong>Dein neuer Wiederherstellungscode (einmalig angezeigt)</strong>' +
+        '<p style="margin:.3rem 0">Notiere oder kopiere ihn sicher:</p>' +
+        '<code style="display:block;font-size:1.05em;letter-spacing:.06em;margin:.35rem 0">' +
+        esc(ingameRecovery.code) +
+        '</code>' +
+        '<div class="options">' +
+        '<button type="button" data-copy-rec="1">Code kopieren</button>' +
+        '<button type="button" data-hide-rec="1">Ausblenden</button>' +
+        '</div></div>'
+    }
+    if (ingameRecovery.error) {
+      html += '<p style="color:#ff9482;margin:.35rem 0">' + esc(ingameRecovery.error) + '</p>'
+    }
+    html +=
+      '<form class="ingame-recovery-form" style="display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-top:.4rem">' +
+      '<input type="password" name="pw" minlength="12" maxlength="128" autocomplete="current-password" placeholder="Aktuelles Passwort" required style="flex:1 1 170px;min-width:140px">' +
+      '<button type="submit">' +
+      (has ? 'Neuen Code erzeugen' : 'Code erstellen') +
+      '</button></form>'
+    ingameRecoveryEl.innerHTML = html
+    const copyBtn = ingameRecoveryEl.querySelector('[data-copy-rec]')
+    if (copyBtn) {
+      copyBtn.onclick = () => {
+        navigator.clipboard?.writeText(ingameRecovery.code).then(
+          () => {
+            copyBtn.textContent = 'Kopiert!'
+          },
+          () => {},
+        )
+      }
+    }
+    const hideBtn = ingameRecoveryEl.querySelector('[data-hide-rec]')
+    if (hideBtn) {
+      hideBtn.onclick = () => {
+        ingameRecovery = { code: '', error: '' }
+        renderIngameRecovery()
+      }
+    }
+    const form = ingameRecoveryEl.querySelector('.ingame-recovery-form')
+    if (form) {
+      form.onsubmit = (ev) => {
+        ev.preventDefault()
+        const pw = form.elements.pw.value
+        if (!pw || pw.length < 12) {
+          ingameRecovery = { code: '', error: 'Gib dein aktuelles Passwort ein.' }
+          renderIngameRecovery()
+          return
+        }
+        ingameRecovery = { code: '', error: '' }
+        secret({ op: 'newRecovery', password: pw })
+        form.elements.pw.value = ''
+      }
+    }
+  }
   function layout(inner, wide = false) {
     drafts.reset()
     root.dataset.stage = mode
@@ -125,15 +194,19 @@ export function gate(transmit, leave, audio) {
     }
     if (a.admin) html += button('Welt verwalten', 'admin')
     html +=
-      '<details class="recovery-panel"><summary>Kontoschutz · ' +
-      (a.hasRecovery ? 'Wiederherstellungscode aktiv' : 'Wiederherstellungscode einrichten') +
+      '<details class="recovery-panel"' +
+      (a.hasRecovery ? '' : ' open') +
+      '><summary>Kontoschutz · ' +
+      (a.hasRecovery ? 'Wiederherstellungscode aktiv' : 'Wiederherstellungscode einrichten (empfohlen)') +
       '</summary><p>' +
       (a.hasRecovery
-        ? 'Du kannst jederzeit einen neuen Wiederherstellungscode erzeugen. Der vorherige Code wird dadurch ungültig.'
-        : 'Richte einen einmaligen Wiederherstellungscode ein, um dein Konto bei vergessenem Passwort wiederherstellen zu können.') +
+        ? 'Aus Sicherheitsgründen wird ein bestehender Code nie im Klartext gespeichert. Du kannst mit deinem Passwort jederzeit einen neuen Code erzeugen (der vorherige wird dadurch ungültig).'
+        : 'Dein Konto hat noch keinen Wiederherstellungscode. Gib dein aktuelles Passwort ein, um jetzt deinen persönlichen Code zu erstellen und sicher zu notieren.') +
       '</p><form id="new-recovery">' +
       input('currentPassword', 'Aktuelles Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
-      '<button type="submit">Neuen Code erzeugen</button></form></details>'
+      '<button type="submit">' +
+      (a.hasRecovery ? 'Neuen Code erzeugen' : 'Wiederherstellungscode erstellen') +
+      '</button></form></details>'
     if (a.bootstrap)
       html +=
         '<details><summary>Serververwaltung einrichten</summary><p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
@@ -211,7 +284,8 @@ export function gate(transmit, leave, audio) {
     const raw = new TextEncoder().encode(JSON.stringify(payload))
     const box = nacl.box(raw, nonce, key, pair.secretKey)
     busy = true
-    q('button[type=submit]').disabled = true
+    const btn = q('button[type=submit]')
+    if (btn) btn.disabled = true
     transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
   }
   root.oninput = (e) => {
@@ -390,6 +464,14 @@ export function gate(transmit, leave, audio) {
         q('#account-error').textContent = 'Gespeichert.'
         return true
       }
+      if (m.recoveryResult) {
+        busy = false
+        if (m.recoveryResult.hasRecovery && account) account.hasRecovery = true
+        if (m.recoveryResult.code) ingameRecovery = { code: m.recoveryResult.code, error: '' }
+        else if (m.recoveryResult.error) ingameRecovery = { code: '', error: m.recoveryResult.error }
+        renderIngameRecovery()
+        return true
+      }
       if (m.adminState) {
         if (
           mode === 'admin' &&
@@ -403,6 +485,10 @@ export function gate(transmit, leave, audio) {
         return true
       }
       return false
+    },
+    recoveryControls(el) {
+      ingameRecoveryEl = el
+      renderIngameRecovery()
     },
   }
 }

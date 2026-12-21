@@ -11,6 +11,7 @@ import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
 import { friends, teamLimit } from './teams.js'
 import { remember, recall, speechFact } from './memories.js'
+import { lookupHandbook } from './handbookKnowledge.js'
 
 export function occasion(g) {
   const boss = g.hunts.boss
@@ -195,7 +196,7 @@ const ALLOWED_ACTIONS = new Set([
 function cleanSpeech(text) {
   if (typeof text !== 'string') return ''
   const clean = text.trim().replace(/^[„"»]|[“"«]$/g, '')
-  if (clean.length < 3 || clean.length > 140 || /[<>\x00-\x1f{}]|https?:|^\//i.test(clean)) return ''
+  if (clean.length < 3 || clean.length > 260 || /[<>\x00-\x1f{}]|https?:|^\//i.test(clean)) return ''
   return clean
 }
 
@@ -311,13 +312,14 @@ async function talk(controller, r, a, reader, question, overheard = false) {
         {
           role: 'system',
           content:
-            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
+            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
         },
         {
           role: 'user',
           content: JSON.stringify({
             situation: situation(g, r, a),
             erinnerungenAnSpieler: recall(g, listener.id, 'agent:' + p.id),
+            handbuchWissen: lookupHandbook(question),
             zuletzt: thread,
             anrede: question,
             mitgehoert: overheard || undefined,

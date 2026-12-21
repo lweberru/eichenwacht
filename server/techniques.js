@@ -3,9 +3,9 @@ import { dist } from '../client/world.js'
 import { species } from '../client/depths.js'
 import { samePlane } from './instances.js'
 
-const frost = ['bat', 'drake', 'wraith', 'astralLord', 'astralWeaver']
-const flame = ['dragon', 'wyrm', 'spider', 'cultist']
-const beasts = ['wolf', 'bear', 'boar', 'harpy', 'skeleton', 'orc', 'orcChief', 'troll', 'croc', 'shark']
+const frost = ['bat', 'drake', 'wraith', 'astralLord', 'astralWeaver', 'lich', 'mammoth']
+const flame = ['dragon', 'wyrm', 'spider', 'cultist', 'obsidianGolem']
+const beasts = ['wolf', 'bear', 'boar', 'harpy', 'skeleton', 'orc', 'orcChief', 'troll', 'croc', 'shark', 'mammoth', 'hydra', 'manticore']
 const phasedBossTypes = new Set(['colossus', 'astralLord', 'crystalColossus', 'astralWeaver'])
 
 // Small mobs stick to quick basic strikes unless promoted to elite/event.
@@ -21,7 +21,7 @@ export const smallMobs = new Set([
   'wraith',
 ])
 
-const chargeTypes = new Set(['boar', 'bear', 'beetle', 'shark', 'croc', 'dreadKnight', 'drowBlade'])
+const chargeTypes = new Set(['boar', 'bear', 'beetle', 'shark', 'croc', 'dreadKnight', 'drowBlade', 'mammoth'])
 const coneTypes = new Set([
   'skeleton',
   'scorpion',
@@ -32,8 +32,10 @@ const coneTypes = new Set([
   'wyrm',
   'dragon',
   'serpent',
+  'hydra',
+  'manticore',
 ])
-const slamTypes = new Set(['treant', 'troll', 'golem', 'colossus', 'crystalColossus', 'warden'])
+const slamTypes = new Set(['treant', 'troll', 'golem', 'colossus', 'crystalColossus', 'warden', 'obsidianGolem'])
 
 export function isSmallMob(m) {
   if (!m) return true

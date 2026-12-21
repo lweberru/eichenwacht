@@ -294,6 +294,7 @@ const ui = setup(
   (id, length) => view.speak(id, length),
   stt,
   selectMate,
+  { controls: (el) => lobby?.recoveryControls(el) },
 )
 $('#profile')?.addEventListener('click', () => {
   if (teammate(state, focus)) focus = null

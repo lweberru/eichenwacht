@@ -199,15 +199,16 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
       if (c.acc) {
         if (input.op === 'newRecovery') {
-          if (session) return fail('Wechsle zuerst in die Figurenauswahl.')
+          const replyErr = (msg) =>
+            session ? send({ recoveryResult: { error: msg } }) : fail(msg)
           if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
-            return fail('Gib dein aktuelles Passwort ein.')
+            return replyErr('Gib dein aktuelles Passwort ein.')
           jobs++
           let checkKey, recSalt, recHash, newCode
           try {
             checkKey = await hash(input.password, c.acc.salt)
             if (!timingSafeEqual(checkKey, Buffer.from(c.acc.hash, 'hex')))
-              return fail('Aktuelles Passwort ungültig.')
+              return replyErr('Aktuelles Passwort ungültig.')
             newCode = generateRecoveryCode()
             recSalt = randomBytes(24).toString('hex')
             recHash = (await hash(normalizeRecovery(newCode), recSalt)).toString('hex')
@@ -218,7 +219,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           c.acc.recoverySalt = recSalt
           c.acc.recoveryHash = recHash
           save()
-          roster(false, newCode)
+          if (session) send({ recoveryResult: { code: newCode, hasRecovery: true } })
+          else roster(false, newCode)
           return
         }
         if (

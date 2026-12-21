@@ -43,7 +43,7 @@ test('All new models animate with finite coordinates, distinct call profiles and
     assert.ok(all.includes(kind.name))
   }
   assert.equal(seen.size, Object.keys(fauna).length)
-  assert.equal(Object.keys(species).length, 41)
+  assert.equal(Object.keys(species).length, 46)
 })
 test('New pets need their own food, defend their owner and persist, wild monsters fight and drop regional loot', () => {
   const g = new Game()

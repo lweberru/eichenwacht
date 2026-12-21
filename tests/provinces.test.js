@@ -230,7 +230,7 @@ test('Every discovery pays once per character, even across a save and rejoin', (
 test('Wildlife occupies sparse regional groups. Migration keeps administratorsâ€™ choices and deleted points stay deleted.', () => {
   const g = new Game()
   const surface = g.db.spawns.filter((p) => !depthAt(p))
-  assert.ok(surface.length < 360)
+  assert.ok(surface.length < 480)
   for (const p of surface) {
     if (species[p.type].dmg) assert.ok(offRoad(p, 8) && !safe(p) && p.seconds >= 180, p.id)
     if (!p.rangeId) continue
@@ -257,6 +257,7 @@ test('Wildlife occupies sparse regional groups. Migration keeps administratorsâ€
     herdVersion: 1,
     waterFaunaVersion: 2,
     bastionVersion: 1,
+    encounterVersion: 1,
     outposts: 1,
     labyrinthVersion: 2,
   }).db

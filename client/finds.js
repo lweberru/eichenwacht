@@ -60,7 +60,18 @@ export const questHint = (source) =>
   ' · ' +
   percent(rates[source][2]) +
   ' episch'
-export const strongTypes = ['dragon', 'golem', 'drake', 'wyrm', 'orcChief']
+export const strongTypes = [
+  'dragon',
+  'golem',
+  'drake',
+  'wyrm',
+  'orcChief',
+  'mammoth',
+  'hydra',
+  'manticore',
+  'obsidianGolem',
+  'lich',
+]
 // Once the tier is known, prefer equipment suited to the opponent.
 // The remaining draws still allow every regular family.
 export const focusChance = 0.6
@@ -99,6 +110,11 @@ export const favored = {
   drowBlade: ['fencing', 'blade', 'bracers'],
   drowMage: ['magic', 'ring', 'cloak'],
   cultist: ['magic', 'amulet', 'gorget'],
+  mammoth: ['mace', 'armor', 'helm', 'shoulders'],
+  hydra: ['axe', 'cloak', 'legs', 'amulet'],
+  manticore: ['archery', 'fencing', 'boots', 'bracers'],
+  obsidianGolem: ['shield', 'armor', 'mace', 'gorget'],
+  lich: ['magic', 'ring', 'amulet', 'cloak'],
 }
 export const bosses = {
   dragon: 'Rauchnarbe',

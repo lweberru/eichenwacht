@@ -458,7 +458,7 @@ Jede Zeile gibt die Wahrscheinlichkeit pro Figur und Sieg, Öffnung oder Abschlu
 
 Der Wurf der Figur mit dem letzten Treffer gilt auch auf Distanz. Im Team erhalten lebende, aktive Mitglieder mit Sichtkontakt innerhalb von 18 m ebenfalls je einen Wurf. Beruf, Schaden und Gruppengröße ändern die Einzelchance nicht. Ein Champion oder Weltboss verwendet nur seine eigene Zeile.
 
-Starke Arten sind Glutdrache, Eisengolem, Eiswyvern, Lindwurm, Orkhäuptling. Im leichten Startgebiet gilt für alle gewöhnlichen Gegner die erste Zeile. Im Eisenschlund verwenden starke Arten die extreme Stufe. Bei Überfällen gilt mindestens die schwere Stufe. Auf der untersten Ebene jedes Dungeons gilt für den Kronenwächter die Zeile am Kronenschatz.
+Starke Arten sind Glutdrache, Eisengolem, Eiswyvern, Lindwurm, Orkhäuptling, Frostmammut, Moorhydra, Steppenmantikor, Obsidiankoloss, Erzlich. Im leichten Startgebiet gilt für alle gewöhnlichen Gegner die erste Zeile. Im Eisenschlund verwenden starke Arten die extreme Stufe. Bei Überfällen gilt mindestens die schwere Stufe. Auf der untersten Ebene jedes Dungeons gilt für den Kronenwächter die Zeile am Kronenschatz.
 
 Für einen bezahlten Gildenbeitrag gilt die Chance eines Einzelauftrags. Jede abgeschlossene Nebenreihe gibt mindestens ein seltenes Stück. Das Finale der Hauptgeschichte gewährt einmalig eine freie Wahl (Episch) über **J → Die achte Glocke → Königsgabe wählen**. Beide Enden und ältere abgeschlossene Spielstände sind berechtigt.
 
@@ -491,6 +491,11 @@ Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythis
 | Dunkelelfen-Klinge | Rapier · Klinge · Armschutz |
 | Dunkelelfen-Magierin | Zauberstab · Ring · Umhang |
 | Aschenkultist | Zauberstab · Kette · Halsschutz |
+| Frostmammut | Streitkolben · Oberkörper · Helm · Schulter |
+| Moorhydra | Streitaxt · Umhang · Hose · Kette |
+| Steppenmantikor | Bogen · Rapier · Schuhe · Armschutz |
+| Obsidiankoloss | Schild · Oberkörper · Streitkolben · Halsschutz |
+| Erzlich | Zauberstab · Ring · Kette · Umhang |
 | Glutdrache | Zauberstab · Kette · Umhang |
 | Orkkrieger | Klinge · Streitaxt · Schild |
 | Orkhäuptling | Streitaxt · Streitkolben · Oberkörper · Helm |
@@ -1041,6 +1046,11 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Dunkelelfen-Klinge | Nachtschatten · Dunkelelfen-Dorf | 136 | 15 | Physisch im Nahkampf | – | – |
 | Dunkelelfen-Magierin | Nachtschatten · Dunkelelfen-Dorf | 168 | 17 | Magisch auf 7.5 m | – | – |
 | Aschenkultist | Sternenriss · Sternenriss · Sanktum der Sterne | 118 | 14 | Magisch auf 6.5 m | – | – |
+| Frostmammut | Schneefelder | 420 | 25 | Physisch im Nahkampf | – | – |
+| Moorhydra | Moor | 380 | 23 | Physisch mit Verlangsamung | – | – |
+| Steppenmantikor | Steppe | 360 | 24 | Physisch mit Verlangsamung | – | – |
+| Obsidiankoloss | Obstwiesen | 460 | 27 | Physisch im Nahkampf | – | – |
+| Erzlich | Wald | 340 | 22 | Magisch auf 8.5 m | – | – |
 | Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – | – |
 | Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – | – |
 | Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – | – |

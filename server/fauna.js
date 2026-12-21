@@ -31,7 +31,15 @@ export function addFauna(db) {
   for (const p of creatures) if (p.type in fauna) place(p, 3.8)
   const roll = random(39071)
   for (const [type, kind] of Object.entries(fauna)) {
-    if (['crypt', 'mine', 'sea', 'lake'].includes(kind.habitat) || kind.aquatic || kind.amphibious) continue
+    if (
+      ['crypt', 'mine', 'sea', 'lake'].includes(kind.habitat) ||
+      kind.aquatic ||
+      kind.amphibious ||
+      kind.giant ||
+      kind.bastion ||
+      kind.dungeonBoss
+    )
+      continue
     let count = 0
     for (let i = 0; i < 8500 && count < 18 && room; i++) {
       const x = roll() * 696 - 348,
