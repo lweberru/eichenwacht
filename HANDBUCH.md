@@ -164,7 +164,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Schneiderei | Aktiv | Geschick | Verbände nähen. Ab Rang 10 zusätzliche Verbände. Fertige Umhänge, Beinlinge und Schuhe. | Am Ziel oder im Handwerk |
 | Bogenbau | Aktiv | Geschick | Bögen, Armbrüste und Pfeile bauen. Mehr Pfeile, stärkere Treffer und bessere Waffen ab 10, 30 und 60. | Am Ziel oder im Handwerk |
 | Feinmechanik | Aktiv | Geschick | Dietriche bauen. Ab Rang 10 zusätzliche Dietriche. Stelle Ringe und Ketten her. | Am Ziel oder im Handwerk |
-| Handel | Aktiv | Intelligenz | Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich. | Am Ziel oder im Handwerk |
+| Handel | Aktiv | Intelligenz | Waren an Händler und Marktstände verkaufen. Steigert den Ankaufspreis von 25 % auf bis zu 40 % des Kaufpreises. | Am Ziel oder im Handwerk |
 
 ## List & Musik
 

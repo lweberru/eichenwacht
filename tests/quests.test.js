@@ -96,7 +96,7 @@ test('AI is scoped, private, cannot mint items, and offers survive repeated conv
   const q = messages.at(-1).quest
   assert.equal(q.ai, true)
   assert.equal(q.count, 1)
-  assert.deepEqual(q.reward, { gold: 25, rune: 1 })
+  assert.deepEqual(q.reward, { gold: price.bread + 20, rune: 1 })
   order('accept', q)
   assert.deepEqual(messages.at(-1), { conversation: q.npc, accepted: true, update: true })
   order('accept', q)
@@ -148,7 +148,7 @@ test('Only fresh, server-confirmed work and a real visit count, then the origina
   a.bag.bread = 1
   again.order('turnIn', q)
   again.order('turnIn', q)
-  assert.equal(a.bag.gold, 35)
+  assert.equal(a.bag.gold, 10 + q.reward.gold)
   assert.equal(a.bag.bread, undefined)
   assert.equal(a.bag.rune, 1)
   assert.equal(a.ordersDone, 1)

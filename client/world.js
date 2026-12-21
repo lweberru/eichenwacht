@@ -101,19 +101,22 @@ export const recipes = {
   bread: { cost: { fish: 1, herb: 1 }, skill: 'craft' },
 }
 export const price = {
-  wood: 3,
-  ore: 5,
-  herb: 4,
-  fish: 6,
-  potion: 14,
-  bread: 5,
+  wood: 6,
+  ore: 9,
+  herb: 8,
+  fish: 8,
+  potion: 16,
+  bread: 9,
   sword: 42,
   armor: 48,
   ruby: 80,
-  resin: 3,
-  shard: 4,
-  dew: 2,
+  resin: 8,
+  shard: 9,
+  dew: 7,
 }
+// Merchants buy at 25% of retail (up to 40% at Trade 100) so traders always earn a realistic margin.
+export const sellPrice = (p, item) =>
+  Math.max(1, Math.floor((price[item] || 0) * (0.25 + rank(p, 'trade') / 667)))
 export const actions = [
   'Interagieren',
   'Klingenhieb',
@@ -824,7 +827,7 @@ Object.assign(names, {
   rune: 'Reiserune',
 })
 Object.assign(price, {
-  torch: 7,
+  torch: 8,
   axe: 48,
   crossbow: 50,
   wand: 36,
@@ -833,8 +836,8 @@ Object.assign(price, {
   rapier: 42,
   mace: 48,
   shield: 28,
-  lockpick: 6,
-  bandage: 6,
+  lockpick: 8,
+  bandage: 8,
   rune: 18,
 })
 Object.assign(names, { flute: 'Hirtenflöte', lute: 'Reiselaute' })
@@ -848,7 +851,7 @@ Object.assign(recipes, {
   axe: { cost: { ore: 5, wood: 3 }, skill: 'smith' },
   crossbow: { single: true, cost: { ore: 3, wood: 4, resin: 1 }, skill: 'fletcher' },
   wand: { single: true, cost: { wood: 3, shard: 1, herb: 1 }, skill: 'inscription' },
-  bow: { cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
+  bow: { single: true, cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
   arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 10 },
   rapier: { cost: { ore: 5, wood: 1 }, skill: 'smith' },
   mace: { cost: { ore: 5, wood: 3 }, skill: 'smith' },

@@ -83,7 +83,7 @@ import {
   agilitySkills,
 } from './progression.js'
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
-import { dist, safe, zone, skills, names, recipes, price, label, spells } from './world.js'
+import { dist, safe, zone, skills, names, recipes, price, sellPrice, label, spells } from './world.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
@@ -1028,6 +1028,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       cast(item)
       return
     }
+    if (op === 'buy' || op === 'sell') {
+      const qty = b.dataset.qty ? Number(b.dataset.qty) : 1
+      send({ op, item, qty })
+      return
+    }
     if (op === 'skill') {
       if (item === 'track' || item === 'map' || item === 'hide') open('')
       send({ op, skill: item })
@@ -1196,6 +1201,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.practice,
                       p.discoveries,
                       page === 'venue' && p.royalRide,
+                      (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && p.idle,
                       home,
                       p.room,
@@ -1522,26 +1528,63 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<p>Brot gibt es in der Bäckerei, Forellen beim Fischhandel und Klingen in der Schmiede. Auf der Umgebungskarte stehen die Namen der Läden.</p><h3>Waren</h3>'
       }
-      if (tab === 'shop')
+      if (tab === 'shop') {
+        const stockMap = state.shopStock || {}
+        const qtyBtn = (label, op, item, qty, disabled) =>
+          '<button data-op="' +
+          op +
+          '" data-item="' +
+          item +
+          '" data-qty="' +
+          qty +
+          '"' +
+          (disabled ? ' disabled' : '') +
+          '>' +
+          label +
+          '</button>'
         for (const [k, n] of Object.entries(price))
-          if (!specialty.includes(k))
-            html += row(
-              k,
-              names[k] + (gear[k] ? '<small>' + properties(gear[k]) + '</small>' : ''),
-              button(n + ' Gold · Kaufen', 'buy', k, !(p.bag.gold >= n)),
-            )
-      if (tab === 'sell')
+          if (!specialty.includes(k)) {
+            const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
+            const stockText =
+              avail > 0
+                ? '<small>Auf Lager: ' + avail + (gear[k] ? ' · ' + properties(gear[k]) : '') + '</small>'
+                : '<small style="color:#ff9482">Ausverkauft · neue Lieferung folgt</small>'
+            const controls = gear[k]
+              ? qtyBtn(n + ' G · Kaufen', 'buy', k, 1, !(p.bag.gold >= n && avail >= 1))
+              : '<div class="options" style="gap:4px">' +
+                qtyBtn('×1 (' + n + ' G)', 'buy', k, 1, !(p.bag.gold >= n && avail >= 1)) +
+                qtyBtn('×5 (' + n * 5 + ' G)', 'buy', k, 5, !(p.bag.gold >= n * 5 && avail >= 5)) +
+                qtyBtn('×10 (' + n * 10 + ' G)', 'buy', k, 10, !(p.bag.gold >= n * 10 && avail >= 10)) +
+                '</div>'
+            html += row(k, names[k] + stockText, controls)
+          }
+      }
+      if (tab === 'sell') {
+        const qtyBtn = (label, item, qty, disabled = false) =>
+          '<button data-op="sell" data-item="' +
+          item +
+          '" data-qty="' +
+          qty +
+          '"' +
+          (disabled ? ' disabled' : '') +
+          '>' +
+          label +
+          '</button>'
         for (const [k, n] of Object.entries(p.bag))
-          if (k !== 'gold' && Object.hasOwn(price, k))
-            html += row(
-              k,
-              names[k] + ' × ' + n,
-              button(
-                Math.ceil(price[k] * (0.5 + rank(p, 'trade') / 400)) + ' Gold · Verkaufen',
-                'sell',
-                k,
-              ),
-            )
+          if (k !== 'gold' && Object.hasOwn(price, k)) {
+            const unit = sellPrice(p, k)
+            const allQty = Math.min(50, n)
+            const controls =
+              n > 1
+                ? '<div class="options" style="gap:4px">' +
+                  qtyBtn('×1 (+' + unit + ' G)', k, 1) +
+                  (n >= 5 ? qtyBtn('×5 (+' + unit * 5 + ' G)', k, 5) : '') +
+                  qtyBtn('Alle ' + allQty + ' (+' + unit * allQty + ' G)', k, allQty) +
+                  '</div>'
+                : qtyBtn(unit + ' Gold · Verkaufen', k, 1)
+            html += row(k, names[k] + ' × ' + n, controls)
+          }
+      }
       if (tab === 'market') {
         const goods = Object.keys(p.bag).filter((k) => k !== 'gold')
         if (!shop || owner === p.id) {

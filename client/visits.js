@@ -1,7 +1,7 @@
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
 import { timetable } from './routeMap.js'
 import { departures, directions } from './routes.js'
-import { dist, price, names } from './world.js'
+import { dist, price, sellPrice, names } from './world.js'
 import { rank } from './progression.js'
 import { repairCost } from './combat.js'
 import { depthAt } from './depths.js'
@@ -177,24 +177,51 @@ export function visitPanel(state, page, id, button, row, read, selection) {
         button('Reparieren · ' + repairCost(n) + ' G', 'mend', k, gold < repairCost(n)),
       )
   }
-  if (stock.length)
+  if (stock.length) {
+    const stockMap = state.shopStock || {}
+    const qtyBtn = (label, op, item, qty, disabled) =>
+      '<button data-op="' +
+      op +
+      '" data-item="' +
+      item +
+      '" data-qty="' +
+      qty +
+      '"' +
+      (disabled ? ' disabled' : '') +
+      '>' +
+      label +
+      '</button>'
     html +=
       '<h3>Ankauf & Verkauf</h3>' +
       stock
-        .map((k) =>
-          row(
+        .map((k) => {
+          const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
+          const owned = p.bag[k] || 0
+          const unitBuy = price[k]
+          const unitSell = sellPrice(p, k)
+          const stackable = ['bread', 'fish', 'arrow', 'torch', 'lockpick', 'bandage', 'potion'].includes(k)
+          const buyBtns = stackable
+            ? qtyBtn('Kauf ×1 (' + unitBuy + ' G)', 'buy', k, 1, gold < unitBuy || avail < 1) +
+              qtyBtn('×5', 'buy', k, 5, gold < unitBuy * 5 || avail < 5) +
+              qtyBtn('×10', 'buy', k, 10, gold < unitBuy * 10 || avail < 10)
+            : qtyBtn('Kauf · ' + unitBuy + ' G', 'buy', k, 1, gold < unitBuy || avail < 1)
+          const sellBtns =
+            owned >= 5
+              ? qtyBtn('Verkauf ×1 (+' + unitSell + ' G)', 'sell', k, 1, !owned) +
+                qtyBtn('×5', 'sell', k, 5, owned < 5)
+              : qtyBtn('Verkauf · ' + unitSell + ' G', 'sell', k, 1, !owned)
+          const stockInfo =
+            avail > 0
+              ? 'Auf Lager · ' + avail + ' · Im Beutel · ' + owned
+              : '<span style="color:#ff9482">Ausverkauft</span> · Im Beutel · ' + owned
+          return row(
             k,
-            names[k] + '<small>Im Beutel · ' + (p.bag[k] || 0) + '</small>',
-            button('Kauf · ' + price[k] + ' G', 'buy', k, gold < price[k]) +
-              button(
-                'Verkauf · ' + Math.ceil(price[k] * (0.5 + rank(p, 'trade') / 400)) + ' G',
-                'sell',
-                k,
-                !p.bag[k],
-              ),
-          ),
-        )
+            names[k] + '<small>' + stockInfo + '</small>',
+            '<div class="options" style="gap:4px">' + buyBtns + sellBtns + '</div>',
+          )
+        })
         .join('')
+  }
   return (
     html +
     '<div class="visit-footer"><button data-op="exploreRoom">Umsehen</button>' +

@@ -4,7 +4,7 @@ import { Projectiles } from './projectiles.js'
 import { airTime, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
-import { trades, specialty, settlements } from '../client/provinces.js'
+import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
 import { Autonomy } from './autonomy.js'
@@ -45,6 +45,7 @@ import { fall, revive } from './defeat.js'
 import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
+import { ShopInventory } from './shops.js'
 import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
 import { ENCHANT_SKILL, runes, runeFits, activeEnchants } from '../client/enchanting.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
@@ -115,6 +116,7 @@ import {
   skills,
   recipes,
   price,
+  sellPrice,
   label,
   travelSpeed,
   spells,
@@ -213,6 +215,7 @@ export class Game {
     this.teams = new Teams(this)
     this.guilds = new Guilds(this)
     this.trading = new Trading(this)
+    this.shops = new ShopInventory()
     upgradeMaps(this.db)
     upgradeLandscape(this.db)
     settle(this.db)
@@ -983,7 +986,7 @@ export class Game {
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
     const home = this.home(p, m.house)
-    const market = markets.some((o) => reach(p, o, 3.8))
+    const market = markets.find((o) => reach(p, o, 3.8))
     if (m.op === 'boat') return this.boats.handle(s, m, pay)
     if (venue && ['act', 'exit', 'board', 'meal'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
@@ -1161,16 +1164,30 @@ export class Game {
       }
       if (!itemOK) return
       if (m.op !== 'offer' && !Object.hasOwn(price, k)) return err('Nur beim Spielerhandel erhältlich.')
+      const shopId = venue ? venue.id : market ? 'market:' + market.id : null
+      const shopKind = venue ? venue.kind : 'market'
+      const rawQty = m.qty === undefined ? 1 : Number(m.qty)
+      const qty = Number.isInteger(rawQty) ? Math.max(1, Math.min(50, rawQty)) : 1
       if (m.op === 'buy') {
-        if (!pay(p, { gold: price[k] })) return err('Zu wenig Gold.')
-        add(p, k, 1)
-        this.note(p, names[k] + ' gekauft.')
+        const have = shopId ? this.shops.available(shopId, shopKind, k, now) : Infinity
+        if (have <= 0) return err('Aktuell ausverkauft – neue Lieferung folgt.')
+        if (have < qty) return err('Nur noch ' + have + ' Stück auf Lager.')
+        const totalCost = price[k] * qty
+        if (!pay(p, { gold: totalCost })) return err('Zu wenig Gold.')
+        if (shopId) this.shops.take(shopId, shopKind, k, qty, now)
+        add(p, k, qty)
+        this.note(p, (qty > 1 ? qty + ' × ' : '') + names[k] + ' gekauft.')
       } else if (m.op === 'sell') {
-        if (!pay(p, { [k]: 1 })) return err('Gegenstand fehlt.')
-        const n = Math.ceil(price[k] * (0.5 + rank(p, 'trade') / 400))
-        train(p, 'trade')
-        add(p, 'gold', n)
-        this.note(p, 'Verkauft · +' + n + ' Gold')
+        const owned = p.bag[k] || 0
+        if (owned < qty) return err(qty > 1 ? 'Nicht genügend Stück im Rucksack.' : 'Gegenstand fehlt.')
+        if (!pay(p, { [k]: qty })) return err('Gegenstand fehlt.')
+        const unit = sellPrice(p, k)
+        const total = unit * qty
+        const reps = Math.min(qty, 5)
+        for (let i = 0; i < reps; i++) train(p, 'trade')
+        if (shopId) this.shops.put(shopId, shopKind, k, qty, now)
+        add(p, 'gold', total)
+        this.note(p, (qty > 1 ? qty + ' × verkauft' : 'Verkauft') + ' · +' + total + ' Gold')
       } else {
         if (!Number.isInteger(m.gold) || m.gold < 1 || m.gold > 999)
           return err('Preis von 1 bis 999 Gold wählen.')
@@ -2342,6 +2359,17 @@ export class Game {
       boss: this.hunts.snapshot(),
       trail: this.trail(s),
       canTrack: this.hasTrack(s) || undefined,
+      shopStock: (() => {
+        if (p.room?.venue) {
+          const v = venues.find((o) => o.id === p.room.venue)
+          if (v && trades[v.kind]) return this.shops.stockFor(v.id, v.kind, this.now)
+        }
+        if (!p.room) {
+          const nearStall = markets.find((o) => dist(p, o) < 5)
+          if (nearStall) return this.shops.stockFor('market:' + nearStall.id, 'market', this.now)
+        }
+        return undefined
+      })(),
       lobby: this.duels.describe(s),
       survey: this.arena ? undefined : explore(this, s),
       buildProblem:

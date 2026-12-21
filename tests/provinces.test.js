@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { sleep } from '../server/survival.js'
 import { offRoad } from '../server/habitats.js'
-import { nearby, dist, safe, clear, objects, price, town } from '../client/world.js'
+import { nearby, dist, safe, clear, objects, price, sellPrice, town } from '../client/world.js'
 import { lines, departures, journey, schedule, directions } from '../client/routes.js'
 import { signs, sights, venues, zones, settlements, ports, trades, wards } from '../client/provinces.js'
 import { chartFor, indexAt, seen, expandMap } from '../client/exploration.js'
@@ -180,9 +180,10 @@ test('Specialist inventory, repair, shared interiors, inn, bedroom and the exit 
   const n = p.bag.gold
   op('buy', { item: 'fish' })
   assert.equal(p.bag.fish, 1)
+  const expectedReturn = sellPrice(p, 'fish')
   op('sell', { item: 'fish' })
   assert.equal(p.bag.fish, undefined)
-  assert.equal(p.bag.gold, n - price.fish + 3)
+  assert.equal(p.bag.gold, n - price.fish + expectedReturn)
   op('exit')
   p.wear = { starter: 27 }
   visit(station('forge'))

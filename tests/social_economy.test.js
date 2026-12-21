@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { isTradeable } from '../client/tradeRules.js'
+import { price, sellPrice, recipes, markets } from '../client/world.js'
+import { venues } from '../client/provinces.js'
+import { craftingQuantity } from '../client/equipment.js'
 import { stoneCost } from '../client/heraldry.js'
 
 function setupPair() {
@@ -165,4 +168,79 @@ test('Guild vault & treasury enforce guild-hall presence, rank permissions, ledg
   g.handle(a, { op: 'guild', action: 'disband', guild: guildId, name: 'Eichenbund' })
   assert.equal(a.p.bag.gold, beforeGold + 50)
   assert.equal(a.p.bag.wood, beforeWood + 7)
+})
+
+test('Merchant margins give traders a real profit (25%-40% buyback) and prevent buy-craft-sell exploits', () => {
+  const novice = { skills: { trade: 0 } }
+  const master = { skills: { trade: 100 } }
+
+  // Merchant always pays well below retail across every priced item.
+  for (const [k, retail] of Object.entries(price)) {
+    const low = sellPrice(novice, k)
+    const high = sellPrice(master, k)
+    assert.ok(low >= 1 && low < retail, `${k}: novice sell ${low} must be < retail ${retail}`)
+    assert.ok(high >= low && high < retail, `${k}: master sell ${high} must be < retail ${retail}`)
+  }
+
+  // Reiserune example: buying shard (9) + herb (8) = 17 G, selling 1 rune yields 4 G (novice) / 7 G (master).
+  assert.equal(price.shard, 9)
+  assert.equal(price.herb, 8)
+  assert.equal(price.rune, 18)
+  assert.equal(sellPrice(novice, 'rune'), 4)
+  assert.equal(sellPrice(master, 'rune'), 7)
+  assert.ok(sellPrice(novice, 'rune') < price.shard + price.herb)
+
+  // Bow crafting produces 1 bow per craft like all other weapons.
+  assert.equal(craftingQuantity({ skills: { fletcher: 100 } }, recipes.bow), 1)
+})
+
+test('Shops maintain real stock limits, restock over time, keep bakeries stocked, and support bulk buy/sell quantities', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('tok_shop', 'Krämer')
+  const s = g.login('tok_shop', () => true)
+  p.bag.gold = 5000
+
+  // Visit a baker: bread has abundant stock (40) and supports bulk buy x10 & bulk sell x5.
+  const baker = venues.find((v) => v.kind === 'baker')
+  p.x = baker.x
+  p.z = baker.z
+  p.room = { venue: baker.id }
+  const bakerSnap = g.snapshot(s)
+  assert.equal(bakerSnap.shopStock.bread, 40)
+
+  const startBread = p.bag.bread || 0
+  const beforeGold = p.bag.gold
+  g.handle(s, { op: 'buy', item: 'bread', qty: 10 })
+  assert.equal(p.bag.bread, startBread + 10)
+  assert.equal(p.bag.gold, beforeGold - price.bread * 10)
+  assert.equal(g.snapshot(s).shopStock.bread, 30)
+
+  // Selling 5 bread back returns 5 * sellPrice and refills baker's stock to 35!
+  const afterBuyGold = p.bag.gold
+  g.now += 2000
+  g.handle(s, { op: 'sell', item: 'bread', qty: 5 })
+  assert.equal(p.bag.bread, startBread + 5)
+  assert.equal(p.bag.gold, afterBuyGold + sellPrice(p, 'bread') * 5)
+  assert.equal(g.snapshot(s).shopStock.bread, 35)
+
+  // Market stall has rotating scarce stock (some scarce items out of stock) and can be bought out, then restocks over time.
+  p.room = null
+  const stall = markets[0]
+  p.x = stall.x
+  p.z = stall.z + 1
+  g.now += 2000
+  const marketSnap = g.snapshot(s)
+  assert.ok(Object.values(marketSnap.shopStock).some((n) => n === 0), 'expected at least 1 scarce item out of stock')
+  const herbBefore = marketSnap.shopStock.herb
+  assert.ok(herbBefore >= 10)
+  g.handle(s, { op: 'buy', item: 'herb', qty: herbBefore })
+  assert.equal(g.snapshot(s).shopStock.herb, 0)
+  // Trying to buy more while sold out fails without charging gold.
+  const goldSoldOut = p.bag.gold
+  g.now += 2000
+  g.handle(s, { op: 'buy', item: 'herb', qty: 1 })
+  assert.equal(p.bag.gold, goldSoldOut)
+  // After 2 minutes, stock partially replenishes automatically.
+  g.now += 120_000
+  assert.ok(g.snapshot(s).shopStock.herb >= 6)
 })

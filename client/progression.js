@@ -159,7 +159,7 @@ export const groups = {
     trade: [
       'Handel',
       'int',
-      'Waren an Marktstände verkaufen. Bis zu 25 % des Listenpreises zusätzlich.',
+      'Waren an Händler und Marktstände verkaufen. Steigert den Ankaufspreis von 25 % auf bis zu 40 % des Kaufpreises.',
     ],
   },
   'List & Musik': {
