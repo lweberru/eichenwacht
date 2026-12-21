@@ -47,11 +47,12 @@ export function isPhasedBoss(m) {
   return Boolean(m && (m.elite === 'boss' || phasedBossTypes.has(m.type)))
 }
 
-function setWindup(m, now, delay, kind, tech) {
+function setWindup(g, m, now, delay, kind, tech) {
   m.windupUntil = now + delay
   m.windupDelay = delay
   m.windupKind = kind
   m.windupTech = tech
+  g.event(m, 'windup-' + kind, m, undefined, { delay })
 }
 
 function phaseMessage(m, phase) {
@@ -84,7 +85,7 @@ export function interruptWindUp(g, m, p) {
   m.attackAt = Math.max(m.attackAt || 0, g.now + 1300)
   const label = m.title || species[m.type]?.name || 'Gegner'
   g.note(p, 'Unterbrochen! ' + label + ' gerät kurz ins Wanken.', 'gold')
-  g.event(m, 'splash', m)
+  g.event(m, 'interrupt', m)
   return true
 }
 
@@ -161,7 +162,7 @@ export function triggerBossPhase(g, m, q, strike) {
       instance: m.instance || null,
     })
   }
-  setWindup(m, g.now, delay, 'slam', type)
+  setWindup(g, m, g.now, delay, 'slam', type)
   m.techAt = g.now + wave2Delay + 2800
   m.attackAt = g.now + delay + 900
   return true
@@ -281,7 +282,7 @@ export function windUp(g, m, q, strike) {
       })
   }
 
-  setWindup(m, g.now, delay, windupKind, type)
+  setWindup(g, m, g.now, delay, windupKind, type)
   m.techAt = g.now + (boss ? (enraged ? 3800 : 5800) : m.elite ? (enraged ? 5400 : 7200) : 8600)
   m.attackAt = g.now + delay + 800
   return true

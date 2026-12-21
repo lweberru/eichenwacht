@@ -96,6 +96,25 @@ export function soundscape(host = window) {
     }
     return amp.gain
   }
+  function noiseSweep(out, startFreq, endFreq, vol, len, q = 1.1, delay = 0, peak = 0.03) {
+    const t = ctx.currentTime + delay,
+      src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      amp = gain(bus[out], 0)
+    src.buffer = noise
+    src.loop = true
+    filter.type = 'bandpass'
+    filter.frequency.setValueAtTime(Math.max(20, startFreq), t)
+    filter.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + len)
+    filter.Q.value = q
+    amp.gain.setValueAtTime(0.00001, t)
+    amp.gain.linearRampToValueAtTime(vol, t + Math.min(peak, len * 0.45))
+    amp.gain.exponentialRampToValueAtTime(0.00001, t + len)
+    src.connect(filter)
+    filter.connect(amp)
+    src.start(t, Math.random() * 4)
+    src.stop(t + len + 0.03)
+  }
   function score() {
     if (ctx?.state !== 'running' || document.hidden || !enabled || !levels.music) return
     if (!band) {
@@ -242,6 +261,88 @@ export function soundscape(host = window) {
         )
       note('effect', magic ? 225 : bow ? 158 : 103, hit, 0.66, 0.29 * v, 'sine', 39)
       if (!bow) note('effect', magic ? 987 : 510, hit, 0.46, 0.085 * v, 'triangle', magic ? 1319 : 119)
+      // Extra tactile audio signature for Blade Lunge (Wuchthieb) and Guard (Klingenwall).
+      if (motion.weapon === 'blade' && motion.slot === 0) {
+        noiseSweep('effect', 320, 1480, 0.34 * v, Math.min(0.45, seconds), 1.3, 0, 0.08)
+        note('effect', 148, hit, 0.38, 0.26 * v, 'sawtooth', 46, 0.01)
+        note('effect', 1120, hit, 0.28, 0.09 * v, 'triangle', 640, 0.008)
+      } else if (motion.weapon === 'blade' && motion.slot === 1) {
+        for (const [f, amp] of [
+          [312, 0.14],
+          [488, 0.1],
+          [744, 0.065],
+        ])
+          note('effect', f, hit, 0.72, amp * v, 'triangle', f * 0.985, 0.008)
+        noiseSweep('effect', 1600, 420, 0.24 * v, 0.22, 1.8, Math.max(0, seconds - 0.04), 0.015)
+      }
+      return
+    }
+    if (fx === 'windup-charge' || fx === 'windup-cleave' || fx === 'windup-slam' || fx === 'windup-cast') {
+      const dur = Math.max(0.85, Math.min(2.1, ((motion?.delay || 1450) * 0.88) / 1000))
+      if (fx === 'windup-charge') {
+        noiseSweep('effect', 170, 760, 0.34 * v, dur, 1.4, 0, dur * 0.78)
+        note('effect', 68, t, dur, 0.22 * v, 'sawtooth', 142, dur * 0.72)
+        note('effect', 136, t + dur * 0.3, dur * 0.7, 0.11 * v, 'triangle', 260, dur * 0.45)
+      } else if (fx === 'windup-cleave') {
+        noiseSweep('effect', 420, 1720, 0.3 * v, dur, 1.6, 0, dur * 0.75)
+        note('effect', 138, t, dur, 0.18 * v, 'triangle', 325, dur * 0.7)
+        note('effect', 276, t + dur * 0.25, dur * 0.75, 0.095 * v, 'sawtooth', 590, dur * 0.45)
+      } else if (fx === 'windup-slam') {
+        noiseSweep('effect', 130, 410, 0.42 * v, dur, 1.1, 0, dur * 0.8)
+        note('effect', 52, t, dur, 0.32 * v, 'sine', 112, dur * 0.75)
+        note('effect', 104, t, dur, 0.16 * v, 'triangle', 208, dur * 0.75)
+      } else {
+        noiseSweep('effect', 880, 2900, 0.22 * v, dur, 2.2, 0, dur * 0.8)
+        note('effect', 240, t, dur, 0.14 * v, 'sine', 540, dur * 0.7)
+        note('effect', 360, t + dur * 0.2, dur * 0.8, 0.11 * v, 'triangle', 810, dur * 0.5)
+      }
+      return
+    }
+    if (fx === 'impact-charge' || fx === 'impact-cleave' || fx === 'impact-slam' || fx === 'impact-cast') {
+      if (fx === 'impact-charge') {
+        noiseSweep('effect', 1480, 210, 0.58 * v, 0.38, 1.0, 0, 0.02)
+        note('effect', 155, t, 0.42, 0.42 * v, 'sine', 34, 0.01)
+        note('effect', 240, t, 0.26, 0.18 * v, 'triangle', 62, 0.01)
+      } else if (fx === 'impact-cleave') {
+        noiseSweep('effect', 2250, 310, 0.54 * v, 0.44, 1.2, 0, 0.02)
+        note('effect', 195, t, 0.46, 0.34 * v, 'sawtooth', 44, 0.012)
+        note('effect', 780, t, 0.24, 0.11 * v, 'triangle', 220, 0.008)
+      } else if (fx === 'impact-slam') {
+        noiseSweep('effect', 460, 88, 0.72 * v, 0.88, 0.9, 0, 0.02)
+        note('effect', 112, t, 0.86, 0.52 * v, 'sine', 26, 0.012)
+        note('effect', 82, t + 0.08, 0.68, 0.26 * v, 'triangle', 31, 0.02)
+      } else {
+        noiseSweep('effect', 2600, 320, 0.48 * v, 0.62, 1.4, 0, 0.02)
+        note('effect', 320, t, 0.56, 0.28 * v, 'triangle', 54, 0.012)
+        note('effect', 960, t + 0.04, 0.44, 0.12 * v, 'sine', 420, 0.015)
+      }
+      return
+    }
+    if (fx === 'dodge') {
+      noiseSweep('effect', 900, 2100, 0.24 * v, 0.24, 1.6, 0, 0.03)
+      note('effect', hz(74), t + 0.03, 0.42, 0.16 * v, 'triangle', hz(74), 0.01)
+      note('effect', hz(81), t + 0.1, 0.58, 0.18 * v, 'sine', hz(81), 0.012)
+      note('effect', hz(86), t + 0.16, 0.66, 0.12 * v, 'sine', hz(86), 0.015)
+      return
+    }
+    if (fx === 'interrupt') {
+      noiseSweep('effect', 2800, 420, 0.5 * v, 0.34, 1.5, 0, 0.012)
+      note('effect', 640, t, 0.36, 0.24 * v, 'sawtooth', 92, 0.008)
+      note('effect', 1180, t, 0.22, 0.16 * v, 'triangle', 880, 0.008)
+      note('effect', hz(76), t + 0.08, 0.48, 0.16 * v, 'triangle', hz(76), 0.01)
+      note('effect', hz(83), t + 0.15, 0.62, 0.18 * v, 'sine', hz(83), 0.012)
+      return
+    }
+    if (fx === 'counter') {
+      noiseSweep('effect', 1500, 620, 0.34 * v, 0.22, 1.4, 0, 0.01)
+      note('effect', 210, t, 0.28, 0.26 * v, 'triangle', 68, 0.008)
+      note('effect', hz(79), t + 0.02, 0.38, 0.14 * v, 'sine', hz(86), 0.01)
+      return
+    }
+    if (fx === 'shield-block') {
+      noiseSweep('effect', 1900, 540, 0.28 * v, 0.16, 2.1, 0, 0.008)
+      note('effect', 420, t, 0.26, 0.16 * v, 'triangle', 385, 0.006)
+      note('effect', 1040, t, 0.19, 0.1 * v, 'sine', 960, 0.006)
       return
     }
     if (fx === 'leap') {

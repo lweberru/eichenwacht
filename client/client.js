@@ -506,6 +506,15 @@ function effect(m) {
     return
   }
   if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
+  if (
+    m.fx.startsWith('windup-') ||
+    m.fx.startsWith('impact-') ||
+    ['dodge', 'interrupt', 'counter', 'shield-block'].includes(m.fx)
+  ) {
+    audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+    if (m.fx.startsWith('impact-')) actor.swing = 1
+    return
+  }
   const began = performance.now() / 1000
   if (m.motion) actor.motion = { ...m.motion, began }
   else if (Object.hasOwn(spells, m.fx))

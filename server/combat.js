@@ -243,6 +243,7 @@ export function weaponAttack(g, s, msg, pay) {
     if (!m.name && !magic && ench.slowMs > 0) m.slow = Math.max(m.slow || 0, g.now + ench.slowMs)
     if (!m.name && ['lunge', 'heavy', 'quake', 'break', 'snare', 'freeze', 'wave', 'cleave'].includes(kind))
       interruptWindUp(g, m, p)
+    if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
     g.hit(p, m, d, magic, rangedHit)
     if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
       m.weak = Math.max(m.weak || 0, g.now + 6000)

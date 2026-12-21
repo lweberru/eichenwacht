@@ -170,14 +170,24 @@ export class Hazards {
         game.hurt(p, z.damage, source, true, 0.5)
       }
       if (attacker) {
+        const impactFx =
+          z.shape === 'line'
+            ? 'impact-charge'
+            : z.shape === 'cone'
+              ? 'impact-cleave'
+              : z.tech === 'quake'
+                ? 'impact-slam'
+                : 'impact-cast'
+        game.event(attacker, impactFx, attacker)
         if (hits === 0) {
           attacker.exposedUntil = Math.max(attacker.exposedUntil || 0, now + 3000)
           const label = attacker.title || species[attacker.type]?.name || 'Gegner'
           for (const p of players)
-            if (!p.death && samePlane(attacker, p) && dist(attacker, p) <= 14)
+            if (!p.death && samePlane(attacker, p) && dist(attacker, p) <= 14) {
               game.note(p, 'Ausgewichen! ' + label + ' ist kurz offen.', 'gold')
+              game.event(p, 'dodge', p)
+            }
         }
-        game.event(attacker, z.shape === 'line' ? 'bite' : 'splash', attacker)
       }
       return false
     })

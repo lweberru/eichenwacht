@@ -630,6 +630,7 @@ export class Game {
     p.hidden = 0
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
+    if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
     p.hp -= killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
     if (p.hp <= 0) this.die(p, killer)
   }
@@ -1628,6 +1629,7 @@ export class Game {
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
         if (!foe.name && ['ice', 'bolt', 'blizzard', 'chain'].includes(key)) interruptWindUp(this, foe, p)
+        if (!foe.name && foe.exposedUntil > this.now) this.event(p, 'counter', foe)
         this.elements.plan(key, foe)?.(p)
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)

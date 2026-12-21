@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.49.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.49.1 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -303,6 +303,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.49.1** hat 479 automatisierte Tests bestanden (inkl. neuem Synthese-Test in `tests/audio.test.js` für alle 12 neuen Kampf- & Telegraphen-Soundeffekte: 4 Monster-Auflade-Sounds `windup-charge`/`cleave`/`slam`/`cast`, 4 wuchtige Einschlag-Sounds `impact-*`, Ausweich-Konter-Klang `dodge`, Unterbrechen-Bruch `interrupt`, Konter-Treffer-Akzent `counter`, Schild-Abpraller `shield-block` sowie extra Stahl-/Schild-Ebenen für *Wuchthieb* und *Klingenwall*).
 - **0.49.0** hat 478 automatisierte Tests bestanden (inkl. Handbuchprüfung, `tools/magic-balance.mjs` und voller PvP-/PvE-Kampfsimulation `tools/gear-balance.mjs`). Drei neue Testgruppen in `tests/tactical_combat.test.js` prüfen Monster-Größenklassen (kleine Monster ohne Telegraphen, echte Dungeon-Bosse `colossus`/`astralLord`, `windup`-Snapshot), Kegel-/Linien-Trefferprüfung (`zoneHits`), Ansturm-Bewegung, 3-s-Konterfenster beim Ausweichen, aktives Unterbrechen normaler Monster (und Boss-Resistenz) sowie die klare Überlegenheit echter Zauber über den Stab-Grundangriff im PvE.
 - **0.48.0** hat 475 automatisierte Tests bestanden (inkl. Handbuchprüfung und voller PvP-/PvE-Kampfsimulation). Zwei neue Tests in `tests/blade_balance.test.js` prüfen den 4,6-m-Ausfallschritt von **Wuchthieb**, das Aufheben und Halbieren von Verlangsamungen durch **Klingenwall** sowie den Geschoss-Schildschutz (−15 % im PvE, −4 % im PvP ausschließlich mit Nahkampfwaffe + Schild).
 - **0.47.0** hat 473 automatisierte Tests bestanden (inkl. Handbuchprüfung). Drei neue Testgruppen in `tests/craft_boss_path.test.js` prüfen signierte Meisterstücke (ab Rang 25, Weitergabe im Handel), alle vier Elementar-Runen (`ember`, `frost`, `ward`, `focus` über Inschriftenkunde/Alchemie ab Rang 15 inkl. Schadens-, Schutz- und Mana-Wirkung), das verbesserte seitliche Umflanken von Nahkampf-Gegnern sowie die klar angekündigten 2-Wellen-Boss-Phasen bei 65 % und 30 % Leben für Weltbosse, Kristallkoloss und Astralweber.

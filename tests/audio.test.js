@@ -304,3 +304,36 @@ test('Every species can alert, strike, wind up, take damage and die audibly, eve
   audio.voice('golem', 'attack', 1, 22)
   assert.equal(ctx.notes, away)
 })
+
+test('Tactical combat telegraphs, impacts, dodge, interrupt, counter, shield-block and blade maneuvers all synthesize layered audio', () => {
+  const { audio, contexts, touch } = player()
+  touch('touchend')
+  const ctx = contexts[0]
+  const cues = [
+    ['windup-charge', { delay: 1400 }],
+    ['windup-cleave', { delay: 1550 }],
+    ['windup-slam', { delay: 1650 }],
+    ['windup-cast', { delay: 1500 }],
+    ['impact-charge', undefined],
+    ['impact-cleave', undefined],
+    ['impact-slam', undefined],
+    ['impact-cast', undefined],
+    ['dodge', undefined],
+    ['interrupt', undefined],
+    ['counter', undefined],
+    ['shield-block', undefined],
+  ]
+  for (const [fx, motion] of cues) {
+    const far = ctx.notes
+    audio.effect(fx, 22, motion)
+    assert.equal(ctx.notes, far, fx + ' should stay silent out of range')
+    audio.effect(fx, 4, motion)
+    assert.ok(ctx.notes >= far + 2, fx + ' should synthesize multi-layered audio')
+  }
+  const beforeBlade = ctx.notes
+  audio.effect('swing', 2, { weapon: 'blade', slot: 0, ms: 1140 })
+  assert.ok(ctx.notes >= beforeBlade + 5, 'Wuchthieb lunge should add extra steel/dash layers')
+  const beforeGuard = ctx.notes
+  audio.effect('swing', 2, { weapon: 'blade', slot: 1, ms: 1080 })
+  assert.ok(ctx.notes >= beforeGuard + 6, 'Klingenwall should add metallic shield resonance')
+})
