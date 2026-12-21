@@ -21,6 +21,7 @@ import { freeCombat } from './testProfile.js'
 import { healingPower } from '../client/vitals.js'
 import { samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
+import { weaponAttackElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { interruptWindUp } from './techniques.js'
 
 export function recharge(p, key, now, seconds) {
@@ -62,7 +63,8 @@ export function freePoint(p, heading, range) {
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
-  if (g.attackRoll() * 100 < Math.min(98, accuracy(p, school) + bonus + highGround(p, target)))
+  const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
+  if (g.attackRoll() * 100 < Math.min(98, accuracy(p, school) + bonus + windedBonus + highGround(p, target)))
     return true
   p.lastAttack = g.now
   const point = { x: target.x, z: target.z }
@@ -207,13 +209,16 @@ export function weaponAttack(g, s, msg, pay) {
   const kind = t?.effect
   if (kind === 'riposte') p.sp += 9
   const ench = activeEnchants(p)
+  const weaponRune = p.enchants?.[p.equipment?.[mode]]
+  const elem = weaponAttackElement(mode, kind, weaponRune)
   const hits = [target, ...others].map((m) => {
     const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
     const factor = (t?.factor || 1) * (crit ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
+      const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const first = Math.round(damage * factor * exposed) + burn
+      const first = Math.max(1, Math.round(damage * factor * exposed * affMult)) + burn
       return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first }
     }
     const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
@@ -245,6 +250,10 @@ export function weaponAttack(g, s, msg, pay) {
       interruptWindUp(g, m, p)
     if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
     g.hit(p, m, d, magic, rangedHit)
+    if (!m.name && m.hp > 0 && elem.element) {
+      const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
+      if (status && status !== 'ice') g.event(m, status, m)
+    }
     if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
       m.weak = Math.max(m.weak || 0, g.now + 6000)
       m.extra = 6

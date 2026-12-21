@@ -510,10 +510,11 @@ function effect(m) {
   if (
     m.fx.startsWith('windup-') ||
     m.fx.startsWith('impact-') ||
-    ['dodge', 'interrupt', 'counter', 'shield-block'].includes(m.fx)
+    ['dodge', 'interrupt', 'counter', 'shield-block', 'burn', 'bleed', 'winded'].includes(m.fx)
   ) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
     if (m.fx.startsWith('impact-')) actor.swing = 1
+    if (m.value !== undefined && (m.fx === 'burn' || m.fx === 'bleed')) effects.push({ ...m, t: performance.now() })
     return
   }
   const began = performance.now() / 1000

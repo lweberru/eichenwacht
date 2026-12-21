@@ -345,6 +345,21 @@ export function soundscape(host = window) {
       note('effect', 1040, t, 0.19, 0.1 * v, 'sine', 960, 0.006)
       return
     }
+    if (fx === 'burn') {
+      noiseSweep('effect', 820, 1950, 0.18 * v, 0.26, 1.5, 0, 0.03)
+      note('effect', 240, t, 0.22, 0.09 * v, 'triangle', 120, 0.015)
+      return
+    }
+    if (fx === 'bleed') {
+      noiseSweep('effect', 620, 190, 0.22 * v, 0.18, 1.2, 0, 0.015)
+      note('effect', 118, t, 0.2, 0.14 * v, 'sine', 52, 0.01)
+      return
+    }
+    if (fx === 'winded') {
+      noiseSweep('effect', 540, 2200, 0.28 * v, 0.3, 1.9, 0, 0.04)
+      note('effect', 320, t, 0.26, 0.12 * v, 'sine', 680, 0.02)
+      return
+    }
     if (fx === 'leap') {
       noiseBand('effect', 680, 0.22 * v, 0.32)
       note('effect', 80, t, 0.2, 0.11 * v, 'triangle', 198)

@@ -5,6 +5,7 @@ import { dist, safe, nearby, move } from '../client/world.js'
 import { angry } from './taming.js'
 import { train } from '../client/progression.js'
 import { fieldDamage } from '../client/vitals.js'
+import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { freePoint, versusPlayer } from './combat.js'
 import { samePlane } from './instances.js'
 
@@ -139,7 +140,9 @@ export class Fields {
         train(p, 'magic', 'evaluate')
         f.trained = true
       }
-      const raw = fieldDamage(p, def, g.now, !!m.name)
+      const elem = spellElement[o.key] || null
+      const baseRaw = fieldDamage(p, def, g.now, !!m.name)
+      const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.type, elem, false))) : baseRaw
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
       const value = m.name ? g.duelDamage(m, damage, true) : damage + (m.weak > g.now ? m.extra : 0)
       hits.push({ x: m.x, z: m.z, to: m.id, value })
@@ -150,6 +153,10 @@ export class Fields {
         )
       if (def.wind) this.push(o, m)
       g.hit(p, m, damage, true)
+      if (!m.name && m.hp > 0 && elem) {
+        const status = applyElementStatus(g, p, m, elem, damage, g.statusRoll ? g.statusRoll() : Math.random())
+        if (status && status !== 'ice') g.event(m, status, m)
+      }
     }
     for (const s of g.online.values())
       if (!s.match && dist(o, s.p) < 36 && sight(o, s.p)) s.send({ pulse: o.key, x: o.x, z: o.z, hits })

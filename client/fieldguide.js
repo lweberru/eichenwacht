@@ -1,5 +1,6 @@
 import { species, floors as depths } from './depths.js'
 import { regions } from './bestiary.js'
+import { affinitySummary, monsterAffinities } from './affinity.js'
 import { odds } from './taming.js'
 import { weapons } from './progression.js'
 import { gear, places, qualities, slots } from './gear.js'
@@ -145,6 +146,7 @@ export function guide(filter, button, player) {
             .filter(Boolean)
             .join(' · ')) +
       '</small>' +
+      (s.dmg && monsterAffinities[k] ? '<small class="sys">' + affinitySummary(k) + '</small>' : '') +
       (s.dmg ? '<small class="find-focus">Bevorzugt · ' + preferences(k) + '</small>' : '') +
       '</section></article>'
   }

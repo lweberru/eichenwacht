@@ -4,6 +4,7 @@ import { weapons } from '../client/progression.js'
 import { runes } from '../client/enchanting.js'
 import { species } from '../client/depths.js'
 import { regions } from '../client/bestiary.js'
+import { affinitySummary, monsterAffinities } from '../client/affinity.js'
 
 const fold = (s) =>
   String(s || '')
@@ -16,6 +17,11 @@ const topics = [
     id: 'controls',
     keys: ['taste', 'steuerung', 'bedien', 'beleg', 'hotkey', 'schnelltast', 'ipad', 'touch', 'laufen', 'spring', 'sprint', 'kamera', 'shortcut', 'handbuch', 'hilfe', 'anfang', 'startpfad'],
     text: 'Steuerung & Tasten: Bewegen mit WASD/Pfeilen, Sprint mit Shift, Sprung mit Leertaste, Interagieren/Sammeln/Sprechen mit E. Angriff & Spezialmanöver auf Taste 1 (und 2/3 je nach Belegung). Menüs: I Rucksack, C Handwerk, B Zauberbuch, M Weltkarte, J Auftragsbuch, K Fertigkeiten, H Heim & Boote, F3 Gilden, O Optionen & Spracheingabe. Unter Schnelltasten lassen sich die 8 Felder frei belegen. Auf dem iPad steuert man per Touch-Steuerknüppel und Aktionsknöpfen.',
+  },
+  {
+    id: 'elements',
+    keys: ['element', 'feuer', 'eis', 'frost', 'erde', 'luft', 'brenn', 'blut', 'taumel', 'windstoss', 'resistenz', 'schwache', 'empfindlich', 'schutz'],
+    text: 'Vier-Elemente-System (Feuer, Eis, Erde, Luft): Feuerwesen (z. B. Drache, Obsidiankoloss, Glutspinne) sind gegen Feuer geschützt (−20 %), aber empfindlich gegen Eis (+20 %); Eiswesen (z. B. Eiswyvern, Frosttroll, Frostmammut, Erzlich) gegen Eis geschützt und gegen Feuer empfindlich. Erdwesen (Golem, Kristallkoloss, Bär, Moorhydra) haben Luftschutz, nehmen aber gegen wuchtigen Nahkampf/Erde mehr Schaden (+10 %/+20 %); Luftwesen (Harpyie, Mantikor, Astralweber, Fledermaus) haben Erdschutz, nehmen aber gegen Bogen/Armbrust/Luft mehr Schaden (+10 %/+20 %). Statuseffekte im PvE: Feuer kann Brennen auslösen (4 s Schaden über Zeit), Eis verlangsamt, Erde kann Bluten auslösen (4 s Schaden über Zeit) und Luft löst Taumeln/Windstoß aus (verzögert den nächsten Monsterangriff um 0,65 s und gibt 3 s lang +8 Trefferchance). Mit Glut- und Frostrunen erhalten auch Waffen vollen Feuer- oder Eisschaden.',
   },
   {
     id: 'combat',
@@ -108,11 +114,12 @@ function specificFacts(q) {
       out.push(`Rune ${r.name}: ab Inschriftenkunde/Alchemie ${r.level}, ${r.desc}`)
     }
   }
-  for (const m of Object.values(species)) {
+  for (const [k, m] of Object.entries(species)) {
     if (m.name && m.name.length >= 4 && q.includes(fold(m.name))) {
       const place = regions[m.habitat] || m.habitat || 'Wildnis'
+      const aff = monsterAffinities[k] ? ' · ' + affinitySummary(k) : ''
       out.push(
-        `Kreatur ${m.name}: ${m.hp} Leben, ${m.dmg ? m.dmg + ' Grundschaden' : 'friedlich'}, Lebensraum ${place}${m.giant ? ' (mächtiges Großwesen)' : m.dungeonBoss ? ' (Dungeon-Endboss)' : ''}.`,
+        `Kreatur ${m.name}: ${m.hp} Leben, ${m.dmg ? m.dmg + ' Grundschaden' : 'friedlich'}, Lebensraum ${place}${m.giant ? ' (mächtiges Großwesen)' : m.dungeonBoss ? ' (Dungeon-Endboss)' : ''}${aff}.`,
       )
     }
   }

@@ -47,6 +47,7 @@ import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
 import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
 import { ENCHANT_SKILL, runes, runeFits, activeEnchants } from '../client/enchanting.js'
+import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
   gear,
@@ -1622,7 +1623,9 @@ export class Game {
       if (!lands(this, p, foe, key, 'magic')) return
       const tier = armament(p, now).weapon?.tier || 0
       const exposed = !foe.name && foe.exposedUntil > now ? 1.35 : 1
-      const raw = Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed)
+      const elem = spellElement[key] || null
+      const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
+      const raw = Math.max(1, Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult))
       const damage = foe.name
         ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
         : raw
@@ -1635,6 +1638,10 @@ export class Game {
           this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
         this.spellImpact(p, key, foe, damage, raw)
+        if (!foe.name && foe.hp > 0 && elem) {
+          const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())
+          if (status && status !== 'ice') this.event(foe, status, foe)
+        }
       })
     }
     if (healing) train(p, 'heal', 'magic')
@@ -2027,9 +2034,27 @@ export class Game {
             attacks: 0,
             techAt: 0,
             phase: 1,
+            burn: null,
+            bleed: null,
+            windedUntil: 0,
+            exposedUntil: 0,
+            windupUntil: 0,
           })
         continue
       }
+      for (const dotKey of ['burn', 'bleed']) {
+        const dot = m[dotKey]
+        if (!dot) continue
+        if (now >= dot.next && m.hp > 0) {
+          dot.next += 1000
+          const caster = this.players.find((pl) => pl.id === dot.by)
+          this.event(m, dotKey, m, dot.dmg)
+          if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false)
+          else m.hp = Math.max(0, m.hp - dot.dmg)
+        }
+        if (now >= dot.until || m.hp <= 0) m[dotKey] = null
+      }
+      if (m.hp <= 0) continue
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target)
         m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
       if (!m.eventId && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
