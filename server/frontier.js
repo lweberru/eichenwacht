@@ -8,22 +8,25 @@ export function strength(point) {
   const kind = species[point.type]
   const { hp, dmg } = kind
   if (!dmg) return { max: hp }
-  if (kind.dungeonBoss) return { max: hp, strike: dmg, grade: 5 }
+  if (kind.dungeonBoss)
+    return { max: Math.round(hp * 1.2), strike: Math.round(dmg * 1.55), grade: 5 }
   const floor = depthAt(point)
   if (floor) {
     const boss = point.type === 'warden'
-    const factor = floor.multiplier
+    const hpMul = floor.hpMultiplier ?? floor.multiplier
+    const dmgMul = floor.dmgMultiplier ?? floor.multiplier
     return {
-      max: Math.round(hp * factor * (boss && floor.vault ? 1.55 : 1)),
-      strike: Math.round(dmg * factor),
+      max: Math.round(hp * hpMul * (boss && floor.vault ? 1.55 : 1)),
+      strike: Math.round(dmg * dmgMul),
       grade: floor.grade,
     }
   }
   const level = danger(point)
-  const factor = [0, 0.55, 1, 1.32, 1.7][level]
+  const hpFactor = [0, 0.55, 1.3, 1.95, 2.75][level]
+  const dmgFactor = [0, 0.55, 1.22, 1.65, 2.15][level]
   return {
-    max: level === 1 ? Math.min(68, Math.round(hp * 0.9)) : Math.round(hp * factor),
-    strike: Math.min(level === 1 ? 5 : Infinity, Math.round(dmg * factor)),
+    max: level === 1 ? Math.min(68, Math.round(hp * 0.9)) : Math.round(hp * hpFactor),
+    strike: Math.min(level === 1 ? 5 : Infinity, Math.round(dmg * dmgFactor)),
     level,
   }
 }

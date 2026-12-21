@@ -569,7 +569,9 @@ export function expand(entries) {
     d.tint = root.tint
     if (d.above) d.name = root.name + ' · ' + d.hall
     d.threat = ['', 'Mittel', 'Schwer', 'Schwer', 'Sehr schwer', 'Extrem'][d.grade]
-    d.multiplier = [0, 1, 1.35, 1.5, 1.8, 2.25][d.grade]
+    d.hpMultiplier = [0, 1, 1.55, 2.1, 2.75, 3.5][d.grade]
+    d.dmgMultiplier = [0, 1, 1.3, 1.65, 2.1, 2.6][d.grade]
+    d.multiplier = d.hpMultiplier
   }
   return floors
 }

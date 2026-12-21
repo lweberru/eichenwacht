@@ -38,6 +38,7 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+game.darknessPenalty = true
 game.agents.planner = completion(process.env, fetch, {
   budget: 180,
   timeout: 8500,

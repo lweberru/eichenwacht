@@ -112,6 +112,7 @@ test('Mage spells clearly outscale staff basic attacks in PvE at high rank', () 
 
 test('Fighting in darkness (night or dungeon) without torch, Laternenlicht or campfire weakens attack and defence', () => {
   const g = new Game({ spawns: [] })
+  g.darknessPenalty = true
   const p = g.create('tok_dark', 'Nachtläufer')
   const s = g.login('tok_dark', () => true)
   p.x = 60

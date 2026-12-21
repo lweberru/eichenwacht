@@ -244,6 +244,7 @@ $('#talk-end')?.addEventListener('click', () => {
 const stt = speechInput(window, {
   getWeapon: () => state?.me?.weapon,
   isTalking: () => !!activeTalkNpc,
+  onMicDuck: (mode) => audio.setMicDuck(mode),
   onTranscript({ text, command }) {
     if (!ready || !state || state.me.death || state.me.jail) return
     const msg = text.trim().slice(0, 160)
@@ -656,6 +657,10 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     return send({ op: 'leap' })
   }
+  if (k === 'x' && stt.ptt && stt.enabled) {
+    if (!e.repeat) stt.setPttHeld(true)
+    return
+  }
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
@@ -678,6 +683,7 @@ window.addEventListener('keydown', (e) => {
   }
 })
 window.addEventListener('keyup', (e) => {
+  if (e.key.toLowerCase() === 'x') stt.setPttHeld(false)
   arrows.key(e.key, false, performance.now())
   if (e.key === 'Shift') {
     if (shift.up(e.code, performance.now())) send({ op: 'leap' })

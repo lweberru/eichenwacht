@@ -21,7 +21,8 @@ export function soundscape(host = window) {
     water,
     listener,
     steps = 0,
-    enabled = true
+    enabled = true,
+    micDuck = 'off'
   const instruments = library(host)
   const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
   const levels = { ...defaults }
@@ -127,9 +128,11 @@ export function soundscape(host = window) {
     if (!ctx || ctx.state === 'closed') return
     for (const k in levels) {
       // Keep warning sounds audible and leave saved sliders untouched.
-      const factor = speaking && k !== 'effect' ? 0.38 : 1
+      let factor = speaking && k !== 'effect' ? 0.38 : 1
+      if (micDuck === 'talking') factor = Math.min(factor, k === 'effect' ? 0.08 : 0.04)
+      else if (micDuck === 'idle') factor = Math.min(factor, k === 'effect' ? 0.42 : k === 'world' ? 0.18 : 0.16)
       const value = enabled && !document.hidden ? levels[k] * factor : 0
-      bus[k].gain.setTargetAtTime(value, ctx.currentTime, speaking ? 0.04 : 0.1)
+      bus[k].gain.setTargetAtTime(value, ctx.currentTime, speaking || micDuck === 'talking' ? 0.03 : 0.1)
     }
   }
   function update() {
@@ -631,6 +634,12 @@ export function soundscape(host = window) {
     },
     nextSong() {
       if (enabled && levels.music) band?.skip()
+    },
+    setMicDuck(mode) {
+      const next = mode === 'talking' ? 'talking' : mode === 'idle' ? 'idle' : 'off'
+      if (next === micDuck) return
+      micDuck = next
+      mixLevels()
     },
     follow,
     signal,

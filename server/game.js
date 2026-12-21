@@ -579,8 +579,7 @@ export class Game {
     return out
   }
   darkState(p, now = this.now) {
-    if (this.arena || safe(p)) return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
-    if (!depthAt(p) && now === this.createdAt)
+    if (!this.darknessPenalty || this.arena || safe(p))
       return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
     return darknessCombat(p, now, this.activeFires())
   }
@@ -2156,7 +2155,19 @@ export class Game {
         if (now < m.attackAt) continue
         const strike = m.strike ?? (kind.dmg || (mounts[m.type] ? 8 : 4)),
           pierce =
-            m.elite === 'boss' ? 0.55 : m.eventId ? 0.35 : m.elite ? 0.34 : m.grade ? m.grade * 0.07 : 0
+            m.elite === 'boss'
+              ? 0.55
+              : kind.dungeonBoss
+                ? 0.45
+                : m.eventId
+                  ? 0.35
+                  : m.elite
+                    ? 0.34
+                    : m.grade
+                      ? (m.grade - 1) * 0.09 + 0.05
+                      : m.level >= 2
+                        ? (m.level - 1) * 0.1
+                        : 0
         const special = windUp(this, m, q, strike)
         this.cry(m, special ? 'special' : 'attack')
         if (special) continue

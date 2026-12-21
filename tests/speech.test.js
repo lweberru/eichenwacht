@@ -566,3 +566,72 @@ test('Voice commands support all crafting recipes, skills, gathering, weapons, p
   assert.equal(matchVoiceCommand('Handwerk öffnen')?.page, 'craft')
   assert.equal(matchVoiceCommand('Rucksack öffnen')?.page, 'bag')
 })
+
+test('Speaker guard ducks game audio when mic is active, adapts noiseFloor to ambient sound, and Push-to-Talk records only while held', async () => {
+  const store = new Map()
+  const ducks = []
+  const sent = []
+  const tracks = [{ readyState: 'live', stop() {} }]
+  const host = {
+    localStorage: {
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, String(v)),
+    },
+    navigator: {
+      mediaDevices: { getUserMedia: async () => ({ getTracks: () => tracks }) },
+    },
+    AudioContext: class {
+      state = 'running'
+      sampleRate = 16000
+      destination = {}
+      async resume() {}
+      close() {}
+      createMediaStreamSource() {
+        return { connect() {}, disconnect() {} }
+      }
+      createBiquadFilter() {
+        return { type: '', frequency: { value: 0 }, connect() {}, disconnect() {} }
+      }
+      createScriptProcessor() {
+        return { connect() {}, disconnect() {} }
+      }
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} }
+      }
+    },
+    setTimeout,
+    clearTimeout,
+  }
+  const stt = speechInput(host, {
+    onTranscript: () => {},
+    getWeapon: () => 'magic',
+    onMicDuck: (mode) => ducks.push(mode),
+  })
+  stt.connect((m) => sent.push(m))
+  stt.setPlaying(true)
+  stt.setEnabled(true)
+  await new Promise((r) => setTimeout(r, 15))
+  assert.equal(ducks.at(-1), 'idle')
+
+  // Constant mild speaker background does not falsely trigger VAD; louder voice above noiseFloor does.
+  const quiet = new Float32Array(1600).fill(0.0025) // ~13% level (< 18% threshold)
+  for (let i = 0; i < 12; i++) stt._onAudioFrame(quiet, 16000)
+  assert.equal(sent.length, 0)
+
+  // Push-to-Talk mode ignores audio until held, ducks game audio to 'talking', and flushes on release.
+  stt.setPtt(true)
+  assert.equal(ducks.at(-1), 'off')
+  const loud = new Float32Array(3200).fill(0.08)
+  stt._onAudioFrame(loud, 16000)
+  assert.equal(sent.length, 0)
+
+  stt.setPttHeld(true)
+  assert.equal(ducks.at(-1), 'talking')
+  for (let i = 0; i < 4; i++) {
+    stt._onAudioFrame(loud, 16000)
+    await new Promise((r) => setTimeout(r, 70))
+  }
+  stt.setPttHeld(false)
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].op, 'stt')
+})

@@ -52,15 +52,17 @@ export function pcmToBase64(pcm) {
   return btoa(bin)
 }
 
-export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
+export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuck }) {
   const hasMedia = !!host.navigator?.mediaDevices?.getUserMedia
   const AudioCtx = host.AudioContext || host.webkitAudioContext
   const browserSupported = hasMedia && !!AudioCtx
 
-  const options = { enabled: false, commands: true, threshold: 18 }
+  const options = { enabled: false, commands: true, threshold: 18, speakerGuard: true, ptt: false }
   try {
     const stored = JSON.parse(host.localStorage?.getItem(STORAGE_KEY) || '{}')
     options.commands = stored.commands !== false
+    options.speakerGuard = stored.speakerGuard !== false
+    options.ptt = !!stored.ptt
     if (Number.isFinite(stored.threshold))
       options.threshold = Math.max(5, Math.min(60, Math.round(stored.threshold)))
   } catch {}
@@ -69,7 +71,12 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     try {
       host.localStorage?.setItem(
         STORAGE_KEY,
-        JSON.stringify({ commands: options.commands, threshold: options.threshold }),
+        JSON.stringify({
+          commands: options.commands,
+          threshold: options.threshold,
+          speakerGuard: options.speakerGuard,
+          ptt: options.ptt,
+        }),
       )
     } catch {}
   }
@@ -82,7 +89,12 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
   let ctx = null
   let processor = null
   let source = null
+  let hpFilter = null
+  let lpFilter = null
   let muteGain = null
+  let noiseFloor = 0
+  let pttHeld = false
+  let lastRate = TARGET_RATE
   let preRoll = []
   let preRollSamples = 0
   let clip = []
@@ -138,37 +150,56 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     }
   }
 
+  function updateDuck() {
+    if (!onMicDuck) return
+    if (!options.enabled || !playing || !options.speakerGuard) return onMicDuck('off')
+    if (pttHeld || speaking) return onMicDuck('talking')
+    return onMicDuck(options.ptt ? 'off' : 'idle')
+  }
+
+  function effectiveThreshold() {
+    return Math.min(72, Math.max(options.threshold, Math.round(noiseFloor + 7)))
+  }
+
   function paintMeter(level) {
     currentLevel = level
+    const thr = effectiveThreshold()
     const bar = settingsRoot?.querySelector('#stt-meter-fill')
     if (bar) {
       bar.style.width = level + '%'
-      bar.classList.toggle('hot', level >= options.threshold)
+      bar.classList.toggle('hot', level >= thr)
     }
     const mark = settingsRoot?.querySelector('#stt-meter-mark')
-    if (mark) mark.style.left = options.threshold + '%'
+    if (mark) mark.style.left = thr + '%'
     const val = settingsRoot?.querySelector('#stt-thresh-val')
-    if (val) val.textContent = options.threshold + ' %'
+    if (val) val.textContent = options.threshold + ' %' + (noiseFloor >= 4 ? ' (auto ' + thr + ' %)' : '')
   }
 
   function syncUi() {
     if (micButton) {
       micButton.hidden = !available()
       micButton.classList.toggle('on', options.enabled)
-      micButton.classList.toggle('listening', options.enabled && speaking)
+      micButton.classList.toggle('listening', options.enabled && (speaking || pttHeld))
       micButton.classList.toggle('muted', !options.enabled)
       micButton.setAttribute('aria-pressed', String(options.enabled))
-      micButton.title = options.enabled
-        ? 'Mikrofon aktiv (Freihand) · Tippen zum Stummschalten'
-        : 'Mikrofon stumm · Tippen zum Einschalten'
+      micButton.title = !options.enabled
+        ? 'Mikrofon stumm · Tippen zum Einschalten'
+        : options.ptt
+          ? 'Push-to-Talk aktiv · Taste X oder 🎙 zum Sprechen halten'
+          : 'Mikrofon aktiv (Freihand) · Tippen zum Stummschalten'
     }
     const en = settingsRoot?.querySelector('[data-stt=enabled]')
     if (en) en.checked = options.enabled
     const cmd = settingsRoot?.querySelector('[data-stt=commands]')
     if (cmd) cmd.checked = options.commands
+    const guard = settingsRoot?.querySelector('[data-stt=speakerGuard]')
+    if (guard) guard.checked = options.speakerGuard
+    const ptt = settingsRoot?.querySelector('[data-stt=ptt]')
+    if (ptt) ptt.checked = options.ptt
     const thr = settingsRoot?.querySelector('[data-stt=threshold]')
     if (thr && Number(thr.value) !== options.threshold) thr.value = String(options.threshold)
     paintMeter(options.enabled ? currentLevel : 0)
+    updateDuck()
   }
 
   function resetCapture() {
@@ -208,9 +239,36 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
 
   function onAudioFrame(input, sampleRate) {
     if (!options.enabled || !playing) return
+    lastRate = sampleRate
     const now = Date.now()
     const level = rmsLevel(input)
     paintMeter(level)
+    const copy = new Float32Array(input.length)
+    copy.set(input)
+    // In Push-to-Talk mode, record exclusively while X or the mic button is held.
+    if (options.ptt) {
+      if (!pttHeld) {
+        if (speaking) flushClip(sampleRate)
+        return
+      }
+      if (!speaking && !pendingId) {
+        speaking = true
+        speechStartAt = now
+        lastVoiceAt = now
+        clip = [copy]
+        clipSamples = copy.length
+        setStatus('🎙 Hört zu (Push-to-Talk) …')
+        syncUi()
+        return
+      }
+      if (speaking) {
+        clip.push(copy)
+        clipSamples += copy.length
+        lastVoiceAt = now
+        if ((clipSamples / sampleRate) * 1000 >= MAX_CLIP_MS) flushClip(sampleRate)
+      }
+      return
+    }
     if (now < blockedUntil) {
       if (speaking) {
         resetCapture()
@@ -219,14 +277,15 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
       }
       return
     }
-    const copy = new Float32Array(input.length)
-    copy.set(input)
+    const trig = effectiveThreshold()
     if (!speaking) {
+      // Continuously adapt noiseFloor to speaker / ambient audio so game sound does not self-trigger VAD.
+      if (level < trig) noiseFloor = noiseFloor ? noiseFloor * 0.94 + level * 0.06 : level
       preRoll.push(copy)
       preRollSamples += copy.length
       const maxPre = Math.ceil((sampleRate * PRE_ROLL_MS) / 1000)
       while (preRollSamples > maxPre && preRoll.length > 1) preRollSamples -= preRoll.shift().length
-      if (level >= options.threshold && !pendingId) {
+      if (level >= trig && !pendingId) {
         speaking = true
         speechStartAt = now
         lastVoiceAt = now
@@ -241,13 +300,25 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     }
     clip.push(copy)
     clipSamples += copy.length
-    if (level >= options.threshold * 0.78) lastVoiceAt = now
+    const hold = Math.max(options.threshold * 0.78, noiseFloor + 4)
+    if (level >= hold) lastVoiceAt = now
     const clipMs = (clipSamples / sampleRate) * 1000
     const silenceLimit = now - speechStartAt < 1400 ? SHORT_SILENCE_MS : LONG_SILENCE_MS
     if (now - lastVoiceAt >= silenceLimit || clipMs >= MAX_CLIP_MS) flushClip(sampleRate)
   }
 
+  function setPttHeld(active) {
+    const next = !!active
+    if (next === pttHeld) return
+    pttHeld = next
+    if (!options.ptt || !options.enabled || !playing) return
+    if (!pttHeld && speaking) flushClip(lastRate)
+    else syncUi()
+  }
+
   function stopMic() {
+    pttHeld = false
+    noiseFloor = 0
     resetCapture()
     currentLevel = 0
     if (processor) {
@@ -256,6 +327,18 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
         processor.disconnect()
       } catch {}
       processor = null
+    }
+    if (lpFilter) {
+      try {
+        lpFilter.disconnect()
+      } catch {}
+      lpFilter = null
+    }
+    if (hpFilter) {
+      try {
+        hpFilter.disconnect()
+      } catch {}
+      hpFilter = null
     }
     if (source) {
       try {
@@ -340,10 +423,28 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
       muteGain = ctx.createGain()
       muteGain.gain.value = 0
       processor.onaudioprocess = (ev) => onAudioFrame(ev.inputBuffer.getChannelData(0), ctx.sampleRate)
-      source.connect(processor)
+      // Shape mic input to human voice band (220-3400 Hz) to reject music bass and wind rumble on speakers.
+      if (typeof ctx.createBiquadFilter === 'function') {
+        hpFilter = ctx.createBiquadFilter()
+        hpFilter.type = 'highpass'
+        hpFilter.frequency.value = 220
+        lpFilter = ctx.createBiquadFilter()
+        lpFilter.type = 'lowpass'
+        lpFilter.frequency.value = 3400
+        source.connect(hpFilter)
+        hpFilter.connect(lpFilter)
+        lpFilter.connect(processor)
+      } else {
+        source.connect(processor)
+      }
       processor.connect(muteGain)
       muteGain.connect(ctx.destination)
-      setStatus('🎙 Mikrofon bereit – sprich einfach los', 2500)
+      setStatus(
+        options.ptt
+          ? '🎙 Push-to-Talk bereit – halte X oder 🎙 zum Sprechen'
+          : '🎙 Mikrofon bereit – sprich einfach los',
+        2800,
+      )
       syncUi()
     } catch (err) {
       if (localCtx && localCtx !== ctx) {
@@ -394,6 +495,20 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
 
   function setCommands(value) {
     options.commands = !!value
+    save()
+    syncUi()
+  }
+
+  function setSpeakerGuard(value) {
+    options.speakerGuard = !!value
+    save()
+    syncUi()
+  }
+
+  function setPtt(value) {
+    options.ptt = !!value
+    pttHeld = false
+    resetCapture()
     save()
     syncUi()
   }
@@ -491,8 +606,20 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     if (micButton) {
       micButton.onclick = (e) => {
         e.preventDefault()
+        if (options.ptt && options.enabled) return
         setEnabled(!options.enabled)
       }
+      micButton.onpointerdown = (e) => {
+        if (!options.ptt || !options.enabled) return
+        e.preventDefault()
+        setPttHeld(true)
+      }
+      const release = () => {
+        if (pttHeld) setPttHeld(false)
+      }
+      micButton.onpointerup = release
+      micButton.onpointerleave = release
+      micButton.onpointercancel = release
     }
     syncUi()
   }
@@ -512,8 +639,10 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     }
     root.innerHTML =
       '<div class="options">' +
-      '<label><input type="checkbox" data-stt="enabled"> Freihand-Spracheingabe aktiv (🎙 am Chat = Stummschaltung)</label>' +
+      '<label><input type="checkbox" data-stt="enabled"> Spracheingabe aktiv (🎙 am Chat = Stummschaltung)</label>' +
       '<label><input type="checkbox" data-stt="commands"> Erkannte Zauber &amp; Fähigkeiten direkt ausführen</label>' +
+      '<label><input type="checkbox" data-stt="speakerGuard"> Lautsprecher-Schutz (Spielton bei aktivem Mikrofon absenken – für Kopfhörer aus)</label>' +
+      '<label><input type="checkbox" data-stt="ptt"> Push-to-Talk (Taste X oder 🎙 gedrückt halten – ideal ohne Kopfhörer)</label>' +
       '</div>' +
       '<label class="row stt-thresh"><span>Sprachschwelle (<b id="stt-thresh-val">' +
       options.threshold +
@@ -521,10 +650,12 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
       options.threshold +
       '" data-stt="threshold"></label>' +
       '<div class="stt-meter" aria-label="Mikrofonpegel"><div id="stt-meter-fill"></div><i id="stt-meter-mark"></i></div>' +
-      '<p><small>Funktioniert in jedem Browser auf Mac, PC und iPad. Sobald dein Mikrofonpegel die Schwelle überschreitet, wird dein Satz automatisch erkannt – 🎙 am Chat schaltet das Mikrofon stumm oder wieder aktiv.</small></p>' +
+      '<p><small>Mit Gerätelautsprechern ohne Kopfhörer helfen Lautsprecher-Schutz, der Stimmfilter (220–3400 Hz) mit adaptivem Rauschboden und optional Push-to-Talk (Taste X oder 🎙 halten).</small></p>' +
       '<small id="stt-note"></small>'
     root.querySelector('[data-stt=enabled]').onchange = (e) => setEnabled(e.target.checked)
     root.querySelector('[data-stt=commands]').onchange = (e) => setCommands(e.target.checked)
+    root.querySelector('[data-stt=speakerGuard]').onchange = (e) => setSpeakerGuard(e.target.checked)
+    root.querySelector('[data-stt=ptt]').onchange = (e) => setPtt(e.target.checked)
     root.querySelector('[data-stt=threshold]').oninput = (e) => setThreshold(e.target.value)
     setStatus(statusText)
     syncUi()
@@ -543,10 +674,19 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking }) {
     get threshold() {
       return options.threshold
     },
+    get speakerGuard() {
+      return options.speakerGuard
+    },
+    get ptt() {
+      return options.ptt
+    },
     connect,
     receive,
     setEnabled,
     setCommands,
+    setSpeakerGuard,
+    setPtt,
+    setPttHeld,
     setThreshold,
     setEchoBlock,
     setPlaying,

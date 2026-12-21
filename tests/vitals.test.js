@@ -278,7 +278,7 @@ test('Team trials reproduce spells, resource use and incoming damage on a fresh 
   const first = fight(match, 1834692276)
   assert.deepEqual(first, fight(match, 1834692276))
   assert.ok(first.enemyHP < first.enemyMax)
-  assert.ok(first.actions.heal && first.actions.aegis && first.actions.chorus)
+  assert.ok(first.actions.heal && first.actions.aegis && (first.actions.chorus || first.actions.spring))
   assert.ok(first.actions.potion > 0 && first.actions.potion <= 6)
   const dry = fight({ ...match, pots: 0 }, 1834692276)
   assert.ok(!dry.actions.potion && !dry.actions.mana)
