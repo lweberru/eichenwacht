@@ -183,7 +183,7 @@ const topics = [
   {
     id: 'combat',
     keys: ['kampf', 'kampfen', 'ausweich', 'konter', 'unterbrech', 'telegraph', 'aushol', 'kegel', 'ansturm', 'schockwell', 'schwarm', 'scharme', 'monster', 'angriff', 'taktik', 'schwer', 'schaden', 'flachenzauber', 'einzel'],
-    text: 'Taktischer Kampf: Mittlere und große Monster kündigen starke Angriffe 1,4–2 s sichtbar an (Aufbäumen/Ducken + rote/blaue/gelbe Kegel, Ansturm-Linien oder Kreise). Wer sauber ausweicht, öffnet ein 3-s-Konterfenster (goldener Ring: +25 % Grundschaden, +35 % Spezial-/Zauberschaden). Normale ausholende Monster lassen sich mit wuchtigen Spezialtechniken (Wuchthieb, Spalter, Brecher, Erdbeben, Fesselpfeil, Eisblüte) oder Frost-/Blitzzaubern unterbrechen (Bosse nicht). Kleine Monster-Schwärme (4–6 Stück) bekämpft man ideal mit Flächenzaubern oder Wirbel/Spalter/Salve; große Einzelwesen wie Frostmammut, Moorhydra, Steppenmantikor, Obsidiankoloss oder Erzlich verlangen Ausweichen und Konter.',
+    text: 'Taktischer Kampf: Mittlere und große Monster kündigen starke Angriffe 1,4–2 s sichtbar an (Aufbäumen/Ducken + rote/blaue/gelbe Kegel, Ansturm-Linien oder Kreise). Wer sauber ausweicht, öffnet ein 3-s-Konterfenster (goldener Ring: +25 % Grundschaden, +35 % Spezial-/Zauberschaden). Normale ausholende Monster lassen sich mit wuchtigen Spezialtechniken (Wuchthieb, Spalter, Brecher, Erdbeben, Fesselpfeil, Eisblüte) oder Frost-/Blitzzaubern unterbrechen (Bosse nicht). Kleine Monster-Schwärme (4–6 Stück) bekämpft man ideal mit Flächenzaubern oder Wirbel/Spalter/Salve; große Einzelwesen wie Frostmammut, Moorhydra, Steppenmantikor, Obsidiankoloss oder Erzlich verlangen Ausweichen und Konter. Achtung bei Dunkelheit: Wer nachts oder im Dungeon ohne Fackel, Laternenlicht oder nahes Lagerfeuer kämpft, verliert 18 % Angriffs-/Zauberkraft, 10 Punkte Trefferchance und erleidet 18 % mehr Schaden.',
   },
   {
     id: 'weapons',
@@ -227,8 +227,8 @@ const topics = [
   },
   {
     id: 'gathering',
-    keys: ['sammel', 'holz', 'baum', 'erz', 'stein', 'kraut', 'krauter', 'pfluck', 'angel', 'fisch', 'koch', 'kochen', 'essen', 'zahm', 'tier', 'pferd', 'reit', 'begleiter'],
-    text: 'Sammeln, Angeln & Zähmen: Außerhalb des Kampfes wechselt die Aktionstaste automatisch zum passenden Werkzeug. Kräuter erst prüfen, dann pflücken (ab Kräuterkunde 80 immer sicher). Am Ufer mit der integrierten Angel auswerfen und beim Biss einholen. Zähmbare Wildtiere bei wenig Leben mit passendem Futter zähmen; Reittiere unter H → Heim & Tiere aufsitzen.',
+    keys: ['sammel', 'holz', 'baum', 'wald', 'walder', 'erz', 'stein', 'berg', 'berge', 'hugel', 'kraut', 'krauter', 'blume', 'blumen', 'wiese', 'wiesen', 'pfluck', 'angel', 'fisch', 'koch', 'kochen', 'essen', 'zahm', 'tier', 'pferd', 'reit', 'begleiter'],
+    text: 'Sammeln, Wälder, Berge, Wiesen & Zähmen: Bäume stehen vor allem dicht in den benannten Wäldern (z. B. Königsforst, Bernsteinwald, Nebeltannen, Farnhain, Frostforst, Eisbirkenhain, Mooswald, Abendwald, Dornenholz, Nordforst); Erz findest du vermehrt an Bergen, Graten und Hügeln (z. B. Weißgrat, Kupferkamm, Hirschrücken, Zinnen der Nacht, Rabenklamm, Sichelberge, Roter Wall, Westkamm, Nordmauer); Blumen und Kräuter blühen reichlich auf den benannten Wiesen (z. B. Sonnenwiese, Sternenanger, Honigmatte, Lindenanger, Kleeaue, Glutwiese, Schleierwiese, Tauwiese, Eisblütenmatte, Silberwiese, Dünenwiese, Rosenstrand). Einzelne Bäume, Steine und Blumen wachsen auch dazwischen. Außerhalb des Kampfes wechselt die Aktionstaste automatisch zum passenden Werkzeug. Kräuter erst prüfen, dann pflücken (ab Kräuterkunde 80 immer sicher). Am Ufer mit der integrierten Angel auswerfen und beim Biss einholen. Zähmbare Wildtiere bei wenig Leben mit passendem Futter zähmen; Reittiere unter H → Heim & Tiere aufsitzen.',
   },
   {
     id: 'voice',

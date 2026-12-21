@@ -356,8 +356,9 @@ svg {
   transform: translate(-50%, -50%) rotate(var(--course, 0deg));
 }
 #radar b {
-  transform: translate(-50%, -50%) rotate(var(--yaw, 0deg)) translateY(calc(-1 * var(--north)))
-    rotate(calc(-1 * var(--yaw, 0deg)));
+  transform: translate(-50%, -50%) rotate(calc(var(--yaw, 0deg) + var(--dir, 0deg)))
+    translateY(calc(-1 * var(--north)))
+    rotate(calc(-1 * (var(--yaw, 0deg) + var(--dir, 0deg))));
   font: bold 14px Title;
   color: #ffe1a3;
   background: #141c22d9;
@@ -365,6 +366,25 @@ svg {
   width: 20px;
   height: 20px;
   line-height: 20px;
+}
+#radar b.dir-e {
+  --dir: 90deg;
+}
+#radar b.dir-s {
+  --dir: 180deg;
+}
+#radar b.dir-w {
+  --dir: 270deg;
+}
+#radar b.dir-e,
+#radar b.dir-s,
+#radar b.dir-w {
+  font-size: 11px;
+  color: #d6e1e2;
+  background: #141c22b8;
+  width: 17px;
+  height: 17px;
+  line-height: 17px;
 }
 #clock {
   position: absolute;
@@ -755,6 +775,9 @@ body:has(#panel:not([hidden])) #onboarding {
   font-size: 11px;
   padding: 3px 6px;
   cursor: pointer;
+}
+#quest-done[hidden] {
+  display: none !important;
 }
 #quest-done {
   pointer-events: auto;

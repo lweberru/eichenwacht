@@ -54,7 +54,7 @@ test('New pets need their own food, defend their owner and persist, wild monster
     const m = g.db.spawns.find((o) => o.type === type)
     g.mobs = [{ ...m, base: m, hp: kind.hp, max: kind.hp }]
     const mob = g.mobs[0]
-    Object.assign(p, { x: m.x, z: m.z + 0.3, hp: 100, pets: [], bag: {} })
+    Object.assign(p, { x: m.x, z: m.z + 0.3, hp: 100, pets: [], bag: {}, litUntil: g.now + 1000000 })
     a.pet = null
     a.petAt = 0
     g.tick(0.05, g.now + 3000)

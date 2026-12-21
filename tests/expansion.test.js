@@ -410,6 +410,7 @@ test('Chain lightning damages hostile monsters only and drinking the spell elixi
     weapon: 'magic',
     skills: { magic: 60 },
     bag: { ...spells.chain.cost, insight: 1 },
+    litUntil: g.now + 100000,
   })
   g.mobs.forEach((m, i) => Object.assign(m, { x: 1 + i * 0.7, z: -25, hp: 200 }))
   const q = g.create('two', 'Kero')

@@ -446,7 +446,7 @@ test('Monster attacks, calls heard only nearby, loot and respawn timers for each
     g.mobs = [mob]
     g.tick(0.05, g.now + 50)
     assert.ok(!messages.some((m) => m.voice))
-    Object.assign(a.p, { x: mob.x, z: mob.z + 1 })
+    Object.assign(a.p, { x: mob.x, z: mob.z + 1, litUntil: g.now + 100000 })
     g.tick(0.05, g.now + 50)
     finishFlights(g)
     assert.equal(a.p.hp, 100 - (mob.strike ?? kind.dmg))

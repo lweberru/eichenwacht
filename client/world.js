@@ -1,5 +1,5 @@
 import { seedFarms, farms, onFarm } from './farms.js'
-import { shapeLand, levelPlot, leap } from './relief.js'
+import { shapeLand, levelPlot, leap, ground } from './relief.js'
 import { provinces, zones } from './provinces.js'
 import { districts } from './city.js'
 import { boutiques } from './appearance.js'
@@ -29,6 +29,11 @@ import {
   road,
   biome,
   ridges,
+  woods,
+  meadows,
+  woodAt,
+  meadowAt,
+  ridgeAt,
   spline,
   forest,
 } from './land.js'
@@ -515,6 +520,94 @@ for (const o of objects) {
     Object.assign(o, pt)
     reserve(o)
     break
+  }
+}
+// Sculpt natural ecological clustering without changing any object IDs or breaking quests/towns/trails:
+// - Trees concentrate inside the named forests (keeping ~25% scattered solo trees in open country)
+// - Ore rocks concentrate along the named mountain ridges and hill slopes (keeping ~22% scattered boulders)
+// - Flowers & herbs concentrate on the named meadows of their biome (keeping ~22% wild roadside blooms)
+{
+  const eco = random(94821)
+  const ridgeAnchors = ridges.flatMap(([, ...knots]) => spline(knots).filter((_, i) => i % 2 === 0))
+  const canPlace = (o, pt) =>
+    !outside(pt, 6) &&
+    bank(pt.x, pt.z) >= o.r + 1.2 &&
+    road(pt.x, pt.z) >= o.r + 1.8 &&
+    Math.hypot(pt.x + 70, pt.z + 52) > 16 &&
+    Math.hypot(pt.x + 56, pt.z - 152) > 24 &&
+    dist(farm, pt) > 36 &&
+    !campAt(pt) &&
+    !bastionAt(pt) &&
+    !zones.some((t) => dist(t, pt) < t.r + 5) &&
+    !farms.some((f) => onFarm(pt, f, 3 + o.r)) &&
+    !portals.some((q) => dist(q, pt) < 7) &&
+    !landmarks.some((l) => dist(l, pt) < 7) &&
+    !keepClear.some((z) => dist(pt, z) < z.r + o.r + 1) &&
+    !creatures.some((c) => c.x <= 400 && dist(c, pt) < 2.4) &&
+    empty(pt, o.type === 'tree' ? 2.1 : o.type === 'rock' ? 1.5 : 0.85)
+
+  const protectedSpot = (o) =>
+    o.x > 360 ||
+    Math.hypot(o.x, o.z) < 48 ||
+    Math.hypot(o.x + 56, o.z - 152) < 24 ||
+    dist(farm, o) < 36 ||
+    towns.some((t) => dist(t, o) < t.r + 16) ||
+    ruins.some(([rx, rz]) => Math.hypot(o.x - rx, o.z - rz) < 15)
+
+  for (const o of objects) {
+    if (!['tree', 'rock', 'herb'].includes(o.type) || protectedSpot(o)) continue
+
+    if (o.type === 'tree' && !woodAt(o) && eco() < 0.74) {
+      const region = biome(o.x, o.z)
+      const candidates = woods.filter((w) => w.biome === region)
+      const pool = candidates.length ? candidates : woods
+      const w = pool.reduce((a, b) => (dist(o, a) < dist(o, b) ? a : b))
+      for (let t = 0; t < 24; t++) {
+        const a = eco() * Math.PI * 2
+        const r = Math.sqrt(eco()) * (w.r - 3)
+        const pt = { x: w.x + Math.sin(a) * r, z: w.z + Math.cos(a) * r }
+        if (canPlace(o, pt)) {
+          Object.assign(o, pt)
+          reserve(o)
+          break
+        }
+      }
+    } else if (o.type === 'rock' && !ridgeAt(o, 28) && ground(o.x, o.z) < 1.35 && eco() < 0.78) {
+      let best = ridgeAnchors[0],
+        bestD = Infinity
+      for (const knot of ridgeAnchors) {
+        const d = Math.hypot(o.x - knot[0], o.z - knot[1])
+        if (d < bestD) {
+          bestD = d
+          best = knot
+        }
+      }
+      for (let t = 0; t < 28; t++) {
+        const a = eco() * Math.PI * 2
+        const r = 6 + eco() * 20
+        const pt = { x: best[0] + Math.sin(a) * r, z: best[1] + Math.cos(a) * r }
+        if (canPlace(o, pt)) {
+          Object.assign(o, pt)
+          reserve(o)
+          break
+        }
+      }
+    } else if (o.type === 'herb' && !meadowAt(o) && eco() < 0.76) {
+      const region = biome(o.x, o.z)
+      const same = meadows.filter((m) => m.biome === region)
+      if (!same.length) continue
+      const m = same.reduce((a, b) => (dist(o, a) < dist(o, b) ? a : b))
+      for (let t = 0; t < 24; t++) {
+        const a = eco() * Math.PI * 2
+        const r = Math.sqrt(eco()) * (m.r - 2)
+        const pt = { x: m.x + Math.sin(a) * r, z: m.z + Math.cos(a) * r }
+        if (biome(pt.x, pt.z) === region && canPlace(o, pt)) {
+          Object.assign(o, pt)
+          reserve(o)
+          break
+        }
+      }
+    }
   }
 }
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')

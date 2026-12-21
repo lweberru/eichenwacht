@@ -67,7 +67,7 @@ import { spoils, treasure, grant } from './rewards.js'
 import { changeSeat, finishSeat } from './riding.js'
 import { mounts, ridingLimit, requiresFooting } from '../client/mounts.js'
 import { explore, upgradeMaps } from './exploration.js'
-import { burning, visibility, darkness } from '../client/exploration.js'
+import { burning, visibility, darkness, darknessCombat } from '../client/exploration.js'
 import { Dialogue } from './dialogue.js'
 import { WorldEvents } from './events.js'
 import { advance, record } from './journeys.js'
@@ -570,12 +570,20 @@ export class Game {
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     fall(this, p, killer)
   }
+  activeFires() {
+    const out = []
+    for (const pl of this.players) {
+      if (pl.fire?.until > this.now) out.push(pl.fire)
+    }
+    return out
+  }
   damage(p, d, magic = false, pierce = 0, ranged = false) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.85 : 1
+    const darkDef = !this.arena && !safe(p) ? darknessCombat(p, this.now, this.activeFires()).defenseMult : 1
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
-    d = Math.ceil(d * protection * shieldRanged * (1 - ench.mitigation))
+    d = Math.ceil(d * protection * shieldRanged * darkDef * (1 - ench.mitigation))
     return Math.max(
       1,
       Math.ceil(d * pierce),
@@ -1625,7 +1633,12 @@ export class Game {
       const exposed = !foe.name && foe.exposedUntil > now ? 1.35 : 1
       const elem = spellElement[key] || null
       const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
-      const raw = Math.max(1, Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult))
+      const darkAtk =
+        !this.arena && !foe.name && !safe(p) ? darknessCombat(p, now, this.activeFires()).attackMult : 1
+      const raw = Math.max(
+        1,
+        Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk),
+      )
       const damage = foe.name
         ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
         : raw

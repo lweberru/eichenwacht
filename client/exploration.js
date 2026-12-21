@@ -10,6 +10,27 @@ export function darkness(now) {
   return Math.max(0, Math.min(1, Math.abs(t - 12) - 9))
 }
 export const burning = (p, now) => p.litUntil > now
+// True when a player fights in pitch darkness (night outdoors or inside a dungeon)
+// without an active torch, Laternenlicht spell, or nearby campfire.
+export function inDarkness(p, now, fires = []) {
+  if (!p || p.room) return false
+  if (burning(p, now)) return false
+  const dark = depthAt(p) ? 1 : darkness(now)
+  if (dark < 0.5) return false
+  if (fires?.length) {
+    for (const f of fires) {
+      if (f && (!f.until || f.until > now) && Math.hypot(p.x - f.x, p.z - f.z) <= 10) return false
+    }
+  }
+  return true
+}
+// Fighting in darkness without light lowers offensive output, accuracy and defence.
+export function darknessCombat(p, now, fires = []) {
+  if (!inDarkness(p, now, fires)) {
+    return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
+  }
+  return { dark: true, attackMult: 0.82, accuracyPenalty: -10, defenseMult: 1.18 }
+}
 export function visibility(p, now) {
   const dark = darkness(now),
     lit = burning(p, now)

@@ -69,6 +69,34 @@ export const ridges = [
   ['Sichelberge', [-179, 247], [-148, 268], [-94, 257], [-51, 279], [-3, 248]],
   ['Roter Wall', [138, 239], [188, 211], [238, 218], [284, 178]],
 ]
+// Named natural forests (dense timber stands; scattered solo trees still exist outside).
+export const woods = [
+  { name: 'Königsforst', x: -86, z: 4, r: 40, biome: 'wood' },
+  { name: 'Bernsteinwald', x: 82, z: 42, r: 48, biome: 'wood' },
+  { name: 'Nebeltannen', x: -485, z: -245, r: 58, biome: 'wood' },
+  { name: 'Farnhain', x: -185, z: -35, r: 44, biome: 'wood' },
+  { name: 'Frostforst', x: -195, z: -265, r: 54, biome: 'frost' },
+  { name: 'Eisbirkenhain', x: 55, z: -395, r: 56, biome: 'frost' },
+  { name: 'Nordforst', x: -365, z: -495, r: 58, biome: 'frost' },
+  { name: 'Mooswald', x: -385, z: 88, r: 52, biome: 'bog' },
+  { name: 'Abendwald', x: -18, z: 265, r: 42, biome: 'orchard' },
+  { name: 'Dornenholz', x: 142, z: 108, r: 42, biome: 'steppe' },
+]
+// Named flower meadows nestled between forests and mountain chains.
+export const meadows = [
+  { name: 'Sonnenwiese', x: 42, z: -32, r: 34, biome: 'wood' },
+  { name: 'Sternenanger', x: -35, z: 92, r: 36, biome: 'wood' },
+  { name: 'Honigmatte', x: -22, z: 198, r: 42, biome: 'orchard' },
+  { name: 'Lindenanger', x: 95, z: 195, r: 40, biome: 'orchard' },
+  { name: 'Kleeaue', x: 175, z: -18, r: 42, biome: 'steppe' },
+  { name: 'Glutwiese', x: 178, z: -172, r: 38, biome: 'steppe' },
+  { name: 'Schleierwiese', x: -295, z: 195, r: 42, biome: 'bog' },
+  { name: 'Tauwiese', x: -525, z: 22, r: 44, biome: 'bog' },
+  { name: 'Eisblütenmatte', x: -88, z: -365, r: 42, biome: 'frost' },
+  { name: 'Silberwiese', x: -295, z: -370, r: 40, biome: 'frost' },
+  { name: 'Dünenwiese', x: 292, z: 240, r: 26, biome: 'beach' },
+  { name: 'Rosenstrand', x: -195, z: 326, r: 28, biome: 'beach' },
+]
 export const BRIDGES = [-292, -229, -161, -102, -39, 3, 44, 121, 188, 244, 298]
 const bends = [
   [-810, 12],
@@ -401,14 +429,58 @@ export function forest(x, z) {
     0.09 * sin(z * 0.29 - 0.21 * x)
   )
 }
+export function woodAt(p, pad = 0) {
+  for (const w of woods) {
+    if (Math.hypot(p.x - w.x, p.z - w.z) <= w.r + pad) return w
+  }
+  return null
+}
+export function meadowAt(p, pad = 0) {
+  for (const m of meadows) {
+    if (Math.hypot(p.x - m.x, p.z - m.z) <= m.r + pad) return m
+  }
+  return null
+}
+export function ridgeAt(p, range = 22) {
+  const { x, z } = p
+  const nearWest = x < westWall(z) + 28 && z < south(x) - 10
+  const nearNorth = z < northWall(x) + 28 && x < east(z) - 10
+  if (nearWest && nearNorth) return 'Weltengrat'
+  if (nearWest) return 'Westkamm'
+  if (nearNorth) return 'Nordmauer'
+  let best = range,
+    hit = null
+  for (const [name, ...knots] of ridges) {
+    for (let i = 1; i < knots.length; i++) {
+      const [ax, az] = knots[i - 1],
+        [bx, bz] = knots[i]
+      const vx = bx - ax,
+        vz = bz - az
+      const len2 = vx * vx + vz * vz || 1
+      const t = clip(((x - ax) * vx + (z - az) * vz) / len2)
+      const d = Math.hypot(x - (ax + vx * t), z - (az + vz * t))
+      if (d < best) {
+        best = d
+        hit = name
+      }
+    }
+  }
+  return hit
+}
 export function landscapeName(p) {
   const { x, z } = p
+  const m = meadowAt(p)
+  if (m) return m.name
   if (coast(x, z) < 14) return 'Saphirküste'
   for (const lake of lakeCells.get(cell(x, z)) || []) if (lakeBank(x, z, lake) < 9) return lake[5]
+  if (Math.hypot(x + 2, z + 48) < 17) return 'Kronenruine'
+  const r = ridgeAt(p, 20)
+  if (r) return r
+  const w = woodAt(p)
+  if (w) return w.name
   if (x < -370)
     return z < -386 ? 'Schneewüste' : z < -68 ? 'Nachtforst' : z > 0 ? 'Versunkene Mark' : 'Weidenland'
   if (z < -370) return x > river(z) ? 'Firnküste' : 'Glasland'
-  if (Math.hypot(x + 2, z + 48) < 17) return 'Kronenruine'
   return {
     bog: 'Irrlichtermoor',
     frost: 'Nordfrost',

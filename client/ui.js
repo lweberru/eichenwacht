@@ -29,7 +29,7 @@ import {
 import { boatPlans } from './boats.js'
 import { paintHome, paintBoat } from './homePin.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
-import { ORIGIN } from './land.js'
+import { ORIGIN, woods, meadows, ridges } from './land.js'
 import { saddleTime } from './mounts.js'
 import { recoverySeconds, repairCost, thresholdWear } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
@@ -59,7 +59,7 @@ import { spellBook, atMaster, herbList } from './grimoire.js'
 import { elixirs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
-import { burning, hour, darkness } from './exploration.js'
+import { burning, hour, darkness, inDarkness } from './exploration.js'
 import { guide } from './fieldguide.js'
 import { iceAt, swimming } from './land.js'
 import { journal, journeyRequest } from './journal.js'
@@ -295,6 +295,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     lastQtHtml = '',
     qtOwner = '',
     qtKnownReady = new Set(),
+    qtBannerKey = '',
     qtBannerTimer = 0
   try {
     qtCollapsed = localStorage.getItem('ew-qt-collapsed') === '1'
@@ -318,6 +319,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   function showQuestDoneBanner(item) {
     if (!qdEl || !item) return
     clearTimeout(qtBannerTimer)
+    qtBannerKey = item.key
     const esc = (s) => String(s || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     qdEl.innerHTML =
       `<strong>✓ Auftrag erfüllt · ${esc(item.title)}</strong>` +
@@ -325,6 +327,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     qdEl.hidden = false
     sound.effect('quest-ready', 0)
     qtBannerTimer = setTimeout(() => {
+      qtBannerKey = ''
       if (qdEl) qdEl.hidden = true
     }, 6500)
   }
@@ -347,8 +350,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (qtOwner !== p.id) {
       qtOwner = p.id
       qtKnownReady = new Set(view.readyList.map((o) => o.key))
+      qtBannerKey = ''
+      if (qdEl) qdEl.hidden = true
     } else {
       const currentReady = new Set(view.readyList.map((o) => o.key))
+      if (qtBannerKey && !currentReady.has(qtBannerKey)) {
+        qtBannerKey = ''
+        if (qdEl) qdEl.hidden = true
+      }
       const newlyReady = view.readyList.find((o) => !qtKnownReady.has(o.key))
       qtKnownReady = currentReady
       if (newlyReady) showQuestDoneBanner(newlyReady)
@@ -2001,8 +2010,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const peril = $('#peril')
     const sheet = iceAt(p, state.ice)
     const icy = sheet && swimming(p)
-    peril.hidden = !state.combat && !icy
-    $('#area').classList.toggle('danger-now', !!state.combat || !!icy)
+    const darkWarning = !state.duel && !safe(p) && inDarkness(p, state.now, state.fires)
+    peril.hidden = !state.combat && !icy && !darkWarning
+    $('#area').classList.toggle('danger-now', !!state.combat || !!icy || darkWarning)
     peril.classList.toggle('frozen', !!icy && !state.combat)
     const combatLabel = state.duel
       ? state.duel.start > state.now
@@ -2012,7 +2022,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? '⚔ Im Kampf · ' + Math.ceil(state.combat / 1000) + ' s'
         : ''
     const frost = icy ? '❄ Eis · ' + Math.ceil((sheet.until - state.now) / 1000) + ' s' : ''
-    setText(peril, [combatLabel, frost].filter(Boolean).join('  ·  '))
+    const dim = darkWarning ? '☾ Dunkelheit · Fackel/Licht nutzen (−18 % Angriff & schwächere Abwehr)' : ''
+    setText(peril, [combatLabel, frost, dim].filter(Boolean).join('  ·  '))
     setText($('#name'), p.name)
     const karma = $('#karma')
     setText(karma, '⚖ ' + karmaText(p.karma))
@@ -2432,18 +2443,25 @@ function map(c, s, full, survey) {
       [-493, 122, 'Schilfmeer'],
       [-185, -475, 'Glasfjord'],
       [110, -500, 'Silberauge'],
-      [-526, -295, 'Nachtforst'],
       [-126, 65, 'Spiegelsee'],
       [130, -98, 'Drachensee'],
       [-267, 62, 'Irrlichtermoor'],
-      [193, -56, 'Kupferkamm'],
       [240, 307, 'Saphirküste'],
-      [-120, -313, 'Weißgrat'],
       [-89, 167, 'Honigauen'],
+      [-645, -110, 'Westkamm'],
+      [-190, -645, 'Nordmauer'],
     ]) {
       title(x, z, name, 'italic 18px Georgia,serif', '#fff7db')
     }
+    for (const [name, ...knots] of ridges) {
+      const mid = knots[Math.floor(knots.length / 2)]
+      title(mid[0], mid[1], name, 'italic 16px Georgia,serif', '#dce7f2')
+    }
+    for (const w of woods) {
+      title(w.x, w.z, w.name, 'italic 15px Georgia,serif', '#b8efb6')
+    }
     if (detail) {
+      for (const m of meadows) title(m.x, m.z, m.name, 'italic 14px Georgia,serif', '#ffeaa8')
       for (const camp of camps) title(camp.x, camp.z - 4, camp.name, 'bold 19px Title,serif', '#ffd499')
       for (const b of bastions)
         title(b.x, b.z - 5, b.name + ' · ' + b.kind, 'bold 18px Title,serif', '#e3c0ff')

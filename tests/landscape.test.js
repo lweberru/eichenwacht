@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bank, river, BRIDGES, trails, biome, fishing, ridges, east, south, pier, westWall, northWall, mountainWall } from '../client/land.js'
+import { bank, river, BRIDGES, trails, biome, fishing, ridges, woods, meadows, woodAt, meadowAt, ridgeAt, landscapeName, east, south, pier, westWall, northWall, mountainWall } from '../client/land.js'
 import { objects, towns, portals, clear, nearby, dist, safe, move, buildable } from '../client/world.js'
 import { ground } from '../client/relief.js'
 import { createWorldBorder } from '../client/worldBorder.js'
@@ -128,4 +128,25 @@ test('World borders are framed naturally by open sea in east/south and impassabl
   assert.equal(border.group.visible, false)
   border.update(true, 0.9)
   assert.equal(border.group.visible, true)
+})
+
+test('Trees cluster in named forests, ore at ridges/hills and flowers on named meadows while keeping scattered singletons', () => {
+  const trees = objects.filter((o) => o.type === 'tree' && o.x <= 360)
+  const rocks = objects.filter((o) => o.type === 'rock' && o.x <= 360)
+  const herbs = objects.filter((o) => o.type === 'herb' && o.x <= 360)
+  const inWoods = trees.filter((o) => woodAt(o)).length
+  const onHills = rocks.filter((o) => ridgeAt(o, 28) || ground(o.x, o.z) >= 1.35).length
+  const onMeadows = herbs.filter((o) => meadowAt(o)).length
+
+  // Clear natural clustering while preserving scattered single trees, rocks and blooms.
+  assert.ok(inWoods / trees.length >= 0.45 && inWoods < trees.length, 'trees should cluster in named woods')
+  assert.ok(onHills / rocks.length >= 0.65 && onHills < rocks.length, 'ore should cluster at mountains/hills')
+  assert.ok(onMeadows / herbs.length >= 0.65 && onMeadows < herbs.length, 'herbs should cluster on named meadows')
+
+  // Every named forest, meadow and ridge reports its proper name in landscapeName.
+  assert.equal(landscapeName(woods[0]), woods[0].name)
+  assert.equal(landscapeName(meadows[0]), meadows[0].name)
+  assert.equal(landscapeName({ x: -104, z: -321 }), 'Weißgrat')
+  assert.equal(landscapeName({ x: -640, z: 0 }), 'Westkamm')
+  assert.equal(landscapeName({ x: -200, z: -640 }), 'Nordmauer')
 })

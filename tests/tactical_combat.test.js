@@ -6,6 +6,7 @@ import { zoneHits } from '../server/dungeons.js'
 import { spells } from '../client/world.js'
 import { spellDamage } from '../client/vitals.js'
 import { armament, gear, slots, prepare } from '../client/equipment.js'
+import { darknessCombat } from '../client/exploration.js'
 
 test('Small mobs skip telegraphed big attacks while medium/large mobs use shape-specific telegraphs and pause during windup', () => {
   const g = new Game({ spawns: [] })
@@ -107,4 +108,58 @@ test('Mage spells clearly outscale staff basic attacks in PvE at high rank', () 
   assert.ok(fireDmg > basic.damage * 1.8, `expected fire (${fireDmg}) >> basic (${basic.damage})`)
   assert.ok(boltDmg / 0.82 > basicDps * 2.2, `expected bolt burst DPS >> basic DPS (${basicDps.toFixed(1)})`)
   assert.ok(meteorDmg > basic.damage * 4.5, `expected meteor (${meteorDmg}) >> basic (${basic.damage})`)
+})
+
+test('Fighting in darkness (night or dungeon) without torch, Laternenlicht or campfire weakens attack and defence', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('tok_dark', 'Nachtläufer')
+  const s = g.login('tok_dark', () => true)
+  p.x = 60
+  p.z = 60
+  p.skills.blade = 30
+  g.attackRoll = () => 0
+
+  // Midnight (00:00 game hour -> darkness === 1)
+  const nightTime = 24 * 60000 * 1000
+  // Noon (12:00 game hour -> darkness === 0)
+  const dayTime = nightTime + 12 * 60000
+
+  assert.equal(darknessCombat(p, dayTime).dark, false)
+  assert.equal(darknessCombat(p, nightTime).dark, true)
+  assert.equal(darknessCombat(p, nightTime).attackMult, 0.82)
+  assert.equal(darknessCombat(p, nightTime).defenseMult, 1.18)
+
+  // Incoming damage is higher at night without light than with a torch/Laternenlicht.
+  g.now = nightTime
+  p.litUntil = 0
+  const dmgDark = g.damage(p, 30)
+  p.litUntil = nightTime + 180000
+  const dmgLit = g.damage(p, 30)
+  assert.ok(dmgDark > dmgLit, `expected higher incoming damage in darkness (${dmgDark} > ${dmgLit})`)
+
+  // Outgoing weapon damage is lower at night without light than with light.
+  const m1 = { id: 'm1', type: 'wolf', x: 60, z: 62, base: { x: 60, z: 62 }, hp: 500, max: 500, a: 0 }
+  const m2 = { id: 'm2', type: 'wolf', x: 60, z: 62, base: { x: 60, z: 62 }, hp: 500, max: 500, a: 0 }
+  g.mobs = [m1, m2]
+  p.litUntil = 0
+  g.now = nightTime
+  g.handle(s, { op: 'act', key: 1, id: m1.id })
+  const dealtDark = 500 - m1.hp
+
+  p.litUntil = nightTime + 180000
+  g.now = nightTime + 5000
+  g.handle(s, { op: 'act', key: 1, id: m2.id })
+  const dealtLit = 500 - m2.hp
+  assert.ok(dealtDark < dealtLit, `expected lower attack damage in darkness (${dealtDark} < ${dealtLit})`)
+
+  // Nearby campfire removes darkness penalty even without torch/Laternenlicht.
+  p.litUntil = 0
+  p.fire = { x: 62, z: 60, until: nightTime + 60000 }
+  assert.equal(darknessCombat(p, nightTime, g.activeFires()).dark, false)
+
+  // Inside a dungeon at noon without light is still dark!
+  p.fire = null
+  p.x = 500
+  p.z = 24
+  assert.equal(darknessCombat(p, dayTime).dark, true)
 })
