@@ -506,17 +506,17 @@ test('The bow can be equipped during recovery, is visible remotely, and shoots a
   const hp = mob.hp
   act(a, 1, mob.id)
   assert.ok(messages.some((m) => m.fx === 'arrow' && m.to === mob.id))
-  assert.equal(p.bag.arrow, 10)
+  assert.equal(p.bag.arrow, 5)
   assert.ok(mob.hp < hp)
   const remaining = mob.hp
   g.handle(a, { op: 'weapon', item: 'blade' })
   g.handle(a, { op: 'weapon', item: 'archery' })
   g.handle(a, { op: 'act', key: 1, id: mob.id })
-  assert.equal(p.bag.arrow, 10)
+  assert.equal(p.bag.arrow, 5)
   mob.x = 22.1
   act(a, 1, mob.id)
   assert.equal(mob.hp, remaining)
-  assert.equal(p.bag.arrow, 10)
+  assert.equal(p.bag.arrow, 5)
   mob.x = 11
   delete p.bag.arrow
   act(a, 1, mob.id)

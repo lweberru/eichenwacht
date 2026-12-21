@@ -854,7 +854,7 @@ Object.assign(recipes, {
   crossbow: { single: true, cost: { ore: 3, wood: 4, resin: 1 }, skill: 'fletcher' },
   wand: { single: true, cost: { wood: 3, shard: 1, herb: 1 }, skill: 'inscription' },
   bow: { single: true, cost: { wood: 4, resin: 2 }, skill: 'fletcher' },
-  arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 10 },
+  arrow: { cost: { wood: 1, ore: 1 }, skill: 'fletcher', qty: 5 },
   rapier: { cost: { ore: 5, wood: 1 }, skill: 'smith' },
   mace: { cost: { ore: 5, wood: 3 }, skill: 'smith' },
   shield: { cost: { wood: 3, ore: 2 }, skill: 'smith' },

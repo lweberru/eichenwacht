@@ -57,9 +57,7 @@ export function armament(p, now = 0) {
 export function craftingQuantity(p, r) {
   if (r.single || r.skill === 'smith') return 1
   const level = rank(p, r.skill)
-  return (
-    (r.qty || 1) * (1 + Math.min(3, Math.floor(level / 10)) + Math.floor(Math.max(0, level - 30) / 35))
-  )
+  return (r.qty || 1) * (1 + (level >= 10 ? 1 : 0) + (level >= 45 ? 1 : 0))
 }
 export function addEquipment(names, recipes, price) {
   for (const v of Object.values(gear)) {

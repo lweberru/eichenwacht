@@ -1042,15 +1042,23 @@ export class Game {
     if (m.op === 'drink') return drink(this, s, k, pay)
     if (m.op === 'torch') {
       if (burning(p, now)) {
-        p.torchLeft = p.litUntil - now
+        const fromSpell = p.lightSpellUntil > now && p.litUntil <= p.lightSpellUntil
+        if (!fromSpell) p.torchLeft = Math.max(0, p.litUntil - now)
         p.litUntil = 0
+        p.lightSpellUntil = 0
         perform(this, p, 'light')
-        return this.note(p, 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.')
+        return this.note(
+          p,
+          fromSpell
+            ? 'Laternenlicht gelöscht.'
+            : 'Fackel gelöscht. Die restliche Brenndauer bleibt erhalten.',
+        )
       }
       if (!p.boat && swimming(p, this.elements.ice)) return err('Erst an Land gehen.')
       if (!p.torchLeft && !pay(p, { torch: 1 })) return err('Stelle im Handwerk neue Fackeln her.')
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
+      p.lightSpellUntil = 0
       perform(this, p, 'light')
       return this.note(p, 'Fackel entzündet · Zum Löschen im Rucksack die Fackel wählen.')
     }
@@ -1080,10 +1088,13 @@ export class Game {
     }
     if (m.op === 'skill') return ability(this, s, m.skill, pay)
     if (m.op === 'bandage') {
+      const wait = remaining(p, 'bandage', now)
+      if (wait > 0) return err('Verband erst wieder in ' + Math.ceil(wait) + ' s bereit.')
       if (p.hp >= max.hp || !pay(p, { bandage: 1 })) return err('Verletzung und Verband nötig.')
       const n = Math.min(max.hp - p.hp, 17 + Math.floor(rank(p, 'heal') / 3))
       p.hp += n
       train(p, 'heal')
+      recharge(p, 'bandage', now, 12)
       this.event(p, 'heal', p, Math.ceil(n), { activity: 'bandage' })
       s.next = now + 1200
       return
@@ -1152,6 +1163,9 @@ export class Game {
       return
     }
     if (m.op === 'eat') {
+      if (combatTime(p, now)) return err('Im Kampf kannst du nicht in Ruhe essen.')
+      const wait = remaining(p, 'eat', now)
+      if (wait > 0) return err('Erst wieder in ' + Math.ceil(wait) + ' s hungrig.')
       const meal = k === 'loaf' || k === 'roast' ? k : 'bread'
       if (!pay(p, { [meal]: 1 })) return err('Kein ' + names[meal] + ' im Rucksack.')
       p.sp = max.sp
@@ -1159,6 +1173,8 @@ export class Game {
         max.hp,
         p.hp + { bread: 15, loaf: 18, roast: 24 }[meal] + Math.floor(rank(p, 'cooking') / 3),
       )
+      recharge(p, 'eat', now, 15)
+      s.next = now + 900
       this.event(p, 'heal', p, undefined, { activity: 'eat' })
       return
     }
@@ -1194,6 +1210,7 @@ export class Game {
       const rawQty = m.qty === undefined ? 1 : Number(m.qty)
       const qty = Number.isInteger(rawQty) ? Math.max(1, Math.min(50, rawQty)) : 1
       if (m.op === 'buy') {
+        if (k === 'ruby') return err('Feuerherzen werden nicht verkauft – erbeute sie von Lindwürmern.')
         const have = shopId ? this.shops.available(shopId, shopKind, k, now) : Infinity
         if (have <= 0) return err('Aktuell ausverkauft – neue Lieferung folgt.')
         if (have < qty) return err('Nur noch ' + have + ' Stück auf Lager.')
@@ -1748,7 +1765,9 @@ export class Game {
       this.event(p, key, patient)
       if (patient !== p) this.note(patient, p.name + ' wirkt Mondschutz auf dich.')
     } else if (key === 'light') {
-      p.litUntil = Math.max(p.litUntil || 0, now + spell.duration * 1000)
+      const until = now + spell.duration * 1000
+      p.litUntil = Math.max(p.litUntil || 0, until)
+      p.lightSpellUntil = Math.max(p.lightSpellUntil || 0, until)
       this.event(p, key, p)
       this.note(p, 'Laternenlicht erhellt deine Umgebung für 3 Minuten.')
     } else if (key === 'portal') {
@@ -1999,9 +2018,11 @@ export class Game {
           p.litUntil = 0
           this.note(p, 'Deine Fackel ist abgebrannt.')
         } else if (!vessel && (distanceInWater > 0 || (!airborne && swimming(p, this.elements.ice)))) {
-          p.torchLeft = p.litUntil - now
+          const fromSpell = p.lightSpellUntil > now && p.litUntil <= p.lightSpellUntil
+          if (!fromSpell) p.torchLeft = Math.max(0, p.litUntil - now)
           p.litUntil = 0
-          this.note(p, 'Im Wasser erlischt deine Fackel.')
+          p.lightSpellUntil = 0
+          this.note(p, fromSpell ? 'Im Wasser erlischt dein Laternenlicht.' : 'Im Wasser erlischt deine Fackel.')
         }
       }
       if (

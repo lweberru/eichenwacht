@@ -298,3 +298,75 @@ test('Travel runes require Inscription 25, only allow visited towns, enforce 25-
   assert.equal(p.x, -122)
   assert.equal(p.bag.rune, 1)
 })
+
+test('Consumable cooldowns (eat, bandage, mana/energy elixirs), non-buyable ruby and Laternenlicht torch isolation hold', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('tok_bal', 'Prüfer')
+  const s = g.login('tok_bal', () => true)
+  p.x = 60
+  p.z = 60
+  p.hp = 30
+  p.mp = 20
+  p.sp = 20
+  p.bag = { gold: 500, bread: 3, bandage: 3, mana: 3, energy: 3, resin: 3 }
+
+  // 1) Eating is blocked during active combat, and has a 15 s cooldown out of combat.
+  p.lastHit = g.now
+  g.handle(s, { op: 'eat', item: 'bread' })
+  assert.equal(p.bag.bread, 3)
+  p.lastHit = 0
+  g.now += 500
+  g.handle(s, { op: 'eat', item: 'bread' })
+  assert.equal(p.bag.bread, 2)
+  g.now += 3000
+  g.handle(s, { op: 'eat', item: 'bread' })
+  assert.equal(p.bag.bread, 2) // blocked by 15s cooldown
+  g.now += 13_000
+  g.handle(s, { op: 'eat', item: 'bread' })
+  assert.equal(p.bag.bread, 1)
+
+  // 2) Bandage has a 12 s cooldown.
+  p.hp = 30
+  g.now += 2000
+  g.handle(s, { op: 'bandage' })
+  assert.equal(p.bag.bandage, 2)
+  g.now += 3000
+  g.handle(s, { op: 'bandage' })
+  assert.equal(p.bag.bandage, 2) // blocked by 12s cooldown
+  g.now += 10_000
+  g.handle(s, { op: 'bandage' })
+  assert.equal(p.bag.bandage, 1)
+
+  // 3) Mana & energy elixirs enforce 12 s cooldowns.
+  p.mp = 10
+  g.now += 2000
+  g.handle(s, { op: 'drink', item: 'mana' })
+  assert.equal(p.bag.mana, 2)
+  p.mp = 10
+  g.now += 3000
+  g.handle(s, { op: 'drink', item: 'mana' })
+  assert.equal(p.bag.mana, 2) // blocked by 12s cooldown
+
+  // 4) Feuerherz (ruby) cannot be bought at market stalls (no ruin altar exploit).
+  const stall = markets[0]
+  p.x = stall.x
+  p.z = stall.z + 1
+  g.now += 2000
+  g.handle(s, { op: 'buy', item: 'ruby', qty: 1 })
+  assert.equal(p.bag.ruby, undefined)
+  assert.equal(p.bag.gold, 500)
+
+  // 5) Laternenlicht spell cannot be converted into free saved torch time (torchLeft).
+  p.weapon = 'magic'
+  p.skills.magic = 20
+  p.book.push('light')
+  p.mp = 100
+  p.torchLeft = 0
+  g.now += 2000
+  g.handle(s, { op: 'cast', spell: 'light' })
+  assert.ok(p.litUntil > g.now)
+  g.now += 2000
+  g.handle(s, { op: 'torch' })
+  assert.equal(p.litUntil, 0)
+  assert.equal(p.torchLeft, 0)
+})

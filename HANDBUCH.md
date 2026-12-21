@@ -553,7 +553,7 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Armbrust | Bogenbau | 0 | 3 × Eisenerz, 4 × Holz, 1 × Glutharz |
 | 1 | Eschenstab | Inschriftenkunde | 0 | 3 × Holz, 1 × Mondsplitter, 1 × Sternkraut |
 | 1 | Bogen | Bogenbau | 0 | 4 × Holz, 2 × Glutharz |
-| 10 | Pfeil | Bogenbau | 0 | 1 × Holz, 1 × Eisenerz |
+| 5 | Pfeil | Bogenbau | 0 | 1 × Holz, 1 × Eisenerz |
 | 1 | Rapier | Schmiedekunst | 0 | 5 × Eisenerz, 1 × Holz |
 | 1 | Streitkolben | Schmiedekunst | 0 | 5 × Eisenerz, 3 × Holz |
 | 1 | Rundschild | Schmiedekunst | 0 | 3 × Holz, 2 × Eisenerz |

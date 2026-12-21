@@ -2,7 +2,7 @@ import { price } from '../client/world.js'
 import { gear } from '../client/gear.js'
 import { trades } from '../client/provinces.js'
 
-const SCARCE_POOL = ['ruby', 'rune', 'shard', 'lute', 'flute', 'wand', 'crossbow', 'ring', 'amulet']
+const SCARCE_POOL = ['rune', 'shard', 'lute', 'flute', 'wand', 'crossbow', 'ring', 'amulet']
 
 function hashStr(s) {
   let h = 2166136261
@@ -32,7 +32,7 @@ function itemSpec(kind, item) {
 
 function catalogFor(kind) {
   if (kind && trades[kind]?.[2]) return trades[kind][2]
-  return Object.keys(price)
+  return Object.keys(price).filter((k) => k !== 'ruby')
 }
 
 export class ShopInventory {

@@ -147,7 +147,7 @@ test('Harvest requires two deliberate strokes, cooldown and dismount. Only the f
   p.fire = { x: p.x, z: p.z, until: g.now + 50000 }
   g.handle(s, { op: 'craft', item: 'loaf' })
   assert.equal(p.bag.loaf, 1)
-  g.now += 2000
+  g.now += 15000
   p.hp = 30
   g.handle(s, { op: 'eat', item: 'loaf' })
   assert.equal(p.hp, 48)

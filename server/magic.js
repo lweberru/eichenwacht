@@ -2,6 +2,8 @@ import { elixirs, master, spellLessons } from '../client/arcana.js'
 import { spells, dist, names } from '../client/world.js'
 import { maxima, rank } from '../client/progression.js'
 import { potionPower, potionSeconds } from '../client/vitals.js'
+import { remaining } from '../client/combat.js'
+import { recharge } from './combat.js'
 
 // Keep the one-second cadence independent of the frame rate. A delayed tick
 // can settle several pulses, but never more than the original ten.
@@ -44,11 +46,17 @@ export function drink(game, s, id, pay) {
     limit = maxima(p),
     now = game.now
   const stat = id === 'mana' ? 'mp' : id === 'energy' ? 'sp' : null
+  if (stat) {
+    const left = remaining(p, 'drink:' + id, now)
+    if (left > 0) return game.note(p, names[id] + ' erst wieder in ' + Math.ceil(left) + ' s bereit.', 'bad')
+  }
   if (stat ? p[stat] >= limit[stat] : p[id] > now)
     return game.note(p, 'Bereits voll oder Wirkung noch aktiv.', 'bad')
   if (!pay(p, { [id]: 1 })) return game.note(p, 'Trank fehlt.', 'bad')
-  if (stat) p[stat] = Math.min(limit[stat], p[stat] + potionPower(p, id, limit))
-  else p[id] = now + Math.round(potionSeconds(p) * 1000)
+  if (stat) {
+    p[stat] = Math.min(limit[stat], p[stat] + potionPower(p, id, limit))
+    recharge(p, 'drink:' + id, now, 12)
+  } else p[id] = now + Math.round(potionSeconds(p) * 1000)
   s.next = now + 1200
   game.note(p, names[id] + ' getrunken.')
   game.event(p, 'elixir')

@@ -1543,7 +1543,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           label +
           '</button>'
         for (const [k, n] of Object.entries(price))
-          if (!specialty.includes(k)) {
+          if (!specialty.includes(k) && k !== 'ruby') {
             const avail = Object.hasOwn(stockMap, k) ? stockMap[k] : 99
             const stockText =
               avail > 0
