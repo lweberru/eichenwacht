@@ -269,6 +269,18 @@ Am 18. Dezember 2026 liefen mit den Regeln von 0.29.0 und 0.30.0 jeweils 17.100 
 
 ## Lasttest
 
+**Aktueller Messwert für die STACKIT-VM (`g2i.2`, 2 vCPUs, 7,7 GiB RAM, 6,5 GiB frei) vom 21. Dezember 2026 (Version 0.47.0)** · **60 bis 80 gleichzeitig aktive Spieler** bei verteilter Nutzung (bzw. **40 bis 50 Spieler** dicht gedrängt auf demselben Marktplatz) inkl. Reserve für den residenten `faster-whisper`-STT-Worker (~554 MiB RSS) und den Node.js-Prozess (~172 MiB RSS). Gemessen in einer isolierten Loopback-Welt (`nice -n 15`) direkt auf der laufenden Produktions-VM neben dem Live-Betrieb:
+
+| Verteilung | Spieler | Updates/s je Spieler | Tick p95 | Eingabe→Antwort p95 | Node-CPU | Nutzdaten gesamt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 Orte | 40 | 19,8 | 9 ms | 62 ms | 27 % | 32,9 Mbit/s |
+| 5 Orte | 60 | 20,0 | 12 ms | 66 ms | 35 % | 63,0 Mbit/s |
+| 5 Orte | 80 | 20,0 | 18 ms | 26 ms | 53 % | 102,1 Mbit/s |
+| 5 Orte | 100 | 19,8 | 26 ms | 83 ms | 81 % | 147,9 Mbit/s |
+| Marktplatz | 30 | 19,7 | 9 ms | 63 ms | 25 % | 59,6 Mbit/s |
+| Marktplatz | 50 | 19,9 | 16 ms | 74 ms | 51 % | 153,5 Mbit/s |
+| Marktplatz | 70 | 19,8 | 32 ms | 95 ms | 94 % | 287,6 Mbit/s |
+
 **Früherer Planungswert für die STACKIT-VM mit einer vCPU** · 40 bis 60 gleichzeitig aktive Spieler bei gemischter Nutzung. Bei Veranstaltungen mit vielen Figuren am selben Ort zunächst 30 bis 40 vorsehen. Das Spiel erzwingt diese Schätzung nicht als Obergrenze.
 
 Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der Spiel-VM. Jede Figur schickte fünf Bewegungen je Sekunde und alle zwei Sekunden einen Angriff. Pro Stufe kamen zwei neue Piper-Sprachzeilen für die gesamte Gruppe hinzu. Die Tabelle zeigt ausgewählte Stufen mit je zwölf Sekunden Messzeit nach 1,8 Sekunden Aufwärmzeit.
