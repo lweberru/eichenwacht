@@ -319,7 +319,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
           content: JSON.stringify({
             situation: situation(g, r, a),
             erinnerungenAnSpieler: recall(g, listener.id, 'agent:' + p.id),
-            handbuchWissen: lookupHandbook(question),
+            handbuchWissen: lookupHandbook(question, 3, p.id),
             zuletzt: thread,
             anrede: question,
             mitgehoert: overheard || undefined,

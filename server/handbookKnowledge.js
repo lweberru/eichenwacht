@@ -4,6 +4,7 @@ import { weapons } from '../client/progression.js'
 import { runes } from '../client/enchanting.js'
 import { species } from '../client/depths.js'
 import { regions } from '../client/bestiary.js'
+import { residents } from '../client/quests.js'
 import { affinitySummary, monsterAffinities } from '../client/affinity.js'
 
 const fold = (s) =>
@@ -11,6 +12,162 @@ const fold = (s) =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+
+// Nine overlapping bestiary domains so no single NPC knows all 46 creatures,
+// every creature is known by multiple overlapping residents, and unknown creatures
+// trigger concrete referrals to the residents who actually know them.
+export const bestiaryDomains = {
+  wald: ['wolf', 'bear', 'fox', 'stag', 'pinto', 'boar', 'hare', 'orc', 'lich'],
+  frost: ['troll', 'mammoth', 'wyrm', 'drake', 'bat', 'owl', 'frostmare', 'golem', 'beetle'],
+  kueste: ['crab', 'cobra', 'shark', 'serpent', 'croc', 'harpy'],
+  steppe: ['scorpion', 'harpy', 'manticore', 'dun', 'boar', 'hare', 'obsidianGolem', 'orc', 'orcChief', 'dragon'],
+  moor: ['toad', 'treant', 'croc', 'hydra', 'wraith', 'slime', 'spider', 'bear'],
+  gruft: ['skeleton', 'spider', 'slime', 'mimic', 'wraith', 'warden', 'golem', 'beetle', 'lich'],
+  tiefen: ['colossus', 'astralLord', 'drake', 'dragon', 'lich', 'warden', 'obsidianGolem', 'wraith'],
+  bastionen: ['dreadKnight', 'drowScout', 'drowBlade', 'drowMage', 'cultist', 'orc', 'orcChief', 'skeleton'],
+  weltgefahr: ['dragon', 'mammoth', 'hydra', 'manticore', 'obsidianGolem', 'lich', 'orcChief', 'colossus', 'astralLord'],
+}
+
+export const npcBestiaryDomains = {
+  mira: ['wald'],
+  hanne: ['wald', 'steppe'],
+  tilda: ['gruft', 'bastionen'],
+  alrik: ['tiefen', 'gruft'],
+  jorik: ['frost', 'bastionen'],
+  arvo: ['frost', 'gruft'],
+  oda: ['frost', 'tiefen'],
+  nele: ['kueste', 'steppe'],
+  senn: ['kueste', 'moor'],
+  tamo: ['kueste', 'wald'],
+  ida: ['wald', 'moor'],
+  lene: ['steppe', 'wald'],
+  pera: ['steppe', 'kueste'],
+  aldren: ['weltgefahr', 'bastionen'],
+  siva: ['tiefen', 'weltgefahr'],
+  ruen: ['bastionen', 'steppe'],
+  brann: ['moor', 'gruft'],
+  kuno: ['moor', 'frost'],
+  vale: ['gruft', 'bastionen'],
+}
+
+const domainOrder = Object.keys(bestiaryDomains)
+const attackStyleHint = {
+  boar: 'Ansturm-Linie (seitlich ausweichen)',
+  bear: 'Ansturm-Linie (seitlich ausweichen)',
+  beetle: 'Ansturm-Linie (seitlich ausweichen)',
+  shark: 'Ansturm-Linie im Wasser (seitlich ausweichen)',
+  croc: 'Ansturm-Linie (seitlich ausweichen)',
+  dreadKnight: 'Ansturm-Linie (seitlich ausweichen)',
+  drowBlade: 'Ansturm-Linie (seitlich ausweichen)',
+  mammoth: 'Stoßzahn-Ansturm-Linie (seitlich ausweichen, dann Konterfenster nutzen)',
+  skeleton: 'Front-Kegel (hinter oder neben ihn treten)',
+  scorpion: 'Giftstich-Kegel (seitlich ausweichen)',
+  mimic: 'Schnapp-Kegel (seitlich ausweichen)',
+  orcChief: 'Spalthieb-Kegel (seitlich/hinter ihn treten)',
+  drowScout: 'Pfeil-Fächer-Kegel',
+  drake: 'Frost-Atem-Kegel (seitlich ausweichen)',
+  wyrm: 'Glut-Atem-Kegel (seitlich ausweichen)',
+  dragon: 'Drachenfeuer-Kegel & 2-Wellen-Phasen bei 65 %/30 % Leben',
+  serpent: 'Giftschwall-Kegel',
+  hydra: 'Dreiköpfiger Gift-Kegel (seitlich ausweichen, dann Konter nutzen)',
+  manticore: 'Flügel- & Stachel-Kegel (seitlich ausweichen)',
+  treant: 'Wurzelbeben-Schockwelle (aus dem Kreis treten)',
+  troll: 'Keulen-Bodenbeben (aus dem Kreis treten)',
+  golem: 'Eisen-Schockwelle (aus dem Kreis treten)',
+  obsidianGolem: 'Vulkan-Bodenbeben (aus dem Kreis treten, dann Konter nutzen)',
+  colossus: 'Kristallbeben & 2-Wellen-Phasen bei 65 %/30 % Leben',
+  warden: 'Wächter-Bodenbeben',
+  harpy: 'Sturmböen-Zielkreis (aus der Markierung laufen)',
+  cultist: 'Feuer-Zielkreis (aus der Markierung laufen)',
+  drowMage: 'Schatten-Zielkreis (aus der Markierung laufen)',
+  lich: 'Eisige Flächenzauber-Zonen (aus den Kreisen laufen, unterbrechen oder kontern)',
+  astralLord: 'Rissfeld-Zonen & 2-Wellen-Phasen bei 65 %/30 % Leben',
+}
+
+function domainsFor(viewerId) {
+  if (!viewerId) return domainOrder
+  if (npcBestiaryDomains[viewerId]) return npcBestiaryDomains[viewerId]
+  // Deterministic 2-domain overlap for AI adventurers based on their stable ID.
+  let h = 0
+  for (const ch of String(viewerId)) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const a = domainOrder[h % domainOrder.length]
+  const b = domainOrder[(h + 1 + (h % 3)) % domainOrder.length]
+  return a === b ? [a] : [a, b]
+}
+
+export function npcKnowsMonster(viewerId, mobType) {
+  return domainsFor(viewerId).some((d) => bestiaryDomains[d]?.includes(mobType))
+}
+
+export function monsterExperts(mobType, excludeId = '') {
+  return residents.filter((r) => r.id !== excludeId && npcKnowsMonster(r.id, mobType))
+}
+
+export function describeMonster(mobType) {
+  const m = species[mobType]
+  if (!m) return ''
+  const place = regions[m.habitat] || m.habitat || 'Wildnis'
+  const aff = monsterAffinities[mobType] ? affinitySummary(mobType) : 'Elementar neutral'
+  const style = attackStyleHint[mobType]
+  const parts = [
+    `${m.name} (${m.hp} LP, ${m.dmg ? m.dmg + ' Grundschaden' : 'friedlich'}, Lebensraum: ${place})`,
+    m.giant ? 'Mächtiges Großwesen' : m.dungeonBoss ? 'Dungeon-Endboss' : '',
+    aff,
+    style ? 'Taktik: ' + style : '',
+  ].filter(Boolean)
+  return parts.join(' · ')
+}
+
+function matchMonsters(q) {
+  const found = []
+  for (const [k, m] of Object.entries(species)) {
+    if (!m.name) continue
+    const full = fold(m.name)
+    const stem = full.length > 6 ? full.slice(0, -1) : full
+    const parts = full.split(/[-\s]+/).filter((w) => w.length >= 5)
+    const hit =
+      q.includes(full) ||
+      (stem.length >= 5 && q.includes(stem)) ||
+      parts.some((w) => q.includes(w) || (w.length >= 6 && q.includes(w.slice(0, -1))))
+    if (hit) found.push(k)
+  }
+  return found
+}
+
+// Role-aware bestiary lookup: returns full monster details if this NPC knows the creature,
+// or an explicit referral to 2-3 residents who DO know it if this NPC does not.
+export function lookupBestiary(text, viewerId) {
+  const q = fold(text)
+  if (!q || q.length < 3) return []
+  const matched = matchMonsters(q)
+  const out = []
+  for (const mobType of matched.slice(0, 3)) {
+    const m = species[mobType]
+    if (!viewerId || npcKnowsMonster(viewerId, mobType)) {
+      out.push('Bestiarium (aus eigener Erfahrung bekannt): ' + describeMonster(mobType) + '.')
+    } else {
+      const experts = monsterExperts(mobType, viewerId)
+        .slice(0, 3)
+        .map((r) => `${r.name} (${r.job} in ${r.city})`)
+        .join(', ')
+      out.push(
+        `Bestiarium (${m.name} – dir NICHT aus eigener Erfahrung bekannt): Du kennst die Stärken und Schwächen von „${m.name}“ nicht selbst. Rate nichts und erfinde keine Werte, sondern verweise den Reisenden freundlich an: ${experts}.`,
+      )
+    }
+  }
+  if (!out.length && viewerId && /(bestiarium|welche monster|monster kennst|kreaturen kennst|schwachen kennst|woher weiss|wer kennt)/.test(q)) {
+    const known = [...new Set(domainsFor(viewerId).flatMap((d) => bestiaryDomains[d] || []))]
+      .map((k) => species[k]?.name)
+      .filter(Boolean)
+      .slice(0, 8)
+    out.push(
+      'Dein eigenes Bestiarium-Wissen umfasst vor allem Kreaturen deiner Gegend und deines Fachs (z. B. ' +
+        known.join(', ') +
+        '). Für Kreaturen aus fernen Regionen verweist du an kundige Bewohner anderer Städte.',
+    )
+  }
+  return out
+}
 
 const topics = [
   {
@@ -90,8 +247,8 @@ const topics = [
   },
 ]
 
-function specificFacts(q) {
-  const out = []
+function specificFacts(q, viewerId) {
+  const out = lookupBestiary(q, viewerId)
   for (const s of Object.values(spells)) {
     if (q.includes(fold(s.name))) {
       out.push(
@@ -114,24 +271,16 @@ function specificFacts(q) {
       out.push(`Rune ${r.name}: ab Inschriftenkunde/Alchemie ${r.level}, ${r.desc}`)
     }
   }
-  for (const [k, m] of Object.entries(species)) {
-    if (m.name && m.name.length >= 4 && q.includes(fold(m.name))) {
-      const place = regions[m.habitat] || m.habitat || 'Wildnis'
-      const aff = monsterAffinities[k] ? ' · ' + affinitySummary(k) : ''
-      out.push(
-        `Kreatur ${m.name}: ${m.hp} Leben, ${m.dmg ? m.dmg + ' Grundschaden' : 'friedlich'}, Lebensraum ${place}${m.giant ? ' (mächtiges Großwesen)' : m.dungeonBoss ? ' (Dungeon-Endboss)' : ''}${aff}.`,
-      )
-    }
-  }
-  return out.slice(0, 3)
+  return out.slice(0, 4)
 }
 
 // Return concise, relevant handbook & game-rule facts for a player's spoken/typed question.
-// Returns undefined when the message isn't asking about game rules, keeping casual prompts compact.
-export function lookupHandbook(text, limit = 3) {
+// When viewerId is passed (an NPC or AI adventurer ID), bestiary answers are filtered to what
+// that character actually knows and refer the player to knowledgeable residents otherwise.
+export function lookupHandbook(text, limit = 3, viewerId = '') {
   const q = fold(text)
   if (!q || q.length < 3) return undefined
-  const hits = specificFacts(q)
+  const hits = specificFacts(q, viewerId)
   const scored = []
   for (const t of topics) {
     let score = 0

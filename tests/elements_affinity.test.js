@@ -8,7 +8,14 @@ import {
   affinitySummary,
 } from '../client/affinity.js'
 import { guide } from '../client/fieldguide.js'
-import { lookupHandbook } from '../server/handbookKnowledge.js'
+import {
+  lookupHandbook,
+  lookupBestiary,
+  npcKnowsMonster,
+  monsterExperts,
+} from '../server/handbookKnowledge.js'
+import { residents } from '../client/quests.js'
+import { species } from '../client/depths.js'
 
 test('Elemental resistances and weaknesses are balanced across magic, melee (earth) and ranged (air)', () => {
   // Fire vs Ice symmetry for spells/runes (+20% / -20%)
@@ -82,4 +89,34 @@ test('Field guide and AI handbook knowledge expose monster elemental affinities 
   assert.ok(kb && kb.some((s) => s.includes('Brennen') && s.includes('Bluten') && s.includes('Windstoß')))
   const mammothKb = lookupHandbook('Was sind die Schwächen vom Frostmammut?')
   assert.ok(mammothKb && mammothKb.some((s) => s.includes('Frostmammut') && s.includes('Feuer')))
+})
+
+test('NPC bestiary knowledge overlaps across all 46 species, no NPC knows everything, and unknown monsters yield referrals', () => {
+  const allSpecies = Object.keys(species)
+  assert.equal(allSpecies.length, 46)
+
+  // Every single creature is known by at least 2 overlapping residents.
+  for (const mobType of allSpecies) {
+    const experts = monsterExperts(mobType)
+    assert.ok(experts.length >= 2, mobType + ' should be known by >= 2 residents, got ' + experts.length)
+  }
+
+  // No single resident knows all 46 creatures.
+  for (const r of residents) {
+    const count = allSpecies.filter((m) => npcKnowsMonster(r.id, m)).length
+    assert.ok(count >= 8 && count < allSpecies.length, `${r.id} knows ${count}/${allSpecies.length}`)
+  }
+
+  // Knowledgeable NPC (Jorik in Frostwacht) gives concrete Frostmammut strengths, weaknesses & tactics.
+  const jorikInfo = lookupBestiary('Was sind die Schwächen vom Frostmammut?', 'jorik')
+  assert.ok(jorikInfo.some((s) => s.includes('aus eigener Erfahrung bekannt') && s.includes('Feuer')))
+
+  // Unknowledgeable NPC (Mira in Lichtfurt) does NOT reveal Frostmammut weaknesses, but refers to Frostwacht experts.
+  const miraInfo = lookupBestiary('Was sind die Schwächen vom Frostmammut?', 'mira')
+  assert.ok(miraInfo.some((s) => s.includes('NICHT aus eigener Erfahrung bekannt') && s.includes('Jorik')))
+  assert.ok(!miraInfo.some((s) => s.includes('Empfindlich:')))
+
+  // Nele in Dornhafen refers Astralweber questions to arcane experts (Alrik, Oda, Siva).
+  const neleInfo = lookupBestiary('Wie besiege ich den Astralweber?', 'nele')
+  assert.ok(neleInfo.some((s) => s.includes('Alrik') || s.includes('Siva') || s.includes('Oda')))
 })
