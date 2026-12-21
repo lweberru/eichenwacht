@@ -1,4 +1,4 @@
-import { bank, road, ORIGIN, SIZE } from './land.js'
+import { bank, road, ORIGIN, SIZE, westWall, northWall, east, south } from './land.js'
 
 // Heights at metre vertices. Both simulation and rendering use the same diagonal
 // in every cell. Static relief is rebuilt from the world seed, never transmitted.
@@ -52,11 +52,40 @@ export function shapeLand(objects, zones, random) {
       data[i] *= smooth((d - radius) / 8)
     })
   }
+  // Raise a steep, impassable alpine mountain range along the western and northern borders
+  // that plunges naturally into coastal cliffs where it meets the southern and eastern seas.
+  for (let z = edge; z < edge + stride; z++) {
+    const ww = westWall(z),
+      ez = east(z)
+    for (let x = edge; x < edge + stride; x++) {
+      const nw = northWall(x),
+        sx = south(x)
+      const dw = ww + 18 - x
+      const dn = nw + 18 - z
+      if (dw <= 0 && dn <= 0) continue
+      const seaW = smooth((sx - z - 4) / 24)
+      const seaN = smooth((ez - x - 4) / 24)
+      const uw = dw > 0 ? smooth(dw / 48) * seaW : 0
+      const un = dn > 0 ? smooth(dn / 48) * seaN : 0
+      const u = Math.max(uw, un)
+      if (u <= 0) continue
+      const crag =
+        0.78 +
+        0.16 * Math.sin(x * 0.085 + z * 0.062) +
+        0.11 * Math.cos(z * 0.145 - x * 0.095) +
+        0.06 * Math.sin(x * 0.27 + z * 0.23)
+      const wall = (u ** 1.45 * 48 + Math.min(uw, un) * 14) * crag
+      const idx = (z - edge) * stride + (x - edge)
+      if (wall > data[idx]) data[idx] = wall
+    }
+  }
 }
 export function ground(x, z) {
-  const u = x - edge,
-    v = z - edge
-  if (!(u >= 0 && v >= 0 && u < stride - 1 && v < stride - 1)) return 0
+  // Underground dungeons (x > 440) and indoor rooms stay flat at y = 0.
+  if (x > ORIGIN + SIZE + 48 || x < ORIGIN - SIZE - 48 || z > ORIGIN + SIZE + 48 || z < ORIGIN - SIZE - 48)
+    return 0
+  const u = Math.max(0, Math.min(stride - 1.0001, x - edge)),
+    v = Math.max(0, Math.min(stride - 1.0001, z - edge))
   const i = Math.floor(u),
     j = Math.floor(v),
     a = u - i,

@@ -1,7 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bank, river, BRIDGES, trails, biome, fishing, ridges, east, pier } from '../client/land.js'
+import { bank, river, BRIDGES, trails, biome, fishing, ridges, east, south, pier, westWall, northWall, mountainWall } from '../client/land.js'
 import { objects, towns, portals, clear, nearby, dist, safe, move, buildable } from '../client/world.js'
+import { ground } from '../client/relief.js'
+import { createWorldBorder } from '../client/worldBorder.js'
+import * as T from '../client/vendor/three.module.min.js'
 import { Game } from '../server/game.js'
 test('Every trail centreline and all eleven bridges can be traversed continuously', () => {
   assert.equal(BRIDGES.length, 11)
@@ -89,4 +92,40 @@ test('Migration retains accounts, edited spawn IDs, inventories, and loot, disca
   for (const o of [p, item]) assert.ok(clear(o, nearby(o, g.db.homes)))
   const snapshot = JSON.stringify(g.db)
   assert.equal(JSON.stringify(new Game(JSON.parse(snapshot)).db), snapshot)
+})
+
+test('World borders are framed naturally by open sea in east/south and impassable high mountains in west/north', () => {
+  // East and south borders lie cleanly in the open sea.
+  assert.ok(bank(390, 0) < 0)
+  assert.ok(bank(0, 390) < 0)
+
+  // Dry western and northern borders rise steeply into high impassable mountains.
+  assert.ok(ground(-680, 0) > 25, 'expected high western border mountain, got ' + ground(-680, 0))
+  assert.ok(ground(0, -680) > 25, 'expected high northern border mountain, got ' + ground(0, -680))
+  assert.ok(ground(-715, 0) > 25, 'expected outer terrain edge to stay elevated seamlessly')
+
+  // Coastal corners taper down into sea cliffs cleanly.
+  assert.ok(ground(-680, 390) < 2)
+  assert.ok(ground(390, -680) < 2)
+
+  // Players cannot cross the western or northern mountain barrier.
+  const p = { x: westWall(0) + 5, z: 0 }
+  assert.ok(clear(p, []))
+  for (let i = 0; i < 120; i++) move(p, -0.5, 0, [])
+  assert.ok(p.x >= westWall(p.z) - 0.5, 'west mountain wall must stop player movement')
+  assert.equal(mountainWall({ x: westWall(0) - 5, z: 0 }), true)
+  assert.equal(mountainWall({ x: 0, z: northWall(0) - 5 }), true)
+
+  const q = { x: 0, z: northWall(0) + 5 }
+  for (let i = 0; i < 120; i++) move(q, 0, -0.5, [])
+  assert.ok(q.z >= northWall(q.x) - 0.5, 'north mountain wall must stop player movement')
+
+  // 3D world border panorama builds valid outer ocean + mountain geometry cleanly.
+  const scene = new T.Scene()
+  const border = createWorldBorder(scene, { value: 0 }, new T.Texture())
+  assert.ok(border.group.children.length >= 5)
+  border.update(false, 0.8)
+  assert.equal(border.group.visible, false)
+  border.update(true, 0.9)
+  assert.equal(border.group.visible, true)
 })

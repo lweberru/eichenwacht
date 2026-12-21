@@ -14,6 +14,7 @@ import { potionPower } from './vitals.js'
 import {
   SIZE,
   outside,
+  mountainWall,
   BRIDGES,
   river,
   wet,
@@ -444,11 +445,15 @@ seedFarms(objects, add)
 // Nudge any scattered resource nodes or peaks overlapping the newly connected tributaries
 // onto the nearest dry bank so every object keeps its stable index and ID (`o` + index).
 for (const o of objects) {
-  if (o.x > 360 || !['tree', 'rock', 'herb', 'cache', 'peak'].includes(o.type) || bank(o.x, o.z) >= o.r + 0.25)
+  if (
+    o.x > 360 ||
+    !['tree', 'rock', 'herb', 'cache', 'peak'].includes(o.type) ||
+    (bank(o.x, o.z) >= o.r + 0.25 && !mountainWall(o, 2))
+  )
     continue
   for (let i = 1; i <= 260; i++) {
     const a = 2.4 * i,
-      r = 3.2 + i * 0.08,
+      r = mountainWall(o, 2) ? 14 + i * 0.35 : 3.2 + i * 0.08,
       u = o.x + Math.sin(a) * r,
       v = o.z + Math.cos(a) * r
     const pt = { x: u, z: v }

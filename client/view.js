@@ -13,6 +13,7 @@ import { insideField } from './elements.js'
 import { landscape } from './hills.js'
 import { orientation, framing } from './camera.js'
 import { atmosphere } from './horizon.js'
+import { createWorldBorder } from './worldBorder.js'
 import { grain, figureMaterial } from './surfaces.js'
 import { eliteScale } from './combat.js'
 import { bridge, biome, swimming } from './land.js'
@@ -174,6 +175,7 @@ export function createView(canvas) {
   water.rotation.x = -Math.PI / 2
   water.position.set(ORIGIN, 0.026, ORIGIN)
   scene.add(water)
+  const worldBorder = createWorldBorder(scene, time, water.material.uniforms.grain.value)
   const float = fishingFloat(scene)
   BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
   streamBridges.forEach((b) => scene.add(streamBridgeModel(b)))
@@ -774,8 +776,10 @@ export function createView(canvas) {
           : 3.24
     if (underground) sun.intensity = 0.34
     else sun.intensity *= 1 - night * 0.89
-    water.material.uniforms.daylight.value =
+    const waterDaylight =
       (1 - night * 0.76) * (state.weather === 'storm' ? 0.65 : state.weather === 'rain' ? 0.79 : 1)
+    water.material.uniforms.daylight.value = waterDaylight
+    worldBorder.update(!p.room && !underground, waterDaylight)
     sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
     selection.material.color.set(
       state.me.ward > state.now || state.me.aegis > state.now || state.me.brace > state.now

@@ -2,7 +2,7 @@
 export const SIZE = 540,
   ORIGIN = -144
 export const outside = (p, pad = 0) =>
-  Math.max(Math.abs(p.x - ORIGIN), Math.abs(p.z - ORIGIN)) > SIZE - pad
+  Math.max(Math.abs(p.x - ORIGIN), Math.abs(p.z - ORIGIN)) > SIZE - pad || mountainWall(p, pad)
 export const towns = [
   { name: 'Lichtfurt', x: 0, z: 0, r: 21 },
   { name: 'Frostwacht', x: -64, z: -263, r: 19 },
@@ -134,6 +134,16 @@ export const south = curve(
     21 * Math.exp(-((x - 209) ** 2) / 2800),
 )
 export const coast = (x, z) => min(east(z) - x, south(x) - z)
+// Natural impassable mountain barrier along the dry western and northern borders.
+// Near the southern and eastern seas the range tapers into coastal sea cliffs.
+export const westWall = curve((z) => -648 + 11 * sin(z * 0.023) + 6 * cos(z * 0.058))
+export const northWall = curve((x) => -648 + 11 * sin(x * 0.021 + 1.2) + 6 * cos(x * 0.054))
+export function mountainWall(p, pad = 0) {
+  const { x, z } = p
+  if (x < westWall(z) + pad && z < south(x) - 8) return true
+  if (z < northWall(x) + pad && x < east(z) - 8) return true
+  return false
+}
 export const riverWidth = (z) =>
   2.32 +
   clip((abs(z) - 60) / 25) * (0.81 + 0.46 * sin(z * 0.163) + 0.55 * cos(z * 0.074)) +
