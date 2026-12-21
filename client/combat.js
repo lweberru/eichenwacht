@@ -53,7 +53,7 @@ const line = (width, limit) => ({ shape: 'line', width, limit })
 const burst = (radius, limit) => ({ shape: 'burst', radius, limit })
 export const techniques = {
   blade: [
-    move('Wuchthieb', 'heavy', 2.85, 10, 5, 1140),
+    move('Wuchthieb', 'lunge', 2.85, 10, 5, 1140, 1.8),
     move('Klingenwall', 'guard', 2.1, 14, 12, 1080, 0.8, cone(120, 3)),
     move('Wirbel', 'sweep', 2.95, 18, 10, 1460, 1.5, circle(7)),
   ],
@@ -103,7 +103,8 @@ export const techniques = {
 }
 export const effectText = {
   heavy: 'Wuchtiger Einzeltreffer',
-  guard: '4 s lang 30 % Schutz gegen Monster, 18 % im PvP',
+  lunge: 'Ausfallschritt bis 4,6 m auf das Ziel zu mit wuchtigem Einzeltreffer',
+  guard: '4 s lang 30 % Schutz gegen Monster, 18 % im PvP, löst Verlangsamung & halbiert neue Bremsen',
   sweep: 'Rundumschlag',
   cleave: 'Breiter Hieb',
   leech: 'Heilt um 20 % des Schadens, maximal 18 LP',

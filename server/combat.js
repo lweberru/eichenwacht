@@ -12,7 +12,7 @@ import {
 } from '../client/combat.js'
 import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
-import { dist, safe } from '../client/world.js'
+import { dist, safe, clear, nearby } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { sight, species } from '../client/depths.js'
 import { highGround } from '../client/relief.js'
@@ -153,7 +153,10 @@ export function weaponAttack(g, s, msg, pay) {
   }
   if (t) {
     recharge(p, key, now, t.seconds)
-    if (['guard', 'riposte'].includes(t.effect)) p.brace = now + 4000
+    if (['guard', 'riposte'].includes(t.effect)) {
+      p.brace = now + 4000
+      if (t.effect === 'guard' && p.slow > now) p.slow = 0
+    }
     g.note(p, t.name)
   }
   delete p.invisibleUntil
@@ -178,6 +181,25 @@ export function weaponAttack(g, s, msg, pay) {
     if (t?.effect === 'freeze')
       return g.projectiles.launch(p, fx, point, motion, () => g.elements.plan('ice', point)?.(p))
     return g.event(p, fx, point, undefined, motion)
+  }
+  if (t?.effect === 'lunge' && target && !p.boat && !swimming(p, g.elements.ice)) {
+    const gap = dist(p, target)
+    if (gap > 1.85) {
+      const a = Math.atan2(target.x - p.x, target.z - p.z)
+      const want = Math.min(gap - 1.65, 2.5)
+      const obstacles = nearby(p, g.db.homes)
+      let moved = 0
+      for (let d = 0.35; d <= want + 0.01; d += 0.35) {
+        const pt = { x: p.x + Math.sin(a) * Math.min(d, want), z: p.z + Math.cos(a) * Math.min(d, want) }
+        if ((target.name && safe(pt)) || !clear(pt, obstacles, 0.34)) break
+        moved = Math.min(d, want)
+      }
+      if (moved > 0) {
+        p.x += Math.sin(a) * moved
+        p.z += Math.cos(a) * moved
+        p.a = a
+      }
+    }
   }
   if (!lands(g, p, target, fx, mode, motion, t?.effect === 'snipe' ? 12 : t?.effect === 'beam' ? 8 : 0))
     return
@@ -208,15 +230,16 @@ export function weaponAttack(g, s, msg, pay) {
     const d = Math.min(maxima(m).hp * 0.35, base * power * spread * (1 + focus / 100))
     return { m, d }
   })
-  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic) : d + (m.weak > g.now ? m.extra : 0))
+  const rangedHit = bow || magic
+  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : d + (m.weak > g.now ? m.extra : 0))
   function apply(m, d) {
-    if (['snare', 'quake', 'freeze'].includes(kind))
-      m.slow = Math.max(
-        m.slow || 0,
-        g.now + (m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000),
-      )
+    if (['snare', 'quake', 'freeze'].includes(kind)) {
+      const baseSlow = m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000
+      const dur = m.name && m.brace > g.now ? Math.round(baseSlow * 0.5) : baseSlow
+      m.slow = Math.max(m.slow || 0, g.now + dur)
+    }
     if (!m.name && !magic && ench.slowMs > 0) m.slow = Math.max(m.slow || 0, g.now + ench.slowMs)
-    g.hit(p, m, d, magic)
+    g.hit(p, m, d, magic, rangedHit)
     if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
       m.weak = Math.max(m.weak || 0, g.now + 6000)
       m.extra = 6

@@ -148,7 +148,7 @@ export function techniqueFX({ gem, loop, beam, dome }) {
         }
       }
       if (kind === 'sweep' && flash > 0) ground(from, radius * (0.73 + 0.27 * w), a, flash * 0.81)
-      if (['heavy', 'execute', 'break', 'leech', 'reach'].includes(kind)) {
+      if (['heavy', 'lunge', 'execute', 'break', 'leech', 'reach'].includes(kind)) {
         const start = polar(from, yaw, 0.7, kind === 'reach' ? 1.1 : 2.6)
         beam(start, to, a, sin(u * PI), 0.105)
         beam(start, to, b, sin(u * PI), 0.036)

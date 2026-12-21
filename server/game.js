@@ -569,24 +569,26 @@ export class Game {
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
     fall(this, p, killer)
   }
-  damage(p, d, magic = false, pierce = 0) {
+  damage(p, d, magic = false, pierce = 0, ranged = false) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
+    const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.85 : 1
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
-    d = Math.ceil(d * protection * (1 - ench.mitigation))
+    d = Math.ceil(d * protection * shieldRanged * (1 - ench.mitigation))
     return Math.max(
       1,
       Math.ceil(d * pierce),
       d - kit.guard - ench.armorBonus - (p.ward > this.now ? 8 : 0) - (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
     )
   }
-  duelDamage(p, damage, magic) {
+  duelDamage(p, damage, magic, ranged = false) {
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
     const guard =
       kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
-    return Math.max(1, Math.round((damage * protection * (1 - ench.mitigation) * 42) / (42 + guard)))
+    const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.96 : 1
+    return Math.max(1, Math.round((damage * protection * shieldRanged * (1 - ench.mitigation) * 42) / (42 + guard)))
   }
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
@@ -615,7 +617,7 @@ export class Game {
       !invisible(q, this.now)
     )
   }
-  hurt(p, d, killer, magic = false, pierce = 0) {
+  hurt(p, d, killer, magic = false, pierce = 0, ranged = false) {
     if (this.online.get(p.id)?.match) return
     if (killer?.name && !this.canPvP(killer, p)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
@@ -628,21 +630,21 @@ export class Game {
     p.hidden = 0
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
-    p.hp -= killer?.name ? this.duelDamage(p, d, magic) : this.damage(p, d, magic, pierce)
+    p.hp -= killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
     if (p.hp <= 0) this.die(p, killer)
   }
   cry(m, voice) {
     for (const s of this.online.values())
       if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
-  hit(p, m, d, magic = false) {
+  hit(p, m, d, magic = false, ranged = false) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
     if (m.holding) return this.farms.hit(p, m, d)
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
-      this.hurt(m, d, p, magic)
+      this.hurt(m, d, p, magic, 0, ranged)
       return
     }
     if (m.hp <= 0) return
@@ -1705,24 +1707,31 @@ export class Game {
     const now = this.now,
       spell = spells[key]
     if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
+    const rangedSpell = ['fire', 'ice', 'bolt', 'chain'].includes(key)
     this.event(
       p,
       'impact',
       foe,
-      foe.name ? this.duelDamage(foe, damage, true) : damage + (foe.weak > now ? foe.extra : 0),
+      foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage + (foe.weak > now ? foe.extra : 0),
     )
     const center = { x: foe.x, z: foe.z }
-    if (key === 'blizzard') foe.slow = now + (foe.name || foe.elite ? 2000 : 6000)
+    if (key === 'blizzard') {
+      const baseSlow = foe.name || foe.elite ? 2000 : 6000
+      foe.slow = now + (foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
+    }
     if (key === 'drain')
       p.hp = Math.min(
         maxima(p).hp,
         p.hp +
           Math.floor(
-            Math.min(2 * drainLimit(p), foe.hp, foe.name ? this.duelDamage(foe, damage, true) : damage) /
-              2,
+            Math.min(
+              2 * drainLimit(p),
+              foe.hp,
+              foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage,
+            ) / 2,
           ),
       )
-    this.hit(p, foe, damage, true)
+    this.hit(p, foe, damage, true, rangedSpell)
     if (spell.radius) {
       const extra = (this.arena ? this.players : this.mobs)
         .filter(
@@ -2103,8 +2112,8 @@ export class Game {
             this.elements.plan('fire', q)?.(m)
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)
           }
-          this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce))
-          this.hurt(q, strike, m, kind.magic, pierce)
+          this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce, !!kind.range))
+          this.hurt(q, strike, m, kind.magic, pierce, !!kind.range)
         }
         if (kind.range)
           this.projectiles.launch(m, m.type === 'dragon' ? 'fire' : 'bolt', q, undefined, attack)

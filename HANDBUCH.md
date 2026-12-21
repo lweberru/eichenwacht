@@ -192,8 +192,8 @@ Die Tasten entsprechen der Standardbelegung. Die Tasten **1, 2, 3** lösen die S
 
 | Waffe | Taste | Angriff | Rang | Schaden gegen Monster | Einsatz | Dauer | Pause | Effekt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Schwertkampf | 1 | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Wuchtiger Einzeltreffer · 2,8 m · Einzelziel |
-| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP · 3,6 m · 120° · bis 3 Ziele |
+| Schwertkampf | 1 | Wuchthieb | 0 | 285 % | 10 Ausdauer + 1 Verschleiß | 1,14 s | 5 s | Ausfallschritt bis 4,6 m auf das Ziel zu mit wuchtigem Einzeltreffer · 4,6 m · Einzelziel |
+| Schwertkampf | 2 | Klingenwall | 10 | 210 % | 14 Ausdauer + 1 Verschleiß | 1,08 s | 12 s | 4 s lang 30 % Schutz gegen Monster, 18 % im PvP, löst Verlangsamung & halbiert neue Bremsen · 3,6 m · 120° · bis 3 Ziele |
 | Schwertkampf | 3 | Wirbel | 25 | 295 % | 18 Ausdauer + 1 Verschleiß | 1,46 s | 10 s | Rundumschlag · 4,3 m · Rundum · bis 7 Ziele |
 | Axtkampf | 1 | Spalter | 0 | 220 % | 12 Ausdauer + 1 Verschleiß | 1,36 s | 6 s | Breiter Hieb · 3,9 m · 115° · bis 5 Ziele |
 | Axtkampf | 2 | Bluternte | 10 | 240 % | 14 Ausdauer + 1 Verschleiß | 1,37 s | 12 s | Heilt um 20 % des Schadens, maximal 18 LP · 2,9 m · Einzelziel |
