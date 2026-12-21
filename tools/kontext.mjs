@@ -45,7 +45,7 @@ const items = (heading, prefix) =>
 
 console.log(
   [
-    'Eichenwacht · https://github.com/lweberru/eisenwacht · main',
+    'Eichenwacht · https://github.com/lweberru/eichenwacht · main',
     'Deutschsprachiges 3D-Sandboxrollenspiel für Browser und iPad. Der Node.js-Server entscheidet die Spielregeln.',
     'Lokales Paket ' +
       version +
@@ -54,11 +54,11 @@ console.log(
     ...notes,
     last.replaceAll(
       '](../FEATURES.md',
-      '](https://github.com/lweberru/eisenwacht/blob/main/FEATURES.md',
+      '](https://github.com/lweberru/eichenwacht/blob/main/FEATURES.md',
     ),
     'Zuletzt im Projekt\n' + items('Verlauf', '- **'),
     'Auswahl offener Prüfungen ohne feste Reihenfolge\n' + items('Offen', '- [ ] '),
-    'Lies [AGENTS.md](https://github.com/lweberru/eisenwacht/blob/main/AGENTS.md) und die [Projektübergabe](https://github.com/lweberru/eisenwacht/blob/main/docs/UEBERGABE.md). Prüfe git status -sb vor Änderungen. Node.js ab 22, npm test im Projektstamm. Pflege FEATURES.md und bei Bedarf README.md und die Übergabe. Verwende eine isolierte Testwelt. Keine Zugangsdaten oder Spielstände veröffentlichen.',
+    'Lies [AGENTS.md](https://github.com/lweberru/eichenwacht/blob/main/AGENTS.md) und die [Projektübergabe](https://github.com/lweberru/eichenwacht/blob/main/docs/UEBERGABE.md). Prüfe git status -sb vor Änderungen. Node.js ab 22, npm test im Projektstamm. Pflege FEATURES.md und bei Bedarf README.md und die Übergabe. Verwende eine isolierte Testwelt. Keine Zugangsdaten oder Spielstände veröffentlichen.',
     'Antworte auf Deutsch. Mein nächster Auftrag ist …',
   ].join('\n\n'),
 )

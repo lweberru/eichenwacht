@@ -128,7 +128,7 @@ test(
     assert.equal(new URL(app.start_url, manifest.url).href, url + '/spielen')
     assert.ok(app.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512'))
     const browserIcons = [32, 48, 180].map((n) => ({
-      src: 'art/eisenwacht-' + n + '.png',
+      src: 'art/eichenwacht-' + n + '.png',
       sizes: n + 'x' + n,
     }))
     for (const icon of browserIcons) assert.ok(html.includes('href="' + icon.src + '"'))

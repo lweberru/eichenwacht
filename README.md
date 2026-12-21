@@ -56,7 +56,7 @@ Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb,
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
-Unter [Bewegung](https://eisenwacht.klue.de/angriffe.html?bewegung) kannst du Gehen und Sprinten sowie den Gang eines Orks und eines Wolfs ohne Anmeldung ansehen. Ziehe seitlich, um das Modell zu drehen. Wähle **Halbes Tempo** oder **Vierteltempo** oder halte die Bewegung mit dem Schieberegler an. Auf einem eigenen Server erreichst du die Vorschau über **/angriffe.html?bewegung**.
+Unter [Bewegung](https://eichenwacht.klue.de/angriffe.html?bewegung) kannst du Gehen und Sprinten sowie den Gang eines Orks und eines Wolfs ohne Anmeldung ansehen. Ziehe seitlich, um das Modell zu drehen. Wähle **Halbes Tempo** oder **Vierteltempo** oder halte die Bewegung mit dem Schieberegler an. Auf einem eigenen Server erreichst du die Vorschau über **/angriffe.html?bewegung**.
 
 Öffne **/angriffe.html?blick=ich** auf dem Spielserver, um die eigenen Hände und Waffen ohne Anmeldung zu sehen. Wähle eine der acht Waffenarten mit Standardangriff und je drei Manövern oder unter **Zauber** eine von vier Gesten. Über **Außenansicht** wechselst du zur ganzen Figur und kannst sie durch seitliches Ziehen drehen. Mit dem Zeitregler kannst du jede Bewegung anhalten und einzelne Haltungen ansehen.
 
@@ -435,7 +435,7 @@ Senke den Kamerawinkel, um weiter nach vorne zu sehen. Hügel und Dungeonwände 
 
 **Schmied.** Nach 60 Spezialhieben ist die Waffe stumpf. Standardangriffe bleiben möglich. Die Schmieden und der Reparaturdienst am Marktstand schärfen Waffen für 1 Gold pro angefangene 6 Hiebe, höchstens 10 Gold. Gleiche Waffen derselben Güte teilen die Schärfe pro Figur. Du kannst auch vorzeitig reparieren.
 
-**Standardangriffe ansehen.** In den Waffenübungen kannst du [Klingenschwung](https://eisenwacht.klue.de/angriffe.html?waffe=blade&angriff=0), [Bogen](https://eisenwacht.klue.de/angriffe.html?waffe=archery&angriff=0) und [Stabgeschoss](https://eisenwacht.klue.de/angriffe.html?waffe=magic&angriff=0) auch in Zeitlupe ansehen. Wechsle zwischen Außenansicht und Ich-Perspektive oder ziehe den Zeitregler.
+**Standardangriffe ansehen.** In den Waffenübungen kannst du [Klingenschwung](https://eichenwacht.klue.de/angriffe.html?waffe=blade&angriff=0), [Bogen](https://eichenwacht.klue.de/angriffe.html?waffe=archery&angriff=0) und [Stabgeschoss](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=0) auch in Zeitlupe ansehen. Wechsle zwischen Außenansicht und Ich-Perspektive oder ziehe den Zeitregler.
 
 **Treffer.** Manöver dauern gut eine bis knapp 1,7 Sekunden. Bei schnellen Waffen kannst du die nächste Aktion schon beim Ausschwingen beginnen. Bei Bogen, Armbrust, Stabangriffen und Geschosszaubern zahlst du beim Auslösen. Erst beim sichtbaren Einschlag entstehen Schaden, Verlangsamung, Geländewirkung und gegebenenfalls Beute. Der Durchschuss trifft nahe Gegner zuerst. Beim Kettenblitz fliegt jeder Folgeblitz vom ersten Ziel aus weiter. Ein inzwischen geschütztes PvP-Ziel bleibt unversehrt. Zusätzliche Flächentreffer erfassen nur Monster in Sichtweite. Gegen andere Spieler ist der Schaden begrenzt und du musst die Figur direkt auswählen.
 
@@ -850,7 +850,7 @@ Weiche den Kreisen der Druckplatten und der Kronenwächter rechtzeitig aus. Die 
 
 ## Gemeinsam entwickeln
 
-[Fork erstellen](https://github.com/lweberru/eisenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eisenwacht/issues)
+[Fork erstellen](https://github.com/lweberru/eichenwacht/fork) · [Mitwirken](CONTRIBUTING.md) · [Probleme melden](https://github.com/lweberru/eichenwacht/issues)
 
 Der Quellcode ist öffentlich. Die [nichtkommerzielle Projektlizenz](LICENSE.md) erlaubt das gemeinsame Entwickeln, Verändern, kostenlose Weitergeben und Betreiben kostenloser Spielserver. Kommerzielle Angebote wie bezahlter Zugang, Ingame-Verkäufe und Werbeeinnahmen sind ausgeschlossen. Für [Drittbestandteile](THIRD_PARTY.md) gelten die jeweils angegebenen Lizenzen.
 
@@ -883,7 +883,7 @@ Der Server liefert den Client einschließlich aller Grafiken und Schriften aus. 
 | TLS_CERT, TLS_KEY | leer | Beide PEM-Dateipfade zusammen aktivieren HTTPS und WSS |
 | PUBLIC_URL | automatisch | Öffentliche HTTPS-Adresse des Servers für SEO-Links, Sitemap und Serververzeichnis |
 | SERVER_NAME, SERVER_DESCRIPTION, SERVER_REGION | Lichtfurt / DE | Angezeigter Name, Beschreibung und Region im Spielserver-Verzeichnis |
-| DIRECTORY_URL, DIRECTORY_TOKEN | leer | Optional: Ziel-Heartbeat-URL einer zentralen Eichenwacht-Homepage (z. B. `https://eisenwacht.klue.de/api/servers/heartbeat`), damit dieser Community-Server dort live gelistet wird |
+| DIRECTORY_URL, DIRECTORY_TOKEN | leer | Optional: Ziel-Heartbeat-URL einer zentralen Eichenwacht-Homepage (z. B. `https://eichenwacht.klue.de/api/servers/heartbeat`), damit dieser Community-Server dort live gelistet wird |
 | IMPRESSUM_NAME, IMPRESSUM_ADDRESS, IMPRESSUM_EMAIL, IMPRESSUM_PHONE | leer | Optionale Betreiberdaten für `/impressum` und `/datenschutz` (privat auf dem Server in `/etc/eichenwacht/site.env`, niemals in Git) |
 
 Für KI-Aufträge, freie Gespräche und die Taktikwahl der Angreifer müssen alle drei `OPENAI_*`-Variablen gesetzt sein. Für Gespräche gelten separate Grenzen von drei gleichzeitigen Anfragen und 240 Anfragen pro Stunde je Serverprozess, zwei Sekunden Abstand je Figur und 14 Sekunden Zeitlimit. Nach einem Verbindungsfehler pausiert dieser Zugang 30 Sekunden. Bei Angriffen auf Hof oder Hain kann das Modell vor jeder Welle eine von drei Taktiken wählen. Es erhält Ziel, Wellennummer, Anzahl naher Spieler, Wetter, verbleibenden Schutz und die bisherige und die erlaubten Taktiken. Für diesen Zweck gelten separat 24 Anfragen pro Stunde und 6,5 Sekunden Zeitlimit. Fehlt eine gültige Antwort, bleibt die lokal gewählte Taktik bestehen. Die [Anleitung für STACKIT und OpenTofu](infra/README.md) beschreibt VM, Modell, Schlüsselwechsel, Übernahme und Betrieb. Halte die Schlüssel außerhalb des Browsers und von Git.

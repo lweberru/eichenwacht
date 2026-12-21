@@ -1,7 +1,7 @@
 # Eichenwacht – Lizenz für nichtkommerzielle Nutzung 1.0
 
 © 2026 Die jeweiligen Rechteinhaber der Beiträge zu Eichenwacht  
-Projektseite <https://github.com/lweberru/eisenwacht>
+Projektseite <https://github.com/lweberru/eichenwacht>
 
 ## Gegenstand
 

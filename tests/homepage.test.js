@@ -15,14 +15,14 @@ test('Server directory validates URLs, protects tokens, expires stale entries an
     game,
     release,
     env: {
-      PUBLIC_URL: 'https://eisenwacht.klue.de',
+      PUBLIC_URL: 'https://eichenwacht.klue.de',
       SERVER_NAME: 'Eichenwacht · Hauptwelt',
     },
     now: () => clock,
   })
 
   // Initial listing has the local official server.
-  const initial = dir.list('https://eisenwacht.klue.de')
+  const initial = dir.list('https://eichenwacht.klue.de')
   assert.equal(initial.totalServers, 1)
   assert.equal(initial.totalOnline, 4)
   assert.equal(initial.servers[0].playUrl, '/spielen')
@@ -40,7 +40,7 @@ test('Server directory validates URLs, protects tokens, expires stale entries an
   assert.equal(badUrl.status, 400)
 
   const selfDup = dir.register(
-    { url: 'https://eisenwacht.klue.de', token: 'a'.repeat(24), name: 'Duplikat' },
+    { url: 'https://eichenwacht.klue.de', token: 'a'.repeat(24), name: 'Duplikat' },
     '1.2.3.4',
   )
   assert.equal(selfDup.status, 400)
@@ -65,7 +65,7 @@ test('Server directory validates URLs, protects tokens, expires stale entries an
   assert.equal(reg.status, 200)
   assert.equal(reg.ok, true)
 
-  const listed = dir.list('https://eisenwacht.klue.de')
+  const listed = dir.list('https://eichenwacht.klue.de')
   assert.equal(listed.totalServers, 2)
   assert.equal(listed.totalOnline, 13)
   assert.equal(listed.servers[1].name, 'Nordmark Rollenspiel')
@@ -147,7 +147,7 @@ test('Heartbeat reporter posts live status to central directory when configured'
     release: { version: '0.43.0' },
     env: {
       PUBLIC_URL: 'https://community.example.de',
-      DIRECTORY_URL: 'https://eisenwacht.klue.de/api/servers/heartbeat',
+      DIRECTORY_URL: 'https://eichenwacht.klue.de/api/servers/heartbeat',
       DIRECTORY_TOKEN: 'fixed-community-token-1234',
       SERVER_NAME: 'Eichenhain',
     },
@@ -159,7 +159,7 @@ test('Heartbeat reporter posts live status to central directory when configured'
   await reporter.beat('online')
   reporter.stop()
   assert.equal(calls.length, 1)
-  assert.equal(calls[0].url, 'https://eisenwacht.klue.de/api/servers/heartbeat')
+  assert.equal(calls[0].url, 'https://eichenwacht.klue.de/api/servers/heartbeat')
   assert.equal(calls[0].body.url, 'https://community.example.de')
   assert.equal(calls[0].body.playUrl, 'https://community.example.de/spielen')
   assert.equal(calls[0].body.online, 7)
@@ -171,7 +171,7 @@ test('Legal pages inject escaped operator details when IMPRESSUM_* env vars are 
     root: join(process.cwd(), 'client'),
     release: { version: '0.43.0' },
     env: {
-      PUBLIC_URL: 'https://eisenwacht.klue.de',
+      PUBLIC_URL: 'https://eichenwacht.klue.de',
       IMPRESSUM_NAME: 'Max <Mustermann>',
       IMPRESSUM_ADDRESS: 'Eichenweg 1; 12345 Musterstadt',
       IMPRESSUM_EMAIL: 'kontakt@example.de',
@@ -199,7 +199,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
       HOST: '127.0.0.1',
       SAVE_FILE: join(dir, 'world.json'),
       OPENAI_API_KEY: '',
-      PUBLIC_URL: 'https://eisenwacht.klue.de',
+      PUBLIC_URL: 'https://eichenwacht.klue.de',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -254,18 +254,18 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     assert.equal(r.status, 200, route)
     const html = await r.text()
     assert.ok(html.includes(snippet), route)
-    assert.ok(html.includes(`rel="canonical" href="https://eisenwacht.klue.de${route}"`), route)
+    assert.ok(html.includes(`rel="canonical" href="https://eichenwacht.klue.de${route}"`), route)
   }
 
   // SEO endpoints
   const robots = await (await fetch(base + '/robots.txt')).text()
-  assert.ok(robots.includes('Sitemap: https://eisenwacht.klue.de/sitemap.xml'))
+  assert.ok(robots.includes('Sitemap: https://eichenwacht.klue.de/sitemap.xml'))
   assert.ok(robots.includes('Disallow: /api/'))
 
   const sitemap = await (await fetch(base + '/sitemap.xml')).text()
-  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/</loc>'))
-  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/spielen</loc>'))
-  assert.ok(sitemap.includes('<loc>https://eisenwacht.klue.de/handbuch</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/spielen</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/handbuch</loc>'))
 
   const verify = await fetch(base + '/google169ec90d0b2f5bdc.html')
   assert.equal(verify.status, 200)

@@ -1,6 +1,6 @@
 # Eichenwacht · Einstieg für Agenten
 
-Arbeite auf Deutsch. Der Spielname ist **Eichenwacht**, das Repository heißt **[lweberru/eisenwacht](https://github.com/lweberru/eisenwacht)**. Der Hauptzweig ist `main`.
+Arbeite auf Deutsch. Der Spielname ist **Eichenwacht**, das Repository heißt **[lweberru/eichenwacht](https://github.com/lweberru/eichenwacht)**. Der Hauptzweig ist `main`.
 
 ## Am Anfang eines Auftrags
 

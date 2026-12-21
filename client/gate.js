@@ -8,7 +8,7 @@ const root = document.querySelector('#load')
 const q = (s) => root.querySelector(s)
 const enc = (data) => btoa(String.fromCharCode(...data))
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
-const crest = '<img src="art/eisenwacht-192.png" alt="">'
+const crest = '<img src="art/eichenwacht-192.png" alt="">'
 const button = (text, action, id = '') =>
   '<button type="button" data-do="' + action + '" data-id="' + esc(id) + '">' + text + '</button>'
 const input = (id, title, attrs = '') =>
@@ -109,7 +109,7 @@ export function gate(transmit, leave, audio) {
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
  <div class="sound-strip">${button('Spielton starten', 'playSound')}<span role="status" id="gate-sound"></span></div>
- <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; <span data-online>${online}</span> online</div><div class="legal"><a href="/">Startseite</a> · <a href="/handbuch">Handbuch</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eisenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
+ <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; <span data-online>${online}</span> online</div><div class="legal"><a href="/">Startseite</a> · <a href="/handbuch">Handbuch</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
     soundButton()
     root.scrollTop = 0
   }

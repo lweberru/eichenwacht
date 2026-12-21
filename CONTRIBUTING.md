@@ -1,6 +1,6 @@
 # Bei Eichenwacht mitwirken
 
-Fehlerberichte, Vorschläge und Pull Requests sind willkommen. Die [Featureliste](FEATURES.md) zeigt den Stand und offene Ideen. Für eine größere Änderung kannst du vorab ein [Issue](https://github.com/lweberru/eisenwacht/issues) eröffnen.
+Fehlerberichte, Vorschläge und Pull Requests sind willkommen. Die [Featureliste](FEATURES.md) zeigt den Stand und offene Ideen. Für eine größere Änderung kannst du vorab ein [Issue](https://github.com/lweberru/eichenwacht/issues) eröffnen.
 
 ## Lokale Entwicklungswelt
 
@@ -19,7 +19,7 @@ Der Server erzeugt die Testwelt in `data/`. Im [Handbuch zur Einrichtung](README
 - Beschreibe das Problem, deine Lösung und wie sich die Änderung prüfen lässt. Ergänze bei Spielregeln einen Test unter `tests/`. Bei Grafikänderungen hilft ein Screenshot aus deiner Testwelt.
 - Pflege die [Featureliste](FEATURES.md) und die Bedienhinweise mit. Bei geänderten Tabellen erzeugt `npm run handbuch` das Nachschlagewerk neu.
 - Führe `npm test` im Projektordner aus. Der Integrationstest verwendet einen eigenen temporären Spielstand auf einem freien lokalen Port.
-- Öffne einen Pull Request aus deinem Fork gegen `lweberru/eisenwacht` auf dem Branch `main`.
+- Öffne einen Pull Request aus deinem Fork gegen `lweberru/eichenwacht` auf dem Branch `main`.
 
 ## Landschaft bearbeiten
 

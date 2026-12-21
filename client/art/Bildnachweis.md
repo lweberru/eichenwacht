@@ -61,7 +61,7 @@ Precisely 5 by 5. No gridlines, no frames.
 
 ## App-Wappen
 
-Das Motiv der goldenen Eiche auf einem Schild entstand mit dem integrierten OpenAI-Bildgenerator Imagegen. Der Browser verwendet [32](eisenwacht-32.png) und [48](eisenwacht-48.png) Pixel, der Apple-Home-Bildschirm [180](eisenwacht-180.png) Pixel. Für die Web-App gibt es [192](eisenwacht-192.png) und [512](eisenwacht-512.png) Pixel sowie [eine Variante mit Sicherheitsrand](eisenwacht-maskable.png) für abgerundete und runde Symbole.
+Das Motiv der goldenen Eiche auf einem Schild entstand mit dem integrierten OpenAI-Bildgenerator Imagegen. Der Browser verwendet [32](eichenwacht-32.png) und [48](eichenwacht-48.png) Pixel, der Apple-Home-Bildschirm [180](eichenwacht-180.png) Pixel. Für die Web-App gibt es [192](eichenwacht-192.png) und [512](eichenwacht-512.png) Pixel sowie [eine Variante mit Sicherheitsrand](eichenwacht-maskable.png) für abgerundete und runde Symbole.
 
 ### Prompt für das Wappen
 

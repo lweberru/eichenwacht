@@ -41,7 +41,7 @@ function operatorHtml(env) {
     '<div class="legal-notice">',
     '  <p><strong>Eichenwacht – Nichtkommerzielles, privates Spielprojekt</strong></p>',
     '  <p>Dieser Spielserver wird privat, kostenlos, werbefrei und ohne kommerzielle Absicht bereitgestellt.</p>',
-    '  <p>Kontakt &amp; Projektseite: <a href="https://github.com/lweberru/eisenwacht" target="_blank" rel="noopener noreferrer">github.com/lweberru/eisenwacht</a></p>',
+    '  <p>Kontakt &amp; Projektseite: <a href="https://github.com/lweberru/eichenwacht" target="_blank" rel="noopener noreferrer">github.com/lweberru/eichenwacht</a></p>',
     '</div>',
   ].join('\n')
 }
@@ -55,7 +55,7 @@ export function resolveOrigin(req, env = process.env) {
     }
   }
   const host = clean(req?.headers?.host)
-  if (!host) return 'https://eisenwacht.klue.de'
+  if (!host) return 'https://eichenwacht.klue.de'
   const secure = Boolean(env.TLS_CERT && env.TLS_KEY) || env.TRUST_LOCAL_PROXY === '1'
   return (secure ? 'https://' : 'http://') + host
 }

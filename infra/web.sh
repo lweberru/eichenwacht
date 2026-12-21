@@ -3,6 +3,7 @@
 set -euo pipefail
 ip=$(cat /etc/eichenwacht/web-ip)
 domain=$(cat /etc/eichenwacht/web-domain 2>/dev/null || true)
+redirect=$(cat /etc/eichenwacht/web-redirect 2>/dev/null || true)
 address=${domain:-$ip}
 backend=8081
 legacy='listen 8080;'
@@ -43,6 +44,18 @@ NGINX
 }
 serve_tls "$ip" eichenwacht
 if [[ -n $domain ]]; then serve_tls "$domain" eichenwacht-domain; fi
+if [[ -n $domain && -n $redirect && $redirect != "$domain" && -f /etc/letsencrypt/live/eichenwacht-domain/fullchain.pem ]]; then
+cat >>/etc/nginx/conf.d/eichenwacht.conf <<NGINX
+server {
+    listen 443 ssl;
+    server_name $redirect;
+    ssl_certificate /etc/letsencrypt/live/eichenwacht-domain/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/eichenwacht-domain/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    location / { return 301 https://$domain\$request_uri; }
+}
+NGINX
+fi
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
