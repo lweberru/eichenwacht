@@ -122,7 +122,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 4 · Kreaturen, Reittiere & Bosse (Ausbau)
 
-**Stand am 22. Dezember 2026 · 0.84.0 im Test**
+**Stand am 22. Dezember 2026 · 0.84.0**
 
 Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) enthält alle Grundarten, Champions und acht Weltbosse. Über Rang und Vergleich lässt sich beispielsweise [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) neben dem Glutdrachen ansehen. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
 
@@ -223,52 +223,52 @@ Geprüft mit `node --test tests/beasts.test.js tests/foes.test.js`, gerenderten 
 
 ### 4.4 · Flugwesen
 
-- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser. · **Im Test**
-- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm. · **Im Test**
-- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten. · **Im Test**
-- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff. · **Im Test**
-- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen. · **Im Test**
-- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen. · **Im Test**
+- [x] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### 4.5 · Kleine und ungewöhnliche Körperformen
 
-- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer. · **Im Test**
-- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss. · **Im Test**
-- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken. · **Im Test**
-- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß. · **Im Test**
-- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung. · **Im Test**
-- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff. · **Im Test**
-- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten. · **Im Test**
-- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen. · **Im Test**
+- [x] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### 4.6 · Gewässer
 
-- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve. · **Im Test**
-- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche. · **Im Test**
-- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer. · **Im Test**
+- [x] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### 4.7 · Riesen, Untote und Dungeonwächter
 
-- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen. · **Im Test**
-- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung. · **Im Test**
-- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten. · **Im Test**
-- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen. · **Im Test**
-- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen. · **Im Test**
-- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen. · **Im Test**
-- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen. · **Im Test**
-- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen. · **Im Test**
+- [x] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### 4.8 · Großwesen
 
-- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen. · **Im Test**
-- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen. · **Im Test**
-- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz. · **Im Test**
-- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen. · **Im Test**
-- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber. · **Im Test**
+- [x] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### 4.9 · Champions
 
-- [ ] **Champion-Darstellung** (`champion`) · Für die gemeinsame Darstellung Größe, goldene Färbung und Bodenring prüfen. Je eine geeignete vierbeinige, humanoide und fliegende Art neben ihrer Normalform testen. Bei weiteren Umbauten die Champion-Variante der jeweiligen Art mitprüfen, sofern sie als Champion auftreten kann. · **Im Test**
+- [x] **Champion-Darstellung** (`champion`) · Für die gemeinsame Darstellung Größe, goldene Färbung und Bodenring prüfen. Je eine geeignete vierbeinige, humanoide und fliegende Art neben ihrer Normalform testen. Bei weiteren Umbauten die Champion-Variante der jeweiligen Art mitprüfen, sofern sie als Champion auftreten kann. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 Der [Champion-Status](../server/hunts.js) kann bei mehreren Gegnerarten auftreten. Die bisherige [Skalierung](../client/combat.js) beträgt ×1,32 für Champions und ×1,65 für Weltbosse. Eine Variante darf die Materialien gleichzeitig sichtbarer Normalformen nicht verändern.
 
@@ -276,14 +276,14 @@ Der [Champion-Status](../server/hunts.js) kann bei mehreren Gegnerarten auftrete
 
 Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgenden Merkmale sind Gestaltungsziele. Erst die Grundart fertigstellen, dann die Bossvariante separat abhaken. Farbe, Größe, Silhouette, Warnflächen und Ankündigung der Angriffe im Gruppenkampf prüfen.
 
-- [ ] **Rauchnarbe** (`dragon`) · Glutdrache mit vernarbtem Flügel, rauchenden Schuppenfugen und weithin sichtbarem Glutrachen. · **Im Test**
-- [ ] **Der Eisenschmied** (`golem`) · Eisengolem mit glühendem Brustofen und einem hammerförmigen Unterarm. · **Im Test**
-- [ ] **Der Torbrecher** (`troll`) · Frosttroll mit vereistem Rammbock auf der Schulter und weit ausgeholtem Schlag. · **Im Test**
-- [ ] **Nachtzahn** (`wyrm`) · Lindwurm mit dunklem Schuppenkamm, hellen Fangzähnen und kontrastreicher Flügelunterseite. · **Im Test**
-- [ ] **Grimmfaust** (`orcChief`) · Orkhäuptling mit gepanzerter Faust, Kerben im Schulterpanzer und eigenem Kriegszeichen. · **Im Test**
-- [ ] **Frostklaue** (`drake`) · Eiswyvern mit ausgeprägter Eiskrone und durchscheinenden Krallen. · **Im Test**
-- [ ] **Graurücken** (`bear`) · Zottelbär mit silbergrauer Rückenmähne, vernarbter Schnauze und kräftigen Pranken. · **Im Test**
-- [ ] **Der Wurzelkönig** (`treant`) · Weidenwächter mit knorriger Astkrone, leuchtendem Stammkern und schweren Wurzelarmen. · **Im Test**
+- [x] **Rauchnarbe** (`dragon`) · Glutdrache mit vernarbtem Flügel, rauchenden Schuppenfugen und weithin sichtbarem Glutrachen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Der Eisenschmied** (`golem`) · Eisengolem mit glühendem Brustofen und einem hammerförmigen Unterarm. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Der Torbrecher** (`troll`) · Frosttroll mit vereistem Rammbock auf der Schulter und weit ausgeholtem Schlag. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Nachtzahn** (`wyrm`) · Lindwurm mit dunklem Schuppenkamm, hellen Fangzähnen und kontrastreicher Flügelunterseite. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Grimmfaust** (`orcChief`) · Orkhäuptling mit gepanzerter Faust, Kerben im Schulterpanzer und eigenem Kriegszeichen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Frostklaue** (`drake`) · Eiswyvern mit ausgeprägter Eiskrone und durchscheinenden Krallen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Graurücken** (`bear`) · Zottelbär mit silbergrauer Rückenmähne, vernarbter Schnauze und kräftigen Pranken. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
+- [x] **Der Wurzelkönig** (`treant`) · Weidenwächter mit knorriger Astkrone, leuchtendem Stammkern und schweren Wurzelarmen. · **Live** `0.84.0` · [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860).
 
 ### Technische Prüfpunkte
 

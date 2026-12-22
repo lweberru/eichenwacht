@@ -8,15 +8,17 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.83.0** aus [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **582 Tests** bestanden.
+Am **22. Dezember 2026** wurde **0.84.0** aus [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **587 Tests** bestanden.
 
-Bestätigt wurden Build `f54620e43ed1…`, 35 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Zwei Inventare aktiver Figuren änderten sich. Keine Änderungen bei inaktiven Figuren, keine verlorenen Kartenfelder. Abschließender Plan ohne Änderungen.
+Bestätigt wurden Build `4764ebdd5f73…`, 74 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Im Nachvergleich betrafen Änderungen an Fertigkeiten, Vorräten und Grundwerten ausschließlich aktive KI-Figuren. Der abschließende OpenTofu-Plan war leer.
 
-**In Arbeit.** Alle 30 übrigen Grundarten aus 4.4 bis 4.8 werden für den nächsten Stand vorbereitet. Der Modellschalter ist bereits entfernt. Bestiarium und Spiel teilen sich die Modellwahl. Das Zwischenrelease deckt 18 von 48 Grundarten ab. Der Plan unterscheidet zusätzlich die Champion-Darstellung und acht Weltbosse. In Phase 5 sind 16/28 Modelle live, Mehrspielerproben und der eigene Kutschenausbau stehen noch aus.
+**Als Nächstes.** Das Wirtshaus wird zur großen Gaststube mit Band, besetzten und freien Plätzen sowie Aufträgen mit Hinweisen im Gespräch. Die Postkutsche und Praxistests aus Phase 5 sind weiterhin offen.
 
-**Prüfhinweise.** Die Homepage wurde in Chromium und WebKit mit 320 bis 1440 Pixeln Breite geprüft. Die 3D-Ansichten liefen in Chromium. Ein echtes iPad steht noch aus. In der Nahansicht wirken einzelne Schnurrhaare des Rotfuchses etwas kantig. Am Übergang von Hals, Haaren und Gesicht können bei sehr kontrastreichen Farben schmale Kanten sichtbar bleiben. Eigene Frisuren und ein eigenständiges Körpermodell für „Divers“ sind weiterhin offen. Während `npm test` keine aufwendigen Bildserien auf demselben Rechner aufnehmen, weil der Test in `tests/network.test.js` sonst sein Zeitlimit erreichen kann.
+**Prüfhinweise.** Die Homepage lief in Chromium und WebKit mit 320 bis 1440 Pixeln Breite. Alle 48 Bestiariumskarten, die neuen 26 Ortsansichten, Champions und acht Weltbosse liefen lokal in Chromium. Gruppenkämpfe mit echten Spielern und die Bildrate auf dem iPad sind gesondert zu prüfen.
 
 ## Was zuletzt geändert wurde
+
+- **0.84.0** schließt [Phase 4](3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) ab. Die letzten 30 Körper und die Bewegungen in `client/monsterMotion.js` sind auch in der [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) sichtbar. Weltbosse behalten ihren eigenen Farbton, der Ring ist hellblau. `client/landmarkModels.js` ordnet 25 Ortsmotive zu. `server/survival.js` platziert den Unterstand neben dem Feuer, `client/campsite.js` animiert die Flammen.
 
 - **0.83.0** bringt 30 NPC-Rollen, neue öffentliche und private Innenräume, Hausvarianten, Segler, Pflanzen, Erz und Truhen. Die öffentliche Ortsgalerie enthält 42 Ansichten. Die Spielmodelle sind automatisch aktiv. Die pro Figur gespeicherte Sichtbarkeit von Helm und Magierschild gilt für alle Betrachter. Die KI-Verwaltung kann Figuren umbenennen. Verschiebbare Zauberleiste mit Anpassung an die Minikarte und maximal 16 belegten Plätzen, getestet im emulierten 1024 × 768-Touchfenster samt Wechsel ins Hochformat. Ruhigere Bewegung im Sattel.
 
