@@ -9,6 +9,8 @@ import { catalog, skillMode, rank, train } from '../client/progression.js'
 import { patrons, readyForReward } from '../client/quests.js'
 import { questPins } from '../client/markers.js'
 import { opportunities } from '../client/skillMenu.js'
+import { shortcut } from '../client/bindings.js'
+import { matchVoiceCommand } from '../client/voiceCommands.js'
 import { cooldownDial } from '../client/combat.js'
 import { dist } from '../client/world.js'
 function world(n = 2, db = { spawns: [] }) {
@@ -354,6 +356,44 @@ test('The market practice lock consumes one pick, pays nothing, and is unavailab
   assert.equal(p.bag.lockpick, 2)
   assert.equal(p.bag.gold, before)
   assert.equal(p.practice.locks, 1)
+})
+
+test('Sleight-of-hand tricks train stealing peacefully without PvP, gold, karma or bounty, enforce cooldown and block combat', () => {
+  const { g, a, send } = world(1, { spawns: [], rules: { pvp: false } }),
+    p = a.p
+  // Works inside safe town even when PvP is disabled.
+  Object.assign(p, { x: 0, z: 0 })
+  const goldBefore = p.bag.gold
+  const karmaBefore = p.karma
+  const bountyBefore = p.bounty
+  assert.ok(opportunities(g.snapshot(a)).some((v) => v.op === 'skill' && v.item === 'steal'))
+  assert.equal(shortcut(p, 'skill.steal', g.now)?.skill, 'steal')
+  assert.equal(matchVoiceCommand('Taschenspielertrick')?.skill, 'steal')
+  assert.equal(matchVoiceCommand('Diebeskunst üben')?.skill, 'steal')
+
+  send(a, 'skill', { skill: 'steal' })
+  assert.equal(p.practice.steal, 1)
+  assert.equal(p.bag.gold, goldBefore)
+  assert.equal(p.karma, karmaBefore)
+  assert.equal(p.bounty, bountyBefore)
+  assert.ok(!opportunities(g.snapshot(a)).some((v) => v.op === 'skill' && v.item === 'steal'))
+
+  // Blocked during the 4 s cooldown.
+  g.now += 2000
+  send(a, 'skill', { skill: 'steal' })
+  assert.equal(p.practice.steal, 1)
+
+  // Available again after 4 s.
+  g.now += 2500
+  send(a, 'skill', { skill: 'steal' })
+  assert.equal(p.practice.steal, 2)
+
+  // Blocked during active combat outside town.
+  Object.assign(p, { x: 60, z: 60 })
+  g.now += 5000
+  p.lastHit = g.now
+  send(a, 'skill', { skill: 'steal' })
+  assert.equal(p.practice.steal, 2)
 })
 
 test('Action cues require a successful action, follow visibility and never enter the save', () => {

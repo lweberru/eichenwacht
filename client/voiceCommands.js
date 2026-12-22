@@ -171,6 +171,18 @@ add(['friedenslied', 'ruhe lied', 'besänftigen'], {
   label: 'Ruhe',
 })
 add(['missklang', 'stören'], { type: 'skill', skill: 'discord', label: 'Missklang' })
+add(
+  [
+    'taschenspielertrick',
+    'taschenspielertricks',
+    'taschenspieler',
+    'münztrick',
+    'fingerfertigkeit',
+    'diebeskunst üben',
+    'stehlen üben',
+  ],
+  { type: 'skill', skill: 'steal', label: 'Taschenspielertrick' },
+)
 add(['reiserune schreiben', 'rune schreiben'], {
   type: 'skill',
   skill: 'inscription',

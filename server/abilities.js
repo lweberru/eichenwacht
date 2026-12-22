@@ -3,7 +3,27 @@ import { petStats, roster } from '../client/companions.js'
 import { mounts } from '../client/mounts.js'
 import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
-import { rank, maxima, train } from '../client/progression.js'
+import { rank, maxima, train, decimal, skillValue } from '../client/progression.js'
+import { combatTime } from '../client/survival.js'
+import { remaining } from '../client/combat.js'
+import { recharge } from './combat.js'
+const sleightTricks = [
+  [
+    'Du lässt eine Münze über deine Fingerknöchel wandern – sie kippt fast, doch deine Hand wird sicherer.',
+    'Du übst das blitzschnelle Verschwindenlassen einer Münze im Ärmel.',
+    'Du tauschst unauffällig zwei Kiesel zwischen den Händen – das richtige Timing kommt langsam.',
+  ],
+  [
+    'Flinke Finger: Die Münze verschwindet spurlos zwischen Daumen und Zeigefinger und taucht hinter deinem Ohr auf.',
+    'Du lässt einen kleinen Beutel im Handumdrehen von einer Hand in die andere gleiten.',
+    'Ein geschmeidiger Taschenspielertrick – kaum ein Auge hätte dieser Bewegung folgen können.',
+  ],
+  [
+    'Meisterhafte Fingerfertigkeit: Die Münze tanzt lautlos über alle Finger und verschwindet im Nichts.',
+    'Makelloser Taschenspielertrick – wie aus dem Nichts ziehst du die verborgene Münze wieder aus der Luft.',
+    'Deine Hände sind schneller als jeder Blick – reine Gauklerkunst.',
+  ],
+]
 function direction(p, q) {
   const oct = Math.round((Math.atan2(q.x - p.x, p.z - q.z) * 4) / Math.PI)
   return Math.round(dist(p, q)) + ' m ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][(oct + 8) % 8]
@@ -24,7 +44,7 @@ export function ability(game, s, k, pay) {
   const foes = nearby.filter(
     (o) => !o.elite && species[o.type].dmg && dist(p, o) < radius && sight(p, o),
   )
-  if (!['meditation', 'vet', 'track', 'map', 'hide', 'music', 'peace', 'discord'].includes(k)) return
+  if (!['meditation', 'vet', 'track', 'map', 'hide', 'music', 'peace', 'discord', 'steal'].includes(k)) return
   const bonus = rank(p, k)
   p.hidden = 0
   if (k === 'meditation') {
@@ -116,6 +136,19 @@ export function ability(game, s, k, pay) {
           Math.round((limit - 100) * 0.1),
       )
     }
+  } else if (k === 'steal') {
+    if (combatTime(p, now)) return err('Im Kampf fehlt dir die Ruhe für Taschenspielertricks.')
+    const wait = remaining(p, 'trick', now)
+    if (wait > 0) return err('Hände noch in Bewegung · in ' + Math.ceil(wait) + ' s erneut.')
+    recharge(p, 'trick', now, 4)
+    train(p, 'steal')
+    const tier = bonus >= 60 ? 2 : bonus >= 25 ? 1 : 0
+    const lines = sleightTricks[tier]
+    const line = lines[((p.practice?.steal || 0) + rank(p, 'steal')) % lines.length]
+    game.note(p, line + ' · Diebeskunst ' + decimal(skillValue(p, 'steal')))
+    game.event(p, 'steal', p, undefined, { activity: 'steal' })
+    s.next = now + 1250
+    return
   } else if (k === 'peace' || k === 'discord') {
     if (!foes.length) return err('Kein gewöhnlicher Gegner innerhalb von ' + radius + ' m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')

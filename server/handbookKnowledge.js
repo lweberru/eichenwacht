@@ -237,8 +237,8 @@ const topics = [
   },
   {
     id: 'rules',
-    keys: ['karma', 'ruf', 'wache', 'haft', 'knast', 'pvp', 'duell', 'tod', 'sterb', 'beutel', 'rast', 'schlaf', 'lagerfeuer', 'auslogg', 'abmeld', 'konto', 'passwort', 'wiederherstell', 'code', 'team', 'gruppe'],
-    text: 'Karma, Rast, Tod & Konto: Bei negativem Karma verfolgen Stadtwachen Geächtete (3 Min. Haft oder 60 Gold). PvP gilt nur außerhalb von Städten. Beim Tod wählt man zwischen Gepäck fallenlassen (von Hand bergen) oder 5 % Verlust auf die drei höchsten Fertigkeiten. Sicher rasten & abmelden geht in Städten oder draußen am Lagerfeuer (2 Holz, bis 3 m) nach 12 s ohne Kampf. Teams (bis 5 Spieler) lädt man bis 18 m ein. In der Figurenauswahl unter Kontoschutz gibt es einen einmaligen Wiederherstellungscode (EW-…) zum Passwort-Zurücksetzen ohne E-Mail.',
+    keys: ['karma', 'ruf', 'wache', 'haft', 'knast', 'pvp', 'duell', 'tod', 'sterb', 'beutel', 'rast', 'schlaf', 'lagerfeuer', 'auslogg', 'abmeld', 'konto', 'passwort', 'wiederherstell', 'code', 'team', 'gruppe', 'dieb', 'diebeskunst', 'stehl', 'taschenspieler'],
+    text: 'Karma, Diebeskunst, Rast, Tod & Konto: Bei negativem Karma verfolgen Stadtwachen Geächtete (3 Min. Haft oder 60 Gold). PvP und echter Diebstahl gelten nur außerhalb von Städten; Diebeskunst lässt sich aber jederzeit und ohne Karma- oder Kopfgeldverlust mit Taschenspielertricks üben (unter K → Fertigkeiten, im Skills-Menü oder per Sprache). Beim Tod wählt man zwischen Gepäck fallenlassen (von Hand bergen) oder 5 % Verlust auf die drei höchsten Fertigkeiten. Sicher rasten & abmelden geht in Städten oder draußen am Lagerfeuer (2 Holz, bis 3 m) nach 12 s ohne Kampf. Teams (bis 5 Spieler) lädt man bis 18 m ein. In der Figurenauswahl unter Kontoschutz gibt es einen einmaligen Wiederherstellungscode (EW-…) zum Passwort-Zurücksetzen ohne E-Mail.',
   },
   {
     id: 'world',

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.60.0 vom 21. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.61.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -311,6 +311,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.61.0** hat 499 automatisierte Tests bestanden (inkl. neuem **Taschenspielertricks**-Test in `tests/activities.test.js`: Diebeskunst lässt sich jetzt jederzeit außerhalb des Kampfs ohne PvP, Beute, Karma- oder Kopfgeldverlust mit 4 s Abklingzeit üben – über `K → Fertigkeiten`, das `Skills`-Menü, Schnelltasten/Hotbar sowie per Spracheingabe).
 - **0.60.0** hat 498 automatisierte Tests bestanden (inkl. neuem Balance- & Exploit-Test in `tests/social_economy.test.js`: Essen nur außerhalb des Kampfs mit 15 s Pause, 12 s Abklingzeit für Verbände sowie Mond- & Ausdauertränke, kein Händler-Verkauf von Feuerherzen, Trennung von *Laternenlicht* und Fackel-Restdauer `torchLeft`, sanfter `×3`-Deckel bei Handwerks-Boni & 5er-Pfeilbündel).
 - **0.59.0** hat 497 automatisierte Tests bestanden (inkl. neuem Reiserunen- & Pergament-Test in `tests/social_economy.test.js`: Pergament ab Inschriftenkunde 0, Reiserunen ab 25 mit `single: true`, Sperre für unentdeckte Städte, automatische Entdeckung beim Betreten sowie 25-Minuten-Abklingzeit).
 - **0.58.0** hat 496 automatisierte Tests bestanden (inkl. zweier neuer Tests in `tests/social_economy.test.js` für realistische 25–40 % Händler-Margen, angehobene Rohstoffpreise, echte Lagerbestände pro Marktstand/Laden mit zeitlicher Nachlieferung & rotierenden Mangelwaren, Bäcker-Grundvorrat sowie Mehrfach-Kaufen `×1/×5/×10` und Mehrfach-Verkaufen `×1/×5/Alle`).

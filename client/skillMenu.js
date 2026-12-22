@@ -2,7 +2,8 @@ import { dist, safe, town, localObjects, names, markets } from './world.js'
 import { species, sight } from './depths.js'
 import { maxima } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
-import { restProblem, atFire } from './survival.js'
+import { restProblem, atFire, combatTime } from './survival.js'
+import { remaining } from './combat.js'
 import { fishing } from './land.js'
 
 export function opportunities(s) {
@@ -69,6 +70,8 @@ export function opportunities(s) {
   if (!p.room && p.mp < maxima(p).mp) add('Meditieren', 'mana', 'skill', 'meditation')
   if (!p.room && !(p.songUntil > now))
     add('Musizieren', p.bag[p.instrument] ? p.instrument : 'chorus', 'skill', 'music')
+  if (!p.room && !s.duel && !combatTime(p, now) && !remaining(p, 'trick', now))
+    add('Taschenspielertrick', 'gold', 'skill', 'steal')
   if (!s.duel && p.bag.shard && p.bag.herb) add('Rune schreiben', 'rune', 'craft', 'rune')
   if (!p.room && p.hp < maxima(p).hp && p.bag.bandage) add('Verbinden', 'bandage', 'bandage')
   return items

@@ -230,6 +230,7 @@ const skillArt = {
   peace: 'spring',
   discord: 'chain',
   firemaking: 'torch',
+  steal: 'gold',
 }
 for (const [skill, [name, , , action]] of Object.entries(catalog)) {
   if (action)

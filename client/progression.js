@@ -166,7 +166,8 @@ export const groups = {
     steal: [
       'Diebeskunst',
       'dex',
-      'In der Wildnis bei fremden Spielern bis 2,3 m über die Fähigkeiten neben Sprung. 3–8 Gold oder 1–2 Holz bzw. Erz. +10 Kopfgeld.',
+      'Mit Taschenspielertricks überall außerhalb des Kampfs üben (ohne Beute, Karma- oder Kopfgeldverlust). In der Wildnis bei fremden Spielern bis 2,3 m stehlen: 3–8 Gold oder 1–2 Holz bzw. Erz (+10 Kopfgeld).',
+      'Taschenspielertrick',
     ],
     locks: [
       'Schlösser öffnen',

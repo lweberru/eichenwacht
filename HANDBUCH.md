@@ -170,7 +170,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 | Fertigkeit | Training | Grundwert | Übung und Wirkung | Schaltfläche unter K |
 | --- | --- | --- | --- | --- |
-| Diebeskunst | Aktiv | Geschick | In der Wildnis bei fremden Spielern bis 2,3 m über die Fähigkeiten neben Sprung. 3–8 Gold oder 1–2 Holz bzw. Erz. +10 Kopfgeld. | Am Ziel oder im Handwerk |
+| Diebeskunst | Aktiv | Geschick | Mit Taschenspielertricks überall außerhalb des Kampfs üben (ohne Beute, Karma- oder Kopfgeldverlust). In der Wildnis bei fremden Spielern bis 2,3 m stehlen: 3–8 Gold oder 1–2 Holz bzw. Erz (+10 Kopfgeld). | Taschenspielertrick |
 | Schlösser öffnen | Aktiv | Geschick | Truhen mit Dietrich öffnen. Bis zu 60 Gold mehr. Am Markt kostet eine Übung einen Dietrich und bringt keine Beute. | Am Ziel oder im Handwerk |
 | Verbergen | Aktiv | Geschick | In der Wildnis verstecken. Gewöhnliche Monster verlieren deine Spur 10 bis 35 Sekunden. Andere Spieler sehen dich. | Verstecken |
 | Schleichen | Begleitend | Geschick + Tempo | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
