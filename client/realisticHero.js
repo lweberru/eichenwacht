@@ -7,6 +7,7 @@ import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { animal } from './models.js'
+import { attackPhase } from './motion.js'
 
 const STORAGE_KEY = 'eichenwacht.avatars.2'
 const { sin, cos, PI } = Math
@@ -534,6 +535,19 @@ function buildWeaponMesh(weapon, tier, runeId, accentHex) {
     add(new T.BoxGeometry(0.08, 0.07, 0.72), woodMat, 0, 0.08, 0.22)
     add(new T.BoxGeometry(0.68 + wt * 0.05, 0.035, 0.06), metalMat, 0, 0.1, 0.48)
     add(new T.CylinderGeometry(0.012, 0.012, 0.56, 6), trimMat, 0, 0.13, 0.28, PI / 2, 0, 0)
+  } else if (weapon === 'rod') {
+    // Sculpted medieval fishing rod with brass reel & line guides
+    add(new T.CylinderGeometry(0.015, 0.018, 0.42, 8), gripMat, 0, 0.08, 0)
+    add(new T.CylinderGeometry(0.005, 0.013, 1.85, 8), woodMat, 0, 1.2, 0)
+    add(new T.CylinderGeometry(0.042, 0.042, 0.032, 10), trimMat, 0, 0.24, 0.04, 0, 0, PI / 2)
+    for (const y of [0.55, 1.05, 1.55, 2.05]) add(new T.TorusGeometry(0.014, 0.003, 6, 10), trimMat, 0, y, 0.016)
+  } else if (weapon === 'pick') {
+    // Curved iron-headed mining pickaxe
+    add(new T.CylinderGeometry(0.018, 0.016, 1.05, 8), woodMat, 0, 0.34, 0)
+    add(new T.CylinderGeometry(0.024, 0.024, 0.14, 8), trimMat, 0, 0.84, 0)
+    for (const s of [-1, 1]) {
+      add(new T.ConeGeometry(0.036, 0.36, 6), metalMat, 0, 0.82, s * 0.19, s * (PI * 0.56), 0, 0)
+    }
   } else if (weapon === 'fencing') {
     add(new T.CylinderGeometry(0.015, 0.014, 0.22, 8), gripMat, 0, 0, 0)
     add(new T.SphereGeometry(0.085 + wt * 0.012, 10, 8, 0, PI * 2, 0, PI * 0.55), trimMat, 0, 0.12, 0, PI, 0, 0)
@@ -867,33 +881,85 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     return obj
   }
 
-  // Bone-mounted 3D Weapons (real Hunyuan3D Bow + procedural weapons) & Shield!
+  // Bone-mounted 3D Weapons (real Hunyuan3D Bow + procedural weapons/tools), Nocked Arrow & Shield!
   let handWeapon = null
+  let bowAimWrap = null
+  let nockedArrow = null
+  let tipNode = null
+  const hasShield = Boolean(
+    bForeL && kit.shieldTier !== undefined && !['archery', 'crossbow', 'rod', 'pick', 'gather'].includes(weapon),
+  )
+  const isBow = weapon === 'archery'
+  const isCrossbow = weapon === 'crossbow'
+  const isRod = weapon === 'rod'
+  const isPick = weapon === 'pick'
   if (weapon !== 'wrestle' && weapon !== 'gather') {
-    const hostBone = weapon === 'archery' ? bHandL : bHandR
+    const hostBone = isBow ? bHandL : bHandR
     if (hostBone) {
-      const bowTpl = weapon === 'archery' && templates.get('bow-ranger')
+      const bowTpl = isBow && templates.get('bow-ranger')
       if (bowTpl) {
+        // Dedicated aim-compensation group so raising the left arm keeps the 3D bow DEAD VERTICAL and the arrow HORIZONTAL!
+        bowAimWrap = new T.Group()
         handWeapon = bowTpl.clone(true)
-        attachWorld(hostBone, handWeapon, 0.02, -0.02, 0.05, 0.16, PI * 0.42, -0.15)
+        handWeapon.position.set(0.02, -0.02, 0.05)
+        handWeapon.rotation.set(0.08, -PI * 0.5, 0.04)
+        bowAimWrap.add(handWeapon)
+        // Visible nocked arrow that appears & slides cleanly backward along the draw axis during full draw!
+        nockedArrow = new T.Group()
+        const shaft = new T.Mesh(
+          new T.CylinderGeometry(0.0065, 0.0065, 0.82, 6),
+          makeMat(0x8e633b, { roughness: 0.72 }),
+        )
+        shaft.rotation.x = PI / 2
+        const tip = new T.Mesh(new T.ConeGeometry(0.02, 0.07, 6), makeMat(0xdce6f0, { metalness: 0.88, roughness: 0.22 }))
+        tip.rotation.x = PI / 2
+        tip.position.z = 0.43
+        const fletch = new T.Mesh(new T.BoxGeometry(0.04, 0.004, 0.11), makeMat(0xd85a36, { roughness: 0.8 }))
+        fletch.position.z = -0.35
+        const fletch2 = fletch.clone()
+        fletch2.rotation.z = PI / 2
+        nockedArrow.add(shaft, tip, fletch, fletch2)
+        nockedArrow.visible = false
+        bowAimWrap.add(nockedArrow)
+        tipNode = new T.Object3D()
+        tipNode.position.set(0.02, 0.04, 0.46)
+        bowAimWrap.add(tipNode)
+        attachWorld(hostBone, bowAimWrap)
       } else {
         handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
         attachWorld(
           hostBone,
           handWeapon,
           0,
+          -0.02,
+          0.05,
+          weapon === 'magic' ? 0.28 : isCrossbow ? 0 : isRod ? PI * 0.58 : PI * 0.48,
           0,
-          0.06,
-          weapon === 'magic' ? 0.25 : PI * 0.46,
           0,
-          weapon === 'magic' ? -0.12 : -0.08,
         )
+        tipNode = new T.Object3D()
+        tipNode.position.set(
+          0,
+          isRod ? 2.12 : weapon === 'magic' ? 1.32 : isCrossbow ? 0.12 : 0.96,
+          isCrossbow ? 0.56 : 0,
+        )
+        handWeapon.add(tipNode)
       }
     }
   }
-  if (bForeL && kit.shieldTier !== undefined && weapon !== 'archery' && weapon !== 'crossbow') {
+  if (hasShield) {
     const sh = buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
-    attachWorld(bForeL, sh, 0.1, -0.06, 0.05, 0, PI * 0.5, 0)
+    // Mount cleanly OUTSIDE the left forearm/wrist with generous clearance so ZERO arm or fingers ever poke through the shield!
+    attachWorld(bForeL, sh, 0.22, -0.15, 0.14, 0.06, PI * 0.42, -0.08)
+  }
+
+  // Expose exact 3D weapon/bow tip world position so arrows, bolts & spell trails launch directly from the bow/weapon!
+  const tipWorld = new T.Vector3()
+  if (tipNode) {
+    root.weaponTip = () => {
+      root.updateMatrixWorld(true)
+      return tipNode.getWorldPosition(tipWorld).clone()
+    }
   }
 
   // Engraved glowing Rune Script on Armor Chest
@@ -994,30 +1060,134 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       bodyWrap.rotation.set(footRun * 0.2 + (jump > 0 ? 0.14 : 0), 0, 0)
     }
 
-    // Spine & head
-    const breath = sin(t * 2.4) * 0.02
-    poseWorld('pelvis', 0, k * 0.07 * (1 - water), 0)
-    poseWorld('spine_01', breath + footRun * 0.08, -k * (0.07 + 0.08 * footRun), 0)
-    poseWorld('spine_02', breath + footRun * 0.05, -k * 0.05 + hit * 0.26, 0)
-    poseWorld('spine_03', breath, hit * 0.2, 0)
-    poseWorld('head', -footRun * 0.16 - rideRun * 0.14 + 0.025 * sin(t * 1.5), 0.06 * sin(t * 1.2), 0)
+    // Compute exact attack & work/activity phase (bow draw/release, woodcutting, mining, fishing, foraging, crafting, stealth!)
+    const atk = root.motion ? attackPhase(root.motion, t) : null
+    const work = Boolean(root.motion?.work)
+    const bowShot = isBow && atk ? atk : null
+    const bowActive = bowShot ? bowShot.active : isBow && hit > 0.02 ? hit : 0
+    const bowDraw = bowShot ? bowShot.load : isBow && hit > 0.02 ? hit : 0
+    const bowRecoil = bowShot ? bowShot.hit : 0
+    const xbowActive = isCrossbow && atk ? atk.active : isCrossbow && hit > 0.02 ? hit : 0
+    const task = !rider && water < 0.3 && effort < 0.15 ? root.activity : null
+    const taskW = task?.weight || 0
+    const sneak = !rider && water < 0.3 ? root.sneak || 0 : 0
 
-    // Arms (clean world-axis forward/backward swing + relaxed lowered heroic stance)
+    // Apply subtle crouch for stealth & crouching activities (foraging, tracking, firemaking, meditation!)
+    const squat = Math.max(sneak * 0.28, (task?.squat || 0) * taskW, weapon === 'gather' && hit > 0.05 ? hit * 0.36 : 0)
+    if (!rider && water <= 0.25 && squat > 0.01) {
+      bodyWrap.position.y -= squat * 0.48
+      bodyWrap.rotation.x += squat * 0.32
+    }
+
+    // Spine & head (turns side-on for archery, leans into mining/woodcutting/foraging/activities!)
+    const breath = sin(t * 2.4) * 0.02
+    const bowYaw = bowActive * 0.56
+    const workLean = work && atk ? -0.32 * atk.load + 0.52 * atk.hit : weapon === 'gather' ? hit * 0.55 : 0
+    const taskPitch = (task?.pitch || 0) * taskW * 0.55
+    const taskYaw = (task?.yaw || 0) * taskW
+    poseWorld('pelvis', squat * 0.28, k * 0.07 * (1 - water) + bowYaw * 0.32 + taskYaw * 0.25, 0)
+    poseWorld('spine_01', breath + footRun * 0.08 + workLean * 0.4 + taskPitch * 0.45, -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + taskYaw * 0.35, 0)
+    poseWorld('spine_02', breath + footRun * 0.05 + workLean * 0.35 + taskPitch * 0.35, -k * 0.05 + (!isBow ? hit * 0.26 : 0) + bowYaw * 0.34 + taskYaw * 0.25, 0)
+    poseWorld('spine_03', breath + workLean * 0.25 + taskPitch * 0.2, (!isBow ? hit * 0.2 : 0) + bowYaw * 0.34, 0)
+    poseWorld(
+      'head',
+      -footRun * 0.16 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (task?.nod || 0) * taskW * 0.5,
+      0.06 * sin(t * 1.2) - bowYaw * 0.96 + (task?.gaze || 0) * taskW * 0.4,
+      0,
+    )
+
+    // Keep bowAimWrap upright when arm raises to shoot!
+    if (bowAimWrap) {
+      bowAimWrap.rotation.set(1.42 * bowActive, 0.22 * bowActive, 0)
+    }
+
+    // Arms: Bow draw-and-release, Shield guard, Work (mining/woodcutting/fishing/foraging), Activities, Crossbow, Swim, Walk/Run!
     const swing = sin(phase) * effort * (1 - water) * (rider ? 0.12 : 1)
     const armAmp = 0.42 + 0.52 * footRun
-    const slash = hit * 1.35
+    const slash = !isBow && !isCrossbow ? hit * 1.35 : 0
     if (water > 0.3) {
       const pull = sin(stroke)
       poseWorld('upperarm_l', -0.5 + 0.5 * pull, 0, -0.65 + 0.45 * cos(stroke))
       poseWorld('upperarm_r', -0.5 + 0.5 * pull, 0, 0.65 - 0.45 * cos(stroke))
       poseWorld('lowerarm_l', -0.45, 0, 0)
       poseWorld('lowerarm_r', -0.45, 0, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (bowActive > 0.02) {
+      // Authentic medieval archery stance:
+      // Left bow arm extends straight forward toward target; bow stays DEAD VERTICAL; right hand pulls string & arrow back to cheek!
+      poseWorld('upperarm_l', -1.48 * bowActive, -0.44 * bowActive, -0.14)
+      poseWorld('lowerarm_l', -0.06 * bowActive, 0, 0)
+      poseWorld(
+        'upperarm_r',
+        -1.22 * bowActive + 0.38 * bowDraw,
+        -0.55 * bowDraw - 0.28 * bowRecoil,
+        0.92 * bowActive + 0.32 * bowDraw,
+      )
+      poseWorld('lowerarm_r', -0.35 * bowActive - 0.42 * bowDraw, 1.35 * bowDraw + 0.18 * bowRecoil, 0)
+      if (nockedArrow) {
+        nockedArrow.visible = bowDraw > 0.08 && bowRecoil < 0.22
+        nockedArrow.position.set(0.02, 0.03, 0.28 - 0.24 * bowDraw)
+      }
+    } else if (xbowActive > 0.02) {
+      poseWorld('upperarm_l', -1.15 * xbowActive, 0.35 * xbowActive, -0.25)
+      poseWorld('lowerarm_l', -0.55 * xbowActive, 0.4 * xbowActive, 0)
+      poseWorld('upperarm_r', -1.25 * xbowActive, -0.12 * xbowActive, 0.2)
+      poseWorld('lowerarm_r', -0.45 * xbowActive, -0.25 * xbowActive, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (work && atk) {
+      // Overhead / two-handed mining pickaxe & woodcutting axe swing!
+      const raise = -2.25 * atk.load + 0.65 * atk.hit
+      poseWorld('upperarm_r', raise, -0.25 * atk.load, 0.22 * atk.load)
+      poseWorld('lowerarm_r', -0.95 * atk.load - 0.25 * atk.hit, 0, 0)
+      poseWorld('upperarm_l', raise * 0.78, 0.42 * atk.active, -0.22 * atk.load)
+      poseWorld('lowerarm_l', -0.85 * atk.load - 0.25 * atk.hit, -0.4 * atk.active, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (isRod && effort < 0.25) {
+      // Fishing rod: held steadily ~45 deg forward over the water, gently bobbing + crisp cast/tug on swing!
+      const cast = hit > 0.02 ? -0.95 * hit : 0.05 * sin(t * 1.8)
+      poseWorld('upperarm_r', -0.45 + cast, -0.12, 0.12)
+      poseWorld('lowerarm_r', -0.35 + cast * 0.3, 0, 0)
+      poseWorld('upperarm_l', -0.42 + cast * 0.4, 0.34, -0.14)
+      poseWorld('lowerarm_l', -0.48, -0.35, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (weapon === 'gather' && hit > 0.05) {
+      // Herb foraging / gathering crouch & pluck motion
+      poseWorld('upperarm_r', -0.85 * hit, -0.18 * hit, 0.14)
+      poseWorld('lowerarm_r', -0.55 * hit, 0, 0)
+      poseWorld('upperarm_l', -0.75 * hit, 0.18 * hit, -0.14)
+      poseWorld('lowerarm_l', -0.5 * hit, 0, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (taskW > 0.05) {
+      // All 39 crafting / meditation / eating / drinking / flute / lute / smithing / tracking poses from activityPose.js!
+      const rT = task.r || [-0.29, 0.26, 0.41]
+      const lT = task.l || [0.29, 0.26, 0.41]
+      poseWorld('upperarm_r', (-0.45 - rT[2] * 1.15 - rT[1] * 0.55) * taskW, rT[0] * 0.7 * taskW, 0.18 * taskW)
+      poseWorld('lowerarm_r', (-0.55 - rT[1] * 0.95) * taskW, 0.35 * taskW, 0)
+      poseWorld('upperarm_l', (-0.45 - lT[2] * 1.15 - lT[1] * 0.55) * taskW, lT[0] * 0.7 * taskW, -0.18 * taskW)
+      poseWorld('lowerarm_l', (-0.55 - lT[1] * 0.95) * taskW, -0.35 * taskW, 0)
+      if (nockedArrow) nockedArrow.visible = false
     } else {
+      if (nockedArrow) nockedArrow.visible = false
       const jumpLift = !rider && jump > 0 ? Math.min(1, jump / 1.2) : 0
-      poseWorld('upperarm_l', -swing * armAmp - jumpLift * 0.6, 0, -0.14 - jumpLift * 0.3)
+      if (hasShield) {
+        // Dedicated shield-guard left arm: angled cleanly outside & forward so ZERO arm or hand ever clips the shield!
+        const shieldBob = -swing * armAmp * 0.22
+        poseWorld('upperarm_l', -0.36 + shieldBob - jumpLift * 0.35, 0.12, -0.3 - jumpLift * 0.2)
+        poseWorld('lowerarm_l', -1.02 - footRun * 0.18, 0.42, 0)
+      } else {
+        poseWorld('upperarm_l', -swing * armAmp - jumpLift * 0.6, 0, -0.14 - jumpLift * 0.3)
+        poseWorld('lowerarm_l', -0.16 - footRun * 0.95, 0, 0)
+      }
       poseWorld('upperarm_r', swing * armAmp - slash - jumpLift * 0.5, 0, 0.14 + jumpLift * 0.3)
-      poseWorld('lowerarm_l', -0.16 - footRun * 0.95 - (kit.shieldTier !== undefined ? 0.38 : 0), 0, 0)
       poseWorld('lowerarm_r', -0.18 - footRun * 0.95 - hit * 0.42, 0, 0)
+    }
+
+    // Add knee bend during crouch/stealth/foraging/meditation when standing!
+    if (!rider && water <= 0.3 && jump <= 0 && squat > 0.05 && effort < 0.2) {
+      poseWorld('thigh_l', -squat * 1.15, 0, -0.08)
+      poseWorld('thigh_r', -squat * 1.15, 0, 0.08)
+      poseWorld('calf_l', squat * 1.55, 0, 0)
+      poseWorld('calf_r', squat * 1.55, 0, 0)
     }
 
     // Legs (100% pure world-X forward/backward pitch — ZERO sideways wobble!)

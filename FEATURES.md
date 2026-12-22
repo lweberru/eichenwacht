@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.72.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.72.1 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -317,8 +317,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.72.1** hat 530 automatisierte Tests bestanden: **Schildarm-Haltung, echte Bogen-Schieß-Animation & Tätigkeits-Animationen** für die neuen 3D-Avatare (`client/realisticHero.js`, `docs/3D-AUSBAU.md`): dedizierte Schild-Deckungshaltung am linken Arm ohne Arm-/Finger-Durchdringung; vollständige Bogen-Schieß-Animation (Seitwärtsdrehung, senkrecht erhobener 3D-Recurve-Bogen, sichtbarer eingelegter Pfeil, Zug zur Wange & Pfeilabschuss direkt von der Bogenspitze via `weaponTip()`); Tätigkeits-Animationen & Werkzeuge für Holzfällen, Erzschürfen (`pick`), Angeln (`rod`), Kräutersammeln (`gather`), Schleichen & alle 39 Handwerks-/Meditations-/Ess-/Trink-Posen (`activityPose`).
 - **0.72.0** vom 22. Dezember 2026 hat 530 automatisierte Tests bestanden. Dazu zählen die Zielbindung bei Angriffen und Heilung, Reichweite, Champions und Bosse, Abklingzeiten, Missklang beim letzten Treffer, getrennte Dungeoninstanzen sowie die Waffenplätze im Kampf und danach. Ein isolierter Chromium-Test mit Touchsimulation prüfte das Aktivieren über das Fähigkeitenmenü, die kreisförmige Abklinganzeige und die Sperre und Freigabe der Stabtaste. Der Test auf einem echten iPad steht aus.
-
 - **0.71.0** hat 524 automatisierte Tests bestanden: **Erster fertiger 3D-Charakter-Prototyp aus der neuen Nano-Banana-3 + GPU-Hunyuan3D-2mv (`lukas-work-gpu`, L40S 48 GB) + Blender-53-Knochen-Auto-Rig-Pipeline** (`client/art/avatars/hero-ranger.glb` 931 KB, `client/art/weapons/bow-ranger.glb` 158 KB): Männlicher **Waldläufer** (olivgrüne Kapuze, genähtes Lederwams mit Schnallen/Riemen/Gürteltaschen, geschlitzter Unterrock, Stulpenstiefel) + echter 3D-Recurve-Reisebogen mit sauberem Vor-/Rückwärts-Laufzyklus ohne Arm-/Taschen-Verzerrung; Standard bleibt sicher auf **Klassisch**, live umschaltbar zum Testen unter **Einstellungen (`O`) → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`** (Fortschrittsliste: `docs/3D-AUSBAU.md`).
 - **0.70.0** vom 22. Dezember 2026 hat 524 automatisierte Tests bestanden. Geprüft wurden persönliche Ausrüstungswürfe über Teamgrenzen hinweg, halbe und volle Beutechancen aller Güten, einmalige Verteilung von Gold und Materialien, wirksame Einzel- und Gruppenheilung, Lebensstrom, Zielwechsel bei Heilung und Treffern sowie der getrennte Abschlussbonus bei Weltereignissen. Die Langzeitbalance mit menschlichen Spielern ist offen.
 - **0.69.1** hat 514 automatisierte Tests bestanden: Standard-Avatar im Live-Betrieb bis zur Fertigstellung der neuen Multi-View-3D-Charaktere (`docs/3D-AUSBAU.md`) sauber zurück auf das bewährte klassische Modell (`0.68.0`) gestellt (weiterhin umschaltbar unter **Einstellungen → Grafik & Kamera**) sowie Garderobe-Vorschau auf `change`-Events ergänzt.

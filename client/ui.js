@@ -2124,7 +2124,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
           button(
-            'Avatare · ' + (getAvatarMode() === 'realistic' ? '3D-Test (Waldläufer)' : 'Klassisch'),
+            '3D-Modelle · ' + (getAvatarMode() === 'realistic' ? 'Neu (3D-Ausbau)' : 'Klassisch'),
             'avatarStyle',
           ) +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +

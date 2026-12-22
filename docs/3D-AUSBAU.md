@@ -2,11 +2,15 @@
 
 Stückweiser Ausbau von **Eichenwacht** zu einer stimmigen, realistischen Mittelalter-Fantasy-3D-Welt über die automatisierte **Nano Banana 3 → GPU Multi-View-3D (`Hunyuan3D-2mv`) → Blender Auto-Rig → Web/iPad-`.glb`**-Pipeline.
 
-Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt** – der klassische Avatar bleibt dabei jederzeit als sicherer Rückfall erhalten.
+Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt** – über ein **einziges generisches Feature-Toggle** unter **Einstellungen (`O`) → Grafik & Kamera (`3D-Modelle · Neu (3D-Ausbau)` / `3D-Modelle · Klassisch`)**:
+- **`Klassisch`** nutzt konsequent alle bewährten klassischen Modelle als sicheren Rückfall (aktueller Standard während des laufenden Ausbaus).
+- **`Neu (3D-Ausbau)`** schaltet zentral und konsistent auf **alle jeweils fertigen neuen 3D-Modelle** um (Charaktere, Waffen, Werkzeuge, Gebäude, Laternen, Spielerhäuser, Schiffe, Postkutsche, Reittiere, Kreaturen & Weltbosse).
 
 ---
 
 ## Phase 0 · 3D-Produktionspipeline
+
+- [x] **Generisches 3D-Feature-Toggle** (`3D-Modelle · Neu (3D-Ausbau)` / `Klassisch`) unter **Einstellungen → Grafik & Kamera** angelegt (steuert künftig zentral alle Phasen 1–5)
 
 - [x] **Nano Banana 3** (`gemini-nano-banana-3`) per lokalem Key (`~/.eichenwacht/gemini.key`) angebunden & getestet
 - [x] **GPU-Server (`lukas-work-gpu`, NVIDIA L40S 48 GB VRAM)** per `ssh gpu` angebunden
@@ -18,13 +22,18 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 ## Phase 1 · Charaktere & modulare Ausrüstung (Stück für Stück)
 
-- [x] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel) + **Reisebogen** (`client/art/avatars/hero-ranger.glb`, `client/art/weapons/bow-ranger.glb`) – live testbar unter **Einstellungen → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`**
+- [x] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel) + **Reisebogen** (`client/art/avatars/hero-ranger.glb`, `client/art/weapons/bow-ranger.glb`) – live testbar über das generische Toggle **Einstellungen → Grafik & Kamera → `3D-Modelle · Neu (3D-Ausbau)`**
 - [ ] **2. Charakter: Weibliche Waldläuferin** (geschichtetes Leder-/Leinen-Gewand, offene Haare, Gürtel/Taschen, Stiefel)
 - [ ] **3. Charakter: Männlicher Nahkämpfer / Ritter** (verzierte Plattenrüstung, Kettenhemd, Schulterplatten, Schwert & Schild)
 - [ ] **4. Charakter: Weibliche Kriegerin / Ritterin** (konturierte Platten-/Kettenrüstung, Schulterplatten, Schwert & Schild)
 - [ ] **5. Charakter: Magier (männlich & weiblich)** (gestickte Roben, Gürtel, Zauberstab)
 - [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (Hauttöne, Haarfarben, Kleidungsfarben, an-/ablegbare Umhänge mit echten Falten, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
 - [ ] **Waffen-Set** (Schwerter, Äxte, Streitkolben, Rapiere, Bögen, Armbrüste, Zauberstäbe, Schilde) als modulare 3D-`.glb`-Anbauteile
+- [ ] **Kampf-, Schild- & Tätigkeits-Animationen (53-Knochen-Skelett)**
+  - [x] **Schildarm-Haltung** ohne Arm-/Hand-Durchdringung + sauberer Schwert-/Waffenwinkel
+  - [x] **Bogen-Schieß-Animation** (Seitwärtsdrehung, senkrecht gehobener Bogen, sichtbarer eingelegter Pfeil, Zug zur Wange & Pfeilstart direkt ab Bogenspitze via `weaponTip()`)
+  - [x] **Grund-Tätigkeits-Animationen** integriert: Holzfällen (Axt-Schwung), Erz schürfen (Spitzhacke `pick`), Angeln (Angelrute `rod` + Schnurspitze), Kräutersammeln (`gather`), Schleichen & alle Handwerks-/Meditations-/Ess-/Trink-Posen (`activityPose`)
+  - [ ] Feinschliff & eigene 3D-Werkzeuge (Spitzhacke, Holzfälleraxt, Angelrute als eigene Hunyuan3D-`.glb`) passend zum neuen Stil
 
 ---
 
