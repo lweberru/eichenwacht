@@ -8,11 +8,13 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.79.0** aus [b07a856](https://github.com/lweberru/eichenwacht/commit/b07a856e5a8b5dc8d1f102052ade3acf532e4966) per OpenTofu eingespielt. Alle 549 Tests bestanden. Vor jedem Neustart wurde der Spielstand gesichert und im Speicher mit der jeweiligen Version geprüft.
+Am **22. Dezember 2026** wurde **0.80.0** aus [838be3a](https://github.com/lweberru/eichenwacht/commit/838be3a75e475159bf8fbd61dbbaadfca77553fe) per OpenTofu eingespielt. Alle 549 Tests bestanden. Vor jedem Neustart wurde der Spielstand gesichert und im Speicher mit der jeweiligen Version geprüft.
 
-Bestätigt wurden Build `f0107e7e62b5…`, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle 24 Körpermodelle, die elf neuen Modelle und die geprüften Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan war leer.
+Bestätigt wurden Build `b0bc6ac907a1…`, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle 62 geprüften Dateien, darunter 24 Körpermodelle, elf weitere 3D-Modelle und neun Aufnahmen, entsprachen dem lokalen Stand. Beide Galerien und die Teilabrufe der beiden Videoformate funktionierten. Konten, Figuren, Rollen, Gilden und Erkundungskarten blieben erhalten. Der abschließende OpenTofu-Plan war leer.
 
 **Nächste Schritte** im [3D-Plan](3D-AUSBAU.md) sind die ersten Kreaturen in Phase 4 und die Spielerhäuser, Schiffe und Kutsche in Phase 5. Für Phase 4 gibt `node tools/studio/phase4.mjs` den Stand aus. Für Phase 5 entsprechend `node tools/studio/phase5.mjs`. Erst nach vollständigem Ausbau die neuen Modelle als Standard setzen und den Umschalter entfernen. Der Betreiber möchte weiterhin paralleles Arbeiten und ein Live-Update je großem Meilenstein.
+
+**Prüfhinweise.** Die Homepage wurde in Chromium und WebKit mit 320 bis 1440 Pixeln Breite geprüft. Die 3D-Ansichten liefen in Chromium. Ein echtes iPad steht noch aus. Am Übergang von Hals, Haaren und Gesicht können bei sehr kontrastreichen Farben schmale Kanten sichtbar bleiben. Eigene Frisuren und ein eigenständiges Körpermodell für „Divers“ sind weiterhin offen. Während `npm test` keine aufwendigen Bildserien auf demselben Rechner aufnehmen, weil der Test in `tests/network.test.js` sonst sein Zeitlimit erreichen kann.
 
 ## Was zuletzt geändert wurde
 
