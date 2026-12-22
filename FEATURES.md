@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.76.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.77.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -138,7 +138,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
-| Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
+| Erscheinungsbild | Vier Völker mit je sechs 3D-Körpermodellen, klassische Figuren mit wählbaren Haut- und Haarfarben, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
 | Verspotten | Im Nahkampf bis zu sechs sichtbare Gegner in 8 m trotz weiterer Angriffe und Heilung für 6 s binden, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit, 12 s Schutz pro Ziel. Geste, Horn, Leuchtringe und Zielanzeige | Fähigkeiten neben Sprung, K → Taktik, Schnellleiste, Sprache |
 | Kampflieder | Besänftigen schützt die Zielbindung des Kriegers. Missklang rechnet dem Musiker den wirksamen Zusatzschaden einmalig für die Beute an. Beide wirken nur auf gewöhnliche Gegner. Alle Lieder bleiben in der eigenen Instanz. | K, Fähigkeiten, Schnellleiste |
 | Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff, Sprung und drei Spezialangriffe bilden einen lückenlosen Viertelkreis mit fünf einzeln antippbaren Feldern. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
@@ -219,6 +219,9 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
+
+- [ ] In der neuen 3D-Ansicht Haut, Haare und Kleidung über getrennte Farbmasken anpassen. Eigene Frisuren und ein eigenständiges Modell für „Divers“ fehlen noch. Der klassische Modus behält die bisherigen Farboptionen.
+- [ ] Alle Körpergrößen mit Umhang, Schild und Reittier auf einem echten iPad prüfen. Die Browseransicht ersetzt keine Bildratenmessung am Gerät.
 
 - [ ] Verspotten mit zwei Kriegern und Heilern am Weltboss erproben. Bei gewöhnlichen Gegnern auch die Beuteanteile von Musikern mit Missklang beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
 
@@ -317,6 +320,12 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.77.0** hat 535 automatisierte Tests bestanden.
+  - Der Vergleich bietet einen Dreieckszähler pro Figur. Der [optionale Leistungsmodus](https://eichenwacht.klue.de/spielen?leistung=1) misst Bildrate, Dreiecke und Zeichenaufrufe für die Spielwelt auf dem eigenen Gerät.
+  - 18 neue Körpermodelle für Waldelfen, Bergzwerge und Flussorke. Mit den sechs Menschen sind es 24. [Die Völkeransicht](https://eichenwacht.klue.de/voelker.html) zeigt die echten Spielmodelle in Bewegung und im Porträt. Die Auswahl folgt Volk, Geschlecht und Ausrüstung, auch in der Figurenliste.
+  - Gehen und Sprinten nutzen die tatsächlichen Beinlängen und eine ruhigere Hüftbewegung. Der Umhang folgt den Schultern. Beim Sprung holen beide Hände aus und bewegen sich nach oben, auch in der klassischen und der Ich-Ansicht.
+  - Acht zusätzliche Gebäudemodelle für Schloss, Marktstand, Brunnen, Scheune, Post, Schreinerei, Wachturm und Orklager. Bereits vorhandene Gebäude und Umhang haben weniger Dreiecke. Gebäude desselben Typs teilen sich Materialien.
+  - Die optionale Geräteanmeldung bleibt bis zu 30 Tage nach der letzten Nutzung gültig. Abmelden widerruft das Gerät, eine Sperre oder ein zurückgesetztes Passwort widerruft alle Geräte des Kontos.
 - **0.76.0** hat 530 automatisierte Tests bestanden: **An-/ablegbarer 3D-Umhang mit tiefen echten Falten für alle 6 Charakterklassen** (`client/art/weapons/cloak.glb`, 202 KB, `client/realisticHero.js`: nur sichtbar bei angelegtem Umhang, nach Umhang-Stufe eingefärbt & weht beim Laufen/Rennen/Reiten dynamisch mit) sowie **4 weitere mittelalterliche 3D-Ortsgebäude** (`client/art/buildings/{tailor,herbalist,house-small,house-tall}.glb`, `client/realisticWorld.js`): **Schneiderei**, **Kräuterladen** sowie alle **172 ein- & zweistöckigen Fachwerk-Wohnhäuser** in allen Ortschaften (samt archivierten Nano-Banana-3-Quellbildern unter `tools/studio/sources/`).
 - **0.75.0** hat 530 automatisierte Tests bestanden: **Erste mittelalterliche 3D-Ortschaftsgebäude (Phase 2) & automatische Tag-/Nacht-Straßenlaternen (Phase 3)** über das generische Toggle **`3D-Modelle · Neu (3D-Ausbau)`** (`client/realisticWorld.js`, `client/view.js`, `client/art/buildings/{bakery,tavern,smithy,streetlamp}.glb`, `docs/3D-AUSBAU.md`, `tests/graphics.test.js`):
   - **Fachwerk-Bäckerei** (`bakery.glb`, 512 KB, mit Steinbackofen, rotem Biberschwanzdach & offenem Brotladen), **zweistöckige Wirtschaft/Taverne** (`tavern.glb`, 538 KB, Naturstein-Erdgeschoss, vorkragendes Fachwerk, Fässer & Bank) und **Dorfschmiede** (`smithy.glb`, 434 KB, offene Esse, Amboss, Schornstein & Hufeisenschild) ersetzen bei aktiviertem 3D-Ausbau automatisch alle Bäckereien, Wirtshäuser & Schmieden in allen Ortschaften.

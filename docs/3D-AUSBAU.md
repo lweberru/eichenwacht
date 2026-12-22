@@ -33,13 +33,37 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 ## Phase 1 · Charaktere & modulare Ausrüstung (Stück für Stück)
 
+### Dreiecke im Client ab 0.77.0
+
+Die Werte stammen aus den fertig exportierten GLB-Dateien. Die Spanne umfasst die sechs Varianten pro Volk. In der [Völkeransicht](https://eichenwacht.klue.de/voelker.html) zeigt die Option **Dreiecke** den tatsächlichen Wert pro Ansicht einschließlich sichtbarer Ausrüstung.
+
+| Volk | Körper mit Kleidung bzw. Rüstung | Ritter mit Schwert, Schild und Umhang (männlich) |
+|---|---:|---:|
+| Mensch | 27.992–27.998 | 40.696 |
+| Waldelf | 29.962–29.982 | 42.662 |
+| Bergzwerg | 29.986–30.000 | 42.698 |
+| Flussork mit Hauern | 30.434–30.440 | 43.136 |
+
+Der Umhang hat 3.200 Dreiecke, das Schwert 4.499, der Schild 4.999 und Bogen und Stab je 4.500. Die Ortsgebäude reichen von 3.200 am Brunnen bis zu 11.000 am Wirtshaus. Eine Straßenlaterne hat 2.400.
+
+Bei zehn sichtbaren, animierten Orkrittern mit voller Ausrüstung meldete Three.js im isolierten Chromium-Test 431.360 Dreiecke in 60 Zeichenaufrufen. In einem Bild mit zusätzlichem Schattendurchlauf waren es 735.740 in 90 Aufrufen. Die Zählung erfolgte mit SwiftShader ohne Landschaft. Sie erlaubt keine Prognose zur Bildrate eines iPads. Das Spiel aktualisiert die Schatten bei hoher Qualität in Abständen von mindestens 75 ms. Mit [Leistungsanzeige](https://eichenwacht.klue.de/spielen?leistung=1) lassen sich die Bildrate und die Mittelwerte pro Bild direkt auf dem Zielgerät prüfen.
+
+### Modelle und Bewegung
+
 - [x] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel, AAA-`Mat_Face`-Gesicht) + **Reisebogen** (`client/art/avatars/hero-ranger.glb`, `client/art/weapons/bow-ranger.glb`) – live testbar über das generische Toggle **Einstellungen → Grafik & Kamera → `3D-Modelle · Neu (3D-Ausbau)`**
 - [x] **2. Charakter: Weibliche Waldläuferin** (geschichtetes dunkelgrün-braunes Lederwams über heller Leinenbluse, lange offene Haare, abgesteppte Lederschultern, Gürtel/Taschen, geschlitzter Reitrock, Stulpenstiefel & AAA-`Mat_Face`-Gesicht – `client/art/avatars/hero-ranger-f.glb`, `0.73.0` / `0.74.0`)
 - [x] **3. Charakter: Männlicher Nahkämpfer / Ritter** (geschmiedete Stahl-Plattenrüstung mit Bronze-Kanten, Kettenhemd, Schulterplatten, Hüft-Tassetten, Beinschienen & AAA-`Mat_Face`-Gesicht – `client/art/avatars/hero-knight.glb`, 930 KB, automatisch aktiv bei angelegter Rüstung, `0.74.0`)
 - [x] **4. Charakter: Weibliche Kriegerin / Ritterin** (konturierte Stahl-Plattenrüstung mit Gold-Zierlinien, Kettenhemd, lange Haare, Schulterplatten, Beinschienen & AAA-`Mat_Face`-Gesicht – `client/art/avatars/hero-knight-f.glb`, 931 KB, automatisch aktiv für weibliche Figuren mit Rüstung, `0.74.0`)
 - [x] **5. Charakter: Magier (männlich & weiblich)** (gestickte dunkelblaue/bordeauxfarbene Magiergewänder mit Gürtel, Zauberbuch-/Tranktaschen, Stiefeln & AAA-`Mat_Face`-Gesichtern – `client/art/avatars/hero-mage.glb` 904 KB, `hero-mage-f.glb` 881 KB, automatisch aktiv bei Zauberstab/Robe, `0.74.0`)
 - [x] **An-/ablegbarer 3D-Umhang mit tiefen echten Falten** (`client/art/weapons/cloak.glb`, 202 KB, für alle 6 3D-Charakterklassen, farblich nach Umhang-Qualitätsstufe getönt, schwingt beim Laufen/Rennen/Reiten dynamisch mit & verschwindet sauber beim Ablegen, `0.76.0`)
-- [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (Hauttöne, Haarfarben, Kleidungsfarben, Proportions-Feinschliff noch weiblicher/muskulöser, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
+- [x] **Vier spielbare Völker mit jeweils sechs Körpermodellen** (`0.77.0`). [Alle Völker nebeneinander ansehen](https://eichenwacht.klue.de/voelker.html). Jede Zeile umfasst Waldläufer, Ritter und Magier, jeweils männlich und weiblich.
+  - [x] **Mensch** mit den sechs bisherigen Modellen (`hero-{ranger,knight,mage}[-f].glb`).
+  - [x] **Waldelf** mit schmalem Körper, feinen Zügen und verlängerten, nach hinten zulaufenden Ohrspitzen (`hero-elf-…`).
+  - [x] **Bergzwerg** mit niedrigem Schwerpunkt, kurzen Beinen, breiten Schultern, ausgeprägten Brauen und Flechtwerk (`hero-dwarf-…`).
+  - [x] **Flussork** mit breitem Kiefer, olivgrüner Haut und zwei am Kopf befestigten, gebogenen Hauern (`hero-orc-…`).
+  - [x] **Bewegung** mit Gelenkwinkeln aus den tatsächlichen Beinlängen, ruhigerem Oberkörper und nachschwingendem Umhang. Die Arme schwingen beim Absprung nach hinten, steigen gemeinsam auf und kehren beim Landen in den Schritt zurück. Geladene Fremdmodelle starten die eigene Figur nicht neu.
+  - [x] **Wiederholbarer Export** über die archivierten Vorlagen in `tools/studio/sources/characters/` und `prompts.json`. Bei `batch_gpu.py` sichert `resume: true` die Zwischenstände im Auftragsordner. Für eine geänderte Vorlage einen neuen Ordner verwenden. `rig_character.py` erwartet nach dem Frontbild `elf`, `dwarf` oder `orc`. Die zweite UV-Ebene der neuen Gesichter enthält die Körpertexturkoordinaten, die dritte steuert den Übergang an Hals und Schläfen.
+- [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (getrennte Material-Slots `Mat_Hair` & `Mat_Face` für dynamische Laufzeit-Tönung von Haarfarbe & Hautton ohne separate GLBs pro Farbe, Kleidungsfarben, Proportions-Feinschliff noch weiblicher/muskulöser, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
 - [ ] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
   - [ ] Weitere Waffen & Werkzeuge (Streitaxt, Streitkolben, Rapier, Armbrust, Holzfälleraxt, Spitzhacke, Angelrute)
@@ -62,16 +86,17 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 - [x] **Schneiderei / Gewandhaus** (`client/art/buildings/tailor.glb`, 490 KB, alle 3 Schneidereien, `0.76.0`)
 - [x] **Kräuterladen / Alchemist** (`client/art/buildings/herbalist.glb`, 455 KB, alle 7 Kräuterläden, `0.76.0`)
 - [x] **Wohnhäuser (einstöckig & mehrstöckig)** (`client/art/buildings/house-small.glb` 461 KB & `house-tall.glb` 525 KB, alle 172 Orts-Wohnhäuser natürlich gemischt, `0.76.0`)
-- [ ] **Poststation & Juwelier/Handelshaus** (`venue.post` 7×, `venue.jewels` 6×)
-- [ ] **Schreinerei, Fischhaus & Hafenmeisterei** (`venue.wood` 7×, `venue.fish` 10×, `venue.port` 4×)
-- [ ] **Schloss Abendrot** (`palace`, 1×)
-- [ ] **Marktstände** (`stall`, 5×) & **Dorfbrunnen** (`well`, 5×)
+- [x] **Poststation und Juwelier** teilen sich `post.glb` (7 Poststationen und 6 Handelshäuser).
+- [x] **Schreinerei, Fischhaus und Hafenmeisterei** teilen sich `woodshop.glb` (7 Schreinereien, 10 Fischhäuser und 4 Hafenmeistereien).
+- [x] **Schloss Abendrot** (`client/art/buildings/palace.glb`, 374 KB, `0.77.0`)
+- [x] **Marktstände** (`client/art/buildings/stall.glb`, 167 KB, 5×) & **Dorfbrunnen** (`client/art/buildings/well.glb`, 149 KB, 5×, `0.77.0`)
 - [ ] **Externe Weltgebäude im selben 3D-Stil:**
-  - [ ] **Scheunen & Bauernhöfe** (`barn` 6×, `farm` 1×)
-  - [ ] **Wachtürme & Burgfried** (`watch` 3×, `tower` 1×, `keep` 1×)
-  - [ ] **Orklager / Langhäuser** (`lodge`, 8×)
+  - [x] **Scheunen & Bauernhöfe** (`client/art/buildings/barn.glb`, 240 KB, `barn` 6× + `farm` 1×, `0.77.0`)
+  - [x] **Wachtürme und Burgfried** mit `watchtower.glb` für `watch`, `tower` und `keep`.
+  - [x] **Orklager** mit `orc-lodge.glb` für die acht Langhäuser.
   - [ ] **Windmühlen (`mill` 2×), Dunkelelfen-Häuser (`drowHouse` 4×), Ruinen (`ruin` 5×) & Brücken**
   *(Innenausbau aller Gebäude folgt planmäßig erst in Phase 5.)*
+- [x] **Kleinere Modelle für die Ortschaften** (`0.77.0`). Gebäude desselben Typs teilen sich Materialien. Die Wohnhäuser verwenden Kontaktschatten. Die Bildrate hängt vom Gerät und der Szene ab.
 
 ---
 

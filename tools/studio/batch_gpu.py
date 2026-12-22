@@ -46,7 +46,7 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit('Usage: batch_gpu.py <manifest.json>')
     jobs = json.load(open(sys.argv[1], 'r', encoding='utf-8'))
-    rembg = BackgroundRemover()
+    rembg = None
     floater = FloaterRemover()
     degen = DegenerateFaceRemover()
     reducer = FaceReducer()
@@ -61,25 +61,39 @@ def main():
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         stem = os.path.splitext(os.path.basename(out_path))[0]
         t0 = time.time()
-        views = split_three_views(rembg, os.path.expanduser(job['sheet']), side_key=job.get('side', 'left'))
-        for k, im in views.items():
-            im.save(os.path.join(os.path.dirname(out_path), f'{stem}_{k}.png'))
+        side = job.get('side', 'left')
+        cached = {k: os.path.join(os.path.dirname(out_path), f'{stem}_{k}.png') for k in ('front', side, 'back')}
+        if job.get('resume') and all(os.path.isfile(path) for path in cached.values()):
+            views = {k: Image.open(path).convert('RGBA') for k, path in cached.items()}
+        else:
+            if rembg is None:
+                rembg = BackgroundRemover()
+            views = split_three_views(rembg, os.path.expanduser(job['sheet']), side_key=side)
+            for k, im in views.items():
+                im.save(cached[k])
         print(f'[REMBG] {stem} done in {time.time() - t0:.1f}s', flush=True)
         prepared.append((job, out_path, stem, views))
 
     if not prepared:
         return
+    del rembg
 
     # Step 2: Run all multiview shapes with Hunyuan3D-2mv resident in VRAM
     mv_jobs = [p for p in prepared if p[0].get('mode', 'multiview') == 'multiview']
     meshes = {}
-    if mv_jobs:
+    for job, out_path, stem, views in mv_jobs:
+        if job.get('resume') and os.path.isfile(out_path + '.ply'):
+            import trimesh
+            meshes[out_path] = trimesh.load(out_path + '.ply', process=False)
+    if any(p[1] not in meshes for p in mv_jobs):
         pipe_mv = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
             'tencent/Hunyuan3D-2mv',
             subfolder='hunyuan3d-dit-v2-mv',
             variant='fp16',
         )
         for job, out_path, stem, views in mv_jobs:
+            if out_path in meshes:
+                continue
             t1 = time.time()
             m = pipe_mv(
                 image=views,
@@ -93,6 +107,9 @@ def main():
             m = degen(m)
             m = reducer(m, max_facenum=job.get('faces', 28000))
             meshes[out_path] = m
+            if job.get('resume'):
+                m.export(out_path + '.partial.ply')
+                os.replace(out_path + '.partial.ply', out_path + '.ply')
             print(f'[SHAPE-MV] {stem} ({len(m.faces)} faces) in {time.time() - t1:.1f}s', flush=True)
         del pipe_mv
         torch.cuda.empty_cache()
@@ -128,7 +145,8 @@ def main():
     for job, out_path, stem, views in prepared:
         t2 = time.time()
         m_tex = pipe_tex(meshes[out_path], image=views['front'])
-        m_tex.export(out_path)
+        m_tex.export(out_path + '.partial.glb')
+        os.replace(out_path + '.partial.glb', out_path)
         print(f'[PAINT] {stem} -> {out_path} ({os.path.getsize(out_path) // 1024} KB) in {time.time() - t2:.1f}s', flush=True)
 
 

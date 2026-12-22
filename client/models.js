@@ -1,5 +1,5 @@
 import { crestParts, shield as shieldOutline } from './heraldry.js'
-import { plantFoot, hipDrop } from './locomotion.js'
+import { plantFoot, hipDrop, jumpGesture } from './locomotion.js'
 import { activityRig } from './activityRig.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
@@ -3404,6 +3404,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     if (!rider && (jump > 0 || climb)) {
       const amount = jump ? jump / 1.2 : effort
+      const arc = jump && jumpPhase ? jumpGesture(jumpPhase) : null
       body.rotation.x += amount * (jump ? 0.19 : 0.37)
       head.rotation.x -= amount * 0.28
       for (const side of [0, 1]) {
@@ -3414,9 +3415,15 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         leg.rotation.x -= lift * amount
         knees[side].rotation.x += amount * (lift + 0.24)
         if (!root.motion || t - root.motion.began > root.motion.ms / 1000) {
-          arm.rotation.x -= amount * (jump ? 0.7 + pull * 0.59 : 2.1 - 0.57 * pull * sin(phase))
-          arm.rotation.z += pull * amount * (jump ? 0.67 : 0.23)
-          arm.children[0].rotation.x -= amount * 0.35
+          if (arc) {
+            arm.rotation.x = arm.rotation.x * (1 - arc.blend) + arc.pitch
+            arm.rotation.z += pull * (0.29 * arc.lift + 0.12 * arc.wind)
+            arm.children[0].rotation.x -= arc.blend * 0.24
+          } else {
+            arm.rotation.x -= amount * (jump ? 0.7 + pull * 0.59 : 2.1 - 0.57 * pull * sin(phase))
+            arm.rotation.z += pull * amount * (jump ? 0.67 : 0.23)
+            arm.children[0].rotation.x -= amount * 0.35
+          }
         }
       }
     }

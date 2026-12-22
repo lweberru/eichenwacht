@@ -198,6 +198,25 @@
   color: #ffca89;
   margin-top: 16px;
 }
+#load label.remember-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #d8d3c3;
+  cursor: pointer;
+  margin: 4px 0 8px;
+  min-height: 36px;
+}
+#load label.remember-check input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: #d8ad62;
+  cursor: pointer;
+}
 .topline,
 .character,
 .swatches,

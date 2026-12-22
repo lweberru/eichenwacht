@@ -80,12 +80,12 @@ export function modelPreview(holder, p, angle) {
   holder.replaceChildren(canvas)
 }
 let lastPreview = null
-let lastPortrait = null
+const portraits = new Map()
 onAvatarReady(() => {
   if (lastPreview && lastPreview.root.isConnected) preview(lastPreview.root, lastPreview.outfit)
-  if (lastPortrait && lastPortrait.el.isConnected) {
-    lastPortrait.el.dataset.key = ''
-    portrait(lastPortrait.el, lastPortrait.p)
+  for (const [el, p] of portraits) {
+    if (!el.isConnected) portraits.delete(el)
+    else portrait(el, p)
   }
 })
 export function preview(root, outfit = 0) {
@@ -101,13 +101,17 @@ export function preview(root, outfit = 0) {
   holder.replaceChildren(canvas)
 }
 export function portrait(el, p) {
-  lastPortrait = { el, p }
+  for (const node of portraits.keys()) if (!node.isConnected) portraits.delete(node)
+  portraits.set(el, p)
   const kit = equipmentView(p)
+  // The account roster carries only the visual armor tier, without the inventory.
+  if (!p.equipment) kit.armorTier = p.armorTier
   const kind = p.look?.gender === 1 ? 'female' : 'male'
-  const key = JSON.stringify([getAvatarMode(), isRealisticReady(kind), p.look, p.color, p.outfit, kit.accessories, kit.armorTier])
+  const ready = isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon)
+  const key = JSON.stringify([getAvatarMode(), ready, p.look, p.color, p.outfit, kit.accessories, kit.armorTier, p.weapon])
   if (el.dataset.key === key) return
   el.dataset.key = key
-  draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier })
+  draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier }, p.weapon)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 172
   canvas.getContext('2d').drawImage(renderer.domElement, 0, 0, 172, 172)
@@ -151,7 +155,7 @@ function draw(
       ...kit,
     })
   if (close && realistic) {
-    const h = ([1, 1.04, 0.85, 1.09][look?.race || 0] || 1) * (look?.gender === 1 ? 0.96 : 1)
+    const h = ([1, 1.055, 0.82, 1.09][look?.race || 0] || 1) * (look?.gender === 1 ? 0.96 : look?.gender === 2 ? 0.97 : 1)
     Object.assign(camera, { top: 0.44 * h, bottom: -0.44 * h, left: -0.44 * h, right: 0.44 * h })
     camera.updateProjectionMatrix()
     camera.position.set(0, h * 2.08, 6)

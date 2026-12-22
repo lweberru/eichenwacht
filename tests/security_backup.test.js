@@ -260,3 +260,56 @@ test('Encrypted STACKIT Object Storage backup: AES-256-GCM round-trip, SigV4 sig
   assert.equal(res.deleted, 1)
   assert.equal(calls.map((c) => c.method).join(','), 'PUT,GET,DELETE')
 })
+
+test('Remember-me device tokens re-authenticate without storing raw secrets and revoke cleanly on logout or password reset', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ew-remember-'))
+  try {
+    const game = new Game()
+    let saved = 0
+    const attach = accounts({
+      game,
+      file: join(dir, 'world.json'),
+      save: () => saved++,
+      release: 'test',
+      handoff: { take: () => null, revoke: () => {} },
+    })
+
+    // 1. Register with remember: true -> server returns 64-hex token and stores ONLY SHA-256 hash
+    const c1 = makeClient(attach, '198.51.100.41')
+    await c1.sendSecret({ op: 'register', name: 'Merker', password: 'StarkesPasswort123!', remember: true })
+    const r1 = c1.inbox.find((m) => m.roster)
+    assert.ok(r1, 'registration must send roster')
+    assert.match(r1.rememberToken, /^[a-f0-9]{64}$/, 'must issue 64-hex remember token')
+    const acc = Object.values(game.db.accounts).find((a) => a.name === 'Merker')
+    assert.equal(acc.rememberTokens.length, 1)
+    assert.notEqual(acc.rememberTokens[0].hash, r1.rememberToken, 'must never store raw token in world save')
+    assert.ok(saved > 0)
+
+    // 2. Fresh connection re-authenticates seamlessly using only the device token
+    const c2 = makeClient(attach, '198.51.100.42')
+    await c2.sendSecret({ op: 'remember', token: r1.rememberToken })
+    const r2 = c2.inbox.find((m) => m.roster)
+    assert.equal(r2?.account, 'Merker')
+
+    // 3. Explicit logout revokes that device token so it can no longer sign in
+    await c2.send({ op: 'logout', token: r1.rememberToken })
+    assert.equal(acc.rememberTokens.length, 0)
+    const c3 = makeClient(attach, '198.51.100.43')
+    await c3.sendSecret({ op: 'remember', token: r1.rememberToken })
+    assert.ok(c3.inbox.some((m) => m.rememberInvalid === true), 'revoked token must silently fail with rememberInvalid')
+    assert.equal(c3.inbox.some((m) => m.roster), false)
+
+    // 4. Password reset invalidates all existing device tokens
+    const c4 = makeClient(attach, '198.51.100.44')
+    await c4.sendSecret({ op: 'login', name: 'Merker', password: 'StarkesPasswort123!', remember: true })
+    const t2 = c4.inbox.find((m) => m.roster)?.rememberToken
+    assert.match(t2, /^[a-f0-9]{64}$/)
+    const c5 = makeClient(attach, '198.51.100.45')
+    await c5.sendSecret({ op: 'resetPassword', name: 'Merker', code: r1.recoveryCode, password: 'NeuesPasswort456!' })
+    const c6 = makeClient(attach, '198.51.100.46')
+    await c6.sendSecret({ op: 'remember', token: t2 })
+    assert.ok(c6.inbox.some((m) => m.rememberInvalid === true), 'password reset must revoke all old device tokens')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

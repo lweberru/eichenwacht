@@ -1,7 +1,7 @@
 """Auto-rig a Hunyuan3D-2mv textured A-Pose character GLB onto Eichenwacht's shared 53-bone `game_engine` skeleton.
 
 Usage:
-  blender --background --python tools/studio/rig_character.py -- <input_raw.glb> <output_rigged.glb> [female|male] [target_tris]
+  blender --background --python tools/studio/rig_character.py -- <input_raw.glb> <output_rigged.glb> [female|male] [target_tris] [front.png] [human|elf|dwarf|orc]
 """
 import math
 import os
@@ -20,6 +20,9 @@ KIND = argv[2] if len(argv) > 2 else 'male'
 TARGET_TRIS = int(argv[3]) if len(argv) > 3 else 32000
 FRONT_IMG = os.path.abspath(argv[4]) if len(argv) > 4 else None
 FEMALE = KIND == 'female'
+PEOPLE = argv[5] if len(argv) > 5 else 'human'
+if PEOPLE not in ('human', 'elf', 'dwarf', 'orc'):
+    raise SystemExit('Unknown people: ' + PEOPLE)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.preferences.addon_enable(module='bl_ext.blender_org.mpfb')
@@ -88,6 +91,42 @@ bpy.context.view_layer.update()
 donor_zs = [(donor.matrix_world @ v.co).z for v in donor.data.vertices]
 donor_h = max(donor_zs) - min(donor_zs)
 donor_z_min = min(donor_zs)
+
+# Fit the donor and its rest skeleton together. The game applies overall height
+# separately. Here the hips, shoulders and wrists must match the new silhouette
+# before transferring weights, particularly on the shorter-legged dwarves.
+body_width, arm_width, hips, shoulder, neck = {
+    'human': (1.0, 1.0, 0.535, 0.80, 0.86),
+    'elf': (0.92, 0.94, 0.53, 0.80, 0.86),
+    'orc': (1.12, 1.14, 0.49, 0.79, 0.84),
+    'dwarf': (1.33, 1.14, 0.43, 0.745, 0.81),
+}[PEOPLE]
+
+if PEOPLE != 'human':
+    def fit_position(p):
+        x, y, z = p
+        h = (z - donor_z_min) / donor_h
+        side = min(1.0, max(0.0, (abs(x) / donor_h - 0.10) / 0.095))
+        width = body_width + (arm_width - body_width) * side
+        levels = [(0, 0), (0.535, hips), (0.80, shoulder), (0.86, neck), (1, 1)]
+        for (u, a), (v, b) in zip(levels, levels[1:]):
+            if h <= v:
+                z = donor_z_min + donor_h * (a + (h - u) * (b - a) / (v - u))
+                break
+        return Vector((x * width, y * (1 + (body_width - 1) * 0.55), z))
+
+    for v in donor.data.vertices:
+        v.co = fit_position(v.co)
+    donor.data.update()
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    # Connected bones share endpoints. Snapshot them before editing.
+    endpoints = [(b, b.head.copy(), b.tail.copy()) for b in rig.data.edit_bones]
+    for bone, h, t in endpoints:
+        bone.head, bone.tail = fit_position(h), fit_position(t)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.context.view_layer.objects.active = donor
+    bpy.context.view_layer.update()
 
 # 2. Import raw Hunyuan3D textured GLB & join all mesh parts cleanly
 before = set(bpy.data.objects)
@@ -204,10 +243,11 @@ torso_leg_bones = {'pelvis', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'spine_01
 vg_map = {vg.index: vg.name for vg in char_obj.vertex_groups}
 pelvis_vg = char_obj.vertex_groups.get('pelvis')
 spine1_vg = char_obj.vertex_groups.get('spine_01')
+arm_boundary = 0.275 * {'human': 1.0, 'dwarf': 1.18, 'elf': 0.94, 'orc': 1.1}[PEOPLE]
 for v in char_obj.data.vertices:
     ax = abs(v.co.x)
     # 1. Hip/waist pouch zone: NEVER allow arm/hand weights!
-    if ax < 0.275 and v.co.z < pelvis_z + 0.16:
+    if ax < arm_boundary and v.co.z < pelvis_z + 0.16:
         if any(vg_map.get(g.group) in arm_bone_names and g.weight > 0.005 for g in v.groups):
             for g in list(v.groups):
                 if vg_map.get(g.group) in arm_bone_names:
@@ -215,7 +255,7 @@ for v in char_obj.data.vertices:
             if not any(vg_map.get(g.group) in torso_leg_bones and g.weight > 0.1 for g in v.groups):
                 (spine1_vg or pelvis_vg).add([v.index], 1.0, 'REPLACE')
     # 2. Outer arm/forearm/hand zone: NEVER allow pelvis/spine/thigh weights!
-    elif ax >= 0.275 and pelvis_z - 0.30 < v.co.z < clav_z + 0.08:
+    elif ax >= arm_boundary and pelvis_z - 0.30 < v.co.z < clav_z + 0.08:
         if any(vg_map.get(g.group) in torso_leg_bones and g.weight > 0.005 for g in v.groups):
             for g in list(v.groups):
                 if vg_map.get(g.group) in torso_leg_bones:
@@ -297,11 +337,18 @@ if FRONT_IMG and os.path.exists(FRONT_IMG) and char_obj.data.uv_layers:
 
             # Assign continuous planar front UVs to all front-facing face polygons (in donor space before rig scale!)
             # Note: In donor space, neck..crown is ~0.24m; face front is y < -0.02 and |x - h_cx| < 0.10
-            uv_layer = char_obj.data.uv_layers.active.data
+            mesh = char_obj.data
+            if PEOPLE != 'human':
+                # Preserve the body's painted UVs underneath the face. The
+                # second copy holds the crossfade at the neck and temples.
+                mesh.uv_layers.new(name='BodyUV', do_init=True)
+                mesh.uv_layers.new(name='PortraitBlend', do_init=False)
+                mesh.uv_layers.active_index = 0
+            uv_layer = mesh.uv_layers[0].data
             face_cnt = 0
             for poly in char_obj.data.polygons:
                 pc = poly.center
-                if pc.z >= neck_z - 0.025 and pc.y < -0.018 and abs(pc.x - h_cx) < 0.105:
+                if pc.z >= neck_z - 0.025 and pc.y < -0.018 and abs(pc.x - h_cx) < 0.105 * body_width:
                     poly.material_index = face_mat_idx
                     for li in poly.loop_indices:
                         vi = char_obj.data.loops[li].vertex_index
@@ -311,6 +358,23 @@ if FRONT_IMG and os.path.exists(FRONT_IMG) and char_obj.data.uv_layers:
                         v = (p.z - z_m0) / face_h_m
                         uv_layer[li].uv = (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
                     face_cnt += 1
+            if PEOPLE != 'human':
+                from mathutils.kdtree import KDTree
+                # Include UV island seams: shared positions need identical
+                # blend factors even if their texture coordinates differ.
+                adjacent = {i for p in mesh.polygons if p.material_index != face_mat_idx for i in p.vertices}
+                kd = KDTree(len(adjacent))
+                for i in adjacent:
+                    kd.insert(mesh.vertices[i].co, i)
+                kd.balance()
+                for p in mesh.polygons:
+                    if p.material_index != face_mat_idx:
+                        continue
+                    for li in p.loop_indices:
+                        point = mesh.vertices[mesh.loops[li].vertex_index].co
+                        distance = kd.find(point)[2]
+                        fade = min(1.0, distance / (0.031 * donor_h))
+                        mesh.uv_layers[2].data[li].uv = (fade * fade * (3 - 2 * fade), 0.0)
             print(f'Applied dedicated planar Mat_Face ({cw}x{ch}px) to {face_cnt} face polygons!', flush=True)
     bpy.data.images.remove(src_img)
 
@@ -320,6 +384,93 @@ bpy.ops.object.vertex_group_smooth(group_select_mode='ALL', factor=0.5, repeat=3
 bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
 bpy.ops.object.mode_set(mode='OBJECT')
+
+# An isolated UV seam can lose all influences when cleaning belt/arm weights.
+# Blender then exports a stationary neutral bone and these points stretch
+# away from the character on every step. Copy the nearest valid skin weights.
+def repair_unbound(obj):
+    from mathutils.kdtree import KDTree
+    valid = {g.index for g in obj.vertex_groups if g.name in rig.data.bones}
+    verts = obj.data.vertices
+    missing = [v for v in verts if not any(g.group in valid and g.weight > 1e-5 for g in v.groups)]
+    if not missing:
+        return
+    skip = {v.index for v in missing}
+    kd = KDTree(len(verts) - len(skip))
+    for v in verts:
+        if v.index not in skip:
+            kd.insert(v.co, v.index)
+    kd.balance()
+    for v in missing:
+        _, i, distance = kd.find(v.co)
+        if distance > 0.035 * donor_h:
+            raise RuntimeError('No close skin weights for vertex ' + str(v.index))
+        for g in verts[i].groups:
+            if g.group in valid and g.weight > 1e-5:
+                obj.vertex_groups[g.group].add([v.index], g.weight, 'REPLACE')
+
+
+repair_unbound(char_obj)
+
+# The multiview reconstruction rounds small features. Sculpt the ear helix
+# after UV projection so the rim and inner ear follow the existing texture.
+if PEOPLE == 'elf':
+    mesh = char_obj.data
+    crown = max(v.co.z for v in mesh.vertices)
+    for sign in (-1, 1):
+        ear = [v for v in mesh.vertices if sign * v.co.x > 0.045 * donor_h
+               and 0.045 < (crown - v.co.z) / donor_h < 0.081]
+        tip = max(ear, key=lambda v: sign * v.co.x + 0.38 * v.co.z).co.copy()
+        for v in mesh.vertices:
+            dx, dy, dz = (v.co - tip) / donor_h
+            d = math.sqrt((dx / 0.014)**2 + (dy / 0.021)**2 + (dz / 0.029)**2)
+            if d < 1:
+                w = (1 - d)**1.25
+                v.co += Vector((sign * 0.030, 0.013, 0.032)) * (donor_h * w)
+    mesh.update()
+
+# Extend both lower canines from the painted mouth. Find the skin depth
+# separately for each side, then curve the tip upwards and slightly inwards.
+if PEOPLE == 'orc':
+    mesh = char_obj.data
+    crown = max(v.co.z for v in mesh.vertices)
+    skull = [v.co.x for v in mesh.vertices if crown - v.co.z < donor_h * 0.13]
+    center = (min(skull) + max(skull)) * 0.5
+    ivory = bpy.data.materials.new('Mat_Ivory')
+    ivory.use_nodes = True
+    ivory.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value = (0.73, 0.57, 0.34, 1)
+    mesh.materials.append(ivory)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    weights = bm.verts.layers.deform.verify()
+    head = char_obj.vertex_groups['head'].index
+    for sign in (-1, 1):
+        x = center + sign * donor_h * 0.024
+        z = crown - donor_h * 0.13
+        jaw = min(v.co.y for v in mesh.vertices if abs(v.co.x - x) < donor_h * 0.009
+                  and abs(v.co.z - z) < donor_h * 0.009)
+        previous = []
+        for step in range(10):
+            u = step / 9
+            radius = (0.0058 * (1 - u**1.65) + 0.00035) * donor_h
+            ring = []
+            for i in range(12):
+                angle = 2 * math.pi * i / 12
+                v = bm.verts.new((x + radius * math.cos(angle) - sign * donor_h * 0.0025 * u**2,
+                                  jaw + radius * math.sin(angle) + donor_h * (0.008 - 0.013 * math.sin(2 * u)),
+                                  z + donor_h * (0.024 * u - 0.003)))
+                v[weights][head] = 1.0
+                ring.append(v)
+            if previous:
+                for i in range(12):
+                    f = bm.faces.new([previous[i-1], previous[i], ring[i], ring[i-1]])
+                    f.material_index = len(mesh.materials) - 1
+                    f.smooth = True
+            previous = ring
+        bm.faces.new(ring).material_index = len(mesh.materials) - 1
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
 
 # Parent Character to HeroRig and attach Armature modifier
 char_obj.parent = rig

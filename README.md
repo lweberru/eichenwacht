@@ -43,6 +43,8 @@ Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb,
 
 **Bei Serverupdates** prüft das Spiel die Version beim Verbinden, beim Zurückkehren in den Tab und einmal pro Minute im Vordergrund. Bei einer neuen Version lädt es die Seite automatisch neu. Nach einem geplanten Neustart kannst du innerhalb von 90 Sekunden im selben Tab automatisch mit deiner aktiven Figur weiterspielen. Dafür dient eine einmalige Bestätigung ohne gespeichertes Passwort. Dauert der Wechsel länger oder ist der Sitzungsspeicher gesperrt, meldest du dich wieder an. Ein Neustart mit gleicher Version löst keinen Seitenwechsel aus.
 
+Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem Gerät angemeldet bleiben** auswählen. Nach 30 Tagen ohne Anmeldung läuft die gespeicherte Anmeldung ab. Über **Abmelden** entfernst du sie für dieses Gerät. Lass das Häkchen auf gemeinsam genutzten Geräten frei.
+
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Eine Figur kann jeweils nur einmal online sein. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem gewöhnlichen Verbindungsabbruch meldest du dich erneut an.
@@ -53,6 +55,12 @@ Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb,
 7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
 
 ## Die Grafik vergleichen
+
+Über [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) siehst du unten die Bildrate, die durchschnittlich gezeichneten Dreiecke pro Bild (△) und die Zeichenaufrufe (Draw Calls). Die Messung erfolgt lokal über jeweils etwa eine Sekunde, einschließlich der in dieser Zeit berechneten Schatten. Vergleiche am besten dieselbe Szene bei derselben Kameraposition. Der normale Spiellink blendet die Anzeige wieder aus.
+
+Unter [Die vier Völker](https://eichenwacht.klue.de/voelker.html) siehst du Mensch, Waldelf, Bergzwerg und Flussork im selben Maßstab. Wähle Ausrüstung und Körpermodell. Ziehe mit der Maus oder einem Finger über die Figuren, um sie zu drehen. Aktiviere **Porträt** für die Gesichter. **Gehen**, **Sprint**, **Springen** und **Umhang** zeigen die Bewegung im direkten Vergleich.
+
+Im Spiel schaltest du mit **O → Grafik & Kamera → 3D-Modelle → Neu (3D-Ausbau)** auf diese Figuren um. Eine angelegte Körperrüstung wählt das Rittermodell, sonst wählen Stab oder Robe das Magiermodell. Alle übrigen Kombinationen zeigen das Waldläufermodell. „Divers“ verwendet vorerst das leicht verkleinerte männliche Modell. Haarfarbe, Hautton und Frisur sind in der klassischen Ansicht frei wählbar. Bei den neuen Modellen gehören sie noch zur jeweiligen Textur.
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 

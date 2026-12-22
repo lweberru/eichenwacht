@@ -127,3 +127,45 @@ export function plantFoot(thigh, knee, boot, angle, travel, blend) {
   boot.rotation.x = (pitch - hip - bend + kneeOffset) * blend
 }
 export const hipDrop = (s) => -0.032 - 0.065 * s * s
+
+const ease = (u) => {
+  const x = clamp(u, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+
+// Relative time comes from the same authoritative arc that moves the body.
+// Both ends blend into the running pose, including when a packet arrives late.
+export function jumpGesture(u) {
+  const sweep = ease((u - 0.13) / 0.36)
+  const wind = ease(u / 0.13) * (1 - sweep)
+  const lift = sweep * (1 - ease((u - 0.54) / 0.44))
+  const blend = ease(u / 0.16) * (1 - ease((u - 0.66) / 0.34))
+  return { wind, lift, blend, pitch: 0.68 * wind - 2.19 * lift }
+}
+
+// The imported skeleton has a different rest bend and longer legs than the
+// classic puppet. Solve in its sagittal plane, then undo the bind angles.
+export function rigLeg(hip, knee, ankle) {
+  const a = Math.hypot(hip.y - knee.y, hip.z - knee.z)
+  const b = Math.hypot(knee.y - ankle.y, knee.z - ankle.z)
+  const upper = Math.atan2(hip.z - knee.z, hip.y - knee.y)
+  const lower = Math.atan2(knee.z - ankle.z, knee.y - ankle.y)
+  const standing = hip.y - ankle.y
+  const forward = ankle.z - hip.z
+  return (angle, distance, run, pelvis) => {
+    const s = Math.sin(angle), c = Math.cos(angle)
+    const swing = ease((0.31 - c) / 1.31)
+    const push = ease((s - 0.42) / 0.58)
+    const roll = (0.32 + 0.23 * run) * push + (0.34 + 0.22 * run) * swing
+    const lift = (0.19 + 0.2 * run) * swing + (0.1 + 0.06 * run) * push
+    const dz = forward - distance * s * (1 + 0.08 * s * s)
+    const down = standing + pelvis - lift
+    const limit = Math.sqrt((a + b - 0.006) ** 2 - dz * dz)
+    const gap = down - limit
+    const dy = down - 0.5 * (gap + Math.sqrt(gap * gap + 0.0003))
+    const bend = Math.acos(clamp((dy * dy + dz * dz - a * a - b * b) / (2 * a * b), -1, 1))
+    const thigh = Math.atan2(-dz, dy) - Math.atan2(b * Math.sin(bend), a + b * Math.cos(bend)) - upper
+    const calf = bend - lower + upper
+    return { thigh, calf, foot: roll - thigh - calf }
+  }
+}

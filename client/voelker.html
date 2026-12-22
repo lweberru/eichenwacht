@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="art/eichenwacht-32.png">
+  <title>Die vier Völker · Eichenwacht</title>
+  <link rel="stylesheet" href="voelker.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="art/eichenwacht-48.png" width="38" height="38" alt="">Eichenwacht</a>
+    <a href="/spielen">Zum Spiel <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <h1>Die vier Völker</h1>
+    <nav aria-label="Aussehen">
+      <select aria-label="Ausrüstung" id="role">
+        <option value="ranger">Waldläufer</option>
+        <option value="knight">Ritter</option>
+        <option value="mage">Magier</option>
+      </select>
+      <select aria-label="Körpermodell" id="gender">
+        <option value="0">Männlich</option>
+        <option value="1">Weiblich</option>
+      </select>
+      <label><input id="cloak" type="checkbox"> Umhang</label>
+      <label><input id="close" type="checkbox"> Porträt</label>
+      <label><input id="counts" type="checkbox"> Dreiecke</label>
+    </nav>
+    <div id="stage">
+      <canvas aria-label="Vier drehbare Spielfiguren"></canvas>
+      <div id="labels"></div>
+      <div id="status" role="status">Die Figuren werden geladen …</div>
+    </div>
+    <div class="controls">
+      <div class="pace" role="group" aria-label="Bewegung">
+        <button data-pace="0" aria-pressed="true">Stand</button>
+        <button data-pace="1" aria-pressed="false">Gehen</button>
+        <button data-pace="2" aria-pressed="false">Sprint</button>
+      </div>
+      <button id="jump">Springen</button>
+      <button id="rotate">Drehen ↻</button>
+      <button id="front">Frontal</button>
+    </div>
+    <p>Ziehe zum Drehen über die Figuren. Mit der Leertaste springen alle vier gleichzeitig.</p>
+  </main>
+  <script type="module" src="voelker.js"></script>
+</body>
+</html>

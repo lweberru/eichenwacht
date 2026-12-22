@@ -1,7 +1,7 @@
 import { sorcery } from '../client/sorcery.js'
 import { trails } from '../client/trails.js'
 import { flightPoint } from '../client/weaponFX.js'
-import { playback, stride } from '../client/locomotion.js'
+import { playback, stride, rigLeg, jumpGesture } from '../client/locomotion.js'
 import { orientation, framing } from '../client/camera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -742,7 +742,47 @@ test('Legendary/mythic gear triggers periodic dancing light wisps and engraved r
   assert.equal(wisps[0].visible, false)
 })
 
-test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safely to classic avatar until 3D pipeline lands', async () => {
+test('Every people, class and body combination selects its own complete rig with a face material', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { resolveHeroKey, avatarRevision } = await import('../client/realisticHero.js')
+  const { options } = await import('../client/appearance.js')
+  const names = new Set()
+  for (const race of options.race.keys()) {
+    for (const gender of [0, 1]) {
+      const kit = { look: { gender, race } }
+      const ranger = resolveHeroKey('', kit, 'archery')
+      const knight = resolveHeroKey('', { ...kit, armorTier: 0 }, 'blade')
+      const mage = resolveHeroKey('', kit, 'magic')
+      assert.equal(resolveHeroKey('', { ...kit, outfit: 3 }), mage)
+      assert.equal(resolveHeroKey('', { ...kit, armorTier: 0 }, 'magic'), knight)
+      assert.equal(avatarRevision({ ...kit, weapon: 'blade' }), avatarRevision({ ...kit, weapon: 'archery' }))
+      for (const id of [ranger, knight, mage]) {
+        assert.ok(!names.has(id), id)
+        names.add(id)
+        const buf = readFileSync(new URL('../client/art/avatars/hero-' + id + '.glb', import.meta.url))
+        assert.equal(buf.readUInt32LE(8), buf.length)
+        const glb = JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)))
+        const joints = glb.skins[0].joints.map((i) => glb.nodes[i].name)
+        assert.equal(joints.length, 53)
+        for (const name of ['head', 'spine_03', 'hand_l', 'hand_r', 'foot_l', 'foot_r'])
+          assert.ok(joints.includes(name), id + ' ' + name)
+        const pieces = glb.meshes.flatMap((m) => m.primitives)
+        const face = pieces.find((m) => glb.materials[m.material].name === 'Mat_Face')
+        assert.ok(face, id)
+        if (race) {
+          assert.ok(Number.isInteger(face.attributes.TEXCOORD_1), id)
+          assert.ok(Number.isInteger(face.attributes.TEXCOORD_2), id)
+        }
+        if (race === 3) assert.ok(pieces.some((m) => glb.materials[m.material].name === 'Mat_Ivory'), id)
+        assert.ok(pieces.every((m) => Number.isInteger(m.attributes.WEIGHTS_0)))
+        assert.ok(buf.length < 2_500_000, id)
+      }
+    }
+  }
+  assert.equal(names.size, 24)
+})
+
+test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safely to classic', async () => {
   const { readFileSync } = await import('node:fs')
   const { getAvatarMode, setAvatarMode, realisticHero } = await import('../client/realisticHero.js')
   assert.equal(getAvatarMode(), 'classic')
@@ -771,7 +811,15 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
     'buildings/herbalist.glb',
     'buildings/house-small.glb',
     'buildings/house-tall.glb',
+    'buildings/stall.glb',
+    'buildings/well.glb',
+    'buildings/palace.glb',
+    'buildings/barn.glb',
     'buildings/streetlamp.glb',
+    'buildings/watchtower.glb',
+    'buildings/orc-lodge.glb',
+    'buildings/post.glb',
+    'buildings/woodshop.glb',
   ]) {
     const buf = readFileSync(new URL('../client/art/' + rel, import.meta.url))
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', rel + ' must have valid glTF binary header')
@@ -784,6 +832,73 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
   assert.equal(buildingKeyFor({ type: 'venue', kind: 'forge' }), 'smithy')
   assert.equal(buildingKeyFor({ type: 'venue', kind: 'herbs' }), 'herbalist')
   assert.equal(buildingKeyFor({ type: 'tailor' }), 'tailor')
+  assert.equal(buildingKeyFor({ type: 'stall' }), 'stall')
+  assert.equal(buildingKeyFor({ type: 'well' }), 'well')
+  assert.equal(buildingKeyFor({ type: 'palace' }), 'palace')
+  assert.equal(buildingKeyFor({ type: 'barn' }), 'barn')
+  assert.equal(buildingKeyFor({ type: 'farm' }), 'barn')
+  assert.equal(buildingKeyFor({ type: 'lodge' }), 'orc-lodge')
+  for (const type of ['watch', 'tower', 'keep'])
+    assert.equal(buildingKeyFor({ type }), 'watchtower')
+  for (const kind of ['wood', 'fish', 'port'])
+    assert.equal(buildingKeyFor({ type: 'venue', kind }), 'woodshop')
+  for (const kind of ['post', 'jewels'])
+    assert.equal(buildingKeyFor({ type: 'venue', kind }), 'post')
   assert.equal(buildingKeyFor({ type: 'lamp' }), 'streetlamp')
   assert.ok(['house-small', 'house-tall'].includes(buildingKeyFor({ type: 'district', id: 'o8277', r: 2.1 })))
+})
+
+test('Rigged stride plants the ankle, flexes the returning knee and keeps the foot level in stance', () => {
+  const hip = { y: 1.282, z: -0.009 }, knee = { y: 0.694, z: 0.037 }, ankle = { y: 0.099, z: 0.018 }
+  const solve = rigLeg(hip, knee, ankle)
+  for (const run of [0, 0.5, 1]) {
+    let last
+    for (let i = 0; i <= 360; i++) {
+      const u = (i / 180) * Math.PI
+      const drop = -0.084 + 0.049 * Math.sin(u) ** 2 + run * 0.024
+      const leg = solve(u, 0.34 + 0.16 * run, run, drop)
+      const { thigh, calf, foot } = leg
+      const dy = (a, b, angle) => (b.y - a.y) * Math.cos(angle) - (b.z - a.z) * Math.sin(angle)
+      const y = hip.y + drop + dy(hip, knee, thigh) + dy(knee, ankle, thigh + calf)
+      assert.ok(Number.isFinite(y))
+      if (Math.cos(u) > 0.94) {
+        assert.ok(Math.abs(y - ankle.y) < 0.01)
+        assert.ok(Math.abs(thigh + calf + foot) < 0.001)
+      }
+      if (i === 180) assert.ok(y > ankle.y + 0.15)
+      if (last)
+        for (const k of ['thigh', 'calf', 'foot']) assert.ok(Math.abs(leg[k] - last[k]) < 0.09)
+      last = leg
+    }
+  }
+})
+
+test('Jump arms wind back, sweep upward and return to the moving pose on landing', () => {
+  assert.equal(jumpGesture(0).blend, 0)
+  assert.ok(jumpGesture(0.14).pitch > 0.5)
+  assert.ok(jumpGesture(0.5).pitch < -Math.PI / 2)
+  assert.deepEqual(jumpGesture(1), jumpGesture(0))
+  for (let i = 1; i <= 100; i++)
+    assert.ok(Math.abs(jumpGesture(i / 100).pitch - jumpGesture((i - 1) / 100).pitch) < 0.14)
+})
+
+test('Both hands rise in first person after swimming and the classic arms wind up before takeoff', () => {
+  const hands = firstPerson()
+  const player = hero()
+  const pose = (u) => {
+    hands.pose({ weapon: 'blade' }, 1, 1.6, null, 0, 0, 0.0001, 0, null, 0, u)
+    player.animate(1, 0, 0, 0, 0, 0, 0, 1, 4.8 * u * (1 - u), false, 0, u)
+    return {
+      palms: hands.kit.hands.map((hand) => hand.palm.position.y),
+      pitch: player.children[0].children[2].children.at(-1).rotation.x,
+    }
+  }
+  const idle = pose(0), wind = pose(0.13), apex = pose(0.5)
+  for (const i of [0, 1]) {
+    assert.ok(wind.palms[i] < idle.palms[i])
+    assert.ok(apex.palms[i] > idle.palms[i] + 0.1)
+  }
+  assert.ok(wind.pitch > idle.pitch)
+  assert.ok(apex.pitch < -Math.PI / 2)
+  assert.deepEqual(pose(1), idle)
 })

@@ -7,6 +7,7 @@ import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { animal } from './models.js'
+import { jumpGesture, rigLeg } from './locomotion.js'
 import { attackPhase } from './motion.js'
 
 const STORAGE_KEY = 'eichenwacht.avatars.2'
@@ -53,14 +54,14 @@ export function onAvatarReady(fn) {
   return () => listeners.delete(fn)
 }
 
-const HERO_FILES = {
-  ranger: 'hero-ranger.glb',
-  'ranger-f': 'hero-ranger-f.glb',
-  knight: 'hero-knight.glb',
-  'knight-f': 'hero-knight-f.glb',
-  mage: 'hero-mage.glb',
-  'mage-f': 'hero-mage-f.glb',
-}
+const peoples = ['', 'elf-', 'dwarf-', 'orc-']
+const HERO_FILES = Object.create(null)
+for (const prefix of peoples)
+  for (const style of ['ranger', 'knight', 'mage'])
+    for (const suffix of ['', '-f']) {
+      const name = prefix + style + suffix
+      HERO_FILES[name] = 'hero-' + name + '.glb'
+    }
 const WEAPON_FILES = {
   'bow-ranger': 'bow-ranger.glb',
   'sword-knight': 'sword-knight.glb',
@@ -74,41 +75,49 @@ export function resolveHeroKey(kind, kit = {}, weapon = '') {
   const hasArmor = kit?.armorTier !== undefined
   const w = weapon || kit?.weapon || ''
   const role = hasArmor ? 'knight' : w === 'magic' || (kit?.outfit ?? 0) >= 3 ? 'mage' : 'ranger'
-  return female ? role + '-f' : role
+  const prefix = peoples[kit.look?.race] ?? ''
+  return prefix + role + (female ? '-f' : '')
+}
+
+// Loading a stranger's body must not rebuild characters that are already walking.
+export function avatarRevision(kit) {
+  const held = { blade: 'sword-knight', magic: 'staff-mage', archery: 'bow-ranger' }[kit.weapon]
+  return [
+    resolveHeroKey('', kit),
+    templates.has(held),
+    kit.shieldTier !== undefined && templates.has('shield-knight'),
+    !!kit.accessories?.includes('cloak') && templates.has('cloak'),
+  ].join('/')
+}
+
+const retryAt = new Map()
+function loadTemplate(key, url) {
+  if (templates.has(key) || retryAt.get(key) > Date.now()) return
+  if (!loading.has(key)) {
+    const job = loader.loadAsync(url).then(
+      (gltf) => {
+        templates.set(key, gltf.scene)
+        loading.delete(key)
+        retryAt.delete(key)
+        for (const fn of listeners) fn()
+      },
+      () => {
+        loading.delete(key)
+        retryAt.set(key, Date.now() + 15000)
+      },
+    )
+    loading.set(key, job)
+  }
+  return loading.get(key)
 }
 
 export function preloadAvatar(kind, kit = {}, weapon = '') {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
   const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
-  const file = HERO_FILES[modelKey] || 'hero-ranger.glb'
-  if (!templates.has(modelKey) && !loading.has(modelKey)) {
-    const p = loader
-      .loadAsync('./art/avatars/' + file)
-      .then((gltf) => {
-        templates.set(modelKey, gltf.scene)
-        loading.delete(modelKey)
-        for (const fn of listeners) fn()
-      })
-      .catch(() => {
-        loading.delete(modelKey)
-      })
-    loading.set(modelKey, p)
-  }
-  for (const [wKey, wFile] of Object.entries(WEAPON_FILES)) {
-    if (!templates.has(wKey) && !loading.has(wKey)) {
-      const pw = loader
-        .loadAsync('./art/weapons/' + wFile)
-        .then((gltf) => {
-          templates.set(wKey, gltf.scene)
-          loading.delete(wKey)
-          for (const fn of listeners) fn()
-        })
-        .catch(() => {
-          loading.delete(wKey)
-        })
-      loading.set(wKey, pw)
-    }
-  }
+  return Promise.all([
+    loadTemplate(modelKey, './art/avatars/' + HERO_FILES[modelKey]),
+    ...Object.entries(WEAPON_FILES).map(([key, file]) => loadTemplate(key, './art/weapons/' + file)),
+  ])
 }
 
 export function isRealisticReady(kind, kit = {}, weapon = '') {
@@ -826,13 +835,29 @@ function buildQuiverMesh(accentHex) {
   return g
 }
 
+// The front portrait keeps fine details around the eyes. Near the throat
+// and temples blend into the UV atlas that wraps around the whole head.
+function blendPortrait(mesh, atlas) {
+  if (!mesh?.geometry.attributes.uv2 || !mesh.geometry.attributes.uv1 || !atlas) return
+  const mat = mesh.material
+  mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.bodyAtlas = { value: atlas }
+    shader.vertexShader = 'varying vec3 portrait;\n' + shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      '#include <uv_vertex>\nportrait = vec3(uv1, uv2.x);',
+    )
+    shader.fragmentShader = 'uniform sampler2D bodyAtlas;\nvarying vec3 portrait;\n' + shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      'diffuseColor *= mix(texture2D(bodyAtlas, portrait.xy), texture2D(map, vMapUv), portrait.z);',
+    )
+  }
+}
+
 export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const look = kit.look || {}
   const heroKey = resolveHeroKey(look.gender === 1 ? 'female' : 'male', kit, weapon)
-  const template =
-    templates.get(heroKey) ||
-    templates.get(look.gender === 1 ? 'ranger-f' : 'ranger') ||
-    templates.get('ranger')
+  const template = templates.get(heroKey)
   if (!template) return null
 
   const root = new T.Group()
@@ -841,8 +866,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   bodyWrap.add(model)
   root.add(bodyWrap)
 
-  const heights = [1, 1.04, 0.85, 1.09]
-  const widths = [1, 0.94, 1.12, 1.14]
+  const heights = [1, 1.055, 0.82, 1.09]
+  const widths = [1, 0.98, 1, 1.12]
   const race = look.race || 0
   const genderScale = look.gender === 2 ? 0.97 : 1
   bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
@@ -867,13 +892,17 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const bones = new Map()
   const rest = new Map()
   const axes = new Map()
-  model.updateMatrixWorld(true)
+  bodyWrap.updateWorldMatrix(true, true)
+  // Exclude the race's non-uniform scale when reading rest rotations.
+  const toBody = bodyWrap.matrixWorld.clone().invert()
+  const localBone = (bone) => new T.Matrix4().multiplyMatrices(toBody, bone.matrixWorld)
   const tmpQ = new T.Quaternion()
+  let face, atlas
   model.traverse((o) => {
     if (o.isBone) {
       bones.set(o.name, o)
       rest.set(o.name, o.quaternion.clone())
-      o.getWorldQuaternion(tmpQ)
+      localBone(o).decompose(new T.Vector3(), tmpQ, new T.Vector3())
       const inv = tmpQ.clone().invert()
       axes.set(o.name, {
         x: new T.Vector3(1, 0, 0).applyQuaternion(inv).normalize(),
@@ -887,24 +916,43 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       if (o.material) {
         o.material = o.material.clone()
         o.material.side = T.DoubleSide
+        if (o.material.name === 'Mat_Face') face = o
+        if (o.material.name === 'Material_0') atlas = o.material.map
       }
     }
   })
 
+  blendPortrait(face, atlas)
+  // Measure before attaching gear and before applying the first pose.
+  const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
+  const legs = ['l', 'r'].map((side) =>
+    rigLeg(joint('thigh_' + side), joint('calf_' + side), joint('foot_' + side)),
+  )
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
   const bForeL = bones.get('lowerarm_l')
 
+  // Palm centres measured in the bind pose, relative to full model height.
+  // The wrist joint alone leaves the grip floating above short forearms.
+  const [palmX, palmY, palmZ] = [
+    look.gender === 1 ? [0.254, 0.493, 0.061] : [0.25, 0.488, 0.059],
+    [0.206, 0.468, 0.037],
+    [0.24, 0.369, 0.039],
+    [0.237, 0.43, 0.038],
+  ][race]
+  const palm = (left) => new T.Vector3(left ? palmX : -palmX, palmY, palmZ)
+    .multiplyScalar(look.gender === 1 ? 2.3 : 2.4)
+    .sub(joint(left ? 'hand_l' : 'hand_r'))
+
   // World-aligned bone attachment helper (compensates for both rig scale & Blender bone roll!)
   const attachWorld = (bone, obj, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     if (!bone || !obj) return obj
-    model.updateMatrixWorld(true)
-    const ws = bone.getWorldScale(new T.Vector3()).y || 1
-    const wq = bone.getWorldQuaternion(new T.Quaternion())
+    const wq = new T.Quaternion(), scale = new T.Vector3()
+    localBone(bone).decompose(new T.Vector3(), wq, scale)
     const wrap = new T.Group()
     wrap.quaternion.copy(wq).invert()
-    wrap.scale.setScalar(1 / ws)
+    wrap.scale.setScalar(1 / scale.y)
     obj.position.set(x, y, z)
     obj.rotation.set(rx, ry, rz)
     wrap.add(obj)
@@ -932,7 +980,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         // Dedicated aim-compensation group so raising the left arm keeps the 3D bow DEAD VERTICAL and the arrow HORIZONTAL!
         bowAimWrap = new T.Group()
         handWeapon = bowTpl.clone(true)
-        handWeapon.position.set(0.02, -0.02, 0.05)
+        // The bow's mesh origin sits between string and handle.
+        handWeapon.position.set(0, 0, -0.084)
         handWeapon.rotation.set(0.08, -PI * 0.5, 0.04)
         bowAimWrap.add(handWeapon)
         // Visible nocked arrow that appears & slides cleanly backward along the draw axis during full draw!
@@ -955,7 +1004,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         tipNode = new T.Object3D()
         tipNode.position.set(0.02, 0.04, 0.46)
         bowAimWrap.add(tipNode)
-        attachWorld(hostBone, bowAimWrap)
+        attachWorld(hostBone, bowAimWrap, ...palm(true).toArray())
       } else {
         const wTpl =
           weapon === 'blade'
@@ -965,24 +1014,15 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
               : null
         if (wTpl) {
           handWeapon = wTpl.clone(true)
-          attachWorld(
-            hostBone,
-            handWeapon,
-            0,
-            -0.02,
-            0.05,
-            weapon === 'magic' ? 0.24 : PI * 0.48,
-            0,
-            0,
-          )
+          const grip = palm(false)
+          if (weapon === 'magic') grip.x -= 0.057
+          attachWorld(hostBone, handWeapon, ...grip.toArray(), weapon === 'magic' ? 0.24 : PI * 0.48)
         } else {
           handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
           attachWorld(
             hostBone,
             handWeapon,
-            0,
-            -0.02,
-            0.05,
+            ...palm(false).toArray(),
             weapon === 'magic' ? 0.28 : isCrossbow ? 0 : isRod ? PI * 0.58 : PI * 0.48,
             0,
             0,
@@ -1030,7 +1070,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
           c.material.roughness = 0.86
           c.material.metalness = 0.04
           c.material.side = T.DoubleSide
-          c.castShadow = true
+          c.castShadow = false
           c.receiveShadow = true
         }
       })
@@ -1112,7 +1152,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     jumpPhase = 0,
   ) => {
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
-    const footRun = !rider && !climb ? Math.max(0, Math.min(1, run)) * effort * (1 - water) * (1 - Math.min(1, jump * 2)) : 0
+    const arc = !rider && jump > 0 ? jumpGesture(jumpPhase || 0.5) : null
+    const airborne = arc?.blend || 0
+    const groundStride = effort * (1 - water) * (1 - airborne)
+    const footRun = !rider && !climb ? Math.min(1, Math.max(0, run)) * groundStride : 0
+    const pelvisY = -0.084 + 0.049 * sin(phase) ** 2 + footRun * 0.024
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
@@ -1135,9 +1179,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       bodyWrap.position.set(0, -0.82 * water + 0.05 * sin(t * 3), 0)
       bodyWrap.rotation.set(water * 1.15, 0, 0)
     } else {
-      const bounce = footRun * (0.04 + 0.08 * Math.abs(sin(phase))) + 0.015 * effort * Math.abs(sin(phase))
-      bodyWrap.position.set(0, bounce, 0)
-      bodyWrap.rotation.set(footRun * 0.2 + (jump > 0 ? 0.14 : 0), 0, 0)
+      // Lean from the spine. Rotating around the soles sends the hips forward
+      // and makes one leg sink while the opposite foot floats above ground.
+      bodyWrap.position.set(0, pelvisY * groundStride * bodyWrap.scale.y, 0)
+      bodyWrap.rotation.set(0, 0, 0)
     }
 
     // Compute smooth attack & distinct one-handed work/activity animations!
@@ -1197,7 +1242,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     poseWorld('pelvis', squat * 0.28, k * 0.07 * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
     poseWorld(
       'spine_01',
-      breath + footRun * 0.08 + workPitch * 0.4 + taskPitch * 0.45,
+      breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45,
       -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
       0,
     )
@@ -1215,7 +1260,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     )
     poseWorld(
       'head',
-      -footRun * 0.16 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
+      -footRun * 0.14 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
       0.06 * sin(t * 1.2) - bowYaw * 1.18 - workYaw * 0.4 + (task?.gaze || 0) * taskW * 0.4,
       0,
     )
@@ -1226,8 +1271,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
 
     // Arms: Archery straight along +Z, distinct one-handed Woodcutting / Mining / Flower-Picking / Fishing, Shield guard, Swim, Walk/Run!
-    const swing = sin(phase) * effort * (1 - water) * (rider ? 0.12 : 1)
-    const armAmp = 0.42 + 0.52 * footRun
+    const swing = sin(phase - 0.12) * groundStride * (rider ? 0.12 : 1)
+    const armAmp = 0.36 + 0.25 * footRun
     const slash = !isBow && !isCrossbow && !work ? hit * 1.35 : 0
     if (water > 0.3) {
       const pull = sin(stroke)
@@ -1315,29 +1360,23 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       if (nockedArrow) nockedArrow.visible = false
     } else {
       if (nockedArrow) nockedArrow.visible = false
-      const jumpLift = !rider && jump > 0 ? Math.min(1, jump / 1.2) : 0
+      const sweep = arc?.pitch || 0
+      const spread = arc ? 0.30 * arc.lift + 0.09 * arc.wind : 0
+      const elbow = -0.2 - footRun * 0.66 - airborne * 0.17
       if (hasShield) {
-        // Dedicated shield-guard left arm: angled cleanly outside & forward so ZERO arm or hand ever clips the shield!
-        const shieldBob = -swing * armAmp * 0.22
-        poseWorld('upperarm_l', -0.36 + shieldBob - jumpLift * 0.35, 0.12, -0.3 - jumpLift * 0.2)
-        poseWorld('lowerarm_l', -1.02 - footRun * 0.18, 0.42, 0)
+        poseWorld('upperarm_l', -0.36 - swing * armAmp * 0.22 + sweep * 0.72, 0.12, -0.3 - spread)
+        poseWorld('lowerarm_l', -1.02 - footRun * 0.18 + airborne * 0.52, 0.42, 0)
       } else {
-        poseWorld('upperarm_l', -swing * armAmp - jumpLift * 0.6, 0, -0.14 - jumpLift * 0.3)
-        poseWorld('lowerarm_l', -0.16 - footRun * 0.95, 0, 0)
+        poseWorld('upperarm_l', -swing * armAmp + sweep, 0, -0.14 - spread)
+        poseWorld('lowerarm_l', elbow, 0, 0)
       }
-      poseWorld('upperarm_r', swing * armAmp - slash - jumpLift * 0.5, 0, 0.14 + jumpLift * 0.3)
-      poseWorld('lowerarm_r', -0.18 - footRun * 0.95 - hit * 0.42, 0, 0)
+      poseWorld('upperarm_r', swing * armAmp + sweep - slash, 0, 0.14 + spread)
+      poseWorld('lowerarm_r', elbow - hit * 0.42, 0, 0)
     }
 
-    // Add knee bend during crouch/stealth/foraging/meditation when standing!
-    if (!rider && water <= 0.3 && jump <= 0 && squat > 0.05 && effort < 0.2) {
-      poseWorld('thigh_l', -squat * 1.15, 0, -0.08)
-      poseWorld('thigh_r', -squat * 1.15, 0, 0.08)
-      poseWorld('calf_l', squat * 1.55, 0, 0)
-      poseWorld('calf_r', squat * 1.55, 0, 0)
-    }
-
-    // Legs (100% pure world-X forward/backward pitch — ZERO sideways wobble!)
+    // Reset the ankles on transitions to swimming and riding.
+    poseWorld('foot_l')
+    poseWorld('foot_r')
     if (rider) {
       poseWorld('thigh_l', -0.95, 0, -0.26)
       poseWorld('thigh_r', -0.95, 0, 0.26)
@@ -1349,27 +1388,24 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('thigh_r', 0.2 - 0.32 * kick, 0, 0)
       poseWorld('calf_l', 0.35 + 0.25 * Math.max(0, -kick), 0, 0)
       poseWorld('calf_r', 0.35 + 0.25 * Math.max(0, kick), 0, 0)
-    } else if (jump > 0) {
-      const amt = Math.min(1, jump / 1.2)
-      poseWorld('thigh_l', -0.82 * amt, 0, 0)
-      poseWorld('thigh_r', -0.3 * amt, 0, 0)
-      poseWorld('calf_l', 1.15 * amt, 0, 0)
-      poseWorld('calf_r', 0.55 * amt, 0, 0)
     } else {
-      const legAmp = 0.48 + 0.44 * footRun
-      const sL = sin(phase) * effort,
-        sR = -sL
-      poseWorld('thigh_l', sL * legAmp, 0, 0)
-      poseWorld('thigh_r', sR * legAmp, 0, 0)
-      // Knees ALWAYS bend backward (+pitchX) on the trailing/return phase!
-      poseWorld('calf_l', Math.max(0, -cos(phase)) * effort * (0.62 + 0.85 * footRun), 0, 0)
-      poseWorld('calf_r', Math.max(0, cos(phase)) * effort * (0.62 + 0.85 * footRun), 0, 0)
+      const travel = Math.min(0.52, (root.travel ?? (0.34 + 0.15 * footRun)) / bodyWrap.scale.y)
+      const crouch = squat * (1 - groundStride) * (1 - airborne)
+      for (let i = 0; i < 2; i++) {
+        const side = i ? 'r' : 'l'
+        const leg = legs[i](phase + i * PI, travel, footRun, pelvisY)
+        poseWorld('thigh_' + side, leg.thigh * groundStride - crouch * 1.15 - airborne * (i ? 0.28 : 0.78),
+          0, crouch * (i ? 0.08 : -0.08))
+        poseWorld('calf_' + side, leg.calf * groundStride + crouch * 1.55 + airborne * (i ? 0.52 : 1.1), 0, 0)
+        poseWorld('foot_' + side, leg.foot * groundStride + airborne * 0.18)
+      }
     }
 
-    // Gentle natural billow on equipped 3D cloak when walking, sprinting, jumping or galloping!
     if (cloakPivot) {
-      const speedBillow = effort * 0.16 + footRun * 0.34 + rideRun * 0.42 + (jump > 0 ? 0.25 : 0)
-      cloakPivot.rotation.x = 0.06 + speedBillow + 0.04 * sin(phase * 1.5) * effort + 0.015 * sin(t * 2.2)
+      // The shoulders carry the cloak. Its hem trails the stride and eases back on landing.
+      const speedBillow = effort * 0.12 + footRun * 0.21 + rideRun * 0.24 + airborne * 0.19
+      cloakPivot.rotation.x = 0.06 + speedBillow + 0.018 * sin(phase - 0.8) * groundStride
+      cloakPivot.rotation.y = 0.045 * sin(phase - 0.6) * groundStride
     }
 
     // Periodic dancing legendary/mythic light wisps

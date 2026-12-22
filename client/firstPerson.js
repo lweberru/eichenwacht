@@ -1,3 +1,4 @@
+import { jumpGesture } from './locomotion.js'
 import { heldTools } from './activityRig.js'
 import { trails } from './trails.js'
 import * as T from './vendor/three.module.min.js'
@@ -129,7 +130,7 @@ export function firstPerson(texture) {
   rim.position.set(1, 3, -3)
   // Keep the light attached when idle to avoid recompiling the material on the first cast.
   scene.add(kit.root, bow.group, magic.group, magic.light, sky, key, rim)
-  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0, task, sneak = 0) {
+  function pose(look, t, aspect, motion, walk = 0, step = 0, water = 0, night = 0, task, sneak = 0, jump = 0) {
     const mode = look.weapon
     const bracerTier = look.accessories?.match(/(?:^|,)bracers([0-4]?)(?:,|$)/)?.[1]
     kit.change({
@@ -342,6 +343,14 @@ export function firstPerson(texture) {
       l.rotation.z -= 0.45 * grip
       r.position.y -= 0.27 * grip
       r.rotation.x += 0.44 * grip
+    }
+    if (jump && !active && !task && swim < 0.3) {
+      const { lift, wind } = jumpGesture(jump)
+      for (const hand of [l, r]) {
+        hand.position.y += 0.13 * lift - 0.06 * wind
+        hand.position.z += 0.06 * wind - 0.04 * lift
+        hand.rotation.x += 0.32 * lift - 0.18 * wind
+      }
     }
     work(task, l, r, breath, sway)
     if (task) {

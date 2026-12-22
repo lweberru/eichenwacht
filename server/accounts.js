@@ -3,16 +3,21 @@ import { hasCommand } from '../client/commands.js'
 import { endTest } from './testProfile.js'
 import { sleep } from './survival.js'
 import { editSpawn } from './spawns.js'
-import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import fs from 'node:fs'
 import nacl from './vendor/nacl.cjs'
 import { zone } from '../client/world.js'
+import { equipped } from '../client/gear.js'
 const kdf = promisify(scrypt)
 const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
 const hash = async (p, s) => kdf(p, s, 64, { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 })
 const LIMIT = 6
+const REMEMBER_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const REMEMBER_MAX_DEVICES = 6
+const hashRememberToken = (token) => createHash('sha256').update(token).digest('hex')
+const validRememberToken = (token) => typeof token === 'string' && /^[a-f0-9]{64}$/.test(token)
 const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const normalizeRecovery = (code) =>
   typeof code === 'string' ? code.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^EW/, '') : ''
@@ -104,12 +109,35 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
     function fail(error) {
       send({ accountError: error })
     }
-    function roster(asleep = false, recoveryCode) {
+    function issueRemember(a) {
+      const now = Date.now()
+      const raw = randomBytes(32).toString('hex')
+      const h = hashRememberToken(raw)
+      const active = (a.rememberTokens || []).filter((t) => t && t.until > now && typeof t.hash === 'string')
+      active.push({ hash: h, until: now + REMEMBER_TTL_MS })
+      a.rememberTokens = active.slice(-REMEMBER_MAX_DEVICES)
+      c.rememberHash = h
+      save()
+      return raw
+    }
+    function revokeRemember(a, raw) {
+      if (!a || !Array.isArray(a.rememberTokens)) return
+      const targetHash = validRememberToken(raw) ? hashRememberToken(raw) : c.rememberHash
+      if (!targetHash) return
+      const next = a.rememberTokens.filter((t) => t && t.hash !== targetHash)
+      if (next.length !== a.rememberTokens.length) {
+        a.rememberTokens = next
+        save()
+      }
+      if (c.rememberHash === targetHash) c.rememberHash = null
+    }
+    function roster(asleep = false, recoveryCode, rememberToken) {
       const a = c.acc
       send({
         roster: true,
         asleep: asleep === true || undefined,
         recoveryCode: recoveryCode || undefined,
+        rememberToken: rememberToken || undefined,
         hasRecovery: !!a.recoveryHash,
         account: a.name,
         admin: !!a.admin,
@@ -124,6 +152,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
             color: p.color || 0,
             look: p.look,
             outfit: p.outfit,
+            weapon: p.weapon,
+            armorTier: equipped(p, 'armor')?.tier,
             zone: zone(p),
             hp: Math.ceil(p.hp),
             gold: (p.death?.bag || p.bag).gold || 0,
@@ -241,6 +271,33 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         for (const peer of connections) if (peer !== c && peer.acc) peer.send({ role: peer.acc.admin })
         return
       }
+      if (input.op === 'remember') {
+        if (!validRememberToken(input.token)) return send({ rememberInvalid: true })
+        const h = hashRememberToken(input.token)
+        const now = Date.now()
+        const owner = list().find(
+          (u) => !u.blocked && Array.isArray(u.rememberTokens) && u.rememberTokens.some((t) => t?.hash === h && t.until > now),
+        )
+        if (!owner) return send({ rememberInvalid: true })
+        // Refresh sliding 30-day device window & prune expired entries
+        owner.rememberTokens = owner.rememberTokens
+          .filter((t) => t && t.until > now)
+          .map((t) => (t.hash === h ? { hash: h, until: now + REMEMBER_TTL_MS } : t))
+        c.acc = owner
+        c.rememberHash = h
+        if (Array.isArray(input.legacy))
+          legacy = [
+            ...new Set(
+              input.legacy.filter(
+                (k) => typeof k === 'string' && /^[a-f0-9]{64}$/.test(k) && db.players[k],
+              ),
+            ),
+          ]
+        save()
+        roster()
+        refresh()
+        return
+      }
       if (input.op === 'resume') {
         const ticket = handoff.take(input.token)
         const owner = ticket && db.accounts[ticket.account]
@@ -284,6 +341,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         target.hash = nextHash
         target.recoverySalt = nextRecSalt
         target.recoveryHash = nextRecHash
+        target.rememberTokens = []
         handoff.revoke(target.id)
         save()
         c.acc = target
@@ -351,7 +409,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
             ),
           ),
         ]
-      roster(false, issuedRecovery)
+      roster(false, issuedRecovery, input.remember === true ? issueRemember(a) : undefined)
       refresh()
     }
     async function draft(m) {
@@ -468,7 +526,10 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       } else if (['kick', 'block', 'unblock'].includes(m.action)) {
         if (!target || target.admin) return fail('Konto nicht verfügbar.')
         if (m.action !== 'unblock') handoff.revoke(target.id)
-        if (m.action !== 'kick') target.blocked = m.action === 'block'
+        if (m.action !== 'kick') {
+          target.blocked = m.action === 'block'
+          if (target.blocked) target.rememberTokens = []
+        }
         if (m.action !== 'unblock')
           for (const peer of connections)
             if (peer.acc === target)
@@ -524,6 +585,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           return
         }
         if (m.op === 'logout') {
+          revokeRemember(a, m.token)
           logout('Abgemeldet.')
           return
         }

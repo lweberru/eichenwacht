@@ -13,6 +13,21 @@ const button = (text, action, id = '') =>
   '<button type="button" data-do="' + action + '" data-id="' + esc(id) + '">' + text + '</button>'
 const input = (id, title, attrs = '') =>
   '<label>' + title + '<input id="' + id + '" name="' + id + '" required ' + attrs + '></label>'
+const REMEMBER_STORAGE_KEY = 'eichenwacht.remember.1'
+function loadRememberToken() {
+  try {
+    const v = localStorage.getItem(REMEMBER_STORAGE_KEY)
+    return v && /^[a-f0-9]{64}$/.test(v) ? v : null
+  } catch {
+    return null
+  }
+}
+function saveRememberToken(token) {
+  try {
+    if (token && /^[a-f0-9]{64}$/.test(token)) localStorage.setItem(REMEMBER_STORAGE_KEY, token)
+    else localStorage.removeItem(REMEMBER_STORAGE_KEY)
+  } catch {}
+}
 export function gate(transmit, leave, audio) {
   const updates = watchRelease()
   const drafts = draftControls(transmit)
@@ -140,6 +155,7 @@ export function gate(transmit, leave, audio) {
  <form>${input('user', 'Kontoname', 'autocomplete="username" minlength="3" maxlength="24" placeholder="Dein Kontoname"')}
  ${input('password', 'Passwort', 'type="password" minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password" placeholder="Mindestens 12 Zeichen"')}
  ${create ? input('repeat', 'Passwort bestätigen', 'type="password" autocomplete="new-password" placeholder="Passwort wiederholen"') : ''}
+ <label class="remember-check"><input type="checkbox" name="remember"><span>Auf diesem Gerät angemeldet bleiben (30 Tage)</span></label>
  <button class="primary" type="submit">${create ? 'Konto erstellen' : 'Anmelden'} <span>→</span></button></form>
  ${create ? '<p>3–24 Zeichen für den Kontonamen. Nach der Registrierung erhältst du einmalig einen Wiederherstellungscode.</p>' : '<p class="auth-help">' + button('Passwort vergessen? Mit Wiederherstellungscode zurücksetzen', 'resetPassword') + '</p>'}
  ${!window.isSecureContext ? '<p class="warning">HTTP-Verbindung · Verwende ein eigenes Spielpasswort.</p>' : ''}`)
@@ -328,7 +344,9 @@ export function gate(transmit, leave, audio) {
       .map((k) => localStorage.getItem(k))
       .filter((v) => /^[a-f0-9]{64}$/.test(v))
       .slice(0, 40)
-    secret({ op: mode, name: values.user.trim(), password: values.password, legacy })
+    const remember = e.target.querySelector('input[name="remember"]')?.checked === true
+    if (!remember) saveRememberToken(null)
+    secret({ op: mode, name: values.user.trim(), password: values.password, remember, legacy })
   }
   root.onclick = (e) => {
     const b = e.target.closest('button[data-do]')
@@ -370,7 +388,12 @@ export function gate(transmit, leave, audio) {
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
     if (op === 'select') return transmit({ op, id, proof: updates.proof() })
-    if (['logout', 'import'].includes(op)) return transmit({ op, id })
+    if (op === 'logout') {
+      const token = loadRememberToken()
+      saveRememberToken(null)
+      return transmit({ op, token })
+    }
+    if (op === 'import') return transmit({ op, id })
     if (
       ['kick', 'block', 'mute'].includes(op) &&
       !confirm(
@@ -407,9 +430,25 @@ export function gate(transmit, leave, audio) {
         if (!connected) {
           connected = true
           const token = updates.take()
+          const remembered = !token && loadRememberToken()
           auth()
           if (token) secret({ op: 'resume', token, proof: updates.proof() })
+          else if (remembered) {
+            const legacy = Object.keys(localStorage)
+              .filter((k) => k.startsWith('eichenwacht:token:'))
+              .map((k) => localStorage.getItem(k))
+              .filter((v) => /^[a-f0-9]{64}$/.test(v))
+              .slice(0, 40)
+            secret({ op: 'remember', token: remembered, legacy })
+          }
         }
+        return true
+      }
+      if (m.rememberInvalid) {
+        saveRememberToken(null)
+        busy = false
+        const submit = q('button[type=submit]')
+        if (submit) submit.disabled = false
         return true
       }
       if (m.accountError) {
@@ -427,6 +466,7 @@ export function gate(transmit, leave, audio) {
         leave()
         account = m
         online = m.online
+        if (m.rememberToken) saveRememberToken(m.rememberToken)
         if (m.recoveryCode) shownRecovery = m.recoveryCode
         roster()
         if (m.asleep && !matchMedia('(prefers-reduced-motion: reduce)').matches)

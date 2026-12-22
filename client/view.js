@@ -23,8 +23,8 @@ import { activated } from './labyrinth.js'
 import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
-import { realisticHero, isRealisticReady, getAvatarMode, onAvatarReady } from './realisticHero.js'
-import { realisticPropKey, realisticProp, onWorld3dReady } from './realisticWorld.js'
+import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
+import { realisticPropKey, realisticProp } from './realisticWorld.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
@@ -45,6 +45,44 @@ import {
   bridgeModel,
   streamBridgeModel,
 } from './models.js'
+
+// Optional, local-only measurement on the player's own hardware. Include
+// shadow updates and both first-person passes, which normally reset info.
+function performanceMeter(renderer) {
+  if (new URLSearchParams(location.search).get('leistung') !== '1') return
+  const label = document.createElement('span')
+  label.id = 'render-stats'
+  label.hidden = true
+  document.getElementById('hud').append(label)
+  const format = new Intl.NumberFormat('de-DE')
+  renderer.info.autoReset = false
+  let start, frames = 0, calls = 0, triangles = 0
+  document.addEventListener('visibilitychange', () => {
+    start = undefined
+    label.hidden = true
+  })
+  return () => {
+    if (document.hidden) return
+    const now = performance.now()
+    if (start === undefined) {
+      start = now
+      frames = calls = triangles = 0
+      return
+    }
+    const stats = renderer.info.render
+    calls += stats.calls
+    triangles += stats.triangles
+    frames++
+    if (now - start < 1000) return
+    const fps = (frames * 1000) / (now - start)
+    label.textContent = format.format(Math.round(fps * 10) / 10) + ' FPS · ' + format.format(Math.round(triangles / frames)) + ' △ · ' +
+      format.format(Math.round(calls / frames)) + ' Draw Calls'
+    label.hidden = false
+    start = now
+    frames = calls = triangles = 0
+  }
+}
+
 export function createView(canvas) {
   const quick = lowQuality()
   const renderer = new T.WebGLRenderer({
@@ -58,6 +96,7 @@ export function createView(canvas) {
   renderer.shadowMap.enabled = !quick
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.type = T.PCFShadowMap
+  const meter = performanceMeter(renderer)
   const scene = new T.Scene(),
     overview = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180),
     lens = new T.PerspectiveCamera(),
@@ -185,14 +224,6 @@ export function createView(canvas) {
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
   const vessels = new Map()
-  let avatarEpoch = 0
-  let world3dEpoch = 0
-  onAvatarReady(() => {
-    avatarEpoch++
-  })
-  onWorld3dReady(() => {
-    world3dEpoch++
-  })
   for (const p of piers.slice(1)) {
     const dock = jetty()
     dock.position.set(p.x, 0, p.z)
@@ -510,7 +541,7 @@ export function createView(canvas) {
           ? 9
           : o.style
       const r3dKey = realisticPropKey(o)
-      const r3dTag = r3dKey ? r3dKey + ':' + world3dEpoch : ''
+      const r3dTag = r3dKey || ''
       let m = props.get(o.id)
       if (
         !m ||
@@ -568,9 +599,10 @@ export function createView(canvas) {
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
-      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake'].includes(o.type)) {
+      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep'].includes(o.type)) {
         const hide = !axes.eyes && dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
-        m.material = hide ? faint : m.base
+        if (m.isRealistic3d) m.visible = !hide
+        else m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide
       }
       const inn =
@@ -684,6 +716,7 @@ export function createView(canvas) {
       }
   }
   function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock, editor) {
+    if (meter) renderer.info.reset()
     const boatPlan = planning === 'boat'
     const boatSpot = boatPlan ? launchSpot(state.me, state.ice, state.boats) : null
     site.visible =
@@ -933,7 +966,7 @@ export function createView(canvas) {
       const attire =
         remote.type === 'player'
           ? [
-              useRealistic ? 'r' + avatarEpoch + ':' + getAvatarMode() : 'c',
+              useRealistic ? avatarRevision(remote) : 'c',
               remote.mount,
               remote.vehicle,
               !!remote.boat,
@@ -1022,6 +1055,7 @@ export function createView(canvas) {
         m.step = previous?.step ?? 0
         m.walk = previous?.walk ?? 0
         m.pace = previous?.pace ?? 0
+        m.run = previous?.run ?? 0
         m.swing = 0
         const shadow = new T.Mesh(shade, shadows)
         shadow.rotation.x = -Math.PI / 2
@@ -1211,9 +1245,11 @@ export function createView(canvas) {
         underground ? 0.92 : night,
         actor.activity,
         actor.sneak,
+        !kit.mount && !kit.boat && !kit.vehicle ? leapPhase(state.me, clock) : 0,
       )
       hands.render(renderer)
     }
+    meter?.()
   }
   return {
     draw,
