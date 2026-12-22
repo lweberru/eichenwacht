@@ -1227,6 +1227,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return refreshPack(true)
     }
     if (page === 'guilds' && e.target.type === 'radio') return previewCrest(main)
+    if (page === 'wardrobe') preview(main, state.me.outfit)
   }
   main.oninput = (e) => {
     if (e.target.id === 'pack-search') {

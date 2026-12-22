@@ -2,7 +2,7 @@ import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
 import { equipped, accessories } from './gear.js'
 import { hero } from './models.js'
-import { realisticHero, isRealisticReady } from './realisticHero.js'
+import { realisticHero, isRealisticReady, getAvatarMode, onAvatarReady } from './realisticHero.js'
 import * as T from './vendor/three.module.min.js'
 
 export function atelier(p = {}) {
@@ -79,9 +79,19 @@ export function modelPreview(holder, p, angle) {
   canvas.getContext('2d').drawImage(renderer.domElement, 0, 0)
   holder.replaceChildren(canvas)
 }
+let lastPreview = null
+let lastPortrait = null
+onAvatarReady(() => {
+  if (lastPreview && lastPreview.root.isConnected) preview(lastPreview.root, lastPreview.outfit)
+  if (lastPortrait && lastPortrait.el.isConnected) {
+    lastPortrait.el.dataset.key = ''
+    portrait(lastPortrait.el, lastPortrait.p)
+  }
+})
 export function preview(root, outfit = 0) {
   const holder = root.querySelector('.mannequin')
   if (!holder) return
+  lastPreview = { root, outfit }
   const { look, color } = readLook(root)
   draw(look, color, outfit)
   const canvas = document.createElement('canvas')
@@ -91,8 +101,10 @@ export function preview(root, outfit = 0) {
   holder.replaceChildren(canvas)
 }
 export function portrait(el, p) {
+  lastPortrait = { el, p }
   const kit = equipmentView(p)
-  const key = JSON.stringify([p.look, p.color, p.outfit, kit.accessories, kit.armorTier])
+  const kind = p.look?.gender === 1 ? 'female' : 'male'
+  const key = JSON.stringify([getAvatarMode(), isRealisticReady(kind), p.look, p.color, p.outfit, kit.accessories, kit.armorTier])
   if (el.dataset.key === key) return
   el.dataset.key = key
   draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier })
@@ -128,13 +140,21 @@ function draw(
   }
   const role = kit.armorTier === undefined ? 'hero' : 'armor'
   const kind = look?.gender === 1 ? 'female' : 'male'
+  const realistic = isRealisticReady(kind) && realisticHero(role, color, weapon, '', { look, outfit, ...kit })
   const body =
-    (!close && isRealisticReady(kind) && realisticHero(role, color, weapon, '', { look, outfit, ...kit })) ||
+    realistic ||
     hero(role, color, weapon, '', {
       look,
       outfit,
       ...kit,
     })
+  if (close && realistic) {
+    const h = ([1, 1.04, 0.85, 1.09][look?.race || 0] || 1) * (look?.gender === 1 ? 0.96 : 1)
+    Object.assign(camera, { top: 0.44 * h, bottom: -0.44 * h, left: -0.44 * h, right: 0.44 * h })
+    camera.updateProjectionMatrix()
+    camera.position.set(0, h * 2.08, 6)
+    camera.lookAt(0, h * 2.02, 0)
+  }
   body.animate(0, 0, 0)
   body.rotation.y = angle
   if (fit) {
