@@ -218,6 +218,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 ## Offen
 
+- [ ] Die neuen Kreaturenmodelle gemäß [Phase 4 des 3D-Ausbauplans](docs/3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) einzeln einbinden und im Spiel prüfen. Seit dem 22. Dezember 2026 führt der Plan jede Art und jeden Weltboss separat. `node tools/studio/phase4.mjs` gleicht die Liste mit dem Spielkatalog ab und zeigt den Fortschritt.
 - [ ] Bergungen in umkämpften Gebieten mit menschlichen Spielern beobachten. Nach längeren Umwegen oder bei dauerhafter Bewachung kann der Beutel vor der Rückkehr verfallen.
 - [ ] Neue Teamsuche auf langen Wegen zu Weltbossen mit menschlicher Teamleitung erproben. Begrüßungen in belebten Orten und Materialverbrauch bei langen Einsätzen beobachten.
 

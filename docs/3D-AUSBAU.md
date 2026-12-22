@@ -53,8 +53,135 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 4 · Kreaturen, Reittiere & Bosse (Ausbau)
 
-- [ ] **Reittiere** (Pferde, Sattel & Zaumzeug passend zum neuen Charakter-Stil)
-- [ ] **Ausgewählte Kreaturen & Weltbosse** Schritt für Schritt auf 3D-Qualität anheben
+**Ausgangsstand am 22. Dezember 2026 · 0.69.1**
+
+Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die bisherigen Kreaturen sind bereits dreidimensional. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Zum Start ist noch kein solches Modell für eine Kreatur im Live-Spiel bestätigt.
+
+**Status pro Eintrag** · ☐ Offen → In Arbeit → Modell → Im Test → ☑ Live mit Version und Commit
+
+| Arbeitspaket | Umfang | Einstieg |
+| --- | ---: | --- |
+| [Reittiere](#41--reittiere) | 3 | Auenschecke mit und ohne Reiter |
+| [Vierbeiner und Hoftiere](#42--vierbeiner-und-hoftiere) | 8 | Waldwolf als Gegner und Begleiter |
+| [Humanoide Gegner](#43--humanoide-gegner) | 7 | Orkkrieger mit geführter Waffe |
+| [Flugwesen](#44--flugwesen) | 6 | Schnee-Eule mit Flügelschlag und Gleitflug |
+| [Kleine und ungewöhnliche Körperformen](#45--kleine-und-ungewöhnliche-körperformen) | 8 | Glutspinne mit acht Beinen |
+| [Gewässer](#46--gewässer) | 3 | Riffhai an der Wasserlinie |
+| [Riesen, Untote und Dungeonwächter](#47--riesen-untote-und-dungeonwächter) | 8 | Weidenwächter mit beweglichen Ästen |
+| [Großwesen](#48--großwesen) | 5 | Frostmammut mit Rüssel und Stoßzähnen |
+| [Champions](#49--champions) | 1 gemeinsame Prüfung | Grundmodell und Champion nebeneinander |
+| [Weltbosse](#410--weltbosse) | 8 Varianten | Jeweils nach dem zugehörigen Grundmodell |
+
+Die ersten acht Pakete enthalten alle 46 Arten aus dem [Kreaturenkatalog](../client/depths.js) und beide [Hoftiere](../server/farms.js). Zu den 46 Arten gehören 39 kampffähige Kreaturen, vier friedliche Wildtiere und drei Reittiere. Die sieben Begleiter sind bei ihrer jeweiligen Art vermerkt. Dungeon-Endbosse zählen ebenfalls nur einmal.
+
+### So arbeiten wir die Liste ab
+
+1. **Eine Zeile auswählen.** Als erste Vorlagen bieten sich Auenschecke, Waldwolf und Orkkrieger an. Bei paralleler Arbeit die gewählte Zeile gleich mit `· **In Arbeit**` und einem Kürzel oder Branch markieren.
+2. **Modell bauen.** Vorder-, Seiten- und Rückansicht abgleichen, Modell und Texturen erzeugen, in Blender bereinigen und als optimiertes `.glb` exportieren. Den Status durch `· **Modell**` mit Pfad oder Vorschau-Link ersetzen.
+3. **Animieren und einbinden.** Skelett und Gewichtung an den Körperbau anpassen. Das 53-Knochen-Rig aus Phase 0 ist für Menschen ausgelegt. Ruhe, Fortbewegung, Richtungswechsel, Treffer und den jeweils passenden Angriff oder die Flucht prüfen. Wenn die neue Figur im Client läuft, den Zusatz durch `· **Im Test**` ersetzen.
+4. **Im Spiel prüfen.** Die pro Art vorgeschlagene Bewegung oder Besonderheit ansehen. Größe, Bodenkontakt, Zielauswahl, Trefferzeitpunkt, Geräusche und Sicht auf die eigene Figur mit dem bisherigen Modell vergleichen. Bei Begleitern auch Folgen, Füttern und Wasserpassagen prüfen. Auf Desktop und iPad Bildrate und Ladezeit mit mehreren Exemplaren im Bild vergleichen. Fehlende Gerätetests kennzeichnen. Bei Ladefehlern muss das bisherige Modell einspringen.
+5. **Abhaken.** Bis zur bestätigten Veröffentlichung bleibt `[ ]` stehen. Erst nach Test und Live-Prüfung auf `[x]` setzen und am Zeilenende `· **Live**` mit Spielversion und Link zum Umbau-Commit ergänzen. Ein Eintrag ohne Zusatz ist offen. Die Zeile bleibt an ihrem Platz.
+
+**Fortschritt anzeigen.** Im Projektstamm gibt `node tools/studio/phase4.mjs` den Stand je Gruppe sowie alle begonnenen und abgeschlossenen Umbauten aus. Der Abgleich meldet fehlende oder doppelte Einträge. Die Haken in dieser Datei sind die maßgebliche Liste.
+
+### 4.1 · Reittiere
+
+Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und Absteigen, Schritt, Galopp, Sprung, Schwimmen und Angriffe aus dem Sattel mit beiden Avatarvarianten testen.
+
+- [ ] **Auenschecke** (`pinto`) · Prototyp für Pferderig, Scheckung, Sattel und Zaumzeug. Hände, Zügel und Füße des Reiters in der Seitenansicht kontrollieren.
+- [ ] **Steppenfalbe** (`dun`) · Falbfarbenes Fell, dunkle Mähne und längerer Galoppschritt. Auch das Zugpferd der Postkutsche prüfen.
+- [ ] **Frostschimmel** (`frostmare`) · Helles Winterfell und wehende Mähne. Hufkontakt bei höchstem Reittempo und Kontrast auf Schnee prüfen.
+
+### 4.2 · Vierbeiner und Hoftiere
+
+- [ ] **Waldwolf** (`wolf`) · Begleiter. Sichtbare Schulterbewegung im Lauf, geducktes Anschleichen und Biss. Wildes und gezähmtes Exemplar nebeneinander testen.
+- [ ] **Rotfuchs** (`fox`) · Begleiter. Bewegliche Ohren, schlanke Schnauze und buschiger Schwanz im schnellen Richtungswechsel.
+- [ ] **Wildkeiler** (`boar`) · Begleiter. Borstenkamm, Hauer und tiefer Kopfstoß aus kurzem Anlauf.
+- [ ] **Zottelbär** (`bear`) · Schwerer Gang mit Schulterbewegung, dichtes Fell und weit ausholender Prankenhieb.
+- [ ] **Kronenhirsch** (`stag`) · Begleiter. Verzweigtes Geweih, federnder Lauf und angehobener Kopf beim Durchqueren von Wasser.
+- [ ] **Wiesenhase** (`hare`) · Begleiter. Abstoß mit beiden Hinterläufen, Landung und angelegte Ohren bei der Flucht.
+- [ ] **Kuh** (`cow`) · Hoftier. Wiederkäuen, Grasen, Schwanzschlag und langsames Wenden am Zaun.
+- [ ] **Schwein** (`pig`) · Hoftier. Bodennahe Schnauze beim Wühlen, kurze Schritte und Flucht im Gehege.
+
+### 4.3 · Humanoide Gegner
+
+- [ ] **Orkkrieger** (`orc`) · Gedrungener Gang, Leder und Eisen, Ausholen und Durchziehen des Waffenhiebs. Auch in der Orkbande testen.
+- [ ] **Orkhäuptling** (`orcChief`) · Breite Schulterpanzer und schwere Waffe. Im gemischten Trupp schon an der Silhouette erkennbar.
+- [ ] **Schattenritter** (`dreadKnight`) · Dunkle Platten, geschlossener Helm und schwerer Schritt. Lesbarkeit in der Nebelfeste und im Sternenriss prüfen.
+- [ ] **Dunkelelfen-Späher** (`drowScout`) · Leichte Rüstung, geduckte Haltung und klarer Ablauf von Zielen und Schuss.
+- [ ] **Dunkelelfen-Klinge** (`drowBlade`) · Zwei getrennt geführte Klingen, Ausfallschritt und Rückkehr in Kampfhaltung.
+- [ ] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze.
+- [ ] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar.
+
+### 4.4 · Flugwesen
+
+- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser.
+- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm.
+- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten.
+- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff.
+- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen.
+- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen.
+
+### 4.5 · Kleine und ungewöhnliche Körperformen
+
+- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer.
+- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss.
+- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken.
+- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß.
+- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung.
+- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff.
+- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten.
+- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen.
+
+### 4.6 · Gewässer
+
+- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve.
+- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche.
+- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer.
+
+### 4.7 · Riesen, Untote und Dungeonwächter
+
+- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen.
+- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung.
+- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten.
+- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen.
+- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen.
+- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen.
+- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen.
+- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen.
+
+### 4.8 · Großwesen
+
+- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen.
+- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen.
+- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz.
+- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen.
+- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber.
+
+### 4.9 · Champions
+
+- [ ] **Champion-Darstellung** (`champion`) · Für die gemeinsame Darstellung Größe, goldene Färbung und Bodenring prüfen. Je eine geeignete vierbeinige, humanoide und fliegende Art neben ihrer Normalform testen. Bei weiteren Umbauten die Champion-Variante der jeweiligen Art mitprüfen, sofern sie als Champion auftreten kann.
+
+Der [Champion-Status](../server/hunts.js) kann bei mehreren Gegnerarten auftreten. Die bisherige [Skalierung](../client/combat.js) beträgt ×1,32 für Champions und ×1,65 für Weltbosse. Eine Variante darf die Materialien gleichzeitig sichtbarer Normalformen nicht verändern.
+
+### 4.10 · Weltbosse
+
+Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgenden Merkmale sind Gestaltungsziele. Erst die Grundart fertigstellen, dann die Bossvariante separat abhaken. Farbe, Größe, Silhouette, Warnflächen und Ankündigung der Angriffe im Gruppenkampf prüfen.
+
+- [ ] **Rauchnarbe** (`dragon`) · Glutdrache mit vernarbtem Flügel, rauchenden Schuppenfugen und weithin sichtbarem Glutrachen.
+- [ ] **Der Eisenschmied** (`golem`) · Eisengolem mit glühendem Brustofen und einem hammerförmigen Unterarm.
+- [ ] **Der Torbrecher** (`troll`) · Frosttroll mit vereistem Rammbock auf der Schulter und weit ausgeholtem Schlag.
+- [ ] **Nachtzahn** (`wyrm`) · Lindwurm mit dunklem Schuppenkamm, hellen Fangzähnen und kontrastreicher Flügelunterseite.
+- [ ] **Grimmfaust** (`orcChief`) · Orkhäuptling mit gepanzerter Faust, Kerben im Schulterpanzer und eigenem Kriegszeichen.
+- [ ] **Frostklaue** (`drake`) · Eiswyvern mit ausgeprägter Eiskrone und durchscheinenden Krallen.
+- [ ] **Graurücken** (`bear`) · Zottelbär mit silbergrauer Rückenmähne, vernarbter Schnauze und kräftigen Pranken.
+- [ ] **Der Wurzelkönig** (`treant`) · Weidenwächter mit knorriger Astkrone, leuchtendem Stammkern und schweren Wurzelarmen.
+
+### Technische Prüfpunkte
+
+- Der [Einstieg für Kreaturenmodelle](../client/models.js) ist `animal(type, saddled)`. Die bisherigen Formen liegen in [horse.js](../client/horse.js), [wildlife.js](../client/wildlife.js), [foes.js](../client/foes.js), [creatures.js](../client/creatures.js) und [livestock.js](../client/livestock.js). [view.js](../client/view.js) setzt unter anderem Elitefarben und die Wasserhöhe.
+- Die Namen und Rollen stehen im [Handbuch](../HANDBUCH.md#kreaturen). Typkennungen, Kampfwerte, Beute und Spawnregeln bleiben beim Grafikumbau erhalten.
+- Gezielt mit `node --test tests/graphics.test.js tests/fauna.test.js tests/animal.test.js` prüfen. Danach `npm test` und Sichtprüfung im Spiel. Versionsnummer und Teststand beim Release in [FEATURES.md](../FEATURES.md) nachtragen.
 
 ---
 
