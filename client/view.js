@@ -23,6 +23,7 @@ import { activated } from './labyrinth.js'
 import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
+import { realisticHero, isRealisticReady, getAvatarMode, onAvatarReady } from './realisticHero.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
@@ -183,6 +184,10 @@ export function createView(canvas) {
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
   const vessels = new Map()
+  let avatarEpoch = 0
+  onAvatarReady(() => {
+    avatarEpoch++
+  })
   for (const p of piers.slice(1)) {
     const dock = jetty()
     dock.position.set(p.x, 0, p.z)
@@ -857,9 +862,15 @@ export function createView(canvas) {
                   ? 'hero'
                   : 'friend'
               : remote.type
+      const useRealistic =
+        remote.type === 'player' &&
+        !remote.vehicle &&
+        !remote.boat &&
+        isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male')
       const attire =
         remote.type === 'player'
           ? [
+              useRealistic ? 'r' + avatarEpoch + ':' + getAvatarMode() : 'c',
               remote.mount,
               remote.vehicle,
               !!remote.boat,
@@ -891,7 +902,8 @@ export function createView(canvas) {
           remote.type === 'npc' ||
           remote.type === 'guard' ||
           remote.type === 'farmer'
-            ? hero(
+            ? (useRealistic && realisticHero(role, remote.color, remote.weapon, '', remote)) ||
+              hero(
                 role,
                 remote.color,
                 remote.weapon,
@@ -900,7 +912,7 @@ export function createView(canvas) {
               )
             : animal(role)
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
-        if (remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
+        if (!useRealistic && remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
           const surface = remote.id === p.id ? (remote.veiled ? veiled : foreground) : outlaw
           m.traverse((piece) => {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface

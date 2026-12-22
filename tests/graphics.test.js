@@ -724,3 +724,20 @@ test('Legendary/mythic gear triggers periodic dancing light wisps and engraved r
   m.animate(3.8, 0, 0)
   assert.equal(wisps[0].visible, false)
 })
+
+test('Realistic modular glTF avatars ship cleanly as valid GLBs and keep classic avatar toggle/fallback intact', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { getAvatarMode, setAvatarMode, realisticHero } = await import('../client/realisticHero.js')
+  assert.equal(getAvatarMode(), 'realistic')
+  setAvatarMode('classic')
+  assert.equal(getAvatarMode(), 'classic')
+  setAvatarMode('realistic')
+  assert.equal(getAvatarMode(), 'realistic')
+  // In headless Node (no loaded GLB), realisticHero cleanly returns null so callers fall back to classic hero().
+  assert.equal(realisticHero('armor', 0, 'blade', '', { look: { gender: 1 } }), null)
+  for (const file of ['hero-female.glb', 'hero-male.glb']) {
+    const buf = readFileSync(new URL('../client/art/avatars/' + file, import.meta.url))
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', file + ' must have valid glTF binary header')
+    assert.ok(buf.length > 200_000 && buf.length < 1_500_000, file + ' stays compact for web & iPad')
+  }
+})

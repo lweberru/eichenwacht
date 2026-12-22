@@ -2,6 +2,7 @@ import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
 import { equipped, accessories } from './gear.js'
 import { hero } from './models.js'
+import { realisticHero, isRealisticReady } from './realisticHero.js'
 import * as T from './vendor/three.module.min.js'
 
 export function atelier(p = {}) {
@@ -125,11 +126,15 @@ function draw(
     camera.position.set(0, h * 2.2, 6)
     camera.lookAt(0, h * 2.04, 0)
   }
-  const body = hero(kit.armorTier === undefined ? 'hero' : 'armor', color, weapon, '', {
-    look,
-    outfit,
-    ...kit,
-  })
+  const role = kit.armorTier === undefined ? 'hero' : 'armor'
+  const kind = look?.gender === 1 ? 'female' : 'male'
+  const body =
+    (!close && isRealisticReady(kind) && realisticHero(role, color, weapon, '', { look, outfit, ...kit })) ||
+    hero(role, color, weapon, '', {
+      look,
+      outfit,
+      ...kit,
+    })
   body.animate(0, 0, 0)
   body.rotation.y = angle
   if (fit) {

@@ -20,6 +20,7 @@ import { outfits } from './appearance.js'
 import { art } from './itemArt.js'
 import { wears, thresholdWear, repairCost, damageRange, critChance } from './combat.js'
 import { modelPreview } from './wardrobe.js'
+import { getAvatarMode, isRealisticReady } from './realisticHero.js'
 import { slotKey } from './keyboard.js'
 import { binding } from './bindings.js'
 
@@ -384,7 +385,18 @@ export function characterSheet(p, now, view) {
 export function showFigure(main, p, view) {
   main.querySelector('[data-hero-name]').textContent = p.name
   const el = main.querySelector('.kit-model')
-  const key = JSON.stringify([p.color, p.look, p.outfit, p.equipment, p.enchants, p.weapon, view.angle])
+  const kind = p.look?.gender === 1 ? 'female' : 'male'
+  const key = JSON.stringify([
+    getAvatarMode(),
+    isRealisticReady(kind),
+    p.color,
+    p.look,
+    p.outfit,
+    p.equipment,
+    p.enchants,
+    p.weapon,
+    view.angle,
+  ])
   if (key !== view.key) {
     modelPreview(el, p, view.angle)
     view.canvas = el.firstChild

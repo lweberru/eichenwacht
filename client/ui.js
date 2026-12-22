@@ -36,6 +36,7 @@ import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
+import { getAvatarMode, setAvatarMode } from './realisticHero.js'
 import { residence, boatsSection } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
@@ -1013,6 +1014,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (!op) return
     if (op === 'enchant') return send({ op: 'enchant', item: b.dataset.item, rune: b.dataset.rune })
     if (op === 'resetWindows') return windows.reset()
+    if (op === 'avatarStyle') {
+      setAvatarMode(getAvatarMode() === 'realistic' ? 'classic' : 'realistic')
+      signature = ''
+      return render()
+    }
     if (op === 'layoutKeys') {
       useClassic(!classic)
       signature = ''
@@ -1297,7 +1303,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
                 ]
               : page === 'settings'
-                ? [settingsTab, p.name, p.voice || '', p.karma, lite, sound.enabled, state.online, ...restKey(state)]
+                ? [settingsTab, getAvatarMode(), p.name, p.voice || '', p.karma, lite, sound.enabled, state.online, ...restKey(state)]
                 : page === 'map'
                   ? [
                       mapTab,
@@ -2115,6 +2121,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
+          button(
+            'Avatare · ' + (getAvatarMode() === 'realistic' ? 'Realistisch (3D)' : 'Klassisch'),
+            'avatarStyle',
+          ) +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +
           (document.body.classList.contains('touch') && !p.trip
             ? '<button data-stick-position>Steuerkreis verschieben</button>'

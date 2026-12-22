@@ -72,6 +72,7 @@ const mime = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.woff2': 'font/woff2',
+  '.glb': 'model/gltf-binary',
 }
 const directory = createDirectory({ game, release, env: process.env })
 const pages = createPages({ root, release, env: process.env })
