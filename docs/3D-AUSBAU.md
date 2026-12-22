@@ -185,4 +185,83 @@ Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgende
 
 ---
 
+## Phase 5 · Spielerhäuser, Schiffe und Postkutsche
+
+**Ausgangsstand am 22. Dezember 2026 · 0.72.0**
+
+Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolgen den Umbau auf die neuen 3D-Modelle. Die Wohnhäuser der Ortschaften bleiben in Phase 2. Hier geht es um selbst gebaute Häuser, ihre begehbaren Innenräume und die Fahrzeuge der Spieler und der Reiselinien.
+
+| Arbeitspaket | Prüfpunkte | Erste Probe im Spiel |
+| --- | ---: | --- |
+| [Außenansichten](#51--spielerhäuser-von-außen) | 5 | Waldhütte bauen und zum Landhaus erweitern |
+| [Innenräume](#52--begehbare-innenräume) | 4 | Hütte betreten, umsehen und wieder verlassen |
+| [Einrichtung](#53--möbel-und-gildenstein) | 8 | Bett verschieben, Ofen einbauen und übernachten |
+| [Private Schiffe](#54--private-schiffe) | 6 | Segelkahn zu Wasser lassen und unter einer Brücke hindurchfahren |
+| [Küstensegler](#55--küstensegler-im-linienverkehr) | 2 | Vom Anleger bis zum Zielhafen mitfahren |
+| [Postkutsche](#56--postkutsche) | 3 | Fahrt mit Zugpferd durch eine enge Ortsdurchfahrt |
+
+**Reihenfolge.** Zuerst eine Waldhütte von der Bauvorschau bis zur Übernachtung fertigstellen. Danach die weiteren Größen mit denselben Bauteilen ausstatten. Auf dem Wasser zuerst den Segelkahn mit einem Sitz erproben, dann die größeren Schiffe. Den Wagenkasten kann man unabhängig vom Pferd bauen.
+
+**Fortschritt.** Wie in [Phase 4](#so-arbeiten-wir-die-liste-ab) pro Zeile `Offen → In Arbeit → Modell → Im Test → Live` pflegen. Die Kennungen in Klammern ordnen die Prüfpunkte den Bauplänen, Möbeln und Fahrzeugen zu. Erst nach Sichtprüfung und Veröffentlichung `[x]` setzen und **Live** mit Version und Commit verlinken. `node tools/studio/phase5.mjs` zählt den Fortschritt und meldet fehlende oder doppelte Zeilen.
+
+### 5.1 · Spielerhäuser von außen
+
+- [ ] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen.
+- [ ] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben.
+- [ ] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne.
+- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Die gewählte Größe in Vorschau und gebautem Haus vergleichen. Auf demselben Grundstück zweimal erweitern. Eingang, Baugrenzen, Abstände zu Nachbarn und Sicht auf die Figur prüfen.
+- [ ] **Verfall und Reparatur** (`house.wear`) · Alle fünf Zustände von gepflegt bis unbewohnbar durchspielen. Lose Schindeln, verwittertes Holz und vernagelte Öffnungen je Stufe zeigen. Nach der Reparatur müssen Schäden wieder verschwinden.
+
+Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Erzeugen des Außenmodells in [models.js](../client/models.js) und beim Wiederverwenden geladener Modelle die Größe berücksichtigen. Heute teilen sich Spielerhäuser beim Bau denselben Wert für `style`. Ein Ausbau muss die Außenansicht auch ohne Neuanmeldung aktualisieren.
+
+### 5.2 · Begehbare Innenräume
+
+- [ ] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt.
+- [ ] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen.
+- [ ] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen.
+- [ ] **Eingang und Kamera** (`room.entry`) · Mit Eigentümer, Gast und unberechtigter Figur testen. Bei Drehung und flacher Ansicht verdeckende Wände ausblenden. Ich-Perspektive, Ausgang und Rückkehr vor das eigene Haus prüfen. Benachbarte Innenräume bleiben getrennt.
+
+### 5.3 · Möbel und Gildenstein
+
+- [ ] **Steinofen** (`stove`) · Gemauerte Feuerstelle, Glut und warmes Licht mit begrenzter Reichweite. Die Lichtquelle folgt beim Verschieben dem Ofen.
+- [ ] **Bett** (`bed`) · Holzrahmen, Strohsack und gefaltete Decke. Freie und belegte Schlafplätze bei Übernachtungen mit Gästen prüfen.
+- [ ] **Esstisch mit Stühlen** (`table`) · Tisch und Stühle gemeinsam drehen und verschieben. Die sichtbaren Stühle müssen innerhalb der Stellfläche bleiben.
+- [ ] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen.
+- [ ] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen.
+- [ ] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten.
+- [ ] **Gildenstein** (`guildstone`) · Behauener Stein mit dem gewählten Wappen. Schildfarben und Zeichen nach einem Umzug der Gilde prüfen. Der Zugang bleibt frei.
+- [ ] **Möbel verschieben** (`room.placement`) · Alle sechs Möbel mit Maus und Touch platzieren und drehen. Blockierte Wege testen. Mit einem Gast vergleichen und nach Hausausbau und Neuanmeldung die gespeicherten Positionen prüfen.
+
+Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). `houseInterior(room)` nutzt auch Räume von Händlern und das Schloss. Beim Umbau der Spielerhäuser einen Laden und den Thronsaal zur Kontrolle öffnen.
+
+### 5.4 · Private Schiffe
+
+- [ ] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen.
+- [ ] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren.
+- [ ] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen.
+- [ ] **Segelgestaltung** (`boat.sails`) · Acht Farben für Grund- und Akzentfarbe sowie alle sechs Muster auf beiden Segelseiten prüfen. Zwei verschieden gestaltete Schiffe nebeneinander vergleichen.
+- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Sitzpositionen bei Fahrt, Stillstand und Richtungswechsel aus Sicht des Steuermanns und eines Beobachters prüfen. Figuren folgen der Schiffsbewegung, Hände und Waffen bleiben sichtbar.
+- [ ] **Havarie und Reparatur** (`boat.wear`) · Alle fünf Zustände von seetüchtig bis fahruntüchtig zeigen. Beschädigtes Segel, Schlagseite, Feuer und Löschen mit Aktion oder Frost prüfen. Nach Reparatur und erneutem Laden vergleichen.
+
+[boats.js](../client/boats.js) liefert Baupläne, Segel, Sitzpositionen und die gemeinsame schmale Kollisionsbreite. `privateBoat()` baut das Schiff. [view.js](../client/view.js) steuert Wasserbewegung und Brandeffekte. Die neuen Modelle müssen auf den bestehenden Flüssen und unter den Brücken nutzbar bleiben.
+
+### 5.5 · Küstensegler im Linienverkehr
+
+- [ ] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen.
+- [ ] **Hafenfahrt** (`port.trip`) · Einsteigen, Ablegen, Kurvenfahrt, Ankunft und Aussteigen am Zielhafen ansehen. Sitzhaltung und Blick auf die Figur auch bei Schräglage und aus Sicht anderer Spieler prüfen.
+
+### 5.6 · Postkutsche
+
+- [ ] **Postkutsche** (`post`) · Lackierter Wagenkasten, gepolsterte Bank, Gepäck, Messinglaternen und vier einzeln drehbare Speichenräder. Ein- und Ausstieg an der Poststelle prüfen.
+- [ ] **Zugpferd und Geschirr** (`post.harness`) · Den [Steppenfalben aus Phase 4](#41--reittiere) mit Zaumzeug, Brustgeschirr, Zugsträngen und Deichsel verbinden. Hufe, Geschirr und Wagen dürfen sich in engen Kurven nicht durchdringen.
+- [ ] **Kutschfahrt** (`post.trip`) · Raddrehung an den zurückgelegten Weg koppeln, Trab und Federung beim Anfahren, Bremsen und auf Steigungen prüfen. Bei Halt stehen die Räder still. Kamera und Sitzposition bleiben ruhig.
+
+Für die Linienfahrten `transport(root, kind)` in [models.js](../client/models.js) sowie [Fahrwege](../client/routes.js) und [Reiseablauf](../server/visits.js) verwenden. Die Fahrpläne, Ziele und Preise bleiben erhalten.
+
+### Abnahme für Phase 5
+
+Je Baustein dieselbe Szene vor und nach dem Umbau bei Tag und Nacht vergleichen. Ladezeit und Bildrate am Desktop und auf dem iPad prüfen. Fehlende Gerätetests festhalten. Fällt ein Modell aus, muss die bisherige Darstellung weiter funktionieren. Vor der Veröffentlichung die passenden Tests aus `realm`, `guilds`, `seafaring`, `provinces` und `graphics` sowie `npm test` ausführen. Die Umstellung muss mit vorhandenen Häusern, Möbelpositionen, Schiffsfarben und Sitzplätzen funktionieren.
+
+---
+
 *Stand: 22. Dezember 2026 · Wird nach jedem getesteten und eingespielten Baustein abgehakt.*
