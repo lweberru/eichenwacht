@@ -81,7 +81,7 @@ def main():
     # Step 2: Run all multiview shapes with Hunyuan3D-2mv resident in VRAM
     mv_jobs = [p for p in prepared if p[0].get('mode', 'multiview') == 'multiview']
     meshes = {}
-    for job, out_path, stem, views in mv_jobs:
+    for job, out_path, stem, views in prepared:
         if job.get('resume') and os.path.isfile(out_path + '.ply'):
             import trimesh
             meshes[out_path] = trimesh.load(out_path + '.ply', process=False)
@@ -116,13 +116,15 @@ def main():
 
     # Step 3: Run all single-view shapes (weapons/thin props) with Hunyuan3D-2 resident in VRAM
     sv_jobs = [p for p in prepared if p[0].get('mode', 'multiview') == 'single']
-    if sv_jobs:
+    if any(p[1] not in meshes for p in sv_jobs):
         pipe_sv = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(
             'tencent/Hunyuan3D-2',
             subfolder='hunyuan3d-dit-v2-0',
             variant='fp16',
         )
         for job, out_path, stem, views in sv_jobs:
+            if out_path in meshes:
+                continue
             t1 = time.time()
             m = pipe_sv(
                 image=views['front'],
@@ -136,6 +138,9 @@ def main():
             m = degen(m)
             m = reducer(m, max_facenum=job.get('faces', 16000))
             meshes[out_path] = m
+            if job.get('resume'):
+                m.export(out_path + '.partial.ply')
+                os.replace(out_path + '.partial.ply', out_path + '.ply')
             print(f'[SHAPE-SV] {stem} ({len(m.faces)} faces) in {time.time() - t1:.1f}s', flush=True)
         del pipe_sv
         torch.cuda.empty_cache()

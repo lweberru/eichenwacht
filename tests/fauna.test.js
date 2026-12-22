@@ -47,6 +47,9 @@ test('All new models animate with finite coordinates, distinct call profiles and
 })
 test('New pets need their own food, defend their owner and persist, wild monsters fight and drop regional loot', () => {
   const g = new Game()
+  // The simulated hunt can outlast the first event timer. Starfall creates
+  // six independent pickups and would invalidate the empty-ground assertion.
+  g.db.events.enabled = false
   g.now = 12 * 60000
 
   const p = g.create('one', 'Marlis'),

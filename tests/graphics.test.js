@@ -820,6 +820,17 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
     'buildings/orc-lodge.glb',
     'buildings/post.glb',
     'buildings/woodshop.glb',
+    'weapons/battle-axe.glb',
+    'weapons/war-mace.glb',
+    'weapons/rapier.glb',
+    'weapons/crossbow.glb',
+    'weapons/wood-axe.glb',
+    'weapons/pickaxe.glb',
+    'weapons/fishing-rod.glb',
+    'buildings/windmill.glb',
+    'buildings/drow-house.glb',
+    'buildings/rune-ruin.glb',
+    'buildings/oak-bridge.glb',
   ]) {
     const buf = readFileSync(new URL('../client/art/' + rel, import.meta.url))
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', rel + ' must have valid glTF binary header')
@@ -838,6 +849,10 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
   assert.equal(buildingKeyFor({ type: 'barn' }), 'barn')
   assert.equal(buildingKeyFor({ type: 'farm' }), 'barn')
   assert.equal(buildingKeyFor({ type: 'lodge' }), 'orc-lodge')
+  assert.equal(buildingKeyFor({ type: 'mill' }), 'windmill')
+  assert.equal(buildingKeyFor({ type: 'drowHouse' }), 'drow-house')
+  assert.equal(buildingKeyFor({ type: 'ruin' }), 'rune-ruin')
+  assert.equal(buildingKeyFor({ type: 'bridge' }), 'oak-bridge')
   for (const type of ['watch', 'tower', 'keep'])
     assert.equal(buildingKeyFor({ type }), 'watchtower')
   for (const kind of ['wood', 'fish', 'port'])

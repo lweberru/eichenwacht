@@ -1,7 +1,7 @@
 """Normalize, decimate, ground-align (y=0), and WebP-compress a Hunyuan3D-2mv building or streetlamp GLB.
 
 Usage:
-  blender --background --python tools/studio/prep_building.py -- <input_raw.glb> <output.glb> <target_height_m> [target_tris]
+  blender --background --python tools/studio/prep_building.py -- <input_raw.glb> <output.glb> <target_height_m> [target_tris] [--mirror-left]
 """
 import os
 import sys
@@ -62,6 +62,15 @@ if cur_tris > int(TARGET_TRIS * 1.25):
     dec = obj.modifiers.new('Dec', 'DECIMATE')
     dec.ratio = max(0.1, TARGET_TRIS / cur_tris)
     bpy.ops.object.modifier_apply(modifier='Dec')
+
+if '--mirror-left' in argv:
+    # The oak bridge's right end has incomplete end posts. Preserve the intact
+    # half, including its painted UVs, and weld at the middle of the deck.
+    mirror = obj.modifiers.new('RebuildEnd', 'MIRROR')
+    mirror.use_bisect_axis[0] = True
+    mirror.use_bisect_flip_axis[0] = True
+    mirror.merge_threshold = 0.0001
+    bpy.ops.object.modifier_apply(modifier='RebuildEnd')
 
 for p in obj.data.polygons:
     p.use_smooth = True

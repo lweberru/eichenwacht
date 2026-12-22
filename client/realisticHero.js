@@ -63,18 +63,19 @@ for (const prefix of peoples)
       const name = prefix + style + suffix
       HERO_FILES[name] = 'hero-' + name + '.glb'
     }
-const WEAPON_FILES = {
-  'bow-ranger': 'bow-ranger.glb',
-  'sword-knight': 'sword-knight.glb',
-  'shield-knight': 'shield-knight.glb',
-  'staff-mage': 'staff-mage.glb',
-  cloak: 'cloak.glb',
+const weaponModels = {
+  archery: 'bow-ranger', blade: 'sword-knight', magic: 'staff-mage',
+  axe: 'battle-axe', mace: 'war-mace', fencing: 'rapier', crossbow: 'crossbow',
+  pick: 'pickaxe', rod: 'fishing-rod',
+}
+function heldModel(kit, weapon = kit.weapon) {
+  return kit.workTool === 'axe' ? 'wood-axe' : weaponModels[weapon]
 }
 
 export function resolveHeroKey(kind, kit = {}, weapon = '') {
   const female = kind === 'female' || kit?.look?.gender === 1
   const hasArmor = kit?.armorTier !== undefined
-  const w = weapon || kit?.weapon || ''
+  const w = kit?.poseWeapon || weapon || kit?.weapon || ''
   const role = hasArmor ? 'knight' : w === 'magic' || (kit?.outfit ?? 0) >= 3 ? 'mage' : 'ranger'
   const prefix = peoples[kit.look?.race] ?? ''
   return prefix + role + (female ? '-f' : '')
@@ -82,13 +83,81 @@ export function resolveHeroKey(kind, kit = {}, weapon = '') {
 
 // Loading a stranger's body must not rebuild characters that are already walking.
 export function avatarRevision(kit) {
-  const held = { blade: 'sword-knight', magic: 'staff-mage', archery: 'bow-ranger' }[kit.weapon]
   return [
     resolveHeroKey('', kit),
-    templates.has(held),
+    kit.workTool || '',
+    templates.has(heldModel(kit)),
     kit.shieldTier !== undefined && templates.has('shield-knight'),
     !!kit.accessories?.includes('cloak') && templates.has('cloak'),
   ].join('/')
+}
+
+// In the donor A-pose, some fingertips and sleeves were closer to belt
+// pouches than to their own forearm. Follow mesh edges below the armpits
+// to separate those surfaces before the first clone uses the shared skin.
+function separateSleeves(model, key) {
+  const race = Math.max(0, peoples.findIndex((prefix) => prefix && key.startsWith(prefix)))
+  const cut = [0.68, 0.66, 0.55, 0.61][race]
+  model.traverse((part) => {
+    if (!part.isSkinnedMesh || part.material.name !== 'Material_0') return
+    const { position: p, skinIndex: ids, skinWeight: weights } = part.geometry.attributes
+    if (!part.geometry.index || !p || !ids || !weights) return
+    const bones = part.skeleton.bones.map((b) => b.name)
+    const arm = bones.map((name) => /arm|hand|thumb|index|middle|ring|pinky/.test(name))
+    const parent = Int32Array.from({ length: p.count }, (_, i) => i)
+    const island = (i) => {
+      while (parent[i] !== i) i = parent[i] = parent[parent[i]]
+      return i
+    }
+    const join = (i, j) => { parent[island(i)] = island(j) }
+    const seams = new Map()
+    const below = (i) => p.getY(i) < cut * 2 - 1
+    for (let i = 0; i < p.count; i++) {
+      if (!below(i)) continue
+      // The exporter duplicates quantized positions at UV seams.
+      const xyz = p.getX(i) + p.getY(i) * 65536 + p.getZ(i) * 4294967296
+      if (seams.has(xyz)) join(i, seams.get(xyz))
+      else seams.set(xyz, i)
+    }
+    const triangles = part.geometry.index.array
+    for (let i = 0; i < triangles.length; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = triangles[i + j], b = triangles[i + (j + 1) % 3]
+        if (below(a) && below(b)) join(a, b)
+      }
+    }
+    const torso = new Set(), sleeves = new Set()
+    for (let i = 0; i < p.count; i++) {
+      if (!below(i)) continue
+      if (Math.abs(p.getX(i)) < 0.15) torso.add(island(i))
+      if (Math.abs(p.getX(i)) > 0.42) sleeves.add(island(i))
+    }
+    const kept = [0, 0, 0, 0]
+    for (let i = 0; i < p.count; i++) {
+      if (!below(i)) continue
+      const group = island(i), limb = sleeves.has(group)
+      if (limb === torso.has(group)) continue
+      // Fade back into the original shoulder blend near the armpit.
+      const retain = smoothStep((p.getY(i) + 1) / 2, cut - 0.036, cut)
+      let sum = 0, mixed = false
+      for (let j = 0; j < 4; j++) {
+        const weight = weights.getComponent(i, j)
+        const keep = arm[ids.getComponent(i, j)] === limb
+        if (!keep && weight > 0) mixed = true
+        kept[j] = keep ? weight : weight * retain
+        sum += kept[j]
+      }
+      if (!mixed) continue
+      if (sum) weights.setXYZW(i, kept[0] / sum, kept[1] / sum, kept[2] / sum, kept[3] / sum)
+      else {
+        const side = p.getX(i) > 0 ? 'l' : 'r'
+        const wrist = [0.52, 0.5, 0.4, 0.46][race]
+        const segment = p.getY(i) < wrist * 2 - 1 ? 'hand_' : 'lowerarm_'
+        ids.setX(i, bones.indexOf(limb ? segment + side : 'pelvis'))
+        weights.setXYZW(i, 1, 0, 0, 0)
+      }
+    }
+  })
 }
 
 const retryAt = new Map()
@@ -97,6 +166,7 @@ function loadTemplate(key, url) {
   if (!loading.has(key)) {
     const job = loader.loadAsync(url).then(
       (gltf) => {
+        if (HERO_FILES[key]) separateSleeves(gltf.scene, key)
         templates.set(key, gltf.scene)
         loading.delete(key)
         retryAt.delete(key)
@@ -115,18 +185,25 @@ function loadTemplate(key, url) {
 export function preloadAvatar(kind, kit = {}, weapon = '') {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
   const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
+  const held = heldModel(kit, weapon || kit.weapon)
   return Promise.all([
     loadTemplate(modelKey, './art/avatars/' + HERO_FILES[modelKey]),
-    ...Object.entries(WEAPON_FILES).map(([key, file]) => loadTemplate(key, './art/weapons/' + file)),
+    held && loadTemplate(held, './art/weapons/' + held + '.glb'),
+    kit.shieldTier !== undefined && loadTemplate('shield-knight', './art/weapons/shield-knight.glb'),
+    kit.accessories?.includes('cloak') && loadTemplate('cloak', './art/weapons/cloak.glb'),
   ])
 }
 
 export function isRealisticReady(kind, kit = {}, weapon = '') {
   if (avatarMode !== 'realistic') return false
   const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
-  if (templates.has(modelKey)) return true
-  preloadAvatar(modelKey, kit, weapon)
-  return false
+  const ready = templates.has(modelKey)
+  const held = heldModel(kit, weapon || kit.weapon)
+  const missing = (key) => !templates.has(key) && !loading.has(key) && !(retryAt.get(key) > Date.now())
+  if ((!ready && missing(modelKey)) || (held && missing(held)) ||
+    (kit.shieldTier !== undefined && missing('shield-knight')) ||
+    (kit.accessories?.includes('cloak') && missing('cloak'))) preloadAvatar(modelKey, kit, weapon)
+  return ready
 }
 
 // High-detail procedural RPG PBR textures (albedo detail + bump map) painted once per style.
@@ -463,6 +540,54 @@ function dancingWisp(colorHex) {
   return group
 }
 
+// Coordinates in metres in the exported prop's own frame, before the
+// grip rotates with the wrist. The origin of an asymmetric model lies
+// between its extremes, so it need not coincide with the shaft.
+const mounts = {
+  'bow-ranger': { yaw: -PI / 2, grip: [0.084, 0, 0], rune: [0.092, 0.195, 0.023, 0.156, 0.069] },
+  'sword-knight': { yaw: -PI / 2, tip: [0, 0.966, 0], rune: [0, 0.4, 0.014, 0.3, 0.107] },
+  'staff-mage': { grip: [0.061, 0, 0], tip: [0, 0.885, 0.025], rune: [-0.036, 0.36, 0.05, 0.23, 0.105, true] },
+  'battle-axe': { yaw: -PI / 2, tip: [0.227, 0.742, 0], rune: [0.113, 0.721, 0.029, 0.236, 0.103] },
+  'war-mace': { yaw: -PI / 2, tip: [-0.012, 0.802, 0.02], rune: [0, 0.375, 0.032, 0.22, 0.088] },
+  rapier: { yaw: -PI / 2, grip: [0.054, 0, 0], tip: [0.052, 1.085, 0.001], rune: [0.055, 0.41, 0.012, 0.19, 0.069] },
+  crossbow: { yaw: PI, tip: [0, 0.672, 0.066], rune: [0, 0.296, 0.047, 0.19, 0.073, true] },
+  'wood-axe': { yaw: -PI / 2, tip: [0.313, 0.654, 0] },
+  pickaxe: { yaw: -PI / 2, tip: [0.355, 0.799, 0] },
+  'fishing-rod': { tip: [0.015, 2.132, 0.005], width: 0.6 },
+}
+
+function engrave(model, rune, [x, y, depth, width, height, side], shield = false) {
+  const plate = runePlate(rune, width, height)
+  if (!plate) return
+  plate.name = shield ? 'shieldRune' : 'weaponRune'
+  plate.rotation.z = shield ? 0 : PI / 2
+  plate.rotation.y = side ? PI / 2 : 0
+  plate.position.set(x + (side ? depth : 0), y, side ? 0 : depth)
+  model.add(plate)
+  if (!shield) {
+    const reverse = plate.clone()
+    reverse.position.set(x - (side ? depth : 0), y, side ? 0 : -depth)
+    reverse.rotation.y += PI
+    model.add(reverse)
+  }
+}
+
+function projectile(bolt) {
+  const arrow = new T.Group()
+  arrow.name = bolt ? 'bolt' : 'arrow'
+  const shaft = new T.Mesh(new T.CylinderGeometry(0.007, 0.008, 0.82, 6), makeMat(0x8e633b))
+  const tip = new T.Mesh(new T.ConeGeometry(0.022, 0.07, 6), makeMat(0xdce6f0, { metalness: 0.88, roughness: 0.22 }))
+  const fin = new T.Mesh(new T.BoxGeometry(0.04, 0.004, 0.11), makeMat(0xd85a36))
+  shaft.rotation.x = tip.rotation.x = PI / 2
+  tip.position.z = 0.43
+  fin.position.z = -0.35
+  const cross = fin.clone()
+  cross.rotation.z = PI / 2
+  arrow.add(shaft, tip, fin, cross)
+  if (bolt) arrow.scale.z = 0.6
+  return arrow
+}
+
 function buildWeaponMesh(weapon, tier, runeId, accentHex) {
   const g = new T.Group()
   const wt = tier || 0
@@ -792,7 +917,6 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
-  const bForeL = bones.get('lowerarm_l')
 
   // Palm centres measured in the bind pose, relative to full model height.
   // The wrist joint alone leaves the grip floating above short forearms.
@@ -821,98 +945,81 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     return obj
   }
 
-  // Bone-mounted 3D Weapons (real Hunyuan3D Bow + procedural weapons/tools), Nocked Arrow & Shield!
-  let handWeapon = null
-  let bowAimWrap = null
-  let nockedArrow = null
-  let tipNode = null
-  const hasShield = Boolean(
-    bForeL && kit.shieldTier !== undefined && !['archery', 'crossbow', 'rod', 'pick', 'gather'].includes(weapon),
-  )
   const isBow = weapon === 'archery'
   const isCrossbow = weapon === 'crossbow'
   const isRod = weapon === 'rod'
-  const isPick = weapon === 'pick'
-  if (weapon !== 'wrestle' && weapon !== 'gather') {
-    const hostBone = isBow ? bHandL : bHandR
-    if (hostBone) {
-      const bowTpl = isBow && templates.get('bow-ranger')
-      if (bowTpl) {
-        // Dedicated aim-compensation group so raising the left arm keeps the 3D bow DEAD VERTICAL and the arrow HORIZONTAL!
-        bowAimWrap = new T.Group()
-        handWeapon = bowTpl.clone(true)
-        // The bow's mesh origin sits between string and handle.
-        handWeapon.position.set(0, 0, -0.084)
-        handWeapon.rotation.set(0.08, -PI * 0.5, 0.04)
-        bowAimWrap.add(handWeapon)
-        // Visible nocked arrow that appears & slides cleanly backward along the draw axis during full draw!
-        nockedArrow = new T.Group()
-        const shaft = new T.Mesh(
-          new T.CylinderGeometry(0.0065, 0.0065, 0.82, 6),
-          makeMat(0x8e633b, { roughness: 0.72 }),
-        )
-        shaft.rotation.x = PI / 2
-        const tip = new T.Mesh(new T.ConeGeometry(0.02, 0.07, 6), makeMat(0xdce6f0, { metalness: 0.88, roughness: 0.22 }))
-        tip.rotation.x = PI / 2
-        tip.position.z = 0.43
-        const fletch = new T.Mesh(new T.BoxGeometry(0.04, 0.004, 0.11), makeMat(0xd85a36, { roughness: 0.8 }))
-        fletch.position.z = -0.35
-        const fletch2 = fletch.clone()
-        fletch2.rotation.z = PI / 2
-        nockedArrow.add(shaft, tip, fletch, fletch2)
-        nockedArrow.visible = false
-        bowAimWrap.add(nockedArrow)
-        tipNode = new T.Object3D()
-        tipNode.position.set(0.02, 0.04, 0.46)
-        bowAimWrap.add(tipNode)
-        attachWorld(hostBone, bowAimWrap, ...palm(true).toArray())
-      } else {
-        const wTpl =
-          weapon === 'blade'
-            ? templates.get('sword-knight')
-            : weapon === 'magic'
-              ? templates.get('staff-mage')
-              : null
-        if (wTpl) {
-          handWeapon = wTpl.clone(true)
-          const grip = palm(false)
-          if (weapon === 'magic') grip.x -= 0.057
-          attachWorld(hostBone, handWeapon, ...grip.toArray(), weapon === 'magic' ? 0.24 : PI * 0.48)
-        } else {
-          handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
-          attachWorld(
-            hostBone,
-            handWeapon,
-            ...palm(false).toArray(),
-            weapon === 'magic' ? 0.28 : isCrossbow ? 0 : isRod ? PI * 0.58 : PI * 0.48,
-            0,
-            0,
-          )
-        }
-        tipNode = new T.Object3D()
-        tipNode.position.set(
-          0,
-          isRod ? 2.12 : weapon === 'magic' ? 1.05 : isCrossbow ? 0.12 : 0.96,
-          isCrossbow ? 0.56 : 0,
-        )
-        handWeapon.add(tipNode)
+  const hasShield = bHandL && kit.shieldTier !== undefined && !kit.workTool &&
+    !['archery', 'crossbow', 'rod', 'pick', 'gather'].includes(weapon)
+  const host = isBow ? bHandL : bHandR
+  const restPitch = isBow ? 0 : weapon === 'magic' ? 0.24 : isRod ? 1.82 : PI * 0.48
+  let grip, handWeapon, nockedArrow
+  if (host && weapon !== 'wrestle' && weapon !== 'gather') {
+    grip = new T.Group()
+    grip.name = 'grip'
+    attachWorld(host, grip, ...palm(isBow).toArray(), restPitch)
+    const key = heldModel(kit, weapon)
+    const template = templates.get(key)
+    const rune = kit.workTool ? undefined : kit.weaponRune
+    const tip = new T.Object3D()
+    tip.name = 'weaponTip'
+    if (template) {
+      const mount = mounts[key]
+      handWeapon = template.clone(true)
+      handWeapon.name = key
+      handWeapon.rotation.y = mount.yaw || 0
+      if (mount.width) handWeapon.scale.set(mount.width, 1, mount.width)
+      if (mount.grip) handWeapon.position.fromArray(mount.grip).negate().applyQuaternion(handWeapon.quaternion)
+      if (mount.rune && rune) engrave(handWeapon, rune, mount.rune)
+      if (mount.tip) tip.position.fromArray(mount.tip)
+    } else {
+      handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, rune, accentHex)
+      handWeapon.name = 'fallback-' + weapon
+      if (isCrossbow) handWeapon.rotation.x = -PI / 2
+      if (isBow) {
+        handWeapon.rotation.y = -PI / 2
+        handWeapon.position.z = -(0.52 + (kit.weaponTier || 0) * 0.025) * 0.58
       }
+      tip.position.set(0, isRod ? 2.12 : weapon === 'magic' ? 1.05 : isCrossbow ? 0.13 : 0.96, isCrossbow ? 0.56 : 0)
     }
+    grip.add(handWeapon)
+    if (isBow) {
+      tip.position.set(0.02, 0.03, 0.46)
+      grip.add(tip)
+    } else handWeapon.add(tip)
+    if (isBow || isCrossbow) {
+      nockedArrow = projectile(isCrossbow)
+      nockedArrow.visible = false
+      if (isCrossbow) {
+        // The bolt points down the stock and ends exactly at the launch point.
+        nockedArrow.rotation.x = -PI / 2
+        nockedArrow.position.copy(tip.position).applyQuaternion(handWeapon.quaternion).add(handWeapon.position)
+        nockedArrow.position.y -= 0.465 * nockedArrow.scale.z
+      }
+      grip.add(nockedArrow)
+    }
+    root.weaponGrip = () => grip.getWorldPosition(new T.Vector3())
+    root.weaponTip = () => tip.getWorldPosition(new T.Vector3())
   }
   if (hasShield) {
-    const shTpl = templates.get('shield-knight')
-    const sh = shTpl ? shTpl.clone(true) : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
-    // Mount cleanly OUTSIDE the left forearm/wrist with generous clearance so ZERO arm or fingers ever poke through the shield!
-    attachWorld(bForeL, sh, 0.22, -0.15, 0.14, 0.06, PI * 0.42, -0.08)
+    const shield = templates.get('shield-knight')
+    const sh = shield ? shield.clone(true) : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
+    sh.name = 'shield'
+    if (shield && kit.shieldRune) engrave(sh, kit.shieldRune, [0.051, 0.145, 0.05, 0.31, 0.108], true)
+    // Keep the boss above the clenched hand and its decorated face upright.
+    const strap = palm(true).add(new T.Vector3(0.104, -0.118, 0.086))
+    attachWorld(bHandL, sh, ...strap.toArray(), 0.94, 0.62, 0.51)
   }
 
-  // Expose exact 3D weapon/bow tip world position so arrows, bolts & spell trails launch directly from the bow/weapon!
-  const tipWorld = new T.Vector3()
-  if (tipNode) {
-    root.weaponTip = () => {
-      root.updateMatrixWorld(true)
-      return tipNode.getWorldPosition(tipWorld).clone()
-    }
+  // Compensate for bone roll and for the entire arm chain, not just elbow
+  // pitch. Targets are local to the character, so turning also turns the shot.
+  const aimAngles = new T.Euler(0, 0, 0, 'YXZ')
+  const aimRotation = new T.Quaternion(), parentRotation = new T.Quaternion()
+  function aim(weight, pitch, yaw = 0, roll = 0) {
+    if (!grip || weight <= 0) return
+    parentRotation.identity()
+    for (let node = grip.parent; node !== bodyWrap; node = node.parent) parentRotation.premultiply(node.quaternion)
+    aimRotation.setFromEuler(aimAngles.set(pitch, yaw, roll))
+    grip.quaternion.slerp(parentRotation.invert().multiply(aimRotation), weight)
   }
 
   // Removable 3D medieval pleated Cloak — STRICTLY ONLY visible when a Cloak is equipped!
@@ -1049,17 +1156,22 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const atk = root.motion ? attackPhase(root.motion, t) : null
     const work = Boolean(root.motion?.work)
     const workWeapon = work ? root.motion?.weapon || weapon : null
-    const workU = work && root.motion?.ms ? Math.max(0, Math.min(1, ((t - root.motion.began) * 1000) / root.motion.ms)) : 0
+    const workU = work && atk ? atk.u : 0
     // Smooth windup -> strike -> follow-through curve (zero abrupt jerky jumps!)
     const smoothBell = work ? sin(workU * PI) : 0
-    const windup = work ? Math.pow(sin(Math.min(1, workU / 0.45) * PI), 1.3) * (workU < 0.45 ? 1 : 0) : 0
-    const strike = work && workU >= 0.35 ? sin(((workU - 0.35) / 0.65) * PI) : 0
+    const windup = work && atk ? atk.load : 0
+    const strike = work && atk ? atk.hit : 0
+    const rodRest = -0.48 + 0.04 * sin(t * 1.8)
 
+    const melee = !work && !isBow && !isCrossbow && !isRod && handWeapon && atk
     const bowShot = !work && isBow && atk ? atk : null
     const bowActive = !work ? (bowShot ? bowShot.active : isBow && hit > 0.02 ? hit : 0) : 0
     const bowDraw = !work ? (bowShot ? bowShot.load : isBow && hit > 0.02 ? hit : 0) : 0
     const bowRecoil = !work && bowShot ? bowShot.hit : 0
     const xbowActive = !work ? (isCrossbow && atk ? atk.active : isCrossbow && hit > 0.02 ? hit : 0) : 0
+    const twist = work || isBow ? 0 : isCrossbow ? 0.34 * xbowActive :
+      melee ? -0.31 * melee.load + (melee.thrust ? 0.49 : 0.38) * melee.hit : hit * 0.46
+    if (melee?.spin && !rider && water < 0.25) bodyWrap.rotation.y = 2 * PI * smoothStep(melee.u, 0.17, 0.9)
     const task = !rider && water < 0.3 && effort < 0.15 ? root.activity : null
     const taskW = task?.weight || 0
     const sneak = !rider && water < 0.3 ? root.sneak || 0 : 0
@@ -1109,26 +1221,23 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     poseWorld(
       'spine_02',
       breath + footRun * 0.05 + workPitch * 0.35 + taskPitch * 0.35,
-      -k * 0.05 + (!isBow && !work ? hit * 0.26 : 0) + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
+      -k * 0.05 + twist * 0.56 + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
       0,
     )
     poseWorld(
       'spine_03',
       breath + workPitch * 0.25 + taskPitch * 0.2,
-      (!isBow && !work ? hit * 0.2 : 0) + bowYaw * 0.34 + workYaw * 0.15,
+      twist * 0.44 + bowYaw * 0.34 + workYaw * 0.15,
       0,
     )
     poseWorld(
       'head',
       -footRun * 0.14 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
-      0.06 * sin(t * 1.2) - bowYaw * 1.18 - workYaw * 0.4 + (task?.gaze || 0) * taskW * 0.4,
+      0.06 * sin(t * 1.2) - bowYaw * 1.18 - twist * 0.7 - workYaw * 0.4 + (task?.gaze || 0) * taskW * 0.4,
       0,
     )
 
-    // Keep bow & nocked arrow DEAD VERTICAL & aimed straight along +Z when raising the left bow arm!
-    if (bowAimWrap) {
-      bowAimWrap.rotation.set(1.48 * bowActive, 0, 0)
-    }
+    if (grip) grip.rotation.set(restPitch, 0, 0)
 
     // Arms: Archery straight along +Z, distinct one-handed Woodcutting / Mining / Flower-Picking / Fishing, Shield guard, Swim, Walk/Run!
     const swing = sin(phase - 0.12) * groundStride * (rider ? 0.12 : 1)
@@ -1155,15 +1264,18 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       )
       poseWorld('lowerarm_r', -0.35 * bowActive - 0.45 * bowDraw, 1.32 * bowDraw + 0.2 * bowRecoil, 0)
       if (nockedArrow) {
-        nockedArrow.visible = bowDraw > 0.08 && bowRecoil < 0.22
-        nockedArrow.position.set(0.02, 0.03, 0.28 - 0.24 * bowDraw)
+        nockedArrow.visible = bowDraw > 0.08 && !bowShot?.drive
+        nockedArrow.position.set(0.02, 0.03, 0.235 - 0.24 * bowDraw)
       }
+      aim(bowActive, 0)
     } else if (xbowActive > 0.02) {
-      poseWorld('upperarm_l', -1.15 * xbowActive, 0.35 * xbowActive, -0.25)
-      poseWorld('lowerarm_l', -0.55 * xbowActive, 0.4 * xbowActive, 0)
-      poseWorld('upperarm_r', -1.25 * xbowActive, -0.12 * xbowActive, 0.2)
-      poseWorld('lowerarm_r', -0.45 * xbowActive, -0.25 * xbowActive, 0)
-      if (nockedArrow) nockedArrow.visible = false
+      const recoil = atk?.through || 0
+      poseWorld('upperarm_l', -0.95 * xbowActive, -0.78 * xbowActive, -0.13)
+      poseWorld('lowerarm_l', -0.96 * xbowActive, -0.48 * xbowActive)
+      poseWorld('upperarm_r', -0.38 * xbowActive + 0.14 * recoil, 0.16 * xbowActive, -0.24 * xbowActive)
+      poseWorld('lowerarm_r', -1.95 * xbowActive, 0.79 * xbowActive)
+      aim(xbowActive, PI / 2 - 0.09 * recoil)
+      if (nockedArrow) nockedArrow.visible = xbowActive > 0.15 && !atk?.drive
     } else if (workWeapon === 'gather') {
       // Fluid ONE-HANDED flower / herb picking:
       // Right hand reaches smoothly down to pluck the flower & lifts toward belt; left hand counter-balances calmly!
@@ -1176,10 +1288,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     } else if (workWeapon === 'axe') {
       // Fluid ONE-HANDED side-diagonal woodcutting chop:
       // Right hand sweeps smoothly out to the right-side, then chops diagonally across into the trunk; left arm counter-balances!
-      poseWorld('upperarm_r', -1.15 * windup - 0.92 * strike, -0.78 * windup + 0.65 * strike, 0.88 * windup + 0.12 * strike)
-      poseWorld('lowerarm_r', -0.75 * windup - 0.28 * strike, 0.32 * strike, 0)
+      poseWorld('upperarm_r', -1.15 * windup - 0.92 * strike, -0.78 * windup + 0.12 * strike, 0.88 * windup + 0.12 * strike)
+      poseWorld('lowerarm_r', -0.75 * windup - 0.28 * strike, 0.08 * strike, 0)
       poseWorld('upperarm_l', 0.35 * windup - 0.25 * strike, 0, -0.32 - 0.22 * smoothBell)
       poseWorld('lowerarm_l', -0.42 - 0.25 * smoothBell, 0, 0)
+      aim(windup + strike, 0.34 + 1.06 * (atk?.drive || 0), -1.17 * windup - 0.68 * strike, -0.76)
       if (nockedArrow) nockedArrow.visible = false
     } else if (workWeapon === 'pick') {
       // Fluid ONE-HANDED mining pickaxe swing:
@@ -1188,23 +1301,25 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('lowerarm_r', -0.82 * windup - 0.22 * strike, 0, 0)
       poseWorld('upperarm_l', 0.32 * windup - 0.15 * strike, 0, -0.28 - 0.26 * smoothBell)
       poseWorld('lowerarm_l', -0.38 - 0.32 * smoothBell, 0, 0)
+      aim(windup + strike, -1.02 + 3.09 * (atk?.drive || 0), 0.52 * strike)
       if (nockedArrow) nockedArrow.visible = false
     } else if (workWeapon === 'rod') {
       // Fluid ONE-HANDED fishing cast / reel-in tug: left arm relaxes slightly outward for balance!
       const reel = root.motion?.slot === 1
       poseWorld(
         'upperarm_r',
-        reel ? -0.55 - 0.95 * smoothBell : -0.45 - 1.25 * windup - 0.65 * strike,
-        -0.1,
-        0.16,
+        rodRest - (reel ? 0.95 * smoothBell : 1.25 * windup + 0.65 * strike),
+        -0.08 - 0.02 * smoothBell,
+        0.12 + 0.04 * smoothBell,
       )
-      poseWorld('lowerarm_r', -0.38 - 0.55 * windup - 0.25 * strike, 0, 0)
-      poseWorld('upperarm_l', 0.18 * smoothBell, 0, -0.24 - 0.14 * smoothBell)
-      poseWorld('lowerarm_l', -0.32, 0, 0)
+      poseWorld('lowerarm_r', -0.36 - 0.55 * windup - 0.25 * strike, 0, 0)
+      poseWorld('upperarm_l', 0.05 + 0.13 * smoothBell, 0, -0.16 - 0.22 * smoothBell)
+      poseWorld('lowerarm_l', -0.22 - 0.1 * smoothBell, 0, 0)
+      aim(windup + strike, reel ? 0.67 + 0.24 * strike : -0.48 + 1.95 * (atk?.drive || 0), 0.25 * strike)
       if (nockedArrow) nockedArrow.visible = false
     } else if (isRod && effort < 0.25) {
       // Idle fishing rod hold: relaxed one-handed right rod hold + gentle bobbing, left arm relaxed at side!
-      poseWorld('upperarm_r', -0.48 + 0.04 * sin(t * 1.8), -0.08, 0.12)
+      poseWorld('upperarm_r', rodRest, -0.08, 0.12)
       poseWorld('lowerarm_r', -0.36, 0, 0)
       poseWorld('upperarm_l', 0.05, 0, -0.16)
       poseWorld('lowerarm_l', -0.22, 0, 0)
@@ -1230,8 +1345,29 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         poseWorld('upperarm_l', -swing * armAmp + sweep, 0, -0.14 - spread)
         poseWorld('lowerarm_l', elbow, 0, 0)
       }
-      poseWorld('upperarm_r', swing * armAmp + sweep - slash, 0, 0.14 + spread)
-      poseWorld('lowerarm_r', elbow - hit * 0.42, 0, 0)
+      if (melee) {
+        const { load, hit: drive, active, thrust, heavy, guard, spin, slot } = melee
+        const caster = weapon === 'magic'
+        const overhead = heavy || weapon === 'mace'
+        const raise = thrust ? 0.24 : overhead ? 1.71 : guard ? 0.72 : 1.05
+        const extend = thrust ? 1.32 : caster ? 1.05 : overhead ? 0.74 : 0.94
+        const pull = thrust ? 1.23 : overhead ? 0.75 : 0.49
+        poseWorld('upperarm_r',
+          (swing * armAmp + sweep) * (1 - active) - raise * load - extend * drive,
+          (overhead ? -0.13 : -0.53) * load + 0.17 * drive,
+          0.14 + spread - (spin ? 0.75 : 0.22) * load,
+        )
+        poseWorld('lowerarm_r', elbow * (1 - active) - pull * load - (thrust ? 0.12 : 0.28) * drive)
+        const low = weapon === 'mace' && slot >= 1
+        const start = caster ? -0.43 : thrust ? 1.15 : overhead ? -0.62 : guard ? 0.36 : 0.77
+        const finish = caster ? 1.08 : low ? 2.13 : weapon === 'axe' ? 1.47 : 1.65
+        const chop = !overhead && weapon === 'axe'
+        aim(active, start + (finish - start) * melee.drive, (overhead || thrust ? -0.12 : -0.74) * load +
+          (thrust ? -0.04 : chop ? -0.47 : 0.16) * drive, chop ? -0.59 : 0)
+      } else {
+        poseWorld('upperarm_r', swing * armAmp + sweep - slash, 0, 0.14 + spread)
+        poseWorld('lowerarm_r', elbow - hit * 0.42, 0, 0)
+      }
     }
 
     // Reset the ankles on transitions to swimming and riding.

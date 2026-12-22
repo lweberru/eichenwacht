@@ -8,6 +8,10 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 ---
 
+**Umstellung nach Abschluss des Ausbaus**
+
+- [ ] Sobald der komplette Modellbestand einschließlich Kreaturen, Häusern, Schiffen und Kutsche umgestellt und geprüft ist, die neuen Modelle zum Standard machen und die manuelle Auswahl entfernen. Auch gespeicherte Einstellungen, Anmeldung, Vorschau, Handbuch und Tests berücksichtigen. Technischen Rückfall bei Ladefehlern getrennt behandeln. Bis dahin bleibt die Auswahl bestehen.
+
 ## Phase 0 · 3D-Produktionspipeline
 
 - [x] **Generisches 3D-Feature-Toggle** (`3D-Modelle · Neu (3D-Ausbau)` / `Klassisch`) unter **Einstellungen → Grafik & Kamera** angelegt (steuert künftig zentral alle Phasen 1–5)
@@ -66,15 +70,17 @@ Bei zehn sichtbaren, animierten Orkrittern mit voller Ausrüstung meldete Three.
 - [x] **Farbwahl für alle 24 Körper** (`0.78.0`). `avatarColors.js` erzeugt getrennte Masken für Haut, Haare und Bart, Stoff und Akzente. Die Figur übernimmt die gespeicherten Farben. [Völker und Farben vergleichen](https://eichenwacht.klue.de/voelker.html).
 - [x] **Kopfschutz und Schmuck** (`0.78.0`). Fünf Ausrüstungsstufen mit Ringen und Amuletten, Runenglyphen und bewegtem Licht am Kronenhelm. Auch bei der Figurenauswahl sichtbar.
 - [ ] **Frisuren, eigenständige Körper für „Divers“ und Feinschliff der Proportionen**. Die Farbmasken folgen der vorhandenen Textur, Übergänge an Haaransatz und Hals stichprobenartig prüfen.
-- [ ] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
+- [x] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
-  - [ ] Weitere Waffen & Werkzeuge (Streitaxt, Streitkolben, Rapier, Armbrust, Holzfälleraxt, Spitzhacke, Angelrute)
+  - [x] **Streitaxt** (5.300 Dreiecke), **Streitkolben** (4.700), **Rapier** (5.200) und **Armbrust** (6.299) als separate Modelle in `client/art/weapons/` (`0.79.0`).
+  - [x] **Holzfälleraxt** (4.599), **Spitzhacke** (4.699) und **Angelrute** (4.799) als eigenständige Arbeitsgeräte (`0.79.0`). Bei der Arbeit bleibt die Körperklasse erhalten. Das Werkzeug ersetzt die Kampfwaffe nur für die Aktion.
+  - [x] **Techniken, Schild und Runen** in der [Völkeransicht](https://eichenwacht.klue.de/voelker.html). Die zehn Gegenstände lassen sich auch mit Touch wählen und ihre Animationen wiederholen.
 - [x] **Ausgangsbilder & Prompts im Repo archiviert** (`tools/studio/sources/` + `prompts.json`, kompakt als WebP außerhalb von `client/`, `0.74.0`)
-- [ ] **Kampf-, Schild- & Tätigkeits-Animationen (53-Knochen-Skelett)**
+- [x] **Kampf-, Schild- & Tätigkeits-Animationen (53-Knochen-Skelett)**
   - [x] **Schildarm-Haltung** ohne Arm-/Hand-Durchdringung + sauberer Schwert-/Waffenwinkel
   - [x] **Bogen-Schieß-Animation** (Seitwärtsdrehung, senkrecht gehobener Bogen, sichtbarer eingelegter Pfeil, Zug zur Wange & Pfeilstart direkt ab Bogenspitze via `weaponTip()`)
   - [x] **Grund-Tätigkeits-Animationen** integriert: Holzfällen (Axt-Schwung), Erz schürfen (Spitzhacke `pick`), Angeln (Angelrute `rod` + Schnurspitze), Kräutersammeln (`gather`), Schleichen & alle Handwerks-/Meditations-/Ess-/Trink-Posen (`activityPose`)
-  - [ ] Feinschliff & eigene 3D-Werkzeuge (Spitzhacke, Holzfälleraxt, Angelrute als eigene Hunyuan3D-`.glb`) passend zum neuen Stil
+  - [x] Eigene Werkzeuge und Griffpositionen, Klingenausrichtung und Schnurspitze der Angelrute. `prep_weapon.py` schneidet mit `--center-grip` auf Griffhöhe durch das Modell. Die Tests in `tests/held_gear.test.js` prüfen die Ausrichtung und an allen 24 Körpern, dass die Hand beim Ausfall keine Gürteldreiecke mitzieht. `separateSleeves()` korrigiert die Gelenkgewichte beim Laden.
 
 ---
 
@@ -92,11 +98,13 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 - [x] **Schreinerei, Fischhaus und Hafenmeisterei** teilen sich `woodshop.glb` (7 Schreinereien, 10 Fischhäuser und 4 Hafenmeistereien).
 - [x] **Schloss Abendrot** (`client/art/buildings/palace.glb`, 374 KB, `0.77.0`)
 - [x] **Marktstände** (`client/art/buildings/stall.glb`, 167 KB, 5×) & **Dorfbrunnen** (`client/art/buildings/well.glb`, 149 KB, 5×, `0.77.0`)
-- [ ] **Externe Weltgebäude im selben 3D-Stil:**
+- [x] **Externe Weltgebäude im selben 3D-Stil**
   - [x] **Scheunen & Bauernhöfe** (`client/art/buildings/barn.glb`, 240 KB, `barn` 6× + `farm` 1×, `0.77.0`)
   - [x] **Wachtürme und Burgfried** mit `watchtower.glb` für `watch`, `tower` und `keep`.
   - [x] **Orklager** mit `orc-lodge.glb` für die acht Langhäuser.
-  - [ ] **Windmühlen (`mill` 2×), Dunkelelfen-Häuser (`drowHouse` 4×), Ruinen (`ruin` 5×) & Brücken**
+  - [x] **Windmühlen** (`mill` 2×) mit separatem, wetterabhängig drehendem Flügelrad. 14.500 Dreiecke am Turm und 2.512 am Rotor (`0.79.0`).
+  - [x] **Dunkelelfenhäuser** (`drowHouse` 4×) und **Runenruinen** (`ruin` 5×) mit je 14.500 Dreiecken.
+  - [x] **Eichenbrücken** (11 über den Hauptfluss und 8 über Nebenläufe). `bridgeViews.js` passt Spannweite und Winkel an den jeweiligen Übergang an. Deckhöhe 0,204 m. Beim erneuten Export `prep_building.py` mit `1.85 14400 --mirror-left` verwenden. Das fertige Modell hat 15.404 Dreiecke.
   *(Innenausbau aller Gebäude folgt planmäßig erst in Phase 5.)*
 - [x] **Kleinere Modelle für die Ortschaften** (`0.77.0`). Gebäude desselben Typs teilen sich Materialien. Die Wohnhäuser verwenden Kontaktschatten. Die Bildrate hängt vom Gerät und der Szene ab.
 
@@ -107,6 +115,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 - [x] **Mittelalterliche Straßenlaternen** (geschmiedete Hängelaterne an Eichenholzpfosten auf Steinsockel – `client/art/buildings/streetlamp.glb`, 263 KB, alle 63 Ortslaternen, `0.75.0`)
 - [x] **Tag-/Nacht-Automatik**: Alle 63 Ortslaternen schalten sich **nachts automatisch ein** (warmes flackerndes Laternenlicht, leuchtender Kern + dynamische Punktlichter auf den nächsten Laternen) und **tagsüber automatisch aus** (`client/view.js`, `client/realisticWorld.js`, `0.75.0`)
 - [x] **Warme beleuchtete Gebäudefenster** (`0.78.0`). 154 Fenster und zwei Feuerstellen an zwölf Gebäudetypen, mit stufenlosem Übergang und Flackern. [Tag und Nacht vergleichen](https://eichenwacht.klue.de/ortschaften.html).
+- [x] **Mühlenfenster, violette Dunkelelfenfenster und Runen** (`0.79.0`). Jetzt insgesamt 173 Fenster an 14 Gebäudetypen, zwei Feuerstellen und sechs pulsierende Runeneinlagen.
 
 ---
 

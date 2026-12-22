@@ -614,6 +614,44 @@ function sails() {
   cyl(timber, 0, 0, -0.35, 0.3, 1.34, 1, 10, PI / 2)
   lump(gold, 0, 0, 0.41, 0.23)
 }
+
+// One shared geometry. The GLB contains the bearing, so the sails
+// and the front cap can turn together without rotating the mill itself.
+export function windmillRotor() {
+  const rotor = cached('windmillRotor', () => {
+    function canvas() {
+      const cloth = new T.PlaneGeometry(1, 1, 8, 24)
+      const { position, uv } = cloth.attributes
+      for (let i = 0; i < position.count; i++) {
+        const u = uv.getX(i), v = uv.getY(i)
+        const billow = sin(PI * u) * (0.068 + 0.019 * sin(PI * 16 * v))
+        const x = 0.045 + u * (0.57 + v * 0.1)
+        position.setXYZ(i, x, (0.92 + v * 2.4) / 3.4, 0.033 + u * 0.13 + billow)
+      }
+      cloth.computeVertexNormals()
+      return cloth
+    }
+    for (let j = 0; j < 4; j++) {
+      const a = j * PI / 2, s = sin(a), c = cos(a)
+      const point = (r, w = 0, z = 0) => [s * r + c * w, c * r - s * w, z]
+      beam(timber, 0, 0, 0, ...point(3.43), 0.13)
+      beam(0x92502a, ...point(0.86, 0.61, 0.14), ...point(3.39, 0.72, 0.14), 0.054)
+      shape('millCanvas', canvas, 0xe9d3a6, 0, 0, 0, 1, 3.4, 1, 0, 0, -a)
+      for (let k = 0; k <= 8; k++) {
+        const r = 0.92 + k * 0.3
+        beam(timber, ...point(r, -0.11, -0.025), ...point(r, 0.67 + k * 0.0125, 0.13), 0.043)
+      }
+      for (const r of [0.41, 0.77]) box(iron, ...point(r), 0.146, 0.064, 0.146, 0, 0, -a)
+      cyl(0xbe9053, ...point(0.18, 0.18, 0.16), 0.034, 0.06, 1, 8, PI / 2)
+    }
+    cyl(timber, 0, 0, -0.19, 0.19, 0.62, 1, 16, PI / 2)
+    cyl(iron, 0, 0, 0.04, 0.31, 0.16, 1, 16, PI / 2)
+    cyl(0x92502a, 0, 0, 0.12, 0.287, 0.07, 1, 16, PI / 2)
+    cyl(iron, 0, 0, 0.17, 0.14, 0.12, 0.86, 8, PI / 2)
+  })
+  rotor.position.set(-0.04, 5.1, 1.8)
+  return rotor
+}
 function stoneArch() {
   for (const j of [-1, 1]) {
     for (let i = 0; i < 7; i++)

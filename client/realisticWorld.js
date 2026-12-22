@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { getAvatarMode } from './realisticHero.js'
+import { windmillRotor } from './models.js'
 import { lightWindows } from './windowLights.js'
 
 const loader = new GLTFLoader()
@@ -23,6 +24,10 @@ const BUILDING_FILES = {
   woodshop: 'woodshop.glb',
   watchtower: 'watchtower.glb',
   'orc-lodge': 'orc-lodge.glb',
+  'drow-house': 'drow-house.glb',
+  'rune-ruin': 'rune-ruin.glb',
+  'oak-bridge': 'oak-bridge.glb',
+  windmill: 'windmill.glb',
   streetlamp: 'streetlamp.glb',
 }
 
@@ -39,6 +44,9 @@ const CAST_SHADOW_KEYS = new Set([
   'woodshop',
   'watchtower',
   'orc-lodge',
+  'drow-house',
+  'rune-ruin',
+  'windmill',
 ])
 
 function hashId(id = '') {
@@ -58,6 +66,10 @@ export function buildingKeyFor(o) {
   if (o.type === 'barn' || o.type === 'farm') return 'barn'
   if (o.type === 'watch' || o.type === 'tower' || o.type === 'keep') return 'watchtower'
   if (o.type === 'lodge') return 'orc-lodge'
+  if (o.type === 'mill') return 'windmill'
+  if (o.type === 'drowHouse') return 'drow-house'
+  if (o.type === 'ruin') return 'rune-ruin'
+  if (o.type === 'bridge') return 'oak-bridge'
   if (o.type === 'district') {
     return (o.r || 0) >= 2.6 || hashId(o.id) % 2 === 0 ? 'house-tall' : 'house-small'
   }
@@ -122,6 +134,10 @@ export function realisticProp(key, o) {
   group.add(model)
   group.position.set(o.x, 0, o.z)
   group.rotation.y = o.a || 0
+  if (key === 'windmill') {
+    group.rotor = windmillRotor()
+    group.add(group.rotor)
+  }
   if (key === 'streetlamp') {
     const bulb = new T.Mesh(sharedBulbGeo, sharedBulbMat)
     bulb.position.set(0.55, 2.52, 0)

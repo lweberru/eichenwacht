@@ -71,6 +71,24 @@ export const openings = {
     [],
     [],
   ],
+  'windmill': [
+    [[157, 197, 34, 9, 23, 'diamond'], [244, 276, 39, 9, 24, 'diamond'], [151, 342, 37, 9, 22, 'diamond']],
+    [[206, 110, 55, 10, 20, 'diamond']],
+    [[200, 109, 63, 11, 20, 'diamond'], [157, 197, 53, 9, 23, 'diamond'], [200, 277, 71, 11, 24, 'diamond']],
+    [[193, 110, 55, 10, 20, 'diamond']],
+  ],
+  'drow-house': [
+    [[189, 209, 101, 18, 53, 'lancet'], [211, 209, 101, 18, 53, 'lancet']],
+    [[205, 211, 127, 38, 51, 'lancet'], [166, 332, 123, 22, 44, 'lancet'], [264, 330, 123, 37, 48, 'lancet']],
+    [[200, 208, 142, 42, 59, 'lancet'], [157, 332, 140, 23, 44, 'lancet'], [243, 332, 139, 23, 44, 'lancet']],
+    [[195, 211, 128, 38, 51, 'lancet'], [136, 330, 123, 37, 48, 'lancet'], [233, 332, 124, 22, 44, 'lancet']],
+  ],
+  'rune-ruin': [
+    [[222, 150, 54, 22, 32, 'rune'], [183, 184, 54, 22, 34, 'rune'], [256, 183, 55, 25, 32, 'rune']],
+    [],
+    [[179, 152, 53, 20, 34, 'rune'], [148, 185, 53, 24, 30, 'rune'], [216, 185, 53, 25, 34, 'rune']],
+    [],
+  ],
   'watchtower': [
     [[172, 159, 64, 6, 11], [228, 159, 64, 6, 11], [200, 229, 48, 5, 10]],
     [[173, 159, 65, 6, 12], [229, 159, 65, 6, 12], [200, 230, 51, 5, 10]],
@@ -88,11 +106,12 @@ const clamp = (x) => Math.min(1, Math.max(0, x))
 // alpha the surface depth. The depth test keeps light off awnings and roofs.
 function paint(bytes, face, [cx, cy, depth, width, height, style]) {
   const fire = style === 'oven' || style === 'forge'
-  const arch = fire || style === 'arch'
+  const rune = style === 'rune'
+  const arch = fire || style === 'arch' || style === 'lancet'
   const reach = fire ? width : Math.min(width, height) * 0.64
   const padX = Math.ceil(width / 2 + reach)
   const padY = Math.ceil(height / 2 + reach)
-  const brightness = 0.57 + 0.39 * Math.sin(cx * 0.77 + cy * 0.17)
+  const brightness = rune ? 1 : 0.57 + 0.39 * Math.sin(cx * 0.77 + cy * 0.17)
   for (let y = -padY; y <= padY; y++) {
     for (let x = -padX; x <= padX; x++) {
       const px = cx + x, py = cy + y
@@ -100,19 +119,21 @@ function paint(bytes, face, [cx, cy, depth, width, height, style]) {
       const u = (x + 0.5) / width, v = (y + 0.5) / height
       const rim = arch ? 0.42 * Math.min(1, (2 * u) ** 2) : 0
       const dx = (Math.abs(u) - 0.5) * width
-      const dy = (Math.max(v, -v + rim) - 0.5) * height
+      const dy = (Math.max(v, -v + rim) + (rune ? Math.abs(u) : 0) - 0.5) * height
       const edge = clamp(0.55 - Math.max(dx, dy))
       const distance = Math.hypot(Math.max(0, dx), Math.max(0, dy))
       const bounce = clamp(1 - distance / reach) ** 2
       if (!bounce) continue
       const i = 4 * (px + (face % 2) * side + (py + Math.floor(face / 2) * side) * size)
       let glass = 0, hearth = 0
-      if (fire) {
+      if (rune) {
+        glass = clamp(0.9 - Math.abs(u) - Math.abs(v)) * edge
+      } else if (fire) {
         const flame = Math.sin(0.77 * x + 1.4 * Math.sin(0.4 * y)) * Math.cos(x * 0.46 + y * 0.21)
         const blaze = clamp(0.42 + v * 1.7 + flame * 0.37 - u * u * 2)
         hearth = edge * (0.03 + 0.97 * blaze ** 1.6) * (style === 'forge' ? 1 : 0.64)
       } else {
-        const bars = style === 'diamond'
+        const bars = style === 'diamond' || style === 'lancet'
           ? Math.sin((u + v) * 12) * Math.sin((u - v) * 12)
           : Math.min(width < 14 ? 1 : Math.abs(x + 0.5) / 2.45, height < 22 ? 1 : Math.abs(y + height * 0.13) / 2.1)
         const panes = 0.07 + 0.93 * clamp((Math.abs(bars) - 0.2) * 1.3)
@@ -142,15 +163,18 @@ function atlas(walls) {
 
 const twilight = { value: 0 }
 const seconds = { value: 0 }
+const runeTime = { value: 0 }
 export function updateWindowLights(night, t) {
   const x = clamp((night - 0.08) / 0.55)
   twilight.value = x * x * (3 - 2 * x)
   seconds.value = t
+  runeTime.value = t * 0.23
 }
 
 const fragment = `
 uniform sampler2D ewWindows;
 uniform float ewTwilight, ewTime;
+uniform vec3 ewGlass, ewSpill;
 varying vec3 ewLocal;
 varying float ewPhase;
 vec3 windowMask(vec2 point, vec2 tile, float depth) {
@@ -168,8 +192,8 @@ vec3 windowLight(vec3 albedo) {
     vec2(1.0, p.x >= 0.0 ? 0.0 : 1.0), abs(p.x));
   vec3 light = max(front, side);
   float pulse = 0.58 * sin(ewTime * 4.7 + ewPhase) + 0.42 * sin(ewTime * 8.3 + ewPhase * 3.0);
-  vec3 glass = light.r * vec3(2.3, 0.74, 0.155);
-  vec3 spill = light.g * (albedo + 0.022) * vec3(2.2, 0.65, 0.11);
+  vec3 glass = light.r * ewGlass;
+  vec3 spill = light.g * (albedo + 0.022) * ewSpill;
   vec3 fire = light.b * vec3(4.2, 0.08 + 0.43 * light.b, 0.012);
   return ewTwilight * ((glass + spill) * (1.0 + 0.044 * pulse) + fire * (1.0 + 0.16 * pulse));
 }
@@ -181,10 +205,13 @@ export function lightWindows(material, key) {
   const walls = openings[key]
   if (!walls) return
   const map = atlas(walls)
+  const violet = key === 'drow-house'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.ewWindows = { value: map }
+    shader.uniforms.ewGlass = { value: violet ? new T.Vector3(1.05, 0.4, 2.45) : new T.Vector3(2.3, 0.74, 0.155) }
+    shader.uniforms.ewSpill = { value: violet ? new T.Vector3(0.94, 0.3, 2.2) : new T.Vector3(2.2, 0.65, 0.11) }
     shader.uniforms.ewTwilight = twilight
-    shader.uniforms.ewTime = seconds
+    shader.uniforms.ewTime = key === 'rune-ruin' ? runeTime : seconds
     shader.vertexShader = 'varying vec3 ewLocal; varying float ewPhase;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>',
       '#include <begin_vertex>\newLocal = position; ewPhase = dot(modelMatrix[3].xz, vec2(1.73, 2.89));',

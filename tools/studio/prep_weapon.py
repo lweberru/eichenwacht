@@ -1,7 +1,7 @@
 """Normalize, decimate, and center a Hunyuan3D-2mv weapon/prop GLB for bone mounting in Eichenwacht.
 
 Usage:
-  blender --background --python tools/studio/prep_weapon.py -- <input_raw.glb> <output_prop.glb> <length_m> [grip_fraction] [target_tris]
+  blender --background --python tools/studio/prep_weapon.py -- <input_raw.glb> <output_prop.glb> <length_m> [grip_fraction] [target_tris] [--center-grip]
 
 Example:
   Sword (1.12m, grip at 18% from bottom): prep_weapon.py -- raw_sword.glb sword.glb 1.12 0.18 4500
@@ -56,6 +56,18 @@ sf = TARGET_LEN / cur_h
 cx = 0.5 * (min(xs) + max(xs))
 cy = 0.5 * (min(ys) + max(ys))
 z_grip = min(zs) + cur_h * GRIP_FRAC
+if '--center-grip' in argv:
+    # A blade, guard or reel can sit far off the axis of the shaft.
+    # Intersect the actual triangles so a lightly tessellated grip still works.
+    section = []
+    for edge in obj.data.edges:
+        a, b = (obj.data.vertices[i].co for i in edge.vertices)
+        if min(a.z, b.z) <= z_grip < max(a.z, b.z):
+            section.append(a.lerp(b, (z_grip - a.z) / (b.z - a.z)))
+    if not section:
+        raise ValueError('No geometry at the requested grip height')
+    cx = (min(p.x for p in section) + max(p.x for p in section)) / 2
+    cy = (min(p.y for p in section) + max(p.y for p in section)) / 2
 
 for v in obj.data.vertices:
     v.co.x = (v.co.x - cx) * sf

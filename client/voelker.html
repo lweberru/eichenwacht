@@ -37,6 +37,8 @@
       <label>Akzent<select id="accent"></select></label>
       <label>Helm<select id="helm"><option value="">Ohne</option></select></label>
       <label><input id="jewelry" type="checkbox"> Ring &amp; Kette</label>
+      <label id="shield-option" hidden><input id="shield" type="checkbox"> Schild</label>
+      <label id="rune-option"><input id="runes" type="checkbox"> Runen</label>
       <button id="restore">Zurücksetzen</button>
     </div>
     <div id="stage">
@@ -44,17 +46,23 @@
       <div id="labels"></div>
       <div id="status" role="status">Die Figuren werden geladen …</div>
     </div>
+    <div id="armory" role="group" aria-label="Waffen und Werkzeuge"></div>
     <div class="controls">
+      <div class="preview" role="group" aria-label="Aktion vorführen">
+        <select id="technique" aria-label="Angriff oder Arbeitsschritt"></select>
+        <button id="perform" disabled><span aria-hidden="true">▶</span> Zeigen</button>
+        <label><input id="repeat" type="checkbox"> Wiederholen</label>
+      </div>
       <div class="pace" role="group" aria-label="Bewegung">
         <button data-pace="0" aria-pressed="true">Stand</button>
         <button data-pace="1" aria-pressed="false">Gehen</button>
         <button data-pace="2" aria-pressed="false">Sprint</button>
       </div>
       <button id="jump">Springen</button>
-      <button id="rotate">Drehen ↻</button>
+      <button id="rotate" aria-label="Drehen"><span>Drehen </span>↻</button>
       <button id="front">Frontal</button>
     </div>
-    <p>Ziehe zum Drehen über die Figuren. Mit der Leertaste springen alle vier gleichzeitig.</p>
+    <p>Wähle eine Waffe oder ein Werkzeug zum Ausprobieren. Ziehen dreht die Figuren, die Leertaste lässt sie springen.</p>
   </main>
   <script type="module" src="voelker.js"></script>
 </body>

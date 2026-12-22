@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.78.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.79.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -186,6 +186,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | KI-Figuren | Die Figuren spielen auf der Oberfläche mit ausgewählten Rezepten, Kampf- und Zauberfolgen. Die Wegfindung über weite Entfernungen kann scheitern. Dialoge können unzutreffende Aussagen enthalten. Sie lösen keine Spielaktionen aus. Die Gewichte für passive Fertigkeiten beeinflussen die zugehörigen Tätigkeiten. Keine eigenständige Hauptgeschichte, Innenraum- oder Dungeonplanung. Hausbau und Gildengründung sind absichtlich gesperrt. |
 | Höfe | Kein Landbesitz oder Aussäen durch Spieler. Das Vieh wird nur durch gezielte Treffer verletzt. Die Sichtprüfung des Bauern berücksichtigt die eigene Scheune und Tarnung. |
 | Bewegungen | Verwandte Aktionen und Rezepte teilen sich Handgriffe. Die Figur arbeitet vor dem Körper. Hände und Werkzeug sind auf unebenem Gelände oder bei bewegten Tieren nicht immer exakt am Ziel. Beim Schlafen blendet die Figurenauswahl ein. Es bleibt keine schlafende Figur in der Welt. |
+| 3D-Vorschau | Vier Völker mit jeweils sechs Körpermodellen, sieben Waffen, drei Werkzeuge, Runen und Techniken in [Die vier Völker](https://eichenwacht.klue.de/voelker.html). 19 Modelle in [Ortschaften](https://eichenwacht.klue.de/ortschaften.html) einschließlich Windmühle, Dunkelelfenhaus, Runenruine und Eichenbrücke. Im Spiel vorerst unter **O → Grafik & Kamera → 3D-Modelle → Neu (3D-Ausbau)**. |
 | Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
 | iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
 | Anmeldung | Neue Anmeldung nach gewöhnlichem Verbindungsabbruch, Serverabsturz, abgelaufener Übergabe oder ohne Sitzungsspeicher. Bereits offene ältere Clients einmal von Hand neu laden. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
@@ -320,6 +321,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.79.0** hat 549 automatisierte Tests bestanden. Darunter sind die Ausrichtung der Waffen, Ärmel und Gürtel aller 24 Körper beim Ausfall, der Freigang der Windmühlenflügel und die tatsächliche Lauffläche an allen 19 Brücken. Die Völkeransicht wurde in Chromium von 320 bis 1366 Pixel Breite geprüft.
 - **0.78.0** hat 543 automatisierte Tests bestanden. Dazu kommen Chromium-Prüfungen der 24 Figuren und der Gebäudeansicht bei Tag und Nacht.
 - **0.77.0** hat 535 automatisierte Tests bestanden.
   - Der Vergleich bietet einen Dreieckszähler pro Figur. Der [optionale Leistungsmodus](https://eichenwacht.klue.de/spielen?leistung=1) misst Bildrate, Dreiecke und Zeichenaufrufe für die Spielwelt auf dem eigenen Gerät.

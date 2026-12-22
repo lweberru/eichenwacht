@@ -17,9 +17,13 @@ const buildings = {
   palace: 'Schloss Abendrot',
   watchtower: 'Wachturm',
   barn: 'Scheune',
+  windmill: 'Windmühle',
+  'oak-bridge': 'Eichenbrücke',
   well: 'Dorfbrunnen',
   stall: 'Marktstand',
   'orc-lodge': 'Orklager',
+  'drow-house': 'Dunkelelfenhaus',
+  'rune-ruin': 'Runenruine',
 }
 const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
@@ -166,6 +170,7 @@ lighting()
 show()
 renderer.setAnimationLoop((now) => {
   if (!current) return
+  if (current.rotor) current.rotor.rotation.z = now * 0.00056
   updateWindowLights(night, now / 1000)
   renderer.render(scene, camera)
 })

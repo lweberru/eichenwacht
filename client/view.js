@@ -25,6 +25,7 @@ import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
 import { realisticPropKey, realisticProp } from './realisticWorld.js'
+import { bridgeViews } from './bridgeViews.js'
 import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
@@ -219,8 +220,10 @@ export function createView(canvas) {
   scene.add(water)
   const worldBorder = createWorldBorder(scene, time, water.material.uniforms.grain.value)
   const float = fishingFloat(scene)
-  BRIDGES.forEach((z) => scene.add(bridgeModel(z)))
-  streamBridges.forEach((b) => scene.add(streamBridgeModel(b)))
+  const syncBridges = bridgeViews(scene, [
+    ...BRIDGES.map((z) => ({ classic: bridgeModel(z) })),
+    ...streamBridges.map((b) => ({ classic: streamBridgeModel(b), stream: b })),
+  ])
   const boat = fishingBoat()
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
@@ -483,6 +486,7 @@ export function createView(canvas) {
   scene.add(hearth)
   let interior, roomKey
   function sync(state, p, t, target) {
+    syncBridges()
     const key = JSON.stringify(state.me.room)
     if (key !== roomKey) {
       if (interior) scene.remove(interior)
@@ -600,7 +604,7 @@ export function createView(canvas) {
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
-      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep'].includes(o.type)) {
+      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin'].includes(o.type)) {
         const hide = !axes.eyes && dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
         if (m.isRealistic3d) m.visible = !hide
         else m.material = hide ? faint : m.base
@@ -943,7 +947,15 @@ export function createView(canvas) {
       const remote = entity.saddle
         ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, time) }
         : tool
-          ? { ...entity, weapon: tool, weaponTier: 0, shieldTier: undefined }
+          ? {
+              ...entity,
+              weapon: tool,
+              workTool: tool,
+              poseWeapon: entity.weapon,
+              weaponTier: 0,
+              weaponRune: undefined,
+              shieldTier: undefined,
+            }
           : entity
       if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
