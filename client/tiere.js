@@ -9,13 +9,10 @@ import { cadence } from './locomotion.js'
 import { leap, leapPhase, mountAirTime, mountLeapCooldown } from './relief.js'
 import { timing } from './combat.js'
 import { auraTexture, sorcery } from './sorcery.js'
+import { byId, clamp, facts, galleryViewport, measure, release } from './galleryViewport.js'
 
-const byId = (id) => document.getElementById(id)
-const tack = byId('tack'), stage = byId('stage'), canvas = byId('viewer')
-const notice = byId('notice'), compare = byId('compare'), pause = byId('pause')
-const collection = byId('collection')
+const tack = byId('tack'), notice = byId('notice'), compare = byId('compare')
 const { sin, cos, PI } = Math
-const clamp = (x, min, max) => Math.min(max, Math.max(min, x))
 const notes = {
   pinto: 'An den Obstwiesen verraten helle Flecken die Auenschecke. Sie lässt auch ungeübte Reiter in den Sattel.',
   dun: 'Die dunkle Mähne weht weit über den sandfarbenen Rücken. Steppenfalben ziehen auch die Postkutsche.',
@@ -36,24 +33,17 @@ const signature = {
   fox: ['Haken schlagen', 'turn'], stag: ['Geweih senken', 'bite'], hare: ['Flüchten', 'flee'],
   cow: ['Grasen', 'feed'], pig: ['Wühlen', 'feed'],
 }
-const params = new URLSearchParams(location.search)
-let type = beastTypes.includes(params.get('tier')) ? params.get('tier') : 'pinto'
+const view = galleryViewport({
+  ids: beastTypes, query: 'tier', angle: -1.02, name: (id) => entry(id).name,
+  preload: preloadBeast, modelForIcon: (id) => realisticBeast(id) || classicAnimal(id),
+})
+const { scene, renderer, run } = view
+let type = view.type, displayed = type, elapsed = 0, phase = 0, action
 let revision = 0, pair = [], compareOn = false, gait = 'idle', riding = false
-let displayed = type
-let angle, tilt, zoom, elapsed = 0, previous = 0, phase = 0, playing = true, action
-const focus = new T.Vector3(), detail = byId('detail')
 const jumper = { mount: true, cooldowns: { leap: 0 } }
-const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-renderer.setClearColor(0, 0)
 // Swimming descends below y=0. Clip the legs just inside the plinth base,
 // otherwise they emerge in the air beneath the display.
 renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 0.32)]
-renderer.setPixelRatio(Math.min(2, devicePixelRatio))
-renderer.autoClear = false
-renderer.shadowMap.enabled = true
-renderer.shadowMap.type = T.PCFSoftShadowMap
-const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 42)
-const scene = new T.Scene()
 const sun = new T.DirectionalLight(0xffe6bf, 2.15), rim = new T.DirectionalLight(0xffda90, 2.2)
 sun.position.set(-4, 8, 5)
 rim.position.set(3, 5, -4)
@@ -63,7 +53,6 @@ Object.assign(sun.shadow.camera, { left: -4, right: 4, bottom: -4, top: 4, far: 
 sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.normalBias = 0.013
 scene.add(new T.HemisphereLight(0xe2f3ff, 0x947d65, 1.77), sun, rim)
-new ResizeObserver(() => renderer.setSize(stage.clientWidth, stage.clientHeight, false)).observe(stage)
 
 // An atmospheric backdrop is painted once and shared by both views.
 function woodland() {
@@ -194,20 +183,6 @@ const ripples = Array.from({ length: 5 }, () => {
 })
 scene.add(meadow, base, trim, pool)
 
-const strip = new T.Scene()
-const key = new T.DirectionalLight(0xffebcc, 2.25)
-key.position.set(-3, 4, 5)
-strip.add(new T.HemisphereLight(0xfaf8ef, 0xa79c8c, 1.85), key)
-const iconCamera = camera.clone()
-const buttons = new Map()
-function measure(model) {
-  model.updateMatrixWorld(true)
-  return new T.Box3().setFromObject(model)
-}
-function release(model) {
-  model.removeFromParent()
-  model.traverse((part) => part.skeleton?.dispose())
-}
 // Classic figures have separate meshes instead of named bones. The muzzle
 // is the foremost piece in their neutral pose, even with a mounted rider.
 function classicHead(model) {
@@ -227,51 +202,6 @@ function classicHead(model) {
   head.add(marker)
   return marker
 }
-function portrait(id) {
-  const model = realisticBeast(id) || classicAnimal(id)
-  model.animate(0, 0, 0, 0, 0, 0, 0)
-  model.rotation.y = -1.03
-  const box = measure(model), center = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3())
-  const half = Math.max(size.y / 1.84, size.x / 2.95)
-  Object.assign(iconCamera, { top: half, bottom: -half, left: -half * 1.55, right: half * 1.55 })
-  iconCamera.position.copy(center).add(new T.Vector3(0, 1.3, 9))
-  iconCamera.lookAt(center)
-  iconCamera.updateProjectionMatrix()
-  strip.add(model)
-  const target = buttons.get(id).querySelector('canvas')
-  const dpr = renderer.getPixelRatio()
-  renderer.setViewport(0, 0, target.width / dpr, target.height / dpr)
-  renderer.render(strip, iconCamera)
-  target.getContext('2d').drawImage(canvas, 0, canvas.height - target.height, target.width, target.height, 0, 0, target.width, target.height)
-  buttons.get(id).removeAttribute('aria-busy')
-  release(model)
-}
-for (const id of beastTypes) {
-  const b = document.createElement('button')
-  b.dataset.type = id
-  b.setAttribute('aria-busy', 'true')
-  const icon = document.createElement('canvas')
-  icon.width = 217
-  icon.height = 140
-  icon.setAttribute('aria-hidden', 'true')
-  b.append(icon, entry(id).name)
-  b.onclick = () => select(id)
-  collection.append(b)
-  buttons.set(id, b)
-}
-function revealSelection() {
-  const b = buttons.get(type)
-  collection.scrollLeft = b.offsetLeft - collection.offsetLeft - (collection.clientWidth - b.offsetWidth) / 2
-}
-new ResizeObserver(revealSelection).observe(collection)
-let thumbnail
-async function thumbnails() {
-  // Load one additional animal per frame, after the selected animal.
-  for (const id of [type, ...beastTypes.filter((id) => id !== type)]) {
-    await preloadBeast(id)
-    await new Promise((done) => { thumbnail = { id, done } })
-  }
-}
 function select(id) {
   type = id
   const v = entry(type), horse = mounts[type]
@@ -280,7 +210,7 @@ function select(id) {
   byId('name').textContent = v.name
   byId('description').textContent = notes[type]
   document.title = v.name + ' · Tierwelt · Eichenwacht'
-  const facts = horse ? [
+  const rows = horse ? [
     ['Tierzähmung', 'ab ' + v.need], ['Reiten', v.ride ? 'ab ' + v.ride : 'ab Beginn'],
     ['Futter', v.amount + ' × ' + names[v.food]], ['Reitbonus', '+' + Math.round((v.pace - 1) * 100) + ' %'],
   ] : [
@@ -288,12 +218,7 @@ function select(id) {
     ...(v.companion ? [['Futter', names[v.food]], ['Begleitschaden', v.companion]] : []),
     ...(farm[type] ? [['Haltung', 'Bauernhöfe']] : []),
   ]
-  byId('facts').replaceChildren(...facts.flatMap(([label, value]) => {
-    const dt = document.createElement('dt'), dd = document.createElement('dd')
-    dt.textContent = label
-    dd.textContent = value
-    return [dt, dd]
-  }))
+  facts(rows)
   const modes = horse ? [['Wild', 'wild'], ['Gesattelt', 'saddle'], ['Reiterin', 'female'], ['Reiter', 'male']]
     : v.companion ? [['Wild', 'wild'], ['Begleiter', 'pet'], ['Wild und zahm', 'both']] : []
   if (type === 'dun') modes.push(['Zuggeschirr', 'coach'])
@@ -303,16 +228,8 @@ function select(id) {
   byId('loadout').hidden = !modes.length
   byId('loadout').firstChild.textContent = horse ? 'Ausstattung' : 'Verhalten'
   byId('gaits').querySelector('[data-gait=run]').textContent = horse ? 'Galopp' : 'Sprint'
-  for (const [key, b] of buttons) b.setAttribute('aria-pressed', String(key === type))
-  revealSelection()
-  const url = new URL(location.href)
-  url.searchParams.set('tier', type)
-  history.replaceState(null, '', url)
   return show()
 }
-byId('next').onclick = () => select(beastTypes[(beastTypes.indexOf(type) + 1) % beastTypes.length])
-byId('prev').onclick = () => select(beastTypes[(beastTypes.indexOf(type) + beastTypes.length - 1) % beastTypes.length])
-
 function button(id, spec) {
   const b = byId(id)
   b.hidden = !spec
@@ -390,14 +307,6 @@ compare.onclick = () => {
   compareOn = pair.length === 1
   show()
 }
-function run(enabled) {
-  playing = enabled
-  pause.textContent = playing ? 'Ⅱ' : '▶'
-  pause.title = playing ? 'Pause' : 'Abspielen'
-  pause.setAttribute('aria-label', pause.title)
-}
-run(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-pause.onclick = () => run(!playing)
 function setGait(key) {
   gait = key
   action = undefined
@@ -423,7 +332,7 @@ function shoot(model, index, ms) {
   fx.clear()
   model.motion = { weapon: 'archery', slot: 0, ms, began: elapsed }
   model.visible = true
-  fx.cast({ fx: 'arrow', motion: model.motion, x: 5 * sin(angle), z: 5 * cos(angle) }, model, elapsed)
+  fx.cast({ fx: 'arrow', motion: model.motion, x: 5 * sin(view.angle), z: 5 * cos(view.angle) }, model, elapsed)
   model.visible = false
 }
 function play(kind) {
@@ -439,64 +348,6 @@ function play(kind) {
     if (kind === 'shot') shoot(model, i, duration)
   }
 }
-
-function reset() {
-  detail.setAttribute('aria-pressed', 'false')
-  angle = -1.02
-  tilt = 0.18
-  zoom = 1
-}
-reset()
-byId('reset').onclick = reset
-detail.onclick = () => {
-  detail.setAttribute('aria-pressed', String(detail.getAttribute('aria-pressed') !== 'true'))
-  zoom = 1
-}
-for (const b of document.querySelectorAll('[data-angle]')) b.onclick = () => {
-  angle = -Number(b.dataset.angle) * PI / 180
-  tilt = 0.1
-}
-function magnify(factor) {
-  zoom = clamp(zoom * factor, 0.78, 2.55)
-}
-byId('zoomIn').onclick = () => magnify(1.2)
-byId('zoomOut').onclick = () => magnify(1 / 1.2)
-canvas.onwheel = (event) => {
-  event.preventDefault()
-  magnify(Math.exp(-event.deltaY * 0.0014))
-}
-canvas.onkeydown = (event) => {
-  const keys = {
-    ArrowLeft: () => (angle -= 0.16), ArrowRight: () => (angle += 0.16),
-    ArrowUp: () => (tilt = Math.min(1.2, tilt + 0.1)), ArrowDown: () => (tilt = Math.max(0.06, tilt - 0.1)),
-    '+': () => magnify(1.2), '-': () => magnify(1 / 1.2), ' ': () => run(!playing), Home: reset,
-  }
-  if (Object.hasOwn(keys, event.key)) {
-    event.preventDefault()
-    keys[event.key]()
-  }
-}
-const pointers = new Map()
-function spacing() {
-  const [a, b] = pointers.values()
-  return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
-}
-canvas.onpointerdown = (e) => {
-  canvas.setPointerCapture(e.pointerId)
-  pointers.set(e.pointerId, e)
-}
-canvas.onpointermove = (e) => {
-  const prev = pointers.get(e.pointerId)
-  if (!prev) return
-  const before = pointers.size === 2 ? spacing() : 0
-  pointers.set(e.pointerId, e)
-  if (before) magnify(spacing() / before)
-  else if (pointers.size === 1) {
-    angle += (e.clientX - prev.clientX) * 0.014
-    tilt = clamp(tilt + (e.clientY - prev.clientY) * 0.007, 0.06, 1.2)
-  }
-}
-canvas.onlostpointercapture = (e) => pointers.delete(e.pointerId)
 
 function update(dt) {
   const kind = action?.kind
@@ -521,7 +372,7 @@ function update(dt) {
   const speedFactor = mounts[displayed]?.pace || 1
   phase += dt * cadence(effort * (run ? 6.4 : 3.8) * speedFactor, 1)
   for (const model of pair) {
-    model.rotation.y = angle + turn
+    model.rotation.y = view.angle + turn
     model.nibble = tack.value === 'both' && !model.pet ? 0 : feed
     model.position.y = jump * model.scale.y
     const k = sin(phase) * effort
@@ -538,43 +389,18 @@ function update(dt) {
   return jump
 }
 
-renderer.setAnimationLoop((now) => {
-  const dt = playing ? Math.min(0.075, (now - previous) / 1000) : 0
-  elapsed += dt
-  previous = now
-  renderer.setScissorTest(false)
-  renderer.clear()
-  if (thumbnail) {
-    portrait(thumbnail.id)
-    thumbnail.done()
-    thumbnail = undefined
-    renderer.clear()
-  }
+view.start(select, (dt, time) => {
+  elapsed = time
   if (!pair.length) return
   const jump = update(dt) * pair[0].scale.y
-  const width = stage.clientWidth / pair.length, height = stage.clientHeight
-  const close = detail.getAttribute('aria-pressed') === 'true'
-  focus.set(0, (gait === 'swim' ? 0.5 : 1.24) + 0.5 * jump, 0)
-  const size = (close ? Math.max(1.11, 1.21 * height / width)
-    : Math.max(2.36 + jump * 0.53 + 0.62 * sin(tilt), 3.09 * height / width)) / zoom
-  const span = size * width / height
-  Object.assign(camera, { left: -span, right: span, top: size, bottom: -size })
-  camera.updateProjectionMatrix()
-  renderer.setScissorTest(true)
-  for (const model of pair) model.visible = false
-  for (const [i, model] of pair.entries()) {
-    model.visible = true
-    if (close) model.headTarget.getWorldPosition(focus)
-    camera.position.set(0, 10 * sin(tilt), 10 * cos(tilt)).add(focus)
-    camera.lookAt(focus)
-    renderer.setScissor(i * width, 0, width, height)
-    renderer.setViewport(i * width, 0, width, height)
-    renderer.render(scene, camera)
-    if (action?.kind === 'shot') {
+  view.render(pair, {
+    y: (gait === 'swim' ? 0.5 : 1.24) + 0.5 * jump,
+    halfHeight: 2.36 + jump * 0.53 + 0.62 * sin(view.tilt),
+    halfWidth: 3.09,
+    after(i, camera) {
+      if (action?.kind !== 'shot') return
       shots[i].fx.paint(elapsed, false)
       renderer.render(shots[i].view, camera)
-    }
-    model.visible = false
-  }
+    },
+  })
 })
-select(type).then(thumbnails)

@@ -26,6 +26,7 @@ import { darkness, burning } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
 import { realisticPropKey, realisticProp } from './realisticWorld.js'
 import { beastKeyFor } from './beasts.js'
+import { foeReady, releaseFoeShot, releaseVolley } from './foes.js'
 import { bridgeViews } from './bridgeViews.js'
 import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
@@ -333,7 +334,8 @@ export function createView(canvas) {
     chunks = new Map()
   function removeActor(m) {
     scene.remove(m)
-    // Skinning textures belong to one instance, geometry and fur to the template.
+    // Skinning textures belong to one instance, geometry and maps to the template.
+    m.disposeFoe?.()
     m.traverse((part) => {
       part.skeleton?.dispose()
       part.disposeTack?.()
@@ -994,7 +996,7 @@ export function createView(canvas) {
         !remote.vehicle &&
         !remote.boat &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
-      const beastKey = beastKeyFor(remote)
+      const modelKey = beastKeyFor(remote) || (foeReady(role) ? role : null)
       const attire =
         remote.type === 'player'
           ? [
@@ -1019,7 +1021,8 @@ export function createView(canvas) {
       if (
         !m ||
         m.role !== role ||
-        m.beastKey !== beastKey ||
+        m.modelKey !== modelKey ||
+        m.elite !== remote.elite ||
         m.tint !== remote.color ||
         m.weapon !== remote.weapon ||
         m.attire !== attire
@@ -1057,6 +1060,8 @@ export function createView(canvas) {
             const mat = piece.material
             if (!colors.has(mat)) {
               const shaded = mat.clone()
+              // MeshStandardMaterial.clone resets custom face UV flags.
+              shaded.defines = { ...mat.defines }
               shaded.onBeforeCompile = mat.onBeforeCompile
               shaded.customProgramCacheKey = mat.customProgramCacheKey
               shaded.emissive.setHex(tint)
@@ -1077,11 +1082,13 @@ export function createView(canvas) {
         }
         if (!remote.saddle && current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
-        m.beastKey = beastKey
+        m.modelKey = modelKey
+        m.elite = remote.elite
         m.attire = attire
         m.weapon = remote.weapon
         m.tint = remote.color
         m.role = role
+        if (m.isRealisticFoe && role === 'drowScout') m.earlyVolley = true
         m.position.set(o.x, 0, o.z)
         m.rotation.y = previous?.rotation.y ?? o.a
         m.baseScale = m.scale.x
@@ -1092,6 +1099,8 @@ export function createView(canvas) {
         m.pace = previous?.pace ?? 0
         m.run = previous?.run ?? 0
         m.swing = previous?.swing ?? 0
+        m.foeShot = previous?.foeShot
+        m.windupUntil = previous?.windupUntil
         const shadow = new T.Mesh(shade, shadows)
         shadow.rotation.x = -Math.PI / 2
         shadow.position.y = 0.044
@@ -1117,10 +1126,14 @@ export function createView(canvas) {
       m.position.y = aboard
         ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
         : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
-      const a = o.a - m.rotation.y
-      m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
+      if (m.strikeYaw !== undefined && m.swing < 0.44) m.strikeYaw = undefined
+      const a = (m.strikeYaw ?? o.a) - m.rotation.y
+      const turnRate = m.strikeYaw !== undefined ? 39 : 19
+      m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * turnRate))
       stride(m, aboard ? 0 : distance, dt, sprinting)
-      m.swing = Math.max(0, m.swing - dt * 2.14)
+      m.swing = m.foeShot
+        ? Math.max(0, 1 - Math.max(0, t - m.foeShot.began) * 2.14)
+        : Math.max(0, m.swing - dt * 2.14)
       // Check the companion's interpolated position. It can still be on
       // the bank, on a bridge or on ice while its owner is already swimming.
       if (remote.type === 'player' || (remote.pet && m.paddles)) {
@@ -1153,24 +1166,30 @@ export function createView(canvas) {
             ? 0
             : ramp(u, 0.23, 0.47) * (1 - ramp(u, 0.71, 0.9)) * (0.8 + 0.2 * Math.cos(u * 32))
       }
-      const strideSwing = Math.sin(m.step) * m.walk
-      const attack = Math.sin(m.swing * Math.PI)
-      if (species[remote.type]?.pace) {
-        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, m.run, jump, jumpPhase)
-      } else {
-        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, remote.seat, jump,
-          remote.climbing, m.run, jumpPhase)
-      }
       if (remote.type !== 'player' && remote.type !== 'npc' && remote.type !== 'guard' && remote.type !== 'farmer') {
         const base = m.baseScale || 1
         const wu = remote.windup && remote.windup.until > state.now ? remote.windup : null
         const exp = !wu && remote.exposed && remote.exposed > state.now
+        if (m.isRealisticFoe) {
+          m.windup = 0
+          m.windupKind = wu?.kind
+          m.exposed = false
+          const hit = remote.hp < m.lastHp
+          m.lastHp = remote.hp
+          m.hurt = hit ? 1 : Math.max(0, (m.hurt || 0) - dt / 0.26)
+          if (hit || m.swing || wu || remote.tauntedUntil > state.now) m.alertUntil = t + 2.8
+          m.inBattle = !remote.pacified && t < m.alertUntil
+        }
         if (wu) {
-          m.wasWindup = true
-          const u = Math.min(1, Math.max(0, 1 - (wu.until - state.now) / Math.max(1, wu.delay || 1500)))
+          m.windupUntil = wu.until
+          const progress = 1 - (wu.until - (m.isRealisticFoe ? clock : state.now)) / Math.max(1, wu.delay || 1500)
+          const u = Math.min(1, Math.max(0, progress))
           const ease = u * u * (3 - 2 * u)
           const tremor = u > 0.62 ? Math.sin(t * 48) * 0.055 * ((u - 0.62) / 0.38) : 0
-          if (wu.kind === 'charge') {
+          if (m.isRealisticFoe) {
+            // Articulated poses replace the classic model's lean and stretch.
+            m.windup = u
+          } else if (wu.kind === 'charge') {
             m.rotation.x = 0.24 * ease
             m.rotation.z = tremor
             m.scale.set(base * (1 + 0.07 * ease), base * (1 - 0.06 * ease), base * (1 + 0.09 * ease))
@@ -1202,21 +1221,34 @@ export function createView(canvas) {
           m.telegraph.material.opacity = 0.45 + 0.5 * ease
           m.telegraph.scale.setScalar(0.85 + 0.35 * ease)
         } else {
-          if (m.wasWindup) {
-            m.wasWindup = false
-            m.swing = 1
-            m.releaseAt = t
+          if (m.windupUntil) {
+            // Both a dodge and an interruption expose the attacker. Only an
+            // interruption cancels the strike before the wind-up has ended.
+            if (m.isRealisticFoe && (m.interrupted || (exp && m.windupUntil > state.now))) {
+              m.swing = 0
+              m.releaseAt = 0
+            } else {
+              m.swing = 1
+              m.releaseAt = t
+            }
+            m.interrupted = false
+            m.windupUntil = 0
           }
+          if (m.isRealisticFoe) m.exposed = !!exp && !m.swing
           const snap = m.releaseAt ? Math.max(0, 1 - (t - m.releaseAt) / 0.28) : 0
           if (snap > 0) {
-            m.rotation.x = 0.34 * Math.sin(snap * Math.PI)
-            m.rotation.z = 0
-            m.scale.setScalar(base * (1 + 0.05 * snap))
+            if (!m.isRealisticFoe) {
+              m.rotation.x = 0.34 * Math.sin(snap * Math.PI)
+              m.rotation.z = 0
+              m.scale.setScalar(base * (1 + 0.05 * snap))
+            }
             if (m.telegraph) m.telegraph.visible = false
           } else if (exp) {
-            m.rotation.x = 0.18 + 0.04 * Math.sin(t * 14)
-            m.rotation.z = 0.07 * Math.sin(t * 11)
-            m.scale.setScalar(base)
+            if (!m.isRealisticFoe) {
+              m.rotation.x = 0.18 + 0.04 * Math.sin(t * 14)
+              m.rotation.z = 0.07 * Math.sin(t * 11)
+              m.scale.setScalar(base)
+            }
             if (!m.telegraph) {
               const ring = new T.Mesh(
                 new T.RingGeometry(0.76, 1.06, 40),
@@ -1238,6 +1270,19 @@ export function createView(canvas) {
             if (m.telegraph) m.telegraph.visible = false
           }
         }
+      }
+      const strideSwing = Math.sin(m.step) * m.walk
+      const attack = Math.sin(m.swing * Math.PI)
+      if (species[remote.type]?.pace) {
+        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, m.run, jump, jumpPhase)
+      } else {
+        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, remote.seat, jump,
+          remote.climbing, m.run, jumpPhase)
+      }
+      if (m.foeShot) releaseFoeShot(m, magic, t)
+      else if (m.foeRelease && m.volley) {
+        const cone = state.warnings.find((w) => w.source === remote.id && w.shape === 'cone')
+        releaseVolley(m, magic, t, clock, cone)
       }
     }
     for (const [k, m] of actors)

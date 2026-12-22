@@ -392,6 +392,94 @@
       ],
       "output": "client/art/animals/pig.glb",
       "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A young robust domestic medieval farm pig, pinkish buff coat and dark spotted rump, visible soft bristles, expressive floppy ears and small curly tail. Long pink snout, head low but above ground. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "foes/orc": {
+      "sheet": "foes/orc.webp",
+      "output": "client/art/foes/orc.glb",
+      "sex": "male",
+      "people": "orc",
+      "height": 2.35,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A savage adult male orc raider, stocky, strongly muscled with olive moss green skin, short bull neck, wide low brow, amber eyes, flattened leathery nose, large pointed ears, two short ivory tusks curving up from the broad jaw, shaven sides and a short black central crest of hair. An ochre broad stripe of warpaint across his eyes. Asymmetric crude rusty iron shoulder plate over dark chestnut stitched leather brigandine, brass rivets and crossed leather belt, buckled gauntlets, ragged rust-colored cloth tabs over dark trousers, steel kneecaps and studded boots.",
+      "sleeveCut": 0.65,
+      "tuskOffset": 0.029,
+      "tuskDepth": 0.137
+    },
+    "foes/orcChief": {
+      "sheet": "foes/orcChief.webp",
+      "output": "client/art/foes/orcChief.glb",
+      "sex": "male",
+      "people": "orc",
+      "height": 2.66,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A veteran adult male orc WARLORD, towering and massively muscular with jade green skin, prominent pointed ears, fierce brow, coarse scarred face, huge jaw, protruding ivory tusks with gold bands. White streaked black hair swept back, red vertical ritual war paint. An imposing triangular silhouette with extra-broad overlapping blackened iron pauldrons trimmed with bright antiqued gold, a mahogany fur gorget, red lamellar scale cuirass, oversized embossed circular gold sun belt buckle, crimson waist panels, dark trousers, bulky armored gauntlets and greaves, heavy boots. Exude proud authority.",
+      "sleeveCut": 0.64,
+      "tuskOffset": 0.027,
+      "tuskDepth": 0.128
+    },
+    "foes/dreadKnight": {
+      "sheet": "foes/dreadKnight.webp",
+      "output": "client/art/foes/dreadKnight.glb",
+      "sex": "male",
+      "people": "human",
+      "height": 2.45,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A tall imposing shadow knight, adult male, encased head to toe in menacing gothic midnight blue-black plate armor with distinct pale silver raised sharpened bevels. Every single angle has a fully closed imposing narrow peaked greathelm with NO exposed skin, razor thin luminous ice blue eye slit, three swept ridges on top, layered high collar. Strong silhouette, widow-arch fluted breastplate, embossed pale silver skeletal rib motifs, heavy pauldrons, armored gauntlets, short split black tabard, black chainmail, large knee plates and pointed gothic sabatons. Cold polished highlights on charcoal steel.",
+      "sleeveCut": 0.65
+    },
+    "foes/drowScout": {
+      "sheet": "foes/drowScout.webp",
+      "output": "client/art/foes/drowScout.glb",
+      "sex": "male",
+      "people": "elf",
+      "height": 2.28,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A lean athletic adult male dark elf woodland scout with a long angular face, high cheekbones, sharp long pointed ears sticking out, dark slate-lavender skin, piercing amber eyes, close-cropped white hair shaved at the sides. Deep petrol teal half mask covering nose and mouth. Lightweight ranger wearing mossy teal and charcoal quilted leather, supple forest green short shoulder wrap, narrow diagonal brown strap, matching bracers, fingerless gloves, fitted dark trousers, soft green-brown high boots. Quick and elusive silhouette.",
+      "sleeveCut": 0.668
+    },
+    "foes/drowBlade": {
+      "sheet": "foes/drowBlade.webp",
+      "output": "client/art/foes/drowBlade.glb",
+      "sex": "female",
+      "people": "elf",
+      "height": 2.28,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A wiry athletic adult female dark elf duelist. Intense angular narrow face, very long pointed ears extending sideways, medium violet-grey skin, silver eyes, white hair in a tight high warrior bun. Distinct dark red slanting facial markings. Fitted practical black-cherry and scarlet studded leather scale cuirass with silver leaf shaped raised edges and a crimson sash, segmented polished silver shoulder plates, sleeves, sharp articulated forearm guards, gloves, fitted black quilted trousers with silver kneecaps and burgundy riding boots. Agile and deadly.",
+      "sleeveCut": 0.667
+    },
+    "foes/drowMage": {
+      "sheet": "foes/drowMage.webp",
+      "output": "client/art/foes/drowMage.glb",
+      "sex": "female",
+      "people": "elf",
+      "height": 2.2,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. An adult female dark elf sorceress. Graceful and commanding. Vivid lilac grey skin, bright violet eyes on her strong fine-boned angular face, long sharply pointed ears, platinum white bob swept back, delicate silver crescent circlet with purple stone. Elegant saturated royal purple and midnight violet short split battle robe, gold brocade patterns, raised high wing collar over structured shoulders, fitted sleeves, gloves, woven golden belt with large faceted violet jewel. Robe panels end ABOVE knees over fitted indigo trousers, tall violet and gold boots.",
+      "sleeveCut": 0.68
+    },
+    "foes/cultist": {
+      "sheet": "foes/cultist.webp",
+      "output": "client/art/foes/cultist.glb",
+      "sex": "male",
+      "people": "human",
+      "height": 2.35,
+      "faces": 30000,
+      "steps": 38,
+      "octree": 320,
+      "prompt": "Create one photoreal cinematic medieval fantasy RPG production character turnaround sheet. Wide 16:9 canvas with EXACTLY three equally wide columns. Show the SAME single character full body three times: orthographic FRONT centered at 1/6 width facing viewer, exact LEFT PROFILE centered at 1/2 facing left, BACK centered at 5/6. Flat light grey seamless background, no letters, props, floor, shadow, logos, borders or text. All three are the exact same height, heads level, boots on same baseline. All body parts inside their respective thirds with clear margin. Identical neutral relaxed A-pose in all views, both arms straight down and slightly away from torso at 30 degrees from vertical, hands open and EMPTY, fingers together pointing down, feet parallel shoulder width with a gap between legs. Upright natural spine. Strong iconic outline, realistic detailed face or helmet as described. No cape, weapons, shield, quiver, staff or long skirt. Professional neutral diffuse studio lighting, fine PBR material detail, realistic anatomy. Fully dressed. A sinister adult male ash priest of the burning wastes with a hooded head, lean stooped-looking features but standing perfectly upright. Deep pointed burnt vermilion red hood with charred black edges and coarse texture, bone white ash ritual mask with dark scorched vertical marks and fierce orange eyes deep under the hood, no hair showing. Layered smoke grey and vermilion-red heavy hooded habit with an ashen short mantle, charred edges, folds and tiny glowing ember orange burnt seams. Scorched leather belts, heavy iron chains across chest, copper sun medallion. Fitted sleeves, blackened gloves, short split hem above knees, charcoal trousers, ash-stained boots.",
+      "sleeveCut": 0.655
     }
   }
 }

@@ -1,0 +1,45 @@
+:root { background:#10141e }
+body { background:radial-gradient(ellipse at 42% 23%,#313448,transparent 77%) }
+.exhibit { background:#121929 }
+article { background:linear-gradient(155deg,#252f42,#121926 83%) }
+button,select { background:#223045 }
+button:hover,select:hover { background:#33405a }
+#description,dt,.hint { color:#c6cddd }
+#stage { background:#30353e }
+#citadel { z-index:-1; filter:blur(1px) }
+#name { overflow-wrap:anywhere; font-size:clamp(22px,1.93vw,28px); line-height:1.28 }
+#collection { grid-template-columns:repeat(7,minmax(0,1fr)) }
+#collection button { background:radial-gradient(ellipse at 50% 37%,#59546a,#1b2030 77%) }
+#collection button[aria-pressed=true] { background:radial-gradient(ellipse at 50% 40%,#ae704b,#452721 83%) }
+#collection canvas { width:min(100%,165px) }
+#action { position:relative; overflow:hidden }
+#action::after { content:''; position:absolute; inset:auto 0 0; height:3px; background:#974d22;
+  transform-origin:left; transform:scaleX(var(--progress,0)) }
+@media(min-width:866px) and (max-width:1130px) {
+  #collection { display:grid }
+}
+@media(max-width:865px) {
+  #collection button { flex-basis:115px }
+}
+@media(max-width:600px) {
+  #collection button { flex-basis:95px }
+  #name { max-width:calc(100% - 85px); font-size:19px }
+  .options label { width:auto; flex:auto }
+  .options select { min-width:0 }
+  .options { gap:5px }
+  .options button { padding-inline:8px }
+}
+@media(max-width:450px) {
+  .options label { width:100% }
+  .options select { min-width:57% }
+}
+@media(max-width:355px) {
+  #name { font-size:17px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #name { font-size:17px }
+  .options { gap:4px }
+  .options button { font-size:12px; padding-inline:5px }
+  #description { line-height:1.34 }
+  #category { letter-spacing:.08em }
+}

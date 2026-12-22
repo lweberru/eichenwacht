@@ -15,7 +15,7 @@ import { horse } from './horse.js'
 import { beastReady, realisticBeast } from './beasts.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
-import { sentinel } from './foes.js'
+import { foeReady, realisticFoe, sentinel } from './foes.js'
 import { livestock } from './livestock.js'
 import { quadruped, flying } from './wildlife.js'
 import { creature } from './creatures.js'
@@ -3523,6 +3523,10 @@ function tendon(c, x, y, z, X, Y, Z, r) {
   )
 }
 export function animal(type, saddled = false) {
+  if (foeReady(type)) {
+    const foe = realisticFoe(type)
+    if (foe) return foe
+  }
   if (beastReady(type)) {
     const beast = realisticBeast(type, saddled)
     if (beast) return beast

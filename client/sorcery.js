@@ -99,7 +99,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     scene.add(m)
     return m
   })
-  function cast(m, actor, time) {
+  function cast(m, actor, time, origin) {
     const technique = m.motion && m.motion.slot >= 0
     if (!technique && !Object.hasOwn(palettes, m.fx) && !['arrow', 'swing', 'spark'].includes(m.fx))
       return
@@ -115,7 +115,10 @@ export function sorcery(scene, glowTex, position = () => undefined) {
       motion: m.motion && { ...m.motion, began: 0 },
       weaponTip: m.motion && actor.visible ? actor.weaponTip : null,
       trace: [],
-      from: actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
+      from: origin?.clone() || actor.position.clone().add(vec(0, 1.51 + (actor.riding ? 1 : 0), 0)),
+      staffBolt: origin && m.fx === 'bolt' && m.flight
+        ? { travel: m.flight / 1000, colors: actor.role === 'cultist' ? palettes.fire : palettes.ward }
+        : null,
       to: vec(m.x, ground(m.x, m.z) + 1.03, m.z),
       key: m.fx,
     })
@@ -158,7 +161,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
         basic.paint(shot, age, low, halos[j])
         continue
       }
-      const [a, b] = palettes[key]
+      const [a, b] = shot.staffBolt?.colors || palettes[key]
       if (key === 'taunt') {
         for (let k = 0; k < 2; k++) {
           const progress = (age - 0.23 * k) / 0.95
@@ -181,7 +184,7 @@ export function sorcery(scene, glowTex, position = () => undefined) {
       const fly = cold || key === 'fire' || key === 'drain' || key === 'meteor' || key === 'burst'
       const wide = ['blizzard', 'spring', 'burst', 'meteor'].includes(key)
       const radius = wide ? 4.6 : 2
-      const impact = impactTime(key) / 1000
+      const impact = shot.staffBolt?.travel ?? impactTime(key) / 1000
       const u = Math.min(1, Math.max(0, (age - impact) / (1.46 - impact)))
       const fade = (1 - u) ** 1.4
       const path = (f) => {
@@ -202,7 +205,16 @@ export function sorcery(scene, glowTex, position = () => undefined) {
           gem(q, i < 3 ? b : a, s, 0.36 * s, (key === 'meteor' ? 0.88 : 0.51) * s, 0.42 * s, i, k * 6)
         }
       }
-      if (spark && age < 0.67) {
+      // Enemy staff bolts travel from the moving gem to their target.
+      let boltHead
+      if (shot.staffBolt && age < impact + 0.13) {
+        const head = from.clone().lerp(to, Math.min(1, age / impact))
+        const power = 1 - Math.max(0, age - impact) / 0.13
+        beam(from, head, a, power, 0.055)
+        beam(from, head, b, power, 0.018)
+        gem(head, b, power, 0.13)
+        if (age < impact) boltHead = head
+      } else if (spark && !shot.staffBolt && age < 0.67) {
         for (let branch = 0; branch < (key === 'jump' ? 1 : 3); branch++) {
           let prev = branch === 1 ? to.clone().add(vec(0.5, 8, 0)) : from
           const top = prev.clone()
@@ -222,10 +234,10 @@ export function sorcery(scene, glowTex, position = () => undefined) {
       const halo = halos[j]
       if (halo) {
         halo.visible = true
-        halo.position.copy(fly && age < impact ? path(age / impact) : to)
+        halo.position.copy(boltHead || (fly && age < impact ? path(age / impact) : to))
         halo.material.color.setHex(a)
         halo.material.opacity = Math.min(1, fade * 1.35)
-        halo.scale.setScalar((wide ? 9 : 5) * (0.6 + sin(u * PI) * 0.57))
+        halo.scale.setScalar(boltHead ? 1.7 : (wide ? 9 : 5) * (0.6 + sin(u * PI) * 0.57))
       }
       if (age < impact) continue
       const extent = radius * (0.29 + 0.71 * (1 - (1 - u) ** 4)),

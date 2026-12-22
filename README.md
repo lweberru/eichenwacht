@@ -58,7 +58,9 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 
 Über [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) siehst du unten die Bildrate, die durchschnittlich gezeichneten Dreiecke pro Bild (△) und die Zeichenaufrufe (Draw Calls). Die Messung erfolgt lokal über jeweils etwa eine Sekunde, einschließlich der in dieser Zeit berechneten Schatten. Vergleiche am besten dieselbe Szene bei derselben Kameraposition. Der normale Spiellink blendet die Anzeige wieder aus.
 
-Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die drei 3D-Ansichten ohne Anmeldung öffnen. Die neuen Aufnahmen zeigen das Spiel mit aktivierten 3D-Modellen. Das ältere Vorschauvideo startet auf Wunsch und bleibt stumm.
+Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die vier 3D-Ansichten ohne Anmeldung öffnen. Die neuen Aufnahmen zeigen das Spiel mit aktivierten 3D-Modellen. Das ältere Vorschauvideo startet auf Wunsch und bleibt stumm.
+
+In der [Gegnervorschau](https://eichenwacht.klue.de/gegner.html) kannst du die Angriffe der sieben Gegner einzeln oder in Folge ansehen. Wähle zum Beispiel den [Orkhäuptling](https://eichenwacht.klue.de/gegner.html?art=orcChief) und **Im Trupp**, um ihn zwischen zwei Kriegern zu sehen. Bei der [Dunkelelfen-Magierin](https://eichenwacht.klue.de/gegner.html?art=drowMage) lässt sich das Licht am Stab unter **Mondschein** besonders gut erkennen. Die Vorschau zeigt die Grundwerte der normalen Gegner und verändert deine Grafikeinstellung im Spiel nicht.
 
 In der [Tierwelt](https://eichenwacht.klue.de/tiere.html) wählst du ein Tier und eine Bewegung. **Vergleichen** zeigt beide Modelle nebeneinander, **Kopf** folgt dem Gesicht. Mit Maus oder Finger drehst und neigst du die Ansicht. Zum Zoomen nimmst du das Mausrad oder zwei Finger. Bei den Pferden kannst du Sattel und Reiter wählen, beim [Steppenfalben](https://eichenwacht.klue.de/tiere.html?tier=dun) auch das Kutschgeschirr. Bei zähmbaren Wildtieren zeigt **Wild und zahm** das Verhalten im direkten Vergleich. Deine Grafikeinstellung im Spiel bleibt unverändert.
 

@@ -522,6 +522,8 @@ function effect(m) {
     ['dodge', 'interrupt', 'counter', 'shield-block', 'burn', 'bleed', 'winded'].includes(m.fx)
   ) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+    if (actor.isRealisticFoe && (m.fx === 'interrupt' || m.fx.startsWith('windup-')))
+      actor.interrupted = m.fx === 'interrupt'
     if (m.fx.startsWith('impact-')) actor.swing = 1
     if (m.value !== undefined && (m.fx === 'burn' || m.fx === 'bleed')) effects.push({ ...m, t: performance.now() })
     return
@@ -541,7 +543,12 @@ function effect(m) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
     return
   }
-  view.magic.cast(m, actor, began)
+  if (actor.isRealisticFoe && (m.fx === 'bite' || m.fx === 'bolt')) {
+    // The interpolated snapshot can still show the last turn away from the target.
+    actor.strikeYaw = Math.atan2(m.x - actor.position.x, m.z - actor.position.z)
+  }
+  if (actor.isRealisticFoe && m.fx === 'bolt' && m.flight) actor.foeShot = { event: m, began }
+  else view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
   if (m.motion?.crit) audio.effect('crit', Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
   if (m.flight) return
@@ -824,8 +831,8 @@ function pick(x, y, touchLabel = false) {
       s = v.scale
     if (!s) continue
     let w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
-    // A broadside horse extends well beyond its centre. Also check the
-    // projected head and rump, respecting the same terrain and wall occlusion.
+    // Include a creature's head or rump outside its usual silhouette, still
+    // respecting terrain and wall occlusion when it leans or turns.
     if (actor?.beastTargets) {
       for (const bone of actor.beastTargets) {
         const m = bone.matrixWorld.elements

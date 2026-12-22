@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="art/eichenwacht-32.png">
+  <title>Gegner · Eichenwacht</title>
+  <link rel="stylesheet" href="tiere.css">
+  <link rel="stylesheet" href="gegner.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Eichenwacht"><img src="art/eichenwacht-48.png" width="38" height="38" alt=""><span>Eichenwacht</span></a>
+    <a href="/voelker.html">Völker</a>
+    <a href="/tiere.html">Tiere</a>
+    <a href="/ortschaften.html">Ortschaften</a>
+    <a href="/spielen">Zum Spiel <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <h1>Die Gegner</h1>
+    <div class="exhibit">
+      <section id="stage" aria-label="Modellansicht">
+        <canvas id="citadel" aria-hidden="true"></canvas>
+        <canvas id="viewer" tabindex="0" aria-label="Ziehen oder Pfeiltasten zum Drehen und Neigen. Plus und Minus ändern den Abstand. Leertaste pausiert."></canvas>
+        <div class="tools">
+          <button id="pause" aria-label="Pause" title="Pause"></button>
+          <button id="zoomOut" aria-label="Verkleinern" title="Verkleinern">−</button>
+          <button id="zoomIn" aria-label="Vergrößern" title="Vergrößern">+</button>
+        </div>
+        <button id="compare" aria-pressed="false">Vergleichen</button>
+        <div id="captions" hidden><span>Klassisch</span><span>Realistisch</span></div>
+        <div id="notice" role="status">Die Wache zieht auf …</div>
+        <div class="angles" role="group" aria-label="Blickwinkel">
+          <button data-angle="0">Vorne</button>
+          <button data-angle="90">Seite</button>
+          <button data-angle="180">Hinten</button>
+          <button id="detail" aria-pressed="false">Kopf</button>
+          <button id="reset" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen">↺</button>
+        </div>
+      </section>
+      <article>
+        <div class="title">
+          <span id="category"></span>
+          <h2 id="name" aria-live="polite"></h2>
+          <div class="step">
+            <button id="prev" aria-label="Vorheriger Gegner">‹</button>
+            <button id="next" aria-label="Nächster Gegner">›</button>
+          </div>
+        </div>
+        <p id="description"></p>
+        <dl id="facts"></dl>
+        <div class="options">
+          <label>Licht
+            <select id="light">
+              <option value="dusk">Abendrot</option>
+              <option value="night">Mondschein</option>
+              <option value="day">Tageslicht</option>
+            </select>
+          </label>
+          <button id="action">Angriff</button>
+          <button id="group" aria-pressed="false">Im Trupp</button>
+        </div>
+      </article>
+      <div id="gaits" role="group" aria-label="Bewegung">
+        <button data-gait="idle" aria-pressed="true">Stand</button>
+        <button data-gait="walk">Schritt</button>
+        <button data-gait="run">Lauf</button>
+        <button data-gait="battle">Kampf</button>
+        <button data-gait="hit">Treffer</button>
+      </div>
+    </div>
+    <nav id="collection" aria-label="Gegner auswählen"></nav>
+    <p class="hint">Ziehe über die Figur, um sie zu drehen und die Ansicht zu neigen. Mit dem Mausrad oder zwei Fingern kommst du näher.</p>
+  </main>
+  <script type="module" src="gegner.js"></script>
+</body>
+</html>

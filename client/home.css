@@ -413,8 +413,8 @@ h3 {
 
 .showrooms {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 3vw, 30px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
   margin: 0 0 38px;
 }
 
@@ -447,7 +447,7 @@ h3 {
 }
 
 .showroom div {
-  padding: clamp(18px, 3vw, 26px);
+  padding: clamp(16px, 1.5vw, 22px);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -455,7 +455,7 @@ h3 {
 }
 
 .showroom h3 {
-  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  font-size: clamp(1.2rem, 1.9vw, 1.4rem);
   margin: 0;
 }
 
@@ -1110,19 +1110,15 @@ kbd {
 }
 
 /* Responsive */
-@media (max-width: 860px) {
+@media (max-width: 1060px) {
   .showrooms {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 641px) and (max-width: 860px) {
-  .showroom {
-    flex-direction: row;
-  }
-  .showroom img {
-    width: 43%;
-    border-bottom: 0;
+@media (max-width: 640px) {
+  .showrooms {
+    grid-template-columns: 1fr;
   }
 }
 

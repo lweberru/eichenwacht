@@ -10,7 +10,7 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 **Öffentliche Vorschau und Umstellung nach Abschluss des Ausbaus**
 
-- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit zehn Aufnahmen aus dem Spiel und direkten Einstiegen in die Völker-, Orts- und [Tieransicht](https://eichenwacht.klue.de/tiere.html) (`0.81.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der drei Ansichten oder beim Spieleinstieg.
+- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit elf Aufnahmen aus dem Spiel und direkten Einstiegen in die [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html) und [Ortschaften](https://eichenwacht.klue.de/ortschaften.html) (`0.82.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der vier Ansichten oder beim Spieleinstieg.
 - [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
 
 - [ ] Sobald der komplette Modellbestand einschließlich Kreaturen, Häusern, Schiffen und Kutsche umgestellt und geprüft ist, die neuen Modelle zum Standard machen und die manuelle Auswahl entfernen. Auch gespeicherte Einstellungen, Anmeldung, Vorschau, Handbuch und Tests berücksichtigen. Technischen Rückfall bei Ladefehlern getrennt behandeln. Bis dahin bleibt die Auswahl bestehen.
@@ -124,7 +124,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 4 · Kreaturen, Reittiere & Bosse (Ausbau)
 
-**Stand am 22. Dezember 2026 · 0.81.0**
+**Stand am 22. Dezember 2026 · 0.82.0**
 
 Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die bisherigen Kreaturen sind bereits dreidimensional. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
 
@@ -189,13 +189,26 @@ Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und 
 
 ### 4.3 · Humanoide Gegner
 
-- [ ] **Orkkrieger** (`orc`) · Gedrungener Gang, Leder und Eisen, Ausholen und Durchziehen des Waffenhiebs. Auch in der Orkbande testen.
-- [ ] **Orkhäuptling** (`orcChief`) · Breite Schulterpanzer und schwere Waffe. Im gemischten Trupp schon an der Silhouette erkennbar.
-- [ ] **Schattenritter** (`dreadKnight`) · Dunkle Platten, geschlossener Helm und schwerer Schritt. Lesbarkeit in der Nebelfeste und im Sternenriss prüfen.
-- [ ] **Dunkelelfen-Späher** (`drowScout`) · Leichte Rüstung, geduckte Haltung und klarer Ablauf von Zielen und Schuss.
-- [ ] **Dunkelelfen-Klinge** (`drowBlade`) · Zwei getrennt geführte Klingen, Ausfallschritt und Rückkehr in Kampfhaltung.
-- [ ] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze.
-- [ ] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar.
+- [ ] **Orkkrieger** (`orc`) · Gedrungener Gang, Leder und Eisen, Ausholen und Durchziehen des Waffenhiebs. Auch in der Orkbande testen. · **Im Test** `0.82.0`.
+- [ ] **Orkhäuptling** (`orcChief`) · Breite Schulterpanzer und schwere Waffe. Im gemischten Trupp schon an der Silhouette erkennbar. · **Im Test** `0.82.0`.
+- [ ] **Schattenritter** (`dreadKnight`) · Dunkle Platten, geschlossener Helm und schwerer Schritt. Lesbarkeit in der Nebelfeste und im Sternenriss prüfen. · **Im Test** `0.82.0`.
+- [ ] **Dunkelelfen-Späher** (`drowScout`) · Leichte Rüstung, geduckte Haltung und klarer Ablauf von Zielen und Schuss. · **Im Test** `0.82.0`.
+- [ ] **Dunkelelfen-Klinge** (`drowBlade`) · Zwei getrennt geführte Klingen, Ausfallschritt und Rückkehr in Kampfhaltung. · **Im Test** `0.82.0`.
+- [ ] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze. · **Im Test** `0.82.0`.
+- [ ] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar. · **Im Test** `0.82.0`.
+
+#### Produktion und Prüfung der humanoiden Gegner
+
+- Die [Gegnervorschau](https://eichenwacht.klue.de/gegner.html) lädt die Körper und Waffen des Spiels. Mit **Im Trupp** die Silhouetten vergleichen, mit **Kampf** die Bewegungen wiederholen. Als Einstieg eignen sich der [Orkhäuptling](https://eichenwacht.klue.de/gegner.html?art=orcChief) und der [Späher](https://eichenwacht.klue.de/gegner.html?art=drowScout).
+- Referenzblätter unter `tools/studio/sources/foes`. Die sieben Einträge in `tools/studio/sources/prompts.json` enthalten die Produktionsdaten, die Körperhöhe in Metern und die Höhe des Schnitts unter den Achseln als Anteil der Körperhöhe. Bei jeder neuen Rohform `sleeveCut` prüfen. Unterhalb des Schnitts müssen beide Ärmel vom Rumpf getrennt sein. Bei Orks auch den Abstand der Hauer von der Gesichtsmitte und vom Scheitel prüfen.
+- `batch_gpu.py` liefert die texturierte Rohform und die freigestellte Frontansicht. Beispiel mit Blender 4.5 und MPFB für den Orkkrieger
+
+  ```sh
+  blender -b --python-exit-code 1 --python tools/studio/rig_character.py -- orc.glb /tmp/orc-rig.glb foes/orc orc_front.png
+  gltf-transform quantize /tmp/orc-rig.glb client/art/foes/orc.glb --quantize-position 15 --quantize-texcoord 14
+  ```
+
+- Die 53 Knochen des Spielerskeletts steuern den Körper. Waffen bleiben separate Modelle. Griffpunkte und Schrittfolgen in `client/foeMotion.js`, Waffen und Effekte in `client/foeGear.js`, Ersatzdarstellung und Flugzeit in `client/foes.js`. Die Serverregeln für Schaden, Treffer und Reichweite bleiben unverändert. Nach Änderungen `node --test tests/foes.test.js tests/foe_motion.test.js` ausführen und die Modelle in der Spielwelt prüfen.
 
 ### 4.4 · Flugwesen
 

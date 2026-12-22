@@ -1,4 +1,140 @@
 import * as T from './vendor/three.module.min.js'
+import { GLTFLoader } from './vendor/GLTFLoader.js'
+import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
+import { getAvatarMode } from './avatarMode.js'
+import { bindFoe, foeWeapons } from './foeMotion.js'
+
+export const foeTypes = Object.freeze(Object.keys(foeWeapons))
+const requiredBones = [
+  'pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head',
+  ...['l', 'r'].flatMap((side) =>
+    ['clavicle', 'upperarm', 'lowerarm', 'hand', 'thigh', 'calf', 'foot'].map((joint) => joint + '_' + side)),
+]
+const loader = new GLTFLoader()
+const templates = new Map(), pending = new Map(), retryAt = new Map(), gear = new Map()
+
+// The face has its own detailed texture. At the temples UV1 samples the
+// underlying skin atlas and UV2 carries the artist's feathered border.
+function blendFace(face, atlas) {
+  const mat = face.material
+  const { uv1, uv2 } = face.geometry.attributes
+  if (!atlas || !mat.map || !uv1 || !uv2) return
+  mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
+  mat.customProgramCacheKey = () => 'foe-portrait'
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.bodyAtlas = { value: atlas }
+    shader.vertexShader = 'varying vec3 portrait;\n' + shader.vertexShader.replace(
+      '#include <uv_vertex>', '#include <uv_vertex>\nportrait = vec3(uv1, uv2.x);')
+    shader.fragmentShader = 'uniform sampler2D bodyAtlas; varying vec3 portrait;\n' +
+      shader.fragmentShader.replace('#include <map_fragment>',
+        'diffuseColor *= mix(texture2D(bodyAtlas, portrait.xy), texture2D(map, vMapUv), portrait.z);')
+  }
+}
+
+async function load(path, body) {
+  const { scene } = await loader.loadAsync('./art/' + path + '.glb')
+  const bones = new Set()
+  let mesh, face, atlas
+  scene.traverse((part) => {
+    if (!part.isMesh) return
+    mesh = part
+    part.castShadow = part.receiveShadow = true
+    if (!part.isSkinnedMesh) return
+    for (const bone of part.skeleton.bones) bones.add(bone.name)
+    if (part.material.name === 'Mat_Face') face = part
+    if (part.material.name === 'Material_0') atlas = part.material.map
+  })
+  if (!mesh || (body && !requiredBones.every((bone) => bones.has(bone))))
+    throw new Error('Invalid opponent model ' + path)
+  if (face) blendFace(face, atlas)
+  return scene
+}
+
+function weapon(id) {
+  if (!gear.has(id)) gear.set(id, load('weapons/' + id, false).catch((error) => {
+    gear.delete(id)
+    throw error
+  }))
+  return gear.get(id)
+}
+
+function failed(type) {
+  templates.delete(type)
+  retryAt.set(type, Date.now() + 15000)
+  return false
+}
+
+// Swap the entire fighter in one frame, never an unarmed intermediate pose.
+export function preloadFoe(type) {
+  if (templates.has(type)) return Promise.resolve(true)
+  if (pending.has(type)) return pending.get(type)
+  if (!foeTypes.includes(type) || typeof window === 'undefined' || typeof fetch === 'undefined' ||
+      retryAt.get(type) > Date.now()) return Promise.resolve(false)
+  const task = Promise.all([load('foes/' + type, true), ...foeWeapons[type].map(weapon)])
+    .then(([rig, ...weapons]) => {
+      templates.set(type, { rig, weapons })
+      retryAt.delete(type)
+      return true
+    })
+    .catch(() => failed(type))
+    .finally(() => pending.delete(type))
+  pending.set(type, task)
+  return task
+}
+
+export function foeReady(type) {
+  if (getAvatarMode() !== 'realistic' || !foeTypes.includes(type)) return false
+  if (templates.has(type)) return true
+  if (!pending.has(type) && !(retryAt.get(type) > Date.now())) preloadFoe(type)
+  return false
+}
+
+export function realisticFoe(type) {
+  const template = templates.get(type)
+  if (!template) return null
+  const root = new T.Group()
+  try {
+    const rig = cloneSkinned(template.rig)
+    const weapons = Object.fromEntries(foeWeapons[type].map((id, i) => [id, template.weapons[i].clone(true)]))
+    root.add(rig)
+    bindFoe(root, rig, type, weapons)
+    if (!root.animate || !root.weaponTip) throw new Error('Missing opponent animation')
+    root.isRealisticFoe = true
+    root.beastTargets = [rig.getObjectByName('head')]
+    root.beastHitRadius = 0.39
+    return root
+  } catch {
+    root.disposeFoe?.()
+    failed(type)
+    return null
+  }
+}
+
+// Only the visual effect waits for the bowstring or staff. The server already
+// started the 160 ms flight when the attack arrived, so subtract the wind-up.
+export function releaseFoeShot(actor, magic, now) {
+  const { event, began } = actor.foeShot
+  const elapsed = Math.max(0, (now - began) * 1000)
+  if (!actor.foeRelease && elapsed < event.flight * 0.6 && actor.isRealisticFoe) return
+  actor.foeShot = null
+  const fx = actor.role === 'drowScout' ? 'arrow' : 'bolt'
+  const flight = Math.max(1, event.flight - elapsed)
+  magic.cast({ ...event, fx, flight }, actor, now, actor.weaponTip?.())
+}
+
+// A scout's special attack is a telegraphed cone. Aim its three arrows
+// inside that same sector without producing three separate hit indicators.
+export function releaseVolley(actor, magic, now, clock, sector) {
+  if (!sector || sector.until <= clock) return
+  const origin = actor.weaponTip()
+  for (const spread of [-0.23, 0, 0.23]) {
+    const angle = sector.a + spread
+    const x = sector.x + Math.sin(angle) * sector.r
+    const z = sector.z + Math.cos(angle) * sector.r
+    magic.cast({ fx: 'arrow', flight: sector.until - clock, x, z }, actor, now, origin)
+  }
+}
+
 const { sin, cos, PI } = Math
 const sides = [-1, 1]
 const steel = 0x5c6366,

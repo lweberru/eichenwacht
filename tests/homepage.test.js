@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -187,9 +188,13 @@ test('Legal pages inject escaped operator details when IMPRESSUM_* env vars are 
 test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Range video and server API', { timeout: 20000 }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'eichenwacht-home-'))
   let child
-  t.after(() => {
-    child?.kill('SIGTERM')
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 40 })
+  t.after(async () => {
+    // SIGTERM writes the final save. Keep the fixture directory until that write is done.
+    if (child?.exitCode === null && child.signalCode === null) {
+      child.kill('SIGTERM')
+      await once(child, 'exit')
+    }
+    rmSync(dir, { recursive: true, force: true })
   })
 
   child = spawn(process.execPath, ['server/main.js'], {
@@ -224,7 +229,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(homeHtml.includes('href="/impressum"'))
   assert.ok(homeHtml.includes('href="/datenschutz"'))
   assert.ok(homeHtml.includes('"@type": "VideoGame"'))
-  for (const gallery of ['/voelker.html', '/ortschaften.html', '/tiere.html']) {
+  for (const gallery of ['/voelker.html', '/ortschaften.html', '/tiere.html', '/gegner.html']) {
     assert.ok(homeHtml.includes('href="' + gallery + '"'))
     const res = await fetch(base + gallery)
     assert.equal(res.status, 200)
@@ -232,7 +237,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   }
   assert.ok(!homeHtml.includes('/vergleich/'))
   const stills = new Set([...homeHtml.matchAll(/(?:src|poster)="(\/home\/[a-z]+\.jpg)"/g)].map((m) => m[1]))
-  assert.equal(stills.size, 10)
+  assert.equal(stills.size, 11)
   for (const still of stills) {
     const res = await fetch(base + still)
     assert.equal(res.status, 200, still)
@@ -280,6 +285,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   const sitemap = await (await fetch(base + '/sitemap.xml')).text()
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/spielen</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/gegner.html</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/handbuch</loc>'))
 
   const verify = await fetch(base + '/google169ec90d0b2f5bdc.html')

@@ -2,10 +2,13 @@
 
 Usage:
   blender --background --python tools/studio/rig_character.py -- <input_raw.glb> <output_rigged.glb> [female|male] [target_tris] [front.png] [human|elf|dwarf|orc]
+  blender --background --python tools/studio/rig_character.py -- <input_raw.glb> <output_rigged.glb> foes/orc <front.png>
 """
+import json
 import math
 import os
 import sys
+from pathlib import Path
 import bpy
 import bmesh
 from mathutils import Vector, Euler
@@ -17,12 +20,27 @@ if len(argv) < 2:
 IN_GLB = os.path.abspath(argv[0])
 OUT_GLB = os.path.abspath(argv[1])
 KIND = argv[2] if len(argv) > 2 else 'male'
-TARGET_TRIS = int(argv[3]) if len(argv) > 3 else 32000
-FRONT_IMG = os.path.abspath(argv[4]) if len(argv) > 4 else None
+profile = {}
+if KIND.startswith('foes/'):
+    profile = json.loads((Path(__file__).parent / 'sources/prompts.json').read_text())['assets'][KIND]
+    KIND = profile['sex']
+    TARGET_TRIS = profile['faces']
+    FRONT_IMG = os.path.abspath(argv[3])
+    PEOPLE = profile['people']
+    if not os.path.isfile(FRONT_IMG):
+        raise SystemExit('Missing front view for ' + argv[2])
+else:
+    TARGET_TRIS = int(argv[3]) if len(argv) > 3 else 32000
+    FRONT_IMG = os.path.abspath(argv[4]) if len(argv) > 4 else None
+    PEOPLE = argv[5] if len(argv) > 5 else 'human'
 FEMALE = KIND == 'female'
-PEOPLE = argv[5] if len(argv) > 5 else 'human'
 if PEOPLE not in ('human', 'elf', 'dwarf', 'orc'):
     raise SystemExit('Unknown people: ' + PEOPLE)
+target_h = profile.get('height', 2.30 if FEMALE else 2.40)
+if not 0.5 <= target_h <= 5.0:
+    raise SystemExit('Invalid character height in metres')
+# Phase 4 uses the same face/body transition for visors and hoods as for elves.
+blend_portrait = PEOPLE != 'human' or bool(profile)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.preferences.addon_enable(module='bl_ext.blender_org.mpfb')
@@ -338,7 +356,7 @@ if FRONT_IMG and os.path.exists(FRONT_IMG) and char_obj.data.uv_layers:
             # Assign continuous planar front UVs to all front-facing face polygons (in donor space before rig scale!)
             # Note: In donor space, neck..crown is ~0.24m; face front is y < -0.02 and |x - h_cx| < 0.10
             mesh = char_obj.data
-            if PEOPLE != 'human':
+            if blend_portrait:
                 # Preserve the body's painted UVs underneath the face. The
                 # second copy holds the crossfade at the neck and temples.
                 mesh.uv_layers.new(name='BodyUV', do_init=True)
@@ -358,7 +376,7 @@ if FRONT_IMG and os.path.exists(FRONT_IMG) and char_obj.data.uv_layers:
                         v = (p.z - z_m0) / face_h_m
                         uv_layer[li].uv = (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
                     face_cnt += 1
-            if PEOPLE != 'human':
+            if blend_portrait:
                 from mathutils.kdtree import KDTree
                 # Include UV island seams: shared positions need identical
                 # blend factors even if their texture coordinates differ.
@@ -412,6 +430,101 @@ def repair_unbound(obj):
 
 repair_unbound(char_obj)
 
+# In an A-pose the inside of a bracer and the outside of a belt pouch
+# overlap in X. Below the armpits, use the actual connected surfaces.
+# Join matching UV seam positions for the analysis without welding the mesh.
+def separate_sleeves(obj, cut):
+    mesh = obj.data
+    limit = donor_z_min + cut * donor_h
+    parent = {}
+    seams = {}
+
+    def island(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for v in mesh.vertices:
+        if v.co.z < limit:
+            key = tuple(round(n, 5) for n in v.co)
+            parent[v.index] = seams.setdefault(key, v.index)
+    for e in mesh.edges:
+        a, b = e.vertices
+        if a in parent and b in parent:
+            parent[island(a)] = island(b)
+    pieces = {}
+    for i in parent:
+        pieces.setdefault(island(i), []).append(i)
+    sleeves = 0
+    for ids in pieces.values():
+        if len(ids) < 70:
+            continue
+        low = min(mesh.vertices[i].co.z for i in ids)
+        limb = low > donor_z_min + 0.22 * donor_h
+        if limb:
+            sleeves += 1
+        for i in ids:
+            v = mesh.vertices[i]
+            mixed = [g.group for g in v.groups if (vg_map[g.group] in arm_bone_names) != limb]
+            if not mixed:
+                continue
+            for index in mixed:
+                obj.vertex_groups[index].remove([i])
+            if not any(g.weight > 0.001 for g in v.groups):
+                if limb:
+                    side = 'l' if v.co.x > 0 else 'r'
+                    joint = 'hand_' if v.co.z < rig.data.bones['hand_' + side].head_local.z else 'lowerarm_'
+                    group = obj.vertex_groups[joint + side]
+                else:
+                    group = spine1_vg if v.co.z > pelvis_z else pelvis_vg
+                group.add([i], 1, 'REPLACE')
+    if sleeves != 2:
+        raise RuntimeError(f'Expected two sleeves below {cut} of body height, found {sleeves}')
+    # Diffuse across the original surface, including UV borders. Adjacent
+    # vertices on opposite sides of the armpit can be centimetres apart
+    # but must only influence each other through the shoulder.
+    import numpy as np
+    nodes = {}
+    ids = [nodes.setdefault(tuple(round(c, 5) for c in v.co), len(nodes)) for v in mesh.vertices]
+    groups = [g for g in obj.vertex_groups if g.name in rig.data.bones]
+    by_index = {g.index: i for i, g in enumerate(groups)}
+    weights = np.zeros((len(nodes), len(groups)), dtype=np.float32)
+    for v in mesh.vertices:
+        for g in v.groups:
+            if g.group in by_index:
+                weights[ids[v.index], by_index[g.group]] += g.weight
+    weights /= np.maximum(weights.sum(axis=1, keepdims=True), 1e-6)
+    edges = set()
+    for edge in mesh.edges:
+        a, b = (ids[i] for i in edge.vertices)
+        if a != b:
+            edges.update(((a, b), (b, a)))
+    start, end = np.array(sorted(edges)).T
+    degree = np.bincount(start, minlength=len(nodes))[:, None].clip(min=1)
+    shoulder = np.array([0.55 < (z - donor_z_min) / donor_h < 0.83 for x, y, z in nodes])
+    for step in range(24):
+        gathered = np.zeros_like(weights)
+        np.add.at(gathered, start, weights[end])
+        active = shoulder if step >= 10 else slice(None)
+        weights[active] = 0.4 * weights[active] + 0.6 * (gathered[active] / degree[active])
+    # Store only four bone influences, with identical values on every seam.
+    keep = np.argsort(weights, axis=1)[:, -4:]
+    normalized = np.take_along_axis(weights, keep, axis=1)
+    if normalized.sum(axis=1).min() < 1e-6:
+        raise RuntimeError('Unbound vertex after smoothing')
+    normalized /= normalized.sum(axis=1, keepdims=True)
+    for g in obj.vertex_groups:
+        g.remove(list(range(len(ids))))
+    for i, node in enumerate(ids):
+        for col, value in zip(keep[node], normalized[node]):
+            if value > 0.00001:
+                groups[col].add([i], float(value), 'REPLACE')
+
+
+if profile:
+    separate_sleeves(char_obj, profile['sleeveCut'])
+
 # The multiview reconstruction rounds small features. Sculpt the ear helix
 # after UV projection so the rim and inner ear follow the existing texture.
 if PEOPLE == 'elf':
@@ -445,8 +558,8 @@ if PEOPLE == 'orc':
     weights = bm.verts.layers.deform.verify()
     head = char_obj.vertex_groups['head'].index
     for sign in (-1, 1):
-        x = center + sign * donor_h * 0.024
-        z = crown - donor_h * 0.13
+        x = center + sign * donor_h * profile.get('tuskOffset', 0.024)
+        z = crown - donor_h * profile.get('tuskDepth', 0.13)
         jaw = min(v.co.y for v in mesh.vertices if abs(v.co.x - x) < donor_h * 0.009
                   and abs(v.co.z - z) < donor_h * 0.009)
         previous = []
@@ -484,7 +597,6 @@ for o in list(bpy.data.objects):
 # 5. Scale cleanly to Eichenwacht world height (~2.30 m female, ~2.40 m male), soles at z=0
 zs_final = [v.co.z for v in char_obj.data.vertices]
 z0, z1 = min(zs_final), max(zs_final)
-target_h = 2.30 if FEMALE else 2.40
 sf = target_h / max(0.5, z1 - z0)
 rig.scale = (sf, sf, sf)
 rig.location = (0.0, 0.0, -z0 * sf)

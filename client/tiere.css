@@ -129,10 +129,11 @@ select { min-width:55%; padding-inline:8px; color:#fff3dc }
   .options label { width:100%; gap:4px }
   select { min-width:56% }
 }
-@media(max-width:455px) {
+@media(max-width:510px) {
   .brand span { display:none }
 }
 @media(max-width:390px) {
+  header { gap:8px; font-size:12px }
   #gaits button { font-size:11px; padding-inline:2px }
   #gaits { gap:1px }
 }
