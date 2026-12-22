@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.61.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.62.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -311,6 +311,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.62.0** hat 501 automatisierte Tests bestanden (inkl. Bestiarium-Atlas-Prüfung für alle 46 Wesen, Zauberbuch-Kategorie-Tabs & aufklappbaren Erklärungen sowie STT-Worker-Prüfung ohne fehlerhaften Akustik-Cache): nahtlos zoom- & verschiebbare Weltkarte (Mausrad, Ziehen, 2-Finger-Pinch, `+`/`−`/`◎`/`⟲`) mit direkt anklickbaren Städten samt Reiserunen-Bestätigung und kompakter 3-Tab-Seitenleiste, vereinheitlichte Kapitel-Tabs & aufklappbare Details in Fertigkeiten (`K`), Zauberbuch (`B`) und Einstellungen (`O`), iPad-Fix für die Zauberleiste rechts (kein Überstehen von `Ordnen`, kein Abschneiden unten, einklappbare Gruppen & Touch-Scroll), neu gerenderter 46-Wesen-Bestiarium-Atlas (`wesen.webp`, 6×8-Raster), STT-Fix gegen falsche Cache-Treffer (*„Fackel an“* statt *„Bye and“* / *„Hallo Ida“*) sowie korrigierte `PUBLIC_URL` für `https://eichenwacht.klue.de/sitemap.xml`.
 - **0.61.0** hat 499 automatisierte Tests bestanden (inkl. neuem **Taschenspielertricks**-Test in `tests/activities.test.js`: Diebeskunst lässt sich jetzt jederzeit außerhalb des Kampfs ohne PvP, Beute, Karma- oder Kopfgeldverlust mit 4 s Abklingzeit üben – über `K → Fertigkeiten`, das `Skills`-Menü, Schnelltasten/Hotbar sowie per Spracheingabe).
 - **0.60.0** hat 498 automatisierte Tests bestanden (inkl. neuem Balance- & Exploit-Test in `tests/social_economy.test.js`: Essen nur außerhalb des Kampfs mit 15 s Pause, 12 s Abklingzeit für Verbände sowie Mond- & Ausdauertränke, kein Händler-Verkauf von Feuerherzen, Trennung von *Laternenlicht* und Fackel-Restdauer `torchLeft`, sanfter `×3`-Deckel bei Handwerks-Boni & 5er-Pfeilbündel).
 - **0.59.0** hat 497 automatisierte Tests bestanden (inkl. neuem Reiserunen- & Pergament-Test in `tests/social_economy.test.js`: Pergament ab Inschriftenkunde 0, Reiserunen ab 25 mit `single: true`, Sperre für unentdeckte Städte, automatische Entdeckung beim Betreten sowie 25-Minuten-Abklingzeit).

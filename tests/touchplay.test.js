@@ -160,4 +160,9 @@ test('Every keyboard panel, basic action and learned spell remains reachable wit
     if (fieldMagic[key]) assert.ok(book.includes('[field:' + key + ' '))
   }
   assert.doesNotMatch(book, /Wirken · [A-Z]/)
+  assert.match(book, /data-magic-tab="combat"/)
+  assert.match(book, /class="ui-fold inline-fold"/)
+  const combatOnly = spellBook(state, (label, op, item) => '[' + op + ':' + item + ' ' + label + ']', true, 'combat')
+  assert.ok(combatOnly.includes('[cast:fire '))
+  assert.ok(!combatOnly.includes('[cast:heal '))
 })

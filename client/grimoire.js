@@ -17,48 +17,82 @@ export const herbList = () =>
         '<div class="flora">' + art(id) + name + '<span>' + region + '</span></div>',
     )
     .join('')
-export function spellBook(state, button, touch = false) {
+export function spellBook(state, button, touch = false, filter = 'all') {
   const p = state.me,
     level = rank(p, 'magic'),
     teacher = atMaster(state)
+  const rackSet = new Set(orderedSpells(p))
+  const catNames = Object.fromEntries(rackCategories)
+  const inFight = state.combat > 0
   let html =
-    '<div class="loadout"><div class="options"><strong>Magie ' +
+    '<div class="loadout compact-head"><div class="options"><strong>Magie ' +
     decimal(skillValue(p, 'magic')) +
     ' / 100</strong><span>' +
     p.book.length +
     ' / ' +
     Object.keys(spells).length +
-    ' gelernt</span></div>' +
+    ' gelernt</span><span>Leiste ' +
+    rackSet.size +
+    '/' +
+    maxRackTotal +
+    '</span>' +
     (p.weapon === 'magic'
-      ? '<p>Zauberstab angelegt · Der Grundangriff kostet 5 Mana.</p>'
-      : '<p>Zum Wirken brauchst du einen Zauberstab.</p>' +
-        button('Zauberstab anlegen', 'weapon', 'magic')) +
-    '<p>Angriffszauber · ' +
-    accuracy(p, 'magic') +
-    ' % Grundchance für direkte Treffer. Von oben sind bis zu fünf Prozentpunkte zusätzlich möglich. Ohne Gegner fliegt der Zauber geradeaus. ' +
-    (p.freeCombat
-      ? 'Im Test brauchst du nur Mana. Die Abklingzeit bleibt gleich.'
-      : 'Auch dabei verbrauchst du Mana und Zutaten.') +
-    '</p>' +
-    '<p>PvP · Direkte Zauber und Stabangriffe verlieren zwischen 5 und 11 m bis zu 9 % Schaden. Ein Treffer verursacht vor Abwehr höchstens 35 % des maximalen Lebens. Direkte Buchzauber geben dir beim Treffer Mana zurück.</p>' +
-    '<p>Gelände wählen, dann Wasser, Baum oder freien Boden antippen. Anhaltende Zauber treffen die Monster im Feld und im PvP nur die direkt anvisierte Figur. Feuer entzündet Bäume und schmilzt Eis. Frost löscht Brände und lässt Wasser gefrieren.</p>' +
+      ? ''
+      : button('Zauberstab anlegen', 'weapon', 'magic')) +
+    '</div><small>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
-      : 'Zaubermeister Alrik steht südlich des Brunnens in Lichtfurt. Lerne bei ihm mit Gold oder einer passenden Schriftrolle.') +
-    '</div>'
-  const rackSet = new Set(orderedSpells(p))
-  const catNames = Object.fromEntries(rackCategories)
-  const inFight = state.combat > 0
-  html +=
-    '<p>Zauberleiste · <strong>' +
-    rackSet.size +
-    ' / ' +
+      : 'Alrik lehrt neue Sprüche südlich des Brunnens in Lichtfurt.') +
+    ' · Trefferchance ' +
+    accuracy(p, 'magic') +
+    ' %</small></div>' +
+    '<details class="ui-fold"><summary>Regeln · Treffer, Gelände & Zutaten</summary>' +
+    '<p>Grundangriff mit Stab kostet 5 Mana. Direkte Zauber treffen mit ' +
+    accuracy(p, 'magic') +
+    ' % Grundchance (von oben +5 %). ' +
+    (p.freeCombat
+      ? 'Im Test brauchst du nur Mana.'
+      : 'Wirken verbraucht Mana und Zutaten.') +
+    ' Gelände-Zauber auf Boden, Wasser oder Bäume anwenden (Feuer schmilzt Eis & entzündet Bäume, Frost löscht & friert Wasser).</p>' +
+    '<p>Ziehe Sprüche außerhalb des Kampfes in die Zauberleiste rechts oder nutze <b>+ Leiste / − Leiste</b> (je Kategorie max. 6, gesamt ' +
     maxRackTotal +
-    '</strong> Plätze belegt (je Kategorie 2 × 3). Ziehe Sprüche außerhalb des Kampfes in die Zauberleiste rechts oder nutze <b>+ Leiste / − Leiste</b>.</p>'
+    '). Bäume liefern Glutharz, Eisenadern Mondsplitter, Angeln Flusstau.</p>' +
+    herbList() +
+    '</details>'
+  const tabs = [
+    ['all', 'Alle'],
+    ['combat', 'Kampf'],
+    ['support', 'Heilung & Schutz'],
+    ['utility', 'Rest'],
+    ['learn', 'Bei Alrik'],
+  ]
+  html +=
+    '<div class="panel-tabs">' +
+    tabs
+      .map(
+        ([id, label]) =>
+          '<button data-magic-tab="' +
+          id +
+          '" aria-pressed="' +
+          (filter === id) +
+          '">' +
+          label +
+          '</button>',
+      )
+      .join('') +
+    '</div>'
   const ordered = Object.entries(spells).sort((a, b) => a[1].level - b[1].level)
-  for (const known of [true, false]) {
-    const list = ordered.filter(([k]) => p.book.includes(k) === known)
-    if (list.length) html += '<h3>' + (known ? 'Deine Sprüche' : 'Bei Alrik lernen') + '</h3>'
+  const groups = filter === 'learn' ? [false] : [true, false]
+  let shownCount = 0
+  for (const known of groups) {
+    const list = ordered.filter(
+      ([k]) =>
+        p.book.includes(k) === known &&
+        (filter === 'all' || filter === 'learn' || spellCategory(k) === filter),
+    )
+    if (!list.length) continue
+    shownCount += list.length
+    if (filter !== 'learn') html += '<h3>' + (known ? 'Deine Sprüche' : 'Bei Alrik lernen') + '</h3>'
     for (const [k, v] of list) {
       const trained = level >= v.level
       const wait = Math.ceil(remaining(p, k, state.now))
@@ -75,8 +109,13 @@ export function spellBook(state, button, touch = false) {
           : 'Schriftrolle · ' + v.source
         : v.fee + ' Gold'
       const study = trained && teacher && (v.scroll ? p.bag[v.scroll] : p.bag.gold >= v.fee)
+      const costs = p.freeCombat
+        ? 'Test · frei'
+        : Object.entries(v.cost)
+            .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
+            .join(' · ')
       html +=
-        '<div class="row" data-drag="' +
+        '<div class="row compact-row" data-drag="' +
         k +
         '" data-spell-id="' +
         k +
@@ -92,21 +131,17 @@ export function spellBook(state, button, touch = false) {
         (trained ? 'sys' : 'gold') +
         '">' +
         catNames[spellCategory(k)] +
-        ' · Magie ' +
+        ' · ab ' +
         v.level +
         ' · ' +
         recoverySeconds[k] +
-        ' s Abklingzeit' +
-        (known ? '' : ' · ' + lesson) +
-        '</small><small>' +
+        ' s' +
+        (known ? (costs ? ' · ' + costs : '') : ' · ' + lesson) +
+        '</small>' +
+        '<details class="ui-fold inline-fold"><summary>Erklärung</summary><small>' +
         spellText(p, k, v, state.now) +
-        '</small><small>' +
-        (p.freeCombat
-          ? 'Test · Keine Zutaten nötig'
-          : Object.entries(v.cost)
-              .map(([i, n]) => names[i] + ' ' + (p.bag[i] || 0) + '/' + n)
-              .join(' · ')) +
-        '</small></div>' +
+        (known || !costs ? '' : '<br>Zutaten: ' + costs) +
+        '</small></details></div>' +
         '<span class="spell-actions">' +
         (known
           ? button(wait ? 'Wirken' : 'Wirken' + (touch ? '' : spellKeys(p, k)), 'cast', k, !enough) +
@@ -122,9 +157,6 @@ export function spellBook(state, button, touch = false) {
         '</span></div>'
     }
   }
-  return (
-    html +
-    '<p>Halte zum Anvisieren einen Gegner gedrückt. <span class="key-hint">Am Rechner geht auch Umschalt + Klick. Im Stand öffnet Umschalt + Zaubertaste die Geländewahl. </span>Mit „Gelände“ zielst du auch unterwegs auf einen Ort. Mit × brichst du ab.</p><h3>Zutaten finden</h3><p>Bäume liefern Glutharz.<br>Eisenadern liefern Mondsplitter.<br>Angeln liefert Flusstau.</p>' +
-    herbList()
-  )
+  if (!shownCount) html += '<p>Keine Sprüche in dieser Kategorie.</p>'
+  return html
 }

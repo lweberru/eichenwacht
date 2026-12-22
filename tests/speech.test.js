@@ -635,3 +635,16 @@ test('Speaker guard ducks game audio when mic is active, adapts noiseFloor to am
   assert.equal(sent.length, 1)
   assert.equal(sent[0].op, 'stt')
 })
+
+test('STT worker runs real Whisper without stale acoustic DTW cache, keeps torch prompt and filters English bye hallucinations', async () => {
+  const { readFileSync } = await import('node:fs')
+  const worker = readFileSync(new URL('../server/stt/worker.py', import.meta.url), 'utf8')
+  assert.ok(!worker.includes('SESSION_CACHE'), 'acoustic DTW cache must be removed to prevent wrong cached commands')
+  assert.ok(!worker.includes('dtw_similarity'))
+  assert.ok(worker.includes('Fackel an'))
+  assert.ok(worker.includes('Fackel aus'))
+  assert.ok(worker.includes('bye'))
+  assert.equal(matchVoiceCommand('Fackel')?.op, 'torch')
+  assert.equal(matchVoiceCommand('Fackel an')?.op, 'torch')
+  assert.equal(matchVoiceCommand('Fackel aus')?.op, 'torch')
+})

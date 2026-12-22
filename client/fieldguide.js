@@ -116,10 +116,13 @@ export function guide(filter, button, player) {
       (filter === 'raid' && !raid)
     )
       continue
+    const rows = Math.ceil(list.length / 6)
     const x = (i % 6) * 20,
-      y = (Math.floor(i / 6) * 100) / (Math.ceil(list.length / 6) - 1)
+      y = rows > 1 ? (Math.floor(i / 6) * 100) / (rows - 1) : 0
     html +=
-      '<article><div style="background-position:' +
+      '<article><div style="background-size:600% ' +
+      rows * 100 +
+      '%;background-position:' +
       x +
       '% ' +
       y +

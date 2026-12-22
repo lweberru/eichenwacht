@@ -1,8 +1,8 @@
 /* Staff drawer lives in the same scaled HUD as the attack and map controls. */
 #spell-rack {
-  --cell: 50px;
-  --cols: 4;
-  --rack-width: calc((var(--cell) + 6px) * var(--cols) + 16px);
+  --cell: 42px;
+  --cols: 2;
+  --rack-width: max(150px, calc((var(--cell) + 6px) * var(--cols) + 32px));
   position: absolute;
   right: max(10px, env(safe-area-inset-right));
   bottom: 274px;
@@ -10,8 +10,12 @@
   z-index: 3;
 }
 #rack-body {
+  box-sizing: border-box;
   width: var(--rack-width);
-  padding: 9px 10px 7px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px 8px 6px;
   border: 1px solid #d5b579;
   border-radius: 12px;
   box-shadow: var(--trim);
@@ -63,22 +67,38 @@
 #rack-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #b9985e #161f2a;
 }
 .rack-group {
   background: #0f162499;
   border: 1px solid #7f6b4a7a;
   border-radius: 8px;
-  padding: 5px 6px 6px;
+  padding: 5px 5px 6px;
 }
 .rack-group header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 4px;
   margin-bottom: 4px;
   font-size: 11px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: #e9d29f;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.rack-group.collapsed header {
+  margin-bottom: 0;
+}
+.rack-group.collapsed .rack-grid {
+  display: none;
 }
 .rack-group header small {
   color: #b4a386;
@@ -128,7 +148,7 @@
   border: 1px solid #ae996c;
   box-shadow: 0 0 0 1px #0e101a;
   border-radius: 6px;
-  touch-action: none;
+  touch-action: pan-y;
 }
 #rack-list .art {
   width: 100%;
@@ -170,18 +190,23 @@
   outline: 2px solid #84ffdb;
 }
 .rack-tools {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px;
+  margin-bottom: 6px;
 }
 .rack-tools button {
-  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
   background: #121b2bbd;
   border: 1px solid #998268;
   border-radius: 6px;
-  min-height: 36px;
+  min-height: 30px;
   color: #f0dfc0;
-  font-size: 14px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rack-tools [aria-pressed='true'] {
   border-color: #80ffe8;
@@ -191,10 +216,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 13px;
-  margin-top: 7px;
+  font-size: 12px;
+  margin-top: 5px;
   text-align: center;
-  line-height: 18px;
+  line-height: 16px;
   color: #ffe1a3;
 }
 #hud #menu,

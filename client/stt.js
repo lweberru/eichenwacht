@@ -3,9 +3,9 @@ import { matchVoiceCommand } from './voiceCommands.js'
 const STORAGE_KEY = 'eichenwacht.stt.2'
 const INTRO_KEY = 'eichenwacht.stt.intro.1'
 const TARGET_RATE = 16000
-const PRE_ROLL_MS = 300
-const SHORT_SILENCE_MS = 320
-const LONG_SILENCE_MS = 480
+const PRE_ROLL_MS = 320
+const SHORT_SILENCE_MS = 420
+const LONG_SILENCE_MS = 560
 const MIN_SPEECH_MS = 200
 const MAX_CLIP_MS = 9500
 const ECHO_COOLDOWN_MS = 380

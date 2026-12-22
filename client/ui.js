@@ -280,6 +280,39 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   let trainingFilter = 'Alle'
+  let skillGroup = 'Alle'
+  let activeStatTip = ''
+  const openSkills = new Set()
+  let settingsTab = 'game'
+  let magicTab = 'all'
+  let mapTab = 'overview'
+  let mapTown = ''
+  const mapView = { zoom: 1, cx: ORIGIN, cz: ORIGIN, depth: null }
+  const statDetails = {
+    str: 'Stärke erhöht maximale Lebenspunkte und Nahkampf-/Waffenschaden.',
+    dex: 'Geschick steigert Ausdauer, Treffsicherheit und Angriffsgeschwindigkeit.',
+    int: 'Intelligenz erhöht maximales Mana sowie Stab-, Zauber- und Heilwirkung.',
+    agi: 'Tempo steigert die Laufgeschwindigkeit an Land um bis zu 20 %.',
+  }
+  function clampMapView(d) {
+    const key = d ? d.x : 'surface'
+    if (mapView.depth !== key) {
+      mapView.depth = key
+      mapView.zoom = 1
+      mapView.cx = d ? d.x : ORIGIN
+      mapView.cz = d ? 0 : ORIGIN
+    }
+    const maxZ = d ? 4 : 10
+    mapView.zoom = Math.max(1, Math.min(maxZ, mapView.zoom))
+    const baseSpan = d ? 68 : SIZE * 2 + 30
+    const half = baseSpan / 2
+    const visibleHalf = half / mapView.zoom
+    const centerX = d ? d.x : ORIGIN
+    const centerZ = d ? 0 : ORIGIN
+    const maxOff = Math.max(0, half - visibleHalf)
+    mapView.cx = Math.max(centerX - maxOff, Math.min(centerX + maxOff, mapView.cx))
+    mapView.cz = Math.max(centerZ - maxOff, Math.min(centerZ + maxOff, mapView.cz))
+  }
   const readSurvey = surveyReader()
   const localSkills = skillMenu(send, act, open, art, icon)
   let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite, lastObSig = ''
@@ -782,6 +815,81 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       signature = ''
       return render()
     }
+    if (b.dataset.skillGroup) {
+      skillGroup = b.dataset.skillGroup
+      signature = ''
+      return render()
+    }
+    if (b.dataset.statTip) {
+      activeStatTip = activeStatTip === b.dataset.statTip ? '' : b.dataset.statTip
+      signature = ''
+      return render()
+    }
+    if (b.dataset.skillInfo) {
+      const k = b.dataset.skillInfo
+      if (openSkills.has(k)) openSkills.delete(k)
+      else openSkills.add(k)
+      signature = ''
+      return render()
+    }
+    if (b.dataset.settingsTab) {
+      settingsTab = b.dataset.settingsTab
+      signature = ''
+      main.scrollTop = 0
+      return render()
+    }
+    if (b.dataset.magicTab) {
+      magicTab = b.dataset.magicTab
+      signature = ''
+      main.scrollTop = 0
+      return render()
+    }
+    if (b.dataset.mapTab) {
+      mapTab = b.dataset.mapTab
+      signature = ''
+      return render()
+    }
+    if (b.dataset.mapTown) {
+      mapTown = mapTown === b.dataset.mapTown ? '' : b.dataset.mapTown
+      signature = ''
+      return render()
+    }
+    if (b.dataset.mapTravel) {
+      const dest = b.dataset.mapTravel
+      mapTown = ''
+      send({ op: 'travel', name: dest })
+      return open('')
+    }
+    if (b.dataset.mapClose) {
+      mapTown = ''
+      signature = ''
+      return render()
+    }
+    if (b.dataset.mapZoom) {
+      const c = $('#big')
+      if (c && state) {
+        const d = depthAt(state.me)
+        const maxZ = d ? 4 : 10
+        const mode = b.dataset.mapZoom
+        if (mode === 'in') mapView.zoom = Math.min(maxZ, mapView.zoom * 1.45)
+        else if (mode === 'out') mapView.zoom = Math.max(1, mapView.zoom / 1.45)
+        else if (mode === 'me') {
+          mapView.cx = state.me.x
+          mapView.cz = state.me.z
+          mapView.zoom = Math.max(mapView.zoom, d ? 2.2 : 3.4)
+        } else if (mode === 'reset') {
+          mapView.zoom = 1
+          mapView.cx = d ? d.x : ORIGIN
+          mapView.cz = d ? 0 : ORIGIN
+        }
+        clampMapView(d)
+        c.view = mapView
+        map(c, state, true, readSurvey(state))
+        const pct = $('#map-zoom-pct')
+        if (pct) pct.textContent = Math.round(mapView.zoom * 100) + ' %'
+      }
+      return
+    }
     if (b.dataset.lootGuide) return open('guidebook', 'finds')
     if (b.dataset.inspect) return open('armory', b.dataset.inspect)
     if (page === 'armory') {
@@ -1175,9 +1283,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
                 ]
               : page === 'settings'
-                ? [p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
+                ? [settingsTab, p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
                 : page === 'map'
                   ? [
+                      mapTab,
+                      mapTown,
                       state.testing,
                       p.quests,
                       p.journeys,
@@ -1188,6 +1298,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       depthAt(p)?.name,
                       p.seals,
                       p.bag.rune,
+                      p.visitedTowns,
+                      Math.ceil(remaining(p, 'travel', state.now) / 60),
                       p.discoveries,
                       state.worldEvent?.id,
                       state.boss?.title,
@@ -1202,7 +1314,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.discoveries,
                       page === 'venue' && p.royalRide,
                       (page === 'venue' || page === 'market') && state.shopStock,
-                      page === 'skills' && p.idle,
+                      page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
+                      page === 'magic' && magicTab,
                       home,
                       p.room,
                       p.crown,
@@ -1297,17 +1410,23 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html = crownLink(p) + html
     }
     if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
-    if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'))
+    if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'), magicTab)
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
       const gains = attributeText(p)
+      const groupKeys = ['Alle', ...Object.keys(groups)]
+      if (!groupKeys.includes(skillGroup)) skillGroup = 'Alle'
       html =
         '<div class="stats">' +
         Object.entries(attributes)
           .map(
             ([k, n]) =>
-              '<div>' +
+              '<button type="button" class="stat-card" data-stat-tip="' +
+              k +
+              '" aria-pressed="' +
+              (activeStatTip === k) +
+              '">' +
               n +
               '<b>' +
               decimal(statValue(p, k)) +
@@ -1315,15 +1434,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               gains[k] +
               '</span><small>' +
               (p.stats[k] >= 100 ? 'Maximum' : p.training[k] + ' / ' + statExercises(p.stats[k])) +
-              '</small></div>',
+              '</small></button>',
           )
           .join('') +
-        '</div><p>' +
-        gains.rates +
-        '</p><p>Hohe Ränge geben größere Boni. Stärke verbessert auch Waffenschaden, Geschick die Treffsicherheit und Angriffsgeschwindigkeit, Intelligenz den Stab, Zauber und Heilung. Tempo steigert die Bewegung an Land um bis zu 20 %.</p>' +
-        '<p>Bis 100 brauchst du je Wert 100.000 Übungen, davon 5.500 für den letzten Rang. Die Nachkommastelle zeigt deinen Fortschritt. Volle Ränge schalten Vorteile frei. Jeder Angriff trainiert denselben Grundwert höchstens einmal. Nach je 8 wachen Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Schlaf pausiert den Abbau.</p>'
-      html +=
-        '<h3>Instrument</h3><p>Gesang ohne Instrument. Die Flöte trägt 4 m weiter. Die Laute schenkt 5 Ausdauer mehr, verlängert Ruhe um 2 und Missklang um 3 Sekunden. Beide baust du unter C.</p><div class="tunes">' +
+        '</div>' +
+        (activeStatTip
+          ? '<div class="stat-tip"><strong>' +
+            attributes[activeStatTip] +
+            '</strong> · ' +
+            statDetails[activeStatTip] +
+            '<small>' +
+            gains.rates +
+            '</small></div>'
+          : '<small class="muted-hint">Tippe einen Grundwert oder ⓘ bei einer Fertigkeit für Details · Kopfgeld: ' +
+            p.bounty +
+            ' Gold</small>') +
+        '<div class="compact-strip"><div class="tunes"><span>Instrument:</span>' +
         ['voice', 'flute', 'lute']
           .map((i) =>
             button(
@@ -1336,9 +1462,24 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ),
           )
           .join('') +
-        '</div><p>Aktive Fertigkeiten startest du selbst, zum Beispiel an einem Baum oder über ein Rezept. Begleitende Fertigkeiten steigen während anderer Aktionen.</p>'
+        '</div><details class="ui-fold"><summary>Regeln · Training & Abbau</summary>' +
+        '<p>Nach je 8 wachen Stunden ohne Übung sinkt eine Fertigkeit um 1 Rang (Schlaf pausiert den Abbau). Aktive Fertigkeiten startest du selbst, begleitende steigen automatisch mit. Flöte: +4 m Reichweite, Laute: +5 Ausdauer & längere Lieder. Ausführliche Werte stehen im Handbuch.</p></details></div>'
       html +=
-        '<div class="tunes">' +
+        '<div class="panel-tabs">' +
+        groupKeys
+          .map(
+            (g) =>
+              '<button data-skill-group="' +
+              g +
+              '" aria-pressed="' +
+              (g === skillGroup) +
+              '">' +
+              g +
+              '</button>',
+          )
+          .join('') +
+        '</div>' +
+        '<div class="tunes compact-filter">' +
         ['Alle', 'Aktiv', 'Begleitend']
           .map(
             (label) =>
@@ -1353,50 +1494,58 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           .join('') +
         '</div>'
       for (const [group, entries] of Object.entries(groups)) {
+        if (skillGroup !== 'Alle' && group !== skillGroup) continue
         const visible = Object.entries(entries).filter(
           ([id]) => trainingFilter === 'Alle' || skillMode(id) === trainingFilter,
         )
         if (!visible.length) continue
-        html += '<h3>' + group + '</h3>'
+        if (skillGroup === 'Alle') html += '<h3>' + group + '</h3>'
         for (const [k, [name, stat, desc, action]] of visible) {
-          html += row(
-            '',
-            '<strong>' +
-              name +
-              '</strong> · ' +
-              '<b class="skill-type">' +
-              skillMode(k) +
-              '</b> · ' +
-              decimal(skillValue(p, k)) +
-              '/100<div class="grow"><div style="width:' +
-              skillValue(p, k) +
-              '%"></div></div><small>' +
-              (rank(p, k) < 100
-                ? 'Übung ' + (p.practice?.[k] || 0) + ' / ' + exercises(rank(p, k)) + ' · '
-                : '') +
-              (rank(p, k) ? 'Abbau in ' + (480 - (p.idle?.[k] || 0)) + ' Min. · ' : '') +
-              desc +
-              ' · ' +
-              attributes[stat] +
-              (agilitySkills.includes(k) ? ' + Tempo' : '') +
-              '</small>',
-            action
-              ? '<span class="key-options">' +
-                  button(action, 'skill', k) +
-                  pin(p, 'skill.' + k) +
-                  '</span>'
-              : k === 'inscription'
-                ? button('Rune schreiben', 'craft', 'rune', !p.bag.shard || !p.bag.herb)
-                : k === 'cooking'
-                  ? button('Brot backen', 'craft', 'bread', !state.canCook || !p.bag.fish || !p.bag.herb)
-                  : '',
-          )
+          const isOpen = openSkills.has(k)
+          const quickBtn = action
+            ? '<span class="key-options">' + button(action, 'skill', k) + pin(p, 'skill.' + k) + '</span>'
+            : k === 'inscription'
+              ? rank(p, 'inscription') < 25
+                ? button('Pergament', 'craft', 'parchment', !p.bag.wood || !p.bag.herb)
+                : button('Rune', 'craft', 'rune', p.bag.shard < 3 || p.bag.herb < 2 || p.bag.resin < 2)
+              : k === 'cooking'
+                ? button('Brot', 'craft', 'bread', !state.canCook || !p.bag.fish || !p.bag.herb)
+                : ''
+          html +=
+            '<div class="row skill-row' +
+            (isOpen ? ' expanded' : '') +
+            '"><div><div class="skill-head"><strong>' +
+            name +
+            '</strong><span class="skill-val">' +
+            decimal(skillValue(p, k)) +
+            '/100</span></div><div class="grow"><div style="width:' +
+            skillValue(p, k) +
+            '%"></div></div>' +
+            (isOpen
+              ? '<small class="skill-detail"><b class="skill-type">' +
+                skillMode(k) +
+                '</b> · ' +
+                attributes[stat] +
+                (agilitySkills.includes(k) ? ' + Tempo' : '') +
+                (rank(p, k) < 100
+                  ? ' · Übung ' + (p.practice?.[k] || 0) + ' / ' + exercises(rank(p, k))
+                  : '') +
+                (rank(p, k) ? ' · Abbau in ' + (480 - (p.idle?.[k] || 0)) + ' Min.' : '') +
+                '<br>' +
+                desc +
+                '</small>'
+              : '') +
+            '</div><span class="skill-ops">' +
+            quickBtn +
+            '<button type="button" class="info-btn" data-skill-info="' +
+            k +
+            '" aria-expanded="' +
+            isOpen +
+            '" title="Erklärung auf- oder zuklappen">' +
+            (isOpen ? '▴' : 'ⓘ') +
+            '</button></span></div>'
         }
       }
-      html +=
-        '<h3>Kopfgeld · ' +
-        p.bounty +
-        ' Gold</h3><p>Außerhalb der Schutzzonen sind Kämpfe und Diebstahl zwischen Spielern möglich. Wer Unschuldige tötet oder stiehlt, bekommt ein Kopfgeld.</p>'
     }
     if (page === 'craft') {
       html =
@@ -1616,246 +1765,314 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
     }
     if (page === 'map') {
-      html =
-        '<div class="guide"><div><canvas id="big" width="900" height="900"></canvas><p class="gold" id="coords"></p></div><div>'
       const dungeon = depthAt(p)
-      for (const h of ownHomes)
-        html +=
-          '<button class="home-link" data-op="guideHome" data-item="' +
-          h.id +
-          '">' +
-          icon('home') +
-          '<span><strong>Mein Haus · ' +
-          blueprints[h.size].name +
-          ' (' +
-          (h.condition ?? 100) +
-          ' %)</strong><small data-home-dist="' +
-          h.id +
-          '"></small></span><b>Heimweg ›</b></button>'
-      for (const b of (state.boats || []).filter((o) => o.own))
-        html +=
-          '<button class="home-link" data-op="guideBoat" data-item="' +
-          b.id +
-          '">' +
-          icon('water') +
-          '<span><strong>Mein Boot · ' +
-          boatPlans[b.size].name +
-          ' (' +
-          b.condition +
-          ' %)</strong><small data-boat-dist="' +
-          b.id +
-          '"></small></span><b>Zum Boot ›</b></button>'
-      html += legend(state)
-      if (state.party) html += state.party.members.map(memberLink).join('')
-      if (state.boss)
-        html +=
-          '<article class="chapter"><small>Weltboss</small><h3>' +
-          state.boss.title +
-          '</h3><span id="boss-target"></span><p>Ein mächtiger Weltboss streift umher. Allein äußerst gefährlich – im Team steigen die Chancen. Weicht den markierten Angriffen aus.</p><button data-go="team">Team bilden</button></article>'
-      html += crownLink(p)
-      if (!dungeon) html += discoveries(p)
-
-      if (state.worldEvent) {
-        const info = events[state.worldEvent.kind]
-        html +=
-          '<div class="event-guide"><h3>' +
-          info.title +
-          '</h3><b id="event-target"></b><p>' +
-          info.goal +
-          (info.pack
-            ? ' Empfohlen sind ' +
-              recommendedParty(state.worldEvent.kind) +
-              ' Abenteurer. Weicht den markierten Gegenangriffen aus. '
-            : ' ') +
-          (dungeon
-            ? 'Verlasse den Dungeon im Süden.'
-            : 'Folge der Richtungsangabe. Ringe erscheinen im erkundeten Gebiet.') +
-          '</p><small>' +
-          (info.objective
-            ? 'Kämpfe, heile Beteiligte oder hilf direkt am Ziel'
-            : info.pack
-              ? 'Kämpfe oder heile Beteiligte'
-              : 'Birg einen Splitter') +
-          ' für den Bonus bei Erfolg · ' +
-          info.gold +
-          ' Gold und eine Reiserune.</small>' +
-          (info.pack ? '<button data-go="team">Team bilden</button>' : '') +
+      clampMapView(dungeon)
+      const visitedList = p.visitedTowns || ['Lichtfurt']
+      const hereTown = town(p)
+      const travelWaitSec = remaining(p, 'travel', state.now)
+      const travelWaitMin = travelWaitSec > 0 ? Math.max(1, Math.ceil(travelWaitSec / 60)) : 0
+      const selectedTown = !dungeon && mapTown ? settlements.find((t) => t.name === mapTown) : null
+      let popover = ''
+      if (selectedTown) {
+        const visited = visitedList.includes(selectedTown.name)
+        const isHere = hereTown?.name === selectedTown.name
+        const canGo = !p.trip && !!hereTown && !isHere && (p.bag.rune || 0) > 0 && visited && !travelWaitMin
+        const reason = isHere
+          ? 'Du befindest dich bereits hier.'
+          : !visited
+            ? '🔒 Noch nicht entdeckt – reise zuerst über Land oder See hierher.'
+            : p.trip
+              ? 'Während einer Fahrt nicht möglich.'
+              : !hereTown
+                ? 'Reiserunen wirken nur innerhalb einer Schutzzone.'
+                : travelWaitMin
+                  ? 'Reiserune erst wieder in ' + travelWaitMin + ' Min. bereit.'
+                  : !(p.bag.rune || 0)
+                    ? 'Keine Reiserune im Rucksack (ab Inschriftenkunde 25 oder beim Händler).'
+                    : ''
+        popover =
+          '<div class="map-popover" role="dialog" aria-label="Reiserune"><strong>' +
+          (selectedTown.role ? selectedTown.role + ' ' : '') +
+          selectedTown.name +
+          '</strong>' +
+          (canGo
+            ? '<p>Mit einer Reiserune hierher reisen? (Verbraucht 1 Reiserune · Vorrat ' +
+              (p.bag.rune || 0) +
+              ' · 25 Min. Pause)</p><div class="options"><button data-map-travel="' +
+              selectedTown.name +
+              '">Mit Reiserune reisen</button><button data-map-close="1">Abbrechen</button></div>'
+            : '<p>' +
+              reason +
+              '</p><div class="options"><button data-map-close="1">Schließen</button></div>') +
           '</div>'
       }
-      html +=
-        '<div class="options"><strong id="survey"></strong>' +
-        (!dungeon ? button('Umgebung vergrößern', 'magnify') : '') +
-        (state.testing
-          ? '</div><p>Die Karte ist im Test vollständig sichtbar. Dein persönlicher Erkundungsstand bleibt erhalten.</p>'
-          : '</div><p>Der Nebel lichtet sich auf deinen Wegen. Kartografie erweitert den Radius. Bei Nacht und unter Tage hilft eine Fackel aus dem Rucksack.</p>')
-      if (dungeon) html += dungeonGuide(p, dungeon)
-      else
+      html =
+        '<div class="guide"><div class="map-stage"><div class="map-frame"><canvas id="big" width="900" height="900"></canvas>' +
+        '<div class="map-tools" aria-label="Karten-Zoom">' +
+        '<button type="button" data-map-zoom="in" title="Hineinzoomen">+</button>' +
+        '<button type="button" data-map-zoom="out" title="Herauszoomen">−</button>' +
+        '<button type="button" data-map-zoom="me" title="Auf mich zentrieren">◎</button>' +
+        '<button type="button" data-map-zoom="reset" title="Ganze Karte">⟲</button>' +
+        '<span id="map-zoom-pct">' +
+        Math.round(mapView.zoom * 100) +
+        ' %</span></div>' +
+        popover +
+        '</div><p class="gold" id="coords"></p></div><div class="map-side">'
+      if (!dungeon) {
         html +=
-          '<h3>Dungeons · Portal benutzen</h3>' +
+          '<div class="panel-tabs">' +
+          [
+            ['overview', 'Übersicht'],
+            ['places', 'Orte'],
+            ['travel', 'Reisen'],
+          ]
+            .map(
+              ([id, label]) =>
+                '<button data-map-tab="' +
+                id +
+                '" aria-pressed="' +
+                (mapTab === id) +
+                '">' +
+                label +
+                '</button>',
+            )
+            .join('') +
+          '</div>'
+      }
+      if (dungeon) {
+        html += '<div class="map-meta"><strong id="survey"></strong></div>' + dungeonGuide(p, dungeon)
+      } else if (mapTab === 'overview') {
+        html +=
+          '<div class="map-meta"><strong id="survey"></strong><small>Reiserunen: ' +
+          (p.bag.rune || 0) +
+          (travelWaitMin ? ' · in ' + travelWaitMin + ' Min.' : ' · bereit') +
+          '</small></div>' +
+          '<small class="muted-hint">Mausrad / 2 Finger zum Zoomen, Ziehen zum Verschieben. Klicke eine Stadt für Reiserunen.</small>'
+        for (const h of ownHomes)
+          html +=
+            '<button class="home-link" data-op="guideHome" data-item="' +
+            h.id +
+            '">' +
+            icon('home') +
+            '<span><strong>Haus · ' +
+            blueprints[h.size].name +
+            ' (' +
+            (h.condition ?? 100) +
+            ' %)</strong><small data-home-dist="' +
+            h.id +
+            '"></small></span><b>Weg ›</b></button>'
+        for (const b of (state.boats || []).filter((o) => o.own))
+          html +=
+            '<button class="home-link" data-op="guideBoat" data-item="' +
+            b.id +
+            '">' +
+            icon('water') +
+            '<span><strong>Boot · ' +
+            boatPlans[b.size].name +
+            ' (' +
+            b.condition +
+            ' %)</strong><small data-boat-dist="' +
+            b.id +
+            '"></small></span><b>Weg ›</b></button>'
+        html += legend(state)
+        if (state.party) html += state.party.members.map(memberLink).join('')
+        if (state.boss)
+          html +=
+            '<article class="chapter"><small>Weltboss</small><h3>' +
+            state.boss.title +
+            '</h3><span id="boss-target"></span><button data-go="team">Team</button></article>'
+        html += crownLink(p)
+        if (state.worldEvent) {
+          const info = events[state.worldEvent.kind]
+          html +=
+            '<div class="event-guide"><h3>' +
+            info.title +
+            '</h3><b id="event-target"></b><small>' +
+            info.goal +
+            '</small>' +
+            (info.pack ? '<button data-go="team">Team bilden</button>' : '') +
+            '</div>'
+        }
+        html +=
+          '<div class="map-legend">' +
+          '<span><i style="background:#ffe2a0"></i>Stadt / Auftrag</span>' +
+          '<span><i style="background:#b27bff"></i>Dungeon</span>' +
+          '<span><i style="background:#ff5646"></i>Gegner</span>' +
+          '<span><i style="background:#4ef7ce"></i>Heim</span>' +
+          '<span><i style="background:#ffffff"></i>Beute</span>' +
+          '<span><i style="background:#ed774c"></i>Orklager</span>' +
+          '</div>'
+      } else if (mapTab === 'places') {
+        html +=
+          '<div class="map-meta"><strong id="survey"></strong></div>' +
+          '<h3>Dungeons</h3>' +
           depths
             .map(
               (d) =>
-                '<p><b>' +
+                '<div class="place-item"><b>' +
                 d.name +
-                '</b> · ' +
-                (state.testing
-                  ? 'Testansicht'
-                  : survey?.known(d.gate.x, d.gate.z)
-                    ? 'Entdeckt'
-                    : 'Wegbeschreibung') +
-                '<br>' +
-                d.hint +
-                '<br>X ' +
-                d.gate.x +
-                ' / Z ' +
-                d.gate.z +
-                ' · <span class="gold" id="gate' +
+                '</b> <span class="gold" id="gate' +
                 d.x +
-                '"></span></p>',
+                '"></span><small>' +
+                d.gate.x +
+                ' / ' +
+                d.gate.z +
+                ' · ' +
+                (state.testing ? 'Test' : survey?.known(d.gate.x, d.gate.z) ? 'Entdeckt' : 'Unbekannt') +
+                '</small></div>',
             )
             .join('') +
-          '<h3>Gefahrenstufen</h3><p>Ab Lichtfurt · bis 85 m leicht, ab 85 m mittel, ab 210 m schwer, ab 300 m extrem. Städte bleiben geschützt. Überfälle und Verliese sind eigene Gefahren.</p>' +
-          '<h3>Orklager & Bastionen</h3>' +
+          '<details class="ui-fold"><summary>Orklager, Bastionen & Gefahr</summary>' +
           camps
             .map((c) =>
               survey?.known(c.x, c.z)
-                ? '<p><b>' + c.name + '</b> · Orklager · ' + frontier[c.level] + '<br>' + c.x + ' / ' + c.z + '</p>'
+                ? '<small><b>' + c.name + '</b> · ' + frontier[c.level] + ' (' + c.x + '/' + c.z + ')</small><br>'
                 : '',
             )
             .join('') +
           bastions
             .map((b) =>
               survey?.known(b.x, b.z)
-                ? '<p><b>' + b.name + '</b> · ' + b.kind + ' · ' + frontier[b.level] + '<br>' + b.x + ' / ' + b.z + '</p>'
+                ? '<small><b>' + b.name + '</b> · ' + b.kind + ' (' + b.x + '/' + b.z + ')</small><br>'
                 : '',
             )
             .join('') +
-          '<p>Kundschafter melden Orklager in den Obstwiesen, der nordöstlichen Steppe und im Nordwesten sowie drei feindliche Bastionen im tiefen Westen: Geisterschloss, Dunkelelfen-Dorf und Kultistenfeste.</p>' +
-          '<h3>Orte und Reiserunen</h3><p>Innerhalb einer Schutzzone kannst du eine Reiserune zu bereits entdeckten Städten einsetzen (25 Min. Pause). Vorrat · ' +
+          '<p>Gefahr ab Lichtfurt: bis 85 m leicht, ab 85 m mittel, ab 210 m schwer, ab 300 m extrem.</p></details>' +
+          discoveries(p)
+      } else {
+        html +=
+          '<div class="map-meta"><strong id="survey"></strong><small>Vorrat: ' +
           (p.bag.rune || 0) +
-          (() => {
-            const left = remaining(p, 'travel', state.now)
-            return left > 0 ? ' · Bereit in ' + Math.max(1, Math.ceil(left / 60)) + ' Min.' : ''
-          })() +
-          '</p><div class="modes">' +
+          ' Reiserunen' +
+          (travelWaitMin ? ' · in ' + travelWaitMin + ' Min.' : '') +
+          '</small></div>' +
+          '<p class="muted-hint">Wähle eine entdeckte Stadt (oder tippe sie direkt auf der Karte an). Nur in Schutzzonen, 25 Min. Pause.</p>' +
+          '<div class="modes">' +
           settlements
             .map((t) => {
-              const visited = (p.visitedTowns || ['Lichtfurt']).includes(t.name)
-              const wait = remaining(p, 'travel', state.now) > 0
-              return button(
-                (visited ? '' : '🔒 ') + t.name,
-                'travel',
-                t.name,
-                !!p.trip || !town(p) || town(p)?.name === t.name || !p.bag.rune || !visited || wait,
+              const visited = visitedList.includes(t.name)
+              return (
+                '<button data-map-town="' +
+                t.name +
+                '" aria-pressed="' +
+                (mapTown === t.name) +
+                '">' +
+                (visited ? '' : '🔒 ') +
+                t.name +
+                '</button>'
               )
             })
             .join('') +
-          '</div><p>Violett · Dungeon &nbsp; Gold · Stadt und Auftrag &nbsp; Rot · Gegner<br>Weiß · Beute &nbsp; Türkis · Heim und Erkundung</p><p>Vom Westtor in Lichtfurt führt ein Pfad zur Mühle. Am Spiegelsee und an der Saphirküste kannst du angeln.</p>'
+          '</div><small class="muted-hint">Kutschen verbinden die Städte auf dem Landweg, Linienschiffe die Häfen.</small>'
+      }
       html += '</div></div>'
     }
     if (page === 'settings') {
+      const sTabs = [
+        ['game', 'Spiel & Figur'],
+        ['audio', 'Ton & Stimme'],
+        ['display', 'Grafik & Kamera'],
+        ['controls', 'Steuerung & Konto'],
+      ]
       html =
-        '<strong>Eichenwacht</strong> · ' +
-        state.online +
-        ' online<div class="row"><input id="rename" maxlength="18" value="' +
-        p.name +
-        '">' +
-        button('Umbenennen', 'name') +
-        '</div><div class="row">' +
-        button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
-        button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
-        '</div>' +
-        (document.body.classList.contains('touch') && !p.trip
-          ? '<button data-stick-position>Steuerkreis verschieben</button> '
-          : '') +
-        '<button data-go="armory">Charakter & Ausrüstung</button><button data-go="wardrobe">Aussehen & Kleidung</button>' +
-        '<button data-gm-open>Figuren bearbeiten · /admin</button>' +
-        reputation(p) +
-        restPanel(state, button) +
-        '<div class="options">' +
-        button('Figur wechseln', 'roster') +
-        ' ' +
-        button('Abmelden', 'logout') +
-        '</div><h3>PC-Tastatur</h3><p>Leertaste greift an. ' +
-        (classic
-          ? 'Komma, Punkt und Minus lösen Spezialangriffe aus. # springt. Umschalt sprintet. 1–8 nutzen die Aktionsleiste.'
-          : '1, 2 und 3 sind Spezialangriffe. Tippe Umschalt kurz zum Springen oder halte die Taste zum Sprinten. Alt + 1 bis 3 und 4 bis 8 nutzen die Aktionsleiste.') +
-        '</p>' +
-        button(
-          classic ? 'Auf 1, 2, 3 und Shift wechseln' : 'Klassische Belegung verwenden',
-          'layoutKeys',
-        ) +
-        button('Fenster, Menü und Minimap zurücksetzen', 'resetWindows') +
-        '<h3>Kamera</h3><div id="view-controls"></div><h3>Sprachausgabe</h3><div id="speech"></div><h3>Spracheingabe (Mikrofon)</h3><div id="stt"></div><h3>Kontoschutz (Wiederherstellungscode)</h3><div id="account-recovery"></div><h3>Lautstärke</h3>' +
-        Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
+        '<div class="panel-tabs">' +
+        sTabs
           .map(
-            ([k, title]) =>
-              '<label class="row">' +
-              title +
-              '<input type="range" min="0" max="100" data-volume="' +
-              k +
-              '" value="' +
-              Math.round(sound.levels[k] * 100) +
-              '"></label>',
+            ([id, label]) =>
+              '<button data-settings-tab="' +
+              id +
+              '" aria-pressed="' +
+              (settingsTab === id) +
+              '">' +
+              label +
+              '</button>',
           )
           .join('') +
-        '<div class="options">' +
-        button(
-          'Spielton neu starten & testen',
-          'testSound',
-          '',
-          !Object.values(sound.levels).some(Boolean),
-        ) +
-        button('Standardpegel', 'resetSound') +
-        button('Nächstes Stück', 'nextSong', '', !sound.running || !sound.levels.music) +
-        '</div><p role="status" id="sound-note">' +
-        sound.status() +
-        '</p>' +
-        '<h3>Steuerung</h3>'
-      if (document.body.classList.contains('touch')) {
+        '</div>'
+      if (settingsTab === 'game') {
         html +=
-          '<button data-go="actions">Alle Aktionen</button>' +
-          '<p>Tippe auf eine Figur oder ihren Namen, um sie ins Team einzuladen. Über Team findest du auch Personen in der Nähe. Einladungen beantwortest du direkt im Spiel.</p>' +
-          '<p>Links ziehen zum Gehen, bis zum Rand zum Sprinten. Mit dem zweiten Finger kannst du gleichzeitig kämpfen oder über die Minikarte die Karte öffnen. Waagerecht wischen dreht Blick und Laufrichtung, senkrecht wischen neigt die Kamera. Auch diagonal oder mit Richtungswechsel in einer Bewegung. Zwei Finger auf der freien Fläche zoomen ausschließlich. Ein Tipp auf freien Boden bewegt dich nicht.</p>' +
-          '<p>Tippe auf ein Objekt in Reichweite oder auf die große Taste unten rechts. Für Holz und Erz wiederholt tippen. Unter Aktionen findest du Fackel, Reittier, Heiltrank und weitere Befehle unabhängig von deiner Leiste. Tippe auf dein Porträt, um deine Ausrüstung zu wechseln. Die ersten drei Plätze unten ziehen die vorbereiteten Waffen. Über Schnelltasten belegst du die acht Felder neu.</p>' +
-          '<p>Halte ein Ziel zum Anvisieren gedrückt. „Ziel“ wechselt den Gegner, „Stopp“ löst das Ziel und hält dich an. Im Zauberbuch wählst du einen Spruch oder „Gelände“. Das × bricht die Auswahl ab.</p>' +
-          (state.rules.pvp
-            ? '<p>Für Angriff und Diebstahl wählst du eine fremde Figur außerhalb der Schutzzone und dann „PvP“.</p>'
-            : '')
+          '<div class="compact-head"><strong>Eichenwacht</strong> · ' +
+          state.online +
+          ' online</div><div class="row"><input id="rename" maxlength="18" value="' +
+          p.name +
+          '">' +
+          button('Umbenennen', 'name') +
+          '</div><div class="options">' +
+          '<button data-go="armory">Charakter & Ausrüstung</button>' +
+          '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
+          '<button data-gm-open>Figuren · /admin</button>' +
+          '</div>' +
+          reputation(p) +
+          restPanel(state, button) +
+          '<div class="options">' +
+          button('Figur wechseln', 'roster') +
+          button('Abmelden', 'logout') +
+          '</div>'
+      } else if (settingsTab === 'audio') {
+        html +=
+          '<div class="options">' +
+          button(sound.enabled ? 'Ton ausschalten' : 'Ton einschalten', 'sound') +
+          button(
+            'Neu starten & testen',
+            'testSound',
+            '',
+            !Object.values(sound.levels).some(Boolean),
+          ) +
+          button('Standardpegel', 'resetSound') +
+          button('Nächstes Stück', 'nextSong', '', !sound.running || !sound.levels.music) +
+          '</div>' +
+          Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })
+            .map(
+              ([k, title]) =>
+                '<label class="row">' +
+                title +
+                '<input type="range" min="0" max="100" data-volume="' +
+                k +
+                '" value="' +
+                Math.round(sound.levels[k] * 100) +
+                '"></label>',
+            )
+            .join('') +
+          '<p role="status" id="sound-note">' +
+          sound.status() +
+          '</p><h3>Sprachausgabe</h3><div id="speech"></div><h3>Spracheingabe (Mikrofon)</h3><div id="stt"></div>'
+      } else if (settingsTab === 'display') {
+        html +=
+          '<div class="options">' +
+          button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
+          button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +
+          (document.body.classList.contains('touch') && !p.trip
+            ? '<button data-stick-position>Steuerkreis verschieben</button>'
+            : '') +
+          '</div><h3>Kamera</h3><div id="view-controls"></div>'
       } else {
-        for (const [key, text] of [
-          ['WASD', 'Laufen · Umschalt zum Sprinten'],
-          ['← / →', 'Kamera nach links oder rechts drehen'],
-          ['↑ / ↓', 'Blick heben oder senken'],
-          ['Linksklick', 'Zum Ziel laufen · gedrückt halten, um dem Mauszeiger zu folgen'],
-          ['Rechts ziehen', 'Kamera drehen und neigen'],
-          ['9 / F2', 'Team und Rangliste'],
-          ['F1 / Porträt', 'Charakter und Ausrüstung · Waffen über die Leiste ziehen'],
-          ['O', 'Rasten, Kamera und Sprachausgabe'],
-          ['F4', 'Augenhöhe oder Außenansicht'],
-          ['Mausrad', 'Kamera zoomen'],
-          ['Umschalt + Klick', 'Gegner aus der Distanz anvisieren'],
-          ['E', 'Interagieren oder plündern'],
-          ['Leertaste', 'Standardangriff'],
-          [classic ? ', . −' : '1 / 2 / 3', 'Spezialangriffe ab Waffenrang 0, 10 und 25'],
-          [classic ? '# / Bild ↑' : 'Shift kurz / #', 'Springen'],
-          ['Alt + Enter', 'Vollbild wechseln'],
-          [classic ? '1 – 8 / 0' : 'Alt + 1–3, 4–8 / 0', 'Aktionen / Schnelltasten belegen'],
-          ['B', 'Zauberstab anlegen, Zauberbuch und Unterricht'],
-          ['L / V', 'Fackel an oder aus · Auf- oder absteigen'],
-          ['I / K / C', 'Rucksack, Fertigkeiten, Handwerk'],
-          ['J', 'Auftragsbuch'],
-          ['H / M', 'Heim und Tiere, Weltkarte'],
-          ['F2 / F3', 'Rangliste und Gilden'],
-          ['Enter', 'Aktiver Chatkanal'],
-          ['Esc', 'Fenster schließen, Ziel lösen'],
-        ])
-          html += row('', text, '<strong>' + key + '</strong>')
         html +=
-          '<h3>Unterwegs</h3><p>Klicke ein Ziel an, um hinzugehen und zu interagieren. Klicke einen anderen Spieler an und nutze die Leertaste für einen Angriff oder T für Diebstahl. Außerhalb des Schutzkreises kann jeder deine Beute nehmen.</p>'
+          '<div class="options">' +
+          button(
+            classic ? 'Tastatur: Auf 1, 2, 3 & Shift wechseln' : 'Tastatur: Klassische Belegung',
+            'layoutKeys',
+          ) +
+          '<button data-go="shortcuts">Schnelltasten</button>' +
+          (document.body.classList.contains('touch') ? '<button data-go="actions">Alle Aktionen</button>' : '') +
+          '</div>' +
+          '<details class="ui-fold"><summary>Tasten & Gesten · Kurzübersicht</summary>' +
+          (document.body.classList.contains('touch')
+            ? '<p>Links ziehen: Gehen/Sprinten · Rechts wischen: Kamera · Zwei Finger: Zoom · Tippen auf Objekt/Taste: Aktion · Ziel gedrückt halten: Anvisieren · Porträt: Ausrüstung.</p>'
+            : [
+                ['WASD / Shift', 'Laufen & Sprinten'],
+                ['Leertaste / ' + (classic ? ', . −' : '1–3'), 'Standard- & Spezialangriff'],
+                [classic ? '# / Bild ↑' : 'Shift kurz / #', 'Springen'],
+                ['E / F4', 'Interagieren · Kameraansicht'],
+                ['I / K / C / B', 'Rucksack, Fertigkeiten, Handwerk, Zauber'],
+                ['J / H / M / O', 'Aufträge, Heim, Karte, Einstellungen'],
+                ['L / V / F2 / F3', 'Fackel, Reittier, Rangliste, Gilden'],
+                ['Enter / Esc', 'Chat · Schließen'],
+              ]
+                .map(([key, text]) => row('', text, '<strong>' + key + '</strong>'))
+                .join('')) +
+          '<small class="muted-hint">Alle Details zu Steuerung und Regeln findest du im Handbuch.</small></details>' +
+          '<h3>Kontoschutz (Wiederherstellungscode)</h3><div id="account-recovery"></div>'
       }
-      html +=
-        '<p>Deine Figuren sind mit deinem Konto verbunden. Die Verwaltung findest du bei der Figurenwahl. Der Server sichert die Welt alle fünf Sekunden.</p>'
     }
     if (!state.rules.pvp) {
       html = html
@@ -1919,39 +2136,174 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
-      camera.controls($('#view-controls'))
-      speech.controls($('#speech'), residents, p.name)
-      stt?.controls($('#stt'))
-      recovery?.controls($('#account-recovery'))
+      if ($('#view-controls')) camera.controls($('#view-controls'))
+      if ($('#speech')) speech.controls($('#speech'), residents, p.name)
+      if ($('#stt')) stt?.controls($('#stt'))
+      if ($('#account-recovery')) recovery?.controls($('#account-recovery'))
     }
     if (page === 'map') {
       const chart = $('#big')
-      chart.onclick = (e) => {
+      chart.view = mapView
+      const redraw = () => {
+        if (!state || page !== 'map') return
+        const d = depthAt(state.me)
+        clampMapView(d)
+        chart.view = mapView
+        map(chart, state, true, readSurvey(state))
+        const pct = $('#map-zoom-pct')
+        if (pct) pct.textContent = Math.round(mapView.zoom * 100) + ' %'
+      }
+      const pointers = new Map()
+      let dragStart = null
+      let dragged = false
+      let pinch = null
+      const worldAt = (clientX, clientY) => {
+        const r = chart.getBoundingClientRect(),
+          d = depthAt(state.me),
+          span = (d ? 68 : SIZE * 2 + 30) / mapView.zoom
+        return [
+          mapView.cx + ((clientX - r.left) / r.width - 0.5) * span,
+          mapView.cz + ((clientY - r.top) / r.height - 0.5) * span,
+        ]
+      }
+      chart.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault()
+          const r = chart.getBoundingClientRect()
+          const d = depthAt(state.me)
+          const nx = (e.clientX - r.left) / r.width
+          const nz = (e.clientY - r.top) / r.height
+          const baseSpan = d ? 68 : SIZE * 2 + 30
+          const oldSpan = baseSpan / mapView.zoom
+          const wx = mapView.cx + (nx - 0.5) * oldSpan
+          const wz = mapView.cz + (nz - 0.5) * oldSpan
+          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18
+          mapView.zoom = Math.max(1, Math.min(d ? 4 : 10, mapView.zoom * factor))
+          const newSpan = baseSpan / mapView.zoom
+          mapView.cx = wx - (nx - 0.5) * newSpan
+          mapView.cz = wz - (nz - 0.5) * newSpan
+          redraw()
+        },
+        { passive: false },
+      )
+      chart.ondblclick = (e) => {
+        const r = chart.getBoundingClientRect()
+        const d = depthAt(state.me)
+        const [wx, wz] = worldAt(e.clientX, e.clientY)
+        mapView.zoom = Math.min(d ? 4 : 10, mapView.zoom * 1.8)
+        const nx = (e.clientX - r.left) / r.width
+        const nz = (e.clientY - r.top) / r.height
+        const newSpan = (d ? 68 : SIZE * 2 + 30) / mapView.zoom
+        mapView.cx = wx - (nx - 0.5) * newSpan
+        mapView.cz = wz - (nz - 0.5) * newSpan
+        redraw()
+      }
+      chart.onpointerdown = (e) => {
+        if (e.button && e.button !== 0) return
+        chart.setPointerCapture?.(e.pointerId)
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        if (pointers.size === 1) {
+          dragStart = { x: e.clientX, y: e.clientY, cx: mapView.cx, cz: mapView.cz }
+          dragged = false
+          pinch = null
+        } else if (pointers.size === 2) {
+          const [a, b] = [...pointers.values()]
+          pinch = {
+            dist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)),
+            mx: (a.x + b.x) / 2,
+            my: (a.y + b.y) / 2,
+            zoom: mapView.zoom,
+            cx: mapView.cx,
+            cz: mapView.cz,
+          }
+          dragStart = null
+          dragged = true
+        }
+      }
+      chart.onpointermove = (e) => {
+        const r = chart.getBoundingClientRect()
+        if (!r.width) return
+        const d = depthAt(state.me)
+        const baseSpan = d ? 68 : SIZE * 2 + 30
+        if (pointers.has(e.pointerId)) {
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          if (pointers.size === 2 && pinch) {
+            const [a, b] = [...pointers.values()]
+            const distNow = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y))
+            const mx = (a.x + b.x) / 2
+            const my = (a.y + b.y) / 2
+            const oldSpan = baseSpan / pinch.zoom
+            const wx = pinch.cx + ((pinch.mx - r.left) / r.width - 0.5) * oldSpan
+            const wz = pinch.cz + ((pinch.my - r.top) / r.height - 0.5) * oldSpan
+            mapView.zoom = Math.max(1, Math.min(d ? 4 : 10, pinch.zoom * (distNow / pinch.dist)))
+            const newSpan = baseSpan / mapView.zoom
+            mapView.cx = wx - ((mx - r.left) / r.width - 0.5) * newSpan
+            mapView.cz = wz - ((my - r.top) / r.height - 0.5) * newSpan
+            redraw()
+            return
+          }
+          if (pointers.size === 1 && dragStart) {
+            const dx = e.clientX - dragStart.x
+            const dy = e.clientY - dragStart.y
+            if (Math.hypot(dx, dy) > 6) dragged = true
+            if (dragged && mapView.zoom > 1) {
+              const span = baseSpan / mapView.zoom
+              mapView.cx = dragStart.cx - (dx / r.width) * span
+              mapView.cz = dragStart.cz - (dy / r.height) * span
+              redraw()
+            }
+          }
+        }
+        chart.cursor = worldAt(e.clientX, e.clientY).map(Math.round)
+      }
+      const endPointer = (e) => {
+        const wasTap = !dragged && pointers.size === 1 && pointers.has(e.pointerId) && e.type === 'pointerup'
+        pointers.delete(e.pointerId)
+        if (pointers.size < 2) pinch = null
+        if (pointers.size === 0) dragStart = null
+        if (!wasTap) return
         const r = chart.getBoundingClientRect()
         const scale = r.width / chart.width
+        const px = e.clientX - r.left
+        const py = e.clientY - r.top
         const nearby = [...(chart.homePins || []), ...(chart.boatPins || []), ...(chart.partyPins || [])]
           .filter(Boolean)
           .map((pin) => ({
             pin,
-            distance: Math.hypot(e.clientX - r.left - pin.x * scale, e.clientY - r.top - pin.y * scale),
+            distance: Math.hypot(px - pin.x * scale, py - pin.y * scale),
           }))
           .sort((a, b) => a.distance - b.distance)[0]
-        if (nearby && nearby.distance <= Math.max(22, scale * (nearby.pin.id && !nearby.pin.homeId && !nearby.pin.boatId ? 25 : 37))) {
-          if (nearby.pin.homeId) startHome(nearby.pin.homeId)
-          else if (nearby.pin.boatId) startBoat(nearby.pin.boatId)
-          else if (nearby.pin.id) startMate(nearby.pin.id)
+        if (
+          nearby &&
+          nearby.distance <= Math.max(22, scale * (nearby.pin.id && !nearby.pin.homeId && !nearby.pin.boatId ? 25 : 37))
+        ) {
+          if (nearby.pin.homeId) return startHome(nearby.pin.homeId)
+          if (nearby.pin.boatId) return startBoat(nearby.pin.boatId)
+          if (nearby.pin.id) return startMate(nearby.pin.id)
+        }
+        const townHit = (chart.townPins || [])
+          .map((pin) => ({
+            pin,
+            distance: Math.hypot(px - pin.x * scale, py - pin.y * scale),
+          }))
+          .sort((a, b) => a.distance - b.distance)[0]
+        if (townHit && townHit.distance <= Math.max(26, scale * 32)) {
+          mapTown = townHit.pin.name
+          signature = ''
+          render()
+          return
+        }
+        if (mapTown) {
+          mapTown = ''
+          signature = ''
+          render()
         }
       }
-      chart.onpointermove = (e) => {
-        const r = chart.getBoundingClientRect(),
-          d = depthAt(state.me),
-          span = d ? 68 : chart.detail ? 132 : SIZE * 2 + 30
-        chart.cursor = [
-          (chart.detail ? state.me.x : (d?.x ?? ORIGIN)) + ((e.clientX - r.left) / r.width - 0.5) * span,
-          (chart.detail ? state.me.z : d ? 0 : ORIGIN) + ((e.clientY - r.top) / r.height - 0.5) * span,
-        ].map(Math.round)
-      }
+      chart.onpointerup = endPointer
+      chart.onpointercancel = endPointer
       chart.onpointerleave = () => (chart.cursor = null)
+      redraw()
     }
     main.scrollTop = pos
   }
@@ -2189,7 +2541,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       map($('#mini'), state, false, survey)
       if (page === 'team' || page === 'map') updateLinks(main, state)
       if (page === 'map') {
-        map($('#big'), state, true, survey)
+        const big = $('#big')
+        clampMapView(depthAt(p))
+        big.view = mapView
+        map(big, state, true, survey)
         for (const el of main.querySelectorAll('[data-home-dist]')) {
           const h = state.homes.find((o) => o.id === el.dataset.homeDist)
           if (h) setText(el, depthAt(p) ? 'Über den Ausgang zur Oberfläche' : direction(p, h))
@@ -2234,7 +2589,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     open,
     chooseSlot,
     openScroll(key) {
+      magicTab = 'all'
       if (page !== 'magic') open('magic')
+      else {
+        signature = ''
+        render()
+      }
       main.querySelector('[data-spell-id="' + key + '"]')?.scrollIntoView({ block: 'center' })
     },
     resetGuildChat,
@@ -2311,15 +2671,21 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
 }
 function map(c, s, full, survey) {
-  const detail = full && c.detail
+  const view = full && c.view ? c.view : null
+  const zoom = view ? Math.max(1, view.zoom || 1) : 1
+  const detail = full && (c.detail || zoom >= 2.2)
   const g = c.getContext('2d'),
     w = c.width,
     h = w / 2,
     depth = depthAt(s.me),
-    k = full ? w / (depth ? 68 : detail ? 132 : SIZE * 2 + 30) : w / 53,
+    baseSpan = depth ? 68 : SIZE * 2 + 30,
+    span = full ? (c.detail && !view ? 132 : baseSpan / zoom) : 53,
+    k = w / span,
     p = s.me
-  const X = (x) => h + k * (x - (full && !detail ? (depth?.x ?? ORIGIN) : p.x)),
-    Z = (z) => h + k * (z - (full && !detail ? (depth ? 0 : ORIGIN) : p.z))
+  const cx = full ? (view ? view.cx : c.detail ? p.x : (depth?.x ?? ORIGIN)) : p.x,
+    cz = full ? (view ? view.cz : c.detail ? p.z : depth ? 0 : ORIGIN) : p.z
+  const X = (x) => h + k * (x - cx),
+    Z = (z) => h + k * (z - cz)
   function disk(x, z, r, color, outline = false) {
     if (!survey?.known(x, z)) return
     g.beginPath()
@@ -2403,7 +2769,8 @@ function map(c, s, full, survey) {
       disk(depth.x + x, z, full ? 11 : 7, activated(p, depth.x, i) ? '#71ffbc' : '#ff9b53', true),
     )
     if (depth.stair) disk(depth.x + depth.stair[0], depth.stair[1], full ? 15 : 9, '#b68dff', true)
-  } else if (full && !detail && c.background) g.drawImage(c.background, 0, 0)
+  } else if (full && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN && c.background)
+    g.drawImage(c.background, 0, 0)
   else {
     const done = surface(g, X, Z, k)
     if (!full)
@@ -2421,7 +2788,7 @@ function map(c, s, full, survey) {
       g.stroke()
     }
 
-    if (full && done && !detail) {
+    if (full && done && !detail && zoom === 1 && cx === ORIGIN && cz === ORIGIN) {
       c.background = document.createElement('canvas')
       c.background.width = c.background.height = w
       c.background.getContext('2d').drawImage(c, 0, 0)
@@ -2515,12 +2882,27 @@ function map(c, s, full, survey) {
       for (const b of bastions)
         title(b.x, b.z - 5, b.name + ' · ' + b.kind, 'bold 18px Title,serif', '#e3c0ff')
     }
+    const visitedTowns = p.visitedTowns || ['Lichtfurt']
+    const canRuneHere = !!town(p) && (p.bag.rune || 0) > 0 && remaining(p, 'travel', s.now) <= 0
+    c.townPins = []
     for (const t of settlements) {
-      if (!survey?.known(t.x, t.z)) continue
+      const visited = visitedTowns.includes(t.name)
+      const known = survey?.known(t.x, t.z)
+      if (!known && !visited) continue
       const x = X(t.x),
         y = Z(t.z)
+      c.townPins.push({ name: t.name, role: t.role, x, y, visited })
+      if (visited) {
+        g.save()
+        g.beginPath()
+        g.arc(x, y, canRuneHere && town(p)?.name !== t.name ? 19 : 16, 0, Math.PI * 2)
+        g.strokeStyle = canRuneHere && town(p)?.name !== t.name ? '#7fffe0cc' : '#ffe2a088'
+        g.lineWidth = canRuneHere && town(p)?.name !== t.name ? 3 : 2
+        g.stroke()
+        g.restore()
+      }
       g.fillStyle = '#332426'
-      g.strokeStyle = '#ffe2a0'
+      g.strokeStyle = visited ? '#ffe2a0' : '#9ca5b0'
       g.lineWidth = 2.8
       g.beginPath()
       for (const [dx, dz] of [
@@ -2544,9 +2926,9 @@ function map(c, s, full, survey) {
       title(
         t.x,
         t.z === 0 ? -15 : t.z - 22,
-        detail ? t.role + ' ' + t.name : t.name,
+        (visited ? '' : '🔒 ') + (detail ? t.role + ' ' + t.name : t.name),
         'bold 24px Title,serif',
-        '#ffebaa',
+        visited ? '#ffebaa' : '#cfd7e0',
       )
     }
   }

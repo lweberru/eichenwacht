@@ -49,6 +49,9 @@ export function spellRack(send, cast, notice, icon) {
     terrain = false,
     focus
 
+  const collapsed = new Set()
+  const shortTitle = { combat: 'Kampf', support: 'Heil & Schutz', utility: 'Rest' }
+
   function inCombat() {
     return !!(state?.combat > 0)
   }
@@ -57,24 +60,24 @@ export function spellRack(send, cast, notice, icon) {
     if (panel.hidden || !open) return
     const width = hud.clientWidth,
       height = hud.clientHeight
-    const bottom = parseFloat(getComputedStyle(panel).bottom)
-    const room = height - bottom
+    const bottom = parseFloat(getComputedStyle(panel).bottom) || 0
+    const room = Math.max(220, height - bottom)
     const narrow = innerWidth <= 620
-    const tight = !narrow && room < 466
-    const low = !narrow && !tight && room < 577
+    const tight = !narrow && room < 430
+    const low = !narrow && !tight && room < 560
     hud.classList.toggle('rack-low', low)
-    const top = tight ? 12 : narrow ? 350 : low ? 210 : 250
+    const top = tight ? 12 : narrow ? 150 : low ? 170 : 205
     const cols = 2
-    const rows = 9
-    const overhead = 148
-    const fit = Math.floor((room - top - overhead) / rows) - 4
-    const cell = Math.max(30, Math.min(46, Math.max(34, fit), Math.floor((width - 60) / cols) - 10))
-    const available = Math.max(cell * 3 + 30, room - top - 88)
+    const maxBodyH = Math.max(180, room - top)
+    const chromeH = 78
+    const available = Math.max(100, maxBodyH - chromeH)
+    const fit = Math.floor((available - 84) / 8) - 4
+    const cell = Math.max(34, Math.min(44, Math.max(36, fit), Math.floor((width - 60) / cols) - 10))
     list.style.maxHeight = available + 'px'
     list.classList.toggle('scroll', list.scrollHeight > available + 2)
     panel.style.setProperty('--cols', cols)
     panel.style.setProperty('--cell', cell + 'px')
-    hud.style.setProperty('--rack-w', Math.max(132, (cell + 6) * cols + 22) + 'px')
+    hud.style.setProperty('--rack-w', Math.max(150, (cell + 6) * cols + 32) + 'px')
     hud.classList.toggle('rack-tight', tight)
   }
   new ResizeObserver(size).observe(hud)
@@ -158,7 +161,7 @@ export function spellRack(send, cast, notice, icon) {
         ? spells[key].name + ' · ' + spells[key].mana + ' MP'
         : terrain
           ? 'Ziel am Boden wählen'
-          : 'Zauber · ' + total + ' / ' + maxRackTotal
+          : total + '/' + maxRackTotal + ' Zauber'
     if (info.textContent !== text) info.textContent = text
   }
 
@@ -172,6 +175,14 @@ export function spellRack(send, cast, notice, icon) {
     label()
   }
   list.onclick = (e) => {
+    const fold = e.target.closest('[data-rack-fold]')
+    if (fold && !selecting) {
+      const cat = fold.dataset.rackFold
+      if (collapsed.has(cat)) collapsed.delete(cat)
+      else collapsed.add(cat)
+      layout = ''
+      return paint()
+    }
     const del = e.target.closest('[data-rack-remove]')
     if (del && selecting) {
       e.stopPropagation()
@@ -204,12 +215,15 @@ export function spellRack(send, cast, notice, icon) {
     const p = state.me
     const groups = spellRackLayout(p)
     const sigKey =
-      rackCategories.map(([c]) => c + ':' + groups[c].join(',')).join('|') + '|' + Number(selecting)
+      rackCategories.map(([c]) => c + ':' + groups[c].join(',') + (collapsed.has(c) ? '!' : '')).join('|') +
+      '|' +
+      Number(selecting)
     if (sigKey !== layout) {
       layout = sigKey
       list.innerHTML = rackCategories
         .map(([cat, title]) => {
           const items = groups[cat]
+          const folded = !selecting && collapsed.has(cat)
           const cells = items.map(
             (k) =>
               '<button data-rune="' +
@@ -234,10 +248,15 @@ export function spellRack(send, cast, notice, icon) {
               )
           }
           return (
-            '<section class="rack-group" data-rack-cat="' +
+            '<section class="rack-group' +
+            (folded ? ' collapsed' : '') +
+            '" data-rack-cat="' +
             cat +
-            '"><header><span>' +
-            title +
+            '"><header data-rack-fold="' +
+            cat +
+            '" title="Kategorie auf- oder zuklappen"><span>' +
+            (folded ? '▸ ' : '▾ ') +
+            (shortTitle[cat] || title) +
             '</span><small>' +
             items.length +
             '/' +
