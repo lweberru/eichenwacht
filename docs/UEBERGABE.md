@@ -8,15 +8,17 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.84.0** aus [806cda8](https://github.com/lweberru/eichenwacht/commit/806cda8781cf9dd7b15f1ebb6aa38620b21d5860) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **587 Tests** bestanden.
+Am **22. Dezember 2026** wurde **0.85.0** aus [3146704](https://github.com/lweberru/eichenwacht/commit/31467049bc17451b82b0a44a2cd28638f9b5c1a0) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **591 Tests** bestanden.
 
-Bestätigt wurden Build `4764ebdd5f73…`, 74 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Im Nachvergleich betrafen Änderungen an Fertigkeiten, Vorräten und Grundwerten ausschließlich aktive KI-Figuren. Der abschließende OpenTofu-Plan war leer.
+Bestätigt wurden Build `06e64f4397bd…`, 21 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Auch für Inventar, Ausrüstung, Grundwerte, Fertigkeiten und Zauber ergab der Nachvergleich keine Abweichungen. Die Startseite verlinkt direkt auf die Gaststube. Der abschließende OpenTofu-Plan war leer.
 
-**Als Nächstes.** Das Wirtshaus wird zur großen Gaststube mit Band, besetzten und freien Plätzen sowie Aufträgen mit Hinweisen im Gespräch. Die Postkutsche und Praxistests aus Phase 5 sind weiterhin offen.
+**Offen.** Die Postkutsche und die Praxistests aus Phase 5 stehen noch an. Auf einem echten iPad sind Ton, Gesten und Bildrate bei vielen gleichzeitig sitzenden Spielern zu prüfen.
 
-**Prüfhinweise.** Die Homepage lief in Chromium und WebKit mit 320 bis 1440 Pixeln Breite. Alle 48 Bestiariumskarten, die neuen 26 Ortsansichten, Champions und acht Weltbosse liefen lokal in Chromium. Gruppenkämpfe mit echten Spielern und die Bildrate auf dem iPad sind gesondert zu prüfen.
+**Prüfhinweise.** Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#shop-inn) wurde in Chromium in der Gaststube sowie aus der Aufsicht, am Tisch, am Tresen und an der Bühne geprüft. In der isolierten Testwelt wurden Sitzhaltung, Bewegung, Musik und Annahme der ersten Geschichte geprüft. Die automatisierten Tests decken zwei Spieler, die Wege aller Gäste, beide Geschichten, die Stimmzuordnung und das Zwischenspeichern ab.
 
 ## Was zuletzt geändert wurde
+
+- **0.85.0** bringt [sieben Wirtshäuser](../README.md#ein-abend-im-stillen-hirsch) mit einer Band, zwölf Gästen, fünf Tischen und 15 freien Plätzen je Gaststube. `client/tavern.js` enthält die gemeinsamen Positionen und die Geschichten. `client/tavernHall.js` und `client/tavernPlayers.js` bauen die Räume und animieren die Figuren. `server/tavern.js` prüft die Belegung und die Gespräche. Der Fortschritt steht in `p.innTales`. Plätze gelten nur für die Sitzung. Die zwei neuen Stücke liegen in `client/songbook.js`.
 
 - **0.84.0** schließt [Phase 4](3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) ab. Die letzten 30 Körper und die Bewegungen in `client/monsterMotion.js` sind auch in der [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) sichtbar. Weltbosse behalten ihren eigenen Farbton, der Ring ist hellblau. `client/landmarkModels.js` ordnet 25 Ortsmotive zu. `server/survival.js` platziert den Unterstand neben dem Feuer, `client/campsite.js` animiert die Flammen.
 

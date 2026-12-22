@@ -393,6 +393,8 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 
 ### Die Gaststube · 0.85.0
 
+**Live seit 22. Dezember 2026** · [3146704](https://github.com/lweberru/eichenwacht/commit/31467049bc17451b82b0a44a2cd28638f9b5c1a0)
+
 [Die Band und die Gäste in der Ortsgalerie ansehen](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Die Galerie und alle sieben Wirtshäuser im Spiel verwenden dieselben Figuren und denselben Raum.
 
 - [x] [Grundriss](../client/tavern.js) mit Tresen, fünf Tischen, Bühne, Feuerstelle und Lagergut. Die Wege, die Sitzplätze und die Karte verwenden gemeinsame Koordinaten.
