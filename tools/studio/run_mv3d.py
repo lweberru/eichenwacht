@@ -55,9 +55,10 @@ def main():
     os.makedirs(work_dir, exist_ok=True)
 
     t0 = time.time()
+    stem = os.path.splitext(os.path.basename(args.out))[0]
     views = split_three_views(args.sheet, side_key=args.side)
     for k, im in views.items():
-        im.save(os.path.join(work_dir, f'view_{k}.png'))
+        im.save(os.path.join(work_dir, f'{stem}_{k}.png'))
     print(f'Split & rembg done in {time.time() - t0:.1f}s', flush=True)
 
     t1 = time.time()

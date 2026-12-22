@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.72.2 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.73.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -317,6 +317,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.73.0** hat 530 automatisierte Tests bestanden: **2. neuer 3D-Charakter: Weibliche Waldläuferin** (`client/art/avatars/hero-ranger-f.glb`, 934 KB, 28.000 Tris, 53 Knochen) aus der **Nano-Banana-3 + GPU-Hunyuan3D-2mv (`lukas-work-gpu`) + Blender-Auto-Rig**-Pipeline (geschichtetes grün-braunes Lederwams über heller Leinenbluse, lange offene braune Haare, abgesteppte Lederschultern, Gürtel/Taschen, geschlitzter Reitrock & Stulpenstiefel) automatisch aktiv für weibliche Figuren bei **`3D-Modelle · Neu (3D-Ausbau)`** sowie Dokumentation aller verifizierten Pipeline- & Animations-Prinzipien in `docs/3D-AUSBAU.md`.
 - **0.72.2** hat 530 automatisierte Tests bestanden: Korrigiert die **Bogen-Ausrichtung exakt auf die Schusslinie (`+Z`)** (Oberkörper dreht sauber nach rechts, sodass linke Schulter, Bogen & eingelegter Pfeil exakt geradeaus zielen statt nach links-vorne) sowie **flüssige, klar unterscheidbare einhändige Tätigkeits-Animationen** (`client/realisticHero.js`): seitlich-diagonaler einhändiger Axthieb beim Holzfällen (`axe`), einhändiger Schwung von oben-rechts beim Erzschürfen (`pick`), geschmeidiges einhändiges Bücken & Pflücken beim Kräuter-/Blumensammeln (`gather`) und einhändiger Auswurf/Anhieb beim Angeln (`rod`) – jeweils mit freiem linkem Arm zum natürlichen Gewichtsausgleich.
 - **0.72.1** hat 530 automatisierte Tests bestanden: **Schildarm-Haltung, echte Bogen-Schieß-Animation & Tätigkeits-Animationen** für die neuen 3D-Avatare (`client/realisticHero.js`, `docs/3D-AUSBAU.md`): dedizierte Schild-Deckungshaltung am linken Arm ohne Arm-/Finger-Durchdringung; vollständige Bogen-Schieß-Animation (Seitwärtsdrehung, senkrecht erhobener 3D-Recurve-Bogen, sichtbarer eingelegter Pfeil, Zug zur Wange & Pfeilabschuss direkt von der Bogenspitze via `weaponTip()`); Tätigkeits-Animationen & Werkzeuge für Holzfällen, Erzschürfen (`pick`), Angeln (`rod`), Kräutersammeln (`gather`), Schleichen & alle 39 Handwerks-/Meditations-/Ess-/Trink-Posen (`activityPose`).
 - **0.72.0** vom 22. Dezember 2026 hat 530 automatisierte Tests bestanden. Dazu zählen die Zielbindung bei Angriffen und Heilung, Reichweite, Champions und Bosse, Abklingzeiten, Missklang beim letzten Treffer, getrennte Dungeoninstanzen sowie die Waffenplätze im Kampf und danach. Ein isolierter Chromium-Test mit Touchsimulation prüfte das Aktivieren über das Fähigkeitenmenü, die kreisförmige Abklinganzeige und die Sperre und Freigabe der Stabtaste. Der Test auf einem echten iPad steht aus.

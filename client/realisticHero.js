@@ -55,10 +55,11 @@ export function onAvatarReady(fn) {
 
 export function preloadAvatar(kind) {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
-  const modelKey = 'ranger'
+  const modelKey = kind === 'female' ? 'ranger-f' : 'ranger'
+  const file = kind === 'female' ? 'hero-ranger-f.glb' : 'hero-ranger.glb'
   if (!templates.has(modelKey) && !loading.has(modelKey)) {
     const p = loader
-      .loadAsync('./art/avatars/hero-ranger.glb')
+      .loadAsync('./art/avatars/' + file)
       .then((gltf) => {
         templates.set(modelKey, gltf.scene)
         loading.delete(modelKey)
@@ -86,7 +87,8 @@ export function preloadAvatar(kind) {
 
 export function isRealisticReady(kind) {
   if (avatarMode !== 'realistic') return false
-  if (templates.has('ranger')) return true
+  const modelKey = kind === 'female' ? 'ranger-f' : 'ranger'
+  if (templates.has(modelKey)) return true
   preloadAvatar(kind)
   return false
 }
@@ -801,7 +803,7 @@ function buildQuiverMesh(accentHex) {
 export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const look = kit.look || {}
   const female = look.gender === 1
-  const template = templates.get('ranger') || templates.get(female ? 'female' : 'male')
+  const template = templates.get(female ? 'ranger-f' : 'ranger') || templates.get('ranger')
   if (!template) return null
 
   const root = new T.Group()
@@ -813,7 +815,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const heights = [1, 1.04, 0.85, 1.09]
   const widths = [1, 0.94, 1.12, 1.14]
   const race = look.race || 0
-  const genderScale = female ? 0.95 : look.gender === 2 ? 0.97 : 1
+  const genderScale = look.gender === 2 ? 0.97 : 1
   bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
 
   const rider = kit.mount ? animal(kit.mount, true) : null

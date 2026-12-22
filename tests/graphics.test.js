@@ -752,7 +752,7 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
   assert.equal(getAvatarMode(), 'classic')
   // In headless Node (no loaded GLB), realisticHero cleanly returns null so callers fall back to classic hero().
   assert.equal(realisticHero('armor', 0, 'blade', '', { look: { gender: 1 } }), null)
-  for (const rel of ['avatars/hero-ranger.glb', 'weapons/bow-ranger.glb']) {
+  for (const rel of ['avatars/hero-ranger.glb', 'avatars/hero-ranger-f.glb', 'weapons/bow-ranger.glb']) {
     const buf = readFileSync(new URL('../client/art/' + rel, import.meta.url))
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', rel + ' must have valid glTF binary header')
     assert.ok(buf.length > 50_000 && buf.length < 2_500_000, rel + ' stays compact for web & iPad')

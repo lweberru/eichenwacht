@@ -16,14 +16,23 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 - [x] **GPU-Server (`lukas-work-gpu`, NVIDIA L40S 48 GB VRAM)** per `ssh gpu` angebunden
 - [x] **Hunyuan3D-2mv** (Multi-View Front/Seite/Rücken + `FaceReducer` + Textur-Pipeline) auf `gpu` installiert & verifiziert (~35 Sek. pro Texturierung, ~50 Sek. pro Multi-View-Form)
 - [x] **Blender Auto-Rigging** (53-Knochen-Skelett, A-Pose → Weight-Transfer + Arm-/Gürteltaschen-Isolation + 2K-Gesichtsprojektion + WebP-Kompression) am ersten Charakter verifiziert
-- [x] **End-to-End-Prototyp** (Waldläufer `931 KB` + Reisebogen `158 KB`) lokal geprüft & zum Testen live eingespielt (`0.71.0`)
+- [x] **End-to-End-Prototyp** (Waldläufer `931 KB` + Reisebogen `158 KB`) lokal geprüft & zum Testen live eingespielt (`0.71.0`–`0.72.2`)
+
+### Festgehaltene Pipeline- & Animations-Prinzipien (verifiziert ab `0.72.2`)
+- **Turnaround-Norm:** 3 orthografische Ansichten (`0° Front`, `90° Seite`, `180° Rücken`) in neutraler **A-Pose** (~30–35° Armwinkel, gestreckte Ellenbogen, offene Hände, parallele Füße), neutraler hellgrauer Hintergrund, ohne Umhang/Waffe am Grundkörper.
+- **GPU-Aufbereitung (`tools/studio/run_mv3d.py`):** Immer `FloaterRemover` + `DegenerateFaceRemover` + **`FaceReducer(28.000–35.000)` VOR `Hunyuan3DPaintPipeline`** ausführen (verhindert UV-/Loch-Artefakte und verkürzt Paint auf ~30–40 Sek.); Einzelansichten je Job nach Ausgabename benennen (`<stem>_front.png`), damit parallele Jobs nichts überschreiben.
+- **Blender Auto-Rig (`tools/studio/rig_character.py`):** 53-Knochen-`game_engine`-Skelett exakt auf die 35°-A-Pose ausrichten (`hand_l`/`hand_r` direkt in den Handflächen), strikte **Arm-/Gürteltaschen-Isolation** bei der Gewichtsübertragung (keine gezogenen Dreiecke beim Rennen), optionale **2K-Front-Gesichtsprojektion** + WebP- & `gltf-transform quantize`-Kompression (~800 KB–1,2 MB je Figur).
+- **Waffen-, Schild- & Tätigkeits-Animationen (`client/realisticHero.js`):**
+  - **Bogenschuss:** Oberkörper dreht beim Rechtshänder nach **rechts (`-yaw`)**, sodass linke Schulter, senkrechter 3D-Bogen, eingelegter Pfeil und `weaponTip()` exakt auf der Schusslinie **`+Z`** liegen (nicht nach links-vorne).
+  - **Schildarm:** Eigene angewinkelte Deckungshaltung am linken Arm mit sauberem seitlichen Abstand, sodass weder Arm noch Finger den Schild durchdringen.
+  - **Tätigkeiten immer flüssig & natürlich einhändig (rechter Arbeitsarm, linker Arm als lockerer Gewichtsausgleich):** seitlich-diagonaler Axthieb (`axe`), Schwung von oben-rechts bei Spitzhacke (`pick`), sanftes Bücken & Pflücken bei Blumen/Kräutern (`gather`), ruhiger Auswurf/Anhieb beim Angeln (`rod`) – mit `!work`-Schutz, damit Arbeitsbewegungen auch bei angelegtem Bogen sauber abgespielt werden.
 
 ---
 
 ## Phase 1 · Charaktere & modulare Ausrüstung (Stück für Stück)
 
 - [x] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel) + **Reisebogen** (`client/art/avatars/hero-ranger.glb`, `client/art/weapons/bow-ranger.glb`) – live testbar über das generische Toggle **Einstellungen → Grafik & Kamera → `3D-Modelle · Neu (3D-Ausbau)`**
-- [ ] **2. Charakter: Weibliche Waldläuferin** (geschichtetes Leder-/Leinen-Gewand, offene Haare, Gürtel/Taschen, Stiefel)
+- [x] **2. Charakter: Weibliche Waldläuferin** (geschichtetes dunkelgrün-braunes Lederwams über heller Leinenbluse, lange offene Haare, abgesteppte Lederschultern, Gürtel/Taschen, geschlitzter Reitrock & Stulpenstiefel – `client/art/avatars/hero-ranger-f.glb`, 934 KB, automatisch aktiv für weibliche Figuren bei `3D-Modelle · Neu (3D-Ausbau)`, `0.73.0`)
 - [ ] **3. Charakter: Männlicher Nahkämpfer / Ritter** (verzierte Plattenrüstung, Kettenhemd, Schulterplatten, Schwert & Schild)
 - [ ] **4. Charakter: Weibliche Kriegerin / Ritterin** (konturierte Platten-/Kettenrüstung, Schulterplatten, Schwert & Schild)
 - [ ] **5. Charakter: Magier (männlich & weiblich)** (gestickte Roben, Gürtel, Zauberstab)
