@@ -287,3 +287,16 @@ test('Inn stories and everyday lines use the same local speaker and the shared v
     }
   }
 })
+
+test('Die erzählten Seiten der zweiten Reihe behalten ihre zugewiesenen Stimmen', async (t) => {
+  const { open, init, out } = await fixture(t)
+  const { stops, paragraphs, extraLines } = await import('../server/passage.js')
+  const service = init()
+  const lines = Object.values(extraLines).map(text => ({voice:'chronist', text}))
+  for (const [id, steps] of Object.entries(stops))
+    for (const i of steps.keys()) lines.push(...paragraphs(id, i))
+  for (const [i, line] of lines.entries()) {
+    await open(service).read({ id: line.voice, text: line.text, clip:i+1 })
+    assert.ok(out[i]?.bytes, line.voice+' / '+i)
+  }
+})

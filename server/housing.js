@@ -25,6 +25,7 @@ const roomData = (h) => ({
   size: h.size,
   items: { ...h.items },
   positions: h.positions,
+  starTable: h.starTable,
   name: h.stone ? 'Gildenhaus · ' + h.stone.name : blueprints[h.size].name,
   stone: h.stone,
 })
@@ -324,6 +325,12 @@ export class Housing {
     }
     if (m.op === 'furnish') {
       const k = m.item
+      if (inside && inside === home && k === 'starTable' && p.voyage?.ending === 3 && home.items.table) {
+        home.starTable = !home.starTable
+        this.refresh(home)
+        perform(g,p,'craft')
+        return g.note(p, home.starTable ? 'Sternenkarte eingelegt.' : 'Sternenkarte abgenommen.')
+      }
       if (!inside || inside !== home || typeof k !== 'string' || !Object.hasOwn(furniture, k))
         return fail('Richte dein Haus von innen ein.')
       if ((home.items[k] || 0) >= (k === 'bed' ? blueprints[home.size].beds : 1))

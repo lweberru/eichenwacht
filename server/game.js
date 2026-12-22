@@ -4,6 +4,8 @@ import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
+import { Cups } from './cups.js'
+import { voyage, voyageWin, voyageView } from './voyage.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
@@ -244,6 +246,7 @@ export class Game {
     this.now = Date.now()
     this.createdAt = this.now
     this.teams.resume()
+    this.cups = new Cups(this)
     this.housing = new Housing(this)
     this.tickCount = 0
     this.hazards = new Hazards(this)
@@ -713,6 +716,7 @@ export class Game {
     if (m.hp <= 0) {
       record(this, p, 'victory', m)
       victories(this, p, m)
+      voyageWin(this, p, m)
       this.quests.victory(p, m)
       this.cry(m, 'death')
       if (m.elite) this.hunts.remove(m, 'victory')
@@ -886,6 +890,8 @@ export class Game {
       this.note(p, 'Dein Name ist jetzt ' + name + '.')
       return
     }
+    if (!this.arena && m.op === 'cup') return this.cups.handle(s, m)
+    if (!this.arena && m.op === 'voyage') return voyage(this, s, m, pay)
     if (m.op === 'claimCrown') return claimCrown(this, p, m.item)
     if (m.op === 'chapter') return chronicle(this, s, m, pay)
     if (p.room?.royal && m.op === 'act' && m.key === 0) {
@@ -1931,6 +1937,7 @@ export class Game {
     this.now = now
     this.trading.tick()
     this.tickCount++
+    if (this.tickCount % 10 === 0) this.cups.tick()
     this.teams.expire()
     if (!this.arena) {
       this.duels.tick(dt)
@@ -2478,6 +2485,8 @@ export class Game {
       }
     return {
       state: true,
+      voyage: voyageView(this, p),
+      cup: this.cups.view(s),
       innChat: p.room?.kind === 'inn' ? s.innChat : undefined,
       innSeat: p.room?.kind === 'inn' ? s.innSeat : undefined,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,
@@ -2516,7 +2525,9 @@ export class Game {
       rules: this.rules,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: freeCombat(this, p) ? { ...p, freeCombat: true } : p,
+      me: p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+        : p,
       entities,
       spent: this.instances.visibleSpent(p, this.now),
       timber: this.timber,

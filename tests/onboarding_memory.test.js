@@ -15,10 +15,10 @@ test('Onboarding path shows automatically for new and low-progress characters, h
     return true
   })
 
-  // Fresh character is not a veteran and sees all 5 steps.
+  // Fresh character is not a veteran and sees all 6 steps.
   assert.equal(isVeteran(p, g.db.homes, g.db.boats), false)
   const initial = onboardingView(p, g.db.homes, g.db.boats)
-  assert.ok(initial && initial.total === 5 && initial.doneCount === 0)
+  assert.ok(initial && initial.total === 6 && initial.doneCount === 0)
 
   // Low-progress existing character (e.g. total skill rank 6, 1 quest) STILL sees onboarding.
   p.skills.wood = 4
@@ -46,7 +46,7 @@ test('Onboarding path shows automatically for new and low-progress characters, h
   assert.equal(p.bag.gold, goldBefore + 15)
 
   // Complete remaining 4 steps and claim all.
-  for (const step of ['gather', 'combat', 'magic', 'dungeon']) g.completeOnboarding(p, step)
+  for (const step of ['inn', 'gather', 'combat', 'magic', 'dungeon']) g.completeOnboarding(p, step)
   g.handle(s, { op: 'onboarding', action: 'claim' })
   assert.equal(p.onboarding.done, true)
   assert.equal(onboardingView(p, g.db.homes, g.db.boats), null)

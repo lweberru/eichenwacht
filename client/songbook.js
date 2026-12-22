@@ -44,6 +44,50 @@ function song(name, tempo, key, style, solo, ...parts) {
 }
 
 export const songs = {
+  keys: song(
+    'Klirrende Tasten',
+    117,
+    'bB',
+    'jig',
+    ['pizz', 'reed', 'flute'],
+    [
+      'Dm C F A Dm Gm A Dm',
+      'D.F.Ad c-GEG- A-cd-c A--GE. D-FAdA B-AG-D A-EFXE D---.A',
+      'A--F-- G-E-C- F--AC- E---A- F--D-- G--DB- E--X-- D-----',
+    ],
+    [
+      'F C Dm Bb Gm Dm A A',
+      'A-cf-e d-cGEG F-dAdc B--FB. G-Bdgf e-dAdF E-FAXE A--A-.',
+      'F--AC- E--GC- A--F-- D--F-- B--G-- A-FD-- A--E-- X--E--',
+    ],
+    [
+      'Dm Am C Dm Bb Gm A Dm',
+      'd--AFA c-EA-c G-cEGc d--A-. d-BFDB G-BAGD EXEA-X D--D-.',
+      'D--FA- A--CE- E--CG- F--DA- D--BF- G--DB- X--E-- D-----',
+    ]
+  ),
+  shore: song(
+    'Zwei Lichter am Ufer',
+    98,
+    '#F',
+    'jig',
+    ['flute', 'strings', 'reed'],
+    [
+      'Em G D Am C G D Em',
+      'E--B-A G-Bd-- A-FDF- E--.GA c-GEG- d-BG-B A-DFA- E----.',
+      'B--E-- D--GB- F--A-- C--EA- E--G-- B--DG- F--DA- E-----',
+    ],
+    [
+      'Am C D G Em C D D',
+      'A-cA-E G--e-c d-AF-A G---.D E-GBe- c-GEG- A-FD-F A----.',
+      'E--AC- E--CG- F--D-- B--GD- G--EB- E--C-- F--A-- D-----',
+    ],
+    [
+      'G C G D Em Am D G',
+      'B-dB-G e--c-e d-BG-B A--.DF G-EGB- c-AE-c d-FA-F G----.',
+      'G--DB- E--G-- D--GB- F--AD- E--B-- C--AE- F--AD- G-----',
+    ]
+  ),
   embers: song(
     'Funken auf dem Dielenboden',
     126,

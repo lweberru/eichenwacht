@@ -15,7 +15,7 @@ Diese Anleitung richtet sich an zwei Gruppen. Nach der gemeinsamen Einleitung ob
 Alles rund um den Einstieg, Bedienung am PC und iPad, Geschichte, Kampf, Magie, Gemeinschaft, Erkundung, Dungeons und Eigenheim (→ [direkt zu Lesepfad A](#lesepfad-a--für-spieler)):
 
 - **Einstieg & Bedienung:** [Eine Runde beginnen](#eine-runde-beginnen) · [Die Grafik vergleichen](#die-grafik-vergleichen) · [Aussehen und Kleidung](#aussehen-und-kleidung) · [Steuerung](#steuerung) · [Auf dem Tablet spielen](#auf-dem-tablet-spielen) · [Sprachausgabe](#sprachausgabe) · [Musik](#musik) · [Rasten und Abmelden](#rasten-und-abmelden)
-- **Geschichte & Aufträge:** [Die achte Glocke](#die-achte-glocke) · [Gespräche am Stadtplatz und am Markt](#gespräche-am-stadtplatz-und-am-markt) · [Nebenaufträge in den fünf Orten](#nebenaufträge-in-den-fünf-orten)
+- **Geschichte & Aufträge:** [Die achte Glocke](#die-achte-glocke) · [Die zweite Hauptgeschichte](#die-zweite-hauptgeschichte) · [Hirschwurf](#hirschwurf) · [Gespräche am Stadtplatz und am Markt](#gespräche-am-stadtplatz-und-am-markt) · [Nebenaufträge in den fünf Orten](#nebenaufträge-in-den-fünf-orten)
 - **Charakter, Kampf & Magie:** [Fertigkeiten und Rangliste](#fertigkeiten-und-rangliste) · [Schnelltasten und Ausrüstung](#schnelltasten-und-ausrüstung) · [Charakter und Ausrüstung](#charakter-und-ausrüstung) · [Spezialangriffe und Weltbosse](#spezialangriffe-und-weltbosse) · [Freie Angriffe und Treffsicherheit](#freie-angriffe-und-treffsicherheit) · [Mit dem Bogen kämpfen](#mit-dem-bogen-kämpfen) · [Bei Alrik zaubern lernen](#bei-alrik-zaubern-lernen) · [Anhaltende Flächenzauber](#anhaltende-flächenzauber) · [Feuer und Frost in der Landschaft](#feuer-und-frost-in-der-landschaft)
 - **Gemeinschaft & Ruf:** [Karma und Stadtwachen](#karma-und-stadtwachen) · [Teams und Heilung](#teams-und-heilung) · [Gilden](#gilden)
 - **Welt, Dungeons & Eigenheim:** [Tiere und Monster](#tiere-und-monster) · [Gefahrenstufen und Orklager](#gefahrenstufen-und-orklager) · [Bauernhöfe und Ernte](#bauernhöfe-und-ernte) · [Weltereignisse](#weltereignisse) · [Flüsse und Seen durchschwimmen](#flüsse-und-seen-durchschwimmen) · [Postkutsche und Küstensegler](#postkutsche-und-küstensegler) · [Marktviertel und Gaststuben](#marktviertel-und-gaststuben) · [Die neue Landschaft erkunden](#die-neue-landschaft-erkunden) · [Reisen und Überleben](#reisen-und-überleben) · [Ein Haus bauen](#ein-haus-bauen)
@@ -248,7 +248,7 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
-Die vierzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus folgen auf den ersten Tanz „Sieben Fenster, sieben Lichter“ und „Der tanzende Krug“. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
+Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus folgen auf den ersten Tanz „Sieben Fenster, sieben Lichter“ und „Der tanzende Krug“. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
 
 | Ort | Erstes Stück |
 | --- | --- |
@@ -300,6 +300,14 @@ Die Hauptgeschichte ist fest geschrieben und auch ohne KI-Dienst abschließbar. 
 ![Der Schlosshof von Goldhain](docs/Schloss.jpg)
 
 ![König Aldren, Siva und Ruen im Kronensaal](docs/Kronensaal.jpg)
+
+## Die zweite Hauptgeschichte
+
+Sobald du „Die achte Glocke“ abgeschlossen hast, erscheint **Der leere Stuhl** unter **J**. Das gilt auch für bestehende Figuren. Du kannst die Königsgabe der ersten Geschichte weiterhin abholen. Der Einstieg hängt von deiner früheren Entscheidung ab.
+
+Wähle die aktuelle Etappe im Buch. Die goldene Raute auf der Karte führt dich zum Ziel. Am Ziel öffnest du die Seite erneut und führst die Handlung aus. **Nachlesen** zeigt die bereits erlebten Abschnitte deiner Figur. Über **Anhören** kannst du eine Szene mit ihren verschiedenen Stimmen erneut hören.
+
+Die 16 Kapitel haben mehrere Wege. Für die gefährlicheren Abschnitte lohnt sich ein Team. Siege werden in derselben Instanz bis 18 Meter Entfernung für passende Ziele mitgezählt. Alle treffen ihre eigenen Entscheidungen. Nach dem Abschluss erhält deine Figur 1.200 Gold, einen Titel, ein Andenken für den Spieltisch und ein legendäres Ausrüstungsteil deiner Wahl. Fürs Anlegen gelten die üblichen Voraussetzungen.
 
 ## Gespräche am Stadtplatz und am Markt
 
@@ -812,12 +820,22 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 
 Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen kannst du einfach losgehen. Bei der nächsten Anmeldung stehst du wieder am Eingang.
 
+**Ein Teller mehr** beginnt bei Mira. Für den Startpfad genügt es, das Wirtshaus in Lichtfurt zu betreten. An Tisch fünf kannst du die kurze Szene in **J** öffnen. Du kannst die gesamte Geschichte abschließen, ohne einmal um Gold zu spielen.
+
 **Sprich die Gäste oder die Band an.** Ein ✦ zeigt, wer gerade einen Hinweis für dich hat. Unter **J → Wirtshausgeschichten → Weg zeigen** findest du die nächste Gaststube und drinnen den richtigen Platz. Bei der Person wählst du **Auftrag annehmen**, später **Nachfragen** und zum Schluss **Nachricht überbringen**. Der Fortschritt wird gespeichert.
 
 | Geschichte | Erster Kontakt in Lichtfurt | Schauplätze | Einmalige Belohnung |
 | --- | --- | --- | --- |
 | Der verlorene Takt | Ylvi Wiesengrund, Schreiberin an Tisch 1 | Zum stillen Hirsch | 38 Gold |
 | Ein Licht für die Heimkehr | Elva Sturm, Lautenistin links auf der Bühne | Lichtfurt, Dornhafen, Frostwacht und zurück | 132 Gold |
+
+### Hirschwurf
+
+Setz dich im Wirtshaus auf einen freien Stuhl und öffne **Hirschwurf**. Spiele gegen einen Gast oder lade eine andere Figur am selben Tisch ein. **Übung** kostet nichts. Bei 5, 15 oder 30 Spielgold pro Person sehen beide den Einsatz, bevor sie zustimmen. Jeder Wirt stellt pro Tag bis zu 150 Gold für Gewinne gegen Gäste bereit.
+
+1. Ihr seht beide ersten Würfe. Tippe auf die Würfel, die du ein zweites Mal werfen möchtest. Du kannst auch alle drei behalten.
+2. Bestätige deine Wahl innerhalb von 45 Sekunden. Sie bleibt bis zur Auswertung verdeckt. Wenn die Zeit abläuft, gelten die bestätigten Entscheidungen. Ohne Bestätigung bleibt der erste Wurf stehen, auch nach einem Verbindungsabbruch.
+3. Ein Drilling schlägt ein Paar, ein Paar schlägt drei verschiedene Zahlen. Bei gleicher Gruppe entscheidet erst die Höhe der gleichen Würfel, danach die der übrigen, absteigend. Bei Gleichstand gibt es beide Einsätze zurück. Sonst erhält der Sieger den ganzen Topf.
 
 ## Die neue Landschaft erkunden
 

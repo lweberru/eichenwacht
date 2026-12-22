@@ -7,6 +7,13 @@ export const ONBOARDING_STEPS = [
     rewardText: '+15 Gold',
   },
   {
+    id: 'inn',
+    title: 'Ein Teller mehr · Besuche den Stillen Hirsch',
+    hint: 'Mira schickt dich zum Wirtshaus in Lichtfurt (−15 / 4). An Tisch 5 wartet Tilo. Würfeln ist freiwillig.',
+    reward: { bread: 1 },
+    rewardText: '+1 Brot',
+  },
+  {
     id: 'gather',
     title: 'Sammle Holz, Erz oder ein Kraut',
     hint: 'Baum, Erzader oder violette Blüte anklicken',

@@ -332,7 +332,16 @@ export function interiorShell(room, tools) {
       for (const k of sides) cyl(walnut, x + k * 0.132, 0.26, z, 0.046, 0.52, 1, 10)
       box(walnut, x, 0.83, z + 0.201 * j, 0.46, 0.62, 0.08)
     }
-    if (kind === 'wood') {
+    if (room.starTable) {
+      box(brass,0,1.05,0,2.52,0.02,1.49)
+      box(0x15344a,0,1.066,0,2.45,0.02,1.42)
+      for (const r of [0.24,0.49]) ring(brass,0,1.084,0,r,PI/2)
+      const stars = [[-1,-0.43],[-0.74,0.19],[-0.26,0.43],[0,0],[0.44,-0.21],[0.9,-0.34],[1.04,0.3]]
+      for (const [i,[x,z]] of stars.entries()) {
+        cyl(cream,x,1.11,z,i===3?0.087:0.045,0.033,0.8,8)
+        if(i)beam(brass,x,1.1,z,stars[i-1][0],1.1,stars[i-1][1],0.014)
+      }
+    } else if (kind === 'wood') {
       for (let i = 0; i < 4; i++) box(honey, -0.4, 1.1 + i * 0.083, -0.38, 1.82, 0.08, 0.36, 0, 0.12 * i)
       for (const x of [-0.73, 0.35]) {
         box(iron, x, 1.14, 0.43, 0.43, 0.18, 0.16, 0, 0.23)
@@ -398,6 +407,10 @@ export function interiorShell(room, tools) {
       }
     }
   }
+  if (room.keepsake) batch('school-light',()=>{
+    lamp(0,0,0)
+    for(const s of sides) ring(s===1?peacock:brass,0,s*0.14,0.23,0.092)
+  },-1.42,inn?8.86:d-0.64).position.y=2.2
   if (room.venue && kind === 'inn') {
     taproom(root, { ...tools, batch, ring, candle, bottle, firebox }, back, left, room.venue)
     return root
@@ -416,7 +429,7 @@ export function interiorShell(room, tools) {
   }
   for (const o of layout(room)) {
     if (!furniture[o.type]) continue
-    const piece = batch(o.type, furniture[o.type], o.x - room.x, o.z, -(o.turn || 0) * PI / 2)
+    const piece = batch(o.type==='table' && room.starTable?'inlay':o.type, furniture[o.type], o.x - room.x, o.z, -(o.turn || 0) * PI / 2)
     if (o.key) root.pieces.set(o.key, piece)
   }
   return root

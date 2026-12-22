@@ -254,6 +254,17 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(!homeHtml.includes('sound.js'))
   assert.ok(!homeHtml.includes('orchestra.mp3'))
 
+  // Story text belongs to the game server. The public tour is safe before either ending.
+  for (const route of ['/secondBook.js','/server/secondBook.js','/passage.js','/voyage.js'])
+    assert.equal((await fetch(base + route)).status,404)
+  const { book } = await import('../server/secondBook.js')
+  for (const page of [homeHtml, await (await fetch(base+'/handbuch')).text(), await (await fetch(base+'/ortschaften.html')).text()]) {
+    for (const part of Object.values(book)) {
+      assert.ok(!page.includes(part.title))
+      for (const line of part.lines) if(line.length > 30) assert.ok(!page.includes(line))
+    }
+  }
+
   // Game & Login at /spielen + redirect from /spielen/
   const gameRes = await fetch(base + '/spielen')
   assert.equal(gameRes.status, 200)

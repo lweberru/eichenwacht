@@ -441,6 +441,8 @@ function connect() {
     } else if (m.worldMessage) {
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase)
+    } else if (m.folio) {
+      ui.folio(m.folio)
     } else if (m.log) {
       if (m.tone === 'bad') editor.error(m.log)
       if (m.bite) audio.effect('nibble')
@@ -455,7 +457,7 @@ function connect() {
     } else if (
       m.greet &&
       ready &&
-      !['dialogue', 'quests', 'chronicle', 'venue', 'settings'].includes(ui.page)
+      !['dialogue', 'quests', 'chronicle', 'voyage', 'cups', 'venue', 'settings'].includes(ui.page)
     ) {
       log(m.name + ' · ' + m.words, 'gold')
       view.speak(m.greet, m.words.length)

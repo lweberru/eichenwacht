@@ -46,6 +46,12 @@ export const residents3D = {
   'shop.jewels': costume(0, 1, 1, 2, 3, 1, 'circlet', 0x1bb49f, 'amulet2'),
 }
 
+const guests = {
+  jonna: costume(1,0,1,1,4,0,'band',0x276285,'amulet1'),
+  grete: costume(1,0,2,4,1,4,'wrap',0x6b5527),
+  marten: costume(0,0,1,4,4,3,'cap',0x3f5846),
+  maera: costume(1,1,0,3,5,0,'brim',0x2a6083,'amulet2'),
+}
 const { sin, cos, PI } = Math
 // Mesh coordinates are normalised by the wearer's measured brow and skull.
 function headwear(style, color) {
@@ -104,7 +110,7 @@ export function residentRevision(id) {
   return kit && isRealisticReady('', kit, kit.weapon) ? id + ':' + avatarRevision(kit) : ''
 }
 
-export function residentModel(id, style = residents3D[id]) {
+export function residentModel(id, style = residents3D[id] || guests[id]) {
   if (!style || !isRealisticReady('', style.kit, style.kit.weapon)) return null
   const { kit, color, hat, cloth } = style
   const cap = hat && ornament('hat-' + hat + cloth, () => headwear(hat, cloth))

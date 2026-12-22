@@ -91,7 +91,7 @@ export function beginDialogue(main, id, send, reading) {
     if (m.dialogue !== id) return
     if (m.opened) {
       enabled = m.enabled
-      greeting = m.greeting
+      greeting = m.errand || m.greeting
       seed.textContent = question = m.question
     }
     if (m.error && pending) input.value = pending

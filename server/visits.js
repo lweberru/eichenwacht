@@ -29,6 +29,7 @@ export function visit(g, s, o) {
   const x = 200000 + venues.indexOf(o) * 80
   p.room = { venue, kind, x, name, ...venueInterior(kind), door: { x: p.x, z: p.z } }
   Object.assign(p, { x, z: kind === 'inn' ? 5.85 : 0.45, mount: null, a: Math.PI, hidden: 0 })
+  if (kind === 'inn' && o.station === 0) g.completeOnboarding(p, 'inn')
   delete p.exposed
   perform(g, p, 'door')
   reset(s, name + (kind === 'inn' ? ' · Freie Plätze und Gäste antippen oder in der Nähe E drücken.' : ' · Willkommen!'))
@@ -57,6 +58,7 @@ export function service(g, s, m, o, pay) {
     return innAction(g, s, m, o)
   if (m.op === 'exit' || (m.op === 'act' && m.key === 0 && (m.id === 'exit' || (!m.id && p.z >= 3)))) {
     const q = p.room.door
+    if (p.voyage?.id === 'gast') delete p.voyage
     delete s.innChat
     delete s.innSeat
     delete p.room

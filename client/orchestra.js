@@ -191,7 +191,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
     const now = ctx.currentTime
     if (disposed || now < waitUntil) return
     const immediate = !scene || combat(wanted) || combat(scene) || wanted === 'gate' || scene === 'gate' ||
-      scene === 'tavern' || wanted === 'tavern'
+      scene?.startsWith('tavern') || wanted?.startsWith('tavern')
     // Ignore brief border crossings. Change landscape at a bar line, but
     // answer combat on the next scheduler tick even in a slow movement.
     if (scene !== wanted && (immediate || (now - since >= 2.4 && next <= now + 0.48))) change(wanted)
@@ -204,7 +204,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       notify()
     }
     const length = measure(list[current.track], current.bar++, play)
-    if (scene === 'tavern') {
+    if (scene?.startsWith('tavern')) {
       if (pubBars.length === 2) pubBars.shift()
       pubBars.push({start:next,length})
     }

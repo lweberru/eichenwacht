@@ -22,7 +22,7 @@ export function voiceStream(send, play, message) {
   }
   return {
     enqueue(id, text, rate) {
-      if (queue.length >= 8) return
+      if (queue.length >= 20) return
       queue.push({ id, text, rate })
       next()
     },

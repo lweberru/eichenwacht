@@ -15,20 +15,21 @@ function directions(p, goal) {
 const heading = '<small>Hauptgeschichte · Die achte Glocke</small>'
 // The journal can read an assignment before the player reaches the speaker.
 // Dialogue and the result of a hunt or riddle stay hidden until the encounter.
-const giftTier = qualities[crownTier].name
-function royalGift(p) {
-  const gift = gear[p.crown.gift]
+export function royalGift(p,second=false) {
+  const gift = gear[second ? p.gift : p.crown.gift]
+  const title = second ? 'Andenken' : 'Königsgabe'
+  const tier = second ? 4 : crownTier
   if (gift)
-    return '<p class="royal-gift">' + art(gift.id) + 'Königsgabe erhalten · ' + gift.name + '</p>'
-  const choices = Object.values(gear).filter((v) => v.tier === crownTier)
+    return '<p class="royal-gift">' + art(gift.id) + title+' erhalten · ' + gift.name + '</p>'
+  const choices = Object.values(gear).filter((v) => v.tier === tier)
   return (
-    '<section class="royal-choice"><h3>Königsgabe wählen</h3><p>' +
-    giftTier +
+    '<section class="royal-choice"><h3>'+title+' wählen</h3><p>' +
+    qualities[tier].name +
     ' · Wähle genau ein Stück für deine Figur. Du kannst es auch später im Auftragsbuch abholen. Die Ränge gelten erst beim Anlegen.</p><div class="royal-grid">' +
     choices
       .map(
         (v) =>
-          '<button data-op="claimCrown" data-item="' +
+          '<button data-op="'+(second?'claimVoyage':'claimCrown')+'" data-item="' +
           v.id +
           '">' +
           art(v.id) +
@@ -125,7 +126,7 @@ export function chroniclePanel(p, id, button, read, people = []) {
     html +=
       '<p class="loot-hint">' +
       (i === chapters.length - 1
-        ? 'Garantierte Königsgabe · ' + giftTier + ' · Freie Wahl'
+        ? 'Garantierte Königsgabe · ' + qualities[crownTier].name + ' · Freie Wahl'
         : questHint('story')) +
       '</p>'
     if (close) {

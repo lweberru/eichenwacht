@@ -107,6 +107,8 @@ export function residence(state, activeHome, button, row) {
         '<h3>Einrichtung</h3><p>Zum Übernachten braucht jede Figur ein freies Bett. Ein Ofen genügt für alle Gäste.</p>'
       if (Object.values(h.items).some(Boolean))
         html += '<button data-arrange>Möbel verschieben</button>'
+      if (state.voyage?.ending === 3 && h.items.table)
+        html += button(p.room.starTable ? 'Sternenkarte abnehmen' : 'Sternenkarte in den Tisch einlegen', 'furnish', 'starTable')
       for (const [k, v] of Object.entries(furniture)) {
         const n = h.items[k] || 0,
           max = k === 'bed' ? blueprints[h.size].beds : 1

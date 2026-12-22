@@ -164,7 +164,7 @@ export function gameWindows(panel, radar, tools, menu) {
   function layout() {
     if (!page || panel.hidden || drag) return
     if (positions[page]) return restore(page, panel.getBoundingClientRect())
-    if (page !== 'quests' && page !== 'chronicle') return
+    if (page !== 'quests' && page !== 'chronicle' && page !== 'voyage') return
     const mini = radarRect(),
       box = panel.getBoundingClientRect()
     const combat = document.querySelector('#strikepad').getBoundingClientRect()

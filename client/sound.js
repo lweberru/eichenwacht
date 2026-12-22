@@ -468,6 +468,12 @@ export function soundscape(host = window) {
         )
       return
     }
+    if (fx === 'dice') {
+      noiseBand('effect', 640, 0.19 * v, 0.2)
+      for (const [i, f] of [310, 504, 396, 610, 455, 377, 430].entries())
+        note('effect', f, t + i * (0.03 + 0.007 * i), 0.044, 0.17 * v, 'triangle', f * 0.52, 0.001)
+      return
+    }
     if (fx === 'nibble') {
       noiseBand('effect', 1250, 0.3 * v, 0.21)
       return chime([76, 83])
@@ -606,7 +612,7 @@ export function soundscape(host = window) {
     if (ctx?.state !== 'running') return
     area = sceneFor(p, state)
     const t = ctx.currentTime
-    if (area === 'tavern') taproom(p,t)
+    if (area.startsWith('tavern')) taproom(p,t)
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance

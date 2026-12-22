@@ -11,6 +11,8 @@ export const programs = {
   town: [market, spring, coast, inn, green],
   hall: [crown, spring, road],
   tavern: [songs.embers, songs.lanterns, inn],
+  tavernKeys: [songs.keys, songs.lanterns, inn],
+  tavernShore: [songs.shore, songs.embers, songs.lanterns, inn],
   journey: [road, green, coast],
   sea: [coast, night, road],
   forest: [green, road, spring, coast, market],
@@ -27,7 +29,10 @@ export function sceneFor(p, state) {
   if (!p) return 'gate'
   if (state?.combat) return ['fight', 'frostFight', 'deepFight'][region(p)]
   if (p.room?.royal || p.room?.stone) return 'hall'
-  if (p.room?.kind === 'inn') return 'tavern'
+  if (p.room?.kind === 'inn') {
+    const ending = state?.voyage?.ending
+    return ending === 1 ? 'tavernKeys' : ending === 3 ? 'tavernShore' : 'tavern'
+  }
   if (p.room) return p.room.kind === 'port' ? 'sea' : 'town'
   if (p.trip) return p.trip.kind === 'port' ? 'sea' : 'journey'
   if (depthAt(p)) return 'depths'

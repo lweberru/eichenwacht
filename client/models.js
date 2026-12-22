@@ -3640,6 +3640,51 @@ function guildStone(index) {
   relief(shieldOutline, color, 0.89, 0.34)
   relief(points, linen, 0.85, 0.39)
 }
+export function storyProp(prop) {
+  return cached('story/'+prop,()=>{
+    if(prop==='stairs'){
+      for(let i=0;i<7;i++){
+        const x=i*.34
+        box(i%2?oak:timber,x,i*.19+.08,0,.37,.14,1.19)
+        for(const z of [-.47,.47])cyl(timber,x,i*.095,z,.07,.19*i+.12,1,9)
+        if(i%3===0)cyl(cut,x,i*.19+.51,-.47,.065,1.05,1,10)
+      }
+      beam(oak,0,1.07,-.47,2.1,2.23,-.47,.11)
+      barrel(3,0)
+      cyl(0x346380,3,.99,0,.4,.026,1,28)
+      cyl(0xffdf78,3,1.01,0,.15,.014,1,24)
+      lamp(2.04,2.48,-.47)
+    }else if(prop==='school'){
+      for(const x of [-.84,.84]){
+        for(const z of [-.4,.4])box(timber,x,.43,z,.12,.87,.13)
+        box(oak,x,.21,1,.32,.4,.24)
+      }
+      for(let i=-1;i<=1;i++)box(oak,0,.9,i*.32,2.24,.088,.31)
+      box(cut,0,.45,1,2.35,.1,.36)
+      for(const x of [-.61,0,.58]){
+        box(linen,x,.96,0,.38,.022,.47,0,.13*x)
+        for(let i=-2;i<=2;i++)box(timber,x,.975,i*.05,.24,.007,.01)
+      }
+      cyl(iron,-1,1.03,0,.075,.19,.68,10)
+    }else if(prop==='winch'){
+      for(const x of [-.69,.69]){
+        box(oak,x,.68,0,.16,1.36,.18)
+        for(const z of [-.48,.48])beam(timber,x,0,z,x,1,0,.12)
+      }
+      cyl(iron,0,1,0,.155,2,1,16,0,0,PI/2)
+      for(let i=-6;i<=6;i++)cyl(cut,i*.087,1,0,.312,.08,1,20,0,0,PI/2)
+      for(let j=0;j<8;j++){
+        const a=j*PI/4
+        beam(oak,1,1,0,1,1+.78*sin(a),.78*cos(a),.083)
+        beam(gold,1,1+.58*sin(a),.58*cos(a),1,1+.58*sin(a+PI/4),.58*cos(a+PI/4),.064)
+      }
+    }else{
+      cyl(stone,0,.39,0,.4,.78,.74,8)
+      for(let i=0;i<3;i++)cyl(gold,0,.1+i*.33,0,.42-i*.044,.066,1,8)
+      lamp(0,1.11,0)
+    }
+  })
+}
 export function houseInterior(room) {
   const root = interiorShell(room, { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares, barrel })
   if (room.venue) {

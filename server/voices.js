@@ -11,6 +11,7 @@ import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
 import { company, innStories } from '../client/tavern.js'
 import { ownVoiceById } from '../client/voicePresets.js'
+import { stops, paragraphs, extraLines, errand } from './passage.js'
 import { lore } from './lore.js'
 
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
@@ -35,6 +36,7 @@ const roles = {
   pera: 5,
   vale: 34,
   chronist: 22,
+  maera: 14, jonna: 31, grete: 16, marten: 23,
 }
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 // A new voice pipeline must never replay recordings made by an older one.
@@ -65,6 +67,11 @@ const shared = new Set()
 function register(id, text) {
   if (text) shared.add(pair(id, text))
 }
+for (const text of Object.values(extraLines)) register('chronist', text)
+for (const [id, steps] of Object.entries(stops))
+  for (const i of steps.keys())
+    for (const { voice, text } of paragraphs(id, i)) register(voice, text)
+register('mira', errand)
 register('kuno', invitation)
 for (const c of endings) register(speakerFor(c), c.line)
 // Enumerate the same transitions as the journal. Only exact, authored

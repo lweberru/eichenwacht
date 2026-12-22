@@ -37,6 +37,7 @@ import { saddleTime } from './mounts.js'
 import { recoverySeconds, repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
+import { storyLink, storyPage, cupPage, cupPrompt } from './tales.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence, boatsSection } from './residence.js'
@@ -131,6 +132,8 @@ export const icon = (k) =>
   paths[k] +
   '"/></svg>'
 const titles = {
+  voyage: 'Der leere Stuhl',
+  cups: 'Hirschwurf',
   venue: 'Zu Besuch',
   sign: 'Wegweiser',
   relic: 'Entdeckung',
@@ -283,6 +286,7 @@ export function setText(el, t) {
   if (el.textContent !== t) el.textContent = t
 }
 export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery) {
+  let folio, pick={stake:0, mask:0, to:'house'}
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
   let trainingFilter = 'Alle'
@@ -779,6 +783,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
       return
     }
+    if(page==='voyage'){
+      folio=null
+      hideStory=false
+      send({op:'voyage',action:'read'})
+    }
     if (page === 'ranking') send({ op: 'ranking' })
     if (page === 'guilds') {
       guildPane = ''
@@ -794,7 +803,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? 'bag'
         : page === 'trade'
           ? 'market'
-          : page === 'chronicle'
+          : page === 'cups' ? 'market'
+          : ['chronicle','voyage'].includes(page)
           ? 'quests'
           : page === 'wardrobe'
             ? 'bag'
@@ -1019,6 +1029,29 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return send(guildRequest(b, main, guildBook, state.me))
     }
     if (!op) return
+    if (op==='past') return send({op:'voyage',action:'read',back:+item})
+    if (['storyChoose','storyAct','storyNext','claimVoyage'].includes(op)){
+      if(op==='claimVoyage'&&!confirm('„'+gear[item].name+'“ als einmaliges Andenken wählen? Die Wahl ist endgültig.'))return
+      if(op==='storyChoose'&&folio?.branch&&!confirm('Diesen Weg einschlagen? Nur vom dritten Weg kannst du noch zu den beiden anderen zurückkehren.'))return
+      const action={storyAct:'act',storyNext:'next',storyChoose:'choose',claimVoyage:'gift'}[op]
+      return send({op:'voyage',turn:folio?.turn,action,index:+item,item})
+    }
+    if(op==='pickDie'){
+      pick.mask^=1<<Number(item)
+      b.setAttribute('aria-pressed',String(!!(pick.mask&(1<<Number(item)))))
+      main.querySelector('[data-op=cupThrow]').textContent=pick.mask?'Auswahl neu werfen':'Alle behalten'
+      return
+    }
+    if(op==='stake'||op==='opponent'){
+      if(op==='stake')pick.stake=+item
+      else pick.to=item
+      signature=''
+      return render()
+    }
+    if(op.startsWith('cup')){
+      const action={cupInvite:'invite',cupThrow:'throw',cupDismiss:'dismiss',cupAccept:'accept',cupCancel:'cancel'}[op]
+      if(action)return send({op:'cup',action,id:state.cup?.id,to:item,stake:pick.stake,mask:pick.mask})
+    }
     if (op === 'gearVisibility') return send({ op, item, hidden: b.getAttribute('aria-pressed') !== 'true' })
     if (op === 'enchant') return send({ op: 'enchant', item: b.dataset.item, rune: b.dataset.rune })
     if (op === 'resetWindows') {
@@ -1289,6 +1322,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       near = home && (p.room ? p.room.id === home.id : dist(home, p) <= home.r + 2.35)
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const sig = JSON.stringify(
+      page==='voyage'?[state.voyage,folio?.turn,folio?.back,Math.round(p.x),Math.round(p.z)]:
+      page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
         ? [
             guildBook,
@@ -1307,6 +1342,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               ? [
                   p.quests,
                   p.innTales,
+                  state.voyage,
                   p.crown,
                   p.journeys,
                   p.ordersDone,
@@ -1349,7 +1385,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.practice,
                       p.discoveries,
                       page === 'venue' && p.royalRide,
-                      page === 'venue' && [state.innChat, p.innTales, state.innSeat],
+                      page === 'venue' && [state.innChat, p.innTales, state.innSeat, state.voyage],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
                       page === 'magic' && magicTab,
@@ -1427,6 +1463,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     let html = ''
     if (['venue', 'sign', 'relic'].includes(page))
       html = visitPanel(state, page, shop, button, row, reading.line, selection)
+    if (page === 'cups') html=cupPage(state,pick)
+    if (page === 'voyage') html=storyPage(state,folio,reading.scene)
+    if (page === 'venue' && p.room?.kind==='inn') html='<button data-go="cups">⚄ Hirschwurf · '+(state.cup?'Zum Spiel':'Am Tisch spielen')+'</button>'+html
     if (page === 'actions') html = actionMenu(state, icon, titles)
     if (page === 'team')
       html = state.lobby || state.duel ? duels(state) : partyPanel(state) + duels(state)
@@ -2202,7 +2241,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
-    if (['chronicle', 'quests'].includes(page) && !speech.enabled('npc')) {
+    if (['quests','chronicle','venue'].includes(page)&&state.voyage&&(page!=='venue'||state.voyage.ready||state.voyage.intro))
+      html=storyLink(state.voyage)+html
+    if (['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
       html =
         '<button data-op="enableNarration">' +
         (sound.enabled ? 'NPC-Stimmen einschalten' : 'Spielton und NPC-Stimmen einschalten') +
@@ -2418,6 +2459,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (state?.me.id !== data.me.id) {
       follow()
       hideStory = false
+      pick={stake:0,mask:0,to:'house'}
+      folio=null
       category = 'Gepäck'
       slot = 1
     }
@@ -2456,7 +2499,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     const previousVenue = state?.me.room?.venue
     if (page === 'ranking' && state?.presence !== data.presence) send({ op: 'ranking' })
+    const c=data.cup
+    if(c?.id!==state?.cup?.id||c?.phase!==state?.cup?.phase){
+      pick.mask=0
+      if(c?.dice)sound.effect('dice')
+      if(c?.phase==='seat')pick.stake=0
+    }
     state = data
+    const action=$('#cup-action')
+    action.hidden=!c
+    if(c)setText(action,cupPrompt(c,state.now))
+    const time=$('#cup-clock')
+    if(c?.until&&time)setText(time,Math.max(0,Math.ceil((c.until-state.now)/1000))+' s')
     localSkills(data)
     const p = state.me
     if (p.room?.venue && (p.room.venue !== previousVenue || page === 'home')) open('venue', p.room.venue)
@@ -2465,13 +2519,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const caption = state.duel ? '' : journeyLabel(p, state.now, state.party)
     const guide = banner.querySelector('.crown-guide'),
       span = banner.querySelector('span')
-    const story = !state.duel && !caption && !hideStory && !p.death && !p.jail && chapterFor(p)
+    const second=state.voyage&&!state.voyage.ending&&state.voyage
+    const story = !state.duel && !caption && !hideStory && !p.death && !p.jail && (second||chapterFor(p))
+    guide.dataset.go=second?'voyage':'chronicle'
     banner.hidden = !caption && !story
     span.hidden = !caption
     guide.hidden = !story
     if (caption) setText(span, caption)
     if (story) {
-      const o = objective(p, state.entities)
+      const o = second||objective(p, state.entities)
       const name = o.ready
         ? '⚜ ' + story.title + ' · Öffnen'
         : ['◆ ' + o.label, o.progress, o.point && direction(p, o.point, false)]
@@ -2693,6 +2749,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   return {
     open,
+    folio(value){
+      if(page!=='voyage')return
+      reading.close()
+      folio=value
+      signature=''
+      main.scrollTop=0
+      render()
+    },
     chooseSlot,
     openScroll(key) {
       magicTab = 'all'
@@ -2807,7 +2871,7 @@ function map(c, s, full, survey) {
   const current = chapterFor(p)
   const target = s.duel || route?.home || route?.boat || route?.mate
     ? null
-    : route?.inn != null ? innDestination(p) : objective(p, s.entities).point
+    : route?.inn != null ? innDestination(p) : s.voyage&&!s.voyage.ending?s.voyage.point:objective(p, s.entities).point
   c.homePin = undefined
   function marker(x, z, size) {
     g.save()
@@ -3136,7 +3200,7 @@ function map(c, s, full, survey) {
   if (target) {
     const x = X(target.x),
       z = Z(target.z)
-    if (route?.inn == null && current.hunt) {
+    if (route?.inn == null && current?.hunt) {
       g.save()
       g.beginPath()
       g.arc(x, z, current.hunt.r * k, 0, Math.PI * 2)

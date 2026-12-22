@@ -38,6 +38,7 @@ import { createFishSchool } from './fish.js'
 import {
   eyeLevel,
   houseInterior,
+  storyProp,
   jetty,
   fishingBoat,
   privateBoat,
@@ -499,16 +500,56 @@ export function createView(canvas) {
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
   scene.add(hearth)
-  let interior, roomKey
+  let interior, roomKey, vignette, extra, stageKey, apparition
+  function storyStage(stage,p,t){
+    const key=stage && stage.actor+'/'+stage.prop+'/'+stage.x
+    if(key!==stageKey){
+      if(extra)removeActor(extra)
+      vignette?.removeFromParent()
+      extra=vignette=null
+      stageKey=key
+      if(stage?.prop){
+        vignette=storyProp(stage.prop)
+        const x=stage.x+1.6
+        vignette.position.set(x,ground(x,stage.z),stage.z)
+        scene.add(vignette)
+      }
+    }
+    if(!stage?.shadow&&apparition){removeActor(apparition);apparition=null}
+    if(stage?.shadow){
+      if(!apparition&&foeReady('astralLord')){
+        apparition=animal('astralLord')
+        scene.add(apparition)
+      }
+      if(apparition){
+        const x=stage.x-3.4,z=stage.z-1.4
+        apparition.position.set(x,ground(x,z)+1.55+0.22*Math.sin(t*2),z)
+        apparition.rotation.y=Math.atan2(p.x-x,p.z-z)
+        apparition.animate(t,0,Math.max(0,Math.sin(t*3)),false,0,0,0,false,0)
+      }
+    }
+    if(!stage)return
+    if(!extra){
+      extra=residentModel(stage.actor)
+      if(!extra)return
+      extra.position.set(stage.x,ground(stage.x,stage.z),stage.z)
+      scene.add(extra)
+    }
+    extra.rotation.y=Math.atan2(p.x-stage.x,p.z-stage.z)
+    extra.animate(t,0,0)
+  }
   function sync(state, p, t, target) {
     syncBridges()
-    const key = JSON.stringify(state.me.room)
+    storyStage(state.voyage?.stage,p,t)
+    const room=state.me.room
+    const light=room&&state.voyage?.ending===2&&(room.kind==='inn'||state.homes.some(h=>h.id===room.id&&h.owner===state.me.id))
+    const key = JSON.stringify([room,light])
     if (key !== roomKey) {
       if (interior?.attendant) removeActor(interior.attendant)
       if (interior?.patrons) for (const guest of interior.patrons) removeActor(guest)
       if (interior) scene.remove(interior)
       roomKey = key
-      interior = state.me.room ? houseInterior(state.me.room) : null
+      interior = room ? houseInterior(light?{...room,keepsake:true}:room) : null
       if (interior) scene.add(interior)
     }
     interior?.updateRoom(frame, t, low, state.innBeat)
@@ -1315,7 +1356,7 @@ export function createView(canvas) {
     actors,
     magic,
     actor(id) {
-      return shopkeepers.get(id) || actors.get(id)
+      return (extra?.name==='resident-'+id?extra:null) || shopkeepers.get(id) || actors.get(id)
     },
     speak(id, length) {
       const actor = interior?.patrons?.find((p) => p.voiceId === id) || this.actor(id)

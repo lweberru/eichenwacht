@@ -299,6 +299,14 @@ export function panelSpeech(voice, animate = () => {}) {
       '<button type="button" data-op="stopReading" aria-label="Vorlesen stoppen">Stopp</button><small class="voice-note" role="status"></small></span>'
     )
   }
+  // Keep the voices per line, but show one set of controls for the entire scene.
+  function scene(lines, automatic) {
+    if (!lines.length) return ''
+    const start = rows.length
+    const buttons = lines.map(({ voice, text }) => line(voice, text, automatic))
+    if (rows[start]) rows[start].length = lines.length
+    return buttons[0]
+  }
   function play({ id, text, role }) {
     if (!voice.enabled(role)) return
     if (role === 'npc') animate(id, text.length)
@@ -319,12 +327,12 @@ export function panelSpeech(voice, animate = () => {}) {
     const row = rows[index]
     if (!row) return
     voice.stop()
-    play(row)
+    for (const part of rows.slice(index, Number(index) + (row.length || 1))) play(part)
   }
   function close() {
     if (rows.length || heard.size) voice.stop()
     begin()
     heard.clear()
   }
-  return { begin, line, commit, replay, close }
+  return { begin, line, scene, commit, replay, close }
 }

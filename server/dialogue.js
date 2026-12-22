@@ -1,3 +1,4 @@
+import { errand } from './passage.js'
 import { perform } from './performance.js'
 import { invisible } from './karma.js'
 import { combatTime } from '../client/survival.js'
@@ -22,6 +23,7 @@ function prompt(game, n, p, turns, text) {
   const event = game.events.data.active
   const state = {
     Hauptgeschichte: chapterFor(p)?.goal || p.honor,
+    Besorgung: n.id === 'mira' && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.dismissed ? errand : undefined,
     Einladung:
       !p.crown?.stage && !p.royalRide
         ? 'Die Poststation in Lichtfurt nordwestlich vom Brunnen bringt diese Figur einmal kostenlos nach Goldhain. Die goldene Raute zeigt den Weg.'
@@ -565,11 +567,12 @@ export class Dialogue {
     }
     if (!near()) return error('Geh näher zu ' + n.name + ', um zu sprechen.')
     if (m.action === 'open') {
-      if (n.id === 'mira') game.completeOnboarding(p, 'talk')
+      const firstTalk = n.id === 'mira' && game.completeOnboarding(p, 'talk')
       perform(game, p, 'greet', n)
       const { greeting, question } = lore[n.id]
       return post({
         opened: true,
+        errand: firstTalk && !p.onboarding.steps.inn ? errand : undefined,
         greeting,
         question,
         turns,
