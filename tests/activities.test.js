@@ -227,6 +227,150 @@ test('Singing, flute and lute have different reach and audible instrument identi
   assert.equal(b.messages.at(-1).motion.instrument, 'lute')
   assert.equal(p.practice.craft, 2)
 })
+function skirmish() {
+  const { g, a, b, c } = world(3)
+  const base = { x: 95, z: -227 }
+  for (const s of [a, b, c]) Object.assign(s.p, base, { team: 'one' })
+  const monster = (id, offset, elite, type = 'bear') => ({
+    ...base, base, id, type, elite, z: base.z + offset, level: 2,
+    hp: 1000, max: 1000, attackAt: g.now + 60000,
+  })
+  const skill = (s, key = 'tactics') => g.handle(s, { op: 'skill', skill: key })
+  return { g, a, b, c, monster, skill }
+}
+
+test('Taunt holds the nearest six through hits, spells and healing, with shorter elite focus and independent cooldown', () => {
+  const { g, a, b, c, monster, skill } = skirmish()
+  const mobs = Array.from({ length: 7 }, (_, i) =>
+    monster('m' + i, 1 + i * 0.8, [undefined, 'champion', 'boss'][i], i === 3 ? 'colossus' : 'bear'))
+  g.mobs = [...mobs].reverse()
+  b.p.weapon = 'magic'
+  assert.equal(opportunities(g.snapshot(a))[0].item, 'tactics')
+  assert.equal(shortcut(a.p, 'skill.tactics', g.now).title, 'Verspotten')
+  assert.equal(matchVoiceCommand('Verspotten')?.skill, 'tactics')
+  skill(a)
+  const start = g.now
+  assert.equal(a.p.sp, 85)
+  assert.ok(a.messages.some((m) => m.fx === 'taunt' && m.activity === 'tactics'))
+  assert.equal(a.p.cooldowns['skill.tactics'], start + 24000)
+  assert.equal(a.p.practice.tactics, 1)
+  assert.equal(g.snapshot(a).entities.filter((o) => o.tauntedByMe).length, 6)
+  assert.equal(g.snapshot(b).entities.filter((o) => o.tauntedUntil).length, 6)
+  assert.equal(mobs[6].retaliation, undefined)
+  for (const m of mobs.slice(0, 6)) {
+    g.hit(b.p, m, 30, true)
+    assert.equal(m.target, a.p.id)
+  }
+  g.hurt(a.p, 34, mobs[0])
+  g.handle(b, { op: 'cast', spell: 'heal', id: a.p.id })
+  assert.ok(a.p.hp > 66)
+  g.tick(0.05, start + 3800)
+  for (const m of mobs.slice(0, 6)) assert.equal(m.target, a.p.id)
+  g.now = start + 4100
+  for (const m of mobs.slice(0, 6)) g.hit(b.p, m, 1, true)
+  assert.deepEqual(mobs.slice(0, 4).map((m) => m.target), [a.p.id, b.p.id, b.p.id, b.p.id])
+  g.now = start + 6100
+  g.hit(b.p, mobs[0], 1)
+  assert.equal(mobs[0].target, b.p.id)
+  g.mobs = [mobs[0]]
+  skill(c)
+  assert.equal(c.p.sp, 100)
+  assert.equal(mobs[0].target, b.p.id)
+  g.now = start + 12000
+  skill(c)
+  assert.equal(mobs[0].target, c.p.id)
+  g.now = start + 23999
+  skill(a)
+  assert.equal(a.p.cooldowns['skill.tactics'], start + 24000)
+  g.now = start + 24200
+  skill(a)
+  assert.equal(mobs[0].target, a.p.id)
+  let dial
+  cooldownDial({ classList: { toggle() {} }, style: { setProperty: (_, v) => (dial = v) } },
+    a.p, 'skill.tactics', g.now + 12000)
+  assert.equal(dial, '0.5turn')
+})
+
+test('Taunt needs a valid hostile target, stamina and melee. Hidden or distant callers lose forced focus', () => {
+  const { g, a, b, monster, skill } = skirmish()
+  const m = monster('near', 2)
+  const calm = monster('peace', 1)
+  calm.peace = g.now + 20000
+  g.mobs = [monster('far', 9), monster('pet', 2, undefined, 'hare'), calm]
+  skill(a)
+  assert.equal(a.p.sp, 100)
+  g.mobs.push(m)
+  g.now += 500
+  a.p.weapon = 'magic'
+  skill(a)
+  assert.equal(a.p.sp, 100)
+  g.now += 500
+  a.p.weapon = 'blade'
+  a.p.sp = 14
+  skill(a)
+  assert.ok(!m.target)
+  g.now += 500
+  a.p.sp = 100
+  skill(a)
+  assert.equal(m.target, a.p.id)
+  assert.ok(g.mobs.slice(0, 3).every((o) => !o.target))
+  assert.equal(g.teams.contributions.fights.size, 0)
+  a.p.invisibleUntil = g.now + 5000
+  g.tick(0.05, g.now + 50)
+  assert.notEqual(m.target, a.p.id)
+  assert.ok(!m.retaliation?.taunt)
+  g.now += 13000
+  skill(b)
+  b.p.z -= 20
+  g.tick(0.05, g.now + 50)
+  assert.ok(!m.retaliation?.taunt)
+})
+
+test('Peace spares taunted enemies. Discord gives only the effective bonus damage to the musician', () => {
+  const { g, a, b, c, monster, skill } = skirmish()
+  const m = monster('target', 2)
+  const second = monster('second', 3)
+  g.mobs = [m]
+  skill(a)
+  g.mobs.push(second)
+  skill(b, 'peace')
+  assert.ok(!m.peace && second.peace > g.now)
+  skill(c, 'discord')
+  assert.equal(m.extra, 4)
+  g.hit(a.p, m, 10)
+  assert.equal(m.hp, 986)
+  assert.equal(m.target, a.p.id)
+  const scores = g.teams.contributions.fights.get(m)
+  assert.equal(scores.get(a.p.id).dealt, 10)
+  assert.equal(scores.get(c.p.id).dealt, 4)
+  assert.equal(scores.has(b.p.id), false)
+  g.now += 2500
+  skill(b, 'discord')
+  assert.equal(m.weakBy, c.p.id)
+  g.hit(b.p, m, 985)
+  assert.equal(scores.get(b.p.id).dealt, 985)
+  assert.equal(scores.get(c.p.id).dealt, 5)
+  g.now += 15000
+  g.hit(a.p, second, 11)
+  assert.equal(second.hp, 989)
+  assert.equal(g.teams.contributions.fights.get(second).has(c.p.id), false)
+})
+
+test('Music and taunt cannot cross identical coordinates in a different dungeon instance', () => {
+  const { g, a, b, monster, skill } = skirmish()
+  const spot = { x: 500, z: 0 }
+  Object.assign(a.p, spot, { instance: 'first' })
+  Object.assign(b.p, spot, { instance: 'other', sp: 1 })
+  const m = { ...monster('enemy', 1), ...spot, instance: 'other' }
+  g.mobs = [m]
+  for (const key of ['tactics', 'discord', 'peace', 'music']) {
+    skill(a, key)
+    g.now += 3000
+  }
+  assert.ok(!m.target && !m.weak && !m.peace)
+  assert.equal(b.p.sp, 1)
+})
+
 test('Theft requires a present stranger, accepts only three common resources and protects victims', () => {
   const { g, a, b, c, send, team } = world(3)
   Object.assign(b.p.bag, { ore: 3, wood: 8, sword4: 1, core: 3, shard: 2 })

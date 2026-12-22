@@ -31,9 +31,13 @@ export const recoverySeconds = {
 // Only self-casting the instant heal after a player hit extends its cooldown.
 export const duelHealSeconds = 9
 export const travelCooldownSeconds = 1500
+export const taunt = {
+  key: 'skill.tactics', radius: 8, limit: 6, cost: 15, cooldown: 24,
+  seconds: 6, eliteSeconds: 4, immunity: 12,
+}
 export function cooldownDial(button, p, key, now) {
   const left = remaining(p, key, now)
-  const duration = (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10
+  const duration = (key === taunt.key && taunt.cooldown) || (key === 'heal' && p.healDelay) || recoverySeconds[key] || 10
   button.classList.toggle('on-cooldown', left > 0)
   if (left > 0) button.style?.setProperty('--ready', Math.max(0, 1 - left / duration) + 'turn')
 }

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { charges, tinctures, guildRanks, stoneCost } from '../client/heraldry.js'
 import { combatTime } from '../client/survival.js'
 import { names } from '../client/world.js'
-import { reconcile } from '../client/equipment.js'
+import { gear, reconcile } from '../client/equipment.js'
 import { isTradeable } from '../client/tradeRules.js'
 
 const MAX_VAULT_SLOTS = 40
@@ -292,6 +292,8 @@ export class Guilds {
         if (!isTradeable(item)) return fail('Dieser Gegenstand kann nicht in die Gildentruhe gelegt werden.')
         const owned = p.bag[item] || 0
         if (amount > owned) return fail('Nicht genug im Rucksack.')
+        if (amount === owned && gear[item]?.damage && p.equipment?.[gear[item].place] === item &&
+            combatTime(p, game.now)) return fail('Waffenwechsel erst nach Kampfende möglich.')
         if (item === 'gold') {
           p.bag.gold = owned - amount
           vault.gold += amount

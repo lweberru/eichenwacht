@@ -253,6 +253,7 @@ function applyAction(controller, r, a, reader, action) {
   if (action === 'heal') {
     if (
       friends(p, listener) &&
+      (p.weapon === 'magic' || !combatTime(p, g.now)) &&
       p.book.includes('heal') &&
       p.bag.herb &&
       p.mp >= 16 &&

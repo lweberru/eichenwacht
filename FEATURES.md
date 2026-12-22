@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.71.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.72.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -99,7 +99,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Fertigkeitsbewegungen | Spurensuche, Vermessen mit Karte und Kompass, Verbergen und geducktes Schleichen, Meditation, Gesang, Flöte, Laute, Zähmen, Rufen, Einstallen und Füttern mit Reaktion des Begleiters. | Skills, K, H |
 | Handarbeit und Interaktionen | Acht Handwerksbereiche mit Werkzeugen, darunter Teig kneten und Brot herausheben, Tränke anrühren, Pfeile bearbeiten und mit Feder schreiben. Dazu Feuer, Löschen, Reparieren, Möbel, Schlösser, Stehlen, Beute aufheben, Handel, Gespräche, Übergabe, Lesen, Umkleiden, Essen, Trinken und Verbinden. | C, H, I, Aktionen |
 | Kampfbewegungen | Waffenspezifische Haltungen und Bewegungen, Drehung beim Wirbel, Ausholen, Ausfallschritt, Bogenspannen und Zaubergesten. Gemeinsame Anzeige für umstehende Spieler. Drehbare Vorschau mit Zeitlupe auf dem Spielserver. | /angriffe.html |
-| Kampfstatus | Warnung, Sperre für Lager und Schlaf bis zwölf Sekunden nach der Gefahr. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
+| Kampfstatus | Warnung, Sperre für Lager, Schlaf und alle drei Waffenplätze bis zwölf Sekunden nach der Gefahr. Auch Anlegen, Ablegen, Schnellwahl und KI-Spieler beachten den Kampfstatus. Sechs regionale Kampfstücke, Wechsel während langer Kämpfe. | O |
 | Anhaltende Zauber | Feuerwand, Eisfläche, Windwirbel, Meteoritenschauer, Eisregen (bis zu 10 s) sowie Sprengfalle (60 s, bis zu drei Fallen gleichzeitig). Serverseitige Treffer, Rückstoß, Kälte, einmalige Explosion, Brand, Eis und beschädigte Kräuter. Eigene Klänge und Bodenmarkierungen. | B → Gelände, auch auf freiem Boden |
 | Feuer und Eis | Fünf Sofortzauber sowie das Stabmanöver Eisblüte wirken auf Gelände und bei Treffern. Bäume brennen abhängig vom Wetter und wachsen nach. Löschbare Brände, vorübergehend begehbares und schmelzbares Eis für alle Figuren | B → Gelände, im Stand Umschalt + Zaubertaste, E |
 | Rollen | Einmalige Einrichtung genau eines ersten Admins. Nur dieses Konto kann weitere Admins ernennen und abberufen. Die Rechte gelten auf Kontoebene. | Figurenwahl |
@@ -139,6 +139,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
 | Erscheinungsbild | Geschlecht, vier Völker, Haut und Haare, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
+| Verspotten | Im Nahkampf bis zu sechs sichtbare Gegner in 8 m trotz weiterer Angriffe und Heilung für 6 s binden, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit, 12 s Schutz pro Ziel. Geste, Horn, Leuchtringe und Zielanzeige | Fähigkeiten neben Sprung, K → Taktik, Schnellleiste, Sprache |
+| Kampflieder | Besänftigen schützt die Zielbindung des Kriegers. Missklang rechnet dem Musiker den wirksamen Zusatzschaden einmalig für die Beute an. Beide wirken nur auf gewöhnliche Gegner. Alle Lieder bleiben in der eigenen Instanz. | K, Fähigkeiten, Schnellleiste |
 | Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff, Sprung und drei Spezialangriffe bilden einen lückenlosen Viertelkreis mit fünf einzeln antippbaren Feldern. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
 | Verbrauch | Standard nur 5 Ausdauer oder Mana. Pro Spezialschuss ein Pfeil, je Stabtechnik ein Sternkraut. Buchzauber setzen einen Stab voraus und kosten je eine Einheit ihrer Zutaten. Nahkampfwaffen haben 60 Punkte Schärfe. Reparatur in der Schmiede oder am Marktstand. | I, B, E |
 | Aktionen in der Nähe | Die große Taste zeigt außerhalb des Kampfes passende Symbole für Gespräche, Teamaktionen, Handel, Beutel, Übergabe, Arbeiten und weitere Objekte. Beschriftete Werkzeuge und Bodenmarkierung für Rohstoffe. Im Kampf bleibt der Angriff verfügbar. | Rechts unten, E |
@@ -218,7 +220,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 ## Offen
 
-- [ ] Die Beuteanteile und Zielwechsel bei Kämpfen mit mehreren Teams am Weltboss im Spiel beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
+- [ ] Verspotten mit zwei Kriegern und Heilern am Weltboss erproben. Bei gewöhnlichen Gegnern auch die Beuteanteile von Musikern mit Missklang beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
 
 - [ ] Die neuen Kreaturenmodelle gemäß [Phase 4 des 3D-Ausbauplans](docs/3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) einzeln einbinden und im Spiel prüfen. Seit dem 22. Dezember 2026 führt der Plan jede Art und jeden Weltboss separat. `node tools/studio/phase4.mjs` gleicht die Liste mit dem Spielkatalog ab und zeigt den Fortschritt.
 - [ ] Bergungen in umkämpften Gebieten mit menschlichen Spielern beobachten. Nach längeren Umwegen oder bei dauerhafter Bewachung kann der Beutel vor der Rückkehr verfallen.
@@ -313,6 +315,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.72.0** vom 22. Dezember 2026 hat 530 automatisierte Tests bestanden. Dazu zählen die Zielbindung bei Angriffen und Heilung, Reichweite, Champions und Bosse, Abklingzeiten, Missklang beim letzten Treffer, getrennte Dungeoninstanzen sowie die Waffenplätze im Kampf und danach. Ein isolierter Chromium-Test mit Touchsimulation prüfte das Aktivieren über das Fähigkeitenmenü, die kreisförmige Abklinganzeige und die Sperre und Freigabe der Stabtaste. Der Test auf einem echten iPad steht aus.
 
 - **0.71.0** hat 524 automatisierte Tests bestanden: **Erster fertiger 3D-Charakter-Prototyp aus der neuen Nano-Banana-3 + GPU-Hunyuan3D-2mv (`lukas-work-gpu`, L40S 48 GB) + Blender-53-Knochen-Auto-Rig-Pipeline** (`client/art/avatars/hero-ranger.glb` 931 KB, `client/art/weapons/bow-ranger.glb` 158 KB): Männlicher **Waldläufer** (olivgrüne Kapuze, genähtes Lederwams mit Schnallen/Riemen/Gürteltaschen, geschlitzter Unterrock, Stulpenstiefel) + echter 3D-Recurve-Reisebogen mit sauberem Vor-/Rückwärts-Laufzyklus ohne Arm-/Taschen-Verzerrung; Standard bleibt sicher auf **Klassisch**, live umschaltbar zum Testen unter **Einstellungen (`O`) → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`** (Fortschrittsliste: `docs/3D-AUSBAU.md`).
 - **0.70.0** vom 22. Dezember 2026 hat 524 automatisierte Tests bestanden. Geprüft wurden persönliche Ausrüstungswürfe über Teamgrenzen hinweg, halbe und volle Beutechancen aller Güten, einmalige Verteilung von Gold und Materialien, wirksame Einzel- und Gruppenheilung, Lebensstrom, Zielwechsel bei Heilung und Treffern sowie der getrennte Abschlussbonus bei Weltereignissen. Die Langzeitbalance mit menschlichen Spielern ist offen.

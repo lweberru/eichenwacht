@@ -2,6 +2,7 @@ import { weapons, rank } from '../client/progression.js'
 import { gear, usable, worn, matching } from '../client/gear.js'
 import { thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
 import { recipes, spells } from '../client/world.js'
+import { combatTime } from '../client/survival.js'
 
 // Only recommend items owned and usable by this character. All actual changes
 // still go through equip/weapon, including the three separate weapon slots.
@@ -19,13 +20,15 @@ export function outfit(g, s, a) {
     if (!best[v.place] || score(p, a, v) > score(p, a, best[v.place])) best[v.place] = v
   }
   for (const v of Object.values(best))
-    if (worn(p, v.place)?.id !== v.id) g.handle(s, { op: 'equip', item: v.id })
+    if (worn(p, v.place)?.id !== v.id && !(v.damage && combatTime(p, g.now)))
+      g.handle(s, { op: 'equip', item: v.id })
 }
 export function chooseWeapon(g, s, a, intent, distance) {
   const { p } = s
   let choice = p.weapon,
     high = -Infinity
   for (const [mode, w] of Object.entries(weapons)) {
+    if (mode !== p.weapon && combatTime(p, g.now)) continue
     const v = worn(p, w.group)
     if (v ? v.slot !== mode : w.item) continue
     if (mode === 'magic' ? p.mp < 5 : p.sp < 5) continue

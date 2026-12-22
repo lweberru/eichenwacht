@@ -3,11 +3,12 @@ import { ground } from './relief.js'
 import { fieldEffects } from './fieldFX.js'
 import { sustainedMagic } from './auras.js'
 import { techniqueFX } from './arts.js'
-import { arrowRelease, arrowTravel, impactTime } from './combat.js'
+import { arrowRelease, arrowTravel, impactTime, taunt } from './combat.js'
 import * as T from './vendor/three.module.min.js'
 
 // One bounded set of instanced meshes for all simultaneous spells, including patrol fights.
 export const palettes = {
+  taunt: [0xff622b, 0xffdf84],
   fire: [0xff531e, 0xffcf49],
   burst: [0xff461b, 0xffa305],
   meteor: [0xff3510, 0xffd24b],
@@ -158,6 +159,23 @@ export function sorcery(scene, glowTex, position = () => undefined) {
         continue
       }
       const [a, b] = palettes[key]
+      if (key === 'taunt') {
+        for (let k = 0; k < 2; k++) {
+          const progress = (age - 0.23 * k) / 0.95
+          if (progress < 0 || progress >= 1) continue
+          const r = 0.3 + (taunt.radius - 0.3) * (1 - (1 - progress) ** 2)
+          const fade = 1 - progress ** 2
+          loop(to.clone().add(vec(0, -0.75 + k * 0.22, 0)), k ? b : a, fade, r, r, 1, 0, PI / 2)
+          const n = low ? 12 : 32
+          for (let i = 0; i < n; i++) {
+            const theta = ((i + k * 0.5) * tau) / n
+            const x = to.x + r * cos(theta), z = to.z + r * sin(theta)
+            const point = vec(x, ground(x, z) + 0.18 + 0.6 * progress, z)
+            gem(point, i % 2 ? a : b, fade, 0.08, 0.46 * fade, 0.08, theta, 0)
+          }
+        }
+        continue
+      }
       const cold = key === 'ice' || key === 'blizzard',
         spark = ['chain', 'jump', 'bolt'].includes(key)
       const fly = cold || key === 'fire' || key === 'drain' || key === 'meteor' || key === 'burst'

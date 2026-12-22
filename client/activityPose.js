@@ -104,6 +104,19 @@ export function activityPose(action, now) {
       particles('note', [0.643, 0.738, 0.49], 3, 1, 0.75)
       break
     }
+    case 'tactics': {
+      // Bring the fist to the chest, then spread both arms for the call.
+      const call = ramp(u, 0.21, 0.45) * (1 - ramp(u, 0.72, 0.94))
+      r = [-0.08 - 0.62 * call, 0.51 + 0.21 * call, 0.27 + 0.09 * call]
+      l = [0.35 + 0.34 * call, 0.28 + 0.32 * call, 0.38]
+      openR = 0.05
+      openL = 0.22 + 0.64 * call
+      pitch = 0.17 - 0.31 * call
+      nod = 0.16 - 0.48 * call
+      yaw = 0.27 * wave
+      squat = 0.11 * (1 - call)
+      break
+    }
     case 'voice':
       r = [-0.054, 0.562, 0.246]
       l = [0.46 + 0.085 * wave, 0.54 + 0.17 * rock, 0.496]

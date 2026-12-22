@@ -13,7 +13,12 @@ export const groups = {
     fencing: ['Fechten', 'dex', 'Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen.'],
     mace: ['Keulenkampf', 'str', 'Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen.'],
     wrestle: ['Ringen', 'str', 'Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen.'],
-    tactics: ['Taktik', 'int', 'Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe.'],
+    tactics: [
+      'Taktik',
+      'int',
+      'Waffentreffer und Verspotten. Schadensbonus alle zehn Ränge. Verspotten bindet im Nahkampf bis zu 6 Gegner auf 8 m für 6 s, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit.',
+      'Verspotten',
+    ],
     anatomy: ['Anatomie', 'int', 'Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe.'],
     parry: ['Parieren', 'dex', 'Mit Schild getroffen werden. −1 Schaden je 15 Ränge.'],
     armoring: [
@@ -194,13 +199,13 @@ export const groups = {
     peace: [
       'Besänftigen',
       'int',
-      'Gewöhnliche Gegner bis 9 m beruhigen. 4–14 Sekunden Ruhe bis zum nächsten Treffer.',
+      'Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger.',
       'Besänftigen',
     ],
     discord: [
       'Dissonanz',
       'int',
-      'Missklang nahe gewöhnlicher Gegner. Für 11 Sekunden +4 bis +20 Schaden je Treffer.',
+      'Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute.',
       'Missklang',
     ],
   },

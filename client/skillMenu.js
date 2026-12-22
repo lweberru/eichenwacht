@@ -1,9 +1,9 @@
 import { dist, safe, town, localObjects, names, markets } from './world.js'
 import { species, sight } from './depths.js'
-import { maxima } from './progression.js'
+import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
 import { restProblem, atFire, combatTime } from './survival.js'
-import { remaining } from './combat.js'
+import { remaining, cooldownDial, taunt } from './combat.js'
 import { fishing } from './land.js'
 
 export function opportunities(s) {
@@ -19,6 +19,11 @@ export function opportunities(s) {
     const around = s.entities
       .filter((o) => !o.pet && o.id !== p.id && sight(p, o))
       .sort((a, b) => dist(p, a) - dist(p, b))
+    if (weapons[p.weapon]?.group === 'melee' && !safe(p) &&
+        around.some((o) => species[o.type]?.dmg && !o.pacified && !safe(o) &&
+          dist(p, o) <= taunt.radius && (!(o.tauntReady > now) || remaining(p, taunt.key, now))))
+      items.unshift({ name: 'Verspotten', image: 'shield', op: 'skill', item: 'tactics',
+        disabled: p.sp < taunt.cost || remaining(p, taunt.key, now) > 0 })
     const victim = around.find((o) => o.type === 'player' && actionsForPlayer(s, o).canSteal)
     if (victim && !(p.stealAt > now))
       add('Stehlen · −12 Karma · ' + victim.name, 'gold', 'theft', null, victim.id)
@@ -42,18 +47,11 @@ export function opportunities(s) {
     }
     const pet = around.find((o) => species[o.type]?.tame && !o.elite && !o.eventId && dist(p, o) < 3.1)
     if (pet) add('Zähmen · ' + species[pet.type].name, 'tame', 'act', 7, pet.id)
-    if (
-      !(p.songUntil > now) &&
-      p.sp >= 12 &&
-      around.some(
-        (o) =>
-          species[o.type]?.dmg &&
-          !o.elite &&
-          dist(p, o) < (p.instrument === 'flute' && p.bag.flute ? 13 : 9),
-      )
-    ) {
-      add('Besänftigen', 'spring', 'skill', 'peace')
-      add('Missklang', 'chain', 'skill', 'discord')
+    if (!(p.songUntil > now) && p.sp >= 12) {
+      const audible = around.filter((o) => species[o.type]?.dmg && !o.elite &&
+        !species[o.type].dungeonBoss && dist(p, o) < (p.instrument === 'flute' && p.bag.flute ? 13 : 9))
+      if (audible.some((o) => !(o.tauntedUntil > now))) add('Besänftigen', 'spring', 'skill', 'peace')
+      if (audible.length) add('Missklang', 'chain', 'skill', 'discord')
     }
     if (!safe(p) && now - (p.lastHit || 0) >= 6000 && !(p.hidden > now))
       add('Verbergen & schleichen', 'invisible', 'skill', 'hide')
@@ -137,7 +135,9 @@ export function skillMenu(send, act, open, art, icon) {
       shown
         .map(
           (v, i) =>
-            '<button data-local="' + i + '">' + art(v.image) + '<span>' + v.name + '</span></button>',
+            '<button data-local="' + i + '"' +
+            (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
+            (v.disabled ? ' disabled' : '') + '>' + art(v.image) + '<span>' + v.name + '</span></button>',
         )
         .join('') +
       (rows.length > 5
@@ -204,6 +204,10 @@ export function skillMenu(send, act, open, art, icon) {
       layout = nextLayout
       place()
     }
-    if (!list.hidden) paint()
+    if (!list.hidden) {
+      paint()
+      const dial = list.querySelector('[data-taunt] .art')
+      if (dial) cooldownDial(dial, p, taunt.key, state.now)
+    }
   }
 }

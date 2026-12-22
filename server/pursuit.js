@@ -6,9 +6,15 @@ import { invisible } from './karma.js'
 
 const focusTime = 10000
 
+export function taunted(m, now) {
+  const r = m.retaliation
+  return r?.taunt && r.until > now && r.id === m.target
+}
+
 // Damage may come from a lingering field whose owner is now hidden or behind a hill.
 // Only the monster that was hit remembers the attacker. The alarm has its own radius.
 export function retaliate(g, m, p) {
+  if (taunted(m, g.now)) return
   if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now || !sight(m, p)) return
   rally(g, m, p)
   if (m.hp <= 0) return

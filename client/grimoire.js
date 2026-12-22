@@ -38,7 +38,7 @@ export function spellBook(state, button, touch = false, filter = 'all') {
     '</span>' +
     (p.weapon === 'magic'
       ? ''
-      : button('Zauberstab anlegen', 'weapon', 'magic')) +
+      : button(inFight ? 'Waffenwechsel nach Kampfende' : 'Zauberstab anlegen', 'weapon', 'magic', inFight)) +
     '</div><small>' +
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'

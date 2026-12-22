@@ -94,6 +94,10 @@ Unter **O → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekt
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
+**Verspotten** unter **K → Taktik** oder neben dem Sprung bindet im Nahkampf bis zu sechs sichtbare Gegner in 8 m für 6 Sekunden, Champions und Bosse für 4 Sekunden. Auch wenn andere angreifen oder heilen, bleibst du ihr Ziel. Bleib sichtbar und in 14 m Nähe. Der Ruf kostet 15 Ausdauer und hat 24 Sekunden Abklingzeit. Ein Gegner kann frühestens 12 Sekunden nach einem Ruf erneut verspottet werden.
+
+**Musizieren** füllt Ausdauer auf. **Besänftigen** lässt verspottete Gegner in Ruhe. **Missklang** erhöht jeden Treffer um 4 bis 20 Schaden für 11 Sekunden, mit Laute für 14 Sekunden. Die beiden Kampflieder wirken nur auf gewöhnliche Gegner und kosten jeweils 12 Ausdauer. Jeder tatsächlich abgezogene Zusatzpunkt zählt bei der Beute für den Musiker. Der Grundschaden bleibt beim Angreifer.
+
 Monsterbeute geht direkt in den Rucksack. Du kannst durch Angriff, erlittenen Schaden oder wirksame Heilung anderer eine [persönliche Beutechance](#beutechancen) verdienen. Auch mehrere Teams und Einzelspieler können am selben Kampf teilnehmen. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
 Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
@@ -117,7 +121,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Fechten | Begleitend | Geschick + Tempo | Mit dem Rapier treffen. Stärkere Stiche und kürzere Pausen. | Begleitend |
 | Keulenkampf | Begleitend | Stärke | Mit dem Streitkolben treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
 | Ringen | Begleitend | Stärke | Unbewaffnet treffen. Stärkere Schläge und kürzere Pausen. | Begleitend |
-| Taktik | Begleitend | Intelligenz | Waffentreffer. Schadensbonus alle zehn Ränge, abhängig von der Waffe. | Begleitend |
+| Taktik | Aktiv | Intelligenz | Waffentreffer und Verspotten. Schadensbonus alle zehn Ränge. Verspotten bindet im Nahkampf bis zu 6 Gegner auf 8 m für 6 s, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit. | Verspotten |
 | Anatomie | Begleitend | Intelligenz | Nahkampf. Schadensbonus alle zwölf Ränge, abhängig von der Waffe. | Begleitend |
 | Parieren | Begleitend | Geschick | Mit Schild getroffen werden. −1 Schaden je 15 Ränge. | Begleitend |
 | Rüstungskunde | Begleitend | Stärke | Treffer in Rüstung einstecken. Zusammen mit deiner besten Waffenfertigkeit schaltest du bessere Rüstung frei. | Begleitend |
@@ -175,8 +179,8 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Verbergen | Aktiv | Geschick | In der Wildnis verstecken. Gewöhnliche Monster verlieren deine Spur 10 bis 35 Sekunden. Andere Spieler sehen dich. | Verstecken |
 | Schleichen | Begleitend | Geschick + Tempo | Gehe nach dem Verbergen ohne Sprint. Alle 2 m trainierst du. Mit mehr Übung steigert sich die Reichweite von 4 auf 27 m. | Begleitend |
 | Musizieren | Aktiv | Geschick | Singen oder Flöte und Laute unter C bauen. Füllt bis zu 33 zusätzliche Ausdauer in deiner Nähe auf. | Musik spielen |
-| Besänftigen | Aktiv | Intelligenz | Gewöhnliche Gegner bis 9 m beruhigen. 4–14 Sekunden Ruhe bis zum nächsten Treffer. | Besänftigen |
-| Dissonanz | Aktiv | Intelligenz | Missklang nahe gewöhnlicher Gegner. Für 11 Sekunden +4 bis +20 Schaden je Treffer. | Missklang |
+| Besänftigen | Aktiv | Intelligenz | Gewöhnliche Gegner bis 9 m beruhigen, mit Flöte 13 m. 4–14 Sekunden Ruhe bis zum nächsten Treffer, mit Laute 2 s länger. Verspottete Gegner bleiben beim Krieger. | Besänftigen |
+| Dissonanz | Aktiv | Intelligenz | Missklang gegen gewöhnliche Gegner. Für 11 s, mit Laute 14 s, +4 bis +20 Schaden je Treffer. Wirksamer Zusatzschaden zählt für deine Beute. | Missklang |
 
 Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.
 
@@ -293,7 +297,7 @@ Heilung, Mana und Ausdauer wirken sofort. Die übrigen Tränke wirken je nach Al
 
 Öffne **Charakter** über das Porträt, **F1** oder **I → Charakter & Ausrüstung**. Tippe auf einen der 15 Plätze, um passende Stücke zu sehen. Ziehe ein Symbol aus dem Vorrat auf den Platz oder wähle **Anlegen**. Unter **Details** im Rucksack gelangst du direkt zum Stück.
 
-Zum Waffenwechsel dienen die ersten drei Plätze der unteren Leiste. **Alt + 1/2/3** zieht die vorbereitete Nahkampfwaffe, Fernwaffe oder den Stab. Auf dem Mac nutze **⌥**. Bei freiem Nahkampf- oder Stabplatz bleibt die Übungswaffe spielbar. Für den Fernkampf musst du einen Bogen oder eine Armbrust anlegen. Über **0** kannst du jeden Platz anders belegen.
+Wähle deine Waffe vor dem Kampf über die ersten drei Plätze der unteren Leiste. Bei aktiver Kampfanzeige kannst du keine Waffe wechseln, anlegen oder ablegen. In der Wildnis endet der Kampf meist zwölf Sekunden nach der letzten Gefahr. **Alt + 1/2/3** zieht die vorbereitete Nahkampfwaffe, Fernwaffe oder den Stab. Auf dem Mac nutze **⌥**. Bei freiem Nahkampf- oder Stabplatz bleibt die Übungswaffe spielbar. Für den Fernkampf musst du einen Bogen oder eine Armbrust anlegen. Über **0** kannst du jeden Platz anders belegen.
 
 Rüstungskunde steigt beim Einstecken von Treffern mit mindestens einem Rüstungsteil. Für höhere Güten zählt zusätzlich deine beste Waffenfertigkeit. Schild, Schmuck und Umhang haben eigene Voraussetzungen. Der Server prüft Besitz, Platz und Ränge beim Anlegen und für die Wirkung.
 

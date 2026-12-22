@@ -7,6 +7,7 @@ export const duration = Object.freeze({
   flute: 2360,
   lute: 2360,
   voice: 2360,
+  tactics: 880,
   vet: 1840,
   tame: 1860,
   call: 1180,

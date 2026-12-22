@@ -14,6 +14,8 @@ Am **22. Dezember 2026** wurde **0.71.0** aus [751c97f](https://github.com/lwebe
 
 ## Was zuletzt geändert wurde
 
+- **0.72.0** bindet mit Verspotten (`skill.tactics`) bis zu sechs Gegner und schützt die Zielwahl vor fremden Treffern, Heilung und Besänftigen. `server/abilities.js` prüft Ziele, Kosten und Instanzen, `server/pursuit.js` die erzwungene Zielwahl. In `server/game.js` zählt nur tatsächlich wirksamer Missklang-Schaden für den Musiker. Waffenwechsel, Anlegen und Ablegen aller drei Waffenplätze sind an `combatTime` gebunden. Die nächsten Spieltests betreffen aufeinanderfolgende Rufe und Beute in gemischten Gruppen.
+
 - **0.71.0** liefert den **ersten konkreten 3D-Charakter-Prototyp** aus der automatisierten **Nano-Banana-3 + GPU-Hunyuan3D-2mv + Blender-53-Knochen-Auto-Rig**-Pipeline (`client/art/avatars/hero-ranger.glb` 931 KB, `client/art/weapons/bow-ranger.glb` 158 KB, `client/realisticHero.js`, `client/ui.js`, `tools/studio/rig_character.py`, `tools/studio/run_mv3d.py`, `docs/3D-AUSBAU.md`, `tests/graphics.test.js`):
   - Männlicher **Waldläufer** (olivgrüne Kapuze & Schulterkragen, genähtes Lederwams mit Schnallen/Riemen/Gürteltaschen, geschlitzter Unterrock, Stulpenstiefel) + echter 3D-Recurve-Reisebogen direkt an `hand_l`.
   - Saubere Vor-/Rückwärts-Lauf-, Renn-, Sprung-, Schwimm- & Reit-Animation auf dem 53-Knochen-Skelett ohne Arm-/Gürteltaschen-Verzerrung; Standard bleibt sicher auf **Klassisch**, live zuschaltbar zum Testen unter **Einstellungen (`O`) → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`**.

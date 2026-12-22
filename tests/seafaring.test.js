@@ -292,6 +292,8 @@ test('Fire ignites occupied boats only, burns faster, can be extinguished by act
 
   // Once occupied, fire spell ignites the boat and causes rapid damage.
   a.op('boat', { action: 'board', id: boat.id })
+  a.op('weapon', { item: 'magic' })
+  assert.equal(a.p.weapon, 'magic')
   b.op('cast', { spell: 'fire', id: a.p.id })
   assert.ok(boat.fireUntil > g.now)
   const hpStart = boat.hp
@@ -305,7 +307,8 @@ test('Fire ignites occupied boats only, burns faster, can be extinguished by act
   // Re-ignite and extinguish with frost spell.
   b.op('cast', { spell: 'fire', id: a.p.id })
   assert.ok(boat.fireUntil > g.now)
-  a.op('weapon', { item: 'magic' })
+  a.op('weapon', { item: 'blade' })
+  assert.equal(a.p.weapon, 'magic')
   a.op('cast', { spell: 'ice', point: { x: boat.x, z: boat.z } })
   assert.equal(boat.fireUntil, 0)
 

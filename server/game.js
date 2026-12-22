@@ -32,7 +32,7 @@ import {
   groupTargets,
   groupSpell,
 } from './combat.js'
-import { rally, retaliate, retaliating, chooseTarget, pursue } from './pursuit.js'
+import { rally, retaliate, retaliating, taunted, chooseTarget, pursue } from './pursuit.js'
 import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
@@ -694,8 +694,11 @@ export class Game {
     if (m.elite || m.eventId) m.hurtAt = this.now
     delete m.trust
     delete m.flight
-    const damage = d + (m.weak > this.now ? m.extra : 0)
-    this.teams.contributions.hit(m, p, Math.min(m.hp, damage))
+    const extra = m.weak > this.now ? m.extra : 0
+    const damage = d + extra
+    const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
+    this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage)
+    if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
     m.hp -= damage
     m.peace = 0
     retaliate(this, m, p)
@@ -971,12 +974,14 @@ export class Game {
       delete p.quick
       return
     }
-    // Equipment changes do not reset or bypass the current attack cooldown.
+    // Both drawing and changing a loadout slot can change the active weapon.
+    const weaponLocked = () => err('Waffenwechsel erst nach Kampfende möglich.')
     if (m.op === 'equip') {
       const id = m.item
       if (typeof id !== 'string' || !Object.hasOwn(gear, id) || !(p.bag[id] > 0))
         return err('Gegenstand fehlt.')
       const v = gear[id]
+      if (v.damage && combatTime(p, now)) return weaponLocked()
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
       perform(this, p, m.activate ? 'draw' : 'dress')
@@ -987,6 +992,7 @@ export class Game {
       const place = m.place
       if (typeof place !== 'string' || !Object.hasOwn(places, place) || p.equipment[place] !== m.item)
         return
+      if (gear[m.item]?.damage && combatTime(p, now)) return weaponLocked()
       perform(this, p, 'dress')
       delete p.equipment[place]
       reconcile(p)
@@ -996,6 +1002,7 @@ export class Game {
     if (m.op === 'weapon') {
       const k = m.item
       if (typeof k !== 'string' || !Object.hasOwn(weapons, k)) return
+      if (combatTime(p, now)) return k === p.weapon ? undefined : weaponLocked()
       if (m.group !== undefined) {
         if (m.group !== weapons[k].group) return
         const current = worn(p, m.group)?.slot || { melee: 'blade', magic: 'magic' }[m.group]
@@ -2156,6 +2163,8 @@ export class Game {
             retaliation: null,
             goal: null,
             weak: 0,
+            weakBy: null,
+            tauntReady: 0,
             peace: 0,
             anger: null,
             trust: null,
@@ -2189,6 +2198,15 @@ export class Game {
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
         m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
         if (m.hp === m.max) this.teams.contributions.reset(m)
+      }
+      if (taunted(m, now)) {
+        const owner = this.online.get(m.target)
+        if (!owner || owner.away || owner.match || owner.p.room || owner.p.trip || owner.p.death ||
+            owner.p.jail || !samePlane(owner.p, m) || dist(owner.p, m) > 14 ||
+            owner.p.hidden > now || invisible(owner.p, now) || safe(owner.p) || !sight(m, owner.p)) {
+          delete m.retaliation
+          m.target = null
+        }
       }
       if (!m.eventId && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
       if (react(this, m, dt)) continue
@@ -2433,6 +2451,11 @@ export class Game {
           eventId: m.eventId,
           elite: m.elite,
           title: m.title,
+          tauntedUntil: taunted(m, this.now) ? m.retaliation.until : undefined,
+          tauntedByMe: (taunted(m, this.now) && m.target === p.id) || undefined,
+          tauntReady: m.tauntReady > this.now ? m.tauntReady : undefined,
+          pacified: m.peace > this.now || undefined,
+          discord: (m.weakBy && m.weak > this.now) || undefined,
           windup:
             m.windupUntil > this.now
               ? {

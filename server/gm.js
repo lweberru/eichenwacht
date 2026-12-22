@@ -1,6 +1,7 @@
 import { skills, names, zone } from '../client/world.js'
 import { attributes, maxima } from '../client/progression.js'
 import { gear, prepare } from '../client/equipment.js'
+import { combatTime } from '../client/survival.js'
 import { mounts } from '../client/mounts.js'
 import {
   choices,
@@ -87,11 +88,14 @@ function alter(g, p, op, arg) {
   } else if (op === 'item') {
     const k = lookup(names, key)
     if (!k || !inRange(n, 0, 1000000)) return 'Nutze /item Holz 30. Erlaubt sind 0 bis 1.000.000.'
+    if (!n && gear[k]?.damage && p.equipment?.[gear[k].place] === k && combatTime(p, g.now))
+      return 'Waffenwechsel erst nach Kampfende möglich.'
     count(p, k, n)
   } else if (op === 'paket' && !arg) {
     for (const id of supplies) count(p, id, Math.max(p.bag[id] || 0, gear[id] ? 1 : 50))
   } else if (op === 'ausrusten') {
     const k = lookup(titles(gear), arg)
+    if (gear[k]?.damage && combatTime(p, g.now)) return 'Waffenwechsel erst nach Kampfende möglich.'
     if (!k || !prepare(p, gear[k], true)) return 'Gegenstand fehlt oder Fertigkeit zu niedrig.'
   } else if (op === 'reparieren' && !arg) {
     delete p.wear

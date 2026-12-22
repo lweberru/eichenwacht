@@ -251,6 +251,8 @@ const stt = speechInput(window, {
     if (msg) transmit({ op: 'chat', text: msg })
     if (!command) return
     if (activeTalkNpc && command.type !== 'stop') return
+    if (state.combat && (command.type === 'weapon' || (command.type === 'cast' && state.me.weapon !== 'magic')))
+      return notice('Waffenwechsel erst nach Kampfende.', 'bad')
     if (command.type === 'cast') {
       if (state.me.weapon !== 'magic') transmit({ op: 'weapon', item: 'magic', group: 'magic' })
       cast(command.spell)
@@ -509,6 +511,7 @@ function effect(m) {
   if (!actor) return
   if (m.activity) {
     audio.effect(m.fx, dist(player, m), m.motion)
+    if (m.fx === 'taunt') view.magic.cast(m, actor, performance.now() / 1000)
     if (m.value !== undefined) effects.push({ ...m, t: performance.now() })
     return
   }
@@ -1328,6 +1331,9 @@ function overlays(arr, now) {
                 bat: 2.58,
               }[o.type] ||
               1.95,
+        (o.tauntedUntil > state.now ? (o.tauntedByMe ? '⚔ Auf dich · ' : '⚔ Verspottet · ') :
+          o.pacified ? '♪ Beruhigt · ' : '') +
+        (o.discord ? '♫ ' : '') +
         (o.hostile
           ? 'Wütend · '
           : o.elite === 'boss'

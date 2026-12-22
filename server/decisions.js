@@ -20,6 +20,7 @@ import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
 import { nearbyPlayer, occasion, recruit, pause } from './agentSocial.js'
+import { taunted } from './pursuit.js'
 
 const scraps = { wood: 'tree', ore: 'rock', resin: 'tree', shard: 'rock', herb: 'herb' }
 const workshops = {
@@ -95,6 +96,9 @@ export function decide(controller, r, a) {
   const combatant = (q) => close(q, 23) && g.canPvP(p, q)
   const eligible = (m) =>
     m.hp > 0 && !m.elite && !depthAt(m) && !m.eventId && species[m.type]?.dmg && unblocked(m)
+  const canSingAt = (m, song) =>
+    !m.elite && !species[m.type]?.dungeonBoss && species[m.type]?.dmg &&
+    (song === 'peace' ? !taunted(m, now) : !(m.weak > now))
   const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && !depthAt(m) && sight(p, m))
   let threat = distance(
     p,
@@ -176,14 +180,13 @@ export function decide(controller, r, a) {
   }
   if (threat) {
     r.restUntil = 0
+    const song = p.hp < full.hp * 0.35 ? 'peace' : 'discord'
     if (
-      species[threat.type]?.dmg &&
-      !threat.elite &&
+      canSingAt(threat, song) &&
       dist(p, threat) < 9 &&
       !(p.songUntil > now) &&
       p.sp >= 12
     ) {
-      const song = p.hp < full.hp * 0.35 ? 'peace' : 'discord'
       if (song === r.intent || a.weights[song] >= 4) return skill(song)
     }
     return fight(threat)
@@ -522,7 +525,7 @@ export function decide(controller, r, a) {
     return
   }
   if (intent === 'peace' || intent === 'discord') {
-    const foe = distance(p, g.mobs, (m) => eligible(m) && dist(m, p) < 90)
+    const foe = distance(p, g.mobs, (m) => eligible(m) && canSingAt(m, intent) && dist(m, p) < 90)
     if (foe && !approach(g, r, foe, 8)) return
     if (foe) skill(intent)
     return finish()

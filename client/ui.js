@@ -509,6 +509,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   function putOn(key, place) {
     if (page !== 'armory') return
+    if (state.combat && gear[key]?.damage) return notice('Waffenwechsel erst nach Kampfende.', 'bad')
     const action = equipmentAction(state.me, key, place)
     if (action.error) return notice(action.error, 'bad')
     sheet.item = key
@@ -1376,7 +1377,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.bounty,
                       p.quick,
                       p.spellRack,
-                      page === 'magic' && state.combat > 0,
+                      (page === 'magic' || page === 'armory') && state.combat > 0,
                       p.book,
                       p.freeCombat,
                       page === 'magic' && atMaster(state),

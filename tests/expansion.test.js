@@ -83,6 +83,9 @@ test('All 18 equipment families improve with tier. Equipped items check every re
   p.skills.archery = 0
   assert.equal(armament(p, g.now).weapon, undefined)
   op('equip', { item: 'bow' })
+  assert.equal(p.equipment.ranged, 'bow4')
+  g.now += 12000
+  op('equip', { item: 'bow' })
   assert.equal(armament(p, g.now).weapon.id, 'bow')
   delete p.bag.bow
   g.tick(0.05, g.now + 50)

@@ -273,7 +273,9 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   Object.assign(wolf, { x: 0, z: -25, hp: 5000 })
   Object.assign(p, { x: 1, z: -25 })
   for (const item of ['axe', 'crossbow', 'mace', 'fencing', 'wrestle', 'archery', 'blade']) {
+    g.now += 12000 // Let each practice fight end before drawing the next weapon.
     doIt({ op: 'weapon', item })
+    assert.equal(p.weapon, item)
     act(a, 1, wolf.id)
   }
   g.tick(0.05, g.now + 50)
@@ -286,8 +288,10 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
     g.handle(a, { op: 'move', dx: 0, dz: -1, run: true })
     g.tick(0.05, g.now + 50)
   }
+  g.now += 12000
+  doIt({ op: 'weapon', item: 'magic' })
+  assert.equal(p.weapon, 'magic')
   g.hurt(p, 10, undefined, true)
-  a.p.weapon = 'magic'
   act(a, 3)
   p.mp = 30
   skill('meditation')

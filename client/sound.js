@@ -236,6 +236,15 @@ export function soundscape(host = window) {
     const v = Math.max(0.08, 1 - d / 18),
       t = ctx.currentTime
     const chime = (notes) => notes.forEach((m, i) => note('effect', hz(m), t + 0.084 * i, 1, 0.137 * v))
+    if (fx === 'taunt') {
+      noiseBand('effect', 190, 0.37 * v, 0.2)
+      for (const [at, root, duration] of [[0, 98, 0.36], [0.23, 147, 0.95]]) {
+        note('effect', root * 0.92, t + at, duration, 0.22 * v, 'triangle', root, 0.05)
+        note('effect', root * 2, t + at, duration, 0.12 * v, 'sine', root * 2.03, 0.04)
+        note('effect', root * 3, t + at, duration * 0.75, 0.04 * v, 'triangle', root * 3.02)
+      }
+      return
+    }
     if (motion?.slot >= 0) {
       const seconds = contact(motion) / 1000,
         hit = t + seconds

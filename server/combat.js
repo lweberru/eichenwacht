@@ -273,9 +273,11 @@ export function weaponAttack(g, s, msg, pay) {
       const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
       if (status && status !== 'ice') g.event(m, status, m)
     }
-    if (kind === 'break' && !m.name && m.hp > 0 && (!(m.weak > g.now) || m.extra <= 6)) {
-      m.weak = Math.max(m.weak || 0, g.now + 6000)
+    if (kind === 'break' && !m.name && m.hp > 0 &&
+        (!(m.weak > g.now) || m.extra < 6 || (m.extra === 6 && !m.weakBy))) {
+      m.weak = g.now + 6000
       m.extra = 6
+      delete m.weakBy
     }
   }
   if (others.length)

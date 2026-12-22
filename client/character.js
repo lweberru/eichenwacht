@@ -23,6 +23,7 @@ import { modelPreview } from './wardrobe.js'
 import { getAvatarMode, isRealisticReady } from './realisticHero.js'
 import { slotKey } from './keyboard.js'
 import { binding } from './bindings.js'
+import { combatTime } from './survival.js'
 
 const clothing = (i) => 'outfit.' + i
 const cloth = (k) => k?.startsWith('outfit.') && outfits[+k.slice(7)]
@@ -194,6 +195,7 @@ function detail(p, k, now) {
     place = placeOf(k),
     old = current(p, place),
     on = old === k
+  const inCombat = v?.damage && now && combatTime(p, now) > 0
   const locked = v && !usable(p, v)
   const cmd = on ? (v ? 'data-remove="' + k + '"' : 'disabled') : 'data-put="' + k + '"'
   let html =
@@ -208,9 +210,9 @@ function detail(p, k, now) {
     (v ? ' · ' + quality(k).name : '') +
     '</div></div><button ' +
     cmd +
-    (locked ? ' disabled' : '') +
+    (locked || inCombat ? ' disabled' : '') +
     '>' +
-    (on ? (v ? 'Ablegen' : 'Angelegt') : locked ? 'Gesperrt' : 'Anlegen') +
+    (inCombat ? 'Im Kampf gesperrt' : on ? (v ? 'Ablegen' : 'Angelegt') : locked ? 'Gesperrt' : 'Anlegen') +
     '</button></div>'
   if (!v)
     return (

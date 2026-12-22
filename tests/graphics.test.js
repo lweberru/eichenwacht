@@ -420,6 +420,23 @@ test('Every standard attack renders at multiple frame rates with no abandoned me
   }
 })
 
+test('Taunt draws two expanding rings at both detail levels and releases them after the call', () => {
+  for (const low of [false, true]) {
+    const scene = new T.Scene()
+    const fx = sorcery(scene, null)
+    const actor = hero('hero', 0, 'blade')
+    fx.cast({ fx: 'taunt', x: 1, z: 2, to: 'hero' }, actor, 0)
+    const rings = scene.children.find((m) => m.isInstancedMesh && m.geometry.type === 'TorusGeometry')
+    fx.paint(0.3, low)
+    assert.equal(rings.count, 2)
+    const scale = rings.instanceMatrix.array[0]
+    fx.paint(0.6, low)
+    assert.ok(rings.instanceMatrix.array[0] > scale)
+    fx.paint(1.7, low)
+    assert.equal(rings.count, 0)
+  }
+})
+
 test('Sustained shields and healing follow the visible actor without a cast event and end independently', () => {
   const scene = new T.Scene()
   const at = new T.Vector3(2, 0, 1)

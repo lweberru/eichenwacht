@@ -4,7 +4,8 @@ import { elixirs } from './arcana.js'
 import { potionText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { weapons, rank, catalog } from './progression.js'
-import { costText, techniques, thresholds, techniqueRange } from './combat.js'
+import { costText, techniques, thresholds, techniqueRange, taunt } from './combat.js'
+import { combatTime } from './survival.js'
 import { burning } from './exploration.js'
 
 export const defaults = ['blade', 'ranged', 'magic', 'act8', 'mana', 'bandage', 'bread', 'torch']
@@ -221,6 +222,7 @@ for (const key of Object.keys(recipes))
 add('ride', 'Aktionen', 'Auf- und absteigen', 'ride', { op: 'ride', hint: 'Reittier wechseln' })
 add('leap', 'Aktionen', 'Springen', 'leap', { op: 'leap', hint: 'In Laufrichtung springen' })
 const skillArt = {
+  tactics: 'shield',
   meditation: 'mana',
   vet: 'fish',
   track: 'tame',
@@ -234,8 +236,8 @@ const skillArt = {
 }
 for (const [skill, [name, , , action]] of Object.entries(catalog)) {
   if (action)
-    add('skill.' + skill, 'Aktionen', name, skillArt[skill], {
-      hint: action,
+    add('skill.' + skill, skill === 'tactics' ? 'Kampf' : 'Aktionen', skill === 'tactics' ? action : name, skillArt[skill], {
+      hint: skill === 'tactics' ? catalog.tactics[2] : action,
       ...(skill === 'firemaking' ? { page: 'settings' } : { skill }),
     })
 }
@@ -285,16 +287,21 @@ export function assign(p, i, k) {
 export function shortcut(p, k, now = 0) {
   const v = choices.get(k)
   if (!v) return
+  const lockedWeapon = now && combatTime(p, now) ? 'Waffenwechsel erst nach Kampfende' : ''
   let reason = '',
     active = false,
     count
-  if (v.spell) {
+  if (k === taunt.key) {
+    if (weapons[p.weapon]?.group !== 'melee') reason = 'Nahkampf erforderlich'
+    else if (p.sp < taunt.cost) reason = taunt.cost + ' Ausdauer benötigt'
+  } else if (v.spell) {
     const s = spells[v.spell]
     if (!p.book.includes(v.spell)) reason = 'Bei Alrik lernen'
     else if (rank(p, 'magic') < s.level) reason = 'Magie ' + s.level + ' benötigt'
   } else if (v.item) {
     const g = gear[v.item]
     if (!p.bag[k]) reason = 'Fehlt im Rucksack'
+    else if (g.damage && lockedWeapon) reason = lockedWeapon
     else if (!usable(p, g)) reason = requirements(g) + ' benötigt'
     active = equipped(p, g.slot)?.id === k && (!g.damage || p.weapon === g.slot)
   } else if (v.action === 1) {
@@ -314,7 +321,7 @@ export function shortcut(p, k, now = 0) {
     const family = { blade: 'melee', ranged: 'ranged', magic: 'magic' }[k]
     const mode = (family && worn(p, family)?.slot) || v.switchTo
     const piece = equipped(p, mode)
-    const reason = k === 'ranged' && !piece ? 'Ein nutzbarer Bogen oder eine Armbrust fehlt' : ''
+    const reason = k === 'ranged' && !piece ? 'Ein nutzbarer Bogen oder eine Armbrust fehlt' : p.weapon !== mode ? lockedWeapon : ''
     return {
       ...v,
       switchTo: mode,

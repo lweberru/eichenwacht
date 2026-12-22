@@ -3,10 +3,12 @@ import { petStats, roster } from '../client/companions.js'
 import { mounts } from '../client/mounts.js'
 import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
-import { rank, maxima, train, decimal, skillValue } from '../client/progression.js'
+import { rank, maxima, train, decimal, skillValue, weapons } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
-import { remaining } from '../client/combat.js'
+import { remaining, taunt } from '../client/combat.js'
 import { recharge } from './combat.js'
+import { samePlane } from './instances.js'
+import { taunted } from './pursuit.js'
 const sleightTricks = [
   [
     'Du lässt eine Münze über deine Fingerknöchel wandern – sie kippt fast, doch deine Hand wird sicherer.',
@@ -28,6 +30,37 @@ function direction(p, q) {
   const oct = Math.round((Math.atan2(q.x - p.x, p.z - q.z) * 4) / Math.PI)
   return Math.round(dist(p, q)) + ' m ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][(oct + 8) % 8]
 }
+function challenge(game, s, nearby, err) {
+  const { p } = s, now = game.now
+  if (game.arena || safe(p) || p.room || p.trip) return err('Verspotten ist nur außerhalb von Schutzzonen gegen Monster möglich.')
+  if (weapons[p.weapon]?.group !== 'melee') return err('Wechsle für Verspotten in den Nahkampf.')
+  const wait = remaining(p, taunt.key, now)
+  if (wait) return err('Verspotten ist in ' + Math.ceil(wait) + ' s wieder bereit.')
+  if (p.sp < taunt.cost) return err(taunt.cost + ' Ausdauer benötigt.')
+  const targets = nearby.filter((m) =>
+    species[m.type]?.dmg && dist(p, m) <= taunt.radius && sight(p, m) &&
+    !safe(m) && !(m.peace > now) && !(m.tauntReady > now) &&
+    game.hunts.canHit(p, m) && (!m.eventId || game.events.inRange(m, p))
+  ).slice(0, taunt.limit)
+  if (!targets.length) return err('Kein verspottbarer Gegner im Umkreis von ' + taunt.radius + ' m.')
+  p.sp -= taunt.cost
+  p.hidden = 0
+  delete p.invisibleUntil
+  game.engage(p)
+  recharge(p, taunt.key, now, taunt.cooldown)
+  for (const m of targets) {
+    const seconds = m.elite || species[m.type].dungeonBoss ? taunt.eliteSeconds : taunt.seconds
+    delete m.anger
+    m.target = p.id
+    m.a = Math.atan2(p.x - m.x, p.z - m.z)
+    m.retaliation = { id: p.id, until: now + seconds * 1000, taunt: true }
+    m.tauntReady = now + taunt.immunity * 1000
+  }
+  train(p, 'tactics')
+  game.event(p, 'taunt', p, undefined, { activity: 'tactics' })
+  game.note(p, 'Verspotten · ' + targets.length + ' Gegner auf dich gezogen.')
+  s.next = now + 650
+}
 export function ability(game, s, k, pay) {
   if (k === 'meditate') k = 'meditation'
   const p = s.p,
@@ -40,11 +73,9 @@ export function ability(game, s, k, pay) {
   const radius = instrument === 'flute' ? 13 : 9
   if (playing && p.songUntil > now) return err('Deine Melodie klingt noch nach.')
   const nearby = game.mobs
-    .filter((o) => o.hp > 0 && dist(p, o) < 30 + rank(p, 'track'))
+    .filter((o) => o.hp > 0 && samePlane(p, o) && dist(p, o) < 30 + rank(p, 'track'))
     .sort((a, b) => dist(p, a) - dist(p, b))
-  const foes = nearby.filter(
-    (o) => !o.elite && species[o.type].dmg && dist(p, o) < radius && sight(p, o),
-  )
+  if (k === 'tactics') return challenge(game, s, nearby, err)
   if (!['meditation', 'vet', 'track', 'map', 'hide', 'music', 'peace', 'discord', 'steal'].includes(k)) return
   const bonus = rank(p, k)
   p.hidden = 0
@@ -123,6 +154,7 @@ export function ability(game, s, k, pay) {
     for (const q of game.players) {
       if (
         dist(p, q) >= radius + 1 ||
+        !samePlane(p, q) ||
         !sight(p, q) ||
         game.online.get(q.id)?.away ||
         (game.arena && q !== p && (!p.team || p.team !== q.team))
@@ -151,7 +183,14 @@ export function ability(game, s, k, pay) {
     s.next = now + 1250
     return
   } else if (k === 'peace' || k === 'discord') {
-    if (!foes.length) return err('Kein gewöhnlicher Gegner innerhalb von ' + radius + ' m.')
+    const extra = 4 + Math.floor(bonus / 6)
+    const foes = nearby.filter((o) => {
+      if (o.elite || species[o.type]?.dungeonBoss || !species[o.type]?.dmg ||
+          dist(p, o) >= radius || !sight(p, o)) return false
+      if (k === 'peace') return !taunted(o, now)
+      return !(o.weak > now) || o.extra < extra || (o.weakBy === p.id && o.extra === extra)
+    })
+    if (!foes.length) return err('Kein geeigneter gewöhnlicher Gegner innerhalb von ' + radius + ' m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')
     if (k === 'discord') {
       delete p.invisibleUntil
@@ -162,9 +201,11 @@ export function ability(game, s, k, pay) {
       if (k === 'peace') {
         f.peace = now + (instrument === 'lute' ? 6000 : 4000) + bonus * 100
         f.target = null
+        delete f.retaliation
       } else {
         f.weak = now + (instrument === 'lute' ? 14000 : 11000)
-        f.extra = 4 + Math.floor(bonus / 6)
+        f.extra = extra
+        f.weakBy = p.id
       }
     }
   } else return

@@ -1,3 +1,4 @@
+#skills-here .on-cooldown::before,
 #bar .on-cooldown::before,
 #rack-list .on-cooldown::before,
 .spell-actions .on-cooldown::before,
@@ -93,11 +94,14 @@
   text-align: left;
 }
 #skills-here .art {
+  position: relative;
   height: 32px;
   width: 32px;
   min-width: 32px;
   margin: 0;
 }
+#skills-here .on-cooldown::before { inset: 0; }
+#skills-here button:disabled { opacity: 0.65; }
 #skills-here [data-all],
 #skills-here [data-more] {
   background: #34291f;
