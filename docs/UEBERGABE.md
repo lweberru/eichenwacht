@@ -8,11 +8,15 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.78.0** aus [59dc892](https://github.com/lweberru/eichenwacht/commit/59dc8925dbc79b81d6fa41ea787fa5893bce8245) mit OpenTofu eingespielt. Alle 543 Tests bestanden. Vor dem Neustart wurde der Spielstand gesichert und im Speicher mit der neuen Version geprüft.
+Am **22. Dezember 2026** wurde **0.79.0** aus [b07a856](https://github.com/lweberru/eichenwacht/commit/b07a856e5a8b5dc8d1f102052ade3acf532e4966) per OpenTofu eingespielt. Alle 549 Tests bestanden. Vor jedem Neustart wurde der Spielstand gesichert und im Speicher mit der jeweiligen Version geprüft.
 
-Bestätigt wurden Build `1e871d7ab562…`, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle 24 Körpermodelle und die geprüften Clientdateien entsprachen dem lokalen Stand. Keine Kartenbits gingen verloren. Der abschließende OpenTofu-Plan war leer.
+Bestätigt wurden Build `f0107e7e62b5…`, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle 24 Körpermodelle, die elf neuen Modelle und die geprüften Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan war leer.
+
+**Nächste Schritte** im [3D-Plan](3D-AUSBAU.md) sind die ersten Kreaturen in Phase 4 und die Spielerhäuser, Schiffe und Kutsche in Phase 5. Für Phase 4 gibt `node tools/studio/phase4.mjs` den Stand aus. Für Phase 5 entsprechend `node tools/studio/phase5.mjs`. Erst nach vollständigem Ausbau die neuen Modelle als Standard setzen und den Umschalter entfernen. Der Betreiber möchte weiterhin paralleles Arbeiten und ein Live-Update je großem Meilenstein.
 
 ## Was zuletzt geändert wurde
+
+- **0.80.0** zeigt auf der [Homepage](https://eichenwacht.klue.de/#vorschau) neun aktuelle Spielszenen aus dem WebGL-Client, einschließlich der beiden verlinkten Galerien. Die Aufnahmen stammen aus einer isolierten Spielwelt mit gestellten Szenen ohne HUD. Die vorhandenen Videos bleiben unverändert und starten erst auf Abruf. Bei der späteren Videoaktualisierung beide Formate und den Hinweis unter dem Player berücksichtigen.
 
 - **0.79.0** ergänzt sieben Waffen und Werkzeuge, eine interaktive Technikvorschau, Mühlen mit separatem Rotor, Dunkelelfenhäuser, Runenruinen und die 19 Flussübergänge. Für erneuten Export die Hinweise zu Griffen und Brückengeländer im [3D-Plan](3D-AUSBAU.md) beachten. Erst nach vollständigem Ausbau die neuen Modelle zum Standard machen und den Umschalter entfernen.
 - **0.78.0** bringt Farbmasken und Zubehör für alle 24 Körper sowie beleuchtete Fenster und Feuerstellen. Die interaktiven Ansichten `/voelker.html` und `/ortschaften.html` verwenden dieselben Modelle wie das Spiel. Oberflächenpositionen der Fenster nach jedem Modellwechsel mit `tests/window_lights.test.js` prüfen.

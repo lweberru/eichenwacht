@@ -8,7 +8,10 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 ---
 
-**Umstellung nach Abschluss des Ausbaus**
+**Öffentliche Vorschau und Umstellung nach Abschluss des Ausbaus**
+
+- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit neun Aufnahmen aus dem Spiel und direkten Einstiegen in die Völker- und Ortsansicht (`0.80.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der beiden Ansichten oder beim Spieleinstieg.
+- [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
 
 - [ ] Sobald der komplette Modellbestand einschließlich Kreaturen, Häusern, Schiffen und Kutsche umgestellt und geprüft ist, die neuen Modelle zum Standard machen und die manuelle Auswahl entfernen. Auch gespeicherte Einstellungen, Anmeldung, Vorschau, Handbuch und Tests berücksichtigen. Technischen Rückfall bei Ladefehlern getrennt behandeln. Bis dahin bleibt die Auswahl bestehen.
 

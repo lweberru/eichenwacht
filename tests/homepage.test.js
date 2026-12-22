@@ -224,6 +224,21 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(homeHtml.includes('href="/impressum"'))
   assert.ok(homeHtml.includes('href="/datenschutz"'))
   assert.ok(homeHtml.includes('"@type": "VideoGame"'))
+  for (const gallery of ['/voelker.html', '/ortschaften.html']) {
+    assert.ok(homeHtml.includes('href="' + gallery + '"'))
+    const res = await fetch(base + gallery)
+    assert.equal(res.status, 200)
+    assert.ok((await res.text()).includes('<canvas'))
+  }
+  assert.ok(!homeHtml.includes('/vergleich/'))
+  const stills = new Set([...homeHtml.matchAll(/(?:src|poster)="(\/home\/[a-z]+\.jpg)"/g)].map((m) => m[1]))
+  assert.equal(stills.size, 9)
+  for (const still of stills) {
+    const res = await fetch(base + still)
+    assert.equal(res.status, 200, still)
+    assert.match(res.headers.get('content-type'), /^image\/jpeg/, still)
+    assert.equal(Buffer.from(await res.arrayBuffer()).readUInt16BE(), 0xffd8, still)
+  }
   assert.ok(homeHtml.includes('src="/art/vorschau.webm"'))
   assert.ok(homeHtml.includes('src="/art/vorschau.mp4"'))
   assert.ok(homeHtml.includes('muted'))

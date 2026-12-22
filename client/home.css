@@ -220,7 +220,7 @@ summary:focus-visible {
   background:
     linear-gradient(100deg, rgba(9, 17, 22, 0.9) 0%, rgba(10, 21, 27, 0.72) 48%, rgba(10, 20, 26, 0.42) 100%),
     linear-gradient(180deg, rgba(10, 18, 23, 0.25) 0%, rgba(10, 18, 23, 0.85) 100%),
-    url(/art/lichtfurt.png) 62% center / cover no-repeat;
+    url(/home/lichtfurt.jpg) 55% center / cover no-repeat;
   z-index: 0;
 }
 
@@ -409,6 +409,65 @@ h3 {
   margin: 0;
   color: var(--ink-muted);
   font-size: 1.02rem;
+}
+
+.showrooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: clamp(18px, 3vw, 30px);
+  margin: 0 0 38px;
+}
+
+.showroom {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.showroom:hover,
+.showroom:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  text-decoration: none;
+}
+
+.showroom img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+
+.showroom div {
+  padding: clamp(18px, 3vw, 26px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.showroom h3 {
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  margin: 0;
+}
+
+.showroom p {
+  margin: 10px 0 18px;
+  color: var(--ink-muted);
+}
+
+.showroom span {
+  color: var(--gold);
+  margin-top: auto;
+  font-weight: 700;
 }
 
 /* Video showcase */
@@ -1053,7 +1112,7 @@ kbd {
 /* Responsive */
 @media (max-width: 960px) {
   .hero-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .feature-grid,
   .voice-grid {
@@ -1070,6 +1129,20 @@ kbd {
   }
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 8px;
+  }
+  .nav {
+    order: 1;
+    flex: 0 0 100%;
+    justify-content: space-between;
+    gap: 8px;
   }
 }
 
@@ -1094,5 +1167,38 @@ kbd {
   }
   .doc-section {
     padding: 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar-inner {
+    gap: 8px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .btn {
+    padding-inline: 12px;
+    white-space: normal;
+    text-align: center;
+  }
+  .topbar .btn {
+    padding-inline: 9px;
+    font-size: 0.8rem;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .hero-card {
+    padding: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(1.7rem, 9.1vw, 2.15rem);
   }
 }
