@@ -210,48 +210,48 @@ Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und 
 
 ### 4.4 · Flugwesen
 
-- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser.
-- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm.
-- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten.
-- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff.
-- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen.
-- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen.
+- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser. · **In Arbeit**
+- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm. · **In Arbeit**
+- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten. · **In Arbeit**
+- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff. · **In Arbeit**
+- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen. · **In Arbeit**
+- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen. · **In Arbeit**
 
 ### 4.5 · Kleine und ungewöhnliche Körperformen
 
-- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer.
-- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss.
-- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken.
-- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß.
-- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung.
-- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff.
-- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten.
-- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen.
+- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer. · **In Arbeit**
+- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss. · **In Arbeit**
+- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken. · **In Arbeit**
+- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß. · **In Arbeit**
+- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung. · **In Arbeit**
+- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff. · **In Arbeit**
+- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten. · **In Arbeit**
+- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen. · **In Arbeit**
 
 ### 4.6 · Gewässer
 
-- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve.
-- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche.
-- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer.
+- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve. · **In Arbeit**
+- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche. · **In Arbeit**
+- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer. · **In Arbeit**
 
 ### 4.7 · Riesen, Untote und Dungeonwächter
 
-- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen.
-- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung.
-- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten.
-- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen.
-- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen.
-- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen.
-- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen.
-- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen.
+- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen. · **In Arbeit**
+- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung. · **In Arbeit**
+- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten. · **In Arbeit**
+- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen. · **In Arbeit**
+- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen. · **In Arbeit**
+- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen. · **In Arbeit**
+- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen. · **In Arbeit**
+- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen. · **In Arbeit**
 
 ### 4.8 · Großwesen
 
-- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen.
-- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen.
-- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz.
-- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen.
-- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber.
+- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen. · **In Arbeit**
+- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen. · **In Arbeit**
+- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz. · **In Arbeit**
+- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen. · **In Arbeit**
+- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber. · **In Arbeit**
 
 ### 4.9 · Champions
 
@@ -301,9 +301,9 @@ Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolge
 
 ### 5.1 · Spielerhäuser von außen
 
-- [ ] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen. · **Im Test**
-- [ ] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben. · **Im Test**
-- [ ] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne. · **Im Test**
+- [x] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [ ] **Bauvorschau und Ausbau** (`house.preview`) · Die gewählte Größe in Vorschau und gebautem Haus vergleichen. Auf demselben Grundstück zweimal erweitern. Eingang, Baugrenzen, Abstände zu Nachbarn und Sicht auf die Figur prüfen. · **Im Test**
 - [ ] **Verfall und Reparatur** (`house.wear`) · Alle fünf Zustände von gepflegt bis unbewohnbar durchspielen. Lose Schindeln, verwittertes Holz und vernagelte Öffnungen je Stufe zeigen. Nach der Reparatur müssen Schäden wieder verschwinden. · **Im Test**
 
@@ -311,19 +311,19 @@ Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Er
 
 ### 5.2 · Begehbare Innenräume
 
-- [ ] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt. · **Im Test**
-- [ ] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen. · **Im Test**
-- [ ] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen. · **Im Test**
+- [x] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [ ] **Eingang und Kamera** (`room.entry`) · Mit Eigentümer, Gast und unberechtigter Figur testen. Bei Drehung und flacher Ansicht verdeckende Wände ausblenden. Ich-Perspektive, Ausgang und Rückkehr vor das eigene Haus prüfen. Benachbarte Innenräume bleiben getrennt. · **Im Test**
 
 ### 5.3 · Möbel und Gildenstein
 
-- [ ] **Steinofen** (`stove`) · Gemauerte Feuerstelle, Glut und warmes Licht mit begrenzter Reichweite. Die Lichtquelle folgt beim Verschieben dem Ofen. · **Im Test**
-- [ ] **Bett** (`bed`) · Holzrahmen, Strohsack und gefaltete Decke. Freie und belegte Schlafplätze bei Übernachtungen mit Gästen prüfen. · **Im Test**
-- [ ] **Esstisch mit Stühlen** (`table`) · Tisch und Stühle gemeinsam drehen und verschieben. Die sichtbaren Stühle müssen innerhalb der Stellfläche bleiben. · **Im Test**
-- [ ] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen. · **Im Test**
-- [ ] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen. · **Im Test**
-- [ ] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten. · **Im Test**
+- [x] **Steinofen** (`stove`) · Gemauerte Feuerstelle, Glut und warmes Licht mit begrenzter Reichweite. Die Lichtquelle folgt beim Verschieben dem Ofen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Bett** (`bed`) · Holzrahmen, Strohsack und gefaltete Decke. Freie und belegte Schlafplätze bei Übernachtungen mit Gästen prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Esstisch mit Stühlen** (`table`) · Tisch und Stühle gemeinsam drehen und verschieben. Die sichtbaren Stühle müssen innerhalb der Stellfläche bleiben. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [ ] **Gildenstein** (`guildstone`) · Behauener Stein mit dem gewählten Wappen. Schildfarben und Zeichen nach einem Umzug der Gilde prüfen. Der Zugang bleibt frei.
 - [ ] **Möbel verschieben** (`room.placement`) · Alle sechs Möbel mit Maus und Touch platzieren und drehen. Blockierte Wege testen. Mit einem Gast vergleichen und nach Hausausbau und Neuanmeldung die gespeicherten Positionen prüfen. · **Im Test**
 
@@ -331,9 +331,9 @@ Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). 
 
 ### 5.4 · Private Schiffe
 
-- [ ] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen. · **Im Test**
-- [ ] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren. · **Im Test**
-- [ ] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen. · **Im Test**
+- [x] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
+- [x] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [ ] **Segelgestaltung** (`boat.sails`) · Acht Farben für Grund- und Akzentfarbe sowie alle sechs Muster auf beiden Segelseiten prüfen. Zwei verschieden gestaltete Schiffe nebeneinander vergleichen. · **Im Test**
 - [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Sitzpositionen bei Fahrt, Stillstand und Richtungswechsel aus Sicht des Steuermanns und eines Beobachters prüfen. Figuren folgen der Schiffsbewegung, Hände und Waffen bleiben sichtbar. · **Im Test**
 - [ ] **Havarie und Reparatur** (`boat.wear`) · Alle fünf Zustände von seetüchtig bis fahruntüchtig zeigen. Beschädigtes Segel, Schlagseite, Feuer und Löschen mit Aktion oder Frost prüfen. Nach Reparatur und erneutem Laden vergleichen. · **Im Test**
@@ -342,7 +342,7 @@ Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). 
 
 ### 5.5 · Küstensegler im Linienverkehr
 
-- [ ] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen. · **Im Test**
+- [x] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [ ] **Hafenfahrt** (`port.trip`) · Einsteigen, Ablegen, Kurvenfahrt, Ankunft und Aussteigen am Zielhafen ansehen. Sitzhaltung und Blick auf die Figur auch bei Schräglage und aus Sicht anderer Spieler prüfen. · **Im Test**
 
 ### 5.6 · Postkutsche
