@@ -763,9 +763,14 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
     'weapons/sword-knight.glb',
     'weapons/shield-knight.glb',
     'weapons/staff-mage.glb',
+    'weapons/cloak.glb',
     'buildings/bakery.glb',
     'buildings/tavern.glb',
     'buildings/smithy.glb',
+    'buildings/tailor.glb',
+    'buildings/herbalist.glb',
+    'buildings/house-small.glb',
+    'buildings/house-tall.glb',
     'buildings/streetlamp.glb',
   ]) {
     const buf = readFileSync(new URL('../client/art/' + rel, import.meta.url))
@@ -777,5 +782,8 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
   assert.equal(buildingKeyFor({ type: 'venue', kind: 'inn' }), 'tavern')
   assert.equal(buildingKeyFor({ type: 'inn' }), 'tavern')
   assert.equal(buildingKeyFor({ type: 'venue', kind: 'forge' }), 'smithy')
+  assert.equal(buildingKeyFor({ type: 'venue', kind: 'herbs' }), 'herbalist')
+  assert.equal(buildingKeyFor({ type: 'tailor' }), 'tailor')
   assert.equal(buildingKeyFor({ type: 'lamp' }), 'streetlamp')
+  assert.ok(['house-small', 'house-tall'].includes(buildingKeyFor({ type: 'district', id: 'o8277', r: 2.1 })))
 })

@@ -11,7 +11,17 @@ const BUILDING_FILES = {
   bakery: 'bakery.glb',
   tavern: 'tavern.glb',
   smithy: 'smithy.glb',
+  tailor: 'tailor.glb',
+  herbalist: 'herbalist.glb',
+  'house-small': 'house-small.glb',
+  'house-tall': 'house-tall.glb',
   streetlamp: 'streetlamp.glb',
+}
+
+function hashId(id = '') {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0
+  return Math.abs(h)
 }
 
 export function onWorld3dReady(fn) {
@@ -26,11 +36,16 @@ export function onWorld3dReady(fn) {
 export function buildingKeyFor(o) {
   if (!o) return null
   if (o.type === 'lamp') return 'streetlamp'
+  if (o.type === 'tailor') return 'tailor'
   if (o.type === 'inn') return 'tavern'
+  if (o.type === 'district') {
+    return (o.r || 0) >= 2.6 || hashId(o.id) % 2 === 0 ? 'house-tall' : 'house-small'
+  }
   if (o.type === 'venue') {
     if (o.kind === 'baker') return 'bakery'
     if (o.kind === 'inn') return 'tavern'
     if (o.kind === 'forge') return 'smithy'
+    if (o.kind === 'herbs') return 'herbalist'
   }
   return null
 }

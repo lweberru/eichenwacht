@@ -66,6 +66,7 @@ const WEAPON_FILES = {
   'sword-knight': 'sword-knight.glb',
   'shield-knight': 'shield-knight.glb',
   'staff-mage': 'staff-mage.glb',
+  cloak: 'cloak.glb',
 }
 
 export function resolveHeroKey(kind, kit = {}, weapon = '') {
@@ -1013,6 +1014,34 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
   }
 
+  // Removable 3D medieval pleated Cloak — STRICTLY ONLY visible when a Cloak is equipped!
+  let cloakPivot = null
+  if (bSpine3 && Object.hasOwn(pieceTiers, 'cloak')) {
+    const cloakTpl = templates.get('cloak')
+    if (cloakTpl) {
+      const ct = pieceTiers.cloak || 0
+      const cloakTint = [0x4c6044, 0x457d5e, 0x3b6fa3, 0x5c3e84, 0x9c2832, 0xb83854][ct] || accentHex
+      cloakPivot = new T.Group()
+      const cm = cloakTpl.clone(true)
+      cm.traverse((c) => {
+        if (c.isMesh && c.material) {
+          c.material = c.material.clone()
+          c.material.color.setHex(cloakTint)
+          c.material.roughness = 0.86
+          c.material.metalness = 0.04
+          c.material.side = T.DoubleSide
+          c.castShadow = true
+          c.receiveShadow = true
+        }
+      })
+      // Drape cleanly across shoulders & down back without clipping chest!
+      cm.scale.set(0.92, 0.96, 0.72)
+      cm.position.set(0, 0.04, -0.15)
+      cloakPivot.add(cm)
+      attachWorld(bSpine3, cloakPivot, 0, 0.28, -0.02)
+    }
+  }
+
   // Engraved glowing Rune Script on Armor Chest
   if (bSpine3 && hasArmor && kit.armorRune) {
     const plate = runePlate(kit.armorRune, 0.24, 0.095)
@@ -1335,6 +1364,12 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       // Knees ALWAYS bend backward (+pitchX) on the trailing/return phase!
       poseWorld('calf_l', Math.max(0, -cos(phase)) * effort * (0.62 + 0.85 * footRun), 0, 0)
       poseWorld('calf_r', Math.max(0, cos(phase)) * effort * (0.62 + 0.85 * footRun), 0, 0)
+    }
+
+    // Gentle natural billow on equipped 3D cloak when walking, sprinting, jumping or galloping!
+    if (cloakPivot) {
+      const speedBillow = effort * 0.16 + footRun * 0.34 + rideRun * 0.42 + (jump > 0 ? 0.25 : 0)
+      cloakPivot.rotation.x = 0.06 + speedBillow + 0.04 * sin(phase * 1.5) * effort + 0.015 * sin(t * 2.2)
     }
 
     // Periodic dancing legendary/mythic light wisps

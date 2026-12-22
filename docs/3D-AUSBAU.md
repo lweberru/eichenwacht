@@ -38,7 +38,8 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 - [x] **3. Charakter: Männlicher Nahkämpfer / Ritter** (geschmiedete Stahl-Plattenrüstung mit Bronze-Kanten, Kettenhemd, Schulterplatten, Hüft-Tassetten, Beinschienen & AAA-`Mat_Face`-Gesicht – `client/art/avatars/hero-knight.glb`, 930 KB, automatisch aktiv bei angelegter Rüstung, `0.74.0`)
 - [x] **4. Charakter: Weibliche Kriegerin / Ritterin** (konturierte Stahl-Plattenrüstung mit Gold-Zierlinien, Kettenhemd, lange Haare, Schulterplatten, Beinschienen & AAA-`Mat_Face`-Gesicht – `client/art/avatars/hero-knight-f.glb`, 931 KB, automatisch aktiv für weibliche Figuren mit Rüstung, `0.74.0`)
 - [x] **5. Charakter: Magier (männlich & weiblich)** (gestickte dunkelblaue/bordeauxfarbene Magiergewänder mit Gürtel, Zauberbuch-/Tranktaschen, Stiefeln & AAA-`Mat_Face`-Gesichtern – `client/art/avatars/hero-mage.glb` 904 KB, `hero-mage-f.glb` 881 KB, automatisch aktiv bei Zauberstab/Robe, `0.74.0`)
-- [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (Hauttöne, Haarfarben, Kleidungsfarben, Proportions-Feinschliff noch weiblicher/muskulöser, an-/ablegbare Umhänge mit echten Falten, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
+- [x] **An-/ablegbarer 3D-Umhang mit tiefen echten Falten** (`client/art/weapons/cloak.glb`, 202 KB, für alle 6 3D-Charakterklassen, farblich nach Umhang-Qualitätsstufe getönt, schwingt beim Laufen/Rennen/Reiten dynamisch mit & verschwindet sauber beim Ablegen, `0.76.0`)
+- [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (Hauttöne, Haarfarben, Kleidungsfarben, Proportions-Feinschliff noch weiblicher/muskulöser, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
 - [ ] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
   - [ ] Weitere Waffen & Werkzeuge (Streitaxt, Streitkolben, Rapier, Armbrust, Holzfälleraxt, Spitzhacke, Angelrute)
@@ -58,11 +59,19 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 - [x] **Bäckerei** (Fachwerk-Bäckerei mit rotem Biberschwanzdach, Steinbackofen-Schornstein, offenem Brot-Verkaufsladen & Mehlsäcken – `client/art/buildings/bakery.glb`, 512 KB, alle 7 Bäckereien, `0.75.0`)
 - [x] **Mittelalterliche Wirtschaft / Taverne** (zweistöckiges Fachwerk über Naturstein-Erdgeschoss, Gaube, Holzfässer, Bank & Sprossenfenster – `client/art/buildings/tavern.glb`, 538 KB, alle Wirtshäuser, `0.75.0`)
 - [x] **Schmiede** (einstöckige Stein-/Fachwerk-Dorfschmiede mit offenem Esse-Anbau, Amboss, Schornstein & Hufeisen-Schild – `client/art/buildings/smithy.glb`, 434 KB, alle 7 Schmieden, `0.75.0`)
-- [ ] **Schneiderei / Gewandhaus** (Stoffballen, Markise, Schaufenster/Auslage, Nadel-/Schere-Schild)
-- [ ] **Kräuterladen / Alchemist** (getrocknete Kräuterbündel, Glaskolben, Holzkisten, Mörser-Schild)
-- [ ] **Handelshaus / Bank & Gildenhalle** (repräsentativer Stein-/Fachwerkbau, mehrstöckig, Wappenbanner)
-- [ ] **Wohnhäuser (einstöckig & mehrstöckig)** in mehreren Varianten für lebendige Straßenzüge
-- [ ] **Wachtürme, Stadttore, Brunnen, Marktstände & Brücken**
+- [x] **Schneiderei / Gewandhaus** (`client/art/buildings/tailor.glb`, 490 KB, alle 3 Schneidereien, `0.76.0`)
+- [x] **Kräuterladen / Alchemist** (`client/art/buildings/herbalist.glb`, 455 KB, alle 7 Kräuterläden, `0.76.0`)
+- [x] **Wohnhäuser (einstöckig & mehrstöckig)** (`client/art/buildings/house-small.glb` 461 KB & `house-tall.glb` 525 KB, alle 172 Orts-Wohnhäuser natürlich gemischt, `0.76.0`)
+- [ ] **Poststation & Juwelier/Handelshaus** (`venue.post` 7×, `venue.jewels` 6×)
+- [ ] **Schreinerei, Fischhaus & Hafenmeisterei** (`venue.wood` 7×, `venue.fish` 10×, `venue.port` 4×)
+- [ ] **Schloss Abendrot** (`palace`, 1×)
+- [ ] **Marktstände** (`stall`, 5×) & **Dorfbrunnen** (`well`, 5×)
+- [ ] **Externe Weltgebäude im selben 3D-Stil:**
+  - [ ] **Scheunen & Bauernhöfe** (`barn` 6×, `farm` 1×)
+  - [ ] **Wachtürme & Burgfried** (`watch` 3×, `tower` 1×, `keep` 1×)
+  - [ ] **Orklager / Langhäuser** (`lodge`, 8×)
+  - [ ] **Windmühlen (`mill` 2×), Dunkelelfen-Häuser (`drowHouse` 4×), Ruinen (`ruin` 5×) & Brücken**
+  *(Innenausbau aller Gebäude folgt planmäßig erst in Phase 5.)*
 
 ---
 

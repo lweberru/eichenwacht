@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.75.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.76.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -317,6 +317,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.76.0** hat 530 automatisierte Tests bestanden: **An-/ablegbarer 3D-Umhang mit tiefen echten Falten für alle 6 Charakterklassen** (`client/art/weapons/cloak.glb`, 202 KB, `client/realisticHero.js`: nur sichtbar bei angelegtem Umhang, nach Umhang-Stufe eingefärbt & weht beim Laufen/Rennen/Reiten dynamisch mit) sowie **4 weitere mittelalterliche 3D-Ortsgebäude** (`client/art/buildings/{tailor,herbalist,house-small,house-tall}.glb`, `client/realisticWorld.js`): **Schneiderei**, **Kräuterladen** sowie alle **172 ein- & zweistöckigen Fachwerk-Wohnhäuser** in allen Ortschaften (samt archivierten Nano-Banana-3-Quellbildern unter `tools/studio/sources/`).
 - **0.75.0** hat 530 automatisierte Tests bestanden: **Erste mittelalterliche 3D-Ortschaftsgebäude (Phase 2) & automatische Tag-/Nacht-Straßenlaternen (Phase 3)** über das generische Toggle **`3D-Modelle · Neu (3D-Ausbau)`** (`client/realisticWorld.js`, `client/view.js`, `client/art/buildings/{bakery,tavern,smithy,streetlamp}.glb`, `docs/3D-AUSBAU.md`, `tests/graphics.test.js`):
   - **Fachwerk-Bäckerei** (`bakery.glb`, 512 KB, mit Steinbackofen, rotem Biberschwanzdach & offenem Brotladen), **zweistöckige Wirtschaft/Taverne** (`tavern.glb`, 538 KB, Naturstein-Erdgeschoss, vorkragendes Fachwerk, Fässer & Bank) und **Dorfschmiede** (`smithy.glb`, 434 KB, offene Esse, Amboss, Schornstein & Hufeisenschild) ersetzen bei aktiviertem 3D-Ausbau automatisch alle Bäckereien, Wirtshäuser & Schmieden in allen Ortschaften.
   - **Mittelalterliche 3D-Straßenlaternen** (`streetlamp.glb`, 263 KB) an allen 63 Ortslaternen inkl. **Tag-/Nacht-Automatik**: tagsüber vollständig aus, ab Dämmerung & nachts warm flackernd eingeschaltet samt leuchtendem Laternenkern und dynamischen Punktlichtern auf den nächsten Laternen.
