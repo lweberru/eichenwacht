@@ -835,7 +835,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
 
   const vehicle = kit.vehicle && transport(root, kit.vehicle)
-  const sitting = !!(vehicle || kit.boat)
+  const sitting = !!(vehicle || kit.boat || kit.innSeat)
   const rider = !sitting && kit.mount
     ? (kit.realisticMount && realisticBeast(kit.mount, true)) || animal(kit.mount, true)
     : null

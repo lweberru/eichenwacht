@@ -1,6 +1,7 @@
 import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
+import { bar } from './tavern.js'
 import { sceneFor } from './music.js'
 import { species } from './depths.js'
 import { road, bank, swimming } from './land.js'
@@ -24,6 +25,35 @@ export function soundscape(host = window) {
     enabled = true,
     micDuck = 'off'
   const instruments = library(host)
+
+  let nextCup = 0,
+    nextVoice = 0
+  function taproom(p, t) {
+    if (!enabled || document.hidden || !levels.world) return
+    // Short, quiet syllable groups behind the score. The world bus ducks
+    // during speech and can be muted separately from the musicians.
+    if (t >= nextVoice) {
+      nextVoice = t + 0.41 + Math.random() * 0.66
+      const pitch = 104 + 86 * Math.random()
+      for (let j = 0; j < 4; j++) {
+        const n = pitch * (1 + Math.random() * 0.19)
+        const when = t + j * 0.158
+        note('world', n, when, 0.245, 0.021, 'triangle', n * (j === 3 ? 0.79 : 1.04), 0.065)
+        note('world', n * 3.04, when, 0.191, 0.007, 'sine', n * 2.88, 0.047)
+        noiseSweep('world', 550, 1120, 0.014, 0.32, 1.8, j * 0.165, 0.07)
+      }
+    }
+    if (t >= nextCup) {
+      nextCup = t + 2.8 + Math.random() * 4.1
+      const near = 0.32 + 0.68 * Math.max(0, 1 - Math.hypot(p.x - (p.room.x || 0) - bar.x, p.z - bar.z) / 13)
+      const pitch = 940 + Math.random() * 340
+      for (const dt of [0, 0.126]) {
+        note('world', pitch, t + dt, 0.34, 0.083 * near)
+        note('world', pitch * 1.72, t + dt, 0.182, 0.034 * near)
+      }
+      note('world', 104, t + 0.38, 0.165, 0.16 * near, 'triangle', 72)
+    }
+  }
   const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
   const levels = { ...defaults }
   for (const k in levels) {
@@ -576,6 +606,7 @@ export function soundscape(host = window) {
     if (ctx?.state !== 'running') return
     area = sceneFor(p, state)
     const t = ctx.currentTime
+    if (area === 'tavern') taproom(p,t)
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance
@@ -604,21 +635,22 @@ export function soundscape(host = window) {
     active = !!p
     weather = sky
     listener = p ? { x: p.x, z: p.z } : null
-    const gust = weather === 'cave' ? 0 : weather === 'storm' ? 0.83 : weather === 'wind' ? 0.58 : 0.19
+    const gust = weather === 'cave' || p?.room ? 0 : weather === 'storm' ? 0.83 : weather === 'wind' ? 0.58 : 0.19
     wind.setTargetAtTime(
       (active ? gust : 0.06) * (0.78 + 0.18 * Math.sin(t * 0.72) + 0.16 * Math.sin(t * 1.14)),
       t,
       0.34,
     )
-    rain.setTargetAtTime(!active ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
+    rain.setTargetAtTime(!active || p?.room ? 0 : sky === 'rain' ? 0.086 : sky === 'storm' ? 0.16 : 0, t, 0.47)
     water.setTargetAtTime(
-      p?.x !== undefined ? Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19 : 0,
+      p?.x !== undefined && !p.room ? Math.max(0, 1 - Math.max(0, bank(p.x, p.z)) / 9) * 0.19 : 0,
       t,
       0.19,
     )
   }
   return {
     start,
+    innBeat: () => enabled && levels.music ? band?.innBeat() : undefined,
     async playSpeech(buffer, rate, signal) {
       start()
       const output = ctx

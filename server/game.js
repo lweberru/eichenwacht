@@ -435,6 +435,9 @@ export class Game {
       else p.lifeflow.next = until - 1000 * (Math.ceil((until - this.now) / 1000) - 1)
     }
     if (p.room && !p.room.venue) this.housing.wake(p)
+    // Inn seats belong to a session. A returning visitor must not sit inside
+    // someone else or inside furniture from an earlier floor plan.
+    if (p.room?.venue && p.room.kind === 'inn') Object.assign(p, { x: p.room.x, z: 5.85, a: Math.PI })
     if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       p.x = 0
       p.z = 0
@@ -812,6 +815,7 @@ export class Game {
       s.dx = m.dx / len
       s.dz = m.dz / len
       s.run = m.run === true
+      if (s.innSeat && (s.dx || s.dz || s.goal)) delete s.innSeat
       return
     }
     if (m.op === 'chat') {
@@ -913,7 +917,7 @@ export class Game {
     const venue = currentVenue(p)
     if (
       p.room &&
-      !(venue && ['buy', 'sell', 'mend', 'board', 'meal'].includes(m.op)) &&
+      !(venue && ['buy', 'sell', 'mend', 'board', 'meal', 'innTale'].includes(m.op)) &&
       ![
         'dialogue',
         'act',
@@ -1037,7 +1041,7 @@ export class Game {
     const home = this.home(p, m.house)
     const market = markets.find((o) => reach(p, o, 3.8))
     if (m.op === 'boat') return this.boats.handle(s, m, pay)
-    if (venue && ['act', 'exit', 'board', 'meal'].includes(m.op)) return service(this, s, m, venue, pay)
+    if (venue && ['act', 'exit', 'board', 'meal', 'innTale'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
       if (!market && venue?.kind !== 'forge') return err('Besuche eine Schmiede oder den Marktstand.')
       if (
@@ -2397,6 +2401,7 @@ export class Game {
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         vehicle: q.trip?.kind,
+        innSeat: q.room?.kind === 'inn' ? session.innSeat : undefined,
         boat: q.boat || undefined,
         cooldowns: leap(q, this.now) ? { leap: q.cooldowns.leap } : undefined,
         sprinting: session?.sprinting || undefined,
@@ -2473,6 +2478,8 @@ export class Game {
       }
     return {
       state: true,
+      innChat: p.room?.kind === 'inn' ? s.innChat : undefined,
+      innSeat: p.room?.kind === 'inn' ? s.innSeat : undefined,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,
       animal: offer(this, s),
       canCook: this.canCook(p) || undefined,

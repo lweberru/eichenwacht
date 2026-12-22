@@ -3641,7 +3641,7 @@ function guildStone(index) {
   relief(points, linen, 0.85, 0.39)
 }
 export function houseInterior(room) {
-  const root = interiorShell(room, { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares })
+  const root = interiorShell(room, { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares, barrel })
   if (room.venue) {
     const clerk = hero(
       'npc',
@@ -3660,6 +3660,7 @@ export function houseInterior(room) {
       }[room.kind],
     )
     clerk.position.set(0, 0.04, -2.81)
+    if (room.kind === 'inn') clerk.position.set(-4.38, 0.17, -7.76)
     root.add(clerk)
     root.attendant = clerk
   }

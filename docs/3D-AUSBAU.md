@@ -391,6 +391,16 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 | Zusammengesetzte Motive | Bärenpfad, Steinkreis, Steinkreis von Silberhang, Sonnenuhr der Steppe, Sumpflaterne von Schilfgrund |
 | [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac) | Eigenes GLB für das Tuch mit Schlafplatz, dazu Steine, Holz, Glut, Flammen und Funken. Der Server bestimmt den Standort. Ohne Platz für die Plane oder an festen Feuerstellen bleibt der Feuerkreis sichtbar. |
 
+### Die Gaststube · 0.85.0
+
+[Die Band und die Gäste in der Ortsgalerie ansehen](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Die Galerie und alle sieben Wirtshäuser im Spiel verwenden dieselben Figuren und denselben Raum.
+
+- [x] [Grundriss](../client/tavern.js) mit Tresen, fünf Tischen, Bühne, Feuerstelle und Lagergut. Die Wege, die Sitzplätze und die Karte verwenden gemeinsame Koordinaten.
+- [x] [Schankstube](../client/tavernHall.js) mit geflickten Fenstern, ungleichen Stühlen, alten Netzen, Schiffsrad, Kerzen, Spielkarten und Würfeln. Die Balkendecke verschwindet in der Aufsicht. Das Licht flackert in den einzelnen Sitzgruppen.
+- [x] [Band und Gäste](../client/tavernPlayers.js) mit unterschiedlichen Körpermaßen. Die Hände führen Krug, Löffel und Instrumente. Die Band folgt den Takten der Musik und bewegt sich bei stummem Ton weiter.
+- [x] [Sitzplatzvergabe und Gespräche](../server/tavern.js) mit 15 freien Plätzen je Gaststube und zwei Geschichten mit je vier Begegnungen.
+- [ ] Bildrate, Bedienung und Ton auf einem echten iPad in einer vollen Gaststube prüfen.
+
 ---
 
 *Stand: 22. Dezember 2026 · Wird nach jedem getesteten und eingespielten Baustein abgehakt.*

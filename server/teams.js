@@ -6,7 +6,7 @@ import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
 import { depthAt, depths, sight } from '../client/depths.js'
-import { blueprints } from '../client/estate.js'
+import { floorPlan } from '../client/estate.js'
 import { throne } from '../client/crown.js'
 import { currentVenue } from './visits.js'
 import { maxima } from '../client/progression.js'
@@ -110,7 +110,7 @@ export class Teams {
       there = depthAt(q)
     const point = (o, via) => o && { x: o.x, z: o.z, via }
     if (p.room && p.room.x !== q.room?.x)
-      return point({ x: p.room.x, z: blueprints[p.room.size].d - 0.45 }, 'Ins Freie')
+      return point({ x: p.room.x, z: floorPlan(p.room).d - 0.45 }, 'Ins Freie')
     if (here && here !== there) {
       if (there && here.theme === there.theme && here.floor < there.floor && here.stair)
         return point({ x: here.x + here.stair[0], z: here.stair[1] }, 'Zur Treppe')

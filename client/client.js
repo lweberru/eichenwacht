@@ -1,3 +1,4 @@
+import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
 import { numberKey, shiftControl } from './keyboard.js'
 import { gmPanel } from './gm.js'
@@ -403,7 +404,7 @@ function connect() {
         gm.close()
         speech.stop()
       }
-      if (!ready || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
+      if (!ready || (m.innSeat && state?.innSeat !== m.innSeat) || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
         interactable = null
         motion.clear()
         player = { ...m.me }
@@ -712,6 +713,8 @@ const verbs = {
   sign: 'Wegweiser lesen',
   relic: 'Untersuchen',
   counter: 'Zum Tresen',
+  patron: 'Ansprechen',
+  stool: 'Hinsetzen',
   palace: 'Schloss betreten',
   tailor: 'Einkleiden',
   exit: 'Ins Freie',
@@ -744,8 +747,9 @@ function all() {
   if (room)
     return [
       ...layout(room)
-        .filter((o) => verbs[o.type])
-        .map((o, i) => ({ ...o, id: o.type === 'bed' ? 'bed' + i : o.type })),
+        .filter((o) => verbs[o.type] && (o.type !== 'stool' || state.innSeat === o.id ||
+          !state.entities.some(q => q.innSeat === o.id)))
+        .map((o, i) => ({ ...o, id: o.id || (o.type === 'bed' ? 'bed' + i : o.type) })),
       ...state.entities.filter((o) => o.id !== player.id),
     ]
   const site = chapters[state.me.crown?.stage || 0]?.site
@@ -802,6 +806,8 @@ function pick(x, y, touchLabel = false) {
         sign: 1.55,
         relic: 1.9,
         counter: 1,
+        patron: 1,
+        stool: 0.39,
         palace: 3.5,
         tailor: 2.5,
         evidence: 2.2,
@@ -978,7 +984,10 @@ function choose(e) {
     const name = o.name || o.title || label[o.type] || 'Ziel'
     return notice(name + ' · ' + Math.round(distance) + ' m · Geh näher heran.')
   }
-  if (action === 'use') return act(0, o.id)
+  if (action === 'use' || (['patron', 'stool'].includes(o?.type) && distance < interactionRange(o))) {
+    goal = null
+    return act(0, o.id)
+  }
   if (action === 'attack') return act(1, o.id)
   if (action === 'approach') {
     if (hostile && steering()) {
@@ -1068,7 +1077,7 @@ function walk(dt, now, arr) {
         return
       }
       if (
-        dist(p, o) <= (goal.shoot ? weapons[state.me.weapon].range : o.id ? (o.r || 0) + 1.93 : 0.19)
+        dist(p, o) <= (goal.shoot ? weapons[state.me.weapon].range : o.type === 'patron' ? interactionRange(o) - 0.12 : o.id ? (o.r || 0) + 1.93 : 0.19)
       ) {
         if (o.id && state.cool > 0) {
           steer(0, 0)
@@ -1287,6 +1296,12 @@ function overlays(arr, now) {
         o.title + useHint,
         'deliver',
       )
+    else if (o.type === 'patron' || o.type === 'stool') {
+      const active = interactable?.id === o.id || hover?.id === o.id
+      const clue = o.type === 'patron' && tavernTarget(state.me, o.id)
+      if ((active && state.innSeat !== o.id) || clue) tag(o.id, o.x, o.z, o.type === 'stool' ? 0.88 : o.seat == null ? 2.67 : 1.87,
+        (clue ? '✦ ' : '') + o.title + (active ? useHint : ''), clue ? 'deliver' : 'patron')
+    }
     else if (o.type === 'farm') {
       const siege = state.worldEvent?.kind === 'siege'
       tag(
@@ -1491,6 +1506,14 @@ function updateAction(arr) {
       }
     }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
+    if (o.type === 'patron') {
+      caption = 'Reden'
+      msg = o.role + ' ansprechen'
+    }
+    if (o.type === 'stool') {
+      caption = state.innSeat === o.id ? 'Aufstehen' : 'Sitzen'
+      msg = state.innSeat === o.id ? 'Aufstehen' : o.title
+    }
     if (o.hostile && species[o.type]) msg = label[o.type] + ' angreifen'
     if (o.type === 'player')
       msg = handBack === o ? 'Gepäck an ' + o.name + ' zurückgeben' : 'Team · ' + o.name
@@ -1596,6 +1619,7 @@ function frame(now) {
     simulate(now, arr)
     const resource = updateAction(arr)
     const visual = motion.sample(now)
+    if (player.room?.kind === 'inn') state.innBeat = audio.innBeat()
     view.draw(
       { ...state, entities: visual.entities },
       player,

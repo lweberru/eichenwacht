@@ -1,4 +1,5 @@
 import { perform } from './performance.js'
+import { innAction } from './tavern.js'
 import { clear, nearby } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { venues, venueInterior } from '../client/provinces.js'
@@ -27,10 +28,10 @@ export function visit(g, s, o) {
   const { kind, title: name, id: venue } = o
   const x = 200000 + venues.indexOf(o) * 80
   p.room = { venue, kind, x, name, ...venueInterior(kind), door: { x: p.x, z: p.z } }
-  Object.assign(p, { x, z: 0.45, mount: null, a: Math.PI, hidden: 0 })
+  Object.assign(p, { x, z: kind === 'inn' ? 5.85 : 0.45, mount: null, a: Math.PI, hidden: 0 })
   delete p.exposed
   perform(g, p, 'door')
-  reset(s, name + ' · Willkommen!')
+  reset(s, name + (kind === 'inn' ? ' · Freie Plätze und Gäste antippen oder in der Nähe E drücken.' : ' · Willkommen!'))
 }
 export function advanceTrip(s, now) {
   const p = s.p,
@@ -48,8 +49,16 @@ export function advanceTrip(s, now) {
 export function service(g, s, m, o, pay) {
   const p = s.p
   const fail = (text) => g.note(p, text, 'bad')
+  if (
+    o.kind === 'inn' &&
+    (m.op === 'innTale' ||
+      (m.op === 'act' && m.key === 0 && typeof m.id === 'string' && /^(stool|patron)\d+$/.test(m.id)))
+  )
+    return innAction(g, s, m, o)
   if (m.op === 'exit' || (m.op === 'act' && m.key === 0 && (m.id === 'exit' || (!m.id && p.z >= 3)))) {
     const q = p.room.door
+    delete s.innChat
+    delete s.innSeat
     delete p.room
     Object.assign(p, clear(q, nearby(q, g.db.homes)) ? q : { x: 0, z: 0 })
     perform(g, p, 'door')

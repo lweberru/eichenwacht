@@ -25,3 +25,6 @@ header a:nth-child(2) { margin-left:auto; margin-right:12px }
   #stage { height:59svh; min-height:175px }
   #light { width:20vw }
 }
+#gaststube:not([hidden]) {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto}
+#gaststube [aria-pressed=true] {color:#302211;background:#f8dca0}
+#gaststube button {min-height:40px;padding:7px 12px}

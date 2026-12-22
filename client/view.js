@@ -505,12 +505,13 @@ export function createView(canvas) {
     const key = JSON.stringify(state.me.room)
     if (key !== roomKey) {
       if (interior?.attendant) removeActor(interior.attendant)
+      if (interior?.patrons) for (const guest of interior.patrons) removeActor(guest)
       if (interior) scene.remove(interior)
       roomKey = key
       interior = state.me.room ? houseInterior(state.me.room) : null
       if (interior) scene.add(interior)
     }
-    interior?.updateRoom(frame, t, low)
+    interior?.updateRoom(frame, t, low, state.innBeat)
     if (interior?.attendant) {
       const clerk = refreshStaff(interior.attendant, 'shop.' + state.me.room.kind)
       interior.attendant = clerk
@@ -772,7 +773,7 @@ export function createView(canvas) {
       night = p.room ? 0 : darkness(state.now),
       lit = burning(state.me, state.now)
     const range = p.room ? 30 : underground ? (lit ? 20 : 12) : 48 - night * (lit ? 18 : 35)
-    const standing = eyeLevel(state.me.look)
+    const standing = state.innSeat ? 0.55 + eyeLevel(state.me.look) * 0.49 : eyeLevel(state.me.look)
     const lift = state.saddle ? seatHeight(seatPhase(state.saddle, clock)) : state.me.mount ? 1 : 0
     const eyeHeight =
       (state.me.trip
@@ -835,7 +836,7 @@ export function createView(canvas) {
           : 0x10121f
     scene.background.set(p.room ? 0x171422 : underground ? caveBg : 0x466635)
     horizon(frame, state.weather, night, underground || p.room, t)
-    hemisphere.intensity = underground ? 0.48 : 1.51 - night * 0.91
+    hemisphere.intensity = p.room?.kind === 'inn' ? (low ? 0.67 : 0.43) : underground ? 0.48 : 1.51 - night * 0.91
     hemisphere.color.set(
       underground
         ? underground.theme === 'cavern'
@@ -878,7 +879,7 @@ export function createView(canvas) {
         : state.weather === 'rain'
           ? 1.6
           : 3.24
-    if (p.room) sun.intensity = 1.74
+    if (p.room) sun.intensity = p.room.kind === 'inn' ? 0.37 : 1.74
     else if (underground) sun.intensity = 0.34
     else sun.intensity *= 1 - night * 0.89
     const waterDaylight =
@@ -970,7 +971,9 @@ export function createView(canvas) {
       const moving = current && t - current.began < current.ms / 1000
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
       if (moving) tool = current.work ? current.weapon : null
-      const remote = entity.saddle
+      const remote = entity.innSeat
+        ? { ...entity, weapon: 'wrestle', shieldTier: undefined, weaponTier: 0, weaponRune: undefined }
+        : entity.saddle
         ? { ...entity, mount: entity.saddle.type, seat: seatPhase(entity.saddle, time) }
         : tool
           ? {
@@ -1011,6 +1014,7 @@ export function createView(canvas) {
               remote.mount,
               remote.vehicle,
               !!remote.boat,
+              remote.innSeat,
               remote.lit,
               remote.outfit,
               remote.karma < 0,
@@ -1314,7 +1318,7 @@ export function createView(canvas) {
       return shopkeepers.get(id) || actors.get(id)
     },
     speak(id, length) {
-      const actor = this.actor(id)
+      const actor = interior?.patrons?.find((p) => p.voiceId === id) || this.actor(id)
       actor?.speak?.(performance.now() * 0.001, length)
     },
     resetZoom() {

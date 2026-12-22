@@ -44,6 +44,50 @@ function song(name, tempo, key, style, solo, ...parts) {
 }
 
 export const songs = {
+  embers: song(
+    'Funken auf dem Dielenboden',
+    126,
+    'bB',
+    'jig',
+    ['flute', 'reed', 'flute'],
+    [
+      'Dm C F A Dm Gm A Dm',
+      'D-FA-d c-GEG- A-cd-c A--GE. D-FAdA B-AG-D A-EFXE D---.A',
+      'A--F-- G-E-C- F--AC- E---A- F--D-- G--DB- E--X-- D-----',
+    ],
+    [
+      'F C Dm Bb Gm Dm A A',
+      'A-cf-e d-cGEG F-dAdc B--FB. G-Bdgf e-dAdF E-FAXE A--A-.',
+      'F--AC- E--GC- A--F-- D--F-- B--G-- A-FD-- A--E-- X--E--',
+    ],
+    [
+      'Gm F C Dm Bb Gm A Dm',
+      'g--fdB A-cFAc G-EGce d--A-. dcBA-F G-BAGD EXEA-X D--D-.',
+      'D--BG- F--CF- E--CG- F--DA- D--BF- G--DB- X--E-- D-----',
+    ]
+  ),
+  lanterns: song(
+    'Sieben Fenster, sieben Lichter',
+    112,
+    '#F',
+    'jig',
+    ['reed', 'flute', 'reed'],
+    [
+      'G D Em C G Am D G',
+      'G-Bd-g f-dAf- e-BGBd c---.B G-DGAB A-cecA F-DFAd G----.',
+      'B--G-- A--F-- G--B-- E--C-- D--B-- E--A-- F--A-- G-----',
+    ],
+    [
+      'Am Em C D G C D D',
+      'e--ecA B-GEBG c-ecGE A--d-. GABd-g e-cGce d-AFAF D---.D',
+      'C--EA- G--EB- E--GC- F--D-- B--DG- C--E-- A--FD- A-----',
+    ],
+    [
+      'Em B Em Am C G D G',
+      'E--BGE F-XBFA G-BegB A--cBA G-EGcG B-ddBG A-FAdc B--G-.',
+      'G--E-- B--X-- E--GB- C--EA- E--GC- D--BG- F--DA- G-----',
+    ]
+  ),
   spring: song(
     'Am Mondbrunnen',
     86,

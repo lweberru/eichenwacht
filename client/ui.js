@@ -16,6 +16,9 @@ import { collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from './questT
 import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
+  innJournal,
+  innDestination,
+  guideInn,
   journeyLabel,
   follow,
   guideHall,
@@ -38,7 +41,7 @@ import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence, boatsSection } from './residence.js'
 import { tailors, castle } from './world.js'
-import { blueprints, layout } from './estate.js'
+import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
 import { cooldownDial } from './combat.js'
@@ -1037,6 +1040,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'readLine') return reading.replay(+item)
     if (op === 'stopReading') return speech.stop()
     if (op === 'exploreRoom') return open('')
+    if (op === 'guideInn') {
+      guideInn(state.me, +item)
+      open('')
+      return
+    }
     if (op === 'board') return send({ op, item, departure: Number(b.dataset.departure) })
     if (op === 'follow') {
       follow(shop, +item)
@@ -1298,6 +1306,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             : page === 'quests'
               ? [
                   p.quests,
+                  p.innTales,
                   p.crown,
                   p.journeys,
                   p.ordersDone,
@@ -1340,6 +1349,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.practice,
                       p.discoveries,
                       page === 'venue' && p.royalRide,
+                      page === 'venue' && [state.innChat, p.innTales, state.innSeat],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
                       page === 'magic' && magicTab,
@@ -1429,7 +1439,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'armory') html = characterSheet(p, state.now, sheet)
     if (page === 'quests')
       html =
-        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + '<h3>Nebenaufträge</h3>') +
+        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
         journal(state, dialog, art, stories, reading.line, advanced)
     if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
@@ -2795,7 +2805,9 @@ function map(c, s, full, survey) {
     }
   }
   const current = chapterFor(p)
-  const target = s.duel || route?.home || route?.boat || route?.mate ? null : objective(p, s.entities).point
+  const target = s.duel || route?.home || route?.boat || route?.mate
+    ? null
+    : route?.inn != null ? innDestination(p) : objective(p, s.entities).point
   c.homePin = undefined
   function marker(x, z, size) {
     g.save()
@@ -2810,7 +2822,7 @@ function map(c, s, full, survey) {
   }
   if (p.room) {
     const room = p.room,
-      plan = blueprints[room.size],
+      plan = floorPlan(room),
       scale = w / (2 * plan.w + 3)
     const px = (x) => h + (x - room.x) * scale,
       pz = (z) => h + z * scale
@@ -2819,12 +2831,21 @@ function map(c, s, full, survey) {
     g.fillStyle = room.royal ? '#41485f' : '#835842'
     g.fillRect(px(room.x - plan.w), pz(-plan.d), 2 * plan.w * scale, 2 * plan.d * scale)
     for (const o of [...layout(room), ...s.entities, p]) {
+      if (room.kind === 'inn' && o.w) {
+        g.fillStyle = o.type === 'roundtable' ? '#523121' : '#382422'
+        if (o.type === 'roundtable') {
+          g.beginPath()
+          g.arc(px(o.x), pz(o.z), o.w * scale, 0, Math.PI * 2)
+          g.fill()
+        } else g.fillRect(px(o.x - o.w), pz(o.z - o.d), o.w * 2 * scale, o.d * 2 * scale)
+        continue
+      }
       g.fillStyle =
         o === p
           ? '#fff'
           : o.type === 'exit'
             ? '#5affca'
-            : o.type === 'npc'
+            : o.type === 'npc' || o.type === 'patron'
               ? '#ffd15e'
               : o.type === 'player'
                 ? o.hostile || o.karma < 0
@@ -2832,7 +2853,7 @@ function map(c, s, full, survey) {
                   : '#96caff'
                 : '#bd9461'
       g.beginPath()
-      g.arc(px(o.x), pz(o.z), 0.395 * scale, 0, Math.PI * 2)
+      g.arc(px(o.x), pz(o.z), (o.type === 'stool' ? 0.24 : 0.395) * scale, 0, Math.PI * 2)
       g.fill()
     }
     if (target) marker(px(target.x), pz(target.z), 9)
@@ -3115,7 +3136,7 @@ function map(c, s, full, survey) {
   if (target) {
     const x = X(target.x),
       z = Z(target.z)
-    if (current.hunt) {
+    if (route?.inn == null && current.hunt) {
       g.save()
       g.beginPath()
       g.arc(x, z, current.hunt.r * k, 0, Math.PI * 2)

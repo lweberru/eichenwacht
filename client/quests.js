@@ -63,6 +63,8 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
         'sign',
         'relic',
         'counter',
+        'stool',
+        'patron',
         'palace',
         'tailor',
         'evidence',

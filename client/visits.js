@@ -1,4 +1,5 @@
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
+import { company, guestName, innStories, nextClue } from './tavern.js'
 import { timetable } from './routeMap.js'
 import { departures, directions } from './routes.js'
 import { dist, price, sellPrice, names } from './world.js'
@@ -26,6 +27,19 @@ export function guideMate(id) {
 }
 export function paintRoute(g, X, Z, scale) {
   if (!route || route.hall || route.home || route.boat || route.mate) return
+  if (route.inn != null) {
+    const inn=route.points[0]
+    g.save()
+    g.font='bold 24px serif'
+    g.textAlign='center'
+    g.fillStyle='#ffda65'
+    g.strokeStyle='#23170e'
+    g.lineWidth=4
+    g.strokeText('✦',X(inn.x),Z(inn.z))
+    g.fillText('✦',X(inn.x),Z(inn.z))
+    g.restore()
+    return
+  }
   g.save()
   g.beginPath()
   for (const p of route.points) g.lineTo(X(p.x), Z(p.z))
@@ -39,6 +53,14 @@ export function paintRoute(g, X, Z, scale) {
   g.restore()
 }
 export function journeyLabel(p, now, party) {
+  if (route?.inn != null && !p.trip) {
+    const lead = innLead(p, route.inn)
+    if (!lead) route = undefined
+    else {
+      if (lead.venue.id !== route.points[0].id) guideInn(p,route.inn)
+      return lead.name+' · '+lead.where+' · '+lead.bearing
+    }
+  }
   if (route?.mate && !party?.members.some((q) => q.id === route.mate && q.position)) route = undefined
   if (p.trip) {
     const { kind, name, departure, arrival } = p.trip
@@ -140,6 +162,10 @@ export function visitPanel(state, page, id, button, row, read, selection) {
   }
   const o = venues.find((o) => o.id === p.room?.venue)
   if (!o) return ''
+  if (o.kind==='inn') {
+    const index=company.findIndex(guest=>guest.id===id)
+    if(index>=0)return visitGuest(state,company[index],index,o,button,read)
+  }
   const [title, text, stock] = trades[o.kind],
     here = (o.kind === 'port' || o.harbor !== undefined ? ports : settlements)[o.station]
   let html =
@@ -160,7 +186,7 @@ export function visitPanel(state, page, id, button, row, read, selection) {
   if (routes.length) html += timetable(state, o, routes, selection)
   if (o.kind === 'inn')
     html +=
-      '<h3>Gaststube</h3><p>Der Eintopf füllt Leben und Ausdauer auf. Das Bett ist für Gäste kostenlos.</p>' +
+      '<h3>Gaststube</h3><p>Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen. Gäste mit ✦ haben einen Hinweis. Im Auftragsbuch findest du die Wirtshausgeschichten.</p><p>Der Eintopf füllt Leben und Ausdauer auf. Übernachten ist kostenlos.</p>' +
       button('Eintopf · 4 Gold', 'meal', '', gold < 4) +
       ' ' +
       button('Übernachten & Figur wechseln', 'sleep')
@@ -228,4 +254,128 @@ export function visitPanel(state, page, id, button, row, read, selection) {
     button('Ins Freie', 'exit') +
     '</div>'
   )
+}
+
+function innLead(p, index) {
+  const clue = nextClue(p, index)
+  if (!clue) return
+  const venue = venues.find((v) => v.kind === 'inn' && v.station === clue.station)
+  if (!venue) return
+  const inside = p.room?.venue === venue.id
+  const point = inside ? { x: p.room.x + clue.x, z: clue.z } : venue
+  const town = settlements[clue.station].name
+  const where = inside ? clue.place || 'Bühne' : town + ' · ' + venue.title
+  const bearing = inside || !p.room ? direction(p, point, false) : 'Ins Freie gehen'
+  return { ...clue, venue, inside, point, where, bearing }
+}
+export function innDestination(p) {
+  if (route?.inn == null) return
+  const lead = innLead(p, route.inn)
+  if (lead && (!p.room || lead.inside)) return lead.point
+}
+export function tavernTarget(p, id) {
+  if (p.room?.kind !== 'inn') return false
+  return innStories.some((_, i) => {
+    const step = nextClue(p, i)
+    return step?.id === id && venues.some((v) => v.id === p.room.venue && v.station === step.station)
+  })
+}
+export function guideInn(p, index) {
+  const task = innLead(p, index)
+  if (task) route = { inn: index, name: task.story.title, points: [{ ...task.venue, m: 0 }], distance: 0 }
+}
+export function innJournal(p, button) {
+  return (
+    '<h3>Wirtshausgeschichten</h3>' +
+    innStories
+      .map((story, i) => {
+        const step = innLead(p, i)
+        if (!step) return '<p>✓ ' + story.title + ' · abgeschlossen</p>'
+        const last = story.steps[step.step - 1]
+        return (
+          '<article class="chapter"><small>' +
+          (step.step ? 'Nächster Hinweis' : 'In der Gaststube beginnen') +
+          ' · ' +
+          step.step +
+          ' / ' +
+          story.steps.length +
+          ' · ' +
+          story.gold +
+          ' Gold</small><h3>' +
+          story.title +
+          '</h3>' +
+          (last ? '<p>„' + last[2] + '“</p>' : '') +
+          '<p><b>' +
+          step.name +
+          '</b> · ' +
+          step.role +
+          '<br>' +
+          step.where +
+          ' · ' +
+          step.bearing +
+          '</p>' +
+          button('Weg zeigen', 'guideInn', i) +
+          '</article>'
+        )
+      })
+      .join('')
+  )
+}
+function visitGuest(state, guest, index, venue, button, read) {
+  const p = state.me,
+    id = venue.id + '-' + guest.id
+  const chat = state.innChat
+  const story = chat?.id === guest.id && innStories[chat.index]
+  const line = story ? story.steps[chat.step][2] : guest.text
+  let text =
+    '<div class="visit-intro"><small>' +
+    guest.role +
+    ' · ' +
+    (guest.place || 'Bühne') +
+    '</small><h3>' +
+    guestName(index, venue.station) +
+    '</h3><p>„' +
+    line +
+    '“</p>' +
+    read(id, line) +
+    '</div>'
+  if (story) {
+    const step = innLead(p, chat.index)
+    text +=
+      '<article class="chapter"><h3>' +
+      story.title +
+      '</h3>' +
+      (step
+        ? '<p>Sprich mit ' +
+          step.name +
+          ' · ' +
+          step.where +
+          ' · ' +
+          step.bearing +
+          '</p>' +
+          button('Weg zeigen', 'guideInn', chat.index)
+        : '<p>✓ Abgeschlossen · +' + story.gold + ' Gold</p>') +
+      '</article>'
+  }
+  for (const [i, tale] of innStories.entries()) {
+    const step = nextClue(p, i)
+    if (step?.station !== venue.station || step.guest !== index) continue
+    text +=
+      '<article class="chapter"><small>Wirtshausgeschichte · ' +
+      tale.gold +
+      ' Gold</small><h3>' +
+      tale.title +
+      '</h3>' +
+      button(
+        step.step === 0
+          ? 'Auftrag annehmen'
+          : step.step === tale.steps.length - 1
+            ? 'Nachricht überbringen'
+            : 'Nachfragen',
+        'innTale',
+        i + '.' + step.step
+      ) +
+      '</article>'
+  }
+  return text + '<div class="visit-footer"><button data-op="exploreRoom">Verabschieden</button></div>'
 }

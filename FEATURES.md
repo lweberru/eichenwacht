@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.84.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.85.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,14 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Gaststuben und Wirtshausgeschichten in 0.85.0
+
+- Alle sieben Wirtshäuser haben eine begehbare Gaststube mit 26,2 × 20 Metern Grundfläche. Hinter dem Schanktisch bedient die Wirtin. In der dunklen Schankstube stehen fünf Tische mit schiefen Stühlen. Zwischen alten Fässern, geflickten Fenstern, Spielkarten und verschüttetem Bier spielt die Band unter einem alten Steuerrad.
+- Zwölf Gäste essen und trinken. Drei weitere Figuren spielen Laute, Trommel und Flöte. Menschen, Elfen, Zwerge und Orks haben örtliche Namen, kurze Dialoge und feste Stimmen. Zwei neue Stücke ergänzen „Der tanzende Krug“. Musik und die Geräusche im Raum lassen sich getrennt regeln.
+- 15 Plätze pro Haus stehen Spielern zur Verfügung. Tippen, Anklicken oder **E** am freien Stuhl setzt die Figur hin. Wer aufsteht, geht, die Gaststube verlässt oder sich abmeldet, gibt den Platz frei. Die Belegung ist für andere sichtbar. Beim Wiedereinloggen steht die Figur im Eingangsbereich.
+- **J → Wirtshausgeschichten** führt zu den Personen und ihrem Tisch oder der Bühne. Zwei vierteilige Geschichten beginnen in Lichtfurt. „Der verlorene Takt“ bringt einmalig 38 Gold. „Ein Licht für die Heimkehr“ führt über Dornhafen und Frostwacht zurück und bringt einmalig 132 Gold. Der Server prüft Ort, Gesprächspartner, Entfernung und Reihenfolge. Die Hinweise bleiben pro Figur gespeichert.
+- Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#shop-inn) ist direkt von der Startseite erreichbar. Sie bietet fünf Perspektiven und eine zuschaltbare Hörprobe.
 
 ### Kreaturen, Weltbosse und Entdeckungen in 0.84.0
 
@@ -183,7 +191,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Fertigkeiten unterwegs | Flöte für Reichweite, Laute für Wirkung, Gesang ohne Instrument. Verbergen und Schleichen, Dietrichübung am Markt, Kochen am Feuer oder Ofen. Nur Gold, Holz und Eisenerz bei Diebstahl, mit persönlichen Sperrzeiten. | Skills, C, K |
 | Spuren und Kartografie | Leuchtende Pfotenspuren in der Welt und Richtung auf der Karte. Vermessung kann zu einer Truhe führen. Besuchszeiten pro Gebiet, langsame Abdunklung ab 14 bis 56 Tagen je nach Kartografie. Erkundung bleibt gespeichert. | Skills, M |
 | Zauberbereitschaft | Kreisförmige Abklinganzeige auf Zauberbuchaktionen, Spruchleiste, Schnellplätzen und Angriffsrad | B, Leisten |
-| Musik | Zwölf eigene Stücke für Orte, Tageszeit und Reisen sowie sechs neu arrangierte Kampfstücke. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
+| Musik | Vierzehn eigene Stücke für Orte, Tageszeit und Reisen sowie sechs neu arrangierte Kampfstücke. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
 | Wetter und Tageslicht | Automatisch 65 % Sonne, 15 % Wind, 15 % Regen, 5 % Gewitter. Ein voller Tag umfasst 18 helle Minuten, je eine Minute Dämmerung und vier dunkle Minuten | Uhr unter der Minikarte |
 | Schwimmende Begleiter | Fünf Bodentiere paddeln mit eigener Wasserlage und Wellen. Auf Brücken und Eis laufen sie. Schnee-Eule und Lindwurm bleiben in der Luft. Auf- und Absteigen bleibt auf V | H, V |
 | Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und entfernungsabhängige Kreaturenlaute bis 18 m. Eigene Laute für Angriff, Spezialangriff und Treffer. Gleichzeitige Rufe werden nach Art des Lautes begrenzt. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |
@@ -240,6 +248,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Betrieb | Eine Welt in einer privaten JSON-Datei. Einzelner Server für kleine Gruppen. [Kurzer Lasttest](#lasttest) mit lokalen Testspielern. Keine garantierte Kapazitätsgrenze. |
 
 ## Offen
+
+- Gaststuben auf einem echten iPad mit vielen gleichzeitig sitzenden Spielern prüfen. Alle sieben Gaststuben nutzen denselben Grundriss und dieselben Rollen. Die beiden Geschichten sind fest geschrieben.
 
 - [ ] Vorschauvideo der Homepage später mit dem neuen Modellbestand neu aufnehmen. Derzeit zeigt es den früheren Grafikstand.
 - [ ] Nach Abschluss aller 3D-Phasen den neuen Modellbestand als Standard setzen und den Umschalter entfernen. Beim Wechsel auch die Hinweise auf der Homepage und im Handbuch aktualisieren.
@@ -343,6 +353,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.85.0** hat 591 automatisierte Tests bestanden. Geprüft sind die Erreichbarkeit aller Plätze und Gäste, die Belegung durch zwei Spieler, Freigabe und Wiederanmeldung, beide Geschichten mit ihren Ortswechseln, Belohnungen, Stimmenzuordnung und Sprachcache sowie Geometrie, Kerzenlicht und Musik. In Chromium wurden in einer isolierten Spielwelt Sitzen, Aufstehen, Auftragsannahme und Bandtakt geprüft. Die Ortsgalerie wurde aus fünf Perspektiven geprüft. Ein Test auf einem echten iPad steht aus.
 
 - **0.84.0** hat 587 automatisierte Tests bestanden. Geprüft sind Modelle und Bewegungen, voneinander unabhängige Materialien der Ränge, die Zuordnung aller Entdeckungen, Feuer und Unterstand sowie die Übertragung des Lagerplatzes. In Chromium liefen alle 48 Einträge im Bestiarium, die acht Weltbossvarianten in einer lokalen Testszene, der Rangvergleich und die 26 neuen Ortsansichten. Die Homepage wurde in Chromium und WebKit von 320 bis 1440 Pixeln geprüft. Die 3D-Tests liefen ohne physisches iPad.
 

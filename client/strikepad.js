@@ -151,6 +151,8 @@ const actionArt = {
   sign: 'map',
   relic: 'quests',
   counter: 'market',
+  patron: 'chat',
+  stool: 'home',
   stall: 'market',
   tailor: 'wardrobe',
   loot: 'bag',

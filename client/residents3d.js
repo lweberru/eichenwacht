@@ -104,9 +104,8 @@ export function residentRevision(id) {
   return kit && isRealisticReady('', kit, kit.weapon) ? id + ':' + avatarRevision(kit) : ''
 }
 
-export function residentModel(id) {
-  const style = residents3D[id]
-  if (!style || !residentRevision(id)) return null
+export function residentModel(id, style = residents3D[id]) {
+  if (!style || !isRealisticReady('', style.kit, style.kit.weapon)) return null
   const { kit, color, hat, cloth } = style
   const cap = hat && ornament('hat-' + hat + cloth, () => headwear(hat, cloth))
   const actor = realisticHero('npc', color, kit.weapon, id, { ...kit, hat: cap })
@@ -128,7 +127,7 @@ export function residentModel(id) {
         r: [-0.31, 0.19 + wave * 0.11, 0.28], l: [0.14, -0.27, -0.22],
         nod: 0.17 + 0.22 * sin(7 * u), gaze: 0.22 * wave, yaw: 0.079 * wave,
       }
-    } else actor.activity = undefined
+    } else actor.activity = actor.innActivity
     animate(t, k, hit, ...args)
   }
   return actor

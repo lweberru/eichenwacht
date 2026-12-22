@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js'
-import { blueprints, layout } from './estate.js'
+import { floorPlan, layout } from './estate.js'
+import { taproom } from './tavernHall.js'
 
 const { PI, sin, cos } = Math
 const sides = [-1, 1]
@@ -14,8 +15,9 @@ const bottleGlass = [0x16695b, 0x933447, 0x243b7d, 0xc47628, 0x395b24]
 // batches so the near wall can open without hiding a window on the far side.
 export function interiorShell(room, tools) {
   const { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares } = tools
-  const { w, d } = blueprints[room.size]
+  const { w, d } = floorPlan(room)
   const { royal, kind } = room
+  const inn = kind === 'inn'
   const dye = royal ? wine : livery[kind] || [0x4d7156, peacock, 0x583861][room.size]
   const height = royal ? 6.7 : [3.7, 4.3, 5][room.size]
   const frame = royal ? 0xbba998 : walnut
@@ -51,7 +53,7 @@ export function interiorShell(room, tools) {
   }
   function lightWindow(x) {
     const r = royal ? 0.98 : 0.68, y = height - r - 0.64
-    const light = royal ? 0x58e4ff : 0xffbf6a
+    const light = royal ? 0x58e4ff : inn ? 0x739bb5 : 0xffbf6a
     const hh = y - 1.16
     box(dark, x, 1.14 + hh / 2, 0.11, r * 2.13, hh + 0.16, 0.08)
     box(light, x, 1.16 + hh / 2, 0.169, r * 1.83, hh + 0.018, 0.045)
@@ -73,6 +75,14 @@ export function interiorShell(room, tools) {
     box(walnut, x, y - hh / 2, 0.21, 0.07, hh, 0.081)
     box(royal ? wine : dye, x, y, 0.267, r * 0.44, r * 0.44, 0.046, 0, 0, PI / 4)
     if (royal) ring(brass, x, y, 0.3, 0.34)
+    if (inn) {
+      // Window repairs above a high, crooked oak sill.
+      for (let i=0;i<2+(x>0);i++) {
+        const a=0.24*sin(x*3.5+i*4.2)
+        box(i?0x674029:0x553320,x,1.38+0.41*i,0.316,1.83,0.24,0.077,0,0,a)
+        for(const s of sides) cyl(iron,x+s*0.76,1.38+0.41*i+s*0.76*a,0.368,0.028,0.02,1,7,PI/2)
+      }
+    }
   }
   function hanging(x, y, z, width) {
     shape('festival-cloth', () => {
@@ -96,7 +106,10 @@ export function interiorShell(room, tools) {
     const side = exit ? (span - 1.26) / 2 : span
     for (const s of exit ? sides : [0]) {
       const x = s * (span - side)
-      box(masonry ? (royal ? ashlar : stone) : 0xdcb98a, x, height / 2, -0.15, side * 2, height, 0.42)
+      box(masonry ? (royal ? ashlar : stone) : inn ? 0x695343 : 0xdcb98a, x, height / 2, -0.15, side * 2, height, 0.42)
+      if (inn) {
+        for(let i=0;i<6;i++) box(i%2?0x553320:0x674029,x,0.13+i*0.242,0.071,2*side,0.224,0.056)
+      }
       if (cabin) {
         for (let i = 0; i < 13; i++)
           box(floorWood[i % floorWood.length], x, (i + 0.5) * height / 13, 0.067, side * 2, height / 13 - 0.012, 0.032)
@@ -125,6 +138,7 @@ export function interiorShell(room, tools) {
     for (let i = 0; i < bays; i++) {
       const x = -span + (i + 0.5) * bay
       if (exit && Math.abs(x) < 2.7) continue
+      if (rear && inn) continue
       if (rear && room.venue && (x < 0 || fire && x > span / 2)) continue
       if (rear && royal && i === 2) continue
       if ((royal || manor) && i % 2) hanging(x, 3.64, 0.31, 1.8)
@@ -156,7 +170,7 @@ export function interiorShell(room, tools) {
   batch('floor', () => {
     box(dark, 0, -0.29, 0, 2 * w + 0.66, 0.47, 2 * d + 0.66)
     const rows = Math.ceil(2 * d / (masonry ? 1.08 : 0.47)), cols = masonry ? 13 : 4
-    const colors = masonry ? marble : floorWood
+    const colors = masonry ? marble : inn ? [0x553320,0x674029,0x553320,0x663925,0x674029,0x553320,0x92502a] : floorWood
     for (let i = 0; i < rows; i++) {
       const r = (2 * d) / rows, z = -d + (i + 0.5) * r
       for (let j = 0; j <= cols; j++) {
@@ -164,7 +178,7 @@ export function interiorShell(room, tools) {
         const a = Math.max(-w, -w + (j - shift) * 2 * w / cols)
         const b = Math.min(w, -w + (j + 1 - shift) * 2 * w / cols)
         if (b - a < 0.02) continue
-        box(colors[(i * 3 + j * 7) % colors.length], (a + b) / 2, -0.031, z, b - a - 0.016, 0.113, r - 0.014)
+        box(colors[(i * 3 + j * (inn ? 5 : 7)) % colors.length], (a + b) / 2, -0.031, z, b - a - 0.016, 0.113, r - 0.014)
         if (!masonry) for (const s of sides) cyl(iron, a + 0.096, 0.027, z + r * s * 0.28, 0.019, 0.005, 1, 6)
       }
     }
@@ -383,6 +397,10 @@ export function interiorShell(room, tools) {
           box(oak, x + i * 0.39, h + 0.3, z + 0.26, 0.041, 0.64, 0.71)
       }
     }
+  }
+  if (room.venue && kind === 'inn') {
+    taproom(root, { ...tools, batch, ring, candle, bottle, firebox }, back, left, room.venue)
+    return root
   }
   if (royal) {
     batch('runner', () => carpet(2 * d - 0.36))

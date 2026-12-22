@@ -9,6 +9,7 @@ import { chapters, endings, invitation } from '../client/crown.js'
 import { speakerFor, chapterFor, goalSpeaker } from '../client/questTargets.js'
 import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
+import { company, innStories } from '../client/tavern.js'
 import { ownVoiceById } from '../client/voicePresets.js'
 import { lore } from './lore.js'
 
@@ -46,12 +47,13 @@ const seed = (id) => parseInt(digest(id).slice(0, 6), 16)
 const isAgentVoice = (id) => typeof id === 'string' && /^agent:[A-Za-z0-9_-]{1,64}$/.test(id)
 // Stable counter voices even when the map generator renumbers unrelated objects.
 const assigned = new Set()
-for (const v of venues) {
-  let slot = seed([v.kind, v.station, v.harbor].join('/')) % 186
+function localVoice(key) {
+  let slot = seed(key) % 186
   while (assigned.has(slot) && assigned.size < 186) slot = (slot + 1) % 186
   assigned.add(slot)
-  roles[v.id] = 50 + slot
+  return 50 + slot
 }
+for (const v of venues) roles[v.id] = localVoice([v.kind, v.station, v.harbor].join('/'))
 const normalize = (text) =>
   text
     .normalize('NFC')
@@ -91,6 +93,16 @@ for (const j of journeys) {
   }
 }
 for (const v of venues) register(v.id, trades[v.kind][1])
+for (const v of venues.filter((v) => v.kind === 'inn')) {
+  for (const [i, guest] of company.entries()) {
+    const id = v.id + '-' + guest.id
+    roles[id] = localVoice(['inn', v.station, guest.id].join('/'))
+    register(id, guest.text)
+    for (const tale of innStories)
+      for (const [station, person, line] of tale.steps)
+        if (station === v.station && i === person) register(id, line)
+  }
+}
 for (const [id, n] of Object.entries(lore)) {
   register(id, n.call)
   register(id, n.thanks)

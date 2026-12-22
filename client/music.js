@@ -10,7 +10,7 @@ export const programs = {
   gate: [spring, crown, green, night],
   town: [market, spring, coast, inn, green],
   hall: [crown, spring, road],
-  tavern: [inn, market, coast],
+  tavern: [songs.embers, songs.lanterns, inn],
   journey: [road, green, coast],
   sea: [coast, night, road],
   forest: [green, road, spring, coast, market],

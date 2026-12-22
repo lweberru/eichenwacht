@@ -10,6 +10,7 @@ import { buildingKeyFor, preloadBuilding, realisticProp } from './realisticWorld
 import { updateWindowLights } from './windowLights.js'
 import { darkness } from './exploration.js'
 import { sites } from './landmarkModels.js'
+import { soundscape } from './sound.js'
 
 // Preview the same assemblies and room layouts as the game.
 const buildings = {
@@ -56,6 +57,31 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 const scene = new T.Scene()
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+const inside = new T.PerspectiveCamera(51, 1, 0.012, 42)
+const views = {
+  lounge: [0.78, 2.06, 5.02, 0.44, 1.55, -5.2],
+  bar: [-3.23, 2.01, -2.41, -5.39, 1.68, -7.42],
+  band: [5.4, 1.78, -1.03, 6.69, 1.62, -6.49],
+  guest: [-7.43, 1.74, 2.61, -7.92, 1.18, -0.52],
+}
+let focus,
+  audio,
+  playing = false
+function viewpoint(id) {
+  focus = views[id]
+  for (const b of document.querySelectorAll('[data-seat]'))
+    b.setAttribute('aria-pressed', String(b.dataset.seat === id))
+  frame()
+}
+for (const b of document.querySelectorAll('[data-seat]')) b.onclick = () => viewpoint(b.dataset.seat)
+function concert(on) {
+  playing = on
+  if (on) audio ||= soundscape()
+  audio?.mute(!on)
+  get('listen').textContent = on ? 'Musik aus' : 'Musik an'
+  get('listen').setAttribute('aria-pressed', String(on))
+}
+get('listen').onclick = () => concert(!playing)
 const sky = new T.HemisphereLight(0xfff6df, 0xac968b)
 const sun = new T.DirectionalLight()
 sun.position.set(-5, 9, 6)
@@ -81,6 +107,14 @@ for (const [radius, depth, y, color] of [
 let angle = 0.48, tilt = 0.26, aspect, height, radius
 function frame() {
   if (!height || !aspect) return
+  if (focus) {
+    const [x,y,z,tx,ty,tz]=focus, scale=current.scale.x
+    inside.position.set(x*scale,y*scale,z*scale)
+    inside.lookAt(tx*scale,ty*scale,tz*scale)
+    inside.aspect=aspect
+    inside.fov=aspect<1?78:54
+    inside.updateProjectionMatrix()
+  }
   const size = 1.06 * Math.max(radius / aspect, (height + 0.18) * 0.5 * Math.cos(tilt) + radius * Math.sin(tilt))
   const center = height * 0.5 - 0.09
   camera.position.set(12 * Math.sin(angle) * Math.cos(tilt), center + 12 * Math.sin(tilt), 12 * Math.cos(angle) * Math.cos(tilt))
@@ -118,8 +152,9 @@ async function preview(key) {
     for (const { id, x, z } of staff) {
       const actor = residentModel(id)
       if (!actor) continue
+      if (kind === 'inn') actor.position.copy(room.attendant.position)
       room.attendant?.removeFromParent()
-      actor.position.set(x - (royal ? palace.x : 0), 0.04, z)
+      if (kind !== 'inn') actor.position.set(x - (royal ? palace.x : 0), 0.04, z)
       actor.animate(0, 0, 0)
       room.people.push(actor)
       room.add(actor)
@@ -147,6 +182,9 @@ function release(group) {
 let current, revision = 0
 async function show() {
   const id = ++revision, key = select.value
+  if (playing) concert(false)
+  get('gaststube').hidden = key !== 'shop-inn'
+  viewpoint('room')
   status.hidden = false
   status.textContent = 'Das Modell wird geladen …'
   const next = await preview(key)
@@ -159,6 +197,7 @@ async function show() {
   else if (current?.updateRoom) tilt = 0.26
   release(current)
   current = next
+  lighting()
   const box = new T.Box3().setFromObject(current, true)
   const span = box.getSize(new T.Vector3())
   const scale = 3.4 / Math.max(span.y, span.x, span.z)
@@ -166,12 +205,17 @@ async function show() {
   radius = Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
   base.scale.set(radius, 1, radius)
   current.scale.multiplyScalar(scale)
+  current.lights = []
   current.position.y = key === 'rock' ? 0 : -box.min.y * scale
   current.traverse((part) => {
-    if (part.isMesh) part.castShadow = true
+    if (part.isMesh) part.castShadow = part.name !== 'roof'
+    if (part.isPointLight) {
+      part.distance *= scale
+      current.lights.push(part)
+    }
   })
   scene.add(current)
-  frame()
+  viewpoint(key === 'shop-inn' ? 'lounge' : 'room')
   status.hidden = true
   history.replaceState(null, '', '#' + key)
 }
@@ -183,11 +227,13 @@ function cycle(step) {
 get('back').onclick = () => cycle(-1)
 get('next').onclick = () => cycle(1)
 get('front').onclick = () => {
+  viewpoint('room')
   angle = 0
   tilt = 0.07
   frame()
 }
 function rotate(a, t) {
+  if (focus) viewpoint('room')
   angle = a
   tilt = Math.max(0.04, Math.min(1.23, t))
   frame()
@@ -226,6 +272,14 @@ function lighting() {
   sun.intensity = 3.24 * (1 - 0.89 * night)
   rim.color.set(0xffc073).lerp(new T.Color(0x849eee), night)
   rim.intensity = 1.6 - 0.6 * night
+  if(current?.name==='inn') {
+    sky.intensity=0.53-0.13*night
+    sky.color.set(0xb6cdf9)
+    sun.intensity=0.44-0.29*night
+    sun.color.set(0xffcb97)
+    rim.intensity=0.48
+    rim.color.set(0xa6bbeb)
+  }
   for (const button of periods) button.setAttribute('aria-pressed', button.dataset.time === slider.value)
 }
 slider.oninput = lighting
@@ -241,9 +295,12 @@ renderer.setAnimationLoop((now) => {
   current.updateFire?.(now * 0.001)
   if (current.updateRoom) {
     const scale = current.scale.x
-    current.updateRoom({ x: camera.position.x / scale, z: camera.position.z / scale }, now / 1000, false)
+    const eye = focus ? inside : camera
+    if (playing) audio.follow({x:eye.position.x/scale,z:eye.position.z/scale,room:{kind:'inn',x:0}},'sun')
+    current.updateRoom({ x: eye.position.x / scale, y:(eye.position.y-current.position.y) / scale, z: eye.position.z / scale }, now / 1000, false, playing ? audio.innBeat?.() : undefined)
+    for (const light of current.lights) light.intensity *= scale ** light.decay
     for (const actor of current.people || []) actor.animate(now / 1000, 0, 0)
   }
   updateWindowLights(night, now / 1000)
-  renderer.render(scene, camera)
+  renderer.render(scene, focus ? inside : camera)
 })

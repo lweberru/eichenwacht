@@ -248,13 +248,13 @@ Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_
 
 Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
-Die zwölf Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Bleib zum Beispiel im Wirtshaus für den Geigentanz oder hör bei einer Seefahrt auf die Flöte.
+Die vierzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus folgen auf den ersten Tanz „Sieben Fenster, sieben Lichter“ und „Der tanzende Krug“. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
 
 | Ort | Erstes Stück |
 | --- | --- |
 | Anmeldung | Am Mondbrunnen |
 | Ortschaft und Wohnhaus | Frühmarkt in Lichtfurt |
-| Wirtshaus | Der tanzende Krug |
+| Wirtshaus | Funken auf dem Dielenboden |
 | Thronsaal und Haus mit Gildenstein | Die Halle der Eide |
 | Kutsche und offenes Land | Hinter den Hügeln |
 | Küste, Hafen und Schiff | Salz im Wind |
@@ -803,6 +803,21 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 - In Lichtfurt findest du den Bäcker nördlich des Brunnens bei **3 / −14**, den Fischhandel am Mühlenweg bei **−47 / 11** und die Schmiede jenseits der Brücke bei **32 / −5**. Der Fischhandel nimmt deinen Fang an. Die Schmiede verkauft und repariert Waffen.
 - Im Wirtshaus **Zum stillen Hirsch** bei **−15 / 4** kostet ein Eintopf 4 Gold und füllt Leben und Ausdauer auf. Übernachten und zur Figurenauswahl wechseln ist kostenlos.
 - Apotheken verkaufen Tränke, die Zimmerei führt Bögen und Pfeile. In der Edelsteinschleiferei bekommst du auch Zauberstäbe. Der Spielermarkt bleibt am Marktstand. [Alle Fachgeschäfte](HANDBUCH.md#geschäfte-in-den-orten)
+
+### Ein Abend im stillen Hirsch
+
+![Blick aus der Gaststube auf die Schankwirtin, die Band und zwei Tische](docs/Gaststube.jpg)
+
+[Sieh dich in der Gaststube um und hör der Band zu](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Über **Musik an** hörst du in der Galerie die Stücke aus dem Spiel. Wähle **Tisch**, **Tresen** oder **Bühne**, um näher heranzurücken.
+
+Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen kannst du einfach losgehen. Bei der nächsten Anmeldung stehst du wieder am Eingang.
+
+**Sprich die Gäste oder die Band an.** Ein ✦ zeigt, wer gerade einen Hinweis für dich hat. Unter **J → Wirtshausgeschichten → Weg zeigen** findest du die nächste Gaststube und drinnen den richtigen Platz. Bei der Person wählst du **Auftrag annehmen**, später **Nachfragen** und zum Schluss **Nachricht überbringen**. Der Fortschritt wird gespeichert.
+
+| Geschichte | Erster Kontakt in Lichtfurt | Schauplätze | Einmalige Belohnung |
+| --- | --- | --- | --- |
+| Der verlorene Takt | Ylvi Wiesengrund, Schreiberin an Tisch 1 | Zum stillen Hirsch | 38 Gold |
+| Ein Licht für die Heimkehr | Elva Sturm, Lautenistin links auf der Bühne | Lichtfurt, Dornhafen, Frostwacht und zurück | 132 Gold |
 
 ## Die neue Landschaft erkunden
 

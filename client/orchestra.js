@@ -98,6 +98,8 @@ function connectRoom(ctx, output, gain) {
 export function orchestra(ctx, host, output, gain, library, notify) {
   const room = connectRoom(ctx, output, gain)
   const cursors = new Map()
+  // Keep the sounding bar as well as the one scheduled ahead by Web Audio.
+  const pubBars = []
   let bank,
     bus,
     seatsByVoice,
@@ -168,6 +170,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
     bus.gain.setTargetAtTime(1, now, fast || !scene ? 0.055 : 0.24)
     next = now + 0.035
     scene = area
+    pubBars.length = 0
     const list = programs[scene]
     if (!cursors.has(scene)) cursors.set(scene, { track: 0, bar: 0 })
     current = cursors.get(scene)
@@ -187,7 +190,8 @@ export function orchestra(ctx, host, output, gain, library, notify) {
     follow(area)
     const now = ctx.currentTime
     if (disposed || now < waitUntil) return
-    const immediate = !scene || combat(wanted) || combat(scene) || wanted === 'gate' || scene === 'gate'
+    const immediate = !scene || combat(wanted) || combat(scene) || wanted === 'gate' || scene === 'gate' ||
+      scene === 'tavern' || wanted === 'tavern'
     // Ignore brief border crossings. Change landscape at a bar line, but
     // answer combat on the next scheduler tick even in a slow movement.
     if (scene !== wanted && (immediate || (now - since >= 2.4 && next <= now + 0.48))) change(wanted)
@@ -199,7 +203,12 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       current.track = (current.track + 1) % list.length
       notify()
     }
-    next += measure(list[current.track], current.bar++, play)
+    const length = measure(list[current.track], current.bar++, play)
+    if (scene === 'tavern') {
+      if (pubBars.length === 2) pubBars.shift()
+      pubBars.push({start:next,length})
+    }
+    next += length
   }
   function load() {
     const pending = library.load(ctx)
@@ -216,6 +225,11 @@ export function orchestra(ctx, host, output, gain, library, notify) {
   return {
     load,
     schedule,
+    innBeat() {
+      const t=ctx.currentTime
+      const bar=pubBars.find(b=>b.start<=t && b.start+b.length>t)
+      if(bar) return (t-bar.start)/bar.length
+    },
     skip() {
       if (scene) change(scene, true)
     },

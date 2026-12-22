@@ -18,6 +18,15 @@ function check(root) {
     assert.ok(part.matrixWorld.elements.every(Number.isFinite))
     if (!part.geometry) return
     const { position, normal, surface, color, uv } = part.geometry.attributes
+    // Three.js billboards face the camera. Their glow comes from the texture,
+    // and their interleaved quad has positions and UVs only.
+    if (part.isSprite) {
+      assert.equal(position.count, 4)
+      assert.equal(uv.count, position.count)
+      assert.ok(part.material.isSpriteMaterial && part.material.map?.isTexture)
+      assert.ok(position.array.every(Number.isFinite) && uv.array.every(Number.isFinite))
+      return
+    }
     for (const attr of [normal, color, surface ?? uv, position]) {
       assert.equal(attr.count, position.count)
       assert.ok(attr.array.every(Number.isFinite))

@@ -33,7 +33,7 @@ test('Title, travel, indoor rooms, time of day, terrain and battle route to loca
 test('Every arrangement has playable, independent parts and available recordings in range', () => {
   const all = new Set(Object.values(programs).flat()),
     used = new Set()
-  assert.equal(all.size, 18)
+  assert.equal(all.size, 20)
   assert.equal(new Set([...all].map((t) => t.name)).size, all.size)
   let seconds = 0
   for (const t of all) {

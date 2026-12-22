@@ -1,3 +1,5 @@
+import { hall, innRoom, innLayout } from './tavern.js'
+
 export const maxHomes = 2
 export const blueprints = [
   {
@@ -43,7 +45,9 @@ export function extension(size, old) {
     Object.entries(plan.cost).map(([k, n]) => [k, n - (blueprints[old]?.cost[k] || 0)]),
   )
 }
+export const floorPlan = room => innRoom(room) ? hall : blueprints[room.size]
 export function layout(room) {
+  if (innRoom(room)) return innLayout(room.x)
   const { w, d } = blueprints[room.size],
     item = room.items
   const list = [{ type: 'exit', x: room.x, z: d - 0.45, r: 0.55, title: 'Ins Freie' }]
@@ -129,13 +133,15 @@ export function placementError(room, piece, position, occupants = []) {
 
 export function walkInside(p, dx, dz) {
   const r = p.room,
-    { w, d } = blueprints[r.size]
+    { w, d } = floorPlan(r)
   const parts = layout(r)
   const allowed = (x, z) =>
     Math.abs(x - r.x) < w - 0.46 &&
     Math.abs(z) < d - 0.46 &&
     !parts.some(
-      (o) => o.type !== 'rug' && o.w && Math.abs(x - o.x) < o.w + 0.24 && Math.abs(z - o.z) < o.d + 0.24,
+      (o) => o.type === 'roundtable'
+        ? Math.hypot(x - o.x, z - o.z) < o.w + 0.24
+        : o.type !== 'rug' && o.w && Math.abs(x - o.x) < o.w + 0.24 && Math.abs(z - o.z) < o.d + 0.24,
     )
   const n = Math.ceil(Math.hypot(dx, dz) / 0.15)
   for (let i = 0; i < n; i++) {

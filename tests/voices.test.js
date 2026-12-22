@@ -266,3 +266,24 @@ test('Players can select a female or male character voice in settings and server
   await session.read({ id: 'own:' + p.id, text: sample, clip: 2 })
   assert.equal(speakers.at(-1), ownVoiceById.m2.speaker)
 })
+
+test('Inn stories and everyday lines use the same local speaker and the shared voice cache', async (t) => {
+  const { company, innStories } = await import('../client/tavern.js')
+  const { init, open, out, calls } = await fixture(t)
+  const service = init()
+  for (const story of innStories) {
+    for (const [station, i, text] of story.steps) {
+      const room = venues.find(v => v.kind === 'inn' && v.station === station)
+      const id = room.id + '-' + company[i].id
+      const speak = async line => {
+        await open(service).read({ id, text: line, clip: 1 })
+        assert.ok(out.at(-1).bytes)
+        return Buffer.from(out.at(-1).bytes, 'base64').toString().split(' ')[2]
+      }
+      assert.equal(await speak(text), await speak(company[i].text))
+      const size = calls.length
+      await speak(text)
+      assert.equal(calls.length, size)
+    }
+  }
+})

@@ -305,3 +305,162 @@ test('Every timetable previews only direct destinations, even before boarding an
   assert.equal(p.trip, undefined)
   assert.equal(p.bag.gold, 0)
 })
+
+test('Bigger inns have reachable chairs, guests, all exits and a stage across all seven sites', async () => {
+  const { seats, company, availableSeats, hall, innLayout, innStories, nextClue, guestName } =
+    await import('../client/tavern.js')
+  const { floorPlan, blueprints, layout, walkInside } = await import('../client/estate.js')
+  assert.equal(seats.length, 27)
+  assert.equal(company.length, 15)
+  assert.equal(availableSeats.length, 15)
+  assert.equal(
+    new Set(venues.filter((o) => o.kind === 'inn').flatMap((v) => company.map((_, i) => guestName(i, v.station))))
+      .size,
+    105
+  )
+  assert.equal(venues.filter((o) => o.kind === 'inn').length, 7)
+  assert.ok(hall.d * hall.w > blueprints[2].w * blueprints[2].d * 1.8)
+  const room = { venue: 'x', kind: 'inn', x: 200000, size: 2 }
+  const items = layout(room)
+  assert.equal(floorPlan(room), hall)
+  assert.ok(availableSeats.some((s) => s.place === 'Tresen'))
+  const reached = new Set(),
+    pending = [[0, 6]]
+  // Search the real walkable floor on a half-metre lattice, including the
+  // bartender and the musicians behind their respective obstacles.
+  const goals = items.filter((o) => o.r)
+  for (let i = 0; i < pending.length; i++) {
+    const [x, z] = pending[i],
+      p = { room, x: x + room.x, z }
+    for (const o of goals) if (dist(o, p) < 2.35 + o.r) reached.add(o)
+    for (const [a, b] of [
+      [0.5, 0],
+      [0, 0.5],
+      [-0.5, 0],
+      [0, -0.5],
+    ]) {
+      const key = x + a + ',' + (z + b)
+      if (reached.has(key)) continue
+      const q = { ...p }
+      walkInside(q, a, b)
+      if (Math.abs(q.x - p.x - a) + Math.abs(q.z - p.z - b) < 0.001) {
+        pending.push([x + a, z + b])
+        reached.add(key)
+      }
+    }
+  }
+  assert.deepEqual(
+    goals.filter((o) => !reached.has(o)),
+    []
+  )
+  for (const chair of availableSeats) {
+    const p = { room, x: chair.x + room.x, z: chair.z }
+    walkInside(p, -Math.sin(chair.a) * 0.3, -Math.cos(chair.a) * 0.3)
+    assert.ok(Math.hypot(p.x - room.x - chair.x, p.z - chair.z) > 0.21, 'must be able to leave ' + chair.id)
+  }
+  const scene = houseInterior(room)
+  const roof = scene.getObjectByName('roof')
+  scene.updateRoom({ x: room.x, y: 1.55, z: 0 }, 1, false)
+  assert.ok(roof.visible)
+  scene.updateRoom({ x: room.x, y: 12, z: 0 }, 2, true)
+  assert.ok(!roof.visible)
+  assert.ok(scene.getObjectByName('tap') && scene.getObjectByName('bandstand'))
+  assert.equal(innLayout(0).filter((o) => o.type === 'patron').length, company.length)
+  assert.ok(innStories.every((t, i) => nextClue({}, i).station === 0))
+})
+
+test('Only one visitor per inn seat, clear on movement, departure and logout', async () => {
+  const { availableSeats } = await import('../client/tavern.js')
+  const { g, s, p, op, visit } = setup()
+  const seat = availableSeats[0]
+  visit(station('inn'))
+  const q = g.create('two', 'Rolf'),
+    b = g.login('two', () => {})
+  const enter = (i) => {
+    g.now += 180
+    Object.assign(q, approach(station('inn', i)))
+    g.handle(b, { op: 'act', key: 0, id: station('inn', i).id })
+    Object.assign(q, { x: q.room.x + seat.x, z: seat.z + 0.9 })
+  }
+  enter(0)
+  const sit = () => op('act', { key: 0, id: seat.id })
+  const other = () => {
+    g.now += 180
+    g.handle(b, { op: 'act', key: 0, id: seat.id })
+  }
+  sit()
+  assert.equal(s.innSeat, undefined, 'must be in reach')
+  Object.assign(p, { x: p.room.x + seat.x, z: seat.z + 0.86 })
+  sit()
+  assert.equal(s.innSeat, seat.id)
+  assert.equal(g.snapshot(b).entities.find((e) => e.id === p.id).innSeat, seat.id)
+  other()
+  assert.ok(!b.innSeat)
+  op('move', { dx: 0, dz: 0 })
+  assert.equal(s.innSeat, seat.id, 'zero movement packets keep the seat')
+  op('move', { dx: 0, dz: 1 })
+  assert.ok(!s.innSeat)
+  other()
+  assert.equal(b.innSeat, seat.id)
+  g.now += 180
+  g.handle(b, { op: 'exit' })
+  assert.ok(!b.innSeat)
+  enter(1)
+  other()
+  sit()
+  assert.equal(b.innSeat, seat.id)
+  assert.equal(s.innSeat, seat.id, 'same chair in different inns')
+  g.leave(s, true)
+  const after = g.login('one', () => {})
+  assert.ok(!after.innSeat)
+  assert.equal(p.x, p.room.x)
+  assert.equal(p.z, 5.85)
+})
+
+test('Both tavern mysteries require each named guest in person, persist clues and pay exactly once', async () => {
+  const { innStories, nextClue } = await import('../client/tavern.js')
+  const { innJournal, guideInn, journeyLabel, innDestination } = await import('../client/visits.js')
+  for (const [i, tale] of innStories.entries()) {
+    const { g, op, p, s, visit } = setup()
+    const start = p.bag.gold
+    const button = (txt, op, item) => txt + ' ' + op + ' ' + item
+    for (let j = 0; j < tale.steps.length; j++) {
+      const clue = nextClue(p, i)
+      assert.equal(clue.step, j)
+      if (p.room) op('exit')
+      guideInn(p, i)
+      assert.ok(journeyLabel(p, g.now).includes(clue.name))
+      const answer = () => op('innTale', { item: i + '.' + j })
+      const talk = () => op('act', { key: 0, id: clue.id })
+      visit(station('inn', (clue.station + 1) % 7))
+      Object.assign(p, { x: p.room.x + clue.x, z: Math.max(-4.11, clue.z) })
+      talk()
+      answer()
+      assert.equal(nextClue(p, i).step, j)
+      op('exit')
+      const here = station('inn', clue.station)
+      assert.equal(innDestination(p).x, here.x)
+      visit(here)
+      talk()
+      answer()
+      assert.equal(innDestination(p).x, p.room.x + clue.x)
+      assert.equal(nextClue(p, i).step, j)
+      Object.assign(p, { x: p.room.x + clue.x, z: Math.max(-4.11, clue.z) })
+      answer()
+      assert.equal(nextClue(p, i).step, j)
+      talk()
+      assert.ok(
+        visitPanel(g.snapshot(s), 'venue', clue.id, button, null, () => '', null).includes('innTale ' + i + '.' + j)
+      )
+      answer()
+      answer()
+      assert.equal(p.innTales[i], j + 1)
+      assert.ok(visitPanel(g.snapshot(s), 'venue', clue.id, button, null, () => '', null).includes(clue.text))
+      const saved = new Game(structuredClone(g.db))
+      assert.equal(saved.db.players.one.innTales[i], j + 1)
+    }
+    assert.equal(nextClue(p, i), undefined)
+    assert.ok(innJournal(p, button).includes('abgeschlossen'))
+    assert.equal(p.bag.gold, start + tale.gold)
+  }
+})
