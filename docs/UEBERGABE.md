@@ -8,9 +8,9 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.69.1** aus [81eabe6](https://github.com/lweberru/eichenwacht/commit/81eabe65ef0b22d90621dec37fb2e834bd22282c) auf **[eichenwacht.klue.de](https://eichenwacht.klue.de/)** eingespielt. Alle **514 Tests** bestanden. Vor dem Neustart wurde der Spielstand gesichert, per Prüfsumme verifiziert (`46a4184b…`) und probeweise mit dem neuen Code im Speicher geladen (14 Konten, 19 Figuren, 1 Gilde). Danach wurden Version (`0.69.1`, Build `c3e87b27…`), WebSocket-Handshake (`wss://eichenwacht.klue.de/welt`), Dienste (`eichenwacht`, `nginx`), Mount (`/var/lib/eichenwacht`) sowie ein änderungsfreier OpenTofu-Abschlussplan bestätigt.
+Am **22. Dezember 2026** wurde **0.70.0** aus [d50162c](https://github.com/lweberru/eichenwacht/commit/d50162c3d57cea19f843cb5ea75378c57aae57c4) per OpenTofu auf **[eichenwacht.klue.de](https://eichenwacht.klue.de/)** eingespielt. Alle **524 Tests** bestanden. Vor dem Neustart wurde die Welt privat gesichert, die Prüfsumme geprüft und eine Kopie mit dem neuen Code im Speicher geladen. Danach wurden HTTPS ohne Umleitung, WebSocket, Build `49b0df70…`, Datenträger, Spieldienst, Nginx und die erhaltenen Konten, Rollen, Figuren und Karten geprüft. Der Abschlussplan für den veröffentlichten Stand war änderungsfrei.
 
-**Übergabepunkt.** Im Live-Betrieb (`0.69.1`) läuft wieder der bewährte **klassische Avatar** als Standard, während parallel der neue **3D-Ausbau über Nano Banana 3 + GPU-Server (`lukas-work-gpu`, L40S 48 GB) + Hunyuan3D-2mv + Blender Auto-Rig** Stück für Stück aufgebaut wird (siehe Checkliste in [3D-AUSBAU.md](3D-AUSBAU.md)).
+**Übergabepunkt.** Bei der nächsten gemeinsamen Jagd die persönlichen Beutechancen und die Zielwahl bei Heilung beobachten. Der parallele [3D-Ausbau](3D-AUSBAU.md) läuft getrennt weiter. In 0.70.0 bleibt der klassische Avatar voreingestellt. Beim Release den Zustand von `client/`, `server/` und `package.json` stabil halten. OpenTofu berechnet den Build aus allen Dateien in den Spielordnern, das Übertragungsskript versendet nur von Git erfasste Dateien. Für 0.70.0 wurde deshalb eine isolierte Kopie des veröffentlichten Commits mit demselben bestehenden OpenTofu-Zustand verwendet.
 
 ## Was zuletzt geändert wurde
 
