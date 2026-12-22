@@ -56,6 +56,95 @@ const windows = new Set([
   0xf6c94c,
   0xc278ff,
 ])
+const metals = new Set([
+  iron,
+  gold,
+  0x97aaa9,
+  0x5c6567,
+  0x687889,
+  0xd6e6f4,
+  0xe4f6ff,
+  0xd0e8ff,
+  0xc8def0,
+  0xd9a14a,
+  0xbd9250,
+  0xf6c94c,
+  0x899eaa,
+  0x86abca,
+  0x8cde96,
+  0x77ccff,
+  0xd7a1ff,
+  0xffbe59,
+  0xff8699,
+])
+const runeScripts = {
+  ember: ['ᚲ ᚱ ᚲ', '#ff7b33', '#ffd48a'],
+  frost: ['ᛁ ᛇ ᛁ', '#58e4ff', '#d6fbff'],
+  ward: ['ᛉ ᛟ ᛉ', '#ffd666', '#fff6c7'],
+  focus: ['ᚨ ᛜ ᚨ', '#cb88ff', '#f3dcff'],
+}
+const runeMaterials = new Map()
+function runePlate(runeId, w, h) {
+  const spec = runeScripts[runeId]
+  if (!spec) return null
+  if (!runeMaterials.has(runeId)) {
+    let tex = null
+    if (typeof document !== 'undefined') {
+      const c = document.createElement('canvas')
+      c.width = 256
+      c.height = 96
+      const g = c.getContext('2d')
+      g.clearRect(0, 0, c.width, c.height)
+      g.textAlign = 'center'
+      g.textBaseline = 'middle'
+      g.font = 'bold 58px Georgia, serif'
+      g.shadowColor = spec[1]
+      g.shadowBlur = 18
+      g.fillStyle = spec[1]
+      g.fillText(spec[0], 128, 50)
+      g.shadowBlur = 6
+      g.fillStyle = spec[2]
+      g.fillText(spec[0], 128, 50)
+      tex = new T.CanvasTexture(c)
+      tex.needsUpdate = true
+    }
+    runeMaterials.set(
+      runeId,
+      new T.MeshBasicMaterial({
+        map: tex,
+        color: tex ? 0xffffff : runes[runeId]?.hex || 0xffdf78,
+        transparent: true,
+        opacity: 0.94,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide,
+      }),
+    )
+  }
+  return new T.Mesh(new T.PlaneGeometry(w, h), runeMaterials.get(runeId))
+}
+function dancingWisp(colorHex) {
+  const group = new T.Group()
+  const coreMat = new T.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  })
+  const core = new T.Mesh(new T.OctahedronGeometry(0.055), coreMat)
+  const halo = new T.Mesh(new T.TorusGeometry(0.095, 0.01, 6, 16), coreMat)
+  group.add(core, halo)
+  const trail = []
+  const moteGeo = new T.OctahedronGeometry(0.026)
+  for (let i = 0; i < 4; i++) {
+    const m = new T.Mesh(moteGeo, coreMat)
+    group.add(m)
+    trail.push(m)
+  }
+  group.userData = { core, halo, trail, mat: coreMat }
+  return group
+}
 const primitive = new Map(),
   templates = new Map()
 const v = new T.Vector3(),
@@ -67,6 +156,7 @@ let positions = [],
   normals = [],
   surfaces = [],
   colors = [],
+  inFigure = false,
   rnd = random(512)
 const pick = (a) => a[Math.floor(rnd() * a.length)]
 function shape(key, create, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
@@ -79,13 +169,15 @@ function shape(key, create, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
     box = key === 'b'
   const finish = windows.has(c)
     ? 3
-    : wood.has(c)
-      ? 1
-      : (c === stone || c === pale || c === 0x938071 || c === 0xbba998) &&
-          !sphere &&
-          Math.max(w, h, d) > 1.35
-        ? 2
-        : 0
+    : inFigure && metals.has(c)
+      ? 4
+      : wood.has(c)
+        ? 1
+        : (c === stone || c === pale || c === 0x938071 || c === 0xbba998) &&
+            !sphere &&
+            Math.max(w, h, d) > 1.35
+          ? 2
+          : 0
   color.set(c)
   mx.makeRotationFromEuler(rot.set(rx, ry, rz, 'YXZ'))
   for (let i = 0; i < position.count; i++) {
@@ -1815,11 +1907,17 @@ export function meadow(X, Z, lite = false) {
   return m
 }
 function part(parent, x, y, z, key, draw) {
-  const g = cached(key, draw)
-  if (key !== 'sails') g.material = figure
-  parent.add(g)
-  g.position.set(x, y, z)
-  return g
+  const prev = inFigure
+  inFigure = key !== 'sails'
+  try {
+    const g = cached(key, draw)
+    if (key !== 'sails') g.material = figure
+    parent.add(g)
+    g.position.set(x, y, z)
+    return g
+  } finally {
+    inFigure = prev
+  }
 }
 // Costume and hair are keyed by resident, independent of the player's equipment.
 const costumes = {
@@ -1939,7 +2037,8 @@ function transport(root, kind) {
 }
 
 export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
-  const { mount, lit, armorTier, shieldTier, weaponTier, weaponRune, shieldRune } = kit
+  const { mount, lit, armorTier, shieldTier, weaponTier, armorRune, weaponRune, shieldRune } = kit
+  const aRune = armorRune && runes[armorRune]?.hex
   const wRune = weaponRune && runes[weaponRune]?.hex
   const sRune = shieldRune && runes[shieldRune]?.hex
   const pieces = {}
@@ -1995,7 +2094,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     boots = []
   let hand, quiver
   const bow = !npc && weapon === 'archery'
-  const robe = !mount && (npc ? ['king', 'wizard', 'wreath', 'kerchief'].includes(hat) : outfit >= 3)
+  // Equipped armor takes visual priority over long robes so legs, boots, breastplate and tassets remain clearly visible.
+  const robe = !mount && variant !== 'armor' && (npc ? ['king', 'wizard', 'wreath', 'kerchief'].includes(hat) : outfit >= 3)
   part(body, 0, 0, 0, key + 'torso' + robe, () => {
     form('neck', skin, [
       [1.81, 0.16, 0.13],
@@ -2128,24 +2228,38 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     )
     cyl(edging, -0.182, 1.845, 0.205, 0.048, 0.03, 1, 16, PI / 2)
     oval(0x285454, -0.182, 1.847, 0.224, 0.031, 0.034, 0.019)
-    // Progressive breastplate crest & regal trim for equipped torso armor (tier 1..4)
-    if (variant === 'armor' && (armorTier || 0) >= 1) {
+    // Sculpted 3D forged breastplate, metallic belt buckle & hip tassets for equipped torso armor (tier 0..4)
+    if (variant === 'armor') {
       const at = armorTier || 0
       const aTrim = tierTrim(at),
         aGem = tierGem(at)
+      const plateCol = tierColor(at, 0x899eaa)
+      // Raised forged breastplate shell & metallic waist buckle
+      box(plateCol, 0, 1.62, 0.165, 0.44 + at * 0.015, 0.42, 0.12)
+      box(aTrim, 0, 1.255, 0.19, 0.14, 0.1, 0.06)
       for (const s of [-1, 1]) {
-        box(aTrim, s * 0.14, 1.66, 0.21, 0.055, 0.26, 0.04, 0, 0, s * 0.36)
-        if (at >= 3) box(aTrim, s * 0.19, 1.5, 0.19, 0.045, 0.22, 0.04, 0, 0, -s * 0.25)
+        // Armored hip tassets over the belt so armor silhouette stands out clearly from cloth outfits
+        box(plateCol, s * 0.19, 1.07, 0.14, 0.16, 0.28, 0.06, -0.1, 0, s * 0.12)
+        box(aTrim, s * 0.19, 0.94, 0.15, 0.17, 0.035, 0.065, -0.1, 0, s * 0.12)
+        if (at >= 1) box(aTrim, s * 0.15, 1.66, 0.228, 0.055, 0.26, 0.04, 0, 0, s * 0.36)
+        if (at >= 3) box(aTrim, s * 0.2, 1.5, 0.215, 0.045, 0.22, 0.04, 0, 0, -s * 0.25)
       }
-      if (at >= 2) oval(aGem, 0, 1.69, 0.225, 0.052 + at * 0.008, 0.068 + at * 0.008, 0.025)
+      if (at >= 2) oval(aRune || aGem, 0, 1.67, 0.245, 0.055 + at * 0.008, 0.072 + at * 0.008, 0.028)
       if (at >= 4) {
         for (let i = 0; i < 6; i++) {
           const a = (i * PI) / 3
-          box(0xffdf78, Math.cos(a) * 0.13, 1.69 + Math.sin(a) * 0.13, 0.22, 0.022, 0.07, 0.02, 0, 0, a + PI / 2)
+          box(0xffdf78, Math.cos(a) * 0.14, 1.67 + Math.sin(a) * 0.14, 0.24, 0.024, 0.075, 0.024, 0, 0, a + PI / 2)
         }
       }
     }
   })
+  if (variant === 'armor' && armorRune) {
+    const plate = runePlate(armorRune, 0.34, 0.13)
+    if (plate) {
+      plate.position.set(0, 1.54, 0.252)
+      body.add(plate)
+    }
+  }
   if (pieces.gorget) {
     const gt = pieceTiers.gorget || 0
     part(body, 0, 1.88, 0, 'gorget' + pieces.gorget + 't' + gt, () => {
@@ -2166,16 +2280,17 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   }
   if (pieces.amulet) {
     const amt = pieceTiers.amulet || 0
-    part(body, 0, 1.68, 0, 'amulet' + pieces.amulet + 't' + amt, () => {
+    part(body, 0, 1.72, 0, 'amulet' + pieces.amulet + 't' + amt, () => {
       const chain = amt >= 1 ? tierTrim(amt) : gold
+      // Drape clearly in front of both cloth robes and forged breastplates
       for (const j of [-1, 1]) {
-        beam(chain, j * 0.168, 0.211, 0.136, j * 0.105, 0.086, 0.211, 0.014 + amt * 0.002)
-        beam(chain, j * 0.105, 0.086, 0.211, 0, 0.01, 0.247, 0.014 + amt * 0.002)
+        beam(chain, j * 0.17, 0.21, 0.16, j * 0.11, 0.09, 0.245, 0.016 + amt * 0.002)
+        beam(chain, j * 0.11, 0.09, 0.245, 0, 0.01, 0.278, 0.016 + amt * 0.002)
       }
-      oval(chain, 0, 0, 0.249, 0.055 + amt * 0.008, 0.073 + amt * 0.01, 0.022)
-      oval(amt >= 1 ? tierGem(amt) : pieces.amulet, 0, 0, 0.272, 0.036 + amt * 0.007, 0.05 + amt * 0.008, 0.02)
+      oval(chain, 0, 0, 0.278, 0.065 + amt * 0.01, 0.084 + amt * 0.012, 0.024)
+      oval(amt >= 1 ? tierGem(amt) : pieces.amulet, 0, 0, 0.302, 0.044 + amt * 0.008, 0.06 + amt * 0.009, 0.022)
       if (amt >= 3) {
-        for (const s of [-1, 1]) oval(chain, s * 0.075, 0.04, 0.245, 0.026, 0.032, 0.016)
+        for (const s of [-1, 1]) oval(chain, s * 0.088, 0.045, 0.275, 0.03, 0.038, 0.018)
       }
     })
   }
@@ -2635,11 +2750,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       // One shared luminous material, no point lights per player.
       sigil.material = sigilMaterial
     }
-    if (j > 0 && pieces.ring)
-      part(forearm, -0.032, -0.43, 0.051, 'ring' + pieces.ring, () => {
-        cyl(gold, 0, 0, 0, 0.042, 0.024, 1, 10)
-        oval(pieces.ring, 0.03, 0, 0.026, 0.014, 0.021, 0.022)
+    if (j > 0 && pieces.ring) {
+      const rt = pieceTiers.ring || 0
+      part(forearm, -0.036, -0.435, 0.068, 'ring' + pieces.ring + 't' + rt, () => {
+        cyl(rt >= 1 ? tierTrim(rt) : 0xb56d3b, 0, 0, 0, 0.048, 0.028, 1, 12)
+        oval(rt >= 1 ? tierGem(rt) : pieces.ring, 0.036, 0, 0.032, 0.022 + rt * 0.004, 0.028 + rt * 0.004, 0.028 + rt * 0.004)
       })
+    }
     if (!npc && j < 0 && weapon !== 'wrestle' && weapon !== 'gather') {
       const wt = weaponTier || 0
       const wTrim = wt >= 4 ? 0xffdf78 : wt >= 3 ? gold : wt >= 2 ? 0xd0e8ff : wt >= 1 ? 0xd9a14a : iron
@@ -2960,28 +3077,41 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       }
     })
   }
-  let legendAura
-  if (hand && (weaponTier || 0) >= 4) {
-    legendAura = new T.Group()
-    const auraMat = new T.MeshBasicMaterial({
-      color: (weaponTier || 0) >= 5 ? 0xff94a8 : 0xffdf78,
-      transparent: true,
-      opacity: 0.58,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-    })
-    const ringGeo = new T.TorusGeometry(0.18, 0.014, 6, 20)
-    const auraRing = new T.Mesh(ringGeo, auraMat)
-    const moteGeo = new T.OctahedronGeometry(0.032)
-    for (let i = 0; i < 4; i++) {
-      const a = (i * PI) / 2
-      const mote = new T.Mesh(moteGeo, auraMat)
-      mote.position.set(Math.cos(a) * 0.24, Math.sin(a) * 0.24, (i % 2 ? 1 : -1) * 0.08)
-      legendAura.add(mote)
+  if (hand && weaponRune) {
+    const plate = runePlate(weaponRune, bow ? 0.32 : 0.42, 0.14)
+    if (plate) {
+      if (bow) {
+        plate.position.set(0.05, -0.35, 0.04)
+        plate.rotation.set(0, PI / 2, PI / 2)
+      } else {
+        plate.position.set(0, -0.635, weapon === 'axe' ? 1.06 : weapon === 'magic' ? 0.72 : 0.96)
+        plate.rotation.set(-PI / 2, 0, PI / 2)
+      }
+      hand.add(plate)
     }
-    legendAura.add(auraRing)
-    legendAura.position.set(0, -0.69, bow ? 0.08 : ['axe', 'magic', 'crossbow'].includes(weapon) ? 1.28 : weapon === 'mace' ? 1.18 : 1.12)
-    hand.add(legendAura)
+  }
+  if (shield && shieldRune) {
+    const plate = runePlate(shieldRune, 0.46, 0.18)
+    if (plate) {
+      plate.position.set(0.115, 0, 0)
+      plate.rotation.set(0, PI / 2, 0)
+      shield.add(plate)
+    }
+  }
+  const maxWearTier = Math.max(
+    armorTier || 0,
+    shieldTier || 0,
+    ...Object.values(pieceTiers),
+    light ? 5 : 0,
+  )
+  let weaponWisp, bodyWisp
+  if (hand && (weaponTier || 0) >= 4) {
+    weaponWisp = dancingWisp((weaponTier || 0) >= 5 ? 0xff8fa8 : 0xffe478)
+    hand.add(weaponWisp)
+  }
+  if (!npc && maxWearTier >= 4) {
+    bodyWisp = dancingWisp(maxWearTier >= 5 ? 0xff8fa8 : 0xffe478)
+    body.add(bodyWisp)
   }
   if (hand || weapon === 'wrestle' || weapon === 'gather') {
     const tip = bow
@@ -3041,10 +3171,50 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       sigil.rotation.y = t * 1.9
       sigil.scale.setScalar(1 + 0.12 * sin(4 * t))
     }
-    if (legendAura) {
-      legendAura.rotation.z = t * 1.5
-      legendAura.rotation.y = sin(t * 1.1) * 0.35
-      legendAura.scale.setScalar(0.94 + 0.1 * sin(t * 3.4))
+    if (weaponWisp) {
+      // Periodic dancing light spiraling gracefully along the legendary/mythic weapon every ~4.6 s
+      const cycle = (t % 4.6) / 4.6
+      const pulse = cycle < 0.56 ? sin((cycle / 0.56) * PI) : 0
+      const u = cycle / 0.56
+      const { core, halo, trail, mat: wMat } = weaponWisp.userData
+      weaponWisp.visible = pulse > 0.01
+      if (weaponWisp.visible) {
+        wMat.opacity = 0.85 * pulse
+        const ang = u * PI * 4.5
+        const zSpan = bow ? 0.1 : 0.45 + u * 0.98
+        const rad = 0.16 + 0.05 * sin(u * PI * 2)
+        core.position.set(cos(ang) * rad, -0.69 + sin(ang) * rad, zSpan)
+        halo.position.copy(core.position)
+        halo.rotation.set(t * 2.2, t * 1.7, 0)
+        for (let i = 0; i < trail.length; i++) {
+          const ta = ang - (i + 1) * 0.48
+          const tz = bow ? 0.1 : Math.max(0.35, zSpan - (i + 1) * 0.09)
+          trail[i].position.set(cos(ta) * rad * 0.92, -0.69 + sin(ta) * rad * 0.92, tz)
+          trail[i].scale.setScalar(1 - i * 0.18)
+        }
+      }
+    }
+    if (bodyWisp) {
+      // Subtle periodic dancing light orbiting legendary/mythic armor or relic ring every ~5.4 s
+      const cycle = ((t + 1.9) % 5.4) / 5.4
+      const pulse = cycle < 0.52 ? sin((cycle / 0.52) * PI) : 0
+      const u = cycle / 0.52
+      const { core, halo, trail, mat: bMat } = bodyWisp.userData
+      bodyWisp.visible = pulse > 0.01
+      if (bodyWisp.visible) {
+        bMat.opacity = 0.72 * pulse
+        const ang = u * PI * 3.2
+        const yPos = 1.25 + 0.78 * sin(u * PI)
+        const rad = 0.44 + 0.06 * sin(u * PI * 2)
+        core.position.set(cos(ang) * rad, yPos, sin(ang) * rad)
+        halo.position.copy(core.position)
+        halo.rotation.set(t * 1.9, t * 2.4, 0)
+        for (let i = 0; i < trail.length; i++) {
+          const ta = ang - (i + 1) * 0.36
+          trail[i].position.set(cos(ta) * rad, yPos - (i + 1) * 0.045, sin(ta) * rad)
+          trail[i].scale.setScalar(1 - i * 0.2)
+        }
+      }
     }
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     if (root.motion) hit = 0

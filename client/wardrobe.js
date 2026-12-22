@@ -57,12 +57,14 @@ export function readLook(root) {
 }
 let renderer
 function equipmentView(p) {
+  const armor = equipped(p, 'armor')
   const weapon = equipped(p, p.weapon)
   const shield = equipped(p, 'shield')
   return {
-    armorTier: equipped(p, 'armor')?.tier,
+    armorTier: armor?.tier,
     shieldTier: shield?.tier,
     weaponTier: weapon?.tier,
+    armorRune: armor && p.enchants?.[armor.id],
     shieldRune: shield && p.enchants?.[shield.id],
     weaponRune: weapon && p.enchants?.[weapon.id],
     accessories: accessories(p),

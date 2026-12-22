@@ -129,21 +129,22 @@ export function figureMaterial(foreground = false) {
     roughness: 0.72,
     metalness: 0.065,
   })
-  mat.customProgramCacheKey = () => (foreground ? 'traveller' : 'inhabitant')
+  mat.customProgramCacheKey = () => (foreground ? 'traveller-pbr' : 'inhabitant-pbr')
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: grain() }
     shader.vertexShader =
-      'varying vec3 localPoint; varying float altitude;\n' +
+      'attribute vec3 surface; varying vec3 localPoint; varying float altitude; varying float vFinish;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `#include <project_vertex>
       localPoint=position;
+      vFinish=surface.z;
       altitude=(modelMatrix*vec4(transformed,1.)).y;
       ${foreground ? 'gl_Position.z=mix(-.91*gl_Position.w,gl_Position.z,.075);' : ''}
     `,
       )
     shader.fragmentShader =
-      'uniform sampler2D grain; varying vec3 localPoint; varying float altitude;\n' +
+      'uniform sampler2D grain; varying vec3 localPoint; varying float altitude; varying float vFinish;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -152,21 +153,39 @@ export function figureMaterial(foreground = false) {
         vec2 st = localPoint.xy+vec2(.51,-.39)*localPoint.z;
         vec4 weave=texture2D(grain,st*1.6);
         float thread=texture2D(grain,st*4.5).g;
+        float isGlow=step(2.5,vFinish)*step(vFinish,3.5);
+        float isMetal=step(3.5,vFinish);
         float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-        diffuseColor.rgb=mix(vec3(luma),diffuseColor.rgb,.79)*(.20+weave.r*.86+thread*.52);
+        vec3 fabricCol=mix(vec3(luma),diffuseColor.rgb,.84)*(.26+weave.r*.82+thread*.46);
+        vec3 metalCol=diffuseColor.rgb*(.78+.26*weave.a+.14*thread);
+        diffuseColor.rgb=mix(mix(fabricCol,metalCol,isMetal),diffuseColor.rgb*1.12,isGlow);
+      `,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+        float mFlag=step(3.5,vFinish);
+        metalnessFactor=mix(metalnessFactor,0.72,mFlag);
+      `,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+        float rGlow=step(2.5,vFinish)*step(vFinish,3.5);
+        float rMetal=step(3.5,vFinish);
+        float clothR=clamp(.38+.50*weave.a+.12*weave.r,.38,.90);
+        roughnessFactor=mix(mix(clothR,clamp(.22+.18*weave.a,.18,.42),rMetal),0.18,rGlow);
       `,
         )
         .replace(
           '#include <opaque_fragment>',
           `
-        ${foreground ? 'outgoingLight += diffuseColor.rgb * .24 + vec3(.062,.047,.03)*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);' : ''}
+        float eGlow=step(2.5,vFinish)*step(vFinish,3.5);
+        float eMetal=step(3.5,vFinish);
+        float rimF=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);
+        outgoingLight += diffuseColor.rgb * (eGlow * 0.85 + eMetal * rimF * 0.28);
+        ${foreground ? 'outgoingLight += diffuseColor.rgb * .22 + vec3(.062,.047,.03)*rimF;' : ''}
         #include <opaque_fragment>`,
-        )
-        .replace(
-          '#include <roughnessmap_fragment>',
-          `#include <roughnessmap_fragment>
-        roughnessFactor=clamp(.36+.52*weave.a+.14*weave.r,.36,.91);
-      `,
         )
   }
   return mat

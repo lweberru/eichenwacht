@@ -2388,6 +2388,7 @@ export class Game {
         armorTier: equipped(q, 'armor')?.tier,
         shieldTier: equipped(q, 'shield')?.tier,
         weaponTier: equipped(q, q.weapon)?.tier || 0,
+        armorRune: q.enchants?.[equipped(q, 'armor')?.id] || undefined,
         shieldRune: q.enchants?.[equipped(q, 'shield')?.id] || undefined,
         weaponRune: q.enchants?.[equipped(q, q.weapon)?.id] || undefined,
         weapon: q.weapon,

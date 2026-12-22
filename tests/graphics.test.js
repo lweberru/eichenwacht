@@ -694,3 +694,33 @@ test('All 10 wearable armor and jewelry slots scale visually across tiers 0-4 in
   })
   assert.ok(countVerts(t4) > countVerts(t0), 'tier 4 full armor/jewelry must carry richer 3D detail than tier 0')
 })
+
+test('Legendary/mythic gear triggers periodic dancing light wisps and engraved rune script plates appear on weapon, armor and shield', () => {
+  const m = hero('armor', 0, 'blade', '', {
+    armorTier: 4,
+    weaponTier: 4,
+    shieldTier: 4,
+    armorRune: 'ward',
+    weaponRune: 'ember',
+    shieldRune: 'ward',
+    accessories: 'helm4,shoulders4,amulet4,ring4',
+  })
+  // Collect dancing wisps (userData.trail) and rune planes (PlaneGeometry)
+  const wisps = []
+  let runePlanes = 0
+  m.traverse((o) => {
+    if (o.userData?.trail) wisps.push(o)
+    if (o.isMesh && o.geometry?.type === 'PlaneGeometry') runePlanes++
+  })
+  assert.equal(wisps.length, 2, 'legendary weapon + armor should attach both weapon and body dancing wisps')
+  assert.equal(runePlanes, 3, 'weapon, armor and shield each carry an engraved rune script plate')
+
+  // During active phase wisps are visible and move; during rest phase they hide cleanly.
+  m.animate(1.0, 0, 0)
+  assert.ok(wisps[0].visible)
+  const posA = wisps[0].userData.core.position.clone()
+  m.animate(1.4, 0, 0)
+  assert.notDeepEqual(wisps[0].userData.core.position.toArray(), posA.toArray())
+  m.animate(3.8, 0, 0)
+  assert.equal(wisps[0].visible, false)
+})
