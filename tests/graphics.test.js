@@ -666,3 +666,31 @@ test('Higher weapon tiers grow visually distinct and richer in 2D icons and 3D m
     assert.ok(countVerts(leg) > countVerts(low), weapon + ' tier 4 must be richer than tier 0')
   }
 })
+
+test('All 10 wearable armor and jewelry slots scale visually across tiers 0-4 in 2D icons and 3D character models', async () => {
+  const { art } = await import('../client/itemArt.js')
+  for (const base of ['armor', 'helm', 'shoulders', 'cloak', 'legs', 'boots', 'gorget', 'bracers', 'ring', 'amulet']) {
+    const positions = [0, 1, 2, 3, 4].map((t) => {
+      const html = art(t ? base + t : base)
+      assert.ok(html.includes('ruestung.webp'), base + t + ' uses ruestung.webp')
+      return html.match(/background-position:[^;"]+/)?.[0]
+    })
+    assert.equal(new Set(positions).size, 5, base + ' must have 5 distinct tier icons')
+  }
+  const countVerts = (m) => {
+    let n = 0
+    m.traverse((o) => {
+      if (o.geometry?.attributes?.position) n += o.geometry.attributes.position.count
+    })
+    return n
+  }
+  const t0 = hero('armor', 0, 'blade', '', {
+    armorTier: 0,
+    accessories: 'helm,shoulders,cloak,legs,boots,gorget,bracers,ring,amulet',
+  })
+  const t4 = hero('armor', 0, 'blade', '', {
+    armorTier: 4,
+    accessories: 'helm4,shoulders4,cloak4,legs4,boots4,gorget4,bracers4,ring4,amulet4',
+  })
+  assert.ok(countVerts(t4) > countVerts(t0), 'tier 4 full armor/jewelry must carry richer 3D detail than tier 0')
+})

@@ -88,10 +88,29 @@ weaponAtlasRows.forEach((base, row) => {
     )
   }
 })
+const armorAtlasRows = ['armor', 'helm', 'shoulders', 'cloak', 'legs', 'boots', 'gorget', 'bracers', 'ring', 'amulet']
+armorAtlasRows.forEach((base, row) => {
+  for (let tier = 0; tier < 5; tier++) {
+    const id = tier ? base + tier : base
+    artwork.set(
+      id,
+      'background-image:url(art/ruestung.webp);background-size:500% 1000%;background-position:' +
+        (tier * 100) / 4 +
+        '% ' +
+        (row * 100) / 9 +
+        '%',
+    )
+  }
+})
 export function art(id, runeId) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)
-  const key = artwork.has(id) ? id : piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
+  const fallbackTierKey = piece?.base && piece.tier >= 4 ? piece.base + '4' : piece?.base
+  const key = artwork.has(id)
+    ? id
+    : fallbackTierKey && artwork.has(fallbackTierKey)
+      ? fallbackTierKey
+      : piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
   const style = artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier

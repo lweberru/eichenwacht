@@ -1943,12 +1943,18 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   const wRune = weaponRune && runes[weaponRune]?.hex
   const sRune = shieldRune && runes[shieldRune]?.hex
   const pieces = {}
+  const pieceTiers = {}
   let sigil, light
   for (const id of kit.accessories?.split(',') || []) {
     const v = gear[id]
-    if (v) pieces[v.place] = v.glow || tierColor(v.tier, 0x899eaa)
+    if (v) {
+      pieces[v.place] = v.glow || tierColor(v.tier, 0x899eaa)
+      pieceTiers[v.place] = v.tier || 0
+    }
     if (v?.glow) light = v.glow
   }
+  const tierTrim = (t) => (t >= 4 ? 0xffdf78 : t >= 3 ? gold : t >= 2 ? 0xd0e8ff : t >= 1 ? 0xd9a14a : iron)
+  const tierGem = (t) => (t >= 4 ? 0xffdf78 : t === 3 ? 0xd07cff : t === 2 ? 0x4cc8ff : t === 1 ? 0x5ef08a : 0xcbd5dc)
   const rider = mount ? animal(mount, true) : null
   const edge = tierColor(weaponTier, 0xd6e6f4)
   const root = new T.Group(),
@@ -2122,33 +2128,69 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     )
     cyl(edging, -0.182, 1.845, 0.205, 0.048, 0.03, 1, 16, PI / 2)
     oval(0x285454, -0.182, 1.847, 0.224, 0.031, 0.034, 0.019)
+    // Progressive breastplate crest & regal trim for equipped torso armor (tier 1..4)
+    if (variant === 'armor' && (armorTier || 0) >= 1) {
+      const at = armorTier || 0
+      const aTrim = tierTrim(at),
+        aGem = tierGem(at)
+      for (const s of [-1, 1]) {
+        box(aTrim, s * 0.14, 1.66, 0.21, 0.055, 0.26, 0.04, 0, 0, s * 0.36)
+        if (at >= 3) box(aTrim, s * 0.19, 1.5, 0.19, 0.045, 0.22, 0.04, 0, 0, -s * 0.25)
+      }
+      if (at >= 2) oval(aGem, 0, 1.69, 0.225, 0.052 + at * 0.008, 0.068 + at * 0.008, 0.025)
+      if (at >= 4) {
+        for (let i = 0; i < 6; i++) {
+          const a = (i * PI) / 3
+          box(0xffdf78, Math.cos(a) * 0.13, 1.69 + Math.sin(a) * 0.13, 0.22, 0.022, 0.07, 0.02, 0, 0, a + PI / 2)
+        }
+      }
+    }
   })
-  if (pieces.gorget)
-    part(body, 0, 1.88, 0, 'gorget' + pieces.gorget, () => {
+  if (pieces.gorget) {
+    const gt = pieceTiers.gorget || 0
+    part(body, 0, 1.88, 0, 'gorget' + pieces.gorget + 't' + gt, () => {
       form('gorget', pieces.gorget, [
         [-0.064, 0.23, 0.184],
         [0.036, 0.19, 0.152],
         [0.091, 0.139, 0.136],
         [0.127, 0.142, 0.137],
       ])
-      form('rim', edging, [
+      form('rim', gt >= 1 ? tierTrim(gt) : edging, [
         [0.114, 0.145, 0.14],
         [0.13, 0.144, 0.139],
       ])
+      if (gt >= 2) oval(tierGem(gt), 0, 0.04, 0.19, 0.038 + gt * 0.006, 0.046 + gt * 0.006, 0.02)
+      if (gt >= 3)
+        for (const s of [-1, 1]) box(tierTrim(gt), s * 0.16, 0.09, 0.12, 0.05, 0.09, 0.04, 0, -s * 0.5, s * 0.25)
     })
-  if (pieces.amulet)
-    part(body, 0, 1.68, 0, 'amulet' + pieces.amulet, () => {
+  }
+  if (pieces.amulet) {
+    const amt = pieceTiers.amulet || 0
+    part(body, 0, 1.68, 0, 'amulet' + pieces.amulet + 't' + amt, () => {
+      const chain = amt >= 1 ? tierTrim(amt) : gold
       for (const j of [-1, 1]) {
-        beam(gold, j * 0.168, 0.211, 0.136, j * 0.105, 0.086, 0.211, 0.014)
-        beam(gold, j * 0.105, 0.086, 0.211, 0, 0.01, 0.247, 0.014)
+        beam(chain, j * 0.168, 0.211, 0.136, j * 0.105, 0.086, 0.211, 0.014 + amt * 0.002)
+        beam(chain, j * 0.105, 0.086, 0.211, 0, 0.01, 0.247, 0.014 + amt * 0.002)
       }
-      oval(gold, 0, 0, 0.249, 0.055, 0.073, 0.021)
-      oval(pieces.amulet, 0, 0, 0.27, 0.036, 0.05, 0.016)
+      oval(chain, 0, 0, 0.249, 0.055 + amt * 0.008, 0.073 + amt * 0.01, 0.022)
+      oval(amt >= 1 ? tierGem(amt) : pieces.amulet, 0, 0, 0.272, 0.036 + amt * 0.007, 0.05 + amt * 0.008, 0.02)
+      if (amt >= 3) {
+        for (const s of [-1, 1]) oval(chain, s * 0.075, 0.04, 0.245, 0.026, 0.032, 0.016)
+      }
     })
-  const cloak = part(body, 0, 1.927, 0, key + 'cloak' + pieces.cloak, () => {
+  }
+  const ct = pieceTiers.cloak || 0
+  const cloak = part(body, 0, 1.927, 0, key + 'cloak' + pieces.cloak + 't' + ct, () => {
     drape(pieces.cloak || silk, 0, 0.948)
-    drape(edging, 0.948, 0.96)
-    drape(silk, 0.96, 1)
+    drape(pieces.cloak && ct >= 1 ? tierTrim(ct) : edging, 0.935 - ct * 0.006, 0.962)
+    drape(pieces.cloak && ct >= 3 ? tierTrim(ct) : silk, 0.962, 1)
+    if (pieces.cloak && ct >= 2) {
+      for (const s of [-1, 1]) oval(tierTrim(ct), s * 0.21, -0.04, -0.18, 0.048, 0.048, 0.025)
+    }
+    if (pieces.cloak && ct >= 4) {
+      for (const y of [-0.28, -0.58, -0.88])
+        oval(0xffdf78, 0, y, -0.25 - Math.abs(y) * 0.14, 0.042, 0.042, 0.02)
+    }
   })
   if (bow)
     quiver = part(body, 0.234, 1.53, -0.335, 'quiver', () => {
@@ -2348,8 +2390,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       box(gold, 0, 0.03, 0.35, 0.115, 0.03, 0.04)
     }
   })
-  if (pieces.helm)
-    part(head, 0, 0, -0.045, 'helm' + pieces.helm, () => {
+  if (pieces.helm) {
+    const ht = pieceTiers.helm || 0
+    const hTrim = tierTrim(ht),
+      hGem = tierGem(ht)
+    part(head, 0, 0, -0.045, 'helm' + pieces.helm + 't' + ht, () => {
       form('helm', pieces.helm, [
         [0.116, 0.418, 0.48],
         [0.234, 0.425, 0.485],
@@ -2357,19 +2402,41 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         [0.49, 0.247, 0.31],
         [0.558, 0.038, 0.071],
       ])
-      form('brow', edging, [
+      form('brow', ht >= 1 ? hTrim : edging, [
         [0.087, 0.429, 0.484],
         [0.139, 0.436, 0.492],
       ])
-      for (const j of [-1, 1])
+      for (const j of [-1, 1]) {
         oval(pieces.helm, j * 0.34, -0.03, 0.185, 0.077, 0.219, 0.119, 0, -j * 0.39)
-      oval(gold, 0, 0.158, 0.441, 0.06, 0.098, 0.021)
-      oval(pieces.helm, 0, 0.16, 0.457, 0.037, 0.057, 0.015)
+        if (ht === 2) {
+          // Frostwacht-Helm: swept silver-sapphire side wings
+          box(hTrim, j * 0.46, 0.34, 0.02, 0.07, 0.34, 0.22, -0.35, 0, -j * 0.42)
+          box(hGem, j * 0.49, 0.42, -0.05, 0.04, 0.22, 0.1, -0.35, 0, -j * 0.42)
+        } else if (ht === 3) {
+          // Aschenvisier: dramatic curved dark-gold horns
+          cyl(hTrim, j * 0.42, 0.48, 0.1, 0.07, 0.42, 0.12, 8, -0.25, 0, -j * 0.62)
+        }
+      }
+      if (ht >= 1) {
+        // Central crest ridge
+        box(hTrim, 0, 0.56, 0.06, 0.08, 0.16, 0.48)
+      }
+      if (ht >= 4) {
+        // Kronenhelm: 5 radiant golden sovereign crown spires
+        for (let i = -2; i <= 2; i++) {
+          const a = i * 0.48
+          cyl(0xffdf78, Math.sin(a) * 0.36, 0.54 + (i === 0 ? 0.08 : 0), Math.cos(a) * 0.36, 0.065, i === 0 ? 0.36 : 0.26, 0, 6)
+        }
+      }
+      oval(ht >= 1 ? hTrim : gold, 0, 0.158, 0.441, 0.068 + ht * 0.01, 0.105 + ht * 0.012, 0.024)
+      oval(ht >= 1 ? hGem : pieces.helm, 0, 0.16, 0.46, 0.042 + ht * 0.008, 0.062 + ht * 0.01, 0.018)
     })
+  }
   head.scale.set(0.485, 0.531, 0.545)
   const fingers = []
   for (const j of [-1, 1]) {
-    const thigh = part(body, j * 0.127, 1.16, 0, 'thigh' + pieces.legs, () => {
+    const lt = pieceTiers.legs || 0
+    const thigh = part(body, j * 0.127, 1.16, 0, 'thigh' + pieces.legs + 't' + lt, () => {
       form(
         'thigh',
         pieces.legs || 0x373437,
@@ -2384,10 +2451,16 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         ],
         0.044,
       )
+      if (pieces.legs && lt >= 1) {
+        cyl(tierTrim(lt), 0, -0.26, 0.01, 0.125, 0.045, 1, 12)
+        if (lt >= 2) oval(tierTrim(lt), 0, -0.5, 0.095, 0.078, 0.09, 0.05)
+        if (lt >= 3) oval(tierGem(lt), 0, -0.5, 0.125, 0.038, 0.048, 0.022)
+      }
     })
     parts.push(thigh)
+    const bt = pieceTiers.boots || 0
     knees.push(
-      part(thigh, 0, -0.551, 0.032, 'knee' + pieces.boots, () => {
+      part(thigh, 0, -0.551, 0.032, 'knee' + pieces.boots + 't' + bt, () => {
         form(
           'calf',
           pieces.boots || leather,
@@ -2405,7 +2478,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         )
         form(
           'cuff',
-          0x68422b,
+          pieces.boots && bt >= 1 ? tierTrim(bt) : 0x68422b,
           [
             [-0.157, 0.112, 0.129, -0.018],
             [-0.129, 0.105, 0.127, -0.02],
@@ -2414,11 +2487,12 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           ],
           0.055,
         )
-        for (const h of [-0.426, -0.388]) cyl(0x855536, 0, h, -0.009, 0.092, 0.022, 1, 16)
+        for (const h of [-0.426, -0.388]) cyl(pieces.boots && bt >= 2 ? tierTrim(bt) : 0x855536, 0, h, -0.009, 0.092, 0.022, 1, 16)
+        if (pieces.boots && bt >= 3) box(tierGem(bt), 0, -0.26, 0.09, 0.05, 0.18, 0.035)
       }),
     )
     boots.push(
-      part(knees.at(-1), 0, -0.48, 0, 'boot' + pieces.boots, () => {
+      part(knees.at(-1), 0, -0.48, 0, 'boot' + pieces.boots + 't' + bt, () => {
         form(
           'shoe',
           pieces.boots || 0x3e291e,
@@ -2441,9 +2515,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           ],
           0,
         )
+        if (pieces.boots && bt >= 4) {
+          box(0xffdf78, j * 0.11, -0.01, -0.03, 0.025, 0.12, 0.14, 0.35, 0, j * 0.25)
+        }
       }),
     )
-    const upper = part(body, j * 0.307, 1.834, 0, key + 'upper' + j + pieces.shoulders, () => {
+    const sht = pieceTiers.shoulders || 0
+    const upper = part(body, j * 0.307, 1.834, 0, key + 'upper' + j + pieces.shoulders + 't' + sht, () => {
       form(
         'bicep',
         coat,
@@ -2459,9 +2537,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         0.061,
       )
       const pauldron = pieces.shoulders || (variant === 'armor' ? steel : 0x50372b)
+      const sTrim = pieces.shoulders && sht >= 1 ? tierTrim(sht) : edging
       for (let k = 0; k < 3; k++) {
         const y = k * 0.064 - 0.128,
-          r = 0.117 + k * 0.013
+          r = 0.117 + k * 0.013 + (pieces.shoulders ? sht * 0.008 : 0)
         form(
           'shoulder' + k,
           pauldron,
@@ -2474,14 +2553,31 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           ],
           0.016,
         )
-        form('seam' + k, edging, [
+        form('seam' + k, sTrim, [
           [y, r + 0.003, 0.168],
           [y + 0.009, r + 0.004, 0.167],
         ])
       }
+      if (pieces.shoulders && sht >= 2) {
+        // Flared cliff plates / ridges
+        box(sTrim, j * 0.12, 0.04, 0, 0.16, 0.055, 0.28, 0, 0, j * 0.42)
+      }
+      if (pieces.shoulders && sht === 3) {
+        // Sturmschultern: twin upward spikes + glowing amethyst gem
+        cyl(sTrim, j * 0.15, 0.18, 0.06, 0.042, 0.24, 0, 6, 0.2, 0, -j * 0.45)
+        cyl(sTrim, j * 0.15, 0.18, -0.06, 0.042, 0.22, 0, 6, -0.2, 0, -j * 0.45)
+        oval(tierGem(sht), j * 0.14, 0.01, 0, 0.042, 0.055, 0.055)
+      }
+      if (pieces.shoulders && sht >= 4) {
+        // Adlerflügel: swept golden eagle-wing pauldrons
+        box(0xffdf78, j * 0.2, 0.16, -0.04, 0.28, 0.06, 0.22, -0.25, 0, j * 0.65)
+        box(0xffdf78, j * 0.24, 0.26, -0.1, 0.24, 0.05, 0.16, -0.35, 0, j * 0.85)
+        oval(0xffdf78, j * 0.15, 0.02, 0, 0.052, 0.065, 0.065)
+      }
     })
     parts.push(upper)
-    const forearm = part(upper, 0, -0.401, 0, key + 'wrist' + j + pieces.bracers, () => {
+    const brt = pieceTiers.bracers || 0
+    const forearm = part(upper, 0, -0.401, 0, key + 'wrist' + j + pieces.bracers + 't' + brt, () => {
       form(
         'sleeve',
         coat,
@@ -2506,7 +2602,9 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         0.025,
       )
       for (const y of [-0.301, -0.161])
-        cyl(0x997047, 0, y, -0.211 * y, y < -0.2 ? 0.085 : 0.099, 0.023, 1.023, 16, -0.21)
+        cyl(pieces.bracers && brt >= 1 ? tierTrim(brt) : 0x997047, 0, y, -0.211 * y, y < -0.2 ? 0.085 : 0.099, 0.023, 1.023, 16, -0.21)
+      if (pieces.bracers && brt >= 2) oval(tierGem(brt), j * 0.08, -0.23, 0.04, 0.032, 0.052, 0.032)
+      if (pieces.bracers && brt >= 4) box(0xffdf78, j * 0.095, -0.22, 0.02, 0.028, 0.19, 0.055)
       oval(skin, 0, -0.39, 0.071, 0.058, 0.094, 0.067, -0.13)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
