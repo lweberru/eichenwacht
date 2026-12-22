@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.74.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.75.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -317,6 +317,9 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.75.0** hat 530 automatisierte Tests bestanden: **Erste mittelalterliche 3D-Ortschaftsgebäude (Phase 2) & automatische Tag-/Nacht-Straßenlaternen (Phase 3)** über das generische Toggle **`3D-Modelle · Neu (3D-Ausbau)`** (`client/realisticWorld.js`, `client/view.js`, `client/art/buildings/{bakery,tavern,smithy,streetlamp}.glb`, `docs/3D-AUSBAU.md`, `tests/graphics.test.js`):
+  - **Fachwerk-Bäckerei** (`bakery.glb`, 512 KB, mit Steinbackofen, rotem Biberschwanzdach & offenem Brotladen), **zweistöckige Wirtschaft/Taverne** (`tavern.glb`, 538 KB, Naturstein-Erdgeschoss, vorkragendes Fachwerk, Fässer & Bank) und **Dorfschmiede** (`smithy.glb`, 434 KB, offene Esse, Amboss, Schornstein & Hufeisenschild) ersetzen bei aktiviertem 3D-Ausbau automatisch alle Bäckereien, Wirtshäuser & Schmieden in allen Ortschaften.
+  - **Mittelalterliche 3D-Straßenlaternen** (`streetlamp.glb`, 263 KB) an allen 63 Ortslaternen inkl. **Tag-/Nacht-Automatik**: tagsüber vollständig aus, ab Dämmerung & nachts warm flackernd eingeschaltet samt leuchtendem Laternenkern und dynamischen Punktlichtern auf den nächsten Laternen.
 - **0.74.0** hat 530 automatisierte Tests bestanden: **Alle 6 3D-Charakter-Archetypen (m/w) + 4 echte 3D-Waffen + Durchbruch bei der Gesichtsqualität (`Mat_Face`) + Archivierung aller Nano-Banana-3-Quellbilder & Prompts** (`client/art/avatars/hero-{ranger,knight,mage}{,-f}.glb`, `client/art/weapons/{bow-ranger,sword-knight,shield-knight,staff-mage}.glb`, `client/realisticHero.js`, `client/view.js`, `client/wardrobe.js`, `client/character.js`, `tools/studio/sources/`):
   - **Gestochen scharfe AAA-Gesichter (`Mat_Face`)** auf allen 6 Figuren (nahtfreies planares Gesichtsmaterial mit direktem 2K-Ausschnitt aus den Nano-Banana-3-Turnarounds statt der fragmentierten 40-px-Körper-UVs).
   - **Automatische Archetypen-Wahl** bei aktiviertem **`3D-Modelle · Neu (3D-Ausbau)`**: **Ritter / Kriegerin** bei angelegter Rüstung, **Magier / Magierin** bei Zauberstab oder Robe, **Waldläufer / Waldläuferin** bei leichter Kleidung/Bogen – inkl. echtem **3D-Ritterschwert**, **3D-Eichen-/Stahl-Rundschild**, **3D-Kristall-Magierstab** und **3D-Reisebogen**.

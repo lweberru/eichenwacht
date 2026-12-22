@@ -53,11 +53,11 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 ## Phase 2 · Ortschaften & passende mittelalterliche Gebäude
 
-Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefer-/Ziegel-/Strohdächer), jedes Gewerk auf den ersten Blick erkennbar:
+Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefer-/Ziegel-/Strohdächer), jedes Gewerk auf den ersten Blick erkennbar (über das generische Toggle **`3D-Modelle · Neu (3D-Ausbau)`**):
 
-- [ ] **Bäckerei** (Steinofen-Schornstein, Auslage/Brotregal, Mehlsäcke, Zunftschild mit Brezel/Brot)
-- [ ] **Mittelalterliche Wirtschaft / Taverne** (mehrstöckiges Fachwerk, einladender Eingang, Fässer, Holzbänke, Ausschank-Schild)
-- [ ] **Schmiede** (offener Esse-Anbau, Amboss, Schornstein mit Glut, Werkzeugregal, Hufeisen-/Amboss-Schild)
+- [x] **Bäckerei** (Fachwerk-Bäckerei mit rotem Biberschwanzdach, Steinbackofen-Schornstein, offenem Brot-Verkaufsladen & Mehlsäcken – `client/art/buildings/bakery.glb`, 512 KB, alle 7 Bäckereien, `0.75.0`)
+- [x] **Mittelalterliche Wirtschaft / Taverne** (zweistöckiges Fachwerk über Naturstein-Erdgeschoss, Gaube, Holzfässer, Bank & Sprossenfenster – `client/art/buildings/tavern.glb`, 538 KB, alle Wirtshäuser, `0.75.0`)
+- [x] **Schmiede** (einstöckige Stein-/Fachwerk-Dorfschmiede mit offenem Esse-Anbau, Amboss, Schornstein & Hufeisen-Schild – `client/art/buildings/smithy.glb`, 434 KB, alle 7 Schmieden, `0.75.0`)
 - [ ] **Schneiderei / Gewandhaus** (Stoffballen, Markise, Schaufenster/Auslage, Nadel-/Schere-Schild)
 - [ ] **Kräuterladen / Alchemist** (getrocknete Kräuterbündel, Glaskolben, Holzkisten, Mörser-Schild)
 - [ ] **Handelshaus / Bank & Gildenhalle** (repräsentativer Stein-/Fachwerkbau, mehrstöckig, Wappenbanner)
@@ -68,8 +68,8 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 3 · Straßenlaternen & Tag-/Nacht-Atmosphäre in den Ortschaften
 
-- [ ] **Mittelalterliche Straßenlaternen** (geschmiedete Eisenlaternen an Holz-/Steinpfosten und Hauswänden) entlang der Ortswege & Plätze
-- [ ] **Tag-/Nacht-Automatik**: Laternen schalten sich **nachts automatisch ein** (warmes flackerndes Licht + Lichtkegel/Halo) und **tagsüber automatisch aus**
+- [x] **Mittelalterliche Straßenlaternen** (geschmiedete Hängelaterne an Eichenholzpfosten auf Steinsockel – `client/art/buildings/streetlamp.glb`, 263 KB, alle 63 Ortslaternen, `0.75.0`)
+- [x] **Tag-/Nacht-Automatik**: Alle 63 Ortslaternen schalten sich **nachts automatisch ein** (warmes flackerndes Laternenlicht, leuchtender Kern + dynamische Punktlichter auf den nächsten Laternen) und **tagsüber automatisch aus** (`client/view.js`, `client/realisticWorld.js`, `0.75.0`)
 - [ ] **Warme beleuchtete Gebäudefenster** bei Dämmerung & Nacht (inkl. Taverne, Bäckerei, Schmiede-Glut)
 
 ---

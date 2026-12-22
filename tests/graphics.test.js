@@ -763,9 +763,19 @@ test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safe
     'weapons/sword-knight.glb',
     'weapons/shield-knight.glb',
     'weapons/staff-mage.glb',
+    'buildings/bakery.glb',
+    'buildings/tavern.glb',
+    'buildings/smithy.glb',
+    'buildings/streetlamp.glb',
   ]) {
     const buf = readFileSync(new URL('../client/art/' + rel, import.meta.url))
     assert.equal(buf.subarray(0, 4).toString('ascii'), 'glTF', rel + ' must have valid glTF binary header')
     assert.ok(buf.length > 50_000 && buf.length < 2_500_000, rel + ' stays compact for web & iPad')
   }
+  const { buildingKeyFor } = await import('../client/realisticWorld.js')
+  assert.equal(buildingKeyFor({ type: 'venue', kind: 'baker' }), 'bakery')
+  assert.equal(buildingKeyFor({ type: 'venue', kind: 'inn' }), 'tavern')
+  assert.equal(buildingKeyFor({ type: 'inn' }), 'tavern')
+  assert.equal(buildingKeyFor({ type: 'venue', kind: 'forge' }), 'smithy')
+  assert.equal(buildingKeyFor({ type: 'lamp' }), 'streetlamp')
 })

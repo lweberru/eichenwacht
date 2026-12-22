@@ -24,6 +24,7 @@ import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { realisticHero, isRealisticReady, getAvatarMode, onAvatarReady } from './realisticHero.js'
+import { realisticPropKey, realisticProp, onWorld3dReady } from './realisticWorld.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
@@ -185,8 +186,12 @@ export function createView(canvas) {
   const fishSchool = createFishSchool(scene, lowQuality())
   const vessels = new Map()
   let avatarEpoch = 0
+  let world3dEpoch = 0
   onAvatarReady(() => {
     avatarEpoch++
+  })
+  onWorld3dReady(() => {
+    world3dEpoch++
   })
   for (const p of piers.slice(1)) {
     const dock = jetty()
@@ -229,8 +234,23 @@ export function createView(canvas) {
   scene.add(gem)
   const aura = glow(0x34faff, 4, f.x, 3.5, f.z + 0.35)
   for (const o of objects.filter((o) => o.type === 'brazier')) glow(0xff811c, 4.9, o.x, 1.08, o.z + 0.44)
-  for (const o of objects.filter((o) => o.type === 'lamp'))
-    glow(0xffa718, 2.3, o.x + 0.72 * Math.cos(o.a), 2.72, o.z - 0.72 * Math.sin(o.a) + 0.21)
+  const lampGlows = objects
+    .filter((o) => o.type === 'lamp')
+    .map((o) => {
+      const gx = o.x + 0.56 * Math.cos(o.a || 0)
+      const gz = o.z - 0.56 * Math.sin(o.a || 0)
+      const gy = altitude(o) + 2.56
+      const sprite = glow(0xffa718, 2.6, gx, gy, gz)
+      sprite.visible = false
+      return { o, sprite, x: gx, y: gy, z: gz }
+    })
+  // Two pooled warm streetlamp lights that automatically illuminate the nearest town lamps at night (OFF by day!)
+  const lampLights = [0, 1].map(() => {
+    const l = new T.PointLight(0xffa942, 0, 16, 1.55)
+    l.visible = false
+    scene.add(l)
+    return l
+  })
   for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
   const shopkeepers = new Map()
   for (const [i, { x, z, id }] of traders.entries()) {
@@ -489,13 +509,24 @@ export function createView(canvas) {
         : o.type === 'seal' && activated(state.me, depthAt(o).x, o.index)
           ? 9
           : o.style
+      const r3dKey = realisticPropKey(o)
+      const r3dTag = r3dKey ? r3dKey + ':' + world3dEpoch : ''
       let m = props.get(o.id)
-      if (!m || m.style !== style || m.decor !== o.decor || m.wear !== o.wear || m.size !== o.size) {
+      if (
+        !m ||
+        m.style !== style ||
+        m.decor !== o.decor ||
+        m.wear !== o.wear ||
+        m.size !== o.size ||
+        (m.r3dTag || '') !== r3dTag
+      ) {
         if (m) scene.remove(m)
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
           m.position.set(o.x, 1, o.z)
           m.scale.setScalar(0.68)
+        } else if (r3dKey) {
+          m = realisticProp(r3dKey, o) || model(o)
         } else m = model(stump ? { ...o, type: 'stump' } : style === o.style ? o : { ...o, style })
         if (o.type === 'brazier' && o.until) {
           const flame = glow(0xff9233, 4, 0, 1.27, 0)
@@ -508,6 +539,7 @@ export function createView(canvas) {
         m.wear = o.wear
         m.size = o.size
         m.style = style
+        m.r3dTag = r3dTag
         m.position.y += altitude(o)
         props.set(o.id, m)
         scene.add(m)
@@ -562,11 +594,15 @@ export function createView(canvas) {
         if (frame.perspective && !hidden && inn && o.r)
           structures.push({ o, height: height + altitude(o) })
         const activeTree = tree && hidden && target?.id === o.id && Math.hypot(lateral, dz) < o.r + 2.45
-        m.material = hidden
-          ? activeTree && (Math.abs(lateral) > 1.05 || dz < -0.55)
-            ? selectedTrunk
-            : faint
-          : m.base
+        if (m.isRealistic3d) {
+          m.visible = !hidden
+        } else {
+          m.material = hidden
+            ? activeTree && (Math.abs(lateral) > 1.05 || dz < -0.55)
+              ? selectedTrunk
+              : faint
+            : m.base
+        }
         if (m.leaves) {
           m.leaves.visible = !hidden || activeTree
           m.leaves.material = activeTree ? dimLeaves(m.canopy) : m.canopy
@@ -786,6 +822,33 @@ export function createView(canvas) {
     water.material.uniforms.daylight.value = waterDaylight
     worldBorder.update(!p.room && !underground, waterDaylight)
     sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
+    // Automatic Day/Night streetlamps across all towns: OFF in daylight, warm flickering glow + point light at night!
+    const lampOn = !p.room && !underground && night >= 0.08
+    const lampPower = lampOn ? Math.min(1, (night - 0.08) / 0.35) : 0
+    const nearLamps = []
+    for (let i = 0; i < lampGlows.length; i++) {
+      const lg = lampGlows[i]
+      const flick = 0.9 + 0.1 * Math.sin(t * 9.3 + i * 2.1)
+      lg.sprite.visible = lampOn
+      if (lampOn) {
+        lg.sprite.material.opacity = 0.86 * lampPower * flick
+        lg.sprite.scale.setScalar(2.4 + 0.55 * lampPower * flick)
+        const d2 = (lg.x - x) ** 2 + (lg.z - z) ** 2
+        if (d2 < 36 * 36) nearLamps.push({ lg, d2, flick })
+      }
+      const pm = props.get(lg.o.id)
+      if (pm?.lampBulb) pm.lampBulb.visible = lampOn
+    }
+    nearLamps.sort((a, b) => a.d2 - b.d2)
+    for (let i = 0; i < lampLights.length; i++) {
+      const pl = lampLights[i]
+      const hit = nearLamps[i]
+      pl.visible = Boolean(hit && lampOn)
+      if (pl.visible) {
+        pl.position.set(hit.lg.x, hit.lg.y + 0.25, hit.lg.z)
+        pl.intensity = 18 * lampPower * hit.flick
+      }
+    }
     selection.material.color.set(
       state.me.ward > state.now || state.me.aegis > state.now || state.me.brace > state.now
         ? 0x79ffff
