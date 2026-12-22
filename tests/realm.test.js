@@ -528,9 +528,11 @@ test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team
   position(a.p, boss, 1)
   position(b.p, boss, 1)
   const before = [a.p.bag.gold, b.p.bag.gold]
+  g.hurt(b.p, 45, boss)
   g.hit(a.p, boss, boss.max)
   assert.ok(!g.hunts.boss)
-  assert.equal(a.p.bag.core, 3)
+  assert.equal(a.p.bag.core + b.p.bag.core, 3)
+  assert.ok(a.p.bag.core && b.p.bag.core)
   assert.equal(a.p.bag.gold, before[0] + 450)
   assert.equal(b.p.bag.gold, before[1] + 450)
   assert.equal(g.db.loot.length, 0)

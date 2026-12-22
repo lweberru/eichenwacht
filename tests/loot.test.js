@@ -5,7 +5,9 @@ import { monsterSource, treasure } from '../server/rewards.js'
 import { gear, slots, prepare, bonuses } from '../client/gear.js'
 import { bosses, favored, rates, relicId, totalChance, crownTier } from '../client/finds.js'
 import { species, floors } from '../client/depths.js'
-import { recipes, price, names } from '../client/world.js'
+import { recipes, price, names, spells } from '../client/world.js'
+import { pulseLife } from '../server/magic.js'
+import { share } from '../server/contributions.js'
 import { chapters, palace, court } from '../client/crown.js'
 import { chroniclePanel } from '../client/chronicle.js'
 import { potionPower, regeneration, healingPower } from '../client/vitals.js'
@@ -91,7 +93,7 @@ test('Every damaging species has a themed pool, peaceful animals never roll, and
   assert.match(page, /Beute|Weltboss/)
   assert(!page.includes('undefined'))
 })
-test('One personal equipment roll per nearby teammate, even a healer. Only public finds reveal a name, item and source', () => {
+test('A tank and a pure healer get independent rolls. Idle members and spectators get no loot', () => {
   const g = new Game({ spawns: [] })
   const a = character(g, 'Asta'),
     b = character(g, 'Birk'),
@@ -103,15 +105,20 @@ test('One personal equipment roll per nearby teammate, even a healer. Only publi
   c.p.z += 19
   d.s.away = true
   delete e.p.team
-  const m = { ...point, id: 'mob', type: 'wolf', level: 4, hp: 3, max: 30, seconds: 20 }
-  // Killer misses, unarmed teammate gets epic boots. No further rolls on a repeated hit.
+  const m = { ...point, id: 'mob', type: 'wolf', level: 4, hp: 30, max: 30, seconds: 20 }
+  g.hurt(a.p, 24, m)
+  b.p.weapon = 'magic'
+  b.send('cast', { spell: 'heal', id: a.p.id })
+  assert.equal(a.p.hp, 100)
+  // Tank misses, healer gets epic boots. No further rolls on a repeated hit.
+  g.shareRoll = () => 0.75
   const rolls = [0.999, 0, 0, 0]
   g.lootRoll = () => {
     assert.ok(rolls.length)
     return rolls.shift()
   }
-  g.hit(a.p, m, 5)
-  g.hit(a.p, m, 5)
+  g.hit(a.p, m, 50)
+  g.hit(a.p, m, 50)
   assert.equal(rolls.length, 0)
   assert.equal(a.p.bag.boots3, undefined)
   assert.equal(b.p.bag.boots3, 1)
@@ -127,6 +134,170 @@ test('One personal equipment roll per nearby teammate, even a healer. Only publi
   assert.equal(e.p.bag.boots4, undefined)
   assert.equal(a.news().length, 1)
 })
+test('A small contribution scales every equipment rarity equally without raising the full rate', () => {
+  for (const [source, row] of Object.entries(rates)) {
+    const counts = [0, 0, 0, 0, 0]
+    for (let n = 0; n < 20000; n++) {
+      const v = treasure({}, source, sequence((n + 0.5) / 20000), 'dragon', 0.5)
+      if (v) counts[v.tier - 1]++
+    }
+    assert.deepEqual(counts, row, source)
+  }
+  assert.equal(treasure({}, 'boss', () => 0, 'dragon', 0), undefined)
+})
+
+const fightSite = { x: 95, z: -227 }
+function combatants(...keys) {
+  const g = new Game({ spawns: [] })
+  const party = keys.map((key) => {
+    const member = character(g, key)
+    Object.assign(member.p, fightSite)
+    return member
+  })
+  const mob = { ...fightSite, id: 'enemy', type: 'wolf', level: 4, hp: 100, max: 100, seconds: 20 }
+  g.mobs = [mob]
+  return { g, party, mob }
+}
+
+test('Two teams and a solo player earn personal loot, independent of the last hit and overkill', () => {
+  for (const last of [0, 2]) {
+    const { g, party: [a, b, c, idle], mob } = combatants('Arno', 'Bela', 'Cora', 'Dora')
+    a.p.team = idle.p.team = 'one'
+    b.p.team = 'two'
+    b.p.z += 24
+    let rolls = 0
+    g.lootRoll = () => {
+      rolls++
+      return 0.01 // wild4 at 3.5%, miss for a 1% contributor even with a huge finishing hit
+    }
+    g.hit(b.p, mob, 49)
+    g.hit(last === 0 ? c.p : a.p, mob, last === 0 ? 1 : 50)
+    g.hit(last === 0 ? a.p : c.p, mob, 99999)
+    assert.equal(rolls, 7) // two successful gear rolls consume two further draws each
+    for (const player of [a, b]) assert.equal(player.personal()[0].items.boots1, 1)
+    for (const player of [c, idle]) assert.equal(player.p.bag.boots1, undefined)
+    assert.ok(c.messages.some((m) => m.log?.includes('5 % der Tabellenchance')))
+    assert.equal(idle.personal().length, 0)
+    assert.equal([a, b, c].reduce((n, member) => n + member.p.bag.gold - 10, 0), 9)
+    assert.equal(g.teams.contributions.fights.size, 0)
+  }
+})
+
+test('One tank, one healer and an unrelated attacker can all earn the full rate on one monster', () => {
+  const { g, party: [tank, caster, archer], mob } = combatants('Tank', 'Heiler', 'Jäger')
+  tank.p.team = caster.p.team = 'duo'
+  caster.p.weapon = 'magic'
+  g.hurt(tank.p, 34, mob)
+  caster.send('cast', { spell: 'heal', id: tank.p.id })
+  g.lootRoll = () => 0.034
+  g.hit(archer.p, mob, 100)
+  for (const member of [tank, caster, archer]) {
+    assert.equal(member.p.bag.boots1, 1)
+    assert.equal(member.personal()[0].items.gold, 3)
+  }
+})
+
+test('Group healing and Lifeflow only credit the caster for real wounds from each monster', () => {
+  for (const spell of ['spring', 'chorus', 'lifeflow']) {
+    const { g, party: [tank, mage, attacker], mob } = combatants('Tank', 'Magier', 'Bogen')
+    tank.p.team = mage.p.team = 'duo'
+    mage.p.weapon = 'magic'
+    mage.p.skills.magic = mage.p.skills.heal = 100
+    mage.p.book = [spell]
+    for (const id of Object.keys(spells[spell].cost)) mage.p.bag[id] = 50
+    const other = { ...mob, id: 'second' }
+    const flow = spell === 'lifeflow'
+    const cast = () => mage.send('cast', { spell, id: tank.p.id })
+    if (flow) cast()
+    g.hurt(tank.p, 30, mob)
+    g.hurt(tank.p, 30, other)
+    const before = tank.p.hp
+    if (flow) {
+      g.now += 1000
+      pulseLife(g, tank.p)
+    } else cast()
+    const healed = tank.p.hp - before
+    assert.ok(healed > 0, spell)
+    for (const m of [mob, other]) {
+      const rows = g.teams.contributions.fights.get(m)
+      assert.equal(rows.get(mage.p.id).healed, healed / 2, spell)
+      assert.equal(rows.get(tank.p.id).taken, (100 - before) / 2)
+      g.hit(attacker.p, m, 100)
+    }
+  }
+})
+
+test('Healing other injuries, self healing, shields and overheal cannot create credit', () => {
+  const { g, party: [tank, mage], mob } = combatants('Tank', 'Magier')
+  g.hurt(tank.p, 25, mob)
+  const rows = g.teams.contributions.fights.get(mob)
+  g.support(mage.p, tank.p, 1)
+  assert.ok(!rows.has(mage.p.id))
+  g.support(tank.p, tank.p, 25, true)
+  tank.p.hp = 100
+  g.support(mage.p, tank.p, 100, true)
+  g.hurt(tank.p, 24, { type: 'fireTrap' })
+  g.support(mage.p, tank.p, 20, true)
+  assert.ok(!rows.has(mage.p.id))
+  assert.equal(rows.get(tank.p.id).healed, 0)
+})
+
+test('Active duty, life, instance, expiration and respawn are checked separately for each opponent', () => {
+  const { g, party, mob } = combatants('Alt', 'Fort', 'Tot', 'Fremd', 'Sieger')
+  const [old, away, dead, other, winner] = party
+  g.hit(old.p, mob, 10)
+  g.now += 60001
+  for (const member of [away, dead, other]) g.hit(member.p, mob, 10)
+  away.s.away = true
+  dead.p.death = { at: g.now }
+  Object.assign(other.p, { x: floors[0].x, z: 0 })
+  g.lootRoll = () => 0
+  g.hit(winner.p, mob, 100)
+  for (const p of [old, away, dead, other]) assert.equal(p.personal().length, 0)
+  assert.equal(winner.personal()[0].items.gold, 9)
+  mob.hp = mob.max
+  g.hit(old.p, mob, 100)
+  assert.equal(old.personal()[0].items.gold, 9)
+  assert.equal(winner.personal().length, 1)
+})
+
+test('Damage, tanking and healing earn the same full rate at their respective 20 percent thresholds', () => {
+  const { g, party: [lead, fighter, tank, healer, other], mob } = combatants('Lena', 'Fei', 'Tom', 'Heidi', 'Ole')
+  const rewards = g.teams.contributions
+  mob.hp = mob.max = 1000
+  rewards.hit(mob, lead.p, 800)
+  rewards.hit(mob, fighter.p, 200)
+  rewards.hurt(tank.p, mob, 40)
+  tank.p.hp -= 40
+  rewards.heal(tank.p, healer.p, 40)
+  rewards.hurt(lead.p, mob, 140)
+  rewards.hurt(other.p, mob, 20)
+  assert.deepEqual(rewards.finish(mob).map((r) => r.weight), [1, 1, 1, 1, 0.5])
+})
+
+test('A nearly defeated monster does not give a new attacker full odds after the earlier party left', () => {
+  const { g, party: [first, finisher], mob } = combatants('Zuerst', 'Zuletzt')
+  g.hit(first.p, mob, 99)
+  g.now += 61000
+  g.teams.expire()
+  g.lootRoll = () => 0.01
+  g.hit(finisher.p, mob, 99)
+  assert.deepEqual(finisher.personal()[0].items, { gold: 9, ore: 1 })
+  assert.ok(finisher.messages.some((m) => m.log?.includes('5 % der Tabellenchance')))
+})
+
+test('Unequal gold, materials, scrolls and boss cores are never duplicated or lost', () => {
+  const bag = { gold: 901, core: 3, scroll: 1, ore: 6 }
+  for (const offset of [0, 0.25, 0.5, 0.99999]) {
+    const party = [1, 1, 0.25].map((weight) => ({ weight, items: {} }))
+    share(bag, party, () => offset)
+    for (const [key, count] of Object.entries(bag)) {
+      assert.equal(party.reduce((n, p) => n + (p.items[key] || 0), 0), count)
+    }
+    assert.ok(party[2].items.gold < party[0].items.gold)
+  }
+})
+
 test('Rare items stay private and equipping a legendary item or reconnecting cannot trigger a banner', () => {
   const g = new Game({ spawns: [] }),
     a = character(g, 'Fara'),

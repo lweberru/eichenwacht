@@ -68,7 +68,7 @@ function equipmentGuide() {
     })
     .join('')
   return (
-    '<p>Jede berechtigte Figur hat einen Wurf auf Ausrüstung. Zum Team gehören hier aktive Mitglieder in Sichtweite bis 18 m. Die Farben zeigen die Güte. Die Prozentwerte gelten je Sieg oder Abschluss.</p>' +
+    '<p>Gegen Monster würfelt jede aktiv beteiligte Figur selbst, auch ohne Team. Schaden austeilen, Treffer einstecken und andere heilen zählen. Ab 20 % Beitrag gilt die volle Tabellenchance, bei 10 % die halbe. Nach 60 Sekunden ohne Beitrag verfällt der Anspruch. Truhen und Aufträge behalten ihre angegebenen Chancen.</p>' +
     '<div class="loot-rates" data-scroll><table><thead><tr><th>Quelle</th><th>Gesamt</th>' +
     qualities
       .slice(1)

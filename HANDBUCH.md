@@ -94,7 +94,7 @@ Unter **O → Lautstärke** zeigt das Notensymbol den Titel. Der Regler **Effekt
 
 Wer angreift, getroffen oder verfolgt wird oder einen Kämpfer heilt, kann außerhalb der Dörfer weder lagern noch schlafen. Nach zwölf ruhigen Sekunden endet der Kampfstatus. Die Musik wechselt je nach Region.
 
-Monsterbeute geht direkt in den Rucksack. Aktive Teammitglieder in Sichtweite bis 18 m vom Gegner teilen das Gold und würfeln jeweils unabhängig auf Ausrüstung. Materialien und Schriftrollen gehen an die Figur mit dem letzten Treffer. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
+Monsterbeute geht direkt in den Rucksack. Du kannst durch Angriff, erlittenen Schaden oder wirksame Heilung anderer eine [persönliche Beutechance](#beutechancen) verdienen. Auch mehrere Teams und Einzelspieler können am selben Kampf teilnehmen. Spielerbeutel bleiben manuell. Nimm Team- oder Gildengepäck über die große Taste auf und gib es in bis zu 3 m Entfernung mit der Übergabetaste oder über **Team** zurück. Nach zehn Minuten oder wenn die letzte gemeinsame Team- oder Gildenzugehörigkeit endet, erfolgt die Rückgabe automatisch.
 
 Sprinten kostet zu Fuß 7 Ausdauer je Sekunde. Im Sattel sind es anfangs 6 und bei Reiten 100 noch 3. Mit 100 Ausdauer sprintest du zu Fuß auf ebenem Boden rund 14 Sekunden.
 
@@ -454,9 +454,13 @@ Der örtliche Handel führt gewöhnliche Ausrüstung. Höhere Güten stammen aus
 | Finale einer Nebenreihe | 100 % | – | 98 % | 2 % | – | – |
 | Hauptgeschichte vor dem Finale | 10 % | 8,4 % | 1,55 % | 0,05 % | – | – |
 
-Jede Zeile gibt die Wahrscheinlichkeit pro Figur und Sieg, Öffnung oder Abschluss an. Die Güten schließen einander aus. Die erste Zahl ist die Summe der fünf Güten. Gold, Materialien, Schriftrollen und feste Belohnungen wie das gewöhnliche Kettenhemd des Kronenwächters kommen getrennt dazu.
+Die Tabellen zeigen die volle Chance pro Figur und Sieg, Öffnung oder Abschluss. Die Güten schließen einander aus. Die erste Zahl ist die Summe der fünf Güten. Gold, Materialien, Schriftrollen und feste Belohnungen wie das gewöhnliche Kettenhemd des Kronenwächters kommen getrennt dazu.
 
-Der Wurf der Figur mit dem letzten Treffer gilt auch auf Distanz. Im Team erhalten lebende, aktive Mitglieder mit Sichtkontakt innerhalb von 18 m ebenfalls je einen Wurf. Beruf, Schaden und Gruppengröße ändern die Einzelchance nicht. Ein Champion oder Weltboss verwendet nur seine eigene Zeile.
+Wer in den letzten 60 Sekunden Schaden verursacht, Schaden durch das Monster erlitten oder bei anderen den Schaden genau dieses Monsters geheilt hat, erhält einen persönlichen Wurf. Das gilt auch ohne gemeinsames Team. Beim Sieg muss die Figur leben, aktiv und in derselben Welt oder Dungeoninstanz sein. Für Ausrüstung zählt der Beitrag über den laufenden Kampf. Nach 60 Sekunden ohne weiteren Beitrag verfällt er. Ein Champion oder Weltboss verwendet nur seine eigene Zeile.
+
+Die volle Tabellenchance gilt ab 20 % Beitrag. 10 % Beitrag ergeben die halbe Chance für jede Güte. Der ausgeteilte Schaden zählt relativ zu den maximalen Lebenspunkten des Monsters. Hat das Monster sich regeneriert und dadurch insgesamt mehr Schaden erlitten, zählt diese größere Summe. Dazu kommen erlittener Schaden nach Rüstung und wirksame Heilung anderer, jeweils geteilt durch den gesamten von diesem Monster verursachten Schaden. Damit ein Kratzer allein keine volle Chance bringt, verwendet die Berechnung als Mindestwert die Lebenspunkte des Monsters, höchstens 100. Bei einem Gegner mit 1.000 Lebenspunkten, der insgesamt 200 Schaden verursacht, genügen 200 ausgeteilte, 40 erlittene oder 40 bei anderen geheilte Lebenspunkte für die volle Chance. Die Anteile addieren sich. Nach einem Serverneustart beginnt die Erfassung bei null.
+
+Gold, Materialien, Schriftrollen und feste Gegenstände werden einmal erzeugt und nach denselben Gewichten aufgeteilt. Die volle Chance entspricht einem vollen Anteil. Der Zufall verteilt unteilbare Reste. Weder der letzte Treffer noch bloße Nähe sichern einen Fund.
 
 Starke Arten sind Glutdrache, Eisengolem, Eiswyvern, Lindwurm, Orkhäuptling, Frostmammut, Moorhydra, Steppenmantikor, Obsidiankoloss, Erzlich. Im leichten Startgebiet gilt für alle gewöhnlichen Gegner die erste Zeile. Im Eisenschlund verwenden starke Arten die extreme Stufe. Bei Überfällen gilt mindestens die schwere Stufe. Auf der untersten Ebene jedes Dungeons gilt für den Kronenwächter die Zeile am Kronenschatz.
 

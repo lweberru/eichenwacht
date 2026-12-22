@@ -90,13 +90,19 @@ test('Single payout includes assists and disconnected contributors across restar
   const [a, b] = sessions,
     members = g.events.data.active.members
   g.create('other', 'Zuschauer')
+  // Both solo characters are fighting this wave on the surface.
+  for (const s of [a, b]) Object.assign(s.p, { x: members[0].x, z: members[0].z })
+  g.shareRoll = () => 0.75
   g.hit(a.p, members[0], 1)
   g.hit(b.p, members[0], 300)
+  const assistGold = a.p.bag.gold
+  assert.ok(assistGold > 10)
   const gold = b.p.bag.gold
-  assert.ok(gold > 10)
+  assert.ok(gold > assistGold)
   g.hit(b.p, members[0], 300)
   assert.equal(b.p.bag.gold, gold)
   assert.equal(g.db.loot.length, 0)
+  for (const s of [a, b]) Object.assign(s.p, { x: 0, z: 0 })
   const saved = reload(g)
   const msgs = []
   saved.login('c1', (m) => {
@@ -107,7 +113,7 @@ test('Single payout includes assists and disconnected contributors across restar
   const { c0, c1, other } = saved.db.players
   for (const m of saved.mobs.slice(1)) saved.hit(c1, m, 300)
   assert.equal(saved.events.snapshot().wave, 2)
-  assert.equal(c0.bag.gold, 10)
+  assert.equal(c0.bag.gold, assistGold)
   step(saved, 90000)
   let afterLoot
   const reward = saved.teams.reward.bind(saved.teams)
@@ -121,7 +127,7 @@ test('Single payout includes assists and disconnected contributors across restar
   assert.deepEqual(msgs, ['join', 'muster', 'wave', 'victory'])
   assert.equal(saved.mobs.length, 0)
   assert.equal(saved.db.loot.length, 0)
-  assert.equal(c0.bag.gold, 65)
+  assert.equal(c0.bag.gold, assistGold + 55)
   assert.ok(afterLoot > gold)
   assert.equal(earnings, afterLoot + 55)
   assert.equal(c1.bag.gold, earnings)

@@ -96,11 +96,21 @@ test('Alert travels through packs but not between species, hunters pursue healer
     chooseTarget(g, m, [p, b.p], () => true),
     p,
   )
-  b.p.aidedAt = g.now
-  assert.equal(
-    chooseTarget(g, { ...m, type: 'wraith' }, [p, b.p], () => true),
-    b.p,
-  )
+  const hunter = { ...m, type: 'wraith' }
+  const select = (mob) => chooseTarget(g, mob, [p, b.p], () => true)
+  g.hurt(p, 40, hunter)
+  g.support(b.p, p, 2, true)
+  p.hp += 2
+  assert.equal(select(hunter), p)
+  g.support(b.p, p, 30, true)
+  p.hp += 30
+  assert.equal(select(hunter), b.p)
+  assert.equal(select({ ...hunter }), p)
+  g.hit(p, hunter, 1)
+  assert.equal(select(hunter), p)
+  g.now += 6000
+  assert.equal(g.teams.contributions.healingThreat(hunter, b.p), 0)
+  assert.equal(g.teams.contributions.fights.get(hunter).get(b.p.id).healed, 32)
 })
 test('Every hostile species turns to the last attacker and favours it over an injured healer', () => {
   const {
@@ -179,6 +189,30 @@ test('Champions, bosses and wild packs answer the attacker on a road but leave b
     p.invisibleUntil = g.now + 10000
     step(g)
     assert.ok(!m.target && !m.retaliation)
+  }
+})
+test('A warrior takes focus from a mage, keeps it through healing, then loses it to spell damage', () => {
+  for (const elite of [undefined, 'champion', 'boss']) {
+    const { g, p, sessions: [, mage] } = setup(2)
+    const base = { x: 95, z: -227 }
+    const m = {
+      ...base, base, elite, type: 'bear', id: 'enemy', hp: 1000, max: 1000,
+      attackAt: g.now + 30000,
+    }
+    g.mobs = [m]
+    Object.assign(p, { x: 95, z: -226, team: 'duo', hp: 40 })
+    Object.assign(mage.p, { x: 95, z: -223, team: 'duo', weapon: 'magic' })
+    g.hit(mage.p, m, 30, true)
+    step(g)
+    assert.equal(m.target, mage.p.id)
+    g.hit(p, m, 1)
+    g.handle(mage, { op: 'cast', spell: 'heal', id: p.id })
+    assert.ok(p.hp > 40)
+    step(g)
+    assert.equal(m.target, p.id)
+    g.hit(mage.p, m, 1, true)
+    step(g)
+    assert.equal(m.target, mage.p.id)
   }
 })
 test('A direct hit takes priority for ten seconds, then the usual target choice resumes', () => {

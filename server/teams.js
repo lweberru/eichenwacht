@@ -1,5 +1,6 @@
 import { perform } from './performance.js'
-import { monsterName, monsterSource, treasure, grant } from './rewards.js'
+import { monsterName, treasure, grant } from './rewards.js'
+import { Contributions, share } from './contributions.js'
 import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
 import { randomUUID } from 'node:crypto'
@@ -21,6 +22,7 @@ function deposit(p, bag) {
 export class Teams {
   constructor(game) {
     this.game = game
+    this.contributions = new Contributions(game)
     this.groups = game.db.teams ??= {}
     this.carriers = new Set(Object.values(game.db.players).filter((p) => p.rescued?.length))
     this.characters = new Map(Object.values(game.db.players).map((p) => [p.id, p]))
@@ -65,6 +67,7 @@ export class Teams {
     this.expire()
   }
   expire() {
+    this.contributions.expire()
     for (const p of this.waiting) if (p.teamUntil <= this.game.now) this.depart({ p })
   }
   reconnect(p) {
@@ -276,33 +279,21 @@ export class Teams {
       announce(this.characters.get(id).name + ' leitet jetzt das Team.')
     }
   }
-  // The killer keeps the material drop, including shots from beyond the group radius.
-  // Nearby teammates (including healers) each get their own independent gear roll.
-  reward(p, monster, bag) {
+  reward(monster, bag, source) {
     const g = this.game
     const from = monsterName(monster)
-    if (p.team) {
-      const team = g.players.filter(
-        (q) =>
-          q !== p &&
-          allied(p, q) &&
-          samePlane(q, monster) &&
-          !q.room &&
-          !q.trip &&
-          !g.online.get(q.id)?.away &&
-          dist(q, monster) <= 18 &&
-          sight(q, monster),
-      )
-      const source = monsterSource(monster)
-      const share = Math.floor((bag.gold || 0) / (team.length + 1))
-      for (const q of team) {
-        const items = share ? { gold: share } : {}
-        if (share) bag.gold -= share
-        if (source) treasure(items, source, g.lootRoll, monster.type)
-        grant(g, q, items, from, true)
-      }
+    const recipients = this.contributions.finish(monster)
+    share(bag, recipients, g.shareRoll)
+    for (const { p, weight, items } of recipients) {
+      if (source) treasure(items, source, g.lootRoll, monster.type, weight)
+      let log = from + ' besiegt'
+      if (source && weight < 1) {
+        const percent = Math.floor(weight * 10000) / 100
+        log += ' · ' + (percent ? percent.toLocaleString('de-DE') : '< 0,01') + ' % der Tabellenchance'
+      } else if (source && recipients.length > 1) log += ' · volle Beutechance'
+      if (Object.keys(items).length) grant(g, p, items, from, log)
+      else g.online.get(p.id)?.send({ log: log + ' · Kein Fund', tone: 'sys' })
     }
-    grant(g, p, bag, from, true)
   }
   splitGold(p, bag, party) {
     const share = Math.floor((bag.gold || 0) / party.length)

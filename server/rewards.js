@@ -5,9 +5,11 @@ import { danger } from '../client/frontier.js'
 import { depthAt, species } from '../client/depths.js'
 
 const families = Object.keys(slots)
-export function treasure(bag, source, random = Math.random, type) {
+export function treasure(bag, source, random = Math.random, type, weight = 1) {
+  if (!(weight > 0)) return
   const row = rates[source]
-  let ticket = Math.floor(random() * 10000)
+  // Scale every rarity equally, leaving the rest of the interval empty.
+  let ticket = Math.floor((random() * 10000) / Math.min(1, weight))
   for (let tier = row.length; tier > 0; tier--) {
     ticket -= row[tier - 1]
     if (ticket >= 0) continue
@@ -54,16 +56,16 @@ export function spoils(bag, m, floor = depthAt(m), random = Math.random) {
       rollScroll(bag, strong ? 'elite' : 'crown', random)
     if (strong && random() < 0.2) bag.core = 1
   }
-  return treasure(bag, source, random, m.type)
+  return source
 }
 
 // Called only for a newly earned reward. Trading, rejoining and recovering a
 // player's bag must never announce its contents or create a second payout.
-export function grant(game, p, items, from, defeated = false) {
+export function grant(game, p, items, from, log = from) {
   const entries = Object.entries(items)
   if (!entries.length) return
   for (const [id, n] of entries) p.bag[id] = (p.bag[id] || 0) + n
-  game.online.get(p.id)?.send({ pickup: { from, items }, log: defeated ? from + ' besiegt' : from })
+  game.online.get(p.id)?.send({ pickup: { from, items }, log })
   for (const [id] of entries) {
     if (gear[id]?.tier >= 3) game.broadcast({ discovery: { player: p.name, item: id, from } })
   }

@@ -1,0 +1,137 @@
+import { samePlane } from './instances.js'
+import { maxima } from '../client/progression.js'
+
+// Keep contributions local to a single monster life, never in the save or snapshots.
+const activeMs = 60000
+const attentionMs = 6000
+const fullAttention = 30
+
+function recentHealing(r, now) {
+  if (!r?.attention) return 0
+  return r.attention * Math.max(0, 1 - (now - r.healedAt) / attentionMs)
+}
+
+export class Contributions {
+  fights = new Map()
+  nextSweep = 0
+
+  constructor(game) {
+    this.game = game
+  }
+  expire() {
+    const now = this.game.now
+    if (now < this.nextSweep) return
+    this.nextSweep = now + 5000
+    for (const [m, rows] of this.fights) {
+      for (const [id, r] of rows) if (now - r.last > activeMs) rows.delete(id)
+      if (!rows.size || m.hp <= 0) this.fights.delete(m)
+    }
+  }
+  row(m, p) {
+    const now = this.game.now
+    if (!this.fights.has(m)) this.fights.set(m, new Map())
+    const rows = this.fights.get(m)
+    let r = rows.get(p.id)
+    if (!r || now - r.last > activeMs) {
+      r = { dealt: 0, taken: 0, healed: 0, wound: 0 }
+      rows.set(p.id, r)
+    }
+    r.last = now
+    return r
+  }
+  hit(m, p, amount) {
+    if (amount > 0) this.row(m, p).dealt += amount
+  }
+  reset(m) {
+    this.fights.delete(m)
+  }
+  clearWounds(p) {
+    for (const rows of this.fights.values()) {
+      const r = rows.get(p.id)
+      if (r) r.wound = 0
+    }
+  }
+  hurt(p, source, amount) {
+    // Reconcile potions, regeneration and self-heals before adding fresh damage.
+    // PvP and traps must never reopen an old monster wound for a healer.
+    this.heal(p, null, 0)
+    if (source && amount > 0 && this.game.connected(p.id)) {
+      const r = this.row(source, p)
+      r.taken += amount
+      r.wound += amount
+    }
+  }
+  healingThreat(m, p) {
+    return recentHealing(this.fights.get(m)?.get(p.id), this.game.now) / fullAttention
+  }
+  heal(patient, caster, amount) {
+    const open = []
+    let total = 0
+    for (const [m, rows] of this.fights) {
+      const r = rows.get(patient.id)
+      if (!r?.wound || m.hp <= 0 || this.game.now - r.last > activeMs) continue
+      open.push({ m, r })
+      total += r.wound
+    }
+    if (!total) return
+    // Called before changing HP. A healing point can only be used once, even
+    // when several monsters wounded this patient or a group spell heals them.
+    const missing = Math.max(0, maxima(patient).hp - patient.hp)
+    const outstanding = Math.min(total, missing)
+    const restored = Math.min(outstanding, Math.max(0, amount))
+    for (const { m, r } of open) {
+      const fraction = r.wound / total
+      r.wound = (outstanding - restored) * fraction
+      if (!restored || !caster || caster === patient || !samePlane(caster, m) || !samePlane(patient, m))
+        continue
+      const healer = this.row(m, caster)
+      const points = restored * fraction
+      healer.healed += points
+      healer.attention = Math.min(fullAttention, recentHealing(healer, this.game.now) + points)
+      healer.healedAt = this.game.now
+    }
+  }
+  finish(m) {
+    const rows = this.fights.get(m)
+    this.fights.delete(m)
+    const active = []
+    let dealt = 0, taken = 0
+    for (const [id, r] of rows || []) {
+      if (this.game.now - r.last > activeMs) continue
+      dealt += r.dealt
+      taken += r.taken
+      const s = this.game.online.get(id)
+      if (!s || s.away || s.match) continue
+      const p = s.p
+      if (p.hp <= 0 || p.death || p.jail || p.room || p.trip || !samePlane(p, m)) continue
+      active.push({ p, ...r })
+    }
+    // Tanking and healing are measured against incoming damage, not boss HP.
+    // Floor that denominator so a single scratch doesn't count as a full role.
+    // An expired contributor's damage doesn't turn the last few HP into a full kill.
+    const offense = Math.max(1, m.max || 0, dealt)
+    const defense = Math.max(taken, Math.min(100, offense))
+    return active.map(({ p, dealt, taken, healed }) => ({
+      p,
+      weight: Math.min(1, 5 * (dealt / offense + (taken + healed) / defense)),
+      items: {},
+    }))
+  }
+}
+
+// Stochastic rounding with one offset per stack conserves every unit.
+// Equal weights split evenly, with a fair chance at each remaining unit.
+export function share(items, recipients, random = Math.random) {
+  const total = recipients.reduce((n, r) => n + r.weight, 0)
+  if (!total) return
+  for (const [id, count] of Object.entries(items)) {
+    const offset = recipients.length > 1 ? random() : 0
+    let sum = 0, assigned = 0
+    for (const r of recipients) {
+      sum += r.weight
+      const end = sum === total ? count : Math.floor((count * sum) / total + offset)
+      if (end > assigned) r.items[id] = end - assigned
+      assigned = end
+    }
+  }
+}

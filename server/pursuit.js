@@ -56,12 +56,14 @@ export function chooseTarget(g, m, visible, valid) {
     if (m.eventId && !g.events.inRange(m, q)) continue
     if (retaliating(m, q, g.now)) return q
     const wound = 1 - q.hp / maxima(q).hp
-    const healing = q.aidedAt > g.now - 6000
+    // Only this creature's healed damage draws attention. An immediate
+    // retaliation above still lets a warrior take the focus back on hit.
+    const healing = g.teams.contributions.healingThreat(m, q)
     const value =
       (current ? 2.6 : 0) +
       (warned ? 1.5 : 0) +
       wound * (hunter ? 9 : 3) +
-      (healing ? (hunter ? 10 : 2) : 0) -
+      healing * (hunter ? 10 : 4) -
       d
     if (value > best) {
       best = value

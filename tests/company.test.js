@@ -68,6 +68,9 @@ test('A group protects members from friendly fire and theft, validates healing a
   assert.equal(a.p.bag.herb, 1)
   const m = g.mobs.find((o) => o.type === 'wolf')
   Object.assign(m, { x: 1, z: -25 })
+  g.shareRoll = () => 0.75
+  g.hit(a.p, m, Math.floor(m.hp / 3))
+  g.hit(b.p, m, Math.floor(m.hp / 2))
   g.hit(a.p, m, 1000)
   assert.equal(c.p.bag.gold, 10)
   assert.equal(b.p.bag.gold, 14)

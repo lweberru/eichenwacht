@@ -591,6 +591,7 @@ export class Game {
       return this.watch.arrest(this.online.get(p.id), post, killer.title)
     }
     if (killer?.type === 'guard') return this.watch.arrest(this.online.get(p.id), killer)
+    this.teams.contributions.clearWounds(p)
     fall(this, p, killer)
   }
   activeFires() {
@@ -630,7 +631,8 @@ export class Game {
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
   }
-  support(p, q, n) {
+  support(p, q, n, healing = false) {
+    if (healing && n > 0) this.teams.contributions.heal(q, p, n)
     if (q === p || n <= 0 || !combatTime(q, this.now)) return
     this.engage(p)
     p.aidedAt = this.now
@@ -668,7 +670,10 @@ export class Game {
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
-    p.hp -= killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
+    const damage = killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
+    const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
+    this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage))
+    p.hp -= damage
     if (p.hp <= 0) this.die(p, killer)
   }
   cry(m, voice) {
@@ -689,7 +694,9 @@ export class Game {
     if (m.elite || m.eventId) m.hurtAt = this.now
     delete m.trust
     delete m.flight
-    m.hp -= d + (m.weak > this.now ? m.extra : 0)
+    const damage = d + (m.weak > this.now ? m.extra : 0)
+    this.teams.contributions.hit(m, p, Math.min(m.hp, damage))
+    m.hp -= damage
     m.peace = 0
     retaliate(this, m, p)
     // Area spells and party attacks can hit one creature several times per tick.
@@ -716,14 +723,14 @@ export class Game {
       if (m.type === 'warden') bag = { gold: 95, ruby: 1, rune: 2, armor: 1 }
       if (m.type === 'golem') bag.ore = 6
       Object.assign(bag, species[m.type].drop)
-      spoils(bag, m, depthAt(m), this.lootRoll)
+      const source = spoils(bag, m, depthAt(m), this.lootRoll)
       if (m.elite) {
         const boss = m.elite === 'boss'
         bag.gold = boss ? 900 : 125
         bag.core = boss ? 3 : 1
       }
       changeKarma(this, p, monsterKarma(m), m.title || label[m.type])
-      this.teams.reward(p, m, bag)
+      this.teams.reward(m, bag, source)
     }
     if (m.eventId) this.events.contribute(p, m)
   }
@@ -1754,6 +1761,7 @@ export class Game {
     if (group) return groupSpell(this, p, key, group)
     if (key === 'lifeflow') {
       patient.lifeflow = {
+        caster: p.id,
         power: healingPower(p, key, patient),
         next: now + 1000,
         until: now + spell.duration * 1000,
@@ -1767,7 +1775,7 @@ export class Game {
         healingPower(p, key, patient),
         duelHeal ? duelHealLimit(p) : Infinity,
       )
-      this.support(p, patient, n)
+      this.support(p, patient, n, true)
       patient.hp += n
       this.event(p, key, patient, Math.ceil(n) || undefined)
       if (patient !== p && n > 0)
@@ -1817,7 +1825,7 @@ export class Game {
       )
       for (const q of friendsList) {
         const n = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
-        this.support(p, q, n)
+        this.support(p, q, n, true)
         q.hp += n
         q.sp = maxima(q).sp
         this.event(p, key, q, Math.ceil(n) || undefined)
@@ -2139,6 +2147,7 @@ export class Game {
     for (const m of this.mobs) {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
+        this.teams.contributions.reset(m)
         if (!m.elite && !m.eventId && now >= m.returnAt)
           Object.assign(m, {
             ...m.base,
@@ -2177,8 +2186,10 @@ export class Game {
         if (now >= dot.until || m.hp <= 0) m[dotKey] = null
       }
       if (m.hp <= 0) continue
-      if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target)
+      if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
         m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
+        if (m.hp === m.max) this.teams.contributions.reset(m)
+      }
       if (!m.eventId && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
       if (react(this, m, dt)) continue
       if (m.peace > now) {
@@ -2186,7 +2197,6 @@ export class Game {
         continue
       }
       const kind = species[m.type]
-      // Boss fights are local: the party must be within 18 m to land a hit.
       // Changing focus must not extend a boss's chase after the party withdraws.
       const vision = m.eventId ? 28 : m.elite ? 19 : 13
       const visible = players.filter(

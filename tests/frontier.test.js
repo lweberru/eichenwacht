@@ -2,7 +2,7 @@ import { finishFlights } from './flights.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Game } from '../server/game.js'
-import { spoils } from '../server/rewards.js'
+import { spoils, treasure } from '../server/rewards.js'
 import { strength } from '../server/frontier.js'
 import { camps, danger, startingRadius } from '../client/frontier.js'
 import { localObjects, clear, nearby, safe, names, recipes, spells } from '../client/world.js'
@@ -42,7 +42,9 @@ test('Four surface bands change spawn health and actual incoming damage, with no
     assert.equal(100 - p.hp, [5, 12, 17, 22][i])
   }
   const early = {}
-  assert.equal(spoils(early, { type: 'wyrm', level: 1 }, false, () => 0).tier, 2)
+  const source = spoils(early, { type: 'wyrm', level: 1 }, false, () => 0)
+  assert.equal(source, 'wild')
+  assert.equal(treasure(early, source, () => 0, 'wyrm').tier, 2)
   assert.equal(early.core, undefined)
   assert.deepEqual(strength({ x: 500, z: 3, type: 'spider' }), {
     max: species.spider.hp,

@@ -327,7 +327,9 @@ test('Guild protection prevents PvP, theft and damage. Group spells include near
   a.p.mp = 100
   op(a, { op: 'cast', spell: 'chorus' })
   assert.ok(b.p.hp > 50)
-  g.teams.reward(a.p, { x: 2, z: -25 }, { gold: 30 })
+  const before = a.p.bag.gold || 0
+  g.hit(a.p, { x: 2, z: -25, type: 'wolf', hp: 1, seconds: 10 }, 2)
+  assert.equal(a.p.bag.gold, before + 9)
   assert.equal(b.p.bag.gold, 10)
   const rescue = () => {
     const loot = { id: 'drop', bag: { wood: 17 }, ownerId: b.p.id }
