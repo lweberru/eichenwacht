@@ -1060,51 +1060,95 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       bodyWrap.rotation.set(footRun * 0.2 + (jump > 0 ? 0.14 : 0), 0, 0)
     }
 
-    // Compute exact attack & work/activity phase (bow draw/release, woodcutting, mining, fishing, foraging, crafting, stealth!)
+    // Compute smooth attack & distinct one-handed work/activity animations!
     const atk = root.motion ? attackPhase(root.motion, t) : null
     const work = Boolean(root.motion?.work)
-    const bowShot = isBow && atk ? atk : null
-    const bowActive = bowShot ? bowShot.active : isBow && hit > 0.02 ? hit : 0
-    const bowDraw = bowShot ? bowShot.load : isBow && hit > 0.02 ? hit : 0
-    const bowRecoil = bowShot ? bowShot.hit : 0
-    const xbowActive = isCrossbow && atk ? atk.active : isCrossbow && hit > 0.02 ? hit : 0
+    const workWeapon = work ? root.motion?.weapon || weapon : null
+    const workU = work && root.motion?.ms ? Math.max(0, Math.min(1, ((t - root.motion.began) * 1000) / root.motion.ms)) : 0
+    // Smooth windup -> strike -> follow-through curve (zero abrupt jerky jumps!)
+    const smoothBell = work ? sin(workU * PI) : 0
+    const windup = work ? Math.pow(sin(Math.min(1, workU / 0.45) * PI), 1.3) * (workU < 0.45 ? 1 : 0) : 0
+    const strike = work && workU >= 0.35 ? sin(((workU - 0.35) / 0.65) * PI) : 0
+
+    const bowShot = !work && isBow && atk ? atk : null
+    const bowActive = !work ? (bowShot ? bowShot.active : isBow && hit > 0.02 ? hit : 0) : 0
+    const bowDraw = !work ? (bowShot ? bowShot.load : isBow && hit > 0.02 ? hit : 0) : 0
+    const bowRecoil = !work && bowShot ? bowShot.hit : 0
+    const xbowActive = !work ? (isCrossbow && atk ? atk.active : isCrossbow && hit > 0.02 ? hit : 0) : 0
     const task = !rider && water < 0.3 && effort < 0.15 ? root.activity : null
     const taskW = task?.weight || 0
     const sneak = !rider && water < 0.3 ? root.sneak || 0 : 0
 
-    // Apply subtle crouch for stealth & crouching activities (foraging, tracking, firemaking, meditation!)
-    const squat = Math.max(sneak * 0.28, (task?.squat || 0) * taskW, weapon === 'gather' && hit > 0.05 ? hit * 0.36 : 0)
+    // Smooth crouch for flower/herb picking ('gather'), stealth, and crouching activities!
+    const gatherCrouch = workWeapon === 'gather' ? smoothBell * 0.44 : weapon === 'gather' && hit > 0.02 ? hit * 0.36 : 0
+    const squat = Math.max(sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch)
     if (!rider && water <= 0.25 && squat > 0.01) {
-      bodyWrap.position.y -= squat * 0.48
-      bodyWrap.rotation.x += squat * 0.32
+      bodyWrap.position.y -= squat * 0.46
+      bodyWrap.rotation.x += squat * 0.36
     }
 
-    // Spine & head (turns side-on for archery, leans into mining/woodcutting/foraging/activities!)
+    // Spine & head:
+    // - Archery turns torso RIGHT (-yaw) so the LEFT bow shoulder aims DEAD STRAIGHT along +Z toward the target!
+    // - Woodcutting twists torso smoothly right on windup, then left-forward into the side chop!
+    // - Mining leans gently back on windup, then smoothly forward into the downward pick strike!
+    // - Herb picking bends gently forward toward the flower!
     const breath = sin(t * 2.4) * 0.02
-    const bowYaw = bowActive * 0.56
-    const workLean = work && atk ? -0.32 * atk.load + 0.52 * atk.hit : weapon === 'gather' ? hit * 0.55 : 0
+    const bowYaw = -bowActive * 0.56
+    const workPitch =
+      workWeapon === 'gather'
+        ? smoothBell * 0.52
+        : workWeapon === 'pick'
+          ? -0.18 * windup + 0.36 * strike
+          : workWeapon === 'axe'
+            ? -0.08 * windup + 0.22 * strike
+            : workWeapon === 'rod'
+              ? -0.18 * windup + 0.16 * strike
+              : 0
+    const workYaw =
+      workWeapon === 'axe'
+        ? -0.45 * windup + 0.48 * strike
+        : workWeapon === 'pick'
+          ? -0.22 * windup + 0.2 * strike
+          : workWeapon === 'gather'
+            ? -0.14 * smoothBell
+            : 0
     const taskPitch = (task?.pitch || 0) * taskW * 0.55
     const taskYaw = (task?.yaw || 0) * taskW
-    poseWorld('pelvis', squat * 0.28, k * 0.07 * (1 - water) + bowYaw * 0.32 + taskYaw * 0.25, 0)
-    poseWorld('spine_01', breath + footRun * 0.08 + workLean * 0.4 + taskPitch * 0.45, -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + taskYaw * 0.35, 0)
-    poseWorld('spine_02', breath + footRun * 0.05 + workLean * 0.35 + taskPitch * 0.35, -k * 0.05 + (!isBow ? hit * 0.26 : 0) + bowYaw * 0.34 + taskYaw * 0.25, 0)
-    poseWorld('spine_03', breath + workLean * 0.25 + taskPitch * 0.2, (!isBow ? hit * 0.2 : 0) + bowYaw * 0.34, 0)
+    poseWorld('pelvis', squat * 0.28, k * 0.07 * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
+    poseWorld(
+      'spine_01',
+      breath + footRun * 0.08 + workPitch * 0.4 + taskPitch * 0.45,
+      -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
+      0,
+    )
+    poseWorld(
+      'spine_02',
+      breath + footRun * 0.05 + workPitch * 0.35 + taskPitch * 0.35,
+      -k * 0.05 + (!isBow && !work ? hit * 0.26 : 0) + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
+      0,
+    )
+    poseWorld(
+      'spine_03',
+      breath + workPitch * 0.25 + taskPitch * 0.2,
+      (!isBow && !work ? hit * 0.2 : 0) + bowYaw * 0.34 + workYaw * 0.15,
+      0,
+    )
     poseWorld(
       'head',
-      -footRun * 0.16 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (task?.nod || 0) * taskW * 0.5,
-      0.06 * sin(t * 1.2) - bowYaw * 0.96 + (task?.gaze || 0) * taskW * 0.4,
+      -footRun * 0.16 - rideRun * 0.14 + 0.025 * sin(t * 1.5) + (workWeapon === 'gather' ? smoothBell * 0.35 : 0) + (task?.nod || 0) * taskW * 0.5,
+      0.06 * sin(t * 1.2) - bowYaw * 1.18 - workYaw * 0.4 + (task?.gaze || 0) * taskW * 0.4,
       0,
     )
 
-    // Keep bowAimWrap upright when arm raises to shoot!
+    // Keep bow & nocked arrow DEAD VERTICAL & aimed straight along +Z when raising the left bow arm!
     if (bowAimWrap) {
-      bowAimWrap.rotation.set(1.42 * bowActive, 0.22 * bowActive, 0)
+      bowAimWrap.rotation.set(1.48 * bowActive, 0, 0)
     }
 
-    // Arms: Bow draw-and-release, Shield guard, Work (mining/woodcutting/fishing/foraging), Activities, Crossbow, Swim, Walk/Run!
+    // Arms: Archery straight along +Z, distinct one-handed Woodcutting / Mining / Flower-Picking / Fishing, Shield guard, Swim, Walk/Run!
     const swing = sin(phase) * effort * (1 - water) * (rider ? 0.12 : 1)
     const armAmp = 0.42 + 0.52 * footRun
-    const slash = !isBow && !isCrossbow ? hit * 1.35 : 0
+    const slash = !isBow && !isCrossbow && !work ? hit * 1.35 : 0
     if (water > 0.3) {
       const pull = sin(stroke)
       poseWorld('upperarm_l', -0.5 + 0.5 * pull, 0, -0.65 + 0.45 * cos(stroke))
@@ -1113,17 +1157,18 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('lowerarm_r', -0.45, 0, 0)
       if (nockedArrow) nockedArrow.visible = false
     } else if (bowActive > 0.02) {
-      // Authentic medieval archery stance:
-      // Left bow arm extends straight forward toward target; bow stays DEAD VERTICAL; right hand pulls string & arrow back to cheek!
-      poseWorld('upperarm_l', -1.48 * bowActive, -0.44 * bowActive, -0.14)
-      poseWorld('lowerarm_l', -0.06 * bowActive, 0, 0)
+      // Right-handed archery stance aligned DEAD STRAIGHT to +Z:
+      // Torso turned RIGHT (-bowYaw), left bow arm extends straight forward (+Z, yaw +0.72 cancels torso turn!),
+      // right drawing hand pulls string & arrow cleanly back to right cheek along -Z!
+      poseWorld('upperarm_l', -1.48 * bowActive, 0.72 * bowActive, -0.1)
+      poseWorld('lowerarm_l', -0.05 * bowActive, 0, 0)
       poseWorld(
         'upperarm_r',
-        -1.22 * bowActive + 0.38 * bowDraw,
-        -0.55 * bowDraw - 0.28 * bowRecoil,
-        0.92 * bowActive + 0.32 * bowDraw,
+        -1.15 * bowActive + 0.35 * bowDraw,
+        0.58 * bowActive - 0.35 * bowDraw - 0.18 * bowRecoil,
+        0.85 * bowActive + 0.25 * bowDraw,
       )
-      poseWorld('lowerarm_r', -0.35 * bowActive - 0.42 * bowDraw, 1.35 * bowDraw + 0.18 * bowRecoil, 0)
+      poseWorld('lowerarm_r', -0.35 * bowActive - 0.45 * bowDraw, 1.32 * bowDraw + 0.2 * bowRecoil, 0)
       if (nockedArrow) {
         nockedArrow.visible = bowDraw > 0.08 && bowRecoil < 0.22
         nockedArrow.position.set(0.02, 0.03, 0.28 - 0.24 * bowDraw)
@@ -1134,28 +1179,50 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('upperarm_r', -1.25 * xbowActive, -0.12 * xbowActive, 0.2)
       poseWorld('lowerarm_r', -0.45 * xbowActive, -0.25 * xbowActive, 0)
       if (nockedArrow) nockedArrow.visible = false
-    } else if (work && atk) {
-      // Overhead / two-handed mining pickaxe & woodcutting axe swing!
-      const raise = -2.25 * atk.load + 0.65 * atk.hit
-      poseWorld('upperarm_r', raise, -0.25 * atk.load, 0.22 * atk.load)
-      poseWorld('lowerarm_r', -0.95 * atk.load - 0.25 * atk.hit, 0, 0)
-      poseWorld('upperarm_l', raise * 0.78, 0.42 * atk.active, -0.22 * atk.load)
-      poseWorld('lowerarm_l', -0.85 * atk.load - 0.25 * atk.hit, -0.4 * atk.active, 0)
+    } else if (workWeapon === 'gather') {
+      // Fluid ONE-HANDED flower / herb picking:
+      // Right hand reaches smoothly down to pluck the flower & lifts toward belt; left hand counter-balances calmly!
+      const pluck = sin(workU * PI * 2) * 0.18
+      poseWorld('upperarm_r', -0.95 * smoothBell + pluck, 0.18 * smoothBell, 0.12)
+      poseWorld('lowerarm_r', -0.35 * smoothBell - Math.max(0, -pluck) * 0.9, 0.2 * smoothBell, 0)
+      poseWorld('upperarm_l', 0.28 * smoothBell, 0, -0.36 * smoothBell - 0.14)
+      poseWorld('lowerarm_l', -0.45 * smoothBell, 0, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (workWeapon === 'axe') {
+      // Fluid ONE-HANDED side-diagonal woodcutting chop:
+      // Right hand sweeps smoothly out to the right-side, then chops diagonally across into the trunk; left arm counter-balances!
+      poseWorld('upperarm_r', -1.15 * windup - 0.92 * strike, -0.78 * windup + 0.65 * strike, 0.88 * windup + 0.12 * strike)
+      poseWorld('lowerarm_r', -0.75 * windup - 0.28 * strike, 0.32 * strike, 0)
+      poseWorld('upperarm_l', 0.35 * windup - 0.25 * strike, 0, -0.32 - 0.22 * smoothBell)
+      poseWorld('lowerarm_l', -0.42 - 0.25 * smoothBell, 0, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (workWeapon === 'pick') {
+      // Fluid ONE-HANDED mining pickaxe swing:
+      // Right arm lifts smoothly above right shoulder, then drives pickaxe downward onto the ore vein; left arm counter-balances!
+      poseWorld('upperarm_r', -2.15 * windup - 0.35 * strike, -0.18 * windup + 0.14 * strike, 0.38 * windup + 0.14 * strike)
+      poseWorld('lowerarm_r', -0.82 * windup - 0.22 * strike, 0, 0)
+      poseWorld('upperarm_l', 0.32 * windup - 0.15 * strike, 0, -0.28 - 0.26 * smoothBell)
+      poseWorld('lowerarm_l', -0.38 - 0.32 * smoothBell, 0, 0)
+      if (nockedArrow) nockedArrow.visible = false
+    } else if (workWeapon === 'rod') {
+      // Fluid ONE-HANDED fishing cast / reel-in tug: left arm relaxes slightly outward for balance!
+      const reel = root.motion?.slot === 1
+      poseWorld(
+        'upperarm_r',
+        reel ? -0.55 - 0.95 * smoothBell : -0.45 - 1.25 * windup - 0.65 * strike,
+        -0.1,
+        0.16,
+      )
+      poseWorld('lowerarm_r', -0.38 - 0.55 * windup - 0.25 * strike, 0, 0)
+      poseWorld('upperarm_l', 0.18 * smoothBell, 0, -0.24 - 0.14 * smoothBell)
+      poseWorld('lowerarm_l', -0.32, 0, 0)
       if (nockedArrow) nockedArrow.visible = false
     } else if (isRod && effort < 0.25) {
-      // Fishing rod: held steadily ~45 deg forward over the water, gently bobbing + crisp cast/tug on swing!
-      const cast = hit > 0.02 ? -0.95 * hit : 0.05 * sin(t * 1.8)
-      poseWorld('upperarm_r', -0.45 + cast, -0.12, 0.12)
-      poseWorld('lowerarm_r', -0.35 + cast * 0.3, 0, 0)
-      poseWorld('upperarm_l', -0.42 + cast * 0.4, 0.34, -0.14)
-      poseWorld('lowerarm_l', -0.48, -0.35, 0)
-      if (nockedArrow) nockedArrow.visible = false
-    } else if (weapon === 'gather' && hit > 0.05) {
-      // Herb foraging / gathering crouch & pluck motion
-      poseWorld('upperarm_r', -0.85 * hit, -0.18 * hit, 0.14)
-      poseWorld('lowerarm_r', -0.55 * hit, 0, 0)
-      poseWorld('upperarm_l', -0.75 * hit, 0.18 * hit, -0.14)
-      poseWorld('lowerarm_l', -0.5 * hit, 0, 0)
+      // Idle fishing rod hold: relaxed one-handed right rod hold + gentle bobbing, left arm relaxed at side!
+      poseWorld('upperarm_r', -0.48 + 0.04 * sin(t * 1.8), -0.08, 0.12)
+      poseWorld('lowerarm_r', -0.36, 0, 0)
+      poseWorld('upperarm_l', 0.05, 0, -0.16)
+      poseWorld('lowerarm_l', -0.22, 0, 0)
       if (nockedArrow) nockedArrow.visible = false
     } else if (taskW > 0.05) {
       // All 39 crafting / meditation / eating / drinking / flute / lute / smithing / tracking poses from activityPose.js!
