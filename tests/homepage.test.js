@@ -229,7 +229,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(homeHtml.includes('href="/impressum"'))
   assert.ok(homeHtml.includes('href="/datenschutz"'))
   assert.ok(homeHtml.includes('"@type": "VideoGame"'))
-  for (const gallery of ['/voelker.html', '/ortschaften.html', '/tiere.html', '/gegner.html']) {
+  for (const gallery of ['/voelker.html', '/ortschaften.html', '/tiere.html', '/gegner.html', '/kreaturen.html']) {
     assert.ok(homeHtml.includes('href="' + gallery + '"'))
     const res = await fetch(base + gallery)
     assert.equal(res.status, 200)
@@ -237,7 +237,8 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   }
   assert.ok(!homeHtml.includes('/vergleich/'))
   const stills = new Set([...homeHtml.matchAll(/(?:src|poster)="(\/home\/[a-z]+\.jpg)"/g)].map((m) => m[1]))
-  assert.equal(stills.size, 11)
+  assert.ok(homeHtml.includes('href="/ortschaften.html#observatory"'))
+  assert.equal(stills.size, 13)
   for (const still of stills) {
     const res = await fetch(base + still)
     assert.equal(res.status, 200, still)

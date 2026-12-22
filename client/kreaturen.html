@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="art/eichenwacht-32.png">
+  <title>Kreaturen des Reichs · Eichenwacht</title>
+  <link rel="stylesheet" href="tiere.css">
+  <link rel="stylesheet" href="kreaturen.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Eichenwacht"><img src="art/eichenwacht-48.png" width="38" height="38" alt=""><span>Eichenwacht</span></a>
+    <a href="/voelker.html">Völker</a>
+    <a href="/gegner.html">Gegner</a>
+    <a href="/ortschaften.html">Ortschaften</a>
+    <a href="/spielen">Zum Spiel <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <h1>Kreaturen des Reichs</h1>
+    <div class="exhibit">
+      <section id="stage" aria-label="Modellansicht">
+        <canvas id="viewer" tabindex="0" aria-label="Kreatur drehen und neigen mit Ziehen oder Pfeiltasten. Plus und Minus ändern den Abstand."></canvas>
+        <div class="tools">
+          <button id="pause" aria-label="Pause" title="Pause"></button>
+          <button id="zoomOut" aria-label="Verkleinern" title="Verkleinern">−</button>
+          <button id="zoomIn" aria-label="Vergrößern" title="Vergrößern">+</button>
+        </div>
+        <button id="compare" aria-pressed="false">Vergleichen</button>
+        <div id="captions" hidden><span>Klassisch</span><span>Realistisch</span></div>
+        <div id="notice" role="status">Die Kreatur wird geladen …</div>
+        <div class="angles" role="group" aria-label="Blickwinkel">
+          <button data-angle="0">Vorne</button>
+          <button data-angle="90">Seite</button>
+          <button data-angle="180">Hinten</button>
+          <button id="detail" aria-pressed="false">Kopf</button>
+          <button id="reset" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen">↺</button>
+        </div>
+      </section>
+      <article>
+        <div class="title">
+          <span id="category"></span>
+          <h2 id="name" aria-live="polite"></h2>
+          <div class="step">
+            <button id="prev" aria-label="Vorherige Kreatur">‹</button>
+            <button id="next" aria-label="Nächste Kreatur">›</button>
+          </div>
+        </div>
+        <p id="description"></p>
+        <dl id="facts"></dl>
+        <div class="options">
+          <label>Art<select id="kind"></select></label>
+          <label id="loadout">Rang<select id="rank"></select></label>
+          <button id="action">Angriff zeigen</button>
+        </div>
+      </article>
+      <div id="gaits" role="group" aria-label="Bewegung">
+        <button data-gait="idle" aria-pressed="true">Ruhe</button>
+        <button data-gait="move">Bewegung</button>
+        <button data-gait="fight">Kampf</button>
+        <button data-gait="hit">Treffer</button>
+      </div>
+    </div>
+    <nav id="collection" aria-label="Kreatur auswählen"></nav>
+    <p class="hint">Ziehe über das Modell, um es zu drehen und die Ansicht zu neigen. Mit dem Mausrad oder zwei Fingern kommst du näher.</p>
+  </main>
+  <script type="module" src="kreaturen.js"></script>
+</body>
+</html>

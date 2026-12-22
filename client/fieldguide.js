@@ -133,7 +133,7 @@ export function guide(filter, button, player) {
             ? 'Zähmen ' + s.need + ' · Reiten ' + s.ride + ' · ' + s.amount + ' × '
             : 'Zähmen · ') +
           names[s.food] +
-          (player ? ' · ' + odds(player, k) + ' %' : '')
+          (player ? ' · ' + odds(player, k) + '\u00a0%' : '')
         : [
             s.aquatic ? 'Nur Wasser' : s.amphibious ? 'Land & Wasser' : '',
             s.range ? s.range + ' m' : 'Nahkampf',

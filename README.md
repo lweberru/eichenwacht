@@ -72,7 +72,7 @@ Unter **O → Grafik & Kamera → Aussehen der Figur** kannst du **Helm ausblend
 
 Unter **H → Heim & Tiere → Bestiarium** siehst du die 46 Arten der Spielwelt sowie Kuh und Schwein. Die sichtbaren Einträge zeigen die Bewegungen der Spielmodelle. Mit der Systemeinstellung für reduzierte Bewegung bleiben die Bilder ruhig. Über die Reiter kannst du unter anderem nach Pferden, Orks und zähmbaren Tieren filtern.
 
-Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) hat 42 Ansichten. Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
+Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) hat 68 Ansichten. Neu sind die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), 24 weitere Orte und das [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
@@ -276,7 +276,7 @@ Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Brow
 
 Bei Gefahr wechselt die Musik. In der Wildnis wechseln sich „Jagd im Farn“ und „Hufschlag“ ab, im Norden „Zersplitterter See“ und „Nordwacht“, in Verliesen „Unter dem Stein“ und „Der letzte Riegel“. Die Lautstärke stellst du unter **O → Lautstärke → Musik** ein.
 
-**Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über **Porträt → Einstellungen** wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
+**Im Freien** steigst du auf trockenem Boden ab. Unter **O → Lager** oder über **Porträt → Einstellungen** wählst du **Lagerfeuer entzünden**. Jeder Versuch kostet zwei Holz und übt Feuermachen. Ist neben dem Feuer genug trockene, ebene Fläche frei, erscheint ein [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac) mit Plane und Schlafplatz. Auf engem Gelände genügt das Feuer zum Rasten. Der Unterstand verschwindet mit dem Feuer. Ohne Übung beträgt die Erfolgschance bei Sonne 85 %, bei Wind 65 %, bei Regen 40 % und bei Sturm 15 %. Übung verbessert die Chance um bis zu 65 Prozentpunkte, höchstens auf 100 %.
 
 Das Feuer brennt drei Minuten. Bleibe in einem Umkreis von drei Metern und wähle **Schlafen & Figur wechseln**. Damit verlässt die Figur die Welt und du kommst zur Figurenwahl. Dort kannst du auch das Konto abmelden. Im Dungeon musst du zuerst zurück an die Oberfläche.
 
@@ -662,9 +662,11 @@ Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge
 
 ## Tiere und Monster
 
-Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 31 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für sieben Begleiter und drei Reittiere. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
+Unter **Heim & Tiere → Bestiarium** oder **H → Bestiarium** findest du alle 48 Arten mit ihrem üblichen Lebensraum, Kampfangaben und Futter für sieben Begleiter und drei Reittiere. In der Wildnis gibt es unter anderem Kronenhirsche, Wildkeiler und Zottelbären, im Moor Weidenwächter und Moorunken. In der Aschengruft lauern Aschenschleime und Truhenbeißer, im Eisenschlund Kristallkäfer und Eiswyvern.
 
-![Bestiarium mit den 16 neuen Arten im Hochformat](docs/Bestiarium.jpg)
+In der öffentlichen [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) kannst du alle 48 Modelle drehen und in Ruhe, in Bewegung und im Kampf ansehen. Unter **Rang** wählst du bei passenden Arten einen Champion oder Weltboss. Mit **Vergleichen** siehst du die Grundart daneben. Beispiel für einen direkten Link ist [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss). Im Spiel tragen Champions einen goldenen Bodenring. Bei Weltbossen sind Bodenring, Name, Lebensbalken und Kartenmarkierung hellblau. Weiche den rötlichen Warnflächen ihrer Angriffe aus.
+
+![Bestiarium mit den animierten 3D-Modellen im Hochformat](docs/Bestiarium.jpg)
 
 ### Fertigkeiten im Alltag
 

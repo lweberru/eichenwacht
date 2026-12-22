@@ -6,6 +6,13 @@ import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
 import { animal, classicAnimal, hero } from '../client/models.js'
 import { beastTypes, beastKeyFor, preloadBeast, realisticBeast } from '../client/beasts.js'
 import { preloadAvatar, realisticHero } from '../client/realisticHero.js'
+import { monsterTypes } from '../client/monsterMotion.js'
+import { foeTypes } from '../client/foes.js'
+import { species } from '../client/depths.js'
+import { farmAnimals } from '../client/fieldguide.js'
+import { dressElite, releaseElite } from '../client/eliteModels.js'
+import { eliteScale } from '../client/combat.js'
+import { bosses } from '../client/finds.js'
 
 // Use the shipped geometry, skeletons, weights and materials. Only image
 // decoding and the browser's relative-URL loader need stand-ins under Node.
@@ -29,8 +36,8 @@ test('Animal models in the game and gallery', async (t) => {
 
   await t.test('Automatic loading, missing models, retries and concurrent requests', async () => {
     assert.equal(requests.length, 0)
-    assert.equal(await preloadBeast('dragon'), false)
-    assert.ok(!animal('dragon').isRealisticBeast)
+    assert.equal(await preloadBeast('unknown'), false)
+    assert.ok(!classicAnimal('dragon').isRealisticBeast)
     assert.ok(!animal('wolf').isRealisticBeast)
     assert.equal(await preloadBeast('wolf'), false)
     assert.equal(beastKeyFor({ type: 'wolf' }), null)
@@ -72,6 +79,66 @@ test('Animal models in the game and gallery', async (t) => {
       assert.ok(!a.beastTargets[0].quaternion.equals(rest), type)
       assert.ok(b.beastTargets[0].quaternion.equals(rest), type)
       a.traverse((part) => assert.ok(part.matrixWorld.elements.every(Number.isFinite), type))
+    }
+  })
+
+  await t.test('Every bestiary entry has exactly one model. All monster joints animate independently', async () => {
+    const profiles = JSON.parse(readFileSync(new URL('../tools/studio/monster_profiles.json', import.meta.url)))
+    assert.deepEqual([...monsterTypes, ...beastTypes, ...foeTypes].sort(), Object.keys({ ...species, ...farmAnimals }).sort())
+    assert.deepEqual(Object.keys(profiles).sort(), [...monsterTypes].sort())
+    for (const type of monsterTypes) {
+      assert.equal(await preloadBeast(type), true, type)
+      const a = animal(type), b = animal(type)
+      assert.ok(a.isMonsterRig && b.isMonsterRig, type)
+      const skin = a.getObjectByProperty('isSkinnedMesh', true)
+      assert.ok(skin.geometry.index.count / 3 <= 26000, type)
+      const bounds = new T.Box3().setFromObject(a, true)
+      assert.ok(Math.abs(bounds.max.y - profiles[type].height) < 0.02, type)
+      assert.ok(Math.abs(bounds.min.y) < 0.02, type)
+      const head = a.beastTargets[0], untouched = b.beastTargets[0].quaternion.clone()
+      assert.notEqual(head, b.beastTargets[0], type)
+      a.windup = 0.9
+      a.animate(1.47, 0, 0)
+      a.updateMatrixWorld(true)
+      const before = a.weaponTip(), pose = head.quaternion.clone()
+      a.windup = 0
+      a.hurt = 0.42
+      a.animate(1.85, 0.58, 0.92, 0.72, 0.6, 0.82, 2.7)
+      a.updateMatrixWorld(true)
+      a.traverse(part => assert.ok(part.matrixWorld.elements.every(Number.isFinite), type + ' / ' + part.name))
+      assert.ok(before.distanceTo(a.weaponTip()) > 0.01, type)
+      assert.ok(!pose.equals(head.quaternion), type)
+      assert.ok(b.beastTargets[0].quaternion.equals(untouched), type)
+      const box = new T.Box3().setFromObject(a, true)
+      assert.ok(Number.isFinite(box.min.y) && box.max.y - box.min.y > 0.18, type)
+      assert.equal(beastKeyFor({ type }), type)
+    }
+  })
+
+  await t.test('Champion and boss colours, scale and floor ring stay local to the individual', async () => {
+    for (const type of [...Object.keys(bosses), 'wolf', 'hydra', 'harpy']) {
+      const load = foeTypes.includes(type) ? (await import('../client/foes.js')).preloadFoe : preloadBeast
+      assert.ok(await load(type), type)
+      const normal = animal(type)
+      const skin = normal.getObjectByProperty('isSkinnedMesh', true)
+      const original = skin.material.emissive.clone()
+      for (const rank of bosses[type] ? ['champion','boss'] : ['champion']) {
+        const elite = animal(type)
+        const scale = elite.scale.x
+        dressElite(elite, rank, type)
+        elite.animate(1.1, 0.5, 0.5)
+        elite.updateBoss?.(1.1)
+        assert.equal(elite.scale.x, scale * eliteScale[rank])
+        assert.ok(elite.children.some(p => p.geometry?.type === 'RingGeometry'), type)
+        assert.notEqual(elite.getObjectByProperty('isSkinnedMesh', true).material, skin.material)
+        if (rank === 'boss') {
+          assert.ok(elite.getObjectByProperty('isSkinnedMesh', true).material.emissive.equals(original))
+          assert.equal(elite.children.find(p => p.geometry?.type === 'RingGeometry').material.color.getHex(), 0xb9edff)
+        }
+        releaseElite(elite)
+        elite.disposeFoe?.()
+        assert.ok(skin.material.emissive.equals(original))
+      }
     }
   })
 

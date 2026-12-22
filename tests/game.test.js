@@ -246,6 +246,9 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   g.campRoll = () => 0 // This test also needs a lit fire to exercise cooking.
   doIt({ op: 'camp' })
   assert.ok(g.canCook(p))
+  assert.ok(p.fire.shelter)
+  assert.ok(Math.abs(dist(p.fire, p.fire.shelter) - 1.82) < 1e-6)
+  assert.ok(dist(p, p.fire.shelter) >= 1.45)
   for (const item of Object.keys(recipes)) doIt({ op: 'craft', item })
   for (const item of ['armor', 'shield']) doIt({ op: 'equip', item })
   for (const [type, key] of [

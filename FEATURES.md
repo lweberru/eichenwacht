@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.83.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.84.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,13 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Kreaturen, Weltbosse und Entdeckungen in 0.84.0
+
+- Spiel, Bestiarium und [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) verwenden dieselben 48 animierten Modelle. Die 30 neuen Arten umfassen unter anderem Steppenmantikor, Frostmammut, Flieger, Wasserwesen und Dungeonbosse. Sichtbare Karten des Bestiariums werden einzeln zugeschnitten.
+- Acht Weltbosse erhalten Merkmale ihrer Art. [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) trägt eine Flügelnarbe und stößt Glut und Rauch aus. Weltbosse behalten ihre individuellen Farben. Ein hellblauer Ring, Namensschild und Kartenzeichen markieren den Rang. Gefahrenflächen bleiben als Warnung erkennbar. Champions tragen Gold. Die Galerie bietet den direkten Größenvergleich mit der Grundart und speichert den gewählten Rang im Link.
+- Die Ortsgalerie zeigt 68 Ansichten. Alle 14 Entdeckungen der Provinzen und elf weitere Orte haben eigene Modelle, darunter die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), beide Leuchtfeuer und die versunkene Kapelle. Positionen und Questziele bleiben gleich.
+- Steine, Glut, bewegte Flammen und Funken an den Feuerstellen. Der Server platziert beim Lagern auf freier, trockener Fläche einen Unterstand mit Schlafplatz. Andere sehen dasselbe [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Bei Platzmangel bleibt die Feuerstelle benutzbar. Kosten und Dauer ändern sich nicht.
 
 ### Modelle, Bewegung und Bedienung in 0.83.0
 
@@ -243,7 +250,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [ ] Verspotten mit zwei Kriegern und Heilern am Weltboss erproben. Bei gewöhnlichen Gegnern auch die Beuteanteile von Musikern mit Missklang beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
 
 - [ ] [Phase 5 des 3D-Ausbauplans](docs/3D-AUSBAU.md#phase-5--spielerhäuser-schiffe-und-postkutsche) umfasst 28 Prüfpunkte für Spielerhäuser außen und innen, Einrichtung, private Schiffe, Küstensegler und Postkutsche. Offen bleiben insbesondere die Postkutsche und Praxisproben im Mehrspielerbetrieb. `node tools/studio/phase5.mjs` prüft die Liste anhand der Haus-, Möbel- und Bootspläne.
-- [ ] Die übrigen Kreaturenmodelle gemäß [Phase 4 des 3D-Ausbauplans](docs/3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) einzeln einbinden und im Spiel prüfen. Die 30 übrigen Grundarten aus 4.4 bis 4.8 sind in Arbeit. Champion- und Bossvarianten werden separat geprüft. `node tools/studio/phase4.mjs` gleicht die Liste mit dem Spielkatalog ab und zeigt den Fortschritt.
+- [ ] Die neuen Flug-, Wasser- und Großwesen sowie alle acht Weltbossvarianten im Gruppenbetrieb auf einem echten iPad testen. Die Modellabdeckung ist in [Phase 4 des 3D-Ausbauplans](docs/3D-AUSBAU.md#phase-4--kreaturen-reittiere--bosse-ausbau) dokumentiert.
 - [ ] Bergungen in umkämpften Gebieten mit menschlichen Spielern beobachten. Nach längeren Umwegen oder bei dauerhafter Bewachung kann der Beutel vor der Rückkehr verfallen.
 - [ ] Neue Teamsuche auf langen Wegen zu Weltbossen mit menschlicher Teamleitung erproben. Begrüßungen in belebten Orten und Materialverbrauch bei langen Einsätzen beobachten.
 
@@ -336,6 +343,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **0.84.0** hat 587 automatisierte Tests bestanden. Geprüft sind Modelle und Bewegungen, voneinander unabhängige Materialien der Ränge, die Zuordnung aller Entdeckungen, Feuer und Unterstand sowie die Übertragung des Lagerplatzes. In Chromium liefen alle 48 Einträge im Bestiarium, die acht Weltbossvarianten in einer lokalen Testszene, der Rangvergleich und die 26 neuen Ortsansichten. Die Homepage wurde in Chromium und WebKit von 320 bis 1440 Pixeln geprüft. Die 3D-Tests liefen ohne physisches iPad.
 
 - **0.83.0** hat 582 automatisierte Tests bestanden. Geprüft sind unter anderem alle 30 Bewohnerrollen, Raumvarianten und Möbelpositionen, Sitzhaltungen, Sattelbewegung, Pflanzen, Erz, Bestiariumsfilter, Umbenennen von KI-Figuren, Zauberleistenposition sowie die Darstellung für die eigene und eine zweite Figur, getrennte Schalter, Waffenwechsel, Runen, Setboni, erneute Anmeldung und das Zurücksetzen der Sichtbarkeit.
 - **0.82.0** hat 573 automatisierte Tests bestanden. Alle sieben Gegner wurden mit den ausgelieferten Körpern und Waffen auf Stand, Lauf, Angriff, Zielauswahl und Rückfall auf die klassische Grafik geprüft. Zusätzlich in Chromium in der Orkbande, in Nachtschatten, in der Nebelfeste und im Sternenriss kontrolliert. Gegnergalerie bei fünf Fenstergrößen mit Tastatur und simulierten Touchgesten, Homepage bei neun Breiten von 320 bis 1440 Pixeln in Chromium und WebKit geprüft. Ein Test auf einem echten iPad steht aus.

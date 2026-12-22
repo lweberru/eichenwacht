@@ -25,7 +25,7 @@ export function facts(rows) {
 
 // Both collections use a single WebGL context. Portraits use a small viewport
 // before the main render, comparison views share the same camera and light.
-export function galleryViewport({ ids, query, name, modelForIcon, preload, angle: initialAngle, portraitPose }) {
+export function galleryViewport({ ids, query, name, modelForIcon, preload, angle: initialAngle, portraitPose, lazy }) {
   const stage = byId('stage'), canvas = byId('viewer'), pause = byId('pause')
   const detail = byId('detail'), collection = byId('collection')
   const focus = new T.Vector3(), scene = new T.Scene()
@@ -75,6 +75,30 @@ export function galleryViewport({ ids, query, name, modelForIcon, preload, angle
   new ResizeObserver(revealSelection).observe(collection)
   let thumbnail
   async function thumbnails() {
+    if (lazy) {
+      // Prioritise the current strip, even after jumping to a distant
+      // entry. At most one extra GLB is in flight for the thumbnails.
+      let queue = Promise.resolve()
+      const visible = new Set()
+      const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) {
+            visible.delete(target)
+            continue
+          }
+          visible.add(target)
+          queue = queue.then(async () => {
+            if (!visible.has(target) || !target.hasAttribute('aria-busy')) return
+            const id = target.dataset.type
+            await preload(id)
+            await new Promise(done => { thumbnail = { id, done } })
+            observer.unobserve(target)
+          })
+        }
+      }, { root: collection, rootMargin: '0px 115px' })
+      buttons.forEach(b => observer.observe(b))
+      return
+    }
     // Load one additional portrait per frame, after the selected portrait.
     for (const id of [type, ...ids.filter((id) => id !== type)]) {
       await preload(id)
@@ -84,7 +108,7 @@ export function galleryViewport({ ids, query, name, modelForIcon, preload, angle
 
   function start(select, animate) {
     function choose(id) {
-      type = id
+      type = view.type = id
       for (const [key, b] of buttons) b.setAttribute('aria-pressed', String(key === type))
       revealSelection()
       const url = new URL(location.href)
@@ -92,6 +116,7 @@ export function galleryViewport({ ids, query, name, modelForIcon, preload, angle
       history.replaceState(null, '', url)
       return select(type)
     }
+    view.choose = choose
     for (const id of ids) {
       const b = document.createElement('button')
       b.dataset.type = id

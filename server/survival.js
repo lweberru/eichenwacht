@@ -4,6 +4,27 @@ import { atFire, restProblem, campChance } from '../client/survival.js'
 import { equipped, places } from '../client/equipment.js'
 import { town, spells, skills, clear, nearby, dist } from '../client/world.js'
 import { train, catalog, loseRanks, skillValue } from '../client/progression.js'
+import { altitude } from '../client/relief.js'
+
+// Keep the open side facing the fire. The shelter is scenery and never
+// prevents a successful camp in cramped terrain or changes its cost.
+function shelterSite(g, p, fire, obstacles) {
+  const heading = Math.atan2(fire.x - p.x, fire.z - p.z)
+  const fires = g.players.filter(q => q.fire?.until > g.now).flatMap(q => [
+    { ...q.fire, r: 0.62 }, ...(q.fire.shelter ? [{ ...q.fire.shelter, r: 1.24 }] : []),
+  ])
+  for (const offset of [0, 1, -1, 2, -2, 3, -3, 4, -4]) {
+    const a = heading + offset * Math.PI / 6, dx = Math.sin(a), dz = Math.cos(a)
+    const center = { x: fire.x + 1.82 * dx, z: fire.z + 1.82 * dz }
+    if (!clear(center, obstacles, 1.22) || !clear(center, fires, 1.22)) continue
+    if (g.players.some(q => dist(q, center) < 1.45)) continue
+    const corners = [-1,1].flatMap(u => [-1,1].map(v => ({
+      x: center.x + dz * u + 0.65 * dx * v, z: center.z - dx * u + 0.65 * dz * v,
+    })))
+    if (corners.every(c => clear(c, obstacles, 0.21) && Math.abs(altitude(c) - altitude(center)) < 0.25))
+      return center
+  }
+}
 
 export function camp(g, s, pay, roll = Math.random) {
   const { p } = s
@@ -24,7 +45,7 @@ export function camp(g, s, pay, roll = Math.random) {
   train(p, 'firemaking')
   s.next = g.now + 1800
   if (!lit) return fail('Das Feuer geht aus. Du hast Feuermachen geübt.')
-  p.fire = { ...spot, until: g.now + 180000 }
+  p.fire = { ...spot, until: g.now + 180000, shelter: shelterSite(g, p, spot, obstacles) }
   p.hidden = 0
   g.note(p, 'Das Feuer brennt drei Minuten. Du kannst jetzt im Lager schlafen.')
 }

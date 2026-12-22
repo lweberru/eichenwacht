@@ -1021,7 +1021,7 @@ body:has(#panel:not([hidden])) #quest-tracker {
   height: 8px;
 }
 .tag.boss .hp-bar b {
-  background: linear-gradient(90deg, #ff4b33, #ffaa3b);
+  background: linear-gradient(90deg, #5cabda, #c0efff);
 }
 .sail-swatches {
   display: flex;

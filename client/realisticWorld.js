@@ -3,12 +3,16 @@ import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { dwellings, fitHouse } from './homes3d.js'
 import { windmillRotor, doorstep } from './models.js'
 import { lightWindows } from './windowLights.js'
+import { assembledSite, landmarkKey, makeSite, sites } from './landmarkModels.js'
+import { campsite, kindle } from './campsite.js'
 
 const loader = new GLTFLoader()
 const templates = new Map()
 const loading = new Map()
 
 const BUILDING_FILES = {
+  ...Object.fromEntries(Object.keys(sites).filter(key => !assembledSite(key)).map(key => [key, key + '.glb'])),
+  bivouac: 'bivouac.glb',
   bakery: 'bakery.glb',
   tavern: 'tavern.glb',
   smithy: 'smithy.glb',
@@ -57,6 +61,9 @@ function hashId(id = '') {
 
 export function buildingKeyFor(o) {
   if (!o) return null
+  const site = landmarkKey(o)
+  if (site) return site
+  if (o.type === 'brazier') return o.until && o.shelter ? 'bivouac' : 'firepit'
   if (o.type === 'house') return (dwellings[o.size] || dwellings[0]).key
   if (o.type === 'lamp') return 'streetlamp'
   if (o.type === 'tailor') return 'tailor'
@@ -86,6 +93,11 @@ export function buildingKeyFor(o) {
 }
 
 export function preloadBuilding(key) {
+  if (templates.has(key)) return
+  if (assembledSite(key) || key === 'firepit') {
+    templates.set(key, makeSite(key))
+    return
+  }
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
   const file = BUILDING_FILES[key]
   if (!file || templates.has(key)) return
@@ -93,17 +105,41 @@ export function preloadBuilding(key) {
   const p = loader
     .loadAsync('./art/buildings/' + file)
     .then((gltf) => {
-      const cast = CAST_SHADOW_KEYS.has(key)
+      const cast = CAST_SHADOW_KEYS.has(key) || Object.hasOwn(sites, key) || key === 'bivouac'
+      const box = new T.Box3().setFromObject(gltf.scene)
+      if (key === 'bivouac') {
+        const size = box.getSize(new T.Vector3())
+        gltf.scene.scale.multiplyScalar(Math.min(2.42 / size.x, 1.76 / size.z))
+      } else if (Object.hasOwn(sites, key)) {
+        // Fit the painted skin to the existing collision area. Quest and
+        // interaction distances are unchanged even for very deep meshes.
+        const width = key.endsWith('beacon') ? 4.46 : key.endsWith('gate') && key !== 'glass-gate' ? 4.8
+          : key === 'shipwreck' || key === 'oak-shrine' ? 5.2 : 3.78
+        const size = box.getSize(new T.Vector3())
+        const ratio = Math.min(1, width / Math.max(size.x, size.z))
+        gltf.scene.scale.set(ratio, Math.max(ratio, 0.79), ratio)
+      }
       gltf.scene.traverse((c) => {
         if (c.isMesh) {
           c.castShadow = cast
           c.receiveShadow = true
           if (c.material) {
-            c.material.side = T.FrontSide
+            c.material.side = key === 'bivouac' ? T.DoubleSide : T.FrontSide
             lightWindows(c.material, key)
           }
         }
       })
+      if (key === 'observatory') {
+        const wheel = makeSite(key)
+        wheel.name = 'astrolabe'
+        const wide = new T.Box3().setFromObject(gltf.scene).max.x
+        wheel.position.set(0.58 * wide / gltf.scene.scale.x, 0, 0.77 * wide / gltf.scene.scale.z)
+        wheel.rotation.set(-0.33, 0.54, 0.23)
+        wheel.position.y = -new T.Box3().setFromObject(wheel, true).min.y - 0.012
+        gltf.scene.add(wheel)
+      }
+      if (key.endsWith('-beacon'))
+        gltf.scene.userData.peak = new T.Box3().setFromObject(gltf.scene, true).max.y
       templates.set(key, gltf.scene)
       loading.delete(key)
     })
@@ -119,6 +155,11 @@ export function realisticPropKey(o) {
   if (!key) return null
   if (templates.has(key)) return key
   preloadBuilding(key)
+  if (templates.has(key)) return key
+  if (key === 'bivouac') {
+    preloadBuilding('firepit')
+    return 'firepit'
+  }
   return null
 }
 
@@ -126,6 +167,10 @@ const sharedBulbGeo = new T.SphereGeometry(0.16, 8, 6)
 const sharedBulbMat = new T.MeshBasicMaterial({ color: 0xffc864 })
 
 export function realisticProp(key, o) {
+  if (key === 'firepit' || key === 'bivouac') {
+    preloadBuilding('firepit')
+    return campsite(templates.get('firepit'), key === 'bivouac' && templates.get(key), o)
+  }
   const tpl = templates.get(key)
   if (!tpl) return null
   const group = new T.Group()
@@ -135,6 +180,16 @@ export function realisticProp(key, o) {
   group.position.set(o.x, 0, o.z)
   group.rotation.y = o.a || 0
   if (o.type === 'house') fitHouse(group, model, o, doorstep)
+  if (key === 'south-beacon') {
+    const basket = new T.Group()
+    basket.position.y = model.userData.peak - 0.74
+    basket.scale.setScalar(1.86)
+    group.add(basket)
+    group.updateFire = kindle(basket, o)
+    group.signal = model.userData.peak + 0.06
+  } else if (key === 'harbor-beacon') {
+    group.signal = model.userData.peak * 0.76
+  }
   if (key === 'windmill') {
     group.rotor = windmillRotor()
     group.add(group.rotor)

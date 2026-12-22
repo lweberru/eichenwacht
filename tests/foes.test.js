@@ -39,8 +39,11 @@ test('Humanoid opponents in the game and gallery', async (t) => {
   await t.test('Loading, missing rig or weapon, backoff and automatic recovery', async () => {
     assert.equal(requests.size, 0)
     assert.equal(await preloadFoe('skeleton'), false)
-    assert.ok(!animal('skeleton').isRealisticFoe)
+    assert.equal(foeReady('skeleton'), false)
     assert.equal(requests.size, 0)
+    // The monster loader now handles the skeleton and its separate sword.
+    assert.ok(!animal('skeleton').isRealisticFoe)
+    assert.deepEqual([...requests.keys()].sort(), ['skeleton.glb', 'sword-knight.glb'])
     for (let attempt = 1; attempt <= 2; attempt++) {
       assert.equal(await preloadFoe('orc'), false)
       assert.ok(!animal('orc').isRealisticFoe)

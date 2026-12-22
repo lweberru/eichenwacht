@@ -8,7 +8,7 @@ Ab **0.83.0** lädt das Spiel alle verfügbaren neuen Modelle automatisch. Die b
 
 **Öffentliche Vorschau und Umstellung nach Abschluss des Ausbaus**
 
-- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit elf Aufnahmen aus dem Spiel und direkten Einstiegen in die [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html) und [Ortschaften](https://eichenwacht.klue.de/ortschaften.html) (`0.82.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der vier Ansichten oder beim Spieleinstieg.
+- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit 13 Aufnahmen und direkten Einstiegen in [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html), [Ortschaften](https://eichenwacht.klue.de/ortschaften.html), [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) und [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory). Die 3D-Engine lädt erst beim Öffnen einer der Ansichten oder beim Spieleinstieg.
 - [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
 
 - [x] Die neuen Modelle automatisch verwenden, gespeicherte alte Moduswahl ignorieren und den Schalter entfernen (0.83.0).
@@ -122,9 +122,9 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 4 · Kreaturen, Reittiere & Bosse (Ausbau)
 
-**Stand am 22. Dezember 2026 · 0.82.0**
+**Stand am 22. Dezember 2026 · 0.84.0 im Test**
 
-Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die bisherigen Kreaturen sind bereits dreidimensional. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
+Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) enthält alle Grundarten, Champions und acht Weltbosse. Über Rang und Vergleich lässt sich beispielsweise [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) neben dem Glutdrachen ansehen. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
 
 **Status pro Eintrag** · ☐ Offen → In Arbeit → Modell → Im Test → ☑ Live mit Version und Commit
 
@@ -164,7 +164,7 @@ Die ersten acht Pakete enthalten alle 46 Arten aus dem [Kreaturenkatalog](../cli
    ```
 
 3. Die 22 Knochen pro Tier zeigen in der Ruhepose nach oben. Lokale Achsen folgen den Weltachsen, die Schnauze zeigt nach +Z. `rig_beast.py` trennt zusammenhängende Flächen unter dem Bauch, damit Schweif und Hinterbein unabhängig bleiben. Bei neuen Rohformen Hufe, Beine, Ohren, Hals und Schweif erneut vermessen. Jedes Pferd hat 27.000 Dreiecke am Körper, jedes andere Tier 22.500. Geschirr und Reiter kommen separat hinzu.
-4. `client/beasts.js` lädt nach Bedarf. Im klassischen Modus und bei fehlgeschlagenem Download bleibt das bewährte Modell nutzbar. Bewegung und Hufkontakt steuert `client/beastMotion.js`. Die tragbare Ausrüstung liegt in `client/tack.js`. Beim Austausch der Modelle `tests/beast_motion.test.js`, `tests/beasts.test.js` und die öffentliche Vorschau prüfen.
+4. `client/beasts.js` lädt nach Bedarf. Während des Ladens und bei fehlgeschlagenem Download bleibt das bewährte Modell nutzbar. Bewegung und Hufkontakt steuert `client/beastMotion.js`. Die tragbare Ausrüstung liegt in `client/tack.js`. Beim Austausch der Modelle `tests/beast_motion.test.js`, `tests/beasts.test.js` und die öffentliche Vorschau prüfen.
 
 ### 4.1 · Reittiere
 
@@ -208,54 +208,67 @@ Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und 
 
 - Die 53 Knochen des Spielerskeletts steuern den Körper. Waffen bleiben separate Modelle. Griffpunkte und Schrittfolgen in `client/foeMotion.js`, Waffen und Effekte in `client/foeGear.js`, Ersatzdarstellung und Flugzeit in `client/foes.js`. Die Serverregeln für Schaden, Treffer und Reichweite bleiben unverändert. Nach Änderungen `node --test tests/foes.test.js tests/foe_motion.test.js` ausführen und die Modelle in der Spielwelt prüfen.
 
+#### Produktion und Prüfung der weiteren Arten
+
+Für 4.4 bis 4.8 enthalten [die Profile](../tools/studio/monster_profiles.json) die Gelenkpunkte der 30 neuen Arten. [Das Blender-Skript](../tools/studio/rig_monster.py) baut das Skelett aus der jeweiligen Körperform und gewichtet das Netz. Beispiel für den Steppenmantikor im Projektstamm
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python tools/studio/rig_monster.py -- manticore in.glb /tmp/manticore-rig.glb
+gltf-transform quantize /tmp/manticore-rig.glb client/art/monsters/manticore.glb --quantize-position 15 --quantize-texcoord 14
+```
+
+[Bewegungen und Angriffspunkte](../client/monsterMotion.js), [Rangdarstellung](../client/eliteModels.js) und [Bossmerkmale](../client/bossModels.js) werden in Spiel und Galerie gemeinsam verwendet. Das Bestiarium teilt denselben Lader. Die Modelle werden erst beim Anzeigen angefordert. Die Grundart bleibt von Materialänderungen einer Elitefigur unberührt. Für Weltbosse gilt ein hellblauer Ring ohne pauschale rote Tönung. Die farbigen Angriffsflächen bleiben erhalten.
+
+Geprüft mit `node --test tests/beasts.test.js tests/foes.test.js`, gerenderten Posen, allen 48 Bestiariumskarten und einer lokalen Testszene mit acht Weltbossen und vier Champions. Die Haken dokumentieren den Modellumbau. Gruppenkämpfe unter realen Bedingungen und die Bildrate auf dem iPad bleiben Praxistests.
+
 ### 4.4 · Flugwesen
 
-- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser. · **In Arbeit**
-- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm. · **In Arbeit**
-- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten. · **In Arbeit**
-- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff. · **In Arbeit**
-- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen. · **In Arbeit**
-- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen. · **In Arbeit**
+- [ ] **Schnee-Eule** (`owl`) · Begleiter. Getrennte Schwungfedern, Kopfdrehung und Gleitflug auch über Wasser. · **Im Test**
+- [ ] **Frostflatterer** (`bat`) · Dünne Flughäute, schnelle Wendungen und erkennbarer Sturzangriff im Schwarm. · **Im Test**
+- [ ] **Klippenharpyie** (`harpy`) · Federflügel und Krallen. Körper beim Fernangriff ausrichten und die Fluglage halten. · **Im Test**
+- [ ] **Lindwurm** (`wyrm`) · Begleiter. Bewegliche Hals- und Schwanzkette, Flügelschlag und magischer Nahkampfangriff. · **Im Test**
+- [ ] **Eiswyvern** (`drake`) · Frostkämme und gespannte Flughäute. Ursprung des Frostangriffs beim Wenden prüfen. · **Im Test**
+- [ ] **Glutdrache** (`dragon`) · Große Flügelspannweite, Schuppen und glühender Rachen. Beim Drachenüberfall zusammen mit den Eiswyvern testen. · **Im Test**
 
 ### 4.5 · Kleine und ungewöhnliche Körperformen
 
-- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer. · **In Arbeit**
-- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss. · **In Arbeit**
-- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken. · **In Arbeit**
-- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß. · **In Arbeit**
-- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung. · **In Arbeit**
-- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff. · **In Arbeit**
-- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten. · **In Arbeit**
-- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen. · **In Arbeit**
+- [ ] **Glutspinne** (`spider`) · Acht einzeln geführte Beine, Bodenkontakt bei Drehungen und vorschnellende Kiefer. · **Im Test**
+- [ ] **Scherenkrabbe** (`crab`) · Seitwärtsgang, gegeneinander arbeitende Scheren und deutlicher Zangenschluss. · **Im Test**
+- [ ] **Dornskorpion** (`scorpion`) · Segmentierter Schwanz mit gespanntem Stachel und schnellem Stich über den Rücken. · **Im Test**
+- [ ] **Kristallkäfer** (`beetle`) · Facettierter Panzer, klappbare Flügeldecken und kurzer Rammstoß. · **Im Test**
+- [ ] **Korallenschlange** (`cobra`) · Schlängelnder Körper, aufgerichteter Hals und Biss aus eingerollter Haltung. · **Im Test**
+- [ ] **Moorunke** (`toad`) · Aufgeblähte Kehle, Sprung und deutlich erkennbarer Fernangriff. · **Im Test**
+- [ ] **Aschenschleim** (`slime`) · Verformbare Masse mit sichtbarem Kern. Beim Kriechen und Zusammenziehen Bodenkontakt halten. · **Im Test**
+- [ ] **Truhenbeißer** (`mimic`) · Holz, Beschläge und Scharniere. Deckel als Maul öffnen und beim Zubeißen schließen. · **Im Test**
 
 ### 4.6 · Gewässer
 
-- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve. · **In Arbeit**
-- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche. · **In Arbeit**
-- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer. · **In Arbeit**
+- [ ] **Riffhai** (`shark`) · Seitlicher Schwanzschlag und Rückenflosse an der Wasserlinie, Biss aus einer Kurve. · **Im Test**
+- [ ] **Seeschlange** (`serpent`) · Wellenbewegung mehrerer Körpersegmente, aufsteigender Hals und Angriff über die Wasserfläche. · **Im Test**
+- [ ] **Moorkrokodil** (`croc`) · Tiefer Schwimmgang, Übergang vom Wasser an Land und zuschnappendes Maul am Ufer. · **Im Test**
 
 ### 4.7 · Riesen, Untote und Dungeonwächter
 
-- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen. · **In Arbeit**
-- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung. · **In Arbeit**
-- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten. · **In Arbeit**
-- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen. · **In Arbeit**
-- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen. · **In Arbeit**
-- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen. · **In Arbeit**
-- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen. · **In Arbeit**
-- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen. · **In Arbeit**
+- [ ] **Weidenwächter** (`treant`) · Rindenplatten, nachschwingende Zweige und Wurzeln, die sich beim Schritt vom Boden lösen. · **Im Test**
+- [ ] **Frosttroll** (`troll`) · Eiskrusten, breite Schultern und langsamer, wuchtiger Armschwung. · **Im Test**
+- [ ] **Knochenknecht** (`skeleton`) · Sichtbare Gelenke und gegeneinander bewegliche Knochen. Waffe fest in der Hand halten. · **Im Test**
+- [ ] **Nebelgeist** (`wraith`) · Schwebender Körper mit auslaufenden Stoffbahnen. Magie und Umriss auch vor hellem Nebel prüfen. · **Im Test**
+- [ ] **Eisengolem** (`golem`) · Gegeneinander bewegliche Metallplatten, schwere Schritte und Kolbenhieb. Auch im Kettenwerk des Eisenschlunds testen. · **Im Test**
+- [ ] **Kronenwächter** (`warden`) · Krone, zeremonielle Rüstung und magischer Nahkampfschlag. Auf den verschiedenen Wächterebenen prüfen. · **Im Test**
+- [ ] **Kristallkoloss** (`colossus`) · Endboss der Smaragdkaverne. Kristallschultern und wuchtige Schläge im Kristalldom prüfen. · **Im Test**
+- [ ] **Astralweber** (`astralLord`) · Endboss des Sternenrisses. Schwebende Fragmente und Zauberbewegung im Sanktum der Sterne prüfen. · **Im Test**
 
 ### 4.8 · Großwesen
 
-- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen. · **In Arbeit**
-- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen. · **In Arbeit**
-- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz. · **In Arbeit**
-- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen. · **In Arbeit**
-- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber. · **In Arbeit**
+- [ ] **Frostmammut** (`mammoth`) · Fellsträhnen, Rüssel und gebogene Stoßzähne. Gewicht beim Anlaufen und Abbremsen zeigen. · **Im Test**
+- [ ] **Moorhydra** (`hydra`) · Drei unabhängig bewegliche Hälse. Den angreifenden Kopf vor dem Biss erkennbar zurückziehen. · **Im Test**
+- [ ] **Steppenmantikor** (`manticore`) · Katzenartiger Sprung, Flügelansätze und nachschwingender Stachelschwanz. · **Im Test**
+- [ ] **Obsidiankoloss** (`obsidianGolem`) · Dunkles Vulkanglas, glühende Bruchkanten und schwere Fäuste. Vom Kristallkoloss abgrenzen. · **Im Test**
+- [ ] **Erzlich** (`lich`) · Zerfallene Prunkrobe, knöcherne Hände und deutliches Ausholen für den Fernzauber. · **Im Test**
 
 ### 4.9 · Champions
 
-- [ ] **Champion-Darstellung** (`champion`) · Für die gemeinsame Darstellung Größe, goldene Färbung und Bodenring prüfen. Je eine geeignete vierbeinige, humanoide und fliegende Art neben ihrer Normalform testen. Bei weiteren Umbauten die Champion-Variante der jeweiligen Art mitprüfen, sofern sie als Champion auftreten kann.
+- [ ] **Champion-Darstellung** (`champion`) · Für die gemeinsame Darstellung Größe, goldene Färbung und Bodenring prüfen. Je eine geeignete vierbeinige, humanoide und fliegende Art neben ihrer Normalform testen. Bei weiteren Umbauten die Champion-Variante der jeweiligen Art mitprüfen, sofern sie als Champion auftreten kann. · **Im Test**
 
 Der [Champion-Status](../server/hunts.js) kann bei mehreren Gegnerarten auftreten. Die bisherige [Skalierung](../client/combat.js) beträgt ×1,32 für Champions und ×1,65 für Weltbosse. Eine Variante darf die Materialien gleichzeitig sichtbarer Normalformen nicht verändern.
 
@@ -263,14 +276,14 @@ Der [Champion-Status](../server/hunts.js) kann bei mehreren Gegnerarten auftrete
 
 Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgenden Merkmale sind Gestaltungsziele. Erst die Grundart fertigstellen, dann die Bossvariante separat abhaken. Farbe, Größe, Silhouette, Warnflächen und Ankündigung der Angriffe im Gruppenkampf prüfen.
 
-- [ ] **Rauchnarbe** (`dragon`) · Glutdrache mit vernarbtem Flügel, rauchenden Schuppenfugen und weithin sichtbarem Glutrachen.
-- [ ] **Der Eisenschmied** (`golem`) · Eisengolem mit glühendem Brustofen und einem hammerförmigen Unterarm.
-- [ ] **Der Torbrecher** (`troll`) · Frosttroll mit vereistem Rammbock auf der Schulter und weit ausgeholtem Schlag.
-- [ ] **Nachtzahn** (`wyrm`) · Lindwurm mit dunklem Schuppenkamm, hellen Fangzähnen und kontrastreicher Flügelunterseite.
-- [ ] **Grimmfaust** (`orcChief`) · Orkhäuptling mit gepanzerter Faust, Kerben im Schulterpanzer und eigenem Kriegszeichen.
-- [ ] **Frostklaue** (`drake`) · Eiswyvern mit ausgeprägter Eiskrone und durchscheinenden Krallen.
-- [ ] **Graurücken** (`bear`) · Zottelbär mit silbergrauer Rückenmähne, vernarbter Schnauze und kräftigen Pranken.
-- [ ] **Der Wurzelkönig** (`treant`) · Weidenwächter mit knorriger Astkrone, leuchtendem Stammkern und schweren Wurzelarmen.
+- [ ] **Rauchnarbe** (`dragon`) · Glutdrache mit vernarbtem Flügel, rauchenden Schuppenfugen und weithin sichtbarem Glutrachen. · **Im Test**
+- [ ] **Der Eisenschmied** (`golem`) · Eisengolem mit glühendem Brustofen und einem hammerförmigen Unterarm. · **Im Test**
+- [ ] **Der Torbrecher** (`troll`) · Frosttroll mit vereistem Rammbock auf der Schulter und weit ausgeholtem Schlag. · **Im Test**
+- [ ] **Nachtzahn** (`wyrm`) · Lindwurm mit dunklem Schuppenkamm, hellen Fangzähnen und kontrastreicher Flügelunterseite. · **Im Test**
+- [ ] **Grimmfaust** (`orcChief`) · Orkhäuptling mit gepanzerter Faust, Kerben im Schulterpanzer und eigenem Kriegszeichen. · **Im Test**
+- [ ] **Frostklaue** (`drake`) · Eiswyvern mit ausgeprägter Eiskrone und durchscheinenden Krallen. · **Im Test**
+- [ ] **Graurücken** (`bear`) · Zottelbär mit silbergrauer Rückenmähne, vernarbter Schnauze und kräftigen Pranken. · **Im Test**
+- [ ] **Der Wurzelkönig** (`treant`) · Weidenwächter mit knorriger Astkrone, leuchtendem Stammkern und schweren Wurzelarmen. · **Im Test**
 
 ### Technische Prüfpunkte
 
@@ -366,6 +379,17 @@ Je Baustein dieselbe Szene vor und nach dem Umbau bei Tag und Nacht vergleichen.
 | Bewohner | Mira, Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, Hanne, Oda, Tamo, Pera und Vale sowie Hof, Wache, Bauer und Ladenteams | [30 Kostüme und Gesprächsgesten](../client/residents3d.js) auf den Skeletten der Spieler |
 | Landschaft | Neun Baumformen, zehn Kräuter, vier Erzvarianten vor und nach Abbau, Frachtkisten, Schatz- und Beutetruhe. Brunnen ohne schwebenden Kristall | Geometrietests und [Erzvorschau](https://eichenwacht.klue.de/ortschaften.html#rock) |
 | Bestiarium | Alle 48 Einträge verwenden die Spielmodelle. Nur im sichtbaren Ausschnitt laufen Animationen, bei reduzierter Bewegung steht das Bild | Filter, GLB-Wechsel und Bewegung in Chromium |
+
+### Entdeckungen, Landmarken und Nachtlager · 0.84.0
+
+Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [Tests](../tests/landmarks.test.js) gleichen sie mit den 14 Entdeckungen und allen 15 Landmarken der Spielwelt ab. Zwei Mühlen, Hof und Wachturm verwenden vorhandene Modelle. Von den 25 neuen Ortsmotiven sind 20 texturierte GLB-Dateien. Die fünf übrigen entstehen aus eigener Geometrie mit Stein- und Metalloberflächen.
+
+| Gruppe | Motive |
+| --- | --- |
+| Entdeckungen | [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory) mit Astrolabium, Glocke im Eis, gläsernes Tor, Walknochen, Haus der Flößer, singende Esche, versunkene Kapelle, Furt der Laternen, Schwarzer Deich, Zöllnerstein, Krähenbrunnen, Sonnenbogen |
+| Landmarken | Feuer von Dornhafen, Südwacht, Adlertor, Frosttor, Eisstatue der Nordwacht, Schiffswrack am Südkap, Schrein der alten Eiche, Klippenmonolith |
+| Zusammengesetzte Motive | Bärenpfad, Steinkreis, Steinkreis von Silberhang, Sonnenuhr der Steppe, Sumpflaterne von Schilfgrund |
+| [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac) | Eigenes GLB für das Tuch mit Schlafplatz, dazu Steine, Holz, Glut, Flammen und Funken. Der Server bestimmt den Standort. Ohne Platz für die Plane oder an festen Feuerstellen bleibt der Feuerkreis sichtbar. |
 
 ---
 

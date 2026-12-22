@@ -357,6 +357,7 @@ test(
     await d.request({ op: 'sleep' }, (m) => m.tone === 'bad')
     const burning = await d.request({ op: 'camp' }, (m) => m.me?.fire)
     assert.equal(burning.me.bag.wood, 2)
+    assert.deepEqual(burning.fires.find(f => f.id === 'camp' + old.id).shelter, burning.me.fire.shelter)
     d.close()
     await once(d, 'close')
     await stop()

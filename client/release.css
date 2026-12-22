@@ -238,17 +238,18 @@
 #boss-event {
   white-space: normal;
   font-size: 13px;
-  border-color: #ea9a64;
-  background: linear-gradient(100deg, #401925ee, #201221ef);
+  color: #e1f8ff;
+  border-color: #a8dbef;
+  background: linear-gradient(100deg, #17364dee, #121c2bef);
   padding: 7px 12px;
 }
 .tag.boss,
 .tag.champion {
   font-weight: bold;
-  background: #350e23da;
-  border: 1px solid #ffbc7d;
+  background: #102a3be8;
+  border: 1px solid #a8dbef;
   border-radius: 7px;
-  color: #ffdd7d;
+  color: #e1f8ff;
   padding: 3px 6px;
 }
 .tag.champion {

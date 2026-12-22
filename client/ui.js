@@ -2907,7 +2907,6 @@ function map(c, s, full, survey) {
   if (!depth)
     for (const o of [castle, ...tailors])
       disk(o.x, o.z, full ? 10 : 7, o === castle ? '#ffd95e' : '#f599e3', true)
-  if (!depth && s.boss) disk(s.boss.x, s.boss.z, full ? 13 : 10, '#ff3159', true)
   for (const o of s.homes) disk(o.x, o.z, 11, '#4ef7ce', true)
   for (const o of s.loot) disk(o.x, o.z, 7, 'white', true)
   for (const o of s.entities)
@@ -2926,9 +2925,19 @@ function map(c, s, full, survey) {
                 ? o.hostile || o.karma < 0
                   ? '#ff2929'
                   : '#4ed5fa'
-                : '#ff5646',
+                : o.elite === 'boss' ? '#b9edff' : '#ff5646',
         !full,
       )
+  if (!depth && s.boss && survey?.known(s.boss.x, s.boss.z)) {
+    disk(s.boss.x, s.boss.z, full ? 13 : 10, '#b9edff', true)
+    g.save()
+    g.fillStyle = '#122a41'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.font = (full ? 19 : 15) + 'px serif'
+    g.fillText('♛', X(s.boss.x), Z(s.boss.z))
+    g.restore()
+  }
   if (full && !depth) {
     g.textAlign = 'center'
     g.lineJoin = 'round'

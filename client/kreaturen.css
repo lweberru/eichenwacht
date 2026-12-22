@@ -1,0 +1,22 @@
+#stage {
+  background: radial-gradient(ellipse at 50% 40%,#778381 0%,#334449 56%,#152429 100%);
+}
+#stage::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(175deg, transparent 56%,#b0a57826 62%,#09171866 83%);
+}
+#collection { display:flex; overflow:auto; scrollbar-width:thin; scrollbar-color:#a98855 #142020 }
+#collection button { flex:0 0 134px; font-size:12px; line-height:1.2; text-wrap:balance }
+#collection canvas { height:auto }
+#description { min-height:3em }
+#kind,#rank { min-width:0; max-width:76% }
+@media (max-width:865px) {
+  #collection button { flex-basis:108px }
+  .options label { flex:1 1 255px }
+}
+@media (max-width:600px) {
+  #collection button { flex-basis:94px; font-size:11px }
+  .options label { width:100% }
+  #gaits button { min-width:0 }
+  #description { min-height:0 }
+}

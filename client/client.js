@@ -522,7 +522,7 @@ function effect(m) {
     ['dodge', 'interrupt', 'counter', 'shield-block', 'burn', 'bleed', 'winded'].includes(m.fx)
   ) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
-    if (actor.isRealisticFoe && (m.fx === 'interrupt' || m.fx.startsWith('windup-')))
+    if ((actor.isRealisticFoe || actor.isMonsterRig) && (m.fx === 'interrupt' || m.fx.startsWith('windup-')))
       actor.interrupted = m.fx === 'interrupt'
     if (m.fx.startsWith('impact-')) actor.swing = 1
     if (m.value !== undefined && (m.fx === 'burn' || m.fx === 'bleed')) effects.push({ ...m, t: performance.now() })
@@ -543,11 +543,11 @@ function effect(m) {
     audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
     return
   }
-  if (actor.isRealisticFoe && (m.fx === 'bite' || m.fx === 'bolt')) {
+  if ((actor.isRealisticFoe || actor.isMonsterRig) && (m.fx === 'bite' || m.fx === 'bolt')) {
     // The interpolated snapshot can still show the last turn away from the target.
     actor.strikeYaw = Math.atan2(m.x - actor.position.x, m.z - actor.position.z)
   }
-  if (actor.isRealisticFoe && m.fx === 'bolt' && m.flight) actor.foeShot = { event: m, began }
+  if ((actor.isRealisticFoe || actor.isMonsterRig) && m.fx === 'bolt' && m.flight) actor.foeShot = { event: m, began }
   else view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
   if (m.motion?.crit) audio.effect('crit', Math.hypot(player.x - actor.position.x, player.z - actor.position.z))

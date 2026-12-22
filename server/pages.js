@@ -109,6 +109,7 @@ export function createPages({ root, release, env = process.env }) {
       { path: '/ortschaften.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/tiere.html', changefreq: 'monthly', priority: '0.6' },
       { path: '/gegner.html', changefreq: 'monthly', priority: '0.6' },
+      { path: '/kreaturen.html', changefreq: 'monthly', priority: '0.6' },
       { path: '/impressum', changefreq: 'yearly', priority: '0.2' },
       { path: '/datenschutz', changefreq: 'yearly', priority: '0.2' },
     ]

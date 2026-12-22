@@ -15,7 +15,7 @@ import { orientation, framing } from './camera.js'
 import { atmosphere } from './horizon.js'
 import { createWorldBorder } from './worldBorder.js'
 import { grain, figureMaterial } from './surfaces.js'
-import { eliteScale } from './combat.js'
+import { dressElite, releaseElite } from './eliteModels.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
 import { warnings } from './hazards.js'
@@ -266,7 +266,6 @@ export function createView(canvas) {
     scene.add(m)
     return m
   }
-  for (const o of objects.filter((o) => o.type === 'brazier')) glow(0xff811c, 4.9, o.x, 1.08, o.z + 0.44)
   const lampGlows = objects
     .filter((o) => o.type === 'lamp')
     .map((o) => {
@@ -284,7 +283,6 @@ export function createView(canvas) {
     scene.add(l)
     return l
   })
-  for (const o of objects.filter((o) => o.type === 'beacon')) glow(0xffcb45, 6, o.x, 7, o.z + 1)
   const shopkeepers = new Map()
   for (const [i, { x, z, id }] of traders.entries()) {
     const n = hero('npc', i, undefined, id)
@@ -328,10 +326,7 @@ export function createView(canvas) {
       part.skeleton?.dispose()
       part.disposeTack?.()
     })
-    m.shades?.forEach((mat, part) => {
-      mat.dispose()
-      if (part.isMesh) part.geometry.dispose()
-    })
+    releaseElite(m)
     if (m.telegraph) {
       m.telegraph.geometry.dispose()
       m.telegraph.material.dispose()
@@ -584,9 +579,13 @@ export function createView(canvas) {
         m.decor !== o.decor ||
         m.wear !== o.wear ||
         m.size !== o.size ||
+        (o.type === 'brazier' && m.campUntil !== o.until) ||
         (m.r3dTag || '') !== r3dTag
       ) {
-        if (m) scene.remove(m)
+        if (m) {
+          scene.remove(m)
+          m.flame?.material.dispose()
+        }
         if (o.type === 'loot' && o.eventId) {
           m = crystal()
           m.position.set(o.x, 1, o.z)
@@ -594,10 +593,12 @@ export function createView(canvas) {
         } else if (r3dKey) {
           m = realisticProp(r3dKey, o) || model(o)
         } else m = model(stump ? { ...o, type: 'stump' } : depleted ? { ...o, depleted } : style === o.style ? o : { ...o, style })
-        if (o.type === 'brazier' && o.until) {
-          const flame = glow(0xff9233, 4, 0, 1.27, 0)
+        if (o.type === 'brazier' || m.signal) {
+          const flame = glow(m.signal ? 0xffcb45 : 0xff9233, 2.4, 0, m.signal || (o.until ? 0.48 : 0.73), 0)
           m.add(flame)
           m.flame = flame
+          m.glowSize = m.signal ? 6 : o.until ? 2.45 : 3.65
+          m.campUntil = o.until
         }
         m.base = m.material
         if (m.leaves) m.canopy = m.leaves.material
@@ -617,9 +618,9 @@ export function createView(canvas) {
       }
       if (m.flame) {
         const flicker = 0.12 * Math.sin(13 * t) + 0.06 * Math.cos(21 * t)
-        m.flame.scale.setScalar(5.5 + 3 * flicker)
-        m.scale.y = o.s * (1 + flicker)
+        m.flame.scale.setScalar(m.glowSize + 1.4 * flicker)
       }
+      m.updateFire?.(t)
       if (fall && !stump) {
         // Rotate a rigid tree around its root away from the swing. Let the crown
         // catch the ground first, rebound once and sink into the undergrowth.
@@ -635,7 +636,8 @@ export function createView(canvas) {
       }
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
-      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin'].includes(o.type)) {
+      if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin',
+        'relic', 'stoneCircle', 'statue', 'wreck', 'oakShrine', 'obelisk', 'lanternPost'].includes(o.type)) {
         const hide = !axes.eyes && dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
         if (m.isRealistic3d) m.visible = !hide
         else m.material = hide ? faint : m.base
@@ -1058,35 +1060,7 @@ export function createView(canvas) {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface
           })
         }
-        if (remote.elite) {
-          const tint = remote.elite === 'boss' ? 0xff6247 : 0xffc054
-          m.scale.multiplyScalar(eliteScale[remote.elite])
-          const colors = new Map()
-          m.traverse((piece) => {
-            if (!piece.material?.isMeshStandardMaterial) return
-            const mat = piece.material
-            if (!colors.has(mat)) {
-              const shaded = mat.clone()
-              // MeshStandardMaterial.clone resets custom face UV flags.
-              shaded.defines = { ...mat.defines }
-              shaded.onBeforeCompile = mat.onBeforeCompile
-              shaded.customProgramCacheKey = mat.customProgramCacheKey
-              shaded.emissive.setHex(tint)
-              shaded.emissiveIntensity = 0.105
-              colors.set(mat, shaded)
-            }
-            piece.material = colors.get(mat)
-          })
-          m.shades = colors
-          const halo = new T.Mesh(
-            new T.RingGeometry(0.88, 0.96, 48),
-            new T.MeshBasicMaterial({ color: tint, side: T.DoubleSide }),
-          )
-          halo.rotation.x = -Math.PI / 2
-          halo.position.y = 0.12
-          m.add(halo)
-          colors.set(halo, halo.material)
-        }
+        if (remote.elite) dressElite(m, remote.elite, remote.type)
         if (!remote.saddle && current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
         m.modelKey = modelKey
@@ -1151,10 +1125,11 @@ export function createView(canvas) {
         m.shadow.position.y = 0.044 - jump
         m.shadow.visible = m.swim < 0.3 && !remote.boat
         wake(m)
-      } else if (species[remote.type]?.aquatic || (species[remote.type]?.amphibious && swimming(m.position, state.ice))) {
-        m.swim = 1
-        m.shadow.visible = false
-        wake(m)
+      } else if (species[remote.type]?.aquatic || species[remote.type]?.amphibious) {
+        const afloat = species[remote.type].aquatic || swimming(m.position, state.ice)
+        m.swim += ((afloat ? 1 : 0) - m.swim) * (1 - Math.exp(-dt * 9))
+        m.shadow.visible = m.swim < 0.3
+        if (afloat) wake(m)
       }
       if (remote.type === 'player') {
         const blocked = moving || remote.saddle || jump || remote.climbing || m.swim > 0.32
@@ -1177,7 +1152,8 @@ export function createView(canvas) {
         const base = m.baseScale || 1
         const wu = remote.windup && remote.windup.until > state.now ? remote.windup : null
         const exp = !wu && remote.exposed && remote.exposed > state.now
-        if (m.isRealisticFoe) {
+        const articulated = m.isRealisticFoe || m.isMonsterRig
+        if (articulated) {
           m.windup = 0
           m.windupKind = wu?.kind
           m.exposed = false
@@ -1189,11 +1165,11 @@ export function createView(canvas) {
         }
         if (wu) {
           m.windupUntil = wu.until
-          const progress = 1 - (wu.until - (m.isRealisticFoe ? clock : state.now)) / Math.max(1, wu.delay || 1500)
+          const progress = 1 - (wu.until - (articulated ? clock : state.now)) / Math.max(1, wu.delay || 1500)
           const u = Math.min(1, Math.max(0, progress))
           const ease = u * u * (3 - 2 * u)
           const tremor = u > 0.62 ? Math.sin(t * 48) * 0.055 * ((u - 0.62) / 0.38) : 0
-          if (m.isRealisticFoe) {
+          if (articulated) {
             // Articulated poses replace the classic model's lean and stretch.
             m.windup = u
           } else if (wu.kind === 'charge') {
@@ -1231,7 +1207,7 @@ export function createView(canvas) {
           if (m.windupUntil) {
             // Both a dodge and an interruption expose the attacker. Only an
             // interruption cancels the strike before the wind-up has ended.
-            if (m.isRealisticFoe && (m.interrupted || (exp && m.windupUntil > state.now))) {
+            if (articulated && (m.interrupted || (exp && m.windupUntil > state.now))) {
               m.swing = 0
               m.releaseAt = 0
             } else {
@@ -1241,17 +1217,17 @@ export function createView(canvas) {
             m.interrupted = false
             m.windupUntil = 0
           }
-          if (m.isRealisticFoe) m.exposed = !!exp && !m.swing
+          if (articulated) m.exposed = !!exp && !m.swing
           const snap = m.releaseAt ? Math.max(0, 1 - (t - m.releaseAt) / 0.28) : 0
           if (snap > 0) {
-            if (!m.isRealisticFoe) {
+            if (!articulated) {
               m.rotation.x = 0.34 * Math.sin(snap * Math.PI)
               m.rotation.z = 0
               m.scale.setScalar(base * (1 + 0.05 * snap))
             }
             if (m.telegraph) m.telegraph.visible = false
           } else if (exp) {
-            if (!m.isRealisticFoe) {
+            if (!articulated) {
               m.rotation.x = 0.18 + 0.04 * Math.sin(t * 14)
               m.rotation.z = 0.07 * Math.sin(t * 11)
               m.scale.setScalar(base)
@@ -1286,6 +1262,7 @@ export function createView(canvas) {
         m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, remote.seat, jump,
           remote.climbing, m.run, jumpPhase)
       }
+      m.updateBoss?.(t)
       if (m.foeShot) releaseFoeShot(m, magic, t)
       else if (m.foeRelease && m.volley) {
         const cone = state.warnings.find((w) => w.source === remote.id && w.shape === 'cone')

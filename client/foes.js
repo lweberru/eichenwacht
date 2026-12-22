@@ -49,7 +49,7 @@ async function load(path, body) {
   return scene
 }
 
-function weapon(id) {
+export function foeWeapon(id) {
   if (!gear.has(id)) gear.set(id, load('weapons/' + id, false).catch((error) => {
     gear.delete(id)
     throw error
@@ -69,7 +69,7 @@ export function preloadFoe(type) {
   if (pending.has(type)) return pending.get(type)
   if (!foeTypes.includes(type) || typeof window === 'undefined' || typeof fetch === 'undefined' ||
       retryAt.get(type) > Date.now()) return Promise.resolve(false)
-  const task = Promise.all([load('foes/' + type, true), ...foeWeapons[type].map(weapon)])
+  const task = Promise.all([load('foes/' + type, true), ...foeWeapons[type].map(foeWeapon)])
     .then(([rig, ...weapons]) => {
       templates.set(type, { rig, weapons })
       retryAt.delete(type)
@@ -114,7 +114,7 @@ export function realisticFoe(type) {
 export function releaseFoeShot(actor, magic, now) {
   const { event, began } = actor.foeShot
   const elapsed = Math.max(0, (now - began) * 1000)
-  if (!actor.foeRelease && elapsed < event.flight * 0.6 && actor.isRealisticFoe) return
+  if (!actor.foeRelease && elapsed < event.flight * 0.6 && (actor.isRealisticFoe || actor.isMonsterRig)) return
   actor.foeShot = null
   const fx = actor.role === 'drowScout' ? 'arrow' : 'bolt'
   const flight = Math.max(1, event.flight - elapsed)

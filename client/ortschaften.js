@@ -9,6 +9,7 @@ import { preloadAvatar } from './realisticHero.js'
 import { buildingKeyFor, preloadBuilding, realisticProp } from './realisticWorld.js'
 import { updateWindowLights } from './windowLights.js'
 import { darkness } from './exploration.js'
+import { sites } from './landmarkModels.js'
 
 // Preview the same assemblies and room layouts as the game.
 const buildings = {
@@ -41,6 +42,7 @@ buildings.port = 'Küstensegler'
 for (const [kind, [name]] of Object.entries(trades)) buildings['shop-' + kind] = name + ' · innen'
 buildings.royal = 'Kronensaal'
 Object.assign(buildings, { cache: 'Schatztruhe', loot: 'Beutetruhe', rock: 'Eisenerz' })
+Object.assign(buildings, sites, { bivouac: 'Nachtlager' })
 const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
 for (const [key, name] of Object.entries(buildings)) select.add(new Option(name, key))
@@ -127,6 +129,13 @@ async function preview(key) {
   const prop = /^house[0-2]$/.test(key) ? { type: 'house', x: 0, z: 0, size, style: size, decor: size } : { x: 0, z: 0 }
   const source = prop.type ? buildingKeyFor(prop) : key
   await preloadBuilding(source)
+  if (key === 'bivouac') {
+    const group = new T.Group()
+    const camp = realisticProp(key, { x: 0, z: 1.04, preview: true, shelter: { x: 0, z: -0.75 } })
+    group.add(camp)
+    group.updateFire = camp.updateFire
+    return group
+  }
   return realisticProp(source, prop)
 }
 
@@ -229,6 +238,7 @@ show()
 renderer.setAnimationLoop((now) => {
   if (!current) return
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
+  current.updateFire?.(now * 0.001)
   if (current.updateRoom) {
     const scale = current.scale.x
     current.updateRoom({ x: camera.position.x / scale, z: camera.position.z / scale }, now / 1000, false)

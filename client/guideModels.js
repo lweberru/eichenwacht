@@ -42,10 +42,15 @@ function setup(card, modern) {
   actor.animate(offset, 0, 0)
   pivot.rotation.order = 'YXZ'
   pivot.rotation.set(0.13, actor.isRealisticFoe ? -0.4 : -0.79, 0)
+  pivot.updateMatrixWorld(true)
   const bounds = new T.Box3().setFromObject(pivot, true)
   const size = bounds.getSize(new T.Vector3())
   pivot.position.sub(bounds.getCenter(new T.Vector3()))
-  cell.scale.setScalar(0.86 / Math.max(size.x, size.y, 0.01))
+  // Grazing extends the muzzle well beyond a standing animal. Wings can
+  // also be folded when the initial bounds are measured.
+  const padding = ['cow', 'pinto', 'dun', 'frostmare', 'bat'].includes(type) ? 0.65
+    : actor.isMonsterRig ? 0.74 : 0.82
+  cell.scale.setScalar(padding / Math.max(size.x, size.y, 0.01))
   Object.assign(card, { actor, cell, pivot, modern })
   canvas.dataset.model = actor.isRealisticBeast || actor.isRealisticFoe ? 'glb' : 'mesh'
 }
@@ -99,15 +104,19 @@ export function displayGuide(grid) {
     }
     for (let first = 0; first < queue.length; first += columns ** 2) {
       const page = queue.slice(first, first + columns ** 2)
+      renderer.setScissorTest(true)
       page.forEach(({ cell }, i) => {
-        cell.position.set(i % columns + 0.5, columns - 0.5 - Math.floor(i / columns), 0)
+        const x = i % columns, y = columns - 1 - Math.floor(i / columns)
+        cell.position.set(x + 0.5, y + 0.5, 0)
+        renderer.setScissor(x * pixels, y * pixels, pixels, pixels)
         scene.add(cell)
+        renderer.render(scene, camera)
+        cell.removeFromParent()
       })
-      renderer.render(scene, camera)
+      renderer.setScissorTest(false)
       sheet.clearRect(0, 0, extent, extent)
       sheet.drawImage(renderer.domElement, 0, 0)
-      page.forEach(({ ctx, cell }, i) => {
-        cell.removeFromParent()
+      page.forEach(({ ctx }, i) => {
         ctx.clearRect(0, 0, pixels, pixels)
         ctx.drawImage(sheet.canvas, i % columns * pixels, Math.floor(i / columns) * pixels,
           pixels, pixels, 0, 0, pixels, pixels)
