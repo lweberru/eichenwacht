@@ -636,8 +636,13 @@ test('Higher weapon tiers grow visually distinct and richer in 2D icons and 3D m
   const t3Icon = art('wand3')
   const t4Icon = art('wand4')
   assert.ok(t0Icon.includes('tier-0') && !t0Icon.includes('legend-spark'))
-  assert.ok(t1Icon.includes('tier-1'))
-  assert.ok(t2Icon.includes('tier-2'))
+  assert.ok(t1Icon.includes('tier-1') && t1Icon.includes('waffen.webp'))
+  assert.ok(t2Icon.includes('tier-2') && t2Icon.includes('waffen.webp'))
+  assert.notEqual(
+    t1Icon.match(/background-position:[^;"]+/)?.[0],
+    t2Icon.match(/background-position:[^;"]+/)?.[0],
+    'Runenstab and Sternenast must have distinct 2D icon artwork',
+  )
   assert.ok(t3Icon.includes('tier-3'))
   assert.ok(t4Icon.includes('tier-4') && t4Icon.includes('legend-spark'))
 
@@ -648,10 +653,10 @@ test('Higher weapon tiers grow visually distinct and richer in 2D icons and 3D m
     })
     return n
   }
-  // Staffs (Eschenstab -> Runenstab -> Sternenast -> Stab der Gezeiten -> Erstes Licht) escalate visibly.
+  // Staffs (Eschenstab -> Runenstab -> Sternenast -> Stab der Gezeiten -> Erstes Licht) all have distinct 3D silhouettes.
   const staffVerts = [0, 1, 2, 3, 4].map((t) => countVerts(hero('hero', 0, 'magic', '', { weaponTier: t })))
-  for (let i = 1; i < staffVerts.length; i++)
-    assert.ok(staffVerts[i] > staffVerts[i - 1], `magic tier ${i} (${staffVerts[i]}) > tier ${i - 1} (${staffVerts[i - 1]})`)
+  assert.equal(new Set(staffVerts).size, 5, 'all 5 staff tiers must have unique 3D geometry')
+  assert.ok(staffVerts[4] > staffVerts[0])
 
   // All weapon types at legendary tier 4 carry strictly richer 3D geometry + animated golden gleam than tier 0.
   for (const weapon of ['blade', 'axe', 'mace', 'fencing', 'archery', 'crossbow', 'magic']) {

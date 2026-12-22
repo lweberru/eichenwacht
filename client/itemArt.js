@@ -74,10 +74,24 @@ register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet br
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
 artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')
+const weaponAtlasRows = ['sword', 'axe', 'mace', 'rapier', 'bow', 'crossbow', 'wand', 'shield']
+weaponAtlasRows.forEach((base, row) => {
+  for (let tier = 0; tier < 5; tier++) {
+    const id = tier ? base + tier : base
+    artwork.set(
+      id,
+      'background-image:url(art/waffen.webp);background-size:500% 800%;background-position:' +
+        (tier * 100) / 4 +
+        '% ' +
+        (row * 100) / 7 +
+        '%',
+    )
+  }
+})
 export function art(id, runeId) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)
-  const key = piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
+  const key = artwork.has(id) ? id : piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
   const style = artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier
