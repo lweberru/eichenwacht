@@ -401,6 +401,8 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 - [x] [Schankstube](../client/tavernHall.js) mit geflickten Fenstern, ungleichen Stühlen, alten Netzen, Schiffsrad, Kerzen, Spielkarten und Würfeln. Die Balkendecke verschwindet in der Aufsicht. Das Licht flackert in den einzelnen Sitzgruppen.
 - [x] [Band und Gäste](../client/tavernPlayers.js) mit unterschiedlichen Körpermaßen. Die Hände führen Krug, Löffel und Instrumente. Die Band folgt den Takten der Musik und bewegt sich bei stummem Ton weiter.
 - [x] [Sitzplatzvergabe und Gespräche](../server/tavern.js) mit 15 freien Plätzen je Gaststube und zwei Geschichten mit je vier Begegnungen.
+- [x] **1.0.0** ergänzt an allen Tischen die Auswahl für Hirschwurf. Sechs animierte Würfel zeigen den vom Server bestimmten Wurf. CSS-3D im Spielfenster spart einen weiteren WebGL-Kontext.
+- [x] **1.0.0** ergänzt persönliche Begegnungen und Ausstattungsvarianten in der zweiten Hauptgeschichte. Diese Szenen bleiben aus den frei zugänglichen Galerien heraus.
 - [ ] Bildrate, Bedienung und Ton auf einem echten iPad in einer vollen Gaststube prüfen.
 
 ---

@@ -8,15 +8,17 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **0.85.0** aus [3146704](https://github.com/lweberru/eichenwacht/commit/31467049bc17451b82b0a44a2cd28638f9b5c1a0) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **591 Tests** bestanden.
+Am **22. Dezember 2026** wurde **1.0.0** aus [f3f7460](https://github.com/lweberru/eichenwacht/commit/f3f74608fb7536bc0e7bddb648bb436f36094681) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **598 Tests** bestanden.
 
-Bestätigt wurden Build `06e64f4397bd…`, 21 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Auch für Inventar, Ausrüstung, Grundwerte, Fertigkeiten und Zauber ergab der Nachvergleich keine Abweichungen. Die Startseite verlinkt direkt auf die Gaststube. Der abschließende OpenTofu-Plan war leer.
+Bestätigt wurden Build `463acb530f9f…`, 19 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Homepage, Handbuch und Spielseite wurden zusätzlich geprüft. Der Nachvergleich ergab keine abweichenden Werte und keinen Verlust an Kartendaten. Der abschließende OpenTofu-Plan war leer.
 
-**Offen.** Die Postkutsche und die Praxistests aus Phase 5 stehen noch an. Auf einem echten iPad sind Ton, Gesten und Bildrate bei vielen gleichzeitig sitzenden Spielern zu prüfen.
+**Offen.** Die nächsten Korrekturen gehören zur Reihe 1.0.x. Vor einer öffentlichen Vorstellung nach Möglichkeit eine längere Runde auf einem echten iPad und mit mehreren Menschen am Tisch spielen. Die Postkutsche und die übrigen Praxistests aus Phase 5 sind separat offen.
 
-**Prüfhinweise.** Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#shop-inn) wurde in Chromium in der Gaststube sowie aus der Aufsicht, am Tisch, am Tresen und an der Bühne geprüft. In der isolierten Testwelt wurden Sitzhaltung, Bewegung, Musik und Annahme der ersten Geschichte geprüft. Die automatisierten Tests decken zwei Spieler, die Wege aller Gäste, beide Geschichten, die Stimmzuordnung und das Zwischenspeichern ab.
+**Prüfhinweise.** Die Tests haben mit simulierten Wegen und Siegen alle 96 Kombinationen der zweiten Geschichte durchlaufen. Chromium prüfte Würfel, Einführung, Seitenwechsel und Nachlesen mit Maus und simuliertem Touch. Die automatisierten Sprachtests prüfen die Zuordnung mit einer Teststimme. Die Spieladresse hat die vier geprüften Dateipfade des Manuskripts und der Spiellogik mit HTTP 404 beantwortet.
 
 ## Was zuletzt geändert wurde
+
+- **1.0.0** ergänzt eine zweite, verzweigte Hauptgeschichte und das freiwillige Würfelspiel Hirschwurf für Gäste und Spieler. Spoiler vermeiden. Der Text und die Entscheidungen stehen nur im Serverquellcode. Keine Kapitel oder Lösungswege auf die Homepage, in die Galerie oder ins öffentliche Handbuch schreiben. Der Client bekommt beim Öffnen die aktuelle Seite und kann bereits gelesene Seiten abrufen. Das erste Finale samt Königsgabe ist unabhängig. Für Hirschwurf liegen begonnene Runden mit beiden Einsätzen in `db.cups`. Einladungen verfallen ohne Zahlung. Regeln und Bedienung stehen in [Hirschwurf](../README.md#hirschwurf), Tests in `tests/release1.test.js`.
 
 - **0.85.0** bringt [sieben Wirtshäuser](../README.md#ein-abend-im-stillen-hirsch) mit einer Band, zwölf Gästen, fünf Tischen und 15 freien Plätzen je Gaststube. `client/tavern.js` enthält die gemeinsamen Positionen und die Geschichten. `client/tavernHall.js` und `client/tavernPlayers.js` bauen die Räume und animieren die Figuren. `server/tavern.js` prüft die Belegung und die Gespräche. Der Fortschritt steht in `p.innTales`. Plätze gelten nur für die Sitzung. Die zwei neuen Stücke liegen in `client/songbook.js`.
 
