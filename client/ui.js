@@ -2123,7 +2123,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
           button(
-            'Avatare · ' + (getAvatarMode() === 'realistic' ? 'Realistisch (3D)' : 'Klassisch'),
+            'Avatare · ' + (getAvatarMode() === 'realistic' ? '3D-Test (Waldläufer)' : 'Klassisch'),
             'avatarStyle',
           ) +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +

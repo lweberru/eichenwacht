@@ -54,23 +54,38 @@ export function onAvatarReady(fn) {
 
 export function preloadAvatar(kind) {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
-  if (templates.has(kind) || loading.has(kind)) return
-  const p = loader
-    .loadAsync('./art/avatars/hero-' + kind + '.glb')
-    .then((gltf) => {
-      templates.set(kind, gltf.scene)
-      loading.delete(kind)
-      for (const fn of listeners) fn()
-    })
-    .catch(() => {
-      loading.delete(kind)
-    })
-  loading.set(kind, p)
+  const modelKey = 'ranger'
+  if (!templates.has(modelKey) && !loading.has(modelKey)) {
+    const p = loader
+      .loadAsync('./art/avatars/hero-ranger.glb')
+      .then((gltf) => {
+        templates.set(modelKey, gltf.scene)
+        loading.delete(modelKey)
+        for (const fn of listeners) fn()
+      })
+      .catch(() => {
+        loading.delete(modelKey)
+      })
+    loading.set(modelKey, p)
+  }
+  if (!templates.has('bow-ranger') && !loading.has('bow-ranger')) {
+    const pb = loader
+      .loadAsync('./art/weapons/bow-ranger.glb')
+      .then((gltf) => {
+        templates.set('bow-ranger', gltf.scene)
+        loading.delete('bow-ranger')
+        for (const fn of listeners) fn()
+      })
+      .catch(() => {
+        loading.delete('bow-ranger')
+      })
+    loading.set('bow-ranger', pb)
+  }
 }
 
 export function isRealisticReady(kind) {
   if (avatarMode !== 'realistic') return false
-  if (templates.has(kind)) return true
+  if (templates.has('ranger')) return true
   preloadAvatar(kind)
   return false
 }
@@ -772,8 +787,7 @@ function buildQuiverMesh(accentHex) {
 export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const look = kit.look || {}
   const female = look.gender === 1
-  const kind = female ? 'female' : 'male'
-  const template = templates.get(kind)
+  const template = templates.get('ranger') || templates.get(female ? 'female' : 'male')
   if (!template) return null
 
   const root = new T.Group()
@@ -785,8 +799,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const heights = [1, 1.04, 0.85, 1.09]
   const widths = [1, 0.94, 1.12, 1.14]
   const race = look.race || 0
-  const genderSlim = look.gender === 2 ? 0.96 : 1
-  bodyWrap.scale.set(widths[race] * genderSlim, heights[race], widths[race] * genderSlim)
+  const genderScale = female ? 0.95 : look.gender === 2 ? 0.97 : 1
+  bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
 
   const rider = kit.mount ? animal(kit.mount, true) : null
   if (rider) root.add(rider)
@@ -802,25 +816,12 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   }
   const hasArmor = kit.armorTier !== undefined
   const armorTier = kit.armorTier || 0
-  const outfit = kit.outfit ?? 1
-  const outfitCol = outfits[outfit]?.cloth ?? 0x264b59
   const accentHex = parseInt((paletteColors[tint] || '#0f8c94').slice(1), 16)
-  const accentCss = hexStr(accentHex)
-  const skinCol = skins[look.skin] ?? 0xd88950
-  const hairCol = hairs[look.hair] ?? 0x522611
-  const cut = look.cut || 0
-  const hairChoice = cut % 4
-  const hasHelm = Object.hasOwn(pieceTiers, 'helm')
-  const helmTier = pieceTiers.helm || 0
-  // Keep hair visible under ALL open headwear (ranger hood Tier 0, Valkyrie circlet Tier 2, Royal Crown Tier 4)!
-  const hideTopHair = hasHelm && (helmTier === 1 || helmTier === 3)
 
   // Collect bones and compute EXACT root-space X/Y/Z axis vectors in each bone's local space!
-  // This guarantees legs & arms ALWAYS swing straight forward/backward with ZERO sideways wobble!
   const bones = new Map()
   const rest = new Map()
   const axes = new Map()
-  const meshes = new Map()
   model.updateMatrixWorld(true)
   const tmpQ = new T.Quaternion()
   model.traverse((o) => {
@@ -838,394 +839,70 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (o.isMesh) {
       o.castShadow = true
       o.receiveShadow = true
-      meshes.set(o.name, o)
+      if (o.material) {
+        o.material = o.material.clone()
+        o.material.side = T.DoubleSide
+      }
     }
   })
 
-  const setMesh = (name, visible, mat) => {
-    const m = meshes.get(name)
-    if (!m) return
-    m.visible = visible
-    if (visible && mat) m.material = mat
-  }
-
-  // 1. Skin with preserved facial vertex-color shading (lips, lashline, blush, AO) tinted cleanly by skinCol!
-  const bodyMesh = meshes.get('Body')
-  if (bodyMesh) {
-    bodyMesh.visible = true
-    bodyMesh.material = new T.MeshStandardMaterial({
-      color: skinCol,
-      roughness: 0.54,
-      metalness: 0.0,
-      vertexColors: Boolean(bodyMesh.geometry?.attributes?.color),
-    })
-  }
-
-  // 2. Preserve REAL packed CC0 Eye texture (white sclera + iris + pupil), glossy!
-  const eyeMesh = meshes.get('Eyes')
-  if (eyeMesh && eyeMesh.material) {
-    eyeMesh.material = eyeMesh.material.clone()
-    eyeMesh.material.roughness = 0.06
-    eyeMesh.material.metalness = 0.0
-  }
-
-  // 3. Preserve REAL packed CC0 Eyebrows & Eyelashes alpha-strand textures, tinted cleanly by hairCol!
-  const browMesh = meshes.get('Eyebrows')
-  if (browMesh && browMesh.material) {
-    const bm = browMesh.material.clone()
-    // Slightly deepen brow color so even light blonde/silver heroes have clear natural eyebrows!
-    bm.color.setHex(hairCol).multiplyScalar(0.72)
-    bm.alphaTest = 0.08
-    bm.transparent = false
-    bm.depthWrite = true
-    bm.roughness = 0.62
-    bm.side = T.DoubleSide
-    browMesh.material = bm
-  }
-  const lashMesh = meshes.get('Eyelashes')
-  if (lashMesh && lashMesh.material) {
-    const lm = lashMesh.material.clone()
-    lm.color.setHex(0x1b120e)
-    lm.alphaTest = 0.22
-    lm.transparent = false
-    lm.depthWrite = true
-    lm.side = T.DoubleSide
-    lashMesh.material = lm
-  }
-
-  // 4. Preserve REAL packed CC0 Hair-Card alpha-strand textures, tinted cleanly by hairCol!
-  for (let i = 0; i < 4; i++) {
-    const hm = meshes.get('Hair_' + i)
-    if (!hm) continue
-    hm.visible = !hideTopHair && i === hairChoice
-    if (hm.visible && hm.material) {
-      const mat = hm.material.clone()
-      mat.color.setHex(hairCol)
-      mat.alphaTest = 0.3
-      mat.transparent = false
-      mat.depthWrite = true
-      mat.roughness = 0.5
-      mat.metalness = 0.04
-      mat.side = T.DoubleSide
-      hm.material = mat
-    }
-  }
-
-  // 5. Layered Tunic + Split Riding Coat-Tails (laced, quilted medieval fabric texture!)
-  const tunicMat = makeMat(outfitCol, {
-    metalness: 0.02,
-    roughness: 0.84,
-    detail: 'tunic',
-    trimHex: accentCss,
-    bumpScale: 0.022,
-  })
-  setMesh('Tunic', true, tunicMat)
-  setMesh('CoatTails', true, tunicMat)
-
-  // 6. Full-Length Fitted Trousers (ALWAYS full length, NEVER looks like shorts!)
-  const hasLegs = Object.hasOwn(pieceTiers, 'legs')
-  const legTier = pieceTiers.legs || 0
-  setMesh(
-    'Trousers',
-    true,
-    makeMat(0x28272e, {
-      metalness: 0.04,
-      roughness: 0.82,
-      detail: 'trousers',
-      bumpScale: 0.018,
-    }),
-  )
-
-  // 7. Tall Folded-Cuff Strapped Boots
-  const hasBoots = Object.hasOwn(pieceTiers, 'boots')
-  const bootTier = pieceTiers.boots || 0
-  const bootMat = makeMat(hasBoots ? TIER_BASE[bootTier] : 0x452a1b, {
-    metalness: hasBoots && bootTier >= 2 ? 0.72 : 0.1,
-    roughness: hasBoots && bootTier >= 2 ? 0.3 : 0.54,
-    detail: hasBoots && bootTier >= 2 ? 'armor' : 'leather',
-    trimHex: hexStr(hasBoots ? TIER_TRIM[bootTier] : 0xc89548),
-    bumpScale: 0.022,
-  })
-  setMesh('Shoes', true, bootMat)
-  setMesh('BootShafts', true, bootMat)
-
-  // 8. Double Leather Belt + Diagonal Cross-Body Baldric Strap
-  const leatherStrapMat = makeMat(hasArmor ? 0x3b2316 : 0x4a2b19, {
-    metalness: 0.12,
-    roughness: 0.48,
-    detail: 'leather',
-    trimHex: hexStr(hasArmor ? TIER_TRIM[armorTier] : 0xd4a04a),
-    bumpScale: 0.02,
-  })
-  setMesh('Belt', true, leatherStrapMat)
-  setMesh('Baldric', true, leatherStrapMat)
-
-  // 9. Heraldic Accent Sash & Sleeve Cuffs driven directly by player's chosen "Farbe" (tint)!
-  setMesh(
-    'Sash',
-    true,
-    makeMat(accentHex, {
-      metalness: 0.06,
-      roughness: 0.72,
-      detail: 'cloak',
-      trimHex: '#e8c47a',
-      bumpScale: 0.016,
-    }),
-  )
-
-  // 10. Sculpted Engraved ArmorPlate + Gorget + Layered Leg Armor (Greaves/Cuisses) + Bracers
-  setMesh(
-    'ArmorPlate',
-    hasArmor,
-    makeMat(TIER_BASE[armorTier], {
-      metalness: 0.86,
-      roughness: 0.24,
-      detail: 'armor',
-      trimHex: hexStr(TIER_TRIM[armorTier]),
-      bumpScale: 0.026,
-      emissive: armorTier >= 4 ? 0xffbe59 : 0,
-      emissiveIntensity: armorTier >= 4 ? 0.18 : 0,
-    }),
-  )
-  setMesh(
-    'Gorget',
-    Object.hasOwn(pieceTiers, 'gorget'),
-    makeMat(TIER_BASE[pieceTiers.gorget || 0], {
-      metalness: 0.86,
-      roughness: 0.24,
-      detail: 'armor',
-      trimHex: hexStr(TIER_TRIM[pieceTiers.gorget || 0]),
-    }),
-  )
-  setMesh(
-    'Greaves',
-    hasLegs,
-    makeMat(TIER_BASE[legTier], {
-      metalness: legTier >= 1 ? 0.84 : 0.18,
-      roughness: legTier >= 1 ? 0.26 : 0.52,
-      detail: legTier >= 1 ? 'armor' : 'leather',
-      trimHex: hexStr(TIER_TRIM[legTier]),
-      bumpScale: 0.022,
-    }),
-  )
-  setMesh(
-    'Bracers',
-    Object.hasOwn(pieceTiers, 'bracers'),
-    makeMat(TIER_BASE[pieceTiers.bracers || 0], {
-      metalness: (pieceTiers.bracers || 0) >= 1 ? 0.84 : 0.16,
-      roughness: (pieceTiers.bracers || 0) >= 1 ? 0.24 : 0.52,
-      detail: (pieceTiers.bracers || 0) >= 1 ? 'armor' : 'leather',
-      trimHex: hexStr(TIER_TRIM[pieceTiers.bracers || 0]),
-    }),
-  )
-
-  // 11. Heavy Draped 9-Pleat Cloak — STRICTLY ONLY visible when a Cloak is equipped!
-  const hasCloak = Object.hasOwn(pieceTiers, 'cloak')
-  const cloakTier = pieceTiers.cloak || 0
-  setMesh(
-    'Cloak',
-    hasCloak,
-    makeMat(cloakTier === 0 ? accentHex : TIER_BASE[cloakTier], {
-      metalness: 0.04,
-      roughness: 0.86,
-      detail: 'cloak',
-      trimHex: hexStr(cloakTier >= 1 ? TIER_TRIM[cloakTier] : 0xd9b36c),
-      bumpScale: 0.024,
-    }),
-  )
-
-  // 12. Sculpted anatomical Beard sub-mesh on male when cut === 3 ('Bart')
-  setMesh(
-    'Beard',
-    !female && cut === 3,
-    makeMat(hairCol, { roughness: 0.58, detail: 'leather', bumpScale: 0.016 }),
-  )
-
-  const bHead = bones.get('head')
-  const bPelvis = bones.get('pelvis')
-  const bSpine1 = bones.get('spine_01')
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
   const bForeL = bones.get('lowerarm_l')
-  const bUpL = bones.get('upperarm_l')
-  const bUpR = bones.get('upperarm_r')
-  const bCalfL = bones.get('calf_l')
-  const bCalfR = bones.get('calf_r')
-  const bRingL = bones.get('ring_01_l')
 
-  // Compensate for the Blender rig's ~1.38x height scale so ALL bone-mounted gear renders at exact 1:1 anatomical scale!
-  const rigScale = (bSpine3 || bHead)?.getWorldScale(new T.Vector3()).y || 1
-  const invRig = 1 / rigScale
-  const attach = (bone, obj, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+  // World-aligned bone attachment helper (compensates for both rig scale & Blender bone roll!)
+  const attachWorld = (bone, obj, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     if (!bone || !obj) return obj
-    obj.scale.multiplyScalar(invRig)
-    obj.position.set(x * invRig, y * invRig, z * invRig)
+    model.updateMatrixWorld(true)
+    const ws = bone.getWorldScale(new T.Vector3()).y || 1
+    const wq = bone.getWorldQuaternion(new T.Quaternion())
+    const wrap = new T.Group()
+    wrap.quaternion.copy(wq).invert()
+    wrap.scale.setScalar(1 / ws)
+    obj.position.set(x, y, z)
     obj.rotation.set(rx, ry, rz)
-    bone.add(obj)
+    wrap.add(obj)
+    bone.add(wrap)
     return obj
   }
 
-  // Pointed Elf ears when race === 1 ('Waldelf')
-  if (bHead && race === 1) {
-    const earMat = makeMat(skinCol, { roughness: 0.54 })
-    for (const s of [-1, 1]) {
-      attach(bHead, new T.Mesh(new T.ConeGeometry(0.018, 0.075, 6), earMat), s * 0.115, 0.03, -0.01, -0.2, 0, -s * 1.18)
-    }
-  }
-
-  // Sculpted Non-Pot Helm / Ranger Hood / Valkyrie Circlet / Royal Crown
-  if (bHead && hasHelm) {
-    const helm = buildHelmMesh(helmTier, accentHex)
-    attach(bHead, helm, 0, 0.125, 0.012)
-  }
-
-  // Multi-lame Articulated Pauldrons
-  if (Object.hasOwn(pieceTiers, 'shoulders')) {
-    if (bUpL) attach(bUpL, buildPauldronMesh(pieceTiers.shoulders, 1), 0, 0.04, 0)
-    if (bUpR) attach(bUpR, buildPauldronMesh(pieceTiers.shoulders, -1), 0, 0.04, 0)
-  }
-
-  // Ornamental 3D contours: ornate belt buckle, strapped leather hip pouch, side dagger, heraldic front tabard strip!
-  const brassMat = makeMat(hasArmor ? TIER_TRIM[armorTier] : 0xd4a04a, { metalness: 0.92, roughness: 0.2 })
-  const accentClothMat = makeMat(accentHex, { roughness: 0.74, detail: 'cloak', trimHex: '#f0ce84' })
-  if (bSpine1) {
-    const beltAcc = new T.Group()
-    const buckleFrame = new T.Mesh(new T.BoxGeometry(0.088, 0.064, 0.028), brassMat)
-    buckleFrame.position.set(0, 0.025, 0.165)
-    const buckleGem = new T.Mesh(
-      new T.OctahedronGeometry(0.02),
-      makeMat(hasArmor ? TIER_GEM[armorTier] : accentHex, {
-        emissive: hasArmor ? TIER_GEM[armorTier] : 0,
-        emissiveIntensity: 0.5,
-      }),
-    )
-    buckleGem.position.set(0, 0.025, 0.18)
-    const pouch = new T.Mesh(
-      new T.BoxGeometry(0.082, 0.105, 0.064),
-      makeMat(0x4b2916, { roughness: 0.62, detail: 'leather', trimHex: '#d4a04a' }),
-    )
-    pouch.position.set(0.195, -0.015, 0.05)
-    const pouchClasp = new T.Mesh(new T.BoxGeometry(0.024, 0.028, 0.014), brassMat)
-    pouchClasp.position.set(0.195, -0.008, 0.084)
-    const scabbard = new T.Mesh(new T.CylinderGeometry(0.018, 0.011, 0.28, 6), makeMat(0x3a2012, { roughness: 0.6 }))
-    scabbard.position.set(-0.185, -0.075, 0.065)
-    scabbard.rotation.set(0.35, 0, -0.35)
-    const hilt = new T.Mesh(new T.BoxGeometry(0.064, 0.018, 0.02), brassMat)
-    hilt.position.set(-0.215, 0.032, 0.1)
-    hilt.rotation.set(0.35, 0, -0.35)
-    const tabard = new T.Mesh(new T.BoxGeometry(0.074, 0.26, 0.016), accentClothMat)
-    tabard.position.set(0, -0.145, 0.158)
-    beltAcc.add(buckleFrame, buckleGem, pouch, pouchClasp, scabbard, hilt, tabard)
-    attach(bSpine1, beltAcc)
-  }
-
-  // Twin metallic cloak brooch clasps on front collarbones ONLY when wearing a Cloak!
-  if (bSpine3 && hasCloak) {
-    const claspMat = makeMat(TIER_TRIM[cloakTier], { metalness: 0.94, roughness: 0.18 })
-    for (const s of [-1, 1]) {
-      const brooch = new T.Mesh(new T.CylinderGeometry(0.026, 0.024, 0.012, 10), claspMat)
-      attach(bSpine3, brooch, s * 0.13, 0.21, 0.145, PI / 2, 0, 0)
-    }
-  }
-
-  // Layered armored hip tassets when wearing Chest Armor
-  if (bPelvis && hasArmor) {
-    const tMat = makeMat(TIER_BASE[armorTier], {
-      metalness: 0.86,
-      roughness: 0.24,
-      detail: 'armor',
-      trimHex: hexStr(TIER_TRIM[armorTier]),
-    })
-    for (const s of [-1, 1]) {
-      const tg = new T.Group()
-      const tasset = new T.Mesh(new T.BoxGeometry(0.14, 0.23, 0.024), tMat)
-      const trim = new T.Mesh(new T.BoxGeometry(0.146, 0.024, 0.028), brassMat)
-      trim.position.set(0, -0.105, 0.008)
-      tg.add(tasset, trim)
-      attach(bPelvis, tg, s * 0.165, -0.07, 0.145, -0.1, 0, s * 0.15)
-    }
-  }
-
-  // Sculpted bevelled metallic knee-cops (poleyns) when wearing Leg Armor
-  if (hasLegs) {
-    const kMat = makeMat(TIER_TRIM[legTier], { metalness: 0.9, roughness: 0.2, detail: 'armor' })
-    for (const kb of [bCalfL, bCalfR]) {
-      if (!kb) continue
-      const cop = new T.Mesh(new T.SphereGeometry(0.068, 10, 8), kMat)
-      cop.scale.set(0.9, 1.15, 0.62)
-      attach(kb, cop, 0, 0.025, 0.075)
-    }
-  }
-
-  // Visible Amulet with golden frame & glowing gem
-  if (bSpine3 && Object.hasOwn(pieceTiers, 'amulet')) {
-    const at = pieceTiers.amulet
-    const am = new T.Group()
-    const frame = new T.Mesh(
-      new T.CylinderGeometry(0.036, 0.032, 0.014, 12),
-      makeMat(TIER_TRIM[at], { metalness: 0.92, roughness: 0.18 }),
-    )
-    frame.rotation.x = PI / 2
-    const gem = new T.Mesh(
-      new T.OctahedronGeometry(0.024),
-      makeMat(TIER_GEM[at], { emissive: TIER_GEM[at], emissiveIntensity: 0.95 }),
-    )
-    gem.position.z = 0.012
-    am.add(frame, gem)
-    attach(bSpine3, am, 0, 0.19, 0.185)
-  }
-
-  // Engraved glowing Rune Script on Armor Chest
-  if (bSpine3 && hasArmor && kit.armorRune) {
-    const plate = runePlate(kit.armorRune, 0.26, 0.1)
-    if (plate) attach(bSpine3, plate, 0, 0.07, 0.215)
-  }
-
-  // Visible Ring on left ring finger
-  if (bRingL && Object.hasOwn(pieceTiers, 'ring')) {
-    const rt = pieceTiers.ring
-    const rg = new T.Group()
-    const band = new T.Mesh(
-      new T.TorusGeometry(0.016, 0.0045, 6, 12),
-      makeMat(TIER_TRIM[rt], { metalness: 0.95, roughness: 0.15 }),
-    )
-    band.rotation.x = PI / 2
-    const gem = new T.Mesh(
-      new T.OctahedronGeometry(0.012),
-      makeMat(relicGlow || TIER_GEM[rt], { emissive: relicGlow || TIER_GEM[rt], emissiveIntensity: 1.0 }),
-    )
-    gem.position.set(0, 0, 0.018)
-    rg.add(band, gem)
-    attach(bRingL, rg)
-  }
-
-  // Archer Quiver filled with feathered arrows slung diagonally across the back!
-  if (bSpine3 && (weapon === 'archery' || weapon === 'crossbow')) {
-    attach(bSpine3, buildQuiverMesh(accentHex), -0.09, 0.08, -0.205, 0.18, 0, 0.42)
-  }
-
-  // Bone-mounted Weapons & Shield at exact 1:1 heroic proportions!
+  // Bone-mounted 3D Weapons (real Hunyuan3D Bow + procedural weapons) & Shield!
   let handWeapon = null
   if (weapon !== 'wrestle' && weapon !== 'gather') {
     const hostBone = weapon === 'archery' ? bHandL : bHandR
     if (hostBone) {
-      handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
-      if (weapon === 'archery') {
-        attach(hostBone, handWeapon, -0.06, 0.05, 0.04, 0.18, PI * 0.45, -0.22)
-      } else if (weapon === 'magic') {
-        attach(hostBone, handWeapon, 0, 0.06, 0, PI - 0.18, 0, -0.1)
+      const bowTpl = weapon === 'archery' && templates.get('bow-ranger')
+      if (bowTpl) {
+        handWeapon = bowTpl.clone(true)
+        attachWorld(hostBone, handWeapon, 0.02, -0.02, 0.05, 0.16, PI * 0.42, -0.15)
       } else {
-        attach(hostBone, handWeapon, 0, 0.06, 0, PI * 0.52, 0, -0.14)
+        handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
+        attachWorld(
+          hostBone,
+          handWeapon,
+          0,
+          0,
+          0.06,
+          weapon === 'magic' ? 0.25 : PI * 0.46,
+          0,
+          weapon === 'magic' ? -0.12 : -0.08,
+        )
       }
     }
   }
   if (bForeL && kit.shieldTier !== undefined && weapon !== 'archery' && weapon !== 'crossbow') {
     const sh = buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
-    attach(bForeL, sh, -0.1, 0.16, 0.035, 0, -PI / 2, 0)
+    attachWorld(bForeL, sh, 0.1, -0.06, 0.05, 0, PI * 0.5, 0)
   }
 
-  // Torch flame
+  // Engraved glowing Rune Script on Armor Chest
+  if (bSpine3 && hasArmor && kit.armorRune) {
+    const plate = runePlate(kit.armorRune, 0.24, 0.095)
+    if (plate) attachWorld(bSpine3, plate, 0, 0.08, 0.22)
+  }
+
+  // Torch flame on back when lit
   let flame = null
   if (kit.lit && bSpine3) {
     const torch = new T.Group()
@@ -1233,7 +910,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     flame = new T.Mesh(new T.ConeGeometry(0.06, 0.16, 7), new T.MeshBasicMaterial({ color: 0xffa438 }))
     flame.position.y = 0.31
     torch.add(stick, flame)
-    attach(bSpine3, torch, 0.26, 0.26, -0.18, 0, 0, -0.35)
+    attachWorld(bSpine3, torch, 0.24, 0.24, -0.18, 0, 0, -0.35)
   }
 
   // Periodic dancing light wisps for Legendary & Mythic gear
@@ -1246,7 +923,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   }
   if (maxWearTier >= 4 && bSpine3) {
     bodyWisp = dancingWisp(maxWearTier >= 5 ? 0xff8fa8 : 0xffe478)
-    attach(bSpine3, bodyWisp)
+    attachWorld(bSpine3, bodyWisp)
   }
 
   // Exact world-axis bone rotation helper so legs & arms ALWAYS swing cleanly forward/backward!
@@ -1337,10 +1014,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('lowerarm_r', -0.45, 0, 0)
     } else {
       const jumpLift = !rider && jump > 0 ? Math.min(1, jump / 1.2) : 0
-      poseWorld('upperarm_l', -swing * armAmp - jumpLift * 0.6, 0, -0.48 - jumpLift * 0.3)
-      poseWorld('upperarm_r', swing * armAmp - slash - jumpLift * 0.5, 0, 0.48 + jumpLift * 0.3)
-      poseWorld('lowerarm_l', -0.18 - footRun * 1.05 - (kit.shieldTier !== undefined ? 0.38 : 0), 0, 0)
-      poseWorld('lowerarm_r', -0.22 - footRun * 1.05 - hit * 0.42, 0, 0)
+      poseWorld('upperarm_l', -swing * armAmp - jumpLift * 0.6, 0, -0.14 - jumpLift * 0.3)
+      poseWorld('upperarm_r', swing * armAmp - slash - jumpLift * 0.5, 0, 0.14 + jumpLift * 0.3)
+      poseWorld('lowerarm_l', -0.16 - footRun * 0.95 - (kit.shieldTier !== undefined ? 0.38 : 0), 0, 0)
+      poseWorld('lowerarm_r', -0.18 - footRun * 0.95 - hit * 0.42, 0, 0)
     }
 
     // Legs (100% pure world-X forward/backward pitch — ZERO sideways wobble!)

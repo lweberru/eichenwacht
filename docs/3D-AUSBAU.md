@@ -10,15 +10,15 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 - [x] **Nano Banana 3** (`gemini-nano-banana-3`) per lokalem Key (`~/.eichenwacht/gemini.key`) angebunden & getestet
 - [x] **GPU-Server (`lukas-work-gpu`, NVIDIA L40S 48 GB VRAM)** per `ssh gpu` angebunden
-- [ ] **Hunyuan3D-2mv** (Multi-View Front/Seite/Rücken + Textur-Pipeline) auf `gpu` installiert & verifiziert
-- [ ] **Blender Auto-Rigging** (53-Knochen-Skelett, A-Pose → Weight-Transfer → Lauf-/Renn-/Reit-/Kampf-Animation + WebP-Kompression) am ersten Charakter verifiziert
-- [ ] **End-to-End-Prototyp** (1 konkreter Charakter + 1 Waffe) lokal geprüft & zum Testen live eingespielt
+- [x] **Hunyuan3D-2mv** (Multi-View Front/Seite/Rücken + `FaceReducer` + Textur-Pipeline) auf `gpu` installiert & verifiziert (~35 Sek. pro Texturierung, ~50 Sek. pro Multi-View-Form)
+- [x] **Blender Auto-Rigging** (53-Knochen-Skelett, A-Pose → Weight-Transfer + Arm-/Gürteltaschen-Isolation + 2K-Gesichtsprojektion + WebP-Kompression) am ersten Charakter verifiziert
+- [x] **End-to-End-Prototyp** (Waldläufer `931 KB` + Reisebogen `158 KB`) lokal geprüft & zum Testen live eingespielt (`0.71.0`)
 
 ---
 
 ## Phase 1 · Charaktere & modulare Ausrüstung (Stück für Stück)
 
-- [ ] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel) + **Reisebogen** & Köcher
+- [x] **1. Charakter-Prototyp: Männlicher Waldläufer** (Lederwams, Riemen, Taschen, Kapuze, Stiefel) + **Reisebogen** (`client/art/avatars/hero-ranger.glb`, `client/art/weapons/bow-ranger.glb`) – live testbar unter **Einstellungen → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`**
 - [ ] **2. Charakter: Weibliche Waldläuferin** (geschichtetes Leder-/Leinen-Gewand, offene Haare, Gürtel/Taschen, Stiefel)
 - [ ] **3. Charakter: Männlicher Nahkämpfer / Ritter** (verzierte Plattenrüstung, Kettenhemd, Schulterplatten, Schwert & Schild)
 - [ ] **4. Charakter: Weibliche Kriegerin / Ritterin** (konturierte Platten-/Kettenrüstung, Schulterplatten, Schwert & Schild)

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.70.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.71.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -314,6 +314,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.71.0** hat 524 automatisierte Tests bestanden: **Erster fertiger 3D-Charakter-Prototyp aus der neuen Nano-Banana-3 + GPU-Hunyuan3D-2mv (`lukas-work-gpu`, L40S 48 GB) + Blender-53-Knochen-Auto-Rig-Pipeline** (`client/art/avatars/hero-ranger.glb` 931 KB, `client/art/weapons/bow-ranger.glb` 158 KB): Männlicher **Waldläufer** (olivgrüne Kapuze, genähtes Lederwams mit Schnallen/Riemen/Gürteltaschen, geschlitzter Unterrock, Stulpenstiefel) + echter 3D-Recurve-Reisebogen mit sauberem Vor-/Rückwärts-Laufzyklus ohne Arm-/Taschen-Verzerrung; Standard bleibt sicher auf **Klassisch**, live umschaltbar zum Testen unter **Einstellungen (`O`) → Grafik & Kamera → `Avatare · 3D-Test (Waldläufer)`** (Fortschrittsliste: `docs/3D-AUSBAU.md`).
 - **0.70.0** vom 22. Dezember 2026 hat 524 automatisierte Tests bestanden. Geprüft wurden persönliche Ausrüstungswürfe über Teamgrenzen hinweg, halbe und volle Beutechancen aller Güten, einmalige Verteilung von Gold und Materialien, wirksame Einzel- und Gruppenheilung, Lebensstrom, Zielwechsel bei Heilung und Treffern sowie der getrennte Abschlussbonus bei Weltereignissen. Die Langzeitbalance mit menschlichen Spielern ist offen.
 - **0.69.1** hat 514 automatisierte Tests bestanden: Standard-Avatar im Live-Betrieb bis zur Fertigstellung der neuen Multi-View-3D-Charaktere (`docs/3D-AUSBAU.md`) sauber zurück auf das bewährte klassische Modell (`0.68.0`) gestellt (weiterhin umschaltbar unter **Einstellungen → Grafik & Kamera**) sowie Garderobe-Vorschau auf `change`-Events ergänzt.
 - **0.69.0** hat 514 automatisierte Tests bestanden (inkl. neuem Blender-/glTF-Avatar- & Fallback-Test in `tests/graphics.test.js`): **Lebensechte modulare 3D-Abenteurer-Avatare** aus **Blender 4.5 LTS + MPFB2 (CC0)** mit gemeinsamem **53-Knochen-Skelett** (`client/art/avatars/hero-female.glb` 780 KB, `hero-male.glb` 645 KB, geladen über lokal eingebetteten `GLTFLoader` + `SkeletonUtils` ohne externes CDN/WASM): Alle 16 Körper-/Kleidungs-/Rüstungsschichten sowie knochengebundene Helme, Schulterplatten, Amulette, Ringe (direkt am Ringfinger `ring_01_l`), Waffen, Schilde, leuchtende Runenschrift und tanzende Legendär-Lichter fügen sich live zusammen; der bisherige **klassische Avatar** bleibt 100 % erhalten und lässt sich unter **Einstellungen → Grafik & Kamera → Avatare · Realistisch (3D) / Klassisch** jederzeit mit einem Klick umschalten.
