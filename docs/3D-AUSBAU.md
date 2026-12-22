@@ -172,20 +172,20 @@ Die ersten acht Pakete enthalten alle 46 Arten aus dem [Kreaturenkatalog](../cli
 
 Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und Absteigen, Schritt, Galopp, Sprung, Schwimmen und Angriffe aus dem Sattel mit beiden Avatarvarianten testen.
 
-- [ ] **Auenschecke** (`pinto`) · Prototyp für Pferderig, Scheckung, Sattel und Zaumzeug. Hände, Zügel und Füße des Reiters in der Seitenansicht kontrollieren. · **Im Test** `0.81.0`.
-- [ ] **Steppenfalbe** (`dun`) · Falbfarbenes Fell, dunkle Mähne und längerer Galoppschritt. Auch das Zugpferd der Postkutsche prüfen. · **Im Test** `0.81.0`.
-- [ ] **Frostschimmel** (`frostmare`) · Helles Winterfell und wehende Mähne. Hufkontakt bei höchstem Reittempo und Kontrast auf Schnee prüfen. · **Im Test** `0.81.0`.
+- [x] **Auenschecke** (`pinto`) · Prototyp für Pferderig, Scheckung, Sattel und Zaumzeug. Hände, Zügel und Füße des Reiters in der Seitenansicht kontrollieren. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Steppenfalbe** (`dun`) · Falbfarbenes Fell, dunkle Mähne und längerer Galoppschritt. Auch das Zugpferd der Postkutsche prüfen. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Frostschimmel** (`frostmare`) · Helles Winterfell und wehende Mähne. Hufkontakt bei höchstem Reittempo und Kontrast auf Schnee prüfen. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
 
 ### 4.2 · Vierbeiner und Hoftiere
 
-- [ ] **Waldwolf** (`wolf`) · Begleiter. Sichtbare Schulterbewegung im Lauf, geducktes Anschleichen und Biss. Wildes und gezähmtes Exemplar nebeneinander testen. · **Im Test** `0.81.0`.
-- [ ] **Rotfuchs** (`fox`) · Begleiter. Bewegliche Ohren, schlanke Schnauze und buschiger Schwanz im schnellen Richtungswechsel. · **Im Test** `0.81.0`.
-- [ ] **Wildkeiler** (`boar`) · Begleiter. Borstenkamm, Hauer und tiefer Kopfstoß aus kurzem Anlauf. · **Im Test** `0.81.0`.
-- [ ] **Zottelbär** (`bear`) · Schwerer Gang mit Schulterbewegung, dichtes Fell und weit ausholender Prankenhieb. · **Im Test** `0.81.0`.
-- [ ] **Kronenhirsch** (`stag`) · Begleiter. Verzweigtes Geweih, federnder Lauf und angehobener Kopf beim Durchqueren von Wasser. · **Im Test** `0.81.0`.
-- [ ] **Wiesenhase** (`hare`) · Begleiter. Abstoß mit beiden Hinterläufen, Landung und angelegte Ohren bei der Flucht. · **Im Test** `0.81.0`.
-- [ ] **Kuh** (`cow`) · Hoftier. Wiederkäuen, Grasen, Schwanzschlag und langsames Wenden am Zaun. · **Im Test** `0.81.0`.
-- [ ] **Schwein** (`pig`) · Hoftier. Bodennahe Schnauze beim Wühlen, kurze Schritte und Flucht im Gehege. · **Im Test** `0.81.0`.
+- [x] **Waldwolf** (`wolf`) · Begleiter. Sichtbare Schulterbewegung im Lauf, geducktes Anschleichen und Biss. Wildes und gezähmtes Exemplar nebeneinander testen. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Rotfuchs** (`fox`) · Begleiter. Bewegliche Ohren, schlanke Schnauze und buschiger Schwanz im schnellen Richtungswechsel. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Wildkeiler** (`boar`) · Begleiter. Borstenkamm, Hauer und tiefer Kopfstoß aus kurzem Anlauf. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Zottelbär** (`bear`) · Schwerer Gang mit Schulterbewegung, dichtes Fell und weit ausholender Prankenhieb. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Kronenhirsch** (`stag`) · Begleiter. Verzweigtes Geweih, federnder Lauf und angehobener Kopf beim Durchqueren von Wasser. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Wiesenhase** (`hare`) · Begleiter. Abstoß mit beiden Hinterläufen, Landung und angelegte Ohren bei der Flucht. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Kuh** (`cow`) · Hoftier. Wiederkäuen, Grasen, Schwanzschlag und langsames Wenden am Zaun. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
+- [x] **Schwein** (`pig`) · Hoftier. Bodennahe Schnauze beim Wühlen, kurze Schritte und Flucht im Gehege. · **Live** `0.81.0` · [c4e549f](https://github.com/lweberru/eichenwacht/commit/c4e549fac846f2b7201876f298a86b0370afc74b).
 
 ### 4.3 · Humanoide Gegner
 
