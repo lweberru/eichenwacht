@@ -238,3 +238,23 @@ test('Weapons and offensive spells roll a ±14% damage range and Critical Hits (
   for (let i = 0; i < 15; i++) g.tick(0.05, g.now + 50)
   assert.ok(events.some((e) => e.fx === 'impact' && e.motion?.crit === true))
 })
+
+test('Defeat messages and death screen distinguish Champions and World Bosses from regular creatures', async () => {
+  const { fall } = await import('../server/defeat.js')
+  const g = new Game({ spawns: [] })
+  const logs = []
+  g.broadcast = (m) => logs.push(m)
+  const p1 = g.create('tok_d1', 'Lukas')
+  fall(g, p1, { type: 'lich', elite: 'champion', title: 'Erzlich' })
+  assert.equal(p1.death.by, 'Champion Erzlich')
+  assert.match(logs.at(-1).log, /fiel im Kampf gegen Champion Erzlich\./)
+
+  const p2 = g.create('tok_d2', 'Elena')
+  fall(g, p2, { type: 'dragon', elite: 'boss', title: 'Glutkrone' })
+  assert.equal(p2.death.by, 'Weltboss Glutkrone (Glutdrache)')
+  assert.match(logs.at(-1).log, /fiel im Kampf gegen Weltboss Glutkrone \(Glutdrache\)\./)
+
+  const p3 = g.create('tok_d3', 'Mira')
+  fall(g, p3, { type: 'lich' })
+  assert.equal(p3.death.by, 'Erzlich')
+})

@@ -15,6 +15,18 @@ export function deathLosses(p) {
     .map(([key, n]) => ({ key, points: Math.ceil(n / 20) }))
 }
 
+function killerLabel(killer) {
+  if (!killer) return 'die Wildnis'
+  if (killer.name) return killer.name
+  const base = label[killer.type] || killer.title || 'die Wildnis'
+  if (killer.elite === 'boss')
+    return killer.title && killer.title !== base
+      ? 'Weltboss ' + killer.title + ' (' + base + ')'
+      : 'Weltboss ' + base
+  if (killer.elite === 'champion') return 'Champion ' + base
+  return killer.title || base
+}
+
 export function fall(game, p, killer) {
   if (p.death) return
   if (p.boat) game.boats.leave(p, true, null)
@@ -23,7 +35,7 @@ export function fall(game, p, killer) {
   delete p.fire
   delete p.lifeflow
   delete p.duelUntil
-  const by = killer?.name || label[killer?.type] || 'die Wildnis'
+  const by = killerLabel(killer)
   if (killer?.name) {
     if (killer !== p && p.karma > 0)
       changeKarma(game, killer, -100, 'Spieler mit positivem Karma getötet')
