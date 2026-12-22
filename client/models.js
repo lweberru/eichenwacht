@@ -1,15 +1,17 @@
 import { crestParts, shield as shieldOutline } from './heraldry.js'
-import { plantFoot, hipDrop, jumpGesture } from './locomotion.js'
+import { plantFoot, hipDrop, jumpGesture, seatFlex } from './locomotion.js'
 import { activityRig } from './activityRig.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
 import { woodland, crown } from './woodland.js'
-import { boatPlans, boatWearStage, sailColors } from './boats.js'
+import { vessel } from './vessels.js'
 import { camps } from './frontier.js'
-import { herbs } from './arcana.js'
+import { strongbox, ironVein } from './treasures.js'
+import { herbModel } from './botanicals.js'
 import { outfits, skins, hairs } from './appearance.js'
-import { blueprints, layout } from './estate.js'
+import { interiorShell } from './interiors.js'
+import { layout } from './estate.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { beastReady, realisticBeast } from './beasts.js'
@@ -172,7 +174,7 @@ function shape(key, create, c, x, y, z, w, h, d, rx = 0, ry = 0, rz = 0) {
     ? 3
     : inFigure && metals.has(c)
       ? 4
-      : wood.has(c)
+      : wood.has(c) || key.startsWith('bole-')
         ? 1
         : (c === stone || c === pale || c === 0x938071 || c === 0xbba998) &&
             !sphere &&
@@ -386,9 +388,17 @@ function barrel(x, z, y = 0) {
   cyl(cut, x, y + 0.98, z, 0.41, 0.035)
 }
 function crate(x, y, z, s = 0.84) {
-  box(oak, x, y + s / 2, z, s, s, s)
+  box(0x35231d, x, y + s / 2, z, s * 0.94, s * 0.94, s * 0.94)
+  for (let i = -2; i <= 2; i++) {
+    const c = i % 2 ? oak : timber
+    box(c, x, y + s * (0.5 + i * 0.2), z, s, s * 0.188, s)
+    box(c, x, y + s, z + i * s * 0.18, s * 0.92, 0.034, s * 0.171)
+  }
   for (let a of [-1, 1]) {
     for (let b of [-1, 1]) {
+      for (const dir of [-1, 1])
+        cyl(iron, x + s * 0.442 * a, y + s * (0.5 + b * 0.437), z + dir * (0.5 * s + 0.043),
+          s * 0.025, 0.025, 1, 7, PI / 2)
       box(cut, x + s * 0.47 * a, y + s * 0.5, z + s * 0.47 * b, 0.09, s, 0.09)
       box(cut, x, y + s * (0.5 + a * 0.46), z + b * 0.5 * s, s, 0.085, 0.07)
     }
@@ -993,6 +1003,7 @@ function waypost() {
 export function model(o) {
   let t = o.type,
     kind = o.style || 0
+  if (t === 'rock') kind = (Number(o.id?.slice(1)) || 0) % 4 + (o.depleted ? 4 : 0)
   if (t === 'herb') kind = o.plant || 'herb'
   if (t === 'tree') {
     const id = Number(o.id.slice(1)) || 0
@@ -1002,7 +1013,7 @@ export function model(o) {
   }
   const previous = rnd
   rnd = random(5213 + (Number(kind) || 0) * 61)
-  let m = cached(t + kind + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
+  let m = cached(t + kind + '-' + (o.size || 0) + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
     switch (t) {
       case 'venue':
         storefront(o)
@@ -1092,7 +1103,7 @@ export function model(o) {
           beam(oak, 0, 0.45, 0, 0.72 * sin(i * 1.047), 0.03, 0.72 * cos(i * 1.047), 0.19)
         break
       case 'tree':
-        woodland(kind, cyl)
+        woodland(kind, cyl, shape)
         break
       case 'piazza':
         square(kind)
@@ -1186,27 +1197,10 @@ export function model(o) {
         flowers(0.33, 0.18, 0xfff3cf, 9)
         break
       case 'rock':
-        for (let i = 0; i < 8; i++)
-          lump(
-            pick([stone, 0x576473, 0x394252]),
-            rnd() * 1.27 - 0.65,
-            rnd() * 0.31,
-            rnd() * 1.02 - 0.51,
-            0.49 + rnd() * 0.49,
-            0.41 + rnd() * 0.79,
-            0.54,
-            rnd() * 6,
-          )
-        for (let i = -1; i <= 1; i++)
-          cyl(0xa6c0d0, i * 0.32, 0.98, 0.39, 0.2, 0.73, 0, 5, 0.3, 0.2, -i * 0.45)
+        ironVein(kind % 4, o.depleted, { shape, lump, random: rnd })
         break
       case 'herb':
-        for (let i = 0; i < 9; i++)
-          cyl(0x488139, 0.2 * sin(i * 2), 0.23, 0.2 * cos(i * 2), 0.13, 0.65, 0, 5, 0.71, i * 2)
-        flowers(0, 0, herbs[kind][1], 14)
-        if (kind !== 'herb')
-          for (const s of [-1, 1])
-            lump(herbs[kind][1], s * 0.18, 0.55 + s * 0.075, 0.06, 0.134, 0.158, 0.134)
+        herbModel(kind, { shape, cyl, profile, lump, oval, beam })
         break
       case 'lodge': {
         const red = camps[kind].color
@@ -1509,8 +1503,7 @@ export function model(o) {
         break
       case 'cache':
       case 'loot':
-        crate(-0.05, 0, 0, 0.87)
-        box(gold, 0, 0.55, 0.49, 0.32, 0.29, 0.15)
+        strongbox(t === 'cache', { shape, box, cyl, beam })
         break
     }
   })
@@ -1525,6 +1518,46 @@ export function model(o) {
   m.scale.setScalar(o.s || 1)
   if (t === 'house') m.scale.y *= 1 + (o.size || 0) * 0.14
   return m
+}
+export function doorstep({ x, z }, size, wear, decor) {
+  const color = wear >= 2 ? 0x563e32 : timber
+  return cached('porch/' + [size, wear, decor].join('/'), () => {
+    for (let i = 0; i < 3; i++)
+      box(size === 0 ? color : stone, x, 0.035 + i * 0.092, 2.92 - i * 0.31, 1.56 - 0.1 * i, 0.12, 0.45)
+    if (size === 2) {
+      for (const side of [-1, 1]) {
+        const u = side * 0.94
+        cyl(stone, u, 1.37, 2.82, 0.129, 2.66, 0.89, 14)
+        for (const y of [0.28, 2.52]) {
+          cyl(pale, u, y, 2.82, 0.201, 0.29, 1, 14)
+          cyl(gold, u, y + 0.12, 2.82, 0.208, 0.043, 1, 14)
+        }
+        beam(color, u, 2.67, 3.03, 0, 3.04, 3.03, 0.13)
+        box(0x3c4656, u * 0.61, 2.87, 2.39, 1.24, 0.14, 1.58, 0, 0, -side * 0.35)
+      }
+      box(color, 0, 2.65, 2.82, 2.31, 0.18, 0.36)
+      box(gold, 0, 2.78, 3.04, 0.27, 0.27, 0.053, 0, 0, PI / 4)
+    }
+    for (const s of [-1, 1]) {
+      const u = s * 1.92
+      if (decor === 1) {
+        box(color, u, 0.45, 2.64, 1.06, 0.55, 0.53)
+        flowers(u, 2.64, 0xff8822, 17, 0.7)
+      } else if (decor === 2) {
+        cyl(color, u, 0.87, 2.72, 0.083, 1.65)
+        lamp(u, 1.75, 2.72)
+      }
+      if (size === 0)
+        for (let i = 0; i < 3; i++)
+          cyl(color, s * 2.21, 0.32 + i * 0.21, 1.96, 0.115, 0.99, 1, 12, PI / 2)
+    }
+    if (decor === 2) {
+      box(oak, -1.42, 0.45, 2.98, 1.22, 0.12, 0.47)
+      for (const u of [-1.89, -0.95]) box(timber, u, 0.22, 2.98, 0.111, 0.43, 0.3)
+    }
+    for (let i = 0; i < wear; i++)
+      box(0x674029, x, 0.68 + i * 0.38, z, 1.42, 0.19, 0.093, 0, 0, i % 2 ? -0.28 : 0.28)
+  })
 }
 export function crystal() {
   return cached('crystal', () => {
@@ -1552,162 +1585,18 @@ export function jetty() {
   m.position.set(pier.x, 0, pier.z)
   return m
 }
+const shipyard = { cached, shape, box, cyl, beam, lamp, barrel, crate }
+export function coastalShip() {
+  return vessel({ sailPattern: 5, sailAccent: 2 }, shipyard, true)
+}
 export function fishingBoat() {
-  const m = cached('boat', () => {
-    for (let i = -5; i <= 5; i++) {
-      const width = 1.1 - 0.028 * i * i
-      box(oak, 0, 0.13, i * 0.48, width * 2, 0.4, 0.5)
-      for (const j of [-1, 1]) {
-        box(timber, width * j, 0.44, i * 0.48, 0.18, 0.57, 0.53, 0, -0.105 * i * j)
-        box(cut, width * j, 0.77, i * 0.48, 0.21, 0.13, 0.5, 0, -0.105 * i * j)
-      }
-      if (i === -3 || i === 3) box(cut, 0, 0.6, i * 0.48, width * 2, 0.22, 0.47)
-    }
-    cyl(timber, 0, 2.52, 0, 0.085, 4.7)
-    const yaw = -0.99
-    box(oak, 0, 4.36, 0, 3.38, 0.12, 0.12, 0, yaw)
-    for (let i = 0; i < 11; i++) {
-      const t = i / 10,
-        curve = sin(t * PI) * 0.37
-      box(
-        i > 4 && i < 7 ? 0xc14625 : linen,
-        curve * sin(yaw),
-        4.26 - t * 2.94,
-        curve * cos(yaw),
-        2.95 - t * 0.36,
-        0.337,
-        0.075,
-        -0.37 * cos(t * PI),
-        yaw,
-      )
-    }
-    box(gold, 0.46 * cos(yaw), 4.83, -0.46 * sin(yaw), 0.96, 0.43, 0.07, 0, yaw)
-  })
+  const m = coastalShip()
   m.position.set(pier.x + 5.33, 0.012, pier.z - 3.1)
   m.rotation.y = 1.39
   return m
 }
-
-function sailTileColor(u, v, base, accent, pattern) {
-  if (pattern === 1) return v % 2 === 1 ? accent : base // Querstreifen
-  if (pattern === 2) return u % 2 === 1 ? accent : base // Längsstreifen
-  if (pattern === 3) return u === 3 || v === 3 ? accent : base // Kreuz
-  if (pattern === 4) return Math.abs(v - Math.abs(u - 3) - 2) <= 0 ? accent : base // Sparren
-  if (pattern === 5) return Math.abs(u - 3) + Math.abs(v - 3) <= 2 ? accent : base // Raute
-  return base
-}
-
 export function privateBoat(o) {
-  const size = boatPlans[o?.size] ? o.size : 0
-  const stage = boatWearStage(o)
-  const colorIdx = sailColors[o?.sailColor] ? o.sailColor : 0
-  const accentIdx = sailColors[o?.sailAccent] ? o.sailAccent : 1
-  const pattern = Number.isInteger(o?.sailPattern) ? o.sailPattern : 0
-  const key = `pboat-${size}-${stage}-${colorIdx}-${accentIdx}-${pattern}`
-  return cached(key, () => {
-    const plan = boatPlans[size]
-    const hullTone = [0x8b532f, 0x7a4e32, 0x674936, 0x513e31, 0x3c322c][stage]
-    const ribTone = [0x59341d, 0x503320, 0x453124, 0x392a21, 0x2a221d][stage]
-    const deckTone = [0xc99c67, 0xb68d5e, 0x9b7c58, 0x7c674f, 0x5d5144][stage]
-    const trimTone = stage >= 3 ? 0x4a4540 : size === 2 ? gold : iron
-    const steps = size === 0 ? 4 : size === 1 ? 6 : 8
-    const stepLen = plan.length / (steps * 2 + 1)
-    // Narrow beam across all three sizes so rivers and bridges remain navigable.
-    const beamHalf = 0.68
-    for (let i = -steps; i <= steps; i++) {
-      const t = i / steps
-      const width = beamHalf * (1 - 0.56 * t * t * (t > 0 ? 1.15 : 0.72))
-      const z = i * stepLen
-      box(hullTone, 0, 0.14, z, width * 2, 0.34, stepLen + 0.05)
-      box(deckTone, 0, 0.32, z, Math.max(0.22, width * 1.82), 0.08, stepLen + 0.02)
-      for (const side of [-1, 1]) {
-        const yaw = -0.14 * t * side
-        box(ribTone, width * side, 0.44, z, 0.12, 0.44, stepLen + 0.06, 0, yaw)
-        box(deckTone, width * side, 0.67, z, 0.15, 0.09, stepLen + 0.04, 0, yaw)
-      }
-    }
-    // Pointed prow & bowsprit on larger craft
-    const bowZ = steps * stepLen + stepLen * 0.4
-    cyl(ribTone, 0, 0.42, bowZ, 0.11, 0.62, 0.45, 6, 0.42)
-    box(trimTone, 0, 0.68, bowZ + 0.08, 0.14, 0.14, 0.24)
-    if (size >= 1) {
-      cyl(hullTone, 0, 0.72, bowZ + 0.48, 0.048, 1.05, 0.65, 6, 1.24)
-    }
-    // Stern tiller & seats
-    const sternZ = -steps * stepLen - 0.06
-    box(ribTone, 0, 0.42, sternZ, 0.86, 0.46, 0.14)
-    box(trimTone, 0, 0.66, sternZ + 0.25, 0.07, 0.07, 0.62, -0.16)
-    const seatCount = size + 1
-    for (let s = 0; s < seatCount; s++) {
-      const sz = -plan.length * 0.24 + (s / Math.max(1, seatCount)) * plan.length * 0.48
-      box(deckTone, 0, 0.46, sz, beamHalf * 1.65, 0.09, 0.34)
-    }
-    // Aft cabin & lantern on the largest vessel
-    if (size === 2) {
-      box(hullTone, 0, 0.78, sternZ + 0.72, 1.02, 0.56, 1.08)
-      box(deckTone, 0, 1.08, sternZ + 0.72, 1.08, 0.09, 1.14)
-      box(0xffc966, 0, 0.82, sternZ + 1.28, 0.28, 0.22, 0.06)
-      box(trimTone, 0, 1.25, sternZ + 0.26, 0.16, 0.24, 0.16)
-    }
-    // Visible weathering patches / hull damage
-    if (stage >= 2) {
-      for (let w = 0; w < stage; w++) {
-        const s = w % 2 ? 1 : -1
-        box(0x2d241e, s * 0.62, 0.45, (w - 1) * 0.62, 0.16, 0.19, 0.44, 0, 0, s * 0.18)
-      }
-    }
-    // Mast & custom patterned sail
-    const mastH = size === 0 ? 3.2 : size === 1 ? 4.1 : 4.9
-    const mastZ = size === 2 ? 0.45 : 0.2
-    const broken = stage === 4
-    cyl(ribTone, 0, (broken ? mastH * 0.52 : mastH) / 2 + 0.25, mastZ, 0.075, broken ? mastH * 0.52 : mastH)
-    const baseHex = sailColors[colorIdx].color
-    const accentHex = sailColors[accentIdx].color
-    if (!broken) {
-      const sailW = size === 0 ? 1.85 : size === 1 ? 2.25 : 2.65
-      const sailH = size === 0 ? 1.95 : size === 1 ? 2.55 : 3.05
-      const topY = mastH - 0.18
-      box(hullTone, 0, topY + 0.06, mastZ, sailW + 0.28, 0.09, 0.09)
-      const cols = 7,
-        rows = 7
-      const cw = sailW / cols,
-        ch = sailH / rows
-      for (let r = 0; r < rows; r++) {
-        const t = r / (rows - 1)
-        const billow = sin(t * PI) * 0.34
-        const tilt = -0.32 * cos(t * PI)
-        for (let c = 0; c < cols; c++) {
-          // Frayed gaps on worn sails
-          if (stage === 2 && r === rows - 1 && (c === 1 || c === 5)) continue
-          if (stage === 3 && ((r === rows - 1 && c % 2 === 0) || (r === 2 && c === 4))) continue
-          const tile = sailTileColor(c, r, baseHex, accentHex, pattern)
-          box(
-            tile,
-            (c - (cols - 1) / 2) * cw,
-            topY - (r + 0.5) * ch,
-            mastZ + 0.06 + billow,
-            cw + 0.015,
-            ch + 0.02,
-            0.055,
-            tilt,
-          )
-        }
-      }
-      // Pennant at masthead
-      box(accentHex, 0.36, mastH + 0.16, mastZ, 0.68, 0.24, 0.04)
-      // Fore-sail on size 2
-      if (size === 2) {
-        const foreZ = bowZ - 0.15
-        cyl(ribTone, 0, 1.75, foreZ, 0.055, 3.1)
-        box(hullTone, 0, 3.15, foreZ, 1.65, 0.07, 0.07)
-        for (let r = 0; r < 5; r++) {
-          const billow = sin((r / 4) * PI) * 0.22
-          const tile = r === 2 && pattern > 0 ? accentHex : baseHex
-          box(tile, 0, 3.0 - r * 0.36, foreZ + 0.05 + billow, 1.48 - r * 0.08, 0.37, 0.05)
-        }
-      }
-    }
-  })
+  return vessel(o, shipyard)
 }
 
 export function bridgeModel(z) {
@@ -1994,19 +1883,14 @@ const heights = [1, 1.055, 0.83, 1.09]
 export function eyeLevel(look) {
   return 2.19 * (heights[look?.race] ?? 1)
 }
-function transport(root, kind) {
+export function transport(root, kind) {
   const carriage = new T.Group()
   root.add(carriage)
   if (kind === 'port') {
-    const ship = fishingBoat()
+    const ship = coastalShip()
     ship.position.set(0, 0.01, 1.4)
     ship.rotation.set(0, 0, 0)
     carriage.add(ship)
-    part(carriage, 0, 0, 0, 'passenger-seat', () => {
-      box(cut, 0, 0.67, 0, 1.86, 0.13, 0.51)
-      crate(0.48, 0.33, 2.7, 0.61)
-      barrel(-0.48, 2.75, 0.28)
-    })
     return (t) => {
       carriage.position.y = 0.056 + 0.043 * sin(t * 2)
       carriage.rotation.z = 0.038 * sin(t * 1.7)
@@ -3315,8 +3199,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       body.position.y =
         saddle -
         0.453 +
-        0.032 * effort * sin(phase * 2) * (1 - 0.5 * rideRun) +
-        rideRun * (0.075 + 0.05 * sin(phase - 0.3)) +
+        seatFlex(phase, effort, rideRun, jump) +
+        rideRun * 0.045 +
         mountJump * 0.09
       body.position.z = -0.135 + rideRun * 0.08 + mountJump * 0.11
       body.rotation.x = effort * 0.094 + rideRun * 0.26 + mountJump * 0.32
@@ -3757,74 +3641,7 @@ function guildStone(index) {
   relief(points, linen, 0.85, 0.39)
 }
 export function houseInterior(room) {
-  const royal = room.royal,
-    { w, d } = blueprints[room.size]
-  const root = new T.Group()
-  root.position.x = room.x
-  part(root, 0, 0, 0, royal ? 'throne-hall' : 'chamber' + room.size, () => {
-    const base = royal ? 0x465373 : oak
-    box(dark, 0, -0.3, 0, 2 * w + 0.8, 0.54, 2 * d + 0.8)
-    const n = Math.floor(w * 1.35),
-      rows = royal ? 10 : 17
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < rows; j++) {
-        box(
-          (i + j) % 2 ? base : royal ? 0x566589 : 0xb26b42,
-          ((2 * i + 1) * w) / n - w,
-          0.0,
-          ((2 * j + 1) * d) / rows - d,
-          (2 * w) / n - 0.026,
-          0.055,
-          (2 * d) / rows - 0.032,
-        )
-      }
-    for (const j of [-1, 1]) {
-      box(royal ? stone : timber, j * w, 0.56, 0, 0.4, 1.3, 2 * d)
-      box(royal ? pale : cut, j * w, 1.2, 0, 0.54, 0.2, 2 * d)
-      box(royal ? stone : timber, (j * (w + 1.25)) / 2, 0.4, d, w - 1.25, 0.78, 0.4)
-      box(gold, j * 1.32, 0.62, d, 0.21, 1.24, 0.24)
-      lamp(j * 1.32, 1.29, d)
-    }
-    box(cut, 0, 0.045, d - 0.12, 2.4, 0.09, 0.6)
-    box(royal ? stone : 0xe9bb83, 0, 1.75, -d, w * 2, 3.54, 0.48)
-    const count = royal ? 8 : 6
-    for (let j = 0; j <= count; j++) {
-      const x = -w + (2 * w * j) / count
-      box(royal ? pale : timber, x, 1.78, -d + 0.24, 0.25, 3.66, 0.35)
-      if (j % 2) {
-        box(dark, x, 2.21, -d + 0.35, 1.45, 1.91, 0.25)
-        box(royal ? 0x4398c1 : 0xffcb68, x, 2.21, -d + 0.49, 1.2, 1.64, 0.15)
-        box(cut, x, 2.21, -d + 0.59, 1.32, 0.085, 0.12)
-        box(cut, x, 2.21, -d + 0.59, 0.085, 1.76, 0.12)
-      }
-    }
-    box(royal ? linen : oak, 0, 3.48, -d, 2 * w + 0.6, 0.3, 0.76)
-    if (royal) {
-      box(0x952137, 0, 0.075, 0, 4, 0.065, d * 2)
-      for (const j of [-1, 1]) {
-        box(gold, j * 1.83, 0.12, 0, 0.083, 0.045, d * 2)
-        box(gold, j * 1.66, 0.12, 0, 0.034, 0.045, d * 2)
-        for (const z of [-5.6, -1.7, 2.8]) {
-          const x = 4.08 * j
-          cyl(stone, x, 1.88, z, 0.29, 3.76, 1, 9)
-          for (const y of [0.21, 0.58, 3.61]) cyl(gold, x, y, z, 0.42, 0.18, 1, 9)
-          cyl(pale, x, 3.97, z, 0.54, 0.5)
-          box(0x932039, x, 2.75, z + 0.34, 0.87, 1.96, 0.14)
-          box(gold, x, 2.87, z + 0.45, 0.41, 0.41, 0.07, 0, 0, 0.785)
-          lamp(x, 4.2, z)
-        }
-        box(0x842139, j * 1.97, 2.5, -6.56, 1.35, 3.8, 0.14)
-        box(gold, j * 1.97, 2.7, -6.44, 0.68, 0.68, 0.08, 0, 0, PI / 4)
-      }
-      for (let i = 0; i < 3; i++)
-        box(i % 2 ? pale : stone, 0, 0.16 + i * 0.23, -5.64, 4.9 - i * 0.48, 0.3, 2.52 - i * 0.35)
-      box(gold, 0, 2.06, -6.14, 2.24, 3.32, 0.41)
-      box(0x992238, 0, 2.16, -5.86, 1.84, 2.92, 0.17)
-      for (let j = -2; j <= 2; j++) cyl(gold, j * 0.48, 3.97, -6, 0.245, 1.5 - Math.abs(j) * 0.27, 0, 6)
-      box(0xbe3647, 0, 1.11, -5.46, 2, 0.56, 1.24)
-      for (const j of [-1, 1]) box(gold, j * 1.09, 1.31, -5.33, 0.32, 1.11, 1.52)
-    }
-  })
+  const root = interiorShell(room, { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares })
   if (room.venue) {
     const clerk = hero(
       'npc',
@@ -3845,104 +3662,13 @@ export function houseInterior(room) {
     clerk.position.set(0, 0.04, -2.81)
     root.add(clerk)
     root.attendant = clerk
-    part(root, 0, 0, -1.6, 'counter-' + room.kind, () => {
-      box(timber, 0, 0.61, 0, 4.01, 1.19, 0.88)
-      box(livery[room.kind], 0, 0.62, 0.456, 3.86, 0.88, 0.04)
-      box(cut, 0, 1.24, 0, 4.24, 0.15, 1.09)
-      for (const s of [-1, 1]) {
-        box(gold, 0, 0.63 + s * 0.441, 0.48, 3.92, 0.06, 0.05)
-        wares(room.kind, s * 1.04, 1.32, 0)
-        lamp(s * 1.89, 1.49, 0)
-        crate(-4 + s * 0.6, 0.04, -2.23)
-      }
-      barrel(-4, -2.9)
-    })
   }
-  root.pieces = new Map()
   for (const o of layout(room)) {
-    if (!o.w || o.type === 'throne' || o.type === 'counter') continue
-    if (o.type === 'guildstone') {
-      const stone = part(root, o.x - room.x, 0, o.z, 'guildstone-' + room.stone.crest, () =>
-        guildStone(room.stone.crest),
-      )
-      stone.rotation.y = -Math.PI * 0.32
-      continue
-    }
-    const piece = new T.Group()
-    piece.position.set(o.x - room.x, 0, o.z)
-    piece.rotation.y = (-o.turn * Math.PI) / 2
-    root.pieces.set(o.key, piece)
-    root.add(piece)
-    if (o.type === 'rug') {
-      part(piece, 0, 0, 0, 'carpet', () => {
-        box(0x164361, 0, 0.06, 0, 3.65, 0.05, 4.6)
-        for (const j of [-1, 1]) {
-          box(gold, j * 1.69, 0.097, 0, 0.072, 0.036, 4.38)
-          box(gold, 0, 0.097, j * 2.15, 3.41, 0.036, 0.08)
-        }
-        for (const [s, y, c] of [
-          [1.87, 0.11, gold],
-          [1.56, 0.126, cloth],
-          [0.86, 0.142, linen],
-          [0.55, 0.16, 0xbe5432],
-        ])
-          box(c, 0, y, 0, s, 0.022, s, 0, 0.785)
-      })
-      continue
-    }
-    part(piece, 0, 0, 0, 'furnish-' + o.type, () => {
-      if (o.type === 'bed') {
-        box(oak, 0, 0.4, 0, 1.64, 0.52, 3.06)
-        box(timber, 0, 0.77, -1.43, 1.88, 1.42, 0.22)
-        box(linen, 0, 0.77, 0, 1.53, 0.29, 2.85)
-        box(0x286362, 0, 0.91, 0.39, 1.64, 0.28, 2.05)
-        box(gold, 0, 1.07, -0.38, 1.61, 0.07, 0.17)
-        lump(0xfff7dd, 0, 1.01, -0.93, 0.67, 0.2, 0.39)
-        for (const j of [-1, 1]) cyl(gold, 0.84 * j, 0.83, -1.42, 0.099, 1.67)
-      } else if (o.type === 'stove') {
-        box(iron, 0, 1, 0, 1.91, 2, 1.35)
-        for (const j of [-1, 1])
-          for (let i = 0; i < 5; i++)
-            box(i % 2 ? stone : pale, 0.87 * j, 0.25 + i * 0.4, 0.47, 0.42, 0.38, 0.73)
-        box(stone, 0, 2.02, 0.08, 2.28, 0.33, 1.68)
-        box(iron, 0, 2.63, -0.25, 1.37, 1.39, 0.86)
-        box(0x451923, 0, 0.95, 0.73, 1.33, 1.42, 0.16)
-        for (let i = -2; i < 3; i++)
-          cyl(i % 2 ? 0xffce33 : 0xff5811, i * 0.223, 0.65, 0.92, 0.19, 1 - 0.14 * Math.abs(i), 0, 6)
-        cyl(iron, 0.21, 2.42, 0.16, 0.38, 0.49, 1.2)
-      } else if (o.type === 'table') {
-        box(cut, 0, 1, 0, 2.37, 0.19, 1.48)
-        for (const j of [-1, 1]) {
-          for (const k of [-1, 1]) box(oak, j * 0.91, 0.55, k * 0.58, 0.15, 1, 0.15)
-          box(timber, j * 1.45, 0.42, 0, 0.55, 0.8, 0.86)
-          box(cut, j * 1.71, 0.89, 0, 0.14, 1.27, 0.86)
-          cyl(pale, j * 0.61, 1.12, 0, 0.32, 0.052)
-        }
-        cyl(linen, 0, 1.43, 0, 0.09, 0.68)
-        lump(gold, 0, 1.86, 0, 0.093, 0.173, 0.093)
-      } else if (o.type === 'planter') {
-        cyl(0xb55231, 0, 0.51, 0, 0.4, 0.96, 1.3)
-        flowers(0, 0, 0xff5588, 22, 0.95)
-      } else if (o.type === 'shelf') {
-        box(timber, 0, 1.27, 0, 2, 2.54, 0.67)
-        for (let j = 0; j < 3; j++)
-          for (let i = -4; i <= 4; i++)
-            box(
-              [cloth, 0x842140, cut, linen][(j + i + 4) % 4],
-              i * 0.19,
-              0.55 + j * 0.76,
-              0.32,
-              0.15,
-              0.57,
-              0.29,
-            )
-      }
-    })
-    if (o.type === 'stove') {
-      const light = new T.PointLight(0xff9534, 19, 7)
-      light.position.set(0, 1.42, 1.58)
-      piece.add(light)
-    }
+    if (o.type !== 'guildstone') continue
+    const stone = part(root, o.x - room.x, 0, o.z, 'guildstone-' + room.stone.crest, () =>
+      guildStone(room.stone.crest),
+    )
+    stone.rotation.y = -Math.PI * 0.32
   }
   return root
 }

@@ -36,7 +36,6 @@ import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
-import { getAvatarMode, setAvatarMode } from './realisticHero.js'
 import { residence, boatsSection } from './residence.js'
 import { tailors, castle } from './world.js'
 import { blueprints, layout } from './estate.js'
@@ -61,6 +60,7 @@ import { elixirs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
 import { burning, hour, darkness, inDarkness } from './exploration.js'
+import { displayGuide } from './guideModels.js'
 import { guide } from './fieldguide.js'
 import { iceAt, swimming } from './land.js'
 import { journal, journeyRequest } from './journal.js'
@@ -161,6 +161,8 @@ const button = (txt, op, item = '', disabled = false) =>
   txt +
   '</button>'
 const money = (p) => row('gold', '<strong>' + (p.bag.gold || 0) + ' Gold</strong>')
+const visibilityToggle = (item, label, hidden) =>
+  `<button data-op="gearVisibility" data-item="${item}" aria-pressed="${!!hidden}">${label} · ${hidden ? 'An' : 'Aus'}</button>`
 const tags = {
   bow: 'Standardschüsse ohne Munition',
   crossbow: 'Durchschlägt Gegner mit Spezialschüssen',
@@ -749,6 +751,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
     page = page === k && !(shopID && shopID !== shop) ? '' : k
+    displayGuide(null)
     panel.hidden = !page
     if (page === 'bag') pack = freshPack()
     sheet =
@@ -1013,12 +1016,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return send(guildRequest(b, main, guildBook, state.me))
     }
     if (!op) return
+    if (op === 'gearVisibility') return send({ op, item, hidden: b.getAttribute('aria-pressed') !== 'true' })
     if (op === 'enchant') return send({ op: 'enchant', item: b.dataset.item, rune: b.dataset.rune })
-    if (op === 'resetWindows') return windows.reset()
-    if (op === 'avatarStyle') {
-      setAvatarMode(getAvatarMode() === 'realistic' ? 'classic' : 'realistic')
-      signature = ''
-      return render()
+    if (op === 'resetWindows') {
+      windows.reset()
+      return rack.resetPosition()
     }
     if (op === 'layoutKeys') {
       useClassic(!classic)
@@ -1305,7 +1307,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
                 ]
               : page === 'settings'
-                ? [settingsTab, getAvatarMode(), p.name, p.voice || '', p.karma, lite, sound.enabled, state.online, ...restKey(state)]
+                ? [
+                    settingsTab, p.hideHelmet, p.hideMageShield, p.name, p.voice || '',
+                    p.karma, lite, sound.enabled, state.online, ...restKey(state),
+                  ]
                 : page === 'map'
                   ? [
                       mapTab,
@@ -1384,6 +1389,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       Object.keys(elixirs).map((k) => p[k] > state.now),
                       p.weapon,
                       p.equipment,
+                      p.hideHelmet,
+                      p.hideMageShield,
                       p.enchants,
                       p.wear,
                       p.mount,
@@ -2123,15 +2130,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
-          button(
-            '3D-Modelle · ' + (getAvatarMode() === 'realistic' ? 'Neu (3D-Ausbau)' : 'Klassisch'),
-            'avatarStyle',
-          ) +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +
           (document.body.classList.contains('touch') && !p.trip
             ? '<button data-stick-position>Steuerkreis verschieben</button>'
             : '') +
-          '</div><h3>Kamera</h3><div id="view-controls"></div>'
+          '</div><h3>Aussehen der Figur</h3><div class="options">' +
+          visibilityToggle('helm', 'Helm ausblenden', p.hideHelmet) +
+          visibilityToggle('shield', 'Schild mit Zauberstab ausblenden', p.hideMageShield) +
+          '</div><small class="muted-hint">Gilt für diese Figur und ist für alle sichtbar. Schutz, Runen und Setboni bleiben erhalten.</small>' +
+          '<h3>Kamera</h3><div id="view-controls"></div>'
       } else {
         html +=
           '<div class="options">' +
@@ -2200,6 +2207,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : null
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     main.innerHTML = html
+    if (page === 'guidebook') displayGuide(main.querySelector('.bestiary-grid'))
     showGuildMatches = page === 'guilds' ? bindGuildInvite(main, p.guild, send) : undefined
     if (page === 'bag') {
       const input = $('#pack-search')

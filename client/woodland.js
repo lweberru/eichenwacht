@@ -13,11 +13,13 @@ function leafMaterial(type) {
   materials.set(type, mat)
   if (typeof document === 'undefined') return mat
   const sheet = document.createElement('canvas')
-  sheet.width = sheet.height = 384
+  sheet.width = sheet.height = 768
   const g = sheet.getContext('2d'),
     r = random(1737 + type)
   const fir = type === 1,
-    willow = type === 2
+    willow = type === 2,
+    oak = type === 3
+  g.scale(2, 2)
   g.translate(192, 370)
   g.lineCap = 'round'
   function leaf(x, y, angle, l, w) {
@@ -28,8 +30,15 @@ function leafMaterial(type) {
     g.fillStyle = 'rgb(' + light + ',' + light + ',' + light * 0.92 + ')'
     g.beginPath()
     g.moveTo(0, 0)
-    g.bezierCurveTo(-w, -l * 0.28, -w * 0.61, -l * 0.7, 0, -l)
-    g.bezierCurveTo(w, -l * 0.68, w * 0.61, -l * 0.33, 0, 0)
+    if (oak) {
+      for (const sign of [-1, 1]) for (let i = 0; i <= 20; i++) {
+        const t = sign < 0 ? i / 20 : 1 - i / 20
+        g.lineTo(sign * w * (0.48 - 0.15 * cos(PI * 8 * t)) * sin(PI * t) ** 0.55, -l * t)
+      }
+    } else {
+      g.bezierCurveTo(-w, -l * 0.28, -w * 0.61, -l * 0.7, 0, -l)
+      g.bezierCurveTo(w, -l * 0.68, w * 0.61, -l * 0.33, 0, 0)
+    }
     g.fill()
     if (!fir) {
       g.beginPath()
@@ -43,6 +52,10 @@ function leafMaterial(type) {
       g.beginPath()
       g.moveTo(0, 0)
       g.lineTo(0, -l * 0.78)
+      for (const sign of [-1, 1]) for (const h of [0.22, 0.39, 0.56]) {
+        g.moveTo(0, -l * h)
+        g.lineTo(w * sign * 0.39, -l * (h + 0.13))
+      }
       g.stroke()
     }
     g.restore()
@@ -94,7 +107,31 @@ export function crown(kind) {
   return foliage.get(kind).clone()
 }
 
-export function woodland(kind, cyl) {
+// A continuous tapered trunk. The buttresses meet the roots, the upper
+// rings twist towards the crown and each longitudinal furrow catches light.
+function bole(kind, height) {
+  const sides = 20, rows = 12
+  const geo = new T.PlaneGeometry(1, 1, sides, rows)
+  const { position: p, uv } = geo.attributes
+  const tones = []
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i), t = uv.getY(i), y = t * height
+    const a = u * 2 * PI + 0.14 * sin(2 * t + kind)
+    const furrow = sin(7 * a + y * 0.44) + 0.36 * sin(a * 3 - y * 2)
+    const width = kind === 8 ? 0.53 : kind === 4 ? 0.33 : 0.41
+    const radius = (width * (1 - 0.92 * t) + 0.19 * (1 - t) ** 14) * (1 + 0.104 * furrow)
+    const lean = kind === 8 ? 0.23 : 0.085
+    const dx = -0.142 * sin(t * PI) + lean * sin(2.07 * y) * (1 - t)
+    p.setXYZ(i, dx + sin(a) * radius, y - 0.058, cos(a) * radius + 0.083 * sin(PI * t) * sin(kind + 2))
+    uv.setXY(i, u * 2, t * 1.53 + 0.066 * sin(5 * a))
+    tones.push((0.71 + furrow * 0.24) * (0.59 + 0.41 * Math.min(y, 1)))
+  }
+  geo.setAttribute('tone', new T.Float32BufferAttribute(tones, 1))
+  geo.computeVertexNormals()
+  return geo
+}
+
+export function woodland(kind, cyl, shape) {
   const fir = kind === 6 || kind === 7,
     willow = kind === 8
   const r = random(541 + kind * 113)
@@ -120,14 +157,14 @@ export function woodland(kind, cyl) {
       dy = Y - y,
       dz = Z - z
     cyl(
-      0x674029,
+      kind === 4 ? 0xb9ad91 : kind === 8 ? 0x544330 : 0x674029,
       (x + X) * 0.5,
       (y + Y) * 0.5,
       (z + Z) * 0.5,
       radius,
       Math.hypot(dx, dy, dz) + radius * 0.42,
       tip / radius,
-      8,
+      radius < 0.1 ? 5 : 8,
       Math.atan2(Math.hypot(dx, dz), dy),
       Math.atan2(dx, dz),
     )
@@ -180,9 +217,8 @@ export function woodland(kind, cyl) {
       0.035,
     )
   }
-  branch(0, 0, 0, 0.08, 1.56, 0, 0.47, 0.29)
-  branch(0.08, 1.48, 0, -0.17, 3.13, 0.09, 0.31, 0.21)
-  branch(-0.17, 3, 0.09, 0.02, fir ? 6.86 : 4.95, -0.04, 0.23, 0.05)
+  shape('bole-' + kind, () => bole(kind, fir ? 6.86 : 4.95),
+    kind === 4 ? 0xe7d7b6 : kind === 8 ? 0x674e38 : 0x674029, 0, 0, 0, 1, 1, 1)
   if (fir) {
     for (let i = 0; i < 57; i++) {
       const t = i / 57,
@@ -199,17 +235,17 @@ export function woodland(kind, cyl) {
     for (let i = 0; i < 15; i++) {
       const t = i / 14,
         a = i * 2.4 + r() * 0.45,
-        length = (1.34 + 0.47 * r()) * (1 - t * t)
+        length = (1.34 + 0.47 * r()) * (1 - t * t) * (kind === 4 ? 0.7 : willow ? 1.19 : 1)
       const x = sin(a) * length,
         z = cos(a) * length,
-        y = 2.61 + t * 2.55 + r() * 0.37
+        y = 2.61 + t * (kind === 4 ? 3.59 : kind === 3 ? 1.76 : 2.55) + r() * 0.37
       const X = x * 0.56 + 0.1,
         Z = z * 0.63,
         Y = y - 0.87
       branch(-0.09, 1.4 + t * 1.5, 0, X, Y, Z, 0.17, 0.1)
       branch(X, Y, Z, x, y, z, 0.116, 0.036)
-      for (let j = 0; j < 6; j++) {
-        const b = (j * PI) / 3 + a,
+      for (let j = 0; j < 7; j++) {
+        const b = (j * 2 * PI) / 7 + a,
           width = 1.65 + r() * 0.58
         spray(
           x,
@@ -237,7 +273,7 @@ export function woodland(kind, cyl) {
     uv: coords,
   }))
     g.setAttribute(key, new T.Float32BufferAttribute(data, key === 'uv' ? 2 : 3))
-  const m = new T.Mesh(g, leafMaterial(fir ? 1 : willow ? 2 : 0))
+  const m = new T.Mesh(g, leafMaterial(fir ? 1 : willow ? 2 : kind === 0 || kind === 5 ? 3 : 0))
   m.castShadow = m.receiveShadow = true
   foliage.set(kind, m)
 }

@@ -261,6 +261,7 @@ export function gameWindows(panel, radar, tools, menu) {
   }
   const menuObserver = new ResizeObserver(positionMenu)
   for (const el of [menu, radar, hud]) menuObserver.observe(el)
+  hud.querySelector('#spell-rack')?.addEventListener('rackmove', scheduleFeed)
   const feedObserver = new ResizeObserver(scheduleFeed)
   for (const el of [...blockers, ...feed.children]) feedObserver.observe(el)
   new MutationObserver(positionMenu).observe(hud, {

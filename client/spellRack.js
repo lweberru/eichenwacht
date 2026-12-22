@@ -11,6 +11,7 @@ import {
   maxRackTotal,
   shortcut,
 } from './bindings.js'
+import { rackPosition } from './rackPosition.js'
 import { art } from './itemArt.js'
 
 export function spellStatus(p, key, now) {
@@ -59,31 +60,22 @@ export function spellRack(send, cast, notice, icon) {
     return !!(state?.combat > 0)
   }
 
-  function size() {
-    if (panel.hidden || !open) return
-    const width = hud.clientWidth,
-      height = hud.clientHeight
-    const bottom = parseFloat(getComputedStyle(panel).bottom) || 0
-    const room = Math.max(220, height - bottom)
-    const narrow = innerWidth <= 620
-    const tight = !narrow && room < 430
-    const low = !narrow && !tight && room < 560
-    hud.classList.toggle('rack-low', low)
-    const top = tight ? 12 : narrow ? 150 : low ? 170 : 205
-    const cols = 2
-    const maxBodyH = Math.max(180, room - top)
-    const chromeH = 78
-    const available = Math.max(100, maxBodyH - chromeH)
-    const fit = Math.floor((available - 84) / 8) - 4
-    const cell = Math.max(34, Math.min(44, Math.max(36, fit), Math.floor((width - 60) / cols) - 10))
-    list.style.maxHeight = available + 'px'
-    list.classList.toggle('scroll', list.scrollHeight > available + 2)
-    panel.style.setProperty('--cols', cols)
-    panel.style.setProperty('--cell', cell + 'px')
-    hud.style.setProperty('--rack-w', Math.max(150, (cell + 6) * cols + 32) + 'px')
-    hud.classList.toggle('rack-tight', tight)
-  }
-  new ResizeObserver(size).observe(hud)
+  const position = rackPosition(panel, available => {
+    if (!open) return
+    // Measure after category or font changes. Keep large touch targets and
+    // use an extra column before requiring vertical scrolling.
+    const options = [[2, 48], [2, 44], [3, 48], [3, 44], [3, 40], [3, 36]]
+    body.style.maxHeight = Math.floor(available) + 'px'
+    for (const [columns, cell] of options) {
+      panel.style.setProperty('--cols', columns)
+      panel.style.setProperty('--cell', cell + 'px')
+      if (list.scrollHeight <= list.clientHeight + 1) break
+    }
+    const scroll = list.scrollHeight > list.clientHeight + 1
+    list.classList.toggle('scroll', scroll && !selecting)
+    list.classList.toggle('editing', selecting)
+  })
+  document.fonts?.ready.then(position.layout)
 
   function move(from, to) {
     if (inCombat()) return notice('Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
@@ -129,11 +121,15 @@ export function spellRack(send, cast, notice, icon) {
     ground.hidden = selecting
     ground.setAttribute('aria-pressed', terrain)
     paint()
-    size()
+    position.layout()
   }
 
   toggle.onclick = () => {
     open = !open
+    if (!open) {
+      terrain = selecting = false
+      selected = null
+    }
     controls()
   }
   sort.onclick = () => {
@@ -260,7 +256,8 @@ export function spellRack(send, cast, notice, icon) {
             (folded ? ' collapsed' : '') +
             '" data-rack-cat="' +
             cat +
-            '"><header data-rack-fold="' +
+            '"><button class="rack-caption" type="button" aria-expanded="' + !folded +
+            '" ' + (selecting ? 'disabled ' : '') + 'data-rack-fold="' +
             cat +
             '" title="Kategorie auf- oder zuklappen"><span>' +
             (folded ? '▸ ' : '▾ ') +
@@ -269,13 +266,13 @@ export function spellRack(send, cast, notice, icon) {
             items.length +
             '/' +
             maxRackPerCategory +
-            '</small></header><div class="rack-grid">' +
+            '</small></button><div class="rack-grid">' +
             cells.join('') +
             '</div></section>'
           )
         })
         .join('')
-      size()
+      position.layout()
     }
     for (const b of list.querySelectorAll('button[data-rune]')) {
       const k = b.dataset.rune,
@@ -336,5 +333,5 @@ export function spellRack(send, cast, notice, icon) {
       }
     }
   }
-  return { update, move, remove, isEditing: () => selecting }
+  return { update, move, remove, resetPosition: () => position.reset(true), isEditing: () => selecting }
 }

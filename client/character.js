@@ -1,5 +1,6 @@
 import {
   armament,
+  equipmentView,
   gear,
   places,
   qualities,
@@ -20,7 +21,7 @@ import { outfits } from './appearance.js'
 import { art } from './itemArt.js'
 import { wears, thresholdWear, repairCost, damageRange, critChance } from './combat.js'
 import { modelPreview } from './wardrobe.js'
-import { getAvatarMode, isRealisticReady } from './realisticHero.js'
+import { avatarRevision, isRealisticReady } from './realisticHero.js'
 import { slotKey } from './keyboard.js'
 import { binding } from './bindings.js'
 import { combatTime } from './survival.js'
@@ -388,20 +389,19 @@ export function showFigure(main, p, view) {
   main.querySelector('[data-hero-name]').textContent = p.name
   const el = main.querySelector('.kit-model')
   const kind = p.look?.gender === 1 ? 'female' : 'male'
-  const kit = { armorTier: p.equipment?.armor ? 0 : undefined, look: p.look, outfit: p.outfit }
+  const kit = equipmentView(p)
   const key = JSON.stringify([
-    getAvatarMode(),
-    isRealisticReady(kind, kit, p.weapon),
+    avatarRevision({ ...kit, look: p.look, outfit: p.outfit, weapon: p.weapon }),
+    isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon),
     p.color,
     p.look,
     p.outfit,
-    p.equipment,
-    p.enchants,
+    kit,
     p.weapon,
     view.angle,
   ])
   if (key !== view.key) {
-    modelPreview(el, p, view.angle)
+    modelPreview(el, p, view.angle, kit)
     view.canvas = el.firstChild
     view.key = key
   } else el.replaceChildren(view.canvas)

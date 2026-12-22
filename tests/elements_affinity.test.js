@@ -121,18 +121,11 @@ test('NPC bestiary knowledge overlaps across all 46 species, no NPC knows everyt
   assert.ok(neleInfo.some((s) => s.includes('Alrik') || s.includes('Siva') || s.includes('Oda')))
 })
 
-test('Bestiary sprite atlas background-size matches all species rows so portraits never split across rows', async () => {
-  const { readFileSync } = await import('node:fs')
-  const count = Object.keys(species).length
-  const rows = Math.ceil(count / 6)
-  const html = guide('shop', () => '')
-  assert.ok(html.includes('background-size:600% ' + rows * 100 + '%'))
-  // Verify the baked WebP header matches 6*144 x rows*144 pixels (VP8X canvas size bytes 24..29).
-  const buf = readFileSync(new URL('../client/art/wesen.webp', import.meta.url))
-  assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF')
-  assert.equal(buf.subarray(12, 16).toString('ascii'), 'VP8X')
-  const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16))
-  const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16))
-  assert.equal(width, 6 * 144)
-  assert.equal(height, rows * 144)
+test('Bestiary portraits use all world types and the farm animals, respecting filters', () => {
+  const types = tab => [...guide(tab, () => '').matchAll(/data-species="([^"]+)"/g)].map(m => m[1])
+  assert.deepEqual(types('shop'), [...Object.keys(species), 'cow', 'pig'])
+  assert.deepEqual(types('ride'), Object.keys(species).filter(type => species[type].pace))
+  assert.ok(types('raid').includes('orcChief'))
+  assert.ok(!types('pet').includes('cow'))
+  assert.deepEqual(types('finds'), [])
 })

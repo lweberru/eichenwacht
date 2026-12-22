@@ -131,13 +131,16 @@ export function bindBeast(root, rig, type, saddled = false) {
     const spring = (hare ? walk : stag ? bound : 0) * Math.max(0, sin(phase - 1.6))
     const beat = bound * sin(phase + 0.18) * (bear ? 0.48 : 1)
     const dip = (boar ? 0.059 : bear ? -0.19 : wolf || fox ? 0.11 : stag ? 0.12 : 0) * attack
-    const pitch = mix((hare ? -0.24 * walk * cos(phase) : -0.095 * beat) + dip + stalk * 0.052 +
+    const mounted = horse && saddled === true
+    const pitch = mix((hare ? -0.24 * walk * cos(phase) : (mounted ? -0.046 : -0.095) * beat) + dip + stalk * 0.052 +
       chestBend * graze - water * 0.09, -0.3 * cos(PI * jumpPhase), air)
-    const side = walk * sin(phase) * (bear ? 0.078 : 0.026) - 0.045 * turn
+    const side = walk * sin(phase) * (bear ? 0.078 : mounted ? 0.014 : 0.026) - 0.045 * turn
     spine.rotation.set(pitch, 0, side)
     const advance = stature * attack * (boar || wolf || fox ? 0.21 : 0.08)
     let height = stature * (0.008 * breathing - walk * 0.041 - 0.125 * stalk - graze * 0.051 +
       0.028 * pulse + spring * (hare ? 0.56 : 0.24) + 0.069 * beat)
+    if (mounted) height = stature * (0.006 * breathing - 0.068 * walk - 0.02 * bound +
+      0.018 * pulse * (1 - bound) + 0.038 * beat)
     const travel = root.travel ?? stature * (horse ? reach : 0.36)
     const clearance = bear || cow || pig ? 0.105 + 0.07 * bound :
       (hare ? 0.43 : stag ? 0.29 : 0.2) + 0.16 * bound
@@ -151,6 +154,16 @@ export function bindBeast(root, rig, type, saddled = false) {
       // Lower the torso enough for the longest reach. Prevent a snapping
       // knee as the leg approaches full extension.
       const z = leg.ankle.z + leg.forward - leg.hip.z
+      if (mounted) {
+        // Let the leg shorten its reach at full extension. Lowering the
+        // entire saddle to satisfy each hoof caused four jolts per stride.
+        const down = height + leg.hip.y - leg.ankle.y - leg.lift
+        const reachZ = Math.sqrt(Math.max(0, (leg.length * 0.998) ** 2 - down * down))
+        const soft = reachZ * 0.24
+        const over = Math.abs(z) - (reachZ - soft)
+        if (over > 0) leg.forward -= Math.sign(z) * (over - soft * Math.tanh(over / (soft || 1)))
+        continue
+      }
       const limit = Math.sqrt(Math.max(0, (leg.length * 0.998) ** 2 - z * z))
       const gap = height + leg.hip.y - leg.ankle.y - leg.lift - limit
       height -= (gap + Math.sqrt(gap * gap + leg.length ** 2 * 0.00004)) / 2

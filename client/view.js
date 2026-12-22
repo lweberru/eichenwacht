@@ -30,6 +30,7 @@ import { foeReady, releaseFoeShot, releaseVolley } from './foes.js'
 import { bridgeViews } from './bridgeViews.js'
 import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
+import { residentRevision, residentModel } from './residents3d.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import { boatWearStage, launchSpot } from './boats.js'
@@ -265,11 +266,6 @@ export function createView(canvas) {
     scene.add(m)
     return m
   }
-  const gem = crystal(),
-    f = objects.find((o) => o.type === 'well')
-  gem.position.set(f.x, 3.54, f.z)
-  scene.add(gem)
-  const aura = glow(0x34faff, 4, f.x, 3.5, f.z + 0.35)
   for (const o of objects.filter((o) => o.type === 'brazier')) glow(0xff811c, 4.9, o.x, 1.08, o.z + 0.44)
   const lampGlows = objects
     .filter((o) => o.type === 'lamp')
@@ -297,14 +293,6 @@ export function createView(canvas) {
     scene.add(n)
     shopkeepers.set(id, n)
   }
-  const gems = objects
-    .filter((o) => o.type === 'well' && o !== f)
-    .map((o) => {
-      const m = crystal()
-      m.position.set(o.x, 3.54, o.z)
-      scene.add(m)
-      return m
-    })
   function ring(r, color) {
     const m = new T.Mesh(
       new T.RingGeometry(r - 0.042, r, 64),
@@ -333,7 +321,7 @@ export function createView(canvas) {
     actors = new Map(),
     chunks = new Map()
   function removeActor(m) {
-    scene.remove(m)
+    m.removeFromParent()
     // Skinning textures belong to one instance, geometry and maps to the template.
     m.disposeFoe?.()
     m.traverse((part) => {
@@ -348,6 +336,19 @@ export function createView(canvas) {
       m.telegraph.geometry.dispose()
       m.telegraph.material.dispose()
     }
+  }
+  // Keep the merchant in place as their body, clothing and props arrive.
+  function refreshStaff(previous, id) {
+    const revision = residentRevision(id)
+    if (!revision || previous.revision === revision) return previous
+    const model = residentModel(id)
+    model.revision = revision
+    model.position.copy(previous.position)
+    model.rotation.copy(previous.rotation)
+    model.speech = previous.speech
+    previous.parent.add(model)
+    removeActor(previous)
+    return model
   }
   const foreground = figureMaterial(true)
   const outlaw = figureMaterial()
@@ -508,12 +509,20 @@ export function createView(canvas) {
     syncBridges()
     const key = JSON.stringify(state.me.room)
     if (key !== roomKey) {
+      if (interior?.attendant) removeActor(interior.attendant)
       if (interior) scene.remove(interior)
       roomKey = key
       interior = state.me.room ? houseInterior(state.me.room) : null
       if (interior) scene.add(interior)
     }
-    interior?.attendant?.animate(t, 0, 0)
+    interior?.updateRoom(frame, t, low)
+    if (interior?.attendant) {
+      const clerk = refreshStaff(interior.attendant, 'shop.' + state.me.room.kind)
+      interior.attendant = clerk
+      const angle = Math.atan2(p.x - clerk.position.x - interior.position.x, p.z - clerk.position.z)
+      clerk.rotation.y += (Math.max(-1.1, Math.min(1.1, angle)) - clerk.rotation.y) * 0.1
+      clerk.animate(t, 0, 0)
+    }
     showElements(state, p, t)
     showWarnings(state)
     const closest = state.fires.reduce(
@@ -564,12 +573,14 @@ export function createView(canvas) {
         : o.type === 'seal' && activated(state.me, depthAt(o).x, o.index)
           ? 9
           : o.style
+      const depleted = o.type === 'rock' && state.spent.includes(o.id)
       const r3dKey = realisticPropKey(o)
       const r3dTag = r3dKey || ''
       let m = props.get(o.id)
       if (
         !m ||
         m.style !== style ||
+        m.depleted !== depleted ||
         m.decor !== o.decor ||
         m.wear !== o.wear ||
         m.size !== o.size ||
@@ -582,7 +593,7 @@ export function createView(canvas) {
           m.scale.setScalar(0.68)
         } else if (r3dKey) {
           m = realisticProp(r3dKey, o) || model(o)
-        } else m = model(stump ? { ...o, type: 'stump' } : style === o.style ? o : { ...o, style })
+        } else m = model(stump ? { ...o, type: 'stump' } : depleted ? { ...o, depleted } : style === o.style ? o : { ...o, style })
         if (o.type === 'brazier' && o.until) {
           const flame = glow(0xff9233, 4, 0, 1.27, 0)
           m.add(flame)
@@ -590,6 +601,7 @@ export function createView(canvas) {
         }
         m.base = m.material
         if (m.leaves) m.canopy = m.leaves.material
+        m.depleted = depleted
         m.decor = o.decor
         m.wear = o.wear
         m.size = o.size
@@ -663,9 +675,6 @@ export function createView(canvas) {
           m.leaves.visible = !hidden || activeTree
           m.leaves.material = activeTree ? dimLeaves(m.canopy) : m.canopy
         }
-        if (o === f) {
-          aura.visible = gem.visible = !hidden
-        }
       }
       if (m.leaves) {
         const gust = state.fields?.some((f) => f.key === 'vortex' && insideField(f, o))
@@ -683,7 +692,6 @@ export function createView(canvas) {
         placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, altitude(o) + 0.019, o.z)
         contact.setMatrixAt(contact.count++, placement)
       }
-      if (o.type === 'rock') m.scale.y = o.s * (state.spent.includes(o.id) ? 0.21 : 1)
     }
     contact.instanceMatrix.needsUpdate = true
     for (const [k, m] of props)
@@ -861,10 +869,6 @@ export function createView(canvas) {
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
     boat.rotation.z = 0.057 * Math.sin(t * 1.4)
     boat.rotation.x = 0.025 * Math.sin(t * 1.7)
-    for (const m of gems) {
-      m.rotation.y = t
-      m.position.y = 3.55 + 0.18 * Math.sin(t * 2)
-    }
     sun.intensity = underground
       ? 0.72
       : state.weather === 'storm'
@@ -872,7 +876,8 @@ export function createView(canvas) {
         : state.weather === 'rain'
           ? 1.6
           : 3.24
-    if (underground) sun.intensity = 0.34
+    if (p.room) sun.intensity = 1.74
+    else if (underground) sun.intensity = 0.34
     else sun.intensity *= 1 - night * 0.89
     const waterDaylight =
       (1 - night * 0.76) * (state.weather === 'storm' ? 0.65 : state.weather === 'rain' ? 0.79 : 1)
@@ -912,10 +917,10 @@ export function createView(canvas) {
         ? 0x79ffff
         : 0xffdb82,
     )
-    gem.rotation.y = t
-    gem.position.y = 3.55 + 0.18 * Math.sin(t * 2)
-    aura.position.y = gem.position.y
-    for (const keeper of shopkeepers.values()) {
+    for (const [id, previous] of shopkeepers) {
+      if (Math.hypot(p.x - previous.position.x, p.z - previous.position.z) > 80) continue
+      const keeper = refreshStaff(previous, id)
+      if (keeper !== previous) shopkeepers.set(id, keeper)
       const dx = p.x - keeper.position.x,
         dz = p.z - keeper.position.z
       const angle = Math.hypot(dx, dz) < 4 ? Math.atan2(dx, dz) : -0.83
@@ -991,10 +996,10 @@ export function createView(canvas) {
                   ? 'hero'
                   : 'friend'
               : remote.type
+      const resident = remote.type === 'npc' ? remote.id :
+        remote.type === 'farmer' || remote.type === 'guard' ? remote.type : ''
       const useRealistic =
         remote.type === 'player' &&
-        !remote.vehicle &&
-        !remote.boat &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
       const modelKey = beastKeyFor(remote) || (foeReady(role) ? role : null)
       const attire =
@@ -1017,7 +1022,7 @@ export function createView(canvas) {
               remote.shieldRune,
               remote.weaponRune,
             ].join(':')
-          : ''
+          : resident ? residentRevision(resident) : ''
       if (
         !m ||
         m.role !== role ||
@@ -1034,7 +1039,8 @@ export function createView(canvas) {
           remote.type === 'npc' ||
           remote.type === 'guard' ||
           remote.type === 'farmer'
-            ? (useRealistic && realisticHero(role, remote.color, remote.weapon, '', remote)) ||
+            ? (resident && attire && residentModel(resident)) ||
+              (useRealistic && realisticHero(role, remote.color, remote.weapon, '', remote)) ||
               hero(
                 role,
                 remote.color,
@@ -1043,6 +1049,7 @@ export function createView(canvas) {
                 remote,
               )
             : animal(role)
+        if (resident && previous?.speech) m.speech = previous.speech
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
         if (!useRealistic && remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
           const surface = remote.id === p.id ? (remote.veiled ? veiled : foreground) : outlaw
@@ -1306,7 +1313,7 @@ export function createView(canvas) {
         t,
         width / height,
         actor.motion,
-        actor.walk,
+        actor.walk * (kit.mount ? 0.35 : 1),
         actor.swim > 0.5 ? actor.stroke : actor.step,
         actor.swim,
         underground ? 0.92 : night,

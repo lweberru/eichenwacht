@@ -58,7 +58,7 @@ import {
   matching,
   places,
   migrateGear,
-  accessories,
+  equipmentView,
   worn,
   equipped,
   reconcile,
@@ -743,6 +743,16 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
+    if (m.op === 'gearVisibility') {
+      const key = m.item === 'helm' ? 'hideHelmet' : m.item === 'shield' ? 'hideMageShield' : null
+      if (!key || typeof m.hidden !== 'boolean') return
+      const fighter = s.match?.players.get(s)?.fighter.p
+      for (const character of fighter ? [p, fighter] : [p]) {
+        if (m.hidden) character[key] = true
+        else delete character[key]
+      }
+      return
+    }
     if (
       p.automated &&
       (m.op === 'build' ||
@@ -2411,14 +2421,7 @@ export class Game {
         mount: q.mount,
         saddle,
         lit: burning(q, this.now),
-        accessories: accessories(q) || undefined,
-        armor: !!equipped(q, 'armor'),
-        armorTier: equipped(q, 'armor')?.tier,
-        shieldTier: equipped(q, 'shield')?.tier,
-        weaponTier: equipped(q, q.weapon)?.tier || 0,
-        armorRune: q.enchants?.[equipped(q, 'armor')?.id] || undefined,
-        shieldRune: q.enchants?.[equipped(q, 'shield')?.id] || undefined,
-        weaponRune: q.enchants?.[equipped(q, q.weapon)?.id] || undefined,
+        ...equipmentView(q),
         weapon: q.weapon,
       })
       if (pet) {

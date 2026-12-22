@@ -17,7 +17,9 @@ import {
   crownTier,
 } from './finds.js'
 import { names } from './world.js'
+export const farmAnimals = { cow: { name: 'Kuh', hp: 85 }, pig: { name: 'Schwein', hp: 47 } }
 export function habitat(type) {
+  if (farmAnimals[type]) return 'Weide · Bauernhof'
   if (type === 'dragon') return 'Drachenüberfall'
   const locations = depths.filter((d) => d.packs.some(([k]) => k === type)).map((d) => d.name)
   if (locations.length) return locations.join(' · ')
@@ -91,7 +93,7 @@ function equipmentGuide() {
   )
 }
 export function guide(filter, button, player) {
-  const list = Object.entries(species)
+  const list = Object.entries({ ...species, ...farmAnimals })
   const filters = {
     shop: 'Alle',
     finds: 'Beutechancen',
@@ -105,7 +107,7 @@ export function guide(filter, button, player) {
   for (const [k, v] of Object.entries(filters)) html += button(v, 'tab', k, k === filter)
   if (filter === 'finds') return html + '</div>' + equipmentGuide()
   html += '</div><div class="bestiary-grid">'
-  for (const [i, [k, s]] of list.entries()) {
+  for (const [k, s] of list) {
     const dungeon = depths.some((d) => d.packs.some(([type]) => type === k)) || !!s.dungeonBoss,
       raid = k.startsWith('orc') || !!s.bastion
     if (
@@ -116,17 +118,8 @@ export function guide(filter, button, player) {
       (filter === 'raid' && !raid)
     )
       continue
-    const rows = Math.ceil(list.length / 6)
-    const x = (i % 6) * 20,
-      y = rows > 1 ? (Math.floor(i / 6) * 100) / (rows - 1) : 0
     html +=
-      '<article><div style="background-size:600% ' +
-      rows * 100 +
-      '%;background-position:' +
-      x +
-      '% ' +
-      y +
-      '%"></div><section><strong>' +
+      '<article><canvas aria-hidden="true" data-species="' + k + '"></canvas><section><strong>' +
       s.name +
       '</strong><small>' +
       habitat(k) +
@@ -135,7 +128,7 @@ export function guide(filter, button, player) {
       ' LP · ' +
       (s.dmg ? s.dmg + ' Schaden' + (s.magic ? ' · Magie' : '') : 'Friedlich') +
       '</small><small class="sys">' +
-      (s.tame
+      (farmAnimals[k] ? 'Geschützt · Töten kostet Karma' : s.tame
         ? (s.pace
             ? 'Zähmen ' + s.need + ' · Reiten ' + s.ride + ' · ' + s.amount + ' × '
             : 'Zähmen · ') +

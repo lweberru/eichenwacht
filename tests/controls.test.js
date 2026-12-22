@@ -514,3 +514,12 @@ test('A phone can wrap quest text below controls while avoiding a scaled spell d
   const { x, y, width } = feedLane(390, 130, 288, [menu, rack], 0.83)
   assert.ok(y > menu.bottom && x > 0 && width > 140 && x + width < rack.left)
 })
+
+test('Moving the map to the left frees the full height of the right-hand spell drawer', async () => {
+  const { rackGap } = await import('../client/rackPosition.js')
+  const map = { top: 24, bottom: 256, right: 1004 }
+  const attacks = { top: 513, bottom: 741, right: 1000 }
+  assert.deepEqual(rackGap(768, 1024, [attacks, map]), { top: 266, height: 237 })
+  assert.deepEqual(rackGap(768, 1024, [attacks, { ...map, right: 680 }]), { top: 10, height: 493 })
+  assert.deepEqual(rackGap(768, 1024, []), { top: 10, height: 748 })
+})

@@ -88,9 +88,21 @@ export function stride(actor, distance, dt, sprinting) {
     actor.walk = actor.pace = actor.run = 0
     return
   }
-  const rate = cadence(actor.pace, actor.scale.y)
+  // Longer equine strides. A trot has two diagonal beats per cycle, a
+  // gallop has one suspension. Never restart the clock on a gait change.
+  const rate = actor.riding
+    ? 4.1 + Math.min(4.4, actor.pace * 0.53) + 2.4 * actor.run
+    : cadence(actor.pace, actor.scale.y)
   actor.travel = actor.pace / rate
   actor.step += dt * rate
+}
+
+// Absorb part of the saddle's rise through the legs, in phase with the horse.
+export function seatFlex(phase, effort, gallop, jump) {
+  const trot = Math.cos(phase * 2 - 0.2)
+  const bound = Math.sin(phase + 0.18)
+  return Math.max(0, 1 - jump / 0.35) *
+    (0.012 * effort * (1 - gallop) * (1 - trot) + 0.026 * gallop * (1 - bound))
 }
 
 // Two-bone leg. The knee pivot is 32 mm forward of the hip and the ankle

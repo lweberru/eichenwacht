@@ -84,11 +84,13 @@ export class Autonomy {
       sleep: m.sleep,
       weights,
     }
+    const owner = a && g.db.players[key]
+    const input = m.name === undefined && owner ? owner.name : m.name
+    const name = typeof input === 'string' ? input.trim().replace(/ +/g, ' ').normalize('NFC') : ''
+    if (!/^[\p{L}][\p{L}0-9 -]{2,17}$/u.test(name)) return 'Figurenname mit 3–18 Zeichen wählen.'
+    if (Object.values(g.db.players).some(p => p !== owner && p.name.toLowerCase() === name.toLowerCase()))
+      return 'Figurenname bereits vergeben.'
     if (!a) {
-      const name = typeof m.name === 'string' ? m.name.trim().replace(/ +/g, ' ') : ''
-      if (!/^[\p{L}][\p{L}0-9 -]{2,17}$/u.test(name)) return 'Figurenname mit 3–18 Zeichen wählen.'
-      if (Object.values(g.db.players).some((p) => p.name.toLowerCase() === name.toLowerCase()))
-        return 'Figurenname bereits vergeben.'
       const token = randomUUID()
       const look = Object.fromEntries(
         Object.entries(options).map(([k, arr]) => [k, randomInt(arr.length)]),
@@ -97,6 +99,10 @@ export class Autonomy {
       p.automated = true
       this.profiles[token] = { ...data, enabled: false, awake: false, until: 0 }
       return
+    }
+    if (owner.name !== name) {
+      owner.name = name
+      for (const offer of g.db.offers) if (offer.owner === owner.id) offer.name = name
     }
     Object.assign(a, data)
     if (a.enabled) {

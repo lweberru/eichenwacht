@@ -1,7 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
-import { getAvatarMode } from './avatarMode.js'
 import { bindBeast } from './beastMotion.js'
 
 const hitRadius = {
@@ -23,7 +22,7 @@ function failed(type) {
 }
 
 // Only fetch the animals in view. The gallery can also request one explicitly
-// without switching the graphics mode of the game.
+// without changing the game scene.
 export function preloadBeast(type) {
   if (templates.has(type)) return Promise.resolve(true)
   if (pending.has(type)) return pending.get(type)
@@ -46,7 +45,7 @@ export function preloadBeast(type) {
 }
 
 export function beastReady(type) {
-  if (!beastTypes.includes(type) || getAvatarMode() !== 'realistic') return false
+  if (!beastTypes.includes(type)) return false
   if (templates.has(type)) return true
   if (!pending.has(type) && !(retryAt.get(type) > Date.now())) preloadBeast(type)
   return false

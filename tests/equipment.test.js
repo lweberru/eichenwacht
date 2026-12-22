@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
+import { activeEnchants } from '../client/enchanting.js'
 import {
   gear,
   places,
@@ -63,6 +64,64 @@ test('Only worn slots count. Dedicated weapon keys follow replacements without c
   assert.equal(p.weapon, 'blade')
   assert.ok(shortcut(p, 'ranged').locked)
   assert.equal(s.next, Number.MAX_SAFE_INTEGER)
+})
+test('Helmet and mage shield visibility is shared, independent per character and purely cosmetic', () => {
+  const { g, p, s, put, op } = session()
+  const other = g.create('two', 'Fenna')
+  const observer = g.login('two', () => {})
+  const model = (session) => g.snapshot(session).entities.find((e) => e.id === p.id)
+  put('helm', 'armor', 'gorget', 'legs', 'shield', 'wand', 'sword')
+  op('weapon', { item: 'magic', group: 'magic' })
+  p.enchants = { shield: 'ward' }
+  const kit = { ...p.equipment }
+  const stats = armament(p)
+  const enchant = activeEnchants(p)
+  assert.equal(bonuses(p).sets.length, 1)
+  assert.equal(model(s).accessories, 'gorget,helm,legs')
+  assert.equal(model(s).shieldTier, 0)
+  op('gearVisibility', { item: 'helm', hidden: true, id: other.id })
+  assert.equal(model(observer).accessories, 'gorget,legs')
+  assert.equal(model(observer).shieldRune, 'ward')
+  op('gearVisibility', { item: 'shield', hidden: true })
+  for (const viewer of [s, observer]) {
+    assert.equal(model(viewer).accessories, 'gorget,legs')
+    assert.equal(model(viewer).shieldTier, undefined)
+    assert.equal(model(viewer).shieldRune, undefined)
+    assert.equal(model(viewer).weapon, 'magic')
+  }
+  assert.equal(other.hideHelmet, undefined)
+  assert.equal(other.hideMageShield, undefined)
+  assert.deepEqual(p.equipment, kit)
+  assert.deepEqual(armament(p), stats)
+  assert.deepEqual(activeEnchants(p), enchant)
+  assert.equal(bonuses(p).sets.length, 1)
+  op('weapon', { item: 'blade', group: 'melee' })
+  assert.equal(model(observer).shieldRune, 'ward')
+  assert.equal(model(observer).shieldTier, 0)
+  assert.equal(model(observer).accessories, 'gorget,legs')
+  op('weapon', { item: 'magic', group: 'magic' })
+  assert.equal(model(observer).shieldTier, undefined)
+})
+test('Appearance persists through login and gear changes, rejects invalid settings and can be reset', () => {
+  const { g, p, put, op } = session()
+  op('gearVisibility', { item: 'helm', hidden: 'false' })
+  op('gearVisibility', { item: 'armor', hidden: true })
+  assert.equal(p.hideHelmet, undefined)
+  assert.equal(p.hideMageShield, undefined)
+  for (const item of ['helm', 'shield']) op('gearVisibility', { item, hidden: true })
+  Object.assign(p.skills, { armoring: 100, magic: 100, parry: 100 })
+  put('helm4', 'shield4', 'wand')
+  op('weapon', { item: 'magic', group: 'magic' })
+  const copy = new Game(structuredClone(g.db))
+  const s = copy.login('one', () => {})
+  const model = () => copy.snapshot(s).entities.find((e) => e.id === p.id)
+  assert.equal(model().accessories, undefined)
+  assert.equal(model().shieldTier, undefined)
+  copy.handle(s, { op: 'gearVisibility', item: 'helm', hidden: false })
+  assert.equal(model().accessories, 'helm4')
+  assert.equal(model().shieldTier, undefined)
+  copy.handle(s, { op: 'gearVisibility', item: 'shield', hidden: false })
+  assert.equal(model().shieldTier, 4)
 })
 test('Combat locks direct changes, all weapon slots and quick equipment until the last combat timer ends', () => {
   const { g, p, put, give, op } = session()

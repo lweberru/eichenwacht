@@ -10,6 +10,9 @@ import { dist, skills } from './world.js'
 import { rank, decimal, skillValue } from './progression.js'
 import { describe } from './quests.js'
 
+const preview = (type, index, label) =>
+  `<a class="build-preview" href="/ortschaften.html#${type}${index}" target="_blank" rel="noopener">${label} ↗</a>`
+const housePreview = i => preview('house', i, 'Außenansicht') + ' · ' + preview('room', i, 'Innenraum')
 const near = (p, h) => (p.room ? p.room.id === h.id : dist(p, h) <= h.r + 2.35)
 const nearBoat = (p, b) => p.boat === b.id || (!p.room && dist(p, b) <= 5.4)
 const afford = (p, cost) => Object.entries(cost).every(([k, n]) => (p.bag[k] || 0) >= n)
@@ -142,7 +145,7 @@ export function residence(state, activeHome, button, row) {
         v.name +
         ' · ' +
         v.beds +
-        ' Betten</h3><p>' +
+        ' Betten</h3>' + housePreview(i) + '<p>' +
         Object.entries(v.skills)
           .map(([k, n]) => skills[k] + ' ' + decimal(skillValue(p, k)) + '/' + n)
           .join(' · ') +
@@ -179,7 +182,7 @@ export function residence(state, activeHome, button, row) {
         v.beds +
         ' Bett' +
         (v.beds === 1 ? '' : 'en') +
-        '</h3><p>' +
+        '</h3>' + housePreview(i) + '<p>' +
         Object.entries(v.skills)
           .map(([k, n]) => skills[k] + ' ' + decimal(skillValue(p, k)) + '/' + n)
           .join(' · ') +
@@ -349,7 +352,7 @@ export function boatsSection(state) {
         plan.speed.toLocaleString('de-DE') +
         ' m/s · Haltbarkeit ' +
         plan.hp +
-        '</h4><p>' +
+        '</h4>' + preview('boat', i, '3D-Ansicht') + '<p>' +
         Object.entries(plan.skills)
           .map(([k, n]) => skills[k] + ' ' + decimal(skillValue(p, k)) + '/' + n)
           .join(' · ') +

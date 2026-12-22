@@ -1,7 +1,7 @@
 import { perform } from './performance.js'
 import { clear, nearby } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
-import { venues } from '../client/provinces.js'
+import { venues, venueInterior } from '../client/provinces.js'
 import { journey, lines, departures, schedule, priceForTrip } from '../client/routes.js'
 import { maxima } from '../client/progression.js'
 
@@ -26,12 +26,7 @@ export function visit(g, s, o) {
   if (combatTime(p, g.now)) return g.note(p, 'Erst nach dem Kampf eintreten.', 'bad')
   const { kind, title: name, id: venue } = o
   const x = 200000 + venues.indexOf(o) * 80
-  const items = { rug: 1, planter: 1 }
-  if (['baker', 'forge', 'inn'].includes(kind)) items.stove = 1
-  if (['post', 'port', 'herbs', 'jewels'].includes(kind)) items.shelf = 1
-  if (['inn', 'baker', 'wood'].includes(kind)) items.table = 1
-  if (kind === 'inn') items.bed = 2
-  p.room = { venue, kind, x, name, items, size: kind === 'inn' ? 2 : 1, door: { x: p.x, z: p.z } }
+  p.room = { venue, kind, x, name, ...venueInterior(kind), door: { x: p.x, z: p.z } }
   Object.assign(p, { x, z: 0.45, mount: null, a: Math.PI, hidden: 0 })
   delete p.exposed
   perform(g, p, 'door')

@@ -2,9 +2,7 @@
 
 Stückweiser Ausbau von **Eichenwacht** zu einer stimmigen, realistischen Mittelalter-Fantasy-3D-Welt über die automatisierte **Nano Banana 3 → GPU Multi-View-3D (`Hunyuan3D-2mv`) → Blender Auto-Rig → Web/iPad-`.glb`**-Pipeline.
 
-Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt** – über ein **einziges generisches Feature-Toggle** unter **Einstellungen (`O`) → Grafik & Kamera (`3D-Modelle · Neu (3D-Ausbau)` / `3D-Modelle · Klassisch`)**:
-- **`Klassisch`** nutzt konsequent alle bewährten klassischen Modelle als sicheren Rückfall (aktueller Standard während des laufenden Ausbaus).
-- **`Neu (3D-Ausbau)`** schaltet zentral und konsistent auf **alle jeweils fertigen neuen 3D-Modelle** um (Charaktere, Waffen, Werkzeuge, Gebäude, Laternen, Spielerhäuser, Schiffe, Postkutsche, Reittiere, Kreaturen & Weltbosse).
+Ab **0.83.0** lädt das Spiel alle verfügbaren neuen Modelle automatisch. Die bisherige Auswahl zwischen Klassisch und Neu entfällt auf Wunsch des Betreibers. Während des Ladens oder bei einem fehlenden Modell dient die bisherige Form als Rückfall. **Hoch und Sparsam** beeinflussen die Renderqualität. Unter **O → Grafik & Kamera → Aussehen der Figur** lässt sich der Helm unabhängig vom Schild am Zauberstab verbergen. Alle sehen die gewählte Darstellung.
 
 ---
 
@@ -13,11 +11,11 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 - [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit elf Aufnahmen aus dem Spiel und direkten Einstiegen in die [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html) und [Ortschaften](https://eichenwacht.klue.de/ortschaften.html) (`0.82.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der vier Ansichten oder beim Spieleinstieg.
 - [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
 
-- [ ] Sobald der komplette Modellbestand einschließlich Kreaturen, Häusern, Schiffen und Kutsche umgestellt und geprüft ist, die neuen Modelle zum Standard machen und die manuelle Auswahl entfernen. Auch gespeicherte Einstellungen, Anmeldung, Vorschau, Handbuch und Tests berücksichtigen. Technischen Rückfall bei Ladefehlern getrennt behandeln. Bis dahin bleibt die Auswahl bestehen.
+- [x] Die neuen Modelle automatisch verwenden, gespeicherte alte Moduswahl ignorieren und den Schalter entfernen (0.83.0).
 
 ## Phase 0 · 3D-Produktionspipeline
 
-- [x] **Generisches 3D-Feature-Toggle** (`3D-Modelle · Neu (3D-Ausbau)` / `Klassisch`) unter **Einstellungen → Grafik & Kamera** angelegt (steuert künftig zentral alle Phasen 1–5)
+- [x] Der vorübergehende Modellschalter aus der Aufbauphase wurde in 0.83.0 entfernt.
 
 - [x] **Nano Banana 3** (`gemini-nano-banana-3`) per lokalem Key (`~/.eichenwacht/gemini.key`) angebunden & getestet
 - [x] **GPU-Server (`lukas-work-gpu`, NVIDIA L40S 48 GB VRAM)** per `ssh gpu` angebunden
@@ -108,7 +106,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
   - [x] **Windmühlen** (`mill` 2×) mit separatem, wetterabhängig drehendem Flügelrad. 14.500 Dreiecke am Turm und 2.512 am Rotor (`0.79.0`).
   - [x] **Dunkelelfenhäuser** (`drowHouse` 4×) und **Runenruinen** (`ruin` 5×) mit je 14.500 Dreiecken.
   - [x] **Eichenbrücken** (11 über den Hauptfluss und 8 über Nebenläufe). `bridgeViews.js` passt Spannweite und Winkel an den jeweiligen Übergang an. Deckhöhe 0,204 m. Beim erneuten Export `prep_building.py` mit `1.85 14400 --mirror-left` verwenden. Das fertige Modell hat 15.404 Dreiecke.
-  *(Innenausbau aller Gebäude folgt planmäßig erst in Phase 5.)*
+  Die öffentlichen Innenräume und das Personal sind in Phase 6 erfasst.
 - [x] **Kleinere Modelle für die Ortschaften** (`0.77.0`). Gebäude desselben Typs teilen sich Materialien. Die Wohnhäuser verwenden Kontaktschatten. Die Bildrate hängt vom Gerät und der Szene ab.
 
 ---
@@ -284,7 +282,7 @@ Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgende
 
 ## Phase 5 · Spielerhäuser, Schiffe und Postkutsche
 
-**Ausgangsstand am 22. Dezember 2026 · 0.72.0**
+**Zwischenstand am 22. Dezember 2026 · 0.83.0**
 
 Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolgen den Umbau auf die neuen 3D-Modelle. Die Wohnhäuser der Ortschaften bleiben in Phase 2. Hier geht es um selbst gebaute Häuser, ihre begehbaren Innenräume und die Fahrzeuge der Spieler und der Reiselinien.
 
@@ -297,55 +295,55 @@ Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolge
 | [Küstensegler](#55--küstensegler-im-linienverkehr) | 2 | Vom Anleger bis zum Zielhafen mitfahren |
 | [Postkutsche](#56--postkutsche) | 3 | Fahrt mit Zugpferd durch eine enge Ortsdurchfahrt |
 
-**Reihenfolge.** Zuerst eine Waldhütte von der Bauvorschau bis zur Übernachtung fertigstellen. Danach die weiteren Größen mit denselben Bauteilen ausstatten. Auf dem Wasser zuerst den Segelkahn mit einem Sitz erproben, dann die größeren Schiffe. Den Wagenkasten kann man unabhängig vom Pferd bauen.
+**0.83.0.** [Vorschau](https://eichenwacht.klue.de/ortschaften.html#house0) und Spiel nutzen dieselben Gebäudehüllen, Anbauten, Raumteile und Schiffe. Die Außenansichten kombinieren die vorhandenen GLBs mit eigenen Eingangsbauten. [Innenräume](../client/interiors.js) und [Schiffe](../client/vessels.js) entstehen direkt als Dreiecksnetze. Praxisproben mit Gästen, auf dem iPad und mit fünf Personen auf dem Wasser bleiben offen. Die Kutsche hat jetzt einen sitzenden Passagier, ihr eigener Umbau bleibt separat.
 
 **Fortschritt.** Wie in [Phase 4](#so-arbeiten-wir-die-liste-ab) pro Zeile `Offen → In Arbeit → Modell → Im Test → Live` pflegen. Die Kennungen in Klammern ordnen die Prüfpunkte den Bauplänen, Möbeln und Fahrzeugen zu. Erst nach Sichtprüfung und Veröffentlichung `[x]` setzen und **Live** mit Version und Commit verlinken. `node tools/studio/phase5.mjs` zählt den Fortschritt und meldet fehlende oder doppelte Zeilen.
 
 ### 5.1 · Spielerhäuser von außen
 
-- [ ] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen.
-- [ ] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben.
-- [ ] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne.
-- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Die gewählte Größe in Vorschau und gebautem Haus vergleichen. Auf demselben Grundstück zweimal erweitern. Eingang, Baugrenzen, Abstände zu Nachbarn und Sicht auf die Figur prüfen.
-- [ ] **Verfall und Reparatur** (`house.wear`) · Alle fünf Zustände von gepflegt bis unbewohnbar durchspielen. Lose Schindeln, verwittertes Holz und vernagelte Öffnungen je Stufe zeigen. Nach der Reparatur müssen Schäden wieder verschwinden.
+- [ ] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen. · **Im Test**
+- [ ] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben. · **Im Test**
+- [ ] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne. · **Im Test**
+- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Die gewählte Größe in Vorschau und gebautem Haus vergleichen. Auf demselben Grundstück zweimal erweitern. Eingang, Baugrenzen, Abstände zu Nachbarn und Sicht auf die Figur prüfen. · **Im Test**
+- [ ] **Verfall und Reparatur** (`house.wear`) · Alle fünf Zustände von gepflegt bis unbewohnbar durchspielen. Lose Schindeln, verwittertes Holz und vernagelte Öffnungen je Stufe zeigen. Nach der Reparatur müssen Schäden wieder verschwinden. · **Im Test**
 
-Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Erzeugen des Außenmodells in [models.js](../client/models.js) und beim Wiederverwenden geladener Modelle die Größe berücksichtigen. Heute teilen sich Spielerhäuser beim Bau denselben Wert für `style`. Ein Ausbau muss die Außenansicht auch ohne Neuanmeldung aktualisieren.
+Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Erzeugen des Außenmodells in [models.js](../client/models.js) und beim Wiederverwenden geladener Modelle die Größe berücksichtigen. Die Größe bestimmt in [homes3d.js](../client/homes3d.js) die Hülle. Dachfarbe und Zustand werden unabhängig davon verarbeitet. Ein Ausbau muss die Außenansicht auch ohne Neuanmeldung aktualisieren.
 
 ### 5.2 · Begehbare Innenräume
 
-- [ ] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt.
-- [ ] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen.
-- [ ] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen.
-- [ ] **Eingang und Kamera** (`room.entry`) · Mit Eigentümer, Gast und unberechtigter Figur testen. Bei Drehung und flacher Ansicht verdeckende Wände ausblenden. Ich-Perspektive, Ausgang und Rückkehr vor das eigene Haus prüfen. Benachbarte Innenräume bleiben getrennt.
+- [ ] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt. · **Im Test**
+- [ ] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen. · **Im Test**
+- [ ] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen. · **Im Test**
+- [ ] **Eingang und Kamera** (`room.entry`) · Mit Eigentümer, Gast und unberechtigter Figur testen. Bei Drehung und flacher Ansicht verdeckende Wände ausblenden. Ich-Perspektive, Ausgang und Rückkehr vor das eigene Haus prüfen. Benachbarte Innenräume bleiben getrennt. · **Im Test**
 
 ### 5.3 · Möbel und Gildenstein
 
-- [ ] **Steinofen** (`stove`) · Gemauerte Feuerstelle, Glut und warmes Licht mit begrenzter Reichweite. Die Lichtquelle folgt beim Verschieben dem Ofen.
-- [ ] **Bett** (`bed`) · Holzrahmen, Strohsack und gefaltete Decke. Freie und belegte Schlafplätze bei Übernachtungen mit Gästen prüfen.
-- [ ] **Esstisch mit Stühlen** (`table`) · Tisch und Stühle gemeinsam drehen und verschieben. Die sichtbaren Stühle müssen innerhalb der Stellfläche bleiben.
-- [ ] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen.
-- [ ] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen.
-- [ ] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten.
+- [ ] **Steinofen** (`stove`) · Gemauerte Feuerstelle, Glut und warmes Licht mit begrenzter Reichweite. Die Lichtquelle folgt beim Verschieben dem Ofen. · **Im Test**
+- [ ] **Bett** (`bed`) · Holzrahmen, Strohsack und gefaltete Decke. Freie und belegte Schlafplätze bei Übernachtungen mit Gästen prüfen. · **Im Test**
+- [ ] **Esstisch mit Stühlen** (`table`) · Tisch und Stühle gemeinsam drehen und verschieben. Die sichtbaren Stühle müssen innerhalb der Stellfläche bleiben. · **Im Test**
+- [ ] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen. · **Im Test**
+- [ ] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen. · **Im Test**
+- [ ] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten. · **Im Test**
 - [ ] **Gildenstein** (`guildstone`) · Behauener Stein mit dem gewählten Wappen. Schildfarben und Zeichen nach einem Umzug der Gilde prüfen. Der Zugang bleibt frei.
-- [ ] **Möbel verschieben** (`room.placement`) · Alle sechs Möbel mit Maus und Touch platzieren und drehen. Blockierte Wege testen. Mit einem Gast vergleichen und nach Hausausbau und Neuanmeldung die gespeicherten Positionen prüfen.
+- [ ] **Möbel verschieben** (`room.placement`) · Alle sechs Möbel mit Maus und Touch platzieren und drehen. Blockierte Wege testen. Mit einem Gast vergleichen und nach Hausausbau und Neuanmeldung die gespeicherten Positionen prüfen. · **Im Test**
 
 Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). `houseInterior(room)` nutzt auch Räume von Händlern und das Schloss. Beim Umbau der Spielerhäuser einen Laden und den Thronsaal zur Kontrolle öffnen.
 
 ### 5.4 · Private Schiffe
 
-- [ ] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen.
-- [ ] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren.
-- [ ] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen.
-- [ ] **Segelgestaltung** (`boat.sails`) · Acht Farben für Grund- und Akzentfarbe sowie alle sechs Muster auf beiden Segelseiten prüfen. Zwei verschieden gestaltete Schiffe nebeneinander vergleichen.
-- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Sitzpositionen bei Fahrt, Stillstand und Richtungswechsel aus Sicht des Steuermanns und eines Beobachters prüfen. Figuren folgen der Schiffsbewegung, Hände und Waffen bleiben sichtbar.
-- [ ] **Havarie und Reparatur** (`boat.wear`) · Alle fünf Zustände von seetüchtig bis fahruntüchtig zeigen. Beschädigtes Segel, Schlagseite, Feuer und Löschen mit Aktion oder Frost prüfen. Nach Reparatur und erneutem Laden vergleichen.
+- [ ] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen. · **Im Test**
+- [ ] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren. · **Im Test**
+- [ ] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen. · **Im Test**
+- [ ] **Segelgestaltung** (`boat.sails`) · Acht Farben für Grund- und Akzentfarbe sowie alle sechs Muster auf beiden Segelseiten prüfen. Zwei verschieden gestaltete Schiffe nebeneinander vergleichen. · **Im Test**
+- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Sitzpositionen bei Fahrt, Stillstand und Richtungswechsel aus Sicht des Steuermanns und eines Beobachters prüfen. Figuren folgen der Schiffsbewegung, Hände und Waffen bleiben sichtbar. · **Im Test**
+- [ ] **Havarie und Reparatur** (`boat.wear`) · Alle fünf Zustände von seetüchtig bis fahruntüchtig zeigen. Beschädigtes Segel, Schlagseite, Feuer und Löschen mit Aktion oder Frost prüfen. Nach Reparatur und erneutem Laden vergleichen. · **Im Test**
 
 [boats.js](../client/boats.js) liefert Baupläne, Segel, Sitzpositionen und die gemeinsame schmale Kollisionsbreite. `privateBoat()` baut das Schiff. [view.js](../client/view.js) steuert Wasserbewegung und Brandeffekte. Die neuen Modelle müssen auf den bestehenden Flüssen und unter den Brücken nutzbar bleiben.
 
 ### 5.5 · Küstensegler im Linienverkehr
 
-- [ ] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen.
-- [ ] **Hafenfahrt** (`port.trip`) · Einsteigen, Ablegen, Kurvenfahrt, Ankunft und Aussteigen am Zielhafen ansehen. Sitzhaltung und Blick auf die Figur auch bei Schräglage und aus Sicht anderer Spieler prüfen.
+- [ ] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen. · **Im Test**
+- [ ] **Hafenfahrt** (`port.trip`) · Einsteigen, Ablegen, Kurvenfahrt, Ankunft und Aussteigen am Zielhafen ansehen. Sitzhaltung und Blick auf die Figur auch bei Schräglage und aus Sicht anderer Spieler prüfen. · **Im Test**
 
 ### 5.6 · Postkutsche
 
@@ -358,6 +356,16 @@ Für die Linienfahrten `transport(root, kind)` in [models.js](../client/models.j
 ### Abnahme für Phase 5
 
 Je Baustein dieselbe Szene vor und nach dem Umbau bei Tag und Nacht vergleichen. Ladezeit und Bildrate am Desktop und auf dem iPad prüfen. Fehlende Gerätetests festhalten. Fällt ein Modell aus, muss die bisherige Darstellung weiter funktionieren. Vor der Veröffentlichung die passenden Tests aus `realm`, `guilds`, `seafaring`, `provinces` und `graphics` sowie `npm test` ausführen. Die Umstellung muss mit vorhandenen Häusern, Möbelpositionen, Schiffsfarben und Sitzplätzen funktionieren.
+
+## Phase 6 · Öffentliche Räume, Bewohner und Landschaft
+
+| Bereich | Umfang in 0.83.0 | Geprüft mit |
+| --- | --- | --- |
+| Kronensaal | Thron, Fenster, Teppich, Wappen, Aldren, Siva und Ruen | [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) |
+| Betriebe | Bäckerei, Schmiede, Fischhandel, Poststation, Hafenamt, Gasthaus, Kräuterhandel, Zimmerei und Schleiferei, jeweils mit eigenem Personal | [Bäckerei](https://eichenwacht.klue.de/ortschaften.html#shop-baker), Raumtests |
+| Bewohner | Mira, Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, Hanne, Oda, Tamo, Pera und Vale sowie Hof, Wache, Bauer und Ladenteams | [30 Kostüme und Gesprächsgesten](../client/residents3d.js) auf den Skeletten der Spieler |
+| Landschaft | Neun Baumformen, zehn Kräuter, vier Erzvarianten vor und nach Abbau, Frachtkisten, Schatz- und Beutetruhe. Brunnen ohne schwebenden Kristall | Geometrietests und [Erzvorschau](https://eichenwacht.klue.de/ortschaften.html#rock) |
+| Bestiarium | Alle 48 Einträge verwenden die Spielmodelle. Nur im sichtbaren Ausschnitt laufen Animationen, bei reduzierter Bewegung steht das Bild | Filter, GLB-Wechsel und Bewegung in Chromium |
 
 ---
 

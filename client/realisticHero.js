@@ -6,11 +6,11 @@ import { colors as paletteColors } from './world.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { smoothStep, seatHeight } from './mounts.js'
-import { animal } from './models.js'
+import { animal, transport } from './models.js'
 import { realisticBeast } from './beasts.js'
-import { getAvatarMode, notifyAvatarReady } from './avatarMode.js'
-export { getAvatarMode, setAvatarMode, onAvatarReady } from './avatarMode.js'
-import { jumpGesture, rigLeg } from './locomotion.js'
+import { notifyAvatarReady } from './avatarReady.js'
+export { onAvatarReady } from './avatarReady.js'
+import { jumpGesture, rigLeg, seatFlex } from './locomotion.js'
 import { attackPhase } from './motion.js'
 import { attachRegalia, drawInscription } from './avatarRegalia.js'
 
@@ -173,7 +173,6 @@ export function preloadAvatar(kind, kit = {}, weapon = '') {
 }
 
 export function isRealisticReady(kind, kit = {}, weapon = '') {
-  if (getAvatarMode() !== 'realistic') return false
   const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
   const ready = templates.has(modelKey)
   const held = heldModel(kit, weapon || kit.weapon)
@@ -835,7 +834,9 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const genderScale = look.gender === 2 ? 0.97 : 1
   bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
 
-  const rider = kit.mount
+  const vehicle = kit.vehicle && transport(root, kit.vehicle)
+  const sitting = !!(vehicle || kit.boat)
+  const rider = !sitting && kit.mount
     ? (kit.realisticMount && realisticBeast(kit.mount, true)) || animal(kit.mount, true)
     : null
   if (rider) root.add(rider)
@@ -894,7 +895,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const legs = ['l', 'r'].map((side) =>
     rigLeg(joint('thigh_' + side), joint('calf_' + side), joint('foot_' + side)),
   )
-  const hip = rider && joint('pelvis').multiply(bodyWrap.scale)
+  const hip = (rider || sitting) && joint('pelvis').multiply(bodyWrap.scale)
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
@@ -1047,6 +1048,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
   attachRegalia({
     model, race, female: look.gender === 1, tiers: pieceTiers, relicGlow, bones, joint, attachWorld,
+    hat: kit.hat,
     inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
   })
 
@@ -1114,6 +1116,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     jumpPhase = 0,
   ) => {
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
+    const bench = vehicle?.(t, k, effort, phase)
+    if (sitting) k = effort = run = water = jump = 0
     const arc = !rider && jump > 0 ? jumpGesture(jumpPhase || 0.5) : null
     const sit = rider ? smoothStep(seat, 0.32, 0.83) : 0
     const reach = rider ? sin(PI * smoothStep(seat, 0.08, 0.98)) : 0
@@ -1122,6 +1126,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const footRun = !rider && !climb ? Math.min(1, Math.max(0, run)) * groundStride : 0
     const pelvisY = -0.084 + 0.049 * sin(phase) ** 2 + footRun * 0.024
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
+    const flex = rider ? seatFlex(phase, effort, rideRun, jump) * sit : 0
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     if (rider) rider.travel = root.travel
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
@@ -1131,11 +1136,15 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       flame.rotation.z = 0.12 * cos(t * 11)
     }
 
-    if (rider) {
+    if (sitting) {
+      // The private deck already follows the water at +0.36 in the world view.
+      bodyWrap.position.set(0, (vehicle ? bench + 1.17 : 0.552) - hip.y, -hip.z)
+      bodyWrap.rotation.set(0, 0, 0)
+    } else if (rider) {
       rider.position.set(1.05 * (1 - sit), 0, -1.65 * approach)
       // Register the measured pelvis with the saddle across different heights.
       // Bend the upper body, keeping the hips between the pommel and cantle.
-      const rise = saddle + (rider.isRealisticBeast ? 0.69 : 0.84) - hip.y
+      const rise = saddle + (rider.isRealisticBeast ? 0.69 : 0.84) - hip.y + flex
       bodyWrap.position.set(0, rise * seatHeight(seat), -(hip.z + 0.13) * sit)
       bodyWrap.rotation.set(0, 0, 0)
     } else if (water > 0.25) {
@@ -1212,13 +1221,13 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     poseWorld(
       'spine_01',
       breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
-      -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
+      -k * (rider ? 0.014 : 0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
       0,
     )
     poseWorld(
       'spine_02',
       breath + footRun * 0.05 + workPitch * 0.35 + taskPitch * 0.35,
-      -k * 0.05 + twist * 0.56 + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
+      -k * (rider ? 0.01 : 0.05) + twist * 0.56 + bowYaw * 0.34 + workYaw * 0.25 + taskYaw * 0.25,
       0,
     )
     poseWorld(
@@ -1370,14 +1379,19 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     // Reset the ankles on transitions to swimming and riding.
     poseWorld('foot_l')
     poseWorld('foot_r')
-    if (rider) {
+    if (sitting) {
+      for (const side of ['l', 'r']) {
+        poseWorld('thigh_' + side, -1.43, 0, side === 'l' ? 0.14 : -0.14)
+        poseWorld('calf_' + side, 1.46)
+      }
+    } else if (rider) {
       const step = sin(PI * smoothStep(seat, 0.12, 0.62))
       const sweep = sin(PI * smoothStep(seat, 0.35, 0.95))
       const spread = [0.55, 0.64, 0.5, 0.45][race] + (look.gender === 1 ? 0.07 : 0)
-      poseWorld('thigh_l', -0.73 * sit + 0.54 * sweep, 0, spread * sit + 1.18 * sweep)
-      poseWorld('thigh_r', -0.73 * sit - 1.1 * step, 0, -spread * sit - 0.26 * step)
-      poseWorld('calf_l', 0.95 * sit + 0.45 * sweep, 0, -0.32 * sit)
-      poseWorld('calf_r', 0.95 * sit + 0.8 * step, 0, 0.32 * sit)
+      poseWorld('thigh_l', -0.73 * sit + flex + 0.54 * sweep, 0, spread * sit + 1.18 * sweep)
+      poseWorld('thigh_r', -0.73 * sit + flex - 1.1 * step, 0, -spread * sit - 0.26 * step)
+      poseWorld('calf_l', 0.95 * sit - 2 * flex + 0.45 * sweep, 0, -0.32 * sit)
+      poseWorld('calf_r', 0.95 * sit - 2 * flex + 0.8 * step, 0, 0.32 * sit)
       const hold = !hasShield && !work
       // Rest a drawn weapon to the outside of the neck. A real strike
       // still controls grip, elbow and shoulder through its existing pose.

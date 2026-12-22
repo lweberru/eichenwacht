@@ -185,3 +185,17 @@ test('Riding tack follows the horse, hands and feet; coach and wild animals carr
   assert.equal(coach.getObjectByName('stirrupL'), undefined)
   coach.disposeTack()
 })
+
+test('Saddle travel stays smooth through both trot and gallop', async () => {
+  for (const type of horses) {
+    for (const run of [0, 1]) {
+      const model = await animal(type, true)
+      model.travel = run ? 1.32 : 1
+      const samples = Array.from({ length: 120 }, (_, i) =>
+        model.animate(i / 120, 0, 0, 0, 0, 1, Math.PI * 2 * i / 120, run))
+      const range = Math.max(...samples) - Math.min(...samples)
+      assert.ok(range > 0.015 && range < (run ? 0.10 : 0.06), type)
+      assert.ok(samples.every((y, i) => Math.abs(y - samples[(i + 1) % samples.length]) < 0.01))
+    }
+  }
+})

@@ -33,14 +33,14 @@ function craft(parts) {
   return mergeGeometries(surfaces)
 }
 
-function ornament(key, build) {
+export function ornament(key, build) {
   if (!designs.has(key)) designs.set(key, craft(build()))
   return new T.Mesh(designs.get(key), alloy)
 }
 
 // Sweep a curved profile around the brow. The last row may form a scalloped
 // edge, a ridge at the crown or a short skirt over the back of the head.
-function profile(rows, contour, sides = 48) {
+export function profile(rows, contour, sides = 48) {
   const surface = new T.BufferGeometry(), vertices = [], faces = []
   for (const [j, [radius, y]] of rows.entries()) {
     for (let i = 0; i < sides; i++) {
@@ -215,8 +215,8 @@ function measure(model, race) {
   return fit
 }
 
-export function attachRegalia({ model, race, female, tiers, relicGlow, bones, joint, attachWorld, inscription }) {
-  if (tiers.helm == null && tiers.amulet == null && tiers.ring == null && !inscription) return
+export function attachRegalia({ model, race, female, tiers, relicGlow, bones, joint, attachWorld, inscription, hat }) {
+  if (tiers.helm == null && tiers.amulet == null && tiers.ring == null && !inscription && !hat) return
   const fit = measure(model, race)
   if (!fit) return
   const unit = (female ? 2.3 : 2.4) / 1000
@@ -225,11 +225,11 @@ export function attachRegalia({ model, race, female, tiers, relicGlow, bones, jo
     item.name = name
     attachWorld(bones.get(bone), item, ...offset.toArray(), 0, turn)
   }
-  if (tiers.helm != null) {
-    const cap = ornament('helm' + tiers.helm, () => headgear(tiers.helm))
+  if (hat || tiers.helm != null) {
+    const cap = hat || ornament('helm' + tiers.helm, () => headgear(tiers.helm))
     cap.scale.set([66, 61, 90, 58][race], fit.brow + 17, fit.depth).multiplyScalar(unit)
     cap.castShadow = true
-    wear('helm', 'head', cap, vector(0, -fit.brow, fit.center))
+    wear(hat ? 'headdress' : 'helm', 'head', cap, vector(0, -fit.brow, fit.center))
   }
   if (tiers.amulet != null) {
     const tier = tiers.amulet

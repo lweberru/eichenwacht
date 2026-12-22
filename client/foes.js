@@ -1,7 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
-import { getAvatarMode } from './avatarMode.js'
 import { bindFoe, foeWeapons } from './foeMotion.js'
 
 export const foeTypes = Object.freeze(Object.keys(foeWeapons))
@@ -83,7 +82,7 @@ export function preloadFoe(type) {
 }
 
 export function foeReady(type) {
-  if (getAvatarMode() !== 'realistic' || !foeTypes.includes(type)) return false
+  if (!foeTypes.includes(type)) return false
   if (templates.has(type)) return true
   if (!pending.has(type) && !(retryAt.get(type) > Date.now())) preloadFoe(type)
   return false

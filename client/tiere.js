@@ -1,3 +1,4 @@
+import { farmAnimals as farm } from './fieldguide.js'
 import * as T from './vendor/three.module.min.js'
 import { beastTypes, preloadBeast, realisticBeast } from './beasts.js'
 import { classicAnimal, hero } from './models.js'
@@ -26,7 +27,7 @@ const notes = {
   cow: 'Auf den Weiden am Sonnenhof grasen die Kühe dicht am Zaun. Ihr Schwanz schlägt nach lästigen Fliegen.',
   pig: 'Schweine durchwühlen mit dem Rüssel die feuchte Erde. Bei Gefahr flüchten sie mit erstaunlich schnellen Schritten.',
 }
-const farm = { cow: { name: 'Kuh', hp: 85 }, pig: { name: 'Schwein', hp: 47 } }
+
 const entry = (id) => species[id] || farm[id]
 const signature = {
   wolf: ['Zubeißen', 'bite'], boar: ['Kopfstoß', 'charge'], bear: ['Prankenhieb', 'bite'],

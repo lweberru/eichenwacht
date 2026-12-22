@@ -91,13 +91,14 @@ export function horse(type, root, { part, box, beam, lump, cyl }, saddled) {
   ) => {
     const gallop = Math.max(0, Math.min(1, run)) * effort
     const airBlend = Math.min(1, jump / 0.35)
-    const trot = effort * sin(phase * 2 - 0.45)
-    const bound = sin(phase - 0.35)
+    const trot = effort * (saddled ? cos(phase * 2 - 0.2) : sin(phase * 2 - 0.45))
+    const bound = sin(phase + (saddled ? 0.18 : -0.35))
     const rock = cos(phase + 0.25)
 
     // Smoothly blend diagonal trot into asymmetrical bounding gallop, then into equestrian jump arc.
-    const groundY = 1.22 + 0.013 * sin(t * 2.7) + trot * 0.062 * (1 - 0.65 * gallop) + gallop * (0.045 + 0.105 * bound)
-    const groundPitch = -0.135 * gallop * rock
+    const groundY = 1.22 + 0.013 * sin(t * 2.7) +
+      trot * (saddled ? 0.025 : 0.062) * (1 - 0.65 * gallop) + gallop * (0.045 + (saddled ? 0.05 : 0.105) * bound)
+    const groundPitch = (saddled ? -0.075 : -0.135) * gallop * rock
     const jumpPitch =
       jumpPhase > 0
         ? jumpPhase < 0.48

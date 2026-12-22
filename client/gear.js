@@ -253,9 +253,29 @@ export function bonuses(p) {
 export function accessories(p) {
   return Object.entries(p.equipment || {})
     .filter(
-      ([place]) => !['armor', 'shield', 'melee', 'ranged', 'magic'].includes(place) && worn(p, place),
+      ([place]) =>
+        !['armor', 'shield', 'melee', 'ranged', 'magic'].includes(place) &&
+        !(p.hideHelmet && place === 'helm') &&
+        worn(p, place),
     )
     .map(([, id]) => id)
     .sort()
     .join(',')
+}
+
+// Only the model changes. Combat, equipment slots and set bonuses always use worn().
+export function equipmentView(p) {
+  const armor = equipped(p, 'armor')
+  const weapon = equipped(p, p.weapon)
+  const shield = p.hideMageShield && p.weapon === 'magic' ? undefined : equipped(p, 'shield')
+  return {
+    armor: !!armor,
+    armorTier: armor?.tier,
+    shieldTier: shield?.tier,
+    weaponTier: weapon?.tier || 0,
+    armorRune: armor && p.enchants?.[armor.id],
+    shieldRune: shield && p.enchants?.[shield.id],
+    weaponRune: weapon && p.enchants?.[weapon.id],
+    accessories: accessories(p) || undefined,
+  }
 }

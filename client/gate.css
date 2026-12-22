@@ -925,6 +925,11 @@ main input[type='range'] {
   right: 50%;
   transform: translate(50%, -50%);
 }
+.build-preview {
+  color: #ffda95;
+  text-underline-offset: 3px;
+  line-height: 2;
+}
 .bestiary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(258px, 100%), 1fr));
@@ -940,13 +945,17 @@ main input[type='range'] {
   border: 1px solid #98764585;
   padding: 8px;
 }
-.bestiary-grid article > div {
-  width: 86px;
-  height: 86px;
+.bestiary-grid article > canvas {
+  width: min(37%, 118px);
+  height: auto;
+  aspect-ratio: 1;
   flex-shrink: 0;
-  background-image: url(art/wesen.webp);
-  background-size: 600% 800%;
-  background-repeat: no-repeat;
+  background: radial-gradient(ellipse at 50% 77%, #0008, transparent 39%),
+              radial-gradient(ellipse, #b88d5850, transparent 71%);
+}
+.bestiary-grid section {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .bestiary-grid small {
   display: block;

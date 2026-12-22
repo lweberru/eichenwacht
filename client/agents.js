@@ -24,7 +24,7 @@ export function agentPanel(state, esc, button) {
       .join('')
   const form = (a) => `
  <form class="traveller" data-agent="${esc(a.id || '')}">
- ${!a.id ? '<label>Figurenname<input name="name" required minlength="3" maxlength="18" placeholder="z. B. Enno"></label>' : ''}
+ <label>Figurenname<input name="name" required minlength="3" maxlength="18" value="${esc(a.name || '')}" placeholder="z. B. Enno"></label>
  <div class="agent-grid">
  <label>Gesinnung<select name="ethic">${options(ethics, a.ethic)}</select></label>
  <label>Vorlage<select name="profile">${options(Object.fromEntries(Object.entries(profiles).map(([k, v]) => [k, v[0]])), a.profile)}</select></label>

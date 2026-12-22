@@ -1,8 +1,8 @@
 import { options, fields, outfits, appearance } from './appearance.js'
 import { tailors, dist, town, colors } from './world.js'
-import { equipped, accessories } from './gear.js'
+import { equipmentView } from './gear.js'
 import { hero } from './models.js'
-import { realisticHero, isRealisticReady, getAvatarMode, onAvatarReady } from './realisticHero.js'
+import { realisticHero, isRealisticReady, onAvatarReady } from './realisticHero.js'
 import * as T from './vendor/three.module.min.js'
 
 export function atelier(p = {}) {
@@ -57,22 +57,8 @@ export function readLook(root) {
   return { look, color: +root.querySelector('[name=color]:checked').value }
 }
 let renderer
-function equipmentView(p) {
-  const armor = equipped(p, 'armor')
-  const weapon = equipped(p, p.weapon)
-  const shield = equipped(p, 'shield')
-  return {
-    armorTier: armor?.tier,
-    shieldTier: shield?.tier,
-    weaponTier: weapon?.tier,
-    armorRune: armor && p.enchants?.[armor.id],
-    shieldRune: shield && p.enchants?.[shield.id],
-    weaponRune: weapon && p.enchants?.[weapon.id],
-    accessories: accessories(p),
-  }
-}
-export function modelPreview(holder, p, angle) {
-  draw(p.look, p.color, p.outfit, false, equipmentView(p), p.weapon, angle, true)
+export function modelPreview(holder, p, angle, kit = equipmentView(p)) {
+  draw(p.look, p.color, p.outfit, false, kit, p.weapon, angle, true)
   const canvas = document.createElement('canvas')
   canvas.width = 300
   canvas.height = 420
@@ -111,7 +97,7 @@ export function portrait(el, p) {
   }
   const kind = p.look?.gender === 1 ? 'female' : 'male'
   const ready = isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon)
-  const key = JSON.stringify([getAvatarMode(), ready, p.look, p.color, p.outfit, kit.accessories, kit.armorTier, p.weapon])
+  const key = JSON.stringify([ready, p.look, p.color, p.outfit, kit.accessories, kit.armorTier, p.weapon])
   if (el.dataset.key === key) return
   el.dataset.key = key
   draw(p.look, p.color, p.outfit, true, { accessories: kit.accessories, armorTier: kit.armorTier }, p.weapon)

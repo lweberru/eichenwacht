@@ -782,14 +782,11 @@ test('Every people, class and body combination selects its own complete rig with
   assert.equal(names.size, 24)
 })
 
-test('Realistic modular glTF avatars ship cleanly as valid GLBs and default safely to classic', async () => {
+test('The game uses the new 3D models without a setting and handles unavailable GLBs', async () => {
   const { readFileSync } = await import('node:fs')
-  const { getAvatarMode, setAvatarMode, realisticHero } = await import('../client/realisticHero.js')
-  assert.equal(getAvatarMode(), 'classic')
-  setAvatarMode('realistic')
-  assert.equal(getAvatarMode(), 'realistic')
-  setAvatarMode('classic')
-  assert.equal(getAvatarMode(), 'classic')
+  const { realisticHero } = await import('../client/realisticHero.js')
+  const ui = readFileSync(new URL('../client/ui.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(ui, /avatarStyle|setAvatarMode/)
   // In headless Node (no loaded GLB), realisticHero cleanly returns null so callers fall back to classic hero().
   assert.equal(realisticHero('armor', 0, 'blade', '', { look: { gender: 1 } }), null)
   for (const rel of [
@@ -916,4 +913,49 @@ test('Both hands rise in first person after swimming and the classic arms wind u
   assert.ok(wind.pitch > idle.pitch)
   assert.ok(apex.pitch < -Math.PI / 2)
   assert.deepEqual(pose(1), idle)
+})
+
+test('All herbs, ore seams and both chests have finite distinct geometry', async () => {
+  const { herbs } = await import('../client/arcana.js')
+  const plants = Object.keys(herbs).map(plant => model({ type: 'herb', plant, x: 0, z: 0 }))
+  assert.equal(new Set(plants.map(m => m.geometry)).size, 10)
+  for (const m of plants) assert.ok(check(m) > 10)
+  for (const type of ['loot', 'cache']) assert.ok(check(model({ type, x: 0, z: 0 })) > 500)
+  for (let i = 0; i < 4; i++) {
+    const rock = { type: 'rock', x: 0, z: 0, id: 'o' + i }
+    assert.ok(check(model(rock)) > check(model({ ...rock, depleted: true })))
+  }
+})
+
+test('All private sizes, public venues and throne room respect entry, furniture and wall visibility', async () => {
+  const { blueprints, furniture, layout } = await import('../client/estate.js')
+  const { trades, venueInterior } = await import('../client/provinces.js')
+  const { palace } = await import('../client/crown.js')
+  const { houseInterior } = await import('../client/models.js')
+  const { buildingKeyFor } = await import('../client/realisticWorld.js')
+  assert.equal(new Set(blueprints.map((_, size) => buildingKeyFor({ type: 'house', size }))).size, 3)
+  const rooms = [
+    palace,
+    ...blueprints.map(({ beds }, size) => ({
+      x: 217000, size, items: { ...Object.fromEntries(Object.keys(furniture).map(k => [k, 1])), bed: beds },
+      positions: { rug: { x: 0.5, z: 0.25, turn: 1 } }, stone: { name: 'Test', crest: 2 },
+    })),
+    ...Object.keys(trades).map(kind => ({ ...venueInterior(kind), x: 200000, venue: kind, kind })),
+  ]
+  for (const room of rooms) {
+    const group = houseInterior(room)
+    group.updateRoom({ x: room.x, z: 23 }, 1, false)
+    assert.equal(group.getObjectByName('door').visible, false)
+    assert.equal(group.getObjectByName('north').visible, true)
+    group.updateRoom({ x: room.x, z: -23 }, 4, true)
+    assert.equal(group.getObjectByName('door').visible, true)
+    assert.equal(group.getObjectByName('north').visible, false)
+    for (const item of layout(room).filter(o => o.key)) {
+      const piece = group.pieces.get(item.key)
+      assert.equal(piece.position.x, item.x - room.x)
+      assert.equal(piece.position.z, item.z)
+      assert.equal(piece.rotation.y, -(item.turn || 0) * Math.PI / 2)
+    }
+    assert.ok(check(group) > 100)
+  }
 })

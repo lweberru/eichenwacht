@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
-import { getAvatarMode, setAvatarMode } from '../client/avatarMode.js'
 import { animal, classicAnimal } from '../client/models.js'
 import { foeTypes, foeReady, preloadFoe, realisticFoe, releaseFoeShot, releaseVolley } from '../client/foes.js'
 import { foeWeapons } from '../client/foeMotion.js'
@@ -16,8 +15,6 @@ const heights = {
 }
 
 test('Humanoid opponents in the game and gallery', async (t) => {
-  const mode = getAvatarMode()
-  t.after(() => setAvatarMode(mode))
   // Keep the real GLTF parser, rig, materials and animation. Only the image
   // decoder and the browser's relative fetch need stand-ins under Node.
   const mocks = { self: globalThis, window: {}, createImageBitmap: async () => ({ width: 1, height: 1 }) }
@@ -39,11 +36,8 @@ test('Humanoid opponents in the game and gallery', async (t) => {
     return this.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
   })
 
-  await t.test('Loading, missing rig or weapon, backoff, retry and changing mode mid-flight', async () => {
-    setAvatarMode('classic')
-    assert.ok(!animal('orc').isRealisticFoe)
+  await t.test('Loading, missing rig or weapon, backoff and automatic recovery', async () => {
     assert.equal(requests.size, 0)
-    setAvatarMode('realistic')
     assert.equal(await preloadFoe('skeleton'), false)
     assert.ok(!animal('skeleton').isRealisticFoe)
     assert.equal(requests.size, 0)
@@ -59,13 +53,9 @@ test('Humanoid opponents in the game and gallery', async (t) => {
     now += 16000
     const retry = preloadFoe('orc')
     assert.equal(preloadFoe('orc'), retry)
-    setAvatarMode('classic')
     assert.equal(await retry, true)
-    assert.equal(foeReady('orc'), false)
-    assert.ok(!animal('orc').isRealisticFoe)
+    assert.ok(animal('orc').isRealisticFoe)
     assert.ok(realisticFoe('orc').isRealisticFoe)
-    assert.equal(getAvatarMode(), 'classic')
-    setAvatarMode('realistic')
     assert.equal(foeReady('orc'), true)
   })
 

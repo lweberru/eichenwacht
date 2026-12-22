@@ -1,9 +1,16 @@
 import * as T from './vendor/three.module.min.js'
-import { preloadBuilding, realisticProp } from './realisticWorld.js'
+import { blueprints, furniture } from './estate.js'
+import { boatPlans } from './boats.js'
+import { trades, venueInterior } from './provinces.js'
+import { palace, court } from './crown.js'
+import { houseInterior, privateBoat, coastalShip, model } from './models.js'
+import { residents3D, residentModel } from './residents3d.js'
+import { preloadAvatar } from './realisticHero.js'
+import { buildingKeyFor, preloadBuilding, realisticProp } from './realisticWorld.js'
 import { updateWindowLights } from './windowLights.js'
 import { darkness } from './exploration.js'
 
-// Preview the same templates as the game without changing the saved graphics mode.
+// Preview the same assemblies and room layouts as the game.
 const buildings = {
   tavern: 'Wirtshaus',
   bakery: 'Bäckerei',
@@ -25,6 +32,15 @@ const buildings = {
   'drow-house': 'Dunkelelfenhaus',
   'rune-ruin': 'Runenruine',
 }
+for (const [i, plan] of blueprints.entries()) {
+  buildings['house' + i] = plan.name + ' · außen'
+  buildings['room' + i] = plan.name + ' · innen'
+}
+for (const [i, plan] of boatPlans.entries()) buildings['boat' + i] = plan.name
+buildings.port = 'Küstensegler'
+for (const [kind, [name]] of Object.entries(trades)) buildings['shop-' + kind] = name + ' · innen'
+buildings.royal = 'Kronensaal'
+Object.assign(buildings, { cache: 'Schatztruhe', loot: 'Beutetruhe', rock: 'Eisenerz' })
 const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
 for (const [key, name] of Object.entries(buildings)) select.add(new Option(name, key))
@@ -78,28 +94,70 @@ new ResizeObserver(() => {
   frame()
 }).observe(stage)
 
+async function preview(key) {
+  const size = Number(key.at(-1)), kind = key.slice(5)
+  if (key === 'port') return coastalShip()
+  if (/^boat[0-2]$/.test(key))
+    return privateBoat({ size, sailPattern: [2, 5, 3][size], sailAccent: size + 1 })
+  if (['cache', 'loot', 'rock'].includes(key)) return model({ type: key, x: 0, z: 0 })
+  if (/^room[0-2]$/.test(key)) {
+    const items = Object.fromEntries(Object.keys(furniture).map(k => [k, 1]))
+    return houseInterior({ size, x: 0, items, stone: size === 2 ? { crest: 2, name: 'Eichenwacht' } : undefined })
+  }
+  if (key === 'royal' || key.startsWith('shop-')) {
+    const royal = key === 'royal'
+    const staff = royal ? court : [{ id: 'shop.' + kind, x: 0, z: -2.81 }]
+    await Promise.all(staff.map(({ id }) => {
+      const { kit } = residents3D[id]
+      return preloadAvatar('', kit, kit.weapon)
+    }))
+    const room = houseInterior(royal ? { ...palace, x: 0 } : { x: 0, kind, venue: key, ...venueInterior(kind) })
+    room.people = []
+    for (const { id, x, z } of staff) {
+      const actor = residentModel(id)
+      if (!actor) continue
+      room.attendant?.removeFromParent()
+      actor.position.set(x - (royal ? palace.x : 0), 0.04, z)
+      actor.animate(0, 0, 0)
+      room.people.push(actor)
+      room.add(actor)
+    }
+    return room
+  }
+  const prop = /^house[0-2]$/.test(key) ? { type: 'house', x: 0, z: 0, size, style: size, decor: size } : { x: 0, z: 0 }
+  const source = prop.type ? buildingKeyFor(prop) : key
+  await preloadBuilding(source)
+  return realisticProp(source, prop)
+}
+
+function release(group) {
+  if (!group) return
+  group.removeFromParent()
+  group.traverse(part => part.skeleton?.dispose())
+}
 let current, revision = 0
 async function show() {
   const id = ++revision, key = select.value
   status.hidden = false
   status.textContent = 'Das Modell wird geladen …'
-  await preloadBuilding(key)
-  if (id !== revision) return
-  const next = realisticProp(key, { x: 0, z: 0 })
+  const next = await preview(key)
+  if (id !== revision) return release(next)
   if (!next) {
     status.textContent = 'Das Modell konnte nicht geladen werden.'
     return
   }
-  if (current) scene.remove(current)
+  if (next.updateRoom) tilt = 0.66
+  else if (current?.updateRoom) tilt = 0.26
+  release(current)
   current = next
-  const box = new T.Box3().setFromObject(current)
+  const box = new T.Box3().setFromObject(current, true)
   const span = box.getSize(new T.Vector3())
   const scale = 3.4 / Math.max(span.y, span.x, span.z)
   height = span.y * scale
   radius = Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
   base.scale.set(radius, 1, radius)
   current.scale.multiplyScalar(scale)
-  current.position.y = -box.min.y * scale
+  current.position.y = key === 'rock' ? 0 : -box.min.y * scale
   current.traverse((part) => {
     if (part.isMesh) part.castShadow = true
   })
@@ -171,6 +229,11 @@ show()
 renderer.setAnimationLoop((now) => {
   if (!current) return
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
+  if (current.updateRoom) {
+    const scale = current.scale.x
+    current.updateRoom({ x: camera.position.x / scale, z: camera.position.z / scale }, now / 1000, false)
+    for (const actor of current.people || []) actor.animate(now / 1000, 0, 0)
+  }
   updateWindowLights(night, now / 1000)
   renderer.render(scene, camera)
 })

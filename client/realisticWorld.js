@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
-import { getAvatarMode } from './realisticHero.js'
-import { windmillRotor } from './models.js'
+import { dwellings, fitHouse } from './homes3d.js'
+import { windmillRotor, doorstep } from './models.js'
 import { lightWindows } from './windowLights.js'
 
 const loader = new GLTFLoader()
@@ -57,6 +57,7 @@ function hashId(id = '') {
 
 export function buildingKeyFor(o) {
   if (!o) return null
+  if (o.type === 'house') return (dwellings[o.size] || dwellings[0]).key
   if (o.type === 'lamp') return 'streetlamp'
   if (o.type === 'tailor') return 'tailor'
   if (o.type === 'inn') return 'tavern'
@@ -114,7 +115,6 @@ export function preloadBuilding(key) {
 }
 
 export function realisticPropKey(o) {
-  if (getAvatarMode() !== 'realistic') return null
   const key = buildingKeyFor(o)
   if (!key) return null
   if (templates.has(key)) return key
@@ -134,6 +134,7 @@ export function realisticProp(key, o) {
   group.add(model)
   group.position.set(o.x, 0, o.z)
   group.rotation.y = o.a || 0
+  if (o.type === 'house') fitHouse(group, model, o, doorstep)
   if (key === 'windmill') {
     group.rotor = windmillRotor()
     group.add(group.rotor)

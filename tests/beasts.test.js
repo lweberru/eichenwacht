@@ -5,19 +5,17 @@ import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
 import { animal, classicAnimal, hero } from '../client/models.js'
 import { beastTypes, beastKeyFor, preloadBeast, realisticBeast } from '../client/beasts.js'
-import { getAvatarMode, setAvatarMode, preloadAvatar, realisticHero } from '../client/realisticHero.js'
+import { preloadAvatar, realisticHero } from '../client/realisticHero.js'
 
 // Use the shipped geometry, skeletons, weights and materials. Only image
 // decoding and the browser's relative-URL loader need stand-ins under Node.
 test('Animal models in the game and gallery', async (t) => {
-  const mode = getAvatarMode()
   const mocks = { self: globalThis, window: {}, createImageBitmap: async () => ({ width: 1, height: 1 }) }
   for (const [k, value] of Object.entries(mocks)) {
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, k)
     Object.defineProperty(globalThis, k, { value, configurable: true })
     t.after(() => descriptor ? Object.defineProperty(globalThis, k, descriptor) : delete globalThis[k])
   }
-  t.after(() => setAvatarMode(mode))
   const requests = []
   let now = Date.now()
   t.mock.method(Date, 'now', () => now)
@@ -29,11 +27,8 @@ test('Animal models in the game and gallery', async (t) => {
     return this.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
   })
 
-  await t.test('Classic mode, missing models, retries and concurrent requests', async () => {
-    setAvatarMode('classic')
-    assert.ok(!animal('wolf').isRealisticBeast)
+  await t.test('Automatic loading, missing models, retries and concurrent requests', async () => {
     assert.equal(requests.length, 0)
-    setAvatarMode('realistic')
     assert.equal(await preloadBeast('dragon'), false)
     assert.ok(!animal('dragon').isRealisticBeast)
     assert.ok(!animal('wolf').isRealisticBeast)
@@ -46,19 +41,14 @@ test('Animal models in the game and gallery', async (t) => {
     now += 16000
     const retry = preloadBeast('wolf')
     assert.equal(retry, preloadBeast('wolf'))
-    setAvatarMode('classic')
     assert.equal(await retry, true)
     assert.equal(requests.length, 3)
-    assert.equal(beastKeyFor({ type: 'wolf' }), null)
-    assert.ok(!animal('wolf').isRealisticBeast)
+    assert.ok(animal('wolf').isRealisticBeast)
     assert.ok(realisticBeast('wolf').isRealisticBeast)
-    assert.equal(getAvatarMode(), 'classic')
-    setAvatarMode('realistic')
     assert.equal(beastKeyFor({ type: 'wolf' }), 'wolf')
   })
 
   await t.test('Every beast stands on the ground, faces forward and has independent animation bones', async () => {
-    setAvatarMode('realistic')
     for (const type of beastTypes) {
       assert.equal(await preloadBeast(type), true, type)
       const a = animal(type), b = animal(type)
@@ -85,7 +75,7 @@ test('Animal models in the game and gallery', async (t) => {
     }
   })
 
-  await t.test('Mounting, traveling by coach and changing mode on the same actor', () => {
+  await t.test('Mounting and traveling by coach use different tack', () => {
     const player = { type: 'player', saddle: { type: 'frostmare' } }
     assert.equal(beastKeyFor(player), 'frostmare')
     assert.equal(beastKeyFor({ type: 'player', mount: 'pinto' }), 'pinto')
@@ -95,13 +85,10 @@ test('Animal models in the game and gallery', async (t) => {
     coach.animate(1, 0.5, 0)
     assert.ok(coach.getObjectByName('harness'))
     assert.ok(!coach.getObjectByName('saddle'))
-    setAvatarMode('classic')
-    assert.equal(beastKeyFor(player), null)
-    assert.ok(!hero('friend', 1, 'blade', '', { vehicle: 'post' }).getObjectByProperty('isRealisticBeast', true))
+    assert.ok(coach.getObjectByProperty('isRealisticBeast', true))
   })
 
   await t.test('All races seat their hips above the saddle and each boot on its own stirrup', async () => {
-    setAvatarMode('realistic')
     for (const race of [0, 1, 2, 3]) for (const gender of [0, 1]) {
       const kit = { mount: 'pinto', look: { race, gender } }
       await preloadAvatar('', kit, 'blade')
@@ -132,7 +119,6 @@ test('Animal models in the game and gallery', async (t) => {
   })
 
   await t.test('Sword, staff, bow and crossbow can strike without moving the rider off the seat', async () => {
-    setAvatarMode('realistic')
     for (const weapon of ['blade', 'magic', 'archery', 'crossbow']) {
       const kit = { mount: 'dun', look: { race: 0, gender: 0 } }
       await preloadAvatar('', kit, weapon)
@@ -149,6 +135,37 @@ test('Animal models in the game and gallery', async (t) => {
       assert.ok(foot.distanceTo(iron) < 0.22, weapon)
       actor.animate(1.05, 0, 0)
       assert.equal(actor.motion, null)
+    }
+  })
+
+  await t.test('Residents, court, staff and guards all use animated costumes with independent poses', async () => {
+    const { residents } = await import('../client/quests.js')
+    const { trades } = await import('../client/provinces.js')
+    const { residents3D, residentModel } = await import('../client/residents3d.js')
+    const ids = [...residents.map(o => o.id), ...Object.keys(trades).map(k => 'shop.' + k), 'farmer', 'guard']
+    assert.deepEqual(new Set(Object.keys(residents3D)), new Set(ids))
+    for (const id of ids) {
+      const { kit } = residents3D[id]
+      await preloadAvatar('', kit, kit.weapon)
+      const model = residentModel(id)
+      model.speak(0, 60)
+      model.animate(0.5, 0, 0)
+      model.updateMatrixWorld(true)
+      assert.ok(model.activity.weight > 0, id)
+      model.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite), id))
+      model.animate(7, 0, 0)
+      assert.equal(model.speech, null)
+    }
+  })
+
+  await t.test('The animated rider sits on the passenger bench of both lines and private craft', async () => {
+    for (const kit of [{ boat: 'mine' }, { vehicle: 'port' }, { vehicle: 'post' }]) {
+      await preloadAvatar('', kit, 'blade')
+      const a = realisticHero('hero', 0, 'blade', '', kit)
+      a.animate(1, 0.3, 0, 0, 0, 1)
+      const height = name => a.getObjectByName(name).getWorldPosition(new T.Vector3()).y
+      assert.ok(Math.abs(height('pelvis') - height('calf_l')) < 0.25)
+      assert.ok(height('calf_l') - height('foot_l') > 0.22)
     }
   })
 })
