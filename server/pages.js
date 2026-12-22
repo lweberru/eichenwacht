@@ -106,6 +106,7 @@ export function createPages({ root, release, env = process.env }) {
       { path: '/handbuch', changefreq: 'weekly', priority: '0.8' },
       { path: '/vergleich.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/voelker.html', changefreq: 'monthly', priority: '0.5' },
+      { path: '/ortschaften.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/impressum', changefreq: 'yearly', priority: '0.2' },
       { path: '/datenschutz', changefreq: 'yearly', priority: '0.2' },
     ]

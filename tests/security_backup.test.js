@@ -49,6 +49,27 @@ function makeClient(attach, ip = '198.51.100.1') {
   return { sock, inbox, send, sendSecret }
 }
 
+test('Character selection sends only equipped and wearable accessories, not the inventory', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ew-roster-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const game = new Game()
+  const client = makeClient(accounts({
+    game, file: join(dir, 'world.json'), save() {},
+    release: { build: 'a'.repeat(64) }, handoff: { revoke() {}, take() {} },
+  }))
+  await client.sendSecret({ op: 'register', name: 'Sternfeld', password: 'NurImTest!123456' })
+  client.send({ op: 'create', name: 'Fiana' })
+  const account = Object.values(game.db.accounts)[0]
+  const p = game.db.players[account.chars[0]]
+  Object.assign(p.bag, { helm: 1, ring: 1, cloak: 1 })
+  p.equipment = { helm: 'helm', ring: 'ring' }
+  const portrait = () => client.send({ op: 'roster' }).find((m) => m.roster).chars[0]
+  assert.equal(portrait().accessories, 'helm,ring')
+  assert.equal(portrait().bag, undefined)
+  delete p.bag.helm
+  assert.equal(portrait().accessories, 'ring')
+})
+
 test('Recovery code issuance on register, one-time password reset, code rotation and registration rate limit', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'ew-sec-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))

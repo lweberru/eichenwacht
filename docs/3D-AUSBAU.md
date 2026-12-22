@@ -63,7 +63,9 @@ Bei zehn sichtbaren, animierten Orkrittern mit voller Ausrüstung meldete Three.
   - [x] **Flussork** mit breitem Kiefer, olivgrüner Haut und zwei am Kopf befestigten, gebogenen Hauern (`hero-orc-…`).
   - [x] **Bewegung** mit Gelenkwinkeln aus den tatsächlichen Beinlängen, ruhigerem Oberkörper und nachschwingendem Umhang. Die Arme schwingen beim Absprung nach hinten, steigen gemeinsam auf und kehren beim Landen in den Schritt zurück. Geladene Fremdmodelle starten die eigene Figur nicht neu.
   - [x] **Wiederholbarer Export** über die archivierten Vorlagen in `tools/studio/sources/characters/` und `prompts.json`. Bei `batch_gpu.py` sichert `resume: true` die Zwischenstände im Auftragsordner. Für eine geänderte Vorlage einen neuen Ordner verwenden. `rig_character.py` erwartet nach dem Frontbild `elf`, `dwarf` oder `orc`. Die zweite UV-Ebene der neuen Gesichter enthält die Körpertexturkoordinaten, die dritte steuert den Übergang an Hals und Schläfen.
-- [ ] **Farbe, Aussehen & Ausrüstungs-Anpassung** (getrennte Material-Slots `Mat_Hair` & `Mat_Face` für dynamische Laufzeit-Tönung von Haarfarbe & Hautton ohne separate GLBs pro Farbe, Kleidungsfarben, Proportions-Feinschliff noch weiblicher/muskulöser, Helme/Kronen/Kapuzen, Ringe, Amulette, Runenschrift & tanzende Legendär-Lichter)
+- [x] **Farbwahl für alle 24 Körper** (`0.78.0`). `avatarColors.js` erzeugt getrennte Masken für Haut, Haare und Bart, Stoff und Akzente. Die Figur übernimmt die gespeicherten Farben. [Völker und Farben vergleichen](https://eichenwacht.klue.de/voelker.html).
+- [x] **Kopfschutz und Schmuck** (`0.78.0`). Fünf Ausrüstungsstufen mit Ringen und Amuletten, Runenglyphen und bewegtem Licht am Kronenhelm. Auch bei der Figurenauswahl sichtbar.
+- [ ] **Frisuren, eigenständige Körper für „Divers“ und Feinschliff der Proportionen**. Die Farbmasken folgen der vorhandenen Textur, Übergänge an Haaransatz und Hals stichprobenartig prüfen.
 - [ ] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
   - [ ] Weitere Waffen & Werkzeuge (Streitaxt, Streitkolben, Rapier, Armbrust, Holzfälleraxt, Spitzhacke, Angelrute)
@@ -104,7 +106,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 - [x] **Mittelalterliche Straßenlaternen** (geschmiedete Hängelaterne an Eichenholzpfosten auf Steinsockel – `client/art/buildings/streetlamp.glb`, 263 KB, alle 63 Ortslaternen, `0.75.0`)
 - [x] **Tag-/Nacht-Automatik**: Alle 63 Ortslaternen schalten sich **nachts automatisch ein** (warmes flackerndes Laternenlicht, leuchtender Kern + dynamische Punktlichter auf den nächsten Laternen) und **tagsüber automatisch aus** (`client/view.js`, `client/realisticWorld.js`, `0.75.0`)
-- [ ] **Warme beleuchtete Gebäudefenster** bei Dämmerung & Nacht (inkl. Taverne, Bäckerei, Schmiede-Glut)
+- [x] **Warme beleuchtete Gebäudefenster** (`0.78.0`). 154 Fenster und zwei Feuerstellen an zwölf Gebäudetypen, mit stufenlosem Übergang und Flackern. [Tag und Nacht vergleichen](https://eichenwacht.klue.de/ortschaften.html).
 
 ---
 

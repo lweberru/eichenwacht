@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 import fs from 'node:fs'
 import nacl from './vendor/nacl.cjs'
 import { zone } from '../client/world.js'
-import { equipped } from '../client/gear.js'
+import { accessories, equipped } from '../client/gear.js'
 const kdf = promisify(scrypt)
 const decode = (s) => new Uint8Array(Buffer.from(s, 'base64'))
 const validLogin = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,23}$/
@@ -154,6 +154,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
             outfit: p.outfit,
             weapon: p.weapon,
             armorTier: equipped(p, 'armor')?.tier,
+            accessories: accessories(p) || undefined,
             zone: zone(p),
             hp: Math.ceil(p.hp),
             gold: (p.death?.bag || p.bag).gold || 0,

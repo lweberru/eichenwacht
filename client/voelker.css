@@ -18,6 +18,15 @@ button, select, label {
 }
 label { gap:7px; background:transparent; border-color:transparent }
 input { width:17px; height:17px; margin:0; accent-color:#e4b96c }
+#customize::after { content:' ▾'; color:#f1ce8e }
+#customize[aria-expanded=true]::after { content:' ▴' }
+#fittings:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; align-items:end;
+  gap:10px; padding:10px; margin-top:10px; background:#0c1416a8; border-block:1px solid #d6ad6338 }
+#fittings label:has(select) { display:grid; text-align:left; font-size:.86em; color:#f1ce8e;
+  padding:0; gap:3px; border:0; background:none }
+#fittings select { color:#f0e9d9; font-size:1.13em; padding-inline:8px }
+#fittings button { color:#f1ce8e; background:transparent; border-color:transparent }
+#fittings button:hover { text-decoration:underline }
 button:hover, select:hover, label:hover { background:#294042 }
 button[aria-pressed=true] { color:#152123; background:#f3ce88; border-color:#f6d69d }
 .pace button:not(:last-child) { border-top-right-radius:0; border-bottom-right-radius:0 }
@@ -46,7 +55,9 @@ p { color:#bfcbc5; font-size:.91em }
   #labels {grid-template-columns:repeat(2,1fr)}
   #labels div { padding-bottom:6px }
   button,select,label { padding:4px 8px; min-height:38px }
-  nav { max-width:349px; margin:auto }
+  nav { max-width:410px; margin:auto }
+  #fittings:not([hidden]) { gap:8px; padding:8px 0 }
+  #fittings label { padding:0 3px }
   nav label { padding:3px 5px }
   nav,.controls { gap:5px }
   header img {width:30px;height:30px}

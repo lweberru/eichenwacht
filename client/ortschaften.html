@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="art/eichenwacht-32.png">
+  <title>Ortschaften bei Tag und Nacht · Eichenwacht</title>
+  <link rel="stylesheet" href="voelker.css">
+  <link rel="stylesheet" href="ortschaften.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="art/eichenwacht-48.png" width="38" height="38" alt="">Eichenwacht</a>
+    <a href="/voelker.html">Die vier Völker</a>
+    <a href="/spielen">Zum Spiel →</a>
+  </header>
+  <main>
+    <h1>Ortschaften bei Tag und Nacht</h1>
+    <nav aria-label="Gebäude">
+      <button id="back" aria-label="Vorheriges Gebäude">‹</button>
+      <select id="building" aria-label="Gebäude auswählen"></select>
+      <button id="next" aria-label="Nächstes Gebäude">›</button>
+    </nav>
+    <div id="stage">
+      <canvas tabindex="0" aria-label="Drehbare Ansicht. Pfeiltasten zum Drehen und Neigen."></canvas>
+      <div id="status" role="status">Das Modell wird geladen …</div>
+      <span id="clock"></span>
+    </div>
+    <div class="controls">
+      <div class="pace" role="group" aria-label="Tageszeit">
+        <button data-time="0">Tag</button>
+        <button data-time="40">Dämmerung</button>
+        <button data-time="100">Nacht</button>
+      </div>
+      <input type="range" id="light" min="0" max="100" value="40" aria-label="Von Tageslicht bis Nacht">
+      <button id="front">Frontal</button>
+    </div>
+    <p>Ziehe zum Drehen und Neigen über das Gebäude. Der Schieberegler zeigt den Sonnenuntergang zwischen 21 und 22 Uhr Spielzeit.</p>
+  </main>
+  <script type="module" src="ortschaften.js"></script>
+</body>
+</html>

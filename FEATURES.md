@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 0.77.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 0.78.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -138,7 +138,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
 | Hauptgeschichte | Die achte Glocke mit 54 Kapiteln, zwei Wegen ab Weidenbrück, 7 regionalen Jagden, 5 Dungeonprüfungen, 2 Rätseln und 2 Enden mit Titel und Kronenornat. Startauftrag mit Freifahrt und goldener Wegmarke. Eigenständiger Fortschritt je Figur | J, E |
-| Erscheinungsbild | Vier Völker mit je sechs 3D-Körpermodellen, klassische Figuren mit wählbaren Haut- und Haarfarben, Frisuren und Akzentfarben. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
+| Erscheinungsbild | Vier Völker mit je sechs 3D-Körpermodellen, wählbaren Haut-, Haar-, Stoff- und Akzentfarben sowie sichtbarem Kopfschutz und Schmuck. Freie Frisurwahl im klassischen Modus. 3D-Vorschau und Porträts, drei Schneidereien, acht Outfits inklusive Starthemd und Abschlussbelohnung | Neue Figur, I, O |
 | Verspotten | Im Nahkampf bis zu sechs sichtbare Gegner in 8 m trotz weiterer Angriffe und Heilung für 6 s binden, Champions und Bosse für 4 s. 15 Ausdauer, 24 s Abklingzeit, 12 s Schutz pro Ziel. Geste, Horn, Leuchtringe und Zielanzeige | Fähigkeiten neben Sprung, K → Taktik, Schnellleiste, Sprache |
 | Kampflieder | Besänftigen schützt die Zielbindung des Kriegers. Missklang rechnet dem Musiker den wirksamen Zusatzschaden einmalig für die Beute an. Beide wirken nur auf gewöhnliche Gegner. Alle Lieder bleiben in der eigenen Instanz. | K, Fähigkeiten, Schnellleiste |
 | Waffenangriffe | 24 Manöver für acht Waffenarten ab Rang 0, 10 und 25. Standardangriff, Sprung und drei Spezialangriffe bilden einen lückenlosen Viertelkreis mit fünf einzeln antippbaren Feldern. Schwungspuren, Fächer, Durchschüsse, Druckwellen, Klang, Schadenszahlen, Kosten und gesonderte PvP-Werte | Rechts unten, Leertaste, 1, 2, 3 |
@@ -220,7 +220,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 ## Offen
 
-- [ ] In der neuen 3D-Ansicht Haut, Haare und Kleidung über getrennte Farbmasken anpassen. Eigene Frisuren und ein eigenständiges Modell für „Divers“ fehlen noch. Der klassische Modus behält die bisherigen Farboptionen.
+- [ ] In der neuen 3D-Ansicht eigene Frisuren und ein eigenständiges Modell für „Divers“ ergänzen. Farbgrenzen an Hals und Bart auf weiteren Geräten prüfen.
 - [ ] Alle Körpergrößen mit Umhang, Schild und Reittier auf einem echten iPad prüfen. Die Browseransicht ersetzt keine Bildratenmessung am Gerät.
 
 - [ ] Verspotten mit zwei Kriegern und Heilern am Weltboss erproben. Bei gewöhnlichen Gegnern auch die Beuteanteile von Musikern mit Missklang beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
@@ -320,6 +320,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **0.78.0** hat 543 automatisierte Tests bestanden. Dazu kommen Chromium-Prüfungen der 24 Figuren und der Gebäudeansicht bei Tag und Nacht.
 - **0.77.0** hat 535 automatisierte Tests bestanden.
   - Der Vergleich bietet einen Dreieckszähler pro Figur. Der [optionale Leistungsmodus](https://eichenwacht.klue.de/spielen?leistung=1) misst Bildrate, Dreiecke und Zeichenaufrufe für die Spielwelt auf dem eigenen Gerät.
   - 18 neue Körpermodelle für Waldelfen, Bergzwerge und Flussorke. Mit den sechs Menschen sind es 24. [Die Völkeransicht](https://eichenwacht.klue.de/voelker.html) zeigt die echten Spielmodelle in Bewegung und im Porträt. Die Auswahl folgt Volk, Geschlecht und Ausrüstung, auch in der Figurenliste.

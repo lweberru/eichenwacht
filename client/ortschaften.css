@@ -1,0 +1,27 @@
+header a:nth-child(2) { margin-left:auto; margin-right:12px }
+#stage { --night:.4; height:clamp(335px,56svh,700px);
+  background:radial-gradient(ellipse at 50% 40%,#efd7b5,#7c9691 70%,#3b5456);
+  border:1px solid #cfa75f66; border-radius:12px }
+#stage::before { inset:0; filter:none; opacity:var(--night);
+  background:radial-gradient(ellipse at 50% 40%,#394968,#142132 62%,#091018) }
+#stage::after { content:''; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse at 50% 100%,#e6a76499,transparent 58%);
+  opacity:var(--sunset,.8) }
+#stage:focus-within { outline:1px solid #fdcd82 }
+#clock { background:#09191fcc; border:1px solid #ecb66466; border-radius:7px; color:#f8e0b0;
+  position:absolute; top:12px; right:12px; padding:6px 12px; font-variant-numeric:tabular-nums; pointer-events:none }
+#building { min-width:220px; text-align:center }
+#back, #next { font-size:25px; padding:0 15px; line-height:1 }
+#light { width:min(240px,85vw); cursor:pointer; padding:15px 0; height:40px }
+@media(max-width:600px) {
+  header a:nth-child(2) {display:none}
+  #clock { top:5px; right:6px; padding:3px 6px }
+  h1 {font-size:21px}
+  #light {order:1; width:80%}
+  #stage {height:49svh}
+  #building {min-width:177px}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #stage { height:59svh; min-height:175px }
+  #light { width:20vw }
+}

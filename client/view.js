@@ -25,6 +25,7 @@ import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
 import { realisticPropKey, realisticProp } from './realisticWorld.js'
+import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
@@ -857,6 +858,7 @@ export function createView(canvas) {
     sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
     // Automatic Day/Night streetlamps across all towns: OFF in daylight, warm flickering glow + point light at night!
     const lampOn = !p.room && !underground && night >= 0.08
+    updateWindowLights(lampOn ? night : 0, t)
     const lampPower = lampOn ? Math.min(1, (night - 0.08) / 0.35) : 0
     const nearLamps = []
     for (let i = 0; i < lampGlows.length; i++) {

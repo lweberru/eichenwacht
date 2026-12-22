@@ -2,7 +2,8 @@ import * as T from './vendor/three.module.min.js'
 import { preloadAvatar, realisticHero } from './realisticHero.js'
 import { stride } from './locomotion.js'
 import { leap, leapPhase } from './relief.js'
-import { options } from './appearance.js'
+import { options, outfits } from './appearance.js'
+import { slots, gear } from './gear.js'
 
 const byId = (id) => document.getElementById(id)
 const stage = byId('stage')
@@ -51,6 +52,35 @@ new ResizeObserver(() => {
 }).observe(stage)
 
 let models = [], revision = 0
+const dyes = {
+  skin: options.skin,
+  hair: options.hair,
+  fabric: outfits.map((outfit) => outfit.name),
+  accent: ['Türkis', 'Violett', 'Zinnober', 'Blau', 'Grün'],
+}
+const pick = (id) => byId(id).value === '' ? undefined : Number(byId(id).value)
+function recolor() {
+  for (const model of models) model.setDyes(pick('skin'), pick('hair'), pick('fabric'), pick('accent'))
+}
+for (const [id, names] of Object.entries(dyes)) {
+  const field = byId(id)
+  field.add(new Option('Original', ''))
+  names.forEach((name, i) => field.add(new Option(name, String(i))))
+  field.onchange = recolor
+}
+for (const id of slots.helm) byId('helm').add(new Option(gear[id].name, id))
+byId('customize').onclick = () => {
+  const panel = byId('fittings')
+  panel.hidden = !panel.hidden
+  byId('customize').setAttribute('aria-expanded', String(!panel.hidden))
+}
+byId('restore').onclick = () => {
+  for (const id of Object.keys(dyes)) byId(id).value = ''
+  byId('helm').value = ''
+  byId('jewelry').checked = false
+  byId('cloak').checked = false
+  show()
+}
 async function show() {
   const current = ++revision
   status.hidden = false
@@ -60,7 +90,11 @@ async function show() {
   const kits = races.map((_, race) => ({
     look: { gender, race },
     ...(role === 'knight' ? { armorTier: 0, shieldTier: 0 } : {}),
-    accessories: byId('cloak').checked ? 'cloak' : '',
+    accessories: [
+      byId('cloak').checked && 'cloak',
+      byId('helm').value,
+      byId('jewelry').checked && 'ring4,amulet4',
+    ].filter(Boolean).join(','),
   }))
   await Promise.all(kits.map((kit) => preloadAvatar(gender ? 'female' : 'male', kit, weapon)))
   if (current !== revision) return
@@ -74,10 +108,11 @@ async function show() {
     scene.remove(model)
   }
   models = loaded
+  recolor()
   scene.add(...models)
   status.hidden = true
 }
-for (const id of ['role', 'gender', 'cloak']) byId(id).addEventListener('change', show)
+for (const id of ['role', 'gender', 'cloak', 'helm', 'jewelry']) byId(id).addEventListener('change', show)
 show()
 
 const gait = { step: 0, run: 0, pace: 0, walk: 0, scale: { y: 1 } }
@@ -135,8 +170,9 @@ renderer.setAnimationLoop((now) => {
     let center = 1.31 + height * 0.58
     let size = Math.max(1.47 + height * 0.62, (0.97 + side * (0.27 + 0.43 * walk + 0.35 * height)) / aspect)
     if (byId('close').checked) {
-      center = model.getObjectByName('head').getWorldPosition(point).y + 0.012
-      size = Math.max(0.44, 0.35 / aspect)
+      const helmet = byId('helm').value
+      center = model.getObjectByName('head').getWorldPosition(point).y + (helmet ? 0.053 : 0.012)
+      size = Math.max(helmet ? 0.51 : 0.44, 0.35 / aspect)
     }
     camera.position.set(0, center, 6)
     Object.assign(camera, { top: size, bottom: -size, left: -size * aspect, right: size * aspect })

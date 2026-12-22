@@ -1,6 +1,6 @@
 {
   "name": "eichenwacht",
-  "version": "0.77.0",
+  "version": "0.78.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/main.js",
-    "test": "node tools/handbook.mjs --check && node --test tests/quest_tracker.test.js tests/elements_affinity.test.js tests/encounters_knowledge_recovery.test.js tests/tactical_combat.test.js tests/blade_balance.test.js tests/craft_boss_path.test.js tests/onboarding_memory.test.js tests/social_economy.test.js tests/security_backup.test.js tests/homepage.test.js tests/magic_instances.test.js tests/overhaul.test.js tests/seafaring.test.js tests/agents.test.js tests/settlers.test.js tests/activities.test.js tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/audio.test.js tests/music.test.js tests/controls.test.js tests/arsenal.test.js tests/equipment.test.js tests/loot.test.js tests/interaction.test.js tests/touchplay.test.js tests/justice.test.js tests/progression.test.js tests/vitals.test.js tests/provinces.test.js tests/animal.test.js tests/speech.test.js tests/voices.test.js tests/saga.test.js tests/guilds.test.js tests/heights.test.js tests/gm.test.js",
+    "test": "node tools/handbook.mjs --check && node --test tests/quest_tracker.test.js tests/elements_affinity.test.js tests/encounters_knowledge_recovery.test.js tests/tactical_combat.test.js tests/blade_balance.test.js tests/craft_boss_path.test.js tests/onboarding_memory.test.js tests/social_economy.test.js tests/security_backup.test.js tests/homepage.test.js tests/magic_instances.test.js tests/overhaul.test.js tests/seafaring.test.js tests/agents.test.js tests/settlers.test.js tests/activities.test.js tests/game.test.js tests/landscape.test.js tests/network.test.js tests/quests.test.js tests/journeys.test.js tests/events.test.js tests/fauna.test.js tests/dialogue.test.js tests/expansion.test.js tests/frontier.test.js tests/company.test.js tests/raids.test.js tests/realm.test.js tests/graphics.test.js tests/avatar_colors.test.js tests/avatar_regalia.test.js tests/window_lights.test.js tests/audio.test.js tests/music.test.js tests/controls.test.js tests/arsenal.test.js tests/equipment.test.js tests/loot.test.js tests/interaction.test.js tests/touchplay.test.js tests/justice.test.js tests/progression.test.js tests/vitals.test.js tests/provinces.test.js tests/animal.test.js tests/speech.test.js tests/voices.test.js tests/saga.test.js tests/guilds.test.js tests/heights.test.js tests/gm.test.js",
     "lasttest": "node tools/lasttest.mjs",
     "handbuch": "node tools/handbook.mjs",
     "sicht": "node tools/visibility.mjs",

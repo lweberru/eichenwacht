@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { getAvatarMode } from './realisticHero.js'
+import { lightWindows } from './windowLights.js'
 
 const loader = new GLTFLoader()
 const templates = new Map()
@@ -74,7 +75,8 @@ export function buildingKeyFor(o) {
 export function preloadBuilding(key) {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
   const file = BUILDING_FILES[key]
-  if (!file || templates.has(key) || loading.has(key)) return
+  if (!file || templates.has(key)) return
+  if (loading.has(key)) return loading.get(key)
   const p = loader
     .loadAsync('./art/buildings/' + file)
     .then((gltf) => {
@@ -83,7 +85,10 @@ export function preloadBuilding(key) {
         if (c.isMesh) {
           c.castShadow = cast
           c.receiveShadow = true
-          if (c.material) c.material.side = T.FrontSide
+          if (c.material) {
+            c.material.side = T.FrontSide
+            lightWindows(c.material, key)
+          }
         }
       })
       templates.set(key, gltf.scene)
@@ -93,6 +98,7 @@ export function preloadBuilding(key) {
       loading.delete(key)
     })
   loading.set(key, p)
+  return p
 }
 
 export function realisticPropKey(o) {

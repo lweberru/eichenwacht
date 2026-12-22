@@ -1,0 +1,171 @@
+import * as T from './vendor/three.module.min.js'
+import { preloadBuilding, realisticProp } from './realisticWorld.js'
+import { updateWindowLights } from './windowLights.js'
+import { darkness } from './exploration.js'
+
+// Preview the same templates as the game without changing the saved graphics mode.
+const buildings = {
+  tavern: 'Wirtshaus',
+  bakery: 'Bäckerei',
+  smithy: 'Schmiede',
+  tailor: 'Schneiderei',
+  herbalist: 'Kräuterladen',
+  post: 'Poststation',
+  woodshop: 'Schreinerei',
+  'house-small': 'Kleines Wohnhaus',
+  'house-tall': 'Großes Wohnhaus',
+  palace: 'Schloss Abendrot',
+  watchtower: 'Wachturm',
+  barn: 'Scheune',
+  well: 'Dorfbrunnen',
+  stall: 'Marktstand',
+  'orc-lodge': 'Orklager',
+}
+const get = (id) => document.getElementById(id)
+const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
+for (const [key, name] of Object.entries(buildings)) select.add(new Option(name, key))
+if (Object.hasOwn(buildings, location.hash.slice(1))) select.value = location.hash.slice(1)
+
+const canvas = stage.querySelector('canvas')
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
+renderer.toneMapping = T.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.09
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = T.PCFShadowMap
+const scene = new T.Scene()
+const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
+const sky = new T.HemisphereLight(0xfff6df, 0xac968b)
+const sun = new T.DirectionalLight()
+sun.position.set(-5, 9, 6)
+sun.castShadow = true
+sun.shadow.mapSize.set(1024, 1024)
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, far: 32 })
+sun.shadow.normalBias = 0.015
+const rim = new T.DirectionalLight(0xffc073, 1.3)
+rim.position.set(1, 4, -6)
+scene.add(sky, sun, rim)
+const base = new T.Group()
+scene.add(base)
+for (const [radius, depth, y, color] of [
+  [1, 0.089, -0.045, 0x746657],
+  [0.998, 0.016, -0.095, 0xe6b566],
+  [0.97, 0.079, -0.142, 0x373733],
+]) {
+  const edge = new T.Mesh(new T.CylinderGeometry(radius, radius, depth, 96), new T.MeshStandardMaterial({ color }))
+  edge.receiveShadow = true
+  edge.position.y = y
+  base.add(edge)
+}
+let angle = 0.48, tilt = 0.26, aspect, height, radius
+function frame() {
+  if (!height || !aspect) return
+  const size = 1.06 * Math.max(radius / aspect, (height + 0.18) * 0.5 * Math.cos(tilt) + radius * Math.sin(tilt))
+  const center = height * 0.5 - 0.09
+  camera.position.set(12 * Math.sin(angle) * Math.cos(tilt), center + 12 * Math.sin(tilt), 12 * Math.cos(angle) * Math.cos(tilt))
+  camera.lookAt(0, center, 0)
+  Object.assign(camera, { left: -size * aspect, right: size * aspect, top: size, bottom: -size })
+  camera.updateProjectionMatrix()
+}
+new ResizeObserver(() => {
+  const w = stage.clientWidth, h = stage.clientHeight
+  aspect = w / h
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio))
+  renderer.setSize(w, h, false)
+  frame()
+}).observe(stage)
+
+let current, revision = 0
+async function show() {
+  const id = ++revision, key = select.value
+  status.hidden = false
+  status.textContent = 'Das Modell wird geladen …'
+  await preloadBuilding(key)
+  if (id !== revision) return
+  const next = realisticProp(key, { x: 0, z: 0 })
+  if (!next) {
+    status.textContent = 'Das Modell konnte nicht geladen werden.'
+    return
+  }
+  if (current) scene.remove(current)
+  current = next
+  const box = new T.Box3().setFromObject(current)
+  const span = box.getSize(new T.Vector3())
+  const scale = 3.4 / Math.max(span.y, span.x, span.z)
+  height = span.y * scale
+  radius = Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
+  base.scale.set(radius, 1, radius)
+  current.scale.multiplyScalar(scale)
+  current.position.y = -box.min.y * scale
+  current.traverse((part) => {
+    if (part.isMesh) part.castShadow = true
+  })
+  scene.add(current)
+  frame()
+  status.hidden = true
+  history.replaceState(null, '', '#' + key)
+}
+select.onchange = show
+function cycle(step) {
+  select.selectedIndex = (select.selectedIndex + step + select.length) % select.length
+  show()
+}
+get('back').onclick = () => cycle(-1)
+get('next').onclick = () => cycle(1)
+get('front').onclick = () => {
+  angle = 0
+  tilt = 0.07
+  frame()
+}
+function rotate(a, t) {
+  angle = a
+  tilt = Math.max(0.04, Math.min(1.23, t))
+  frame()
+}
+let drag
+canvas.onpointerdown = (e) => {
+  if (!e.isPrimary) return
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, angle, tilt }
+  canvas.setPointerCapture(e.pointerId)
+}
+canvas.onpointermove = (e) => {
+  if (drag?.id === e.pointerId) rotate(drag.angle - (e.clientX - drag.x) * 0.012, drag.tilt + (e.clientY - drag.y) * 0.008)
+}
+canvas.onlostpointercapture = () => (drag = undefined)
+canvas.onkeydown = (e) => {
+  const delta = { ArrowLeft: [-0.16, 0], ArrowRight: [0.16, 0], ArrowUp: [0, 0.09], ArrowDown: [0, -0.09] }[e.key]
+  if (!delta) return
+  e.preventDefault()
+  rotate(angle + delta[0], tilt + delta[1])
+}
+
+const periods = document.querySelectorAll('[data-time]')
+let night = 0
+function lighting() {
+  const minute = Math.round(Number(slider.value) * 0.6)
+  night = darkness(21 * 60000 + minute * 1000)
+  const clock = minute === 60 ? '22:00' : '21:' + String(minute).padStart(2, '0')
+  get('clock').textContent = clock + ' Uhr'
+  slider.setAttribute('aria-valuetext', clock + ' Uhr')
+  stage.style.setProperty('--night', night)
+  stage.style.setProperty('--sunset', Math.sin(night * Math.PI))
+  sky.color.set(0xfff6df).lerp(new T.Color(0x97baff), night)
+  sky.groundColor.set(0xc6ad96).lerp(new T.Color(0x7d859a), night)
+  sky.intensity = 1.76 - 1.09 * night
+  sun.color.set(0xffddaa).lerp(new T.Color(0x758ddd), night)
+  sun.intensity = 3.24 * (1 - 0.89 * night)
+  rim.color.set(0xffc073).lerp(new T.Color(0x849eee), night)
+  rim.intensity = 1.6 - 0.6 * night
+  for (const button of periods) button.setAttribute('aria-pressed', button.dataset.time === slider.value)
+}
+slider.oninput = lighting
+for (const button of periods) button.onclick = () => {
+  slider.value = button.dataset.time
+  lighting()
+}
+lighting()
+show()
+renderer.setAnimationLoop((now) => {
+  if (!current) return
+  updateWindowLights(night, now / 1000)
+  renderer.render(scene, camera)
+})

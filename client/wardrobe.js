@@ -105,7 +105,10 @@ export function portrait(el, p) {
   portraits.set(el, p)
   const kit = equipmentView(p)
   // The account roster carries only the visual armor tier, without the inventory.
-  if (!p.equipment) kit.armorTier = p.armorTier
+  if (!p.equipment) {
+    kit.armorTier = p.armorTier
+    kit.accessories = p.accessories
+  }
   const kind = p.look?.gender === 1 ? 'female' : 'male'
   const ready = isRealisticReady(kind, { look: p.look, outfit: p.outfit, ...kit }, p.weapon)
   const key = JSON.stringify([getAvatarMode(), ready, p.look, p.color, p.outfit, kit.accessories, kit.armorTier, p.weapon])
@@ -156,10 +159,12 @@ function draw(
     })
   if (close && realistic) {
     const h = ([1, 1.055, 0.82, 1.09][look?.race || 0] || 1) * (look?.gender === 1 ? 0.96 : look?.gender === 2 ? 0.97 : 1)
-    Object.assign(camera, { top: 0.44 * h, bottom: -0.44 * h, left: -0.44 * h, right: 0.44 * h })
+    const helmet = kit.accessories?.split(',').some((id) => id.startsWith('helm'))
+    const radius = (helmet ? 0.5 : 0.44) * h
+    Object.assign(camera, { top: radius, bottom: -radius, left: -radius, right: radius })
     camera.updateProjectionMatrix()
     camera.position.set(0, h * 2.08, 6)
-    camera.lookAt(0, h * 2.02, 0)
+    camera.lookAt(0, h * (helmet ? (look?.race === 2 ? 2.05 : 2.13) : 2.02), 0)
   }
   body.animate(0, 0, 0)
   body.rotation.y = angle

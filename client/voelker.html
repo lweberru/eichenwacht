@@ -10,6 +10,7 @@
 <body>
   <header>
     <a class="brand" href="/"><img src="art/eichenwacht-48.png" width="38" height="38" alt="">Eichenwacht</a>
+    <a href="/ortschaften.html">Ortschaften</a>
     <a href="/spielen">Zum Spiel <span aria-hidden="true">→</span></a>
   </header>
   <main>
@@ -27,7 +28,17 @@
       <label><input id="cloak" type="checkbox"> Umhang</label>
       <label><input id="close" type="checkbox"> Porträt</label>
       <label><input id="counts" type="checkbox"> Dreiecke</label>
+      <button id="customize" aria-expanded="false" aria-controls="fittings">Farben &amp; Zubehör</button>
     </nav>
+    <div id="fittings" hidden>
+      <label>Haut<select id="skin"></select></label>
+      <label>Haare<select id="hair"></select></label>
+      <label>Stofffarbe<select id="fabric"></select></label>
+      <label>Akzent<select id="accent"></select></label>
+      <label>Helm<select id="helm"><option value="">Ohne</option></select></label>
+      <label><input id="jewelry" type="checkbox"> Ring &amp; Kette</label>
+      <button id="restore">Zurücksetzen</button>
+    </div>
     <div id="stage">
       <canvas aria-label="Vier drehbare Spielfiguren"></canvas>
       <div id="labels"></div>

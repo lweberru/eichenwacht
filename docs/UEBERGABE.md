@@ -16,6 +16,8 @@ Bestätigt wurden Build `4a6186b2e430…`, HTTPS ohne Umleitung, WebSocket, Spie
 
 ## Was zuletzt geändert wurde
 
+- **0.78.0** bringt Farbmasken und Zubehör für alle 24 Körper sowie beleuchtete Fenster und Feuerstellen. Die interaktiven Ansichten `/voelker.html` und `/ortschaften.html` verwenden dieselben Modelle wie das Spiel. Oberflächenpositionen der Fenster nach jedem Modellwechsel mit `tests/window_lights.test.js` prüfen.
+
 - **0.77.0** enthält 24 spielbare 3D-Körper. `client/realisticHero.js` wählt das Modell nach Volk, Körper, Rüstung und Waffe. `client/voelker.html` zeigt alle vier Völker in gleicher Perspektive mit optionalem Dreieckszähler. `client/locomotion.js` berechnet die Schritte und die gemeinsame Sprungbewegung. Die 18 neuen Vorlagen, die Besonderheiten beim Export und der Stand der Gebäude sind in [Phase 1 und 2](3D-AUSBAU.md) dokumentiert. Die 3D-Umschaltung bleibt zentral in den Grafikeinstellungen. Die in der begonnenen Version enthaltene Geräteanmeldung ist bei Registrierung und Anmeldung standardmäßig aus.
 
 - **0.76.0** ergänzt den **an-/ablegbaren 3D-Umhang mit tiefen echten Falten** für alle 6 3D-Charaktere (`client/art/weapons/cloak.glb`, 202 KB, `client/realisticHero.js` – erscheint nur bei angelegtem Umhang, nach Umhang-Stufe gefärbt, weht dynamisch beim Laufen/Rennen/Reiten) sowie **4 weitere mittelalterliche 3D-Ortsgebäude** (`client/art/buildings/{tailor,herbalist,house-small,house-tall}.glb`, `client/realisticWorld.js`): **Schneiderei**, **Kräuterladen** und alle **172 ein- & zweistöckigen Orts-Wohnhäuser** samt 13 weiteren archivierten Nano-Banana-3-Quellbildern unter `tools/studio/sources/`.

@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
-import { outfits, skins, hairs } from './appearance.js'
+import { avatarDyes } from './avatarColors.js'
 import { colors as paletteColors } from './world.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
@@ -9,6 +9,7 @@ import { smoothStep, seatHeight } from './mounts.js'
 import { animal } from './models.js'
 import { jumpGesture, rigLeg } from './locomotion.js'
 import { attackPhase } from './motion.js'
+import { attachRegalia, drawInscription } from './avatarRegalia.js'
 
 const STORAGE_KEY = 'eichenwacht.avatars.2'
 const { sin, cos, PI } = Math
@@ -419,17 +420,7 @@ function runePlate(runeId, w, h) {
       c.width = 256
       c.height = 96
       const g = c.getContext('2d')
-      g.clearRect(0, 0, c.width, c.height)
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.font = 'bold 58px Georgia, serif'
-      g.shadowColor = spec[1]
-      g.shadowBlur = 18
-      g.fillStyle = spec[1]
-      g.fillText(spec[0], 128, 50)
-      g.shadowBlur = 6
-      g.fillStyle = spec[2]
-      g.fillText(spec[0], 128, 50)
+      drawInscription(g, spec)
       tex = new T.CanvasTexture(c)
       tex.needsUpdate = true
     }
@@ -650,118 +641,6 @@ function buildShieldMesh(tier, runeId, accentHex) {
   return g
 }
 
-// Non-pot sculpted medieval fantasy headwear!
-// Tier 0: Open-face woodland ranger hood / brow circlet (face & bangs stay visible!)
-// Tier 1: Swept open-face knight sallet / barbute with bevelled brow & cheekguards
-// Tier 2: Valkyrie winged silver circlet (full hair shines beneath!)
-// Tier 3: Gothic angular dark-steel horned helm
-// Tier 4: Regal open filigreed Royal Crown (full hair shines beneath!)
-function buildHelmMesh(tier, accentHex) {
-  const g = new T.Group()
-  const ht = tier || 0
-  const trimCol = TIER_TRIM[ht]
-  const baseMat = makeMat(TIER_BASE[ht], { metalness: 0.88, roughness: 0.22, detail: 'armor', trimHex: hexStr(trimCol) })
-  const trimMat = makeMat(trimCol, { metalness: 0.94, roughness: 0.16 })
-  const gemMat = makeMat(TIER_GEM[ht], { metalness: 0.15, roughness: 0.08, emissive: TIER_GEM[ht], emissiveIntensity: 0.95 })
-
-  if (ht === 0) {
-    // Open-face sculpted medieval woodland ranger hood framing the face naturally (inspired by archer reference!)
-    const hoodMat = makeMat(0x2d4330, { metalness: 0.04, roughness: 0.86, detail: 'cloak', trimHex: '#c89b50' })
-    const cowl = new T.Mesh(new T.SphereGeometry(0.145, 16, 12, -PI * 0.25, PI * 1.5, 0, PI * 0.72), hoodMat)
-    cowl.rotation.y = PI * 0.5
-    cowl.position.set(0, -0.02, -0.02)
-    cowl.scale.set(1.06, 1.18, 1.24)
-    const peak = new T.Mesh(new T.ConeGeometry(0.088, 0.14, 8), hoodMat)
-    peak.position.set(0, 0.08, -0.105)
-    peak.rotation.x = -0.88
-    const rim = new T.Mesh(new T.TorusGeometry(0.132, 0.012, 6, 18, PI * 1.25), makeMat(0x5b3b22, { roughness: 0.65 }))
-    rim.position.set(0, -0.015, 0.055)
-    rim.rotation.set(0.18, 0, -PI * 0.125)
-    g.add(cowl, peak, rim)
-    return g
-  }
-
-  if (ht === 2) {
-    // Valkyrie Winged Silver Circlet (open top — full hair flows beneath!)
-    const band = new T.Mesh(new T.TorusGeometry(0.105, 0.012, 8, 20), trimMat)
-    band.rotation.x = PI / 2
-    band.position.y = 0.032
-    const peak = new T.Mesh(new T.ConeGeometry(0.03, 0.075, 4), trimMat)
-    peak.position.set(0, 0.062, 0.105)
-    const gem = new T.Mesh(new T.OctahedronGeometry(0.024), gemMat)
-    gem.position.set(0, 0.036, 0.116)
-    g.add(band, peak, gem)
-    for (const s of [-1, 1]) {
-      for (let i = 0; i < 3; i++) {
-        const feather = new T.Mesh(new T.BoxGeometry(0.014, 0.125 - i * 0.024, 0.035), i === 0 ? trimMat : baseMat)
-        feather.position.set(s * (0.115 + i * 0.012), 0.055 + i * 0.02, -0.01 - i * 0.032)
-        feather.rotation.set(-0.48 - i * 0.12, 0, -s * (0.36 + i * 0.1))
-        g.add(feather)
-      }
-    }
-    return g
-  }
-
-  if (ht >= 4) {
-    // Regal Open Filigreed Royal Crown (open top — full hair shines beneath!)
-    const circlet = new T.Mesh(new T.CylinderGeometry(0.106, 0.102, 0.04, 20, 1, true), trimMat)
-    circlet.position.y = 0.048
-    const rimLo = new T.Mesh(new T.TorusGeometry(0.103, 0.0085, 6, 20), trimMat)
-    rimLo.rotation.x = PI / 2
-    rimLo.position.y = 0.028
-    const rimHi = rimLo.clone()
-    rimHi.position.y = 0.068
-    g.add(circlet, rimLo, rimHi)
-    for (let i = 0; i < 7; i++) {
-      const a = (i * PI * 2) / 7
-      const front = i === 0
-      const spire = new T.Mesh(new T.ConeGeometry(front ? 0.022 : 0.015, front ? 0.1 : 0.068, 4), trimMat)
-      spire.position.set(sin(a) * 0.102, 0.068 + (front ? 0.048 : 0.034), cos(a) * 0.102)
-      g.add(spire)
-    }
-    const gem = new T.Mesh(new T.OctahedronGeometry(0.026), gemMat)
-    gem.position.set(0, 0.048, 0.114)
-    g.add(gem)
-    return g
-  }
-
-  // Tier 1 & 3: Sculpted swept open-face Gothic Sallet / Barbute (angular swept crown + tail + cheekguards, NOT a pot!)
-  const skull = new T.Mesh(new T.ConeGeometry(0.116, 0.175, 8), baseMat)
-  skull.position.set(0, 0.095, -0.008)
-  skull.scale.set(0.96, 1.0, 1.12)
-  const tail = new T.Mesh(new T.BoxGeometry(0.16, 0.075, 0.08), baseMat)
-  tail.position.set(0, -0.005, -0.095)
-  tail.rotation.x = 0.45
-  const browL = new T.Mesh(new T.BoxGeometry(0.105, 0.026, 0.028), trimMat)
-  browL.position.set(0.046, 0.022, 0.108)
-  browL.rotation.set(0, -0.45, 0.18)
-  const browR = browL.clone()
-  browR.position.x = -0.046
-  browR.rotation.set(0, 0.45, -0.18)
-  const nasal = new T.Mesh(new T.BoxGeometry(0.016, 0.072, 0.022), trimMat)
-  nasal.position.set(0, -0.012, 0.118)
-  const ridge = new T.Mesh(new T.BoxGeometry(0.02, 0.055, 0.2), trimMat)
-  ridge.position.set(0, 0.145, -0.015)
-  const gem = new T.Mesh(new T.OctahedronGeometry(0.02), gemMat)
-  gem.position.set(0, 0.028, 0.122)
-  g.add(skull, tail, browL, browR, nasal, ridge, gem)
-  for (const s of [-1, 1]) {
-    const cheek = new T.Mesh(new T.BoxGeometry(0.022, 0.095, 0.085), baseMat)
-    cheek.position.set(s * 0.096, -0.032, 0.035)
-    cheek.rotation.set(0.15, s * 0.28, -s * 0.16)
-    g.add(cheek)
-  }
-  if (ht === 3) {
-    for (const s of [-1, 1]) {
-      const h1 = new T.Mesh(new T.ConeGeometry(0.024, 0.17, 8), trimMat)
-      h1.position.set(s * 0.11, 0.1, 0.01)
-      h1.rotation.set(-0.22, 0, -s * 0.72)
-      g.add(h1)
-    }
-  }
-  return g
-}
-
 function buildPauldronMesh(tier, side) {
   const g = new T.Group()
   const st = tier || 0
@@ -835,25 +714,6 @@ function buildQuiverMesh(accentHex) {
   return g
 }
 
-// The front portrait keeps fine details around the eyes. Near the throat
-// and temples blend into the UV atlas that wraps around the whole head.
-function blendPortrait(mesh, atlas) {
-  if (!mesh?.geometry.attributes.uv2 || !mesh.geometry.attributes.uv1 || !atlas) return
-  const mat = mesh.material
-  mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.bodyAtlas = { value: atlas }
-    shader.vertexShader = 'varying vec3 portrait;\n' + shader.vertexShader.replace(
-      '#include <uv_vertex>',
-      '#include <uv_vertex>\nportrait = vec3(uv1, uv2.x);',
-    )
-    shader.fragmentShader = 'uniform sampler2D bodyAtlas;\nvarying vec3 portrait;\n' + shader.fragmentShader.replace(
-      '#include <map_fragment>',
-      'diffuseColor *= mix(texture2D(bodyAtlas, portrait.xy), texture2D(map, vMapUv), portrait.z);',
-    )
-  }
-}
-
 export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const look = kit.look || {}
   const heroKey = resolveHeroKey(look.gender === 1 ? 'female' : 'male', kit, weapon)
@@ -897,7 +757,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const toBody = bodyWrap.matrixWorld.clone().invert()
   const localBone = (bone) => new T.Matrix4().multiplyMatrices(toBody, bone.matrixWorld)
   const tmpQ = new T.Quaternion()
-  let face, atlas
+  let face, body
   model.traverse((o) => {
     if (o.isBone) {
       bones.set(o.name, o)
@@ -917,12 +777,13 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         o.material = o.material.clone()
         o.material.side = T.DoubleSide
         if (o.material.name === 'Mat_Face') face = o
-        if (o.material.name === 'Material_0') atlas = o.material.map
+        if (o.material.name === 'Material_0') body = o
       }
     }
   })
 
-  blendPortrait(face, atlas)
+  root.setDyes = avatarDyes(body, face, heroKey)
+  root.setDyes(look.skin, look.hair, kit.outfit, tint)
   // Measure before attaching gear and before applying the first pose.
   const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
   const legs = ['l', 'r'].map((side) =>
@@ -1082,11 +943,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
   }
 
-  // Engraved glowing Rune Script on Armor Chest
-  if (bSpine3 && hasArmor && kit.armorRune) {
-    const plate = runePlate(kit.armorRune, 0.24, 0.095)
-    if (plate) attachWorld(bSpine3, plate, 0, 0.08, 0.22)
-  }
+  attachRegalia({
+    model, race, female: look.gender === 1, tiers: pieceTiers, relicGlow, bones, joint, attachWorld,
+    inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
+  })
 
   // Torch flame on back when lit
   let flame = null
