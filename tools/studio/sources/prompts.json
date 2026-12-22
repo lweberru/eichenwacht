@@ -1,0 +1,83 @@
+{
+  "model": "gemini-nano-banana-3",
+  "aspectRatio": "16:9",
+  "imageSize": "2K",
+  "notes": "Alle orthografischen 3-Ansichten-Referenzblätter (0° Front, 90° linke Seite, 180° Rücken) für die Eichenwacht-3D-Pipeline. Für künftige Verfeinerungen: Frauen klar geschmackvoll weiblich (definierte Taille, etwas mehr natürliche Oberweite), Männer klar muskulöser/breitschultriger.",
+  "assets": {
+    "characters/ranger-male": {
+      "sheet": "characters/ranger-male.webp",
+      "output": "client/art/avatars/hero-ranger.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für einen mittelalterlichen Fantasy-Waldläufer im realistischen dunklen Mittelalter-Stil. Drei orthografische Ganzkörperansichten: VORDERSEITE (0°), LINKE SEITE (90°) und RÜCKSEITE (180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Markantes Männergesicht mit kurzem Bart, olivgrüne Wollkapuze mit Schulterkragen, dunkelbraunes genähtes Lederwams mit Schnallen und diagonalem Brustriemen, geschlitzter Unterrock, breiter Ledergürtel mit Gürteltaschen, Lederarmschienen, olivbraune Stoffhose, kniehohe geschnürte Stulpenstiefel."
+    },
+    "characters/ranger-female": {
+      "sheet": "characters/ranger-female.webp",
+      "ref": "characters/ranger-male.webp",
+      "output": "client/art/avatars/hero-ranger-f.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für eine mittelalterliche Fantasy-Waldläuferin im exakt gleichen realistischen dunklen Mittelalter-Stil wie der Waldläufer. Drei orthografische Ansichten (0°, 90° links, 180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Ausdrucksstarkes weibliches Gesicht, lange dunkelbraune Haare, geschichtetes dunkelgrünes und braunes geschnürtes Leder-Miederwams über cremefarbener Leinenbluse, abgesteppte Lederschultern, Lederarmschienen, breiter Gürtel mit Taschen & diagonalem Riemen, geschlitzter Reitrock über dunkler Hose, hohe geschnürte Stulpenstiefel."
+    },
+    "characters/knight-male": {
+      "sheet": "characters/knight-male.webp",
+      "ref": "characters/ranger-male.webp",
+      "output": "client/art/avatars/hero-knight.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für einen mittelalterlichen Fantasy-Ritter / Nahkämpfer im realistischen dunklen Mittelalter-Stil. Drei orthografische Ansichten (0°, 90° links, 180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Markantes bärtiges Männergesicht mit schulterlangen Haaren (ohne Helm), geschmiedete dunkle Stahl-Plattenrüstung mit gebürsteten Bronze-/Gold-Zierkanten, mehrlagige Stahlschultern, Kettenhemd-Unterlage, Ledergürtel mit Hüft-Tassetten, Unterarmschienen, Kampfhandschuhe, stählerne Kniekacheln und Beinschienen über Lederstiefeln."
+    },
+    "characters/knight-female": {
+      "sheet": "characters/knight-female.webp",
+      "ref": "characters/ranger-female.webp",
+      "output": "client/art/avatars/hero-knight-f.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für eine mittelalterliche Fantasy-Kriegerin / Ritterin im realistischen dunklen Mittelalter-Stil. Drei orthografische Ansichten (0°, 90° links, 180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Ausdrucksstarkes weibliches Gesicht (ohne Helm), lange dunkelbraune Haare, konturierte geschmiedete Stahl-Plattenrüstung mit feinen Bronze-/Gold-Zierlinien, mehrlagige Stahlschultern, Kettenhemd-Unterlage, Ledergürtel mit gepanzerten Hüft-Tassetten, metallene Armschienen, stählerne Kniekacheln und Beinschienen über Lederstiefeln."
+    },
+    "characters/mage-male": {
+      "sheet": "characters/mage-male.webp",
+      "ref": "characters/ranger-male.webp",
+      "output": "client/art/avatars/hero-mage.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für einen mittelalterlichen Fantasy-Magier im realistischen dunklen Mittelalter-Stil. Drei orthografische Ansichten (0°, 90° links, 180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Weises Männergesicht mit kurzem graumeliertem Bart (ohne Hut), tiefdunkelblauer gewebter Woll-Magiermantel mit matter Gold-Stickerei, geschlitzter knielanger Gehrock, breiter Ledergürtel mit Zauberbuch-Holster und Tranktasche, Lederstulpen, dunkle Hose und braune Lederstiefel."
+    },
+    "characters/mage-female": {
+      "sheet": "characters/mage-female.webp",
+      "ref": "characters/ranger-female.webp",
+      "output": "client/art/avatars/hero-mage-f.glb",
+      "prompt": "Erstelle ein technisches Charakter-Referenzblatt (3D Character Turnaround) für eine mittelalterliche Fantasy-Magierin im realistischen dunklen Mittelalter-Stil. Drei orthografische Ansichten (0°, 90° links, 180°), neutrale A-Pose (~35°), hellgrauer Hintergrund (#dcdcdc). Ausdrucksstarkes weibliches Gesicht, lange dunkle Haare, tiefdunkelblaue und bordeauxfarbene gewebte Magier-Tunika mit matter Gold-Stickerei, geschlitzter knielanger Rock, verzierter Ledergürtel mit Trankfläschchen und Beuteltasche, dunkle Hose und kniehohe Lederstiefel."
+    },
+    "weapons/bow-ranger": {
+      "sheet": "weapons/bow-ranger.webp",
+      "output": "client/art/weapons/bow-ranger.glb",
+      "prompt": "Technisches 3D-Referenzblatt für einen schlanken mittelalterlichen Recurve-Reisebogen aus dunklem gemasertem Holz mit dunkelbraun lederumwickeltem Griff, matten dunklen Hornakzenten und straffer Sehne. Drei orthografische Ansichten (Seite, Kante, Rückseite) auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "weapons/sword-knight": {
+      "sheet": "weapons/sword-knight.webp",
+      "output": "client/art/weapons/sword-knight.glb",
+      "prompt": "Technisches 3D-Referenzblatt für ein mittelalterliches Ritterschwert mit gerader doppelschneidiger Stahlklinge samt Hohlkehle, geschwungenem Bronze-Parierelement, dunkelbraun lederumwickeltem Griff und facettiertem Stahlknauf. Drei orthografische Ansichten auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "weapons/shield-knight": {
+      "sheet": "weapons/shield-knight.webp",
+      "output": "client/art/weapons/shield-knight.glb",
+      "prompt": "Technisches 3D-Referenzblatt für einen leicht gewölbten mittelalterlichen Rundschild aus dunklem Eichenholz mit genietetem Stahlrand, Eisen-Schildbuckel und Lederriemen auf der Rückseite. Drei orthografische Ansichten (Front, Seite, Rückseite) auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "weapons/staff-mage": {
+      "sheet": "weapons/staff-mage.webp",
+      "output": "client/art/weapons/staff-mage.glb",
+      "prompt": "Technisches 3D-Referenzblatt für einen mittelalterlichen Fantasy-Magierstab aus dunklem Eichenholz mit geschnitzter Spiralkrone aus dunkler Bronze, schimmerndem blauem Kristall und lederumwickeltem Griff. Drei orthografische Ansichten auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "buildings/bakery": {
+      "sheet": "buildings/bakery.webp",
+      "output": "client/art/buildings/bakery.glb",
+      "prompt": "Technisches 3D-Architektur-Referenzblatt für eine mittelalterliche deutsche Fachwerk-Bäckerei mit rotem Biberschwanzdach, massivem Steinbackofen-Anbau samt Schornstein, offenem Verkaufsladen mit Broten & Mehlsäcken unter Vordach und geschmiedetem Brezel-Zunftschild. Drei orthografische Ansichten (0°, 90° links, 180°) auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "buildings/tavern": {
+      "sheet": "buildings/tavern.webp",
+      "output": "client/art/buildings/tavern.glb",
+      "prompt": "Technisches 3D-Architektur-Referenzblatt für eine zweistöckige mittelalterliche deutsche Wirtschaft / Taverne mit Naturstein-Erdgeschoss, vorkragendem Fachwerk-Obergeschoss, Ziegeldach mit Gaube & Schornstein, Wirtshaus-Ausleger mit Krug-Symbol, Holzfässern, Holzbank und Sprossenfenstern mit Läden. Drei orthografische Ansichten (0°, 90° links, 180°) auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "buildings/smithy": {
+      "sheet": "buildings/smithy.webp",
+      "output": "client/art/buildings/smithy.glb",
+      "prompt": "Technisches 3D-Architektur-Referenzblatt für eine mittelalterliche Dorfschmiede aus Naturstein & Fachwerk mit Schieferdach, massivem Schornstein, offenem überdachtem Esse-Anbau, Amboss auf Eichenklotz, Werkzeugregal und Hufeisen-Schild. Drei orthografische Ansichten (0°, 90° links, 180°) auf hellgrauem Hintergrund (#dcdcdc)."
+    },
+    "buildings/streetlamp": {
+      "sheet": "buildings/streetlamp.webp",
+      "output": "client/art/buildings/streetlamp.glb",
+      "prompt": "Technisches 3D-Referenzblatt für eine mittelalterliche 3 m hohe Straßenlaterne aus dunklem Eichenholz auf behauenem Steinsockel mit geschmiedetem schwarzem Eisenausleger und sechseckiger verglaster Hängelaterne. Drei orthografische Ansichten (0°, 90°, 180°) auf hellgrauem Hintergrund (#dcdcdc)."
+    }
+  }
+}

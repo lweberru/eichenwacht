@@ -140,7 +140,9 @@ function draw(
   }
   const role = kit.armorTier === undefined ? 'hero' : 'armor'
   const kind = look?.gender === 1 ? 'female' : 'male'
-  const realistic = isRealisticReady(kind) && realisticHero(role, color, weapon, '', { look, outfit, ...kit })
+  const realistic =
+    isRealisticReady(kind, { look, outfit, ...kit }, weapon) &&
+    realisticHero(role, color, weapon, '', { look, outfit, ...kit })
   const body =
     realistic ||
     hero(role, color, weapon, '', {

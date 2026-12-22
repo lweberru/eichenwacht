@@ -53,10 +53,33 @@ export function onAvatarReady(fn) {
   return () => listeners.delete(fn)
 }
 
-export function preloadAvatar(kind) {
+const HERO_FILES = {
+  ranger: 'hero-ranger.glb',
+  'ranger-f': 'hero-ranger-f.glb',
+  knight: 'hero-knight.glb',
+  'knight-f': 'hero-knight-f.glb',
+  mage: 'hero-mage.glb',
+  'mage-f': 'hero-mage-f.glb',
+}
+const WEAPON_FILES = {
+  'bow-ranger': 'bow-ranger.glb',
+  'sword-knight': 'sword-knight.glb',
+  'shield-knight': 'shield-knight.glb',
+  'staff-mage': 'staff-mage.glb',
+}
+
+export function resolveHeroKey(kind, kit = {}, weapon = '') {
+  const female = kind === 'female' || kit?.look?.gender === 1
+  const hasArmor = kit?.armorTier !== undefined
+  const w = weapon || kit?.weapon || ''
+  const role = hasArmor ? 'knight' : w === 'magic' || (kit?.outfit ?? 0) >= 3 ? 'mage' : 'ranger'
+  return female ? role + '-f' : role
+}
+
+export function preloadAvatar(kind, kit = {}, weapon = '') {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return
-  const modelKey = kind === 'female' ? 'ranger-f' : 'ranger'
-  const file = kind === 'female' ? 'hero-ranger-f.glb' : 'hero-ranger.glb'
+  const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
+  const file = HERO_FILES[modelKey] || 'hero-ranger.glb'
   if (!templates.has(modelKey) && !loading.has(modelKey)) {
     const p = loader
       .loadAsync('./art/avatars/' + file)
@@ -70,26 +93,28 @@ export function preloadAvatar(kind) {
       })
     loading.set(modelKey, p)
   }
-  if (!templates.has('bow-ranger') && !loading.has('bow-ranger')) {
-    const pb = loader
-      .loadAsync('./art/weapons/bow-ranger.glb')
-      .then((gltf) => {
-        templates.set('bow-ranger', gltf.scene)
-        loading.delete('bow-ranger')
-        for (const fn of listeners) fn()
-      })
-      .catch(() => {
-        loading.delete('bow-ranger')
-      })
-    loading.set('bow-ranger', pb)
+  for (const [wKey, wFile] of Object.entries(WEAPON_FILES)) {
+    if (!templates.has(wKey) && !loading.has(wKey)) {
+      const pw = loader
+        .loadAsync('./art/weapons/' + wFile)
+        .then((gltf) => {
+          templates.set(wKey, gltf.scene)
+          loading.delete(wKey)
+          for (const fn of listeners) fn()
+        })
+        .catch(() => {
+          loading.delete(wKey)
+        })
+      loading.set(wKey, pw)
+    }
   }
 }
 
-export function isRealisticReady(kind) {
+export function isRealisticReady(kind, kit = {}, weapon = '') {
   if (avatarMode !== 'realistic') return false
-  const modelKey = kind === 'female' ? 'ranger-f' : 'ranger'
+  const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
   if (templates.has(modelKey)) return true
-  preloadAvatar(kind)
+  preloadAvatar(modelKey, kit, weapon)
   return false
 }
 
@@ -802,8 +827,11 @@ function buildQuiverMesh(accentHex) {
 
 export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
   const look = kit.look || {}
-  const female = look.gender === 1
-  const template = templates.get(female ? 'ranger-f' : 'ranger') || templates.get('ranger')
+  const heroKey = resolveHeroKey(look.gender === 1 ? 'female' : 'male', kit, weapon)
+  const template =
+    templates.get(heroKey) ||
+    templates.get(look.gender === 1 ? 'ranger-f' : 'ranger') ||
+    templates.get('ranger')
   if (!template) return null
 
   const root = new T.Group()
@@ -928,21 +956,41 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         bowAimWrap.add(tipNode)
         attachWorld(hostBone, bowAimWrap)
       } else {
-        handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
-        attachWorld(
-          hostBone,
-          handWeapon,
-          0,
-          -0.02,
-          0.05,
-          weapon === 'magic' ? 0.28 : isCrossbow ? 0 : isRod ? PI * 0.58 : PI * 0.48,
-          0,
-          0,
-        )
+        const wTpl =
+          weapon === 'blade'
+            ? templates.get('sword-knight')
+            : weapon === 'magic'
+              ? templates.get('staff-mage')
+              : null
+        if (wTpl) {
+          handWeapon = wTpl.clone(true)
+          attachWorld(
+            hostBone,
+            handWeapon,
+            0,
+            -0.02,
+            0.05,
+            weapon === 'magic' ? 0.24 : PI * 0.48,
+            0,
+            0,
+          )
+        } else {
+          handWeapon = buildWeaponMesh(weapon, kit.weaponTier || 0, kit.weaponRune, accentHex)
+          attachWorld(
+            hostBone,
+            handWeapon,
+            0,
+            -0.02,
+            0.05,
+            weapon === 'magic' ? 0.28 : isCrossbow ? 0 : isRod ? PI * 0.58 : PI * 0.48,
+            0,
+            0,
+          )
+        }
         tipNode = new T.Object3D()
         tipNode.position.set(
           0,
-          isRod ? 2.12 : weapon === 'magic' ? 1.32 : isCrossbow ? 0.12 : 0.96,
+          isRod ? 2.12 : weapon === 'magic' ? 1.05 : isCrossbow ? 0.12 : 0.96,
           isCrossbow ? 0.56 : 0,
         )
         handWeapon.add(tipNode)
@@ -950,7 +998,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
   }
   if (hasShield) {
-    const sh = buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
+    const shTpl = templates.get('shield-knight')
+    const sh = shTpl ? shTpl.clone(true) : buildShieldMesh(kit.shieldTier, kit.shieldRune, accentHex)
     // Mount cleanly OUTSIDE the left forearm/wrist with generous clearance so ZERO arm or fingers ever poke through the shield!
     attachWorld(bForeL, sh, 0.22, -0.15, 0.14, 0.06, PI * 0.42, -0.08)
   }

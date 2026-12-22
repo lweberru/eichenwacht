@@ -20,6 +20,7 @@ OUT_GLB = os.path.abspath(argv[1])
 TARGET_LEN = float(argv[2])
 GRIP_FRAC = float(argv[3]) if len(argv) > 3 else 0.5
 TARGET_TRIS = int(argv[4]) if len(argv) > 4 else 4500
+FLIP_Z = '--flip' in argv
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=IN_GLB)
@@ -40,6 +41,12 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for o in list(bpy.data.objects):
     if o != obj:
         bpy.data.objects.remove(o, do_unlink=True)
+
+if FLIP_Z:
+    for v in obj.data.vertices:
+        v.co.z = -v.co.z
+        v.co.y = -v.co.y
+    obj.data.update()
 
 xs = [v.co.x for v in obj.data.vertices]
 ys = [v.co.y for v in obj.data.vertices]
@@ -65,6 +72,16 @@ if cur_tris > TARGET_TRIS:
 
 for p in obj.data.polygons:
     p.use_smooth = True
+
+for mat in bpy.data.materials:
+    if mat.use_nodes:
+        bsdf = mat.node_tree.nodes.get('Principled BSDF')
+        if bsdf:
+            if not bsdf.inputs['Metallic'].is_linked:
+                bsdf.inputs['Metallic'].default_value = 0.25
+            if not bsdf.inputs['Roughness'].is_linked:
+                bsdf.inputs['Roughness'].default_value = 0.55
+        mat.use_backface_culling = False
 
 for img in bpy.data.images:
     if img.size[0] > 512 or img.size[1] > 512:

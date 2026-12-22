@@ -388,9 +388,10 @@ export function showFigure(main, p, view) {
   main.querySelector('[data-hero-name]').textContent = p.name
   const el = main.querySelector('.kit-model')
   const kind = p.look?.gender === 1 ? 'female' : 'male'
+  const kit = { armorTier: p.equipment?.armor ? 0 : undefined, look: p.look, outfit: p.outfit }
   const key = JSON.stringify([
     getAvatarMode(),
-    isRealisticReady(kind),
+    isRealisticReady(kind, kit, p.weapon),
     p.color,
     p.look,
     p.outfit,

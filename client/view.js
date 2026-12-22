@@ -866,7 +866,7 @@ export function createView(canvas) {
         remote.type === 'player' &&
         !remote.vehicle &&
         !remote.boat &&
-        isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male')
+        isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
       const attire =
         remote.type === 'player'
           ? [
