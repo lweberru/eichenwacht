@@ -627,3 +627,37 @@ test('Engraved runes appear visually on 2D item artwork and on 3D weapon and shi
     assert.ok(vertexCount(runed) > vertexCount(base), weapon + ' must add 3D rune geometry')
   }
 })
+
+test('Higher weapon tiers grow visually distinct and richer in 2D icons and 3D models, with legendary gleam at tier 4', async () => {
+  const { art } = await import('../client/itemArt.js')
+  const t0Icon = art('wand')
+  const t1Icon = art('wand1')
+  const t2Icon = art('wand2')
+  const t3Icon = art('wand3')
+  const t4Icon = art('wand4')
+  assert.ok(t0Icon.includes('tier-0') && !t0Icon.includes('legend-spark'))
+  assert.ok(t1Icon.includes('tier-1'))
+  assert.ok(t2Icon.includes('tier-2'))
+  assert.ok(t3Icon.includes('tier-3'))
+  assert.ok(t4Icon.includes('tier-4') && t4Icon.includes('legend-spark'))
+
+  const countVerts = (m) => {
+    let n = 0
+    m.traverse((o) => {
+      if (o.geometry?.attributes?.position) n += o.geometry.attributes.position.count
+    })
+    return n
+  }
+  // Staffs (Eschenstab -> Runenstab -> Sternenast -> Stab der Gezeiten -> Erstes Licht) escalate visibly.
+  const staffVerts = [0, 1, 2, 3, 4].map((t) => countVerts(hero('hero', 0, 'magic', '', { weaponTier: t })))
+  for (let i = 1; i < staffVerts.length; i++)
+    assert.ok(staffVerts[i] > staffVerts[i - 1], `magic tier ${i} (${staffVerts[i]}) > tier ${i - 1} (${staffVerts[i - 1]})`)
+
+  // All weapon types at legendary tier 4 carry strictly richer 3D geometry + animated golden gleam than tier 0.
+  for (const weapon of ['blade', 'axe', 'mace', 'fencing', 'archery', 'crossbow', 'magic']) {
+    const low = hero('hero', 0, weapon, '', { weaponTier: 0, shieldTier: 0 })
+    const leg = hero('hero', 0, weapon, '', { weaponTier: 4, shieldTier: 4 })
+    leg.animate(1.2, 0.3, 0)
+    assert.ok(countVerts(leg) > countVerts(low), weapon + ' tier 4 must be richer than tier 0')
+  }
+})

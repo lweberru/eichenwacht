@@ -39,6 +39,87 @@
   pointer-events: none;
   background: radial-gradient(circle at 76% 24%, color-mix(in srgb, var(--rune) 42%, transparent), transparent 65%);
 }
+/* Progressive equipment tier visual richness on 2D icons (tier 0..5) */
+.token[class*='tier-'] {
+  overflow: hidden;
+}
+.token.tier-1 {
+  filter: saturate(1.08) brightness(1.04);
+  box-shadow: inset 0 0 8px #8cde9655;
+}
+.token.tier-2 {
+  filter: saturate(1.16) contrast(1.05) brightness(1.07);
+  box-shadow: inset 0 0 11px #77ccff77, 0 0 4px #77ccff44;
+}
+.token.tier-3 {
+  filter: saturate(1.24) contrast(1.08) brightness(1.09);
+  box-shadow: inset 0 0 13px #d7a1ff88, 0 0 6px #d7a1ff55;
+}
+.token.tier-4,
+.token.tier-5 {
+  filter: saturate(1.3) contrast(1.1) brightness(1.12);
+}
+.token.tier-4 {
+  box-shadow: inset 0 0 15px #ffbe59aa, 0 0 9px #ffbe5988;
+}
+.token.tier-5 {
+  box-shadow: inset 0 0 16px #ff8699bb, 0 0 10px #ff869999;
+}
+.token.tier-2::before,
+.token.tier-3::before,
+.token.tier-4::before,
+.token.tier-5::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.token.tier-2::before {
+  background: linear-gradient(135deg, #bfe8ff38 0%, transparent 48%, #77ccff22 100%);
+}
+.token.tier-3::before {
+  background: linear-gradient(135deg, #edd0ff48 0%, transparent 46%, #c67aff30 100%);
+}
+.token.tier-4::before,
+.token.tier-5::before {
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 32%, #fff6cf88 49%, #ffbe5966 56%, transparent 68%);
+  animation: legend-gleam 3.2s ease-in-out infinite;
+}
+.token.tier-5::before {
+  background: linear-gradient(115deg, transparent 32%, #ffe0ea99 49%, #ff869977 56%, transparent 68%);
+}
+.token > .legend-spark {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font: 700 11px/1 Inter, sans-serif;
+  color: #fff3b8;
+  text-shadow: 0 0 5px #ffaa2b, 0 0 2px #000;
+  pointer-events: none;
+  animation: legend-pulse 2.2s ease-in-out infinite;
+}
+@keyframes legend-gleam {
+  0%, 100% {
+    transform: translateX(-55%);
+    opacity: 0.35;
+  }
+  45%, 55% {
+    transform: translateX(55%);
+    opacity: 0.9;
+  }
+}
+@keyframes legend-pulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
 .token > .rune-mark {
   position: absolute;
   top: 1px;

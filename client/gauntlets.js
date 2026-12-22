@@ -267,18 +267,19 @@ function hand(mat, skin, cloth, armor) {
     },
   }
 }
-function weaponModel(mat, weapon, edge) {
+function weaponModel(mat, weapon, edge, tier = 0) {
+  const trim = tier >= 4 ? gold : tier >= 2 ? silver : brass
   return piece(mat, ({ lathe, rod, oval, curve, ring }) => {
     ring(leather, -0.125, 0.016, 0.25)
     for (let i = -9; i <= 9; i++) ring(crease, i * 0.01, 0.0169, 0.0028)
     for (const side of [-1, 1]) {
-      ring(brass, side * 0.098, 0.021, 0.013)
-      ring(gold, side * 0.098, 0.022, 0.003)
+      ring(trim, side * 0.098, 0.021, 0.013)
+      if (tier >= 1) ring(gold, side * 0.098, 0.022, 0.003)
     }
     if (weapon === 'crossbow') {
       // Walnut stock, twin steel laths, string, sight and a short quarrel.
-      rod(oak, [0, 0.06, 0.118], [0, 0.09, -0.54], 0.046, 0.026)
-      rod(iron, [0, 0.105, 0.11], [0, 0.124, -0.56], 0.023, 0.017, 6)
+      rod(tier >= 3 ? 0x3b2645 : oak, [0, 0.06, 0.118], [0, 0.09, -0.54], 0.046, 0.026)
+      rod(tier >= 2 ? edge : iron, [0, 0.105, 0.11], [0, 0.124, -0.56], 0.023, 0.017, 6)
       for (const s of [-1, 1]) {
         curve(
           edge,
@@ -286,16 +287,26 @@ function weaponModel(mat, weapon, edge) {
             [0, 0.079, -0.44],
             [s * 0.14, 0.08, -0.43],
             [s * 0.26, 0.08, -0.36],
-            [s * 0.36, 0.08, -0.22],
+            [s * (0.35 + tier * 0.014), 0.08, -0.22],
           ],
-          0.014,
+          0.014 + tier * 0.001,
         )
-        rod(linen, [s * 0.36, 0.08, -0.22], [0, 0.14, 0.08], 0.0025)
-        rod(brass, [s * 0.022, 0.095, -0.43], [s * 0.015, 0.158, -0.43], 0.004)
+        if (tier >= 3)
+          curve(
+            trim,
+            [
+              [0, 0.105, -0.42],
+              [s * 0.16, 0.106, -0.39],
+              [s * 0.27, 0.104, -0.3],
+            ],
+            0.008,
+          )
+        rod(tier >= 4 ? gold : linen, [s * (0.35 + tier * 0.014), 0.08, -0.22], [0, 0.14, 0.08], 0.0025)
+        rod(trim, [s * 0.022, 0.095, -0.43], [s * 0.015, 0.158, -0.43], 0.004)
       }
       rod(oak, [0, 0.14, 0.08], [0, 0.15, -0.59], 0.009)
-      rod(silver, [0, 0.15, -0.59], [0, 0.15, -0.685], 0.021, 0.001, 5)
-      for (const z of [-0.42, -0.22, 0.12]) rod(brass, [0, 0.087, z], [0, 0.087, z - 0.018], 0.048)
+      rod(tier >= 4 ? gold : silver, [0, 0.15, -0.59], [0, 0.15, -0.685], 0.021, 0.001, 5)
+      for (const z of [-0.42, -0.22, 0.12]) rod(trim, [0, 0.087, z], [0, 0.087, z - 0.018], 0.048)
       return
     }
     if (weapon === 'archery') {
@@ -309,49 +320,60 @@ function weaponModel(mat, weapon, edge) {
           [0.618, 0.115],
           [0.656, 0.076],
         ].map(([y, z]) => [0, y * j, z])
-        curve(oak, points, 0.016, 10)
-        curve(
-          edge,
-          points.map(([x, y, z]) => [x, y, z + 0.014]),
-          0.003,
-        )
-        for (const i of [1, 4, 5]) oval(brass, ...points[i], 0.018, 0.017, 0.018)
-        oval(gold, ...points[6], 0.011, 0.016, 0.011)
+        curve(tier >= 3 ? edge : oak, points, 0.016, 10)
+        if (tier >= 1)
+          curve(
+            tier >= 4 ? gold : edge,
+            points.map(([x, y, z]) => [x, y, z + 0.014]),
+            0.0035 + tier * 0.0008,
+          )
+        for (const i of tier >= 2 ? [1, 3, 4, 5] : [1, 5]) oval(trim, ...points[i], 0.018, 0.017, 0.018)
+        if (tier >= 3) oval(edge, ...points[4], 0.022, 0.024, 0.022)
+        oval(gold, ...points[6], 0.011 + tier * 0.002, 0.016 + tier * 0.002, 0.011)
       }
       return
     }
-    oval(brass, 0, -0.124, 0, 0.027, 0.035, 0.027)
-    oval(edge, 0, -0.13, 0.018, 0.014, 0.017, 0.011)
+    oval(trim, 0, -0.124, 0, 0.027, 0.035, 0.027)
+    if (tier >= 1) oval(edge, 0, -0.13, 0.018, 0.014 + tier * 0.002, 0.017 + tier * 0.002, 0.011)
     if (weapon === 'magic') {
-      ring(oak, 0.1, 0.018, 0.39, 0.027)
-      for (const y of [0.14, 0.18, 0.39, 0.44, 0.49]) ring(gold, y, 0.032, 0.009)
-      for (const s of [-1, 1]) {
+      const shaft = tier >= 4 ? 0x5c3e1e : tier >= 3 ? 0x35254d : tier >= 2 ? 0x2c4257 : tier >= 1 ? 0x473322 : oak
+      ring(shaft, 0.1, 0.018, 0.39 + tier * 0.02, 0.027)
+      for (const y of tier >= 2 ? [0.14, 0.18, 0.39, 0.44, 0.49] : [0.16, 0.42]) ring(trim, y, 0.032, 0.009)
+      const prongs = tier >= 3 ? 4 : tier >= 1 ? 2 : 2
+      for (let idx = 0; idx < prongs; idx++) {
+        const a = (idx * tau) / prongs
+        const sx = Math.cos(a),
+          sz = Math.sin(a)
+        const spread = tier === 0 ? 0.055 : 0.075 + tier * 0.01
         curve(
-          brass,
+          tier === 0 ? oak : trim,
           [
             [0, 0.34, 0],
-            [0.03 * s, 0.47, 0],
-            [0.083 * s, 0.562, 0],
-            [0.064 * s, 0.627, 0],
-            [0.042 * s, 0.665, 0],
+            [0.03 * sx, 0.47, 0.03 * sz],
+            [spread * sx, 0.562, spread * sz],
+            [(spread - 0.018) * sx, 0.627, (spread - 0.018) * sz],
+            [(spread - 0.036) * sx, 0.665, (spread - 0.036) * sz],
           ],
-          0.01,
+          tier === 0 ? 0.008 : 0.01,
         )
-        oval(edge, 0.044 * s, 0.665, 0, 0.013, 0.022, 0.013)
+        if (tier >= 2) oval(edge, (spread - 0.034) * sx, 0.665, (spread - 0.034) * sz, 0.014, 0.023, 0.014)
       }
       const crystal = edge === 0xc0d3de ? 0x75edff : edge
-      rod(crystal, [0, 0.486, 0], [0, 0.56, 0], 0.004, 0.052, 6)
-      rod(crystal, [0, 0.56, 0], [0, 0.672, 0], 0.052, 0.001, 6)
-      for (let j = 0; j < 3; j++)
-        curve(
-          gold,
-          Array.from({ length: 18 }, (_, i) => [
-            0.023 * Math.cos(i * 0.42 + (j * tau) / 3),
-            0.16 + i * 0.014,
-            0.023 * Math.sin(i * 0.42 + (j * tau) / 3),
-          ]),
-          0.0025,
-        )
+      const cScale = 0.78 + tier * 0.11
+      rod(crystal, [0, 0.486, 0], [0, 0.56, 0], 0.004, 0.052 * cScale, 6)
+      rod(crystal, [0, 0.56, 0], [0, 0.672, 0], 0.052 * cScale, 0.001, 6)
+      if (tier >= 4) ring(gold, 0.565, 0.088, 0.012, 0.088)
+      if (tier >= 1)
+        for (let j = 0; j < Math.min(3, tier + 1); j++)
+          curve(
+            trim,
+            Array.from({ length: 18 }, (_, i) => [
+              0.023 * Math.cos(i * 0.42 + (j * tau) / Math.min(3, tier + 1)),
+              0.16 + i * 0.014,
+              0.023 * Math.sin(i * 0.42 + (j * tau) / Math.min(3, tier + 1)),
+            ]),
+            0.0025,
+          )
       return
     }
     if (weapon === 'rod') {
@@ -373,56 +395,61 @@ function weaponModel(mat, weapon, edge) {
     }
     if (weapon === 'axe') {
       ring(oak, 0.09, 0.019, 0.48, 0.026)
-      for (const y of [0.135, 0.17, 0.41, 0.54]) ring(brass, y, 0.03, 0.014)
+      for (const y of [0.135, 0.17, 0.41, 0.54]) ring(trim, y, 0.03, 0.014)
       rod(iron, [0.072, 0.49, 0], [-0.086, 0.49, 0], 0.032, 0.073)
-      oval(edge, -0.123, 0.482, 0, 0.084, 0.114, 0.021)
-      oval(iron, -0.101, 0.491, 0, 0.077, 0.102, 0.023)
-      curve(
-        silver,
-        [
-          [-0.141, 0.592, 0],
-          [-0.197, 0.534, 0],
-          [-0.204, 0.46, 0],
-          [-0.18, 0.398, 0],
-          [-0.128, 0.353, 0],
-        ],
-        0.009,
-      )
-      oval(gold, 0, 0.49, 0.038, 0.019, 0.019, 0.014)
+      const sides = tier >= 2 ? [-1, 1] : [-1]
+      for (const s of sides) {
+        oval(edge, s * 0.123, 0.482, 0, 0.084 + tier * 0.008, 0.114 + tier * 0.01, 0.021)
+        oval(iron, s * 0.101, 0.491, 0, 0.077, 0.102, 0.023)
+        curve(
+          tier >= 4 ? gold : silver,
+          [
+            [s * 0.141, 0.592, 0],
+            [s * 0.197, 0.534, 0],
+            [s * 0.204, 0.46, 0],
+            [s * 0.18, 0.398, 0],
+            [s * 0.128, 0.353, 0],
+          ],
+          0.009,
+        )
+      }
+      if (tier >= 1) rod(trim, [0, 0.54, 0], [0, 0.65, 0], 0.022, 0.002, 6)
+      oval(tier >= 3 ? edge : gold, 0, 0.49, 0.038, 0.022, 0.022, 0.016)
       return
     }
     if (weapon === 'mace') {
       ring(iron, 0.1, 0.017, 0.393, 0.021)
-      for (const y of [0.123, 0.16, 0.352, 0.397, 0.51]) ring(brass, y, 0.027, 0.016)
+      for (const y of [0.123, 0.16, 0.352, 0.397, 0.51]) ring(trim, y, 0.027, 0.016)
       ring(edge, 0.39, 0.039, 0.127)
-      for (let i = 0; i < 8; i++) {
-        const x = Math.cos((i * tau) / 8),
-          z = Math.sin((i * tau) / 8)
-        rod(iron, [x * 0.035, 0.4, z * 0.035], [x * 0.076, 0.428, z * 0.076], 0.014, 0.022, 6)
-        rod(edge, [x * 0.076, 0.428, z * 0.076], [x * 0.076, 0.491, z * 0.076], 0.022, 0.016, 6)
-        rod(iron, [x * 0.076, 0.491, z * 0.076], [x * 0.021, 0.524, z * 0.021], 0.016, 0.009, 6)
+      const flanges = tier >= 3 ? 8 : tier >= 2 ? 6 : 4
+      for (let i = 0; i < flanges; i++) {
+        const x = Math.cos((i * tau) / flanges),
+          z = Math.sin((i * tau) / flanges)
+        rod(iron, [x * 0.035, 0.4, z * 0.035], [x * (0.072 + tier * 0.006), 0.428, z * (0.072 + tier * 0.006)], 0.014, 0.022, 6)
+        rod(edge, [x * (0.072 + tier * 0.006), 0.428, z * (0.072 + tier * 0.006)], [x * (0.072 + tier * 0.006), 0.491, z * (0.072 + tier * 0.006)], 0.022, 0.016, 6)
+        rod(iron, [x * (0.072 + tier * 0.006), 0.491, z * (0.072 + tier * 0.006)], [x * 0.021, 0.524, z * 0.021], 0.016, 0.009, 6)
       }
-      ring(brass, 0.516, 0.031, 0.023, 0.018)
-      ring(edge, 0.539, 0.018, 0.055, 0.001)
+      ring(trim, 0.516, 0.031, 0.023, 0.018)
+      ring(tier >= 4 ? gold : edge, 0.539, 0.018, 0.055 + tier * 0.014, 0.001)
       return
     }
     const thin = weapon === 'fencing'
     for (const s of [-1, 1]) {
       curve(
-        brass,
+        trim,
         [
           [0, 0.106, 0],
           [s * 0.06, 0.102, 0],
-          [s * 0.107, 0.119, 0.001],
-          [s * 0.143, 0.138, 0.007],
+          [s * (0.102 + tier * 0.01), 0.119 + tier * 0.008, 0.001],
+          [s * (0.135 + tier * 0.014), 0.138 + tier * 0.014, 0.007],
         ],
         thin ? 0.006 : 0.012,
         10,
       )
-      oval(gold, 0.143 * s, 0.138, 0.007, 0.013, 0.016, 0.013)
-      if (thin)
+      oval(gold, (0.135 + tier * 0.014) * s, 0.138 + tier * 0.014, 0.007, 0.013, 0.016, 0.013)
+      if (thin && tier >= 1)
         curve(
-          brass,
+          trim,
           [
             [s * 0.122, 0.128, 0],
             [s * 0.076, 0.125, 0.061],
@@ -433,9 +460,9 @@ function weaponModel(mat, weapon, edge) {
           0.006,
         )
     }
-    if (thin) oval(iron, 0, 0.108, 0, 0.078, 0.043, 0.066)
-    const w = thin ? 0.013 : 0.034,
-      length = thin ? 0.91 : 0.816
+    if (thin) oval(tier >= 2 ? trim : iron, 0, 0.108, 0, 0.078, 0.043, 0.066)
+    const w = (thin ? 0.013 : 0.034) * (1 + tier * 0.04),
+      length = (thin ? 0.91 : 0.816) + tier * 0.025
     // Diamond cross-section with a dark fuller and polished cutting edges.
     lathe(
       edge,
@@ -449,11 +476,11 @@ function weaponModel(mat, weapon, edge) {
       4,
     )
     for (const j of [-1, 1]) {
-      if (!thin) rod(iron, [0, 0.137, j * 0.011], [0, 0.633, j * 0.0088], 0.005, 0.002, 6)
-      rod(silver, [w * j, 0.134, 0], [w * 0.61 * j, length - 0.115, 0], 0.0018, 0.001)
-      oval(brass, 0, 0.114, j * 0.012, 0.035, 0.041, 0.019)
-      oval(0x16465b, 0, 0.112, j * 0.027, 0.019, 0.025, 0.009)
-      oval(edge, 0, 0.113, j * 0.033, 0.013, 0.016, 0.006)
+      if (!thin) rod(tier >= 4 ? gold : iron, [0, 0.137, j * 0.011], [0, 0.633, j * 0.0088], 0.005, 0.002, 6)
+      rod(tier >= 4 ? gold : silver, [w * j, 0.134, 0], [w * 0.61 * j, length - 0.115, 0], 0.0018, 0.001)
+      oval(trim, 0, 0.114, j * 0.012, 0.035, 0.041, 0.019)
+      oval(tier >= 3 ? edge : 0x16465b, 0, 0.112, j * 0.027, 0.019, 0.025, 0.009)
+      if (tier >= 1) oval(edge, 0, 0.113, j * 0.033, 0.013, 0.016, 0.006)
     }
   })
 }
@@ -479,7 +506,7 @@ export function equipment() {
     right.add(handle.arm, handle.palm)
     left.add(other.arm, other.palm)
     bow = mode === 'archery'
-    weapon = mode === 'wrestle' || mode === 'gather' ? null : weaponModel(mat, mode, edge)
+    weapon = mode === 'wrestle' || mode === 'gather' ? null : weaponModel(mat, mode, edge, weaponTier || 0)
     if (weapon) (bow ? other : handle).palm.add(weapon)
     shield = null
     if (!bow && mode !== 'crossbow' && shieldTier !== undefined) {

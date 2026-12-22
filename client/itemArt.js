@@ -81,6 +81,7 @@ export function art(id, runeId) {
   const style = artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier
+  const tierClass = piece ? ' tier-' + (rank || 0) : ''
   const etched = runeId && runes[runeId]
   const badge = scroll
     ? '<i style="' + artwork.get(scroll) + '"></i>'
@@ -100,6 +101,8 @@ export function art(id, runeId) {
       runePaths[etched.id] +
       '"/></svg></em>'
     : ''
+  const tierSpark =
+    piece && rank >= 4 && !etched ? '<em class="legend-spark" aria-hidden="true">✦</em>' : ''
   const glowStyle = etched
     ? ';--rune:' + etched.color + ';box-shadow:inset 0 0 13px ' + etched.color + ',0 0 6px ' + etched.color + '88'
     : piece?.glow
@@ -107,6 +110,7 @@ export function art(id, runeId) {
       : ''
   return (
     '<span class="art token' +
+    tierClass +
     (etched ? ' rune-etched rune-' + etched.id : '') +
     '" aria-hidden="true" style="' +
     style +
@@ -115,6 +119,7 @@ export function art(id, runeId) {
     '">' +
     badge +
     runeMark +
+    tierSpark +
     '</span>'
   )
 }

@@ -41,7 +41,7 @@ const timber = 0x663925,
 const mat = detailMaterial(),
   figure = figureMaterial()
 const wood = new Set([timber, oak, cut, 0x92502a, 0x674029, 0x553320])
-const windows = new Set([0xffcc54, 0xffbf5c, 0xffb343, 0xffbf6a, 0xffc859, 0xff6e26, 0x58e4ff, 0xf6c94c, 0xc278ff])
+const windows = new Set([0xffcc54, 0xffbf5c, 0xffb343, 0xffbf6a, 0xffc859, 0xffdf78, 0xff6e26, 0x58e4ff, 0xf6c94c, 0xc278ff])
 const primitive = new Map(),
   templates = new Map()
 const v = new T.Vector3(),
@@ -2529,41 +2529,48 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         oval(pieces.ring, 0.03, 0, 0.026, 0.014, 0.021, 0.022)
       })
     if (!npc && j < 0 && weapon !== 'wrestle' && weapon !== 'gather') {
+      const wt = weaponTier || 0
+      const wTrim = wt >= 4 ? 0xffdf78 : wt >= 3 ? gold : wt >= 2 ? 0xc8def0 : wt >= 1 ? 0xd9a14a : iron
       hand = part(
         forearm,
         0,
         0.29,
         -0.012,
-        'hand-' + weapon + (weaponTier || 0) + (weaponRune || ''),
+        'hand-' + weapon + wt + (weaponRune || ''),
         () => {
         if (bow) {
-          // Recurved limbs, wrapped grip and a taut string.
+          // Progressive recurve bow craftsmanship from simple ash self-bow (0) to sovereign solar bow (4).
+          const woodCol = wt >= 4 ? 0xf2c96b : wt >= 3 ? 0x5c3673 : wt >= 2 ? 0x456b8c : wt >= 1 ? 0x8f4e22 : 0x7b4c28
           cyl(timber, 0, -0.68, 0.083, 0.061, 0.41, 1, 8)
           for (const s of [-1, 1]) {
-            cyl(wRune || gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
+            if (wt >= 1) cyl(wRune || wTrim, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
+            const reach = 1 + wt * 0.035
             sweep(
-              'bow' + s,
-              tierColor(weaponTier, 0xbb6829),
+              'bow' + wt + '_' + s,
+              woodCol,
               [
                 [0, s * 0.175, 0.083],
-                [0, s * 0.41, 0.057],
-                [0, s * 0.639, -0.091],
-                [0, s * 0.883, -0.319],
-                [0, s * 1.013, -0.316],
+                [0, s * 0.41 * reach, 0.057 + wt * 0.008],
+                [0, s * 0.639 * reach, -0.091],
+                [0, s * 0.883 * reach, -0.319],
+                [0, s * 1.013 * reach, -0.316 + wt * 0.015],
               ],
-              0.051,
+              0.05 + wt * 0.003,
               0.023,
               0,
               -0.68,
               0,
             )
+            if (wt >= 2) cyl(wTrim, 0, -0.68 + s * 0.52 * reach, -0.02, 0.058, 0.05, 1, 8)
+            if (wt >= 3) lump(wRune || edge, 0, -0.68 + s * 0.72 * reach, -0.17, 0.052)
+            if (wt >= 4) box(0xffdf78, 0, -0.68 + s * 0.36, 0.11, 0.035, 0.24, 0.035)
             if (wRune) {
               box(wRune, 0, -0.68 + s * 0.48, 0.02, 0.068, 0.16, 0.068)
               lump(wRune, 0, -0.68 + s * 0.78, -0.21, 0.052)
             }
-            oval(gold, 0, -0.68 + s * 0.958, -0.326, 0.037, 0.068, 0.036)
+            oval(wt >= 1 ? wTrim : timber, 0, -0.68 + s * 0.958 * reach, -0.326, 0.037 + wt * 0.005, 0.068 + wt * 0.007, 0.036)
           }
-          cyl(linen, 0, -0.68, -0.316, 0.008, 1.974, 1, 6)
+          cyl(wt >= 4 ? 0xffdf78 : wt >= 3 ? 0xe7c6ff : linen, 0, -0.68, -0.316, 0.008 + (wt >= 3 ? 0.004 : 0), 1.974 * (1 + wt * 0.035), 1, 6)
           return
         }
         if (weapon === 'rod') {
@@ -2611,12 +2618,20 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           return
         }
         if (weapon === 'axe') {
-          beam(timber, 0, -0.69, -0.21, 0, -0.69, 1.26, 0.092)
-          for (const z of [0.38, 0.91, 1.22]) cyl(wRune || gold, 0, -0.69, z, 0.064, 0.043, 1, 9, PI / 2)
-          beam(iron, -0.17, -0.69, 1.08, 0.24, -0.69, 1.08, 0.16)
-          oval(edge, 0.24, -0.69, 1.06, 0.194, 0.054, 0.271)
-          oval(iron, 0.19, -0.69, 1.08, 0.172, 0.062, 0.214)
-          lump(wRune || gold, 0, -0.62, 1.08, 0.056)
+          // Tier 0: single iron axe; 1: bearded brass; 2: double-bit; 3: horned epic; 4: blazing golden sovereign double-axe.
+          const haft = wt >= 4 ? 0x5c3c1c : wt >= 3 ? 0x3b2a47 : timber
+          beam(haft, 0, -0.69, -0.21, 0, -0.69, 1.26 + wt * 0.04, 0.092)
+          for (const z of wt >= 2 ? [0.22, 0.58, 0.91, 1.22] : [0.38, 0.91, 1.22])
+            cyl(wRune || wTrim, 0, -0.69, z, 0.064, 0.043, 1, 9, PI / 2)
+          beam(wt >= 3 ? wTrim : iron, wt >= 2 ? -0.26 : -0.17, -0.69, 1.08, 0.26, -0.69, 1.08, 0.16)
+          const blades = wt >= 2 ? [1, -1] : [1]
+          for (const s of blades) {
+            oval(edge, s * (0.24 + wt * 0.015), -0.69, 1.06, 0.194 + wt * 0.016, 0.054, 0.271 + wt * 0.028)
+            oval(wt >= 4 ? 0xffdf78 : iron, s * 0.19, -0.69, 1.08, 0.172, 0.062, 0.214 + wt * 0.015)
+          }
+          if (wt >= 1) cyl(wTrim, 0, -0.69, 1.38 + wt * 0.04, 0.065, 0.22, 0, 6, PI / 2)
+          if (wt >= 3) lump(wRune || (wt >= 4 ? 0xffdf78 : edge), 0, -0.62, 1.08, 0.088)
+          else lump(wRune || wTrim, 0, -0.62, 1.08, 0.056)
           if (wRune) {
             for (const s of [-1, 1]) {
               box(wRune, 0.23, -0.69 + s * 0.038, 1.07, 0.12, 0.018, 0.035, 0, 0.5)
@@ -2626,88 +2641,155 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
           return
         }
         if (weapon === 'crossbow') {
-          beam(timber, 0, -0.69, -0.35, 0, -0.69, 1.05, 0.142)
-          beam(iron, 0, -0.61, -0.1, 0, -0.61, 1.12, 0.074)
+          const stock = wt >= 4 ? 0x5c3c18 : wt >= 3 ? 0x352246 : wt >= 2 ? 0x2d4357 : timber
+          beam(stock, 0, -0.69, -0.35, 0, -0.69, 1.05 + wt * 0.04, 0.142)
+          beam(wt >= 2 ? wTrim : iron, 0, -0.61, -0.1, 0, -0.61, 1.12 + wt * 0.04, 0.074)
           for (const s of [-1, 1]) {
             sweep(
-              'lath' + s,
+              'lath' + wt + '_' + s,
               edge,
               [
                 [0, 0, 0.89],
-                [s * 0.28, 0, 0.84],
-                [s * 0.54, 0, 0.7],
-                [s * 0.68, 0, 0.47],
+                [s * (0.28 + wt * 0.02), 0, 0.84],
+                [s * (0.54 + wt * 0.03), 0, 0.7],
+                [s * (0.68 + wt * 0.04), 0, 0.47],
               ],
-              0.048,
+              0.048 + wt * 0.004,
               0.019,
               0,
               -0.69,
               0,
             )
+            if (wt >= 3)
+              sweep(
+                'lathTop' + wt + '_' + s,
+                wTrim,
+                [
+                  [0, 0.08, 0.86],
+                  [s * 0.26, 0.08, 0.8],
+                  [s * 0.46, 0.08, 0.64],
+                ],
+                0.026,
+                0.012,
+                0,
+                -0.69,
+                0,
+              )
             if (wRune) box(wRune, s * 0.36, -0.66, 0.79, 0.18, 0.038, 0.044, 0, -s * 0.42)
-            beam(linen, s * 0.68, -0.69, 0.47, 0, -0.55, -0.03, 0.014)
+            beam(wt >= 4 ? 0xffdf78 : linen, s * (0.68 + wt * 0.04), -0.69, 0.47, 0, -0.55, -0.03, 0.014)
           }
-          beam(wRune || gold, 0, -0.55, -0.03, 0, -0.55, 1.24, 0.026)
+          beam(wRune || (wt >= 4 ? 0xffdf78 : wTrim), 0, -0.55, -0.03, 0, -0.55, 1.24 + wt * 0.04, 0.026)
+          if (wt >= 1) cyl(wTrim, 0, -0.69, 1.06 + wt * 0.04, 0.09, 0.05, 1, 8, PI / 2)
           return
         }
         if (weapon === 'magic') {
-          beam(timber, 0, -0.69, -0.34, 0, -0.69, 1.08, 0.079)
-          for (const z of [-0.32, 0.19, 0.61, 0.89, 0.97])
-            cyl(wRune || gold, 0, -0.69, z, 0.064, 0.041, 1, 9, PI / 2)
-          for (const s of [-1, 1])
-            sweep(
-              'crown' + s,
-              gold,
-              [
-                [0, 0, 0.85],
-                [s * 0.07, 0, 1.02],
-                [s * 0.161, 0, 1.2],
-                [s * 0.094, 0, 1.395],
-              ],
-              0.034,
-              0.014,
-              0,
-              -0.69,
-              0,
-            )
-          lump(wRune || tierColor(weaponTier, 0x68edff), 0, -0.69, 1.216, 0.094, 0.088, 0.19)
+          // Tier 0 (Eschenstab): rustic forked wood + pale stone
+          // Tier 1 (Runenstab): carved dark wood + brass rune bands + twin curved prongs + emerald orb
+          // Tier 2 (Sternenast): silver-blue staff + wide crescent crown + sapphire star + twin side shards
+          // Tier 3 (Stab der Gezeiten): regal 4-prong gilded crown + luminous amethyst core + floating ring
+          // Tier 4 (Erstes Licht): radiant sun-gold sovereign staff + glowing solar halo + emissive core
+          const staffWood =
+            wt >= 4 ? 0x6b471b : wt >= 3 ? 0x34234a : wt >= 2 ? 0x2a4559 : wt >= 1 ? 0x4a311e : 0x7b5231
+          beam(staffWood, 0, -0.69, -0.34, 0, -0.69, 1.02 + wt * 0.05, 0.075 + wt * 0.004)
+          if (wt >= 1) {
+            const rings = wt >= 3 ? [-0.32, 0.05, 0.38, 0.68, 0.92, 1.04] : [-0.28, 0.35, 0.85, 0.98]
+            for (const z of rings) cyl(wRune || wTrim, 0, -0.69, z, 0.064 + wt * 0.004, 0.04, 1, 9, PI / 2)
+          }
+          if (wt === 0) {
+            // Simple rustic ash branch fork with a modest quartz stone
+            for (const s of [-1, 1]) beam(staffWood, 0, -0.69, 0.92, s * 0.13, -0.69, 1.24, 0.036)
+            lump(wRune || 0xd6e6ec, 0, -0.69, 1.15, 0.068, 0.068, 0.11)
+          } else {
+            const crownCol = wt >= 4 ? 0xffdf78 : wTrim
+            const prongCount = wt >= 3 ? 4 : 2
+            const spread = 0.145 + wt * 0.025
+            for (let idx = 0; idx < prongCount; idx++) {
+              const a = (idx * PI * 2) / prongCount
+              const sx = Math.cos(a),
+                sy = Math.sin(a)
+              sweep(
+                'crown' + wt + '_' + idx,
+                crownCol,
+                [
+                  [0, 0, 0.88],
+                  [sx * 0.07, sy * 0.07, 1.06],
+                  [sx * spread, sy * spread, 1.26],
+                  [sx * (spread * 0.62), sy * (spread * 0.62), 1.44 + wt * 0.03],
+                ],
+                0.032 + wt * 0.003,
+                0.014,
+                0,
+                -0.69,
+                0,
+              )
+            }
+            const orbCol = wRune || (wt >= 4 ? 0xffdf78 : tierColor(wt, 0x68edff))
+            lump(orbCol, 0, -0.69, 1.25 + wt * 0.02, 0.088 + wt * 0.016, 0.088 + wt * 0.016, 0.16 + wt * 0.025)
+            if (wt >= 2) {
+              for (const s of [-1, 1]) lump(orbCol, s * (spread + 0.04), -0.69, 1.26, 0.048, 0.048, 0.095)
+            }
+            if (wt >= 3) {
+              cyl(crownCol, 0, -0.69, 1.27, spread + 0.06, 0.036, 1, 12, PI / 2)
+            }
+            if (wt >= 4) {
+              // Sovereign radiant solar halo around the tip of Erstes Licht
+              for (let i = 0; i < 8; i++) {
+                const a = (i * PI) / 4
+                box(0xffdf78, Math.cos(a) * 0.25, -0.69 + Math.sin(a) * 0.25, 1.32, 0.036, 0.036, 0.11, 0, 0, a)
+              }
+            }
+          }
           if (wRune) {
             for (const s of [-1, 1]) box(wRune, s * 0.145, -0.69, 1.22, 0.03, 0.03, 0.16)
           }
           return
         }
         if (weapon === 'mace') {
-          beam(timber, 0, -0.69, -0.12, 0, -0.69, 1.15, 0.106)
-          lump(iron, 0, -0.69, 1.1, 0.262, 0.248, 0.273)
-          for (let i = 0; i < 4; i++) box(edge, 0, -0.69, 1.1, 0.577, 0.05, 0.225, 0, 0, (i * PI) / 4)
+          beam(wt >= 3 ? 0x3b2a47 : timber, 0, -0.69, -0.12, 0, -0.69, 1.15 + wt * 0.04, 0.106)
+          if (wt >= 1) cyl(wTrim, 0, -0.69, 0.72, 0.085, 0.07, 1, 8, PI / 2)
+          lump(wt >= 4 ? 0xffdf78 : iron, 0, -0.69, 1.1 + wt * 0.03, 0.24 + wt * 0.02, 0.24 + wt * 0.02, 0.26 + wt * 0.02)
+          const flanges = wt >= 3 ? 8 : wt >= 2 ? 6 : 4
+          for (let i = 0; i < flanges; i++)
+            box(edge, 0, -0.69, 1.1 + wt * 0.03, 0.52 + wt * 0.05, 0.048, 0.22 + wt * 0.02, 0, 0, (i * PI) / flanges)
+          if (wt >= 2) cyl(wTrim, 0, -0.69, 1.38 + wt * 0.04, 0.07, 0.22, 0, 6, PI / 2)
+          if (wt >= 4) lump(0xffdf78, 0, -0.69, 1.18, 0.14, 0.14, 0.14)
           if (wRune) {
             cyl(wRune, 0, -0.69, 0.72, 0.08, 0.06, 1, 8, PI / 2)
-            for (let i = 0; i < 4; i++) box(wRune, 0, -0.69, 1.1, 0.61, 0.022, 0.09, 0, 0, (i * PI) / 4)
+            for (let i = 0; i < 4; i++) box(wRune, 0, -0.69, 1.1 + wt * 0.03, 0.61, 0.022, 0.09, 0, 0, (i * PI) / 4)
           }
           return
         }
         if (weapon === 'fencing') {
           beam(timber, 0, -0.69, -0.078, 0, -0.69, 0.374, 0.076)
-          lump(gold, 0, -0.69, 0.348, 0.231, 0.203, 0.106)
-          cyl(edge, 0, -0.69, 1.027, 0.058, 1.432, 0.09, 6, PI / 2)
+          lump(wTrim, 0, -0.69, 0.348, 0.21 + wt * 0.025, 0.18 + wt * 0.025, 0.1 + wt * 0.015)
+          if (wt >= 2) box(wTrim, 0, -0.69, 0.36, 0.52 + wt * 0.04, 0.05, 0.06)
+          if (wt >= 3) lump(wRune || (wt >= 4 ? 0xffdf78 : edge), 0, -0.69, 0.41, 0.085, 0.085, 0.085)
+          cyl(edge, 0, -0.69, 1.027 + wt * 0.03, 0.058, 1.432 + wt * 0.08, 0.09, 6, PI / 2)
+          if (wt >= 4) box(0xffdf78, 0, -0.65, 1.02, 0.024, 0.024, 1.08)
           if (wRune) {
             lump(wRune, 0, -0.69, 0.42, 0.075, 0.075, 0.075)
             box(wRune, 0, -0.65, 0.9, 0.028, 0.028, 0.85)
           }
           return
         }
+        // Sword (blade): tier 0 plain steel → tier 1 brass guard → tier 2 winged falcon → tier 3 broad moonsteel → tier 4 blazing Lichtbrecher
         box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
-        box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
-        box(edge, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
-        box(wRune || 0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
+        box(wTrim, 0, -0.69, 0.448, 0.46 + wt * 0.07, 0.095 + wt * 0.012, 0.09 + wt * 0.008)
+        if (wt >= 2) {
+          for (const s of [-1, 1]) box(wTrim, s * (0.28 + wt * 0.03), -0.69, 0.53, 0.14, 0.08, 0.07, 0, -s * 0.45)
+        }
+        const bladeLen = 0.95 + wt * 0.07
+        box(edge, 0, -0.69, 0.46 + bladeLen * 0.5, 0.145 + wt * 0.016, 0.066, bladeLen)
+        box(wRune || (wt >= 4 ? 0xffdf78 : wt >= 3 ? 0xe7c8ff : 0x86abca), 0, -0.654, 0.46 + bladeLen * 0.5, 0.055, 0.028, bladeLen - 0.04)
+        if (wt >= 3) lump(wRune || (wt >= 4 ? 0xffdf78 : edge), 0, -0.69, 0.45, 0.075, 0.075, 0.075)
         if (wRune) {
-          box(wRune, 0, -0.726, 0.959, 0.055, 0.028, 0.97)
+          box(wRune, 0, -0.726, 0.46 + bladeLen * 0.5, 0.055, 0.028, bladeLen - 0.04)
           for (const z of [0.66, 0.94, 1.22])
             box(wRune, 0, -0.69, z, 0.115, 0.078, 0.036, 0, 0.55)
           lump(wRune, 0, -0.69, 0.45, 0.068, 0.068, 0.068)
         }
-        cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
-        lump(gold, 0, -0.696, -0.123, 0.096)
+        cyl(wt >= 4 ? 0xffdf78 : 0xe4f6ff, 0, -0.69, 0.48 + bladeLen + 0.08, 0.092 + wt * 0.008, 0.218 + wt * 0.02, 0, 4, PI / 2)
+        lump(wTrim, 0, -0.696, -0.123, 0.096 + wt * 0.012)
       })
     }
   }
@@ -2728,15 +2810,51 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   }
   let shield
   if (shieldTier !== undefined && !bow && weapon !== 'crossbow') {
-    shield = part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier + (shieldRune || ''), () => {
-      cyl(gold, 0, 0, 0, 0.432, 0.095, 1, 12, 0, 0, PI / 2)
-      cyl(tierColor(shieldTier, 0x673318), 0.053, 0, 0, 0.376, 0.064, 1, 12, 0, 0, PI / 2)
-      lump(sRune || gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
+    const st = shieldTier || 0
+    const sTrim = st >= 4 ? 0xffdf78 : st >= 3 ? gold : st >= 2 ? 0xc8def0 : st >= 1 ? 0xd9a14a : iron
+    shield = part(parts[3], 0.168, -0.454, 0.131, 'buckler' + st + (shieldRune || ''), () => {
+      const r = 0.4 + st * 0.028
+      cyl(sTrim, 0, 0, 0, r, 0.095, 1, st >= 3 ? 16 : 12, 0, 0, PI / 2)
+      cyl(tierColor(st, 0x673318), 0.053, 0, 0, r - 0.055, 0.064, 1, st >= 3 ? 16 : 12, 0, 0, PI / 2)
+      lump(sRune || (st >= 4 ? 0xffdf78 : sTrim), 0.121, 0, 0, 0.082 + st * 0.008, 0.135 + st * 0.01, 0.135 + st * 0.01)
+      if (st >= 2) {
+        box(sTrim, 0.085, 0, 0, 0.022, r * 1.45, 0.055)
+        box(sTrim, 0.085, 0, 0, 0.022, 0.055, r * 1.45)
+      }
+      if (st >= 3) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i * PI) / 4
+          lump(st >= 4 ? 0xffdf78 : 0xd7a1ff, 0.09, Math.cos(a) * (r - 0.07), Math.sin(a) * (r - 0.07), 0.032)
+        }
+      }
       if (sRune) {
         box(sRune, 0.095, 0, 0, 0.025, 0.56, 0.06)
         box(sRune, 0.095, 0, 0, 0.025, 0.06, 0.56)
       }
     })
+  }
+  let legendAura
+  if (hand && (weaponTier || 0) >= 4) {
+    legendAura = new T.Group()
+    const auraMat = new T.MeshBasicMaterial({
+      color: (weaponTier || 0) >= 5 ? 0xff94a8 : 0xffdf78,
+      transparent: true,
+      opacity: 0.58,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+    })
+    const ringGeo = new T.TorusGeometry(0.18, 0.014, 6, 20)
+    const auraRing = new T.Mesh(ringGeo, auraMat)
+    const moteGeo = new T.OctahedronGeometry(0.032)
+    for (let i = 0; i < 4; i++) {
+      const a = (i * PI) / 2
+      const mote = new T.Mesh(moteGeo, auraMat)
+      mote.position.set(Math.cos(a) * 0.24, Math.sin(a) * 0.24, (i % 2 ? 1 : -1) * 0.08)
+      legendAura.add(mote)
+    }
+    legendAura.add(auraRing)
+    legendAura.position.set(0, -0.69, bow ? 0.08 : ['axe', 'magic', 'crossbow'].includes(weapon) ? 1.28 : weapon === 'mace' ? 1.18 : 1.12)
+    hand.add(legendAura)
   }
   if (hand || weapon === 'wrestle' || weapon === 'gather') {
     const tip = bow
@@ -2795,6 +2913,11 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     if (sigil) {
       sigil.rotation.y = t * 1.9
       sigil.scale.setScalar(1 + 0.12 * sin(4 * t))
+    }
+    if (legendAura) {
+      legendAura.rotation.z = t * 1.5
+      legendAura.rotation.y = sin(t * 1.1) * 0.35
+      legendAura.scale.setScalar(0.94 + 0.1 * sin(t * 3.4))
     }
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     if (root.motion) hit = 0
