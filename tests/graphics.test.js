@@ -588,3 +588,42 @@ test('No creature in creatures.js falls through into the slime/toad fallback bra
     assert.equal(m.children.length, 1, type + ' keeps its own single body')
   }
 })
+
+test('Engraved runes appear visually on 2D item artwork and on 3D weapon and shield meshes', async () => {
+  const { art } = await import('../client/itemArt.js')
+  const plainIcon = art('sword')
+  const emberIcon = art('sword', 'ember')
+  const frostIcon = art('bow', 'frost')
+  const wardIcon = art('shield', 'ward')
+  const focusIcon = art('wand', 'focus')
+  assert.ok(!plainIcon.includes('rune-mark'))
+  for (const [html, id] of [
+    [emberIcon, 'ember'],
+    [frostIcon, 'frost'],
+    [wardIcon, 'ward'],
+    [focusIcon, 'focus'],
+  ]) {
+    assert.ok(html.includes('rune-etched rune-' + id), id)
+    assert.ok(html.includes('data-rune-id="' + id + '"'), id)
+    assert.ok(html.includes('<svg viewBox="0 0 16 16">'), id)
+  }
+
+  // 3D models: runed weapons & shields include distinct engraved rune geometry.
+  const vertexCount = (m) => {
+    let n = 0
+    m.traverse((o) => {
+      if (o.geometry?.attributes?.position) n += o.geometry.attributes.position.count
+    })
+    return n
+  }
+  for (const weapon of ['blade', 'axe', 'mace', 'fencing', 'archery', 'crossbow', 'magic']) {
+    const base = hero('hero', 0, weapon, '', { weaponTier: 2, shieldTier: 2 })
+    const runed = hero('hero', 0, weapon, '', {
+      weaponTier: 2,
+      shieldTier: 2,
+      weaponRune: weapon === 'magic' ? 'focus' : 'ember',
+      shieldRune: 'ward',
+    })
+    assert.ok(vertexCount(runed) > vertexCount(base), weapon + ' must add 3D rune geometry')
+  }
+})

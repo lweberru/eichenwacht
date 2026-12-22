@@ -169,7 +169,7 @@ function description(p, now, k, { button, tags }) {
     '<div class="pack-detail" data-drag="' +
     (k === 'potion' ? 'act8' : k) +
     '">' +
-    art(k) +
+    art(k, p.enchants?.[k]) +
     '<div><strong>' +
     gearName(k) +
     ' × ' +
@@ -209,7 +209,7 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
           '" style="--quality:' +
           color +
           '">' +
-          art(k) +
+          art(k, p.enchants?.[k]) +
           (active(p, k) ? '<b>✓</b>' : '') +
           (count > 1 ? '<i>' + count + '</i>' : '') +
           '<span>' +

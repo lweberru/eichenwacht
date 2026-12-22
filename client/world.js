@@ -651,7 +651,7 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
       (run && p.sp > 1 ? (p.mount ? 1.32 : 1.56) : 1)
   const climbing = grade > 0.48 && !inWater
   const factor = climbing ? (p.sp > 0 ? 0.38 + rank(p, 'climb') * 0.0035 : 0.25) / Math.max(1, grade) : 1
-  const leapFloor = p.mount ? (run ? 13.8 : 11.4) : run ? 10.4 : 8.6
+  const leapFloor = p.mount ? (run ? 16.5 : 13.5) : run ? 10.4 : 8.6
   const pace = air ? Math.max(speed, leapFloor) / Math.max(1, grade * 1.35) : speed * factor
   return pace * (p.slow > now ? 0.45 : p.aimUntil > now ? 0.62 : 1)
 }

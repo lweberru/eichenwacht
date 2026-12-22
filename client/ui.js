@@ -1376,6 +1376,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       Object.keys(elixirs).map((k) => p[k] > state.now),
                       p.weapon,
                       p.equipment,
+                      p.enchants,
                       p.wear,
                       p.mount,
                       p.steeds,

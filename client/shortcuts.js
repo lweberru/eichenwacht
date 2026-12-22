@@ -1,7 +1,8 @@
 import { slotKey } from './keyboard.js'
 import { remaining, techniques, cooldownDial } from './combat.js'
+import { spellStatus } from './spellRack.js'
 import { spells, names, recipes, skills } from './world.js'
-import { gear, craftingQuantity } from './equipment.js'
+import { gear, craftingQuantity, equipped } from './equipment.js'
 import { rank, weapons } from './progression.js'
 import { art } from './itemArt.js'
 import { fieldMagic } from './elements.js'
@@ -30,7 +31,17 @@ export function pin(p, key) {
   )
 }
 
-function symbol(v, icon) {
+function itemRune(p, v) {
+  if (!p?.enchants || !v) return
+  if (p.enchants[v.image]) return p.enchants[v.image]
+  if (p.enchants[v.key]) return p.enchants[v.key]
+  const mode = v.switchTo || (weapons[v.key] ? v.key : null)
+  if (mode) {
+    const id = equipped(p, mode)?.id
+    if (id && p.enchants[id]) return p.enchants[id]
+  }
+}
+function symbol(v, icon, p) {
   if (v.special !== undefined) {
     const t = techniques[v.mode][v.special]
     return (
@@ -42,7 +53,7 @@ function symbol(v, icon) {
   if (v.page && !v.image)
     return '<span class="art command">' + icon(v.page === 'chronicle' ? 'quests' : v.page) + '</span>'
   const badge = v.field ? '◎' : v.craft ? '⚒' : v.action === 1 ? '⚔' : ''
-  return art(v.image) + (badge ? '<i class="action-badge">' + badge + '</i>' : '')
+  return art(v.image, itemRune(p, v)) + (badge ? '<i class="action-badge">' + badge + '</i>' : '')
 }
 
 function slotButtons(p, icon, selected, pick) {
@@ -63,7 +74,7 @@ function slotButtons(p, icon, selected, pick) {
           '" title="' +
           v.title +
           '">' +
-          symbol(v, icon) +
+          symbol(v, icon, p) +
           '<b>' +
           i +
           '</b></button>'
@@ -152,7 +163,7 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
           '<div class="row key-entry" data-drag="' +
           key +
           '">' +
-          symbol(v, icon) +
+          symbol(v, icon, p) +
           '<div><strong>' +
           v.title +
           '</strong>' +
@@ -224,7 +235,10 @@ export function refreshBar(bar, p, icon, now) {
       v = shortcut(p, k, now)
     const ranged = weapons[v.mode || v.switchTo || gear[k]?.slot]?.group === 'ranged'
     const count = ranged ? (p.freeCombat ? '∞' : p.bag.arrow || 0) : v.count
-    const signature = [slotKey(i), k, v.title, v.image, v.hint, v.reason, v.active, count].join('/')
+    const spellIssue = v.spell ? spellStatus(p, v.spell, now).reason : ''
+    const reasonText = v.reason || spellIssue
+    const rune = itemRune(p, v) || ''
+    const signature = [slotKey(i), k, v.title, v.image, rune, v.hint, reasonText, v.active, count].join('/')
     const timer =
       v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
     const wait = remaining(p, timer, now)
@@ -232,7 +246,9 @@ export function refreshBar(bar, p, icon, now) {
     b.dataset.timer = wait ? Math.ceil(wait) + 's' : ''
     if (signature === b.dataset.signature) continue
     b.dataset.signature = signature
-    b.dataset.hint = [v.hint, v.reason].filter(Boolean).join(' · ')
+    const hintText = [v.hint, reasonText].filter(Boolean).join(' · ')
+    b.dataset.hint = hintText
+    b.title = [v.title, reasonText || v.hint].filter(Boolean).join(' · ')
     b.setAttribute('aria-label', v.title)
     b.classList.toggle('locked', !!v.locked)
     b.classList.toggle('chosen', !!v.active)

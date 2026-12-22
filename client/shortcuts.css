@@ -31,6 +31,39 @@
   border-radius: 50%;
   border: 1px solid #e8c78b;
 }
+.token.rune-etched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at 76% 24%, color-mix(in srgb, var(--rune) 42%, transparent), transparent 65%);
+}
+.token > .rune-mark {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  background: #0d121be6;
+  border: 1px solid var(--rune);
+  box-shadow: 0 0 6px var(--rune);
+  z-index: 2;
+  pointer-events: none;
+}
+.token > .rune-mark svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--rune);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px var(--rune));
+}
 .art.command {
   display: grid;
   place-items: center;

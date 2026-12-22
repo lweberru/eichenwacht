@@ -152,10 +152,17 @@ function escapeReg(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
+const phoneticAliases = {
+  pera: ['vera', 'bera', 'perra', 'händlerin', 'händler', 'gewürzhändlerin'],
+  hanne: ['hannah', 'hanna', 'händlerin', 'händler', 'kornhändlerin'],
+  oda: ['oder', 'händlerin', 'händler', 'erzhändlerin'],
+  tamo: ['timo', 'händler', 'schiffsausrüster'],
+  vale: ['wale', 'wahl', 'händler', 'pfandleiher'],
+}
 function nameAliases(n) {
   const full = n.name.toLowerCase()
   const parts = full.split(/\s+/).filter((w) => w.length >= 3 && !['könig', 'hauptmann'].includes(w))
-  return [...new Set([full, ...parts])]
+  return [...new Set([full, ...parts, ...(phoneticAliases[n.id] || [])])]
 }
 
 function stripName(text, n) {
@@ -252,7 +259,11 @@ export class Dialogue {
     this.speakers = [...game.quests.people, ...traders, ...residents.filter((n) => n.court)]
   }
   speakerFor(n) {
-    return n.court ? n : n.market || this.game.quests.people.find((o) => o.id === n.id)
+    return n.court || n.market ? n : this.game.quests.people.find((o) => o.id === n.id)
+  }
+  speakerDist(p, n, speaker) {
+    const d = dist(p, speaker)
+    return n.market ? Math.min(d, dist(p, n.market)) : d
   }
   findAddressed(p, text) {
     const clean = foldWords(text)
@@ -264,9 +275,9 @@ export class Dialogue {
       if (p.room && !p.room.royal) continue
       const speaker = this.speakerFor(n)
       if (!speaker) continue
-      const maxD = n.market || n.court ? 6.5 : 6.0
-      const d = dist(p, speaker)
-      if (d > maxD || d >= bestDist || !sight(p, speaker)) continue
+      const maxD = n.market ? 9.0 : n.court ? 6.5 : 6.0
+      const d = this.speakerDist(p, n, speaker)
+      if (d > maxD || d >= bestDist || (!sight(p, speaker) && (!n.market || !sight(p, n.market)))) continue
       const matched = nameAliases(n).some((alias) =>
         new RegExp('(?:^|\\s)' + escapeReg(alias) + '(?:$|\\s)', 'u').test(clean),
       )
@@ -304,8 +315,8 @@ export class Dialogue {
       s.away ||
       !!p.room?.royal !== !!n.court ||
       combatTime(p, this.game.now) > 0 ||
-      dist(p, speaker) > 9.5 ||
-      !sight(p, speaker)
+      this.speakerDist(p, n, speaker) > (n.market ? 11 : 9.5) ||
+      (!sight(p, speaker) && (!n.market || !sight(p, n.market)))
     ) {
       this.closeVoiceTalk(s, false)
     }
@@ -377,7 +388,11 @@ export class Dialogue {
     const { game } = this,
       { p, send } = s
     const speaker = this.speakerFor(n)
-    if (!speaker || dist(p, speaker) > 9.5 || !sight(p, speaker)) {
+    if (
+      !speaker ||
+      this.speakerDist(p, n, speaker) > (n.market ? 11 : 9.5) ||
+      (!sight(p, speaker) && (!n.market || !sight(p, n.market)))
+    ) {
       this.closeVoiceTalk(s, false)
       return
     }
@@ -442,7 +457,10 @@ export class Dialogue {
     }
     if (s.pendingTalk !== pending || game.online.get(p.id) !== s) return
     s.pendingTalk = null
-    if (dist(p, speaker) > 9.5 || !sight(p, speaker)) {
+    if (
+      this.speakerDist(p, n, speaker) > (n.market ? 11 : 9.5) ||
+      (!sight(p, speaker) && (!n.market || !sight(p, n.market)))
+    ) {
       this.closeVoiceTalk(s, false)
       return
     }
@@ -531,9 +549,10 @@ export class Dialogue {
     if (m.action === 'close') return this.closeVoiceTalk(s, false)
     const n = residents.find((n) => n.id === m.npc)
     if (!n) return
-    const speaker = n.court ? n : n.market || game.quests.people.find((o) => o.id === n.id)
+    const speaker = this.speakerFor(n)
     const near = () =>
-      dist(p, speaker) <= (s.talkNpc === n.id ? 9.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6)
+      this.speakerDist(p, n, speaker) <=
+      (s.talkNpc === n.id ? (n.market ? 11 : 9.5) : n.court ? 2.9 : n.market ? 5.55 : 2.6)
     const memory = game.db.dialogues?.[p.id]
     const turns = memory?.[n.id] || []
     const post = (data) => send({ dialogue: n.id, ...data })

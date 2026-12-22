@@ -13,20 +13,45 @@ import {
 } from './bindings.js'
 import { art } from './itemArt.js'
 
+const shortReagent = {
+  herb: 'Kraut',
+  resin: 'Harz',
+  shard: 'Spl.',
+  dew: 'Tau',
+  nettle: 'Nessel',
+  sunleaf: 'Sonne',
+  bell: 'Glocke',
+  ember: 'Glut',
+  moss: 'Moos',
+  lotus: 'Lotus',
+  lily: 'Lilie',
+  rose: 'Rose',
+  root: 'Wurzel',
+}
+
 export function spellStatus(p, key, now) {
   const s = spells[key],
     wait = Math.ceil(remaining(p, key, now))
   const missing = p.freeCombat ? [] : Object.entries(s.cost).filter(([id, n]) => (p.bag[id] || 0) < n)
+  const lock = shortcut(p, key).reason
   const reason =
-    shortcut(p, key).reason ||
+    lock ||
     (wait
-      ? 'In Erholung'
+      ? 'In Erholung (' + wait + ' s)'
       : p.mp < s.mana
-        ? 'Zu wenig Mana'
+        ? 'Zu wenig Mana (' + Math.floor(p.mp) + '/' + s.mana + ')'
         : missing.length
-          ? 'Fehlt · ' + missing.map(([id]) => names[id]).join(', ')
+          ? 'Fehlt: ' + missing.map(([id, n]) => (n > 1 ? n + ' × ' : '') + (names[id] || id)).join(', ')
           : '')
-  return { reason, wait }
+  const badge =
+    lock || wait
+      ? ''
+      : p.mp < s.mana
+        ? 'MP'
+        : missing.length
+          ? shortReagent[missing[0][0]] || (names[missing[0][0]] || missing[0][0]).slice(0, 6)
+          : ''
+  return { reason, wait, badge }
 }
 
 export function spellRack(send, cast, notice, icon) {
@@ -158,10 +183,15 @@ export function spellRack(send, cast, notice, icon) {
         ? spells[selected].name + ' · Ziel wählen'
         : 'Ordnen (' + total + '/' + maxRackTotal + ') · aus B ziehen'
       : key && spells[key]
-        ? spells[key].name + ' · ' + spells[key].mana + ' MP'
-        : terrain
-          ? 'Ziel am Boden wählen'
-          : total + '/' + maxRackTotal + ' Zauber'
+        ? (() => {
+            const st = state ? spellStatus(state.me, key, state.now) : null
+            info.classList.toggle('warn', !!st?.reason)
+            return st?.reason
+              ? spells[key].name + ' · ' + st.reason
+              : spells[key].name + ' · ' + spells[key].mana + ' MP'
+          })()
+        : (info.classList.remove('warn'),
+          terrain ? 'Ziel am Boden wählen' : total + '/' + maxRackTotal + ' Zauber')
     if (info.textContent !== text) info.textContent = text
   }
 
@@ -273,7 +303,7 @@ export function spellRack(send, cast, notice, icon) {
       const k = b.dataset.rune,
         s = spells[k],
         field = terrain && !!fieldMagic[k]
-      const { reason, wait } = spellStatus(p, k, state.now)
+      const { reason, wait, badge } = spellStatus(p, k, state.now)
       const mode = selecting
         ? 'sort'
         : !p.book.includes(k)
@@ -287,7 +317,7 @@ export function spellRack(send, cast, notice, icon) {
                 : 'ready'
       cooldownDial(b, p, k, state.now)
       const desc = spellText(p, k, s, state.now)
-      const sig = [mode, selected === k, field, reason, desc].join('/')
+      const sig = [mode, selected === k, field, reason, badge, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = field ? 'field.' + k : k
@@ -299,7 +329,7 @@ export function spellRack(send, cast, notice, icon) {
       b.title = title
       b.setAttribute('aria-label', title)
       b.lastElementChild.textContent =
-        mode === 'learn' ? s.level : mode === 'wait' ? '' : mode === 'spent' ? '!' : field ? '◎' : ''
+        mode === 'learn' ? s.level : mode === 'wait' ? '' : mode === 'spent' ? badge || '!' : field ? '◎' : ''
     }
     label()
   }

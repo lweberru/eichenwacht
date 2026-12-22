@@ -33,9 +33,9 @@ const fallback = { melee: 'sword', ranged: 'bow', magic: 'wand' }
 const starter = { melee: 'Übungsklinge', magic: 'Übungsstab' }
 const keys = { melee: 'blade', ranged: 'ranged', magic: 'magic' }
 const seconds = (n) => (n / 1000).toFixed(2).replace('.', ',') + ' s'
-function image(k) {
+function image(k, runeId) {
   const o = cloth(k)
-  if (!o) return art(k)
+  if (!o) return art(k, runeId)
   return (
     '<span class="art garment" style="--dye:#' +
     o.cloth.toString(16).padStart(6, '0') +
@@ -79,7 +79,7 @@ function socket(p, place, selected) {
     '" style="--edge:' +
     quality(k).color +
     '">' +
-    image(k || fallback[place] || place) +
+    image(k || fallback[place] || place, k && p.enchants?.[k]) +
     '<span>' +
     label +
     '</span>' +
@@ -102,7 +102,7 @@ function stockButton(p, k, selected) {
     '" style="--edge:' +
     quality(k).color +
     '">' +
-    image(k) +
+    image(k, p.enchants?.[k]) +
     '<span>' +
     stockName(k) +
     '</span>' +
@@ -381,7 +381,7 @@ export function characterSheet(p, now, view) {
 export function showFigure(main, p, view) {
   main.querySelector('[data-hero-name]').textContent = p.name
   const el = main.querySelector('.kit-model')
-  const key = JSON.stringify([p.color, p.look, p.outfit, p.equipment, p.weapon, view.angle])
+  const key = JSON.stringify([p.color, p.look, p.outfit, p.equipment, p.enchants, p.weapon, view.angle])
   if (key !== view.key) {
     modelPreview(el, p, view.angle)
     view.canvas = el.firstChild

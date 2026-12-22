@@ -310,31 +310,33 @@ test('Mounted riders can jump over rivers without dismounting, get a higher leap
   p.skills.tame = 10
   p.steeds = ['pinto']
   p.mount = 'pinto'
-  Object.assign(p, { x: river(0) - 3.0, z: 0, litUntil: g.now + 60000 })
+  // Wide wilderness river at z = 120 (~8.2 m water width)
+  const z = 120
+  Object.assign(p, { x: river(z) - 4.8, z, litUntil: g.now + 60000 })
   g.handle(a, { op: 'move', dx: 1, dz: 0, run: true })
   g.handle(a, { op: 'leap' })
   const start = g.now
-  assert.equal(p.cooldowns.leap, start + 1000)
+  assert.equal(p.cooldowns.leap, start + 1250)
   assert.equal(p.sp, 93)
-  assert(leap(p, start + 360) > 1.55)
-  assert(Math.abs(leapPhase(p, start + 360) - 0.5) < 0.01)
+  assert(leap(p, start + 480) > 1.8)
+  assert(Math.abs(leapPhase(p, start + 480) - 0.5) < 0.02)
   let sawSprinting = false
-  for (let i = 1; i <= 16; i++) {
+  for (let i = 1; i <= 22; i++) {
     g.tick(0.05, start + i * 50)
     const snap = g.snapshot(a).entities.find((o) => o.id === p.id)
     if (snap?.sprinting) sawSprinting = true
   }
   assert.ok(sawSprinting, 'server broadcasts sprinting state for gallop/run animations')
-  assert.equal(p.mount, 'pinto', 'mount stays saddled when clearing the river in midair')
-  assert(p.x > river(0) + 2.32, 'mounted jump clears the river width')
+  assert.equal(p.mount, 'pinto', 'mount stays saddled when clearing wide wilderness river in midair')
+  assert(p.x > river(z) + 4.2, 'mounted jump clears wide wilderness river')
   assert(!p.swimMeters && p.litUntil > g.now && !leap(p, g.now))
 
   // Landing short inside deep water still safely dismounts once airborne ends.
   Object.assign(p, { x: river(0) - 2.6, z: 0 })
-  g.now = start + 1200
+  g.now = start + 1500
   g.handle(a, { op: 'move', dx: 0, dz: 0 })
   g.handle(a, { op: 'leap' })
   p.x = river(0)
-  for (let i = 1; i <= 16; i++) g.tick(0.05, g.now + 50)
+  for (let i = 1; i <= 22; i++) g.tick(0.05, g.now + 50)
   assert.equal(p.mount, null)
 })

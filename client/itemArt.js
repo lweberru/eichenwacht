@@ -1,4 +1,13 @@
 import { gear, qualities } from './equipment.js'
+import { runes } from './enchanting.js'
+
+const runePaths = {
+  // Engraved rune glyphs drawn directly onto enchanted item icons.
+  ember: 'M8 1.5L11.8 6.5L9.2 8.2L11.5 14.5L5.2 9.4L7.6 7.8L4.5 4.2Z',
+  frost: 'M8 1.5V14.5M3 4.5L13 11.5M13 4.5L3 11.5M6.2 3L8 4.8L9.8 3M6.2 13L8 11.2L9.8 13',
+  ward: 'M8 1.5V14.5M3.5 3.5L8 8L12.5 3.5M5 11.5L8 8.8L11 11.5',
+  focus: 'M5 1.8V14.2M5 3.5L12 7M5 7.5L11.5 11',
+}
 
 // Names follow the painted rows, from left to right. Higher tiers share a
 // silhouette, with a matching rarity edge and numeral in the lower left.
@@ -65,13 +74,14 @@ register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet br
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
 artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')
-export function art(id) {
+export function art(id, runeId) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)
   const key = piece?.base || (scroll || id === 'parchment' ? 'scroll' : id)
   const style = artwork.get(key)
   if (!style) return ''
   const rank = piece && piece.tier
+  const etched = runeId && runes[runeId]
   const badge = scroll
     ? '<i style="' + artwork.get(scroll) + '"></i>'
     : rank
@@ -81,13 +91,30 @@ export function art(id) {
         ['I', 'II', 'III', 'IV', 'V', 'VI'][rank] +
         '</b>'
       : ''
+  const runeMark = etched
+    ? '<em class="rune-mark" data-rune-id="' +
+      etched.id +
+      '" title="' +
+      etched.name +
+      '"><svg viewBox="0 0 16 16"><path d="' +
+      runePaths[etched.id] +
+      '"/></svg></em>'
+    : ''
+  const glowStyle = etched
+    ? ';--rune:' + etched.color + ';box-shadow:inset 0 0 13px ' + etched.color + ',0 0 6px ' + etched.color + '88'
+    : piece?.glow
+      ? ';box-shadow:inset 0 0 12px #' + piece.glow.toString(16).padStart(6, '0')
+      : ''
   return (
-    '<span class="art token" aria-hidden="true" style="' +
+    '<span class="art token' +
+    (etched ? ' rune-etched rune-' + etched.id : '') +
+    '" aria-hidden="true" style="' +
     style +
-    (piece?.glow ? ';box-shadow:inset 0 0 12px #' + piece.glow.toString(16).padStart(6, '0') : '') +
+    glowStyle +
     (rank ? ';border-color:' + qualities[rank].color : '') +
     '">' +
     badge +
+    runeMark +
     '</span>'
   )
 }

@@ -13,6 +13,7 @@ import { blueprints, layout } from './estate.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
 import { gear, qualities } from './equipment.js'
+import { runes } from './enchanting.js'
 import { sentinel } from './foes.js'
 import { livestock } from './livestock.js'
 import { quadruped, flying } from './wildlife.js'
@@ -40,7 +41,7 @@ const timber = 0x663925,
 const mat = detailMaterial(),
   figure = figureMaterial()
 const wood = new Set([timber, oak, cut, 0x92502a, 0x674029, 0x553320])
-const windows = new Set([0xffcc54, 0xffbf5c, 0xffb343, 0xffbf6a, 0xffc859])
+const windows = new Set([0xffcc54, 0xffbf5c, 0xffb343, 0xffbf6a, 0xffc859, 0xff6e26, 0x58e4ff, 0xf6c94c, 0xc278ff])
 const primitive = new Map(),
   templates = new Map()
 const v = new T.Vector3(),
@@ -1924,7 +1925,9 @@ function transport(root, kind) {
 }
 
 export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '', kit = {}) {
-  const { mount, lit, armorTier, shieldTier, weaponTier } = kit
+  const { mount, lit, armorTier, shieldTier, weaponTier, weaponRune, shieldRune } = kit
+  const wRune = weaponRune && runes[weaponRune]?.hex
+  const sRune = shieldRune && runes[shieldRune]?.hex
   const pieces = {}
   let sigil, light
   for (const id of kit.accessories?.split(',') || []) {
@@ -2526,12 +2529,18 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         oval(pieces.ring, 0.03, 0, 0.026, 0.014, 0.021, 0.022)
       })
     if (!npc && j < 0 && weapon !== 'wrestle' && weapon !== 'gather') {
-      hand = part(forearm, 0, 0.29, -0.012, 'hand-' + weapon + (weaponTier || 0), () => {
+      hand = part(
+        forearm,
+        0,
+        0.29,
+        -0.012,
+        'hand-' + weapon + (weaponTier || 0) + (weaponRune || ''),
+        () => {
         if (bow) {
           // Recurved limbs, wrapped grip and a taut string.
           cyl(timber, 0, -0.68, 0.083, 0.061, 0.41, 1, 8)
           for (const s of [-1, 1]) {
-            cyl(gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
+            cyl(wRune || gold, 0, -0.68 + s * 0.185, 0.083, 0.082, 0.08)
             sweep(
               'bow' + s,
               tierColor(weaponTier, 0xbb6829),
@@ -2548,6 +2557,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
               -0.68,
               0,
             )
+            if (wRune) {
+              box(wRune, 0, -0.68 + s * 0.48, 0.02, 0.068, 0.16, 0.068)
+              lump(wRune, 0, -0.68 + s * 0.78, -0.21, 0.052)
+            }
             oval(gold, 0, -0.68 + s * 0.958, -0.326, 0.037, 0.068, 0.036)
           }
           cyl(linen, 0, -0.68, -0.316, 0.008, 1.974, 1, 6)
@@ -2599,11 +2612,17 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         }
         if (weapon === 'axe') {
           beam(timber, 0, -0.69, -0.21, 0, -0.69, 1.26, 0.092)
-          for (const z of [0.38, 0.91, 1.22]) cyl(gold, 0, -0.69, z, 0.064, 0.043, 1, 9, PI / 2)
+          for (const z of [0.38, 0.91, 1.22]) cyl(wRune || gold, 0, -0.69, z, 0.064, 0.043, 1, 9, PI / 2)
           beam(iron, -0.17, -0.69, 1.08, 0.24, -0.69, 1.08, 0.16)
           oval(edge, 0.24, -0.69, 1.06, 0.194, 0.054, 0.271)
           oval(iron, 0.19, -0.69, 1.08, 0.172, 0.062, 0.214)
-          lump(gold, 0, -0.62, 1.08, 0.056)
+          lump(wRune || gold, 0, -0.62, 1.08, 0.056)
+          if (wRune) {
+            for (const s of [-1, 1]) {
+              box(wRune, 0.23, -0.69 + s * 0.038, 1.07, 0.12, 0.018, 0.035, 0, 0.5)
+              box(wRune, 0.23, -0.69 + s * 0.038, 1.07, 0.035, 0.018, 0.14)
+            }
+          }
           return
         }
         if (weapon === 'crossbow') {
@@ -2625,15 +2644,16 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
               -0.69,
               0,
             )
+            if (wRune) box(wRune, s * 0.36, -0.66, 0.79, 0.18, 0.038, 0.044, 0, -s * 0.42)
             beam(linen, s * 0.68, -0.69, 0.47, 0, -0.55, -0.03, 0.014)
           }
-          beam(gold, 0, -0.55, -0.03, 0, -0.55, 1.24, 0.026)
+          beam(wRune || gold, 0, -0.55, -0.03, 0, -0.55, 1.24, 0.026)
           return
         }
         if (weapon === 'magic') {
           beam(timber, 0, -0.69, -0.34, 0, -0.69, 1.08, 0.079)
           for (const z of [-0.32, 0.19, 0.61, 0.89, 0.97])
-            cyl(gold, 0, -0.69, z, 0.064, 0.041, 1, 9, PI / 2)
+            cyl(wRune || gold, 0, -0.69, z, 0.064, 0.041, 1, 9, PI / 2)
           for (const s of [-1, 1])
             sweep(
               'crown' + s,
@@ -2650,25 +2670,42 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
               -0.69,
               0,
             )
-          lump(tierColor(weaponTier, 0x68edff), 0, -0.69, 1.216, 0.094, 0.088, 0.19)
+          lump(wRune || tierColor(weaponTier, 0x68edff), 0, -0.69, 1.216, 0.094, 0.088, 0.19)
+          if (wRune) {
+            for (const s of [-1, 1]) box(wRune, s * 0.145, -0.69, 1.22, 0.03, 0.03, 0.16)
+          }
           return
         }
         if (weapon === 'mace') {
           beam(timber, 0, -0.69, -0.12, 0, -0.69, 1.15, 0.106)
           lump(iron, 0, -0.69, 1.1, 0.262, 0.248, 0.273)
           for (let i = 0; i < 4; i++) box(edge, 0, -0.69, 1.1, 0.577, 0.05, 0.225, 0, 0, (i * PI) / 4)
+          if (wRune) {
+            cyl(wRune, 0, -0.69, 0.72, 0.08, 0.06, 1, 8, PI / 2)
+            for (let i = 0; i < 4; i++) box(wRune, 0, -0.69, 1.1, 0.61, 0.022, 0.09, 0, 0, (i * PI) / 4)
+          }
           return
         }
         if (weapon === 'fencing') {
           beam(timber, 0, -0.69, -0.078, 0, -0.69, 0.374, 0.076)
           lump(gold, 0, -0.69, 0.348, 0.231, 0.203, 0.106)
           cyl(edge, 0, -0.69, 1.027, 0.058, 1.432, 0.09, 6, PI / 2)
+          if (wRune) {
+            lump(wRune, 0, -0.69, 0.42, 0.075, 0.075, 0.075)
+            box(wRune, 0, -0.65, 0.9, 0.028, 0.028, 0.85)
+          }
           return
         }
         box(timber, 0, -0.684, 0.22, 0.085, 0.085, 0.68)
         box(gold, 0, -0.69, 0.448, 0.53, 0.105, 0.094)
         box(edge, 0, -0.69, 0.963, 0.155, 0.066, 0.991)
-        box(0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
+        box(wRune || 0x86abca, 0, -0.654, 0.959, 0.055, 0.028, 0.97)
+        if (wRune) {
+          box(wRune, 0, -0.726, 0.959, 0.055, 0.028, 0.97)
+          for (const z of [0.66, 0.94, 1.22])
+            box(wRune, 0, -0.69, z, 0.115, 0.078, 0.036, 0, 0.55)
+          lump(wRune, 0, -0.69, 0.45, 0.068, 0.068, 0.068)
+        }
         cyl(0xe4f6ff, 0, -0.69, 1.545, 0.092, 0.218, 0, 4, PI / 2)
         lump(gold, 0, -0.696, -0.123, 0.096)
       })
@@ -2691,10 +2728,14 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   }
   let shield
   if (shieldTier !== undefined && !bow && weapon !== 'crossbow') {
-    shield = part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier, () => {
+    shield = part(parts[3], 0.168, -0.454, 0.131, 'buckler' + shieldTier + (shieldRune || ''), () => {
       cyl(gold, 0, 0, 0, 0.432, 0.095, 1, 12, 0, 0, PI / 2)
       cyl(tierColor(shieldTier, 0x673318), 0.053, 0, 0, 0.376, 0.064, 1, 12, 0, 0, PI / 2)
-      lump(gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
+      lump(sRune || gold, 0.121, 0, 0, 0.082, 0.135, 0.135)
+      if (sRune) {
+        box(sRune, 0.095, 0, 0, 0.025, 0.56, 0.06)
+        box(sRune, 0.095, 0, 0, 0.025, 0.06, 0.56)
+      }
     })
   }
   if (hand || weapon === 'wrestle' || weapon === 'gather') {

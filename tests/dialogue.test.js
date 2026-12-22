@@ -276,3 +276,34 @@ test('Greetings respect visibility, combat, active conversations, reward status 
   move(-4.3, 1.3)
   assert.equal(out.at(-1).greet, 'alrik')
 })
+
+test('Market traders like Pera can be addressed directly by name or phonetic alias up to 9 m from their stall', async () => {
+  const { traders } = await import('../client/quests.js')
+  const pera = traders.find((t) => t.id === 'pera')
+  const g = new Game({ spawns: [] })
+  const out = []
+  const p = g.create('tok_pera', 'Lukas')
+  const s = g.login('tok_pera', (m) => out.push(m))
+  // Stand 7 m in front of Pera's Goldhain stall (previously out of reach when measured to stall center).
+  Object.assign(p, { x: pera.x, z: pera.z + 7.0 })
+  assert.equal(g.dialogue.hear(s, 'Hallo Pera', () => true), true)
+  assert.equal(s.talkNpc, 'pera')
+  assert.ok(out.some((m) => m.talkNpc?.id === 'pera'))
+  assert.ok(out.some((m) => m.greet === 'pera'))
+
+  // Saying "Zeig mir deine Waren" triggers open_market.
+  out.length = 0
+  g.dialogue.reply = async () => JSON.stringify({ reply: 'Gern, schau dich um!', action: 'open_market' })
+  assert.equal(g.dialogue.hear(s, 'Zeig mir deine Waren', () => true), true)
+  await new Promise((r) => setTimeout(r, 15))
+  assert.ok(out.some((m) => m.panel === 'market'))
+
+  // Phonetic STT variant ("Hallo Vera") and role ("Hallo Händlerin") also reach Pera.
+  g.dialogue.closeVoiceTalk(s, false)
+  out.length = 0
+  assert.equal(g.dialogue.hear(s, 'Hallo Vera', () => true), true)
+  assert.equal(s.talkNpc, 'pera')
+  g.dialogue.closeVoiceTalk(s, false)
+  assert.equal(g.dialogue.hear(s, 'Hallo Händlerin', () => true), true)
+  assert.equal(s.talkNpc, 'pera')
+})

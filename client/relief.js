@@ -108,14 +108,20 @@ export function levelPlot(h) {
 // A short airborne phase within a one-second recovery. Height advantage
 // deliberately ignores jumping and mounts.
 export const airTime = 720
+export const mountAirTime = 960
+export const mountLeapCooldown = 1250
 export function leapPhase(p, now) {
-  const left = (p?.cooldowns?.leap || 0) - now - (1000 - airTime)
-  return left > 0 && left <= airTime ? 1 - left / airTime : 0
+  const dur = p?.mount ? mountAirTime : airTime
+  const cd = p?.mount ? mountLeapCooldown : 1000
+  const left = (p?.cooldowns?.leap || 0) - now - (cd - dur)
+  return left > 0 && left <= dur ? 1 - left / dur : 0
 }
 export function leap(p, now) {
-  const left = (p?.cooldowns?.leap || 0) - now - (1000 - airTime)
-  const arc = left > 0 && left <= airTime ? 4.8 * (left / airTime) * (1 - left / airTime) : 0
-  return p?.mount ? arc * 1.35 : arc
+  const dur = p?.mount ? mountAirTime : airTime
+  const cd = p?.mount ? mountLeapCooldown : 1000
+  const left = (p?.cooldowns?.leap || 0) - now - (cd - dur)
+  const arc = left > 0 && left <= dur ? 4.8 * (left / dur) * (1 - left / dur) : 0
+  return p?.mount ? arc * 1.55 : arc
 }
 export function slope(p, dx, dz) {
   const len = Math.hypot(dx, dz)

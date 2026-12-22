@@ -29,6 +29,7 @@ function direction(p, q) {
   return Math.round(dist(p, q)) + ' m ' + ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'][(oct + 8) % 8]
 }
 export function ability(game, s, k, pay) {
+  if (k === 'meditate') k = 'meditation'
   const p = s.p,
     max = maxima(p),
     now = game.now

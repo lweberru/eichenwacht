@@ -144,7 +144,7 @@ add(['braten essen', 'iss braten', 'fleisch essen'], { type: 'op', op: 'eat', it
 add(['fisch essen', 'iss fisch'], { type: 'op', op: 'eat', item: 'fish', label: 'Fisch essen' })
 
 // 4. Active skills & gathering / everyday abilities
-add(['meditation', 'meditieren'], { type: 'skill', skill: 'meditate', label: 'Meditation' })
+add(['meditation', 'meditieren', 'meditiere'], { type: 'skill', skill: 'meditation', label: 'Meditation' })
 add(['spurensuche', 'spuren suchen', 'fährtenlesen', 'fährte lesen'], {
   type: 'skill',
   skill: 'track',
@@ -184,8 +184,8 @@ add(
   { type: 'skill', skill: 'steal', label: 'Taschenspielertrick' },
 )
 add(['reiserune schreiben', 'rune schreiben'], {
-  type: 'skill',
-  skill: 'inscription',
+  type: 'craft',
+  item: 'rune',
   label: 'Reiserune',
 })
 add(

@@ -1,7 +1,7 @@
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
-import { airTime, leap, slope, altitude } from '../client/relief.js'
+import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { advanceTrip, currentVenue, visit, service } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
@@ -773,8 +773,8 @@ export class Game {
       if (!ready(this, p, 'leap')) return
       if (p.sp < 7) return err('Zum Springen brauchst du 7 Ausdauer.')
       p.sp -= 7
-      recharge(p, 'leap', now, 1)
-      s.exertedUntil = Math.max(s.exertedUntil || 0, now + airTime)
+      recharge(p, 'leap', now, p.mount ? mountLeapCooldown / 1000 : 1)
+      s.exertedUntil = Math.max(s.exertedUntil || 0, now + (p.mount ? mountAirTime : airTime))
       this.event(p, 'leap')
       return
     }
@@ -1670,8 +1670,14 @@ export class Game {
     }
     const ench = activeEnchants(p)
     const manaCost = Math.max(1, spell.mana - ench.manaSave)
-    if (p.mp < manaCost) return err('Zu wenig Mana.')
-    if (!freeCombat(this, p) && !pay(p, spell.cost)) return err('Zutaten fehlen. Öffne das Zauberbuch.')
+    if (p.mp < manaCost)
+      return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
+    if (!freeCombat(this, p) && !pay(p, spell.cost)) {
+      const missing = Object.entries(spell.cost)
+        .filter(([id, n]) => (p.bag[id] || 0) < n)
+        .map(([id, n]) => n + ' × ' + (names[id] || id))
+      return err(spell.name + ': Fehlt ' + (missing.join(', ') || 'Zutaten') + '.')
+    }
     if (spell.power || lasting) delete p.invisibleUntil
     p.mp -= manaCost
     this.completeOnboarding(p, 'magic')
@@ -2356,6 +2362,8 @@ export class Game {
         armorTier: equipped(q, 'armor')?.tier,
         shieldTier: equipped(q, 'shield')?.tier,
         weaponTier: equipped(q, q.weapon)?.tier || 0,
+        shieldRune: q.enchants?.[equipped(q, 'shield')?.id] || undefined,
+        weaponRune: q.enchants?.[equipped(q, q.weapon)?.id] || undefined,
         weapon: q.weapon,
       })
       if (pet) {
