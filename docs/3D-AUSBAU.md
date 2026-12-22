@@ -10,7 +10,7 @@ Alle Schritte werden **einzeln getestet und Stück für Stück live eingespielt*
 
 **Öffentliche Vorschau und Umstellung nach Abschluss des Ausbaus**
 
-- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit neun Aufnahmen aus dem Spiel und direkten Einstiegen in die Völker- und Ortsansicht (`0.80.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der beiden Ansichten oder beim Spieleinstieg.
+- [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit zehn Aufnahmen aus dem Spiel und direkten Einstiegen in die Völker-, Orts- und [Tieransicht](https://eichenwacht.klue.de/tiere.html) (`0.81.0`). Die Startseite lädt die 3D-Engine erst beim Öffnen einer der drei Ansichten oder beim Spieleinstieg.
 - [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
 
 - [ ] Sobald der komplette Modellbestand einschließlich Kreaturen, Häusern, Schiffen und Kutsche umgestellt und geprüft ist, die neuen Modelle zum Standard machen und die manuelle Auswahl entfernen. Auch gespeicherte Einstellungen, Anmeldung, Vorschau, Handbuch und Tests berücksichtigen. Technischen Rückfall bei Ladefehlern getrennt behandeln. Bis dahin bleibt die Auswahl bestehen.
@@ -124,9 +124,9 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ## Phase 4 · Kreaturen, Reittiere & Bosse (Ausbau)
 
-**Ausgangsstand am 22. Dezember 2026 · 0.69.1**
+**Stand am 22. Dezember 2026 · 0.81.0**
 
-Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die bisherigen Kreaturen sind bereits dreidimensional. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Zum Start ist noch kein solches Modell für eine Kreatur im Live-Spiel bestätigt.
+Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die bisherigen Kreaturen sind bereits dreidimensional. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
 
 **Status pro Eintrag** · ☐ Offen → In Arbeit → Modell → Im Test → ☑ Live mit Version und Commit
 
@@ -155,24 +155,37 @@ Die ersten acht Pakete enthalten alle 46 Arten aus dem [Kreaturenkatalog](../cli
 
 **Fortschritt anzeigen.** Im Projektstamm gibt `node tools/studio/phase4.mjs` den Stand je Gruppe sowie alle begonnenen und abgeschlossenen Umbauten aus. Der Abgleich meldet fehlende oder doppelte Einträge. Die Haken in dieser Datei sind die maßgebliche Liste.
 
+### Export für Phase 4.1 und 4.2
+
+1. Die elf eigenen Referenzblätter liegen in `tools/studio/sources/animals/`. `prompts.json` enthält pro Tier die Spaltengrenzen `cuts` für die drei Ansichten und den Schlüssel `paint` für die Farbvorlage. Für die Textur wird die Seitenansicht verwendet. Der GPU-Auftrag in `batch_gpu.py` liest den Blattpfad unter `sheet` und das gewünschte Zwischenmodell unter `out`.
+2. Der Export mit Blender 4.5 nutzt die Körpermaße aus `tools/studio/beast_profiles.json`. Beispiel für ein lokal vorbereitetes Rohmodell im Projektstamm
+
+   ```sh
+   blender -b --python-exit-code 1 --python tools/studio/rig_beast.py -- pinto raw.glb /tmp/pinto-rig.glb
+   gltf-transform quantize /tmp/pinto-rig.glb client/art/animals/pinto.glb --quantize-position 15 --quantize-texcoord 14
+   ```
+
+3. Die 22 Knochen pro Tier zeigen in der Ruhepose nach oben. Lokale Achsen folgen den Weltachsen, die Schnauze zeigt nach +Z. `rig_beast.py` trennt zusammenhängende Flächen unter dem Bauch, damit Schweif und Hinterbein unabhängig bleiben. Bei neuen Rohformen Hufe, Beine, Ohren, Hals und Schweif erneut vermessen. Jedes Pferd hat 27.000 Dreiecke am Körper, jedes andere Tier 22.500. Geschirr und Reiter kommen separat hinzu.
+4. `client/beasts.js` lädt nach Bedarf. Im klassischen Modus und bei fehlgeschlagenem Download bleibt das bewährte Modell nutzbar. Bewegung und Hufkontakt steuert `client/beastMotion.js`. Die tragbare Ausrüstung liegt in `client/tack.js`. Beim Austausch der Modelle `tests/beast_motion.test.js`, `tests/beasts.test.js` und die öffentliche Vorschau prüfen.
+
 ### 4.1 · Reittiere
 
 Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und Absteigen, Schritt, Galopp, Sprung, Schwimmen und Angriffe aus dem Sattel mit beiden Avatarvarianten testen.
 
-- [ ] **Auenschecke** (`pinto`) · Prototyp für Pferderig, Scheckung, Sattel und Zaumzeug. Hände, Zügel und Füße des Reiters in der Seitenansicht kontrollieren.
-- [ ] **Steppenfalbe** (`dun`) · Falbfarbenes Fell, dunkle Mähne und längerer Galoppschritt. Auch das Zugpferd der Postkutsche prüfen.
-- [ ] **Frostschimmel** (`frostmare`) · Helles Winterfell und wehende Mähne. Hufkontakt bei höchstem Reittempo und Kontrast auf Schnee prüfen.
+- [ ] **Auenschecke** (`pinto`) · Prototyp für Pferderig, Scheckung, Sattel und Zaumzeug. Hände, Zügel und Füße des Reiters in der Seitenansicht kontrollieren. · **Im Test** `0.81.0`.
+- [ ] **Steppenfalbe** (`dun`) · Falbfarbenes Fell, dunkle Mähne und längerer Galoppschritt. Auch das Zugpferd der Postkutsche prüfen. · **Im Test** `0.81.0`.
+- [ ] **Frostschimmel** (`frostmare`) · Helles Winterfell und wehende Mähne. Hufkontakt bei höchstem Reittempo und Kontrast auf Schnee prüfen. · **Im Test** `0.81.0`.
 
 ### 4.2 · Vierbeiner und Hoftiere
 
-- [ ] **Waldwolf** (`wolf`) · Begleiter. Sichtbare Schulterbewegung im Lauf, geducktes Anschleichen und Biss. Wildes und gezähmtes Exemplar nebeneinander testen.
-- [ ] **Rotfuchs** (`fox`) · Begleiter. Bewegliche Ohren, schlanke Schnauze und buschiger Schwanz im schnellen Richtungswechsel.
-- [ ] **Wildkeiler** (`boar`) · Begleiter. Borstenkamm, Hauer und tiefer Kopfstoß aus kurzem Anlauf.
-- [ ] **Zottelbär** (`bear`) · Schwerer Gang mit Schulterbewegung, dichtes Fell und weit ausholender Prankenhieb.
-- [ ] **Kronenhirsch** (`stag`) · Begleiter. Verzweigtes Geweih, federnder Lauf und angehobener Kopf beim Durchqueren von Wasser.
-- [ ] **Wiesenhase** (`hare`) · Begleiter. Abstoß mit beiden Hinterläufen, Landung und angelegte Ohren bei der Flucht.
-- [ ] **Kuh** (`cow`) · Hoftier. Wiederkäuen, Grasen, Schwanzschlag und langsames Wenden am Zaun.
-- [ ] **Schwein** (`pig`) · Hoftier. Bodennahe Schnauze beim Wühlen, kurze Schritte und Flucht im Gehege.
+- [ ] **Waldwolf** (`wolf`) · Begleiter. Sichtbare Schulterbewegung im Lauf, geducktes Anschleichen und Biss. Wildes und gezähmtes Exemplar nebeneinander testen. · **Im Test** `0.81.0`.
+- [ ] **Rotfuchs** (`fox`) · Begleiter. Bewegliche Ohren, schlanke Schnauze und buschiger Schwanz im schnellen Richtungswechsel. · **Im Test** `0.81.0`.
+- [ ] **Wildkeiler** (`boar`) · Begleiter. Borstenkamm, Hauer und tiefer Kopfstoß aus kurzem Anlauf. · **Im Test** `0.81.0`.
+- [ ] **Zottelbär** (`bear`) · Schwerer Gang mit Schulterbewegung, dichtes Fell und weit ausholender Prankenhieb. · **Im Test** `0.81.0`.
+- [ ] **Kronenhirsch** (`stag`) · Begleiter. Verzweigtes Geweih, federnder Lauf und angehobener Kopf beim Durchqueren von Wasser. · **Im Test** `0.81.0`.
+- [ ] **Wiesenhase** (`hare`) · Begleiter. Abstoß mit beiden Hinterläufen, Landung und angelegte Ohren bei der Flucht. · **Im Test** `0.81.0`.
+- [ ] **Kuh** (`cow`) · Hoftier. Wiederkäuen, Grasen, Schwanzschlag und langsames Wenden am Zaun. · **Im Test** `0.81.0`.
+- [ ] **Schwein** (`pig`) · Hoftier. Bodennahe Schnauze beim Wühlen, kurze Schritte und Flucht im Gehege. · **Im Test** `0.81.0`.
 
 ### 4.3 · Humanoide Gegner
 

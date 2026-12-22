@@ -18,14 +18,17 @@ from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline, FaceReducer, Floa
 from hy3dgen.texgen import Hunyuan3DPaintPipeline
 
 
-def split_three_views(rembg, sheet_path, side_key='left'):
+def split_three_views(rembg, sheet_path, side_key='left', cuts=(1 / 3, 2 / 3)):
     img = Image.open(sheet_path).convert('RGB')
     w, h = img.size
-    third = w // 3
+    # Four-legged animals need more width in profile than in the other views.
+    a, b = [int(x * w) for x in cuts]
+    if not 0 < a < b < w:
+        raise ValueError(f'Invalid panel boundaries for {sheet_path}')
     panels = {
-        'front': img.crop((0, 0, third, h)),
-        side_key: img.crop((third, 0, third * 2, h)),
-        'back': img.crop((third * 2, 0, w, h)),
+        'front': img.crop((0, 0, a, h)),
+        side_key: img.crop((a, 0, b, h)),
+        'back': img.crop((b, 0, w, h)),
     }
     out = {}
     for k, p in panels.items():
@@ -68,7 +71,8 @@ def main():
         else:
             if rembg is None:
                 rembg = BackgroundRemover()
-            views = split_three_views(rembg, os.path.expanduser(job['sheet']), side_key=side)
+            views = split_three_views(rembg, os.path.expanduser(job['sheet']), side_key=side,
+                                      cuts=job.get('cuts', (1 / 3, 2 / 3)))
             for k, im in views.items():
                 im.save(cached[k])
         print(f'[REMBG] {stem} done in {time.time() - t0:.1f}s', flush=True)
@@ -149,7 +153,7 @@ def main():
     pipe_tex = Hunyuan3DPaintPipeline.from_pretrained('tencent/Hunyuan3D-2')
     for job, out_path, stem, views in prepared:
         t2 = time.time()
-        m_tex = pipe_tex(meshes[out_path], image=views['front'])
+        m_tex = pipe_tex(meshes[out_path], image=views[job.get('paint', 'front')])
         m_tex.export(out_path + '.partial.glb')
         os.replace(out_path + '.partial.glb', out_path)
         print(f'[PAINT] {stem} -> {out_path} ({os.path.getsize(out_path) // 1024} KB) in {time.time() - t2:.1f}s', flush=True)

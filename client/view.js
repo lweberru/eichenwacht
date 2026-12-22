@@ -25,6 +25,7 @@ import * as T from './vendor/three.module.min.js'
 import { darkness, burning } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
 import { realisticPropKey, realisticProp } from './realisticWorld.js'
+import { beastKeyFor } from './beasts.js'
 import { bridgeViews } from './bridgeViews.js'
 import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
@@ -330,6 +331,22 @@ export function createView(canvas) {
   const props = new Map(),
     actors = new Map(),
     chunks = new Map()
+  function removeActor(m) {
+    scene.remove(m)
+    // Skinning textures belong to one instance, geometry and fur to the template.
+    m.traverse((part) => {
+      part.skeleton?.dispose()
+      part.disposeTack?.()
+    })
+    m.shades?.forEach((mat, part) => {
+      mat.dispose()
+      if (part.isMesh) part.geometry.dispose()
+    })
+    if (m.telegraph) {
+      m.telegraph.geometry.dispose()
+      m.telegraph.material.dispose()
+    }
+  }
   const foreground = figureMaterial(true)
   const outlaw = figureMaterial()
   outlaw.color.setRGB(1, 0.2, 0.16)
@@ -977,6 +994,7 @@ export function createView(canvas) {
         !remote.vehicle &&
         !remote.boat &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
+      const beastKey = beastKeyFor(remote)
       const attire =
         remote.type === 'player'
           ? [
@@ -1001,12 +1019,13 @@ export function createView(canvas) {
       if (
         !m ||
         m.role !== role ||
+        m.beastKey !== beastKey ||
         m.tint !== remote.color ||
         m.weapon !== remote.weapon ||
         m.attire !== attire
       ) {
         const previous = m
-        if (m) scene.remove(m)
+        if (m) removeActor(m)
         m =
           remote.type === 'player' ||
           remote.type === 'npc' ||
@@ -1024,7 +1043,8 @@ export function createView(canvas) {
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
         if (!useRealistic && remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
           const surface = remote.id === p.id ? (remote.veiled ? veiled : foreground) : outlaw
-          m.traverse((piece) => {
+          // Keep the rider's outline or karma tint off horses and vehicles.
+          m.children[0].traverse((piece) => {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface
           })
         }
@@ -1057,6 +1077,7 @@ export function createView(canvas) {
         }
         if (!remote.saddle && current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
+        m.beastKey = beastKey
         m.attire = attire
         m.weapon = remote.weapon
         m.tint = remote.color
@@ -1070,7 +1091,7 @@ export function createView(canvas) {
         m.walk = previous?.walk ?? 0
         m.pace = previous?.pace ?? 0
         m.run = previous?.run ?? 0
-        m.swing = 0
+        m.swing = previous?.swing ?? 0
         const shadow = new T.Mesh(shade, shadows)
         shadow.rotation.x = -Math.PI / 2
         shadow.position.y = 0.044
@@ -1121,6 +1142,7 @@ export function createView(canvas) {
         const sneak = !blocked && remote.sneaking ? ramp(remote.sneaking - time, 0, 290) : 0
         m.sneak = (m.sneak || 0) + (sneak - (m.sneak || 0)) * (1 - Math.exp(-dt * 12))
       }
+      m.pet = !!remote.pet
       if (remote.pet) {
         const u = activityTime(
           remote.feeding === undefined ? null : { kind: 'vet', start: remote.feeding },
@@ -1131,20 +1153,14 @@ export function createView(canvas) {
             ? 0
             : ramp(u, 0.23, 0.47) * (1 - ramp(u, 0.71, 0.9)) * (0.8 + 0.2 * Math.cos(u * 32))
       }
-      m.animate(
-        t,
-        Math.sin(m.step) * m.walk,
-        Math.sin(m.swing * Math.PI),
-        m.swim,
-        m.stroke,
-        m.walk,
-        m.step,
-        remote.seat,
-        jump,
-        remote.climbing,
-        m.run || 0,
-        jumpPhase,
-      )
+      const strideSwing = Math.sin(m.step) * m.walk
+      const attack = Math.sin(m.swing * Math.PI)
+      if (species[remote.type]?.pace) {
+        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, m.run, jump, jumpPhase)
+      } else {
+        m.animate(t, strideSwing, attack, m.swim, m.stroke, m.walk, m.step, remote.seat, jump,
+          remote.climbing, m.run, jumpPhase)
+      }
       if (remote.type !== 'player' && remote.type !== 'npc' && remote.type !== 'guard' && remote.type !== 'farmer') {
         const base = m.baseScale || 1
         const wu = remote.windup && remote.windup.until > state.now ? remote.windup : null
@@ -1226,15 +1242,7 @@ export function createView(canvas) {
     }
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {
-        scene.remove(m)
-        m.shades?.forEach((mat, part) => {
-          mat.dispose()
-          if (part.isMesh) part.geometry.dispose()
-        })
-        if (m.telegraph) {
-          m.telegraph.geometry.dispose()
-          m.telegraph.material.dispose()
-        }
+        removeActor(m)
         actors.delete(k)
       }
     if (t - shadowTime > 0.075) {

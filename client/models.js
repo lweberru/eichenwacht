@@ -12,6 +12,7 @@ import { outfits, skins, hairs } from './appearance.js'
 import { blueprints, layout } from './estate.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { horse } from './horse.js'
+import { beastReady, realisticBeast } from './beasts.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { sentinel } from './foes.js'
@@ -2012,7 +2013,7 @@ function transport(root, kind) {
       return carriage.position.y - 0.28
     }
   }
-  const bay = animal('dun', false),
+  const bay = animal('dun', 'coach'),
     wheels = []
   carriage.add(bay)
   bay.position.set(0, 0, 3.32)
@@ -2067,6 +2068,7 @@ function transport(root, kind) {
   return (t, k, effort, phase) => {
     const dt = Math.max(0, Math.min(0.1, t - (last ?? t)))
     last = t
+    bay.travel = root.travel
     bay.animate(t, k, 0, 0, 0, effort, phase)
     spin += dt * effort * 15
     wheels.forEach((w) => (w.rotation.x = spin))
@@ -2092,7 +2094,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
   }
   const tierTrim = (t) => (t >= 4 ? 0xffdf78 : t >= 3 ? gold : t >= 2 ? 0xd0e8ff : t >= 1 ? 0xd9a14a : iron)
   const tierGem = (t) => (t >= 4 ? 0xffdf78 : t === 3 ? 0xd07cff : t === 2 ? 0x4cc8ff : t === 1 ? 0x5ef08a : 0xcbd5dc)
-  const rider = mount ? animal(mount, true) : null
+  const rider = mount ? (kit.classicMount ? classicAnimal : animal)(mount, true) : null
   const edge = tierColor(weaponTier, 0xd6e6f4)
   const root = new T.Group(),
     body = new T.Group()
@@ -3275,6 +3277,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
+    if (rider) rider.travel = root.travel
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
     if (rider) {
       rider.position.set(1.05 * (1 - smoothStep(seat, 0.32, 0.83)), 0, -1.65 * approach)
@@ -3520,6 +3523,14 @@ function tendon(c, x, y, z, X, Y, Z, r) {
   )
 }
 export function animal(type, saddled = false) {
+  if (beastReady(type)) {
+    const beast = realisticBeast(type, saddled)
+    if (beast) return beast
+  }
+  return classicAnimal(type, saddled)
+}
+
+export function classicAnimal(type, saddled = false) {
   const root = new T.Group()
   const kit = {
     part,
@@ -3533,7 +3544,7 @@ export function animal(type, saddled = false) {
     shape,
   }
   if (type === 'cow' || type === 'pig') return livestock(type, root, kit)
-  if (species[type].pace) return horse(type, root, kit, saddled)
+  if (species[type].pace) return horse(type, root, kit, saddled === true)
   if (['fox', 'wolf', 'bear', 'stag', 'boar', 'hare'].includes(type)) return quadruped(type, root, kit)
   if (['owl', 'harpy', 'wyrm', 'drake', 'dragon', 'bat'].includes(type)) return flying(type, root, kit)
   if (['orc', 'orcChief', 'skeleton', 'warden', 'golem', 'wraith'].includes(type))

@@ -58,7 +58,9 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 
 Über [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) siehst du unten die Bildrate, die durchschnittlich gezeichneten Dreiecke pro Bild (△) und die Zeichenaufrufe (Draw Calls). Die Messung erfolgt lokal über jeweils etwa eine Sekunde, einschließlich der in dieser Zeit berechneten Schatten. Vergleiche am besten dieselbe Szene bei derselben Kameraposition. Der normale Spiellink blendet die Anzeige wieder aus.
 
-Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du beide 3D-Ansichten ohne Anmeldung öffnen. Die neuen Aufnahmen zeigen das Spiel mit aktivierten 3D-Modellen. Das ältere Vorschauvideo startet auf Wunsch und bleibt stumm.
+Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die drei 3D-Ansichten ohne Anmeldung öffnen. Die neuen Aufnahmen zeigen das Spiel mit aktivierten 3D-Modellen. Das ältere Vorschauvideo startet auf Wunsch und bleibt stumm.
+
+In der [Tierwelt](https://eichenwacht.klue.de/tiere.html) wählst du ein Tier und eine Bewegung. **Vergleichen** zeigt beide Modelle nebeneinander, **Kopf** folgt dem Gesicht. Mit Maus oder Finger drehst und neigst du die Ansicht. Zum Zoomen nimmst du das Mausrad oder zwei Finger. Bei den Pferden kannst du Sattel und Reiter wählen, beim [Steppenfalben](https://eichenwacht.klue.de/tiere.html?tier=dun) auch das Kutschgeschirr. Bei zähmbaren Wildtieren zeigt **Wild und zahm** das Verhalten im direkten Vergleich. Deine Grafikeinstellung im Spiel bleibt unverändert.
 
 Unter [Die vier Völker](https://eichenwacht.klue.de/voelker.html) siehst du Mensch, Waldelf, Bergzwerg und Flussork im selben Maßstab. Wähle Ausrüstung und Körpermodell. Ziehe mit der Maus oder einem Finger über die Figuren, um sie zu drehen. Aktiviere **Porträt** für die Gesichter. **Gehen**, **Sprint**, **Springen** und **Umhang** zeigen die Bewegung im direkten Vergleich. Wähle unter den Figuren eine der sieben Waffen oder eines der drei Werkzeuge, dann eine Technik. **Zeigen** spielt die Bewegung ab, **Wiederholen** lässt sie in einer Schleife laufen.
 

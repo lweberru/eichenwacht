@@ -2,7 +2,7 @@ import { lootFeed } from './loot.js'
 import { numberKey, shiftControl } from './keyboard.js'
 import { gmPanel } from './gm.js'
 import { playback } from './locomotion.js'
-import { slope, leap } from './relief.js'
+import { slope, leap, ground } from './relief.js'
 import { contact, techniqueRange, eliteScale, techniques, weaponReach, thresholds } from './combat.js'
 import { boatPlans, boatSpeed, moveBoat } from './boats.js'
 import { requiresFooting } from './mounts.js'
@@ -818,11 +818,22 @@ function pick(x, y, touchLabel = false) {
         loot: o.eventId ? 1 : 0.55,
       }[t] ||
       0.67
-    const pos = view.actors.get(o.id)?.position || o,
+    const actor = view.actors.get(o.id)
+    const pos = actor?.position || o,
       v = view.local(pos.x, pos.z, h),
       s = v.scale
     if (!s) continue
-    const w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
+    let w = Math.hypot((v.x - x) / (s * ((o.r || 0.36) + 0.36)), (v.y - y) / (s * (h * 0.77 + 0.5)))
+    // A broadside horse extends well beyond its centre. Also check the
+    // projected head and rump, respecting the same terrain and wall occlusion.
+    if (actor?.beastTargets) {
+      for (const bone of actor.beastTargets) {
+        const m = bone.matrixWorld.elements
+        const point = view.local(m[12], m[14], m[13] - ground(m[12], m[14]))
+        if (point.scale)
+          w = Math.min(w, Math.hypot(point.x - x, point.y - y) / (point.scale * actor.beastHitRadius * actor.baseScale))
+      }
+    }
     if (w < weight) {
       weight = w
       best = o

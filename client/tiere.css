@@ -1,0 +1,159 @@
+@font-face { font-family:Cinzel; src:url(vendor/cinzel.woff2) }
+@font-face { font-family:Inter; src:url(vendor/body.woff2) }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { color-scheme:dark; font:15px/1.5 Inter,sans-serif; color:#f1ecde; background:#0b1416;
+  --gold:#efcc8d; --line:1px solid #d5ab6745; --edge:#dcaf685e }
+body { margin:auto; min-height:100vh; background:radial-gradient(ellipse at 42% 23%,#253b39,transparent 77%) }
+header, main { width:min(94%,1320px); margin:auto }
+header,.brand,.step,.angles,.tools,#gaits,.options,.options label { display:flex; align-items:center }
+header { gap:clamp(16px,2.4vw,36px); padding:14px 0; border-bottom:var(--line) }
+.brand { font:bold 20px Cinzel,serif; letter-spacing:1px; gap:10px; margin-right:auto }
+a { color:var(--gold); text-decoration:none }
+a:hover { color:white }
+main { text-align:center; padding-bottom:12px }
+h1,h2 { font:bold clamp(28px,4.7vh,46px) Cinzel,serif; color:#fae8c8; margin:clamp(10px,1.8vh,22px) 0 }
+h1::before,h1::after { content:'✦'; font:16px Georgia,serif; color:#d5a866; vertical-align:middle; margin:0 16px }
+button,select { color:inherit; font:inherit; cursor:pointer; padding:7px 14px; touch-action:manipulation;
+  min-height:40px; border-radius:6px; border:1px solid var(--edge); background:#192c2c }
+button:hover,select:hover { background:#294643 }
+button:focus-visible, select:focus-visible, canvas:focus-visible { outline:2px solid #f3ce88; outline-offset:2px }
+button:disabled { opacity:.5; cursor:default }
+button[aria-pressed=true], #action { background:linear-gradient(#f6d794,#e1b46c); color:#172325; border-color:#f8d69c }
+button[aria-pressed=true]:hover,#action:hover { background:#ffe0a6 }
+.exhibit { display:grid; grid-template-columns:minmax(0,1fr) clamp(304px,27%,374px);
+  grid-template-areas:'stage details' 'gaits details'; grid-template-rows:minmax(clamp(365px,49svh,600px),1fr) auto;
+  border:1px solid var(--edge); border-radius:12px; overflow:hidden; background:#0c1a1b; box-shadow:0 18px 36px #0711114d }
+#stage { grid-area:stage; position:relative; isolation:isolate; overflow:hidden; background:#53665d }
+canvas { display:block }
+#stage canvas { position:absolute; inset:0; width:100%; height:100% }
+#viewer { cursor:grab; touch-action:none }
+#viewer:active { cursor:grabbing }
+#viewer:focus-visible { outline-offset:-3px }
+#forest { z-index:-1 }
+.tools,.angles,#compare,#notice { position:absolute; z-index:1; font-size:.91em }
+.tools { top:15px; left:15px }
+.angles,#notice { bottom:14px; left:50%; transform:translateX(-50%); white-space:nowrap }
+#compare { top:15px; right:15px }
+.angles button,.tools button,#compare:not([aria-pressed=true]),#notice {
+  background:#0a1a1ee0; color:#fce5b7; border-color:#ffda8c66; text-shadow:0 1px 2px #031016 }
+.angles button:hover,.tools button:hover,#compare:not([aria-pressed=true]):hover { background:#2c4543 }
+#detail[aria-pressed=true] { color:#172325; background:#efcc8d; text-shadow:none }
+.angles button,.tools button { padding:5px 12px }
+.angles button:not(:last-child),.tools button:not(:last-child) { border-radius:6px 0 0 6px }
+.angles button + button,.tools button + button { border-top-left-radius:0; border-bottom-left-radius:0; margin-left:-1px }
+.tools button,#reset { width:42px; font-size:22px; line-height:1 }
+#pause { font-size:14px }
+#notice { bottom:63px; padding:7px 12px; border-radius:5px }
+#captions { position:absolute; inset:0; display:grid; grid-template-columns:repeat(2,1fr); align-content:end;
+  padding-bottom:64px; pointer-events:none; font:bold 17px Cinzel,serif; color:#fff2cf; text-shadow:0 1px 4px #0e201f,0 1px 8px #0e201f }
+#captions::before { content:''; position:absolute; left:50%; top:8%; height:76%;
+  width:1px; background:linear-gradient(transparent,#f4c778aa,transparent) }
+#gaits { grid-area:gaits; gap:6px; justify-content:center; border-top:var(--line); padding:11px 6px }
+#gaits button { border-color:transparent; min-width:90px }
+article { grid-area:details; border-left:var(--line); display:flex; flex-direction:column; text-align:left;
+  padding:clamp(17px,2vw,29px); background:linear-gradient(155deg,#1d3534,#0c191b 83%) }
+.title { position:relative }
+#category { color:var(--gold); font-size:.74em; text-transform:uppercase; letter-spacing:.16em }
+h2 { font-size:clamp(23px,2.2vw,32px); margin:16px 0 8px }
+.step { position:absolute; top:-7px; right:0; gap:5px }
+.step button { font-size:22px; line-height:1; width:36px; min-height:36px; padding:0; color:var(--gold) }
+#description { color:#c6d6cc; margin:0; font-size:.96em; line-height:1.55 }
+#facts { display:grid; grid-template-columns:auto 1fr; margin:18px 0; font-size:.94em }
+dt,dd { border-top:var(--line); padding:7px 0 }
+dt { color:#bcd3c9 }
+dd { margin:0; text-align:right; color:#f9e3b9 }
+.options { margin-top:auto; gap:8px; flex-wrap:wrap }
+.options label { width:100%; justify-content:space-between; color:var(--gold); font-size:.92em; margin-bottom:4px }
+select { min-width:55%; padding-inline:8px; color:#fff3dc }
+.options button { flex:auto; padding-inline:9px; font-size:.94em }
+#collection { display:grid; grid-template-columns:repeat(11, minmax(0,1fr)); gap:7px; padding:15px 0 6px }
+#collection button { position:relative; padding:0 0 6px; min-width:0; display:grid; justify-items:center;
+  gap:4px; background:radial-gradient(ellipse at 50% 37%,#3a5250,#152323 77%); font-size:clamp(11px,1vw,14px);
+  color:#e7e5d7; border-color:#ae95634a; overflow:hidden }
+#collection button:hover { border-color:#f6cb8590 }
+#collection button[aria-pressed=true] { border-color:#ffdb91; color:#ffdd9b;
+  background:radial-gradient(ellipse at 50% 40%,#866846,#302619 83%); box-shadow:0 0 12px #edba5820 }
+#collection canvas { width:100%; aspect-ratio:1.55; height:auto }
+#collection button[aria-busy]::before { content:'✦'; position:absolute; top:25%; color:#dcc68c8c; font-size:1.5em }
+.hint { color:#adc3b9; font-size:.9em; margin:8px auto 4px }
+@media(max-width:1130px) {
+  #collection { display:flex; overflow:auto; scroll-snap-type:x proximity; scrollbar-width:thin; scrollbar-color:#a98855 #142020 }
+  #collection button { flex:0 0 104px; font-size:12px; scroll-snap-align:center }
+  #gaits button { min-width:0; padding:6px 11px }
+}
+@media(max-width:865px) {
+  :root { font-size:14px }
+  header { padding:8px 0 }
+  .brand { font-size:16px }
+  h1 { font-size:28px; margin:8px 0 }
+  .exhibit { grid-template-columns:1fr; grid-template-rows:clamp(320px,47svh,553px) auto auto;
+    grid-template-areas:'stage' 'gaits' 'details' }
+  article { border-left:0; border-top:var(--line); display:grid; grid-template-columns:1fr 1fr;
+    column-gap:24px; padding:17px }
+  h2 { margin:8px 0 4px }
+  #description { grid-column:1 }
+  #facts { grid-column:2; grid-row:1 / 3; margin:0 }
+  .options { grid-column:1 / -1; margin-top:10px }
+  .options label { width:auto; gap:10px; margin:0 }
+  select { min-width:0 }
+}
+@media(max-width:600px) {
+  :root { font-size:13px }
+  header { gap:14px }
+  .brand { gap:5px }
+  .brand img { width:30px; height:30px }
+  main { display:flex; flex-direction:column }
+  #collection { order:-1; padding:9px 0; gap:5px; scrollbar-width:none }
+  #collection button { flex-basis:87px; font-size:11px; gap:2px; padding-bottom:4px }
+  h1 { position:absolute; clip-path:inset(100%) }
+  .exhibit { grid-template-rows:clamp(282px,40svh,422px) auto auto }
+  .tools { top:8px; left:8px }
+  #compare { top:8px; right:8px }
+  .angles { bottom:8px }
+  .angles button,.tools button,#compare { min-height:36px; padding:6px 10px }
+  .tools button,#reset { width:37px }
+  #captions { font-size:13px; padding-bottom:52px }
+  #notice { text-align:center; bottom:54px; white-space:normal; width:max-content; max-width:94% }
+  #gaits { gap:3px; padding:6px 4px }
+  #gaits button { flex:auto; padding:4px 3px; font-size:.95em; min-height:37px }
+  article { display:flex; padding:14px }
+  .title { display:flex; flex-direction:column-reverse }
+  .step { top:1px }
+  h2 { font-size:21px; margin:0 }
+  #category { font-size:10px }
+  #description { margin:10px 0 5px }
+  #facts { margin-top:5px; font-size:12px }
+  dt,dd { padding:5px 0 }
+  .title,.options { order:-1 }
+  .options label { width:100%; gap:4px }
+  select { min-width:56% }
+}
+@media(max-width:455px) {
+  .brand span { display:none }
+}
+@media(max-width:390px) {
+  #gaits button { font-size:11px; padding-inline:2px }
+  #gaits { gap:1px }
+}
+@media(max-width:344px) {
+  #gaits button { font-size:10px }
+  .title h2 { font-size:18px }
+  .angles button { padding:5px 8px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  header,h1,.hint { display:none }
+  main { width:98%; display:block }
+  .exhibit { grid-template-columns:1fr min(36%,272px); grid-template-rows:max(241px,100svh - 66px) auto;
+    grid-template-areas:'stage details' 'gaits details' }
+  article { display:flex; border-left:var(--line); padding:10px }
+  #description { font-size:.9em }
+  #facts { display:none }
+  #category { font-size:10px }
+  h2 { margin:12px 0 3px; font-size:18px }
+  .step { gap:3px }
+  .step button { width:30px; min-height:30px }
+  .options label { width:100%; flex-wrap:wrap; gap:2px }
+  #gaits button { padding-inline:6px }
+  #collection { order:1 }
+}

@@ -18,6 +18,8 @@ Bestätigt wurden Build `b0bc6ac907a1…`, HTTPS ohne Umleitung, WebSocket, Spie
 
 ## Was zuletzt geändert wurde
 
+- **0.81.0** enthält die drei Pferde, sechs Wildtiere und zwei Hoftiere aus Phase 4.1 und 4.2. `client/beasts.js` lädt die Körper und hält die klassische Darstellung als Ersatz bereit. `beastMotion.js` steuert die Bewegungen und `tack.js` das Reitzeug. Der Schalter in `avatarMode.js` gilt auch für Tiere. Vergleich mit `tiere.html?tier=pinto` oder `tiere.html?tier=wolf`. Vorlagen, Ansichten und Export sind in [Phase 4](3D-AUSBAU.md#export-für-phase-41-und-42) beschrieben. Beim nächsten Export `tools/studio/sources/prompts.json` mit `cuts` und `paint`, `batch_gpu.py`, `rig_beast.py` und `beast_profiles.json` zusammen betrachten. Die Homepage zeigt nun auch die Tiergalerie und aktualisierte Aufnahmen für Reisen und Begleiter. Die Videos bleiben unverändert.
+
 - **0.80.0** zeigt auf der [Homepage](https://eichenwacht.klue.de/#vorschau) neun aktuelle Spielszenen aus dem WebGL-Client, einschließlich der beiden verlinkten Galerien. Die Aufnahmen stammen aus einer isolierten Spielwelt mit gestellten Szenen ohne HUD. Die vorhandenen Videos bleiben unverändert und starten erst auf Abruf. Bei der späteren Videoaktualisierung beide Formate und den Hinweis unter dem Player berücksichtigen.
 
 - **0.79.0** ergänzt sieben Waffen und Werkzeuge, eine interaktive Technikvorschau, Mühlen mit separatem Rotor, Dunkelelfenhäuser, Runenruinen und die 19 Flussübergänge. Für erneuten Export die Hinweise zu Griffen und Brückengeländer im [3D-Plan](3D-AUSBAU.md) beachten. Erst nach vollständigem Ausbau die neuen Modelle zum Standard machen und den Umschalter entfernen.

@@ -7,16 +7,17 @@ import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 import { smoothStep, seatHeight } from './mounts.js'
 import { animal } from './models.js'
+import { realisticBeast } from './beasts.js'
+import { getAvatarMode, notifyAvatarReady } from './avatarMode.js'
+export { getAvatarMode, setAvatarMode, onAvatarReady } from './avatarMode.js'
 import { jumpGesture, rigLeg } from './locomotion.js'
 import { attackPhase } from './motion.js'
 import { attachRegalia, drawInscription } from './avatarRegalia.js'
 
-const STORAGE_KEY = 'eichenwacht.avatars.2'
 const { sin, cos, PI } = Math
 const loader = new GLTFLoader()
 const templates = new Map()
 const loading = new Map()
-const listeners = new Set()
 
 const TIER_BASE = [0x687482, 0x3e7a54, 0x3474a8, 0x5c3c86, 0xb88428, 0xc84862]
 const TIER_TRIM = [0x8b95a0, 0xd4a04a, 0xc8e4ff, 0xf2c64c, 0xffe488, 0xff98aa]
@@ -31,29 +32,6 @@ const RUNE_SCRIPTS = {
 
 const runeMatCache = new Map()
 const detailTexCache = new Map()
-
-function getStoredMode() {
-  try {
-    const v = globalThis.localStorage?.getItem(STORAGE_KEY)
-    if (v === 'classic' || v === 'realistic') return v
-  } catch {}
-  return 'classic'
-}
-
-let avatarMode = getStoredMode()
-
-export const getAvatarMode = () => avatarMode
-export function setAvatarMode(mode) {
-  avatarMode = mode === 'classic' ? 'classic' : 'realistic'
-  try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, avatarMode)
-  } catch {}
-  for (const fn of listeners) fn()
-}
-export function onAvatarReady(fn) {
-  listeners.add(fn)
-  return () => listeners.delete(fn)
-}
 
 const peoples = ['', 'elf-', 'dwarf-', 'orc-']
 const HERO_FILES = Object.create(null)
@@ -170,7 +148,7 @@ function loadTemplate(key, url) {
         templates.set(key, gltf.scene)
         loading.delete(key)
         retryAt.delete(key)
-        for (const fn of listeners) fn()
+        notifyAvatarReady()
       },
       () => {
         loading.delete(key)
@@ -195,7 +173,7 @@ export function preloadAvatar(kind, kit = {}, weapon = '') {
 }
 
 export function isRealisticReady(kind, kit = {}, weapon = '') {
-  if (avatarMode !== 'realistic') return false
+  if (getAvatarMode() !== 'realistic') return false
   const modelKey = HERO_FILES[kind] ? kind : resolveHeroKey(kind, kit, weapon)
   const ready = templates.has(modelKey)
   const held = heldModel(kit, weapon || kit.weapon)
@@ -857,7 +835,9 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const genderScale = look.gender === 2 ? 0.97 : 1
   bodyWrap.scale.set(widths[race] * genderScale, heights[race] * genderScale, widths[race] * genderScale)
 
-  const rider = kit.mount ? animal(kit.mount, true) : null
+  const rider = kit.mount
+    ? (kit.realisticMount && realisticBeast(kit.mount, true)) || animal(kit.mount, true)
+    : null
   if (rider) root.add(rider)
 
   const pieceTiers = {}
@@ -914,6 +894,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const legs = ['l', 'r'].map((side) =>
     rigLeg(joint('thigh_' + side), joint('calf_' + side), joint('foot_' + side)),
   )
+  const hip = rider && joint('pelvis').multiply(bodyWrap.scale)
   const bSpine3 = bones.get('spine_03')
   const bHandR = bones.get('hand_r')
   const bHandL = bones.get('hand_l')
@@ -950,6 +931,20 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const isRod = weapon === 'rod'
   const hasShield = bHandL && kit.shieldTier !== undefined && !kit.workTool &&
     !['archery', 'crossbow', 'rod', 'pick', 'gather'].includes(weapon)
+  // Query each palm and sole after posing. These points stay in the horse's
+  // coordinates even when the preview or an entire mounted player turns.
+  function tackPoint(name, offset) {
+    const marker = attachWorld(bones.get(name), new T.Object3D(), ...offset.toArray())
+    const point = new T.Vector3()
+    return () => rider.worldToLocal(marker.getWorldPosition(point))
+  }
+  const tack = rider?.updateTack && ['l', 'r'].map((side) => {
+    const foot = 'foot_' + side
+    return {
+      hand: tackPoint('hand_' + side, palm(side === 'l')),
+      sole: tackPoint(foot, new T.Vector3(0, -joint(foot).y - 0.012, 0.105)),
+    }
+  })
   const host = isBow ? bHandL : bHandR
   const restPitch = isBow ? 0 : weapon === 'magic' ? 0.24 : isRod ? 1.82 : PI * 0.48
   let grip, handWeapon, nockedArrow
@@ -1120,12 +1115,15 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   ) => {
     if (root.motion && (t - root.motion.began) * 1000 >= root.motion.ms) root.motion = null
     const arc = !rider && jump > 0 ? jumpGesture(jumpPhase || 0.5) : null
+    const sit = rider ? smoothStep(seat, 0.32, 0.83) : 0
+    const reach = rider ? sin(PI * smoothStep(seat, 0.08, 0.98)) : 0
     const airborne = arc?.blend || 0
     const groundStride = effort * (1 - water) * (1 - airborne)
     const footRun = !rider && !climb ? Math.min(1, Math.max(0, run)) * groundStride : 0
     const pelvisY = -0.084 + 0.049 * sin(phase) ** 2 + footRun * 0.024
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
+    if (rider) rider.travel = root.travel
     const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
 
     if (flame) {
@@ -1134,14 +1132,12 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
 
     if (rider) {
-      rider.position.set(1.05 * (1 - smoothStep(seat, 0.32, 0.83)), 0, -1.65 * approach)
-      const mountJump = Math.min(1, jump / 0.5)
-      bodyWrap.position.set(
-        0,
-        (saddle - 0.52 + 0.03 * effort * sin(phase * 2) + rideRun * 0.07 + mountJump * 0.08) * seatHeight(seat),
-        -0.12 + rideRun * 0.08 + mountJump * 0.1,
-      )
-      bodyWrap.rotation.set(effort * 0.09 + rideRun * 0.24 + mountJump * 0.3, 0, 0)
+      rider.position.set(1.05 * (1 - sit), 0, -1.65 * approach)
+      // Register the measured pelvis with the saddle across different heights.
+      // Bend the upper body, keeping the hips between the pommel and cantle.
+      const rise = saddle + (rider.isRealisticBeast ? 0.69 : 0.84) - hip.y
+      bodyWrap.position.set(0, rise * seatHeight(seat), -(hip.z + 0.13) * sit)
+      bodyWrap.rotation.set(0, 0, 0)
     } else if (water > 0.25) {
       bodyWrap.position.set(0, -0.82 * water + 0.05 * sin(t * 3), 0)
       bodyWrap.rotation.set(water * 1.15, 0, 0)
@@ -1211,10 +1207,11 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
             : 0
     const taskPitch = (task?.pitch || 0) * taskW * 0.55
     const taskYaw = (task?.yaw || 0) * taskW
-    poseWorld('pelvis', squat * 0.28, k * 0.07 * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
+    const lean = rider ? effort * 0.08 + rideRun * 0.2 + Math.min(1, jump / 0.5) * 0.26 + reach * 0.43 : 0
+    poseWorld('pelvis', squat * 0.28, rider ? 0 : k * 0.07 * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
     poseWorld(
       'spine_01',
-      breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45,
+      breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
       -k * (0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
       0,
     )
@@ -1374,10 +1371,47 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     poseWorld('foot_l')
     poseWorld('foot_r')
     if (rider) {
-      poseWorld('thigh_l', -0.95, 0, -0.26)
-      poseWorld('thigh_r', -0.95, 0, 0.26)
-      poseWorld('calf_l', 0.92, 0, 0)
-      poseWorld('calf_r', 0.92, 0, 0)
+      const step = sin(PI * smoothStep(seat, 0.12, 0.62))
+      const sweep = sin(PI * smoothStep(seat, 0.35, 0.95))
+      const spread = [0.55, 0.64, 0.5, 0.45][race] + (look.gender === 1 ? 0.07 : 0)
+      poseWorld('thigh_l', -0.73 * sit + 0.54 * sweep, 0, spread * sit + 1.18 * sweep)
+      poseWorld('thigh_r', -0.73 * sit - 1.1 * step, 0, -spread * sit - 0.26 * step)
+      poseWorld('calf_l', 0.95 * sit + 0.45 * sweep, 0, -0.32 * sit)
+      poseWorld('calf_r', 0.95 * sit + 0.8 * step, 0, 0.32 * sit)
+      const hold = !hasShield && !work
+      // Rest a drawn weapon to the outside of the neck. A real strike
+      // still controls grip, elbow and shoulder through its existing pose.
+      if (grip && !work && !bowActive && !xbowActive) {
+        const rest = sit * (1 - Math.min(1, melee?.active || hit || 0))
+        if (isBow) {
+          poseWorld('upperarm_l', -0.22 * rest, 0, -0.14 + 0.22 * rest)
+          poseWorld('lowerarm_l', -0.2 - 0.14 * rest)
+        } else {
+          grip.rotation.y -= 0.32 * rest
+          grip.rotation.x -= (weapon === 'magic' ? 0.16 : 0.43) * rest
+          if (!melee) {
+            poseWorld('upperarm_r', -0.14 * rest, 0, 0.14 - 0.23 * rest)
+            poseWorld('lowerarm_r', -0.2 - 0.12 * rest)
+          }
+        }
+      }
+      if (hold && !bowActive && !xbowActive) {
+        const side = isBow ? 'r' : 'l', sign = isBow ? -1 : 1
+        poseWorld('upperarm_' + side, -0.27 * sit - 1.1 * reach, 0, sign * (-0.14 - 0.08 * sit))
+        poseWorld('lowerarm_' + side, -0.2 - 0.84 * sit, -sign * 0.35 * sit)
+      }
+      if (tack && seat > 0.5) {
+        const release = smoothStep(Math.max(bowActive, xbowActive), 0, 0.18)
+        rider.updateTack(
+          hold && !isBow ? tack[0].hand() : undefined,
+          hold && isBow ? tack[1].hand() : undefined,
+          tack[0].sole(),
+          tack[1].sole(),
+          smoothStep(seat, 0.54, 0.94) * (1 - release),
+          smoothStep(seat, 0.76, 0.98),
+          smoothStep(seat, 0.5, 0.87),
+        )
+      }
     } else if (water > 0.3) {
       const kick = sin(stroke * 1.4)
       poseWorld('thigh_l', 0.2 + 0.32 * kick, 0, 0)

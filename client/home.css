@@ -413,7 +413,7 @@ h3 {
 
 .showrooms {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(18px, 3vw, 30px);
   margin: 0 0 38px;
 }
@@ -1110,6 +1110,22 @@ kbd {
 }
 
 /* Responsive */
+@media (max-width: 860px) {
+  .showrooms {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 860px) {
+  .showroom {
+    flex-direction: row;
+  }
+  .showroom img {
+    width: 43%;
+    border-bottom: 0;
+  }
+}
+
 @media (max-width: 960px) {
   .hero-inner {
     grid-template-columns: minmax(0, 1fr);

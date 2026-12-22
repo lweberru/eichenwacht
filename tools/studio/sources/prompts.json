@@ -238,6 +238,160 @@
       "sheet": "buildings/oak-bridge.webp",
       "output": "client/art/buildings/oak-bridge.glb",
       "prompt": "For an original cinematic medieval RPG create a photorealistic 3D asset turnaround sheet. A straight low medieval footbridge over a brook. Almost LEVEL, FLAT deck of oiled warm oak planks with rough-hewn edges, 6 timber posts with carved iron caps along each side, low wooden handrail across the posts parallel to the path, under-deck lateral cross bracing. No roof. The front view shows the full long side elevation of the bridge lengthwise from left to right with aspect 5:1. Side view looks along the walking direction at the open end. No water, no supports to the river bed, no ground or bank. Show EXACTLY three orthographic views of the SAME isolated object side by side on one wide 16:9 horizontal landscape canvas. The three equal width panels have centres at 16.7%, 50%, 83.3% of the image. Left: front. Middle: 90 degree left side profile. Right: reverse 180 degree rear. Each object entirely within its third and fully visible. Use generous size, identical scale in each view. No perspective, no shadows, no people, no floor, no decoration around the subject, no dividers, no captions or lettering. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures, craftsmanship, wear, a coherent believable object."
+    },
+    "animals/pinto": {
+      "sheet": "animals/pinto.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 27000,
+      "paint": "left",
+      "cuts": [
+        0.239,
+        0.743
+      ],
+      "output": "client/art/animals/pinto.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A noble sturdy medieval chestnut tobiano horse. Bright copper brown and ivory white patches, brown head with a slim snowy white blaze, alert ears, dark amber eyes, long natural dark auburn mane and tail, a few white socks. Muscular riding horse, handsome equine head held high. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/dun": {
+      "sheet": "animals/dun.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 27000,
+      "paint": "left",
+      "cuts": [
+        0.229,
+        0.75
+      ],
+      "output": "client/art/animals/dun.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A robust athletic steppe dun riding horse. Lustrous honey tan bay dun coat, black dorsal stripe, black socks, long black mane and tail, soft smoky muzzle, alert ears. Strong defined horse anatomy, handsome equine head held high. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/frostmare": {
+      "sheet": "animals/frostmare.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 27000,
+      "paint": "left",
+      "cuts": [
+        0.242,
+        0.752
+      ],
+      "output": "client/art/animals/frostmare.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A beautiful strong riding mare with wild pale silver dapple grey coat, blue-black muzzle, charcoal gradient at knees and dark hooves, thick flowing white mane and silver white tail, dark intelligent eyes, finely shaped ears, handsome equine head held high. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/wolf": {
+      "sheet": "animals/wolf.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.223,
+        0.762
+      ],
+      "output": "client/art/animals/wolf.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A big formidable grey wolf, dark charcoal back, pale silver cheek ruff, dense layered wolf fur, upright ears, amber eyes, black nose. Natural alert, closed powerful jaws. Tail stretches out behind it. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/fox": {
+      "sheet": "animals/fox.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.221,
+        0.761
+      ],
+      "output": "client/art/animals/fox.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A fine elegant wild red fox with russet and ginger fur, dark brown stocking legs, white throat, pointed black ears, narrow long muzzle, intelligent amber eyes, white tipped bushy tail extending behind it. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/boar": {
+      "sheet": "animals/boar.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.244,
+        0.769
+      ],
+      "output": "client/art/animals/boar.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. An old aggressive male wild boar, dark umber fur with a stiff tall charcoal bristle crest, solid muscular shoulders, long snout with two large curved pale ivory tusks, black feet, small eyes. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/bear": {
+      "sheet": "animals/bear.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.263,
+        0.735
+      ],
+      "output": "client/art/animals/bear.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A mighty brown bear standing on all fours, with a humped back behind its neck, thick shaggy grizzly dark chocolate brown fur with golden tips down the back, round ears, long cinnamon snout and very powerful legs with thick black claws. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/stag": {
+      "sheet": "animals/stag.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.272,
+        0.741
+      ],
+      "output": "client/art/animals/stag.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A majestic European adult male red deer stag with a proportionate compact thick crown of branching bone-colored antlers on its head. Tawny warm fur with pale chest and a darker neck ruff, dark wet nose, slim agile legs, raised head. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/hare": {
+      "sheet": "animals/hare.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.28,
+        0.717
+      ],
+      "output": "client/art/animals/hare.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A muscular European brown wild hare with long raised black-tipped ears, detailed grey-brown ticked fur, white belly, short white bobtail, honey eyes. Ready to hop, on all four paws, hind legs bent and strong. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/cow": {
+      "sheet": "animals/cow.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.232,
+        0.76
+      ],
+      "output": "client/art/animals/cow.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A gentle medieval dairy cow with large cream white and warm russet patches, light ivory horns, wet nose, small pink udder and a long thin tail with a dark tassel, detailed fur, standing on four legs. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
+    },
+    "animals/pig": {
+      "sheet": "animals/pig.webp",
+      "mode": "multiview",
+      "steps": 36,
+      "octree": 320,
+      "faces": 22500,
+      "paint": "left",
+      "cuts": [
+        0.24,
+        0.748
+      ],
+      "output": "client/art/animals/pig.glb",
+      "prompt": "For an original cinematic medieval RPG create a photorealistic 3D creature sculpt reference. A young robust domestic medieval farm pig, pinkish buff coat and dark spotted rump, visible soft bristles, expressive floppy ears and small curly tail. Long pink snout, head low but above ground. No saddle, no reins, no equipment, no rider. Standing still in a neutral balanced rigging pose, four separate legs clearly defined with gaps between the feet, head in line with body. Show EXACTLY three orthographic views of the SAME animal on one horizontal canvas. Three equal-width columns, each animal entirely within its third with a margin on both sides, no overlap. Left third: direct FRONT view facing the viewer. Center third: direct 90 degree SIDE PROFILE, snout facing LEFT, full animal head to tail. Right third: straight REAR view. All have identical height and feet on same baseline. All ears and feet and tails completely in frame. No perspective, no shadows, no people, no floor, no decoration, no dividers, no captions or letters. Solid neutral light grey studio background. Even diffuse lighting, finely detailed authentic PBR textures and realistic anatomy."
     }
   }
 }

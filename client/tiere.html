@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="art/eichenwacht-32.png">
+  <title>Die Tierwelt · Eichenwacht</title>
+  <link rel="stylesheet" href="tiere.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Eichenwacht"><img src="art/eichenwacht-48.png" width="38" height="38" alt=""><span>Eichenwacht</span></a>
+    <a href="/voelker.html">Völker</a>
+    <a href="/ortschaften.html">Ortschaften</a>
+    <a href="/spielen">Zum Spiel <span aria-hidden="true">→</span></a>
+  </header>
+  <main>
+    <h1>Die Tierwelt</h1>
+    <div class="exhibit">
+      <section id="stage" aria-label="Modellansicht">
+        <canvas id="forest" aria-hidden="true"></canvas>
+        <canvas id="viewer" tabindex="0" aria-label="Tier drehen und neigen mit Ziehen oder Pfeiltasten. Plus und Minus ändern den Abstand."></canvas>
+        <div class="tools">
+          <button id="pause" aria-label="Pause" title="Pause"></button>
+          <button id="zoomOut" aria-label="Verkleinern" title="Verkleinern">−</button>
+          <button id="zoomIn" aria-label="Vergrößern" title="Vergrößern">+</button>
+        </div>
+        <button id="compare" aria-pressed="false">Vergleichen</button>
+        <div id="captions" hidden><span>Klassisch</span><span>Realistisch</span></div>
+        <div id="notice" role="status">Das Tier wird geladen …</div>
+        <div class="angles" role="group" aria-label="Blickwinkel">
+          <button data-angle="0">Vorne</button>
+          <button data-angle="90">Seite</button>
+          <button data-angle="180">Hinten</button>
+          <button id="detail" aria-pressed="false">Kopf</button>
+          <button id="reset" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen">↺</button>
+        </div>
+      </section>
+      <article>
+        <div class="title">
+          <span id="category"></span>
+          <h2 id="name" aria-live="polite"></h2>
+          <div class="step">
+            <button id="prev" aria-label="Vorheriges Tier">‹</button>
+            <button id="next" aria-label="Nächstes Tier">›</button>
+          </div>
+        </div>
+        <p id="description"></p>
+        <dl id="facts"></dl>
+        <div class="options">
+          <label id="loadout">Ausstattung<select id="tack"></select></label>
+          <button id="action"></button>
+          <button id="extra" hidden></button>
+        </div>
+      </article>
+      <div id="gaits" role="group" aria-label="Bewegung">
+        <button data-gait="idle" aria-pressed="true">Stand</button>
+        <button data-gait="walk">Schritt</button>
+        <button data-gait="trot">Trab</button>
+        <button data-gait="run">Galopp</button>
+        <button data-gait="swim">Schwimmen</button>
+      </div>
+    </div>
+    <nav id="collection" aria-label="Tier auswählen"></nav>
+    <p class="hint">Ziehe über das Tier, um es zu drehen und die Ansicht zu neigen. Mit dem Mausrad oder zwei Fingern kommst du näher.</p>
+  </main>
+  <script type="module" src="tiere.js"></script>
+</body>
+</html>
