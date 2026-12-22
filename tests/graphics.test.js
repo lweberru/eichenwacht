@@ -522,3 +522,36 @@ test('Hands use different grips and workpieces as a task progresses', () => {
   assert.ok(!visible(0.75, 'dough') && visible(0.75, 'loaf'))
   assert.notDeepEqual(at('lute', 0.29).r, at('lute', 0.44).r)
 })
+
+test('Running on foot, horse galloping and horse jumping produce distinct athletic poses with finite transforms', () => {
+  const sample = (m) => {
+    m.updateMatrixWorld(true)
+    const out = []
+    m.traverseVisible((o) => out.push(...o.matrixWorld.elements))
+    return out
+  }
+  // 1) Foot running differs distinctly from walking (forward torso lean, bent pumping elbows, flight bounce).
+  const runner = hero('hero', 0, 'blade', '', { shieldTier: 0 })
+  runner.animate(1, Math.sin(1.2), 0, 0, 0, 1, 1.2, 1, 0, false, 0, 0)
+  const walkPose = sample(runner)
+  runner.animate(1, Math.sin(1.2), 0, 0, 0, 1, 1.2, 1, 0, false, 1, 0)
+  const runPose = sample(runner)
+  assert.ok(runPose.every(Number.isFinite))
+  assert.notDeepEqual(runPose, walkPose)
+
+  // 2) Mounted horse galloping differs from trotting, and jumping differs from both (takeoff vs descent).
+  const mounted = hero('hero', 0, 'blade', '', { mount: 'pinto', shieldTier: 0 })
+  mounted.animate(1, Math.sin(1.0), 0, 0, 0, 1, 1.0, 1, 0, false, 0, 0)
+  const trotPose = sample(mounted)
+  mounted.animate(1, Math.sin(1.0), 0, 0, 0, 1, 1.0, 1, 0, false, 1, 0)
+  const gallopPose = sample(mounted)
+  mounted.animate(1, Math.sin(1.0), 0, 0, 0, 1, 1.0, 1, 1.3, false, 1, 0.25)
+  const takeoffPose = sample(mounted)
+  mounted.animate(1, Math.sin(1.0), 0, 0, 0, 1, 1.0, 1, 1.1, false, 1, 0.78)
+  const landingPose = sample(mounted)
+  for (const pose of [trotPose, gallopPose, takeoffPose, landingPose])
+    assert.ok(pose.every(Number.isFinite))
+  assert.notDeepEqual(gallopPose, trotPose)
+  assert.notDeepEqual(takeoffPose, gallopPose)
+  assert.notDeepEqual(landingPose, takeoffPose)
+})

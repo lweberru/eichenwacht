@@ -8,7 +8,7 @@ import { ORIGIN, piers, streamBridges } from './land.js'
 import { seatPhase, seatHeight } from './mounts.js'
 import { fishingFloat } from './fishingFloat.js'
 import { firstPerson } from './firstPerson.js'
-import { ground, altitude, leap } from './relief.js'
+import { ground, altitude, leap, leapPhase } from './relief.js'
 import { insideField } from './elements.js'
 import { landscape } from './hills.js'
 import { orientation, framing } from './camera.js'
@@ -959,13 +959,20 @@ export function createView(canvas) {
       m.position.x = o.x
       m.position.z = o.z
       const jump = leap(remote, time)
+      const jumpPhase = leapPhase(remote, time)
+      const sprinting =
+        remote.type === 'player'
+          ? remote.id === p.id
+            ? !!(p.sprinting || remote.sprinting)
+            : !!remote.sprinting
+          : undefined
       const aboard = remote.boat && state.boats?.find((b) => b.id === remote.boat)
       m.position.y = aboard
         ? 0.36 + 0.045 * Math.sin(t * 1.65 + aboard.x * 0.4 + aboard.z * 0.3)
         : altitude(m.position) + jump + (bridge(m.position) ? 0.204 : 0)
       const a = o.a - m.rotation.y
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * 19))
-      stride(m, aboard ? 0 : distance, dt)
+      stride(m, aboard ? 0 : distance, dt, sprinting)
       m.swing = Math.max(0, m.swing - dt * 2.14)
       // Check the companion's interpolated position. It can still be on
       // the bank, on a bridge or on ice while its owner is already swimming.
@@ -1009,6 +1016,8 @@ export function createView(canvas) {
         remote.seat,
         jump,
         remote.climbing,
+        m.run || 0,
+        jumpPhase,
       )
       if (remote.type !== 'player' && remote.type !== 'npc' && remote.type !== 'guard' && remote.type !== 'farmer') {
         const base = m.baseScale || 1

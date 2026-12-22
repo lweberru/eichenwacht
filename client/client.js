@@ -1102,6 +1102,7 @@ function walk(dt, now, arr) {
       slope(p, dx, dz),
     ),
     obstacles = nearby(p, state.homes)
+  p.sprinting = !!(run && (dx || dz) && state.me.sp > 1 && !swimming(p, state.ice))
   if (dx || dz) {
     let step = Math.min(speed * dt, goal ? dist(goal, p) : Infinity)
     move(p, dx * step, dz * step, obstacles, state.ice)

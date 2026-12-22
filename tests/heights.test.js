@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { lands } from '../server/combat.js'
 import { fieldDamage } from '../client/vitals.js'
-import { ground, altitude, levelPlot, highGround, slope, leap } from '../client/relief.js'
+import { ground, altitude, levelPlot, highGround, slope, leap, leapPhase } from '../client/relief.js'
 import {
   spells,
   dist,
@@ -303,4 +303,38 @@ test('Level building clearings remain distributed throughout the map and all tow
       if (!siteProblem({ x, z, r: 3.75 }, [], [], [])) count[Number(x > -144) * 2 + Number(z > -144)]++
     }
   for (const n of count) assert(n > 150)
+})
+
+test('Mounted riders can jump over rivers without dismounting, get a higher leap arc, and broadcast sprinting state', () => {
+  const { g, a, p } = realm()
+  p.skills.tame = 10
+  p.steeds = ['pinto']
+  p.mount = 'pinto'
+  Object.assign(p, { x: river(0) - 3.0, z: 0, litUntil: g.now + 60000 })
+  g.handle(a, { op: 'move', dx: 1, dz: 0, run: true })
+  g.handle(a, { op: 'leap' })
+  const start = g.now
+  assert.equal(p.cooldowns.leap, start + 1000)
+  assert.equal(p.sp, 93)
+  assert(leap(p, start + 360) > 1.55)
+  assert(Math.abs(leapPhase(p, start + 360) - 0.5) < 0.01)
+  let sawSprinting = false
+  for (let i = 1; i <= 16; i++) {
+    g.tick(0.05, start + i * 50)
+    const snap = g.snapshot(a).entities.find((o) => o.id === p.id)
+    if (snap?.sprinting) sawSprinting = true
+  }
+  assert.ok(sawSprinting, 'server broadcasts sprinting state for gallop/run animations')
+  assert.equal(p.mount, 'pinto', 'mount stays saddled when clearing the river in midair')
+  assert(p.x > river(0) + 2.32, 'mounted jump clears the river width')
+  assert(!p.swimMeters && p.litUntil > g.now && !leap(p, g.now))
+
+  // Landing short inside deep water still safely dismounts once airborne ends.
+  Object.assign(p, { x: river(0) - 2.6, z: 0 })
+  g.now = start + 1200
+  g.handle(a, { op: 'move', dx: 0, dz: 0 })
+  g.handle(a, { op: 'leap' })
+  p.x = river(0)
+  for (let i = 1; i <= 16; i++) g.tick(0.05, g.now + 50)
+  assert.equal(p.mount, null)
 })

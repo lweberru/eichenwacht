@@ -285,6 +285,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const openSkills = new Set()
   let settingsTab = 'game'
   let magicTab = 'all'
+  let craftTab = 'all'
+  let craftFilter = 'all'
   let mapTab = 'overview'
   let mapTown = ''
   const mapView = { zoom: 1, cx: ORIGIN, cz: ORIGIN, depth: null }
@@ -844,6 +846,18 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       main.scrollTop = 0
       return render()
     }
+    if (b.dataset.craftTab) {
+      craftTab = b.dataset.craftTab
+      signature = ''
+      main.scrollTop = 0
+      return render()
+    }
+    if (b.dataset.craftFilter) {
+      craftFilter = b.dataset.craftFilter
+      signature = ''
+      main.scrollTop = 0
+      return render()
+    }
     if (b.dataset.mapTab) {
       mapTab = b.dataset.mapTab
       signature = ''
@@ -1316,6 +1330,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
                       page === 'magic' && magicTab,
+                      page === 'craft' && [craftTab, craftFilter],
                       home,
                       p.room,
                       p.crown,
@@ -1548,20 +1563,80 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
     }
     if (page === 'craft') {
+      const craftTabs = [
+        ['all', 'Alle'],
+        ['smith', 'Schmied'],
+        ['craft', 'Schreinerei'],
+        ['alchemy', 'Alchemie'],
+        ['cooking', 'Kochen'],
+        ['tailoring', 'Schneiderei'],
+        ['fletcher', 'Bogenbau'],
+        ['tinker', 'Feinwerk'],
+        ['inscription', 'Inschriften'],
+      ]
+      const craftFilters = [
+        ['all', 'Alle'],
+        ['ready', 'Herstellbar'],
+        ['unlocked', 'Freigeschaltet'],
+      ]
       html =
-        '<p>Handwerker fertigen bessere Stücke ab Rang 10, 30 und 60. Wächterkerne findest du bei Kronenwächtern und manchmal bei starken Gegnern. Legendäre Ausrüstung hinterlassen Kronenwächter und Weltbosse.</p>'
-      let quality = 0
-      for (const [k, r] of Object.entries(recipes).sort(
-        (a, b) => (a[1].level || 0) - (b[1].level || 0),
-      )) {
-        if (r.level && quality !== r.level) {
-          quality = r.level
-          html += '<h3>Ab Rang ' + quality + '</h3>'
-        }
+        '<div class="panel-tabs">' +
+        craftTabs
+          .map(
+            ([id, label]) =>
+              '<button data-craft-tab="' +
+              id +
+              '" aria-pressed="' +
+              (craftTab === id) +
+              '">' +
+              label +
+              '</button>',
+          )
+          .join('') +
+        '</div><div class="tunes compact-filter">' +
+        craftFilters
+          .map(
+            ([id, label]) =>
+              '<button data-craft-filter="' +
+              id +
+              '" aria-pressed="' +
+              (craftFilter === id) +
+              '">' +
+              label +
+              '</button>',
+          )
+          .join('') +
+        (craftTab !== 'all'
+          ? '<span class="muted-hint" style="margin-left:auto">' +
+            skills[craftTab] +
+            ' ' +
+            decimal(skillValue(p, craftTab)) +
+            '/100</span>'
+          : '') +
+        '</div><details class="ui-fold"><summary>Regeln · Gütestufen & Material-Fundorte</summary>' +
+        '<p>Bessere Güte ab Rang 10, 30 und 60; Meisterstücke ab Rang 25. Wächterkerne & legendäre Stücke bei Kronenwächtern und Weltbossen. Holz an Bäumen, Erz an Felsen, Fisch am Ufer, Kräuter auf Wiesen.</p>' +
+        herbList() +
+        '</details>'
+      const entries = Object.entries(recipes)
+        .filter(([, r]) => craftTab === 'all' || r.skill === craftTab)
+        .sort((a, b) => (a[1].level || 0) - (b[1].level || 0))
+      let quality = -1
+      let shown = 0
+      for (const [k, r] of entries) {
+        const unlocked = rank(p, r.skill) >= (r.level || 0)
         const enough =
           (r.skill !== 'cooking' || state.canCook) &&
-          Object.entries(r.cost).every(([i, n]) => p.bag[i] >= n) &&
-          rank(p, r.skill) >= (r.level || 0)
+          Object.entries(r.cost).every(([i, n]) => (p.bag[i] || 0) >= n) &&
+          unlocked
+        if (craftFilter === 'ready' && !enough) continue
+        if (craftFilter === 'unlocked' && !unlocked) continue
+        shown++
+        const lvl = r.level || 0
+        if (lvl !== quality) {
+          quality = lvl
+          html += '<h3>' + (quality ? 'Ab Rang ' + quality : 'Ab Rang 0') + '</h3>'
+        }
+        const detailText = gear[k] ? properties(gear[k]) : elixirs[k] || k === 'potion' ? potionText(p, k) : tags[k]
         html += row(
           k,
           '<strong>' +
@@ -1574,12 +1649,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               .join(' · ') +
             '</small><small>' +
             (r.skill === 'cooking' && !state.canCook ? 'Feuer oder Hausofen fehlt · ' : '') +
-            skills[r.skill] +
-            ' ' +
-            decimal(skillValue(p, r.skill)) +
+            (craftTab === 'all' ? skills[r.skill] + ' ' + decimal(skillValue(p, r.skill)) : 'Rang ' + rank(p, r.skill)) +
             (r.level ? '/' + r.level : '') +
-            ' · ' +
-            (gear[k] ? properties(gear[k]) : elixirs[k] || k === 'potion' ? potionText(p, k) : tags[k]) +
+            (detailText ? ' · ' + detailText : '') +
             '</small>',
           '<span class="key-options">' +
             button('Herstellen', 'craft', k, !enough) +
@@ -1587,9 +1659,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '</span>',
         )
       }
-      html +=
-        '<h3>Material finden</h3><p>Wähle am Baum die Axt, an grauen Felsen die Spitzhacke und am Ufer die Angel. Wähle eine Pflanze, um sie zu sammeln.</p>' +
-        herbList()
+      if (!shown)
+        html +=
+          '<p class="muted-hint">Keine Rezepte für diesen Filter. Wähle „Alle“ oder „Freigeschaltet“, um fehlende Zutaten zu sehen.</p>'
     }
     if (page === 'guidebook') html = guide(tab, button, p)
     if (page === 'home') {

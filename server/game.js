@@ -768,8 +768,8 @@ export class Game {
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
     if (m.op === 'leap') {
-      if (p.room || p.mount || p.boat || s.saddle || swimming(p, this.elements.ice))
-        return err('Springen geht zu Fuß auf festem Boden.')
+      if (p.room || p.boat || s.saddle || swimming(p, this.elements.ice))
+        return err('Springen geht an Land auf festem Boden.')
       if (!ready(this, p, 'leap')) return
       if (p.sp < 7) return err('Zum Springen brauchst du 7 Ausdauer.')
       p.sp -= 7
@@ -1920,6 +1920,7 @@ export class Game {
       let gained = 0
       delete p.climbing
       const sprint = active && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
+      s.sprinting = sprint
       let distanceInWater = 0
       reconcile(p)
       if (vessel) {
@@ -2028,7 +2029,7 @@ export class Game {
       if (
         p.mount &&
         (distanceInWater > 0 ||
-          swimming(p, this.elements.ice) ||
+          (!airborne && swimming(p, this.elements.ice)) ||
           depthAt(p) ||
           ridingLimit(p, mounts[p.mount]))
       ) {
@@ -2328,6 +2329,7 @@ export class Game {
         vehicle: q.trip?.kind,
         boat: q.boat || undefined,
         cooldowns: leap(q, this.now) ? { leap: q.cooldowns.leap } : undefined,
+        sprinting: session?.sprinting || undefined,
         climbing: q.climbing,
         swimming: !q.trip && !q.boat && !leap(q, this.now) && swimming(q, this.elements.ice),
         angling: work?.kind === 'fish' || undefined,

@@ -77,17 +77,66 @@ export function horse(type, root, { part, box, beam, lump, cyl }, saddled) {
       }
     })
   }
-  root.animate = (t, k, hit, water = 0, stroke = 0, effort = Math.abs(k), phase = t * 6) => {
+  root.animate = (
+    t,
+    k,
+    hit,
+    water = 0,
+    stroke = 0,
+    effort = Math.abs(k),
+    phase = t * 6,
+    run = 0,
+    jump = 0,
+    jumpPhase = 0,
+  ) => {
+    const gallop = Math.max(0, Math.min(1, run)) * effort
+    const airBlend = Math.min(1, jump / 0.35)
     const trot = effort * sin(phase * 2 - 0.45)
-    body.position.y = 1.22 + 0.013 * sin(t * 2.7) + trot * 0.062
-    neck.rotation.x = 0.037 * sin(t * 2.1) + trot * 0.083
-    head.rotation.x = 0.052 * sin(t * 2) + trot * 0.094
+    const bound = sin(phase - 0.35)
+    const rock = cos(phase + 0.25)
+
+    // Smoothly blend diagonal trot into asymmetrical bounding gallop, then into equestrian jump arc.
+    const groundY = 1.22 + 0.013 * sin(t * 2.7) + trot * 0.062 * (1 - 0.65 * gallop) + gallop * (0.045 + 0.105 * bound)
+    const groundPitch = -0.135 * gallop * rock
+    const jumpPitch =
+      jumpPhase > 0
+        ? jumpPhase < 0.48
+          ? -0.36 * sin((jumpPhase / 0.48) * PI * 0.5)
+          : 0.28 * sin(((jumpPhase - 0.48) / 0.52) * PI)
+        : -0.22 * airBlend
+    body.position.y = groundY * (1 - airBlend) + (1.26 + 0.06 * airBlend) * airBlend
+    body.rotation.x = groundPitch * (1 - airBlend) + jumpPitch * airBlend
+
+    const groundNeck =
+      0.037 * sin(t * 2.1) + trot * 0.083 * (1 - 0.5 * gallop) + gallop * (0.24 + 0.19 * cos(phase - 0.2))
+    const groundHead =
+      0.052 * sin(t * 2) + trot * 0.094 * (1 - 0.5 * gallop) + gallop * (-0.11 + 0.14 * cos(phase - 0.5))
+    neck.rotation.x = groundNeck * (1 - airBlend) + (0.34 - 0.14 * jumpPhase) * airBlend
+    head.rotation.x = groundHead * (1 - airBlend) + (-0.16 + 0.12 * jumpPhase) * airBlend
+
     tail.rotation.z = 0.203 * sin(t * 2.2) + k * 0.3
-    tail.rotation.x = effort * 0.43
+    tail.rotation.x = effort * 0.43 + gallop * (0.56 + 0.14 * sin(phase)) + airBlend * 0.72
+
     for (const { upper, lower, s, end } of legs) {
-      const beat = phase + (s * end < 0 ? PI : 0) + (end < 0 ? 0.29 : 0)
-      upper.rotation.x = effort * (0.6 * cos(beat) - 0.147)
-      lower.rotation.x = effort * Math.max(0, sin(beat)) ** 2 * 0.83
+      // Trot: opposite diagonals. Gallop: front pair bounds together, hind pair drives together with lead offset.
+      const trotBeat = phase + (s * end < 0 ? PI : 0) + (end < 0 ? 0.29 : 0)
+      const trotUpper = effort * (0.6 * cos(trotBeat) - 0.147)
+      const trotLower = effort * Math.max(0, sin(trotBeat)) ** 2 * 0.83
+
+      const galBeat = phase + (end > 0 ? (s < 0 ? 0 : 0.42) : PI + (s < 0 ? 0.12 : 0.52))
+      const galUpper = effort * ((end > 0 ? 0.96 : 0.92) * cos(galBeat) + (end > 0 ? -0.18 : 0.12))
+      const galLower = effort * Math.max(0, sin(galBeat + (end > 0 ? 0.25 : -0.15))) ** 1.7 * (end > 0 ? 1.32 : 1.12)
+
+      const runUpper = trotUpper * (1 - gallop) + galUpper * gallop
+      const runLower = trotLower * (1 - gallop) + galLower * gallop
+
+      // Jump: forelegs tuck tight under chest on takeoff then reach down on descent; hindlegs drive back then tuck.
+      const descend = Math.max(0, Math.min(1, (jumpPhase - 0.46) / 0.54))
+      const jumpUpper = end > 0 ? -1.18 * (1 - descend) + -0.52 * descend : 0.82 * (1 - descend) + 0.42 * descend
+      const jumpLower = end > 0 ? 1.62 * (1 - descend) + 0.24 * descend : 0.26 * (1 - descend) + 1.28 * descend
+
+      upper.rotation.x = runUpper * (1 - airBlend) + jumpUpper * airBlend
+      lower.rotation.x = runLower * (1 - airBlend) + jumpLower * airBlend
     }
     return body.position.y
   }

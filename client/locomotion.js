@@ -71,17 +71,21 @@ function poses(left, right, latest, t) {
 // view. Filter speed independently from the position to soften corrections.
 export const cadence = (speed, scale) =>
   clamp(4.3 + 1.12 * speed, 4.3, 15) / Math.max(0.83, Math.sqrt(scale))
-export function stride(actor, distance, dt) {
+export function stride(actor, distance, dt, sprinting) {
   if (distance >= 3) {
-    actor.pace = actor.walk = 0
+    actor.pace = actor.walk = actor.run = 0
     return
   }
-  const speed = clamp(distance / dt, 0, 15)
+  const speed = clamp(distance / dt, 0, 18)
   actor.pace += (speed - actor.pace) * (1 - Math.exp(-dt * 14))
   const amplitude = Math.min(1, actor.pace / 3.6)
   actor.walk += (amplitude - actor.walk) * (1 - Math.exp(-dt * 19))
+  const speedRun = clamp((actor.pace - (actor.riding ? 10.6 : 6.9)) / 1.7, 0, 1)
+  const runGoal =
+    sprinting === undefined ? speedRun * actor.walk : sprinting ? Math.max(0.75 * actor.walk, actor.walk) : 0
+  actor.run = (actor.run || 0) + (runGoal - (actor.run || 0)) * (1 - Math.exp(-dt * 12))
   if (actor.walk < 0.001 && speed === 0) {
-    actor.walk = actor.pace = 0
+    actor.walk = actor.pace = actor.run = 0
     return
   }
   const rate = cadence(actor.pace, actor.scale.y)

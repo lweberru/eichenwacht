@@ -2748,6 +2748,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     seat = 1,
     jump = 0,
     climb = false,
+    run = 0,
+    jumpPhase = 0,
   ) => {
     if (sigil) {
       sigil.rotation.y = t * 1.9
@@ -2773,7 +2775,8 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       effort = 0
     }
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
-    const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase)
+    const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
+    const saddle = rider?.animate(t, k, 0, 0, 0, effort + approach * 0.52, phase, run, jump, jumpPhase)
     if (rider) {
       rider.position.set(1.05 * (1 - smoothStep(seat, 0.32, 0.83)), 0, -1.65 * approach)
       body.position.x = 0
@@ -2783,26 +2786,38 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     // The supporting boot sweeps backwards under the hip. The other knee
     // folds on the return stroke. Shoulders lead the hands by a small angle.
+    const footRun =
+      vehicle || boating || rider || climb
+        ? 0
+        : Math.max(0, Math.min(1, run)) * effort * (1 - water) * (1 - Math.min(1, jump * 2))
     const gait =
       vehicle || boating || rider || robe || climb
         ? 0
-        : effort * (1 - water) * (1 - Math.min(1, jump * 2))
+        : effort * (1 - water) * (1 - Math.min(1, jump * 2)) * (1 - 0.65 * footRun)
     const travel = Math.min(0.6, (root.travel ?? 0.53) / body.scale.z)
     const weight = k * k
-    const sway = (rider ? 0 : effort) * cos(phase) * (1 - water)
-    const armSwing = k * cos(0.17) - sway * sin(0.17)
+    const sway = (rider ? 0 : effort) * cos(phase) * (1 - water) * (1 - 0.55 * footRun)
+    const armSwing = (k * cos(0.17) - sway * sin(0.17)) * (1 + 0.72 * footRun)
     const pull = (1 - cos(stroke)) * 0.5
     const tilt = water * (0.14 + effort * (1.12 - 0.18 * pull))
-    body.rotation.x = tilt
+    body.rotation.x = tilt + footRun * 0.21
     body.position.z = -1.35 * sin(tilt)
     body.position.y =
       (1 - water) *
-        ((1 - gait) * (0.009 + 0.005 * sin(t * 2.7) - 0.02 * weight) + gait * hipDrop(sin(phase))) +
+        ((1 - gait) * (0.009 + 0.005 * sin(t * 2.7) - 0.02 * weight) +
+          gait * hipDrop(sin(phase)) +
+          footRun * (0.042 + 0.088 * Math.abs(sin(phase)))) +
       water * (-1.4 * cos(tilt) + 0.1 * effort + 0.05 * sin(stroke) + 0.04 * sin(t * 3))
     if (rider) {
-      body.position.y = saddle - 0.453 + 0.032 * effort * sin(phase * 2)
-      body.position.z = -0.135
-      body.rotation.x = effort * 0.094
+      const mountJump = Math.min(1, jump / 0.5)
+      body.position.y =
+        saddle -
+        0.453 +
+        0.032 * effort * sin(phase * 2) * (1 - 0.5 * rideRun) +
+        rideRun * (0.075 + 0.05 * sin(phase - 0.3)) +
+        mountJump * 0.09
+      body.position.z = -0.135 + rideRun * 0.08 + mountJump * 0.11
+      body.rotation.x = effort * 0.094 + rideRun * 0.26 + mountJump * 0.32
     }
     if (vehicle) {
       body.position.y = bench
@@ -2817,10 +2832,21 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       elapsed > 0 && elapsed < duration ? Math.sin((PI * elapsed) / duration) * (1 - effort) : 0
     body.position.x = 0.024 * sway
     body.rotation.y = k * 0.061 + hit * 0.22
-    head.rotation.x = -0.033 - tilt * 0.85 + talking * (0.06 + 0.116 * sin(elapsed * 8))
+    head.rotation.x =
+      -0.033 -
+      tilt * 0.85 -
+      footRun * 0.25 -
+      rideRun * 0.22 -
+      (rider ? Math.min(1, jump / 0.5) * 0.24 : 0) +
+      talking * (0.06 + 0.116 * sin(elapsed * 8))
     head.rotation.z = talking * 0.11
     head.rotation.y = 0.087 * sin(t * 1.6)
-    cloak.rotation.x = 0.021 * sin(t * 2.7) + 0.094 * weight
+    cloak.rotation.x =
+      0.021 * sin(t * 2.7) +
+      0.094 * weight +
+      footRun * (0.34 + 0.07 * sin(phase * 2)) +
+      rideRun * (0.46 + 0.09 * sin(phase)) +
+      (rider ? Math.min(1, jump / 0.5) * 0.52 : 0)
     cloak.visible = water < 0.4 && (npc || outfit !== 0 || !!pieces.cloak)
     const task = root.activity
     const busy = task && task.weight > 0.095 && task.kind !== 'draw'
@@ -2836,15 +2862,18 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     for (let i = 0; i < 4; i++) {
       const arm = i % 2,
         side = i < 2 ? -1 : 1
-      const step = side * (arm ? -0.438 * armSwing : k * (0.466 + 0.134 * weight))
+      const step = side * (arm ? -0.438 * armSwing : k * (0.466 + 0.134 * weight) * (1 + 0.56 * footRun))
       const lift = arm ? 0 : Math.max(0, -side * cos(phase)) ** 2 * effort
+      const heelKick = arm ? 0 : Math.max(0, side * cos(phase - 0.35)) ** 1.6 * footRun
       if (!arm) {
         knees[i / 2].rotation.x =
           vehicle || boating
             ? 1.39
             : rider
               ? 0.86
-              : (0.083 + (robe ? 0.42 : 1.18) * lift) * (1 - water) + water * (0.14 + 0.525 * pull)
+              : (0.083 + (robe ? 0.42 : 1.18) * lift + (robe ? 0.45 : 1.15) * heelKick + 0.28 * footRun * lift) *
+                  (1 - water) +
+                water * (0.14 + 0.525 * pull)
       }
 
       const landPitch =
@@ -2853,13 +2882,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
             ? -0.63 - 0.92 * hit + step * 0.24
             : -0.32 - 0.83 * hit + step * 0.3
           : arm
-            ? step - 0.14 - (side < 0 ? hit * 1.36 : 0)
-            : step - 0.055 - 0.635 * lift
+            ? step - 0.14 - 0.28 * footRun - (side < 0 ? hit * 1.36 : 0)
+            : step - 0.055 - (0.635 + 0.42 * footRun) * lift
       const landSpread =
         bow && side < 0 && arm
           ? 0.59 - hit * 0.54
           : arm
-            ? 0.097 + weight * 0.064 + hit * 0.33
+            ? (0.097 + weight * 0.064) * (1 - 0.35 * footRun) + hit * 0.33
             : 0.046 * (1 - weight)
       // Breaststroke: extend, sweep, tuck the elbows, kick and glide.
       const sweep = 1.36 + 0.32 * sin(stroke) + effort * (1.61 - 1.89 * pull)
@@ -2888,7 +2917,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       if (rider && arm && !bow && side > 0) parts[i].rotation.x = -0.75
       if (arm)
         parts[i].children[0].rotation.x =
-          -(0.13 + effort * 0.39 + side * armSwing * 0.11 + hit * 0.33) * (1 - water)
+          -(0.13 + effort * 0.39 + footRun * 0.96 + side * armSwing * 0.11 + hit * 0.33) * (1 - water)
       if (npc && arm && side < 0) {
         parts[i].rotation.x -= talking * (0.53 + 0.12 * sin(5 * elapsed))
         parts[i].rotation.z -= talking * 0.24
@@ -2912,7 +2941,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       parts[3].rotation.x -= 0.56
       parts[3].rotation.z += 0.24
     }
-    if (jump > 0 || climb) {
+    if (!rider && (jump > 0 || climb)) {
       const amount = jump ? jump / 1.2 : effort
       body.rotation.x += amount * (jump ? 0.19 : 0.37)
       head.rotation.x -= amount * 0.28
@@ -2932,9 +2961,9 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     }
     pose(root.motion, t, water)
     // Add the gait to the combat pose without accumulating rotation.
-    torso.rotation.y -= 0.144 * k * (1 - water)
+    torso.rotation.y -= (0.144 + 0.14 * footRun) * k * (1 - water)
     torso.rotation.z -= 0.034 * sway
-    torso.rotation.x += 0.069 * effort * (rider ? 0 : 1 - water)
+    torso.rotation.x += (0.069 * effort + 0.14 * footRun) * (rider ? 0 : 1 - water) + rideRun * 0.14
     head.rotation.y += 0.061 * k * (1 - water)
     head.rotation.z += 0.023 * sway
     perform(task, effort, root.rotation.y, root.sneak || 0)

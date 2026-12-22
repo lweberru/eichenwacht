@@ -110,7 +110,7 @@ export function strikepad(root, state, icon) {
   const meEntity = state.entities.find((o) => o.id === p.id)
   const inWater = !p.boat && !!meEntity?.swimming
   const meleeBlocked = !!p.boat && weapons[mode].group === 'melee'
-  jump.disabled = !!(p.mount || p.boat || state.saddle || wait || p.sp < 7 || inWater)
+  jump.disabled = !!(p.boat || state.saddle || wait || p.sp < 7 || inWater)
   jump.dataset.timer = wait ? wait.toFixed(1) + 's' : ''
   jump.style.setProperty('--ready', Math.max(0, 1 - wait) + 'turn')
   for (let i = 0; i < 3; i++) {
