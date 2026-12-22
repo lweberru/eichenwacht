@@ -1223,6 +1223,28 @@ body:has(#panel:not([hidden])) #quest-tracker {
     0 2px 3px #210e0b,
     0 0 9px #f96025;
 }
+.float.crit {
+  color: #fff7b8;
+  font-size: 29px;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 2px 4px #240c04,
+    0 0 12px #ff9c24,
+    0 0 20px #ff5418;
+  animation: crit-rise 1.15s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes crit-rise {
+  0% {
+    transform: translate(-50%, -100%) scale(0.75);
+  }
+  18% {
+    transform: translate(-50%, -115%) scale(1.22);
+  }
+  100% {
+    margin-top: -74px;
+    opacity: 0;
+  }
+}
 @keyframes rise {
   to {
     margin-top: -62px;

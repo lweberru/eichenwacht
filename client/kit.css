@@ -196,6 +196,25 @@
   color: #ffb899;
   background: #1a0e12eb;
 }
+#rack-list [data-state='spent'] > span.missing-item {
+  left: auto;
+  right: -2px;
+  bottom: -2px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #ff7d66;
+  background: #150b0ef2;
+  box-shadow: 0 0 5px #000c;
+  overflow: hidden;
+}
+#rack-list [data-state='spent'] > span.missing-item .art {
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  filter: none;
+}
 #rack-list .rack-selected,
 #rack-list button:hover {
   outline: 2px solid #84ffdb;

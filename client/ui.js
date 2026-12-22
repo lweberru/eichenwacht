@@ -1297,7 +1297,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                   state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
                 ]
               : page === 'settings'
-                ? [settingsTab, p.name, p.karma, lite, sound.enabled, state.online, ...restKey(state)]
+                ? [settingsTab, p.name, p.voice || '', p.karma, lite, sound.enabled, state.online, ...restKey(state)]
                 : page === 'map'
                   ? [
                       mapTab,
@@ -2212,7 +2212,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'wardrobe') preview(main, p.outfit)
     if (page === 'settings') {
       if ($('#view-controls')) camera.controls($('#view-controls'))
-      if ($('#speech')) speech.controls($('#speech'), residents, p.name)
+      if ($('#speech'))
+        speech.controls($('#speech'), residents, p.name, p.voice || '', (voice) => send({ op: 'voice', voice }))
       if ($('#stt')) stt?.controls($('#stt'))
       if ($('#account-recovery')) recovery?.controls($('#account-recovery'))
     }

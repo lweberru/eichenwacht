@@ -338,6 +338,13 @@ export function soundscape(host = window) {
       note('effect', hz(83), t + 0.15, 0.62, 0.18 * v, 'sine', hz(83), 0.012)
       return
     }
+    if (fx === 'crit') {
+      noiseSweep('effect', 2400, 920, 0.3 * v, 0.16, 1.8, 0, 0.006)
+      note('effect', 180, t, 0.22, 0.26 * v, 'triangle', 64, 0.006)
+      note('effect', hz(81), t + 0.015, 0.26, 0.15 * v, 'sine', hz(88), 0.008)
+      note('effect', hz(88), t + 0.075, 0.32, 0.14 * v, 'sine', hz(93), 0.01)
+      return
+    }
     if (fx === 'counter') {
       noiseSweep('effect', 1500, 620, 0.34 * v, 0.22, 1.4, 0, 0.01)
       note('effect', 210, t, 0.28, 0.26 * v, 'triangle', 68, 0.008)

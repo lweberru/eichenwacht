@@ -1,4 +1,5 @@
 import { voiceStream } from './voiceStream.js'
+import { ownVoices, ownVoiceById } from './voicePresets.js'
 // Alternate positions in the local German voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
 const profiles = {
@@ -59,6 +60,7 @@ export function narrator(host) {
   }
   let muted = false,
     player = 'own',
+    ownVoiceId = '',
     editing = ''
   let remote
   let onBusy = null
@@ -112,7 +114,8 @@ export function narrator(host) {
     if (remote) return remote.enqueue(speaker, text, Number(options.rate))
     const line = new host.SpeechSynthesisUtterance(text)
     const voice = choose(speaker)
-    const [, pitch, tempo] = profile(speaker)
+    const [, basePitch, tempo] = profile(speaker)
+    const pitch = role === 'own' && ownVoiceId && ownVoiceById[ownVoiceId] ? ownVoiceById[ownVoiceId].pitch : basePitch
     if (voice) line.voice = voice
     line.lang = voice?.lang || 'de-DE'
     line.rate = Number(options.rate) * tempo
@@ -131,19 +134,32 @@ export function narrator(host) {
       failed()
     }
   }
-  function controls(root, residents, name) {
+  function controls(root, residents, name, savedOwnVoice = '', onOwnVoice = null) {
     if (!remote && !supported) {
       root.textContent = 'Auf diesem Gerät ist keine Sprachausgabe verfügbar.'
       return
     }
+    ownVoiceId = Object.hasOwn(ownVoiceById, savedOwnVoice) ? savedOwnVoice : ''
     root.innerHTML = `
       <div class="options"><label><input type="checkbox" data-voice="npc"> NPCs</label><label><input type="checkbox" data-voice="own"> Eigene Figur</label></div>
-      <label class="row">Figur<select id="voice-person"></select></label>
-      <label class="row">Stimme<select data-voice="voice"></select></label>
+      <label class="row">Eigene Stimme<select id="own-voice"></select></label>
+      <label class="row">Hörprobe<select id="voice-person"></select></label>
+      <label class="row">Gerätestimme<select data-voice="voice"></select></label>
       <label class="row">Tempo für alle<input type="range" min="0.7" max="1.4" step="0.05" data-voice="rate"></label>
       <div class="options"><button id="sample">Anhören</button><button id="silence">Stopp</button></div><small id="speech-note"></small>`
-    const select = root.querySelector('[data-voice=voice]'),
+    const ownSelect = root.querySelector('#own-voice'),
+      select = root.querySelector('[data-voice=voice]'),
       person = root.querySelector('#voice-person')
+    for (const v of ownVoices) ownSelect.add(new Option(v.label, v.id))
+    ownSelect.value = ownVoiceId
+    ownSelect.onchange = () => {
+      ownVoiceId = Object.hasOwn(ownVoiceById, ownSelect.value) ? ownSelect.value : ''
+      onOwnVoice?.(ownVoiceId)
+      editing = player
+      person.value = player
+      stop()
+      setTimeout(() => speak('own', 'Die Glocken von Lichtfurt rufen uns heim.', player, true), 120)
+    }
     person.add(new Option('Allgemein', ''))
     person.add(new Option(name + ' · Eigene Figur', player))
     for (const n of residents) person.add(new Option(n.name, n.id))

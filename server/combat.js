@@ -9,6 +9,7 @@ import {
   techniques,
   remaining,
   thresholds,
+  rollDamage,
 } from '../client/combat.js'
 import { weapons, rank, train, maxima } from '../client/progression.js'
 import { reconcile, armament } from '../client/equipment.js'
@@ -218,16 +219,22 @@ export function weaponAttack(g, s, msg, pay) {
   const elem = weaponAttackElement(mode, kind, weaponRune)
   const darkAtk = g.darkState ? g.darkState(p).attackMult : 1
   const hits = [target, ...others].map((m) => {
-    const crit = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
-    const factor = (t?.factor || 1) * (crit ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
+    const exec = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
+    const factor = (t?.factor || 1) * (exec ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
       const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const first = Math.max(1, Math.round(damage * factor * exposed * affMult * darkAtk)) + burn
-      return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first }
+      const baseDmg = damage * factor * exposed * affMult * darkAtk
+      const rolled = rollDamage(baseDmg, p, mode, {
+        pvp: false,
+        varianceRoll: g.damageRoll ? g.damageRoll() : 0.5,
+        critRoll: g.critRoll ? g.critRoll() : 1,
+      })
+      const first = rolled.damage + burn
+      return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first, crit: rolled.crit }
     }
-    const base = versusPlayer(damage, delay, false, s.next - now, t, crit)
+    const base = versusPlayer(damage, delay, false, s.next - now, t, exec)
     // A quarter second of steady footing earns the full shot. Keep moving
     // and shooting possible, but make an endless running duel less effective.
     const steady = s.movedAt === undefined || now - s.movedAt >= 250
@@ -240,8 +247,14 @@ export function weaponAttack(g, s, msg, pay) {
     const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
-    const d = Math.min(maxima(m).hp * 0.35, base * power * spread * (1 + focus / 100))
-    return { m, d }
+    const rolled = rollDamage(base * power * spread * (1 + focus / 100), p, mode, {
+      spread: 0,
+      pvp: true,
+      varianceRoll: 0.5,
+      critRoll: g.critRoll ? g.critRoll() : 1,
+    })
+    const d = Math.min(maxima(m).hp * 0.35, rolled.damage)
+    return { m, d, crit: rolled.crit }
   })
   const rangedHit = bow || magic
   const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : d + (m.weak > g.now ? m.extra : 0))
@@ -266,11 +279,12 @@ export function weaponAttack(g, s, msg, pay) {
     }
   }
   if (others.length)
-    motion.hits = hits.slice(1).map(({ m, d }) => ({
+    motion.hits = hits.slice(1).map(({ m, d, crit }) => ({
       x: m.x,
       z: m.z,
       to: m.id,
       value: bow || magic ? undefined : value(m, d),
+      crit: crit || undefined,
     }))
   if (bow || magic) {
     let trained = false
@@ -282,9 +296,14 @@ export function weaponAttack(g, s, msg, pay) {
       (m) => {
         if (!trained) train(p, mode, 'tactics')
         trained = true
-        const { d } = hits.find((hit) => hit.m === m)
+        const hitInfo = hits.find((hit) => hit.m === m)
+        const { d, crit } = hitInfo
         if (kind === 'freeze' && m === target) g.elements.plan('ice', m)?.(p)
-        g.event(p, 'impact', m, value(m, d), motion.slot >= 0 ? { slot: motion.slot } : undefined)
+        const meta =
+          motion.slot >= 0 || crit
+            ? { ...(motion.slot >= 0 ? { slot: motion.slot } : {}), ...(crit ? { crit: true } : {}) }
+            : undefined
+        g.event(p, 'impact', m, value(m, d), meta)
         apply(m, d)
       },
       others,
@@ -292,6 +311,7 @@ export function weaponAttack(g, s, msg, pay) {
   }
   train(p, mode, 'tactics', 'anatomy')
   const primary = value(target, hits[0].d)
+  if (hits[0].crit) motion.crit = true
   g.event(p, fx, target, primary, motion)
   if (kind === 'leech')
     p.hp = Math.min(maxima(p).hp, p.hp + Math.min(18, Math.ceil(Math.min(target.hp, primary) * 0.2)))

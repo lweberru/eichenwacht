@@ -178,6 +178,31 @@ export function accuracy(p, school = p.weapon) {
   const dexterity = (p.stats.dex - 25) * 0.2 + 2 * growth(p.stats.dex)
   return Math.min(98, Math.max(75, Math.round(80 + dexterity + (p.skills[school] || 0) * 0.05)))
 }
+export const DAMAGE_SPREAD = 0.14
+export function damageRange(base, spread = DAMAGE_SPREAD) {
+  const b = Math.max(1, Number(base) || 1)
+  return {
+    min: Math.max(1, Math.round(b * (1 - spread))),
+    max: Math.max(1, Math.round(b * (1 + spread))),
+  }
+}
+export function critChance(p, mode = p?.weapon || 'blade') {
+  const magic = mode === 'magic'
+  const stat = magic ? (p?.stats?.int ?? 25) : (p?.stats?.dex ?? 25)
+  const skill = magic ? (p?.skills?.evaluate || 0) : (p?.skills?.anatomy || 0)
+  const styleBonus =
+    mode === 'fencing' || mode === 'archery' ? 0.04 : mode === 'crossbow' || mode === 'blade' ? 0.02 : 0
+  const tier = p ? equipped(p, mode)?.tier || 0 : 0
+  const chance = 0.05 + Math.max(0, stat - 25) * 0.001 + skill * 0.001 + styleBonus + tier * 0.01
+  return Math.min(0.35, Math.max(0.05, Math.round(chance * 1000) / 1000))
+}
+export const critMultiplier = (pvp = false) => (pvp ? 1.35 : 1.6)
+export function rollDamage(base, p, mode, { spread = DAMAGE_SPREAD, pvp = false, varianceRoll = 0.5, critRoll = 1 } = {}) {
+  const factor = 1 + (Math.max(0, Math.min(1, varianceRoll)) * 2 - 1) * spread
+  const crit = critRoll < critChance(p, mode)
+  const mult = crit ? critMultiplier(pvp) : 1
+  return { damage: Math.max(1, Math.round(base * factor * mult)), crit }
+}
 export const keys = ['1', '2', '3']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)

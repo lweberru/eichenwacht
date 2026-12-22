@@ -501,6 +501,7 @@ function effect(m) {
     return
   }
   if (m.fx === 'impact') {
+    if (m.motion?.crit || m.crit) audio.effect('crit', dist(player, m))
     effects.push({ ...m, t: performance.now() })
     return
   }
@@ -539,6 +540,7 @@ function effect(m) {
   }
   view.magic.cast(m, actor, began)
   audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+  if (m.motion?.crit) audio.effect('crit', Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
   if (m.flight) return
   const t = performance.now() + contact(m.motion)
   effects.push({ ...m, t })
@@ -1404,12 +1406,19 @@ function overlays(arr, now) {
         'num' + o.t + '/' + (o.to || ''),
         o.x,
         o.z,
-        2.35,
+        o.crit || o.motion?.crit ? 2.65 : 2.35,
         o.value === 0
           ? 'Verfehlt'
-          : (['spring', 'heal', 'lifetick'].includes(o.fx) ? '+' : o.value ? '−' : '') +
+          : (o.crit || o.motion?.crit ? '✦ KRIT ' : '') +
+              (['spring', 'heal', 'lifetick'].includes(o.fx) ? '+' : o.value ? '−' : '') +
               (o.value || '✦'),
-        o.fx === 'lifetick' ? 'float lifetick' : o.motion?.slot >= 0 ? 'float critical' : 'float',
+        o.fx === 'lifetick'
+          ? 'float lifetick'
+          : o.crit || o.motion?.crit
+            ? 'float crit'
+            : o.motion?.slot >= 0
+              ? 'float critical'
+              : 'float',
       )
     return t < 1.1
   })

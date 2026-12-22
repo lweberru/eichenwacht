@@ -9,6 +9,7 @@ import { chapters, endings, invitation } from '../client/crown.js'
 import { speakerFor, chapterFor, goalSpeaker } from '../client/questTargets.js'
 import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
+import { ownVoiceById } from '../client/voicePresets.js'
 import { lore } from './lore.js'
 
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
@@ -259,9 +260,10 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         !p.quests?.some((q) => q.npc === id && normalize(q.speech || '') === text)
       )
         return reject()
+      const chosenOwn = p.voice && ownVoiceById[p.voice]?.speaker
       const speaker =
         id === own
-          ? [9, 14, 42, 38, 27, 33][seed(own) % 6]
+          ? chosenOwn ?? [9, 14, 42, 38, 27, 33][seed(own) % 6]
           : isAgentVoice(id)
             ? 50 + (seed(id) % 186)
             : roles[id]

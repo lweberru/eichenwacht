@@ -164,3 +164,77 @@ test('Fighting in darkness (night or dungeon) without torch, Laternenlicht or ca
   p.z = 24
   assert.equal(darknessCombat(p, dayTime).dark, true)
 })
+
+test('Weapons and offensive spells roll a ±14% damage range and Critical Hits (5%-35%, x1.6 PvE / x1.35 PvP)', async () => {
+  const { damageRange, critChance, rollDamage } = await import('../client/combat.js')
+  assert.deepEqual(damageRange(100), { min: 86, max: 114 })
+  const novice = { stats: { dex: 25, int: 25 }, skills: {}, weapon: 'mace', equipment: {} }
+  const master = {
+    stats: { dex: 100, int: 100 },
+    skills: { anatomy: 100, evaluate: 100 },
+    weapon: 'fencing',
+    equipment: {},
+  }
+  assert.equal(critChance(novice, 'mace'), 0.05)
+  assert.ok(critChance(master, 'fencing') >= 0.25 && critChance(master, 'fencing') <= 0.35)
+  assert.ok(critChance(master, 'magic') > critChance(novice, 'magic'))
+
+  const low = rollDamage(50, novice, 'blade', { varianceRoll: 0, critRoll: 1 })
+  const high = rollDamage(50, novice, 'blade', { varianceRoll: 1, critRoll: 1 })
+  const crit = rollDamage(50, novice, 'blade', { varianceRoll: 0.5, critRoll: 0 })
+  assert.equal(low.damage, 43)
+  assert.equal(high.damage, 57)
+  assert.equal(low.crit, false)
+  assert.equal(crit.crit, true)
+  assert.equal(crit.damage, 80)
+
+  // Live server combat emits crit flag on weapon strike and spell impact.
+  const g = new Game({ spawns: [] })
+  g.attackRoll = () => 0
+  const events = []
+  const p = g.create('tok_crit', 'Kritter')
+  const s = g.login('tok_crit', (m) => events.push(m))
+  p.x = 60
+  p.z = 60
+  p.weapon = 'blade'
+  const mob = { id: 'mob_c1', type: 'wolf', x: 61.5, z: 60, hp: 500, max: 500, anchor: { x: 61.5, z: 60 } }
+  g.mobs.push(mob)
+
+  g.damageRoll = () => 0
+  g.critRoll = () => 1
+  g.handle(s, { op: 'act', key: 1, id: mob.id })
+  const lowHit = 500 - mob.hp
+
+  g.now += 3000
+  mob.hp = 500
+  g.damageRoll = () => 1
+  g.critRoll = () => 1
+  g.handle(s, { op: 'act', key: 1, id: mob.id })
+  const highHit = 500 - mob.hp
+  assert.ok(highHit > lowHit, `high roll (${highHit}) should exceed low roll (${lowHit})`)
+
+  g.now += 3000
+  mob.hp = 500
+  events.length = 0
+  g.damageRoll = () => 0.5
+  g.critRoll = () => 0
+  g.handle(s, { op: 'act', key: 1, id: mob.id })
+  const critHit = 500 - mob.hp
+  assert.ok(critHit > highHit, `crit (${critHit}) should exceed max normal roll (${highHit})`)
+  assert.ok(events.some((e) => e.motion?.crit === true))
+
+  // Spell crit
+  p.weapon = 'magic'
+  p.skills.magic = 20
+  p.book = ['fire']
+  p.bag.resin = 5
+  p.mp = 100
+  g.now += 3000
+  mob.hp = 500
+  events.length = 0
+  g.damageRoll = () => 0.5
+  g.critRoll = () => 0
+  g.handle(s, { op: 'cast', spell: 'fire', id: mob.id })
+  for (let i = 0; i < 15; i++) g.tick(0.05, g.now + 50)
+  assert.ok(events.some((e) => e.fx === 'impact' && e.motion?.crit === true))
+})

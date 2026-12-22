@@ -1,4 +1,4 @@
-import { accuracy, recoverySeconds, remaining } from './combat.js'
+import { accuracy, recoverySeconds, remaining, critChance } from './combat.js'
 import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { art } from './itemArt.js'
@@ -43,8 +43,10 @@ export function spellBook(state, button, touch = false, filter = 'all') {
     (teacher
       ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
       : 'Alrik lehrt neue Sprüche südlich des Brunnens in Lichtfurt.') +
-    ' · Trefferchance ' +
+    ' · Treffer ' +
     accuracy(p, 'magic') +
+    ' % · Krit ' +
+    Math.round(critChance(p, 'magic') * 100) +
     ' %</small></div>' +
     '<details class="ui-fold"><summary>Regeln · Treffer, Gelände & Zutaten</summary>' +
     '<p>Grundangriff mit Stab kostet 5 Mana. Direkte Zauber treffen mit ' +

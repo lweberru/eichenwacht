@@ -18,7 +18,7 @@ import { names, price, recipes, skills } from './world.js'
 import { weapons, rank } from './progression.js'
 import { outfits } from './appearance.js'
 import { art } from './itemArt.js'
-import { wears, thresholdWear, repairCost } from './combat.js'
+import { wears, thresholdWear, repairCost, damageRange, critChance } from './combat.js'
 import { modelPreview } from './wardrobe.js'
 import { slotKey } from './keyboard.js'
 import { binding } from './bindings.js'
@@ -327,9 +327,12 @@ export function characterSheet(p, now, view) {
   const total = (label, n) => '<div><b>' + n + '</b>' + label + '</div>'
   const names = kit.extra.sets.map((s) => s.name + ' ' + bonusText(s.stat, s.value)).join(' · ')
   const hand = kit.weapon?.name || starter[weapons[p.weapon].group] || kit.name
+  const range = damageRange(kit.damage)
+  const critPct = Math.round(critChance(p, p.weapon) * 100)
   return (
     '<div class="sheet"><section class="figure"><div class="kit-totals">' +
-    total('Schaden', kit.damage) +
+    total('Schaden', range.min + '–' + range.max) +
+    total('Krit', critPct + ' %') +
     total('Schutz', kit.guard) +
     total('Mana/s', '+' + kit.extra.regen + ' %') +
     total('Waffen', '+' + kit.extra.attack + ' %') +

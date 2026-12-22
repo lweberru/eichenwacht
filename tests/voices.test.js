@@ -233,3 +233,36 @@ test('AI character lines use private session TTS with stable voices and never wr
   assert.ok(out.at(-1).bytes)
   assert.deepEqual(await readdir(dir), [])
 })
+
+test('Players can select a female or male character voice in settings and server synthesizes with the chosen speaker', async (t) => {
+  const { Game } = await import('../server/game.js')
+  const { ownVoiceById } = await import('../client/voicePresets.js')
+  const g = new Game({ spawns: [] })
+  const p = g.create('tok_v', 'Elena')
+  const s = g.login('tok_v', () => {})
+  g.handle(s, { op: 'voice', voice: 'f1' })
+  assert.equal(p.voice, 'f1')
+  g.handle(s, { op: 'voice', voice: 'invalid_id' })
+  assert.equal(p.voice, 'f1')
+
+  const dir = await mkdtemp(path.join(tmpdir(), 'eichenwacht-own-voice-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const speakers = []
+  const open = createVoices({
+    dir,
+    synthesize: async (speaker) => {
+      speakers.push(speaker)
+      return Buffer.from('mp3-own-voice-' + speaker + '-12345678901234567890').toString('base64')
+    },
+  })
+  const out = []
+  const session = open(p, (m) => out.push(m))
+  const sample = 'Die Glocken von Lichtfurt rufen uns heim.'
+  await session.read({ id: 'own:' + p.id, text: sample, clip: 1 })
+  assert.equal(speakers.at(-1), ownVoiceById.f1.speaker)
+
+  g.handle(s, { op: 'voice', voice: 'm2' })
+  assert.equal(p.voice, 'm2')
+  await session.read({ id: 'own:' + p.id, text: sample, clip: 2 })
+  assert.equal(speakers.at(-1), ownVoiceById.m2.speaker)
+})

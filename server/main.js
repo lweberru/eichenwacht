@@ -39,6 +39,8 @@ const game = new Game(
   commandModel(process.env),
 )
 game.darknessPenalty = true
+game.damageRoll = Math.random
+game.critRoll = Math.random
 game.agents.planner = completion(process.env, fetch, {
   budget: 180,
   timeout: 8500,

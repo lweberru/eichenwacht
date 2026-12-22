@@ -13,7 +13,7 @@ import {
   armament,
   qualities,
 } from './equipment.js'
-import { costText, wears, thresholdWear, weaponKey } from './combat.js'
+import { costText, wears, thresholdWear, weaponKey, damageRange, critChance } from './combat.js'
 import { runes, runeFits, ENCHANT_SKILL } from './enchanting.js'
 import { weapons, decimal, skillValue } from './progression.js'
 import { names, travelSpeed } from './world.js'
@@ -241,12 +241,18 @@ export function inventory(p, now, filters) {
             (p.bag.arrow || 0) +
             ' im Gepäck). Im PvP bremst dich das Schießen kurz. Für volle Wirkung vor dem Schuss 0,25 s stillstehen.'
           : 'Ringen braucht nur Ausdauer'
+  const range = damageRange(set.damage)
+  const critPct = Math.round(critChance(p, mode) * 100)
   return (
     '<div class="pack-top"><strong>' +
     (set.weapon ? gearName(set.weapon.id) : set.name) +
     '</strong><span>' +
-    set.damage +
+    range.min +
+    '–' +
+    range.max +
     ' Schaden · ' +
+    critPct +
+    ' % Krit · ' +
     set.guard +
     ' Schutz</span><b>' +
     art('gold') +

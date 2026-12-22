@@ -1,3 +1,4 @@
+import { ownVoiceById } from '../client/voicePresets.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
@@ -19,7 +20,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining } from '../client/combat.js'
+import { recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -169,6 +170,8 @@ export class Game {
   duels = new Duels(this)
   presence = 0
   attackRoll = Math.random
+  damageRoll = () => 0.5
+  critRoll = () => 1
   gatherRoll = Math.random
   lootRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
@@ -836,6 +839,12 @@ export class Game {
         if (!this.arena) this.agents.overhear(s, msg)
       }
       s.chatAt = now + 650
+      return
+    }
+    if (m.op === 'voice') {
+      if (typeof m.voice !== 'string' || !Object.hasOwn(ownVoiceById, m.voice)) return
+      if (m.voice) p.voice = m.voice
+      else delete p.voice
       return
     }
     if (m.op === 'name') {
@@ -1705,13 +1714,24 @@ export class Game {
       const elem = spellElement[key] || null
       const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
       const darkAtk = !foe.name ? this.darkState(p, now).attackMult : 1
-      const raw = Math.max(
-        1,
-        Math.round(spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk),
-      )
-      const damage = foe.name
-        ? Math.min(maxima(foe).hp * 0.35, spellDamage(p, spell, now, tier, true) * duelRange(p, foe))
-        : raw
+      const basePvE = spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk
+      const pveRoll = rollDamage(basePvE, p, 'magic', {
+        pvp: false,
+        varianceRoll: this.damageRoll(),
+        critRoll: this.critRoll(),
+      })
+      const raw = pveRoll.damage
+      let damage = raw
+      let crit = pveRoll.crit
+      if (foe.name) {
+        const pvpRoll = rollDamage(spellDamage(p, spell, now, tier, true) * duelRange(p, foe), p, 'magic', {
+          pvp: true,
+          varianceRoll: this.damageRoll(),
+          critRoll: this.critRoll(),
+        })
+        damage = Math.min(maxima(foe).hp * 0.35, pvpRoll.damage)
+        crit = pvpRoll.crit
+      }
       return this.projectiles.launch(p, key, foe, undefined, () => {
         train(p, 'magic', 'evaluate')
         if (!foe.name && ['ice', 'bolt', 'blizzard', 'chain'].includes(key)) interruptWindUp(this, foe, p)
@@ -1720,7 +1740,7 @@ export class Game {
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
-        this.spellImpact(p, key, foe, damage, raw)
+        this.spellImpact(p, key, foe, damage, raw, crit)
         if (!foe.name && foe.hp > 0 && elem) {
           const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())
           if (status && status !== 'ice') this.event(foe, status, foe)
@@ -1804,7 +1824,7 @@ export class Game {
       }
     }
   }
-  spellImpact(p, key, foe, damage, raw) {
+  spellImpact(p, key, foe, damage, raw, crit = false) {
     const now = this.now,
       spell = spells[key]
     if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
@@ -1814,6 +1834,7 @@ export class Game {
       'impact',
       foe,
       foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage + (foe.weak > now ? foe.extra : 0),
+      crit ? { crit: true } : undefined,
     )
     const center = { x: foe.x, z: foe.z }
     if (key === 'blizzard') {
@@ -1850,7 +1871,12 @@ export class Game {
         .sort((a, b) => dist(center, a) - dist(center, b))
         .slice(0, key === 'chain' ? 3 : 8)
       for (const m of extra) {
-        const splash = Math.floor((m.name ? damage : raw) * 0.75)
+        const sRoll = rollDamage(Math.floor((m.name ? damage : raw) * 0.75), p, 'magic', {
+          pvp: !!m.name,
+          varianceRoll: this.damageRoll(),
+          critRoll: this.critRoll(),
+        })
+        const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
         if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
         if (key === 'chain') {
           this.projectiles.launch(
@@ -1859,7 +1885,7 @@ export class Game {
             m,
             undefined,
             () => {
-              this.event(p, 'impact', m, splash)
+              this.event(p, 'impact', m, splash, sRoll.crit ? { crit: true } : undefined)
               this.hit(p, m, splash, true)
             },
             [],

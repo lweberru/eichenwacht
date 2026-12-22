@@ -167,16 +167,19 @@ test('Every keyboard panel, basic action and learned spell remains reachable wit
   assert.ok(!combatOnly.includes('[cast:heal '))
 })
 
-test('spellStatus names the exact missing reagent or mana deficit for badges and mouseover tooltips', async () => {
+test('spellStatus names the exact missing reagent or mana deficit for icons and mouseover tooltips', async () => {
   const { spellStatus } = await import('../client/spellRack.js')
   const p = { book: ['fire'], skills: { magic: 10 }, mp: 100, bag: { resin: 0 } }
   const noResin = spellStatus(p, 'fire', 1000)
   assert.match(noResin.reason, /Fehlt:.*Glutharz/)
-  assert.equal(noResin.badge, 'Harz')
+  assert.equal(noResin.missingId, 'resin')
+  assert.equal(noResin.badge, '')
   const noMana = spellStatus({ ...p, mp: 2, bag: { resin: 5 } }, 'fire', 1000)
   assert.match(noMana.reason, /Zu wenig Mana/)
   assert.equal(noMana.badge, 'MP')
+  assert.equal(noMana.missingId, '')
   const ready = spellStatus({ ...p, mp: 100, bag: { resin: 5 } }, 'fire', 1000)
   assert.equal(ready.reason, '')
   assert.equal(ready.badge, '')
+  assert.equal(ready.missingId, '')
 })
