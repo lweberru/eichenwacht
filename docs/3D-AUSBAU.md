@@ -189,13 +189,13 @@ Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und 
 
 ### 4.3 · Humanoide Gegner
 
-- [ ] **Orkkrieger** (`orc`) · Gedrungener Gang, Leder und Eisen, Ausholen und Durchziehen des Waffenhiebs. Auch in der Orkbande testen. · **Im Test** `0.82.0`.
-- [ ] **Orkhäuptling** (`orcChief`) · Breite Schulterpanzer und schwere Waffe. Im gemischten Trupp schon an der Silhouette erkennbar. · **Im Test** `0.82.0`.
-- [ ] **Schattenritter** (`dreadKnight`) · Dunkle Platten, geschlossener Helm und schwerer Schritt. Lesbarkeit in der Nebelfeste und im Sternenriss prüfen. · **Im Test** `0.82.0`.
-- [ ] **Dunkelelfen-Späher** (`drowScout`) · Leichte Rüstung, geduckte Haltung und klarer Ablauf von Zielen und Schuss. · **Im Test** `0.82.0`.
-- [ ] **Dunkelelfen-Klinge** (`drowBlade`) · Zwei getrennt geführte Klingen, Ausfallschritt und Rückkehr in Kampfhaltung. · **Im Test** `0.82.0`.
-- [ ] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze. · **Im Test** `0.82.0`.
-- [ ] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar. · **Im Test** `0.82.0`.
+- [x] **Orkkrieger** (`orc`) · Gedrungener Gang, Leder und Eisen, Ausholen und Durchziehen des Waffenhiebs. Auch in der Orkbande testen. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Orkhäuptling** (`orcChief`) · Breite Schulterpanzer und schwere Waffe. Im gemischten Trupp schon an der Silhouette erkennbar. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Schattenritter** (`dreadKnight`) · Dunkle Platten, geschlossener Helm und schwerer Schritt. Lesbarkeit in der Nebelfeste und im Sternenriss prüfen. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Dunkelelfen-Späher** (`drowScout`) · Leichte Rüstung, geduckte Haltung und klarer Ablauf von Zielen und Schuss. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Dunkelelfen-Klinge** (`drowBlade`) · Zwei getrennt geführte Klingen, Ausfallschritt und Rückkehr in Kampfhaltung. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
+- [x] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
 
 #### Produktion und Prüfung der humanoiden Gegner
 
