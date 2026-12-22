@@ -1649,7 +1649,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               .join(' · ') +
             '</small><small>' +
             (r.skill === 'cooking' && !state.canCook ? 'Feuer oder Hausofen fehlt · ' : '') +
-            (craftTab === 'all' ? skills[r.skill] + ' ' + decimal(skillValue(p, r.skill)) : 'Rang ' + rank(p, r.skill)) +
+            skills[r.skill] +
+            ' ' +
+            decimal(skillValue(p, r.skill)) +
             (r.level ? '/' + r.level : '') +
             (detailText ? ' · ' + detailText : '') +
             '</small>',

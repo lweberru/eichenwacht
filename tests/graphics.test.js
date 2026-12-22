@@ -555,3 +555,36 @@ test('Running on foot, horse galloping and horse jumping produce distinct athlet
   assert.notDeepEqual(takeoffPose, gallopPose)
   assert.notDeepEqual(landingPose, takeoffPose)
 })
+
+test('No creature in creatures.js falls through into the slime/toad fallback branch', () => {
+  const checked = [
+    'shark',
+    'serpent',
+    'croc',
+    'colossus',
+    'astralLord',
+    'dreadKnight',
+    'drowScout',
+    'drowBlade',
+    'drowMage',
+    'cultist',
+    'mammoth',
+    'hydra',
+    'manticore',
+    'obsidianGolem',
+    'lich',
+  ]
+  for (const type of checked) {
+    const m = animal(type)
+    assert.ok(m.children.length >= 1, type + ' must build geometry')
+    assert.equal(
+      m.children.filter((c) => Math.abs(c.position.y - 0.413) < 0.001).length,
+      0,
+      type + ' must not inherit the slime/toad body at y=0.413',
+    )
+  }
+  for (const type of ['slime', 'toad']) {
+    const m = animal(type)
+    assert.equal(m.children.length, 1, type + ' keeps its own single body')
+  }
+})

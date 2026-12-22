@@ -266,7 +266,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       head.rotation.z = sin(t * 3) * 0.153 + k * 0.111
       head.rotation.x = hit * 0.968
     }
-  } else {
+  } else if (type === 'toad' || type === 'slime') {
     const frog = type === 'toad'
     const body = piece(root, 0, 0.413, 0, 'body', () => {
       const hide = frog ? 0x55623c : 0x81321c
@@ -361,6 +361,7 @@ export function creature(type, root, { part, box, beam, lump, cyl, sweep, form }
       body.scale.x = 1 - bounce * 0.53
       body.rotation.x = hit * 0.421
     }
+    return root
   }
   if (type === 'shark') {
     const back = 0x4b6276,
