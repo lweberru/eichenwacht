@@ -9,7 +9,7 @@ Ab **0.83.0** lädt das Spiel alle verfügbaren neuen Modelle automatisch. Die b
 **Öffentliche Vorschau und Spielgrafik**
 
 - [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit 13 Aufnahmen und direkten Einstiegen in [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html), [Ortschaften](https://eichenwacht.klue.de/ortschaften.html), [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) und [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory). Die 3D-Engine lädt erst beim Öffnen einer der Ansichten oder beim Spieleinstieg.
-- [x] Die [Videovorschau](https://eichenwacht.klue.de/#vorschau) wurde in 1.1.0 als MP4 und WebM erneuert. Beide Fassungen zeigen dieselben 27 Sekunden aus dem Spielclient.
+- [x] Die [Videovorschau](https://eichenwacht.klue.de/#vorschau) wurde in 1.1.0 als MP4 und WebM erneuert. Beide Fassungen zeigen dieselben 27 Sekunden aus dem Spielclient. Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) enthält seit 1.1.1 alle 13 Filme und das Bildpaket.
 
 - [x] Die neuen Modelle automatisch verwenden, gespeicherte alte Moduswahl ignorieren und den Schalter entfernen (0.83.0).
 
@@ -59,7 +59,7 @@ Bei zehn sichtbaren, animierten Orkrittern mit voller Ausrüstung meldete Three.
 - [x] **Farbwahl für alle 24 Körper** (`0.78.0`). `avatarColors.js` erzeugt getrennte Masken für Haut, Haare und Bart, Stoff und Akzente. Die Figur übernimmt die gespeicherten Farben. [Völker und Farben vergleichen](https://eichenwacht.klue.de/voelker.html).
 - [x] **Borten, Brusteinlage und Umhang** (`1.0.4`). `client/avatarColors.js` berechnet die Motive aus den Koordinaten der Grundpose. Sie bewegen sich mit dem Stoff. `client/realisticHero.js` verwendet dieselbe Akzentfarbe für Körper und Umhang einer Figur. Die Windrose und Borten benötigen keine zusätzliche Geometrie. [Vergleich an der Waldelfe mit Kronenornat und Rüstung](Akzente-1.0.4.png).
 - [x] **Kopfschutz und Schmuck** (`0.78.0`). Fünf Ausrüstungsstufen mit Ringen und Amuletten, Runenglyphen und bewegtem Licht am Kronenhelm. Auch bei der Figurenauswahl sichtbar.
-- [ ] **Frisuren und Körperformen** · „Kurz“ zeigt die Grundfrisur. Zopf, Mähne und Bart folgen dem Kopf und übernehmen die Haarfarbe. Für „Divers“ werden je Volk und Ausrüstung eigene Körpergeometrien aus denselben Grundmodellen erzeugt. [Völkeransicht](https://eichenwacht.klue.de/voelker.html) · **Im Test**
+- [x] **Frisuren und Körperformen** · „Kurz“ zeigt die Grundfrisur. Zopf, Mähne und Bart folgen dem Kopf und übernehmen die Haarfarbe. Für „Divers“ werden je Volk und Ausrüstung eigene Körpergeometrien aus denselben Grundmodellen erzeugt. [Völkeransicht](https://eichenwacht.klue.de/voelker.html) · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 - [x] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
   - [x] **Streitaxt** (5.300 Dreiecke), **Streitkolben** (4.700), **Rapier** (5.200) und **Armbrust** (6.299) als separate Modelle in `client/art/weapons/` (`0.79.0`).
@@ -277,7 +277,7 @@ Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgende
 
 ## Phase 5 · Spielerhäuser, Schiffe und Postkutsche
 
-**Stand vom 23. Dezember 2026**
+**1.1.1 · 28 von 28 Prüfpunkten veröffentlicht**
 
 Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolgen den Umbau auf die neuen 3D-Modelle. Die Wohnhäuser der Ortschaften bleiben in Phase 2. Hier geht es um selbst gebaute Häuser, ihre begehbaren Innenräume und die Fahrzeuge der Spieler und der Reiselinien.
 
@@ -299,8 +299,8 @@ Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolge
 - [x] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Drei Größen mit Außen- und Innenvorschau im Baumenü. Ausbau und Position des Eingangs folgen demselben Grundstück. · **Im Test**
-- [ ] **Verfall und Reparatur** (`house.wear`) · Fünf Zustände ändern Holz, Dachfarbe und Vernagelung. Nach Reparatur wird die passende Stufe neu aufgebaut. · **Im Test**
+- [x] **Bauvorschau und Ausbau** (`house.preview`) · Drei Größen mit Außen- und Innenvorschau im Baumenü. Ausbau und Position des Eingangs folgen demselben Grundstück. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Verfall und Reparatur** (`house.wear`) · Fünf Zustände ändern Holz, Dachfarbe und Vernagelung. Nach Reparatur wird die passende Stufe neu aufgebaut. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Erzeugen des Außenmodells in [models.js](../client/models.js) und beim Wiederverwenden geladener Modelle die Größe berücksichtigen. Die Größe bestimmt in [homes3d.js](../client/homes3d.js) die Hülle. Dachfarbe und Zustand werden unabhängig davon verarbeitet. Ein Ausbau muss die Außenansicht auch ohne Neuanmeldung aktualisieren.
 
@@ -309,7 +309,7 @@ Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Er
 - [x] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Eingang und Kamera** (`room.entry`) · Berechtigungen, Eingang, Ausgang und Sicht auf Möbel aus den vier Kamerarichtungen sind durch Raum- und Zugriffsprüfungen abgedeckt. · **Im Test**
+- [x] **Eingang und Kamera** (`room.entry`) · Berechtigungen, Eingang, Ausgang und Sicht auf Möbel aus den vier Kamerarichtungen sind durch Raum- und Zugriffsprüfungen abgedeckt. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 ### 5.3 · Möbel und Gildenstein
 
@@ -319,8 +319,8 @@ Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Er
 - [x] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Gildenstein** (`guildstone`) · Steinsockel, Relief und farbiges Gildenwappen. Die Gilde kann nach einem Führungswechsel umziehen. · **Im Test**
-- [ ] **Möbel verschieben** (`room.placement`) · Sechs Möbeltypen mit beweglichen und drehbaren Plätzen. Freie Wege, Gästesicht, Ausbau und Speichern werden geprüft. · **Im Test**
+- [x] **Gildenstein** (`guildstone`) · Steinsockel, Relief und farbiges Gildenwappen. Die Gilde kann nach einem Führungswechsel umziehen. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Möbel verschieben** (`room.placement`) · Sechs Möbeltypen mit beweglichen und drehbaren Plätzen. Freie Wege, Gästesicht, Ausbau und Speichern werden geprüft. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). `houseInterior(room)` nutzt auch Räume von Händlern und das Schloss. Beim Umbau der Spielerhäuser einen Laden und den Thronsaal zur Kontrolle öffnen.
 
@@ -329,22 +329,22 @@ Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). 
 - [x] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Segelgestaltung** (`boat.sails`) · Acht Grund- und Akzentfarben, sechs Muster und doppelseitige Segel mit getrennten Materialien. · **Im Test**
-- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Der Server verteilt die Plätze. Die Figuren folgen der gemeinsamen Wasserlinie, Neigung und Schlagseite. · **Im Test**
-- [ ] **Havarie und Reparatur** (`boat.wear`) · Fünf Zustände verändern Rumpf, Segel und Schlagseite. Feuer, Löschen, Frost und Reparatur werden serverseitig geprüft. · **Im Test**
+- [x] **Segelgestaltung** (`boat.sails`) · Acht Grund- und Akzentfarben, sechs Muster und doppelseitige Segel mit getrennten Materialien. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Besatzung und Wasserlinie** (`boat.crew`) · Der Server verteilt die Plätze. Die Figuren folgen der gemeinsamen Wasserlinie, Neigung und Schlagseite. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Havarie und Reparatur** (`boat.wear`) · Fünf Zustände verändern Rumpf, Segel und Schlagseite. Feuer, Löschen, Frost und Reparatur werden serverseitig geprüft. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 [boats.js](../client/boats.js) liefert Baupläne, Segel, Sitzpositionen und die gemeinsame schmale Kollisionsbreite. `privateBoat()` baut das Schiff. [view.js](../client/view.js) steuert Wasserbewegung und Brandeffekte. Die Flussfahrten unter Brücken sind in den Tests für die Schifffahrt abgedeckt.
 
 ### 5.5 · Küstensegler im Linienverkehr
 
 - [x] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Hafenfahrt** (`port.trip`) · Der Küstensegler folgt dem Fahrplan. Sitzhöhe und Neigung folgen dem Schiff. Strecken und Ankunft prüft der Reisetest. · **Im Test**
+- [x] **Hafenfahrt** (`port.trip`) · Der Küstensegler folgt dem Fahrplan. Sitzhöhe und Neigung folgen dem Schiff. Strecken und Ankunft prüft der Reisetest. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 ### 5.6 · Postkutsche
 
-- [ ] **Postkutsche** (`post`) · [Postkutsche](https://eichenwacht.klue.de/ortschaften.html#coach) mit gepolsterter Bank, Gepäck, Messinglaternen, Trittstufen und vier Speichenrädern. · **Im Test**
-- [ ] **Zugpferd und Geschirr** (`post.harness`) · Der Steppenfalbe trägt Zaumzeug und Brustgeschirr. Die Zugstränge laufen seitlich an den Deichseln zum Wagen. · **Im Test**
-- [ ] **Kutschfahrt** (`post.trip`) · Radumdrehungen, Trab und Federung folgen der gefahrenen Strecke. Die Kutsche neigt sich auf Steigungen. Bei Halt und Versetzen drehen sich die Räder nicht weiter. · **Im Test**
+- [x] **Postkutsche** (`post`) · [Postkutsche](https://eichenwacht.klue.de/ortschaften.html#coach) mit gepolsterter Bank, Gepäck, Messinglaternen, Trittstufen und vier Speichenrädern. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Zugpferd und Geschirr** (`post.harness`) · Der Steppenfalbe trägt Zaumzeug und Brustgeschirr. Die Zugstränge laufen seitlich an den Deichseln zum Wagen. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
+- [x] **Kutschfahrt** (`post.trip`) · Radumdrehungen, Trab und Federung folgen der gefahrenen Strecke. Die Kutsche neigt sich auf Steigungen. Bei Halt und Versetzen drehen sich die Räder nicht weiter. · **Live** `1.1.1` · [d3e17b6](https://github.com/lweberru/eichenwacht/commit/d3e17b65bdf9066ab40f67555e5c8dd7fce222cf)
 
 Für die Linienfahrten `transport(root, kind)` in [models.js](../client/models.js) sowie [Fahrwege](../client/routes.js) und [Reiseablauf](../server/visits.js) verwenden. Die Fahrpläne, Ziele und Preise bleiben erhalten.
 
