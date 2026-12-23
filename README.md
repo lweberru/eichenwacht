@@ -70,6 +70,10 @@ In den [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) kannst du all
 
 Das Spiel lädt die neuen 3D-Modelle automatisch. Eine angelegte Körperrüstung wählt das Rittermodell, sonst wählen Stab oder Robe das Magiermodell. Alle übrigen Kombinationen zeigen das Waldläufermodell. „Divers“ verwendet vorerst das leicht verkleinerte männliche Modell. Die neuen Modelle übernehmen Hautton, Haarfarbe, Kleidung und Akzent über getrennte Farbmasken. Die Frisur bleibt an das jeweilige Modell gebunden. Mit [Farben und Zubehör](https://eichenwacht.klue.de/voelker.html) kannst du die Völker vergleichen. In der [Ortsansicht](https://eichenwacht.klue.de/ortschaften.html) kannst du die Gebäude drehen und das Licht zwischen Tag und Nacht ändern.
 
+Unter **O → Spiel & Figur → Aussehen & Kleidung** wählst du einen der fünf Farbpunkte neben **Akzent**. Die Garderobe zeigt dir die Farbe auf der Kleidung. Trägst du Rüstung oder einen Umhang, erscheint sie auch auf der Brustverzierung und auf der Windrose am Rücken. Mit **Aussehen speichern** bestätigst du die Wahl in einem Ort oder im Haus. Bereits gespeicherte Farben gelten automatisch weiter.
+
+![Türkis auf Kronenornat, Brustpanzer und Umhang einer Waldelfe vor und nach dem Update](docs/Akzente-1.0.4.png)
+
 Unter **O → Grafik & Kamera → Aussehen der Figur** kannst du **Helm ausblenden** und **Schild mit Zauberstab ausblenden** einzeln einschalten. Beide Optionen sind anfangs aus und werden pro Figur gespeichert. Alle Spieler sehen die Änderung. Der Helm bleibt auch beim Waffenwechsel verborgen. Die Schildoption greift nur bei aktivem Zauberstab. Beim Wechsel zum Schwert siehst du den Schild wieder. Die Plätze in der Ausrüstung bleiben belegt, Schutz, Runen und Setboni wirken weiter.
 
 Unter **H → Heim & Tiere → Bestiarium** siehst du die 46 Arten der Spielwelt sowie Kuh und Schwein. Die sichtbaren Einträge zeigen die Bewegungen der Spielmodelle. Mit der Systemeinstellung für reduzierte Bewegung bleiben die Bilder ruhig. Über die Reiter kannst du unter anderem nach Pferden, Orks und zähmbaren Tieren filtern.

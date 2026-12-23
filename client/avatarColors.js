@@ -75,14 +75,19 @@ function faceTexture(profile) {
   return masks.get(key)
 }
 
+// waist, neck, wrist and arm positions in the four shared bind poses
+const tailoring = [
+  [0.55, 0.85, 0.521, 0.139],
+  [0.54, 0.85, 0.504, 0.129],
+  [0.446, 0.798, 0.409, 0.168],
+  [0.503, 0.826, 0.469, 0.156],
+]
+
 // Distances in fractions of the unscaled body height; +z faces the camera.
 export function bodyMask({ race, female, hood, mage, knight }, x, h, z) {
   x = Math.abs(x)
   const dwarf = race === 2, orc = race === 3, elf = race === 1
-  const neck = [0.85, 0.85, 0.798, 0.826][race]
-  const belt = [0.55, 0.54, 0.446, 0.503][race]
-  const wrist = [0.521, 0.504, 0.409, 0.469][race]
-  const span = [0.139, 0.129, 0.168, 0.156][race]
+  const [belt, neck, wrist, span] = tailoring[race]
   const arm = smooth(span - 0.025, span + 0.01, x)
   const head = smooth(neck - 0.017, neck + 0.015, h)
   const hand = (knight && !(race === 0 && female)) ? 0 : 1 - smooth(wrist - 0.019, wrist + 0.009, h)
@@ -114,15 +119,13 @@ export function bodyMask({ race, female, hood, mage, knight }, x, h, z) {
   const vest = band(h, belt + 0.043, neck - 0.033, 0.024)
   const skirt = band(h, belt - (mage ? 0.205 : 0.111), belt - 0.048, 0.019)
   const sleeve = band(h, wrist + 0.101, neck - 0.074, 0.028)
-  const hem = band(h, belt - (mage ? 0.19 : 0.103), belt - (mage ? 0.171 : 0.085), 0.012)
-  const trim = band(x, 0.013, 0.027, 0.009) * smooth(0.023, 0.067, z)
-  // Plate, gauntlets, belt, boots and pouches retain their own materials.
+  // Keep the main cloth dye off plate, gauntlets, belts, boots and pouches.
   const lining = band(h, belt - 0.139, belt - 0.069, 0.016)
   const textile = knight ? lining * (1 - arm) : Math.max(vest, skirt) * (1 - arm) + sleeve * arm
   const cowl = hood ? smooth(0.775, 0.843, h) : 0
   const coverage = Math.max(0, 1 - skin - hair)
-  const accent = knight ? band(h, belt - 0.146, belt - 0.132, 0.008) * (1 - arm)
-    : Math.max(hem * (1 - arm), trim * vest, band(h, wrist + 0.115, wrist + 0.127, 0.009) * arm)
+  const accent = knight ? band(h, belt - 0.18, belt - 0.055, 0.018) * (1 - arm)
+    : Math.max(vest, skirt, band(h, wrist + 0.027, neck - 0.08, 0.015) * arm)
   return [skin, hair, coverage * Math.max(cowl, textile), coverage * accent]
 }
 
@@ -138,10 +141,92 @@ function bindMask(geometry, profile) {
   geometry.setAttribute('dyeMask', new T.BufferAttribute(new Uint8Array(array.buffer), 4, true))
 }
 
+// Patterns are evaluated on the interpolated bind pose. Fine edges survive
+// coarse triangles, follow skinned fabric, and soften at gameplay distances.
+const braidShader = `
+uniform vec4 accentDye;
+varying vec3 vTailor;
+float insideBraid(float edge, float aa) {
+  return 1.0 - smoothstep(-aa, aa, edge);
+}
+vec3 braid(vec3 base, vec3 albedo, float edge, float piping, float weight) {
+  float aa = max(fwidth(edge) * 0.55, 0.0007);
+  float mask = insideBraid(edge, aa);
+  float thread = mask - insideBraid(edge + piping, aa);
+  float value = sqrt(max(dot(albedo, vec3(0.26, 0.64, 0.10)), 0.0));
+  // Lift dark fabric without flattening folds or losing specular highlights.
+  float light = 1.65 * value / (0.32 + value);
+  float inset = insideBraid(edge + piping * 1.65, aa) - insideBraid(edge + piping * 2.45, aa);
+  vec3 pigment = accentDye.rgb * light * (1.0 - 0.44 * inset);
+  vec3 silk = vec3(0.94, 0.69, 0.38) * light;
+  float strength = weight * accentDye.w;
+  vec3 dyed = mix(base, pigment * pigment, mask * strength);
+  return mix(dyed, silk * silk, thread * strength * 0.75);
+}
+`
+
+// A shaped facing on tunics, matching cuffs and a chevron inlay on armour.
+// Coordinates are relative to the waist; x is the distance from the centre.
+const trimShader = `
+uniform vec4 cut; // waist height, shoulder height, half-width, depth of skirt trim
+vec3 trimGarment(vec3 base, vec3 albedo, vec4 zones) {
+  float x = abs(vTailor.x);
+  float y = vTailor.y - cut.x;
+  float side = x / cut.z;
+  float rise = y / (cut.y - cut.x);
+  float hem = abs(y + cut.w - 0.014 * side) - 0.020;
+  #ifdef EW_PLATE
+    float front = smoothstep(0.022, 0.052, vTailor.z);
+    float bare = clamp(zones.r + zones.g, 0.0, 1.0);
+    float wing = abs(rise - 0.46 - 0.26 * side) * (cut.y - cut.x) - 0.018 + 0.018 * side;
+    float band = max(wing, (side - 0.67) * cut.z);
+    float diamond = abs(rise - 0.46) * 0.58 + side * 0.37;
+    float scale = cut.z * 2.7;
+    float inlay = min(max(band, (0.11 - diamond) * scale), (diamond - 0.094) * scale);
+    base = braid(base, albedo, inlay, 0.0036, (1.0 - bare) * front);
+    return braid(base, albedo, hem, 0.004, zones.a);
+  #else
+    float opening = 0.025 + 0.066 * smoothstep(0.36, 0.93, rise);
+    float lapel = abs(x - opening) - 0.018;
+    float cuff = abs(y - 0.048) - 0.019;
+    float torso = max(lapel, max(0.046 - y, (rise - 0.74 - 0.18 * side) * 0.3));
+    float sleeve = max(cuff, cut.z - x);
+    float panel = max(hem, x - cut.z);
+    float edge = min(min(panel, sleeve), max(torso, 0.034 - vTailor.z));
+    return braid(base, albedo, edge, 0.0038, zones.a);
+  #endif
+}
+`
+
+// The cloak keeps its item-tier colour. The inner stripe follows the pleated
+// outline in the cloak GLB's own normalized coordinates (-1..1).
+export function cloakBraid(material, accentDye) {
+  material.customProgramCacheKey = () => 'cloak-braid'
+  material.onBeforeCompile = shader => {
+    shader.uniforms.accentDye = accentDye
+    shader.vertexShader = 'varying vec3 vTailor;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTailor = position;')
+    shader.fragmentShader = braidShader + shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      float y = vTailor.y;
+      float side = abs(vTailor.x - 0.018) + 0.055 * y;
+      float border = min(0.53 - side, y + 0.93);
+      float edge = abs(border - 0.056) - 0.051;
+      // A compass rose set in a lozenge, below the shoulder mantle.
+      vec2 p = abs(vec2(vTailor.x - 0.018, (y - 0.005) * 0.77));
+      float frame = abs(p.x + p.y - 0.301) - 0.044;
+      float star = max(p.x, p.y) + 2.6 * min(p.x, p.y) - 0.204;
+      float band = min(edge, min(frame, star));
+      float weight = 1.0 - smoothstep(0.56, 0.73, y);
+      diffuseColor.rgb = braid(diffuseColor.rgb, sampledDiffuseColor.rgb * 0.45, band, 0.012, weight);
+    `)
+  }
+}
+
 // Grade the existing textures, keeping the value variation of folds,
 // freckles, beard strands and highlights instead of painting a flat colour.
 const paletteShader = `
-uniform vec4 skinDye, hairDye, clothDye, accentDye;
+uniform vec4 skinDye, hairDye, clothDye;
 uniform vec2 naturalLight;
 varying vec4 vDye;
 vec3 dyeFabric(vec3 source, float luma, vec4 dye, float mask, float base) {
@@ -156,8 +241,11 @@ vec3 applyDyes(vec3 albedo, vec4 masks) {
   rgb = dyeFabric(rgb, luma, skinDye, masks.r, naturalLight.x);
   rgb = dyeFabric(rgb, luma, hairDye, masks.g, naturalLight.y);
   rgb = dyeFabric(rgb, luma, clothDye, masks.b, 0.36);
-  rgb = dyeFabric(rgb, luma, accentDye, masks.a, 0.46);
-  return rgb * rgb;
+  #ifdef EW_TAILOR
+    return trimGarment(rgb * rgb, albedo, masks);
+  #else
+    return rgb * rgb;
+  #endif
 }
 `
 
@@ -168,7 +256,8 @@ function shade(mesh, profile, uniforms, face, atlas) {
   const portrait = !!(face && mesh.geometry.attributes.uv2 && mesh.geometry.attributes.uv1 && atlas)
   bindMask(mesh.geometry, profile)
   if (portrait) mat.defines = { ...mat.defines, USE_UV1: 1, USE_UV2: 1 }
-  mat.customProgramCacheKey = () => (portrait ? 'dyes-portrait' : face ? 'dyes-face' : 'dyes-body') + (profile.race === 1)
+  const shaderKind = portrait ? 'dyes-portrait' : face ? 'dyes-face' : profile.knight ? 'dyes-plate' : 'dyes-body'
+  mat.customProgramCacheKey = () => shaderKind + (profile.race === 1)
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     if (!face) {
@@ -179,6 +268,12 @@ function shade(mesh, profile, uniforms, face, atlas) {
     let declarations = paletteShader
     let vertex = 'attribute vec4 dyeMask; varying vec4 vDye;\n'
     let assign = 'vDye = dyeMask;'
+    if (!face) {
+      const flags = '#define EW_TAILOR\n' + (profile.knight ? '#define EW_PLATE\n' : '')
+      declarations = flags + braidShader + trimShader + declarations
+      vertex += 'varying vec3 vTailor;\n'
+      assign += 'vTailor = position * 0.5 + vec3(0.0, 0.5, 0.0);'
+    }
     const source = portrait ? 'bodyAtlas, portrait.xy' : 'map, vMapUv'
     let sample = `vec4 surface = texture2D(${source}); vec4 zones = vDye;`
     // A coarse triangle at the end of a braid may include bare skin.
@@ -210,12 +305,16 @@ function dye(target, hex, strength) {
   return target.set((hex >> 16) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, strength)
 }
 
-export function avatarDyes(body, face, key) {
+export function avatarDyes(body, face, key, accentDye = { value: new T.Vector4() }) {
   const profile = avatarProfile(key)
   const { race, female } = profile
   const uniform = () => ({ value: new T.Vector4() })
+  const [belt, neck, , span] = tailoring[race]
+  const hem = profile.knight ? [0.128, 0.117, 0.11, 0.087][race]
+    : profile.mage ? [0.17, 0.157, 0.155, 0.139][race] : 0.093
   const uniforms = {
-    skinDye: uniform(), hairDye: uniform(), clothDye: uniform(), accentDye: uniform(),
+    skinDye: uniform(), hairDye: uniform(), clothDye: uniform(), accentDye,
+    cut: { value: new T.Vector4(belt, neck, span, hem) },
     naturalLight: { value: new T.Vector2(
       [0.62, 0.68, 0.57, 0.55][race], [female ? 0.28 : 0.36, 0.65, 0.34, 0.15][race],
     ) },
@@ -227,6 +326,6 @@ export function avatarDyes(body, face, key) {
     dye(uniforms.skinDye.value, skins[skin], skin === 0 ? 0.28 : race === 3 ? 0.48 : 0.69)
     dye(uniforms.hairDye.value, hairs[hair], 0.9)
     dye(uniforms.clothDye.value, outfits[cloth]?.cloth, 0.76)
-    dye(uniforms.accentDye.value, colors[accent] && parseInt(colors[accent].slice(1), 16), 0.61)
+    dye(uniforms.accentDye.value, colors[accent] && parseInt(colors[accent].slice(1), 16), 0.91)
   }
 }

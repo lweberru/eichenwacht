@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from '../client/vendor/three.module.min.js'
-import { avatarDyes, avatarProfile, bodyMask, portraitMask } from '../client/avatarColors.js'
+import { avatarDyes, avatarProfile, bodyMask, cloakBraid, portraitMask } from '../client/avatarColors.js'
 import { resolveHeroKey } from '../client/realisticHero.js'
+import { colors } from '../client/world.js'
 import { options } from '../client/appearance.js'
 
 test('All 24 avatar variants have protected eyes, distinct skin and hair, and undyed metal', () => {
@@ -63,4 +64,53 @@ test('Model clones share the UV masks but retain independent dyes through previe
   })
   dye()
   for (const key of keys) assert.equal(original[key].value.w, 0)
+})
+
+test('The trim stays on the garment in all 24 bind poses and armour has a separate shader', () => {
+  for (const [race, waist] of [0.55, 0.54, 0.446, 0.503].entries()) {
+    for (const gender of [0, 1]) {
+      const programs = []
+      for (const weapon of ['archery', 'magic', 'blade']) {
+        const kit = { look: { gender, race }, armorTier: weapon === 'blade' ? 0 : undefined }
+        const key = resolveHeroKey('', kit, weapon)
+        const profile = avatarProfile(key)
+        const body = new T.Mesh(new T.PlaneGeometry(), new T.MeshStandardMaterial({ map: new T.Texture() }))
+        avatarDyes(body, null, key)
+        const shader = { uniforms: {}, vertexShader: '#include <uv_vertex>', fragmentShader: '#include <map_fragment>' }
+        body.material.onBeforeCompile(shader)
+        const cut = shader.uniforms.cut.value
+        assert.equal(cut.x, waist, key)
+        assert.ok(bodyMask(profile, 0.04, waist - cut.w, 0.05)[3] > 0.85, key)
+        assert.equal(bodyMask(profile, 0.04, 0.925, 0.05)[3], 0, key)
+        assert.equal(bodyMask(profile, 0.04, 0.16, 0.05)[3], 0, key)
+        assert.equal(shader.fragmentShader.includes('#define EW_PLATE'), profile.knight)
+        programs.push(body.material.customProgramCacheKey())
+      }
+      assert.equal(programs[0], programs[1])
+      assert.notEqual(programs[1], programs[2])
+    }
+  }
+})
+
+test('All five preview accents reach the cloak without changing its base colour or another player', () => {
+  const material = new T.MeshStandardMaterial({ color: 0x4c6044, map: new T.Texture() })
+  const accent = { value: new T.Vector4() }
+  const setDyes = avatarDyes(null, null, 'elf-knight-f', accent)
+  const shader = { uniforms: {}, vertexShader: '#include <begin_vertex>', fragmentShader: '#include <map_fragment>' }
+  cloakBraid(material, accent)
+  material.onBeforeCompile(shader)
+  const applied = shader.uniforms.accentDye.value
+  const other = { value: new T.Vector4() }
+  avatarDyes(null, null, 'elf-knight-f', other)(3, 5, 7, 0)
+  const before = other.value.clone()
+  for (const [i, color] of colors.entries()) {
+    setDyes(3, 5, 7, i)
+    const rgb = applied.toArray().slice(0, 3).map(c => Math.round(c * 255))
+    assert.deepEqual(rgb, color.slice(1).match(/../g).map(c => parseInt(c, 16)))
+    assert.ok(applied.w >= 0.9)
+    assert.equal(material.color.getHex(), 0x4c6044)
+    assert.deepEqual(other.value, before)
+  }
+  setDyes()
+  assert.equal(applied.w, 0)
 })

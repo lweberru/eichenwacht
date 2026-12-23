@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
 import { loadEffects } from './effectModels.js'
-import { avatarDyes } from './avatarColors.js'
+import { avatarDyes, cloakBraid } from './avatarColors.js'
 import { colors as paletteColors } from './world.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
@@ -889,7 +889,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     }
   })
 
-  root.setDyes = avatarDyes(body, face, heroKey)
+  const accentDye = { value: new T.Vector4() }
+  root.setDyes = avatarDyes(body, face, heroKey, accentDye)
   root.setDyes(look.skin, look.hair, kit.outfit, tint)
   // Measure before attaching gear and before applying the first pose.
   const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
@@ -1032,6 +1033,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         if (c.isMesh && c.material) {
           c.material = c.material.clone()
           c.material.color.setHex(cloakTint)
+          if (c.material.map) cloakBraid(c.material, accentDye)
           c.material.roughness = 0.86
           c.material.metalness = 0.04
           c.material.side = T.DoubleSide

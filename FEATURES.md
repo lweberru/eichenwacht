@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.0.3 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 1.0.4 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,11 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Akzentfarben in 1.0.4
+
+- Alle 24 Körpermodelle zeigen kräftigere Akzente. Bei Hemden und Roben heben sich die Borten an Ausschnitt, Ärmeln und Saum ab. Rüstungen tragen eine farbige Einlage auf der Brust. Umhänge bekommen einen passenden Rand und eine Windrose auf dem Rücken. Die Grundfarbe des Umhangs richtet sich weiter nach der Ausrüstungsstufe.
+- Die fünf bisherigen Farben bleiben pro Figur gespeichert. Die [Gegenüberstellung](docs/Akzente-1.0.4.png) zeigt dieselbe Waldelfe mit Türkis in beiden Versionen. Im [Völkervergleich](https://eichenwacht.klue.de/voelker.html) kannst du alle Farben ausprobieren. „Original“ bleibt dort der Vergleich ohne Einfärbung.
 
 ### Ratssäle und Ortsaufträge in 1.0.3
 
@@ -286,7 +291,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [ ] Vorschauvideo der Homepage später mit dem neuen Modellbestand neu aufnehmen. Derzeit zeigt es den früheren Grafikstand.
 - [ ] Nach Abschluss aller 3D-Phasen den neuen Modellbestand als Standard setzen und den Umschalter entfernen. Beim Wechsel auch die Hinweise auf der Homepage und im Handbuch aktualisieren.
 
-- [ ] In der neuen 3D-Ansicht eigene Frisuren und ein eigenständiges Modell für „Divers“ ergänzen. Farbgrenzen an Hals und Bart auf weiteren Geräten prüfen.
+- [ ] In der neuen 3D-Ansicht eigene Frisuren und ein eigenständiges Modell für „Divers“ ergänzen. Farbgrenzen an Hals und Bart sowie die Erkennbarkeit der neuen Akzente im Dunkeln auf einem echten iPad prüfen.
 - [ ] Alle Körpergrößen mit Umhang, Schild und Reittier auf einem echten iPad prüfen. Die Browseransicht ersetzt keine Bildratenmessung am Gerät.
 
 - [ ] Verspotten mit zwei Kriegern und Heilern am Weltboss erproben. Bei gewöhnlichen Gegnern auch die Beuteanteile von Musikern mit Missklang beobachten. Kleine Beiträge und wirksame Heilung mit den simulierten Werten vergleichen.
@@ -386,6 +391,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.0.4** hat alle 617 Tests und die Handbuchprüfung bestanden. Lokale WebGL-Vergleiche zeigen alle 24 Modelle aus beiden Richtungen und alle fünf Farben am Umhang. Die Garderobe einer gerüsteten Waldelfe wurde in Chromium per simuliertem Touch von Türkis auf Zinnober umgestellt. Vorschau, Speicherung in Lichtfurt und Darstellung an der Spielfigur wurden geprüft.
 - **1.0.3** hat alle 615 automatisierten Tests und die Handbuchprüfung bestanden. Im lokalen Chromium-Spiel mit WebGL funktionierten ein verzögerter Klick bei bewegtem Questziel, die Frostlanze für zwölf Gold, das Gesprächsfenster per simuliertem Touch, ein vollständiger Auftrag bei Adelheid und das Sitzen im Park. Automatisierte Tests prüfen alle 14 Aufträge, Wiederanmeldung, Abgabe, Stimmenzuordnung und gegenseitig gesperrte Bankplätze. Ein echter iPad-Test und die Hörprobe der neuen Stimmen stehen aus.
 - **1.0.2** hat alle 610 automatisierten Tests und die Handbuchprüfung bestanden. Die Wegprüfung geht vom Markt oder Hafen aus und folgt ausschließlich Pflaster und Straßen. Sie erreicht alle 172 Wohnhäuser und 62 Betriebe, die Rathäuser, die Brunnen und das Schloss. Zusätzlich geprüft wurden alle acht Wachrouten, elf Spazierwege, Portalrückwege, 22 Schutzpunkte, 24 Fahrtrichtungen und die Rückkehr aus versetzten Läden. In Chromium mit WebGL wurden die sieben Orte, die Eingänge, der Schlosspark und die Uhren angesehen. Eine isolierte Welt lief mit Anmeldung und Ortswechsel bei Tag und Nacht. Ein Test auf einem echten iPad steht aus.
 - **1.0.1** hat alle 606 automatisierten Tests und die Handbuchprüfung bestanden. Die Grafiktests decken 25 Zauber, beide Qualitätsstufen, 32 Waffenaktionen, die Flugzeit bis zum bewegten Ziel und den späten Beitritt in ein Zauberfeld ab. Chromium zeigte die Effekte in Außen- und Ich-Perspektive. Zwei getrennte Browser-Sitzungen prüften Abbruch, Übernahme, Abmeldung am ersten Gerät und Weiterspielen mit simuliertem Touch. Die beiden Hauptgeschichten öffneten sich über ihre Zeilen. Eine längere Runde auf einem echten iPad mit vielen gleichzeitigen Effekten steht aus.
