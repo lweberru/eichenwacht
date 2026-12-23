@@ -64,6 +64,47 @@ test('Painted landmarks fit their world positions and use the same models as the
       assert.ok(Math.abs(new T.Box3().setFromObject(dial, true).min.y) < 0.03)
     }
   }
+  await t.test('Taller landmarks keep their upper fittings and ground contact', () => {
+    for (const [key, height] of [
+      ['rafters-house', 5.38], ['sunken-chapel', 5.34], ['south-beacon', 12.11],
+      ['harbor-beacon', 11.30], ['observatory', 7.35], ['eagle-gate', 5.78], ['solar-arch', 5.41],
+    ]) {
+      const group = realisticProp(key, { x: 0, z: 0 })
+      const box = new T.Box3().setFromObject(group, true)
+      assert.ok(Math.abs(box.min.y) < 0.03 && Math.abs(box.max.y - height) < 0.04, key)
+      assert.ok(Math.abs(group.structureHeight - height) < 0.04, key)
+    }
+  })
+  await t.test('Camp entrances fit the plots and leave headroom for the orc chief', async () => {
+    for (const key of ['orc-lodge', 'drow-house', 'watchtower']) {
+      await preloadBuilding(key)
+      const plots = objects.filter(o => buildingKeyFor(o) === key)
+      assert.ok(plots.length)
+      for (const plot of plots) {
+        const group = realisticProp(key, { ...plot, x: 0, z: 0, a: 0 })
+        const bounds = new T.Box3().setFromObject(group, true)
+        assert.ok(Math.abs(bounds.min.y) < 0.02)
+        assert.ok(group.structureHeight > 6, key)
+        if (key !== 'orc-lodge') continue
+        // At shoulder height the actual hide flap should line up with the
+        // collision radius, even for the smaller side huts.
+        for (const y of [0.6, 1.5, 2.8]) {
+          const ray = new T.Raycaster(new T.Vector3(0, y, 6), new T.Vector3(0, 0, -1))
+          const hit = ray.intersectObject(group, true)[0]
+          assert.ok(hit && Math.abs(hit.point.z - plot.r) < 0.12, plot.id)
+        }
+      }
+    }
+  })
+  await t.test('The rotor still meets its axle after the mill entrance grows', async () => {
+    await preloadBuilding('windmill')
+    const mill = realisticProp('windmill', { type: 'mill', x: 0, z: 0 })
+    mill.updateMatrixWorld(true)
+    const ray = new T.Raycaster(mill.rotor.position, new T.Vector3(0, 0, -1))
+    const axle = ray.intersectObject(mill.children[0], true)[0]
+    assert.ok(axle && axle.distance < 0.3)
+    assert.ok(mill.rotor.position.y > 6.9)
+  })
   const fire = { type: 'brazier', x: 0, z: 0, shelter: { x: 1.82, z: 0 }, until: 180000 }
   const job = preloadBuilding('bivouac')
   assert.equal(realisticPropKey(fire), 'firepit')

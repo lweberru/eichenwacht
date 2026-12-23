@@ -1441,7 +1441,7 @@ export function model(o) {
           lampCol = 0xc585ff
         box(ebony, 0, 1.45, 0, 3.8, 2.9, 3.4)
         cyl(violet, 0, 3.85, 0, 2.65, 2.3, 0, 4, 0, PI / 4)
-        box(0x161122, 0, 1.0, 1.72, 1.0, 2.0, 0.14)
+        box(0x161122, 0, 1.0, 1.72, 1.28, 2.0, 0.14)
         for (const sx of [-1.15, 1.15]) {
           box(lampCol, sx, 1.65, 1.74, 0.42, 0.82, 0.08)
           cyl(ebony, sx * 1.55, 1.1, 1.9, 0.08, 2.2)
@@ -1481,7 +1481,7 @@ export function model(o) {
         cyl(stone, 0, 2.9, 0, 1.95, 5.8, 0.85, 10)
         cyl(0x733a2d, 0, 6.65, 0, 2.2, 2.1, 0, 10)
         box(gold, 0, 7.95, 0, 0.95, 0.28, 0.08)
-        box(0x1f1924, 0, 1.05, 1.88, 1.0, 2.1, 0.2)
+        box(0x1f1924, 0, 1.05, 1.88, 1.3, 2.1, 0.2)
         break
       }
       case 'statue': {
@@ -1556,6 +1556,10 @@ export function model(o) {
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
   m.scale.setScalar(o.s || 1)
+  // Keep the temporary buildings tall enough while their detailed models load.
+  if (t === 'lodge') m.scale.y = 1.8
+  if (t === 'drowHouse' || t === 'tower') m.scale.y = 1.45
+  if (t === 'keep') m.scale.y = 1.25
   if (t === 'house') m.scale.y *= 1 + (o.size || 0) * 0.14
   return m
 }

@@ -641,7 +641,8 @@ export function createView(canvas) {
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
       if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin',
         'relic', 'stoneCircle', 'statue', 'wreck', 'oakShrine', 'obelisk', 'lanternPost'].includes(o.type)) {
-        const hide = !axes.eyes && dz > 0 && dz < 11 && Math.abs(lateral) < o.r + 1
+        const reach = m.structureHeight ? m.structureHeight * axes.cos / axes.sin + o.r : 11
+        const hide = !axes.eyes && dz > 0 && dz < reach && Math.abs(lateral) < o.r + 1
         if (m.isRealistic3d) m.visible = !hide
         else m.material = hide ? faint : m.base
         if (m.rotor) m.rotor.visible = !hide

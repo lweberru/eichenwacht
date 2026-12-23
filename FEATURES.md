@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.7 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.8 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Gebäude außerhalb der Ortschaften · 1.1.8
+
+- Orkhütten haben höhere Eingänge. Ihre Vorderwände richten sich nach dem Platz, den sie im Lager belegen. So bleiben die Truhe und der Weg zur Feuerstelle sichtbar. Die Orte der Kämpfe, Schätze und Hindernisse bleiben gleich.
+- Die Proportionen der Dunkelelfenhäuser, Wachtürme, Windmühlen, Leuchtfeuer und der Sternwarte sind auf die Figuren abgestimmt. Auch das Haus der Flößer, die Versunkene Kapelle, das Adlertor und der Sonnenbogen wurden angepasst. Die Mühlenflügel drehen sich mit der angehobenen Achse.
+- Die Kamera berücksichtigt die Höhe der Bauwerke, wenn sie die Spielfigur verdecken. Die größeren Eingänge ändern die verfügbaren Innenräume nicht.
 
 ### Tiere zähmen · 1.1.7
 
@@ -349,6 +355,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.
 - [ ] Auf dem iPad Air im Sprint zwischen zwei Heilzielen wechseln und den Lebensstrom während eines Kampfes mehrfach erneuern.
 - [ ] Auf dem iPad Air in Goldhain bei Hoch und Sparsam um den Brunnen laufen. Die Sicht auf die eigene Figur in engen Gassen und die Schritte der Bewohner beim Anhalten prüfen.
@@ -453,6 +460,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.8** hat alle 699 Tests und die Handbuchprüfung bestanden. Die Tests prüfen die Positionen der Eingänge an den Orkhütten in drei Höhen, den Bodenkontakt, die Bauhöhen und den Anschluss der Mühlenflügel an die angehobene Achse. In WebGL wurden die Gebäude mit Orkhäuptling, Dunkelelfe, Ritter und Mira sowie das Lager von Dornenwacht mit Truhe und Feuerstelle verglichen.
 - **1.1.7** hat alle 696 Tests und die Handbuchprüfung bestanden. Die Tests prüfen den Zeitpunkt des Wurfs nach 5.000 ms, Futter, Übungsfortschritt, Doppeltipps, zwei Personen am selben Tier, Abbrüche sowie die Chancen beim Einstieg und auf Rang 100. In Chromium mit simuliertem Touch und einer isolierten Spielwelt zeigte der Balken am Rotfuchs die Restzeit bis zur Entscheidung. Anschließend ließ sich der Fuchs per Antippen aufnehmen.
 - **1.1.6** hat alle 694 Tests und die Handbuchprüfung bestanden. Geprüft wurden volle Lebensbalken, erneutes Wirken durch dieselbe und eine zweite Figur, Kosten mit und ohne Fokusrune, Abklingzeit und die erneute Zielprüfung nach der Aktionspause. Im Chromium-Vergleich mit gehaltenem Steuerknüppel zählten 7, 10 und 13 Pixel Bewegung auf der Rune jeweils als ein Tipp. Bei 28 Pixeln wurde gezogen. Einzelne Berührung, Maus und Eingabetaste lösten jeweils genau einmal aus.
 - In einer isolierten Spielwelt zeigte Chromium Goldhain bei Tag und Nacht, den Markt auf Sparsam und Lichtfurt auf Hoch. Geprüft wurden 28 Tierwege, beide Wasserbecken, elf Gebäudemodelle sowie das Rathaus. Bei sechs Bewohnern und Wachen bewegte sich der aufgesetzte Fuß beim geraden Gehen in Laufrichtung um rund 4–6 mm. Der Test auf einem echten iPad Air steht aus.
