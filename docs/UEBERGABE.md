@@ -8,15 +8,17 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **22. Dezember 2026** wurde **1.0.0** aus [f3f7460](https://github.com/lweberru/eichenwacht/commit/f3f74608fb7536bc0e7bddb648bb436f36094681) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **598 Tests** bestanden.
+Am **23. Dezember 2026** wurde **1.0.1** aus [3981c47](https://github.com/lweberru/eichenwacht/commit/3981c4763eaa1c417491a42aa89b094f2f036457) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **606 Tests** und die Handbuchprüfung bestanden.
 
-Bestätigt wurden Build `463acb530f9f…`, 19 geänderte öffentliche Dateien, HTTPS ohne Umleitung, WebSocket, Spieldienst, nginx und der Datenträger. Alle Konten, Rollen, Figuren, Gilden und Karten blieben erhalten. Homepage, Handbuch und Spielseite wurden zusätzlich geprüft. Der Nachvergleich ergab keine abweichenden Werte und keinen Verlust an Kartendaten. Der abschließende OpenTofu-Plan war leer.
+Der Dienst und nginx laufen. Der Datenträger ist eingehängt. HTTPS ohne Umleitung und WebSocket meldeten denselben Build `1c741d6f6742…`. Alle 24 geänderten Clientdateien entsprachen dem Commit. Der Vergleich mit der Sicherung bestätigte Konten, Rollen, Figuren, Gilden, Hauptauftragsfortschritt und die bekannten Kartenfelder. Der abschließende OpenTofu-Plan war leer.
 
-**Offen.** Die nächsten Korrekturen gehören zur Reihe 1.0.x. Vor einer öffentlichen Vorstellung nach Möglichkeit eine längere Runde auf einem echten iPad und mit mehreren Menschen am Tisch spielen. Die Postkutsche und die übrigen Praxistests aus Phase 5 sind separat offen.
+**Offen.** Vor der öffentlichen Vorstellung eine längere Runde auf einem echten iPad mit überlappenden Zaubern und mehreren Menschen im Wirtshaus prüfen. Postkutsche und übrige Praxistests aus Phase 5 sind separat offen. Weitere Korrekturen gehören zur Reihe 1.0.x.
 
-**Prüfhinweise.** Die Tests haben mit simulierten Wegen und Siegen alle 96 Kombinationen der zweiten Geschichte durchlaufen. Chromium prüfte Würfel, Einführung, Seitenwechsel und Nachlesen mit Maus und simuliertem Touch. Die automatisierten Sprachtests prüfen die Zuordnung mit einer Teststimme. Die Spieladresse hat die vier geprüften Dateipfade des Manuskripts und der Spiellogik mit HTTP 404 beantwortet.
+**Prüfhinweise.** Chromium mit WebGL zeigte die neue Vorschau aus beiden Perspektiven. Auf der öffentlichen Seite wurden der Windwirbel, der Wechsel der Kamera und die Salve mit simuliertem Touch geprüft. Zwei isolierte Browser öffneten die Hauptgeschichten und prüften den Gerätewechsel mit Abbruch, Bestätigung und Weiterspielen nach dem Schließen des ersten Fensters. Die frühere Prüfung der 96 Wege durch die zweite Geschichte nutzt simulierte Wege und Siege. Für Sprachausgabe verwenden die Tests eine Teststimme.
 
 ## Was zuletzt geändert wurde
+
+- **1.0.1** ergänzt [3D-Kampfeffekte](3D-AUSBAU.md#kampfeffekte-und-vorschau--101) für 25 Sprüche und 32 Waffenaktionen. `client/sorcery.js` verteilt Ereignisse an die Darstellung. Die zehn neuen Modelle lassen sich mit `node tools/studio/effects.mjs` reproduzieren. `client/questTracker.js` zeigt Hauptgeschichte I und nach dem Finale II einschließlich noch offener Geschenke. `server/accounts.js` bindet bei der expliziten Übernahme durch dasselbe Konto die laufende Sitzung an die neue Verbindung. Die alte Verbindung darf später keinen Spielaustritt auslösen. Tests in `tests/effects3d.test.js`, `tests/quest_tracker.test.js` und `tests/security_backup.test.js`.
 
 - **1.0.0** ergänzt eine zweite, verzweigte Hauptgeschichte und das freiwillige Würfelspiel Hirschwurf für Gäste und Spieler. Spoiler vermeiden. Der Text und die Entscheidungen stehen nur im Serverquellcode. Keine Kapitel oder Lösungswege auf die Homepage, in die Galerie oder ins öffentliche Handbuch schreiben. Der Client bekommt beim Öffnen die aktuelle Seite und kann bereits gelesene Seiten abrufen. Das erste Finale samt Königsgabe ist unabhängig. Für Hirschwurf liegen begonnene Runden mit beiden Einsätzen in `db.cups`. Einladungen verfallen ohne Zahlung. Regeln und Bedienung stehen in [Hirschwurf](../README.md#hirschwurf), Tests in `tests/release1.test.js`.
 
