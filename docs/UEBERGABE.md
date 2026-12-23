@@ -8,13 +8,15 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **23. Dezember 2026** wurde **1.0.1** aus [3981c47](https://github.com/lweberru/eichenwacht/commit/3981c4763eaa1c417491a42aa89b094f2f036457) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **606 Tests** und die Handbuchprüfung bestanden.
+Am **23. Dezember 2026** wurde **1.0.2** aus [510f582](https://github.com/lweberru/eichenwacht/commit/510f5823bbf68b4479da18f44c6539da71c701c5) nach privater Sicherung, Prüfsummenvergleich und Probeladen per OpenTofu eingespielt. Alle **610 Tests** und die Handbuchprüfung bestanden.
 
-Der Dienst und nginx laufen. Der Datenträger ist eingehängt. HTTPS ohne Umleitung und WebSocket meldeten denselben Build `1c741d6f6742…`. Alle 24 geänderten Clientdateien entsprachen dem Commit. Der Vergleich mit der Sicherung bestätigte Konten, Rollen, Figuren, Gilden, Hauptauftragsfortschritt und die bekannten Kartenfelder. Der abschließende OpenTofu-Plan war leer.
+Der Dienst und nginx laufen. Der Datenträger ist eingehängt. HTTPS ohne Umleitung und WebSocket meldeten denselben Build `685c137c68e9…`. Alle 16 geänderten Clientdateien entsprachen dem Commit. Der Vergleich mit der Sicherung bestätigte Konten, Rollen, Figuren, Gilden, Hauptauftragsfortschritt und die bekannten Kartenfelder. Der abschließende OpenTofu-Plan war leer.
 
 **Offen.** Vor der öffentlichen Vorstellung eine längere Runde auf einem echten iPad mit überlappenden Zaubern und mehreren Menschen im Wirtshaus prüfen. Postkutsche und übrige Praxistests aus Phase 5 sind separat offen. Weitere Korrekturen gehören zur Reihe 1.0.x.
 
-**Prüfhinweise.** Chromium mit WebGL zeigte die neue Vorschau aus beiden Perspektiven. Auf der öffentlichen Seite wurden der Windwirbel, der Wechsel der Kamera und die Salve mit simuliertem Touch geprüft. Zwei isolierte Browser öffneten die Hauptgeschichten und prüften den Gerätewechsel mit Abbruch, Bestätigung und Weiterspielen nach dem Schließen des ersten Fensters. Die frühere Prüfung der 96 Wege durch die zweite Geschichte nutzt simulierte Wege und Siege. Für Sprachausgabe verwenden die Tests eine Teststimme.
+**Prüfhinweise.** Der Wegtest prüft alle 172 Wohnhäuser und 62 Betriebe vom jeweiligen Markt oder Hafen aus. Zusätzlich sind die Portalrückwege, die acht Patrouillen, die elf Spazierwege, die 22 Schutzpunkte und die 24 Fahrtrichtungen geprüft. In einer isolierten Welt lief Chromium mit WebGL bei Tag und Nacht. Öffentlich wurden Lichtfurt, Schlosspark und Rathaus in der Galerie mit simuliertem Touchgerät bei 1024 × 768 geprüft. Bei Änderungen am Markt sind die Farben der Händler und die Laufwege zu prüfen. Der Server behält alte Positionen bei, sofern die neue Bebauung sie frei lässt.
+
+Bei 1.0.1 zeigte Chromium mit WebGL die Kampfvorschau aus beiden Perspektiven. Auf der öffentlichen Seite wurden der Windwirbel, der Wechsel der Kamera und die Salve mit simuliertem Touch geprüft. Zwei isolierte Browser öffneten die Hauptgeschichten und prüften den Gerätewechsel mit Abbruch, Bestätigung und Weiterspielen nach dem Schließen des ersten Fensters. Die frühere Prüfung der 96 Wege durch die zweite Geschichte nutzt simulierte Wege und Siege. Für Sprachausgabe verwenden die Tests eine Teststimme.
 
 ## Was zuletzt geändert wurde
 
