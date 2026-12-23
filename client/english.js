@@ -3143,6 +3143,8 @@ export const english = {
   "Schwert": "Sword",
   "Schwertkampf": "Swordsmanship",
   "Schwimmen": "Swimming",
+  "Schwimmt ans Ufer": "Swimming ashore",
+  "Wartet am Ufer": "Waiting on the shore",
   "Schwimmen in offenem Wasser": "Swim in open water",
   "Schwinge": "Wing",
   "Schwäche das Tier zuerst auf": "Weaken the animal first to",

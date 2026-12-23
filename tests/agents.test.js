@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { biases, storyLimit } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
-import { markets, price, recipes } from '../client/world.js'
+import { markets, price, recipes, dist } from '../client/world.js'
+import { lakeEdge, swimming, bank } from '../client/land.js'
 import { biographer, parseBiography } from '../server/biography.js'
 import { chooseWeapon, outfit, nextProject, maneuver, shortages } from '../server/agentGear.js'
 import { situation } from '../server/agentSocial.js'
@@ -20,8 +21,8 @@ const profile = {
   sleep: 15,
   weights: { ...biases('hunter'), steal: 1 },
 }
-function setup() {
-  const g = new Game({ spawns: [] })
+function setup(spawns = []) {
+  const g = new Game({ spawns })
   g.events.data.enabled = false
   g.attackRoll = () => 0
   g.gatherRoll = () => 0
@@ -600,4 +601,77 @@ test('Administrators can rename a running or sleeping agent without losing ident
   assert.equal(entry.name, 'Felswind')
   assert.equal(entry.enabled, false)
   assert.equal(entry.story, profile.story)
+})
+
+test('KI folgt der Teamleitung um Seen, auch hinter Hügeln und über einen Zufluss', () => {
+  for (const [x, z, end] of [
+    [60, -103, 200],
+    [200, -103, 60],
+    [-266, -480, -90],
+    [-620, -205, -418],
+  ]) {
+    const { g, p, s, join } = setup()
+    const leader = join('Stina')
+    g.handle(leader, { op: 'team', action: 'invite', id: p.id })
+    g.handle(s, { op: 'team', action: 'accept', id: s.invite.id })
+    Object.assign(leader.p, { x: end, z })
+    Object.assign(p, { x, z })
+    let crossed = false
+    for (let i = 0; i < 1200 && dist(p, leader.p) > 6; i++) {
+      g.tick(0.1, g.now + 100)
+      if (swimming(p)) {
+        crossed = true
+        assert.ok(lakeEdge(p.x, p.z) >= 0, 'Im See bei ' + p.x + ' / ' + p.z)
+      }
+    }
+    assert.ok(dist(p, leader.p) <= 6, 'Teamleitung verfehlt von ' + x + ' / ' + z)
+    if (x === -266) assert.ok(crossed)
+  }
+})
+
+test('KI schwimmt auch bei Verfolgung, Aktionssperre und leerer Ausdauer weiter ans Ufer', () => {
+  const { g, p, r, s } = setup([{ id: 'see', type: 'serpent', count: 1, x: 126, z: -103, seconds: 100 }])
+  Object.assign(p, { x: 123, z: -103, sp: 0 })
+  const m = g.mobs.find((o) => o.type === 'serpent')
+  // Keep the pursuit and slowing hits active for the whole crossing.
+  m.strike = 2
+  m.target = p.id
+  r.detour = g.now + 60000
+  s.next = g.now + 60000
+  let hit = false
+  for (let i = 0; i < 400 && swimming(p); i++) {
+    g.tick(0.1, g.now + 100)
+    assert.equal(r.task, 'Schwimmt ans Ufer')
+    assert.ok(s.goal)
+    assert.ok(!p.death)
+    if (p.hp < 100) hit = true
+  }
+  assert.ok(hit)
+  assert.ok(!swimming(p))
+  assert.ok(p.x < 96)
+  assert.equal(m.hp, m.max)
+})
+
+test('Schwimmtraining bleibt ufernah und wird bei Gefahr sofort abgebrochen, auch beim Heilen', () => {
+  const { g, p, r, s, step } = setup()
+  Object.assign(p, { x: 93, z: -103 })
+  assert.ok(bank(p.x, p.z) > 0)
+  Object.assign(r, { intent: 'swim', guided: true, rethink: g.now + 30000 })
+  for (let i = 0; i < 50 && !swimming(p); i++) g.tick(0.1, g.now + 100)
+  assert.ok(swimming(p))
+  assert.ok(r.stroke && dist(r.stroke, r.shore) <= 4.01)
+  p.hp = 30
+  const m = { id: 'see', type: 'serpent', hp: 100, target: p.id, x: p.x + 2, z: p.z }
+  g.mobs.push(m)
+  step(300)
+  assert.ok(p.hp > 30)
+  assert.equal(r.intent, null)
+  assert.equal(r.task, 'Schwimmt ans Ufer')
+  assert.ok(s.goal && s.dx < 0 && !swimming(r.escape))
+  Object.assign(p, { x: 93, z: -103, sp: 0 })
+  m.x = 98
+  step(1200)
+  assert.equal(r.escape, null)
+  assert.ok(!s.dx && !s.dz)
+  assert.doesNotMatch(r.task, /Kampf/)
 })

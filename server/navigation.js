@@ -1,17 +1,32 @@
-import { clear, dist, localObjects } from '../client/world.js'
-import { swimming, fishing } from '../client/land.js'
+import { clear, dist, localObjects, nearby } from '../client/world.js'
+import { swimming, fishing, lakeEdge, bank, faceWater } from '../client/land.js'
 
-// Receding horizon, limited search. Only produces waypoints. The normal
-// player movement code still resolves collisions, stamina, slope and water.
-export function route(g, p, target, radius, avoid = []) {
-  const blocks = localObjects(p, 26)
-    .filter((o) => o.r && o.type !== 'peak')
-    .concat(g.db.homes)
+// A short search handles trees, rocks and houses. Only if a lake cuts
+// across the route do we also plan a longer series of shore waypoints.
+function acrossLake(p, target, ice) {
+  const length = dist(p, target)
+  for (let d = 1; d < Math.min(75, length); d += 2) {
+    const x = p.x + ((target.x - p.x) * d) / length,
+      z = p.z + ((target.z - p.z) * d) / length
+    if (lakeEdge(x, z) < 0 && swimming({ x, z }, ice)) return true
+  }
+  return false
+}
+
+export function route(g, p, target, radius, avoid = [], coarse = false, allowLake = false) {
+  const ice = g.elements.ice
+  const forbidden = (q) => !allowLake && lakeEdge(q.x, q.z) < 0 && swimming(q, ice)
+  const stride = coarse ? 6 : 0.98
+  const blocks = coarse
+    ? []
+    : localObjects(p, 26)
+        .filter((o) => o.r && o.type !== 'peak')
+        .concat(g.db.homes)
   const start = { x: p.x, z: p.z, i: 0, j: 0, cost: 0, score: 0 }
   const queue = [start],
     seen = new Set([0])
   let best = start
-  for (let count = 0; queue.length && count < 360; count++) {
+  for (let count = 0; queue.length && count < (coarse ? 1800 : 360); count++) {
     let index = 0
     for (let k = 1; k < queue.length; k++) if (queue[k].score < queue[index].score) index = k
     const parent = queue[index]
@@ -19,22 +34,25 @@ export function route(g, p, target, radius, avoid = []) {
     queue.pop()
     const distance = dist(parent, target)
     if (distance < dist(best, target)) best = parent
-    if (distance <= radius || dist(p, parent) > 17) break
+    if (distance <= radius || dist(p, parent) > (coarse ? 190 : 17)) break
     for (let i = parent.i - 1; i <= parent.i + 1; i++)
       for (let j = parent.j - 1; j <= parent.j + 1; j++) {
         const key = i * 512 + j
         if (seen.has(key)) continue
-        const x = p.x + i * 0.98,
-          z = p.z + j * 0.98
-        if (!clear({ x, z }, blocks, 0.365, true)) {
+        const x = p.x + i * stride,
+          z = p.z + j * stride
+        const end = { x, z },
+          mid = { x: (parent.x + x) / 2, z: (parent.z + z) / 2 }
+        if (forbidden(end) || !clear(end, blocks, 0.365, true)) {
           seen.add(key)
           continue
         }
-        if (!clear({ x: (parent.x + x) / 2, z: (parent.z + z) / 2 }, blocks, 0.33, true)) continue
+        if (forbidden(mid) || !clear(mid, blocks, 0.33, true)) continue
         seen.add(key)
         // Prefer a detour around remembered danger, but keep narrow roads passable.
         const risk = avoid.some((h) => dist(h, { x, z }) < 14) ? 3 : 1
-        const cost = parent.cost + dist(parent, { x, z }) * (swimming({ x, z }) ? 1.42 : 1) * risk
+        const wet = swimming(end, ice) || (coarse && swimming(mid, ice))
+        const cost = parent.cost + dist(parent, end) * (wet && !allowLake ? 3 : 1) * risk
         queue.push({ x, z, i, j, cost, score: cost + 1.24 * dist({ x, z }, target), parent })
       }
   }
@@ -50,20 +68,40 @@ export function approach(g, r, target, stop = 1.84) {
     halt(g, r)
     return true
   }
-  if (!r.path?.length || dist(target, r.dest) > 2.5 || r.fresh < now) {
+  const allowLake = !!r.escape || target === r.stroke
+  if (r.via && (dist(r.via.to, target) > 10 || allowLake)) r.via = null
+  if (!r.path?.length || dist(target, r.dest) > 2.5 || r.fresh < now || allowLake !== r.allowLake) {
+    if (!allowLake && !r.via && acrossLake(p, target, g.elements.ice)) {
+      const points = route(g, p, target, Math.max(stop, 6), [], true).filter(
+        (q) => !swimming(q, g.elements.ice),
+      )
+      if (points.length) r.via = { to: { x: target.x, z: target.z }, points }
+    }
+    const via = r.via?.points
+    while (via?.length && dist(p, via[0]) < 3) via.shift()
+    if (!via?.length) r.via = null
+    const next = via?.[0]
+    r.allowLake = allowLake
     const avoid =
       r.onMission || r.escorted
         ? []
         : r.profile?.lessons?.filter((h) => h.until > now && dist(p, h) < 34 && dist(target, h) > 14)
-    r.path = route(g, p, target, stop, avoid)
+    r.path = route(g, p, next || target, next ? 2 : stop, avoid, false, allowLake)
     r.dest = { x: target.x, z: target.z }
     r.fresh = now + 6500
   }
   while (r.path.length && dist(p, r.path[0]) < 0.24) r.path.shift()
-  const goal = r.path[0] || target
+  const goal = r.path[0] || r.via?.points[0] || target
   if (!r.check || dist(p, r.check) > 1) {
     r.check = { x: p.x, z: p.z, at: now }
   } else if (now - r.check.at > 4000) {
+    r.via = null
+    if (r.escape) {
+      r.escape = null
+      r.check = null
+      r.path = null
+      return false
+    }
     if (target.id) r.blocked.set(target.id, now + 30000)
     r.path = null
     r.check = null
@@ -71,8 +109,17 @@ export function approach(g, r, target, stop = 1.84) {
     r.rethink = 0
     r.detour = now + 1100
     const angle = Math.atan2(target.x - p.x, target.z - p.z) + Math.PI * 0.61
-    return g.handle(s, { op: 'move', dx: Math.sin(angle), dz: Math.cos(angle) })
+    for (const sign of [1, -1]) {
+      const dx = sign * Math.sin(angle) * 3,
+        dz = sign * Math.cos(angle) * 3
+      const side = { x: p.x + dx, z: p.z + dz }
+      if (!swimming(side, g.elements.ice) && !acrossLake(p, side, g.elements.ice))
+        return g.handle(s, { op: 'move', dx, dz, ...side, stop: 0.1 })
+    }
+    return halt(g, r)
   }
+  // Don't fall back to a straight swim if the local search had no dry step.
+  if (!allowLake && !r.path.length && acrossLake(p, goal, g.elements.ice)) return false
   g.handle(s, {
     op: 'move',
     dx: goal.x - p.x,
@@ -88,6 +135,7 @@ export function halt(g, r) {
   if (r.s.dx || r.s.dz) g.handle(r.s, { op: 'move', dx: 0, dz: 0 })
   r.path = null
   r.check = null
+  r.via = null
 }
 export function shore(g, p) {
   for (let d = 0; d < 150; d += 1.8)
@@ -106,4 +154,68 @@ export function shore(g, p) {
       )
         return h
     }
+}
+
+// For an interrupted crossing, check the forward bank first. Otherwise
+// choose a nearby landing that doesn't lead straight towards an attacker.
+function landing(g, r, enemy) {
+  const p = r.s.p
+  const usable = (q) => bank(q.x, q.z) > 0.6 && clear(q, nearby(q, g.db.homes), 0.48)
+  if (!enemy && !r.stroke && r.dest && dist(p, r.dest) > 0) {
+    const forward = [...(r.path || []), ...(r.via?.points || [])].find((q) => dist(p, q) < 12 && usable(q))
+    if (forward) return forward
+    const length = dist(p, r.dest)
+    for (let d = 1; d <= 12; d++) {
+      const q = { x: p.x + ((r.dest.x - p.x) * d) / length, z: p.z + ((r.dest.z - p.z) * d) / length }
+      if (usable(q)) return q
+    }
+  }
+  let best,
+    score = Infinity
+  const away = enemy ? Math.atan2(p.x - enemy.x, p.z - enemy.z) : 0
+  for (let d = 1; d <= 260 && d < score; d += 1.5) {
+    for (let i = 0; i < 32; i++) {
+      const a = away + (i * Math.PI) / 16
+      const cost = d + (enemy ? 6 * (1 - Math.cos(a - away)) : 0)
+      if (cost >= score) continue
+      const q = { x: p.x + Math.sin(a) * d, z: p.z + Math.cos(a) * d }
+      if (usable(q)) {
+        best = q
+        score = cost
+      }
+    }
+  }
+  return best || { x: 0, z: 0 }
+}
+
+export function swimToLand(g, r, enemy) {
+  if (!r.escape || (enemy && !r.escape.alarmed)) {
+    const goal = landing(g, r, enemy)
+    r.escape = { ...goal, alarmed: !!enemy }
+    r.path = null
+    r.check = null
+    r.detour = 0
+    if (r.intent === 'swim') r.intent = null
+    r.stroke = null
+  }
+  r.task = 'Schwimmt ans Ufer'
+  return approach(g, r, r.escape, 0.2)
+}
+
+export function swimPractice(g, r) {
+  const p = r.s.p
+  r.shore ??= shore(g, p)
+  if (!r.shore) return true
+  if (!r.stroke) {
+    if (!approach(g, r, r.shore, 0.45)) return false
+    const a = faceWater(r.shore)
+    for (let d = 4; d >= 1; d -= 0.5) {
+      const q = { x: r.shore.x + Math.sin(a) * d, z: r.shore.z + Math.cos(a) * d }
+      if (swimming(q, g.elements.ice) && clear(q, nearby(q, g.db.homes), 0.4, true)) {
+        r.stroke = { ...q, until: g.now + 5000 }
+        break
+      }
+    }
+  }
+  return !r.stroke || r.stroke.until <= g.now || approach(g, r, r.stroke, 0.4)
 }

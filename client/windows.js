@@ -53,13 +53,32 @@ export function feedLane(width, top, height, obstacles, scale = 1) {
     y = next
   }
 }
+// All coordinates here are screen pixels. Leave the play area clear even
+// when party, event and chat change height or the touch controls move.
+export function questColumn(hud, journal, team, event, controls, width, scale) {
+  const gap = 9 * scale
+  const top = Math.max(journal.bottom, team.bottom, event.bottom) + gap
+  let bottom = hud.bottom
+  for (const box of controls) {
+    if (box.bottom > top && box.left < journal.left + width && box.right > journal.left)
+      bottom = Math.min(bottom, box.top)
+  }
+  return {
+    left: (journal.left - hud.left) / scale,
+    top: (top - hud.top) / scale,
+    maxHeight: Math.max(0, bottom - gap - top) / scale,
+  }
+}
 export function gameWindows(panel, radar, tools, menu) {
   const hud = menu.parentElement
   const menuKey = () => (innerWidth > innerHeight ? 'menu-wide' : 'menu-tall')
   const scale = () => hud.getBoundingClientRect().width / hud.offsetWidth || 1
   const feed = hud.querySelector('#hud-feed')
+  const column = hud.querySelector('#quest-column')
+  const anchors = ['#journal', '#team-toggle', '#world-event'].map((id) => hud.querySelector(id))
+  const lower = ['#chat', '#stick'].map((id) => hud.querySelector(id))
   const blockers = hud.querySelectorAll(
-    '#profile, #journal, #team-toggle, #crew, #world-event, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
+    '#profile, #journal, #team-toggle, #quest-column, .player-actions, #world-event, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
   )
   let pending
   function scheduleFeed() {
@@ -68,6 +87,15 @@ export function gameWindows(panel, radar, tools, menu) {
       pending = null
       const ratio = scale()
       if (!ratio || !hud.offsetWidth) return
+      const layout = questColumn(
+        hud.getBoundingClientRect(),
+        ...anchors.map((el) => el.getBoundingClientRect()),
+        lower.map((el) => el.getBoundingClientRect()),
+        column.getBoundingClientRect().width,
+        ratio,
+      )
+      column.classList.toggle('compact', layout.maxHeight < 150)
+      for (const [key, value] of Object.entries(layout)) column.style[key] = value + 'px'
       const top = parseFloat(getComputedStyle(feed).top) * ratio
       const topEdge = feed.getBoundingClientRect().top
       const height = Math.max(
@@ -237,8 +265,7 @@ export function gameWindows(panel, radar, tools, menu) {
         if (isMap) show(page)
       }
     }
-    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
-      el.addEventListener(event, end)
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(event, end)
     el.addEventListener(
       'click',
       (e) => {
@@ -262,8 +289,9 @@ export function gameWindows(panel, radar, tools, menu) {
   const menuObserver = new ResizeObserver(positionMenu)
   for (const el of [menu, radar, hud]) menuObserver.observe(el)
   hud.querySelector('#spell-rack')?.addEventListener('rackmove', scheduleFeed)
+  document.querySelector('#stick-position')?.addEventListener('close', scheduleFeed)
   const feedObserver = new ResizeObserver(scheduleFeed)
-  for (const el of [...blockers, ...feed.children]) feedObserver.observe(el)
+  for (const el of [...blockers, ...lower, ...feed.children]) feedObserver.observe(el)
   new MutationObserver(positionMenu).observe(hud, {
     attributes: true,
     attributeFilter: ['class', 'style'],

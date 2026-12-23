@@ -56,13 +56,15 @@
         <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
         <time></time>
       </button>
-      <aside id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
       <button id="team-toggle" data-go="team" title="Team · 9">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21"/></svg>
         <span>Team</span><b>9</b>
       </button>
-      <div id="crew"></div>
-      <aside id="onboarding" hidden aria-label="Startpfad für neue Abenteurer"></aside>
+      <div id="quest-column" data-scroll>
+        <div data-scroll id="crew"></div>
+        <aside data-scroll id="onboarding" hidden aria-label="Startpfad für neue Abenteurer"></aside>
+        <aside data-scroll id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
+      </div>
       <div id="invitation" class="player-actions" aria-label="Teameinladung" role="group" hidden></div>
       <div id="trade-invite" class="player-actions" aria-label="Handelsanfrage" role="group" hidden></div>
       <div id="encounter" class="player-actions" aria-label="Gewählte Figur" role="group" hidden></div>

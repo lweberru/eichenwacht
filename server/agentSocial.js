@@ -21,7 +21,7 @@ export function occasion(g) {
   const e = g.events.data.active
   if (e && e.expires > g.now) return { id: e.id, name: events[e.kind].title, goal: e, event: e }
 }
-export function nearbyPlayer(g, p, q, radius = 12) {
+export function nearbyPlayer(g, p, q, radius = 12, requireSight = true) {
   const s = q && g.online.get(q.id)
   return (
     q &&
@@ -37,7 +37,7 @@ export function nearbyPlayer(g, p, q, radius = 12) {
     !invisible(q, g.now) &&
     !(q.hidden > g.now) &&
     dist(p, q) <= radius &&
-    sight(p, q)
+    (!requireSight || sight(p, q))
   )
 }
 export function situation(g, r, a) {

@@ -1,3 +1,4 @@
+import { plantBed } from './undergrowth.js'
 import { mayors } from './council.js'
 import { clockTower, gardenSeat, royalFountain, roses } from './civic.js'
 import { pavingAt } from './streets.js'
@@ -1666,18 +1667,8 @@ export function streamBridgeModel(b) {
   m.rotation.y = b.a
   return m
 }
-function leafBlade() {
-  const g = new T.BufferGeometry()
-  g.setAttribute(
-    'position',
-    new T.Float32BufferAttribute([0, 0, 0, -0.5, 0.53, 0, 0, 0.58, 0.13, 0.5, 0.53, 0, 0, 1, 0.29], 3),
-  )
-  g.setAttribute('uv', new T.Float32BufferAttribute([0.5, 0, 0, 0.5, 0.5, 0.6, 1, 0.5, 0.5, 1], 2))
-  g.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 3])
-  g.computeVertexNormals()
-  return g
-}
 export function meadow(X, Z, lite = false) {
+  const plants = plantBed(X, Z, lite)
   rnd = random(2702 + X * 911 + Z * 247)
   for (let i = 0; i < (lite ? 185 : 570); i++) {
     let x = X + rnd() * 12,
@@ -1690,7 +1681,7 @@ export function meadow(X, Z, lite = false) {
       0.62
     )
       continue
-    if (pavingAt(x, z, 0.32)) continue
+    if (pavingAt(x, z, 0.42)) continue
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
@@ -1712,78 +1703,14 @@ export function meadow(X, Z, lite = false) {
           )
         }
         for (let l = 0; l < 7; l++)
-          lump(
-            l % 2 ? 0xf8bdde : 0xfff0f3,
-            x + sin(l) * 0.091,
-            0.11,
-            z + cos(l) * 0.091,
-            0.062,
-            0.1,
-            0.082,
-          )
+          lump(l % 2 ? 0xf8bdde : 0xfff0f3, x + sin(l) * 0.091, 0.11, z + cos(l) * 0.091, 0.062, 0.1, 0.082)
         lump(0xffc836, x, 0.16, z, 0.062)
       }
       continue
     }
-    if (d < -0.5 && rnd() < 0.91) continue
+    if (d < -0.5) continue
     const region = biome(x, z)
-    if (region === 'frost' && b > 0.4) {
-      if (i % 18 === 0)
-        lump(
-          i % 3 ? 0xa2b9cb : 0xf9ffff,
-          x,
-          0.012,
-          z,
-          0.16 + rnd() * 0.48,
-          0.06 + rnd() * 0.16,
-          0.33,
-          rnd(),
-        )
-      continue
-    }
-    if (region === 'beach' && b > 0.6) {
-      if (i % 31 === 0) lump(i % 2 ? 0xebb195 : 0xffe6d3, x, 0.025, z, 0.085, 0.043, 0.15, rnd())
-      continue
-    }
-    if (region === 'steppe' && b > 0.6) {
-      if (i % 12 === 0)
-        for (let j = 0; j < 6; j++)
-          cyl(
-            0xe5b14c,
-            x + 0.15 * sin(j),
-            0.25,
-            z + 0.15 * cos(j),
-            0.084,
-            0.52 + rnd() * 0.33,
-            0,
-            4,
-            0.34,
-            j,
-          )
-      if (i % 36 === 0) lump(0x984729, x, 0.064, z, 0.26, 0.187, 0.33)
-      continue
-    }
-    if (
-      region === 'orchard' &&
-      d > 0 &&
-      Math.hypot(x + 105, z - 203) < 15 &&
-      Math.hypot(x + 105, z - 203) > 4
-    ) {
-      for (let j = 0; j < 4; j++)
-        cyl(
-          j % 2 ? 0xe19b20 : 0xffcc48,
-          x + 0.16 * sin(j * 2),
-          0.34,
-          z + 0.13 * cos(j * 2),
-          0.05,
-          0.82 + rnd() * 0.3,
-          0.54,
-          4,
-          0.19,
-          j,
-        )
-      continue
-    }
+    plants.plantAt(x, z, region, d, b, i)
     if (b < (region === 'bog' ? 2.1 : 0.41)) {
       if (i % 3 === 0)
         lump(
@@ -1796,74 +1723,20 @@ export function meadow(X, Z, lite = false) {
           0.3,
           rnd(),
         )
-      else if (i % 4 === 0)
-        for (let k = 0; k < 6; k++)
-          cyl(
-            0x739547,
-            x + rnd() * 0.3,
-            0.43,
-            z + rnd() * 0.3,
-            0.044,
-            0.7 + rnd() * 0.8,
-            0.5,
-            4,
-            rnd() * 0.32,
-            k,
-          )
-      continue
-    }
-    if (d < 0.4) {
-      if (rnd() < 0.42)
-        lump(pick([0x96836a, 0xd7b684]), x, 0.018, z, 0.05 + rnd() * 0.12, 0.063, 0.12, rnd())
-      continue
-    }
-    if (i % 21 === 0) {
-      const c = pick([0xffcc28, 0xfffcde, 0xfffcde, 0xf59218, 0xc3a3ff, 0xed4933])
-      for (let l = 0; l < 8; l++)
-        lump(c, x + rnd() * 0.67, 0.15 + rnd() * 0.15, z + rnd() * 0.67, 0.069, 0.081, 0.071)
-    }
-    if (i % 28 === 0 && d > 1.3) {
-      // Low rosettes with broad outer leaves and a brighter upright heart.
-      for (let j = 0; j < 7; j++) {
-        const a = j * 2.4,
-          X = x + sin(a) * 0.37,
-          Z = z + cos(a) * 0.37
-        const reach = 0.26 + rnd() * 0.23
-        for (let l = 0; l < 9; l++) {
-          const angle = a + l * 2.4
-          const length = reach * (1.17 - l * 0.022),
-            rise = 1.025 - l * 0.127
-          const shade = l < 4 ? 0x457437 : l < 7 ? 0x89ad47 : 0xbcce55
-          shape('blade', leafBlade, shade, X, 0.04, Z, length * 0.39, length, length, rise, angle)
-        }
-      }
-    }
-    const h = 0.085 + rnd() * 0.27
-    for (let l = 0; l < 7; l++) {
-      const a = rnd() * TAU,
-        X1 = x + rnd() * 0.32,
-        Z1 = z + rnd() * 0.28
-      normals.push(0, 1, 0, 0, 1, 0, 0.32 * sin(a), 0.947, 0.32 * cos(a))
-      surfaces.push(0, 0, 0, 0.04, 0, 0, 0, 0.1, 0)
-      positions.push(
-        X1 - 0.021,
-        0,
-        Z1,
-        X1 + 0.026,
-        0,
-        Z1 + 0.03,
-        X1 + h * 0.67 * sin(a),
-        h * (0.69 + rnd()),
-        Z1 + h * 0.47 * cos(a),
-      )
-      colors.push(0.08, 0.16, 0.012, 0.09, 0.19, 0.021, 0.39 + rnd() * 0.18, 0.58, 0.069)
+    } else if (region === 'frost' && i % 18 === 0) {
+      lump(0xf9ffff, x, 0.012, z, 0.16 + rnd() * 0.48, 0.06 + rnd() * 0.16, 0.33, rnd())
+    } else if (region === 'beach' && i % 31 === 0) {
+      lump(i % 2 ? 0xebb195 : 0xffe6d3, x, 0.025, z, 0.085, 0.043, 0.15, rnd())
+    } else if (region === 'steppe' && i % 36 === 0) {
+      lump(0x984729, x, 0.064, z, 0.26, 0.187, 0.33)
+    } else if (d < 0.4 && rnd() < 0.42) {
+      lump(pick([0x96836a, 0xd7b684]), x, 0.018, z, 0.05 + rnd() * 0.12, 0.063, 0.12, rnd())
     }
   }
-  for (let i = 0; i < positions.length; i += 3)
-    positions[i + 1] += ground(positions[i], positions[i + 2])
-  let m = mesh()
+  for (let i = 0; i < positions.length; i += 3) positions[i + 1] += ground(positions[i], positions[i + 2])
+  const m = mesh()
   m.castShadow = false
-  return m
+  return plants.finish(m)
 }
 function part(parent, x, y, z, key, draw) {
   const prev = inFigure

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.1 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.2 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Landschaft, Teams und Schwimmen · 1.1.2
+
+- **Freie Sicht im Team.** Aufträge bleiben links unter der Teamliste und dem Weltereignis. Die Spalte berücksichtigt den Chat und den Steuerknüppel. Bei geringer Höhe lassen sich die Einträge durchscrollen.
+- **KI am Wasser.** Bei längeren Wegen planen die Figuren Uferwege um Seen und können der Teamleitung auch hinter Hügeln folgen. Kurze Gewässer lassen sich weiter durchschwimmen. Bei Gefahr brechen sie das ufernahe Schwimmtraining ab, schwimmen auch erschöpft weiter und können unterwegs einen Heiltrank trinken. Vom Ufer greifen sie nur erreichbare Ziele im Wasser an.
+- **Pflanzen und Waldvögel.** Gebogene 3D-Halme reagieren auf Wind. Farne, Blüten, Uferpflanzen, Beerensträucher und Feigenkakteen wachsen passend zur Landschaft. In den benannten Wäldern fliegen tagsüber kleine Vögel. Die Dekoration belegt keine Bauplätze und ist von sammelbaren Pflanzen und jagdbaren Tieren getrennt.
 
 ### Medien und 3D · 1.1.1
 
@@ -405,6 +411,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **1.1.2** hat alle 651 Tests und die Handbuchprüfung bestanden. Lokale Spielsimulationen prüfen Uferwege um Drachensee, Glasfjord und Nachtspiegel, eine Verfolgung mit reduzierter Trefferstärke bei leerer Ausdauer sowie den Abbruch des Schwimmtrainings. Die Browserprüfung umfasst 28 Kombinationen auf sieben Bildschirmgrößen und eine Spielrunde im Königsforst mit drei Testmitgliedern bei 1024 × 768. WebGL-Prüfszenen zeigen Wald, Frostwald, Steppe und Vogelflug. Ein physisches iPad war nicht Teil des Tests.
 
 - **1.1.1** hat alle 645 Tests und die Handbuchprüfung bestanden. Nach Überschreiten des Zeitlimits im ersten Lauf wurde der lokale Neustart von den großen Pressedateien entkoppelt. Der Mehrspielertest bestand einzeln und anschließend im Gesamtlauf. Die Presseseite wurde auf 320, 390, 1024 und 1440 Pixel Breite geprüft, dazu die Wiedergabe beider Sprachfassungen und der Paketdownload. Die lokale WebGL-Prüfung umfasst die drei Hausgrößen, den eingerichteten Innenraum, Schiffe, Tag- und Nachtansicht der Kutsche, Frisuren, Gaststubenmusik und die Auswahl der 25 Zauber.
 

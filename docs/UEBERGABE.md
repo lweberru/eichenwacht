@@ -26,6 +26,8 @@ Bei 1.0.1 zeigte Chromium mit WebGL die Kampfvorschau aus beiden Perspektiven. A
 
 ## Was zuletzt geändert wurde
 
+- **1.1.2** verankert die Aufträge unter dem Team am linken Rand. Die Wegsuche um Seen und die Flucht ans Ufer liegen in `server/navigation.js`, die Priorität vor Angriff, Erschöpfung und Aktionssperren in `server/decisions.js`. Die neuen 3D-Pflanzen und Vögel werden im Client gezeichnet. Spielstände, Ressourcen und Kollisionen bleiben unverändert.
+
 - **1.1.1** ergänzt die zweisprachige [Presseseite](https://eichenwacht.klue.de/medien) mit lokaler Wiedergabe, MP4-Downloads und Bildpaket. Aktualisiere bei neuen Filmen auch die Titelbilder, Sprachfassungen und den Kurztext im ZIP. Die Völkeransicht nutzt dieselben Frisuren und Körperformen wie das Spiel. Die [Postkutsche](https://eichenwacht.klue.de/ortschaften.html#coach) und private Schiffe folgen Strecke bzw. Wellengang. Prüfe bei Änderungen `tests/graphics.test.js`, `tests/homepage.test.js` und `node tools/studio/phase5.mjs`.
 
 - **Spielvideos zu 1.1.0** vom 23. Dezember 2026 ersetzen die ältere Homepage-Aufnahme durch inszenierte Szenen aus dem aktuellen 3D-Client. Die sprachneutrale Vorschau liegt unter `client/art/vorschau.mp4` und `client/art/vorschau.webm` mit 1280 × 720, 24 Bildern pro Sekunde und Stereoton. Bei einem Austausch auch die Versionsparameter, die Videometadaten in `client/home.html`, die Übersetzung in `server/siteWords.js` und die Bereichstests aktualisieren. Die neuen Filme stehen ab 1.1.1 im Verzeichnis `client/presse`.

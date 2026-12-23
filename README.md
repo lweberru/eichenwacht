@@ -114,6 +114,8 @@ Besuche **Nadel & Faden** in Lichtfurt bei 10 / 5, **Zur Seidengilde** in Dornha
 
 **Fenster und Vollbild.** Klicke schon bei der Anmeldung auf **Vollbild** oder nutze **Alt + Enter** (Mac **⌥ + Return**). Wenn du **Beim Spielen im Vollbild starten** aktivierst, wechselt der Klick auf **Spielen** ins Vollbild. Das gilt auch für eine installierte Desktop-App. Der Browser muss diesen Wechsel erlauben. Auf dem Mac kannst du auch den grünen Knopf des App-Fensters benutzen.
 
+**Aufträge im Team.** Die Auftragsliste bleibt links unter deinen Teammitgliedern. Auf kleinen Bildschirmen kannst du innerhalb der Liste scrollen. Bei sehr wenig Platz scrollen Team und Aufträge gemeinsam. Über **Aufträge** öffnest du jederzeit das vollständige Buch.
+
 **Auftragsbuch und Minimap.** Drücke **J**. Das Buch öffnet neben der runden Karte, bei wenig Platz darüber oder darunter. Ziehe Fenster an der Titelleiste und die Minimap direkt am Kartenbild. Ein kurzer Klick auf die Minimap öffnet die Weltkarte. Die Positionen werden pro Fenster auf dem Gerät gespeichert. Doppelklick auf den Titel setzt dieses Fenster zurück. **O → Fenster, Menü und Minimap zurücksetzen** stellt alle Ausgangspositionen wieder her.
 
 **Die sechs Menüsymbole** stehen zunächst links neben der Minimap. Ziehe den goldenen Griff oder eines der Symbole mit Finger oder Maus, um alle sechs gemeinsam zu verschieben. Ein kurzer Tipp öffnet das gewählte Fenster. Doppelklick auf den Griff setzt nur den Block zurück. Hoch- und Querformat werden auf deinem Gerät getrennt gespeichert. Auf schmalen Telefonen beginnt der Block unter den Kameratasten. Ortsname, Questziel und Meldungen weichen automatisch aus, wenn du das Menü oder die Minimap verschiebst. Bei wenig Platz rücken die Hinweise unter die Bedienelemente.
@@ -1049,6 +1051,8 @@ Bis zu zwölf Zeitpläne können gleichzeitig aktiv sein. Die Figuren tragen die
 Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Teamleitung schon bei leichteren Verletzungen. **Böse Figuren dürfen selbst angreifen** und fremdes Eigentum stehlen. Für Angriffe auf Spieler muss PvP aktiv sein. Beide Seiten müssen sich außerhalb von Schutzzonen befinden. Team- und Gildenschutz gelten weiterhin. Eine KI sucht sich keine abgemeldeten Figuren als Opfer. Nach einem begonnenen Überfall bleibt das Ziel zehn Minuten vor neuen KI-Überfällen geschützt, solange der Server läuft.
 
 ### Mit KI-Abenteurern unterwegs
+
+**Am Wasser.** KI-Figuren suchen einen Weg um Seen. Schwimmst du als Teamleitung hinaus, kann eine Begleitfigur am Ufer warten. Bei kurzen Querungen schwimmt sie weiter. Greift ein Seemonster im Wasser an, hat der Weg an Land Vorrang. Auch ein Heiltrank garantiert dabei kein Überleben.
 
 **Teamsuche.** Bei einem Weltereignis oder Weltboss prüft eine freie KI oder Teamleitung gleich zu Beginn und dann alle neun Sekunden, wer im Umkreis von 18 m mitkommen kann. Menschliche Mitspieler haben Vorrang. Die Einladung nennt den Anlass. Nach einer Einladung erhält dieselbe Person 15 Minuten lang keine weitere von KI-Figuren, solange der Server läuft. Es gelten fünf Plätze pro Team. Der Weltboss lässt sich erst mit zwei aktiven Teammitgliedern im Umkreis von 18 m angreifen. Führst du die Gruppe, folgt dir die KI und hilft am Ziel.
 

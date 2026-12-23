@@ -14,8 +14,8 @@ import { matching } from '../client/gear.js'
 import { farms } from '../client/farms.js'
 import { depthAt, sight, species } from '../client/depths.js'
 import { patrons, readyForReward } from '../client/quests.js'
-import { fishing, swimming } from '../client/land.js'
-import { approach, halt, shore } from './navigation.js'
+import { fishing, lakeEdge, swimming } from '../client/land.js'
+import { approach, halt, shore, swimPractice, swimToLand } from './navigation.js'
 import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
@@ -64,6 +64,7 @@ export function decide(controller, r, a) {
     r.project = null
     r.guided = false
     r.shore = null
+    r.stroke = null
     r.next = now + 1200
     halt(g, r)
   }
@@ -74,6 +75,29 @@ export function decide(controller, r, a) {
   if (p.jail || p.trip || p.room) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
+  }
+  // Swimming prevents attacks. Keep moving even during action cooldowns,
+  // exhaustion and evasive manoeuvres, before selecting combat or social tasks.
+  const inWater = !p.boat && swimming(p, g.elements.ice)
+  const swimmerThreat = () =>
+    distance(p, g.mobs, (m) => m.hp > 0 && dist(p, m) < 18 && (m.target === p.id || species[m.type]?.aquatic))
+  if (inWater) {
+    const enemy = swimmerThreat()
+    if (p.hp < maxima(p).hp * 0.48 && p.bag.potion && !(p.cooldowns?.potion > now) && !(s.next > now)) act(8)
+    if (
+      !enemy &&
+      r.intent === 'swim' &&
+      r.stroke?.until > now &&
+      p.sp > 12 &&
+      p.hp > maxima(p).hp * 0.6 &&
+      dist(p, r.stroke) > 0.4
+    )
+      return approach(g, r, r.stroke, 0.4)
+    return swimToLand(g, r, enemy)
+  }
+  if (r.escape) {
+    r.escape = null
+    halt(g, r)
   }
   if (s.invite) send('team', { action: 'accept', id: s.invite.id })
   if (r.detour > now) return
@@ -93,11 +117,14 @@ export function decide(controller, r, a) {
     outfit(g, s, a)
     r.equipAt = now + 6000
   }
-  const combatant = (q) => close(q, 23) && g.canPvP(p, q)
+  const reachable = (m) => !swimming(m, g.elements.ice) || dist(p, m) <= weapons[p.weapon].range
+  const combatant = (q) => close(q, 23) && g.canPvP(p, q) && reachable(q)
   const eligible = (m) =>
-    m.hp > 0 && !m.elite && !depthAt(m) && !m.eventId && species[m.type]?.dmg && unblocked(m)
+    m.hp > 0 && !m.elite && !depthAt(m) && !m.eventId && species[m.type]?.dmg && unblocked(m) && reachable(m)
   const canSingAt = (m, song) =>
-    !m.elite && !species[m.type]?.dungeonBoss && species[m.type]?.dmg &&
+    !m.elite &&
+    !species[m.type]?.dungeonBoss &&
+    species[m.type]?.dmg &&
     (song === 'peace' ? !taunted(m, now) : !(m.weak > now))
   const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && !depthAt(m) && sight(p, m))
   let threat = distance(
@@ -107,7 +134,8 @@ export function decide(controller, r, a) {
       m.hp > 0 &&
       (m.target === p.id ||
         (party.some((q) => m.target === q.id) && foes.includes(m) && species[m.type]?.dmg)) &&
-      dist(m, p) < 18,
+      dist(m, p) < 18 &&
+      reachable(m),
   )
   if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
   if (
@@ -164,7 +192,10 @@ export function decide(controller, r, a) {
       return halt(g, r)
     }
     if (!chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
-    if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, weapons[p.weapon].range * 0.87)))
+    const wet = swimming(m, g.elements.ice)
+    if (wet && !reachable(m)) return finish()
+    const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
+    if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, range)))
       return
     if (
       p.weapon === 'magic' &&
@@ -202,15 +233,26 @@ export function decide(controller, r, a) {
     if (retrieve(g, r, a, r.escorted)) return
   }
   recruit(controller, r, call, party)
-  const following = leader && leader !== p && close(leader, 1000)
+  // A teammate's map position stays known behind a hill during a detour.
+  const following = nearbyPlayer(g, p, leader, 1000, false)
   if (following) {
     if (dist(p, leader) > 6) {
       r.restUntil = 0
       r.onMission = true
+      if (
+        swimming(leader, g.elements.ice) &&
+        lakeEdge(leader.x, leader.z) < 0 &&
+        dist(p, leader) < 40 &&
+        fishing(p)
+      ) {
+        r.task = 'Wartet am Ufer'
+        return halt(g, r)
+      }
       r.task = 'Folgt der Teamleitung'
       return approach(g, r, leader, 3)
     }
     if (
+      sight(p, leader) &&
       leader.hp < maxima(leader).hp * (a.ethic === 'good' ? 0.85 : 0.57) &&
       p.mp > 20 &&
       p.book.includes('heal') &&
@@ -534,13 +576,13 @@ export function decide(controller, r, a) {
     skill(intent)
     return finish()
   }
-  if (['stealth', 'swim', 'climb'].includes(intent)) {
+  if (intent === 'swim') {
+    if (swimmerThreat() || p.sp <= 12 || p.hp <= full.hp * 0.6 || swimPractice(g, r)) finish()
+    return
+  }
+  if (['stealth', 'climb'].includes(intent)) {
     if (intent === 'stealth' && !(p.hidden > now)) skill('hide')
-    if (intent === 'swim') r.shore ??= shore(g, p)
-    const site =
-      intent === 'swim' && r.shore
-        ? { x: r.shore.x + Math.sin(p.a) * 6, z: r.shore.z + Math.cos(p.a) * 6 }
-        : distance(p, localObjects(p, 95), (o) => o.type === (intent === 'climb' ? 'peak' : 'relic'))
+    const site = distance(p, localObjects(p, 95), (o) => o.type === (intent === 'climb' ? 'peak' : 'relic'))
     if (!site || approach(g, r, site, 1.8)) finish()
     return
   }

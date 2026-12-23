@@ -395,6 +395,14 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 - [x] 25 Zaubersprüche mit eigenen Farben und Formen. Gruppenzauber behalten den Spruch beim Empfänger. Schutz und Lebensstrom folgen der Figur. Bodenflächen, Wand und Wirbel folgen der Zeit und Ausrichtung des Servers.
 - [x] [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) mit beiden Kameras, Zeitlupe und direkter Auswahl über `?zauber=vortex` oder `?waffe=archery&angriff=3`.
 - [x] Die zehn Modelle in `client/art/weapons/effects.glb` werden lokal mit `node tools/studio/effects.mjs` erzeugt. Die Formen entstehen aus Profilen, Flächen und Scheitelpunktfarben. Jede Instanz erhält ihre Lage und Größe zur Laufzeit. Shader bewegen die Oberfläche von Feuer und Wirbel. Lichtbahnen werden pro Bild aus den tatsächlichen Flugbahnen erzeugt. Ergänzende Halos, Schutzschalen und Bodensiegel bleiben dynamisch.
+### Gräser, Unterholz und Waldvögel · 1.1.2
+
+- [x] **Wiesen und Gewässer.** Gefaltete Halme mit Farbverlauf, windbewegte Büschel, Wiesenblüten und Rohrkolben an feuchten Ufern. Die Wurzeln bleiben am Gelände verankert.
+- [x] **Regionen.** Farne in Wäldern und Mooren, Beerensträucher im Grünen, niedrige Sträucher im Schnee, trockenes Gras am Strand und in der Steppe, blühende Feigenkakteen in der Steppe.
+- [x] **Waldvögel.** Eichelhäher, Fink und Meise mit beweglichen Flügeln und Gleitphasen. Die Vögel verschwinden bei Nacht, im Sturm und beim Betreten von Innenräumen. Im Frostwald bleibt der Fink aus.
+
+Die Modelle in [undergrowth.js](../client/undergrowth.js) teilen sich die Geometrie innerhalb einer Qualitätsstufe. [songbirds.js](../client/songbirds.js) bewegt die Vögel lokal. [Grafiktests](../tests/graphics.test.js) prüfen Platzierung, Windgewichte, Speicherfreigabe und Flugbewegung.
+
 ## Praxisprüfung auf Geräten
 
 Für die Gaststube mit vielen gleichzeitigen Gästen sowie überlappende Gruppen-, Wetter- und Flächenzauber fehlen Messwerte auf einem physischen iPad. Die Prüfung im Browser deckt Darstellung und Bedienung ab. Bildrate und Ton am Gerät bleiben separat im [Testplan](../FEATURES.md) erfasst.

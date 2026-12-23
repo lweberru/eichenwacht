@@ -580,10 +580,40 @@ kbd,
 .whisper {
   color: #e0b8ff;
 }
+#quest-column {
+  position: absolute;
+  left: 36px;
+  top: 192px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(272px, 43%);
+  max-height: 55%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+#quest-column:has(#crew:not(:empty)) {
+  width: min(232px, 43%);
+}
+#quest-column > aside {
+  max-width: 100%;
+  min-height: 44px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+/* On short screens use one scroll area so a tall party cannot trap scrolling. */
+#quest-column.compact > :is(#crew, aside) {
+  flex: none;
+  overflow: visible;
+}
 #onboarding {
-  position: fixed;
-  left: 14px;
-  top: 150px;
   z-index: 4;
   width: min(268px, calc(100vw - 28px));
   background: var(--panel);
@@ -648,23 +678,12 @@ kbd,
 body:has(#panel:not([hidden])) #onboarding {
   display: none;
 }
-@media (max-width: 720px) {
-  #onboarding {
-    top: auto;
-    bottom: 185px;
-    left: 10px;
-    width: min(240px, calc(100vw - 20px));
-  }
-}
 #journal.ready {
   border-color: #95ed71;
   color: #e9ffd8;
   box-shadow: 0 0 14px rgba(149, 237, 113, 0.45), var(--trim);
 }
 #quest-tracker {
-  position: absolute;
-  left: 36px;
-  top: 192px;
   z-index: 4;
   width: min(272px, calc(100vw - 56px));
   background: var(--panel);
@@ -674,17 +693,6 @@ body:has(#panel:not([hidden])) #onboarding {
   padding: 7px 9px;
   pointer-events: auto;
   font-size: 12px;
-}
-#hud:has(#world-event:not([hidden])) #quest-tracker {
-  top: 294px;
-}
-#hud:has(#crew:not(:empty)) #quest-tracker {
-  left: 276px;
-}
-#hud:has(#onboarding:not([hidden])) #quest-tracker {
-  top: auto;
-  bottom: 165px;
-  left: 14px;
 }
 #quest-tracker header {
   display: flex;
@@ -852,21 +860,11 @@ body:has(#panel:not([hidden])) #quest-tracker {
   display: none;
 }
 @media (max-width: 720px) {
+  #quest-column, #quest-column:has(#crew:not(:empty)) {
+    width: min(205px, 43%);
+  }
   #quest-tracker {
-    left: 10px;
-    top: 156px;
-    width: min(226px, calc(100vw - 24px));
     font-size: 11px;
-  }
-  #hud:has(#world-event:not([hidden])) #quest-tracker {
-    top: 266px;
-  }
-  #hud:has(#crew:not(:empty)) #quest-tracker {
-    left: 10px;
-    top: 230px;
-  }
-  #hud:has(#world-event:not([hidden])):has(#crew:not(:empty)) #quest-tracker {
-    top: 320px;
   }
 }
 #send {

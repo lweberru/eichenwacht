@@ -357,12 +357,15 @@ function streamBank(x, z) {
   }
   return d
 }
-export function landBank(x, z) {
-  if (x > 400) return Infinity
-  let d = min(coast(x, z), abs(x - river(z)) - riverWidth(z))
+export function lakeEdge(x, z) {
+  let d = Infinity
   const group = lakeCells.get(cell(x, z))
   if (group) for (const l of group) d = min(d, lakeBank(x, z, l))
   return d
+}
+export function landBank(x, z) {
+  if (x > 400) return Infinity
+  return min(coast(x, z), abs(x - river(z)) - riverWidth(z), lakeEdge(x, z))
 }
 export function bank(x, z) {
   if (x > 400) return Infinity

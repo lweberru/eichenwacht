@@ -37,6 +37,8 @@ import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
 import { rideDeck, wavePose } from './vessels.js'
 import { boatWearStage, launchSpot } from './boats.js'
 import { createFishSchool } from './fish.js'
+import { forestFlight } from './songbirds.js'
+import { meadowWind } from './undergrowth.js'
 import {
   eyeLevel,
   houseInterior,
@@ -233,6 +235,7 @@ export function createView(canvas) {
   const boat = fishingBoat()
   scene.add(jetty(), boat)
   const fishSchool = createFishSchool(scene, lowQuality())
+  const fly = forestFlight(scene)
   const vessels = new Map()
   for (const p of piers.slice(1)) {
     const dock = jetty()
@@ -490,7 +493,7 @@ export function createView(canvas) {
       let [x, z] = k.split(',').map(Number)
       if (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) {
         scene.remove(m)
-        m.geometry.dispose()
+        m.disposeMeadow()
         chunks.delete(k)
       }
     }
@@ -912,6 +915,8 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     if (!underground && !p.room) chunksNear(p)
     sync(state, p, t, hover)
+    meadowWind(t, state.weather)
+    fly(p, t, p.room || underground, state.weather, night, low)
     fishSchool.update(p, t, !!p.room || !!underground)
     time.value = t
     boat.position.y = 0.075 + 0.055 * Math.sin(t * 1.62)
@@ -1388,7 +1393,7 @@ export function createView(canvas) {
       renderer.shadowMap.enabled = !low
       for (const m of chunks.values()) {
         scene.remove(m)
-        m.geometry.dispose()
+        m.disposeMeadow()
       }
       chunks.clear()
       lastZone = ''

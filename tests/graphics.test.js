@@ -1,3 +1,7 @@
+import { forestFlight } from '../client/songbirds.js'
+import { ground } from '../client/relief.js'
+import { road } from '../client/land.js'
+import { pavingAt } from '../client/streets.js'
 import { sorcery } from '../client/sorcery.js'
 import { trails } from '../client/trails.js'
 import { flightPoint } from '../client/weaponFX.js'
@@ -1052,4 +1056,79 @@ test('Body variants preserve shared templates and hairstyles reuse their geometr
   }
   assert.equal(shapes.size,3)
   assert.notEqual(hairMaterial(1),hairMaterial(2))
+})
+
+test('Folded grass, regional plants and flowers share geometry across deterministic terrain cells', () => {
+  const samples = [
+    [-96, 0, 'fern'],
+    [-204, -276, 'juniper'],
+    [180, 24, 'pear'],
+    [84, -108, 'sedge'],
+    [-72, -72, 'bramble'],
+  ]
+  for (const [x, z, name] of samples) {
+    for (const lite of [true, false]) {
+      const root = meadow(x, z, lite),
+        copy = meadow(x, z, lite)
+      check(root)
+      const part = root.getObjectByName(name)
+      assert.ok(part?.isInstancedMesh && part.count > 0, name)
+      assert.equal(part.geometry, copy.getObjectByName(name).geometry)
+      assert.deepEqual(part.instanceMatrix.array, copy.getObjectByName(name).instanceMatrix.array)
+      if (name !== 'pear') assert.ok(!root.getObjectByName('pear'))
+      if (name === 'juniper') assert.ok(!root.getObjectByName('grass'))
+      for (const obj of root.children) {
+        const m = new T.Matrix4(),
+          position = new T.Vector3()
+        for (let i = 0; i < obj.count; i++) {
+          obj.getMatrixAt(i, m)
+          position.setFromMatrixPosition(m)
+          assert.ok(Math.abs(position.y - ground(position.x, position.z)) < 0.001)
+          assert.ok(road(position.x, position.z) > 0.34)
+          assert.ok(!pavingAt(position.x, position.z, 0.405))
+        }
+      }
+      let disposed = false
+      part.addEventListener('dispose', () => (disposed = true))
+      root.disposeMeadow()
+      assert.equal(disposed, true)
+      copy.disposeMeadow()
+    }
+  }
+  const blades = meadow(-96, 0).getObjectByName('grass')
+  const { position, uv } = blades.geometry.attributes
+  assert.ok(blades.count > 200 && blades.geometry.index.count > 150)
+  assert.ok(position.getY(1) > position.getY(0))
+  assert.equal(uv.getY(0), 0)
+  assert.ok(uv.getY(9) > 0)
+})
+
+test('Forest birds flap and glide in named woods, shelter at night and in storms, and stay outside rooms', () => {
+  const scene = new T.Scene(),
+    fly = forestFlight(scene),
+    flock = scene.children[0]
+  const p = { x: -86, z: 4 }
+  fly(p, 2, false, 'sun', 0, false)
+  assert.ok(flock.visible && flock.children.some((b) => b.visible))
+  const jay = scene.getObjectByName('jay'),
+    wing = jay.children[0]
+  const start = jay.position.clone(),
+    angle = wing.rotation.z
+  fly(p, 2.1, false, 'wind', 0, false)
+  assert.ok(start.distanceTo(jay.position) > 0.1)
+  assert.notEqual(wing.rotation.z, angle)
+  for (const args of [
+    [{ x: 0, z: 0 }, 2, false, 'sun', 0],
+    [p, 2, true, 'sun', 0],
+    [p, 2, false, 'storm', 0],
+    [p, 2, false, 'sun', 1],
+  ]) {
+    fly(...args)
+    assert.equal(flock.visible, false)
+  }
+  fly({ x: -195, z: -265 }, 3, false, 'sun', 0, false)
+  assert.equal(flock.visible, true)
+  assert.equal(scene.getObjectByName('finch').visible, false)
+  fly(p, 2, false, 'sun', 0, true)
+  assert.equal(jay.visible, false)
 })
