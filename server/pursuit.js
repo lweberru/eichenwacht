@@ -6,6 +6,21 @@ import { invisible } from './karma.js'
 
 const focusTime = 10000
 
+// Only a direct hit starts or renews the faster pursuit. Passive aggro, alarms,
+// ongoing damage, raids and bosses retain their own movement rules.
+function provoke(m, p, now) {
+  const kind = species[m.type]
+  if (!kind.dmg || !m.base || m.eventId || m.elite === 'boss' || kind.dungeonBoss ||
+      m.type === 'warden' || kind.aquatic || kind.amphibious) return
+  if (m.chase?.id !== p.id) {
+    const trail = m.chase?.trail || m.homeward?.trail || []
+    m.chase = { id: p.id, trail, seen: { x: p.x, z: p.z, at: now } }
+  }
+  m.homeward = null
+  m.chase.until = m.retaliation.until
+  m.chase.pressureUntil = now + 2700
+}
+
 export function taunted(m, now) {
   const r = m.retaliation
   return r?.taunt && r.until > now && r.id === m.target
@@ -13,7 +28,8 @@ export function taunted(m, now) {
 
 // Damage may come from a lingering field whose owner is now hidden or behind a hill.
 // Only the monster that was hit remembers the attacker. The alarm has its own radius.
-export function retaliate(g, m, p) {
+export function retaliate(g, m, p, periodic = false) {
+  if (m.homeward?.locked || (periodic && m.homeward)) return
   if (taunted(m, g.now)) return
   if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now || !sight(m, p)) return
   rally(g, m, p)
@@ -22,6 +38,7 @@ export function retaliate(g, m, p) {
   m.target = p.id
   m.a = Math.atan2(p.x - m.x, p.z - m.z)
   m.retaliation = { id: p.id, until: g.now + focusTime }
+  if (!periodic) provoke(m, p, g.now)
   if (m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
 }
 export const retaliating = (m, q, now) =>
@@ -56,7 +73,7 @@ export function chooseTarget(g, m, visible, valid) {
     best = -Infinity
   for (const q of visible) {
     const d = dist(q, m),
-      current = q.id === m.target
+      current = q.id === m.target || q.id === m.chase?.id
     const warned = m.warnUntil > g.now && m.warned === q.id
     if (!valid(q) || (!current && !warned && d >= (m.eventId ? 12 : hunter ? 11 : 7.8))) continue
     if (m.eventId && !g.events.inRange(m, q)) continue
@@ -104,7 +121,7 @@ export function pursue(g, m, dest, q, step, retreat = false) {
   const answering = q && retaliating(m, q, g.now)
   // Roads stay quiet for passers-by. A creature may answer a shot from the road
   // and must also be able to leave the road again after the chase.
-  const avoidRoad = (m.rangeId || m.elite) && species[m.type].dmg && !answering && road(m.x, m.z) >= 1.4
+  const avoidRoad = (m.rangeId || m.elite) && species[m.type].dmg && !answering && !m.homeward && road(m.x, m.z) >= 1.4
   // Let the front rank fight. Both raiders and regular melee packs fan out around a target
   // instead of stacking directly behind each other.
   const pack = q

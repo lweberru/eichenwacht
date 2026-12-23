@@ -1217,6 +1217,17 @@ export function createView(canvas) {
           if (hit || m.swing || wu || remote.tauntedUntil > state.now) m.alertUntil = t + 2.8
           m.inBattle = !remote.pacified && t < m.alertUntil
         }
+        const preparing = remote.rushAt > state.now
+        if ((wu || exp || preparing) && !m.telegraph) {
+          const ring = new T.Mesh(
+            new T.RingGeometry(0.76, 1.06, 40),
+            new T.MeshBasicMaterial({ color: 0xff391e, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }),
+          )
+          ring.rotation.x = -Math.PI / 2
+          ring.position.y = 0.11
+          m.add(ring)
+          m.telegraph = ring
+        }
         if (wu) {
           m.windupUntil = wu.until
           const progress = 1 - (wu.until - (articulated ? clock : state.now)) / Math.max(1, wu.delay || 1500)
@@ -1240,16 +1251,6 @@ export function createView(canvas) {
             m.rotation.z = 0.12 * ease + tremor
             m.position.y += 0.08 * ease
             m.scale.setScalar(base * (1 + 0.09 * ease))
-          }
-          if (!m.telegraph) {
-            const ring = new T.Mesh(
-              new T.RingGeometry(0.76, 1.06, 40),
-              new T.MeshBasicMaterial({ color: 0xff391e, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide }),
-            )
-            ring.rotation.x = -Math.PI / 2
-            ring.position.y = 0.11
-            m.add(ring)
-            m.telegraph = ring
           }
           const color =
             wu.tech === 'ice' ? 0x00bfff : wu.kind === 'charge' || wu.tech === 'roar' ? 0xffa629 : 0xff391e
@@ -1286,16 +1287,6 @@ export function createView(canvas) {
               m.rotation.z = 0.07 * Math.sin(t * 11)
               m.scale.setScalar(base)
             }
-            if (!m.telegraph) {
-              const ring = new T.Mesh(
-                new T.RingGeometry(0.76, 1.06, 40),
-                new T.MeshBasicMaterial({ color: 0xffd95a, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }),
-              )
-              ring.rotation.x = -Math.PI / 2
-              ring.position.y = 0.11
-              m.add(ring)
-              m.telegraph = ring
-            }
             m.telegraph.visible = true
             m.telegraph.material.color.setHex(0xffd95a)
             m.telegraph.material.opacity = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 12))
@@ -1304,7 +1295,13 @@ export function createView(canvas) {
             m.rotation.x = 0
             m.rotation.z = 0
             m.scale.setScalar(base)
-            if (m.telegraph) m.telegraph.visible = false
+            if (preparing) {
+              const u = Math.max(0, 1 - (remote.rushAt - state.now) / 850)
+              m.telegraph.visible = true
+              m.telegraph.material.color.setHex(0xff9426)
+              m.telegraph.material.opacity = 0.55 + 0.4 * u
+              m.telegraph.scale.setScalar(1.35 - 0.55 * u)
+            } else if (m.telegraph) m.telegraph.visible = false
           }
         }
       }

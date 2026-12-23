@@ -152,7 +152,7 @@ export class Fields {
           g.now + (m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),
         )
       if (def.wind) this.push(o, m)
-      g.hit(p, m, damage, true)
+      g.hit(p, m, damage, true, false, true)
       if (!m.name && m.hp > 0 && elem && !(elem === 'ice' && def.slow)) {
         const status = applyElementStatus(g, p, m, elem, damage, g.statusRoll ? g.statusRoll() : Math.random())
         if (status && status !== 'ice') g.event(m, status, m)

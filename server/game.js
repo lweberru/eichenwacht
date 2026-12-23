@@ -38,6 +38,7 @@ import {
   groupSpell,
 } from './combat.js'
 import { rally, retaliate, retaliating, taunted, chooseTarget, pursue } from './pursuit.js'
+import { chaseMove, lostTarget, returning } from './chase.js'
 import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
 import { Elements } from './elements.js'
@@ -688,7 +689,7 @@ export class Game {
     for (const s of this.online.values())
       if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
-  hit(p, m, d, magic = false, ranged = false) {
+  hit(p, m, d, magic = false, ranged = false, periodic = false) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
     if (m.holding) return this.farms.hit(p, m, d)
@@ -709,7 +710,7 @@ export class Game {
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
     m.hp -= damage
     m.peace = 0
-    retaliate(this, m, p)
+    retaliate(this, m, p, periodic)
     // Area spells and party attacks can hit one creature several times per tick.
     if (m.hp > 0 && !(m.gruntAt > this.now)) {
       this.cry(m, 'hurt')
@@ -2192,6 +2193,9 @@ export class Game {
             hp: m.max,
             target: null,
             retaliation: null,
+            chase: null,
+            homeward: null,
+            rushReady: 0,
             goal: null,
             weak: 0,
             weakBy: null,
@@ -2220,7 +2224,7 @@ export class Game {
           dot.next += 1000
           const caster = this.players.find((pl) => pl.id === dot.by)
           this.event(m, dotKey, m, dot.dmg)
-          if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false)
+          if (caster) this.hit(caster, m, dot.dmg, dotKey === 'burn', false, true)
           else m.hp = Math.max(0, m.hp - dot.dmg)
         }
         if (now >= dot.until || m.hp <= 0) m[dotKey] = null
@@ -2239,12 +2243,13 @@ export class Game {
           m.target = null
         }
       }
-      if (!m.eventId && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
+      if (!m.eventId && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
       if (react(this, m, dt)) continue
       if (m.peace > now) {
-        m.target = null
+        m.target = m.chase = m.homeward = null
         continue
       }
+      if ((m.chase || m.homeward) && returning(this, m, dt)) continue
       const kind = species[m.type]
       // Changing focus must not extend a boss's chase after the party withdraws.
       const vision = m.eventId ? 28 : m.elite ? 19 : 13
@@ -2253,7 +2258,10 @@ export class Game {
           !p.death &&
           samePlane(p, m) &&
           !(p.hidden > now) &&
-          dist(p, m) < (m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision) &&
+          // A moving archer may already be beyond weapon range when the shot lands.
+          dist(p, m) < (m.chase?.id === p.id
+            ? longestShot + 10
+            : m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision) &&
           sight(m, p),
       )
       if (!(m.callAt > now)) {
@@ -2267,6 +2275,8 @@ export class Game {
       }
       const valid = (q) => {
         if (safe(q)) return false
+        if (m.chase?.id === q.id)
+          return m.chase.until > now || dist(m, q) < 9
         const answering = retaliating(m, q, now)
         if (kind.aquatic || kind.amphibious) {
           if (q.boat) return answering && (!(m.level > 1) || dist(q, m.base) <= 42)
@@ -2287,6 +2297,11 @@ export class Game {
               (retaliating(m, q, now) || (dist(m, q) < 9 && dist(m, m.base) < 15)),
           )
         : chooseTarget(this, m, visible, valid)
+      if (m.chase && !q) {
+        lostTarget(this, m, players.find((p) => p.id === m.chase.id), dt)
+        continue
+      }
+      if (m.chase && m.chase.id !== q?.id) m.chase = null
       if (q) this.engage(q)
       if (q && m.type === 'warden') this.hazards.challenge(m, q)
       if (q && !m.target) {
@@ -2306,13 +2321,13 @@ export class Game {
         m.roamUntil = now + 3000 + Math.random() * 6000
       }
       if (m.windupUntil > now) continue
-      const dest = q || m.goal,
-        d = dist(m, dest)
+      const d = dist(m, q || m.goal)
+      const chase = m.chase && chaseMove(m, q, d, now)
       const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
       if (retreat || d > (q ? kind.range || 1.52 : 0.15)) {
         const step =
-          dt * (q ? kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1) * (retreat ? 0.55 : 1)
-        pursue(this, m, dest, q, step, retreat)
+          dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1) * (retreat ? 0.55 : 1)
+        pursue(this, m, chase?.dest || q || m.goal, q, step, retreat)
       } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         if (now < m.attackAt) continue
@@ -2483,6 +2498,7 @@ export class Game {
           tauntReady: m.tauntReady > this.now ? m.tauntReady : undefined,
           pacified: m.peace > this.now || undefined,
           discord: (m.weakBy && m.weak > this.now) || undefined,
+          rushAt: m.chase?.rushAt > this.now ? m.chase.rushAt : undefined,
           windup:
             m.windupUntil > this.now
               ? {

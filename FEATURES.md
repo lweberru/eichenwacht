@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.2 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.3 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Verfolgung im Kampf · 1.1.3
+
+- **Antritt nach einem direkten Treffer.** Landgegner kündigen ihren Spurt 0,55 bis 0,85 Sekunden mit einem orangefarbenen Ring an. Sie halten kurz auf den erwarteten Laufweg zu. Waldwölfe erreichen dabei bis zu 12 m/s. Schwere Gegner und Gegner der ersten Stufe spurten kürzer und langsamer. Weltbosse, Dungeonbosse, Ereignisgruppen und Wassertiere behalten ihre bisherigen Regeln. Schaden, Angriffstakt, Reichweite, Rüstung und Lebenspunkte bleiben gleich.
+- **Flucht.** Verlangsamung unterbricht den Spurt. Ohne neuen direkten Treffer endet die Beschleunigung nach spätestens 2,7 Sekunden. Brennen, Blutung und anhaltende Zauberfelder verlängern sie nicht. Die Erholung nach einem Spurt dauert fünf bis neun Sekunden und bleibt beim Zielwechsel erhalten.
+- **Rückweg.** Die Entfernung des Monsters zum Ausgangspunkt begrenzt die Jagd. Die Grenze liegt bei 46 m auf Stufe 1, 78 m in höheren Regionen und 40 m in Instanzen. Auch unter weiterem Beschuss folgt das Monster dann seinen Wegpunkten zurück. Der Rückweg läuft weiter, wenn alle Figuren außer Sicht sind oder sich abmelden.
 
 ### Landschaft, Teams und Schwimmen · 1.1.2
 
@@ -296,7 +302,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Eigenheime | Drehung in 90-Grad-Schritten. Eingang, Figuren und Platz für den Gildenstein müssen frei bleiben. Der Schlüssel ist ein Recht der Figur. Bestehende Häuser samt Lager aus Versionen vor 0.12.0 werden einmalig entfernt. Ab 0.12.0 bleiben unbewohnbare Häuser reparierbar. |
 | Material und Gepäck | Identische Waffen gleicher Güte teilen die Schärfe je Figur. Beim Sammeln zählt nur der Abschluss, Teilarbeit läuft nach 20 Sekunden ab und wird beim Ausloggen verworfen. Bergung ist auf Teams beschränkt. Außerhalb des Teams können Spielerbeutel wie bisher geplündert werden. |
 | Balance | Reichweite erfordert freie Sicht. Dunkelheit und Dungeons begrenzen sichtbare Ziele. Weltbosse sind ohne Teamzwang im Revier (42 m) bekämpfbar. Erste Werte für PvE und PvP, automatisiert auf Kosten, Reichweiten, Teamgrenzen und vergleichbaren Nahkampfschaden geprüft. Langzeiterfahrungen mit unterschiedlichen Teamzusammensetzungen fehlen noch. |
-| Gegner | Schutzgebiete, Tarnung und Sichtverlust beenden die Verfolgung. Gruppen bleiben an ihre Einsatzorte gebunden. Bei Gedränge erreicht die hintere Reihe nicht immer den Nahkampf. Keine komplexe Wegsuche um mehrere Ecken. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
+| Gegner | Schutzgebiete und Tarnung beenden die Verfolgung. Bei unterbrochener Sicht suchen angegriffene Landgegner bis zu 1,8 Sekunden an der letzten sichtbaren Position. Gruppen bleiben an ihre Einsatzorte gebunden. Bei Gedränge erreicht die hintere Reihe nicht immer den Nahkampf. Keine komplexe Wegsuche um mehrere Ecken. Das Zusammenspiel mehrerer Jäger in engen Durchgängen bleibt im Spielbetrieb zu prüfen. Nach Serverneustart werden reguläre Gruppen aus ihren gespeicherten Punkten neu erzeugt. |
 | Fähigkeiten und Ausrüstung | Das Handbuch beschreibt den vollständigen aktuellen Umfang. Einige Vorteile steigen in Rangstufen, andere kontinuierlich. Keine Klassen, keine gemeinsame Obergrenze für die Summe aller Fertigkeiten. Eigenschaften hängen von der jeweiligen Qualitätsstufe ab. Es gibt keine zufällig gewürfelten Zusätze. |
 | Fischfang und Kräuter | Ein erfolgreich eingezogener Fang besteht überall aus Forellen und Flusstau. Ein Fehlgriff bei Pflanzen gibt keinen verwertbaren Gegenstand. Begonnene Sammelversuche enden beim Abmelden. |
 | Recht und Ruf | Die Patrouillen haben feste Strecken. Der Kerker ist ein Dialog mit Restzeit und Freikauf. Beim Monstertod zählt der letzte Treffer für Karma. Die Rangliste zeigt den Ruf zum Zeitpunkt der Abfrage. Unsichtbarkeit schützt nicht vor Flächenangriffen. |
@@ -412,6 +418,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.3** hat alle 660 Tests und die Handbuchprüfung bestanden. Neun neue Tests prüfen unter anderem Fernkampf mit Flugzeit, Verlangsamung, Flucht, Nachbrennen, Deckung, Zielwechsel und Rückkehr ohne Spieler in der Nähe. In 90 zusätzlichen Läufen auf freier Strecke erreichte ein Stufe-4-Wolf bei anhaltendem Beschuss aus normaler Maximalreichweite den laufenden Angreifer mit Zauberstab, Bogen oder Armbrust. Die Angriffe trafen in dieser Simulation immer. Chromium prüfte das Ein- und Ausblenden des orangefarbenen Warnrings in einer isolierten Spielwelt.
 - **1.1.2** hat alle 651 Tests und die Handbuchprüfung bestanden. Lokale Spielsimulationen prüfen Uferwege um Drachensee, Glasfjord und Nachtspiegel, eine Verfolgung mit reduzierter Trefferstärke bei leerer Ausdauer sowie den Abbruch des Schwimmtrainings. Die Browserprüfung umfasst 28 Kombinationen auf sieben Bildschirmgrößen und eine Spielrunde im Königsforst mit drei Testmitgliedern bei 1024 × 768. WebGL-Prüfszenen zeigen Wald, Frostwald, Steppe und Vogelflug. Ein physisches iPad war nicht Teil des Tests.
 
 - **1.1.1** hat alle 645 Tests und die Handbuchprüfung bestanden. Nach Überschreiten des Zeitlimits im ersten Lauf wurde der lokale Neustart von den großen Pressedateien entkoppelt. Der Mehrspielertest bestand einzeln und anschließend im Gesamtlauf. Die Presseseite wurde auf 320, 390, 1024 und 1440 Pixel Breite geprüft, dazu die Wiedergabe beider Sprachfassungen und der Paketdownload. Die lokale WebGL-Prüfung umfasst die drei Hausgrößen, den eingerichteten Innenraum, Schiffe, Tag- und Nachtansicht der Kutsche, Frisuren, Gaststubenmusik und die Auswahl der 25 Zauber.

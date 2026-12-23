@@ -38,7 +38,7 @@ function challenge(game, s, nearby, err) {
   if (wait) return err('Verspotten ist in ' + Math.ceil(wait) + ' s wieder bereit.')
   if (p.sp < taunt.cost) return err(taunt.cost + ' Ausdauer benötigt.')
   const targets = nearby.filter((m) =>
-    species[m.type]?.dmg && dist(p, m) <= taunt.radius && sight(p, m) &&
+    species[m.type]?.dmg && !m.homeward?.locked && dist(p, m) <= taunt.radius && sight(p, m) &&
     !safe(m) && !(m.peace > now) && !(m.tauntReady > now) &&
     game.hunts.canHit(p, m) && (!m.eventId || game.events.inRange(m, p))
   ).slice(0, taunt.limit)
@@ -51,6 +51,7 @@ function challenge(game, s, nearby, err) {
   for (const m of targets) {
     const seconds = m.elite || species[m.type].dungeonBoss ? taunt.eliteSeconds : taunt.seconds
     delete m.anger
+    m.chase = m.homeward = null
     m.target = p.id
     m.a = Math.atan2(p.x - m.x, p.z - m.z)
     m.retaliation = { id: p.id, until: now + seconds * 1000, taunt: true }

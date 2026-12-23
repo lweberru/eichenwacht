@@ -101,7 +101,7 @@ export function attempt(g, s, m, pay) {
   perform(g, p, 'tame', m, animal.food)
   train(p, 'tame')
   p.tamingAt = now + 2500
-  m.target = null
+  m.target = m.chase = m.homeward = null
   m.goal = null
   m.peace = 0
   delete m.anger
