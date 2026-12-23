@@ -36,6 +36,7 @@ import { soundscape, skyEffects } from './sound.js'
 import { names, spells, localObjects } from './world.js'
 import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
+import { diagnostics } from './performanceMeter.js'
 import { announce, setup, log, notice, icon, $, setText } from './ui.js'
 
 const canvas = $('#scene'),
@@ -76,6 +77,7 @@ function transmit(m) {
 const finds = lootFeed(log)
 const motion = playback()
 function leave() {
+  diagnostics?.reset()
   editor.close()
   stickEditor.close()
   gm.role(false)
@@ -305,6 +307,7 @@ const ui = setup(
   stt,
   selectMate,
   { controls: (el) => lobby?.recoveryControls(el) },
+  () => view.toggleMeter(),
 )
 $('#profile')?.addEventListener('click', () => {
   if (teammate(state, focus)) focus = null
@@ -364,6 +367,7 @@ function connect() {
   }
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data)
+    if (m.probe !== undefined) return diagnostics?.echo(performance.now(), m)
     if (m.preferences) {
       receivePreferences(m.preferences)
       if (!m.roster) return
@@ -387,6 +391,7 @@ function connect() {
     if (Object.hasOwn(m, 'tradeState') || Object.hasOwn(m, 'tradeInvite')) return ui.tradeUpdate(m)
     if (m.whisper) return ui.whisperUpdate(m)
     if (m.state) {
+      diagnostics?.world(performance.now(), transmit)
       if (!ready) {
         speech.identify(m.me.id)
         stt.setPlaying(true)
@@ -1642,7 +1647,7 @@ function frame(now) {
     const visual = motion.sample(now)
     if (player.room?.kind === 'inn') state.innBeat = audio.innBeat()
     view.draw(
-      { ...state, entities: visual.entities },
+      { ...state, entities: visual.entities, focus },
       player,
       now * 0.001,
       dt,

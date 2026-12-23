@@ -1,3 +1,4 @@
+import { diagnostics } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality } from './quality.js'
 import { farms } from './farms.js'
@@ -290,7 +291,7 @@ export function notice(text, tone = 'gold') {
 export function setText(el, t) {
   if (el.textContent !== t && !hasSource(el, t)) el.textContent = t
 }
-export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery) {
+export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery, toggleMeter) {
   let folio, pick={stake:0, mask:0, to:'house'}
   const reading = panelSpeech(speech, animateSpeech)
   let advanced
@@ -1229,6 +1230,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (op === 'tab') {
       tab = item
+      signature = ''
+      render()
+      return
+    }
+    if (op === 'performance') {
+      toggleMeter()
       signature = ''
       render()
       return
@@ -2195,6 +2202,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html +=
           '<div class="options">' +
           button('Grafik · ' + (lite ? 'Sparsam' : 'Hoch'), 'quality') +
+          button(diagnostics ? 'Leistungsanzeige ausblenden' : 'Leistungsanzeige einblenden', 'performance') +
           button('Fenster, Menü & Minimap zurücksetzen', 'resetWindows') +
           (document.body.classList.contains('touch') && !p.trip
             ? '<button data-stick-position>Steuerkreis verschieben</button>'

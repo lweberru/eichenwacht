@@ -1839,6 +1839,8 @@ export const english = {
   "Grabschrift der Urnen": "Epitaph of the Urns",
   "Grafik": "Graphics",
   "Grafik & Kamera": "Graphics & camera",
+  "Leistungsanzeige einblenden": "Show performance stats",
+  "Leistungsanzeige ausblenden": "Hide performance stats",
   "Grasen": "Graze",
   "Grau": "Gray",
   "Grau · abgemeldet": "Gray · signed out",

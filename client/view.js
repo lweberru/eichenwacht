@@ -1,3 +1,6 @@
+import { performanceMeter } from './performanceMeter.js'
+import { meadowLod } from './meadowLod.js'
+import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
 import { lowQuality } from './quality.js'
 import { activityTime } from './activity.js'
 import { activityPose, ramp } from './activityPose.js'
@@ -56,43 +59,6 @@ import {
   streamBridgeModel,
 } from './models.js'
 
-// Optional, local-only measurement on the player's own hardware. Include
-// shadow updates and both first-person passes, which normally reset info.
-function performanceMeter(renderer) {
-  if (new URLSearchParams(location.search).get('leistung') !== '1') return
-  const label = document.createElement('span')
-  label.id = 'render-stats'
-  label.hidden = true
-  document.getElementById('hud').append(label)
-  const format = new Intl.NumberFormat('de-DE')
-  renderer.info.autoReset = false
-  let start, frames = 0, calls = 0, triangles = 0
-  document.addEventListener('visibilitychange', () => {
-    start = undefined
-    label.hidden = true
-  })
-  return () => {
-    if (document.hidden) return
-    const now = performance.now()
-    if (start === undefined) {
-      start = now
-      frames = calls = triangles = 0
-      return
-    }
-    const stats = renderer.info.render
-    calls += stats.calls
-    triangles += stats.triangles
-    frames++
-    if (now - start < 1000) return
-    const fps = (frames * 1000) / (now - start)
-    label.textContent = format.format(Math.round(fps * 10) / 10) + ' FPS · ' + format.format(Math.round(triangles / frames)) + ' △ · ' +
-      format.format(Math.round(calls / frames)) + ' Draw Calls'
-    label.hidden = false
-    start = now
-    frames = calls = triangles = 0
-  }
-}
-
 export function createView(canvas) {
   const quick = lowQuality()
   const renderer = new T.WebGLRenderer({
@@ -106,7 +72,7 @@ export function createView(canvas) {
   renderer.shadowMap.enabled = !quick
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.type = T.PCFShadowMap
-  const meter = performanceMeter(renderer)
+  let meter = performanceMeter(renderer)
   const scene = new T.Scene(),
     overview = new T.OrthographicCamera(-16, 16, 9, -9, 0.1, 180),
     lens = new T.PerspectiveCamera(),
@@ -469,8 +435,8 @@ export function createView(canvas) {
     })
   }
   const shade = new T.PlaneGeometry(2.51, 1.98)
-  let lastZone = '',
-    shadowTime = -1,
+  let shadowTime = -1,
+    shadowRegion,
     dust = []
   for (let i = 0; i < 75; i++) {
     const leaf = new T.Mesh(
@@ -482,31 +448,8 @@ export function createView(canvas) {
     scene.add(leaf)
   }
   const showStreets = streetscape(scene)
-  function chunksNear(p) {
-    const cx = Math.floor(p.x / 12),
-      cz = Math.floor(p.z / 12),
-      key = cx + ',' + cz
-    if (key === lastZone) return
-    lastZone = key
-    showStreets(p)
-    for (const [k, m] of chunks) {
-      let [x, z] = k.split(',').map(Number)
-      if (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) {
-        scene.remove(m)
-        m.disposeMeadow()
-        chunks.delete(k)
-      }
-    }
-    for (let x = cx - 2; x <= cx + 2; x++)
-      for (let z = cz - 2; z <= cz + 2; z++) {
-        const k = x + ',' + z
-        if (!chunks.has(k)) {
-          const m = meadow(x * 12, z * 12, low)
-          scene.add(m)
-          chunks.set(k, m)
-        }
-      }
-  }
+  const fields = meadowLod(scene, chunks, meadow, showStreets)
+  const creatures = creatureView()
   const showElements = weatherMagic(scene, shores, glowTex)
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
@@ -913,7 +856,8 @@ export function createView(canvas) {
         ? 19
         : night * 10
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
-    if (!underground && !p.room) chunksNear(p)
+    const outside = !underground && !p.room
+    const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover)
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
@@ -1014,7 +958,8 @@ export function createView(canvas) {
     const toolAtNode = working
       ? { tree: 'axe', rock: 'pick', wheat: 'gather', herb: 'gather' }[hover.type]
       : null
-    let kit
+    let kit, modelUploads = 0
+    creatures.begin(camera)
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
       const current = actors.get(entity.id)?.motion
@@ -1039,6 +984,13 @@ export function createView(canvas) {
       if (remote.id === p.id) kit = remote
       const o = remote.id === p.id ? p : remote
       let m = actors.get(o.id)
+      const creature = species[remote.type]
+      const rangeToPlayer = creature ? Math.hypot(o.x - p.x, o.z - p.z) : 0
+      const selected = remote.id === state.focus || remote.id === hover?.id
+      const inView = !creature || selected || creatures.visible(o, altitude(o), rangeToPlayer, creature.height, !low)
+      // Do not load an entire off-screen pack. Existing actors keep their
+      // state, so effects that are already in flight can finish normally.
+      if (!inView && !m) continue
       const role =
         remote.type === 'farmer'
           ? 'friend'
@@ -1056,7 +1008,14 @@ export function createView(canvas) {
       const useRealistic =
         remote.type === 'player' &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
-      const modelKey = beastKeyFor(remote) || (foeReady(role) ? role : null)
+      let modelKey = beastKeyFor(remote) || (foeReady(role) ? role : null)
+      // When one template finishes downloading all pack members become
+      // ready together. Spread their upgrades while retaining live poses.
+      if (creature && modelKey && m?.modelKey !== modelKey) {
+        if (m && !m.modelKey && (modelUploads || !inView) && !selected) modelKey = null
+        else if (!m && modelUploads && rangeToPlayer > 12 && !selected) continue
+        else modelUploads++
+      }
       const attire =
         remote.type === 'player'
           ? [
@@ -1145,7 +1104,8 @@ export function createView(canvas) {
         scene.add(m)
       }
       if (remote.saddle) m.motion = null
-      m.visible = !(axes.eyes && remote.id === p.id)
+      m.visible = inView && !(axes.eyes && remote.id === p.id)
+      if (creature && inView) applyDetail(m, rangeToPlayer, selected)
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
       m.position.x = o.x
       m.position.z = o.z
@@ -1313,6 +1273,7 @@ export function createView(canvas) {
         m.rotation.order = 'YXZ'
         m.rotation.x += (pitch - m.rotation.x) * (1 - Math.exp(-dt * 10))
       }
+      if (creature && !animateCreature(m, t, rangeToPlayer, selected)) continue
       const strideSwing = Math.sin(m.step) * m.walk
       const attack = Math.sin(m.swing * Math.PI)
       if (species[remote.type]?.pace) {
@@ -1333,7 +1294,9 @@ export function createView(canvas) {
         removeActor(m)
         actors.delete(k)
       }
-    if (t - shadowTime > 0.075) {
+    const region = p.room?.id || underground || outside
+    if (!low && refreshShadows(t - shadowTime, streamedTerrain || modelUploads, region !== shadowRegion)) {
+      shadowRegion = region
       renderer.shadowMap.needsUpdate = true
       shadowTime = t
     }
@@ -1385,15 +1348,14 @@ export function createView(canvas) {
       zoom = Math.max(0.68, Math.min(2.65, zoom * d))
       resize()
     },
+    toggleMeter() {
+      meter = performanceMeter(renderer, !meter)
+    },
     quality: (lite) => {
       low = lite
       renderer.shadowMap.enabled = !low
-      for (const m of chunks.values()) {
-        scene.remove(m)
-        m.disposeMeadow()
-      }
-      chunks.clear()
-      lastZone = ''
+      fields.clear()
+      shadowTime = -1
       resize()
     },
   }

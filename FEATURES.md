@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.3 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.4 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Grafik im Kampf und Leistungsanzeige · 1.1.4
+
+- **Nahbereich.** Alle 48 Kreaturen behalten in der Nähe und als ausgewähltes Ziel das vollständige Modell. Für die Ferne gibt es eigene Dreieckslisten mit denselben Texturen und Gelenken. Das Spiel aktualisiert entfernte Ruhe- und Laufposen seltener. Treffer, Geschosse und Warnungen bleiben zeitlich unabhängig davon.
+- **Umgebung.** Die Kamera blendet entfernte Kreaturen außerhalb des Bildes mit einer Reserve für große Körper und Schatten aus. Die äußeren Wiesen laden schrittweise nach. Entfernte Pflanzen werden vereinfacht, entfernte dynamische Schatten entfallen. Die Wahl zwischen Hoch und Sparsam bleibt erhalten.
+- **[Leistungsanzeige](README.md#die-grafik-vergleichen).** Unter Grafik & Kamera oder über [den Messlink](https://eichenwacht.klue.de/spielen?leistung=1) lassen sich Bildrate, Dreiecke, Zeichenaufrufe, Bildpause, Antwortzeit, Abstände der Weltupdates, Rechenzeit und Takt des Servers prüfen. Die Anzeige hält Spitzenwerte 30 Sekunden lang vor. Bei ausgeschalteter Anzeige entfallen die Messanfragen.
 
 ### Verfolgung im Kampf · 1.1.3
 
@@ -318,6 +324,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Auf dem iPad Air mit Grafikstufe Hoch mehrere Gegner im Nahkampf und unter Fernbeschuss vergleichen. Bei einem Aussetzer innerhalb von 30 Sekunden Bildpause, RTT, Paketabstand, Serverzeit und Takt festhalten.
 - [ ] Auf einem echten iPad längere Gaststubenbesuche mit vielen Gästen, die Tonwiedergabe und überlappende Zaubereffekte auf Lesbarkeit und Bildrate prüfen. Bei einer gemeinsamen Fahrt die Sicht von Passagieren und Steuermann vergleichen.
 
 - [ ] Alle Körpergrößen mit Umhang, Schild und Reittier auf einem echten iPad prüfen. Die Browseransicht ersetzt keine Bildratenmessung am Gerät.
@@ -418,6 +425,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.4** hat alle 673 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Nah- und Fernmodelle aller 48 Arten, Sichtfeld, Schatten, Wiesen und Messwerte. Chromium mit WebGL und simulierten Touch-Eingaben prüfte den Schalter, Hoch- und Querformat und eine absichtlich ausgelöste Bildpause. Bei 1024 × 768 und doppelter Auflösung sank die Zahl gezeichneter Dreiecke in Bildern mit Schattenaktualisierung und acht nahen Wölfen von rund 1,62 auf 1,48 Millionen. Die Wölfe selbst behielten zusammen 381.520 Dreiecke. Acht entfernte Knochenknechte außerhalb des Bildes verursachten in der Vergleichsszene keine Zeichenaufrufe mehr. Die Bildrate auf einem physischen iPad Air ist noch offen.
 - **1.1.3** hat alle 660 Tests und die Handbuchprüfung bestanden. Neun neue Tests prüfen unter anderem Fernkampf mit Flugzeit, Verlangsamung, Flucht, Nachbrennen, Deckung, Zielwechsel und Rückkehr ohne Spieler in der Nähe. In 90 zusätzlichen Läufen auf freier Strecke erreichte ein Stufe-4-Wolf bei anhaltendem Beschuss aus normaler Maximalreichweite den laufenden Angreifer mit Zauberstab, Bogen oder Armbrust. Die Angriffe trafen in dieser Simulation immer. Chromium prüfte das Ein- und Ausblenden des orangefarbenen Warnrings in einer isolierten Spielwelt.
 - **1.1.2** hat alle 651 Tests und die Handbuchprüfung bestanden. Lokale Spielsimulationen prüfen Uferwege um Drachensee, Glasfjord und Nachtspiegel, eine Verfolgung mit reduzierter Trefferstärke bei leerer Ausdauer sowie den Abbruch des Schwimmtrainings. Die Browserprüfung umfasst 28 Kombinationen auf sieben Bildschirmgrößen und eine Spielrunde im Königsforst mit drei Testmitgliedern bei 1024 × 768. WebGL-Prüfszenen zeigen Wald, Frostwald, Steppe und Vogelflug. Ein physisches iPad war nicht Teil des Tests.
 

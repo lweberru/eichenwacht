@@ -19,6 +19,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { WebSocketServer } from './vendor/ws/wrapper.mjs'
 import { Game } from './game.js'
+import { stepMeter } from './diagnostics.js'
 
 const port = Number(process.env.PORT || 8080),
   host = process.env.HOST || '127.0.0.1'
@@ -83,6 +84,7 @@ const mime = {
   '.webm': 'video/webm',
   '.woff2': 'font/woff2',
   '.glb': 'model/gltf-binary',
+  '.bin': 'application/octet-stream',
 }
 const directory = createDirectory({ game, release, env: process.env })
 const pages = createPages({ root, release, env: process.env })
@@ -287,13 +289,16 @@ const ws = new WebSocketServer({
     }
   },
 })
+const meter = stepMeter()
 ws.on('connection', (sock, req) => {
+  let worldAt = -Infinity, sample
   let count = 0,
     at = 0
   sock.alive = true
   sock.on('pong', () => (sock.alive = true))
   const send = (m) => {
     if (sock.readyState !== 1 || sock.bufferedAmount >= 262144) return false
+    if (m.state) worldAt = last
     sock.send(JSON.stringify(m))
     return true
   }
@@ -314,6 +319,12 @@ ws.on('connection', (sock, req) => {
     }
     if (data.length > 8192 && m?.op !== 'stt') return sock.close(1009)
     if (m?.token && !m.op) return sock.close(4002, 'update')
+    if (m?.op === 'probe') {
+      if (Date.now() - worldAt > 2500) return
+      const response = meter.probe(sample ??= {}, m.id, m.restart === true)
+      if (response) send(response)
+      return
+    }
     handle(m)
   })
   sock.on('error', () => sock.terminate())
@@ -324,10 +335,12 @@ function save() {
 }
 let last = Date.now()
 setInterval(() => {
+  const start = meter.begin()
   const now = Date.now()
   game.tick(Math.min(0.1, (now - last) / 1000), now)
   last = now
   for (const s of game.online.values()) if (!s.away && !s.p.automated) game.sendSnapshot(s)
+  meter.finish(start)
 }, 50)
 let presence = 0
 setInterval(() => {

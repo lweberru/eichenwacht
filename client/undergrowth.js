@@ -9,6 +9,7 @@ const up = new T.Vector3(0, 1, 0)
 const point = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
 const polar = (a, r, y) => point(sin(a) * r, y, cos(a) * r)
 const templates = new Map()
+const castsShadow = new Set(['bramble', 'juniper', 'pear'])
 const clock = { value: 0 },
   wind = { value: 0 }
 const leaves = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
@@ -301,7 +302,7 @@ export function plantBed(X, Z, lite) {
       const mesh = new T.InstancedMesh(plant(kind, lite), leaves, list.length)
       mesh.name = kind
       mesh.receiveShadow = true
-      mesh.castShadow = !lite && ['bramble', 'juniper', 'pear'].includes(kind)
+      mesh.castShadow = !lite && castsShadow.has(kind)
       list.forEach(({ x, y, z, angle, scale, tint: v }, i) => {
         m.makeRotationY(angle)
           .scale(point(scale, scale, scale))
@@ -318,4 +319,29 @@ export function plantBed(X, Z, lite) {
     return root
   }
   return { plantAt, finish }
+}
+
+// Keep instance transforms, colours and wind phase intact. The original seed
+// scatters plants uniformly, so a shorter prefix thins a cell without a rebuild.
+export function meadowDetail(root, lite, distance) {
+  const far = distance > (root.farMeadow ? 11.5 : 13.5)
+  const change = far !== !!root.farMeadow
+  root.farMeadow = far
+  const density = Math.max(0.35, 1 - Math.max(0, distance - 11.5) * 0.065)
+  for (const mesh of root.children) {
+    if (change && !lite) {
+      mesh.geometry = plant(mesh.name, far)
+      mesh.castShadow = !far && castsShadow.has(mesh.name)
+      mesh.boundingSphere = null
+    }
+    if (mesh.name === 'grass' || mesh.name === 'straw') {
+      // Bound the entire cell once for this geometry. The renderer otherwise
+      // caches only the first sparse subset, hiding new blades on approach.
+      if (mesh.boundingSphere === null && (density < 1 || change)) {
+        mesh.count = mesh.instanceMatrix.count
+        mesh.computeBoundingSphere()
+      }
+      mesh.count = Math.ceil(mesh.instanceMatrix.count * density)
+    }
+  }
 }

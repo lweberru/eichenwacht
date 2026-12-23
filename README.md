@@ -66,7 +66,22 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 
 ## Die Grafik vergleichen
 
-Über [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) siehst du unten die Bildrate, die durchschnittlich gezeichneten Dreiecke pro Bild (△) und die Zeichenaufrufe (Draw Calls). Die Messung erfolgt lokal über jeweils etwa eine Sekunde, einschließlich der in dieser Zeit berechneten Schatten. Vergleiche am besten dieselbe Szene bei derselben Kameraposition. Der normale Spiellink blendet die Anzeige wieder aus.
+[Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) oder im Spiel unter **Porträt → Einstellungen → Grafik & Kamera → Leistungsanzeige einblenden** einschalten. Das geht auch in der installierten Web-App. Du kannst die Anzeige dort jederzeit wieder ausblenden. Die Wahl gilt für die laufende Seite. Nach einem Neuladen entscheidet wieder der Link.
+
+**So prüfst du kurze Aussetzer.** Lass deine Grafikstufe unverändert und spiele nach der Anmeldung einige Sekunden. Wenn es ruckelt, mache innerhalb von 30 Sekunden einen Screenshot der Anzeige, bevor du die App wechselst. Bei den Millisekunden steht der letzte Wert links vom Schrägstrich und der höchste der letzten 30 Sekunden rechts. Beim Wechsel in den Hintergrund beginnt die Messung von vorn.
+
+| Anzeige | Bedeutung |
+|---|---|
+| FPS · △ · Calls | Bilder pro Sekunde, durchschnittliche Dreiecke und Zeichenaufrufe pro Bild inklusive Schatten |
+| Bild | Abstand zwischen zwei gezeichneten Bildern. Bei 60 FPS sind es rund 17 ms. |
+| RTT | Zeit für eine kurze Rückfrage zum Spielserver und zurück, einschließlich Wartezeit im Browser |
+| Pakete | Zeit zwischen empfangenen Weltupdates oder die laufende Wartezeit auf das nächste Update |
+| Server | Rechenzeit für einen Spielschritt und die Weltupdates aller verbundenen Spieler |
+| Takt | Zeit zwischen zwei Spielschritten auf dem Server. Normal sind rund 50 ms. |
+
+Ein hoher Wert bei **Bild** und ein gleichmäßiger **Takt** sprechen für eine Pause auf dem Gerät. Wenn nur **RTT** und **Pakete** steigen, lohnt sich ein Blick auf die Verbindung. Auch ein blockierter Browser kann diese Werte erhöhen. Ein hoher **Takt** weist auf eine Pause auf dem Server hin. Die Spitzen können aus verschiedenen Momenten stammen.
+
+Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeige fragt der Browser etwa alle zwei Sekunden kurz nach den Serverzeiten. Die Gerätewerte bleiben im Browser. Das Spiel speichert keine Messprotokolle.
 
 Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Die Videos sind auch [einzeln auf GitHub](client/presse) verfügbar.
 
@@ -101,6 +116,8 @@ Unter [Bewegung](https://eichenwacht.klue.de/angriffe.html?bewegung) kannst du G
 Beim ersten Start ist **Hoch** voreingestellt, auch auf dem iPad. Die Wahl bleibt im lokalen Speicher des Browsers oder der installierten Web-App erhalten. Andere Geräte, getrennte Browserprofile und gelöschte Websitedaten beginnen mit der Voreinstellung. Der Link mit `?lite` startet bei noch fehlender Auswahl sparsam.
 
 Unter **O → Grafik** oder über **Porträt → Einstellungen** schaltest du zwischen **Hoch** und **Sparsam** um. In beiden Stufen siehst du die neuen Figuren, bewegtes Laub, strukturierte Oberflächen und weiche Schatten am Boden. **Hoch** aktiviert zusätzlich gerichtete Schatten, Kantenglättung, mehr Bewuchs und bis zu zwei Gerätepixel pro CSS-Pixel. **Sparsam** begrenzt das 3D-Bild auf 1024 Pixel Breite und den Pixelfaktor auf eins. Die Menüs bleiben scharf. Einige Unterschiede wie Kantenglättung und Fischbesatz greifen erst beim nächsten Laden. Wenn auf dem Tablet das Bild beim Drehen ruckelt, wechsle wieder auf **Sparsam**.
+
+**Detailstufen.** Im Umkreis von zehn Metern bleiben Bewuchs, Modelle und Animationen in der gewählten Qualität. Weiter entfernte Kreaturen werden mit weniger Dreiecken gezeichnet. Anvisierte Gegner behalten ihr vollständiges Modell. Bei einer Drehung oder nach einer Reise baut das Spiel die Umgebung in der Nähe zuerst auf. Die Auflösung wechselt im Kampf nicht automatisch.
 
 ## Aussehen und Kleidung
 
