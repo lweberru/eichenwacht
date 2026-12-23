@@ -177,6 +177,7 @@ test('The three herds are rare and persist through admin edits. Taming and ridin
     g.tameRoll = () => 0
     op('act', { key: 7, id: horse.id })
     assert.ok(!p.steeds.includes(id))
+    g.tick(0.05, g.snapshot(s).taming.until)
     op('adopt', { item: g.snapshot(s).animal.token })
     assert.equal(horse.hp, 0)
     assert.ok(p.steeds.includes(id))

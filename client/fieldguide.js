@@ -92,6 +92,8 @@ function equipmentGuide() {
     '</div>'
   )
 }
+export const tamingHint = '<p>Das Futter wird sofort verbraucht. Bleib fünf Sekunden in Sichtweite und höchstens vier Meter vom Tier entfernt. Eine andere Aktion oder Schaden am Tier bricht den Versuch ab. Jeder abgeschlossene Versuch bringt doppelte Übung, auch bei einem Fehlschlag oder vollem Stall.</p>'
+
 export function guide(filter, button, player) {
   const list = Object.entries({ ...species, ...farmAnimals })
   const filters = {
@@ -106,7 +108,9 @@ export function guide(filter, button, player) {
   let html = '<div class="modes"><button data-go="home">‹ Heim & Tiere</button>'
   for (const [k, v] of Object.entries(filters)) html += button(v, 'tab', k, k === filter)
   if (filter === 'finds') return html + '</div>' + equipmentGuide()
-  html += '</div><div class="bestiary-grid">'
+  html += '</div>'
+  if (filter === 'pet' || filter === 'ride') html += tamingHint
+  html += '<div class="bestiary-grid">'
   for (const [k, s] of list) {
     const dungeon = depths.some((d) => d.packs.some(([type]) => type === k)) || !!s.dungeonBoss,
       raid = k.startsWith('orc') || !!s.bastion

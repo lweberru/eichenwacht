@@ -133,6 +133,7 @@ test('Tame, build and breed, keep the house and its private chest after death an
     Object.assign(a.p, { x: m.x, z: m.z })
     act(a, 7, m.id)
     assert.equal(a.p.pets.length, i)
+    g.tick(0.05, g.snapshot(a).taming.until)
     op(a, { op: 'adopt', item: g.snapshot(a).animal.token })
   }
   assert.equal(fox.hp, 0)
@@ -268,6 +269,7 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   at(fox)
   g.tameRoll = () => 0
   act(a, 7, fox.id)
+  g.tick(0.05, g.snapshot(a).taming.until)
   op(a, { op: 'adopt', item: g.snapshot(a).animal.token })
   skill('vet')
   // This fixture advances the clock between actions without ticking regeneration.

@@ -4,7 +4,7 @@ import { species, sight } from '../client/depths.js'
 import { mounts } from '../client/mounts.js'
 import { dist, names, safe } from '../client/world.js'
 import { train, rank } from '../client/progression.js'
-import { odds, canKeep } from '../client/taming.js'
+import { odds, canKeep, tameMs } from '../client/taming.js'
 import { pursue } from './pursuit.js'
 
 // One short-lived offer per handler. Never persist a live monster reference in a character.
@@ -35,6 +35,14 @@ export function offer(g, s) {
 }
 export function release(s) {
   const m = s.bond
+  if (s.taming) {
+    if (m?.tamer === s.p.id) {
+      delete m.tamer
+      if (m.peace === s.taming.until) m.peace = 0
+    }
+    if (s.activity?.kind === 'tame') delete s.activity
+    delete s.taming
+  }
   if (m?.trust?.owner === s.p.id) {
     delete m.trust
     m.peace = 0
@@ -82,6 +90,8 @@ export function attempt(g, s, m, pay) {
     now = g.now,
     animal = species[m.type]
   const fail = (text) => g.note(p, text, 'bad')
+  if (s.taming) return fail('Du zähmst bereits ein Tier.')
+  if (m.tamer) return fail('Dieses Tier wird gerade gezähmt.')
   if (m.elite || m.eventId || !animal.tame) return fail('Dieses Monster lässt sich nicht zähmen.')
   if (m.trust?.until > now)
     return fail(
@@ -93,26 +103,52 @@ export function attempt(g, s, m, pay) {
     return fail('Lass das Tier kurz zur Ruhe kommen.')
   if (animal.dmg && m.hp > m.max * (0.5 + rank(p, 'tame') * 0.004))
     return fail('Schwäche das Tier zuerst auf ' + Math.floor(50 + rank(p, 'tame') * 0.4) + ' % Leben.')
-  const chance = odds(p, m.type)
-  if (!chance) return fail('Tierzähmung ' + animal.need + ' benötigt.')
+  if (!odds(p, m.type)) return fail('Tierzähmung ' + animal.need + ' benötigt.')
   const amount = animal.amount || 1
   if (!pay(p, { [animal.food]: amount })) return fail(amount + ' × ' + names[animal.food] + ' benötigt.')
   release(s)
   perform(g, p, 'tame', m, animal.food)
-  train(p, 'tame')
-  p.tamingAt = now + 2500
+  // Keep the reservation on the session and animal, never in the save.
+  s.bond = m
+  s.taming = { id: m.id, type: m.type, start: now, until: now + tameMs }
+  m.tamer = p.id
+  m.peace = s.taming.until
   m.target = m.chase = m.homeward = null
   m.goal = null
-  m.peace = 0
+  m.a = Math.atan2(p.x - m.x, p.z - m.z)
   delete m.anger
   delete m.flight
   delete m.trust
+}
+
+export function interruptTaming(g, s) {
+  if (!s?.taming) return
+  release(s)
+  s.p.tamingAt = g.now + 2500
+  g.note(s.p, 'Zähmen abgebrochen.', 'bad')
+}
+
+// Check after movement, attacks and projectiles, including on the last tick.
+export function tendAnimal(g, s) {
+  const { p, bond: m, taming } = s
+  const now = g.now
+  if (s.away || s.match || s.saddle || p.death || p.hp <= 0 || p.jail || p.trip || p.room ||
+      s.activity?.kind !== 'tame' || m?.tamer !== p.id || m.hp <= 0 || m.type !== taming.type ||
+      dist(p, m) > 4 || !sight(p, m) || (now >= taming.until && !g.mobs.includes(m)))
+    return interruptTaming(g, s)
+  if (now < taming.until) return
+  const animal = species[m.type]
+  const chance = odds(p, m.type)
+  const fail = text => g.note(p, text, 'bad')
+  release(s)
+  train(p, 'tame', 'tame')
+  p.tamingAt = now + 2500
   const roll = (g.tameRoll?.() ?? Math.random()) * 100
   if (roll < chance) {
     m.trust = { owner: p.id, token: randomUUID(), until: now + 20000 }
     m.peace = m.trust.until
     s.bond = m
-    g.event(p, 'heal', m, undefined, { activity: 'tame' })
+    g.event(p, 'heal', m)
     return g.note(p, animal.name + ' vertraut dir. Tierzähmung geübt.', 'gold')
   }
   g.cry(m, 'alert')
@@ -131,6 +167,7 @@ export function angry(m, p, now) {
   return !!m.anger && m.anger.until > now && m.anger.owner === p.id
 }
 export function react(g, m, dt) {
+  if (m.tamer) return true
   if (m.trust) {
     const holder = g.online.get(m.trust.owner)
     if (holder?.bond === m && waiting(g, holder)) return true

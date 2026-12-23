@@ -1,3 +1,5 @@
+import { tameMs } from './taming.js'
+
 // Durations are visual only. Combat, gathering and movement have their own timelines.
 export const duration = Object.freeze({
   track: 2180,
@@ -9,7 +11,7 @@ export const duration = Object.freeze({
   voice: 2360,
   tactics: 880,
   vet: 1840,
-  tame: 1860,
+  tame: tameMs,
   call: 1180,
   release: 1320,
   cooking: 2220,

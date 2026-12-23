@@ -100,6 +100,7 @@ export function decide(controller, r, a) {
     halt(g, r)
   }
   if (s.invite) send('team', { action: 'accept', id: s.invite.id })
+  if (s.taming) return halt(g, r)
   if (r.detour > now) return
   if (now < s.next) return
   if (r.blocked.size > 0) for (const [id, t] of r.blocked) if (t <= now) r.blocked.delete(id)
@@ -550,7 +551,7 @@ export function decide(controller, r, a) {
       g.mobs,
       (m) =>
         m.hp > 0 &&
-        species[m.type].tame &&
+        species[m.type].tame && !m.tamer && !(m.trust?.until > now) &&
         !species[m.type].dmg &&
         !m.elite &&
         !m.eventId &&

@@ -5,7 +5,7 @@ import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
-import { attempt, respond, release, offer, react, angry } from './taming.js'
+import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
 import { inspectTown } from './council.js'
@@ -708,6 +708,7 @@ export class Game {
     const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
     this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage)
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
+    if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     m.hp -= damage
     m.peace = 0
     retaliate(this, m, p, periodic)
@@ -2382,7 +2383,10 @@ export class Game {
         m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
     }
-    for (const s of this.online.values()) if (s.work?.kind === 'fish') tendLine(this, s)
+    for (const s of this.online.values()) {
+      if (s.taming) tendAnimal(this, s)
+      if (s.work?.kind === 'fish') tendLine(this, s)
+    }
   }
   hasTrack(s) {
     if (s.p.room || this.arena) return false
@@ -2537,6 +2541,7 @@ export class Game {
       innSeat: p.room?.kind === 'inn' ? s.innSeat : bench?.id,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,
       animal: offer(this, s),
+      taming: s.taming,
       canCook: this.canCook(p) || undefined,
       saddle: s.saddle,
       combat: combatTime(p, this.now),

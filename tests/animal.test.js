@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { odds } from '../client/taming.js'
-import { species } from '../client/depths.js'
+import { species, sight } from '../client/depths.js'
 import { gameGestures } from '../client/gestures.js'
 
 function setup(roll = 0, z = -25) {
@@ -24,15 +24,85 @@ function setup(roll = 0, z = -25) {
   const wait = (ms) => g.tick(0.05, g.now + ms)
   return { g, a, p, fox, act, choose, wait, join }
 }
+test('Five uninterrupted seconds buy one roll and two exercises, even with repeated taps and a second handler', () => {
+  const { g, a, p, fox, act, wait, join } = setup()
+  const b = join('Erik')
+  const start = g.now
+  let rolls = 0
+  g.tameRoll = () => { rolls++; return 0.379 }
+  act()
+  const attempt = { id: fox.id, type: fox.type, start, until: start + 5000 }
+  assert.deepEqual(g.snapshot(a).taming, attempt)
+  assert.equal(a.activity.kind, 'tame')
+  assert.equal(a.activity.food, 'fish')
+  assert.equal(p.bag.fish, 11)
+  wait(1500)
+  act()
+  act(b)
+  assert.deepEqual(g.snapshot(a).taming, attempt)
+  assert.equal(g.snapshot(b).taming, undefined)
+  assert.equal(b.p.bag.fish, 12)
+  wait(3499)
+  assert.equal(rolls, 0)
+  assert.ok(!p.practice?.tame)
+  assert.equal(g.snapshot(a).animal, undefined)
+  wait(1)
+  assert.equal(g.snapshot(a).taming, undefined)
+  assert.equal(g.snapshot(a).animal.until, g.now + 20000)
+  wait(500)
+  assert.equal(rolls, 1)
+  assert.equal(p.practice.tame, 2)
+  assert.equal(p.bag.fish, 11)
+  assert.ok(!b.p.practice?.tame)
+})
+
+test('Interruptions before the roll cancel taming without practice, adoption or a lingering reservation', () => {
+  for (const why of ['distance', 'sight', 'damage', 'cast', 'logout']) {
+    const { g, a, p, fox, act, wait, join } = setup()
+    const b = join('Erik')
+    if (why === 'sight') {
+      // Both positions are walkable in the crypt, with a corner between them.
+      Object.assign(fox, { x: 500, z: 13 })
+      Object.assign(p, { x: 501, z: 13 })
+    }
+    if (why === 'cast') {
+      p.weapon = 'magic'
+      p.bag.resin = 1
+    }
+    g.tameRoll = () => assert.fail(why)
+    act()
+    assert.ok(g.snapshot(a).taming, why)
+    wait(2500)
+    if (why === 'distance') p.x = 4.1
+    if (why === 'sight') {
+      Object.assign(p, { x: 503.5, z: 11.5 })
+      assert.ok(!sight(p, fox))
+    }
+    if (why === 'damage') g.hit(b.p, fox, 1)
+    if (why === 'cast') {
+      g.handle(a, { op: 'cast', spell: 'fire' })
+      assert.ok(p.cooldowns.fire > g.now)
+    }
+    if (why === 'logout') g.leave(a)
+    wait(50)
+    if (why !== 'logout') assert.equal(g.snapshot(a).taming, undefined, why)
+    wait(2500)
+    assert.equal(p.bag.fish, 11, why)
+    assert.ok(!p.practice?.tame && !fox.trust, why)
+    Object.assign(b.p, { x: fox.x, z: fox.z })
+    act(b)
+    assert.equal(g.snapshot(b).taming?.id, fox.id, why)
+  }
+})
+
 test('Taming practices without recruitment or a free slot, even if the player repeats after release', () => {
   const { g, a, p, fox, act, choose, wait } = setup()
   p.pets = Array(6).fill('fox')
   act()
+  wait(5000)
   const offer = g.snapshot(a).animal
-  assert.equal(a.activity.kind, 'tame')
-  assert.equal(a.activity.food, 'fish')
   assert.equal(offer.available, false)
-  assert.equal(p.practice.tame, 1)
+  assert.equal(p.practice.tame, 2)
   assert.equal(p.bag.fish, 11)
   choose(offer.token)
   assert.equal(fox.hp, 20)
@@ -41,10 +111,12 @@ test('Taming practices without recruitment or a free slot, even if the player re
   assert.equal(g.snapshot(a).animal, undefined)
   wait(500)
   act()
-  assert.equal(p.practice.tame, 1)
-  wait(2100)
-  act()
   assert.equal(p.practice.tame, 2)
+  assert.equal(p.bag.fish, 11)
+  wait(2000)
+  act()
+  wait(5000)
+  assert.equal(p.practice.tame, 4)
   assert.equal(p.bag.fish, 10)
   assert.equal(p.pets.length, 6)
   assert.equal(fox.hp, 20)
@@ -53,6 +125,7 @@ test('An offer belongs to one player and one attempt, is consumed once and sched
   const { g, a, join, act, p, fox, choose, wait } = setup()
   const b = join('Erik')
   act()
+  wait(5000)
   const { token } = g.snapshot(a).animal
   assert.ok(token)
   assert.equal(g.snapshot(b).animal, undefined)
@@ -63,6 +136,7 @@ test('An offer belongs to one player and one attempt, is consumed once and sched
   choose(token, 'letGo')
   wait(2600)
   act()
+  wait(5000)
   const next = g.snapshot(a).animal
   assert.notEqual(next.token, token)
   choose(token)
@@ -80,6 +154,7 @@ test('Walking away, a strike, logout and expiration each revoke adoption', () =>
   for (const why of ['distance', 'damage', 'logout', 'timeout']) {
     const { g, a, p, fox, act, choose, wait } = setup()
     act()
+    wait(5000)
     const { token, until } = g.snapshot(a).animal
     assert.equal(until - g.now, 20000)
     if (why === 'distance') p.x = 6
@@ -92,26 +167,28 @@ test('Walking away, a strike, logout and expiration each revoke adoption', () =>
     assert.ok(!fox.trust, why)
   }
 })
-test('An ordinary failure moves the animal away and still counts once for the handler', () => {
-  const { g, a, p, fox, act, wait } = setup(0.7)
+test('An ordinary failure moves the animal away and gives both exercises', () => {
+  const { g, a, p, fox, act, wait } = setup(0.38)
   act()
   assert.equal(a.activity.kind, 'tame')
   assert.equal(a.activity.food, 'fish')
-  assert.equal(p.practice.tame, 1)
+  wait(5000)
+  assert.equal(p.practice.tame, 2)
   assert.equal(p.bag.fish, 11)
   assert.equal(g.snapshot(a).animal, undefined)
   assert.ok(fox.flight)
   for (let i = 0; i < 15; i++) wait(50)
   assert.ok(fox.x < -1)
   act()
-  assert.equal(p.practice.tame, 1)
+  assert.equal(p.practice.tame, 2)
   assert.equal(p.hp, 100)
 })
 test('A severe failure can turn a peaceful fox against its handler briefly but leaves bystanders alone', () => {
   const { g, a, p, fox, act, wait, join } = setup(0.99)
   const b = join('Ida')
   act()
-  assert.equal(p.practice.tame, 1)
+  wait(5000)
+  assert.equal(p.practice.tame, 2)
   assert.equal(fox.anger.owner, p.id)
   assert.equal(g.enemy(p, fox.id, 3), fox)
   assert.equal(g.enemy(b.p, fox.id, 3), undefined)
@@ -128,13 +205,18 @@ test('A severe failure can turn a peaceful fox against its handler briefly but l
 test('A severe failure in a sanctuary only makes the animal flee', () => {
   const { p, fox, act, wait } = setup(0.99, 0)
   act()
+  wait(5000)
   assert.ok(fox.flight && !fox.anger)
   wait(1500)
   assert.equal(p.hp, 100)
 })
 test('Species and skill set the odds, requirements and food are checked before charging or training', () => {
   const { g, p, fox, act, wait } = setup()
-  assert.equal(odds(p, 'fox'), 55)
+  assert.equal(odds(p, 'fox'), 38)
+  assert.equal(odds(p, 'wolf'), 21)
+  assert.equal(odds({ skills: { tame: 100 } }, 'fox'), 90)
+  assert.equal(odds({ skills: { tame: 100 } }, 'wolf'), 84)
+  assert.equal(odds({ skills: { tame: 100 } }, 'wyrm'), 78)
   assert.ok(odds(p, 'hare') > odds(p, 'wolf'))
   assert.equal(odds(p, 'pinto'), 0)
   p.bag.fish = 0
@@ -157,6 +239,8 @@ test('Species and skill set the odds, requirements and food are checked before c
   wait(200)
   act()
   assert.equal(p.bag.fish, 1)
+  g.mobs.shift()
+  wait(5000)
   assert.equal(fox.trust.owner, p.id)
 })
 test('Pinch and browser fullscreen gestures stay in the game but forms, scrolling and an existing browser zoom remain usable', () => {

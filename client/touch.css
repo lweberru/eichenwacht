@@ -597,6 +597,7 @@ html.page-zoom :is(#hud, #hud *, #scene, #panel, #panel *) {
 #return-full:not([hidden]) {
   right: calc(50px + max(12px, env(safe-area-inset-right)));
 }
+#taming:not([hidden]),
 #animal-offer:not([hidden]) {
   position: absolute;
   display: flex;
@@ -616,6 +617,17 @@ html.page-zoom :is(#hud, #hud *, #scene, #panel, #panel *) {
   background: var(--panel);
   z-index: 4;
 }
+#taming {
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#taming progress {
+  width: 100%;
+  height: 9px;
+  accent-color: #96dbba;
+}
+#taming span,
 #animal-offer span {
   padding: 0 6px;
   font-weight: bold;
@@ -644,6 +656,7 @@ html.page-zoom :is(#hud, #hud *, #scene, #panel, #panel *) {
   }
 }
 @media (max-height: 520px) {
+  #taming:not([hidden]),
   #animal-offer:not([hidden]) {
     top: 89px;
     padding: 6px;

@@ -107,7 +107,7 @@ export const groups = {
     tame: [
       'Tierzähmung',
       'dex',
-      'Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
+      'Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du doppelte Übung, auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55.',
     ],
     lore: ['Tierkunde', 'int', 'Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge.'],
     vet: [

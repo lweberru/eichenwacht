@@ -151,7 +151,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 | Bergbau | Aktiv | Stärke | Eisenadern abbauen. 5 bis 2 Hiebe, +1 Erz je 20 Ränge und Chance auf Mehrertrag. | Am Ziel oder im Handwerk |
 | Angeln | Aktiv | Geschick | Auswerfen und beim Biss einholen. Höhere Ränge verkürzen die Wartezeit und verlängern das Zeitfenster. +1 Fisch je 20 Ränge. | Am Ziel oder im Handwerk |
 | Kräuterkunde | Aktiv | Intelligenz | Pflanzen prüfen und pflücken. 60 % Erfolg, +1 Prozentpunkt je 2 Ränge bis 100 %. +1 Kraut je 15 Ränge. | Am Ziel oder im Handwerk |
-| Tierzähmung | Aktiv | Geschick | Übe mit passendem Futter oder durch Zucht. Auch ein Fehlversuch zählt. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Am Ziel oder im Handwerk |
+| Tierzähmung | Aktiv | Geschick | Biete einem Tier sein Lieblingsfutter an. Nach fünf Sekunden erhältst du doppelte Übung, auch bei einem Fehlschlag. Mit mehr Übung steigt die Chance und du musst wilde Tiere weniger schwächen. Pferde ab 10, 30 und 55. | Am Ziel oder im Handwerk |
 | Tierkunde | Begleitend | Intelligenz | Begleiter kämpfen lassen. +1 Tierschaden je 8 Ränge. | Begleitend |
 | Tierpflege | Aktiv | Intelligenz | Begleiter mit 1 Forelle füttern. Du übst auch bei Treffern des satten Tiers. 6 bis 16 dauerhafte EP je Fütterung. | Tier füttern |
 | Fährtenlesen | Aktiv | Intelligenz + Tempo | Wildtiere orten. Radius von 30–130 m, für Pferde 50–200 m. | Spuren suchen |
@@ -1054,13 +1054,13 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 
 | Art | Vorkommen | Basisleben | Grundschaden | Angriff | Futter je Versuch | Zähmchance beim Einstieg |
 | --- | --- | --- | --- | --- | --- | --- |
-| Auenschecke | Obstwiesen | 75 | 0 | Friedlich | 6 × Sternkraut | 50 % ab Rang 10 |
-| Steppenfalbe | Steppe | 75 | 0 | Friedlich | 5 × Brot | 57 % ab Rang 30 |
-| Frostschimmel | Schneefelder | 75 | 0 | Friedlich | 2 × Feuerherz | 64 % ab Rang 55 |
-| Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 48 % ab Rang 0 |
-| Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 58 % ab Rang 0 |
-| Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 41 % ab Rang 0 |
-| Wildkeiler | Obstwiesen | 62 | 9 | Physisch im Nahkampf | 1 × Brot | 37 % ab Rang 0 |
+| Auenschecke | Obstwiesen | 75 | 0 | Friedlich | 6 × Sternkraut | 33 % ab Rang 10 |
+| Steppenfalbe | Steppe | 75 | 0 | Friedlich | 5 × Brot | 37 % ab Rang 30 |
+| Frostschimmel | Schneefelder | 75 | 0 | Friedlich | 2 × Feuerherz | 39 % ab Rang 55 |
+| Kronenhirsch | Wald | 40 | 0 | Friedlich | 1 × Sternkraut | 33 % ab Rang 0 |
+| Wiesenhase | Obstwiesen | 16 | 0 | Friedlich | 1 × Sternkraut | 40 % ab Rang 0 |
+| Schnee-Eule | Schneefelder | 28 | 0 | Friedlich | 1 × Forelle | 28 % ab Rang 0 |
+| Wildkeiler | Obstwiesen | 62 | 9 | Physisch im Nahkampf | 1 × Brot | 25 % ab Rang 0 |
 | Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – | – |
 | Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – | – |
 | Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – | – |
@@ -1091,9 +1091,9 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Glutdrache | Drachenüberfall | 360 | 24 | Magisch auf 7.5 m | – | – |
 | Orkkrieger | Orklager · Orkbande | 48 | 7 | Physisch im Nahkampf | – | – |
 | Orkhäuptling | Orklager · Orkbande | 108 | 13 | Physisch im Nahkampf | – | – |
-| Rotfuchs | Wildnis | 20 | 0 | Friedlich | 1 × Forelle | 55 % ab Rang 0 |
-| Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | 1 × Forelle | 32 % ab Rang 0 |
-| Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | 1 × Feuerherz | 10 % ab Rang 0 |
+| Rotfuchs | Wildnis | 20 | 0 | Friedlich | 1 × Forelle | 38 % ab Rang 0 |
+| Waldwolf | Wildnis | 56 | 10 | Physisch im Nahkampf | 1 × Forelle | 21 % ab Rang 0 |
+| Lindwurm | Wildnis | 145 | 19 | Magisch im Nahkampf | 1 × Feuerherz | 6 % ab Rang 0 |
 | Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Smaragdkaverne · Smaragdkaverne · Kristalldom | 34 | 6 | Physisch mit Verlangsamung | – | – |
 | Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – | – |
 | Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss · Sternenriss · Sanktum der Sterne | 53 | 11 | Magisch auf 6 m | – | – |
@@ -1101,7 +1101,7 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 126 | 17 | Physisch im Nahkampf | – | – |
 | Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 212 | 19 | Magisch im Nahkampf | – | – |
 
-Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
+Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt zwei Übungen, auch bei einem Fehlschlag. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.
 
 ## Adminbefehle
 

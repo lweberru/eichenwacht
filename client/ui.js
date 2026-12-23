@@ -69,7 +69,7 @@ import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
 import { burning, hour, darkness, inDarkness } from './exploration.js'
 import { displayGuide } from './guideModels.js'
-import { guide } from './fieldguide.js'
+import { guide, tamingHint } from './fieldguide.js'
 import { iceAt, swimming } from './land.js'
 import { journal, journeyRequest } from './journal.js'
 import { events, recommendedParty } from './events.js'
@@ -550,6 +550,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       )
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
   $('#actions').innerHTML = icon('actions') + 'Aktionen'
+  const taming = $('#taming')
+  const tamingBar = taming.querySelector('progress')
   const saddle = $('#saddle')
   const boons = $('#boons')
   const effects = ['ward', 'aegis', 'lifeflow']
@@ -1796,7 +1798,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html +=
         '<h3>Tiere · ' +
         p.pets.length +
-        ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst. Jeder gültige Versuch mit Futter trainiert, auch bei vollem Stall. Nach Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
+        ' / 6</h3><p>Zum Zähmen brauchst du das Lieblingsfutter des Tieres. Hasen und Hirsche mögen Sternkraut, Füchse, Schnee-Eulen und Wölfe Forellen. Keiler brauchen Brot, Lindwürmer Feuerherzen. Schwäche aggressive Tiere zuerst.</p>' +
+        tamingHint +
+        '<p>Bei Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       html += companionList(p, state.now, row, button)
     }
     if (page === 'market') {
@@ -2486,6 +2490,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       folio=null
       category = 'Gepäck'
       slot = 1
+    }
+    const attempt = data.taming
+    taming.hidden = !attempt
+    if (attempt) {
+      const seconds = Math.max(0, Math.ceil((attempt.until - data.now) / 1000))
+      setText(taming.firstElementChild, 'Zähmen · ' + label[attempt.type] + ' · ' + seconds + ' s')
+      tamingBar.max = attempt.until - attempt.start
+      tamingBar.value = data.now - attempt.start
     }
     const animal = $('#animal-offer'),
       bond = data.animal

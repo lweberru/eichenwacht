@@ -756,9 +756,10 @@ Die Bewegungen starten automatisch. In der Ich-Perspektive siehst du die eigenen
 ### Tiere zähmen und üben
 
 1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Tier zähmen**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
-2. Jeder zulässige Versuch verbraucht eine Futterportion und übt Tierzähmung, auch bei einem Fehlschlag oder mit sechs Begleitern. Ein Rotfuchs braucht eine Forelle und vertraut dir auf Rang 0 in 55 % der Fälle. Vor dem nächsten Versuch vergehen mindestens 2,5 Sekunden. Fehlendes Futter oder ein zu niedriger Rang kosten dich nichts und geben keine Übung.
-3. Scheitert der Versuch, flieht das Tier meistens. In der Wildnis greift es bei einem Fünftel der Fehlschläge bis zu acht Sekunden lang an. In Schutzzonen flieht es immer. Je höher deine Fertigkeit, desto seltener scheitert ein Versuch.
-4. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
+2. Beim Start verbrauchst du eine Futterportion. Bleib **fünf Sekunden** in Sichtweite und höchstens **vier Meter** vom Tier entfernt. Ein Balken zeigt die verbleibende Zeit. Entfernst du dich, beginnst eine andere Tätigkeit oder wird das Tier verletzt, bricht der Versuch ab. Das Futter ist dann verbraucht.
+3. Ein abgeschlossener Versuch bringt **zwei Übungen in Tierzähmung**, auch bei einem Fehlschlag oder mit sechs Begleitern. Ein Rotfuchs braucht eine Forelle und vertraut dir auf Rang 0 in 38 % der Fälle, auf Rang 100 in 90 %. Nach einem Versuch vergehen 2,5 Sekunden bis zum nächsten. Fehlendes Futter oder ein zu niedriger Rang kosten dich nichts und geben keine Übung.
+4. Scheitert der Versuch, flieht das Tier meistens. In der Wildnis greift es bei einem Fünftel der Fehlschläge bis zu acht Sekunden lang an. In Schutzzonen flieht es immer. Je höher deine Fertigkeit, desto seltener scheitert ein Versuch.
+5. Bei Erfolg hast du **20 Sekunden** für **Aufnehmen** oder **Freilassen**. Bleib in Sichtweite und höchstens vier Meter entfernt. Erst das Aufnehmen belegt einen Platz. Ein neues Begleittier wird dein aktiver Gefährte, ein Pferd kommt in den Stall. Wenn du nur üben willst, lass das Tier frei oder gehe weiter.
 
 ![Ein Rotfuchs wartet auf die Entscheidung zwischen Aufnehmen und Freilassen](docs/Tierzaehmung.jpg)
 

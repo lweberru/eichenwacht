@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.6 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.7 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Tiere zähmen · 1.1.7
+
+- Beim Zähmen zeigt ein Balken fünf Sekunden lang den Fortschritt. Das Tier nimmt das Futter sofort an. Bis zum Abschluss bleibt es für die zähmende Figur reserviert. Entfernung über vier Meter, Sichtverlust, eine andere Tätigkeit oder ein Treffer auf das Tier unterbrechen den Versuch.
+- Jeder abgeschlossene Versuch bringt zwei Übungen in Tierzähmung. Das gilt auch bei Misserfolg und vollem Stall. Das Aufnehmen bleibt freiwillig. Du hast dafür nach dem Erfolg weiterhin 20 Sekunden Zeit.
+- Der Rotfuchs startet bei 38 %, der Waldwolf bei 21 %. Auf Rang 100 liegen ihre Chancen bei 90 % und 84 %. Das Bestiarium zeigt deine aktuelle Chance für jede Art.
 
 ### Lebensstrom und Zauberleiste · 1.1.6
 
@@ -276,7 +282,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Champions und Weltbosse | Bis zu drei Champions und ein seltener Weltboss mit Weltmeldung. Auch allein angreifbar. Größere Modelle mit eigener Färbung, Beute, Warnkreise, Feuer, Frost, Brüllen, Erschütterungen und bis zu zwei Warnflächen unter 33 % Leben bei Champions bzw. drei unter 60 % bei Weltbossen. Champions haben 1.450–4.725 Leben, Bosse 16.250–26.250 | Wildnis, M |
 | Handwerk und Wirtschaft | 91 Rezepte einschließlich Gütestufen, sieben Marktstände, An- und Verkauf, Spielerangebote, Hausläden, Lager und Hausbau mit farbiger Platzvorschau und Gründen für blockierte Plätze | C, H, E |
 | Reiten | Drei seltene Pferdearten mit eigenen Plätzen und Anforderungen für Zähmung, Futter und Reitpraxis. Fährtenlesen, Galopp, automatisches Absteigen und Pferdetaste mit 1,2 Sekunden Auf- oder Absteigen. Kämpfen im Sattel und Sammeln zu Fuß | Pferdetaste, 7, H, K, V |
-| Tierzähmung | Gültige Versuche üben auch bei vollem Stall und bei Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
+| Tierzähmung | Fünf Sekunden pro Versuch. Doppelte Übung bei Abschluss, auch bei vollem Stall und Misserfolg. Art und Fertigkeit bestimmen die Chance. Flucht oder kurzzeitiger Angriff außerhalb der Schutzzonen. Nach Erfolg 20 Sekunden für die Entscheidung über die Aufnahme | Pfote, 7, Aktionen, Bestiarium |
 | Tiere | Sieben Arten, bis zu sechs Begleiter je Figur. Rufen, Einstallen, Füttern, Freilassen und Zucht. Einzeltierwerte, Stufe 1–11, dauerhaft bis zu fünf zusätzliche Schadenspunkte durch Treffer und Pflege. Sättigung dauert eine Minute. | 7, H, K |
 | Fertigkeitsauswahl | Situationsabhängige Auswahl neben Sprung mit fünf Aktionen je Seite. Übersicht mit aktivem und begleitendem Training, erklärten Wirkungen, Instrumentenwahl und direkter Herstellung von Reiserunen. | Skills, K, [Prüfung aller 47 Fertigkeiten](docs/Fertigkeiten.md) |
 | Fertigkeiten unterwegs | Flöte für Reichweite, Laute für Wirkung, Gesang ohne Instrument. Verbergen und Schleichen, Dietrichübung am Markt, Kochen am Feuer oder Ofen. Nur Gold, Holz und Eisenerz bei Diebstahl, mit persönlichen Sperrzeiten. | Skills, C, K |
@@ -343,6 +349,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.
 - [ ] Auf dem iPad Air im Sprint zwischen zwei Heilzielen wechseln und den Lebensstrom während eines Kampfes mehrfach erneuern.
 - [ ] Auf dem iPad Air in Goldhain bei Hoch und Sparsam um den Brunnen laufen. Die Sicht auf die eigene Figur in engen Gassen und die Schritte der Bewohner beim Anhalten prüfen.
 - [ ] Auf dem iPad Air mit Grafikstufe Hoch die Zeichenaufrufe und Bildpausen in Nordfrost bei gleicher Blickrichtung mit und ohne überlappende Flächenzauber vergleichen. Bei einem Aussetzer innerhalb von 30 Sekunden Bildpause, RTT, Paketabstand, Serverzeit und Takt festhalten.
@@ -446,6 +453,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.7** hat alle 696 Tests und die Handbuchprüfung bestanden. Die Tests prüfen den Zeitpunkt des Wurfs nach 5.000 ms, Futter, Übungsfortschritt, Doppeltipps, zwei Personen am selben Tier, Abbrüche sowie die Chancen beim Einstieg und auf Rang 100. In Chromium mit simuliertem Touch und einer isolierten Spielwelt zeigte der Balken am Rotfuchs die Restzeit bis zur Entscheidung. Anschließend ließ sich der Fuchs per Antippen aufnehmen.
 - **1.1.6** hat alle 694 Tests und die Handbuchprüfung bestanden. Geprüft wurden volle Lebensbalken, erneutes Wirken durch dieselbe und eine zweite Figur, Kosten mit und ohne Fokusrune, Abklingzeit und die erneute Zielprüfung nach der Aktionspause. Im Chromium-Vergleich mit gehaltenem Steuerknüppel zählten 7, 10 und 13 Pixel Bewegung auf der Rune jeweils als ein Tipp. Bei 28 Pixeln wurde gezogen. Einzelne Berührung, Maus und Eingabetaste lösten jeweils genau einmal aus.
 - In einer isolierten Spielwelt zeigte Chromium Goldhain bei Tag und Nacht, den Markt auf Sparsam und Lichtfurt auf Hoch. Geprüft wurden 28 Tierwege, beide Wasserbecken, elf Gebäudemodelle sowie das Rathaus. Bei sechs Bewohnern und Wachen bewegte sich der aufgesetzte Fuß beim geraden Gehen in Laufrichtung um rund 4–6 mm. Der Test auf einem echten iPad Air steht aus.
 - **1.1.5** hat alle 678 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Instanzen, den Wechsel beim Abbau und Fällen, bewegte Kronen, Schatten außerhalb des Bildes sowie die Wiederverwendung von Geländegittern und Partikeldaten. In einer isolierten Spielwelt mit fünf Wölfen, Feuerwand, Frostfeld und Wirbelsturm bei vielen Eisenadern erfasste Chromium mit WebGL in Bildern mit Schattenaktualisierung 113–123 statt 375–382 Zeichenaufrufe. Das entspricht rund 69 % weniger Aufrufen bei jeweils etwa 1,74 Millionen Dreiecken. In separaten Vergleichsszenen blieb die Dreieckszahl für Wald und Erz exakt gleich. Der Pixelvergleich zeigte kleine Rundungsabweichungen. Fünf Vergleichsbilder der Zauber waren pixelgleich. Der Test mit Software-Rendering erlaubt keine Vorhersage der Bildrate auf dem iPad.

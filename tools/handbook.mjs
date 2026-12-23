@@ -824,7 +824,7 @@ table(
   ]),
 )
 out.push(
-  'Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher. Die Chance steigt mit deiner Fertigkeit auf bis zu 98 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
+  'Schwäche kampfbereite Tiere vorher. Beim Start verbrauchst du das Lieblingsfutter. Bleib fünf Sekunden lang in Sichtweite und höchstens vier Meter entfernt. Jeder abgeschlossene Versuch gibt zwei Übungen, auch bei einem Fehlschlag. Deine Chance steigt je nach Tierart auf bis zu 90 %. Nach einem Fehlschlag flieht das Tier oder greift in der Wildnis kurz an. Bei Erfolg bleibt es 20 Sekunden in deiner Nähe. Mit **Aufnehmen** behältst du es, mit **Freilassen** kannst du weiter üben.',
   '',
 )
 table(
