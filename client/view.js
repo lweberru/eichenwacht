@@ -1,3 +1,4 @@
+import { resourceInstances } from './resourceInstances.js'
 import { performanceMeter } from './performanceMeter.js'
 import { meadowLod } from './meadowLod.js'
 import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
@@ -132,6 +133,7 @@ export function createView(canvas) {
   const sun = new T.DirectionalLight(0xffe6be, 2.38)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27, near: 1, far: 110 })
+  sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.00039
   sun.shadow.normalBias = 0.036
@@ -450,6 +452,7 @@ export function createView(canvas) {
   const showStreets = streetscape(scene)
   const fields = meadowLod(scene, chunks, meadow, showStreets)
   const creatures = creatureView()
+  const resources = resourceInstances(scene)
   const showElements = weatherMagic(scene, shores, glowTex)
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
@@ -606,7 +609,7 @@ export function createView(canvas) {
         m.r3dTag = r3dTag
         m.position.y += altitude(o)
         props.set(o.id, m)
-        scene.add(m)
+        if (o.type !== 'tree' && o.type !== 'rock') scene.add(m)
       }
       if (o.type === 'loot' && o.eventId) {
         m.rotation.y = t * 1.45
@@ -686,6 +689,7 @@ export function createView(canvas) {
               : 0.012
         m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
+      if (tree || o.type === 'rock') resources.add(m, cut)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {
         placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, altitude(o) + 0.019, o.z)
@@ -959,7 +963,7 @@ export function createView(canvas) {
       ? { tree: 'axe', rock: 'pick', wheat: 'gather', herb: 'gather' }[hover.type]
       : null
     let kit, modelUploads = 0
-    creatures.begin(camera)
+    const frustum = creatures.begin(camera)
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
       const current = actors.get(entity.id)?.motion
@@ -1300,6 +1304,7 @@ export function createView(canvas) {
       renderer.shadowMap.needsUpdate = true
       shadowTime = t
     }
+    resources.flush(frustum, !low && renderer.shadowMap.needsUpdate ? sun : null)
     float(state.work, state.now, actors.get(p.id), axes.eyes)
     magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined)
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)

@@ -71,6 +71,7 @@ export function creatureView() {
   function begin(camera) {
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    return frustum
   }
   function visible(o, y, distance, height, shadows) {
     // The light can project a shadow into the view from behind the camera.

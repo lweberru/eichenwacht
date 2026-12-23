@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.4 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.5 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Eisenadern, Bäume und Flächenzauber · 1.1.5
+
+- Das Spiel zeichnet gleiche Eisenadern, Stämme und Baumkronen gemeinsam. Jeder Baum bewegt sich weiter einzeln im Wind und im Wirbelsturm. Bäume zwischen Spielfigur und Kamera bleiben durchsichtig. Beim Fällen kippt jeder Baum um seinen eigenen Stammfuß.
+- Sichtfeld und Schatten werden getrennt geprüft. Auch Bäume hinter der Kamera können Schatten ins Bild werfen. Die Modelle und ihre Detailstufen bleiben erhalten.
+- Flächenzauber verwenden bereits berechnete Bodenhöhen erneut. Läuft ein Zauber aus, behalten die übrigen Felder ihre Geländegitter. Bei runden Flächen spart das Spiel die Berechnung von Mustern in den unsichtbaren Ecken. Reichweite, Wirkung, Dauer und Partikelzahl bleiben gleich.
 
 ### Grafik im Kampf und Leistungsanzeige · 1.1.4
 
@@ -290,7 +296,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Tierwelt | [Elf Tiere vergleichen](https://eichenwacht.klue.de/tiere.html) mit je 22 Knochen für Schritt, Lauf, Schwimmen und eigene Bewegungen. Auenschecke, Steppenfalbe, Frostschimmel, Waldwolf, Rotfuchs, Wildkeiler, Zottelbär, Kronenhirsch, Wiesenhase, Kuh und Schwein. Bei Pferden auch Sattel und Reiter, beim Falben zusätzlich Kutschgeschirr. |
 | Sichtbare Ausrüstung | Unter **Grafik & Kamera → Aussehen der Figur** lassen sich der Helm und bei aktivem Zauberstab der Schild getrennt ausblenden. Die Einstellungen gelten pro Figur in beiden Qualitätsstufen. Andere Spieler sehen dieselbe Änderung. Belegte Plätze, Schutz, Runen und Setboni bleiben erhalten. |
 | 3D-Vorschau | Vier Völker in [Die vier Völker](https://eichenwacht.klue.de/voelker.html). Gebäude und Fahrzeuge in [Ortschaften](https://eichenwacht.klue.de/ortschaften.html), darunter drei Spielerhäuser innen und außen, neun Betriebe mit Personal, der Königshof, vier Schiffstypen, die Postkutsche, zwei Truhen und Eisenerz. |
-| Grafik | Stilisierte 3D-Modelle. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
+| Grafik | Stilisierte 3D-Modelle. GPU-Instancing für Eisenadern, Stämme, Baumkronen und Zauberpartikel. Blattgruppen verwenden gebogene Flächen mit ausgeschnittenen Blättern. Manche Tiere, Bauwerke und Ausrüstungsstücke haben weiterhin markante Kanten. Im sparsamen Modus entfallen gerichtete Schatten. Die Bewegung des Wassers ist ein visueller Effekt. |
 | iPad | Systemgesten am Rand können das native Vollbild beenden. Der Wiedereinstieg im Browser erfordert einen Fingertipp. Alternativ lässt sich Eichenwacht als Web-App vom Home-Bildschirm starten. |
 | Anmeldung | Neue Anmeldung nach gewöhnlichem Verbindungsabbruch, Serverabsturz, abgelaufener Übergabe oder ohne Sitzungsspeicher. Bereits offene ältere Clients einmal von Hand neu laden. Übernahme alter Figuren benötigt den bisherigen Browser-Schlüssel. Kontoname und Passwort lassen sich im Spiel noch nicht ändern. |
 | Internetbetrieb | Die Domain braucht einen passenden DNS-Eintrag. Bei der alten HTTP-Adresse ist der erste Aufruf bis zur Umleitung unverschlüsselt. Bei direktem lokalem Start bleibt TLS optional. |
@@ -324,7 +330,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] Auf dem iPad Air mit Grafikstufe Hoch mehrere Gegner im Nahkampf und unter Fernbeschuss vergleichen. Bei einem Aussetzer innerhalb von 30 Sekunden Bildpause, RTT, Paketabstand, Serverzeit und Takt festhalten.
+- [ ] Auf dem iPad Air mit Grafikstufe Hoch die Zeichenaufrufe und Bildpausen in Nordfrost bei gleicher Blickrichtung mit und ohne überlappende Flächenzauber vergleichen. Bei einem Aussetzer innerhalb von 30 Sekunden Bildpause, RTT, Paketabstand, Serverzeit und Takt festhalten.
 - [ ] Auf einem echten iPad längere Gaststubenbesuche mit vielen Gästen, die Tonwiedergabe und überlappende Zaubereffekte auf Lesbarkeit und Bildrate prüfen. Bei einer gemeinsamen Fahrt die Sicht von Passagieren und Steuermann vergleichen.
 
 - [ ] Alle Körpergrößen mit Umhang, Schild und Reittier auf einem echten iPad prüfen. Die Browseransicht ersetzt keine Bildratenmessung am Gerät.
@@ -425,6 +431,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.5** hat alle 678 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Instanzen, den Wechsel beim Abbau und Fällen, bewegte Kronen, Schatten außerhalb des Bildes sowie die Wiederverwendung von Geländegittern und Partikeldaten. In einer isolierten Spielwelt mit fünf Wölfen, Feuerwand, Frostfeld und Wirbelsturm bei vielen Eisenadern erfasste Chromium mit WebGL in Bildern mit Schattenaktualisierung 113–123 statt 375–382 Zeichenaufrufe. Das entspricht rund 69 % weniger Aufrufen bei jeweils etwa 1,74 Millionen Dreiecken. In separaten Vergleichsszenen blieb die Dreieckszahl für Wald und Erz exakt gleich. Der Pixelvergleich zeigte kleine Rundungsabweichungen. Fünf Vergleichsbilder der Zauber waren pixelgleich. Der Test mit Software-Rendering erlaubt keine Vorhersage der Bildrate auf dem iPad.
 - **1.1.4** hat alle 673 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Nah- und Fernmodelle aller 48 Arten, Sichtfeld, Schatten, Wiesen und Messwerte. Chromium mit WebGL und simulierten Touch-Eingaben prüfte den Schalter, Hoch- und Querformat und eine absichtlich ausgelöste Bildpause. Bei 1024 × 768 und doppelter Auflösung sank die Zahl gezeichneter Dreiecke in Bildern mit Schattenaktualisierung und acht nahen Wölfen von rund 1,62 auf 1,48 Millionen. Die Wölfe selbst behielten zusammen 381.520 Dreiecke. Acht entfernte Knochenknechte außerhalb des Bildes verursachten in der Vergleichsszene keine Zeichenaufrufe mehr. Die Bildrate auf einem physischen iPad Air ist noch offen.
 - **1.1.3** hat alle 660 Tests und die Handbuchprüfung bestanden. Neun neue Tests prüfen unter anderem Fernkampf mit Flugzeit, Verlangsamung, Flucht, Nachbrennen, Deckung, Zielwechsel und Rückkehr ohne Spieler in der Nähe. In 90 zusätzlichen Läufen auf freier Strecke erreichte ein Stufe-4-Wolf bei anhaltendem Beschuss aus normaler Maximalreichweite den laufenden Angreifer mit Zauberstab, Bogen oder Armbrust. Die Angriffe trafen in dieser Simulation immer. Chromium prüfte das Ein- und Ausblenden des orangefarbenen Warnrings in einer isolierten Spielwelt.
 - **1.1.2** hat alle 651 Tests und die Handbuchprüfung bestanden. Lokale Spielsimulationen prüfen Uferwege um Drachensee, Glasfjord und Nachtspiegel, eine Verfolgung mit reduzierter Trefferstärke bei leerer Ausdauer sowie den Abbruch des Schwimmtrainings. Die Browserprüfung umfasst 28 Kombinationen auf sieben Bildschirmgrößen und eine Spielrunde im Königsforst mit drei Testmitgliedern bei 1024 × 768. WebGL-Prüfszenen zeigen Wald, Frostwald, Steppe und Vogelflug. Ein physisches iPad war nicht Teil des Tests.

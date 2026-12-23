@@ -61,9 +61,12 @@ function sigil(scene) {
     float band(float r,float s){return 1.-smoothstep(.006,.021,abs(r-s));}
     void main(){
       float r=length(q);
-      float a=atan(q.y,q.x+.00001);
       float n=texture2D(noiseMap,q*.48+vec2(.01*clock,.0)).a;
       float stone=texture2D(noiseMap,q*.23).a;
+      // Outside a disc alpha is exactly zero. Keep texture derivatives
+      // uniform, but skip the expensive ice fracture in the corners.
+      if(shade>=.5 && r>=1.) discard;
+      float a=atan(q.y,q.x+.00001);
       float edge=band(r,.963);
       float body=.24+.21*n;
       float shine=0.;
@@ -97,7 +100,11 @@ function sigil(scene) {
   scene.add(m)
   return m
 }
-function place(m, o, r, width, shade) {
+function matches(old, o) {
+  return old.start === o.start && old.a === o.a && old.x === o.x && old.z === o.z &&
+    old.key === o.key && old.blast === o.blast
+}
+function place(m, o, r, width) {
   const { position, uv } = m.geometry.attributes
   const c = cos(o.a),
     s = sin(o.a)
@@ -109,18 +116,44 @@ function place(m, o, r, width, shade) {
     position.setXYZ(i, x, ground(x, z) + 0.085, z)
   }
   position.needsUpdate = true
-  m.material.uniforms.tint.value.set(colors[o.key])
-  m.material.uniforms.shade.value = shade
-  m.userData.start = o.start
-  m.userData.a = o.a
-  m.userData.x = o.x
-  m.userData.z = o.z
-  m.userData.key = o.key
-  m.userData.blast = o.blast
+  const { start, a, x, z, key, blast } = o
+  m.userData = { start, a, x, z, key, blast, points: [] }
 }
 export function fieldEffects(scene, fx) {
   const pool = []
   const { ribbon, light, shard, star, leaf, flame } = fx
+  // Streams consume a whole ribbon synchronously. Keep its samples distinct
+  // until the strip is written, then reuse them for the next strip.
+  const path = Array.from({ length: 33 }, () => vec())
+  const point = vec(), end = vec()
+  function prepare(index, o, r, def) {
+    const m = (pool[index] ??= sigil(scene))
+    if (matches(m.userData, o)) return m
+    // When a preceding field expires, move only the cached terrain data.
+    // Mesh order, materials and transparent sorting stay tied to their slots.
+    let j = index + 1
+    while (j < pool.length && !matches(pool[j].userData, o)) j++
+    if (j === pool.length) {
+      place(m, o, r, def.width || r)
+      m.material.uniforms.tint.value.set(colors[o.key])
+      m.material.uniforms.shade.value =
+        def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
+    } else {
+      const other = pool[j]
+      const pos = m.geometry.attributes.position
+      const old = m.userData
+      m.geometry.setAttribute('position', other.geometry.attributes.position)
+      other.geometry.setAttribute('position', pos)
+      m.userData = other.userData
+      other.userData = old
+      for (const key of ['tint', 'shade']) {
+        const value = m.material.uniforms[key].value
+        m.material.uniforms[key].value = other.material.uniforms[key].value
+        other.material.uniforms[key].value = value
+      }
+    }
+    return m
+  }
   function wall(o, t, r, fade, low) {
     const c = cos(o.a),
       s = sin(o.a)
@@ -154,6 +187,7 @@ export function fieldEffects(scene, fx) {
   }
   function vortex(o, t, r, fade, low) {
     const p = floor(o, 0.07)
+    const steps = low ? 14 : 32
     fx.funnel(p, 0xa1ffe3, fade, r * 0.89, 4.35, r * 0.89, t * 1.6)
     for (let i = 0; i < (low ? 4 : 8); i++) {
       ribbon(
@@ -162,9 +196,10 @@ export function fieldEffects(scene, fx) {
         fade * 0.84,
         (k) => {
           const f = (i + k) / (low ? 4 : 8)
-          return around(p, t * 5.7 + i * 2.4 + k * 5, r * (0.14 + 0.72 * f ** 1.35), f * 3.93)
+          const a = t * 5.7 + i * 2.4 + k * 5, d = r * (0.14 + 0.72 * f ** 1.35)
+          return path[Math.round(k * steps)].set(p.x + d * sin(a), p.y + f * 3.93, p.z + d * cos(a))
         },
-        low ? 14 : 32,
+        steps,
         true
       )
     }
@@ -175,26 +210,29 @@ export function fieldEffects(scene, fx) {
       leaf(q, i % 2 ? 0xb5e671 : 0xffcf84, fade * sin(f * PI), 0.063, 0.23, 0.09, a, t * 7 + i)
     }
   }
-  function storm(o, t, r, fade, low) {
+  function storm(o, t, r, fade, low, points) {
     const hail = o.key === 'hail'
     const count = hail ? (low ? 29 : 62) : low ? 5 : 9
     for (let i = 0; i < count; i++) {
       const time = t * (hail ? 1.86 : 1) + i * 0.618
-      const f = time % 1,
-        a = i * 2.4 + Math.floor(time) * 1.62
-      const d = r * Math.sqrt((i * 0.413 + 0.19) % 1) * 0.92
-      const b = at(o.x + d * cos(a), o.z + d * sin(a), 0.12)
+      const f = time % 1, cycle = Math.floor(time)
+      if (points[i]?.cycle !== cycle) {
+        const a = i * 2.4 + cycle * 1.62
+        const d = r * Math.sqrt((i * 0.413 + 0.19) % 1) * 0.92
+        points[i] = { cycle, a, base: at(o.x + d * cos(a), o.z + d * sin(a), 0.12) }
+      }
+      const b = point.copy(points[i].base)
       if (f < 0.77) {
         const h = (1 - (f / 0.77) ** 1.5) * 9
-        b.add(vec(-0.35 * h, h, -0.2 * h))
-        const end = b.clone().add(vec(-0.84, 2.4, -0.48))
+        b.add(end.set(-0.35 * h, h, -0.2 * h))
+        end.set(b.x - 0.84, b.y + 2.4, b.z - 0.48)
         if (hail) {
           shard(b, 0x9fe5ff, fade, 0.076, 0.39, 0.084, 1, -0.38)
-          ribbon(0xb7eaff, 0.068, 0.88 * fade, (u) => end.clone().lerp(b, u), 3, true)
+          ribbon(0xb7eaff, 0.068, 0.88 * fade, (u) => path[Math.round(u * 3)].copy(end).lerp(b, u), 3, true)
         } else fx.comet(b, end, 0.34, fade, t + i, true)
       } else {
         const k = (f - 0.77) / 0.23
-        if (hail) star(b, 0xd2ffff, fade * (1 - k), 0.21, 0.69, 0.21, a, k)
+        if (hail) star(b, 0xd2ffff, fade * (1 - k), 0.21, 0.69, 0.21, points[i].a, k)
         else fx.erupt(b, 1.23, k, fade)
       }
     }
@@ -207,24 +245,8 @@ export function fieldEffects(scene, fx) {
       const t = (clock - o.start) * 0.001,
         fade = Math.min(1, (o.until - clock) / 370)
       const r = def.trigger && !o.blast ? def.trigger : def.r
-      const m = (pool[used] ??= sigil(scene))
-      used++
-      const old = m.userData
-      if (
-        old.start !== o.start ||
-        old.a !== o.a ||
-        old.x !== o.x ||
-        old.z !== o.z ||
-        old.key !== o.key ||
-        old.blast !== o.blast
-      )
-        place(
-          m,
-          o,
-          r,
-          def.width || r,
-          def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
-        )
+      const m = prepare(used++, o, r, def)
+      const { points } = m.userData
       m.visible = true
       m.material.uniforms.clock.value = t
       m.material.uniforms.fade.value = fade
@@ -235,7 +257,8 @@ export function fieldEffects(scene, fx) {
         const s = cap(t / 0.55) * fade
         for (let i = 0; i < 10; i++) {
           const a = (i * tau) / 10
-          const q = floor(around(o, a, r * 0.73), 0.16 * s)
+          const q = point.copy((points[i] ??= floor(around(o, a, r * 0.73))))
+          q.y += 0.16 * s
           fx.shard(q, 0xff9632, s, 0.106, 0.47 * s, 0.1, a, -0.74)
           star(
             floor(around(o, a + t * 0.74, r * 0.43), 0.16 + 0.056 * sin(t * 6)),
@@ -254,14 +277,18 @@ export function fieldEffects(scene, fx) {
         for (let i = 0; i < count; i++) {
           const f = (t * 0.44 + i * 0.618) % 1,
             a = i * 2.4
-          const q = floor(around(o, a, r * (0.87 + 0.09 * sin(i))))
-          const h = (0.32 + 0.5 * cos(i * 7.32) ** 2) * fade * cap(t * 3 + 0.4)
+          const ice = (points[i] ??= {
+            base: floor(around(o, a, r * (0.87 + 0.09 * sin(i)))),
+            height: 0.32 + 0.5 * cos(i * 7.32) ** 2,
+          })
+          const q = point.copy(ice.base)
+          const h = ice.height * fade * cap(t * 3 + 0.4)
           q.y += h * 0.38
           shard(q, 0x9eefff, fade, 0.16, h, 0.13, a, 0.41)
           q.y += f * 1.38
           star(q, 0xc0ffff, (1 - f) * fade, 0.051, 0.14, 0.05, a, t)
         }
-      } else storm(o, t, r, fade, low)
+      } else storm(o, t, r, fade, low, points)
     }
     for (let i = used; i < pool.length; i++) pool[i].visible = false
   }
