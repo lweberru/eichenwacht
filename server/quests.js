@@ -113,7 +113,8 @@ export class Quests {
         continue
       }
       n.phase += dt * 0.48
-      n.z = byId(n.id).z + Math.sin(n.phase) * 1.25
+      const patron = byId(n.id)
+      n.z = patron.z + Math.sin(n.phase) * patron.walkRadius
       n.a = Math.cos(n.phase) > 0 ? 0 : Math.PI
     }
   }

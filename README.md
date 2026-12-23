@@ -74,7 +74,7 @@ Unter **O → Grafik & Kamera → Aussehen der Figur** kannst du **Helm ausblend
 
 Unter **H → Heim & Tiere → Bestiarium** siehst du die 46 Arten der Spielwelt sowie Kuh und Schwein. Die sichtbaren Einträge zeigen die Bewegungen der Spielmodelle. Mit der Systemeinstellung für reduzierte Bewegung bleiben die Bilder ruhig. Über die Reiter kannst du unter anderem nach Pferden, Orks und zähmbaren Tieren filtern.
 
-Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) hat 68 Ansichten. Neu sind die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), 24 weitere Orte und das [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
+Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) hat 77 Ansichten. Wähle zum Beispiel den [Ortskern von Lichtfurt](https://eichenwacht.klue.de/ortschaften.html#town0), den [Schlosspark](https://eichenwacht.klue.de/ortschaften.html#gardens) oder das [Rathaus](https://eichenwacht.klue.de/ortschaften.html#council). Dazu kommen die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), 24 weitere Orte und das [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
 
 Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
 
@@ -311,15 +311,23 @@ Wähle die aktuelle Etappe im Buch. Die goldene Raute auf der Karte führt dich 
 
 Die 16 Kapitel haben mehrere Wege. Für die gefährlicheren Abschnitte lohnt sich ein Team. Siege werden in derselben Instanz bis 18 Meter Entfernung für passende Ziele mitgezählt. Alle treffen ihre eigenen Entscheidungen. Nach dem Abschluss erhält deine Figur 1.200 Gold, einen Titel, ein Andenken für den Spieltisch und ein legendäres Ausrüstungsteil deiner Wahl. Fürs Anlegen gelten die üblichen Voraussetzungen.
 
+## Gassen und Plätze
+
+Am **Marktplatz** erkennst du die Ortsmitte an der Windrose im Pflaster. Am gestreiften Stand kannst du handeln. Die kleineren Sonnenmosaike markieren den **Rathausplatz**. Die Turmuhr zeigt die Spielzeit an. Die Rathäuser und die Wohnhäuser der Stadtviertel kannst du von außen betrachten. Durch die Ladentüren kommst du wie bisher mit **E** oder per Antippen.
+
+Von der Ortsmitte weisen dir gepflasterte Gassen und nachts die Laternen den Weg zu den Geschäften. Auf der Umgebungskarte stehen die Namen der Plätze. Im [Handbuch](HANDBUCH.md#plätze-und-marktstände) findest du die Koordinaten aller sieben Marktplätze, Händlerstände und Rathausplätze.
+
+In **Goldhain** geht es vom Markt westwärts zum Kronenbrunnen. Folge einem der Wege zwischen den Rosenbeeten nach Norden zum Tor von Schloss Abendrot. Der Rathausplatz liegt südlich des Marktes. Die Post ist jetzt südwestlich des Parks.
+
 ## Gespräche am Stadtplatz und am Markt
 
-Die 19 Gesprächspartner begrüßen dich von sich aus, sobald du bis auf 2,6 m herankommst, am Königshof bis auf 2,9 m. Sie erkennen frühere Begegnungen und weisen auf offene Aufträge oder abholbereite Belohnungen hin. Nur du siehst die Sprechblase und die Nachricht im Protokoll. Über **Porträt → Sprachausgabe → NPCs** kannst du sie auch hören. Für die kurzen, vorab geschriebenen Zurufe wird der KI-Dienst nicht aufgerufen. Das Gesprächsfenster bleibt geschlossen. Zwischen Zurufen liegen mindestens acht Sekunden. Dieselbe Person grüßt frühestens nach 90 Sekunden und erst, wenn du mehr als 4,5 m weg warst.
+Die 21 Gesprächspartner begrüßen dich von sich aus, sobald du bis auf 2,6 m herankommst, am Königshof bis auf 2,9 m. Sie erkennen frühere Begegnungen und weisen auf offene Aufträge oder abholbereite Belohnungen hin. Nur du siehst die Sprechblase und die Nachricht im Protokoll. Über **Porträt → Sprachausgabe → NPCs** kannst du sie auch hören. Für die kurzen, vorab geschriebenen Zurufe wird der KI-Dienst nicht aufgerufen. Das Gesprächsfenster bleibt geschlossen. Zwischen Zurufen liegen mindestens acht Sekunden. Dieselbe Person grüßt frühestens nach 90 Sekunden und erst, wenn du mehr als 4,5 m weg warst.
 
 In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest du drei Zeuginnen. Frag **Mira**, warum sie das Mühlrad angehalten hat. Sprich danach mit **Tilda** über die Vögel am Rand der Fährliste und frag **Hanne** am Markt nach dem Gewicht der Säcke. Du kannst einer Person erzählen, was du von einer anderen gehört hast. Ob sie dir glaubt, hängt von ihrer eigenen Geschichte ab.
 
 - Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
 - Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
-- Die 19 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Die 21 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
 - Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
 
 ![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
@@ -332,7 +340,7 @@ Der Server speichert die letzten sechs Frage-Antwort-Paare pro Spielfigur und Pe
 
 ## Nebenaufträge in den fünf Orten
 
-In Lichtfurt gehen drei, in den übrigen Städten je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
+In Lichtfurt gehen drei, in Frostwacht, Dornhafen, Goldhain und Falkenfels je zwei [Kontaktpersonen](HANDBUCH.md#aufträge-unter-j) am Stadtplatz entlang und bleiben stehen, wenn du dich näherst. Im Auftragsbuch findest du Beruf, Ort und Entfernung mit Richtung. Auf der Karte **M** und der Minikarte sind die Personen goldfarben markiert.
 
 1. Wähle **Auftrag annehmen**. Pro Figur kann ein Auftrag je Person gleichzeitig laufen. Angebote ohne Zusage verfallen beim Abmelden.
 2. Sammle die angegebene Ware oder stelle sie unter **C** her. Nur eigene Erfolge nach der Annahme zählen. Gekaufte Waren im Rucksack allein reichen nicht. Bei einem Erkundungsziel folgst du der türkisen Markierung und näherst dich dem Ort bis auf sechs Meter.

@@ -29,6 +29,8 @@ export const residents3D = {
   oda: costume(1, 2, 1, 1, 1, 2, 'wrap', 0x772338, 'amulet1'),
   tamo: costume(0, 0, 2, 1, 4, 3, 'brim', 0x5e4129),
   pera: costume(1, 0, 2, 0, 5, 2, 'laurel', 0xe77928, 'amulet2'),
+  ilka: costume(1, 2, 1, 3, 4, 3, 'wrap', 0x426e43),
+  bent: costume(0, 0, 3, 1, 3, 4, 'cap', 0x39648a, 'amulet2'),
   vale: costume(0, 1, 3, 1, 5, 1, 'feather', 0x694376, 'amulet3'),
   aldren: costume(0, 0, 3, 3, 6, 2, 'crown', 0xb51926, 'amulet4,cloak'),
   siva: costume(1, 0, 3, 1, 7, 1, 'circlet', 0x70309b, 'amulet3'),

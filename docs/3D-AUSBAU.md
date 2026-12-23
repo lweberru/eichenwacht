@@ -111,6 +111,20 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 
 ---
 
+### Ortsgrundrisse und Plätze · 1.0.2
+
+- [x] [Lichtfurt](https://eichenwacht.klue.de/ortschaften.html#town0) · Mühlenweg und Brückenviertel
+- [x] [Frostwacht](https://eichenwacht.klue.de/ortschaften.html#town1) · Erzmarkt und Eisgärten
+- [x] [Dornhafen](https://eichenwacht.klue.de/ortschaften.html#town2) · Kaigasse, Segelmacher und Salzhöfe
+- [x] [Goldhain](https://eichenwacht.klue.de/ortschaften.html#town3) · Kronenfeld, Honigmarkt, Rosentor und [Schlosspark](https://eichenwacht.klue.de/ortschaften.html#gardens)
+- [x] [Falkenfels](https://eichenwacht.klue.de/ortschaften.html#town4) · Falkenhorst und Passmarkt
+- [x] [Weidenbrück](https://eichenwacht.klue.de/ortschaften.html#town5) · Dorfanger und Ilkas Stand
+- [x] [Hochquell](https://eichenwacht.klue.de/ortschaften.html#town6) · Passweg und Bents Stand
+- [x] Zugänge zu den Hafenämtern von Dornhafen, Eisbucht, Südkap und Nordlicht
+- [x] Sieben Marktplätze und sieben [Rathäuser](https://eichenwacht.klue.de/ortschaften.html#council) mit eigenen Vorplätzen, Ortsfarben und funktionierender Uhr. Die Rathäuser haben noch keinen Innenraum.
+
+Die Wegpunkte in `client/streets.js` sind relative Weltmeter. Die Aufstellung erfolgt nach der bisherigen Objektvergabe und vor dem räumlichen Index, damit bestehende Kennungen gültig bleiben. Der Server verwendet dieselben Positionen wie die Darstellung. `client/pavement.js` schneidet die Pflastersteine an den Wegkanten zu und fasst sie pro Block zu einem Mesh zusammen. `client/civic.js` ergänzt die Fachwerkmodelle um Turm, Uhr und Parkausstattung. Nach einer Änderung der Grundrisse mit `node tools/chart.mjs` die Karte und mit `npm run handbuch` die Ortslisten neu erzeugen.
+
 ## Phase 3 · Straßenlaternen & Tag-/Nacht-Atmosphäre in den Ortschaften
 
 - [x] **Mittelalterliche Straßenlaternen** (geschmiedete Hängelaterne an Eichenholzpfosten auf Steinsockel – `client/art/buildings/streetlamp.glb`, 263 KB, alle 63 Ortslaternen, `0.75.0`)

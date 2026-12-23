@@ -35,6 +35,8 @@ const roles = {
   tamo: 25,
   pera: 5,
   vale: 34,
+  ilka: 27,
+  bent: 29,
   chronist: 22,
   maera: 14, jonna: 31, grete: 16, marten: 23,
 }

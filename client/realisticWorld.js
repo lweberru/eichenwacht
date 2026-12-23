@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { dwellings, fitHouse } from './homes3d.js'
-import { windmillRotor, doorstep } from './models.js'
+import { windmillRotor, doorstep, model as makeProp } from './models.js'
 import { lightWindows } from './windowLights.js'
 import { assembledSite, landmarkKey, makeSite, sites } from './landmarkModels.js'
 import { campsite, kindle } from './campsite.js'
@@ -71,6 +71,7 @@ export function buildingKeyFor(o) {
   if (o.type === 'stall') return 'stall'
   if (o.type === 'well') return 'well'
   if (o.type === 'palace') return 'palace'
+  if (o.type === 'hall') return 'house-tall'
   if (o.type === 'barn' || o.type === 'farm') return 'barn'
   if (o.type === 'watch' || o.type === 'tower' || o.type === 'keep') return 'watchtower'
   if (o.type === 'lodge') return 'orc-lodge'
@@ -107,6 +108,8 @@ export function preloadBuilding(key) {
     .then((gltf) => {
       const cast = CAST_SHADOW_KEYS.has(key) || Object.hasOwn(sites, key) || key === 'bivouac'
       const box = new T.Box3().setFromObject(gltf.scene)
+      const extent = box.getSize(new T.Vector3())
+      gltf.scene.userData.footprint = Math.max(extent.x, extent.z)
       if (key === 'bivouac') {
         const size = box.getSize(new T.Vector3())
         gltf.scene.scale.multiplyScalar(Math.min(2.42 / size.x, 1.76 / size.z))
@@ -180,6 +183,18 @@ export function realisticProp(key, o) {
   group.position.set(o.x, 0, o.z)
   group.rotation.y = o.a || 0
   if (o.type === 'house') fitHouse(group, model, o, doorstep)
+  // Scale the shared roofs to their actual parcel. A row of small houses
+  // otherwise has eaves crossing the alley and hiding adjacent doorways.
+  if (o.type === 'district' || o.type === 'venue' || o.type === 'inn') {
+    model.scale.multiplyScalar(Math.min(1, (2.05 * o.r) / model.userData.footprint))
+  }
+  if (o.type === 'hall') {
+    model.scale.set(0.94, 0.78, 0.84)
+    model.position.z = -0.57
+    const tower = makeProp({ type: 'hall', style: o.style, x: 0, z: 0 })
+    group.add(tower)
+    group.setHour = tower.setHour
+  }
   if (key === 'south-beacon') {
     const basket = new T.Group()
     basket.position.y = model.userData.peak - 0.74

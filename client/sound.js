@@ -4,6 +4,7 @@ import { library, orchestra } from './orchestra.js'
 import { bar } from './tavern.js'
 import { sceneFor } from './music.js'
 import { species } from './depths.js'
+import { pavingAt } from './streets.js'
 import { road, bank, swimming } from './land.js'
 
 const hz = (m) => 440 * 2 ** ((m - 69) / 12)
@@ -633,7 +634,7 @@ export function soundscape(host = window) {
             note('effect', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
           }
         } else {
-          const hard = sky === 'cave' || road(p.x, p.z) < 0
+          const hard = sky === 'cave' || road(p.x, p.z) < 0 || !!pavingAt(p.x, p.z)
           noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
           note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
         }

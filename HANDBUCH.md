@@ -652,6 +652,18 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | Weidenbrück | Holzfällerdorf | -492 | -44 | 32 m | – |
 | Hochquell | Passdorf | -315 | -508 | 29 m | – |
 
+## Plätze und Marktstände
+
+| Ort | Marktplatz | Marktstand | Rathausplatz |
+| --- | --- | --- | --- |
+| Lichtfurt | 0,0 / 0,0 | 6,6 / -4,9 | -7,0 / 9,0 |
+| Frostwacht | -64,0 / -263,0 | -58,0 / -258,0 | -76,0 / -263,0 |
+| Dornhafen | 229,0 / 86,0 | 236,0 / 82,0 | 239,0 / 100,0 |
+| Goldhain | -122,0 / 212,0 | -128,0 / 208,0 | -122,0 / 229,0 |
+| Falkenfels | -253,0 / -70,0 | -260,0 / -69,0 | -253,0 / -79,0 |
+| Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -504,0 / -39,0 |
+| Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -305,0 / -514,0 |
+
 ## Poststellen und Häfen
 
 | Haltestelle | Schalter bei X / Z | Direkte Ziele |
@@ -659,14 +671,14 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | Post · Lichtfurt | -10,9 / -8,5 | Frostwacht, Dornhafen, Goldhain, Falkenfels |
 | Post · Frostwacht | -75,0 / -271,0 | Lichtfurt, Hochquell |
 | Post · Dornhafen | 218,0 / 79,0 | Lichtfurt, Goldhain |
-| Post · Goldhain | -133,0 / 219,0 | Lichtfurt, Dornhafen, Falkenfels |
+| Post · Goldhain | -142,3 / 230,0 | Lichtfurt, Dornhafen, Falkenfels |
 | Post · Falkenfels | -262,0 / -80,0 | Lichtfurt, Goldhain, Weidenbrück |
-| Post · Weidenbrück | -490,1 / -38,3 | Falkenfels, Hochquell |
-| Post · Hochquell | -309,2 / -506,5 | Weidenbrück, Frostwacht |
-| Hafen · Dornhafen | 238,0 / 90,4 | Eisbucht, Südkap |
-| Hafen · Eisbucht | 235,6 / -201,3 | Nordlicht, Dornhafen |
-| Hafen · Südkap | 285,3 / 241,7 | Dornhafen |
-| Hafen · Nordlicht | 287,0 / -490,4 | Eisbucht |
+| Post · Weidenbrück | -489,3 / -31,1 | Falkenfels, Hochquell |
+| Post · Hochquell | -301,1 / -495,7 | Weidenbrück, Frostwacht |
+| Hafen · Dornhafen | 237,5 / 107,7 | Eisbucht, Südkap |
+| Hafen · Eisbucht | 240,9 / -200,9 | Nordlicht, Dornhafen |
+| Hafen · Südkap | 290,7 / 242,1 | Dornhafen |
+| Hafen · Nordlicht | 285,9 / -484,8 | Eisbucht |
 
 ## Reisezeiten in beiden Richtungen
 
@@ -691,13 +703,13 @@ Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein dire
 
 | Ort | Bäckerei | Fischhandel | Schmiede | Wirtshaus |
 | --- | --- | --- | --- | --- |
-| Lichtfurt | 3,3 / -14,0 | -47,1 / 10,9 | 32,3 / -5,3 | -15,0 / 4,0 |
-| Frostwacht | -62,0 / -276,0 | -87,9 / -281,9 | -73,0 / -252,0 | -52,0 / -268,0 |
-| Dornhafen | 225,0 / 73,0 | 207,5 / 54,8 | 232,0 / 98,0 | 222,0 / 98,0 |
-| Goldhain | -119,0 / 200,0 | -83,7 / 239,0 | -169,9 / 212,1 | -111,0 / 220,0 |
-| Falkenfels | -248,0 / -59,0 | -295,1 / -56,8 | -242,0 / -79,0 | -260,0 / -60,0 |
-| Weidenbrück | -503,8 / -48,9 | -488,1 / -56,2 | -500,3 / -59,4 | -476,3 / -51,8 |
-| Hochquell | -325,5 / -500,8 | -315,9 / -490,5 | -332,5 / -509,4 | -327,8 / -520,3 |
+| Lichtfurt | 3,3 / -14,0 | -49,5 / 12,1 | 32,6 / -14,6 | -15,0 / 4,0 |
+| Frostwacht | -62,0 / -276,0 | -81,0 / -282,8 | -73,0 / -252,0 | -52,0 / -268,0 |
+| Dornhafen | 225,0 / 73,0 | 206,1 / 45,0 | 232,0 / 98,0 | 222,0 / 98,0 |
+| Goldhain | -119,0 / 200,0 | -86,0 / 235,7 | -168,6 / 207,3 | -111,0 / 220,0 |
+| Falkenfels | -248,0 / -59,0 | -293,8 / -58,9 | -242,0 / -79,0 | -260,0 / -60,0 |
+| Weidenbrück | -504,3 / -49,4 | -483,8 / -66,7 | -498,8 / -61,1 | -470,6 / -50,7 |
+| Hochquell | -326,3 / -502,8 | -315,6 / -488,4 | -339,2 / -508,6 | -333,0 / -517,4 |
 
 ## Sortiment der Fachgeschäfte
 
@@ -719,6 +731,8 @@ Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein dire
 | Dornhafen | Nele · Leuchtfeuerhüterin, Senn · Fährmann | Tamo · Schiffsausrüster |
 | Goldhain | Ida · Kräuterkundige, Lene · Papiermacherin | Pera · Gewürzhändlerin |
 | Falkenfels | Brann · Schlosser, Kuno · Bote | Vale · Pfandleiher |
+| Weidenbrück | – | Ilka · Holzhändlerin |
+| Hochquell | – | Bent · Salzhändler |
 
 Im Kronensaal von Schloss Abendrot im Nordwesten von Goldhain findest du König Aldren (König von Eichenwacht), Siva (Hofarchivarin), Ruen (Hauptmann der Wache). **E** öffnet das Kapitel und den Zugang zum freien Gespräch.
 

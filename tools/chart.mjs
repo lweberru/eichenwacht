@@ -2,6 +2,7 @@ import { bake } from './bake.mjs'
 await bake('karte.webp', async () => {
   const { trails, bank, biome, forest, river, BRIDGES, streamBridges, piers } = await import('/land.js')
   const { objects, random } = await import('/world.js')
+  const { lanes, plazas, park } = await import('/streets.js')
   const roll = random(2647),
     n = 3456,
     c = document.createElement('canvas')
@@ -75,6 +76,14 @@ await bake('karte.webp', async () => {
   }
   for (const p of trails) line(p, '#77523499', 3.65)
   for (const p of trails) line(p, '#efcf92', 2.2)
+  g.fillStyle = '#73905a'
+  g.fillRect(park.x - 8, park.z - 11.5, 16, 21)
+  for (const s of lanes) line([[s.x, s.z], [s.u, s.v]], '#e6c694', 2 * s.r)
+  for (const s of plazas) {
+    oval(s.x, s.z, s.r, s.r, '#c8965c')
+    oval(s.x, s.z, s.r - 0.6, s.r - 0.6, '#efd5a2')
+    oval(s.x, s.z, 1.8, 1.8, s.kind === 'market' ? '#9a532f' : '#3a666e')
+  }
   for (const pier of piers)
     line(
       [
@@ -190,14 +199,18 @@ await bake('karte.webp', async () => {
       type === 'stall' ||
       type === 'ruin' ||
       type === 'venue' ||
+      type === 'hall' ||
+      type === 'palace' ||
+      type === 'tailor' ||
       type === 'district'
     ) {
       g.save()
       g.translate(x, z)
       g.rotate(-o.a)
+      g.scale(o.r / 3.35, o.r / 3.35)
       g.fillStyle = '#412f2e'
       g.fillRect(-3, -2.5, 6.6, 6)
-      g.fillStyle = type === 'inn' ? '#ba5b30' : '#ffe19a'
+      g.fillStyle = type === 'hall' || type === 'palace' ? '#55819b' : type === 'inn' ? '#ba5b30' : '#ffe19a'
       g.fillRect(-2.77, -2.1, 5.6, 3.8)
       g.restore()
     }

@@ -282,7 +282,7 @@ test('Six regional battle themes change orchestration across three passes', () =
 })
 test('Fire costs reagents only for valid targets, survives a restart and delays regrowth until after the burn', () => {
   const { g, p, s } = setup()
-  const tree = objects.find((o) => o.type === 'tree' && o.x === 9.2)
+  const tree = objects.find((o) => o.type === 'tree' && o.id === 'o23')
   Object.assign(p, { x: tree.x - 2, z: tree.z })
   s.p.weapon = 'magic'
   const fire = (point) => g.handle(s, { op: 'cast', spell: 'fire', point })
@@ -641,7 +641,7 @@ test('Only a permitted tactic can affect a pending wave. No player names, invali
 
 test('Rain shortens burning. A large frost spell saves the tree and overlapping ice lasts until the last patch melts', () => {
   const { g, p, s } = setup()
-  const tree = objects.find((o) => o.type === 'tree' && o.x === 9.2)
+  const tree = objects.find((o) => o.type === 'tree' && o.id === 'o23')
   g.rules.weather = 'rain'
   assert.ok(g.elements.ignite(tree))
   assert.equal(g.elements.blazes[tree.id].until, g.now + 25000)

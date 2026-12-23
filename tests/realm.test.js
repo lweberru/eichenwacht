@@ -118,7 +118,7 @@ test('A new character has a minimal pack. Tailors enforce stock, distance, owner
 test('Distinct town sizes, free entrances, palace courtyard and interactive points reachable on foot', () => {
   assert.deepEqual(
     towns.map((t) => objects.filter((o) => o.type === 'district' && dist(t, o) < t.r).length),
-    [0, 6, 15, 29, 0],
+    [0, 5, 15, 25, 0],
   )
   assert.equal(new Set(towns.map((t) => t.r)).size, 5)
   for (const o of objects.filter((o) => ['piazza', 'district', 'tailor', 'palace'].includes(o.type)))

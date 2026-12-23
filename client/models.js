@@ -1,3 +1,5 @@
+import { clockTower, gardenSeat, royalFountain, roses } from './civic.js'
+import { pavingAt } from './streets.js'
 import { crestParts, shield as shieldOutline } from './heraldry.js'
 import { plantFoot, hipDrop, jumpGesture, seatFlex } from './locomotion.js'
 import { activityRig } from './activityRig.js'
@@ -1105,6 +1107,18 @@ export function model(o) {
       case 'tree':
         woodland(kind, cyl, shape)
         break
+      case 'hall':
+        clockTower(kind, { box, cyl, beam, lump, profile })
+        break
+      case 'parterre':
+        roses(kind, { cyl, lump, profile }, rnd)
+        break
+      case 'seat':
+        gardenSeat({ box, cyl })
+        break
+      case 'fountain':
+        royalFountain({ cyl, beam, lump, profile })
+        break
       case 'piazza':
         square(kind)
         break
@@ -1512,6 +1526,21 @@ export function model(o) {
     m.leaves = crown(kind)
     m.add(m.leaves)
   }
+  if (t === 'hall') {
+    const hands = [0.52, 0.79].map((length, i) => {
+      const hand = cached('dial/' + i, () => {
+        box(0xffdf78, 0, length * 0.39, 0, i ? 0.043 : 0.079, length, 0.028)
+        cyl(gold, 0, 0, 0, 0.095, 0.05, 1, 12, PI / 2)
+      })
+      hand.position.set(0, 4.57, 3.32 + i * 0.04)
+      m.add(hand)
+      return hand
+    })
+    m.setHour = hour => {
+      hands[0].rotation.z = -hour * TAU / 12
+      hands[1].rotation.z = -hour * TAU
+    }
+  }
   if (t === 'mill') m.rotor = part(m, 0, 5.35, 2.04, 'sails', sails)
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
@@ -1660,6 +1689,7 @@ export function meadow(X, Z, lite = false) {
       0.62
     )
       continue
+    if (pavingAt(x, z, 0.32)) continue
     if (bridge({ x, z }) || (Math.abs(x - pier.x) < 7 && Math.abs(z - pier.z) < 2.1)) continue
     if (Math.abs(x + 140) < 5 && z >= 190 && z < 209) continue
     if (towns.slice(1).some((t) => Math.hypot(x - t.x, z - t.z) < 8)) continue
@@ -1868,6 +1898,8 @@ const costumes = {
   aldren: [0xe6e1d7, 'king', 0x9e2736],
   siva: [0x462024, 'kerchief', 0x7f4f8d],
   ruen: [0x412c22, 'helmet', 0x294375],
+  ilka: [0x38212a, 'wrap', 0x426e43],
+  bent: [0xa95e31, 'cap', 0x39648a],
   vale: [0x28212c, 'brim', 0x694376],
 }
 const sigilMaterial = new T.MeshBasicMaterial({

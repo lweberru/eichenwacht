@@ -218,6 +218,26 @@ export const lore = {
       'Sanft und sinnlich. Beschreibe, was du riechen und schmecken kannst. Sei vorsichtig mit Schlüssen.',
     question: 'Was blieb an deiner Nadel hängen?',
   },
+  ilka: {
+    call: 'Riech mal. Das hier ist frische Weide!',
+    everyday: 'Meine Tochter kerbt jeden Stamm mit einem Fisch. Gestern hat sie zum ersten Mal einen Hecht geschnitzt, mit einzelnen Schuppen.',
+    greeting: 'Auf dem Markt von Weidenbrück wird Holz nach Klang gehandelt. Klopf mal mit dem Knöchel dagegen.',
+    past: 'Als die alte Brücke brach, hielt ich mich mit meinem Bruder eine Nacht an einem Weidenstamm fest. An seinen Ringen konnte ich später das Jahr der großen Flut ablesen.',
+    bond: 'Der Zimmermann hebt mir die alten Brückenbalken auf. In einem steckt noch das Messer meines Bruders.',
+    aim: 'Aus dem ersten geretteten Balken soll eine Bank werden, von der aus wir beide aufs Wasser schauen können.',
+    voice: 'Warmherzig und handfest. Erkläre Holz mit allen Sinnen. Sprich von deiner Familie, wenn jemand nach der Brücke fragt.',
+    question: 'Warum klopfst du auf jeden Stamm?',
+  },
+  bent: {
+    call: 'Eine Prise für den Weg über den Pass?',
+    everyday: 'Jeden Morgen lege ich drei Salzkörner aufs Fensterbrett. Kleben sie zusammen, kommt der Nebel meist noch vor der Post.',
+    greeting: 'Willkommen in Hochquell. Hast du unten im Tal schon die ersten Wolken gesehen?',
+    past: 'Ich trug früher Salz über den Pass. Einmal riss mir der Sack im Schnee. Der schwarzen Spur von meinem geflickten Stiefel folgten am Abend noch sechs verirrte Leute ins Dorf.',
+    bond: 'Eine davon war die Bäckerin. Bis heute legt sie mir beim ersten Schneefall einen Laib mit schwarzer Kruste zurück.',
+    aim: 'Ich sammle bei den Fuhrleuten Berichte über sichere Rastplätze für die nächste Schneesaison.',
+    voice: 'Bedächtig und trocken. Achte auf Wetterzeichen und erzähle von den kleinen Zufällen einer Reise.',
+    question: 'Warum ist dein Stiefel hier am Stand ausgestellt?',
+  },
   vale: {
     call: 'Nur herein. Was hast du mir heute mitgebracht?',
     everyday:

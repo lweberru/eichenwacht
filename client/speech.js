@@ -22,6 +22,8 @@ const profiles = {
   tamo: [16, 0.95, 0.96],
   pera: [17, 1.07, 1.07],
   vale: [18, 0.92, 1.03],
+  ilka: [20, 1.05, 0.94],
+  bent: [21, 0.94, 1.02],
   chronist: [19, 0.98, 0.93],
 }
 function profile(id) {

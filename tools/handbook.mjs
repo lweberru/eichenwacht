@@ -1,5 +1,6 @@
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
+import { plazas } from '../client/streets.js'
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
@@ -54,7 +55,7 @@ import {
   speedBonus,
   weaponBonus,
 } from '../client/progression.js'
-import { landmarks, towns, spells, recipes, names, skills } from '../client/world.js'
+import { landmarks, spells, recipes, names, skills } from '../client/world.js'
 import { depths, floors, species } from '../client/depths.js'
 
 const out = []
@@ -452,6 +453,16 @@ table(
 )
 const coordinates = (p) => [p.x, p.z].map((n) => n.toFixed(1).replace('.', ',')).join(' / ')
 table(
+  'Plätze und Marktstände',
+  ['Ort', 'Marktplatz', 'Marktstand', 'Rathausplatz'],
+  settlements.map((t, i) => [
+    t.name,
+    coordinates(t),
+    coordinates(traders[i].market),
+    coordinates(plazas.find((s) => s.kind === 'council' && s.city === i)),
+  ]),
+)
+table(
   'Poststellen und Häfen',
   ['Haltestelle', 'Schalter bei X / Z', 'Direkte Ziele'],
   venues
@@ -504,14 +515,14 @@ table(
 table(
   'Gesprächspartner',
   ['Stadt', 'Am Stadtplatz', 'Am Markt'],
-  towns.map((t) => {
+  settlements.map((t) => {
     const contact = (n) => n.name + ' · ' + n.job
     return [
       t.name,
       patrons
         .filter((n) => n.city === t.name)
         .map(contact)
-        .join(', '),
+        .join(', ') || '–',
       contact(traders.find((n) => n.city === t.name)),
     ]
   }),

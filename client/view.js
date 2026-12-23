@@ -22,7 +22,8 @@ import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
 import { depthAt, species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
-import { darkness, burning } from './exploration.js'
+import { streetscape } from './pavement.js'
+import { darkness, burning, hour } from './exploration.js'
 import { realisticHero, isRealisticReady, avatarRevision } from './realisticHero.js'
 import { realisticPropKey, realisticProp } from './realisticWorld.js'
 import { beastKeyFor } from './beasts.js'
@@ -285,8 +286,8 @@ export function createView(canvas) {
     return l
   })
   const shopkeepers = new Map()
-  for (const [i, { x, z, id }] of traders.entries()) {
-    const n = hero('npc', i, undefined, id)
+  for (const { x, z, id, color } of traders) {
+    const n = hero('npc', color, undefined, id)
     n.position.set(x, 0, z)
     n.rotation.y = -0.83
     scene.add(n)
@@ -401,6 +402,10 @@ export function createView(canvas) {
     house: 12,
     palace: 21,
     district: 10,
+    hall: 11,
+    fountain: 5,
+    parterre: 6,
+    seat: 3,
     stall: 7,
     well: 6.5,
     lamp: 2.5,
@@ -472,12 +477,14 @@ export function createView(canvas) {
     dust.push(leaf)
     scene.add(leaf)
   }
+  const showStreets = streetscape(scene)
   function chunksNear(p) {
     const cx = Math.floor(p.x / 12),
       cz = Math.floor(p.z / 12),
       key = cx + ',' + cz
     if (key === lastZone) return
     lastZone = key
+    showStreets(p)
     for (const [k, m] of chunks) {
       let [x, z] = k.split(',').map(Number)
       if (Math.abs(x - cx) > 2 || Math.abs(z - cz) > 2) {
@@ -598,7 +605,7 @@ export function createView(canvas) {
         Math.abs(dz) > height / (scale * 2 * axes.sin) + 12
       )
         continue
-      if (o.type === 'peak') continue
+      if (o.type === 'peak' || o.type === 'piazza') continue
       if (['wheat', 'herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
       const cut =
@@ -676,6 +683,7 @@ export function createView(canvas) {
         m.rotation.set(pitch, fall.angle, 0, 'YXZ')
         m.position.y = altitude(o) - 11 * Math.max(0, elapsed - 2.5) ** 2
       }
+      m.setHour?.(hour(state.now))
       if (m.rotor)
         m.rotor.rotation.z = t * (state.weather === 'wind' || state.weather === 'storm' ? 1.3 : 0.56)
       if (['peak', 'beacon', 'mill', 'arch', 'lodge', 'standard', 'watch', 'stake', 'tower', 'keep', 'drowHouse', 'ruin',
@@ -686,7 +694,7 @@ export function createView(canvas) {
         if (m.rotor) m.rotor.visible = !hide
       }
       const inn =
-          ['venue', 'district', 'palace', 'tailor'].includes(o.type) ||
+          ['venue', 'district', 'palace', 'tailor', 'hall'].includes(o.type) ||
           o.type === 'farm' ||
           o.type === 'barn' ||
           o.type === 'house' ||
@@ -695,7 +703,7 @@ export function createView(canvas) {
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
         const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
-        const height = inn ? (o.type === 'palace' ? 14 : 8.6) : tree ? 7 * o.s : 4
+        const height = inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : tree ? 7 * o.s : 4
         // At grazing angles a tall crown covers a longer strip of ground.
         const hidden =
           !axes.eyes &&
@@ -936,14 +944,14 @@ export function createView(canvas) {
     for (let i = 0; i < lampGlows.length; i++) {
       const lg = lampGlows[i]
       const flick = 0.9 + 0.1 * Math.sin(t * 9.3 + i * 2.1)
-      lg.sprite.visible = lampOn
-      if (lampOn) {
+      const pm = props.get(lg.o.id)
+      lg.sprite.visible = lampOn && !!pm
+      if (lampOn && pm) {
         lg.sprite.material.opacity = 0.86 * lampPower * flick
         lg.sprite.scale.setScalar(2.4 + 0.55 * lampPower * flick)
         const d2 = (lg.x - x) ** 2 + (lg.z - z) ** 2
         if (d2 < 36 * 36) nearLamps.push({ lg, d2, flick })
       }
-      const pm = props.get(lg.o.id)
       if (pm?.lampBulb) pm.lampBulb.visible = lampOn
     }
     nearLamps.sort((a, b) => a.d2 - b.d2)

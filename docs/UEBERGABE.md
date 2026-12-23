@@ -18,6 +18,8 @@ Der Dienst und nginx laufen. Der Datenträger ist eingehängt. HTTPS ohne Umleit
 
 ## Was zuletzt geändert wurde
 
+- **1.0.2** ergänzt [Gassen und Plätze](../README.md#gassen-und-plätze) in sieben Orten, elf Vierteln und vier Hafenbereichen. Bestehende Objekte behalten ihre Kennungen. Die Straßen und die Parkanlage entstehen nach der Weltgenerierung, vor dem Aufbau des räumlichen Index. Nach Änderungen an den Grundrissen mit `node tools/chart.mjs` und `npm run handbuch` Karte und Ortslisten aktualisieren. Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#town0) zeigt Ausschnitte derselben 3D-Welt.
+
 - **1.0.1** ergänzt [3D-Kampfeffekte](3D-AUSBAU.md#kampfeffekte-und-vorschau--101) für 25 Sprüche und 32 Waffenaktionen. `client/sorcery.js` verteilt Ereignisse an die Darstellung. Die zehn neuen Modelle lassen sich mit `node tools/studio/effects.mjs` reproduzieren. `client/questTracker.js` zeigt Hauptgeschichte I und nach dem Finale II einschließlich noch offener Geschenke. `server/accounts.js` bindet bei der expliziten Übernahme durch dasselbe Konto die laufende Sitzung an die neue Verbindung. Die alte Verbindung darf später keinen Spielaustritt auslösen. Tests in `tests/effects3d.test.js`, `tests/quest_tracker.test.js` und `tests/security_backup.test.js`.
 
 - **1.0.0** ergänzt eine zweite, verzweigte Hauptgeschichte und das freiwillige Würfelspiel Hirschwurf für Gäste und Spieler. Spoiler vermeiden. Der Text und die Entscheidungen stehen nur im Serverquellcode. Keine Kapitel oder Lösungswege auf die Homepage, in die Galerie oder ins öffentliche Handbuch schreiben. Der Client bekommt beim Öffnen die aktuelle Seite und kann bereits gelesene Seiten abrufen. Das erste Finale samt Königsgabe ist unabhängig. Für Hirschwurf liegen begonnene Runden mit beiden Einsätzen in `db.cups`. Einladungen verfallen ohne Zahlung. Regeln und Bedienung stehen in [Hirschwurf](../README.md#hirschwurf), Tests in `tests/release1.test.js`.
@@ -147,6 +149,7 @@ Weitere wichtige Prüfungen sind der seltene Zoomfehler auf einem physischen iPa
 | --- | --- | --- |
 | Verbindung, Konten, Admin, Updates | `server/main.js`, `server/accounts.js`, `server/gm.js`, `client/gate.js`, beidseitig `updates.js` | `network.test.js`, `gm.test.js` |
 | Anzeige, Kamera, Eingabe, Animation | `client/client.js`, `ui.js`, `view.js`, `keyboard.js`, `touch.js`, `gestures.js`, `activityPose.js` | `controls.test.js`, `touchplay.test.js`, `activities.test.js` |
+| Ortsgrundrisse, Pflaster, Rathaus, Schlosspark | `client/streets.js`, `client/pavement.js`, `client/civic.js`, `client/ortschaften.js`, `server/visits.js` | `streets.test.js`, `justice.test.js`, `quests.test.js`, `provinces.test.js` |
 | Welt, Karte, Bewegung, Wohnen | `client/land.js`, `client/world.js`, `server/exploration.js`, `server/housing.js`, `server/terrain-upgrade.js` | `landscape.test.js`, `provinces.test.js`, `heights.test.js` |
 | Fertigkeiten, Gegenstände, Kampf | `client/progression.js`, `client/gear.js`, `server/combat.js`, `server/projectiles.js`, `server/magic.js`, `server/rewards.js` | `progression.test.js`, `equipment.test.js`, `arsenal.test.js`, `loot.test.js` |
 | Team, Gilde, Karma, Duell | `server/teams.js`, `guilds.js`, `karma.js`, `duels.js` | `company.test.js`, `guilds.test.js`, `justice.test.js` |

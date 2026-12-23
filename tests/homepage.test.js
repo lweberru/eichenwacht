@@ -237,6 +237,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   }
   assert.ok(!homeHtml.includes('/vergleich/'))
   const stills = new Set([...homeHtml.matchAll(/(?:src|poster)="(\/home\/[a-z]+\.jpg)"/g)].map((m) => m[1]))
+  assert.ok(homeHtml.includes('href="/ortschaften.html#gardens"'))
   assert.ok(homeHtml.includes('href="/ortschaften.html#observatory"'))
   assert.ok(homeHtml.includes('href="/ortschaften.html#shop-inn"'))
   assert.equal(stills.size, 13)

@@ -47,6 +47,8 @@ export const npcBestiaryDomains = {
   ruen: ['bastionen', 'steppe'],
   brann: ['moor', 'gruft'],
   kuno: ['moor', 'frost'],
+  ilka: ['wald', 'moor'],
+  bent: ['frost', 'steppe'],
   vale: ['gruft', 'bastionen'],
 }
 

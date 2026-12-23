@@ -1,7 +1,10 @@
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
-import { trades, venueInterior } from './provinces.js'
+import { localObjects, dist } from './world.js'
+import { park } from './streets.js'
+import { blockSize, pavement } from './pavement.js'
+import { trades, venueInterior, settlements } from './provinces.js'
 import { palace, court } from './crown.js'
 import { houseInterior, privateBoat, coastalShip, model } from './models.js'
 import { residents3D, residentModel } from './residents3d.js'
@@ -14,6 +17,9 @@ import { soundscape } from './sound.js'
 
 // Preview the same assemblies and room layouts as the game.
 const buildings = {
+  ...Object.fromEntries(settlements.map((t,i) => ['town'+i, t.name+' · Ortskern'])),
+  gardens: 'Goldhain · Schlosspark',
+  council: 'Rathaus mit Turmuhr',
   tavern: 'Wirtshaus',
   bakery: 'Bäckerei',
   smithy: 'Schmiede',
@@ -130,7 +136,56 @@ new ResizeObserver(() => {
   frame()
 }).observe(stage)
 
+// The same parcels as in the live world, cut down to a rotating tabletop.
+async function townView(key) {
+  const centre = key === 'gardens' ? { x: park.x, z: park.z - 6, r: 23 } : settlements[Number(key.at(-1))]
+  const { x, z } = centre
+  const r = Math.min(centre.r + 1, 32)
+  const props = localObjects(centre, r).filter(
+    (o) =>
+      dist(o, centre) + (o.r || 1) < r && !['peak', 'rock', 'herb', 'fence', 'cache', 'piazza'].includes(o.type)
+  )
+  const keys = new Set(props.map(buildingKeyFor).filter(Boolean))
+  await Promise.all([...keys].map(preloadBuilding))
+  const scene = new T.Group()
+  scene.name = 'town'
+  const grass = new T.Mesh(
+    new T.CylinderGeometry(r, r, 0.26, 96),
+    new T.MeshLambertMaterial({ color: z < -200 ? 0x96a6a0 : 0x85934b })
+  )
+  grass.receiveShadow = true
+  grass.position.y = -0.13
+  scene.add(grass)
+  const tiles = []
+  for (let u = Math.floor((x - r) / blockSize) * blockSize; u < x + r; u += blockSize)
+    for (let v = Math.floor((z - r) / blockSize) * blockSize; v < z + r; v += blockSize) {
+      const road = pavement(u, v, { x, z, r })
+      if (!road) continue
+      road.position.set(-x, 0, -z)
+      scene.add(road)
+      tiles.push(road)
+    }
+  scene.disposeTown = () => {
+    grass.geometry.dispose()
+    grass.material.dispose()
+    for (const road of tiles) road.geometry.dispose()
+  }
+  for (const o of props) {
+    const key = buildingKeyFor(o)
+    const item = (key && realisticProp(key, o)) || model(o)
+    item.position.x -= x
+    item.position.z -= z
+    scene.add(item)
+  }
+  return scene
+}
+
 async function preview(key) {
+  if (key.startsWith('town') || key==='gardens') return townView(key)
+  if (key==='council') {
+    await preloadBuilding('house-tall')
+    return realisticProp('house-tall',{x:0,z:0,type:'hall',style:3})
+  }
   const size = Number(key.at(-1)), kind = key.slice(5)
   if (key === 'port') return coastalShip()
   if (/^boat[0-2]$/.test(key))
@@ -176,6 +231,7 @@ async function preview(key) {
 
 function release(group) {
   if (!group) return
+  group.disposeTown?.()
   group.removeFromParent()
   group.traverse(part => part.skeleton?.dispose())
 }
@@ -193,8 +249,9 @@ async function show() {
     status.textContent = 'Das Modell konnte nicht geladen werden.'
     return
   }
-  if (next.updateRoom) tilt = 0.66
-  else if (current?.updateRoom) tilt = 0.26
+  if (next.name === 'town') tilt = 0.98
+  else if (next.updateRoom) tilt = 0.66
+  else if (current?.updateRoom || current?.name === 'town') tilt = 0.26
   release(current)
   current = next
   lighting()
@@ -202,7 +259,7 @@ async function show() {
   const span = box.getSize(new T.Vector3())
   const scale = 3.4 / Math.max(span.y, span.x, span.z)
   height = span.y * scale
-  radius = Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
+  radius = current.name === 'town' ? 1.72 : Math.max(1.02, Math.hypot(span.x, span.z) * scale * 0.54)
   base.scale.set(radius, 1, radius)
   current.scale.multiplyScalar(scale)
   current.lights = []
@@ -260,6 +317,10 @@ let night = 0
 function lighting() {
   const minute = Math.round(Number(slider.value) * 0.6)
   night = darkness(21 * 60000 + minute * 1000)
+  current?.traverse(o=>{
+    o.setHour?.(21+minute/60)
+    if(o.lampBulb)o.lampBulb.visible=night>0.08
+  })
   const clock = minute === 60 ? '22:00' : '21:' + String(minute).padStart(2, '0')
   get('clock').textContent = clock + ' Uhr'
   slider.setAttribute('aria-valuetext', clock + ' Uhr')

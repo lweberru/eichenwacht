@@ -159,6 +159,8 @@ const phoneticAliases = {
   hanne: ['hannah', 'hanna', 'händlerin', 'händler', 'kornhändlerin'],
   oda: ['oder', 'händlerin', 'händler', 'erzhändlerin'],
   tamo: ['timo', 'händler', 'schiffsausrüster'],
+  ilka: ['holzhändlerin', 'holzfrau'],
+  bent: ['salzhändler', 'salzmann'],
   vale: ['wale', 'wahl', 'händler', 'pfandleiher'],
 }
 function nameAliases(n) {

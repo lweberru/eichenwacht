@@ -1,6 +1,7 @@
 import { seedFarms, farms, onFarm } from './farms.js'
 import { shapeLand, levelPlot, leap, ground } from './relief.js'
 import { provinces, zones } from './provinces.js'
+import { buildStreets } from './streets.js'
 import { districts } from './city.js'
 import { boutiques } from './appearance.js'
 import { walkInside } from './estate.js'
@@ -281,7 +282,7 @@ const villages = [
   {
     inn: [
       [-9, -10, 0.21],
-      [5, 11, 2.4],
+      [5, 11, 2.96],
       [-7, 10, 2.95],
       [11, -9, -0.6],
     ],
@@ -613,6 +614,7 @@ for (const o of objects) {
     }
   }
 }
+buildStreets(objects, add)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()

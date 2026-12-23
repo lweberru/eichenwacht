@@ -6,7 +6,7 @@ import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from 
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
-import { advanceTrip, currentVenue, visit, service } from './visits.js'
+import { advanceTrip, currentVenue, visit, service, streetExit } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
@@ -442,8 +442,7 @@ export class Game {
     // someone else or inside furniture from an earlier floor plan.
     if (p.room?.venue && p.room.kind === 'inn') Object.assign(p, { x: p.room.x, z: 5.85, a: Math.PI })
     if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
-      p.x = 0
-      p.z = 0
+      Object.assign(p, streetExit(p, this.db.homes))
     }
     if (!p.death) reconcile(p)
     if (

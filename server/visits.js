@@ -1,12 +1,31 @@
 import { perform } from './performance.js'
 import { innAction } from './tavern.js'
-import { clear, nearby } from '../client/world.js'
+import { clear, nearby, town, dist } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 import { venues, venueInterior } from '../client/provinces.js'
 import { journey, lines, departures, schedule, priceForTrip } from '../client/routes.js'
 import { maxima } from '../client/progression.js'
 
 export const currentVenue = (p) => p.room?.venue && venues.find((o) => o.id === p.room.venue)
+// A saved position can be inside a new facade. Keep the character in
+// the same neighbourhood, preferring the front of a relocated shop.
+export function streetExit(origin, homes, venue) {
+  const valid = q => town(q) && clear(q, nearby(q, homes))
+  if (venue && origin && dist(origin, venue) <= venue.r + 2.5 && valid(origin)) return origin
+  const centre = venue || origin
+  if (town(centre)) {
+    const radius = venue ? venue.r + 1.15 : 0.5
+    for (let d = radius; d <= 12; d += 0.5)
+      for (let j = 0; j < 32; j++) {
+        const a = (venue?.a || 0) + j * Math.PI / 16
+        const q = { x: centre.x + d * Math.sin(a), z: centre.z + d * Math.cos(a) }
+        if (valid(q)) return q
+      }
+    const { x, z } = town(centre)
+    return { x, z }
+  }
+  return { x: 0, z: 0 }
+}
 function reset(s, text) {
   Object.assign(s, { dx: 0, dz: 0, run: false, work: null, goal: null, pet: null, pendingTalk: null })
   s.send({ reset: true, log: text, tone: 'gold' })
@@ -62,7 +81,7 @@ export function service(g, s, m, o, pay) {
     delete s.innChat
     delete s.innSeat
     delete p.room
-    Object.assign(p, clear(q, nearby(q, g.db.homes)) ? q : { x: 0, z: 0 })
+    Object.assign(p, streetExit(q, g.db.homes, o))
     perform(g, p, 'door')
     return reset(s, 'Zurück im Freien.')
   }

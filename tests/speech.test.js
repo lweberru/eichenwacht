@@ -61,7 +61,7 @@ test('Both sides speak by default. Per-role choices, global mute and unavailable
   assert.equal(missing.enabled('own'), false)
   assert.doesNotThrow(() => missing.speak('npc', 'Guten Abend.', 'aldren'))
 })
-test('German voices follow the speaker across order changes. A single local voice retains individual tempo and pitch for all 19 residents.', () => {
+test('German voices follow the speaker across order changes. A single local voice retains individual tempo and pitch for all residents.', () => {
   const devices = [voice('A', false), voice('X', true, 'en-US'), voice('C'), voice('B'), voice('D')]
   const { synth, lines } = audio({}, devices)
   for (const n of court) synth.speak('npc', n.name, n.id)
@@ -74,7 +74,7 @@ test('German voices follow the speaker across order changes. A single local voic
   )
   const one = audio({}, [voice('X', false), voice('Y')])
   for (const n of residents) one.synth.speak('npc', n.name, n.id)
-  assert.equal(new Set(one.lines.map((l) => l.pitch + '/' + l.rate)).size, 19)
+  assert.equal(new Set(one.lines.map((l) => l.pitch + '/' + l.rate)).size, residents.length)
   assert.ok(one.lines.every((l) => l.voice.voiceURI === 'Y'))
   const delayed = audio({}, [])
   delayed.synth.speak('npc', 'Noch keine Liste', 'siva')

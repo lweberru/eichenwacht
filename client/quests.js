@@ -1,6 +1,8 @@
 import { species } from './depths.js'
+import { marketWalk } from './streets.js'
+import { settlements } from './provinces.js'
 import { court } from './crown.js'
-import { markets, towns, landmarks, names, recipes, dist } from './world.js'
+import { colors, markets, towns, landmarks, names, recipes, dist } from './world.js'
 
 // The same definitions drive the journal, server contracts and model context.
 export const patrons = [
@@ -17,6 +19,7 @@ export const patrons = [
   ['kuno', 'Kuno', 'Bote', 'Falkenfels', 'Klippenmonolith', ['bread', 'fish', 'lockpick']],
 ].map(([id, name, job, city, place, items], i) => {
   const t = towns.find((t) => t.name === city)
+  const walk = marketWalk(t, id === 'alrik' ? 2 : i < 5 ? 0 : 1)
   return {
     id,
     name,
@@ -24,8 +27,9 @@ export const patrons = [
     city,
     items,
     color: i < 5 ? i : (i + 2) % 5,
-    x: id === 'alrik' ? -4.3 : t.x + (i < 5 ? 2.25 : -3),
-    z: id === 'alrik' ? 1.3 : t.z + (i < 5 ? 0 : 5),
+    x: walk.x,
+    z: walk.z,
+    walkRadius: walk.radius,
     site: landmarks.find((o) => o.title === place),
   }
 })
@@ -36,11 +40,14 @@ export const traders = [
   ['tamo', 'Tamo', 'Schiffsausrüster'],
   ['pera', 'Pera', 'Gewürzhändlerin'],
   ['vale', 'Vale', 'Pfandleiher'],
+  ['ilka', 'Ilka', 'Holzhändlerin'],
+  ['bent', 'Bent', 'Salzhändler'],
 ].map(([id, name, job], i) => ({
   id,
   name,
   job,
-  city: towns[i].name,
+  city: settlements[i].name,
+  color: i % colors.length,
   market: markets[i],
   x: markets[i].x,
   z: markets[i].z + 2.29,

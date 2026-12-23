@@ -31,6 +31,7 @@ import {
 } from './visits.js'
 import { boatPlans } from './boats.js'
 import { paintHome, paintBoat } from './homePin.js'
+import { plazas, park } from './streets.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
 import { saddleTime } from './mounts.js'
@@ -3039,6 +3040,11 @@ function map(c, s, full, survey) {
     for (const o of venues)
       if (detail || (o.kind === 'port' && o.station !== 0))
         title(o.x, o.z - 2.7, o.title, 'bold 15px Inter', o.kind === 'port' ? '#9cf6ff' : '#ffe6ad')
+    if (detail) {
+      for (const s of plazas)
+        title(s.x, s.kind === 'market' ? s.z + 34 / k : s.z, s.kind === 'council' ? 'Rathausplatz' : 'Marktplatz', 'bold 16px Georgia,serif', '#ffdf91')
+      title(park.x, park.z, 'Schlosspark', 'bold 16px Georgia,serif', '#deffca')
+    }
     if (detail)
       for (const o of [castle, ...tailors]) title(o.x, o.z - 4, o.title, 'bold 17px Inter', '#ffdfa0')
     for (const [x, z, name] of [...ruins, [-2, -48, 'Kronenruine']]) {

@@ -1,3 +1,4 @@
+import { settlements } from '../client/provinces.js'
 import { palace } from '../client/crown.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -38,12 +39,14 @@ test('Each town has at least two walking contacts and a reachable merchant with 
     prompts.push(messages)
     return 'Guten Tag.'
   })
-  assert.equal(residents.length, 19)
+  assert.equal(residents.length, 21)
   assert.deepEqual(Object.keys(lore).sort(), residents.map((r) => r.id).sort())
   for (const k of ['past', 'bond', 'aim', 'voice', 'everyday', 'question', 'greeting'])
-    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, 19)
+    assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, residents.length)
   for (const t of towns) {
     assert.equal(patrons.filter((n) => n.city === t.name).length, t.name === 'Lichtfurt' ? 3 : 2)
+  }
+  for (const t of settlements) {
     assert.equal(traders.filter((n) => n.city === t.name).length, 1)
   }
   for (const n of residents) {
@@ -54,7 +57,7 @@ test('Each town has at least two walking contacts and a reachable merchant with 
       assert.ok(
         dist(
           p,
-          towns.find((t) => t.name === n.city),
+          settlements.find((t) => t.name === n.city),
         ) < 15,
       )
       assert.ok(clear(p, nearby(p)), n.name)
@@ -87,8 +90,8 @@ test('Each town has at least two walking contacts and a reachable merchant with 
       if (o.geometry) assert.ok(o.geometry.attributes.position.array.every(Number.isFinite))
     })
   }
-  assert.equal(prompts.length, 19)
-  assert.equal(Object.keys(g.db.dialogues[p.id]).length, 19)
+  assert.equal(prompts.length, residents.length)
+  assert.equal(Object.keys(g.db.dialogues[p.id]).length, residents.length)
 })
 
 test('Model receives only this conversation, the current game context and no login, credentials or character name', async () => {
