@@ -7,12 +7,7 @@ const refreshBtn = document.getElementById('refresh-servers')
 const previewVideo = document.getElementById('preview-video')
 
 if (previewVideo) {
-  // Homepage stays strictly silent; game music and voice start only on /spielen.
-  previewVideo.muted = true
-  previewVideo.defaultMuted = true
-  previewVideo.addEventListener('volumechange', () => {
-    if (!previewVideo.muted) previewVideo.muted = true
-  })
+  // Start muted. The native controls let visitors opt into the trailer soundtrack.
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     previewVideo.removeAttribute('autoplay')
     previewVideo.pause()

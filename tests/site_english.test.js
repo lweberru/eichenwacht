@@ -43,6 +43,8 @@ test('Both languages are served as HTML for all public pages and galleries, incl
   }
   const home = pages.render('home', { url: '/?lang=en' }).toString()
   assert.match(home, /automatic chat translation/)
+  assert.match(home, /Turn on the sound for music and effects/)
+  assert.match(home, /aria-label="Eichenwacht in 27 seconds"/)
   assert.match(home, /rel="canonical" href="https:\/\/world\.example\/\?lang=en"/)
   const data = JSON.parse(home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
   assert.equal(data['@graph'][0].inLanguage, 'en')

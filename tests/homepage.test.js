@@ -247,9 +247,13 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     assert.match(res.headers.get('content-type'), /^image\/jpeg/, still)
     assert.equal(Buffer.from(await res.arrayBuffer()).readUInt16BE(), 0xffd8, still)
   }
-  assert.ok(homeHtml.includes('src="/art/vorschau.webm"'))
-  assert.ok(homeHtml.includes('src="/art/vorschau.mp4"'))
-  assert.ok(homeHtml.includes('muted'))
+  const preview = homeHtml.match(/<video\b[^>]*id="preview-video"[\s\S]*?<\/video>/)?.[0]
+  assert.ok(preview?.includes('src="/art/vorschau.mp4?v=110"'))
+  assert.ok(preview.includes('src="/art/vorschau.webm?v=110"'))
+  assert.match(preview, /\bmuted\b/)
+  assert.match(preview, /\bcontrols\b/)
+  assert.doesNotMatch(preview, /\bautoplay\b/)
+  assert.match(homeHtml, /"duration": "PT27S"/)
   // Homepage must NOT load the game engine or audio scripts.
   assert.ok(!homeHtml.includes('client.js'))
   assert.ok(!homeHtml.includes('sound.js'))
@@ -308,8 +312,8 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
 
   // Video Range streaming (206 Partial Content for Safari/iPad compatibility)
   for (const [asset, expectedType] of [
-    ['/art/vorschau.webm', 'video/webm'],
-    ['/art/vorschau.mp4', 'video/mp4'],
+    ['/art/vorschau.webm?v=110', 'video/webm'],
+    ['/art/vorschau.mp4?v=110', 'video/mp4'],
   ]) {
     const videoRange = await fetch(base + asset, { headers: { Range: 'bytes=0-1023' } })
     assert.equal(videoRange.status, 206, asset)

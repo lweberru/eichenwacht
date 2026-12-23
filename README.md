@@ -68,7 +68,7 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 
 Über [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) siehst du unten die Bildrate, die durchschnittlich gezeichneten Dreiecke pro Bild (△) und die Zeichenaufrufe (Draw Calls). Die Messung erfolgt lokal über jeweils etwa eine Sekunde, einschließlich der in dieser Zeit berechneten Schatten. Vergleiche am besten dieselbe Szene bei derselben Kameraposition. Der normale Spiellink blendet die Anzeige wieder aus.
 
-Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die vier 3D-Ansichten ohne Anmeldung öffnen. Die neuen Aufnahmen zeigen das Spiel mit aktivierten 3D-Modellen. Das ältere Vorschauvideo startet auf Wunsch und bleibt stumm.
+Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.
 
 In der [Gegnervorschau](https://eichenwacht.klue.de/gegner.html) kannst du die Angriffe der sieben Gegner einzeln oder in Folge ansehen. Wähle zum Beispiel den [Orkhäuptling](https://eichenwacht.klue.de/gegner.html?art=orcChief) und **Im Trupp**, um ihn zwischen zwei Kriegern zu sehen. Bei der [Dunkelelfen-Magierin](https://eichenwacht.klue.de/gegner.html?art=drowMage) lässt sich das Licht am Stab unter **Mondschein** besonders gut erkennen. Die Vorschau zeigt die Grundwerte der normalen Gegner und verändert deine Grafikeinstellung im Spiel nicht.
 
