@@ -23,6 +23,10 @@ export function lookDelta(from, to) {
   ]
 }
 
+// A thumb can drift inside one rune while the other hand holds the stick.
+// The same threshold starts a drag, so a press cannot become both actions.
+export const runeTapSlop = 15
+
 // A second finger can produce pointer events without a browser click.
 // Use the existing button handlers for both inputs. A native follow-up click
 // must never fire a second attack or close a map that just opened.
@@ -41,16 +45,19 @@ export function movingButtons(root, controlling) {
       const button = buttonAt(e)
       if (!button) return
       handled.delete(button)
-      if (e.pointerType !== 'touch' || !controlling() || button.disabled) return
+      if (e.pointerType !== 'touch' || button.disabled) return
+      const rune = button.dataset?.rune && !button.closest('#rack-list.editing, #rack-list.scroll')
+      if (!rune && !controlling()) return
+      if (rune) handled.add(button)
       // Combat controls react on press. Lists remain scrollable and activate on release.
       if (button.closest('#strikepad')) {
         e.preventDefault()
         activate(button)
-      } else presses.set(e.pointerId, { button, x: e.clientX, y: e.clientY })
+      } else presses.set(e.pointerId, { button, rune, x: e.clientX, y: e.clientY })
     },
     true,
   )
-  const moved = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 6
+  const moved = (e, press) => Math.hypot(e.clientX - press.x, e.clientY - press.y) >= (press.rune ? runeTapSlop : tapSlop)
   root.addEventListener(
     'pointermove',
     (e) => {
@@ -66,7 +73,10 @@ export function movingButtons(root, controlling) {
       const press = presses.get(e.pointerId)
       if (!press) return
       presses.delete(e.pointerId)
-      if (!moved(e, press) && buttonAt(e) === press.button) activate(press.button)
+      if (moved(e, press) || buttonAt(e) !== press.button) return
+      // Touch capture can report the original rune even over its neighbour.
+      if (press.rune && !press.button.contains(root.elementFromPoint(e.clientX, e.clientY))) return
+      activate(press.button)
     },
     true,
   )

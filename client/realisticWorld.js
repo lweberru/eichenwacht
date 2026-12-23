@@ -1,7 +1,8 @@
+import { fitEntrance, raiseGroundFloor } from './facades.js'
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { dwellings, fitHouse } from './homes3d.js'
-import { windmillRotor, doorstep, model as makeProp } from './models.js'
+import { windmillRotor, doorway, doorstep, model as makeProp } from './models.js'
 import { lightWindows } from './windowLights.js'
 import { assembledSite, landmarkKey, makeSite, sites } from './landmarkModels.js'
 import { campsite, kindle } from './campsite.js'
@@ -128,6 +129,7 @@ export function preloadBuilding(key) {
           c.receiveShadow = true
           if (c.material) {
             c.material.side = key === 'bivouac' ? T.DoubleSide : T.FrontSide
+            raiseGroundFloor(c, key)
             lightWindows(c.material, key)
           }
         }
@@ -188,6 +190,7 @@ export function realisticProp(key, o) {
   if (o.type === 'district' || o.type === 'venue' || o.type === 'inn') {
     model.scale.multiplyScalar(Math.min(1, (2.05 * o.r) / model.userData.footprint))
   }
+  fitEntrance(group, model, key, o, doorway)
   if (o.type === 'hall') {
     model.scale.set(0.94, 0.78, 0.84)
     model.position.z = -0.57
@@ -216,6 +219,8 @@ export function realisticProp(key, o) {
     group.add(bulb)
     group.lampBulb = bulb
   }
+  if (['district', 'venue', 'inn', 'house', 'hall', 'palace', 'barn', 'farm', 'tailor'].includes(o.type))
+    group.structureHeight = new T.Box3().setFromObject(group).max.y
   group.isRealistic3d = true
   return group
 }

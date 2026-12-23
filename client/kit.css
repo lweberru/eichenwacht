@@ -164,6 +164,22 @@
   border-radius: 6px;
   touch-action: pan-y;
 }
+#rack-list:not(.scroll) .rack-grid button {
+  touch-action: none;
+}
+#rack-list.cooling [data-state='ready']::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #ffda84;
+  transform-origin: left;
+  transform: scaleX(var(--remaining));
+  transition: transform 50ms linear;
+  pointer-events: none;
+}
 #rack-list .art {
   width: 100%;
   height: 100%;

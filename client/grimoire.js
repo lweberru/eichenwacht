@@ -1,3 +1,4 @@
+import { activeEnchants, spellMana } from './enchanting.js'
 import { accuracy, recoverySeconds, remaining, critChance } from './combat.js'
 import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
@@ -21,6 +22,7 @@ export function spellBook(state, button, touch = false, filter = 'all') {
   const p = state.me,
     level = rank(p, 'magic'),
     teacher = atMaster(state)
+  const enchants = activeEnchants(p)
   const rackSet = new Set(orderedSpells(p))
   const catNames = Object.fromEntries(rackCategories)
   const inFight = state.combat > 0
@@ -96,6 +98,7 @@ export function spellBook(state, button, touch = false, filter = 'all') {
     shownCount += list.length
     if (filter !== 'learn') html += '<h3>' + (known ? 'Deine Sprüche' : 'Bei Alrik lernen') + '</h3>'
     for (const [k, v] of list) {
+      const mana = spellMana(v, enchants)
       const trained = level >= v.level
       const wait = Math.ceil(remaining(p, k, state.now))
       const inRack = rackSet.has(k)
@@ -104,7 +107,7 @@ export function spellBook(state, button, touch = false, filter = 'all') {
         !wait &&
         trained &&
         (p.freeCombat || Object.entries(v.cost).every(([i, n]) => p.bag[i] >= n)) &&
-        p.mp >= v.mana
+        p.mp >= mana
       const lesson = v.scroll
         ? p.bag[v.scroll]
           ? 'Schriftrolle im Gepäck'
@@ -126,7 +129,7 @@ export function spellBook(state, button, touch = false, filter = 'all') {
         '<div><strong>' +
         v.name +
         '</strong> · ' +
-        v.mana +
+        mana +
         ' MP' +
         (v.range ? ' · ' + v.range + ' m' : '') +
         '<small class="' +

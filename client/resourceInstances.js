@@ -76,6 +76,15 @@ export function resourceInstances(scene) {
     parts.push(m)
     if (leaves) parts.push(leaves)
   }
+  // Door frames are rigid children of the building. A hidden building
+  // must also drop out of both instance lists when it obscures the player.
+  function addDoor(building) {
+    const door = building.door
+    door.visible = false
+    if (!building.visible) return
+    door.updateWorldMatrix(true, false)
+    parts.push(door)
+  }
   function flush(frustum, sun) {
     visible(parts, frustum)
     if (sun) {
@@ -86,5 +95,5 @@ export function resourceInstances(scene) {
     shadows(parts, sun?.shadow.getFrustum())
     parts.length = 0
   }
-  return { add, flush }
+  return { add, addDoor, flush }
 }

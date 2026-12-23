@@ -64,6 +64,8 @@ export function runeFits(itemKey, runeId) {
   return false
 }
 
+export const spellMana = (spell, enchants) => Math.max(1, spell.mana - enchants.manaSave)
+
 export function activeEnchants(p) {
   const out = {
     damageMult: 1,

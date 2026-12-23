@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.5 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.6 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,19 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Lebensstrom und Zauberleiste · 1.1.6
+
+- Lebensstrom kostet 12 Mana. Auch bei vollem Leben oder laufender Wirkung kannst du ihn auf dich oder ein Teammitglied wirken. Die 20 Sekunden beginnen von vorn. Pro Figur bleibt ein einziger Lebensstrom aktiv.
+- Beim Laufen verträgt die Zauberleiste etwas mehr Fingerbewegung. Die letzte Viertelsekunde der gemeinsamen Aktionspause kann einen bereiten Spruch vormerken. Zu frühe Versuche erhalten eine Rückmeldung. Die Fokusrune senkt auch die angezeigten Manakosten.
+- Die eigene Abklingzeit von Lebensstrom beträgt weiterhin drei Sekunden. Für jede Anwendung brauchst du ein Sternkraut und eine Silbernessel.
+
+### Häuser, Kronenbrunnen und Straßenleben · 1.1.6
+
+- Wohnhäuser, Läden und Gasthäuser haben höhere Erdgeschosse und gerahmte Holztüren. Auch an Rathaus, Scheunen und Schloss sind die Eingänge höher. Grundstücke, Wege und betretbare Innenräume bleiben gleich.
+- Vor Schloss Abendrot fließt das Wasser des Kronenbrunnens in zwei Stufen. Wo die Wasserbögen auf die Oberfläche treffen, breiten sich kleine Wellen aus. Auf der Grafikstufe Sparsam entfallen die einzelnen Spritzer.
+- Katzen und Hunde streifen durch die sieben Ortschaften und die Hafenbereiche. Die Tiere bleiben gelegentlich stehen. Sie blockieren keine Wege und bieten keine Aktionen an.
+- Beim Spaziergang und auf Patrouille richtet sich die Schrittlänge nach der Bewegung auf dem Boden. Beim Anhalten ruhen die Füße. Die bisherigen Wege, Wartezeiten und Geschwindigkeiten bleiben erhalten.
 
 ### Eisenadern, Bäume und Flächenzauber · 1.1.5
 
@@ -156,7 +169,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Wappen | Goldene Eiche auf einem Schild. Eigene Bildgrößen für Browser, iPad und Web-App einschließlich einer Variante für runde App-Symbole. | Anmeldung, Browser-Tab und Home-Bildschirm |
 | Berge und Bewegung | Begehbare Gebirgszüge und Hügel, Höhenanzeige, Felsflächen, Steigungen, Sichtlinien und automatische Kletterbewegung. Zu Fuß je drei Höhenmeter eine Übung. Sprung für sieben Ausdauer, eine Sekunde Abklingzeit. Ebener Baugrund wird geprüft. | Sprung links vom Angriff, Shift kurz, # oder Bild ↑ |
 | Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
-| Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, Schlossportal und Brunnen. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
+| Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, höhere Eingänge, Schlossportal, fließender Kronenbrunnen, Katzen und Hunde auf dem Pflaster. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
 | Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
@@ -255,7 +268,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Königsgabe und Auftragsbeute | Zusätzliche Ausrüstung bei Einzelaufträgen, vergüteten Gildenbeiträgen und Kapiteln. Am Ende einer Nebenreihe mindestens ein seltenes Stück. Das Finale der ersten Hauptgeschichte gewährt pro Figur einmalig eines von 18 epischen Stücken nach Wahl, auch nach einem früheren Abschluss. | J → Die achte Glocke → Königsgabe wählen |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold, Materialien, Schriftrollen und feste Gegenstände werden einmalig nach Beitrag verteilt. Im Systemprotokoll steht bei gemeinsamen Siegen der Anteil der Tabellenchance. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
 | Vorbereitung | Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben. Kosten und Abklingzeit bleiben gleich. Lebensstrom heilt nur in den noch verbleibenden Sekunden. | Zauberleiste, Zielauswahl, Team |
-| Lebensstrom | Ab Magie 14 bei Alrik für 45 Gold. Heilt dich oder ein Team- oder Gildenmitglied in Sichtweite bis 10 m zehnmal im Sekundenabstand um 3–10 Leben. Kostet 24 Mana, ein Sternkraut und eine Silbernessel. Pro Ziel nur einmal aktiv, 20 s Abklingzeit | Figur oder Lebensbalken, Zauberleiste, B |
+| Lebensstrom | Ab Magie 14 bei Alrik für 45 Gold. Heilt dich oder ein Teammitglied in Sichtweite bis 10 m für 20 Sekunden um 3–10 Leben pro Sekunde. Kostet 12 Mana, ein Sternkraut und eine Silbernessel. Erneuerbar, ein Effekt pro Ziel, 3 s Abklingzeit | Figur oder Lebensbalken, Zauberleiste, B |
 | Sichtbare Zauber | Mondschutz, Sternenwall und Lebensstrom begleiten die Figur bis zum Ablauf. Jedes Symbol über dem eigenen Porträt zählt die Sekunden getrennt herunter, auch in der Ich-Perspektive. Das Heilziel zeigt seine Restzeit. | Porträt und Zielanzeige |
 | Gruppenmagie | Chor des Lebens heilt verletzte Teammitglieder, Sternenwall schützt für zwölf Sekunden. Sichtkontakt bis 18 m, kein erneutes Auftragen eines aktiven Walls | B bei Alrik, 0 |
 | PvP | Waffenschaden nach Angriffsdauer, Bonus für offensive Manöver, höchstens 35 % des maximalen Lebens je Waffentreffer vor Abwehr. Bogen und Armbrust treffen aus dem Stand härter und bremsen beim Schuss auf Spieler kurz ab | Waffendetails, 1–3 |
@@ -330,6 +343,8 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Auf dem iPad Air im Sprint zwischen zwei Heilzielen wechseln und den Lebensstrom während eines Kampfes mehrfach erneuern.
+- [ ] Auf dem iPad Air in Goldhain bei Hoch und Sparsam um den Brunnen laufen. Die Sicht auf die eigene Figur in engen Gassen und die Schritte der Bewohner beim Anhalten prüfen.
 - [ ] Auf dem iPad Air mit Grafikstufe Hoch die Zeichenaufrufe und Bildpausen in Nordfrost bei gleicher Blickrichtung mit und ohne überlappende Flächenzauber vergleichen. Bei einem Aussetzer innerhalb von 30 Sekunden Bildpause, RTT, Paketabstand, Serverzeit und Takt festhalten.
 - [ ] Auf einem echten iPad längere Gaststubenbesuche mit vielen Gästen, die Tonwiedergabe und überlappende Zaubereffekte auf Lesbarkeit und Bildrate prüfen. Bei einer gemeinsamen Fahrt die Sicht von Passagieren und Steuermann vergleichen.
 
@@ -431,6 +446,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.6** hat alle 694 Tests und die Handbuchprüfung bestanden. Geprüft wurden volle Lebensbalken, erneutes Wirken durch dieselbe und eine zweite Figur, Kosten mit und ohne Fokusrune, Abklingzeit und die erneute Zielprüfung nach der Aktionspause. Im Chromium-Vergleich mit gehaltenem Steuerknüppel zählten 7, 10 und 13 Pixel Bewegung auf der Rune jeweils als ein Tipp. Bei 28 Pixeln wurde gezogen. Einzelne Berührung, Maus und Eingabetaste lösten jeweils genau einmal aus.
+- In einer isolierten Spielwelt zeigte Chromium Goldhain bei Tag und Nacht, den Markt auf Sparsam und Lichtfurt auf Hoch. Geprüft wurden 28 Tierwege, beide Wasserbecken, elf Gebäudemodelle sowie das Rathaus. Bei sechs Bewohnern und Wachen bewegte sich der aufgesetzte Fuß beim geraden Gehen in Laufrichtung um rund 4–6 mm. Der Test auf einem echten iPad Air steht aus.
 - **1.1.5** hat alle 678 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Instanzen, den Wechsel beim Abbau und Fällen, bewegte Kronen, Schatten außerhalb des Bildes sowie die Wiederverwendung von Geländegittern und Partikeldaten. In einer isolierten Spielwelt mit fünf Wölfen, Feuerwand, Frostfeld und Wirbelsturm bei vielen Eisenadern erfasste Chromium mit WebGL in Bildern mit Schattenaktualisierung 113–123 statt 375–382 Zeichenaufrufe. Das entspricht rund 69 % weniger Aufrufen bei jeweils etwa 1,74 Millionen Dreiecken. In separaten Vergleichsszenen blieb die Dreieckszahl für Wald und Erz exakt gleich. Der Pixelvergleich zeigte kleine Rundungsabweichungen. Fünf Vergleichsbilder der Zauber waren pixelgleich. Der Test mit Software-Rendering erlaubt keine Vorhersage der Bildrate auf dem iPad.
 - **1.1.4** hat alle 673 Tests und die Handbuchprüfung bestanden. Die neuen Tests prüfen die Nah- und Fernmodelle aller 48 Arten, Sichtfeld, Schatten, Wiesen und Messwerte. Chromium mit WebGL und simulierten Touch-Eingaben prüfte den Schalter, Hoch- und Querformat und eine absichtlich ausgelöste Bildpause. Bei 1024 × 768 und doppelter Auflösung sank die Zahl gezeichneter Dreiecke in Bildern mit Schattenaktualisierung und acht nahen Wölfen von rund 1,62 auf 1,48 Millionen. Die Wölfe selbst behielten zusammen 381.520 Dreiecke. Acht entfernte Knochenknechte außerhalb des Bildes verursachten in der Vergleichsszene keine Zeichenaufrufe mehr. Die Bildrate auf einem physischen iPad Air ist noch offen.
 - **1.1.3** hat alle 660 Tests und die Handbuchprüfung bestanden. Neun neue Tests prüfen unter anderem Fernkampf mit Flugzeit, Verlangsamung, Flucht, Nachbrennen, Deckung, Zielwechsel und Rückkehr ohne Spieler in der Nähe. In 90 zusätzlichen Läufen auf freier Strecke erreichte ein Stufe-4-Wolf bei anhaltendem Beschuss aus normaler Maximalreichweite den laufenden Angreifer mit Zauberstab, Bogen oder Armbrust. Die Angriffe trafen in dieser Simulation immer. Chromium prüfte das Ein- und Ausblenden des orangefarbenen Warnrings in einer isolierten Spielwelt.

@@ -1,7 +1,8 @@
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
-import { remaining, recoverySeconds, cooldownDial } from './combat.js'
+import { activeEnchants, spellMana } from './enchanting.js'
+import { castBufferMs, remaining, recoverySeconds, cooldownDial } from './combat.js'
 import {
   orderedSpells,
   spellRackLayout,
@@ -14,8 +15,9 @@ import {
 import { rackPosition } from './rackPosition.js'
 import { art } from './itemArt.js'
 
-export function spellStatus(p, key, now) {
+export function spellStatus(p, key, now, enchants = activeEnchants(p)) {
   const s = spells[key],
+    mana = spellMana(s, enchants),
     wait = Math.ceil(remaining(p, key, now))
   const missing = p.freeCombat ? [] : Object.entries(s.cost).filter(([id, n]) => (p.bag[id] || 0) < n)
   const lock = shortcut(p, key).reason
@@ -23,14 +25,14 @@ export function spellStatus(p, key, now) {
     lock ||
     (wait
       ? 'In Erholung (' + wait + ' s)'
-      : p.mp < s.mana
-        ? 'Zu wenig Mana (' + Math.floor(p.mp) + '/' + s.mana + ')'
+      : p.mp < mana
+        ? 'Zu wenig Mana (' + Math.floor(p.mp) + '/' + mana + ')'
         : missing.length
           ? 'Fehlt: ' + missing.map(([id, n]) => (n > 1 ? n + ' × ' : '') + (names[id] || id)).join(', ')
           : '')
-  const missingId = !lock && !wait && p.mp >= s.mana && missing.length ? missing[0][0] : ''
-  const badge = !lock && !wait && p.mp < s.mana ? 'MP' : ''
-  return { reason, wait, badge, missingId }
+  const missingId = !lock && !wait && p.mp >= mana && missing.length ? missing[0][0] : ''
+  const badge = !lock && !wait && p.mp < mana ? 'MP' : ''
+  return { reason, wait, badge, missingId, mana }
 }
 
 export function spellRack(send, cast, notice, icon) {
@@ -158,11 +160,11 @@ export function spellRack(send, cast, notice, icon) {
         : 'Ordnen (' + total + '/' + maxRackTotal + ') · aus B ziehen'
       : key && spells[key]
         ? (() => {
-            const st = state ? spellStatus(state.me, key, state.now) : null
-            info.classList.toggle('warn', !!st?.reason)
-            return st?.reason
+            const st = spellStatus(state.me, key, state.now)
+            info.classList.toggle('warn', !!st.reason)
+            return st.reason
               ? spells[key].name + ' · ' + st.reason
-              : spells[key].name + ' · ' + spells[key].mana + ' MP'
+              : spells[key].name + ' · ' + st.mana + ' MP'
           })()
         : (info.classList.remove('warn'),
           terrain ? 'Ziel am Boden wählen' : total + '/' + maxRackTotal + ' Zauber')
@@ -217,6 +219,10 @@ export function spellRack(send, cast, notice, icon) {
   function paint() {
     if (!state || panel.hidden || !open) return
     const p = state.me
+    const enchants = activeEnchants(p)
+    const lock = Math.max(0, (state.cool || 0) - castBufferMs)
+    list.classList.toggle('cooling', lock > 0)
+    if (lock) list.style.setProperty('--remaining', Math.min(1, lock / 800))
     const groups = spellRackLayout(p)
     const sigKey =
       rackCategories.map(([c]) => c + ':' + groups[c].join(',') + (collapsed.has(c) ? '!' : '')).join('|') +
@@ -278,7 +284,7 @@ export function spellRack(send, cast, notice, icon) {
       const k = b.dataset.rune,
         s = spells[k],
         field = terrain && !!fieldMagic[k]
-      const { reason, wait, badge, missingId } = spellStatus(p, k, state.now)
+      const { reason, wait, badge, missingId, mana } = spellStatus(p, k, state.now, enchants)
       const mode = selecting
         ? 'sort'
         : !p.book.includes(k)
@@ -292,13 +298,13 @@ export function spellRack(send, cast, notice, icon) {
                 : 'ready'
       cooldownDial(b, p, k, state.now)
       const desc = spellText(p, k, s, state.now)
-      const sig = [mode, selected === k, field, reason, badge, missingId, desc].join('/')
+      const sig = [mode, selected === k, field, reason, badge, missingId, mana, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = field ? 'field.' + k : k
       b.dataset.state = mode
       b.classList.toggle('rack-selected', selected === k)
-      const title = [s.name, s.mana + ' Mana', recoverySeconds[k] + ' s Pause', desc, reason]
+      const title = [s.name, mana + ' Mana', recoverySeconds[k] + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title

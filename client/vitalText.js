@@ -37,7 +37,7 @@ export function spellText(p, key, spell, now) {
       spell.duration +
       ' s lang bei dir +' +
       healingPower(p, key) +
-      ' Leben/s. Auch bei vollem Leben einsetzbar. Bei anderen zählt deren maximales Leben. Nicht stapelbar.'
+      ' Leben/s. Auch bei vollem Leben einsetzbar. Bei anderen zählt deren maximales Leben. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln.'
     )
   if (['heal', 'spring', 'chorus'].includes(key)) {
     const text = {

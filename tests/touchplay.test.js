@@ -132,6 +132,9 @@ test('Player selection stays peaceful. PvP needs an extra choice and never targe
   assert.equal(b.p.hp, 100)
   assert.match(scene().card, /data-choice="heal"/)
   assert.match(scene().card, /data-choice="lifeflow"/)
+  b.p.lifeflow = { caster: a.p.id, power: 3, next: g.now + 1000, until: g.now + 20000 }
+  assert.ok(scene().q.lifeflowUntil > g.now)
+  assert.match(scene().card, /data-choice="lifeflow"/)
   b.p.hp -= 30
   peace()
   assert.match(scene().card, /data-choice="heal"/)
@@ -182,4 +185,27 @@ test('spellStatus names the exact missing reagent or mana deficit for icons and 
   assert.equal(ready.reason, '')
   assert.equal(ready.badge, '')
   assert.equal(ready.missingId, '')
+})
+
+test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebensstrom', async () => {
+  const { spellStatus } = await import('../client/spellRack.js')
+  const { g, a } = setup(1)
+  const p = a.p
+  p.weapon = 'magic'
+  p.skills.magic = 80
+  p.book = ['lifeflow']
+  p.bag.herb = p.bag.nettle = 2
+  p.bag.wand = 1
+  p.equipment = { magic: 'wand' }
+  p.enchants = { wand: 'focus' }
+  p.mp = 11
+  const status = spellStatus(p, 'lifeflow', g.now)
+  assert.equal(status.mana, 11)
+  assert.equal(status.reason, '')
+  const html = spellBook(g.snapshot(a), (_, op, k, locked) => k === 'lifeflow' && op === 'cast' && !locked ? 'bereit!' : '')
+  assert.match(html, /Lebensstrom<\/strong> · 11 MP/)
+  assert.match(html, /bereit!/)
+  g.handle(a, { op: 'cast', spell: 'lifeflow' })
+  assert.equal(p.mp, 0)
+  assert.ok(p.lifeflow)
 })

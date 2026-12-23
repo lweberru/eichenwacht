@@ -1,4 +1,5 @@
 import { binding, shortcut } from './bindings.js'
+import { runeTapSlop } from './touch.js'
 import { slotKey } from './keyboard.js'
 import { spells } from './world.js'
 
@@ -7,6 +8,7 @@ import { spells } from './world.js'
 export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEditing = () => false) {
   let drag, suppress
   function begin(e) {
+    suppress = null
     if (drag || e.button !== 0 || !read() || e.target.closest('dialog') || e.target.closest('[data-rack-remove]'))
       return
     const el =
@@ -22,6 +24,7 @@ export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEdi
     const rawSpell = el.dataset.rune || (Object.hasOwn(spells, key) ? key : null)
     drag = {
       source: el,
+      slop: e.pointerType === 'touch' && el.dataset.rune && !isEditing() ? runeTapSlop : 8,
       kit: el.dataset.kit,
       id: e.pointerId,
       x: e.clientX,
@@ -49,7 +52,7 @@ export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEdi
   function track(e) {
     if (drag?.id !== e.pointerId) return
     if (!drag.ghost) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < drag.slop) return
       document.body.setPointerCapture(e.pointerId)
       const g = (drag.ghost = document.createElement('div'))
       g.className = 'kit-ghost'

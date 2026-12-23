@@ -1136,7 +1136,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const airborne = arc?.blend || 0
     const groundStride = effort * (1 - water) * (1 - airborne)
     const footRun = !rider && !climb ? Math.min(1, Math.max(0, run)) * groundStride : 0
-    const pelvisY = -0.084 + 0.049 * sin(phase) ** 2 + footRun * 0.024
+    const pelvisY = root.strolling ? -0.024 - 0.042 * sin(phase) ** 2 : -0.084 + 0.049 * sin(phase) ** 2 + footRun * 0.024
     const rideRun = rider ? Math.max(0, Math.min(1, run)) * effort : 0
     const flex = rider ? seatFlex(phase, effort, rideRun, jump) * sit : 0
     const approach = rider ? 1 - smoothStep(seat, 0, 0.31) : 0
@@ -1229,7 +1229,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const taskPitch = (task?.pitch || 0) * taskW * 0.55
     const taskYaw = (task?.yaw || 0) * taskW
     const lean = rider ? effort * 0.08 + rideRun * 0.2 + Math.min(1, jump / 0.5) * 0.26 + reach * 0.43 : 0
-    poseWorld('pelvis', squat * 0.28, rider ? 0 : k * 0.07 * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
+    poseWorld('pelvis', squat * 0.28, rider ? 0 : k * (root.strolling ? 0.008 : 0.07) * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
     poseWorld(
       'spine_01',
       breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
@@ -1259,7 +1259,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
     // Arms: Archery straight along +Z, distinct one-handed Woodcutting / Mining / Flower-Picking / Fishing, Shield guard, Swim, Walk/Run!
     const swing = sin(phase - 0.12) * groundStride * (rider ? 0.12 : 1)
-    const armAmp = 0.36 + 0.25 * footRun
+    const armAmp = root.strolling ? 0.21 : 0.36 + 0.25 * footRun
     const slash = !isBow && !isCrossbow && !work ? hit * 1.35 : 0
     if (water > 0.3) {
       const pull = sin(stroke)
@@ -1445,11 +1445,12 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       poseWorld('calf_l', 0.35 + 0.25 * Math.max(0, -kick), 0, 0)
       poseWorld('calf_r', 0.35 + 0.25 * Math.max(0, kick), 0, 0)
     } else {
-      const travel = Math.min(0.52, (root.travel ?? (0.34 + 0.15 * footRun)) / bodyWrap.scale.y)
+      const depthScale = root.strolling ? root.scale.z * bodyWrap.scale.z : bodyWrap.scale.y
+      const travel = Math.min(0.52, (root.travel ?? (0.34 + 0.15 * footRun)) / depthScale)
       const crouch = squat * (1 - groundStride) * (1 - airborne)
       for (let i = 0; i < 2; i++) {
         const side = i ? 'r' : 'l'
-        const leg = legs[i](phase + i * PI, travel, footRun, pelvisY)
+        const leg = legs[i](phase + i * PI, travel, footRun, pelvisY, root.strolling)
         poseWorld('thigh_' + side, leg.thigh * groundStride - crouch * 1.15 - airborne * (i ? 0.28 : 0.78),
           0, crouch * (i ? 0.08 : -0.08))
         poseWorld('calf_' + side, leg.calf * groundStride + crouch * 1.55 + airborne * (i ? 0.52 : 1.1), 0, 0)

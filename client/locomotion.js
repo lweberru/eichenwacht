@@ -71,7 +71,8 @@ function poses(left, right, latest, t) {
 // view. Filter speed independently from the position to soften corrections.
 export const cadence = (speed, scale) =>
   clamp(4.3 + 1.12 * speed, 4.3, 15) / Math.max(0.83, Math.sqrt(scale))
-export function stride(actor, distance, dt, sprinting) {
+export function stride(actor, distance, dt, sprinting, residentType) {
+  actor.strolling = false
   if (distance >= 3) {
     actor.pace = actor.walk = actor.run = 0
     return
@@ -80,6 +81,20 @@ export function stride(actor, distance, dt, sprinting) {
   actor.odometer = (actor.odometer || 0) + distance
   const speed = clamp(distance / dt, 0, 18)
   actor.pace += (speed - actor.pace) * (1 - Math.exp(-dt * 14))
+  // Market walkers only reach 0.6 m/s. Scaling both foot travel and pose
+  // by speed makes them slide. Advance one full cycle per pair of steps,
+  // using the displacement already interpolated between server snapshots.
+  if (residentType && actor.pace < 1.8) {
+    actor.strolling = true
+    const cycle = residentType === 'guard' ? 1.16 : 0.82
+    actor.travel = cycle / (2 * Math.PI)
+    actor.step += distance / actor.travel
+    actor.run = 0
+    const weight = Math.min(1, actor.pace / 0.15)
+    actor.walk += (weight - actor.walk) * (1 - Math.exp(-dt * 24))
+    if (actor.walk < 0.001 && !distance) actor.walk = actor.pace = 0
+    return
+  }
   const amplitude = Math.min(1, actor.pace / 3.6)
   actor.walk += (amplitude - actor.walk) * (1 - Math.exp(-dt * 19))
   const speedRun = clamp((actor.pace - (actor.riding ? 10.6 : 6.9)) / 1.7, 0, 1)
@@ -107,6 +122,20 @@ export function seatFlex(phase, effort, gallop, jump) {
     (0.012 * effort * (1 - gallop) * (1 - trot) + 0.026 * gallop * (1 - bound))
 }
 
+// A planted foot moves exactly against the body for half the cycle. The
+// returning foot follows a cubic with matching velocity at lift and landing.
+function walkingFoot(angle, travel) {
+  const phase = Math.atan2(Math.sin(angle), Math.cos(angle))
+  if (Math.abs(phase) <= Math.PI / 2) return { z: -phase * travel, lift: 0, pitch: 0 }
+  const u = phase / Math.PI + (phase < 0 ? 1.5 : -0.5)
+  const rise = Math.sin(Math.PI * u) ** 2
+  return {
+    z: Math.PI * travel * (2 * u * u * (3 - 2 * u) - u - 0.5),
+    lift: 0.125 * rise,
+    pitch: (0.53 - 0.67 * u) * rise,
+  }
+}
+
 // Two-bone leg. The knee pivot is 32 mm forward of the hip and the ankle
 // is 48 cm below the knee. Keep the sole level in stance; roll off the toes
 // and swing the heel up for the return. The target moves backwards at
@@ -114,12 +143,13 @@ export function seatFlex(phase, effort, gallop, jump) {
 const thighLength = Math.hypot(0.551, 0.032)
 const kneeOffset = Math.atan2(0.032, 0.551)
 const shinLength = 0.48
-export function plantFoot(thigh, knee, boot, angle, travel, blend) {
+export function plantFoot(thigh, knee, boot, angle, travel, blend, strolling) {
+  const foot = strolling && walkingFoot(angle, travel)
   const s = Math.sin(angle),
     swing = 1 - Math.cos(angle)
-  const forward = -travel * s * (1 + 0.17 * s * s)
-  const pitch = 0.115 * swing * swing + 0.22 * s * s * s
-  const lift = 0.034 * swing ** 3 + 0.058 * s ** 6 + 0.065 * Math.max(0, s) ** 2 * swing
+  const forward = foot ? foot.z : -travel * s * (1 + 0.17 * s * s)
+  const pitch = foot ? foot.pitch : 0.115 * swing * swing + 0.22 * s * s * s
+  const lift = foot ? foot.lift : 0.034 * swing ** 3 + 0.058 * s ** 6 + 0.065 * Math.max(0, s) ** 2 * swing
   // Round the reach limit to avoid snapping through a straight knee.
   const down = 1.16 - 0.134 + hipDrop(s) - lift
   const limit = Math.sqrt((thighLength + shinLength - 0.005) ** 2 - forward ** 2)
@@ -166,13 +196,14 @@ export function rigLeg(hip, knee, ankle) {
   const lower = Math.atan2(knee.z - ankle.z, knee.y - ankle.y)
   const standing = hip.y - ankle.y
   const forward = ankle.z - hip.z
-  return (angle, distance, run, pelvis) => {
+  return (angle, distance, run, pelvis, strolling) => {
+    const foot = strolling && walkingFoot(angle, distance)
     const s = Math.sin(angle), c = Math.cos(angle)
     const swing = ease((0.31 - c) / 1.31)
     const push = ease((s - 0.42) / 0.58)
-    const roll = (0.32 + 0.23 * run) * push + (0.34 + 0.22 * run) * swing
-    const lift = (0.19 + 0.2 * run) * swing + (0.1 + 0.06 * run) * push
-    const dz = forward - distance * s * (1 + 0.08 * s * s)
+    const roll = foot ? foot.pitch : (0.32 + 0.23 * run) * push + (0.34 + 0.22 * run) * swing
+    const lift = foot ? foot.lift : (0.19 + 0.2 * run) * swing + (0.1 + 0.06 * run) * push
+    const dz = forward + (foot ? foot.z : -distance * s * (1 + 0.08 * s * s))
     const down = standing + pelvis - lift
     const limit = Math.sqrt((a + b - 0.006) ** 2 - dz * dz)
     const gap = down - limit

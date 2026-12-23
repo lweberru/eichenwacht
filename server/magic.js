@@ -6,7 +6,7 @@ import { remaining } from '../client/combat.js'
 import { recharge } from './combat.js'
 
 // Keep the one-second cadence independent of the frame rate. A delayed tick
-// can settle several pulses, but never more than the original ten.
+// can settle several pulses, but never beyond the current deadline.
 export function pulseLife(game, patient) {
   const flow = patient.lifeflow
   if (!flow || game.now < flow.next) return

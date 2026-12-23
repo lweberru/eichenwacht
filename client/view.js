@@ -1,3 +1,4 @@
+import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
 import { performanceMeter } from './performanceMeter.js'
 import { meadowLod } from './meadowLod.js'
@@ -453,6 +454,7 @@ export function createView(canvas) {
   const fields = meadowLod(scene, chunks, meadow, showStreets)
   const creatures = creatureView()
   const resources = resourceInstances(scene)
+  const pets = streetLife(scene)
   const showElements = weatherMagic(scene, shores, glowTex)
   const showWarnings = warnings(scene)
   const hearth = new T.PointLight(0xff9334, 0, 7)
@@ -495,7 +497,7 @@ export function createView(canvas) {
     extra.rotation.y=Math.atan2(p.x-stage.x,p.z-stage.z)
     extra.animate(t,0,0)
   }
-  function sync(state, p, t, target) {
+  function sync(state, p, t, target, outside) {
     syncBridges()
     storyStage(state.voyage?.stage,p,t)
     const room=state.me.room
@@ -620,6 +622,7 @@ export function createView(canvas) {
         m.flame.scale.setScalar(m.glowSize + 1.4 * flicker)
       }
       m.updateFire?.(t)
+      m.updateWater?.(t, low)
       if (fall && !stump) {
         // Rotate a rigid tree around its root away from the swing. Let the crown
         // catch the ground first, rebound once and sink into the undergrowth.
@@ -653,7 +656,7 @@ export function createView(canvas) {
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
         const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
-        const height = inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : tree ? 7 * o.s : 4
+        const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : tree ? 7 * o.s : 4)
         // At grazing angles a tall crown covers a longer strip of ground.
         const hidden =
           !axes.eyes &&
@@ -690,12 +693,14 @@ export function createView(canvas) {
         m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
       if (tree || o.type === 'rock') resources.add(m, cut)
+      if (m.door) resources.addDoor(m)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {
         placement.makeScale(diameter, 1, diameter * 0.82).setPosition(o.x, altitude(o) + 0.019, o.z)
         contact.setMatrixAt(contact.count++, placement)
       }
     }
+    pets(outside ? p : null, t, contact, placement)
     contact.instanceMatrix.needsUpdate = true
     for (const [k, m] of props)
       if (!keep.has(k)) {
@@ -745,8 +750,13 @@ export function createView(canvas) {
         vessels.delete(k)
       }
   }
+  let lastRemoteClock
   function draw(state, p, t, dt, goal, hover, planning, clock = state.now, remoteClock = clock, editor) {
     if (meter) renderer.info.reset()
+    // A long frame caps the local simulation step, but remote walkers may
+    // have advanced further. Measure their speed on the playback clock.
+    const residentDt = Math.max(dt, (remoteClock - (lastRemoteClock ?? remoteClock)) / 1000)
+    lastRemoteClock = remoteClock
     const boatPlan = planning === 'boat'
     const boatSpot = boatPlan ? launchSpot(state.me, state.ice, state.boats) : null
     site.visible =
@@ -862,7 +872,7 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
     const streamedTerrain = outside && fields.update(p, low)
-    sync(state, p, t, hover)
+    sync(state, p, t, hover, outside)
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
     fishSchool.update(p, t, !!p.room || !!underground)
@@ -1129,7 +1139,7 @@ export function createView(canvas) {
       const a = (m.strikeYaw ?? o.a) - m.rotation.y
       const turnRate = m.strikeYaw !== undefined ? 39 : 19
       m.rotation.y += Math.atan2(Math.sin(a), Math.cos(a)) * (distance >= 3 ? 1 : 1 - Math.exp(-dt * turnRate))
-      stride(m, aboard ? 0 : distance, dt, sprinting)
+      stride(m, aboard ? 0 : distance, resident ? residentDt : dt, sprinting, resident ? remote.type : undefined)
       m.swing = m.foeShot
         ? Math.max(0, 1 - Math.max(0, t - m.foeShot.began) * 2.14)
         : Math.max(0, m.swing - dt * 2.14)

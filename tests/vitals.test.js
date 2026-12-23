@@ -349,32 +349,38 @@ test('Mixed specials beat basic attacks while both sides can win running and ear
   assert.ok(novice > 0 && novice <= 12)
 })
 
-test('Lebensstrom heals the selected ally for twenty seconds with a 3 s cooldown and cannot be stacked by a second mage', () => {
+test('A second mage restarts Lebensstrom for twenty seconds without adding a second stream', () => {
   const { g, p, s } = realm()
   const q = g.create('two', 'Kira')
   const target = g.login('two', () => {})
   p.team = q.team = 'duo'
   mage(p)
   mage(q)
-  q.stats.str = 100
+  q.stats.str = q.stats.int = 100
   q.hp = 10
   const start = g.now
   q.lastHit = start + 60000
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
-  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [226, 7, 7])
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [238, 7, 7])
   assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 20000)
   assert.ok(!p.lifeflow)
+  g.tick(0.05, start + 1500)
+  assert.equal(q.hp, 20)
   const mana = q.mp
   g.handle(target, { op: 'cast', spell: 'lifeflow' })
-  assert.deepEqual([q.mp, q.bag.herb, q.bag.nettle], [mana, 8, 8])
+  assert.deepEqual([q.mp, q.bag.herb, q.bag.nettle], [mana - 12, 7, 7])
+  assert.equal(q.lifeflow.caster, q.id)
+  assert.equal(g.snapshot(s).entities.find((o) => o.id === q.id).lifeflowUntil, start + 21500)
   for (const [ms, hp] of [
-    [999, 10],
-    [1000, 20],
-    [4300, 50],
+    [2000, 20],
+    [2499, 20],
+    [2500, 30],
+    [4300, 40],
     [9999, 100],
-    [10000, 110],
-    [20000, 210],
-    [22000, 210],
+    [10500, 110],
+    [20000, 200],
+    [21500, 220],
+    [22000, 220],
   ]) {
     g.tick(0.05, start + ms)
     assert.equal(q.hp, hp, 'At ' + ms + ' ms')
@@ -385,6 +391,41 @@ test('Lebensstrom heals the selected ally for twenty seconds with a 3 s cooldown
   g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
   assert.ok(q.lifeflow)
   assert.equal(p.bag.herb, 6)
+})
+
+test('Lebensstrom refreshes a healthy teammate only after the cooldown and successful payment', () => {
+  const { g, p, s } = realm()
+  mage(p)
+  const q = g.create('two', 'Kira')
+  g.login('two', () => {})
+  p.team = q.team = 'duo'
+  const start = g.now
+  const cast = () => g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
+  cast()
+  g.tick(0.05, start + 2500)
+  assert.equal(q.hp, maxima(q).hp)
+  const first = { ...q.lifeflow }
+  const mana = p.mp
+  cast()
+  assert.deepEqual(q.lifeflow, first)
+  assert.equal(p.mp, mana)
+  g.now = start + 3000
+  p.mp = 11
+  cast()
+  assert.deepEqual(q.lifeflow, first)
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [11, 7, 7])
+  g.tick(0.05, start + 3500)
+  p.mp = 12
+  cast()
+  assert.deepEqual([p.mp, p.bag.herb, p.bag.nettle], [0, 6, 6])
+  assert.deepEqual(q.lifeflow, { ...first, next: start + 4500, until: start + 23500 })
+  assert.equal(q.hp, maxima(q).hp)
+  q.lastHit = g.now
+  q.hp -= 40
+  g.tick(0.05, start + 4499)
+  assert.equal(q.hp, maxima(q).hp - 40)
+  g.tick(0.05, start + 4500)
+  assert.equal(q.hp, maxima(q).hp - 40 + first.power)
 })
 
 test('Lebensstrom rejects strangers, guild-only players, hidden or distant allies, accepts healthy teammates and stops on death', () => {

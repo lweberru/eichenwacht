@@ -25,7 +25,7 @@ import { boatSiteProblem, boatSpeed, maxBoats, moveBoat } from '../client/boats.
 import { appearance, dress, outfits } from '../client/appearance.js'
 import { landmarks, tailors, zone } from '../client/world.js'
 import { windUp, interruptWindUp } from './techniques.js'
-import { recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
+import { castBufferMs, recoverySeconds, duelHealSeconds, travelCooldownSeconds, repairCost, longestShot, remaining, rollDamage } from '../client/combat.js'
 import { Hunts } from './hunts.js'
 import {
   duelRange,
@@ -54,7 +54,7 @@ import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
 import { ShopInventory } from './shops.js'
 import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
-import { ENCHANT_SKILL, runes, runeFits, activeEnchants } from '../client/enchanting.js'
+import { ENCHANT_SKILL, runes, runeFits, activeEnchants, spellMana } from '../client/enchanting.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
 import {
@@ -1048,7 +1048,17 @@ export class Game {
       return
     }
     if (s.saddle) finishSeat(this, s)
-    if (s.saddle || now < s.next) return
+    if (s.saddle || now < s.next) {
+      if (m.op !== 'cast') return
+      // Retain only the latest ready spell and its original target. No
+      // payment or effect until the normal checks run at the next opening.
+      if (s.saddle || s.next - now > castBufferMs || p.weapon !== 'magic' ||
+          !p.book.includes(m.spell) || remaining(p, m.spell, now))
+        return err('Noch nicht bereit.')
+      s.pendingCast = { at: s.next, message: m }
+      return
+    }
+    delete s.pendingCast
     s.next = now + 110
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
@@ -1716,13 +1726,11 @@ export class Game {
           (!allied(p, patient) || !samePlane(p, patient) || !reach(p, patient, 10) || !sight(p, patient)))
       )
         return err('Wähle ein lebendes Teammitglied in Sichtweite bis 10 m.')
-      if (key === 'lifeflow' && patient.lifeflow?.until > now)
-        return err('Auf dieser Figur wirkt bereits Lebensstrom.')
       if (key === 'ward' && patient.ward > now)
         return err(patient === p ? 'Der Schild ist bereits aktiv.' : 'Auf dieser Figur wirkt bereits Mondschutz.')
     }
     const ench = activeEnchants(p)
-    const manaCost = Math.max(1, spell.mana - ench.manaSave)
+    const manaCost = spellMana(spell, ench)
     if (p.mp < manaCost)
       return err(spell.name + ': Zu wenig Mana (' + Math.floor(p.mp) + '/' + manaCost + ').')
     if (!freeCombat(this, p) && !pay(p, spell.cost)) {
@@ -1797,6 +1805,8 @@ export class Game {
     else train(p, 'magic')
     if (group) return groupSpell(this, p, key, group)
     if (key === 'lifeflow') {
+      // One stream per target, even across casters. Restart both clocks
+      // only after the new cast has passed all checks and paid its costs.
       patient.lifeflow = {
         caster: p.id,
         power: healingPower(p, key, patient),
@@ -1972,8 +1982,16 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      const pending = s.pendingCast
+      if (pending && (p.death || s.match || p.hp <= 0 || p.trip || p.jail || s.saddle ||
+          p.weapon !== 'magic' || s.next !== pending.at || now - pending.at > castBufferMs))
+        delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
       if (p.lifeflow) pulseLife(this, p)
+      if (s.pendingCast && now >= pending.at) {
+        delete s.pendingCast
+        this.handle(s, pending.message)
+      }
       if (p.trip) {
         advanceTrip(s, now)
         continue

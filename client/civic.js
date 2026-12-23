@@ -8,6 +8,7 @@ const brass = 0xe6b559,
   pale = 0xd6c6ab
 export const civicColours = [0x166657, 0x296081, 0x15818b, 0x86283b, 0x504979, 0x626e30, 0x416683]
 
+export const hallRise = 0.89
 export function clockTower(city, { box, beam, cyl, lump, profile }) {
   const z = 1.86
   const cloth = civicColours[city]
@@ -161,47 +162,4 @@ export function roses(style, { cyl, lump, profile }, rnd) {
       1
     )
   }
-}
-
-export function royalFountain({ profile, lump, cyl, beam }) {
-  profile('basin', pale, 0, 0, 0, [
-    [0, 1.51],
-    [0.18, 1.64],
-    [0.25, 1.59],
-    [0.29, 1.43],
-    [0.54, 1.49],
-    [0.61, 1.57],
-    [0.71, 1.57],
-    [0.71, 1.34],
-    [0.41, 1.29],
-  ])
-  cyl(0x369ca4, 0, 0.55, 0, 1.34, 0.08, 1, 36)
-  profile('spring', 0x938071, 0, 0, 0, [
-    [0.46, 0.53],
-    [0.69, 0.51],
-    [0.86, 0.33],
-    [1.35, 0.21],
-    [1.53, 0.53],
-    [1.58, 0.71],
-    [1.72, 0.78],
-    [1.76, 0.73],
-    [1.7, 0.56],
-  ])
-  cyl(0x64bec2, 0, 1.72, 0, 0.68, 0.042, 1, 32)
-  for (let j = 0; j < 8; j++) {
-    const a = (tau * j) / 8
-    for (let i = 0; i < 12; i++) {
-      const u = i / 12,
-        v = (i + 1) / 12,
-        r = 0.61 + u * 0.6,
-        s = 0.61 + v * 0.6
-      const y = (t) => 1.73 + 0.59 * t - 1.74 * t * t
-      beam(i % 3 ? 0x8cdee4 : 0xd9fffd, r * sin(a), y(u), r * cos(a), s * sin(a), y(v), s * cos(a), 0.039)
-    }
-    lump(0xd0ffff, 1.22 * sin(a), 0.59, 1.22 * cos(a), 0.18, 0.052, 0.18)
-    cyl(brass, 0.26 * sin(a), 2.15, 0.26 * cos(a), 0.097, 0.49, 0.15, 6)
-    lump(brass, 0.26 * sin(a), 2.43, 0.26 * cos(a), 0.055)
-  }
-  cyl(brass, 0, 1.94, 0, 0.23, 0.41, 1.35, 12)
-  lump(0x64cbd5, 0, 2.23, 0, 0.16, 0.23, 0.16, 0, 2)
 }

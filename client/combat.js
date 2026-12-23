@@ -31,6 +31,8 @@ export const recoverySeconds = {
 }
 // Only self-casting the instant heal after a player hit extends its cooldown.
 export const duelHealSeconds = 9
+// A single early spell may wait for the shared action lock, never bypass it.
+export const castBufferMs = 250
 export const travelCooldownSeconds = 1500
 export const taunt = {
   key: 'skill.tactics', radius: 8, limit: 6, cost: 15, cooldown: 24,

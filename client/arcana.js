@@ -102,11 +102,11 @@ export const extraSpells = {
     name: 'Lebensstrom',
     shortcut: '–',
     symbol: '❧',
-    mana: 24,
+    mana: 12,
     cost: { herb: 1, nettle: 1 },
     delay: 950,
     duration: 20,
-    desc: 'Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Nicht stapelbar.',
+    desc: 'Heilt dich oder ein gewähltes Teammitglied in Sichtweite bis 10 m für 20 s um 3–10 Leben pro Sekunde. Auch bei vollem Leben einsetzbar. Erneutes Wirken startet die Dauer neu, ohne die Heilung zu stapeln.',
   },
   light: {
     name: 'Laternenlicht',

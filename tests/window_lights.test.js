@@ -151,3 +151,24 @@ test('Windows, hearths and runes meet the calibrated GLB surfaces on all four el
   }
   assert.deepEqual(fire.sort(), ['bakery', 'smithy'])
 })
+
+test('Erdgeschosse wachsen ohne Änderung von Grundriss und Fensterkoordinaten', async () => {
+  const { raiseGroundFloor } = await import('../client/facades.js')
+  for (const key of ['house-small', 'house-tall', 'tavern', 'bakery', 'smithy', 'post', 'woodshop',
+    'tailor', 'herbalist', 'palace', 'barn']) {
+    const mesh = building(key, true)
+    mesh.material = new T.MeshStandardMaterial()
+    const before = new T.Box3().setFromObject(mesh, true)
+    const original = mesh.geometry.attributes.position
+    raiseGroundFloor(mesh, key)
+    const after = new T.Box3().setFromObject(mesh, true)
+    assert.ok(after.max.y > before.max.y, key)
+    assert.ok(Math.abs(after.min.y) < 0.02)
+    assert.equal(mesh.geometry.attributes.facade, original)
+    for (const axis of ['x', 'z']) {
+      assert.ok(Math.abs(before.min[axis] - after.min[axis]) < 0.00001)
+      assert.ok(Math.abs(before.max[axis] - after.max[axis]) < 0.00001)
+    }
+    assert.equal(mesh.material.defines.EW_FACADE, 1)
+  }
+})

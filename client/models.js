@@ -1,6 +1,8 @@
+import { doorHeight } from './facades.js'
 import { plantBed } from './undergrowth.js'
 import { mayors } from './council.js'
-import { clockTower, gardenSeat, royalFountain, roses } from './civic.js'
+import { royalFountain } from './royalFountain.js'
+import { clockTower, gardenSeat, roses, hallRise } from './civic.js'
 import { pavingAt } from './streets.js'
 import { crestParts, shield as shieldOutline } from './heraldry.js'
 import { plantFoot, hipDrop, jumpGesture, seatFlex } from './locomotion.js'
@@ -1005,6 +1007,13 @@ function waypost() {
 }
 
 export function model(o) {
+  if (o.type === 'fountain') {
+    const fountain = royalFountain()
+    fountain.position.set(o.x, 0, o.z)
+    fountain.rotation.y = o.a || 0
+    fountain.scale.setScalar(o.s || 1)
+    return fountain
+  }
   let t = o.type,
     kind = o.style || 0
   if (t === 'rock') kind = (Number(o.id?.slice(1)) || 0) % 4 + (o.depleted ? 4 : 0)
@@ -1111,15 +1120,15 @@ export function model(o) {
         break
       case 'hall':
         clockTower(kind, { box, cyl, beam, lump, profile })
+        // Lift the clock and belfry together, keeping the dial circular.
+        for (let i = 1; i < positions.length; i += 3)
+          positions[i] += hallRise * Math.min(1, Math.max(0, (positions[i] - 0.48) / 1.65))
         break
       case 'parterre':
         roses(kind, { cyl, lump, profile }, rnd)
         break
       case 'seat':
         gardenSeat({ box, cyl })
-        break
-      case 'fountain':
-        royalFountain({ cyl, beam, lump, profile })
         break
       case 'piazza':
         square(kind)
@@ -1534,7 +1543,7 @@ export function model(o) {
         box(0xffdf78, 0, length * 0.39, 0, i ? 0.043 : 0.079, length, 0.028)
         cyl(gold, 0, 0, 0, 0.095, 0.05, 1, 12, PI / 2)
       })
-      hand.position.set(0, 4.57, 3.32 + i * 0.04)
+      hand.position.set(0, 4.57 + hallRise, 3.32 + i * 0.04)
       m.add(hand)
       return hand
     })
@@ -1550,6 +1559,39 @@ export function model(o) {
   if (t === 'house') m.scale.y *= 1 + (o.size || 0) * 0.14
   return m
 }
+// A full-size framed oak door on the existing threshold. All residences
+// share one geometry, all shop fronts a second one.
+export function doorway(home) {
+  return cached('doorway/' + home, () => {
+    const h = doorHeight, w = home ? 1.34 : 1.48
+    const trim = home ? 0x473526 : 0x564134
+    box(0x261d1b, 0, h / 2, -0.035, w + 0.18, h + 0.05, 0.21)
+    for (let i = 0; i < 8; i++) {
+      const stain = home ? (i % 3 ? 0x664732 : 0x5e4430) : (i % 3 ? 0x785439 : 0x6a4e38)
+      box(stain, (i - 3.5) * w / 8, h / 2, 0.076, w / 8 - 0.013, h - 0.05, 0.035)
+    }
+    for (const side of [-1, 1]) {
+      const x = side * (w / 2 + 0.07)
+      box(trim, x, h / 2, -0.012, 0.14, h + 0.09, 0.34)
+      box(0x938071, x, 0.09, 0, 0.19, 0.25, 0.36)
+      box(0x856445, x, h - 0.14, 0, 0.19, 0.092, 0.36)
+    }
+    box(trim, 0, h + 0.04, -0.01, w + 0.42, 0.18, 0.37)
+    box(0x997d60, 0, -0.076, 0, w + 0.34, 0.16, 0.43)
+    for (const y of [0.37, h - 0.4]) {
+      box(0x383232, -w * 0.23, y, 0.106, w * 0.56, 0.092, 0.036)
+      box(iron, 0.048, y, 0.113, 0.124, 0.124, 0.041, 0, 0, PI / 4)
+      for (const x of [-0.38, -0.17, 0.033]) lump(0xaba091, x * w, y, 0.14, 0.024)
+    }
+    box(iron, w * 0.31, 1.21, 0.108, 0.14, 0.34, 0.046)
+    lump(0xc4934e, w * 0.31, 1.26, 0.17, 0.068)
+    if (!home) {
+      box(trim, 0, 2.01, 0.118, 0.53, 0.53, 0.06, 0, 0, PI / 4)
+      box(0x354548, 0, 2.01, 0.152, 0.42, 0.42, 0.02, 0, 0, PI / 4)
+      for (const side of [-1, 1]) box(0xb79254, 0, 2.01, 0.177, 0.028, 0.61, 0.022, 0, 0, (1 + side) * PI / 4)
+    }
+  })
+}
 export function doorstep({ x, z }, size, wear, decor) {
   const color = wear >= 2 ? 0x563e32 : timber
   return cached('porch/' + [size, wear, decor].join('/'), () => {
@@ -1558,16 +1600,16 @@ export function doorstep({ x, z }, size, wear, decor) {
     if (size === 2) {
       for (const side of [-1, 1]) {
         const u = side * 0.94
-        cyl(stone, u, 1.37, 2.82, 0.129, 2.66, 0.89, 14)
-        for (const y of [0.28, 2.52]) {
+        cyl(stone, u, 1.78, 2.82, 0.129, 3.48, 0.89, 14)
+        for (const y of [0.28, 3.34]) {
           cyl(pale, u, y, 2.82, 0.201, 0.29, 1, 14)
           cyl(gold, u, y + 0.12, 2.82, 0.208, 0.043, 1, 14)
         }
-        beam(color, u, 2.67, 3.03, 0, 3.04, 3.03, 0.13)
-        box(0x3c4656, u * 0.61, 2.87, 2.39, 1.24, 0.14, 1.58, 0, 0, -side * 0.35)
+        beam(color, u, 3.49, 3.03, 0, 3.86, 3.03, 0.13)
+        box(0x3c4656, u * 0.61, 3.69, 2.39, 1.24, 0.14, 1.58, 0, 0, -side * 0.35)
       }
-      box(color, 0, 2.65, 2.82, 2.31, 0.18, 0.36)
-      box(gold, 0, 2.78, 3.04, 0.27, 0.27, 0.053, 0, 0, PI / 4)
+      box(color, 0, 3.47, 2.82, 2.31, 0.18, 0.36)
+      box(gold, 0, 3.6, 3.04, 0.27, 0.27, 0.053, 0, 0, PI / 4)
     }
     for (const s of [-1, 1]) {
       const u = s * 1.92
@@ -3119,10 +3161,10 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
         ? 0
         : Math.max(0, Math.min(1, run)) * effort * (1 - water) * (1 - Math.min(1, jump * 2))
     const gait =
-      vehicle || boating || rider || robe || climb
+      vehicle || boating || rider || (robe && !root.strolling) || climb
         ? 0
         : effort * (1 - water) * (1 - Math.min(1, jump * 2)) * (1 - 0.65 * footRun)
-    const travel = Math.min(0.6, (root.travel ?? 0.53) / body.scale.z)
+    const travel = Math.min(0.6, (root.travel ?? 0.53) / (body.scale.z * (root.strolling ? root.scale.z : 1)))
     const weight = k * k
     const sway = (rider ? 0 : effort) * cos(phase) * (1 - water) * (1 - 0.55 * footRun)
     const armSwing = (k * cos(0.17) - sway * sin(0.17)) * (1 + 0.72 * footRun)
@@ -3227,7 +3269,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       if (!arm) {
         const boot = boots[i / 2]
         boot.rotation.x = 0
-        if (gait) plantFoot(parts[i], knees[i / 2], boot, phase + (side < 0 ? PI : 0), travel, gait)
+        if (gait) plantFoot(parts[i], knees[i / 2], boot, phase + (side < 0 ? PI : 0), travel, gait, root.strolling)
       }
       if (vehicle) {
         parts[i].rotation.x = arm ? -0.49 : -1.43

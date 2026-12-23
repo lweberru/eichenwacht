@@ -212,9 +212,15 @@ export function lightWindows(material, key) {
     shader.uniforms.ewSpill = { value: violet ? new T.Vector3(0.94, 0.3, 2.2) : new T.Vector3(2.2, 0.65, 0.11) }
     shader.uniforms.ewTwilight = twilight
     shader.uniforms.ewTime = key === 'rune-ruin' ? runeTime : seconds
-    shader.vertexShader = 'varying vec3 ewLocal; varying float ewPhase;\n' + shader.vertexShader.replace(
+    shader.vertexShader = `#ifdef EW_FACADE
+attribute vec3 facade;
+#else
+#define facade position
+#endif
+varying vec3 ewLocal; varying float ewPhase;
+` + shader.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\newLocal = position; ewPhase = dot(modelMatrix[3].xz, vec2(1.73, 2.89));',
+      '#include <begin_vertex>\newLocal = facade; ewPhase = dot(modelMatrix[3].xz, vec2(1.73, 2.89));',
     )
     shader.fragmentShader = fragment + shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',

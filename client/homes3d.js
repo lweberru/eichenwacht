@@ -4,7 +4,7 @@ import { lightWindows } from './windowLights.js'
 // Keep the south entrance on the original plot as the upper floors grow.
 export const dwellings = [
   { key: 'house-small', scale: [0.72, 0.81, 0.79], roof: -0.084, x: 0, z: 2.28 },
-  { key: 'house-tall', scale: [0.96, 0.81, 0.94], roof: 0.21, x: 0.74, z: 2.21 },
+  { key: 'house-tall', scale: [0.96, 0.81, 0.94], roof: 0.21, x: 0.74, z: 2.35 },
   { key: 'tavern', scale: [0.65, 0.84, 0.72], roof: 0.083, x: 0, z: 2.33 },
 ]
 const finishes = new Map()
@@ -12,6 +12,7 @@ function houseMaterial(source, design, style, wear) {
   const key = [source.uuid, style, wear].join('/')
   if (!finishes.has(key)) {
     const mat = source.clone()
+    if (source.defines?.EW_FACADE) mat.defines.EW_FACADE = 1
     const shade = [0xb34a25, 0x365583, 0x416240][style] ?? 0xb34a25
     lightWindows(mat, design.key)
     const windows = mat.onBeforeCompile

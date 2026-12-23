@@ -181,6 +181,7 @@ async function townView(key) {
   for (const o of props) {
     const key = buildingKeyFor(o)
     const item = (key && realisticProp(key, o)) || model(o)
+    if (item.updateWater) scene.updateWater = item.updateWater
     item.position.x -= x
     item.position.z -= z
     scene.add(item)
@@ -286,7 +287,7 @@ async function show() {
   current.lights = []
   current.position.y = key === 'rock' ? 0 : -box.min.y * scale
   current.traverse((part) => {
-    if (part.isMesh) part.castShadow = part.name !== 'roof'
+    if (part.isMesh && part.name !== 'Kronenbrunnen/Wasser') part.castShadow = part.name !== 'roof'
     if (part.isPointLight) {
       part.distance *= scale
       current.lights.push(part)
@@ -377,6 +378,7 @@ renderer.setAnimationLoop((now) => {
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
   current.updateCoach?.(now * 0.001)
   current.updateFire?.(now * 0.001)
+  current.updateWater?.(now * 0.001, false)
   if (current.updateRoom) {
     const scale = current.scale.x
     const eye = focus ? inside : camera

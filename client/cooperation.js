@@ -177,7 +177,7 @@ export function playerCard(state, q, risk = false) {
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
     if (teammate(state, q.id) && !q.away && q.hp > 0) {
       options += button('Heilen', 'heal')
-      if (state.me.book.includes('lifeflow') && !(q.lifeflowUntil > state.now))
+      if (state.me.book.includes('lifeflow'))
         options += button('Lebensstrom', 'lifeflow')
       if (state.me.book.includes('ward') && !(q.ward > state.now))
         options += button('Mondschutz', 'ward')

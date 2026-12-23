@@ -541,3 +541,101 @@ test('Team and quests share the left edge below events and stay above chat and j
     }
   }
 })
+
+test('Leichtes Verrutschen auf der Rune zählt als ein Tipp, Ziehen und Abbrechen wirken keinen Zauber', () => {
+  const handlers = {}
+  let clicks = 0, suppressed = 0, over = true, stick = true
+  const rune = {
+    dataset: { rune: 'lifeflow' }, isConnected: true, click: () => clicks++,
+    closest: selector => selector.includes('#hud') ? rune : null,
+    contains: target => target === rune,
+  }
+  movingButtons({
+    addEventListener: (name, fn) => { handlers[name] = fn },
+    elementFromPoint: () => over ? rune : null,
+  }, () => stick)
+  const emit = (type, x = 0) => handlers[type]({
+    pointerId: 2, pointerType: 'touch', target: rune, clientX: x, clientY: 0,
+    detail: 1, isTrusted: true, preventDefault() {}, stopImmediatePropagation() { suppressed++ },
+  })
+  for (const dx of [7, 10, 13, 22]) {
+    emit('pointerdown')
+    emit('pointermove', dx)
+    emit('pointerup', dx)
+    emit('click', dx)
+  }
+  assert.equal(clicks, 3)
+  assert.equal(suppressed, 4)
+  stick = false
+  emit('pointerdown')
+  emit('pointercancel')
+  emit('pointerup')
+  over = false
+  emit('pointerdown')
+  emit('pointerup', 6)
+  assert.equal(clicks, 3)
+  over = true
+  emit('pointerdown')
+  emit('pointerup')
+  assert.equal(clicks, 4)
+})
+
+test('Im Sprint wartet ein einzelner Zauber auf das Ende der gemeinsamen Aktionspause', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('cast', 'Silva'), events = []
+  const s = g.login('cast', e => events.push(e))
+  p.weapon = 'magic'
+  p.skills.magic = 80
+  p.book = ['fire', 'heal', 'lifeflow']
+  p.bag.herb = p.bag.nettle = p.bag.resin = 5
+  g.handle(s, { op: 'move', dx: 1, dz: 0, run: true })
+  const cast = spell => g.handle(s, { op: 'cast', spell })
+  cast('fire')
+  const end = s.next
+  assert.ok(end > g.now + 250)
+  cast('lifeflow')
+  assert.equal(events.at(-1).log, 'Noch nicht bereit.')
+  assert.ok(!s.pendingCast)
+  g.now = end - 150
+  cast('heal')
+  cast('lifeflow')
+  cast('lifeflow')
+  g.tick(0.05, end - 1)
+  assert.equal(p.bag.herb, 5)
+  assert.ok(!p.lifeflow)
+  g.tick(0.05, end)
+  assert.equal(p.lifeflow.until, end + 20000)
+  assert.ok(s.sprinting)
+  assert.equal(p.bag.herb, 4)
+  assert.equal(p.bag.nettle, 4)
+  assert.ok(!s.pendingCast)
+  assert.equal(events.filter(e => e.fx === 'lifeflow').length, 1)
+  g.now = s.next - 100
+  cast('lifeflow')
+  assert.ok(!s.pendingCast)
+  assert.equal(events.at(-1).log, 'Noch nicht bereit.')
+})
+
+test('Vorgemerkte Zauber achten auf Reichweite, Pausen und die tatsächlich ausgerüstete Waffe', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('cast', 'Silva'), q = g.create('ally', 'Nora')
+  const s = g.login('cast', () => {})
+  g.login('ally', () => {})
+  p.team = q.team = 'duo'
+  p.skills.magic = 80
+  p.book = ['lifeflow']
+  p.bag.herb = p.bag.nettle = 5
+  for (const changed of ['range', 'weapon', 'late']) {
+    p.weapon = 'magic'
+    q.x = p.x
+    q.z = p.z
+    s.next = g.now + 120
+    g.handle(s, { op: 'cast', spell: 'lifeflow', id: q.id })
+    assert.ok(s.pendingCast)
+    if (changed === 'range') q.x += 15
+    if (changed === 'weapon') p.weapon = 'blade'
+    g.tick(0.05, s.next + (changed === 'late' ? 1000 : 0))
+    assert.ok(!s.pendingCast && !p.lifeflow && !q.lifeflow, changed)
+    assert.equal(p.bag.herb, 5)
+  }
+})

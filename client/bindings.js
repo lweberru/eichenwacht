@@ -1,6 +1,7 @@
 import { language as uiLanguage } from './i18n.js'
 import { actions, hints, spells, skills, names, recipes } from './world.js'
 import { gear, requirements, statText, worn, usable, equipped, qualities } from './equipment.js'
+import { activeEnchants, spellMana } from './enchanting.js'
 import { elixirs } from './arcana.js'
 import { potionText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
@@ -135,9 +136,10 @@ export function swapBindings(p, from, to) {
   assign(p, from, binding(p, to))
   return assign(p, to, item)
 }
+const spellHint = (s, mana) => 'Magie ' + s.level + ' · ' + mana + ' Mana' + (s.range ? ' · ' + s.range + ' m' : '')
 for (const spell of spellOrder) {
   const s = spells[spell]
-  const hint = 'Magie ' + s.level + ' · ' + s.mana + ' Mana' + (s.range ? ' · ' + s.range + ' m' : '')
+  const hint = spellHint(s, s.mana)
   add(spell, 'Zauber', s.name, spell, { spell, hint })
   if (Object.hasOwn(fieldMagic, spell))
     add('field.' + spell, 'Zauber', s.name + ' · Gelände', spell, { spell, field: true, hint })
@@ -340,7 +342,9 @@ export function shortcut(p, k, now = 0) {
     if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
   }
   const hint =
-    v.special !== undefined
+    v.spell && p.enchants
+      ? spellHint(spells[v.spell], spellMana(spells[v.spell], activeEnchants(p)))
+      : v.special !== undefined
       ? v.details + costText(v.mode, techniques[v.mode][v.special], p.freeCombat)
       : v.action === 8 || v.op === 'drink'
         ? potionText(p, v.action === 8 ? 'potion' : k)

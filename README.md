@@ -354,7 +354,9 @@ In jedem der sieben Orte gibt es **zwei Ortsaufträge** pro Figur. Nimm den erst
 
 Von der Ortsmitte weisen dir gepflasterte Gassen und nachts die Laternen den Weg zu den Geschäften. Auf der Umgebungskarte stehen die Namen der Plätze. Im [Handbuch](HANDBUCH.md#plätze-und-marktstände) findest du die Koordinaten aller sieben Marktplätze, Händlerstände und Rathausplätze.
 
-In **Goldhain** geht es vom Markt westwärts zum Kronenbrunnen. Folge einem der Wege zwischen den Rosenbeeten nach Norden zum Tor von Schloss Abendrot. Auf den beiden **Parkbänken** kannst du dich zu Fuß mit **E**, einem Klick oder per Antippen setzen. Jede Bank bietet einen Platz. Zum Aufstehen gehst du einfach los oder wählst die Bank erneut. Der Rathausplatz liegt südlich des Marktes. Die Post ist jetzt südwestlich des Parks.
+Auf dem Pflaster der Ortschaften und Häfen streifen **Katzen und Hunde** umher. Du kannst direkt an ihnen vorbeilaufen. Sie sind reine Dekoration.
+
+In **Goldhain** geht es vom Markt westwärts zum Kronenbrunnen. Hier fließt das Wasser von der Krone über die obere Schale ins Becken. Folge einem der Wege zwischen den Rosenbeeten nach Norden zum Tor von Schloss Abendrot. Auf den beiden **Parkbänken** kannst du dich zu Fuß mit **E**, einem Klick oder per Antippen setzen. Jede Bank bietet einen Platz. Zum Aufstehen gehst du einfach los oder wählst die Bank erneut. Der Rathausplatz liegt südlich des Marktes. Die Post ist jetzt südwestlich des Parks.
 
 ## Gespräche am Stadtplatz und am Markt
 
@@ -436,6 +438,8 @@ Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede �
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
 **Zauberleiste.** Mit einem aktiven Stab öffnet sich die Leiste mit bis zu 16 Sprüchen. Der seitliche Pfeil klappt die Leiste ein oder aus, der Name einer Kategorie nur diese Gruppe. Ziehe die Leiste am Griff **⠿** frei über den Bildschirm. Die Position bleibt je Gerät für Hoch- und Querformat getrennt gespeichert. Doppelklick auf den Griff oder **Fenster, Menü & Minimap zurücksetzen** stellt die automatische Platzierung wieder her. Schiebe die Minikarte nach links, um den Platz darüber freizugeben. Die Leiste nutzt je nach Höhe zwei oder drei Spalten. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Ungelernte Sprüche zeigen den benötigten Rang, ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken oder wähle vorher **Gelände** für ein Bodenziel.
+
+Ein goldener Balken am Spruch zeigt die gemeinsame Aktionspause an. In der letzten Viertelsekunde merkt sich das Spiel den zuletzt gewählten bereiten Spruch. Wenn die Pause endet, prüft es Ziel, Reichweite, Mana und Zutaten erneut. Jeder Spruch hat weiterhin seine eigene Abklingzeit.
 
 Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe zuerst den Spruch und dann den Zielplatz an und bestätige mit **Fertig**. Im Ordnungsmodus lässt sich die Reihenfolge mit **↺** zurücksetzen. Der Server speichert sie je Figur getrennt von deinen acht Schnellplätzen.
 
@@ -561,7 +565,9 @@ Südlich des Mondbrunnens in **Lichtfurt** geht **Zaubermeister Alrik** auf und 
 
 **Heilzauber vor dem Kampf.** Du kannst Heilung, Lebensstrom, Quellsegen und Chor des Lebens auch bei vollem Leben wirken. Die normalen Kosten und Abklingzeiten gelten. Sofortige Heilung füllt höchstens den Lebensbalken. Verbände und Heiltränke brauchen weiterhin eine Verletzung.
 
-**Lebensstrom** eignet sich zur Vorbereitung. Er heilt zehn Sekunden lang einmal pro Sekunde. Eine Sekunde bei vollem Leben verstreicht ohne Heilung. Wirst du nach zwei Sekunden getroffen, können dich die acht übrigen Heilimpulse noch erreichen. Wähle den Lebensbalken oder die Figur eines Team- oder Gildenmitglieds in Sichtweite bis 10 m und tippe auf **Lebensstrom**. Ohne ausgewähltes Mitglied heilst du dich selbst. Die erste Heilung erfolgt nach einer Sekunde. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke. Pro Figur kann nur ein Lebensstrom wirken.
+**Lebensstrom** kostet 12 Mana, ein Sternkraut und eine Silbernessel. Wähle den Lebensbalken oder die Figur eines Teammitglieds in Sichtweite bis 10 m. Ohne gewähltes Teammitglied wirkt der Spruch auf dich. Du kannst ihn auch bei vollem Leben wirken. Die erste Heilung erfolgt nach einer Sekunde, danach jede Sekunde bis zum Ende der 20 Sekunden. Bei vollem Leben verfallen die jeweiligen Heilimpulse. Magie, Heilkunde, Intelligenz und das maximale Leben des Ziels bestimmen die Stärke.
+
+Nach drei Sekunden kannst du den Spruch erneut wirken. Auf einem bereits versorgten Ziel beginnt die Laufzeit von 20 Sekunden neu. Es bleibt bei einem Heilimpuls pro Sekunde, auch wenn ein anderes Teammitglied den Spruch erneuert.
 
 **Aktive Zauber** erkennst du an der Figur. Mondschutz schimmert je nach Geistkunde 20 bis 38 Sekunden violett. Sternenwall bildet für zwölf Sekunden eine blaue Hülle. Bei Lebensstrom steigen grüne Funken auf. Über deinem Porträt siehst du die verbleibenden Sekunden auch in der Ich-Perspektive. Bei einer ausgewählten Figur steht die Restzeit von Lebensstrom neben dem Kreuz.
 
@@ -569,7 +575,7 @@ Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |
-| Lebensstrom | Magie 14, 45 Gold | 24 Mana, 1 Sternkraut und 1 Silbernessel | 10 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 20 s |
+| Lebensstrom | Magie 14, 45 Gold | 12 Mana, 1 Sternkraut und 1 Silbernessel | 20 Sekunden lang 3–10 Leben pro Sekunde für eine Figur | 3 s |
 | Chor des Lebens | Magie 18, 65 Gold | 32 Mana, 1 Sternkraut und 1 Flusstau | Heilt pro verletztem Teammitglied bis zu 87 Leben | 18 s |
 | Sternenwall | Magie 28, 95 Gold | 38 Mana, 1 Mondsplitter und 1 Silbernessel | Verringert Schaden für 12 Sekunden um 35 % | 32 s |
 | Verkleidung | Magie 20, 55 Gold | 24 Mana, 1 Sternkraut und 1 Salzrose | Zeigt Wachen und Mitspielern 90 Sekunden lang mindestens +10 Karma, auch in der Rangliste | 180 s |
@@ -652,7 +658,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 ## Teams und Heilung
 
 1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
-2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über zehn Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
+2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über 20 Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack. Für die [persönliche Beutechance](#beute-und-königsgabe) zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Auch mehrere Teams und Einzelspieler können sich am selben Kampf beteiligen.
 5. Spielerbeutel bleiben bis zu zehn Minuten am Todesort. Sammle sie bewusst mit der großen Taste, **E** oder per Klick auf. Dein eigenes Gepäck bekommst du zurück. Fremde dürfen wie bisher plündern. Bei einem Team- oder Gildenmitglied sicherst du den vollständigen Beutel getrennt von deinem Inventar. Du kannst seinen Inhalt weder verbrauchen noch verkaufen.
