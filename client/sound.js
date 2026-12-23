@@ -534,6 +534,8 @@ export function soundscape(host = window) {
           light: [74, 79, 86],
           portal: [62, 69, 74, 81, 86],
           spring: [69, 72, 76, 79],
+          chorus: [64, 69, 72, 76, 81],
+          aegis: [50, 57, 62, 69, 74],
         }[fx] || [71, 78],
       )
   }

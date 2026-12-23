@@ -49,7 +49,7 @@ const start = (p) => ({
   kills: 0,
 })
 const current = (p) =>
-  p.voyage ||
+  (p.voyage?.id === 'gast' && available(p) ? null : p.voyage) ||
   (available(p) ||
   (!p.spoon &&
     (atInn(p) ||

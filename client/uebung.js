@@ -1,5 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { firstPerson } from './firstPerson.js'
+import { preloadAvatar, realisticHero } from './realisticHero.js'
+import { zonesOfMagic } from './elements.js'
 import { hero, animal } from './models.js'
 import { cadence } from './locomotion.js'
 import { species } from './depths.js'
@@ -29,14 +31,14 @@ rim.position.set(4, 4, -4)
 scene.add(key, rim, new T.HemisphereLight(0xe4efff, 0xcdaca1, 1.81))
 const stage = new T.Mesh(
   new T.CylinderGeometry(2.6, 2.65, 0.14, 96),
-  new T.MeshStandardMaterial({ color: 0x344446 }),
+  new T.MeshStandardMaterial({ color: 0x344446 })
 )
 stage.position.y = -0.09
 scene.add(stage)
 for (const radius of [1.32, 2.42, 2.49]) {
   const band = new T.Mesh(
     new T.RingGeometry(radius - 0.014, radius, 96),
-    new T.MeshBasicMaterial({ color: 0xc9a366, side: T.DoubleSide }),
+    new T.MeshBasicMaterial({ color: 0xc9a366, side: T.DoubleSide })
   )
   band.rotation.x = -Math.PI * 0.5
   band.position.y = -0.014
@@ -47,7 +49,10 @@ const magic = sorcery(scene, glowTex)
 let eyes = false,
   hands,
   kit
-const demos = ['fire', 'ice', 'heal', 'ward']
+const demos = Object.keys(spells)
+const spellChoice = $('#spell')
+for (const id of demos) spellChoice.add(new Option(spells[id].name, id))
+spellChoice.onchange = () => choose(spellChoice.selectedIndex - 1)
 const pov = $('#pov')
 pov.onclick = () => {
   eyes = !eyes
@@ -80,9 +85,26 @@ function choose(index) {
   time = 0
   gait = weapon === 'gang' ? walks[index + 1] : null
   magic.clear()
-  if (figure) scene.remove(figure)
-  figure = gait?.type ? animal(gait.type) : hero('armor', 2, kit.weapon, '', kit)
-  scene.add(figure)
+  const outfit = kit
+  const show = (next) => {
+    if (figure) scene.remove(figure)
+    figure = next
+    scene.add(figure)
+  }
+  if (gait?.type) show(animal(gait.type))
+  else if (figure?.userData.demoKit !== kit) {
+    show(hero('armor', 2, kit.weapon, '', kit))
+    preloadAvatar('hero', kit, kit.weapon)?.then(() => {
+      if (kit !== outfit || gait?.type || figure?.userData.demoKit === kit) return
+      const model = realisticHero('hero', 2, kit.weapon, '', kit)
+      if (model) {
+        model.userData.demoKit = kit
+        show(model)
+      }
+    })
+  }
+  spellChoice.hidden = weapon !== 'spell'
+  if (!spellChoice.hidden) spellChoice.selectedIndex = index + 1
   if (gait?.type && eyes) pov.click()
   pov.disabled = !!gait?.type
   pov.hidden = pov.disabled
@@ -90,7 +112,8 @@ function choose(index) {
     const rate = cadence(gait.speed, figure.scale.y)
     ms = (2000 * Math.PI) / rate
     figure.travel = gait.speed / rate
-  } else ms = weapon === 'spell' ? 690 : timing(weapon, index)
+  } else ms = weapon === 'spell' ? (zonesOfMagic[demos[index + 1]] ? 3600 : 1460) : timing(weapon, index)
+  resize()
   $('nav')
     .querySelectorAll('button')
     .forEach((el, i) => el.setAttribute('aria-pressed', String(i === index + 1)))
@@ -98,7 +121,7 @@ function choose(index) {
     ? gait.title +
       ' · Ein vollständiger Schrittzyklus. Mit dem Schieberegler kannst du die Bewegung Bild für Bild ansehen.'
     : weapon === 'spell'
-      ? spells[demos[index + 1]].desc
+      ? spells[demos[index + 1]].desc || spells[demos[index + 1]].name
       : index < 0
         ? weapons[weapon].name + ' · Standardangriff · ' + costText(weapon)
         : techniqueInfo(weapon, index)
@@ -109,7 +132,7 @@ function change() {
   kit = {
     weapon: weapon === 'gang' ? 'blade' : weapon === 'spell' ? 'magic' : weapon,
     outfit: 2,
-    armorTier: 2,
+    armorTier: ['spell', 'magic'].includes(weapon) ? undefined : 2,
     weaponTier: 2,
     look: { race: 0, gender: 0, cut: 3, hair: 0, skin: 1 },
   }
@@ -118,7 +141,7 @@ function change() {
     weapon === 'gang'
       ? walks.map((w) => w.title)
       : weapon === 'spell'
-        ? demos.map((k) => spells[k].name)
+        ? []
         : ['Standard', ...techniques[weapon].map((v) => v.name)]
   for (const [i, name] of names.entries()) {
     const b = document.createElement('button')
@@ -130,14 +153,16 @@ function change() {
 }
 select.onchange = change
 const params = new URLSearchParams(location.search)
-if (params.has('bewegung')) {
+if (demos.includes(params.get('zauber'))) select.value = 'spell'
+else if (params.has('bewegung')) {
   select.value = 'gang'
   yaw = -1.24
   speed.value = '1'
 } else if (Object.hasOwn(weapons, params.get('waffe'))) select.value = params.get('waffe')
 else select.value = 'blade'
 change()
-if (['0', '1', '2', '3'].includes(params.get('angriff'))) choose(Number(params.get('angriff')) - 1)
+if (select.value === 'spell') choose(demos.indexOf(params.get('zauber')) - 1)
+else if (['0', '1', '2', '3'].includes(params.get('angriff'))) choose(Number(params.get('angriff')) - 1)
 if (new URLSearchParams(location.search).get('blick') === 'ich') pov.click()
 function run(value) {
   playing = value
@@ -167,7 +192,13 @@ canvas.onlostpointercapture = () => {
 function resize() {
   const w = canvas.clientWidth,
     h = canvas.clientHeight,
-    span = Math.max(2.05, (2.92 * h) / w)
+    spell = weapon === 'spell' && demos[slot + 1],
+    area = zonesOfMagic[spell],
+    radius = area?.r || spells[spell]?.radius || 0,
+    span =
+      area || radius > 2
+        ? Math.max(3.72, radius * 0.7 + 1, ((radius + 1.23) * h) / w)
+        : Math.max(2.05, (3.16 * h) / w)
   renderer.setSize(w, h, false)
   perspective.aspect = w / h
   perspective.updateProjectionMatrix()
@@ -194,8 +225,11 @@ function frame(now) {
     }
   } else attack()
   figure.visible = !eyes
-  camera.position.set(7 * Math.sin(yaw), gait ? 2.36 : 3.7, 7 * Math.cos(yaw))
-  camera.lookAt(0, gait ? 1.18 : 1.46, 0)
+  const spell = weapon === 'spell' && demos[slot + 1]
+  const wide = zonesOfMagic[spell] || spells[spell]?.radius > 2
+  const focus = wide ? 2.8 : spells[spell]?.power ? 1.67 : 0
+  camera.position.set(7 * Math.sin(yaw), gait ? 2.36 : wide ? 5.4 : 3.7, focus + 7 * Math.cos(yaw))
+  camera.lookAt(0, gait ? 1.18 : 1.46, focus)
   renderer.render(scene, eyes ? perspective : camera)
   if (eyes) hands.render(renderer)
   requestAnimationFrame(frame)
@@ -203,10 +237,30 @@ function frame(now) {
 function attack() {
   magic.clear()
   const spell = weapon === 'spell' ? demos[slot + 1] : undefined
-  const motion = { weapon, slot: spell ? (spells[spell].power ? 0 : 1) : slot, spell, ms, began: 0 }
+  const area = zonesOfMagic[spell]
+  const motion = {
+    weapon,
+    slot: spell ? (spells[spell].power || area ? 0 : 1) : slot,
+    spell,
+    ms: spell ? 690 : ms,
+    began: 0,
+  }
+  const fields = area
+    ? [
+        {
+          key: spell,
+          x: 0,
+          z: 3,
+          a: 0,
+          start: 0,
+          until: 3600,
+          blast: spell === 'trap' && time >= 2910 ? 2910 : undefined,
+        },
+      ]
+    : []
   if (eyes) hands ??= firstPerson(glowTex)
   const arrows = weapons[weapon]?.group === 'ranged'
-  if (spell) magic.cast({ fx: spell, x: 0, z: spells[spell].power ? 2 : 0 }, figure, 0)
+  if (spell) magic.cast({ fx: spell, x: 0, z: area || spells[spell].power ? 3 : 0 }, figure, 0)
   else
     magic.cast(
       {
@@ -218,16 +272,16 @@ function attack() {
         motion,
       },
       figure,
-      0,
+      0
     )
   // Scrubbing can jump backwards. Resample the short tip trail before the requested pose.
-  for (let i = 8; i >= 0; i--) {
+  for (let i = spell ? 0 : 8; i >= 0; i--) {
     const t = (time - i * 12) / 1000
     if (t < 0) continue
     if (eyes) hands.pose(kit, t, canvas.clientWidth / canvas.clientHeight, motion)
     figure.motion = motion
     figure.animate(t, 0, 0)
-    magic.paint(t, false)
+    magic.paint(t, false, fields, time, figure.position)
   }
 }
 requestAnimationFrame(frame)

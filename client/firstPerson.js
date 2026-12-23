@@ -7,6 +7,9 @@ import { qualities } from './equipment.js'
 import { attackPhase } from './motion.js'
 import { equipment } from './gauntlets.js'
 import { palettes } from './sorcery.js'
+import { palettes as skillColors } from './arts.js'
+import { techniques } from './combat.js'
+import { attachModel, loadEffects } from './effectModels.js'
 
 const V = (...a) => new T.Vector3(...a)
 const { PI, sin, cos } = Math
@@ -15,21 +18,15 @@ function bowstring() {
   const group = new T.Group()
   const line = new T.Line(
     new T.BufferGeometry().setFromPoints([V(), V(), V()]),
-    new T.LineBasicMaterial({ color: 0xffe6b2 }),
+    new T.LineBasicMaterial({ color: 0xffe6b2 })
   )
-  const shaft = new T.Mesh(
-    new T.CylinderGeometry(0.003, 0.004, 1, 9),
-    new T.MeshStandardMaterial({ color: 0xcd9853 }),
-  )
-  const head = new T.Mesh(
-    new T.ConeGeometry(0.012, 0.06, 5),
-    new T.MeshStandardMaterial({ color: 0xcad4d7, metalness: 0.35 }),
-  )
+  const shaft = new T.Mesh(undefined, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }))
+  attachModel(shaft, 'arrow')
   const nock = V(),
     grip = V(),
     axis = V(),
     up = V(0, 1, 0)
-  group.add(line, shaft, head)
+  group.add(line, shaft)
   line.frustumCulled = false
   function pose(bow, fingers, draw, nocked) {
     const points = line.geometry.attributes.position
@@ -44,13 +41,11 @@ function bowstring() {
       points.setXYZ(i, axis.x, axis.y, axis.z)
     }
     points.needsUpdate = true
-    shaft.visible = head.visible = nocked
+    shaft.visible = nocked && !!shaft.geometry.attributes.position
     axis.subVectors(grip, nock).normalize()
-    shaft.position.copy(nock).addScaledVector(axis, 0.37)
-    head.position.copy(nock).addScaledVector(axis, 0.75)
-    shaft.scale.y = 0.74
+    shaft.position.copy(nock).addScaledVector(axis, 0.78)
+    shaft.scale.set(0.21, 0.78, 0.21)
     shaft.quaternion.setFromUnitVectors(up, axis)
-    head.quaternion.copy(shaft.quaternion)
   }
   return { group, pose }
 }
@@ -63,9 +58,25 @@ function sigil(texture) {
   })
   const glow = bright.clone()
   const light = new T.PointLight(0xffaa44, 0, 0.62)
-  const hoop = new T.Mesh(new T.TorusGeometry(0.065, 0.0019, 6, 56), bright)
-  const inner = new T.Mesh(new T.TorusGeometry(0.049, 0.0015, 6, 6), glow)
-  const sparks = new T.InstancedMesh(new T.OctahedronGeometry(1), glow, 36)
+  function orbit(radius, amplitude, offset, material) {
+    const points = Array.from({ length: 64 }, (_, i) => {
+      const a = (i / 32) * PI,
+        r = radius + amplitude * sin(5 * a + offset)
+      return V(r * cos(a), r * sin(a), 0.012 * cos(5 * a + offset))
+    })
+    return new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points, true), 96, 0.00164, 5, true), material)
+  }
+  const hoop = orbit(0.066, 0.008, 0, bright)
+  const inner = orbit(0.058, 0.008, PI, glow)
+  const facet = new T.MeshBasicMaterial({
+    transparent: true,
+    vertexColors: true,
+    side: T.DoubleSide,
+    depthWrite: false,
+  })
+  const sparks = new T.InstancedMesh(new T.BufferGeometry(), facet, 18)
+  let shapes
+  loadEffects()?.then((data) => (shapes = data))
   sparks.frustumCulled = false
   const dust = new T.Object3D()
   const halo = new T.Sprite(
@@ -74,7 +85,7 @@ function sigil(texture) {
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-    }),
+    })
   )
   halo.visible = !!texture
   halo.scale.setScalar(0.32)
@@ -84,7 +95,18 @@ function sigil(texture) {
     light.intensity = 0
     if (!group.visible) return
     const { active, hit, through, slot } = phase
-    const [c, d] = palettes[key] || palettes.ward
+    const [c, d] = palettes[key] || skillColors[key] || palettes.ward
+    const model = ['heal', 'spring', 'lifeflow', 'chorus', 'vortex', 'disguise'].includes(key)
+      ? 'leaf'
+      : ['ward', 'guard', 'aegis'].includes(key)
+        ? 'aegis'
+        : ['ice', 'hail', 'freeze', 'blizzard', 'frostfield'].includes(key)
+          ? 'crystal'
+          : 'star'
+    sparks.visible = !!shapes?.[model]
+    if (sparks.visible) sparks.geometry = shapes[model]
+    facet.color.setHex(model === 'star' ? d : c)
+    facet.opacity = active
     bright.color.setHex(c)
     glow.color.setHex(d)
     light.color.copy(bright.color)
@@ -103,8 +125,9 @@ function sigil(texture) {
       const a = j * 2.4 + t * 1.72,
         r = 0.041 + 0.059 * (((j * 13) % 36) / 36) + 0.022 * cos(j + t * 8)
       dust.position.set(r * cos(a), r * sin(a), 0.04 * sin(j + t * 5))
-      dust.scale.set(0.002, 0.003 + Math.abs(sin(j + t * 3)) * 0.009, 0.002)
-      dust.rotation.z = a
+      const size = model === 'aegis' ? 0.009 : 0.005
+      dust.scale.set(size, 0.011 + Math.abs(sin(j + t * 3)) * 0.014, 0.005)
+      dust.rotation.set(0.38 * sin(j + t), 0.4 * cos(j + t), a - PI / 2)
       dust.updateMatrix()
       sparks.setMatrixAt(j, dust.matrix)
     }
@@ -121,6 +144,11 @@ export function firstPerson(texture) {
   const kit = equipment(),
     bow = bowstring(),
     magic = sigil(texture)
+  const quarrel = new T.Mesh(undefined, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }))
+  attachModel(quarrel, 'quarrel')
+  quarrel.scale.set(0.36, 0.76, 0.36)
+  const downStock = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -PI / 2)
+  scene.add(quarrel)
   const trail = trails(scene, 1),
     trailSamples = []
   const sky = new T.HemisphereLight(0xe4eeff, 0xd7b296, 1.63)
@@ -367,22 +395,41 @@ export function firstPerson(texture) {
     if (kit.shield) kit.shield.visible = visible && !(spell && active > 0.16)
     left.pose(openLeft + (1 - openLeft) * swim, width)
     right.pose(openRight + (1 - openRight) * swim, width)
+    quarrel.visible =
+      mode === 'crossbow' &&
+      visible &&
+      !spell &&
+      !!quarrel.geometry.attributes.position &&
+      (!phase || phase.u < 0.58)
+    if (quarrel.visible) {
+      kit.weapon.localToWorld(quarrel.position.set(0, 0.15, -0.685))
+      kit.weapon.getWorldQuaternion(quarrel.quaternion).multiply(downStock)
+    }
     bow.group.visible = archery && kit.weapon.visible
     if (bow.group.visible)
       bow.pose(
         kit.weapon,
         r,
         phase && !spell ? Math.min(1, Math.max(0, (phase.u - 0.09) / 0.06), 1 - phase.drive) : 0,
-        !!phase && !spell && phase.u >= 0.12 && phase.u < 0.58,
+        !!phase && !spell && phase.u >= 0.12 && phase.u < 0.58
       )
-    if (visible && phase?.slot === -1 && ['axe', 'mace', 'fencing', 'blade'].includes(mode)) {
+    if (visible && phase && !spell && ['axe', 'mace', 'fencing', 'blade'].includes(mode)) {
       const tip = kit.weapon.localToWorld(
-        mode === 'axe' ? V(-0.19, 0.483, 0) : V(0, { blade: 0.816, fencing: 0.91, mace: 0.55 }[mode], 0),
+        mode === 'axe' ? V(-0.19, 0.483, 0) : V(0, { blade: 0.816, fencing: 0.91, mace: 0.55 }[mode], 0)
       )
-      trail.blade(trailSamples, mode, phase, t, tip, r.getWorldPosition(V()), 0.55)
+      trail.blade(
+        trailSamples,
+        mode,
+        phase,
+        t,
+        tip,
+        r.getWorldPosition(V()),
+        0.55,
+        skillColors[techniques[mode]?.[slot]?.effect]?.[0]
+      )
     } else trailSamples.length = 0
     trail.flush()
-    magic.pose(l, phase, motion?.spell || ['bolt', 'chain', 'ice', 'ward'][slot + 1], t)
+    magic.pose(l, phase, motion?.spell || techniques.magic[slot]?.effect || 'spark', t)
   }
   function render(renderer) {
     const auto = renderer.autoClear

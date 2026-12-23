@@ -1451,7 +1451,7 @@ function overlays(arr, now) {
         o.value === 0
           ? 'Verfehlt'
           : (o.crit || o.motion?.crit ? '✦ KRIT ' : '') +
-              (['spring', 'heal', 'lifetick'].includes(o.fx) ? '+' : o.value ? '−' : '') +
+              (['spring', 'chorus', 'heal', 'lifetick'].includes(o.fx) ? '+' : o.value ? '−' : '') +
               (o.value || '✦'),
         o.fx === 'lifetick'
           ? 'float lifetick'

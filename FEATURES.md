@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.0.0 vom 22. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
+**Version 1.0.1 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md) · [System und Architektur](ARCHITEKTUR.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Kampfeffekte, Aufträge und Gerätewechsel in 1.0.1
+
+- In den [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) sind alle 25 Zaubersprüche sowie die acht Standardangriffe und 24 Spezialangriffe mit Zeitregler und beiden Kameras verfügbar. Dieselben 3D-Modelle und Lichtspuren erscheinen im Kampf. Die sechs anhaltenden Zauberflächen richten sich nach dem Boden und der Uhr des Servers. Die Einstellung **Sparsam** verringert unter anderem die Anzahl der Funken und Eissplitter.
+- Links oben führt eine goldene Zeile direkt in die aktive Hauptgeschichte. Der Eintrag bleibt auch bei voller Liste sichtbar. Die zweite Reihe steht nach dem ersten Finale als neuer Auftrag bereit, auch wenn die Königsgabe noch aussteht. Abholbare Geschenke bleiben bis zur Wahl sichtbar.
+- Auf dem zweiten Gerät mit demselben Konto anmelden, bei der online angezeigten Figur **Übernehmen** auswählen und bestätigen. Das bisherige Gerät wird abgemeldet. Position, Team, Duell und Abklingzeiten gehören weiter zur laufenden Sitzung. Die Figur hält an, der Kampf pausiert dabei nicht.
 
 ### Hauptgeschichte II und Hirschwurf in 1.0.0
 
@@ -166,7 +172,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 | [Charakter](docs/Charakter.jpg) | Drehbare 3D-Figur mit 15 Plätzen für drei Waffen, Kleidung, Schild, Helm, Schulter, Oberkörper, Hose, Schuhe, Armschutz, Halsschutz, Umhang, Ring und Kette. Vorrat filtern, Werte vergleichen, ziehen oder antippen, an- und ablegen. | Porträt, F1, Aktionen, I → Charakter & Ausrüstung |
 | [Ausrüstung](HANDBUCH.md#ausrüstung) | 98 Stücke in sechs Güten. Ränge 0/10/25/45/70/85. Rüstungskunde durch Treffer in Rüstung und beste Waffenfertigkeit für Rüstung, Parieren für Schilde, Magieresistenz für Schmuck und Umhang. Herstellung, Beute und Handel. Legendäre und mythische Stücke nur aus Beute oder Spielerbesitz. | F1, I, C |
 | [Setboni](HANDBUCH.md#setboni) | 15 konkrete Kombinationen. Bis zu drei gleichzeitig für Schutz, Waffenschaden und direkten Zauberschaden. Anzeige getragener und fehlender Teile, sofortige Neuberechnung bei Wechsel, Verlust und Rangabstieg. | F1 → Stück auswählen |
-| Magie | 23 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
+| Magie | 25 Zauber mit eigenen Abklingzeiten, 3D-Effekten, Rangprüfung, Flächenschaden, Kettenblitz und Lebensentzug. Zaubermeister Alrik in Lichtfurt mit elf Goldlektionen und zehn Schriftrollenlektionen | B, E |
 | Stab und Zauberbuch | Direkte Buchzauber profitieren gegen Monster stärker von Magie, Magiekunde und Stabqualität. Flächentreffer aus dem Buch und Supernova treffen weitere Monster mit 75 %, Eisblüte mit 50 %. Manakosten und Aktionspausen stehen im [Vergleich](docs/Zaubervergleich-0.32.0.md). | B, 1–3 |
 | Kräuter und Alchemie | Zehn Pflanzenarten mit eigenen Farben und regionalen Fundorten, acht Tränke, fünf zeitlich begrenzte Effekte und Verbrauchsanzeige | E, C, I |
 | Königreich | Falkenfels, Lichtfurt, Frostwacht, Dornhafen und Goldhain mit unterschiedlichen Ortsgrößen und Plätzen. Schloss Abendrot mit begehbarem Kronensaal, König Aldren, Hofarchivarin Siva und Hauptmann Ruen | Goldhain −140 / 194, E |
@@ -365,6 +371,8 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 95 % der gemessenen Bewegungseingaben erhielten im lokalen Test spätestens nach dem angegebenen Wert ein Weltupdate. Server und Testclients liefen im selben Node-Prozess. Die CPU-Angabe enthält beide und lässt den separaten Piper-Prozess außen vor. Die Datenmenge ist die Summe der JSON-Nutzdaten. Auf dem Marktplatz sehen die Figuren einander, wodurch die Menge stark ansteigt. Große Kämpfe, gleichzeitig startende KI-Gespräche, Kontenanmeldungen, Spielstandspeicherung, TLS, reale Netzwege und die Bildrate auf Endgeräten wurden nicht gemessen. Die Kurztests liefern eine Größenordnung. Siehe [Testbefehle](infra/README.md#serverstimmen-auf-der-spiel-vm).
 
 ## Prüfstand und Pflege
+
+- **1.0.1** hat alle 606 automatisierten Tests und die Handbuchprüfung bestanden. Die Grafiktests decken 25 Zauber, beide Qualitätsstufen, 32 Waffenaktionen, die Flugzeit bis zum bewegten Ziel und den späten Beitritt in ein Zauberfeld ab. Chromium zeigte die Effekte in Außen- und Ich-Perspektive. Zwei getrennte Browser-Sitzungen prüften Abbruch, Übernahme, Abmeldung am ersten Gerät und Weiterspielen mit simuliertem Touch. Die beiden Hauptgeschichten öffneten sich über ihre Zeilen. Eine längere Runde auf einem echten iPad mit vielen gleichzeitigen Effekten steht aus.
 
 - **1.0.0** hat 598 automatisierte Tests einschließlich Handbuchprüfung bestanden. Für die zweite Reihe wurden alle 96 Kombinationen aus den beiden Vorgeschichten, vier Wegentscheidungen und drei Enden mit Testfiguren und simulierten Siegen durchlaufen. Tests prüfen auch gesperrte Seiten, Rückzüge, Doppelaktionen, Hausrechte, Gegenstandswahl und die Freigabe der Texte für die Sprachausgabe. Für Hirschwurf wurden Rangfolge, abgelehnte Einsätze, verdeckte Auswahl, Unentschieden, Wiederanlauf und Tageskasse geprüft. Chromium mit Maus und simuliertem Touch deckte die Einführung, eine Übung und einzelne Buchseiten ab. Die HTTP-Tests prüfen die öffentlichen Seiten auf ungewollte Vorschauen.
 

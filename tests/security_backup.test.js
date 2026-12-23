@@ -334,3 +334,51 @@ test('Remember-me device tokens re-authenticate without storing raw secrets and 
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('Gerätewechsel übernimmt nur die bestätigte eigene Figur und trennt den alten Eingang', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ew-device-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const game = new Game()
+  const attach = accounts({
+    game, file: join(dir, 'world.json'), save() {},
+    release: { build: 'a'.repeat(64) }, handoff: { revoke() {}, take() {} },
+  })
+  const a = makeClient(attach), b = makeClient(attach), stale = makeClient(attach), foreign = makeClient(attach)
+  const login = { name:'ZweiWelten', password:'NurImTest!123456' }
+  await a.sendSecret({ ...login, op:'register' })
+  const { id } = a.send({op:'create',name:'Merida'}).find(m=>m.roster).chars[0]
+  const select = { op:'select',id }
+  a.send({ ...select, proof: enc(randomBytes(64)) })
+  const active = game.online.get(id)
+  const first = active.send
+  for(const client of [b,stale]){
+    const roster = (await client.sendSecret({ ...login, op:'login' })).find(m=>m.roster)
+    assert.equal(roster.chars[0].online,true)
+  }
+  await foreign.sendSecret({...login,op:'register',name:'AndereWelt'})
+  assert.ok(foreign.send({...select,takeover:true}).some(m=>m.accountError))
+  assert.ok(b.send(select).some(m=>m.accountError))
+  assert.equal(active.send,first)
+  active.next = game.now + 1800
+  a.send({op:'move',dx:1,dz:0,run:true})
+  const proof=enc(randomBytes(64))
+  const state=b.send({...select,takeover:true,proof}).find(m=>m.state)
+  assert.ok(state.survey?.mask)
+  assert.equal(state.me.id,id)
+  assert.ok(a.inbox.some(m=>m.logout && m.reason.includes('anderen Gerät')))
+  assert.equal(active.transfer.proof,proof)
+  assert.equal(active.next,game.now+1800)
+  assert.equal(active.dx,0)
+  assert.equal(active.run,false)
+  assert.notEqual(active.send,first)
+  assert.equal(game.onlineCount,1)
+  assert.ok(stale.send({...select,takeover:true}).some(m=>m.accountError))
+  b.send({op:'move',dx:-1,dz:0})
+  a.send({op:'move',dx:1,dz:0})
+  a.sock.emit('close')
+  assert.equal(active.dx,-1)
+  assert.equal(game.online.get(id),active)
+  assert.equal(game.connected(id),true)
+  b.sock.emit('close')
+  assert.equal(game.connected(id),false)
+})

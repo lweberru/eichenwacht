@@ -391,7 +391,11 @@ test('Blade trails have bounded geometry and fade out instead of following the r
   assert.equal(mesh.visible, false)
 })
 
-test('Every standard attack renders at multiple frame rates with no abandoned meshes', () => {
+test('Every standard attack renders at multiple frame rates with no abandoned meshes', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { loadEffects } = await import('../client/effectModels.js')
+  const data = await readFile(new URL('../client/art/weapons/effects.glb', import.meta.url))
+  await loadEffects(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength))
   const scene = new T.Scene(),
     fx = sorcery(scene, null)
   const count = scene.children.length

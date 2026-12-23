@@ -35,6 +35,9 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
   const adminFile = file + '.admin-code'
   if (!Object.values(db.accounts).some((a) => a.admin) && !fs.existsSync(adminFile))
     fs.writeFileSync(adminFile, randomBytes(20).toString('hex') + '\n', { mode: 0o600, flag: 'wx' })
+  // A roster may only replace the exact controller it advertised. These marks
+  // are local to the server and never part of a save or a client request.
+  const controllers = new WeakMap()
   const connections = new Set(),
     attempts = new Map(),
     registrations = new Map()
@@ -131,8 +134,15 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       }
       if (c.rememberHash === targetHash) c.rememberHash = null
     }
+    const offered = new Map()
     function roster(asleep = false, recoveryCode, rememberToken) {
       const a = c.acc
+      offered.clear()
+      for (const key of a.chars) {
+        const id = db.players[key].id
+        const current = controllers.get(game.online.get(id))
+        if (current) offered.set(id, current.mark)
+      }
       send({
         roster: true,
         asleep: asleep === true || undefined,
@@ -193,12 +203,49 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       connections.delete(c)
       leave(false, true)
     })
-    function select(id, proof) {
+    function detach(active) {
+      if (session !== active || busy) return false
+      session.voice?.close()
+      session.stt?.close()
+      delete session.voice
+      delete session.stt
+      delete session.transfer
+      // Do not call game.leave. The same player, party, duel and timers stay live.
+      session = null
+      logout('Die Figur wird jetzt auf einem anderen Gerät gespielt.')
+      return true
+    }
+    function select(id, proof, takeover = false) {
       const a = c.acc
       const k = a.chars.find((t) => db.players[t].id === id)
       if (!k) return fail('Keine Berechtigung für diese Figur.')
-      session = game.login(k, send)
-      if (!session) return fail('Diese Figur ist bereits online.')
+      const active = game.online.get(id)
+      const switching = active && !active.away
+      if (switching) {
+        const previous = controllers.get(active)
+        if (
+          !takeover ||
+          !previous ||
+          previous.account !== a.id ||
+          offered.get(id) !== previous.mark ||
+          !previous.detach(active)
+        ) {
+          roster()
+          return fail('Diese Figur ist bereits online. Bitte prüfe die Auswahl und bestätige die Übernahme.')
+        }
+        session = active
+        const fighter = session.match?.players.get(session)?.fighter
+        for (const s of [session, fighter]) {
+          if (!s) continue
+          Object.assign(s, { send, dx: 0, dz: 0, run: false, goal: null })
+          if (s.chart) s.chart.refresh = 0
+        }
+      } else {
+        session = game.login(k, send)
+        if (!session) return fail('Figur nicht verfügbar.')
+      }
+      controllers.set(session, { mark: Symbol(), account: a.id, detach })
+      offered.clear()
       handoff.revoke(a.id, id)
       if (typeof proof === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(proof))
         session.transfer = { account: a.id, proof }
@@ -212,6 +259,15 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         send({ dictation: true })
       }
       game.sendSnapshot(session)
+      if (switching) {
+        const trade = game.trading.activeFor(id)
+        if (trade) send({ tradeState: game.trading.view(trade, id) })
+        const invite = game.trading.inviteFor(id)
+        if (invite)
+          send({ tradeInvite: { id: invite.id, from: invite.from, name: invite.fromName, until: invite.until } })
+        if (game.events.data.active) game.events.announce('join', send)
+        if (game.hunts.boss) game.hunts.announce(game.hunts.boss, 'join', send)
+      }
       refresh()
       return
     }
@@ -640,7 +696,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           refresh()
           return
         }
-        if (m.op === 'select') return select(m.id, m.proof)
+        if (m.op === 'select') return select(m.id, m.proof, m.takeover === true)
       } catch (e) {
         console.error('Kontovorgang fehlgeschlagen:', e.name)
         fail('Vorgang fehlgeschlagen.')

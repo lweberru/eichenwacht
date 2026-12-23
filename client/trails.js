@@ -4,7 +4,11 @@ import * as T from './vendor/three.module.min.js'
 // inner edge to a narrow metallic highlight and back to transparent.
 const profile = [
   [0, 0],
+  [0.14, 0.28],
+  [0.18, 0.045],
   [0.52, 0.23],
+  [0.63, 0.52],
+  [0.67, 0.24],
   [0.84, 0.42],
   [0.91, 1],
   [0.945, 0.61],
@@ -47,15 +51,15 @@ export function trails(scene, capacity = 20) {
     end = new T.Vector3(),
     base = new T.Vector3(),
     pt = new T.Vector3()
-  function blade(samples, weapon, phase, t, tip, grip, scale = 1) {
-    const kind = shades[weapon]
-    if (!kind || !phase || phase.slot !== -1 || phase.weapon !== weapon || phase.u < 0.22) {
+  function blade(samples, weapon, phase, t, tip, grip, scale = 1, color) {
+    const kind = color || shades[weapon]
+    if (!kind || !phase || phase.weapon !== weapon || phase.u < 0.22) {
       samples.length = 0
       return
     }
     const last = samples.at(-1)
     if (last && (t <= last.t || last.tip.distanceTo(tip) > 3 || t - last.t > 0.18)) samples.length = 0
-    const age = 0.138
+    const age = phase.slot >= 0 ? 0.213 : 0.138
     while (samples.length > 0 && (t - samples[0].t > age || samples.length >= 20)) samples.shift()
     // Stop painting once the weapon has passed the impact point, then let
     // the trail disappear while the arm returns to its resting pose.
@@ -86,7 +90,7 @@ export function trails(scene, capacity = 20) {
       for (const [v, alpha] of profile) {
         pt.lerpVectors(end, base, (1 - v) * width * (0.32 + 0.68 * u))
         positions.setXYZ(vertex, pt.x, pt.y, pt.z)
-        const light = 0.95 + 0.8 * alpha
+        const light = 1.08 + 1.25 * alpha
         colors.setXYZW(vertex++, hue.r * light, hue.g * light, hue.b * light, alpha * fade)
       }
     }

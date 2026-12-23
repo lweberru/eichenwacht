@@ -1,6 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
 import { clone as cloneSkinned } from './vendor/SkeletonUtils.js'
+import { loadEffects } from './effectModels.js'
 import { avatarDyes } from './avatarColors.js'
 import { colors as paletteColors } from './world.js'
 import { gear, qualities } from './equipment.js'
@@ -552,15 +553,15 @@ function engrave(model, rune, [x, y, depth, width, height, side], shield = false
 function projectile(bolt) {
   const arrow = new T.Group()
   arrow.name = bolt ? 'bolt' : 'arrow'
-  const shaft = new T.Mesh(new T.CylinderGeometry(0.007, 0.008, 0.82, 6), makeMat(0x8e633b))
-  const tip = new T.Mesh(new T.ConeGeometry(0.022, 0.07, 6), makeMat(0xdce6f0, { metalness: 0.88, roughness: 0.22 }))
-  const fin = new T.Mesh(new T.BoxGeometry(0.04, 0.004, 0.11), makeMat(0xd85a36))
-  shaft.rotation.x = tip.rotation.x = PI / 2
-  tip.position.z = 0.43
-  fin.position.z = -0.35
-  const cross = fin.clone()
-  cross.rotation.z = PI / 2
-  arrow.add(shaft, tip, fin, cross)
+  loadEffects()?.then((shapes) => {
+    if (!shapes) return
+    const model = new T.Mesh(bolt ? shapes.quarrel : shapes.arrow,
+      new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.41 }))
+    model.position.z = 0.465
+    model.rotation.x = PI / 2
+    model.scale.set(0.65, 0.93, 0.65)
+    arrow.add(model)
+  })
   if (bolt) arrow.scale.z = 0.6
   return arrow
 }

@@ -1,11 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  compassArrow,
-  collectTrackedQuests,
-  renderTrackerHtml,
-  TRACKER_LIMIT,
-} from '../client/questTracker.js'
+import { compassArrow, collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from '../client/questTracker.js'
 import { patrons } from '../client/quests.js'
 
 test('compassArrow maps all 8 cardinal/intercardinal directions and arrival accurately', () => {
@@ -29,7 +24,15 @@ test('collectTrackedQuests lists quests with title, direction and distance, prio
   const brann = patrons.find((n) => n.id === 'brann')
 
   const makeState = (quests, bag = {}) => ({
-    me: { id: 'hero', x: 0, z: 0, quests, journeys: {}, bag },
+    me: {
+      id: 'hero',
+      crown: { stage: chapters.length, ending: 0, gift: 'ring' },
+      x: 0,
+      z: 0,
+      quests,
+      journeys: {},
+      bag,
+    },
     entities: [],
     spent: [],
   })
@@ -38,12 +41,20 @@ test('collectTrackedQuests lists quests with title, direction and distance, prio
   const state = makeState(
     [
       { id: 'q1', npc: mira.id, title: 'Holz für die Mühle', item: 'wood', count: 5, done: 2 },
-      { id: 'q2', npc: jorik.id, title: 'Wölfe im Norden', item: 'wood', count: 1, done: 1, hunt: { name: 'Waldwolf', x: 0, z: -120, r: 20, kills: 1, count: 3 } },
+      {
+        id: 'q2',
+        npc: jorik.id,
+        title: 'Wölfe im Norden',
+        item: 'wood',
+        count: 1,
+        done: 1,
+        hunt: { name: 'Waldwolf', x: 0, z: -120, r: 20, kills: 1, count: 3 },
+      },
       { id: 'q3', npc: nele.id, title: 'Leuchtfeuer-Harz', item: 'resin', count: 3, done: 3 },
       { id: 'q4', npc: ida.id, title: 'Kräutersuche', item: 'herb', count: 4, done: 1 },
       { id: 'q5', npc: brann.id, title: 'Eisenerz für Falkenfels', item: 'ore', count: 6, done: 0 },
     ],
-    { resin: 3, wood: 2, herb: 1 },
+    { resin: 3, wood: 2, herb: 1 }
   )
 
   const view = collectTrackedQuests(state, TRACKER_LIMIT)
@@ -76,4 +87,49 @@ test('collectTrackedQuests lists quests with title, direction and distance, prio
   assert.match(collapsedHtml, /Aufträge \(5\)/)
   assert.match(collapsedHtml, /✓ 1 fertig/)
   assert.ok(!collapsedHtml.includes('<ul>'))
+})
+
+import { voyageView } from '../server/voyage.js'
+import { chapters } from '../client/crown.js'
+
+test('Hauptgeschichte II hat nach beiden Ausgängen einen Platz und zählt nie als fertiger Nebenauftrag', () => {
+  const me = {
+    x: 0,
+    z: 0,
+    bag: { wood: 3 },
+    quests: [{ id: 'a', title: 'Holz', npc: 'mira', item: 'wood', count: 1, done: 1 }],
+  }
+  const state = { me, entities: [], spent: [] }
+  const game = { quests: { people: [] } }
+  const list = () => collectTrackedQuests(state, 1)
+  for (const ending of [0, 1]) {
+    delete me.crown
+    state.voyage = voyageView(game, me)
+    assert.match(renderTrackerHtml(list()), /data-go="chronicle".*Neu · Hauptgeschichte I/)
+    me.crown = { stage: chapters.length - 1 }
+    state.voyage = voyageView(game, me)
+    assert.equal(list().total, 2)
+    assert.equal(list().items[0].page, 'chronicle')
+    me.crown = { stage: chapters.length, ending }
+    me.voyage = { id: 'gast', read: true }
+    state.voyage = voyageView(game, me)
+    delete me.voyage
+    const view = list()
+    assert.equal(view.items[0].page, 'voyage')
+    assert.equal(view.total, 3)
+    assert.equal(view.hiddenCount, 2)
+    assert.match(renderTrackerHtml(collectTrackedQuests(state)), /Königsgabe wählen/)
+    me.crown.gift = 'ring'
+    assert.equal(view.readyCount, 1)
+    assert.ok(view.items[0].nav)
+    for (const collapsed of [true, false])
+      assert.match(renderTrackerHtml(view, collapsed), /data-go="voyage".*Neu · Hauptgeschichte II/)
+    assert.equal(view.items[0].detail, state.voyage.task)
+    state.voyage = { turn: 1, read: true, title: 'Abschnitt' }
+    assert.equal(list().items[0].nav, 'Weiterlesen')
+    state.voyage = { ending: 1 }
+    assert.equal(list().items[0].nav, 'Andenken wählen')
+    state.voyage.gift = 'ring'
+    assert.equal(list().total, 1)
+  }
 })

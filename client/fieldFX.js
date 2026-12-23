@@ -1,3 +1,4 @@
+import { cap, around, floor, vec } from './elementFX.js'
 import * as T from './vendor/three.module.min.js'
 import { ground } from './relief.js'
 import { zonesOfMagic } from './elements.js'
@@ -110,7 +111,6 @@ function place(m, o, r, width, shade) {
   position.needsUpdate = true
   m.material.uniforms.tint.value.set(colors[o.key])
   m.material.uniforms.shade.value = shade
-  m.userData.stamp = Symbol()
   m.userData.start = o.start
   m.userData.a = o.a
   m.userData.x = o.x
@@ -118,52 +118,92 @@ function place(m, o, r, width, shade) {
   m.userData.key = o.key
   m.userData.blast = o.blast
 }
-function fireSheet(scene) {
-  const mat = new T.ShaderMaterial({
-    uniforms: { clock: { value: 0 }, fade: { value: 1 }, noiseMap: { value: grain() } },
-    side: T.DoubleSide,
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
-    varying vec2 v;
-    void main(){
-      v=uv;
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-    }`,
-    fragmentShader: `
-    varying vec2 v;
-    uniform sampler2D noiseMap;
-    uniform float clock,fade;
-    void main(){
-      vec2 p=vec2(v.x*1.7,v.y*.36-clock*.56);
-      float warp=texture2D(noiseMap,p*.51).a;
-      p.x+=.12*warp*v.y;
-      float n=texture2D(noiseMap,p).a*.66+texture2D(noiseMap,2.1*p+vec2(.0,clock*.44)).a*.34;
-      float heat=smoothstep(.05,.87,n+.42-1.09*v.y);
-      float strength=smoothstep(.0,.3,heat)*smoothstep(0.,.04,min(v.x,1.-v.x));
-      vec3 color=mix(vec3(.73,.033,.005),vec3(1.,.98,.32),pow(heat,3.8));
-      gl_FragColor=vec4(color,strength*fade*.91);
-      #include <colorspace_fragment>
-    }`,
-  })
-  const mesh = new T.Mesh(new T.PlaneGeometry(1, 1, 36, 1), mat)
-  mesh.frustumCulled = false
-  scene.add(mesh)
-  return mesh
-}
-export function fieldEffects(scene, { gem, beam, loop, batch }) {
+export function fieldEffects(scene, fx) {
   const pool = []
-  const light = new T.PointLight(0xff8d42, 0, 9)
-  scene.add(light)
-  const walls = []
-  const cinder = batch(new T.IcosahedronGeometry(1, 1), 120)
+  const { ribbon, light, shard, star, leaf, flame } = fx
+  function wall(o, t, r, fade, low) {
+    const c = cos(o.a),
+      s = sin(o.a)
+    const n = low ? 18 : 32
+    light(at(o.x, o.z, 1.3), 0xff8a36, fade * (28 + 4 * sin(17 * t)))
+    // Stagger the two banks so there is fire even when looking down the wall.
+    for (let i = 0; i < n; i++) {
+      const d = ((2 * (i + 0.5)) / n - 1) * r
+      const w = (i % 2 ? 0.28 : -0.28) + 0.15 * sin(i * 1.7 + t)
+      const p = at(o.x + d * c + w * s, o.z - d * s + w * c, -0.15)
+      const h = 2.21 + 0.65 * sin(t * 4 + i * 8) + 0.53 * cos(t * 5.7 + i * 2.35)
+      const b = low ? 0.63 : 0.45
+      flame(p, 0xffffff, fade, b, h, b, t + 2.4 * i, 0.13 * sin(i + t))
+      if (!low)
+        flame(
+          at(o.x + d * c - w * s, o.z - d * s - w * c, -0.08),
+          0xffffff,
+          0.82 * fade,
+          b * 0.81,
+          h * 0.68,
+          b,
+          t + i,
+          0.16
+        )
+      for (let j = 0; j < (low ? 1 : 3); j++) {
+        const f = (t * (0.64 + 0.16 * j) + i * 0.618 + j * 0.3) % 1
+        const q = around(p, i + t * 0.9, f * 0.68, h * 0.5 + f * 2.17)
+        star(q, j ? 0xff8c1f : 0xffe270, fade * (1 - f), 0.029, 0.13, 0.024, i, 0.57 * sin(t + i))
+      }
+    }
+  }
+  function vortex(o, t, r, fade, low) {
+    const p = floor(o, 0.07)
+    fx.funnel(p, 0xa1ffe3, fade, r * 0.89, 4.35, r * 0.89, t * 1.6)
+    for (let i = 0; i < (low ? 4 : 8); i++) {
+      ribbon(
+        i % 2 ? 0xa9ffdb : 0x85e2ff,
+        0.07 + 0.031 * (i % 3),
+        fade * 0.84,
+        (k) => {
+          const f = (i + k) / (low ? 4 : 8)
+          return around(p, t * 5.7 + i * 2.4 + k * 5, r * (0.14 + 0.72 * f ** 1.35), f * 3.93)
+        },
+        low ? 14 : 32,
+        true
+      )
+    }
+    for (let i = 0; i < (low ? 17 : 44); i++) {
+      const f = (i * 0.618 + t * 0.44) % 1,
+        a = t * 4.8 + i * 2.4
+      const q = around(p, a, r * (0.12 + f * 0.79), 3.97 * f)
+      leaf(q, i % 2 ? 0xb5e671 : 0xffcf84, fade * sin(f * PI), 0.063, 0.23, 0.09, a, t * 7 + i)
+    }
+  }
+  function storm(o, t, r, fade, low) {
+    const hail = o.key === 'hail'
+    const count = hail ? (low ? 29 : 62) : low ? 5 : 9
+    for (let i = 0; i < count; i++) {
+      const time = t * (hail ? 1.86 : 1) + i * 0.618
+      const f = time % 1,
+        a = i * 2.4 + Math.floor(time) * 1.62
+      const d = r * Math.sqrt((i * 0.413 + 0.19) % 1) * 0.92
+      const b = at(o.x + d * cos(a), o.z + d * sin(a), 0.12)
+      if (f < 0.77) {
+        const h = (1 - (f / 0.77) ** 1.5) * 9
+        b.add(vec(-0.35 * h, h, -0.2 * h))
+        const end = b.clone().add(vec(-0.84, 2.4, -0.48))
+        if (hail) {
+          shard(b, 0x9fe5ff, fade, 0.076, 0.39, 0.084, 1, -0.38)
+          ribbon(0xb7eaff, 0.068, 0.88 * fade, (u) => end.clone().lerp(b, u), 3, true)
+        } else fx.comet(b, end, 0.34, fade, t + i, true)
+      } else {
+        const k = (f - 0.77) / 0.23
+        if (hail) star(b, 0xd2ffff, fade * (1 - k), 0.21, 0.69, 0.21, a, k)
+        else fx.erupt(b, 1.23, k, fade)
+      }
+    }
+  }
   return (fields, clock, low, p) => {
     let used = 0
-    light.intensity = 0
-    let burning = 0
     for (const o of fields) {
       const def = zonesOfMagic[o.key]
-      if (!def || clock >= o.until || Math.hypot(p.x - o.x, p.z - o.z) > 38) continue
+      if (!def || clock < o.start || clock >= o.until || (p && Math.hypot(p.x - o.x, p.z - o.z) > 38)) continue
       const t = (clock - o.start) * 0.001,
         fade = Math.min(1, (o.until - clock) / 370)
       const r = def.trigger && !o.blast ? def.trigger : def.r
@@ -183,130 +223,46 @@ export function fieldEffects(scene, { gem, beam, loop, batch }) {
           o,
           r,
           def.width || r,
-          def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4,
+          def.width ? 0 : def.seconds ? 1 : def.wind ? 2 : def.trigger && !o.blast ? 3 : 4
         )
       m.visible = true
       m.material.uniforms.clock.value = t
       m.material.uniforms.fade.value = fade
-      const x = o.x,
-        z = o.z
-      if (!light.intensity && def.heat && (!def.trigger || o.blast)) {
-        light.position.copy(at(x, z, 1.48))
-        light.intensity = fade * (o.blast ? 69 : 24 + 6 * sin(17 * t))
-      }
+
       if (o.blast) {
-        const f = (clock - o.blast) / 690
-        loop(at(x, z, 0.24), 0xffb13a, fade, r * Math.sqrt(f), r * Math.sqrt(f), 1, 0, PI / 2)
-        for (let i = 0; i < 60; i++) {
-          const a = i * 2.4,
-            d = r * (1 - (1 - f) ** 3) * (0.5 + (0.5 * (i % 8)) / 7)
-          const b = at(x + d * cos(a), z + d * sin(a), 0.12 + (1 + (i % 4)) * sin(f * PI) * 0.67)
-          cinder(b, i % 3 ? 0xff5510 : 0xffcb45, fade, 0.38 * (1 - f))
-          beam(b, b.clone().lerp(at(x, z, 0.3), 0.31), 0xff9f22, fade, 0.024)
-        }
+        fx.erupt(floor(o, 0.37), r, cap((clock - o.blast) / 690))
       } else if (def.trigger) {
-        const s = Math.min(1, t / 0.55)
-        for (let i = 0; i < 5; i++) {
-          const a = (i * tau) / 5 + t * 0.2
-          gem(
-            at(x + cos(a) * r * 0.77, z + sin(a) * r * 0.77, 0.23 + 0.08 * sin(4 * t)),
+        const s = cap(t / 0.55) * fade
+        for (let i = 0; i < 10; i++) {
+          const a = (i * tau) / 10
+          const q = floor(around(o, a, r * 0.73), 0.16 * s)
+          fx.shard(q, 0xff9632, s, 0.106, 0.47 * s, 0.1, a, -0.74)
+          star(
+            floor(around(o, a + t * 0.74, r * 0.43), 0.16 + 0.056 * sin(t * 6)),
             0xffaa33,
-            fade * s,
-            0.072,
-            0.16,
-            0.072,
-            a,
+            s,
+            0.055,
+            0.17,
+            0.055,
+            a
           )
         }
-      } else if (def.width) {
-        const flame = (walls[burning] ??= fireSheet(scene))
-        burning++
-        flame.visible = true
-        flame.material.uniforms.clock.value = t
-        flame.material.uniforms.fade.value = fade
-        const c = cos(o.a),
-          s = sin(o.a)
-        if (flame.userData.stamp !== m.userData.stamp) {
-          const { position, uv } = flame.geometry.attributes
-          for (let i = 0; i < position.count; i++) {
-            const along = (uv.getX(i) * 2 - 1) * r
-            const x1 = x + c * along,
-              z1 = z - s * along
-            position.setXYZ(i, x1, ground(x1, z1) + uv.getY(i) * 3.2 - 0.08, z1)
-          }
-          position.needsUpdate = true
-          flame.userData.stamp = m.userData.stamp
+      } else if (def.width) wall(o, t, r, fade, low)
+      else if (def.wind) vortex(o, t, r, fade, low)
+      else if (o.key === 'frostfield') {
+        const count = low ? 21 : 43
+        for (let i = 0; i < count; i++) {
+          const f = (t * 0.44 + i * 0.618) % 1,
+            a = i * 2.4
+          const q = floor(around(o, a, r * (0.87 + 0.09 * sin(i))))
+          const h = (0.32 + 0.5 * cos(i * 7.32) ** 2) * fade * cap(t * 3 + 0.4)
+          q.y += h * 0.38
+          shard(q, 0x9eefff, fade, 0.16, h, 0.13, a, 0.41)
+          q.y += f * 1.38
+          star(q, 0xc0ffff, (1 - f) * fade, 0.051, 0.14, 0.05, a, t)
         }
-        const n = low ? 56 : 92
-        for (let i = 0; i < n; i++) {
-          const u = (((i * 0.618 + t * 0.004) % 1) - 0.5) * r * 2,
-            v = 0.62 * sin(i * 31)
-          const f = (t * 1.29 + i * 0.754) % 1
-          const b = at(x + c * u + s * v, z - s * u + c * v, 0.14)
-          const h = (0.44 + sin(PI * f) * 1.8) * (0.85 + 0.23 * cos(u * 3 + t * 4))
-          b.y += h * 0.47
-          gem(b, 0xff7108, 0.36 * fade, 0.081, 0.29, 0.066, i, 0.23)
-          b.y += f * 2.7
-          b.x += 0.38 * sin(i + 6 * f)
-          gem(b, 0xffba39, fade * (1 - f), 0.029, 0.11, 0.029, i, 0.6)
-        }
-      } else if (def.wind) {
-        for (let i = 0; i < 7; i++) {
-          let last
-          for (let j = 0; j <= 31; j++) {
-            const k = j / 31,
-              a = t * 4.1 + i * 2.4 + k * 3.1
-            const h = 0.2 + (i + k) * 0.5,
-              d = 0.43 + h * 0.82
-            const b = at(x + d * cos(a), z + d * sin(a), h)
-            if (last) beam(last, b, i % 2 ? 0xa9ffdb : 0x85e2ff, k * fade, 0.008 + k * 0.034)
-            if (j % 7 === 0) gem(b, 0xb5e671, fade, 0.09, 0.04, 0.22, -a, 0.39)
-            last = b
-          }
-        }
-      } else {
-        const frost = o.key === 'frostfield',
-          rain = o.key === 'hail'
-        const n = frost ? 40 : rain ? (low ? 52 : 92) : 9
-        for (let i = 0; i < n; i++) {
-          const f = (t * (rain ? 1.82 : 0.92) + i * 0.618) % 1
-          const a = i * 2.4 + Math.floor(t * (rain ? 1.82 : 0.92) + i * 0.618) * 1.62
-          const d = r * (frost ? 0.94 : Math.sqrt((i * 0.413 + 0.19) % 1) * 0.92)
-          const b = at(x + d * cos(a), z + d * sin(a), 0.1)
-          if (frost) {
-            const h = 0.16 + 0.5 * (1 + sin(t * 3 + i * 8)) * 0.5
-            gem(b, 0x71dfff, 0.86 * fade, 0.125, h, 0.125, -a, 0.28)
-            b.y += f * 1.38
-            gem(b, 0xc0ffff, (1 - f) * fade, 0.027, 0.059, 0.027, a)
-            continue
-          }
-          if (f < 0.77) {
-            const h = (1 - (f / 0.77) ** 1.5) * 9
-            b.y += h
-            b.x -= h * 0.35
-            b.z -= h * 0.2
-            const end = b.clone().add(new T.Vector3(-0.84, 2.4, -0.48))
-            if (rain) {
-              gem(b, 0x91ceff, fade, 0.063, 0.21, 0.067, 1, -0.38)
-              beam(b, end, 0xb7eaff, 0.48 * fade, 0.017)
-            } else {
-              cinder(b, 0xff810d, fade, 0.32)
-              beam(b, end, 0xff4005, 0.67 * fade, 0.147)
-              beam(b, end, 0xffce36, fade, 0.088)
-              for (let j = 0; j < 6; j++)
-                gem(b.clone().lerp(end, j / 6), 0xff8114, fade, 0.2 - j * 0.022, 0.39, 0.23, i + j, 0.33)
-            }
-          } else {
-            const k = (f - 0.77) / 0.23,
-              s = k * (rain ? 0.44 : 1.55)
-            loop(b, rain ? 0x9fe5ff : 0xff9421, fade * (1 - k), s, s, 1, 0, PI / 2)
-            b.y += 0.54 * k
-            gem(b, rain ? 0x9feeff : 0xff7b0d, fade * (1 - k), s, 1.57 * s, s, a)
-          }
-        }
-      }
+      } else storm(o, t, r, fade, low)
     }
-    for (let i = burning; i < walls.length; i++) walls[i].visible = false
     for (let i = used; i < pool.length; i++) pool[i].visible = false
   }
 }

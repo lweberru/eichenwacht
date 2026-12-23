@@ -338,11 +338,11 @@ export function groupSpell(g, p, key, group) {
       const amount = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
       g.support(p, q, amount, true)
       q.hp += amount
-      g.event(p, 'spring', q, Math.ceil(amount) || undefined)
+      g.event(p, key, q, Math.ceil(amount) || undefined)
     } else {
       g.support(p, q, 1)
       q.aegis = g.now + 12000
-      g.event(p, 'ward', q)
+      g.event(p, key, q)
     }
     g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · Gruppenschutz für 12 s')
   }

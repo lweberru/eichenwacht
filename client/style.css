@@ -743,6 +743,26 @@ body:has(#panel:not([hidden])) #onboarding {
 #quest-tracker li:hover {
   border-color: rgba(236, 201, 123, 0.68);
 }
+#quest-tracker li.qt-main {
+  border-color: #b39355;
+  padding: 0;
+  background: linear-gradient(115deg, rgba(91, 62, 24, .65), rgba(17, 24, 28, .9));
+}
+#quest-tracker .qt-story {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  padding: 6px 7px;
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--gold);
+  font-size: 12px;
+}
+#quest-tracker .qt-story:is(:hover, :focus-visible) {
+  background: rgba(215, 171, 90, .15);
+}
 #quest-tracker li.ready {
   border-color: #95ed71;
   background: linear-gradient(120deg, rgba(28, 56, 30, 0.85), rgba(13, 24, 20, 0.82));

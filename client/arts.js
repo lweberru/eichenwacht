@@ -1,3 +1,4 @@
+import { around, floor, cap, glow } from './elementFX.js'
 import { altitude } from './relief.js'
 import { techniques, contact, techniqueRange, arrowRelease } from './combat.js'
 import { weapons } from './progression.js'
@@ -5,7 +6,10 @@ import { Vector3 } from './vendor/three.module.min.js'
 
 const { sin, cos, PI } = Math,
   tau = 2 * PI
-const palettes = {
+export const palettes = {
+  heavy: [0xf6a456, 0xfff0cf],
+  wave: [0x60baff, 0xdfffff],
+  lunge: [0xff9132, 0xffffc1],
   guard: [0x27baff, 0xc0fbff],
   riposte: [0x64d4ff, 0xd5fcff],
   snipe: [0xff9131, 0xffffc1],
@@ -25,23 +29,18 @@ const palettes = {
   execute: [0xf62544, 0xffbe73],
   cleave: [0xfd9929, 0xffec94],
 }
-const cap = (n) => Math.max(0, Math.min(1, n))
-const polar = (p, a, r, h, absolute = false) => {
-  const v = new Vector3(p.x + sin(a) * r, h, p.z + cos(a) * r)
-  if (!absolute) v.y += altitude(v)
-  return v
-}
-export function techniqueFX({ gem, loop, beam, dome }) {
+const polar = (p, a, r, h, absolute = false) => (absolute ? around(p, a, r, h - p.y) : floor(around(p, a, r), h))
+export function techniqueFX(fx, basic) {
+  const { ribbon, scatter, plate, star, light, braid, shock } = fx
   // Projectiles fan out even with no target. Real victims replace the closest free trajectories.
   function paths(origin, targets, yaw, distance, kind) {
     if (kind === 'pierce')
-      return [
-        targets.reduce((a, b) => (a.distanceToSquared(origin) > b.distanceToSquared(origin) ? a : b)),
-      ]
+      return [targets.reduce((a, b) => (a.distanceToSquared(origin) > b.distanceToSquared(origin) ? a : b))]
     if (kind !== 'volley') return [targets[0]]
     const angles = [-0.61, -0.3, 0, 0.3, 0.61]
     const aims = [...targets]
     for (const p of targets) {
+      if (!angles.length) break
       const score = (a) => polar(origin, yaw + a, distance, p.y, true).distanceToSquared(p)
       const closest = angles.reduce((a, b) => (score(a) < score(b) ? a : b))
       angles.splice(angles.indexOf(closest), 1)
@@ -50,7 +49,7 @@ export function techniqueFX({ gem, loop, beam, dome }) {
     return aims
   }
   return function paint(v, age, low, halo) {
-    const { motion, from, to, trace, weaponTip } = v
+    const { motion, from, to, weaponTip } = v
     const { weapon, slot, ms } = motion,
       t = techniques[weapon][slot],
       kind = t?.effect || 'spark'
@@ -68,134 +67,146 @@ export function techniqueFX({ gem, loop, beam, dome }) {
     const yaw = Math.atan2(to.x - from.x, to.z - from.z)
     const dist = from.distanceTo(to)
     const radius = techniqueRange(weapon, t)
-    const targets = (v.targets ??= [
-      to,
-      ...(motion.hits || []).map((o) => new Vector3(o.x, 1 + altitude(o), o.z)),
-    ])
+    const targets = (v.targets ??= [to, ...(motion.hits || []).map((o) => new Vector3(o.x, 1 + altitude(o), o.z))])
     const grip = weaponTip?.() || polar(from, yaw, 0.77, from.y + 0.16, true)
     const high = magic || ranged
     if (high) v.origin ??= age >= release ? grip.clone() : undefined
     const origin = v.origin || grip
     const center = t?.area?.shape === 'circle' ? from : to
-    const ground = (p, r, c, n, h = 0.08) =>
-      loop(p.clone().setY(altitude(p) + h), c, n, r, r, 1, 0, PI / 2)
-    if (halo) {
-      halo.visible = true
-      halo.material.color.setHex(a)
-      halo.material.opacity = Math.min(0.91, 0.67 * wind + 0.89 * flash + 0.53 * sin(u * PI))
-      halo.position.copy(age < hit ? grip : center)
-      halo.scale.setScalar(age < hit ? 2.36 : 3 + 2 * flash)
-    }
-    if (slot >= 0 && wind > 0) {
-      ground(from, 0.7 + 0.58 * f, a, wind * 0.67)
-      for (let i = 0; i < 12; i++) {
-        const angle = yaw + (i * tau) / 12 + f
-        const p = polar(from, angle, 1.14 - 0.42 * f, 0.12 + 0.38 * ((i + f) % 1))
-        gem(p, i % 2 ? a : b, 0.86 * wind, 0.021, 0.063, 0.021, angle, 0.51)
-        if (magic) beam(p, polar(from, angle + 0.27, 0.77, 0.1), a, wind * 0.44, 0.012)
-      }
+
+    const radiusHit = t?.area?.radius || radius
+    if (!high) basic.blade(v, age, a)
+    if (wind > 0) {
+      glow(halo, grip, a, 0.72 * wind, 2.1)
+      light(grip, a, wind * 6)
+      star(grip, b, wind, 0.23, 0.69, 0.23, age * 5, age * 3)
       if (kind === 'guard' || kind === 'riposte')
-        dome(polar(from, yaw, 0.46, 1.08), a, wind * 0.38, 1.25, 1.31, 1.25)
-      if (kind === 'snipe' || kind === 'beam')
-        for (const x of [1, 1.38])
-          loop(grip, b, wind * 0.88, (0.42 - f * 0.31) * x, (0.42 - f * 0.31) * x, 1, yaw, 0)
+        for (let i = -1; i <= 1; i++) {
+          const angle = yaw + i * 0.61
+          plate(around(from, angle, 1, -0.44), a, wind, 0.31, 1, 0.29, angle)
+        }
+      if (high)
+        for (let i = 0; i < 3; i++) {
+          const angle = yaw + (tau * i) / 3
+          ribbon(
+            i ? a : b,
+            0.065,
+            wind,
+            (k) => around(grip, angle + age * 7 + k * 2, (1 - k) * 0.64, -0.56 * (1 - k)),
+            14,
+            true
+          )
+        }
     }
-    if (high && age >= release && age < hit + 0.32 && kind !== 'nova') {
+    if (high && age >= release && age < hit + 0.22 && kind !== 'nova') {
       v.paths ??= paths(from, targets, yaw, dist, kind)
       for (const end of v.paths) {
-        const dir = end.clone().sub(origin).normalize()
-        const point = origin.clone().lerp(end, u)
-        const alpha = cap(1 - (age - hit) / 0.32)
-        const tail = point.clone().lerp(origin, kind === 'beam' || kind === 'snipe' ? 1 : 0.58)
-        beam(tail, point, a, alpha * 0.65, magic ? 0.062 : 0.026)
-        beam(tail, point, b, alpha * 1.72, magic ? 0.018 : 0.009)
-        gem(point, b, 1.9 * alpha, 0.093, 0.26, 0.093, 0, 0, dir)
-        if (kind === 'beam' || kind === 'snipe' || kind === 'pierce')
-          for (let j = 0; j < 4; j++) {
-            const p = origin.clone().lerp(point, (j + 1) * 0.19)
-            loop(p, a, alpha, 0.18 + j * 0.044, 0.18 + j * 0.044, 1, yaw, 0)
+        if (ranged) {
+          if (age < hit) {
+            const tip = basic.missile(origin, end, u, weapon === 'crossbow', a, kind)
+            glow(halo, tip, a, 0.68, 1.4)
           }
+          continue
+        }
+        const point = origin.clone().lerp(end, u)
+        const alpha = cap(1 - (age - hit) / 0.22)
+        const axis = end.clone().sub(origin).normalize()
+        if (kind === 'freeze') fx.shard(point, b, alpha, 0.28, 1.61, 0.28, 0, 0, axis)
+        else star(point, b, alpha, 0.33, 0.98, 0.33, age * 7, age * 9)
+        ribbon(a, 0.36, alpha, (k) => origin.clone().lerp(point, k), 7, true)
+        braid(origin, point, a, b, 0.093, alpha, age * 17, 0.24)
+        light(point, a, 14 * alpha)
       }
     }
-    if (!high) {
-      if (age < hit + 0.25) trace.push({ p: grip, t: age })
-      while (trace.length > 16 || trace[0]?.t < age - 0.21) trace.shift()
-      for (let i = 1; i < trace.length; i++) {
-        const n = 1 - (age - trace[i - 1].t) / 0.21
-        beam(trace[i - 1].p, trace[i].p, a, n * 0.76, 0.086 * n)
-        beam(trace[i - 1].p, trace[i].p, b, n * 1.6, 0.027 * n)
-      }
+    if (!high && age < hit + 0.31) {
       const spin = kind === 'sweep'
-      if (spin || t?.area?.shape === 'cone') {
+      const sweep = spin || t?.area?.shape === 'cone'
+      const drive = cap((age - release * 0.69) / (hit * 0.57 + 0.31))
+      const power = sin(PI * drive)
+      if (sweep) {
         const span = spin ? tau : (t.area.degrees * PI) / 180
-        const drive = cap((age - release * 0.72) / (hit * 0.9))
-        const power = sin(PI * drive)
-        const steps = low ? 14 : 32
-        for (let j = 0; j < steps && power > 0; j++) {
-          const a0 = yaw + span * (drive - (spin ? 0.1 : 0.5) - (j / steps) * 0.72)
-          const n = 1 - j / steps
-          for (let k = 0; k < 2; k++) {
-            const r = radius * (0.54 + 0.34 * drive) - k * 0.29,
-              y = 0.92 + 0.46 * sin(a0 + 0.35) + k * 0.14
-            beam(
-              polar(from, a0, r, y),
-              polar(from, a0 - (span * 0.74) / steps, r, y),
-              k ? a : b,
-              n * power * (k ? 0.81 : 1.28),
-              (0.018 + 0.072 * n) * power,
-            )
+        for (let i = 0; i < 3; i++) {
+          const r = radius * (0.54 + 0.43 * drive) - i * 0.18
+          ribbon(
+            i === 1 ? b : a,
+            i === 1 ? 0.067 : 0.195,
+            power,
+            (k) => {
+              const angle = yaw + span * (drive - (spin ? 0.1 : 0.5) - (1 - k) * 0.74)
+              return polar(from, angle, r, 0.96 + 0.39 * sin(angle + 0.35) + i * 0.12)
+            },
+            low ? 17 : 36,
+            true
+          )
+        }
+      } else if (['heavy', 'lunge', 'execute', 'break', 'leech', 'reach'].includes(kind)) {
+        const stab = kind === 'reach' || weapon === 'fencing'
+        const start = polar(from, yaw, 0.62, stab ? 1.13 : 2.41)
+        ribbon(
+          a,
+          0.164,
+          power,
+          (k) => {
+            const p = start.clone().lerp(to, k)
+            if (!stab) p.y += 0.62 * sin(PI * k)
+            return p
+          },
+          20,
+          true
+        )
+      }
+    }
+    if (age >= hit && w < 1) {
+      glow(halo, center, a, 0.86 * flash, 3.8)
+      light(center, a, flash * 17)
+      if (kind === 'freeze') fx.glacier(center, radiusHit, w * 2, fade)
+      else if (['quake', 'nova', 'shatter', 'sweep'].includes(kind)) {
+        const edge = radiusHit * Math.sqrt(w)
+        shock(center, edge, a, fade * 1.52)
+        if (kind !== 'sweep') {
+          for (let i = 0; i < (low ? 13 : 27); i++) {
+            const angle = i * 2.4
+            const q = polar(center, angle, edge * (0.68 + 0.29 * sin(i * 7) ** 2), 0.14)
+            const size = (0.07 + 0.21 * cos(i * 7.2) ** 2) * flash
+            if (kind === 'quake') {
+              q.y += size * 2
+              fx.rock(q, a, fade, size, size * 1.56, size, angle, w * 6)
+              ribbon(a, 0.067, fade, (k) => polar(center, angle + 0.052 * sin(k * 27), edge * k, 0.079), 12)
+            } else {
+              q.y += size * (kind === 'nova' ? 5 : 2)
+              if (kind === 'nova') star(q, i % 2 ? a : b, fade, size, size * 4, size, angle, w * 6)
+              else fx.shard(q, a, fade, size * 0.52, size * 2.76, size * 0.6, angle, 1.18)
+              ribbon(a, 0.112, fade, (k) => center.clone().lerp(q, k), 6, true)
+            }
           }
         }
       }
-      if (kind === 'sweep' && flash > 0) ground(from, radius * (0.73 + 0.27 * w), a, flash * 0.81)
-      if (['heavy', 'lunge', 'execute', 'break', 'leech', 'reach'].includes(kind)) {
-        const start = polar(from, yaw, 0.7, kind === 'reach' ? 1.1 : 2.6)
-        beam(start, to, a, sin(u * PI), 0.105)
-        beam(start, to, b, sin(u * PI), 0.036)
-      }
     }
-    if (age < hit || w >= 1) return
-    if (kind !== 'sweep' && t?.area && ['circle', 'burst'].includes(t.area.shape)) {
-      const r = t.area.radius || radius
-      const edge = r * Math.sqrt(w)
-      ground(center, edge, a, 1.6 * fade)
-      ground(center, edge * 0.87, b, 0.95 * fade, 0.16)
-      for (let j = 0; j < (low ? 18 : 40); j++) {
-        const angle = j * 2.4
-        const p = polar(center, angle, edge * (0.66 + 0.33 * sin(j * 4) ** 2), 0.08)
-        const length = (0.24 + sin(j * 3.1) ** 2) * (magic ? 1.88 : 0.84) * flash
-        gem(
-          p.clone().setY(altitude(p) + length * 0.56),
-          j % 3 ? a : b,
-          1.3 * fade,
-          0.087,
-          length,
-          0.087,
-          angle,
-          0.47,
-        )
-        if (kind === 'quake' || kind === 'nova')
-          beam(p, polar(center, angle + 0.06, edge * 0.4, 0.04), a, 0.67 * fade, 0.022)
-      }
-    }
+    // A piercing bolt deals damage at each victim's distance, not just at its final stop.
+    const far = kind === 'pierce' && Math.max(0.01, ...targets.map((p) => Math.hypot(p.x - from.x, p.z - from.z)))
     for (const p of targets) {
+      const contactAt = far ? release + ((hit - release) * Math.hypot(p.x - from.x, p.z - from.z)) / far : hit
+      const k = (age - contactAt) / 0.65
+      if (k < 0 || k >= 1) continue
       if (kind === 'snare')
-        for (let k = 0; k < 4; k++) ground(p, 0.68 - 0.33 * w, k % 2 ? a : b, fade, 0.22 + 0.29 * k)
-      if (kind === 'leech') beam(p, from, b, flash, 0.047)
-      const count = low ? 7 : targets.length > 2 ? 12 : 26
-      for (let i = 0; i < count; i++) {
-        const angle = i * 2.399,
-          speed = 0.62 + sin(i * 4.4) ** 2 * 1.14
-        const end = polar(
-          p,
-          angle,
-          speed * Math.sqrt(w),
-          p.y + speed * (1.9 * w + cos(i) * w) - 2.36 * w * w,
-          true,
-        )
-        beam(end, end.clone().lerp(p, 0.21 * fade), i % 3 ? a : b, fade * 1.45, 0.027 * fade)
-        gem(end, b, fade, 0.026, 0.067, 0.026, angle, 1)
+        for (let i = 0; i < 7; i++) {
+          const angle = (i * tau) / 7,
+            height = sin(PI * Math.sqrt(k))
+          fx.thorn(polar(p, angle, 0.48, 0.56 * height), a, height, 0.109, 1.37 * height, 0.14, angle + PI, 0.16)
+        }
+      if (kind === 'leech') braid(p, from, a, b, 0.118, flash, k * 11, 0.38)
+      if (kind === 'execute') {
+        for (const sign of [-1, 1])
+          ribbon(a, 0.156, fade, (x) => around(p, yaw + PI / 2, sign * 1.49 * (x - 0.5), (x - 0.5) * 2), 8)
       }
+      scatter(
+        p,
+        a,
+        k,
+        kind === 'heavy' ? 1.85 : 1.41,
+        targets.length > 2 ? 10 : 21,
+        ['break', 'quake', 'heavy'].includes(kind)
+      )
     }
   }
 }

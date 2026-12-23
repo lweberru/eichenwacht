@@ -5,7 +5,7 @@ const tau = PI * 2
 
 // One shared translucent surface for all shields. Keep faces clear and let
 // the moving edge catch the light, even when seen from directly above.
-export function sustainedMagic({ batch, loop, gem, beam }, position) {
+export function sustainedMagic({ batch, loop, star, plate, leaf, ribbon }, position) {
   const phase = { value: 0 }
   const material = new T.ShaderMaterial({
     transparent: true,
@@ -38,16 +38,8 @@ export function sustainedMagic({ batch, loop, gem, beam }, position) {
       }`,
   })
   const shell = batch(new T.SphereGeometry(1, 32, 20), 128, true, material)
-  // Keep the emerald cores legible on sunlit ground and inside bright shields.
-  const leaf = batch(
-    new T.OctahedronGeometry(1),
-    1024,
-    true,
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false }),
-  )
   const center = new T.Vector3(),
-    point = new T.Vector3(),
-    tip = new T.Vector3()
+    point = new T.Vector3()
   function shield(radius, height, team, t, low) {
     const color = team ? 0x26baff : 0xa265ff
     const light = team ? 0xabfbff : 0xffdfff
@@ -64,11 +56,12 @@ export function sustainedMagic({ batch, loop, gem, beam }, position) {
       point.set(
         center.x + x * cos(angle) + z * sin(angle),
         center.y + r * sin(a) * sin(tilt),
-        center.z + z * cos(angle) - x * sin(angle),
+        center.z + z * cos(angle) - x * sin(angle)
       )
       const size = 0.033 + 0.015 * sin(a * 3 + t * 3)
-      gem(point, light, 1, size, size * 2.6, size, angle)
-      if (team) gem(point, light, 1, size * 2.2, size, size, angle)
+      if (i % 2 === 0)
+        plate(point, color, 0.63, 0.104, 0.34, 0.12, Math.atan2(point.x - center.x, point.z - center.z))
+      else star(point, light, 0.87, size * 1.52, size * 4, size, angle)
     }
   }
   function heal(r, h, seconds, low) {
@@ -88,13 +81,22 @@ export function sustainedMagic({ batch, loop, gem, beam }, position) {
       const fade = sin(PI * f)
       const size = (0.045 + 0.025 * (1 - beat)) * fade
       leaf(point, i % 3 ? 0x04ed86 : 0x86ff88, 1, size, size * 2.35, size, a, 0.6)
-      gem(point, 0x00ff74, fade * 0.4, size * 1.4, size * 2.9, size * 1.4, a, 0.6)
-      if (i % 6 === 0) {
-        tip.copy(point)
-        tip.y -= 0.18 * fade
-        beam(point, tip, 0x6fffab, fade, 0.012)
-      }
+      if (i % 6 === 0) star(point, 0xd3ff92, fade, size, size * 4, size, a, 0.6)
     }
+    if (!low)
+      for (const j of [0, 1]) {
+        ribbon(
+          0x54f19e,
+          0.053,
+          0.59,
+          (k) => {
+            const a = PI * j + 4.7 * k - seconds * 1.8
+            const d = r * (0.43 + 0.21 * sin(PI * k))
+            return new T.Vector3(center.x + d * cos(a), center.y + h * (2 * k - 0.87), center.z + d * sin(a))
+          },
+          18
+        )
+      }
   }
   return (entities, clock, t, low, eyes) => {
     phase.value = t * 1.9

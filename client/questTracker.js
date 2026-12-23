@@ -2,12 +2,17 @@ import { dist, names, recipes } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, direction, readyForReward } from './quests.js'
 import { journeys, chapter, delivered, waypoints } from './journeys.js'
+import { chapterFor, objective } from './questTargets.js'
 import { questPins } from './markers.js'
 
 export const TRACKER_LIMIT = 4
 
 const getNpc = (id) => patrons.find((n) => n.id === id)
-const escape = (text) => String(text || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const escape = (text) =>
+  String(text || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
 
 // 8-way compass arrow pointing from player p to world point o (matching game coords: -z = North, +x = East).
 export function compassArrow(p, o) {
@@ -96,7 +101,7 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
       detail = 'Kapitel abgeben bei ' + (npc?.name || '')
     } else {
       const openIdx = ch.goals.findIndex(
-        (v, i) => j.counts[i] < v.count || (v.type === 'goods' && (p.bag?.[v.item] || 0) < v.count),
+        (v, i) => j.counts[i] < v.count || (v.type === 'goods' && (p.bag?.[v.item] || 0) < v.count)
       )
       const g = ch.goals[openIdx >= 0 ? openIdx : 0]
       const done = j.counts[openIdx >= 0 ? openIdx : 0] || 0
@@ -120,6 +125,44 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
 
   all.sort((a, b) => Number(b.ready) - Number(a.ready) || a.distance - b.distance)
   const readyList = all.filter((o) => o.ready)
+  // A chapter can be ready to read without a reward. Keep it out of the
+  // completed-order banner and reserve a slot even if all other orders are ready.
+  const track = (page, number, start, detail, goal, action) => {
+    const nav =
+      action ||
+      [goal.progress, goal.point && compassArrow(p, goal.point) + ' ' + direction(p, goal.point, false), goal.label]
+        .filter(Boolean)
+        .join(' · ')
+    all.unshift({
+      key: page,
+      kind: 'main',
+      page,
+      title: (start ? 'Neu · ' : '') + 'Hauptgeschichte ' + number,
+      detail,
+      nav,
+      start,
+      ready: false,
+    })
+  }
+  const chapter = chapterFor(p)
+  if (chapter) {
+    const goal = objective(p, state.entities)
+    track('chronicle', 'I', !p.crown?.stage, chapter.title, goal, goal.ready ? 'Öffnen' : '')
+  } else if (Number.isInteger(p.crown?.ending) && !p.crown.gift) {
+    track('chronicle', 'I', false, 'Die achte Glocke', null, 'Königsgabe wählen')
+  }
+  const v = state.voyage
+  if (v && !v.intro && (!v.ending || !v.gift)) {
+    const action = v.ending ? 'Andenken wählen' : v.read ? 'Weiterlesen' : v.ready ? 'Öffnen' : ''
+    track(
+      'voyage',
+      'II',
+      v.turn === 0 && !v.ending,
+      v.ending ? 'Der leere Stuhl' : v.read ? v.title : v.task,
+      v,
+      action
+    )
+  }
   return {
     items: all.slice(0, limit),
     total: all.length,
@@ -138,9 +181,32 @@ export function renderTrackerHtml(view, collapsed = false) {
     `<strong>Aufträge (${view.total})</strong>${badge}</button>` +
     `<button type="button" class="qt-toggle" data-qt-toggle="1" aria-label="${collapsed ? 'Aufträge aufklappen' : 'Aufträge einklappen'}">${collapsed ? '▸' : '▾'}</button>` +
     `</header>`
+  if (collapsed && view.items[0]?.start)
+    html +=
+      '<button type="button" class="qt-story" data-go="' +
+      view.items[0].page +
+      '">⚜ ' +
+      escape(view.items[0].title) +
+      ' öffnen</button>'
   if (!collapsed) {
     html += '<ul>'
     for (const item of view.items) {
+      if (item.kind === 'main') {
+        html +=
+          '<li class="qt-main"><button class="qt-story" type="button" data-go="' +
+          item.page +
+          '">' +
+          '<span class="qt-head">⚜ <strong>' +
+          escape(item.title) +
+          '</strong></span>' +
+          '<span class="qt-meta">' +
+          escape(item.detail) +
+          '</span>' +
+          '<span class="qt-nav">' +
+          escape(item.nav) +
+          '</span></button></li>'
+        continue
+      }
       html +=
         `<li class="${item.ready ? 'ready' : ''}" data-go="quests" role="button" tabindex="0">` +
         `<div class="qt-head"><span class="qt-mark">${item.ready ? '✓' : item.kind === 'series' ? '◆' : '!'}</span>` +

@@ -355,7 +355,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       renderQuestTracker()
       return
     }
-    if (e.target.closest('[data-go="quests"]')) open('quests')
+    // Native buttons are handled by the shared document click listener.
+    if (e.target.closest('li[data-go="quests"]')) open('quests')
   })
   qdEl?.addEventListener('click', () => {
     qdEl.hidden = true

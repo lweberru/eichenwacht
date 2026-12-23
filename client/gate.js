@@ -196,7 +196,7 @@ export function gate(transmit, leave, audio) {
         '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
     html += '<div class="roster-list">'
     for (const c of a.chars)
-      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? '<small>Online</small>' : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
+      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${c.online ? 'Online · ' : c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? button('Übernehmen', 'takeover', c.id) : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
     html += '</div>'
     if (a.chars.length < a.limit) {
       for (const c of a.old)
@@ -387,6 +387,11 @@ export function gate(transmit, leave, audio) {
     if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
+    if (op === 'takeover') {
+      const current = account?.chars.find((c) => c.id === id && c.online)
+      if (!current || !confirm(current.name + ' hier weiterspielen? Das andere Gerät wird abgemeldet.')) return
+      return transmit({ op: 'select', id, takeover: true, proof: updates.proof() })
+    }
     if (op === 'select') return transmit({ op, id, proof: updates.proof() })
     if (op === 'logout') {
       const token = loadRememberToken()

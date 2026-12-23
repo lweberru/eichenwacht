@@ -407,4 +407,12 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 
 ---
 
-*Stand: 22. Dezember 2026 · Wird nach jedem getesteten und eingespielten Baustein abgehakt.*
+## Kampfeffekte und Vorschau · 1.0.1
+
+- [x] Acht Standardangriffe und 24 Manöver. Pfeile und Bolzen haben dieselbe Spitze am angelegten und fliegenden Modell. Die Salve erzeugt fünf Flugbahnen. Die Spur einer Klinge entsteht aus ihren letzten Positionen zwischen Griff und Spitze.
+- [x] 25 Zaubersprüche mit eigenen Farben und Formen. Gruppenzauber behalten den Spruch beim Empfänger. Schutz und Lebensstrom folgen der Figur. Bodenflächen, Wand und Wirbel folgen der Zeit und Ausrichtung des Servers.
+- [x] [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) mit beiden Kameras, Zeitlupe und direkter Auswahl über `?zauber=vortex` oder `?waffe=archery&angriff=3`.
+- [x] Die zehn Modelle in `client/art/weapons/effects.glb` werden lokal mit `node tools/studio/effects.mjs` erzeugt. Die Formen entstehen aus Profilen, Flächen und Scheitelpunktfarben. Jede Instanz erhält ihre Lage und Größe zur Laufzeit. Shader bewegen die Oberfläche von Feuer und Wirbel. Lichtbahnen werden pro Bild aus den tatsächlichen Flugbahnen erzeugt. Ergänzende Halos, Schutzschalen und Bodensiegel bleiben dynamisch.
+- [ ] Bildrate und Lesbarkeit bei überlappenden Gruppen-, Wetter- und Flächenzaubern auf einem echten iPad prüfen.
+
+*Stand vom 23. Dezember 2026 · Wird nach jedem getesteten und eingespielten Baustein abgehakt.*
