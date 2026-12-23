@@ -1,6 +1,7 @@
 import { species } from './depths.js'
 import { marketWalk } from './streets.js'
 import { settlements } from './provinces.js'
+import { mayors } from './council.js'
 import { court } from './crown.js'
 import { colors, markets, towns, landmarks, names, recipes, dist } from './world.js'
 
@@ -52,7 +53,7 @@ export const traders = [
   x: markets[i].x,
   z: markets[i].z + 2.29,
 }))
-export const residents = [...patrons, ...traders, ...court]
+export const residents = [...patrons, ...traders, ...court, ...mayors]
 
 // Compare the distance to the edge of a trunk or vein, not its centre.
 // A stray animal or a distant combat target must not cover an available tool.
@@ -67,6 +68,8 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
       o.burning ||
       [
         'venue',
+        'hall',
+        'seat',
         'sign',
         'relic',
         'counter',

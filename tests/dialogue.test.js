@@ -39,7 +39,7 @@ test('Each town has at least two walking contacts and a reachable merchant with 
     prompts.push(messages)
     return 'Guten Tag.'
   })
-  assert.equal(residents.length, 21)
+  assert.equal(residents.length, 28)
   assert.deepEqual(Object.keys(lore).sort(), residents.map((r) => r.id).sort())
   for (const k of ['past', 'bond', 'aim', 'voice', 'everyday', 'question', 'greeting'])
     assert.equal(new Set(residents.map((n) => lore[n.id][k])).size, residents.length)
@@ -52,7 +52,8 @@ test('Each town has at least two walking contacts and a reachable merchant with 
   for (const n of residents) {
     const location = n.market || n
     Object.assign(p, { x: location.x, z: location.z + (n.market ? 3 : 0) })
-    if (n.court) p.room = palace
+    if (n.venue) p.room = {kind:'council',venue:n.venue}
+    else if (n.court) p.room = palace
     else {
       assert.ok(
         dist(
@@ -220,7 +221,7 @@ test('The action stays on the resident when a fox wanders closer, unless the fox
   assert.equal(nearbyAction([], player, null), undefined)
 })
 
-test('All nineteen people greet privately on approach, including the actual stalls and the royal court', () => {
+test('All residents greet privately on approach, including the actual stalls and the royal court', () => {
   for (const resident of residents) {
     let requests = 0
     const { g, p, s, out } = fixture(() => requests++)
@@ -228,6 +229,7 @@ test('All nineteen people greet privately on approach, including the actual stal
     g.create('guest', 'Gast')
     g.login('guest', (m) => others.push(m))
     if (resident.court) p.room = palace
+    if (resident.venue) p.room = {kind:'council',venue:resident.venue}
     const place = g.quests.people.find((n) => n.id === resident.id) || resident
     Object.assign(p, { x: place.x, z: place.z + 0.5 })
     const greet = () => g.dialogue.greet(s)

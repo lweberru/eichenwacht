@@ -29,6 +29,13 @@ export const bestiaryDomains = {
 }
 
 export const npcBestiaryDomains = {
+  adelheid: ['wald'],
+  torben: ['frost', 'bastionen'],
+  jette: ['kueste', 'moor'],
+  eckart: ['steppe', 'weltgefahr'],
+  ragna: ['bastionen', 'tiefen'],
+  wilm: ['wald', 'moor'],
+  selma: ['frost', 'gruft'],
   mira: ['wald'],
   hanne: ['wald', 'steppe'],
   tilda: ['gruft', 'bastionen'],

@@ -12,10 +12,12 @@ import { venues, trades } from '../client/provinces.js'
 import { company, innStories } from '../client/tavern.js'
 import { ownVoiceById } from '../client/voicePresets.js'
 import { stops, paragraphs, extraLines, errand } from './passage.js'
+import { mayors } from '../client/council.js'
 import { lore } from './lore.js'
 
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
 const roles = {
+  adelheid: 1, torben: 2, jette: 3, eckart: 4, ragna: 9, wilm: 11, selma: 15,
   aldren: 7,
   siva: 19,
   ruen: 13,
@@ -57,7 +59,12 @@ function localVoice(key) {
   assigned.add(slot)
   return 50 + slot
 }
-for (const v of venues) roles[v.id] = localVoice([v.kind, v.station, v.harbor].join('/'))
+// A town hall has one named speaker, even for its generic welcome.
+// Keep the original voice slots for shops and tavern guests stable.
+for (const v of venues)
+  roles[v.id] = v.kind === 'council'
+    ? roles[mayors[v.station].id]
+    : localVoice([v.kind, v.station, v.harbor].join('/'))
 const normalize = (text) =>
   text
     .normalize('NFC')
@@ -101,6 +108,7 @@ for (const j of journeys) {
     }
   }
 }
+for (const n of mayors) for (const task of n.tasks) register(n.id, task.text)
 for (const v of venues) register(v.id, trades[v.kind][1])
 for (const v of venues.filter((v) => v.kind === 'inn')) {
   for (const [i, guest] of company.entries()) {

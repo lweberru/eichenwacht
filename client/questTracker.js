@@ -3,6 +3,7 @@ import { depthAt } from './depths.js'
 import { patrons, direction, readyForReward } from './quests.js'
 import { journeys, chapter, delivered, waypoints } from './journeys.js'
 import { chapterFor, objective } from './questTargets.js'
+import { localOrders } from './council.js'
 import { questPins } from './markers.js'
 
 export const TRACKER_LIMIT = 4
@@ -85,6 +86,19 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
     })
   }
 
+  for (const {mayor, task, index, point, detail, ready} of localOrders(p)) {
+    const inside = point.id === p.room?.venue
+    all.push({
+      key: 'city:' + mayor.station + ':' + index,
+      kind: 'order',
+      title: task.title,
+      ready,
+      npcName: mayor.name,
+      detail,
+      nav: inside ? 'Am Ratstisch' : navLine(p, point, mayor.city),
+      distance: inside ? 0 : Math.round(dist(p, point)),
+    })
+  }
   for (const series of journeys) {
     const j = p.journeys?.[series.id]
     if (!j || !j.counts?.length) continue

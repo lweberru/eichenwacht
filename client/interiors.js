@@ -1,5 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import { floorPlan, layout } from './estate.js'
+import { civicColours } from './civic.js'
 import { taproom } from './tavernHall.js'
 
 const { PI, sin, cos } = Math
@@ -18,18 +19,19 @@ export function interiorShell(room, tools) {
   const { w, d } = floorPlan(room)
   const { royal, kind } = room
   const inn = kind === 'inn'
-  const dye = royal ? wine : livery[kind] || [0x4d7156, peacock, 0x583861][room.size]
+  const council = kind === 'council'
+  const dye = council ? civicColours[room.station ?? 0] : royal ? wine : livery[kind] || [0x4d7156, peacock, 0x583861][room.size]
   const height = royal ? 6.7 : [3.7, 4.3, 5][room.size]
   const frame = royal ? 0xbba998 : walnut
   const cabin = !room.venue && !royal && room.size === 0
   const manor = !room.venue && !royal && room.size === 2
-  const masonry = royal || manor || kind === 'forge' || kind === 'jewels'
+  const masonry = royal || council || manor || kind === 'forge' || kind === 'jewels'
   const root = new T.Group()
   root.position.x = room.x
   root.name = royal ? 'palace' : kind || 'house-' + room.size
   root.pieces = new Map()
   function batch(key, draw, x = 0, z = 0, angle = 0) {
-    const piece = cached('room/' + root.name + '/' + room.size + '/' + key, draw)
+    const piece = cached('room/' + root.name + '/' + (council ? dye : room.size) + '/' + key, draw)
     piece.name = key
     piece.position.set(x, 0, z)
     piece.rotation.y = angle
@@ -132,13 +134,13 @@ export function interiorShell(room, tools) {
         box(walnut, x, height / 2, 0.12, 0.21, height, 0.26)
         for (const s of sides) if (x * s < span - 0.3)
           beam(walnut, x, height - 1.27, 0.11, x + 1.1 * s, height - 0.17, 0.11, 0.18)
-        if (i && i < bays) lamp(x, 2.37, 0.41)
+        if (i && i < bays && !(rear && council)) lamp(x, 2.37, 0.41)
       }
     }
     for (let i = 0; i < bays; i++) {
       const x = -span + (i + 0.5) * bay
       if (exit && Math.abs(x) < 2.7) continue
-      if (rear && inn) continue
+      if (rear && (inn || council)) continue
       if (rear && room.venue && (x < 0 || fire && x > span / 2)) continue
       if (rear && royal && i === 2) continue
       if ((royal || manor) && i % 2) hanging(x, 3.64, 0.31, 1.8)
@@ -264,8 +266,23 @@ export function interiorShell(room, tools) {
     box(0x674029, 0, 1.159, 0, 4.1, 0.116, 1.06)
     box(dye, 0, 1.23, 0, 3.64, 0.027, 0.77)
     for (const s of sides) {
-      wares(kind, s * 0.98, 1.25, 0)
+      if (!council) wares(kind, s * 0.98, 1.25, 0)
       candle(s * 1.77, 1.23, 0, 0.4)
+    }
+    if (council) {
+      // The public copy, seal, quill and bound council minutes.
+      box(cream, 0, 1.26, 0.03, 1.12, 0.018, 0.59, 0, -0.07)
+      for (let i = 0; i < 6; i++)
+        box(walnut, -0.12, 1.274, i * 0.057 - 0.16, 0.62 + 0.08 * sin(i), 0.003, 0.011, 0, -0.07)
+      cyl(wine, 0.36, 1.28, 0.21, 0.083, 0.023)
+      cyl(iron, 0.86, 1.35, -0.12, 0.114, 0.19, 0.7)
+      beam(honey, 0.86, 1.42, -0.12, 1.15, 1.94, -0.12, 0.014)
+      oval(cream, 1.08, 1.83, -0.12, 0.068, 0.22, 0.018, 0, 0, -0.53)
+      for (let i = 0; i < 3; i++) {
+        const y = 1.317 + 0.141 * i
+        box([wine, peacock, walnut][i], -1.02, y, 0, 0.73, 0.14, 0.54, 0, 0.09 * i)
+        box(cream, -1.02, y, 0.02, 0.68, 0.092, 0.53, 0, 0.09 * i)
+      }
     }
     if (kind === 'jewels' || kind === 'herbs') {
       cyl(brass, -1.46, 1.7, -0.17, 0.035, 0.91)
@@ -285,7 +302,7 @@ export function interiorShell(room, tools) {
       box(oak, 0, y, 0, 2, 0.09, 0.82)
       box(honey, 0, y, 0.409, 2, 0.04, 0.026)
       if (row === 4) continue
-      if (!room.venue) {
+      if (!room.venue || council) {
         for (let n = -4; n <= 4; n++) {
           const h = 0.41 + 0.081 * sin(row * 2 + n)
           box(bottleGlass[(n + row + 4) % 5], n * 0.18, y + h / 2 + 0.05, 0.04, 0.159, h, 0.47)
@@ -407,6 +424,26 @@ export function interiorShell(room, tools) {
       }
     }
   }
+  function councilWall() {
+    // Match the tower clock and the colour of the pennants over the square.
+    arch(0, 2.26, 0.27, 1.83, walnut)
+    arch(0, 2.26, 0.29, 1.54, brass)
+    cyl(walnut, 0, 2.74, 0.34, 0.95, 0.16, 1, 40, PI / 2)
+    cyl(dye, 0, 2.74, 0.45, 0.87, 0.09, 1, 40, PI / 2)
+    ring(brass, 0, 2.74, 0.51, 0.83)
+    for (let i = 0; i < 12; i++) {
+      const a = i * PI / 6
+      box(cream, 0.66 * sin(a), 2.74 + 0.66 * cos(a), 0.51, 0.051, i % 3 ? 0.12 : 0.21, 0.03, 0, 0, -a)
+    }
+    beam(brass, 0, 2.74, 0.55, -0.34, 3.03, 0.55, 0.052)
+    beam(brass, 0, 2.74, 0.55, 0.53, 3.07, 0.55, 0.036)
+    for (const s of sides) {
+      hanging(s * 2.77, 2.47, 0.42, 1.42)
+      beam(brass, 1.89 * s, 3.64, 0.42, 3.65 * s, 3.64, 0.42, 0.055)
+      lamp(4 * s, 2.19, 0.47)
+      box(oak, s * 2.77, 0.4, 0.12, 2, 0.74, 0.27)
+    }
+  }
   if (room.keepsake) batch('school-light',()=>{
     lamp(0,0,0)
     for(const s of sides) ring(s===1?peacock:brass,0,s*0.14,0.23,0.092)
@@ -417,6 +454,8 @@ export function interiorShell(room, tools) {
   }
   if (royal) {
     batch('runner', () => carpet(2 * d - 0.36))
+  } else if (council) {
+    back.attach(batch('council-wall', councilWall, 0, -d))
   } else if (room.venue) {
     // All coordinates in workshop() are relative to the back wall.
     const display = batch('workshop', workshop, 0, -d)

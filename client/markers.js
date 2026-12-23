@@ -2,6 +2,7 @@ import { dist, objects, recipes, names } from './world.js'
 import { depthAt } from './depths.js'
 import { patrons, readyForReward } from './quests.js'
 import { journeys, chapter, waypoints } from './journeys.js'
+import { localOrders } from './council.js'
 import { piers } from './land.js'
 
 const colors = {
@@ -70,6 +71,10 @@ export function questPins(s) {
     if (q.hunt && q.hunt.kills < q.hunt.count) add(q.hunt, 'hunt', q.hunt.name)
     if (q.visit && !q.visited) add(q.site || n.site, 'order', (q.site || n.site).title)
     if (q.done < q.count || !(p.bag[q.item] >= q.count)) goods(q.item, 'order')
+  }
+  for (const {point, ready, task, stop} of localOrders(p)) {
+    add(point, ready ? 'return' : 'order', point.title + ' · ' + task.title)
+    if (!stop && !ready) goods(task.item, 'order')
   }
   for (const series of journeys) {
     const j = p.journeys?.[series.id]

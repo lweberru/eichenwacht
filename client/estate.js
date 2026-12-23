@@ -85,7 +85,9 @@ export function layout(room) {
   place('stove', w - 1.42, 1.3 - d, 1.14, 1.09)
   for (let i = 0; i < item.bed; i++) place('bed', 1.45 - w + i * 2.15, 1.94 - d, 0.94, 1.54, 'bed' + i)
   place('table', Math.min(-2.16, -w * 0.39), d * 0.34, 1.78, 1.05)
-  place('shelf', 0.26 * w, -d + 0.7, 1, 0.48)
+  if (room.kind === 'council') {
+    for (const side of [-1, 1]) place('shelf', side * (w - 2), -d + 0.7, 1, 0.48, 'archive' + side)
+  } else place('shelf', 0.26 * w, -d + 0.7, 1, 0.48)
   place('planter', w - 1, d - 1, 0.55, 0.55)
   return list
 }

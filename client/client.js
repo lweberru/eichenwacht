@@ -1,3 +1,4 @@
+import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
 import { numberKey, shiftControl } from './keyboard.js'
@@ -404,7 +405,7 @@ function connect() {
         gm.close()
         speech.stop()
       }
-      if (!ready || (m.innSeat && state?.innSeat !== m.innSeat) || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
+      if (!ready || state?.innSeat !== m.innSeat || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
         interactable = null
         motion.clear()
         player = { ...m.me }
@@ -712,6 +713,8 @@ document.addEventListener('focusin', (e) => {
 const verbs = {
   guildstone: 'Gildenstein ansehen',
   venue: 'Eintreten',
+  hall: 'Rathaus betreten',
+  seat: 'Hinsetzen',
   sign: 'Wegweiser lesen',
   relic: 'Untersuchen',
   counter: 'Zum Tresen',
@@ -749,7 +752,7 @@ function all() {
   if (room)
     return [
       ...layout(room)
-        .filter((o) => verbs[o.type] && (o.type !== 'stool' || state.innSeat === o.id ||
+        .filter((o) => verbs[o.type] && (!['seat', 'stool'].includes(o.type) || state.innSeat === o.id ||
           !state.entities.some(q => q.innSeat === o.id)))
         .map((o, i) => ({ ...o, id: o.id || (o.type === 'bed' ? 'bed' + i : o.type) })),
       ...state.entities.filter((o) => o.id !== player.id),
@@ -805,6 +808,8 @@ function pick(x, y, touchLabel = false) {
       (species[t]?.height || (o.elite ? 3 : 0)) * 0.4 * (eliteScale[o.elite] || 1) ||
       {
         venue: 3.1,
+        hall: 3.2,
+        seat: 1.08,
         sign: 1.55,
         relic: 1.9,
         counter: 1,
@@ -986,7 +991,7 @@ function choose(e) {
     const name = o.name || o.title || label[o.type] || 'Ziel'
     return notice(name + ' · ' + Math.round(distance) + ' m · Geh näher heran.')
   }
-  if (action === 'use' || (['patron', 'stool'].includes(o?.type) && distance < interactionRange(o))) {
+  if (action === 'use' || (['patron', 'stool', 'seat'].includes(o?.type) && distance < interactionRange(o))) {
     goal = null
     return act(0, o.id)
   }
@@ -1278,13 +1283,13 @@ function overlays(arr, now) {
         o.hostile || o.hp < o.max ? { hp: o.hp, max: o.max } : null,
       )
     else if (
-      ['venue', 'sign', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
+      ['venue', 'hall', 'sign', 'relic', 'counter', 'palace', 'tailor', 'exit', 'evidence'].includes(o.type)
     )
       tag(
         o.id,
         o.x,
         o.z + (o.type === 'palace' ? 5 : 0),
-        o.type === 'venue'
+        o.type === 'hall' ? 6.7 : o.type === 'venue'
           ? 4.7
           : o.type === 'counter'
             ? 4.25
@@ -1295,13 +1300,14 @@ function overlays(arr, now) {
                 : o.type === 'palace'
                   ? 5.15
                   : 4.15,
-        o.title + useHint,
+        (o.type === 'counter' && state.me.room?.kind === 'council'
+          ? mayors[state.me.room.station].name + ' · Ratstisch' : o.title) + useHint,
         'deliver',
       )
-    else if (o.type === 'patron' || o.type === 'stool') {
+    else if (o.type === 'patron' || o.type === 'stool' || o.type === 'seat') {
       const active = interactable?.id === o.id || hover?.id === o.id
       const clue = o.type === 'patron' && tavernTarget(state.me, o.id)
-      if ((active && state.innSeat !== o.id) || clue) tag(o.id, o.x, o.z, o.type === 'stool' ? 0.88 : o.seat == null ? 2.67 : 1.87,
+      if ((active && state.innSeat !== o.id) || clue) tag(o.id, o.x, o.z, o.type !== 'patron' ? 0.88 : o.seat == null ? 2.67 : 1.87,
         (clue ? '✦ ' : '') + o.title + (active ? useHint : ''), clue ? 'deliver' : 'patron')
     }
     else if (o.type === 'farm') {
@@ -1433,7 +1439,8 @@ function overlays(arr, now) {
   effects = effects.filter((o, i) => {
     let t = (now - o.t) * 0.001
     if (o.chat) {
-      const m = view.actor(o.to)
+      const mayor = state.me.room?.kind === 'council' && mayors[state.me.room.station]
+      const m = mayor && mayor.id === o.to ? {position: mayor} : view.actor(o.to)
       if (t > (o.greeting ? 5.5 : 4) || !m) return false
       tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat, o.greeting ? 'greeting' : '')
       return true
@@ -1507,12 +1514,16 @@ function updateAction(arr) {
         caption = 'Boot'
       }
     }
+    if (o.type === 'counter' && state.me.room?.kind === 'council') {
+      caption = 'Reden'
+      msg = 'Mit ' + mayors[state.me.room.station].name + ' sprechen'
+    }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
     if (o.type === 'patron') {
       caption = 'Reden'
       msg = o.role + ' ansprechen'
     }
-    if (o.type === 'stool') {
+    if (o.type === 'stool' || o.type === 'seat') {
       caption = state.innSeat === o.id ? 'Aufstehen' : 'Sitzen'
       msg = state.innSeat === o.id ? 'Aufstehen' : o.title
     }
@@ -1528,7 +1539,7 @@ function updateAction(arr) {
           : 'Plündern · ' + o.name
     if (o.type === 'wheat') msg = 'Ernten · ' + (work?.id === o.id ? 1 : 0) + '/2 · −12 Karma'
     if (o.type === 'farm') msg = 'Reparieren · 2 Holz'
-    if (o.type === 'venue') {
+    if (o.type === 'venue' || o.type === 'hall') {
       msg = o.title + ' betreten'
       caption = 'Eintreten'
     }

@@ -1,3 +1,4 @@
+import { mayors } from './council.js'
 import { clockTower, gardenSeat, royalFountain, roses } from './civic.js'
 import { pavingAt } from './streets.js'
 import { crestParts, shield as shieldOutline } from './heraldry.js'
@@ -3725,6 +3726,7 @@ export function houseInterior(room) {
       1,
       undefined,
       {
+        council: mayors[room.station ?? 0].id,
         forge: 'jorik',
         post: 'brann',
         port: 'kuno',
@@ -3740,6 +3742,7 @@ export function houseInterior(room) {
     if (room.kind === 'inn') clerk.position.set(-4.38, 0.17, -7.76)
     root.add(clerk)
     root.attendant = clerk
+    root.staffId = room.kind === 'council' ? mayors[room.station ?? 0].id : 'shop.' + room.kind
   }
   for (const o of layout(room)) {
     if (o.type !== 'guildstone') continue

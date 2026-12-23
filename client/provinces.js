@@ -27,11 +27,13 @@ export const trades = {
     'Die Steine funkeln im Licht der Werkbank.',
     ['ruby', 'shard', 'wand', 'rune'],
   ],
+  council: ['Rathaus', 'Im Ratssaal vergibt die Stadt ihre Aufträge.', []],
 }
+export const venueX = (o) => 200000 + venues.indexOf(o) * 80
 export function venueInterior(kind) {
   const items = { rug: 1, planter: 1 }
   if (['baker', 'forge', 'inn'].includes(kind)) items.stove = 1
-  if (['post', 'port', 'herbs', 'jewels'].includes(kind)) items.shelf = 1
+  if (['post', 'port', 'herbs', 'jewels', 'council'].includes(kind)) items.shelf = 1
   if (['inn', 'baker', 'wood'].includes(kind)) items.table = 1
   if (kind === 'inn') items.bed = 2
   return { items, size: kind === 'inn' ? 2 : 1 }

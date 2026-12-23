@@ -498,6 +498,22 @@
 #panel .visit-intro strong {
   color: #f5ce79;
 }
+#panel .council-office, #panel .council-order {
+  margin-bottom: 12px;
+}
+#panel .council-reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #e8c88c54;
+}
+#panel .council-reward button {
+  flex: auto;
+  min-height: 44px;
+}
 #panel .visit-footer {
   display: flex;
   justify-content: space-between;

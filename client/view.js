@@ -561,7 +561,7 @@ export function createView(canvas) {
     }
     interior?.updateRoom(frame, t, low, state.innBeat)
     if (interior?.attendant) {
-      const clerk = refreshStaff(interior.attendant, 'shop.' + state.me.room.kind)
+      const clerk = refreshStaff(interior.attendant, interior.staffId)
       interior.attendant = clerk
       const angle = Math.atan2(p.x - clerk.position.x - interior.position.x, p.z - clerk.position.z)
       clerk.rotation.y += (Math.max(-1.1, Math.min(1.1, angle)) - clerk.rotation.y) * 0.1
@@ -1367,7 +1367,8 @@ export function createView(canvas) {
       return (extra?.name==='resident-'+id?extra:null) || shopkeepers.get(id) || actors.get(id)
     },
     speak(id, length) {
-      const actor = interior?.patrons?.find((p) => p.voiceId === id) || this.actor(id)
+      const actor = interior && interior.staffId === id ? interior.attendant :
+        interior?.patrons?.find((p) => p.voiceId === id) || this.actor(id)
       actor?.speak?.(performance.now() * 0.001, length)
     },
     resetZoom() {

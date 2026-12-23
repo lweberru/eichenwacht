@@ -20,6 +20,23 @@ export function storyLink(v) {
     '</button>'
   )
 }
+// A moving goal must never replace a button between pointerdown and click.
+// Coordinates are only used by the live bearing below and the HUD.
+export function storyKey(v, page) {
+  if (!v) return ''
+  if (page === 'voyage') {
+    const { point, stage, ...chapter } = v
+    return chapter
+  }
+  if (page === 'venue' && !v.ready && !v.intro) return ''
+  return storyLink(v)
+}
+export function storyBearing(state) {
+  const v = state.voyage
+  return [v.label, v.progress, v.point && direction(state.me, v.point, !state.me.room)]
+    .filter(Boolean)
+    .join(' · ')
+}
 export function storyPage(state, f, read) {
   const v = state.voyage
   if (!v) return '<p>Besuche den Stillen Hirsch in Lichtfurt.</p>'
@@ -56,9 +73,7 @@ export function storyPage(state, f, read) {
       royalGift(v, true) +
       '</article>'
     )
-  const dest = [v.label, v.progress, v.point && direction(state.me, v.point, !state.me.room)]
-    .filter(Boolean)
-    .join(' · ')
+  const dest = storyBearing(state)
   const t = f.trial
   const goal = v.read
     ? ''

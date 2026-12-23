@@ -6,7 +6,8 @@ import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from 
 import { attempt, respond, release, offer, react, angry } from './taming.js'
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
-import { advanceTrip, currentVenue, visit, service, streetExit } from './visits.js'
+import { inspectTown } from './council.js'
+import { benchPose, advanceTrip, currentVenue, visit, service, streetExit } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
 import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
@@ -818,7 +819,10 @@ export class Game {
       s.dx = m.dx / len
       s.dz = m.dz / len
       s.run = m.run === true
-      if (s.innSeat && (s.dx || s.dz || s.goal)) delete s.innSeat
+      if (s.dx || s.dz || s.goal) {
+        delete s.innSeat
+        delete s.bench
+      }
       return
     }
     if (m.op === 'chat') {
@@ -922,7 +926,7 @@ export class Game {
     const venue = currentVenue(p)
     if (
       p.room &&
-      !(venue && ['buy', 'sell', 'mend', 'board', 'meal', 'innTale'].includes(m.op)) &&
+      !(venue && ['buy', 'sell', 'mend', 'board', 'meal', 'innTale', 'council'].includes(m.op)) &&
       ![
         'dialogue',
         'act',
@@ -1046,7 +1050,7 @@ export class Game {
     const home = this.home(p, m.house)
     const market = markets.find((o) => reach(p, o, 3.8))
     if (m.op === 'boat') return this.boats.handle(s, m, pay)
-    if (venue && ['act', 'exit', 'board', 'meal', 'innTale'].includes(m.op)) return service(this, s, m, venue, pay)
+    if (venue && ['act', 'exit', 'board', 'meal', 'innTale', 'council'].includes(m.op)) return service(this, s, m, venue, pay)
     if (m.op === 'mend') {
       if (!market && venue?.kind !== 'forge') return err('Besuche eine Schmiede oder den Marktstand.')
       if (
@@ -1411,6 +1415,8 @@ export class Game {
             (o) =>
               [
                 'venue',
+                'hall',
+                'seat',
                 'relic',
                 'sign',
                 'palace',
@@ -1447,7 +1453,7 @@ export class Game {
         face(o)
         if (p.mount && !this.elements.blazes[o.id] && requiresFooting(o))
           return err('Steig zum Sammeln ab. Nutze die Pferdetaste.')
-        if (['sign', 'relic', 'venue'].includes(o.type)) return visit(this, s, o)
+        if (['sign', 'relic', 'venue', 'hall', 'seat'].includes(o.type)) return visit(this, s, o)
         if (o.type === 'farm') return this.events.repair(s, pay)
         if (o.type === 'tree' && this.elements.blazes[o.id]) {
           if (p.sp < 8) return err('Du brauchst 8 Ausdauer zum Löschen.')
@@ -2105,6 +2111,7 @@ export class Game {
       }
       record(this, p, 'visit')
       this.quests.explore(p)
+      inspectTown(this, p)
       const max = maxima(p)
       const regen = regeneration(p, max)
       // A swing consumes its full recovery interval, including the final hit.
@@ -2385,17 +2392,19 @@ export class Game {
         ? visibility(p, this.now)
         : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
     const near = (o) => samePlane(p, o) && dist(p, o) < range && (!depthAt(p) || sight(p, o))
+    const bench = benchPose(s)
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
     for (const session of this.online.values()) {
       const { p: q, pet, away, invite, work, saddle, match } = session
       if (match || q.death || !near(q) || (q !== p && (invisible(q, this.now) || q.jail))) continue
+      const seat = benchPose(session)
       entities.push({
         id: q.id,
-        x: q.x,
-        z: q.z,
-        a: q.a,
+        x: seat?.x ?? q.x,
+        z: seat?.z ?? q.z,
+        a: seat?.a ?? q.a,
         type: 'player',
         away: !!away,
         automated: q.automated || undefined,
@@ -2407,7 +2416,7 @@ export class Game {
         invited:
           invite?.owner === p.id && invite.team === p.team && invite.until > this.now ? true : undefined,
         vehicle: q.trip?.kind,
-        innSeat: q.room?.kind === 'inn' ? session.innSeat : undefined,
+        innSeat: q.room?.kind === 'inn' ? session.innSeat : seat?.id,
         boat: q.boat || undefined,
         cooldowns: leap(q, this.now) ? { leap: q.cooldowns.leap } : undefined,
         sprinting: session?.sprinting || undefined,
@@ -2487,7 +2496,7 @@ export class Game {
       voyage: voyageView(this, p),
       cup: this.cups.view(s),
       innChat: p.room?.kind === 'inn' ? s.innChat : undefined,
-      innSeat: p.room?.kind === 'inn' ? s.innSeat : undefined,
+      innSeat: p.room?.kind === 'inn' ? s.innSeat : bench?.id,
       testing: this.db.testProfiles?.[p.id] ? true : undefined,
       animal: offer(this, s),
       canCook: this.canCook(p) || undefined,
@@ -2524,8 +2533,8 @@ export class Game {
       rules: this.rules,
       weather: p.room ? 'sun' : depthAt(p) ? 'cave' : this.weather,
       now: this.now,
-      me: p.voyage || p.cupResult || freeCombat(this, p)
-        ? { ...p, voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
+      me: bench || p.voyage || p.cupResult || freeCombat(this, p)
+        ? { ...p, ...(bench && { x: bench.x, z: bench.z, a: bench.a }), voyage: undefined, cupResult: undefined, freeCombat: freeCombat(this, p) || undefined }
         : p,
       entities,
       spent: this.instances.visibleSpent(p, this.now),

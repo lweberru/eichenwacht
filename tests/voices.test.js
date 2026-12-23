@@ -11,7 +11,19 @@ import { residents } from '../client/quests.js'
 import { journeys, chapter } from '../client/journeys.js'
 import { lore } from '../server/lore.js'
 import { speakerFor, chapterFor } from '../client/questTargets.js'
+import { mayors } from '../client/council.js'
 import { venues, trades } from '../client/provinces.js'
+test('Mayor greetings and both orders use the same named voice as the dialogue', async t => {
+  const { init, calls, open } = await fixture(t)
+  const service = init()
+  for (const n of mayors) {
+    const start = calls.length
+    const lines = [[n.venue, trades.council[1]], [n.id, lore[n.id].greeting], ...n.tasks.map(q => [n.id, q.text])]
+    for (const [id, text] of lines) await open(service).read({ clip: 1, id, text })
+    assert.equal(calls.length - start, lines.length)
+    assert.equal(new Set(calls.slice(start).map(c => c.speaker)).size, 1)
+  }
+})
 const sample = 'Die Glocken von Lichtfurt rufen uns heim.'
 async function fixture(t, limit) {
   const dir = await mkdtemp(path.join(tmpdir(), 'eichenwacht-audio-'))

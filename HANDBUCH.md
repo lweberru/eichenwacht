@@ -664,6 +664,20 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -504,0 / -39,0 |
 | Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -305,0 / -514,0 |
 
+## Rathäuser und Ortsaufträge
+
+| Ort | Rathaus bei X / Z | Am Ratstisch | Erster Auftrag | Zweiter Auftrag |
+| --- | --- | --- | --- | --- |
+| Lichtfurt | -14,0 / 12,0 | Adelheid | Das erste Brot | Ein Dach über dem Ofen |
+| Frostwacht | -83,0 / -262,0 | Torben | Sprödes Eisen | Die nächste Frostnacht |
+| Dornhafen | 246,0 / 100,0 | Jette | Die Flutmarke | Suppe für die Lotsen |
+| Goldhain | -122,0 / 237,0 | Eckart | Die stumme Krone | Ein Siegel für den Rat |
+| Falkenfels | -253,0 / -85,0 | Ragna | Der letzte Wagen | Haken für den Steig |
+| Weidenbrück | -509,0 / -32,0 | Wilm | Mehlstaub im Sägemehl | Für die Holzflößer |
+| Hochquell | -298,0 / -514,0 | Selma | Die kalte Quelle | Wundverband für den Pass |
+
+Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe draußen in der angegebenen Reihenfolge an die markierten Ziele heran. Das Auftragsbuch zeigt, was noch fehlt. Bring die geforderten Waren zur Abgabe ins selbe Rathaus mit. Jeder Ortsauftrag bringt einmalig Gold und 3 Karma.
+
 ## Poststellen und Häfen
 
 | Haltestelle | Schalter bei X / Z | Direkte Ziele |

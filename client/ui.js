@@ -17,6 +17,7 @@ import { updateDepartures } from './routeMap.js'
 import {
   visitPanel,
   innJournal,
+  municipalJournal,
   innDestination,
   guideInn,
   journeyLabel,
@@ -38,7 +39,7 @@ import { saddleTime } from './mounts.js'
 import { recoverySeconds, repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
-import { storyLink, storyPage, cupPage, cupPrompt } from './tales.js'
+import { storyKey, storyBearing, storyPage, cupPage, cupPrompt } from './tales.js'
 import { chroniclePanel, crownLink } from './chronicle.js'
 import { portrait, preview, wardrobe, tailorAt, readLook } from './wardrobe.js'
 import { residence, boatsSection } from './residence.js'
@@ -759,6 +760,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'ranking') board = null
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
+    if (page === 'magic' && magicTab === 'learn') magicTab = 'all'
     page = page === k && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
@@ -822,7 +824,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       ? 'map'
                       : page,
     )
-    $('h2').textContent = shop && page === 'market' ? 'Hausladen' : titles[page]
+    $('h2').textContent = page === 'venue' && state.me.room?.kind === 'council'
+      ? 'Ratssaal' : shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
     render()
     windows.show(page)
@@ -985,6 +988,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (go) {
+      if (go === 'magic' && (page === 'quests' || page === 'dialogue')) magicTab = 'learn'
       open(go)
       return
     }
@@ -1323,8 +1327,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       home = activeHome(p),
       near = home && (p.room ? p.room.id === home.id : dist(home, p) <= home.r + 2.35)
     const owner = state.homes.find((h) => h.id === shop)?.owner
+    const story = ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page==='voyage'?[state.voyage,folio?.turn,folio?.back,Math.round(p.x),Math.round(p.z)]:
+      page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
         ? [
@@ -1344,14 +1349,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
               ? [
                   p.quests,
                   p.innTales,
-                  state.voyage,
+                  p.council,
+                  story,
                   p.crown,
                   p.journeys,
                   p.ordersDone,
                   p.bag,
                   Math.round(p.x),
                   Math.round(p.z),
-                  state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
+                  dialog ? null : state.entities.filter((o) => o.type === 'npc' && dist(o, p) <= 2.6).map((o) => o.id),
                 ]
               : page === 'settings'
                 ? [
@@ -1387,7 +1393,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.practice,
                       p.discoveries,
                       page === 'venue' && p.royalRide,
-                      page === 'venue' && [state.innChat, p.innTales, state.innSeat, state.voyage],
+                      story,
+                      page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
                       page === 'magic' && magicTab,
@@ -1453,6 +1460,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ],
     )
     if (sig === signature) {
+      if (page === 'voyage' && state.voyage) {
+        const bearing = main.querySelector('.tale-goal p')
+        if (bearing) setText(bearing, storyBearing(state))
+      }
       if (page === 'venue' && lastDepartureTick !== Math.ceil(state.now / 1000)) {
         lastDepartureTick = Math.ceil(state.now / 1000)
         updateDepartures(main, state)
@@ -1480,7 +1491,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'armory') html = characterSheet(p, state.now, sheet)
     if (page === 'quests')
       html =
-        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
+        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
         journal(state, dialog, art, stories, reading.line, advanced)
     if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
@@ -2243,8 +2254,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html =
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
-    if (['quests','chronicle','venue'].includes(page)&&state.voyage&&(page!=='venue'||state.voyage.ready||state.voyage.intro))
-      html=storyLink(state.voyage)+html
+    if (page !== 'voyage' && story) html = story + html
     if (['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
       html =
         '<button data-op="enableNarration">' +

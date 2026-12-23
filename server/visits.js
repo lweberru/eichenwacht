@@ -1,8 +1,9 @@
 import { perform } from './performance.js'
+import { councilAction } from './council.js'
 import { innAction } from './tavern.js'
 import { clear, nearby, town, dist } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
-import { venues, venueInterior } from '../client/provinces.js'
+import { venues, venueInterior, venueX } from '../client/provinces.js'
 import { journey, lines, departures, schedule, priceForTrip } from '../client/routes.js'
 import { maxima } from '../client/progression.js'
 
@@ -30,8 +31,32 @@ function reset(s, text) {
   Object.assign(s, { dx: 0, dz: 0, run: false, work: null, goal: null, pet: null, pendingTalk: null })
   s.send({ reset: true, log: text, tone: 'gold' })
 }
+// The collision-safe standing point remains the saved position. Only seated
+// snapshots use the bench pose, so reconnecting or walking never traps a hero.
+export function benchPose(s) {
+  const { bench, p } = s
+  if (!bench) return
+  if (p.room || p.death || p.mount || p.trip || p.jail || s.saddle || s.match || s.away || dist(bench, p) > bench.r + 2.45) {
+    delete s.bench
+    return
+  }
+  return bench
+}
 export function visit(g, s, o) {
   const p = s.p
+  if (o.type === 'seat' && s.bench?.id === o.id) {
+    delete s.bench
+    return reset(s, 'Du stehst auf.')
+  }
+  delete s.bench
+  if (o.type === 'seat') {
+    if (p.mount || s.saddle || p.boat || p.trip || s.match || combatTime(p, g.now))
+      return g.note(p, 'Du kannst dich nur zu Fuß und außerhalb eines Kampfes setzen.', 'bad')
+    for (const other of g.online.values())
+      if (other !== s && benchPose(other)?.id === o.id) return g.note(p, 'Dieser Platz ist schon besetzt.', 'bad')
+    s.bench = o
+    return reset(s, 'Parkbank · Zum Aufstehen erneut antippen oder losgehen.')
+  }
   if (o.type === 'sign' || o.type === 'relic') perform(g, p, 'read')
   if (o.type === 'sign') return s.send({ panel: 'sign', shop: o.id })
   if (o.type === 'relic') {
@@ -45,8 +70,9 @@ export function visit(g, s, o) {
   }
   if (combatTime(p, g.now)) return g.note(p, 'Erst nach dem Kampf eintreten.', 'bad')
   const { kind, title: name, id: venue } = o
-  const x = 200000 + venues.indexOf(o) * 80
+  const x = venueX(o)
   p.room = { venue, kind, x, name, ...venueInterior(kind), door: { x: p.x, z: p.z } }
+  if (kind === 'council') p.room.station = o.station
   Object.assign(p, { x, z: kind === 'inn' ? 5.85 : 0.45, mount: null, a: Math.PI, hidden: 0 })
   if (kind === 'inn' && o.station === 0) g.completeOnboarding(p, 'inn')
   delete p.exposed
@@ -68,6 +94,7 @@ export function advanceTrip(s, now) {
 }
 export function service(g, s, m, o, pay) {
   const p = s.p
+  if (m.op === 'council') return councilAction(g, s, m, o, pay)
   const fail = (text) => g.note(p, text, 'bad')
   if (
     o.kind === 'inn' &&

@@ -121,7 +121,9 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
 - [x] [Weidenbrück](https://eichenwacht.klue.de/ortschaften.html#town5) · Dorfanger und Ilkas Stand
 - [x] [Hochquell](https://eichenwacht.klue.de/ortschaften.html#town6) · Passweg und Bents Stand
 - [x] Zugänge zu den Hafenämtern von Dornhafen, Eisbucht, Südkap und Nordlicht
-- [x] Sieben Marktplätze und sieben [Rathäuser](https://eichenwacht.klue.de/ortschaften.html#council) mit eigenen Vorplätzen, Ortsfarben und funktionierender Uhr. Die Rathäuser haben noch keinen Innenraum.
+- [x] Sieben Marktplätze und sieben [Rathäuser](https://eichenwacht.klue.de/ortschaften.html#council) mit eigenen Vorplätzen, Ortsfarben und funktionierender Uhr.
+- [x] **1.0.3** · Sieben begehbare [Ratssäle](https://eichenwacht.klue.de/ortschaften.html#shop-council) mit Stadtfarben, Wanduhren, Archiv, Pergament, Feder und Siegel. Die sieben Bürgermeister verwenden die vorhandenen animierten Figurenmodelle mit eigenen Kombinationen aus Volk, Kleidung und Schmuck.
+- [x] **1.0.3** · Beide Parkbänke in Goldhain unterstützen die Sitzpose aus dem Wirtshaus. Der Server reserviert jeden Platz einzeln und speichert die freie Standposition neben der Bank.
 
 Die Wegpunkte in `client/streets.js` sind relative Weltmeter. Die Aufstellung erfolgt nach der bisherigen Objektvergabe und vor dem räumlichen Index, damit bestehende Kennungen gültig bleiben. Der Server verwendet dieselben Positionen wie die Darstellung. `client/pavement.js` schneidet die Pflastersteine an den Wegkanten zu und fasst sie pro Block zu einem Mesh zusammen. `client/civic.js` ergänzt die Fachwerkmodelle um Turm, Uhr und Parkausstattung. Nach einer Änderung der Grundrisse mit `node tools/chart.mjs` die Karte und mit `npm run handbuch` die Ortslisten neu erzeugen.
 

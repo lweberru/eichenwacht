@@ -6,11 +6,11 @@ const brass = 0xe6b559,
   slate = 0x30414d,
   oak = 0x674029,
   pale = 0xd6c6ab
-const colours = [0x166657, 0x296081, 0x15818b, 0x86283b, 0x504979, 0x626e30, 0x416683]
+export const civicColours = [0x166657, 0x296081, 0x15818b, 0x86283b, 0x504979, 0x626e30, 0x416683]
 
 export function clockTower(city, { box, beam, cyl, lump, profile }) {
   const z = 1.86
-  const cloth = colours[city]
+  const cloth = civicColours[city]
   const stone = city === 1 || city === 6 ? 0xa9b3b7 : 0xbba998
   for (let i = 0; i < 3; i++) box(stone, 0, 0.12 + i * 0.14, 3.38 - i * 0.22, 2.85 - i * 0.24, 0.2, 0.53)
   box(stone, 0, 3.42, z, 2.35, 6.84, 2.2)

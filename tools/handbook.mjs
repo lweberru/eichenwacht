@@ -1,6 +1,7 @@
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
 import { plazas } from '../client/streets.js'
+import { mayors } from '../client/council.js'
 import { settlements, venues, ports, wards, trades } from '../client/provinces.js'
 import { lines } from '../client/routes.js'
 import { court, chapters } from '../client/crown.js'
@@ -461,6 +462,15 @@ table(
     coordinates(traders[i].market),
     coordinates(plazas.find((s) => s.kind === 'council' && s.city === i)),
   ]),
+)
+table(
+  'Rathäuser und Ortsaufträge',
+  ['Ort', 'Rathaus bei X / Z', 'Am Ratstisch', 'Erster Auftrag', 'Zweiter Auftrag'],
+  mayors.map(n => [n.city, coordinates(n.hall), n.name, ...n.tasks.map(t => t.title)]),
+)
+out.push(
+  'Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe draußen in der angegebenen Reihenfolge an die markierten Ziele heran. Das Auftragsbuch zeigt, was noch fehlt. Bring die geforderten Waren zur Abgabe ins selbe Rathaus mit. Jeder Ortsauftrag bringt einmalig Gold und 3 Karma.',
+  '',
 )
 table(
   'Poststellen und Häfen',

@@ -1,5 +1,5 @@
 import { bank, road, trails } from './land.js'
-import { settlements, ports, wards, zones } from './provinces.js'
+import { settlements, ports, wards, zones, venues } from './provinces.js'
 
 // Metres east and south of each town centre. The first pair marks the
 // council square, the second the clock tower. Streets meet the coach roads
@@ -215,7 +215,8 @@ export function buildStreets(objects, add) {
   }
   for (const [city, [[x, z, h, k]]] of plans.entries()) {
     const t = settlements[city]
-    build('hall', t.x + h, t.z + k, 3.2, Math.atan2(x - h, z - k), city).title = 'Rathaus von ' + t.name
+    const hall = build('hall', t.x + h, t.z + k, 3.2, Math.atan2(x - h, z - k), city)
+    venues.push(Object.assign(hall, { title: 'Rathaus von ' + t.name, kind: 'council', station: city }))
     if (city >= 5) {
       build('stall', t.x + (city === 5 ? -6 : -4), t.z + (city === 5 ? -4 : -5), 1.75, 0.35)
       build('well', t.x + (city === 5 ? 5 : -5), t.z + (city === 5 ? 4 : 3), 1.96)
@@ -228,7 +229,7 @@ export function buildStreets(objects, add) {
     for (const z of [-5, 5]) {
       build('parterre', park.x + 5.25 * side, park.z + z, 2.14, (-side * Math.PI) / 2, z > 0 ? 1 : 0)
     }
-    build('seat', park.x + 5.55 * side, park.z, 1.08, (-side * Math.PI) / 2)
+    build('seat', park.x + 5.55 * side, park.z, 1.08, (-side * Math.PI) / 2).title = 'Parkbank'
   }
   const inPark = (p) => Math.abs(p.x - park.x) < 9 && Math.abs(p.z - park.z) < 12
   const space = (p, r, gap) =>

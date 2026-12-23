@@ -148,6 +148,8 @@ const actionArt = {
   npc: 'chat',
   player: 'team',
   venue: 'home',
+  hall: 'home',
+  seat: 'home',
   sign: 'map',
   relic: 'quests',
   counter: 'market',
@@ -180,6 +182,7 @@ export function interactionIcon(state, target, hostile) {
   if (state.combat > 0 || !target) return
   if (hostile && !['tree', 'rock', 'herb', 'fish'].includes(target.type)) return
   if (target.burning) return 'water'
+  if (target.type === 'counter' && state.me?.room?.kind === 'council') return 'chat'
   if (target.type === 'player' && state.me.rescued?.some((pack) => pack.ownerId === target.id))
     return 'handback'
   if (species[target.type]?.tame && !species[target.type].dmg && !target.hostile) return 'tame'

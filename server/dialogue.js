@@ -1,3 +1,4 @@
+import { councilOrder } from '../client/council.js'
 import { errand } from './passage.js'
 import { perform } from './performance.js'
 import { invisible } from './karma.js'
@@ -17,11 +18,22 @@ import { lookupHandbook } from './handbookKnowledge.js'
 export const conversationModel = (env, request = fetch) =>
   completion(env, request, { budget: 240, timeout: 14000, limit: 210, temperature: 0.62 })
 
+function samePlace(p, n) {
+  return n.venue ? p.room?.venue === n.venue : n.court ? !!p.room?.royal : !p.room
+}
+const talkRange = n => n.venue ? 4.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6
+
 function prompt(game, n, p, turns, text) {
   const role = lore[n.id]
   const job = p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
+  const order = n.venue && councilOrder(p, n)
   const state = {
+    Ortsauftrag: n.venue ? order ? {
+      Titel: order.task.title, Bitte: order.task.text, Ziel: order.detail, Lieferung: order.delivery,
+      Gold: order.task.gold, Status: order.ready ? 'abgabebereit' : order.active ? 'angenommen' : 'angeboten',
+      Ablauf: 'Annahme und Abgabe nur über Ortsaufträge am Ratstisch. Besuche zählen draußen vor dem Gebäude.'
+    } : 'Alle Anliegen des Ortes sind erledigt.' : undefined,
     Hauptgeschichte: chapterFor(p)?.goal || p.honor,
     Besorgung: n.id === 'mira' && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.dismissed ? errand : undefined,
     Einladung:
@@ -260,12 +272,13 @@ export class Dialogue {
     this.reply = reply
     this.delays = new WeakMap()
     this.visits = new WeakMap()
-    this.speakers = [...game.quests.people, ...traders, ...residents.filter((n) => n.court)]
+    this.speakers = [...game.quests.people, ...traders, ...residents.filter((n) => n.court || n.venue)]
   }
   speakerFor(n) {
-    return n.court || n.market ? n : this.game.quests.people.find((o) => o.id === n.id)
+    return n.court || n.market || n.venue ? n : this.game.quests.people.find((o) => o.id === n.id)
   }
   speakerDist(p, n, speaker) {
+    if (!samePlace(p, n)) return Infinity
     const d = dist(p, speaker)
     return n.market ? Math.min(d, dist(p, n.market)) : d
   }
@@ -275,8 +288,7 @@ export class Dialogue {
     let best = null,
       bestDist = Infinity
     for (const n of residents) {
-      if (!!p.room?.royal !== !!n.court) continue
-      if (p.room && !p.room.royal) continue
+      if (!samePlace(p, n)) continue
       const speaker = this.speakerFor(n)
       if (!speaker) continue
       const maxD = n.market ? 9.0 : n.court ? 6.5 : 6.0
@@ -317,7 +329,7 @@ export class Dialogue {
       p.jail ||
       p.trip ||
       s.away ||
-      !!p.room?.royal !== !!n.court ||
+      !samePlace(p, n) ||
       combatTime(p, this.game.now) > 0 ||
       this.speakerDist(p, n, speaker) > (n.market ? 11 : 9.5) ||
       (!sight(p, speaker) && (!n.market || !sight(p, n.market)))
@@ -371,7 +383,7 @@ export class Dialogue {
     if ('a' in speaker) speaker.a = Math.atan2(p.x - speaker.x, p.z - speaker.z)
     perform(game, p, 'greet', n)
     s.send({ talkNpc: { id: n.id, name: n.name } })
-    if (!n.market && !n.court) game.quests.offer(s, speaker)
+    if (!n.market && !n.court && !n.venue) game.quests.offer(s, speaker)
     const remainder = stripName(msg, n)
     if (!remainder || PURE_GREET_RE.test(remainder)) {
       const q = p.quests?.find((o) => o.npc === n.id)
@@ -496,7 +508,7 @@ export class Dialogue {
   greet(s) {
     const { p } = s,
       { now } = this.game
-    if (p.trip || s.away || p.death || p.jail || (p.room && !p.room.royal)) return
+    if (p.trip || s.away || p.death || p.jail || (p.room && !p.room.royal && p.room.kind !== 'council')) return
     let visit = this.visits.get(p)
     if (!visit) {
       visit = { inside: new Set(), again: new Map(), next: 0 }
@@ -506,11 +518,11 @@ export class Dialogue {
       distance = Infinity
     for (const n of this.speakers) {
       const d = dist(p, n)
-      if (d > 4.5 || !!p.room?.royal !== !!n.court) {
+      if (d > 4.5 || !samePlace(p, n)) {
         visit.inside.delete(n.id)
         continue
       }
-      if (d < distance && d <= (n.court ? 2.9 : 2.6) && sight(p, n)) {
+      if (d < distance && d <= (n.venue ? 4.5 : n.court ? 2.9 : 2.6) && sight(p, n)) {
         speaker = n
         distance = d
       }
@@ -556,7 +568,7 @@ export class Dialogue {
     const speaker = this.speakerFor(n)
     const near = () =>
       this.speakerDist(p, n, speaker) <=
-      (s.talkNpc === n.id ? (n.market ? 11 : 9.5) : n.court ? 2.9 : n.market ? 5.55 : 2.6)
+      (s.talkNpc === n.id ? (n.market ? 11 : 9.5) : talkRange(n))
     const memory = game.db.dialogues?.[p.id]
     const turns = memory?.[n.id] || []
     const post = (data) => send({ dialogue: n.id, ...data })

@@ -3,6 +3,13 @@ import { ownVoices, ownVoiceById } from './voicePresets.js'
 // Alternate positions in the local German voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
 const profiles = {
+  adelheid: [22, 1.01, 0.94],
+  torben: [23, 0.8, 0.97],
+  jette: [24, 1.14, 1.06],
+  eckart: [25, 0.9, 0.92],
+  ragna: [26, 0.96, 0.95],
+  wilm: [27, 0.89, 1.03],
+  selma: [28, 1.02, 0.96],
   aldren: [0, 0.79, 0.88],
   siva: [1, 1.08, 0.98],
   ruen: [2, 0.88, 1.06],

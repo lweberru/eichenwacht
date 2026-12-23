@@ -1,3 +1,5 @@
+import { mayors, localOrders, councilOrder } from './council.js'
+import { talkButton } from './dialogue.js'
 import { trades, venues, signs, sights, settlements, ports } from './provinces.js'
 import { company, guestName, innStories, nextClue } from './tavern.js'
 import { timetable } from './routeMap.js'
@@ -162,6 +164,15 @@ export function visitPanel(state, page, id, button, row, read, selection) {
   }
   const o = venues.find((o) => o.id === p.room?.venue)
   if (!o) return ''
+  if (o.kind === 'council') {
+    const mayor = mayors[o.station]
+    const order = councilOrder(p, mayor)
+    return '<div class="visit-intro council-office"><small>' + o.title + '</small><h3>' + mayor.job + ' ' + mayor.name +
+      '</h3></div>' + talkButton(mayor) +
+      (order ? municipalCard(p, order, button, read)
+        : '<p>Dank dir sind alle Anliegen in ' + mayor.city + ' erledigt.</p>') +
+      button('Ins Freie', 'exit')
+  }
   if (o.kind==='inn') {
     const index=company.findIndex(guest=>guest.id===id)
     if(index>=0)return visitGuest(state,company[index],index,o,button,read)
@@ -378,4 +389,27 @@ function visitGuest(state, guest, index, venue, button, read) {
       '</article>'
   }
   return text + '<div class="visit-footer"><button data-op="exploreRoom">Verabschieden</button></div>'
+}
+
+export function municipalJournal(p) {
+  return localOrders(p).map(order => municipalCard(p, order)).join('')
+}
+function municipalCard(p, order, button, read) {
+  const {mayor, task, active, ready, index, step, delivery, point} = order
+  const here = p.room?.venue === mayor.venue
+  const route = task.stops.map((o,i) =>
+    '<p>' + (i < step ? '✓ ' : (i+1) + '. ') + o.title +
+    (point === o && !p.room ? ' · ' + direction(p, o) : '') + '</p>').join('')
+  const key = mayor.venue + '/' + index
+  const action = !button ? here ? '<button data-go="venue">Zum Ratstisch</button>' : ''
+    : !active ? button('Auftrag annehmen', 'council', 'start/' + key)
+    : button(ready ? 'Auftrag abgeben' : order.detail, 'council', 'finish/' + key, !ready)
+  return '<article class="visit-intro council-order"><small>Ortsauftrag · ' + mayor.city + ' · ' +
+    (index + 1) + ' / ' + mayor.tasks.length + '</small><h3>' + task.title + '</h3><p>„' +
+    task.text + '“</p>' + (read ? read(mayor.id,task.text) : '') +
+    '<strong>Der Reihe nach draußen besuchen</strong>' + route +
+    (delivery ? '<p>Zur Abgabe mitbringen · ' + delivery + '</p>' : '') +
+    '<p>Zurück zu ' + mayor.name + ' · ' + mayor.hall.title +
+    (point === mayor.hall && !p.room ? ' · ' + direction(p, point) : '') +
+    '</p><div class="council-reward"><strong>' + task.gold + ' Gold · +3 Karma</strong>' + action + '</div></article>'
 }

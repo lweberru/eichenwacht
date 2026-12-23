@@ -11,6 +11,7 @@ import { journal } from '../client/journal.js'
 import { chapterFor, speakerFor } from '../client/questTargets.js'
 import { journeys, chapter } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
+import { mayors } from '../client/council.js'
 import { visitPanel } from '../client/visits.js'
 
 const empty = () => ''
@@ -226,7 +227,7 @@ test('Every shop greets once per visit, including when rebuilding a timetable ev
   }
   assert.deepEqual(
     lines.map((l) => l.text),
-    Object.values(trades).map((t) => t[1]),
+    Object.entries(trades).map(([kind,t]) => kind === 'council' ? mayors[0].tasks[0].text : t[1]),
   )
 })
 test('The journal can enable previously muted NPCs without changing the player voice setting', () => {
