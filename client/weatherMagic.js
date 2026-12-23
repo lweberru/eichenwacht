@@ -1,3 +1,4 @@
+import { treeForm } from './treeGrowth.js'
 import { ground } from './relief.js'
 import { objects } from './world.js'
 import * as T from './vendor/three.module.min.js'
@@ -122,14 +123,18 @@ export function weatherMagic(scene, shores, glowTex) {
       if (!glow.parent) scene.add(glow)
       glow.visible = true
       glow.material.opacity = 0.85
-      glow.scale.setScalar(7 + 0.8 * Math.cos(14 * t))
-      const scale = objects[Number(b.id.slice(1))].s
-      glow.position.set(b.x, ground(b.x, b.z) + 6 * scale, b.z)
+      const tree = objects[Number(b.id.slice(1))]
+      const form = treeForm(tree)
+      const scale = tree.s * form.width
+      const base = ground(b.x, b.z)
+      const height = tree.s * form.height
+      glow.scale.setScalar((7 + 0.8 * Math.cos(14 * t)) * scale)
+      glow.position.set(b.x, base + 0.78 * height, b.z)
       for (let i = 0; i < 32; i++) {
         const a = i * 2.39 + b.x
         const f = (t * 1.35 + i * 0.619) % 1,
           ring = i % 3
-        const y = ground(b.x, b.z) + scale * ([3.35, 4.84, 6.45][ring] + f * 1.68)
+        const y = base + height * (0.46 + 0.22 * ring) + f * 1.68 * scale
         const r = scale * [3.16, 2.61, 1.47][ring] * (1 - 0.18 * f)
         const x = b.x + r * Math.sin(a) + f * 0.34,
           z = b.z + r * Math.cos(a)
@@ -149,14 +154,14 @@ export function weatherMagic(scene, shores, glowTex) {
           part(
             smoke,
             b.x + Math.sin(a + u) + u * 1.55,
-            ground(b.x, b.z) + 7 * scale + u * 5,
+            base + height + u * 5,
             b.z + Math.cos(a + u),
             0.29 + u * 0.58,
             0.64 + u * 0.4,
             a + t,
             0x483936,
           )
-        part(embers, x + u, ground(b.x, b.z) + scale * (3 + u * 7), z, 0.048, 0.118, a + t, 0xffdd44)
+        part(embers, x + u, base + height * (0.42 + u * 0.83), z, 0.048, 0.118, a + t, 0xffdd44)
       }
     }
     for (let i = fires; i < glows.length; i++) glows[i].visible = false

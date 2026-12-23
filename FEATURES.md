@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.8 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.1.9 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Höhere Bäume und alte Waldriesen · 1.1.9
+
+- Bei gleicher individueller Größe sind Obstbäume 1,4-mal, Weiden 1,7-mal, Eichen 1,9-mal, Birken 2-mal und Tannen mit und ohne Schnee 2,2-mal so hoch wie zuvor. Der Kronendurchmesser wächst je nach Form um 10 bis 20 Prozent.
+- In jedem der zehn benannten Wälder stehen zwei besonders alte Bäume. Man erkennt sie an den kräftigeren Wurzeln, der gefurchten Rinde und den abgebrochenen Ästen. Sie wachsen nach dem Fällen am selben Platz wieder nach. Standorte, Laufwege, Holzmenge, Arbeitsaufwand und Nachwachszeit bleiben gleich.
+- Die Kamera lässt den Blick unter hohen Kronen frei. Beim Fällen kippen hohe Bäume langsamer. Wind, Flammen und Rauch folgen der neuen Baumgröße.
 
 ### Gebäude außerhalb der Ortschaften · 1.1.8
 
@@ -355,6 +361,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.
 - [ ] Auf dem iPad Air im Sprint zwischen zwei Heilzielen wechseln und den Lebensstrom während eines Kampfes mehrfach erneuern.
@@ -460,6 +467,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.1.9** hat alle 703 Tests und die Handbuchprüfung bestanden. Geprüft wurden die neun Grundformen und ihre gemeinsam genutzten Geometrien, die 20 festen alten Bäume, Kamerasicht, Rauchhöhe und der Übergang vom fallenden Baum zum Stumpf. In einer isolierten Spielwelt zeigte Chromium die Bäume in Lichtfurt, Königsforst, Frostforst und Bernsteinwald. Bei allen 7.586 Bäumen zusammen stieg der Median der Höhe von 7,45 auf 14,71 Spielmeter. Die höchste Tanne in den Nebeltannen misst rund 29,7 Spielmeter.
 - **1.1.8** hat alle 699 Tests und die Handbuchprüfung bestanden. Die Tests prüfen die Positionen der Eingänge an den Orkhütten in drei Höhen, den Bodenkontakt, die Bauhöhen und den Anschluss der Mühlenflügel an die angehobene Achse. In WebGL wurden die Gebäude mit Orkhäuptling, Dunkelelfe, Ritter und Mira sowie das Lager von Dornenwacht mit Truhe und Feuerstelle verglichen.
 - **1.1.7** hat alle 696 Tests und die Handbuchprüfung bestanden. Die Tests prüfen den Zeitpunkt des Wurfs nach 5.000 ms, Futter, Übungsfortschritt, Doppeltipps, zwei Personen am selben Tier, Abbrüche sowie die Chancen beim Einstieg und auf Rang 100. In Chromium mit simuliertem Touch und einer isolierten Spielwelt zeigte der Balken am Rotfuchs die Restzeit bis zur Entscheidung. Anschließend ließ sich der Fuchs per Antippen aufnehmen.
 - **1.1.6** hat alle 694 Tests und die Handbuchprüfung bestanden. Geprüft wurden volle Lebensbalken, erneutes Wirken durch dieselbe und eine zweite Figur, Kosten mit und ohne Fokusrune, Abklingzeit und die erneute Zielprüfung nach der Aktionspause. Im Chromium-Vergleich mit gehaltenem Steuerknüppel zählten 7, 10 und 13 Pixel Bewegung auf der Rune jeweils als ein Tipp. Bei 28 Pixeln wurde gezogen. Einzelne Berührung, Maus und Eingabetaste lösten jeweils genau einmal aus.

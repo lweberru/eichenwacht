@@ -10,6 +10,7 @@ import { activityRig } from './activityRig.js'
 import { attackRig } from './motion.js'
 import { contours, face } from './sculpt.js'
 import { detailMaterial, figureMaterial } from './surfaces.js'
+import { isElder, treeForm } from './treeGrowth.js'
 import { woodland, crown } from './woodland.js'
 import { vessel } from './vessels.js'
 import { camps } from './frontier.js'
@@ -1018,12 +1019,8 @@ export function model(o) {
     kind = o.style || 0
   if (t === 'rock') kind = (Number(o.id?.slice(1)) || 0) % 4 + (o.depleted ? 4 : 0)
   if (t === 'herb') kind = o.plant || 'herb'
-  if (t === 'tree') {
-    const id = Number(o.id.slice(1)) || 0
-    kind =
-      { bog: 8, orchard: 2 + (id % 2), steppe: 3, frost: 7 }[biome(o.x, o.z)] ??
-      (o.z < -22 || o.x < -24 ? 6 : id % 6)
-  }
+  const tree = t === 'tree' && treeForm(o)
+  if (tree) kind = tree.key
   const previous = rnd
   rnd = random(5213 + (Number(kind) || 0) * 61)
   let m = cached(t + kind + '-' + (o.size || 0) + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
@@ -1116,7 +1113,7 @@ export function model(o) {
           beam(oak, 0, 0.45, 0, 0.72 * sin(i * 1.047), 0.03, 0.72 * cos(i * 1.047), 0.19)
         break
       case 'tree':
-        woodland(kind, cyl, shape)
+        woodland(tree, cyl, shape)
         break
       case 'hall':
         clockTower(kind, { box, cyl, beam, lump, profile })
@@ -1534,7 +1531,12 @@ export function model(o) {
   })
   rnd = previous
   if (t === 'tree') {
-    m.leaves = crown(kind)
+    m.leaves = crown(tree.key)
+    const bounds = m.leaves.geometry.boundingBox
+    m.treeHeight = bounds.max.y * (o.s || 1)
+    m.crownBase = bounds.min.y * (o.s || 1)
+    m.crownRadius = m.leaves.geometry.userData.radius * (o.s || 1)
+    m.elder = tree.elder
     m.add(m.leaves)
   }
   if (t === 'hall') {
@@ -1556,6 +1558,10 @@ export function model(o) {
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
   m.scale.setScalar(o.s || 1)
+  if (t === 'stump' && isElder(o)) {
+    m.scale.x *= 1.24
+    m.scale.z *= 1.24
+  }
   // Keep the temporary buildings tall enough while their detailed models load.
   if (t === 'lodge') m.scale.y = 1.8
   if (t === 'drowHouse' || t === 'tower') m.scale.y = 1.45

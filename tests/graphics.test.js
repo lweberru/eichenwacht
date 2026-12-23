@@ -1,6 +1,8 @@
 import { forestFlight } from '../client/songbirds.js'
 import { ground } from '../client/relief.js'
-import { road } from '../client/land.js'
+import { isElder, treeForm, obscuresPlayer, fellTree } from '../client/treeGrowth.js'
+import { weatherMagic } from '../client/weatherMagic.js'
+import { road, woods, woodAt } from '../client/land.js'
 import { pavingAt } from '../client/streets.js'
 import { sorcery } from '../client/sorcery.js'
 import { trails } from '../client/trails.js'
@@ -9,7 +11,7 @@ import { playback, stride, rigLeg, jumpGesture } from '../client/locomotion.js'
 import { orientation, framing } from '../client/camera.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { objects } from '../client/world.js'
+import { objects, dist, town } from '../client/world.js'
 import { animal, hero, meadow, model } from '../client/models.js'
 import { species } from '../client/depths.js'
 import { grain } from '../client/surfaces.js'
@@ -43,12 +45,24 @@ function check(root) {
   return count
 }
 
-test('All nine crown shapes share buffers but move and hide independently', () => {
+test('Nine species and their elder variants share buffers but move and hide independently', () => {
   const trees = new Map()
   for (const o of objects.filter((o) => o.type === 'tree')) {
     const tree = model(o)
-    if (trees.has(tree.geometry)) continue
-    trees.set(tree.geometry, tree)
+    const form = treeForm(o)
+    const previous = trees.get(form.key)
+    if (previous) {
+      assert.equal(previous.geometry, tree.geometry)
+      assert.equal(previous.leaves.geometry, tree.leaves.geometry)
+      continue
+    }
+    trees.set(form.key, tree)
+    assert.equal(tree.elder, isElder(o))
+    assert.ok(Math.abs(tree.treeHeight - form.height * o.s) < 0.025)
+    assert.ok(tree.crownBase > 0 && tree.crownBase < tree.treeHeight)
+    assert.ok(form.width >= 1.1 && form.width <= 1.2)
+    assert.equal(tree.scale.x, o.s)
+    assert.equal(tree.scale.z, o.s)
     const other = model(o)
     assert.equal(other.leaves.geometry, tree.leaves.geometry)
     assert.notEqual(other.leaves, tree.leaves)
@@ -59,7 +73,77 @@ test('All nine crown shapes share buffers but move and hide independently', () =
     const triangles = check(tree)
     assert.ok(triangles > 0 && triangles < 3500)
   }
-  assert.equal(trees.size, 9)
+  const regular = [...trees.values()].filter(m => !m.elder)
+  assert.equal(regular.length, 9)
+  assert.equal(new Set(regular.map(m => m.geometry)).size, 9)
+  assert.equal(new Set(regular.map(m => m.leaves.geometry)).size, 9)
+  const factors = [1.9, 1.9, 1.4, 1.4, 2, 1.9, 2.2, 2.2, 1.7]
+  const original = [6.91, 7.02, 6.81, 6.29, 7.64, 7.07, 7.47, 7.24, 6.87]
+  for (const [k, h] of original.entries()) {
+    const m = trees.get(String(k))
+    assert.ok(Math.abs(m.treeHeight / m.scale.y / h - factors[k]) < 0.005)
+  }
+})
+
+test('Jeder Wald hat zwei feste, voneinander entfernte alte Bäume außerhalb der Ortschaften', () => {
+  const elders = objects.filter(o => o.type === 'tree' && isElder(o))
+  assert.equal(elders.length, woods.length * 2)
+  for (const wood of woods) {
+    const pair = elders.filter(o => woodAt(o) === wood)
+    assert.equal(pair.length, 2)
+    assert.ok(dist(...pair) >= wood.r * 0.9)
+    for (const o of pair) {
+      assert.ok(!town(o) && road(o.x, o.z) >= 4.25)
+      const before = { ...o }
+      const m = model(o)
+      const younger = model({ ...o, id: 'o' + (Number(o.id.slice(1)) % 6) })
+      assert.ok(Math.abs(m.treeHeight / younger.treeHeight - 1.32) < 0.005)
+      assert.equal(model({ ...o }).geometry, m.geometry)
+      assert.deepEqual(o, before)
+    }
+  }
+})
+
+test('Kamera blickt unter der Krone hindurch und blendet störende Äste oder Stämme aus', () => {
+  const tree = model(objects.find(o => o.type === 'tree' && isElder(o) && treeForm(o).kind === 0))
+  assert.ok(obscuresPlayer(tree, 0, 3, 0, 8, 3))
+  assert.ok(!obscuresPlayer(tree, 2, 3, 0, 8, 3))
+  assert.ok(obscuresPlayer(tree, 2, 15, 0, 48, 48))
+  assert.ok(!obscuresPlayer(tree, 2, 36, 0, 48, 48))
+  assert.ok(!obscuresPlayer(tree, 0, -9, 0, 48, 48))
+  assert.ok(!obscuresPlayer(tree, 0, 22, 0, 8, 3))
+})
+
+test('Hohe Tannen fallen langsamer und verschwinden vollständig vor dem Stumpfwechsel', () => {
+  const fir = objects.find(o => o.type === 'tree' && isElder(o) && treeForm(o).fir)
+  const tall = model(fir), small = model({ ...fir, s: 0.73, id: 'o1' })
+  for (const m of [tall, small]) {
+    fellTree(m, 0.8, 1.3, 2)
+    assert.equal(m.position.y, 2)
+    assert.equal(m.rotation.y, 0.8)
+    assert.equal(m.position.x, fir.x)
+    assert.equal(m.position.z, fir.z)
+  }
+  assert.ok(tall.rotation.x < small.rotation.x)
+  for (const m of [tall, small]) {
+    fellTree(m, 0.8, 3.2, 2)
+    assert.ok(new T.Box3().setFromObject(m, true).max.y < 2)
+  }
+  const stump = model({ ...fir, type: 'stump' })
+  assert.ok(new T.Box3().setFromObject(stump, true).max.y < 1)
+})
+
+test('Rauch steigt bei alten und jungen Bäumen aus der aktuellen Krone', () => {
+  const scene = new T.Scene()
+  const render = weatherMagic(scene)
+  for (const elder of [false, true]) {
+    const o = objects.find(o => o.type === 'tree' && isElder(o) === elder)
+    render({ ice: [], blazes: [o] }, o, 0)
+    const smoke = scene.children.find(m => m.isInstancedMesh && m.count === 11)
+    const matrix = new T.Matrix4()
+    smoke.getMatrixAt(0, matrix)
+    assert.ok(Math.abs(matrix.elements[13] - ground(o.x, o.z) - model(o).treeHeight) < 0.025)
+  }
 })
 
 test('Surface detail is shared, with independent channels for grain, timber, stone and water', () => {

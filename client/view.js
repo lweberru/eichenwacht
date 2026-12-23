@@ -1,3 +1,4 @@
+import { fellTree, obscuresPlayer } from './treeGrowth.js'
 import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
 import { performanceMeter } from './performanceMeter.js'
@@ -497,7 +498,8 @@ export function createView(canvas) {
     extra.rotation.y=Math.atan2(p.x-stage.x,p.z-stage.z)
     extra.animate(t,0,0)
   }
-  function sync(state, p, t, target, outside) {
+  function sync(state, p, t, target, outside, base) {
+    const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
     syncBridges()
     storyStage(state.voyage?.stage,p,t)
     const room=state.me.room
@@ -624,17 +626,8 @@ export function createView(canvas) {
       m.updateFire?.(t)
       m.updateWater?.(t, low)
       if (fall && !stump) {
-        // Rotate a rigid tree around its root away from the swing. Let the crown
-        // catch the ground first, rebound once and sink into the undergrowth.
         m.started ??= t - (state.now - fall.at) / 1000
-        const elapsed = Math.max(0, t - m.started)
-        const f = Math.min(1, elapsed / 1.26)
-        const impact = Math.max(0, elapsed - 1.26)
-        const pitch =
-          1.29 * (0.14 * f + 0.86 * f * f) -
-          0.13 * Math.max(0, Math.sin(impact * 10)) * Math.exp(-impact * 4)
-        m.rotation.set(pitch, fall.angle, 0, 'YXZ')
-        m.position.y = altitude(o) - 11 * Math.max(0, elapsed - 2.5) ** 2
+        fellTree(m, fall.angle, Math.max(0, t - m.started), altitude(o))
       }
       m.setHour?.(hour(state.now))
       if (m.rotor)
@@ -656,15 +649,11 @@ export function createView(canvas) {
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
-        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : tree ? 3.36 * o.s : stall ? 2.34 : 1.55
-        const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : tree ? 7 * o.s : 4)
-        // At grazing angles a tall crown covers a longer strip of ground.
-        const hidden =
-          !axes.eyes &&
-          dz > -(tree ? r * 0.85 : 0.3) &&
-          dz < (height * axes.cos) / axes.sin + r &&
-          Math.abs(lateral) < r &&
-          !cut
+        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : 1.55
+        const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : 4)
+        const hidden = !axes.eyes && !cut && (tree
+          ? obscuresPlayer(m, lateral, dz, base, cameraDepth, frame.y)
+          : dz > -0.3 && dz < (height * axes.cos) / axes.sin + r && Math.abs(lateral) < r)
         if (frame.perspective && !hidden && inn && o.r)
           structures.push({ o, height: height + altitude(o) })
         const activeTree = tree && hidden && target?.id === o.id && Math.hypot(lateral, dz) < o.r + 2.45
@@ -691,7 +680,8 @@ export function createView(canvas) {
             : state.weather === 'wind'
               ? 0.033
               : 0.012
-        m.leaves.rotation.z = wind * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
+        // Limit the displacement of high crowns in storms and vortices.
+        m.leaves.rotation.z = wind * (7 * o.s / m.treeHeight) * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
       if (tree || o.type === 'rock') resources.add(m, cut)
       if (m.door) resources.addDoor(m)
@@ -873,7 +863,7 @@ export function createView(canvas) {
     torch.position.set(p.x + 0.41, base + air + (lit ? 3.2 : 3.85), p.z + 0.22)
     const outside = !underground && !p.room
     const streamedTerrain = outside && fields.update(p, low)
-    sync(state, p, t, hover, outside)
+    sync(state, p, t, hover, outside, base + air)
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
     fishSchool.update(p, t, !!p.room || !!underground)
