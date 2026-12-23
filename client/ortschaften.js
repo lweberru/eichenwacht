@@ -7,7 +7,8 @@ import { park } from './streets.js'
 import { blockSize, pavement } from './pavement.js'
 import { trades, venueInterior, settlements } from './provinces.js'
 import { palace, court } from './crown.js'
-import { houseInterior, privateBoat, coastalShip, model } from './models.js'
+import { preloadBeast } from './beasts.js'
+import { transport, houseInterior, privateBoat, coastalShip, model } from './models.js'
 import { residents3D, residentModel } from './residents3d.js'
 import { preloadAvatar } from './realisticHero.js'
 import { buildingKeyFor, preloadBuilding, realisticProp } from './realisticWorld.js'
@@ -47,6 +48,7 @@ for (const [i, plan] of blueprints.entries()) {
 }
 for (const [i, plan] of boatPlans.entries()) buildings['boat' + i] = plan.name
 buildings.port = 'Küstensegler'
+buildings.coach = 'Postkutsche'
 for (const [kind, [name]] of Object.entries(trades)) buildings['shop-' + kind] = name + ' · innen'
 buildings.royal = 'Kronensaal'
 Object.assign(buildings, { cache: 'Schatztruhe', loot: 'Beutetruhe', rock: 'Eisenerz' })
@@ -54,7 +56,7 @@ Object.assign(buildings, sites, { bivouac: 'Nachtlager' })
 const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
 // The craft and the building share a name in German.
-const shops = { tailor: 'Tailor’s Shop', woodshop: 'Woodworker’s Shop', 'orc-lodge': 'Orc Camp' }
+const shops = { coach: 'Stagecoach', tailor: 'Tailor’s Shop', woodshop: 'Woodworker’s Shop', 'orc-lodge': 'Orc Camp' }
 for (const [key, name] of Object.entries(buildings)) {
   const title = en && shops[key] || name.split(' · ').map(label).join(' · ')
   select.add(new Option(title, key))
@@ -194,6 +196,19 @@ async function preview(key) {
   }
   const size = Number(key.at(-1)), kind = key.slice(5)
   if (key === 'port') return coastalShip()
+  if (key === 'coach') {
+    await preloadBeast('dun')
+    const group = new T.Group()
+    const draw = transport(group, 'post')
+    const start = performance.now() / 1000
+    group.updateCoach = t => {
+      group.odometer = (t - start) * 3.4
+      draw(t, 0, 1)
+    }
+    group.updateCoach(start)
+    group.children[0].position.z = -1.65
+    return group
+  }
   if (/^boat[0-2]$/.test(key))
     return privateBoat({ size, sailPattern: [2, 5, 3][size], sailAccent: size + 1 })
   if (['cache', 'loot', 'rock'].includes(key)) return model({ type: key, x: 0, z: 0 })
@@ -239,7 +254,7 @@ function release(group) {
   if (!group) return
   group.disposeTown?.()
   group.removeFromParent()
-  group.traverse(part => part.skeleton?.dispose())
+  group.traverse(part => { part.skeleton?.dispose(); part.disposeTack?.() })
 }
 let current, revision = 0
 async function show() {
@@ -360,6 +375,7 @@ show()
 renderer.setAnimationLoop((now) => {
   if (!current) return
   if (current.rotor) current.rotor.rotation.z = now * 0.00056
+  current.updateCoach?.(now * 0.001)
   current.updateFire?.(now * 0.001)
   if (current.updateRoom) {
     const scale = current.scale.x

@@ -78,6 +78,7 @@ const mime = {
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.mp3': 'audio/mpeg',
+  '.zip': 'application/zip',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.woff2': 'font/woff2',
@@ -194,14 +195,14 @@ app.on('request', async (req, res) => {
     res.writeHead(405, { Allow: 'GET, HEAD' })
     return res.end()
   }
-  if (name === '/spielen/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
+  if (name === '/spielen/' || name === '/medien/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
     const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''
     res.writeHead(308, { Location: name.slice(0, -1) + query })
     return res.end()
   }
   const gamePage = name === '/spielen' || name === '/index.html'
   const page = name === '/' ? 'home'
-    : ['/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
+    : ['/medien', '/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
     : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
   if (gamePage || page) {
     const lang = requestLanguage(req)

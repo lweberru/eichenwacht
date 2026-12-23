@@ -34,6 +34,7 @@ import { auraTexture, sorcery } from './sorcery.js'
 import { residentRevision, residentModel } from './residents3d.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
+import { rideDeck, wavePose } from './vessels.js'
 import { boatWearStage, launchSpot } from './boats.js'
 import { createFishSchool } from './fish.js'
 import {
@@ -770,12 +771,7 @@ export function createView(canvas) {
           vessels.set(b.id, m)
           scene.add(m)
         }
-        const bob = 0.045 * Math.sin(t * 1.65 + b.x * 0.4 + b.z * 0.3)
-        m.position.set(b.x, 0.03 + bob - (stage === 4 ? 0.16 : 0), b.z)
-        m.rotation.y = b.a || 0
-        const list = stage >= 4 ? 0.24 : stage === 3 ? 0.13 : stage === 2 ? 0.06 : 0
-        m.rotation.z = list + 0.048 * Math.sin(t * 1.4 + b.z * 0.2)
-        m.rotation.x = 0.022 * Math.sin(t * 1.8 + b.x * 0.2)
+        wavePose(m, b, stage, t)
         const hot = b.burning > state.now
         if (hot && !m.flame) {
           const fl = glow(0xff6b22, 5.2, 0, 1.35, 0)
@@ -1306,6 +1302,14 @@ export function createView(canvas) {
             if (m.telegraph) m.telegraph.visible = false
           }
         }
+      }
+      if (aboard && vessels.has(aboard.id)) rideDeck(m, vessels.get(aboard.id))
+      if (remote.vehicle === 'post') {
+        const dx = Math.sin(m.rotation.y), dz = Math.cos(m.rotation.y)
+        const grade = altitude({x:o.x + dx, z:o.z + dz}) - altitude({x:o.x - dx, z:o.z - dz})
+        const pitch = Math.max(-0.2, Math.min(0.2, -Math.atan(grade / 2)))
+        m.rotation.order = 'YXZ'
+        m.rotation.x += (pitch - m.rotation.x) * (1 - Math.exp(-dt * 10))
       }
       const strideSwing = Math.sin(m.step) * m.walk
       const attack = Math.sin(m.swing * Math.PI)

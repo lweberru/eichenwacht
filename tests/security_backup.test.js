@@ -211,7 +211,7 @@ test('Chat spam/duplicate limits and admin mute/unmute protect world and guild c
   assert.ok(restored.some((m) => m.chat === 'Wieder da!'))
 })
 
-test('Encrypted STACKIT Object Storage backup: AES-256-GCM round-trip, SigV4 signing and 14-day retention', async (t) => {
+test('Encrypted object storage backup: AES-256-GCM round-trip, SigV4 signing and 14-day retention', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'ew-bkp-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const key = randomBytes(32).toString('hex')
@@ -232,15 +232,15 @@ test('Encrypted STACKIT Object Storage backup: AES-256-GCM round-trip, SigV4 sig
   // SigV4 headers include required AWS4 authorization & payload digest.
   const headers = signS3Request({
     method: 'PUT',
-    url: 'https://object.storage.eu01.onstackit.cloud/eichenwacht-backups-eu01/world-20261220T031500Z.json.gz.enc',
-    region: 'eu01',
+    url: 'https://storage.example.test/eichenwacht-backups-test-1/world-20261220T031500Z.json.gz.enc',
+    region: 'test-1',
     accessKey: 'AKTEST',
     secretKey: 'SKTEST',
     body: encData,
     contentType: 'application/octet-stream',
     now: new Date('2026-12-20T03:15:00Z'),
   })
-  assert.match(headers.Authorization, /^AWS4-HMAC-SHA256 Credential=AKTEST\/20261220\/eu01\/s3\/aws4_request/)
+  assert.match(headers.Authorization, /^AWS4-HMAC-SHA256 Credential=AKTEST\/20261220\/test-1\/s3\/aws4_request/)
   assert.equal(headers['x-amz-date'], '20261220T031500Z')
 
   // Retention selects only >14-day objects while preserving at least the 3 newest snapshots.
@@ -265,7 +265,9 @@ test('Encrypted STACKIT Object Storage backup: AES-256-GCM round-trip, SigV4 sig
   const res = await runBackup(
     {
       SAVE_FILE: worldFile,
-      BACKUP_BUCKET: 'eichenwacht-backups-eu01',
+      BACKUP_ENDPOINT: 'https://storage.example.test',
+      BACKUP_REGION: 'test-1',
+      BACKUP_BUCKET: 'eichenwacht-backups-test-1',
       BACKUP_ACCESS_KEY: 'AKTEST',
       BACKUP_SECRET_KEY: 'SKTEST',
       BACKUP_ENCRYPTION_KEY: key,
@@ -278,6 +280,8 @@ test('Encrypted STACKIT Object Storage backup: AES-256-GCM round-trip, SigV4 sig
       return { ok: false, status: 500, text: async () => 'err' }
     },
   )
+  assert.ok(calls.every(({ url }) => new URL(url).hostname === 'storage.example.test'))
+  await assert.rejects(runBackup({ SAVE_FILE: worldFile }), /BACKUP_ENDPOINT/)
   assert.equal(res.deleted, 1)
   assert.equal(calls.map((c) => c.method).join(','), 'PUT,GET,DELETE')
 })

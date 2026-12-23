@@ -39,7 +39,7 @@ const hmac = (key, data) => createHmac('sha256', key).update(data).digest()
 export function signS3Request({
   method,
   url,
-  region = 'eu01',
+  region = 'us-east-1',
   accessKey,
   secretKey,
   body = Buffer.alloc(0),
@@ -119,14 +119,15 @@ export function selectExpiredBackups(items, { retainDays = 14, minKeep = 3, nowM
 
 export async function runBackup(env = process.env, fetchImpl = fetch) {
   const saveFile = env.SAVE_FILE || '/var/lib/eichenwacht/world.json'
-  const endpoint = (env.BACKUP_ENDPOINT || 'https://object.storage.eu01.onstackit.cloud').replace(/\/$/, '')
+  const endpoint = (env.BACKUP_ENDPOINT || '').replace(/\/$/, '')
   const bucket = env.BACKUP_BUCKET
-  const region = env.BACKUP_REGION || 'eu01'
+  const region = env.BACKUP_REGION || 'us-east-1'
   const accessKey = env.BACKUP_ACCESS_KEY
   const secretKey = env.BACKUP_SECRET_KEY
   const encKey = env.BACKUP_ENCRYPTION_KEY
   const retainDays = Math.max(1, parseInt(env.BACKUP_RETAIN_DAYS || '14', 10) || 14)
 
+  if (!endpoint || new URL(endpoint).protocol !== 'https:') throw new Error('BACKUP_ENDPOINT mit HTTPS erforderlich.')
   if (!bucket || !accessKey || !secretKey || !encKey)
     throw new Error('BACKUP_BUCKET, BACKUP_ACCESS_KEY, BACKUP_SECRET_KEY und BACKUP_ENCRYPTION_KEY erforderlich.')
 

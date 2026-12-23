@@ -120,6 +120,7 @@ for (const [id, names] of Object.entries(dyes)) {
   names.forEach((name, i) => field.add(new Option(label(name), String(i))))
   field.onchange = recolor
 }
+options.cut.forEach((name, i) => byId('cut').add(new Option(label(name), String(i))))
 for (const id of slots.helm) byId('helm').add(new Option(label(gear[id].name), id))
 byId('customize').onclick = () => {
   const panel = byId('fittings')
@@ -147,7 +148,7 @@ async function show(demo = false) {
   const enchanted = byId('runes').checked
   byId('rune-option').hidden = !!work && role !== 'knight'
   const kits = races.map((_, race) => ({
-    look: { gender, race },
+    look: { gender, race, cut: pick('cut') },
     poseWeapon: baseWeapon(),
     workTool: work ? weapon : undefined,
     weaponRune: enchanted && !work ? (weapon === 'magic' ? 'focus' : 'ember') : undefined,
@@ -161,7 +162,7 @@ async function show(demo = false) {
       byId('jewelry').checked && 'ring4,amulet4',
     ].filter(Boolean).join(','),
   }))
-  await Promise.all(kits.map((kit) => preloadAvatar(gender ? 'female' : 'male', kit, weapon)))
+  await Promise.all(kits.map((kit) => preloadAvatar(gender === 1 ? 'female' : 'male', kit, weapon)))
   if (current !== revision) return
   const loaded = kits.map((kit) => realisticHero('hero', 0, weapon, '', kit))
   if (!loaded.every(Boolean)) {
@@ -180,7 +181,7 @@ async function show(demo = false) {
   if (demo || repeat.checked) perform()
 }
 byId('role').onchange = outfit
-for (const id of ['gender', 'cloak', 'helm', 'jewelry', 'shield', 'runes']) byId(id).addEventListener('change', () => show())
+for (const id of ['gender', 'cut', 'cloak', 'helm', 'jewelry', 'shield', 'runes']) byId(id).addEventListener('change', () => show())
 
 // Each viewport reuses its own trail history. Keep effects separate from the
 // avatar so the triangle counter still measures the model and its equipment.

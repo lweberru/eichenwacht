@@ -36,9 +36,9 @@ Diese Übersicht beantwortet die häufigste technische Grundfrage zum Projekt: *
 
 Im lokalen Einzelbetrieb genügt ein einfacher Aufruf von `node server/main.js` (ohne weitere Dienste). Für den öffentlichen Betrieb (z. B. unter [eichenwacht.klue.de](https://eichenwacht.klue.de/), siehe [infra/README.md](infra/README.md)) laufen ergänzend:
 
-- **nginx** als Reverse Proxy mit HTTPS/TLS (Let’s Encrypt) und WebSocket-Weiterleitung (`wss://…/welt`) vor dem lokal gebundenen Node.js-Prozess auf einer einzelnen Ubuntu-VM (verwaltet mit OpenTofu unter `infra/`).
+- **nginx** als Reverse Proxy mit HTTPS/TLS (Let’s Encrypt) und WebSocket-Weiterleitung (`wss://…/welt`) vor dem lokal gebundenen Node.js-Prozess mit privat verwalteter Bereitstellung. [Hinweise für Betreiber](infra/README.md).
 - **Piper** (separater lokaler Python-/ONNX-Prozess) für die deutschen Server-Stimmen (TTS) mit Cache auf der VM.
-- **OpenAI-kompatible Modell-API** (im Live-Betrieb STACKIT Model Serving) für freie NPC-Gespräche, optionale Einzelauftrags-Vorschläge, Wellentaktik und Zielplanung/Gespräche der KI-Abenteurer. Fällt das Modell aus, läuft das Spiel mit lokalen Regeln und Standardtexten weiter.
+- **OpenAI-kompatible Modell-API** für freie NPC-Gespräche, optionale Einzelauftrags-Vorschläge, Wellentaktik und Zielplanung/Gespräche der KI-Abenteurer. Fällt das Modell aus, läuft das Spiel mit lokalen Regeln und Standardtexten weiter.
 - **faster-whisper (STT):** Separater lokaler Python-/CTranslate2-Prozess (`whisper-small`, `int8`, Deutsch) auf der VM. Der Browser misst lokal den Mikrofonpegel (VAD mit einstellbarer Sprachschwelle und Mute-Button) und sendet nur kurze 16-kHz-Sprachclips im Arbeitsspeicher per WebSocket – browserunabhängig auf Mac, PC und iPad.
 
 ## Bewusste Stärken und Grenzen dieser Bauweise

@@ -13,6 +13,7 @@ import { notifyAvatarReady } from './avatarReady.js'
 export { onAvatarReady } from './avatarReady.js'
 import { jumpGesture, rigLeg, seatFlex } from './locomotion.js'
 import { attackPhase } from './motion.js'
+import { bodyVariant, hairMaterial } from './portrait.js'
 import { attachRegalia, drawInscription } from './avatarRegalia.js'
 
 const { sin, cos, PI } = Math
@@ -826,6 +827,9 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   const root = new T.Group()
   const bodyWrap = new T.Group()
   const model = cloneSkinned(template)
+  if (look.gender === 2) model.traverse(part => {
+    if (part.isSkinnedMesh) part.geometry = bodyVariant(part.geometry)
+  })
   bodyWrap.add(model)
   root.add(bodyWrap)
 
@@ -890,8 +894,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
   })
 
   const accentDye = { value: new T.Vector4() }
-  root.setDyes = avatarDyes(body, face, heroKey, accentDye)
-  root.setDyes(look.skin, look.hair, kit.outfit, tint)
+  const dyes = avatarDyes(body, face, heroKey, accentDye)
   // Measure before attaching gear and before applying the first pose.
   const joint = (name) => new T.Vector3().setFromMatrixPosition(localBone(bones.get(name)))
   const legs = ['l', 'r'].map((side) =>
@@ -914,7 +917,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     .multiplyScalar(look.gender === 1 ? 2.3 : 2.4)
     .sub(joint(left ? 'hand_l' : 'hand_r'))
 
-  // World-aligned bone attachment helper (compensates for both rig scale & Blender bone roll!)
+  // World-aligned bone attachment helper (compensates for both rig scale & bone roll!)
   const attachWorld = (bone, obj, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     if (!bone || !obj) return obj
     const wq = new T.Quaternion(), scale = new T.Vector3()
@@ -1051,9 +1054,15 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
   attachRegalia({
     model, race, female: look.gender === 1, tiers: pieceTiers, relicGlow, bones, joint, attachWorld,
-    hat: kit.hat,
+    hat: kit.hat, cut: look.cut, hood: heroKey === 'ranger',
     inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
   })
+  const hairpiece = model.getObjectByName('hairpiece')
+  root.setDyes = (skin, hair, cloth, accent) => {
+    dyes(skin, hair, cloth, accent)
+    if (hairpiece) hairpiece.material = hairMaterial(hair)
+  }
+  root.setDyes(look.skin, look.hair, kit.outfit, tint)
 
   // Torch flame on back when lit
   let flame = null
@@ -1142,7 +1151,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (sitting) {
       // The private deck already follows the water at +0.36 in the world view.
       bodyWrap.position.set(0, (vehicle ? bench + 1.17 : 0.552) - hip.y, -hip.z)
-      bodyWrap.rotation.set(0, 0, 0)
+      bodyWrap.rotation.set(0, 0, kit.vehicle === 'port' ? 0.038 * sin(t * 1.7) : 0)
     } else if (rider) {
       rider.position.set(1.05 * (1 - sit), 0, -1.65 * approach)
       // Register the measured pelvis with the saddle across different heights.

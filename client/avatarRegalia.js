@@ -1,4 +1,5 @@
 import * as T from './vendor/three.module.min.js'
+import { hairpiece } from './portrait.js'
 import { mergeGeometries } from './vendor/BufferGeometryUtils.js'
 
 const { sin, cos, PI } = Math
@@ -215,8 +216,8 @@ function measure(model, race) {
   return fit
 }
 
-export function attachRegalia({ model, race, female, tiers, relicGlow, bones, joint, attachWorld, inscription, hat }) {
-  if (tiers.helm == null && tiers.amulet == null && tiers.ring == null && !inscription && !hat) return
+export function attachRegalia({ model, race, female, tiers, relicGlow, bones, joint, attachWorld, inscription, hat, cut, hood }) {
+  if (tiers.helm == null && tiers.amulet == null && tiers.ring == null && !inscription && !hat && !cut) return
   const fit = measure(model, race)
   if (!fit) return
   const unit = (female ? 2.3 : 2.4) / 1000
@@ -230,6 +231,9 @@ export function attachRegalia({ model, race, female, tiers, relicGlow, bones, jo
     cap.scale.set([66, 61, 90, 58][race], fit.brow + 17, fit.depth).multiplyScalar(unit)
     cap.castShadow = true
     wear(hat ? 'headdress' : 'helm', 'head', cap, vector(0, -fit.brow, fit.center))
+  }
+  if ([1, 2, 3].includes(cut) && (cut === 3 || (!hat && tiers.helm == null))) {
+    wear('hairpiece', 'head', hairpiece(cut, fit, unit, race, hood), vector(0, hood && cut === 3 ? -18 : 0, fit.center))
   }
   if (tiers.amulet != null) {
     const tier = tiers.amulet

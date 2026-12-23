@@ -32,3 +32,16 @@ world*.json
 crash.log
 
 *.handoff
+
+# Local deployment configuration and art production inputs
+/infra/*.tf
+/infra/.terraform.lock.hcl
+/infra/run
+/infra/deploy.sh
+/infra/world-disk.sh
+/infra/forward.sh
+/infra/eichenwacht-backup.service
+/tools/studio/*.py
+/tools/studio/generate_turnaround.mjs
+/tools/studio/sources/
+/tools/blender/build_avatars.py

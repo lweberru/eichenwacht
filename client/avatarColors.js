@@ -134,7 +134,7 @@ function bindMask(geometry, profile) {
   const positions = geometry.getAttribute('position')
   const array = new Uint8ClampedArray(positions.count * 4)
   for (let i = 0; i < positions.count; i++) {
-    // gltf-transform quantizes the shared bind space to -1..1 on its longest axis.
+    // The exported geometry quantizes the shared bind space to -1..1 on its longest axis.
     const weights = bodyMask(profile, positions.getX(i) / 2, (positions.getY(i) + 1) / 2, positions.getZ(i) / 2)
     for (let c = 0; c < 4; c++) array[4 * i + c] = weights[c] * 255
   }

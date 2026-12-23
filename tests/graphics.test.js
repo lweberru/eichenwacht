@@ -972,3 +972,84 @@ test('All private sizes, public venues and throne room respect entry, furniture 
     assert.ok(check(group) > 100)
   }
 })
+
+test('Stagecoach wheel travel follows measured displacement, including full stops and teleports', async () => {
+  const { Group } = await import('../client/vendor/three.module.min.js')
+  const { transport } = await import('../client/models.js')
+  const root = new Group()
+  Object.assign(root, { walk:0, run:0, pace:0, step:0 })
+  const drive = transport(root, 'post')
+  const wheels = root.getObjectsByProperty('name', 'spokeWheel')
+  assert.equal(wheels.length, 4)
+  for (const [t, distance] of [[0,0], [1,0.635], [2,0], [3,0], [4,21]]) {
+    stride(root, distance, 0.1, false)
+    const seat = drive(t, 0, root.walk)
+    assert.equal(seat, 0.35 + root.getObjectByName('coachBody').position.y)
+    assert.ok(wheels.every(w => w.rotation.x === (t ? 1 : 0)))
+  }
+})
+
+test('All sail designs are two-sided, independent of neighbouring vessels and wear', async () => {
+  const { DoubleSide, Group } = await import('../client/vendor/three.module.min.js')
+  const { privateBoat, doorstep } = await import('../client/models.js')
+  const { rideDeck, wavePose } = await import('../client/vessels.js')
+  const { boatPlans, sailColors, sailPatterns, seatOffset } = await import('../client/boats.js')
+  const patterns = new Set()
+  for (const [sailPattern] of sailPatterns.entries()) {
+    for (const [sailColor, paint] of sailColors.entries()) {
+      const sailAccent = (sailColor + 3) % sailColors.length
+      const ship = privateBoat({ size: 1, sailPattern, sailColor, sailAccent })
+      const sail = ship.children.find(o => Array.isArray(o.material))
+      assert.equal(sail.material[0].color.getHex(), paint.color)
+      assert.equal(sail.material[1].color.getHex(), sailColors[sailAccent].color)
+      assert.ok(sail.material.every(m => m.side === DoubleSide))
+      patterns.add(sail.geometry)
+    }
+  }
+  assert.equal(patterns.size, sailPatterns.length)
+  for (const [size, plan] of boatPlans.entries()) {
+    const boards = new Set()
+    for (const [stage, fraction] of [1,0.6,0.4,0.1,0].entries()) {
+      boards.add(doorstep({x:0,z:2},size,stage,0).geometry.attributes.position.count)
+      for (const a of [0, Math.PI/2, -2.9]) {
+        const b = { x:10, z:20, size, a, hp: fraction*plan.hp }
+        const ship = privateBoat(b)
+        wavePose(ship,b,stage,0.82)
+        const heights = new Set()
+        for (let seat=0; seat<plan.seats; seat++) {
+          const {x,z} = seatOffset(b,seat)
+          const actor = new Group()
+          actor.position.set(x,0,z)
+          actor.rotation.y = a
+          rideDeck(actor,ship)
+          assert.ok(actor.quaternion.angleTo(ship.quaternion)<1e-6)
+          assert.equal(actor.position.x,x)
+          assert.equal(actor.position.z,z)
+          heights.add(actor.position.y)
+        }
+        assert.equal(heights.size,plan.seats)
+      }
+    }
+    assert.equal(boards.size,5)
+  }
+})
+
+test('Body variants preserve shared templates and hairstyles reuse their geometry and colour palette', async () => {
+  const { BoxGeometry } = await import('../client/vendor/three.module.min.js')
+  const { bodyVariant, hairMaterial, hairpiece } = await import('../client/portrait.js')
+  const base = new BoxGeometry(0.35,2,0.25,1,16,1)
+  const original = base.attributes.position.array.slice()
+  const variant = bodyVariant(base)
+  assert.equal(variant,bodyVariant(base))
+  assert.deepEqual(original,base.attributes.position.array)
+  assert.notDeepEqual(original,variant.attributes.position.array)
+  assert.equal(variant.attributes.position.count,base.attributes.position.count)
+  const shapes = new Set()
+  for (const cut of [1,2,3]) {
+    const part = hairpiece(cut, {brow:47,depth:61}, 0.0024, 0, false)
+    assert.ok(part.geometry.attributes.position.array.every(Number.isFinite))
+    shapes.add(part.geometry)
+  }
+  assert.equal(shapes.size,3)
+  assert.notEqual(hairMaterial(1),hairMaterial(2))
+})

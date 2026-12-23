@@ -173,3 +173,26 @@ export function vessel(o, { cached, shape, box, cyl, beam, lamp, barrel, crate }
   }
   return ship
 }
+
+// Yaw first, so pitch and heel stay relative to the keel in every heading.
+export function wavePose(ship, b, stage, t) {
+  const bob = 0.045 * Math.sin(t * 1.65 + b.x * 0.4 + b.z * 0.3)
+  const list = [0, 0, 0.06, 0.13, 0.24][stage]
+  ship.position.set(b.x, 0.03 + bob - (stage === 4 ? 0.16 : 0), b.z)
+  ship.rotation.set(0.022 * Math.sin(t * 1.8 + b.x * 0.2), b.a || 0,
+    list + 0.048 * Math.sin(t * 1.4 + b.z * 0.2), 'YXZ')
+}
+
+const onDeck = new T.Vector3(), bearing = new T.Quaternion(), up = new T.Vector3(0, 1, 0)
+export function rideDeck(actor, ship) {
+  // The server supplies horizontal seat coordinates. Only apply the tilt
+  // in the renderer, leaving collision and the next interpolation intact.
+  const heading = ship.rotation.y
+  bearing.setFromAxisAngle(up, -heading)
+  onDeck.set(actor.position.x - ship.position.x, 0.33, actor.position.z - ship.position.z)
+    .applyQuaternion(bearing).applyQuaternion(ship.quaternion)
+  actor.position.y = ship.position.y + onDeck.y
+  bearing.setFromAxisAngle(up, actor.rotation.y - heading)
+  actor.rotation.order = 'YXZ'
+  actor.quaternion.multiplyQuaternions(ship.quaternion, bearing)
+}

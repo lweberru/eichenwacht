@@ -76,6 +76,8 @@ export function stride(actor, distance, dt, sprinting) {
     actor.pace = actor.walk = actor.run = 0
     return
   }
+  // Only actual displacement counts, never interpolation after a stop or a teleport.
+  actor.odometer = (actor.odometer || 0) + distance
   const speed = clamp(distance / dt, 0, 18)
   actor.pace += (speed - actor.pace) * (1 - Math.exp(-dt * 14))
   const amplitude = Math.min(1, actor.pace / 3.6)

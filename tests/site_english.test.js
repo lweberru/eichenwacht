@@ -12,6 +12,7 @@ const release = { version: '1.1.0' }
 const origin = 'https://world.example'
 const env = { PUBLIC_URL: origin }
 const headings = {
+  medien: 'Media &amp; press',
   home: 'Enter the world of Eichenwacht',
   handbuch: 'Player guide',
   impressum: 'Legal notice',
@@ -66,7 +67,7 @@ test('English legal texts preserve operator details, link to authoritative Germa
     assert.doesNotMatch(de, /English translation/)
   }
   const privacy = pages.render('datenschutz', { url: '/?lang=en' }).toString()
-  for (const text of ['STACKIT Model Serving', 'original message', 'disable translation', 'ew_lang', 'two minutes'])
+  for (const text of ['external language model service in the EU', 'original message', 'disable translation', 'ew_lang', 'two minutes'])
     assert.ok(privacy.includes(text), text)
   assert.match(pages.render('datenschutz').toString(), /Chatübersetzung/)
 })

@@ -76,7 +76,7 @@ export function createPages({ root, release, env = process.env }) {
   const today = new Date().toISOString().slice(0, 10)
   const serverName = esc(clean(env.SERVER_NAME) || 'Eichenwacht · Lichtfurt')
   const templates = { de: {}, en: {} }
-  const main = ['home', 'handbuch', 'impressum', 'datenschutz']
+  const main = ['home', 'medien', 'handbuch', 'impressum', 'datenschutz']
   const galleries = ['voelker', 'tiere', 'gegner', 'kreaturen', 'ortschaften', 'angriffe', 'vergleich']
 
   // Pre-render both languages so crawlers, screen readers and visitors without
@@ -92,6 +92,7 @@ export function createPages({ root, release, env = process.env }) {
       const canonical = '__ORIGIN__' + route
       const current = canonical + (en ? '?lang=en' : '')
       let html = en ? englishTemplate(source) : source
+      if (key === 'medien') html = html.replaceAll('__AUDIO__', lang.toUpperCase())
       const anchor = main.includes(key) ? '</nav>' : '</header>'
       html = html.replace(anchor, anchor === '</nav>' ? anchor + switcher : switcher + anchor)
         .replace('</head>', `<link rel="stylesheet" href="/siteLanguage.css" />
@@ -138,6 +139,7 @@ export function createPages({ root, release, env = process.env }) {
     const urls = [
       { path: '/', changefreq: 'daily', priority: '1.0' },
       { path: '/spielen', changefreq: 'weekly', priority: '0.9' },
+      { path: '/medien', changefreq: 'monthly', priority: '0.7' },
       { path: '/handbuch', changefreq: 'weekly', priority: '0.8' },
       { path: '/angriffe.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/vergleich.html', changefreq: 'monthly', priority: '0.5' },

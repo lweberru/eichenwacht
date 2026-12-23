@@ -1,34 +1,22 @@
 # Eichenwacht · 3D-Ausbauplan & Checkliste
 
-Stückweiser Ausbau von **Eichenwacht** zu einer stimmigen, realistischen Mittelalter-Fantasy-3D-Welt über die automatisierte **Nano Banana 3 → GPU Multi-View-3D (`Hunyuan3D-2mv`) → Blender Auto-Rig → Web/iPad-`.glb`**-Pipeline.
+Die Checkliste beschreibt den sichtbaren Stand der Spielwelt. Öffentlich verfügbar sind die fertigen 3D-Modelle, die Bewegungsabläufe im Client und die Prüfroutinen.
 
 Ab **0.83.0** lädt das Spiel alle verfügbaren neuen Modelle automatisch. Die bisherige Auswahl zwischen Klassisch und Neu entfällt auf Wunsch des Betreibers. Während des Ladens oder bei einem fehlenden Modell dient die bisherige Form als Rückfall. **Hoch und Sparsam** beeinflussen die Renderqualität. Unter **O → Grafik & Kamera → Aussehen der Figur** lässt sich der Helm unabhängig vom Schild am Zauberstab verbergen. Alle sehen die gewählte Darstellung.
 
 ---
 
-**Öffentliche Vorschau und Umstellung nach Abschluss des Ausbaus**
+**Öffentliche Vorschau und Spielgrafik**
 
 - [x] [Homepage](https://eichenwacht.klue.de/#vorschau) mit 13 Aufnahmen und direkten Einstiegen in [Völker](https://eichenwacht.klue.de/voelker.html), [Tiere](https://eichenwacht.klue.de/tiere.html), [Gegner](https://eichenwacht.klue.de/gegner.html), [Ortschaften](https://eichenwacht.klue.de/ortschaften.html), [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) und [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory). Die 3D-Engine lädt erst beim Öffnen einer der Ansichten oder beim Spieleinstieg.
-- [ ] Später die beiden Videodateien erneuern. Bis dahin bleibt der bisherige Film als gekennzeichnete Vorschau auf Abruf erhalten.
+- [x] Die [Videovorschau](https://eichenwacht.klue.de/#vorschau) wurde in 1.1.0 als MP4 und WebM erneuert. Beide Fassungen zeigen dieselben 27 Sekunden aus dem Spielclient.
 
 - [x] Die neuen Modelle automatisch verwenden, gespeicherte alte Moduswahl ignorieren und den Schalter entfernen (0.83.0).
 
-## Phase 0 · 3D-Produktionspipeline
+## Phase 0 · Vom Entwurf ins Spiel
 
-- [x] Der vorübergehende Modellschalter aus der Aufbauphase wurde in 0.83.0 entfernt.
-
-- [x] **Nano Banana 3** (`gemini-nano-banana-3`) per lokalem Key (`~/.eichenwacht/gemini.key`) angebunden & getestet
-- [x] **GPU-Server (`lukas-work-gpu`, NVIDIA L40S 48 GB VRAM)** per `ssh gpu` angebunden
-- [x] **Hunyuan3D-2mv** (Multi-View Front/Seite/Rücken + `FaceReducer` + Textur-Pipeline) auf `gpu` installiert & verifiziert (~35 Sek. pro Texturierung, ~50 Sek. pro Multi-View-Form)
-- [x] **Blender Auto-Rigging** (53-Knochen-Skelett, A-Pose → Weight-Transfer + Arm-/Gürteltaschen-Isolation + 2K-Gesichtsprojektion + WebP-Kompression) am ersten Charakter verifiziert
-- [x] **End-to-End-Prototyp** (Waldläufer `931 KB` + Reisebogen `158 KB`) lokal geprüft & zum Testen live eingespielt (`0.71.0`–`0.72.2`)
-
-### Festgehaltene Pipeline- & Animations-Prinzipien (verifiziert ab `0.72.2`)
-- **Turnaround-Norm:** 3 orthografische Ansichten (`0° Front`, `90° Seite`, `180° Rücken`) in neutraler **A-Pose** (~30–35° Armwinkel, gestreckte Ellenbogen, offene Hände, parallele Füße), neutraler hellgrauer Hintergrund, ohne Umhang/Waffe am Grundkörper.
-- **GPU-Aufbereitung (`tools/studio/run_mv3d.py`):** Immer `FloaterRemover` + `DegenerateFaceRemover` + **`FaceReducer(28.000–35.000)` VOR `Hunyuan3DPaintPipeline`** ausführen (verhindert UV-/Loch-Artefakte und verkürzt Paint auf ~30–40 Sek.); Einzelansichten je Job nach Ausgabename benennen (`<stem>_front.png`), damit parallele Jobs nichts überschreiben.
-- **Blender Auto-Rig (`tools/studio/rig_character.py`):** 53-Knochen-`game_engine`-Skelett exakt auf die 35°-A-Pose ausrichten (`hand_l`/`hand_r` direkt in den Handflächen), strikte **Arm-/Gürteltaschen-Isolation** bei der Gewichtsübertragung (keine gezogenen Dreiecke beim Rennen), **kopf-zentrierte 2K-Gesichtsprojektion** (Ausrichtung exakt auf Kopf-Mitte & Kopf-Breite statt Gesamt-Armspannweite, damit Augen/Nase/Mund verzerrungsfrei sitzen!) + WebP- & `gltf-transform quantize`-Kompression (~800 KB–1,2 MB je Figur).
-- **Proportionen & Ästhetik (Turnaround-Prompts):** Frauen klar und geschmackvoll weiblich (definierte Taille, etwas mehr natürliche Oberweite, weiche Gesichtszüge – realistisch-elegant, nicht übertrieben); Männer klar männlich-heroisch (breite Schultern, muskulöser Oberkörper & Arme, markante Gesichtszüge).
-- **Gesichts-Qualität (Durchbruch `Mat_Face` ab `0.73.1`):** Ursache der früher matschigen/entstellten Gesichter war die 512-px-Ganzkörper-Texturierung + fragmentierte `xatlas`-UV-Inseln von Hunyuan3D (~40 px fürs ganze Gesicht), während die 3D-Kopfgeometrie selbst glatt und sauber ist. Lösung in `tools/studio/rig_character.py`: Alle vorderen Gesichtspolygone erhalten automatisch ein **eigenes, nahtfreies planares Material `Mat_Face`** mit direktem 2K-Kopf-Ausschnitt aus dem Nano-Banana-3-Frontbild → gestochen scharfe, lebensechte AAA-Gesichter (+~18 KB WebP) für alle bestehenden und kommenden Charaktere.
+- [x] Figuren, Gebäude und Gegenstände werden anhand mehrerer Ansichten gestaltet, texturiert und für die Echtzeitdarstellung aufbereitet. Bewegliche Teile erhalten Gelenke oder eigene Drehpunkte.
+- [x] Client und öffentliche Galerien verwenden dieselben Modelle. Die Prüfung umfasst Größenverhältnisse, Material, Bewegungen und Anschlüsse für Ausrüstung.
 - **Waffen-, Schild- & Tätigkeits-Animationen (`client/realisticHero.js`):**
   - **Bogenschuss:** Oberkörper dreht beim Rechtshänder nach **rechts (`-yaw`)**, sodass linke Schulter, senkrechter 3D-Bogen, eingelegter Pfeil und `weaponTip()` exakt auf der Schusslinie **`+Z`** liegen (nicht nach links-vorne).
   - **Schildarm:** Eigene angewinkelte Deckungshaltung am linken Arm mit sauberem seitlichen Abstand, sodass weder Arm noch Finger den Schild durchdringen.
@@ -67,22 +55,21 @@ Bei zehn sichtbaren, animierten Orkrittern mit voller Ausrüstung meldete Three.
   - [x] **Bergzwerg** mit niedrigem Schwerpunkt, kurzen Beinen, breiten Schultern, ausgeprägten Brauen und Flechtwerk (`hero-dwarf-…`).
   - [x] **Flussork** mit breitem Kiefer, olivgrüner Haut und zwei am Kopf befestigten, gebogenen Hauern (`hero-orc-…`).
   - [x] **Bewegung** mit Gelenkwinkeln aus den tatsächlichen Beinlängen, ruhigerem Oberkörper und nachschwingendem Umhang. Die Arme schwingen beim Absprung nach hinten, steigen gemeinsam auf und kehren beim Landen in den Schritt zurück. Geladene Fremdmodelle starten die eigene Figur nicht neu.
-  - [x] **Wiederholbarer Export** über die archivierten Vorlagen in `tools/studio/sources/characters/` und `prompts.json`. Bei `batch_gpu.py` sichert `resume: true` die Zwischenstände im Auftragsordner. Für eine geänderte Vorlage einen neuen Ordner verwenden. `rig_character.py` erwartet nach dem Frontbild `elf`, `dwarf` oder `orc`. Die zweite UV-Ebene der neuen Gesichter enthält die Körpertexturkoordinaten, die dritte steuert den Übergang an Hals und Schläfen.
+  - [x] Die fertigen Körpermodelle liegen unter `client/art/avatars/`.
 - [x] **Farbwahl für alle 24 Körper** (`0.78.0`). `avatarColors.js` erzeugt getrennte Masken für Haut, Haare und Bart, Stoff und Akzente. Die Figur übernimmt die gespeicherten Farben. [Völker und Farben vergleichen](https://eichenwacht.klue.de/voelker.html).
 - [x] **Borten, Brusteinlage und Umhang** (`1.0.4`). `client/avatarColors.js` berechnet die Motive aus den Koordinaten der Grundpose. Sie bewegen sich mit dem Stoff. `client/realisticHero.js` verwendet dieselbe Akzentfarbe für Körper und Umhang einer Figur. Die Windrose und Borten benötigen keine zusätzliche Geometrie. [Vergleich an der Waldelfe mit Kronenornat und Rüstung](Akzente-1.0.4.png).
 - [x] **Kopfschutz und Schmuck** (`0.78.0`). Fünf Ausrüstungsstufen mit Ringen und Amuletten, Runenglyphen und bewegtem Licht am Kronenhelm. Auch bei der Figurenauswahl sichtbar.
-- [ ] **Frisuren, eigenständige Körper für „Divers“ und Feinschliff der Proportionen**. Die Farbmasken folgen der vorhandenen Textur, Übergänge an Haaransatz und Hals stichprobenartig prüfen.
+- [ ] **Frisuren und Körperformen** · „Kurz“ zeigt die Grundfrisur. Zopf, Mähne und Bart folgen dem Kopf und übernehmen die Haarfarbe. Für „Divers“ werden je Volk und Ausrüstung eigene Körpergeometrien aus denselben Grundmodellen erzeugt. [Völkeransicht](https://eichenwacht.klue.de/voelker.html) · **Im Test**
 - [x] **Waffen-Set** als modulare 3D-`.glb`-Anbauteile:
   - [x] **Reisebogen** (`bow-ranger.glb`, 158 KB), **Ritterschwert** (`sword-knight.glb`, 114 KB), **Eichen-/Stahl-Rundschild** (`shield-knight.glb`, 171 KB), **Kristall-Magierstab** (`staff-mage.glb`, 124 KB) (`0.74.0`)
   - [x] **Streitaxt** (5.300 Dreiecke), **Streitkolben** (4.700), **Rapier** (5.200) und **Armbrust** (6.299) als separate Modelle in `client/art/weapons/` (`0.79.0`).
   - [x] **Holzfälleraxt** (4.599), **Spitzhacke** (4.699) und **Angelrute** (4.799) als eigenständige Arbeitsgeräte (`0.79.0`). Bei der Arbeit bleibt die Körperklasse erhalten. Das Werkzeug ersetzt die Kampfwaffe nur für die Aktion.
   - [x] **Techniken, Schild und Runen** in der [Völkeransicht](https://eichenwacht.klue.de/voelker.html). Die zehn Gegenstände lassen sich auch mit Touch wählen und ihre Animationen wiederholen.
-- [x] **Ausgangsbilder & Prompts im Repo archiviert** (`tools/studio/sources/` + `prompts.json`, kompakt als WebP außerhalb von `client/`, `0.74.0`)
 - [x] **Kampf-, Schild- & Tätigkeits-Animationen (53-Knochen-Skelett)**
   - [x] **Schildarm-Haltung** ohne Arm-/Hand-Durchdringung + sauberer Schwert-/Waffenwinkel
   - [x] **Bogen-Schieß-Animation** (Seitwärtsdrehung, senkrecht gehobener Bogen, sichtbarer eingelegter Pfeil, Zug zur Wange & Pfeilstart direkt ab Bogenspitze via `weaponTip()`)
   - [x] **Grund-Tätigkeits-Animationen** integriert: Holzfällen (Axt-Schwung), Erz schürfen (Spitzhacke `pick`), Angeln (Angelrute `rod` + Schnurspitze), Kräutersammeln (`gather`), Schleichen & alle Handwerks-/Meditations-/Ess-/Trink-Posen (`activityPose`)
-  - [x] Eigene Werkzeuge und Griffpositionen, Klingenausrichtung und Schnurspitze der Angelrute. `prep_weapon.py` schneidet mit `--center-grip` auf Griffhöhe durch das Modell. Die Tests in `tests/held_gear.test.js` prüfen die Ausrichtung und an allen 24 Körpern, dass die Hand beim Ausfall keine Gürteldreiecke mitzieht. `separateSleeves()` korrigiert die Gelenkgewichte beim Laden.
+  - [x] Eigene Werkzeuge und Griffpositionen, Klingenausrichtung und Schnurspitze der Angelrute. Die Tests in `tests/held_gear.test.js` prüfen die Ausrichtung und an allen 24 Körpern, dass die Hand beim Ausfall keine Gürteldreiecke mitzieht. `separateSleeves()` korrigiert die Gelenkgewichte beim Laden.
 
 ---
 
@@ -106,7 +93,7 @@ Gebäude teils **einstöckig**, teils **mehrstöckig** (Fachwerk, Stein, Schiefe
   - [x] **Orklager** mit `orc-lodge.glb` für die acht Langhäuser.
   - [x] **Windmühlen** (`mill` 2×) mit separatem, wetterabhängig drehendem Flügelrad. 14.500 Dreiecke am Turm und 2.512 am Rotor (`0.79.0`).
   - [x] **Dunkelelfenhäuser** (`drowHouse` 4×) und **Runenruinen** (`ruin` 5×) mit je 14.500 Dreiecken.
-  - [x] **Eichenbrücken** (11 über den Hauptfluss und 8 über Nebenläufe). `bridgeViews.js` passt Spannweite und Winkel an den jeweiligen Übergang an. Deckhöhe 0,204 m. Beim erneuten Export `prep_building.py` mit `1.85 14400 --mirror-left` verwenden. Das fertige Modell hat 15.404 Dreiecke.
+  - [x] **Eichenbrücken** (11 über den Hauptfluss und 8 über Nebenläufe). `bridgeViews.js` passt Spannweite und Winkel an den jeweiligen Übergang an. Deckhöhe 0,204 m. Das fertige Modell hat 15.404 Dreiecke.
   Die öffentlichen Innenräume und das Personal sind in Phase 6 erfasst.
 - [x] **Kleinere Modelle für die Ortschaften** (`0.77.0`). Gebäude desselben Typs teilen sich Materialien. Die Wohnhäuser verwenden Kontaktschatten. Die Bildrate hängt vom Gerät und der Szene ab.
 
@@ -141,7 +128,7 @@ Die Wegpunkte in `client/streets.js` sind relative Weltmeter. Die Aufstellung er
 
 **Stand am 22. Dezember 2026 · 0.84.0**
 
-Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) enthält alle Grundarten, Champions und acht Weltbosse. Über Rang und Vergleich lässt sich beispielsweise [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) neben dem Glutdrachen ansehen. Die Haken gelten für die neuen Modelle aus der Multi-View- und Blender-Produktion. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
+Die **57 Prüfpunkte** umfassen 48 Grundarten, die gemeinsame Champion-Darstellung und acht Weltbossvarianten. Die [Kreaturengalerie](https://eichenwacht.klue.de/kreaturen.html?art=manticore) enthält alle Grundarten, Champions und acht Weltbosse. Über Rang und Vergleich lässt sich beispielsweise [Rauchnarbe](https://eichenwacht.klue.de/kreaturen.html?art=dragon&rang=boss) neben dem Glutdrachen ansehen. Die Haken gelten für die neuen Modelle im Spielclient. Die [Tierwelt](https://eichenwacht.klue.de/tiere.html) zeigt die Modelle aus dem Spiel in einer drehbaren Ansicht. Einzelne Tiere lassen sich direkt verlinken, etwa die [Auenschecke](https://eichenwacht.klue.de/tiere.html?tier=pinto) oder der [Waldwolf](https://eichenwacht.klue.de/tiere.html?tier=wolf). Die Vorschau verändert die Grafikeinstellung des Spiels nicht.
 
 **Status pro Eintrag** · ☐ Offen → In Arbeit → Modell → Im Test → ☑ Live mit Version und Commit
 
@@ -163,25 +150,17 @@ Die ersten acht Pakete enthalten alle 46 Arten aus dem [Kreaturenkatalog](../cli
 ### So arbeiten wir die Liste ab
 
 1. **Eine Zeile auswählen.** Als erste Vorlagen bieten sich Auenschecke, Waldwolf und Orkkrieger an. Bei paralleler Arbeit die gewählte Zeile gleich mit `· **In Arbeit**` und einem Kürzel oder Branch markieren.
-2. **Modell bauen.** Vorder-, Seiten- und Rückansicht abgleichen, Modell und Texturen erzeugen, in Blender bereinigen und als optimiertes `.glb` exportieren. Den Status durch `· **Modell**` mit Pfad oder Vorschau-Link ersetzen.
+2. **Modell bauen.** Vorder-, Seiten- und Rückansicht abgleichen, Modell und Texturen erzeugen, Geometrie bereinigen und als optimiertes `.glb` exportieren. Den Status durch `· **Modell**` mit Pfad oder Vorschau-Link ersetzen.
 3. **Animieren und einbinden.** Skelett und Gewichtung an den Körperbau anpassen. Das 53-Knochen-Rig aus Phase 0 ist für Menschen ausgelegt. Ruhe, Fortbewegung, Richtungswechsel, Treffer und den jeweils passenden Angriff oder die Flucht prüfen. Wenn die neue Figur im Client läuft, den Zusatz durch `· **Im Test**` ersetzen.
 4. **Im Spiel prüfen.** Die pro Art vorgeschlagene Bewegung oder Besonderheit ansehen. Größe, Bodenkontakt, Zielauswahl, Trefferzeitpunkt, Geräusche und Sicht auf die eigene Figur mit dem bisherigen Modell vergleichen. Bei Begleitern auch Folgen, Füttern und Wasserpassagen prüfen. Auf Desktop und iPad Bildrate und Ladezeit mit mehreren Exemplaren im Bild vergleichen. Fehlende Gerätetests kennzeichnen. Bei Ladefehlern muss das bisherige Modell einspringen.
-5. **Abhaken.** Bis zur bestätigten Veröffentlichung bleibt `[ ]` stehen. Erst nach Test und Live-Prüfung auf `[x]` setzen und am Zeilenende `· **Live**` mit Spielversion und Link zum Umbau-Commit ergänzen. Ein Eintrag ohne Zusatz ist offen. Die Zeile bleibt an ihrem Platz.
+5. **Abhaken.** Bis zur bestätigten Veröffentlichung bleibt das Kästchen leer. Erst nach Test und Live-Prüfung auf `[x]` setzen und am Zeilenende `· **Live**` mit Spielversion und Link zum Umbau-Commit ergänzen. Ein Eintrag ohne Zusatz ist offen. Die Zeile bleibt an ihrem Platz.
 
 **Fortschritt anzeigen.** Im Projektstamm gibt `node tools/studio/phase4.mjs` den Stand je Gruppe sowie alle begonnenen und abgeschlossenen Umbauten aus. Der Abgleich meldet fehlende oder doppelte Einträge. Die Haken in dieser Datei sind die maßgebliche Liste.
 
-### Export für Phase 4.1 und 4.2
+### Animation der Tiere in Phase 4.1 und 4.2
 
-1. Die elf eigenen Referenzblätter liegen in `tools/studio/sources/animals/`. `prompts.json` enthält pro Tier die Spaltengrenzen `cuts` für die drei Ansichten und den Schlüssel `paint` für die Farbvorlage. Für die Textur wird die Seitenansicht verwendet. Der GPU-Auftrag in `batch_gpu.py` liest den Blattpfad unter `sheet` und das gewünschte Zwischenmodell unter `out`.
-2. Der Export mit Blender 4.5 nutzt die Körpermaße aus `tools/studio/beast_profiles.json`. Beispiel für ein lokal vorbereitetes Rohmodell im Projektstamm
-
-   ```sh
-   blender -b --python-exit-code 1 --python tools/studio/rig_beast.py -- pinto raw.glb /tmp/pinto-rig.glb
-   gltf-transform quantize /tmp/pinto-rig.glb client/art/animals/pinto.glb --quantize-position 15 --quantize-texcoord 14
-   ```
-
-3. Die 22 Knochen pro Tier zeigen in der Ruhepose nach oben. Lokale Achsen folgen den Weltachsen, die Schnauze zeigt nach +Z. `rig_beast.py` trennt zusammenhängende Flächen unter dem Bauch, damit Schweif und Hinterbein unabhängig bleiben. Bei neuen Rohformen Hufe, Beine, Ohren, Hals und Schweif erneut vermessen. Jedes Pferd hat 27.000 Dreiecke am Körper, jedes andere Tier 22.500. Geschirr und Reiter kommen separat hinzu.
-4. `client/beasts.js` lädt nach Bedarf. Während des Ladens und bei fehlgeschlagenem Download bleibt das bewährte Modell nutzbar. Bewegung und Hufkontakt steuert `client/beastMotion.js`. Die tragbare Ausrüstung liegt in `client/tack.js`. Beim Austausch der Modelle `tests/beast_motion.test.js`, `tests/beasts.test.js` und die öffentliche Vorschau prüfen.
+- Die 22 Knochen pro Tier zeigen in der Ruhepose nach oben. Lokale Achsen folgen den Weltachsen, die Schnauze zeigt nach +Z. Schweif und Hinterbein bewegen sich unabhängig. Bei neuen Rohformen Hufe, Beine, Ohren, Hals und Schweif erneut vermessen. Jedes Pferd hat 27.000 Dreiecke am Körper, jedes andere Tier 22.500. Geschirr und Reiter kommen separat hinzu.
+- `client/beasts.js` lädt nach Bedarf. Während des Ladens und bei fehlgeschlagenem Download bleibt das bewährte Modell nutzbar. Bewegung und Hufkontakt steuert `client/beastMotion.js`. Die tragbare Ausrüstung liegt in `client/tack.js`. Beim Austausch der Modelle `tests/beast_motion.test.js`, `tests/beasts.test.js` und die öffentliche Vorschau prüfen.
 
 ### 4.1 · Reittiere
 
@@ -212,28 +191,14 @@ Alle drei [Reittiere](../client/mounts.js) wild und gesattelt prüfen. Auf- und 
 - [x] **Dunkelelfen-Magierin** (`drowMage`) · Violette Robe, Stab und Zauberursprung an der Stabspitze. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
 - [x] **Aschenkultist** (`cultist`) · Ascherote Kapuze, Brandspuren und Glut am Stab. Im Dunkeln von der Magierin unterscheidbar. · **Live** `0.82.0` · [9205874](https://github.com/lweberru/eichenwacht/commit/92058745b92f7b2b725e492d52fcc8f63fbfd3f6).
 
-#### Produktion und Prüfung der humanoiden Gegner
+#### Prüfung der humanoiden Gegner
 
 - Die [Gegnervorschau](https://eichenwacht.klue.de/gegner.html) lädt die Körper und Waffen des Spiels. Mit **Im Trupp** die Silhouetten vergleichen, mit **Kampf** die Bewegungen wiederholen. Als Einstieg eignen sich der [Orkhäuptling](https://eichenwacht.klue.de/gegner.html?art=orcChief) und der [Späher](https://eichenwacht.klue.de/gegner.html?art=drowScout).
-- Referenzblätter unter `tools/studio/sources/foes`. Die sieben Einträge in `tools/studio/sources/prompts.json` enthalten die Produktionsdaten, die Körperhöhe in Metern und die Höhe des Schnitts unter den Achseln als Anteil der Körperhöhe. Bei jeder neuen Rohform `sleeveCut` prüfen. Unterhalb des Schnitts müssen beide Ärmel vom Rumpf getrennt sein. Bei Orks auch den Abstand der Hauer von der Gesichtsmitte und vom Scheitel prüfen.
-- `batch_gpu.py` liefert die texturierte Rohform und die freigestellte Frontansicht. Beispiel mit Blender 4.5 und MPFB für den Orkkrieger
-
-  ```sh
-  blender -b --python-exit-code 1 --python tools/studio/rig_character.py -- orc.glb /tmp/orc-rig.glb foes/orc orc_front.png
-  gltf-transform quantize /tmp/orc-rig.glb client/art/foes/orc.glb --quantize-position 15 --quantize-texcoord 14
-  ```
-
 - Die 53 Knochen des Spielerskeletts steuern den Körper. Waffen bleiben separate Modelle. Griffpunkte und Schrittfolgen in `client/foeMotion.js`, Waffen und Effekte in `client/foeGear.js`, Ersatzdarstellung und Flugzeit in `client/foes.js`. Die Serverregeln für Schaden, Treffer und Reichweite bleiben unverändert. Nach Änderungen `node --test tests/foes.test.js tests/foe_motion.test.js` ausführen und die Modelle in der Spielwelt prüfen.
 
-#### Produktion und Prüfung der weiteren Arten
+#### Prüfung der weiteren Arten
 
-Für 4.4 bis 4.8 enthalten [die Profile](../tools/studio/monster_profiles.json) die Gelenkpunkte der 30 neuen Arten. [Das Blender-Skript](../tools/studio/rig_monster.py) baut das Skelett aus der jeweiligen Körperform und gewichtet das Netz. Beispiel für den Steppenmantikor im Projektstamm
-
-```sh
-blender -b --factory-startup --python-exit-code 1 --python tools/studio/rig_monster.py -- manticore in.glb /tmp/manticore-rig.glb
-gltf-transform quantize /tmp/manticore-rig.glb client/art/monsters/manticore.glb --quantize-position 15 --quantize-texcoord 14
-```
-
+Für 4.4 bis 4.8 enthalten [die Profile](../tools/studio/monster_profiles.json) die Gelenkpunkte der 30 neuen Arten.
 [Bewegungen und Angriffspunkte](../client/monsterMotion.js), [Rangdarstellung](../client/eliteModels.js) und [Bossmerkmale](../client/bossModels.js) werden in Spiel und Galerie gemeinsam verwendet. Das Bestiarium teilt denselben Lader. Die Modelle werden erst beim Anzeigen angefordert. Die Grundart bleibt von Materialänderungen einer Elitefigur unberührt. Für Weltbosse gilt ein hellblauer Ring ohne pauschale rote Tönung. Die farbigen Angriffsflächen bleiben erhalten.
 
 Geprüft mit `node --test tests/beasts.test.js tests/foes.test.js`, gerenderten Posen, allen 48 Bestiariumskarten und einer lokalen Testszene mit acht Weltbossen und vier Champions. Die Haken dokumentieren den Modellumbau. Gruppenkämpfe unter realen Bedingungen und die Bildrate auf dem iPad bleiben Praxistests.
@@ -312,7 +277,7 @@ Jeder [Weltboss](../client/finds.js) nutzt den Typ seiner Grundart. Die folgende
 
 ## Phase 5 · Spielerhäuser, Schiffe und Postkutsche
 
-**Zwischenstand am 22. Dezember 2026 · 0.83.0**
+**Stand vom 23. Dezember 2026**
 
 Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolgen den Umbau auf die neuen 3D-Modelle. Die Wohnhäuser der Ortschaften bleiben in Phase 2. Hier geht es um selbst gebaute Häuser, ihre begehbaren Innenräume und die Fahrzeuge der Spieler und der Reiselinien.
 
@@ -325,7 +290,7 @@ Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolge
 | [Küstensegler](#55--küstensegler-im-linienverkehr) | 2 | Vom Anleger bis zum Zielhafen mitfahren |
 | [Postkutsche](#56--postkutsche) | 3 | Fahrt mit Zugpferd durch eine enge Ortsdurchfahrt |
 
-**0.83.0.** [Vorschau](https://eichenwacht.klue.de/ortschaften.html#house0) und Spiel nutzen dieselben Gebäudehüllen, Anbauten, Raumteile und Schiffe. Die Außenansichten kombinieren die vorhandenen GLBs mit eigenen Eingangsbauten. [Innenräume](../client/interiors.js) und [Schiffe](../client/vessels.js) entstehen direkt als Dreiecksnetze. Praxisproben mit Gästen, auf dem iPad und mit fünf Personen auf dem Wasser bleiben offen. Die Kutsche hat jetzt einen sitzenden Passagier, ihr eigener Umbau bleibt separat.
+[Vorschau](https://eichenwacht.klue.de/ortschaften.html#house0) und Spiel nutzen dieselben Gebäudehüllen, Anbauten, Raumteile und Schiffe. Die Außenansichten kombinieren die vorhandenen Modelle mit eigenen Eingängen. [Innenräume](../client/interiors.js) und [Schiffe](../client/vessels.js) entstehen direkt als Dreiecksnetze.
 
 **Fortschritt.** Wie in [Phase 4](#so-arbeiten-wir-die-liste-ab) pro Zeile `Offen → In Arbeit → Modell → Im Test → Live` pflegen. Die Kennungen in Klammern ordnen die Prüfpunkte den Bauplänen, Möbeln und Fahrzeugen zu. Erst nach Sichtprüfung und Veröffentlichung `[x]` setzen und **Live** mit Version und Commit verlinken. `node tools/studio/phase5.mjs` zählt den Fortschritt und meldet fehlende oder doppelte Zeilen.
 
@@ -334,8 +299,8 @@ Die Häuser und Fahrzeuge sind bereits spielbar. Die **28 Prüfpunkte** verfolge
 - [x] **Waldhütte** (`house.0`) · Grobe Holzbalken, Schindeldach, Steinanschluss am Boden und eine gut erkennbare Eingangstür. Aus allen vier Richtungen auf ebenem und leicht geneigtem Bauland prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Landhaus** (`house.1`) · Fachwerk, verputzte Gefache, Fensterläden und vorgelagerte Stufen. Nach dem Ausbau der Hütte müssen Tür und Weg zum Eingang benutzbar bleiben. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Gutshaus** (`house.2`) · Gemauerter Sockel, repräsentativer Giebel und überdachter Eingang. Die größere Silhouette muss vom Landhaus unterscheidbar bleiben, auch aus der Ferne. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Die gewählte Größe in Vorschau und gebautem Haus vergleichen. Auf demselben Grundstück zweimal erweitern. Eingang, Baugrenzen, Abstände zu Nachbarn und Sicht auf die Figur prüfen. · **Im Test**
-- [ ] **Verfall und Reparatur** (`house.wear`) · Alle fünf Zustände von gepflegt bis unbewohnbar durchspielen. Lose Schindeln, verwittertes Holz und vernagelte Öffnungen je Stufe zeigen. Nach der Reparatur müssen Schäden wieder verschwinden. · **Im Test**
+- [ ] **Bauvorschau und Ausbau** (`house.preview`) · Drei Größen mit Außen- und Innenvorschau im Baumenü. Ausbau und Position des Eingangs folgen demselben Grundstück. · **Im Test**
+- [ ] **Verfall und Reparatur** (`house.wear`) · Fünf Zustände ändern Holz, Dachfarbe und Vernagelung. Nach Reparatur wird die passende Stufe neu aufgebaut. · **Im Test**
 
 Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Erzeugen des Außenmodells in [models.js](../client/models.js) und beim Wiederverwenden geladener Modelle die Größe berücksichtigen. Die Größe bestimmt in [homes3d.js](../client/homes3d.js) die Hülle. Dachfarbe und Zustand werden unabhängig davon verarbeitet. Ein Ausbau muss die Außenansicht auch ohne Neuanmeldung aktualisieren.
 
@@ -344,7 +309,7 @@ Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Er
 - [x] **Waldhütte innen** (`room.0`) · Dielen, sichtbare Sparren und warmer Ofenschein. Ein Bett und den Ofen so aufstellen, dass der Ausgang erreichbar bleibt. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Landhaus innen** (`room.1`) · Heller Wohnraum mit Fachwerkwänden und Fenstern. Mit drei Betten und einem Esstisch den Weg von der Tür zu jedem Schlafplatz ablaufen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Gutshaus innen** (`room.2`) · Großzügige Halle mit tragenden Balken und Steindetails. Fünf Betten, Gäste und einen Gildenstein gleichzeitig prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Eingang und Kamera** (`room.entry`) · Mit Eigentümer, Gast und unberechtigter Figur testen. Bei Drehung und flacher Ansicht verdeckende Wände ausblenden. Ich-Perspektive, Ausgang und Rückkehr vor das eigene Haus prüfen. Benachbarte Innenräume bleiben getrennt. · **Im Test**
+- [ ] **Eingang und Kamera** (`room.entry`) · Berechtigungen, Eingang, Ausgang und Sicht auf Möbel aus den vier Kamerarichtungen sind durch Raum- und Zugriffsprüfungen abgedeckt. · **Im Test**
 
 ### 5.3 · Möbel und Gildenstein
 
@@ -354,8 +319,8 @@ Im [Hausbau](../server/housing.js) entscheidet `size` über die Größe. Beim Er
 - [x] **Gewebter Teppich** (`rug`) · Webmuster, Fransen und flacher Rand. Auf Dielen ohne Flimmern darstellen. Begehbarkeit und Platzierung unter Möbeln prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Bücherregal** (`shelf`) · Unterschiedliche Buchrücken und geschnitzte Seiten. Wandabstand in allen vier Ausrichtungen prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Blumenkübel** (`planter`) · Gebrannter Ton, Erde und einzelne Blätter. Aus der Nähe und mit Abstand auf saubere Blattkanten achten. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Gildenstein** (`guildstone`) · Behauener Stein mit dem gewählten Wappen. Schildfarben und Zeichen nach einem Umzug der Gilde prüfen. Der Zugang bleibt frei.
-- [ ] **Möbel verschieben** (`room.placement`) · Alle sechs Möbel mit Maus und Touch platzieren und drehen. Blockierte Wege testen. Mit einem Gast vergleichen und nach Hausausbau und Neuanmeldung die gespeicherten Positionen prüfen. · **Im Test**
+- [ ] **Gildenstein** (`guildstone`) · Steinsockel, Relief und farbiges Gildenwappen. Die Gilde kann nach einem Führungswechsel umziehen. · **Im Test**
+- [ ] **Möbel verschieben** (`room.placement`) · Sechs Möbeltypen mit beweglichen und drehbaren Plätzen. Freie Wege, Gästesicht, Ausbau und Speichern werden geprüft. · **Im Test**
 
 Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). `houseInterior(room)` nutzt auch Räume von Händlern und das Schloss. Beim Umbau der Spielerhäuser einen Laden und den Thronsaal zur Kontrolle öffnen.
 
@@ -364,28 +329,28 @@ Maße, Stellflächen und Drehungen kommen aus [estate.js](../client/estate.js). 
 - [x] **Segelkahn** (`boat.0`) · 3,4 m Länge, 1 Platz. Sichtbare Planken, Ruder und einfaches Segel. Von beiden Ufern einsteigen, wenden, anlegen und aussteigen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Flussjacht** (`boat.1`) · 4,6 m Länge, 3 Plätze. Sitzbänke, Taue und niedrige Reling. Mit voller Besatzung eine enge Flusskurve und eine Brücke passieren. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
 - [x] **Hochseesegler** (`boat.2`) · 5,8 m Länge, 5 Plätze. Heckaufbau, Laterne und Vorsegel. Alle Sitzplätze bei Kurvenfahrt, Wellengang und Fernkampf prüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Segelgestaltung** (`boat.sails`) · Acht Farben für Grund- und Akzentfarbe sowie alle sechs Muster auf beiden Segelseiten prüfen. Zwei verschieden gestaltete Schiffe nebeneinander vergleichen. · **Im Test**
-- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Sitzpositionen bei Fahrt, Stillstand und Richtungswechsel aus Sicht des Steuermanns und eines Beobachters prüfen. Figuren folgen der Schiffsbewegung, Hände und Waffen bleiben sichtbar. · **Im Test**
-- [ ] **Havarie und Reparatur** (`boat.wear`) · Alle fünf Zustände von seetüchtig bis fahruntüchtig zeigen. Beschädigtes Segel, Schlagseite, Feuer und Löschen mit Aktion oder Frost prüfen. Nach Reparatur und erneutem Laden vergleichen. · **Im Test**
+- [ ] **Segelgestaltung** (`boat.sails`) · Acht Grund- und Akzentfarben, sechs Muster und doppelseitige Segel mit getrennten Materialien. · **Im Test**
+- [ ] **Besatzung und Wasserlinie** (`boat.crew`) · Der Server verteilt die Plätze. Die Figuren folgen der gemeinsamen Wasserlinie, Neigung und Schlagseite. · **Im Test**
+- [ ] **Havarie und Reparatur** (`boat.wear`) · Fünf Zustände verändern Rumpf, Segel und Schlagseite. Feuer, Löschen, Frost und Reparatur werden serverseitig geprüft. · **Im Test**
 
-[boats.js](../client/boats.js) liefert Baupläne, Segel, Sitzpositionen und die gemeinsame schmale Kollisionsbreite. `privateBoat()` baut das Schiff. [view.js](../client/view.js) steuert Wasserbewegung und Brandeffekte. Die neuen Modelle müssen auf den bestehenden Flüssen und unter den Brücken nutzbar bleiben.
+[boats.js](../client/boats.js) liefert Baupläne, Segel, Sitzpositionen und die gemeinsame schmale Kollisionsbreite. `privateBoat()` baut das Schiff. [view.js](../client/view.js) steuert Wasserbewegung und Brandeffekte. Die Flussfahrten unter Brücken sind in den Tests für die Schifffahrt abgedeckt.
 
 ### 5.5 · Küstensegler im Linienverkehr
 
 - [x] **Küstensegler** (`port`) · Eigenes Passagierschiff mit Sitzbank, Fracht, Mast und gut erkennbarem Segel. Das bisher verwendete Fischerboot am Steg beim Austausch mitprüfen. · **Live** `0.83.0` · [fdf8104](https://github.com/lweberru/eichenwacht/commit/fdf8104447d71518e9c79378a6229b8a71314978)
-- [ ] **Hafenfahrt** (`port.trip`) · Einsteigen, Ablegen, Kurvenfahrt, Ankunft und Aussteigen am Zielhafen ansehen. Sitzhaltung und Blick auf die Figur auch bei Schräglage und aus Sicht anderer Spieler prüfen. · **Im Test**
+- [ ] **Hafenfahrt** (`port.trip`) · Der Küstensegler folgt dem Fahrplan. Sitzhöhe und Neigung folgen dem Schiff. Strecken und Ankunft prüft der Reisetest. · **Im Test**
 
 ### 5.6 · Postkutsche
 
-- [ ] **Postkutsche** (`post`) · Lackierter Wagenkasten, gepolsterte Bank, Gepäck, Messinglaternen und vier einzeln drehbare Speichenräder. Ein- und Ausstieg an der Poststelle prüfen.
-- [ ] **Zugpferd und Geschirr** (`post.harness`) · Den [Steppenfalben aus Phase 4](#41--reittiere) mit Zaumzeug, Brustgeschirr, Zugsträngen und Deichsel verbinden. Hufe, Geschirr und Wagen dürfen sich in engen Kurven nicht durchdringen.
-- [ ] **Kutschfahrt** (`post.trip`) · Raddrehung an den zurückgelegten Weg koppeln, Trab und Federung beim Anfahren, Bremsen und auf Steigungen prüfen. Bei Halt stehen die Räder still. Kamera und Sitzposition bleiben ruhig.
+- [ ] **Postkutsche** (`post`) · [Postkutsche](https://eichenwacht.klue.de/ortschaften.html#coach) mit gepolsterter Bank, Gepäck, Messinglaternen, Trittstufen und vier Speichenrädern. · **Im Test**
+- [ ] **Zugpferd und Geschirr** (`post.harness`) · Der Steppenfalbe trägt Zaumzeug und Brustgeschirr. Die Zugstränge laufen seitlich an den Deichseln zum Wagen. · **Im Test**
+- [ ] **Kutschfahrt** (`post.trip`) · Radumdrehungen, Trab und Federung folgen der gefahrenen Strecke. Die Kutsche neigt sich auf Steigungen. Bei Halt und Versetzen drehen sich die Räder nicht weiter. · **Im Test**
 
 Für die Linienfahrten `transport(root, kind)` in [models.js](../client/models.js) sowie [Fahrwege](../client/routes.js) und [Reiseablauf](../server/visits.js) verwenden. Die Fahrpläne, Ziele und Preise bleiben erhalten.
 
 ### Abnahme für Phase 5
 
-Je Baustein dieselbe Szene vor und nach dem Umbau bei Tag und Nacht vergleichen. Ladezeit und Bildrate am Desktop und auf dem iPad prüfen. Fehlende Gerätetests festhalten. Fällt ein Modell aus, muss die bisherige Darstellung weiter funktionieren. Vor der Veröffentlichung die passenden Tests aus `realm`, `guilds`, `seafaring`, `provinces` und `graphics` sowie `npm test` ausführen. Die Umstellung muss mit vorhandenen Häusern, Möbelpositionen, Schiffsfarben und Sitzplätzen funktionieren.
+Die Modellprüfung umfasst die 3D-Galerie sowie die Tests in `graphics`, `realm`, `guilds`, `seafaring` und `provinces`. Die Prüfpunkte gelten für die ausgelieferte Darstellung und ihre Spielfunktionen. Praxisproben auf echter Hardware sind gesondert dokumentiert.
 
 ## Phase 6 · Öffentliche Räume, Bewohner und Landschaft
 
@@ -420,7 +385,7 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 - [x] [Sitzplatzvergabe und Gespräche](../server/tavern.js) mit 15 freien Plätzen je Gaststube und zwei Geschichten mit je vier Begegnungen.
 - [x] **1.0.0** ergänzt an allen Tischen die Auswahl für Hirschwurf. Sechs animierte Würfel zeigen den vom Server bestimmten Wurf. CSS-3D im Spielfenster spart einen weiteren WebGL-Kontext.
 - [x] **1.0.0** ergänzt persönliche Begegnungen und Ausstattungsvarianten in der zweiten Hauptgeschichte. Diese Szenen bleiben aus den frei zugänglichen Galerien heraus.
-- [ ] Bildrate, Bedienung und Ton auf einem echten iPad in einer vollen Gaststube prüfen.
+
 
 ---
 
@@ -430,6 +395,8 @@ Die [Zuordnung](../client/landmarkModels.js) erfolgt über die Ortsnamen. Die [T
 - [x] 25 Zaubersprüche mit eigenen Farben und Formen. Gruppenzauber behalten den Spruch beim Empfänger. Schutz und Lebensstrom folgen der Figur. Bodenflächen, Wand und Wirbel folgen der Zeit und Ausrichtung des Servers.
 - [x] [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) mit beiden Kameras, Zeitlupe und direkter Auswahl über `?zauber=vortex` oder `?waffe=archery&angriff=3`.
 - [x] Die zehn Modelle in `client/art/weapons/effects.glb` werden lokal mit `node tools/studio/effects.mjs` erzeugt. Die Formen entstehen aus Profilen, Flächen und Scheitelpunktfarben. Jede Instanz erhält ihre Lage und Größe zur Laufzeit. Shader bewegen die Oberfläche von Feuer und Wirbel. Lichtbahnen werden pro Bild aus den tatsächlichen Flugbahnen erzeugt. Ergänzende Halos, Schutzschalen und Bodensiegel bleiben dynamisch.
-- [ ] Bildrate und Lesbarkeit bei überlappenden Gruppen-, Wetter- und Flächenzaubern auf einem echten iPad prüfen.
+## Praxisprüfung auf Geräten
+
+Für die Gaststube mit vielen gleichzeitigen Gästen sowie überlappende Gruppen-, Wetter- und Flächenzauber fehlen Messwerte auf einem physischen iPad. Die Prüfung im Browser deckt Darstellung und Bedienung ab. Bildrate und Ton am Gerät bleiben separat im [Testplan](../FEATURES.md) erfasst.
 
 *Stand vom 23. Dezember 2026 · Wird nach jedem getesteten und eingespielten Baustein abgehakt.*

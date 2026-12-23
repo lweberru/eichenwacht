@@ -5,7 +5,8 @@ import path from 'node:path'
 export function releaseInfo(project) {
   const { version } = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'))
   // OpenTofu installs into a content-addressed directory. For local starts
-  // fingerprint the same application files, never the save or environment.
+  // fingerprint the playable client and server, never the save or environment.
+  // Press downloads alone need no reconnect and cost hundreds of MB per restart.
   const name = path.basename(project)
   if (/^[0-9a-f]{64}$/.test(name)) return { version, build: name }
   const hash = createHash('sha256').update(version)
@@ -16,6 +17,7 @@ export function releaseInfo(project) {
       .filter((e) => e.isFile())
       .map((e) => path.join(e.parentPath, e.name))
       .sort()) {
+      if (dir === 'client' && path.dirname(entry) === path.join(base, 'presse')) continue
       if (!/\.(js|mjs|cjs|html|css|webmanifest|png|webp|mp3|mp4|webm|woff2|jpg|svg|glb)$/.test(entry)) continue
       hash.update(path.relative(project, entry)).update('\0').update(fs.readFileSync(entry))
     }

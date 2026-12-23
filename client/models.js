@@ -1934,12 +1934,34 @@ export function transport(root, kind) {
     wheels = []
   carriage.add(bay)
   bay.position.set(0, 0, 3.32)
-  part(carriage, 0, 0, 0, 'stagecoach', () => {
+  const cabin = part(carriage, 0, 0, 0, 'stagecoach', () => {
     box(timber, 0, 0.69, 0, 1.78, 0.26, 2.98)
     box(0x912421, 0, 1.02, 0, 1.76, 0.52, 2.73)
     box(oak, 0, 1.29, 0, 1.64, 0.15, 0.67)
     box(0x681525, 0, 1.64, -0.39, 1.6, 0.65, 0.23)
+    // Tufted leather, brass buttons and a curved backrest.
+    oval(0x59212b, 0, 1.361, 0.01, 0.82, 0.127, 0.399)
+    oval(0x82232d, 0, 1.67, -0.293, 0.824, 0.355, 0.142)
+    for (let i = -3; i <= 3; i++) {
+      const x = i * 0.201
+      oval(gold, x, 1.71, -0.15 - x*x*0.13, 0.028, 0.028, 0.019)
+    }
     for (const side of [-1, 1]) {
+      // Brass-framed side panels with a sunburst, coach step and a grab rail.
+      const outer = side * 0.981
+      for (let i = -1; i <= 1; i++) {
+        const z = i * 0.91
+        box(0x581b1e, outer, 1.25, z, 0.03, 0.45, 0.85)
+        box(0x992d21, outer * 1.015, 1.25, z, 0.028, 0.39, 0.78)
+        for (const y of [1.046, 1.456]) box(gold, outer * 1.032, y, z, 0.022, 0.018, 0.8)
+      }
+      for (let j = 0; j < 8; j++)
+        box(gold, side * 1.03, 1.25, 0, 0.018, 0.037, 0.38, PI * j / 8)
+      cyl(0xf4cb6a, side * 1.052, 1.25, 0, 0.103, 0.044, 1, 20, 0, 0, PI / 2)
+      box(timber, side * 1.02, 0.42, 0, 0.53, 0.082, 0.58)
+      for (const z of [-0.21, 0.21]) beam(iron, side * 0.82, 0.74, z, side * 1.14, 0.42, z, 0.031)
+      beam(gold, outer, 1.57, -0.34, outer, 1.82, -0.34, 0.04)
+      beam(gold, outer, 1.82, -0.34, side * 0.79, 1.97, -1.25, 0.039)
       beam(timber, side * 0.63, 0.75, 1, side * 0.6, 1.12, 3.82, 0.073)
       beam(cut, side * 0.51, 1.71, 0.56, side * 0.38, 1.88, 4, 0.031)
       box(0xad3027, side * 0.9, 1.23, 0, 0.135, 0.65, 2.83)
@@ -1947,7 +1969,11 @@ export function transport(root, kind) {
       for (const z of [-1.25, 1.25]) {
         cyl(oak, side * 0.8, 1.94, z, 0.071, 1.96)
         lump(gold, side * 0.8, 2.97, z, 0.105)
-        lamp(side * 0.86, 1.67, z)
+        const x = side * 0.95
+        cyl(0xffcc66, x, 2.19, z, 0.134, 0.274, 0.81, 8)
+        for (const y of [2.039, 2.34]) cyl(gold, x, y, z, 0.148, 0.046, 1, 12)
+        cyl(iron, x, 2.426, z, 0.164, 0.122, 0.28, 12)
+        for (const d of [-1, 1]) beam(gold, x, 2.04, z + d*0.11, x, 2.34, z + d*0.13, 0.016)
       }
       for (let i = 0; i < 4; i++) {
         const x = side * (0.78 - i * 0.216)
@@ -1964,32 +1990,42 @@ export function transport(root, kind) {
           -0.29 * x,
         )
       }
-      crate(side * 0.46, 1.34, -1.02, 0.58)
+      // Rounded travel trunks on the luggage rack.
+      const x = side * 0.422
+      box(0x572c18, x, 1.53, -1.01, 0.762, 0.424, 0.555)
+      oval(0x743c1f, x, 1.728, -1.01, 0.38, 0.127, 0.276)
+      for (const d of [-1, 1]) {
+        box(0x2a1812, x + d*0.21, 1.57, -1.01, 0.072, 0.49, 0.575)
+        box(gold, x + d*0.21, 1.62, -1.31, 0.105, 0.085, 0.032)
+      }
     }
   })
   for (const x of [-1, 1])
     for (const z of [-0.97, 0.97]) {
       const wheel = part(carriage, x * 1.021, 0.635, z, 'coach-wheel', () => {
-        for (let j = 0; j < 16; j++) {
-          const a = (j * PI) / 8,
-            b = a + PI / 8
-          beam(iron, 0, 0.586 * sin(a), 0.586 * cos(a), 0, 0.586 * sin(b), 0.586 * cos(b), 0.077)
-          if (j % 2) beam(cut, 0, 0, 0, 0, 0.586 * sin(a), 0.586 * cos(a), 0.043)
+        for (const [radius, band, color] of [[0.59, 0.045, iron], [0.541, 0.039, oak]]) {
+          shape('coach-rim-' + radius, () => new T.TorusGeometry(radius, band, 8, 48),
+            color, 0, 0, 0, 1, 1, 1, 0, PI / 2)
+        }
+        for (let j = 0; j < 12; j++) {
+          const a = j * PI / 6
+          beam(cut, 0, 0, 0, 0, 0.551 * sin(a), 0.551 * cos(a), 0.034)
+          cyl(gold, 0, 0.542 * sin(a), 0.542 * cos(a), 0.026, 0.096, 1, 8, 0, 0, PI / 2)
         }
         cyl(gold, 0, 0, 0, 0.124, 0.24, 1, 12, 0, 0, PI / 2)
       })
+      wheel.name = 'spokeWheel'
       wheels.push(wheel)
     }
-  let spin = 0,
-    last
-  return (t, k, effort, phase) => {
-    const dt = Math.max(0, Math.min(0.1, t - (last ?? t)))
-    last = t
-    bay.travel = root.travel
-    bay.animate(t, k, 0, 0, 0, effort, phase)
-    spin += dt * effort * 15
-    wheels.forEach((w) => (w.rotation.x = spin))
-    return 0.35 + 0.036 * effort * sin(phase * 2)
+  cabin.name = 'coachBody'
+  return (t, k, effort) => {
+    const distance = root.odometer || 0
+    const trot = distance * 2 * PI / 3.8
+    bay.travel = 3.8 / (2 * PI)
+    bay.animate(t, sin(trot) * effort, 0, 0, 0, effort, trot)
+    for (const wheel of wheels) wheel.rotation.x = distance / 0.635
+    cabin.position.y = 0.026 * effort * sin(trot * 2)
+    return 0.35 + cabin.position.y
   }
 }
 

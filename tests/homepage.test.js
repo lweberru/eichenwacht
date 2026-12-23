@@ -305,6 +305,26 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/spielen</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/gegner.html</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/handbuch</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/medien</loc>'))
+  for (const lang of ['de', 'en']) {
+    const media = await fetch(base + '/medien/?lang=' + lang)
+    assert.equal(media.headers.get('content-language'), lang)
+    const html = await media.text()
+    assert.ok(!html.includes('__AUDIO__'))
+    assert.equal(html.match(/<video /g).length, 7)
+    assert.equal(html.match(/preload="none"/g).length, 7)
+    assert.equal(html.match(new RegExp('-' + lang.toUpperCase() + '.mp4" controls','g')).length, 6)
+    const files = [...html.matchAll(/href="([^"]+)" download/g)].map(m => m[1])
+    assert.equal(files.filter(path => path.endsWith('.mp4')).length, 13)
+    for (const file of files) {
+      const reply = await fetch(base + file, {method:'HEAD'})
+      assert.equal(reply.status,200,file)
+      if (file.endsWith('.zip')) assert.equal(reply.headers.get('content-type'),'application/zip')
+    }
+    const partial = await fetch(base + files.find(path => path.endsWith('.mp4')), {headers:{Range:'bytes=0-31'}})
+    assert.equal(partial.status,206)
+    assert.equal((await partial.arrayBuffer()).byteLength,32)
+  }
 
   const verify = await fetch(base + '/google169ec90d0b2f5bdc.html')
   assert.equal(verify.status, 200)

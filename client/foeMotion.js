@@ -9,7 +9,7 @@ const rotation = () => new T.Quaternion()
 const clamp = (n, low = 0, high = 1) => Math.max(low, Math.min(high, n))
 const mix = (a, b, weight) => a + weight * (b - a)
 
-// Convert a pose in character axes to the Blender joint's rolled local axes.
+// Convert a pose in character axes to the joint's rolled local axes.
 function bindJoint(bone, inverse) {
   const local = bone.quaternion.clone()
   const matrix = new T.Matrix4().multiplyMatrices(inverse, bone.matrixWorld)
