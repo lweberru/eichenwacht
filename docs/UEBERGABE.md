@@ -8,9 +8,11 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
-Am **23. Dezember 2026** wurde **1.1.2** aus [6193be0](https://github.com/lweberru/eichenwacht/commit/6193be0db714d48467e771c1cc6cccee4c845ec0) veröffentlicht. Alle **651 Tests** und die Handbuchprüfung sind bestanden. Vor dem Neustart wurde die Spielwelt privat gesichert, die Prüfsumme geprüft und eine Kopie mit der neuen Version geladen. OpenTofu ersetzte nur die beiden Release-Schritte. Der anschließende Plan war leer.
+Am **23. Dezember 2026** wurde **1.1.3** aus [4d192ac](https://github.com/lweberru/eichenwacht/commit/4d192ac01169a60366f0c30833971efe31270fce) veröffentlicht. Alle **660 Tests** und die Handbuchprüfung sind bestanden. Die Spielwelt wurde vor dem Neustart privat gesichert. Prüfsumme und Probeladen mit der neuen Version waren erfolgreich. OpenTofu ersetzte nur die beiden Release-Schritte. Der anschließende Plan war leer.
 
-HTTPS und WebSocket meldeten denselben Build `605f295dc66c…`. Die öffentlichen Seiten einschließlich der [Medienseite](https://eichenwacht.klue.de/medien) waren in beiden Sprachen direkt erreichbar. Die neun geänderten JS- und CSS-Dateien entsprachen dem Commit. Dienste, Sicherungszeitplan und Datenvolume waren aktiv. Der Vergleich nach dem Start bestätigte Konten, Figuren, Rechte, Gilden, Auftragsfortschritt und erkundete Karten.
+HTTPS und WebSocket meldeten denselben Build `291a32ab206d…`. Die ausgelieferte `view.js` entsprach dem Commit. Datenvolume, Dienste und Sicherungszeitplan waren aktiv. Die Prüfung nach dem Start bestätigte die bestehenden Konten, Figuren, Rechte und Gilden sowie Inventare, Fähigkeiten, Auftragsfortschritt und Karten der menschlichen Spielfiguren.
+
+**Prüfung von 1.1.3.** Die neun Tests in `tests/pursuit.test.js` und 90 ergänzende Durchläufe auf gerader, freier Strecke liefen in isolierten Welten. Unter fortgesetztem Beschuss erreichte der Stufe-4-Wolf den normal laufenden Angreifer bei allen drei Fernwaffen. Ein Sprint nach dem letzten Schuss ermöglichte die Flucht vor einem Stufe-2-Wolf. Chromium bestätigte den orangefarbenen Warnring vor dem Antritt und sein Verschwinden danach. Für die weitere Abstimmung sind Rudel an Engstellen und Richtungswechsel im Gelände interessant.
 
 **Prüfung von 1.1.2.** Chromium mit den ausgelieferten Dateien prüfte 28 Layoutfälle in sieben Fenstergrößen sowie fünf WebGL-Szenen mit Bewuchs und Vogelflug. In einer isolierten Spielwelt mit drei Teammitgliedern bei 1024 × 768 standen Team und Aufträge links bündig. Vier Routen über drei Seen führten um die Seeflächen. Bei einem erschöpften Schwimmer in der Seemitte konnte eine Seeschlange mit normalem Schaden die Flucht tödlich beenden. Im Regressionstest mit reduziertem Schaden schwamm die Figur bis zum Ufer weiter.
 
@@ -27,6 +29,8 @@ Bei 1.0.2 wurde der folgende Wegtest eingeführt. Der Wegtest prüft alle 172 Wo
 Bei 1.0.1 zeigte Chromium mit WebGL die Kampfvorschau aus beiden Perspektiven. Auf der öffentlichen Seite wurden der Windwirbel, der Wechsel der Kamera und die Salve mit simuliertem Touch geprüft. Zwei isolierte Browser öffneten die Hauptgeschichten und prüften den Gerätewechsel mit Abbruch, Bestätigung und Weiterspielen nach dem Schließen des ersten Fensters. Die frühere Prüfung der 96 Wege durch die zweite Geschichte nutzt simulierte Wege und Siege. Für Sprachausgabe verwenden die Tests eine Teststimme.
 
 ## Was zuletzt geändert wurde
+
+- **1.1.3** ergänzt die Verfolgung nach direkten Treffern. `server/pursuit.js` verwaltet Angreifer und Zielpriorität. `server/chase.js` regelt Tempo, kurze Suche bei Sichtverlust und Rückweg. `server/game.js` hält die Rückkehr auch ohne nahe Spieler aktiv. `client/view.js` zeigt den Antritt unabhängig von Angriffen an. Die Zehn-Sekunden-Priorität bleibt von der kürzeren Beschleunigung getrennt. Schaden und Lebenspunkte bleiben unverändert.
 
 - **1.1.2** verankert die Aufträge unter dem Team am linken Rand. Die Wegsuche um Seen und die Flucht ans Ufer liegen in `server/navigation.js`, die Priorität vor Angriff, Erschöpfung und Aktionssperren in `server/decisions.js`. Die neuen 3D-Pflanzen und Vögel werden im Client gezeichnet. Spielstände, Ressourcen und Kollisionen bleiben unverändert.
 
