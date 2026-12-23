@@ -279,7 +279,16 @@
     <script>
       const find = (selector) => document.querySelector(selector)
       const slider = find('input')
-      const notes = {
+      const en = document.documentElement.lang === 'en'
+      const notes = en ? {
+        hain: 'At the edge of Lichtfurt, look for round gable windows, curved roof tiles and delicate leaves on the trees.',
+        licht: 'Warm sunlight meets cool shade in the market square. Follow the water at the fountain and the grain of the wood on the market stall.',
+        stadt: 'At the entrance to Castle Abendrot in Goldhain, look at the stone courses, curved arch and ironwork on the wooden doors.',
+        wald: 'The current catches the light in small ripples. Grasses, shrubs and branching conifers line the riverbank.',
+        gegner: 'An orc chieftain, wolf, skeleton and dragon against a neutral background. Notice the skulls, joints and taut skin between the wing bones.',
+        laub: 'The wood elf stands directly behind a tree. The canopy fades to keep her in view, even behind several obstacles.',
+        figuren: 'King Aldren, a wood elf and an archer. Both versions use the same neutral background for this close-up.',
+      } : {
         hain: 'Am Ortsrand von Lichtfurt fallen die runden Giebelfenster, gewölbten Dachziegel und die feinen Blätter der Bäume auf.',
         licht:
           'Auf dem Marktplatz treffen warmes Sonnenlicht und kühle Schatten aufeinander. Achte auf den Wasserlauf am Brunnen und die Maserung des Marktstands.',
@@ -294,7 +303,7 @@
       }
       function split(n) {
         slider.value = n
-        slider.setAttribute('aria-valuetext', n + ' Prozent vorher, ' + (100 - n) + ' Prozent nachher')
+        slider.setAttribute('aria-valuetext', en ? n + '% before, ' + (100 - n) + '% after' : n + ' Prozent vorher, ' + (100 - n) + ' Prozent nachher')
         find('figure').style.setProperty('--split', n + '%')
         find('#before').hidden = n < 30
         find('#after').hidden = n > 70
@@ -324,13 +333,14 @@
           for (const other of tabs) other.setAttribute('aria-pressed', other === tab)
           find('#old').src = pair[0].src
           find('#new').src = pair[1].src
-          find('#old').alt = textContent + ' in Version 0.12.0'
-          find('#new').alt = textContent + ' in Version 0.14.0'
+          const version = en ? ' in version ' : ' in Version '
+          find('#old').alt = textContent + version + '0.12.0'
+          find('#new').alt = textContent + version + '0.14.0'
           find('#note').textContent = notes[value]
         } catch {
           if (id === request)
             find('#note').textContent =
-              'Bilder konnten nicht geladen werden. Wähle die Szene bitte erneut aus.'
+              en ? 'Could not load the images. Select the scene again.' : 'Bilder konnten nicht geladen werden. Wähle die Szene bitte erneut aus.'
         }
       }
       for (const tab of tabs) tab.onclick = () => select(tab)

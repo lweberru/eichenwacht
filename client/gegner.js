@@ -1,3 +1,4 @@
+import { en, galleryLanguage, label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { foeTypes, preloadFoe, realisticFoe, releaseVolley } from './foes.js'
 import { classicAnimal } from './models.js'
@@ -41,7 +42,7 @@ const profiles = {
 
 const view = galleryViewport({
   ids: foeTypes, query: 'art', angle: -0.39,
-  name: (id) => species[id].name.replace('Dunkelelfen-', ''),
+  name: (id) => en ? label(species[id].name).replace('Dark Elf ', '') : species[id].name.replace('Dunkelelfen-', ''),
   preload: preloadFoe, modelForIcon: (id) => realisticFoe(id) || classicAnimal(id),
   portraitPose(model, center, size) {
     const head = model.getObjectByName('head')
@@ -283,21 +284,21 @@ async function select(id) {
   current = id
   const v = species[id], info = profiles[id]
   const role = v.magic ? 'Magie' : v.range ? 'Fernkampf' : 'Nahkampf'
-  document.title = v.name + ' · Gegner · Eichenwacht'
-  byId('category').textContent = role
-  byId('name').textContent = v.name
-  byId('description').textContent = info.text
-  action.textContent = info.attack
+  document.title = label(v.name) + ' · ' + label('Gegner') + ' · Eichenwacht'
+  byId('category').textContent = label(role)
+  byId('name').textContent = label(v.name)
+  byId('description').textContent = label(info.text)
+  action.textContent = label(info.attack)
   facts([
     ['Lebenspunkte', v.hp], ['Grundschaden', v.dmg],
-    [v.range ? 'Reichweite' : 'Angriffspause', v.range ? v.range.toLocaleString('de-DE') + ' m'
-      : (v.delay / 1000).toLocaleString('de-DE') + ' s'],
+    [v.range ? 'Reichweite' : 'Angriffspause', v.range ? v.range.toLocaleString(galleryLanguage) + ' m'
+      : (v.delay / 1000).toLocaleString(galleryLanguage) + ' s'],
     ['Fundort', info.home],
   ])
   const ticket = ++revision
   const ids = mode === 'group' ? [id, ...party(id)] : [id]
   notice.hidden = false
-  notice.textContent = 'Modelle werden geladen …'
+  notice.textContent = label('Modelle werden geladen …')
   await Promise.all(ids.map(preloadFoe))
   if (ticket !== revision) return
   const models = ids.map((type) => {
@@ -323,12 +324,12 @@ async function select(id) {
   const radius = team ? 3.65 : height * 0.58
   pedestal.scale.set(radius, 1, radius)
   notice.hidden = models.every((m) => m.isRealisticFoe)
-  if (!notice.hidden) notice.textContent = 'Ein 3D-Modell fehlt · Klassische Darstellung'
+  if (!notice.hidden) notice.textContent = label('Ein 3D-Modell fehlt · Klassische Darstellung')
   compare.disabled = !modern
-  compare.textContent = pair ? 'Einzelansicht' : 'Vergleichen'
+  compare.textContent = label(pair ? 'Einzelansicht' : 'Vergleichen')
   compare.setAttribute('aria-pressed', String(pair))
   group.setAttribute('aria-pressed', String(team))
-  group.textContent = team ? 'Einzeln' : 'Im Trupp'
+  group.textContent = label(team ? 'Einzeln' : 'Im Trupp')
   byId('captions').hidden = !pair
   resetMotion()
 }

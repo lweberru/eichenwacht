@@ -1,4 +1,6 @@
 import { ownVoiceById } from '../client/voicePresets.js'
+import { sendChat } from './translation.js'
+import { replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
@@ -384,10 +386,10 @@ export class Game {
     if (!target) return this.note(p, 'Spieler „' + rawTarget + '“ ist nicht online.', 'bad')
     if (target.p.automated) return this.note(p, 'Sprich KI-Abenteurer mit @' + target.p.name + ' an.')
     s.chatAt = now + 650
-    s.lastWhisper = target.p.name
-    target.lastWhisper = p.name
+    // Names can be reassigned by an admin while a translation is in flight.
+    s.lastWhisper = target.p.id
     s.send({ whisper: text, from: p.name, to: target.p.name, dir: 'out' })
-    target.send({ whisper: text, from: p.name, to: target.p.name, dir: 'in' })
+    sendChat(this, s, [target], { whisper: text, from: p.name, to: target.p.name, dir: 'in' })
   }
   get weather() {
     return this.rules.weather === 'auto'
@@ -829,8 +831,8 @@ export class Game {
       if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
-      if (/^\/(?:w|f|flüstern)\s+/i.test(msg)) {
-        const rest = msg.replace(/^\/(?:w|f|flüstern)\s+/i, '').trim()
+      if (whisperPrefix.test(msg)) {
+        const rest = msg.replace(whisperPrefix, '').trim()
         const quoted = rest.match(/^"([^"]+)"\s+([\s\S]+)$/)
         if (quoted) return this.whisper(s, quoted[1], quoted[2])
         // Match longest active online player name prefix so multi-word names work without quotes.
@@ -848,9 +850,11 @@ export class Game {
         if (sp > 0) return this.whisper(s, rest.slice(0, sp), rest.slice(sp + 1))
         return this.note(p, 'Verwendung: /w Name Nachricht', 'bad')
       }
-      if (/^\/r\s+/i.test(msg)) {
+      if (replyPrefix.test(msg)) {
         if (!s.lastWhisper) return this.note(p, 'Noch niemandem geflüstert · nutze /w Name Nachricht.', 'bad')
-        return this.whisper(s, s.lastWhisper, msg.replace(/^\/r\s+/i, ''))
+        const target = this.online.get(s.lastWhisper)
+        if (!target || target.away) return this.note(p, 'Diese Figur ist nicht online.', 'bad')
+        return this.whisper(s, target.p.name, msg.replace(replyPrefix, ''))
       }
       if (msg.startsWith('@') && !this.arena && this.agents.address(s, msg)) {
         s.chatAt = now + 650
@@ -866,7 +870,7 @@ export class Game {
           return
         }
         if (!visibleAction(s, now)) perform(this, p, 'speak')
-        this.broadcast({ chat: msg, name: p.name, id: p.id })
+        sendChat(this, s, this.online.values(), { chat: msg, name: p.name, id: p.id })
         if (!this.arena) this.agents.overhear(s, msg)
       }
       s.chatAt = now + 650

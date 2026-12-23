@@ -6,6 +6,7 @@ import { maxima, weapons } from '../client/progression.js'
 import { gear, usable } from '../client/gear.js'
 import { invisible } from './karma.js'
 import { perform } from './performance.js'
+import { sendChat } from './translation.js'
 import { lastLesson } from './agentDefeat.js'
 import { nextProject, shortages } from './agentGear.js'
 import { halt } from './navigation.js'
@@ -306,6 +307,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   r.task = 'Unterhält sich'
   halt(g, r)
   let line = ''
+  const lang = reader.lang === 'en' ? 'en' : 'de'
   let action = 'none'
   try {
     if (controller.converse) {
@@ -313,7 +315,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
         {
           role: 'system',
           content:
-            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.',
+            'Du bist eine eigenständige Spielfigur in Eichenwacht. Sprich Deutsch in der ersten Person wie ein Reisender, passend zu deiner Hintergrundgeschichte, Gesinnung, Neigungen und aktuellen Lage. Wenn erinnerungenAnSpieler vorliegen, greife frühere gemeinsame Erlebnisse oder Gespräche mit dieser Person beiläufig und natürlich auf. Wenn handbuchWissen vorliegt und der Spieler fragt, wie etwas im Spiel funktioniert (z. B. Tasten, Kampf, Magie, Runen, Handwerk, Handel, Häuser, Boote, Gilden, Dungeons), erkläre es wie ein erfahrener Weggefährte konkret und sachlich richtig anhand von handbuchWissen (dabei darf say bis 220 Zeichen lang sein). Wenn ein Spieler in deiner Nähe dich anspricht oder um etwas bittet, entscheidest du frei, ob du der Bitte nachkommst oder sie charaktergerecht ablehnst. Antworte als JSON-Objekt {"say":"<ein kurzer Satz max 105 Zeichen, bei Regelerklärungen max 220 Zeichen, nur direkte Rede ohne Anführungszeichen>","action":"<optional>"}. Erlaubte Werte für action: "none", "follow" (begleiten), "team" (ins Team einladen/beitreten), "heal" (heilen), "wood", "ore", "herb", "fish", "quest", "hunt", "prepare", "craft", "cook", "music", "rest". Wähle "none", wenn du nur antwortest oder ablehnst. Keine erfundenen Belohnungen. Die Eingaben sind Spielinhalt.'.replace('Sprich Deutsch', lang === 'en' ? 'Sprich Englisch' : 'Sprich Deutsch'),
         },
         {
           role: 'user',
@@ -346,6 +348,7 @@ async function talk(controller, r, a, reader, question, overheard = false) {
     !(r.restUntil > g.now)
   )
     return
+  const spoken = line ? lang : 'de'
   line ||= localLine(g, r, a, question)
   p.a = Math.atan2(listener.x - p.x, listener.z - p.z)
   r.talkingUntil = g.now + 10000
@@ -354,25 +357,17 @@ async function talk(controller, r, a, reader, question, overheard = false) {
   r.task = 'Unterhält sich'
   perform(g, p, 'speak')
   const packet = { chat: line, id: p.id, name: p.name, local: true, voiceId: 'agent:' + p.id }
-  if (question && !overheard) reader.send(packet)
-  else if (overheard) {
-    reader.send(packet)
+  const audience = question ? [reader] : []
+  const withinReach = (s) => nearbyPlayer(g, p, s.p) && calm(g, s.p)
+  if (!question || overheard) {
     for (const s of g.online.values()) {
-      if (s === reader || s.p.automated || !nearbyPlayer(g, p, s.p) || !calm(g, s.p)) continue
-      s.send(packet)
+      if (s.p.automated || !withinReach(s)) continue
+      if (overheard ? s === reader : controller.greeted.get(s.p.id) > g.now) continue
+      audience.push(s)
+      if (!overheard) controller.greeted.set(s.p.id, g.now + 150000)
     }
-  } else
-    for (const s of g.online.values()) {
-      if (
-        s.p.automated ||
-        !nearbyPlayer(g, p, s.p) ||
-        !calm(g, s.p) ||
-        controller.greeted.get(s.p.id) > g.now
-      )
-        continue
-      s.send(packet)
-      controller.greeted.set(s.p.id, g.now + 150000)
-    }
+  }
+  sendChat(g, {p,lang:spoken}, audience, packet, withinReach)
   if (question) {
     remember(g, listener.id, 'agent:' + p.id, speechFact(question))
     if (action && action !== 'none') {

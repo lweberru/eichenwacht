@@ -1,3 +1,4 @@
+import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 import { potionText } from './vitalText.js'
 import { pin } from './shortcuts.js'
@@ -72,7 +73,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
         elixirs[k]?.desc,
         gear[k] && properties(gear[k]),
         gear[k] && weapons[gear[k].slot]?.name,
-      ].join(' '),
+      ].map(value=> language()==='en' && value ? value + ' ' + t(value) : value).join(' '),
     )
     return words.every((w) => text.includes(w))
   })
@@ -87,7 +88,7 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
           : sort === 'Name'
             ? 0
             : sections.indexOf(section(a)) - sections.indexOf(section(b)) || byTier(a, b)
-    return delta || names[a].localeCompare(names[b], 'de')
+    return delta || t(names[a]).localeCompare(t(names[b]), language())
   })
 }
 function description(p, now, k, { button, tags }) {

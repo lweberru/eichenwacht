@@ -1,3 +1,4 @@
+import { prepareQuests } from './language.js'
 import { perform } from './performance.js'
 import { questReward } from './rewards.js'
 import { lore } from './lore.js'
@@ -57,7 +58,7 @@ export function variation(game, p, n, q, slot) {
         sites.filter((o) => o.type === type && dist(o, target) < 30).reduce((a, b) => a + b.count, 0),
       )
       q.hunt = { type, name: species[type].name, x, z, r: 45, count, kills: 0 }
-      q.speech += ' Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert.'
+      q.speech += q.lang === 'en' ? ' Help our guards hunt, too. I have marked the area on your map.' : ' Hilf auch unserer Wache auf der Jagd. Ich habe das Revier auf deiner Karte markiert.'
       q.visit = false
       q.reward = { gold: price[q.item] * q.count + 12 + count * 16, bandage: 2 }
       return
@@ -127,20 +128,23 @@ export class Quests {
     const last = p.lastOrder?.[n.id]
     const choices = patron.items.filter((k) => k !== last)
     const complete = p.ordersDone || 0
+    const lang = s.lang || 'de'
     const finish = (answer) => {
       s.waiting = false
       if (this.game.online.get(p.id) !== s) return
       const q = contract(patron, choices, answer, complete)
       s.offers ??= new Map()
+      if (q.ai && lang === 'en') q.lang = 'en'
       variation(this.game, p, patron, q, complete + (p.quests?.length || 0) + s.offers.size)
       s.offers.set(n.id, q)
+      if (lang !== s.lang && s.lang) void prepareQuests(this.game,s)
       send({ conversation: n.id, quest: q, update: true })
     }
     send({ conversation: n.id })
     if (!this.generate || this.cooldown.get(p) > this.game.now) return finish(null)
     this.cooldown.set(p, this.game.now + 20000)
     s.waiting = true
-    this.generate(patron, choices, this.game.weather).then(finish, () => finish(null))
+    this.generate(patron, choices, this.game.weather, lang).then(finish, () => finish(null))
   }
   handle(s, m, pay) {
     const { p } = s

@@ -1,4 +1,5 @@
 import { matchVoiceCommand } from './voiceCommands.js'
+import { language, t } from './i18n.js'
 
 const STORAGE_KEY = 'eichenwacht.stt.2'
 const INTRO_KEY = 'eichenwacht.stt.intro.1'
@@ -132,15 +133,26 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
   }
 
   const available = () => browserSupported && serverReady
+  host.document?.addEventListener?.('ew-language', () => {
+    // Drop a partial utterance and any late result from the previous language
+    // before recognizing commands under the new vocabulary.
+    pendingId = 0
+    resetCapture()
+    setStatus('')
+    syncUi()
+  })
 
   function setStatus(text, autoClearMs = 0) {
     clearTimeout(clearStatusTimer)
     clearStatusTimer = null
     statusText = text
+    // Keep comparisons against the source status stable. Never translate a
+    // transcript as if a player's words were part of the interface.
+    const display = text.startsWith('🎙 „') || text.startsWith('🎙 “') ? text : t(text)
     const note = settingsRoot?.querySelector('#stt-note')
-    if (note) note.textContent = text
+    if (note) note.textContent = display
     if (previewEl) {
-      previewEl.textContent = text
+      previewEl.textContent = display
       previewEl.hidden = !text
     }
     if (text && autoClearMs > 0) {
@@ -547,10 +559,10 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
   }
 
   function receive(msg) {
-    if (!msg) return
-    if (msg.id && msg.id === pendingId) pendingId = 0
+    if (!msg || (msg.id && msg.id !== pendingId)) return
+    pendingId = 0
     if (msg.error) {
-      setStatus('🎙 ' + msg.error, 4500)
+      setStatus('🎙 ' + t(msg.error), 4500)
       return
     }
     const text = String(msg.text || '').trim()
@@ -558,7 +570,8 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
       if (statusText === '🎙 Erkenne …') setStatus('')
       return
     }
-    setStatus('🎙 „' + text.slice(0, 68) + '“', 2200)
+    const sample = text.slice(0, 68)
+    setStatus(language() === 'en' ? '🎙 “' + sample + '”' : '🎙 „' + sample + '“', 2200)
     const command = options.commands ? matchVoiceCommand(text, getWeapon?.()) : null
     onTranscript?.({ text, command })
   }
@@ -603,6 +616,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
   function bindButton(button, preview) {
     micButton = button
     previewEl = preview
+    if (previewEl) previewEl.translate = false
     if (micButton) {
       micButton.onclick = (e) => {
         e.preventDefault()
@@ -639,7 +653,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
     }
     root.innerHTML =
       '<div class="options">' +
-      '<label><input type="checkbox" data-stt="enabled"> Spracheingabe aktiv (🎙 am Chat = Stummschaltung)</label>' +
+      '<label><input type="checkbox" data-stt="enabled"> Spracheingabe aktiv (🎙 am Chat zum Stummschalten)</label>' +
       '<label><input type="checkbox" data-stt="commands"> Erkannte Zauber &amp; Fähigkeiten direkt ausführen</label>' +
       '<label><input type="checkbox" data-stt="speakerGuard"> Lautsprecher-Schutz (Spielton bei aktivem Mikrofon absenken – für Kopfhörer aus)</label>' +
       '<label><input type="checkbox" data-stt="ptt"> Push-to-Talk (Taste X oder 🎙 gedrückt halten – ideal ohne Kopfhörer)</label>' +
@@ -651,7 +665,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
       '" data-stt="threshold"></label>' +
       '<div class="stt-meter" aria-label="Mikrofonpegel"><div id="stt-meter-fill"></div><i id="stt-meter-mark"></i></div>' +
       '<p><small>Mit Gerätelautsprechern ohne Kopfhörer helfen Lautsprecher-Schutz, der Stimmfilter (220–3400 Hz) mit adaptivem Rauschboden und optional Push-to-Talk (Taste X oder 🎙 halten).</small></p>' +
-      '<small id="stt-note"></small>'
+      '<small id="stt-note" translate="no"></small>'
     root.querySelector('[data-stt=enabled]').onchange = (e) => setEnabled(e.target.checked)
     root.querySelector('[data-stt=commands]').onchange = (e) => setCommands(e.target.checked)
     root.querySelector('[data-stt=speakerGuard]').onchange = (e) => setSpeakerGuard(e.target.checked)

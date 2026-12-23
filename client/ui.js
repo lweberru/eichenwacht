@@ -1,3 +1,4 @@
+import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality } from './quality.js'
 import { farms } from './farms.js'
 import { spellRack } from './spellRack.js'
@@ -200,9 +201,10 @@ const tags = {
   chest: 'Zum Hausbau',
   fish: 'Zum Zähmen und Züchten',
 }
-export function log(text, tone = '') {
+export function log(text, tone = '', packet) {
   const e = document.createElement('div')
-  e.textContent = text
+  if (packet) chatLine(e,text,packet)
+  else e.textContent = text
   e.className = tone
   const box = $('#history')
   box.append(e)
@@ -275,6 +277,7 @@ function updateEvent(state) {
 export function notice(text, tone = 'gold') {
   const e = document.createElement('div'),
     c = $('#notices')
+  if (tone === 'whisper') e.translate = false
   e.textContent = text
   e.className = tone
   // A repeated warning refreshes its lifetime without displacing another message.
@@ -285,7 +288,7 @@ export function notice(text, tone = 'gold') {
   setTimeout(() => e.remove(), 2550)
 }
 export function setText(el, t) {
-  if (el.textContent !== t) el.textContent = t
+  if (el.textContent !== t && !hasSource(el, t)) el.textContent = t
 }
 export function setup(send, act, quality, sound, cast, quick, camera, animateSpeech, stt, onSelectMate, recovery) {
   let folio, pick={stake:0, mask:0, to:'house'}
@@ -2142,7 +2145,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           .join('') +
         '</div>'
       if (settingsTab === 'game') {
-        html +=
+        html += languagePicker(true) +
           '<div class="compact-head"><strong>Eichenwacht</strong> · ' +
           state.online +
           ' online</div><div class="row"><input id="rename" maxlength="18" value="' +
@@ -2797,7 +2800,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         if (!state?.me.guild || m.guild !== state.me.guild) return
         const box = $('#guild-history')
         const line = document.createElement('div')
-        line.textContent = m.name + ' · ' + m.guildChat
+        chatLine(line,m.name + ' · ' + m.guildChat,m)
         box.append(line)
         if (box.children.length > 70) box.firstChild.remove()
         if (channel !== 'guild' || $('#chat').classList.contains('folded'))
@@ -2832,8 +2835,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       }
     },
     whisperUpdate(m) {
-      const prefix = m.dir === 'out' ? 'An ' + m.to : 'Flüstern von ' + m.from
-      log(prefix + ' · ' + m.whisper, 'whisper')
+      const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
+      log(prefix + ' · ' + m.whisper, 'whisper',m)
       if (m.dir === 'in' && $('#chat').classList.contains('folded'))
         notice(prefix + ': ' + m.whisper, 'whisper')
     },
@@ -3045,7 +3048,7 @@ function map(c, s, full, survey) {
       g.lineWidth = 5
       g.strokeText(text, X(x), Z(z))
       g.fillStyle = color
-      g.fillText(text, X(x), Z(z))
+      g.fillText(t(text), X(x), Z(z))
     }
     for (const o of venues)
       if (detail || (o.kind === 'port' && o.station !== 0))

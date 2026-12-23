@@ -2,7 +2,8 @@ import { names, skills, spells } from './world.js'
 import { gear, equipped } from './equipment.js'
 import { groups, maxima } from './progression.js'
 import { mounts } from './mounts.js'
-import { help, choices, looks, titles, pets, values, bounds, normalized } from './gmData.js'
+import { help, englishHelp, choices, looks, titles, pets, values, bounds, normalized } from './gmData.js'
+import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -30,7 +31,8 @@ const pages = {
 function contents(data, page) {
   const p = data.hero
   if (page === 'help')
-    return help.map(([cmd, what]) => row(esc(what), `<code>${esc(cmd)}</code>`)).join('')
+    return (language() === 'en' ? englishHelp : help)
+      .map(([cmd, what]) => row(esc(what), '<code>' + esc(cmd) + '</code>')).join('')
   if (page === 'tp') {
     if (!data.self) return '<p>Betritt mit einer Figur die Welt, um dich zu teleportieren.</p>'
     const places = [
@@ -44,7 +46,8 @@ function contents(data, page) {
         .map(([name, category]) => {
           const title = group === category ? '' : section(category)
           group = category
-          return title + row(esc(name), button('Reisen', '/tp ' + name))
+          const label = name.startsWith('@') ? '<span translate="no">' + esc(name) + '</span>' : esc(name)
+          return title + row(label, button('Reisen', '/tp ' + name))
         })
         .join('')
     )
@@ -118,7 +121,7 @@ function contents(data, page) {
       Object.entries(names)
         .sort(
           ([a], [b]) =>
-            Number(!!p.bag[b]) - Number(!!p.bag[a]) || names[a].localeCompare(names[b], 'de'),
+            Number(!!p.bag[b]) - Number(!!p.bag[a]) || t(names[a]).localeCompare(t(names[b]), language()),
         )
         .map(([k, v]) => {
           const equip =
@@ -186,14 +189,15 @@ export function gmPanel(send, release, feedback) {
     if (
       !tp &&
       (p.id !== current.self || /^\/(?:paket|skill alle|zauber alle aus|name )/.test(text)) &&
-      !confirm(p.name + ' · ' + text + '\nÄnderung übernehmen?')
+      !confirm(p.name + ' · ' + text + '\n' + t('Änderung übernehmen?'))
     )
       return
     request(text, tp ? current.self : p.id)
   }
   function applyFilter() {
     for (const el of dialog.querySelectorAll('.gm-row'))
-      el.hidden = !normalized(el.textContent).includes(normalized(filter))
+      el.hidden = !normalized(el.textContent).includes(normalized(filter)) &&
+        !normalized(t(el.textContent)).includes(normalized(filter))
     for (const el of dialog.querySelectorAll('h3')) {
       let next = el.nextElementSibling
       while (next?.hidden) next = next.nextElementSibling

@@ -1,3 +1,4 @@
+import { label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { firstPerson } from './firstPerson.js'
 import { preloadAvatar, realisticHero } from './realisticHero.js'
@@ -51,15 +52,15 @@ let eyes = false,
   kit
 const demos = Object.keys(spells)
 const spellChoice = $('#spell')
-for (const id of demos) spellChoice.add(new Option(spells[id].name, id))
+for (const id of demos) spellChoice.add(new Option(label(spells[id].name), id))
 spellChoice.onchange = () => choose(spellChoice.selectedIndex - 1)
 const pov = $('#pov')
 pov.onclick = () => {
   eyes = !eyes
   canvas.style.cursor = eyes ? 'default' : 'grab'
-  pov.textContent = eyes ? 'Außenansicht' : 'Ich-Perspektive'
+  pov.textContent = label(eyes ? 'Außenansicht' : 'Ich-Perspektive')
   pov.setAttribute('aria-pressed', String(eyes))
-  $('figcaption').textContent = eyes ? 'Ich-Perspektive' : 'Seitlich ziehen zum Drehen'
+  $('figcaption').textContent = label(eyes ? 'Ich-Perspektive' : 'Seitlich ziehen zum Drehen')
 }
 let figure,
   weapon,
@@ -71,9 +72,9 @@ let figure,
   yaw = -0.73,
   last = 0,
   playing = !matchMedia('(prefers-reduced-motion)').matches
-for (const [id, w] of Object.entries(weapons)) select.add(new Option(w.name, id))
-select.add(new Option('Zauber', 'spell'))
-select.add(new Option('Bewegung', 'gang'))
+for (const [id, w] of Object.entries(weapons)) select.add(new Option(label(w.name), id))
+select.add(new Option(label('Zauber'), 'spell'))
+select.add(new Option(label('Bewegung'), 'gang'))
 const walks = [
   { title: 'Gehen', speed: SPEED },
   { title: 'Sprinten', speed: SPEED * 1.56 },
@@ -117,7 +118,7 @@ function choose(index) {
   $('nav')
     .querySelectorAll('button')
     .forEach((el, i) => el.setAttribute('aria-pressed', String(i === index + 1)))
-  $('#info').textContent = gait
+  const info = gait
     ? gait.title +
       ' · Ein vollständiger Schrittzyklus. Mit dem Schieberegler kannst du die Bewegung Bild für Bild ansehen.'
     : weapon === 'spell'
@@ -125,10 +126,11 @@ function choose(index) {
       : index < 0
         ? weapons[weapon].name + ' · Standardangriff · ' + costText(weapon)
         : techniqueInfo(weapon, index)
+  $('#info').textContent = label(info)
 }
 function change() {
   weapon = select.value
-  $('h1').textContent = weapon === 'gang' ? 'Bewegung' : 'Waffenübungen'
+  $('h1').textContent = label(weapon === 'gang' ? 'Bewegung' : 'Waffenübungen')
   kit = {
     weapon: weapon === 'gang' ? 'blade' : weapon === 'spell' ? 'magic' : weapon,
     outfit: 2,
@@ -145,7 +147,7 @@ function change() {
         : ['Standard', ...techniques[weapon].map((v) => v.name)]
   for (const [i, name] of names.entries()) {
     const b = document.createElement('button')
-    b.textContent = name
+    b.textContent = label(name)
     b.onclick = () => choose(i - 1)
     $('nav').append(b)
   }
@@ -166,7 +168,7 @@ else if (['0', '1', '2', '3'].includes(params.get('angriff'))) choose(Number(par
 if (new URLSearchParams(location.search).get('blick') === 'ich') pov.click()
 function run(value) {
   playing = value
-  play.textContent = value ? 'Pause' : 'Abspielen'
+  play.textContent = label(value ? 'Pause' : 'Abspielen')
 }
 run(playing)
 play.onclick = () => run(!playing)

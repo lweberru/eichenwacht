@@ -1111,7 +1111,7 @@ Jeder Versuch mit Futter übt Tierzähmung. Schwäche kampfbereite Tiere vorher.
 | `/verbrauch an` | Im Test wieder Zutaten, Pfeile und Waffenschärfe verbrauchen |
 | `/verbrauch aus` | Im Test ohne Zutaten, Pfeile und Verschleiß kämpfen (Voreinstellung) |
 | `/test aus` | Ursprüngliche Werte und Zauber wiederherstellen |
-| `/skill Magie 80` | Eine Fertigkeit setzen. „alle“ setzt alle 46. |
+| `/skill Magie 80` | Eine Fertigkeit setzen. „alle“ setzt alle Fertigkeiten. |
 | `/wert Stärke 90` | Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen |
 | `/zauber Feuerwand an` | Einen Spruch oder „alle“ lernen bzw. mit „aus“ vergessen |
 | `/heilen` | Leben, Mana und Ausdauer auffüllen |

@@ -1,3 +1,4 @@
+import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
 import { agentPanel, agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
 import { atelier, readLook, preview, portrait } from './wardrobe.js'
@@ -122,7 +123,7 @@ export function gate(transmit, leave, audio) {
     root.dataset.stage = mode
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
- <div class="pane">${inner}<div id="account-error" role="alert"></div></div>
+ <div class="pane">${languagePicker()}${inner}<div id="account-error" role="alert"></div></div>
  <div class="sound-strip">${button('Spielton starten', 'playSound')}<span role="status" id="gate-sound"></span></div>
  <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; <span data-online>${online}</span> online</div><div class="legal"><a href="/">Startseite</a> · <a href="/handbuch">Handbuch</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
     soundButton()
@@ -168,7 +169,7 @@ export function gate(transmit, leave, audio) {
     mode = 'roster'
     const a = account
     let html =
-      '<div class="topline"><b>' +
+      '<div class="topline"><b translate="no">' +
       esc(a.account) +
       '</b>' +
       button('Abmelden', 'logout') +
@@ -196,7 +197,7 @@ export function gate(transmit, leave, audio) {
         '<p>Erstelle deine erste Figur und betrete Lichtfurt. Fertigkeiten lernst du beim Spielen.</p>'
     html += '<div class="roster-list">'
     for (const c of a.chars)
-      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong>${esc(c.name)}</strong><small>${c.online ? 'Online · ' : c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? button('Übernehmen', 'takeover', c.id) : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
+      html += `<div class="character"><span class="art" style="border-color:${colors[c.color]}"></span><div><b style="color:${colors[c.color]}">◆</b> <strong translate="no">${esc(c.name)}</strong><small>${c.online ? 'Online · ' : c.away ? 'Ungeschützt · ' : ''}${esc(c.zone)} · ${c.hp} LP · ${c.gold} Gold</small></div>${c.online ? button('Übernehmen', 'takeover', c.id) : button(c.fallen ? 'Wiederkehr' : c.away ? 'Zurückkehren' : 'Spielen', 'select', c.id)}</div>`
     html += '</div>'
     if (a.chars.length < a.limit) {
       for (const c of a.old)
@@ -297,7 +298,7 @@ export function gate(transmit, leave, audio) {
     if (busy || !key) return
     const pair = nacl.box.keyPair(),
       nonce = nacl.randomBytes(nacl.box.nonceLength)
-    const raw = new TextEncoder().encode(JSON.stringify(payload))
+    const raw = new TextEncoder().encode(JSON.stringify({...payload,...loginLanguage()}))
     const box = nacl.box(raw, nonce, key, pair.secretKey)
     busy = true
     const btn = q('button[type=submit]')
@@ -524,7 +525,7 @@ export function gate(transmit, leave, audio) {
           q('#account-error')?.textContent !== 'Gespeichert.'
         )
           return true
-        const ok = q('#account-error')?.textContent === 'Gespeichert.'
+        const ok = q('#account-error')?.textContent === t('Gespeichert.')
         admin(m)
         if (ok) q('#account-error').textContent = 'Gespeichert.'
         return true

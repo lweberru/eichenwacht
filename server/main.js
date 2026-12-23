@@ -1,3 +1,5 @@
+import { requestLanguage, languageQuery } from './language.js'
+import { chatTranslator, questTranslator } from './translation.js'
 import { biographer } from './biography.js'
 import { completion } from './model.js'
 import { commandModel } from './assaults.js'
@@ -28,6 +30,11 @@ const handoff = transfers(file, release.build)
 const index = Buffer.from(
   fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build),
 )
+const englishIndex = Buffer.from(index.toString()
+  .replace('<html lang="de">','<html lang="en">')
+  .replace('game.webmanifest?v=3', 'game.webmanifest?lang=en')
+  .replace('Eichenwacht spielen · Anmeldung &amp; Spielwelt', 'Play Eichenwacht · Sign in &amp; enter the world')
+  .replace(/<meta name="description".*?\/>/, '<meta name="description" content="Sign in to Eichenwacht, choose your character and explore Lichtfurt in a shared 3D world in your browser." />'))
 const game = new Game(
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
   {
@@ -38,6 +45,8 @@ const game = new Game(
   conversationModel(process.env),
   commandModel(process.env),
 )
+game.translate = chatTranslator(process.env)
+game.translateQuest = questTranslator(process.env)
 game.darknessPenalty = true
 game.damageRoll = Math.random
 game.critRoll = Math.random
@@ -124,6 +133,12 @@ const app = secure
   : http.createServer()
 app.on('request', async (req, res) => {
   let name = req.url.split('?')[0]
+  if (name === '/game.webmanifest' && requestLanguage(req) === 'en') {
+    const app = JSON.parse(fs.readFileSync(path.join(root, 'game.webmanifest'), 'utf8'))
+    return sendBuffer(req, res, 200, mime['.webmanifest'], Buffer.from(JSON.stringify({ ...app, lang:'en' })), {
+      'Vary':'Accept-Language, Cookie', 'Cache-Control':'no-cache',
+    })
+  }
   if (name === '/version.json') {
     return sendBuffer(req, res, 200, 'application/json; charset=utf-8', Buffer.from(JSON.stringify(release)), {
       'Cache-Control': 'no-store',
@@ -184,28 +199,17 @@ app.on('request', async (req, res) => {
     res.writeHead(308, { Location: name.slice(0, -1) + query })
     return res.end()
   }
-  if (name === '/') {
-    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('home', req), {
-      'Cache-Control': 'no-cache',
-    })
-  }
-  if (name === '/handbuch') {
-    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('handbuch', req), {
-      'Cache-Control': 'no-cache',
-    })
-  }
-  if (name === '/impressum') {
-    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('impressum', req), {
-      'Cache-Control': 'no-cache',
-    })
-  }
-  if (name === '/datenschutz') {
-    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', pages.render('datenschutz', req), {
-      'Cache-Control': 'no-cache',
-    })
-  }
-  if (name === '/spielen' || name === '/index.html') {
-    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', index, {
+  const gamePage = name === '/spielen' || name === '/index.html'
+  const page = name === '/' ? 'home'
+    : ['/handbuch', '/impressum', '/datenschutz'].includes(name) ? name.slice(1)
+    : /^\/(voelker|gegner|tiere|kreaturen|ortschaften|angriffe|vergleich)\.html$/.exec(name)?.[1]
+  if (gamePage || page) {
+    const lang = requestLanguage(req)
+    const body = gamePage ? (lang === 'en' ? englishIndex : index) : pages.render(page, req, lang)
+    if (languageQuery(req)) res.setHeader('Set-Cookie', 'ew_lang=' + lang + '; Path=/; Max-Age=31536000; SameSite=Lax')
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', body, {
+      'Vary': 'Cookie, Accept-Language',
+      'Content-Language': lang,
       'Cache-Control': 'no-store',
     })
   }

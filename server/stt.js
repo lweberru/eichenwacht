@@ -62,6 +62,7 @@ function spawnWorker(home) {
           pump()
           return
         }
+        if (msg.cleared) return
         if (current) {
           const job = current
           current = null
@@ -128,12 +129,12 @@ function spawnWorker(home) {
 
   return {
     preload: () => start(),
-    run(pcm, sid = '', cache = true) {
+    run(pcm, sid = '', cache = true, lang = 'de') {
       if (queue.length >= MAX_QUEUE) return Promise.reject(new Error('Spracherkennung ausgelastet.'))
       return start().then(
         () =>
           new Promise((resolve, reject) => {
-            queue.push({ payload: { pcm, sid, cache }, resolve, reject, timer: null })
+            queue.push({ payload: { pcm, sid, cache, lang }, resolve, reject, timer: null })
             pump()
           }),
       )
@@ -159,7 +160,7 @@ function spawnWorker(home) {
 export function createSTT({ home, transcribe, preload = true } = {}) {
   const worker = transcribe ? null : home ? spawnWorker(home) : null
   if (worker && preload) worker.preload()
-  const run = transcribe || (worker ? (pcm, sid, cache) => worker.run(pcm, sid, cache) : null)
+  const run = transcribe || worker?.run
   if (!run) return null
 
   const factory = (player, send) => {
@@ -170,7 +171,8 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
     const sid = String(player?.id || '')
 
     return {
-      hear(m) {
+      hear(m, language) {
+        const lang = language === 'en' ? 'en' : 'de'
         if (closed || !m || typeof m.pcm !== 'string') return
         const id = Number.isSafeInteger(m.id) ? m.id : 0
         const reply = (payload) => {
@@ -191,7 +193,7 @@ export function createSTT({ home, transcribe, preload = true } = {}) {
         busy = true
         lastAt = now
         recent.push(now)
-        Promise.resolve(run(m.pcm, sid, m.cache !== false))
+        Promise.resolve(run(m.pcm, sid, m.cache !== false, lang))
           .then((text) => {
             busy = false
             const clean = String(text || '')

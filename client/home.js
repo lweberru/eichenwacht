@@ -1,3 +1,5 @@
+const en = document.documentElement.lang === 'en'
+const officialDescription = document.querySelector('.server-card.official .server-desc')?.textContent.trim()
 const listEl = document.getElementById('server-list')
 const summaryEl = document.getElementById('directory-summary')
 const heroLiveEl = document.getElementById('hero-live')
@@ -25,8 +27,24 @@ const esc = (s) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;')
 
-const playerLabel = (n) => (n === 1 ? '1 Spieler online' : `${n} Spieler online`)
-const serverLabel = (n) => (n === 1 ? '1 Server online' : `${n} Server online`)
+const playerLabel = (n) => en ? `${n} ${n === 1 ? 'player' : 'players'} online` : `${n} Spieler online`
+const serverLabel = (n) => en ? `${n} ${n === 1 ? 'server' : 'servers'} online` : `${n} Server online`
+
+// Only known defaults are localized. Preserve custom descriptions and server names.
+function directoryText(value) {
+  if (!en) return value
+  switch (value) {
+    case 'Deutschland (EU)': return 'Germany (EU)'
+    case 'Deutsch': return 'German'
+    case 'Englisch': return 'English'
+    case 'Deutsch & Englisch': return 'English & German'
+    case 'Freie Spielwelt von Eichenwacht.': return 'Free Eichenwacht world.'
+    case 'Community-Spielwelt von Eichenwacht.': return 'Eichenwacht community world.'
+    case 'Offizielle deutsch- und englischsprachige Spielwelt mit allen Provinzen, Dungeons, KI-Abenteurern, Sprachausgabe und Freihand-Spracheingabe.':
+      return officialDescription || value
+    default: return value
+  }
+}
 
 function safeHref(url) {
   if (typeof url !== 'string') return '/spielen'
@@ -45,9 +63,11 @@ function renderServer(s) {
   const external = !s.local && /^https?:\/\//.test(href)
   const rel = external ? ' target="_blank" rel="noopener noreferrer"' : ''
   const roleBadge = s.official
-    ? '<span class="badge badge-gold">Offizieller Server</span>'
-    : '<span class="badge">Community-Server</span>'
-  const pvpText = s.pvp ? 'PvP außerhalb von Orten' : 'Friedlich (kein PvP)'
+    ? `<span class="badge badge-gold">${en ? 'Official server' : 'Offizieller Server'}</span>`
+    : `<span class="badge">${en ? 'Community server' : 'Community-Server'}</span>`
+  const pvpText = en
+    ? (s.pvp ? 'PvP outside towns' : 'Peaceful (no PvP)')
+    : (s.pvp ? 'PvP außerhalb von Orten' : 'Friedlich (kein PvP)')
   const capText = s.capacity ? ` / ${s.capacity}` : ''
   return `<article class="server-card${s.official ? ' official' : ''}">
     <div>
@@ -56,17 +76,17 @@ function renderServer(s) {
         <h3>${esc(s.name)}</h3>
         ${roleBadge}
       </div>
-      <p class="server-desc">${esc(s.description || '')}</p>
+      <p class="server-desc">${esc(directoryText(s.description || ''))}</p>
       <div class="server-meta">
-        <span>Region: ${esc(s.region || 'EU')}</span>
-        <span>Sprache: ${esc(s.language || 'Deutsch')}</span>
+        <span>Region: ${esc(directoryText(s.region || 'EU'))}</span>
+        <span>${en ? 'Languages' : 'Sprachen'}: ${esc(directoryText(s.language || 'Deutsch'))}</span>
         <span>${esc(pvpText)}</span>
         <span>Version ${esc(s.version || '')}</span>
       </div>
     </div>
     <div class="server-action">
       <span class="online-count">${esc(playerLabel(Number(s.online) || 0))}${esc(capText)}</span>
-      <a class="btn btn-primary btn-sm" href="${esc(href)}"${rel}>Jetzt spielen →</a>
+      <a class="btn btn-primary btn-sm" href="${esc(href)}"${rel}>${en ? 'Play now' : 'Jetzt spielen'} →</a>
     </div>
   </article>`
 }
@@ -95,7 +115,7 @@ async function refresh() {
     }
   } catch {
     if (summaryEl && !summaryEl.textContent.trim()) {
-      summaryEl.textContent = 'Serverstatus wird geladen …'
+      summaryEl.textContent = en ? 'Loading server status …' : 'Serverstatus wird geladen …'
     }
   } finally {
     loading = false

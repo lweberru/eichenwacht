@@ -1,4 +1,5 @@
 import { farms } from './farms.js'
+import { t } from './i18n.js'
 import { castle, landmarks, ruins, spells } from './world.js'
 import { depths, species } from './depths.js'
 import { camps, bastions } from './frontier.js'
@@ -65,27 +66,30 @@ export function normalized(s) {
     .trim()
     .replace(/\s+/g, ' ')
 }
-export const help = [
-  ['/test 100', 'Eigene Werte, Fertigkeiten und Sprüche vorübergehend maximieren'],
-  ['/verbrauch an', 'Im Test wieder Zutaten, Pfeile und Waffenschärfe verbrauchen'],
-  ['/verbrauch aus', 'Im Test ohne Zutaten, Pfeile und Verschleiß kämpfen (Voreinstellung)'],
-  ['/test aus', 'Ursprüngliche Werte und Zauber wiederherstellen'],
-  ['/skill Magie 80', 'Eine Fertigkeit setzen. „alle“ setzt alle 46.'],
-  ['/wert Stärke 90', 'Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen'],
-  ['/zauber Feuerwand an', 'Einen Spruch oder „alle“ lernen bzw. mit „aus“ vergessen'],
-  ['/heilen', 'Leben, Mana und Ausdauer auffüllen'],
-  ['/item Glutharz 20', 'Bestand auf eine Menge setzen. Null entfernt den Gegenstand.'],
-  ['/paket', 'Legendäre Ausrüstung, Pfeile, Verbände und Zutaten dauerhaft ergänzen'],
-  ['/ausrüsten Erstes Licht', 'Eine vorhandene Waffe oder Rüstung anlegen'],
-  ['/reparieren', 'Alle Waffen reparieren'],
-  ['/reittier Frostschimmel an', 'Reittier hinzufügen oder mit „aus“ entfernen'],
-  ['/tier Waldwolf 2', 'Anzahl der Begleiter einer Art setzen'],
-  ['/look Volk Waldelf', 'Aussehen ändern, etwa /look Kleidung Seidenrobe'],
-  ['/name Arin', 'Figur umbenennen'],
-  ['/tp Dornhafen', 'Zu einem Ort, einer Sehenswürdigkeit oder einem NPC'],
-  ['/tp @Ada', 'Zu einer aktiven Figur, auch mit Leerzeichen im Namen'],
-  ['/tp 245 81', 'Zu freien Koordinaten auf der Oberfläche'],
-  ['/admin', 'Figuren bearbeiten. Mit /admin Ada direkt auswählen.'],
-  ['/für Ada /skill Magie 80', 'Gezielt eine andere Figur ändern, auch offline'],
-  ['/hilfe', 'Diese Befehle anzeigen'],
+const en = (name) => t(name, 'en')
+const examples = [
+  ['/test 100', '/test 100', 'Eigene Werte, Fertigkeiten und Sprüche vorübergehend maximieren'],
+  ['/verbrauch an', '/costs on', 'Im Test wieder Zutaten, Pfeile und Waffenschärfe verbrauchen'],
+  ['/verbrauch aus', '/costs off', 'Im Test ohne Zutaten, Pfeile und Verschleiß kämpfen (Voreinstellung)'],
+  ['/test aus', '/test off', 'Ursprüngliche Werte und Zauber wiederherstellen'],
+  ['/skill Magie 80', '/skill Magic 80', 'Eine Fertigkeit setzen. „alle“ setzt alle Fertigkeiten.'],
+  ['/wert Stärke 90', '/stat Strength 90', 'Grundwert, Leben, Mana, Ausdauer, Gold, Karma oder Kopfgeld setzen'],
+  ['/zauber Feuerwand an', '/spell ' + en('Feuerwand') + ' on', 'Einen Spruch oder „alle“ lernen bzw. mit „aus“ vergessen'],
+  ['/heilen', '/heal', 'Leben, Mana und Ausdauer auffüllen'],
+  ['/item Glutharz 20', '/item ' + en('Glutharz') + ' 20', 'Bestand auf eine Menge setzen. Null entfernt den Gegenstand.'],
+  ['/paket', '/kit', 'Legendäre Ausrüstung, Pfeile, Verbände und Zutaten dauerhaft ergänzen'],
+  ['/ausrüsten Erstes Licht', '/equip ' + en('Erstes Licht'), 'Eine vorhandene Waffe oder Rüstung anlegen'],
+  ['/reparieren', '/repair', 'Alle Waffen reparieren'],
+  ['/reittier Frostschimmel an', '/mount ' + en('Frostschimmel') + ' on', 'Reittier hinzufügen oder mit „aus“ entfernen'],
+  ['/tier Waldwolf 2', '/pet ' + en('Waldwolf') + ' 2', 'Anzahl der Begleiter einer Art setzen'],
+  ['/look Volk Waldelf', '/look Ancestry Wood elf', 'Aussehen ändern, etwa /look Kleidung Seidenrobe'],
+  ['/name Arin', '/name Arin', 'Figur umbenennen'],
+  ['/tp Dornhafen', '/teleport Dornhafen', 'Zu einem Ort, einer Sehenswürdigkeit oder einem NPC'],
+  ['/tp @Ada', '/tp @Ada', 'Zu einer aktiven Figur, auch mit Leerzeichen im Namen'],
+  ['/tp 245 81', '/tp 245 81', 'Zu freien Koordinaten auf der Oberfläche'],
+  ['/admin', '/admin', 'Figuren bearbeiten. Mit /admin Ada direkt auswählen.'],
+  ['/für Ada /skill Magie 80', '/for Ada /skill Magic 80', 'Gezielt eine andere Figur ändern, auch offline'],
+  ['/hilfe', '/help', 'Diese Befehle anzeigen'],
 ]
+export const help = examples.map(([cmd, , text]) => [cmd, text])
+export const englishHelp = examples.map(([, cmd, text]) => [cmd, text])

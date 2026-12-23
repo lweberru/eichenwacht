@@ -1,3 +1,4 @@
+import { confirmText as confirm, t } from './i18n.js'
 import { speech } from './speech.js'
 import { residents } from './quests.js'
 
@@ -48,7 +49,10 @@ export function beginDialogue(main, id, send, reading) {
     if (own) row.className = 'mine'
     label.textContent = who
     row.insertAdjacentHTML('beforeend', reading.line(id, text, false, own ? 'own' : 'npc'))
-    row.append(label, document.createTextNode(text))
+    const words = document.createElement('span')
+    if (own) words.translate = false
+    words.textContent = text
+    row.append(label, words)
     log.append(row)
   }
   function display(message = '') {
@@ -69,7 +73,7 @@ export function beginDialogue(main, id, send, reading) {
     log.scrollTop = log.scrollHeight
   }
   seed.onclick = () => {
-    input.value = question
+    input.value = t(question)
     input.focus()
   }
   get('form').onsubmit = (e) => {

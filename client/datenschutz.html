@@ -107,6 +107,10 @@
           löschen.
         </p>
         <p>
+          Die Sprachwahl speichern wir im Cookie <code>ew_lang</code> und im lokalen Browserspeicher.
+          So öffnen sich Website und Spiel in deiner Sprache.
+        </p>
+        <p>
           Wenn du „Auf diesem Gerät angemeldet bleiben“ auswählst, speichert der Browser zusätzlich einen
           Anmeldenachweis im lokalen Speicher. Der Server hält für bis zu sechs Geräte pro Konto jeweils
           einen Prüfwert vor. Eine automatische Anmeldung verlängert die Gültigkeit um 30 Tage.
@@ -132,13 +136,27 @@
       </section>
 
       <section class="doc-section">
-        <h2>7. KI-gestützte Gespräche &amp; Aufträge</h2>
+        <h2>7. KI-gestützte Gespräche, Aufträge &amp; Chatübersetzung</h2>
         <p>
           Wenn du im Spiel aktiv ein freies Gespräch mit einem Bewohner oder einem KI-Abenteurer führst, wird der
           entsprechende Spielkontext samt deiner direkt an die Figur gerichteten Äußerung an das vom Serverbetreiber
           konfigurierte Sprachmodell (auf diesem Server: STACKIT Model Serving in der EU) übermittelt, um eine
           passende Antwort im Spiel zu erzeugen. Kontopasswörter oder private Kontodaten werden dabei nicht
           übertragen.
+        </p>
+        <p>
+          Die automatische Übersetzung zwischen Deutsch und Englisch ist standardmäßig aktiv.
+          Der Server übersetzt eine Nachricht in Weltchat, Gildenchat oder Flüstern nur, wenn
+          die Nachricht von der Spielsprache des berechtigten Empfängers abweicht und beide Seiten
+          die Übersetzung aktiviert haben. Bei unklarer Sprache gilt die Spielsprache des Absenders.
+          Auch Antworten von KI-Figuren vor Ort können übersetzt werden. Du kannst den Originaltext
+          ansehen und die Übersetzung in den Einstellungen für deine ein- und ausgehenden Nachrichten
+          ausschalten. Häufige Wendungen übersetzt der Spielserver selbst. Sonst kann er den
+          Nachrichtentext ohne Kontodaten an dasselbe Sprachmodell senden. Bekannte Figuren- und
+          Ortsnamen werden nach Möglichkeit ersetzt. Es gibt keinen zusätzlichen Übersetzungsdienst.
+          Übersetzungen können fehlerhaft sein. Der Server speichert keine Chatübersetzungen im
+          Spielstand. Übersetzungen im Weltchat hält er höchstens zwei Minuten im Arbeitsspeicher
+          vor. Von der KI erstellte Aufträge und deren Übersetzungen können Teil des Spielstands sein.
         </p>
       </section>
 

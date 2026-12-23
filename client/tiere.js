@@ -1,3 +1,4 @@
+import { en, label } from './galleryLanguage.js'
 import { farmAnimals as farm } from './fieldguide.js'
 import * as T from './vendor/three.module.min.js'
 import { beastTypes, preloadBeast, realisticBeast } from './beasts.js'
@@ -207,13 +208,14 @@ function select(id) {
   type = id
   const v = entry(type), horse = mounts[type]
   const role = horse ? 'Reittier' : farm[type] ? 'Hoftier' : v.companion ? 'Wildtier · Begleiter' : 'Wildtier'
-  byId('category').textContent = role
-  byId('name').textContent = v.name
-  byId('description').textContent = notes[type]
-  document.title = v.name + ' · Tierwelt · Eichenwacht'
+  byId('category').textContent = label(role)
+  byId('name').textContent = label(v.name)
+  byId('description').textContent = label(notes[type])
+  document.title = label(v.name) + ' · ' + label('Tierwelt') + ' · Eichenwacht'
+  const required = en ? 'Rank ' : 'ab '
   const rows = horse ? [
-    ['Tierzähmung', 'ab ' + v.need], ['Reiten', v.ride ? 'ab ' + v.ride : 'ab Beginn'],
-    ['Futter', v.amount + ' × ' + names[v.food]], ['Reitbonus', '+' + Math.round((v.pace - 1) * 100) + ' %'],
+    ['Tierzähmung', required + v.need], ['Reiten', v.ride ? required + v.ride : 'ab Beginn'],
+    ['Futter', v.amount + ' × ' + names[v.food]], ['Reitbonus', '+' + Math.round((v.pace - 1) * 100) + (en ? '%' : ' %')],
   ] : [
     ['Lebenspunkte', v.hp], ...(v.dmg ? [['Grundschaden', v.dmg]] : []),
     ...(v.companion ? [['Futter', names[v.food]], ['Begleitschaden', v.companion]] : []),
@@ -224,18 +226,18 @@ function select(id) {
     : v.companion ? [['Wild', 'wild'], ['Begleiter', 'pet'], ['Wild und zahm', 'both']] : []
   if (type === 'dun') modes.push(['Zuggeschirr', 'coach'])
   const old = tack.value
-  tack.replaceChildren(...modes.map(([text, value]) => new Option(text, value)))
+  tack.replaceChildren(...modes.map(([text, value]) => new Option(label(text), value)))
   if (modes.some(([, key]) => key === old)) tack.value = old
   byId('loadout').hidden = !modes.length
-  byId('loadout').firstChild.textContent = horse ? 'Ausstattung' : 'Verhalten'
-  byId('gaits').querySelector('[data-gait=run]').textContent = horse ? 'Galopp' : 'Sprint'
+  byId('loadout').firstChild.textContent = label(horse ? 'Ausstattung' : 'Verhalten')
+  byId('gaits').querySelector('[data-gait=run]').textContent = label(horse ? 'Galopp' : 'Sprint')
   return show()
 }
 function button(id, spec) {
   const b = byId(id)
   b.hidden = !spec
   if (spec) {
-    b.textContent = spec[0]
+    b.textContent = label(spec[0])
     b.onclick = () => play(spec[1])
   }
 }
@@ -243,10 +245,10 @@ async function show() {
   const current = ++revision, id = type, mode = tack.value
   const rider = mode === 'male' || mode === 'female'
   const gear = mode === 'coach' ? 'coach' : mode === 'saddle'
-  byId('gaits').querySelector('[data-gait=walk]').textContent = id === 'wolf' && mode !== 'pet' ? 'Anschleichen' : 'Schritt'
+  byId('gaits').querySelector('[data-gait=walk]').textContent = label(id === 'wolf' && mode !== 'pet' ? 'Anschleichen' : 'Schritt')
   const kit = { mount: id, realisticMount: true, classicMount: true, look: { gender: mode === 'female' ? 1 : 0, race: 0 }, outfit: 2 }
   notice.hidden = false
-  notice.textContent = 'Das Tier wird geladen …'
+  notice.textContent = label('Das Tier wird geladen …')
   const [ready] = await Promise.all([preloadBeast(id), rider && preloadAvatar(mode, kit, 'archery')])
   if (current !== revision) return
   const modern = ready && (rider ? realisticHero('hero', 0, 'archery', '', kit) : realisticBeast(id, gear))
@@ -260,13 +262,13 @@ async function show() {
   riding = rider
   compare.disabled = !modern && !pets
   const captions = byId('captions').children
-  captions[0].textContent = pets ? 'Wild' : 'Klassisch'
-  captions[1].textContent = pets ? 'Begleiter' : 'Realistisch'
+  captions[0].textContent = label(pets ? 'Wild' : 'Klassisch')
+  captions[1].textContent = label(pets ? 'Begleiter' : 'Realistisch')
   compare.setAttribute('aria-pressed', String(pair.length === 2))
-  compare.textContent = pair.length === 2 ? 'Einzelansicht' : 'Vergleichen'
+  compare.textContent = label(pair.length === 2 ? 'Einzelansicht' : 'Vergleichen')
   byId('captions').hidden = pair.length !== 2
   notice.hidden = !!modern
-  if (!modern) notice.textContent = '3D-Modell nicht verfügbar · Klassische Ansicht'
+  if (!modern) notice.textContent = label('3D-Modell nicht verfügbar · Klassische Ansicht')
   button('action', mounts[id] ? ['Springen', 'jump'] : signature[id])
   button('extra', riding ? ['Bogenschuss', 'shot'] : mode === 'wild' && mounts[id] ? ['Grasen', 'feed']
     : mode === 'pet' || pets ? ['Füttern', 'feed'] : id === 'pig' ? ['Flüchten', 'flee'] : id === 'cow' ? ['Wenden', 'turn'] : null)

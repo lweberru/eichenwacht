@@ -1,4 +1,5 @@
 import { perform } from './performance.js'
+import { sendChat } from './translation.js'
 import { guildLevel } from '../client/guildOrders.js'
 import { orderView, manageOrder } from './guildOrders.js'
 import { randomUUID } from 'node:crypto'
@@ -160,7 +161,7 @@ export class Guilds {
   chat(s, m) {
     const { p } = s,
       g = this.find(p.guild)
-    if (!g || m.guild !== g.id || this.game.now < s.chatAt) return
+    if (!g?.id || m.guild !== g.id || this.game.now < s.chatAt) return
     const text = clean(m.text).slice(0, 160)
     if (!text) return
     if (!this.game.checkChat(s, text, { duplicate: false })) {
@@ -169,9 +170,13 @@ export class Guilds {
     }
     s.chatAt = this.game.now + 650
     // Distinct packet, never a world chat, speech bubble or voice request.
-    for (const other of this.game.online.values())
-      if (!other.away && guildmates(p, other.p))
-        other.send({ guildChat: text, guild: g.id, name: p.name })
+    sendChat(
+      this.game,
+      s,
+      this.game.online.values(),
+      { guildChat: text, guild: g.id, name: p.name },
+      (other) => other.p.guild === g.id,
+    )
   }
   join(p, g, rank = 1) {
     p.guild = g.id

@@ -1,5 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { requestLanguage } from './language.js'
+import { englishTemplate } from './siteEnglish.js'
 
 const esc = (s) =>
   String(s)
@@ -11,7 +13,8 @@ const esc = (s) =>
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '')
 
-function operatorHtml(env) {
+function operatorHtml(env, lang) {
+  const en = lang === 'en'
   const name = clean(env.IMPRESSUM_NAME)
   const address = clean(env.IMPRESSUM_ADDRESS)
   const email = clean(env.IMPRESSUM_EMAIL)
@@ -30,12 +33,20 @@ function operatorHtml(env) {
           .join('<br />')}</p>`,
       )
     const contact = []
-    if (email) contact.push(`E-Mail: <a href="mailto:${esc(email)}">${esc(email)}</a>`)
-    if (phone) contact.push(`Telefon: ${esc(phone)}`)
+    if (email) contact.push(`${en ? 'Email' : 'E-Mail'}: <a href="mailto:${esc(email)}">${esc(email)}</a>`)
+    if (phone) contact.push(`${en ? 'Phone' : 'Telefon'}: ${esc(phone)}`)
     if (contact.length) lines.push(`<p>${contact.join('<br />')}</p>`)
     if (note) lines.push(`<p>${esc(note)}</p>`)
     return lines.join('\n')
   }
+
+  if (en) return [
+    '<div class="legal-notice">',
+    '  <p><strong>Eichenwacht – A private, noncommercial game project</strong></p>',
+    '  <p>This privately run game server is free, ad-free and noncommercial.</p>',
+    '  <p><a href="https://github.com/lweberru/eichenwacht" target="_blank" rel="noopener noreferrer">Contact and project page on GitHub</a></p>',
+    '</div>',
+  ].join('\n')
 
   return [
     '<div class="legal-notice">',
@@ -61,26 +72,50 @@ export function resolveOrigin(req, env = process.env) {
 }
 
 export function createPages({ root, release, env = process.env }) {
-  const templates = {
-    home: fs.readFileSync(path.join(root, 'home.html'), 'utf8'),
-    handbuch: fs.readFileSync(path.join(root, 'handbuch.html'), 'utf8'),
-    impressum: fs.readFileSync(path.join(root, 'impressum.html'), 'utf8'),
-    datenschutz: fs.readFileSync(path.join(root, 'datenschutz.html'), 'utf8'),
-  }
   const year = String(new Date().getFullYear())
   const today = new Date().toISOString().slice(0, 10)
-  const operator = operatorHtml(env)
   const serverName = esc(clean(env.SERVER_NAME) || 'Eichenwacht · Lichtfurt')
+  const templates = { de: {}, en: {} }
+  const main = ['home', 'handbuch', 'impressum', 'datenschutz']
+  const galleries = ['voelker', 'tiere', 'gegner', 'kreaturen', 'ortschaften', 'angriffe', 'vergleich']
 
-  function render(key, req) {
-    const origin = resolveOrigin(req, env)
-    const html = templates[key]
-      .replaceAll('__ORIGIN__', esc(origin))
-      .replaceAll('__VERSION__', esc(release.version))
-      .replaceAll('__YEAR__', year)
-      .replaceAll('__SERVER_NAME__', serverName)
-      .replaceAll('__OPERATOR_BLOCK__', operator)
-    return Buffer.from(html, 'utf8')
+  // Pre-render both languages so crawlers, screen readers and visitors without
+  // JavaScript see the same page. Only the public origin varies per request.
+  for (const key of [...main, ...galleries]) {
+    const source = fs.readFileSync(path.join(root, key + '.html'), 'utf8')
+    const route = key === 'home' ? '/' : '/' + key + (galleries.includes(key) ? '.html' : '')
+    for (const lang of ['de', 'en']) {
+      const en = lang === 'en'
+      const other = en ? 'de' : 'en'
+      const title = en ? 'Deutsch' : 'English'
+      const switcher = `<a class="site-language" href="?lang=${other}" lang="${other}" hreflang="${other}" title="${title}" aria-label="${title}">${other.toUpperCase()}</a>`
+      const canonical = '__ORIGIN__' + route
+      const current = canonical + (en ? '?lang=en' : '')
+      let html = en ? englishTemplate(source) : source
+      const anchor = main.includes(key) ? '</nav>' : '</header>'
+      html = html.replace(anchor, anchor === '</nav>' ? anchor + switcher : switcher + anchor)
+        .replace('</head>', `<link rel="stylesheet" href="/siteLanguage.css" />
+    <link rel="alternate" hreflang="de" href="${canonical}?lang=de" />
+    <link rel="alternate" hreflang="en" href="${canonical}?lang=en" />
+    <script type="module" src="/siteLanguage.js"></script>
+  </head>`)
+        .replace(`rel="canonical" href="${canonical}"`, `rel="canonical" href="${current}"`)
+        .replace(`property="og:url" content="${canonical}"`, `property="og:url" content="${current}"`)
+        .replaceAll(`"url": "${canonical}"`, `"url": "${current}"`)
+        .replaceAll('__VERSION__', () => esc(release.version))
+        .replaceAll('__YEAR__', year)
+        .replaceAll('__SERVER_NAME__', () => serverName)
+        .replaceAll('__OPERATOR_BLOCK__', () => operatorHtml(env, lang))
+      if (en && ['impressum', 'datenschutz'].includes(key)) {
+        html = html.replace('</h1>', '</h1><p>This English translation is provided for convenience. The <a href="?lang=de" hreflang="de">German version</a> is authoritative.</p>')
+      }
+      templates[lang][key] = html
+    }
+  }
+
+  function render(key, req = {}, lang = requestLanguage(req)) {
+    const origin = esc(resolveOrigin(req, env))
+    return Buffer.from(templates[lang][key].replaceAll('__ORIGIN__', () => origin), 'utf8')
   }
 
   function robots(req) {
@@ -104,6 +139,7 @@ export function createPages({ root, release, env = process.env }) {
       { path: '/', changefreq: 'daily', priority: '1.0' },
       { path: '/spielen', changefreq: 'weekly', priority: '0.9' },
       { path: '/handbuch', changefreq: 'weekly', priority: '0.8' },
+      { path: '/angriffe.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/vergleich.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/voelker.html', changefreq: 'monthly', priority: '0.5' },
       { path: '/ortschaften.html', changefreq: 'monthly', priority: '0.5' },

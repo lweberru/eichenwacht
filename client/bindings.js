@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import { actions, hints, spells, skills, names, recipes } from './world.js'
 import { gear, requirements, statText, worn, usable, equipped, qualities } from './equipment.js'
 import { elixirs } from './arcana.js'
@@ -178,7 +179,7 @@ for (const [mode, moves] of Object.entries(techniques)) {
         ' ' +
         thresholds[special] +
         ' · ' +
-        techniqueRange(mode, t).toLocaleString('de-DE') +
+        techniqueRange(mode, t).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
         ' m · ',
     })
 }

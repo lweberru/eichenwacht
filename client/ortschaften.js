@@ -1,3 +1,4 @@
+import { en, label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { blueprints, furniture } from './estate.js'
 import { boatPlans } from './boats.js'
@@ -52,7 +53,12 @@ Object.assign(buildings, { cache: 'Schatztruhe', loot: 'Beutetruhe', rock: 'Eise
 Object.assign(buildings, sites, { bivouac: 'Nachtlager' })
 const get = (id) => document.getElementById(id)
 const select = get('building'), stage = get('stage'), status = get('status'), slider = get('light')
-for (const [key, name] of Object.entries(buildings)) select.add(new Option(name, key))
+// The craft and the building share a name in German.
+const shops = { tailor: 'Tailor’s Shop', woodshop: 'Woodworker’s Shop', 'orc-lodge': 'Orc Camp' }
+for (const [key, name] of Object.entries(buildings)) {
+  const title = en && shops[key] || name.split(' · ').map(label).join(' · ')
+  select.add(new Option(title, key))
+}
 if (Object.hasOwn(buildings, location.hash.slice(1))) select.value = location.hash.slice(1)
 
 const canvas = stage.querySelector('canvas')
@@ -84,7 +90,7 @@ function concert(on) {
   playing = on
   if (on) audio ||= soundscape()
   audio?.mute(!on)
-  get('listen').textContent = on ? 'Musik aus' : 'Musik an'
+  get('listen').textContent = label(on ? 'Musik aus' : 'Musik an')
   get('listen').setAttribute('aria-pressed', String(on))
 }
 get('listen').onclick = () => concert(!playing)
@@ -322,8 +328,9 @@ function lighting() {
     if(o.lampBulb)o.lampBulb.visible=night>0.08
   })
   const clock = minute === 60 ? '22:00' : '21:' + String(minute).padStart(2, '0')
-  get('clock').textContent = clock + ' Uhr'
-  slider.setAttribute('aria-valuetext', clock + ' Uhr')
+  const time = en ? clock : clock + ' Uhr'
+  get('clock').textContent = time
+  slider.setAttribute('aria-valuetext', time)
   stage.style.setProperty('--night', night)
   stage.style.setProperty('--sunset', Math.sin(night * Math.PI))
   sky.color.set(0xfff6df).lerp(new T.Color(0x97baff), night)

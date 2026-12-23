@@ -10,7 +10,7 @@ const clean = (s) =>
         .slice(0, MAX_LEN)
     : ''
 
-const TRIVIAL_RE = /^(?:hallo|hi|hey|moin|servus|guten\s+(?:tag|morgen|abend)|tschüss|tschuess|ciao|bye|danke|ok|okay|ja|nein)[\s!.,?]*$/i
+const TRIVIAL_RE = /^(?:hello|thanks|thank you|goodbye|yes|no|hallo|hi|hey|moin|servus|guten\s+(?:tag|morgen|abend)|tschüss|tschuess|ciao|bye|danke|ok|okay|ja|nein)[\s!.,?]*$/i
 
 export function remember(game, playerId, entityKey, fact, now = game.now) {
   if (!game?.db || !playerId || !entityKey) return

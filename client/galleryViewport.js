@@ -1,3 +1,4 @@
+import { label as text } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 
 export const byId = (id) => document.getElementById(id)
@@ -17,8 +18,8 @@ export function release(model) {
 export function facts(rows) {
   byId('facts').replaceChildren(...rows.flatMap(([label, value]) => {
     const dt = document.createElement('dt'), dd = document.createElement('dd')
-    dt.textContent = label
-    dd.textContent = value
+    dt.textContent = text(label)
+    dd.textContent = text(value)
     return [dt, dd]
   }))
 }
@@ -125,7 +126,7 @@ export function galleryViewport({ ids, query, name, modelForIcon, preload, angle
       icon.width = 217
       icon.height = 140
       icon.setAttribute('aria-hidden', 'true')
-      b.append(icon, name(id))
+      b.append(icon, text(name(id)))
       b.onclick = () => choose(id)
       collection.append(b)
       buttons.set(id, b)
@@ -176,7 +177,7 @@ export function galleryViewport({ ids, query, name, modelForIcon, preload, angle
   function run(enabled) {
     playing = enabled
     pause.textContent = playing ? 'Ⅱ' : '▶'
-    pause.title = playing ? 'Pause' : 'Abspielen'
+    pause.title = text(playing ? 'Pause' : 'Abspielen')
     pause.setAttribute('aria-label', pause.title)
   }
   run(!matchMedia('(prefers-reduced-motion: reduce)').matches)

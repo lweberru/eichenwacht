@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import { blueprints, furniture, condition, extension, repairCost, maxHomes, houseCondition } from './estate.js'
 import {
   boatPlans,
@@ -222,7 +223,7 @@ export function boatsSection(state) {
       plan.seats +
       (plan.seats === 1 ? ' Platz' : ' Plätze') +
       ' · ' +
-      plan.speed.toLocaleString('de-DE') +
+      plan.speed.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
       ' m/s</small><h3>' +
       plan.name +
       ' · ' +
@@ -351,7 +352,7 @@ export function boatsSection(state) {
         plan.seats +
         (plan.seats === 1 ? ' Person' : ' Personen (Team)') +
         ' · ' +
-        plan.speed.toLocaleString('de-DE') +
+        plan.speed.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') +
         ' m/s · Haltbarkeit ' +
         plan.hp +
         '</h4>' + preview('boat', i, '3D-Ansicht') + '<p>' +

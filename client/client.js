@@ -1,3 +1,4 @@
+import { initLanguages, receivePreferences, t } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
@@ -353,6 +354,7 @@ const gm = gmPanel(transmit, release, (text, tone) => {
   log(text, tone)
   notice(text, tone)
 })
+initLanguages(transmit)
 const lobby = gate(transmit, leave, audio)
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
@@ -362,6 +364,10 @@ function connect() {
   }
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data)
+    if (m.preferences) {
+      receivePreferences(m.preferences)
+      if (!m.roster) return
+    }
     if (m.narration) return speech.connect(transmit, audio.playSpeech)
     if (m.clip !== undefined) return speech.receive(m)
     if (m.dictation) return stt.connect(transmit)
@@ -471,10 +477,10 @@ function connect() {
         speech.speak('npc', m.chat, m.voiceId)
       }
       log(
-        (m.local ? (m.id === state?.me.id ? 'Du an KI' : 'KI in der Nähe · @' + m.name) : m.name) +
+        (m.local ? (m.id === state?.me.id ? t('Du an KI') : t('KI in der Nähe') + ' · @' + m.name) : m.name) +
           ' · ' +
           m.chat,
-        'world',
+        'world', m,
       )
       effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
@@ -1188,6 +1194,8 @@ function overlays(arr, now) {
     el.style.left = pt.x + 'px'
     el.style.top = pt.y + 'px'
     const textNode = el.querySelector('span')
+    if ((String(id).startsWith('chat') && !style) || ['outlaw','other','deliver'].includes(style) && bar)
+      textNode.translate = false
     setText(textNode, text)
     if (bar && bar.max > 0) {
       if (!el._bar) {
@@ -1215,7 +1223,7 @@ function overlays(arr, now) {
         o.x,
         o.z,
         o.boat ? 3.1 : o.swimming ? 1.38 : o.mount ? 3.9 : 2.65 + leap(o, state.now),
-        o.name +
+        o.name + t(
           (o.automated ? ' · KI' : '') +
           (o.away ? ' · Offline' : o.side ? ' · ' + o.side : '') +
           (o.climbing ? ' · Klettern' : '') +
@@ -1225,7 +1233,7 @@ function overlays(arr, now) {
           (o.guildmate && o.id !== state.me.id ? ' · Gilde' : '') +
           (o.honor ? ' · ' + o.honor : '') +
           (o.bounty ? ' · ' + o.bounty + ' G' : '') +
-          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : ''),
+          (o.max ? ' · ' + Math.ceil(o.hp) + '/' + o.max : '')),
         state.duel
           ? o.hostile
             ? 'outlaw'

@@ -1,6 +1,7 @@
 import { voiceStream } from './voiceStream.js'
-import { ownVoices, ownVoiceById } from './voicePresets.js'
-// Alternate positions in the local German voice list, pitch and speaking rate.
+import { ownVoices, ownVoiceById, voiceSamples } from './voicePresets.js'
+import { language, t } from './i18n.js'
+// Alternate positions in the current language's voice list, pitch and speaking rate.
 // The last two also distinguish speakers when the device has just one voice.
 const profiles = {
   adelheid: [22, 1.01, 0.94],
@@ -40,6 +41,7 @@ function profile(id) {
 }
 
 export function narrator(host) {
+  const serverLabel = () => t('Feste Serverstimmen · Deutsch · Piper MLS. Wähle eine Figur für die Hörprobe.')
   const engine = host.speechSynthesis
   const supported = !!(engine && host.SpeechSynthesisUtterance)
   // Ask the browser to populate its asynchronous voice list before the first greeting.
@@ -71,7 +73,7 @@ export function narrator(host) {
     player = 'own',
     ownVoiceId = '',
     editing = ''
-  let remote
+  let remote, refreshControls
   let onBusy = null
   const notifyBusy = (flag) => onBusy?.(!!flag)
   const stop = () => {
@@ -79,87 +81,112 @@ export function narrator(host) {
     engine?.cancel()
     notifyBusy(false)
   }
+  host.document?.addEventListener?.('ew-language', () => {
+    stop()
+    refreshControls?.()
+  })
   const voices = () =>
     available()
-      .filter((v) => /^de([-_]|$)/i.test(v.lang))
+      .filter((v) => v.lang?.toLowerCase().split(/[-_]/)[0] === language())
       .sort(
         (a, b) =>
           Number(b.localService) - Number(a.localService) ||
-          String(a.voiceURI).localeCompare(String(b.voiceURI), 'de'),
+          String(a.voiceURI).localeCompare(String(b.voiceURI), language()),
       )
   // Browsers often add voices to the list after the first greeting.
   const chosen = new Map()
-  function choose(id) {
-    const all = voices()
-    const assigned = options.assignments[id]
+  // Keep the original German preference keys for existing installations.
+  const voiceKey = (id) => language() === 'en' ? 'en:' + id : id
+  const defaultVoice = () => language() === 'en' ? 'englishVoice' : 'voice'
+  function choose(id, localOnly = false) {
+    const all = voices().filter((v) => !localOnly || v.localService)
+    const assigned = options.assignments[voiceKey(id)]
+    const fallback = options[defaultVoice()]
     const explicit =
       (assigned && all.find((v) => v.voiceURI === assigned)) ||
-      (options.voice && all.find((v) => v.voiceURI === options.voice))
+      (fallback && all.find((v) => v.voiceURI === fallback))
     if (explicit) return explicit
-    const prior = all.find((v) => v.voiceURI === chosen.get(id))
+    const prior = all.find((v) => v.voiceURI === chosen.get(voiceKey(id)))
     if (prior) return prior
     const local = all.filter((v) => v.localService)
     const pool = local.length ? local : all
     if (pool.length) {
       const picked = pool[profile(id)[0] % pool.length]
-      chosen.set(id, picked.voiceURI)
+      chosen.set(voiceKey(id), picked.voiceURI)
       return picked
     }
   }
   function message(line) {
     const status =
       host.document?.querySelector('#speech-note') || host.document?.querySelector('.voice-note')
-    if (status)
-      status.textContent =
-        line ||
-        (remote && status.id === 'speech-note'
-          ? 'Feste Serverstimmen · Deutsch · Piper MLS. Wähle eine Figur für die Hörprobe.'
-          : '')
+    if (status) status.textContent = line || (remote && status.id === 'speech-note' ? serverLabel() : '')
   }
   const enabled = (role) => !!(remote || supported) && !muted && !!options[role]
   function speak(role, text, id = '', test = false) {
     if ((!remote && !supported) || muted || !text || (!test && !options[role])) return
     const speaker = role === 'own' ? player : String(id)
     if (remote) return remote.enqueue(speaker, text, Number(options.rate))
-    const line = new host.SpeechSynthesisUtterance(text)
-    const voice = choose(speaker)
+    return onDevice(speaker, text)
+  }
+  function onDevice(speaker, text, signal) {
+    // During a server outage do not submit private dialogue to a second service.
+    const voice = choose(speaker, !!signal)
+    if (signal && (!voice || signal.aborted)) return false
+    const own = speaker === player
+    const words = language() === 'en' ? voiceSamples.get(text) || (own ? text : t(text, 'en')) : text
+    const line = new host.SpeechSynthesisUtterance(words)
     const [, basePitch, tempo] = profile(speaker)
-    const pitch = role === 'own' && ownVoiceId && ownVoiceById[ownVoiceId] ? ownVoiceById[ownVoiceId].pitch : basePitch
+    const pitch = own && ownVoiceId && ownVoiceById[ownVoiceId] ? ownVoiceById[ownVoiceId].pitch : basePitch
     if (voice) line.voice = voice
-    line.lang = voice?.lang || 'de-DE'
+    line.lang = voice?.lang || (language() === 'en' ? 'en-US' : 'de-DE')
     line.rate = Number(options.rate) * tempo
     line.pitch = pitch
-    const failed = () =>
-      message('Kein Sprachton. Tippe auf „Anhören“ oder prüfe die deutsche Stimme in den Einstellungen.')
-    line.onstart = () => notifyBusy(true)
-    line.onend = () => notifyBusy(false)
-    line.onerror = (e) => {
-      notifyBusy(false)
-      if (!['canceled', 'interrupted'].includes(e.error)) failed()
-    }
-    try {
-      engine.speak(line)
-    } catch {
-      failed()
-    }
+    return new Promise((resolve) => {
+      const finish = (ok) => {
+        signal?.removeEventListener('abort', abort)
+        if (!signal?.aborted) notifyBusy(false)
+        resolve(ok)
+      }
+      const abort = () => finish(false)
+      signal?.addEventListener('abort', abort, { once: true })
+      line.onstart = () => notifyBusy(true)
+      line.onend = () => finish(true)
+      line.onerror = (e) => {
+        finish(false)
+        if (!signal && !['canceled', 'interrupted'].includes(e.error))
+          message(t('Kein Sprachton. Tippe auf „Anhören“ oder prüfe die deutsche Stimme in den Einstellungen.'))
+      }
+      try {
+        engine.speak(line)
+      } catch {
+        line.onerror({})
+      }
+    })
   }
   function controls(root, residents, name, savedOwnVoice = '', onOwnVoice = null) {
+    refreshControls = () => {
+      if (root.isConnected) controls(root, residents, name, ownVoiceId, onOwnVoice)
+      else refreshControls = undefined
+    }
+    // Keep browser voice names and character names literal. This panel refreshes
+    // itself on a language switch to repopulate the matching device voices.
+    root.translate = false
     if (!remote && !supported) {
-      root.textContent = 'Auf diesem Gerät ist keine Sprachausgabe verfügbar.'
+      root.textContent = t('Auf diesem Gerät ist keine Sprachausgabe verfügbar.')
       return
     }
     ownVoiceId = Object.hasOwn(ownVoiceById, savedOwnVoice) ? savedOwnVoice : ''
     root.innerHTML = `
-      <div class="options"><label><input type="checkbox" data-voice="npc"> NPCs</label><label><input type="checkbox" data-voice="own"> Eigene Figur</label></div>
-      <label class="row">Eigene Stimme<select id="own-voice"></select></label>
-      <label class="row">Hörprobe<select id="voice-person"></select></label>
-      <label class="row">Gerätestimme<select data-voice="voice"></select></label>
-      <label class="row">Tempo für alle<input type="range" min="0.7" max="1.4" step="0.05" data-voice="rate"></label>
-      <div class="options"><button id="sample">Anhören</button><button id="silence">Stopp</button></div><small id="speech-note"></small>`
+      <div class="options"><label><input type="checkbox" data-voice="npc"> NPCs</label><label><input type="checkbox" data-voice="own"> ${t('Eigene Figur')}</label></div>
+      <label class="row">${t('Eigene Stimme')}<select id="own-voice"></select></label>
+      <label class="row">${t('Hörprobe')}<select id="voice-person"></select></label>
+      <label class="row">${t('Gerätestimme')}<select data-voice="voice"></select></label>
+      <label class="row">${t('Tempo für alle')}<input type="range" min="0.7" max="1.4" step="0.05" data-voice="rate"></label>
+      <div class="options"><button id="sample">${t('Anhören')}</button><button id="silence">${t('Stopp')}</button></div><small id="speech-note"></small>`
     const ownSelect = root.querySelector('#own-voice'),
       select = root.querySelector('[data-voice=voice]'),
       person = root.querySelector('#voice-person')
-    for (const v of ownVoices) ownSelect.add(new Option(v.label, v.id))
+    for (const v of ownVoices) ownSelect.add(new Option(t(v.label), v.id))
     ownSelect.value = ownVoiceId
     ownSelect.onchange = () => {
       ownVoiceId = Object.hasOwn(ownVoiceById, ownSelect.value) ? ownSelect.value : ''
@@ -169,10 +196,10 @@ export function narrator(host) {
       stop()
       setTimeout(() => speak('own', 'Die Glocken von Lichtfurt rufen uns heim.', player, true), 120)
     }
-    person.add(new Option('Allgemein', ''))
-    person.add(new Option(name + ' · Eigene Figur', player))
-    for (const n of residents) person.add(new Option(n.name, n.id))
-    person.add(new Option('Erzähler', 'chronist'))
+    person.add(new Option(t('Allgemein'), ''))
+    person.add(new Option(name + ' · ' + t('Eigene Figur'), player))
+    for (const n of residents) person.add(new Option(t(n.name), n.id))
+    person.add(new Option(t('Erzähler'), 'chronist'))
     person.value = editing
     if (person.selectedIndex < 0) person.value = editing = ''
     function refresh() {
@@ -180,32 +207,28 @@ export function narrator(host) {
       if (remote) {
         select.parentElement.hidden = true
         select.parentElement.style.display = 'none'
-        message(
-          muted
-            ? 'Der Spielton ist ausgeschaltet.'
-            : 'Feste Serverstimmen · Deutsch · Piper MLS. Wähle eine Figur für die Hörprobe.',
-        )
+        message(muted ? t('Der Spielton ist ausgeschaltet.') : serverLabel())
         return
       }
       const all = voices()
-      select.replaceChildren(new Option(editing ? 'Wie allgemein' : 'Automatisch · je Figur', ''))
+      select.replaceChildren(new Option(t(editing ? 'Wie allgemein' : 'Automatisch · je Figur'), ''))
       for (const v of all)
-        select.add(new Option(v.name + (v.localService ? ' · Gerät' : ' · Netz'), v.voiceURI))
-      select.value = editing ? options.assignments[editing] || '' : options.voice
+        select.add(new Option(v.name + ' · ' + t(v.localService ? 'Gerät' : 'Netz'), v.voiceURI))
+      select.value = (editing ? options.assignments[voiceKey(editing)] : options[defaultVoice()]) || ''
       if (select.selectedIndex < 0) select.selectedIndex = 0
       const active = editing && choose(editing)
       const info = !all.length
-        ? 'Keine deutsche Stimme gemeldet. Der Browser versucht es mit Deutsch. '
+        ? t('Keine deutsche Stimme gemeldet. Der Browser versucht es mit Deutsch.') + ' '
         : active
-          ? 'Aktive Stimme · ' + active.name + '. '
+          ? t('Aktive Stimme') + ' · ' + active.name + '. '
           : all.length > 1
-            ? 'Die Automatik verteilt deutsche Stimmen auf die Figuren. '
-            : 'Die Figuren unterscheiden sich durch Tonhöhe und Tempo. '
+            ? t('Die Automatik verteilt deutsche Stimmen auf die Figuren.') + ' '
+            : t('Die Figuren unterscheiden sich durch Tonhöhe und Tempo.') + ' '
       message(
         muted
-          ? 'Der Spielton ist ausgeschaltet.'
+          ? t('Der Spielton ist ausgeschaltet.')
           : info +
-              'Lokale Stimmen haben in der Automatik Vorrang. Je nach Stimme kann der Sprachdienst deines Geräts Texte über das Netz verarbeiten.',
+              t('Lokale Stimmen haben in der Automatik Vorrang. Je nach Stimme kann der Sprachdienst deines Geräts Texte über das Netz verarbeiten.'),
       )
     }
     if (engine && !remote) engine.onvoiceschanged = refresh
@@ -231,8 +254,10 @@ export function narrator(host) {
       else if (field === 'rate') el.value = options.rate
       el.onchange = () => {
         if (field === 'voice' && editing) {
-          if (el.value) options.assignments[editing] = el.value
-          else delete options.assignments[editing]
+          if (el.value) options.assignments[voiceKey(editing)] = el.value
+          else delete options.assignments[voiceKey(editing)]
+        } else if (field === 'voice') {
+          options[defaultVoice()] = el.value
         } else options[field] = flag ? el.checked : el.value
         saveOptions()
         refresh()
@@ -268,7 +293,7 @@ export function narrator(host) {
             }
           }
         : undefined
-      remote = send ? voiceStream(send, wrappedPlay, message) : undefined
+      remote = send ? voiceStream(send, wrappedPlay, (line) => message(t(line)), supported ? onDevice : undefined) : undefined
     },
     setBusyHandler(fn) {
       onBusy = typeof fn === 'function' ? fn : null
@@ -324,7 +349,7 @@ export function panelSpeech(voice, animate = () => {}) {
   function commit() {
     for (const row of rows) {
       if (!row.automatic) continue
-      const key = JSON.stringify([row.id, row.text])
+      const key = JSON.stringify([language(), row.id, row.text])
       if (heard.has(key)) continue
       // Replace ambient greetings, queue the lines of the same exchange in order.
       if (!heard.size) voice.stop()

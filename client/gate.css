@@ -1395,3 +1395,18 @@ main .meet {
 .row.compact-row {
   padding: 7px 9px;
 }
+
+.language-picker {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:6px 12px;
+  margin-bottom:10px;
+}
+#load .language-picker label, .language-picker label { display:flex; margin:0; align-items:center; gap:6px; color:#f2d89e }
+#panel .language-picker { justify-content:flex-start; margin:12px 0 }
+#panel .language-picker small { line-height:1.4; color:#abc3be }
+.language-picker select[data-language] { width:auto; min-width:7rem; font-size:14px; padding:4px 8px; color:#ffdf9d; background:#162426; border:1px solid #816943; border-radius:5px }
+#chat details { color:#b0d7d0; overflow-wrap:anywhere }
+#chat summary { color:#e4bb77; cursor:pointer; padding:3px 0; width:fit-content; font-size:.9em }

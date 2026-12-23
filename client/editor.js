@@ -1,3 +1,4 @@
+import { confirmText as confirm } from './i18n.js'
 import { ORIGIN } from './land.js'
 import { surface, ready } from './chart.js'
 import { zones as towns } from './provinces.js'

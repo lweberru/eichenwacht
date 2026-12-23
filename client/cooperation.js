@@ -120,7 +120,7 @@ export function partyPanel(state) {
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
   return (
     html +
-    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons landet dein Team automatisch in derselben Team-Instanz. Monsterbeute landet automatisch im Rucksack, Gold wird bis 18 m geteilt. Eure Gruppe bleibt beim Ausloggen bestehen.</p>'
+    '<h3>Gemeinsam kämpfen</h3><p>Ihr könnt einander weder angreifen noch bestehlen. Lege den Zauberstab an, wähle ein Teammitglied in der Leiste links oben oder auf der Karte und wirke Heilung, Lebensstrom oder Mondschutz (10 m Sichtweite). Gruppenzauber (Quellsegen, Chor des Lebens, Sternenwall) wirken auf dein Team und nahe Gildenmitglieder. Sobald du ein Monster angreifst oder dich selbst wählst, wird das Teammitglied wieder abgewählt.</p><p>In Dungeons spielt ihr automatisch in derselben Instanz. Monsterbeute und Gold kommen direkt in den Rucksack. Für deinen Anteil zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Beim Abmelden oder Figurenwechsel verlässt du das Team. Nach einem Verbindungsabbruch hast du 60 Sekunden Zeit, zurückzukehren.</p>'
   )
 }
 

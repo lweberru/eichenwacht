@@ -1,5 +1,6 @@
-"""One resident CPU voice model. Read a line of JSON, return one base64 MPEG clip."""
+"""One serial CPU worker for German MLS and English LibriTTS-R. No dialogue on disk."""
 import base64
+from functools import cache
 import json
 import os
 from pathlib import Path
@@ -29,9 +30,21 @@ context = voice.phonemize(
 context_ids = len(voice.phonemes_to_ids(context)) - 1
 
 
-def sentences(text):
+@cache
+def english_voice():
+    # Load only once, on demand. A missing English model must not disable German voices.
+    model = home / "en_US-libritts_r-medium.onnx"
+    with model.with_suffix(".onnx.json").open(encoding="utf-8") as f:
+        cfg = PiperConfig.from_dict(json.load(f))
+    if cfg.sample_rate != config.sample_rate or cfg.num_speakers != 904:
+        raise ValueError("Unexpected LibriTTS-R model")
+    return PiperVoice(config=cfg, session=ort.InferenceSession(
+        str(model), sess_options=opt, providers=["CPUExecutionProvider"]))
+
+
+def sentences(text, model=voice):
     # Brackets in chat are literal text, never Piper raw phoneme instructions.
-    for phrase in voice.phonemize(text.replace("[", " ").replace("]", " ")):
+    for phrase in model.phonemize(text.replace("[", " ").replace("]", " ")):
         if not any(p.isalpha() for p in phrase):
             continue
         # Bound attention cost for long, unpunctuated replies. Prefer clause breaks.
@@ -45,7 +58,16 @@ def sentences(text):
         yield phrase
 
 
-def render(speaker, phrase):
+def render(speaker, phrase, model=voice):
+    if model is not voice:
+        # LibriTTS-R handles short lines directly, without the MLS duration mask.
+        ids = model.phonemes_to_ids(phrase)
+        return model.session.run(None, {
+            "input": np.array([ids], dtype=np.int64),
+            "input_lengths": np.array([len(ids)], dtype=np.int64),
+            "scales": np.array([0.333, 1.12, 0.333], dtype=np.float32),
+            "sid": np.array([speaker], dtype=np.int64),
+        })[0].reshape(-1)
     short = len(phrase) < 75
     ids = voice.phonemes_to_ids(context + [" "] + phrase if short else phrase)
     spoken = np.ones((1, 1, len(ids)), dtype=np.float32)
@@ -84,17 +106,18 @@ def pcm(signal):
     return (signal * 32767).astype(np.int16).tobytes()
 
 
-def speak(speaker, text):
+def speak(speaker, text, lang="de"):
+    model = english_voice() if lang == "en" else voice
     encoder = lameenc.Encoder()
     encoder.set_bit_rate(80)
     encoder.set_in_sample_rate(config.sample_rate)
     encoder.set_channels(1)
     encoder.set_quality(3)
     result = bytearray()
-    for i, phrase in enumerate(sentences(text)):
+    for i, phrase in enumerate(sentences(text, model)):
         if i:
             result.extend(encoder.encode(bytes(2 * int(config.sample_rate * 0.145))))
-        result.extend(encoder.encode(pcm(render(speaker, phrase))))
+        result.extend(encoder.encode(pcm(render(speaker, phrase, model))))
     if not result:
         raise ValueError("No speech")
     result.extend(encoder.flush())

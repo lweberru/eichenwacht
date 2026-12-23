@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import { charges, tinctures, shield, crestParts, stoneCost, guildRanks } from './heraldry.js'
 import { guildOrders, orderById, guildPurse, thresholds, objectiveNames } from './guildOrders.js'
 import { condition } from './estate.js'
@@ -128,7 +129,7 @@ function orders(g, p) {
       esc(orderById(g.history[0].id).title) +
       '</summary>'
     for (const entry of g.history) {
-      html += `<div class="guild-row"><div><strong>${orderById(entry.id).title}</strong><small>${new Date(entry.at).toLocaleDateString('de-DE')} · ${entry.contributors} beteiligt · +${entry.renown} Ruhm</small><small>${entry.gold} Gold verteilt · Dein Anteil ${entry.own} Gold</small></div></div>`
+      html += `<div class="guild-row"><div><strong>${orderById(entry.id).title}</strong><small>${new Date(entry.at).toLocaleDateString(uiLanguage() === 'en' ? 'en-US' : 'de-DE')} · ${entry.contributors} beteiligt · +${entry.renown} Ruhm</small><small>${entry.gold} Gold verteilt · Dein Anteil ${entry.own} Gold</small></div></div>`
     }
     html += '</details>'
   }
@@ -322,7 +323,7 @@ function vaultView(g, state) {
   if (!v.log?.length) html += '<p>Noch keine Buchungen vorhanden.</p>'
   for (const entry of v.log || []) {
     const label = entry.item === 'gold' ? 'Gold' : names[entry.item] || entry.item
-    html += `<div class="guild-row"><div><strong>${entry.dir === '+' ? '+' : '−'}${entry.amount} × ${esc(label)}</strong><small>${esc(entry.by)} · ${new Date(entry.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div></div>`
+    html += `<div class="guild-row"><div><strong>${entry.dir === '+' ? '+' : '−'}${entry.amount} × ${esc(label)}</strong><small>${esc(entry.by)} · ${new Date(entry.at).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div></div>`
   }
   return html
 }
@@ -337,7 +338,7 @@ export function guildPanel(state, book, pane) {
  ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : selected === 'vault' ? vaultView(book.mine, state) : own(book.mine, state, home)) : founding(p, home)}
  ${p.guild ? '<button data-go="ranking">Rangliste</button>' : ''}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>
- <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch einzeln heilen, versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Teamzauber und Goldteilung bleiben beim Team.</p>
+ <p>Mitglieder können einander weder angreifen noch bestehlen. Ihr könnt euch gegenseitig heilen, versiegeltes Gepäck bergen, die Gildentruhe nutzen und im Gildenchat schreiben. Gruppenzauber wirken auch auf Gildenmitglieder in Sichtweite. Quellsegen reicht 7 m, Chor des Lebens und Sternenwall reichen 18 m.</p>
  <p>1 · Mitglieder haben Zugang zum Gildenhaus und dürfen in Kasse &amp; Truhe einlagern.<br>2 · Herolde können den Aushang ändern, das Gildenhaus reparieren und aus Kasse &amp; Truhe entnehmen.<br>3 · Vögte laden ein, entscheiden über Bewerbungen und starten Gildenaufträge.<br>4 · Der Gildenmeister vergibt Ränge, schließt Mitglieder aus und kann die Leitung übergeben.</p></details>`
 }
 export function guildRequest(b, main, book, p) {

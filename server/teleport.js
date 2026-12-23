@@ -4,6 +4,7 @@ import { depthAt } from '../client/depths.js'
 import { palace, court } from '../client/crown.js'
 import { traders } from '../client/quests.js'
 import { normalized, places } from '../client/gmData.js'
+import { t } from '../client/i18n.js'
 import { release } from './taming.js'
 
 export const destinations = (g) => [
@@ -30,7 +31,10 @@ function landing(g, o, nearPlayer) {
 export function teleport(g, s, arg) {
   const p = s.p
   const coords = arg.match(/^(-?\d{1,4}(?:\.\d+)?) (-?\d{1,4}(?:\.\d+)?)$/)
-  const place = destinations(g).find(([name]) => normalized(name) === normalized(arg))
+  const target = normalized(arg)
+  const list = coords || arg.startsWith('@') ? [] : destinations(g)
+  const place = list.find(([name]) => normalized(name) === target) ??
+    list.find(([name]) => normalized(t(name, 'en')) === target)
   let pt, room, title
   if (coords) {
     const o = { x: Number(coords[1]), z: Number(coords[2]) }

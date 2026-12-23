@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
 import { equipped } from './equipment.js'
 // Special skills in the same slot share a timer even after swapping a weapon.
@@ -217,7 +218,7 @@ export function techniqueInfo(mode, i, freeCombat = false) {
     'Rang ' + thresholds[i],
     Math.round(t.factor * 100) + ' %',
     shapeText(t),
-    techniqueRange(mode, t).toLocaleString('de-DE') + ' m',
+    techniqueRange(mode, t).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m',
     effectText[t.effect],
     costText(mode, t, freeCombat),
     'Pause ' + t.seconds + ' s',

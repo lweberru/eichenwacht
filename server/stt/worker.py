@@ -1,4 +1,4 @@
-"""One resident CPU Whisper STT worker for German voice commands and free speech."""
+"""One resident multilingual Whisper worker, with the session language per clip."""
 import base64
 import json
 import os
@@ -37,10 +37,21 @@ PROMPT = (
     "Musizieren, Taschenspielertrick, Lagerfeuer, Aufsteigen, Absteigen, Schlafen, Rasten, Abmelden, Stopp."
 )
 
+PROMPT_EN = (
+    "Eichenwacht, Lichtfurt, Frostwacht, Dornhafen, Goldhain, Falkenfels. Hello Mira! "
+    "Jorik, Nele, Ida, Brann, Tilda, Arvo, Senn, Lene, Alrik, Kuno, Hanne, Oda, Tamo, Pera, Vale, Aldren, Siva, Ruen. "
+    "Fireball, Heal, Frost Lance, Moon Ward, Thunderbolt, Recall, Ring of Fire, Blood Pact, Chain Lightning, "
+    "Ice Storm, Starfall, Life Stream, Chorus of Life, Star Wall, Fire Wall, Ice Field, Whirlwind, Meteor Shower, "
+    "Hail, Explosive Trap, Invisibility, Disguise, Lantern Light, Team Portal. "
+    "Brew a healing potion, drink a mana potion, bake bread, craft a lockpick, make arrows, "
+    "chop wood, mine ore, gather herbs, fish, tame, meditate, track, sneak, survey, play music, "
+    "mount, dismount, campfire, torch, sleep, log out, stop. I accept. Goodbye."
+)
+
 HALLUCINATIONS = re.compile(
     r"^(untertitel.*|vielen dank.*zuschauen.*|danke fürs zuschauen.*|copyright.*|"
     r"bis zum nächsten mal\.?|abonnier.*|www\..*|amara\.org.*|"
-    r"bye[\s.!?]*|bye\s+and[\s.!?]*|thank you[\s.!?]*|thanks for watching[\s.!?]*|\.+|,+|!+|\?+)$",
+    r"bye\s+and[\s.!?]*|thanks for watching[\s.!?]*|\.+|,+|!+|\?+)$",
     re.IGNORECASE,
 )
 
@@ -63,7 +74,7 @@ def trim_silence(audio: np.ndarray) -> np.ndarray:
     return audio[start:end]
 
 
-def transcribe_pcm(raw: bytes, sid: str = "", cacheable: bool = True):
+def transcribe_pcm(raw: bytes, lang: str = "de"):
     if len(raw) < 3200 or len(raw) % 2 != 0:
         return "", False
     audio = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
@@ -74,7 +85,7 @@ def transcribe_pcm(raw: bytes, sid: str = "", cacheable: bool = True):
     short = trimmed.size < int(2.6 * SR)
     segments, _ = model.transcribe(
         trimmed,
-        language="de",
+        language=lang,
         beam_size=2 if short else 1,
         best_of=1,
         temperature=0.0,
@@ -82,11 +93,13 @@ def transcribe_pcm(raw: bytes, sid: str = "", cacheable: bool = True):
         without_timestamps=True,
         no_speech_threshold=0.65,
         max_new_tokens=24 if short else 80,
-        initial_prompt=PROMPT,
+        initial_prompt=PROMPT_EN if lang == "en" else PROMPT,
     )
     text = " ".join(seg.text.strip() for seg in segments if seg.text).strip()
     text = re.sub(r"\s+", " ", text)
-    if not text or HALLUCINATIONS.match(text):
+    if not text or HALLUCINATIONS.match(text) or (
+        lang == "de" and re.fullmatch(r"(bye|thank you)[\s.!?]*", text, re.IGNORECASE)
+    ):
         return "", False
     return text[:160], False
 
@@ -101,9 +114,8 @@ for line in sys.stdin:
             out = {"cleared": True}
         else:
             raw = base64.b64decode(req["pcm"], validate=True)
-            sid = str(req.get("sid") or "")
-            cacheable = bool(req.get("cache", True))
-            text, cached = transcribe_pcm(raw, sid, cacheable)
+            lang = "en" if req.get("lang") == "en" else "de"
+            text, cached = transcribe_pcm(raw, lang)
             out = {"text": text, "cached": cached}
     except Exception as exc:
         out = {"error": str(exc)[:120]}

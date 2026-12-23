@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import {
   costText,
   thresholdWear,
@@ -37,7 +38,7 @@ Object.assign(signs, {
   pierce: signs.reach,
   wave: signs.quake,
 })
-const standardInfo = (mode) => weapons[mode].range.toLocaleString('de-DE') + ' m · ' + costText(mode)
+const standardInfo = (mode) => weapons[mode].range.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m · ' + costText(mode)
 export function attackDetails(p) {
   return (
     '<details><summary>Angriffe · ' +

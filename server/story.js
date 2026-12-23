@@ -3,7 +3,7 @@ import { lore } from './lore.js'
 import { names, weatherNames } from '../client/world.js'
 import { supplies, taskHint } from '../client/quests.js'
 
-function prompt(npc, choices, weather) {
+function prompt(npc, choices, weather, lang) {
   const options = choices.map((item) => ({
     item,
     ware: names[item],
@@ -14,7 +14,8 @@ function prompt(npc, choices, weather) {
     {
       role: 'system',
       content:
-        'Du bist eine Figur im deutschen Fantasy-Rollenspiel Eichenwacht. Vergib einen lösbaren Auftrag. Wähle genau eine angebotene Ware. Entscheide mit visit, ob der Spieler zusätzlich den genannten Ort besichtigen soll. Er muss die Ware selbst beschaffen und dir persönlich bringen. Schreibe einen kurzen Titel und zwei lebendige Sätze in direkter Rede, warum du die Ware brauchst. Nenne weder Zahlen noch Belohnungen, weitere Aufgaben oder neue Orte. Nur ein JSON-Objekt mit item (exakte Kennung), visit (boolean), title (max. 55 Zeichen), speech (max. 260 Zeichen).',
+        'Du bist eine Figur im deutschen Fantasy-Rollenspiel Eichenwacht. Vergib einen lösbaren Auftrag. Wähle genau eine angebotene Ware. Entscheide mit visit, ob der Spieler zusätzlich den genannten Ort besichtigen soll. Er muss die Ware selbst beschaffen und dir persönlich bringen. Schreibe einen kurzen Titel und zwei lebendige Sätze in direkter Rede, warum du die Ware brauchst. Nenne weder Zahlen noch Belohnungen, weitere Aufgaben oder neue Orte. Nur ein JSON-Objekt mit item (exakte Kennung), visit (boolean), title (max. 55 Zeichen), speech (max. 260 Zeichen).' +
+          (lang === 'en' ? ' Write title and speech in natural English. Keep place and character names unchanged. Preserve item IDs.' : ''),
     },
     {
       role: 'user',
@@ -40,8 +41,8 @@ function clean(s, length) {
 export function storyteller(env, request = fetch) {
   const ask = completion(env, request, { budget: 60, timeout: 9000, limit: 300, temperature: 0.65 })
   if (!ask) return null
-  return async (npc, choices, weather) => {
-    const raw = await ask(prompt(npc, choices, weather))
+  return async (npc, choices, weather, lang) => {
+    const raw = await ask(prompt(npc, choices, weather, lang))
     if (!raw) return null
     try {
       const { item, visit, title, speech } = JSON.parse(

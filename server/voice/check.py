@@ -3,10 +3,18 @@ import unittest
 
 import numpy as np
 
-from worker import config, context_ids, pcm, render, sentences, speak, voice
+from worker import config, context_ids, english_voice, pcm, render, sentences, speak, voice
 
 
 class VoiceTests(unittest.TestCase):
+    def test_english_greeting_and_return_to_german(self):
+        german = list(sentences("Gute Reise."))
+        en = english_voice()
+        self.assertEqual(list(sentences("[[Hello]]", en)), list(sentences("Hello", en)))
+        self.assertGreater(len(speak(22, "Come closer.", "en")), 2400)
+        self.assertGreater(len(speak(0, "Welcome! The bells of Lichtfurt are calling us home.", "en")), 10000)
+        self.assertEqual(list(sentences("Gute Reise.")), german)
+
     def test_short_greeting_has_silent_context_and_audible_words(self):
         greeting, = sentences("Komm näher.")
         self.assertGreater(context_ids, len(voice.phonemes_to_ids(greeting)))

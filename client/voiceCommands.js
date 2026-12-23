@@ -1,6 +1,7 @@
 import { spells, recipes, names } from './world.js'
 import { elixirs } from './arcana.js'
 import { techniques } from './combat.js'
+import { language, t } from './i18n.js'
 
 export function normalizeVoiceText(text) {
   if (typeof text !== 'string') return ''
@@ -39,7 +40,7 @@ function add(phrases, cmd) {
   }
 }
 
-// 1. All 23 spells from shared world data + natural German spoken variants
+// 1. All spells from shared world data + natural German spoken variants
 const spellAliases = {
   fire: ['feuer kugel', 'feuerball'],
   heal: ['heilen', 'heile mich', 'heile'],
@@ -297,9 +298,122 @@ add(['stopp', 'anhalten'], { type: 'stop', label: 'Stopp' })
 // Longest phrases first so multi-word commands (e.g. "Heiltrank brauen") always win over shorter fragments ("Heiltrank").
 entries.sort((a, b) => b.compact.length - a.compact.length || b.phrase.length - a.phrase.length)
 
-export function matchVoiceCommand(text, currentWeapon) {
+// English has common, short action words like "sleep", "shoot" and "mount".
+// Match the entire request, not substrings of an ordinary chat message. Keep
+// the same game IDs and use the exact spellbook, weapon and recipe translations.
+const englishKey = (line) => normalizeVoiceText(line)
+  .replace(/^(?:please |can you |could you |i )/, '')
+  .replace(/ please$/, '')
+  .replace(/\b(?:an?|the|my)\b/g, '')
+  .replace(/\s+/g, '')
+let englishCommands
+function buildEnglish() {
+  const all = new Map()
+  const en = (name) => t(name, 'en')
+  function register(cmd, phrases, verbs = ['']) {
+    for (const phrase of phrases) {
+      for (const verb of verbs) {
+        const key = englishKey(verb + ' ' + phrase)
+        const options = all.get(key) || []
+        if (!options.includes(cmd)) options.push(cmd)
+        all.set(key, options)
+      }
+    }
+  }
+  const spellsEn = {
+    fire: ['fireball'], heal: ['heal', 'heal me', 'healing'], ice: ['frost lance', 'ice lance'],
+    ward: ['moon ward', 'moon shield'], bolt: ['thunderbolt'], spring: ['spring blessing'],
+    recall: ['recall', 'return home', 'homecoming'], lifeflow: ['life stream', 'life flow'],
+    light: ['lantern light'], portal: ['team portal', 'open portal'],
+    firewall: ['fire wall', 'wall of fire'], frostfield: ['ice field', 'frost field', 'ice patch'],
+    vortex: ['whirlwind', 'wind vortex'], trap: ['explosive trap', 'set trap'],
+    hail: ['hail', 'ice rain'], meteors: ['meteor shower'], invisible: ['invisibility'],
+    disguise: ['disguise'], chorus: ['chorus of life', 'group heal'], aegis: ['star wall', 'star ward'],
+    burst: ['ring of fire', 'fire ring'], drain: ['blood pact'], chain: ['chain lightning'],
+    blizzard: ['ice storm', 'blizzard'], meteor: ['starfall'],
+  }
+  for (const [spell, s] of Object.entries(spells)) {
+    const label = en(s.name)
+    register({ type: 'cast', spell, label }, [label, ...(spellsEn[spell] || [])], ['', 'cast'])
+  }
+  const extra = {
+    potion: ['health potion', 'healing potion', 'potion'], mana: ['moon potion', 'mana potion'],
+    energy: ['stamina potion'], swiftness: ['wind potion', 'speed potion'],
+    ironhide: ['stone skin'], might: ['bear strength'], renewal: ['wellspring'],
+    insight: ['star elixir'], sword: ['sword', 'steel blade'], armor: ['chain mail', 'armor'],
+    bread: ['bread'], loaf: ['country bread'], roast: ['roast', 'meat'], arrow: ['arrows'],
+    chest: ['building kit', 'construction kit'], lockpick: ['lockpick'], bandage: ['bandages'],
+    torch: ['torches'], flute: ['flute'], lute: ['lute'], wand: ['staff', 'wand'],
+    shield: ['shield'], rune: ['rune', 'travel rune'],
+  }
+  const skillActions = {
+    alchemy: ['brew', 'mix'], cooking: ['cook', 'bake'], smith: ['forge', 'smith'],
+    fletcher: ['fletch', 'carve', 'build'], craft: ['build', 'carve'],
+    tailoring: ['sew'], tinker: ['build'], inscription: ['inscribe', 'write'],
+  }
+  for (const [item, recipe] of Object.entries(recipes)) {
+    const label = en(names[item])
+    register({ type: 'op', op: 'craft', item, label: 'Craft ' + label },
+      [label, ...(extra[item] || [])], ['craft', 'make', ...(skillActions[recipe.skill] || [])])
+  }
+  for (const [item, potion] of Object.entries(elixirs)) {
+    const label = en(potion.name)
+    register({ type: 'op', op: 'drink', item, label }, [label, ...(extra[item] || [])], ['', 'drink', 'use'])
+  }
+  for (const item of ['bread', 'loaf', 'roast', 'fish']) {
+    const label = en(names[item])
+    register({ type: 'op', op: 'eat', item, label }, [label, ...(extra[item] || [])], ['eat'])
+  }
+  for (const [skill, phrases] of Object.entries({
+    tactics: ['Taunt', 'war cry'], meditation: ['Meditate', 'meditation'],
+    track: ['Track', 'tracking', 'look for tracks', 'search for tracks'],
+    hide: ['Hide', 'sneak', 'stealth'], map: ['Survey', 'survey area', 'cartography'],
+    music: ['Play music', 'sing', 'play lute', 'play flute'], peace: ['Song of peace', 'pacify'],
+    discord: ['Discord', 'dissonance'], steal: ['Sleight of hand', 'coin trick', 'practice stealing'],
+  })) register({ type: 'skill', skill, label: phrases[0] }, phrases)
+  for (const [weapon, list] of Object.entries(techniques)) {
+    list.forEach((move, index) => {
+      const label = en(move.name)
+      register({ type: 'maneuver', weapon, index, label }, [label], ['', 'use'])
+    })
+  }
+  for (const [weapon, phrases] of Object.entries({
+    blade: ['Sword', 'blade'], archery: ['Bow'], crossbow: ['Crossbow'], magic: ['Staff', 'wand', 'magic staff'],
+    axe: ['Axe', 'battle axe'], mace: ['Mace'], fencing: ['Rapier'], wrestle: ['Fists', 'unarmed'],
+  })) register({ type: 'weapon', weapon, label: phrases[0] }, phrases, ['draw', 'equip', 'switch to'])
+  for (const [page, phrases] of Object.entries({
+    bag: ['Backpack', 'inventory', 'bag'], craft: ['Crafting', 'crafting menu'],
+    magic: ['Spellbook'], map: ['World map', 'map'], quests: ['Quests', 'quest log', 'journal'],
+    skills: ['Skills'], guilds: ['Guilds', 'guild'], guidebook: ['Bestiary'], home: ['Home', 'boats'],
+  })) register({ type: 'panel', page, label: phrases[0] }, phrases, ['open', 'show'])
+  register({ type: 'panel', page: '', label: 'Close' }, ['close menu', 'close window', 'close panel'])
+  register({ type: 'act', key: 0, label: 'Gather' }, ['gather', 'gather herbs', 'pick herbs', 'interact',
+    'chop wood', 'cut down tree', 'chop tree', 'mine ore', 'mine iron', 'mine stone', 'harvest'])
+  register({ type: 'act', key: 1, label: 'Attack' }, ['attack', 'strike', 'shoot'])
+  register({ type: 'act', key: 6, label: 'Fish' }, ['fish', 'cast line', 'go fishing', 'reel in'])
+  register({ type: 'act', key: 7, label: 'Tame' }, ['tame', 'tame animal'])
+  register({ type: 'act', key: 8, label: 'Healing potion' }, [en(names.potion), ...extra.potion], ['', 'drink', 'use'])
+  register({ type: 'op', op: 'leap', label: 'Jump' }, ['jump', 'leap'])
+  register({ type: 'op', op: 'bandage', label: 'Bandage' }, ['bandage', 'apply bandage', 'use bandage'])
+  register({ type: 'op', op: 'torch', label: 'Torch' }, ['torch', 'torch on', 'torch off', 'light torch', 'put out torch'])
+  register({ type: 'op', op: 'ride', label: 'Ride' }, ['mount', 'dismount', 'mount horse', 'get off horse'])
+  register({ type: 'op', op: 'camp', label: 'Campfire' }, ['campfire', 'make camp', 'light campfire', 'start campfire'])
+  register({ type: 'boatLeave', label: 'Leave boat' }, ['leave boat', 'disembark'])
+  register({ type: 'sleep', label: 'Sleep' }, ['sleep', 'go to sleep', 'rest', 'log out', 'sign out', 'change character'])
+  register({ type: 'stop', label: 'Stop' }, ['stop', 'halt'])
+  return all
+}
+
+export function matchVoiceCommand(text, currentWeapon, lang = language()) {
   const norm = normalizeVoiceText(text)
   if (!norm) return null
+  if (lang === 'en') {
+    englishCommands ??= buildEnglish()
+    const options = englishCommands.get(englishKey(norm))
+    if (!options) return null
+    const command = options.find((c) => c.weapon === currentWeapon) || options[0]
+    return { ...command, phrase: norm, exact: true }
+  }
   const compact = norm.replace(/\s+/g, '')
   // Prefer maneuvers matching the player's currently equipped weapon when names collide.
   let fallback = null

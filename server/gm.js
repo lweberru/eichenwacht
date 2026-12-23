@@ -1,4 +1,5 @@
 import { skills, names, zone } from '../client/world.js'
+import { t } from '../client/i18n.js'
 import { attributes, maxima } from '../client/progression.js'
 import { gear, prepare } from '../client/equipment.js'
 import { combatTime } from '../client/survival.js'
@@ -18,13 +19,48 @@ import { testProfile, endTest, normalizeCharacter, freeCombat } from './testProf
 import { teleport, destinations } from './teleport.js'
 import { linesOf, listError } from '../client/commands.js'
 
-// Resolve only canonical keys from the shared catalogs. No arbitrary property paths.
+// Both languages resolve to the original operations before any permission
+// checks, validation or auditing. A display label never becomes a property path.
+const aliases = {
+  help: 'hilfe',
+  stat: 'wert',
+  value: 'wert',
+  heal: 'heilen',
+  spell: 'zauber',
+  mount: 'reittier',
+  pet: 'tier',
+  kit: 'paket',
+  equip: 'ausrusten',
+  repair: 'reparieren',
+  costs: 'verbrauch',
+}
+const allKeys = (name) => /^(alle|all)$/i.test(name)
+const enabled = (arg) => /^(an|on)$/i.test(arg)
+const disabled = (arg) => /^(aus|off)$/i.test(arg)
 function lookup(table, name) {
   const value = normalized(name)
+  const keys = Object.keys(table)
   return (
-    Object.keys(table).find((k) => k === value) ??
-    Object.keys(table).find((k) => normalized(table[k]) === value)
+    keys.find((k) => normalized(k) === value) ??
+    keys.find((k) => normalized(table[k]) === value) ??
+    keys.find((k) => normalized(t(table[k], 'en')) === value)
   )
+}
+
+// Field and option can each contain spaces, e.g. /look Hair color Chestnut.
+function appearanceChoice(arg) {
+  const input = normalized(arg)
+  for (const [k, field] of Object.entries(looks)) {
+    for (const label of [k, field, t(field, 'en')]) {
+      const prefix = normalized(label) + ' '
+      if (!input.startsWith(prefix)) continue
+      const choice = input.slice(prefix.length)
+      const i = choices[k].findIndex((name) =>
+        normalized(name) === choice || normalized(t(name, 'en')) === choice,
+      )
+      if (i !== -1) return [k, i]
+    }
+  }
 }
 const inRange = (n, min, max) => Number.isInteger(n) && n >= min && n <= max
 function count(p, k, n) {
@@ -36,7 +72,7 @@ function alter(g, p, op, arg) {
   const n = last ? Number(last[2]) : NaN
   const key = last?.[1] || ''
   if (op === 'skill') {
-    const all = normalized(key) === 'alle'
+    const all = allKeys(key)
     const k = lookup(skills, key)
     if ((!k && !all) || !inRange(n, 0, 100)) return 'Nutze /skill Magie 80 oder /skill alle 100.'
     for (const id of all ? Object.keys(skills) : [k]) {
@@ -57,16 +93,16 @@ function alter(g, p, op, arg) {
   } else if (op === 'heilen' && !arg) {
     Object.assign(p, maxima(p))
   } else if (op === 'zauber' || op === 'reittier') {
-    const m = arg.match(/^(.+) (an|aus)$/i)
+    const m = arg.match(/^(.+) (an|aus|on|off)$/i)
     const magic = op === 'zauber'
     if (!m) return 'Gib den Namen und an oder aus an.'
     const table = magic ? spellNames : titles(mounts)
     const k = lookup(table, m[1])
-    const keys = normalized(m[1]) === 'alle' ? Object.keys(table) : k ? [k] : []
+    const keys = allKeys(m[1]) ? Object.keys(table) : k ? [k] : []
     if (!keys.length) return 'Unbekannter Name.'
     const owned = new Set(magic ? p.book : p.steeds)
     for (const id of keys)
-      if (m[2].toLowerCase() === 'an') owned.add(id)
+      if (enabled(m[2])) owned.add(id)
       else owned.delete(id)
     if (magic) p.book = [...owned]
     else {
@@ -100,10 +136,9 @@ function alter(g, p, op, arg) {
   } else if (op === 'reparieren' && !arg) {
     delete p.wear
   } else if (op === 'look') {
-    const [field, ...rest] = arg.split(' ')
-    const k = lookup(looks, field)
-    const i = k ? choices[k].findIndex((name) => normalized(name) === normalized(rest.join(' '))) : -1
-    if (i < 0) return 'Unbekannter Stil. Beispiel /look Volk Waldelf'
+    const choice = appearanceChoice(arg)
+    if (!choice) return 'Unbekannter Stil. Beispiel /look Volk Waldelf'
+    const [k, i] = choice
     if (k === 'outfit') {
       if (!p.clothes.includes(i)) p.clothes.push(i)
       p.outfit = i
@@ -165,10 +200,11 @@ function singleCommand(g, account, s, m, save) {
   if (typeof m.text !== 'string' || m.text.length > 160) return bad('Befehl fehlt oder ist zu lang.')
   const text = m.text.trim().replace(/\s+/g, ' ')
   const panel = m.op === 'gm'
-  const remote = text.match(/^\/(?:für|fuer) (.+?) (\/.+)$/i)
+  const remote = text.match(/^\/(?:für|fuer|for) (.+?) (\/.+)$/i)
   const cmd = (remote?.[2] || text).match(/^\/([a-zäöü]+)(?: (.+))?$/i)
   if (!cmd) return bad('Unbekannter Befehl. /hilfe zeigt Beispiele.')
-  const op = normalized(cmd[1]),
+  const verb = normalized(cmd[1]),
+    op = Object.hasOwn(aliases, verb) ? aliases[verb] : verb,
     arg = cmd[2] || ''
   const all = Object.values(g.db.players)
   const inspect = op === 'admin' || op === 'hilfe'
@@ -189,13 +225,13 @@ function singleCommand(g, account, s, m, save) {
       if (!s || p !== s.p) return bad('Nur für die eigene aktive Figur.')
       if (op === 'verbrauch') {
         if (!testing()) return bad('Starte zuerst mit /test 100 ein Testprofil.')
-        if (arg !== 'an' && arg !== 'aus') return bad('Nutze /verbrauch an oder /verbrauch aus.')
-        g.db.testProfiles[p.id].freeCombat = arg === 'aus'
+        if (!enabled(arg) && !disabled(arg)) return bad('Nutze /verbrauch an oder /verbrauch aus.')
+        g.db.testProfiles[p.id].freeCombat = disabled(arg)
         message = freeCombat(g, p)
           ? 'Test ohne Zutaten, Pfeile und Waffenverschleiß. Mana und Ausdauer zählen weiter.'
           : 'Im Test gelten die normalen Materialkosten und der Waffenverschleiß.'
       } else if (op === 'test') {
-        if (arg === 'aus') {
+        if (disabled(arg)) {
           if (!endTest(g, p)) return bad('Kein Testprofil aktiv.')
           message = 'Ursprüngliche Werte und Zauber wiederhergestellt.'
         } else {

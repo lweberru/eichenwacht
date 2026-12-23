@@ -10,7 +10,8 @@ import { speakerFor, chapterFor, goalSpeaker } from '../client/questTargets.js'
 import { journeys, chapter, journeySpeaker } from '../client/journeys.js'
 import { venues, trades } from '../client/provinces.js'
 import { company, innStories } from '../client/tavern.js'
-import { ownVoiceById } from '../client/voicePresets.js'
+import { ownVoiceById, voiceSamples } from '../client/voicePresets.js'
+import { t } from './language.js'
 import { stops, paragraphs, extraLines, errand } from './passage.js'
 import { mayors } from '../client/council.js'
 import { lore } from './lore.js'
@@ -42,6 +43,15 @@ const roles = {
   chronist: 22,
   maera: 14, jonna: 31, grete: 16, marten: 23,
 }
+// Voice slots stay stable across character saves. Map each named role and preset
+// to a distinct LibriTTS-R speaker of similar pitch. Shops and agents use 100+.
+const englishSpeakers = {
+  1: 37, 2: 6, 3: 38, 4: 27, 5: 12, 6: 5, 7: 22, 8: 8, 9: 1, 10: 4,
+  11: 42, 12: 14, 13: 21, 14: 46, 15: 47, 16: 33, 17: 13, 19: 45,
+  20: 3, 21: 34, 22: 44, 23: 19, 25: 32, 26: 10, 27: 30, 28: 0,
+  29: 16, 31: 18, 32: 24, 33: 36, 34: 43, 36: 23, 38: 31, 39: 51,
+  40: 39, 42: 20,
+}
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 // A new voice pipeline must never replay recordings made by an older one.
 const revision = digest(
@@ -71,10 +81,16 @@ const normalize = (text) =>
     .replace(/\s+/gu, ' ')
     .trim()
     .replace(/^„(.*)“$/s, '$1')
+    .replace(/^“(.*)”$/s, '$1')
 const pair = (id, text) => JSON.stringify([id, normalize(text)])
-const shared = new Set()
+const english = (text) => normalize(voiceSamples.get(text) || t(text, 'en'))
+const shared = new Map()
+const sharedEnglish = new Set()
 function register(id, text) {
-  if (text) shared.add(pair(id, text))
+  if (!text) return
+  const translated = english(text)
+  shared.set(pair(id, text), translated)
+  sharedEnglish.add(pair(id, translated))
 }
 for (const text of Object.values(extraLines)) register('chronist', text)
 for (const [id, steps] of Object.entries(stops))
@@ -125,11 +141,11 @@ for (const [id, n] of Object.entries(lore)) {
   register(id, n.thanks)
   register(id, n.greeting)
 }
-const samples = ['Die Glocken von Lichtfurt rufen uns heim.', 'Willkommen in Lichtfurt.']
+const englishSamples = new Set(voiceSamples.values())
 
 function worker(home) {
   let child
-  return (speaker, text) =>
+  return (speaker, text, lang) =>
     new Promise((resolve, reject) => {
       if (!child) {
         const proc = spawn(
@@ -171,7 +187,7 @@ function worker(home) {
       }, 45000)
       reader.once('line', finish)
       reader.once('close', fail)
-      proc.stdin.write(JSON.stringify({ speaker, text }) + '\n')
+      proc.stdin.write(JSON.stringify({ speaker, text, lang }) + '\n')
     })
 }
 
@@ -195,8 +211,8 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
       total -= f.size
     }
   }
-  async function render(speaker, text, cache) {
-    const key = digest(JSON.stringify([revision, speaker, text]))
+  async function render(speaker, text, lang, cache) {
+    const key = digest(JSON.stringify([revision, lang, speaker, text]))
     if (cache?.has(key)) return cache.get(key)
     const file = !cache && path.join(dir, key + '.mp3')
     if (!cache) {
@@ -213,7 +229,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
     const id = cache ? Symbol() : key
     const task = next
       .then(async () => {
-        const data = await synthesize(speaker, text)
+        const data = await synthesize(speaker, text, lang)
         if (!cache) {
           await mkdir(dir, { recursive: true, mode: 0o700 })
           await writeFile(file + '.tmp', data, { encoding: 'base64', mode: 0o600 })
@@ -234,16 +250,18 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
   }
   return function open(p, send) {
     const own = 'own:' + p.id
-    const heard = new Set(),
+    const heard = new Map(),
       cache = new Map()
     let since = 0,
       count = 0,
       pending = 0,
       closed = false
-    function remember(id, line) {
+    function remember(id, line, localized = false) {
       if (!line) return
-      heard.add(pair(id, line))
-      if (heard.size > 128) heard.delete(heard.values().next().value)
+      const translated = localized || id === own ? normalize(line) : english(line)
+      heard.set(pair(id, line), translated)
+      if (translated !== normalize(line)) heard.set(pair(id, translated), translated)
+      while (heard.size > 128) heard.delete(heard.keys().next().value)
     }
     function hear(m) {
       if (m.forgotten) {
@@ -251,9 +269,10 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         cache.clear()
       }
       if (m.greet) remember(m.greet, m.words)
-      if (m.conversation) remember(m.conversation, m.quest?.speech)
+      if (m.conversation) remember(m.conversation, m.quest?.speech, m.quest?.ai)
+      if (m.conversation) remember(m.conversation, m.thanks)
       if (m.chat && m.id === p.id) remember(own, m.chat)
-      if (m.chat && isAgentVoice(m.voiceId)) remember(m.voiceId, m.chat)
+      if (m.chat && isAgentVoice(m.voiceId)) remember(m.voiceId, m.chat, true)
       if (m.dialogue) {
         remember(m.dialogue, m.greeting)
         remember(own, m.pending)
@@ -263,7 +282,8 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         }
       }
     }
-    async function read({ clip, id, text }) {
+    async function read({ clip, id, text }, language) {
+      const lang = language === 'en' ? 'en' : 'de'
       if (closed || !Number.isSafeInteger(clip)) return
       const reject = () => !closed && send({ clip, bytes: null })
       if (Date.now() > since) {
@@ -282,13 +302,26 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         return reject()
       text = normalize(text)
       const k = pair(id, text)
-      const common = !isAgentVoice(id) && (shared.has(k) || samples.includes(text))
-      if (
-        !common &&
-        !heard.has(k) &&
-        !p.quests?.some((q) => q.npc === id && normalize(q.speech || '') === text)
-      )
-        return reject()
+      // Check the exact source line or a translation produced here, never a
+      // client-supplied target text. Free dialogue stays private in both languages.
+      const common = !isAgentVoice(id) && (shared.has(k) || voiceSamples.has(text)
+        || (lang === 'en' && (sharedEnglish.has(k) || englishSamples.has(text))))
+      if (common) {
+        if (lang === 'en') text = shared.get(k) || voiceSamples.get(text) || text
+      } else if (heard.has(k)) {
+        if (lang === 'en') text = heard.get(k)
+      } else {
+        // After reconnect, the original task and its server-generated translation
+        // are still on this character; accept only the wording for this language.
+        const quest = p.quests?.find((q) => {
+          if (q.npc !== id || !q.speech) return false
+          const translated = q.ai && q.translated?.speech && (q.lang || 'de') !== lang
+          if (translated) return normalize(q.translated.speech) === text
+          return normalize(q.speech) === text || (!q.ai && lang === 'en' && english(q.speech) === text)
+        })
+        if (!quest) return reject()
+        if (lang === 'en' && !quest.ai) text = english(quest.speech)
+      }
       const chosenOwn = p.voice && ownVoiceById[p.voice]?.speaker
       const speaker =
         id === own
@@ -298,10 +331,12 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
             : roles[id]
       pending++
       try {
-        const bytes = await render(speaker, text, common ? null : cache)
+        const slot = lang === 'en' ? (englishSpeakers[speaker] ?? speaker + 50) : speaker
+        const bytes = await render(slot, text, lang, common ? null : cache)
         if (!closed) send({ clip, bytes })
       } catch {
-        reject()
+        // Only a validated line can fall back to a local device voice.
+        if (!closed) send({ clip, bytes: null, retryLocal: true })
       } finally {
         pending--
       }

@@ -1,3 +1,4 @@
+import { language, t as displayName } from './i18n.js'
 import {
   armament,
   equipmentView,
@@ -318,7 +319,7 @@ export function characterSheet(p, now, view) {
   const kit = armament(p, now)
   const all = Object.keys(p.bag)
     .filter((k) => gear[k] && p.bag[k] > 0)
-    .sort((a, b) => gear[b].tier - gear[a].tier || stockName(a).localeCompare(stockName(b), 'de'))
+    .sort((a, b) => gear[b].tier - gear[a].tier || displayName(stockName(a)).localeCompare(displayName(stockName(b)), language()))
     .concat(p.clothes.map(clothing))
   const items = all.filter((k) => !view.filter || placeOf(k) === view.filter)
   const k = items.includes(view.item)

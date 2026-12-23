@@ -14,14 +14,19 @@ if [[ ! -f $home/.ready ]]; then
     fi
     python3 -m venv "$home"
     "$home/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r requirements.txt
-    url=https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/de/de_DE/mls/medium
+    url=https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359
     cd "$home"
     for file in de_DE-mls-medium.onnx{,.json}; do
-      curl -fsSL --retry 3 --max-time 180 "$url/$file" -o "$file"
+      curl -fsSL --retry 3 --max-time 180 "$url/de/de_DE/mls/medium/$file" -o "$file"
+    done
+    for file in en_US-libritts_r-medium.onnx{,.json}; do
+      curl -fsSL --retry 3 --max-time 180 "$url/en/en_US/libritts_r/medium/$file" -o "$file"
     done
     sha256sum -c <<'HASH'
 69cd1d2aa5a35839a518966fcc4924b5f93e5f8c948ed0752b1a616ad53f65bf  de_DE-mls-medium.onnx
 b0af1c89ddfdc72d32e015729b0e89b99eec13c2c8caa1db7488d98e9e570b40  de_DE-mls-medium.onnx.json
+10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195  en_US-libritts_r-medium.onnx
+b471dc60d2d8335e819c393d196d6fbf792817f40051257b269878505bc9afb3  en_US-libritts_r-medium.onnx.json
 HASH
     bin/python -B "$scripts/prepare.py"
     touch .ready

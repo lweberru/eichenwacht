@@ -1,5 +1,6 @@
 import { gameMaster } from './gm.js'
-import { hasCommand } from '../client/commands.js'
+import { preferences, validLanguage, localPacket, prepareQuests } from './language.js'
+import { hasCommand, isWhisper } from '../client/commands.js'
 import { endTest } from './testProfile.js'
 import { sleep } from './survival.js'
 import { editSpawn } from './spawns.js'
@@ -91,10 +92,24 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
   }
   function attach(sock, transmit, ip) {
     const send = (m) => {
+      m = localPacket(m, session?.lang)
       session?.voice?.hear(m)
       return transmit(m)
     }
     const c = { send, sock }
+    function syncPreferences() {
+      if (c.browserLang && (c.explicit || !validLanguage(c.acc.lang))) {
+        c.acc.lang = c.browserLang
+        c.explicit = false
+        save()
+      }
+      const current = preferences(c.acc, c.browserLang)
+      if (session) {
+        Object.assign(session, current)
+        void prepareQuests(game, session)
+      }
+      return current
+    }
     connections.add(c)
     let session,
       keys,
@@ -145,6 +160,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       }
       send({
         roster: true,
+        preferences: syncPreferences(),
         asleep: asleep === true || undefined,
         recoveryCode: recoveryCode || undefined,
         rememberToken: rememberToken || undefined,
@@ -244,6 +260,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         session = game.login(k, send)
         if (!session) return fail('Figur nicht verfügbar.')
       }
+      const prefs = syncPreferences()
+      if (c.browserLang) send({ preferences: prefs })
       controllers.set(session, { mark: Symbol(), account: a.id, detach })
       offered.clear()
       handoff.revoke(a.id, id)
@@ -284,6 +302,10 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         issue()
       }
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
+      if (!c.acc && validLanguage(input.lang)) {
+        c.browserLang = input.lang
+        c.explicit = input.explicitLang === true
+      }
       if (c.acc) {
         if (input.op === 'newRecovery') {
           const replyErr = (msg) =>
@@ -632,6 +654,13 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         }
         const a = c.acc
         if (!a || a.blocked) return fail('Bitte zuerst anmelden.')
+        if (m.op === 'preferences') {
+          if (validLanguage(m.lang)) a.lang = m.lang
+          if (typeof m.translateChat === 'boolean') a.translateChat = m.translateChat
+          const current = syncPreferences()
+          save()
+          return send({ preferences: current })
+        }
         if (session?.match && ['sleep', 'gm', 'read'].includes(m.op))
           return fail('Beende zuerst das Duell.')
         if (m.op === 'sleep' && session) {
@@ -652,7 +681,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           roster()
           return
         }
-        if (m.op === 'gm' || (['chat', 'guildChat'].includes(m.op) && hasCommand(m.text))) {
+        if (m.op === 'gm' || (['chat', 'guildChat'].includes(m.op) && hasCommand(m.text) &&
+          !(m.op === 'chat' && isWhisper(m.text)))) {
           if (!a.admin) return send({ gm: { error: 'Nur für Administratoren.' } })
           if (m.op !== 'gm' && !session) return fail('Bitte zuerst eine Figur auswählen.')
           const response = gameMaster(game, a, session, m, save)
@@ -664,8 +694,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           return admin(m)
         }
         if (session) {
-          if (m.op === 'read') return session.voice?.read(m)
-          if (m.op === 'stt') return session.stt?.hear(m)
+          if (m.op === 'read') return session.voice?.read(m, session.lang)
+          if (m.op === 'stt') return session.stt?.hear(m, session.lang)
           game.handle(session, m)
           return
         }

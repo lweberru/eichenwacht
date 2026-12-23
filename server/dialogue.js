@@ -23,7 +23,7 @@ function samePlace(p, n) {
 }
 const talkRange = n => n.venue ? 4.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6
 
-function prompt(game, n, p, turns, text) {
+function prompt(game, n, p, turns, text, lang) {
   const role = lore[n.id]
   const job = p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
@@ -129,7 +129,8 @@ function prompt(game, n, p, turns, text) {
     'Gib ausschließlich deine Worte aus, in ein bis drei kurzen Sätzen. Keine Einleitung, keine Regieanweisungen, keine Anführungszeichen. Achte auf Grammatik und Großschreibung.',
   ].join('\n')
   return [
-    { role: 'system', content: system },
+    { role: 'system', content: lang === 'en' ? system.replace('idiomatischem Deutsch', 'idiomatischem Englisch') +
+      '\nAlways reply in natural English, even if the context or previous turns are in German. Keep character names and place names unchanged. Preserve any requested JSON keys and action IDs.' : system },
     { role: 'assistant', content: role.greeting },
     ...turns.flatMap((t) => [
       { role: 'user', content: t.text },
@@ -143,16 +144,16 @@ const unavailable =
   'Der KI-Dienst ist gerade nicht erreichbar oder ausgelastet. Versuche es gleich noch einmal.'
 
 const FAREWELL_RE =
-  /\b(tsch[üu](?:ss|ß)?|tschau|ciao|bye|auf\s+wiedersehen|wiedersehen|adee?|adieu|mach(?:'?s|\s+es)\s+gut|bis\s+(?:bald|sp[äa]ter|dann)|leb(?:e)?\s+wohl|sch[öo]nen\s+tag(?:\s+noch)?|wir\s+sehen\s+uns|servus)\b/i
+  /\b(goodbye|see you|farewell|tsch[üu](?:ss|ß)?|tschau|ciao|bye|auf\s+wiedersehen|wiedersehen|adee?|adieu|mach(?:'?s|\s+es)\s+gut|bis\s+(?:bald|sp[äa]ter|dann)|leb(?:e)?\s+wohl|sch[öo]nen\s+tag(?:\s+noch)?|wir\s+sehen\s+uns|servus)\b/i
 const PURE_GREET_RE =
-  /^(?:hallo|hi|hey|servus|moin|guten\s+(?:tag|morgen|abend)|gr[üu](?:ß|ss)\s+dich|sei\s+gegr[üu](?:ß|ss)t|na)\b[\s,!?.]*$/i
+  /^(?:hello|greetings|good morning|good evening|hallo|hi|hey|servus|moin|guten\s+(?:tag|morgen|abend)|gr[üu](?:ß|ss)\s+dich|sei\s+gegr[üu](?:ß|ss)t|na)\b[\s,!?.]*$/i
 const ACCEPT_RE =
-  /\b([üu]bernehm(?:e)?\s+ich|mach(?:e)?\s+ich|geht\s+klar|bin\s+dabei|nehm(?:e)?\s+ich(?:\s+an)?|einverstanden|abgemacht|deal|klingt\s+gut|ja\s+gern(?:e)?|auf\s+jeden\s+fall|k[üu]mmer(?:e)?\s+mich\s+drum|erledige\s+ich)\b/i
+  /\b(i(?:\x27ll| will) take it|i accept|yes please|sounds good|[üu]bernehm(?:e)?\s+ich|mach(?:e)?\s+ich|geht\s+klar|bin\s+dabei|nehm(?:e)?\s+ich(?:\s+an)?|einverstanden|abgemacht|deal|klingt\s+gut|ja\s+gern(?:e)?|auf\s+jeden\s+fall|k[üu]mmer(?:e)?\s+mich\s+drum|erledige\s+ich)\b/i
 const TURNIN_RE =
-  /\b(abgeben|ich\s+hab(?:e)?\s+alles|hier\s+(?:sind|ist|hast\s+du)|auftrag\s+(?:fertig|erledigt)|bin\s+fertig|alles\s+dabei|belohnung)\b/i
+  /\b(turn in|hand in|here you go|i have everything|abgeben|ich\s+hab(?:e)?\s+alles|hier\s+(?:sind|ist|hast\s+du)|auftrag\s+(?:fertig|erledigt)|bin\s+fertig|alles\s+dabei|belohnung)\b/i
 const CANCEL_RE =
-  /\b(abbrechen|aufgeben|breche?\s+ab|stornier|will\s+ich\s+nicht\s+mehr|lass\s+mal|nein\s+danke)\b/i
-const MARKET_RE = /\b(handeln|handel|markt|kaufen|verkaufen|waren|angebot\s+zeigen)\b/i
+  /\b(cancel|abandon|no thanks|abbrechen|aufgeben|breche?\s+ab|stornier|will\s+ich\s+nicht\s+mehr|lass\s+mal|nein\s+danke)\b/i
+const MARKET_RE = /\b(trade|buy|sell|market|handeln|handel|markt|kaufen|verkaufen|waren|angebot\s+zeigen)\b/i
 
 function foldWords(text) {
   return String(text || '')
@@ -451,7 +452,7 @@ export class Dialogue {
     this.delays.set(p, game.now + 1500)
     const pending = (s.pendingTalk = { npc: n.id, text })
     post({ pending: text })
-    const messages = prompt(game, n, p, turns, text)
+    const messages = prompt(game, n, p, turns, text, s.lang)
     const actionList = Object.entries(actions)
       .map(([k, v]) => k + ': ' + v.summary)
       .join(' | ')
@@ -606,7 +607,7 @@ export class Dialogue {
     post({ pending: text })
     let raw
     try {
-      raw = await this.reply(prompt(game, n, p, turns, text))
+      raw = await this.reply(prompt(game, n, p, turns, text, s.lang))
     } catch {
       raw = null
     }

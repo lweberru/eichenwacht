@@ -14,3 +14,8 @@ export const ownVoices = [
   { id: 'm5', label: 'Männlich · Weise & gesetzt', speaker: 21, pitch: 0.86 },
 ]
 export const ownVoiceById = Object.fromEntries(ownVoices.map((v) => [v.id, v]))
+
+export const voiceSamples = new Map([
+  ['Die Glocken von Lichtfurt rufen uns heim.', 'The bells of Lichtfurt are calling us home.'],
+  ['Willkommen in Lichtfurt.', 'Welcome to Lichtfurt.'],
+])

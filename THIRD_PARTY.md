@@ -18,9 +18,11 @@ Die Stücke in [songbook.js](client/songbook.js) und [battle.js](client/battle.j
 
 [tools/orchestra.py](tools/orchestra.py) enthält die Auswahl und die Originalpfade. Das Skript kürzt die Töne, gleicht Pegel und Stimmung an und erstellt aus dem lokalen Quellbestand die MP3 mit dem zugehörigen Verzeichnis `client/samples.js`. Zum Spielen ist kein Download bei einem Dritten nötig. Für eine neue Instrumentenbank die Versionsnummer in der Adresse der MP3 in [orchestra.js](client/orchestra.js) erhöhen.
 
-## Deutsche Serverstimmen
+## Deutsche und englische Serverstimmen
 
 Das Deployment installiert [Piper](https://github.com/OHF-Voice/piper1-gpl) als separaten Python-Prozess (GPL-3.0) und das Sprachmodell [de_DE-mls-medium von Michael Hansen](https://huggingface.co/rhasspy/piper-voices/blob/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/de/de_DE/mls/medium/MODEL_CARD). Der Modellbestand ist auf Hugging Face mit MIT gekennzeichnet. Die Modellkarte nennt [Multilingual LibriSpeech, Pratap et al.](https://www.openslr.org/94/) als Trainingsdatensatz unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Das [ONNX-Paket](https://github.com/onnx/onnx) ergänzt im lokalen Modell eine Steuerung für die Dauer der Laute. Die synthetische Sprache wird für Spieltexte neu erzeugt und mit [lameenc](https://pypi.org/project/lameenc/) als MP3 kodiert. Bibliotheken und Gewichte werden separat heruntergeladen. Die Versionen und Prüfsummen stehen unter [server/voice](server/voice).
+
+Für Englisch lädt das Deployment zusätzlich [en_US-libritts_r-medium](https://huggingface.co/rhasspy/piper-voices/blob/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/en/en_US/libritts_r/medium/MODEL_CARD) aus demselben Piper-Modellbestand. Laut Modellkarte wurde es mit [LibriTTS-R von Yuma Koizumi und weiteren Mitwirkenden](https://www.openslr.org/141/) trainiert. Der Datensatz steht unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Eichenwacht nutzt das englische Modell unverändert und ordnet den Rollen feste Stimmen zu.
 
 ## Lokale Spracherkennung (STT)
 

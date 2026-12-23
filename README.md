@@ -1,6 +1,6 @@
 # Eichenwacht
 
-Eigenständiges deutschsprachiges 3D-Sandboxrollenspiel für kleine Gruppen. Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
+Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch teilen sich eine Welt. Der Browser stellt die Welt dar. Der Node.js-Server verwaltet die gemeinsame Welt, die Konten, Kämpfe, Handwerk und Handel.
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
@@ -38,6 +38,16 @@ Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb,
 *Du suchst stattdessen Serverbetrieb, Architektur, Admin-Werkzeuge oder Entwicklung? Spring direkt zu [Lesepfad B · Für Entwickler und Betreiber](#lesepfad-b--für-entwickler-und-betreiber) oder in die [Architekturübersicht](ARCHITEKTUR.md).*
 
 ## Eine Runde beginnen
+
+[Auf Deutsch spielen](https://eichenwacht.klue.de/spielen?lang=de) · [Play in English](https://eichenwacht.klue.de/spielen?lang=en) · [English guide](https://eichenwacht.klue.de/handbuch?lang=en)
+
+**Sprache wechseln.** Wähle Deutsch oder English bei der Anmeldung, in der Figurenauswahl oder im Spiel unter **O → Spiel & Figur**. Beim ersten Besuch richtet sich das Spiel nach der Sprache deines Browsers. Deine Wahl wird im Konto gespeichert. Du behältst deine Figuren, Aufträge und Mitspieler.
+
+**Zusammen spielen.** Die automatische Übersetzung ist in Weltchat, Gildenchat und beim Flüstern voreingestellt. Unter der Übersetzung öffnest du mit **Original** die ursprüngliche Nachricht. Für eine private Nachricht funktionieren etwa `/w Mirael Wo bist du?` oder `/whisper Mirael Where are you?`. Mit `/r` oder `/reply` antwortest du. Bei Namen mit Leerzeichen setzt du den Namen in Anführungszeichen.
+
+Beide Seiten können die Übersetzung unter **O → Spiel & Figur → Chat automatisch übersetzen** ausschalten. Dann werden ihre aus- und eingehenden Nachrichten im Original zugestellt. Häufige Zurufe wie „Ich brauche Hilfe!“ erkennt der Server lokal. Für andere Nachrichten zwischen den Sprachen nutzt er den konfigurierten KI-Dienst. Bitte gib keine privaten Daten ein. Falls der Dienst ausfällt oder die Antwort unbrauchbar ist, kommt der Originaltext an. Weitere Hinweise stehen im [Datenschutz](https://eichenwacht.klue.de/datenschutz).
+
+**Playing in English.** Choose **English** at sign-in or under **O → Game & character**. You can play, trade and join a guild with German-speaking players. Open **Original** under a translated message to check the wording. Turn off **Translate chat automatically** to send and receive only the original messages. Common calls for help work locally. Other cross-language messages may be sent to the configured AI service for translation.
 
 Öffne die Adresse deines Spielservers in einem Browser mit WebGL 2. Falls du Eichenwacht noch in einer Version vor **0.26.0** geöffnet hast, lade das Spiel einmal neu.
 
@@ -244,7 +254,7 @@ Unten rechts liegt die große Taste für Standardangriff und Interaktion. Die vi
 
 Während einer Serverstimme werden Musik, Wind und Wetter leiser. Nach dem letzten Wort oder bei **Stopp** kehren sie zur eingestellten Lautstärke zurück. Kurze Grüße erhalten bei der Berechnung zusätzlichen Sprachkontext, der selbst stumm bleibt. Die Stimmen von Mira und Siva wurden neu besetzt.
 
-Die STACKIT-VM spricht die Texte mit [Piper und dem deutschen MLS-Modell](THIRD_PARTY.md) und liefert MP3 über die angemeldete Spielverbindung. Die erste Wiedergabe kann einige Sekunden dauern. Öffentliche Sätze liegen nach der ersten Erzeugung im gemeinsamen Cache. Persönliche Texte und individuelle KI-Antworten bleiben als Ton nur im Arbeitsspeicher der Sitzung. Die [Erinnerung an das Gespräch](#was-eine-person-behält) wird getrennt davon als Text gespeichert. Für die Sprachausgabe geht kein Text an einen externen Sprachdienst.
+Die STACKIT-VM spricht die Texte mit [Piper und den Sprachmodellen MLS für Deutsch und LibriTTS-R für Englisch](THIRD_PARTY.md) und liefert MP3 über die angemeldete Spielverbindung. Die erste Wiedergabe kann einige Sekunden dauern. Öffentliche Sätze liegen nach der ersten Erzeugung im gemeinsamen Cache. Persönliche Texte und individuelle KI-Antworten bleiben als Ton nur im Arbeitsspeicher der Sitzung. Die [Erinnerung an das Gespräch](#was-eine-person-behält) wird getrennt davon als Text gespeichert. Für die Sprachausgabe geht kein Text an einen externen Sprachdienst.
 
 **Eigener Server.** Das [OpenTofu-Deployment](infra/README.md) richtet Piper ein. Ohne `TTS_HOME` nutzt der Client die bisherigen Browserstimmen mit individueller Wahl. Sie können je nach Gerät abweichen. Stimmen mit dem Zusatz **Netz** können Texte an den Sprachdienst des Geräts senden.
 
@@ -333,7 +343,7 @@ In der Nacht der zwei Glockenschläge verschwand ein Kahn. In Lichtfurt findest 
 
 - Gehe nahe heran und drücke **E**, tippe auf **Mit … sprechen** oder öffne den Marktstand. Personen und Marktstände haben an der Aktionstaste Vorrang vor vorbeilaufenden Tieren. Ein ausdrücklich anvisiertes Ziel behält den Vorrang. Wähle **Mit … reden**. Über **J → In den Städten → Reden** erreichst du auch direkt die Auftraggeber in Hörweite.
 - Tippe eine eigene Nachricht mit bis zu 320 Zeichen ein. Der Fragevorschlag füllt das Eingabefeld aus. Erst **Senden** oder **Enter** im Feld schickt den Text an den KI-Dienst. Bleibe bis zur Antwort in der Nähe. Über **Aufträge** oder **Zum Handel** kommst du zurück.
-- Die 21 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
+- Die 28 [Bewohner](HANDBUCH.md#gesprächspartner) haben eigene Erinnerungen, Beziehungen und Sprechweisen. Frag ruhig auch nach Dingen abseits der Aufträge, etwa was sie in ihrer freien Zeit machen. Ihre Vorgeschichte, Begrüßung und Einstiegsfrage sind geschrieben. Die Antworten auf deine Nachrichten erzeugt das konfigurierte Modell im Gespräch. Bei einem Ausfall siehst du einen Hinweis und kannst später erneut senden.
 - Das Modell kann sich irren. Für Ziele, Fortschritt, Handel und Belohnungen gelten die Angaben in den Spielmenüs. Ein Gespräch allein verändert keine Waren oder Aufträge.
 
 ![Mira erzählt von der Nacht am Mühlrad in einer Testwelt](docs/Gespraech.jpg)
@@ -665,7 +675,7 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 
 **Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
 
-**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Für Gruppenzauber, geteiltes Gold und Weltbosse braucht ihr weiterhin ein Team mit bis zu fünf Figuren.
+**Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Gruppenzauber erreichen auch nahe Gildenmitglieder. Beute und Gold richten sich nach dem Kampfbeitrag. Weltbosse könnt ihr einzeln oder gemeinsam angreifen.
 
 **Haus und Übergabe.** Alle Mitglieder dürfen eintreten, kochen und mit Ofen und freiem Bett übernachten. Die Truhe, Schlüsselvergabe und Einrichtung bleiben beim Eigentümer. Unter **Meine Gilde → Mitglied verwalten** kannst du die Leitung übertragen. Du wirst Vogt. Das Eigentum am Haus bleibt unverändert. Verlässt der Eigentümer die Gilde, wird der Stein eingelagert. Der Gildenmeister kann ihn im eigenen Haus kostenlos wieder aufstellen. Wer seinen letzten Zugang verliert, wird auch im Schlaf aus dem Haus nach Lichtfurt gebracht. Erst die bestätigte Auflösung der Gilde zerstört den Stein.
 

@@ -1,3 +1,4 @@
+import { language as uiLanguage } from './i18n.js'
 import { questHint } from './finds.js'
 import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
@@ -49,11 +50,12 @@ export function journal(s, dialog, art, stories, read, advanced) {
       '<div class="row">' +
       art(q.item) +
       '<div><strong>' +
+      (uiLanguage()==='en' ? (recipes[q.item]?'Craft ':'Gather ') : '') +
       q.count +
       ' × ' +
       names[q.item] +
       '</strong> ' +
-      (recipes[q.item] ? 'herstellen' : 'sammeln') +
+      (uiLanguage()==='en' ? '' : recipes[q.item] ? 'herstellen' : 'sammeln') +
       (active ? ' · ' + q.done + '/' + q.count : '') +
       '<small>' +
       taskHint(q.item) +
@@ -193,7 +195,7 @@ export function journal(s, dialog, art, stories, read, advanced) {
         const count =
           value >= g.count
             ? '✓'
-            : (g.type === 'swim' ? (Math.floor(value * 10) / 10).toLocaleString('de-DE') : value) +
+            : (g.type === 'swim' ? (Math.floor(value * 10) / 10).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') : value) +
               ' / ' +
               g.count
         body +=

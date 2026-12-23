@@ -1,3 +1,4 @@
+import { galleryLanguage, label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { species as wild } from './depths.js'
 import { farmAnimals, habitat } from './fieldguide.js'
@@ -10,7 +11,7 @@ import { byId, facts, galleryViewport, release } from './galleryViewport.js'
 import { dressElite, releaseElite } from './eliteModels.js'
 
 const species = { ...wild, ...farmAnimals }
-const ids = Object.keys(species).sort((a, b) => species[a].name.localeCompare(species[b].name, 'de'))
+const ids = Object.keys(species).sort((a, b) => label(species[a].name).localeCompare(label(species[b].name), galleryLanguage))
 const preload = (id) => (foeTypes.includes(id) ? preloadFoe(id) : preloadBeast(id))
 const kind = byId('kind'),
   rank = byId('rank'),
@@ -26,7 +27,7 @@ const view = galleryViewport({
   lazy: true,
   portraitPose: (_, center, size) => Math.max(size.y / 1.55, size.x / 2.67),
 })
-for (const id of ids) kind.add(new Option(species[id].name, id))
+for (const id of ids) kind.add(new Option(label(species[id].name), id))
 kind.onchange = () => view.choose(kind.value)
 const sun = new T.DirectionalLight(0xffe6c6, 2.39),
   rim = new T.DirectionalLight(0xc9e7ff, 2.45)
@@ -81,9 +82,9 @@ async function select(id, keep = false) {
   const url = new URL(location.href)
   if (!keep) {
     kind.value = id
-    rank.replaceChildren(new Option('Normal', ''))
-    if (s.dmg && !s.dungeonBoss) rank.add(new Option('Champion', 'champion'))
-    if (bosses[id]) rank.add(new Option(bosses[id], 'boss'))
+    rank.replaceChildren(new Option(label('Normal'), ''))
+    if (s.dmg && !s.dungeonBoss) rank.add(new Option(label('Champion'), 'champion'))
+    if (bosses[id]) rank.add(new Option(label(bosses[id]), 'boss'))
     byId('loadout').hidden = rank.length === 1
     const requested = url.searchParams.get('rang')
     if (n === 1 && Array.from(rank.options).some((option) => option.value === requested)) rank.value = requested
@@ -91,8 +92,8 @@ async function select(id, keep = false) {
   if (rank.value) url.searchParams.set('rang', rank.value)
   else url.searchParams.delete('rang')
   history.replaceState(null, '', url)
-  byId('name').textContent = rank.value === 'boss' ? bosses[id] : s.name
-  byId('category').textContent =
+  byId('name').textContent = label(rank.value === 'boss' ? bosses[id] : s.name)
+  byId('category').textContent = label(
     rank.value === 'boss'
       ? 'Weltboss'
       : rank.value
@@ -101,15 +102,16 @@ async function select(id, keep = false) {
           ? 'Dungeonboss'
           : s.tame
             ? 'Zähmbar'
-            : 'Bestiarium'
-  byId('description').textContent = (rank.value === 'boss' ? s.name + ' · ' : '') + habitat(id)
+            : 'Bestiarium',
+  )
+  byId('description').textContent = (rank.value === 'boss' ? label(s.name) + ' · ' : '') + label(habitat(id))
   facts([
     ['Leben der Grundart', s.hp],
     ['Angriff', s.magic ? 'Magie' : s.range > 3 ? 'Fernkampf' : s.dmg ? 'Nahkampf' : 'Friedlich'],
     ['Elemente', affinitySummary(id)],
   ])
   notice.hidden = false
-  notice.textContent = 'Die Kreatur wird geladen …'
+  notice.textContent = label('Die Kreatur wird geladen …')
   const ready = await preload(id)
   if (revision !== n) return
   const comparing = compare.getAttribute('aria-pressed') === 'true'
@@ -120,15 +122,15 @@ async function select(id, keep = false) {
   panels = []
   height = radius = 0
   byId('captions').hidden = !comparing || !ready
-  byId('captions').firstElementChild.textContent = rank.value ? 'Grundart' : 'Klassisch'
-  byId('captions').lastElementChild.textContent = rank.value ? rank.selectedOptions[0].textContent : 'Realistisch'
+  byId('captions').firstElementChild.textContent = label(rank.value ? 'Grundart' : 'Klassisch')
+  byId('captions').lastElementChild.textContent = rank.value ? rank.selectedOptions[0].textContent : label('Realistisch')
   if (comparing && ready) panel(rank.value ? animal(id) : classicAnimal(id))
   const actor = animal(id)
   if (rank.value) dressElite(actor, rank.value, id)
   panel(actor)
   size = Math.max(height * 0.78, radius * 0.65)
   notice.hidden = ready
-  if (!ready) notice.textContent = '3D-Modell nicht erreichbar. Die Ersatzansicht ist aktiv.'
+  if (!ready) notice.textContent = label('3D-Modell nicht erreichbar. Die Ersatzansicht ist aktiv.')
   byId('action').disabled = !s.dmg && !s.companion
   clock = 0
   action = -1

@@ -1,5 +1,5 @@
 // The game socket is authenticated. Never submit dialogue to a second service.
-export function voiceStream(send, play, message) {
+export function voiceStream(send, play, message, retryLocal) {
   let serial = 0,
     current
   const queue = []
@@ -9,7 +9,7 @@ export function voiceStream(send, play, message) {
       clip = ++serial
     const controller = new AbortController()
     const timer = setTimeout(() => finish(clip, true), 60000)
-    current = { clip, controller, timer, rate: line.rate }
+    current = { clip, controller, timer, ...line }
     message('Sprachausgabe wird vorbereitet …')
     send({ op: 'read', clip, id: line.id, text: line.text })
   }
@@ -26,13 +26,17 @@ export function voiceStream(send, play, message) {
       queue.push({ id, text, rate })
       next()
     },
-    async receive({ clip, bytes }) {
+    async receive({ clip, bytes, retryLocal: allowed }) {
       if (!current || current.clip !== clip || current.playing) return
       clearTimeout(current.timer)
-      if (!bytes) return finish(clip, true)
+      if (!bytes && (!allowed || !retryLocal)) return finish(clip, true)
       current.playing = true
       message('')
       try {
+        if (!bytes) {
+          const ok = await retryLocal(current.id, current.text, current.controller.signal)
+          return finish(clip, !ok)
+        }
         const mp3 = Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0))
         await play(mp3.buffer, current.rate, current.controller.signal)
         finish(clip)

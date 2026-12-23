@@ -1,3 +1,4 @@
+import { galleryLanguage, label } from './galleryLanguage.js'
 import * as T from './vendor/three.module.min.js'
 import { preloadAvatar, realisticHero } from './realisticHero.js'
 import { stride } from './locomotion.js'
@@ -14,7 +15,7 @@ const status = byId('status')
 const races = options.race
 const tiles = races.map((name) => {
   const tile = document.createElement('div')
-  tile.textContent = name
+  tile.textContent = label(name)
   byId('labels').append(tile)
   return tile
 })
@@ -24,7 +25,7 @@ const counters = tiles.map((tile) => {
   tile.append(count)
   return count
 })
-const format = new Intl.NumberFormat('de-DE')
+const format = new Intl.NumberFormat(galleryLanguage)
 const counts = byId('counts')
 counts.onchange = () => {
   for (const counter of counters) counter.hidden = !counts.checked
@@ -75,7 +76,8 @@ const shield = byId('shield')
 let selection, explicit = false
 for (const item of equipment) {
   const b = document.createElement('button')
-  b.innerHTML = art(item.icon) + item.name
+  b.innerHTML = art(item.icon)
+  b.append(label(item.name))
   b.dataset.item = item.icon
   b.onclick = () => {
     explicit = true
@@ -92,7 +94,7 @@ function choose(item) {
     ['Standardangriff', -1],
     ...techniques[item.weapon].map((t, i) => [t.name, i]),
   ]
-  technique.replaceChildren(...steps.map(([name, slot]) => new Option(name, String(slot))))
+  technique.replaceChildren(...steps.map(([name, slot]) => new Option(label(name), String(slot))))
   technique.disabled = steps.length === 1
   shield.disabled = !!item.work || item.fx === 'arrow'
   byId('shield-option').hidden = shield.disabled
@@ -115,10 +117,10 @@ function recolor() {
 for (const [id, names] of Object.entries(dyes)) {
   const field = byId(id)
   field.add(new Option('Original', ''))
-  names.forEach((name, i) => field.add(new Option(name, String(i))))
+  names.forEach((name, i) => field.add(new Option(label(name), String(i))))
   field.onchange = recolor
 }
-for (const id of slots.helm) byId('helm').add(new Option(gear[id].name, id))
+for (const id of slots.helm) byId('helm').add(new Option(label(gear[id].name), id))
 byId('customize').onclick = () => {
   const panel = byId('fittings')
   panel.hidden = !panel.hidden
@@ -139,7 +141,7 @@ async function show(demo = false) {
   play.disabled = true
   stopAction()
   status.hidden = false
-  status.textContent = 'Die Figuren werden geladen …'
+  status.textContent = label('Die Figuren werden geladen …')
   const role = byId('role').value, gender = Number(byId('gender').value)
   const { weapon, work } = selection
   const enchanted = byId('runes').checked
@@ -163,7 +165,7 @@ async function show(demo = false) {
   if (current !== revision) return
   const loaded = kits.map((kit) => realisticHero('hero', 0, weapon, '', kit))
   if (!loaded.every(Boolean)) {
-    status.textContent = 'Eine Figur fehlt. Bitte lade die Seite erneut.'
+    status.textContent = label('Eine Figur fehlt. Bitte lade die Seite erneut.')
     return
   }
   for (const model of models) {
