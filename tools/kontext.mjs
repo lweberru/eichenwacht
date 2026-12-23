@@ -46,7 +46,7 @@ const items = (heading, prefix) =>
 console.log(
   [
     'Eichenwacht · https://github.com/lweberru/eichenwacht · main',
-    'Deutschsprachiges 3D-Sandboxrollenspiel für Browser und iPad. Der Node.js-Server entscheidet die Spielregeln.',
+    '3D-Sandboxrollenspiel auf Deutsch und Englisch für Browser und iPad. Der Node.js-Server entscheidet die Spielregeln.',
     'Lokales Paket ' +
       version +
       (current ? ' · HEAD ' + revision.stdout.trim() : '') +
