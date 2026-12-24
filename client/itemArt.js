@@ -15,7 +15,7 @@ const runePaths = {
 const artwork = new Map()
 for (const k of ['grain', 'meat', 'roast', 'loaf', 'lute', 'flute'])
   artwork.set(k, 'background-image:url(art/' + k + '.svg);background-size:cover')
-function register(file, width, keys) {
+function register(file, width, keys, height = width) {
   keys
     .trim()
     .split(/\s+/)
@@ -29,11 +29,11 @@ function register(file, width, keys) {
           ');background-size:' +
           width * 100 +
           '% ' +
-          width * 100 +
+          height * 100 +
           '%;background-position:' +
           (column * 100) / (width - 1) +
           '% ' +
-          (row * 100) / (width - 1) +
+          (row * 100) / (height - 1) +
           '%',
       )
     })
@@ -72,22 +72,33 @@ register(
 `,
 )
 register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
-// Temporary inventory illustrations for the isolated course.
-artwork.set('weaponOil', artwork.get('resin'))
-artwork.set('leather', artwork.get('gorget'))
-artwork.set('leatherWrap', artwork.get('bandage'))
-artwork.set('powerBalm', artwork.get('might'))
-artwork.set('bloodEssence', artwork.get('ruby'))
-artwork.set('battlePowder', artwork.get('ember'))
-artwork.set('runeSteel', artwork.get('core'))
-artwork.set('fireTip', artwork.get('fire'))
-artwork.set('poisonTip', artwork.get('nettle'))
-artwork.set('shadowDust', artwork.get('invisible'))
-artwork.set('huntingCord', artwork.get('trap'))
-for (const key of Object.keys(martialItems))
-  if (key.startsWith('manual')) artwork.set(key, artwork.get('scroll'))
-artwork.set('masterTip', artwork.get('arrow'))
-artwork.set('masterManual', artwork.get('scroll'))
+for (const school of ['N', 'F']) {
+  const keys = Array.from({ length: 25 }, (_, i) => school + String(i + 1).padStart(2, '0'))
+  register('martial' + school + '.svg', 5, keys.join(' '))
+}
+register(
+  'martialKit.svg',
+  3,
+  `
+  weaponOil leather leatherWrap
+  powerBalm bloodEssence battlePowder
+  runeSteel fireTip poisonTip
+  shadowDust huntingCord masterTip
+  bookN1 bookN2 bookN3
+  bookF1 bookF2 bookF3
+  will garrik elara
+  `,
+  7,
+)
+// The historical masterManual ID is the first-tier book for F12.
+for (const key of Object.keys(martialItems)) {
+  if (!key.startsWith('manual') && key !== 'masterManual') continue
+  const id = key === 'masterManual' ? 'F12' : key.slice(6)
+  const number = Number(id.slice(1))
+  const tier = number === 25 ? 3 : number >= 20 ? 2 : 1
+  artwork.set(key, artwork.get('book' + id[0] + tier))
+}
+
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
 artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')
@@ -119,6 +130,10 @@ armorAtlasRows.forEach((base, row) => {
     )
   }
 })
+export function martialIcon(id) {
+  return artwork.get(id) || ''
+}
+
 export function art(id, runeId) {
   const piece = gear[id]
   const scroll = id.startsWith('scroll_') && id.slice(7)

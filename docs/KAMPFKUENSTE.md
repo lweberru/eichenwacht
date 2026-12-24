@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P05 abgeschlossen.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P06 umgesetzt.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Nächster Schritt P06** · Beide Bücher und die Leisten für Maus, Tastatur und Touch ausarbeiten, Texte auf Deutsch und Englisch vervollständigen und die Grafiklose G01–G10 prüfen. Belegungen erhalten. Die Testausrüstung bleibt optional. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
+**Nächster Schritt P07** · Persönliche und gemeinsame Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -38,7 +38,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
 - [x] P04 Jägerbuch vervollständigen. Siehe F01–F25.
 - [x] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
-- [ ] P06 Beide Bücher, Leisten, deutsche und englische Texte, Symbole, Bewegungen und Effekte. Grafiklose G01–G10 prüfen.
+- [x] P06 Beide Bücher, Leisten, deutsche und englische Texte, Symbole, Bewegungen und Effekte. Grafiklose G01–G10 prüfen.
 - [ ] P07 Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler.
 - [ ] P08 Vergleichskämpfe, Materialbilanz, Mehrspielerbetrieb, Geräteprüfungen, Handbuch und Dokumentation abschließen.
 - [ ] P09 Beide Schulen gemeinsam veröffentlichen, wenn beauftragt. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
@@ -434,12 +434,12 @@ Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 ## Bedienung
 
-- [ ] Willenskraft in die endgültigen allgemeinen Aktionen übernehmen. In der Probe ist sie auch während einer Betäubung direkt neben der ausgewählten Fähigkeit erreichbar.
+- [x] Willenskraft in die endgültigen allgemeinen Aktionen übernehmen. In der Probe ist sie auch während einer Betäubung direkt neben der ausgewählten Fähigkeit erreichbar.
 
-- [ ] B öffnet das Buch der aktiven Waffe. Über Reiter alle drei Bücher einsehen. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten.
-- [ ] Bestehende Belegungen bewahren. Je Stil getrennt speichern. Maus, Tastatur, Ziehen auf die Schnellleiste, Touch bei gehaltenem Steuerknüppel, Hoch- und Querformat testen. Die letzten 250 ms der Aktionspause puffern maximal eine bereite Eingabe. Bei Waffenwechsel keine alte Eingabe versehentlich ausführen.
+- [x] B öffnet das Buch der aktiven Waffe. Über Reiter alle drei Bücher einsehen. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten.
+- [x] Bestehende Belegungen bewahren. Je Stil getrennt speichern. Maus, Tastatur, Ziehen auf die Schnellleiste, Touch bei gehaltenem Steuerknüppel, Hoch- und Querformat testen. Die letzten 250 ms der Aktionspause puffern maximal eine bereite Eingabe. Bei Waffenwechsel keine alte Eingabe versehentlich ausführen.
 - [ ] Fehlenden Rang, Lehrort oder Fundklasse, Material mit Ist/Soll und Bezugsquelle, Ausdauer, Restzeit und Abbruchgrund zeigen. Zielwahl für Gegner, Boden, Selbst und Team getrennt prüfen. Vorbereitung, Warnung und Kombinationsrand optisch unterscheiden.
-- [ ] Texte, Hilfen, Beschreibungen, Trainingsfortschritt und Handbuch in die vorhandenen deutschen und englischen Abläufe aufnehmen. Namen und Zahlen aus einer gemeinsamen Quelle beziehen.
+- [x] Texte, Hilfen, Beschreibungen, Trainingsfortschritt und Handbuch in die vorhandenen deutschen und englischen Abläufe aufnehmen. Namen und Zahlen aus einer gemeinsamen Quelle beziehen.
 
 ## Grafiklose
 
@@ -449,7 +449,7 @@ Zuerst zwei Stilproben, danach je Schule zwei Symboltafeln. Alle Motive einzeln 
 
 Die Kurzregie steht jeweils am Ende der N/F-Zeile. Über die G-Kennung alle verwandten Aufgaben finden. Gemeinsame Bewegungen, Geschosse und Flächen zuerst wiederverwenden. Eine neue Fähigkeit benötigt nicht zwangsläufig ein eigenes 3D-Modell.
 
-- [ ] **G01 Symbole** · 50 unverwechselbare quadratische Motive. Je Buch ein 5×5-Raster in aufsteigender ID-Reihenfolge. N01/F01 oben links, N25/F25 unten rechts. Stahl, Kupfer und Rot für N, Waldgrün, Bernstein und Federn für F. Silhouette auch bei 32 px, mit Abklingkreis und ohne Farberkennung prüfen. Für elf neue Verbrauchsmittel, Bücher und Leder eigene Bestandsprüfung.
+- [x] **G01 Symbole** · 50 unverwechselbare quadratische Motive. Je Buch ein 5×5-Raster in aufsteigender ID-Reihenfolge. N01/F01 oben links, N25/F25 unten rechts. Stahl, Kupfer und Rot für N, Waldgrün, Bernstein und Federn für F. Silhouette auch bei 32 px, mit Abklingkreis und ohne Farberkennung prüfen. Für elf neue Verbrauchsmittel, Bücher und Leder eigene Bestandsprüfung.
 - [ ] **G02 Hiebe und Entzug** · Schwungspur an Hand oder Waffe, eigene Kontaktpunkte für Doppeltreffer, Statuszeichen für Blutung, Schwächung und Heilhemmung. Lebensstromrichtung bei N20 prüfen.
 - [ ] **G03 Schutz und Unterstützung** · Körperkontur, Schutzfront, Verbindungsband, Rufring und Rettungszeichen. Getrennte Varianten für Schild, Zweihandwaffe und Fäuste.
 - [ ] **G04 Bewegung und Kontrolle** · Start, Weg, Stopp, Landung und Reaktion des Ziels an bestätigte Positionen binden. Bei Blockade oder Abbruch dürfen keine Nachbilder stehen bleiben.
@@ -507,7 +507,7 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 
 1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Ein normaler Start mit `npm start` aktiviert die Probe nicht.
 2. Eine Testfigur anlegen. Blutiger Schnitt, Eiserne Haut, Schnellschuss und Windlauf sind bereits erlernt. Im Rucksack steht der gebundene Startvorrat getrennt von frei handelbaren Gegenständen. Für einen Bogen 4 Holz und 2 Glutharz im Bogenbau verarbeiten oder 34 Gold am Markt bezahlen.
-3. Links Kriegerbuch oder Jägerbuch öffnen. Die Lehrerzeile nennt Ort, Richtung und Entfernung. Beim Lehrer auf den Namen tippen oder die Aktion „Sprechen“ verwenden. Die drei Übungen zeigen den eigenen Fortschritt. Über die Auswahlliste alle 13 Unterrichtseinheiten aufrufen. Jede kostet einmalig Gold, zusammen 638 Gold je Schule.
+3. **B** oder das Buchsymbol öffnet das Buch der aktiven Waffe. Über die Reiter lassen sich alle Bücher lesen. Für die eigene Auswahl bis zu 16 gelernte Fähigkeiten pro Schule mit dem Stern markieren und unter **Ordnen** einsortieren. Mit **Belegen** oder durch Ziehen auf die Schnellleiste zuweisen. Bei der ersten Änderung werden die bisherigen Tasten in beide neuen Stile übernommen. Die Lehrerzeile nennt Ort, Richtung und Entfernung. Beim Lehrer auf den Namen tippen oder die Aktion „Sprechen“ verwenden. Die drei Übungen zeigen den eigenen Fortschritt. Über die Auswahlliste alle 13 Unterrichtseinheiten aufrufen. Jede kostet einmalig Gold, zusammen 638 Gold je Schule.
 4. Zum Üben die Puppe oder Zielscheibe anvisieren. Grundangriff verwenden oder im Buch eine der gezeigten Fähigkeiten per Schaltfläche oder **Alt+K** auslösen. Ansturm benötigt 4 bis 12 m freie Strecke. Ein Buchfund lässt sich im Rucksack oder im entsprechenden Kampfbuch lesen.
 5. Im Handwerk die Herstellung und am Markt die Kauf- und Verkaufspreise prüfen. Beim Einsatz werden gebundene Einheiten zuerst verbraucht. Verkaufen, Verschenken, Plündern, Spielermarkt und Gildentruhe greifen nur auf das reguläre Gepäck zu. Wenn die letzte gebundene Einheit verbraucht ist, bleibt der leere Vorrat gespeichert.
 6. Außerhalb der Schutzgebiete einen Gegner anvisieren. Für Leibwache und Rettungssprung ein sichtbares Teammitglied auswählen. Willenskraft bleibt bei Betäubung verfügbar. Zum Waffenwechsel das Kampfende abwarten.
@@ -535,7 +535,7 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - N10 betäubt für 1 s plus 20 ms je Waffenrang. N22 trifft bis zu fünf Gegner und wirft gewöhnliche Monster 2 s, Champions 1 s und Spieler höchstens 0,8 s um. Bosse erhalten den Schaden und behalten ihre Bewegungsfreiheit.
 - N16 wirkt in 3 m bei sechs getrennten Treffern alle 0,5 s. Das Limit von sechs Gegnern gilt über die gesamte Aktion. N19 wirkt in 8 m. Außerhalb der Arena ziehen diese Flächen und N22 nur ausdrücklich anvisierte Spieler in den Kampf.
 - N24 erhöht die normale Ausdauerregeneration im Wirkungsbereich um 50 %. Mehrere Banner wirken nur einmal. N08 verteilt einen bereits abgewehrten Treffer einmalig. Schildboni erfordern einen ausgerüsteten Schild.
-- Die dauerhafte Leistenbelegung, die endgültigen Symbole und die Kombinationen bleiben in P06–P07. Die Initiative für computergesteuerte Spieler gehört zu P07.
+- Die Leisten und Symbole wurden in P06 ergänzt. Kombinationen und die Initiative für computergesteuerte Spieler gehören zu P07.
 
 **Einzelmessung vom 24.12.2026** · Rang 20 je Waffenart, Startwerte der Attribute, Standardwaffen, unbewegter Bär, mittlere Schadensstreuung, Treffer ohne kritischen Schaden. Der Test misst die Aktionspause ab Eingabe und den Lebensverlust. Grundangriff und erste Waffentechnik ergaben in allen acht Fällen dieselben Werte wie in 1.1.9. Gemessen wurde in 10-ms-Schritten. Im regulären Spiel erfolgt die Auflösung mit dem nächsten Spieltakt.
 
@@ -560,3 +560,6 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P03 | 24.12.2026 · N01–N25 spielbar, Willenskraft verfügbar. 765 Tests einschließlich 46 Kriegerbuchtests und 16 gemeinsamer Prüfungen sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K in Hoch- und Querformat. Vorläufige Effekte in höchstens drei gemeinsamen Zeichenaufrufen. | Endabnahme der einzelnen Fähigkeiten, Gesamtbalance und echte Geräteprüfung stehen aus. |
 | P04 | 24.12.2026 · F01–F25 mit Bogen und Armbrust, vier Buchgruppen, Schussserien, Tarnung, Späherblick, Fallen und Flächen. 819 Tests einschließlich 46 Jägerbuchtests und acht Feldtests sowie Handbuchprüfung bestanden. Chromium mit Maus, Touch und Alt+K, Dauerbeschuss und Windlauf, Hoch- und Querformat. F22 mit Escape ohne Verbrauch abgebrochen, danach per Touch in 3,5 m Radius mit zwei Jagdschnüren und einer Meisterspitze platziert. | Bewegungen und Effekte vorläufig. Einzelabnahme, Gesamtbalance und echtes iPad stehen aus. |
 | P05 | 24.12.2026 · Beide Lehrer und Übungsplätze, Unterricht, Lehrbücher und Leder als Beute, Rezepte, Handel und gebundene Vorräte. 847 Tests einschließlich 12 Prüfungen zu Unterricht und Vorrat, neun zu Wirtschaft und sieben zu Beute sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K, Unterricht bei beiden Lehrern, Zielscheibe, Brandpfeil, Handwerk und Rucksack. | P06 als Nächstes. Für die Lehrer werden vorhandene Figurenmodelle genutzt. Die endgültige Gestaltung, beide Sprachen, Leisten, Kombinationen, Gesamtbalance und echte Geräteprüfung stehen aus. |
+| P06 | 24.12.2026 · 864 Tests einschließlich sechs zu Leisten, vier zur Darstellung, zwei zu Symbolen und fünf zur Sprache sowie Handbuchprüfung bestanden. In Chromium Wechsel aller drei Bücher, Ziehen auf Schnellplätze, Touch-Belegung, Sortieren, Unterricht, Windlauf mit gehaltenem Steuerknüppel und Willenskraft bei Betäubung geprüft. G01 bei 32 px, Graustufen und Abklingkreis geprüft. | G02–G10 technisch integriert, visuelle Endabnahme je Fähigkeit und echtes iPad Air offen. Für die Lehrenden und Plätze bleiben die Modelle aus P05. Eissplitter und goldener Kombinationsrand folgen in P07. |
+
+**Messung P06.** Isolierter Effektaufbau in Node 22 nach 1.000 Aufwärm- und 3.000 Messschritten. Zehn gleichzeitige N03/F12 benötigen vor und nach P06 zwei Zeichenaufrufe und 1.530 Dreiecke bei 0,015 ms im 95. Perzentil. Für N06/N18/N17/N24/N25/F04/F17/F22/F24/F25 bleiben es drei Aufrufe, die Spitze steigt von 3.046 auf 3.086 Dreiecke und das 95. Perzentil von 0,078 auf 0,082 ms. `martialFX.js` wächst von 19.630 auf 24.429 Byte. Die Zahlen betreffen allein den Aufbau der Geometrie. Bildrate und Bildpausen werden getrennt geprüft.

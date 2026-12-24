@@ -1,0 +1,44 @@
+import { arts } from '../client/martial.js'
+import { courses, manualSource, teacherFor } from '../client/academy.js'
+import { catalog } from '../client/martialEconomy.js'
+import { favoriteLimit, schools } from '../client/martialRack.js'
+import { practiceTargets } from '../client/martialGrounds.js'
+import { t } from '../client/i18n.js'
+
+// Shared by the generated reference and the trial world's /handbuch page.
+export function martialGuide(lang) {
+  const en = lang === 'en'
+  const label = s => t(s, lang)
+  const { names } = catalog(true)
+  const books = Object.entries(courses).map(([group, course]) => {
+    const teacher = teacherFor(group)
+    const target = practiceTargets.find(o => o.group === group)
+    const intro = [schools[group], teacher.name, course.site, target.name].map(label).join(' · ')
+    const lesson = course.steps.map(([id]) => label(arts[id].name)).join(' → ')
+    const rows = Object.values(arts).filter(a => a.group === group).map(a => {
+      const source = a.learn.gold ? teacher.name + ' · ' + a.learn.gold + ' Gold'
+        : a.rank ? manualSource(a) : 'Start'
+      const cost = Object.entries(a.cost).map(([key, n]) => n + ' × ' + label(names[key])).join(', ')
+      return [label(a.name), label(a.section), a.rank, label(source), a.sp, cost || '–', a.cooldown, label(a.description)]
+    })
+    return { intro, lesson, rows }
+  })
+  const title = en ? 'Combat trial in Lichtfurt' : 'Kampfprobe in Lichtfurt'
+  const paragraphs = en ? [
+    'In the trial world, B opens the book for your equipped weapon. Use the tabs to browse all three books. Alt+K opens the martial arts panel.',
+    'Outside combat you can arrange up to ' + favoriteLimit + ' favorites per book in four collapsible groups for each martial school. The side panel follows your weapon. Your three special attacks remain on the wheel.',
+    'Practice the sequence below at each training ground. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
+    'Your highest weapon rank in the school determines what you can learn. Your equipped weapon determines what you can use. Visit the teacher for paid lessons. Read a manual anywhere. Starter supplies are bound to your character and used first.',
+    'Choose an enemy, a teammate or a point on the ground as shown in the book. Abilities that affect yourself or the area around you need no aim. Use Willpower to break a stun, root or slow.',
+  ] : [
+    'In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K öffnet die Kampfkünste.',
+    'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.',
+    'Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
+    'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
+    'Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
+  ]
+  const headers = en
+    ? ['Ability', 'Group', 'Rank', 'Learn from', 'Stamina', 'Supplies', 'Cooldown (s)', 'Effect']
+    : ['Fähigkeit', 'Gruppe', 'Rang', 'Lernweg', 'Ausdauer', 'Kampfmittel', 'Pause (s)', 'Wirkung']
+  return { title, paragraphs, books, headers }
+}

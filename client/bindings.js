@@ -8,6 +8,8 @@ import { fieldMagic } from './elements.js'
 import { weapons, rank, catalog } from './progression.js'
 import { costText, techniques, thresholds, techniqueRange, taunt } from './combat.js'
 import { combatTime } from './survival.js'
+import { activeSchool, artStatus, favoriteLimit } from './martialRack.js'
+import { arts } from './martial.js'
 import { burning } from './exploration.js'
 
 export const defaults = ['blade', 'ranged', 'magic', 'act8', 'mana', 'bandage', 'bread', 'torch']
@@ -27,7 +29,7 @@ export const rackCategories = [
   ['utility', 'Rest'],
 ]
 export const maxRackPerCategory = 6
-export const maxRackTotal = 16
+export const maxRackTotal = favoriteLimit
 export const spellCategory = (key) =>
   supportSpells.has(key) ? 'support' : utilitySpells.has(key) ? 'utility' : 'combat'
 
@@ -275,19 +277,40 @@ export const categories = [
   'Fenster',
 ]
 export const entries = (group) => [...choices.values()].filter((v) => v.group === group)
+// First edit snapshots the legacy bar for both weapon groups. Staff and
+// non-trial characters keep using the original keys.
+function editableBar(p) {
+  if (p.arts) p.artQuick ??= { melee: { ...p.quick }, ranged: { ...p.quick } }
+  const group = activeSchool(p)
+  if (group) return p.artQuick[group] ??= { ...p.quick }
+  return p.quick ??= {}
+}
+export function resetBar(p) {
+  const group = activeSchool(p)
+  if (p.arts) editableBar(p)
+  if (group) p.artQuick[group] = {}
+  else delete p.quick
+}
+const canBind = (p, k) => choices.has(k) ||
+  (typeof k === 'string' && p.arts?.includes(k) && arts[k]?.group === activeSchool(p))
 export function binding(p, i) {
-  const saved = p.quick?.[i]
-  return choices.has(saved) ? saved : defaults[i - 1]
+  const saved = (p.artQuick?.[activeSchool(p)] || p.quick)?.[i]
+  return canBind(p, saved) ? saved : defaults[i - 1]
 }
 export function assign(p, i, k) {
-  if (!Number.isInteger(i) || i < 1 || i > 8 || !choices.has(k)) return false
-  p.quick ??= {}
-  if (k === defaults[i - 1]) delete p.quick[i]
-  else p.quick[i] = k
+  if (!Number.isInteger(i) || i < 1 || i > 8 || !canBind(p, k)) return false
+  const bar = editableBar(p)
+  if (k === defaults[i - 1]) delete bar[i]
+  else bar[i] = k
   return true
 }
 
 export function shortcut(p, k, now = 0) {
+  if (Object.hasOwn(arts, k) && canBind(p, k)) {
+    const a = arts[k]
+    const reason = now ? artStatus(p, k, now).reason : ''
+    return { key: k, art: k, title: a.name, image: k, hint: a.description, reason, locked: !!reason }
+  }
   const v = choices.get(k)
   if (!v) return
   const lockedWeapon = now && combatTime(p, now) ? 'Waffenwechsel erst nach Kampfende' : ''

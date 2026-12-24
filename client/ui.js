@@ -60,6 +60,7 @@ import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { pages } from './bindings.js'
+import { activeSchool, schools } from './martialRack.js'
 import { art } from './itemArt.js'
 import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
@@ -511,7 +512,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   function refreshPack(reset) {
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
   }
-  const rack = spellRack(send, cast, notice, icon)
+  let trial
+  function book(group) {
+    if (!group && trial?.close()) return
+    if (!group && page === 'magic') return open('')
+    group ??= activeSchool(state?.me)
+    if (!trial || !group || group === 'magic') return open('magic')
+    open('')
+    trial.show(group)
+  }
+  const rack = spellRack(send, cast, notice, icon, book)
   const bar = $('#bar'),
     menu = $('#menu')
   let sheet
@@ -753,6 +763,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     render()
   }
   function open(k, shopID, incoming = null) {
+    if (k) trial?.close()
     if (chooser.open) chooser.close()
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
       k = 'venue'
@@ -842,6 +853,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.readSchool) return book(b.dataset.readSchool)
+    if (trial && go === 'magic' && menu.contains(b)) return book()
     if (b.dataset.training) {
       trainingFilter = b.dataset.training
       signature = ''
@@ -1450,7 +1463,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       state.offers,
                       tab,
                       p.bounty,
-                      p.quick,
+                      p.quick, p.artQuick,
                       p.spellRack,
                       (page === 'magic' || page === 'armory') && state.combat > 0,
                       p.book,
@@ -1518,7 +1531,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html = crownLink(p) + html
     }
     if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
-    if (page === 'magic') html = spellBook(state, button, document.body.classList.contains('touch'), magicTab)
+    if (page === 'magic') {
+      const tabs = trial ? '<div class="options book-tabs">' + Object.entries(schools).map(([group, name]) =>
+        '<button ' + (group === 'magic' ? 'class="on" aria-pressed="true" disabled' : 'data-read-school="' + group + '"') + '>' + name + '</button>'
+      ).join('') + '</div>' : ''
+      html = tabs + spellBook(state, button, document.body.classList.contains('touch'), magicTab)
+    }
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
@@ -2637,6 +2655,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     renderQuestTracker()
     refreshBar(bar, p, icon, state.now)
     rack.update(state)
+    if (trial) {
+      const label = schools[activeSchool(p) || 'magic']
+      const trigger = menu.querySelector('[data-go=magic]')
+      if (trigger.dataset.bookName !== label) {
+        trigger.dataset.bookName = label
+        trigger.setAttribute('aria-label', label)
+        trigger.title = label + ' · B'
+      }
+    }
     portrait($('#portrait .art'), p)
     strikepad($('#strikepad'), state, icon)
     $('#interior').hidden = !p.room
@@ -2789,7 +2816,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
   }
   return {
-    open,
+    open, book, setTrial(value) { trial = value },
     folio(value){
       if(page!=='voyage')return
       reading.close()

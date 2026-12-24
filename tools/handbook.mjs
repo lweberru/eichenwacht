@@ -1,3 +1,4 @@
+import { martialGuide } from '../server/martialGuide.js'
 import { help as adminHelp } from '../client/gmData.js'
 import { healingPower, potionPower, regeneration, spellBonus } from '../client/vitals.js'
 import { plazas } from '../client/streets.js'
@@ -281,6 +282,12 @@ out.push(
   'Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.',
   '',
 )
+const trial = martialGuide('de')
+out.push('## ' + trial.title, '', ...trial.paragraphs.flatMap(p => [p, '']))
+for (const { intro, lesson, rows } of trial.books) {
+  table(intro, trial.headers, rows)
+  out.push('**Übungsfolge** · ' + lesson, '')
+}
 table(
   'Zauber',
   ['Taste', 'Spruch', 'Magie ab', 'Erlernen', 'Mana', 'Abklingzeit', 'Verbrauch', 'Grundwirkung'],

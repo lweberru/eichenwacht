@@ -231,6 +231,7 @@ function strike(g, s, a, target) {
   const fx = ranged ? 'arrow' : 'swing'
   const motion = { weapon: mode, slot: -1, ms: ranged ? 0 : art.recovery }
   if (ranged) Object.assign(motion, { art: id, step: a.count, bonus: a.streak })
+  else if (id === 'N06') Object.assign(motion, { art: id, step: a.count })
   if (id === 'F05') {
     g.war.add(id, p, target)
     practice(a, p)
@@ -276,13 +277,16 @@ function strike(g, s, a, target) {
     a.pvpDamage.set(target, spent + d)
   }
   if (rolled.crit) motion.crit = true
+  // The result belongs to this particular contact, even if a later strike
+  // has already been released by the time the client gets the snapshot.
+  const contact = id === 'N06' ? { step: a.count } : execute ? { execute: true } : undefined
   const apply = m => {
     const before = m.hp
     const value = pvp ? g.duelDamage(m, d, false, ranged) : g.mobDamage(m, d)
     g.event(p, ranged ? 'impact' : fx, m, value, ranged ? undefined : motion)
     if (m.type === 'dummy') {
       recordPractice(g, p, m, mode, d, rolled.crit, id)
-      g.war.flash(id, p, m)
+      g.war.flash(id, p, m, false, contact)
       return
     }
     g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name)
@@ -296,7 +300,7 @@ function strike(g, s, a, target) {
         g.hit(p, other, splash, false, true, !!other.name)
       }
     }
-    g.war.onHit(a, p, m, dealt, normal)
+    g.war.onHit(a, p, m, dealt, normal, contact)
   }
   if (ranged) g.projectiles.launch(p, fx, target, motion, apply)
   else apply(target)

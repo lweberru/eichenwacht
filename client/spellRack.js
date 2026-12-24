@@ -1,10 +1,12 @@
+import { activeSchool, artCategories, artLayout, artStatus, artCooldown } from './martialRack.js'
+import { hasSource } from './i18n.js'
+import { arts } from './martial.js'
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
 import { fieldMagic } from './elements.js'
 import { activeEnchants, spellMana } from './enchanting.js'
 import { castBufferMs, remaining, recoverySeconds, cooldownDial } from './combat.js'
 import {
-  orderedSpells,
   spellRackLayout,
   rackCategories,
   spellCategory,
@@ -35,7 +37,7 @@ export function spellStatus(p, key, now, enchants = activeEnchants(p)) {
   return { reason, wait, badge, missingId, mana }
 }
 
-export function spellRack(send, cast, notice, icon) {
+export function spellRack(send, cast, notice, icon, openBook) {
   const panel = document.querySelector('#spell-rack'),
     hud = panel.parentNode
   const get = (id) => panel.querySelector('#rack-' + id)
@@ -46,7 +48,8 @@ export function spellRack(send, cast, notice, icon) {
     reset = get('reset'),
     ground = get('field'),
     info = get('info')
-  let state,
+  const terrainTitle = ground.title, terrainName = ground.textContent
+  let school, state,
     player,
     layout = '',
     open = true,
@@ -57,6 +60,11 @@ export function spellRack(send, cast, notice, icon) {
 
   const collapsed = new Set()
   const shortTitle = { combat: 'Kampf', support: 'Heil & Schutz', utility: 'Rest' }
+
+  const catalog = () => school ? arts : spells
+  const status = (key, enchants) => school ? artStatus(state.me, key, state.now) : spellStatus(state.me, key, state.now, enchants)
+  const layoutFor = p => school ? artLayout(p, school) : spellRackLayout(p)
+  const locked = () => notice(school ? 'Favoriten nur außerhalb des Kampfes ändern.' : 'Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
 
   function inCombat() {
     return !!(state?.combat > 0)
@@ -80,8 +88,10 @@ export function spellRack(send, cast, notice, icon) {
   document.fonts?.ready.then(position.layout)
 
   function move(from, to) {
-    if (inCombat()) return notice('Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
-    if (to?.startsWith('cat:')) {
+    if (inCombat()) return locked()
+    if (!Object.hasOwn(catalog(), from)) return
+    if (school) send({ op: 'favorites', action: 'add', group: school, art: from, to })
+    else if (to?.startsWith('cat:')) {
       const cat = to.slice(4)
       if (spellCategory(from) !== cat)
         return notice('Dieser Spruch gehört in eine andere Kategorie.', 'bad')
@@ -97,8 +107,9 @@ export function spellRack(send, cast, notice, icon) {
   }
 
   function remove(key) {
-    if (inCombat()) return notice('Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
-    send({ op: 'removeRackSpell', spell: key })
+    if (inCombat()) return locked()
+    if (school) send({ op: 'favorites', action: 'remove', group: school, art: key })
+    else send({ op: 'removeRackSpell', spell: key })
     if (selected === key) selected = null
     if (focus === key) focus = null
     paint()
@@ -112,14 +123,16 @@ export function spellRack(send, cast, notice, icon) {
     body.hidden = !open
     hud.classList.toggle('using-rack', open && !panel.hidden)
     toggle.setAttribute('aria-expanded', open)
-    toggle.setAttribute('aria-label', open ? 'Zauberleiste einklappen' : 'Zauberleiste öffnen')
-    toggle.innerHTML = open ? '›' : icon('magic') + '‹'
+    toggle.setAttribute('aria-label', school ? (open ? 'Favoriten einklappen' : 'Favoriten öffnen') : open ? 'Zauberleiste einklappen' : 'Zauberleiste öffnen')
+    toggle.innerHTML = open ? '›' : icon(school ? 'bad' : 'magic') + '‹'
     sort.textContent = selecting ? 'Fertig' : 'Ordnen'
     sort.disabled = inCombat()
-    sort.title = inCombat() ? 'Nur außerhalb des Kampfes' : 'Zauberleiste ordnen (max. 16 Sprüche)'
+    sort.title = inCombat() ? 'Nur außerhalb des Kampfes' : school ? 'Favoriten ordnen' : 'Zauberleiste ordnen (max. 16 Sprüche)'
     sort.setAttribute('aria-pressed', selecting)
     reset.hidden = !selecting
     reset.disabled = inCombat()
+    ground.textContent = school ? 'Buch' : terrainName
+    ground.title = school ? 'Buch' : terrainTitle
     ground.hidden = selecting
     ground.setAttribute('aria-pressed', terrain)
     paint()
@@ -135,40 +148,41 @@ export function spellRack(send, cast, notice, icon) {
     controls()
   }
   sort.onclick = () => {
-    if (inCombat()) return notice('Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
+    if (inCombat()) return locked()
     selecting = !selecting
     selected = null
     terrain = false
     controls()
   }
   reset.onclick = () => {
-    if (inCombat()) return notice('Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
+    if (inCombat()) return locked()
     selected = null
-    send({ op: 'resetSpells' })
+    send(school ? { op: 'favorites', action: 'reset', group: school } : { op: 'resetSpells' })
   }
   ground.onclick = () => {
+    if (school) return openBook(school)
     terrain = !terrain
     controls()
   }
 
   function label() {
     const key = selected || focus
-    const total = state ? orderedSpells(state.me).length : 0
+    const total = state ? Object.values(layoutFor(state.me)).flat().length : 0
     const text = selecting
       ? selected
-        ? spells[selected].name + ' · Ziel wählen'
+        ? catalog()[selected].name + ' · Ziel wählen'
         : 'Ordnen (' + total + '/' + maxRackTotal + ') · aus B ziehen'
-      : key && spells[key]
+      : key && catalog()[key]
         ? (() => {
-            const st = spellStatus(state.me, key, state.now)
+            const st = status(key)
             info.classList.toggle('warn', !!st.reason)
             return st.reason
-              ? spells[key].name + ' · ' + st.reason
-              : spells[key].name + ' · ' + st.mana + ' MP'
+              ? catalog()[key].name + ' · ' + st.reason
+              : catalog()[key].name + ' · ' + (school ? arts[key].sp + ' AU' : st.mana + ' MP')
           })()
         : (info.classList.remove('warn'),
-          terrain ? 'Ziel am Boden wählen' : total + '/' + maxRackTotal + ' Zauber')
-    if (info.textContent !== text) info.textContent = text
+          terrain ? 'Ziel am Boden wählen' : total + '/' + maxRackTotal + (school ? ' Favoriten' : ' Zauber'))
+    if (info.textContent !== text && !hasSource(info, text)) info.textContent = text
   }
 
   for (const name of ['focusin', 'pointerover'])
@@ -206,8 +220,8 @@ export function spellRack(send, cast, notice, icon) {
       selected = key
       return paint()
     }
-    const reason = spellStatus(state.me, key, state.now).reason
-    if (reason) return notice(spells[key].name + ' · ' + reason, 'bad')
+    const reason = status(key).reason
+    if (reason) return notice(catalog()[key].name + ' · ' + reason, 'bad')
     if (terrain && !fieldMagic[key]) return notice('Dieser Spruch braucht kein Bodenziel.')
     cast(key, terrain)
     if (terrain) {
@@ -223,14 +237,15 @@ export function spellRack(send, cast, notice, icon) {
     const lock = Math.max(0, (state.cool || 0) - castBufferMs)
     list.classList.toggle('cooling', lock > 0)
     if (lock) list.style.setProperty('--remaining', Math.min(1, lock / 800))
-    const groups = spellRackLayout(p)
+    const groups = layoutFor(p)
+    const categories = school ? artCategories[school] : rackCategories
     const sigKey =
-      rackCategories.map(([c]) => c + ':' + groups[c].join(',') + (collapsed.has(c) ? '!' : '')).join('|') +
+      categories.map(([c]) => c + ':' + groups[c].join(',') + (collapsed.has(c) ? '!' : '')).join('|') +
       '|' +
       Number(selecting)
     if (sigKey !== layout) {
       layout = sigKey
-      list.innerHTML = rackCategories
+      list.innerHTML = categories
         .map(([cat, title]) => {
           const items = groups[cat]
           const folded = !selecting && collapsed.has(cat)
@@ -250,11 +265,11 @@ export function spellRack(send, cast, notice, icon) {
               '<span></span></button>',
           )
           if (selecting) {
-            for (let i = items.length; i < maxRackPerCategory; i++)
+            for (let i = items.length; i < (school ? items.length + 1 : maxRackPerCategory); i++)
               cells.push(
                 '<button class="rack-empty" data-rack-drop="' +
                   cat +
-                  '" title="Spruch aus dem Zauberbuch hierher ziehen">+</button>',
+                  '" title="' + (school ? 'Fähigkeit aus dem Buch hierher ziehen' : 'Spruch aus dem Zauberbuch hierher ziehen') + '">+</button>',
               )
           }
           return (
@@ -270,8 +285,7 @@ export function spellRack(send, cast, notice, icon) {
             (shortTitle[cat] || title) +
             '</span><small>' +
             items.length +
-            '/' +
-            maxRackPerCategory +
+            (school ? '' : '/' + maxRackPerCategory) +
             '</small></button><div class="rack-grid">' +
             cells.join('') +
             '</div></section>'
@@ -282,12 +296,12 @@ export function spellRack(send, cast, notice, icon) {
     }
     for (const b of list.querySelectorAll('button[data-rune]')) {
       const k = b.dataset.rune,
-        s = spells[k],
+        s = catalog()[k],
         field = terrain && !!fieldMagic[k]
-      const { reason, wait, badge, missingId, mana } = spellStatus(p, k, state.now, enchants)
+      const { reason, wait, badge, missingId, mana } = status(k, enchants)
       const mode = selecting
         ? 'sort'
-        : !p.book.includes(k)
+        : !school && !p.book.includes(k)
           ? 'learn'
           : terrain && !field
             ? 'direct'
@@ -296,15 +310,15 @@ export function spellRack(send, cast, notice, icon) {
               : reason
                 ? 'spent'
                 : 'ready'
-      cooldownDial(b, p, k, state.now)
-      const desc = spellText(p, k, s, state.now)
+      cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
+      const desc = school ? s.description : spellText(p, k, s, state.now)
       const sig = [mode, selected === k, field, reason, badge, missingId, mana, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = field ? 'field.' + k : k
       b.dataset.state = mode
       b.classList.toggle('rack-selected', selected === k)
-      const title = [s.name, mana + ' Mana', recoverySeconds[k] + ' s Pause', desc, reason]
+      const title = [s.name, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title
@@ -322,8 +336,11 @@ export function spellRack(send, cast, notice, icon) {
   function update(data) {
     state = data
     const p = data.me
-    const hidden = p.weapon !== 'magic' || !!(p.death || p.trip || p.jail)
-    if (player !== p.id || panel.hidden !== hidden) {
+    const next = activeSchool(p)
+    const hidden = (!next && p.weapon !== 'magic') || !!(p.death || p.trip || p.jail)
+    if (school !== next || player !== p.id || panel.hidden !== hidden) {
+      school = next
+      layout = ''
       player = p.id
       open = true
       selected = focus = null

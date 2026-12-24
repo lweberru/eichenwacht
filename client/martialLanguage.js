@@ -1,0 +1,155 @@
+import { arts } from './martial.js'
+
+// Each # takes the next value from the live tooltip, including decimals and ranges.
+// The combat catalogue owns the numbers and the keys used by both languages.
+const translations = {
+  N01: ['Bleeding cut', '#% damage plus #% bleed damage over # s.'],
+  N02: ['Iron skin', 'For # s, reduce damage taken by #%, or #% with a shield.'],
+  N03: ['Charge', 'Charge the enemy, deal #% damage and slow them for # s. Up to # m in PvP.'],
+  N04: ['Catch your breath', 'Stand still for # s to recover #% of your maximum stamina.'],
+  N05: ['Feint', '#% damage. For # s, lower the target’s defense by #%.'],
+  N06: ['Double strike', 'Strike after # and # s for #% damage each.'],
+  N07: ['Shield bash', '#% damage and up to # m of knockback. Deal #% more damage with a shield.'],
+  N08: ['Bodyguard', 'For # s, take #% of a teammate’s damage, or #% with a shield.'],
+  N09: ['Break free', 'Remove slows and roots. Immune to roots for # s.'],
+  N10: ['Stunning blow', '#% damage and a #–# s stun based on weapon rank.'],
+  N11: ['Wounding strike', '#% damage. For # s, the target receives #% less healing.'],
+  N12: ['Blood frenzy', 'Sacrifice #% of your maximum health to deal #% damage. Requires more than #% health.'],
+  N13: ['Battle cry', 'Allies within # m deal extra physical damage for # s. Damage bonus +#%.'],
+  N14: ['Battle dance', 'For # s, gain a #% chance to dodge projectiles and #% to dodge melee attacks.'],
+  N15: ['Rescue leap', 'Leap to a teammate. For # s, reduce their damage taken by #%, or #% with a shield.'],
+  N16: ['Bladestorm', 'Spin for # s while moving. Hit up to six enemies within # m for up to #% damage each.'],
+  N17: ['War chain', 'Pull an enemy to you along a clear path. Up to # m in PvP.'],
+  N18: ['Shield fortress', 'For # s, reduce damage taken by #%, or #% with a shield. Move #% slower and cannot attack.'],
+  N19: ['Terrifying roar', 'Up to five ordinary enemies within # m flee for # s. In PvP, slows for # s.'],
+  N20: ['Life drain', '#% damage. Heal for #% of the health lost by the target, up to #% of your health.'],
+  N21: ['Last stand', 'For # s, survive one fatal hit with #% health.'],
+  N22: ['Earthbreaker', '#% damage within # m. Knock down up to five enemies for # s.'],
+  N23: ['Execution', '#% damage. Below #% target health, deal #% damage without a critical hit.'],
+  N24: ['Banner of resolve', 'For # s, grant #% damage reduction and faster stamina regeneration to allies within # m.'],
+  N25: ['Avatar of war', 'For # s, gain #% weapon damage, #% damage reduction and #% movement speed.'],
+  F01: ['Quick shot', 'Fire after # s for #% damage.'],
+  F02: ['Windrunner', 'For # s, move #% faster, or #% in PvP.'],
+  F03: ['Fire arrow', '#% damage. #% chance to deal #% burn damage over # s. Setting trees on fire costs karma.'],
+  F04: ['Snare', 'Set a snare at your feet for # s. Roots the first enemy for # s.'],
+  F05: ['Hunter’s mark', 'For # s, your ranged hits against the marked target deal #% more damage.'],
+  F06: ['Double shot', 'Fire two arrows for #% damage each after # and # s.'],
+  F07: ['Poison arrow', '#% damage plus #% poison damage over # s.'],
+  F08: ['Pin down', '#% damage. Roots for # s. The target can still attack while rooted.'],
+  F09: ['Evasive leap', 'Leap back up to # m and remove slows.'],
+  F10: ['Barrage', 'Fire five shots for #% damage each over # s. Move at half speed while firing.'],
+  F11: ['Armor breaker', '#% damage. For # s, reduce the enemy’s armor by #%.'],
+  F12: ['Master shot', 'Aim without moving for # s to deal #% damage. Moving cancels the shot with a # s cooldown.'],
+  F13: ['Concussive shot', '#% damage and up to # m of knockback.'],
+  F14: ['Disrupting shot', '#% damage. Interrupts preparations and blocks special abilities for # s.'],
+  F15: ['Scout’s eye', 'For # s, detect enemies within # m and traps within # m. Stealth reduces detection range.'],
+  F16: ['Explosive arrow', '#% damage to the target and #% to up to five other enemies within # m.'],
+  F17: ['Smoke trap', 'Releases smoke for # s when triggered. Enemy ranged hit chance drops by # percentage points.'],
+  F18: ['Covering fire', 'Fire four arrows over # s for #% total damage. Affected enemies deal #% less damage.'],
+  F19: ['Shadow cloak', 'Hide for #–# s, or #–# s in PvP. Your first direct shot deals #% more damage, or #% in PvP.'],
+  F20: ['Heartseeker', '#% damage and # percentage points of extra critical hit chance.'],
+  F21: ['Plague shot', 'A # s poison cloud deals #% total damage and reduces healing by #%.'],
+  F22: ['Caltrops', 'For # s, slow enemies by #%. Each meter they walk deals #% damage, up to #%.'],
+  F23: ['Deadly volley', 'Fire three shots in # s. Each hit strengthens the next shot, up to #% total damage.'],
+  F24: ['Rain of fire', 'Rain burning arrows for # s within a # m radius. Deal #% total damage per enemy.'],
+  F25: ['Spirit of the falcon', 'For # s, gain #% attack speed, # percentage points of critical hit chance and #% movement speed.'],
+}
+
+export const martialEnglish = {
+  Kampfkunst: 'Martial arts', Verteidigung: 'Defense', Beherrschung: 'Control', Kriegskunst: 'Warfare',
+  Schießkunst: 'Marksmanship', Spezialmunition: 'Special ammo', Jagdtechnik: 'Trapping', Waldläufer: 'Ranger',
+  Leder: 'Leather', Waffenöl: 'Weapon oil', Lederwickel: 'Leather wrap', Kraftsalbe: 'Power balm',
+  Blutessenz: 'Blood essence', Kampfpulver: 'Battle powder', Runenstahl: 'Runesteel', Meisterspitze: 'Masterwork tip',
+  Brandspitze: 'Fire tip', Giftessenz: 'Poison essence', Schattenpulver: 'Shadow dust', Jagdschnur: 'Hunting cord',
+  'Lehrbuch I': 'Manual I', 'Lehrbuch II': 'Manual II', Meisterlehrbuch: 'Master manual',
+  'Meisterlehrbuch vom Kronenwächter': 'Master manual from the Crown Warden',
+  'Buch II': 'Manual II', 'Buch I': 'Manual I',
+  'Dungeontruhen, Champions und Bosse': 'Dungeon chests, champions and bosses',
+  'Welttruhen und starke Gegner': 'World chests and strong enemies',
+  Waffenmeister: 'Weapon master', Waldläuferin: 'Ranger', Schießstand: 'Archery range',
+  Übungspuppe: 'Training dummy', Zielscheibe: 'Archery target',
+  'Schütze dich mit Eiserner Haut. Mit einem Schild blockst du noch mehr Schaden.':
+    'Use Iron skin to protect yourself. Equip a shield to block even more damage.',
+  'Geh dicht an die Übungspuppe. Wähle sie aus und setze Blutiger Schnitt ein.':
+    'Approach the training dummy. Select it and use Bleeding cut.',
+  'Ab Rang 4 zeige ich dir den Ansturm. Nimm 4 bis 12 m Anlauf und halte den Weg zur Puppe frei.':
+    'At rank 4 I can teach you Charge. Stand 4 to 12 m away with a clear path to the dummy.',
+  'Jetzt sitzt der Ansturm. Im Kampf kannst du damit die Lücke zu einem Schützen schließen.':
+    'You’ve mastered Charge. Use it to close the gap to an archer in battle.',
+  'Mit Bogen oder Armbrust kannst du Windlauf einsetzen. Einen Bogen baust du aus 4 Holz und 2 Glutharz oder kaufst ihn am Markt.':
+    'Equip a bow or crossbow to use Windrunner. Make a bow from 4 wood and 2 ember resin or buy one at the market.',
+  'Tippe die Zielscheibe an und löse Schnellschuss aus. Schau, wie viele Pfeile noch im Köcher sind.':
+    'Tap the archery target and use Quick shot. Check how many arrows are left in your quiver.',
+  'Ab Rang 4 lehre ich dich den Brandpfeil. Ziele auf die Scheibe. Ein brennender Baum kostet dich Karma.':
+    'At rank 4 I can teach you Fire arrow. Aim at the archery target. Setting a tree on fire costs karma.',
+  'Dein Brandpfeil sitzt. Nicht jeder Treffer zündet. Achte auf den Brandschaden nach dem Einschlag.':
+    'You’ve mastered Fire arrow. Some hits fail to ignite. Watch for burn damage after impact.',
+  'Unterricht auswählen': 'Select a lesson', 'Alle 13 Unterrichtseinheiten': 'All 13 lessons',
+  'Unterricht bei': 'Lessons from', 'Zu Garrik gehen': 'Visit Garrik', 'Zu Elara gehen': 'Visit Elara',
+  'Besuche Garrik in Lichtfurt': 'Visit Garrik in Lichtfurt', 'Besuche Elara in Lichtfurt': 'Visit Elara in Lichtfurt',
+  kritisch: 'critical', 'Schaden direkt. Nur die ersten 5 Treffer zählen fürs Training':
+    'direct damage. Only the first 5 hits count toward training',
+  Kampfmittel: 'Combat supplies', Lehrbücher: 'Manuals', 'Lehrbuch lesen': 'Read manual',
+  Kampfkünste: 'Martial arts', Erlernt: 'Learned', erlernt: 'learned', 'Markt oder': 'Market or',
+  'Für Lederwickel und Jagdschnüre. Von Wildtieren oder vom Markt':
+    'Used for leather wraps and hunting cord. From wild animals or the market',
+  'Für deine erlernten Fähigkeiten': 'For abilities you have learned',
+  Startvorrat: 'Starter supplies', 'an diese Figur gebunden': 'bound to this character', gebunden: 'bound',
+  'Wird zuerst verbraucht. Verkaufen oder weitergeben kannst du nur den Inhalt des Rucksacks':
+    'Used first. Only items in your backpack can be sold or traded',
+  Kriegerbuch: 'Warrior’s book', Jägerbuch: 'Hunter’s book',
+  Teammitglied: 'Teammate', Selbst: 'Self', Umkreis: 'Around you', 'Teammitglied wählen': 'Select teammate',
+  'Kein Teammitglied in Sicht': 'No teammate in sight', 'Zu weit entfernt': 'Too far away',
+  'Baum entzünden': 'Ignite tree', Karmaverlust: 'Karma loss', Willenskraft: 'Willpower',
+  'Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause':
+    'Break stuns, roots and slows. 2 s of protection, 90 s cooldown',
+  '2 s Schutz vor Kontrolle': '2 s of protection from crowd control',
+  'Im Visier! Deckung': 'Targeted! Take cover', Betäubt: 'Stunned', Gefesselt: 'Rooted',
+  Verstummt: 'Silenced', Getarnt: 'Hidden', Falkengeist: 'Falcon spirit', Stillhalten: 'Hold still',
+  'Angriff gesperrt': 'Attack blocked', 'Fernwaffe wählen': 'Equip a ranged weapon',
+  'Nahkampfwaffe wählen': 'Equip a melee weapon', AU: 'SP', Erholung: 'Recovery',
+  Favoriten: 'Favorites', Favorit: 'Favorite', Buch: 'Book', Folgeschritt: 'Follow-up',
+  'Als Favorit hinzufügen': 'Add to favorites', 'Aus Favoriten entfernen': 'Remove from favorites',
+  'Favoriten nur außerhalb des Kampfes ändern': 'Change favorites outside combat only',
+  'Höchstens 16 Favoriten pro Buch': 'Up to 16 favorites per book',
+  'Fähigkeit aus dem Buch hierher ziehen': 'Drag an ability here from the book',
+  'Favoriten ordnen': 'Arrange favorites', 'Favoriten einklappen': 'Collapse favorites',
+  'Favoriten öffnen': 'Open favorites', 'Während der Vorbereitung stillhalten': 'Hold still while preparing',
+  'Hier kannst du diese Kampfkunst nicht einsetzen': 'You can’t use this ability here',
+  'Du hast schon drei aktive Fallen': 'You already have three active traps',
+  'Du hast schon zwei aktive Fangschlingen': 'You already have two active snares',
+  'Letzter Widerstand hat dich gerettet': 'Last stand saved you',
+  'Zum Lernen brauchst du Rang': 'To learn this you need rank',
+  'Durch Störschuss gesperrt': 'Blocked by Disrupting shot',
+  'Noch nicht erlernt': 'Not learned yet', 'Aktive Waffe benötigt Rang': 'Equipped weapon requires rank',
+  'Nur zu Fuß auf festem Boden möglich': 'Only on foot on solid ground',
+  'In der Schildfestung sind keine Angriffe möglich': 'You can’t attack during Shield fortress',
+  'Du brauchst mehr als 25 % Leben': 'You need more than 25% health',
+  'Du hast bereits volle Ausdauer': 'Your stamina is already full',
+  'Meisterpause läuft': 'Master ability on cooldown',
+  'Du bist betäubt': 'You are stunned', 'Du bist gefesselt': 'You are rooted',
+  'Die Waffe ist stumpf': 'Your weapon is dull', 'Zum Zielen stehen bleiben': 'Stand still to aim',
+  'Wähle einen erreichbaren Baum': 'Select a tree within reach',
+  'Keine Gegner im Wirkungsbereich': 'No enemies in the area of effect',
+  'Kein gültiges Ziel in Reichweite': 'No valid target in range',
+  'Der Weg ist versperrt': 'The path is blocked', abgebrochen: 'canceled', fehlt: 'missing',
+  'Waffe gewechselt': 'Weapon changed', 'Ziel verloren': 'Target lost', 'Position verändert': 'Position changed',
+  'Ungültiger Favorit': 'Invalid favorite', 'In Erholung': 'Recovering',
+  'Während der Vorbereitung nicht möglich': 'Unavailable while preparing an ability',
+  'Baum zum Entzünden wählen': 'Select a tree to ignite', 'Boden wählen': 'Select ground',
+  'Wähle einen Baum zum Entzünden': 'Select a tree to ignite',
+  'Übungsziel wählen': 'Select practice target', Übungsziel: 'Practice target',
+  'Grundangriff oder Übung im Buch wählen': 'Use a basic attack or select a practice move in the book',
+  'Ab Handwerksrang 25, 60 und 90 erhältst du ein, zwei oder drei Stück zusätzlich. Leder findest du bei Wildtieren oder am Markt. Pfeile behalten die übliche Ausbeute':
+    'Crafting ranks 25, 60 and 90 give you one, two or three extra items. Get leather from wild animals or the market. Arrow yields stay the same',
+  'Weg versperrt': 'Path blocked', 'Material fehlt': 'Missing supplies',
+  'Ziel ausgewichen': 'Target dodged', 'Pfeil fehlt': 'Missing arrow',
+}
+
+for (const [id, [name, effect]] of Object.entries(translations)) {
+  const art = arts[id]
+  martialEnglish[art.name] = name
+  const values = art.description.match(/\d+(?:,\d+)?/g) || []
+  // i18n handles trailing punctuation separately, also for the last part of a compound label.
+  martialEnglish[art.description.replace(/\.$/, '')] = effect.replace(/\.$/, '').replaceAll('#', () => values.shift())
+}

@@ -6,6 +6,8 @@ import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { catalog } from '../client/martialEconomy.js'
 import { instructors, practiceTargets } from '../client/martialGrounds.js'
+import { editFavorites } from '../client/martialRack.js'
+import { resetBar } from '../client/bindings.js'
 import { martialLoot } from './martialLoot.js'
 import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
@@ -1037,6 +1039,7 @@ export class Game {
         'addRackSpell',
         'removeRackSpell',
         'resetSpells',
+        'favorites',
         'resetKeys',
       ].includes(m.op)
     )
@@ -1068,6 +1071,12 @@ export class Game {
       delete p.spellRack
       return
     }
+    if (m.op === 'favorites' && this.martial) {
+      if (combatTime(p, now)) return err('Favoriten nur außerhalb des Kampfes ändern.')
+      const result = editFavorites(p, m)
+      if (result !== true) return err(result || 'Ungültiger Favorit.')
+      return
+    }
     if (m.op === 'swapKeys') {
       if (!swapBindings(p, m.from, m.to)) return err('Ungültiger Schnellplatz.')
       return
@@ -1077,7 +1086,7 @@ export class Game {
       return
     }
     if (m.op === 'resetKeys') {
-      delete p.quick
+      resetBar(p)
       return
     }
     // Both drawing and changing a loadout slot can change the active weapon.

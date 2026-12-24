@@ -1730,3 +1730,34 @@ main .tabs {
 #martial-trial .steps { display: flex; gap: 3px; margin: 6px 0; }
 #martial-trial .steps button { flex: 1; font-size: 11px; justify-content: center; padding: 3px; }
 #martial-trial .lesson small, #martial-trial .source { color: #c2dbd7; font-size: 12px; }
+
+/* The books share the HUD scale. Leave the hotbar and rack within reach. */
+#martial-trial.open {
+  left: max(2%, calc(50% - 315px));
+  width: min(475px, 96%);
+  top: 3%;
+  max-height: 85%;
+  background: radial-gradient(ellipse at 10% 0%, #3c3742, transparent 56%), #101b24f7;
+  border-color: #cfb17d;
+  padding: 12px;
+}
+#martial-trial:not(.open).staff { background: none; box-shadow: none; border: 0; pointer-events: none; }
+#martial-trial:not(.open).staff :is([data-book], [data-art], [data-will]:not(.needed)) { display: none; }
+#martial-trial:not(.open).staff [data-will].needed { pointer-events: auto; }
+#martial-trial .schools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#martial-trial .schools button { padding: 4px; font-size: 13px; }
+#martial-trial .art { width: 35px; height: 35px; flex: none; }
+#martial-trial .teacher-face .art { float: left; width: 58px; height: 58px; margin: 0 10px 6px 0; }
+#martial-trial .steps { clear: both; }
+#martial-trial .commands [data-will] .art { width: 27px; height: 27px; }
+#martial-trial button[data-pick] { padding: 3px 6px 3px 3px; gap: 5px; }
+#martial-trial [data-pick] small { margin-left: auto; }
+#martial-trial [data-pick]:not(.known) .art { filter: grayscale(.85); opacity: .7; }
+#martial-trial [data-pick].favorite .art { box-shadow: 0 0 0 1px #e4be74; }
+#martial-trial .book-tools { display: flex; gap: 8px; margin-top: 6px; }
+#hud #trial-pages button[data-drag] { touch-action: none; cursor: grab; }
+#martial-trial .book-tools button { justify-content: center; flex: 1; min-height: 35px; }
+@media (max-width: 550px) {
+  #martial-trial .art { width: 27px; height: 27px; }
+  #martial-trial button[data-pick] { font-size: 11px; }
+}

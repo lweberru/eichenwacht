@@ -233,6 +233,82 @@ Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag
 
 Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
 
+## Kampfprobe in Lichtfurt
+
+In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K öffnet die Kampfkünste.
+
+Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
+
+Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
+
+Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
+
+Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
+
+## Kriegerbuch · Garrik · Schmiede · Übungspuppe
+
+| Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Blutiger Schnitt | Kampfkunst | 0 | Start | 9 | 1 × Waffenöl | 7 | 120 % Schaden und weitere 90 % als Blutung über 6 s. |
+| Eiserne Haut | Verteidigung | 0 | Start | 12 | 1 × Lederwickel | 22 | 6 s lang 30 % Schutz, mit Schild 35 %. |
+| Ansturm | Beherrschung | 4 | Garrik · 12 Gold | 14 | 1 × Kraftsalbe | 14 | Stürme zum Gegner, triff für 130 % und bremse ihn 1 s. Im PvP bis 10 m. |
+| Durchatmen | Verteidigung | 6 | Garrik · 16 Gold | 0 | 1 × Kraftsalbe | 40 | 2 s stillstehen und 30 % der maximalen Ausdauer zurückgewinnen. |
+| Finte | Kampfkunst | 8 | Garrik · 20 Gold | 10 | 1 × Waffenöl | 14 | 100 % Schaden. Senkt die Verteidigung 6 s um 25 %. |
+| Doppelschlag | Kampfkunst | 10 | Garrik · 32 Gold | 14 | 1 × Waffenöl | 8 | Nach 0,25 und 0,65 s je ein Hieb mit 125 % Schaden. |
+| Schildstoß | Beherrschung | 12 | Garrik · 28 Gold | 12 | 1 × Lederwickel | 12 | 110 % Schaden und bis zu 4 m Rückstoß. Mit Schild 25 % mehr Schaden. |
+| Leibwache | Verteidigung | 14 | Garrik · 45 Gold | 16 | 1 × Lederwickel | 30 | 8 s lang 35 % des Schadens eines Teammitglieds übernehmen, mit Schild 40 %. |
+| Befreiung | Beherrschung | 14 | Garrik · 40 Gold | 14 | 1 × Kraftsalbe | 30 | Löst Verlangsamungen und Fesseln. 3 s Schutz vor Fesselung. |
+| Schockschlag | Beherrschung | 16 | Buch I · Welttruhen und starke Gegner | 16 | 1 × Kampfpulver | 20 | 120 % Schaden und je nach Waffenrang 1–3 s Betäubung. |
+| Verwunden | Kampfkunst | 18 | Garrik · 65 Gold | 15 | 1 × Waffenöl, 1 × Blutessenz | 18 | 175 % Schaden. Das Ziel erhält 6 s lang 40 % weniger Heilung. |
+| Blutrausch | Kampfkunst | 20 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Blutessenz, 1 × Waffenöl | 24 | Opfere 12 % des maximalen Lebens für 480 % Schaden. Erfordert mehr als 25 % Leben. |
+| Schlachtruf | Kriegskunst | 20 | Garrik · 55 Gold | 16 | 1 × Kraftsalbe, 1 × Waffenöl | 40 | Verbündete im Umkreis von 10 m verursachen 12 s lang 12 % mehr physischen Schaden. |
+| Kampftanz | Verteidigung | 22 | Garrik · 70 Gold | 20 | 1 × Lederwickel, 1 × Kraftsalbe | 32 | 5 s lang 70 % Chance, Geschossen auszuweichen, und 35 % im Nahkampf. |
+| Rettungssprung | Kriegskunst | 24 | Garrik · 75 Gold | 17 | 1 × Lederwickel, 1 × Kraftsalbe | 25 | Springe zum Teammitglied und schütze es 4 s um 35 %, mit Schild um 40 %. |
+| Klingensturm | Kampfkunst | 25 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Waffenöl, 1 × Kampfpulver | 22 | 3 s beweglicher Rundumangriff. Bis zu sechs Gegner in 3 m erleiden je bis zu 360 % Schaden. |
+| Kriegskette | Beherrschung | 26 | Buch I · Welttruhen und starke Gegner | 20 | 1 × Lederwickel, 1 × Kampfpulver | 25 | Ziehe einen Gegner auf freier Strecke zu dir. Im PvP bis 6 m. |
+| Schildfestung | Verteidigung | 28 | Garrik · 95 Gold | 22 | 1 × Lederwickel, 1 × Kampfpulver | 45 | 5 s lang 65 % Schutz, mit Schild 70 %. Du bist 60 % langsamer und kannst nicht angreifen. |
+| Furchtgebrüll | Kriegskunst | 30 | Garrik · 85 Gold | 20 | 1 × Kampfpulver, 1 × Blutessenz | 35 | Bis zu fünf gewöhnliche Gegner in 8 m fliehen 3 s. Im PvP 2 s Verlangsamung. |
+| Lebensentzug | Kampfkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Blutessenz, 1 × Kraftsalbe | 22 | 240 % Schaden. Heilt dich um 40 % des Lebensverlustes, höchstens 18 % deines Lebens. |
+| Letzter Widerstand | Verteidigung | 38 | Buch II · Dungeontruhen, Champions und Bosse | 28 | 1 × Blutessenz, 1 × Kraftsalbe, 1 × Lederwickel | 120 | Überlebe innerhalb von 6 s einmal einen tödlichen Treffer mit 15 % Leben. |
+| Bodenbrecher | Beherrschung | 40 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Kampfpulver, 1 × Runenstahl | 32 | 200 % Schaden im Umkreis von 5 m. Wirft bis zu fünf Gegner für 2 s um. |
+| Hinrichtung | Kampfkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 24 | 1 × Blutessenz, 1 × Runenstahl | 25 | 300 % Schaden. Unter 25 % Zielleben sind es 550 % ohne kritischen Treffer. |
+| Banner der Standhaftigkeit | Kriegskunst | 55 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 1 × Lederwickel, 1 × Kraftsalbe, 1 × Runenstahl | 75 | 15 s lang 20 % Schutz und schnellere Ausdauerregeneration für Verbündete in 7 m. |
+| Avatar des Krieges | Kriegskunst | 65 | Meisterlehrbuch vom Kronenwächter | 38 | 1 × Blutessenz, 1 × Kraftsalbe, 1 × Kampfpulver, 1 × Runenstahl | 120 | 10 s lang 30 % mehr Waffenschaden, 25 % Schutz und 20 % mehr Lauftempo. |
+
+**Übungsfolge** · Eiserne Haut → Blutiger Schnitt → Ansturm
+
+## Jägerbuch · Elara · Schießstand · Zielscheibe
+
+| Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Schnellschuss | Schießkunst | 0 | Start | 8 | 1 × Pfeil | 4 | Nach 0,2 s ein schneller Schuss mit 140 % Schaden. |
+| Windlauf | Waldläufer | 0 | Start | 12 | 1 × Jagdschnur | 22 | 5 s lang 35 % schneller laufen, im PvP 22 %. |
+| Brandpfeil | Spezialmunition | 4 | Elara · 12 Gold | 12 | 1 × Pfeil, 1 × Brandspitze | 10 | 145 % Schaden. 75 % Chance auf 120 % Brand über 6 s. Baumbrände kosten Karma. |
+| Fangschlinge | Jagdtechnik | 6 | Elara · 16 Gold | 12 | 1 × Jagdschnur | 16 | Lege 45 s lang eine Schlinge an deinem Standort. Fesselt den ersten Gegner für 4 s. |
+| Jägermal | Schießkunst | 8 | Elara · 20 Gold | 10 | 1 × Jagdschnur | 20 | 12 s lang 15 % mehr Schaden mit eigenen Fernkampftreffern gegen das markierte Ziel. |
+| Doppelschuss | Schießkunst | 10 | Elara · 32 Gold | 13 | 2 × Pfeil | 8 | Zwei Pfeile mit je 125 % Schaden nach 0,25 und 0,65 s. |
+| Giftpfeil | Spezialmunition | 12 | Elara · 28 Gold | 13 | 1 × Pfeil, 1 × Giftessenz | 15 | 100 % Schaden und 180 % Gift über 12 s. |
+| Festpinnen | Jagdtechnik | 14 | Elara · 45 Gold | 15 | 1 × Pfeil, 1 × Jagdschnur | 18 | 100 % Schaden. Fesselt 3 s am Ort. Angriffe im Stand bleiben möglich. |
+| Ausweichsprung | Waldläufer | 14 | Elara · 40 Gold | 14 | 1 × Jagdschnur | 18 | Springe bis zu 5 m zurück und löse Verlangsamungen. |
+| Dauerbeschuss | Schießkunst | 16 | Buch I · Welttruhen und starke Gegner | 24 | 5 × Pfeil | 18 | Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo. |
+| Rüstungsbrecher | Spezialmunition | 18 | Elara · 65 Gold | 16 | 1 × Pfeil, 1 × Meisterspitze | 18 | 180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung. |
+| Meisterschuss | Schießkunst | 20 | Buch I · Welttruhen und starke Gegner | 26 | 1 × Pfeil, 1 × Meisterspitze | 22 | 2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab. |
+| Erschütterungsschuss | Jagdtechnik | 20 | Elara · 55 Gold | 16 | 1 × Pfeil, 1 × Brandspitze | 20 | 130 % Schaden und bis zu 5 m Rückstoß. |
+| Störschuss | Jagdtechnik | 22 | Elara · 70 Gold | 14 | 1 × Pfeil, 1 × Jagdschnur | 22 | 90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s. |
+| Späherblick | Waldläufer | 24 | Elara · 75 Gold | 15 | 1 × Schattenpulver | 45 | 15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite. |
+| Explosivpfeil | Spezialmunition | 25 | Buch I · Welttruhen und starke Gegner | 21 | 1 × Pfeil, 2 × Brandspitze | 18 | 230 % Schaden am Ziel und 140 % an bis zu fünf weiteren Gegnern in 4 m. |
+| Rauchfalle | Jagdtechnik | 26 | Buch I · Welttruhen und starke Gegner | 18 | 1 × Schattenpulver, 1 × Jagdschnur | 30 | Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance. |
+| Deckungsfeuer | Waldläufer | 28 | Elara · 95 Gold | 22 | 4 × Pfeil, 1 × Jagdschnur | 30 | Vier Pfeile über 5 s. Insgesamt 175 % Schaden. Betroffene verursachen 25 % weniger Schaden. |
+| Schattenmantel | Waldläufer | 30 | Elara · 85 Gold | 23 | 2 × Schattenpulver | 75 | 15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %. |
+| Herzsucher | Schießkunst | 32 | Buch II · Dungeontruhen, Champions und Bosse | 20 | 1 × Pfeil, 1 × Meisterspitze | 18 | 270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance. |
+| Seuchenschuss | Spezialmunition | 38 | Buch II · Dungeontruhen, Champions und Bosse | 25 | 1 × Pfeil, 2 × Giftessenz | 28 | 8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung. |
+| Krähenfüße | Jagdtechnik | 40 | Buch II · Dungeontruhen, Champions und Bosse | 22 | 2 × Jagdschnur, 1 × Meisterspitze | 28 | 10 s lang 50 % langsamer. Je selbst gelaufenem Meter 18 % Schaden, höchstens 180 %. |
+| Tödliche Serie | Schießkunst | 50 | Buch II · Dungeontruhen, Champions und Bosse | 30 | 3 × Pfeil, 1 × Meisterspitze | 32 | Drei Schüsse in 2 s. Treffer verstärken den Folgeschuss, insgesamt bis zu 540 % Schaden. |
+| Feuerregen | Spezialmunition | 55 | Buch II · Dungeontruhen, Champions und Bosse | 32 | 5 × Pfeil, 2 × Brandspitze, 1 × Meisterspitze | 45 | 8 s lang brennende Pfeile im Radius von 5 m. Insgesamt 420 % Schaden pro Gegner. |
+| Geist des Falken | Waldläufer | 65 | Meisterlehrbuch vom Kronenwächter | 36 | 1 × Schattenpulver, 1 × Jagdschnur, 2 × Meisterspitze | 120 | 10 s lang 30 % schneller angreifen, 15 Prozentpunkte mehr kritische Treffer und 15 % mehr Lauftempo. |
+
+**Übungsfolge** · Windlauf → Schnellschuss → Brandpfeil
+
 ## Zauber
 
 | Taste | Spruch | Magie ab | Erlernen | Mana | Abklingzeit | Verbrauch | Grundwirkung |

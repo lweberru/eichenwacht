@@ -33,14 +33,14 @@ export function weaponFX(scene, fx) {
     }
     return p
   }
-  function burst(v, age, color, energy, halo, heavy = false) {
+  function burst(v, age, color, energy, halo, heavy = false, at = v.to) {
     const k = age / 0.45
     if (k < 0 || k >= 1) return
     const s = (1 - k) ** 2
-    glow(halo, v.to, color, s * 0.89, energy * (1.9 + 1.6 * k))
-    light(v.to, color, energy * s * 8)
-    scatter(v.to, color, k, energy, heavy ? 22 : 14, heavy)
-    if (v.motion?.crit || heavy) star(v.to, 0xfff1cc, s, 0.51, 0.98, 0.46, v.facing, k)
+    glow(halo, at, color, s * 0.89, energy * (1.9 + 1.6 * k))
+    light(at, color, energy * s * 8)
+    scatter(at, color, k, energy, heavy ? 22 : 14, heavy)
+    if (v.motion?.crit || heavy) star(at, 0xfff1cc, s, 0.51, 0.98, 0.46, v.facing, k)
   }
   function blade(v, age, color) {
     const phase = attackPhase(v.motion, age)
@@ -61,13 +61,19 @@ export function weaponFX(scene, fx) {
       const art = motion?.art
       const boost = art === 'F23' ? motion.bonus || 0 : 0
       const c = shotColors[art] || (boost === 2 ? 0xfff5ac : boost === 1 ? 0xff971c : bolt ? 0x83ccff : 0xffb956)
+      // Pinning shots arrive at the feet. Ground volleys use the same
+      // arrow/bolt mesh but hit the surface rather than an invisible torso.
+      const groundShot = art === 'F08' || art === 'F18' || art === 'F21'
+      const end = groundShot ? to.clone() : to
+      if (groundShot) end.y -= 0.93
       if (age >= v.travel) {
-        if (v.target) burst(v, age - v.travel, c, 0.81 + boost * 0.16, halo, art === 'F16')
+        if (v.target) burst(v, age - v.travel, c, art === 'F12' ? 1.36 : 0.81 + boost * 0.16, halo, art === 'F16', end)
         return
       }
       v.origin ??= v.weaponTip?.()?.clone() || from
       const fire = art === 'F03' || art === 'F16'
-      const p = missile(v.origin, to, age / v.travel, bolt, c, fire ? 'fire' : undefined, boost)
+      const kind = fire ? 'fire' : art === 'F12' ? 'snipe' : undefined
+      const p = missile(v.origin, end, age / v.travel, bolt, c, kind, boost)
       glow(halo, p, c, fire ? 0.94 : 0.43 + boost * 0.21, 0.83)
     } else if (v.key === 'spark') {
       const hit = contact(motion) / 1000,

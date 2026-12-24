@@ -1,3 +1,4 @@
+import { art } from './itemArt.js'
 import { burning } from './exploration.js'
 import { actions } from './world.js'
 
@@ -54,6 +55,7 @@ export function actionMenu(state, icon, titles) {
       act(7, 'tame'),
       act(0, 'use'),
       act(1, 'bad'),
+      ...(state.artActions ? ['<button data-direct="will">' + art('will') + '<span>Willenskraft</span></button>'] : []),
     ) +
     '<h3>Figur & Welt</h3>' +
     group(

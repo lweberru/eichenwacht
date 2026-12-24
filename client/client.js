@@ -98,6 +98,7 @@ function leave() {
   gestures.setPlaying(false)
   ready = false
   state = null
+  ui.setTrial(null)
   trial?.remove()
   trial = undefined
   player = null
@@ -149,6 +150,7 @@ function steering() {
   return !!(touch.axis.x || touch.axis.z) || keys.size > (keys.has('shift') ? 1 : 0)
 }
 function cast(spell, field = false) {
+  if (trial && Object.hasOwn(arts, spell)) return trial.activate(spell)
   if (state?.me.weapon !== 'magic') {
     if (ui.page !== 'magic') ui.open('magic')
     return notice('Lege zuerst deinen Zauberstab an.')
@@ -224,7 +226,8 @@ function quick(i) {
   const p = state.me,
     v = shortcut(p, binding(p, i), state.now)
   if (v.locked) return notice(v.title + ' · ' + v.reason, 'bad')
-  if (v.spell) cast(v.spell, v.field)
+  if (v.art) trial?.activate(v.art)
+  else if (v.spell) cast(v.spell, v.field)
   else if (v.special !== undefined) act(1, undefined, v.special)
   else if (v.skill) send({ op: 'skill', skill: v.skill })
   else if (v.craft) send({ op: 'craft', item: v.craft })
@@ -451,9 +454,13 @@ function connect() {
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
       state = m
       if (m.artActions) {
-        trial ??= trialPanel(send, () => focus || undefined, aimArt, cancelAim)
+        if (!trial) {
+          trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice)
+          ui.setTrial(trial)
+        }
         trial.update(m)
       } else if (trial) {
+        ui.setTrial(null)
         trial.remove()
         trial = undefined
       }
@@ -736,7 +743,8 @@ window.addEventListener('keydown', (e) => {
     const page = pageKeys[k]
     if (page) {
       e.preventDefault()
-      ui.open(page)
+      if (page === 'magic' && trial) ui.book()
+      else ui.open(page)
     }
   }
 })

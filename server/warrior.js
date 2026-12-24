@@ -103,8 +103,8 @@ export class WarriorEffects {
     if (fields[id] && !data.flash) target[fields[id]] = until
     return true
   }
-  flash(id, p, m, tick = false) {
-    this.add(id, p, m, 380, { flash: true, tick })
+  flash(id, p, m, tick = false, contact) {
+    this.add(id, p, m, 380, { flash: true, tick, contact })
   }
   view(p, near, actions) {
     for (const e of this.list) {
@@ -113,7 +113,7 @@ export class WarriorEffects {
       if ((source !== p && concealed(this.g, source) && !detects(this.g, p, source)) ||
           (target !== p && concealed(this.g, target) && !detects(this.g, p, target))) continue
       actions.push({ id, from: source.id, to: target.id, active: true, at, until,
-        tick: tick || undefined, radius: arts[id].radius, x: point?.x, z: point?.z })
+        ...e.contact, tick: tick || undefined, radius: arts[id].radius, x: point?.x, z: point?.z })
     }
   }
   banner(p) {
@@ -277,17 +277,20 @@ export class WarriorEffects {
       }
     }
   }
-  onHit(a, p, m, dealt, normal) {
+  onHit(a, p, m, dealt, normal, contact) {
     const { id, art, mode } = a
     const g = this.g
     if (id === 'N20' && dealt > 0) {
       const hp = maxima(p).hp
       const heal = Math.min(hp - p.hp, this.healing(p, Math.min(dealt * 0.4, hp * (m.name ? 0.10 : 0.18))))
       p.hp += heal
-      if (heal > 0) g.event(p, 'heal', p, Math.ceil(heal))
+      if (heal > 0) {
+        contact = { healed: true }
+        g.event(p, 'heal', p, Math.ceil(heal))
+      }
     }
     if (!living(m)) {
-      if (id !== 'F12') this.flash(id, p, m)
+      if (id !== 'F12') this.flash(id, p, m, false, contact)
       return true
     }
     switch (id) {
@@ -315,6 +318,7 @@ export class WarriorEffects {
         break
       }
       case 'N03':
+        this.flash(id, p, m)
         if (!(m.willUntil > g.now)) m.slow = Math.max(m.slow || 0, g.now + art.slow * (m.brace > g.now ? 0.5 : 1))
         break
       case 'F11':
@@ -346,7 +350,7 @@ export class WarriorEffects {
         }
         break
       default:
-        if (id !== 'F12' && id !== 'N16') this.flash(id, p, m)
+        if (id !== 'F12' && id !== 'N16') this.flash(id, p, m, false, contact)
     }
     return true
   }

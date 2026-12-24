@@ -1,3 +1,4 @@
+import { activeSchool, artCooldown } from './martialRack.js'
 import { slotKey } from './keyboard.js'
 import { remaining, techniques, cooldownDial } from './combat.js'
 import { spellStatus } from './spellRack.js'
@@ -129,7 +130,7 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
     current.title +
     '</strong><button data-op="resetKeys">Alle zurücksetzen</button></div>' +
     '<div class="bind-tabs">' +
-    categories
+    (activeSchool(p) ? ['Kampfkünste', ...categories] : categories)
       .map(
         (group) =>
           '<button data-category="' +
@@ -142,7 +143,8 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
       )
       .join('') +
     '</div></div>'
-  const options = entries(category).filter((v) => !v.field)
+  const options = category === 'Kampfkünste' ? (p.arts || []).filter(key => arts[key]?.group === activeSchool(p)).map(key => ({ key }))
+    : entries(category).filter((v) => !v.field)
   const priority = (v) => (v.spell ? p.book.includes(v.spell) : !!p.bag[v.key])
   if (['Zauber', 'Ausrüstung', 'Gepäck', 'Material'].includes(category))
     options.sort((a, b) => +priority(b) - priority(a))
@@ -250,8 +252,8 @@ export function refreshBar(bar, p, icon, now) {
     const signature = [slotKey(i), k, v.title, v.image, rune, v.hint, reasonText, v.active, count].join('/')
     const timer =
       v.special !== undefined ? 'maneuver' + v.special : v.spell || (k === 'act8' ? 'potion' : k)
-    const wait = remaining(p, timer, now)
-    cooldownDial(b, p, timer, now)
+    const wait = v.art ? artCooldown(p, k, now) : remaining(p, timer, now)
+    cooldownDial(b, p, timer, now, arts[k]?.cooldown, wait)
     b.dataset.timer = wait ? Math.ceil(wait) + 's' : ''
     if (signature === b.dataset.signature) continue
     b.dataset.signature = signature

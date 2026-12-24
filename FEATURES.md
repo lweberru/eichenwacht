@@ -361,7 +361,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · P05 in der [lokalen Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) abgeschlossen. Garrik und Elara unterrichten in Lichtfurt mit zwei Übungsplätzen. Je Schule zwei Startfähigkeiten, 13 Unterrichtseinheiten und zehn handelbare Lehrbücher. Eigene Beutewürfe, Leder, elf neue Rezepte, Handel und einmaliger gebundener Startvorrat. 847 Tests einschließlich 28 neuer Prüfungen, Handbuchprüfung und Browserprobe mit Maus, Touch und Alt+K bestanden. P06–P09 mit Leisten, Lokalisierung, Endgrafik, Kombinationen, Balance und iPad-Abnahme bleiben offen. Live bleibt 1.1.9.
+- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · P06 in der [lokalen Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) umgesetzt. Garrik und Elara unterrichten in Lichtfurt. Beide Bücher mit je 25 Fähigkeiten, Favoriten und Schnellbelegungen pro Kampfstil, Symbole, Effekte und zweisprachige Hilfe. 864 Tests, Handbuchprüfung und Browserprobe bestanden. P07–P09 mit Kombinationen, Gruppen, Balance, Geräteabnahme und Veröffentlichung bleiben offen. Live läuft 1.1.9.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.

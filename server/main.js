@@ -89,7 +89,7 @@ const mime = {
   '.bin': 'application/octet-stream',
 }
 const directory = createDirectory({ game, release, env: process.env })
-const pages = createPages({ root, release, env: process.env })
+const pages = createPages({ root, release, env: process.env, martial: game.martial })
 const heartbeat = startHeartbeat({ game, release, env: process.env })
 const clientIp = (req) => {
   const address = req.socket.remoteAddress

@@ -1,3 +1,6 @@
+import { activeSchool, artLayout, artCooldown as cooldownFor, schools as books } from './martialRack.js'
+import { hasSource } from './i18n.js'
+import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
 import { instructors, practiceTargets } from './martialGrounds.js'
 import { direction } from './routes.js'
@@ -7,7 +10,6 @@ import { names, dist, skills } from './world.js'
 import { rank, weapons } from './progression.js'
 import { remaining, castBufferMs } from './combat.js'
 
-// The trial keeps its selection separate from the player's existing quick slots.
 const sections = {
   Kampfkunst: 'M3 3l5 1 11 12-3 3L4 8zM14 20l6-6m-2 4 3 3M14 7l2-3 5-1-1 5-3 2M8 13l-4 4 3 3 4-4M3 14l7 7M3 21l3-3',
   Verteidigung: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6zM12 5v13M6 9h12',
@@ -21,18 +23,15 @@ const sections = {
 const targetNames = { ally: 'Teammitglied', self: 'Selbst', enemy: 'Gegner', area: 'Umkreis', ground: 'Boden' }
 const ids = Object.keys(arts).sort()
 const sectionOf = id => arts[id].section
-const books = { melee: 'Kriegerbuch', ranged: 'Jägerbuch' }
 const sectionGroup = Object.fromEntries(ids.map(id => [sectionOf(id), arts[id].group]))
-const cooldownFor = (p, id, now) => Math.max(remaining(p, id, now),
-  id === 'N25' || id === 'F25' ? remaining(p, 'master', now) : 0)
 const seconds = ms => +(Math.max(0, ms) / 1000).toFixed(2) + ' s'
 const timer = ms => (Math.max(0, ms) / 1000).toFixed(1).replace('.', ',') + ' s'
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'
 function text(el, value) {
-  if (el.textContent !== value) el.textContent = value
+  if (el.textContent !== value && !hasSource(el, value)) el.textContent = value
 }
 
-export function trialPanel(send, getTarget, aimArt, cancelAim) {
+export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice) {
   Object.assign(names, martialItems)
   const box = document.createElement('section')
   box.id = 'martial-trial'
@@ -45,7 +44,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
       <div class="schools"></div>
       <button data-mentor aria-expanded="false"></button>
       <section class="lesson" hidden>
-        <strong></strong><p></p>
+        <div class="teacher-face"></div><strong></strong><p></p>
         <div class="steps"></div>
         <small></small>
         <select data-tuition aria-label="Unterricht auswählen"></select>
@@ -58,6 +57,10 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
         <div class="timing"></div>
         <div class="supplies"></div>
         <div class="source"></div>
+        <div class="book-tools">
+          <button data-favorite></button>
+          <button data-bind-art>Belegen</button>
+        </div>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select aria-label="Teammitglied wählen" hidden></select>
       </div>
@@ -66,7 +69,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     <div class="commands">
       <button data-art><span></span><small></small></button>
       <button data-will title="Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.">
-        ${icon('M14 2 5 13h6l-1 9 9-12h-6z')}<small>Willenskraft</small>
+        ${illustration('will')}<small>Willenskraft</small>
       </button>
     </div>`
   document.querySelector('#hud').append(box)
@@ -76,6 +79,12 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
   const supplies = find('.supplies'), team = find('.entry select'), tree = find('[data-tree]')
   const schools = {}, tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
+  const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
+  const face = find('.teacher-face')
+  favorite.onclick = () => {
+    const group = arts[selected].group
+    send({ op: 'favorites', action: favorite.getAttribute('aria-pressed') === 'true' ? 'remove' : 'add', group, art: selected })
+  }
   const tuition = find('[data-tuition]')
   const mentor = find('[data-mentor]'), lesson = find('.lesson'), source = find('.source')
   const speech = find('.lesson p'), guide = find('.lesson strong'), stats = find('.lesson small')
@@ -110,6 +119,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     mentor.setAttribute('aria-expanded', String(!!visiting))
     if (!visiting) return
     if (tuition.dataset.schoolList !== group) {
+      face.innerHTML = illustration(teacher.id)
       tuition.dataset.schoolList = group
       tuition.replaceChildren(new Option('Alle 13 Unterrichtseinheiten', ''))
       for (const id of ids) {
@@ -141,6 +151,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     book.setAttribute('aria-expanded', String(on))
     box.classList.toggle('open', on)
     if (on) {
+      openPage('')
       cancelAim()
       update(current)
     }
@@ -154,7 +165,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     const b = document.createElement('button')
     b.dataset.school = group
     b.textContent = name
-    b.onclick = () => select(remembered[group])
+    b.onclick = () => group === 'magic' ? openPage('magic') : select(remembered[group])
     find('.schools').append(b)
     schools[group] = b
   }
@@ -169,12 +180,15 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
   for (const id of ids) {
     const b = document.createElement('button')
     b.dataset.pick = id
-    b.innerHTML = '<span>' + arts[id].name + '</span><small></small>'
+    b.innerHTML = illustration(id) + '<span>' + arts[id].name + '</span><small></small>'
     b.onclick = () => select(id)
     find('.techniques').append(b)
     choices[id] = b
   }
-  book.onclick = () => open(pages.hidden)
+  book.onclick = () => {
+    if (pages.hidden && activeSchool(current.me)) select(remembered[activeSchool(current.me)])
+    open(pages.hidden)
+  }
   will.onclick = () => send({ op: 'will' })
   team.onchange = () => {
     team.blur()
@@ -185,7 +199,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     aimArt('F03')
   }
   use.onclick = () => {
-    if (cancelAim()) return
+    cancelAim()
     if (!current.me.arts?.includes(selected)) return send({ op: 'learnArt', art: selected })
     const { target } = arts[selected]
     if (target === 'ground') {
@@ -225,6 +239,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
       return
     }
     const group = weapons[p.weapon]?.group
+    box.classList.toggle('staff', !activeSchool(p))
     if (!selected || lastGroup !== group) selected = remembered[group] || remembered.melee
     lastGroup = group
     const art = arts[selected], learned = p.arts?.includes(selected)
@@ -248,6 +263,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     if (p.cloakUntil > now) effects.push('Getarnt · ' + timer(p.cloakUntil - now))
     if (p.scoutUntil > now) effects.push('Späherblick · ' + timer(p.scoutUntil - now))
     if (p.falconUntil > now) effects.push('Falkengeist · ' + timer(p.falconUntil - now))
+    if (own) effects.unshift(arts[own.id].name + ' · ' + timer(own.until - now))
     status.hidden = !warning.length && !effects.length
     status.classList.toggle('positive', !warning.length)
     text(status, [...warning, ...effects].join(' · '))
@@ -261,6 +277,16 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     const ally = !team.hidden && pickTeam(state, art)
     if (!pages.hidden) {
       showTeacher(p, art.group)
+      const favorites = Object.values(artLayout(p, art.group)).flat()
+      const pinned = favorites.includes(selected)
+      favorite.hidden = !learned
+      favorite.disabled = !!state.combat
+      favorite.setAttribute('aria-pressed', String(pinned))
+      text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
+      favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
+      bind.hidden = !learned || group !== art.group
+      if (bind.hidden) delete bind.dataset.pin
+      else bind.dataset.pin = selected
       for (const [key, b] of Object.entries(schools)) b.setAttribute('aria-pressed', String(key === art.group))
       for (const [name, tab] of Object.entries(tabs)) {
         tab.hidden = sectionGroup[name] !== art.group
@@ -273,6 +299,9 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
         const known = p.arts?.includes(id)
         b.setAttribute('aria-pressed', String(selected === id))
         b.classList.toggle('known', !!known)
+        b.classList.toggle('favorite', favorites.includes(id))
+        if (known && group === art.group) b.dataset.drag = id
+        else delete b.dataset.drag
         text(b.lastElementChild, wait ? timer(wait * 1000) : known ? '✓' : 'R' + arts[id].rank)
       }
       const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
@@ -286,9 +315,12 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
       const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
       text(supplies, items.map(([k, n]) => names[k] + ' ' + availableSupply(p, k) + '/' + n +
         (p.artSupplies?.[k] ? ' (' + p.artSupplies[k] + ' gebunden)' : '')).join(' · '))
-      const recipe = learned && short && catalog(true).recipes[short[0]]
+      const sources = Object.keys(art.cost).map(key => {
+        const r = catalog(true).recipes[key]
+        return r ? skills[r.skill] + ' · Rang ' + (r.level || 0) : ''
+      }).filter(Boolean)
       text(source, !learned ? (art.learn.gold ? 'Unterricht bei ' + teacherFor(art.group).name + ' in Lichtfurt' :
-        manualSource(art)) : recipe ? 'Markt oder ' + skills[recipe.skill] + ' · Rang ' + (recipe.level || 0) : '')
+        manualSource(art)) : sources.length ? 'Markt oder ' + [...new Set(sources)].join(' / ') : '')
     }
 
     let reason
@@ -319,6 +351,21 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
   }
 
   return {
+    show(group) {
+      select(remembered[group])
+      open(true)
+      pages.scrollTop = 0
+    },
+    activate(id) {
+      if (box.hidden || arts[id]?.group !== activeSchool(current.me) || !current.me.arts.includes(id)) return
+      select(id)
+      if (!use.disabled) return use.click()
+      if (arts[id].target === 'ally') {
+        open(true)
+        pages.scrollTop = pages.scrollHeight
+      }
+      notice(arts[id].name + ' · ' + use.lastElementChild.textContent, 'bad')
+    },
     teach(id) {
       const teacher = instructors.find(o => o.id === id)
       if (!teacher || !current) return
@@ -333,7 +380,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
       box.remove()
       for (const key of Object.keys(martialItems)) delete names[key]
     },
-    use: () => { if (!box.hidden) use.click() },
+    use: () => { if (!box.hidden && !cancelAim()) use.click() },
     close() {
       if (pages.hidden) return false
       open(false)

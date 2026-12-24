@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { requestLanguage } from './language.js'
+import { martialGuide } from './martialGuide.js'
 import { englishTemplate } from './siteEnglish.js'
 
 const esc = (s) =>
@@ -71,7 +72,21 @@ export function resolveOrigin(req, env = process.env) {
   return (secure ? 'https://' : 'http://') + host
 }
 
-export function createPages({ root, release, env = process.env }) {
+function trialGuide(lang) {
+  const { title, paragraphs, books, headers } = martialGuide(lang)
+  const html = ['<h3 id="kampfprobe">' + esc(title) + '</h3>', ...paragraphs.map(p => '<p>' + esc(p) + '</p>')]
+  for (const { intro, lesson, rows } of books) {
+    html.push('<details><summary><strong>' + esc(intro) + '</strong></summary><p>' + esc(lesson) + '</p><ul>')
+    for (const [name, group, level, source, stamina, supplies, cooldown, effect] of rows) {
+      const stats = [group, headers[2] + ' ' + level, source, stamina + ' ' + headers[4], supplies, headers[6] + ' ' + cooldown]
+      html.push('<li><strong>' + esc(name) + '</strong> · ' + esc(stats.join(' · ')) + '<br>' + esc(effect) + '</li>')
+    }
+    html.push('</ul></details>')
+  }
+  return html.join('')
+}
+
+export function createPages({ root, release, env = process.env, martial = false }) {
   const year = String(new Date().getFullYear())
   const today = new Date().toISOString().slice(0, 10)
   const serverName = esc(clean(env.SERVER_NAME) || 'Eichenwacht · Lichtfurt')
@@ -92,6 +107,7 @@ export function createPages({ root, release, env = process.env }) {
       const canonical = '__ORIGIN__' + route
       const current = canonical + (en ? '?lang=en' : '')
       let html = en ? englishTemplate(source) : source
+      if (key === 'handbuch') html = html.replace('<!-- trial-guide -->', () => martial ? trialGuide(lang) : '')
       if (key === 'medien') html = html.replaceAll('__AUDIO__', lang.toUpperCase())
       const anchor = main.includes(key) ? '</nav>' : '</header>'
       html = html.replace(anchor, anchor === '</nav>' ? anchor + switcher : switcher + anchor)

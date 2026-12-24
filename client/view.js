@@ -977,6 +977,7 @@ export function createView(canvas) {
     stances.clear()
     disruptions.clear()
     if (state.artActions) for (const action of state.artActions) {
+      if (clock >= action.until) continue
       if (!action.active && !action.armed) preparations.set(action.from, action)
       else if (action.id === 'N18' || action.id === 'N14') stances.set(action.from, action)
       else if (action.id === 'N10' || action.id === 'N22') disruptions.set(action.to, action)
@@ -1103,11 +1104,8 @@ export function createView(canvas) {
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
         if (useRealistic && remote.veiled) {
           // The server only includes the wearer and silhouettes this viewer has detected.
-          m.children[0].traverse(piece => {
-            if (piece.isMesh && !piece.material.transparent) {
-              piece.material = silhouette
-              piece.castShadow = false
-            }
+          m.traverse(piece => {
+            if (piece.isMesh && !piece.material.transparent) piece.material = silhouette
           })
         } else if (!useRealistic && remote.type === 'player' && (remote.veiled || remote.id === p.id || remote.karma < 0)) {
           const surface = remote.veiled ? veiled : remote.id === p.id ? foreground : outlaw
@@ -1116,6 +1114,7 @@ export function createView(canvas) {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface
           })
         }
+        if (remote.veiled) m.traverse(piece => { piece.castShadow = false })
         if (remote.elite) dressElite(m, remote.elite, remote.type)
         if (!remote.saddle && current && t - current.began < current.ms / 1000) m.motion = current
         m.riding = !!remote.mount
@@ -1123,6 +1122,7 @@ export function createView(canvas) {
         m.elite = remote.elite
         m.attire = attire
         m.weapon = remote.weapon
+        m.hasShield = remote.shieldTier !== undefined
         m.tint = remote.color
         m.role = role
         if (m.isRealisticFoe && role === 'drowScout') m.earlyVolley = true
@@ -1152,7 +1152,9 @@ export function createView(canvas) {
         m.preparing = art?.id
         m.charge = art ? Math.max(0, Math.min(1, (time - art.at) / Math.max(1, art.until - art.at))) : 0
         m.stance = stances.get(remote.id)?.id
-        m.stagger = disruptions.get(remote.id)?.id
+        const stagger = disruptions.get(remote.id)
+        m.stagger = stagger?.id
+        m.staggerWeight = stagger ? Math.min(1, Math.max(0, (stagger.until - clock) / 300)) : 0
         const skill = art && arts[art.id]
         if (skill?.cost.arrow) {
           // Wind to just before release. Series repeat on the server's shot interval.
@@ -1168,7 +1170,8 @@ export function createView(canvas) {
           m.motion.began -= 0.58 * 0.54
         }
       }
-      m.visible = inView && !(axes.eyes && remote.id === p.id)
+      m.firstPerson = axes.eyes && remote.id === p.id
+      m.visible = inView && !m.firstPerson
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
       m.position.x = o.x
@@ -1206,7 +1209,7 @@ export function createView(canvas) {
           (1 - Math.exp(-dt * 12))
         m.stroke += dt * (2.35 + 3.45 * m.walk) * (m.paddles ? 1.35 / Math.sqrt(m.scale.y) : 1)
         m.shadow.position.y = 0.044 - jump
-        m.shadow.visible = m.swim < 0.3 && !remote.boat
+        m.shadow.visible = m.swim < 0.3 && !remote.boat && !remote.veiled
         wake(m)
       } else if (species[remote.type]?.aquatic || species[remote.type]?.amphibious) {
         const afloat = species[remote.type].aquatic || swimming(m.position, state.ice)

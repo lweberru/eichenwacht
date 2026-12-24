@@ -1,3 +1,5 @@
+import { arts } from './martial.js'
+import { activeSchool } from './martialRack.js'
 import { binding, shortcut } from './bindings.js'
 import { runeTapSlop } from './touch.js'
 import { slotKey } from './keyboard.js'
@@ -21,8 +23,9 @@ export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEdi
     const key = from ? binding(read(), from) : el.dataset.drag || el.dataset.pin || el.dataset.choiceKey
     if (!el.dataset.kit && !shortcut(read(), key)) return
     const src = el.closest('.row') || el
-    const rawSpell = el.dataset.rune || (Object.hasOwn(spells, key) ? key : null)
+    const rawSpell = el.dataset.rune || (Object.hasOwn(spells, key) || Object.hasOwn(arts, key) ? key : null)
     drag = {
+      group: activeSchool(read()),
       source: el,
       slop: e.pointerType === 'touch' && el.dataset.rune && !isEditing() ? runeTapSlop : 8,
       kit: el.dataset.kit,
@@ -85,6 +88,7 @@ export function kitDrag(bar, read, send, notice, move, putOn, removeSpell, isEdi
     d.ghost.remove()
     if (e.type !== 'pointerup') return
     suppress = { x: e.clientX, y: e.clientY, until: performance.now() + 400 }
+    if (d.group !== activeSchool(read())) return
     if (d.kit) {
       if (d.destination) putOn(d.kit, d.destination.dataset.place)
       return

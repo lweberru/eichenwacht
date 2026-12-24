@@ -1,0 +1,111 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { arts } from '../client/martial.js'
+import { artLayout, editFavorites, artStatus, activeSchool } from '../client/martialRack.js'
+import { binding, assign, resetBar, shortcut, swapBindings, orderedSpells } from '../client/bindings.js'
+
+const player = () => ({
+  weapon: 'blade', arts: Object.keys(arts), skills: { blade: 40, archery: 40 },
+  book: ['fire'], spellRack: ['fire'], quick: { 1: 'fire' }, bag: {}, sp: 200,
+})
+
+for (const [group, weapon, start, other] of [['melee','blade','N01','F01'], ['ranged','archery','F01','N01']]) {
+  test(group + ' · four folders, sixteen unique learned favorites with drag, replace, reset and explicit empty', () => {
+    const p = player()
+    p.weapon = weapon
+    assert.equal(activeSchool(p), group)
+    const all = () => Object.values(artLayout(p, group)).flat()
+    const change = (action, art, to) => editFavorites(p, { group, action, art, to })
+    assert.equal(Object.keys(artLayout(p, group)).length, 4)
+    assert.equal(all().length, 16)
+    const extra = p.arts.find(id => arts[id].group === group && !all().includes(id))
+    assert.equal(typeof change('add', extra), 'string')
+    assert.equal(change('add', extra, start), true)
+    assert.equal(all().length, 16)
+    assert.ok(!all().includes(start))
+    assert.equal(change('add', extra, 'cat:' + group + '3'), true)
+    assert.equal(all().at(-1), extra)
+    assert.equal(change('add', extra, all()[0]), true)
+    assert.equal(all()[0], extra)
+    for (const id of all()) assert.equal(change('remove', id), true)
+    assert.equal(all().length, 0)
+    assert.equal(change('add', other), false)
+    assert.equal(change('add', start, 'cat:constructor'), false)
+    assert.equal(change('add', '__proto__'), false)
+    assert.equal(change('reset'), true)
+    assert.equal(all().length, 16)
+    assert.deepEqual(orderedSpells(p), ['fire'])
+  })
+}
+
+test('Legacy hotbar survives first edit on staff, weapon swap, relog and local reset', () => {
+  const p = player()
+  p.weapon = 'magic'
+  assert.equal(assign(p, 1, 'N01'), false)
+  assert.equal(assign(p, 1, 'ice'), true)
+  p.weapon = 'blade'
+  assert.equal(binding(p, 1), 'fire')
+  assert.ok(assign(p, 1, 'N01'))
+  assert.ok(swapBindings(p, 1, 3))
+  p.weapon = 'archery'
+  assert.equal(binding(p, 1), 'fire')
+  assert.ok(assign(p, 1, 'F02'))
+  p.weapon = 'magic'
+  assert.equal(binding(p, 1), 'ice')
+  p.weapon = 'blade'
+  assert.equal(shortcut(p, binding(structuredClone(p), 3)).art, 'N01')
+  resetBar(p)
+  assert.equal(binding(p, 3), 'magic')
+  p.weapon = 'archery'
+  assert.equal(binding(p, 1), 'F02')
+  assert.ok(!assign(p, 1, 'N03'))
+})
+
+test('Bound supply, rank, stun, shared recovery and stamina govern the rack and hotbar', () => {
+  const p = player()
+  assert.equal(artStatus(p, 'N01', 10).missingId, 'weaponOil')
+  p.artSupplies = { weaponOil: 1 }
+  assert.equal(shortcut(p, 'N01', 10).locked, false)
+  p.cooldowns = { master: 2100 }
+  assert.equal(artStatus(p, 'N25', 100).wait, 2)
+  p.stunnedUntil = 500
+  assert.equal(artStatus(p, 'N01', 100).reason, 'Betäubt')
+  p.sp = 0
+  assert.equal(artStatus(p, 'N01', 700).badge, 'AU')
+  p.skills.blade = 0
+  assert.match(artStatus(p, 'N25', 700).reason, /^Rang/)
+})
+
+test('Authoritative favorites and bar writes reject unknown, unlearned and cross-school keys, survive loading a save', () => {
+  const game = new Game({ spawns: [] }, { martial: true })
+  const p = game.create('a', 'Alva')
+  const s = game.login('a', () => {})
+  const send = m => game.handle(s, m)
+  send({ op: 'weapon', item: 'blade' })
+  for (const item of ['xyz','N25','F01']) send({ op: 'bind', slot: 1, item })
+  assert.equal(p.artQuick, undefined)
+  const remove = art => send({ op: 'favorites', action: 'remove', group: 'melee', art })
+  remove('N25')
+  assert.equal(p.artRacks, undefined)
+  remove('N02')
+  send({ op: 'bind', slot: 1, item: 'N02' })
+  const restored = new Game(structuredClone(game.db), { martial: true }).db.players.a
+  assert.deepEqual(Object.values(artLayout(restored,'melee')).flat(), ['N01'])
+  assert.equal(binding(restored, 1), 'N02')
+  p.watchUntil = game.now + 9000
+  p.lastHit = game.now
+  remove('N01')
+  assert.ok(artLayout(p, 'melee').melee0.includes('N01'))
+})
+
+test('Ordinary world keeps legacy behavior and no additional save fields', () => {
+  const p = player()
+  delete p.arts
+  assert.ok(!assign(p, 1, 'N01'))
+  assert.equal(shortcut(p, 'N01'), undefined)
+  assert.equal(editFavorites(p, { group: 'melee', action: 'add', art: 'N01' }), false)
+  assert.ok(assign(p, 1, 'ice'))
+  assert.equal(p.quick[1], 'ice')
+  assert.equal(p.artQuick, undefined)
+})
