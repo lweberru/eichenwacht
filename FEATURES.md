@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.0 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.1 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Verlieszellen · 1.3.1
+
+- 72 begehbare Zellen mit animierten Gittern. Ein Dietrich pro Tor genügt für die ganze Instanz. Ein geschlossenes Gitter blockiert Bewegung und Sicht. Auf der Karte wechseln geöffnete Tore von Orange zu Grün.
+- Pro Ebene zwei garantierte Schatztruhen, zwei Hinterhalte, ein Rettungsauftrag und drei zufällig belegte Zellen. Eine Truhe zahlt einmal pro Instanz aus. Die Gefangenen belohnen jede Figur mit aktivem Auftrag in acht Metern Entfernung einmal je Ebene.
+- [Bedienung und Belohnungen](HANDBUCH.md#verlieszellen). 1.155 Tests bestanden. In Chromium wurden der Aushang, das Öffnen, Plündern und Befreien geprüft. Offen bleibt der Praxistest auf dem iPad.
 
 ### Dungeons · 1.3.0
 

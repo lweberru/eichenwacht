@@ -88,6 +88,10 @@ export function nearbyAction(inReach, player, focus, atWater = false, work) {
         'portal',
         'shrine',
         'inscription',
+        'cellGate',
+        'rescueOrder',
+        'reliquary',
+        'captive',
       ].includes(o.type)
     )
       return 1

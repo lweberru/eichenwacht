@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Verlieszellen · 1.3.1
+
+Die Schwellen in `client/cells.js` erweitern die neun Grundrisse vor dem Aufbau des Raumrasters. Die neuen Objekte stehen in `client/world.js` hinter den alten IDs. `server/cells.js` prüft Kosten und verteilt die Beute. Die Torzustände und geplünderten Truhen liegen je Instanz in `spent`. Die persönliche Rettung steht in `p.rescues` je Ebenen-X als `active` oder `done`. Beim Ablauf einer leeren Instanz nach fünf Minuten bleibt der Auftrag erhalten. Rückkehrer in einer inzwischen verschlossenen Zelle landen vor dem Gitter.
+
+Prüfwege in der Aschengruft mit E oder Aktionstaste. Aushang bei 503 / 22, Schatz bei Tor 473 / 5, Hinterhalt bei 522 / −24, Rettung bei 508 / −66. Automatische Prüfungen in `tests/company.test.js` und `tests/overhaul.test.js`.
+
 ## Dungeons · 1.3.0
 
 [Spielerhinweise](../README.md#reisen-und-überleben) · Neue Wege, Hallen und Höhen in `client/deepWings.js`, Kollisionsraster und Sicht in `client/depths.js`, Höhenabfrage in `client/relief.js`. Die 3D-Abschnitte in `client/vault.js` werden beim Ebenenwechsel freigegeben. Außentore in `client/gatehouse.js`. In `client/world.js` neue Objekte erst nach den historischen Kennungen anhängen. Die Wege um die Tore werden nach der bisherigen Weltgenerierung angepasst.

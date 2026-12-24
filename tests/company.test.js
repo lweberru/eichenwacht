@@ -204,11 +204,16 @@ test('All nine dungeon floors have connected walkable routes to every spawn, tra
         queue.push(q)
       }
     }
-    for (const o of localObjects(d, 80))
+    for (const o of localObjects(d, 80)) {
+      if (o.gate) {
+        assert.ok(!queue.some((p) => dist(p, o) < 2.45), d.hall + ' locked ' + o.id)
+        continue
+      }
       assert.ok(
         queue.some((p) => dist(p, o) < (o.type === 'abutment' ? o.r + 1.4 : 2.1)),
         d.hall + ' ' + o.title,
       )
+    }
     for (const [x, z] of [...d.traps, ...d.chests, ...d.treasure])
       assert.ok(seen.has(key({ x: d.x + x, z })), d.hall + ' ' + x + ',' + z)
     const mobs = g.mobs.filter((m) => depthAt(m) === d)

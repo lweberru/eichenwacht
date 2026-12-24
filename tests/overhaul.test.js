@@ -5,9 +5,9 @@ import { ground } from '../client/relief.js'
 import { atlas } from '../client/fog.js'
 import { seen, indexAt, chartFor, blockIndex } from '../client/exploration.js'
 import { explore } from '../server/exploration.js'
-import { depths, floors, depthAt, species, floorAt } from '../client/depths.js'
+import { depths, floors, depthAt, species, floorAt, sight } from '../client/depths.js'
 import { bastions, bastionAt } from '../client/frontier.js'
-import { landmarks, objects, localObjects, clear, nearby, dist, siteProblem } from '../client/world.js'
+import { landmarks, objects, localObjects, clear, nearby, move, dist, siteProblem } from '../client/world.js'
 import { patrons } from '../client/quests.js'
 import { variation } from '../server/quests.js'
 import { journeys } from '../client/journeys.js'
@@ -376,4 +376,132 @@ test('Wing migration adds only new groups once, preserving edited and deleted po
     assert.equal(mobs.length, floors[2].packs.length)
     assert.equal(mobs.filter(m => m.type === 'dragon').length, 1)
   }
+})
+
+const atCell = (p, c, offset) => Object.assign(p, { x: c.x + offset * c.dx, z: c.z + offset * c.dz })
+function interact(g, s, id) {
+  g.now += 1300
+  g.handle(s, { op: 'act', key: 0, id })
+}
+
+test('All 72 locked cells obstruct movement and sight, cost one pick and permit passage both ways', () => {
+  const { g, p, q, a } = setup()
+  g.lootRoll = () => 0.9
+  for (const d of floors) {
+    g.instances.enter(p, d)
+    g.instances.enter(q, d)
+    assert.equal(d.cells.length, 8)
+    assert.equal(d.cells.filter(c => c.person).length, 1)
+    for (const c of d.cells) {
+      atCell(p, c, -2)
+      atCell(q, c, -2)
+      const target = atCell({}, c, 5)
+      const label = d.hall + ' ' + c.id
+      const gate = model(objects.find(o => o.id === c.id))
+      gate.updateCell(0, false)
+      gate.updateCell(1, true)
+      assert.equal(gate.children[0].visible, false)
+      const content = model(c.content)
+      content.updateCell?.(1, false)
+      assert.ok(content.position.distanceTo(gate.position) > 4)
+      assert.ok(clear(p, nearby(p)) && sight(p, c), label)
+      assert.ok(!sight(p, target), label)
+      move(p, c.dx * 7, c.dz * 7, nearby(p))
+      assert.ok(dist(p, target) > 5, label)
+      p.bag.lockpick = 0
+      interact(g, a, c.id)
+      assert.ok(!sight(p, target))
+      p.bag.lockpick = 2
+      interact(g, a, c.id)
+      interact(g, a, c.id)
+      assert.equal(p.bag.lockpick, 1, label)
+      assert.ok(sight(p, target) && !sight(q, target), label)
+      assert.ok(!g.instances.visibleSpent(q, g.now).includes(c.id))
+      move(p, c.dx * 7, c.dz * 7, nearby(p))
+      assert.ok(dist(p, target) < 1, label)
+      move(p, -c.dx * 7, -c.dz * 7, nearby(p))
+      assert.ok(dist(p, target) > 6, label)
+      const guards = g.mobs.filter(m => m.cellGuard && dist(m.base, target) < 2)
+      assert.equal(guards.length, [1,3].includes(c.index) ? (d.x === 500 ? 1 : 2) : 0, label)
+      assert.equal(g.instances.visibleSpent(p, g.now).includes(c.content.id), guards.length > 0)
+      assert.ok(!g.instances.visibleSpent(q, g.now).includes(c.content.id))
+      for (const m of guards) assert.ok(m.instance === p.instance && m.hp > 0 && m.strike > 0 && sight(m, p))
+    }
+  }
+})
+
+test('Parties share the chest and gate, but every nearby quest holder gets a single personal reward', () => {
+  const { g, p, q, a, b } = setup()
+  const d = floors[0], chest = d.cells[0], c = d.rescue
+  p.team = q.team = 'celltest'
+  const board = objects.find(o => o.type === 'rescueOrder' && o.level === d.x)
+  for (const s of [a, b]) {
+    g.instances.enter(s.p, d)
+    s.p.bag.lockpick = 3
+    Object.assign(s.p, { x: board.x, z: board.z + 1 })
+    interact(g, s, board.id)
+    assert.equal(s.p.rescues[d.x], 'active')
+    atCell(s.p, chest, -2)
+  }
+  interact(g, a, chest.id)
+  interact(g, b, chest.id)
+  assert.equal(q.bag.lockpick, 3)
+  for (const s of [a, b]) atCell(s.p, chest, 5)
+  const gold = p.bag.gold
+  const other = q.bag.gold
+  interact(g, a, chest.content.id)
+  assert.ok(p.bag.gold >= gold + 32 && p.bag.ruby >= 1 && p.bag.rune >= 1)
+  assert.equal(p.bag.lockpick, 2)
+  interact(g, b, chest.content.id)
+  assert.equal(q.bag.gold, other)
+  atCell(p, c, 5)
+  interact(g, a, c.content.id)
+  assert.equal(p.rescues[d.x], 'active')
+  atCell(p, c, -2)
+  interact(g, a, c.id)
+  for (const s of [a, b]) atCell(s.p, c, 5)
+  const before = p.bag.gold
+  interact(g, b, c.content.id)
+  interact(g, a, c.content.id)
+  assert.equal(p.bag.gold, before + 50)
+  assert.equal(q.bag.gold, other + 50)
+  assert.equal(p.bag.lockpick, 3)
+  assert.equal(q.bag.lockpick, 5)
+  for (const s of [a,b]) assert.equal(s.p.rescues[d.x], 'done')
+  const restored = new Game(JSON.parse(JSON.stringify(g.db)))
+  const saved = restored.db.players.a
+  assert.equal(saved.rescues[d.x], 'done')
+  assert.ok(restored.instances.isSpent(saved, chest))
+  restored.now += 301000
+  restored.instances.tick()
+  restored.instances.resume(saved)
+  assert.ok(!restored.instances.isSpent(saved, chest))
+  assert.equal(dist(saved, atCell({}, c, -2)), 0)
+  assert.equal(saved.rescues[d.x], 'done')
+  const s = restored.login('a', () => {})
+  interact(restored, s, c.id)
+  assert.ok(restored.mobs.some(m => m.cellGuard && m.instance === saved.instance))
+})
+
+test('A prisoner can offer the mission directly and a random ambush cannot be looted as a chest', () => {
+  const { g, p, a } = setup()
+  const d = floors[0], c = d.rescue
+  g.instances.enter(p, d)
+  p.bag.lockpick = 2
+  atCell(p, c, -2)
+  interact(g, a, c.id)
+  atCell(p, c, 5)
+  interact(g, a, c.content.id)
+  assert.equal(p.rescues[d.x], 'active')
+  interact(g, a, c.content.id)
+  assert.equal(p.rescues[d.x], 'done')
+  const trap = d.cells[7]
+  g.lootRoll = () => 0
+  atCell(p, trap, -2)
+  interact(g, a, trap.id)
+  const gold = p.bag.gold
+  atCell(p, trap, 5)
+  interact(g, a, trap.content.id)
+  assert.equal(p.bag.gold, gold)
+  assert.equal(g.mobs.filter(m => m.cellGuard).length, 1)
 })

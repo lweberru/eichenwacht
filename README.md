@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-**Neu in 1.3.0** · Die vier [Dungeons](#reisen-und-überleben) haben 83 neue Kammern. Such hinter den alten Hallen nach dem versetzten Siegel und zwei weiteren Truhen je Ebene. Bereits aktivierte Siegel bleiben erhalten.
+**Neu in 1.3.1** · Auf jeder Ebene warten acht [Verlieszellen](HANDBUCH.md#verlieszellen). Lies den Aushang im Vorraum, öffne ein Gitter mit **E** oder der Aktionstaste und einem Dietrich und erkunde die Zelle. Schätze, Hinterhalte und neun persönliche Rettungsaufträge warten auf dich.
+
+**Seit 1.3.0** · Die vier [Dungeons](#reisen-und-überleben) haben 83 neue Kammern. Such hinter den alten Hallen nach dem versetzten Siegel und zwei weiteren Truhen je Ebene. Bereits aktivierte Siegel bleiben erhalten.
 
 **Seit 1.2.1** · Auch Krieger und Jäger können ins Leere schlagen oder schießen. Ohne Auswahl zielst du in Blickrichtung. Für eine Schutzgeste ohne Partner wählst du im Kriegerbuch **Ohne Ziel**. Ausdauer, Material und Abklingzeit fallen auch dann an, wenn du niemanden triffst.
 

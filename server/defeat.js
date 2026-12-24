@@ -133,7 +133,7 @@ export function revive(game, s, { id, choice }) {
   if (!depthAt(p)) delete p.instance
   else if (d.instance) {
     p.instance = d.instance
-    game.instances.ensure(d.instance, depthAt(p))
+    game.instances.ensure(d.instance, depthAt(p), p)
   }
   Object.assign(s, { next: game.now, dx: 0, dz: 0, run: false, goal: null })
   s.send({

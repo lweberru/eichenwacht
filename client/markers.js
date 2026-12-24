@@ -50,7 +50,11 @@ export function questPins(s) {
   }
   if (s.trail) add(s.trail, 'trail', s.trail.name)
   for (const point of waypoints(p)) add(point, 'series', point.title || point.name || 'Nebenreihe')
-  if (depthAt(p)) return points
+  const floor = depthAt(p)
+  if (floor) {
+    if (p.rescues?.[floor.x] === 'active') add(floor.rescue, 'order', floor.rescue.person)
+    return points
+  }
   function goods(item, key) {
     const recipe = recipes[item]
     if (recipe) {

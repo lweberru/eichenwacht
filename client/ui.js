@@ -3085,6 +3085,8 @@ function map(c, s, full, survey) {
       g.fillRect(X(depth.x + x - r), Z(z - t), 2 * k * r, 2 * k * t)
     }
     for (const o of localObjects(depth, dungeonSize / 2)) {
+      if (o.type === 'cellGate') disk(o.x, o.z, full ? 7 : 4, s.spent.includes(o.id) ? '#71ffbc' : '#f0a35f', true)
+      if (o.type === 'rescueOrder' && !p.rescues?.[depth.x]) disk(o.x, o.z, full ? 10 : 6, '#fff3aa', true)
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
       if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true)
       if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true)

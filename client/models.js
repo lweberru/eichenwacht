@@ -1009,6 +1009,14 @@ function waypost() {
 }
 
 export function model(o) {
+  if (o.type === 'captive') {
+    const faces = ['mira', 'jorik', 'nele', 'brann', 'tilda', 'lene', 'kuno', 'ida', 'arvo']
+    const npc = hero('npc', 0, undefined, faces[(o.level - 500) / 200])
+    npc.position.set(o.x, 0, o.z)
+    npc.rotation.y = o.a
+    npc.updateCell = (t) => npc.animate(t, 0, 0)
+    return npc
+  }
   if (o.type === 'fountain') {
     const fountain = royalFountain()
     fountain.position.set(o.x, 0, o.z)
@@ -1388,6 +1396,46 @@ export function model(o) {
         box(tint, 0, 2.48, 0.54, 0.46, 0.46, 0.18, 0, 0, 0.785)
         break
       }
+      case 'cellGate': {
+        const stone = [0x776265, 0x799db8, 0x59644b, 0x685580][kind]
+        const jewel = [0xffb145, 0x7affff, 0x9aee54, 0xef96ff][kind]
+        for (const side of [-1, 1]) {
+          for (let i = 0; i < 6; i++)
+            box(i % 2 ? stone : 0x545365, side * 1.16, 0.25 + 0.5 * i, 0, 0.36, 0.485, 0.68)
+          for (const y of [0.2, 2.8]) {
+            box(stone, side * 1.16, y, 0, 0.52, 0.35, 0.85)
+            box(0xc5934a, side * 1.16, y + 0.14, 0, 0.54, 0.055, 0.87)
+          }
+        }
+        box(0x302937, 0, 3.12, 0, 2.88, 0.48, 0.7)
+        for (let j = -3; j <= 3; j++)
+          box(j ? stone : 0xdca344, j * 0.4, 3.14, 0, 0.38, j ? 0.51 : 0.72, 0.83)
+        for (const side of [-1, 1])
+          box(jewel, 0, 3.14, side * 0.432, 0.21, 0.21, 0.08, 0, 0, Math.PI / 4)
+        break
+      }
+      case 'rescueOrder': {
+        for (const x of [-0.56, 0.56]) {
+          box(0x64371f, x, 1, 0, 0.16, 2, 0.16)
+          cyl(0xd0a557, x, 2.04, 0, 0.135, 0.16)
+        }
+        for (let i = 0; i < 5; i++) box(0x95532f, 0, 0.95 + i * 0.21, 0, 1.55, 0.2, 0.23)
+        for (const s of [-1, 1]) {
+          box(0xffe6a8, 0, 1.38, s * 0.124, 0.77, 0.9, 0.03)
+          box(0x901a0a, 0, 1.53, s * 0.15, 0.115, 0.42, 0.035)
+          lump(0xb72d13, 0, 1.13, s * 0.15, 0.1)
+        }
+        break
+      }
+      case 'reliquary':
+        strongbox(true, { shape, box, cyl, beam })
+        for (const side of [-1, 1]) {
+          box(0xffcb50, 0, 0.56, side * 0.447, 0.34, 0.34, 0.08, 0, 0, Math.PI / 4)
+          box(0xe92356, 0, 0.56, side * 0.496, 0.23, 0.23, 0.07, 0, 0, Math.PI / 4)
+          for (let i = 0; i < 6; i++)
+            cyl(0xf6be3a, side * (0.6 + i * 0.06), 0.04, 0.46 * Math.cos(i * 2), 0.106, 0.07)
+        }
+        break
       case 'shrine': {
         const glowCol = [0xffb44c, 0x6ef7ff, 0x38e59a, 0xc88cff][kind] || 0x8ef7ff
         cyl(stone, 0, 0.28, 0, 0.82, 0.56, 0.88, 8)
@@ -1555,6 +1603,30 @@ export function model(o) {
     m.setHour = hour => {
       hands[0].rotation.z = -hour * TAU / 12
       hands[1].rotation.z = -hour * TAU
+    }
+  }
+  if (t === 'cellGate') {
+    const bars = part(m, 0, 0, 0, 'cell-bars', () => {
+      for (let j = -4; j <= 4; j++) {
+        cyl(0x454451, j * 0.23, 1.49, 0, 0.046, 2.98, 1, 7)
+        for (const y of [0.39, 2.25]) cyl(0xd9a74f, j * 0.23, y, 0, 0.078, 0.17)
+      }
+      for (const y of [0.25, 1.25, 2.4]) box(0x272936, 0, y, 0, 2.04, 0.135, 0.15)
+      for (const s of [-1, 1]) {
+        box(0xe9a33c, 0, 1.25, s * 0.109, 0.43, 0.49, 0.11)
+        lump(0x291e1a, 0, 1.3, s * 0.17, 0.078)
+        box(0x291e1a, 0, 1.18, s * 0.17, 0.068, 0.16, 0.03)
+      }
+    })
+    let start
+    m.updateCell = (t, open) => {
+      if (!open) start = t
+      const lift = open ? Math.min(1, (t - (start ?? t - 1)) / 0.65) : 0
+      // Retract into the lintel without protruding through the stone.
+      bars.scale.y = 1 - lift
+      bars.position.y = 2.95 * lift
+      bars.visible = lift < 1
+      bars.material = m.material
     }
   }
   if (entrance) gateLights(m, kind, { part, lump, cyl })

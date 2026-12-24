@@ -93,6 +93,7 @@ import { Quests } from './quests.js'
 import { upgradeLandscape, settle } from './terrain-upgrade.js'
 import { consumeNode, fish, gatherHerb, tendLine } from './gathering.js'
 import { fishing, swimming } from '../client/land.js'
+import { cellAction, availableCell } from './cells.js'
 import { populate } from './spawns.js'
 import { depthAt, species, sight } from '../client/depths.js'
 import { migrateTraining, migrateVitals } from './training.js'
@@ -474,6 +475,7 @@ export class Game {
     // Inn seats belong to a session. A returning visitor must not sit inside
     // someone else or inside furniture from an earlier floor plan.
     if (p.room?.venue && p.room.kind === 'inn') Object.assign(p, { x: p.room.x, z: 5.85, a: Math.PI })
+    if (p.instance && depthAt(p)) this.instances.resume(p)
     if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       Object.assign(p, streetExit(p, this.db.homes))
     }
@@ -798,7 +800,7 @@ export class Game {
       this.quests.victory(p, m)
       this.cry(m, 'death')
       if (m.elite) this.hunts.remove(m, 'victory')
-      else if (!m.eventId) m.returnAt = this.now + m.seconds * 1000
+      else if (!m.eventId) m.returnAt = m.cellGuard ? Infinity : this.now + m.seconds * 1000
       let bag = { gold: m.type === 'wyrm' ? 38 : 9, ore: 1 }
       if (m.type === 'wyrm') bag.ruby = 1
       if (m.elite || !species[m.type].tame)
@@ -1577,6 +1579,10 @@ export class Game {
                 'seal',
                 'shrine',
                 'inscription',
+                'cellGate',
+                'reliquary',
+                'rescueOrder',
+                'captive',
                 'stall',
                 'well',
                 'herb',
@@ -1585,7 +1591,7 @@ export class Game {
                 'ruin',
                 'cache',
               ].includes(o.type) &&
-              (avail(o) || this.elements.blazes[o.id]),
+              availableCell(p, o) && (avail(o) || this.elements.blazes[o.id]),
           ),
           ...this.mobs.filter((o) => o.hp > 0 && samePlane(p, o)),
         ],
@@ -1618,6 +1624,8 @@ export class Game {
         }
         const problem = lock(this, p, o)
         if (problem) return err(problem)
+        if (['cellGate', 'reliquary', 'rescueOrder', 'captive'].includes(o.type))
+          return cellAction(this, p, o, pay)
         if (o.type === 'seal') return awaken(this, p, o)
         if (o.type === 'shrine') return useShrine(this, p, o)
         if (o.type === 'inscription') return readInscription(this, p, o)
@@ -1627,7 +1635,7 @@ export class Game {
           const destFloor = depthAt(o.dest)
           Object.assign(p, o.dest, { hidden: 0, mount: null })
           if (destFloor) {
-            if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor)
+            if (wasUnderground && p.instance) this.instances.ensure(p.instance, destFloor, p)
             else if (!wasUnderground) this.instances.enter(p, destFloor)
             this.completeOnboarding(p, 'dungeon')
           } else {

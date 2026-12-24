@@ -55,6 +55,7 @@ export function dungeonGuide(p, d) {
         ].join(' · ') +
         '</p>'
       : '') +
+    '<p>Orange Zellentore kosten einen Dietrich. Grüne Tore sind offen. Am Eingang wartet ein Rettungsauftrag.</p>' +
     '<p>Weiche leuchtenden Kreisen aus. ' +
     (d.ice ? 'Frost verlangsamt dich. ' : '') +
     'Im Süden führt der türkis markierte Weg zurück. Der Vorraum ist geschützt.</p>'

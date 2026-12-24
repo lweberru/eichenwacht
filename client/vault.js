@@ -171,7 +171,9 @@ function district(d, ox, oz, mat, palette) {
     // Deep foundations remain visible below bridges and cliff edges.
     block(dark, 0, -4.58, -0.34, 1.01, 8.94, 0.76)
     const span = !open(x - a * 6, z - b * 6)
-    const cliff = span || sky || (Math.floor((px * 3 + pz * 7) / 18) % 4 === 0 && !forest)
+    const prison = d.cells.some((c) =>
+      Math.abs(x + d.x - c.x - c.dx * 4) <= 4 && Math.abs(z - c.z - c.dz * 4) <= 4)
+    const cliff = !prison && (span || sky || (Math.floor((px * 3 + pz * 7) / 18) % 4 === 0 && !forest))
     if (cliff) {
       block(wall, 0, 0.07, -0.04, 1.01, 0.22, 0.33)
       if (k === 0 || k === 2) {
@@ -222,12 +224,10 @@ function district(d, ox, oz, mat, palette) {
       [-1.45, 1.45].every((u) => open(x - b * u, z + a * u) && !open(x - b * u + a, z + a * u + b))
     ) {
       block(ice ? 0x4777ac : 0x372334, 0, 1.36, 0.06, 2.65, 2.45, 0.09, 0, ice ? 5 : 0)
-      for (let j = -4; j <= 4; j++) {
-        const t = j * 0.29,
-          h = 2.19 + Math.sqrt(1.7 - t * t)
-        block(ice ? trim : 0x66555a, t, h / 2 + 0.24, 0.17, 0.073, h, 0.1)
-      }
-      for (const y of [0.48, 1.92, 2.51]) block(ice ? trim : 0x413744, 0, y, 0.21, 2.68, 0.095, 0.1)
+      // Recessed heraldry, visually distinct from usable portcullises.
+      block(brass, 0, 1.79, 0.16, 1.18, 1.18, 0.13, PI / 4)
+      block(wall, 0, 1.79, 0.25, 0.96, 0.96, 0.09, PI / 4)
+      block(gem, 0, 1.79, 0.32, 0.42, 0.42, 0.09, PI / 4)
       for (const s of [-1, 1]) block(trim, s * 1.44, 1.25, 0.13, 0.25, 2.5, 0.4)
       for (let j = -6; j <= 6; j++) {
         const t = (j * PI) / 13
@@ -293,6 +293,15 @@ function district(d, ox, oz, mat, palette) {
     }
   // Room centres stay clear. Tall silhouettes live on the far lip of each hall.
   const inside = (x, z) => x >= ox && x < ox + 12 && z >= oz && z < oz + 12
+  for (const c of d.cells) {
+    const x = c.x - d.x + 5 * c.dx, z = c.z + 5 * c.dz
+    if (!inside(x, z)) continue
+    const u = x + 2.18 * c.dz, v = z - 2.18 * c.dx
+    box(0x513824, u, 0.12, v, 1.06, 0.21, 2.52, c.dx * PI / 2)
+    box(0xab8952, u, 0.26, v, 0.98, 0.12, 2.4, c.dx * PI / 2)
+    box(0xd3be91, u + c.dx, 0.39, v + c.dz, 0.88, 0.19, 0.45, c.dx * PI / 2)
+    light(x + 2 * c.dx, z + 2 * c.dz, 1.78, ice ? 0x7affff : gem)
+  }
   for (const [x, z, w, h] of d.rooms) {
     if (w < 5 || h < 5 || !inside(x, z)) continue
     const hall = d.wings.find((r) => r.x === x && r.z === z)
@@ -426,9 +435,6 @@ function district(d, ox, oz, mat, palette) {
             0.24,
           )
         light(u, back, 1.36, gem)
-      } else if (mark === 'cells') {
-        for (let i = -5; i <= 5; i++) box(black, u + i * 0.24, 1.37, back, 0.08, 2.7, 0.08)
-        for (const y of [0.29, 1.85, 2.7]) box(brass, u, y, back, 2.62, 0.12, 0.13)
       } else {
         for (let j = 0; j < 3; j++) {
           const v = back + j * 1.15

@@ -1,3 +1,4 @@
+import { bindDoors } from '../client/cells.js'
 import { depthAt } from '../client/depths.js'
 import { strength } from './frontier.js'
 
@@ -26,27 +27,32 @@ export class Instances {
     if (!floor) return this.leave(p)
     const inst = this.keyFor(p)
     p.instance = inst
-    this.ensure(inst, floor)
+    this.ensure(inst, floor, p)
     return inst
   }
   leave(p) {
+    bindDoors(p, new Set())
     delete p.instance
   }
-  ensure(inst, floor) {
+  ensure(inst, floor, actor) {
     if (!inst || !floor) return
     let entry = this.active.get(inst)
     if (!entry) {
-      entry = { floors: new Set(), touchedAt: this.g.now }
+      entry = { floors: new Set(), doors: new Set(), touchedAt: this.g.now }
       this.active.set(inst, entry)
     }
     entry.touchedAt = this.g.now
+    if (actor) bindDoors(actor, entry.doors)
     if (entry.floors.has(floor.x)) return
+    for (const cell of floor.cells) {
+      if (this.g.spent[cell.id + '@' + inst] > this.g.now) entry.doors.add(cell.id)
+    }
     entry.floors.add(floor.x)
     for (const point of this.g.db.spawns) {
       if (depthAt(point) !== floor) continue
       const stats = strength(point)
       for (let i = 0; i < (point.count || 1); i++) {
-        this.g.mobs.push({
+        const mob = {
           ...point,
           ...stats,
           id: 'inst:' + inst + ':' + point.id + (i ? '-' + i : ''),
@@ -54,15 +60,39 @@ export class Instances {
           base: point,
           hp: stats.max,
           a: 0,
-        })
+        }
+        bindDoors(mob, entry.doors)
+        this.g.mobs.push(mob)
+      }
+    }
+  }
+  resume(p) {
+    const floor = depthAt(p)
+    this.ensure(p.instance, floor, p)
+    // An empty instance expires after five minutes. Do not trap a returning
+    // character on the wrong side of a relocked gate or open it for free.
+    const { doors } = this.active.get(p.instance)
+    for (const { id, x, z, dx, dz } of floor.cells) {
+      if (doors.has(id)) continue
+      const forward = (p.x - x) * dx + (p.z - z) * dz
+      const side = Math.abs((p.x - x) * dz - (p.z - z) * dx)
+      if (forward > 0 && forward <= 8 && side <= (forward <= 2 ? 1 : 3)) {
+        Object.assign(p, { x: x - 2 * dx, z: z - 2 * dz })
+        break
       }
     }
   }
   restore() {
     for (const p of Object.values(this.g.db.players)) {
       const floor = depthAt(p)
-      if (floor && p.instance) this.ensure(p.instance, floor)
+      if (floor && p.instance) this.ensure(p.instance, floor, p)
       else if (!floor && p.instance) delete p.instance
+    }
+    // A restart also ends unoccupied runs. Permanent cell markers for those
+    // runs have no sweep entry and would otherwise survive indefinitely.
+    for (const [key, until] of Object.entries(this.g.spent)) {
+      if (until !== Number.MAX_SAFE_INTEGER || !key.includes('@')) continue
+      if (!this.active.has(key.slice(key.indexOf('@') + 1))) delete this.g.spent[key]
     }
   }
   spentKey(p, o) {

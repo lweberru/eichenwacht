@@ -1,3 +1,4 @@
+import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
@@ -29,7 +30,7 @@ import { binding, shortcut } from './bindings.js'
 import { odds } from './taming.js'
 import { lines, journey } from './routes.js'
 import { interactionRange, touchControls, worldAction } from './touch.js'
-import { species, sight } from './depths.js'
+import { depthAt, species, sight } from './depths.js'
 import { weapons, strokes, strokeCost, rank, herbChance } from './progression.js'
 import { interactionIcon, primaryButton } from './strikepad.js'
 import { traders, readyForReward, nearbyAction } from './quests.js'
@@ -442,6 +443,12 @@ function connect() {
       }
       player.trip = m.me.trip
       player.room = m.me.room
+      if (m.me.instance || player.instance) {
+        const doors = new Set(m.spent)
+        bindDoors(player, doors)
+        bindDoors(m.me, doors)
+        player.instance = m.me.instance
+      }
       if (!!m.testing !== !!state?.testing || !!m.me.freeCombat !== !!state?.me.freeCombat) {
         const admin = $('#admin-chat')
         admin.textContent = m.testing ? (m.me.freeCombat ? 'Test ∞' : 'Test aktiv') : 'Admin'
@@ -778,6 +785,10 @@ const verbs = {
   evidence: 'Untersuchen',
   npc: 'Sprechen',
   dummy: 'Übungsziel wählen',
+  cellGate: 'Zellentor · 1 Dietrich',
+  reliquary: 'Schatz der Tiefe',
+  rescueOrder: 'Vermisstenmeldung',
+  captive: 'Befreien',
   portal: 'Portal benutzen',
   seal: 'Siegel erwecken',
   shrine: 'Schrein nutzen',
@@ -821,7 +832,7 @@ function all() {
       r: 1.45,
       burning: b.burning > state.now ? b.burning : 0,
     })),
-    ...localObjects(player, 50).filter((o) => verbs[o.type] && !state.spent.includes(o.id)),
+    ...localObjects(player, 50).filter((o) => verbs[o.type] && cellVisible(state, o)),
     ...state.blazes.map((b) => ({ ...b, type: 'tree', burning: true, title: 'Feuer löschen', r: 0.49 })),
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
   ]
@@ -869,6 +880,10 @@ function pick(x, y, touchLabel = false) {
         palace: 3.5,
         tailor: 2.5,
         evidence: 2.2,
+        cellGate: 1.32,
+        captive: 1.1,
+        rescueOrder: 1.1,
+        reliquary: 0.75,
         portal: 1.75,
         tree: 2.52,
         house: 3.3,
@@ -1413,6 +1428,10 @@ function overlays(arr, now) {
         (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
         done ? 'deliver' : 'patron',
       )
+    } else if (['cellGate', 'captive', 'reliquary', 'rescueOrder'].includes(o.type)) {
+      if (dist(o, player) < 10 && sight(player, o))
+        tag(o.id, o.x, o.z, o.type === 'cellGate' ? 3.65 : o.type === 'reliquary' ? 1.5 : 2.7,
+          (o.type === 'captive' ? '! ' : '') + o.title + useHint, 'deliver')
     } else if (o.type === 'seal' || o.type === 'shrine' || o.type === 'inscription' || o.vault)
       tag(
         o.id,
@@ -1579,6 +1598,8 @@ function updateAction(arr) {
   const o = interactable
   let msg = o ? o.title || verbs[o.type] : ''
   let caption = ''
+  if (o?.type === 'captive') msg = o.title + ' · ' + (state.me.rescues?.[o.level] ? 'Befreien' : 'Rettungsauftrag')
+  if (o?.type === 'rescueOrder') msg = 'Rettungsauftrag · ' + depthAt(o).rescue.person
   if (o) {
     if (o.type === 'boat') {
       const plan = boatPlans[o.size] || boatPlans[0]

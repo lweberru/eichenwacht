@@ -732,6 +732,16 @@ out.push(
   'Über **E** am Portal gelangst du in den geschützten Vorraum. Hinter den alten Hallen führen Brücken und Rampen zu einem weiteren Siegel und zwei zusätzlichen Truhen je Ebene. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
   '',
 )
+out.push(
+  '### Verlieszellen',
+  '',
+  'Pro Ebene gibt es acht Zellen. Öffne ein Tor mit einem Dietrich für die ganze Gruppe. Dahinter findest du einen Schatz, gerätst in einen Hinterhalt oder kannst jemanden befreien. Lies dazu den Aushang am Eingang und sprich in der Zelle mit der vermissten Person. Jedes Gruppenmitglied mit aktivem Auftrag im Umkreis von acht Metern erhält einmal pro Ebene eine Belohnung.',
+  '',
+  'Auf der Karte sind geschlossene Tore orange und offene grün. Benutze **E** oder die Aktionstaste. Eine Zellentruhe benötigt keinen zweiten Dietrich und lässt sich einmal je Instanz plündern. Sie enthält 32 bis 64 Gold, ein Feuerherz und eine Reiserune. Zusätzliche Funde sind möglich.',
+  '',
+  'Ohne Auftrag kannst du direkt in der Zelle Hilfe anbieten. Sprich die Person anschließend erneut an. Du erhältst 50 bis 90 Gold, ein Feuerherz und zwei Dietriche. Öffnest du in einer neuen Instanz das Tor nach abgeschlossener Rettung, erwarten dich dort Wachen. Das Auftragsbuch (**J**) zeigt die Position des Tors.',
+  '',
+)
 table(
   'Dungeon-Ebenen und Siegel',
   ['Ebene', 'Gefahr', 'Siegel bei X / Z', 'Ziel bei X / Z', 'Gegner'],

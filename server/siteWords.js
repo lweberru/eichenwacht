@@ -306,6 +306,8 @@ export const english = {
   ". Die Karte zeigt dir das aktuelle Ziel. Gelesene Abschnitte kannst du im Auftragsbuch wieder aufschlagen. Zum Weiterkommen brauchst du keinen Einsatz am Spieltisch.": ". The map shows your current destination. You can reread earlier chapters in the quest log. Betting at the inn is always optional.",
   "Erster Dungeon:": "First dungeon.",
   "Rund 30 Meter südlich des Startpunkts wartet die": "About 30 meters south of your starting point you’ll find",
+  "Verlieszellen": "Dungeon cells",
+  "Pro Ebene gibt es acht Zellen. Öffne ein Tor mit einem Dietrich für die ganze Gruppe. Dahinter findest du einen Schatz, gerätst in einen Hinterhalt oder kannst jemanden befreien. Lies dazu den Aushang am Eingang und sprich in der Zelle mit der vermissten Person. Jedes Gruppenmitglied mit aktivem Auftrag im Umkreis von acht Metern erhält einmal pro Ebene eine Belohnung.": "Each floor has eight cells. Use one lockpick to open a gate for the whole party. Inside you may find treasure, face an ambush or rescue a prisoner. Read the notice by the entrance and speak to the missing person in the cell. Each party member with the active mission within eight metres earns a reward once per floor.",
   "Aschengruft": "Aschengruft",
   "(X 0 / Z 30). Nimm eine Fackel und einen Dietrich vom Markt mit.": "(X 0 / Z 30). Take a torch and a lockpick from the market.",
   "2. Steuerung am PC, iPad &amp; per Sprache": "2. Controls on PC, iPad and by voice",

@@ -46,6 +46,15 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   const pins = questPins(state)
   const at = (n) => state.entities?.find((o) => o.id === n?.id) || n
   const all = []
+  const floor = depthAt(p)
+  if (floor && p.rescues?.[floor.x] === 'active') {
+    const cell = floor.rescue
+    all.push({
+      key: 'rescue:' + floor.x, kind: 'order', title: 'Rettungsauftrag · ' + cell.person,
+      ready: false, npcName: cell.person, detail: 'Befreien',
+      nav: navLine(p, cell, floor.hall), distance: Math.round(dist(p, cell)),
+    })
+  }
 
   for (const q of p.quests || []) {
     const npc = getNpc(q.npc)

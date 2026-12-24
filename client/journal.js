@@ -4,7 +4,7 @@ import { talkButton } from './dialogue.js'
 import { dist, names, recipes } from './world.js'
 import { patrons, taskHint, describe, direction, readyForReward } from './quests.js'
 import { chapter, delivered, goalName, journeys, journeySpeaker } from './journeys.js'
-import { depthAt } from './depths.js'
+import { depthAt, floors } from './depths.js'
 
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // Only transport buttons use data-route. A branch is a choice within a quest.
@@ -285,6 +285,18 @@ export function journal(s, dialog, art, stories, read, advanced) {
       q,
       true,
     )
+  for (const d of floors) {
+    const status = p.rescues?.[d.x]
+    if (!status) continue
+    const en = uiLanguage() === 'en'
+    const { person, x, z } = d.rescue
+    html += '<h3>' + (status === 'done' ? '✓ ' : '') + (en ? 'Rescue' : 'Rettungsauftrag') +
+      ' · ' + person + '</h3><p>' + d.hall + ' · X ' + x + ' / Z ' + z + '</p>'
+    if (status === 'active')
+      html += '<p>' + (en ? 'Use a lockpick on the gate, then speak to the prisoner.' :
+        'Öffne das Tor mit einem Dietrich und sprich mit der gefangenen Person.') + '</p><small>' +
+        (40 + 10 * d.grade) + (en ? ' gold · 2 lockpicks · 1 Heart of Fire' : ' Gold · 2 Dietriche · 1 Feuerherz') + '</small>'
+  }
   html += '<h3>In den Städten</h3>'
   for (const n of [...patrons].sort((a, b) => dist(p, a) - dist(p, b))) {
     html +=

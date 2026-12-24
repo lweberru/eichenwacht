@@ -1,3 +1,4 @@
+import { cellVisible } from './cells.js'
 import { martialFX } from './martialFX.js'
 import { arts } from './martial.js'
 import { eliteScale } from './combat.js'
@@ -567,6 +568,7 @@ export function createView(canvas) {
       )
         continue
       if (o.type === 'peak' || o.type === 'piazza' || o.type === 'abutment') continue
+      if ((o.gate || o.type === 'rescueOrder') && !cellVisible(state, o)) continue
       if (['wheat', 'herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
       const cut =
@@ -655,7 +657,7 @@ export function createView(canvas) {
           o.type === 'inn',
         tree = o.type === 'tree',
         stall = o.type === 'stall'
-      if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
+      if (inn || tree || stall || o.type === 'well' || o.type === 'portal' || o.type === 'cellGate') {
         const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : m.updateGate ? 3.9 : 1.55
         const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : 4)
         const hidden = !axes.eyes && !cut && (tree
@@ -692,6 +694,7 @@ export function createView(canvas) {
       }
       if (tree || o.type === 'rock') resources.add(m, cut)
       m.updateGate?.(t)
+      m.updateCell?.(t, state.spent.includes(o.id))
       if (m.door) resources.addDoor(m)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {

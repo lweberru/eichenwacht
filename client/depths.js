@@ -1,4 +1,5 @@
 import { altitude, ground } from './relief.js'
+import { carveCells, crossesGate } from './cells.js'
 import { dungeonSize } from './deepWings.js'
 import { expand } from './labyrinth.js'
 import { mounts } from './mounts.js'
@@ -184,6 +185,7 @@ export function depthAt(p) {
 // Sight probes run every 20 cm. Keep the candidate rectangles local.
 const grids = new WeakMap()
 for (const d of floors) {
+  carveCells(d)
   const cells = new Map()
   for (const room of d.rooms) {
     const [x, z, w, h] = room
@@ -218,7 +220,7 @@ export function sight(a, b) {
     }
     return true
   }
-  if (depthAt(b) !== d) return false
+  if (depthAt(b) !== d || crossesGate(d, a, b)) return false
   const n = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) * 5)
   for (let i = 1; i < n; i++)
     if (!floorAt(d, a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false

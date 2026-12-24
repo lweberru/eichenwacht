@@ -6,6 +6,7 @@ import { districts } from './city.js'
 import { boutiques } from './appearance.js'
 import { walkInside } from './estate.js'
 import { campAt, bastionAt, outposts, buildBastions } from './frontier.js'
+import { buildCells, unlocked } from './cells.js'
 import { buildDepths, buildDungeonFeatures } from './labyrinth.js'
 import { floors, depths, depthAt, floorAt, species } from './depths.js'
 import { registerMagic, flowerAt, herbs } from './arcana.js'
@@ -624,6 +625,7 @@ for (const d of floors)
   for (const [x, z, r] of d.obstacles) add('abutment', d.x + x, z, r)
 for (const gate of portals.filter(o => o.x < 400))
   for (const sign of [-1, 1]) add('abutment', gate.x + sign * 2.75, gate.z, 1.65)
+for (const d of floors) buildCells(d, add)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()
@@ -644,7 +646,8 @@ export function localObjects(p, r = 48) {
 export function nearby(p, extra = [], r = 6) {
   return localObjects(p, r + 4)
     .filter(
-      (o) => o.type !== 'peak' && o.r && Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r,
+      (o) => o.type !== 'peak' && o.r && (o.type !== 'cellGate' || !unlocked(p, o.id)) &&
+        Math.abs(p.x - o.x) < r + o.r && Math.abs(p.z - o.z) < r + o.r,
     )
     .concat(extra)
 }

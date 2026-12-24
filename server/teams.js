@@ -249,7 +249,7 @@ export class Teams {
       if (portal.floor) {
         const inst = portal.instance || g.instances.keyFor(p)
         p.instance = inst
-        g.instances.ensure(inst, depthAt(p))
+        g.instances.ensure(inst, depthAt(p), p)
       } else {
         g.instances.leave(p)
       }
