@@ -2729,7 +2729,7 @@ export class Game {
       warnings: this.hazards.zones.filter(
         (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0) + (o.counter ? 10 : 0)),
       ),
-      boss: this.hunts.snapshot(),
+      boss: this.hunts.snapshot(p),
       trail: this.trail(s),
       canTrack: this.hasTrack(s) || undefined,
       shopStock: (() => {

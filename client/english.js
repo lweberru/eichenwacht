@@ -1235,6 +1235,7 @@ export const english = {
   "Ein Teller mehr": "One More Plate",
   "Ein Teller mehr abschließen": "Finish One More Plate",
   "Ein Vogt oder der Gildenmeister wählt den nächsten Auftrag aus": "A Steward or the Guildmaster chooses the next quest",
+  "Ein Weltboss ist erschienen! Empfohlen sind vier Spieler mit Schutz und Heilung": "A world boss has appeared! Bring four players with protection and healing",
   "Ein Weltboss ist erschienen! Kämpft allein oder im Team": "A world boss has appeared! Fight alone or as a team",
   "Ein Weltboss streift durch die Wildnis": "A world boss roams the wilderness",
   "Ein Ziel wählen": "Choose a target",

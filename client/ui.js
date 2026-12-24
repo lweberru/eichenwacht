@@ -95,6 +95,7 @@ import {
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
 import { dist, safe, zone, skills, names, label, spells } from './world.js'
 import { catalog } from './martialEconomy.js'
+import { quakeCue } from './quake.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
@@ -2672,7 +2673,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const boss = $('#boss-event'),
       b = state.boss
     boss.hidden = !b
-    if (b)
+    const cue = quakeCue(state, language())
+    if (cue) {
+      boss.dataset.quake = cue.outside ? 'outside' : 'inside'
+      boss.style.setProperty('--quake-left', cue.remaining)
+    } else if (boss.dataset.quake) {
+      delete boss.dataset.quake
+      boss.style.removeProperty('--quake-left')
+    }
+    if (cue) setText(boss, cue.text)
+    else if (b)
       setText(
         boss,
         '♛ ' +

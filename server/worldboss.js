@@ -1,0 +1,96 @@
+import { dist, safe } from '../client/world.js'
+import { maxima, weapons } from '../client/progression.js'
+import { sight } from '../client/depths.js'
+import { samePlane } from './instances.js'
+import { concealed } from './karma.js'
+
+const warning = 2200
+const radius = 32
+
+// A recent melee exchange keeps the boss on the front line. Empty space,
+// cover and changing weapon all break the hold. Taunt still takes priority.
+export function holdsBoss(g, m) {
+  if (!g.martial || m.elite !== 'boss' || !m.target) return false
+  const s = g.online.get(m.target)
+  if (!s || s.match || s.away) return false
+  const p = s.p
+  if (p.hp <= 0 || p.death || p.trip || p.jail || p.room || safe(p) ||
+      weapons[p.weapon]?.group !== 'melee' || !samePlane(m, p) || dist(m, p) > 3.5 ||
+      concealed(g, p) || !sight(m, p)) return false
+  return (m.chase?.id === p.id && m.chase.pressureUntil > g.now) ||
+    (m.retaliation?.taunt && m.retaliation.until > g.now)
+}
+
+// Restrict the wave to combatants and their nearby teams. A passer-by
+// cannot be dragged into a lethal encounter by someone else pulling a boss.
+function participants(g, m) {
+  const active = new Set()
+  const teams = new Set()
+  const rows = g.teams.contributions.fights.get(m)
+  const nearby = g.players.filter(p => p.hp > 0 && !p.trip && samePlane(m, p) && g.hunts.canHit(p, m))
+  for (const p of nearby) {
+    const row = rows?.get(p.id)
+    if (p.id === m.target || (row && g.now - row.last <= 60000)) {
+      active.add(p)
+      if (p.team) teams.add(p.team)
+    }
+  }
+  return nearby.filter(p => active.has(p) || teams.has(p.team))
+}
+
+// Only one world boss is alive at a time. Keep timing and warning data
+// ephemeral, off the persisted roster, independent of movement and windups.
+export class WorldQuakes {
+  tick(g, boss) {
+    const now = g.now
+    if (boss !== this.source) {
+      this.source = boss
+      this.reset()
+    }
+    if (!boss) return
+    if (boss.hp <= 0 || boss.hp === boss.max || boss.hurtAt == null ||
+        boss.until <= now || (!boss.target && now - boss.hurtAt > 18000)) {
+      this.reset()
+      return
+    }
+    if (this.start == null) {
+      this.start = now
+      this.next = now + 7000
+      this.earliest = now + 2500
+      this.threshold = 0.84
+    }
+    if (!this.wave) {
+      // A quick burst can bring the next warning forward, never stack two
+      // waves. Slower groups face a time limit through rising pressure.
+      if (now < this.earliest || (now < this.next - warning && boss.hp > boss.max * this.threshold)) return
+      this.threshold = boss.hp / boss.max - 0.16
+      const { x, z } = boss
+      this.wave = { x, z, r: radius, delay: warning, until: now + warning }
+      this.warned = new Set(participants(g, boss).map(p => p.id))
+      return
+    }
+    if (now < this.wave.until) return
+    const { x, z, r } = this.wave
+    const elapsed = now - this.start
+    const phase = boss.hp <= boss.max * 0.3 ? 3 : boss.hp <= boss.max * 0.65 ? 2 : 1
+    const pressure = Math.min(4, Math.floor(elapsed / 12000))
+    const strength = Math.min(0.82, 0.60 + 0.04 * (phase - 1) + 0.09 * pressure) * (holdsBoss(g, boss) ? 0.70 : 1)
+    for (const p of participants(g, boss)) {
+      if (!this.warned.has(p.id) || dist(p, { x, z }) > r) continue
+      const raw = Math.round(maxima(p).hp * strength)
+      g.event(boss, 'splash', p, g.damage(p, raw, true, 0.9))
+      g.hurt(p, raw, boss, true, 0.9, false, true)
+    }
+    this.wave = this.warned = null
+    this.earliest = now + 2300
+    this.next = now + Math.max(4500, 8000 - 750 * (phase - 1) - 500 * pressure)
+  }
+
+  reset() {
+    this.start = this.next = this.earliest = this.threshold = this.wave = this.warned = null
+  }
+
+  warningFor(m, p) {
+    if (m === this.source && this.warned?.has(p?.id)) return this.wave
+  }
+}

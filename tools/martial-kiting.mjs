@@ -1,4 +1,4 @@
-// node tools/martial-kiting.mjs ../p08 [--kurz] [--json] [--runden=1]
+// node tools/martial-kiting.mjs ../p08 [--kurz] [--selbstschutz] [--json] [--runden=1]
 // A game per run, no saves, sockets or admin actions. Both builds receive
 // the same strategy and seeds. Only the server decides what actually lands.
 import { resolve } from 'node:path'
@@ -8,7 +8,7 @@ import { martialAttack } from '../server/agentMartial.js'
 import { zoneHits } from '../server/dungeons.js'
 import { arts } from '../client/martial.js'
 import { bosses } from '../client/finds.js'
-import { weapons } from '../client/progression.js'
+import { maxima, weapons } from '../client/progression.js'
 import { remaining } from '../client/combat.js'
 import { dist, spells } from '../client/world.js'
 import { action, player, stream } from './arena.mjs'
@@ -82,11 +82,22 @@ function walk(g, bot, m, mode, radius) {
   send(dx, dz, d < 7 && !melee && p.sp > 25)
 }
 
-function attack(g, bot, m, mode) {
+function attack(g, bot, m, mode, sustain) {
   const { s, p, role } = bot
   if (s.next > g.now || s.art) return
   const d = dist(p, m)
   if (role === 'magic') {
+    if (sustain) {
+      const hp = p.hp / maxima(p).hp
+      if (hp < 0.45 && p.bag.potion && !remaining(p, 'potion', g.now))
+        return g.handle(s, { op: 'act', key: 8 })
+      const key = hp < 0.75 && !remaining(p, 'heal', g.now) ? 'heal' :
+        !(p.lifeflow?.until > g.now) && !remaining(p, 'lifeflow', g.now) ? 'lifeflow' : null
+      if (key && p.mp >= spells[key].mana && p.book.includes(key)) {
+        g.handle(s, { op: 'cast', spell: key, id: p.id })
+        if (s.next > g.now) return
+      }
+    }
     if (p.mp < 29 && p.bag.mana && !remaining(p, 'mana', g.now)) g.handle(s, { op: 'drink', item: 'mana' })
     const spell = spellOrder.find(k => p.book.includes(k) && spells[k].range >= d &&
       !remaining(p, k, g.now) && spells[k].mana <= p.mp && Object.keys(spells[k].cost).every(x => p.bag[x]))
@@ -109,7 +120,7 @@ function attack(g, bot, m, mode) {
   if (msg) g.handle(s, msg)
 }
 
-export function simulate(Server, { kind, type, rank, role, mode }, seed = 131) {
+export function simulate(Server, { kind, type, rank, role, mode, sustain }, seed = 131) {
   const random = Math.random, now = Date.now
   try {
     Math.random = stream(seed)
@@ -125,6 +136,7 @@ export function simulate(Server, { kind, type, rank, role, mode }, seed = 131) {
     const bot = player(g, { role, rank, tier: Math.floor(rank / 25), reagents: 100 }, 0,
       { x: center.x - radius, z: center.z }, seed, 0)
     const { p } = bot
+    if (sustain) p.bag.potion = 15
     p.bag.mana = 15
     p.artSupplies = {}
     p.arts = Object.keys(arts).filter(id => arts[id].rank <= rank)
@@ -149,7 +161,7 @@ export function simulate(Server, { kind, type, rank, role, mode }, seed = 131) {
       }
       if (t % 150) continue
       walk(g, bot, m, mode, radius)
-      attack(g, bot, m, mode)
+      attack(g, bot, m, mode, sustain)
     }
   } finally {
     Math.random = random
@@ -167,8 +179,8 @@ function stats(rows) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const paths = args.filter(arg => !arg.startsWith('--'))
-  if (paths.length > 1 || args.some(arg => arg.startsWith('--') && !['--kurz', '--json'].includes(arg) &&
-      !arg.startsWith('--runden='))) throw Error('Aufruf mit P08-Pfad, --kurz, --json und/oder --runden=1.')
+  if (paths.length > 1 || args.some(arg => arg.startsWith('--') && !['--kurz', '--json', '--selbstschutz'].includes(arg) &&
+      !arg.startsWith('--runden='))) throw Error('Aufruf mit Referenzpfad, --kurz, --selbstschutz, --json und/oder --runden=1.')
   const folder = paths[0] || '../p08'
   const rounds = Number(args.find(arg => arg.startsWith('--runden='))?.split('=')[1] ?? 1)
   if (!Number.isSafeInteger(rounds) || rounds < 1) throw Error('Positive Anzahl Startwerte nötig.')
@@ -176,6 +188,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (Reference === Game) throw Error('Zwei getrennte Quellstände erforderlich.')
   const groups = new Map()
   for (const config of scenarios(args.includes('--kurz'))) {
+    if (args.includes('--selbstschutz')) {
+      if (config.kind !== 'boss' || config.role !== 'magic') continue
+      config.sustain = true
+    }
     const key = [config.kind, config.rank, config.role, config.mode].join(' · ')
     if (!groups.has(key)) groups.set(key, [])
     for (let i = 0; i < rounds; i++) {
@@ -189,7 +205,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
   }
   if (!args.includes('--json')) {
-    console.log('| Gegner · Rang · Waffe · Bewegung | Je Stand | P08 Siege / makellos / Zeitlimit / Ø s | P08b Siege / makellos / Zeitlimit / Ø s |')
+    console.log('| Gegner · Rang · Waffe · Bewegung | Je Stand | Referenz Siege / makellos / Zeitlimit / Ø s | Aktuell Siege / makellos / Zeitlimit / Ø s |')
     console.log('|---|---:|---|---|')
     for (const [key, rows] of groups)
       console.log('|', key, '|', rows.length, '|', stats(rows.map(r => r.before)), '|', stats(rows.map(r => r.after)), '|')

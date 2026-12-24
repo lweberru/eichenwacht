@@ -1,9 +1,9 @@
 import { bosses } from '../client/finds.js'
 import { offRoad } from './habitats.js'
 import { randomUUID } from 'node:crypto'
-import { species, depthAt, sight } from '../client/depths.js'
+import { species, depthAt } from '../client/depths.js'
 import { clear, nearby, dist, safe, zone, portals } from '../client/world.js'
-import { allied } from './teams.js'
+import { WorldQuakes } from './worldboss.js'
 import { strength } from './frontier.js'
 
 const minutes = (min, max) => Math.round((min + Math.random() * (max - min)) * 60000)
@@ -24,6 +24,7 @@ function eliteStats(base, type, boss) {
 export class Hunts {
   constructor(g) {
     this.g = g
+    if (g.martial) this.quakes = new WorldQuakes()
     this.data = g.db.hunts ??= { roster: [] }
     this.data.roster = this.data.roster.filter((m) => m.hp > 0 && m.until > g.now)
     for (const m of this.data.roster) {
@@ -40,7 +41,9 @@ export class Hunts {
   }
   announce(m, phase, send = (v) => this.g.broadcast(v)) {
     const message = {
-      start: 'Ein Weltboss ist erschienen! Kämpft allein oder im Team.',
+      start: this.g.martial
+        ? 'Ein Weltboss ist erschienen! Empfohlen sind vier Spieler mit Schutz und Heilung.'
+        : 'Ein Weltboss ist erschienen! Kämpft allein oder im Team.',
       join: 'Ein Weltboss streift durch die Wildnis.',
       victory: 'Der Weltboss ist gefallen!',
       expired: 'Der Weltboss hat sich zurückgezogen.',
@@ -49,11 +52,14 @@ export class Hunts {
       worldMessage: { kind: 'boss', title: 'Weltboss · ' + m.title, area: coords(m), phase, message },
     })
   }
-  snapshot() {
+  snapshot(p) {
     const m = this.boss
     if (!m) return
     const { title, x, z, hp, max, until } = m
-    return { title, x: Math.round(x), z: Math.round(z), hp, max, until }
+    const state = { title, x: Math.round(x), z: Math.round(z), hp, max, until }
+    const quake = this.quakes?.warningFor(m, p)
+    if (quake) state.quake = quake
+    return state
   }
   canHit(p, m, notify = false) {
     if (!m.elite) return true
@@ -125,6 +131,7 @@ export class Hunts {
   tick() {
     const { g, data } = this
     for (const m of data.roster) if (m.until <= g.now) this.remove(m, 'expired')
+    this.quakes?.tick(g, this.boss)
     if (!g.events.data.enabled || !g.db.spawns.length || ![...g.online.values()].some((s) => !s.away))
       return
     data.championAt ??= g.now + minutes(3, 6)

@@ -1,0 +1,145 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Game } from '../server/game.js'
+import { holdsBoss } from '../server/worldboss.js'
+
+function encounter(martial = true) {
+  const g = new Game({ spawns: [] }, { weather: 'sun', martial })
+  g.events.data.enabled = false
+  g.now += 720000 - g.now % 1440000
+  const base = { x: 142, z: -306 }
+  const boss = { id: 'bear', type: 'bear', elite: 'boss', level: 4, base, ...base, a: 0,
+    strike: 15, hp: 1000, max: 1000, until: g.now + 600000 }
+  g.hunts.data.roster.push(boss)
+  g.mobs.push(boss)
+  function join(name, d = 10, team) {
+    const p = g.create(name, name)
+    g.login(name, () => {})
+    Object.assign(p, base, { x: base.x + d, team })
+    if (team) (g.teams.groups[team] ??= []).push(p.id)
+    return p
+  }
+  const tick = ms => {
+    g.now += ms
+    g.hunts.tick()
+  }
+  const hero = join('Alva')
+  g.hit(hero, boss, 10)
+  tick(0)
+  return { g, hero, boss, join, tick, cue: p => g.hunts.snapshot(p)?.quake }
+}
+
+test('Weltenbeben · Solo möglich, vollständige Warnzeit und nur ein Treffer nach Verzögerung', () => {
+  const { g, hero, boss, tick, cue } = encounter()
+  assert.ok(boss.hp < boss.max)
+  const hp = hero.hp
+  tick(4799)
+  assert.equal(cue(hero), undefined)
+  tick(1)
+  assert.deepEqual(g.snapshot(g.online.get(hero.id)).boss.quake,
+    { ...boss.base, r: 32, delay: 2200, until: g.now + 2200 })
+  tick(2199)
+  assert.equal(hero.hp, hp)
+  tick(60000)
+  assert.ok(hero.hp < hp && hero.hp > 0)
+  assert.equal(cue(hero), undefined)
+  const after = hero.hp
+  tick(0)
+  assert.equal(hero.hp, after)
+  assert.equal(cue(hero), undefined)
+})
+
+test('Weltenbeben · schnelle Treffer ziehen die Warnung vor, niemals den Einschlag', () => {
+  const { g, hero, boss, tick, cue } = encounter()
+  boss.hp = 840
+  tick(2499)
+  assert.equal(cue(hero), undefined)
+  tick(1)
+  assert.equal(cue(hero).until, g.now + 2200)
+  boss.hp = 220
+  tick(2200)
+  tick(2299)
+  assert.equal(cue(hero), undefined)
+  tick(1)
+  assert.equal(cue(hero).until, g.now + 2200)
+})
+
+test('Weltenbeben · Team und Mitkämpfer im festen Kreis, Schutz und Rückzug', () => {
+  const { g, hero, boss, join, tick, cue } = encounter()
+  const front = join('Bero', 5, 'oak')
+  const healer = join('Cara', 12, 'oak')
+  const edge = join('Dora', 32, 'oak')
+  const retreat = join('Erik', 28, 'oak')
+  const passing = join('Fritz')
+  g.hit(front, boss, 1)
+  const hp = hero.hp
+  tick(4800)
+  assert.equal(cue(passing), undefined)
+  assert.equal(cue(healer), cue(hero))
+  const late = join('Gerd')
+  g.hit(late, boss, 1)
+  healer.aegis = g.now + 4000
+  retreat.x += 5
+  boss.x += 5
+  tick(2200)
+  for (const p of [hero, front, healer, edge]) assert.ok(p.hp < hp)
+  assert.ok(healer.hp > front.hp)
+  for (const p of [passing, late, retreat]) assert.equal(p.hp, hp)
+  assert.equal(g.teams.contributions.fights.get(boss).get(healer.id).taken, hp - healer.hp)
+})
+
+test('Weltenbeben · Nahkampf bindet und entlastet das Team nur bei aktiver Front', () => {
+  const { g, boss, hero, tick, join } = encounter()
+  const tank = join('Bero', 2)
+  tank.weapon = 'blade'
+  tick(4800)
+  g.hit(tank, boss, 1)
+  g.hit(hero, boss, 1)
+  assert.equal(boss.target, tank.id)
+  assert.ok(holdsBoss(g, boss))
+  const other = encounter()
+  other.tick(4800)
+  other.tick(2200)
+  tick(2200)
+  assert.ok(hero.hp > other.hero.hp)
+  tank.x += 3
+  assert.ok(!holdsBoss(g, boss))
+  tank.x -= 3
+  tick(501)
+  assert.ok(!holdsBoss(g, boss))
+  g.hit(hero, boss, 1)
+  assert.equal(boss.target, hero.id)
+})
+
+test('Weltenbeben · abgebrochene Kämpfe und geschützte Spieler', () => {
+  for (const change of [
+    ({ boss }) => { boss.hp = boss.max },
+    ({ boss }) => { boss.hp = 0 },
+    ({ boss }) => { boss.until = 0 },
+    ({ hero }) => { hero.room = 'home' },
+    ({ g, hero }) => { g.online.get(hero.id).away = true },
+    ({ hero }) => { hero.trip = {} },
+    ({ hero }) => { hero.jail = true },
+    ({ hero }) => { hero.x += 34 },
+  ]) {
+    const e = encounter()
+    const hp = e.hero.hp
+    e.tick(4800)
+    assert.ok(e.cue(e.hero))
+    change(e)
+    e.tick(2200)
+    assert.equal(e.hero.hp, hp)
+    assert.equal(e.cue(e.hero), undefined)
+  }
+})
+
+test('Ohne Kampfprobe bleibt der Weltboss unverändert', () => {
+  const { hero, tick, cue, g, boss } = encounter(false)
+  const hp = hero.hp
+  tick(4800)
+  assert.equal(cue(hero), undefined)
+  assert.equal('quake' in g.hunts.snapshot(hero), false)
+  tick(2200)
+  assert.equal(hero.hp, hp)
+  assert.equal(holdsBoss(g, boss), false)
+})

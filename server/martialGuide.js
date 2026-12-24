@@ -57,6 +57,9 @@ export function martialGuide(lang) {
   paragraphs.push(en
     ? 'Repeated ranged hits let tougher land enemies anticipate your path. Change direction when a warning appears. Champions can be interrupted. World bosses keep their ground attacks at range and change tactics at 65% and 30% health. Leave the marked area and watch for a second pulse. Stop attacking and leave the hunting ground to escape.'
     : 'Nach wiederholten Distanztreffern schneiden stärkere Landgegner deinen Weg ab. Wechsle bei einer Warnung die Richtung. Champions kannst du unterbrechen. Weltbosse setzen ihre Flächenangriffe auch auf Distanz ein und wechseln bei 65 % und 30 % Leben die Taktik. Verlasse die Markierung und achte auf eine zweite Welle. Zum Fliehen stellst du die Angriffe ein und verlässt das Revier.')
+  paragraphs.push(en
+    ? 'For a world boss, try one melee fighter, two attackers and a healer. Any group size can fight. Frequent close melee hits or a taunt at the front keep the boss focused and reduce Worldquake damage for everyone. After a 2.2-second warning it hits combatants and their teammates within 32 m of the marked centre. Shield before impact and heal afterwards. Expect faster waves as the boss loses health.'
+    : 'Für Weltbosse empfehlen wir einen Nahkämpfer, zwei Angreifer und einen Heiler. Jede Gruppengröße kann antreten. Regelmäßige Nahkampftreffer oder Verspotten an der Front binden den Boss und schwächen das Weltenbeben für alle ab. Nach 2,2 Sekunden Vorwarnung trifft es Kämpfende und ihre Teammitglieder im Umkreis von 32 m um die Markierung. Schützt euch vor dem Einschlag und heilt danach. Bei schnellen Lebensverlusten des Bosses folgen die Beben früher.')
   const headers = en
     ? ['Ability', 'Group', 'Rank', 'Learn from', 'Stamina', 'Supplies', 'Cooldown (s)', 'Effect']
     : ['Fähigkeit', 'Gruppe', 'Rang', 'Lernweg', 'Ausdauer', 'Kampfmittel', 'Pause (s)', 'Wirkung']

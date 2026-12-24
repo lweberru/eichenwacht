@@ -27,9 +27,77 @@ function sectorGeometry(arc, inner = 0, geometry = new T.BufferGeometry()) {
   return geometry
 }
 
+// One surface for the whole cast, snapped to the world's metre grid so its
+// triangles follow the same slopes as ground(). Only the clock changes per frame.
+function quakeWave(scene) {
+  const geometry = new T.BufferGeometry()
+  const material = new T.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { radius: { value: 0 }, progress: { value: 0 } },
+    vertexShader: `
+      attribute float distanceToBoss;
+      varying float range;
+      void main() {
+        range = distanceToBoss;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      uniform float radius, progress;
+      varying float range;
+      void main() {
+        float edge = radius - range;
+        if (edge < 0.) discard;
+        float rim = 1. - smoothstep(.08, .42, edge);
+        float front = abs(fract(4. * range / radius - 3. * progress + .5) - .5);
+        float band = 1. - smoothstep(.008, .048, front);
+        float tail = 1. - smoothstep(0., .14, front);
+        float light = max(rim, band);
+        float alpha = max(.92 * rim, (.34 * band + .2 * tail) * (.6 + .4 * progress));
+        if (alpha < .01) discard;
+        gl_FragColor = vec4(mix(vec3(.84,.16,.04), vec3(1.,.79,.31), light), alpha);
+      }`,
+  })
+  const mesh = new T.Mesh(geometry, material)
+  // Draw before other translucent warnings to keep their outlines legible.
+  mesh.renderOrder = -1
+  scene.add(mesh)
+  let x, z, radius
+  return (q, now) => {
+    mesh.visible = !!q && q.until > now && q.r > 0 && q.delay > 0
+    if (!mesh.visible) return
+    if (q.x !== x || q.z !== z || q.r !== radius) {
+      ;({ x, z, r: radius } = q)
+      const half = Math.ceil(radius) + 1
+      const side = 2 * half + 1
+      if (geometry.attributes.position?.count !== side * side) {
+        geometry.dispose()
+        geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(side * side * 3), 3))
+        geometry.setAttribute('distanceToBoss', new T.BufferAttribute(new Float32Array(side * side), 1))
+        const indices = []
+        for (let j = 0; j < side - 1; j++) for (let i = 0; i < side - 1; i++) {
+          const k = j * side + i
+          indices.push(k, k + side, k + 1, k + 1, k + side, k + side + 1)
+        }
+        geometry.setIndex(indices)
+      }
+      const { position, distanceToBoss } = geometry.attributes
+      for (let n = 0; n < position.count; n++) {
+        const u = Math.floor(x) - half + n % side
+        const v = Math.floor(z) - half + Math.floor(n / side)
+        position.setXYZ(n, u, ground(u, v) + 0.035, v)
+        distanceToBoss.setX(n, Math.hypot(u - x, v - z))
+      }
+      position.needsUpdate = distanceToBoss.needsUpdate = true
+      geometry.computeBoundingSphere()
+      material.uniforms.radius.value = radius
+    }
+    material.uniforms.progress.value = Math.max(0, 1 - (q.until - now) / q.delay)
+  }
+}
+
 // Reuse circle, cone and line telegraph meshes, each with a translucent danger zone and filling countdown.
 export function warnings(scene) {
-  let counters
+  let counters, quake
   const circles = []
   const cones = []
   const lines = []
@@ -158,6 +226,9 @@ export function warnings(scene) {
       front.position.set(0, 0.078, length)
     }
 
+    const warning = state.boss?.quake
+    if (warning && !quake) quake = quakeWave(scene)
+    quake?.(warning, clock)
     const d = depthAt(state.me)
     if (d) {
       const trapColor =

@@ -3,6 +3,7 @@ import { dist, safe, clear, nearby, farm } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
 import { isSmallMob } from './techniques.js'
+import { holdsBoss } from './worldboss.js'
 import { invisible } from './karma.js'
 
 const focusTime = 10000
@@ -43,7 +44,7 @@ export function taunted(m, now) {
 // Only the monster that was hit remembers the attacker. The alarm has its own radius.
 export function retaliate(g, m, p, periodic = false) {
   if (m.homeward?.locked || (periodic && m.homeward)) return
-  if (taunted(m, g.now)) return
+  if (taunted(m, g.now) || (p.id !== m.target && holdsBoss(g, m))) return
   if (p.death || p.jail || safe(p) || invisible(p, g.now) || p.hidden > g.now || !sight(m, p)) return
   rally(g, m, p)
   if (m.hp <= 0) return

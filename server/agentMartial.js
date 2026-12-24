@@ -4,7 +4,10 @@ import { artCooldown } from '../client/martialRack.js'
 import { inClass, teacherFor } from '../client/academy.js'
 import { maxima, rank, weapons } from '../client/progression.js'
 import { combatTime } from '../client/survival.js'
-import { dist, markets } from '../client/world.js'
+import { remaining, taunt } from '../client/combat.js'
+import { activeEnchants, spellMana } from '../client/enchanting.js'
+import { dist, markets, spells } from '../client/world.js'
+import { invisible } from './karma.js'
 import { approach, halt } from './navigation.js'
 import { teamTarget } from './warrior.js'
 
@@ -82,13 +85,59 @@ export function study(g, r, unblocked) {
   return false
 }
 
+// Elect from the team roster in stable order, independent of which agent is
+// deciding. A cooldown alone must not turn a second mage into a healer.
+function bossHealing(g, r, boss, party) {
+  const { s } = r, { p } = s, { now } = g
+  const learned = (q, key) => q.book.includes(key) && rank(q, 'magic') >= spells[key].level
+  const stocked = (q, key) => q.mp >= spellMana(spells[key], activeEnchants(q)) &&
+    Object.entries(spells[key].cost).every(([k, n]) => q.bag[k] >= n)
+  let healer, best = 0
+  for (const q of party) {
+    const other = g.online.get(q.id)
+    if (!q.automated || q.weapon !== 'magic' || !other || other.match || q.hp <= 0 ||
+      q.death || q.trip || q.jail || q.silencedUntil > now || q.stunnedUntil > now ||
+      dist(q, boss) > 18 || !g.hunts.canHit(q, boss)) continue
+    const heals = ['chorus', 'heal', 'lifeflow'].filter(key => learned(q, key))
+    const shield = learned(q, 'aegis') && stocked(q, 'aegis')
+    const score = heals.some(key => stocked(q, key)) ? 2 * heals.length + Number(learned(q, 'aegis')) : Number(shield)
+    if (score > best) {
+      best = score
+      healer = q
+    }
+  }
+  if (healer !== p) return false
+  const visible = party.filter(q => q === p || teamTarget(g, p, q, 18))
+  const health = q => q.hp / maxima(q).hp
+  const close = visible.filter(q => dist(p, q) <= 10 && !invisible(q, now))
+  const patient = close.sort((a, b) => health(a) - health(b))[0]
+  const front = close.find(q => q.id === boss.target)
+  function cast(spell, target) {
+    if (remaining(p, spell, now) || !learned(p, spell) || !stocked(p, spell)) return false
+    halt(g, r)
+    g.handle(s, { op: 'cast', spell, id: target?.id })
+    if (!(s.next > now)) return false
+    r.task = 'Kampf · ' + spells[spell].name
+    return true
+  }
+  if (g.hunts.quakes?.warningFor(boss, p) && visible.some(q => !(q.aegis > now)) && cast('aegis')) return true
+  if (visible.filter(q => health(q) < 0.8).length >= 2 && cast('chorus')) return true
+  if (patient && health(patient) < 0.75 && cast('heal', patient)) return true
+  if (front && !(front.lifeflow?.until > now) && cast('lifeflow', front)) return true
+  // Keep the front line in single-target range. Otherwise use normal attacks.
+  return dist(p, boss) > 6.5 && !approach(g, r, boss, 6.5)
+}
+
 // Choose a single action. The next decision uses only combinations actually
 // opened on the server, never a predicted hit or a privileged future target.
 export function martialAttack(g, r, enemy, party) {
   const { s } = r, { p } = s, { now } = g
   const weapon = weapons[p.weapon], melee = weapon.group === 'melee'
-  if (!g.martial || !p.arts || weapon.group === 'magic' || p.silencedUntil > now ||
+  if (!g.martial || !p.arts || p.silencedUntil > now ||
     p.mount || p.boat || s.art || s.next > now) return false
+  const bossTeam = enemy.elite === 'boss' && enemy.hp > 0 && enemy.hurtAt &&
+    party.some(q => q.id === enemy.target) && party.some(q => teamTarget(g, p, q, 18))
+  if (weapon.group === 'magic') return !!bossTeam && bossHealing(g, r, enemy, party)
   const d = dist(p, enemy), reach = melee ? arts.N03.range : arts.F12.range
   if (d > reach || d >= g.viewRange(p) || g.enemy(p, enemy.id, reach, undefined, enemy) !== enemy) return false
   const health = p.hp / maxima(p).hp
@@ -118,6 +167,19 @@ export function martialAttack(g, r, enemy, party) {
     if (Object.entries(a.cost).every(([k, n]) => availableSupply(p, k) >= n + (b.cost[k] || 0))) offer(first)
   }
 
+  if (melee && bossTeam) {
+    const target = party.find(q => q.id === enemy.target)
+    if (weapons[target.weapon].group !== 'melee' && health > 0.5 && d <= taunt.radius &&
+      !(enemy.tauntReady > now) && p.sp >= taunt.cost && !remaining(p, taunt.key, now)) {
+      g.handle(s, { op: 'skill', skill: 'tactics' })
+      if (s.next > now) {
+        r.task = 'Kampf · Verspotten'
+        return true
+      }
+    }
+    if (g.hunts.quakes?.warningFor(enemy, p) && !g.war.banner(p) &&
+      party.some(q => teamTarget(g, p, q, arts.N24.radius))) offer('N24')
+  }
   if (melee && health < 0.32) offer('N21')
   for (const chain of g.war.comboView(p)) {
     if (chain.until > now && (!chain.to || chain.to === enemy.id)) offer(chain.id, true)

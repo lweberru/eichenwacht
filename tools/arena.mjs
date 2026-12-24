@@ -21,11 +21,11 @@ export function stream(seed) {
   }
 }
 
-export function encounter(g, elite, type) {
+export function encounter(g, elite, type, random) {
   // Spawn through Hunts on the same flat, extreme-difficulty clearing. Standardize
   // the actual start point so a randomly sampled spawn angle cannot bias a trial.
   g.db.spawns.push({ x: 137, z: -306, type })
-  const m = g.hunts.spawn(elite)
+  const m = g.hunts.spawn(elite, random)
   if (!m || m.level !== 4) throw Error('Ungültiger Startpunkt für ' + type)
   Object.assign(m, start, { a: -Math.PI / 2, base: { ...start } })
   return m

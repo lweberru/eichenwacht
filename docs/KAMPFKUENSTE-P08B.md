@@ -42,7 +42,7 @@
 | Bogen und Magie, stehend | 64 | 0 / 0 | 0 / 0 |
 | Krieger, Nahkampf und Ausweichen | 64 | 0 / 0 | 0 / 0 |
 
-Sieben P08-Versuche des Magiers auf Rang 75 erreichten das Zeitlimit. **Offen bleibt die Chancengleichheit im Solokampf.** Mit der untersuchten Taktik überlebt der Krieger keinen Weltboss. Für eine Bewertung seiner Möglichkeiten sind defensivere Rotationen, gezielte Unterbrechungen bei Champions, Schutz und Selbstheilung gesondert zu prüfen. Unter den Kreisbahnen fallen Grimmfaust und Graurücken mit den meisten verbliebenen Solosiegen auf. Ein Gruppenminimum gibt es weiterhin nicht.
+Sieben P08-Versuche des Magiers auf Rang 75 erreichten das Zeitlimit. **Nachtrag in [P08c](KAMPFKUENSTE-P08C.md)** · Die neue Vorgabe ist ein Kampf für vier Spieler. Die folgenden Einzelwerte beschreiben den früheren Stand. Mit der untersuchten Taktik überlebt der Krieger keinen Weltboss. Für eine Bewertung seiner Möglichkeiten sind defensivere Rotationen, gezielte Unterbrechungen bei Champions, Schutz und Selbstheilung gesondert zu prüfen. Unter den Kreisbahnen fallen Grimmfaust und Graurücken mit den meisten verbliebenen Solosiegen auf. Ein Gruppenminimum gibt es weiterhin nicht.
 
 **Übrige Gegner** · Bär, Weidenwächter, Orkhäuptling, Troll und Lindwurm als Champions und gewöhnliche Gegner, dazu Wildkeiler und Klippenharpyie im normalen Profil. Ränge 75 und 100 bei Champions, 25 und 50 bei normalen Gegnern. Über alle drei Waffen und Bewegungsarten bleiben 280 von 280 gewöhnlichen Kämpfen gewonnen. Die schadensfreien Siege sinken von 212 auf 185. Bei Champions sinken die Siege von 183 auf 179 in 200 Starts, davon ohne Schaden von 73 auf 23. Allein auf den beiden Kreisbahnen fallen die schadensfreien Championsiege von 36 auf 6 bei 80 Starts.
 

@@ -43,7 +43,7 @@ function comparison(rows) {
 }
 
 const kinds = { solo: 'Einzeln', pack: 'Orkgruppe', champion: 'Champion', boss: 'Weltboss', empty: 'Leer', mixed: 'Wechsel', relic: 'Relikt' }
-const label = r => kinds[r.kind] + ' ' + r.rank + ' · ' + (r.kind === 'boss' ? r.party.length + 'er-Team' : weapons[r.party[0]].name)
+const label = r => kinds[r.kind] + ' ' + r.rank + ' · ' + (r.kind === 'boss' ? (r.profile || r.party.length + 'er-Team') : weapons[r.party[0]].name)
 const line = cells => console.log('| ' + cells.join(' | ') + ' |')
 function table(headers) {
   line(headers)

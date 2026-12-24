@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P08b umgesetzt, P08 in Prüfung.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P08c umgesetzt, P08 in Prüfung.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Offen in P08** · [Solochancen der drei Schulen gegen Weltbosse](KAMPFKUENSTE-P08B.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Erst in P09 beide Schulen gemeinsam nach Freigabe veröffentlichen.
+**Offen in P08** · [Vierergruppen in echten Bosskämpfen](KAMPFKUENSTE-P08C.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Erst in P09 beide Schulen gemeinsam nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -42,6 +42,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P07 Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler.
 - [ ] P08 Vergleichskämpfe, Materialbilanz, Mehrspielerbetrieb, Geräteprüfungen, Handbuch und Dokumentation abschließen.
 - [x] P08b [Verfolgung und Gegenangriffe](KAMPFKUENSTE-P08B.md) für mittlere und große Landgegner, Champions und acht Weltbosse. Kreisbahnen, Flucht, Ausweichen und Gruppen prüfen.
+- [x] P08c [Weltenbeben und Rollen](KAMPFKUENSTE-P08C.md) für alle acht Weltbosse. Auf vier Spieler auslegen, jede Besetzung zulassen.
 - [ ] P09 Beide Schulen gemeinsam veröffentlichen, wenn beauftragt. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
 
 Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Texte und Tests geprüft wurden. Teilstände unter „Nachweise“ vermerken. Die Kennung bleibt bei Sortierung und Umbenennung erhalten. Bei Folgeaufträgen nur die betroffenen Zeilen ändern.
@@ -363,6 +364,8 @@ Obergrenze für einzelne direkte PvP-Treffer wie bisher 35 % vor Abwehr, einschl
 
 [P08b · Manöver, Ausweichmöglichkeiten und Messungen](KAMPFKUENSTE-P08B.md). Zwei zeitlich getrennte direkte Fernkampftreffer lösen verstärkte Verfolgung aus. Die acht Weltbosse setzen ihre Phasen bei 65 % und 30 % Leben auch gegen Fernkämpfer ein. Die folgenden Grenzen gelten weiterhin.
 
+[P08c · Weltenbeben und Rollen](KAMPFKUENSTE-P08C.md). Ein Nahkämpfer an der Front, zwei Angreifer und ein Heiler bilden die Referenzgruppe. Die Gruppengröße ist frei. In 32 m trifft das angekündigte Weltenbeben auch Fernkämpfer und Heiler. Eine aktive Front reduziert seinen Schaden für alle um 30 %. Beim Tod eines Mitspielers geht der Kampf weiter.
+
 Anteile beziehen sich auf die Wirkung gegen gewöhnliche Monster. Immunität gegen Kontrolle lässt den direkten Schadensanteil bestehen.
 
 | Wirkung | Champion | Weltboss |
@@ -568,7 +571,8 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P06 | 24.12.2026 · 864 Tests einschließlich sechs zu Leisten, vier zur Darstellung, zwei zu Symbolen und fünf zur Sprache sowie Handbuchprüfung bestanden. In Chromium Wechsel aller drei Bücher, Ziehen auf Schnellplätze, Touch-Belegung, Sortieren, Unterricht, Windlauf mit gehaltenem Steuerknüppel und Willenskraft bei Betäubung geprüft. G01 bei 32 px, Graustufen und Abklingkreis geprüft. | G02–G10 technisch integriert, visuelle Endabnahme je Fähigkeit und echtes iPad Air offen. Für die Lehrenden und Plätze bleiben die Modelle aus P05. Eissplitter und goldener Kombinationsrand folgen in P07. |
 | P07 | 24.12.2026 · Alle zwölf persönlichen Folgen und sechs Gruppenaktionen einschließlich der teilweisen Zerstörung einer Eisfläche und stärkerer Heilhemmung im Team. Duellkopien sind von Vorräten und fremden Stärkungen getrennt. Computergesteuerte Spieler nutzen regulären Unterricht, Lehrbücher, Handwerk, Markt, Zielprüfung und Kosten. Nachweise in `tests/artCombos.test.js`, `tests/groupArts.test.js`, `tests/martialIntegration.test.js` und `tests/agentMartial.test.js`. | 901 Prüfungen im ersten Lauf bestanden. Unter paralleler Browserlast lief der Netzwerktest ins Zeitlimit. Im getrennten Lauf bestanden beide Netzwerkprüfungen und alle 15 Kombinationstests einschließlich vier zusätzlicher Fälle. Insgesamt 906 verschiedene Prüfungen sowie die Handbuchprüfung. Im englischen Chromium-Client goldenen Rand für N02 → N08, 5 s Restzeit und Ablauf geprüft. |
 | P08 | 24.12.2026 · 1.044 Tests und Handbuchprüfung bestanden. Eingabepuffer beim Instanzwechsel, Zielstopp vor F12 und Rückweg nach Flächenschaden korrigiert. 100.224 Duelle, 8.064 Paare gegen Monster, zehn gleichzeitige Aktionen und 2.400 von 2.400 Zuständen über zehn lokale Verbindungen. | Rangunterschiede, fünf Jagdprofile und Materialbilanz nachprüfen. T08 auf dem echten iPad Air ausstehend. |
-| P08b | 24.12.2026 · 1.068 Tests, Handbuch, 800 gepaarte Einzelversuche, 96 Gruppenpaare und 8.064 Paare mit 1.1.9. Von 128 einfachen Kreisversuchen mit Bogen oder Magie gelangen 20 Siege, keiner schadensfrei. | [Ergebnisse](KAMPFKUENSTE-P08B.md) · Solochancen, Jagdzeiten, Kosten und iPad offen. |
+| P08b | 24.12.2026 · 1.068 Tests, Handbuch, 800 gepaarte Einzelversuche, 96 Gruppenpaare und 8.064 Paare mit 1.1.9. Von 128 einfachen Kreisversuchen mit Bogen oder Magie gelangen 20 Siege, keiner schadensfrei. | [Ergebnisse](KAMPFKUENSTE-P08B.md) · Gruppenziel in P08c geklärt. |
+| P08c | 24.12.2026 · 1.080 Tests und Handbuch. Keine Solosiege in 320 Weltbosskämpfen und 128 weiteren Versuchen mit Selbstheilung. Auf Rang 75 gewann die Vierergruppe 25 von 32 Kämpfen, ohne Heiler keinen. [Vergleich und Grenzen](KAMPFKUENSTE-P08C.md). | Nachtzahn mit vier Spielern und die Warnung auf dem iPad prüfen. |
 
 **Prüfumfang P08.** T01 nutzt neu erzeugte Spielstände des unveränderten Quellstands 1.1.9. Die 129 Regeltests prüfen unter anderem beide Bücher beim Instanzwechsel. T02 und T03 nutzen reguläre Serveraktionen. T06 und T07 sind als Messungen abgeschlossen. Die Zielwerte sind teilweise verfehlt. T08 bleibt bis zur Messung mit einem echten iPad Air offen.
 

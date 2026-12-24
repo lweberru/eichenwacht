@@ -257,6 +257,8 @@ Bodenbrecher zersplittert die Eisfläche eines Teammitglieds nur dort, wo sich b
 
 Nach wiederholten Distanztreffern schneiden stärkere Landgegner deinen Weg ab. Wechsle bei einer Warnung die Richtung. Champions kannst du unterbrechen. Weltbosse setzen ihre Flächenangriffe auch auf Distanz ein und wechseln bei 65 % und 30 % Leben die Taktik. Verlasse die Markierung und achte auf eine zweite Welle. Zum Fliehen stellst du die Angriffe ein und verlässt das Revier.
 
+Für Weltbosse empfehlen wir einen Nahkämpfer, zwei Angreifer und einen Heiler. Jede Gruppengröße kann antreten. Regelmäßige Nahkampftreffer oder Verspotten an der Front binden den Boss und schwächen das Weltenbeben für alle ab. Nach 2,2 Sekunden Vorwarnung trifft es Kämpfende und ihre Teammitglieder im Umkreis von 32 m um die Markierung. Schützt euch vor dem Einschlag und heilt danach. Bei schnellen Lebensverlusten des Bosses folgen die Beben früher.
+
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 
 | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |

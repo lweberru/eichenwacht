@@ -243,6 +243,25 @@
   background: linear-gradient(100deg, #17364dee, #121c2bef);
   padding: 7px 12px;
 }
+#boss-event[data-quake] {
+  --pulse: #ffb85b;
+  --cast: #63201b;
+  background:
+    linear-gradient(var(--pulse), var(--pulse)) center bottom / var(--quake-left) 3px no-repeat,
+    linear-gradient(90deg, #20171d, var(--cast), #20171d);
+  border-color: var(--pulse);
+  color: #fff7db;
+  padding: 7px 10px 9px;
+  min-width: min(100%, 286px);
+  font: bold 14px/1.25 Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #160900;
+  text-wrap: balance;
+}
+#boss-event[data-quake='outside'] {
+  --pulse: #a4e1d7;
+  --cast: #194841;
+}
 .tag.boss,
 .tag.champion {
   font-weight: bold;

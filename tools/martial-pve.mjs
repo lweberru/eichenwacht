@@ -7,16 +7,17 @@ import { pathToFileURL } from 'node:url'
 import { weapons, maxima } from '../client/progression.js'
 import { arts } from '../client/martial.js'
 import { gear, prepare, slots } from '../client/gear.js'
-import { relicId } from '../client/finds.js'
+import { bosses, relicId } from '../client/finds.js'
 import { dist } from '../client/world.js'
-import { remaining } from '../client/combat.js'
+import { remaining, taunt } from '../client/combat.js'
 import { action, encounter, move, player, stream } from './arena.mjs'
 
 // --schulen compares two trial worlds, e.g. P08 vs P08b. The normal
 // invocation still compares the current trial with unmodified 1.1.9.
 const options = process.argv.slice(2)
-const both = options.includes('--schulen')
-const [directory = '../base119', count = '128', pattern = '.', candidate] = options.filter(a => a !== '--schulen')
+const rolesTest = options.includes('--rollen')
+const both = rolesTest || options.includes('--schulen')
+const [directory = '../base119', count = '128', pattern = '.', candidate] = options.filter(a => a !== '--schulen' && a !== '--rollen')
 const runs = Number(count)
 if (!Number.isInteger(runs) || runs < 1) throw Error('Positive Anzahl Startwerte nötig.')
 if (JSON.parse(readFileSync(resolve(directory, 'package.json'))).version !== '1.1.9')
@@ -46,6 +47,44 @@ for (const rank of [0, 10, 25, 50, 75, 100]) {
 const team = ['blade', 'archery', 'healer', 'magic', 'blade']
 for (const n of both ? [3, 4, 5] : [3])
   scenarios.push({ kind: 'boss', rank: 75, type: 'dragon', party: team.slice(0, n) })
+
+if (rolesTest) {
+  scenarios.length = 0
+  for (const rank of [75, 100]) for (const [profile, party] of Object.entries({
+    duo: ['blade', 'healer'],
+    trio: ['blade', 'archery', 'healer'],
+    vier: team.slice(0, 4),
+    fuenf: team,
+    ohneHeilung: ['blade', 'archery', 'magic', 'archery'],
+    ohneTank: ['magic', 'archery', 'healer', 'archery'],
+  })) scenarios.push({ kind: 'boss', type: 'dragon', profile, rank, party })
+}
+
+// Same policy and real inputs for both builds. A healer also stays a
+// healer when there is nobody to heal, leaving mana for the next burst.
+function roleAction(g, bot, enemy, team, classic) {
+  const { p, role } = bot
+  const d = dist(p, enemy)
+  if (classic?.key === 8) return classic
+  if (role === 'healer') {
+    if (classic?.op === 'cast' || classic?.op === 'drink') return classic
+    if (p.mp < 50 && p.bag.mana && !remaining(p, 'mana', g.now)) return { op: 'drink', item: 'mana' }
+    if (p.mp >= 12 && !remaining(p, 'lifeflow', g.now)) {
+      const q = team.find(q => !q.death && !q.lifeflow && dist(q, p) <= 10)
+      if (q) return { op: 'cast', spell: 'lifeflow', id: q.id }
+    }
+    return
+  }
+  if (role === 'blade') {
+    if (enemy.target !== p.id && d <= taunt.radius && !(enemy.tauntReady > g.now) &&
+        p.sp >= taunt.cost && !remaining(p, taunt.key, g.now)) return { op: 'skill', skill: 'tactics' }
+    const hp = p.hp / maxima(p).hp
+    for (const id of [hp < 0.3 && 'N21', d < 4 && 'N24', hp < 0.6 && 'N02']) {
+      if (id && p.sp >= arts[id].sp && !remaining(p, id, g.now)) return { op: 'art', art: id }
+    }
+  }
+  return book(g, bot, enemy, 1) || classic
+}
 
 // Attack-oriented policy. Traditional actions remain the fallback in both versions.
 function book(g, bot, enemy, count) {
@@ -116,12 +155,19 @@ function run(Server, config, seed, distance, mobile) {
   g.events.data.enabled = false
   for (const [i, key] of ['attack', 'damage', 'crit', 'status', 'loot', 'martial'].entries())
     g[key + 'Roll'] = stream(seed ^ Math.imul(0x9e3779b9, i + 1))
-  const foes = elite ? [encounter(g, kind, type)] : [...g.mobs]
+  let choose = rolesTest
+  function selectBoss() {
+    if (!choose) return Math.random()
+    choose = false
+    return (config.index + 0.5) / Object.keys(bosses).length
+  }
+  const foes = elite ? [encounter(g, kind, type, rolesTest ? selectBoss : undefined)] : [...g.mobs]
   if (foes.length !== (kind === 'pack' ? 4 : 1)) throw Error('Unerwartete Gegnerzahl')
   const bots = party.map((role, i) => equip(g,
     { role, rank, tier: Math.floor(rank / 25), stats: Math.max(25, rank) }, i,
     { x: center.x - distance, z: center.z + [0, -2.5, 2.5, -4.5, 4.5][i] }, seed, kind))
   const team = bots.map(b => b.p)
+  if (rolesTest) for (const p of team) p.bag.mana = 6
   for (const b of bots.slice(1)) {
     g.now += 1600
     g.handle(bots[0].s, { op: 'team', action: 'invite', id: b.p.id })
@@ -156,7 +202,7 @@ function run(Server, config, seed, distance, mobile) {
       if (t % 150 === 0) move(g, bot, enemy, 0.6, false, mobile ? (t + 2400 * i) % 4800 : undefined, center.z)
       if (t < bot.next || g.now < bot.s.next) continue
       const classic = action(g, bot, enemy, team, { finisher: true })
-      const msg = (classic?.key !== 8 && g.martial && book(g, bot, enemy, living.length)) || classic
+      const msg = rolesTest ? roleAction(g, bot, enemy, team, classic) : (classic?.key !== 8 && g.martial && book(g, bot, enemy, living.length)) || classic
       if (!msg) continue
       // The approach message carries a stop radius even at zero velocity.
       // Explicitly abandon that destination before a stationary aimed shot.
@@ -169,13 +215,15 @@ function run(Server, config, seed, distance, mobile) {
 
 const random = Math.random, now = Date.now
 try {
-  Date.now = () => 1800000000000
+  Date.now = () => rolesTest ? 1800000720000 : 1800000000000
   for (const config of scenarios) {
-    if (!new RegExp(pattern).test([config.kind, config.rank, config.party[0]].join('/'))) continue
+    if (!new RegExp(pattern).test([config.kind, config.rank, config.profile || config.party[0]].join('/'))) continue
     for (let i = 0; i < runs; i++) {
       const seed = createHash('sha256').update('P08-PvE/' + i).digest().readUInt32LE(0)
-      const distance = i % 2 ? 10 : 4
-      const mobile = !!(i % 4 >= 2)
+      if (rolesTest) config.index = i % Object.keys(bosses).length
+      const variant = rolesTest ? Math.floor(i / Object.keys(bosses).length) : i
+      const distance = variant % 2 ? 10 : 4
+      const mobile = variant % 4 >= 2
       const [old, current] = [Reference, Game].map(Server => run(Server, config, seed, distance, mobile))
       if (JSON.stringify(old.target) !== JSON.stringify(current.target)) throw Error('Abweichende Gegner')
       console.log(JSON.stringify({ ...config, type: old.target[0][0], seed, distance, mobile, old, current }))
