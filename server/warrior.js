@@ -1,3 +1,4 @@
+import { ArtCombos } from './combos.js'
 import { arts, martialItems, starterSupplies } from '../client/martial.js'
 import { equipped } from '../client/equipment.js'
 import { maxima, rank, weapons } from '../client/progression.js'
@@ -44,7 +45,7 @@ function displace(g, p, m, id) {
   const pull = id === 'N17'
   const distance = id === 'F13' ? 5 : 4
   const d = dist(p, m)
-  if (d < 0.01 || boss(m) || m.boat || m.mount || m.holding || m.type === 'guard') return 0
+  if (d < 0.01 || m.willUntil > g.now || boss(m) || m.boat || m.mount || m.holding || m.type === 'guard') return 0
   let length = pull ? Math.max(0, d - 1.65) : distance
   if (m.elite) length *= 0.5
   if (m.name) length = Math.min(length, pull ? 6 : id === 'F13' ? 5 : 2.5) * g.war.forceScale(m)
@@ -74,6 +75,10 @@ export class WarriorEffects {
 
   constructor(game) {
     this.g = game
+    this.combos = new ArtCombos(game)
+  }
+  comboView(p) {
+    return this.combos.view(p)
   }
   get(id, target) {
     return this.list.find(e => e.id === id && e.target === target && e.until > this.g.now && !e.flash)
@@ -88,6 +93,7 @@ export class WarriorEffects {
     }
   }
   clear(p, onlyStances = false) {
+    if (!onlyStances) this.combos.clear(p)
     this.remove(e => onlyStances ? e.source === p && stances.has(e.id) : e.target === p || e.source === p)
   }
   add(id, source, target, duration = arts[id].duration, data = {}) {
@@ -123,10 +129,10 @@ export class WarriorEffects {
   marked(p, m) {
     return this.list.some(e => e.id === 'F05' && e.source === p && e.target === m && e.until > this.g.now)
   }
-  power(p, pvp, target, opening = false) {
+  power(p, pvp, target, opening = false, bonus = 0) {
     const shout = this.get('N13', p)
     const boost = (shout && joined(this.g, p, shout.source) ? 0.12 : 0) + (this.get('N25', p) ? 0.30 : 0)
-    return 1 + Math.min(pvp ? 0.30 : 0.60, boost +
+    return 1 + Math.min(pvp ? 0.30 : 0.60, boost + bonus +
       (target && this.marked(p, target) ? 0.15 : 0) + (opening ? (pvp ? 0.12 : 0.25) : 0))
   }
   defense(p) {
@@ -146,8 +152,9 @@ export class WarriorEffects {
     return Math.max(pvp ? 0.55 : 0.30, factor)
   }
   healing(p, amount) {
-    if (this.get('N11', p) && !this.g.arena && !(p.duelUntil > this.g.now)) return amount * 0.60
-    return this.get('N11', p) || p.cloudUntil > this.g.now ? amount * 0.65 : amount
+    const wound = this.get('N11', p)
+    if (wound && !p.name) return amount * (1 - wound.strength)
+    return wound || p.cloudUntil > this.g.now ? amount * 0.65 : amount
   }
   dodge(p, ranged, pvp) {
     if (!this.get('N14', p)) return false
@@ -164,7 +171,8 @@ export class WarriorEffects {
     const part = Math.min(guard.source.hp, Math.floor(damage * this.protection(guard)))
     if (part > 0) {
       this.g.support(guard.source, p, part)
-      this.g.receive(guard.source, part, killer)
+      const factor = guard.braced ? (killer?.name ? 0.92 : 0.85) : 1
+      this.g.receive(guard.source, Math.round(part * factor), killer)
     }
     return damage - part
   }
@@ -233,7 +241,7 @@ export class WarriorEffects {
     return this.add(id, p, m, ms)
   }
   // Defensive, team and self-targeted actions never roll weapon accuracy.
-  support(id, p, q) {
+  support(id, p, q, combo = {}) {
     const g = this.g
     const art = arts[id]
     const shield = hasShield(p)
@@ -246,6 +254,7 @@ export class WarriorEffects {
       case 'F19': {
         const stealth = rank(p, 'stealth')
         p.cloakUntil = g.now + (g.arena || p.duelUntil > g.now ? 8000 + 40 * stealth : 15000 + 100 * stealth)
+        this.combos.open(p, id)
         const owner = g.online.get(p.id)
         this.flash(id, p, p)
         owner.pet = null
@@ -272,17 +281,26 @@ export class WarriorEffects {
       default: {
         const base = { N02: 0.30, N08: 0.35, N15: 0.35, N18: 0.65, N25: 0.25 }[id] || 0
         const bonus = shield && ['N02', 'N08', 'N15', 'N18'].includes(id) ? 0.05 : 0
-        this.add(id, p, q, art.duration, { strength: Math.round((base + bonus) * 100) / 100, shield: bonus > 0 })
+        const applied = this.add(id, p, q, art.duration, {
+          strength: Math.round((base + bonus) * 100) / 100, shield: bonus > 0, braced: combo.N02,
+        })
+        if (applied && id === 'N02') this.combos.open(p, id)
+        if (applied && id === 'F02' && combo.F17) {
+          delete p.slow
+          delete p.caltropsUntil
+          this.remove(e => e.id === 'N19' && e.target === p)
+        }
         if (p !== q) g.support(p, q, 1)
       }
     }
   }
   onHit(a, p, m, dealt, normal, contact) {
-    const { id, art, mode } = a
+    const { id, art, mode, combo = {} } = a
     const g = this.g
     if (id === 'N20' && dealt > 0) {
       const hp = maxima(p).hp
-      const heal = Math.min(hp - p.hp, this.healing(p, Math.min(dealt * 0.4, hp * (m.name ? 0.10 : 0.18))))
+      const bonus = combo.N01 ? (m.name ? 1.12 : 1.25) : 1
+      const heal = Math.min(hp - p.hp, this.healing(p, Math.min(dealt * 0.4 * bonus, hp * (m.name ? 0.10 : 0.18))))
       p.hp += heal
       if (heal > 0) {
         contact = { healed: true }
@@ -295,9 +313,10 @@ export class WarriorEffects {
     }
     switch (id) {
       case 'F08':
-        this.root(p, m, id, 3000)
+        if (this.root(p, m, id, 3000)) this.combos.open(p, id, m, a.book)
         break
       case 'F14': {
+        if (boss(m)) break
         const session = g.online.get(m.id)
         if (session) {
           g.cancelArt(session, 'Störschuss.')
@@ -309,35 +328,51 @@ export class WarriorEffects {
       case 'F03':
       case 'F07':
       case 'N01': {
-        if (id === 'F03' && (g.statusRoll?.() ?? Math.random()) >= 0.75) break
+        const chance = combo.F08 ? (m.name ? 0.9 : 1) : 0.75
+        if (id === 'F03' && chance < 1 && (g.statusRoll?.() ?? Math.random()) >= chance) break
         const base = normal * (art.bleed || art.dot)
         this.remove(e => e.id === id && e.source === p && e.target === m)
         const total = m.name ? Math.min(maxima(m).hp * 0.12, base)
           : Math.round(base * (boss(m) ? 0.8 : 1))
         this.add(id, p, m, art.duration || 6000, { total, pulses: 0 })
+        if (id !== 'F03' && total > 0) this.combos.open(p, id, m, a.book)
+        break
+      }
+      case 'F10': {
+        const poison = combo.F07 && dealt > 0 && this.list.find(e => e.id === 'F07' && e.total &&
+          e.source === p && e.target === m && e.until > g.now)
+        if (poison) {
+          const extra = m.name ? 1500 : 3000
+          poison.until = Math.min(poison.at + arts.F07.duration + extra, poison.until + extra / art.hits)
+        }
+        this.flash(id, p, m)
         break
       }
       case 'N03':
+        if (dealt > 0 && !m.name && ordinary(m)) this.combos.open(p, id, m, a.book)
         this.flash(id, p, m)
         if (!(m.willUntil > g.now)) m.slow = Math.max(m.slow || 0, g.now + art.slow * (m.brace > g.now ? 0.5 : 1))
         break
       case 'F11':
       case 'N05':
-        this.add(id, p, m, art.duration, { strength: 0.25 * (boss(m) ? 0.5 : m.elite ? 0.75 : 1) })
+        if (this.add(id, p, m, art.duration, { strength: 0.25 * (boss(m) ? 0.5 : m.elite ? 0.75 : 1) }) &&
+            id === 'N05') this.combos.open(p, id, m, a.book)
         break
       case 'F13':
       case 'N07':
       case 'N17': {
         const moved = displace(g, p, m, id)
+        if (id === 'N07' && moved > 0) this.combos.open(p, id, m, a.book, moved)
         this.flash(id, p, m)
         return moved > 0 || dealt > 0
       }
       case 'N10':
       case 'N22':
-        this.stun(id, p, m, id === 'N22' ? 2000 : 1000 + rank(p, mode) * 20)
+        this.stun(id, p, m, id === 'N22' ? 2000 : 1000 + rank(p, mode) * 20 +
+          (combo.N03 && !m.name && ordinary(m) ? 500 : 0))
         break
       case 'N11':
-        this.add(id, p, m)
+        this.add(id, p, m, art.duration, { strength: m.name ? 0.35 : g.woundStrength?.(p, m) ?? 0.40 })
         break
       case 'N19':
         if (m.name) {
@@ -384,10 +419,14 @@ export class WarriorEffects {
       this.remove(v => v === e)
       return
     }
+    // Extra poison time keeps the original potency. Resolve fractional
+    // seconds at expiration, without bypassing the PvP lifetime budget.
     const ticks = (e.until - e.at) / 1000
-    while (e.pulses < ticks && g.now >= e.at + (e.pulses + 1) * 1000 && living(m)) {
-      const n = ++e.pulses
-      let damage = Math.round(n * total / ticks) - Math.round((n - 1) * total / ticks)
+    const rate = total / ((arts[e.id].duration || 6000) / 1000)
+    while (e.pulses < ticks && g.now >= Math.min(e.until, e.at + (e.pulses + 1) * 1000) && living(m)) {
+      const previous = e.pulses
+      e.pulses = Math.min(ticks, previous + 1)
+      let damage = Math.round(e.pulses * rate) - Math.round(previous * rate)
       if (m.name) {
         const hp = maxima(m).hp
         damage = this.dotDamage(p, m, e.id, Math.min(damage, Math.floor(hp * 0.12) - (e.spent || 0)))
@@ -408,7 +447,7 @@ export class WarriorEffects {
         (concealed(g, e.target) && !detects(g, e.source, e.target)))) ||
       (hunterStances.has(e.id) && weapons[e.source.weapon]?.group !== 'ranged') ||
       (stances.has(e.id) && weapons[e.source.weapon]?.group !== 'melee'))
-    for (const e of this.list.filter(e => e.total && g.now >= e.at + (e.pulses + 1) * 1000)) this.pulse(e)
+    for (const e of this.list.filter(e => e.total && g.now >= Math.min(e.until, e.at + (e.pulses + 1) * 1000))) this.pulse(e)
     this.remove(e => e.until <= g.now)
   }
 }

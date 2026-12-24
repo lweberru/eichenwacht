@@ -3,6 +3,27 @@ import { rank, weapons } from './progression.js'
 import { remaining } from './combat.js'
 import { names } from './world.js'
 
+// The client only presents windows that the server confirmed. Changing
+// focus must never suggest a bonus against a different enemy.
+export function currentArt(state, id, focus) {
+  const base = arts[id]
+  if (id !== 'N03' && id !== 'F12') return base
+  const match = state.artCombos?.find(c => c.id === id && c.until > state.now &&
+    (!c.to || c.to === focus) && (c.sp != null || c.windup != null))
+  return match ? { ...base, min: match.min ?? base.min, sp: match.sp ?? base.sp, windup: match.windup ?? base.windup } : base
+}
+
+export function comboBadge(button, id, state, focus) {
+  let left = 0
+  for (const c of state.artCombos || []) {
+    if (c.id === id && (!c.to || c.to === focus))
+      left = Math.max(left, c.until - state.now)
+  }
+  const time = left ? Math.ceil(left / 1000) + 's' : ''
+  if (button.dataset.combo !== time) button.dataset.combo = time
+  return time
+}
+
 export const favoriteLimit = 16
 export const schools = { melee: 'Kriegerbuch', ranged: 'Jägerbuch', magic: 'Zauberbuch' }
 export function activeSchool(p) {
@@ -68,8 +89,7 @@ export const artCooldown = (p, id, now) => Math.max(remaining(p, id, now),
   id === 'N25' || id === 'F25' ? remaining(p, 'master', now) :
     id === 'F19' ? remaining(p, 'invisible', now) : 0)
 
-export function artStatus(p, id, now) {
-  const a = arts[id]
+export function artStatus(p, id, now, a = arts[id]) {
   const wait = Math.ceil(artCooldown(p, id, now))
   const missingId = Object.keys(a.cost).find(k => availableSupply(p, k) < a.cost[k])
   const level = rank(p, p.weapon)

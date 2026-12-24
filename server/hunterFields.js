@@ -118,10 +118,14 @@ export class HunterFields {
         const [m] = this.targets(f, arts.F04.radius)
         if (!m) continue
         if (f.id === 'F04') {
-          if (this.g.war.root(f.owner, m, f.id, 4000)) this.train(f)
+          if (this.g.war.root(f.owner, m, f.id, 4000)) {
+            this.g.war.combos.open(f.owner, f.id, m, f.book)
+            this.train(f)
+          }
           this.remove(other => other === f)
           continue
         }
+        this.g.war.combos.open(f.owner, f.id, undefined, f.book)
         f.armed = false
         f.at = this.g.now
         f.until = f.at + arts.F17.duration

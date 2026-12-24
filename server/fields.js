@@ -1,9 +1,11 @@
-import { zonesOfMagic, insideField } from '../client/elements.js'
+import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
 import { species, sight, depthAt, floorAt } from '../client/depths.js'
 import { outside, swimming } from '../client/land.js'
 import { dist, safe, nearby, move } from '../client/world.js'
 import { angry } from './taming.js'
-import { train } from '../client/progression.js'
+import { arts } from '../client/martial.js'
+import { allied } from './teams.js'
+import { train, maxima } from '../client/progression.js'
 import { fieldDamage } from '../client/vitals.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { freePoint, versusPlayer } from './combat.js'
@@ -59,6 +61,42 @@ export class Fields {
       this.g.event(p, key, { x, z })
       if (!zonesOfMagic[key].trigger) this.pulse(instance)
     }
+  }
+  iceOverlap(p) {
+    const g = this.g, r = arts.N22.radius
+    return this.active.filter(({ area, owner }) => {
+      if (area.key !== 'frostfield' || area.until <= g.now || area.start > g.now ||
+          area.cuts?.length >= maxIceCuts || owner === p || !allied(p, owner) ||
+          !samePlane(p, area) || !samePlane(owner, area) || !sight(p, area) ||
+          dist(p, area) >= r + zonesOfMagic.frostfield.r) return false
+      const caster = g.online.get(owner.id)
+      return caster?.p === owner && !caster.away && !caster.match && !owner.death && !owner.trip &&
+        !owner.jail && !owner.room && dist(owner, area) <= 42 &&
+        !area.cuts?.some(c => dist(c, p) + r <= c.r || dist(c, area) + zonesOfMagic.frostfield.r <= c.r)
+    })
+  }
+  shatter(p, targets, normal, spent) {
+    const g = this.g, r = arts.N22.radius
+    const ice = this.iceOverlap(p)
+    if (!ice.length) return
+    // Resolve only the validated N22 target list. Multiple overlapping fields
+    // break together but never multiply a hit or opt a bystander into PvP.
+    for (const m of new Set(targets)) {
+      if (m.hp <= 0 || dist(m, p) > r || safe(m) || !samePlane(p, m) || !sight(p, m)) continue
+      if (!ice.some(f => insideField(f.area, m) && sight(f.area, m) && (m.name
+        ? (g.arena || f.duel === m.id) && g.canPvP(f.owner, m, true) && g.canPvP(p, m, true)
+        : g.hunts.canHit(f.owner, m)))) continue
+      let damage = Math.round(normal * 0.8)
+      if (m.name) {
+        const hp = maxima(m).hp
+        damage = Math.min(damage, Math.floor(hp * 0.05), Math.floor(hp * 0.35) - (spent.get(m) || 0))
+      }
+      if (damage <= 0) continue
+      const before = m.hp
+      g.hit(p, m, damage, false, false, !!m.name)
+      if (m.hp < before) g.event(p, 'impact', m, Math.min(before, before - m.hp))
+    }
+    for (const { area } of ice) (area.cuts ??= []).push({ x: p.x, z: p.z, r, at: g.now })
   }
   visible(p, range) {
     return this.active

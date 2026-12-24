@@ -20,6 +20,8 @@ import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
 import { nearbyPlayer, occasion, recruit, pause } from './agentSocial.js'
+import { combatTime } from '../client/survival.js'
+import { study, martialAttack } from './agentMartial.js'
 import { taunted } from './pursuit.js'
 
 const scraps = { wood: 'tree', ore: 'rock', resin: 'tree', shard: 'rock', herb: 'herb' }
@@ -99,6 +101,13 @@ export function decide(controller, r, a) {
     r.escape = null
     halt(g, r)
   }
+  if (g.martial) {
+    if (p.stunnedUntil > now || p.rootUntil > now + 800) {
+      if (!(p.cooldowns?.will > now)) return send('will')
+      if (p.stunnedUntil > now) return
+    }
+    if (s.art) return
+  }
   if (s.invite) send('team', { action: 'accept', id: s.invite.id })
   if (s.taming) return halt(g, r)
   if (r.detour > now) return
@@ -172,7 +181,7 @@ export function decide(controller, r, a) {
       act(8)
       return
     }
-    if (food) return send('eat', { item: food })
+    if (food && (!g.martial || !threat && !combatTime(p, now))) return send('eat', { item: food })
   }
   if (s.bond?.trust?.until > now) {
     const token = s.bond.trust.token
@@ -195,6 +204,7 @@ export function decide(controller, r, a) {
     if (!chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
+    if (g.martial && martialAttack(g, r, m, party)) return
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
     if (!approach(g, r, m, Math.min(m.elite === 'boss' ? 16 : Infinity, range)))
       return
@@ -335,6 +345,7 @@ export function decide(controller, r, a) {
     r.task = 'Bleibt bei der Teamleitung'
     return halt(g, r)
   }
+  if (g.martial && !call && !r.guided && study(g, r, unblocked)) return
   const quest = p.quests?.[0]
   if (now >= r.supplyAt && !r.guided && r.intent !== 'prepare') {
     r.supplyAt = now + 45000

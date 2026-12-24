@@ -225,7 +225,7 @@ function quick(i) {
   if (!state) return
   const p = state.me,
     v = shortcut(p, binding(p, i), state.now)
-  if (v.locked) return notice(v.title + ' · ' + v.reason, 'bad')
+  if (v.locked && !v.art) return notice(v.title + ' · ' + v.reason, 'bad')
   if (v.art) trial?.activate(v.art)
   else if (v.spell) cast(v.spell, v.field)
   else if (v.special !== undefined) act(1, undefined, v.special)

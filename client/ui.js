@@ -59,8 +59,8 @@ import { speech, panelSpeech } from './speech.js'
 import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
-import { pages } from './bindings.js'
-import { activeSchool, schools } from './martialRack.js'
+import { binding, pages } from './bindings.js'
+import { comboBadge, activeSchool, schools } from './martialRack.js'
 import { art } from './itemArt.js'
 import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
@@ -521,7 +521,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     open('')
     trial.show(group)
   }
-  const rack = spellRack(send, cast, notice, icon, book)
+  const rack = spellRack(send, cast, notice, icon, book, () => trial?.target())
   const bar = $('#bar'),
     menu = $('#menu')
   let sheet
@@ -2653,7 +2653,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     karma.setAttribute('aria-label', 'Karma ' + p.karma)
     $('#profile').title = [p.name, p.honor, 'Charakter & Ausrüstung · F1'].filter(Boolean).join(' · ')
     renderQuestTracker()
-    refreshBar(bar, p, icon, state.now)
+    refreshBar(bar, p, icon, state.now, state, trial?.target())
+    if (trial) for (let i = 0; i < bar.children.length; i++)
+      comboBadge(bar.children[i], binding(p, i + 1), state, trial.target())
     rack.update(state)
     if (trial) {
       const label = schools[activeSchool(p) || 'magic']

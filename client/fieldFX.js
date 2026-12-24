@@ -1,7 +1,7 @@
 import { cap, around, floor, vec } from './elementFX.js'
 import * as T from './vendor/three.module.min.js'
 import { ground } from './relief.js'
-import { zonesOfMagic } from './elements.js'
+import { zonesOfMagic, maxIceCuts, shattered } from './elements.js'
 import { grain } from './surfaces.js'
 
 const { PI, sin, cos } = Math,
@@ -26,6 +26,8 @@ function sigil(scene) {
     shade: { value: 0 },
     fade: { value: 1 },
     noiseMap: { value: grain() },
+    cutCount: { value: 0 },
+    cuts: { value: Array.from({ length: maxIceCuts }, () => new T.Vector3()) },
   }
   const material = new T.ShaderMaterial({
     uniforms,
@@ -33,13 +35,16 @@ function sigil(scene) {
     depthWrite: false,
     side: T.DoubleSide,
     vertexShader: `
-    varying vec2 q;
+    varying vec2 q, worldXZ;
     void main(){
       q=2.*uv-1.;
+      worldXZ=position.xz;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragmentShader: `
     uniform sampler2D noiseMap;
+    uniform int cutCount;
+    uniform vec3 cuts[${maxIceCuts}];
     vec2 nucleus(vec2 cell){
       return .17+.66*fract(sin(vec2(dot(cell,vec2(23.42,57.3)),dot(cell,vec2(11.9,37.1))))*15439.);
     }
@@ -57,7 +62,7 @@ function sigil(scene) {
     }
     uniform vec3 tint;
     uniform float clock,shade,fade;
-    varying vec2 q;
+    varying vec2 q, worldXZ;
     float band(float r,float s){return 1.-smoothstep(.006,.021,abs(r-s));}
     void main(){
       float r=length(q);
@@ -76,6 +81,11 @@ function sigil(scene) {
         body=.34+.32*n;
         shine=(1.-abs(q.y))*(.19+.23*sin(6.*clock+q.x*18.+n*9.));
       }else if(shade<1.5){
+        for(int i=0;i<${maxIceCuts};i++){
+          if(i>=cutCount) break;
+          vec2 offset=worldXZ-cuts[i].xy;
+          if(dot(offset,offset)<=cuts[i].z) discard;
+        }
         float cracks=fracture(q*3.3+n*.055);
         body=.29+.55*stone;
         shine=cracks*.65+pow(max(0.,cos(6.*a+sin(11.*r)*.08)),24.)*.25;
@@ -250,6 +260,9 @@ export function fieldEffects(scene, fx) {
       m.visible = true
       m.material.uniforms.clock.value = t
       m.material.uniforms.fade.value = fade
+      const { cutCount, cuts } = m.material.uniforms
+      cutCount.value = o.cuts?.length || 0
+      o.cuts?.forEach(({ x, z, r }, i) => cuts.value[i].set(x, z, r * r))
 
       if (o.blast) {
         fx.erupt(floor(o, 0.37), r, cap((clock - o.blast) / 690))
@@ -282,6 +295,17 @@ export function fieldEffects(scene, fx) {
             height: 0.32 + 0.5 * cos(i * 7.32) ** 2,
           })
           const q = point.copy(ice.base)
+          if (shattered(o, ice.base)) {
+            const cut = o.cuts.find(c => (q.x - c.x) ** 2 + (q.z - c.z) ** 2 <= c.r ** 2)
+            const u = cap((clock - cut.at) / 490)
+            if (u < 1) {
+              q.x += sin(a) * u * 0.9
+              q.z += cos(a) * u * 0.9
+              q.y += 5 * u * (1 - u)
+              shard(q, 0xcaffff, 1 - u, 0.14, ice.height * 0.7, 0.1, a + u * tau, u * 3)
+            }
+            continue
+          }
           const h = ice.height * fade * cap(t * 3 + 0.4)
           q.y += h * 0.38
           shard(q, 0x9eefff, fade, 0.16, h, 0.13, a, 0.41)

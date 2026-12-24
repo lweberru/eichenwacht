@@ -305,10 +305,10 @@ export function assign(p, i, k) {
   return true
 }
 
-export function shortcut(p, k, now = 0) {
+export function shortcut(p, k, now = 0, technique) {
   if (Object.hasOwn(arts, k) && canBind(p, k)) {
     const a = arts[k]
-    const reason = now ? artStatus(p, k, now).reason : ''
+    const reason = now ? artStatus(p, k, now, technique).reason : ''
     return { key: k, art: k, title: a.name, image: k, hint: a.description, reason, locked: !!reason }
   }
   const v = choices.get(k)

@@ -16,7 +16,13 @@ export const zonesOfMagic = {
   trap: { r: 3.4, trigger: 1.15, heat: true, duration: 60, limit: 3, damage: 55 },
 }
 Object.assign(fieldMagic, zonesOfMagic)
+// A team has at most five members. A single frost field lasts less
+// than one Groundbreaker cooldown. Share this bound with the shader.
+export const maxIceCuts = 8
+export const shattered = (o, point) => o.cuts?.some(c =>
+  (point.x - c.x) ** 2 + (point.z - c.z) ** 2 <= c.r ** 2)
 export function insideField(o, point, def = zonesOfMagic[o.key], padding = 0) {
+  if (shattered(o, point)) return false
   const x = point.x - o.x,
     z = point.z - o.z
   if (!def.width) return x * x + z * z <= (def.r + padding) ** 2

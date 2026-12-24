@@ -1,4 +1,4 @@
-import { activeSchool, artLayout, artCooldown as cooldownFor, schools as books } from './martialRack.js'
+import { comboBadge, currentArt, activeSchool, artLayout, artCooldown as cooldownFor, schools as books } from './martialRack.js'
 import { hasSource } from './i18n.js'
 import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
@@ -242,7 +242,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
     box.classList.toggle('staff', !activeSchool(p))
     if (!selected || lastGroup !== group) selected = remembered[group] || remembered.melee
     lastGroup = group
-    const art = arts[selected], learned = p.arts?.includes(selected)
+    const art = currentArt(state, selected, getTarget()), learned = p.arts?.includes(selected)
     const section = sectionOf(selected)
     const ranged = art.group === 'ranged'
     const count = p.arts?.filter(id => arts[id]?.group === art.group).length || 0
@@ -295,6 +295,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
       for (const [id, b] of Object.entries(choices)) {
         b.hidden = sectionOf(id) !== section
         if (b.hidden) continue
+        comboBadge(b, id, state, getTarget())
         const wait = cooldownFor(p, id, now)
         const known = p.arts?.includes(id)
         b.setAttribute('aria-pressed', String(selected === id))
@@ -341,6 +342,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
     tree.hidden = selected !== 'F03' || !learned
     tree.disabled = use.disabled = !!reason
     if (use.dataset.art !== selected) use.dataset.art = selected
+    comboBadge(use, selected, state, getTarget())
     use.classList.toggle('aiming', own?.id === selected)
     if (own?.id === selected)
       use.style.setProperty('--progress', 100 * (now - own.at) / Math.max(1, own.until - own.at) + '%')
@@ -351,6 +353,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
   }
 
   return {
+    target: getTarget,
     show(group) {
       select(remembered[group])
       open(true)

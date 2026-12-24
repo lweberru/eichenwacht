@@ -235,7 +235,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 ## Kampfprobe in Lichtfurt
 
-In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K öffnet die Kampfkünste.
+In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
 
@@ -244,6 +244,14 @@ Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfs
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
 
 Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
+
+Ein goldener Rand zeigt die Restzeit für eine Folgeaktion. Bleibe bei gezielten Angriffen am selben Gegner. Mit Beginn der Folgeaktion verbrauchst du die Gelegenheit auch bei einem Fehlschlag. Beim Waffenwechsel verfallen offene Kombinationen.
+
+Ansturm → Schockschlag (3 s) · Blutiger Schnitt → Lebensentzug (6 s) · Blutiger Schnitt → Hinrichtung (6 s) · Finte → Blutrausch (5 s) · Schildstoß → Ansturm (3 s) · Eiserne Haut → Leibwache (5 s)
+
+Jägermal → Meisterschuss (8 s) · Festpinnen → Brandpfeil (3 s) · Giftpfeil → Dauerbeschuss (6 s) · Schattenmantel → Meisterschuss (in Tarnung) · Fangschlinge → Explosivpfeil (4 s) · Rauchfalle → Windlauf (5 s)
+
+Bodenbrecher zersplittert die Eisfläche eines Teammitglieds nur dort, wo sich beide Flächen überschneiden. Gefrorenes Wasser bleibt stabil. Verwunden erhöht die Heilhemmung bei einem durch Giftpfeil eines Teammitglieds vergifteten Monster auf 50 %.
 
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 

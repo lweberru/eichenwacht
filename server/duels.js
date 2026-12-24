@@ -3,6 +3,7 @@ import { dist } from '../client/world.js'
 import { depthAt, sight } from '../client/depths.js'
 import { combatTime } from '../client/survival.js'
 import { maxima } from '../client/progression.js'
+import { elixirs } from '../client/arcana.js'
 import { invisible } from './karma.js'
 
 const center = { x: -56, z: 152, r: 15 }
@@ -11,6 +12,7 @@ const available = (g, s) =>
   s &&
   !s.away &&
   !s.match &&
+  !(g.martial && (s.art || s.pendingCast)) &&
   !s.p.room &&
   !s.p.trip &&
   !s.p.death &&
@@ -148,6 +150,7 @@ export class Duels {
         'lifeflow',
         'hidden',
         'ward',
+        ...(arena.martial ? ['aegis', 'brace', 'aimUntil', ...Object.keys(elixirs)] : []),
         'invisibleUntil',
         'slow',
         'disguiseUntil',
@@ -229,7 +232,10 @@ export class Duels {
   }
   exit(m, s, text) {
     const { fighter, side } = m.players.get(s)
-    fighter.p.hp = 0
+    // Surrender and disconnect must drop banners, fields and bodyguard
+    // links immediately, even when teammates continue fighting this tick.
+    if (m.arena.martial && fighter.p.hp > 0) m.arena.die(fighter.p)
+    else fighter.p.hp = 0
     m.arena.online.delete(s.p.id)
     const ids = m.arena.db.teams[side]
     if (ids) ids.splice(ids.indexOf(s.p.id), 1)

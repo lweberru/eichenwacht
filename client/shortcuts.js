@@ -1,4 +1,4 @@
-import { activeSchool, artCooldown } from './martialRack.js'
+import { activeSchool, artCooldown, currentArt } from './martialRack.js'
 import { slotKey } from './keyboard.js'
 import { remaining, techniques, cooldownDial } from './combat.js'
 import { spellStatus } from './spellRack.js'
@@ -239,11 +239,11 @@ export function material(p, key, row, button) {
   )
 }
 
-export function refreshBar(bar, p, icon, now) {
+export function refreshBar(bar, p, icon, now, state, focus) {
   for (const i of slots) {
     const b = bar.children[i - 1],
       k = binding(p, i),
-      v = shortcut(p, k, now)
+      v = shortcut(p, k, now, state && currentArt(state, k, focus))
     const ranged = weapons[v.mode || v.switchTo || gear[k]?.slot]?.group === 'ranged'
     const count = ranged ? (p.freeCombat ? '∞' : availableSupply(p, 'arrow')) : v.count
     const spellIssue = v.spell ? spellStatus(p, v.spell, now).reason : ''

@@ -655,6 +655,18 @@ export class Game {
   cancelArt(session, reason) {
     interruptArt(this, session, reason)
   }
+  canShatterIce(p) {
+    return this.fields.iceOverlap(p).length > 0
+  }
+  shatterIce(p, targets, normal, spent) {
+    this.fields.shatter(p, targets, normal, spent)
+  }
+  woundStrength(p, target) {
+    if (target.name) return 0.35
+    const poisoned = this.war.list.some(e => e.id === 'F07' && e.target === target && e.total > 0 &&
+      e.until > this.now && e.source !== p && allied(p, e.source) && samePlane(p, e.source))
+    return poisoned ? 0.5 : 0.4
+  }
   healing(p, amount) {
     return this.war ? this.war.healing(p, amount) : amount
   }
@@ -2747,6 +2759,7 @@ export class Game {
         reserved: claim?.until > this.now,
       })),
       scout: this.scout(p),
+      artCombos: this.martial ? this.war.comboView(p) : undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
       cool: Math.max(0, s.next - this.now),
     }

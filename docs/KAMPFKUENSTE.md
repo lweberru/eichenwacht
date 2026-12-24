@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P06 umgesetzt.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P07 umgesetzt.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Nächster Schritt P07** · Persönliche und gemeinsame Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
+**Nächster Schritt P08** · Regel- und Szenarioprüfungen abschließen, Vergleichskämpfe mit 1.1.9, Materialbilanz, Mehrspielerlast, Browser und echtes iPad Air getrennt belegen. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -39,7 +39,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P04 Jägerbuch vervollständigen. Siehe F01–F25.
 - [x] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
 - [x] P06 Beide Bücher, Leisten, deutsche und englische Texte, Symbole, Bewegungen und Effekte. Grafiklose G01–G10 prüfen.
-- [ ] P07 Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler.
+- [x] P07 Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler.
 - [ ] P08 Vergleichskämpfe, Materialbilanz, Mehrspielerbetrieb, Geräteprüfungen, Handbuch und Dokumentation abschließen.
 - [ ] P09 Beide Schulen gemeinsam veröffentlichen, wenn beauftragt. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
 
@@ -421,14 +421,14 @@ Feindliche Flächen können getarnte, bereits rechtmäßig angreifbare PvP-Gegne
 
 Bei N07 → N03 sinkt die Mindestdistanz auf 2 m, wenn der Schildstoß den Gegner tatsächlich mindestens 1 m bewegt hat. Ein direkt an einer Wand gestoppter Stoß löst die Folge nicht aus. Bei F19 → F12 bleiben Warnung, Sichtprüfung und Deckung wirksam.
 
-### Sechs Gruppenaktionen zur späteren Prüfung
+### Sechs Gruppenaktionen
 
-- [ ] Eisfläche → N22 zersplittert Eis in der Überschneidung. Einmalig 80 % zusätzlicher Waffenschaden, im PvP höchstens 5 % des maximalen Ziellebens. Dort endet die Eisfläche. Gefrorenes Wasser bleibt unberührt.
-- [ ] F04 → Feuerwand hält das Ziel im Feuer.
-- [ ] N05 → F12 nutzt die geschwächte Verteidigung.
-- [ ] Verspotten → F24 bindet Monster im Zielgebiet.
-- [ ] Lebensstrom → N12 gleicht das Opfer allmählich aus.
-- [ ] F07 → N11 erhöht die Heilhemmung gegen Monster von 40 auf 50 %. Im PvP bleiben maximal 35 %.
+- [x] Eisfläche → N22 zersplittert Eis in der Überschneidung. Einmalig 80 % zusätzlicher Waffenschaden, im PvP höchstens 5 % des maximalen Ziellebens. Dort endet die Eisfläche. Gefrorenes Wasser bleibt unberührt.
+- [x] F04 → Feuerwand hält das Ziel im Feuer.
+- [x] N05 → F12 nutzt die geschwächte Verteidigung.
+- [x] Verspotten → F24 bindet Monster im Zielgebiet.
+- [x] Lebensstrom → N12 gleicht das Opfer allmählich aus.
+- [x] F07 → N11 erhöht die Heilhemmung gegen Monster von 40 auf 50 %. Im PvP bleiben maximal 35 %.
 
 Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
@@ -438,7 +438,7 @@ Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 - [x] B öffnet das Buch der aktiven Waffe. Über Reiter alle drei Bücher einsehen. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten.
 - [x] Bestehende Belegungen bewahren. Je Stil getrennt speichern. Maus, Tastatur, Ziehen auf die Schnellleiste, Touch bei gehaltenem Steuerknüppel, Hoch- und Querformat testen. Die letzten 250 ms der Aktionspause puffern maximal eine bereite Eingabe. Bei Waffenwechsel keine alte Eingabe versehentlich ausführen.
-- [ ] Fehlenden Rang, Lehrort oder Fundklasse, Material mit Ist/Soll und Bezugsquelle, Ausdauer, Restzeit und Abbruchgrund zeigen. Zielwahl für Gegner, Boden, Selbst und Team getrennt prüfen. Vorbereitung, Warnung und Kombinationsrand optisch unterscheiden.
+- [x] Fehlenden Rang, Lehrort oder Fundklasse, Material mit Ist/Soll und Bezugsquelle, Ausdauer, Restzeit und Abbruchgrund zeigen. Zielwahl für Gegner, Boden, Selbst und Team getrennt prüfen. Vorbereitung, Warnung und Kombinationsrand optisch unterscheiden.
 - [x] Texte, Hilfen, Beschreibungen, Trainingsfortschritt und Handbuch in die vorhandenen deutschen und englischen Abläufe aufnehmen. Namen und Zahlen aus einer gemeinsamen Quelle beziehen.
 
 ## Grafiklose
@@ -497,8 +497,8 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - [ ] T01 Je Fähigkeit Erfolg, Fehlschlag, fehlendes Material, falsche Waffe, Ranggrenze, Pause, Zielverlust, Tod, Abbruch und Wiederanmeldung prüfen. Verbrauch, Übungen und Belohnungen je Aktion kontrollieren. Bestehende Spielstände in einer isolierten Kopie prüfen.
 - [ ] T02 Nahkampf gegen Magie mit Frostlanze, N09, N03, N10, N05, Mondschutz und Windwirbel. Deckung, Distanz und Reaktionsfenster beider Seiten prüfen.
 - [ ] T03 Fernkampf gegen drei Orks und Häuptling mit F04, F19, F12, F24, F09, F02, F08 und F13. Munition, Ausdauer, Rückzug und Gegnerverfolgung prüfen.
-- [ ] T04 Dreiergruppe am Weltboss mit Verspotten, N24, F05, F11, Lebensstrom, N18, F12 und Sternenwall. Tankwechsel, Schutzgrenzen und Gruppenheilung prüfen.
-- [ ] T05 Missbrauchsprobe mit Mondschutz, Lebensstrom, N25, Waffenwechsel, F19 und F12. Mehrere Angreifer, dauerhafte Kontrolle, Begleiter, geschützte Zonen, doppelte Eingaben und Abmeldung einbeziehen.
+- [x] T04 Dreiergruppe am Weltboss mit Verspotten, N24, F05, F11, Lebensstrom, N18, F12 und Sternenwall. Tankwechsel, Schutzgrenzen und Gruppenheilung prüfen.
+- [x] T05 Missbrauchsprobe mit Mondschutz, Lebensstrom, N25, Waffenwechsel, F19 und F12. Mehrere Angreifer, dauerhafte Kontrolle, Begleiter, geschützte Zonen, doppelte Eingaben und Abmeldung einbeziehen.
 - [ ] T06 Bestehende Vergleiche unter `tools/balance.mjs`, `tools/gear-balance.mjs`, `tools/magic-balance.mjs` und `tools/magic-fights.mjs` auf Eignung prüfen. 1.1.9 und Entwurf mit gleichen Startwerten, Zufallsfolgen und vertauschten Seiten vergleichen. Ränge 0, 10, 25, 50, 75 und 100, alle Waffen und Ausrüstungsstufen, mehrere Distanzen, Bewegung und Stand, mit und ohne Vorräte sowie Mischfiguren.
 - [ ] T07 Siege, Kampfdauer, Zeit ohne Gegenwehr, Fluchten, verbleibende Ressourcen, Kosten in Gold und Materialsammelzeit pro Kampf getrennt für Einzelgegner, Gruppen, Champions, Bosse und PvP auswerten. Zielrichtung bei gleichwertigen Figuren ist 52:48 für Krieger gegen Schützen, Schützen gegen Magier und Magier gegen Krieger, Spiegelduelle 50:50. Stichprobengröße und Unsicherheit ausweisen. Keine pauschale Erhöhung von Monsterleben oder -schaden.
 - [ ] T08 Bestehende Prüfungen wie `tests/tactical_combat.test.js`, `tests/blade_balance.test.js`, `tests/effects3d.test.js`, `tests/touchplay.test.js` ergänzen. Neue Tests in die explizite Liste aufnehmen. Gesamtlauf, Handbuch, Browser und echtes iPad Air getrennt belegen.
@@ -535,7 +535,7 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - N10 betäubt für 1 s plus 20 ms je Waffenrang. N22 trifft bis zu fünf Gegner und wirft gewöhnliche Monster 2 s, Champions 1 s und Spieler höchstens 0,8 s um. Bosse erhalten den Schaden und behalten ihre Bewegungsfreiheit.
 - N16 wirkt in 3 m bei sechs getrennten Treffern alle 0,5 s. Das Limit von sechs Gegnern gilt über die gesamte Aktion. N19 wirkt in 8 m. Außerhalb der Arena ziehen diese Flächen und N22 nur ausdrücklich anvisierte Spieler in den Kampf.
 - N24 erhöht die normale Ausdauerregeneration im Wirkungsbereich um 50 %. Mehrere Banner wirken nur einmal. N08 verteilt einen bereits abgewehrten Treffer einmalig. Schildboni erfordern einen ausgerüsteten Schild.
-- Die Leisten und Symbole wurden in P06 ergänzt. Kombinationen und die Initiative für computergesteuerte Spieler gehören zu P07.
+- Die Leisten und Symbole wurden in P06 ergänzt. P07 ergänzt Kombinationen und die Initiative für computergesteuerte Spieler.
 
 **Einzelmessung vom 24.12.2026** · Rang 20 je Waffenart, Startwerte der Attribute, Standardwaffen, unbewegter Bär, mittlere Schadensstreuung, Treffer ohne kritischen Schaden. Der Test misst die Aktionspause ab Eingabe und den Lebensverlust. Grundangriff und erste Waffentechnik ergaben in allen acht Fällen dieselben Werte wie in 1.1.9. Gemessen wurde in 10-ms-Schritten. Im regulären Spiel erfolgt die Auflösung mit dem nächsten Spieltakt.
 
@@ -561,5 +561,6 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P04 | 24.12.2026 · F01–F25 mit Bogen und Armbrust, vier Buchgruppen, Schussserien, Tarnung, Späherblick, Fallen und Flächen. 819 Tests einschließlich 46 Jägerbuchtests und acht Feldtests sowie Handbuchprüfung bestanden. Chromium mit Maus, Touch und Alt+K, Dauerbeschuss und Windlauf, Hoch- und Querformat. F22 mit Escape ohne Verbrauch abgebrochen, danach per Touch in 3,5 m Radius mit zwei Jagdschnüren und einer Meisterspitze platziert. | Bewegungen und Effekte vorläufig. Einzelabnahme, Gesamtbalance und echtes iPad stehen aus. |
 | P05 | 24.12.2026 · Beide Lehrer und Übungsplätze, Unterricht, Lehrbücher und Leder als Beute, Rezepte, Handel und gebundene Vorräte. 847 Tests einschließlich 12 Prüfungen zu Unterricht und Vorrat, neun zu Wirtschaft und sieben zu Beute sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K, Unterricht bei beiden Lehrern, Zielscheibe, Brandpfeil, Handwerk und Rucksack. | P06 als Nächstes. Für die Lehrer werden vorhandene Figurenmodelle genutzt. Die endgültige Gestaltung, beide Sprachen, Leisten, Kombinationen, Gesamtbalance und echte Geräteprüfung stehen aus. |
 | P06 | 24.12.2026 · 864 Tests einschließlich sechs zu Leisten, vier zur Darstellung, zwei zu Symbolen und fünf zur Sprache sowie Handbuchprüfung bestanden. In Chromium Wechsel aller drei Bücher, Ziehen auf Schnellplätze, Touch-Belegung, Sortieren, Unterricht, Windlauf mit gehaltenem Steuerknüppel und Willenskraft bei Betäubung geprüft. G01 bei 32 px, Graustufen und Abklingkreis geprüft. | G02–G10 technisch integriert, visuelle Endabnahme je Fähigkeit und echtes iPad Air offen. Für die Lehrenden und Plätze bleiben die Modelle aus P05. Eissplitter und goldener Kombinationsrand folgen in P07. |
+| P07 | 24.12.2026 · Alle zwölf persönlichen Folgen und sechs Gruppenaktionen einschließlich der teilweisen Zerstörung einer Eisfläche und stärkerer Heilhemmung im Team. Duellkopien sind von Vorräten und fremden Stärkungen getrennt. Computergesteuerte Spieler nutzen regulären Unterricht, Lehrbücher, Handwerk, Markt, Zielprüfung und Kosten. Nachweise in `tests/artCombos.test.js`, `tests/groupArts.test.js`, `tests/martialIntegration.test.js` und `tests/agentMartial.test.js`. | 901 Prüfungen im ersten Lauf bestanden. Unter paralleler Browserlast lief der Netzwerktest ins Zeitlimit. Im getrennten Lauf bestanden beide Netzwerkprüfungen und alle 15 Kombinationstests einschließlich vier zusätzlicher Fälle. Insgesamt 906 verschiedene Prüfungen sowie die Handbuchprüfung. Im englischen Chromium-Client goldenen Rand für N02 → N08, 5 s Restzeit und Ablauf geprüft. |
 
 **Messung P06.** Isolierter Effektaufbau in Node 22 nach 1.000 Aufwärm- und 3.000 Messschritten. Zehn gleichzeitige N03/F12 benötigen vor und nach P06 zwei Zeichenaufrufe und 1.530 Dreiecke bei 0,015 ms im 95. Perzentil. Für N06/N18/N17/N24/N25/F04/F17/F22/F24/F25 bleiben es drei Aufrufe, die Spitze steigt von 3.046 auf 3.086 Dreiecke und das 95. Perzentil von 0,078 auf 0,082 ms. `martialFX.js` wächst von 19.630 auf 24.429 Byte. Die Zahlen betreffen allein den Aufbau der Geometrie. Bildrate und Bildpausen werden getrennt geprüft.

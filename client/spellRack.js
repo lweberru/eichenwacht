@@ -1,4 +1,4 @@
-import { activeSchool, artCategories, artLayout, artStatus, artCooldown } from './martialRack.js'
+import { comboBadge, currentArt, activeSchool, artCategories, artLayout, artStatus, artCooldown } from './martialRack.js'
 import { hasSource } from './i18n.js'
 import { arts } from './martial.js'
 import { spells, names } from './world.js'
@@ -37,7 +37,7 @@ export function spellStatus(p, key, now, enchants = activeEnchants(p)) {
   return { reason, wait, badge, missingId, mana }
 }
 
-export function spellRack(send, cast, notice, icon, openBook) {
+export function spellRack(send, cast, notice, icon, openBook, getTarget) {
   const panel = document.querySelector('#spell-rack'),
     hud = panel.parentNode
   const get = (id) => panel.querySelector('#rack-' + id)
@@ -62,7 +62,7 @@ export function spellRack(send, cast, notice, icon, openBook) {
   const shortTitle = { combat: 'Kampf', support: 'Heil & Schutz', utility: 'Rest' }
 
   const catalog = () => school ? arts : spells
-  const status = (key, enchants) => school ? artStatus(state.me, key, state.now) : spellStatus(state.me, key, state.now, enchants)
+  const status = (key, enchants) => school ? artStatus(state.me, key, state.now, currentArt(state, key, getTarget())) : spellStatus(state.me, key, state.now, enchants)
   const layoutFor = p => school ? artLayout(p, school) : spellRackLayout(p)
   const locked = () => notice(school ? 'Favoriten nur außerhalb des Kampfes ändern.' : 'Zauberleiste nur außerhalb des Kampfes ändern.', 'bad')
 
@@ -178,7 +178,7 @@ export function spellRack(send, cast, notice, icon, openBook) {
             info.classList.toggle('warn', !!st.reason)
             return st.reason
               ? catalog()[key].name + ' · ' + st.reason
-              : catalog()[key].name + ' · ' + (school ? arts[key].sp + ' AU' : st.mana + ' MP')
+              : catalog()[key].name + ' · ' + (school ? currentArt(state, key, getTarget()).sp + ' AU' : st.mana + ' MP')
           })()
         : (info.classList.remove('warn'),
           terrain ? 'Ziel am Boden wählen' : total + '/' + maxRackTotal + (school ? ' Favoriten' : ' Zauber'))
@@ -296,9 +296,10 @@ export function spellRack(send, cast, notice, icon, openBook) {
     }
     for (const b of list.querySelectorAll('button[data-rune]')) {
       const k = b.dataset.rune,
-        s = catalog()[k],
+        s = school ? currentArt(state, k, getTarget()) : spells[k],
         field = terrain && !!fieldMagic[k]
       const { reason, wait, badge, missingId, mana } = status(k, enchants)
+      if (school) comboBadge(b, k, state, getTarget())
       const mode = selecting
         ? 'sort'
         : !school && !p.book.includes(k)
@@ -312,7 +313,7 @@ export function spellRack(send, cast, notice, icon, openBook) {
                 : 'ready'
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
       const desc = school ? s.description : spellText(p, k, s, state.now)
-      const sig = [mode, selected === k, field, reason, badge, missingId, mana, desc].join('/')
+      const sig = [mode, selected === k, field, reason, badge, missingId, mana, s.sp, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = field ? 'field.' + k : k

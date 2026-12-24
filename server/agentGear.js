@@ -1,3 +1,4 @@
+import { arts, availableSupply } from '../client/martial.js'
 import { weapons, rank } from '../client/progression.js'
 import { gear, usable, worn, matching } from '../client/gear.js'
 import { thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
@@ -32,7 +33,10 @@ export function chooseWeapon(g, s, a, intent, distance) {
     const v = worn(p, w.group)
     if (v ? v.slot !== mode : w.item) continue
     if (mode === 'magic' ? p.mp < 5 : p.sp < 5) continue
-    const suitable = distance <= 3 ? w.group === 'melee' : distance <= w.range
+    const charge = g.martial && w.group === 'melee' && distance >= arts.N03.min && distance <= arts.N03.range &&
+      p.arts?.includes('N03') && rank(p, mode) >= arts.N03.rank && !(p.cooldowns?.N03 > g.now) &&
+      p.sp >= arts.N03.sp && availableSupply(p, 'powerBalm') > 0
+    const suitable = distance <= 3 ? w.group === 'melee' : distance <= w.range || charge
     const value =
       (suitable ? 45 : 0) +
       (mode === intent ? 10 : 0) +
