@@ -361,6 +361,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
+- [ ] Planungsstand vom 24.12.2026 · [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) mit 25 Nahkampf- und 25 Fernkampffähigkeiten. Nur Entwurf. Stand und nächste Entscheidung stehen am Anfang der Checkliste.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.

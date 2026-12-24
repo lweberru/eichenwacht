@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Geplante Kampfkünste · 24.12.2026
+
+[Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Der Planungsauftrag umfasst ausschließlich Dokumentation. Keine Umsetzung, Produktion oder Veröffentlichung von Spielinhalten beauftragt.
+
 ## Letzter bestätigter Stand
 
 Am **23. Dezember 2026** wurde **1.1.9** aus [70d0702](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9) veröffentlicht. Alle **703 Tests** und die Handbuchprüfung sind bestanden. Die Spielwelt wurde unmittelbar vor dem Update privat gesichert. Prüfsumme und Probeladen mit der neuen Version waren erfolgreich. OpenTofu ersetzte nur die beiden Release-Schritte. Der anschließende Plan war leer.
