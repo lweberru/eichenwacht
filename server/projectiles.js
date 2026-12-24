@@ -57,6 +57,7 @@ export class Projectiles {
               !sight(origin, m)
             )
               return
+            if (m.type === 'dummy' && g.martial && !g.arena) return resolve(m)
             if (m.name) {
               if (!victim || victim.match || victim !== g.online.get(m.id) || m.jail || safe(m)) return
               if (source.name && !g.canPvP(source, m)) return

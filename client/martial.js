@@ -1,6 +1,7 @@
 import { rank, weapons } from './progression.js'
 
 export const martialItems = {
+  leather: 'Leder',
   weaponOil: 'Waffenöl',
   leatherWrap: 'Lederwickel',
   powerBalm: 'Kraftsalbe',
@@ -193,3 +194,9 @@ hunter(25, 'Geist des Falken', ranger, 36, 'SJMM', 120, [600, 600],
 export function schoolRank(p, art) {
   return Math.max(...Object.keys(weapons).filter(k => weapons[k].group === art.group).map(k => rank(p, k)))
 }
+
+// This pouch never enters inventory, trade, death bags or guild storage.
+export const starterSupplies = {
+  weaponOil: 15, leatherWrap: 10, powerBalm: 10, arrow: 40, fireTip: 5, huntingCord: 10,
+}
+export const availableSupply = (p, key) => (p.bag[key] || 0) + (p.artSupplies?.[key] || 0)

@@ -17,6 +17,8 @@ import {
 import { costText, wears, thresholdWear, weaponKey, damageRange, critChance } from './combat.js'
 import { runes, runeFits, ENCHANT_SKILL } from './enchanting.js'
 import { weapons, decimal, skillValue } from './progression.js'
+import { catalog, manuals } from './martialEconomy.js'
+import { arts, availableSupply, martialItems, schoolRank } from './martial.js'
 import { names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
@@ -43,7 +45,11 @@ export function duration(p, now) {
   return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0')
 }
 const sections = ['Alle', 'Waffen', 'Schutz', 'Vorräte', 'Kräuter', 'Rohstoffe', 'Rollen', 'Sonstiges']
+const trialSections = [...sections.slice(0, -1), 'Kampfmittel', 'Lehrbücher', 'Sonstiges']
 function section(k) {
+  if (k === 'leather') return 'Rohstoffe'
+  if (manuals[k]) return 'Lehrbücher'
+  if (Object.hasOwn(martialItems, k)) return 'Kampfmittel'
   if (gear[k]) return gear[k].damage ? 'Waffen' : 'Schutz'
   if (k.startsWith('scroll_')) return 'Rollen'
   if (herbs[k]) return 'Kräuter'
@@ -60,6 +66,7 @@ const fold = (text) =>
     .replace(/[\u0300-\u036f]/g, '')
 const active = (p, k) => gear[k] && equipped(p, gear[k].slot)?.id === k
 export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' } = {}, tags = {}) {
+  const { names } = catalog(p.arts)
   const words = fold(search).trim().split(/\s+/)
   const keys = Object.keys(p.bag).filter((k) => names[k] && p.bag[k] > 0)
   if ((p.torchLeft || burning(p, now)) && !keys.includes('torch')) keys.push('torch')
@@ -87,9 +94,12 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
           ? byTier(a, b)
           : sort === 'Name'
             ? 0
-            : sections.indexOf(section(a)) - sections.indexOf(section(b)) || byTier(a, b)
+            : trialSections.indexOf(section(a)) - trialSections.indexOf(section(b)) || byTier(a, b)
     return delta || t(names[a]).localeCompare(t(names[b]), language())
   })
+}
+function dragBinding(k) {
+  return Object.hasOwn(martialItems, k) ? '' : ' data-drag="' + (k === 'potion' ? 'act8' : k) + '"'
 }
 function description(p, now, k, { button, tags }) {
   if (!k) return '<div class="pack-empty">Andere Kategorie wählen oder Suche löschen.</div>'
@@ -127,7 +137,7 @@ function description(p, now, k, { button, tags }) {
         ENCHANT_SKILL +
         '.</small></details>'
       : ''
-  const detail = v
+  let detail = v
     ? properties(v) +
       (v.damage && wears(v.slot)
         ? ' · Schärfe ' + (thresholdWear - (p.wear?.[k] || 0)) + '/' + thresholdWear
@@ -145,7 +155,7 @@ function description(p, now, k, { button, tags }) {
         : k.startsWith('scroll_')
           ? 'Bei Alrik in Lichtfurt lernen'
           : tags[k] || herbs[k]?.[2] || (k === 'gold' ? 'Zahlungsmittel' : 'Rohstoff')
-  const use = v
+  let use = v
     ? active(p, k)
       ? '<b class="sys">Angelegt</b>'
       : button(usable(p, v) ? 'Anlegen' : 'Gesperrt', 'equip', k, !usable(p, v))
@@ -166,10 +176,17 @@ function description(p, now, k, { button, tags }) {
                   : k === 'chest'
                     ? '<button data-go="home">Hausbau</button>'
                     : '<button data-use="' + k + '">Verwendung</button>'
+  const id = manuals[k]
+  const lesson = arts[id]
+  if (lesson) {
+    const studied = p.arts?.includes(id)
+    const school = lesson.group === 'melee' ? 'Kriegerbuch' : 'Jägerbuch'
+    detail = school + ' · Rang ' + lesson.rank + ' · ' + lesson.description
+    use = button(studied ? 'Erlernt' : 'Lehrbuch lesen', 'learnArt', id, studied || schoolRank(p, lesson) < lesson.rank)
+  } else if (k === 'leather') detail = 'Für Lederwickel und Jagdschnüre. Von Wildtieren oder vom Markt.'
+  else if (Object.hasOwn(martialItems, k)) detail = 'Kampfmittel · Für deine erlernten Fähigkeiten'
   return (
-    '<div class="pack-detail" data-drag="' +
-    (k === 'potion' ? 'act8' : k) +
-    '">' +
+    '<div class="pack-detail"' + dragBinding(k) + '>' +
     art(k, p.enchants?.[k]) +
     '<div><strong>' +
     gearName(k) +
@@ -180,7 +197,7 @@ function description(p, now, k, { button, tags }) {
     '</small></div><div class="pack-ops">' +
     use +
     (v ? '<button data-inspect="' + k + '">Details</button>' : '') +
-    pin(p, k) +
+    (Object.hasOwn(martialItems, k) ? '' : pin(p, k)) +
     '</div></div>'
   )
 }
@@ -199,9 +216,8 @@ export function fillPack(main, p, now, filters, ui, reset = false) {
         return (
           '<button data-pack="' +
           k +
-          '" data-drag="' +
-          (k === 'potion' ? 'act8' : k) +
-          '" aria-pressed="' +
+          '"' + dragBinding(k) +
+          ' aria-pressed="' +
           (k === filters.selected) +
           '" title="' +
           names[k] +
@@ -239,11 +255,12 @@ export function inventory(p, now, filters) {
         ? 'Spezialangriff · 1 Sternkraut (' + (p.bag.herb || 0) + ' im Gepäck)'
         : weapons[mode].group === 'ranged'
           ? 'Spezialschuss · 1 Pfeil (' +
-            (p.bag.arrow || 0) +
+            availableSupply(p, 'arrow') +
             ' im Gepäck). Im PvP bremst dich das Schießen kurz. Für volle Wirkung vor dem Schuss 0,25 s stillstehen.'
           : 'Ringen braucht nur Ausdauer'
   const range = damageRange(set.damage)
   const critPct = Math.round(critChance(p, mode) * 100)
+  const reserve = Object.entries(p.artSupplies || {}).filter(([, n]) => n > 0)
   return (
     '<div class="pack-top"><strong>' +
     (set.weapon ? gearName(set.weapon.id) : set.name) +
@@ -260,13 +277,18 @@ export function inventory(p, now, filters) {
     (p.bag.gold || 0) +
     '</b></div>' +
     '<div class="pack-links"><button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button><button data-loot-guide="true">Beutechancen ›</button></div>' +
+    (reserve.length
+      ? '<details class="ui-fold"><summary>Startvorrat · an diese Figur gebunden</summary><p>' +
+        reserve.map(([k, n]) => catalog(true).names[k] + ' × ' + n).join(' · ') +
+        '</p><small>Wird zuerst verbraucht. Verkaufen oder weitergeben kannst du nur den Inhalt des Rucksacks.</small></details>'
+      : '') +
     '<div class="pack-filter"><input type="search" id="pack-search" placeholder="Gegenstand oder Wirkung suchen" aria-label="Rucksack durchsuchen" autocomplete="off"><select id="pack-sort" aria-label="Sortierung">' +
     ['Gruppe', 'Name', 'Menge', 'Seltenheit']
       .map((k) => '<option ' + (filters.sort === k ? 'selected' : '') + '>' + k + '</option>')
       .join('') +
     '</select><span id="pack-number"></span></div>' +
     '<div class="pack-tabs">' +
-    sections.map((k) => '<button data-group="' + k + '">' + k + '</button>').join('') +
+    (p.arts ? trialSections : sections).map((k) => '<button data-group="' + k + '">' + k + '</button>').join('') +
     '</div>' +
     '<div class="pack-grid" data-scroll></div><div id="pack-preview"></div>' +
     '<div class="pack-foot"><span>Symbole auf die Leiste ziehen</span><button data-go="shortcuts">Belegung</button><button data-go="craft">Handwerk</button><button data-go="wardrobe">Kleidung</button></div>' +

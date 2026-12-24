@@ -1,4 +1,4 @@
-import { arts, martialItems } from '../client/martial.js'
+import { arts, martialItems, starterSupplies } from '../client/martial.js'
 import { equipped } from '../client/equipment.js'
 import { maxima, rank, weapons } from '../client/progression.js'
 import { dist, clear, nearby, safe } from '../client/world.js'
@@ -16,6 +16,7 @@ export function trialEquipment(p) {
 }
 
 export function startBook(p) {
+  p.artSupplies ??= { ...starterSupplies }
   p.arts ??= []
   for (const id of ['N01', 'N02', 'F01', 'F02']) if (!p.arts.includes(id)) p.arts.push(id)
 }

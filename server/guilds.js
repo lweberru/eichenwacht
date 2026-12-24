@@ -5,7 +5,7 @@ import { orderView, manageOrder } from './guildOrders.js'
 import { randomUUID } from 'node:crypto'
 import { charges, tinctures, guildRanks, stoneCost } from '../client/heraldry.js'
 import { combatTime } from '../client/survival.js'
-import { names } from '../client/world.js'
+import { catalog } from '../client/martialEconomy.js'
 import { gear, reconcile } from '../client/equipment.js'
 import { isTradeable } from '../client/tradeRules.js'
 
@@ -197,6 +197,7 @@ export class Guilds {
   }
   handle(s, m, pay) {
     const game = this.game,
+      { names } = catalog(game.martial),
       { p } = s,
       { action, id } = m
     const fail = (text) => game.note(p, text, 'bad')
@@ -294,7 +295,7 @@ export class Guilds {
       if (!Number.isFinite(amount) || amount < 1 || amount > 1_000_000) return fail('Ungültige Menge.')
       const vault = ensureVault(g)
       if (action === 'vaultPut') {
-        if (!isTradeable(item)) return fail('Dieser Gegenstand kann nicht in die Gildentruhe gelegt werden.')
+        if (!isTradeable(item, names)) return fail('Dieser Gegenstand kann nicht in die Gildentruhe gelegt werden.')
         const owned = p.bag[item] || 0
         if (amount > owned) return fail('Nicht genug im Rucksack.')
         if (amount === owned && gear[item]?.damage && p.equipment?.[gear[item].place] === item &&

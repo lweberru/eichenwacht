@@ -1,5 +1,7 @@
-import { arts, martialItems, schoolRank } from '../client/martial.js'
-import { clear, nearby, safe, dist, names, town, localObjects } from '../client/world.js'
+import { inClass, teacherFor, manualSource } from '../client/academy.js'
+import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
+import { arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
+import { clear, nearby, safe, dist, names, localObjects } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { leap } from '../client/relief.js'
 import { sight, species } from '../client/depths.js'
@@ -13,16 +15,17 @@ import { lands, recharge, versusPlayer } from './combat.js'
 
 function missing(p, cost) {
   for (const [k, n] of Object.entries(cost))
-    if (!(p.bag[k] >= n)) return (names[k] || martialItems[k]) + ' fehlt (' + (p.bag[k] || 0) + '/' + n + ').'
+    if (availableSupply(p, k) < n) return (names[k] || martialItems[k]) + ' fehlt (' + availableSupply(p, k) + '/' + n + ').'
 }
 
 function learn(g, p, id, art, pay) {
   if (p.arts?.includes(id)) return
   const fail = text => g.note(p, text, 'bad')
   if (schoolRank(p, art) < art.rank) return fail('Zum Lernen brauchst du Rang ' + art.rank + '.')
-  if (art.learn.gold && (town(p)?.name !== 'Lichtfurt' || p.room))
-    return fail('Unterricht auf dem Übungsplatz in Lichtfurt.')
-  if (!pay(p, art.learn)) return fail(missing(p, art.learn))
+  const teacher = teacherFor(art.group)
+  if (art.learn.gold && !inClass(p, teacher))
+    return fail('Besuche ' + teacher.name + ' in Lichtfurt.')
+  if (!pay(p, art.learn)) return fail(art.learn.gold ? missing(p, art.learn) : manualSource(art))
   ;(p.arts ??= []).push(id)
   g.note(p, art.name + ' erlernt.')
 }
@@ -55,7 +58,7 @@ function unavailable(g, s, id, art) {
   if (id === 'N04' && p.sp >= maxima(p).sp) return 'Du hast bereits volle Ausdauer.'
   if ((id === 'N25' || id === 'F25') && remaining(p, 'master', g.now)) return 'Meisterpause läuft.'
   if (art.travel && p.rootUntil > g.now) return 'Du bist gefesselt.'
-  if (offensive && wears(p.weapon) && p.wear?.[weaponKey(p)] >= thresholdWear) return 'Die Waffe ist stumpf.'
+  if (offensive && id !== 'N19' && wears(p.weapon) && p.wear?.[weaponKey(p)] >= thresholdWear) return 'Die Waffe ist stumpf.'
   if (art.stationary && g.now - s.movingAt < 1600 && (s.dx || s.dz || s.goal)) return 'Zum Zielen stehen bleiben.'
   if (remaining(p, id, g.now)) return 'Noch nicht bereit.'
   if (p.sp < art.sp) return 'Du brauchst ' + art.sp + ' Ausdauer.'
@@ -67,6 +70,7 @@ function valid(g, p, target, art) {
   if (art.field || art.target === 'self' || art.target === 'area') return target === p
   if (art.target === 'ally') return teamTarget(g, p, target, art.range)
   const range = (target.name && art.pvpRange) || art.range || weapons[p.weapon].range
+  if (target.type === 'dummy') return !!practiceTarget(g, p, target.id, range)
   const distance = dist(p, target)
   return target.hp > 0 && !target.death &&
     distance <= range && distance < g.viewRange(p) && g.hunts.canHit(p, target) &&
@@ -126,7 +130,8 @@ export function requestArt(g, s, m, pay, buffer) {
     if (reason) return fail(reason)
   }
   const target = tree ? p : art.target === 'ally' ? g.online.get(m.id)?.p
-    : art.target === 'enemy' ? g.enemy(p, m.id, art.range ?? weapons[p.weapon].range) : p
+    : art.target === 'enemy' ? practiceTarget(g, p, m.id, art.range ?? weapons[p.weapon].range, id) ||
+      g.enemy(p, m.id, art.range ?? weapons[p.weapon].range) : p
   if (art.target === 'area' && !areaTargets(g, p, id, m.id).length) return fail('Keine Gegner im Wirkungsbereich.')
   if (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0))
     return fail('Kein gültiges Ziel in Reichweite.')
@@ -232,6 +237,7 @@ function strike(g, s, a, target) {
     return
   }
   if (id !== 'N19' && !lands(g, p, target, fx, mode, motion)) {
+    if (target.type === 'dummy') recordPractice(g, p, target, mode, 0)
     a.streak = 0
     return
   }
@@ -274,6 +280,11 @@ function strike(g, s, a, target) {
     const before = m.hp
     const value = pvp ? g.duelDamage(m, d, false, ranged) : g.mobDamage(m, d)
     g.event(p, ranged ? 'impact' : fx, m, value, ranged ? undefined : motion)
+    if (m.type === 'dummy') {
+      recordPractice(g, p, m, mode, d, rolled.crit, id)
+      g.war.flash(id, p, m)
+      return
+    }
     g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name)
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
@@ -316,7 +327,7 @@ export function advanceArt(g, s, pay) {
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     if (art.target === 'area' && !areaTargets(g, p, id, a.focus).length) return stop('Ziel verloren.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
-    if (!pay(p, cost)) return stop('Material fehlt.')
+    if (!paySupplies(p, cost, pay)) return stop('Material fehlt.')
     p.sp -= art.sp
     if (id === 'N12') p.hp = Math.max(1, p.hp - Math.round(maxima(p).hp * 0.12))
     if (art.field || art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
@@ -333,7 +344,7 @@ export function advanceArt(g, s, pay) {
     Object.assign(p, next)
     s.movedAt = g.now
     if (t < 1) return
-    if (id === 'N03') train(p, 'focus')
+    if (id === 'N03' && target.type !== 'dummy') train(p, 'focus')
     if (dist(p, target) > (id === 'N15' ? 3 : weapons[p.weapon].range)) return stop('Ziel ausgewichen.')
   }
   if (a.tree) {
@@ -346,7 +357,7 @@ export function advanceArt(g, s, pay) {
   if (!art.field && (art.target === 'self' || art.target === 'ally')) {
     delete s.art
     g.war.support(id, p, target)
-    practice(a, p)
+    if (!['N02', 'F02'].includes(id) || !practiceStance(g, p, id)) practice(a, p)
     return
   }
   const count = art.hits || 1
@@ -361,7 +372,7 @@ export function advanceArt(g, s, pay) {
     }
     if (art.target === 'enemy' && !valid(g, p, target, art)) return stop()
     const targets = art.target === 'area' ? areaTargets(g, p, id, a.focus, a.victims) : [target]
-    if (a.count && art.cost.arrow && !pay(p, { arrow: 1 })) return stop('Pfeil fehlt.')
+    if (a.count && art.cost.arrow && !paySupplies(p, { arrow: 1 }, pay)) return stop('Pfeil fehlt.')
     a.count++
     if (art.field || id === 'F21') placeField(g, p, a, a.point || target, a.count)
     else for (const m of targets) strike(g, s, a, m)

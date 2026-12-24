@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { dist, names } from '../client/world.js'
+import { dist } from '../client/world.js'
+import { catalog } from '../client/martialEconomy.js'
 import { sight } from '../client/depths.js'
 import { reconcile } from '../client/equipment.js'
 import { combatTime } from '../client/survival.js'
@@ -190,9 +191,10 @@ export class Trading {
     }
 
     if (action === 'item') {
+      const { names } = catalog(this.game.martial)
       const item = m.item
       const amount = Math.floor(Number(m.amount))
-      if (item === 'gold' || !isTradeable(item)) return fail('Dieser Gegenstand kann nicht gehandelt werden.')
+      if (item === 'gold' || !isTradeable(item, names)) return fail('Dieser Gegenstand kann nicht gehandelt werden.')
       if (!Number.isFinite(amount) || amount < 0) return fail('Ungültige Menge.')
       const owned = p.bag[item] || 0
       if (amount > owned) return fail('Nicht genug ' + (names[item] || item) + ' im Rucksack.')
@@ -230,7 +232,7 @@ export class Trading {
     const validSide = (p, offer) => {
       if (offer.gold < 0 || offer.gold > (p.bag.gold || 0)) return false
       for (const [k, n] of Object.entries(offer.items)) {
-        if (!isTradeable(k) || !Number.isInteger(n) || n < 1 || (p.bag[k] || 0) < n) return false
+        if (!isTradeable(k, catalog(this.game.martial).names) || !Number.isInteger(n) || n < 1 || (p.bag[k] || 0) < n) return false
       }
       return true
     }

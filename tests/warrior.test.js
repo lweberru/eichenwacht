@@ -1,3 +1,4 @@
+import { teacherFor } from '../client/academy.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -15,6 +16,10 @@ function setup({ learn = true, distance = 2, shield = false, elite, player = fal
   g.damageRoll = () => 0.5
   g.critRoll = () => 1
   const p = g.create('a', 'Alva')
+  // These combat fixtures intentionally exercise ordinary inventory deductions.
+  p.artSupplies = {}
+  const { x, z } = teacherFor('melee')
+  Object.assign(p, { x, z })
   const s = g.login('a', () => true)
   const send = (op, data) => g.handle(s, { op, ...data })
   if (learn) for (const art of ids) send('learnArt', { art })
@@ -44,7 +49,7 @@ test('Two starters, thirteen lessons, ten distinct manuals and no double spendin
   const { g, p, send } = setup({ learn: false })
   assert.equal(ids.length, 25)
   assert.deepEqual(p.arts, ['N01', 'N02', 'F01', 'F02'])
-  Object.assign(p, { x: 0, z: 0 })
+  Object.assign(p, { x: teacherFor('melee').x, z: teacherFor('melee').z })
   const keys = ids.map(id => Object.keys(arts[id].learn)[0])
   assert.equal(keys.filter(k => k === 'gold').length, 13)
   assert.equal(new Set(keys.filter(k => k?.startsWith('manual'))).size, 10)

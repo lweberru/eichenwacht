@@ -116,8 +116,8 @@ export const price = {
   dew: 7,
 }
 // Merchants buy at 25% of retail (up to 40% at Trade 100) so traders always earn a realistic margin.
-export const sellPrice = (p, item) =>
-  Math.max(1, Math.floor((price[item] || 0) * (0.25 + rank(p, 'trade') / 667)))
+export const sellPrice = (p, item, prices = price) =>
+  Math.max(1, Math.floor((prices[item] || 0) * (0.25 + rank(p, 'trade') / 667)))
 export const actions = [
   'Interagieren',
   'Klingenhieb',

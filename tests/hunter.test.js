@@ -1,3 +1,4 @@
+import { teacherFor } from '../client/academy.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -14,6 +15,10 @@ function setup({ mode = 'archery', learn = true, player = false, gap = 8 } = {})
   g.now += 720000 - g.now % 1440000
   g.attackRoll = g.statusRoll = () => 0
   const p = g.create('a', 'Alva')
+  // These combat fixtures intentionally exercise ordinary inventory deductions.
+  p.artSupplies = {}
+  const { x, z } = teacherFor('ranged')
+  Object.assign(p, { x, z })
   const s = g.login('a', () => true)
   const send = (op, data) => g.handle(s, { op, ...data })
   if (learn) for (const art of ids) send('learnArt', { art })
@@ -43,11 +48,15 @@ test('Two starters per school, 13 lessons and ten unique hunter manuals, both bo
   const { p, send } = setup({ learn: false })
   assert.equal(ids.length, 25)
   assert.deepEqual(p.arts, ['N01', 'N02', 'F01', 'F02'])
-  Object.assign(p, { x: 0, z: 0 })
+  Object.assign(p, { x: teacherFor('ranged').x, z: teacherFor('ranged').z })
   const keys = ids.map(id => Object.keys(arts[id].learn)[0])
   assert.equal(keys.filter(k => k === 'gold').length, 13)
   assert.equal(new Set(keys.filter(k => martialItems[k])).size, 10)
-  for (const art of Object.keys(arts)) send('learnArt', { art })
+  for (const art of Object.keys(arts)) {
+    const { x, z } = teacherFor(arts[art].group)
+    Object.assign(p, { x, z })
+    send('learnArt', { art })
+  }
   assert.equal(p.arts.length, 50)
   assert.equal(p.bag.gold, 10)
 })

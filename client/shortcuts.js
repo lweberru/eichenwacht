@@ -1,7 +1,9 @@
 import { slotKey } from './keyboard.js'
 import { remaining, techniques, cooldownDial } from './combat.js'
 import { spellStatus } from './spellRack.js'
-import { spells, names, recipes, skills } from './world.js'
+import { catalog } from './martialEconomy.js'
+import { arts, availableSupply, martialItems } from './martial.js'
+import { spells, names, skills } from './world.js'
 import { gear, craftingQuantity, equipped } from './equipment.js'
 import { rank, weapons } from './progression.js'
 import { art } from './itemArt.js'
@@ -185,9 +187,10 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
 // Materials have no "use" command. Show how to spend them and keep the
 // decision to craft (and pay for) a specific recipe with the player.
 export function material(p, key, row, button) {
-  let html = row(key, '<strong>' + names[key] + ' × ' + (p.bag[key] || 0) + '</strong>', pin(p, key))
+  const trialItem = Object.hasOwn(martialItems, key)
+  let html = row(key, '<strong>' + names[key] + ' × ' + (p.bag[key] || 0) + '</strong>', trialItem ? '' : pin(p, key))
   const uses = (table) => Object.entries(table).filter(([, v]) => v.cost[key])
-  const products = uses(recipes)
+  const products = uses(catalog(p.arts).recipes)
   if (products.length) html += '<h3>Herstellen</h3>'
   for (const [id, r] of products) {
     const enough =
@@ -208,6 +211,12 @@ export function material(p, key, row, button) {
         '</small>',
       button('Herstellen', 'craft', id, !enough),
     )
+  }
+  if (p.arts) {
+    const techniques = uses(arts)
+    if (techniques.length) html += '<h3>Kampfkünste</h3>' + techniques.map(([id, a]) =>
+      row(key, a.name + ' · ' + a.cost[key] + ' × ' + names[key], p.arts.includes(id) ? 'Erlernt' : 'Rang ' + a.rank),
+    ).join('')
   }
   const magic = uses(spells)
   if (magic.length)
@@ -234,7 +243,7 @@ export function refreshBar(bar, p, icon, now) {
       k = binding(p, i),
       v = shortcut(p, k, now)
     const ranged = weapons[v.mode || v.switchTo || gear[k]?.slot]?.group === 'ranged'
-    const count = ranged ? (p.freeCombat ? '∞' : p.bag.arrow || 0) : v.count
+    const count = ranged ? (p.freeCombat ? '∞' : availableSupply(p, 'arrow')) : v.count
     const spellIssue = v.spell ? spellStatus(p, v.spell, now).reason : ''
     const reasonText = v.reason || spellIssue
     const rune = itemRune(p, v) || ''

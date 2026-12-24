@@ -1,5 +1,9 @@
-import { arts, martialItems, schoolRank } from './martial.js'
-import { names, dist, town } from './world.js'
+import { courses, teacherFor, inClass, manualSource } from './academy.js'
+import { instructors, practiceTargets } from './martialGrounds.js'
+import { direction } from './routes.js'
+import { catalog } from './martialEconomy.js'
+import { arts, martialItems, schoolRank, availableSupply } from './martial.js'
+import { names, dist, skills } from './world.js'
 import { rank, weapons } from './progression.js'
 import { remaining, castBufferMs } from './combat.js'
 
@@ -39,6 +43,13 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     </button>
     <div id="trial-pages" hidden>
       <div class="schools"></div>
+      <button data-mentor aria-expanded="false"></button>
+      <section class="lesson" hidden>
+        <strong></strong><p></p>
+        <div class="steps"></div>
+        <small></small>
+        <select data-tuition aria-label="Unterricht auswählen"></select>
+      </section>
       <div class="chapters"></div>
       <div class="techniques"></div>
       <div class="entry">
@@ -46,6 +57,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
         <p></p>
         <div class="timing"></div>
         <div class="supplies"></div>
+        <div class="source"></div>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select aria-label="Teammitglied wählen" hidden></select>
       </div>
@@ -62,9 +74,67 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
   const book = find('[data-book]'), pages = find('#trial-pages'), heading = find('[data-book] strong')
   const use = find('[data-art]'), will = find('[data-will]'), status = find('output')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
-  const supplies = find('.supplies'), team = find('select'), tree = find('[data-tree]')
+  const supplies = find('.supplies'), team = find('.entry select'), tree = find('[data-tree]')
   const schools = {}, tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
-  let current, lastGroup, selected, membersKey, lastFocus
+  const tuition = find('[data-tuition]')
+  const mentor = find('[data-mentor]'), lesson = find('.lesson'), source = find('.source')
+  const speech = find('.lesson p'), guide = find('.lesson strong'), stats = find('.lesson small')
+  let current, lastGroup, selected, membersKey, lastFocus, visiting
+  const steps = [0, 1, 2].map(n => {
+    const b = document.createElement('button')
+    b.onclick = () => select(courses[visiting].steps[n][0])
+    find('.steps').append(b)
+    return b
+  })
+  mentor.onclick = () => {
+    const teacher = teacherFor(arts[selected].group)
+    if (!visiting && inClass(current.me, teacher)) return send({ op: 'act', key: 0, id: teacher.id })
+    visiting = visiting ? null : teacher.group
+    update(current)
+  }
+
+  tuition.onchange = () => {
+    if (!tuition.value) return
+    select(tuition.value)
+    tuition.blur()
+    pages.scrollTop = pages.scrollHeight
+  }
+  function showTeacher(p, group) {
+    const teacher = teacherFor(group)
+    const course = courses[group]
+    const nearby = inClass(p, teacher)
+    if (visiting !== group) visiting = null
+    const location = p.room || p.instance ? 'Lichtfurt' : direction(p, teacher) + ' · ' + Math.ceil(dist(p, teacher)) + ' m'
+    text(mentor, (visiting ? '▴ ' : '▾ ') + teacher.name + ' · ' + course.site + ' · ' + (nearby ? 'Unterricht' : location))
+    lesson.hidden = !visiting
+    mentor.setAttribute('aria-expanded', String(!!visiting))
+    if (!visiting) return
+    if (tuition.dataset.schoolList !== group) {
+      tuition.dataset.schoolList = group
+      tuition.replaceChildren(new Option('Alle 13 Unterrichtseinheiten', ''))
+      for (const id of ids) {
+        const a = arts[id]
+        if (a.group === group && a.learn.gold) tuition.add(new Option('', id))
+      }
+    }
+    for (const option of tuition.options) {
+      const id = option.value, a = arts[id]
+      if (a) text(option, (p.arts.includes(id) ? '✓ ' : '') + a.name + ' · Rang ' + a.rank + ' · ' + a.learn.gold + ' Gold')
+    }
+    tuition.value = arts[selected].learn.gold ? selected : ''
+    const target = practiceTargets.find(o => o.group === group)
+    const log = p.artPractice?.[target.id]
+    const next = course.steps.find(([id]) => !log?.[id])
+    text(guide, course.intro + ' · Lichtfurt')
+    text(speech, (course.steps.find(([id]) => id === selected) || next)?.[1] || course.done)
+    course.steps.forEach(([id], i) => {
+      text(steps[i], (log?.[id] ? '✓ ' : '') + arts[id].name)
+      steps[i].setAttribute('aria-pressed', String(id === selected))
+    })
+    text(stats, target.name + ' · ' + (log?.hits || 0) + '/' + (log?.tries || 0) + ' Treffer · ' +
+      (log?.crits || 0) + ' kritisch · ' + (log?.total || 0) + ' Schaden direkt. Nur die ersten 5 Treffer zählen fürs Training.')
+  }
+
 
   function open(on) {
     pages.hidden = !on
@@ -163,7 +233,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     const count = p.arts?.filter(id => arts[id]?.group === art.group).length || 0
     const have = learned ? rank(p, p.weapon) : schoolRank(p, art)
     const cost = Object.entries(learned ? art.cost : art.learn)
-    const short = cost.find(([k, n]) => !(p.bag[k] >= n))
+    const short = cost.find(([k, n]) => availableSupply(p, k) < n)
     const cooldown = cooldownFor(p, selected, now)
     const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
     const shot = artActions.find(a => a.to === p.id && a.id === 'F12')
@@ -190,6 +260,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     team.hidden = art.target !== 'ally'
     const ally = !team.hidden && pickTeam(state, art)
     if (!pages.hidden) {
+      showTeacher(p, art.group)
       for (const [key, b] of Object.entries(schools)) b.setAttribute('aria-pressed', String(key === art.group))
       for (const [name, tab] of Object.entries(tabs)) {
         tab.hidden = sectionGroup[name] !== art.group
@@ -213,7 +284,11 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
       text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
         seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
       const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
-      text(supplies, items.map(([k, n]) => names[k] + ' ' + (p.bag[k] || 0) + '/' + n).join(' · '))
+      text(supplies, items.map(([k, n]) => names[k] + ' ' + availableSupply(p, k) + '/' + n +
+        (p.artSupplies?.[k] ? ' (' + p.artSupplies[k] + ' gebunden)' : '')).join(' · '))
+      const recipe = learned && short && catalog(true).recipes[short[0]]
+      text(source, !learned ? (art.learn.gold ? 'Unterricht bei ' + teacherFor(art.group).name + ' in Lichtfurt' :
+        manualSource(art)) : recipe ? 'Markt oder ' + skills[recipe.skill] + ' · Rang ' + (recipe.level || 0) : '')
     }
 
     let reason
@@ -222,7 +297,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
     else if (learned && art.travel && p.rootUntil > now) reason = 'Gefesselt'
     else if (learned && group !== art.group) reason = ranged ? 'Fernwaffe wählen' : 'Nahkampfwaffe wählen'
     else if (have < art.rank) reason = 'Rang ' + have + '/' + art.rank
-    else if (!learned && art.learn.gold && town(p)?.name !== 'Lichtfurt') reason = 'Unterricht in Lichtfurt'
+    else if (!learned && art.learn.gold && !inClass(p, teacherFor(art.group)))
+      reason = 'Zu ' + teacherFor(art.group).name + ' gehen'
     else if (short) reason = names[short[0]] + ' fehlt'
     else if (learned && own) reason = (own.id === selected && art.stationary ? 'Stillhalten' : arts[own.id].name) + ' · ' + timer(own.until - now)
     else if (learned && p.fortressUntil > now && ['enemy', 'area', 'ground'].includes(art.target)) reason = 'Angriff gesperrt'
@@ -243,6 +319,16 @@ export function trialPanel(send, getTarget, aimArt, cancelAim) {
   }
 
   return {
+    teach(id) {
+      const teacher = instructors.find(o => o.id === id)
+      if (!teacher || !current) return
+      visiting = teacher.group
+      const log = current.me.artPractice?.[practiceTargets.find(o => o.group === visiting).id]
+      const next = courses[visiting].steps.find(([key]) => !log?.[key])
+      select(next?.[0] || remembered[visiting])
+      open(true)
+      pages.scrollTop = 0
+    },
     remove() {
       box.remove()
       for (const key of Object.keys(martialItems)) delete names[key]

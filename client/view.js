@@ -40,6 +40,7 @@ import { foeReady, releaseFoeShot, releaseVolley } from './foes.js'
 import { bridgeViews } from './bridgeViews.js'
 import { updateWindowLights } from './windowLights.js'
 import { auraTexture, sorcery } from './sorcery.js'
+import { instructorStyles, practiceModel } from './martialGrounds3d.js'
 import { residentRevision, residentModel } from './residents3d.js'
 import { traders } from './quests.js'
 import { plot, objects, BRIDGES, SAFE, towns, localObjects } from './world.js'
@@ -982,6 +983,17 @@ export function createView(canvas) {
     }
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
+      if (entity.type === 'dummy') {
+        let model = actors.get(entity.id)
+        if (!model) {
+          model = practiceModel(entity)
+          model.position.set(entity.x, altitude(entity), entity.z)
+          actors.set(entity.id, model)
+          scene.add(model)
+        }
+        model.kick((clock - entity.lastHit) / 1000)
+        continue
+      }
       const current = actors.get(entity.id)?.motion
       const moving = current && t - current.began < current.ms / 1000
       let tool = entity.angling ? 'rod' : entity.id === p.id ? toolAtNode : null
@@ -1025,6 +1037,7 @@ export function createView(canvas) {
               : remote.type
       const resident = remote.type === 'npc' ? remote.id :
         remote.type === 'farmer' || remote.type === 'guard' ? remote.type : ''
+      const instructor = remote.type === 'npc' ? instructorStyles[resident] : undefined
       const useRealistic =
         remote.type === 'player' &&
         isRealisticReady(remote.look?.gender === 1 ? 'female' : 'male', remote, remote.weapon)
@@ -1057,7 +1070,9 @@ export function createView(canvas) {
               remote.shieldRune,
               remote.weaponRune,
             ].join(':')
-          : resident ? residentRevision(resident) : ''
+          : instructor
+            ? isRealisticReady('', instructor.kit) ? avatarRevision(instructor.kit) : ''
+            : resident ? residentRevision(resident) : ''
       if (
         !m ||
         m.role !== role ||
@@ -1074,14 +1089,14 @@ export function createView(canvas) {
           remote.type === 'npc' ||
           remote.type === 'guard' ||
           remote.type === 'farmer'
-            ? (resident && attire && residentModel(resident)) ||
+            ? (resident && attire && residentModel(resident, instructor)) ||
               (useRealistic && realisticHero(role, remote.color, remote.weapon, '', remote)) ||
               hero(
                 role,
                 remote.color,
-                remote.weapon,
+                instructor?.kit.weapon || remote.weapon,
                 remote.type === 'npc' ? remote.id : remote.type === 'farmer' ? 'farmer' : '',
-                remote,
+                instructor?.kit || remote,
               )
             : animal(role)
         if (resident && previous?.speech) m.speech = previous.speech

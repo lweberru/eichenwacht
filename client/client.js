@@ -137,7 +137,7 @@ function aimArt(art) {
 }
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
-  if (target?.type === 'player' || ['pig', 'cow'].includes(target?.type)) return { id }
+  if (target?.type === 'player' || target?.type === 'dummy' || ['pig', 'cow'].includes(target?.type)) return { id }
   if (target?.type === 'guard' && target.hostile) return { id }
   if (target && (species[target.type]?.dmg || target.hostile)) {
     if (dist(player, target) <= range) return { id }
@@ -206,6 +206,10 @@ function act(key, id, special) {
   }
   if (!key && !id && interactable?.type === 'fish') key = 6
   if (!key && !id && interactable) id = interactable.id
+  if (!key && id && state.entities.some(o => o.id === id && o.type === 'dummy')) {
+    focus = id
+    return act(1, id)
+  }
   const weapon = state.me.weapon
   const shot =
     key === 1
@@ -521,6 +525,9 @@ function connect() {
         view.speak(m.conversation, m.thanks.length)
         speech.speak('npc', m.thanks, m.conversation)
       }
+    } else if (m.instructor && trial) {
+      ui.open('')
+      trial.teach(m.instructor)
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)
@@ -762,6 +769,7 @@ const verbs = {
   bed: 'Schlafen',
   evidence: 'Untersuchen',
   npc: 'Sprechen',
+  dummy: 'Übungsziel wählen',
   portal: 'Portal benutzen',
   seal: 'Siegel erwecken',
   shrine: 'Schrein nutzen',
@@ -866,6 +874,7 @@ function pick(x, y, touchLabel = false) {
         orcChief: 1.41,
         orc: 1.09,
         npc: 1.15,
+        dummy: 1.28,
         stall: 1.6,
         well: 1.34,
         rock: 0.67,
@@ -980,6 +989,11 @@ function choose(e) {
     cancelAim()
     focus = null
     return
+  }
+  if (o?.type === 'dummy') {
+    goal = null
+    focus = o.id
+    return notice(o.name + ' anvisiert · Grundangriff oder Übung im Buch wählen.')
   }
   if (o?.type === 'cow' || o?.type === 'pig' || o?.type === 'farmer') {
     if (o.type === 'farmer' && !o.hostile) return notice(o.title + ' bewacht das Vieh und die Ernte.')
@@ -1375,6 +1389,11 @@ function overlays(arr, now) {
         siege ? 'Sonnenhof · ' + state.worldEvent.integrity + ' % · Reparieren' + useHint : 'Sonnenhof',
         siege ? 'foe raider' : 'patron',
       )
+    } else if (o.type === 'dummy') {
+      const stats = o.tries ? ' · ' + o.damage + ' Schaden · ' + o.hits + '/' + o.tries + ' Treffer' : ' · Übungsziel'
+      tag(o.id, o.x, o.z, 2.85, (o.id === focus ? '◆ ' : '') + o.name + stats, o.id === focus ? 'deliver' : 'patron')
+    } else if (o.instructor) {
+      tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'npc') {
       const q = state.me.quests?.find((q) => q.npc === o.id)
       const done = q && readyForReward(q, state.me.bag)

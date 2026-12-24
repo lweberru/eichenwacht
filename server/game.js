@@ -4,6 +4,9 @@ import { replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
+import { catalog } from '../client/martialEconomy.js'
+import { instructors, practiceTargets } from '../client/martialGrounds.js'
+import { martialLoot } from './martialLoot.js'
 import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
 import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
@@ -124,9 +127,6 @@ import {
   move,
   names,
   skills,
-  recipes,
-  price,
-  sellPrice,
   label,
   travelSpeed,
   spells,
@@ -156,7 +156,7 @@ const forecast = [
   'sun',
   'sun',
 ]
-const contents = (bag) =>
+const contents = (bag, names) =>
   Object.entries(bag)
     .map(([k, n]) => n + ' ' + names[k])
     .join(', ') || 'leer'
@@ -259,7 +259,7 @@ export class Game {
     this.teams = new Teams(this)
     this.guilds = new Guilds(this)
     this.trading = new Trading(this)
-    this.shops = new ShopInventory()
+    this.shops = new ShopInventory(this.martial)
     upgradeMaps(this.db)
     upgradeLandscape(this.db)
     settle(this.db)
@@ -794,6 +794,7 @@ export class Game {
       if (m.type === 'golem') bag.ore = 6
       Object.assign(bag, species[m.type].drop)
       const source = spoils(bag, m, depthAt(m), this.lootRoll)
+      martialLoot(this, bag, source, m)
       if (m.elite) {
         const boss = m.elite === 'boss'
         bag.gold = boss ? 900 : 125
@@ -805,6 +806,7 @@ export class Game {
     if (m.eventId) this.events.contribute(p, m)
   }
   handle(s, m) {
+    const { names, recipes, price, sellPrice } = catalog(this.martial)
     const { p } = s,
       now = this.now
     const err = (log) => this.note(p, log, 'bad')
@@ -1482,6 +1484,13 @@ export class Game {
       p.a = Math.atan2(o.x - p.x, o.z - p.z)
     }
     if (key === 0) {
+      if (this.martial && !this.arena && !p.room && !p.instance) {
+        const teacher = nearest(instructors, 2.45)
+        if (teacher && m.id) {
+          face(teacher)
+          return s.send({ instructor: teacher.id })
+        }
+      }
       const activeBoat = this.boats.active(p)
       if (activeBoat && activeBoat.fireUntil > now)
         return this.boats.extinguish(p, activeBoat, false)
@@ -1614,6 +1623,7 @@ export class Game {
           train(p, 'locks')
           rollScroll(items, underground ? 'depth' : 'chest')
           treasure(items, o.vault ? 'vault' : underground ? 'depthChest' : 'chest', this.lootRoll)
+          martialLoot(this, items, underground ? 'depthChest' : 'chest')
           grant(this, p, items, o.vault ? 'Kronenschatz' : underground ? 'Dungeontruhe' : 'Schatztruhe')
           this.instances.markSpent(p, o, now + recovery.cache)
           this.event(p, 'craft', p, undefined, { activity: 'locks' })
@@ -1636,7 +1646,7 @@ export class Game {
             this.events.contribute(p, o)
             this.event(p, 'craft', p, undefined, { activity: 'loot' })
           }
-          this.note(p, 'Beute · ' + contents(o.bag))
+          this.note(p, 'Beute · ' + contents(o.bag, names))
           return
         }
         if (o.type === 'ruin') {
@@ -2557,6 +2567,11 @@ export class Game {
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
+    if (this.martial && !this.arena && !p.room && !p.instance) {
+      for (const teacher of instructors) if (near(teacher)) entities.push({ ...teacher, instructor: true })
+      for (const target of practiceTargets) if (near(target))
+        entities.push({ ...target, ...p.artPractice?.[target.id] })
+    }
     for (const session of this.online.values()) {
       const { p: q, pet, away, invite, work, saddle, match } = session
       const hidden = concealed(this, q)

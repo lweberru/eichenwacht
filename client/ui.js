@@ -92,7 +92,8 @@ import {
   agilitySkills,
 } from './progression.js'
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
-import { dist, safe, zone, skills, names, recipes, price, sellPrice, label, spells } from './world.js'
+import { dist, safe, zone, skills, names, label, spells } from './world.js'
+import { catalog } from './martialEconomy.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
   ...actionIcons,
@@ -962,6 +963,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (page === 'bag') {
+      if (b.dataset.op === 'learnArt') return send({ op: 'learnArt', art: b.dataset.item })
       if (b.dataset.use) return open('material', b.dataset.use)
       if (b.dataset.pack) {
         pack.selected = b.dataset.pack
@@ -1401,6 +1403,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ]
                   : [
                       p.bag,
+                      page === 'bag' && [p.artSupplies, p.arts],
                       p.skills,
                       p.practice,
                       p.discoveries,
@@ -1707,7 +1710,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '<p>Bessere Güte ab Rang 10, 30 und 60; Meisterstücke ab Rang 25. Wächterkerne & legendäre Stücke bei Kronenwächtern und Weltbossen. Holz an Bäumen, Erz an Felsen, Fisch am Ufer, Kräuter auf Wiesen.</p>' +
         herbList() +
         '</details>'
-      const entries = Object.entries(recipes)
+      if (state.artActions)
+        html += '<p>Kampfmittel · Ab Handwerksrang 25, 60 und 90 erhältst du ein, zwei oder drei Stück zusätzlich. Leder findest du bei Wildtieren oder am Markt. Pfeile behalten die übliche Ausbeute.</p>'
+      const entries = Object.entries(catalog(state.artActions).recipes)
         .filter(([, r]) => craftTab === 'all' || r.skill === craftTab)
         .sort((a, b) => (a[1].level || 0) - (b[1].level || 0))
       let quality = -1
@@ -1747,7 +1752,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '</small>',
           '<span class="key-options">' +
             button('Herstellen', 'craft', k, !enough) +
-            pin(p, 'craft.' + k) +
+            (r.martial ? '' : pin(p, 'craft.' + k)) +
             '</span>',
         )
       }
@@ -1804,6 +1809,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html += companionList(p, state.now, row, button)
     }
     if (page === 'market') {
+      const { price, sellPrice } = catalog(state.artActions)
       html = shop
         ? money(p)
         : money(p) +

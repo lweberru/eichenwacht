@@ -1,3 +1,4 @@
+import { availableSupply } from './martial.js'
 import { language as uiLanguage } from './i18n.js'
 import {
   costText,
@@ -128,7 +129,7 @@ export function strikepad(root, state, icon) {
             : p.mp < t.sp
               ? 'Mana'
               : ''
-          : !p.freeCombat && weapons[mode].group === 'ranged' && !p.bag.arrow
+          : !p.freeCombat && weapons[mode].group === 'ranged' && !availableSupply(p, 'arrow')
             ? 'Pfeil'
             : !p.freeCombat && wears(mode) && p.wear?.[weaponKey(p)] >= thresholdWear
               ? 'Schmied'

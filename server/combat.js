@@ -24,6 +24,7 @@ import { samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
 import { weaponAttackElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { darknessCombat } from '../client/exploration.js'
+import { paySupplies, practiceTarget, recordPractice } from './academy.js'
 import { reveal } from './karma.js'
 import { interruptWindUp } from './techniques.js'
 
@@ -141,7 +142,8 @@ export function weaponAttack(g, s, msg, pay) {
   if (t && !ready(g, p, key)) return
   const range = techniqueRange(mode, t)
   const radial = t?.area?.shape === 'circle'
-  let target = g.enemy(p, msg.id, range, radial ? undefined : msg.heading)
+  let target = (!t && practiceTarget(g, p, msg.id, range)) ||
+    g.enemy(p, msg.id, range, radial ? undefined : msg.heading)
   if (!target && msg.id) return fail('Kein gültiges Ziel in Reichweite · ' + range + ' m')
   if (target && !g.hunts.canHit(p, target, true)) return
   const others = areaTargets(g, p, t, range, target, msg.heading)
@@ -152,7 +154,7 @@ export function weaponAttack(g, s, msg, pay) {
   if ((magic ? p.mp : p.sp) < cost)
     return fail('Du brauchst ' + cost + (magic ? ' Mana.' : ' Ausdauer.'))
   if (t && !freeCombat(g, p)) {
-    if (bow && !pay(p, { arrow: 1 })) return fail('Für diesen Schuss brauchst du einen Pfeil.')
+    if (bow && !paySupplies(p, { arrow: 1 }, pay)) return fail('Für diesen Schuss brauchst du einen Pfeil.')
     if (magic && !pay(p, { herb: 1 })) return fail('Du brauchst ein Sternkraut.')
     if (wears(mode)) {
       const id = weaponKey(p)
@@ -216,8 +218,10 @@ export function weaponAttack(g, s, msg, pay) {
       }
     }
   }
-  if (!lands(g, p, target, fx, mode, motion, t?.effect === 'snipe' ? 12 : t?.effect === 'beam' ? 8 : 0))
+  if (!lands(g, p, target, fx, mode, motion, t?.effect === 'snipe' ? 12 : t?.effect === 'beam' ? 8 : 0)) {
+    if (target.type === 'dummy') recordPractice(g, p, target, mode, 0)
     return
+  }
   const kind = t?.effect
   if (kind === 'riposte') p.sp += 9
   const ench = activeEnchants(p)
@@ -263,6 +267,15 @@ export function weaponAttack(g, s, msg, pay) {
     const d = Math.min(maxima(m).hp * 0.35, rolled.damage)
     return { m, d, crit: rolled.crit }
   })
+  if (target.type === 'dummy') {
+    const { d, crit } = hits[0]
+    if (crit) motion.crit = true
+    const impact = m => {
+      g.event(p, bow ? 'impact' : fx, m, d, bow ? undefined : motion)
+      recordPractice(g, p, m, mode, d, crit)
+    }
+    return bow ? g.projectiles.launch(p, fx, target, motion, impact) : impact(target)
+  }
   const rangedHit = bow || magic
   const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : g.mobDamage(m, d))
   function apply(m, d) {

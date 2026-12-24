@@ -74,6 +74,7 @@ register(
 register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
 // Temporary inventory illustrations for the isolated course.
 artwork.set('weaponOil', artwork.get('resin'))
+artwork.set('leather', artwork.get('gorget'))
 artwork.set('leatherWrap', artwork.get('bandage'))
 artwork.set('powerBalm', artwork.get('might'))
 artwork.set('bloodEssence', artwork.get('ruby'))

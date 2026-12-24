@@ -1,3 +1,4 @@
+import { teacherFor } from '../client/academy.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
@@ -12,6 +13,10 @@ function setup({ mode = 'blade', distance = 8, player = false, learn = true } = 
   g.damageRoll = () => 0.5
   g.critRoll = () => 1
   const p = g.create('a', 'Alva')
+  // These combat fixtures intentionally exercise ordinary inventory deductions.
+  p.artSupplies = {}
+  const { x, z } = teacherFor('melee')
+  Object.assign(p, { x, z })
   const s = g.login('a', () => true)
   const send = (op, data) => g.handle(s, { op, ...data })
   if (learn) for (const art of ['N03', 'F12']) send('learnArt', { art })
@@ -47,7 +52,7 @@ test('School rank unlocks learning once. Only active weapon rank unlocks use', (
   const { p, send, cast, s } = setup({ learn: false })
   send('learnArt', { art: 'N03' }) // far from the practice ground
   assert.equal(p.bag.gold, 1286)
-  Object.assign(p, { x: 0, z: 0 })
+  Object.assign(p, { x: teacherFor('melee').x, z: teacherFor('melee').z })
   Object.assign(p.skills, { blade: 3, archery: 19, crossbow: 19 })
   for (const art of ['N03', 'F12', '__proto__', null]) send('learnArt', { art })
   assert.deepEqual(p.arts, ['N01', 'N02', 'F01', 'F02'])

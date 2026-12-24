@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P04 abgeschlossen.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P05 abgeschlossen.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Nächster Schritt P05** · Lehrer und Einführung für beide Schulen, Unterricht, Lehrbücher und Beute, Herstellung, Handel und Startvorräte nach D1. Die Lernpreise und Rangprüfungen in `client/martial.js` und `server/martial.js` wiederverwenden. Die großzügige Testausrüstung bleibt auf die Probe beschränkt. Bedienung und Grafik folgen in P06. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
+**Nächster Schritt P06** · Beide Bücher und die Leisten für Maus, Tastatur und Touch ausarbeiten, Texte auf Deutsch und Englisch vervollständigen und die Grafiklose G01–G10 prüfen. Belegungen erhalten. Die Testausrüstung bleibt optional. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -37,7 +37,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P02 Gemeinsame Regeln für Lernen, Ziele, Aktionspause, Kosten, Zustände, Speichern und Wiederanmeldung. Zuerst eine kleine spielbare Probe mit N03 und F12 in einer isolierten Welt.
 - [x] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
 - [x] P04 Jägerbuch vervollständigen. Siehe F01–F25.
-- [ ] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
+- [x] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
 - [ ] P06 Beide Bücher, Leisten, deutsche und englische Texte, Symbole, Bewegungen und Effekte. Grafiklose G01–G10 prüfen.
 - [ ] P07 Kombinationen, Wechsel zwischen Kampfstilen, Gruppen, Duelle, Champions, Weltbosse und computergesteuerte Spieler.
 - [ ] P08 Vergleichskämpfe, Materialbilanz, Mehrspielerbetrieb, Geräteprüfungen, Handbuch und Dokumentation abschließen.
@@ -73,7 +73,9 @@ Eichenwacht bleibt frei kombinierbar. Waffenwechsel erlauben Mischfiguren. Je Ka
 | Tarnung | 0 | 5 | 4 |
 | Distanz | 1 | 5 | 5 |
 
-Garrik, der Waffenmeister, unterrichtet am geplanten Übungsplatz bei der Schmiede in Lichtfurt. Elara, die Waldläuferin, lehrt am geplanten Schießstand am Ortsrand. Garrik lehrt Blocken und Ansturm an Übungspuppe und Waffenständer. Elara zeigt Bewegung, Zielen und Brandpfeil an Zielscheiben mit Köchern. Beide erhalten eigene Dialoge. Übungsziele zeigen dauerhaft Schaden und Trefferwerte an und dürfen kein unbegrenztes Training erlauben. Alrik bleibt am bisherigen Standort. Persönliche Aufgabenreihen sind eine spätere Option.
+Garrik, der Waffenmeister, unterrichtet an der Schmiede im Brückenviertel von Lichtfurt. Neben Waffenständer und Übungspuppe führt er durch Eiserne Haut, Blutiger Schnitt und Ansturm. Elara, die Waldläuferin, lehrt am Schießstand südwestlich des Marktplatzes Windlauf, Schnellschuss und Brandpfeil. Alrik bleibt am bisherigen Standort. Persönliche Aufgabenreihen sind eine spätere Option.
+
+Der Unterricht kostet Gold und setzt Sichtkontakt und höchstens 2,45 m Abstand zum richtigen Lehrer voraus. Lehrbücher können an jedem Ort gelesen werden. Die Einführung ist freiwillig. An beiden Zielen zählen Grundangriffe sowie die beiden Angriffe der jeweiligen Einführung. Jeder sieht seine eigenen Versuche, Treffer, kritischen Treffer und den direkten Schaden. Nur die ersten fünf Treffer pro Ziel und Figur trainieren die aktive Waffe und Taktik. Die Anzeige bleibt danach und über Anmeldungen hinweg erhalten. Die Ziele geben weder Beute noch Siege. Die beiden Haltungen der Einführung zählen auf dem Übungsplatz als Übung ohne Trainingsgewinn.
 
 Zum Lernen zählt der höchste Rang in Schwertkampf, Axtkampf, Keulenkampf, Fechten oder Ringen für N und in Bogenschießen oder Armbrustschießen für F. Für den Einsatz zählt die aktive Waffenfertigkeit. Mit Schwert 70 ist N25 verfügbar, mit Axt 12 noch gesperrt. Gelerntes bleibt dauerhaft gespeichert. Rangverlust sperrt lediglich den Einsatz, bis der nötige Rang wieder erreicht ist. Keine 50 neuen Trainingswerte. Neue und bestehende Figuren erhalten die Startfähigkeiten einmalig ohne Verlust von Fortschritt oder Belegung.
 
@@ -113,7 +115,7 @@ Für Kampfkunst-Lehrbücher gibt es einen eigenen Beutewurf. Die bisherige Chanc
 
 Kein vierter Balken. Magie benötigt Mana und Reagenzien. Beide Waffenschulen teilen sich Ausdauer mit Sprint, Sprung und Schwimmen.
 
-**Leder** wird neuer Rohstoff für 6 Gold beim Händler. Gezähmte Tiere und dekorative Haustiere liefern keines. Die Tabelle gilt für geeignete Wildtiere. Vor Umsetzung die Tierarten mit dem tatsächlichen Bestand abgleichen.
+**Leder** kostet 6 Gold beim Händler. Gezähmte Tiere und dekorative Haustiere liefern keines. Die fünf Wildarten heißen in der Spielwelt Rotfuchs, Waldwolf, Wildkeiler, Kronenhirsch und Zottelbär.
 
 | Wildtier | Chance | Leder bei Erfolg |
 |---|---:|---:|
@@ -504,11 +506,19 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 ## Lokale Kampfprobe
 
 1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Ein normaler Start mit `npm start` aktiviert die Probe nicht.
-2. Eine lokale Testfigur anlegen. Blutiger Schnitt, Eiserne Haut, Schnellschuss und Windlauf sind bereits erlernt. In der Probe erhalten neue Figuren Schwertkampf, Bogen und Armbrust je auf Rang 65, beide Fernwaffen, einen Schild, 1.286 Gold, 40 Pfeile sowie alle Lehrbücher und Kampfmittel. Beim Laden älterer Figuren in der Probe kommen nur fehlende Startfähigkeiten hinzu.
-3. Links das Buch aufklappen und **Kriegerbuch** oder **Jägerbuch** wählen. Eine der vier Gruppen öffnen und die Fähigkeit auswählen. Je Buch kosten die 13 Unterrichtseinheiten in Lichtfurt zusammen 638 Gold. Je zehn weitere Fähigkeiten haben eigene Lehrbücher. Die Auswahl zeigt Wirkung, Rang, Zeiten und Vorrat. Die Taste **Alt+K** oder die untere Schaltfläche lernt bzw. verwendet die Auswahl. Den Schild bei Bedarf im Charakterfenster ausrüsten.
-4. Zum Testen außerhalb der Schutzgebiete einen Gegner anvisieren. Bei Klingensturm weiterlaufen. Für Leibwache und Rettungssprung ein sichtbares Teammitglied auswählen. Willenskraft bleibt bei Betäubung verfügbar. Zum Waffenwechsel das Kampfende abwarten.
-5. Bogen oder Armbrust ausrüsten. Dauerbeschuss gegen ein einzelnes Ziel testen. Für Rauchfalle, Krähenfüße, Deckungsfeuer und Feuerregen eine Bodenposition wählen. Escape oder Alt+K bricht die Zielwahl ab. Fangschlinge liegt am eigenen Standort. Der Brandpfeil hat für Bäume eine separate Schaltfläche mit Karmahinweis.
-6. Mit derselben Figur erneut anmelden. Gelerntes und laufende Pausen bleiben innerhalb dieser Welt erhalten. Mit der Abmeldung enden eigene Haltungen, Tarnung, Banner, Fallen, Felder und laufende Aktionen. Ein neuer Serverstart erzeugt eine neue Welt.
+2. Eine Testfigur anlegen. Blutiger Schnitt, Eiserne Haut, Schnellschuss und Windlauf sind bereits erlernt. Im Rucksack steht der gebundene Startvorrat getrennt von frei handelbaren Gegenständen. Für einen Bogen 4 Holz und 2 Glutharz im Bogenbau verarbeiten oder 34 Gold am Markt bezahlen.
+3. Links Kriegerbuch oder Jägerbuch öffnen. Die Lehrerzeile nennt Ort, Richtung und Entfernung. Beim Lehrer auf den Namen tippen oder die Aktion „Sprechen“ verwenden. Die drei Übungen zeigen den eigenen Fortschritt. Über die Auswahlliste alle 13 Unterrichtseinheiten aufrufen. Jede kostet einmalig Gold, zusammen 638 Gold je Schule.
+4. Zum Üben die Puppe oder Zielscheibe anvisieren. Grundangriff verwenden oder im Buch eine der gezeigten Fähigkeiten per Schaltfläche oder **Alt+K** auslösen. Ansturm benötigt 4 bis 12 m freie Strecke. Ein Buchfund lässt sich im Rucksack oder im entsprechenden Kampfbuch lesen.
+5. Im Handwerk die Herstellung und am Markt die Kauf- und Verkaufspreise prüfen. Beim Einsatz werden gebundene Einheiten zuerst verbraucht. Verkaufen, Verschenken, Plündern, Spielermarkt und Gildentruhe greifen nur auf das reguläre Gepäck zu. Wenn die letzte gebundene Einheit verbraucht ist, bleibt der leere Vorrat gespeichert.
+6. Außerhalb der Schutzgebiete einen Gegner anvisieren. Für Leibwache und Rettungssprung ein sichtbares Teammitglied auswählen. Willenskraft bleibt bei Betäubung verfügbar. Zum Waffenwechsel das Kampfende abwarten.
+7. Bogen oder Armbrust ausrüsten. Dauerbeschuss gegen ein einzelnes Ziel testen. Für Rauchfalle, Krähenfüße, Deckungsfeuer und Feuerregen eine Bodenposition wählen. Escape oder Alt+K bricht die Zielwahl ab. Fangschlinge liegt am eigenen Standort. Der Brandpfeil hat für Bäume eine separate Schaltfläche mit Karmahinweis.
+8. Mit derselben Figur erneut anmelden. Gelerntes und laufende Pausen bleiben innerhalb dieser Welt erhalten. Mit der Abmeldung enden eigene Haltungen, Tarnung, Banner, Fallen, Felder und laufende Aktionen. Ein neuer Serverstart erzeugt eine neue Welt.
+
+**Schnelltest** · `npm run kampfprobe -- --ausstattung` gibt neuen Testfiguren zusätzlich Schwertkampf, Bogen und Armbrust auf Rang 65, beide Fernwaffen, Schild, Gold für beide Schulen, alle Lehrbücher und frei verfügbare Kampfmittel. Auch hier gelten die Lehrerstandorte.
+
+**Erprobungswerte aus P05** · Welttruhen und starke Gegner aus den drei höheren Beutetabellen gewähren Buch I. Dungeontruhen, Champions und Bosse gewähren Buch II. Beim Kronenwächter entfallen 75 % auf Buch II und 25 % auf das Meisterlehrbuch. Die anderen beiden Dungeonbosse nutzen die 60-%-Chance der Weltbosse. Es gibt einen eigenen Wurf je Sieg vor der Teamverteilung. Die bisherige Schriftrollenbeute bleibt erhalten. Bei Runenstahl und Meisterspitzen ist der Rückkauf auf 2 bis 3 Gold begrenzt, damit auch die höchste Ausbeute keinen Gewinn aus gekauften Zutaten erzeugt.
+
+**Einstieg P05** · Lehrer, Dialoge und Übungsziele in `client/academy.js`, `client/martialGrounds.js`, `client/martialGrounds3d.js` und `server/academy.js`. Vorrat in `client/martial.js` und `server/warrior.js`. Handelsdaten in `client/martialEconomy.js`, Beutewürfe in `server/martialLoot.js`. Gezielte Prüfung mit `node --test tests/academy.test.js tests/martialEconomy.test.js tests/martialLoot.test.js`.
 
 **Code für die nächste Etappe** · Werte und Lernwege in `client/martial.js`, Ausführung, Treffer und Serien in `server/martial.js`, Zustände, Bewegung und Gruppenwirkungen in `server/warrior.js`. Schaden, Heilung und Eingaben laufen über `server/game.js` und `server/combat.js`. Geschosse verwenden `server/projectiles.js`. Die Jägerfelder liegen in `server/hunterFields.js`, die Sichtregeln in `server/karma.js`. Pilotbuch und Effekte liegen in `client/martialTrial.js` und `client/martialFX.js`. Gezielte Prüfung mit `node --test tests/martial.test.js tests/warrior.test.js tests/hunter.test.js tests/hunterFields.test.js`.
 
@@ -525,7 +535,7 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - N10 betäubt für 1 s plus 20 ms je Waffenrang. N22 trifft bis zu fünf Gegner und wirft gewöhnliche Monster 2 s, Champions 1 s und Spieler höchstens 0,8 s um. Bosse erhalten den Schaden und behalten ihre Bewegungsfreiheit.
 - N16 wirkt in 3 m bei sechs getrennten Treffern alle 0,5 s. Das Limit von sechs Gegnern gilt über die gesamte Aktion. N19 wirkt in 8 m. Außerhalb der Arena ziehen diese Flächen und N22 nur ausdrücklich anvisierte Spieler in den Kampf.
 - N24 erhöht die normale Ausdauerregeneration im Wirkungsbereich um 50 %. Mehrere Banner wirken nur einmal. N08 verteilt einen bereits abgewehrten Treffer einmalig. Schildboni erfordern einen ausgerüsteten Schild.
-- Die Zuordnung zu Lehrern und Funden, die dauerhafte Leistenbelegung, eigene endgültige Symbole und alle Kombinationen bleiben in P05–P07. Die Initiative für computergesteuerte Spieler gehört zu P07.
+- Die dauerhafte Leistenbelegung, die endgültigen Symbole und die Kombinationen bleiben in P06–P07. Die Initiative für computergesteuerte Spieler gehört zu P07.
 
 **Einzelmessung vom 24.12.2026** · Rang 20 je Waffenart, Startwerte der Attribute, Standardwaffen, unbewegter Bär, mittlere Schadensstreuung, Treffer ohne kritischen Schaden. Der Test misst die Aktionspause ab Eingabe und den Lebensverlust. Grundangriff und erste Waffentechnik ergaben in allen acht Fällen dieselben Werte wie in 1.1.9. Gemessen wurde in 10-ms-Schritten. Im regulären Spiel erfolgt die Auflösung mit dem nächsten Spieltakt.
 
@@ -548,4 +558,5 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P01 | D1–D6 am 24.12.2026 bestätigt. Alle 50 Zeitzuordnungen und zwölf persönlichen Kombinationen dokumentiert. | Messziele in P08 überprüfen. |
 | P02 | 24.12.2026 · N03 und F12 in separater Welt. 719 Tests einschließlich 16 neuer Prüfungen sowie Handbuchprüfung bestanden. Chromium mit Touch-Eingabe und Alt+K. G04 mit Vorbeugen und Staubspur, G06 mit Zielen, Aufladung, Zielringen und Geschossflug. Zwei vorläufige Symbole. | G01/G04/G06 endgültig prüfen. Lehrer, Materialillustrationen, englische Texte, Kombinationsregeln, echte iPad-Messung und Gesamtbalance stehen aus. |
 | P03 | 24.12.2026 · N01–N25 spielbar, Willenskraft verfügbar. 765 Tests einschließlich 46 Kriegerbuchtests und 16 gemeinsamer Prüfungen sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K in Hoch- und Querformat. Vorläufige Effekte in höchstens drei gemeinsamen Zeichenaufrufen. | Endabnahme der einzelnen Fähigkeiten, Gesamtbalance und echte Geräteprüfung stehen aus. |
-| P04 | 24.12.2026 · F01–F25 mit Bogen und Armbrust, vier Buchgruppen, Schussserien, Tarnung, Späherblick, Fallen und Flächen. 819 Tests einschließlich 46 Jägerbuchtests und acht Feldtests sowie Handbuchprüfung bestanden. Chromium mit Maus, Touch und Alt+K, Dauerbeschuss und Windlauf, Hoch- und Querformat. F22 mit Escape ohne Verbrauch abgebrochen, danach per Touch in 3,5 m Radius mit zwei Jagdschnüren und einer Meisterspitze platziert. | P05 als Nächstes. Bewegungen und Effekte vorläufig. Einzelabnahme, Gesamtbalance und echtes iPad stehen aus. |
+| P04 | 24.12.2026 · F01–F25 mit Bogen und Armbrust, vier Buchgruppen, Schussserien, Tarnung, Späherblick, Fallen und Flächen. 819 Tests einschließlich 46 Jägerbuchtests und acht Feldtests sowie Handbuchprüfung bestanden. Chromium mit Maus, Touch und Alt+K, Dauerbeschuss und Windlauf, Hoch- und Querformat. F22 mit Escape ohne Verbrauch abgebrochen, danach per Touch in 3,5 m Radius mit zwei Jagdschnüren und einer Meisterspitze platziert. | Bewegungen und Effekte vorläufig. Einzelabnahme, Gesamtbalance und echtes iPad stehen aus. |
+| P05 | 24.12.2026 · Beide Lehrer und Übungsplätze, Unterricht, Lehrbücher und Leder als Beute, Rezepte, Handel und gebundene Vorräte. 847 Tests einschließlich 12 Prüfungen zu Unterricht und Vorrat, neun zu Wirtschaft und sieben zu Beute sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K, Unterricht bei beiden Lehrern, Zielscheibe, Brandpfeil, Handwerk und Rucksack. | P06 als Nächstes. Für die Lehrer werden vorhandene Figurenmodelle genutzt. Die endgültige Gestaltung, beide Sprachen, Leisten, Kombinationen, Gesamtbalance und echte Geräteprüfung stehen aus. |

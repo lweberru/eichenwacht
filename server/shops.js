@@ -1,4 +1,4 @@
-import { price } from '../client/world.js'
+import { catalog } from '../client/martialEconomy.js'
 import { gear } from '../client/gear.js'
 import { trades } from '../client/provinces.js'
 
@@ -18,9 +18,9 @@ function itemSpec(kind, item) {
   if (kind === 'baker' && item === 'bread') return { max: 40, start: 40, step: 5, every: 45_000 }
   if (kind === 'fish' && item === 'fish') return { max: 35, start: 35, step: 4, every: 50_000 }
   if (item === 'arrow') return { max: 60, start: 50, step: 12, every: 45_000 }
-  if (['wood', 'ore', 'herb', 'resin', 'dew', 'bread', 'fish'].includes(item))
+  if (['leather', 'wood', 'ore', 'herb', 'resin', 'dew', 'bread', 'fish'].includes(item))
     return { max: 24, start: 18, step: 3, every: 60_000 }
-  if (['potion', 'torch', 'lockpick', 'bandage'].includes(item))
+  if (['potion', 'torch', 'lockpick', 'bandage'].includes(item) || catalog(true).recipes[item]?.martial)
     return { max: 16, start: 12, step: 2, every: 75_000 }
   if (item === 'shard') return { max: 10, start: 6, step: 1, every: 120_000 }
   if (item === 'rune') return { max: 2, start: 1, step: 1, every: 420_000 }
@@ -30,19 +30,20 @@ function itemSpec(kind, item) {
   return { max: 6, start: 4, step: 1, every: 120_000 }
 }
 
-function catalogFor(kind) {
+function catalogFor(kind, price) {
   if (kind && trades[kind]?.[2]) return trades[kind][2]
   return Object.keys(price).filter((k) => k !== 'ruby')
 }
 
 export class ShopInventory {
-  constructor() {
+  constructor(martial = false) {
+    this.price = catalog(martial).price
     this.ledgers = new Map()
   }
 
   ensure(shopId, kind, now) {
     let entry = this.ledgers.get(shopId)
-    const items = catalogFor(kind)
+    const items = catalogFor(kind, this.price)
     if (!entry) {
       entry = {
         kind: kind || 'market',
@@ -59,7 +60,7 @@ export class ShopInventory {
         missing.add(SCARCE_POOL[(seed + 4) % SCARCE_POOL.length])
       }
       for (const k of items) {
-        if (!Object.hasOwn(price, k)) continue
+        if (!Object.hasOwn(this.price, k)) continue
         const spec = itemSpec(entry.kind, k)
         entry.stock[k] = missing.has(k) ? 0 : spec.start
         entry.ticks[k] = now
@@ -77,7 +78,7 @@ export class ShopInventory {
       if (scarceOut in entry.stock) entry.stock[scarceOut] = Math.min(entry.stock[scarceOut], 0)
     }
     for (const k of items) {
-      if (!Object.hasOwn(price, k)) continue
+      if (!Object.hasOwn(this.price, k)) continue
       const spec = itemSpec(entry.kind, k)
       if (!(k in entry.stock)) {
         entry.stock[k] = spec.start
@@ -116,7 +117,7 @@ export class ShopInventory {
 
   put(shopId, kind, item, qty, now) {
     const entry = this.ensure(shopId, kind, now)
-    if (!Object.hasOwn(price, item)) return
+    if (!Object.hasOwn(this.price, item)) return
     const spec = itemSpec(entry.kind, item)
     entry.stock[item] = Math.min(spec.max + 12, (entry.stock[item] || 0) + qty)
   }

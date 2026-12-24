@@ -1709,3 +1709,24 @@ main .tabs {
 }
 #martial-trial output.positive { background: #18453d; color: #bdf0e3; }
 #hud #martial-trial[hidden], #hud #martial-trial [hidden] { display: none; }
+
+#martial-trial button[data-mentor] {
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+  color: #ffda92;
+  border-color: #8d7447;
+  margin: 4px 0;
+}
+#martial-trial .lesson {
+  padding: 8px;
+  margin-bottom: 6px;
+  line-height: 1.36;
+  background: linear-gradient(110deg, #293d39, #142523);
+  border-left: 2px solid #d5aa66;
+}
+#martial-trial .lesson strong { color: #ffe1a3; }
+#martial-trial .lesson p { margin: 4px 0; }
+#martial-trial .steps { display: flex; gap: 3px; margin: 6px 0; }
+#martial-trial .steps button { flex: 1; font-size: 11px; justify-content: center; padding: 3px; }
+#martial-trial .lesson small, #martial-trial .source { color: #c2dbd7; font-size: 12px; }
