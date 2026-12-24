@@ -40,6 +40,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **24. Dezember 2026** ging **1.3.3** aus [e5900ed](https://github.com/lweberru/eichenwacht/commit/e5900ed59106b73f502003a3ab9a42cde06d6baa) mit gleichmäßig verteilten Favoriten und direktem Tausch im Buch live. Alle 1.163 Tests bestanden. Chromium mit Touch-Eingaben prüfte für beide Schulen den Tausch bei voller Leiste, das Wiederbefüllen einer leeren Gruppe über + und das Zurücksetzen. Die Prüfung auf einem echten iPad steht noch aus.
+
+Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten unter anderem die geprüften Figuren, erlernten Fähigkeiten, gespeicherten Favoriten, Schnellplätze, Gegenstände und Aufträge überein. HTTPS und WebSocket meldeten Build `6c575abf066a…`. Sechs Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Kampfbuch und Dungeonwege · 1.3.2
+
 Am **24. Dezember 2026** ging **1.3.2** aus [9a9ddb1](https://github.com/lweberru/eichenwacht/commit/9a9ddb16666ebaca1801ea25bfbad87bad224dbb) mit einem gemeinsamen Kampfbuch, direkter Bedienung und begehbaren Übergängen zwischen angrenzenden Räumen live. Alle 1.158 Tests bestanden. In Chromium mit Touch-Eingaben wurden unter anderem alle drei Schulen, Bodenziele, Angriff und Willenskraft bei gedrücktem Joystick, Lehrbücher und Unterricht geprüft. Der Weg bei X 520 / Z 12 war in beiden Richtungen frei. Auf einem echten iPad stehen diese Tests noch aus.
 
 Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten die geprüften Konten, Figuren, Fähigkeiten, Schnellplätze, Gegenstände, Aufträge, Siegel, Atlanten und Monsterpositionen überein. HTTPS und WebSocket meldeten Build `e830b65728ff…`. Zehn Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
