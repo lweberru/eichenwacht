@@ -10,6 +10,8 @@ import {
   strongTypes,
   relicId,
   rates,
+  martialRates,
+  bossFocusHint,
   sourceNames,
   percent,
   totalChance,
@@ -35,14 +37,15 @@ export function preferences(type) {
       .join(' · ') || '–'
   )
 }
-function equipmentGuide() {
-  const rows = Object.entries(rates)
+function equipmentGuide(martial) {
+  const table = martial ? martialRates : rates
+  const rows = Object.entries(table)
     .map(
       ([k, row]) =>
         '<tr><th>' +
         sourceNames[k] +
         '</th><td>' +
-        percent(totalChance(k)) +
+        percent(totalChance(k, table)) +
         '</td>' +
         row
           .map(
@@ -82,7 +85,9 @@ function equipmentGuide() {
     '<p>Für die stärkeren Arten gelten eigene Chancen ab mittlerer Gefahr. Dazu gehören ' +
     strongTypes.map((t) => species[t].name).join(', ') +
     '. Im Eisenschlund und bei Überfällen in extremen Gebieten gilt die höchste Stufe. Bei anderen Überfällen gilt mindestens die schwere Stufe.</p>' +
-    '<p>Bei einem Ausrüstungsfund würfelt das Spiel in ' +
+    (martial ? '<p>' + bossFocusHint + '</p>' : '') +
+    (martial ? '<p>Bei der normalen Auswahl nach Kreatur würfelt das Spiel in ' :
+      '<p>Bei einem Ausrüstungsfund würfelt das Spiel in ') +
     Math.round(100 * focusChance) +
     ' % der Fälle unter den bevorzugten Arten der Kreatur, sonst unter allen 18 Arten. Die Vorlieben stehen im Bestiarium. Mythische Ringe sind fest an ihren Weltboss gebunden. Im Finale der Hauptgeschichte wählst du einmalig ein Stück (' +
     qualities[crownTier].name +
@@ -107,7 +112,7 @@ export function guide(filter, button, player) {
   }
   let html = '<div class="modes"><button data-go="home">‹ Heim & Tiere</button>'
   for (const [k, v] of Object.entries(filters)) html += button(v, 'tab', k, k === filter)
-  if (filter === 'finds') return html + '</div>' + equipmentGuide()
+  if (filter === 'finds') return html + '</div>' + equipmentGuide(player?.arts)
   html += '</div>'
   if (filter === 'pet' || filter === 'ride') html += tamingHint
   html += '<div class="bestiary-grid">'

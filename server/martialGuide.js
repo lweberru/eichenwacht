@@ -24,15 +24,15 @@ export function martialGuide(lang) {
     })
     return { intro, lesson, rows }
   })
-  const title = en ? 'Combat trial in Lichtfurt' : 'Kampfprobe in Lichtfurt'
+  const title = en ? 'Combat arts in Lichtfurt' : 'Kampfkünste in Lichtfurt'
   const paragraphs = en ? [
-    'In the trial world, B opens the book for your equipped weapon. Use the tabs to browse all three books. Alt+K uses or learns the selected martial art.',
+    'B opens the book for your equipped weapon. Use the tabs to browse all three books. Alt+K uses or learns the selected martial art.',
     'Outside combat you can arrange up to ' + favoriteLimit + ' favorites per book in four collapsible groups for each martial school. The side panel follows your weapon. Your three special attacks remain on the wheel.',
     'Practice the sequence below at each training ground. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
     'Your highest weapon rank in the school determines what you can learn. Your equipped weapon determines what you can use. Visit the teacher for paid lessons. Read a manual anywhere. Starter supplies are bound to your character and used first.',
     'Choose an enemy, a teammate or a point on the ground as shown in the book. Abilities that affect yourself or the area around you need no aim. Use Willpower to break a stun, root or slow.',
   ] : [
-    'In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.',
+    'B öffnet das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.',
     'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.',
     'Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
@@ -60,6 +60,12 @@ export function martialGuide(lang) {
   paragraphs.push(en
     ? 'For a world boss, try one melee fighter, two attackers and a healer. Any group size can fight. Frequent close melee hits or a taunt at the front keep the boss focused and reduce Worldquake damage for everyone. After a 2.2-second warning it hits combatants and their teammates within 32 m of the marked centre. Shield before impact and heal afterwards. Expect faster waves as the boss loses health.'
     : 'Für Weltbosse empfehlen wir einen Nahkämpfer, zwei Angreifer und einen Heiler. Jede Gruppengröße kann antreten. Regelmäßige Nahkampftreffer oder Verspotten an der Front binden den Boss und schwächen das Weltenbeben für alle ab. Nach 2,2 Sekunden Vorwarnung trifft es Kämpfende und ihre Teammitglieder im Umkreis von 32 m um die Markierung. Schützt euch vor dem Einschlag und heilt danach. Bei schnellen Lebensverlusten des Bosses folgen die Beben früher.')
+  paragraphs.push(en
+    ? 'World boss rewards require a contribution in the last 60 seconds. Stay alive and active until victory. At 20% contribution, earn a personal item (60% rare, 32% epic, 7% legendary or 1% mythical), one bound Boss Token and training. Damage dealt, damage taken and healing others count. Smaller contributions give a proportionally lower item chance.'
+    : 'Zum Weltbosssieg musst du leben, aktiv sein und in den letzten 60 Sekunden beigetragen haben. Ab 20 % Beitrag bekommst du persönlich einen Gegenstand (60 % selten, 32 % episch, 7 % legendär oder 1 % mythisch), eine gebundene Bossmarke und Übungspunkte. Ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer zählen. Darunter sinkt die Fundchance anteilig.')
+  paragraphs.push(en
+    ? 'Half of rare through legendary finds favor your main combat style. Training adds 10% of a rank to your main skill, 5% each to up to two other skills used and 2% to the main attribute. Ranks stop at 100. Visit Taron by the fountain outside Goldhain Castle. Choose an epic item for 10 tokens, a volume II manual for 15, legendary equipment for 40 or a mythical signet ring for 100.'
+    : 'Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfstil. Du erhältst 10 % eines Rangs für die Hauptfertigkeit, je 5 % für bis zu zwei weitere eingesetzte Fertigkeiten und 2 % für das Hauptattribut. Die Grenze bleibt Rang 100. Bei Taron am Brunnen vor dem Schloss in Goldhain wählst du ein episches Stück für 10 Marken, ein Lehrbuch II für 15, ein legendäres Stück für 40 oder einen mythischen Siegelring für 100.')
   const headers = en
     ? ['Ability', 'Group', 'Rank', 'Learn from', 'Stamina', 'Supplies', 'Cooldown (s)', 'Effect']
     : ['Fähigkeit', 'Gruppe', 'Rang', 'Lernweg', 'Ausdauer', 'Kampfmittel', 'Pause (s)', 'Wirkung']

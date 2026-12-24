@@ -223,7 +223,7 @@ function placeField(g, p, a, position, step) {
     : opponent && g.canPvP(p, opponent) && sight(p, opponent) && dist(p, opponent) < g.viewRange(p) ? opponent.id : undefined
   const normal = armament(p, g.now).damage * 950 / weapons[mode].delay * g.darkState(p).attackMult * g.war.power(p, false)
   const credit = () => practice(a, p)
-  const place = point => g.hunterFields.place(p, id, point, normal, focus, step, credit)
+  const place = point => g.hunterFields.place(p, id, point, normal, focus, step, credit, mode)
   if (id === 'F18' || id === 'F21') {
     const motion = { weapon: mode, slot: -1, ms: 0, art: id, step }
     if (id === 'F21' && !lands(g, p, position, 'arrow', mode, motion)) return
@@ -303,7 +303,7 @@ function strike(g, s, a, target) {
       g.war.flash(id, p, m, false, contact)
       return
     }
-    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name)
+    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode)
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
       practice(a, p)
@@ -311,7 +311,7 @@ function strike(g, s, a, target) {
       if (art.splash) for (const other of areaTargets(g, p, id, a.focus, a.victims, m)) {
         const splash = Math.min(Math.round(normal * art.splash), other.name ? Math.floor(maxima(other).hp * 0.35) : Infinity)
         g.event(p, 'splash', other, other.name ? g.duelDamage(other, splash, false, true) : g.mobDamage(other, splash))
-        g.hit(p, other, splash, false, true, !!other.name)
+        g.hit(p, other, splash, false, true, !!other.name, mode)
       }
     }
     g.war.onHit(a, p, m, dealt, normal, contact)

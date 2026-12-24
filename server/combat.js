@@ -288,7 +288,7 @@ export function weaponAttack(g, s, msg, pay) {
     if (!m.name && ['lunge', 'heavy', 'quake', 'break', 'snare', 'freeze', 'wave', 'cleave'].includes(kind))
       interruptWindUp(g, m, p)
     if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
-    g.hit(p, m, d, magic, rangedHit)
+    g.hit(p, m, d, magic, rangedHit, false, mode)
     if (!m.name && m.hp > 0 && elem.element) {
       const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
       if (status && status !== 'ice') g.event(m, status, m)

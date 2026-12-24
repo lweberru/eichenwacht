@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.1.9 vom 23. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.2.0 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Drei Kampfschulen und Weltbossbelohnungen · 1.2.0
+
+- **[Kampfkünste](docs/KAMPFKUENSTE.md)** · Krieger und Jäger erhalten je 25 Fähigkeiten, Lehrer, Übungen, Lehrbücher und eigene Leisten. Vier Fähigkeiten sind sofort bekannt. Beide Schulen verwenden Ausdauer und herstellbare Kampfmittel. Willenskraft, zwölf persönliche Kombinationen und sechs Gruppenaktionen ergänzen den Kampf.
+- **[Weltbosse](docs/KAMPFKUENSTE-P08C.md)** · Acht Gegner mit eigenen Manövern, Weltenbeben und einer Empfehlung für vier Spieler. Ab 20 % Beitrag ein persönlicher Fund, Übungspunkte und eine Bossmarke. Taron am Schloss in Goldhain bietet 54 Prämien.
+- **[Verwaltung](README.md#figuren-bearbeiten-und-teleportieren)** · Dauerhafte Beta-Stufen 50 und 75 für ausgewählte Figuren mit Büchern, Ausrüstung, Vorräten und normalen Spielkosten. Die bisherige eigene Testfunktion bleibt separat.
 
 ### Höhere Bäume und alte Waldriesen · 1.1.9
 
@@ -281,7 +287,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Ausdauer | Sprint zu Fuß für 7 Ausdauer pro Sekunde, im Sattel je nach Reitkunst für 6 bis 3. Mit 100 Ausdauer auf ebenem Boden rund 14 Sekunden zu Fuß. Beim Arbeiten pausiert die Erholung für die Dauer des Hiebs. | Umschalt oder Steuerknüppel am Rand |
 | Holz und Erz | 5, 4, 3 oder 2 Hiebe je nach Rang. Axt und Spitzhacke kosten je Hieb 6 bzw. 7 Ausdauer. Axt und Spitzhacke in beiden Ansichten, Zähler pro Figur und Quelle, ansteigender Grund- und Zufallsertrag, Übung beim Abschluss | 4, 5, E |
 | [Beutechancen](HANDBUCH.md#beutechancen) | 23 Tabellen nach Region, Dungeon, Gegner, Truhe und Auftrag. Persönliche Würfe für aktive Kämpfer, Tanks und Heiler aller Teams und Einzelspieler. Volle Tabellenchance ab 20 % Beitrag, darunter anteilig. Nach 60 Sekunden ohne Beitrag verfällt der Anspruch. Heilmenge beeinflusst die freie Zielwahl des jeweiligen Monsters für bis zu sechs Sekunden. | [I → Beutechancen](docs/Beutechancen.jpg), Bestiarium |
-| [Weltbossringe](HANDBUCH.md#mythische-siegelringe) | Acht Weltbosse mit jeweils einem eigenen mythischen Siegelring, besonderer Wirkung und farbigem Leuchten. Chance bei vollem Beitrag 0,2 %. Tragbar ab Magieresistenz 85. | F1, I |
+| [Weltbossringe](HANDBUCH.md#mythische-siegelringe) | Acht Weltbosse mit jeweils einem eigenen mythischen Siegelring, besonderer Wirkung und farbigem Leuchten. Chance bei vollem Beitrag 1 %. Freie Wahl für 100 Bossmarken bei Taron. Tragbar ab Magieresistenz 85. | F1, I |
 | [Fundanzeigen](docs/Beutefund.jpg) | Eigene automatische Funde mit Bildern und Mengen für 2,9 Sekunden über dem Chat. Epische, legendäre und mythische Funde laufen für alle für je 4,7 Sekunden mit Name, Gegenstand und Quelle durchs Bild. | Automatisch, Systemchat |
 | Königsgabe und Auftragsbeute | Zusätzliche Ausrüstung bei Einzelaufträgen, vergüteten Gildenbeiträgen und Kapiteln. Am Ende einer Nebenreihe mindestens ein seltenes Stück. Das Finale der ersten Hauptgeschichte gewährt pro Figur einmalig eines von 18 epischen Stücken nach Wahl, auch nach einem früheren Abschluss. | J → Die achte Glocke → Königsgabe wählen |
 | Beute | Monsterbeute auch aus der Ferne direkt in den Rucksack. Gold, Materialien, Schriftrollen und feste Gegenstände werden einmalig nach Beitrag verteilt. Im Systemprotokoll steht bei gemeinsamen Siegen der Anteil der Tabellenchance. Spielerbeutel und Ereigniskristalle bleiben manuell. Geborgenes Team- oder Gildengepäck ist getrennt gespeichert. Übergabe bis 3 m, automatische Rückgabe nach zehn Minuten oder bei Verlust der letzten gemeinsamen Zugehörigkeit. | Große Aktionstaste, 9 |
@@ -361,7 +367,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · P06 und P07 in der [lokalen Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) umgesetzt. Beide Bücher mit je 25 Fähigkeiten, Unterricht, Beute, Leisten, Effekten, zweisprachiger Hilfe, zwölf persönlichen Kombinationen und sechs Gruppenaktionen. Auch computergesteuerte Spieler lernen und nutzen die Bücher. P08b ergänzt [Verfolgung und neun angekündigte Gegenmanöver](docs/KAMPFKUENSTE-P08B.md) einschließlich der acht Weltbosse. [P08c](docs/KAMPFKUENSTE-P08C.md) legt die Weltbosse auf vier Spieler aus. Weltenbeben, Warnung, Schutz und Heilung sind ohne Zugangssperre spielbar. 1.080 bestandene Tests, Ergebnisse zu [Duellen](docs/KAMPFKUENSTE-PVP.md), [Jagd und Kosten](docs/KAMPFKUENSTE-PVE.md) sowie [Last und Grafik](docs/KAMPFKUENSTE-LEISTUNG.md). Praxisprobe mit vier Spielern, Rangunterschiede, Jagddauer, Materialverbrauch und iPad-Abnahme bleiben offen. Live läuft 1.1.9. Veröffentlichung erst in P09 nach Freigabe.
+- [ ] [Praxisprüfung der Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · Vierergruppe gegen Nachtzahn, Rangunterschiede im PvP, Jagddauer, Materialverbrauch und T08 auf dem iPad Air.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.
@@ -468,6 +474,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.2.0** hat alle 1.096 Tests und die Handbuchprüfung bestanden. Geprüft sind unter anderem die Übernahme älterer Figuren, die dauerhafte Beta-Vergabe über den Adminzugang, Neustart, Bossbeiträge, Kampfstile und alle 54 Prämien. In Chromium mit simulierten Touchgesten gelang der Kauf von Lehrbuch II und Siegelring bei Taron. Die Praxisprüfung am iPad Air ist offen.
 - **1.1.9** hat alle 703 Tests und die Handbuchprüfung bestanden. Geprüft wurden die neun Grundformen und ihre gemeinsam genutzten Geometrien, die 20 festen alten Bäume, Kamerasicht, Rauchhöhe und der Übergang vom fallenden Baum zum Stumpf. In einer isolierten Spielwelt zeigte Chromium die Bäume in Lichtfurt, Königsforst, Frostforst und Bernsteinwald. Bei allen 7.586 Bäumen zusammen stieg der Median der Höhe von 7,45 auf 14,71 Spielmeter. Die höchste Tanne in den Nebeltannen misst rund 29,7 Spielmeter.
 - **1.1.8** hat alle 699 Tests und die Handbuchprüfung bestanden. Die Tests prüfen die Positionen der Eingänge an den Orkhütten in drei Höhen, den Bodenkontakt, die Bauhöhen und den Anschluss der Mühlenflügel an die angehobene Achse. In WebGL wurden die Gebäude mit Orkhäuptling, Dunkelelfe, Ritter und Mira sowie das Lager von Dornenwacht mit Truhe und Feuerstelle verglichen.
 - **1.1.7** hat alle 696 Tests und die Handbuchprüfung bestanden. Die Tests prüfen den Zeitpunkt des Wurfs nach 5.000 ms, Futter, Übungsfortschritt, Doppeltipps, zwei Personen am selben Tier, Abbrüche sowie die Chancen beim Einstieg und auf Rang 100. In Chromium mit simuliertem Touch und einer isolierten Spielwelt zeigte der Balken am Rotfuchs die Restzeit bis zur Entscheidung. Anschließend ließ sich der Fuchs per Antippen aufnehmen.

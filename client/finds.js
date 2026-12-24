@@ -25,6 +25,9 @@ export const rates = {
   series: [0, 9800, 200, 0, 0],
   story: [840, 155, 5, 0, 0],
 }
+export const martialRates = { ...rates, boss: [0, 6000, 3200, 700, 100] }
+export const bossFocusChance = 0.5
+export const bossFocusHint = 'Bei Weltbossen richtet sich die Hälfte der seltenen bis legendären Funde nach deiner im Kampf genutzten Hauptwaffe. Jede der drei Arten hat dieselbe Chance. Magie bietet Stab, Umhang oder Amulett. Fernkampf bietet die verwendete Waffe, Ring oder Armschienen. Nahkampf bietet die verwendete Waffe, Schild oder Brustschutz. Bei Fäusten ersetzt ein Ring die Waffe. Für die andere Hälfte und Kämpfe ohne erkennbare Hauptwaffe gilt die normale Auswahl nach Kreatur.'
 export const crownTier = 3
 export const sourceNames = {
   wild: 'Wildnis · leicht',
@@ -52,7 +55,7 @@ export const sourceNames = {
   story: 'Hauptgeschichte vor dem Finale',
 }
 export const percent = (n) => String(n / 100).replace('.', ',') + ' %'
-export const totalChance = (source) => rates[source].reduce((a, b) => a + b, 0)
+export const totalChance = (source, table = rates) => table[source].reduce((a, b) => a + b, 0)
 export const questHint = (source) =>
   (totalChance(source) === 10000
     ? 'Garantierte Ausrüstung'

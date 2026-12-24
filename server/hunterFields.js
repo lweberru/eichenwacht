@@ -46,12 +46,12 @@ export class HunterFields {
     return f.until > this.g.now && ready(this.g, f.owner) &&
       (f.owner.instance || null) === f.instance && samePlane(f.owner, f)
   }
-  place(p, id, point, normal, focus, step, credit) {
+  place(p, id, point, normal, focus, step, credit, mode = p.weapon) {
     const g = this.g, art = arts[id], at = g.now
     const { x, z } = id === 'F04' ? p : point
     const armed = id === 'F04' || id === 'F17'
     const duration = armed ? arts.F04.duration : id === 'F18' ? art.interval : art.duration
-    const f = { id, owner: p, instance: p.instance || null, x, z, radius: art.radius,
+    const f = { id, owner: p, mode, instance: p.instance || null, x, z, radius: art.radius,
       at, until: at + duration, normal, armed, step, focus: g.online.get(focus)?.p,
       occupants: [], credit, distances: id === 'F22' ? new WeakMap() : null }
     if (!this.live(f)) return
@@ -153,7 +153,7 @@ export class HunterFields {
       if (m.name && id !== 'F18') damage = g.war.dotDamage(f.owner, m, id, damage)
       if (damage > 0) {
         this.train(f)
-        g.hit(f.owner, m, damage, false, false, true)
+        g.hit(f.owner, m, damage, false, false, true, f.mode)
       }
     }
   }
@@ -170,7 +170,7 @@ export class HunterFields {
       f.distances.set(m, before + meters)
       if (damage > 0) {
         this.train(f)
-        this.g.hit(f.owner, m, damage, false, false, true)
+        this.g.hit(f.owner, m, damage, false, false, true, f.mode)
       }
     }
   }

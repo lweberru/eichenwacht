@@ -66,6 +66,10 @@ export const martialEnglish = {
   'Buch II': 'Manual II', 'Buch I': 'Manual I',
   'Dungeontruhen, Champions und Bosse': 'Dungeon chests, champions and bosses',
   'Welttruhen und starke Gegner': 'World chests and strong enemies',
+  Markenhändler: 'Token trader', Bossmarken: 'Boss tokens',
+  'Taron vor Schloss Abendrot in Goldhain': 'Taron outside Castle Abendrot in Goldhain',
+  'Besuche Taron vor Schloss Abendrot': 'Visit Taron outside Castle Abendrot',
+  'Prüfe deinen Bossmarkenstand': 'Check your boss token balance',
   Waffenmeister: 'Weapon master', Waldläuferin: 'Ranger', Schießstand: 'Archery range',
   Übungspuppe: 'Training dummy', Zielscheibe: 'Archery target',
   'Schütze dich mit Eiserner Haut. Mit einem Schild blockst du noch mehr Schaden.':

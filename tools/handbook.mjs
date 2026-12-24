@@ -25,7 +25,8 @@ import { fieldMagic } from '../client/elements.js'
 import { odds } from '../client/taming.js'
 import { habitat, preferences } from '../client/fieldguide.js'
 import {
-  rates,
+  martialRates,
+  bossFocusHint,
   sourceNames,
   percent,
   totalChance,
@@ -363,9 +364,9 @@ out.push(
 table(
   'Beutechancen',
   ['Quelle', 'Mindestens ungewöhnlich', ...qualities.slice(1).map((q) => q.name)],
-  Object.entries(rates).map(([id, row]) => [
+  Object.entries(martialRates).map(([id, row]) => [
     sourceNames[id],
-    percent(totalChance(id)),
+    percent(totalChance(id, martialRates)),
     ...row.map((n) => (n ? percent(n) : '–')),
   ]),
 )
@@ -397,7 +398,9 @@ table(
     .map(([type, v]) => [v.name, preferences(type)]),
 )
 out.push(
-  'Bei einem erfolgreichen Monsterwurf auf ungewöhnliche bis legendäre Ausrüstung wählt der Server zu ' +
+  bossFocusHint,
+  '',
+  'Bei der normalen Auswahl nach Kreatur für ungewöhnliche bis legendäre Ausrüstung wählt der Server zu ' +
     Math.round(100 * focusChance) +
     ' % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).',
   '',
@@ -413,7 +416,7 @@ table(
   ]),
 )
 out.push(
-  'Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.',
+  'Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in Goldhain kannst du jeden Ring gezielt für 100 Bossmarken wählen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.',
   '',
 )
 table(

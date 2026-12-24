@@ -1,5 +1,6 @@
 import { perform } from './performance.js'
 import { monsterName, treasure, grant } from './rewards.js'
+import { bossProgress } from './bossProgress.js'
 import { Contributions, share } from './contributions.js'
 import { guildmates } from './guilds.js'
 import { invisible, returnedGear } from './karma.js'
@@ -284,13 +285,14 @@ export class Teams {
     const from = monsterName(monster)
     const recipients = this.contributions.finish(monster)
     share(bag, recipients, g.shareRoll)
-    for (const { p, weight, items } of recipients) {
-      if (source) treasure(items, source, g.lootRoll, monster.type, weight)
+    for (const { p, weight, items, training } of recipients) {
+      if (source) treasure(items, source, g.lootRoll, monster.type, weight, training?.weapon)
       let log = from + ' besiegt'
       if (source && weight < 1) {
         const percent = Math.floor(weight * 10000) / 100
         log += ' · ' + (percent ? percent.toLocaleString('de-DE') : '< 0,01') + ' % der Tabellenchance'
       } else if (source && recipients.length > 1) log += ' · volle Beutechance'
+      if (training && weight === 1) log += ' · ' + bossProgress(p, training.skills)
       if (Object.keys(items).length) grant(g, p, items, from, log)
       else g.online.get(p.id)?.send({ log: log + ' · Kein Fund', tone: 'sys' })
     }

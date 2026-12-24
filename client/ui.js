@@ -94,7 +94,9 @@ import {
 } from './progression.js'
 import { weatherNames, ruins, town, localObjects, markets, SIZE } from './world.js'
 import { dist, safe, zone, skills, names, label, spells } from './world.js'
-import { catalog } from './martialEconomy.js'
+import { catalog, manuals } from './martialEconomy.js'
+import { arts } from './martial.js'
+import { markTrader, markPrices, markShelves, tradeRange } from './bossShop.js'
 import { quakeCue } from './quake.js'
 export const $ = (s) => document.querySelector(s)
 const paths = {
@@ -151,6 +153,7 @@ const titles = {
   guidebook: 'Bestiarium',
   market: 'Markt von Lichtfurt',
   trade: 'Handel',
+  bossShop: 'Taron · Markenhändler',
 }
 export const menus = {
   magic: 'B',
@@ -824,7 +827,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('#badge').innerHTML = icon(
       page === 'material'
         ? 'bag'
-        : page === 'trade'
+        : page === 'trade' || page === 'bossShop'
           ? 'market'
           : page === 'cups' ? 'market'
           : ['chronicle','voyage'].includes(page)
@@ -1246,6 +1249,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       open('market', item)
       return
     }
+    if (op === 'redeemMarks') {
+      const cost = markPrices.get(item)
+      const balance = state.me.bossMarks
+      if (!cost || !(balance >= cost)) return
+      const name = catalog(true).names[item]
+      const question = language() === 'en'
+        ? 'Spend ' + cost + ' boss tokens on “' + t(name) + '”?'
+        : 'Für „' + name + '“ ' + cost + ' Bossmarken ausgeben?'
+      if (confirm(question)) send({ op, item, balance })
+      return
+    }
     if (op === 'tab') {
       tab = item
       signature = ''
@@ -1357,6 +1371,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
+      page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
       page === 'guilds'
@@ -1417,7 +1432,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                     ]
                   : [
                       p.bag,
-                      page === 'bag' && [p.artSupplies, p.arts],
+                      page === 'bag' && [p.artSupplies, p.arts, p.bossMarks],
                       p.skills,
                       p.practice,
                       p.discoveries,
@@ -1826,6 +1841,26 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         tamingHint +
         '<p>Bei Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       html += companionList(p, state.now, row, button)
+    }
+    if (page === 'bossShop') {
+      const shelf = markShelves.find(s => s.title === tab) || markShelves[0]
+      const here = !p.room && dist(p, markTrader) <= tradeRange
+      const marks = p.bossMarks || 0
+      html = '<h3>Bossmarken · ' + marks + ' · an diese Figur gebunden</h3>' +
+        (here ? '' : '<p>Besuche Taron vor Schloss Abendrot.</p>') +
+        '<div class="tabs">' + markShelves.map(s =>
+          '<button class="' + (s === shelf ? 'on' : '') + '" data-op="tab" data-item="' + s.title + '">' +
+          s.title + ' · ' + s.cost + '</button>').join('') + '</div>'
+      for (const id of shelf.items) {
+        const lesson = arts[manuals[id]]
+        const name = lesson ? catalog(true).names[id] : gearName(id)
+        const detail = lesson
+          ? (lesson.group === 'melee' ? 'Kriegerbuch' : 'Jägerbuch') + ' · Rang ' + lesson.rank + ' · ' +
+            lesson.description + (p.arts?.includes(manuals[id]) ? ' · Erlernt' : '')
+          : properties(gear[id])
+        html += row(id, name + (p.bag[id] ? ' × ' + p.bag[id] : '') + '<small>' + detail + '</small>',
+          button(shelf.cost + ' Bossmarken', 'redeemMarks', id, !here || marks < shelf.cost))
+      }
     }
     if (page === 'market') {
       const { price, sellPrice } = catalog(state.artActions)

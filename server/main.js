@@ -39,8 +39,9 @@ const englishIndex = Buffer.from(index.toString()
 const game = new Game(
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : undefined,
   {
-    ...(process.env.KAMPFPROBE === '1' && host === '127.0.0.1' && !fs.existsSync(file)
-      ? { martial: true, trialKit: process.env.KAMPFPROBE_KIT === '1' } : {}),
+    martial: true,
+    trialKit: process.env.KAMPFPROBE === '1' && host === '127.0.0.1' &&
+      !fs.existsSync(file) && process.env.KAMPFPROBE_KIT === '1',
     pvp: process.env.PVP !== 'off',
     harvest: Math.max(1, Math.min(5, parseInt(process.env.HARVEST, 10) || 1)),
   },

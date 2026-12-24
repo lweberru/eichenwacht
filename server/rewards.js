@@ -1,13 +1,24 @@
 import { rollScroll } from './magic.js'
 import { gear, slots } from '../client/gear.js'
-import { rates, favored, focusChance, strongTypes, relicId, bosses } from '../client/finds.js'
+import { rates, martialRates, favored, focusChance, bossFocusChance, strongTypes, relicId, bosses } from '../client/finds.js'
+import { weapons } from '../client/progression.js'
 import { danger } from '../client/frontier.js'
 import { depthAt, species } from '../client/depths.js'
 
 const families = Object.keys(slots)
-export function treasure(bag, source, random = Math.random, type, weight = 1) {
+function bossPool(weapon) {
+  switch (weapons[weapon]?.group) {
+    case 'magic': return ['magic', 'cloak', 'amulet']
+    case 'ranged': return [weapon, 'ring', 'bracers']
+    case 'melee': return [weapon === 'wrestle' ? 'ring' : weapon, 'shield', 'armor']
+  }
+}
+
+// Undefined preserves legacy worlds. Null gives the new rates without weapon bias.
+export function treasure(bag, source, random = Math.random, type, weight = 1, weapon) {
   if (!(weight > 0)) return
-  const row = rates[source]
+  const martialBoss = source === 'boss' && weapon !== undefined
+  const row = martialBoss ? martialRates.boss : rates[source]
   // Scale every rarity equally, leaving the rest of the interval empty.
   let ticket = Math.floor((random() * 10000) / Math.min(1, weight))
   for (let tier = row.length; tier > 0; tier--) {
@@ -18,7 +29,9 @@ export function treasure(bag, source, random = Math.random, type, weight = 1) {
       if (!Object.hasOwn(bosses, type)) return
       id = relicId(type)
     } else {
-      const pool = favored[type] && random() < focusChance ? favored[type] : families
+      const personal = martialBoss && bossPool(weapon)
+      const pool = personal && random() < bossFocusChance ? personal :
+        favored[type] && random() < focusChance ? favored[type] : families
       id = slots[pool[Math.floor(random() * pool.length)]][tier]
     }
     bag[id] = (bag[id] || 0) + 1

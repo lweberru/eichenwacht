@@ -233,9 +233,9 @@ Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag
 
 Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere Figuren sind Schaden und Verlangsamung begrenzt. Ein Waffenwechsel behält die Pause auf dem jeweiligen Platz. Standardschläge und Standardschüsse kosten nur 5 Ausdauer. Der Grundangriff mit dem Zauberstab kostet nur 5 Mana. Lege im Zauberbuch oder im Rucksack den Stab an, um gelernte Sprüche zu wirken. Du hast immer einen einfachen Stab dabei. Für jeden Spezialschuss reicht ein Pfeil, auch für die Salve. Die drei Stabtechniken kosten je ein Sternkraut. Waffen im Nahkampf halten 60 Spezialangriffe. Schmieden und Marktstände reparieren für 1 Gold pro angefangene 6 Punkte. Identische Exemplare teilen die Schärfe pro Figur. Standardangriffe und Ringen bleiben möglich.
 
-## Kampfprobe in Lichtfurt
+## Kampfkünste in Lichtfurt
 
-In der Probewelt öffnet B das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.
+B öffnet das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
 
@@ -258,6 +258,10 @@ Bodenbrecher zersplittert die Eisfläche eines Teammitglieds nur dort, wo sich b
 Nach wiederholten Distanztreffern schneiden stärkere Landgegner deinen Weg ab. Wechsle bei einer Warnung die Richtung. Champions kannst du unterbrechen. Weltbosse setzen ihre Flächenangriffe auch auf Distanz ein und wechseln bei 65 % und 30 % Leben die Taktik. Verlasse die Markierung und achte auf eine zweite Welle. Zum Fliehen stellst du die Angriffe ein und verlässt das Revier.
 
 Für Weltbosse empfehlen wir einen Nahkämpfer, zwei Angreifer und einen Heiler. Jede Gruppengröße kann antreten. Regelmäßige Nahkampftreffer oder Verspotten an der Front binden den Boss und schwächen das Weltenbeben für alle ab. Nach 2,2 Sekunden Vorwarnung trifft es Kämpfende und ihre Teammitglieder im Umkreis von 32 m um die Markierung. Schützt euch vor dem Einschlag und heilt danach. Bei schnellen Lebensverlusten des Bosses folgen die Beben früher.
+
+Zum Weltbosssieg musst du leben, aktiv sein und in den letzten 60 Sekunden beigetragen haben. Ab 20 % Beitrag bekommst du persönlich einen Gegenstand (60 % selten, 32 % episch, 7 % legendär oder 1 % mythisch), eine gebundene Bossmarke und Übungspunkte. Ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer zählen. Darunter sinkt die Fundchance anteilig.
+
+Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfstil. Du erhältst 10 % eines Rangs für die Hauptfertigkeit, je 5 % für bis zu zwei weitere eingesetzte Fertigkeiten und 2 % für das Hauptattribut. Die Grenze bleibt Rang 100. Bei Taron am Brunnen vor dem Schloss in Goldhain wählst du ein episches Stück für 10 Marken, ein Lehrbuch II für 15, ein legendäres Stück für 40 oder einen mythischen Siegelring für 100.
 
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 
@@ -539,7 +543,7 @@ Der örtliche Handel führt gewöhnliche Ausrüstung. Höhere Güten stammen aus
 | Champion | 16 % | 11,5 % | 4 % | 0,5 % | – | – |
 | Kronenwächter | 20 % | 14,5 % | 4,9 % | 0,5 % | 0,1 % | – |
 | Kronenwächter am Kronenschatz | 30 % | 20 % | 8,8 % | 1 % | 0,2 % | – |
-| Weltboss | 100 % | 67,8 % | 25 % | 6 % | 1 % | 0,2 % |
+| Weltboss | 100 % | – | 60 % | 32 % | 7 % | 1 % |
 | Truhe im Freien | 4 % | 3,5 % | 0,5 % | – | – | – |
 | Dungeontruhe | 9 % | 7 % | 1,9 % | 0,1 % | – | – |
 | Kronenschatz | 20 % | 13,5 % | 6,1 % | 0,4 % | – | – |
@@ -606,7 +610,9 @@ Automatische Beute erscheint kurz über dem Chat. Epische, legendäre und mythis
 | Eisengolem | Oberkörper · Schild · Streitkolben |
 | Kronenwächter | Helm · Oberkörper · Halsschutz · Hose |
 
-Bei einem erfolgreichen Monsterwurf auf ungewöhnliche bis legendäre Ausrüstung wählt der Server zu 60 % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).
+Bei Weltbossen richtet sich die Hälfte der seltenen bis legendären Funde nach deiner im Kampf genutzten Hauptwaffe. Jede der drei Arten hat dieselbe Chance. Magie bietet Stab, Umhang oder Amulett. Fernkampf bietet die verwendete Waffe, Ring oder Armschienen. Nahkampf bietet die verwendete Waffe, Schild oder Brustschutz. Bei Fäusten ersetzt ein Ring die Waffe. Für die andere Hälfte und Kämpfe ohne erkennbare Hauptwaffe gilt die normale Auswahl nach Kreatur.
+
+Bei der normalen Auswahl nach Kreatur für ungewöhnliche bis legendäre Ausrüstung wählt der Server zu 60 % aus der passenden Zeile, sonst gleichverteilt aus allen 18 Arten. Für die Wahrscheinlichkeit eines bestimmten Stücks multiplizierst du die Chance seiner Güte mit dem Anteil seiner Art. Beim Eiswyvern in der höchsten Gefahrenstufe beträgt die Chance auf einen Frostwacht-Helm rund 0,344 % pro Sieg (2 % × (0,60 / 4 + 0,40 / 18)).
 
 ## Mythische Siegelringe
 
@@ -621,7 +627,7 @@ Bei einem erfolgreichen Monsterwurf auf ungewöhnliche bis legendäre Ausrüstun
 | Graurücken | Zottelbär | Herz des Nordens | +0,25 Leben pro Sekunde in Ruhe |
 | Der Wurzelkönig | Weidenwächter | Wurzelbund | +3 Leben bei direkter Einzelheilung |
 
-Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.
+Nur der genannte Weltboss kann den jeweiligen Ring fallen lassen. Bei Taron in Goldhain kannst du jeden Ring gezielt für 100 Bossmarken wählen. Ein Ring benötigt Magieresistenz 85, erhöht den Waffenschaden um 5 % und verleiht genau eine besondere Wirkung. Die Ringe gehören keinem Set an. Auf der Rangliste zählt ein Ring wie ein legendäres Stück.
 
 ## Reittiere
 

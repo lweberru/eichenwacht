@@ -1400,7 +1400,7 @@ function overlays(arr, now) {
     } else if (o.type === 'dummy') {
       const stats = o.tries ? ' · ' + o.damage + ' Schaden · ' + o.hits + '/' + o.tries + ' Treffer' : ' · Übungsziel'
       tag(o.id, o.x, o.z, 2.85, (o.id === focus ? '◆ ' : '') + o.name + stats, o.id === focus ? 'deliver' : 'patron')
-    } else if (o.instructor) {
+    } else if (o.instructor || o.markTrader) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'npc') {
       const q = state.me.quests?.find((q) => q.npc === o.id)

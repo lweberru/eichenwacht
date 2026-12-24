@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P08c umgesetzt, P08 in Prüfung.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P09 für den Onlinetest vorbereitet, P08 in der Praxisprüfung.** Ab 1.2.0 sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Offen in P08** · [Vierergruppen in echten Bosskämpfen](KAMPFKUENSTE-P08C.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Erst in P09 beide Schulen gemeinsam nach Freigabe veröffentlichen.
+**Offen in P08** · [Vierergruppen in echten Bosskämpfen](KAMPFKUENSTE-P08C.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Für die Praxisprobe stehen zwei dauerhafte Beta-Stufen bereit.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -43,7 +43,8 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [ ] P08 Vergleichskämpfe, Materialbilanz, Mehrspielerbetrieb, Geräteprüfungen, Handbuch und Dokumentation abschließen.
 - [x] P08b [Verfolgung und Gegenangriffe](KAMPFKUENSTE-P08B.md) für mittlere und große Landgegner, Champions und acht Weltbosse. Kreisbahnen, Flucht, Ausweichen und Gruppen prüfen.
 - [x] P08c [Weltenbeben und Rollen](KAMPFKUENSTE-P08C.md) für alle acht Weltbosse. Auf vier Spieler auslegen, jede Besetzung zulassen.
-- [ ] P09 Beide Schulen gemeinsam veröffentlichen, wenn beauftragt. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
+- [x] P08d [Bossbelohnungen und Beta-Start](#belohnungen-und-beta-start) für die gemeinsame Praxisprobe.
+- [ ] P09 Beide Schulen gemeinsam für den Onlinetest veröffentlichen. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
 
 Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Texte und Tests geprüft wurden. Teilstände unter „Nachweise“ vermerken. Die Kennung bleibt bei Sortierung und Umbenennung erhalten. Bei Folgeaufträgen nur die betroffenen Zeilen ändern.
 
@@ -511,9 +512,16 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - [x] T07 Siege, Kampfdauer, Zeit ohne Gegenwehr, Fluchten, verbleibende Ressourcen, Kosten in Gold und Materialsammelzeit pro Kampf getrennt für Einzelgegner, Gruppen, Champions, Bosse und PvP auswerten. Zielrichtung bei gleichwertigen Figuren ist 52:48 für Krieger gegen Schützen, Schützen gegen Magier und Magier gegen Krieger, Spiegelduelle 50:50. Stichprobengröße und Unsicherheit ausweisen. Keine pauschale Erhöhung von Monsterleben oder -schaden.
 - [ ] T08 Bestehende Prüfungen wie `tests/tactical_combat.test.js`, `tests/blade_balance.test.js`, `tests/effects3d.test.js`, `tests/touchplay.test.js` ergänzen. Neue Tests in die explizite Liste aufnehmen. Gesamtlauf, Handbuch, Browser und echtes iPad Air getrennt belegen.
 
+## Belohnungen und Beta-Start
+
+- **[Weltbossbeute](../HANDBUCH.md#beutechancen)** · Persönlicher Wurf mit 60 % selten, 32 % episch, 7 % legendär und 1 % mythisch. Der Beitrag bestimmt den Anteil der Tabellenchance. Bei erkennbarer Hauptwaffe folgt die Hälfte der nichtmythischen Funde der zugehörigen Schule. Die übrigen folgen der bisherigen Artenwahl. Der mythische Zufallsfund bleibt der jeweilige Bossring.
+- **Übung** · Ab 20 % Beitrag erhält jede berechtigte Figur eine Bossmarke und einen Bonus von 10 % eines Rangs für die wichtigste eingesetzte Fertigkeit, je 5 % für bis zu zwei weitere sowie 2 % für das Hauptattribut. Angriff und Heilung zählen relativ zum Lebensvorrat des Bosses beziehungsweise seinem ausgeteilten Schaden. An der Obergrenze 100 gibt es keine weiteren Punkte. Zuständig sind `server/contributions.js`, `server/bossProgress.js` und `server/teams.js`.
+- **Taron** · In Goldhain am Weg von der Brunnenmitte zum Schlosstor rechts. Marken sind ein persönlicher Zähler außerhalb des Inventars. Die Liste unter `client/bossShop.js` enthält alle 54 Prämien. Der Server prüft Standort, Sicht, Preis und Kontostand. Die Kosten betragen 10 für epische Stücke, 15 für Lehrbuch II, 40 für legendäre Stücke und 100 für einen mythischen Siegelring nach Wahl.
+- **[Beta-Start](../README.md#figuren-bearbeiten-und-teleportieren)** · Admins können Figuren dauerhaft auf mindestens 50 oder 75 anheben. Alle Zauber und Kampfkünste bis zum Rang werden erlernt. Einmalige Mindestausstattung mit regulärem Verbrauch. Keine Marken, keine automatischen Zuweisungen. `server/beta.js` verwaltet die Vergabe. `/test 100` bleibt ein vorübergehender Selbsttest.
+
 ## Lokale Kampfprobe
 
-1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Ein normaler Start mit `npm start` aktiviert die Probe nicht.
+1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Auch `npm start` aktiviert beide Kampfschulen. Die zusätzliche Testausstattung bleibt auf den lokalen Probestart beschränkt.
 2. Eine Testfigur anlegen. Blutiger Schnitt, Eiserne Haut, Schnellschuss und Windlauf sind bereits erlernt. Im Rucksack steht der gebundene Startvorrat getrennt von frei handelbaren Gegenständen. Für einen Bogen 4 Holz und 2 Glutharz im Bogenbau verarbeiten oder 34 Gold am Markt bezahlen.
 3. **B** oder das Buchsymbol öffnet das Buch der aktiven Waffe. Über die Reiter lassen sich alle Bücher lesen. Für die eigene Auswahl bis zu 16 gelernte Fähigkeiten pro Schule mit dem Stern markieren und unter **Ordnen** einsortieren. Mit **Belegen** oder durch Ziehen auf die Schnellleiste zuweisen. Bei der ersten Änderung werden die bisherigen Tasten in beide neuen Stile übernommen. Die Lehrerzeile nennt Ort, Richtung und Entfernung. Beim Lehrer auf den Namen tippen oder die Aktion „Sprechen“ verwenden. Die drei Übungen zeigen den eigenen Fortschritt. Über die Auswahlliste alle 13 Unterrichtseinheiten aufrufen. Jede kostet einmalig Gold, zusammen 638 Gold je Schule.
 4. Zum Üben die Puppe oder Zielscheibe anvisieren. Grundangriff verwenden oder im Buch eine der gezeigten Fähigkeiten per Schaltfläche oder **Alt+K** auslösen. Ansturm benötigt 4 bis 12 m freie Strecke. Ein Buchfund lässt sich im Rucksack oder im entsprechenden Kampfbuch lesen.
@@ -573,6 +581,7 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P08 | 24.12.2026 · 1.044 Tests und Handbuchprüfung bestanden. Eingabepuffer beim Instanzwechsel, Zielstopp vor F12 und Rückweg nach Flächenschaden korrigiert. 100.224 Duelle, 8.064 Paare gegen Monster, zehn gleichzeitige Aktionen und 2.400 von 2.400 Zuständen über zehn lokale Verbindungen. | Rangunterschiede, fünf Jagdprofile und Materialbilanz nachprüfen. T08 auf dem echten iPad Air ausstehend. |
 | P08b | 24.12.2026 · 1.068 Tests, Handbuch, 800 gepaarte Einzelversuche, 96 Gruppenpaare und 8.064 Paare mit 1.1.9. Von 128 einfachen Kreisversuchen mit Bogen oder Magie gelangen 20 Siege, keiner schadensfrei. | [Ergebnisse](KAMPFKUENSTE-P08B.md) · Gruppenziel in P08c geklärt. |
 | P08c | 24.12.2026 · 1.080 Tests und Handbuch. Keine Solosiege in 320 Weltbosskämpfen und 128 weiteren Versuchen mit Selbstheilung. Auf Rang 75 gewann die Vierergruppe 25 von 32 Kämpfen, ohne Heiler keinen. [Vergleich und Grenzen](KAMPFKUENSTE-P08C.md). | Nachtzahn mit vier Spielern und die Warnung auf dem iPad prüfen. |
+| P08d | 24.12.2026 · 1.096 Tests inklusive Mehrspieler-Neustart und Beta-Stufen. Handbuch und 54 Prämien geprüft. | T08 und Vierergruppe in der Praxis. |
 
 **Prüfumfang P08.** T01 nutzt neu erzeugte Spielstände des unveränderten Quellstands 1.1.9. Die 129 Regeltests prüfen unter anderem beide Bücher beim Instanzwechsel. T02 und T03 nutzen reguläre Serveraktionen. T06 und T07 sind als Messungen abgeschlossen. Die Zielwerte sind teilweise verfehlt. T08 bleibt bis zur Messung mit einem echten iPad Air offen.
 

@@ -277,6 +277,9 @@ export function inventory(p, now, filters) {
     (p.bag.gold || 0) +
     '</b></div>' +
     '<div class="pack-links"><button class="equip-link" data-go="armory">Charakter &amp; Ausrüstung ›</button><button data-loot-guide="true">Beutechancen ›</button></div>' +
+    (p.bossMarks != null
+      ? '<small>Bossmarken · ' + p.bossMarks + ' · Taron vor Schloss Abendrot in Goldhain</small>'
+      : '') +
     (reserve.length
       ? '<details class="ui-fold"><summary>Startvorrat · an diese Figur gebunden</summary><p>' +
         reserve.map(([k, n]) => catalog(true).names[k] + ' × ' + n).join(' · ') +

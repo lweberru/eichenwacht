@@ -12,7 +12,8 @@ import { transfers } from '../server/updates.js'
 import { Game } from '../server/game.js'
 test(
   'Accounts, protected profiles, legacy import, admin privileges, multiplayer and restart',
-  { timeout: 30000 },
+  // Two cold server starts, account imports, and persistence checks under parallel test load.
+  { timeout: 60000 },
   async (t) => {
     const dir = mkdtempSync(join(tmpdir(), 'eichenwacht-test-'))
     const file = join(dir, 'world.json'),
@@ -300,9 +301,15 @@ test(
     await a.request({ op: 'roster' }, roster)
     const picked = await a.request({ op: 'select', id: second.chars[1].id }, state)
     assert.equal(picked.me.color, 2)
+    assert.deepEqual(picked.me.arts, ['N01', 'N02', 'F01', 'F02'])
+    assert.equal(picked.me.bossMarks, 0)
+    assert.ok(picked.artActions)
     assert.equal(picked.me.skills.magic, 81)
     assert.ok(!includes(Buffer.from(picked.survey.mask, 'base64')))
     assert.equal(picked.me.bag.gold, 10)
+    const boosted = await a.request({ op: 'gm', target: picked.me.id, text: '/beta 50' }, gm)
+    assert.equal(boosted.gm.hero.betaLevel, 50)
+    assert.equal(boosted.gm.hero.skills.magic, 81)
     await a.request({ op: 'logout' }, (m) => m.logout)
     await a.request({ op: 'act', key: 1 }, deny)
     await stop()
@@ -326,6 +333,9 @@ test(
     assert.equal(access.automaticEvents, false)
     assert.equal(access.users.filter((a) => a.admin).length, 2)
     assert.equal(existsSync(adminFile), false)
+    const beta = await c.request({ op: 'gm', target: picked.me.id, text: '/admin' }, gm)
+    assert.equal(beta.gm.hero.betaLevel, 50)
+    assert.equal(beta.gm.hero.skills.archery, 50)
     const after = await c.request({ op: 'select', id: old.id }, state)
     assert.ok(includes(Buffer.from(after.survey.mask, 'base64')))
     assert.ok(after.me.x > 1)

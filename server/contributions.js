@@ -1,5 +1,6 @@
 import { samePlane } from './instances.js'
-import { maxima } from '../client/progression.js'
+import { bossPractice, bossTraining } from './bossProgress.js'
+import { maxima, weapons } from '../client/progression.js'
 
 // Keep contributions local to a single monster life, never in the save or snapshots.
 const activeMs = 60000
@@ -39,8 +40,15 @@ export class Contributions {
     r.last = now
     return r
   }
-  hit(m, p, amount) {
-    if (amount > 0) this.row(m, p).dealt += amount
+  hit(m, p, amount, skill = p.weapon) {
+    if (!(amount > 0)) return
+    const row = this.row(m, p)
+    row.dealt += amount
+    if (!this.game.martial || m.elite !== 'boss' || !skill) return
+    if (skill === 'magic') bossPractice(row, skill, amount, 'evaluate')
+    else if (weapons[skill]?.group === 'melee') bossPractice(row, skill, amount, 'tactics', 'anatomy')
+    else if (weapons[skill]) bossPractice(row, skill, amount, 'tactics')
+    else bossPractice(row, skill, amount)
   }
   reset(m) {
     this.fights.delete(m)
@@ -51,12 +59,14 @@ export class Contributions {
       if (r) r.wound = 0
     }
   }
-  hurt(p, source, amount) {
+  hurt(p, source, amount, defense) {
     // Reconcile potions, regeneration and self-heals before adding fresh damage.
     // PvP and traps must never reopen an old monster wound for a healer.
     this.heal(p, null, 0)
     if (source && amount > 0 && this.game.connected(p.id)) {
       const r = this.row(source, p)
+      if (this.game.martial && source.elite === 'boss' && defense)
+        for (const skill of defense) bossPractice(r, skill, amount)
       r.taken += amount
       r.wound += amount
     }
@@ -111,11 +121,12 @@ export class Contributions {
     // An expired contributor's damage doesn't turn the last few HP into a full kill.
     const offense = Math.max(1, m.max || 0, dealt)
     const defense = Math.max(taken, Math.min(100, offense))
-    return active.map(({ p, dealt, taken, healed }) => ({
-      p,
-      weight: Math.min(1, 5 * (dealt / offense + (taken + healed) / defense)),
-      items: {},
-    }))
+    return active.map(row => {
+      const { p, dealt, taken, healed } = row
+      const weight = Math.min(1, 5 * (dealt / offense + (taken + healed) / defense))
+      const training = this.game.martial && m.elite === 'boss' ? bossTraining(row, offense, defense) : undefined
+      return { p, weight, items: {}, training }
+    })
   }
 }
 

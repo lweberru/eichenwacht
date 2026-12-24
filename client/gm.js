@@ -31,7 +31,8 @@ const pages = {
 function contents(data, page) {
   const p = data.hero
   if (page === 'help')
-    return (language() === 'en' ? englishHelp : help)
+    return (p.betaLevel == null ? '' : row('Dauerhafter Beta-Start', '<code>/beta 50 · /beta 75</code>')) +
+      (language() === 'en' ? englishHelp : help)
       .map(([cmd, what]) => row(esc(what), '<code>' + esc(cmd) + '</code>')).join('')
   if (page === 'tp') {
     if (!data.self) return '<p>Betritt mit einer Figur die Welt, um dich zu teleportieren.</p>'
@@ -63,6 +64,14 @@ function contents(data, page) {
   <p><b>Karte ohne Nebel</b> · Während des Tests bleibt dein Erkundungsstand unverändert.</p>
   <p><b>${!p.testing || p.freeCombat ? 'Ohne Verbrauch' : 'Mit Verbrauch'}</b> · Zutaten, Pfeile und Waffenverschleiß im Kampf. Mana, Ausdauer und Abklingzeiten gelten immer.</p>
   ${p.testing ? button(p.freeCombat ? 'Verbrauch einschalten' : 'Verbrauch ausschalten', p.freeCombat ? '/verbrauch an' : '/verbrauch aus') + ' ' + button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
+        : '') +
+      (p.betaLevel != null && !p.testing
+        ? `<article><b>Dauerhafter Beta-Start</b>
+          <p>Alle Grundwerte und Fertigkeiten mindestens auf Zielrang, alle Zauber und Kampfkünste bis dahin. Höhere Werte bleiben erhalten. Normale Kosten und Fortschritt.</p>
+          <p>Seltene Ausrüstung auf Rang 50, epische auf Rang 75. Dazu Zutaten, Kampfmittel, Pfeile, Tränke und Verbände.</p>
+          ${p.betaLevel ? '<p>Bereits vergeben · Beta ' + p.betaLevel + '</p>' : ''}
+          ${p.betaLevel < 50 ? button('Beta 50', '/beta 50') : ''}
+          ${p.betaLevel < 75 ? button('Beta 75', '/beta 75') : ''}</article>`
         : '') +
       section('Grundwerte und Vorräte') +
       `<p>Höchstwerte dieser Figur · ${max.hp} Leben · ${max.sp} Ausdauer · ${max.mp} Mana. Erhöhe zuerst Stärke, Geschick oder Intelligenz und fülle anschließend die Balken auf.</p>` +
@@ -188,7 +197,7 @@ export function gmPanel(send, release, feedback) {
     const tp = text.startsWith('/tp ')
     if (
       !tp &&
-      (p.id !== current.self || /^\/(?:paket|skill alle|zauber alle aus|name )/.test(text)) &&
+      (p.id !== current.self || /^\/(?:beta |paket|skill alle|zauber alle aus|name )/.test(text)) &&
       !confirm(p.name + ' · ' + text + '\n' + t('Änderung übernehmen?'))
     )
       return

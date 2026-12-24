@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.2.0** · Mit **B** oder dem Buchsymbol öffnest du das [Kampfbuch](HANDBUCH.md#kampfkünste-in-lichtfurt) deiner Waffe. Mit den Reitern wechselst du zwischen Magie, Krieger und Jäger. In Lichtfurt helfen dir Garrik und Elara mit Übungen und Unterricht. Beide neuen Bücher starten mit je zwei erlernten Fähigkeiten und einem persönlichen Startvorrat. Deine bisherige Figur bleibt erhalten.
+
 ## Wegweiser · Zwei Lesepfade
 
 Diese Anleitung richtet sich an zwei Gruppen. Nach der gemeinsamen Einleitung oben kannst du direkt in den passenden Bereich springen:
@@ -476,7 +478,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 **Sets.** Trägst du Frostwacht-Helm, Frostwacht-Harnisch, Frostwacht-Kragen und Frostwacht-Beinlinge gemeinsam, erhältst du einen zusätzlichen Schutzpunkt. Im Detailfenster siehst du an Häkchen, welche Teile du trägst. Du kannst gleichzeitig ein zweites Set für Waffenschaden und ein drittes für direkten Zauberschaden aktivieren. Das Handbuch zeigt [alle 98 Stücke](HANDBUCH.md#ausrüstung) und [alle 15 Kombinationen](HANDBUCH.md#setboni).
 
-Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in der passenden Fertigkeit. Dazu gehören Schmiedekunst, Bogenbau, Inschriftenkunde, Feinmechanik und Schneiderei. Epische Rezepte verbrauchen zwei Wächterkerne. Bei vollem Beitrag liegt die Chance auf ein legendäres Stück beim Kronenwächter bei 0,1 %, am Kronenschatz bei 0,2 % und beim Weltboss bei 1 %.
+Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten stammen aus Beute, dem Handel zwischen Spielern und dem Handwerk. Ungewöhnliche, seltene und epische Stücke erfordern beim Herstellen Rang 10, 30 und 60 in der passenden Fertigkeit. Dazu gehören Schmiedekunst, Bogenbau, Inschriftenkunde, Feinmechanik und Schneiderei. Epische Rezepte verbrauchen zwei Wächterkerne. Bei vollem Beitrag liegt die Chance auf ein legendäres Stück beim Kronenwächter bei 0,1 %, am Kronenschatz bei 0,2 % und beim Weltboss bei 7 %.
 
 ### Beute und Königsgabe
 
@@ -484,7 +486,11 @@ Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten
 
 ![Ein epischer Fund mit Weltbanner und persönlicher Beute über dem Chat](docs/Beutefund.jpg)
 
-**Wo finde ich ein bestimmtes Stück?** Öffne **I → Beutechancen** für die [vollständige Tabelle](HANDBUCH.md#beutechancen). Wie gut ein Fund ausfällt, hängt von Gegner, Region und Dungeon ab. Ist ein Stück ausgewürfelt, wird seine Art zu 60 % aus den [Vorlieben der Kreatur](HANDBUCH.md#bevorzugte-ausrüstung) bestimmt, sonst aus allen 18 Arten. Eine Ausnahme sind die [acht mythischen Siegelringe](HANDBUCH.md#mythische-siegelringe). Jeder Weltboss hat genau einen eigenen Ring mit besonderer Wirkung. Bei vollem Beitrag beträgt die Chance 0,2 % pro Figur und Sieg. Zum Tragen brauchst du Magieresistenz 85.
+**Wo finde ich ein bestimmtes Stück?** Öffne **I → Beutechancen** für die [vollständige Tabelle](HANDBUCH.md#beutechancen). Wie gut ein Fund ausfällt, hängt von Gegner, Region und Dungeon ab. Bei Weltbossen richtet sich die Hälfte der seltenen bis legendären Stücke nach der hauptsächlich eingesetzten Waffe. Wirksame Heilung anderer zählt für Magie. Bei den übrigen Funden wird die Art zu 60 % aus den [Vorlieben der Kreatur](HANDBUCH.md#bevorzugte-ausrüstung) bestimmt, sonst aus allen 18 Arten. Eine Ausnahme sind die [acht mythischen Siegelringe](HANDBUCH.md#mythische-siegelringe). Jeder Weltboss hat genau einen eigenen Ring mit besonderer Wirkung. Bei vollem Beitrag beträgt die Chance 1 % pro Figur und Sieg. Zum Tragen brauchst du Magieresistenz 85.
+
+**Weltbossbelohnungen.** Bei vollem Beitrag bekommst du persönlich genau einen Fund (60 % selten, 32 % episch, 7 % legendär, 1 % mythisch) und eine Bossmarke. Deine Hauptfertigkeit erhält zusätzlich 10 % eines Rangs, bis zu zwei weitere eingesetzte Fertigkeiten je 5 % und das zugehörige Hauptattribut 2 %. Der Server rundet auf ganze Übungspunkte. Die Obergrenze bleibt 100. Angefangene Ränge werden weitergezählt.
+
+**Bossmarken einlösen.** Im Rucksack siehst du deinen persönlichen Stand. Besuche Taron zwischen Kronenbrunnen und Schloss Abendrot in Goldhain. Wähle die gewünschte Ware und bestätige den Preis. Für 10 Marken erhältst du ein episches Ausrüstungsstück, für 15 eines von zehn Kampfkunstlehrbüchern II, für 40 ein legendäres Stück und für 100 einen der acht mythischen Siegelringe. Marken bleiben bei der Figur, auch nach Tod und Abmeldung.
 
 **Gemeinsam kämpfen.** Wer in den letzten 60 Sekunden Schaden verursacht, Schaden durch das Monster erlitten oder bei anderen den Schaden genau dieses Monsters geheilt hat, erhält einen persönlichen Wurf. Das gilt auch ohne gemeinsames Team. Beim Sieg muss die Figur leben, aktiv und in derselben Welt oder Dungeoninstanz sein. Für Ausrüstung zählt der Beitrag über den laufenden Kampf. Nach 60 Sekunden ohne weiteren Beitrag verfällt er. Das Systemprotokoll zeigt bei mehreren Beteiligten, welchen Anteil der Tabellenchance du erreicht hast.
 
@@ -537,7 +543,7 @@ Für acht Sekunden nach einem Treffer durch eine andere Figur heilt **Heilung** 
 Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, Feuerangriffe entzünden auch Bäume. Gehe vor Ablauf der Warnung aus dem Kreis. Champions und Weltbosse wechseln zusätzlich mit einem Beben ab. Unter 33 % Leben können Champions zwei Stellen gleichzeitig markieren, Weltbosse schon unter 60 % bis zu drei. Unter halber Gesundheit greift ein Weltboss zusätzlich schneller an.
 
 - **Champions** haben 1.450 bis 4.725 Lebenspunkte, tragen einen goldenen Ring und sind rund ein Drittel größer. Bis zu drei können gleichzeitig unterwegs sein. Sie bleiben bis zu 32 Minuten und hinterlassen 125 Gold, einen Wächterkern und weitere Beute.
-- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Weltbosse können allein oder im Team bekämpft werden – allein sind sie äußerst gefährlich, doch es gibt keine feste Team-Sperre mehr, auch nicht wenn Verbündete fallen oder sich zurückziehen. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
+- **Weltbosse** sind 65 % größer, rötlich gefärbt und haben 16.250 bis 26.250 Lebenspunkte. Alle Spieler erhalten eine Meldung mit Ort. Der Weltboss bleibt bis zu 45 Minuten. Auf **M** findest du die Richtung. Empfohlen sind ein Nahkämpfer, zwei Angreifer und ein Heiler. Jede Besetzung darf antreten. Das Weltenbeben trifft nach 2,2 Sekunden Warnung Beteiligte und ihre Teammitglieder im Umkreis von 32 m. Wer den Boss im Nahkampf bindet, schwächt das Beben um 30 % für alle. Nach dem Sieg gibt es 900 Gold, drei Wächterkerne und weitere Beute für die beteiligte Gruppe.
 - Bei eingeschalteter Automatik und aktiven Spielern beginnt die erste Champion-Suche nach 3–6 Minuten, danach alle 7–12 Minuten. Für den ersten Weltboss sind es 45–90 Minuten, zwischen zwei Erscheinungen 3–5 Stunden. Die Zeitpunkte und noch lebenden Gegner überdauern einen Neustart. Ein Weltboss kann parallel zu einem normalen Weltereignis erscheinen.
 
 ## Freie Angriffe und Treffsicherheit
@@ -1111,6 +1117,15 @@ Als Admin öffnest du **Figurenwahl → Welt verwalten → Figuren bearbeiten**,
 ![Figurenverwaltung mit Testprofil in der Testwelt](docs/Figurenverwaltung.jpg)
 
 **Maximales Leben ändern.** Mit `/wert Leben` setzt du den aktuellen Füllstand bis zur Obergrenze. Für dauerhaft 350 maximale Lebenspunkte gib zuerst `/wert Stärke 100` und dann `/heilen` ein. Auch bei Ausdauer und Mana bestimmen die Grundwerte die Obergrenze.
+
+**Dauerhafter Beta-Start.** Wähle in der Figurenverwaltung unter **Figur** die richtige Figur, auch offline. Bestätige **Beta 50** oder **Beta 75**. Alternativ funktioniert im privaten Adminbefehl etwa `/für Ada von See /beta 50`. Ohne Namenszusatz gilt `/beta 75` für die eigene Figur. Die Vergabe bleibt nach Abmeldung, Tod und Neustart erhalten. Vergib sie außerhalb eines Kampfes und beende vorher ein temporäres Testprofil.
+
+| Stufe | Zauber | Kampfkünste | Ausrüstung | Je Zutat und Kampfmittel | Pfeile | Je Heil-, Mond-, Ausdauertränke und Verbände |
+|---|---:|---:|---|---:|---:|---:|
+| Beta 50 | 23 | 46 | Selten | 50 | 200 | 10 |
+| Beta 75 | 25 | 50 | Episch | 75 | 300 | 15 |
+
+Alle Fertigkeiten und Grundwerte steigen mindestens auf den Zielrang. Die Figur lernt alle Zauber und Kampfkünste bis einschließlich dieses Rangs. Sie behält bessere Ausrüstung, höhere Werte und schon Gelerntes. Die Vorräte werden auf die angegebene Menge aufgefüllt. Der Schritt von 50 auf 75 ist möglich. Dieselbe oder eine niedrigere Stufe spendiert keinen Nachschub. Die Figur spielt mit normalen Kosten, Verschleiß und Fortschritt. Der Beta-Start vergibt keine Adminrechte und keine Bossmarken.
 
 **Vorübergehend testen.** Wähle im Spiel bei deiner eigenen Figur **Rang 100 testen** oder gib `/test 100` ein. Möglich sind Ränge von 25 bis 100. Alle Grundwerte und Fertigkeiten erhalten diesen Rang, alle Sprüche werden gelernt und die drei Balken aufgefüllt. Die Rangliste verwendet weiter die ursprünglichen Fertigkeiten und Sprüche. Mit `/test aus`, bei Abmeldung, Verbindungsabbruch, Serverneustart, Rollenentzug oder Tod kehren die ursprünglichen Grundwerte, Übungsstände und Sprüche zurück. Übung und neu gelernte Zauber aus dem Test werden verworfen. Todesfolgen gelten für die ursprüngliche Figur.
 

@@ -5,6 +5,7 @@ import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
 import { catalog } from '../client/martialEconomy.js'
+import { markTrader, markPrices, tradeRange } from '../client/bossShop.js'
 import { instructors, practiceTargets } from '../client/martialGrounds.js'
 import { editFavorites } from '../client/martialRack.js'
 import { resetBar } from '../client/bindings.js'
@@ -736,21 +737,23 @@ export class Game {
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
     const brain = p.automated && this.agents.active.get(p.id)
     if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + 12000 }
+    const defense = []
     if (Object.keys(p.equipment || {}).some((k) => worn(p, k)?.needs.includes('armoring')))
-      train(p, 'armoring')
-    if (equipped(p, 'shield')) train(p, 'parry')
-    if (magic) train(p, 'resist')
+      defense.push('armoring')
+    if (equipped(p, 'shield')) defense.push('parry')
+    if (magic) defense.push('resist')
+    for (const key of defense) train(p, key)
     p.hidden = 0
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
     const damage = killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
-    this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer)
+    this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
   }
-  receive(p, damage, killer) {
+  receive(p, damage, killer, defense) {
     if (damage > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
-    this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage))
+    this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage), defense)
     p.hp -= damage
     if (p.hp <= 0 && !this.war?.survive(p)) this.die(p, killer)
   }
@@ -758,7 +761,7 @@ export class Game {
     for (const s of this.online.values())
       if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
-  hit(p, m, d, magic = false, ranged = false, periodic = false) {
+  hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || !this.hunts.canHit(p, m)) return
     if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
@@ -777,7 +780,7 @@ export class Game {
     const damage = this.mobDamage(m, d, periodic && this.martial && !magic)
     const extra = m.weak > this.now && damage > d ? m.extra : 0
     const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
-    this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage)
+    this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage, skill)
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     m.hp -= damage
@@ -1170,6 +1173,19 @@ export class Game {
     s.next = now + 110
     let k = m.item
     const itemOK = typeof k === 'string' && Object.hasOwn(names, k) && k !== 'gold'
+    if (m.op === 'redeemMarks') {
+      if (!this.martial || this.arena || p.instance || p.room || p.hp <= 0) return
+      if (!reach(p, markTrader, tradeRange) || !sight(p, markTrader))
+        return err('Besuche Taron vor Schloss Abendrot.')
+      const cost = markPrices.get(k)
+      if (!itemOK || !cost) return
+      // A repeated confirmation must never spend a second stack of marks.
+      if (!Number.isSafeInteger(p.bossMarks) || p.bossMarks < cost || m.balance !== p.bossMarks)
+        return err('Prüfe deinen Bossmarkenstand.')
+      p.bossMarks -= cost
+      add(p, k, 1)
+      return this.note(p, names[k] + ' · −' + cost + ' Bossmarken', 'gold')
+    }
     const home = this.home(p, m.house)
     const market = markets.find((o) => reach(p, o, 3.8))
     if (m.op === 'boat') return this.boats.handle(s, m, pay)
@@ -1507,6 +1523,10 @@ export class Game {
     }
     if (key === 0) {
       if (this.martial && !this.arena && !p.room && !p.instance) {
+        if (m.id === markTrader.id && nearest([markTrader], tradeRange)) {
+          face(markTrader)
+          return s.send({ panel: 'bossShop' })
+        }
         const teacher = nearest(instructors, 2.45)
         if (teacher && m.id) {
           face(teacher)
@@ -2064,14 +2084,14 @@ export class Game {
             undefined,
             () => {
               this.event(p, 'impact', m, splash, sRoll.crit ? { crit: true } : undefined)
-              this.hit(p, m, splash, true, false, true)
+              this.hit(p, m, splash, true, false, true, 'magic')
             },
             [],
             foe,
           )
         } else {
           this.event(p, 'splash', m, splash)
-          this.hit(p, m, splash, true, false, true)
+          this.hit(p, m, splash, true, false, true, 'magic')
         }
       }
     }
@@ -2320,7 +2340,7 @@ export class Game {
           data.xp = Math.min(1000, data.xp + 1)
           train(p, 'lore', ...(until > now ? ['vet'] : []))
           this.event(pet, 'swing', enemy, damage)
-          this.hit(p, enemy, damage)
+          this.hit(p, enemy, damage, false, false, false, 'lore')
           s.petAt = now + 1450
         }
       }
@@ -2609,6 +2629,7 @@ export class Game {
       .filter(near)
       .map(({ phase, ...n }) => n)
     if (this.martial && !this.arena && !p.room && !p.instance) {
+      if (near(markTrader)) entities.push({ ...markTrader })
       for (const teacher of instructors) if (near(teacher)) entities.push({ ...teacher, instructor: true })
       for (const target of practiceTargets) if (near(target))
         entities.push({ ...target, ...p.artPractice?.[target.id] })

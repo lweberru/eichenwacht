@@ -17,6 +17,7 @@ export function trialEquipment(p) {
 }
 
 export function startBook(p) {
+  p.bossMarks ??= 0
   p.artSupplies ??= { ...starterSupplies }
   p.arts ??= []
   for (const id of ['N01', 'N02', 'F01', 'F02']) if (!p.arts.includes(id)) p.arts.push(id)
@@ -172,7 +173,7 @@ export class WarriorEffects {
     if (part > 0) {
       this.g.support(guard.source, p, part)
       const factor = guard.braced ? (killer?.name ? 0.92 : 0.85) : 1
-      this.g.receive(guard.source, Math.round(part * factor), killer)
+      this.g.receive(guard.source, Math.round(part * factor), killer, ['tactics'])
     }
     return damage - part
   }

@@ -16,6 +16,7 @@ import {
   normalized,
 } from '../client/gmData.js'
 import { testProfile, endTest, normalizeCharacter, freeCombat } from './testProfile.js'
+import { betaStart } from './beta.js'
 import { teleport, destinations } from './teleport.js'
 import { linesOf, listError } from '../client/commands.js'
 
@@ -252,7 +253,7 @@ function singleCommand(g, account, s, m, save) {
         if (issue) return bad(issue)
       }
     } else {
-      const issue = alter(g, p, op, arg)
+      const issue = op === 'beta' ? betaStart(g, p, arg) : alter(g, p, op, arg)
       if (issue) return bad(issue)
       message = p.name + ' · ' + cmd[1] + (arg ? ' ' + arg : '') + ' ✓'
       if (online && op === 'tier') delete online.pet
@@ -309,6 +310,7 @@ function singleCommand(g, account, s, m, save) {
       hero: {
         ...data,
         zone: zone(p),
+        betaLevel: g.martial ? (p.betaLevel || 0) : undefined,
         testing: testing(),
         freeCombat: freeCombat(g, p),
         locked: !!(p.death || p.jail || p.trip),
