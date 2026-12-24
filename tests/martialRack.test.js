@@ -11,6 +11,50 @@ const player = () => ({
 })
 
 for (const [group, weapon, start, other] of [['melee','blade','N01','F01'], ['ranged','archery','F01','N01']]) {
+  test(group + ' · defaults share the rack and redistribute spare slots without changing manual layouts', () => {
+    const p = player()
+    const counts = () => Object.values(artLayout(p, group)).map(list => list.length)
+    assert.deepEqual(counts(), [4, 4, 4, 4])
+    const last = group + '3'
+    const chapter = arts[artLayout(p, group)[last][0]].section
+    const learned = p.arts.filter(id => arts[id].section === chapter)
+    p.arts = p.arts.filter(id => !learned.includes(id))
+    assert.deepEqual(counts(), [6, 5, 5, 0])
+    p.arts.push(learned[0], learned[0], 'unknown')
+    assert.deepEqual(counts(), [5, 5, 5, 1])
+    assert.equal(editFavorites(p, { group, action: 'remove', art: learned[0] }), true)
+    p.arts.push(...learned)
+    assert.deepEqual(counts(), [5, 5, 5, 0])
+    assert.equal(editFavorites(p, { group, action: 'reset' }), true)
+    assert.deepEqual(counts(), [4, 4, 4, 4])
+  })
+
+  test(group + ' · book swaps move a slot to the correct chapter, even on a previously empty tab', () => {
+    const p = player()
+    const layout = artLayout(p, group)
+    const first = layout[group + '0'], last = layout[group + '3']
+    const removed = last.splice(0)
+    first.push(...removed.slice(0, 3))
+    const extra = p.arts.find(id => arts[id].group === group && !Object.values(layout).flat().includes(id) && !removed.includes(id))
+    first.push(extra)
+    p.artRacks = { [group]: layout }
+    const replace = (art, to) => editFavorites(p, { group, art, to, action: 'replace' })
+    const incoming = removed[3]
+    assert.equal(replace(incoming, other), false)
+    assert.equal(replace(other, start), false)
+    assert.equal(replace(first[1], start), false)
+    assert.equal(replace(incoming, start), true)
+    const saved = artLayout(structuredClone(p), group)
+    assert.deepEqual(saved[group + '3'], [incoming])
+    assert.deepEqual(saved[group + '0'], first.slice(1))
+    assert.equal(Object.values(saved).flat().length, 16)
+    assert.equal(replace(start, start), false)
+    assert.equal(replace(start, first[2]), true)
+    assert.equal(artLayout(p, group)[group + '0'][1], start)
+    assert.equal(editFavorites(p, { group, action: 'remove', art: start }), true)
+    assert.equal(replace(start, incoming), false)
+  })
+
   test(group + ' · four folders, sixteen unique learned favorites with drag, replace, reset and explicit empty', () => {
     const p = player()
     p.weapon = weapon
@@ -97,6 +141,25 @@ test('Authoritative favorites and bar writes reject unknown, unlearned and cross
   p.lastHit = game.now
   remove('N01')
   assert.ok(artLayout(p, 'melee').melee0.includes('N01'))
+})
+
+test('A replacement persists through login and is rejected during combat or for unknown arts', () => {
+  const game = new Game({ spawns: [] }, { martial: true })
+  const p = game.create('a', 'Alva')
+  const s = game.login('a', () => {})
+  p.arts = Object.keys(arts).filter(id => id !== 'N25')
+  const swap = art => game.handle(s, { op: 'favorites', action: 'replace', group: 'melee', art, to: 'N01' })
+  swap('N25')
+  assert.equal(p.artRacks, undefined)
+  p.arts.push('N25')
+  swap('N25')
+  const next = new Game(structuredClone(game.db), { martial: true })
+  const restored = next.login('a', () => {})
+  assert.deepEqual(restored.p.artRacks.melee.melee3, ['N13', 'N15', 'N19', 'N24', 'N25'])
+  restored.p.lastHit = next.now
+  restored.p.watchUntil = next.now + 9000
+  next.handle(restored, { op: 'favorites', action: 'replace', group: 'melee', art: 'N01', to: 'N25' })
+  assert.deepEqual(restored.p.artRacks, p.artRacks)
 })
 
 test('Ordinary world keeps legacy behavior and no additional save fields', () => {

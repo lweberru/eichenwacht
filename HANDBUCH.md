@@ -237,7 +237,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.
 
-Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
+Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
 
 Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 

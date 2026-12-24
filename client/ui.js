@@ -518,9 +518,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
   }
   let trial, bookGroup = 'magic'
-  function book(group) {
+  function book(group, lesson) {
     if (!group && page === 'magic') return open('')
-    open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic' })
+    open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic', lesson })
   }
   function bookTabs() {
     if (!trial) return ''
@@ -778,7 +778,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     render()
   }
   function open(k, shopID, incoming = null, { school, instructor, lesson } = {}) {
-    const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor)
+    const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
     trial?.close()
     bookGroup = k === 'magic' && trial && school ? school : 'magic'
     if (chooser.open) chooser.close()

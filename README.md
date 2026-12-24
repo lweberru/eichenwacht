@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-**Neu in 1.3.2** · Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. **B** oder das Buchsymbol öffnet ein gemeinsames Fenster für Magier, Krieger und Jäger. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt über **Skills** neben dem Angriffsrad. Aktive Effekte und Warnungen siehst du links unter dem Figurenprofil.
+**Neu in 1.3.3** · Die 16 Favoritenplätze im Krieger- und Jägerbuch verteilen sich in der Standardbelegung gleichmäßig auf alle vier Gruppen mit erlernten Fähigkeiten. **✓** bedeutet erlernt. **★** kennzeichnet die Favoriten rechts. Tippe in einer leeren Gruppe auf **+**. Wähle im Buch eine erlernte Fähigkeit und tippe auf **☆ Favorit**. Bei voller Leiste wählst du unter **Favorit ersetzen** den bisherigen Favoriten aus. Ändere die Belegung außerhalb des Kampfes. **Ordnen → ↺** setzt die eigene Sortierung des aktiven Buchs zurück.
+
+**Seit 1.3.2** · Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. **B** oder das Buchsymbol öffnet ein gemeinsames Fenster für Magier, Krieger und Jäger. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt über **Skills** neben dem Angriffsrad. Aktive Effekte und Warnungen siehst du links unter dem Figurenprofil.
 
 **Seit 1.3.1** · Auf jeder Ebene warten acht [Verlieszellen](HANDBUCH.md#verlieszellen). Lies den Aushang im Vorraum, öffne ein Gitter mit **E** oder der Aktionstaste und einem Dietrich und erkunde die Zelle. Schätze, Hinterhalte und neun persönliche Rettungsaufträge warten auf dich.
 

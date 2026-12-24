@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.2 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.3 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,12 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Favoriten in beiden Kampfbüchern · 1.3.3
+
+- Die Standardbelegung verteilt die 16 Plätze gleichmäßig auf alle vier Gruppen. Freie Plätze gehen an Gruppen mit weiteren erlernten Fähigkeiten. Eigene Sortierungen bleiben unverändert.
+- ✓ bedeutet erlernt. ★ markiert Favoriten in der rechten Leiste. Ein + in einer leeren Gruppe öffnet das zugehörige Kapitel. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ einen Platz zum Tauschen.
+- 1.163 Tests bestanden. Chromium mit Touch-Eingaben prüfte beide Schulen, volle Leisten, den Tausch zwischen Gruppen, das Wiederbefüllen über + sowie das Zurücksetzen. Die Prüfung am echten iPad steht noch aus.
 
 ### Kampfbedienung und Dungeonwege · 1.3.2
 

@@ -1737,6 +1737,8 @@ main .tabs {
 #martial-book [data-pick] small { margin-left: auto; }
 #martial-book [data-pick]:not(.known) .art { filter: grayscale(.85); opacity: .7; }
 #martial-book [data-pick].favorite .art { box-shadow: 0 0 0 1px #e4be74; }
+#martial-book .techniques .favorite small { color: #ffda84; }
+#martial-book .book-tools select { flex: 2; min-width: 0; margin: 0; color: #ffda84; }
 #martial-book .book-tools { display: flex; gap: 8px; margin-top: 6px; }
 #martial-book button[data-drag] { cursor: grab; }
 #martial-book .book-tools button { justify-content: center; flex: 1; min-height: 35px; }

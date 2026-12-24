@@ -129,6 +129,8 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     sort.disabled = inCombat()
     sort.title = inCombat() ? 'Nur außerhalb des Kampfes' : school ? 'Favoriten ordnen' : 'Zauberleiste ordnen (max. 16 Sprüche)'
     sort.setAttribute('aria-pressed', selecting)
+    reset.title = school ? 'Favoriten zurücksetzen' : 'Zauberreihenfolge zurücksetzen'
+    reset.setAttribute('aria-label', reset.title)
     reset.hidden = !selecting
     reset.disabled = inCombat()
     ground.textContent = school ? 'Buch' : terrainName
@@ -212,6 +214,18 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     if (empty && selecting && selected) {
       return move(selected, 'cat:' + empty.dataset.rackDrop)
     }
+    if (empty && school) {
+      const cat = empty.dataset.rackDrop
+      const [, title] = artCategories[school].find(([key]) => key === cat)
+      const chapter = Object.keys(arts).filter(id => arts[id].group === school && arts[id].section === title)
+      const pinned = Object.values(layoutFor(state.me)).flat()
+      const first = chapter.find(id => state.me.arts.includes(id) && !pinned.includes(id)) || chapter[0]
+      collapsed.delete(cat)
+      selecting = false
+      layout = ''
+      controls()
+      return openBook(school, first)
+    }
     const key = e.target.closest('[data-rune]')?.dataset.rune
     if (!key) return
     focus = key
@@ -264,12 +278,12 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
                 : '') +
               '<span></span></button>',
           )
-          if (selecting) {
+          if (selecting || (school && !items.length)) {
             for (let i = items.length; i < (school ? items.length + 1 : maxRackPerCategory); i++)
               cells.push(
                 '<button class="rack-empty" data-rack-drop="' +
                   cat +
-                  '" title="' + (school ? 'Fähigkeit aus dem Buch hierher ziehen' : 'Spruch aus dem Zauberbuch hierher ziehen') + '">+</button>',
+                  '" title="' + (school ? 'Gruppe im Buch öffnen' : 'Spruch aus dem Zauberbuch hierher ziehen') + '">+</button>',
               )
           }
           return (

@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Favoriten · 1.3.3
+
+In `client/martialRack.js` verteilt `artLayout` die 16 Plätze reihum auf die vier Kapitel der jeweiligen Kampfschule. Die frühere Belegung füllte die ersten Kapitel vollständig und ließ Kriegskunst und Jagdtechnik leer. Gespeicherte Belegungen einschließlich absichtlich leerer Gruppen bleiben erhalten. Nur **Ordnen → ↺** lädt wieder die Standardbelegung der aktiven Schule. Die Aktion `favorites/replace` tauscht bei voller Leiste in einem Schritt und ordnet die neue Fähigkeit dem passenden Kapitel zu. `client/spellRack.js` öffnet mit + das Kapitel in `client/martialTrial.js`. Tests in `tests/martialRack.test.js`.
+
 ## Kampfbuch und Dungeonwege · 1.3.2
 
 `client/ui.js` verwaltet ein gemeinsames Fenster für alle Schulen. `client/martialTrial.js` liefert die Seiten für Krieger und Jäger. Die direkte Aktivierung aus der Leiste funktioniert unabhängig vom geöffneten Buch. `client/martialRack.js` fasst Effekte zusammen. Willenskraft wird in `client/skillMenu.js` neben dem Angriffsrad positioniert. Die Speicherung von Favoriten und Tastenbelegungen bleibt gleich.

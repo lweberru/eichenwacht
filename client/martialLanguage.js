@@ -114,6 +114,8 @@ export const martialEnglish = {
   Verstummt: 'Silenced', Getarnt: 'Hidden', Falkengeist: 'Falcon spirit', Stillhalten: 'Hold still',
   'Angriff gesperrt': 'Attack blocked', 'Fernwaffe wählen': 'Equip a ranged weapon',
   'Nahkampfwaffe wählen': 'Equip a melee weapon', AU: 'SP', Erholung: 'Recovery',
+  'Favorit ersetzen': 'Replace favorite', 'Gruppe im Buch öffnen': 'Open chapter in book',
+  'Favoriten zurücksetzen': 'Reset favorites',
   Favoriten: 'Favorites', Favorit: 'Favorite', Buch: 'Book', Folgeschritt: 'Follow-up',
   'Als Favorit hinzufügen': 'Add to favorites', 'Aus Favoriten entfernen': 'Remove from favorites',
   'Favoriten nur außerhalb des Kampfes ändern': 'Change favorites outside combat only',

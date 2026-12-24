@@ -1,4 +1,4 @@
-import { comboBadge, currentArt, activeSchool, artLayout, artCooldown as cooldownFor, artStatus } from './martialRack.js'
+import { comboBadge, currentArt, activeSchool, artLayout, favoriteLimit, artCooldown as cooldownFor, artStatus } from './martialRack.js'
 import { hasSource } from './i18n.js'
 import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
@@ -54,10 +54,11 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <div class="source"></div>
         <div class="book-tools">
           <button data-favorite></button>
+          <select data-replace-favorite hidden aria-label="Favorit ersetzen"></select>
           <button data-bind-art>Belegen</button>
         </div>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
-        <select aria-label="Teammitglied wählen" hidden></select>
+        <select data-art-team aria-label="Teammitglied wählen" hidden></select>
       </div>
       <div class="commands">
         <button data-art><span></span><small></small></button>
@@ -65,9 +66,16 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const find = selector => box.querySelector(selector)
   const use = find('[data-art]'), heading = find('.book-count')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
-  const supplies = find('.supplies'), team = find('.entry select'), tree = find('[data-tree]')
+  const supplies = find('.supplies'), team = find('[data-art-team]'), tree = find('[data-tree]')
   const tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
+  const replace = find('[data-replace-favorite]')
+  replace.onchange = () => {
+    const to = replace.value
+    replace.value = ''
+    replace.blur()
+    if (to) send({ op: 'favorites', action: 'replace', group: arts[selected].group, art: selected, to })
+  }
   const face = find('.teacher-face')
   favorite.onclick = () => {
     const group = arts[selected].group
@@ -227,13 +235,20 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const cooldown = cooldownFor(p, selected, now)
     const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
     const stunned = p.stunnedUntil > now
-    text(heading, count + '/25 · ' + section)
     team.hidden = art.target !== 'ally'
     const ally = !team.hidden && pickTeam(state, art)
     showTeacher(p, art.group)
     const favorites = Object.values(artLayout(p, art.group)).flat()
     const pinned = favorites.includes(selected)
-    favorite.hidden = !learned
+    text(heading, section + ' · ✓ ' + count + '/25 erlernt · ★ ' + favorites.length + '/' + favoriteLimit + ' Favoriten')
+    replace.hidden = !learned || pinned || favorites.length < favoriteLimit
+    replace.disabled = !!state.combat
+    if (!replace.hidden && replace.dataset.ids !== favorites.join(',')) {
+      replace.dataset.ids = favorites.join(',')
+      replace.replaceChildren(new Option('★ Favorit ersetzen …', ''),
+        ...favorites.map(id => new Option(arts[id].name, id)))
+    }
+    favorite.hidden = !learned || !replace.hidden
     favorite.disabled = !!state.combat
     favorite.setAttribute('aria-pressed', String(pinned))
     text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
@@ -256,7 +271,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       b.classList.toggle('favorite', favorites.includes(id))
       if (known && group === art.group) b.dataset.drag = id
       else delete b.dataset.drag
-      text(b.lastElementChild, wait ? timer(wait * 1000) : known ? '✓' : 'R' + arts[id].rank)
+      text(b.lastElementChild, wait ? timer(wait * 1000) : favorites.includes(id) ? '★' : known ? '✓' : 'R' + arts[id].rank)
     }
     const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
     const radius = art.radius ? ' · Radius ' + art.radius + ' m' : ''
