@@ -729,7 +729,7 @@ table(
   ]),
 )
 out.push(
-  'Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
+  'Über **E** am Portal gelangst du in den geschützten Vorraum. Hinter den alten Hallen führen Brücken und Rampen zu einem weiteren Siegel und zwei zusätzlichen Truhen je Ebene. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.',
   '',
 )
 table(
@@ -739,7 +739,7 @@ table(
     .sort((a, b) => a.grade - b.grade)
     .map((d) => [
       d.name.split(' · ')[0] + ' ' + d.floor + ' · ' + d.hall,
-      d.threat + ' · ' + d.traps.length + ' Fallen',
+      d.threat + ' · ' + d.traps.length + ' Fallen · ' + d.packs.length + ' Gegner',
       d.seals.map(([x, z, name]) => name + ' ' + (x + d.x) + ' / ' + z).join(', '),
       (d.stair ? 'Abstieg ' : 'Kronenschatz ') +
         (d.x + (d.stair || d.vault)[0]) +

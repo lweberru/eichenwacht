@@ -1,3 +1,4 @@
+import { dungeonSize } from './deepWings.js'
 import { depthAt } from './depths.js'
 import { ORIGIN, SIZE } from './land.js'
 import { rank } from './progression.js'
@@ -41,7 +42,7 @@ export function visibility(p, now) {
 export function chartFor(p) {
   const dungeon = depthAt(p)
   const cell = dungeon ? 1 : 4,
-    size = dungeon ? 80 : (SIZE * 2) / cell
+    size = dungeon ? dungeonSize : (SIZE * 2) / cell
   const half = (cell * size) / 2
   return {
     zone: String(dungeon?.x || 0),
@@ -71,6 +72,13 @@ export function mistOpacity(days, rank) {
 }
 
 export function expandMap(data) {
+  if (data.length === 800) {
+    const result = new Uint8Array(dungeonSize * dungeonSize / 8)
+    const offset = (dungeonSize - 80) / 2
+    for (let z = 0; z < 80; z++)
+      result.set(data.subarray(z * 10, z * 10 + 10), ((z + offset) * dungeonSize + offset) / 8)
+    return result
+  }
   if (data.length !== 4050) return data
   const chart = chartFor({ x: 0, z: 0 })
   const result = new Uint8Array(Math.ceil(chart.size ** 2 / 8))

@@ -1,4 +1,5 @@
 import { altitude, ground } from './relief.js'
+import { dungeonSize } from './deepWings.js'
 import { expand } from './labyrinth.js'
 import { mounts } from './mounts.js'
 import { fauna } from './bestiary.js'
@@ -173,12 +174,32 @@ export const depths = [
   },
 ]
 export const floors = expand(depths)
+// The centres are spaced 200 m apart. This runs for every actor pair.
+const centres = new Map(floors.map(d => [d.x, d]))
 export function depthAt(p) {
-  if (p.x < 460) return
-  return floors.find((d) => Math.abs(p.x - d.x) < 40 && Math.abs(p.z) < 40)
+  if (p.x < 460 || Math.abs(p.z) >= dungeonSize / 2) return
+  const centre = 500 + Math.round((p.x - 500) / 200) * 200
+  if (Math.abs(p.x - centre) < dungeonSize / 2) return centres.get(centre)
+}
+// Sight probes run every 20 cm. Keep the candidate rectangles local.
+const grids = new WeakMap()
+for (const d of floors) {
+  const cells = new Map()
+  for (const room of d.rooms) {
+    const [x, z, w, h] = room
+    for (let u = (x - w) >> 3; u <= (x + w) >> 3; u++)
+      for (let v = (z - h) >> 3; v <= (z + h) >> 3; v++) {
+        const key = u * 32 + v
+        if (!cells.has(key)) cells.set(key, [])
+        cells.get(key).push(room)
+      }
+  }
+  grids.set(d, cells)
 }
 export function floorAt(d, x, z, margin = 0) {
-  return d.rooms.some(
+  const grid = grids.get(d)
+  const rooms = grid ? grid.get((Math.floor(x - d.x) >> 3) * 32 + (Math.floor(z) >> 3)) : d.rooms
+  return !!rooms && rooms.some(
     ([u, v, w, h]) => Math.abs(x - d.x - u) <= w - margin && Math.abs(z - v) <= h - margin,
   )
 }

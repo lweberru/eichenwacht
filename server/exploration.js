@@ -34,12 +34,21 @@ export function explore(game, s) {
   if (enter) {
     const maps = (game.db.atlases ??= {})
     const saved = (maps[p.id] ??= {})
-    const bits = saved[zone]
+    let bits = saved[zone]
       ? Buffer.from(saved[zone], 'base64')
       : Buffer.alloc(Math.ceil((size * size) / 8))
     const visits = (game.db.visits ??= {})
     const planes = (visits[p.id] ??= {})
     const dates = (planes[zone] ??= { since: day })
+    // Enlarge a legacy 80 m survey only when the character returns.
+    if (dungeon && bits.length === 800) {
+      bits = Buffer.from(expandMap(bits))
+      const old = { ...dates }
+      const offset = (size - 80) / 2
+      for (const key of Object.keys(old)) if (/^\d+$/.test(key)) delete dates[key]
+      for (let i = 0; i < 64; i++)
+        if (old[i] != null) dates[blockIndex(chart, (i % 8) * 10 + offset, Math.floor(i / 8) * 10 + offset)] = old[i]
+    }
     s.chart = { zone, bits, saved, dates }
   }
   const a = s.chart

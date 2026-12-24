@@ -1,3 +1,4 @@
+import { undergroundHeight } from './deepWings.js'
 import { bank, road, ORIGIN, SIZE, westWall, northWall, east, south } from './land.js'
 
 // Heights at metre vertices. Both simulation and rendering use the same diagonal
@@ -81,7 +82,7 @@ export function shapeLand(objects, zones, random) {
   }
 }
 export function ground(x, z) {
-  // Underground dungeons (x > 440) and indoor rooms stay flat at y = 0.
+  if (x >= 460 && Math.abs(z) < 80) return undergroundHeight(x, z)
   if (x > ORIGIN + SIZE + 48 || x < ORIGIN - SIZE - 48 || z > ORIGIN + SIZE + 48 || z < ORIGIN - SIZE - 48)
     return 0
   const u = Math.max(0, Math.min(stride - 1.0001, x - edge)),

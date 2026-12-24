@@ -5,7 +5,8 @@ import { addHerds, addFauna, addWaterFauna } from './fauna.js'
 import { addEncounters } from './encounters.js'
 import { randomUUID } from 'node:crypto'
 import { creatures, clear, nearby, safe, dist, portals } from '../client/world.js'
-import { species } from '../client/depths.js'
+import { dungeonSize } from '../client/deepWings.js'
+import { floors, species } from '../client/depths.js'
 import { fauna } from '../client/bestiary.js'
 import { biome } from '../client/land.js'
 
@@ -55,6 +56,18 @@ export function populate(game) {
       }
     }
   }
+  if (game.db.labyrinthVersion < 3) {
+    const points = game.db.spawns
+    // Add only the new wing positions. Do not recreate edited or removed stock points.
+    if (points.some(p => /^d[0-8]-\d+$/.test(p.id))) {
+      const known = new Set(points.map(p => p.id))
+      for (const c of creatures) {
+        const m = /^d([0-8])-(\d+)$/.exec(c.id)
+        if (m && +m[2] >= floors[+m[1]].originalPacks && !known.has(c.id)) points.push({ ...c, count: 1 })
+      }
+    }
+    game.db.labyrinthVersion = 3
+  }
   organize(game.db)
   addEncounters(game.db)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
@@ -87,7 +100,7 @@ export function editSpawn(game, m) {
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(z) ||
-    Math.abs(x) > 1340 ||
+    Math.abs(x) > floors.at(-1).x + dungeonSize / 2 ||
     Math.abs(z) > 684 ||
     !clear({ x, z }, nearby({ x, z }, game.db.homes), 0.32, mode) ||
     (species[type].dmg && safe({ x, z })) ||

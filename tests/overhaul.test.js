@@ -1,7 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
-import { depths, floors, depthAt, species } from '../client/depths.js'
+import { ground } from '../client/relief.js'
+import { atlas } from '../client/fog.js'
+import { seen, indexAt, chartFor, blockIndex } from '../client/exploration.js'
+import { explore } from '../server/exploration.js'
+import { depths, floors, depthAt, species, floorAt } from '../client/depths.js'
 import { bastions, bastionAt } from '../client/frontier.js'
 import { landmarks, objects, localObjects, clear, nearby, dist, siteProblem } from '../client/world.js'
 import { patrons } from '../client/quests.js'
@@ -34,11 +38,26 @@ test('Existing dungeons gain shrines, inscriptions, pillars and upgraded portals
 
   // Every dungeon theme builds finite 3D portal and vault meshes
   for (let i = 0; i < 4; i++) {
-    const portalMesh = model({ type: 'portal', style: i, x: 0, z: 0, a: 0, s: 1 })
-    assert.ok(portalMesh.children.length >= 0)
     const d = depths[i]
-    const v = vault(d, () => {})
-    assert.ok(v.geometry.attributes.position.array.every(Number.isFinite))
+    const portal = objects.find(o => o.type === 'portal' && o.dest.x === d.x)
+    const portalMesh = model(portal)
+    assert.equal(portalMesh.children.length, 2)
+    portalMesh.updateGate(1)
+    const turn = portalMesh.children[1].rotation.z
+    portalMesh.updateGate(2)
+    assert.notEqual(portalMesh.children[1].rotation.z, turn)
+    for (const side of [-1,1]) {
+      const approach = { x: portal.x, z: portal.z + side * 2.6 }
+      assert.ok(clear(approach, nearby(approach)))
+    }
+    const v = vault(d)
+    for (const room of [{ x: 0, z: 24 }, ...d.wings]) {
+      v.update({ x: d.x + room.x, z: room.z }, { s: 0, c: 1, eyes: false }, 0, false, false)
+      const meshes = v.children.filter(o => o.isMesh)
+      assert.ok(meshes.length && meshes.length <= 25)
+      for (const mesh of meshes) assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite))
+    }
+    v.release()
   }
 
   // Healing shrine heals 50% pools, grants 20 s ward and enforces 180 s cooldown
@@ -81,10 +100,10 @@ test('Existing dungeons gain shrines, inscriptions, pillars and upgraded portals
 
   // Dungeon vaults lock while the dungeon boss is still alive
   const dome = floors.find((f) => f.x === 1700)
-  const vaultChest = localObjects(dome, 35).find((o) => o.vault)
+  const vaultChest = localObjects(dome, 80).find((o) => o.vault)
   assert.ok(vaultChest)
   p.bag.lockpick = 1
-  for (const seal of localObjects(dome, 35).filter((o) => o.type === 'seal')) {
+  for (const seal of localObjects(dome, 80).filter((o) => o.type === 'seal')) {
     g.now += 2000
     Object.assign(p, { x: seal.x, z: seal.z + 1.2 })
     g.handle(a, { op: 'act', key: 0, id: seal.id })
@@ -282,4 +301,79 @@ test('Rebalanced karma slows positive gains and introduces negative karma for pe
   Object.assign(q, { x: -120, z: 65, boat: boat.id })
   g.boats.ignite(boat, p)
   assert.equal(p.karma, -23)
+})
+
+test('All nine extended wings have walkable raised or sunken halls and a remote seal', () => {
+  for (const d of floors) {
+    assert.ok(d.packs.length >= d.originalPacks + 14)
+    assert.equal(d.treasure.length, 2)
+    assert.ok(Math.max(...d.seals.map(([x, z]) => Math.hypot(x, z))) > 40)
+    const heights = new Set([ground(d.x, 24)])
+    for (const hall of d.wings) {
+      const centre = { x: d.x + hall.x, z: hall.z }
+      assert.equal(depthAt(centre), d)
+      assert.ok(clear(centre, nearby(centre)))
+      heights.add(ground(centre.x, centre.z))
+    }
+    assert.ok(heights.size >= 3)
+    for (let z = -76; z < 30; z++) {
+      assert.ok(Math.abs(ground(d.x, z) - ground(d.x, z+1)) < .48)
+      for (let x = -76; x < 76; x++) {
+        const open = d.rooms.some(([u,v,w,h]) => Math.abs(x+.5-u) < w && Math.abs(z+.5-v) < h)
+        assert.equal(floorAt(d, d.x+x+.5, z+.5), open)
+      }
+    }
+  }
+})
+
+test('Legacy dungeon atlas and survey dates stay in place across an expedition and a restart', () => {
+  const { g, p, a } = setup({ spawns: [] })
+  const bits = Buffer.alloc(800)
+  bits[0] = 1
+  bits[799] = 128
+  const old = bits.toString('base64')
+  g.db.atlases = { [p.id]: { 500: old } }
+  g.db.visits = { [p.id]: { 500: { since: 9, 0: 12, 63: 14 } } }
+  Object.assign(p, { x: 479, z: -59 })
+  const chart = chartFor(p)
+  const cached = atlas(() => ({getItem: () => old}))(p)
+  const packet = explore(g, a)
+  const saved = Buffer.from(packet.mask, 'base64')
+  for (const data of [cached, saved]) {
+    assert.ok(seen(data, indexAt(chart, 460, -40)))
+    assert.ok(seen(data, indexAt(chart, 539, 39)))
+    assert.ok(!seen(data, 0))
+  }
+  assert.ok(seen(saved, indexAt(chart, 479, -59)))
+  assert.equal(packet.dates[blockIndex(chart, 40, 40)], 12)
+  assert.equal(packet.dates[blockIndex(chart, 119, 119)], 14)
+  const next = new Game(structuredClone(g.db))
+  assert.deepEqual(next.db.atlases, g.db.atlases)
+  assert.deepEqual(next.db.visits, g.db.visits)
+})
+
+test('Wing migration adds only new groups once, preserving edited and deleted points and instance isolation', () => {
+  const g = new Game()
+  const db = structuredClone(g.db)
+  db.labyrinthVersion = 2
+  db.spawns = db.spawns.filter(p => {
+    const m = /^d([0-8])-(\d+)$/.exec(p.id)
+    return !m || (+m[2] < floors[+m[1]].originalPacks && p.id !== 'd0-1')
+  })
+  const custom = db.spawns.find(p => p.id === 'd0-0')
+  Object.assign(custom, { seconds: 145, version: 3 })
+  const old = structuredClone(db.spawns)
+  const restored = new Game(db)
+  assert.deepEqual(restored.db.spawns.slice(0,old.length), old)
+  assert.equal(db.spawns.length - old.length, 159)
+  assert.ok(!db.spawns.some(p => p.id === 'd0-1'))
+  const again = new Game(structuredClone(db))
+  assert.deepEqual(again.db.spawns, db.spawns)
+  for (const instance of ['solo:a', 'team:b']) {
+    again.instances.ensure(instance, floors[2])
+    again.instances.ensure(instance, floors[2])
+    const mobs = again.mobs.filter(m => m.instance === instance)
+    assert.equal(mobs.length, floors[2].packs.length)
+    assert.equal(mobs.filter(m => m.type === 'dragon').length, 1)
+  }
 })

@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-**Neu in 1.2.1** · Auch Krieger und Jäger können ins Leere schlagen oder schießen. Ohne Auswahl zielst du in Blickrichtung. Für eine Schutzgeste ohne Partner wählst du im Kriegerbuch **Ohne Ziel**. Ausdauer, Material und Abklingzeit fallen auch dann an, wenn du niemanden triffst.
+**Neu in 1.3.0** · Die vier [Dungeons](#reisen-und-überleben) haben 83 neue Kammern. Such hinter den alten Hallen nach dem versetzten Siegel und zwei weiteren Truhen je Ebene. Bereits aktivierte Siegel bleiben erhalten.
+
+**Seit 1.2.1** · Auch Krieger und Jäger können ins Leere schlagen oder schießen. Ohne Auswahl zielst du in Blickrichtung. Für eine Schutzgeste ohne Partner wählst du im Kriegerbuch **Ohne Ziel**. Ausdauer, Material und Abklingzeit fallen auch dann an, wenn du niemanden triffst.
 
 **Seit 1.2.0** · Mit **B** oder dem Buchsymbol öffnest du das [Kampfbuch](HANDBUCH.md#kampfkünste-in-lichtfurt) deiner Waffe. Mit den Reitern wechselst du zwischen Magie, Krieger und Jäger. In Lichtfurt helfen dir Garrik und Elara mit Übungen und Unterricht. Beide neuen Bücher starten mit je zwei erlernten Fähigkeiten und einem persönlichen Startvorrat. Deine bisherige Figur bleibt erhalten.
 
@@ -937,6 +939,15 @@ Oben liegt Norden. Der Mauszeiger zeigt die Koordinaten an. X wächst nach Osten
 ## Reisen und Überleben
 
 Die **Aschengruft** führt von der Halle der Urnen ins Glutgewölbe. Der gefährlichere **Eisenschlund** hat drei Ebenen vom Vorwerk über das Kettenwerk bis ins Herz aus Eis. Hinzu kommen zwei völlig andersartige Verliese mit je zwei Ebenen und mächtigen Endbossen (stärker als Champions, deutlich unter einem Weltboss): die leuchtende Höhlenlandschaft **Smaragdkaverne** (X 236 / Z −30, Endboss **Kristallkoloss**) und die schwebende Parallelwelt **Sternenriss** tief im Nachtforst (X −480 / Z −308, Endboss **Astralweber**). In allen Dungeons warten neben Fallen auch **Heilquellen/Schreine** (50 % Erholung + 20 s Schutz), entdeckbare **Inschriften** und schützende **Säulen**. Das [Handbuch](HANDBUCH.md) enthält alle Ebenen, Siegel, Gegner und die drei neuen feindlichen **Bastionen** (**Nebelfeste** als Geisterschloss, **Nachtschatten** als ungeschütztes Dunkelelfen-Dorf und **Aschenzirkel** als Kultistenfeste).
+
+| Dungeon | Was es zu entdecken gibt | Gegnerplätze über alle Ebenen |
+| --- | --- | ---: |
+| Aschengruft | Gitterzellen und Urnenhallen, dann Brücken über Lava, Gelege und ein Glutdrache auf dem Goldhort | 53 |
+| Eisenschlund | Stollen mit Frosttrollen, Kettenwerk, Eiskerker und der Aufstieg zum Eisthron | 98 |
+| Smaragdkaverne | Abstieg zwischen Leuchtpilzen und Kristallen, Moorunken und Käfern bis in den Kristalldom | 53 |
+| Sternenriss | Schwebende Stege, goldene Himmelsringe und Schattenritter im Sanktum | 54 |
+
+Die Tabelle zählt die Standardbelegung einer Instanz. Im **Kartenfenster (M)** kannst du die größere Ebene verschieben und zoomen. **L** hilft bei der Erkundung. Die farbigen Tiefen unter den Brücken sind Kulisse. Auf den Wegen kannst du ohne Sprünge alle Kammern erreichen.
 
 Aktiviere auf jeder Ebene die zwei oder drei Kristallsiegel mit **E**. **M** zeigt Namen und Koordinaten. Alle Teammitglieder auf derselben Ebene erhalten die Aktivierung dauerhaft. Der Abstieg öffnet sich erst nach dem letzten Siegel. Auf der untersten Ebene musst du für den Kronenschatz zusätzlich den Kronenwächter besiegen und einen Dietrich mitbringen. Der Aufstieg im Süden bleibt immer offen.
 

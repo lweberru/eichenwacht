@@ -77,6 +77,7 @@ import { events, recommendedParty } from './events.js'
 import { beginDialogue, talkButton } from './dialogue.js'
 import { patrons, residents, traders, direction } from './quests.js'
 import { surface } from './chart.js'
+import { dungeonSize } from './deepWings.js'
 import { depthAt, depths, species } from './depths.js'
 import {
   weapons,
@@ -328,7 +329,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     const maxZ = d ? 4 : 10
     mapView.zoom = Math.max(1, Math.min(maxZ, mapView.zoom))
-    const baseSpan = d ? 68 : SIZE * 2 + 30
+    const baseSpan = d ? dungeonSize : SIZE * 2 + 30
     const half = baseSpan / 2
     const visibleHalf = half / mapView.zoom
     const centerX = d ? d.x : ORIGIN
@@ -2394,7 +2395,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       const worldAt = (clientX, clientY) => {
         const r = chart.getBoundingClientRect(),
           d = depthAt(state.me),
-          span = (d ? 68 : SIZE * 2 + 30) / mapView.zoom
+          span = (d ? dungeonSize : SIZE * 2 + 30) / mapView.zoom
         return [
           mapView.cx + ((clientX - r.left) / r.width - 0.5) * span,
           mapView.cz + ((clientY - r.top) / r.height - 0.5) * span,
@@ -2408,7 +2409,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           const d = depthAt(state.me)
           const nx = (e.clientX - r.left) / r.width
           const nz = (e.clientY - r.top) / r.height
-          const baseSpan = d ? 68 : SIZE * 2 + 30
+          const baseSpan = d ? dungeonSize : SIZE * 2 + 30
           const oldSpan = baseSpan / mapView.zoom
           const wx = mapView.cx + (nx - 0.5) * oldSpan
           const wz = mapView.cz + (nz - 0.5) * oldSpan
@@ -2428,7 +2429,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         mapView.zoom = Math.min(d ? 4 : 10, mapView.zoom * 1.8)
         const nx = (e.clientX - r.left) / r.width
         const nz = (e.clientY - r.top) / r.height
-        const newSpan = (d ? 68 : SIZE * 2 + 30) / mapView.zoom
+        const newSpan = (d ? dungeonSize : SIZE * 2 + 30) / mapView.zoom
         mapView.cx = wx - (nx - 0.5) * newSpan
         mapView.cz = wz - (nz - 0.5) * newSpan
         redraw()
@@ -2459,7 +2460,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         const r = chart.getBoundingClientRect()
         if (!r.width) return
         const d = depthAt(state.me)
-        const baseSpan = d ? 68 : SIZE * 2 + 30
+        const baseSpan = d ? dungeonSize : SIZE * 2 + 30
         if (pointers.has(e.pointerId)) {
           pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
           if (pointers.size === 2 && pinch) {
@@ -2963,7 +2964,7 @@ function map(c, s, full, survey) {
     w = c.width,
     h = w / 2,
     depth = depthAt(s.me),
-    baseSpan = depth ? 68 : SIZE * 2 + 30,
+    baseSpan = depth ? dungeonSize : SIZE * 2 + 30,
     span = full ? (c.detail && !view ? 132 : baseSpan / zoom) : 53,
     k = w / span,
     p = s.me
@@ -3083,7 +3084,7 @@ function map(c, s, full, survey) {
       g.fillStyle = z === 24 ? '#44767b' : roomCol
       g.fillRect(X(depth.x + x - r), Z(z - t), 2 * k * r, 2 * k * t)
     }
-    for (const o of localObjects(p, 65)) {
+    for (const o of localObjects(depth, dungeonSize / 2)) {
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
       if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true)
       if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true)

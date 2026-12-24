@@ -1,3 +1,5 @@
+import { extend } from './deepWings.js'
+
 // Coordinates stay relative to each floor. The two original origins are also
 // persistent atlas IDs and quest destinations and must never be reassigned.
 const vestibule = [
@@ -572,6 +574,7 @@ export function expand(entries) {
     d.hpMultiplier = [0, 1, 1.55, 2.1, 2.75, 3.5][d.grade]
     d.dmgMultiplier = [0, 1, 1.3, 1.65, 2.1, 2.6][d.grade]
     d.multiplier = d.hpMultiplier
+    extend(d)
   }
   return floors
 }

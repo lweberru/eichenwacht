@@ -15,6 +15,7 @@ import { potionPower } from './vitals.js'
 import {
   SIZE,
   outside,
+  skirtDungeonGates,
   mountainWall,
   BRIDGES,
   river,
@@ -615,6 +616,14 @@ for (const o of objects) {
   }
 }
 buildStreets(objects, add)
+skirtDungeonGates()
+// Append after all legacy scenery so spent chests and harvested trees keep their IDs.
+for (const d of floors)
+  for (const [x, z] of d.treasure) add('cache', d.x + x, z)
+for (const d of floors)
+  for (const [x, z, r] of d.obstacles) add('abutment', d.x + x, z, r)
+for (const gate of portals.filter(o => o.x < 400))
+  for (const sign of [-1, 1]) add('abutment', gate.x + sign * 2.75, gate.z, 1.65)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()

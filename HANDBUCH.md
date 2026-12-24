@@ -794,7 +794,7 @@ Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe dr
 
 | Linie | Zwischen | Und | Fahrpreis | Dauer | Takt |
 | --- | --- | --- | --- | --- | --- |
-| Postkutsche | Lichtfurt | Frostwacht | 5 Gold | 30 s | 72 s |
+| Postkutsche | Lichtfurt | Frostwacht | 5 Gold | 31 s | 72 s |
 | Postkutsche | Lichtfurt | Dornhafen | 4 Gold | 28 s | 72 s |
 | Postkutsche | Lichtfurt | Goldhain | 4 Gold | 30 s | 72 s |
 | Postkutsche | Lichtfurt | Falkenfels | 4 Gold | 28 s | 72 s |
@@ -1070,25 +1070,25 @@ Unter **M** zeigt die Karte deinen Standort und die Koordinaten unter dem Mausze
 | Name | Portal X / Z | Empfehlung | Bewohner |
 | --- | --- | --- | --- |
 | Aschengruft | 0 / 30 | Südlich von Lichtfurt – Mittel bis schwer · 2 Ebenen | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
-| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Schwer bis extrem · 3 Ebenen | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
+| Eisenschlund | -64 / -236 | Südlich von Frostwacht – Schwer bis extrem · 3 Ebenen | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern, Frosttroll |
 | Smaragdkaverne | 236 / -30 | Östlich der Kupfersteppe – Höhlenlandschaft · 2 Ebenen | Glutspinne, Aschenschleim, Kristallkäfer, Moorunke, Eisengolem, Truhenbeißer |
-| Sternenriss | -480 / -308 | Tief im Nachtforst – Parallelwelt · 2 Ebenen | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter |
+| Sternenriss | -480 / -308 | Tief im Nachtforst – Parallelwelt · 2 Ebenen | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter, Truhenbeißer |
 
-Über **E** am Portal gelangst du in den geschützten Vorraum. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
+Über **E** am Portal gelangst du in den geschützten Vorraum. Hinter den alten Hallen führen Brücken und Rampen zu einem weiteren Siegel und zwei zusätzlichen Truhen je Ebene. Der Ausgang liegt im Süden. Nimm Dietriche für die Truhen mit. Die Karte unter **M** zeigt bereits erkundete Gänge und den entdeckten Ausgang. Mit **L** vergrößerst du den Sichtradius für bis zu sechs Minuten pro Fackel. Die tatsächliche Belegung kann nach Änderungen durch Admins abweichen.
 
 ## Dungeon-Ebenen und Siegel
 
 | Ebene | Gefahr | Siegel bei X / Z | Ziel bei X / Z | Gegner |
 | --- | --- | --- | --- | --- |
-| Aschengruft 1 · Halle der Urnen | Mittel · 2 Fallen | Asche 477 / -19, Glut 522 / 4 | Abstieg 519 / -20 | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
-| Aschengruft 2 · Glutgewölbe | Schwer · 4 Fallen | Trauer 876 / -23, Flamme 925 / -24 | Kronenschatz 900 / -25 | Knochenknecht, Glutspinne, Nebelgeist, Aschenschleim, Truhenbeißer, Kronenwächter |
-| Eisenschlund 1 · Vorwerk | Schwer · 3 Fallen | Erz 687 / 14, Eis 714 / 14 | Abstieg 700 / -22 | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern |
-| Smaragdkaverne 1 · Leuchtende Grotte | Schwer · 3 Fallen | Moos 1479 / 12, Smaragd 1521 / -12 | Abstieg 1518 / -24 | Glutspinne, Aschenschleim, Kristallkäfer, Moorunke, Eisengolem, Truhenbeißer |
-| Eisenschlund 2 · Kettenwerk | Sehr schwer · 5 Fallen | Amboss 1075 / -25, Kette 1125 / 14, Esse 1105 / -5 | Abstieg 1116 / -26 | Frostflatterer, Kristallkäfer, Nebelgeist, Eisengolem, Eiswyvern, Truhenbeißer, Kronenwächter |
-| Smaragdkaverne 2 · Kristalldom | Sehr schwer · 5 Fallen | Quarz 1679 / -15, Beryll 1721 / -15 | Kronenschatz 1700 / -25 | Kristallkäfer, Aschenschleim, Eisengolem, Glutspinne, Kristallkoloss |
-| Sternenriss 1 · Schwebende Brücken | Sehr schwer · 4 Fallen | Äther 1880 / 12, Spiegel 1921 / -12 | Abstieg 1900 / -20 | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter |
-| Eisenschlund 3 · Herz aus Eis | Extrem · 7 Fallen | Winter 1274 / 12, Silber 1277 / -18, Sturm 1326 / 1 | Kronenschatz 1300 / -26 | Kristallkäfer, Frostflatterer, Eisengolem, Nebelgeist, Eiswyvern, Truhenbeißer, Kronenwächter |
-| Sternenriss 2 · Sanktum der Sterne | Extrem · 5 Fallen | Zenit 2078 / 12, Nadir 2122 / 12, Horizont 2100 / -4 | Kronenschatz 2100 / -25 | Nebelgeist, Aschenkultist, Schattenritter, Astralweber |
+| Aschengruft 1 · Halle der Urnen | Mittel · 2 Fallen · 23 Gegner | Asche 477 / -19, Glut 479 / -62 | Abstieg 519 / -20 | Glutspinne, Knochenknecht, Nebelgeist, Kronenwächter, Aschenschleim, Truhenbeißer |
+| Aschengruft 2 · Glutgewölbe | Schwer · 4 Fallen · 30 Gegner | Trauer 876 / -23, Flamme 900 / -67 | Kronenschatz 900 / -25 | Knochenknecht, Glutspinne, Nebelgeist, Aschenschleim, Truhenbeißer, Kronenwächter, Aschenkultist, Glutdrache |
+| Eisenschlund 1 · Vorwerk | Schwer · 3 Fallen · 26 Gegner | Erz 687 / 14, Eis 700 / -51 | Abstieg 700 / -22 | Frostflatterer, Nebelgeist, Eisengolem, Glutspinne, Kronenwächter, Kristallkäfer, Eiswyvern, Frosttroll |
+| Smaragdkaverne 1 · Leuchtende Grotte | Schwer · 3 Fallen · 27 Gegner | Moos 1479 / 12, Smaragd 1498 / -65 | Abstieg 1518 / -24 | Glutspinne, Aschenschleim, Kristallkäfer, Moorunke, Eisengolem, Truhenbeißer |
+| Eisenschlund 2 · Kettenwerk | Sehr schwer · 5 Fallen · 35 Gegner | Amboss 1075 / -25, Kette 1125 / 14, Esse 1153 / -41 | Abstieg 1116 / -26 | Frostflatterer, Kristallkäfer, Nebelgeist, Eisengolem, Eiswyvern, Truhenbeißer, Kronenwächter, Frosttroll |
+| Smaragdkaverne 2 · Kristalldom | Sehr schwer · 5 Fallen · 26 Gegner | Quarz 1679 / -15, Beryll 1666 / -62 | Kronenschatz 1700 / -25 | Kristallkäfer, Aschenschleim, Eisengolem, Glutspinne, Kristallkoloss, Moorunke, Truhenbeißer |
+| Sternenriss 1 · Schwebende Brücken | Sehr schwer · 4 Fallen · 27 Gegner | Äther 1880 / 12, Spiegel 1848 / -14 | Abstieg 1900 / -20 | Nebelgeist, Frostflatterer, Aschenkultist, Eiswyvern, Kronenwächter, Schattenritter, Truhenbeißer |
+| Eisenschlund 3 · Herz aus Eis | Extrem · 7 Fallen · 37 Gegner | Winter 1274 / 12, Silber 1277 / -18, Sturm 1300 / -66 | Kronenschatz 1300 / -26 | Kristallkäfer, Frostflatterer, Eisengolem, Nebelgeist, Eiswyvern, Truhenbeißer, Kronenwächter, Frosttroll |
+| Sternenriss 2 · Sanktum der Sterne | Extrem · 5 Fallen · 27 Gegner | Zenit 2078 / 12, Nadir 2122 / 12, Horizont 2100 / -68 | Kronenschatz 2100 / -25 | Nebelgeist, Aschenkultist, Schattenritter, Astralweber, Frostflatterer, Truhenbeißer |
 
 Aktiviere alle Siegel mit **E**. Sie gelten für dein Team auf dieser Ebene. Heilquellen stellen 50 % Leben, Mana und Ausdauer wieder her und gewähren 20 Sekunden Schutz. Inschriften erzählen Hintergründe und belohnen die erste Entdeckung. Meide leuchtende Kreise. Besiege am Ende den Kronenwächter oder Endboss und öffne den Kronenschatz mit einem Dietrich. Im Süden geht es wieder hinauf.
 
@@ -1160,13 +1160,13 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Zottelbär | Wald | 132 | 16 | Physisch im Nahkampf | – | – |
 | Scherenkrabbe | Küste | 41 | 7 | Physisch mit Verlangsamung | – | – |
 | Dornskorpion | Steppe | 69 | 10 | Physisch mit Verlangsamung | – | – |
-| Moorunke | Smaragdkaverne | 58 | 8 | Physisch auf 4 m | – | – |
+| Moorunke | Smaragdkaverne · Smaragdkaverne · Kristalldom | 58 | 8 | Physisch auf 4 m | – | – |
 | Weidenwächter | Moor | 156 | 15 | Physisch mit Verlangsamung | – | – |
 | Klippenharpyie | Steppe | 77 | 11 | Magisch auf 5 m | – | – |
 | Korallenschlange | Küste | 48 | 8 | Physisch im Nahkampf | – | – |
-| Frosttroll | Schneefelder | 169 | 18 | Physisch im Nahkampf | – | – |
+| Frosttroll | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis | 169 | 18 | Physisch im Nahkampf | – | – |
 | Aschenschleim | Aschengruft · Aschengruft · Glutgewölbe · Smaragdkaverne · Smaragdkaverne · Kristalldom | 38 | 5 | Physisch mit Verlangsamung | – | – |
-| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne | 81 | 13 | Physisch im Nahkampf | – | – |
+| Truhenbeißer | Aschengruft · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom · Sternenriss · Sternenriss · Sanktum der Sterne | 81 | 13 | Physisch im Nahkampf | – | – |
 | Kristallkäfer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 95 | 12 | Physisch im Nahkampf | – | – |
 | Eiswyvern | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 118 | 14 | Magisch auf 6 m | – | – |
 | Riffhai | Küste & Meer | 118 | 16 | Physisch im Nahkampf | – | – |
@@ -1178,7 +1178,7 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Dunkelelfen-Späher | Nachtschatten · Dunkelelfen-Dorf | 92 | 12 | Physisch auf 8 m | – | – |
 | Dunkelelfen-Klinge | Nachtschatten · Dunkelelfen-Dorf | 136 | 15 | Physisch im Nahkampf | – | – |
 | Dunkelelfen-Magierin | Nachtschatten · Dunkelelfen-Dorf | 168 | 17 | Magisch auf 7.5 m | – | – |
-| Aschenkultist | Sternenriss · Sternenriss · Sanktum der Sterne | 118 | 14 | Magisch auf 6.5 m | – | – |
+| Aschenkultist | Aschengruft · Glutgewölbe · Sternenriss · Sternenriss · Sanktum der Sterne | 118 | 14 | Magisch auf 6.5 m | – | – |
 | Frostmammut | Schneefelder | 420 | 25 | Physisch im Nahkampf | – | – |
 | Moorhydra | Moor | 380 | 23 | Physisch mit Verlangsamung | – | – |
 | Steppenmantikor | Steppe | 360 | 24 | Physisch mit Verlangsamung | – | – |
@@ -1193,7 +1193,7 @@ Die Meldung zeigt Richtung und Entfernung. In erkundeten Gebieten siehst du die 
 | Glutspinne | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Smaragdkaverne · Smaragdkaverne · Kristalldom | 34 | 6 | Physisch mit Verlangsamung | – | – |
 | Knochenknecht | Aschengruft · Aschengruft · Glutgewölbe | 64 | 9 | Physisch im Nahkampf | – | – |
 | Nebelgeist | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss · Sternenriss · Sanktum der Sterne | 53 | 11 | Magisch auf 6 m | – | – |
-| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 32 | 6 | Magisch im Nahkampf | – | – |
+| Frostflatterer | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss · Sternenriss · Sanktum der Sterne | 32 | 6 | Magisch im Nahkampf | – | – |
 | Eisengolem | Eisenschlund · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Smaragdkaverne · Smaragdkaverne · Kristalldom | 126 | 17 | Physisch im Nahkampf | – | – |
 | Kronenwächter | Aschengruft · Eisenschlund · Aschengruft · Glutgewölbe · Eisenschlund · Kettenwerk · Eisenschlund · Herz aus Eis · Sternenriss | 212 | 19 | Magisch im Nahkampf | – | – |
 

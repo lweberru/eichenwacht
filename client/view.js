@@ -147,7 +147,7 @@ export function createView(canvas) {
   const hemisphere = new T.HemisphereLight(0xfff9ff, 0xd4bac8, 1.76)
   const torch = new T.PointLight(0xffba57, 48, 13, 1.6)
   scene.add(sun, sun.target, hemisphere, torch)
-  const chambers = new Map()
+  let chamber, currentFloor
   scene.background = new T.Color(0x466635)
   const land = landscape(scene)
   // Signed distance to the nearest bank, sampled from the same world data as movement.
@@ -566,7 +566,7 @@ export function createView(canvas) {
         Math.abs(dz) > height / (scale * 2 * axes.sin) + 12
       )
         continue
-      if (o.type === 'peak' || o.type === 'piazza') continue
+      if (o.type === 'peak' || o.type === 'piazza' || o.type === 'abutment') continue
       if (['wheat', 'herb', 'cache'].includes(o.type) && state.spent.includes(o.id)) continue
       keep.add(o.id)
       const cut =
@@ -656,7 +656,7 @@ export function createView(canvas) {
         tree = o.type === 'tree',
         stall = o.type === 'stall'
       if (inn || tree || stall || o.type === 'well' || o.type === 'portal') {
-        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : 1.55
+        const r = inn ? (o.type === 'palace' ? 7.3 : 4.6) : stall ? 2.34 : m.updateGate ? 3.9 : 1.55
         const height = m.structureHeight ?? (inn ? (o.type === 'palace' ? 14 : o.type === 'hall' ? 11 : 8.6) : 4)
         const hidden = !axes.eyes && !cut && (tree
           ? obscuresPlayer(m, lateral, dz, base, cameraDepth, frame.y)
@@ -691,6 +691,7 @@ export function createView(canvas) {
         m.leaves.rotation.z = wind * (7 * o.s / m.treeHeight) * Math.sin(t * 1.52 + o.x * 0.54 + o.z * 0.17)
       }
       if (tree || o.type === 'rock') resources.add(m, cut)
+      m.updateGate?.(t)
       if (m.door) resources.addDoor(m)
       const diameter = footprint[o.type] * (o.s || 1) * (cut ? 0.42 : 1)
       if (diameter && contact.count < contact.instanceMatrix.count) {
@@ -825,12 +826,16 @@ export function createView(canvas) {
       z = Math.round(p.z / 3) * 3
     sun.position.set(x - 34, base + 37, z + 9)
     sun.target.position.set(x, base, z)
-    if (underground && !chambers.has(underground)) {
-      const v = vault(underground, glow)
-      chambers.set(underground, v)
-      scene.add(v)
+    if (currentFloor !== underground) {
+      if (chamber) {
+        scene.remove(chamber)
+        chamber.release()
+      }
+      currentFloor = underground
+      chamber = underground && vault(underground, glowTex)
+      if (chamber) scene.add(chamber)
     }
-    for (const [d, m] of chambers) m.visible = d === underground
+    chamber?.update(p, axes, t, lit, low)
     const caveBg =
       underground?.theme === 'cavern'
         ? 0x0d1c17

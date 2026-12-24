@@ -28,7 +28,8 @@ import { foeReady, realisticFoe, sentinel } from './foes.js'
 import { livestock } from './livestock.js'
 import { quadruped, flying } from './wildlife.js'
 import { creature } from './creatures.js'
-import { floorAt, species } from './depths.js'
+import { gatehouse, gateLights } from './gatehouse.js'
+import { species } from './depths.js'
 import * as T from './vendor/three.module.min.js'
 import { random, river, colors as paletteColors, towns } from './world.js'
 import { ground } from './relief.js'
@@ -1021,9 +1022,10 @@ export function model(o) {
   if (t === 'herb') kind = o.plant || 'herb'
   const tree = t === 'tree' && treeForm(o)
   if (tree) kind = tree.key
+  const entrance = t === 'portal' && o.dest?.x >= 460 && o.x < 400
   const previous = rnd
   rnd = random(5213 + (Number(kind) || 0) * 61)
-  let m = cached(t + kind + '-' + (o.size || 0) + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
+  let m = cached((entrance ? 'mouth' : t) + kind + '-' + (o.size || 0) + '-' + (o.decor || 0) + '-' + (o.wear || 0), () => {
     switch (t) {
       case 'venue':
         storefront(o)
@@ -1314,6 +1316,7 @@ export function model(o) {
         break
       }
       case 'portal': {
+        if (entrance) return gatehouse(o, { box, cyl, lump, roll: rnd })
         if (kind === 2) {
           // Smaragdkaverne: natural rocky cavern arch with emerald crystals and glowing cave mushrooms
           const rock = 0x565a57,
@@ -1554,6 +1557,7 @@ export function model(o) {
       hands[1].rotation.z = -hour * TAU
     }
   }
+  if (entrance) gateLights(m, kind, { part, lump, cyl })
   if (t === 'mill') m.rotor = part(m, 0, 5.35, 2.04, 'sails', sails)
   m.position.set(o.x, 0, o.z)
   m.rotation.y = o.a || 0
@@ -3434,172 +3438,7 @@ export function classicAnimal(type, saddled = false) {
   return creature(type, root, kit)
 }
 
-// A single static mesh per dungeon. Floor seams, masonry and light fixtures
-// follow exactly the same rectangles as server collision and the map.
-export function vault(d, glow) {
-  const m = cached('vault' + d.x, () => {
-    const underground = (x, z) => floorAt(d, d.x + x, z)
-    const theme = d.theme || (d.ice ? 'mine' : 'crypt')
-    const ice = theme === 'mine',
-      cavern = theme === 'cavern',
-      astral = theme === 'astral'
-    const dice = random(d.x)
-    const palette = cavern
-      ? [0x4c544e, 0x3f4a43, 0x545952, 0x3b453d]
-      : astral
-        ? [0x21183b, 0x2a1f4a, 0x1b1533, 0x312358]
-        : ice
-          ? [0x63809c, 0x59748e, 0x678794, 0x536d80]
-          : [0x72667b, 0x857586, 0x7d7386, 0x847980]
-    const wallA = cavern ? 0x454a46 : astral ? 0x271b48 : 0x4c485d
-    const wallB = cavern ? 0x343a36 : astral ? 0x1a1233 : 0x393951
-    const accent = cavern ? 0x38e59a : astral ? 0xc88cff : ice ? 0x62eeff : 0xffae41
-    for (let x = -30; x < 30; x++)
-      for (let z = -30; z < 30; z++) {
-        const u = x + 0.5,
-          v = z + 0.5
-        if (!underground(u, v)) continue
-        box(palette[Math.floor(dice() * 4)], u, -0.118, v, 0.978, 0.22, 0.978)
-        if (dice() < 0.08)
-          for (let i = 0; i < 5; i++)
-            lump(
-              cavern ? 0x3a6443 : astral ? 0x7f58c7 : 0x44354a,
-              u + dice() - 0.5,
-              0.015,
-              v + dice() - 0.5,
-              0.06 + dice() * 0.06,
-              0.047,
-              0.09,
-            )
-        for (const [a, b] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          if (underground(u + a, v + b)) continue
-          const px = u + a * 0.84,
-            pz = v + b * 0.84
-          const high = b === -1 ? 5 : b === 1 ? 1 : 3
-          if (cavern) {
-            lump(
-              (x + z) % 2 ? wallA : wallB,
-              px,
-              high * 0.28,
-              pz,
-              a ? 0.65 : 0.72,
-              high * 0.34,
-              b ? 0.65 : 0.72,
-              0,
-              1,
-            )
-            if ((x + z) % 5 === 0 && b !== 1) {
-              cyl(accent, px, high * 0.52 + 0.35, pz, 0.14, 0.95, 0, 6)
-              glow(d.tint, 3.6, px + d.x, high * 0.52 + 0.6, pz + 0.3)
-            }
-          } else if (astral) {
-            if ((x + z) % 3 === 0) {
-              box(wallA, px, high * 0.34 + 0.25, pz, 0.58, high * 0.55, 0.58)
-              box(gold, px, high * 0.62 + 0.25, pz, 0.66, 0.1, 0.66)
-            } else {
-              box(wallB, px, 0.22, pz, a ? 0.45 : 0.96, 0.42, b ? 0.45 : 0.96)
-            }
-            if ((x + z) % 6 === 0 && b !== 1) {
-              lump(accent, px, high * 0.65 + 0.5, pz, 0.22, 0.32, 0.22, 0, 1)
-              glow(d.tint, 4.1, px + d.x, high * 0.65 + 0.6, pz + 0.3)
-            }
-          } else {
-            for (let i = 0; i < high; i++) {
-              box(
-                i % 2 ? wallA : wallB,
-                px,
-                0.23 + i * 0.47,
-                pz,
-                a ? 0.69 : 0.985,
-                0.46,
-                b ? 0.69 : 0.985,
-              )
-            }
-            const y = 0.47 * high
-            box(ice ? 0x69849b : 0x8e7c84, px, y, pz, a ? 0.82 : 1, 0.16, b ? 0.82 : 1)
-            if (b === -1 && x % 7 === 0 && (x + z) % 5 !== 0) {
-              box(ice ? 0x075788 : 0x9c2937, px, 1.53, pz + 0.39, 0.85, 1.71, 0.074)
-              box(gold, px, 2.38, pz + 0.4, 1.19, 0.09, 0.19)
-              box(accent, px, 1.57, pz + 0.45, 0.39, 0.39, 0.043, 0, 0, 0.785)
-              box(iron, px, 1.57, pz + 0.49, 0.18, 0.18, 0.035, 0, 0, 0.785)
-            }
-            if ((x + z) % 5 === 0) {
-              box(0x474059, px, y * 0.5, pz, 0.97, y + 0.5, 0.97)
-              box(0xa89277, px, y + 0.28, pz, 1.08, 0.14, 1.08)
-              if (b !== 1) {
-                glow(d.tint, 3.8, px + d.x, y + 1.07, pz + 0.45)
-                glow(ice ? 0xccffff : 0xffe6a3, 1.15, px + d.x, y + 1.05, pz + 0.41)
-                cyl(iron, px, y + 0.52, pz, 0.23, 0.4, 1.55)
-                lump(accent, px, y + 0.94, pz, 0.29, 0.45, 0.28)
-                cyl(ice ? 0xc0fbff : 0xffea86, px, y + 1.07, pz, 0.19, 0.8, 0, 6)
-              }
-            }
-          }
-        }
-      }
-    for (const [u, v, w, h] of d.rooms) {
-      if (w < 5 || h < 5) continue
-      const r = Math.min(w, h) * 0.61
-      for (const rad of [r, r - 0.21]) {
-        for (let i = 0; i < 24; i++) {
-          const a = (i * TAU) / 24
-          box(
-            ice ? 0x99ccce : 0xbc976f,
-            u + sin(a) * rad,
-            0.005,
-            v + cos(a) * rad,
-            rad * 0.264,
-            0.018,
-            0.062,
-            0,
-            a,
-          )
-        }
-      }
-      for (let i = 0; i < 8; i++) {
-        let a = (i * TAU) / 8
-        box(
-          accent,
-          u + sin(a) * (r - 0.58),
-          0.014,
-          v + cos(a) * (r - 0.58),
-          0.26,
-          0.022,
-          0.26,
-          0,
-          a + 0.785,
-        )
-      }
-      for (let j of [-1, 1])
-        for (let i of [-1, 1]) {
-          const x = u + (w - 0.4) * j,
-            z = v + (h - 0.4) * i
-          for (let n = 0; n < 4; n++) {
-            const h = 0.55 + dice() * 1.25
-            cyl(
-              n % 2 ? accent : ice ? 0x599ddd : 0xce5133,
-              x + dice() * 0.52 - 0.26,
-              0.43 * h,
-              z + dice() * 0.52 - 0.26,
-              0.23,
-              h,
-              0,
-              5,
-              0.24,
-              dice() * 6,
-            )
-          }
-        }
-    }
-  })
-  m.position.x = d.x
-  return m
-}
+export { vault } from './vault.js'
 
 // The chief wears a bronze-crested helm. The raiders carry a round buckler and a hooked axe.
 // A small set of reusable interiors. The open south wall is the entrance.

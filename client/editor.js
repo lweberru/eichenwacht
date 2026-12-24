@@ -1,4 +1,5 @@
 import { confirmText as confirm } from './i18n.js'
+import { dungeonSize } from './deepWings.js'
 import { ORIGIN } from './land.js'
 import { surface, ready } from './chart.js'
 import { zones as towns } from './provinces.js'
@@ -35,7 +36,7 @@ export function editor(root, points, transmit, selected, area) {
   let scale, origin
   function draw() {
     const d = active()
-    scale = 325 / (d ? 33 : SIZE)
+    scale = 325 / (d ? dungeonSize / 2 : SIZE)
     origin = d?.x ?? ORIGIN
     const X = (x) => 325 + (x - origin) * scale,
       Z = (z) => 325 + (z - (d ? 0 : ORIGIN)) * scale

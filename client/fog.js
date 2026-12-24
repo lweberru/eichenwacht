@@ -13,12 +13,12 @@ function decode(chart, mask) {
   const size = Math.ceil(chart.size ** 2 / 8)
   if (
     typeof mask !== 'string' ||
-    (mask.length !== Math.ceil(size / 3) * 4 && (chart.dungeon || mask.length !== 5400))
+    (mask.length !== Math.ceil(size / 3) * 4 && mask.length !== (chart.dungeon ? 1068 : 5400))
   )
     return
   try {
     const raw = atob(mask)
-    if (raw.length === size || (!chart.dungeon && raw.length === 4050))
+    if (raw.length === size || raw.length === (chart.dungeon ? 800 : 4050))
       return expandMap(Uint8Array.from(raw, (c) => c.charCodeAt(0)))
   } catch {
     /* Ignore incomplete or invalid local data. */

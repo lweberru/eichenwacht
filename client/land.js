@@ -776,6 +776,23 @@ function indexRoad(path) {
     ])
   }
 }
+// Keep the original scattering seed and all existing resource IDs. Only
+// divert the two roads after placement, then rebuild the shared road index.
+export function skirtDungeonGates() {
+  for (const path of trails) for (const p of path) {
+    const [x,z] = p
+    if (Math.abs(x + 64) < 6 && Math.abs(z + 236) < 10) {
+      // East of the ice arch, outside the lamp on the northern approach.
+      const offset = z + 236
+      p[0] = -64 + Math.max(x + 64, 6.4 - Math.max(0, offset - 1) * .81 - Math.max(0, -offset - 4.9) * 1.65)
+    }
+    if (Math.abs(x) < 6 && Math.abs(z - 30) < 6) {
+      p[0] = Math.min(x, -6.4 + Math.max(0, Math.abs(z-30) - 1) * (z < 30 ? 1.14 : .55))
+    }
+  }
+  sections.clear()
+  for (const path of trails) indexRoad(path)
+}
 export function road(x, z) {
   let d = 40
   const local = sections.get(cell(x, z))

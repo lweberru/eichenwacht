@@ -204,12 +204,12 @@ test('All nine dungeon floors have connected walkable routes to every spawn, tra
         queue.push(q)
       }
     }
-    for (const o of localObjects(d, 37))
+    for (const o of localObjects(d, 80))
       assert.ok(
-        queue.some((p) => dist(p, o) < 2.1),
+        queue.some((p) => dist(p, o) < (o.type === 'abutment' ? o.r + 1.4 : 2.1)),
         d.hall + ' ' + o.title,
       )
-    for (const [x, z] of [...d.traps, ...d.chests])
+    for (const [x, z] of [...d.traps, ...d.chests, ...d.treasure])
       assert.ok(seen.has(key({ x: d.x + x, z })), d.hall + ' ' + x + ',' + z)
     const mobs = g.mobs.filter((m) => depthAt(m) === d)
     for (const m of mobs) assert.ok(seen.has(key(m)), d.hall + ' ' + m.id)
@@ -231,7 +231,7 @@ test('Sigils unlock the stairs for allies on that floor, the vault also requires
     op(a, 'act', { key: 0, id: o.id })
   }
   for (const d of floors) {
-    const local = localObjects(d, 35)
+    const local = localObjects(d, 80)
     const end = local.find((o) => o.down || o.vault)
     b.p.x = d.x
     b.p.z = 24

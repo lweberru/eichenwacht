@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.2.1 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.0 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,13 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Dungeons · 1.3.0
+
+- Vier neue Eingangsmodelle mit Felsflanken, Stufen und animierten Zeichen. Zwei Poststraßen verlaufen um die Felsen. Die Fahrt zwischen Lichtfurt und Frostwacht dauert 31 Sekunden, der Preis bleibt gleich.
+- Neun Ebenen mit 83 zusätzlichen Kammern, 18 weiteren Truhen und 258 statt 99 regulären Gegnerplätzen. Der Grundriss umfasst 48.969 statt 15.661 m² vor Abzug der Hindernisse. Das jeweils letzte Siegel liegt im neuen Flügel. Die Kennungen der Objekte und die bereits erreichten Freischaltungen bleiben gleich.
+- Eigene 3D-Kulissen für Urnengruft und Drachenhort, vereiste Stollen und Thronsaal, smaragdgrüne Grotten und schwebende Sternenbrücken. Geneigte Wege verbinden Höhenstufen. Die Detailgeometrie entsteht abschnittsweise um die Figur. Licht, Partikel, Lava und Kristalle bewegen sich.
+- Die Karte jeder Ebene wächst von 80 auf 160 Meter Kantenlänge. Entdeckungen und Besuchstage werden beim Betreten übertragen. Solo- und Teaminstanzen bleiben getrennt. Bestehende Monsterarten erhalten neue Standorte mit den bisherigen Gefahrenstufen. Adminänderungen an alten Positionen bleiben erhalten.
 
 ### Kampfkünste ohne Ziel · 1.2.1
 
@@ -479,6 +486,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.3.0** hat alle 1.152 Tests und die Handbuchprüfung bestanden. Geprüft sind unter anderem die Erreichbarkeit auf allen Ebenen, der Kartenumzug, Adminänderungen an Monstergruppen, die Trennung der Instanzen und alle Poststraßen. Der Vergleich mit 1.2.1 ergab unveränderte Objektkennungen und neun versetzte Siegel. In Chromium wurden die vier Eingänge und Innenräume mit Testfigur und Gegnern geprüft. Die Kampfleistung auf dem iPad und das Balancing der neuen Gruppen stehen zur Praxisprüfung aus.
 - **1.2.1** hat alle 1.149 Tests und die Handbuchprüfung bestanden. Alle 50 Kampfkünste wurden ohne Gegner und ohne Teammitglied geprüft, zusätzlich die Zielbindung vorbereiteter Angriffe, spätere Treffer im Klingensturm und der Schutz Unbeteiligter. Chromium mit simuliertem Touch und Tastatur deckte Buch, Teamwahl, Leiste und Meisterschuss ab. Der Praxistest am iPad steht aus.
 - **1.2.0** hat alle 1.096 Tests und die Handbuchprüfung bestanden. Geprüft sind unter anderem die Übernahme älterer Figuren, die dauerhafte Beta-Vergabe über den Adminzugang, Neustart, Bossbeiträge, Kampfstile und alle 54 Prämien. In Chromium mit simulierten Touchgesten gelang der Kauf von Lehrbuch II und Siegelring bei Taron. Die Praxisprüfung am iPad Air ist offen.
 - **1.1.9** hat alle 703 Tests und die Handbuchprüfung bestanden. Geprüft wurden die neun Grundformen und ihre gemeinsam genutzten Geometrien, die 20 festen alten Bäume, Kamerasicht, Rauchhöhe und der Übergang vom fallenden Baum zum Stumpf. In einer isolierten Spielwelt zeigte Chromium die Bäume in Lichtfurt, Königsforst, Frostforst und Bernsteinwald. Bei allen 7.586 Bäumen zusammen stieg der Median der Höhe von 7,45 auf 14,71 Spielmeter. Die höchste Tanne in den Nebeltannen misst rund 29,7 Spielmeter.

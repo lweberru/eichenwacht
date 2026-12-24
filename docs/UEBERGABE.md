@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Dungeons · 1.3.0
+
+[Spielerhinweise](../README.md#reisen-und-überleben) · Neue Wege, Hallen und Höhen in `client/deepWings.js`, Kollisionsraster und Sicht in `client/depths.js`, Höhenabfrage in `client/relief.js`. Die 3D-Abschnitte in `client/vault.js` werden beim Ebenenwechsel freigegeben. Außentore in `client/gatehouse.js`. In `client/world.js` neue Objekte erst nach den historischen Kennungen anhängen. Die Wege um die Tore werden nach der bisherigen Weltgenerierung angepasst.
+
+Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werden beim ersten Besuch übernommen. Die Siegel behalten ihre Bitposition. Die einmalige Erweiterung der Standardbelegung in `server/spawns.js` verwendet `labyrinthVersion` 3. Die alten Gruppen stehen vor den neuen in `packs`. Für Änderungen zuerst `tests/company.test.js`, `tests/overhaul.test.js`, `tests/provinces.test.js` und `tests/landscape.test.js` ausführen. Auf dem iPad Übergänge zwischen Abschnitten und die Kampfleistung mit mehreren Gegnern prüfen.
+
 ## Kampfkünste im Onlinetest · 24.12.2026
 
 [Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. D1–D6 sind bestätigt.
