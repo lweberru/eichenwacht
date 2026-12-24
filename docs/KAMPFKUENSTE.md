@@ -2,7 +2,7 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P09 online, P08 in der Praxisprüfung.** Ab 1.2.0 sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.2.0](https://github.com/lweberru/eichenwacht/commit/6564052b2481c3b4aa291807ec3f29bf4a5ff082).
+**Stand 24.12.2026 · P09 online, P08 in der Praxisprüfung.** Ab 1.2.0 sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.2.1](https://github.com/lweberru/eichenwacht/commit/7809b6192cfcbfc62c6089023ab95bf606f2adfa) mit [Kampfkünsten ohne Ziel](#duelle-und-gemeinsame-regeln).
 
 **Offen in P08** · [Vierergruppen in echten Bosskämpfen](KAMPFKUENSTE-P08C.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Für die Praxisprobe stehen zwei dauerhafte Beta-Stufen bereit.
 

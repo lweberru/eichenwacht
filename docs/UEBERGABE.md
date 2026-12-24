@@ -18,6 +18,12 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Letzter bestätigter Stand
 
+Am **24. Dezember 2026** wurde **1.2.1** aus [7809b61](https://github.com/lweberru/eichenwacht/commit/7809b6192cfcbfc62c6089023ab95bf606f2adfa) veröffentlicht. Alle **1.149 Tests** und die Handbuchprüfung sind bestanden. Die lokale Browserprobe mit simuliertem Touch und Tastatur umfasste N01 und N08 im Buch, F01 in der Leiste und F12 über die Tastatur. Der Gerätetest auf dem iPad steht aus.
+
+Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Nach dem Neustart stimmten die geprüften Konten, Figuren, Bücher, Vorräte, Bossmarken und Gilden mit dem letzten Speicherstand überein. HTTPS und WebSocket meldeten Build `5ece8c63eba3…`. Die vier geänderten Clientdateien, die Spielseite mit Diagnose und beide Handbücher wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Veröffentlichung der Kampfbücher
+
 Am **24. Dezember 2026** wurde **1.2.0** aus [6564052](https://github.com/lweberru/eichenwacht/commit/6564052b2481c3b4aa291807ec3f29bf4a5ff082) veröffentlicht. Alle **1.096 Tests** und die Handbuchprüfung sind bestanden. Die Spielwelt wurde vor dem Update privat gesichert, die Prüfsumme verglichen und die Übernahme im Speicher mit aktiven Kampfkünsten geprüft. OpenTofu ersetzte nur die Spielversion und ihre Aktivierung. Der anschließende Plan war leer.
 
 HTTPS und WebSocket meldeten denselben Build `4920941750a9…`. 41 geänderte Skripte und Stylesheets entsprachen dem getesteten Stand. Die Spielseite mit Leistungsdiagnose und die Anleitungen auf Deutsch und Englisch waren erreichbar. Datenvolume, Spielserver, Webserver und Sicherungstimer waren aktiv. Die letzte Speicherung beim Neustart und der anschließende Spielstand stimmten bei bestehenden Konten, Rollen, Figuren und Gilden sowie Werten, Zauberbüchern, Ausrüstung, Inventaren, Bank, Aufträgen und erkundeten Karten der menschlichen Figuren überein. Persönliche Vorräte, Einstiegsfähigkeiten und Markenstand wurden geprüft. Es wurde keine Beta-Stufe vergeben.
