@@ -24,6 +24,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **24. Dezember 2026** wurde **1.3.0** aus [574d877](https://github.com/lweberru/eichenwacht/commit/574d87774cec42e50cce30d94fae7365b532560c) veröffentlicht. Alle **1.152 Tests** und die Handbuchprüfung sind bestanden. Die vier Eingänge und Innenräume wurden mit Testfigur und Gegnern in einer isolierten Chromium-Sitzung geprüft. Leistung auf dem iPad und Schwierigkeit der neuen Gegnergruppen bleiben offen für die Praxisprüfung.
+
+Sicherung mit Prüfsumme, isoliertes Laden und Vergleich beim Neustart waren erfolgreich. Die geprüften Figuren, Siegel, Atlanten und vorhandenen Monstergruppen wurden übernommen. Genau 159 neue Positionen kamen hinzu. HTTPS und WebSocket meldeten Build `425ecb0301bd…`. Alle 14 geänderten Clientdateien entsprachen dem getesteten Stand. Beide Handbücher und die Spielseite mit Diagnose waren erreichbar. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Kampfkünste ohne Ziel
+
 Am **24. Dezember 2026** wurde **1.2.1** aus [7809b61](https://github.com/lweberru/eichenwacht/commit/7809b6192cfcbfc62c6089023ab95bf606f2adfa) veröffentlicht. Alle **1.149 Tests** und die Handbuchprüfung sind bestanden. Die lokale Browserprobe mit simuliertem Touch und Tastatur umfasste N01 und N08 im Buch, F01 in der Leiste und F12 über die Tastatur. Der Gerätetest auf dem iPad steht aus.
 
 Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Nach dem Neustart stimmten die geprüften Konten, Figuren, Bücher, Vorräte, Bossmarken und Gilden mit dem letzten Speicherstand überein. HTTPS und WebSocket meldeten Build `5ece8c63eba3…`. Die vier geänderten Clientdateien, die Spielseite mit Diagnose und beide Handbücher wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
