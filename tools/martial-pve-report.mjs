@@ -43,7 +43,7 @@ function comparison(rows) {
 }
 
 const kinds = { solo: 'Einzeln', pack: 'Orkgruppe', champion: 'Champion', boss: 'Weltboss', empty: 'Leer', mixed: 'Wechsel', relic: 'Relikt' }
-const label = r => kinds[r.kind] + ' ' + r.rank + ' · ' + (r.kind === 'boss' ? 'Team' : weapons[r.party[0]].name)
+const label = r => kinds[r.kind] + ' ' + r.rank + ' · ' + (r.kind === 'boss' ? r.party.length + 'er-Team' : weapons[r.party[0]].name)
 const line = cells => console.log('| ' + cells.join(' | ') + ' |')
 function table(headers) {
   line(headers)
@@ -53,7 +53,7 @@ const groups = Object.values(Object.groupBy(records, label))
 if (!groups.every(g => g.length === groups[0].length && new Set(g.map(r => r.seed)).size === g.length))
   throw Error('Unvollständige oder doppelte Zeilen')
 console.log('## Kampfdauer und Siege\n')
-table(['Reihe', 'Siege 1.1.9', 'Siege P08', 'Paare', 's alt', 's neu', 'Änderung in %'])
+table(['Reihe', 'Siege vorher', 'Siege nachher', 'Paare', 's alt', 's neu', 'Änderung in %'])
 for (const rows of groups) line([label(rows[0]), ...versions.map(k => wins(rows, k)), ...comparison(rows)])
 
 console.log('\n## Verbrauch und Restvorräte\n')

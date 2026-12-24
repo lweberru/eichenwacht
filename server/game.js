@@ -46,6 +46,7 @@ import {
   groupSpell,
 } from './combat.js'
 import { rally, retaliate, retaliating, taunted, chooseTarget, pursue } from './pursuit.js'
+import { counter } from './counters.js'
 import { chaseMove, lostTarget, returning } from './chase.js'
 import { zonesOfMagic } from '../client/elements.js'
 import { Fields } from './fields.js'
@@ -2368,6 +2369,8 @@ export class Game {
             windedUntil: 0,
             exposedUntil: 0,
             windupUntil: 0,
+            counterTurns: 0,
+            maneuver: undefined,
           })
         continue
       }
@@ -2386,7 +2389,13 @@ export class Game {
       if (m.hp <= 0) continue
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
         m.hp = Math.min(m.max, m.hp + this.healing(m, Math.max(1, Math.floor(m.max * dt * 0.05))))
-        if (m.hp === m.max) this.teams.contributions.reset(m)
+        if (m.hp === m.max) {
+          this.teams.contributions.reset(m)
+          if (this.martial && m.elite === 'boss') {
+            m.phase = 1
+            m.pattern = m.counterTurns = 0
+          }
+        }
       }
       if (m.stunnedUntil > now || this.war?.flee(m, dt)) continue
       if (taunted(m, now)) {
@@ -2436,7 +2445,7 @@ export class Game {
         m.callAt = now + 8000 + Math.random() * 8000
       }
       const valid = (q) => {
-        if (safe(q)) return false
+        if (safe(q) || (this.martial && m.elite && !this.hunts.canHit(q, m))) return false
         if (m.chase?.id === q.id)
           return m.chase.until > now || dist(m, q) < 9
         const answering = retaliating(m, q, now)
@@ -2485,6 +2494,7 @@ export class Game {
       if (m.windupUntil > now) continue
       const d = dist(m, q || m.goal)
       const chase = m.chase && chaseMove(m, q, d, now)
+      if (chase && this.martial && counter(this, m, q, d)) continue
       const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
       if ((retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
         const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
@@ -2520,6 +2530,7 @@ export class Game {
             this.elements.plan('fire', q)?.(m)
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)
           }
+          if (m.chase?.tier && m.chase.id === q.id) m.chase.shots = 0
           this.event(m, kind.range ? 'impact' : 'bite', q, this.damage(q, strike, kind.magic, pierce, !!kind.range))
           this.hurt(q, strike, m, kind.magic, pierce, !!kind.range)
         }
@@ -2695,6 +2706,7 @@ export class Game {
                   delay: m.windupDelay,
                   kind: m.windupKind,
                   tech: m.windupTech,
+                  maneuver: m.maneuver,
                 }
               : undefined,
           exposed: m.exposedUntil > this.now ? m.exposedUntil : undefined,
@@ -2715,7 +2727,7 @@ export class Game {
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
       warnings: this.hazards.zones.filter(
-        (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0)),
+        (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0) + (o.counter ? 10 : 0)),
       ),
       boss: this.hunts.snapshot(),
       trail: this.trail(s),

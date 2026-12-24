@@ -179,9 +179,11 @@ export function bindFoe(root, rig, type, weapons) {
   })
   const left = arm(joints, 'l', palms[type]), right = arm(joints, 'r', palms[type])
   const main = leg(joints, 'r'), off = leg(joints, 'l')
-  const gear = equipFoe(root, type, weapons, right.grip, left.grip)
+  // A summoned bowman uses the orc's actual arm lengths with the scout's bow.
+  const bow = !!weapons['bow-ranger']
+  const gear = equipFoe(root, bow ? 'drowScout' : type, weapons, right.grip, left.grip)
   const chief = type === 'orcChief', orc = chief || type === 'orc'
-  const knight = type === 'dreadKnight', bow = type === 'drowScout', dual = type === 'drowBlade'
+  const knight = type === 'dreadKnight', dual = type === 'drowBlade'
   const mage = type === 'drowMage', caster = mage || type === 'cultist'
   const base = rig.position.clone()
   const { spine_01: waist, spine_02: back, spine_03: chest } = joints
@@ -252,7 +254,7 @@ export function bindFoe(root, rig, type, weapons) {
       left.target(mix(0.51, -0.054, aim), ly - 0.58 + 0.628 * aim, 0.311 + 0.574 * aim - 0.165 * drift)
       left.point(0.15 * (1 - aim), -0.42 * (1 - aim), -0.61 * (1 - aim))
       left.solve(twist)
-      root.volley = special === 'cleave'
+      root.volley = !orc && special === 'cleave'
       const nock = gear(draw, u < 0.6 && (u > 0.087 || ready > 0.52), root.volley)
       const grasp = mix(guard, 1, smoothStep(u, 0.025, 0.23)) * (1 - smoothStep(u, 0.54, 0.65)) +
         guard * smoothStep(u, 0.81, 1)

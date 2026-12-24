@@ -12,7 +12,11 @@ import { dist } from '../client/world.js'
 import { remaining } from '../client/combat.js'
 import { action, encounter, move, player, stream } from './arena.mjs'
 
-const [directory = '../base119', count = '128', pattern = '.', candidate] = process.argv.slice(2)
+// --schulen compares two trial worlds, e.g. P08 vs P08b. The normal
+// invocation still compares the current trial with unmodified 1.1.9.
+const options = process.argv.slice(2)
+const both = options.includes('--schulen')
+const [directory = '../base119', count = '128', pattern = '.', candidate] = options.filter(a => a !== '--schulen')
 const runs = Number(count)
 if (!Number.isInteger(runs) || runs < 1) throw Error('Positive Anzahl Startwerte nötig.')
 if (JSON.parse(readFileSync(resolve(directory, 'package.json'))).version !== '1.1.9')
@@ -39,7 +43,9 @@ for (const rank of [0, 10, 25, 50, 75, 100]) {
     if (rank === 100 && roles.includes(weapon)) scenarios.push({ kind: 'relic', rank, type, party })
   }
 }
-scenarios.push({ kind: 'boss', rank: 75, type: 'dragon', party: ['blade', 'archery', 'healer'] })
+const team = ['blade', 'archery', 'healer', 'magic', 'blade']
+for (const n of both ? [3, 4, 5] : [3])
+  scenarios.push({ kind: 'boss', rank: 75, type: 'dragon', party: team.slice(0, n) })
 
 // Attack-oriented policy. Traditional actions remain the fallback in both versions.
 function book(g, bot, enemy, count) {
@@ -105,7 +111,8 @@ function run(Server, config, seed, distance, mobile) {
   const spawns = elite ? [] : [spawn]
   if (kind === 'pack') spawns.push({ ...spawn, id: 'guards', type: 'orc', count: 3 })
   Math.random = stream(seed ^ 0x85ebca6b)
-  const g = new Server({ spawns }, { weather: 'sun', martial: Server === Game })
+  const g = new Server({ spawns }, { weather: 'sun', martial: both || Server === Game })
+  if (both && !g.martial) throw Error('Beide Stände müssen die Kampfprobe unterstützen.')
   g.events.data.enabled = false
   for (const [i, key] of ['attack', 'damage', 'crit', 'status', 'loot', 'martial'].entries())
     g[key + 'Roll'] = stream(seed ^ Math.imul(0x9e3779b9, i + 1))
@@ -113,7 +120,7 @@ function run(Server, config, seed, distance, mobile) {
   if (foes.length !== (kind === 'pack' ? 4 : 1)) throw Error('Unerwartete Gegnerzahl')
   const bots = party.map((role, i) => equip(g,
     { role, rank, tier: Math.floor(rank / 25), stats: Math.max(25, rank) }, i,
-    { x: center.x - distance, z: center.z + [0, -2.5, 2.5][i] }, seed, kind))
+    { x: center.x - distance, z: center.z + [0, -2.5, 2.5, -4.5, 4.5][i] }, seed, kind))
   const team = bots.map(b => b.p)
   for (const b of bots.slice(1)) {
     g.now += 1600

@@ -255,6 +255,8 @@ Jägermal → Meisterschuss (8 s) · Festpinnen → Brandpfeil (3 s) · Giftpfei
 
 Bodenbrecher zersplittert die Eisfläche eines Teammitglieds nur dort, wo sich beide Flächen überschneiden. Gefrorenes Wasser bleibt stabil. Verwunden erhöht die Heilhemmung bei einem durch Giftpfeil eines Teammitglieds vergifteten Monster auf 50 %.
 
+Nach wiederholten Distanztreffern schneiden stärkere Landgegner deinen Weg ab. Wechsle bei einer Warnung die Richtung. Champions kannst du unterbrechen. Weltbosse setzen ihre Flächenangriffe auch auf Distanz ein und wechseln bei 65 % und 30 % Leben die Taktik. Verlasse die Markierung und achte auf eine zweite Welle. Zum Fliehen stellst du die Angriffe ein und verlässt das Revier.
+
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 
 | Fähigkeit | Gruppe | Rang | Lernweg | Ausdauer | Kampfmittel | Pause (s) | Wirkung |

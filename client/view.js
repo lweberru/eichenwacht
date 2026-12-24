@@ -27,6 +27,7 @@ import { grain, figureMaterial } from './surfaces.js'
 import { dressElite, releaseElite } from './eliteModels.js'
 import { bridge, biome, swimming } from './land.js'
 import { weatherMagic } from './weatherMagic.js'
+import { counterColors, maneuver } from './counterFX.js'
 import { warnings } from './hazards.js'
 import { activated } from './labyrinth.js'
 import { depthAt, species } from './depths.js'
@@ -529,7 +530,6 @@ export function createView(canvas) {
       clerk.animate(t, 0, 0)
     }
     showElements(state, p, t)
-    showWarnings(state)
     const closest = state.fires.reduce(
       (a, b) => (!a || Math.hypot(p.x - b.x, p.z - b.z) < Math.hypot(p.x - a.x, p.z - a.z) ? b : a),
       null,
@@ -871,6 +871,7 @@ export function createView(canvas) {
     const outside = !underground && !p.room
     const streamedTerrain = outside && fields.update(p, low)
     sync(state, p, t, hover, outside, base + air)
+    showWarnings(state, clock)
     meadowWind(t, state.weather)
     fly(p, t, p.room || underground, state.weather, night, low)
     fishSchool.update(p, t, !!p.room || !!underground)
@@ -1020,7 +1021,7 @@ export function createView(canvas) {
       const creature = species[remote.type]
       const rangeToPlayer = creature ? Math.hypot(o.x - p.x, o.z - p.z) : 0
       const selected = remote.id === state.focus || remote.id === hover?.id
-      const inView = !creature || selected || creatures.visible(o, altitude(o), rangeToPlayer, creature.height, !low)
+      const inView = !creature || selected || !!remote.windup?.maneuver || creatures.visible(o, altitude(o), rangeToPlayer, creature.height, !low)
       // Do not load an entire off-screen pack. Existing actors keep their
       // state, so effects that are already in flight can finish normally.
       if (!inView && !m) continue
@@ -1173,6 +1174,13 @@ export function createView(canvas) {
       m.firstPerson = axes.eyes && remote.id === p.id
       m.visible = inView && !m.firstPerson
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
+      if (m.departureX !== undefined) {
+        m.position.x = m.departureX
+        m.position.z = m.departureZ
+        m.departureX = m.departureZ = undefined
+        m.shadow.position.y = 0.044
+        m.telegraph.position.y = 0.11
+      }
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
       m.position.x = o.x
       m.position.z = o.z
@@ -1262,7 +1270,7 @@ export function createView(canvas) {
         }
         if (wu) {
           m.windupUntil = wu.until
-          const progress = 1 - (wu.until - (articulated ? clock : state.now)) / Math.max(1, wu.delay || 1500)
+          const progress = 1 - (wu.until - (articulated || wu.maneuver ? clock : state.now)) / Math.max(1, wu.delay || 1500)
           const u = Math.min(1, Math.max(0, progress))
           const ease = u * u * (3 - 2 * u)
           const tremor = u > 0.62 ? Math.sin(t * 48) * 0.055 * ((u - 0.62) / 0.38) : 0
@@ -1284,8 +1292,9 @@ export function createView(canvas) {
             m.position.y += 0.08 * ease
             m.scale.setScalar(base * (1 + 0.09 * ease))
           }
-          const color =
-            wu.tech === 'ice' ? 0x00bfff : wu.kind === 'charge' || wu.tech === 'roar' ? 0xffa629 : 0xff391e
+          if (wu.maneuver) maneuver(m, remote.id, wu, state.warnings, u)
+          const color = counterColors[wu.maneuver] ||
+            (wu.tech === 'ice' ? 0x00bfff : wu.kind === 'charge' || wu.tech === 'roar' ? 0xffa629 : 0xff391e)
           m.telegraph.visible = true
           m.telegraph.material.color.setHex(color)
           m.telegraph.material.opacity = 0.45 + 0.5 * ease

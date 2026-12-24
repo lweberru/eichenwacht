@@ -54,6 +54,9 @@ export function martialGuide(lang) {
   paragraphs.push(en
     ? 'With a teammate, Earthbreaker shatters the overlapping part of a Frost field. Frozen water stays solid. Wounding a monster poisoned by a teammate increases the healing penalty to 50%.'
     : 'Bodenbrecher zersplittert die Eisfläche eines Teammitglieds nur dort, wo sich beide Flächen überschneiden. Gefrorenes Wasser bleibt stabil. Verwunden erhöht die Heilhemmung bei einem durch Giftpfeil eines Teammitglieds vergifteten Monster auf 50 %.')
+  paragraphs.push(en
+    ? 'Repeated ranged hits let tougher land enemies anticipate your path. Change direction when a warning appears. Champions can be interrupted. World bosses keep their ground attacks at range and change tactics at 65% and 30% health. Leave the marked area and watch for a second pulse. Stop attacking and leave the hunting ground to escape.'
+    : 'Nach wiederholten Distanztreffern schneiden stärkere Landgegner deinen Weg ab. Wechsle bei einer Warnung die Richtung. Champions kannst du unterbrechen. Weltbosse setzen ihre Flächenangriffe auch auf Distanz ein und wechseln bei 65 % und 30 % Leben die Taktik. Verlasse die Markierung und achte auf eine zweite Welle. Zum Fliehen stellst du die Angriffe ein und verlässt das Revier.')
   const headers = en
     ? ['Ability', 'Group', 'Rank', 'Learn from', 'Stamina', 'Supplies', 'Cooldown (s)', 'Effect']
     : ['Fähigkeit', 'Gruppe', 'Rang', 'Lernweg', 'Ausdauer', 'Kampfmittel', 'Pause (s)', 'Wirkung']

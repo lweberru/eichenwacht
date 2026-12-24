@@ -4,6 +4,7 @@ import { activated, complete } from '../client/labyrinth.js'
 import { maxima, train } from '../client/progression.js'
 import { allied } from './teams.js'
 import { perform } from './performance.js'
+import { landCounter } from './counters.js'
 import { samePlane } from './instances.js'
 
 // Authoritative hit check for circular zones, frontal cones and charge lanes.
@@ -118,6 +119,7 @@ export class Hazards {
     const { game } = this
     const now = game.now
     const players = game.players
+    let counterHits
     this.zones = this.zones.filter((z) => {
       const attacker = z.source ? game.mobs.find((m) => m.id === z.source && m.hp > 0) : null
       if (z.source && !attacker) return false
@@ -127,8 +129,11 @@ export class Hazards {
         attacker.windupDelay = 0
         attacker.windupKind = undefined
         attacker.windupTech = undefined
+        attacker.maneuver = undefined
       }
-      if (attacker && z.shape === 'line') {
+      if (z.counter && (attacker.peace > now || attacker.stunnedUntil > now ||
+          !landCounter(game, attacker, z))) return false
+      if (attacker && !z.counter && z.shape === 'line') {
         const a = z.a || 0
         const want = Math.min((z.length || 6) * 0.72, 4.8)
         const obstacles = nearby(attacker, game.db.homes)
@@ -151,7 +156,20 @@ export class Hazards {
       let hits = 0
       for (const p of players) {
         if (p.death || safe(p) || !samePlane(z, p) || !zoneHits(z, p) || !sight(z, p)) continue
-        if (attacker && z.shape !== 'line' && !sight(attacker, p)) continue
+        if (attacker && (z.shape !== 'line' || z.counter) && !sight(attacker, p)) continue
+        if (game.martial && attacker?.elite && !game.hunts.canHit(p, attacker)) continue
+        if (z.counter) {
+          if (p.room || p.trip || p.jail) continue
+          // The two archers and overlapping ground patches share one hit per wave.
+          counterHits ??= new Map()
+          if (!counterHits.has(attacker)) counterHits.set(attacker, new Set())
+          const seen = counterHits.get(attacker)
+          if (seen.has(p)) continue
+          seen.add(p)
+          if (attacker.chase?.id === p.id) attacker.chase.shots = 0
+          if (z.counter === 'roots' && !(p.willUntil > now))
+            p.rootUntil = Math.max(p.rootUntil || 0, now + 850)
+        }
         hits++
         if (z.tech === 'roar') p.sp = Math.max(0, p.sp - 16)
         const source = attacker || {
@@ -179,7 +197,7 @@ export class Hazards {
                 ? 'impact-slam'
                 : 'impact-cast'
         game.event(attacker, impactFx, attacker)
-        if (hits === 0) {
+        if (!hits && !z.linger && !z.paired && !(z.counter && counterHits?.has(attacker))) {
           attacker.exposedUntil = Math.max(attacker.exposedUntil || 0, now + 3000)
           const label = attacker.title || species[attacker.type]?.name || 'Gegner'
           for (const p of players)

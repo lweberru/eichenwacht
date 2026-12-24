@@ -2,15 +2,16 @@ import { road } from '../client/land.js'
 import { dist, safe, clear, nearby, farm } from '../client/world.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
+import { isSmallMob } from './techniques.js'
 import { invisible } from './karma.js'
 
 const focusTime = 10000
 
 // Only a direct hit starts or renews the faster pursuit. Passive aggro, alarms,
-// ongoing damage, raids and bosses retain their own movement rules.
-function provoke(m, p, now) {
+// ongoing damage, raids and dungeon bosses retain their own movement rules.
+function provoke(m, p, now, martial) {
   const kind = species[m.type]
-  if (!kind.dmg || !m.base || m.eventId || m.elite === 'boss' || kind.dungeonBoss ||
+  if (!kind.dmg || !m.base || m.eventId || (!martial && m.elite === 'boss') || kind.dungeonBoss ||
       m.type === 'warden' || kind.aquatic || kind.amphibious) return
   if (m.chase?.id !== p.id) {
     const trail = m.chase?.trail || m.homeward?.trail || []
@@ -18,7 +19,19 @@ function provoke(m, p, now) {
   }
   m.homeward = null
   m.chase.until = m.retaliation.until
-  m.chase.pressureUntil = now + 2700
+  const c = m.chase
+  // Count separated direct hits outside attack range, not individual ticks or
+  // the pellets of one volley. A successful answer ends the streak.
+  if (martial && (m.elite || (m.level !== 1 && !isSmallMob(m)))) {
+    c.tier = m.elite === 'boss' ? 4 : m.elite ? 3 : kind.hp >= 100 ? 2 : 1
+    if (dist(m, p) > (kind.range || 1.52) + 1) {
+      if (!(c.lastShot > now - 400)) {
+        c.shots = c.lastShot > now - 4500 ? Math.min(3, c.shots + 1) : 1
+        c.lastShot = now
+      }
+    } else c.shots = 0
+  }
+  c.pressureUntil = now + 2700
 }
 
 export function taunted(m, now) {
@@ -38,7 +51,7 @@ export function retaliate(g, m, p, periodic = false) {
   m.target = p.id
   m.a = Math.atan2(p.x - m.x, p.z - m.z)
   m.retaliation = { id: p.id, until: g.now + focusTime }
-  if (!periodic) provoke(m, p, g.now)
+  if (!periodic) provoke(m, p, g.now, g.martial)
   else if (g.martial && !m.chase && !m.elite && !m.eventId && species[m.type]?.dmg)
     m.returnUntil = g.now + 45000
   if (m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)

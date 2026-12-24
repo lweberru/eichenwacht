@@ -88,13 +88,14 @@ export function foeReady(type) {
   return false
 }
 
-export function realisticFoe(type) {
+export function realisticFoe(type, bow) {
   const template = templates.get(type)
   if (!template) return null
   const root = new T.Group()
   try {
     const rig = cloneSkinned(template.rig)
-    const weapons = Object.fromEntries(foeWeapons[type].map((id, i) => [id, template.weapons[i].clone(true)]))
+    const weapons = bow && type === 'orc' ? { 'bow-ranger': bow.clone(true) }
+      : Object.fromEntries(foeWeapons[type].map((id, i) => [id, template.weapons[i].clone(true)]))
     root.add(rig)
     bindFoe(root, rig, type, weapons)
     if (!root.animate || !root.weaponTip) throw new Error('Missing opponent animation')

@@ -4,7 +4,7 @@ import { samePlane } from './instances.js'
 import { pursue } from './pursuit.js'
 
 function leashReached(m) {
-  const limit = m.instance ? 40 : m.level === 1 ? 46 : 78
+  const limit = m.instance ? 40 : m.chase.tier >= 3 ? 42 : m.level === 1 ? 46 : 78
   return dist(m, m.base) >= limit
 }
 
@@ -15,7 +15,7 @@ function turnHome(m, locked = false) {
 
 // Keep a short route back around obstacles. Drop loops instead of retracing
 // every lap when a player circles a monster.
-function rememberStep(m) {
+export function rememberStep(m) {
   const trail = m.chase.trail
   if (trail.length && dist(m, trail.at(-1)) < 1) return
   const near = trail.findIndex((point) => dist(m, point) < 1)
@@ -68,7 +68,19 @@ export function chaseMove(m, q, d, now) {
   const dx = q.x - c.seen.x, dz = q.z - c.seen.z
   c.seen = { x: q.x, z: q.z, at: now }
   const closing = d > (kind.range || 1.52)
-  if (!closing || m.slow > now || now >= c.pressureUntil) {
+  const pressed = c.tier && c.shots >= 2 && now < c.pressureUntil
+  // Short, bounded projection from actual movement. Never steer on a stale
+  // sample (a lost target, a jump or a tick delayed by more than 200 ms).
+  if (c.tier) {
+    const valid = elapsed > 0 && elapsed <= 200 && Math.hypot(dx, dz) <= elapsed * 0.012
+    if (valid && c.tier >= 3 && (!c.track || now - c.track.at >= 300)) {
+      c.previous = c.track
+      c.track = c.seen
+    } else if (!valid) c.previous = c.track = null
+    c.vx = valid ? dx * 1000 / elapsed : 0
+    c.vz = valid ? dz * 1000 / elapsed : 0
+  }
+  if (!closing || (m.slow > now && !pressed) || now >= c.pressureUntil) {
     c.rushAt = c.rushEnd = 0
     return { speed, dest: q }
   }
@@ -76,16 +88,23 @@ export function chaseMove(m, q, d, now) {
   const fast = !kind.range && speed >= 3.5
   const heavy = speed < 2.5
   const easy = m.level === 1
-  const pace = easy ? 5 : heavy ? 4.7 : fast ? 6.5 : 6
+  const pace = pressed ? [0, 6.1, 6.6, 7, 7.3][c.tier] : easy ? 5 : heavy ? 4.7 : fast ? 6.5 : 6
   if (d >= (kind.range || 1.52) + 3 && !(m.rushReady > now) && c.pressureUntil > now + 850) {
     c.rushAt = now + 550 + Math.random() * 300
     // Allow time to close a bow shot too, but only under sustained fire.
     const extra = Math.min(1400, Math.max(0, d - 20) * 160)
     c.rushEnd = c.rushAt + (easy || heavy ? 1650 : fast ? 3000 + extra : 2400 + extra)
     // Keep recovery on the creature, even if a different player takes over.
-    m.rushReady = c.rushEnd + 5000 + Math.random() * 4000
+    const rest = pressed && c.tier === 4 && m.phase >= 2 ? (m.phase === 3 ? 2400 : 3600) : 5000
+    m.rushReady = c.rushEnd + rest + Math.random() * (rest < 5000 ? 1500 : 4000)
   }
-  if (!(now >= c.rushAt && now < c.rushEnd)) return { speed: pace, dest: q }
+  if (!(now >= c.rushAt && now < c.rushEnd)) {
+    if (pressed && c.tier >= 2 && d > 2.5) {
+      const t = Math.min(d / 14, c.tier >= 3 ? 0.62 : 0.38)
+      return { speed: pace, dest: { x: q.x + c.vx * t, z: q.z + c.vz * t } }
+    }
+    return { speed: pace, dest: q }
+  }
 
   // Commit to the last few metres. A well-timed sidestep can beat the rush.
   if (!c.aim || c.aim.until <= now) {
@@ -93,5 +112,5 @@ export function chaseMove(m, q, d, now) {
       ? Math.min(300, d * 35) / elapsed : 0
     c.aim = { x: q.x + dx * lead, z: q.z + dz * lead, until: now + 300 }
   }
-  return { speed: easy ? 8.3 : heavy ? 8.6 : fast ? 12 : 10.8, dest: c.aim }
+  return { speed: pressed && c.tier >= 2 ? 10 + c.tier : easy ? 8.3 : heavy ? 8.6 : fast ? 12 : 10.8, dest: c.aim }
 }

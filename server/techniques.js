@@ -49,7 +49,8 @@ export function isPhasedBoss(m) {
   return Boolean(m && (m.elite === 'boss' || phasedBossTypes.has(m.type)))
 }
 
-function setWindup(g, m, now, delay, kind, tech) {
+export function setWindup(g, m, now, delay, kind, tech, maneuver) {
+  m.maneuver = maneuver
   m.windupUntil = now + delay
   m.windupDelay = delay
   m.windupKind = kind
@@ -82,6 +83,7 @@ export function interruptWindUp(g, m, p) {
   m.windupDelay = 0
   m.windupKind = undefined
   m.windupTech = undefined
+  m.maneuver = undefined
   if (g.hazards.zones.length === before) return false
   m.exposedUntil = Math.max(m.exposedUntil || 0, g.now + 2600)
   m.attackAt = Math.max(m.attackAt || 0, g.now + 1300)

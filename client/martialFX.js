@@ -31,7 +31,7 @@ const crossguard = [-3, 0, 0, -3]
 
 // Two shared batches for ground markers and light, a third on demand for
 // physical shapes. No geometry, material or textures are owned by an action.
-function batch(scene, geometry, material, capacity) {
+export function batch(scene, geometry, material, capacity) {
   const mesh = new T.InstancedMesh(geometry, material, capacity)
   mesh.frustumCulled = false
   mesh.count = 0

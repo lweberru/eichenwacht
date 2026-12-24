@@ -1,49 +1,35 @@
+import { counterColors, counterFX } from './counterFX.js'
 import { ground } from './relief.js'
 import * as T from './vendor/three.module.min.js'
 import { depthAt } from './depths.js'
 
-function sectorGeometry(arc, inner = 0, outer = 1, segments = 28) {
-  const positions = []
-  const start = -arc / 2
+// Keep the same vertex buffers even when the breath angle changes with range.
+function sectorGeometry(arc, inner = 0, geometry = new T.BufferGeometry()) {
+  const segments = 28
+  if (!geometry.attributes.position)
+    geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(segments * (inner ? 18 : 9)), 3))
+  const positions = geometry.attributes.position
+  let j = 0
   for (let i = 0; i < segments; i++) {
-    const a0 = start + (arc * i) / segments
-    const a1 = start + (arc * (i + 1)) / segments
-    const s0 = Math.sin(a0),
-      c0 = Math.cos(a0),
-      s1 = Math.sin(a1),
-      c1 = Math.cos(a1)
-    if (inner <= 0.001) {
-      positions.push(0, 0, 0, s0 * outer, 0, c0 * outer, s1 * outer, 0, c1 * outer)
-    } else {
-      positions.push(
-        s0 * inner,
-        0,
-        c0 * inner,
-        s0 * outer,
-        0,
-        c0 * outer,
-        s1 * outer,
-        0,
-        c1 * outer,
-        s0 * inner,
-        0,
-        c0 * inner,
-        s1 * outer,
-        0,
-        c1 * outer,
-        s1 * inner,
-        0,
-        c1 * inner,
-      )
+    const a0 = arc * (i / segments - 0.5), a1 = arc * ((i + 1) / segments - 0.5)
+    const x0 = Math.sin(a0), z0 = Math.cos(a0), x1 = Math.sin(a1), z1 = Math.cos(a1)
+    positions.setXYZ(j++, x0 * inner, 0, z0 * inner)
+    positions.setXYZ(j++, x0, 0, z0)
+    positions.setXYZ(j++, x1, 0, z1)
+    if (inner) {
+      positions.setXYZ(j++, x0 * inner, 0, z0 * inner)
+      positions.setXYZ(j++, x1, 0, z1)
+      positions.setXYZ(j++, x1 * inner, 0, z1 * inner)
     }
   }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
-  return geo
+  positions.needsUpdate = true
+  geometry.computeBoundingSphere()
+  return geometry
 }
 
 // Reuse circle, cone and line telegraph meshes, each with a translucent danger zone and filling countdown.
 export function warnings(scene) {
+  let counters
   const circles = []
   const cones = []
   const lines = []
@@ -53,7 +39,7 @@ export function warnings(scene) {
     const ring = (inner, outer, opacity, y) => {
       const m = new T.Mesh(
         new T.RingGeometry(inner, outer, 64),
-        new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide }),
+        new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }),
       )
       m.rotation.x = -Math.PI / 2
       m.position.y = y
@@ -68,12 +54,12 @@ export function warnings(scene) {
   function makeCone(arc) {
     const group = new T.Group()
     const mat = (opacity) =>
-      new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide })
-    const fill = new T.Mesh(sectorGeometry(arc, 0, 1), mat(0.24))
+      new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true })
+    const fill = new T.Mesh(sectorGeometry(arc), mat(0.24))
     fill.position.y = 0.042
-    const rim = new T.Mesh(sectorGeometry(arc, 0.93, 1), mat(0.96))
+    const rim = new T.Mesh(sectorGeometry(arc, 0.93), mat(0.96))
     rim.position.y = 0.064
-    const pulse = new T.Mesh(sectorGeometry(arc, 0, 1), mat(0.42))
+    const pulse = new T.Mesh(sectorGeometry(arc), mat(0.42))
     pulse.position.y = 0.076
     group.add(fill, rim, pulse)
     group.parts = [fill, rim, pulse]
@@ -87,7 +73,7 @@ export function warnings(scene) {
     const plane = (opacity, y) => {
       const m = new T.Mesh(
         new T.PlaneGeometry(1, 1),
-        new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide }),
+        new T.MeshBasicMaterial({ transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true }),
       )
       m.rotation.x = -Math.PI / 2
       m.position.y = y
@@ -104,7 +90,8 @@ export function warnings(scene) {
     return group
   }
 
-  return (state) => {
+  return (state, clock = state.now) => {
+    counters?.begin()
     let cCount = 0,
       kCount = 0,
       lCount = 0
@@ -128,9 +115,11 @@ export function warnings(scene) {
     function markCone(x, z, a, r, arc, color, t) {
       const i = kCount++
       let group = cones[i]
-      if (!group || Math.abs(group.arc - arc) > 0.05) {
-        if (group) scene.remove(group)
-        group = cones[i] = makeCone(arc)
+      if (!group) group = cones[i] = makeCone(arc)
+      if (group.arc !== arc) {
+        for (const mesh of group.parts)
+          sectorGeometry(arc, mesh === group.parts[1] ? 0.93 : 0, mesh.geometry)
+        group.arc = arc
       }
       group.visible = true
       group.position.set(x, ground(x, z), z)
@@ -176,18 +165,27 @@ export function warnings(scene) {
       for (const [x, z] of d.traps) markCircle(x + d.x, z, 1.52, trapColor, null)
     }
     for (const o of state.warnings || []) {
-      const color = o.ice
+      const tint = counterColors[o.counter]
+      const color = tint || (o.ice
         ? 0x00bfff
         : o.shape === 'line'
           ? 0xffa629
           : o.tech === 'roar'
             ? 0xffc42c
-            : 0xff391e
-      const prog = Math.min(1, Math.max(0.05, 1 - (o.until - state.now) / o.delay))
+            : 0xff391e)
+      const prog = Math.min(1, Math.max(0.05, 1 - (o.until - clock) / o.delay))
+      if (tint) {
+        if (!counters) {
+          counters = counterFX(scene)
+          counters.begin()
+        }
+        counters.draw(o, prog, state, clock)
+      }
       if (o.shape === 'line') markLine(o.x, o.z, o.a, o.length || o.r || 6, o.width || 2.1, color, prog)
       else if (o.shape === 'cone') markCone(o.x, o.z, o.a, o.r || 5, o.arc || 1.65, color, prog)
       else markCircle(o.x, o.z, o.r, color, prog)
     }
+    counters?.end()
     for (let i = cCount; i < circles.length; i++) circles[i].visible = false
     for (let i = kCount; i < cones.length; i++) cones[i].visible = false
     for (let i = lCount; i < lines.length; i++) lines[i].visible = false
