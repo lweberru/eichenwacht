@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Geplante Kampfkünste · 24.12.2026
 
-[Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. Der Planungsauftrag umfasst ausschließlich Dokumentation. Keine Umsetzung, Produktion oder Veröffentlichung von Spielinhalten beauftragt.
+[Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. P01 ist abgeschlossen. D1–D6 sind als Konzept bestätigt. Nach einem ausdrücklichen Umsetzungsauftrag beginnt P02 mit dem Vergleichsstand 1.1.9 und den Proben N03 und F12. Noch kein Spielcode, keine Grafikproduktion und keine Abnahmemessungen für 1.2.0.
 
 ## Letzter bestätigter Stand
 

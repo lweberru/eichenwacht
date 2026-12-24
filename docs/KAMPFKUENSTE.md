@@ -1,10 +1,10 @@
-# Die drei Kampfkünste · Entwurf für Eichenwacht 1.2.0
+# Die drei Kampfkünste · Konzept für Eichenwacht 1.2.0
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · Nur Planung.** Basis [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9). 1.2.0 ist ein Vorschlag. Alle Zahlen sind Testwerte. Es gibt noch keine neuen Spielinhalte, Bilder, Tests oder Freigabe zur Umsetzung.
+**Stand 24.12.2026 · Nur Planung.** Basis [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9). D1–D6 sind als Konzept bestätigt. Zahlen sind vereinbarte Ausgangswerte für die spätere Erprobung. Die Haken bei D1–D6 bestätigen Entscheidungen. Spielcode, Grafiken, Tests und Veröffentlichung stehen aus.
 
-**Nächster Schritt P01** · Im nächsten Planungsauftrag die offenen Regeln D1–D6 mit dem Betreiber klären. Vorher weder Code noch Grafikproduktion starten. Zuletzt abgeschlossen wurde P00. Kein laufender Produktionsauftrag.
+**Nächster Schritt P02 · erst nach Umsetzungsauftrag.** Vergleichsstand 1.1.9 sichern und N03 Ansturm sowie F12 Meisterschuss in einer isolierten Welt erproben. Kein laufender Produktionsauftrag.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -33,7 +33,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 ## Arbeitspakete
 
 - [x] P00 Konzept, 50 Fähigkeitseinträge, Grafikumfang und Übergabe festhalten.
-- [ ] P01 D1–D6 entscheiden und das Verhalten von 1.1.9 als Vergleich festhalten.
+- [x] P01 D1–D6 entschieden und 1.1.9 als Vergleichsbasis dokumentiert. Die Messläufe gehören zu P02 und P08.
 - [ ] P02 Gemeinsame Regeln für Lernen, Ziele, Aktionspause, Kosten, Zustände, Speichern und Wiederanmeldung. Zuerst eine kleine spielbare Probe mit N03 und F12 in einer isolierten Welt.
 - [ ] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
 - [ ] P04 Jägerbuch vervollständigen. Siehe F01–F25.
@@ -45,14 +45,16 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 
 Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Texte und Tests geprüft wurden. Teilstände unter „Nachweise“ vermerken. Die Kennung bleibt bei Sortierung und Umbenennung erhalten. Bei Folgeaufträgen nur die betroffenen Zeilen ändern.
 
-## Entscheidungen vor der Umsetzung
+## Entscheidungen D1 bis D6
 
-- [ ] D1 **Verbrauch.** Ledervorrat gegen vorhandene Rohstoffe prüfen. Mengen, Handwerk, Freischaltrang, Bezugsquelle, Verkaufspreis und Startvorrat je Material festlegen. Festlegen, welche Waffenaktionen auch mit stumpfer Waffe funktionieren.
-- [ ] D2 **Zeit und Schaden.** Pro Fähigkeit Vorlauf, Trefferzeit, Erholung, Reichweite, kritische Treffer und Trainingsimpuls bestimmen. Waffen mit unterschiedlichen Grundpausen normieren. Auch gegen vorhandene Techniken wie Adlerauge, Klingenwall, Bluternte, Brecher und Verspotten vergleichen.
-- [ ] D3 **Kontrolle und Schutz.** Zeitfenster und Dauer der Bewegungsimmunität, Schildbonus, Obergrenze für Heilungsreduktion, Stapeleffekte mehrerer Angreifer und Verhalten bei Tod, Wechsel und Unterbrechung festlegen. F22 braucht Schaden pro Meter und eine Obergrenze.
-- [ ] D4 **Tarnung.** Reichweite und Stärke der Entdeckung, reduzierten Eröffnungstreffer im PvP, Zeitpunkt der Enttarnung beim Zielen, Schutzregeln für Flächen und Wechselwirkung mit Schleichen, Unsichtbarkeit und Begleitern entscheiden.
-- [ ] D5 **Kombinationen.** Zeitfenster, Verbrauch der Gelegenheit, zulässige Ziele und Boni im PvP festlegen. N07 stößt bis zu 4 m, N03 verlangt mindestens 4 m Abstand. Übergang auch bei Hindernissen testen. F12 darf seine Warnung aus der Tarnung nicht verlieren.
-- [ ] D6 **Umfang und Abnahme.** Lernverteilung unten, Lehrpersonal, Orte, Probeszenen, Leistungsgrenzen und Kostenrahmen für Grafiken bestätigen. Die Zuordnung zu Lehrbüchern bei gleichem Rang ist ein Vorschlag. Keine Produktionskosten allein durch das Setzen eines Hakens auslösen.
+- [x] D1 **Verbrauch** · [Leder, Herstellung, Handel, Startvorrat und Verschleiß](#ressourcen).
+- [x] D2 **Zeit und Schaden** · [Ausführung aller 50 Fähigkeiten, Reichweite, kritische Treffer und Training](#zeit-und-schaden).
+- [x] D3 **Kontrolle und Schutz** · [Immunitäten, Willenskraft, Schilde, Stapelung und Abbruch](#kontrolle-und-schutz).
+- [x] D4 **Tarnung** · [Schleichen, Eröffnungsschuss, Entdeckung und Gegenmaßnahmen](#tarnung-und-entdeckung).
+- [x] D5 **Kombinationen** · [Zwölf persönliche Folgen und sechs Gruppenaktionen](#kombinationen).
+- [x] D6 **Umfang und Abnahme** · [Lehrer und Lernwege](#fortschritt-und-rollen), [Grafiklose](#grafiklose) und [Messziele](#abnahmekriterien).
+
+**Vergleichsstand 1.1.9.** Die 25 Buchzauber und 24 Spezialangriffe bleiben als Referenz erhalten. Waffen verwenden die Grundpausen aus `client/progression.js`, ihre individuellen Werte aus `client/equipment.js` und im PvP die zeitabhängige Berechnung in `server/combat.js`. Die neuen Regeln ergänzen diesen Stand. Vergleichsmessungen liegen noch nicht vor.
 
 ## Fortschritt und Rollen
 
@@ -71,13 +73,13 @@ Eichenwacht bleibt frei kombinierbar. Waffenwechsel erlauben Mischfiguren. Je Ka
 | Tarnung | 0 | 5 | 4 |
 | Distanz | 1 | 5 | 5 |
 
-Garrik, der Waffenmeister, unterrichtet am geplanten Übungsplatz bei der Schmiede in Lichtfurt. Elara, die Waldläuferin, lehrt am geplanten Schießstand am Ortsrand. Beide erhalten eigene Dialoge und eine Einführung. Persönliche Aufgabenreihen sind eine spätere Option.
+Garrik, der Waffenmeister, unterrichtet am geplanten Übungsplatz bei der Schmiede in Lichtfurt. Elara, die Waldläuferin, lehrt am geplanten Schießstand am Ortsrand. Garrik lehrt Blocken und Ansturm an Übungspuppe und Waffenständer. Elara zeigt Bewegung, Zielen und Brandpfeil an Zielscheiben mit Köchern. Beide erhalten eigene Dialoge. Übungsziele zeigen dauerhaft Schaden und Trefferwerte an und dürfen kein unbegrenztes Training erlauben. Alrik bleibt am bisherigen Standort. Persönliche Aufgabenreihen sind eine spätere Option.
 
 Zum Lernen zählt der höchste Rang in Schwertkampf, Axtkampf, Keulenkampf, Fechten oder Ringen für N und in Bogenschießen oder Armbrustschießen für F. Für den Einsatz zählt die aktive Waffenfertigkeit. Mit Schwert 70 ist N25 verfügbar, mit Axt 12 noch gesperrt. Gelerntes bleibt dauerhaft gespeichert. Rangverlust sperrt lediglich den Einsatz, bis der nötige Rang wieder erreicht ist. Keine 50 neuen Trainingswerte. Neue und bestehende Figuren erhalten die Startfähigkeiten einmalig ohne Verlust von Fortschritt oder Belegung.
 
 ### Lernwege für beide Bücher
 
-Die Zahl nach N oder F bestimmt die Zeile. Gleiche Ränge können unterschiedliche Lernwege haben. Je Buch zwei Startfähigkeiten, 13 Unterrichtseinheiten und zehn Lehrbücher. Die Goldpreise folgen den entsprechenden Stufen des Zauberbuchs. Ein Lehrbuch wird erst bei erfolgreichem Erlernen verbraucht.
+Die Zahl nach N oder F bestimmt die Zeile. Gleiche Ränge können unterschiedliche Lernwege haben. Je Buch zwei Startfähigkeiten, 13 Unterrichtseinheiten für insgesamt 638 Gold, vier Lehrbücher I, fünf Lehrbücher II und ein Meisterlehrbuch. Die Goldpreise folgen den entsprechenden Stufen des Zauberbuchs. Ein Lehrbuch wird erst bei erfolgreichem Erlernen verbraucht.
 
 | Nummer | Rang | Erwerb | Nummer | Rang | Erwerb |
 |---|---:|---|---|---:|---|
@@ -94,32 +96,57 @@ Die Zahl nach N oder F bestimmt die Zeile. Gleiche Ränge können unterschiedlic
 | 12 | 20 | Buch I | 24 | 55 | Buch II |
 | 13 | 20 | 55 Gold | 25 | 65 | Meisterbuch |
 
-Buch I aus Truhen oder von starken Gegnern. Buch II aus Dungeontruhen, von Champions oder Bossen. Meisterbuch vom Kronenwächter. Die Buchtypen bezeichnen Fundklassen. Jeder Fund lehrt eine bestimmte Fähigkeit.
+Buch I aus Truhen oder von starken Gegnern. Buch II aus Dungeontruhen, von Champions oder Bossen. Meisterbuch vom Kronenwächter. Die Buchtypen bezeichnen Fundklassen. Jeder Fund lehrt eine bestimmte Fähigkeit. Alle Lehrbücher sind handelbar, verschenkbar und in der Gildentruhe lagerbar.
+
+Für Kampfkunst-Lehrbücher gibt es einen eigenen Beutewurf. Die bisherige Chance auf Zauberschriftrollen bleibt erhalten. Bei Erfolg sind beide Schulen gleich wahrscheinlich. Die Quelle begrenzt die möglichen Lehrbuchstufen.
+
+| Quelle | Chance auf ein Kampfkunst-Lehrbuch |
+|---|---:|
+| Gewöhnliche Welttruhe | 20 % |
+| Starker Gegner | 15 % |
+| Champion | 35 % |
+| Dungeontruhe | 50 % |
+| Weltboss | 60 % |
+| Kronenwächter | 100 %, davon 25 % Meisterlehrbuch |
 
 ## Ressourcen
 
-Kein vierter Balken. Magie benötigt Mana und Reagenzien. Beide Waffenschulen teilen sich Ausdauer mit Sprint, Sprung und Schwimmen. Die Verbrauchsgüter sollen Herstellung und Handel lohnend machen. Grundangriffe bleiben ohne Material nutzbar. Neue Nahkampffähigkeiten mit Verbrauchsgut kosten keinen zusätzlichen normalen Verschleiß. Die bisherigen drei Techniken je Waffe behalten ihre Kosten.
+Kein vierter Balken. Magie benötigt Mana und Reagenzien. Beide Waffenschulen teilen sich Ausdauer mit Sprint, Sprung und Schwimmen.
 
-| Kürzel | Material | Rezeptentwurf | Zweck |
-|---|---|---|---|
-| Ö | Waffenöl | Glutharz + Eisenerz | Angriff |
-| L | Lederwickel | Leder + Sternkraut | Schutz |
-| B | Blutessenz | Blutwurz + Totenmoos | Lebenskräfte |
-| K | Kraftsalbe | Silbernessel + Sternkraut | Erholung und Bewegung |
-| P | Kampfpulver | Glutdistel + Eisenerz | Kontrolle und Fläche |
-| R | Runenstahl | Mondsplitter + Eisenerz | Meistertechniken |
-| A | Pfeil | Holz + Eisenerz, bestehendes Rezept | Schuss |
-| F | Brandspitze | Glutharz + Eisenerz | Feuer |
-| G | Giftessenz | Totenmoos + Nachtlotus | Gift |
-| S | Schattenpulver | Nachtlotus + Salzrose | Tarnung und Ablenkung |
-| J | Jagdschnur | Leder + Silbernessel | Fallen und Bewegung |
-| M | Meisterspitze | Mondsplitter + Eisenerz | Präzision |
+**Leder** wird neuer Rohstoff für 6 Gold beim Händler. Gezähmte Tiere und dekorative Haustiere liefern keines. Die Tabelle gilt für geeignete Wildtiere. Vor Umsetzung die Tierarten mit dem tatsächlichen Bestand abgleichen.
 
-Neue Materialien sollen handelbar sein und je Herstellung 2–5 Einheiten nach Können ergeben. Einfache Vorräte 4–8 Gold, mittlere 10–16, seltene 20–30 oder nur Herstellung. Pfeile separat nach dem geltenden Rezept behandeln. Leder bei Bedarf als Tierbeute ergänzen. Gleiche Zutatenpaare Ö/F und R/M bei der Herstellung über Zielprodukt und Handwerk unterscheiden.
+| Wildtier | Chance | Leder bei Erfolg |
+|---|---:|---:|
+| Fuchs | 35 % | 1 |
+| Wolf | 55 % | 1–2 |
+| Wildschwein | 65 % | 1–2 |
+| Hirsch | 80 % | 2–3 |
+| Bär | 100 % | 3–5 |
+
+Alle zwölf Verbrauchsgüter sind regulär herstellbar und handelbar. Der Preis ist der Händlerpreis pro Stück in Gold. „Start“ ist der einmalige, an die Figur gebundene und unverkäufliche Zusatzvorrat für neue und bestehende Charaktere.
+
+| Kürzel | Material | Zutaten | Handwerk | Rang | Grundmenge | Preis | Start |
+|---|---|---|---|---:|---:|---:|---:|
+| Ö | Waffenöl | Glutharz + Eisenerz | Alchemie | 0 | 4 | 6 | 15 |
+| L | Lederwickel | Leder + Sternkraut | Schneiderei | 0 | 4 | 5 | 10 |
+| B | Blutessenz | Blutwurz + Totenmoos | Alchemie | 20 | 2 | 14 | 0 |
+| K | Kraftsalbe | Silbernessel + Sternkraut | Alchemie | 0 | 4 | 6 | 10 |
+| P | Kampfpulver | Glutdistel + Eisenerz | Alchemie | 15 | 3 | 10 | 0 |
+| R | Runenstahl | Mondsplitter + Eisenerz | Schmiedekunst | 40 | 2 | 20 | 0 |
+| A | Pfeil | Holz + Eisenerz | Bogenbau | 0 | 5 | 2 | 40 |
+| F | Brandspitze | Glutharz + Eisenerz | Bogenbau | 0 | 4 | 6 | 5 |
+| G | Giftessenz | Totenmoos + Nachtlotus | Alchemie | 10 | 3 | 10 | 0 |
+| S | Schattenpulver | Nachtlotus + Salzrose | Alchemie | 25 | 2 | 14 | 0 |
+| J | Jagdschnur | Leder + Silbernessel | Schneiderei | 0 | 4 | 5 | 10 |
+| M | Meisterspitze | Mondsplitter + Eisenerz | Bogenbau | 20 | 2 | 16 | 0 |
+
+Für die elf neuen Mittel gilt ab Handwerksrang 25 ein Bonus von einer Einheit, ab 60 von zwei, ab 90 von drei. Nur die höchste erreichte Stufe zählt. Pfeile behalten ihr Rezept und die bisherige Mengenregel. Der Händlerankauf richtet sich nach Handel. Auch bei maximaler Ausbeute und maximalem Handelsrang Kauf, Herstellung und Rückverkauf auf unbegrenzte Goldgewinne prüfen.
+
+Grundangriffe bleiben ohne Material und mit stumpfer Waffe möglich. Die bisherigen drei Spezialangriffe je Waffe behalten ihre Kosten und Verschleißregeln. Neue offensive Fähigkeiten erfordern eine einsatzfähige Waffe und verbrauchen Kampfmittel ohne weiteren Verschleiß. Rein defensive Fähigkeiten, Bewegung, Kampfrufe und Unterstützung funktionieren auch mit stumpfer Waffe. Ringen bleibt verschleißfrei.
 
 ## Leseschlüssel
 
-Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingzeit, Wirkung gegen Monster sowie Grafiklos und Bildidee. Zahl vor Material bedeutet Stückzahl. Prozentualer Angriffsschaden bezieht sich auf den normalen Treffer der aktiven Waffe gegen Monster. Gesamtwerte für Serien und Zeitwirkungen gelten über die volle Dauer. Ziele müssen gültig, erreichbar und sichtbar sein. Schüsse verwenden die Reichweite der aktiven Fernwaffe, sofern nichts anderes angegeben ist.
+Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingzeit, Wirkung gegen Monster sowie Grafiklos und Bildidee. Zahl vor Material bedeutet Stückzahl. Prozentualer Angriffsschaden bezieht sich auf den nach D2 normierten Treffer der aktiven Waffe gegen Monster. Gesamtwerte für Serien und Zeitwirkungen gelten über die volle Dauer. Ziele müssen gültig, erreichbar und sichtbar sein. Schüsse verwenden die Reichweite der aktiven Fernwaffe, sofern nichts anderes angegeben ist.
 
 ## Kriegerbuch
 
@@ -138,7 +165,7 @@ Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingz
 
 - [ ] **N02 Eiserne Haut** · Rang 0 · 12 AU · L · 22 s · 6 s lang 30 % weniger Schaden. **G03** Metallischer Glanz läuft über die Rüstung und verblasst.
 - [ ] **N04 Durchatmen** · Rang 6 · 0 AU · K · 40 s · 2 s konzentrieren, dann 30 % der maximalen Ausdauer zurück. **G03** Sichtbarer Atemzug, sich schließender Ring und Erholungsimpuls.
-- [ ] **N08 Leibwache** · Rang 14 · 16 AU · L · 30 s · 8 s lang 35 % des Schadens eines nahen Teammitglieds übernehmen. Keine gegenseitige Endlosschleife. **G03** Zwei verbundene Wappen, Lichtimpuls in Übernahmerichtung.
+- [ ] **N08 Leibwache** · Rang 14 · 16 AU · L · 30 s · 8 s lang 35 % des Schadens eines Teammitglieds in bis zu 8 m übernehmen. Keine gegenseitige Endlosschleife. **G03** Zwei verbundene Wappen, Lichtimpuls in Übernahmerichtung.
 - [ ] **N14 Kampftanz** · Rang 22 · 20 AU · L+K · 32 s · 5 s lang 70 % Ausweichchance gegen Geschosse und 35 % gegen Nahkampf. **G04** Seitliche Ausweichbewegung mit kurzem Nachbild, keine zusätzliche Ortsänderung.
 - [ ] **N18 Schildfestung** · Rang 28 · 22 AU · L+P · 45 s · 5 s lang 65 % weniger Schaden, 60 % langsamer, keine Angriffe. **G03** Geduckte Blockhaltung, schimmernde Schutzfront.
 - [ ] **N21 Letzter Widerstand** · Rang 38 · 28 AU · B+K+L · 120 s · 6 s lang einmal tödlichen Treffer überleben und mit 15 % Leben verbleiben. **G03** Leuchtendes Herzschild zerbricht bei Rettung, läuft sonst still aus.
@@ -164,11 +191,11 @@ Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingz
 
 ### Schießkunst
 
-- [ ] **F01 Schnellschuss** · Rang 0 · 8 AU · A · 4 s · Sofortiger Schuss mit 140 % Schaden und kurzer Erholung. **G06** Kurzes Anlegen, helle Sehnenspur.
+- [ ] **F01 Schnellschuss** · Rang 0 · 8 AU · A · 4 s · Schuss nach 0,2 s mit 140 % Schaden und kurzer Erholung. **G06** Kurzes Anlegen, helle Sehnenspur.
 - [ ] **F05 Jägermal** · Rang 8 · 10 AU · J · 20 s · Eigene Fernkampftreffer verursachen am markierten Gegner 12 s lang 15 % mehr Schaden. **G06** Bernsteinfarbenes Visier über dem Ziel, endet bei Sichtverlust gemäß Tarnregeln.
 - [ ] **F06 Doppelschuss** · Rang 10 · 13 AU · 2 A · 8 s · Zwei Schüsse zu je 125 %. **G06** Zwei getrennte Auslösungen, Flugbahnen und Einschläge.
 - [ ] **F10 Dauerbeschuss** · Rang 16 · 24 AU · 5 A · 18 s · Fünf Schüsse in 2,5 s zu je 90 %, halbes Lauftempo. Bei Zieltod Serie stoppen, unverbrauchte Pfeile behalten. **G06** Wiederholtes Ziehen und Lösen, eigener Flug und Trefferwurf je Pfeil.
-- [ ] **F12 Meisterschuss** · Rang 20 · 26 AU · A+M · 22 s · 2,8 s unbeweglich zielen, 600 % Schaden, bis 30 m. Bewegung bricht mit kurzer Pause ab, Munition erst beim Abschuss verbrauchen. **G06** In die Knie gehen, Spitze aufladen, sichtbare Zielwarnung für den Gegner, Abbruch sauber ausblenden.
+- [ ] **F12 Meisterschuss** · Rang 20 · 26 AU · A+M · 22 s · 2,8 s unbeweglich zielen, 600 % Schaden, bis 30 m. Bewegung bricht mit 2 s Pause ab, Munition erst beim Abschuss verbrauchen. **G06** In die Knie gehen, Spitze aufladen, sichtbare Zielwarnung für den Gegner, Abbruch sauber ausblenden.
 - [ ] **F20 Herzsucher** · Rang 32 · 20 AU · A+M · 18 s · 270 % Schaden, kritische Trefferchance um 35 Prozentpunkte erhöht. **G06** Herzförmige Zielmarke, kurzer Lichtstoß bei kritischem Treffer.
 - [ ] **F23 Tödliche Serie** · Rang 50 · 30 AU · 3 A+M · 32 s · Drei Schüsse über 2 s, Treffer verstärken den Folgeschuss, insgesamt bis zu 540 %. **G06** Drei zunehmend starke Spuren entsprechend den bestätigten Treffern.
 
@@ -188,26 +215,131 @@ Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingz
 - [ ] **F13 Erschütterungsschuss** · Rang 20 · 16 AU · A+F · 20 s · 130 % Schaden, Rückstoß bis 5 m. **G06** Stoßring und Rückwärtsbewegung bis zur tatsächlichen Endposition.
 - [ ] **F14 Störschuss** · Rang 22 · 14 AU · A+J · 22 s · 90 % Schaden, Vorbereitung abbrechen und 2 s neue Spezialfähigkeiten sperren. **G06** Kerbe durch das Zielsymbol und Abbruch der gegnerischen Vorbereitung.
 - [ ] **F17 Rauchfalle** · Rang 26 · 18 AU · S+J · 30 s · 6 s Rauch, betroffene Gegner verlieren 40 Prozentpunkte Fernkampftrefferchance. **G07** Rauchstoß und bodennaher grauer Schleier, Figuren bleiben lesbar.
-- [ ] **F22 Krähenfüße** · Rang 40 · 22 AU · 2 J+M · 28 s · 10 s Metallspitzenfeld, 50 % Verlangsamung und Schaden nach zurückgelegter Strecke. **G05** Auswurf, funkelnde Spitzen und Treffer beim Auftreten.
+- [ ] **F22 Krähenfüße** · Rang 40 · 22 AU · 2 J+M · 28 s · 10 s Metallspitzenfeld mit 3,5 m Radius und 50 % Verlangsamung. Pro selbst gelaufenem Meter 18 % Waffenschaden, höchstens 180 % je Gegner. Im PvP 1,5 % des maximalen Ziellebens je Meter, höchstens 10 % je Ziel. Stillstand, Rückstoß und Heranziehen verursachen keinen Bewegungsschaden. **G05** Auswurf, funkelnde Spitzen und Treffer beim Auftreten.
 
 ### Waldläufer
 
 - [ ] **F02 Windlauf** · Rang 0 · 12 AU · J · 22 s · 5 s lang 35 % mehr Bewegungstempo. **G08** Windstreifen und aufgewirbelte Blätter an den Füßen.
 - [ ] **F09 Ausweichsprung** · Rang 14 · 14 AU · J · 18 s · Bis 5 m rückwärts springen und Verlangsamung lösen. **G04** Rückwärtssatz, Landung an der letzten freien Stelle.
-- [ ] **F15 Späherblick** · Rang 24 · 15 AU · S · 45 s · 15 s lang nahe Gegner und Fallen auf der Minikarte zeigen, Tarnung besser erkennen. **G08** Suchwelle, Augenzeichen, nur erlaubte Kartenmarken.
+- [ ] **F15 Späherblick** · Rang 24 · 15 AU · S · 45 s · 15 s lang Gegner bis 25 m und Fallen bis 18 m bei freier Sicht auf der Minikarte zeigen. Gegen Tarnung gelten die kürzeren Entdeckungsradien in D4. **G08** Suchwelle, Augenzeichen, nur erlaubte Kartenmarken.
 - [ ] **F18 Deckungsfeuer** · Rang 28 · 22 AU · 4 A+J · 30 s · 5 s lang einen Bereich beschießen, insgesamt 175 % Schaden, Betroffene verursachen 25 % weniger Schaden. **G07** Gezielte Pfeilfolge, klar abgegrenzter Wirkbereich.
-- [ ] **F19 Schattenmantel** · Rang 30 · 23 AU · 2 S · 75 s · Bis 25 s verborgen, normales Gehen ohne Sprint. Erster Schuss +25 % Schaden. Angriff oder erlittener Schaden einschließlich Flächen, Blutung und Gift beendet die Tarnung. Begleiter verborgen und passiv. **G08** Rauch, eigene Silhouette verblasst, bei Aufdeckung sichtbar zurückkehren.
+- [ ] **F19 Schattenmantel** · Rang 30 · 23 AU · 2 S · 75 s · Je nach Schleichen 15–25 s verborgen, im PvP 8–12 s. Normales Gehen ohne Sprint. Erster direkter Treffer +25 % Schaden, im PvP +12 %. Eröffnung und Ausnahmen siehe D4. Angriff oder erlittener Schaden einschließlich Flächen, Blutung und Gift beendet die Tarnung. Begleiter verborgen und passiv. **G08** Rauch, eigene Silhouette verblasst, bei Aufdeckung sichtbar zurückkehren.
 - [ ] **F25 Geist des Falken** · Rang 65 · 36 AU · S+J+2 M · 120 s · 10 s lang 30 % schneller angreifen, +15 Prozentpunkte kritische Trefferchance und 15 % mehr Lauftempo. **G09** Aufsteigende Falkensilhouette, goldene Federn und auslaufender Windsaum.
+
+## Zeit und Schaden
+
+**D2 · Neue Buchangriffe gegen Monster.** Schaden = aktueller Waffenschaden × Referenzzeit ÷ Grundpause der Waffenart × Fähigkeitsfaktor. Für 200 % ist der Faktor 2. Die Referenzzeit beträgt 0,75 s im Nahkampf und 0,95 s im Fernkampf. Die Grundpause gilt vor persönlichen Tempoboni. Geschick soll den Schaden nicht doppelt erhöhen. PvP verwendet weiterhin die zeitabhängige Berechnung mit den Grenzen aus D3.
+
+| Waffe | Grundschaden | Grundpause | 200 % normiert, gerundet |
+|---|---:|---:|---:|
+| Schwert | 14 | 0,64 s | 33 |
+| Streitaxt | 32 | 0,93 s | 52 |
+| Streitkolben | 31 | 0,98 s | 47 |
+| Rapier | 17 | 0,455 s | 56 |
+| Fäuste | 10 | 0,48 s | 31 |
+| Bogen | 22 | 0,84 s | 50 |
+| Armbrust | 31 | 1,09 s | 54 |
+
+### Ausführungszeiten
+
+Alle Zeiten in Sekunden ab Beginn. Auf den Vorlauf folgen Auslösung und Erholung. Bei Bewegung kommt die Wegzeit hinzu. Bei Geschossen liegt der Treffer um die Flugzeit nach dem Abschuss. Geschick verkürzt nur die Erholung um bis zu 20 %. Lange Vorbereitungen bleiben erhalten, außer bei ausdrücklich vorgesehenen Kombinationen.
+
+| Gruppe | IDs | Vorlauf oder Ablauf | Erholung |
+|---|---|---|---:|
+| Sofortige Verteidigung | N02, N08, N09, N14, N18, N21 | 0 | 0,45 |
+| Schneller Nahkampf | N01, N05, N07, N10, N11 | 0,25 | 0,50 |
+| Schwerer Nahkampf | N12, N20, N23 | 0,65 | 0,65 |
+| Bewegung | N03, N15, F09 | 0,1 | 0,35 |
+| Kampfrufe | N13, N19 | 0,35 | 0,55 |
+| Schwere Kontrolle | N17, N22 | 0,65 | 0,65 |
+| Schnellschüsse | F01, F08, F14 | 0,2 | 0,45 |
+| Spezialschüsse | F03, F07, F11, F13, F16, F20, F21 | 0,55 | 0,65 |
+| Fallen | F04, F17, F22 | 0,7 | 0,4 |
+| Waldläufer | F02, F05, F15, F19 | 0,1 | 0,4 |
+| Meisterformen | N25, F25 | 0,6 | 0,6 |
+| Durchatmen | N04 | 2 | 0,3 |
+| Doppelschlag | N06 | Treffer bei 0,25 und 0,65 | 0,4 |
+| Klingensturm | N16 | 3 | 0,5 |
+| Banner | N24 | 1,2 | 0,4 |
+| Doppelschuss | F06 | Abschüsse bei 0,25 und 0,65 | 0,5 |
+| Dauerbeschuss | F10 | 2,5 | 0,5 |
+| Meisterschuss | F12 | 2,8 | 0,4 |
+| Deckungsfeuer | F18 | 5 | 0,5 |
+| Tödliche Serie | F23 | 2 | 0,5 |
+| Feuerregen | F24 | 1,2, danach selbstständig | 0,5 |
+
+**Reichweite.** Nahkampf nach aktiver Waffe, Bogen 22 m, Armbrust 24 m. F05 und F12 bis 30 m, Bodenziele und Fallenwurf bis 18 m, F04 am Standort oder bis 3 m, N08 bis 8 m. Eigene Distanzangaben gehen vor. Wirkungsradius und Zielentfernung sind getrennte Werte.
+
+**Kritische Treffer.** Direkte Angriffe können kritisch treffen, Serien mit eigenem Wurf je Treffer. Faktor 1,6 gegen Monster und 1,35 im PvP. Gesamtchance maximal 60 % bzw. 40 %. Keine kritischen Treffer für Blutung, Gift, Brand, anhaltende Flächen, N12, F12 und die verstärkte Hinrichtung N23.
+
+**Training.** Pro erfolgreicher Aktion höchstens ein Impuls je beteiligter Fertigkeit, unabhängig von Gegnerzahl, Einzeltreffern und Wirkungsdauer. Ohne tatsächlichen Nutzen keine Übung.
+
+| Aktion | Fertigkeiten |
+|---|---|
+| Nahkampfangriff | Aktive Waffe, Taktik, Anatomie |
+| Fernkampfangriff | Aktive Fernwaffe, Taktik |
+| Erfolgreicher Schildblock | Parieren |
+| Kampfruf und Gruppenunterstützung | Taktik |
+| Kontrolle | Aktive Waffe, Taktik |
+| Bewegung | Konzentration |
+| Erfolgreiche Tarnung | Schleichen |
+
+**Vergleich für die Abnahme.** Adlerauge mit 395 % bei 1,65 s bleibt Referenz für F12 mit 600 % bei 2,8 s Vorbereitung. Beide mit der jeweiligen Schadensbasis und vollständigen Aktionsdauer vergleichen. Rapier und Schwert gesondert prüfen. Einsatzgrund, Kosten und Wirkung von Klingenwall, Bluternte, Brecher und Verspotten neben den neuen Fähigkeiten bewerten.
 
 ## Duelle und gemeinsame Regeln
 
 - Der Server entscheidet über Rang, aktive Waffe, Material, Ausdauer, Sicht, Reichweite, Hindernisse, Schutzgebiet, Instanz und gültige Gegner. Menschen und computergesteuerte Spieler unterliegen denselben Regeln. Keine Kosten bei von Anfang an ungültigen Zielen. Kosten, Abklingzeit und Treffer dürfen pro Aktion nur einmal anfallen. Serien rechnen die tatsächlich abgefeuerten Geschosse ab.
 - Geschosse wirken beim Einschlag. Deckung, Tod, Teamwechsel, Schutz und Instanzwechsel erneut prüfen. Bewegung durch Ansturm, Rückstoß, Kette und Sprung folgt erlaubten Wegen. Mauern, Felsen, gesperrte Gewässer und andere Hindernisse dürfen nicht übersprungen werden.
-- Ein gemeinsamer Aktionstakt für alle Bücher und Waffen. Waffenwechsel setzt keine Abklingzeit zurück. Waffenabhängige Haltungen enden beim Gruppenwechsel. N25 und F25 teilen eine Meisterpause. Alle Tarnfähigkeiten teilen eine Tarnpause. Lebensstrom und erlaubte Unterstützungszauber bleiben für Mischfiguren sinnvoll.
-- Gleichartige prozentuale Schutzwirkungen verwenden den stärksten Wert. Gesamter temporärer Schutz höchstens 70 % gegen Monster und 45 % gegen Spieler. Gleiche Gruppenboni stapeln nicht. Gleiche Blutung, Gift oder Brand je Verursacher erneuern. Keine unendlichen Schadensketten oder Selbstheilung durch überschüssigen Schaden.
-- Schildtechniken auch als Waffenblock oder waffenlos mit angepasster Bewegung anbieten. Tatsächlich getragene Schilde sollen einen kleinen Vorteil geben.
-- F19 verbirgt vor Monstern und Spielern. Eine feindliche Fläche darf einen getarnten, bereits beteiligten PvP-Gegner aufdecken. Unbeteiligte, Verbündete und geschützte Spieler bleiben sicher. Keine verdeckten Positionen über Tier, Zielmarke, Minikarte oder fremde Effekte verraten. Die heutige Regel für direkt gewählte PvP-Feldziele ausdrücklich testen.
-- Nach voller Betäubung 8 s Immunität gegen weitere Betäubungen. Für Fesseln, Rückstoß und Heranziehen gilt gemeinsam je Ziel über alle Angreifer hinweg die erste Wirkung voll, die zweite binnen 10 s halb, danach zeitweise Immunität. Offene Dauer siehe D3.
+- Ein gemeinsamer Aktionstakt für alle Bücher und Waffen. Waffenwechsel setzt keine Abklingzeit zurück. Waffenabhängige Haltungen enden beim Gruppenwechsel. N25 und F25 teilen eine Meisterpause. Die gemeinsame Tarnpause ist in D4 geregelt. Lebensstrom und erlaubte Unterstützungszauber bleiben für Mischfiguren sinnvoll.
+## Kontrolle und Schutz
+
+**D3 · Kontrolle im PvP.** Schutzzeiten gelten pro Ziel über alle Angreifer hinweg.
+
+- Nach vollständiger Betäubung oder Niederwurf, etwa durch N10 oder N22, folgen 8 s Immunität gegen weitere vollständige Kontrolle.
+- Fesseln, Rückstoß und Heranziehen teilen sich eine Abschwächung. Erster Effekt mit voller PvP-Wirkung, zweiter innerhalb von 10 s mit halber Wirkung, danach 8 s Immunität. Nach 10 s ohne weiteren solchen Effekt wird die Abschwächung zurückgesetzt.
+- Bei Verlangsamung gilt nur der stärkste Effekt. Im PvP höchstens 55 % Bewegungstempo verlieren.
+
+**Willenskraft** ist eine allgemeine Aktion für alle ab Spielbeginn, außerhalb der 25 Fähigkeiten je Schule. Auch während einer Betäubung einsetzbar. Sie löst Betäubung, Fesselung und Verlangsamung und schützt 2 s vor erneuter Kontrolle. Keine Materialkosten, 90 s Abklingzeit. N09 bleibt mit seiner eigenen kürzeren Pause erhalten.
+
+### Schild und Obergrenzen
+
+Schildtechniken bleiben auch als Waffenblock oder waffenlos mit passender Bewegung verfügbar. Der Bonus erfordert einen tatsächlich getragenen Schild. PvP-Grenzen gehen vor.
+
+| ID | Ohne Schild | Mit Schild |
+|---|---|---|
+| N02 | 30 % Schutz | 35 % Schutz |
+| N18 | 65 % Schutz | 70 % Schutz |
+| N08 | 35 % Übernahme | 40 % Übernahme |
+| N07 | 4 m Rückstoß | 4 m Rückstoß und 25 % mehr Schaden |
+| N15 | 35 % Schutz | 40 % Schutz |
+
+| Temporäre Wirkung | PvE | PvP |
+|---|---:|---:|
+| Schadensreduktion | 70 % | 45 % |
+| Zusätzlicher Angriffsschaden aus Stärkungen | 60 % | 30 % |
+| Heilungsreduktion | 60 % | 35 % |
+| Verringerte Verteidigung | 40 % | 25 % |
+| Zusätzliches Bewegungstempo | 50 % | 25 % |
+| Ausweichchance aus Fähigkeiten | 70 % | 45 % |
+
+Rüstung und permanente Charakterwerte separat berechnen. Bei gleichartigen Effekten zählt die stärkste Wirkung. Verschiedene Schutzarten werden multiplikativ verrechnet und danach begrenzt. Gleiche Gruppenboni stapeln nicht. Keine rekursiven Übernahmen oder Heilung aus überschüssigem Schaden.
+
+Blutung, Gift und Brand werden je Angreifer und Schadensart erneuert. Gegen Monster dürfen unterschiedliche Angreifer jeweils eigene Wirkungen haben. Im PvP höchstens zwei gleichzeitige Wirkungen je Schadensart von verschiedenen Angreifern und insgesamt höchstens 5 % des maximalen Ziellebens je Sekunde aus diesen drei Arten. Zusätzlich gelten die Grenzen pro Laufzeit unten.
+
+### Abbruch und Zustandswechsel
+
+| Ereignis | Folge |
+|---|---|
+| Tod oder Abmeldung | Eigene Haltungen, Tarnung und anhaltende Felder enden. Abklingzeiten bleiben erhalten. |
+| Waffenwechsel | Waffenabhängige Haltungen und Serien enden. Persönliche Kombinationen verfallen. |
+| Instanzwechsel | Zurückgelassene Fallen und Flächen verschwinden. |
+| Abbruch vor Auslösung | Kein Materialverbrauch, kurze Abbruchpause. Bei F12 genau 2 s. |
+| Unterbrechung nach Auslösung | Verbrauchte Ressourcen bleiben verbraucht. |
+| Zielverlust während einer Serie | Serie endet, ungenutzte Munition bleibt erhalten. |
+
+Maximal drei aktive Fallen pro Spieler, davon höchstens zwei Fangschlingen.
+
+### Besondere PvP-Werte
 
 | Fähigkeit | PvP-Abweichung |
 |---|---|
@@ -236,27 +368,71 @@ Anteile beziehen sich auf die Wirkung gegen gewöhnliche Monster. Immunität geg
 
 Spätere Option für Gruppen ist ein Beitrag wirkungsloser Kontrollversuche zum Unterbrechen bestimmter Bossangriffe. Für Furcht und Umwerfen gesondert die erlaubten Gegnertypen prüfen.
 
+## Tarnung und Entdeckung
+
+**D4 · Drei Formen.** Gewöhnliches Verstecken und Schleichen behalten die bestehenden Regeln und kosten keine Kampfmittel. Sprint beendet diese Tarnung. Magische Unsichtbarkeit dauert wie bisher 12 s und benötigt Mana und Reagenzien. Nur F19 gewährt den Eröffnungsbonus. F19 und magische Unsichtbarkeit teilen sich 75 s Abklingzeit. Nach Aufdeckung einer Kampftarnung bleibt gewöhnliches Verstecken 8 s gesperrt.
+
+| Schleichen | F19 gegen Monster | F19 im PvP |
+|---:|---:|---:|
+| 0 | 15 s | 8 s |
+| 25 | 17,5 s | 9 s |
+| 50 | 20 s | 10 s |
+| 75 | 22,5 s | 11 s |
+| 100 | 25 s | 12 s |
+
+**Schattenmantel.** Normales Lauftempo. Angriffe, offensive Aktionen, jede tatsächliche Schadenswirkung einschließlich Flächen, Blutungen, Gift und Brand, Sprint, Aufsteigen, Waffenwechsel, Sammeln, Plündern, Stehlen und andere aktive Interaktionen beenden F19. Auch weitere Fähigkeiten beenden die Tarnung. Der Begleiter bleibt währenddessen verborgen und passiv.
+
+**Eröffnung.** Beim ersten Schuss aus der Tarnung erhält nur der erste direkte Treffer +25 % gegen Monster bzw. +12 % im PvP. Kein Bonus für Gift, Brand oder Flächen. Auch ein Fehlschuss beendet die Tarnung. Bei F12 wird der Schütze bereits zu Beginn des Zielens sichtbar. Die Spitze leuchtet und das Ziel erhält sofort die Warnung über die gesamte Vorbereitung. Der Eröffnungsbonus ist nur für diesen Schuss vorgemerkt. Abbruch lässt den Schützen sichtbar und verwirft den Bonus.
+
+**Späherblick F15.** Für 15 s bei 45 s Abklingzeit und nur bei freier Sicht gelten folgende Reichweiten.
+
+| Ziel | Reichweite |
+|---|---:|
+| Gewöhnliche Gegner | 25 m |
+| Fallen | 18 m |
+| Schleichen | 14 m |
+| Schattenmantel | 10 m |
+| Magische Unsichtbarkeit | 5 m |
+
+Nur der Späher erhält eine anvisierbare, halbtransparente Silhouette. Andere sehen den Gegner erst bei tatsächlichem Treffer oder anderweitiger Aufdeckung. Innerhalb von 2 m wird körperliche Tarnung automatisch erkannt. Magische Unsichtbarkeit bleibt davon ausgenommen.
+
+Feindliche Flächen können getarnte, bereits rechtmäßig angreifbare PvP-Gegner aufdecken. Unbeteiligte, Verbündete und geschützte Spieler bleiben sicher. Keine verdeckten Positionen über Tier, Zielmarke, Minikarte oder fremde Effekte verraten. Die heutige Regel für direkt gewählte PvP-Feldziele ausdrücklich testen.
+
 ## Kombinationen
 
-Der goldene Rand zeigt eine mögliche Folgeaktion. Grenzen für Schaden, Heilung und Kontrolle gelten auch bei Kombinationen. Ein Folgebonus wird erst bei bestätigter Wirkung ausgelöst.
+**D5 · Auslösung.** Die erste Fähigkeit muss erfolgreich wirken. Ein goldener Rand mit Restzeit zeigt die mögliche Folgeaktion. Ihr Einsatz verbraucht die Gelegenheit einmalig, auch bei Fehlschlag. Gegnerbezogene Folgen gelten nur am selben Ziel. Eigene Stärkungen und Bewegungen dürfen ohne gemeinsames Gegnerziel kombiniert werden. Waffenwechsel löscht offene persönliche Kombinationen. Keine automatische Verkettung. Die Obergrenzen für Schaden, Heilung und Kontrolle bleiben gültig.
 
-| Folge | Bonus | Folge | Bonus |
-|---|---|---|---|
-| N03 → N10 | +0,5 s Betäubung gegen gewöhnliche Monster | F05 → F12 | Vorbereitung 0,5 s kürzer |
-| N01 → N20 | +25 % Heilwirkung | F08 → F03 | Bei Treffer sichere Entzündung |
-| N05 → N12 | +15 % Schaden | F07 → F10 | Treffer verlängern Gift um insgesamt bis zu 3 s |
-| N07 → N03 | 5 AU weniger | F19 → F12 | Garantierter Treffer bei weiterhin gültigem Ziel |
-| N02 → N08 | Übernommener Schaden weitere 15 % geringer | F04 → F16 | +20 % gegen das gefangene Ziel |
-| N01 → N23 | Erhöhte Wirkung schon unter 30 % Leben | F17 → F02 | Löst auch Verlangsamungen |
+| Folge | Zeitfenster | Gegen Monster | Im PvP |
+|---|---:|---|---|
+| N03 → N10 | 3 s | +0,5 s Betäubung bei gewöhnlichen Monstern | Keine Verlängerung |
+| N01 → N20 | 6 s | +25 % Heilung | +12 % Heilung |
+| N05 → N12 | 5 s | +15 % Schaden | +7 % Schaden |
+| N07 → N03 | 3 s | 5 AU weniger | 5 AU weniger |
+| N02 → N08 | 5 s | 15 % weniger übernommener Schaden | 8 % weniger |
+| N01 → N23 | 6 s | Hinrichtungsschwelle 30 % | Schwelle 27 % |
+| F05 → F12 | 8 s | 0,5 s kürzere Vorbereitung | 0,3 s kürzer |
+| F08 → F03 | 3 s | 100 % Brandchance | 90 % Brandchance |
+| F07 → F10 | 6 s | Treffer verlängern Gift um insgesamt bis zu 3 s | Bis zu 1,5 s |
+| F19 → F12 | Während Tarnung beginnen | Garantierter Treffer bei weiterhin gültigem Ziel | +20 Prozentpunkte Trefferchance |
+| F04 → F16 | 4 s | +20 % Schaden am gefangenen Ziel | +10 % |
+| F17 → F02 | 5 s | Löst Verlangsamungen | Löst Verlangsamungen |
 
-Gruppenproben ohne automatischen Zusatzbonus, außer wo ausdrücklich vorgesehen.
+Bei N07 → N03 sinkt die Mindestdistanz auf 2 m, wenn der Schildstoß den Gegner tatsächlich mindestens 1 m bewegt hat. Ein direkt an einer Wand gestoppter Stoß löst die Folge nicht aus. Bei F19 → F12 bleiben Warnung, Sichtprüfung und Deckung wirksam.
 
-- [ ] Eisfläche → N22 zersplittert Eis mit zusätzlichem Flächenschaden. Höhe und Geländefolge klären.
-- [ ] F04 → Feuerwand hält das Ziel im Feuer. N05 → F12 nutzt die schwächere Verteidigung.
-- [ ] Verspotten → F24 bindet Monster im Zielgebiet. Lebensstrom → N12 gleicht das Opfer allmählich aus.
-- [ ] F07 → N11 kombiniert Gift und Heilhemmung. Eine zusätzliche Heilhemmung wäre eine eigene offene Balanceentscheidung.
+### Sechs Gruppenaktionen zur späteren Prüfung
+
+- [ ] Eisfläche → N22 zersplittert Eis in der Überschneidung. Einmalig 80 % zusätzlicher Waffenschaden, im PvP höchstens 5 % des maximalen Ziellebens. Dort endet die Eisfläche. Gefrorenes Wasser bleibt unberührt.
+- [ ] F04 → Feuerwand hält das Ziel im Feuer.
+- [ ] N05 → F12 nutzt die geschwächte Verteidigung.
+- [ ] Verspotten → F24 bindet Monster im Zielgebiet.
+- [ ] Lebensstrom → N12 gleicht das Opfer allmählich aus.
+- [ ] F07 → N11 erhöht die Heilhemmung gegen Monster von 40 auf 50 %. Im PvP bleiben maximal 35 %.
+
+Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 ## Bedienung
+
+- [ ] Willenskraft unter den allgemeinen Aktionen anbieten und während einer Betäubung erreichbar halten.
 
 - [ ] B öffnet das Buch der aktiven Waffe. Über Reiter alle drei Bücher einsehen. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten.
 - [ ] Bestehende Belegungen bewahren. Je Stil getrennt speichern. Maus, Tastatur, Ziehen auf die Schnellleiste, Touch bei gehaltenem Steuerknüppel, Hoch- und Querformat testen. Die letzten 250 ms der Aktionspause puffern maximal eine bereite Eingabe. Bei Waffenwechsel keine alte Eingabe versehentlich ausführen.
@@ -265,9 +441,13 @@ Gruppenproben ohne automatischen Zusatzbonus, außer wo ausdrücklich vorgesehen
 
 ## Grafiklose
 
+**D6 · Geplanter Umfang.** 50 Fähigkeitssymbole, elf neue Materialbilder, ein Lederbild, sechs Lehrbuchbilder aus zwei Grundmotiven, zwei Lehrerporträts und zwei Figuren. Für Übungsplatz und Schießstand etwa 5–8 Objekte, für Kette, Banner, Fallen und Zubehör etwa 8–12. Etwa 15–20 Grundbewegungen und 50 individuelle Effektdarstellungen sind vorgesehen.
+
+Zuerst zwei Stilproben, danach je Schule zwei Symboltafeln. Alle Motive einzeln prüfen und erst dann zu den beiden 5×5-Rastern zusammensetzen. Falls die Qualität nicht reicht, kleinere Gruppen nach der Probe bewerten. Der vereinbarte Kostenrahmen und die Aufteilung stehen in der privaten Studioanleitung. Die Planung löst keine Aufträge aus.
+
 Die Kurzregie steht jeweils am Ende der N/F-Zeile. Über die G-Kennung alle verwandten Aufgaben finden. Gemeinsame Bewegungen, Geschosse und Flächen zuerst wiederverwenden. Eine neue Fähigkeit benötigt nicht zwangsläufig ein eigenes 3D-Modell.
 
-- [ ] **G01 Symbole** · 50 unverwechselbare quadratische Motive. Je Buch ein 5×5-Raster in aufsteigender ID-Reihenfolge. N01/F01 oben links, N25/F25 unten rechts. Stahl, Kupfer und Rot für N, Waldgrün, Bernstein und Federn für F. Silhouette auch bei 32 px, mit Abklingkreis und ohne Farberkennung prüfen. Für elf neue Verbrauchsmittel, Bücher und eventuell Leder eigene Bestandsprüfung.
+- [ ] **G01 Symbole** · 50 unverwechselbare quadratische Motive. Je Buch ein 5×5-Raster in aufsteigender ID-Reihenfolge. N01/F01 oben links, N25/F25 unten rechts. Stahl, Kupfer und Rot für N, Waldgrün, Bernstein und Federn für F. Silhouette auch bei 32 px, mit Abklingkreis und ohne Farberkennung prüfen. Für elf neue Verbrauchsmittel, Bücher und Leder eigene Bestandsprüfung.
 - [ ] **G02 Hiebe und Entzug** · Schwungspur an Hand oder Waffe, eigene Kontaktpunkte für Doppeltreffer, Statuszeichen für Blutung, Schwächung und Heilhemmung. Lebensstromrichtung bei N20 prüfen.
 - [ ] **G03 Schutz und Unterstützung** · Körperkontur, Schutzfront, Verbindungsband, Rufring und Rettungszeichen. Getrennte Varianten für Schild, Zweihandwaffe und Fäuste.
 - [ ] **G04 Bewegung und Kontrolle** · Start, Weg, Stopp, Landung und Reaktion des Ziels an bestätigte Positionen binden. Bei Blockade oder Abbruch dürfen keine Nachbilder stehen bleiben.
@@ -284,6 +464,31 @@ Die Kurzregie steht jeweils am Ende der N/F-Zeile. Über die G-Kennung alle verw
 2. Startpose, Vorwarnung, Kontakt, aktive Dauer, Abbruch und Ende mit den Spielzeiten abgleichen. Auch aus Ich-Perspektive, mit anderer Körpergröße und bei niedriger Bildrate prüfen.
 3. Umrisse, Lesbarkeit, Nacht, Schnee, dichter Wald und mehrere gleichzeitige Effekte auf Hoch und Sparsam vergleichen. Im Nahbereich Qualität halten. Warnungen, Trefferzeit und Flächengrenzen bleiben bei jeder Stufe erhalten.
 4. Vor Freigabe Dateigröße, Geometrie, Zeichenaufrufe und Bildpausen mit gleicher Szene vor und nach der Änderung festhalten. Fehlende Dateien dürfen keinen Spielabbruch verursachen. Nur freigegebene Endergebnisse samt nötigen Herkunfts- und Lizenzangaben ins öffentliche Projekt aufnehmen.
+
+## Abnahmekriterien
+
+**D6 · Entwicklungsziele, noch keine Messergebnisse.** Probeszenen N03 und F12 sowie T02–T05 mit vergleichbaren Startbedingungen aufnehmen. Grafik auf dem echten iPad Air prüfen. Zielwerte nach Messung getrennt von Browserergebnissen dokumentieren.
+
+| Messung | Ziel |
+|---|---|
+| Normaler Einzelkampf | Möglichst 60 FPS |
+| Fünf Gegner | Im typischen Verlauf mindestens 45 FPS |
+| Große Gruppenkämpfe | Möglichst mindestens 35 FPS |
+| Zusätzliche Zeichenaufrufe | Höchstens 3 je gewöhnlicher Fähigkeit, 8 je Meisterfähigkeit, insgesamt 35 bei zehn gleichzeitigen Fähigkeiten |
+| Bildpausen über 100 ms | Keine wiederkehrenden, durch neue Effekte ausgelösten Pausen |
+| Unmittelbares Umfeld | Volle Grafikqualität erhalten |
+| Zusätzliche Serverzeit aller Kampfeffekte | Möglichst unter 3 ms pro Spieltakt im definierten Lasttest |
+
+Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließlich gezielter Suche nach überstarken Kombinationen mit computergesteuerten Spielern. Für T06 und T07 gelten die folgenden Ziele.
+
+| Vergleich | Ziel |
+|---|---|
+| Gleichwertige Kampfstile im PvP | 45–55 % Siege je Stil |
+| Spiegelduelle | 47–53 % |
+| Mittlere Kampfdauer gegen gewöhnliche Monster | Höchstens 15 % kürzer als in 1.1.9 |
+| Kampfdauer gegen Champions | Höchstens 20 % kürzer als in 1.1.9 |
+| Materialverbrauch in Gold bei vergleichbarer Jagd | Möglichst innerhalb von ±20 % zwischen den Stilen |
+| Unzulässige Ergebnisse | Dauerbetäubung, unbegrenzte Selbstheilung oder Tarnung und übermächtige Waffenwechselkombinationen ausschließen |
 
 ## Prüfplan
 
@@ -302,4 +507,5 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 
 | Punkt | Ergebnis | Noch offen |
 |---|---|---|
-| P00 | Konzept vom 24.12.2026 dokumentiert | P01 und sämtliche Umsetzungsschritte |
+| P00 | Konzept vom 24.12.2026 dokumentiert | Planung in P01 konkretisiert |
+| P01 | D1–D6 am 24.12.2026 bestätigt. Alle 50 Zeitzuordnungen und zwölf persönlichen Kombinationen dokumentiert. | P02 erst nach Auftrag. Umsetzung, Produktionsläufe und Abnahmemessungen stehen aus. |
