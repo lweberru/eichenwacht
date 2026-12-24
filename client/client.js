@@ -664,6 +664,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'escape') {
     if (ui.page) return ui.open('')
+    if (trial?.close()) return
     if (aiming) return cancelAim()
     release()
     ui.open('')
@@ -1085,7 +1086,7 @@ function walk(dt, now, arr) {
     goal = null
     return
   }
-  if (state.artActions?.some(a => a.id === 'N03' && a.from === p.id)) {
+  if (state.artActions?.some(a => !a.active && (a.id === 'N03' || a.id === 'N15') && a.from === p.id)) {
     goal = null
     const f = 1 - Math.exp(-dt * 32)
     p.x += (state.me.x - p.x) * f

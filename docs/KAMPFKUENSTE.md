@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P02 abgeschlossen.** Auf Basis von [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9) sind Ansturm und Meisterschuss in der [lokalen Kampfprobe](#lokale-kampfprobe) spielbar. D1–D6 bleiben die Grundlage. Die Einzelhaken N03 und F12 bleiben bis zur vollständigen Abnahme offen. Live läuft weiterhin 1.1.9.
+**Stand 24.12.2026 · P03 abgeschlossen.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten und F12 Meisterschuss spielbar. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F12 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Nächster Schritt P03** · Kriegerbuch vervollständigen. Mit N01 und N02 die ersten Startfähigkeiten und die Regeln für Blutung und Schutz prüfen. Das vollständige Lernangebot folgt in P05, die endgültige Bedienung und Grafik in P06. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
+**Nächster Schritt P04** · Jägerbuch vervollständigen. F12 und die gemeinsamen Regeln aus P02/P03 wiederverwenden. Bei F08 und F19 die Schutzzeiten für Kontrolle und die gemeinsame Tarnpause beachten. Das reguläre Lernangebot folgt in P05, die endgültige Bedienung und Grafik in P06. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -35,7 +35,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P00 Konzept, 50 Fähigkeitseinträge, Grafikumfang und Übergabe festhalten.
 - [x] P01 D1–D6 entschieden und 1.1.9 als Vergleichsbasis dokumentiert. Die Messläufe gehören zu P02 und P08.
 - [x] P02 Gemeinsame Regeln für Lernen, Ziele, Aktionspause, Kosten, Zustände, Speichern und Wiederanmeldung. Zuerst eine kleine spielbare Probe mit N03 und F12 in einer isolierten Welt.
-- [ ] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
+- [x] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
 - [ ] P04 Jägerbuch vervollständigen. Siehe F01–F25.
 - [ ] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
 - [ ] P06 Beide Bücher, Leisten, deutsche und englische Texte, Symbole, Bewegungen und Effekte. Grafiklose G01–G10 prüfen.
@@ -432,7 +432,7 @@ Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 ## Bedienung
 
-- [ ] Willenskraft unter den allgemeinen Aktionen anbieten und während einer Betäubung erreichbar halten.
+- [ ] Willenskraft in die endgültigen allgemeinen Aktionen übernehmen. In der Probe ist sie auch während einer Betäubung direkt neben der ausgewählten Fähigkeit erreichbar.
 
 - [ ] B öffnet das Buch der aktiven Waffe. Über Reiter alle drei Bücher einsehen. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten.
 - [ ] Bestehende Belegungen bewahren. Je Stil getrennt speichern. Maus, Tastatur, Ziehen auf die Schnellleiste, Touch bei gehaltenem Steuerknüppel, Hoch- und Querformat testen. Die letzten 250 ms der Aktionspause puffern maximal eine bereite Eingabe. Bei Waffenwechsel keine alte Eingabe versehentlich ausführen.
@@ -504,12 +504,20 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 ## Lokale Kampfprobe
 
 1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Ein normaler Start mit `npm start` aktiviert die Probe nicht.
-2. Ein lokales Testkonto und eine Figur anlegen. Die Probe gibt neuen Figuren Schwertkampf 4, Bogen und Armbrust je 20, zwei Fernwaffen, 22 Gold, ein Lehrbuch, 10 Kraftsalben, 40 Pfeile und 10 Meisterspitzen. Dieser Vorrat gilt nur für die Probe.
-3. In Lichtfurt links Ansturm für 12 Gold lernen und das Lehrbuch für Meisterschuss lesen. Die Schaltflächen ersetzen vorläufig den Unterricht und die Buchbedienung. Im Charakterfenster die passende Waffe wählen. Zum Wechsel das Kampfende abwarten.
-4. Außerhalb des Schutzgebiets ein Monster anvisieren. Die Schaltfläche der aktiven Waffe antippen oder **Alt+K** drücken. Ansturm bei 4–12 m auf freier Strecke testen. Zum Meisterschuss höchstens 30 m entfernt stehen bleiben. Danach den Versuch wiederholen und beim Zielen loslaufen. Beide Munitionsarten müssen erhalten bleiben, die gemeinsame Pause dauert 2 s.
-5. Mit derselben Figur erneut anmelden. Gelerntes und laufende Pausen bleiben innerhalb dieser Welt erhalten. Eine begonnene Aktion wird bei der Abmeldung verworfen. Ein neuer Serverstart erzeugt eine neue Welt.
+2. Eine lokale Testfigur anlegen. Blutiger Schnitt und Eiserne Haut sind bereits erlernt. In der Probe erhalten neue Figuren Schwertkampf 65, Bogen und Armbrust je 20, beide Fernwaffen, einen Schild, 648 Gold, passende Lehrbücher und Kampfmittel. Beim Laden älterer Figuren in der Probe kommen nur fehlende Startfähigkeiten hinzu.
+3. Links das **Kriegerbuch** aufklappen. Eine der vier Gruppen öffnen und die Fähigkeit auswählen. In Lichtfurt kosten die 13 Unterrichtseinheiten zusammen 638 Gold. Zehn weitere Fähigkeiten haben eigene Lehrbücher. Die Auswahl zeigt Wirkung, Rang, Zeiten und Vorrat. Die Taste **Alt+K** oder die untere Schaltfläche lernt bzw. verwendet die Auswahl. Den Schild bei Bedarf im Charakterfenster ausrüsten.
+4. Zum Testen außerhalb der Schutzgebiete einen Gegner anvisieren. Bei Klingensturm weiterlaufen. Für Leibwache und Rettungssprung ein sichtbares Teammitglied auswählen. Willenskraft bleibt bei Betäubung verfügbar. Beim Wechsel zur Fernwaffe ist F12 weiterhin spielbar. Zum Waffenwechsel das Kampfende abwarten.
+5. Mit derselben Figur erneut anmelden. Gelerntes und laufende Pausen bleiben innerhalb dieser Welt erhalten. Mit der Abmeldung enden eigene Haltungen, Banner und laufende Aktionen. Ein neuer Serverstart erzeugt eine neue Welt.
 
-**Code für die nächste Etappe** · Werte in `client/martial.js`, Regeln und Aktionsablauf in `server/martial.js`, Eingabe und Takt in `server/game.js`, Geschossflug in `server/projectiles.js`. Die vorläufige Bedienung liegt in `client/martialTrial.js`, die Effekte in `client/martialFX.js`. Zum gezielten Prüfen `node tests/martial.test.js` ausführen.
+**Code für die nächste Etappe** · Werte und Lernwege in `client/martial.js`, Ausführung, Treffer und Serien in `server/martial.js`, Zustände, Bewegung und Gruppenwirkungen in `server/warrior.js`. Schaden, Heilung und Eingaben laufen über `server/game.js` und `server/combat.js`. Geschosse verwenden `server/projectiles.js`. Pilotbuch und Effekte liegen in `client/martialTrial.js` und `client/martialFX.js`. Gezielte Prüfung mit `node --test tests/martial.test.js tests/warrior.test.js`.
+
+**Erprobungswerte aus P03** · Diese Ergänzungen zu D1–D6 sind bei den Vergleichskämpfen zu überprüfen.
+
+- N05 verringert die anrechenbare Abwehr von Spielern. Monster haben keinen eigenen Rüstungswert. Bei ihnen erhöht Finte den direkten Schaden um den entsprechenden Anteil. Für Champions und Bosse gelten die Abschwächungen aus D3.
+- N10 betäubt für 1 s plus 20 ms je Waffenrang. N22 trifft bis zu fünf Gegner und wirft gewöhnliche Monster 2 s, Champions 1 s und Spieler höchstens 0,8 s um. Bosse erhalten den Schaden und behalten ihre Bewegungsfreiheit.
+- N16 wirkt in 3 m bei sechs getrennten Treffern alle 0,5 s. Das Limit von sechs Gegnern gilt über die gesamte Aktion. N19 wirkt in 8 m. Außerhalb der Arena ziehen diese Flächen und N22 nur ausdrücklich anvisierte Spieler in den Kampf.
+- N24 erhöht die normale Ausdauerregeneration im Wirkungsbereich um 50 %. Mehrere Banner wirken nur einmal. N08 verteilt einen bereits abgewehrten Treffer einmalig. Schildboni erfordern einen ausgerüsteten Schild.
+- Die Zuordnung zu Lehrern und Funden, die dauerhafte Leistenbelegung, eigene endgültige Symbole und alle Kombinationen bleiben in P05–P07. Die Initiative für computergesteuerte Spieler gehört zu P07.
 
 **Einzelmessung vom 24.12.2026** · Rang 20 je Waffenart, Startwerte der Attribute, Standardwaffen, unbewegter Bär, mittlere Schadensstreuung, Treffer ohne kritischen Schaden. Der Test misst die Aktionspause ab Eingabe und den Lebensverlust. Grundangriff und erste Waffentechnik ergaben in allen acht Fällen dieselben Werte wie in 1.1.9. Gemessen wurde in 10-ms-Schritten. Im regulären Spiel erfolgt die Auflösung mit dem nächsten Spieltakt.
 
@@ -531,3 +539,4 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P00 | Konzept vom 24.12.2026 dokumentiert | Planung in P01 konkretisiert |
 | P01 | D1–D6 am 24.12.2026 bestätigt. Alle 50 Zeitzuordnungen und zwölf persönlichen Kombinationen dokumentiert. | Messziele in P08 überprüfen. |
 | P02 | 24.12.2026 · N03 und F12 in separater Welt. 719 Tests einschließlich 16 neuer Prüfungen sowie Handbuchprüfung bestanden. Chromium mit Touch-Eingabe und Alt+K. G04 mit Vorbeugen und Staubspur, G06 mit Zielen, Aufladung, Zielringen und Geschossflug. Zwei vorläufige Symbole. | G01/G04/G06 endgültig prüfen. Lehrer, Materialillustrationen, englische Texte, Kombinationsregeln, echte iPad-Messung und Gesamtbalance stehen aus. |
+| P03 | 24.12.2026 · N01–N25 spielbar, Willenskraft verfügbar. 765 Tests einschließlich 46 Kriegerbuchtests und 16 gemeinsamer Prüfungen sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K in Hoch- und Querformat. Vorläufige Effekte in höchstens drei gemeinsamen Zeichenaufrufen. | P04 als Nächstes. Endabnahme der einzelnen Fähigkeiten, Gesamtbalance und echte Geräteprüfung stehen aus. |

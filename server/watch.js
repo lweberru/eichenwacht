@@ -158,6 +158,7 @@ export class Watch {
         Object.assign(m, m.start, { hp: health, weak: 0, slow: 0, attackAt: 0, back: false, detour: 0 })
         continue
       }
+      if (m.stunnedUntil > now) continue
       const q = wanted
         .filter((p) => this.wanted(p, m) && dist(p, m) < (p.id === m.target ? 10 : 6))
         .sort((a, b) => dist(a, m) - dist(b, m))[0]
@@ -173,13 +174,14 @@ export class Watch {
           if (now >= m.attackAt) {
             const damage = g.damage(q, 29, false, 0.55)
             m.attackAt = now + 1450
+            if (g.war?.dodge(q, false, false)) continue
             g.event(m, 'swing', q, Math.min(damage, q.hp), { weapon: 'blade', slot: 0, ms: 1020 })
             g.hurt(q, 29, m, false, 0.55)
           }
         } else pursue(g, m, q, q, dt * 4.8 * (m.slow > now ? 0.45 : 1))
       } else {
         m.target = null
-        if (m.hp < health && now - m.hurtAt > 12000) m.hp = Math.min(health, m.hp + dt * 28)
+        if (m.hp < health && now - m.hurtAt > 12000) m.hp = Math.min(health, m.hp + g.healing(m, dt * 28))
         const dest = m.back ? m.start : m.end
         if (dist(m, dest) < 0.22) m.back = !m.back
         else pursue(g, m, dest, null, dt * 1.12)

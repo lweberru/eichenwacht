@@ -46,17 +46,17 @@ test('Ordinary worlds never grant test equipment, enable lessons or accept art i
 test('School rank unlocks learning once. Only active weapon rank unlocks use', () => {
   const { p, send, cast, s } = setup({ learn: false })
   send('learnArt', { art: 'N03' }) // far from the practice ground
-  assert.equal(p.bag.gold, 22)
+  assert.equal(p.bag.gold, 648)
   Object.assign(p, { x: 0, z: 0 })
   Object.assign(p.skills, { blade: 3, archery: 19, crossbow: 19 })
   for (const art of ['N03', 'F12', '__proto__', null]) send('learnArt', { art })
-  assert.equal(p.arts, undefined)
+  assert.deepEqual(p.arts, ['N01', 'N02'])
   assert.equal(p.bag.masterManual, 1)
   Object.assign(p.skills, { axe: 4, crossbow: 20 })
   for (const art of ['N03', 'F12', 'N03', 'F12']) send('learnArt', { art })
-  assert.deepEqual(p.arts, ['N03', 'F12'])
+  assert.deepEqual(p.arts, ['N01', 'N02', 'N03', 'F12'])
   assert.equal(p.bag.masterManual, undefined)
-  assert.equal(p.bag.gold, 10)
+  assert.equal(p.bag.gold, 636)
   Object.assign(p, { x: 60, z: 60 })
   cast()
   cast('F12')
@@ -252,7 +252,7 @@ test('Reload preserves book, payment and absolute pauses without replaying casts
     const world = new Game(JSON.parse(JSON.stringify(g.db)), { martial: true })
     world.now = g.now
     const next = world.login('a', () => true)
-    assert.deepEqual(next.p.arts, ['N03', 'F12'])
+    assert.deepEqual(next.p.arts, ['N01', 'N02', 'N03', 'F12'])
     assert.equal(next.p.cooldowns?.F12, p.cooldowns?.F12)
     assert.equal(next.next - world.now, released ? 400 : 2000)
     assert.equal(next.p.bag.arrow, released ? 39 : 40)
@@ -284,7 +284,7 @@ test('Legacy saves get no trial grants or skill changes when the pilot is enable
   const restored = new Game(JSON.parse(JSON.stringify(g.db)), { martial: true, trialKit: true })
   const { p: q } = restored.login('a', () => true)
   for (const key of ['bag', 'skills', 'book', 'quick', 'equipment']) assert.deepEqual(q[key], p[key])
-  assert.equal(q.arts, undefined)
+  assert.deepEqual(q.arts, ['N01', 'N02'])
 })
 
 test('Pilot inventory artwork exists without adding trial items to normal shortcuts', async () => {

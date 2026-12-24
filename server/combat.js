@@ -65,6 +65,7 @@ export function freePoint(p, heading, range) {
 }
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
+  if (target.name && g.war?.dodge(target, fx !== 'swing', true)) return false
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
   const darkPenalty = !target.name ? (g.darkState ? g.darkState(p).accuracyPenalty : 0) : 0
   if (
@@ -225,7 +226,7 @@ export function weaponAttack(g, s, msg, pay) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
       const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const baseDmg = damage * factor * exposed * affMult * darkAtk
+      const baseDmg = damage * factor * exposed * affMult * darkAtk * (magic ? 1 : g.war?.power(p, false) ?? 1)
       const rolled = rollDamage(baseDmg, p, mode, {
         pvp: false,
         varianceRoll: g.damageRoll ? g.damageRoll() : 0.5,
@@ -247,7 +248,7 @@ export function weaponAttack(g, s, msg, pay) {
     const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
-    const rolled = rollDamage(base * power * spread * (1 + focus / 100), p, mode, {
+    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * (magic ? 1 : g.war?.power(p, true) ?? 1), p, mode, {
       spread: 0,
       pvp: true,
       varianceRoll: 0.5,
@@ -257,9 +258,9 @@ export function weaponAttack(g, s, msg, pay) {
     return { m, d, crit: rolled.crit }
   })
   const rangedHit = bow || magic
-  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : d + (m.weak > g.now ? m.extra : 0))
+  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : g.mobDamage(m, d))
   function apply(m, d) {
-    if (['snare', 'quake', 'freeze'].includes(kind)) {
+    if (['snare', 'quake', 'freeze'].includes(kind) && !(m.willUntil > g.now)) {
       const baseSlow = m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000
       const dur = m.name && m.brace > g.now ? Math.round(baseSlow * 0.5) : baseSlow
       m.slow = Math.max(m.slow || 0, g.now + dur)
@@ -316,7 +317,7 @@ export function weaponAttack(g, s, msg, pay) {
   if (hits[0].crit) motion.crit = true
   g.event(p, fx, target, primary, motion)
   if (kind === 'leech')
-    p.hp = Math.min(maxima(p).hp, p.hp + Math.min(18, Math.ceil(Math.min(target.hp, primary) * 0.2)))
+    p.hp = Math.min(maxima(p).hp, p.hp + g.healing(p, Math.min(18, Math.ceil(Math.min(target.hp, primary) * 0.2))))
   for (const { m, d } of hits) apply(m, d)
 }
 
@@ -335,7 +336,7 @@ export function groupTargets(g, p, key) {
 export function groupSpell(g, p, key, group) {
   for (const q of group) {
     if (key === 'chorus') {
-      const amount = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
+      const amount = Math.min(maxima(q).hp - q.hp, g.healing(q, healingPower(p, key, q)))
       g.support(p, q, amount, true)
       q.hp += amount
       g.event(p, key, q, Math.ceil(amount) || undefined)

@@ -113,7 +113,8 @@ export class Fields {
   }
   push(o, m) {
     const g = this.g
-    const distance = m.elite ? 0.52 : m.name ? 1.35 : 2.55
+    const distance = m.elite ? 0.52 : m.name ? 1.35 * (g.war?.forceScale(m) ?? 1) : 2.55
+    const before = { x: m.x, z: m.z }
     const a = dist(o, m) < 0.02 ? o.a : Math.atan2(m.x - o.x, m.z - o.z)
     const obstacles = nearby(m, g.db.homes)
     for (let d = 0; d < distance; d += 0.1) {
@@ -126,6 +127,7 @@ export class Fields {
       m.x = q.x
       m.z = q.z
     }
+    if (m.name && dist(before, m) > 0.01) g.war?.recordForce(m)
   }
   pulse(f) {
     const { area: o, owner: p } = f,
@@ -144,9 +146,9 @@ export class Fields {
       const baseRaw = fieldDamage(p, def, g.now, !!m.name)
       const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.type, elem, false))) : baseRaw
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
-      const value = m.name ? g.duelDamage(m, damage, true) : damage + (m.weak > g.now ? m.extra : 0)
+      const value = m.name ? g.duelDamage(m, damage, true) : g.mobDamage(m, damage)
       hits.push({ x: m.x, z: m.z, to: m.id, value })
-      if (def.slow)
+      if (def.slow && !(m.willUntil > g.now))
         m.slow = Math.max(
           m.slow || 0,
           g.now + (m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),

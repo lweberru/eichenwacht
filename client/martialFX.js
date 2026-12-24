@@ -1,30 +1,68 @@
 import * as T from './vendor/three.module.min.js'
+import { altitude } from './relief.js'
+import { arts } from './martial.js'
 
-// One draw for all ground markers, one for dust and light together.
+const { sin, cos, PI } = Math
+const tau = PI * 2
+const gold = 0xffc15c, red = 0xff4332, steel = 0xb9e8ff, jade = 0x6dfac7
+const clamp = x => Math.max(0, Math.min(1, x))
+const shield = [-3, 3, 0, 4, 3, 3, 3, 0, 0, -4, -3, 0, -3, 3]
+const sword = [-3, -3, 3, 3, 3, 1, -2, -2]
+const heart = [0, -3, -3, 0, -3, 2, -1.5, 3, 0, 1.6, 1.5, 3, 3, 2, 3, 0, 0, -3]
+const bolt = [2, 4, -2, 0, 1, 0, -2, -4]
+const drop = [0, 4, -2, 0, -2, -2, 0, -3, 2, -2, 2, 0, 0, 4]
+const brokenShield = [-1, 4, -3, 3, -3, 0, -1, -3, -2, -1, 0, 1, -1, 4]
+const secondHalf = [1, 4, 3, 3, 3, 0, 0, -4, 2, -1, 1, 0, 2, 2]
+const fearful = [-3, 0, -3, 2, 0, 4, 3, 2, 3, 0, 2, -3, 0, -1, -2, -3, -3, 0]
+const axis = new T.Vector3(0, 0, 1)
+const blocked = [-4, -4, 4, 4]
+const chop = [0, -4, 0, 5]
+const slash = [-4, 3, 4, -3]
+const crossguard = [-3, 0, 0, -3]
+
+// Two shared batches for ground markers and light, a third on demand for
+// physical shapes. No geometry, material or textures are owned by an action.
 function batch(scene, geometry, material, capacity) {
   const mesh = new T.InstancedMesh(geometry, material, capacity)
   mesh.frustumCulled = false
+  mesh.count = 0
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   scene.add(mesh)
   const pose = new T.Object3D()
   const color = new T.Color()
+  const dir = new T.Vector3()
+  function emit(tint, intensity) {
+    if (mesh.count === capacity) return
+    pose.updateMatrix()
+    mesh.setMatrixAt(mesh.count, pose.matrix)
+    mesh.setColorAt(mesh.count++, color.setHex(tint).multiplyScalar(intensity))
+  }
   return {
     add(at, size, tint, intensity, camera, dx = 0, dy = 0.1, dz = 0) {
-      if (mesh.count === capacity) return
       pose.position.set(at.x + dx, at.y + dy, at.z + dz)
       if (camera) pose.quaternion.copy(camera.quaternion)
-      else pose.rotation.x = -Math.PI / 2
+      else pose.rotation.x = -PI / 2
       pose.scale.setScalar(size)
-      pose.updateMatrix()
-      mesh.setMatrixAt(mesh.count, pose.matrix)
-      mesh.setColorAt(mesh.count++, color.setHex(tint).multiplyScalar(intensity))
+      emit(tint, intensity)
+    },
+    segment(x, y, z, endX, endY, endZ, width, tint, height = width) {
+      dir.set(endX - x, endY - y, endZ - z)
+      const length = dir.length()
+      if (length < 0.001) return
+      pose.position.set(x, y, z).addScaledVector(dir, 0.5)
+      pose.quaternion.setFromUnitVectors(axis, dir.normalize())
+      pose.scale.set(width, height, length + width * 0.2)
+      emit(tint, 1)
     },
     begin() { mesh.count = 0 },
     end() {
       mesh.visible = mesh.count > 0
       if (mesh.visible) {
-        mesh.instanceMatrix.needsUpdate = true
-        mesh.instanceColor.needsUpdate = true
+        for (const data of [mesh.instanceMatrix, mesh.instanceColor]) {
+          data.clearUpdateRanges()
+          data.addUpdateRange(0, mesh.count * data.itemSize)
+          data.needsUpdate = true
+        }
       }
     },
   }
@@ -36,34 +74,280 @@ export function martialFX(scene, actors, glow, camera) {
   const lights = batch(scene, new T.PlaneGeometry(), new T.MeshBasicMaterial({
     ...material, map: glow, blending: T.AdditiveBlending,
   }), 448)
+  const point = new T.Vector3(), start = new T.Vector3(), end = new T.Vector3()
+  let strokes, previousMark
+  const badges = new Map()
+  // Small marks follow the camera, with strokes wide enough to read against snow.
+  function mark(at, height, path, tint, size = 0.08) {
+    // Centre the first badge, then alternate left and right on a crowded target.
+    if (previousMark !== at) badges.set(at, (badges.get(at) || 0) + 1)
+    previousMark = at
+    const index = badges.get(at) - 1
+    const offset = Math.ceil(index / 2) * (index % 2 ? -0.75 : 0.75)
+    for (let i = 0; i < path.length; i += 2) {
+      end.set(offset + path[i] * size, path[i + 1] * size, 0).applyQuaternion(camera.quaternion).add(at)
+      end.y += height
+      if (i) strokes.segment(start.x, start.y, start.z, end.x, end.y, end.z, size * 0.62, tint)
+      start.copy(end)
+    }
+  }
+  function flash(at, y, tint, scale) {
+    lights.add(at, scale, tint, 1, camera, 0, y)
+  }
+  function ribbon(at, yaw, radius, height, tint, sweep, tilt = 0) {
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12, angle = yaw + sweep * (u - 0.5)
+      end.set(at.x + radius * sin(angle), at.y + height + tilt * (u - 0.5), at.z + radius * cos(angle))
+      if (i) strokes.segment(start.x, start.y, start.z, end.x, end.y, end.z, 0.025 + 0.06 * sin(PI * u), tint)
+      start.copy(end)
+    }
+  }
+  function link(from, to, t, chain) {
+    const d = from.distanceTo(to)
+    if (d < 0.01) return
+    const n = Math.min(36, Math.ceil(d * 3))
+    const progress = chain ? clamp(1.3 * t) : 1
+    for (let i = 0; i <= n; i++) {
+      const u = i / n * progress
+      end.lerpVectors(from, to, u)
+      end.y -= sin(PI * u) * (chain ? 0.35 : 0.65)
+      if (i) {
+        const wide = chain && i % 2
+        strokes.segment(start.x, start.y, start.z, end.x, end.y, end.z,
+          wide ? 0.1 : 0.035, chain ? (wide ? steel : 0x506178) : gold, wide ? 0.04 : 0.08)
+      }
+      start.copy(end)
+    }
+    if (chain) {
+      strokes.segment(end.x, end.y + 0.18, end.z, end.x, end.y - 0.22, end.z, 0.085, gold)
+      flash(end, 0, steel, 0.65)
+    }
+  }
+  function banner(x, z, t, now) {
+    const y = altitude(point.set(x, 0, z))
+    point.y = y
+    rings.add(point, arts.N24.radius, gold, 0.85)
+    rings.add(point, 0.6 + (arts.N24.radius - 0.6) * (1 - t), jade, 0.65)
+    strokes.segment(x, y, z, x, y + 3.1, z, 0.09, 0x91612e)
+    strokes.segment(x, y, z, x, y + 0.34, z, 0.33, 0x52443c)
+    flash(point, 3.12, gold, 0.75)
+    // Vertical pleats share one fixed edge with the pole. Offset both top
+    // and bottom together so that the cloth does not stretch as it waves.
+    for (let i = 0; i < 13; i++) {
+      const u = i / 12, phase = 7 * u - 5 * now
+      const top = y + 2.92 + 0.08 * u * cos(phase)
+      const a = x + 0.094 * i, b = z + 0.19 * u * sin(phase)
+      const edge = i === 0 || i === 12
+      strokes.segment(a, top, b, a, top - 1 + 0.3 * u ** 4, b, 0.12,
+        edge ? gold : cos(phase) > 0 ? 0xb52c22 : 0x891620)
+      if (!edge) {
+        const h = 0.26 * (1 - Math.abs(u - 0.5) * 2)
+        strokes.segment(a, top - 0.44 + h, b, a, top - 0.44 - h, b, 0.13, gold)
+      }
+    }
+  }
+  const chest = new T.Vector3(), contact = new T.Vector3()
   return (actions, clock) => {
+    badges.clear()
     rings.begin()
     lights.begin()
+    strokes?.begin()
+    const now = clock * 0.001
     for (const a of actions || []) {
       const actor = actors.get(a.from), target = actors.get(a.to)
-      const t = Math.max(0, Math.min(1, (clock - a.at) / (a.until - a.at)))
+      const t = clamp((clock - a.at) / Math.max(1, a.until - a.at))
       if (a.id === 'F12') {
         if (target?.visible) {
           rings.add(target.position, 0.68, 0xff5233, 0.95)
-          rings.add(target.position, 1.65 - t * 0.97, 0xffc15c, 1)
+          rings.add(target.position, 1.65 - t * 0.97, gold, 1)
         }
         if (actor?.visible && actor.weaponTip) {
           const tip = actor.weaponTip()
-          lights.add(tip, 0.35 + t * 1.3, 0x36d5fc, 0.75, camera, 0, 0)
-          lights.add(tip, 0.18 + t * 0.45, 0xfff9cd, 1, camera, 0, 0)
+          flash(tip, 0, 0x36d5fc, 0.35 + t * 1.3)
+          flash(tip, 0, 0xfff9cd, 0.18 + t * 0.45)
         }
-      } else if (a.id === 'N03' && actor?.visible) {
+        continue
+      }
+      if (a.id === 'N03' && !a.active) {
+        if (!actor?.visible) continue
         const yaw = actor.rotation.y
         for (let i = 0; i < 7; i++) {
           const d = (i + 1) * 0.36 * t
           lights.add(actor.position, 0.45 + d * 0.48, 0xebbf8b, 0.76 - i * 0.09, camera,
-            -Math.sin(yaw) * d - 0.14 * Math.cos(i * 4), 0.16 + d * 0.19,
-            -Math.cos(yaw) * d - 0.14 * Math.sin(i * 4))
+            -sin(yaw) * d - 0.14 * cos(i * 4), 0.16 + d * 0.19,
+            -cos(yaw) * d - 0.14 * sin(i * 4))
         }
         rings.add(actor.position, 0.35 + t * 0.6, 0xffd78e, 0.85)
+        continue
+      }
+      strokes ??= batch(scene, new T.BoxGeometry(), new T.MeshBasicMaterial(), 1024)
+      if (a.id === 'N24' && a.active && Number.isFinite(a.x) && Number.isFinite(a.z)) {
+        banner(a.x, a.z, t, now)
+        continue
+      }
+      const source = actor?.visible && actor.position
+      const dest = target?.visible && target.position
+      const at = a.active && a.to ? dest : source
+      if (!at) continue
+      const yaw = actor?.rotation.y || 0
+      const pulse = 0.5 + 0.5 * sin(now * 7)
+      const head = (a.active ? target : actor)?.markHeight || 2.22
+      const radius = arts[a.id]?.radius
+      previousMark = undefined
+      switch (a.id) {
+        case 'N01':
+        case 'N05':
+        case 'N06':
+        case 'N11':
+        case 'N12':
+        case 'N23': {
+          const heavy = a.id === 'N12' || a.id === 'N23'
+          const tint = a.id === 'N06' ? steel : a.id === 'N05' ? gold : red
+          if (!a.active) {
+            const tip = actor.weaponTip?.()
+            if (tip) flash(tip, 0, tint, 0.3 + t * (heavy ? 1.1 : 0.55))
+            const second = a.id === 'N06' && t > 0.4
+            ribbon(at, yaw, 1.25, 1.15, tint, 1.8 * t, (second ? -1 : 1) * (heavy ? 1.6 : 0.8))
+          } else if (a.id === 'N01') {
+            mark(at, head, drop, red)
+            if (a.tick) flash(at, 0.9, red, 1.55 * (1 - t))
+          } else if (a.id === 'N05') {
+            mark(at, head, brokenShield, gold)
+            mark(at, head, secondHalf, red)
+          } else if (a.id === 'N11') {
+            mark(at, head, heart, jade)
+            mark(at, head, blocked, red)
+          } else {
+            flash(at, 0.9, tint, (heavy ? 2 : 1.35) * (1 - t))
+            if (a.id === 'N23') mark(at, 1, chop, gold, 0.2 * (1 - t))
+            if (a.id === 'N06') mark(at, 1, slash, steel, 0.14 * (1 - t))
+          }
+          break
+        }
+        case 'N02':
+        case 'N15':
+        case 'N18':
+          if (a.id === 'N15' && !a.active) {
+            if (dest) rings.add(dest, 1.15 - t * 0.5, jade, 1)
+            break
+          }
+          if (a.id === 'N18') {
+            for (let i = 0; i < 3; i++) ribbon(at, yaw, 0.93, 0.44 + i * 0.38, gold, 2.55)
+          }
+          mark(at, head, shield, a.id === 'N15' ? jade : steel)
+          flash(at, 0.38 + pulse, steel, 1.15)
+          break
+        case 'N03':
+        case 'N07':
+          flash(at, 1, gold, a.active ? 2 * (1 - t) : t)
+          ribbon(at, yaw, 0.65 + t * 0.83, 0.9, steel, 2.15)
+          break
+        case 'N04':
+          rings.add(at, a.active ? 0.8 + t : 1.3 - t, jade, 0.95)
+          flash(at, 1 + 0.4 * t, jade, 0.55 + t)
+          break
+        case 'N08':
+          if (source && dest) {
+            chest.copy(source).y++
+            contact.copy(dest).y++
+            link(chest, contact, t, false)
+            point.lerpVectors(chest, contact, (now * 0.65) % 1)
+            point.y -= 0.65 * sin(PI * ((now * 0.65) % 1))
+            flash(point, 0, gold, 0.8)
+            mark(source, actor.markHeight || 2.22, shield, gold)
+          }
+          mark(at, head, shield, steel)
+          break
+        case 'N09':
+          for (let i = 0; i < 3; i++) ribbon(at, i * tau / 3, 0.42 + Math.min(t * 3, 0.5), 0.3, jade, 1.4)
+          rings.add(at, 0.79, jade, 1 - t * 0.65)
+          break
+        case 'N10':
+          flash(at, 1, steel, a.active ? 2 * clamp(1 - t * 4) : t)
+          mark(at, head, bolt, gold)
+          break
+        case 'N13':
+        case 'N19': {
+          const shout = a.id === 'N13'
+          if (a.active) {
+            mark(at, head, shout ? sword : fearful, shout ? gold : red)
+            if (shout) mark(at, head, crossguard, gold)
+          } else {
+            rings.add(at, radius * t, shout ? gold : red, 1)
+            if (!shout) ribbon(at, yaw, 1.1 + t, 1.2, red, tau, 0.45)
+          }
+          break
+        }
+        case 'N14': {
+          const step = sin(now * 5)
+          for (let i = 0; i < 3; i++)
+            lights.add(at, 0.75, steel, 0.4, camera, cos(yaw) * step * 0.54, 0.7 + i * 0.44, -sin(yaw) * step * 0.54)
+          break
+        }
+        case 'N16':
+          rings.add(at, radius, steel, 0.65)
+          ribbon(at, tau * t * 3, 2.15, 0.91, steel, 2.75, 0.45)
+          ribbon(at, tau * t * 3 + PI, 2.65, 1.15, gold, 2.3, -0.5)
+          break
+        case 'N17':
+          if (source && dest) {
+            const grip = actor.weaponGrip?.()
+            if (grip) chest.copy(grip)
+            else chest.copy(source).y++
+            contact.copy(dest).y++
+            link(chest, contact, a.active ? 1 - t : t, true)
+          }
+          break
+        case 'N20':
+          if (a.active && source && dest) {
+            point.lerpVectors(dest, source, t)
+            flash(point, 0.9 + sin(PI * t), red, 1.2)
+            flash(source, 1, jade, t * 1.5)
+          } else flash(at, 1, red, 0.45 + t)
+          break
+        case 'N21':
+          if (a.tick) {
+            rings.add(at, 0.6 + t * 1.35, red, 1)
+            mark(at, head, brokenShield, gold, 0.13 + t * 0.12)
+            mark(at, head, secondHalf, red, 0.13 + t * 0.12)
+            flash(at, 1.15, jade, 2.8 * (1 - t))
+          } else {
+            mark(at, head, heart, red)
+            mark(at, head, shield, gold, 0.13)
+            flash(at, 1.15, red, 0.72 + pulse)
+          }
+          break
+        case 'N22':
+          if (!a.active) {
+            rings.add(at, radius, gold, 0.92)
+            rings.add(at, t * radius, red, 0.95)
+            for (let i = 0; i < 7; i++) {
+              const dir = tau * i / 7
+              const d = (radius - 0.3) * t
+              strokes.segment(at.x, at.y + 0.1, at.z, at.x + d * sin(dir), at.y + 0.1, at.z + d * cos(dir), 0.06, gold)
+            }
+          } else {
+            rings.add(at, 0.9 + t, 0xdfa669, 0.8)
+            mark(at, head, bolt, gold)
+          }
+          break
+        case 'N24':
+          rings.add(at, radius * t, gold, 0.85)
+          flash(at, 1.3, gold, t)
+          break
+        case 'N25':
+          rings.add(at, 1.2, gold, 1)
+          flash(at, 1.14, 0xf55c23, 1.6)
+          for (let i = 0; i < 12; i++) {
+            const angle = i * 2.4 + now
+            const u = (i * 0.42 + now * 0.67) % 1
+            lights.add(at, 0.3 * (1 - u), gold, 1, camera, sin(angle) * 0.67, u * 2.5, cos(angle) * 0.67)
+          }
+          break
       }
     }
     rings.end()
     lights.end()
+    strokes?.end()
   }
 }

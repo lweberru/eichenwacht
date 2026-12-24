@@ -1189,13 +1189,24 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const twist = work || isBow ? 0 : isCrossbow ? 0.34 * xbowActive :
       melee ? -0.31 * melee.load + (melee.thrust ? 0.49 : 0.38) * melee.hit : hit * 0.46
     if (melee?.spin && !rider && water < 0.25) bodyWrap.rotation.y = 2 * PI * smoothStep(melee.u, 0.17, 0.9)
+    const preparing = root.preparing
+    const loadArt = root.charge || 0
+    const fortress = root.stance === 'N18'
+    if (preparing === 'N16') bodyWrap.rotation.y = 6 * PI * loadArt
+    if (root.stance === 'N14') bodyWrap.rotation.z = sin(t * 5) * 0.14
+    if (root.stagger) bodyWrap.rotation.z = 0.09 * sin(t * 11)
     const task = !rider && water < 0.3 && effort < 0.15 ? root.activity : null
     const taskW = task?.weight || 0
     const sneak = !rider && water < 0.3 ? root.sneak || 0 : 0
 
     // Smooth crouch for flower/herb picking ('gather'), stealth, and crouching activities!
     const gatherCrouch = workWeapon === 'gather' ? smoothBell * 0.44 : weapon === 'gather' && hit > 0.02 ? hit * 0.36 : 0
-    const squat = Math.max(root.preparing === 'F12' ? bowActive * 0.5 + xbowActive * 0.5 : 0, sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch)
+    const squat = Math.max(
+      preparing === 'F12' ? (bowActive + xbowActive) * 0.5 : 0,
+      fortress ? 0.54 : 0,
+      root.stagger === 'N22' ? 0.83 : 0,
+      sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch,
+    )
     if (!rider && water <= 0.25 && squat > 0.01) {
       bodyWrap.position.y -= squat * 0.46
       bodyWrap.rotation.x += squat * 0.36
@@ -1363,7 +1374,24 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         poseWorld('upperarm_l', -swing * armAmp + sweep, 0, -0.14 - spread)
         poseWorld('lowerarm_l', elbow, 0, 0)
       }
-      if (melee) {
+      if (fortress || preparing === 'N07') {
+        const push = fortress ? 0.3 : loadArt
+        poseWorld('upperarm_l', -0.75 - push * 0.64, 0.2, -0.24)
+        poseWorld('lowerarm_l', -1.13 + push * 0.76, 0.35)
+        poseWorld('upperarm_r', -0.52, -0.46, 0.1)
+        poseWorld('lowerarm_r', -0.91, -0.33)
+      } else if (preparing === 'N16') {
+        poseWorld('upperarm_r', -0.94, -0.3, 0.82)
+        poseWorld('lowerarm_r', -0.33)
+        aim(1, 1.39)
+      } else if (preparing === 'N13' || preparing === 'N19') {
+        poseWorld('upperarm_r', -1.4 * loadArt, -0.23, 0.42)
+        poseWorld('lowerarm_r', -1.3 * loadArt)
+      } else if (preparing === 'N23' || preparing === 'N22' || preparing === 'N24') {
+        poseWorld('upperarm_r', -1.85 * loadArt, -0.14, 0.2)
+        poseWorld('lowerarm_r', -0.75 * loadArt)
+        aim(loadArt, -0.56)
+      } else if (melee) {
         const { load, hit: drive, active, thrust, heavy, guard, spin, slot } = melee
         const caster = weapon === 'magic'
         const overhead = heavy || weapon === 'mace'

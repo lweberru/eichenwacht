@@ -155,6 +155,8 @@ export class Duels {
         'lastAttack',
         'engagedUntil',
         'cooldowns',
+        'avatarUntil', 'stunnedUntil', 'fearUntil', 'fortressUntil', 'rootUntil', 'willUntil',
+        'forceAgain', 'forceImmune', 'stunImmune', 'rootImmune', 'artLock',
         'leap',
         'mount',
         'petProgress',
@@ -196,7 +198,7 @@ export class Duels {
     const { fighter } = players.get(s)
     if (
       combatOps.has(m.op) ||
-      (m.op === 'art' && arena.martial) ||
+      (['art', 'will'].includes(m.op) && arena.martial) ||
       (m.op === 'act' && [1, 2, 3, 8].includes(m.key)) ||
       (m.op === 'cast' && m.spell !== 'recall') ||
       (m.op === 'skill' && ['meditation', 'music'].includes(m.skill))

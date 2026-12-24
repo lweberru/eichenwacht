@@ -12,7 +12,7 @@ export function pulseLife(game, patient) {
   if (!flow || game.now < flow.next) return
   const count = 1 + Math.floor((Math.min(game.now, flow.until) - flow.next) / 1000)
   flow.next += count * 1000
-  const amount = Math.min(maxima(patient).hp - patient.hp, count * flow.power)
+  const amount = Math.min(maxima(patient).hp - patient.hp, game.healing(patient, count * flow.power))
   if (amount > 0) {
     const caster = game.online.get(flow.caster)
     if (caster && !caster.away && !caster.match && !caster.p.death && !caster.p.jail)

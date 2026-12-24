@@ -10,7 +10,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 [Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. D1–D6 sind bestätigt.
 
-**Entwicklungsstand P02** · Die [lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) startet mit `npm run kampfprobe`. Sie nutzt eine eigene Welt und Testfiguren. Lernen, Kosten, Zielprüfung, Abbruch, Aktionspause, Speicherung sowie N03 und F12 sind in der Probe enthalten. Alle 719 Tests einschließlich der 16 Prüfungen in `tests/martial.test.js`, die Handbuchprüfung und die Browserproben mit Touch und Alt+K sind bestanden. N03 und F12 bleiben bis zur Endabnahme offen. **Als Nächstes P03** mit N01 und N02. Die Live-Welt bleibt bei 1.1.9. P09 erfordert einen gesonderten Auftrag.
+**Entwicklungsstand P03** · Die [lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) startet mit `npm run kampfprobe`. Sie nutzt eine eigene Welt und Testfiguren. N01–N25, Willenskraft und F12 sind spielbar. Alle 765 Tests und die Handbuchprüfung sind bestanden. Die 46 Tests in `tests/warrior.test.js` ergänzen die 16 gemeinsamen Prüfungen in `tests/martial.test.js`. Die Browserprobe umfasste Touch, Maus, Alt+K sowie Hoch- und Querformat. Die Einzelhaken bleiben bis zur Endabnahme offen. **Als Nächstes P04** mit den übrigen 24 Jägerfähigkeiten. Die Live-Welt bleibt bei 1.1.9. P09 erfordert einen gesonderten Auftrag.
 
 ## Letzter bestätigter Stand
 

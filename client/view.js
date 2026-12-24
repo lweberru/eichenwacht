@@ -1,4 +1,6 @@
 import { martialFX } from './martialFX.js'
+import { arts } from './martial.js'
+import { eliteScale } from './combat.js'
 import { fellTree, obscuresPlayer } from './treeGrowth.js'
 import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
@@ -228,6 +230,7 @@ export function createView(canvas) {
   }
   const glowTex = auraTexture()
   let martial
+  const preparations = new Map(), stances = new Map(), disruptions = new Map()
   const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
@@ -967,6 +970,15 @@ export function createView(canvas) {
       : null
     let kit, modelUploads = 0
     const frustum = creatures.begin(camera)
+    // An ally's protection or a previous hit must not replace a new wind-up.
+    preparations.clear()
+    stances.clear()
+    disruptions.clear()
+    if (state.artActions) for (const action of state.artActions) {
+      if (!action.active) preparations.set(action.from, action)
+      else if (action.id === 'N18' || action.id === 'N14') stances.set(action.from, action)
+      else if (action.id === 'N10' || action.id === 'N22') disruptions.set(action.to, action)
+    }
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
       const current = actors.get(entity.id)?.motion
@@ -1111,9 +1123,12 @@ export function createView(canvas) {
         scene.add(m)
       }
       if (remote.saddle) m.motion = null
-      if (remote.type === 'player' && (state.artActions || m.preparing)) {
-        const art = state.artActions?.find(a => a.from === remote.id)
+      if (remote.type === 'player' && (state.artActions || m.preparing || m.stance || m.stagger)) {
+        const art = preparations.get(remote.id)
         m.preparing = art?.id
+        m.charge = art ? Math.max(0, Math.min(1, (time - art.at) / Math.max(1, art.until - art.at))) : 0
+        m.stance = stances.get(remote.id)?.id
+        m.stagger = disruptions.get(remote.id)?.id
         if (art?.id === 'F12') {
           const draw = Math.min(0.57, Math.max(0, (clock - art.at) / 1000))
           m.motion = { weapon: remote.weapon, slot: -1, ms: 1000, began: t - draw, aiming: true }
@@ -1124,8 +1139,14 @@ export function createView(canvas) {
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
       m.position.x = o.x
       m.position.z = o.z
-      const jump = leap(remote, time)
-      const jumpPhase = leapPhase(remote, time)
+      // Rescue uses authoritative horizontal positions. Only the vertical
+      // arc and airborne pose are visual additions, after the 100 ms run-up.
+      const rescue = m.preparing === 'N15' ? preparations.get(remote.id) : null
+      const jumpPhase = rescue
+        ? Math.max(0, Math.min(1, (time - rescue.at - arts.N15.windup) / arts.N15.travel))
+        : leapPhase(remote, time)
+      const jump = rescue ? 4 * jumpPhase * (1 - jumpPhase) : leap(remote, time)
+      if (state.artActions) m.markHeight = (creature?.height || (remote.elite ? 3.35 : 1.94)) * (eliteScale[remote.elite] || 1) + 0.48
       const sprinting =
         remote.type === 'player'
           ? remote.id === p.id
@@ -1278,6 +1299,15 @@ export function createView(canvas) {
               m.telegraph.scale.setScalar(1.35 - 0.55 * u)
             } else if (m.telegraph) m.telegraph.visible = false
           }
+        }
+      }
+      if (creature && disruptions.size) {
+        const control = disruptions.get(remote.id)
+        if (control) {
+          const weight = ramp(time - control.at, 0, 130) * ramp(control.until - time, 0, 240)
+          m.rotation.x = weight * (control.id === 'N22' ? -1.12 : 0.22)
+          m.rotation.z = weight * 0.12 * Math.sin(t * 11)
+          m.exposed = true
         }
       }
       if (aboard && vessels.has(aboard.id)) rideDeck(m, vessels.get(aboard.id))

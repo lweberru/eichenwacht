@@ -1586,39 +1586,123 @@ main .tabs {
 }
 #panel .home-link b { color: #8af2cf; white-space: nowrap; }
 
+/* Local combat course. Only the book pages scroll, keeping commands in reach. */
 #martial-trial {
   position: absolute;
   left: 2%;
-  top: 44%;
-  display: grid;
+  top: 43%;
+  display: flex;
+  flex-direction: column;
   gap: 5px;
-  max-width: 250px;
+  width: min(262px, 94%);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--trim);
   color: #ffdd91;
-  text-shadow: 0 1px 3px #000;
+  pointer-events: auto;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
-#martial-trial strong, #martial-trial output {
-  padding: 4px 10px;
-  background: #101825e8;
-  border-radius: 6px;
-  width: fit-content;
+#martial-trial.open {
+  width: min(352px, 96%);
+  top: min(115px, 16%);
+  max-height: calc(96% - min(115px, 16%));
+  z-index: 4;
+  padding: 9px;
 }
-#martial-trial output { background: #8e2417; color: white; }
-#martial-trial button {
+#martial-trial [data-book] {
   display: flex;
   align-items: center;
-  text-align: left;
-  gap: 9px;
-  padding: 6px 12px;
-  min-height: 50px;
-  background: linear-gradient(120deg, #253743, #121620);
-  border: 1px solid #dcb771;
-  color: #ffe2aa;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 7px;
 }
-#martial-trial button[data-art=F12] svg { color: #86e9ec; }
-#martial-trial small { display: block; color: #e8dfcd; font-size: 12px; }
-#martial-trial button.aiming {
+#martial-trial [data-book] strong { font: bold 14px Title, serif; }
+#martial-trial [data-book] small { margin-left: auto; color: #b7ada0; }
+#martial-trial [data-book]::after {
+  content: '';
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 4px;
+  transform: rotate(45deg);
+}
+#martial-trial.open [data-book]::after { transform: rotate(225deg); margin-top: 6px; }
+#trial-pages {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  touch-action: pan-y;
+}
+#hud #trial-pages button { touch-action: pan-y; }
+#martial-trial .chapters, #martial-trial .techniques, #martial-trial .commands {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+#martial-trial .commands { grid-template-columns: minmax(0, 1fr) 78px; }
+#martial-trial button:not([data-book]), #martial-trial select {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 41px;
+  background: #0c141dbd;
+  border: 1px solid #97734080;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #e4d7b8;
+  text-align: left;
+  white-space: normal;
+}
+#martial-trial .chapters button { color: #d3b882; }
+#martial-trial [data-section="Jägerbuch"] { grid-column: span 2; justify-content: center; }
+#martial-trial .techniques { margin: 8px 0; }
+#martial-trial .techniques button { justify-content: space-between; font-size: 12px; }
+#martial-trial .techniques small { color: #d4ae70; font-size: 11px; }
+#martial-trial .techniques .known small { color: #91e6cc; }
+#martial-trial button[aria-pressed=true] {
+  color: #ffebb9;
+  border-color: var(--gold);
+  background: linear-gradient(110deg, #644724b0, #3e301e99);
+}
+#martial-trial .entry {
+  padding: 10px;
+  border-top: 1px solid #856239;
+  line-height: 1.4;
+  background: #0d141b91;
+}
+#martial-trial .entry p { margin: 4px 0 6px; color: #f0eadc; }
+#martial-trial .timing, #martial-trial .supplies { font-size: 12px; color: #d3b882; }
+#martial-trial .supplies { margin-top: 4px; color: #abdbc7; }
+#martial-trial select { margin-top: 6px; width: 100%; }
+#martial-trial .commands button {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 55px;
+  text-align: center;
+  background: linear-gradient(125deg, #205455, #12252d);
+  border: 1px solid #bc9a60;
+  color: #ffecbd;
+  gap: 3px;
+  padding: 5px;
+}
+#martial-trial .commands small { font-size: 11px; color: #cce5e2; }
+#martial-trial .commands [data-will] { background: linear-gradient(120deg, #44385e, #1a1936); }
+#martial-trial .commands [data-will].needed:enabled { color: #fff3ae; background: #863d20; }
+#martial-trial .commands button:disabled { opacity: 0.72; cursor: default; }
+#martial-trial .commands button.aiming {
   opacity: 1;
   background: linear-gradient(90deg, #175155 var(--progress), #121620 var(--progress));
+}
+#martial-trial output {
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #8e2417;
+  color: #fff4dc;
 }
 #hud #martial-trial[hidden], #hud #martial-trial [hidden] { display: none; }

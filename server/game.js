@@ -4,6 +4,7 @@ import { replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
+import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
 import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
@@ -186,6 +187,7 @@ export class Game {
     // Local course switches are never part of editable or persisted world settings.
     const { martial, trialKit, ...worldRules } = rules
     this.martial = martial === true
+    if (this.martial) this.war = new WarriorEffects(this)
     this.trialKit = this.martial && trialKit === true
     this.rules = {
       pvp: true,
@@ -214,6 +216,13 @@ export class Game {
       p.clothes ??= [0, 1]
       p.book ??= ['fire', 'heal', 'ice', 'ward', 'bolt', 'spring', 'recall']
       initialize(p)
+      if (this.martial) {
+        startBook(p)
+        delete p.avatarUntil
+        delete p.fortressUntil
+        delete p.stunnedUntil
+        delete p.fearUntil
+      }
       roster(p)
       delete p.fed
       migrateTraining(p)
@@ -432,9 +441,9 @@ export class Game {
       karma: startingKarma,
     })
     initialize(p)
+    if (this.martial) startBook(p)
     if (this.trialKit) {
-      Object.assign(p.bag, { gold: 22, bow: 1, crossbow: 1, powerBalm: 10, arrow: 40, masterTip: 10, masterManual: 1 })
-      Object.assign(p.skills, { blade: 4, archery: 20, crossbow: 20 })
+      trialEquipment(p)
       prepare(p, gear.bow)
     }
     this.teams.characters.set(p.id, p)
@@ -504,6 +513,7 @@ export class Game {
     this.rankedAt = 0
     this.presence++
     if (s.art) interruptArt(this, s)
+    this.war?.clear(p)
     this.duels.disconnect(s)
     this.trading.cancel(p.id, 'Handel abgebrochen.')
     this.teams.depart(s, disconnected)
@@ -601,6 +611,9 @@ export class Game {
     this.online.get(p.id)?.send({ log, tone })
   }
   die(p, killer) {
+    this.war?.clear(p)
+    const session = this.online.get(p.id)
+    if (session?.art) interruptArt(this, session)
     if (this.arena) {
       p.hp = 0
       return
@@ -627,18 +640,30 @@ export class Game {
       return { dark: false, attackMult: 1, accuracyPenalty: 0, defenseMult: 1 }
     return darknessCombat(p, now, this.activeFires())
   }
+  cancelArt(session, reason) {
+    interruptArt(this, session, reason)
+  }
+  healing(p, amount) {
+    return this.war ? this.war.healing(p, amount) : amount
+  }
+  mobDamage(m, d, periodic = false) {
+    // Monsters have no armour stat. Finte opens a matching vulnerability instead.
+    const defense = this.war && !periodic ? this.war.defense(m) : 1
+    const base = defense === 1 ? d : Math.round(d * (2 - defense))
+    return base + (m.weak > this.now && !periodic ? m.extra : 0)
+  }
   damage(p, d, magic = false, pierce = 0, ranged = false) {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.7 : 1
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.85 : 1
     const darkDef = this.darkState(p).defenseMult
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
-    d = Math.ceil(d * protection * shieldRanged * darkDef * (1 - ench.mitigation))
-    return Math.max(
-      1,
-      Math.ceil(d * pierce),
-      d - kit.guard - ench.armorBonus - (p.ward > this.now ? 8 : 0) - (magic ? Math.floor(rank(p, 'resist') / 10) : 0),
-    )
+    const factor = this.war ? this.war.mitigation(p, protection, false) : protection
+    d = Math.ceil(d * factor * shieldRanged * darkDef * (1 - ench.mitigation))
+    const guard = kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) +
+      (magic ? Math.floor(rank(p, 'resist') / 10) : 0)
+    const defense = this.war?.defense(p) ?? 1
+    return Math.max(1, Math.ceil(d * pierce), d - (defense === 1 ? guard : Math.floor(guard * defense)))
   }
   duelDamage(p, damage, magic, ranged = false) {
     const kit = armament(p, this.now)
@@ -647,7 +672,9 @@ export class Game {
       kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) + (magic ? rank(p, 'resist') * 0.25 : 0)
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.96 : 1
-    return Math.max(1, Math.round((damage * protection * shieldRanged * (1 - ench.mitigation) * 42) / (42 + guard)))
+    const factor = this.war ? this.war.mitigation(p, protection, true) : protection
+    return Math.max(1, Math.round((damage * factor * shieldRanged * (1 - ench.mitigation) * 42) /
+      (42 + guard * (this.war?.defense(p) ?? 1))))
   }
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
@@ -688,14 +715,17 @@ export class Game {
     if (equipped(p, 'shield')) train(p, 'parry')
     if (magic) train(p, 'resist')
     p.hidden = 0
-    p.lastHit = this.now
-    if (killer?.name) p.duelUntil = this.now + 8000
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
     const damage = killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
+    this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer)
+  }
+  receive(p, damage, killer) {
+    p.lastHit = this.now
+    if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
     this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage))
     p.hp -= damage
-    if (p.hp <= 0) this.die(p, killer)
+    if (p.hp <= 0 && !this.war?.survive(p)) this.die(p, killer)
   }
   cry(m, voice) {
     for (const s of this.online.values())
@@ -715,8 +745,8 @@ export class Game {
     if (m.elite || m.eventId) m.hurtAt = this.now
     delete m.trust
     delete m.flight
-    const extra = m.weak > this.now ? m.extra : 0
-    const damage = d + extra
+    const damage = this.mobDamage(m, d, periodic && this.martial && !magic)
+    const extra = m.weak > this.now && damage > d ? m.extra : 0
     const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
     this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage)
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
@@ -804,6 +834,16 @@ export class Game {
       if (m.op === 'revive') return revive(this, s, m)
       return
     }
+    if (this.martial) {
+      if (m.op === 'will') {
+        if (!ready(this, p, 'will') || p.hp <= 0) return
+        this.war.release(p, true)
+        recharge(p, 'will', now, 90)
+        return this.note(p, 'Willenskraft · 2 s Schutz vor Kontrolle.')
+      }
+      if (p.stunnedUntil > now && !['chat', 'whisper', 'move'].includes(m.op)) return err('Du bist betäubt.')
+      if (p.rootUntil > now && m.op === 'leap') return err('Du bist gefesselt.')
+    }
     if (m.op === 'adopt' || m.op === 'letGo') return respond(this, s, m)
     if (m.op === 'arrange') return this.housing.handle(s, m, pay)
     if (m.op === 'guildChat') return this.guilds.chat(s, m)
@@ -826,6 +866,7 @@ export class Game {
       return
     }
     if (m.op === 'move') {
+      if (p.stunnedUntil > now || p.rootUntil > now) return
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
       const len = Math.max(1, Math.hypot(m.dx, m.dz))
       s.goal =
@@ -1175,7 +1216,7 @@ export class Game {
       const wait = remaining(p, 'bandage', now)
       if (wait > 0) return err('Verband erst wieder in ' + Math.ceil(wait) + ' s bereit.')
       if (p.hp >= max.hp || !pay(p, { bandage: 1 })) return err('Verletzung und Verband nötig.')
-      const n = Math.min(max.hp - p.hp, 17 + Math.floor(rank(p, 'heal') / 3))
+      const n = Math.min(max.hp - p.hp, this.healing(p, 17 + Math.floor(rank(p, 'heal') / 3)))
       p.hp += n
       train(p, 'heal')
       recharge(p, 'bandage', now, 12)
@@ -1594,13 +1635,14 @@ export class Game {
       this.cast(s, key === 2 ? 'fire' : 'heal', m.id, undefined, m.heading)
       return
     }
+    if (key === 1 && p.fortressUntil > now) return err('In der Schildfestung sind keine Angriffe möglich.')
     if (key === 1) return weaponAttack(this, s, m, pay)
     if (key === 8) {
       if (!ready(this, p, 'potion')) return
       if (p.hp >= max.hp) return err('Du bist bereits vollständig geheilt.')
       if (!pay(p, { potion: 1 })) return err('Keine Heiltränke mehr.')
       recharge(p, 'potion', now, 10)
-      const n = Math.min(max.hp - p.hp, potionPower(p, 'potion', max))
+      const n = Math.min(max.hp - p.hp, this.healing(p, potionPower(p, 'potion', max)))
       p.hp += n
       this.event(p, 'heal', p, Math.ceil(n), { activity: 'drink' })
       s.next = now + 900
@@ -1714,6 +1756,7 @@ export class Game {
       return err('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
     if (p.weapon !== 'magic') return err('Lege zuerst im Zauberbuch deinen Zauberstab an.')
     const spell = spells[key]
+    if (p.fortressUntil > now && (spell.power || Object.hasOwn(zonesOfMagic, key))) return err('In der Schildfestung sind keine Angriffe möglich.')
     if (!p.book.includes(key)) return err('Lerne ' + spell.name + ' bei Alrik in Lichtfurt.')
     if (rank(p, 'magic') < spell.level) return err('Magie ' + spell.level + ' benötigt.')
     if (!ready(this, p, key)) return
@@ -1845,7 +1888,7 @@ export class Game {
     } else if (key === 'heal') {
       const n = Math.min(
         maxima(patient).hp - patient.hp,
-        healingPower(p, key, patient),
+        this.healing(patient, healingPower(p, key, patient)),
         duelHeal ? duelHealLimit(p) : Infinity,
       )
       this.support(p, patient, n, true)
@@ -1897,7 +1940,7 @@ export class Game {
           (q === p || (this.arena ? allied(p, q) : friends(p, q))),
       )
       for (const q of friendsList) {
-        const n = Math.min(maxima(q).hp - q.hp, healingPower(p, key, q))
+        const n = Math.min(maxima(q).hp - q.hp, this.healing(q, healingPower(p, key, q)))
         this.support(p, q, n, true)
         q.hp += n
         q.sp = maxima(q).sp
@@ -1908,31 +1951,31 @@ export class Game {
   spellImpact(p, key, foe, damage, raw, crit = false) {
     const now = this.now,
       spell = spells[key]
-    if (key === 'ice') foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
+    if (key === 'ice' && !(foe.willUntil > now)) foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
     const rangedSpell = ['fire', 'ice', 'bolt', 'chain'].includes(key)
     this.event(
       p,
       'impact',
       foe,
-      foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage + (foe.weak > now ? foe.extra : 0),
+      foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : this.mobDamage(foe, damage),
       crit ? { crit: true } : undefined,
     )
     const center = { x: foe.x, z: foe.z }
     if (key === 'blizzard') {
       const baseSlow = foe.name || foe.elite ? 2000 : 6000
-      foe.slow = now + (foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
+      if (!(foe.willUntil > now)) foe.slow = now + (foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
     }
     if (key === 'drain')
       p.hp = Math.min(
         maxima(p).hp,
-        p.hp +
+        p.hp + this.healing(p,
           Math.floor(
             Math.min(
               2 * drainLimit(p),
               foe.hp,
               foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage,
             ) / 2,
-          ),
+          )),
       )
     this.hit(p, foe, damage, true, rangedSpell)
     if (spell.radius) {
@@ -1958,7 +2001,7 @@ export class Game {
           critRoll: this.critRoll(),
         })
         const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
-        if (key === 'blizzard') m.slow = now + (m.elite ? 2000 : 6000)
+        if (key === 'blizzard' && !(m.willUntil > now)) m.slow = now + (m.elite ? 2000 : 6000)
         if (key === 'chain') {
           this.projectiles.launch(
             p,
@@ -1997,6 +2040,7 @@ export class Game {
       this.events.tick()
       this.hunts.tick()
     }
+    this.war?.tick()
     this.hazards.tick()
     this.fields.tick()
     this.quests.tick(dt)
@@ -2008,8 +2052,8 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
-      const usingArt = !!s.art
-      if (usingArt) advanceArt(this, s, pay)
+      const traveling = !!s.art?.end
+      if (s.art) advanceArt(this, s, pay)
       if (p.artLock && p.artLock <= now) delete p.artLock
       const pending = s.pendingCast
       if (pending && (p.death || s.match || p.hp <= 0 || p.trip || p.jail || s.saddle ||
@@ -2039,7 +2083,8 @@ export class Game {
       if (p.fire?.until <= now) delete p.fire
       if (s.saddle) finishSeat(this, s)
       const vessel = this.boats.active(p)
-      const active = !usingArt && !s.art && !s.saddle && now - s.movingAt < 1600 && (dx || dz)
+      const active = !traveling && !s.art?.end && !s.saddle && !(p.stunnedUntil > now || p.rootUntil > now) &&
+        now - s.movingAt < 1600 && (dx || dz)
       const airborne = !vessel && leap(p, now) > 0
       const inWater = !vessel && !airborne && swimming(p, this.elements.ice)
       let gained = 0
@@ -2176,12 +2221,12 @@ export class Game {
             ? -gained * (2 - rank(p, 'climb') * 0.011)
             : sprint
               ? -dt * (vessel ? 4 : sprintCost(p))
-              : rest * (inWater ? regen.floating : regen.sp)
+              : rest * (inWater ? regen.floating : regen.sp * (this.war?.banner(p) ? 1.5 : 1))
       p.sp = Math.min(max.sp, Math.max(0, p.sp + change))
       p.mp = Math.min(max.mp, p.mp + dt * regen.mp)
       const natural = !p.lastHit || now - p.lastHit > 8000 ? regen.hp : 0
       const elixir = p.renewal > now ? potionPower(p, 'renewal', max) : 0
-      p.hp = Math.min(max.hp, p.hp + dt * (natural + elixir))
+      p.hp = Math.min(max.hp, p.hp + this.healing(p, dt * (natural + elixir)))
       if (p.pets.length && !p.stabled && !s.away && !p.room && !invisible(p, now)) {
         if (!s.pet || s.pet.type !== p.pets[0] || dist(s.pet, p) > 10)
           s.pet = { x: p.x - 1, z: p.z + 0.5, id: 'pet' + p.id, type: p.pets[0], a: p.a }
@@ -2278,9 +2323,10 @@ export class Game {
       }
       if (m.hp <= 0) continue
       if ((m.elite || m.eventId) && m.hurtAt && m.hurtAt + 18000 < now && m.hp < m.max && !m.target) {
-        m.hp = Math.min(m.max, m.hp + Math.max(1, Math.floor(m.max * dt * 0.05)))
+        m.hp = Math.min(m.max, m.hp + this.healing(m, Math.max(1, Math.floor(m.max * dt * 0.05))))
         if (m.hp === m.max) this.teams.contributions.reset(m)
       }
+      if (m.stunnedUntil > now || this.war?.flee(m, dt)) continue
       if (taunted(m, now)) {
         const owner = this.online.get(m.target)
         if (!owner || owner.away || owner.match || owner.p.room || owner.p.trip || owner.p.death ||
@@ -2372,8 +2418,9 @@ export class Game {
       const chase = m.chase && chaseMove(m, q, d, now)
       const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
       if (retreat || d > (q ? kind.range || 1.52 : 0.15)) {
-        const step =
-          dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * (m.slow > now ? 0.45 : 1) * (retreat ? 0.55 : 1)
+        const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
+        const pace = m.slow > now ? 1 - 0.55 * slowScale : 1
+        const step = dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
         pursue(this, m, chase?.dest || q || m.goal, q, step, retreat)
       } else if (q) {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
@@ -2397,7 +2444,8 @@ export class Game {
         this.cry(m, special ? 'special' : 'attack')
         if (special) continue
         const attack = () => {
-          if (kind.slow) q.slow = this.now + kind.slow
+          if (this.war?.dodge(q, !!kind.range, false)) return
+          if (kind.slow && !(q.willUntil > this.now)) q.slow = this.now + kind.slow
           if (m.type === 'dragon') {
             this.elements.plan('fire', q)?.(m)
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)

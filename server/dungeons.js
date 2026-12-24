@@ -166,7 +166,7 @@ export class Hazards {
           p,
           game.damage(p, z.damage, true, 0.5),
         )
-        if (z.ice) p.slow = now + 1700
+        if (z.ice && !(p.willUntil > now)) p.slow = now + 1700
         game.hurt(p, z.damage, source, true, 0.5)
       }
       if (attacker) {

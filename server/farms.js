@@ -131,7 +131,8 @@ export class Farmsteads {
         delete this.returns[m.id]
         Object.assign(m, m.home, { hp: m.max })
       }
-      if (m.hp < m.max && !m.target && g.now - m.hit > 12000) m.hp = Math.min(m.max, m.hp + dt * 4)
+      if (m.stunnedUntil > g.now) continue
+      if (m.hp < m.max && !m.target && g.now - m.hit > 12000) m.hp = Math.min(m.max, m.hp + g.healing(m, dt * 4))
       let q = m.target && g.online.get(m.target)?.p
       if (m.target && (!this.sees(m, q) || g.now > m.until)) {
         delete m.target
@@ -143,6 +144,7 @@ export class Farmsteads {
         m.a = Math.atan2(q.x - m.x, q.z - m.z)
         if (!(m.next > g.now)) {
           m.next = g.now + 1450
+          if (g.war?.dodge(q, false, false)) continue
           g.event(m, 'swing', q, 19, { weapon: 'axe', slot: -1, ms: 830 })
           g.hurt(q, 19, m)
         }

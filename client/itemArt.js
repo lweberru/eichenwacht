@@ -1,3 +1,4 @@
+import { martialItems } from './martial.js'
 import { gear, qualities } from './equipment.js'
 import { runes } from './enchanting.js'
 
@@ -72,7 +73,14 @@ register(
 )
 register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
 // Temporary inventory illustrations for the isolated course.
+artwork.set('weaponOil', artwork.get('resin'))
+artwork.set('leatherWrap', artwork.get('bandage'))
 artwork.set('powerBalm', artwork.get('might'))
+artwork.set('bloodEssence', artwork.get('ruby'))
+artwork.set('battlePowder', artwork.get('ember'))
+artwork.set('runeSteel', artwork.get('core'))
+for (const key of Object.keys(martialItems))
+  if (key.startsWith('manualN')) artwork.set(key, artwork.get('scroll'))
 artwork.set('masterTip', artwork.get('arrow'))
 artwork.set('masterManual', artwork.get('scroll'))
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
