@@ -105,10 +105,10 @@ export class Fields {
         (species[m.type]?.dmg || angry(m, p, g.now)) &&
         g.hunts.canHit(p, m),
     )
-    if (g.arena) return g.players.filter((q) => g.canPvP(p, q) && inside(q))
+    if (g.arena) return g.players.filter((q) => g.canPvP(p, q, true) && inside(q))
     // Ground targeting must never opt bystanders into PvP.
     const q = duel && g.online.get(duel)?.p
-    if (q && g.canPvP(p, q) && inside(q)) foes.push(q)
+    if (q && g.canPvP(p, q, true) && inside(q)) foes.push(q)
     return foes
   }
   push(o, m) {

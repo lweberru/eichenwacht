@@ -1,7 +1,30 @@
-import { species } from '../client/depths.js'
+import { dist } from '../client/world.js'
+import { samePlane } from './instances.js'
+import { sight, species } from '../client/depths.js'
 
 export const startingKarma = 10
-export const invisible = (p, now) => p?.invisibleUntil > now
+export const invisible = (p, now) => p?.invisibleUntil > now || p?.cloakUntil > now
+
+export function concealed(g, q) {
+  return invisible(q, g.now) || (g.martial && q?.hidden > g.now)
+}
+
+export function detects(g, p, q) {
+  if (!g.martial || !samePlane(p, q)) return false
+  const magic = q.invisibleUntil > g.now
+  const range = p.scoutUntil > g.now ? (magic ? 5 : q.cloakUntil > g.now ? 10 : 14) : magic ? 0 : 2
+  return range > 0 && dist(p, q) <= range && sight(p, q)
+}
+
+export function reveal(g, p) {
+  const opening = p.cloakUntil > g.now
+  if (g.martial && invisible(p, g.now)) p.hideBlockedUntil = g.now + 8000
+  delete p.cloakUntil
+  delete p.invisibleUntil
+  p.hidden = 0
+  return opening
+}
+
 export const shownKarma = (p, now) =>
   p.disguiseUntil > now ? Math.max(startingKarma, p.karma) : p.karma
 export function changeKarma(game, p, delta, reason) {

@@ -1191,6 +1191,8 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     if (melee?.spin && !rider && water < 0.25) bodyWrap.rotation.y = 2 * PI * smoothStep(melee.u, 0.17, 0.9)
     const preparing = root.preparing
     const loadArt = root.charge || 0
+    const settingTrap = preparing === 'F04' || preparing === 'F17' || preparing === 'F22'
+    const pitch = preparing === 'F08' ? 0.22 : preparing === 'F24' ? -0.5 : 0
     const fortress = root.stance === 'N18'
     if (preparing === 'N16') bodyWrap.rotation.y = 6 * PI * loadArt
     if (root.stance === 'N14') bodyWrap.rotation.z = sin(t * 5) * 0.14
@@ -1203,6 +1205,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     const gatherCrouch = workWeapon === 'gather' ? smoothBell * 0.44 : weapon === 'gather' && hit > 0.02 ? hit * 0.36 : 0
     const squat = Math.max(
       preparing === 'F12' ? (bowActive + xbowActive) * 0.5 : 0,
+      settingTrap ? 0.8 * sin(PI * loadArt) : 0,
       fortress ? 0.54 : 0,
       root.stagger === 'N22' ? 0.83 : 0,
       sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch,
@@ -1283,7 +1286,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
       // Right-handed archery stance aligned DEAD STRAIGHT to +Z:
       // Torso turned RIGHT (-bowYaw), left bow arm extends straight forward (+Z, yaw +0.72 cancels torso turn!),
       // right drawing hand pulls string & arrow cleanly back to right cheek along -Z!
-      poseWorld('upperarm_l', -1.48 * bowActive, 0.72 * bowActive, -0.1)
+      poseWorld('upperarm_l', (-1.48 + pitch) * bowActive, 0.72 * bowActive, -0.1)
       poseWorld('lowerarm_l', -0.05 * bowActive, 0, 0)
       poseWorld(
         'upperarm_r',
@@ -1296,14 +1299,14 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         nockedArrow.visible = bowDraw > 0.08 && !bowShot?.drive
         nockedArrow.position.set(0.02, 0.03, 0.235 - 0.24 * bowDraw)
       }
-      aim(bowActive, 0)
+      aim(bowActive, pitch)
     } else if (xbowActive > 0.02) {
       const recoil = atk?.through || 0
       poseWorld('upperarm_l', -0.95 * xbowActive, -0.78 * xbowActive, -0.13)
       poseWorld('lowerarm_l', -0.96 * xbowActive, -0.48 * xbowActive)
       poseWorld('upperarm_r', -0.38 * xbowActive + 0.14 * recoil, 0.16 * xbowActive, -0.24 * xbowActive)
       poseWorld('lowerarm_r', -1.95 * xbowActive, 0.79 * xbowActive)
-      aim(xbowActive, PI / 2 - 0.09 * recoil)
+      aim(xbowActive, PI / 2 + pitch - 0.09 * recoil)
       if (nockedArrow) nockedArrow.visible = xbowActive > 0.15 && !atk?.drive
     } else if (workWeapon === 'gather') {
       // Fluid ONE-HANDED flower / herb picking:
@@ -1374,7 +1377,10 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
         poseWorld('upperarm_l', -swing * armAmp + sweep, 0, -0.14 - spread)
         poseWorld('lowerarm_l', elbow, 0, 0)
       }
-      if (fortress || preparing === 'N07') {
+      if (settingTrap) {
+        poseWorld('upperarm_r', -0.68 * squat, -0.26, 0.18)
+        poseWorld('lowerarm_r', -0.38 * squat)
+      } else if (fortress || preparing === 'N07') {
         const push = fortress ? 0.3 : loadArt
         poseWorld('upperarm_l', -0.75 - push * 0.64, 0.2, -0.24)
         poseWorld('lowerarm_l', -1.13 + push * 0.76, 0.35)

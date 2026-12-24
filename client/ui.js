@@ -2919,6 +2919,33 @@ function map(c, s, full, survey) {
     g.strokeRect(-size, -size, size * 2, size * 2)
     g.restore()
   }
+  function scoutMarks(px, pz) {
+    // The server filters each scout's contacts by range, visibility and allegiance.
+    if (full || !s.scout?.length || !(p.scoutUntil > s.now)) return
+    g.save()
+    g.lineCap = 'round'
+    for (const contact of s.scout) {
+      const x = px(contact.x), z = pz(contact.z)
+      g.beginPath()
+      if (contact.trap) {
+        g.moveTo(x - 7, z - 7)
+        g.lineTo(x + 7, z + 7)
+        g.moveTo(x + 7, z - 7)
+        g.lineTo(x - 7, z + 7)
+      } else {
+        g.arc(x, z, 9, 0, Math.PI * 2)
+        g.fillStyle = '#d32440'
+        g.fill()
+      }
+      g.strokeStyle = '#231425'
+      g.lineWidth = contact.trap ? 9 : 7
+      g.stroke()
+      g.strokeStyle = contact.trap ? '#ffb929' : '#fff3d4'
+      g.lineWidth = contact.trap ? 5 : 3
+      g.stroke()
+    }
+    g.restore()
+  }
   if (p.room) {
     const room = p.room,
       plan = floorPlan(room),
@@ -2956,6 +2983,7 @@ function map(c, s, full, survey) {
       g.fill()
     }
     if (target) marker(px(target.x), pz(target.z), 9)
+    scoutMarks(px, pz)
     paintParty(c, s, px, pz, full, route?.mate)
     return
   }
@@ -3293,6 +3321,7 @@ function map(c, s, full, survey) {
       }
     }
   }
+  scoutMarks(X, Z)
   paintParty(c, s, X, Z, full, route?.mate, pin)
   if (full) {
     g.save()

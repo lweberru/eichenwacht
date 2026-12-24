@@ -4,6 +4,7 @@ import { replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
+import { HunterFields } from './hunterFields.js'
 import { WarriorEffects, trialEquipment, startBook } from './warrior.js'
 import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
@@ -14,7 +15,7 @@ import { inspectTown } from './council.js'
 import { benchPose, advanceTrip, currentVenue, visit, service, streetExit } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
-import { changeKarma, monsterKarma, invisible, startingKarma, shownKarma } from './karma.js'
+import { changeKarma, monsterKarma, invisible, concealed, detects, reveal, startingKarma, shownKarma } from './karma.js'
 import { Autonomy } from './autonomy.js'
 import { Farmsteads } from './farms.js'
 import { Watch } from './watch.js'
@@ -187,7 +188,10 @@ export class Game {
     // Local course switches are never part of editable or persisted world settings.
     const { martial, trialKit, ...worldRules } = rules
     this.martial = martial === true
-    if (this.martial) this.war = new WarriorEffects(this)
+    if (this.martial) {
+      this.war = new WarriorEffects(this)
+      this.hunterFields = new HunterFields(this)
+    }
     this.trialKit = this.martial && trialKit === true
     this.rules = {
       pvp: true,
@@ -218,6 +222,8 @@ export class Game {
       initialize(p)
       if (this.martial) {
         startBook(p)
+        for (const key of ['cloakUntil', 'windUntil', 'falconUntil', 'scoutUntil', 'volleyUntil', 'silencedUntil',
+          'smokeUntil', 'suppressedUntil', 'cloudUntil', 'caltropsUntil', 'rootUntil']) delete p[key]
         delete p.avatarUntil
         delete p.fortressUntil
         delete p.stunnedUntil
@@ -514,6 +520,8 @@ export class Game {
     this.presence++
     if (s.art) interruptArt(this, s)
     this.war?.clear(p)
+    this.hunterFields?.clear(p)
+    if (this.martial) reveal(this, p)
     this.duels.disconnect(s)
     this.trading.cancel(p.id, 'Handel abgebrochen.')
     this.teams.depart(s, disconnected)
@@ -556,8 +564,8 @@ export class Game {
       activity,
     }
     // Never reveal a concealed character's coordinates via effects, even with a guessed ID.
-    if (invisible(target, this.now)) return this.online.get(target.id)?.send(packet)
-    if (fx === 'disguise' || invisible(p, this.now)) return this.online.get(p.id)?.send(packet)
+    if (concealed(this, target)) return this.online.get(target.id)?.send(packet)
+    if (fx === 'disguise' || concealed(this, p)) return this.online.get(p.id)?.send(packet)
     if (fx === 'lifetick') {
       for (const s of this.online.values()) {
         if (!s.away && samePlane(s.p, target) && dist(s.p, target) < 48 && sight(s.p, target))
@@ -612,6 +620,8 @@ export class Game {
   }
   die(p, killer) {
     this.war?.clear(p)
+    this.hunterFields?.clear(p)
+    if (this.martial) reveal(this, p)
     const session = this.online.get(p.id)
     if (session?.art) interruptArt(this, session)
     if (this.arena) {
@@ -647,7 +657,7 @@ export class Game {
     return this.war ? this.war.healing(p, amount) : amount
   }
   mobDamage(m, d, periodic = false) {
-    // Monsters have no armour stat. Finte opens a matching vulnerability instead.
+    // Monsters have no armour stat. Defence debuffs open a matching vulnerability.
     const defense = this.war && !periodic ? this.war.defense(m) : 1
     const base = defense === 1 ? d : Math.round(d * (2 - defense))
     return base + (m.weak > this.now && !periodic ? m.extra : 0)
@@ -687,7 +697,7 @@ export class Game {
     this.events.support(p, q)
   }
   // Town protection applies at both ends, even when the local guard is dead.
-  canPvP(p, q) {
+  canPvP(p, q, area = false) {
     return (
       this.rules.pvp &&
       !this.online.get(p.id)?.match &&
@@ -701,12 +711,13 @@ export class Game {
       !safe(q) &&
       samePlane(p, q) &&
       !friends(p, q) &&
-      !invisible(q, this.now)
+      (!concealed(this, q) || (this.martial && area) || detects(this, p, q))
     )
   }
-  hurt(p, d, killer, magic = false, pierce = 0, ranged = false) {
+  hurt(p, d, killer, magic = false, pierce = 0, ranged = false, area = false) {
+    if (!killer?.name && killer?.suppressedUntil > this.now) d *= 0.75
     if (this.online.get(p.id)?.match) return
-    if (killer?.name && !this.canPvP(killer, p)) return
+    if (killer?.name && !this.canPvP(killer, p, area)) return
     if (p.death || p.jail || p.room || p.trip || friends(p, killer)) return
     const brain = p.automated && this.agents.active.get(p.id)
     if (brain && killer?.name) brain.revenge = { player: killer, until: this.now + 12000 }
@@ -720,6 +731,7 @@ export class Game {
     this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer)
   }
   receive(p, damage, killer) {
+    if (damage > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
     const monster = !killer?.name && killer?.hp > 0 && species[killer.type]?.dmg ? killer : null
@@ -733,12 +745,14 @@ export class Game {
   }
   hit(p, m, d, magic = false, ranged = false, periodic = false) {
     if (this.online.get(p.id)?.match) return
-    if (m.jail || invisible(m, this.now) || !this.hunts.canHit(p, m)) return
+    if (m.jail || !this.hunts.canHit(p, m)) return
+    if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
+    if (p.suppressedUntil > this.now) d = Math.round(d * 0.75)
     if (m.holding) return this.farms.hit(p, m, d)
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
-      this.hurt(m, d, p, magic, 0, ranged)
+      this.hurt(m, d, p, magic, 0, ranged, periodic)
       return
     }
     if (m.hp <= 0) return
@@ -835,6 +849,11 @@ export class Game {
       return
     }
     if (this.martial) {
+      const shooting = m.op === 'act' && m.key === 1
+      if (p.cloakUntil > now && !shooting && !['move', 'chat', 'guildChat', 'whisper', 'art', 'team'].includes(m.op))
+        reveal(this, p)
+      if (p.silencedUntil > now && (m.op === 'skill' || m.op === 'cast' || m.op === 'art' ||
+          (shooting && m.special !== undefined))) return err('Durch Störschuss gesperrt.')
       if (m.op === 'will') {
         if (!ready(this, p, 'will') || p.hp <= 0) return
         this.war.release(p, true)
@@ -866,6 +885,7 @@ export class Game {
       return
     }
     if (m.op === 'move') {
+      if (m.run === true && (m.dx || m.dz || m.stop) && p.cloakUntil > now) reveal(this, p)
       if (p.stunnedUntil > now || p.rootUntil > now) return
       if (!Number.isFinite(m.dx) || !Number.isFinite(m.dz)) return
       const len = Math.max(1, Math.hypot(m.dx, m.dz))
@@ -1430,7 +1450,7 @@ export class Game {
         item === 'gold' ? 3 + Math.floor(rank(p, 'steal') / 20) : 1 + Math.floor(rank(p, 'steal') / 75),
       )
       if (!n) return err('Davon ist nichts zu holen.')
-      delete p.invisibleUntil
+      reveal(this, p)
       s.next = now + 1200
       p.stealAt = now + 30000
       q.theftSafe = now + 120000
@@ -1751,6 +1771,7 @@ export class Game {
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
     if (typeof key !== 'string' || !Object.hasOwn(spells, key)) return err('Unbekannter Zauber.')
+    if (p.silencedUntil > now) return err('Durch Störschuss gesperrt.')
     const healingSpell = ['heal', 'lifeflow', 'spring', 'chorus', 'ward', 'light'].includes(key)
     if (!p.boat && swimming(p, this.elements.ice) && !healingSpell)
       return err('Beim Schwimmen kannst du nicht kämpfen. Nur Heilung ist möglich.')
@@ -1808,7 +1829,7 @@ export class Game {
         .map(([id, n]) => n + ' × ' + (names[id] || id))
       return err(spell.name + ': Fehlt ' + (missing.join(', ') || 'Zutaten') + '.')
     }
-    if (spell.power || lasting) delete p.invisibleUntil
+    if (spell.power || lasting) reveal(this, p)
     p.mp -= manaCost
     this.completeOnboarding(p, 'magic')
     const duelHeal = key === 'heal' && patient === p && p.duelUntil > now
@@ -1901,6 +1922,7 @@ export class Game {
         p.disguiseUntil = now + 90000
         this.rankedAt = 0
       } else {
+        if (this.martial) recharge(p, 'F19', now, 75)
         p.invisibleUntil = now + 12000
         s.pet = null
         for (const m of this.mobs) if (m.target === p.id) m.target = null
@@ -1986,7 +2008,7 @@ export class Game {
             samePlane(p, m) &&
             this.hunts.canHit(p, m) &&
             m.hp > 0 &&
-            (this.arena ? this.canPvP(p, m) : species[m.type].dmg) &&
+            (this.arena ? this.canPvP(p, m, true) : species[m.type].dmg) &&
             !safe(m) &&
             dist(center, m) <= spell.radius &&
             sight(center, m) &&
@@ -2010,14 +2032,14 @@ export class Game {
             undefined,
             () => {
               this.event(p, 'impact', m, splash, sRoll.crit ? { crit: true } : undefined)
-              this.hit(p, m, splash, true)
+              this.hit(p, m, splash, true, false, true)
             },
             [],
             foe,
           )
         } else {
           this.event(p, 'splash', m, splash)
-          this.hit(p, m, splash, true)
+          this.hit(p, m, splash, true, false, true)
         }
       }
     }
@@ -2073,6 +2095,10 @@ export class Game {
         this.watch.release(s)
         continue
       }
+      if (this.martial && (p.cloakUntil <= now || p.invisibleUntil <= now)) {
+        p.hideBlockedUntil = Math.max(p.hideBlockedUntil || 0, (p.cloakUntil || p.invisibleUntil) + 8000)
+        delete p.cloakUntil
+      }
       if (p.invisibleUntil <= now) delete p.invisibleUntil
       if (p.disguiseUntil <= now) {
         delete p.disguiseUntil
@@ -2090,6 +2116,7 @@ export class Game {
       let gained = 0
       delete p.climbing
       const sprint = active && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
+      if (sprint && p.cloakUntil > now) reveal(this, p)
       s.sprinting = sprint
       let distanceInWater = 0
       reconcile(p)
@@ -2150,6 +2177,8 @@ export class Game {
             record(this, p, 'swim', null, distanceInWater)
           }
           const length = dist(p, before)
+          if (length && !vessel && !airborne) this.hunterFields?.moved(p, before)
+          if (p.death || p.hp <= 0) continue
           if (length > 0.01) s.movedAt = now
           if (p.mount && !distanceInWater) {
             p.rideMeters = (p.rideMeters || 0) + length
@@ -2417,9 +2446,9 @@ export class Game {
       const d = dist(m, q || m.goal)
       const chase = m.chase && chaseMove(m, q, d, now)
       const retreat = q && kind.range && d < kind.range * 0.46 && m.attackAt > now + 350
-      if (retreat || d > (q ? kind.range || 1.52 : 0.15)) {
+      if ((retreat && !(m.rootUntil > now)) || d > (q ? kind.range || 1.52 : 0.15)) {
         const slowScale = this.martial && m.elite ? (m.elite === 'boss' ? 0.25 : 0.60) : 1
-        const pace = m.slow > now ? 1 - 0.55 * slowScale : 1
+        const pace = 1 - (m.slow > now ? 0.55 : m.caltropsUntil > now ? 0.50 : 0) * slowScale
         const step = dt * (q ? chase?.speed || kind.speed || 3.5 : 0.85) * pace * (retreat ? 0.55 : 1)
         pursue(this, m, chase?.dest || q || m.goal, q, step, retreat)
       } else if (q) {
@@ -2440,10 +2469,11 @@ export class Game {
                       : m.level >= 2
                         ? (m.level - 1) * 0.1
                         : 0
-        const special = windUp(this, m, q, strike)
+        const special = !(m.silencedUntil > now) && windUp(this, m, q, strike)
         this.cry(m, special ? 'special' : 'attack')
         if (special) continue
         const attack = () => {
+          if (kind.range && m.smokeUntil > this.now && this.attackRoll() < 0.40) return
           if (this.war?.dodge(q, !!kind.range, false)) return
           if (kind.slow && !(q.willUntil > this.now)) q.slow = this.now + kind.slow
           if (m.type === 'dragon') {
@@ -2459,6 +2489,7 @@ export class Game {
         m.attackAt = now + (kind.delay || 1300) * (m.elite === 'boss' && m.hp < m.max / 2 ? 0.78 : 1)
       }
     }
+    this.hunterFields?.tick()
     for (const s of this.online.values()) {
       if (s.taming) tendAnimal(this, s)
       if (s.work?.kind === 'fish') tendLine(this, s)
@@ -2507,6 +2538,16 @@ export class Game {
         ? visibility(p, this.now)
         : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
   }
+  scout(p) {
+    if (!this.martial || !(p.scoutUntil > this.now)) return
+    const points = this.hunterFields.scout(p)
+    const visible = q => q.hp > 0 && dist(p, q) <= 25 && samePlane(p, q) && sight(p, q)
+    if (!this.arena) for (const m of this.mobs)
+      if (species[m.type]?.dmg && visible(m) && this.hunts.canHit(p, m)) points.push({ x: m.x, z: m.z })
+    for (const q of this.players)
+      if (visible(q) && this.canPvP(p, q)) points.push({ x: q.x, z: q.z })
+    return points
+  }
   snapshot(s) {
     if (s.match) return this.duels.snapshot(s)
     const { p } = s
@@ -2518,7 +2559,8 @@ export class Game {
       .map(({ phase, ...n }) => n)
     for (const session of this.online.values()) {
       const { p: q, pet, away, invite, work, saddle, match } = session
-      if (match || q.death || !near(q) || (q !== p && (invisible(q, this.now) || q.jail))) continue
+      const hidden = concealed(this, q)
+      if (match || q.death || !near(q) || (q !== p && ((hidden && !detects(this, p, q)) || q.jail))) continue
       const seat = benchPose(session)
       entities.push({
         id: q.id,
@@ -2557,14 +2599,15 @@ export class Game {
         max: maxima(q).hp,
         bounty: q.bounty,
         karma: q === p ? p.karma : shownKarma(q, this.now),
-        veiled: (q === p && invisible(q, this.now)) || undefined,
+        veiled: hidden || undefined,
+        detected: (hidden && q !== p) || undefined,
         mount: q.mount,
         saddle,
         lit: burning(q, this.now),
         ...equipmentView(q),
         weapon: q.weapon,
       })
-      if (pet) {
+      if (pet && !hidden) {
         const feeding = visibleAction(session, this.now)
         entities.push({
           ...pet,
@@ -2679,6 +2722,7 @@ export class Game {
         guildmate: guildmates(p, this.teams.characters.get(b.ownerId)) || undefined,
         reserved: claim?.until > this.now,
       })),
+      scout: this.scout(p),
       artActions: this.martial ? artView(this, p, near) : undefined,
       cool: Math.max(0, s.next - this.now),
     }

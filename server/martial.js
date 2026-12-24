@@ -1,5 +1,5 @@
 import { arts, martialItems, schoolRank } from '../client/martial.js'
-import { clear, nearby, safe, dist, names, town } from '../client/world.js'
+import { clear, nearby, safe, dist, names, town, localObjects } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { leap } from '../client/relief.js'
 import { sight, species } from '../client/depths.js'
@@ -8,7 +8,7 @@ import { weaponKey, thresholdWear, wears, remaining, rollDamage } from '../clien
 import { armament, reconcile } from '../client/equipment.js'
 import { hasShield, teamTarget, ordinary } from './warrior.js'
 import { samePlane } from './instances.js'
-import { invisible } from './karma.js'
+import { concealed, detects, reveal } from './karma.js'
 import { lands, recharge, versusPlayer } from './combat.js'
 
 function missing(p, cost) {
@@ -42,16 +42,18 @@ function openPath(g, from, to, pvp) {
 
 function unavailable(g, s, id, art) {
   const { p } = s
+  if (p.silencedUntil > g.now) return 'Durch Störschuss gesperrt.'
+  if (id === 'F19' && remaining(p, 'invisible', g.now)) return 'Noch nicht bereit.'
   if (!p.arts?.includes(id)) return 'Noch nicht erlernt.'
   if (weapons[p.weapon].group !== art.group || rank(p, p.weapon) < art.rank)
     return 'Aktive Waffe benötigt Rang ' + art.rank + '.'
   if (s.saddle || s.taming || p.mount || p.boat || p.room || leap(p, g.now) || swimming(p, g.elements.ice))
     return 'Nur zu Fuß auf festem Boden möglich.'
-  const offensive = art.target === 'area' || art.target === 'enemy'
+  const offensive = art.field || art.target === 'area' || art.target === 'enemy'
   if (offensive && p.fortressUntil > g.now) return 'In der Schildfestung sind keine Angriffe möglich.'
   if (id === 'N12' && p.hp <= maxima(p).hp / 4) return 'Du brauchst mehr als 25 % Leben.'
   if (id === 'N04' && p.sp >= maxima(p).sp) return 'Du hast bereits volle Ausdauer.'
-  if (id === 'N25' && remaining(p, 'master', g.now)) return 'Meisterpause läuft.'
+  if ((id === 'N25' || id === 'F25') && remaining(p, 'master', g.now)) return 'Meisterpause läuft.'
   if (art.travel && p.rootUntil > g.now) return 'Du bist gefesselt.'
   if (offensive && wears(p.weapon) && p.wear?.[weaponKey(p)] >= thresholdWear) return 'Die Waffe ist stumpf.'
   if (art.stationary && g.now - s.movingAt < 1600 && (s.dx || s.dz || s.goal)) return 'Zum Zielen stehen bleiben.'
@@ -62,11 +64,11 @@ function unavailable(g, s, id, art) {
 
 function valid(g, p, target, art) {
   if (!target) return false
-  if (art.target === 'self' || art.target === 'area') return target === p
+  if (art.field || art.target === 'self' || art.target === 'area') return target === p
   if (art.target === 'ally') return teamTarget(g, p, target, art.range)
   const range = (target.name && art.pvpRange) || art.range || weapons[p.weapon].range
   const distance = dist(p, target)
-  return target.hp > 0 && !target.death && !invisible(target, g.now) &&
+  return target.hp > 0 && !target.death &&
     distance <= range && distance < g.viewRange(p) && g.hunts.canHit(p, target) &&
     (target.type !== 'guard' || sight(p, target)) &&
     g.enemy(p, target.id, range, undefined, target) === target
@@ -75,6 +77,8 @@ function valid(g, p, target, art) {
 export function changedWeapon(g, s) {
   const { p, art, pendingCast } = s
   if (weapons[p.weapon].group !== 'melee') g.war.clear(p, true)
+  if (weapons[p.weapon].group !== 'ranged')
+    g.war.remove(e => e.source === p && ['F02', 'F15', 'F25'].includes(e.id))
   if (art && (art.mode !== p.weapon || art.key !== weaponKey(p))) interruptArt(g, s, 'Waffe gewechselt.')
   if (pendingCast && ((pendingCast.weapon || 'magic') !== p.weapon ||
     (pendingCast.key && pendingCast.key !== weaponKey(p)))) delete s.pendingCast
@@ -83,6 +87,23 @@ export function changedWeapon(g, s) {
 function lock(s, until) {
   s.next = until
   s.p.artLock = until
+}
+
+function treeShot(g, p, point) {
+  return Number.isFinite(point?.x) && Number.isFinite(point.z) && dist(p, point) <= 18 &&
+    !g.arena && !p.instance && sight(p, point) && localObjects(point, 0.1).some(o =>
+      o.type === 'tree' && dist(o, point) < 0.1 && !(g.spent[o.id] > g.now) && !g.events.protects(o))
+}
+
+function retreat(g, p) {
+  let end = { x: p.x, z: p.z }
+  const obstacles = nearby(p, g.db.homes, 6)
+  for (let i = 1; i <= 40; ++i) {
+    const next = { x: p.x - Math.sin(p.a || 0) * i / 8, z: p.z - Math.cos(p.a || 0) * i / 8 }
+    if (safe(next) || !clear(next, obstacles) || !sight(p, next)) break
+    end = next
+  }
+  return end
 }
 
 export function requestArt(g, s, m, pay, buffer) {
@@ -97,35 +118,47 @@ export function requestArt(g, s, m, pay, buffer) {
   const error = unavailable(g, s, id, art)
   if (error) return fail(error)
   if (s.next - g.now > buffer) return fail('Noch nicht bereit.')
-  const target = art.target === 'ally' ? g.online.get(m.id)?.p
+  const tree = id === 'F03' && m.point !== undefined
+  const point = m.point && (tree || art.target === 'ground') ? { x: m.point.x, z: m.point.z } : undefined
+  if (tree && !treeShot(g, p, point)) return fail('Wähle einen erreichbaren Baum.')
+  if (art.field) {
+    const reason = g.hunterFields.check(p, id, point)
+    if (reason) return fail(reason)
+  }
+  const target = tree ? p : art.target === 'ally' ? g.online.get(m.id)?.p
     : art.target === 'enemy' ? g.enemy(p, m.id, art.range ?? weapons[p.weapon].range) : p
   if (art.target === 'area' && !areaTargets(g, p, id, m.id).length) return fail('Keine Gegner im Wirkungsbereich.')
-  if (!target || !valid(g, p, target, art) || dist(p, target) < (art.min || 0))
+  if (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0))
     return fail('Kein gültiges Ziel in Reichweite.')
   const start = { x: p.x, z: p.z, instance: p.instance }
   let end
-  if (art.travel) {
+  if (id === 'F09') {
+    end = retreat(g, p)
+    if (!dist(p, end) && !(p.slow > g.now || p.caltropsUntil > g.now)) return fail('Der Weg ist versperrt.')
+  } else if (art.travel) {
     const distance = dist(p, target)
     const t = distance > 1.65 ? 1 - 1.65 / distance : 0
     end = { x: p.x + (target.x - p.x) * t, z: p.z + (target.z - p.z) * t }
     if (!openPath(g, p, end, !!target.name)) return fail('Der Weg ist versperrt.')
   }
   if (s.next > g.now) {
-    const locked = art.target === 'area' ? m.id : target.id
+    const locked = art.field || tree || art.target === 'area' ? m.id : target.id
     s.pendingCast = { at: s.next, weapon: p.weapon, key: weaponKey(p), message: { ...m, id: locked } }
     return
   }
   delete s.pendingCast
   delete s.bench
   delete s.innSeat
-  delete p.invisibleUntil
-  p.hidden = 0
+  const opening = reveal(g, p)
+  if (point) p.a = Math.atan2(point.x - p.x, point.z - p.z)
   if (target !== p) p.a = Math.atan2(target.x - p.x, target.z - p.z)
   const release = g.now + art.windup
   const finish = release + (art.travel || 0) + (art.hits ? (art.hits - 1) * art.interval : 0)
-  const recovery = Math.round(art.recovery * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
+  if (id === 'F10') p.volleyUntil = finish
+  const speed = p.falconUntil > g.now && art.group === 'ranged' ? 1.3 : 1
+  const recovery = Math.round(art.recovery / speed * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
   s.art = { id, art, target, mode: p.weapon, key: weaponKey(p), start, end, at: g.now, release, finish,
-    focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
+    opening, tree, point, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
   lock(s, finish + recovery)
   if (!art.windup) advanceArt(g, s, pay)
 }
@@ -134,21 +167,22 @@ export function interruptArt(g, s, reason) {
   const a = s.art
   if (!a) return
   delete s.art
+  if (a.id === 'F10') delete s.p.volleyUntil
   if (!a.paid) lock(s, g.now + (a.art.interrupt || a.art.recovery))
   if (reason) g.note(s.p, a.art.name + ' abgebrochen. ' + reason, 'bad')
 }
 
-function areaTargets(g, p, id, focus, victims = new Set()) {
+function areaTargets(g, p, id, focus, victims = new Set(), center = p) {
   const { radius, limit } = arts[id]
   // Outside duels only an explicitly selected player can enter the area attack.
   const opponent = focus && g.online.get(focus)?.p
   const pool = g.arena ? g.players : opponent ? [...g.mobs, opponent] : g.mobs
   const list = pool.filter(m =>
-    m.hp > 0 && dist(p, m) <= radius && !safe(m) && samePlane(p, m) &&
-    (m.name ? g.canPvP(p, m) : species[m.type]?.dmg && (id !== 'N19' || ordinary(m))) &&
-    !invisible(m, g.now) && sight(p, m) && g.hunts.canHit(p, m))
+    m !== center && m.hp > 0 && dist(center, m) <= radius && !safe(m) && samePlane(p, m) &&
+    (m.name ? g.canPvP(p, m, true) : species[m.type]?.dmg && (id !== 'N19' || ordinary(m))) &&
+    sight(center, m) && g.hunts.canHit(p, m))
   const selected = []
-  for (const m of list.sort((a, b) => dist(a, p) - dist(b, p))) {
+  for (const m of list.sort((a, b) => dist(a, center) - dist(b, center))) {
     if (!victims.has(m) && victims.size >= limit) continue
     victims.add(m)
     selected.push(m)
@@ -160,10 +194,29 @@ function practice(a, p) {
   if (a.trained) return
   a.trained = true
   const { mode, art, id } = a
-  if (id === 'N04' || id === 'N15') train(p, 'focus')
+  if (art.group === 'ranged') {
+    if (id === 'F19') train(p, 'stealth')
+    else if (art.field || art.target === 'enemy') train(p, mode, 'tactics')
+    else train(p, 'focus')
+  } else if (id === 'N04' || id === 'N15') train(p, 'focus')
   else if (art.section === 'Kampfkunst' || id === 'N03') train(p, mode, 'tactics', 'anatomy')
   else if (art.target === 'enemy' || art.target === 'area') train(p, mode, 'tactics')
   else train(p, 'tactics')
+}
+
+function placeField(g, p, a, position, step) {
+  const { id, mode } = a
+  const opponent = g.online.get(a.focus)?.p
+  const focus = id === 'F21' ? (position.name ? position.id : undefined)
+    : opponent && g.canPvP(p, opponent) && sight(p, opponent) && dist(p, opponent) < g.viewRange(p) ? opponent.id : undefined
+  const normal = armament(p, g.now).damage * 950 / weapons[mode].delay * g.darkState(p).attackMult * g.war.power(p, false)
+  const credit = () => practice(a, p)
+  const place = point => g.hunterFields.place(p, id, point, normal, focus, step, credit)
+  if (id === 'F18' || id === 'F21') {
+    const motion = { weapon: mode, slot: -1, ms: 0, art: id, step }
+    if (id === 'F21' && !lands(g, p, position, 'arrow', mode, motion)) return
+    g.projectiles.launch(p, 'arrow', position, motion, place)
+  } else place(position)
 }
 
 function strike(g, s, a, target) {
@@ -172,7 +225,16 @@ function strike(g, s, a, target) {
   const ranged = art.group === 'ranged'
   const fx = ranged ? 'arrow' : 'swing'
   const motion = { weapon: mode, slot: -1, ms: ranged ? 0 : art.recovery }
-  if (id !== 'N19' && !lands(g, p, target, fx, mode, motion)) return
+  if (ranged) Object.assign(motion, { art: id, step: a.count, bonus: a.streak })
+  if (id === 'F05') {
+    g.war.add(id, p, target)
+    practice(a, p)
+    return
+  }
+  if (id !== 'N19' && !lands(g, p, target, fx, mode, motion)) {
+    a.streak = 0
+    return
+  }
   if (!art.factor) {
     if (g.war.onHit(a, p, target, 0)) practice(a, p)
     return
@@ -181,17 +243,22 @@ function strike(g, s, a, target) {
   const pvp = !!target.name
   const max = pvp ? maxima(target).hp : target.max
   const execute = !!art.execute && target.hp < max / 4
-  const factor = execute ? art.execute : art.factor
-  const hits = art.hits || 1
+  const factor = id === 'F23' ? 1.2 + 0.6 * a.streak : (execute ? art.execute : art.factor) / (art.hits || 1)
   let normal = damage * (ranged ? 950 : 750) / weapons[mode].delay
   if (pvp) {
     normal = versusPlayer(damage, delay, false, s.next - a.at, art, execute) / art.factor
     normal *= 0.82 + 0.36 * g.attackRoll()
-    if (ranged) normal *= (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)
+    if (ranged) {
+      const steady = s.movedAt === undefined || g.now - s.movedAt >= 250
+      normal *= steady ? (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)
+        : (0.89 + 0.0007 * rank(p, mode)) * (1 + extra.attack / 200)
+    }
   } else normal *= g.darkState(p).attackMult
+  const direct = normal * g.war.power(p, pvp, ranged ? target : null, a.opening && ranged && a.count === 1)
   normal *= g.war.power(p, pvp)
   const shield = id === 'N07' && hasShield(p) ? 1.25 : 1
-  const rolled = rollDamage(normal * factor / hits * shield, p, mode, {
+  const rolled = rollDamage(direct * factor * shield, p, mode, {
+    critBonus: (art.critBonus || 0) + (ranged && p.falconUntil > g.now ? 0.15 : 0),
     pvp, varianceRoll: pvp ? 0.5 : g.damageRoll?.() ?? 0.5,
     critRoll: art.noCrit || execute ? 1 : g.critRoll?.() ?? 1,
   })
@@ -207,9 +274,17 @@ function strike(g, s, a, target) {
     const before = m.hp
     const value = pvp ? g.duelDamage(m, d, false, ranged) : g.mobDamage(m, d)
     g.event(p, ranged ? 'impact' : fx, m, value, ranged ? undefined : motion)
-    g.hit(p, m, d, false, ranged)
+    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name)
     const dealt = Math.max(0, Math.min(before, before - m.hp))
-    if (dealt > 0) practice(a, p)
+    if (dealt > 0) {
+      practice(a, p)
+      if (id === 'F23') a.streak++
+      if (art.splash) for (const other of areaTargets(g, p, id, a.focus, a.victims, m)) {
+        const splash = Math.min(Math.round(normal * art.splash), other.name ? Math.floor(maxima(other).hp * 0.35) : Infinity)
+        g.event(p, 'splash', other, other.name ? g.duelDamage(other, splash, false, true) : g.mobDamage(other, splash))
+        g.hit(p, other, splash, false, true, !!other.name)
+      }
+    }
     g.war.onHit(a, p, m, dealt, normal)
   }
   if (ranged) g.projectiles.launch(p, fx, target, motion, apply)
@@ -227,7 +302,11 @@ export function advanceArt(g, s, pay) {
   if (p.stunnedUntil > g.now) return stop('Betäubt.')
   reconcile(p)
   if (p.weapon !== a.mode || weaponKey(p) !== a.key) return stop('Waffe gewechselt.')
-  if (!valid(g, p, target, art)) return stop('Ziel verloren.')
+  if (a.tree ? !treeShot(g, p, a.point) : !valid(g, p, target, art)) return stop('Ziel verloren.')
+  if (art.field && (!a.paid || id === 'F18')) {
+    const error = g.hunterFields.check(p, id, a.point)
+    if (error) return stop(error)
+  }
   if (!a.paid) {
     if ((end || art.stationary) && dist(p, start) > 0.01) return stop('Position verändert.')
     const error = unavailable(g, s, id, art)
@@ -236,13 +315,15 @@ export function advanceArt(g, s, pay) {
     if (g.now < a.release) return
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
     if (art.target === 'area' && !areaTargets(g, p, id, a.focus).length) return stop('Ziel verloren.')
-    if (!pay(p, art.cost)) return stop('Material fehlt.')
+    const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
+    if (!pay(p, cost)) return stop('Material fehlt.')
     p.sp -= art.sp
     if (id === 'N12') p.hp = Math.max(1, p.hp - Math.round(maxima(p).hp * 0.12))
-    if (art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
+    if (art.field || art.target === 'enemy' || art.target === 'area') p.lastAttack = g.now
     else g.engage(p)
     recharge(p, id, g.now, art.cooldown)
-    if (id === 'N25') recharge(p, 'master', g.now, art.cooldown)
+    if (id === 'F19') recharge(p, 'invisible', g.now, 75)
+    if (id === 'N25' || id === 'F25') recharge(p, 'master', g.now, art.cooldown)
     a.paid = true
   }
   if (end) {
@@ -255,7 +336,14 @@ export function advanceArt(g, s, pay) {
     if (id === 'N03') train(p, 'focus')
     if (dist(p, target) > (id === 'N15' ? 3 : weapons[p.weapon].range)) return stop('Ziel ausgewichen.')
   }
-  if (art.target === 'self' || art.target === 'ally') {
+  if (a.tree) {
+    delete s.art
+    g.projectiles.launch(p, 'arrow', a.point, { art: id, weapon: a.mode, slot: -1, ms: 0, step: 1 }, point => {
+      if (treeShot(g, a.start, point)) g.elements.plan('fire', point)?.(p)
+    })
+    return
+  }
+  if (!art.field && (art.target === 'self' || art.target === 'ally')) {
     delete s.art
     g.war.support(id, p, target)
     practice(a, p)
@@ -263,20 +351,35 @@ export function advanceArt(g, s, pay) {
   }
   const count = art.hits || 1
   while (a.count < count && g.now >= a.release + a.count * (art.interval || 0)) {
+    // A delayed server tick cannot release a whole quiver in one instant.
+    const lag = g.now - (a.release + a.count * (art.interval || 0))
+    if (art.hits && art.cost.arrow && lag > 100) {
+      a.release += lag
+      a.finish += lag
+      if (id === 'F10') p.volleyUntil = a.finish
+      lock(s, s.next + lag)
+    }
     if (art.target === 'enemy' && !valid(g, p, target, art)) return stop()
     const targets = art.target === 'area' ? areaTargets(g, p, id, a.focus, a.victims) : [target]
+    if (a.count && art.cost.arrow && !pay(p, { arrow: 1 })) return stop('Pfeil fehlt.')
     a.count++
-    for (const m of targets) strike(g, s, a, m)
+    if (art.field || id === 'F21') placeField(g, p, a, a.point || target, a.count)
+    else for (const m of targets) strike(g, s, a, m)
   }
-  if (a.count === count) delete s.art
+  if (a.count === count) {
+    if (id === 'F10') delete p.volleyUntil
+    delete s.art
+  }
 }
 
 export function artView(g, p, near) {
   const actions = []
   for (const { p: actor, art: a } of g.online.values()) {
     if (!a || (actor !== p && !near(actor) && a.target !== p)) continue
-    actions.push({ id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, radius: a.art.radius })
+    if (a.target !== p && concealed(g, a.target) && !detects(g, p, a.target)) continue
+    actions.push({ x: a.point?.x, z: a.point?.z, id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, radius: a.art.radius })
   }
   g.war.view(p, near, actions)
+  g.hunterFields.view(p, near, actions)
   return actions
 }

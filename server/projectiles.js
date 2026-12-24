@@ -1,7 +1,7 @@
 import { impactTime, arrowRelease, techniques } from '../client/combat.js'
 import { sight } from '../client/depths.js'
 import { dist, safe } from '../client/world.js'
-import { invisible } from './karma.js'
+import { concealed, detects } from './karma.js'
 import { samePlane } from './instances.js'
 
 // Never persist shots or trust client clocks. Keep the actual objects, not just
@@ -33,7 +33,7 @@ export class Projectiles {
       this.pending.push({
         at: launched + delay,
         apply() {
-          if (source.hp <= 0 || source.death || dist(source, shooter) > 18) return
+          if ((g.martial && !samePlane(origin, source)) || source.hp <= 0 || source.death || dist(source, shooter) > 18) return
           if (source.name) {
             if (
               !session ||
@@ -52,7 +52,7 @@ export class Projectiles {
               m.hp <= 0 ||
               m.death ||
               dist(aim, m) > 16 ||
-              invisible(m, g.now) ||
+              (concealed(g, m) && !(source.name && detects(g, source, m))) ||
               !samePlane(origin, m) ||
               !sight(origin, m)
             )

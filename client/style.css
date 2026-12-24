@@ -1639,7 +1639,7 @@ main .tabs {
   touch-action: pan-y;
 }
 #hud #trial-pages button { touch-action: pan-y; }
-#martial-trial .chapters, #martial-trial .techniques, #martial-trial .commands {
+#martial-trial .schools, #martial-trial .chapters, #martial-trial .techniques, #martial-trial .commands {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
@@ -1659,7 +1659,9 @@ main .tabs {
   white-space: normal;
 }
 #martial-trial .chapters button { color: #d3b882; }
-#martial-trial [data-section="Jägerbuch"] { grid-column: span 2; justify-content: center; }
+#martial-trial .schools { margin-bottom: 6px; }
+#martial-trial .schools button, #martial-trial button[data-tree] { justify-content: center; }
+#martial-trial .entry button[data-tree] { margin-top: 6px; width: 100%; color: #ffba88; }
 #martial-trial .techniques { margin: 8px 0; }
 #martial-trial .techniques button { justify-content: space-between; font-size: 12px; }
 #martial-trial .techniques small { color: #d4ae70; font-size: 11px; }
@@ -1705,4 +1707,5 @@ main .tabs {
   background: #8e2417;
   color: #fff4dc;
 }
+#martial-trial output.positive { background: #18453d; color: #bdf0e3; }
 #hud #martial-trial[hidden], #hud #martial-trial [hidden] { display: none; }

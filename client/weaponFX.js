@@ -1,3 +1,4 @@
+import { shotColors } from './martialFX.js'
 import { trails } from './trails.js'
 import { attackPhase } from './motion.js'
 import { contact } from './combat.js'
@@ -13,7 +14,7 @@ export function flightPoint(a, b, f, height) {
 export function weaponFX(scene, fx) {
   const edge = trails(scene)
   const { ribbon, light, braid, scatter, star } = fx
-  function missile(from, to, f, bolt, color, kind) {
+  function missile(from, to, f, bolt, color, kind, boost = 0) {
     const arc = Math.min(bolt ? 0.18 : 0.77, 0.048 * from.distanceTo(to))
     const path = (k) => flightPoint(from, to, k, arc)
     const p = path(f)
@@ -25,7 +26,7 @@ export function weaponFX(scene, fx) {
     draw(p, 0xffffff, 1, 1, size, 1, 0, 0, axis)
     const long = kind === 'snipe' || kind === 'pierce'
     const span = Math.min(f, long ? 0.91 : 0.31)
-    ribbon(color, kind ? 0.108 : 0.068, 0.89, (u) => path(f - span * (1 - u)), 14, true)
+    ribbon(color, kind ? 0.108 : 0.068 + 0.028 * boost, 0.89, (u) => path(f - span * (1 - u)), 14, true)
     if (kind) {
       const tail = path(f - span)
       braid(tail, p, color, 0xfff9de, 0.058, 0.89, 17 * f, long ? 0.18 : 0.087, true)
@@ -57,14 +58,17 @@ export function weaponFX(scene, fx) {
     const mode = motion?.weapon
     if (v.key === 'arrow') {
       const bolt = mode === 'crossbow'
-      const c = bolt ? 0x83ccff : 0xffb956
+      const art = motion?.art
+      const boost = art === 'F23' ? motion.bonus || 0 : 0
+      const c = shotColors[art] || (boost === 2 ? 0xfff5ac : boost === 1 ? 0xff971c : bolt ? 0x83ccff : 0xffb956)
       if (age >= v.travel) {
-        if (v.target) burst(v, age - v.travel, c, 0.81, halo)
+        if (v.target) burst(v, age - v.travel, c, 0.81 + boost * 0.16, halo, art === 'F16')
         return
       }
       v.origin ??= v.weaponTip?.()?.clone() || from
-      const p = missile(v.origin, to, age / v.travel, bolt, c)
-      glow(halo, p, c, 0.43, 0.83)
+      const fire = art === 'F03' || art === 'F16'
+      const p = missile(v.origin, to, age / v.travel, bolt, c, fire ? 'fire' : undefined, boost)
+      glow(halo, p, c, fire ? 0.94 : 0.43 + boost * 0.21, 0.83)
     } else if (v.key === 'spark') {
       const hit = contact(motion) / 1000,
         release = hit * 0.54

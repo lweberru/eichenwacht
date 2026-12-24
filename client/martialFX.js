@@ -14,8 +14,17 @@ const drop = [0, 4, -2, 0, -2, -2, 0, -3, 2, -2, 2, 0, 0, 4]
 const brokenShield = [-1, 4, -3, 3, -3, 0, -1, -3, -2, -1, 0, 1, -1, 4]
 const secondHalf = [1, 4, 3, 3, 3, 0, 0, -4, 2, -1, 1, 0, 2, 2]
 const fearful = [-3, 0, -3, 2, 0, 4, 3, 2, 3, 0, 2, -3, 0, -1, -2, -3, -3, 0]
+const sight = [0, -4, 0, -2, -2, 0, -4, 0, -2, 0, 0, 2, 0, 4, 0, 2, 2, 0, 4, 0, 2, 0, 0, -2]
+const eye = [-4, 0, 0, 2, 4, 0, 0, -2, -4, 0, 0, 0, 0, 1, 0, -1]
+const falcon = [-7, 3, -3, 0, -1, -1, 0, -4, 1, -1, 3, 0, 7, 3, 2, 2, 1, 1, 0, 2, -1, 1, -2, 2, -7, 3]
+const venom = 0x94ef38, smoke = 0x8394ae
+export const shotColors = {
+  F01: 0xfff8d1, F03: 0xff6214, F07: venom, F08: steel, F11: steel, F12: 0x36d5fc,
+  F13: 0x77ddff, F14: 0xbd85ff, F16: 0xff8114, F20: 0xff385f, F21: venom, F24: 0xff5711,
+}
 const axis = new T.Vector3(0, 0, 1)
 const blocked = [-4, -4, 4, 4]
+const bar = [-4, 0, 4, 0]
 const chop = [0, -4, 0, 5]
 const slash = [-4, 3, 4, -3]
 const crossguard = [-3, 0, 0, -3]
@@ -146,6 +155,125 @@ export function martialFX(scene, actors, glow, camera) {
       }
     }
   }
+  // All fields share the same bounded buffers, including their falling arrows.
+  function huntingGround(a, at, t, elapsed, tint) {
+    const radius = a.radius || arts[a.id].radius
+    const { x, y, z } = at
+    if (a.armed) {
+      rings.add(at, a.id === 'F04' ? radius : 0.62, tint, 0.8)
+      ribbon(at, 0, 0.36, 0.13, tint, tau, 0.14)
+      return
+    }
+    rings.add(at, radius, tint, 0.85)
+    if (!a.active) {
+      rings.add(at, radius * t, tint, 0.75)
+      return
+    }
+    if (a.id === 'F16') {
+      rings.add(at, radius * Math.sqrt(t), red, 1)
+      flash(at, 0.6, tint, 5 * (1 - t))
+      return
+    }
+    if (a.id === 'F18') {
+      // The server refreshes this area on each actual arrow landing.
+      rings.add(at, radius * t, steel, 1 - t * 0.6)
+      return
+    }
+    const rain = a.id === 'F24'
+    const spikes = a.id === 'F22'
+    const n = spikes ? 16 : 10
+    for (let i = 0; i < n; i++) {
+      const angle = 2.4 * i
+      const d = radius * Math.sqrt((i + 0.5) / n)
+      const dx = sin(angle) * d, dz = cos(angle) * d
+      const px = x + dx, pz = z + dz
+      if (spikes) {
+        const rise = 0.28 + 0.06 * sin(angle)
+        strokes.segment(px - 0.14, y, pz, px + 0.14, y + rise, pz, 0.06, steel)
+        strokes.segment(px + 0.14, y, pz - 0.08, px - 0.14, y + rise, pz + 0.08, 0.06, 0x526783)
+        lights.add(at, 0.5, steel, Math.max(0, sin(elapsed * 4 + angle)), camera, dx, rise, dz)
+      } else if (rain) {
+        const u = (elapsed * 1.5 + i / n) % 1
+        const h = Math.max(0, 5 - 8 * u)
+        strokes.segment(px + 0.1 * h, y + h, pz, px + 0.1 * h + 0.11, y + h + 1.1, pz, 0.05, tint)
+        lights.add(at, h ? 0.85 : 1.5, tint, h ? 1 : (1 - u) * 3, camera, dx + 0.1 * h, h + 0.1, dz)
+      } else {
+        const u = (elapsed * 0.62 + i / n) % 1
+        lights.add(at, 2 + u, tint, 0.75 * sin(PI * u), camera, dx, 0.2 + u * 0.6, dz)
+      }
+    }
+    if (!rain && !spikes) {
+      ribbon(at, elapsed, radius * 0.65, 0.38, tint, 3.2, 0.42)
+      if (a.id === 'F21') {
+        mark(at, 1.15, chop, jade)
+        mark(at, 1.15, bar, jade)
+        mark(at, 1.15, blocked, red)
+      }
+    }
+  }
+  function hunter(a, actor, target, t, elapsed) {
+    const id = a.id
+    const tint = shotColors[id] || (id === 'F17' || id === 'F19' ? smoke : id === 'F22' ? steel : gold)
+    const source = actor?.visible && actor.position
+    const dest = target?.visible && target.position
+    if ((arts[id]?.field || id === 'F21' || id === 'F16') && Number.isFinite(a.x) && Number.isFinite(a.z)
+        && (id !== 'F04' || a.armed || !a.active)) {
+      point.y = altitude(point.set(a.x, 0, a.z))
+      huntingGround(a, point, t, elapsed, tint)
+      if (a.armed || a.active) return
+    }
+    if (!a.active) {
+      if (!source) return
+      if (arts[id]?.cost.arrow && actor.weaponTip) flash(actor.weaponTip(), 0, tint, 0.32 + t * 0.7)
+      if (id === 'F20' && dest) mark(dest, target.markHeight || 2.22, heart, tint)
+      if (id === 'F09') ribbon(source, actor.rotation.y, 0.65, 0.4, steel, PI, 0.4)
+      if (id === 'F04') rings.add(source, 1.5 * t, gold, 0.7)
+      return
+    }
+    const at = a.to ? dest : source
+    if (!at) return
+    const head = target?.markHeight || 2.22
+    const { x, y, z } = at
+    if (id === 'F05') mark(at, head, sight, gold, 0.11)
+    if (id === 'F03' || id === 'F07') {
+      if (id === 'F07') mark(at, head, drop, venom)
+      for (let i = 0; i < 6; i++) {
+        const u = (elapsed * 1.6 + i / 6) % 1
+        lights.add(at, id === 'F03' ? 1.2 - u : 0.46, tint, 1 - u, camera,
+          0.46 * sin(i * 5), 0.28 + (id === 'F03' ? u : 1 - u), 0.46 * cos(i * 5))
+      }
+    }
+    if (id === 'F04' || id === 'F08') {
+      if (id === 'F08') strokes.segment(x, y, z, x + 0.7, y + 0.58, z, 0.06, steel)
+      ribbon(at, 0, 0.42 + Math.max(0, 1 - elapsed * 6), 0.28, tint, 2 * tau, 0.32)
+    }
+    if (id === 'F11') {
+      mark(at, head, brokenShield, steel)
+      mark(at, head, secondHalf, steel)
+    }
+    if (id === 'F16') huntingGround(a, at, t, elapsed, tint)
+    if (id === 'F13') rings.add(at, 0.32 + t * 2, tint, 1 - t)
+    if (id === 'F14') {
+      mark(at, head, sight, tint)
+      mark(at, head, slash, red)
+    }
+    if (id === 'F15') {
+      if (elapsed < 1.2) rings.add(at, elapsed * 12, jade, 1 - elapsed / 1.2)
+      mark(at, head, eye, jade)
+    }
+    if (id === 'F19' && elapsed < 0.7) ribbon(at, elapsed * 5, 0.6, 0.8 + elapsed, smoke, tau, 1.3)
+    if (id === 'F02' || id === 'F25') {
+      const falconSpirit = id === 'F25'
+      if (falconSpirit && elapsed < 1.4) mark(at, head + elapsed, falcon, gold, 0.14)
+      ribbon(at, elapsed * 5, 0.63, 0.37, falconSpirit ? gold : jade, PI, 0.48)
+      for (let i = 0; i < 5; i++) {
+        const u = (elapsed * 1.45 + i / 5) % 1
+        const dx = 0.65 * sin(i * 4), dz = 0.65 * cos(i * 4)
+        const h = y + (falconSpirit ? 2 * (1 - u) : u * 0.75)
+        strokes.segment(x + dx, h, z + dz, x + dx * 1.2, h + 0.16, z + dz * 1.2, 0.07, falconSpirit ? gold : 0x92be48)
+      }
+    }
+  }
   const chest = new T.Vector3(), contact = new T.Vector3()
   return (actions, clock) => {
     badges.clear()
@@ -181,6 +309,11 @@ export function martialFX(scene, actors, glow, camera) {
         continue
       }
       strokes ??= batch(scene, new T.BoxGeometry(), new T.MeshBasicMaterial(), 1024)
+      if (a.id.startsWith('F')) {
+        previousMark = undefined
+        hunter(a, actor, target, t, Math.max(0, (clock - a.at) * 0.001))
+        continue
+      }
       if (a.id === 'N24' && a.active && Number.isFinite(a.x) && Number.isFinite(a.z)) {
         banner(a.x, a.z, t, now)
         continue

@@ -109,6 +109,14 @@ function aroundBarn(m, q, heading) {
 // Prefer a direct line, then slide around the obstruction on a consistent side.
 // Try short arcs only. A blocked creature cannot step through a wall or out of a dungeon.
 export function pursue(g, m, dest, q, step, retreat = false) {
+  if (m.rootUntil > g.now) return
+  const from = g.hunterFields?.active.length ? { x: m.x, z: m.z } : null
+  const result = walk(g, m, dest, q, step, retreat)
+  if (from) g.hunterFields.moved(m, from)
+  return result
+}
+
+function walk(g, m, dest, q, step, retreat) {
   const obstacles = nearby(m, g.db.homes)
   const base = Math.atan2(dest.x - m.x, dest.z - m.z) + (retreat ? Math.PI : 0)
   const raid = m.eventId && g.events.data.active

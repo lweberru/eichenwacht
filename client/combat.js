@@ -204,9 +204,9 @@ export function critChance(p, mode = p?.weapon || 'blade') {
   return Math.min(0.35, Math.max(0.05, Math.round(chance * 1000) / 1000))
 }
 export const critMultiplier = (pvp = false) => (pvp ? 1.35 : 1.6)
-export function rollDamage(base, p, mode, { spread = DAMAGE_SPREAD, pvp = false, varianceRoll = 0.5, critRoll = 1 } = {}) {
+export function rollDamage(base, p, mode, { spread = DAMAGE_SPREAD, pvp = false, varianceRoll = 0.5, critRoll = 1, critBonus = 0 } = {}) {
   const factor = 1 + (Math.max(0, Math.min(1, varianceRoll)) * 2 - 1) * spread
-  const crit = critRoll < critChance(p, mode)
+  const crit = critRoll < Math.min(pvp ? 0.40 : 0.60, critChance(p, mode) + critBonus)
   const mult = crit ? critMultiplier(pvp) : 1
   return { damage: Math.max(1, Math.round(base * factor * mult)), crit }
 }

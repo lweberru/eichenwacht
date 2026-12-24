@@ -24,6 +24,7 @@ import { samePlane } from './instances.js'
 import { activeEnchants } from '../client/enchanting.js'
 import { weaponAttackElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { darknessCombat } from '../client/exploration.js'
+import { reveal } from './karma.js'
 import { interruptWindUp } from './techniques.js'
 
 export function recharge(p, key, now, seconds) {
@@ -66,6 +67,7 @@ export function freePoint(p, heading, range) {
 export function lands(g, p, target, fx, school, motion, bonus = 0) {
   p.a = Math.atan2(target.x - p.x, target.z - p.z)
   if (target.name && g.war?.dodge(target, fx !== 'swing', true)) return false
+  if (fx !== 'swing' && p.smokeUntil > g.now) bonus -= 40
   const windedBonus = !target.name && target.windedUntil > g.now ? 8 : 0
   const darkPenalty = !target.name ? (g.darkState ? g.darkState(p).accuracyPenalty : 0) : 0
   if (
@@ -134,6 +136,7 @@ export function weaponAttack(g, s, msg, pay) {
   if (i !== undefined && (!Number.isInteger(i) || i < 0 || i > 2)) return
   const t = techniques[mode][i],
     key = 'maneuver' + i
+  if (t && p.silencedUntil > now) return fail('Durch Störschuss gesperrt.')
   if (t && rank(p, mode) < thresholds[i]) return fail('Waffentalent ' + thresholds[i] + ' benötigt.')
   if (t && !ready(g, p, key)) return
   const range = techniqueRange(mode, t)
@@ -169,20 +172,22 @@ export function weaponAttack(g, s, msg, pay) {
     }
     g.note(p, t.name)
   }
-  delete p.invisibleUntil
+  const opening = reveal(g, p) && bow
   if (magic) p.mp -= cost
   else p.sp -= cost
   const { damage, delay, extra } = armament(p, now)
-  const ms = timing(mode, i, delay)
+  const falcon = bow && p.falconUntil > now
+  const speed = falcon ? 1.3 : 1
+  const ms = Math.round(timing(mode, i, delay) / speed)
   // A fast weapon may cancel the follow-through after contact. Never truncate the wind-up.
   s.next =
     now +
     (t
       ? Math.max(
           Math.round(ms * 0.76),
-          Math.min(ms, Math.round(delay * (t.lockFactor ?? t.factor) * 0.88)),
+          Math.min(ms, Math.round(delay / speed * (t.lockFactor ?? t.factor) * 0.88)),
         )
-      : delay)
+      : Math.round(delay / speed))
   const motion = { weapon: mode, slot: i ?? -1, ms }
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
   if (bow && target?.name) p.aimUntil = now + (s.next - now) * 0.8
@@ -192,7 +197,7 @@ export function weaponAttack(g, s, msg, pay) {
       return g.projectiles.launch(p, fx, point, motion, () => g.elements.plan('ice', point)?.(p))
     return g.event(p, fx, point, undefined, motion)
   }
-  if (t?.effect === 'lunge' && target && !p.boat && !swimming(p, g.elements.ice)) {
+  if (t?.effect === 'lunge' && !(p.rootUntil > now) && target && !p.boat && !swimming(p, g.elements.ice)) {
     const gap = dist(p, target)
     if (gap > 1.85) {
       const a = Math.atan2(target.x - p.x, target.z - p.z)
@@ -221,16 +226,17 @@ export function weaponAttack(g, s, msg, pay) {
   const darkAtk = g.darkState ? g.darkState(p).attackMult : 1
   const hits = [target, ...others].map((m) => {
     const exec = kind === 'execute' && m.hp < 0.35 * (m.name ? maxima(m).hp : m.max)
+    const boost = magic ? 1 : g.war?.power(p, !!m.name, bow ? m : null, opening && m === target) ?? 1
     const factor = (t?.factor || 1) * (exec ? 1.5 : 1) * (magic ? ench.spellMult : ench.damageMult)
     if (!m.name) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
       const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const baseDmg = damage * factor * exposed * affMult * darkAtk * (magic ? 1 : g.war?.power(p, false) ?? 1)
+      const baseDmg = damage * factor * exposed * affMult * darkAtk * boost
       const rolled = rollDamage(baseDmg, p, mode, {
         pvp: false,
         varianceRoll: g.damageRoll ? g.damageRoll() : 0.5,
-        critRoll: g.critRoll ? g.critRoll() : 1,
+        critBonus: falcon ? 0.15 : 0, critRoll: g.critRoll ? g.critRoll() : 1,
       })
       const first = rolled.damage + burn
       return { m, d: m !== target && t?.splash ? Math.floor(first * t.splash) : first, crit: rolled.crit }
@@ -248,11 +254,11 @@ export function weaponAttack(g, s, msg, pay) {
     const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
-    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * (magic ? 1 : g.war?.power(p, true) ?? 1), p, mode, {
+    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * boost, p, mode, {
       spread: 0,
       pvp: true,
       varianceRoll: 0.5,
-      critRoll: g.critRoll ? g.critRoll() : 1,
+      critBonus: falcon ? 0.15 : 0, critRoll: g.critRoll ? g.critRoll() : 1,
     })
     const d = Math.min(maxima(m).hp * 0.35, rolled.damage)
     return { m, d, crit: rolled.crit }

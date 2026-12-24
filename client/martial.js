@@ -8,7 +8,10 @@ export const martialItems = {
   battlePowder: 'Kampfpulver',
   runeSteel: 'Runenstahl',
   masterTip: 'Meisterspitze',
-  masterManual: 'Lehrbuch I · Meisterschuss',
+  fireTip: 'Brandspitze',
+  poisonTip: 'Giftessenz',
+  shadowDust: 'Schattenpulver',
+  huntingCord: 'Jagdschnur',
 }
 
 const materials = { Ö: 'weaponOil', L: 'leatherWrap', K: 'powerBalm', B: 'bloodEssence', P: 'battlePowder', R: 'runeSteel' }
@@ -91,12 +94,101 @@ export const arts = Object.fromEntries([
     { target: 'self', duration: 10000 }),
 ])
 
-arts.F12 = {
-  name: 'Meisterschuss', section: 'Jägerbuch', group: 'ranged', rank: 20, learn: { masterManual: 1 },
-  description: '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab.',
-  target: 'enemy', sp: 26, cost: { arrow: 1, masterTip: 1 }, cooldown: 22, range: 30,
-  windup: 2800, recovery: 400, factor: 6, noCrit: true, stationary: true, interrupt: 2000,
+const shots = 'Schießkunst', ammo = 'Spezialmunition', traps = 'Jagdtechnik', ranger = 'Waldläufer'
+const fast = [200, 450], special = [550, 650], trap = [700, 400], scout = [100, 400]
+const hunterMaterials = {
+  A: 'arrow', F: 'fireTip', G: 'poisonTip', S: 'shadowDust', J: 'huntingCord', M: 'masterTip',
 }
+
+// Both schools use the same ranks, prices and manual tiers. Each manual is
+// nevertheless a distinct item, including the original F12 trial book.
+function hunter(number, name, section, sp, items, cooldown, times, description, rules = {}) {
+  const suffix = String(number).padStart(2, '0')
+  const id = 'F' + suffix
+  const { rank, learn: tier } = arts['N' + suffix]
+  const learn = { ...tier }
+  if (tier['manualN' + suffix]) {
+    const key = number === 12 ? 'masterManual' : 'manual' + id
+    martialItems[key] = martialItems['manualN' + suffix].split(' · ')[0] + ' · ' + name
+    delete learn['manualN' + suffix]
+    learn[key] = 1
+  }
+  const cost = {}
+  for (const letter of items) {
+    const key = hunterMaterials[letter]
+    cost[key] = (cost[key] || 0) + 1
+  }
+  arts[id] = {
+    name, description, section, group: 'ranged', rank, learn, sp, cost, cooldown,
+    windup: times[0], recovery: times[1], target: 'enemy', ...rules,
+  }
+}
+
+hunter(1, 'Schnellschuss', shots, 8, 'A', 4, fast,
+  'Nach 0,2 s ein schneller Schuss mit 140 % Schaden.', { factor: 1.4 })
+hunter(2, 'Windlauf', ranger, 12, 'J', 22, scout,
+  '5 s lang 35 % schneller laufen, im PvP 22 %.', { target: 'self', duration: 5000 })
+hunter(3, 'Brandpfeil', ammo, 12, 'AF', 10, special,
+  '145 % Schaden. 75 % Chance auf 120 % Brand über 6 s. Baumbrände kosten Karma.',
+  { factor: 1.45, dot: 1.2, duration: 6000 })
+hunter(4, 'Fangschlinge', traps, 12, 'J', 16, trap,
+  'Lege 45 s lang eine Schlinge an deinem Standort. Fesselt den ersten Gegner für 4 s.',
+  { target: 'self', radius: 1.5, duration: 45000, field: true })
+hunter(5, 'Jägermal', shots, 10, 'J', 20, scout,
+  '12 s lang 15 % mehr Schaden mit eigenen Fernkampftreffern gegen das markierte Ziel.',
+  { range: 30, duration: 12000 })
+hunter(6, 'Doppelschuss', shots, 13, 'AA', 8, [250, 400],
+  'Zwei Pfeile mit je 125 % Schaden nach 0,25 und 0,65 s.', { factor: 2.5, hits: 2, interval: 400 })
+hunter(7, 'Giftpfeil', ammo, 13, 'AG', 15, special,
+  '100 % Schaden und 180 % Gift über 12 s.', { factor: 1, dot: 1.8, duration: 12000 })
+hunter(8, 'Festpinnen', traps, 15, 'AJ', 18, fast,
+  '100 % Schaden. Fesselt 3 s am Ort. Angriffe im Stand bleiben möglich.', { factor: 1 })
+hunter(9, 'Ausweichsprung', ranger, 14, 'J', 18, travel,
+  'Springe bis zu 5 m zurück und löse Verlangsamungen.', { target: 'self', travel: 300 })
+hunter(10, 'Dauerbeschuss', shots, 24, 'AAAAA', 18, [500, 500],
+  'Fünf Schüsse mit je 90 % Schaden in 2,5 s. Währenddessen halbes Lauftempo.',
+  { factor: 4.5, hits: 5, interval: 500, pvpCap: 0.30 })
+hunter(11, 'Rüstungsbrecher', ammo, 16, 'AM', 18, special,
+  '180 % Schaden und 8 s lang 25 % weniger gegnerische Rüstung.', { factor: 1.8, duration: 8000 })
+hunter(12, 'Meisterschuss', shots, 26, 'AM', 22, [2800, 400],
+  '2,8 s unbeweglich zielen und für 600 % treffen. Bewegung bricht mit 2 s Pause ab.',
+  { range: 30, factor: 6, noCrit: true, stationary: true, interrupt: 2000 })
+hunter(13, 'Erschütterungsschuss', traps, 16, 'AF', 20, special,
+  '130 % Schaden und bis zu 5 m Rückstoß.', { factor: 1.3 })
+hunter(14, 'Störschuss', traps, 14, 'AJ', 22, fast,
+  '90 % Schaden. Bricht Vorbereitungen ab und sperrt Spezialfähigkeiten für 2 s.',
+  { factor: 0.9, duration: 2000 })
+hunter(15, 'Späherblick', ranger, 15, 'S', 45, scout,
+  '15 s lang Gegner bis 25 m und Fallen bis 18 m aufspüren. Tarnung verkürzt die Reichweite.',
+  { target: 'self', duration: 15000 })
+hunter(16, 'Explosivpfeil', ammo, 21, 'AFF', 18, special,
+  '230 % Schaden am Ziel und 140 % an bis zu fünf weiteren Gegnern in 4 m.',
+  { factor: 2.3, splash: 1.4, radius: 4, limit: 5 })
+hunter(17, 'Rauchfalle', traps, 18, 'SJ', 30, trap,
+  'Bei Auslösung 6 s Rauch. Feindliche Fernangriffe verlieren 40 Prozentpunkte Trefferchance.',
+  { target: 'ground', range: 18, radius: 4, duration: 6000, field: true })
+hunter(18, 'Deckungsfeuer', ranger, 22, 'AAAAJ', 30, [1250, 500],
+  'Vier Pfeile über 5 s. Insgesamt 175 % Schaden. Betroffene verursachen 25 % weniger Schaden.',
+  { target: 'ground', range: 18, radius: 4, hits: 4, interval: 1250, field: true, duration: 5000 })
+hunter(19, 'Schattenmantel', ranger, 23, 'SS', 75, scout,
+  '15–25 s verborgen, im PvP 8–12 s. Der erste direkte Schuss erhält 25 % mehr Schaden, im PvP 12 %.',
+  { target: 'self' })
+hunter(20, 'Herzsucher', shots, 20, 'AM', 18, special,
+  '270 % Schaden und 35 Prozentpunkte mehr kritische Trefferchance.', { factor: 2.7, critBonus: 0.35 })
+hunter(21, 'Seuchenschuss', ammo, 25, 'AGG', 28, special,
+  '8 s Giftwolke mit insgesamt 240 % Schaden und 35 % weniger Heilung.', { radius: 4, duration: 8000 })
+hunter(22, 'Krähenfüße', traps, 22, 'JJM', 28, trap,
+  '10 s lang 50 % langsamer. Je selbst gelaufenem Meter 18 % Schaden, höchstens 180 %.',
+  { target: 'ground', range: 18, radius: 3.5, duration: 10000, field: true })
+hunter(23, 'Tödliche Serie', shots, 30, 'AAAM', 32, [600, 500],
+  'Drei Schüsse in 2 s. Treffer verstärken den Folgeschuss, insgesamt bis zu 540 % Schaden.',
+  { factor: 5.4, hits: 3, interval: 700 })
+hunter(24, 'Feuerregen', ammo, 32, 'AAAAAFFM', 45, [1200, 500],
+  '8 s lang brennende Pfeile im Radius von 5 m. Insgesamt 420 % Schaden pro Gegner.',
+  { target: 'ground', range: 18, radius: 5, duration: 8000, field: true })
+hunter(25, 'Geist des Falken', ranger, 36, 'SJMM', 120, [600, 600],
+  '10 s lang 30 % schneller angreifen, 15 Prozentpunkte mehr kritische Treffer und 15 % mehr Lauftempo.',
+  { target: 'self', duration: 10000 })
 
 export function schoolRank(p, art) {
   return Math.max(...Object.keys(weapons).filter(k => weapons[k].group === art.group).map(k => rank(p, k)))

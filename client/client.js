@@ -1,3 +1,4 @@
+import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
 import { initLanguages, receivePreferences, t } from './i18n.js'
@@ -74,6 +75,7 @@ const audio = soundscape(),
   sky = skyEffects(audio)
 audio.listen()
 function transmit(m) {
+  if (aiming?.art && ['weapon', 'equip', 'unequip', 'act', 'art', 'will'].includes(m.op)) cancelAim()
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
 }
 const finds = lootFeed(log)
@@ -115,11 +117,24 @@ function leave() {
 }
 let aiming
 function cancelAim() {
+  const active = !!aiming
   aiming = null
   $('#aim').hidden = true
   canvas.classList.remove('aiming')
+  return active
 }
 $('#aim').onclick = cancelAim
+function startAim(action, name, target, range) {
+  ui.open('')
+  aiming = action
+  $('#aim').textContent = name + ' · ' + target + ' wählen · ' + range + ' m   ×'
+  $('#aim').hidden = false
+  canvas.classList.add('aiming')
+}
+function aimArt(art) {
+  const range = art === 'F03' ? 18 : arts[art].range
+  startAim({ art, range, weapon: state.me.weapon }, arts[art].name, art === 'F03' ? 'Baum zum Entzünden' : 'Boden', range)
+}
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
   if (target?.type === 'player' || ['pig', 'cow'].includes(target?.type)) return { id }
@@ -146,18 +161,8 @@ function cast(spell, field = false) {
   // from the spellbook remains available on the move.
   if (terrain && (field || (keys.has('shift') && !steering() && !goal))) {
     if (aiming === spell) return cancelAim()
-    ui.open('')
-    aiming = spell
-    $('#aim').textContent =
-      spells[spell].name +
-      ' · ' +
-      (terrain.duration ? 'Boden' : terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand') +
-      ' wählen · ' +
-      spells[spell].range +
-      ' m   ×'
-    $('#aim').hidden = false
-    canvas.classList.add('aiming')
-    return
+    const location = terrain.duration ? 'Boden' : terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand'
+    return startAim(spell, spells[spell].name, location, spells[spell].range)
   }
   cancelAim()
   const singleSupport = spell === 'heal' || spell === 'lifeflow' || spell === 'ward'
@@ -180,7 +185,7 @@ function cast(spell, field = false) {
   })
 }
 function send(data) {
-  if (ready && ws?.readyState === 1) ws.send(JSON.stringify(data))
+  if (ready) transmit(data)
 }
 function act(key, id, special) {
   if (!state) return
@@ -438,9 +443,11 @@ function connect() {
             (m.me.freeCombat ? 'Ohne Materialverbrauch im Kampf' : 'Normale Kampfkosten')
           : 'Figuren verwalten · /admin'
       }
+      if (aiming?.art && (aiming.weapon !== m.me.weapon || !m.artActions || m.me.death || m.me.trip ||
+        m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
       state = m
       if (m.artActions) {
-        trial ??= trialPanel(send, () => focus || undefined)
+        trial ??= trialPanel(send, () => focus || undefined, aimArt, cancelAim)
         trial.update(m)
       } else if (trial) {
         trial.remove()
@@ -953,6 +960,16 @@ canvas.onpointerdown = (e) => {
 function choose(e) {
   if (!ready || state?.me.death) return
   const o = e.button === 0 ? pick(e.clientX, e.clientY, e.pointerType === 'touch') : null
+  if (aiming?.art) {
+    const { art, range } = aiming
+    if (art === 'F03' && o?.type !== 'tree') return notice('Wähle einen Baum zum Entzünden.')
+    const point = art === 'F03' ? o : view.world(e.clientX, e.clientY)
+    if (!point) return notice('Ziele auf den sichtbaren Boden.')
+    if (dist(state.me, point) > range) return notice('Zu weit entfernt · ' + range + ' m')
+    send({ op: 'art', art, id: focus || undefined, point: { x: point.x, z: point.z } })
+    focus = null
+    return
+  }
   if (aiming) {
     const point =
       !fieldMagic[aiming].duration && o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
@@ -1086,7 +1103,7 @@ function walk(dt, now, arr) {
     goal = null
     return
   }
-  if (state.artActions?.some(a => !a.active && (a.id === 'N03' || a.id === 'N15') && a.from === p.id)) {
+  if (state.artActions?.some(a => !a.active && (a.id === 'N03' || a.id === 'N15' || a.id === 'F09') && a.from === p.id)) {
     goal = null
     const f = 1 - Math.exp(-dt * 32)
     p.x += (state.me.x - p.x) * f

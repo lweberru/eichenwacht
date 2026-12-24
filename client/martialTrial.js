@@ -9,11 +9,18 @@ const sections = {
   Verteidigung: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6zM12 5v13M6 9h12',
   Beherrschung: 'M9 10l5-6a4 4 0 0 1 6 6l-5 5M15 14l-5 6a4 4 0 0 1-6-6l5-5M8 16l8-8',
   Kriegskunst: 'M5 22V2m0 3c6-5 9 2 15-1l-2 5 2 5c-6 3-9-4-15 1',
-  Jägerbuch: 'M12 2v5m0 10v5M2 12h5m10 0h5M5 9a8 8 0 1 1 0 6M8 16 21 3m-6 1 6-1-1 6',
+  Schießkunst: 'M12 2v5m0 10v5M2 12h5m10 0h5M5 9a8 8 0 1 1 0 6M8 16 21 3m-6 1 6-1-1 6',
+  Spezialmunition: 'M3 21 19 5M14 5l7-2-2 7zM3 21l1-6 4-4v5h5l-4 4z',
+  Jagdtechnik: 'M3 7l4 4 5-6 5 6 4-4M3 7v9l9 5 9-5V7M12 17v4M7 15l5 2 5-2',
+  Waldläufer: 'M3 14Q3 4 21 3q0 18-14 16M2 22 16 8m-7 7V9m0 6h6',
 }
-const targetNames = { ally: 'Teammitglied', self: 'Selbst', enemy: 'Gegner', area: 'Umkreis' }
+const targetNames = { ally: 'Teammitglied', self: 'Selbst', enemy: 'Gegner', area: 'Umkreis', ground: 'Boden' }
 const ids = Object.keys(arts).sort()
 const sectionOf = id => arts[id].section
+const books = { melee: 'Kriegerbuch', ranged: 'Jägerbuch' }
+const sectionGroup = Object.fromEntries(ids.map(id => [sectionOf(id), arts[id].group]))
+const cooldownFor = (p, id, now) => Math.max(remaining(p, id, now),
+  id === 'N25' || id === 'F25' ? remaining(p, 'master', now) : 0)
 const seconds = ms => +(Math.max(0, ms) / 1000).toFixed(2) + ' s'
 const timer = ms => (Math.max(0, ms) / 1000).toFixed(1).replace('.', ',') + ' s'
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'
@@ -21,7 +28,7 @@ function text(el, value) {
   if (el.textContent !== value) el.textContent = value
 }
 
-export function trialPanel(send, getTarget) {
+export function trialPanel(send, getTarget, aimArt, cancelAim) {
   Object.assign(names, martialItems)
   const box = document.createElement('section')
   box.id = 'martial-trial'
@@ -31,6 +38,7 @@ export function trialPanel(send, getTarget) {
       <strong></strong><small>Alt+K</small>
     </button>
     <div id="trial-pages" hidden>
+      <div class="schools"></div>
       <div class="chapters"></div>
       <div class="techniques"></div>
       <div class="entry">
@@ -38,6 +46,7 @@ export function trialPanel(send, getTarget) {
         <p></p>
         <div class="timing"></div>
         <div class="supplies"></div>
+        <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select aria-label="Teammitglied wählen" hidden></select>
       </div>
     </div>
@@ -53,20 +62,31 @@ export function trialPanel(send, getTarget) {
   const book = find('[data-book]'), pages = find('#trial-pages'), heading = find('[data-book] strong')
   const use = find('[data-art]'), will = find('[data-will]'), status = find('output')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
-  const supplies = find('.supplies'), team = find('select')
-  const tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F12' }
+  const supplies = find('.supplies'), team = find('select'), tree = find('[data-tree]')
+  const schools = {}, tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
   let current, lastGroup, selected, membersKey, lastFocus
 
   function open(on) {
     pages.hidden = !on
     book.setAttribute('aria-expanded', String(on))
     box.classList.toggle('open', on)
-    if (on) update(current)
+    if (on) {
+      cancelAim()
+      update(current)
+    }
   }
   function select(id) {
     selected = id
     remembered[arts[id].group] = id
     update(current)
+  }
+  for (const [group, name] of Object.entries(books)) {
+    const b = document.createElement('button')
+    b.dataset.school = group
+    b.textContent = name
+    b.onclick = () => select(remembered[group])
+    find('.schools').append(b)
+    schools[group] = b
   }
   for (const [section, path] of Object.entries(sections)) {
     const b = document.createElement('button')
@@ -90,10 +110,19 @@ export function trialPanel(send, getTarget) {
     team.blur()
     update(current)
   }
+  tree.onclick = () => {
+    open(false)
+    aimArt('F03')
+  }
   use.onclick = () => {
+    if (cancelAim()) return
     if (!current.me.arts?.includes(selected)) return send({ op: 'learnArt', art: selected })
     const { target } = arts[selected]
-    const id = target === 'ally' ? team.value : target === 'enemy' || target === 'area' ? getTarget() : undefined
+    if (target === 'ground') {
+      open(false)
+      return aimArt(selected)
+    }
+    const id = target === 'ally' ? team.value : target === 'enemy' || target === 'area' || selected === 'F04' ? getTarget() : undefined
     send({ op: 'art', art: selected, id })
     open(false)
   }
@@ -135,7 +164,7 @@ export function trialPanel(send, getTarget) {
     const have = learned ? rank(p, p.weapon) : schoolRank(p, art)
     const cost = Object.entries(learned ? art.cost : art.learn)
     const short = cost.find(([k, n]) => !(p.bag[k] >= n))
-    const cooldown = remaining(p, selected, now)
+    const cooldown = cooldownFor(p, selected, now)
     const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
     const shot = artActions.find(a => a.to === p.id && a.id === 'F12')
     const stunned = p.stunnedUntil > now
@@ -143,34 +172,45 @@ export function trialPanel(send, getTarget) {
     if (shot) warning.push('Im Visier! Deckung · ' + timer(shot.until - now))
     if (stunned) warning.push('Betäubt · ' + timer(p.stunnedUntil - now))
     if (p.rootUntil > now) warning.push('Gefesselt · ' + timer(p.rootUntil - now))
-    if (p.fortressUntil > now) warning.push('Schildfestung · ' + timer(p.fortressUntil - now))
-    status.hidden = !warning.length
-    text(status, warning.join(' · '))
+    if (p.silencedUntil > now) warning.push('Verstummt · ' + timer(p.silencedUntil - now))
+    const effects = []
+    if (p.fortressUntil > now) effects.push('Schildfestung · ' + timer(p.fortressUntil - now))
+    if (p.cloakUntil > now) effects.push('Getarnt · ' + timer(p.cloakUntil - now))
+    if (p.scoutUntil > now) effects.push('Späherblick · ' + timer(p.scoutUntil - now))
+    if (p.falconUntil > now) effects.push('Falkengeist · ' + timer(p.falconUntil - now))
+    status.hidden = !warning.length && !effects.length
+    status.classList.toggle('positive', !warning.length)
+    text(status, [...warning, ...effects].join(' · '))
     const delay = remaining(p, 'will', now)
     will.disabled = !!delay
     will.classList.toggle('needed', stunned || p.rootUntil > now || p.slow > now)
     text(will.lastElementChild, delay ? timer(delay * 1000) : 'Willenskraft')
-    text(heading, ranged ? 'Jägerbuch · Probe' : 'Kriegerbuch · ' + count + '/25')
+    text(heading, books[art.group] + ' · ' + count + '/25')
 
     team.hidden = art.target !== 'ally'
     const ally = !team.hidden && pickTeam(state, art)
     if (!pages.hidden) {
-      for (const [name, tab] of Object.entries(tabs)) tab.setAttribute('aria-pressed', String(name === section))
+      for (const [key, b] of Object.entries(schools)) b.setAttribute('aria-pressed', String(key === art.group))
+      for (const [name, tab] of Object.entries(tabs)) {
+        tab.hidden = sectionGroup[name] !== art.group
+        tab.setAttribute('aria-pressed', String(name === section))
+      }
       for (const [id, b] of Object.entries(choices)) {
         b.hidden = sectionOf(id) !== section
         if (b.hidden) continue
-        const wait = remaining(p, id, now)
+        const wait = cooldownFor(p, id, now)
         const known = p.arts?.includes(id)
         b.setAttribute('aria-pressed', String(selected === id))
         b.classList.toggle('known', !!known)
         text(b.lastElementChild, wait ? timer(wait * 1000) : known ? '✓' : 'R' + arts[id].rank)
       }
-      const range = art.range ?? art.radius ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
+      const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
+      const radius = art.radius ? ' · Radius ' + art.radius + ' m' : ''
       const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
       const reach = range ? ' · ' + (art.min ? art.min + '–' : '') + range + ' m' : ''
       text(title, art.name + ' · Rang ' + art.rank)
       text(info, art.description)
-      text(timing, [targetNames[art.target] + reach, art.sp + ' AU', art.cooldown + ' s Pause',
+      text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
         seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
       const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
       text(supplies, items.map(([k, n]) => names[k] + ' ' + (p.bag[k] || 0) + '/' + n).join(' · '))
@@ -178,17 +218,20 @@ export function trialPanel(send, getTarget) {
 
     let reason
     if (stunned) reason = 'Betäubt'
+    else if (learned && p.silencedUntil > now) reason = 'Verstummt'
+    else if (learned && art.travel && p.rootUntil > now) reason = 'Gefesselt'
     else if (learned && group !== art.group) reason = ranged ? 'Fernwaffe wählen' : 'Nahkampfwaffe wählen'
     else if (have < art.rank) reason = 'Rang ' + have + '/' + art.rank
     else if (!learned && art.learn.gold && town(p)?.name !== 'Lichtfurt') reason = 'Unterricht in Lichtfurt'
     else if (short) reason = names[short[0]] + ' fehlt'
     else if (learned && own) reason = (own.id === selected && art.stationary ? 'Stillhalten' : arts[own.id].name) + ' · ' + timer(own.until - now)
-    else if (learned && p.fortressUntil > now && ['enemy', 'area'].includes(art.target)) reason = 'Angriff gesperrt'
+    else if (learned && p.fortressUntil > now && ['enemy', 'area', 'ground'].includes(art.target)) reason = 'Angriff gesperrt'
     else if (learned && cooldown) reason = timer(cooldown * 1000)
     else if (learned && p.sp < art.sp) reason = 'Ausdauer ' + Math.floor(p.sp) + '/' + art.sp
     else if (learned && ally?.error) reason = ally.error
     else if (learned && state.cool > castBufferMs) reason = timer(state.cool)
-    use.disabled = !!reason
+    tree.hidden = selected !== 'F03' || !learned
+    tree.disabled = use.disabled = !!reason
     if (use.dataset.art !== selected) use.dataset.art = selected
     use.classList.toggle('aiming', own?.id === selected)
     if (own?.id === selected)

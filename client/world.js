@@ -657,7 +657,11 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
   const pace = air ? Math.max(speed, leapFloor) / Math.max(1, grade * 1.35) : speed * factor
   if (p.stunnedUntil > now || p.rootUntil > now) return 0
   const movement = p.fortressUntil > now ? 0.4 : p.slow > now ? 0.45 : p.aimUntil > now ? 0.62 : 1
-  return pace * movement * (p.avatarUntil > now ? 1.2 : 1)
+  const duel = p.duelUntil > now || p.arenaSpeed
+  const boost = (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
+    + (p.falconUntil > now ? 0.15 : 0)
+  const slow = p.caltropsUntil > now || p.volleyUntil > now ? 0.5 : 1
+  return pace * Math.min(movement, slow) * (1 + Math.min(duel ? 0.25 : 0.5, boost))
 }
 // Construction, spawns and land creatures still require dry ground.
 // canSwim accepts false (land only), true (land & water) or 'water' (aquatic creatures).

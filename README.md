@@ -1044,7 +1044,7 @@ Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält
 
 ### Entwicklung
 
-- `npm run kampfprobe` startet die [lokale Probe mit allen 25 Kriegerfähigkeiten und Meisterschuss](docs/KAMPFKUENSTE.md#lokale-kampfprobe) auf dem eigenen Rechner. Pro Start entsteht eine neue Testwelt mit eigenen Konten und Figuren. Links das Kriegerbuch öffnen, eine Fähigkeit auswählen und per Schaltfläche oder **Alt+K** erlernen oder auslösen.
+- `npm run kampfprobe` startet die [lokale Probe mit allen 50 Krieger- und Jägerfähigkeiten](docs/KAMPFKUENSTE.md#lokale-kampfprobe) auf dem eigenen Rechner. Pro Start entsteht eine neue Testwelt mit eigenen Konten und Figuren. Links das Kriegerbuch oder Jägerbuch öffnen, eine Fähigkeit auswählen und per Schaltfläche oder **Alt+K** erlernen oder auslösen. Für das Jägerbuch Bogen oder Armbrust ausrüsten. Bei Flächen auf den Boden tippen, zum Abbrechen **Escape** oder **Alt+K** drücken.
 - `npm test` prüft das Handbuch, die Spiellogik sowie einen lokalen Server mit zwei WebSocket-Clients, isoliertem Spielstand und Neustart.
 - `npm run lasttest` erzeugt eine leere Testwelt mit lokalen WebSocket-Spielern an fünf Orten. `npm run lasttest -- --platz` versammelt alle in Lichtfurt. Beide Durchläufe starten bei fünf Figuren und enden bei Überlast oder nach 120 Figuren. Mit gesetztem `TTS_HOME` kommen je Stufe zwei neue Sprachzeilen hinzu. [Messwerte und Grenzen](FEATURES.md#lasttest).
 - `npm run handbuch` erzeugt die Tabellen im [Handbuch](HANDBUCH.md) aus den gemeinsamen Spieldaten. Pflege den Status in [FEATURES.md](FEATURES.md) bei Änderungen mit.

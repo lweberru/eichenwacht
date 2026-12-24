@@ -43,7 +43,7 @@ function setup({ learn = true, distance = 2, shield = false, elite, player = fal
 test('Two starters, thirteen lessons, ten distinct manuals and no double spending', () => {
   const { g, p, send } = setup({ learn: false })
   assert.equal(ids.length, 25)
-  assert.deepEqual(p.arts, ['N01', 'N02'])
+  assert.deepEqual(p.arts, ['N01', 'N02', 'F01', 'F02'])
   Object.assign(p, { x: 0, z: 0 })
   const keys = ids.map(id => Object.keys(arts[id].learn)[0])
   assert.equal(keys.filter(k => k === 'gold').length, 13)
@@ -53,11 +53,11 @@ test('Two starters, thirteen lessons, ten distinct manuals and no double spendin
   assert.equal(p.bag.manualN25, 1)
   p.skills.blade = 65
   for (const art of [...ids, ...ids]) send('learnArt', { art })
-  assert.deepEqual(p.arts, ids)
-  assert.equal(p.bag.gold, 10)
+  assert.deepEqual(p.arts.filter(id => id.startsWith('N')), ids)
+  assert.equal(p.bag.gold, 648)
   assert.equal(p.bag.manualN25, undefined)
   const restored = new Game(JSON.parse(JSON.stringify(g.db)), { martial: true })
-  assert.deepEqual(restored.login('a', () => true).p.arts, ids)
+  assert.deepEqual(restored.login('a', () => true).p.arts.filter(id => id.startsWith('N')), ids)
 })
 
 for (const id of ids) test(id + ' · cost, deadline, repeated input and missing resources', () => {

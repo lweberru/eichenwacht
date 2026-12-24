@@ -6,17 +6,18 @@ import { sight, species } from '../client/depths.js'
 import { samePlane } from './instances.js'
 import { allied, friends } from './teams.js'
 import { interruptWindUp, isPhasedBoss } from './techniques.js'
+import { concealed, detects } from './karma.js'
 import { pursue } from './pursuit.js'
 
 export function trialEquipment(p) {
-  Object.assign(p.bag, { gold: 648, bow: 1, crossbow: 1, shield: 1, arrow: 40 })
+  Object.assign(p.bag, { gold: 1286, bow: 1, crossbow: 1, shield: 1, arrow: 40 })
   for (const key of Object.keys(martialItems)) p.bag[key] = /manual/i.test(key) ? 1 : 10
-  Object.assign(p.skills, { blade: 65, archery: 20, crossbow: 20 })
+  Object.assign(p.skills, { blade: 65, archery: 65, crossbow: 65 })
 }
 
 export function startBook(p) {
   p.arts ??= []
-  for (const id of ['N01', 'N02']) if (!p.arts.includes(id)) p.arts.push(id)
+  for (const id of ['N01', 'N02', 'F01', 'F02']) if (!p.arts.includes(id)) p.arts.push(id)
 }
 
 export const hasShield = p => !!equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee'
@@ -26,7 +27,9 @@ const living = p => p.hp > 0 && !p.death && !p.jail && !p.trip && !p.room
 const joined = (g, p, q) => p === q || (g.arena ? allied(p, q) : friends(p, q))
 const within = (p, q, r) => samePlane(p, q) && dist(p, q) <= r && sight(p, q)
 const stances = new Set(['N02', 'N08', 'N14', 'N18', 'N21', 'N25'])
-const fields = { N19: 'fearUntil', N18: 'fortressUntil', N25: 'avatarUntil', N10: 'stunnedUntil', N22: 'stunnedUntil' }
+const hunterStances = new Set(['F02', 'F15', 'F25'])
+const fields = { F02: 'windUntil', F15: 'scoutUntil', F25: 'falconUntil', F14: 'silencedUntil',
+  F04: 'rootUntil', F08: 'rootUntil', N19: 'fearUntil', N18: 'fortressUntil', N25: 'avatarUntil', N10: 'stunnedUntil', N22: 'stunnedUntil' }
 
 export function teamTarget(g, p, q, range) {
   const other = q && g.online.get(q.id)
@@ -36,12 +39,14 @@ export function teamTarget(g, p, q, range) {
 
 // Forced motion stops at the last clear sample. Never move a combatant through
 // a door, a protected boundary, a steep obstruction or deep water.
-function displace(g, p, m, pull) {
+function displace(g, p, m, id) {
+  const pull = id === 'N17'
+  const distance = id === 'F13' ? 5 : 4
   const d = dist(p, m)
   if (d < 0.01 || boss(m) || m.boat || m.mount || m.holding || m.type === 'guard') return 0
-  let length = pull ? Math.max(0, d - 1.65) : 4
+  let length = pull ? Math.max(0, d - 1.65) : distance
   if (m.elite) length *= 0.5
-  if (m.name) length = Math.min(length, pull ? 6 : 2.5) * g.war.forceScale(m)
+  if (m.name) length = Math.min(length, pull ? 6 : id === 'F13' ? 5 : 2.5) * g.war.forceScale(m)
   const obstacles = nearby(m, g.db.homes, length + 1)
   const k = (pull ? 1 : -1) / d
   const dx = (p.x - m.x) * k, dz = (p.z - m.z) * k
@@ -64,7 +69,7 @@ function displace(g, p, m, pull) {
 // Only short control deadlines and movement flags are needed by the client.
 export class WarriorEffects {
   list = []
-  bleedBudget = new WeakMap()
+  dotBudget = new WeakMap()
 
   constructor(game) {
     this.g = game
@@ -88,7 +93,7 @@ export class WarriorEffects {
     const at = this.g.now
     const until = at + duration
     const old = this.get(id, target)
-    if (!data.flash && old && id !== 'N01') {
+    if (!data.flash && old && !data.total && id !== 'F05') {
       if (old.until >= until && (old.strength || 0) >= (data.strength || 0)) return false
       this.remove(e => e === old)
     }
@@ -104,8 +109,8 @@ export class WarriorEffects {
     for (const e of this.list) {
       const { id, source, target, at, until, point, tick } = e
       if (until <= this.g.now || (!near(point || target) && target !== p && source !== p)) continue
-      if ((source !== p && source.invisibleUntil > this.g.now) ||
-          (target !== p && target.invisibleUntil > this.g.now)) continue
+      if ((source !== p && concealed(this.g, source) && !detects(this.g, p, source)) ||
+          (target !== p && concealed(this.g, target) && !detects(this.g, p, target))) continue
       actions.push({ id, from: source.id, to: target.id, active: true, at, until,
         tick: tick || undefined, radius: arts[id].radius, x: point?.x, z: point?.z })
     }
@@ -114,13 +119,17 @@ export class WarriorEffects {
     return this.list.some(e => e.id === 'N24' && e.until > this.g.now && joined(this.g, p, e.source) &&
       within(e.point, p, arts.N24.radius))
   }
-  power(p, pvp) {
+  marked(p, m) {
+    return this.list.some(e => e.id === 'F05' && e.source === p && e.target === m && e.until > this.g.now)
+  }
+  power(p, pvp, target, opening = false) {
     const shout = this.get('N13', p)
     const boost = (shout && joined(this.g, p, shout.source) ? 0.12 : 0) + (this.get('N25', p) ? 0.30 : 0)
-    return 1 + Math.min(pvp ? 0.30 : 0.60, boost)
+    return 1 + Math.min(pvp ? 0.30 : 0.60, boost +
+      (target && this.marked(p, target) ? 0.15 : 0) + (opening ? (pvp ? 0.12 : 0.25) : 0))
   }
   defense(p) {
-    return 1 - (this.get('N05', p)?.strength || 0)
+    return 1 - Math.max(this.get('N05', p)?.strength || 0, this.get('F11', p)?.strength || 0)
   }
   protection(e) {
     // Removing a shield during a stance must also remove its bonus.
@@ -136,7 +145,8 @@ export class WarriorEffects {
     return Math.max(pvp ? 0.55 : 0.30, factor)
   }
   healing(p, amount) {
-    return this.get('N11', p) ? amount * 0.60 : amount
+    if (this.get('N11', p) && !this.g.arena && !(p.duelUntil > this.g.now)) return amount * 0.60
+    return this.get('N11', p) || p.cloudUntil > this.g.now ? amount * 0.65 : amount
   }
   dodge(p, ranged, pvp) {
     if (!this.get('N14', p)) return false
@@ -179,12 +189,30 @@ export class WarriorEffects {
   release(p, will) {
     delete p.slow
     delete p.rootUntil
-    this.remove(e => e.id === 'N19' && e.target === p)
+    delete p.caltropsUntil
+    this.remove(e => ['N19', 'F04', 'F08'].includes(e.id) && e.target === p)
     if (will) {
       this.remove(e => e.target === p && (e.id === 'N10' || e.id === 'N22'))
       delete p.stunnedUntil
       p.willUntil = this.g.now + 2000
     } else p.rootImmune = this.g.now + 3000
+  }
+  root(p, m, id, ms) {
+    const now = this.g.now
+    if (boss(m) || m.willUntil > now || m.rootImmune > now || m.rootUntil > now) return false
+    if (m.elite) ms /= 2
+    if (m.name) {
+      ms = Math.min(ms, id === 'F04' ? 1800 : 1500) * this.forceScale(m)
+      if (!ms) return false
+      this.recordForce(m)
+      const s = this.g.online.get(m.id)
+      if (s) {
+        if (s.art?.end) this.g.cancelArt(s, 'Gefesselt.')
+        s.dx = s.dz = 0
+        s.goal = null
+      }
+    }
+    return this.add(id, p, m, ms)
   }
   stun(id, p, m, ms) {
     const g = this.g
@@ -209,6 +237,20 @@ export class WarriorEffects {
     const art = arts[id]
     const shield = hasShield(p)
     switch (id) {
+      case 'F09':
+        delete p.slow
+        delete p.caltropsUntil
+        this.flash(id, p, p)
+        break
+      case 'F19': {
+        const stealth = rank(p, 'stealth')
+        p.cloakUntil = g.now + (g.arena || p.duelUntil > g.now ? 8000 + 40 * stealth : 15000 + 100 * stealth)
+        const owner = g.online.get(p.id)
+        this.flash(id, p, p)
+        owner.pet = null
+        owner.run = false
+        break
+      }
       case 'N04':
         p.sp = Math.min(maxima(p).sp, p.sp + Math.round(maxima(p).sp * 0.30))
         this.flash(id, p, p)
@@ -248,22 +290,40 @@ export class WarriorEffects {
       return true
     }
     switch (id) {
+      case 'F08':
+        this.root(p, m, id, 3000)
+        break
+      case 'F14': {
+        const session = g.online.get(m.id)
+        if (session) {
+          g.cancelArt(session, 'Störschuss.')
+          delete session.pendingCast
+        } else interruptWindUp(g, m, p)
+        this.add(id, p, m)
+        break
+      }
+      case 'F03':
+      case 'F07':
       case 'N01': {
+        if (id === 'F03' && (g.statusRoll?.() ?? Math.random()) >= 0.75) break
+        const base = normal * (art.bleed || art.dot)
         this.remove(e => e.id === id && e.source === p && e.target === m)
-        const total = m.name ? Math.min(maxima(m).hp * 0.12, normal * art.bleed)
-          : Math.round(normal * art.bleed * (boss(m) ? 0.8 : 1))
-        this.add(id, p, m, 6000, { total, pulses: 0 })
+        const total = m.name ? Math.min(maxima(m).hp * 0.12, base)
+          : Math.round(base * (boss(m) ? 0.8 : 1))
+        this.add(id, p, m, art.duration || 6000, { total, pulses: 0 })
         break
       }
       case 'N03':
         if (!(m.willUntil > g.now)) m.slow = Math.max(m.slow || 0, g.now + art.slow * (m.brace > g.now ? 0.5 : 1))
         break
+      case 'F11':
       case 'N05':
         this.add(id, p, m, art.duration, { strength: 0.25 * (boss(m) ? 0.5 : m.elite ? 0.75 : 1) })
         break
+      case 'F13':
       case 'N07':
       case 'N17': {
-        const moved = displace(g, p, m, id === 'N17')
+        const moved = displace(g, p, m, id)
         this.flash(id, p, m)
         return moved > 0 || dealt > 0
       }
@@ -296,31 +356,42 @@ export class WarriorEffects {
     pursue(this.g, m, e.source, null, dt * 4, true)
     return true
   }
+  // Share one health budget across wounds, poison and fire. A cloud and
+  // a poisoned arrow from the same archer cannot both tick in one second.
+  dotDamage(p, m, id, damage) {
+    let budget = this.dotBudget.get(m)
+    if (!budget || budget.until <= this.g.now) {
+      budget = { left: Math.floor(maxima(m).hp * 0.05), until: this.g.now + 1000, sources: {} }
+      this.dotBudget.set(m, budget)
+    }
+    const kind = id === 'F21' ? 'F07' : id === 'F24' ? 'F03' : id
+    const sources = budget.sources[kind] ??= new Set()
+    if (sources.has(p) || sources.size >= 2) return 0
+    sources.add(p)
+    const allowed = Math.min(damage, budget.left)
+    budget.left -= allowed
+    return allowed
+  }
   pulse(e) {
     const { source: p, target: m, total } = e
     const g = this.g
-    if (m.name ? !g.canPvP(p, m) : !g.mobs.includes(m) || !g.hunts.canHit(p, m)) {
+    if (m.name ? !g.canPvP(p, m, true) : !g.mobs.includes(m) || !g.hunts.canHit(p, m)) {
       this.remove(v => v === e)
       return
     }
-    while (e.pulses < 6 && g.now >= e.at + (e.pulses + 1) * 1000 && living(m)) {
+    const ticks = (e.until - e.at) / 1000
+    while (e.pulses < ticks && g.now >= e.at + (e.pulses + 1) * 1000 && living(m)) {
       const n = ++e.pulses
-      let damage = Math.round(n * total / 6) - Math.round((n - 1) * total / 6)
+      let damage = Math.round(n * total / ticks) - Math.round((n - 1) * total / ticks)
       if (m.name) {
         const hp = maxima(m).hp
-        let budget = this.bleedBudget.get(m)
-        if (!budget || budget.until <= g.now) {
-          budget = { left: Math.floor(hp * 0.05), until: g.now + 1000 }
-          this.bleedBudget.set(m, budget)
-        }
-        damage = Math.min(damage, budget.left, Math.floor(hp * 0.12) - (e.spent || 0))
-        budget.left -= damage
+        damage = this.dotDamage(p, m, e.id, Math.min(damage, Math.floor(hp * 0.12) - (e.spent || 0)))
         e.spent = (e.spent || 0) + damage
       }
       if (damage <= 0) continue
-      g.event(m, 'bleed', m, damage)
+      g.event(m, e.id === 'F03' ? 'burn' : e.id === 'F07' ? 'poison' : 'bleed', m, damage)
       g.hit(p, m, damage, false, false, true)
-      this.flash('N01', p, m, true)
+      this.flash(e.id, p, m, true)
     }
   }
   tick() {
@@ -328,6 +399,9 @@ export class WarriorEffects {
     if (!this.list.length) return
     this.remove(e => !living(e.source) || (!e.flash && !living(e.target)) ||
       g.online.get(e.source.id)?.match || e.source.instance !== e.instance || !samePlane(e.source, e.target) ||
+      (e.id === 'F05' && (!within(e.source, e.target, g.viewRange(e.source)) ||
+        (concealed(g, e.target) && !detects(g, e.source, e.target)))) ||
+      (hunterStances.has(e.id) && weapons[e.source.weapon]?.group !== 'ranged') ||
       (stances.has(e.id) && weapons[e.source.weapon]?.group !== 'melee'))
     for (const e of this.list.filter(e => e.total && g.now >= e.at + (e.pulses + 1) * 1000)) this.pulse(e)
     this.remove(e => e.until <= g.now)

@@ -1,3 +1,4 @@
+import { reveal } from './karma.js'
 import { perform } from './performance.js'
 import { petStats, roster } from '../client/companions.js'
 import { mounts } from '../client/mounts.js'
@@ -45,7 +46,7 @@ function challenge(game, s, nearby, err) {
   if (!targets.length) return err('Kein verspottbarer Gegner im Umkreis von ' + taunt.radius + ' m.')
   p.sp -= taunt.cost
   p.hidden = 0
-  delete p.invisibleUntil
+  reveal(game, p)
   game.engage(p)
   recharge(p, taunt.key, now, taunt.cooldown)
   for (const m of targets) {
@@ -141,6 +142,7 @@ export function ability(game, s, k, pay) {
     p.explored.push(tile)
     if (p.explored.length > 32) p.explored = p.explored.slice(-32)
   } else if (k === 'hide') {
+    if (game.martial && (p.invisibleUntil > now || p.hideBlockedUntil > now)) return err('Nach der Aufdeckung 8 s warten.')
     if (safe(p) || now - (p.lastHit || 0) < 6000)
       return err('Nur in der Wildnis, 6 s nach dem letzten Treffer.')
     p.hidden = now + 10000 + bonus * 250
@@ -194,7 +196,7 @@ export function ability(game, s, k, pay) {
     if (!foes.length) return err('Kein geeigneter gewöhnlicher Gegner innerhalb von ' + radius + ' m.')
     if (p.sp < 12) return err('12 Ausdauer benötigt.')
     if (k === 'discord') {
-      delete p.invisibleUntil
+      reveal(game, p)
       game.engage(p)
     }
     p.sp -= 12

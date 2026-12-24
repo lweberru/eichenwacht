@@ -335,6 +335,7 @@ export function createView(canvas) {
   veiled.transparent = true
   veiled.opacity = 0.38
   veiled.depthWrite = false
+  const silhouette = new T.MeshStandardMaterial({ color: 0x86cff8, transparent: true, opacity: 0.38, depthWrite: false })
   const faint = new T.MeshLambertMaterial({
     vertexColors: true,
     transparent: true,
@@ -975,7 +976,7 @@ export function createView(canvas) {
     stances.clear()
     disruptions.clear()
     if (state.artActions) for (const action of state.artActions) {
-      if (!action.active) preparations.set(action.from, action)
+      if (!action.active && !action.armed) preparations.set(action.from, action)
       else if (action.id === 'N18' || action.id === 'N14') stances.set(action.from, action)
       else if (action.id === 'N10' || action.id === 'N22') disruptions.set(action.to, action)
     }
@@ -1085,8 +1086,16 @@ export function createView(canvas) {
             : animal(role)
         if (resident && previous?.speech) m.speech = previous.speech
         if (remote.type === 'guard') m.scale.multiplyScalar(1.11)
-        if (!useRealistic && remote.type === 'player' && (remote.id === p.id || remote.karma < 0)) {
-          const surface = remote.id === p.id ? (remote.veiled ? veiled : foreground) : outlaw
+        if (useRealistic && remote.veiled) {
+          // The server only includes the wearer and silhouettes this viewer has detected.
+          m.children[0].traverse(piece => {
+            if (piece.isMesh && !piece.material.transparent) {
+              piece.material = silhouette
+              piece.castShadow = false
+            }
+          })
+        } else if (!useRealistic && remote.type === 'player' && (remote.veiled || remote.id === p.id || remote.karma < 0)) {
+          const surface = remote.veiled ? veiled : remote.id === p.id ? foreground : outlaw
           // Keep the rider's outline or karma tint off horses and vehicles.
           m.children[0].traverse((piece) => {
             if (piece.material?.isMeshStandardMaterial) piece.material = surface
@@ -1129,23 +1138,32 @@ export function createView(canvas) {
         m.charge = art ? Math.max(0, Math.min(1, (time - art.at) / Math.max(1, art.until - art.at))) : 0
         m.stance = stances.get(remote.id)?.id
         m.stagger = disruptions.get(remote.id)?.id
-        if (art?.id === 'F12') {
-          const draw = Math.min(0.57, Math.max(0, (clock - art.at) / 1000))
-          m.motion = { weapon: remote.weapon, slot: -1, ms: 1000, began: t - draw, aiming: true }
+        const skill = art && arts[art.id]
+        if (skill?.cost.arrow) {
+          // Wind to just before release. Series repeat on the server's shot interval.
+          const age = Math.max(0, clock - art.at)
+          const draw = skill.interval && age > skill.windup
+            ? ((age - skill.windup) % skill.interval) / skill.interval
+            : age / Math.min(skill.windup, 580)
+          m.motion = { weapon: remote.weapon, slot: -1, ms: 1000, began: t - 0.57 * Math.min(1, draw), aiming: true }
         } else if (m.motion?.aiming) m.motion = null
+        else if (m.motion?.art && !m.motion.ms && arts[m.motion.art]?.cost.arrow) {
+          // The projectile has already left the bow. Only play the follow-through.
+          m.motion.ms = 540
+          m.motion.began -= 0.58 * 0.54
+        }
       }
       m.visible = inView && !(axes.eyes && remote.id === p.id)
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
       m.position.x = o.x
       m.position.z = o.z
-      // Rescue uses authoritative horizontal positions. Only the vertical
-      // arc and airborne pose are visual additions, after the 100 ms run-up.
-      const rescue = m.preparing === 'N15' ? preparations.get(remote.id) : null
-      const jumpPhase = rescue
-        ? Math.max(0, Math.min(1, (time - rescue.at - arts.N15.windup) / arts.N15.travel))
+      // Rescue and evasion only add a vertical arc to authoritative positions.
+      const vault = m.preparing === 'N15' || m.preparing === 'F09' ? preparations.get(remote.id) : null
+      const jumpPhase = vault
+        ? Math.max(0, Math.min(1, (time - vault.at - arts[vault.id].windup) / arts[vault.id].travel))
         : leapPhase(remote, time)
-      const jump = rescue ? 4 * jumpPhase * (1 - jumpPhase) : leap(remote, time)
+      const jump = vault ? 4 * jumpPhase * (1 - jumpPhase) : leap(remote, time)
       if (state.artActions) m.markHeight = (creature?.height || (remote.elite ? 3.35 : 1.94)) * (eliteScale[remote.elite] || 1) + 0.48
       const sprinting =
         remote.type === 'player'

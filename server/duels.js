@@ -155,6 +155,8 @@ export class Duels {
         'lastAttack',
         'engagedUntil',
         'cooldowns',
+        'cloakUntil', 'windUntil', 'falconUntil', 'scoutUntil', 'volleyUntil', 'hideBlockedUntil',
+        'silencedUntil', 'smokeUntil', 'suppressedUntil', 'cloudUntil', 'caltropsUntil',
         'avatarUntil', 'stunnedUntil', 'fearUntil', 'fortressUntil', 'rootUntil', 'willUntil',
         'forceAgain', 'forceImmune', 'stunImmune', 'rootImmune', 'artLock',
         'leap',
@@ -163,6 +165,7 @@ export class Duels {
         'duelUntil',
       ])
         delete p[key]
+      if (arena.martial) p.arenaSpeed = true
       const side = l.mode === 'solo' ? p.id : e.side ? 'Rot' : 'Blau'
       const a = (i / entries.length) * 2 * Math.PI
       Object.assign(p, maxima(p), {
