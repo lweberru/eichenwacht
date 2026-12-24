@@ -30,6 +30,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **24. Dezember 2026** ging **1.3.1** aus [722f4e1](https://github.com/lweberru/eichenwacht/commit/722f4e154eaab1155c2928e33615ffffc7bf8aa3) mit 72 begehbaren Verlieszellen und neun Rettungsaufträgen live. 1.155 Tests bestanden. In Chromium wurde der Weg vom Aushang zur Truhe und zur Rettung geprüft. In allen 45 möglichen regulären Hinterhalten gelangte mindestens eine Wache bis zur Figur. Der Test auf einem echten iPad steht noch aus.
+
+Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Die kontrollierten Konten, Figuren, Gegenstände, Aufträge, Siegel, Atlanten und Monsterpositionen stimmten beim Neustart überein. HTTPS und WebSocket meldeten Build `31ce9dad6065…`. 14 geänderte Clientskripte, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Dungeons · 1.3.0
+
 Am **24. Dezember 2026** wurde **1.3.0** aus [574d877](https://github.com/lweberru/eichenwacht/commit/574d87774cec42e50cce30d94fae7365b532560c) veröffentlicht. Alle **1.152 Tests** und die Handbuchprüfung sind bestanden. Die vier Eingänge und Innenräume wurden mit Testfigur und Gegnern in einer isolierten Chromium-Sitzung geprüft. Leistung auf dem iPad und Schwierigkeit der neuen Gegnergruppen bleiben offen für die Praxisprüfung.
 
 Sicherung mit Prüfsumme, isoliertes Laden und Vergleich beim Neustart waren erfolgreich. Die geprüften Figuren, Siegel, Atlanten und vorhandenen Monstergruppen wurden übernommen. Genau 159 neue Positionen kamen hinzu. HTTPS und WebSocket meldeten Build `425ecb0301bd…`. Alle 14 geänderten Clientdateien entsprachen dem getesteten Stand. Beide Handbücher und die Spielseite mit Diagnose waren erreichbar. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
