@@ -1,3 +1,5 @@
+import { trialPanel } from './martialTrial.js'
+let trial
 import { initLanguages, receivePreferences, t } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
@@ -94,6 +96,8 @@ function leave() {
   gestures.setPlaying(false)
   ready = false
   state = null
+  trial?.remove()
+  trial = undefined
   player = null
   hover = null
   focus = null
@@ -435,6 +439,13 @@ function connect() {
           : 'Figuren verwalten · /admin'
       }
       state = m
+      if (m.artActions) {
+        trial ??= trialPanel(send, () => focus || undefined)
+        trial.update(m)
+      } else if (trial) {
+        trial.remove()
+        trial = undefined
+      }
       editor.update(m)
       anchor = performance.now()
       motion.push(m, anchor)
@@ -620,6 +631,11 @@ window.addEventListener('keydown', (e) => {
   if (e.altKey && number) {
     e.preventDefault()
     if (!e.repeat) ui.chooseSlot(number.slot)
+    return
+  }
+  if (trial && e.altKey && e.code === 'KeyK' && !e.ctrlKey && !e.metaKey && !ui.page) {
+    e.preventDefault()
+    if (!e.repeat) trial.use()
     return
   }
   if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -1067,6 +1083,14 @@ function walk(dt, now, arr) {
     const pos = line && journey(line, trip.departure, state.now + Math.min(150, now - anchor))
     Object.assign(p, pos || { x: state.me.x, z: state.me.z, a: state.me.a })
     goal = null
+    return
+  }
+  if (state.artActions?.some(a => a.id === 'N03' && a.from === p.id)) {
+    goal = null
+    const f = 1 - Math.exp(-dt * 32)
+    p.x += (state.me.x - p.x) * f
+    p.z += (state.me.z - p.z) * f
+    p.a = state.me.a
     return
   }
   if (state.saddle) {

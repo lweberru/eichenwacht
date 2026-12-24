@@ -361,7 +361,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] Planungsstand vom 24.12.2026 · [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) mit 25 Nahkampf- und 25 Fernkampffähigkeiten. Entscheidungen D1–D6 bestätigt. Die Umsetzung ab P02 und alle Abnahmemessungen stehen aus.
+- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · Am 24.12.2026 wurde P02 in einer isolierten [Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) spielbar. N03 und F12 nutzen dauerhaftes Lernen, aktive Waffenränge, Kosten und gemeinsame Aktionspausen. Alle 719 Tests einschließlich 16 neuer Prüfungen, Handbuchprüfung sowie Touch- und Tastaturprüfungen in Chromium bestanden. Offen sind P03–P09 einschließlich der Abnahme beider Bücher auf dem iPad Air. Live bleibt 1.1.9.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.

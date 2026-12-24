@@ -1195,7 +1195,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
 
     // Smooth crouch for flower/herb picking ('gather'), stealth, and crouching activities!
     const gatherCrouch = workWeapon === 'gather' ? smoothBell * 0.44 : weapon === 'gather' && hit > 0.02 ? hit * 0.36 : 0
-    const squat = Math.max(sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch)
+    const squat = Math.max(root.preparing === 'F12' ? bowActive * 0.5 + xbowActive * 0.5 : 0, sneak * 0.28, (task?.squat || 0) * taskW, gatherCrouch)
     if (!rider && water <= 0.25 && squat > 0.01) {
       bodyWrap.position.y -= squat * 0.46
       bodyWrap.rotation.x += squat * 0.36
@@ -1232,7 +1232,7 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     poseWorld('pelvis', squat * 0.28, rider ? 0 : k * (root.strolling ? 0.008 : 0.07) * (1 - water) + bowYaw * 0.3 + workYaw * 0.25 + taskYaw * 0.25, 0)
     poseWorld(
       'spine_01',
-      breath + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
+      breath + (root.preparing === 'N03' ? 0.38 : 0) + footRun * 0.115 + airborne * 0.08 + workPitch * 0.4 + taskPitch * 0.45 + lean,
       -k * (rider ? 0.014 : 0.07 + 0.08 * footRun) + bowYaw * 0.32 + workYaw * 0.35 + taskYaw * 0.35,
       0,
     )

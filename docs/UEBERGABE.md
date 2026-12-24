@@ -6,9 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Geplante Kampfkünste · 24.12.2026
+## Kampfkünste in Entwicklung · 24.12.2026
 
-[Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. P01 ist abgeschlossen. D1–D6 sind als Konzept bestätigt. Nach einem ausdrücklichen Umsetzungsauftrag beginnt P02 mit dem Vergleichsstand 1.1.9 und den Proben N03 und F12. Noch kein Spielcode, keine Grafikproduktion und keine Abnahmemessungen für 1.2.0.
+[Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. D1–D6 sind bestätigt.
+
+**Entwicklungsstand P02** · Die [lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) startet mit `npm run kampfprobe`. Sie nutzt eine eigene Welt und Testfiguren. Lernen, Kosten, Zielprüfung, Abbruch, Aktionspause, Speicherung sowie N03 und F12 sind in der Probe enthalten. Alle 719 Tests einschließlich der 16 Prüfungen in `tests/martial.test.js`, die Handbuchprüfung und die Browserproben mit Touch und Alt+K sind bestanden. N03 und F12 bleiben bis zur Endabnahme offen. **Als Nächstes P03** mit N01 und N02. Die Live-Welt bleibt bei 1.1.9. P09 erfordert einen gesonderten Auftrag.
 
 ## Letzter bestätigter Stand
 

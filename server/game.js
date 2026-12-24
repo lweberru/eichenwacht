@@ -4,6 +4,7 @@ import { replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
+import { requestArt, advanceArt, interruptArt, changedWeapon, artView } from './martial.js'
 import { airTime, mountAirTime, mountLeapCooldown, leap, slope, altitude } from '../client/relief.js'
 import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTaming } from './taming.js'
 import { Cups } from './cups.js'
@@ -182,12 +183,16 @@ export class Game {
   lootRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
     this.db = { players: {}, homes: [], offers: [], loot: [], ...data }
+    // Local course switches are never part of editable or persisted world settings.
+    const { martial, trialKit, ...worldRules } = rules
+    this.martial = martial === true
+    this.trialKit = this.martial && trialKit === true
     this.rules = {
       pvp: true,
       harvest: 1,
       weather: 'auto',
       registration: true,
-      ...rules,
+      ...worldRules,
       ...this.db.settings,
     }
     for (const p of Object.values(this.db.players))
@@ -427,6 +432,11 @@ export class Game {
       karma: startingKarma,
     })
     initialize(p)
+    if (this.trialKit) {
+      Object.assign(p.bag, { gold: 22, bow: 1, crossbow: 1, powerBalm: 10, arrow: 40, masterTip: 10, masterManual: 1 })
+      Object.assign(p.skills, { blade: 4, archery: 20, crossbow: 20 })
+      prepare(p, gear.bow)
+    }
     this.teams.characters.set(p.id, p)
     return p
   }
@@ -461,6 +471,7 @@ export class Game {
     const s = { p, send, dx: 0, dz: 0, run: false, next: 0, greetAt: this.now + 800 }
     if (p.trip) advanceTrip(s, this.now)
     if (prior) s.next = prior.next
+    if (this.martial && p.artLock > this.now) s.next = Math.max(s.next, p.artLock)
     if (!town(p) && !p.room?.royal && !p.room?.venue && !p.trip && !p.death) p.exposed = true
     this.presence++
     this.teams.reconnect(p)
@@ -492,6 +503,7 @@ export class Game {
     if (this.online.get(p.id) !== s) return
     this.rankedAt = 0
     this.presence++
+    if (s.art) interruptArt(this, s)
     this.duels.disconnect(s)
     this.trading.cancel(p.id, 'Handel abgebrochen.')
     this.teams.depart(s, disconnected)
@@ -802,6 +814,7 @@ export class Game {
     if (p.trip && m.op !== 'chat') return
     if (m.op === 'skill' && typeof m.skill !== 'string') return
     if (m.op === 'leap') {
+      if (s.art) return err('Während der Vorbereitung nicht möglich.')
       if (p.room || p.boat || s.saddle || swimming(p, this.elements.ice))
         return err('Springen geht an Land auf festem Boden.')
       if (!ready(this, p, 'leap')) return
@@ -824,6 +837,7 @@ export class Game {
       s.dz = m.dz / len
       s.run = m.run === true
       if (s.dx || s.dz || s.goal) {
+        if (s.art?.art.stationary) interruptArt(this, s, 'Bewegung.')
         delete s.innSeat
         delete s.bench
       }
@@ -1013,6 +1027,7 @@ export class Game {
       if (v.damage && combatTime(p, now)) return weaponLocked()
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      if (this.martial) changedWeapon(this, s)
       perform(this, p, m.activate ? 'draw' : 'dress')
       this.rankedAt = 0
       return
@@ -1025,6 +1040,7 @@ export class Game {
       perform(this, p, 'dress')
       delete p.equipment[place]
       reconcile(p)
+      if (this.martial) changedWeapon(this, s)
       this.rankedAt = 0
       return
     }
@@ -1046,9 +1062,15 @@ export class Game {
       }
       if (p.weapon !== k) perform(this, p, 'draw')
       p.weapon = k
+      if (this.martial) changedWeapon(this, s)
       return
     }
     if (s.saddle) finishSeat(this, s)
+    if (m.op === 'art' || m.op === 'learnArt') {
+      if (this.martial) requestArt(this, s, m, pay, castBufferMs)
+      return
+    }
+    if (s.art) return
     if (s.saddle || now < s.next) {
       if (m.op !== 'cast') return
       // Retain only the latest ready spell and its original target. No
@@ -1644,7 +1666,7 @@ export class Game {
       return attempt(this, s, o, pay)
     }
   }
-  enemy(p, id, range, heading) {
+  enemy(p, id, range, heading, locked) {
     if (p.room || (depthAt(p) && safe(p))) return null
     const guard = this.watch.posts.find(
       (m) => this.watch.target(p, m) && (!id || m.id === id) && reach(p, m, range),
@@ -1660,7 +1682,10 @@ export class Game {
       )
       if (farmer) return farmer
     }
-    const choices = this.mobs.filter(
+    // A prepared attack retains one object. Avoid filtering the entire
+    // spawn list every tick, and never accept a replacement with the same ID.
+    const pool = locked ? (!locked.name && this.mobs.includes(locked) ? [locked] : []) : this.mobs
+    const choices = pool.filter(
       (o) => o.hp > 0 && samePlane(p, o) && (species[o.type].dmg || angry(o, p, this.now)),
     )
     const other = id && this.online.get(id)?.p
@@ -1983,9 +2008,12 @@ export class Game {
     }
     for (const s of this.online.values()) {
       const { p, dx, dz } = s
+      const usingArt = !!s.art
+      if (usingArt) advanceArt(this, s, pay)
+      if (p.artLock && p.artLock <= now) delete p.artLock
       const pending = s.pendingCast
       if (pending && (p.death || s.match || p.hp <= 0 || p.trip || p.jail || s.saddle ||
-          p.weapon !== 'magic' || s.next !== pending.at || now - pending.at > castBufferMs))
+          p.weapon !== (pending.weapon || 'magic') || s.next !== pending.at || now - pending.at > castBufferMs))
         delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
       if (p.lifeflow) pulseLife(this, p)
@@ -2011,7 +2039,7 @@ export class Game {
       if (p.fire?.until <= now) delete p.fire
       if (s.saddle) finishSeat(this, s)
       const vessel = this.boats.active(p)
-      const active = !s.saddle && now - s.movingAt < 1600 && (dx || dz)
+      const active = !usingArt && !s.art && !s.saddle && now - s.movingAt < 1600 && (dx || dz)
       const airborne = !vessel && leap(p, now) > 0
       const inWater = !vessel && !airborne && swimming(p, this.elements.ice)
       let gained = 0
@@ -2424,14 +2452,17 @@ export class Game {
     // next writable tick, including when the very first snapshot was dropped.
     if (s.send(frame) === false && frame.survey) s.chart.refresh = 0
   }
-  snapshot(s) {
-    if (s.match) return this.duels.snapshot(s)
-    const { p } = s
-    const range = p.room
+  viewRange(p) {
+    return p.room
       ? 30
       : depthAt(p)
         ? visibility(p, this.now)
         : 48 - darkness(this.now) * (burning(p, this.now) ? 18 : 35)
+  }
+  snapshot(s) {
+    if (s.match) return this.duels.snapshot(s)
+    const { p } = s
+    const range = this.viewRange(p)
     const near = (o) => samePlane(p, o) && dist(p, o) < range && (!depthAt(p) || sight(p, o))
     const bench = benchPose(s)
     const entities = (p.room?.royal ? court : this.quests.people)
@@ -2600,6 +2631,7 @@ export class Game {
         guildmate: guildmates(p, this.teams.characters.get(b.ownerId)) || undefined,
         reserved: claim?.until > this.now,
       })),
+      artActions: this.martial ? artView(this, p, near) : undefined,
       cool: Math.max(0, s.next - this.now),
     }
   }

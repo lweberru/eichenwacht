@@ -1585,3 +1585,40 @@ main .tabs {
   color: #b6d4c8;
 }
 #panel .home-link b { color: #8af2cf; white-space: nowrap; }
+
+#martial-trial {
+  position: absolute;
+  left: 2%;
+  top: 44%;
+  display: grid;
+  gap: 5px;
+  max-width: 250px;
+  color: #ffdd91;
+  text-shadow: 0 1px 3px #000;
+  font-size: 13px;
+}
+#martial-trial strong, #martial-trial output {
+  padding: 4px 10px;
+  background: #101825e8;
+  border-radius: 6px;
+  width: fit-content;
+}
+#martial-trial output { background: #8e2417; color: white; }
+#martial-trial button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  padding: 6px 12px;
+  min-height: 50px;
+  background: linear-gradient(120deg, #253743, #121620);
+  border: 1px solid #dcb771;
+  color: #ffe2aa;
+}
+#martial-trial button[data-art=F12] svg { color: #86e9ec; }
+#martial-trial small { display: block; color: #e8dfcd; font-size: 12px; }
+#martial-trial button.aiming {
+  opacity: 1;
+  background: linear-gradient(90deg, #175155 var(--progress), #121620 var(--progress));
+}
+#hud #martial-trial[hidden], #hud #martial-trial [hidden] { display: none; }

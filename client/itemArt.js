@@ -71,6 +71,10 @@ register(
 `,
 )
 register('armory.svg', 3, 'helm legs boots shoulders gorget cloak ring amulet bracers')
+// Temporary inventory illustrations for the isolated course.
+artwork.set('powerBalm', artwork.get('might'))
+artwork.set('masterTip', artwork.get('arrow'))
+artwork.set('masterManual', artwork.get('scroll'))
 artwork.set('lifeflow', 'background-image:url(art/lebensstrom.svg);background-size:cover')
 artwork.set('light', 'background-image:url(art/laternenlicht.svg);background-size:cover')
 artwork.set('portal', 'background-image:url(art/teamportal.svg);background-size:cover')

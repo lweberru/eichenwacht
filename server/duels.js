@@ -122,7 +122,7 @@ export class Duels {
   // characters live in the persistent world, including in the middle of a save.
   start(l, entries) {
     const g = this.g
-    const arena = new g.constructor({ spawns: [] })
+    const arena = new g.constructor({ spawns: [] }, { martial: g.martial })
     arena.now = g.now
     arena.arena = true
     arena.mobs = []
@@ -196,6 +196,7 @@ export class Duels {
     const { fighter } = players.get(s)
     if (
       combatOps.has(m.op) ||
+      (m.op === 'art' && arena.martial) ||
       (m.op === 'act' && [1, 2, 3, 8].includes(m.key)) ||
       (m.op === 'cast' && m.spell !== 'recall') ||
       (m.op === 'skill' && ['meditation', 'music'].includes(m.skill))

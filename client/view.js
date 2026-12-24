@@ -1,3 +1,4 @@
+import { martialFX } from './martialFX.js'
 import { fellTree, obscuresPlayer } from './treeGrowth.js'
 import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
@@ -226,6 +227,7 @@ export function createView(canvas) {
     scene.add(m)
   }
   const glowTex = auraTexture()
+  let martial
   const magic = sorcery(scene, glowTex, (id) => actors.get(id)?.position)
   function glow(color, size, x, y, z) {
     const m = new T.Sprite(
@@ -1109,6 +1111,14 @@ export function createView(canvas) {
         scene.add(m)
       }
       if (remote.saddle) m.motion = null
+      if (remote.type === 'player' && (state.artActions || m.preparing)) {
+        const art = state.artActions?.find(a => a.from === remote.id)
+        m.preparing = art?.id
+        if (art?.id === 'F12') {
+          const draw = Math.min(0.57, Math.max(0, (clock - art.at) / 1000))
+          m.motion = { weapon: remote.weapon, slot: -1, ms: 1000, began: t - draw, aiming: true }
+        } else if (m.motion?.aiming) m.motion = null
+      }
       m.visible = inView && !(axes.eyes && remote.id === p.id)
       if (creature && inView) applyDetail(m, rangeToPlayer, selected)
       const distance = Math.hypot(o.x - m.position.x, o.z - m.position.z)
@@ -1309,6 +1319,8 @@ export function createView(canvas) {
     float(state.work, state.now, actors.get(p.id), axes.eyes)
     magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined)
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)
+    if (state.artActions?.length) martial ??= martialFX(scene, actors, glowTex, camera)
+    martial?.(state.artActions, clock)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {
       const actor = actors.get(p.id)

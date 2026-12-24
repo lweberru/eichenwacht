@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · Nur Planung.** Basis [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9). D1–D6 sind als Konzept bestätigt. Zahlen sind vereinbarte Ausgangswerte für die spätere Erprobung. Die Haken bei D1–D6 bestätigen Entscheidungen. Spielcode, Grafiken, Tests und Veröffentlichung stehen aus.
+**Stand 24.12.2026 · P02 abgeschlossen.** Auf Basis von [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9) sind Ansturm und Meisterschuss in der [lokalen Kampfprobe](#lokale-kampfprobe) spielbar. D1–D6 bleiben die Grundlage. Die Einzelhaken N03 und F12 bleiben bis zur vollständigen Abnahme offen. Live läuft weiterhin 1.1.9.
 
-**Nächster Schritt P02 · erst nach Umsetzungsauftrag.** Vergleichsstand 1.1.9 sichern und N03 Ansturm sowie F12 Meisterschuss in einer isolierten Welt erproben. Kein laufender Produktionsauftrag.
+**Nächster Schritt P03** · Kriegerbuch vervollständigen. Mit N01 und N02 die ersten Startfähigkeiten und die Regeln für Blutung und Schutz prüfen. Das vollständige Lernangebot folgt in P05, die endgültige Bedienung und Grafik in P06. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -34,7 +34,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 
 - [x] P00 Konzept, 50 Fähigkeitseinträge, Grafikumfang und Übergabe festhalten.
 - [x] P01 D1–D6 entschieden und 1.1.9 als Vergleichsbasis dokumentiert. Die Messläufe gehören zu P02 und P08.
-- [ ] P02 Gemeinsame Regeln für Lernen, Ziele, Aktionspause, Kosten, Zustände, Speichern und Wiederanmeldung. Zuerst eine kleine spielbare Probe mit N03 und F12 in einer isolierten Welt.
+- [x] P02 Gemeinsame Regeln für Lernen, Ziele, Aktionspause, Kosten, Zustände, Speichern und Wiederanmeldung. Zuerst eine kleine spielbare Probe mit N03 und F12 in einer isolierten Welt.
 - [ ] P03 Kriegerbuch vervollständigen. Siehe N01–N25.
 - [ ] P04 Jägerbuch vervollständigen. Siehe F01–F25.
 - [ ] P05 Lehrer, Einführung, Unterricht, Lehrbücher, Beute, Herstellung, Handel und Startvorräte.
@@ -54,7 +54,7 @@ Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Te
 - [x] D5 **Kombinationen** · [Zwölf persönliche Folgen und sechs Gruppenaktionen](#kombinationen).
 - [x] D6 **Umfang und Abnahme** · [Lehrer und Lernwege](#fortschritt-und-rollen), [Grafiklose](#grafiklose) und [Messziele](#abnahmekriterien).
 
-**Vergleichsstand 1.1.9.** Die 25 Buchzauber und 24 Spezialangriffe bleiben als Referenz erhalten. Waffen verwenden die Grundpausen aus `client/progression.js`, ihre individuellen Werte aus `client/equipment.js` und im PvP die zeitabhängige Berechnung in `server/combat.js`. Die neuen Regeln ergänzen diesen Stand. Vergleichsmessungen liegen noch nicht vor.
+**Vergleichsstand 1.1.9.** Die 25 Buchzauber und 24 Spezialangriffe bleiben als Referenz erhalten. Waffen verwenden die Grundpausen aus `client/progression.js`, ihre individuellen Werte aus `client/equipment.js` und im PvP die zeitabhängige Berechnung in `server/combat.js`. Die neuen Regeln ergänzen diesen Stand. Erste [Einzelmessungen](#lokale-kampfprobe) liegen vor. Die Vergleichskämpfe in P08 stehen aus.
 
 ## Fortschritt und Rollen
 
@@ -501,6 +501,27 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 - [ ] T07 Siege, Kampfdauer, Zeit ohne Gegenwehr, Fluchten, verbleibende Ressourcen, Kosten in Gold und Materialsammelzeit pro Kampf getrennt für Einzelgegner, Gruppen, Champions, Bosse und PvP auswerten. Zielrichtung bei gleichwertigen Figuren ist 52:48 für Krieger gegen Schützen, Schützen gegen Magier und Magier gegen Krieger, Spiegelduelle 50:50. Stichprobengröße und Unsicherheit ausweisen. Keine pauschale Erhöhung von Monsterleben oder -schaden.
 - [ ] T08 Bestehende Prüfungen wie `tests/tactical_combat.test.js`, `tests/blade_balance.test.js`, `tests/effects3d.test.js`, `tests/touchplay.test.js` ergänzen. Neue Tests in die explizite Liste aufnehmen. Gesamtlauf, Handbuch, Browser und echtes iPad Air getrennt belegen.
 
+## Lokale Kampfprobe
+
+1. Im Projektordner `npm run kampfprobe` starten und [die lokale Spielwelt](http://127.0.0.1:8092/spielen) öffnen. Jeder Start verwendet ein eigenes temporäres Verzeichnis. Ein normaler Start mit `npm start` aktiviert die Probe nicht.
+2. Ein lokales Testkonto und eine Figur anlegen. Die Probe gibt neuen Figuren Schwertkampf 4, Bogen und Armbrust je 20, zwei Fernwaffen, 22 Gold, ein Lehrbuch, 10 Kraftsalben, 40 Pfeile und 10 Meisterspitzen. Dieser Vorrat gilt nur für die Probe.
+3. In Lichtfurt links Ansturm für 12 Gold lernen und das Lehrbuch für Meisterschuss lesen. Die Schaltflächen ersetzen vorläufig den Unterricht und die Buchbedienung. Im Charakterfenster die passende Waffe wählen. Zum Wechsel das Kampfende abwarten.
+4. Außerhalb des Schutzgebiets ein Monster anvisieren. Die Schaltfläche der aktiven Waffe antippen oder **Alt+K** drücken. Ansturm bei 4–12 m auf freier Strecke testen. Zum Meisterschuss höchstens 30 m entfernt stehen bleiben. Danach den Versuch wiederholen und beim Zielen loslaufen. Beide Munitionsarten müssen erhalten bleiben, die gemeinsame Pause dauert 2 s.
+5. Mit derselben Figur erneut anmelden. Gelerntes und laufende Pausen bleiben innerhalb dieser Welt erhalten. Eine begonnene Aktion wird bei der Abmeldung verworfen. Ein neuer Serverstart erzeugt eine neue Welt.
+
+**Code für die nächste Etappe** · Werte in `client/martial.js`, Regeln und Aktionsablauf in `server/martial.js`, Eingabe und Takt in `server/game.js`, Geschossflug in `server/projectiles.js`. Die vorläufige Bedienung liegt in `client/martialTrial.js`, die Effekte in `client/martialFX.js`. Zum gezielten Prüfen `node tests/martial.test.js` ausführen.
+
+**Einzelmessung vom 24.12.2026** · Rang 20 je Waffenart, Startwerte der Attribute, Standardwaffen, unbewegter Bär, mittlere Schadensstreuung, Treffer ohne kritischen Schaden. Der Test misst die Aktionspause ab Eingabe und den Lebensverlust. Grundangriff und erste Waffentechnik ergaben in allen acht Fällen dieselben Werte wie in 1.1.9. Gemessen wurde in 10-ms-Schritten. Im regulären Spiel erfolgt die Auflösung mit dem nächsten Spieltakt.
+
+| Waffe | Grundangriff · Schaden / Pause | Erste Technik · Schaden / Pause | Buchfähigkeit · Schaden / Pause | Treffer ab Eingabe |
+|---|---|---|---|---|
+| Klinge | 19 / 627 ms | Wuchthieb 53 / 1.140 ms | N03 26 / 750 ms | 400 ms |
+| Rapier | 21 / 446 ms | Ausfall 62 / 1.030 ms | N03 41 / 750 ms | 400 ms |
+| Bogen | 23 / 823 ms | Adlerauge 92 / 1.650 ms | F12 176 / 3.200 ms | 3.090 ms |
+| Armbrust | 32 / 1.068 ms | Durchschuss 71 / 1.320 ms | F12 188 / 3.200 ms | 3.090 ms |
+
+Beim Bogen liegen Adlerauge und Meisterschuss in diesem Einzelversuch bei rund 56 bzw. 55 Schaden je Sekunde Aktionspause. Abklingzeit, Abbrüche, Trefferchance und gegnerische Bewegung müssen in den Vergleichskämpfen separat einfließen. Ansturm endet 1,65 m vor der ursprünglichen Zielposition. Ausweichen kann den Treffer verhindern.
+
 ## Nachweise
 
 Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos, Prüfergebnis und offenem Rest aktualisieren. Keine privaten Produktionsdaten eintragen.
@@ -508,4 +529,5 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | Punkt | Ergebnis | Noch offen |
 |---|---|---|
 | P00 | Konzept vom 24.12.2026 dokumentiert | Planung in P01 konkretisiert |
-| P01 | D1–D6 am 24.12.2026 bestätigt. Alle 50 Zeitzuordnungen und zwölf persönlichen Kombinationen dokumentiert. | P02 erst nach Auftrag. Umsetzung, Produktionsläufe und Abnahmemessungen stehen aus. |
+| P01 | D1–D6 am 24.12.2026 bestätigt. Alle 50 Zeitzuordnungen und zwölf persönlichen Kombinationen dokumentiert. | Messziele in P08 überprüfen. |
+| P02 | 24.12.2026 · N03 und F12 in separater Welt. 719 Tests einschließlich 16 neuer Prüfungen sowie Handbuchprüfung bestanden. Chromium mit Touch-Eingabe und Alt+K. G04 mit Vorbeugen und Staubspur, G06 mit Zielen, Aufladung, Zielringen und Geschossflug. Zwei vorläufige Symbole. | G01/G04/G06 endgültig prüfen. Lehrer, Materialillustrationen, englische Texte, Kombinationsregeln, echte iPad-Messung und Gesamtbalance stehen aus. |
