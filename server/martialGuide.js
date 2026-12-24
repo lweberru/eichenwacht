@@ -1,5 +1,5 @@
 import { follow } from './combos.js'
-import { arts } from '../client/martial.js'
+import { artPvp, arts } from '../client/martial.js'
 import { courses, manualSource, teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
 import { favoriteLimit, schools } from '../client/martialRack.js'
@@ -38,6 +38,10 @@ export function martialGuide(lang) {
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
     'Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
   ]
+  const percent = factor => Math.round(factor * 100) + (en ? '%' : ' %')
+  paragraphs.push(en
+    ? `Against players, book strikes use ${percent(artPvp.melee)} of their base damage in melee or ${percent(artPvp.meleeVsRanged)} against a bow or crossbow. Ranged book shots use ${percent(artPvp.ranged)}. Damage caps still apply.`
+    : `Gegen Spieler gehen Nahkampftreffer aus dem Buch mit ${percent(artPvp.melee)} ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit ${percent(artPvp.meleeVsRanged)}. Für Schüsse aus dem Jägerbuch gelten ${percent(artPvp.ranged)}. Die Schadensgrenzen bleiben bestehen.`)
   paragraphs.push(en
     ? 'A gold border shows the remaining time for a follow-up. Stay on the same enemy for targeted attacks. Starting the follow-up spends the chance, even on a miss. Changing weapons discards open combinations.'
     : 'Ein goldener Rand zeigt die Restzeit für eine Folgeaktion. Bleibe bei gezielten Angriffen am selben Gegner. Mit Beginn der Folgeaktion verbrauchst du die Gelegenheit auch bei einem Fehlschlag. Beim Waffenwechsel verfallen offene Kombinationen.')

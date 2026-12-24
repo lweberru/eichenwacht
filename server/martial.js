@@ -1,6 +1,6 @@
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
-import { arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
+import { artPvp, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
 import { clear, nearby, safe, dist, names, localObjects } from '../client/world.js'
 import { swimming } from '../client/land.js'
 import { leap } from '../client/relief.js'
@@ -153,7 +153,7 @@ export function requestArt(g, s, m, pay, buffer) {
   }
   if (s.next > g.now) {
     const locked = art.field || tree || art.target === 'area' ? m.id : target.id
-    s.pendingCast = { at: s.next, weapon: p.weapon, key: weaponKey(p), message: { ...m, id: locked } }
+    s.pendingCast = { at: s.next, instance: p.instance, weapon: p.weapon, key: weaponKey(p), message: { ...m, id: locked } }
     return
   }
   delete s.pendingCast
@@ -267,6 +267,7 @@ function strike(g, s, a, target) {
   if (pvp) {
     normal = versusPlayer(damage, delay, false, s.next - a.at, art, execute) / art.factor
     normal *= 0.82 + 0.36 * g.attackRoll()
+    normal *= ranged ? artPvp.ranged : weapons[target.weapon]?.group === 'ranged' ? artPvp.meleeVsRanged : artPvp.melee
     if (ranged) {
       const steady = s.movedAt === undefined || g.now - s.movedAt >= 250
       normal *= steady ? (1.11 + 0.07 * (rank(p, mode) / 100) ** 4) * (1 + extra.attack / 50)

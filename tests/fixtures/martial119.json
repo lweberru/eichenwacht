@@ -1,0 +1,193 @@
+{
+  "players": {
+    "one": {
+      "id": "fixture-one",
+      "name": "Probe one",
+      "color": 0,
+      "x": 0,
+      "z": 0,
+      "a": 0.38,
+      "hp": 100,
+      "mp": 100,
+      "sp": 100,
+      "bag": {
+        "gold": 231,
+        "potion": 1,
+        "bread": 1,
+        "herb": 2,
+        "resin": 2,
+        "torch": 1,
+        "sword": 1,
+        "arrow": 14
+      },
+      "lightKit": true,
+      "look": {
+        "gender": 0,
+        "race": 0,
+        "skin": 0,
+        "hair": 0,
+        "cut": 0
+      },
+      "clothes": [
+        0
+      ],
+      "outfit": 0,
+      "arcana": 1,
+      "trainingVersion": 1,
+      "vitalsVersion": 1,
+      "loadoutVersion": 1,
+      "equipment": {
+        "melee": "sword"
+      },
+      "skills": {
+        "blade": 38
+      },
+      "pets": [],
+      "book": [
+        "fire",
+        "heal",
+        "ice",
+        "ward"
+      ],
+      "visitedTowns": [
+        "Lichtfurt",
+        "Dornhafen"
+      ],
+      "bounty": 0,
+      "karma": 10,
+      "stats": {
+        "str": 25,
+        "dex": 25,
+        "int": 25,
+        "agi": 25
+      },
+      "training": {
+        "str": 0,
+        "dex": 0,
+        "int": 0,
+        "agi": 0
+      },
+      "explored": [],
+      "steeds": [],
+      "weapon": "blade",
+      "practice": {
+        "blade": 2
+      },
+      "quick": {
+        "5": "heal"
+      },
+      "spellRack": [
+        "fire",
+        "ice",
+        "firewall",
+        "frostfield",
+        "bolt",
+        "burst",
+        "heal",
+        "lifeflow",
+        "spring",
+        "chorus",
+        "aegis",
+        "light",
+        "recall",
+        "disguise",
+        "portal"
+      ]
+    },
+    "two": {
+      "id": "fixture-two",
+      "name": "Probe two",
+      "color": 0,
+      "x": 1.9,
+      "z": 0,
+      "a": 0.38,
+      "hp": 100,
+      "mp": 100,
+      "sp": 100,
+      "bag": {
+        "gold": 231,
+        "potion": 1,
+        "bread": 1,
+        "herb": 2,
+        "resin": 2,
+        "torch": 1,
+        "bow": 1,
+        "arrow": 14
+      },
+      "lightKit": true,
+      "look": {
+        "gender": 0,
+        "race": 0,
+        "skin": 0,
+        "hair": 0,
+        "cut": 0
+      },
+      "clothes": [
+        0
+      ],
+      "outfit": 0,
+      "arcana": 1,
+      "trainingVersion": 1,
+      "vitalsVersion": 1,
+      "loadoutVersion": 1,
+      "equipment": {
+        "ranged": "bow"
+      },
+      "skills": {
+        "archery": 38
+      },
+      "pets": [],
+      "book": [
+        "fire",
+        "heal",
+        "ice",
+        "ward"
+      ],
+      "visitedTowns": [
+        "Lichtfurt",
+        "Dornhafen"
+      ],
+      "bounty": 0,
+      "karma": 10,
+      "stats": {
+        "str": 25,
+        "dex": 25,
+        "int": 25,
+        "agi": 25
+      },
+      "training": {
+        "str": 0,
+        "dex": 0,
+        "int": 0,
+        "agi": 0
+      },
+      "explored": [],
+      "steeds": [],
+      "weapon": "archery",
+      "practice": {
+        "archery": 2
+      },
+      "quick": {
+        "5": "heal"
+      },
+      "spellRack": [
+        "fire",
+        "ice",
+        "firewall",
+        "frostfield",
+        "bolt",
+        "burst",
+        "heal",
+        "lifeflow",
+        "spring",
+        "chorus",
+        "aegis",
+        "light",
+        "recall",
+        "disguise",
+        "portal"
+      ]
+    }
+  },
+  "spawns": []
+}

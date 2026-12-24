@@ -1,5 +1,8 @@
 import { rank, weapons } from './progression.js'
 
+// Only the new book attacks against players, before protection and damage caps.
+export const artPvp = { ranged: 1.12, melee: 0.94, meleeVsRanged: 0.72 }
+
 export const martialItems = {
   leather: 'Leder',
   weaponOil: 'Waffenöl',

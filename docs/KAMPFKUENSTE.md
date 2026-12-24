@@ -2,9 +2,9 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P07 umgesetzt.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P08 in Prüfung.** In der [lokalen Kampfprobe](#lokale-kampfprobe) sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
 
-**Nächster Schritt P08** · Regel- und Szenarioprüfungen abschließen, Vergleichskämpfe mit 1.1.9, Materialbilanz, Mehrspielerlast, Browser und echtes iPad Air getrennt belegen. Beide Schulen erst in P09 gemeinsam und nach Freigabe veröffentlichen.
+**Offen in P08** · [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Erst in P09 beide Schulen gemeinsam nach Freigabe veröffentlichen.
 
 **Für einen neuen Chat** · „Lies AGENTS.md, den aktuellen Stand in docs/UEBERGABE.md und den Anfang von docs/KAMPFKUENSTE.md. Prüfe den Auftrag und den Arbeitsbaum. Bearbeite nur den genannten Punkt mit seinen Abhängigkeiten. Aktualisiere danach den nächsten Schritt, Häkchen und Prüfnachweis. Ohne Umsetzungsauftrag bleibt es bei der Planung.“
 
@@ -54,7 +54,7 @@ Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Te
 - [x] D5 **Kombinationen** · [Zwölf persönliche Folgen und sechs Gruppenaktionen](#kombinationen).
 - [x] D6 **Umfang und Abnahme** · [Lehrer und Lernwege](#fortschritt-und-rollen), [Grafiklose](#grafiklose) und [Messziele](#abnahmekriterien).
 
-**Vergleichsstand 1.1.9.** Die 25 Buchzauber und 24 Spezialangriffe bleiben als Referenz erhalten. Waffen verwenden die Grundpausen aus `client/progression.js`, ihre individuellen Werte aus `client/equipment.js` und im PvP die zeitabhängige Berechnung in `server/combat.js`. Die neuen Regeln ergänzen diesen Stand. Erste [Einzelmessungen](#lokale-kampfprobe) liegen vor. Die Vergleichskämpfe in P08 stehen aus.
+**Vergleichsstand 1.1.9.** Die 25 Buchzauber und 24 Spezialangriffe bleiben als Referenz erhalten. Waffen verwenden die Grundpausen aus `client/progression.js`, ihre individuellen Werte aus `client/equipment.js` und im PvP die zeitabhängige Berechnung in `server/combat.js`. Die neuen Regeln ergänzen diesen Stand. Erste [Einzelmessungen](#lokale-kampfprobe) liegen vor. Die Vergleiche für [Monster](KAMPFKUENSTE-PVE.md) und [Duelle](KAMPFKUENSTE-PVP.md) sind ausgewertet.
 
 ## Fortschritt und Rollen
 
@@ -231,6 +231,8 @@ Jede Zeile enthält ID, Namen, erforderlichen Rang, Ausdauer, Material, Abklingz
 ## Zeit und Schaden
 
 **D2 · Neue Buchangriffe gegen Monster.** Schaden = aktueller Waffenschaden × Referenzzeit ÷ Grundpause der Waffenart × Fähigkeitsfaktor. Für 200 % ist der Faktor 2. Die Referenzzeit beträgt 0,75 s im Nahkampf und 0,95 s im Fernkampf. Die Grundpause gilt vor persönlichen Tempoboni. Geschick soll den Schaden nicht doppelt erhöhen. PvP verwendet weiterhin die zeitabhängige Berechnung mit den Grenzen aus D3.
+
+**P08 · Versuch für direkte Buchtreffer im PvP.** Vor Abwehr und Schadensgrenzen gelten für Krieger 94 % der zeitabhängigen Basis, gegen Bogen oder Armbrust 72 %. Für Jäger gelten 112 %. [Ergebnisse und Einschränkungen](KAMPFKUENSTE-PVP.md).
 
 | Waffe | Grundschaden | Grundpause | 200 % normiert, gerundet |
 |---|---:|---:|---:|
@@ -469,7 +471,7 @@ Die Kurzregie steht jeweils am Ende der N/F-Zeile. Über die G-Kennung alle verw
 
 ## Abnahmekriterien
 
-**D6 · Entwicklungsziele, noch keine Messergebnisse.** Probeszenen N03 und F12 sowie T02–T05 mit vergleichbaren Startbedingungen aufnehmen. Grafik auf dem echten iPad Air prüfen. Zielwerte nach Messung getrennt von Browserergebnissen dokumentieren.
+**D6 · Entwicklungsziele.** [Lokale Messungen](KAMPFKUENSTE-LEISTUNG.md) für N03 und F12 sowie zehn Effekte liegen vor. T02–T05 mit vergleichbaren Startbedingungen auf dem Gerät aufnehmen. Grafik auf dem echten iPad Air prüfen. Zielwerte nach Messung getrennt von Browserergebnissen dokumentieren.
 
 | Messung | Ziel |
 |---|---|
@@ -494,13 +496,13 @@ Vor Veröffentlichung mindestens 100.000 automatisierte Begegnungen einschließl
 
 ## Prüfplan
 
-- [ ] T01 Je Fähigkeit Erfolg, Fehlschlag, fehlendes Material, falsche Waffe, Ranggrenze, Pause, Zielverlust, Tod, Abbruch und Wiederanmeldung prüfen. Verbrauch, Übungen und Belohnungen je Aktion kontrollieren. Bestehende Spielstände in einer isolierten Kopie prüfen.
-- [ ] T02 Nahkampf gegen Magie mit Frostlanze, N09, N03, N10, N05, Mondschutz und Windwirbel. Deckung, Distanz und Reaktionsfenster beider Seiten prüfen.
-- [ ] T03 Fernkampf gegen drei Orks und Häuptling mit F04, F19, F12, F24, F09, F02, F08 und F13. Munition, Ausdauer, Rückzug und Gegnerverfolgung prüfen.
+- [x] T01 Je Fähigkeit Erfolg, Fehlschlag, fehlendes Material, falsche Waffe, Ranggrenze, Pause, Zielverlust, Tod, Abbruch und Wiederanmeldung prüfen. Verbrauch, Übungen und Belohnungen je Aktion kontrollieren. Bestehende Spielstände in einer isolierten Kopie prüfen.
+- [x] T02 Nahkampf gegen Magie mit Frostlanze, N09, N03, N10, N05, Mondschutz und Windwirbel. Deckung, Distanz und Reaktionsfenster beider Seiten prüfen.
+- [x] T03 Fernkampf gegen drei Orks und Häuptling mit F04, F19, F12, F24, F09, F02, F08 und F13. Munition, Ausdauer, Rückzug und Gegnerverfolgung prüfen.
 - [x] T04 Dreiergruppe am Weltboss mit Verspotten, N24, F05, F11, Lebensstrom, N18, F12 und Sternenwall. Tankwechsel, Schutzgrenzen und Gruppenheilung prüfen.
 - [x] T05 Missbrauchsprobe mit Mondschutz, Lebensstrom, N25, Waffenwechsel, F19 und F12. Mehrere Angreifer, dauerhafte Kontrolle, Begleiter, geschützte Zonen, doppelte Eingaben und Abmeldung einbeziehen.
-- [ ] T06 Bestehende Vergleiche unter `tools/balance.mjs`, `tools/gear-balance.mjs`, `tools/magic-balance.mjs` und `tools/magic-fights.mjs` auf Eignung prüfen. 1.1.9 und Entwurf mit gleichen Startwerten, Zufallsfolgen und vertauschten Seiten vergleichen. Ränge 0, 10, 25, 50, 75 und 100, alle Waffen und Ausrüstungsstufen, mehrere Distanzen, Bewegung und Stand, mit und ohne Vorräte sowie Mischfiguren.
-- [ ] T07 Siege, Kampfdauer, Zeit ohne Gegenwehr, Fluchten, verbleibende Ressourcen, Kosten in Gold und Materialsammelzeit pro Kampf getrennt für Einzelgegner, Gruppen, Champions, Bosse und PvP auswerten. Zielrichtung bei gleichwertigen Figuren ist 52:48 für Krieger gegen Schützen, Schützen gegen Magier und Magier gegen Krieger, Spiegelduelle 50:50. Stichprobengröße und Unsicherheit ausweisen. Keine pauschale Erhöhung von Monsterleben oder -schaden.
+- [x] T06 Bestehende Vergleiche unter `tools/balance.mjs`, `tools/gear-balance.mjs`, `tools/magic-balance.mjs` und `tools/magic-fights.mjs` auf Eignung prüfen. 1.1.9 und Entwurf mit gleichen Startwerten, Zufallsfolgen und vertauschten Seiten vergleichen. Ränge 0, 10, 25, 50, 75 und 100, alle Waffen und Ausrüstungsstufen, mehrere Distanzen, Bewegung und Stand, mit und ohne Vorräte sowie Mischfiguren.
+- [x] T07 Siege, Kampfdauer, Zeit ohne Gegenwehr, Fluchten, verbleibende Ressourcen, Kosten in Gold und Materialsammelzeit pro Kampf getrennt für Einzelgegner, Gruppen, Champions, Bosse und PvP auswerten. Zielrichtung bei gleichwertigen Figuren ist 52:48 für Krieger gegen Schützen, Schützen gegen Magier und Magier gegen Krieger, Spiegelduelle 50:50. Stichprobengröße und Unsicherheit ausweisen. Keine pauschale Erhöhung von Monsterleben oder -schaden.
 - [ ] T08 Bestehende Prüfungen wie `tests/tactical_combat.test.js`, `tests/blade_balance.test.js`, `tests/effects3d.test.js`, `tests/touchplay.test.js` ergänzen. Neue Tests in die explizite Liste aufnehmen. Gesamtlauf, Handbuch, Browser und echtes iPad Air getrennt belegen.
 
 ## Lokale Kampfprobe
@@ -562,5 +564,8 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P05 | 24.12.2026 · Beide Lehrer und Übungsplätze, Unterricht, Lehrbücher und Leder als Beute, Rezepte, Handel und gebundene Vorräte. 847 Tests einschließlich 12 Prüfungen zu Unterricht und Vorrat, neun zu Wirtschaft und sieben zu Beute sowie die Handbuchprüfung bestanden. Chromium mit Touch, Maus und Alt+K, Unterricht bei beiden Lehrern, Zielscheibe, Brandpfeil, Handwerk und Rucksack. | P06 als Nächstes. Für die Lehrer werden vorhandene Figurenmodelle genutzt. Die endgültige Gestaltung, beide Sprachen, Leisten, Kombinationen, Gesamtbalance und echte Geräteprüfung stehen aus. |
 | P06 | 24.12.2026 · 864 Tests einschließlich sechs zu Leisten, vier zur Darstellung, zwei zu Symbolen und fünf zur Sprache sowie Handbuchprüfung bestanden. In Chromium Wechsel aller drei Bücher, Ziehen auf Schnellplätze, Touch-Belegung, Sortieren, Unterricht, Windlauf mit gehaltenem Steuerknüppel und Willenskraft bei Betäubung geprüft. G01 bei 32 px, Graustufen und Abklingkreis geprüft. | G02–G10 technisch integriert, visuelle Endabnahme je Fähigkeit und echtes iPad Air offen. Für die Lehrenden und Plätze bleiben die Modelle aus P05. Eissplitter und goldener Kombinationsrand folgen in P07. |
 | P07 | 24.12.2026 · Alle zwölf persönlichen Folgen und sechs Gruppenaktionen einschließlich der teilweisen Zerstörung einer Eisfläche und stärkerer Heilhemmung im Team. Duellkopien sind von Vorräten und fremden Stärkungen getrennt. Computergesteuerte Spieler nutzen regulären Unterricht, Lehrbücher, Handwerk, Markt, Zielprüfung und Kosten. Nachweise in `tests/artCombos.test.js`, `tests/groupArts.test.js`, `tests/martialIntegration.test.js` und `tests/agentMartial.test.js`. | 901 Prüfungen im ersten Lauf bestanden. Unter paralleler Browserlast lief der Netzwerktest ins Zeitlimit. Im getrennten Lauf bestanden beide Netzwerkprüfungen und alle 15 Kombinationstests einschließlich vier zusätzlicher Fälle. Insgesamt 906 verschiedene Prüfungen sowie die Handbuchprüfung. Im englischen Chromium-Client goldenen Rand für N02 → N08, 5 s Restzeit und Ablauf geprüft. |
+| P08 | 24.12.2026 · 1.044 Tests und Handbuchprüfung bestanden. Eingabepuffer beim Instanzwechsel, Zielstopp vor F12 und Rückweg nach Flächenschaden korrigiert. 100.224 Duelle, 8.064 Paare gegen Monster, zehn gleichzeitige Aktionen und 2.400 von 2.400 Zuständen über zehn lokale Verbindungen. | Rangunterschiede, fünf Jagdprofile und Materialbilanz nachprüfen. T08 auf dem echten iPad Air ausstehend. |
+
+**Prüfumfang P08.** T01 nutzt neu erzeugte Spielstände des unveränderten Quellstands 1.1.9. Die 129 Regeltests prüfen unter anderem beide Bücher beim Instanzwechsel. T02 und T03 nutzen reguläre Serveraktionen. T06 und T07 sind als Messungen abgeschlossen. Die Zielwerte sind teilweise verfehlt. T08 bleibt bis zur Messung mit einem echten iPad Air offen.
 
 **Messung P06.** Isolierter Effektaufbau in Node 22 nach 1.000 Aufwärm- und 3.000 Messschritten. Zehn gleichzeitige N03/F12 benötigen vor und nach P06 zwei Zeichenaufrufe und 1.530 Dreiecke bei 0,015 ms im 95. Perzentil. Für N06/N18/N17/N24/N25/F04/F17/F22/F24/F25 bleiben es drei Aufrufe, die Spitze steigt von 3.046 auf 3.086 Dreiecke und das 95. Perzentil von 0,078 auf 0,082 ms. `martialFX.js` wächst von 19.630 auf 24.429 Byte. Die Zahlen betreffen allein den Aufbau der Geometrie. Bildrate und Bildpausen werden getrennt geprüft.

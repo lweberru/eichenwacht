@@ -13,7 +13,7 @@ const start = { x: 142, z: -306 }
 export const limit = 300
 
 // Separate streams keep hit rolls independent of positioning/decision frequency.
-function stream(seed) {
+export function stream(seed) {
   let state = seed >>> 0
   return () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -21,7 +21,7 @@ function stream(seed) {
   }
 }
 
-function encounter(g, elite, type) {
+export function encounter(g, elite, type) {
   // Spawn through Hunts on the same flat, extreme-difficulty clearing. Standardize
   // the actual start point so a randomly sampled spawn angle cannot bias a trial.
   g.db.spawns.push({ x: 137, z: -306, type })
@@ -35,7 +35,7 @@ export function profile(rank, role = 'blade', tier = Math.floor(rank / 25)) {
   return { rank, role, tier }
 }
 
-function player(g, spec, seat, point, seed, pots) {
+export function player(g, spec, seat, point, seed, pots) {
   const { rank, role, tier } = spec
   const key = 'Bot' + seat
   const p = g.create(key, key)
@@ -66,6 +66,7 @@ function player(g, spec, seat, point, seed, pots) {
       ? [weapon, 'armor', 'shield']
       : [weapon, ...Object.keys(slots).filter((k) => !weapons[k])]
     for (const slot of loadout) {
+      if (slot === 'wrestle') continue
       const id = slots[slot][tier]
       p.bag[id] = 1
       if (!prepare(p, gear[id])) throw Error('Ausrüstung zu hoch für Rang ' + rank + ': ' + id)
@@ -80,7 +81,7 @@ function player(g, spec, seat, point, seed, pots) {
   return { s, p, role, random, next: 150 + tick * Math.floor(random() * 6), dodge: new Map() }
 }
 
-function move(g, bot, enemy, avoidance, retreat, phase, center) {
+export function move(g, bot, enemy, avoidance, retreat, phase, center) {
   const { s, p, random, dodge } = bot
   let wait = false
   for (const z of g.hazards.zones) {
@@ -96,17 +97,18 @@ function move(g, bot, enemy, avoidance, retreat, phase, center) {
     return g.handle(s, { op: 'move', dx, dz: dx || dz ? dz : 1, run: true })
   }
   if (wait) return g.handle(s, { op: 'move', dx: 0, dz: 0 })
-  if (retreat && p.weapon === 'archery' && dist(p, enemy) < 8) {
+  const style = weapons[p.weapon].group
+  if (retreat && style === 'ranged' && dist(p, enemy) < 8) {
     // Shuttle across the clearing instead of retreating indefinitely.
     bot.direction ??= Math.sign(p.x - enemy.x)
     if (p.x <= 128) bot.direction = 1
     if (p.x >= 146) bot.direction = -1
     return g.handle(s, { op: 'move', dx: bot.direction, dz: 0, run: p.sp > 25 })
   }
-  const stop = p.weapon === 'blade' ? 1.8 : bot.role === 'healer' ? 7 : 10
+  const stop = style === 'melee' ? 1.8 : bot.role === 'healer' ? 7 : 10
   // Alternate a short sidestep and a firing pause. Stay on the clearing,
   // keep pursuing distant targets and give hazard avoidance priority.
-  if (phase !== undefined && p.weapon !== 'blade' && dist(p, enemy) <= stop + 4) {
+  if (phase !== undefined && style !== 'melee' && dist(p, enemy) <= stop + 4) {
     const direction = phase < 1200 ? 1 : phase >= 2400 && phase < 3600 ? -1 : 0
     const dz = Math.abs(p.z - center + direction) > 7 ? Math.sign(center - p.z) : direction
     return g.handle(s, { op: 'move', dx: 0, dz })
@@ -123,7 +125,7 @@ function move(g, bot, enemy, avoidance, retreat, phase, center) {
   })
 }
 
-function action(g, bot, enemy, team, options) {
+export function action(g, bot, enemy, team, options) {
   const { p, role } = bot
   const now = g.now,
     distance = dist(p, enemy),
@@ -185,7 +187,7 @@ function action(g, bot, enemy, team, options) {
         energy >= t.sp &&
         ready('maneuver' + i) &&
         distance <= techniqueRange(p.weapon, t) &&
-        (p.weapon !== 'archery' || p.bag.arrow) &&
+        (weapons[p.weapon].group !== 'ranged' || p.bag.arrow) &&
         (p.weapon !== 'magic' || p.bag.herb)
       )
         return { op: 'act', key: 1, special: i, id: enemy.id }

@@ -361,7 +361,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 
 ## Offen
 
-- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · P07 in der [lokalen Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) umgesetzt. Beide Bücher mit je 25 Fähigkeiten, Unterricht, Beute, Leisten, Effekten, zweisprachiger Hilfe, zwölf persönlichen Kombinationen und sechs Gruppenaktionen. Auch computergesteuerte Spieler lernen und nutzen die Bücher. P08 und P09 mit Balance, Geräteabnahme und Veröffentlichung bleiben offen. Live läuft 1.1.9.
+- [ ] [Die drei Kampfkünste](docs/KAMPFKUENSTE.md) · 24.12.2026 · P06 und P07 in der [lokalen Kampfprobe](docs/KAMPFKUENSTE.md#lokale-kampfprobe) umgesetzt. Beide Bücher mit je 25 Fähigkeiten, Unterricht, Beute, Leisten, Effekten, zweisprachiger Hilfe, zwölf persönlichen Kombinationen und sechs Gruppenaktionen. Auch computergesteuerte Spieler lernen und nutzen die Bücher. P08 mit 1.044 bestandenen Tests, [Duellen](docs/KAMPFKUENSTE-PVP.md), [Jagd und Kosten](docs/KAMPFKUENSTE-PVE.md) sowie [Last und Grafik](docs/KAMPFKUENSTE-LEISTUNG.md). Rangunterschiede, Jagddauer, Materialverbrauch und iPad-Abnahme bleiben offen. Live läuft 1.1.9. Veröffentlichung erst in P09 nach Freigabe.
 - [ ] Auf dem iPad Air im Frostforst mit flacher Kamera und in der Draufsicht zwischen den hohen Tannen kämpfen. Bildpausen und die Sicht beim Anvisieren und Fällen einer alten Tanne prüfen.
 - [ ] Beim Kampf im Orklager mit flacher Kamera die Sicht auf die eigene Figur, die Truhe und Gegner an den Palisaden prüfen.
 - [ ] Die Zähmchancen bei Rotfüchsen, Wölfen und seltenen Reittieren in längeren Spielrunden mit unterschiedlichen Rängen vergleichen.

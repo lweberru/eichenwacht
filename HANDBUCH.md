@@ -245,6 +245,8 @@ Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive W
 
 Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
 
+Gegen Spieler gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
+
 Ein goldener Rand zeigt die Restzeit für eine Folgeaktion. Bleibe bei gezielten Angriffen am selben Gegner. Mit Beginn der Folgeaktion verbrauchst du die Gelegenheit auch bei einem Fehlschlag. Beim Waffenwechsel verfallen offene Kombinationen.
 
 Ansturm → Schockschlag (3 s) · Blutiger Schnitt → Lebensentzug (6 s) · Blutiger Schnitt → Hinrichtung (6 s) · Finte → Blutrausch (5 s) · Schildstoß → Ansturm (3 s) · Eiserne Haut → Leibwache (5 s)

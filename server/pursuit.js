@@ -39,6 +39,8 @@ export function retaliate(g, m, p, periodic = false) {
   m.a = Math.atan2(p.x - m.x, p.z - m.z)
   m.retaliation = { id: p.id, until: g.now + focusTime }
   if (!periodic) provoke(m, p, g.now)
+  else if (g.martial && !m.chase && !m.elite && !m.eventId && species[m.type]?.dmg)
+    m.returnUntil = g.now + 45000
   if (m.eventId && m.eventId === g.events.data.active?.id) g.events.counter(m, p)
 }
 export const retaliating = (m, q, now) =>

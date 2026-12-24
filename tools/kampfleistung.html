@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Eichenwacht · Grafikprobe</title>
+<style>
+  body { margin:0; background:#0f1919; color:#f7edd1; font:16px system-ui }
+  header { position:fixed; z-index:1; top:10px; left:10px; background:#0f1919e6; border-radius:8px; padding:10px }
+  button, a { color:#f7d68c; background:#15393c; border:1px solid; padding:7px; border-radius:6px; font:inherit }
+  textarea { display:block; min-width:70vw; height:40vh; margin-top:10px; background:#0d181b; color:#fcf1da }
+  canvas { display:block }
+</style>
+<header>
+  <button disabled>Probe starten</button>
+  <a href="?quality=high">Hoch</a>
+  <a href="?quality=low">Sparsam</a>
+  <span>Szene wird geladen …</span>
+</header>
+<script type="module" src="szene.js"></script>
+</html>

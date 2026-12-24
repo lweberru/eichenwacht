@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { martialAttack } from '../server/agentMartial.js'
 import { Game } from '../server/game.js'
 import { biases } from '../client/agents.js'
 import { arts, starterSupplies } from '../client/martial.js'
@@ -228,4 +229,17 @@ test('Nur ein Pfeil reicht für den Brandpfeil und wird nicht für eine unbezahl
   danger(8)
   decide()
   assert.equal(s.art?.id, 'F03')
+})
+
+test('F12 · vor dem Zielen auch ein Wegziel ohne aktuelle Bewegung löschen', () => {
+  const { g, p, s, r, danger } = setup('archery')
+  p.arts.push('F12')
+  p.skills.archery = 50
+  for (const k in arts.F12.cost) p.bag[k] = 5
+  const enemy = danger(11)
+  g.handle(s, { op: 'move', dx: 0, dz: 0, x: enemy.x, z: enemy.z, stop: 11 })
+  assert.ok(s.goal)
+  assert.ok(martialAttack(g, r, enemy, [p]))
+  assert.ok(!s.goal)
+  assert.equal(s.art?.id, 'F12')
 })

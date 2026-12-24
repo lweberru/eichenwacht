@@ -162,6 +162,9 @@ export function martialAttack(g, r, enemy, party) {
     offer('F10')
   }
   if (!chosen) return false
+  // A move-to command can retain its destination at zero velocity.
+  // Stop it before aiming, just as a player would with the Stop button.
+  if (arts[chosen].stationary && s.goal) g.handle(s, { op: 'move', dx: 0, dz: 0 })
   halt(g, r)
   const { target, field } = arts[chosen]
   const message = { op: 'art', art: chosen }

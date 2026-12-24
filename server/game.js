@@ -2110,7 +2110,8 @@ export class Game {
       if (p.artLock && p.artLock <= now) delete p.artLock
       const pending = s.pendingCast
       if (pending && (p.death || s.match || p.hp <= 0 || p.trip || p.jail || s.saddle ||
-          p.weapon !== (pending.weapon || 'magic') || s.next !== pending.at || now - pending.at > castBufferMs))
+          p.weapon !== (pending.weapon || 'magic') || (pending.message.op === 'art' && pending.instance !== p.instance) ||
+          s.next !== pending.at || now - pending.at > castBufferMs))
         delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
       if (p.lifeflow) pulseLife(this, p)
@@ -2347,6 +2348,7 @@ export class Game {
             retaliation: null,
             chase: null,
             homeward: null,
+            returnUntil: 0,
             rushReady: 0,
             goal: null,
             weak: 0,
@@ -2396,7 +2398,14 @@ export class Game {
           m.target = null
         }
       }
-      if (!m.eventId && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) continue
+      if (!m.eventId && !m.chase && !m.homeward && !players.some((p) => samePlane(p, m) && dist(p, m) < 52)) {
+        // Field damage never grants the pursuit sprint. Give a straggler
+        // bounded time to finish its normal walk home when the area sleeps.
+        if (!(m.returnUntil > now) || dist(m, m.base) <= 3) continue
+        m.retaliation = m.target = null
+        if (!(m.rootUntil > now)) pursue(this, m, m.base, null, dt * 0.85)
+        continue
+      }
       if (react(this, m, dt)) continue
       if (m.peace > now) {
         m.target = m.chase = m.homeward = null
