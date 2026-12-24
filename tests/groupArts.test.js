@@ -50,25 +50,18 @@ test('N22 cuts just the intersection, damages once across two friendly ice field
   for (const f of g.fields.active) assert.deepEqual(g.fields.targets(f), [edge])
 })
 
-test('Empty N22 needs allied active ice at start and release. Leaving the team cancels before payment', () => {
-  const { g, p, mage, ice } = team()
-  const s = g.online.get(p.id), cast = () => g.handle(s, { op: 'art', art: 'N22' })
-  const steel = p.bag.runeSteel
-  cast()
-  assert.ok(!s.art)
-  const area = ice()
-  cast()
-  assert.equal(s.art.id, 'N22')
-  delete mage.team
-  g.tick(0.05, g.now + 700)
-  assert.ok(!area.cuts)
-  assert.equal(p.bag.runeSteel, steel)
-  mage.team = p.team
-  g.tick(0.05, g.now + 2500)
-  cast()
-  g.tick(0.05, g.now + 700)
-  assert.equal(area.cuts.length, 1)
-  assert.equal(p.bag.runeSteel, steel - 1)
+test('N22 can land on empty ground. Only allied ice at release shatters', () => {
+  for (const allied of [false, true]) {
+    const { g, p, mage, ice } = team()
+    const s = g.online.get(p.id), steel = p.bag.runeSteel
+    const area = ice()
+    g.handle(s, { op: 'art', art: 'N22' })
+    assert.equal(s.art.id, 'N22')
+    if (!allied) delete mage.team
+    g.tick(0.05, g.now + 700)
+    assert.equal(area.cuts?.length || 0, allied ? 1 : 0)
+    assert.equal(p.bag.runeSteel, steel - 1)
+  }
 })
 
 test('Shards never opt a bystander into PvP, exceed 5% or exceed the total 35% budget', () => {

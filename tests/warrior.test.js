@@ -434,7 +434,11 @@ test('A stun interrupts a prepared shot before immediate willpower can release t
 test('Unfocused area controls exclude bystanders. Focused players are slowed, never forced to flee', () => {
   const { g, m, p, tick, send, cast } = setup({ player: true })
   send('art', { art: 'N19' })
-  assert.equal(g.online.get(p.id).art, undefined)
+  assert.equal(g.online.get(p.id).art.id, 'N19')
+  tick(350)
+  assert.equal(m.slow, undefined)
+  assert.ok(p.cooldowns.N19 > g.now)
+  tick(36000)
   cast('N19')
   tick(350)
   assert.equal(m.slow, g.now + 2000)

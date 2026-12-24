@@ -30,13 +30,13 @@ export function martialGuide(lang) {
     'Outside combat you can arrange up to ' + favoriteLimit + ' favorites per book in four collapsible groups for each martial school. The side panel follows your weapon. Your three special attacks remain on the wheel.',
     'Practice the sequence below at each training ground. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
     'Your highest weapon rank in the school determines what you can learn. Your equipped weapon determines what you can use. Visit the teacher for paid lessons. Read a manual anywhere. Starter supplies are bound to your character and used first.',
-    'Choose an enemy, a teammate or a point on the ground as shown in the book. Abilities that affect yourself or the area around you need no aim. Use Willpower to break a stun, root or slow.',
+    'Without a target, attacks aim in your viewing direction. An empty swing or shot still costs supplies and stamina and starts the cooldown. Charge and Rescue Leap only move you towards a valid target. Select a point for ground effects. Use Willpower to break a stun, root or slow.',
   ] : [
     'B öffnet das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.',
     'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.',
     'Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
-    'Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
+    'Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Bodenflächen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
   ]
   const percent = factor => Math.round(factor * 100) + (en ? '%' : ' %')
   paragraphs.push(en

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.2.0 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.2.1 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,11 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Kampfkünste ohne Ziel · 1.2.1
+
+- Beide Kampfbücher, die Leisten und die Tastatur erlauben Angriffe in Blickrichtung. Ohne Gegner bleiben Schlag und Schuss sichtbar. Sie verbrauchen regulär Material und Ausdauer und lösen die Abklingzeit aus. Ein Leerschlag bringt keinen Trainingsfortschritt.
+- Der Klingensturm kann schon vor dem Eintreffen der Gegner beginnen. Für Bodenwirkungen wählst du weiterhin einen Ort. Bei Schutzfähigkeiten für Teammitglieder gibt es die Auswahl „Ohne Ziel“. Ansturm und Rettungssprung bewegen dich nur mit gültigem Ziel.
 
 ### Drei Kampfschulen und Weltbossbelohnungen · 1.2.0
 
@@ -474,6 +479,7 @@ Am 17. Dezember 2026 lief eine getrennte Welt mit niedriger Priorität auf der S
 
 ## Prüfstand und Pflege
 
+- **1.2.1** hat alle 1.149 Tests und die Handbuchprüfung bestanden. Alle 50 Kampfkünste wurden ohne Gegner und ohne Teammitglied geprüft, zusätzlich die Zielbindung vorbereiteter Angriffe, spätere Treffer im Klingensturm und der Schutz Unbeteiligter. Chromium mit simuliertem Touch und Tastatur deckte Buch, Teamwahl, Leiste und Meisterschuss ab. Der Praxistest am iPad steht aus.
 - **1.2.0** hat alle 1.096 Tests und die Handbuchprüfung bestanden. Geprüft sind unter anderem die Übernahme älterer Figuren, die dauerhafte Beta-Vergabe über den Adminzugang, Neustart, Bossbeiträge, Kampfstile und alle 54 Prämien. In Chromium mit simulierten Touchgesten gelang der Kauf von Lehrbuch II und Siegelring bei Taron. Die Praxisprüfung am iPad Air ist offen.
 - **1.1.9** hat alle 703 Tests und die Handbuchprüfung bestanden. Geprüft wurden die neun Grundformen und ihre gemeinsam genutzten Geometrien, die 20 festen alten Bäume, Kamerasicht, Rauchhöhe und der Übergang vom fallenden Baum zum Stumpf. In einer isolierten Spielwelt zeigte Chromium die Bäume in Lichtfurt, Königsforst, Frostforst und Bernsteinwald. Bei allen 7.586 Bäumen zusammen stieg der Median der Höhe von 7,45 auf 14,71 Spielmeter. Die höchste Tanne in den Nebeltannen misst rund 29,7 Spielmeter.
 - **1.1.8** hat alle 699 Tests und die Handbuchprüfung bestanden. Die Tests prüfen die Positionen der Eingänge an den Orkhütten in drei Höhen, den Bodenkontakt, die Bauhöhen und den Anschluss der Mühlenflügel an die angehobene Achse. In WebGL wurden die Gebäude mit Orkhäuptling, Dunkelelfe, Ritter und Mira sowie das Lager von Dornenwacht mit Truhe und Feuerstelle verglichen.

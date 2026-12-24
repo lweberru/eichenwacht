@@ -455,7 +455,7 @@ function connect() {
       state = m
       if (m.artActions) {
         if (!trial) {
-          trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice)
+          trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim)
           ui.setTrial(trial)
         }
         trial.update(m)

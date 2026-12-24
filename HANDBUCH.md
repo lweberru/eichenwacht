@@ -243,7 +243,7 @@ Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfs
 
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
 
-Wähle je nach Buchangabe einen Gegner, ein Teammitglied oder einen Punkt am Boden. Für Fähigkeiten auf dich selbst oder deinen Umkreis brauchst du kein Ziel. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
+Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Bodenflächen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
 
 Gegen Spieler gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 

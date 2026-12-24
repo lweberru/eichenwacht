@@ -138,6 +138,42 @@ for (const [id, a] of Object.entries(arts)) {
     assert.deepEqual(state(p), before)
   })
 
+  test('Freie Ausführung · ' + id + ' · ohne Gegner oder Teamziel, mit regulären Kosten', () => {
+    const { g, p, s, m, target, resolve } = fixture(id)
+    g.mobs = []
+    if (a.target === 'ally') g.leave(g.online.get(target.id), true)
+    const effects = []
+    s.send = msg => { if (msg.fx) effects.push(msg) }
+    const before = structuredClone(p.practice)
+    const msg = { op: 'art', art: id, heading: Math.PI / 2 }
+    if (a.target === 'ground') msg.point = { x: 60, z: 68 }
+    g.handle(s, msg)
+    g.handle(s, msg)
+    resolve()
+    assert.equal(s.art, undefined)
+    assert.ok(p.cooldowns?.[id] > g.now)
+    assert.equal(p.sp, id === 'N04' ? 100 : 70 - a.sp)
+    for (const k of Object.keys(a.cost)) assert.equal(p.bag[k], 4)
+    if (a.target === 'self' || a.target === 'ground') return
+    assert.deepEqual(p.practice, before)
+    assert.equal(m.hp, m.max)
+    assert.equal(g.war.comboView(p).length, 0)
+    assert.equal(g.hunterFields.active.length, 0)
+    assert.deepEqual([p.x, p.z], [60, 60])
+    if (a.target === 'enemy' && id !== 'F05') {
+      const shots = effects.filter(e => e.fx === (a.group === 'ranged' ? 'arrow' : 'swing'))
+      assert.equal(shots.length, a.hits || 1)
+      for (const shot of shots) {
+        assert.equal(shot.to, undefined)
+        assert.ok(shot.x > p.x && Math.abs(shot.z - p.z) < 0.001)
+      }
+    }
+    if (id === 'F05' || a.target === 'ally') {
+      assert.equal(s.freeCue?.id, id)
+      assert.ok(!g.war.get(id, p))
+    }
+  })
+
   test('T01 · ' + id + ' · Unterbrechung, Zielverlust, Tod und Abmelden vor Auslösung', () => {
     for (const reason of ['stun', 'lost', 'logout', 'death']) {
       const { g, s, p, m, target, cast, tick, reconnect } = fixture(id)
@@ -148,8 +184,8 @@ for (const [id, a] of Object.entries(arts)) {
       assert.ok(a.windup ? s.art : s.pendingCast, reason)
       if (reason === 'stun') p.stunnedUntil = g.now + 5000
       if (reason === 'lost') {
-        if (['ally', 'enemy', 'area'].includes(a.target)) target.z += 60
-        else p.instance = 'other' // Self and ground actions have no live target to lose.
+        if (['ally', 'enemy'].includes(a.target)) target.z += 60
+        else p.instance = 'other' // Self, ground and area actions have no live target to lose.
       }
       if (reason === 'logout') reconnect()
       if (reason === 'death') {
@@ -221,4 +257,42 @@ test('T01 · Ein Sieg vergibt auch bei Doppel-Eingabe, Serie oder Flächenschade
     assert.ok(p.bag.gold > gold, id)
     assert.ok((p.practice?.tactics || 0) <= 1, id)
   }
+})
+
+test('Freier Schuss behält die Richtung und erfasst beim Auslösen keinen nachträglichen Gegner', () => {
+  const { g, p, s, m, tick, resolve } = fixture('F10')
+  s.next = g.now + 100
+  g.handle(s, { op: 'art', art: 'F10', heading: Math.PI })
+  assert.equal(s.pendingCast.message.empty, true)
+  m.z = 55
+  tick(100)
+  assert.ok(s.art.empty)
+  resolve()
+  assert.equal(m.hp, m.max)
+  assert.equal(p.bag.arrow, 4)
+  assert.equal(p.volleyUntil, undefined)
+})
+
+test('Angriff in Blickrichtung trifft normal. Eine ungültige Auswahl kostet nichts.', () => {
+  const { g, p, s, m, resolve } = fixture('F01')
+  const before = state(p)
+  g.handle(s, { op: 'art', art: 'F01', id: 'unknown', heading: 0 })
+  assert.equal(s.art, undefined)
+  assert.deepEqual(state(p), before)
+  g.handle(s, { op: 'art', art: 'F01', heading: 0 })
+  assert.equal(s.art.target, m)
+  resolve()
+  assert.ok(m.hp < m.max)
+})
+
+test('Klingensturm kann vor dem ersten Gegner beginnen und trifft erst im Umkreis', () => {
+  const { g, p, s, m, tick } = fixture('N16')
+  m.z = 70
+  g.handle(s, { op: 'art', art: 'N16' })
+  tick(arts.N16.windup)
+  assert.equal(m.hp, m.max)
+  assert.ok(p.cooldowns.N16 > g.now)
+  m.z = 62
+  tick(arts.N16.interval)
+  assert.ok(m.hp < m.max)
 })

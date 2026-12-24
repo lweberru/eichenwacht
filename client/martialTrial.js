@@ -31,7 +31,7 @@ function text(el, value) {
   if (el.textContent !== value && !hasSource(el, value)) el.textContent = value
 }
 
-export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice) {
+export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice, aim) {
   Object.assign(names, martialItems)
   const box = document.createElement('section')
   box.id = 'martial-trial'
@@ -206,8 +206,11 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
       open(false)
       return aimArt(selected)
     }
-    const id = target === 'ally' ? team.value : target === 'enemy' || target === 'area' || selected === 'F04' ? getTarget() : undefined
-    send({ op: 'art', art: selected, id })
+    let info = {}
+    if (target === 'enemy') info = aim(getTarget(), arts[selected].range ?? weapons[current.me.weapon].range)
+    else if (target === 'ally') info = team.value ? { id: team.value } : aim()
+    else if (target === 'area' || selected === 'F04') info = { id: getTarget() }
+    send({ op: 'art', art: selected, ...info })
     open(false)
   }
 
@@ -218,14 +221,14 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice)
     const focus = getTarget()
     if (key !== membersKey) {
       const previous = team.value
-      team.replaceChildren(new Option('Teammitglied wählen', ''), ...members.map(m => new Option(m.name, m.id)))
+      team.replaceChildren(new Option('Ohne Ziel', ''), ...members.map(m => new Option(m.name, m.id)))
       team.value = members.some(m => m.id === previous) ? previous : ''
       membersKey = key
     }
     if (lastFocus !== focus && members.some(m => m.id === focus)) team.value = focus
     lastFocus = focus
     const chosen = members.find(m => m.id === team.value)
-    if (!chosen) return { error: members.length ? 'Teammitglied wählen' : 'Kein Teammitglied in Sicht' }
+    if (!chosen) return { name: 'Ohne Ziel' }
     if (dist(state.me, chosen) > art.range) return { error: 'Zu weit entfernt · ' + art.range + ' m' }
     return { name: chosen.name }
   }

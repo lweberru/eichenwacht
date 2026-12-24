@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-**Neu in 1.2.0** · Mit **B** oder dem Buchsymbol öffnest du das [Kampfbuch](HANDBUCH.md#kampfkünste-in-lichtfurt) deiner Waffe. Mit den Reitern wechselst du zwischen Magie, Krieger und Jäger. In Lichtfurt helfen dir Garrik und Elara mit Übungen und Unterricht. Beide neuen Bücher starten mit je zwei erlernten Fähigkeiten und einem persönlichen Startvorrat. Deine bisherige Figur bleibt erhalten.
+**Neu in 1.2.1** · Auch Krieger und Jäger können ins Leere schlagen oder schießen. Ohne Auswahl zielst du in Blickrichtung. Für eine Schutzgeste ohne Partner wählst du im Kriegerbuch **Ohne Ziel**. Ausdauer, Material und Abklingzeit fallen auch dann an, wenn du niemanden triffst.
+
+**Seit 1.2.0** · Mit **B** oder dem Buchsymbol öffnest du das [Kampfbuch](HANDBUCH.md#kampfkünste-in-lichtfurt) deiner Waffe. Mit den Reitern wechselst du zwischen Magie, Krieger und Jäger. In Lichtfurt helfen dir Garrik und Elara mit Übungen und Unterricht. Beide neuen Bücher starten mit je zwei erlernten Fähigkeiten und einem persönlichen Startvorrat. Deine bisherige Figur bleibt erhalten.
 
 ## Wegweiser · Zwei Lesepfade
 

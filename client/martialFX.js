@@ -344,6 +344,18 @@ export function martialFX(scene, actors, glow, camera) {
       if (clock >= a.until || !arts[a.id]) continue
       const actor = actors.get(a.from), target = actors.get(a.to)
       const t = clamp((clock - a.at) / Math.max(1, a.until - a.at))
+      if (a.empty) {
+        if (actor?.visible || actor?.firstPerson) {
+          const tint = a.id === 'F05' ? gold : jade
+          const yaw = actor.rotation.y
+          point.copy(actor.position)
+          point.x += sin(yaw) * (1.2 + t)
+          point.z += cos(yaw) * (1.2 + t)
+          rings.add(point, 0.3 + t * 0.7, tint, 1 - t)
+          flash(point, 0.55 + t, tint, 1 - t)
+        }
+        continue
+      }
       if (a.id === 'F12') {
         // A training dummy may send a hit flash after release.
         if (a.active) continue

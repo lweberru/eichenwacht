@@ -4194,6 +4194,7 @@ export const english = {
   "Beende zuerst das Testprofil": "End the test profile first",
   "Diese Beta-Stufe ist bereits erreicht": "This beta tier has already been granted",
   "Beta-Start erst nach Kampfende möglich": "Wait until combat ends to grant a beta boost",
+  "Ohne Ziel": "No target",
   "+1 Bossmarke": "+1 Boss Token",
   "besiegt": "defeated",
   "bestätigen": "confirm",

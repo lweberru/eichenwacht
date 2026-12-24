@@ -11,7 +11,7 @@ import { armament, reconcile } from '../client/equipment.js'
 import { hasShield, teamTarget, ordinary } from './warrior.js'
 import { samePlane } from './instances.js'
 import { concealed, detects, reveal } from './karma.js'
-import { lands, recharge, versusPlayer } from './combat.js'
+import { freePoint, lands, recharge, versusPlayer } from './combat.js'
 
 function missing(p, cost) {
   for (const [k, n] of Object.entries(cost))
@@ -130,22 +130,30 @@ export function requestArt(g, s, m, pay, buffer) {
     const reason = g.hunterFields.check(p, id, point)
     if (reason) return fail(reason)
   }
-  const target = tree ? p : art.target === 'ally' ? g.online.get(m.id)?.p
-    : art.target === 'enemy' ? practiceTarget(g, p, m.id, art.range ?? weapons[p.weapon].range, id) ||
-      g.enemy(p, m.id, art.range ?? weapons[p.weapon].range) : p
-  if (art.target === 'area' && !areaTargets(g, p, id, m.id).length &&
-      !(id === 'N22' && g.canShatterIce?.(p))) return fail('Keine Gegner im Wirkungsbereich.')
+  const range = art.range ?? weapons[p.weapon].range
+  const heading = Number.isFinite(m.heading) ? m.heading : p.a || 0
+  // Named targets still need full validation. Free casts carry a direction,
+  // never a fabricated combatant or a client-supplied impact position.
+  let target = p
+  if (art.target === 'ally') target = g.online.get(m.id)?.p
+  if (art.target === 'enemy' && !tree) {
+    // A buffered miss must not acquire an enemy that just walked into view.
+    target = m.empty && !m.id ? undefined :
+      practiceTarget(g, p, m.id, range, id) || g.enemy(p, m.id, range, heading)
+  }
+  const empty = !target && m.id === undefined
+  if (empty) target = freePoint({ x: p.x, z: p.z }, heading, range)
   const selected = g.war.combos.select(p, id, target)
   art = g.war.combos.adjusted(art, selected)
   if (id === 'N03' && p.sp < art.sp) return fail('Du brauchst ' + art.sp + ' Ausdauer.')
-  if (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0))
+  if (!empty && (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0)))
     return fail('Kein gültiges Ziel in Reichweite.')
   const start = { x: p.x, z: p.z, instance: p.instance }
   let end
   if (id === 'F09') {
     end = retreat(g, p)
     if (!dist(p, end) && !(p.slow > g.now || p.caltropsUntil > g.now)) return fail('Der Weg ist versperrt.')
-  } else if (art.travel) {
+  } else if (art.travel && !empty) {
     const distance = dist(p, target)
     const t = distance > 1.65 ? 1 - 1.65 / distance : 0
     end = { x: p.x + (target.x - p.x) * t, z: p.z + (target.z - p.z) * t }
@@ -153,7 +161,7 @@ export function requestArt(g, s, m, pay, buffer) {
   }
   if (s.next > g.now) {
     const locked = art.field || tree || art.target === 'area' ? m.id : target.id
-    s.pendingCast = { at: s.next, instance: p.instance, weapon: p.weapon, key: weaponKey(p), message: { ...m, id: locked } }
+    s.pendingCast = { at: s.next, instance: p.instance, weapon: p.weapon, key: weaponKey(p), message: { ...m, id: locked, empty, heading } }
     return
   }
   delete s.pendingCast
@@ -170,7 +178,7 @@ export function requestArt(g, s, m, pay, buffer) {
   const speed = p.falconUntil > g.now && art.group === 'ranged' ? 1.3 : 1
   const recovery = Math.round(art.recovery / speed * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
   s.art = { id, art, target, mode: p.weapon, key: weaponKey(p), start, end, at: g.now, release, finish,
-    opening, book, combo, tree, point, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
+    opening, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
   lock(s, finish + recovery)
   if (!art.windup) advanceArt(g, s, pay)
 }
@@ -331,7 +339,7 @@ export function advanceArt(g, s, pay) {
   if (p.stunnedUntil > g.now) return stop('Betäubt.')
   reconcile(p)
   if (p.weapon !== a.mode || weaponKey(p) !== a.key) return stop('Waffe gewechselt.')
-  if (a.tree ? !treeShot(g, p, a.point) : !valid(g, p, target, art)) return stop('Ziel verloren.')
+  if (!a.empty && (a.tree ? !treeShot(g, p, a.point) : !valid(g, p, target, art))) return stop('Ziel verloren.')
   if (art.field && (!a.paid || id === 'F18')) {
     const error = g.hunterFields.check(p, id, a.point)
     if (error) return stop(error)
@@ -343,8 +351,6 @@ export function advanceArt(g, s, pay) {
     if (target !== p) p.a = Math.atan2(target.x - p.x, target.z - p.z)
     if (g.now < a.release) return
     if (end && (dist(p, target) < (art.min || 0) || !openPath(g, p, end, !!target.name))) return stop('Weg versperrt.')
-    if (art.target === 'area' && !areaTargets(g, p, id, a.focus).length &&
-        !(id === 'N22' && g.canShatterIce?.(p))) return stop('Ziel verloren.')
     const cost = art.hits && art.cost.arrow ? { ...art.cost, arrow: 1 } : art.cost
     if (!paySupplies(p, cost, pay)) return stop('Material fehlt.')
     p.sp -= art.sp
@@ -373,6 +379,13 @@ export function advanceArt(g, s, pay) {
     })
     return
   }
+  if (a.empty && art.travel && g.now < a.finish) return
+  if (a.empty && (art.target === 'ally' || id === 'F05')) {
+    // No partner to protect, jump to or mark. Only show the gesture.
+    s.freeCue = { id, from: p.id, active: true, empty: true, at: g.now, until: g.now + 400 }
+    delete s.art
+    return
+  }
   if (!art.field && (art.target === 'self' || art.target === 'ally')) {
     delete s.art
     g.war.support(id, p, target, a.combo)
@@ -389,11 +402,19 @@ export function advanceArt(g, s, pay) {
       if (id === 'F10') p.volleyUntil = a.finish
       lock(s, s.next + lag)
     }
-    if (art.target === 'enemy' && !valid(g, p, target, art)) return stop()
+    if (!a.empty && art.target === 'enemy' && !valid(g, p, target, art)) return stop()
     const targets = art.target === 'area' ? areaTargets(g, p, id, a.focus, a.victims) : [target]
     if (a.count && art.cost.arrow && !paySupplies(p, { arrow: 1 }, pay)) return stop('Pfeil fehlt.')
     a.count++
-    if (art.field || id === 'F21') placeField(g, p, a, a.point || target, a.count)
+    if (a.empty) {
+      // Preserve wind-up, arrow cadence and costs. No hit callbacks, training,
+      // life drain, status, combos or poison clouds for a shot into empty air.
+      const aim = freePoint(p, a.heading, art.range ?? weapons[a.mode].range)
+      const bow = art.group === 'ranged'
+      const motion = { weapon: a.mode, slot: -1, ms: bow ? 0 : art.recovery, art: id, step: a.count }
+      if (bow) g.projectiles.launch(p, 'arrow', aim, motion, () => {})
+      else g.event(p, 'swing', aim, undefined, motion)
+    } else if (art.field || id === 'F21') placeField(g, p, a, a.point || target, a.count)
     else for (const m of targets) strike(g, s, a, m)
     if (id === 'N22' && g.canShatterIce?.(p)) {
       const normal = armament(p, g.now).damage * 750 / weapons[a.mode].delay *
@@ -409,7 +430,9 @@ export function advanceArt(g, s, pay) {
 
 export function artView(g, p, near) {
   const actions = []
-  for (const { p: actor, art: a } of g.online.values()) {
+  for (const { p: actor, art: a, freeCue } of g.online.values()) {
+    if (freeCue?.until > g.now && (actor === p || (near(actor) && !concealed(g, actor))))
+      actions.push(freeCue)
     if (!a || (actor !== p && !near(actor) && a.target !== p)) continue
     if (a.target !== p && concealed(g, a.target) && !detects(g, p, a.target)) continue
     actions.push({ x: a.point?.x, z: a.point?.z, id: a.id, from: actor.id, to: a.target.id, at: a.at, until: a.finish, radius: a.art.radius })
