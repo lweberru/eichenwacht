@@ -1,3 +1,4 @@
+#local-skills [data-will] .on-cooldown::before,
 #skills-here .on-cooldown::before,
 #bar .on-cooldown::before,
 #rack-list .on-cooldown::before,
@@ -100,6 +101,7 @@
   min-width: 32px;
   margin: 0;
 }
+#local-skills [data-will] .on-cooldown::before,
 #skills-here .on-cooldown::before { inset: 0; }
 #skills-here button:disabled { opacity: 0.65; }
 #skills-here [data-all],
@@ -150,4 +152,25 @@
   background: #205250;
   color: #b1ffed;
   border-color: #94f9da;
+}
+
+/* Anchor the escape skill to the same scaled control as the attack fan. */
+#local-skills > [data-will] {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  min-width: 70px;
+  right: 0;
+  background: radial-gradient(ellipse at top, #594873, #1d1834);
+  padding: 2px;
+  border-radius: 16px;
+}
+#local-skills > [data-will][hidden],
+#local-skills:has(#skills-here:not([hidden])) > [data-will] { display: none; }
+#local-skills > [data-will] .art { width: 31px; height: 31px; }
+#local-skills > [data-will] small { font-size: 9px; }
+#local-skills > [data-will]:disabled { filter: grayscale(0.65); }
+#local-skills > [data-will].needed:enabled {
+  background: #8c3717;
+  border-color: #ffe0a6;
+  box-shadow: 0 0 12px #ffae46;
 }

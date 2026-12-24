@@ -18,7 +18,7 @@ import { costText, wears, thresholdWear, weaponKey, damageRange, critChance } fr
 import { runes, runeFits, ENCHANT_SKILL } from './enchanting.js'
 import { weapons, decimal, skillValue } from './progression.js'
 import { catalog, manuals } from './martialEconomy.js'
-import { arts, availableSupply, martialItems, schoolRank } from './martial.js'
+import { arts, availableSupply, martialItems } from './martial.js'
 import { names, travelSpeed } from './world.js'
 import { mounts, ridingLimit } from './mounts.js'
 import { regions } from './bestiary.js'
@@ -182,7 +182,7 @@ function description(p, now, k, { button, tags }) {
     const studied = p.arts?.includes(id)
     const school = lesson.group === 'melee' ? 'Kriegerbuch' : 'Jägerbuch'
     detail = school + ' · Rang ' + lesson.rank + ' · ' + lesson.description
-    use = button(studied ? 'Erlernt' : 'Lehrbuch lesen', 'learnArt', id, studied || schoolRank(p, lesson) < lesson.rank)
+    use = button(studied ? 'Erlernt' : school, 'readArt', id, studied)
   } else if (k === 'leather') detail = 'Für Lederwickel und Jagdschnüre. Von Wildtieren oder vom Markt.'
   else if (Object.hasOwn(martialItems, k)) detail = 'Kampfmittel · Für deine erlernten Fähigkeiten'
   return (

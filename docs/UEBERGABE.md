@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Kampfbuch und Dungeonwege · 1.3.2
+
+`client/ui.js` verwaltet ein gemeinsames Fenster für alle Schulen. `client/martialTrial.js` liefert die Seiten für Krieger und Jäger. Die direkte Aktivierung aus der Leiste funktioniert unabhängig vom geöffneten Buch. `client/martialRack.js` fasst Effekte zusammen. Willenskraft wird in `client/skillMenu.js` neben dem Angriffsrad positioniert. Die Speicherung von Favoriten und Tastenbelegungen bleibt gleich.
+
+`client/depths.js` vereinigt die Räume je Ebene zu einem Raster mit denselben Meterkacheln wie `client/vault.js`. Die Standfläche einer Figur darf auf mehreren benachbarten Kacheln liegen. Sichtproben schließen die Kanten ein. Raumgrenzen auf ganze Meter legen. Regressionstest in `tests/overhaul.test.js` bei X 520 von Z 10 bis 15 und zurück sowie an allen Kanten und Ecken der neun Ebenen.
+
 ## Verlieszellen · 1.3.1
 
 Die Schwellen in `client/cells.js` erweitern die neun Grundrisse vor dem Aufbau des Raumrasters. Die neuen Objekte stehen in `client/world.js` hinter den alten IDs. `server/cells.js` prüft Kosten und verteilt die Beute. Die Torzustände und geplünderten Truhen liegen je Instanz in `spent`. Die persönliche Rettung steht in `p.rescues` je Ebenen-X als `active` oder `done`. Beim Ablauf einer leeren Instanz nach fünf Minuten bleibt der Auftrag erhalten. Rückkehrer in einer inzwischen verschlossenen Zelle landen vor dem Gitter.

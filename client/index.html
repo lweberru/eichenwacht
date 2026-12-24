@@ -38,7 +38,6 @@
     <div id="labels"></div>
     <div id="hud">
       <button id="profile" data-go="armory" title="Charakter & Ausrüstung · F1">
-        <span id="boons"></span>
         <div id="plate">
           <div id="identity"><div id="name" translate="no">Eichenwacht</div><span id="karma"></span></div>
           <div class="meter red"><i></i><b>100 / 100</b></div>
@@ -61,6 +60,7 @@
         <span>Team</span><b>9</b>
       </button>
       <div id="quest-column" data-scroll>
+        <div id="boons"></div>
         <div data-scroll id="crew"></div>
         <aside data-scroll id="onboarding" hidden aria-label="Startpfad für neue Abenteurer"></aside>
         <aside data-scroll id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
@@ -163,7 +163,7 @@
       <header>
         <span id="badge"></span>
         <h2></h2>
-        <button id="close" title="Schließen · Esc">×</button>
+        <button id="close" title="Schließen · Esc" aria-label="Schließen">×</button>
       </header>
       <main></main>
     </section>

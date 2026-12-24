@@ -1,4 +1,4 @@
-import { comboBadge, currentArt, activeSchool, artLayout, artCooldown as cooldownFor, schools as books } from './martialRack.js'
+import { comboBadge, currentArt, activeSchool, artLayout, artCooldown as cooldownFor, artStatus } from './martialRack.js'
 import { hasSource } from './i18n.js'
 import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
@@ -8,7 +8,7 @@ import { catalog } from './martialEconomy.js'
 import { arts, martialItems, schoolRank, availableSupply } from './martial.js'
 import { names, dist, skills } from './world.js'
 import { rank, weapons } from './progression.js'
-import { remaining, castBufferMs } from './combat.js'
+import { castBufferMs } from './combat.js'
 
 const sections = {
   Kampfkunst: 'M3 3l5 1 11 12-3 3L4 8zM14 20l6-6m-2 4 3 3M14 7l2-3 5-1-1 5-3 2M8 13l-4 4 3 3 4-4M3 14l7 7M3 21l3-3',
@@ -34,14 +34,8 @@ function text(el, value) {
 export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice, aim) {
   Object.assign(names, martialItems)
   const box = document.createElement('section')
-  box.id = 'martial-trial'
+  box.id = 'martial-book'
   box.innerHTML = `
-    <button data-book aria-expanded="false" aria-controls="trial-pages">
-      ${icon('M2 4q6-2 10 2 4-4 10-2v15q-6-2-10 2-4-4-10-2zM12 6v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1')}
-      <strong></strong><small>Alt+K</small>
-    </button>
-    <div id="trial-pages" hidden>
-      <div class="schools"></div>
       <button data-mentor aria-expanded="false"></button>
       <section class="lesson" hidden>
         <div class="teacher-face"></div><strong></strong><p></p>
@@ -50,6 +44,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <select data-tuition aria-label="Unterricht auswählen"></select>
       </section>
       <div class="chapters"></div>
+      <div class="book-count"></div>
       <div class="techniques"></div>
       <div class="entry">
         <strong></strong>
@@ -64,21 +59,14 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select aria-label="Teammitglied wählen" hidden></select>
       </div>
-    </div>
-    <output hidden></output>
-    <div class="commands">
-      <button data-art><span></span><small></small></button>
-      <button data-will title="Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.">
-        ${illustration('will')}<small>Willenskraft</small>
-      </button>
-    </div>`
-  document.querySelector('#hud').append(box)
+      <div class="commands">
+        <button data-art><span></span><small></small></button>
+      </div>`
   const find = selector => box.querySelector(selector)
-  const book = find('[data-book]'), pages = find('#trial-pages'), heading = find('[data-book] strong')
-  const use = find('[data-art]'), will = find('[data-will]'), status = find('output')
+  const use = find('[data-art]'), heading = find('.book-count')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
   const supplies = find('.supplies'), team = find('.entry select'), tree = find('[data-tree]')
-  const schools = {}, tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
+  const tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
   const face = find('.teacher-face')
   favorite.onclick = () => {
@@ -88,7 +76,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const tuition = find('[data-tuition]')
   const mentor = find('[data-mentor]'), lesson = find('.lesson'), source = find('.source')
   const speech = find('.lesson p'), guide = find('.lesson strong'), stats = find('.lesson small')
-  let current, lastGroup, selected, membersKey, lastFocus, visiting
+  let current, selected, visiting, membersKey, lastFocus
   const steps = [0, 1, 2].map(n => {
     const b = document.createElement('button')
     b.onclick = () => select(courses[visiting].steps[n][0])
@@ -106,7 +94,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     if (!tuition.value) return
     select(tuition.value)
     tuition.blur()
-    pages.scrollTop = pages.scrollHeight
+    use.scrollIntoView({ block: 'nearest' })
   }
   function showTeacher(p, group) {
     const teacher = teacherFor(group)
@@ -146,28 +134,10 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   }
 
 
-  function open(on) {
-    pages.hidden = !on
-    book.setAttribute('aria-expanded', String(on))
-    box.classList.toggle('open', on)
-    if (on) {
-      openPage('')
-      cancelAim()
-      update(current)
-    }
-  }
   function select(id) {
     selected = id
-    remembered[arts[id].group] = id
+    if (current.me.arts.includes(id)) remembered[arts[id].group] = id
     update(current)
-  }
-  for (const [group, name] of Object.entries(books)) {
-    const b = document.createElement('button')
-    b.dataset.school = group
-    b.textContent = name
-    b.onclick = () => group === 'magic' ? openPage('magic') : select(remembered[group])
-    find('.schools').append(b)
-    schools[group] = b
   }
   for (const [section, path] of Object.entries(sections)) {
     const b = document.createElement('button')
@@ -185,38 +155,46 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     find('.techniques').append(b)
     choices[id] = b
   }
-  book.onclick = () => {
-    if (pages.hidden && activeSchool(current.me)) select(remembered[activeSchool(current.me)])
-    open(pages.hidden)
-  }
-  will.onclick = () => send({ op: 'will' })
   team.onchange = () => {
     team.blur()
     update(current)
   }
-  tree.onclick = () => {
-    open(false)
-    aimArt('F03')
-  }
+  tree.onclick = () => aimArt('F03')
   use.onclick = () => {
+    if (!current.me.arts.includes(selected)) return send({ op: 'learnArt', art: selected })
+    activate(selected, true)
+  }
+
+  // The rack, hotbar and keyboard never open the book or trigger a purchase.
+  function activate(id, fromBook = false) {
+    const { me: p, now, artActions } = current
+    if (p.death || p.jail || p.trip || !p.arts.includes(id)) return
+    const focus = getTarget()
+    const art = currentArt(current, id, focus)
+    const reason = artStatus(p, id, now, art).reason
+    const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
+    const problem = reason || (own && arts[own.id].name) || (current.cool > castBufferMs && timer(current.cool))
+    if (problem) return notice(art.name + ' · ' + problem, 'bad')
+    remembered[art.group] = id
     cancelAim()
-    if (!current.me.arts?.includes(selected)) return send({ op: 'learnArt', art: selected })
-    const { target } = arts[selected]
-    if (target === 'ground') {
-      open(false)
-      return aimArt(selected)
-    }
+    if (box.isConnected) openPage('')
+    if (art.target === 'ground') return aimArt(id)
     let info = {}
-    if (target === 'enemy') info = aim(getTarget(), arts[selected].range ?? weapons[current.me.weapon].range)
-    else if (target === 'ally') info = team.value ? { id: team.value } : aim()
-    else if (target === 'area' || selected === 'F04') info = { id: getTarget() }
-    send({ op: 'art', art: selected, ...info })
-    open(false)
+    if (art.target === 'enemy') info = aim(focus, art.range ?? weapons[p.weapon].range)
+    else if (art.target === 'ally') {
+      const mate = fromBook ? team.value : allies(current).find(q => q.id === focus)?.id
+      info = mate ? { id: mate } : aim()
+    } else if (art.target === 'area' || id === 'F04') info = { id: focus }
+    send({ op: 'art', art: id, ...info })
+  }
+
+  function allies(state) {
+    return state.entities.filter(q => q.type === 'player' && q.id !== state.me.id && !q.away &&
+      (state.party?.members.some(m => m.id === q.id) || (q.side && q.side === state.duel?.side)))
   }
 
   function pickTeam(state, art) {
-    const members = state.entities.filter(q => q.type === 'player' && q.id !== state.me.id && !q.away &&
-      (state.party?.members.some(m => m.id === q.id) || (q.side && q.side === state.duel?.side)))
+    const members = allies(state)
     const key = members.map(m => m.id).join(',')
     const focus = getTarget()
     if (key !== membersKey) {
@@ -236,15 +214,9 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   function update(state) {
     current = state
     const { me: p, artActions, now } = state
-    box.hidden = !!(p.death || p.jail || p.trip)
-    if (box.hidden) {
-      if (!pages.hidden) open(false)
-      return
-    }
+    if (!box.isConnected) return
+    if (p.death || p.jail || p.trip) return openPage('')
     const group = weapons[p.weapon]?.group
-    box.classList.toggle('staff', !activeSchool(p))
-    if (!selected || lastGroup !== group) selected = remembered[group] || remembered.melee
-    lastGroup = group
     const art = currentArt(state, selected, getTarget()), learned = p.arts?.includes(selected)
     const section = sectionOf(selected)
     const ranged = art.group === 'ranged'
@@ -254,78 +226,55 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const short = cost.find(([k, n]) => availableSupply(p, k) < n)
     const cooldown = cooldownFor(p, selected, now)
     const own = artActions.find(a => !a.active && a.from === p.id && arts[a.id])
-    const shot = artActions.find(a => a.to === p.id && a.id === 'F12')
     const stunned = p.stunnedUntil > now
-    const warning = []
-    if (shot) warning.push('Im Visier! Deckung · ' + timer(shot.until - now))
-    if (stunned) warning.push('Betäubt · ' + timer(p.stunnedUntil - now))
-    if (p.rootUntil > now) warning.push('Gefesselt · ' + timer(p.rootUntil - now))
-    if (p.silencedUntil > now) warning.push('Verstummt · ' + timer(p.silencedUntil - now))
-    const effects = []
-    if (p.fortressUntil > now) effects.push('Schildfestung · ' + timer(p.fortressUntil - now))
-    if (p.cloakUntil > now) effects.push('Getarnt · ' + timer(p.cloakUntil - now))
-    if (p.scoutUntil > now) effects.push('Späherblick · ' + timer(p.scoutUntil - now))
-    if (p.falconUntil > now) effects.push('Falkengeist · ' + timer(p.falconUntil - now))
-    if (own) effects.unshift(arts[own.id].name + ' · ' + timer(own.until - now))
-    status.hidden = !warning.length && !effects.length
-    status.classList.toggle('positive', !warning.length)
-    text(status, [...warning, ...effects].join(' · '))
-    const delay = remaining(p, 'will', now)
-    will.disabled = !!delay
-    will.classList.toggle('needed', stunned || p.rootUntil > now || p.slow > now)
-    text(will.lastElementChild, delay ? timer(delay * 1000) : 'Willenskraft')
-    text(heading, books[art.group] + ' · ' + count + '/25')
-
+    text(heading, count + '/25 · ' + section)
     team.hidden = art.target !== 'ally'
     const ally = !team.hidden && pickTeam(state, art)
-    if (!pages.hidden) {
-      showTeacher(p, art.group)
-      const favorites = Object.values(artLayout(p, art.group)).flat()
-      const pinned = favorites.includes(selected)
-      favorite.hidden = !learned
-      favorite.disabled = !!state.combat
-      favorite.setAttribute('aria-pressed', String(pinned))
-      text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
-      favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
-      bind.hidden = !learned || group !== art.group
-      if (bind.hidden) delete bind.dataset.pin
-      else bind.dataset.pin = selected
-      for (const [key, b] of Object.entries(schools)) b.setAttribute('aria-pressed', String(key === art.group))
-      for (const [name, tab] of Object.entries(tabs)) {
-        tab.hidden = sectionGroup[name] !== art.group
-        tab.setAttribute('aria-pressed', String(name === section))
-      }
-      for (const [id, b] of Object.entries(choices)) {
-        b.hidden = sectionOf(id) !== section
-        if (b.hidden) continue
-        comboBadge(b, id, state, getTarget())
-        const wait = cooldownFor(p, id, now)
-        const known = p.arts?.includes(id)
-        b.setAttribute('aria-pressed', String(selected === id))
-        b.classList.toggle('known', !!known)
-        b.classList.toggle('favorite', favorites.includes(id))
-        if (known && group === art.group) b.dataset.drag = id
-        else delete b.dataset.drag
-        text(b.lastElementChild, wait ? timer(wait * 1000) : known ? '✓' : 'R' + arts[id].rank)
-      }
-      const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
-      const radius = art.radius ? ' · Radius ' + art.radius + ' m' : ''
-      const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
-      const reach = range ? ' · ' + (art.min ? art.min + '–' : '') + range + ' m' : ''
-      text(title, art.name + ' · Rang ' + art.rank)
-      text(info, art.description)
-      text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
-        seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
-      const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
-      text(supplies, items.map(([k, n]) => names[k] + ' ' + availableSupply(p, k) + '/' + n +
-        (p.artSupplies?.[k] ? ' (' + p.artSupplies[k] + ' gebunden)' : '')).join(' · '))
-      const sources = Object.keys(art.cost).map(key => {
-        const r = catalog(true).recipes[key]
-        return r ? skills[r.skill] + ' · Rang ' + (r.level || 0) : ''
-      }).filter(Boolean)
-      text(source, !learned ? (art.learn.gold ? 'Unterricht bei ' + teacherFor(art.group).name + ' in Lichtfurt' :
-        manualSource(art)) : sources.length ? 'Markt oder ' + [...new Set(sources)].join(' / ') : '')
+    showTeacher(p, art.group)
+    const favorites = Object.values(artLayout(p, art.group)).flat()
+    const pinned = favorites.includes(selected)
+    favorite.hidden = !learned
+    favorite.disabled = !!state.combat
+    favorite.setAttribute('aria-pressed', String(pinned))
+    text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
+    favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
+    bind.hidden = !learned || group !== art.group
+    if (bind.hidden) delete bind.dataset.pin
+    else bind.dataset.pin = selected
+    for (const [name, tab] of Object.entries(tabs)) {
+      tab.hidden = sectionGroup[name] !== art.group
+      tab.setAttribute('aria-pressed', String(name === section))
     }
+    for (const [id, b] of Object.entries(choices)) {
+      b.hidden = sectionOf(id) !== section
+      if (b.hidden) continue
+      comboBadge(b, id, state, getTarget())
+      const wait = cooldownFor(p, id, now)
+      const known = p.arts?.includes(id)
+      b.setAttribute('aria-pressed', String(selected === id))
+      b.classList.toggle('known', !!known)
+      b.classList.toggle('favorite', favorites.includes(id))
+      if (known && group === art.group) b.dataset.drag = id
+      else delete b.dataset.drag
+      text(b.lastElementChild, wait ? timer(wait * 1000) : known ? '✓' : 'R' + arts[id].rank)
+    }
+    const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
+    const radius = art.radius ? ' · Radius ' + art.radius + ' m' : ''
+    const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
+    const reach = range ? ' · ' + (art.min ? art.min + '–' : '') + range + ' m' : ''
+    text(title, art.name + ' · Rang ' + art.rank)
+    text(info, art.description)
+    text(timing, [targetNames[art.target] + reach + radius, art.sp + ' AU', art.cooldown + ' s Pause',
+      seconds(duration) + ' + ' + seconds(art.recovery) + ' Erholung'].join(' · ').replaceAll('.', ','))
+    const items = learned ? cost : [...cost, ...Object.entries(art.cost)]
+    text(supplies, items.map(([k, n]) => names[k] + ' ' + availableSupply(p, k) + '/' + n +
+      (p.artSupplies?.[k] ? ' (' + p.artSupplies[k] + ' gebunden)' : '')).join(' · '))
+    const sources = Object.keys(art.cost).map(key => {
+      const r = catalog(true).recipes[key]
+      return r ? skills[r.skill] + ' · Rang ' + (r.level || 0) : ''
+    }).filter(Boolean)
+    text(source, !learned ? (art.learn.gold ? 'Unterricht bei ' + teacherFor(art.group).name + ' in Lichtfurt' :
+      manualSource(art)) : sources.length ? 'Markt oder ' + [...new Set(sources)].join(' / ') : '')
 
     let reason
     if (stunned) reason = 'Betäubt'
@@ -351,47 +300,39 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       use.style.setProperty('--progress', 100 * (now - own.at) / Math.max(1, own.until - own.at) + '%')
     const action = learned ? (ally?.name || art.sp + ' AU · ' + targetNames[art.target]) :
       art.learn.gold ? 'Lernen · ' + art.learn.gold + ' Gold' : 'Lehrbuch lesen'
-    text(use.firstElementChild, art.name)
+    text(use.firstElementChild, learned ? 'Ausführen · ' + art.name : art.name)
     text(use.lastElementChild, reason || action)
   }
 
   return {
     target: getTarget,
-    show(group) {
-      select(remembered[group])
-      open(true)
-      pages.scrollTop = 0
-    },
-    activate(id) {
-      if (box.hidden || arts[id]?.group !== activeSchool(current.me) || !current.me.arts.includes(id)) return
-      select(id)
-      if (!use.disabled) return use.click()
-      if (arts[id].target === 'ally') {
-        open(true)
-        pages.scrollTop = pages.scrollHeight
+    show(main, group, instructor, lessonId) {
+      cancelAim()
+      visiting = instructor ? group : null
+      let id = lessonId || remembered[group]
+      if (instructor) {
+        const target = practiceTargets.find(o => o.group === group)
+        const log = current.me.artPractice?.[target.id]
+        id = courses[group].steps.find(([key]) => !log?.[key])?.[0] || id
       }
-      notice(arts[id].name + ' · ' + use.lastElementChild.textContent, 'bad')
+      main.append(box)
+      select(id)
+      if (lessonId) use.scrollIntoView({ block: 'nearest' })
     },
+    activate,
     teach(id) {
       const teacher = instructors.find(o => o.id === id)
-      if (!teacher || !current) return
-      visiting = teacher.group
-      const log = current.me.artPractice?.[practiceTargets.find(o => o.group === visiting).id]
-      const next = courses[visiting].steps.find(([key]) => !log?.[key])
-      select(next?.[0] || remembered[visiting])
-      open(true)
-      pages.scrollTop = 0
+      if (teacher) openPage('magic', undefined, null, { school: teacher.group, instructor: id })
     },
     remove() {
       box.remove()
       for (const key of Object.keys(martialItems)) delete names[key]
     },
-    use: () => { if (!box.hidden && !cancelAim()) use.click() },
-    close() {
-      if (pages.hidden) return false
-      open(false)
-      return true
+    use() {
+      const school = activeSchool(current.me)
+      if (school && !cancelAim()) activate(remembered[school])
     },
+    close: () => box.remove(),
     update,
   }
 }

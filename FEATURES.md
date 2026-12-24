@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.1 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.2 vom 24. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,13 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Kampfbedienung und Dungeonwege · 1.3.2
+
+- Ein gemeinsames Fenster mit den Reitern Magier, Krieger und Jäger und einer festen Schließtaste. Ein Tipp rechts löst die Fähigkeit aus. Die zweite Bedienfläche links entfällt. Lehrbücher im Rucksack öffnen den passenden Eintrag zur Bestätigung.
+- Willenskraft ist neben den Angriffen erreichbar. Warnungen, aktive Effekte und verbleibende Zeit stehen beim Figurenprofil. Die vorhandenen Favoriten und Schnellplätze bleiben erhalten.
+- In der Halle der Urnen bei X 520 / Z 12 und an weiteren Übergängen auf sechs Ebenen ist der sichtbare Boden jetzt durchgehend begehbar. Die Grenzen zu Wänden und Abgründen bleiben bestehen.
+- 1.158 Tests bestanden. In Chromium mit Touch-Eingaben im Querformat wurden alle Schulen, Zielwahl, Angriff und Willenskraft bei gedrücktem Joystick, Unterricht, Lehrbücher und der Durchgang bei X 520 geprüft. Im Hochformat wurden die Reiter gewechselt und das Fenster geschlossen. Offen bleibt der Test auf einem echten iPad.
 
 ### Verlieszellen · 1.3.1
 

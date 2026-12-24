@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
+import { dungeonSize } from '../client/deepWings.js'
 import { ground } from '../client/relief.js'
 import { atlas } from '../client/fog.js'
 import { seen, indexAt, chartFor, blockIndex } from '../client/exploration.js'
@@ -321,6 +322,40 @@ test('All nine extended wings have walkable raised or sunken halls and a remote 
       for (let x = -76; x < 76; x++) {
         const open = d.rooms.some(([u,v,w,h]) => Math.abs(x+.5-u) < w && Math.abs(z+.5-v) < h)
         assert.equal(floorAt(d, d.x+x+.5, z+.5), open)
+      }
+    }
+  }
+})
+
+test('The southern passage in the Hall of Urns is walkable both ways at X 520 / Z 12', () => {
+  for (const [start, end] of [[10, 15], [15, 10]]) {
+    const p = { x: 520, z: start }
+    move(p, 0, end - start, nearby(p))
+    assert.ok(Math.abs(p.z - end) < 1e-6)
+    assert.equal(p.x, 520)
+  }
+  // The actual wall beside the passage must still stop the player.
+  const p = { x: 523, z: 10 }
+  move(p, 0, 5, nearby(p))
+  assert.ok(p.z > 11.5 && p.z <= 12 - 0.32)
+})
+
+test('All dungeon tiles share walkable edges, while exterior edges and missing corners block movement', () => {
+  for (const d of floors) {
+    // All room edges must align with the one-metre floor tiles in the renderer.
+    for (const [x, z, w, h] of d.rooms)
+      assert.ok([x - w, x + w, z - h, z + h].every(Number.isInteger))
+    const half = dungeonSize / 2
+    for (let x = d.x - half; x < d.x + half; x++) {
+      for (let z = -half; z < half; z++) {
+        const a = floorAt(d, x - 0.5, z - 0.5)
+        const b = floorAt(d, x + 0.5, z - 0.5)
+        const c = floorAt(d, x - 0.5, z + 0.5)
+        const e = floorAt(d, x + 0.5, z + 0.5)
+        assert.equal(floorAt(d, x, z - 0.5, 0.32), a && b)
+        assert.equal(floorAt(d, x - 0.5, z, 0.32), a && c)
+        assert.equal(floorAt(d, x, z, 0.32), a && b && c && e)
+        assert.equal(floorAt(d, x, z), a || b || c || e)
       }
     }
   }

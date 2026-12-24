@@ -1,7 +1,7 @@
 import { arts, availableSupply, martialItems } from './martial.js'
 import { rank, weapons } from './progression.js'
 import { remaining } from './combat.js'
-import { names } from './world.js'
+import { names, spells } from './world.js'
 
 // The client only presents windows that the server confirmed. Changing
 // focus must never suggest a bonus against a different enemy.
@@ -22,6 +22,36 @@ export function comboBadge(button, id, state, focus) {
   const time = left ? Math.ceil(left / 1000) + 's' : ''
   if (button.dataset.combo !== time) button.dataset.combo = time
   return time
+}
+
+// Only the local player's effects, wind-ups and incoming control warnings
+// belong beside the health bars. Effects can arrive both on the player and
+// in the action list, so each icon keeps its latest expiry.
+export function combatEffects({ me: p, now, artActions = [] }) {
+  const effects = new Map()
+  function add(id, until, name, warning = false) {
+    if (until > now && !(effects.get(id)?.until >= until)) effects.set(id, { id, until, name, warning })
+  }
+  add('stun', p.stunnedUntil, 'Betäubt', true)
+  add('root', p.rootUntil, 'Gefesselt', true)
+  add('silence', p.silencedUntil, 'Verstummt', true)
+  add('slow', p.slow, 'Verlangsamt', true)
+  for (const a of artActions) {
+    if (a.to === p.id && a.id === 'F12' && !a.active)
+      add('aim', a.until, 'Im Visier! Deckung', true)
+  }
+  add('ward', p.ward, spells.ward.name)
+  add('aegis', p.aegis, spells.aegis.name)
+  add('lifeflow', p.lifeflow?.until, spells.lifeflow.name)
+  add('will', p.willUntil, 'Willenskraft')
+  add('F19', p.cloakUntil, arts.F19.name)
+  add('F15', p.scoutUntil, arts.F15.name)
+  add('F25', p.falconUntil, arts.F25.name)
+  add('N18', p.fortressUntil, arts.N18.name)
+  for (const a of artActions) {
+    if (arts[a.id] && (a.active ? a.to === p.id : a.from === p.id)) add(a.id, a.until, arts[a.id].name)
+  }
+  return [...effects.values()]
 }
 
 export const favoriteLimit = 16

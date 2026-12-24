@@ -235,7 +235,7 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 ## Kampfkünste in Lichtfurt
 
-B öffnet das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.
+B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
 

@@ -182,28 +182,37 @@ export function depthAt(p) {
   const centre = 500 + Math.round((p.x - 500) / 200) * 200
   if (Math.abs(p.x - centre) < dungeonSize / 2) return centres.get(centre)
 }
-// Sight probes run every 20 cm. Keep the candidate rectangles local.
+// Use the same one-metre tiles as the visible floor in vault.js. Combine
+// rooms before testing body clearance so a shared edge never acts as a wall.
 const grids = new WeakMap()
-for (const d of floors) {
-  carveCells(d)
-  const cells = new Map()
-  for (const room of d.rooms) {
-    const [x, z, w, h] = room
-    for (let u = (x - w) >> 3; u <= (x + w) >> 3; u++)
-      for (let v = (z - h) >> 3; v <= (z + h) >> 3; v++) {
-        const key = u * 32 + v
-        if (!cells.has(key)) cells.set(key, [])
-        cells.get(key).push(room)
-      }
+const half = dungeonSize / 2
+for (const d of floors) carveCells(d)
+function buildFloorGrid(d) {
+  const grid = Array.from({ length: dungeonSize }, () => new Uint8Array(dungeonSize))
+  for (const [x, z, w, h] of d.rooms) {
+    for (let row = half + z - h; row < half + z + h; row++)
+      grid[row].fill(1, half + x - w, half + x + w)
   }
-  grids.set(d, cells)
+  grids.set(d, grid)
+  return grid
 }
 export function floorAt(d, x, z, margin = 0) {
-  const grid = grids.get(d)
-  const rooms = grid ? grid.get((Math.floor(x - d.x) >> 3) * 32 + (Math.floor(z) >> 3)) : d.rooms
-  return !!rooms && rooms.some(
-    ([u, v, w, h]) => Math.abs(x - d.x - u) <= w - margin && Math.abs(z - v) <= h - margin,
-  )
+  const grid = grids.get(d) ?? buildFloorGrid(d)
+  const u = x - d.x + half, v = z + half
+  if (!margin) {
+    // Sight and map samples include the boundary of any adjacent floor tile.
+    const left = Math.ceil(u) - 1, right = Math.floor(u)
+    const top = grid[Math.ceil(v) - 1], bottom = grid[Math.floor(v)]
+    return !!(bottom?.[right] || bottom?.[left] || top?.[right] || top?.[left])
+  }
+  // Every tile under the footprint must be floor, including at inside corners.
+  const left = Math.floor(u - margin), right = Math.ceil(u + margin)
+  const top = Math.floor(v - margin), bottom = Math.ceil(v + margin)
+  if (!(left >= 0 && top >= 0 && right <= dungeonSize && bottom <= dungeonSize)) return false
+  for (let row = top; row < bottom; row++)
+    for (let col = left; col < right; col++)
+      if (!grid[row][col]) return false
+  return true
 }
 export function sight(a, b) {
   const d = depthAt(a)

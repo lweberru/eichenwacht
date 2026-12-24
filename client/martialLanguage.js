@@ -101,6 +101,8 @@ export const martialEnglish = {
   Startvorrat: 'Starter supplies', 'an diese Figur gebunden': 'bound to this character', gebunden: 'bound',
   'Wird zuerst verbraucht. Verkaufen oder weitergeben kannst du nur den Inhalt des Rucksacks':
     'Used first. Only items in your backpack can be sold or traded',
+  Krieger: 'Warrior', Ausführen: 'Use',
+  'Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause': 'Break stun, root and slow. 2 s protection, 90 s cooldown',
   Kriegerbuch: 'Warrior’s book', Jägerbuch: 'Hunter’s book',
   Teammitglied: 'Teammate', Selbst: 'Self', Umkreis: 'Around you', 'Teammitglied wählen': 'Select teammate',
   'Kein Teammitglied in Sicht': 'No teammate in sight', 'Zu weit entfernt': 'Too far away',

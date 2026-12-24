@@ -153,7 +153,6 @@ function steering() {
 function cast(spell, field = false) {
   if (trial && Object.hasOwn(arts, spell)) return trial.activate(spell)
   if (state?.me.weapon !== 'magic') {
-    if (ui.page !== 'magic') ui.open('magic')
     return notice('Lege zuerst deinen Zauberstab an.')
   }
   const target = state?.entities.find((o) => o.id === focus && !o.pet)
@@ -540,7 +539,6 @@ function connect() {
         speech.speak('npc', m.thanks, m.conversation)
       }
     } else if (m.instructor && trial) {
-      ui.open('')
       trial.teach(m.instructor)
     } else if (m.panel) {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
@@ -692,7 +690,6 @@ window.addEventListener('keydown', (e) => {
   }
   if (k === 'escape') {
     if (ui.page) return ui.open('')
-    if (trial?.close()) return
     if (aiming) return cancelAim()
     release()
     ui.open('')

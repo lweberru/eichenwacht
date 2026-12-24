@@ -81,6 +81,13 @@ export function skillMenu(send, act, open, art, icon) {
     list = root.lastElementChild
   const pad = document.querySelector('#strikepad'),
     hud = root.parentElement
+  const will = document.createElement('button')
+  will.dataset.will = ''
+  will.title = 'Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.'
+  will.setAttribute('aria-label', 'Willenskraft')
+  will.innerHTML = art('will') + '<small>Willenskraft</small>'
+  will.hidden = true
+  root.insertBefore(will, list)
   toggle.innerHTML = icon('skills') + '<span>Skills</span>'
   let state,
     page = 0,
@@ -155,6 +162,7 @@ export function skillMenu(send, act, open, art, icon) {
     const b = e.target.closest('button')
     if (!b || !state) return
     e.stopPropagation()
+    if (b === will) return send({ op: 'will' })
     if (b === toggle) {
       if (!list.hidden) return close()
       paint()
@@ -199,6 +207,18 @@ export function skillMenu(send, act, open, art, icon) {
     state = next
     const p = state.me
     root.hidden = !!(p.jail || p.death || p.trip)
+    will.hidden = !state.artActions || !!p.room
+    if (!will.hidden) {
+      const wait = remaining(p, 'will', state.now)
+      will.disabled = wait > 0
+      will.classList.toggle('needed', [p.stunnedUntil, p.rootUntil, p.slow, p.fearUntil].some(t => t > state.now))
+      cooldownDial(will.firstElementChild, p, 'will', state.now, 90, wait)
+      const seconds = Math.ceil(wait)
+      if (will.dataset.wait !== String(seconds)) {
+        will.dataset.wait = seconds
+        will.lastElementChild.textContent = seconds ? seconds + ' s' : 'Willenskraft'
+      }
+    }
     const nextLayout = [innerWidth, innerHeight, p.room?.id, document.body.className].join('/')
     if (layout !== nextLayout) {
       layout = nextLayout

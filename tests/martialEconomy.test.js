@@ -5,7 +5,7 @@ import { markets, names, price, recipes } from '../client/world.js'
 import { arts, martialItems } from '../client/martial.js'
 import { catalog, manuals } from '../client/martialEconomy.js'
 import { craftingQuantity } from '../client/equipment.js'
-import { contents, inventory } from '../client/loadout.js'
+import { contents, fillPack, inventory } from '../client/loadout.js'
 import { isTradeable } from '../client/tradeRules.js'
 
 const supplies = Object.entries(catalog(true).recipes).filter(([, r]) => r.martial)
@@ -199,4 +199,14 @@ test('Inventory separates raw leather, both schools’ manuals and ordinary trad
   assert.match(html, /Startvorrat/)
   assert.match(html, /Brandspitze × 5/)
   assert.match(html, /data-group="Lehrbücher"/)
+  const view = { querySelector: () => ({}), querySelectorAll: () => [] }
+  const commands = []
+  fillPack(view, p, g.now, { group: 'Lehrbücher', selected: 'manualN25' }, {
+    tags: {},
+    button(label, op, id) {
+      commands.push([label, op, id])
+      return ''
+    },
+  })
+  assert.deepEqual(commands, [['Kriegerbuch', 'readArt', 'N25']])
 })

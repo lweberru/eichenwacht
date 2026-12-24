@@ -121,13 +121,23 @@ svg {
   height: 104px;
   filter: drop-shadow(0 3px 6px #0007);
 }
+#boons:empty { display: none; }
 #boons {
-  position: absolute;
-  top: -19px;
-  right: 7px;
   display: flex;
-  gap: 5px;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  position: sticky;
+  top: 0;
   z-index: 1;
+  pointer-events: none;
+}
+#boons > span.warning:not([hidden]) {
+  background: #651d13f2;
+  color: #ffe4c1;
+  padding: 2px 6px;
+  font-size: 12px;
 }
 #boons > span:not([hidden]) {
   display: inline-flex;
@@ -1587,65 +1597,46 @@ main .tabs {
 #panel .home-link b { color: #8af2cf; white-space: nowrap; }
 
 /* Local combat course. Only the book pages scroll, keeping commands in reach. */
-#martial-trial {
-  position: absolute;
-  left: 2%;
-  top: 43%;
-  display: flex;
-  flex-direction: column;
+/* One book, one fixed header and one scrolling page for all schools. */
+#panel.magic #close {
+  min-width: 44px;
+  min-height: 44px;
+  color: #ffe3af;
+  border-radius: 8px;
+  background: #80502742;
+}
+#panel.magic main { padding-top: 0; scroll-padding-top: 64px; }
+.book-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
-  width: min(262px, 94%);
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel);
-  box-shadow: var(--trim);
-  color: #ffdd91;
-  pointer-events: auto;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  padding: 9px 0;
+  background: #151d25;
 }
-#martial-trial.open {
-  width: min(352px, 96%);
-  top: min(115px, 16%);
-  max-height: calc(96% - min(115px, 16%));
-  z-index: 4;
-  padding: 9px;
+.book-tabs button {
+  font: 15px Title, serif;
+  min-height: 43px;
+  background: #101720;
 }
-#martial-trial [data-book] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 7px;
+.book-tabs button[aria-pressed=true] {
+  border-color: #efc477;
+  color: #fff1bd;
+  background: linear-gradient(135deg, #705026, #3c2b1d);
+  box-shadow: inset 0 -3px #d5ab60;
 }
-#martial-trial [data-book] strong { font: bold 14px Title, serif; }
-#martial-trial [data-book] small { margin-left: auto; color: #b7ada0; }
-#martial-trial [data-book]::after {
-  content: '';
-  border: solid var(--gold);
-  border-width: 0 2px 2px 0;
-  width: 7px;
-  height: 7px;
-  margin: 0 3px 4px;
-  transform: rotate(45deg);
-}
-#martial-trial.open [data-book]::after { transform: rotate(225deg); margin-top: 6px; }
-#trial-pages {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-  touch-action: pan-y;
-}
-#hud #trial-pages button { touch-action: pan-y; }
-#martial-trial .schools, #martial-trial .chapters, #martial-trial .techniques, #martial-trial .commands {
+#martial-book .book-count { margin: 10px 0 4px; color: #e6ca94; }
+#martial-book [hidden] { display: none; }
+#martial-book button { touch-action: pan-y; }
+#martial-book .chapters, #martial-book .techniques, #martial-book .commands {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
 }
-#martial-trial .commands { grid-template-columns: minmax(0, 1fr) 78px; }
-#martial-trial button:not([data-book]), #martial-trial select {
+#martial-book .commands { grid-template-columns: 1fr; margin-top: 8px; }
+#martial-book button, #martial-book select {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1658,30 +1649,29 @@ main .tabs {
   text-align: left;
   white-space: normal;
 }
-#martial-trial .chapters button { color: #d3b882; }
-#martial-trial .schools { margin-bottom: 6px; }
-#martial-trial .schools button, #martial-trial button[data-tree] { justify-content: center; }
-#martial-trial .entry button[data-tree] { margin-top: 6px; width: 100%; color: #ffba88; }
-#martial-trial .techniques { margin: 8px 0; }
-#martial-trial .techniques button { justify-content: space-between; font-size: 12px; }
-#martial-trial .techniques small { color: #d4ae70; font-size: 11px; }
-#martial-trial .techniques .known small { color: #91e6cc; }
-#martial-trial button[aria-pressed=true] {
+#martial-book .chapters button { color: #d3b882; }
+#martial-book button[data-tree] { justify-content: center; }
+#martial-book .entry button[data-tree] { margin-top: 6px; width: 100%; color: #ffba88; }
+#martial-book .techniques { margin: 8px 0; }
+#martial-book .techniques button { justify-content: space-between; font-size: 12px; }
+#martial-book .techniques small { color: #d4ae70; font-size: 11px; }
+#martial-book .techniques .known small { color: #91e6cc; }
+#martial-book button[aria-pressed=true] {
   color: #ffebb9;
   border-color: var(--gold);
   background: linear-gradient(110deg, #644724b0, #3e301e99);
 }
-#martial-trial .entry {
+#martial-book .entry {
   padding: 10px;
   border-top: 1px solid #856239;
   line-height: 1.4;
   background: #0d141b91;
 }
-#martial-trial .entry p { margin: 4px 0 6px; color: #f0eadc; }
-#martial-trial .timing, #martial-trial .supplies { font-size: 12px; color: #d3b882; }
-#martial-trial .supplies { margin-top: 4px; color: #abdbc7; }
-#martial-trial select { margin-top: 6px; width: 100%; }
-#martial-trial .commands button {
+#martial-book .entry p { margin: 4px 0 6px; color: #f0eadc; }
+#martial-book .timing, #martial-book .supplies { font-size: 12px; color: #d3b882; }
+#martial-book .supplies { margin-top: 4px; color: #abdbc7; }
+#martial-book select { margin-top: 6px; width: 100%; }
+#martial-book .commands button {
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -1693,24 +1683,13 @@ main .tabs {
   gap: 3px;
   padding: 5px;
 }
-#martial-trial .commands small { font-size: 11px; color: #cce5e2; }
-#martial-trial .commands [data-will] { background: linear-gradient(120deg, #44385e, #1a1936); }
-#martial-trial .commands [data-will].needed:enabled { color: #fff3ae; background: #863d20; }
-#martial-trial .commands button:disabled { opacity: 0.72; cursor: default; }
-#martial-trial .commands button.aiming {
+#martial-book .commands small { font-size: 11px; color: #cce5e2; }
+#martial-book .commands button:disabled { opacity: 0.72; cursor: default; }
+#martial-book .commands button.aiming {
   opacity: 1;
   background: linear-gradient(90deg, #175155 var(--progress), #121620 var(--progress));
 }
-#martial-trial output {
-  padding: 6px 9px;
-  border-radius: 5px;
-  background: #8e2417;
-  color: #fff4dc;
-}
-#martial-trial output.positive { background: #18453d; color: #bdf0e3; }
-#hud #martial-trial[hidden], #hud #martial-trial [hidden] { display: none; }
-
-#martial-trial button[data-mentor] {
+#martial-book button[data-mentor] {
   width: 100%;
   justify-content: center;
   font-size: 12px;
@@ -1718,42 +1697,27 @@ main .tabs {
   border-color: #8d7447;
   margin: 4px 0;
 }
-#martial-trial .lesson {
+#martial-book .lesson {
   padding: 8px;
   margin-bottom: 6px;
   line-height: 1.36;
   background: linear-gradient(110deg, #293d39, #142523);
   border-left: 2px solid #d5aa66;
 }
-#martial-trial .lesson strong { color: #ffe1a3; }
-#martial-trial .lesson p { margin: 4px 0; }
-#martial-trial .steps { display: flex; gap: 3px; margin: 6px 0; }
-#martial-trial .steps button { flex: 1; font-size: 11px; justify-content: center; padding: 3px; }
-#martial-trial .lesson small, #martial-trial .source { color: #c2dbd7; font-size: 12px; }
+#martial-book .lesson strong { color: #ffe1a3; }
+#martial-book .lesson p { margin: 4px 0; }
+#martial-book .steps { display: flex; gap: 3px; margin: 6px 0; }
+#martial-book .steps button { flex: 1; font-size: 11px; justify-content: center; padding: 3px; }
+#martial-book .lesson small, #martial-book .source { color: #c2dbd7; font-size: 12px; }
 
-/* The books share the HUD scale. Leave the hotbar and rack within reach. */
-#martial-trial.open {
-  left: max(2%, calc(50% - 315px));
-  width: min(475px, 96%);
-  top: 3%;
-  max-height: 85%;
-  background: radial-gradient(ellipse at 10% 0%, #3c3742, transparent 56%), #101b24f7;
-  border-color: #cfb17d;
-  padding: 12px;
-}
-#martial-trial:not(.open).staff { background: none; box-shadow: none; border: 0; pointer-events: none; }
-#martial-trial:not(.open).staff :is([data-book], [data-art], [data-will]:not(.needed)) { display: none; }
-#martial-trial:not(.open).staff [data-will].needed { pointer-events: auto; }
-#martial-trial .schools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-#martial-trial .schools button { padding: 4px; font-size: 13px; }
-#martial-trial .art { width: 35px; height: 35px; flex: none; }
-#hud button[data-combo]:not([data-combo=""]) {
+#martial-book .art { width: 35px; height: 35px; flex: none; }
+:is(#hud, #martial-book) button[data-combo]:not([data-combo=""]) {
   position: relative;
   outline: 2px solid #ffd36b;
   outline-offset: -2px;
   box-shadow: inset 0 0 10px #df9b32a1, 0 0 6px #ffcd55aa;
 }
-#hud button[data-combo]:not([data-combo=""])::after {
+:is(#hud, #martial-book) button[data-combo]:not([data-combo=""])::after {
   content: attr(data-combo);
   width: auto; height: auto; transform: none;
   position: absolute;
@@ -1766,17 +1730,17 @@ main .tabs {
   font: bold 11px/1.1 sans-serif;
   pointer-events: none;
 }
-#martial-trial .teacher-face .art { float: left; width: 58px; height: 58px; margin: 0 10px 6px 0; }
-#martial-trial .steps { clear: both; }
-#martial-trial .commands [data-will] .art { width: 27px; height: 27px; }
-#martial-trial button[data-pick] { padding: 3px 6px 3px 3px; gap: 5px; }
-#martial-trial [data-pick] small { margin-left: auto; }
-#martial-trial [data-pick]:not(.known) .art { filter: grayscale(.85); opacity: .7; }
-#martial-trial [data-pick].favorite .art { box-shadow: 0 0 0 1px #e4be74; }
-#martial-trial .book-tools { display: flex; gap: 8px; margin-top: 6px; }
-#hud #trial-pages button[data-drag] { touch-action: none; cursor: grab; }
-#martial-trial .book-tools button { justify-content: center; flex: 1; min-height: 35px; }
+#martial-book .teacher-face .art { float: left; width: 58px; height: 58px; margin: 0 10px 6px 0; }
+#martial-book .steps { clear: both; }
+#martial-book .chapters svg { width: 20px; height: 20px; flex: none; }
+#martial-book button[data-pick] { padding: 3px 6px 3px 3px; gap: 5px; }
+#martial-book [data-pick] small { margin-left: auto; }
+#martial-book [data-pick]:not(.known) .art { filter: grayscale(.85); opacity: .7; }
+#martial-book [data-pick].favorite .art { box-shadow: 0 0 0 1px #e4be74; }
+#martial-book .book-tools { display: flex; gap: 8px; margin-top: 6px; }
+#martial-book button[data-drag] { cursor: grab; }
+#martial-book .book-tools button { justify-content: center; flex: 1; min-height: 35px; }
 @media (max-width: 550px) {
-  #martial-trial .art { width: 27px; height: 27px; }
-  #martial-trial button[data-pick] { font-size: 11px; }
+  #martial-book .art { width: 27px; height: 27px; }
+  #martial-book button[data-pick] { font-size: 11px; }
 }

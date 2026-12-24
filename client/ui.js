@@ -60,7 +60,7 @@ import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { binding, pages } from './bindings.js'
-import { comboBadge, activeSchool, schools } from './martialRack.js'
+import { comboBadge, activeSchool, schools, combatEffects } from './martialRack.js'
 import { art } from './itemArt.js'
 import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
@@ -517,14 +517,17 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   function refreshPack(reset) {
     fillPack(main, state.me, state.now, pack, { button, tags }, reset)
   }
-  let trial
+  let trial, bookGroup = 'magic'
   function book(group) {
-    if (!group && trial?.close()) return
     if (!group && page === 'magic') return open('')
-    group ??= activeSchool(state?.me)
-    if (!trial || !group || group === 'magic') return open('magic')
-    open('')
-    trial.show(group)
+    open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic' })
+  }
+  function bookTabs() {
+    if (!trial) return ''
+    const labels = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
+    return '<div class="book-tabs">' + Object.entries(labels).map(([group, name]) =>
+      '<button data-read-school="' + group + '" aria-pressed="' + (bookGroup === group) + '">' + name + '</button>'
+    ).join('') + '</div>'
   }
   const rack = spellRack(send, cast, notice, icon, book, () => trial?.target())
   const bar = $('#bar'),
@@ -570,19 +573,26 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const tamingBar = taming.querySelector('progress')
   const saddle = $('#saddle')
   const boons = $('#boons')
-  const effects = ['ward', 'aegis', 'lifeflow']
-  boons.innerHTML = effects
-    .map(
-      (key) =>
-        '<span hidden data-boon="' +
-        key +
-        '" title="' +
-        spells[key].name +
-        '">' +
-        art(key) +
-        '<b></b></span>',
-    )
-    .join('')
+  let boonKey = ''
+  function showEffects(state) {
+    const effects = combatEffects(state)
+    const key = effects.map(e => e.id).join(',')
+    if (key !== boonKey) {
+      boonKey = key
+      boons.innerHTML = effects.map(e =>
+        '<span data-boon="' + e.id + '" class="' + (e.warning ? 'warning' : '') + '" title="' + e.name + '">' +
+        (e.warning ? e.name : art(e.id)) + '<b></b></span>'
+      ).join('')
+    }
+    for (const [i, effect] of effects.entries()) {
+      const badge = boons.children[i]
+      const left = Math.ceil((effect.until - state.now) / 1000) + ' s'
+      if (badge.lastElementChild.textContent !== left) {
+        setText(badge.lastElementChild, left)
+        badge.setAttribute('aria-label', effect.name + ' · ' + left)
+      }
+    }
+  }
   saddle.innerHTML = icon('ride') + '<span></span>'
   const guildTab = $('[data-channel=guild]')
   const drafts = { world: '', guild: '', sys: '' }
@@ -767,8 +777,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main.scrollTop = 0
     render()
   }
-  function open(k, shopID, incoming = null) {
-    if (k) trial?.close()
+  function open(k, shopID, incoming = null, { school, instructor, lesson } = {}) {
+    const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor)
+    trial?.close()
+    bookGroup = k === 'magic' && trial && school ? school : 'magic'
     if (chooser.open) chooser.close()
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
       k = 'venue'
@@ -784,7 +796,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
     if (page === 'magic' && magicTab === 'learn') magicTab = 'all'
-    page = page === k && !(shopID && shopID !== shop) ? '' : k
+    page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
     if (page === 'bag') pack = freshPack()
@@ -850,6 +862,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('h2').textContent = page === 'venue' && state.me.room?.kind === 'council'
       ? 'Ratssaal' : shop && page === 'market' ? 'Hausladen' : titles[page]
     main.scrollTop = 0
+    if (page === 'magic' && trial) {
+      $('h2').textContent = schools[bookGroup]
+      if (bookGroup !== 'magic') {
+        main.innerHTML = bookTabs()
+        trial.show(main, bookGroup, instructor, lesson)
+      }
+    }
     render()
     windows.show(page)
   }
@@ -858,7 +877,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
-    if (b.dataset.readSchool) return book(b.dataset.readSchool)
+    if (b.dataset.readSchool) {
+      if (b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
+      return
+    }
     if (trial && go === 'magic' && menu.contains(b)) return book()
     if (b.dataset.training) {
       trainingFilter = b.dataset.training
@@ -981,7 +1003,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (page === 'bag') {
-      if (b.dataset.op === 'learnArt') return send({ op: 'learnArt', art: b.dataset.item })
+      if (trial && op === 'readArt' && arts[item])
+        return open('magic', undefined, null, { school: arts[item].group, lesson: item })
       if (b.dataset.use) return open('material', b.dataset.use)
       if (b.dataset.pack) {
         pack.selected = b.dataset.pack
@@ -1229,6 +1252,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'cast') {
+      if (page === 'magic') open('')
       cast(item)
       return
     }
@@ -1365,6 +1389,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   function render() {
     if (!page || page === 'dialogue') return
+    // Martial pages keep live controls mounted during incoming snapshots.
+    if (page === 'magic' && bookGroup !== 'magic') return
     const p = state.me,
       ownHomes = state.homes.filter((o) => o.owner === p.id),
       home = activeHome(p),
@@ -1548,12 +1574,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html = crownLink(p) + html
     }
     if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
-    if (page === 'magic') {
-      const tabs = trial ? '<div class="options book-tabs">' + Object.entries(schools).map(([group, name]) =>
-        '<button ' + (group === 'magic' ? 'class="on" aria-pressed="true" disabled' : 'data-read-school="' + group + '"') + '>' + name + '</button>'
-      ).join('') + '</div>' : ''
-      html = tabs + spellBook(state, button, document.body.classList.contains('touch'), magicTab)
-    }
+    if (page === 'magic')
+      html = spellBook(state, button, document.body.classList.contains('touch'), magicTab)
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
@@ -2327,7 +2349,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '</div>' +
         html
     if (page === 'magic')
-      html =
+      html = bookTabs() +
         '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
         html
     if (page !== 'voyage' && story) html = story + html
@@ -2633,16 +2655,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     banner.querySelector('[data-op=endRoute]').hidden = !!p.trip
     document.body.classList.toggle('passenger', !!p.trip)
-    for (const badge of boons.children) {
-      const key = badge.dataset.boon
-      const until = key === 'lifeflow' ? p.lifeflow?.until : p[key]
-      badge.hidden = !(until > state.now)
-      if (!badge.hidden) {
-        const left = Math.ceil((until - state.now) / 1000) + ' s'
-        setText(badge.lastElementChild, left)
-        badge.setAttribute('aria-label', spells[key].name + ' · ' + left)
-      }
-    }
+    showEffects(state)
     saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
     if (!saddle.hidden) {
       const down = !!p.mount
@@ -2864,7 +2877,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
   }
   return {
-    open, book, setTrial(value) { trial = value },
+    open, book, setTrial(value) {
+      if (!value && page === 'magic') open('')
+      trial = value
+    },
     folio(value){
       if(page!=='voyage')return
       reading.close()
@@ -2876,7 +2892,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     chooseSlot,
     openScroll(key) {
       magicTab = 'all'
-      if (page !== 'magic') open('magic')
+      if (page !== 'magic' || bookGroup !== 'magic') book('magic')
       else {
         signature = ''
         render()

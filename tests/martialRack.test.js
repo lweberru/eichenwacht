@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { arts } from '../client/martial.js'
-import { artLayout, editFavorites, artStatus, activeSchool } from '../client/martialRack.js'
+import { artLayout, editFavorites, artStatus, activeSchool, combatEffects } from '../client/martialRack.js'
 import { binding, assign, resetBar, shortcut, swapBindings, orderedSpells } from '../client/bindings.js'
 
 const player = () => ({
@@ -108,4 +108,20 @@ test('Ordinary world keeps legacy behavior and no additional save fields', () =>
   assert.ok(assign(p, 1, 'ice'))
   assert.equal(p.quick[1], 'ice')
   assert.equal(p.artQuick, undefined)
+})
+
+test('The combat bar shows only personal effects, incoming warnings and current wind-ups', () => {
+  const me = { id: 'hero', lifeflow: { until: 4000 }, fortressUntil: 5000, stunnedUntil: 1400 }
+  const artActions = [
+    { id: 'N18', active: true, to: 'hero', until: 5100 },
+    { id: 'N02', active: true, to: 'friend', until: 8000 },
+    { id: 'F12', from: 'enemy', to: 'hero', until: 3400 },
+    { id: 'F10', from: 'hero', until: 2100 },
+  ]
+  const visible = combatEffects({ me, now: 1000, artActions })
+  assert.deepEqual(visible.map(e => e.id), ['stun', 'aim', 'lifeflow', 'N18', 'F10'])
+  assert.deepEqual(visible.filter(e => e.warning).map(e => e.id), ['stun', 'aim'])
+  assert.equal(visible.find(e => e.id === 'N18').until, 5100)
+  assert.deepEqual(combatEffects({ me, now: 5100, artActions }), [])
+  assert.deepEqual(combatEffects({ me: { ward: 2500 }, now: 1000 }).map(e => e.id), ['ward'])
 })

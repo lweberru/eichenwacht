@@ -26,13 +26,13 @@ export function martialGuide(lang) {
   })
   const title = en ? 'Combat arts in Lichtfurt' : 'Kampfkünste in Lichtfurt'
   const paragraphs = en ? [
-    'B opens the book for your equipped weapon. Use the tabs to browse all three books. Alt+K uses or learns the selected martial art.',
+    'B or the book icon opens the Mage, Warrior and Hunter tabs in one window. Close it with ×, Esc or B. Tap an ability on the right to use it. Ground abilities need a second tap in the world. With the book closed, Alt+K uses your last selected learned martial art. Willpower sits above Skills next to the attack wheel. Effects and warnings appear below your profile.',
     'Outside combat you can arrange up to ' + favoriteLimit + ' favorites per book in four collapsible groups for each martial school. The side panel follows your weapon. Your three special attacks remain on the wheel.',
     'Practice the sequence below at each training ground. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
     'Your highest weapon rank in the school determines what you can learn. Your equipped weapon determines what you can use. Visit the teacher for paid lessons. Read a manual anywhere. Starter supplies are bound to your character and used first.',
     'Without a target, attacks aim in your viewing direction. An empty swing or shot still costs supplies and stamina and starts the cooldown. Charge and Rescue Leap only move you towards a valid target. Select a point for ground effects. Use Willpower to break a stun, root or slow.',
   ] : [
-    'B öffnet das Buch der aktiven Waffe. Über die Reiter erreichst du alle drei Bücher. Alt+K lernt die ausgewählte Kampfkunst oder löst sie aus.',
+    'B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.',
     'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' Favoriten ordnen. Jede Kampfschule hat vier einklappbare Gruppen. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.',
     'Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
