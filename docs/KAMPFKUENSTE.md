@@ -2,7 +2,7 @@
 
 ## Start in 60 Sekunden
 
-**Stand 24.12.2026 · P09 für den Onlinetest vorbereitet, P08 in der Praxisprüfung.** Ab 1.2.0 sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.1.9](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9).
+**Stand 24.12.2026 · P09 online, P08 in der Praxisprüfung.** Ab 1.2.0 sind alle 25 Kriegerfähigkeiten, alle 25 Jägerfähigkeiten und Willenskraft spielbar. Beide Schulen haben eigene Lehrer, Übungen, Lehrbuchfunde und Versorgung. D1–D6 bleiben die Grundlage. Die Einzelhaken N01–N25 und F01–F25 sind für die Endabnahme einschließlich Grafik, Bedienung und beider Sprachen reserviert. Live läuft [1.2.0](https://github.com/lweberru/eichenwacht/commit/6564052b2481c3b4aa291807ec3f29bf4a5ff082).
 
 **Offen in P08** · [Vierergruppen in echten Bosskämpfen](KAMPFKUENSTE-P08C.md), [Rangunterschiede im PvP](KAMPFKUENSTE-PVP.md), [fünf auffällige Jagdprofile und Materialkosten](KAMPFKUENSTE-PVE.md) untersuchen. [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md) abschließen. Für die Praxisprobe stehen zwei dauerhafte Beta-Stufen bereit.
 
@@ -44,7 +44,7 @@ Je Auftrag möglichst eine Regelgruppe, eine Kombination oder ein Grafiklos absc
 - [x] P08b [Verfolgung und Gegenangriffe](KAMPFKUENSTE-P08B.md) für mittlere und große Landgegner, Champions und acht Weltbosse. Kreisbahnen, Flucht, Ausweichen und Gruppen prüfen.
 - [x] P08c [Weltenbeben und Rollen](KAMPFKUENSTE-P08C.md) für alle acht Weltbosse. Auf vier Spieler auslegen, jede Besetzung zulassen.
 - [x] P08d [Bossbelohnungen und Beta-Start](#belohnungen-und-beta-start) für die gemeinsame Praxisprobe.
-- [ ] P09 Beide Schulen gemeinsam für den Onlinetest veröffentlichen. Sicherung, Live-Prüfung und Übergabe gemäß Projektregeln.
+- [x] P09 Beide Schulen am 24.12.2026 gemeinsam für den Onlinetest veröffentlicht. Sicherung, Übernahme der Figuren und [Live-Prüfung](UEBERGABE.md#letzter-bestätigter-stand) abgeschlossen.
 
 Ein Haken bei N/F bedeutet, dass Regel, sichtbare Wirkung, Symbol, Bedienung, Texte und Tests geprüft wurden. Teilstände unter „Nachweise“ vermerken. Die Kennung bleibt bei Sortierung und Umbenennung erhalten. Bei Folgeaufträgen nur die betroffenen Zeilen ändern.
 
@@ -582,6 +582,7 @@ Pro bearbeitetem Paket nur eine aktuelle Zeile. Teilstand mit Kennung, Grafiklos
 | P08b | 24.12.2026 · 1.068 Tests, Handbuch, 800 gepaarte Einzelversuche, 96 Gruppenpaare und 8.064 Paare mit 1.1.9. Von 128 einfachen Kreisversuchen mit Bogen oder Magie gelangen 20 Siege, keiner schadensfrei. | [Ergebnisse](KAMPFKUENSTE-P08B.md) · Gruppenziel in P08c geklärt. |
 | P08c | 24.12.2026 · 1.080 Tests und Handbuch. Keine Solosiege in 320 Weltbosskämpfen und 128 weiteren Versuchen mit Selbstheilung. Auf Rang 75 gewann die Vierergruppe 25 von 32 Kämpfen, ohne Heiler keinen. [Vergleich und Grenzen](KAMPFKUENSTE-P08C.md). | Nachtzahn mit vier Spielern und die Warnung auf dem iPad prüfen. |
 | P08d | 24.12.2026 · 1.096 Tests inklusive Mehrspieler-Neustart und Beta-Stufen. Handbuch und 54 Prämien geprüft. | T08 und Vierergruppe in der Praxis. |
+| P09 | 24.12.2026 · Build `4920941750a9…` online. Spielstand geprüft, 41 Clientdateien, deutsche und englische Hilfe, HTTPS und WebSocket bestätigt. | P08 in der Live-Welt weiter prüfen. |
 
 **Prüfumfang P08.** T01 nutzt neu erzeugte Spielstände des unveränderten Quellstands 1.1.9. Die 129 Regeltests prüfen unter anderem beide Bücher beim Instanzwechsel. T02 und T03 nutzen reguläre Serveraktionen. T06 und T07 sind als Messungen abgeschlossen. Die Zielwerte sind teilweise verfehlt. T08 bleibt bis zur Messung mit einem echten iPad Air offen.
 

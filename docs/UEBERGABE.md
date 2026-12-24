@@ -6,7 +6,7 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Kampfkünste in Entwicklung · 24.12.2026
+## Kampfkünste im Onlinetest · 24.12.2026
 
 [Konzept und Checkliste](KAMPFKUENSTE.md) · Für die Übergabe zuerst nur die ersten 15 Zeilen und die betroffenen IDs lesen. Die lokale Studioanleitung liegt im eingerichteten Checkout im privaten Projektordner. Vor Grafikaufträgen dort die Kostenhinweise lesen. Für das begrenzte Tokenbudget umfangreiche Ergebnisse lokal auswerten und nur Kennzahlen, Abweichungen und ausgewählte Belege in den Chat übernehmen. D1–D6 sind bestätigt.
 
@@ -15,6 +15,14 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **24. Dezember 2026** wurde **1.2.0** aus [6564052](https://github.com/lweberru/eichenwacht/commit/6564052b2481c3b4aa291807ec3f29bf4a5ff082) veröffentlicht. Alle **1.096 Tests** und die Handbuchprüfung sind bestanden. Die Spielwelt wurde vor dem Update privat gesichert, die Prüfsumme verglichen und die Übernahme im Speicher mit aktiven Kampfkünsten geprüft. OpenTofu ersetzte nur die Spielversion und ihre Aktivierung. Der anschließende Plan war leer.
+
+HTTPS und WebSocket meldeten denselben Build `4920941750a9…`. 41 geänderte Skripte und Stylesheets entsprachen dem getesteten Stand. Die Spielseite mit Leistungsdiagnose und die Anleitungen auf Deutsch und Englisch waren erreichbar. Datenvolume, Spielserver, Webserver und Sicherungstimer waren aktiv. Die letzte Speicherung beim Neustart und der anschließende Spielstand stimmten bei bestehenden Konten, Rollen, Figuren und Gilden sowie Werten, Zauberbüchern, Ausrüstung, Inventaren, Bank, Aufträgen und erkundeten Karten der menschlichen Figuren überein. Persönliche Vorräte, Einstiegsfähigkeiten und Markenstand wurden geprüft. Es wurde keine Beta-Stufe vergeben.
+
+**Nächste Schritte.** In der [Figurenverwaltung](../README.md#figuren-bearbeiten-und-teleportieren) eine Testfigur auswählen und bewusst Beta 50 oder 75 bestätigen. Nachtzahn mit vier Spielern und die Warnung auf dem iPad Air prüfen. Die simulierten Tests ersetzen diese Praxisprobe nicht.
+
+### Vorherige Veröffentlichung
 
 Am **23. Dezember 2026** wurde **1.1.9** aus [70d0702](https://github.com/lweberru/eichenwacht/commit/70d070275a4e35de7558c2cc35730ede43a23dc9) veröffentlicht. Alle **703 Tests** und die Handbuchprüfung sind bestanden. Die Spielwelt wurde unmittelbar vor dem Update privat gesichert. Prüfsumme und Probeladen mit der neuen Version waren erfolgreich. OpenTofu ersetzte nur die beiden Release-Schritte. Der anschließende Plan war leer.
 
