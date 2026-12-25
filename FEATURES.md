@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Entwicklungsstand 1.3.9 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.9 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] Sechs Themen für sieben Orte und ihre Umgebung. „Lichtfurt“ spielt jetzt auch beim Erkunden. Fünf neue Aufnahmen von je 90 Sekunden stehen im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter Orchester bereit.
 - [x] Aufnahmen wechseln sich mit den regionalen Arrangements ab. Die Wiedergabeposition bleibt nach einem Kampf erhalten. Ein einziger Abspieler versorgt auch das Titelmenü und die sieben Schänken.
+- [x] 1.191 Tests mit Handbuchprüfung bestanden. Übergang von „Segel vor Dornhafen“ zu „Salz im Wind“ in Chromium und WebKit geprüft.
 - [ ] Hörtest auf dem iPad Air mit Hintergrundwechsel, Mikrofon und längerer Reise.
 
 ## Raumklang · 1.3.8

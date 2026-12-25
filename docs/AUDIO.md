@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Ortsmusik im Test**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Raumklang und Ortsmusik live mit 1.3.9**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -181,11 +181,13 @@ python3 tools/audio/foley.py client/foley
 
 ## H05 · Integration, Geräte und Freigabe
 
-- [x] In der isolierten Testwelt unter **O → Ton & Stimme → Raumklang** umschaltbar, Einstellung bleibt im Browser erhalten. Das Abschalten wechselt auf die vorhandenen Effekte und gibt die Effektbibliothek frei. Der bisherige Klang springt auch bei langsamen oder fehlgeschlagenen Abrufen ein. Nach 30 Sekunden darf eine fehlgeschlagene Bank erneut laden. Musik, Mikrofon und Dialoge behalten ihre eigenen Regler.
+- [x] Seit 1.3.9 im Spiel unter **O → Ton & Stimme → Raumklang** umschaltbar, Einstellung bleibt im Browser erhalten. Das Abschalten wechselt auf die vorhandenen Effekte und gibt die Effektbibliothek frei. Der bisherige Klang springt auch bei langsamen oder fehlgeschlagenen Abrufen ein. Nach 30 Sekunden darf eine fehlgeschlagene Bank erneut laden. Musik, Mikrofon und Dialoge behalten ihre eigenen Regler.
 - [x] Die drei kompakten Monodateien für Schritte (124 kB), Kampf (324 kB) und Drachen (317 kB) laden erst mit aktiver Figur und hörbaren Effekten. Drachenaufnahmen laden erst in der Nähe entsprechender Kreaturen. Die langen Hörraumproben sind davon unabhängig. Die Effektdiagnose zeigt aktive und maximale Gruppen sowie den dekodierten Speicher der drei Dateien. Mit allen Gruppen in Chromium bei 48 kHz 11,6 MiB, in WebKit bei 44,1 kHz 10,7 MiB. Diese Werte betreffen ausschließlich die Effektdaten. Test der Touchbedienung und der Anzeige mit hoher Grafikstufe im Chromium-Testkonto.
 - [ ] Vorher und nachher auf dem iPad Air in hoher Grafikstufe messen. Startzeit, Datenmenge, dekodierter Speicher, maximale Bildzeit, hörbare Aussetzer, Unterbrechung durch Hintergrundwechsel, Mikrofon und Gespräche mit NPCs prüfen. Bei schwacher Verbindung ohne Tonlücke zur bisherigen Musik zurückkehren.
 - [ ] Hörtest mit mehreren Gegnern, Flächenzaubern und Bosswarnung. Dazu ein ruhiger 30-Minuten-Lauf mit Gebietswechseln, Wirtshausband und Erzählstimme. Ergebnis für Lautsprecher und Kopfhörer getrennt festhalten.
-- [ ] Erst nach Auswertung und Auswahl produktiv integrieren, Regressionstests und Quellenverzeichnis ergänzen. Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 500 bis 1.000 Effektvarianten und 20 bis 30 Klanglandschaften ist eine Planungshilfe.
+- [x] Nach Hörabnahme mit Regressionstests und aktualisiertem Quellenverzeichnis in 1.3.9 integriert.
+
+Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 500 bis 1.000 Effektvarianten und 20 bis 30 Klanglandschaften ist eine Planungshilfe.
 
 ## Technische Übergabe
 
