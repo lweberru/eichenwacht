@@ -1,4 +1,30 @@
-import { innLayout, innRoom, nextClue, innStories } from '../client/tavern.js'
+import { innFor, innLayout, innRoom, nextClue, innStories } from '../client/tavern.js'
+
+// A seated character is centred inside a solid stool. Step into the aisle
+// behind it, turning to either side for wall benches and nearby pillars.
+export function standInInn(s) {
+  const { p, innSeat } = s
+  delete s.innSeat
+  if (!innSeat || !innRoom(p.room)) return
+  const plan = innFor(p.room)
+  const seat = plan.seats[Number(innSeat.slice(5))]
+  if (seat) {
+    for (const turn of [0, 1, -1, 2, -2, 3, -3]) {
+      const angle = seat.a + turn * Math.PI / 6
+      const x = seat.x - 0.94 * Math.sin(angle)
+      const z = seat.z - 0.94 * Math.cos(angle)
+      // Leave space for a first step in any direction, even on a mirrored floor.
+      const checks = [[0, 0], [-0.15, -0.15], [-0.15, 0.15], [0.15, -0.15], [0.15, 0.15]]
+      if (!checks.every(([dx, dz]) => plan.clear(x + dx, z + dz))) continue
+      p.x = p.room.x + x
+      p.z = z
+      return
+    }
+  }
+  // Old or changed furniture layout. Use the same clear spot as on reconnect.
+  p.x = p.room.x
+  p.z = 5.85
+}
 
 export function innAction(g, s, m, venue) {
   const { p } = s
@@ -37,7 +63,7 @@ export function innAction(g, s, m, venue) {
   }
   if (target.type !== 'stool') return
   if (s.innSeat === target.id) {
-    delete s.innSeat
+    standInInn(s)
     return g.note(p, 'Du stehst auf.')
   }
   for (const other of g.online.values()) {

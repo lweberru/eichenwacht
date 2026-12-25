@@ -29,7 +29,7 @@ export function councilAction(g, s, m, hall, pay) {
 }
 
 export function inspectTown(g, p) {
-  if (!p.council || p.room || p.trip || p.death || p.jail || p.boat) return
+  if (!p.council || g.guiding(p) || p.room || p.trip || p.death || p.jail || p.boat) return
   for (const mayor of mayors) {
     const progress = p.council[mayor.station]
     if (progress?.step == null) continue

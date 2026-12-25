@@ -116,7 +116,7 @@ export function timetable(state, o, routes, selection) {
     <strong>${from.name} → ${chosen.name}</strong>
     <small>${direction(from, stops[chosen.to])} · ${Math.round(chosen.length)} m · ${chosen.duration / 1000} s Fahrt · <span class="departure-clock">Abfahrt in ${ticket.seconds} s</span></small>
     <button data-op="board" data-item="${chosen.id}" data-departure="${ticket.departure}" ${ticket.open && enough ? '' : 'disabled'}>${ticket.caption}</button>
-    <span>${fare ? fare + ' Gold' : 'Einladung des Königs · kostenlos'}</span>
+    <span>${fare ? fare + ' Gold' : state.guided ? 'Kostenlos' : 'Einladung des Königs · kostenlos'}</span>
   </section>
   ${routes
     .map((l) => {

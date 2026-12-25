@@ -224,6 +224,7 @@ test('Only reeling in during the bite grants fish, dew, quest credit and practic
     g.gatherRoll = () => 0
     Object.assign(p, dock)
     p.skills.fish = level
+    g.handleOnboarding(a, { action: 'dismiss' })
     p.quests = [{ item: 'fish', count: 10, npc: 'nele', done: 0 }]
     const cast = (ms = 1000) => send(a, { op: 'act', key: 6, biteAt: 0, done: 999 }, ms)
     cast()
@@ -286,6 +287,7 @@ test('Herbalism distinguishes lookalikes. One patch yields one attempt, only goo
     const use = (s) => send(s, { op: 'act', key: 0, id: o.id, plant: 'rose', roll: 0 })
     assert.equal(herbChance(level), chance)
     for (const s of [a, b]) Object.assign(s.p, { x: o.x + 1, z: o.z })
+    g.handleOnboarding(a, { action: 'dismiss' })
     p.quests = [{ item: 'herb', count: 10, npc: 'mira', done: 0 }]
     p.skills.herb = level
     const before = p.bag.herb

@@ -121,6 +121,7 @@ export class Quests {
   }
   offer(s, n) {
     const { p, send } = s
+    if (this.game.guiding(p)) return send({ conversation: n.id })
     const patron = byId(n.id)
     const existing = p.quests?.find((q) => q.npc === n.id) || s.offers?.get(n.id)
     if (existing) return send({ conversation: n.id, quest: existing })
@@ -131,7 +132,7 @@ export class Quests {
     const lang = s.lang || 'de'
     const finish = (answer) => {
       s.waiting = false
-      if (this.game.online.get(p.id) !== s) return
+      if (this.game.online.get(p.id) !== s || this.game.guiding(p)) return
       const q = contract(patron, choices, answer, complete)
       s.offers ??= new Map()
       if (q.ai && lang === 'en') q.lang = 'en'
@@ -191,6 +192,7 @@ export class Quests {
     s.send({ conversation: n.id, finished: true, thanks: lore[n.id].thanks })
   }
   collect(p, item, count) {
+    if (this.game.guiding(p)) return
     record(this.game, p, 'goods', item, count)
     for (const q of p.quests || []) {
       if (q.item !== item || q.done >= q.count) continue
@@ -205,6 +207,7 @@ export class Quests {
     for (const p of killer.team ? g.players : [killer]) {
       if (p !== killer && (!allied(killer, p) || !g.connected(p.id) || dist(m, p) > 18 || !sight(p, m)))
         continue
+      if (g.guiding(p)) continue
       for (const q of p.quests || []) {
         const h = q.hunt
         if (!h || h.kills >= h.count || h.type !== m.type || dist(h, m) > h.r) continue
@@ -214,6 +217,7 @@ export class Quests {
     }
   }
   explore(p) {
+    if (!p.quests?.length || this.game.guiding(p)) return
     for (const q of p.quests || []) {
       if (!q.visit || q.visited) continue
       const site = q.site || byId(q.npc).site

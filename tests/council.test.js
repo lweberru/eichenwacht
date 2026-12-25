@@ -54,6 +54,7 @@ test('A moving Kuno never replaces Alrik’s dialogue and study buttons while a 
 })
 test('All seven council halls have accessible, distinct circuits with server-checked local deliveries and rewards', async () => {
   const { g, p, s, messages, op, visit } = setup()
+  g.handleOnboarding(s, { action: 'dismiss' })
   assert.equal(mayors.length, settlements.length)
   assert.equal(new Set(mayors.flatMap((m) => m.tasks.map((t) => t.title))).size, 14)
   const button = (t, op, item, disabled) => (disabled ? '' : op + ' ' + item)
@@ -120,6 +121,7 @@ test('All seven council halls have accessible, distinct circuits with server-che
 })
 test('A saved council order resumes after a restart without shifting existing shops', () => {
   const { g, p, s, op, visit } = setup()
+  g.handleOnboarding(s, { action: 'dismiss' })
   const n = mayors[0]
   assert.equal(venues.indexOf(n.hall), 62)
   visit(n.hall)

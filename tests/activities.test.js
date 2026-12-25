@@ -434,6 +434,7 @@ test('Recurring orders alternate real hunting grounds and non-repeating visits. 
   const { g, a } = world(1, {})
   const p = a.p,
     n = patrons[0]
+  g.handleOnboarding(a, { action: 'dismiss' })
   let hunts = 0
   for (let i = 0; i < 12; i++) {
     const q = { visit: true, item: 'wood', npc: n.id, count: 4, done: 4, reward: {}, speech: '' }

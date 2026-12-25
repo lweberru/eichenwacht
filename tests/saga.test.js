@@ -16,6 +16,7 @@ function setup(data) {
   if (!data) g.create('one', 'Mailin')
   const s = g.login('one', (m) => messages.push(m)),
     p = s.p
+  g.handleOnboarding(s, { action: 'dismiss' })
   const op = (op, fields = {}) => {
     g.now += 400
     g.handle(s, { op, ...fields })

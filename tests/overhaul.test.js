@@ -419,8 +419,26 @@ function interact(g, s, id) {
   g.handle(s, { op: 'act', key: 0, id })
 }
 
+test('Während des Startpfads kostet die Zelle des Rettungsauftrags keinen Dietrich', () => {
+  const { g, p, a } = setup()
+  const d = floors[0], cell = d.rescue
+  g.instances.enter(p, d)
+  atCell(p, cell, -2)
+  p.bag.lockpick = 2
+  assert.ok(g.snapshot(a).guided)
+  interact(g, a, cell.id)
+  assert.equal(p.bag.lockpick, 2)
+  assert.ok(!g.instances.visibleSpent(p, g.now).includes(cell.id))
+  assert.ok(!p.rescues?.[d.x])
+  g.handleOnboarding(a, { action: 'dismiss' })
+  interact(g, a, cell.id)
+  assert.equal(p.bag.lockpick, 1)
+  assert.ok(g.instances.visibleSpent(p, g.now).includes(cell.id))
+})
+
 test('All 72 locked cells obstruct movement and sight, cost one pick and permit passage both ways', () => {
   const { g, p, q, a } = setup()
+  g.handleOnboarding(a, { action: 'dismiss' })
   g.lootRoll = () => 0.9
   for (const d of floors) {
     g.instances.enter(p, d)
@@ -467,6 +485,8 @@ test('All 72 locked cells obstruct movement and sight, cost one pick and permit 
 
 test('Parties share the chest and gate, but every nearby quest holder gets a single personal reward', () => {
   const { g, p, q, a, b } = setup()
+  g.handleOnboarding(a, { action: 'dismiss' })
+  g.handleOnboarding(b, { action: 'dismiss' })
   const d = floors[0], chest = d.cells[0], c = d.rescue
   p.team = q.team = 'celltest'
   const board = objects.find(o => o.type === 'rescueOrder' && o.level === d.x)
@@ -520,6 +540,7 @@ test('Parties share the chest and gate, but every nearby quest holder gets a sin
 
 test('A prisoner can offer the mission directly and a random ambush cannot be looted as a chest', () => {
   const { g, p, a } = setup()
+  g.handleOnboarding(a, { action: 'dismiss' })
   const d = floors[0], c = d.rescue
   g.instances.enter(p, d)
   p.bag.lockpick = 2

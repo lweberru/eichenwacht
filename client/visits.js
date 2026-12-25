@@ -169,7 +169,7 @@ export function visitPanel(state, page, id, button, row, read, selection) {
     const order = councilOrder(p, mayor)
     return '<div class="visit-intro council-office"><small>' + o.title + '</small><h3>' + mayor.job + ' ' + mayor.name +
       '</h3></div>' + talkButton(mayor) +
-      (order ? municipalCard(p, order, button, read)
+      (state.guided ? '' : order ? municipalCard(p, order, button, read)
         : '<p>Dank dir sind alle Anliegen in ' + mayor.city + ' erledigt.</p>') +
       button('Ins Freie', 'exit')
   }
@@ -197,7 +197,10 @@ export function visitPanel(state, page, id, button, row, read, selection) {
   if (routes.length) html += timetable(state, o, routes, selection)
   if (o.kind === 'inn')
     html +=
-      '<h3>Gaststube</h3><p>Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen. Gäste mit ✦ haben einen Hinweis. Im Auftragsbuch findest du die Wirtshausgeschichten.</p><p>Der Eintopf füllt Leben und Ausdauer auf. Übernachten ist kostenlos.</p>' +
+      '<h3>Gaststube</h3><p>' + (state.guided
+        ? 'Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen.'
+        : 'Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen. Gäste mit ✦ haben einen Hinweis. Im Auftragsbuch findest du die Wirtshausgeschichten.') +
+      '</p><p>Der Eintopf füllt Leben und Ausdauer auf. Übernachten ist kostenlos.</p>' +
       button('Eintopf · 4 Gold', 'meal', '', gold < 4) +
       ' ' +
       button('Übernachten & Figur wechseln', 'sleep')
@@ -335,7 +338,7 @@ export function innJournal(p, button) {
 function visitGuest(state, guest, index, venue, button, read) {
   const p = state.me,
     id = venue.id + '-' + guest.id
-  const chat = state.innChat
+  const chat = !state.guided && state.innChat
   const story = chat?.id === guest.id && innStories[chat.index]
   const line = story ? story.steps[chat.step][2] : guest.text
   let text =
@@ -368,6 +371,8 @@ function visitGuest(state, guest, index, venue, button, read) {
         : '<p>✓ Abgeschlossen · +' + story.gold + ' Gold</p>') +
       '</article>'
   }
+  const footer = '<div class="visit-footer"><button data-op="exploreRoom">Verabschieden</button></div>'
+  if (state.guided) return text + footer
   for (const [i, tale] of innStories.entries()) {
     const step = nextClue(p, i)
     if (step?.station !== venue.station || step.guest !== index) continue
@@ -388,7 +393,7 @@ function visitGuest(state, guest, index, venue, button, read) {
       ) +
       '</article>'
   }
-  return text + '<div class="visit-footer"><button data-op="exploreRoom">Verabschieden</button></div>'
+  return text + footer
 }
 
 export function municipalJournal(p) {

@@ -27,6 +27,7 @@ function fixture(generate, db) {
   const p = g.db.players.one || g.create('one', 'Kornelius')
   const messages = []
   const s = g.login('one', (m) => messages.push(m))
+  g.handleOnboarding(s, { action: 'dismiss' })
   const send = (m) => {
     g.now += 1000
     g.handle(s, m)

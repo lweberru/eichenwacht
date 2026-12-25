@@ -12,7 +12,7 @@ export function storyLink(v) {
   if (!v) return ''
   return (
     '<button class="story-link" data-go="voyage"><small>' +
-    (v.intro ? 'Einführung' : 'Hauptgeschichte II · Der leere Stuhl') +
+    (v.intro ? 'Wirtshausgeschichte' : 'Hauptgeschichte II · Der leere Stuhl') +
     '</small><strong>' +
     escape(v.ending ? v.title + (v.gift ? ' · Nachlesen' : ' · Andenken wählen') : v.n + ' · ' + v.title) +
     '</strong>' +

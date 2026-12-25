@@ -373,6 +373,7 @@ test('Eight exclusive ring powers require 85 resistance and cannot stack or exce
 test('Only a successful hand-in can roll for a contract. A side story always adds rare or epic equipment at its end', () => {
   const g = new Game({ spawns: [] }),
     a = character(g, 'Ilka')
+  g.handleOnboarding(a, { action: 'dismiss' })
   const n = g.quests.people.find((v) => v.id === 'mira')
   Object.assign(a.p, {
     x: n.x,

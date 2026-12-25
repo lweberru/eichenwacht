@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Startpfad und Sitzplätze · 1.3.19
+
+`Game.guiding(p)` in `server/game.js` setzt pro Figur das Feld `guided` im Weltzustand. Die aktive Übung erhält Vorrang in HUD, Auftragsbuch, Karte und NPC-Gesprächen. Der Server sperrt währenddessen Auftragsannahme und Abgabe, auch per Sprache. Vorhandene Aufträge bleiben gespeichert. Nach der letzten Übung oder bei Abbruch stehen die Aufträge wieder zur Verfügung, auch wenn noch Prämien abholbar sind. Für Tests normaler Aufträge zuerst den Startpfad beenden. `tests/onboarding_memory.test.js` prüft Wechsel, Wiederanmeldung und Auftragsfortschritt.
+
+`standInInn` in `server/tavern.js` löst die Sitzposition beim erneuten Antippen und bei Bewegung in `server/game.js`. Die Tests in `tests/provinces.test.js` prüfen für jeden Sitz beide Wege und laufen mit der echten Kollision bis zur Tür. Bei Änderungen am Mobiliar alle sieben Grundrisse prüfen.
+
 ## Löschwege · 1.3.18
 
 Zugang in der Figurenauswahl unter „Figur oder Konto löschen“ in `client/gate.js`. Die Bestätigung läuft über die bestehende geschützte Passwortübertragung. `server/accounts.js` bindet die Auswahl an die Verbindung und prüft nach der Passwortprüfung den aktuellen Kontostand erneut. `server/deletion.js` entfernt Besitz und Verweise, gibt fremdes Gepäck zurück und nimmt Änderungen bei Schreibfehlern zurück. Die Kontolöschung beendet Sitzungen und entwertet Geräteanmeldungen und Update-Übergaben. Gildenleitungen vorher übergeben oder die Gilde auflösen. Beim ersten Adminkonto muss ein anderer aktiver Admin die Serverleitung übernehmen. Alte Sicherungen bleiben im normalen Sicherungszyklus. Löschtests ausschließlich mit eigenen Testkonten in einer isolierten Welt durchführen, siehe `tests/security_backup.test.js`.

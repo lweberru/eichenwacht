@@ -81,6 +81,17 @@ export const startEnglish = {
     'You can skip tasks without a reward and try them later.',
   'Übersprungene nachholen': 'Retry skipped tasks',
   'Startpfad fortsetzen': 'Resume first steps',
+  'Startpfad beenden': 'End first steps',
+  'Nach der Einführung erscheinen alle Aufträge. Du kannst den Startpfad später fortsetzen.':
+    'All quests appear after the introduction. You can resume first steps later.',
+  'Wähle einen freien Stuhl am Tisch oder an der Bar. Geh los, um wieder aufzustehen.':
+    'Choose a free seat at a table or the bar. Start walking to stand up.',
+  'Dieses Tor ist nach dem Startpfad verfügbar.': 'This gate is available after first steps.',
+  Stadt: 'Town',
+  'Orange Zellentore kosten einen Dietrich. Grüne Tore sind offen.': 'Orange cell gates need one lockpick. Green gates are open.',
+  Empfohlen: 'Recommended',
+  'Weiter im Spiel': 'Back to the game',
+  'Alle Übungen': 'All tasks',
   Übungen: 'tasks',
   Überspringen: 'Skip',
   'Belohnung abholen': 'Claim reward',

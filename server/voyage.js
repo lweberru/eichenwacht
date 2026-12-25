@@ -182,6 +182,7 @@ export function voyageWin(g, p, m) {
     const v = q.voyage
     if (
       !v ||
+      g.guiding(q) ||
       v.ending ||
       v.read ||
       q.room ||

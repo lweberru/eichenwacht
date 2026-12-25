@@ -1,12 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.18 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.19 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Startpfad im Auftragsbuch und freie Wege im Wirtshaus · 1.3.19
+
+- [x] Während der Einführung steht die aktuelle Übung offen im Auftragsbuch. Die Geschichte, normale Aufträge, Reihen, Ortsaufträge, Gildenaufträge, Wirtshausgeschichten und Rettungen warten bis zum Abschluss oder Abbruch. „Überspringen“ wechselt nur die Übung. Die übrigen Aufträge erscheinen auch bei noch offenen Prämien. Gefahrensignale in der Nähe bleiben erhalten.
+- [x] Beim Aufstehen per Taste oder Loslaufen wechselt die Figur vom Hocker auf eine freie Stelle am Platz. Wege zur Tür von allen 105 Spielerplätzen in den sieben Wirtshäusern geprüft.
+- [ ] Auf dem iPad Air Miras Gespräch und das Aufstehen an Tisch fünf mit dem Stick testen.
 
 ## Eigene Figuren und Konto löschen · 1.3.18
 

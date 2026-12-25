@@ -21,6 +21,7 @@ function setup(db) {
   const g = new Game(db)
   const p = g.db.players.one || g.create('one', 'Talia')
   const s = g.login('one', () => {})
+  g.handleOnboarding(s, { action: 'dismiss' })
   const send = (m) => {
     g.now += 1200
     g.handle(s, m)

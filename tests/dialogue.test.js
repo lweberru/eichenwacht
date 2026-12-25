@@ -107,6 +107,7 @@ test('Model receives only this conversation, the current game context and no log
     return { ok: true, json: async () => ({ choices: [{ message: { content: 'Der Knoten!' } }] }) }
   })
   const { g, p, s, tell, say } = fixture(reply)
+  g.handleOnboarding(s, { action: 'dismiss' })
   g.db.accounts = { privateLogin: { password: 'verySecret' } }
   const visible = []
   g.create('two', 'Paula')
@@ -252,6 +253,7 @@ test('All residents greet privately on approach, including the actual stalls and
 
 test('Greetings respect visibility, combat, active conversations, reward status and independent cooldowns', () => {
   const { g, p, s, out } = fixture()
+  g.handleOnboarding(s, { action: 'dismiss' })
   const greet = () => g.dialogue.greet(s)
   const mira = g.quests.people.find((n) => n.id === 'mira')
   Object.assign(p, { x: mira.x, z: mira.z })

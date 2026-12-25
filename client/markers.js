@@ -42,7 +42,7 @@ function source(item, s) {
 export function questPins(s) {
   const p = s.me,
     points = []
-  if (p.room || s.duel) return points
+  if (s.guided || p.room || s.duel) return points
   function add(point, key, title) {
     if (!point || depthAt(point) !== depthAt(p)) return
     if (!points.some((o) => o.key === key && o.x === point.x && o.z === point.z))
@@ -92,6 +92,7 @@ export function questPins(s) {
   return points
 }
 export function legend(s) {
+  if (s.guided) return '<p class="map-key"><b style="color:#96fffc">◆ Startpfad</b></p>'
   return (
     '<p class="map-key"><b style="color:#96fffc">◉ Du</b> · <b style="color:#ffcf54">◆ Hauptgeschichte</b><br>' +
     Object.keys(colors)

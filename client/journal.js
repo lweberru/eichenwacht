@@ -13,6 +13,12 @@ export function journeyRequest({ item, step, branch }) {
 }
 export function journal(s, dialog, art, stories, read, advanced) {
   const p = s.me
+  if (s.guided) {
+    const n = dialog && patrons.find(n => n.id === dialog.conversation)
+    if (!n) return ''
+    return talkButton(n) + (n.id === 'alrik'
+      ? '<button class="meet" data-go="magic">Zauber lernen · Schriftrollen lesen</button>' : '')
+  }
   const quests = p.quests || []
   const at = (n) => s.entities.find((o) => o.id === n.id) || n
   const close = (n) => dist(p, at(n)) <= 2.6

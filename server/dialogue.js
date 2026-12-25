@@ -1,5 +1,4 @@
 import { councilOrder } from '../client/council.js'
-import { errand } from './passage.js'
 import { perform } from './performance.js'
 import { invisible } from './karma.js'
 import { combatTime } from '../client/survival.js'
@@ -25,23 +24,23 @@ const talkRange = n => n.venue ? 4.5 : n.court ? 2.9 : n.market ? 5.55 : 2.6
 
 function prompt(game, n, p, turns, text, lang) {
   const role = lore[n.id]
-  const job = p.quests?.find((q) => q.npc === n.id)
+  const guided = game.guiding(p)
+  const job = !guided && p.quests?.find((q) => q.npc === n.id)
   const event = game.events.data.active
   const order = n.venue && councilOrder(p, n)
   const state = {
-    Ortsauftrag: n.venue ? order ? {
+    Ortsauftrag: !guided && n.venue ? order ? {
       Titel: order.task.title, Bitte: order.task.text, Ziel: order.detail, Lieferung: order.delivery,
       Gold: order.task.gold, Status: order.ready ? 'abgabebereit' : order.active ? 'angenommen' : 'angeboten',
       Ablauf: 'Annahme und Abgabe nur über Ortsaufträge am Ratstisch. Besuche zählen draußen vor dem Gebäude.'
     } : 'Alle Anliegen des Ortes sind erledigt.' : undefined,
-    Hauptgeschichte: chapterFor(p)?.goal || p.honor,
-    Besorgung: n.id === 'mira' && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.skipped?.inn && !p.onboarding.dismissed ? errand : undefined,
+    Hauptgeschichte: guided ? undefined : chapterFor(p)?.goal || p.honor,
     Einladung:
-      !p.crown?.stage && !p.royalRide
+      !guided && !p.crown?.stage && !p.royalRide
         ? 'Die Poststation in Lichtfurt nordwestlich vom Brunnen bringt diese Figur einmal kostenlos nach Goldhain. Die goldene Raute zeigt den Weg.'
         : undefined,
     LetzteSpur:
-      p.crown?.stage && p.crown.ending === undefined
+      !guided && p.crown?.stage && p.crown.ending === undefined
         ? chapterFor(p, p.crown.stage - 1)?.line
         : undefined,
     Wetter: weatherNames[game.weather],
@@ -57,7 +56,7 @@ function prompt(game, n, p, turns, text, lang) {
             ]),
           }
         : undefined,
-    Weltereignis: event ? events[event.kind].call : 'Keines',
+    Weltereignis: guided ? undefined : event ? events[event.kind].call : 'Keines',
     Bekanntschaft: p.lastOrder?.[n.id]
       ? 'Die Person hat dir schon geholfen.'
       : 'Nur was du aus dem Gespräch kennst.',
@@ -76,7 +75,7 @@ function prompt(game, n, p, turns, text, lang) {
           Übergabe: readyForReward(job, p.bag) ? 'jetzt möglich' : 'noch nicht möglich',
         }
       : 'Kein laufender Auftrag bei dir.',
-    Geschichten: journeys.map((j) => {
+    Geschichten: guided ? undefined : journeys.map((j) => {
       const v = p.journeys?.[j.id]
       if (!v)
         return (
@@ -99,6 +98,7 @@ function prompt(game, n, p, turns, text, lang) {
     }),
   }
   const system = [
+    guided ? 'Der Startpfad läuft. Biete keine Aufträge oder Geschichten an. Hilf bei den ersten Übungen.' : '',
     'Du bist ' +
       n.name +
       ', ' +
@@ -113,11 +113,11 @@ function prompt(game, n, p, turns, text, lang) {
     'Bekannte Bewohner: ' +
       residents.map((r) => r.name + ' (' + r.job + ', ' + r.city + ')').join(', ') +
       '.',
-    'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, das Auftragsbuch zeigt Ziele und Weg. Die Karte M nennt auch bei Nebel die Wege zu beiden Portalen. Von Lichtfurt 30 m nach Süden zur Aschengruft bei 0 / 30, von Frostwacht 27 m nach Süden zum Eisenschlund bei -64 / -236. Am Portal „Portal benutzen“ wählen. Orklager liegen südöstlich bei 56 / 150, nordöstlich bei 214 / -156 und im Nordwesten bei -164 / -284. Unter Schnelltasten belegt man die acht Felder. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C. Eine Waldhütte erfordert Schreinerei 70, Holzfällen 50 und Schmiedekunst 45, zwölf Bausätze, 220 Holz, 95 Erz, 900 Gold und zwei Wächterkerne. Heim & Tiere zeigt Pläne, Schlüssel, Ofen, Betten und Reparaturen. Waffenwahl im Rucksack I. Standardschüsse brauchen nur Ausdauer, Spezialschüsse je einen Pfeil. Nach 60 Spezialhieben hilft der Schmied am Marktstand. Lege zum Zaubern im Zauberbuch den kostenlosen Grundstab an. Stabangriffe brauchen Mana, Stabmanöver zusätzlich ein Sternkraut. Das Zauberbuch zeigt Sprüche, Zutaten und Lernbedingungen. Neue Sprüche lernt man vor Ort bei Alrik am Brunnen in Lichtfurt. Die Karte zeigt nur erkundete Gebiete. Fackeln im Rucksack entzünden, unter Heim & Tiere aufsitzen. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
+    guided ? '' : 'Zur Orientierung, nur bei Nachfrage: Aufträge vor Ort annehmen und abgeben, das Auftragsbuch zeigt Ziele und Weg. Die Karte M nennt auch bei Nebel die Wege zu beiden Portalen. Von Lichtfurt 30 m nach Süden zur Aschengruft bei 0 / 30, von Frostwacht 27 m nach Süden zum Eisenschlund bei -64 / -236. Am Portal „Portal benutzen“ wählen. Orklager liegen südöstlich bei 56 / 150, nordöstlich bei 214 / -156 und im Nordwesten bei -164 / -284. Unter Schnelltasten belegt man die acht Felder. Schwimme durch Flüsse, achte auf Ausdauer. Bausatz aus acht Holz und zwei Eisenerz im Handwerk C. Eine Waldhütte erfordert Schreinerei 70, Holzfällen 50 und Schmiedekunst 45, zwölf Bausätze, 220 Holz, 95 Erz, 900 Gold und zwei Wächterkerne. Heim & Tiere zeigt Pläne, Schlüssel, Ofen, Betten und Reparaturen. Waffenwahl im Rucksack I. Standardschüsse brauchen nur Ausdauer, Spezialschüsse je einen Pfeil. Nach 60 Spezialhieben hilft der Schmied am Marktstand. Lege zum Zaubern im Zauberbuch den kostenlosen Grundstab an. Stabangriffe brauchen Mana, Stabmanöver zusätzlich ein Sternkraut. Das Zauberbuch zeigt Sprüche, Zutaten und Lernbedingungen. Neue Sprüche lernt man vor Ort bei Alrik am Brunnen in Lichtfurt. Die Karte zeigt nur erkundete Gebiete. Fackeln im Rucksack entzünden, unter Heim & Tiere aufsitzen. Du kannst im Gespräch keine Gegenstände, Aufträge oder Gold übertragen.',
     'Beim Sammeln außerhalb von Kämpfen wechselt die große Taste zum Werkzeug. Kräuter erst prüfen und dann pflücken. Ab Kräuterkunde 80 gelingt das immer. Am Ufer auswerfen, auf das Signal warten und beim Biss mit derselben Taste einholen. Die Angel ist schon dabei.',
     'Auf Nachfrage zu Gilden. Unter Aktionen → Gilden oder F3 findest du das Verzeichnis und kannst dich bewerben. Ein Gildenstein mit Wappen kostet 30 Eisenerz, 8 Mondsplitter und 200 Gold. Stelle ihn im eigenen Haus auf. Vogt und Gildenmeister entscheiden über Bewerbungen. Gildenmitglieder können sich nicht angreifen oder bestehlen. Sie können sich heilen, Gepäck retten und im Gildenhaus freie Betten nutzen. Du hast keinen Zugriff auf Gildenchat, Anschlagbrett oder Mitgliederlisten.',
     'Auf Nachfrage zum Ruf. Bei negativem Karma verfolgen einzelne Wachen Geächtete im Ort. PvP und Diebstahl nur außerhalb. Haft drei Minuten oder 60 Gold, anschließend zwei Minuten freies Geleit. Alrik lehrt Verkleidung ab Magie 20 und Unsichtbarkeit ab Magie 30. Aufträge, Monster und die Rückgabe von Teamgepäck bessern den Ruf.',
-    'Die Hauptgeschichte Die achte Glocke beginnt bei König Aldren in Schloss Abendrot im Nordwesten von Goldhain bei -140 / 194. Am Tor Schloss betreten, dann den König ansprechen. Das Auftragsbuch J zeigt den aktuellen Schritt. Verrate keine späteren Wendungen, vergib keine Kapitel oder Belohnungen im Gespräch. Weltbosse können allein oder im Team bekämpft werden. Drei Waffenangriffe je Waffe, Alrik lehrt Chor des Lebens ab Magie 18 und Sternenwall ab 28. Kleidung in Lichtfurt, Goldhain und Dornhafen.',
+    guided ? '' : 'Die Hauptgeschichte Die achte Glocke beginnt bei König Aldren in Schloss Abendrot im Nordwesten von Goldhain bei -140 / 194. Am Tor Schloss betreten, dann den König ansprechen. Das Auftragsbuch J zeigt den aktuellen Schritt. Verrate keine späteren Wendungen, vergib keine Kapitel oder Belohnungen im Gespräch. Weltbosse können allein oder im Team bekämpft werden. Drei Waffenangriffe je Waffe, Alrik lehrt Chor des Lebens ab Magie 18 und Sternenwall ab 28. Kleidung in Lichtfurt, Goldhain und Dornhafen.',
     'Im Kampf sind Lager und Schlaf bis zwölf Sekunden nach der letzten Gefahr gesperrt. Angriffszauber wirken auf das gewählte Ziel oder in Blickrichtung. Feuer entzündet Bäume und schmilzt Eis. Frostlanze und Eissturm löschen Brände oder tragen 60 und 90 Sekunden über Wasser. „Feuer löschen“ kostet acht Ausdauer. Sonnenhof nordöstlich von Goldhain bei X −78 und Z 178. Zwei Holz reparieren die Scheune. Dort und im Hain jeweils drei Wellen abwehren. Drei verbrannte Bäume kosten den Hain.',
     'Hinweise auf Nachfrage. Aschengruft mit zwei Ebenen und Eisenschlund mit drei. Die Siegel jeder Ebene einzeln aktivieren, die Weltkarte zeigt Hinweise. Meide leuchtende Kreise. Für den Kronenschatz unten brauchst du alle dortigen Siegel, den Sieg über den Wächter und einen Dietrich. Im Dorf ist die Rast sicher. Draußen über das Porträt oder O ein Lagerfeuer für zwei Holz entzünden und schlafen, sonst bleibt die Figur angreifbar. Das Wetter beeinflusst Feuermachen. Für ein Team bis fünf Figuren unter Team eine Person in Sichtweite bis 18 m einladen. Am Touchscreen Figur oder Namen antippen und Ins Team einladen wählen. Rangliste unter Team. Du kannst im Team mit Heilung helfen. Holz und Erz brauchen je nach Übung zwei bis fünf Hiebe. Monsterbeute gelangt direkt ins Gepäck. Beim Tod fallen entweder die Gegenstände oder die drei höchsten Fertigkeiten verlieren je fünf Prozent. Spielerbeutel von Hand bergen. Teamgepäck über Team im Umkreis von drei Metern zurückgeben. Ungeübte Fertigkeiten verlieren je acht wache Stunden einen Rang.',
     'Wegweiser an Kreuzungen zeigen Straßen und Entfernungen. In der Poststation in Lichtfurt bei −11 / −9 fahren Kutschen nach Frostwacht, Falkenfels, Dornhafen und Goldhain. Von Falkenfels kommst du nach Weidenbrück, von Frostwacht nach Hochquell. Schiffe verkehren zwischen Nordlicht, Eisbucht, Dornhafen und Südkap. Beim Hafenamt oder in der Poststation zeigt der Fahrplan die nächste Abfahrt und den Preis. In allen sieben Orten findest du Brot in der Bäckerei, Fisch beim Fischhandel, Waffen und Reparaturen in der Schmiede. Der Wirt bietet einen Eintopf und kostenlose Übernachtung an.',
@@ -193,6 +193,8 @@ function stripName(text, n) {
 function availableVoiceActions(game, s, n) {
   const p = s.p
   const actions = {}
+  if (n.market) actions.open_market = { summary: 'Marktstand öffnen' }
+  if (game.guiding(p)) return actions
   const active = p.quests?.find((q) => q.npc === n.id)
   const offer = !active && s.offers?.get(n.id)
   if (offer) {
@@ -238,7 +240,6 @@ function availableVoiceActions(game, s, n) {
       }
     }
   }
-  if (n.market) actions.open_market = { summary: 'Marktstand öffnen' }
   return actions
 }
 
@@ -340,6 +341,7 @@ export class Dialogue {
   }
   executeVoiceAction(s, n, action, actions, pay) {
     const { game } = this
+    if (action !== 'open_market' && game.guiding(s.p)) return false
     if (action === 'accept_order' && actions.accept_order) {
       game.quests.handle(s, { npc: n.id, action: 'accept', id: actions.accept_order.id }, pay)
       return true
@@ -384,11 +386,11 @@ export class Dialogue {
     if ('a' in speaker) speaker.a = Math.atan2(p.x - speaker.x, p.z - speaker.z)
     perform(game, p, 'greet', n)
     s.send({ talkNpc: { id: n.id, name: n.name } })
-    if (!n.market && !n.court && !n.venue) game.quests.offer(s, speaker)
+    if (!game.guiding(p) && !n.market && !n.court && !n.venue) game.quests.offer(s, speaker)
     const remainder = stripName(msg, n)
     if (!remainder || PURE_GREET_RE.test(remainder)) {
-      const q = p.quests?.find((o) => o.npc === n.id)
-      const offer = !q && s.offers?.get(n.id)
+      const q = !game.guiding(p) && p.quests?.find((o) => o.npc === n.id)
+      const offer = !game.guiding(p) && !q && s.offers?.get(n.id)
       const words =
         q && readyForReward(q, p.bag)
           ? 'Hallo ' + p.name + '! Du hast alles für meinen Auftrag beisammen. Willst du abgeben?'
@@ -543,7 +545,7 @@ export class Dialogue {
     if (visit.next > now || visit.again.get(id) > now) return
     visit.next = now + 8000
     visit.again.set(id, now + 90000)
-    const q = p.quests?.find((q) => q.npc === id)
+    const q = !this.game.guiding(p) && p.quests?.find((q) => q.npc === id)
     const known =
       p.lastOrder?.[id] ||
       this.game.db.dialogues?.[p.id]?.[id]?.length ||
@@ -582,12 +584,11 @@ export class Dialogue {
     }
     if (!near()) return error('Geh näher zu ' + n.name + ', um zu sprechen.')
     if (m.action === 'open') {
-      const firstTalk = n.id === 'mira' && game.completeOnboarding(p, 'talk')
+      if (n.id === 'mira') game.completeOnboarding(p, 'talk')
       perform(game, p, 'greet', n)
       const { greeting, question } = lore[n.id]
       return post({
         opened: true,
-        errand: firstTalk && !p.onboarding.steps.inn && !p.onboarding.skipped?.inn ? errand : undefined,
         greeting,
         question,
         turns,

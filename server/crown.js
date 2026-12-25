@@ -22,7 +22,7 @@ export function audience(g, s) {
   })
   Object.assign(s, { dx: 0, dz: 0, run: false, goal: null, pet: null })
   perform(g, p, 'door')
-  s.send({ reset: true, log: 'Schloss Abendrot · Der König erwartet dich im Norden.' })
+  s.send({ reset: true, log: g.guiding(p) ? 'Schloss Abendrot' : 'Schloss Abendrot · Der König erwartet dich im Norden.' })
 }
 // The choice belongs to the saved ending, including endings earned before this feature.
 // No claim state lives on the client or in a tradable inventory token.
@@ -63,7 +63,7 @@ export function victories(g, p, m) {
   if (!m.id || m.eventId || m.pet || m.type === 'guard') return
   for (const q of g.players) {
     if (q !== p && (!p.team || q.team !== p.team || dist(q, m) > 18)) continue
-    if (q.death || q.jail || q.trip || q.room || !q.crown || g.online.get(q.id)?.away) continue
+    if (q.death || q.jail || q.trip || q.room || !q.crown || g.online.get(q.id)?.away || g.guiding(q)) continue
     const c = chapterFor(q)
     if (!c || !(wins(c) > q.crown.kills)) continue
     if (c.hunt) {

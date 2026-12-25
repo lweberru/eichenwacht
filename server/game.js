@@ -18,6 +18,7 @@ import { attempt, respond, release, offer, react, angry, tendAnimal, interruptTa
 import { Cups } from './cups.js'
 import { voyage, voyageWin, voyageView } from './voyage.js'
 import { inspectTown } from './council.js'
+import { standInInn } from './tavern.js'
 import { benchPose, advanceTrip, currentVenue, visit, service, streetExit } from './visits.js'
 import { trades, specialty, settlements, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
@@ -348,6 +349,13 @@ export class Game {
     }
     return true
   }
+  // Pending rewards can still be collected after the final exercise.
+  guiding(p) {
+    const ob = p.onboarding
+    if (p.automated || ob?.dismissed || ob?.done) return false
+    if (!ob?.active && isVeteran(p, this.db.homes, this.db.boats)) return false
+    return ONBOARDING_STEPS.some(({ id }) => !ob?.steps?.[id] && !ob?.skipped?.[id])
+  }
   completeOnboarding(p, stepId) {
     if (!p || p.automated) return false
     const step = ONBOARDING_STEPS.find((s) => s.id === stepId)
@@ -517,8 +525,10 @@ export class Game {
     if (p.boat) this.boats.rejoin(p)
     this.watch.release(s)
     this.guilds.remind(p)
-    if (this.events.data.active) this.events.announce('join', send)
-    if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
+    if (!this.guiding(p)) {
+      if (this.events.data.active) this.events.announce('join', send)
+      if (this.hunts.boss) this.hunts.announce(this.hunts.boss, 'join', send)
+    }
     this.broadcast({ log: p.name + ' betritt die Welt.', tone: 'sys' })
     return s
   }
@@ -871,6 +881,11 @@ export class Game {
       this.watch.release(s, m.op === 'bail' ? m.id : undefined)
       return
     }
+    if (
+      (['quest', 'journey', 'chapter', 'claimCrown', 'voyage', 'council', 'innTale'].includes(m.op) ||
+        (m.op === 'guild' && ['startOrder', 'stopOrder'].includes(m.action))) &&
+      this.guiding(p)
+    ) return
     if (m.op === 'guild') return this.guilds.handle(s, m, pay)
     if (m.op === 'ranking') {
       if (!(this.rankedAt > now)) {
@@ -937,7 +952,7 @@ export class Game {
       s.run = m.run === true
       if (s.dx || s.dz || s.goal) {
         if (s.art?.art.stationary) interruptArt(this, s, 'Bewegung.')
-        delete s.innSeat
+        if (s.innSeat) standInInn(s)
         delete s.bench
       }
       return
@@ -1018,7 +1033,7 @@ export class Game {
     if (m.op === 'chapter') return chronicle(this, s, m, pay)
     if (p.room?.royal && m.op === 'act' && m.key === 0) {
       const guest = court.find((n) => (!m.id || n.id === m.id) && dist(n, p) < 2.9)
-      if (guest) return s.send({ panel: 'chronicle', shop: guest.id })
+      if (guest) return s.send({ panel: this.guiding(p) ? 'quests' : 'chronicle', shop: guest.id })
     }
     if (m.op === 'look') {
       if (!town(p) && !p.room) return err('Ändere dein Aussehen im Dorf oder im Haus.')
@@ -1566,7 +1581,7 @@ export class Game {
           return this.boats.board(s, clickedBoat.id)
         }
       }
-      const site = chapters[p.crown?.stage]?.site
+      const site = !this.guiding(p) && chapters[p.crown?.stage]?.site
       if (
         site &&
         nearest(
@@ -1608,6 +1623,7 @@ export class Game {
                 'ruin',
                 'cache',
               ].includes(o.type) &&
+              (!['rescueOrder', 'captive'].includes(o.type) || !this.guiding(p)) &&
               availableCell(p, o) && (avail(o) || this.elements.blazes[o.id]),
           ),
           ...this.mobs.filter((o) => o.hp > 0 && samePlane(p, o)),
@@ -2653,6 +2669,7 @@ export class Game {
     const range = this.viewRange(p)
     const near = (o) => samePlane(p, o) && dist(p, o) < range && (!depthAt(p) || sight(p, o))
     const bench = benchPose(s)
+    const guided = this.guiding(p)
     const entities = (p.room?.royal ? court : this.quests.people)
       .filter(near)
       .map(({ phase, ...n }) => n)
@@ -2763,7 +2780,8 @@ export class Game {
       }
     return {
       state: true,
-      voyage: voyageView(this, p),
+      guided,
+      voyage: guided ? undefined : voyageView(this, p),
       cup: this.cups.view(s),
       innChat: p.room?.kind === 'inn' ? s.innChat : undefined,
       innSeat: p.room?.kind === 'inn' ? s.innSeat : bench?.id,

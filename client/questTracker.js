@@ -42,7 +42,7 @@ function navLine(p, point, label = '') {
 // target navigation (direction + distance) and priority sorting (completed/ready orders first).
 export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   const p = state?.me
-  if (!p) return { items: [], total: 0, readyCount: 0, readyList: [] }
+  if (!p || state.guided) return { items: [], total: 0, readyCount: 0, readyList: [] }
   const pins = questPins(state)
   const at = (n) => state.entities?.find((o) => o.id === n?.id) || n
   const all = []

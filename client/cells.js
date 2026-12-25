@@ -159,6 +159,7 @@ export function crossesGate(d, a, b) {
 export function cellVisible(state, o) {
   if (o.gate && !state.spent.includes(o.gate)) return false
   if (o.type === 'captive' || o.type === 'rescueOrder') {
+    if (state.guided) return false
     const status = state.me.rescues?.[o.level]
     return o.type === 'rescueOrder' ? !status : status !== 'done'
   }

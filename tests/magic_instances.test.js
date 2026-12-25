@@ -241,6 +241,7 @@ test('Addressing nearby NPCs by voice opens a private conversation, accepts/turn
   const p = g.create('v1', 'Vala')
   const sent = []
   const s = g.login('v1', (m) => sent.push(m))
+  g.handleOnboarding(s, { action: 'dismiss' })
   const otherSent = []
   g.create('v2', 'Bystander')
   g.login('v2', (m) => otherSent.push(m))

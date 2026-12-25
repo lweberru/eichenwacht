@@ -59,6 +59,8 @@ export function cellAction(g, p, o, pay) {
   if (o.type === 'cellGate') {
     const c = d.cells[o.index]
     if (entry.doors.has(c.id)) return
+    if (c.person && p.rescues?.[d.x] !== 'done' && g.guiding(p))
+      return g.note(p, 'Dieses Tor ist nach dem Startpfad verfügbar.')
     if (!pay(p, { lockpick: 1 })) return g.note(p, 'Fertige einen Dietrich unter Handwerk an.', 'bad')
     entry.doors.add(c.id)
     g.instances.markSpent(p, o, untilReset)
@@ -96,7 +98,7 @@ export function cellAction(g, p, o, pay) {
   }
   if (o.type !== 'captive' || p.rescues[d.x] !== 'active') return
   for (const q of g.players) {
-    if (q.rescues?.[d.x] !== 'active' || q.hp <= 0 || q.death || !samePlane(q, p) || dist(q, o) > 8) continue
+    if (q.rescues?.[d.x] !== 'active' || g.guiding(q) || q.hp <= 0 || q.death || !samePlane(q, p) || dist(q, o) > 8) continue
     q.rescues[d.x] = 'done'
     grant(
       g,

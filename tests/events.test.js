@@ -8,7 +8,7 @@ function setup() {
   const g = new Game({ spawns: [] })
   const messages = [[], []]
   const sessions = messages.map((log, i) => {
-    g.create('c' + i, 'Reisender ' + i)
+    g.create('c' + i, 'Reisender ' + i).onboarding = { dismissed: true }
     return g.login('c' + i, (m) => {
       if (m.worldMessage) log.push(m.worldMessage.phase)
     })
@@ -38,7 +38,7 @@ test('Only populated worlds schedule events. Surface, dungeon and late arrivals 
     assert.ok(!('participants' in e || 'route' in e || 'members' in e))
   }
   const late = []
-  g.create('c2', 'Nachzügler')
+  g.create('c2', 'Nachzügler').onboarding = { dismissed: true }
   g.login('c2', (m) => {
     if (m.worldMessage) late.push(m.worldMessage.phase)
   })

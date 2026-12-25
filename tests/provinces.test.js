@@ -425,6 +425,7 @@ test('Both tavern mysteries require each named guest in person, persist clues an
   const { innJournal, guideInn, journeyLabel, innDestination } = await import('../client/visits.js')
   for (const [i, tale] of innStories.entries()) {
     const { g, op, p, s, visit } = setup()
+    g.handleOnboarding(s, { action: 'dismiss' })
     const start = p.bag.gold
     const button = (txt, op, item) => txt + ' ' + op + ' ' + item
     for (let j = 0; j < tale.steps.length; j++) {
@@ -495,5 +496,52 @@ test('Inn entrance, seats, stage conversation and old saves resolve the actual l
     g.now+=180
     g.handle(after,{op:'exit'})
     assert.ok(!p.room)
+  }
+})
+
+test('Alle 105 Wirtshausplätze führen beim Aufstehen und Loslaufen auf einen begehbaren Weg zur Tür', async () => {
+  const { innFor, innLayout } = await import('../client/tavern.js')
+  const { walkInside } = await import('../client/estate.js')
+  const { p, s, op, visit } = setup()
+  for (let i = 0; i < 7; i++) {
+    visit(station('inn', i))
+    const { room } = p
+    const plan = innFor(room)
+    // Build paths back to the door once, then walk each route with real furniture collision.
+    const paths = [{ x: 0, z: 9 }]
+    const seen = new Set(['0,9'])
+    for (const next of paths) {
+      for (const [dx, dz] of [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]]) {
+        const x = next.x + dx, z = next.z + dz
+        const key = x + ',' + z
+        if (seen.has(key) || !plan.clear(x, z) || !plan.clear(x - dx / 2, z - dz / 2)) continue
+        seen.add(key)
+        paths.push({ x, z, next })
+      }
+    }
+    const chairs = innLayout(room.x, i).filter(o => o.type === 'stool')
+    assert.equal(chairs.length, 15)
+    for (const chair of chairs) {
+      const label = i + ' · ' + chair.place + ' · ' + chair.id
+      const approach = paths.find(q => Math.hypot(q.x - (chair.x - room.x), q.z - chair.z) < 1.1)
+      assert.ok(approach, label)
+      for (const mode of ['stand', 'move']) {
+        Object.assign(p, { x: room.x + approach.x, z: approach.z })
+        op('act', { key: 0, id: chair.id })
+        assert.equal(s.innSeat, chair.id, label)
+        if (mode === 'stand') op('act', { key: 0, id: chair.id })
+        else op('move', { dx: 1, dz: 0 })
+        assert.ok(!s.innSeat, label)
+        assert.ok(dist(p, chair) < 1.1 && plan.clear(p.x - room.x, p.z), label)
+        const walker = { x: p.x, z: p.z, room }
+        const start = paths.find(q => Math.hypot(q.x - (p.x - room.x), q.z - p.z) < 0.18)
+        assert.ok(start, label)
+        for (let point = start; point; point = point.next) {
+          walkInside(walker, room.x + point.x - walker.x, point.z - walker.z)
+          assert.ok(Math.hypot(walker.x - room.x - point.x, walker.z - point.z) < 0.001, label)
+        }
+      }
+    }
+    op('exit')
   }
 })

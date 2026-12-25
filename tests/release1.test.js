@@ -121,6 +121,7 @@ test('Ein Teller mehr · nur in der Nähe, auch für Einsteiger, ohne bezahltes 
   const g = new Game(),
     s = create(g, 'Maja'),
     p = s.p
+  g.handleOnboarding(s, { action: 'dismiss' })
   const act = () => g.handle(s, { op: 'voyage', action: 'act', turn: 0 })
   act()
   assert.ok(!p.voyage)
@@ -178,6 +179,7 @@ test('Beide Vorgeschichten, alle Entscheidungen, alle drei Ausgänge, gespeicher
   const g = new Game(),
     s = create(g, 'Klara'),
     p = s.p
+  g.handleOnboarding(s, { action: 'dismiss' })
   const covered = new Set()
   delete p.room
   const key = Object.keys(gear).find((k) => gear[k].tier === 4)
@@ -253,6 +255,7 @@ test('Ungelesene Seiten, Einsätze, Rückzug, falsche Antworten und mehrfaches T
   const g = new Game(),
     s = create(g, 'Kaja'),
     p = s.p
+  g.handleOnboarding(s, { action: 'dismiss' })
   assert.ok(!JSON.stringify(g.snapshot(s)).includes(book.schluss.lines[0]))
   delete p.room
   p.crown = { stage: chapters.length, ending: 0 }

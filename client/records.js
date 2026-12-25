@@ -16,7 +16,7 @@ export function floorStatus(p, d) {
     d.seals.length
   )
 }
-export function dungeonGuide(p, d) {
+export function dungeonGuide(p, d, guided = false) {
   const coords = ([x, z]) => 'X ' + (d.x + x) + ' · Z ' + z
   return (
     '<h3>' +
@@ -55,7 +55,9 @@ export function dungeonGuide(p, d) {
         ].join(' · ') +
         '</p>'
       : '') +
-    '<p>Orange Zellentore kosten einen Dietrich. Grüne Tore sind offen. Am Eingang wartet ein Rettungsauftrag.</p>' +
+    (guided
+      ? '<p>Orange Zellentore kosten einen Dietrich. Grüne Tore sind offen.</p>'
+      : '<p>Orange Zellentore kosten einen Dietrich. Grüne Tore sind offen. Am Eingang wartet ein Rettungsauftrag.</p>') +
     '<p>Weiche leuchtenden Kreisen aus. ' +
     (d.ice ? 'Frost verlangsamt dich. ' : '') +
     'Im Süden führt der türkis markierte Weg zurück. Der Vorraum ist geschützt.</p>'

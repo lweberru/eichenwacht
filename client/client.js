@@ -410,7 +410,7 @@ function connect() {
         stt.setPlaying(true)
         gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
-        if (!m.me.crown?.stage)
+        if (!m.guided && !m.me.crown?.stage)
           log('Einladung des Königs · Tippe auf die goldene Weganzeige für den Weg zu Aldren.', 'gold')
         log(
           document.body.classList.contains('touch')
@@ -481,6 +481,7 @@ function connect() {
     } else if (m.discovery) {
       finds.discovery(m.discovery)
     } else if (m.worldMessage) {
+      if (state?.guided) return
       announce(m.worldMessage)
       audio.signal(m.worldMessage.phase, m.worldMessage)
     } else if (m.folio) {
@@ -813,7 +814,7 @@ function all() {
         .map((o, i) => ({ ...o, id: o.id || (o.type === 'bed' ? 'bed' + i : o.type) })),
       ...state.entities.filter((o) => o.id !== player.id),
     ]
-  const site = chapters[state.me.crown?.stage || 0]?.site
+  const site = !state.guided && chapters[state.me.crown?.stage || 0]?.site
   const local = localObjects(player, 50)
   return [
     ...local
@@ -1375,7 +1376,7 @@ function overlays(arr, now) {
       )
     else if (o.type === 'patron' || o.type === 'stool' || o.type === 'seat') {
       const active = interactable?.id === o.id || hover?.id === o.id
-      const clue = o.type === 'patron' && tavernTarget(state.me, o.id)
+      const clue = !state.guided && o.type === 'patron' && tavernTarget(state.me, o.id)
       if ((active && state.innSeat !== o.id) || clue) tag(o.id, o.x, o.z, o.type !== 'patron' ? 0.88 : o.seat == null ? 2.67 : 1.87,
         (clue ? '✦ ' : '') + o.title + (active ? useHint : ''), clue ? 'deliver' : 'patron')
     }
@@ -1395,14 +1396,14 @@ function overlays(arr, now) {
     } else if (o.instructor || o.markTrader) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'npc') {
-      const q = state.me.quests?.find((q) => q.npc === o.id)
+      const q = !state.guided && state.me.quests?.find((q) => q.npc === o.id)
       const done = q && readyForReward(q, state.me.bag)
       tag(
         o.id,
         o.x,
         o.z,
         2.77,
-        (o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
+        (state.guided ? '' : o.court ? '♛ ' : done ? '✓ ' : q ? '? ' : '! ') + o.name + useHint,
         done ? 'deliver' : 'patron',
       )
     } else if (['cellGate', 'captive', 'reliquary', 'rescueOrder'].includes(o.type)) {

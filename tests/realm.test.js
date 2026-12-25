@@ -173,6 +173,7 @@ for (const ending of [0, 1])
   test('Crown story, replay protection, restart and ending ' + endings[ending].title, () => {
     let { g, a } = realm(),
       p = a.p
+    g.handleOnboarding(a.s, { action: 'dismiss' })
     const chapter = (stage, choice) => a.op('chapter', { stage, choice })
     const enter = () => {
       position(p, throne, 8.35)
@@ -526,6 +527,7 @@ test('Rare hunts respect activity, spawn intervals, caps, roaming, restart, team
   g.tick(0.05, g.now + 100)
   assert.ok(boss.goal)
   assert.equal(boss.until, until)
+  g.handleOnboarding(c.s, { action: 'dismiss' })
   const copy = realm(structuredClone(g.db))
   assert.equal(copy.g.hunts.boss.hp, boss.hp)
   assert.ok(

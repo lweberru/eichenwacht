@@ -332,9 +332,9 @@ export function guildPanel(state, book, pane) {
     home = state.homes.find((h) => h.owner === p.id)
   if (!book || book.mine?.id !== p.guild)
     return '<p>Gildenverzeichnis wird geladen …</p>' + btn('list', 'Erneut laden')
-  const selected = pane || (p.guild ? 'mine' : 'directory')
+  const selected = state.guided && pane === 'orders' ? 'mine' : pane || (p.guild ? 'mine' : 'directory')
   const tab = (key, text) => btn(key, text, '', selected === key ? 'class="on"' : '')
-  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + tab('orders', 'Aufträge') + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
+  return `<nav class="guild-tabs">${tab('directory', 'Verzeichnis')}${p.guild ? tab('mine', 'Meine Gilde') + (state.guided ? '' : tab('orders', 'Aufträge')) + tab('vault', 'Truhe & Kasse') : tab('found', 'Gründen') + '<button data-go="ranking">Rangliste</button>'}</nav>
  ${selected === 'directory' ? directory(book, p) : p.guild ? (selected === 'orders' ? orders(book.mine, p) : selected === 'vault' ? vaultView(book.mine, state) : own(book.mine, state, home)) : founding(p, home)}
  ${p.guild ? '<button data-go="ranking">Rangliste</button>' : ''}
  <details class="guild-help"><summary>Rechte und Vorteile</summary>

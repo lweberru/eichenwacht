@@ -237,7 +237,7 @@ export function announce({ kind, area, message, phase, title: custom }) {
   )
 }
 function updateEvent(state) {
-  const e = state.worldEvent,
+  const e = !state.guided && state.worldEvent,
     card = $('#world-event')
   card.hidden = !e
   if (!e) return
@@ -392,16 +392,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const journalBtn = $('#journal')
     if (journalBtn) {
       journalBtn.classList.toggle('ready', view.readyCount > 0)
+      if (journalBtn.dataset.guided !== String(state.guided)) {
+        journalBtn.dataset.guided = String(state.guided)
+        journalBtn.title = t(state.guided ? 'Startpfad · J' : 'Auftragsbuch · J')
+      }
       setText(
         $('#journal span'),
-        'Aufträge' +
+        state.guided ? 'Startpfad' : 'Aufträge' +
           (view.total ? ' · ' + view.total : '') +
           (view.readyCount ? ' (✓ ' + view.readyCount + ')' : ''),
       )
     }
     // Initialize known ready quests silently on character join, then announce newly completed ones.
-    if (qtOwner !== p.id) {
-      qtOwner = p.id
+    if (state.guided || qtOwner !== p.id) {
+      qtOwner = state.guided ? null : p.id
       qtKnownReady = new Set(view.readyList.map((o) => o.key))
       qtBannerKey = ''
       if (qdEl) qdEl.hidden = true
@@ -755,7 +759,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       shopID = state.me.room.venue
     }
     if (k === 'map' && state?.me.room) k = state.me.room.royal ? 'chronicle' : 'home'
+    if (state?.guided && (k === 'chronicle' || k === 'voyage')) k = 'quests'
     dialog = incoming
+    if (k === 'quests') main.querySelector('.start-list')?.removeAttribute('open')
     if (!state) return
     advanced = null
     reading.close()
@@ -842,6 +848,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const b = e.target.closest('button')
     if (!b) return
     const { act: key, go, op, item } = b.dataset
+    if (b.dataset.guide === 'resume' && page === 'quests') main.scrollTop = 0
     if (b.dataset.readSchool) {
       if (b.dataset.readSchool !== bookGroup) book(b.dataset.readSchool)
       return
@@ -1363,7 +1370,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       home = activeHome(p),
       near = home && (p.room ? p.room.id === home.id : dist(home, p) <= home.r + 2.35)
     const owner = state.homes.find((h) => h.id === shop)?.owner
-    const story = ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
+    const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
       page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
@@ -1520,11 +1527,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'chronicle') html = chroniclePanel(p, shop, button, reading.line, state.entities)
     if (page === 'wardrobe') html = wardrobe(p, button, row)
     if (page === 'armory') html = characterSheet(p, state.now, sheet)
-    if (page === 'quests')
-      html =
-        (dialog ? '' : startJournal(p, onboardingView(p, state.homes, state.boats)) + crownLink(p, stories ? undefined : reading.line) + municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
-        journal(state, dialog, art, stories, reading.line, advanced)
-    if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
+    const trail = page === 'quests' && onboardingView(p, state.homes, state.boats)
+    if (page === 'quests') {
+      if (!state.guided && !dialog)
+        html =
+          (trail ? '' : startJournal(p, null)) +
+          crownLink(p, stories ? undefined : reading.line) +
+          municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>'
+      html += journal(state, dialog, art, stories, reading.line, advanced)
+    }
+    if (!state.guided && ['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
       if (
         ready &&
@@ -2047,7 +2059,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '</div>'
       }
       if (dungeon) {
-        html += '<div class="map-meta"><strong id="survey"></strong></div>' + dungeonGuide(p, dungeon)
+        html += '<div class="map-meta"><strong id="survey"></strong></div>' + dungeonGuide(p, dungeon, state.guided)
       } else if (mapTab === 'overview') {
         html +=
           '<div class="map-meta"><strong id="survey"></strong><small>Reiserunen: ' +
@@ -2083,13 +2095,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             '"></small></span><b>Weg ›</b></button>'
         html += legend(state)
         if (state.party) html += state.party.members.map(memberLink).join('')
-        if (state.boss)
+        if (!state.guided && state.boss)
           html +=
             '<article class="chapter"><small>Weltboss</small><h3>' +
             state.boss.title +
             '</h3><span id="boss-target"></span><button data-go="team">Team</button></article>'
-        html += crownLink(p)
-        if (state.worldEvent) {
+        if (!state.guided) html += crownLink(p)
+        if (!state.guided && state.worldEvent) {
           const info = events[state.worldEvent.kind]
           html +=
             '<div class="event-guide"><h3>' +
@@ -2102,7 +2114,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         }
         html +=
           '<div class="map-legend">' +
-          '<span><i style="background:#ffe2a0"></i>Stadt / Auftrag</span>' +
+          '<span><i style="background:#ffe2a0"></i>' + (state.guided ? 'Stadt' : 'Stadt / Auftrag') + '</span>' +
           '<span><i style="background:#b27bff"></i>Dungeon</span>' +
           '<span><i style="background:#ff5646"></i>Gegner</span>' +
           '<span><i style="background:#4ef7ce"></i>Heim</span>' +
@@ -2313,13 +2325,16 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '</div>' +
         html
     if (page !== 'voyage' && story) html = story + html
-    if (['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
+    if (!state.guided && ['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
       html =
         '<button data-op="enableNarration">' +
         (sound.enabled ? 'NPC-Stimmen einschalten' : 'Spielton und NPC-Stimmen einschalten') +
         '</button>' +
         html
     }
+    // The active lesson also comes first when an NPC opens the journal directly.
+    if (trail) html = startJournal(p, trail) + html
+    const keepLessonsOpen = trail && main.querySelector('.start-current .start-list[open]')
     const previousGrid = page === 'bag' && main.querySelector('.pack-grid')
     const scroll = previousGrid?.scrollTop || 0
     const caret =
@@ -2328,6 +2343,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         : null
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
     main.innerHTML = html
+    if (keepLessonsOpen) main.querySelector('.start-list').open = true
     if (page === 'guidebook') displayGuide(main.querySelector('.bestiary-grid'))
     showGuildMatches = page === 'guilds' ? bindGuildInvite(main, p.guild, send) : undefined
     if (page === 'bag') {
@@ -2583,6 +2599,19 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if(c?.dice)sound.effect('dice')
       if(c?.phase==='seat')pick.stake=0
     }
+    if (state?.guided !== data.guided) {
+      signature = ''
+      if (data.guided) {
+        if (route?.inn != null) follow()
+        $('#herald').hidden = true
+      }
+      // An NPC greeting during the tutorial carries no offer to show afterwards.
+      if (page === 'quests') {
+        dialog = null
+        stories = false
+        main.scrollTop = 0
+      }
+    }
     state = data
     const action=$('#cup-action')
     action.hidden=!c
@@ -2598,7 +2627,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const guide = banner.querySelector('.crown-guide'),
       span = banner.querySelector('span')
     const second=state.voyage&&!state.voyage.ending&&state.voyage
-    const story = !state.duel && !caption && !hideStory && !p.death && !p.jail && (second||chapterFor(p))
+    const story = !state.guided && !state.duel && !caption && !hideStory && !p.death && !p.jail && (second||chapterFor(p))
     guide.dataset.go=second?'voyage':'chronicle'
     banner.hidden = !caption && !story
     span.hidden = !caption
@@ -2681,8 +2710,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     $('#interior').hidden = !p.room
     const boss = $('#boss-event'),
       b = state.boss
-    boss.hidden = !b
     const cue = quakeCue(state, language())
+    boss.hidden = !b || (state.guided && !cue && dist(b, p) > 40)
     if (cue) {
       boss.dataset.quake = cue.outside ? 'outside' : 'inside'
       boss.style.setProperty('--quake-left', cue.remaining)
@@ -2952,7 +2981,7 @@ function map(c, s, full, survey) {
     }
   }
   const current = chapterFor(p)
-  const target = s.duel || route?.home || route?.boat || route?.mate
+  const target = s.guided || s.duel || route?.home || route?.boat || route?.mate
     ? null
     : route?.inn != null ? innDestination(p) : s.voyage&&!s.voyage.ending?s.voyage.point:objective(p, s.entities).point
   c.homePin = undefined
@@ -3053,7 +3082,7 @@ function map(c, s, full, survey) {
     }
     for (const o of localObjects(depth, dungeonSize / 2)) {
       if (o.type === 'cellGate') disk(o.x, o.z, full ? 7 : 4, s.spent.includes(o.id) ? '#71ffbc' : '#f0a35f', true)
-      if (o.type === 'rescueOrder' && !p.rescues?.[depth.x]) disk(o.x, o.z, full ? 10 : 6, '#fff3aa', true)
+      if (!s.guided && o.type === 'rescueOrder' && !p.rescues?.[depth.x]) disk(o.x, o.z, full ? 10 : 6, '#fff3aa', true)
       if (o.type === 'cache' && !s.spent.includes(o.id)) disk(o.x, o.z, full ? 11 : 6, '#ffcb65', true)
       if (o.type === 'shrine') disk(o.x, o.z, full ? 10 : 6, '#6bffdc', true)
       if (o.type === 'inscription') disk(o.x, o.z, full ? 9 : 5, '#ffe58f', true)
@@ -3126,7 +3155,7 @@ function map(c, s, full, survey) {
                 : o.elite === 'boss' ? '#b9edff' : '#ff5646',
         !full,
       )
-  if (!depth && s.boss && survey?.known(s.boss.x, s.boss.z)) {
+  if (!s.guided && !depth && s.boss && survey?.known(s.boss.x, s.boss.z)) {
     disk(s.boss.x, s.boss.z, full ? 13 : 10, '#b9edff', true)
     g.save()
     g.fillStyle = '#122a41'
@@ -3250,7 +3279,7 @@ function map(c, s, full, survey) {
         disk(b.x, b.z, 11, '#' + b.color.toString(16).padStart(6, '0'), true)
       }
   }
-  if (!depth)
+  if (!s.guided && !depth)
     for (const n of patrons) {
       const o = s.entities.find((o) => o.id === n.id) || n
       disk(o.x, o.z, full ? 8 : 11, '#ffd267', true)
@@ -3259,7 +3288,7 @@ function map(c, s, full, survey) {
     for (const o of s.blazes) disk(o.x, o.z, full ? 10 : 6, '#ff912a', true)
     for (const o of s.ice) disk(o.x, o.z, Math.max(4, k * o.r), '#b2f3ff88')
   }
-  if (!depth && s.worldEvent) {
+  if (!s.guided && !depth && s.worldEvent) {
     const e = s.worldEvent,
       star = e.kind === 'stars'
     const size = full && !star ? 18 : 13

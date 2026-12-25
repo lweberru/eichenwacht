@@ -166,6 +166,18 @@ function focusFor({ id, point }, page, p) {
     return primary
 }
 
+function lessonTitle(view) {
+  const number = view.current ? view.steps.indexOf(view.current) + 1 : view.total
+  return 'Startpfad · ' + number + ' / ' + view.total
+}
+
+function lessonActions(view) {
+  return (
+    (view.current ? '<button data-guide="skip" data-lesson="' + view.current.id + '">Überspringen</button>' : '') +
+    (view.unclaimed ? '<button data-guide="claim">Abholen · ' + view.unclaimed + '</button>' : '')
+  )
+}
+
 export function startJournal(p, view) {
   const ob = p.onboarding
   const lines = ONBOARDING_STEPS.map((s) => {
@@ -176,19 +188,31 @@ export function startJournal(p, view) {
   const more = ONBOARDING_STEPS.some(({ id, reward }) =>
     view ? ob?.skipped?.[id] : !ob?.steps?.[id] || (reward && !ob?.claimed?.[id])
   )
-  return (
-    '<details class="ui-fold start-list"><summary>Startpfad · ' +
-    ONBOARDING_STEPS.length +
-    ' Übungen</summary><p>' +
+  const overview =
+    '<details class="ui-fold start-list"><summary>' +
+    (view ? 'Alle Übungen' : 'Startpfad · ' + ONBOARDING_STEPS.length + ' Übungen') +
+    '</summary><p>' +
     info +
     '</p>' +
     (more
       ? '<button data-guide="resume">' + (view ? 'Übersprungene nachholen' : 'Startpfad fortsetzen') + '</button>'
       : '') +
-    (view ? '<button data-guide="dismiss">Startpfad ausblenden</button>' : '') +
+    (view && !view.current ? '<button data-guide="dismiss">Startpfad ausblenden</button>' : '') +
     '<ul>' +
     lines.join('') +
     '</ul></details>'
+  if (!view) return overview
+  const step = view.current
+  return (
+    '<section class="start-current"><div class="start-heading"><strong>' + lessonTitle(view) +
+    '</strong><span>Empfohlen</span></div><h3>' + (step?.title || 'Belohnung abholen') +
+    '</h3><p>' + (step?.hint || 'Deine Belohnungen warten auf dich.') +
+    '</p><div class="start-route"></div><div class="start-actions">' +
+    (step ? '<button data-go="quests">Weiter im Spiel</button>' : '') +
+    lessonActions(view) + '</div>' +
+    (step ? '<div class="start-release"><p>Nach der Einführung erscheinen alle Aufträge. Du kannst den Startpfad später fortsetzen.</p>' +
+      '<button data-guide="dismiss">Startpfad beenden</button></div>' : '') +
+    overview + '</section>'
   )
 }
 
@@ -214,24 +238,25 @@ export function startTrail(send, setText) {
       card.hidden = !view
       card.innerHTML = !view
         ? ''
-        : '<header><strong>Startpfad · ' +
-          (step ? view.steps.indexOf(step) + 1 : view.total) +
-          ' / ' +
-          view.total +
-          '</strong><button data-guide="dismiss" aria-label="Startpfad ausblenden" title="Startpfad ausblenden">×</button></header>' +
+        : '<header><strong>' +
+          lessonTitle(view) +
+          '</strong><button data-guide="dismiss" aria-label="Startpfad beenden" title="Startpfad beenden">×</button></header>' +
           '<b>' +
           (step?.title || 'Belohnung abholen') +
           '</b><p></p><div class="start-route"></div><footer>' +
-          (step ? '<button data-guide="skip" data-lesson="' + step.id + '">Überspringen</button>' : '') +
-          (view.unclaimed ? '<button data-guide="claim">Abholen · ' + view.unclaimed + '</button>' : '') +
+          lessonActions(view) +
           '</footer>'
     }
     if (view) {
-      setText(card.querySelector('p'), guide.hint || step?.hint || 'Deine Belohnungen warten auf dich.')
+      const hint = guide.hint || step?.hint || 'Deine Belohnungen warten auf dich.'
       const line = [guide.point?.name, guide.point && direction(s.me, guide.point, false), guide.progress]
         .filter(Boolean)
         .join(' · ')
-      setText(card.querySelector('.start-route'), line ? '◆ ' + line : '')
+      // Keep the visible instructions live without replacing controls during a tap.
+      const current = page === 'quests' && find('#panel .start-current')
+      const target = current || card
+      setText(target.querySelector('p'), hint)
+      setText(target.querySelector('.start-route'), line ? '◆ ' + line : '')
     }
     const inPanel =
       step &&
@@ -240,7 +265,7 @@ export function startTrail(send, setText) {
         (page === 'settings' && ['camp', 'sleep'].includes(step.id)))
     if (inPanel) {
       if (!note.isConnected) find('#panel main').prepend(note)
-      setText(note, '◆ ' + (guide.hint || step.hint))
+      setText(note, '◆ ' + lessonTitle(view) + ' · ' + (guide.hint || step.hint))
     } else if (note.isConnected) note.remove()
     const next = focusFor(guide, page, s.me)
     if (next !== focus) {
