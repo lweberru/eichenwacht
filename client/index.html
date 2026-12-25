@@ -143,14 +143,15 @@
       <div id="strikepad" role="group" aria-label="Waffenangriffe"></div>
       <button id="interior"  data-op="exit" hidden>Ins Freie</button>
       <div id="menu" role="group" aria-label="Spielmenü · Zum Verschieben ziehen"></div>
-      <aside id="spell-rack" hidden aria-label="Zauberleiste">
+      <aside id="spell-rack" hidden aria-label="Favoriten">
         <button id="rack-toggle" aria-controls="rack-body" aria-expanded="true"></button>
         <div id="rack-body">
           <div class="rack-tools">
             <button type="button" id="rack-grip" title="Zauberleiste verschieben · Doppelklick für Automatik" aria-label="Zauberleiste verschieben, mit Pfeiltasten bewegen oder mit Eingabe zurücksetzen">⠿</button>
-            <button id="rack-field" aria-pressed="false" title="Gelände wählen">Gelände</button>
+            <button id="rack-book" type="button">Buch</button>
             <button id="rack-sort" aria-pressed="false">Ordnen</button>
-            <button id="rack-reset" title="Zauberreihenfolge zurücksetzen" aria-label="Zauberreihenfolge zurücksetzen" hidden>↺</button>
+            <button id="rack-reset" title="Favoriten zurücksetzen" aria-label="Favoriten zurücksetzen" hidden>↺</button>
+            <button id="rack-field" aria-pressed="false" title="Gelände wählen" hidden>Gelände</button>
           </div>
           <div id="rack-list"></div>
           <div id="rack-info"></div>

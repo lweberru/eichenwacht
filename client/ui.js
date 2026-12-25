@@ -38,7 +38,7 @@ import { plazas, park } from './streets.js'
 import { specialty, venues, sights, signs, zones, settlements } from './provinces.js'
 import { ORIGIN, woods, meadows, ridges } from './land.js'
 import { saddleTime } from './mounts.js'
-import { recoverySeconds, repairCost, thresholdWear, remaining } from './combat.js'
+import { repairCost, thresholdWear, remaining } from './combat.js'
 import { strikepad, attackDetails } from './strikepad.js'
 import { objective, chapterFor } from './questTargets.js'
 import { storyKey, storyBearing, storyPage, cupPage, cupPrompt } from './tales.js'
@@ -49,7 +49,6 @@ import { tailors, castle } from './world.js'
 import { blueprints, layout, floorPlan } from './estate.js'
 import { karmaText, lawStatus, reputation } from './justice.js'
 import { actionIcons, actionMenu } from './actions.js'
-import { cooldownDial } from './combat.js'
 import { skillMenu } from './skillMenu.js'
 import { questPins, markOrders, legend } from './markers.js'
 import { companionList } from './companions.js'
@@ -64,7 +63,7 @@ import { comboBadge, activeSchool, schools, combatEffects } from './martialRack.
 import { art } from './itemArt.js'
 import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
-import { spellBook, atMaster, herbList } from './grimoire.js'
+import { herbList } from './grimoire.js'
 import { elixirs } from './arcana.js'
 import { gear, craftingQuantity } from './equipment.js'
 import { surveyReader } from './fog.js'
@@ -307,7 +306,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   let activeStatTip = ''
   const openSkills = new Set()
   let settingsTab = 'game'
-  let magicTab = 'all'
   let craftTab = 'all'
   let craftFilter = 'all'
   let mapTab = 'overview'
@@ -523,7 +521,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     open('magic', undefined, null, { school: group || activeSchool(state?.me) || 'magic', lesson })
   }
   function bookTabs() {
-    if (!trial) return ''
+    if (!state.me.arts) return ''
     const labels = { magic: 'Magier', melee: 'Krieger', ranged: 'Jäger' }
     return '<div class="book-tabs">' + Object.entries(labels).map(([group, name]) =>
       '<button data-read-school="' + group + '" aria-pressed="' + (bookGroup === group) + '">' + name + '</button>'
@@ -795,7 +793,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'ranking') board = null
     if (reply || page === 'guilds') main.replaceChildren()
     reply = null
-    if (page === 'magic' && magicTab === 'learn') magicTab = 'all'
     page = page === k && !switching && !(shopID && shopID !== shop) ? '' : k
     displayGuide(null)
     panel.hidden = !page
@@ -864,10 +861,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     main.scrollTop = 0
     if (page === 'magic' && trial) {
       $('h2').textContent = schools[bookGroup]
-      if (bookGroup !== 'magic') {
-        main.innerHTML = bookTabs()
-        trial.show(main, bookGroup, instructor, lesson)
-      }
+      main.innerHTML = bookTabs()
+      trial.show(main, bookGroup, instructor, lesson)
     }
     render()
     windows.show(page)
@@ -906,12 +901,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if (b.dataset.settingsTab) {
       settingsTab = b.dataset.settingsTab
-      signature = ''
-      main.scrollTop = 0
-      return render()
-    }
-    if (b.dataset.magicTab) {
-      magicTab = b.dataset.magicTab
       signature = ''
       main.scrollTop = 0
       return render()
@@ -1037,7 +1026,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (go) {
-      if (go === 'magic' && (page === 'quests' || page === 'dialogue')) magicTab = 'learn'
+      if (go === 'magic' && (page === 'quests' || page === 'dialogue'))
+        return open('magic', undefined, null, { school: 'magic', instructor: 'alrik' })
       open(go)
       return
     }
@@ -1245,7 +1235,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'learn') return send({ op, spell: item })
-    if (op === 'addRackSpell' || op === 'removeRackSpell') return send({ op, spell: item })
     if (op === 'field') {
       open('')
       cast(item, true)
@@ -1389,8 +1378,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   function render() {
     if (!page || page === 'dialogue') return
-    // Martial pages keep live controls mounted during incoming snapshots.
-    if (page === 'magic' && bookGroup !== 'magic') return
+    // The shared book updates its live controls in place, including the open picker.
+    if (page === 'magic') return
     const p = state.me,
       ownHomes = state.homes.filter((o) => o.owner === p.id),
       home = activeHome(p),
@@ -1468,7 +1457,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       page === 'venue' && [state.innChat, p.innTales, state.innSeat, p.council],
                       (page === 'venue' || page === 'market') && state.shopStock,
                       page === 'skills' && [skillGroup, activeStatTip, trainingFilter, [...openSkills], p.idle],
-                      page === 'magic' && magicTab,
                       page === 'craft' && [craftTab, craftFilter],
                       home,
                       p.room,
@@ -1487,10 +1475,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                         objective(p, state.entities).ready,
                       ],
                       page === 'wardrobe' && [town(p)?.name, tailorAt(p)?.id],
-                      page === 'magic' &&
-                        Object.entries(p.cooldowns || {})
-                          .filter(([k, n]) => Object.hasOwn(recoverySeconds, k) && n > state.now)
-                          .map(([k, n]) => [k, Math.ceil((n - state.now) / 1000)]),
                       p.pets,
                       p.petProgress,
                       p.stabled,
@@ -1507,11 +1491,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       tab,
                       p.bounty,
                       p.quick, p.artQuick,
-                      p.spellRack,
-                      (page === 'magic' || page === 'armory') && state.combat > 0,
+                      page === 'armory' && state.combat > 0,
                       p.book,
                       p.freeCombat,
-                      page === 'magic' && atMaster(state),
                       Object.keys(elixirs).map((k) => p[k] > state.now),
                       p.weapon,
                       p.equipment,
@@ -1527,7 +1509,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       p.stats,
                       p.training,
                       state.rules.pvp,
-                      page === 'magic' ? Math.floor(p.mp) : 0,
                     ],
     )
     if (sig === signature) {
@@ -1574,8 +1555,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         html = crownLink(p) + html
     }
     if (page === 'bag') html = inventory(p, state.now, pack) + attackDetails(p)
-    if (page === 'magic')
-      html = spellBook(state, button, document.body.classList.contains('touch'), magicTab)
     if (page === 'shortcuts') html = editor(p, slot, category, icon)
     if (page === 'material') html = material(p, shop, row, button)
     if (page === 'skills') {
@@ -2348,10 +2327,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           : '') +
         '</div>' +
         html
-    if (page === 'magic')
-      html = bookTabs() +
-        '<div class="options"><button data-go="shortcuts">Schnelltasten<span class="key-hint"> · 0</span></button></div>' +
-        html
     if (page !== 'voyage' && story) html = story + html
     if (['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
       html =
@@ -2755,9 +2730,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       b.firstElementChild.style.width = (n / max) * 100 + '%'
       setText(b.lastElementChild, n + ' / ' + max)
     })
-    if (page === 'magic')
-      for (const el of main.querySelectorAll('[data-op=cast],[data-op=field]'))
-        cooldownDial(el, p, el.dataset.item, data.now)
     bar.classList.toggle('cooling', data.cool > 110)
     bar.style.setProperty('--remaining', Math.min(1, data.cool / 850))
     const loc =
@@ -2891,13 +2863,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     },
     chooseSlot,
     openScroll(key) {
-      magicTab = 'all'
-      if (page !== 'magic' || bookGroup !== 'magic') book('magic')
-      else {
-        signature = ''
-        render()
-      }
-      main.querySelector('[data-spell-id="' + key + '"]')?.scrollIntoView({ block: 'center' })
+      if (Object.hasOwn(spells, key)) book('magic', key)
     },
     resetGuildChat,
     restoreCommands({ remaining, channel: origin }) {

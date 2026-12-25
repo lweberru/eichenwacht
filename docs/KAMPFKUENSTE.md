@@ -444,6 +444,8 @@ Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 ## Bedienung
 
+- [x] Seit 1.3.4 nutzen alle drei Schulen dieselbe Buchansicht und Favoritenlogik. Drei Magiegruppen, je vier Gruppen für Krieger und Jäger. Bis zu 16 erlernte Fähigkeiten je Schule ohne Obergrenze pro Gruppe. Gelände bleibt beim Stab rechts und am geeigneten Zauber im Buch erreichbar.
+
 - [x] Willenskraft ist seit 1.3.2 für alle drei Schulen direkt über Skills neben dem Angriffsrad erreichbar. Bei Betäubung oder Fesselung leuchtet die Taste auf. Warnungen und laufende Effekte stehen links unter dem Profil.
 
 - [x] B öffnet das Buch der aktiven Waffe. Über Reiter im selben Fenster alle drei Bücher einsehen. ×, Escape oder B schließt es. Die rechte Leiste löst die Fähigkeit direkt aus. Nur Bodenziele benötigen einen zweiten Tipp. Die Seitenleiste wechselt mit der Waffengruppe. Je Buch bis zu 16 frei sortierbare Favoriten, alle 25 im Buch erreichbar. Vier einklappbare Gruppen je neuer Schule, drei Spezialangriffe am Rad erhalten. Seit 1.3.3 verteilt die Standardbelegung die Plätze gleichmäßig. ✓ steht für erlernt, ★ für einen Favoriten. Bei voller Leiste kann ein erlernter Eintrag im Buch einen Favoriten ersetzen und landet in seiner eigenen Gruppe.

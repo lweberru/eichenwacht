@@ -8,7 +8,7 @@ import { fieldMagic } from './elements.js'
 import { weapons, rank, catalog } from './progression.js'
 import { costText, techniques, thresholds, techniqueRange, taunt } from './combat.js'
 import { combatTime } from './survival.js'
-import { activeSchool, artStatus, favoriteLimit } from './martialRack.js'
+import { activeSchool, artStatus, spellOrder, spellRackLayout, editFavorites } from './martialRack.js'
 import { arts } from './martial.js'
 import { burning } from './exploration.js'
 
@@ -20,118 +20,18 @@ const choices = new Map()
 const add = (key, group, title, image, data) => choices.set(key, { key, group, title, image, ...data })
 const modes = { blade: 'sword', wrestle: 'wrestle', magic: 'wand' }
 const weaponArt = (mode) => weapons[mode].item || modes[mode]
-const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
-const supportSpells = new Set(['heal', 'ward', 'lifeflow', 'spring', 'chorus', 'aegis'])
-const utilitySpells = new Set(['light', 'recall', 'disguise', 'invisible', 'portal'])
-export const rackCategories = [
-  ['combat', 'Kampf'],
-  ['support', 'Heilung & Schutz'],
-  ['utility', 'Rest'],
-]
-export const maxRackPerCategory = 6
-export const maxRackTotal = favoriteLimit
-export const spellCategory = (key) =>
-  supportSpells.has(key) ? 'support' : utilitySpells.has(key) ? 'utility' : 'combat'
-
-export function defaultSpellRack(p = { book: [] }) {
-  const book = p?.book || []
-  const byKnown = (list) => [
-    ...list.filter((k) => book.includes(k)),
-    ...list.filter((k) => !book.includes(k)),
-  ]
-  const combatPool = byKnown([
-    'fire',
-    'ice',
-    'firewall',
-    'frostfield',
-    'bolt',
-    'burst',
-    ...spellOrder.filter((k) => spellCategory(k) === 'combat'),
-  ])
-  const supportPool = byKnown(['heal', 'ward', 'lifeflow', 'spring', 'chorus', 'aegis'])
-  const utilityPool = byKnown(['light', 'recall', 'disguise', 'portal', 'invisible'])
-  const uniq = (arr, limit) => [...new Set(arr.filter((k) => spellOrder.includes(k)))].slice(0, limit)
-  return {
-    combat: uniq(combatPool, maxRackPerCategory),
-    support: uniq(supportPool, maxRackPerCategory),
-    utility: uniq(utilityPool, 4),
-  }
+// Older clients and saves use the flat spell rack. All edits still go
+// through the same learned-only validation as the two martial schools.
+export { rackCategories, spellCategory, spellRackLayout, favoriteLimit as maxRackTotal } from './martialRack.js'
+export const orderedSpells = p => Object.values(spellRackLayout(p)).flat()
+export function addRackSpell(p, art, to) {
+  const result = editFavorites(p, { group: 'magic', action: 'add', art, to })
+  return result === true ? { ok: true } : { ok: false, reason: result || 'Ungültiger Zauberplatz.' }
 }
+export const removeRackSpell = (p, art) => editFavorites(p, { group: 'magic', action: 'remove', art }) === true
+export const moveSpell = (p, from, to) => from !== to && orderedSpells(p).includes(from) &&
+  orderedSpells(p).includes(to) && addRackSpell(p, from, to).ok
 
-export function spellRackLayout(p) {
-  if (!Array.isArray(p?.spellRack)) return defaultSpellRack(p)
-  const out = { combat: [], support: [], utility: [] }
-  const seen = new Set()
-  let total = 0
-  for (const k of p.spellRack) {
-    if (!spellOrder.includes(k) || seen.has(k) || total >= maxRackTotal) continue
-    const cat = spellCategory(k)
-    if (out[cat].length >= maxRackPerCategory) continue
-    seen.add(k)
-    out[cat].push(k)
-    total++
-  }
-  return out
-}
-
-const flattenRack = (layout) => [...layout.combat, ...layout.support, ...layout.utility]
-
-export function orderedSpells(p) {
-  return flattenRack(spellRackLayout(p))
-}
-
-export function addRackSpell(p, key, beforeKey) {
-  if (!spellOrder.includes(key)) return { ok: false, reason: 'Unbekannter Zauber.' }
-  const layout = spellRackLayout(p)
-  const cat = spellCategory(key)
-  const list = layout[cat]
-  const total = flattenRack(layout).length
-  const existing = list.indexOf(key)
-  if (existing >= 0) {
-    if (!beforeKey || beforeKey === key) return { ok: true }
-    const target = list.indexOf(beforeKey)
-    if (target < 0) return { ok: false, reason: 'Falsche Kategorie.' }
-    list.splice(existing, 1)
-    list.splice(target, 0, key)
-    p.spellRack = flattenRack(layout)
-    return { ok: true }
-  }
-  if (beforeKey && list.includes(beforeKey)) {
-    const target = list.indexOf(beforeKey)
-    if (list.length >= maxRackPerCategory || total >= maxRackTotal) {
-      // Replacing a slot directly keeps category <= 6 and total <= 16
-      list.splice(target, 1, key)
-    } else {
-      list.splice(target, 0, key)
-    }
-    p.spellRack = flattenRack(layout)
-    return { ok: true }
-  }
-  if (list.length >= maxRackPerCategory)
-    return { ok: false, reason: 'Dieser Bereich fasst höchstens 6 Sprüche.' }
-  if (total >= maxRackTotal)
-    return { ok: false, reason: 'Maximal 16 Sprüche gleichzeitig in der Zauberleiste.' }
-  list.push(key)
-  p.spellRack = flattenRack(layout)
-  return { ok: true }
-}
-
-export function removeRackSpell(p, key) {
-  if (!spellOrder.includes(key)) return false
-  const layout = spellRackLayout(p)
-  const list = layout[spellCategory(key)]
-  const idx = list.indexOf(key)
-  if (idx < 0) return false
-  list.splice(idx, 1)
-  p.spellRack = flattenRack(layout)
-  return true
-}
-
-export function moveSpell(p, from, to) {
-  if (!spellOrder.includes(from) || !spellOrder.includes(to) || from === to) return false
-  if (spellCategory(from) !== spellCategory(to)) return false
-  return addRackSpell(p, from, to).ok
-}
 export function swapBindings(p, from, to) {
   if (![from, to].every((i) => Number.isInteger(i) && i >= 1 && i <= 8) || from === to) return false
   const item = binding(p, from)

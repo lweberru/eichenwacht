@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Gemeinsames Buch · 1.3.4
+
+Alle Schulen verwenden die Auswahl und Bedienung in `client/martialTrial.js`, die Favoriten in `client/martialRack.js` und die Seitenleiste in `client/spellRack.js`. Die spezifischen Daten für Zauberdetails und Alriks Unterricht liefert `client/grimoire.js`. Der Server prüft auch für Magie die Aktion `favorites`. Ältere Befehle in `client/bindings.js` nutzen dieselbe Prüfung.
+
+Beim Laden bleiben die gespeicherten Listen unverändert. `spellRack` bleibt ein flaches Array. Ungelernte Einträge sind unsichtbar und belegen keinen Platz. Beim Bearbeiten wird die sichtbare Auswahl gespeichert. Nur abweichende Gruppenzuordnungen stehen zusätzlich in `spellGroups`. Beim Zurücksetzen wird die Standardbelegung wieder dynamisch berechnet. Die acht Schnellplätze bleiben unabhängig. Tests in `tests/martialRack.test.js`, `tests/magic_instances.test.js`, `tests/frontier.test.js` und `tests/touchplay.test.js`.
+
 ## Favoriten · 1.3.3
 
 In `client/martialRack.js` verteilt `artLayout` die 16 Plätze reihum auf die vier Kapitel der jeweiligen Kampfschule. Die frühere Belegung füllte die ersten Kapitel vollständig und ließ Kriegskunst und Jagdtechnik leer. Gespeicherte Belegungen einschließlich absichtlich leerer Gruppen bleiben erhalten. Nur **Ordnen → ↺** lädt wieder die Standardbelegung der aktiven Schule. Die Aktion `favorites/replace` tauscht bei voller Leiste in einem Schritt und ordnet die neue Fähigkeit dem passenden Kapitel zu. `client/spellRack.js` öffnet mit + das Kapitel in `client/martialTrial.js`. Tests in `tests/martialRack.test.js`.

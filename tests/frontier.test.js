@@ -283,14 +283,18 @@ test('Default shortcuts draw equipment and use stock without triggering an attac
   assert.equal(binding(p, 8), 'torch')
 })
 
-test('Toolbar swaps and spell reordering persist independently per hero, including unlearned spells', () => {
+test('Toolbar swaps and spell reordering persist independently per hero and exclude unlearned spells', () => {
   const g = new Game({ spawns: [] })
   const p = g.create('one', 'Marlis'),
     q = g.create('two', 'Wiebke')
   const s = g.login('one', () => {})
+  assert.deepEqual(orderedSpells(p), ['fire', 'heal'])
+  g.handle(s, { op: 'moveSpell', from: 'firewall', to: 'fire' })
+  g.handle(s, { op: 'addRackSpell', spell: 'firewall' })
+  assert.equal(p.spellRack, undefined)
+  p.book.push('firewall')
   const before = orderedSpells(p)
-  assert.equal(before.length, 16)
-  assert.equal(before[0], 'fire')
+  assert.deepEqual(before, ['fire', 'firewall', 'heal'])
   for (const bad of ['__proto__', null, {}, 'field.fire', 'missing']) {
     g.handle(s, { op: 'moveSpell', from: 'heal', to: bad })
     g.handle(s, { op: 'moveSpell', from: bad, to: 'heal' })
@@ -309,11 +313,11 @@ test('Toolbar swaps and spell reordering persist independently per hero, includi
   assert.equal(binding(r, 8), 'field.fire')
   assert.equal(binding(r, 1), 'torch')
   assert.deepEqual(orderedSpells(r), ['firewall', ...before.filter((k) => k !== 'firewall')])
-  assert.deepEqual(orderedSpells(q), before)
+  assert.deepEqual(orderedSpells(q), ['fire', 'heal'])
   assert.equal(binding(q, 1), 'blade')
   assert.deepEqual(p.bag, bag)
   assert.equal(p.mp, mana)
-  assert.deepEqual(p.book, ['fire', 'heal'])
+  assert.deepEqual(p.book, ['fire', 'heal', 'firewall'])
   g.handle(s, { op: 'resetKeys' })
   assert.equal(orderedSpells(p)[0], 'firewall')
   g.handle(s, { op: 'resetSpells' })

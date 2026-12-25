@@ -1,4 +1,7 @@
-import { comboBadge, currentArt, activeSchool, artLayout, favoriteLimit, artCooldown as cooldownFor, artStatus } from './martialRack.js'
+import {
+  chapterOf, schoolOf, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
+  activeSchool, artLayout, favoriteLimit, artCooldown as cooldownFor, artStatus,
+} from './martialRack.js'
 import { hasSource } from './i18n.js'
 import { art as illustration } from './itemArt.js'
 import { courses, teacherFor, inClass, manualSource } from './academy.js'
@@ -6,11 +9,15 @@ import { instructors, practiceTargets } from './martialGrounds.js'
 import { direction } from './routes.js'
 import { catalog } from './martialEconomy.js'
 import { arts, martialItems, schoolRank, availableSupply } from './martial.js'
-import { names, dist, skills } from './world.js'
+import { names, dist, skills, spells } from './world.js'
 import { rank, weapons } from './progression.js'
-import { castBufferMs } from './combat.js'
+import { castBufferMs, remaining } from './combat.js'
+import { atMaster, herbList, lessonCost, mageStats, spellEntry } from './grimoire.js'
 
 const sections = {
+  Kampf: 'M12 2l2 7 6-2-4 6 5 3-7 1-2 5-2-5-7-1 5-3-4-6 6 2z',
+  'Heilung & Schutz': 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  Rest: 'M12 2l8 6-8 14L4 8zM4 8h16M9 8l3 14 3-14',
   Kampfkunst: 'M3 3l5 1 11 12-3 3L4 8zM14 20l6-6m-2 4 3 3M14 7l2-3 5-1-1 5-3 2M8 13l-4 4 3 3 4-4M3 14l7 7M3 21l3-3',
   Verteidigung: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6zM12 5v13M6 9h12',
   Beherrschung: 'M9 10l5-6a4 4 0 0 1 6 6l-5 5M15 14l-5 6a4 4 0 0 1-6-6l5-5M8 16l8-8',
@@ -21,9 +28,11 @@ const sections = {
   Waldläufer: 'M3 14Q3 4 21 3q0 18-14 16M2 22 16 8m-7 7V9m0 6h6',
 }
 const targetNames = { ally: 'Teammitglied', self: 'Selbst', enemy: 'Gegner', area: 'Umkreis', ground: 'Boden' }
-const ids = Object.keys(arts).sort()
-const sectionOf = id => arts[id].section
-const sectionGroup = Object.fromEntries(ids.map(id => [sectionOf(id), arts[id].group]))
+const ids = Object.values(schoolIds).flat()
+const entries = { ...arts, ...spells }
+const magicChapters = Object.fromEntries(rackCategories)
+const sectionOf = id => arts[id]?.section ?? magicChapters[chapterOf(id)]
+const sectionGroup = Object.fromEntries(ids.map(id => [sectionOf(id), schoolOf(id)]))
 const seconds = ms => +(Math.max(0, ms) / 1000).toFixed(2) + ' s'
 const timer = ms => (Math.max(0, ms) / 1000).toFixed(1).replace('.', ',') + ' s'
 const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'
@@ -31,8 +40,8 @@ function text(el, value) {
   if (el.textContent !== value && !hasSource(el, value)) el.textContent = value
 }
 
-export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice, aim) {
-  Object.assign(names, martialItems)
+export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice, aim, cast, martial = true) {
+  if (martial) Object.assign(names, martialItems)
   const box = document.createElement('section')
   box.id = 'martial-book'
   box.innerHTML = `
@@ -42,6 +51,15 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <div class="steps"></div>
         <small></small>
         <select data-tuition aria-label="Unterricht auswählen"></select>
+      </section>
+      <section data-alrik class="lesson" hidden>
+        <strong></strong><p></p>
+        <select aria-label="Unterricht auswählen"></select>
+        <details class="ui-fold"><summary>Regeln · Treffer, Gelände & Zutaten</summary>
+          <p>Grundangriff mit Stab kostet 5 Mana. Gelände-Zauber auf Boden, Wasser oder Bäume anwenden (Feuer schmilzt Eis & entzündet Bäume, Frost löscht & friert Wasser).</p>
+          <p>Bäume liefern Glutharz, Eisenadern Mondsplitter, Angeln Flusstau.</p>
+          ${herbList()}
+        </details>
       </section>
       <div class="chapters"></div>
       <div class="book-count"></div>
@@ -57,6 +75,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
           <select data-replace-favorite hidden aria-label="Favorit ersetzen"></select>
           <button data-bind-art>Belegen</button>
         </div>
+        <button data-staff hidden>Zauberstab anlegen</button>
+        <button data-field hidden>Gelände</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select data-art-team aria-label="Teammitglied wählen" hidden></select>
       </div>
@@ -67,24 +87,39 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const use = find('[data-art]'), heading = find('.book-count')
   const title = find('.entry strong'), info = find('.entry p'), timing = find('.timing')
   const supplies = find('.supplies'), team = find('[data-art-team]'), tree = find('[data-tree]')
-  const tabs = {}, choices = {}, remembered = { melee: 'N01', ranged: 'F01' }
+  const tabs = {}, choices = {}, remembered = { magic: 'fire', melee: 'N01', ranged: 'F01' }
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
   const replace = find('[data-replace-favorite]')
   replace.onchange = () => {
     const to = replace.value
     replace.value = ''
     replace.blur()
-    if (to) send({ op: 'favorites', action: 'replace', group: arts[selected].group, art: selected, to })
+    if (to) send({ op: 'favorites', action: 'replace', group: schoolOf(selected), art: selected, to })
   }
   const face = find('.teacher-face')
   favorite.onclick = () => {
-    const group = arts[selected].group
+    const group = schoolOf(selected)
     send({ op: 'favorites', action: favorite.getAttribute('aria-pressed') === 'true' ? 'remove' : 'add', group, art: selected })
   }
   const tuition = find('[data-tuition]')
   const mentor = find('[data-mentor]'), lesson = find('.lesson'), source = find('.source')
   const speech = find('.lesson p'), guide = find('.lesson strong'), stats = find('.lesson small')
   let current, selected, visiting, membersKey, lastFocus
+  const alrik = find('[data-alrik]'), lessons = find('[data-alrik] select')
+  const field = find('[data-field]'), staff = find('[data-staff]')
+  const magicSkills = schoolIds.magic
+  lessons.add(new Option('Alriks Unterricht', ''))
+  for (const id of magicSkills) lessons.add(new Option('', id))
+  lessons.onchange = () => {
+    if (lessons.value) select(lessons.value)
+    lessons.blur()
+    use.scrollIntoView({ block: 'nearest' })
+  }
+  staff.onclick = () => send({ op: 'weapon', item: 'magic', group: 'magic' })
+  field.onclick = () => {
+    openPage('')
+    cast(selected, true)
+  }
   const steps = [0, 1, 2].map(n => {
     const b = document.createElement('button')
     b.onclick = () => select(courses[visiting].steps[n][0])
@@ -92,6 +127,10 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     return b
   })
   mentor.onclick = () => {
+    if (schoolOf(selected) === 'magic') {
+      visiting = visiting ? null : 'magic'
+      return update(current)
+    }
     const teacher = teacherFor(arts[selected].group)
     if (!visiting && inClass(current.me, teacher)) return send({ op: 'act', key: 0, id: teacher.id })
     visiting = visiting ? null : teacher.group
@@ -118,9 +157,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       face.innerHTML = illustration(teacher.id)
       tuition.dataset.schoolList = group
       tuition.replaceChildren(new Option('Alle 13 Unterrichtseinheiten', ''))
-      for (const id of ids) {
-        const a = arts[id]
-        if (a.group === group && a.learn.gold) tuition.add(new Option('', id))
+      for (const id of schoolIds[group]) {
+        if (arts[id].learn.gold) tuition.add(new Option('', id))
       }
     }
     for (const option of tuition.options) {
@@ -144,7 +182,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
 
   function select(id) {
     selected = id
-    if (current.me.arts.includes(id)) remembered[arts[id].group] = id
+    const school = schoolOf(id)
+    if (learnedIn(current.me, school).includes(id)) remembered[school] = id
     update(current)
   }
   for (const [section, path] of Object.entries(sections)) {
@@ -158,8 +197,12 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   for (const id of ids) {
     const b = document.createElement('button')
     b.dataset.pick = id
-    b.innerHTML = illustration(id) + '<span>' + arts[id].name + '</span><small></small>'
-    b.onclick = () => select(id)
+    b.innerHTML = illustration(id) + '<span>' + entries[id].name + '</span><small></small>'
+    b.onclick = () => {
+      select(id)
+      // A long chapter can push the action below the fold on a tablet.
+      use.scrollIntoView({ block: 'nearest' })
+    }
     find('.techniques').append(b)
     choices[id] = b
   }
@@ -169,6 +212,11 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   }
   tree.onclick = () => aimArt('F03')
   use.onclick = () => {
+    if (schoolOf(selected) === 'magic') {
+      if (!current.me.book.includes(selected)) return send({ op: 'learn', spell: selected })
+      openPage('')
+      return cast(selected)
+    }
     if (!current.me.arts.includes(selected)) return send({ op: 'learnArt', art: selected })
     activate(selected, true)
   }
@@ -176,7 +224,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   // The rack, hotbar and keyboard never open the book or trigger a purchase.
   function activate(id, fromBook = false) {
     const { me: p, now, artActions } = current
-    if (p.death || p.jail || p.trip || !p.arts.includes(id)) return
+    if (p.death || p.jail || p.trip || !p.arts?.includes(id)) return
     const focus = getTarget()
     const art = currentArt(current, id, focus)
     const reason = artStatus(p, id, now, art).reason
@@ -219,16 +267,98 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     return { name: chosen.name }
   }
 
+  function updateBook(state, school) {
+    const { me: p, now } = state
+    const section = sectionOf(selected)
+    const learnedIds = learnedIn(p, school)
+    const learned = learnedIds.includes(selected)
+    const count = schoolIds[school].filter(id => learnedIds.includes(id)).length
+    const equipped = weapons[p.weapon]?.group === school
+    const favorites = Object.values(artLayout(p, school)).flat()
+    const pinned = favorites.includes(selected)
+    text(heading, section + ' · ✓ ' + count + '/' + schoolIds[school].length + ' erlernt · ★ ' + favorites.length + '/' + favoriteLimit + ' Favoriten')
+    replace.hidden = !learned || pinned || favorites.length < favoriteLimit
+    replace.disabled = !!state.combat
+    if (!replace.hidden && replace.dataset.ids !== favorites.join(',')) {
+      replace.dataset.ids = favorites.join(',')
+      replace.replaceChildren(new Option('★ Favorit ersetzen …', ''),
+        ...favorites.map(id => new Option(entries[id].name, id)))
+    }
+    favorite.hidden = !learned || !replace.hidden
+    favorite.disabled = !!state.combat
+    favorite.setAttribute('aria-pressed', String(pinned))
+    text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
+    favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
+    bind.hidden = !learned || !equipped
+    if (bind.hidden) delete bind.dataset.pin
+    else bind.dataset.pin = selected
+    for (const [name, tab] of Object.entries(tabs)) {
+      tab.hidden = sectionGroup[name] !== school
+      tab.setAttribute('aria-pressed', String(name === section))
+    }
+    for (const [id, b] of Object.entries(choices)) {
+      b.hidden = sectionOf(id) !== section
+      if (b.hidden) continue
+      if (school !== 'magic') comboBadge(b, id, state, getTarget())
+      const wait = school === 'magic' ? remaining(p, id, now) : cooldownFor(p, id, now)
+      const known = learnedIds.includes(id)
+      b.setAttribute('aria-pressed', String(selected === id))
+      b.classList.toggle('known', !!known)
+      b.classList.toggle('favorite', favorites.includes(id))
+      if (known && equipped) b.dataset.drag = id
+      else delete b.dataset.drag
+      const marker = !known ? 'R' + (entries[id].rank ?? entries[id].level) : favorites.includes(id) ? '★' : '✓'
+      text(b.lastElementChild, known && wait ? timer(wait * 1000) : marker)
+    }
+  }
+
+  function showSpell(state) {
+    const p = state.me
+    lesson.hidden = team.hidden = tree.hidden = true
+    alrik.hidden = visiting !== 'magic'
+    mentor.setAttribute('aria-expanded', String(!alrik.hidden))
+    text(mentor, (alrik.hidden ? '▾ ' : '▴ ') + 'Alrik · Lichtfurt · ' + (atMaster(state) ? 'Unterricht' : 'Magie ' + rank(p, 'magic')))
+    if (!alrik.hidden) {
+      text(find('[data-alrik] strong'), mageStats(p))
+      text(find('[data-alrik] p'), atMaster(state) ? 'Alriks Unterricht · ' + (p.bag.gold || 0) + ' Gold'
+        : 'Alrik lehrt neue Sprüche südlich des Brunnens in Lichtfurt.')
+      for (const option of lessons.options) {
+        const id = option.value
+        if (!id) continue
+        const s = spells[id], known = p.book.includes(id)
+        text(option, (known ? '✓ ' : '') + s.name + ' · Rang ' + s.level + (known ? '' : ' · ' + lessonCost(p, s)))
+      }
+      lessons.value = selected
+    }
+    const entry = spellEntry(state, selected, document.body.classList.contains('touch'))
+    text(title, entry.title)
+    text(info, entry.description)
+    text(timing, entry.timing)
+    text(supplies, entry.supplies)
+    text(source, entry.source)
+    staff.hidden = p.weapon === 'magic'
+    staff.disabled = !!state.combat
+    field.hidden = !entry.field
+    field.disabled = use.disabled = entry.disabled
+    if (use.dataset.art !== selected) use.dataset.art = selected
+    use.classList.remove('aiming')
+    if (use.dataset.combo) use.dataset.combo = ''
+    text(use.firstElementChild, entry.action)
+    text(use.lastElementChild, entry.hint)
+  }
+
   function update(state) {
     current = state
     const { me: p, artActions, now } = state
     if (!box.isConnected) return
     if (p.death || p.jail || p.trip) return openPage('')
+    const school = schoolOf(selected)
+    updateBook(state, school)
+    if (school === 'magic') return showSpell(state)
+    alrik.hidden = field.hidden = staff.hidden = true
     const group = weapons[p.weapon]?.group
-    const art = currentArt(state, selected, getTarget()), learned = p.arts?.includes(selected)
-    const section = sectionOf(selected)
+    const art = currentArt(state, selected, getTarget()), learned = p.arts.includes(selected)
     const ranged = art.group === 'ranged'
-    const count = p.arts?.filter(id => arts[id]?.group === art.group).length || 0
     const have = learned ? rank(p, p.weapon) : schoolRank(p, art)
     const cost = Object.entries(learned ? art.cost : art.learn)
     const short = cost.find(([k, n]) => availableSupply(p, k) < n)
@@ -238,41 +368,6 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     team.hidden = art.target !== 'ally'
     const ally = !team.hidden && pickTeam(state, art)
     showTeacher(p, art.group)
-    const favorites = Object.values(artLayout(p, art.group)).flat()
-    const pinned = favorites.includes(selected)
-    text(heading, section + ' · ✓ ' + count + '/25 erlernt · ★ ' + favorites.length + '/' + favoriteLimit + ' Favoriten')
-    replace.hidden = !learned || pinned || favorites.length < favoriteLimit
-    replace.disabled = !!state.combat
-    if (!replace.hidden && replace.dataset.ids !== favorites.join(',')) {
-      replace.dataset.ids = favorites.join(',')
-      replace.replaceChildren(new Option('★ Favorit ersetzen …', ''),
-        ...favorites.map(id => new Option(arts[id].name, id)))
-    }
-    favorite.hidden = !learned || !replace.hidden
-    favorite.disabled = !!state.combat
-    favorite.setAttribute('aria-pressed', String(pinned))
-    text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
-    favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
-    bind.hidden = !learned || group !== art.group
-    if (bind.hidden) delete bind.dataset.pin
-    else bind.dataset.pin = selected
-    for (const [name, tab] of Object.entries(tabs)) {
-      tab.hidden = sectionGroup[name] !== art.group
-      tab.setAttribute('aria-pressed', String(name === section))
-    }
-    for (const [id, b] of Object.entries(choices)) {
-      b.hidden = sectionOf(id) !== section
-      if (b.hidden) continue
-      comboBadge(b, id, state, getTarget())
-      const wait = cooldownFor(p, id, now)
-      const known = p.arts?.includes(id)
-      b.setAttribute('aria-pressed', String(selected === id))
-      b.classList.toggle('known', !!known)
-      b.classList.toggle('favorite', favorites.includes(id))
-      if (known && group === art.group) b.dataset.drag = id
-      else delete b.dataset.drag
-      text(b.lastElementChild, wait ? timer(wait * 1000) : favorites.includes(id) ? '★' : known ? '✓' : 'R' + arts[id].rank)
-    }
     const range = art.range ?? (art.target === 'enemy' && group === art.group ? weapons[p.weapon].range : null)
     const radius = art.radius ? ' · Radius ' + art.radius + ' m' : ''
     const duration = art.windup + (art.travel || 0) + (art.interval || 0) * ((art.hits || 1) - 1)
@@ -325,7 +420,9 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       cancelAim()
       visiting = instructor ? group : null
       let id = lessonId || remembered[group]
-      if (instructor) {
+      if (instructor && group === 'magic') {
+        id = magicSkills.find(key => !current.me.book.includes(key)) || id
+      } else if (instructor) {
         const target = practiceTargets.find(o => o.group === group)
         const log = current.me.artPractice?.[target.id]
         id = courses[group].steps.find(([key]) => !log?.[key])?.[0] || id
@@ -341,7 +438,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     },
     remove() {
       box.remove()
-      for (const key of Object.keys(martialItems)) delete names[key]
+      if (martial) for (const key of Object.keys(martialItems)) delete names[key]
     },
     use() {
       const school = activeSchool(current.me)

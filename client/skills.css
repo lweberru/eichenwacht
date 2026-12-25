@@ -2,7 +2,6 @@
 #skills-here .on-cooldown::before,
 #bar .on-cooldown::before,
 #rack-list .on-cooldown::before,
-.spell-actions .on-cooldown::before,
 #strikepad button[data-timer$='s']::before {
   content: '';
   display: block;
@@ -17,18 +16,6 @@
 #bar .on-cooldown::before,
 #rack-list .on-cooldown::before {
   inset: 5%;
-}
-.spell-actions .on-cooldown {
-  position: relative;
-  color: transparent;
-  opacity: 0.95;
-}
-.spell-actions .on-cooldown::before {
-  width: 24px;
-  height: 24px;
-  inset: 0;
-  margin: auto;
-  background: conic-gradient(#93e2c5 var(--ready), #08101a 0);
 }
 #local-skills {
   position: absolute;

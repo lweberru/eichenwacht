@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { actionsForPlayer, playerCard, partyPanel, partyKey } from '../client/cooperation.js'
 import { actionMenu, pageKeys } from '../client/actions.js'
-import { spellBook } from '../client/grimoire.js'
+import { spellEntry } from '../client/grimoire.js'
 import { fieldMagic } from '../client/elements.js'
 import { spells } from '../client/world.js'
 
@@ -157,17 +157,13 @@ test('Every keyboard panel, basic action and learned spell remains reachable wit
   const changed = actionMenu(state, (k) => k, {})
   assert.match(changed, /Absteigen/)
   assert.match(changed, /Fackel aus/)
-  const book = spellBook(state, (label, op, item) => '[' + op + ':' + item + ' ' + label + ']', true)
   for (const key of p.book) {
-    assert.ok(book.includes('[cast:' + key + ' '))
-    if (fieldMagic[key]) assert.ok(book.includes('[field:' + key + ' '))
+    const entry = spellEntry(state, key, true)
+    assert.equal(entry.action, 'Wirken · ' + spells[key].name)
+    assert.equal(entry.field, !!fieldMagic[key])
+    assert.ok(entry.description)
+    assert.ok(entry.title.endsWith('Rang ' + spells[key].level))
   }
-  assert.doesNotMatch(book, /Wirken · [A-Z]/)
-  assert.match(book, /data-magic-tab="combat"/)
-  assert.match(book, /class="ui-fold inline-fold"/)
-  const combatOnly = spellBook(state, (label, op, item) => '[' + op + ':' + item + ' ' + label + ']', true, 'combat')
-  assert.ok(combatOnly.includes('[cast:fire '))
-  assert.ok(!combatOnly.includes('[cast:heal '))
 })
 
 test('spellStatus names the exact missing reagent or mana deficit for icons and mouseover tooltips', async () => {
@@ -202,9 +198,9 @@ test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebens
   const status = spellStatus(p, 'lifeflow', g.now)
   assert.equal(status.mana, 11)
   assert.equal(status.reason, '')
-  const html = spellBook(g.snapshot(a), (_, op, k, locked) => k === 'lifeflow' && op === 'cast' && !locked ? 'bereit!' : '')
-  assert.match(html, /Lebensstrom<\/strong> · 11 MP/)
-  assert.match(html, /bereit!/)
+  const entry = spellEntry(g.snapshot(a), 'lifeflow')
+  assert.match(entry.timing, /^11 MP/)
+  assert.equal(entry.disabled, false)
   g.handle(a, { op: 'cast', spell: 'lifeflow' })
   assert.equal(p.mp, 0)
   assert.ok(p.lifeflow)

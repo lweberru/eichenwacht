@@ -7,7 +7,6 @@ import {
   orderedSpells,
   spellRackLayout,
   spellCategory,
-  maxRackPerCategory,
   maxRackTotal,
 } from '../client/bindings.js'
 import { recoverySeconds } from '../client/combat.js'
@@ -48,39 +47,34 @@ function setup() {
   return { g, a: make('a', 'Alina'), b: make('b', 'Bodo'), c: make('c', 'Cora') }
 }
 
-test('3-category spell rack enforces 2x3 per category, max 16 total, add/remove and blocks edits during combat', () => {
+test('Three mage chapters share sixteen slots without a per-chapter limit and lock during combat', () => {
   const { g, a } = setup()
   const layout = spellRackLayout(a.p)
-  assert.equal(layout.combat.length, maxRackPerCategory)
-  assert.equal(layout.support.length, maxRackPerCategory)
-  assert.equal(layout.utility.length, 4)
+  assert.deepEqual(Object.values(layout).map(list => list.length), [6, 5, 5])
   assert.equal(orderedSpells(a.p).length, maxRackTotal)
   assert.equal(spellCategory('fire'), 'combat')
   assert.equal(spellCategory('ward'), 'support')
   assert.equal(spellCategory('portal'), 'utility')
   assert.equal(spellCategory('light'), 'utility')
 
-  // Cannot exceed 16 total by adding invisible while already at 16
-  g.handle(a.s, { op: 'addRackSpell', spell: 'invisible' })
+  // Full rack, then exchange a support spell for a seventh combat spell.
+  g.handle(a.s, { op: 'addRackSpell', spell: 'aegis' })
   assert.equal(orderedSpells(a.p).length, 16)
-  assert.ok(!orderedSpells(a.p).includes('invisible'))
-
-  // Removing one spell frees a slot so invisible can be added
-  g.handle(a.s, { op: 'removeRackSpell', spell: 'disguise' })
+  assert.ok(!orderedSpells(a.p).includes('aegis'))
+  g.handle(a.s, { op: 'removeRackSpell', spell: 'ward' })
   assert.equal(orderedSpells(a.p).length, 15)
-  g.handle(a.s, { op: 'addRackSpell', spell: 'invisible' })
+  g.handle(a.s, { op: 'addRackSpell', spell: 'meteor' })
   assert.equal(orderedSpells(a.p).length, 16)
-  assert.ok(orderedSpells(a.p).includes('invisible'))
-
-  // Replacing a combat slot directly keeps combat at 6 and total at 16
-  g.handle(a.s, { op: 'addRackSpell', spell: 'meteor', before: 'fire' })
-  assert.equal(spellRackLayout(a.p).combat.length, 6)
-  assert.equal(spellRackLayout(a.p).combat[0], 'meteor')
+  assert.equal(spellRackLayout(a.p).combat.length, 7)
+  g.handle(a.s, { op: 'addRackSpell', spell: 'drain', before: 'fire' })
+  assert.equal(spellRackLayout(a.p).combat[0], 'drain')
   assert.equal(orderedSpells(a.p).length, 16)
 
   // Combat blocks all spell rack modifications (outside safe town)
   Object.assign(a.p, { x: 40, z: 40, engagedUntil: g.now + 10000 })
   const beforeCombat = [...orderedSpells(a.p)]
+  g.handle(a.s, { op: 'favorites', action: 'replace', group: 'magic', art: 'fire', to: 'meteor' })
+  assert.deepEqual(orderedSpells(a.p), beforeCombat)
   g.handle(a.s, { op: 'removeRackSpell', spell: 'meteor' })
   g.handle(a.s, { op: 'addRackSpell', spell: 'disguise' })
   g.handle(a.s, { op: 'resetSpells' })

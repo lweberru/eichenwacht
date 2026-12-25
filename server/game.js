@@ -1085,11 +1085,10 @@ export class Game {
         if (!removeRackSpell(p, m.spell)) return err('Spruch nicht in der Zauberleiste.')
         return
       }
-      delete p.spellOrder
-      delete p.spellRack
+      editFavorites(p, { group: 'magic', action: 'reset' })
       return
     }
-    if (m.op === 'favorites' && this.martial) {
+    if (m.op === 'favorites' && (this.martial || m.group === 'magic')) {
       if (combatTime(p, now)) return err('Favoriten nur außerhalb des Kampfes ändern.')
       const result = editFavorites(p, m)
       if (result !== true) return err(result || 'Ungültiger Favorit.')

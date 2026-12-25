@@ -185,7 +185,6 @@
   height: 100%;
   border: 0;
 }
-#rack-list [data-state='learn'] .art,
 #rack-list [data-state='direct'] .art {
   opacity: 0.46;
   filter: saturate(0.58);
@@ -276,6 +275,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+#rack-field { grid-column: 1 / -1; }
 .rack-tools [aria-pressed='true'] {
   border-color: #80ffe8;
   background: #13514e;

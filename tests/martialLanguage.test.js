@@ -59,6 +59,8 @@ test('Lehrer, Übungsfolgen und Trainingsstand beider Schulen haben englische Te
 
 test('Favoriten, Zielwahl, Restzeit und Abbruchmeldungen werden dynamisch übersetzt', () => {
   for (const star of ['★', '☆']) assert.equal(en(star + ' Favorit'), star + ' Favorite')
+  assert.equal(en('Test · frei'), 'Test · No reagents needed')
+  assert.equal(en('★ Favorit ersetzen …'), '★ Replace favorite …')
   assert.equal(en('Ungültiger Favorit.'), 'Invalid favorite.')
   assert.equal(en('Brandpfeil · Baum zum Entzünden wählen · 18 m   ×'), 'Fire arrow · Select a tree to ignite · 18 m   ×')
   assert.equal(en('Im Visier! Deckung · 1,3 s'), 'Targeted! Take cover · 1.3 s')

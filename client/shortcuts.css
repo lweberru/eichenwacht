@@ -399,8 +399,7 @@
     overflow-wrap: anywhere;
     min-width: 0;
   }
-  #panel .key-options button,
-  #panel .spell-actions button {
+  #panel .key-options button {
     padding-inline: 6px;
   }
 }

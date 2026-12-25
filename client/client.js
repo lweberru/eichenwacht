@@ -459,17 +459,11 @@ function connect() {
       if (aiming?.art && (aiming.weapon !== m.me.weapon || !m.artActions || m.me.death || m.me.trip ||
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
       state = m
-      if (m.artActions) {
-        if (!trial) {
-          trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim)
-          ui.setTrial(trial)
-        }
-        trial.update(m)
-      } else if (trial) {
-        ui.setTrial(null)
-        trial.remove()
-        trial = undefined
+      if (!trial) {
+        trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim, cast, !!m.artActions)
+        ui.setTrial(trial)
       }
+      trial.update(m)
       editor.update(m)
       anchor = performance.now()
       motion.push(m, anchor)

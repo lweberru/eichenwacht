@@ -60,84 +60,121 @@ export function activeSchool(p) {
   const group = p?.arts && weapons[p.weapon]?.group
   return group === 'melee' || group === 'ranged' ? group : null
 }
-export const artCategories = {}
+export const spellOrder = Object.keys(spells).sort((a, b) => spells[a].level - spells[b].level)
+const supportSpells = new Set(['heal', 'ward', 'lifeflow', 'spring', 'chorus', 'aegis'])
+const utilitySpells = new Set(['light', 'recall', 'disguise', 'invisible', 'portal'])
+export const spellCategory = key =>
+  supportSpells.has(key) ? 'support' : utilitySpells.has(key) ? 'utility' : 'combat'
+export const rackCategories = [['combat', 'Kampf'], ['support', 'Heilung & Schutz'], ['utility', 'Rest']]
+export const artCategories = { magic: rackCategories }
 for (const group of ['melee', 'ranged']) {
   const sections = Object.values(arts).filter(a => a.group === group).map(a => a.section)
   artCategories[group] = [...new Set(sections)].map((title, i) => [group + i, title])
 }
 
-// Until the first edit, include newly learned techniques. A deliberately empty
-// rack is a valid saved layout. Only learned arts of this school can occupy it.
+export const schoolOf = id => Object.hasOwn(spells, id) ? 'magic' : arts[id]?.group
+export const chapterOf = id => schoolOf(id) === 'magic' ? spellCategory(id) :
+  artCategories[arts[id].group].find(([, title]) => title === arts[id].section)[0]
+export const schoolIds = { magic: spellOrder }
+for (const group of ['melee', 'ranged'])
+  schoolIds[group] = Object.keys(arts).filter(id => arts[id].group === group).sort()
+export const learnedIn = (p, group) => group === 'magic' ? p.book : p.arts
+export const spellRackLayout = p => artLayout(p, 'magic')
+
+// Keep historical mage priorities within each chapter. Never fill gaps with
+// locked spells. All schools share the same round-robin allocation.
+const spellPriority = [...new Set(['fire', 'ice', 'firewall', 'frostfield', 'bolt', 'burst',
+  ...supportSpells, 'light', 'recall', 'disguise', 'portal', 'invisible', ...spellOrder])]
+
 export function artLayout(p, group) {
-  const layout = Object.fromEntries(artCategories[group].map(([cat]) => [cat, []]))
-  const saved = p.artRacks?.[group]
+  const categories = artCategories[group]
+  const layout = Object.fromEntries(categories.map(([cat]) => [cat, []]))
+  const known = new Set(learnedIn(p, group))
+  const saved = group === 'magic' ? (Array.isArray(p.spellRack) ? p.spellRack : null) : p.artRacks?.[group]
   if (!saved) {
-    // Take one learned ability per chapter per round. Short chapters
-    // leave their spare slots to the others. Never rebalance a manual rack.
-    const learned = [...new Set(p.arts)].filter(id => arts[id]?.group === group)
-    const chapters = artCategories[group].map(([, title]) => learned.filter(id => arts[id].section === title))
-    const slots = Object.values(layout)
+    const pool = group === 'magic' ? spellPriority : known
+    const chapters = Object.fromEntries(categories.map(([cat]) => [cat, []]))
+    for (const id of pool) {
+      if (known.has(id) && schoolOf(id) === group) chapters[chapterOf(id)].push(id)
+    }
     let free = favoriteLimit
-    for (let row = 0; row < learned.length && free; row++) {
-      for (let i = 0; i < chapters.length && free; i++) {
-        if (row >= chapters[i].length) continue
-        slots[i].push(chapters[i][row])
-        free--
+    for (let row = 0; free; row++) {
+      const start = free
+      for (const [cat] of categories) {
+        if (row >= chapters[cat].length) continue
+        layout[cat].push(chapters[cat][row])
+        if (!--free) break
       }
+      if (free === start) break
     }
     return layout
   }
   const seen = new Set()
-  for (const [cat] of artCategories[group]) {
-    const list = saved[cat]
-    if (!Array.isArray(list)) continue
-    for (const id of list) {
-      if (seen.size >= favoriteLimit) break
-      if (seen.has(id) || arts[id]?.group !== group || !p.arts.includes(id)) continue
-      seen.add(id)
-      layout[cat].push(id)
+  function take(id, cat) {
+    if (seen.size >= favoriteLimit || seen.has(id) || !known.has(id) || schoolOf(id) !== group) return
+    seen.add(id)
+    layout[cat].push(id)
+  }
+  if (group === 'magic') {
+    // Existing saves are flat. Only explicitly moved spells need a group override.
+    for (const id of saved) {
+      const cat = p.spellGroups?.[id]
+      take(id, Object.hasOwn(layout, cat) ? cat : spellCategory(id))
+    }
+  } else {
+    for (const [cat] of categories) {
+      if (Array.isArray(saved[cat])) for (const id of saved[cat]) take(id, cat)
     }
   }
   return layout
 }
 
 export function editFavorites(p, { group, action, art, to }) {
-  if (!p.arts || (group !== 'melee' && group !== 'ranged')) return false
+  if (typeof group !== 'string' || !Object.hasOwn(artCategories, group) || !learnedIn(p, group)) return false
   if (action === 'reset') {
-    if (p.artRacks) delete p.artRacks[group]
+    if (group === 'magic') {
+      delete p.spellOrder
+      delete p.spellRack
+      delete p.spellGroups
+    } else if (p.artRacks) delete p.artRacks[group]
     return true
   }
-  if (typeof art !== 'string' || arts[art]?.group !== group || !p.arts.includes(art)) return false
+  if (typeof art !== 'string' || schoolOf(art) !== group || !learnedIn(p, group).includes(art)) return false
   const layout = artLayout(p, group)
   const lists = Object.values(layout)
   const source = lists.find(list => list.includes(art))
+  const natural = layout[chapterOf(art)]
   if (action === 'remove') {
     if (!source) return false
     source.splice(source.indexOf(art), 1)
   } else if (action === 'replace') {
-    // A book swap pins the new art in its own chapter, even if the
-    // sacrificed slot was in a different one. Reject stale selections.
     const old = lists.find(list => list.includes(to))
     if (source || !old || lists.flat().length !== favoriteLimit) return false
-    const [cat] = artCategories[group].find(([, title]) => title === arts[art].section)
     const index = old.indexOf(to)
     old.splice(index, 1)
-    if (layout[cat] === old) old.splice(index, 0, art)
-    else layout[cat].push(art)
+    if (natural === old) old.splice(index, 0, art)
+    else natural.push(art)
   } else if (action === 'add') {
     const before = lists.find(list => list.includes(to))
-    const cat = artCategories[group].find(([key, title]) =>
-      to === undefined ? title === arts[art].section : to === 'cat:' + key)
-    const dest = before || (cat && layout[cat[0]])
+    const cat = artCategories[group].find(([key]) => to === 'cat:' + key)
+    const dest = to === undefined ? natural : before || (cat && layout[cat[0]])
     if (!dest) return false
+    if (source && (to === undefined || to === art)) return true
     const index = dest.indexOf(to)
     if (source) source.splice(source.indexOf(art), 1)
     if (index >= 0) dest.splice(index, Number(!source && lists.flat().length >= favoriteLimit), art)
     else if (lists.flat().length >= favoriteLimit) return 'Höchstens 16 Favoriten pro Buch.'
     else dest.push(art)
   } else return false
-  p.artRacks ??= {}
-  p.artRacks[group] = layout
+  if (group === 'magic') {
+    p.spellRack = lists.flat()
+    delete p.spellGroups
+    for (const [cat, ids] of Object.entries(layout))
+      for (const id of ids) if (cat !== spellCategory(id)) (p.spellGroups ??= {})[id] = cat
+  } else {
+    p.artRacks ??= {}
+    p.artRacks[group] = layout
+  }
   return true
 }
 

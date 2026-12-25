@@ -360,14 +360,6 @@
   border-color: #94e6ff;
   box-shadow: 0 0 15px #43befb40;
 }
-.spell-actions {
-  display: grid;
-  gap: 6px;
-  max-width: 126px;
-}
-#panel .spell-actions button {
-  margin: 0;
-}
 #aim:not([hidden]) {
   position: absolute;
   left: 50%;
