@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] Während der Einführung steht die aktuelle Übung offen im Auftragsbuch. Die Geschichte, normale Aufträge, Reihen, Ortsaufträge, Gildenaufträge, Wirtshausgeschichten und Rettungen warten bis zum Abschluss oder Abbruch. „Überspringen“ wechselt nur die Übung. Die übrigen Aufträge erscheinen auch bei noch offenen Prämien. Gefahrensignale in der Nähe bleiben erhalten.
 - [x] Beim Aufstehen per Taste oder Loslaufen wechselt die Figur vom Hocker auf eine freie Stelle am Platz. Wege zur Tür von allen 105 Spielerplätzen in den sieben Wirtshäusern geprüft.
+- [x] 1.224 Tests und Handbuchprüfung bestanden. Touchsimulation in Chromium auf Deutsch und Englisch. Alle sieben Ratssäle, Rückkehr zu den Aufträgen und das Aufstehen an Tisch fünf geprüft. Version 1.3.19 mit Build `13bf2addc909…` live bestätigt.
 - [ ] Auf dem iPad Air Miras Gespräch und das Aufstehen an Tisch fünf mit dem Stick testen.
 
 ## Eigene Figuren und Konto löschen · 1.3.18

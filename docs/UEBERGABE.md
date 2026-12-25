@@ -102,6 +102,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.19** aus [ece138a](https://github.com/lweberru/eichenwacht/commit/ece138af6ffd7a0b2a59225d0fe957d4ab09b4c6) mit Build `13bf2addc909…` live. Bis zum Abschluss oder Abbruch des Startpfads pausieren die anderen Aufträge. Aufstehen führt vom Sitzplatz in den freien Gang.
+
+1.224 Tests und Handbuchprüfung bestanden. Die Wege aller 105 Spielerplätze wurden für beide Arten des Aufstehens bis zur Tür durchlaufen. Alle 72 Zellentore und der Schutz vor Dietrichverbrauch an der Rettungszelle im Startpfad sind geprüft. Zusatzprüfungen in allen sieben Ratssälen und mit einem Wirtshaushinweis. Chromium mit Touchsimulation auf Deutsch und Englisch für Mira, Karte, Abbruch und Fortsetzung. In Lichtfurt an Tisch fünf per Touch aufgestanden und per Tastatur losgelaufen. Einen echten iPad-Test mit Stick gibt es noch nicht.
+
+Sicherungen vor und nach dem Neustart mit Prüfsumme geprüft. Im isolierten Spielstand stimmte die Verfügbarkeit der Aufträge für alle Figuren mit der aktuellen Übung überein. Nach Neustart wurden Konten, Figuren, Aufträge und Startpfad abgeglichen. Spielserver, Webserver und Sicherungstimer aktiv. HTTPS, WebSocket, 15 geänderte Clientdateien und beide Handbuchfassungen geprüft. Abschließender OpenTofu-Plan ohne Änderungen.
+
+### Eigene Figuren und Konto löschen · 1.3.18
+
 Am **25. Dezember 2026** ging **1.3.18** aus [c9f4c63](https://github.com/lweberru/eichenwacht/commit/c9f4c6311fb8c58a2763ba768d031ab019dd3c36) mit Build `0dacdb68228f…` live. Die Figurenauswahl bietet getrennte Löschwege für eigene Figuren und das ganze Konto.
 
 1.220 Tests bestanden. In der isolierten Testwelt wurden beide Wege mit Chromium auf Deutsch per Touchsimulation und auf Englisch per Maus geprüft, einschließlich Abbruch, falscher Eingaben und Konten ohne Figuren. Auf einem echten iPad Air steht der Test noch aus.
