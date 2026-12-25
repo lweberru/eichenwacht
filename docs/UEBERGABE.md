@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Wirtshäuser · Sieben begehbare Schänken
 
-[Konzept und Prüfwege W01–W07](WIRTSHAEUSER.md) · [Rundgang mit Ortswahl](https://eichenwacht.klue.de/hirsch.html). Die freigegebene Lichtfurter Gestaltung ist auf alle Gaststätten übertragen. Bei Änderungen zuerst `client/hirsch/floor.js` und `client/tavern.js` prüfen. Die Ortsnummer ordnet Raum, Musik, Sitze und Gesprächspartner einander zu. `client/hirsch/room.js` ist der gemeinsame Szenenaufbau. `client/view.js` lädt ihn beim Eintritt und verwendet bis dahin `client/tavernHall.js`.
+[Öffentlicher Bildvergleich mit Direktlinks](wirtshaus/Rundgaenge.md) · [Konzept und Prüfwege W01–W07](WIRTSHAEUSER.md) · [Rundgang mit Ortswahl](https://eichenwacht.klue.de/hirsch.html). Die freigegebene Lichtfurter Gestaltung ist auf alle Gaststätten übertragen. Bei Änderungen zuerst `client/hirsch/floor.js` und `client/tavern.js` prüfen. Die Ortsnummer ordnet Raum, Musik, Sitze und Gesprächspartner einander zu. `client/hirsch/room.js` ist der gemeinsame Szenenaufbau. `client/view.js` lädt ihn beim Eintritt und verwendet bis dahin `client/tavernHall.js`.
 
 Nächster Praxistest auf dem iPad Air mit hoher Grafikstufe. Erstes Betreten, Rückkehr, Wechsel der Kamera, Sicht hinter Säulen und Bildzeiten bei laufender Musik prüfen. Aufträge, Plätze und alte Spielstände werden durch `tests/provinces.test.js` abgedeckt. Die zusätzlichen Wegeprüfungen stehen in `tests/hirsch.test.js`.
 

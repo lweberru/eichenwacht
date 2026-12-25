@@ -922,7 +922,7 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 
 ### Rundgang durch die sieben Schänken
 
-[Begehbare 3D-Vorschau mit Ortswahl](https://eichenwacht.klue.de/hirsch.html) · [Konzept der sieben Schänken](docs/WIRTSHAEUSER.md)
+[Begehbare 3D-Vorschau mit Ortswahl](https://eichenwacht.klue.de/hirsch.html) · [Alle sieben Gaststätten im Bildvergleich](docs/wirtshaus/Rundgaenge.md) · [Konzept der sieben Schänken](docs/WIRTSHAEUSER.md)
 
 Wähle oben links eine Gaststätte. In Dornhafen schwingt ein Anker über den Fässern, in Frostwacht fällt vor dem Fenster Schnee und in Hochquell fließt die Quelle hinter dem Tresen.
 

@@ -25,7 +25,7 @@ Unter geschnitzten Eichenbögen fällt kühles Tageslicht auf einen kupfernen Br
 
 Seit 25. Dezember 2026 live. Lokal wurden alle sieben ersten Lieder und Räume in Chromium geprüft, Lichtfurt auch in WebKit mit automatischem Liedwechsel. Die englische Galerie und der Wechsel von Hochquell nach Weidenbrück funktionierten in Chromium. Eine Figur in der isolierten Testwelt lud in Dornhafen die detaillierte Stube mit allen 23 Figuren und konnte sie verlassen. Die öffentliche [Bühne in Dornhafen](https://eichenwacht.klue.de/hirsch.html#dornhafen) wurde mit Musik in Chromium geprüft.
 
-[Alle Rundgänge](https://eichenwacht.klue.de/hirsch.html) · [Englische Fassung](https://eichenwacht.klue.de/hirsch.html?lang=en) · [Ortsgalerie mit Überblick](https://eichenwacht.klue.de/ortschaften.html#shop-inn)
+[Sieben Eingangsansichten im Vergleich](wirtshaus/Rundgaenge.md) · [Alle Rundgänge](https://eichenwacht.klue.de/hirsch.html) · [Englische Fassung](https://eichenwacht.klue.de/hirsch.html?lang=en) · [Ortsgalerie mit Überblick](https://eichenwacht.klue.de/ortschaften.html#shop-inn)
 
 Oben links wechselt man die Ortschaft. Pro Haus gibt es fünf Kameraplätze, freie Bewegung und die vier exklusiven Lieder mit CHiAKi. Der Rundgang bleibt ohne Anmeldung nutzbar. Im Spiel kommen die Spielerfiguren, Gespräche, Aufträge, Übernachtung, Essen, Sitzplätze und Hirschwurf hinzu. Die Bedienung macht der Sicht auf die eigene Figur Platz.
 
