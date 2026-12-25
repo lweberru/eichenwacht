@@ -97,3 +97,14 @@ export function lantern() {
 export function seconds(song, eighths) {
   return eighths*30/song.bpm
 }
+
+// Four bars of count-in and the first eight-bar refrain, with the original
+// accompaniment. Exclude the end of the verse from the singer's part.
+export function lanternRefrain() {
+  const song = lantern()
+  const offset = 8 * song.meter
+  const events = song.events
+    .filter(e => e.start >= (e.voice === 'vocal' ? 12 : 8) * song.meter && e.start < 20 * song.meter)
+    .map(e => ({ ...e, start: e.start - offset }))
+  return { name: song.name + ' · Refrain', meter: song.meter, bpm: song.bpm, bars: 12, events }
+}

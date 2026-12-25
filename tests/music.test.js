@@ -139,3 +139,16 @@ test('H02 shares a horn call and keeps a separate, singable tavern score', async
     }
   }
 })
+
+test('Wirtshaus · Die Gesangsprobe behält Silben und Einsätze des ersten Refrains', async () => {
+  const { lantern, lanternRefrain, seconds } = await import('../tools/audio/score.mjs')
+  const song = lantern(), clip = lanternRefrain()
+  const voices = clip.events.filter(e => e.voice === 'vocal')
+  assert.equal(voices.length, 24)
+  assert.equal(voices[0].start, clip.meter * 4)
+  assert.equal(seconds(clip, clip.bars * clip.meter), 20)
+  assert.deepEqual(voices.map(e => ({ ...e, start: e.start + 8 * clip.meter })),
+    song.events.filter(e => e.voice === 'vocal').slice(24, 48))
+  assert.ok(clip.events.some(e => e.voice === 'frame' && e.start === 0))
+  assert.ok(clip.events.every(e => e.start >= 0 && e.start < clip.bars*clip.meter))
+})

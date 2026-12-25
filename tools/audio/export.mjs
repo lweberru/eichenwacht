@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { oath, lantern, seconds } from './score.mjs'
+import { oath, lantern, lanternRefrain, seconds } from './score.mjs'
 
 const out = process.argv[2]
 if (!out) throw Error('Ausgabeordner fehlt')
@@ -50,11 +50,12 @@ function midi({ name, bpm, meter, events, bars }) {
   }
   return Buffer.from([...Buffer.from('MThd'), ...be(6),0,1,...be(voices.length+1,2),1,224,...tracks])
 }
-for(const [id,song] of Object.entries({eid:oath(), sieg:oath(true), krug:lantern()})) {
+for(const [id,song] of Object.entries({eid:oath(), sieg:oath(true), krug:lantern(), refrain:lanternRefrain()})) {
   const save = (suffix,data)=>writeFile(join(out,id+suffix),data)
   await save('.mid',midi(song))
   await save('.json',JSON.stringify(song))
-  if (id === 'krug') {
+  if (song.events.some(e => e.text)) {
+    await save('-gesang.mid',midi({...song,events:song.events.filter(e=>e.text)}))
     const lines = song.events.filter(e=>e.text).map(e=>[
       seconds(song,e.start).toFixed(4),seconds(song,e.start+e.length).toFixed(4),e.midi,e.text])
     await save('.tsv',['Start_s\tEnde_s\tMIDI\tSilbe',...lines.map(row=>row.join('\t'))].join('\n')+'\n')
