@@ -1,0 +1,272 @@
+import { dist, localObjects, portals, safe, town, towns } from './world.js'
+import { depthAt, species } from './depths.js'
+import { fishing } from './land.js'
+import { direction, patrons } from './quests.js'
+import { venues } from './provinces.js'
+import { binding } from './bindings.js'
+import { atFire, restProblem } from './survival.js'
+import { onboardingView, ONBOARDING_STEPS } from './onboarding.js'
+
+const origin = towns.find((t) => t.name === 'Lichtfurt')
+const nearest = (p, list) => list.reduce((best, o) => (!best || dist(p, o) < dist(p, best) ? o : best), undefined)
+const atStart = (kind) => venues.find((o) => o.kind === kind && o.station === 0)
+const bank = { x: 11, z: -5 }
+const nodes = { gather: 'herb', wood: 'tree', ore: 'rock', well: 'well' }
+const names = { tree: 'Baum', rock: 'Erzader', herb: 'Kraut', well: 'Mondbrunnen' }
+const symbols = {
+  talk: 'chat',
+  inn: 'home',
+  post: 'home',
+  gather: 'flower',
+  wood: 'axe',
+  ore: 'pick',
+  well: 'water',
+  dungeon: 'portal',
+  fish: 'fish',
+}
+const recipes = { makeTorch: 'torch', makePick: 'lockpick' }
+const fight = ['basic', 'special', 'combat']
+const marker = (o, name, height = 2) => o && { id: o.id, x: o.x, z: o.z, name, height }
+
+// Static landmarks are public. Use the same nearby, live entities as the player for moving targets.
+export function lessonGuide(state, step) {
+  const { me: p, entities, work, now } = state
+  let { id, hint } = step
+  if (p.room)
+    return {
+      id: 'exit',
+      hint:
+        p.room.kind === 'post'
+          ? 'Im Fahrplan siehst du Abfahrt und Preis. Schließe ihn mit × und wähle „Ins Freie“.'
+          : 'Sieh dich in Ruhe um. Schließe das Fenster mit × und wähle „Ins Freie“.',
+    }
+  if (p.trip || p.death || p.jail) return {}
+  const floor = depthAt(p)
+  if (floor)
+    return {
+      id: 'dungeon',
+      hint: 'Geh durch das Tor am Eingang wieder an die Oberfläche.',
+      point: marker(
+        portals.find((o) => depthAt(o) === floor && o.z > 19),
+        'Ausgang',
+        3
+      ),
+    }
+  if (id === 'light' && !p.bag.torch && !p.torchLeft) {
+    id = 'makeTorch'
+    hint = ONBOARDING_STEPS.find((s) => s.id === id).hint
+  }
+  if ((id === 'makeTorch' && (!p.bag.wood || !p.bag.resin)) || (id === 'camp' && !(p.bag.wood >= 2))) {
+    id = 'wood'
+    hint = 'Dir fehlt Material. Fälle mit mehreren Hieben einen Baum für Holz und Glutharz.'
+  }
+  if (id === 'makePick' && !p.bag.ore) {
+    id = 'ore'
+    hint = 'Dir fehlt Erz. Tippe am markierten Felsen mehrfach auf die Spitzhacke.'
+  }
+  if (p.mount && (nodes[id] || ['fish', 'camp'].includes(id))) return { id: 'dismount', hint: 'Steige zuerst ab.' }
+  let point,
+    progress = ''
+  if (nodes[id]) {
+    const type = nodes[id]
+    const spent = new Set(state.spent)
+    for (const id of state.protectedTrees || []) spent.add(id)
+    const available = (q) => localObjects(q, 60).filter((o) => o.type === type && !spent.has(o.id) && !depthAt(o))
+    const local = available(p)
+    const target = local.find((o) => o.id === work?.id) || nearest(p, local) || nearest(origin, available(origin))
+    point = marker(target, names[type], type === 'herb' ? 1 : 2.2)
+    if (target && work?.id === target.id) progress = work.done + ' / ' + work.required
+    if (!target) hint = 'Hier ist gerade nichts verfügbar. Versuche es später oder überspringe die Übung.'
+  }
+  if (id === 'talk')
+    point = marker(entities.find((o) => o.id === 'mira') || patrons.find((o) => o.id === 'mira'), 'Mira', 3.3)
+  if (id === 'inn' || id === 'post')
+    point = marker(atStart(id), id === 'inn' ? 'Zum stillen Hirsch' : 'Poststation', 3.4)
+  if (id === 'fish') {
+    if (work?.kind === 'fish')
+      hint = now >= work.biteAt ? 'Ein Biss! Jetzt einholen!' : 'Stillstehen und auf den Biss warten.'
+    else if (!fishing(p) || dist(p, bank) > 1.5) point = marker(bank, 'Angelplatz', 1.25)
+  }
+  if (fight.includes(id)) {
+    const foes = entities.filter(
+      (o) =>
+        o.hp > 0 &&
+        species[o.type]?.dmg > 0 &&
+        species[o.type].dmg <= 10 &&
+        species[o.type].hp <= 65 &&
+        !o.pet &&
+        !o.elite &&
+        !o.pacified &&
+        !o.eventId &&
+        !safe(o) &&
+        !depthAt(o)
+    )
+    const foe = nearest(p, foes)
+    if (foe) point = marker(foe, species[foe.type].name, 2.7)
+    else if (state.wolfGround) {
+      const area = state.wolfGround
+      point = marker(area, 'Wolfsrevier')
+      hint = 'Folge der Markierung zum Wolfsrevier. Ist es leer, warte auf einen neuen Gegner.'
+    }
+  }
+  if (id === 'dungeon') point = marker(portals[0], 'Aschengruft', 3.4)
+  if (id === 'camp' || id === 'sleep') {
+    if (id === 'camp' && town(p))
+      return {
+        hint: 'Geh für ein Lagerfeuer aus dem Ort auf eine freie Fläche.',
+        point: marker({ x: 0, z: 23 }, 'Lagerplatz'),
+      }
+    if (restProblem(p, now)) return { hint: restProblem(p, now) }
+    if (id === 'sleep' && !town(p) && !atFire(p, now))
+      return {
+        hint: 'Kehre zum Rasten in den Ort oder zu deinem brennenden Feuer zurück.',
+        point: p.fire?.until > now ? marker(p.fire, 'Lagerfeuer') : marker(origin, 'Lichtfurt'),
+      }
+  }
+  return { id, hint, point, progress }
+}
+
+const find = (selector) => document.querySelector(selector)
+function focusFor({ id, point }, page, p) {
+  if (!id) return
+  if (page) {
+    if (page === 'craft' && recipes[id])
+      return (
+        find('#panel [data-craft-tab=tinker][aria-pressed=false]') ||
+        find('#panel [data-op=craft][data-item=' + recipes[id] + ']') ||
+        find('#panel [data-craft-filter=all]')
+      )
+    if (page === 'settings' && ['camp', 'sleep'].includes(id))
+      return find('#panel [data-settings-tab=game][aria-pressed=false]') || find('#panel [data-op=' + id + ']')
+    if (['venue', 'dialogue', 'craft'].includes(page)) return find('#close')
+    return
+  }
+  if (id === 'exit') return find('#interior')
+  if (id === 'dismount') return find('[data-op=ride]')
+  if (id === 'sleep' || id === 'camp') return find('#menu [data-go=settings]')
+  if (recipes[id]) return find('#menu [data-go=craft]')
+  if (id === 'magic' && p.weapon === 'magic') {
+    const heal = find('#spell-rack [data-rune=heal]')
+    return (
+      find('#rack-toggle[aria-expanded=false]') ||
+      heal?.closest('.collapsed')?.querySelector('[data-rack-fold]') ||
+      heal ||
+      find('#rack-book')
+    )
+  }
+  if (id === 'magic' || id === 'light') {
+    for (let i = 1; i <= 8; i++)
+      if (binding(p, i) === (id === 'magic' ? 'magic' : 'torch')) return find('#bar [data-act="' + i + '"]')
+    return find('#menu [data-go=' + (id === 'magic' ? 'magic' : 'bag') + ']')
+  }
+  if (id === 'special') return find('#strikepad [data-op=strike][data-item="0"]')
+  const primary = find('#strikepad [data-act]')
+  if (point?.id && ['talk', 'inn', 'post', 'dungeon'].includes(id) && primary?.dataset.nearby !== point.id) return
+  if (primary && (symbols[id] ? primary.dataset.symbol === symbols[id] : fight.includes(id) && !primary.dataset.symbol))
+    return primary
+}
+
+export function startJournal(p, view) {
+  const ob = p.onboarding
+  const lines = ONBOARDING_STEPS.map((s) => {
+    const status = ob?.steps?.[s.id] ? '✓' : ob?.skipped?.[s.id] ? '↷' : s.id === view?.current?.id ? '◆' : '○'
+    return '<li>' + status + ' ' + s.title + '<small>' + s.hint + '</small></li>'
+  })
+  const info = 'Einzelne Schritte kannst du ohne Belohnung überspringen und später nachholen.'
+  const more = ONBOARDING_STEPS.some(({ id, reward }) =>
+    view ? ob?.skipped?.[id] : !ob?.steps?.[id] || (reward && !ob?.claimed?.[id])
+  )
+  return (
+    '<details class="ui-fold start-list"><summary>Startpfad · ' +
+    ONBOARDING_STEPS.length +
+    ' Übungen</summary><p>' +
+    info +
+    '</p>' +
+    (more
+      ? '<button data-guide="resume">' + (view ? 'Übersprungene nachholen' : 'Startpfad fortsetzen') + '</button>'
+      : '') +
+    (view ? '<button data-guide="dismiss">Startpfad ausblenden</button>' : '') +
+    '<ul>' +
+    lines.join('') +
+    '</ul></details>'
+  )
+}
+
+export function startTrail(send, setText) {
+  const card = find('#onboarding')
+  const note = document.createElement('p')
+  note.className = 'start-route'
+  let previous = '',
+    focus,
+    scrollKey = ''
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-guide]')
+    if (b) send({ op: 'onboarding', action: b.dataset.guide, id: b.dataset.lesson })
+  })
+  return (s, page) => {
+    const view = onboardingView(s.me, s.homes, s.boats)
+    const step = view?.current
+    const guide = step ? lessonGuide(s, step) : {}
+    s.startPoint = guide.point
+    const key = view ? [s.me.id, step?.id, view.unclaimed].join('/') : 'off'
+    if (key !== previous) {
+      previous = key
+      card.hidden = !view
+      card.innerHTML = !view
+        ? ''
+        : '<header><strong>Startpfad · ' +
+          (step ? view.steps.indexOf(step) + 1 : view.total) +
+          ' / ' +
+          view.total +
+          '</strong><button data-guide="dismiss" aria-label="Startpfad ausblenden" title="Startpfad ausblenden">×</button></header>' +
+          '<b>' +
+          (step?.title || 'Belohnung abholen') +
+          '</b><p></p><div class="start-route"></div><footer>' +
+          (step ? '<button data-guide="skip" data-lesson="' + step.id + '">Überspringen</button>' : '') +
+          (view.unclaimed ? '<button data-guide="claim">Abholen · ' + view.unclaimed + '</button>' : '') +
+          '</footer>'
+    }
+    if (view) {
+      setText(card.querySelector('p'), guide.hint || step?.hint || 'Deine Belohnungen warten auf dich.')
+      const line = [guide.point?.name, guide.point && direction(s.me, guide.point, false), guide.progress]
+        .filter(Boolean)
+        .join(' · ')
+      setText(card.querySelector('.start-route'), line ? '◆ ' + line : '')
+    }
+    const inPanel =
+      step &&
+      (page === 'craft' ||
+        (page === 'venue' && s.me.room) ||
+        (page === 'settings' && ['camp', 'sleep'].includes(step.id)))
+    if (inPanel) {
+      if (!note.isConnected) find('#panel main').prepend(note)
+      setText(note, '◆ ' + (guide.hint || step.hint))
+    } else if (note.isConnected) note.remove()
+    const next = focusFor(guide, page, s.me)
+    if (next !== focus) {
+      focus?.classList.remove('start-focus')
+      focus = next
+      focus?.classList.add('start-focus')
+    }
+    const scroll = focus && ['craft', 'settings'].includes(page) && focus.dataset.op ? page + guide.id : ''
+    if (scroll && scroll !== scrollKey) focus.scrollIntoView({ block: 'nearest' })
+    scrollKey = scroll
+  }
+}
+
+export function paintStart(g, point, X, Z, h, full) {
+  if (!point) return
+  const x = X(point.x) - h,
+    z = Z(point.z) - h
+  const factor = full ? 1 : Math.min(1, (h * 0.82) / (Math.hypot(x, z) || 1))
+  g.save()
+  g.beginPath()
+  g.arc(h + x * factor, h + z * factor, full ? 17 : h * 0.067, 0, Math.PI * 2)
+  g.lineWidth = full ? 10 : 6
+  g.strokeStyle = '#03232c'
+  g.stroke()
+  g.lineWidth *= 0.55
+  g.strokeStyle = '#6bffef'
+  g.stroke()
+  g.restore()
+}

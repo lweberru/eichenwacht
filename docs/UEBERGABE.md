@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Startpfad · 1.3.17
+
+Die Reihenfolge und bisherigen sechs Prämien stehen in `client/onboarding.js`. `client/startTrail.js` wählt das aktuelle Ziel und hebt Tasten hervor, `client/startLanguage.js` enthält die englischen Texte. Der Server bestätigt echte Spielaktionen. `steps`, `claimed` und `skipped` gelten pro Figur. Alte abgeschlossene oder ausgeblendete Pfade bleiben bis zur freiwilligen Fortsetzung unter Aufträge → Startpfad verborgen. Neue Übungen haben keine zusätzlichen Prämien. Überspringen akzeptiert nur die aktuelle Aufgaben-ID. Kampfziele stammen aus der sichtbaren Umgebung, das Wolfsrevier aus den beim Weltaufbau oder im Editor gesetzten Spawnpunkten. Bei Änderungen an Lichtfurt den freien Angelplatz und den Lagerplatz mit `tests/onboarding_memory.test.js` prüfen. `tests/network.test.js` prüft Schlaf über den echten Verbindungsweg.
+
 ## Homepage und Spielton · 1.3.16
 
 [Handbuchsuche](https://eichenwacht.klue.de/handbuch#nachschlagen) aus `server/reference.js`, `server/martialGuide.js` und dem aktiven Rezeptkatalog. Nach geänderten Tabellen auch `npm run handbuch` ausführen. Übersetzungen der öffentlichen Seiten stehen in `server/siteWords.js`. Die per CSS angezeigten Spieltexte der Angriffstasten werden in `client/strikepad.js` übersetzt.

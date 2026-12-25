@@ -191,7 +191,6 @@ export class Quests {
     s.send({ conversation: n.id, finished: true, thanks: lore[n.id].thanks })
   }
   collect(p, item, count) {
-    this.game.completeOnboarding(p, 'gather')
     record(this.game, p, 'goods', item, count)
     for (const q of p.quests || []) {
       if (q.item !== item || q.done >= q.count) continue
@@ -200,7 +199,7 @@ export class Quests {
     }
   }
   victory(killer, m) {
-    this.game.completeOnboarding(killer, 'combat')
+    if (species[m.type]?.dmg > 0) this.game.completeOnboarding(killer, 'combat')
     if (depthAt(m)) return
     const g = this.game
     for (const p of killer.team ? g.players : [killer]) {

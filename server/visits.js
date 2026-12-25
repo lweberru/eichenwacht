@@ -74,6 +74,7 @@ export function visit(g, s, o) {
   p.room = { venue, kind, x, name, ...venueInterior(kind), door: { x: p.x, z: p.z } }
   if (kind === 'council' || kind === 'inn') p.room.station = o.station
   Object.assign(p, { x, z: kind === 'inn' ? 5.85 : 0.45, mount: null, a: Math.PI, hidden: 0 })
+  if (kind === 'post') g.completeOnboarding(p, 'post')
   if (kind === 'inn' && o.station === 0) g.completeOnboarding(p, 'inn')
   delete p.exposed
   perform(g, p, 'door')

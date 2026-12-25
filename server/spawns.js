@@ -33,6 +33,13 @@ function spawn(point, index, homes = []) {
   const stats = strength(point)
   return { ...base, base, hp: stats.max, ...stats, a: Math.random() * 6, point: point.id }
 }
+// A public hunting ground, independent of living enemies and night visibility.
+// Recompute only when spawn points change. Never send live positions beyond sight.
+function markWolfGround(game) {
+  const spot = game.db.spawns.filter(o => o.type === 'wolf' && Math.hypot(o.x, o.z) < 70 && !safe(o))
+    .sort((a, b) => a.count - b.count || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]
+  game.wolfGround = spot && { x: spot.x, z: spot.z }
+}
 export function populate(game) {
   game.db.spawns ??= creatures
     .filter((c) => clear(c, nearby(c, game.db.homes)) && (!species[c.type].dmg || !safe(c)))
@@ -70,6 +77,7 @@ export function populate(game) {
   }
   organize(game.db)
   addEncounters(game.db)
+  markWolfGround(game)
   game.mobs = game.db.spawns.flatMap((p) => Array.from({ length: p.count }, (_, i) => spawn(p, i, game.db.homes)))
 }
 export function editSpawn(game, m) {
@@ -81,6 +89,7 @@ export function editSpawn(game, m) {
     return 'Ein anderer Admin hat diesen Punkt bereits geändert. Bitte neu laden.'
   if (m.action === 'removeSpawn') {
     points.splice(points.indexOf(old), 1)
+    markWolfGround(game)
     game.mobs = game.mobs.filter((o) => o.point !== m.id)
     return
   }
@@ -113,5 +122,6 @@ export function editSpawn(game, m) {
   else points.unshift(p)
   game.mobs = game.mobs.filter((o) => o.point !== p.id)
   for (let i = 0; i < count; i++) game.mobs.push(spawn(p, i))
+  markWolfGround(game)
   m.id = p.id
 }

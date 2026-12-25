@@ -1,3 +1,4 @@
+import { startEnglish } from './startLanguage.js'
 import { english as catalog } from './english.js'
 import { martialEnglish } from './martialLanguage.js'
 
@@ -40,6 +41,7 @@ export function addPhrases(dict) {
 }
 addPhrases(catalog)
 addPhrases(martialEnglish)
+addPhrases(startEnglish)
 function translate(text) {
   if (Object.hasOwn(english, text)) return english[text]
   // Keep the surrounding punctuation from dialogue, hints and fragments.

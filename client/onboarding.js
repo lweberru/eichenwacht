@@ -1,45 +1,105 @@
 export const ONBOARDING_STEPS = [
   {
     id: 'talk',
-    title: 'Sprich mit Mira am Stadtplatz',
-    hint: 'Anklicken, E drücken oder „Hallo Mira“ sagen',
+    title: 'Sprich mit Mira',
+    hint: 'Geh mit dem linken Stick oder WASD zur türkisen Markierung. Tippe auf Mira oder drücke in ihrer Nähe E.',
     reward: { gold: 15 },
     rewardText: '+15 Gold',
   },
   {
     id: 'inn',
-    title: 'Ein Teller mehr · Besuche den Stillen Hirsch',
-    hint: 'Mira schickt dich zum Wirtshaus in Lichtfurt (−15 / 4). An Tisch 5 wartet Tilo. Würfeln ist freiwillig.',
+    title: 'Besuche den Stillen Hirsch',
+    hint: 'Tippe beim Wirtshaus in Lichtfurt auf die Tür oder drücke E. Drinnen kannst du dich setzen und mit Gästen reden.',
     reward: { bread: 1 },
     rewardText: '+1 Brot',
   },
   {
+    id: 'post',
+    title: 'Lies den Fahrplan',
+    hint: 'Betritt die Poststation mit der Uhr. Der Fahrplan zeigt Ziel, Abfahrt und Preis. Du musst keine Fahrt buchen.',
+  },
+  {
     id: 'gather',
-    title: 'Sammle Holz, Erz oder ein Kraut',
-    hint: 'Baum, Erzader oder violette Blüte anklicken',
+    title: 'Pflücke ein Kraut',
+    hint: 'Tippe die Blüte zum Prüfen an. Tippe nach der Prüfung erneut zum Pflücken. Missglückt es, versuche die nächste Blüte.',
     reward: { gold: 15, bread: 1 },
     rewardText: '+15 Gold · 1 Brot',
   },
   {
+    id: 'wood',
+    title: 'Fälle einen Baum',
+    hint: 'Geh zu Fuß zum Baum. Tippe nach jedem Hieb wieder auf die Axt rechts unten, bis du Holz und Glutharz erhältst.',
+  },
+  {
+    id: 'ore',
+    title: 'Baue Erz ab',
+    hint: 'Geh zu Fuß zum dunklen Felsen mit Erzadern. Tippe nach jedem Schlag wieder auf die Spitzhacke.',
+  },
+  {
+    id: 'makeTorch',
+    title: 'Stelle Fackeln her',
+    hint: 'Öffne Handwerk (C) → Feinwerk. Wähle bei der Fackel „Herstellen“. 1 Holz und 1 Glutharz ergeben zwei Fackeln.',
+  },
+  {
+    id: 'makePick',
+    title: 'Fertige Dietriche',
+    hint: 'Öffne Handwerk (C) → Feinwerk. Stelle aus 1 Erz zwei Dietriche her. Damit öffnest du verschlossene Truhen und Zellen.',
+  },
+  {
+    id: 'fish',
+    title: 'Fange einen Fisch',
+    hint: 'Bleib zu Fuß am Ufer stehen. Tippe auf die Angel rechts unten und beim Biss sofort noch einmal.',
+  },
+  {
+    id: 'well',
+    title: 'Trink am Mondbrunnen',
+    hint: 'Tippe auf den Brunnen oder drücke dort E. Er füllt Leben, Mana und Ausdauer auf.',
+  },
+  {
+    id: 'basic',
+    title: 'Übe den Standardangriff',
+    hint: 'Tippe den markierten Gegner an. Geh in Reichweite und nutze die große Taste rechts unten oder die Leertaste.',
+  },
+  {
+    id: 'special',
+    title: 'Nutze einen Sonderangriff',
+    hint: 'Tippe im Kampf die erste kleine Angriffstaste über dem Standardangriff an. Warte vor dem nächsten Einsatz die Abklingzeit ab.',
+  },
+  {
     id: 'combat',
-    title: 'Besiege ein Tier oder Monster',
-    hint: 'Außerhalb von Lichtfurt mit Leertaste oder Klick angreifen',
+    title: 'Besiege einen Gegner',
+    hint: 'Bleib in Reichweite und greife weiter an. Bei wenig Leben zieh dich in den Ort zurück.',
     reward: { gold: 25, potion: 1 },
     rewardText: '+25 Gold · 1 Heiltrank',
   },
   {
     id: 'magic',
-    title: 'Wirke deinen ersten Zauber',
-    hint: 'Unter B Zauberstab anlegen & Spruch wirken (oder per Stimme)',
+    title: 'Wirke einen Zauber',
+    hint: 'Wähle unten den Stab und rechts „Heilung“. Das kostet 16 Mana und 1 Sternkraut. Auch bei vollem Leben möglich.',
     reward: { gold: 20, herb: 2 },
     rewardText: '+20 Gold · 2 Sternkraut',
   },
   {
+    id: 'light',
+    title: 'Entzünde eine Fackel',
+    hint: 'Tippe unten auf die Fackel oder drücke L. Erneutes Tippen löscht sie und bewahrt die restliche Brenndauer.',
+  },
+  {
     id: 'dungeon',
-    title: 'Betritt deinen ersten Dungeon',
-    hint: 'Aschengruft 30 m südlich von Lichtfurt (X 0 / Z 30)',
+    title: 'Betritt die Aschengruft',
+    hint: 'Tippe das Steintor südlich von Lichtfurt an oder drücke dort E. Vom geschützten Eingang aus kommst du direkt wieder zurück.',
     reward: { gold: 40, torch: 1, lockpick: 1 },
     rewardText: '+40 Gold · Fackel · Dietrich',
+  },
+  {
+    id: 'camp',
+    title: 'Entzünde ein Lagerfeuer',
+    hint: 'Öffne außerhalb des Orts Einstellungen (O) → Spiel & Figur → Lagerfeuer entzünden. Jeder Versuch kostet 2 Holz. Regen erschwert es.',
+  },
+  {
+    id: 'sleep',
+    title: 'Raste sicher',
+    hint: 'Im Ort oder bis 3 m vom eigenen Feuer aus wähle Einstellungen → Spiel & Figur → Schlafen & Figur wechseln. Das beendet die Sitzung. Zum Weiterspielen überspringen.',
   },
 ]
 
@@ -59,20 +119,15 @@ export function isVeteran(p, homes = [], boats = []) {
 export function onboardingView(p, homes = [], boats = []) {
   if (!p || p.automated) return null
   const ob = p.onboarding
-  if (ob?.dismissed || ob?.done) return null
-  if (!ob?.active && isVeteran(p, homes, boats)) return null
+  if (ob?.dismissed || ob?.done || (!ob?.active && isVeteran(p, homes, boats))) return null
   const steps = ONBOARDING_STEPS.map((s) => ({
     ...s,
     done: Boolean(ob?.steps?.[s.id]),
-    claimed: Boolean(ob?.claimed?.[s.id]),
+    skipped: Boolean(ob?.skipped?.[s.id]),
+    claimed: !s.reward || Boolean(ob?.claimed?.[s.id]),
   }))
-  const doneCount = steps.filter((s) => s.done).length
+  const current = steps.find((s) => !s.done && !s.skipped)
   const unclaimed = steps.filter((s) => s.done && !s.claimed).length
-  if (doneCount >= steps.length && unclaimed === 0) return null
-  return {
-    doneCount,
-    unclaimed,
-    total: steps.length,
-    steps,
-  }
+  if (!current && !unclaimed) return null
+  return { current, doneCount: steps.filter((s) => s.done).length, unclaimed, total: steps.length, steps }
 }

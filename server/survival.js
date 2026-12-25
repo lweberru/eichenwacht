@@ -45,6 +45,7 @@ export function camp(g, s, pay, roll = Math.random) {
   train(p, 'firemaking')
   s.next = g.now + 1800
   if (!lit) return fail('Das Feuer geht aus. Du hast Feuermachen geübt.')
+  g.completeOnboarding(p, 'camp')
   p.fire = { ...spot, until: g.now + 180000, shelter: shelterSite(g, p, spot, obstacles) }
   p.hidden = 0
   g.note(p, 'Das Feuer brennt drei Minuten. Du kannst jetzt im Lager schlafen.')

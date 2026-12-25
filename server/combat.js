@@ -190,6 +190,7 @@ export function weaponAttack(g, s, msg, pay) {
           Math.min(ms, Math.round(delay / speed * (t.lockFactor ?? t.factor) * 0.88)),
         )
       : Math.round(delay / speed))
+  if (target && species[target.type]?.dmg > 0 && !target.pet) g.completeOnboarding(p, t ? 'special' : 'basic')
   const motion = { weapon: mode, slot: i ?? -1, ms }
   const fx = bow ? 'arrow' : magic ? 'spark' : 'swing'
   if (bow && target?.name) p.aimUntil = now + (s.next - now) * 0.8

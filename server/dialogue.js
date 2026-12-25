@@ -35,7 +35,7 @@ function prompt(game, n, p, turns, text, lang) {
       Ablauf: 'Annahme und Abgabe nur über Ortsaufträge am Ratstisch. Besuche zählen draußen vor dem Gebäude.'
     } : 'Alle Anliegen des Ortes sind erledigt.' : undefined,
     Hauptgeschichte: chapterFor(p)?.goal || p.honor,
-    Besorgung: n.id === 'mira' && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.dismissed ? errand : undefined,
+    Besorgung: n.id === 'mira' && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.skipped?.inn && !p.onboarding.dismissed ? errand : undefined,
     Einladung:
       !p.crown?.stage && !p.royalRide
         ? 'Die Poststation in Lichtfurt nordwestlich vom Brunnen bringt diese Figur einmal kostenlos nach Goldhain. Die goldene Raute zeigt den Weg.'
@@ -587,7 +587,7 @@ export class Dialogue {
       const { greeting, question } = lore[n.id]
       return post({
         opened: true,
-        errand: firstTalk && !p.onboarding.steps.inn ? errand : undefined,
+        errand: firstTalk && !p.onboarding.steps.inn && !p.onboarding.skipped?.inn ? errand : undefined,
         greeting,
         question,
         turns,

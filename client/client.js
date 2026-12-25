@@ -1250,6 +1250,10 @@ function overlays(arr, now) {
     el.className = bar ? baseClass + ' has-bar' : baseClass
     el.style.left = pt.x + 'px'
     el.style.top = pt.y + 'px'
+    if (state.startPoint?.id === id && id) {
+      el.classList.add('start-guide')
+      text = '◆ ' + text
+    }
     const textNode = el.querySelector('span')
     if ((String(id).startsWith('chat') && !style) || ['outlaw','other','deliver'].includes(style) && bar)
       textNode.translate = false
@@ -1510,6 +1514,11 @@ function overlays(arr, now) {
         o.type === 'herb' ? names[o.plant] : label[o.type],
       )
   }
+  const guide = state.startPoint
+  if (guide && !keep.has(guide.id) && dist(guide, player) < 34) {
+    const pos = view.actors.get(guide.id)?.position || guide
+    tag('start-marker', pos.x, pos.z, guide.height, '◆ ' + t(guide.name) + ' ↓', 'start-guide')
+  }
   effects = effects.filter((o, i) => {
     let t = (now - o.t) * 0.001
     if (o.chat) {
@@ -1675,7 +1684,12 @@ function updateAction(arr) {
         !q.pet,
     )
   const symbol = interactionIcon(state, o, hostile)
-  primaryButton($('#strikepad'), state, symbol, msg, icon, caption)
+  const pad = $('#strikepad')
+  primaryButton(pad, state, symbol, msg, icon, caption)
+  if (state.startPoint && pad.firstElementChild) {
+    const button = pad.firstElementChild
+    if (button.dataset.nearby !== (o?.id || '')) button.dataset.nearby = o?.id || ''
+  }
   if ($('#use').dataset.msg !== msg) {
     $('#use').dataset.msg = msg
     const button = $('#use button')

@@ -348,6 +348,8 @@ export const english = {
   "mit Leinenhemd, 10 Gold, Heiltrank, Brot, ersten Zauberzutaten und einer Fackel. Sammle Kräuter, schürfe Erz und fälle Bäume. Der": "with a linen shirt, 10 gold, a healing potion, bread, a few spell ingredients and a torch. Gather herbs, mine ore and chop wood. The",
   "Mondbrunnen": "Moon Well",
   "füllt Leben, Mana und Ausdauer wieder auf.": "restores health, mana and stamina.",
+  "Startpfad": "First steps",
+  "· 18 freiwillige Übungen. Folge der türkisen Markierung und den hervorgehobenen Tasten. Gold führt zur Hauptgeschichte. Mit „Überspringen“ lässt du eine Aufgabe ohne Belohnung aus. Mit × blendest du die Anleitung aus. Im Auftragsbuch unter „Startpfad“ kannst du sie fortsetzen und ausgelassene Übungen nachholen. Die Poststation zeigt den Fahrplan kostenlos. Schlafen führt zur Figurenauswahl.": "· 18 optional tasks. Follow the turquoise marker and highlighted buttons. Gold marks the main story. Skip a task to leave it without a reward. Use × to hide the guide. Open First steps in the quest journal to resume or retry skipped tasks. Viewing the timetable at the post station is free. Sleeping takes you to character selection.",
   "Erster Auftrag:": "First quest.",
   "Sprich am Stadtplatz mit der Müllerin": "In the town square, speak to",
   "Mira": "Mira",

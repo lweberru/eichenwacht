@@ -13,6 +13,7 @@ import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
 import { tradePanel } from './tradePanel.js'
+import { startJournal, startTrail, paintStart } from './startTrail.js'
 import { onboardingView } from './onboarding.js'
 import { collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from './questTracker.js'
 import { updateDepartures } from './routeMap.js'
@@ -338,13 +339,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   }
   const readSurvey = surveyReader()
   const localSkills = skillMenu(send, act, open, art, icon)
-  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite, lastObSig = ''
-  const obEl = $('#onboarding')
-  obEl?.addEventListener('click', (e) => {
-    const claim = e.target.closest('[data-ob-claim]')
-    if (claim) return send({ op: 'onboarding', action: 'claim', id: claim.dataset.obClaim })
-    if (e.target.closest('[data-ob-dismiss]')) return send({ op: 'onboarding', action: 'dismiss' })
-  })
+  let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite
+  const renderStart = startTrail(send, setText)
   const qtEl = $('#quest-tracker'),
     qdEl = $('#quest-done')
   let qtCollapsed = false,
@@ -433,32 +429,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     lastQtHtml = html
     qtEl.hidden = false
     qtEl.innerHTML = html
-  }
-  function renderOnboarding() {
-    if (!obEl || !state) return
-    const view = onboardingView(state.me, state.homes, state.boats)
-    const sig = view ? JSON.stringify(view.steps.map((s) => [s.done, s.claimed])) : 'off'
-    if (sig === lastObSig) return
-    lastObSig = sig
-    if (!view) {
-      obEl.hidden = true
-      obEl.replaceChildren()
-      return
-    }
-    obEl.hidden = false
-    obEl.innerHTML =
-      `<header><strong>Startpfad · ${view.doneCount} / ${view.total}</strong><button type="button" data-ob-dismiss title="Dauerhaft ausblenden" aria-label="Startpfad ausblenden">×</button></header><ul>` +
-      view.steps
-        .map(
-          (s) =>
-            `<li class="${s.done && s.claimed ? 'done' : ''}"><div><span>${s.done ? '✓ ' : '○ '}${s.title}</span><small>${s.done ? s.rewardText : s.hint}</small></div>${
-              s.done && !s.claimed
-                ? `<button type="button" class="ob-claim" data-ob-claim="${s.id}">Abholen</button>`
-                : ''
-            }</li>`,
-        )
-        .join('') +
-      '</ul>'
   }
   let page = '',
     tab = 'shop',
@@ -1414,6 +1384,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             ? [board, p.name]
             : page === 'quests'
               ? [
+                  p.onboarding,
                   p.quests,
                   p.innTales,
                   p.council,
@@ -1551,7 +1522,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'armory') html = characterSheet(p, state.now, sheet)
     if (page === 'quests')
       html =
-        (dialog ? '' : crownLink(p, stories ? undefined : reading.line) + municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
+        (dialog ? '' : startJournal(p, onboardingView(p, state.homes, state.boats)) + crownLink(p, stories ? undefined : reading.line) + municipalJournal(p) + innJournal(p, button) + '<h3>Nebenaufträge</h3>') +
         journal(state, dialog, art, stories, reading.line, advanced)
     if (['venue', 'sign', 'relic', 'quests'].includes(page) && (page !== 'quests' || dialog)) {
       const { place, ready } = objective(p, state.entities)
@@ -2770,7 +2741,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (depthAt(p) ? depthAt(p).threat + ' · ' : threat + ' · ') +
           (state.rules.pvp ? 'PvP' : 'PvE')
     }
-    renderOnboarding()
     if (
       page === 'market' &&
       (shop
@@ -2808,6 +2778,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         (p.slow > state.now ? ' · Verlangsamt' : ''),
     )
     render()
+    renderStart(state, page)
     if (survey !== previous || performance.now() - lastMap > 130) {
       lastMap = performance.now()
       updateEvent(state)
@@ -3402,6 +3373,7 @@ function map(c, s, full, survey) {
   }
   scoutMarks(X, Z)
   paintParty(c, s, X, Z, full, route?.mate, pin)
+  paintStart(g, s.startPoint, X, Z, h, full)
   if (full) {
     g.save()
     g.translate(X(p.x), Z(p.z))

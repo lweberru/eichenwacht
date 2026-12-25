@@ -34,6 +34,7 @@ export function gatherHerb(game, s, node) {
     return game.note(p, 'Verwechselt! Nur unbrauchbares Kraut. Kräuterkunde geübt.', 'bad')
   const qty = 2 + Math.floor(level / 15)
   p.bag[node.plant] = (p.bag[node.plant] || 0) + qty
+  game.completeOnboarding(p, 'gather')
   game.quests.collect(p, node.plant, qty)
   game.note(p, '+' + qty + ' ' + names[node.plant] + ' · Kräuterkunde ' + decimal(skillValue(p, 'herb')))
 }

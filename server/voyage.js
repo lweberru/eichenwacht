@@ -53,7 +53,7 @@ const current = (p) =>
   (available(p) ||
   (!p.spoon &&
     (atInn(p) ||
-      (!p.crown?.stage && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.dismissed)))
+      (!p.crown?.stage && p.onboarding?.steps?.talk && !p.onboarding.steps.inn && !p.onboarding.skipped?.inn && !p.onboarding.dismissed)))
     ? start(p)
     : null)
 const route = (p, v) => {

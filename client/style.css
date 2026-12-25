@@ -644,43 +644,59 @@ kbd,
   letter-spacing: 0.5px;
   font-size: 12.5px;
 }
+#onboarding button {
+  min-height: 34px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
 #onboarding header button {
-  color: #c8b691;
-  font-size: 15px;
-  padding: 0 4px;
+  min-width: 34px;
+  font-size: 16px;
 }
-#onboarding ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 5px;
+#onboarding p {
+  margin: 5px 0;
+  color: #e2e8e8;
+  line-height: 1.4;
 }
-#onboarding li {
+#onboarding footer {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 6px;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+#onboarding footer button {
+  background: #192b36;
+  border: 1px solid #6e9797;
   border-radius: 6px;
-  background: rgba(9, 16, 21, 0.55);
 }
-#onboarding li.done {
-  opacity: 0.72;
+#onboarding [data-guide="claim"] {
+  color: var(--gold);
+  border-color: #ddbd77;
 }
-#onboarding li small {
-  display: block;
-  color: #b7c2c5;
-  font-size: 11px;
-}
-#onboarding .ob-claim {
-  background: linear-gradient(180deg, #ecc97b, #c59143);
-  color: #151c1f;
+.start-route, #labels .tag.start-guide {
+  color: #81ffed;
   font-weight: bold;
-  font-size: 11px;
-  padding: 3px 8px;
+}
+#labels .tag.start-guide {
   border-radius: 6px;
-  flex: 0 0 auto;
+  background: #072129e0;
+  border: 1px solid #5ec7bd;
+  pointer-events: none;
+}
+.start-list ul {
+  padding: 0;
+  list-style: none;
+}
+.start-list small {
+  display: block;
+  margin: 4px 0 12px;
+  line-height: 1.4;
+}
+button.start-focus {
+  outline: 3px solid #71fff0 !important;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 12px #00e9dc88, 0 0 8px #00e9dc88 !important;
+  scroll-margin: 12px;
 }
 body:has(#panel:not([hidden])) #onboarding {
   display: none;

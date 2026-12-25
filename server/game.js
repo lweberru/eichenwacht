@@ -63,7 +63,7 @@ import { Teams, allied, friends } from './teams.js'
 import { Guilds, guildmates } from './guilds.js'
 import { Trading } from './trading.js'
 import { ShopInventory } from './shops.js'
-import { ONBOARDING_STEPS, isVeteran } from '../client/onboarding.js'
+import { ONBOARDING_STEPS, isVeteran, onboardingView } from '../client/onboarding.js'
 import { ENCHANT_SKILL, runes, runeFits, activeEnchants, spellMana } from '../client/enchanting.js'
 import { spellElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { learn, drink, rollScroll, pulseLife } from './magic.js'
@@ -358,40 +358,53 @@ export class Game {
     p.onboarding.active = true
     p.onboarding.steps ??= {}
     p.onboarding.claimed ??= {}
-    if (p.onboarding.steps[stepId]) return false
-    p.onboarding.steps[stepId] = true
-    this.note(p, 'Startpfad · ' + step.title + ' erledigt (' + step.rewardText + ' abholbereit)!', 'gold')
+    const ob = p.onboarding
+    if (ob.steps[stepId] || ob.skipped?.[stepId]) return false
+    ob.steps[stepId] = true
+    if (step.reward && !ob.claimed[stepId])
+      this.note(p, 'Startpfad · ' + step.title + ' erledigt (' + step.rewardText + ' abholbereit)!', 'gold')
+    else this.note(p, 'Startpfad · ✓ ' + step.title, 'gold')
+    this.finishOnboarding(p)
     return true
   }
-  handleOnboarding(s, m) {
-    const p = s.p
+  finishOnboarding(p) {
+    const ob = p.onboarding
+    const settled = ({ id, reward }) => ob.skipped?.[id] || (ob.steps?.[id] && (!reward || ob.claimed?.[id]))
+    if (!ONBOARDING_STEPS.every(settled)) return
+    ob.done = true
+    this.note(p, 'Startpfad beendet. Im Auftragsbuch kannst du Übungen nachholen.', 'gold')
+  }
+  handleOnboarding({ p }, m) {
     if (!p || p.automated) return
-    p.onboarding ??= { active: true, steps: {}, claimed: {} }
-    p.onboarding.steps ??= {}
-    p.onboarding.claimed ??= {}
-    if (m.action === 'dismiss') {
-      p.onboarding.dismissed = true
+    if (m.action === 'resume') {
+      // Keep old achievements and the claim ledger when reopening the guide.
+      const ob = (p.onboarding ??= { steps: {}, claimed: {} })
+      Object.assign(ob, { active: true, dismissed: false, done: false, skipped: {} })
+      this.finishOnboarding(p)
       return
     }
+    const view = onboardingView(p, this.db.homes, this.db.boats)
+    if (!view) return
+    const ob = (p.onboarding ??= { active: true, steps: {}, claimed: {} })
+    ob.steps ??= {}
+    ob.claimed ??= {}
+    if (m.action === 'dismiss') ob.dismissed = true
+    if (m.action === 'skip' && view.current && m.id === view.current.id) {
+      ob.skipped ??= {}
+      ob.skipped[m.id] = true
+      this.finishOnboarding(p)
+    }
     if (m.action === 'claim') {
-      const ids = m.id ? [m.id] : ONBOARDING_STEPS.map((st) => st.id)
-      let claimedAny = false
-      for (const id of ids) {
-        const step = ONBOARDING_STEPS.find((st) => st.id === id)
-        if (!step || !p.onboarding.steps[id] || p.onboarding.claimed[id]) continue
-        p.onboarding.claimed[id] = true
+      let claimed = false
+      for (const step of view.steps) {
+        if ((m.id && m.id !== step.id) || !step.done || step.claimed) continue
+        ob.claimed[step.id] = true
         for (const [k, n] of Object.entries(step.reward)) p.bag[k] = (p.bag[k] || 0) + n
-        claimedAny = true
+        claimed = true
       }
-      if (claimedAny) {
-        const allDone = ONBOARDING_STEPS.every((st) => p.onboarding.steps[st.id] && p.onboarding.claimed[st.id])
-        if (allDone) {
-          p.onboarding.done = true
-          this.note(p, 'Startpfad gemeistert! Alle fünf Provinzen stehen dir offen.', 'gold')
-        } else {
-          this.note(p, 'Startpfad-Belohnung eingesammelt.', 'gold')
-        }
-      }
+      if (!claimed) return
+      this.note(p, 'Startpfad-Belohnung eingesammelt.', 'gold')
+      this.finishOnboarding(p)
     }
   }
   whisper(s, rawTarget, rawText) {
@@ -1248,6 +1261,7 @@ export class Game {
       p.litUntil = now + (p.torchLeft || 360000)
       p.torchLeft = 0
       p.lightSpellUntil = 0
+      this.completeOnboarding(p, 'light')
       perform(this, p, 'light')
       return this.note(p, 'Fackel entzündet · Zum Löschen im Rucksack die Fackel wählen.')
     }
@@ -1328,6 +1342,7 @@ export class Game {
         masterwork = true
       }
       if (['flute', 'lute'].includes(k)) p.instrument = k
+      if (k === 'torch' || k === 'lockpick') this.completeOnboarding(p, k === 'torch' ? 'makeTorch' : 'makePick')
       this.quests.collect(p, k, qty)
       train(p, r.skill)
       this.note(p, qty + ' × ' + names[k] + (masterwork ? ' (Meisterstück signiert)' : '') + ' hergestellt.')
@@ -1622,6 +1637,7 @@ export class Game {
         }
         if (o.type === 'npc') {
           perform(this, p, 'greet')
+          if (o.id === 'mira') this.completeOnboarding(p, 'talk')
           return this.quests.offer(s, o)
         }
         const problem = lock(this, p, o)
@@ -1656,6 +1672,7 @@ export class Game {
           return
         }
         if (o.type === 'well') {
+          this.completeOnboarding(p, 'well')
           Object.assign(p, max)
           this.event(p, 'heal', p, undefined, { activity: 'drink' })
           this.note(p, 'Der Mondbrunnen heilt dich.')
@@ -1769,6 +1786,7 @@ export class Game {
       }
       const n = yieldAmount(item, level, Math.random()) * this.rules.harvest
       add(p, item, n)
+      this.completeOnboarding(p, item)
       this.quests.collect(p, item, n)
       train(p, item)
       const reagent = { wood: 'resin', ore: 'shard', fish: 'dew' }[item]
@@ -2755,6 +2773,8 @@ export class Game {
       canCook: this.canCook(p) || undefined,
       saddle: s.saddle,
       combat: combatTime(p, this.now),
+      protectedTrees: this.events.data.active?.lanes?.filter(l => !l.lost).map(l => l.id),
+      wolfGround: p.onboarding?.active && !p.onboarding.done && !p.onboarding.dismissed ? this.wolfGround : undefined,
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
       warnings: this.hazards.zones.filter(

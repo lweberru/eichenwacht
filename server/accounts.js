@@ -665,6 +665,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           return fail('Beende zuerst das Duell.')
         if (m.op === 'sleep' && session) {
           if (sleep(game, session)) {
+            game.completeOnboarding(session.p, 'sleep')
             leave(true)
             roster(true)
           }

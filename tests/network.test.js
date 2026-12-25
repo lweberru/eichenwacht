@@ -356,6 +356,7 @@ test(
       z: -25,
       bag: { ...camping.bag, wood: 4 },
       skills: { firemaking: 100 },
+      onboarding: { active: true, steps: {}, claimed: {} },
     })
     fixture.spawns = []
     fixture.settings.weather = 'sun'
@@ -366,6 +367,8 @@ test(
     await d.request({ op: 'select', id: old.id }, state)
     await d.request({ op: 'sleep' }, (m) => m.tone === 'bad')
     const burning = await d.request({ op: 'camp' }, (m) => m.me?.fire)
+    assert.equal(burning.me.onboarding.steps.sleep, undefined)
+    assert.equal(burning.me.onboarding.steps.camp, true)
     assert.equal(burning.me.bag.wood, 2)
     assert.deepEqual(burning.fires.find(f => f.id === 'camp' + old.id).shelter, burning.me.fire.shelter)
     d.close()
@@ -383,6 +386,7 @@ test(
       Object.values(JSON.parse(readFileSync(file)).players).find((q) => q.id === old.id).exposed,
       undefined,
     )
+    assert.equal(Object.values(JSON.parse(readFileSync(file)).players).find(q => q.id === old.id).onboarding.steps.sleep, true)
     // Simulate deployment after a graceful stop, leaving the test checkout intact.
     const raw = randomBytes(32)
     const token = raw.toString('base64')
