@@ -82,6 +82,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.15** aus [147904c](https://github.com/lweberru/eichenwacht/commit/147904c9c60dc6848d778bf523feded43f764445) mit allen sieben Gaststätten im Spiel und im [Rundgang](https://eichenwacht.klue.de/hirsch.html) live. Die Ortschaft ist oben links wählbar. Das [Konzept](WIRTSHAEUSER.md) hält W06 und W07 fest.
+
+1.211 Tests und Handbuchprüfung bestanden. Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Nach dem Neustart wurden die Spielstände und erkundeten Felder verglichen. HTTPS und WebSocket meldeten Build `641ca3bbdcf3`. Spiel, Webserver und Sicherungstimer waren aktiv. Die Kontrolle per OpenTofu ergab keine offenen Änderungen.
+
+### Lichtfurt · 1.3.14
+
 Am **25. Dezember 2026** ging **1.3.14** aus [362a3ce](https://github.com/lweberru/eichenwacht/commit/362a3ce49839c715d550461a309fd2c858320f4a) mit W05b für den [Stillen Hirsch](https://eichenwacht.klue.de/hirsch.html) live. Geändert wurden Materialien, Licht, Schatten, Mimik und einzelne Posen im Rundgang. Die Abnahme auf dem iPad Air steht vor dem Ausbau weiterer Orte an. Die Gaststuben im Spiel sind unverändert.
 
 Alle 1.209 Tests und die Handbuchprüfung bestanden. Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Die anschließende Kontrolle der Spielstände und erkundeten Felder war erfolgreich. HTTPS und WebSocket bestätigten Build `018c396dd572…`. Alle 20 geänderten Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan zeigte keine Änderungen. Die öffentliche Vorschau wurde mit Musik in Chromium geprüft.

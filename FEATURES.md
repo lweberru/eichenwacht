@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Entwicklungsstand 1.3.15 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.15 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] [W06 und W07](docs/WIRTSHAEUSER.md) bringen den freigegebenen Lichtfurter Stil in alle sieben Gaststätten. [Ortswahl im Rundgang](https://eichenwacht.klue.de/hirsch.html), fünf Kameraplätze und vier eigene Lieder pro Ort auf Deutsch und Englisch.
 - [x] Gemeinsame Geometrie und Wege für Spiel und Rundgang, passende Minikarte, freie Sicht vor der eigenen Figur, einfache Einrichtung während des Ladens. Die Platzkennungen und die Fortschritte der beiden Gaststubenaufträge bleiben erhalten.
+- [x] 1.211 Tests und Handbuchprüfung bestanden. Alle sieben Räume mit passendem ersten Lied in Chromium, Lichtfurt auch in WebKit, englischer Ortswechsel von Hochquell nach Weidenbrück und Anmeldung in Dornhafen in einer isolierten Spielwelt geprüft. Weltsicherung und Live-Prüfung abgeschlossen.
 - [ ] Auf dem iPad Air die Bildzeiten beim ersten Betreten und mit laufender Musik messen.
 
 ### Rundgang in Lichtfurt · 1.3.14
