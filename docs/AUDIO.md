@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Raumklang und Ortsmusik live mit 1.3.9**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Bewegungsgeräusche und Leistungsanzeige live mit 1.3.10**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -187,6 +187,9 @@ python3 tools/audio/foley.py client/foley
 - [x] Seit 1.3.9 im Spiel unter **O → Ton & Stimme → Raumklang** umschaltbar, Einstellung bleibt im Browser erhalten. Das Abschalten wechselt auf die vorhandenen Effekte und gibt die Effektbibliothek frei. Der bisherige Klang springt auch bei langsamen oder fehlgeschlagenen Abrufen ein. Nach 30 Sekunden darf eine fehlgeschlagene Bank erneut laden. Musik, Mikrofon und Dialoge behalten ihre eigenen Regler.
 - [x] Die drei kompakten Monodateien für Schritte (124 kB), Kampf (324 kB) und Drachen (317 kB) laden erst mit aktiver Figur und hörbaren Effekten. Drachenaufnahmen laden erst in der Nähe entsprechender Kreaturen. Die langen Hörraumproben sind davon unabhängig. Die Effektdiagnose zeigt aktive und maximale Gruppen sowie den dekodierten Speicher der drei Dateien. Mit allen Gruppen in Chromium bei 48 kHz 11,6 MiB, in WebKit bei 44,1 kHz 10,7 MiB. Diese Werte betreffen ausschließlich die Effektdaten. Test der Touchbedienung und der Anzeige mit hoher Grafikstufe im Chromium-Testkonto.
 - [x] In Chromium und WebKit einen Abruf um 3,2 Sekunden verzögert. Vor Eintreffen der Aufnahme war das örtliche Orchester am Mischerausgang messbar. Dann übernahm die Aufnahme. Bei einem fehlenden Titel (HTTP 404) spielte das Orchester des nächsten Ortes. Das prüft den Rückfall, ein lückenloser Höreindruck auf dem Tablet bleibt zu prüfen.
+- [x] Direktvergleich mit 1.3.9 bei gleichem Effektpegel und identischer Schrittfolge in Chromium mit Raumklang und 48 kHz. Die mittlere Signalamplitude (RMS) sank auf Schnee um 12,2 dB, auf Gras um 12,5 dB, auf Stein um 12,6 dB und beim Reiten um 12,0 dB.
+- [x] Automatischer Tontest in Chromium und WebKit im Entwicklungsstand von 1.3.10. Über zehn Minuten Wurzelkönig mit 300 Gruppen zu 20 Effektanforderungen, 30 Bebenereignissen, zwischenzeitlich stummen Schritten und anschließender Siegesmusik. Höchstens 14 gleichzeitige Effektgruppen. Die Prüfschleife lief alle 100 ms, kein gemessener Abstand über 160 ms. Das ist eine Zeitmessung des Abspielers ohne 3D-Szene.
+- [x] 30 Minuten mit der Audioversion aus 1.3.9 in Chromium und WebKit. Ortswechsel, Wirtshausband, je 20 Sprachausgaben, simulierte Mikrofonabsenkung und vier simulierte Hintergrundwechsel. Je ein Streaming-Element, keine Seitenfehler und kein Stillstand der Wiedergabezeit über 20 aufeinanderfolgende Messungen bei abspielbereitem, laufendem Medium. Kurze hörbare Lücken oder Probleme mit einem echten Mikrofon erfasst dieser Test nicht.
 - [ ] Vorher und nachher auf dem iPad Air in hoher Grafikstufe messen. Startzeit, Datenmenge, dekodierter Speicher, maximale Bildzeit, hörbare Aussetzer, Unterbrechung durch Hintergrundwechsel, Mikrofon und Gespräche mit NPCs prüfen. Bei schwacher Verbindung ohne Tonlücke zur bisherigen Musik zurückkehren.
 - [ ] Hörtest mit mehreren Gegnern, Flächenzaubern und Bosswarnung. Dazu ein ruhiger 30-Minuten-Lauf mit Gebietswechseln, Wirtshausband und Erzählstimme. Ergebnis für Lautsprecher und Kopfhörer getrennt festhalten.
 - [x] Nach Hörabnahme mit Regressionstests und aktualisiertem Quellenverzeichnis in 1.3.9 integriert.

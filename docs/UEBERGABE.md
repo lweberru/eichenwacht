@@ -12,6 +12,8 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 `client/performanceMeter.js`, `client/client.js`, `client/view.js` und `client/sound.js` trennen den Aufwand bei langen Bildwechseln. In Chromium mit ausgespartem WebGL-Zeichnen wurden drei Störungen einzeln erzeugt. Verzögerte Zustellung ergab 687 ms Paketabstand bei höchstens 18 ms Bildabstand. Bei 854 ms ausbleibendem Bild liefen der Timer mit 26 ms maximaler Lücke und 17 Weltupdates weiter. Bei absichtlich blockierter JavaScript-Ausführung lagen Bild und Timer bei je 3.490 ms, der Paketabstand bei 3.527 ms und der zugehörige Abstand der Weltstände bei 50 ms.
 
+Ein Vergleich im Nachtforst mit Regen nutzte eine lokale Testfigur und nachgestellte Flächenzauber. Frostfeld und Feuerwand erhöhten die Zahl der Dreiecke von rund 698.000 auf 722.000. Im ersten Durchlauf kamen vier WebGL-Programme hinzu, beim erneuten Einsatz blieb deren Zahl gleich. Wegen der Softwarerasterung des Testrechners sind die Bildzeiten nicht auf das iPad übertragbar. Bei dieser niedrigen Bildrate kam es im Touchtest zu Zeitüberschreitungen. Die Schritte ließen sich mit WebGL sowohl ein- als auch ausschalten. Der gesamte Bedienweg einschließlich Raumklangwechsel wurde zusätzlich bei 60 FPS mit ausgespartem Zeichnen geprüft.
+
 Nächster Schritt ist ein Bildschirmfoto mit den Zusatzzeilen innerhalb von 30 Sekunden nach einem natürlichen Aussetzer. Bei hohem GL-Wert auch auf den Schattenhinweis achten. GL misst nur die Dauer der Aufrufe im Browser. Rest lässt keine direkte Aussage über die GPU zu. Die Grafikqualität wurde nicht verändert.
 
 ## In Arbeit · Musik und Sounddesign
@@ -65,6 +67,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **25. Dezember 2026** ging **1.3.10** aus [29ccaae](https://github.com/lweberru/eichenwacht/commit/29ccaae76f4d6acccdc1a76d9ed2cb54bb1c6d7f) mit sanfteren, abschaltbaren Bewegungsgeräuschen und erweiterter Leistungsanzeige live. 1.197 Tests einschließlich Handbuchprüfung bestanden. Die neue Einstellung unter **O → Ton & Stimme → Schritte & Hufe** gilt jeweils für diesen Browser. Die [Geräteprüfung](AUDIO.md) und die Auswertung eines natürlichen Aussetzers mit den neuen Messwerten stehen noch aus.
+
+Die Weltsicherung wurde über die Prüfsumme geprüft und isoliert geladen. Nach dem Neustart waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `ea79f299f70c…`. Deutsche und englische Seiten, Handbuch, Leistungslink, die acht geänderten Skript- und Stildateien und Teilabrufe der Effekte geprüft. Der [Hörraum](https://eichenwacht.klue.de/#hoerraum) lief per Touch in Chromium und WebKit. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Ortsmusik und Raumklang · 1.3.9
 
 Am **25. Dezember 2026** ging **1.3.9** aus [58bbc2b](https://github.com/lweberru/eichenwacht/commit/58bbc2bdbff1b5331cedb9213a41b38a9a036a94) live. 1.3.8 war der Zwischenstand auf GitHub. Die sechs Themen für die Erkundung und der Raumklang gingen gemeinsam online. Der neue Raumklang ist standardmäßig aktiv. Die A/B-Hörprobe wurde abgenommen. 1.191 Tests einschließlich Handbuchprüfung bestanden.
 
