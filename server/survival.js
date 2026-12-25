@@ -28,7 +28,11 @@ function shelterSite(g, p, fire, obstacles) {
 
 export function camp(g, s, pay, roll = Math.random) {
   const { p } = s
-  const fail = (text) => g.note(p, text, 'bad')
+  delete s.campFailure
+  const fail = (text) => {
+    s.campFailure = { text, until: g.now + 10000 }
+    g.note(p, text, 'bad')
+  }
   if (town(p)) return fail('Hier im Dorf kannst du jederzeit schlafen.')
   const issue = restProblem(p, g.now)
   if (issue) return fail(issue)

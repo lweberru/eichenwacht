@@ -2851,6 +2851,7 @@ export class Game {
       scout: this.scout(p),
       artCombos: this.martial ? this.war.comboView(p) : undefined,
       artActions: this.martial ? artView(this, p, near) : undefined,
+      campError: s.campFailure?.until > this.now ? s.campFailure.text : undefined,
       cool: Math.max(0, s.next - this.now),
     }
   }

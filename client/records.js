@@ -99,8 +99,9 @@ export function leaderboard(rows, p) {
     '</div><small>Grün · in der Welt &nbsp; Grau · abgemeldet</small>'
   )
 }
-export function restKey({ me: p, weather, now }) {
+export function restKey({ me: p, weather, now, campError }) {
   return [
+    campError,
     town(p)?.name,
     restProblem(p, now),
     atFire(p, now),
@@ -109,7 +110,7 @@ export function restKey({ me: p, weather, now }) {
     weather,
   ]
 }
-export function restPanel({ me: p, weather, now }, button) {
+export function restPanel({ me: p, weather, now, campError }, button) {
   if (p.trip) return '<p>Sicher unterwegs nach ' + p.trip.name + '.</p>'
   if (p.room?.venue) return button('Rasten & Figur wechseln', 'sleep')
   if (p.room)
@@ -126,23 +127,25 @@ export function restPanel({ me: p, weather, now }, button) {
     )
   const issue = restProblem(p, now)
   const nearby = atFire(p, now)
+  const wood = p.bag.wood || 0
+  // Keep ignition and sleep in separate columns, even after the guide scrolls.
+  const info = nearby
+    ? '<p>Dein Feuer brennt noch <strong id="embers"></strong>. Bleibe zum Schlafen im Umkreis von 3 m.</p>'
+    : '<p>' + weatherNames[weather] + ' · ' + campChance(p, weather) + ' % Erfolg · ' +
+      wood + ' <span>Holz im Gepäck</span></p>' +
+      (campError ? '<p class="risk" role="alert">' + campError + '</p>' : '') +
+      (wood < 2
+        ? '<p class="risk">Du brauchst 2 Holz für das Lagerfeuer. Fälle einen Baum mit mehreren Hieben.</p>'
+        : '<p>Jeder Versuch kostet 2 Holz. Das Feuer brennt 3 Minuten.</p>')
   return (
-    '<h3>Lager · Feuermachen ' +
-    decimal(skillValue(p, 'firemaking')) +
-    '</h3>' +
-    '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden und verlernt ungenutzte Fertigkeiten.</p>' +
+    '<h3>Lager · Feuermachen ' + decimal(skillValue(p, 'firemaking')) + '</h3>' +
     (issue
-      ? '<p>' + issue + '</p>'
-      : nearby
-        ? '<p>Dein Feuer brennt noch <strong id="embers"></strong>. Bleibe zum Schlafen im Umkreis von 3 m.</p>' +
-          button('Schlafen & Figur wechseln', 'sleep')
-        : '<p>' +
-          weatherNames[weather] +
-          ' · ' +
-          campChance(p, weather) +
-          ' % Erfolg · ' +
-          (p.bag.wood || 0) +
-          ' Holz im Gepäck. Jeder Versuch verbraucht 2 Holz. Das Feuer brennt 3 Minuten. Wähle danach „Schlafen & Figur wechseln“.</p>' +
-          button('Lagerfeuer entzünden', 'camp', '', !(p.bag.wood >= 2)))
+      ? '<p class="risk">' + issue + '</p>'
+      : '<div class="camp-status">' + info + '<div class="camp-actions">' +
+        (nearby
+          ? '<strong role="status">Feuer brennt</strong>' + button('Schlafen & Figur wechseln', 'sleep')
+          : button('Lagerfeuer entzünden', 'camp')) +
+        '</div></div>') +
+    '<p class="risk">Ohne Schlaf bleibt deine Figur nach dem Trennen in der Welt. Sie kann angegriffen werden und verlernt ungenutzte Fertigkeiten.</p>'
   )
 }

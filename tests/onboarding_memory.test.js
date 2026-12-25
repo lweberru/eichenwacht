@@ -6,6 +6,7 @@ import { remember, recall, forgetEntity, speechFact } from '../server/memories.j
 import { residents } from '../client/quests.js'
 import { portals, localObjects, dist, clear, nearby } from '../client/world.js'
 import { lessonGuide, startJournal } from '../client/startTrail.js'
+import { restPanel } from '../client/records.js'
 import { fishing } from '../client/land.js'
 import { t } from '../client/i18n.js'
 
@@ -394,4 +395,43 @@ test('Während des Startpfads bleiben Aufträge, Serien, Hinweise und alte Forts
   assert.ok(collectTrackedQuests(saved.snapshot(restored)).total > 0)
   saved.quests.collect(restored.p, q.item, 1)
   assert.equal(restored.p.quests[0].done, before[0].done + 1)
+})
+
+test('Lagerfeuer erklärt fehlendes Holz, Fehlversuche und den eigenen Schlafplatz getrennt', () => {
+  const g = new Game({ spawns: [] })
+  const p = g.create('fire', 'Funke')
+  const s = g.login('fire', () => true)
+  Object.assign(p, { x: 0, z: -25 })
+  const panel = () => restPanel(g.snapshot(s), (label, op, item, disabled) => disabled ? 'disabled' : '[' + op + ']')
+  for (const wood of [0, 1]) {
+    p.bag.wood = wood
+    const guide = lessonGuide(g.snapshot(s), { id: 'camp' })
+    assert.equal(guide.id, 'wood')
+    assert.ok(guide.point)
+    assert.match(guide.hint, /2 Holz/)
+    assert.match(t(guide.hint, 'en'), /2 pieces of wood/)
+    assert.match(panel(), /2 Holz.*\[camp\]/)
+    assert.doesNotMatch(panel(), /\[sleep\]/)
+    g.handle(s, { op: 'camp' })
+    assert.equal(p.bag.wood || 0, wood)
+    assert.equal(g.snapshot(s).campError, 'Du brauchst 2 Holz für das Lagerfeuer.')
+    g.now += 11000
+    assert.equal(g.snapshot(s).campError, undefined)
+  }
+  p.bag.wood = 4
+  g.campRoll = () => 1
+  g.handle(s, { op: 'camp' })
+  assert.match(panel(), /Feuer geht aus/)
+  g.handle(s, { op: 'camp' })
+  assert.equal(p.bag.wood, 2)
+  g.now += 2000
+  g.campRoll = () => 0
+  g.handle(s, { op: 'camp' })
+  assert.equal(g.snapshot(s).campError, undefined)
+  assert.match(panel(), /Feuer brennt.*\[sleep\]/)
+  assert.doesNotMatch(panel(), /\[camp\]|Du brauchst 2 Holz/)
+  assert.equal(p.bag.wood || 0, 0)
+  assert.ok(p.fire)
+  g.now = p.fire.until
+  assert.match(panel(), /2 Holz.*\[camp\]/)
 })

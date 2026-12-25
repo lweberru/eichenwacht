@@ -5,6 +5,26 @@ export function fitWindow(x, y, width, height, screenWidth, screenHeight) {
     h = Math.max(0, screenHeight - height - 12)
   return { x: 6 + fraction(x - 6, w) * w, y: 6 + fraction(y - 6, h) * h }
 }
+// A saved favorites bar can cover the entire map after a character or orientation change.
+// Move the map and its camera buttons together, without overwriting the player's preference.
+function overlaps(a, b) {
+  return a.x < b.right && a.x + a.width > b.left && a.y < b.bottom && a.y + a.height > b.top
+}
+export function clearRadar(box, obstacle, width, height) {
+  if (!overlaps(box, obstacle)) return
+  const gap = 8
+  const candidates = [
+    { x: obstacle.left - box.width - gap, y: box.y },
+    { x: obstacle.right + gap, y: box.y },
+    { x: box.x, y: obstacle.top - box.height - gap },
+    { x: box.x, y: obstacle.bottom + gap },
+  ]
+  const distance = (pt) => Math.hypot(pt.x - box.x, pt.y - box.y)
+  return candidates
+    .map(({ x, y }) => fitWindow(x, y, box.width, box.height, width, height))
+    .filter((pt) => !overlaps({ ...box, ...pt }, obstacle))
+    .sort((a, b) => distance(a) - distance(b))[0]
+}
 export function menuHome(radar, tools, menu, width, height) {
   const x = radar.left - menu.width - 14
   const y = radar.top + (radar.height - menu.height) / 2
@@ -73,6 +93,8 @@ export function gameWindows(panel, radar, tools, menu) {
   const hud = menu.parentElement
   const menuKey = () => (innerWidth > innerHeight ? 'menu-wide' : 'menu-tall')
   const scale = () => hud.getBoundingClientRect().width / hud.offsetWidth || 1
+  const rack = hud.querySelector('#spell-rack')
+  const toggle = hud.querySelector('#rack-toggle')
   const feed = hud.querySelector('#hud-feed')
   const column = hud.querySelector('#quest-column')
   const anchors = ['#journal', '#team-toggle', '#world-event'].map((id) => hud.querySelector(id))
@@ -139,10 +161,20 @@ export function gameWindows(panel, radar, tools, menu) {
   }
   function positionMenu() {
     scheduleFeed()
-    if (drag?.name === menuKey()) return
+    if (drag?.name === menuKey() || drag?.name === 'mini') return
     const box = menu.getBoundingClientRect()
     if (!box.width) return
-    if (positions[menuKey()]) return restore(menuKey(), box)
+    if (!rack.hidden) {
+      const bar = rack.getBoundingClientRect()
+      const tab = toggle.getBoundingClientRect()
+      const obstacle = { left: Math.min(bar.left, tab.left), top: bar.top, right: bar.right, bottom: bar.bottom }
+      const free = clearRadar(radarRect(), obstacle, innerWidth, innerHeight)
+      if (free) setXY('mini', free.x, free.y)
+    }
+    if (positions[menuKey()]) {
+      restore(menuKey(), box)
+      if (!overlaps(radarRect(), menu.getBoundingClientRect())) return
+    }
     const at = menuHome(
       radar.getBoundingClientRect(),
       tools.getBoundingClientRect(),
@@ -287,8 +319,8 @@ export function gameWindows(panel, radar, tools, menu) {
     positionMenu()
   }
   const menuObserver = new ResizeObserver(positionMenu)
-  for (const el of [menu, radar, hud]) menuObserver.observe(el)
-  hud.querySelector('#spell-rack')?.addEventListener('rackmove', scheduleFeed)
+  for (const el of [menu, radar, hud, rack]) menuObserver.observe(el)
+  rack.addEventListener('rackmove', positionMenu)
   document.querySelector('#stick-position')?.addEventListener('close', scheduleFeed)
   const feedObserver = new ResizeObserver(scheduleFeed)
   for (const el of [...blockers, ...lower, ...feed.children]) feedObserver.observe(el)
@@ -302,6 +334,18 @@ export function gameWindows(panel, radar, tools, menu) {
     save()
     show(page)
   }
+  // Safari can return from the app switcher without a window resize.
+  let restoring
+  function restoreVisible() {
+    if (document.hidden || restoring) return
+    restoring = requestAnimationFrame(() => {
+      restoring = null
+      if (!drag && hud.offsetWidth) resize()
+    })
+  }
+  window.addEventListener('pageshow', restoreVisible)
+  window.addEventListener('focus', restoreVisible)
+  document.addEventListener('visibilitychange', restoreVisible)
   window.addEventListener('resize', resize)
   new ResizeObserver(layout).observe(panel)
   resize()

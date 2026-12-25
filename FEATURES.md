@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.19 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.20 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Lagerfeuer, Auftragsanzeige und Minikarte · 1.3.20
+
+- [x] Der Startpfad zeigt bei Holzmangel einen Baum und nennt die Menge. Beim Antippen erklärt das Spiel den Bedarf. Fehlversuche bleiben zehn Sekunden am Lager sichtbar. Kosten, Wetter und Erfolgschancen bleiben gleich.
+- [x] Nach dem Entzünden erscheint an der Tippstelle der Feuerstatus. Schlafen hat eine eigene Fläche. Beim unsicheren Verlassen fragt das Spiel selbst nach. Die Welt läuft dabei weiter.
+- [x] Lange Ziele der Hauptgeschichte brechen in der Auftragsliste um. Bei Platzkonflikten mit den Favoriten weichen Minikarte und Kameratasten zusammen aus. Nach einem Fensterwechsel wird die Anordnung erneut geprüft.
+- [ ] Auf dem iPad Air mit Safari das Entzünden und einen Fensterwechsel mit voller Favoritenleiste nachprüfen.
 
 ## Startpfad im Auftragsbuch und freie Wege im Wirtshaus · 1.3.19
 

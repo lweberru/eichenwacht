@@ -507,7 +507,7 @@ export const english = {
   "Boote": "boats",
   "in drei Größen mit Platz für dein Team. Alle Seen, Nebenflüsse und Meere sind schiffbar verbunden.": "with room for your team. Choose from three sizes. Waterways connect all lakes, tributaries and seas.",
   "Rasten &amp; Überleben:": "Rest and survival.",
-  "Ortschaften und dein Haus sind Schutzzonen. In der Wildnis kannst du ein Lagerfeuer entzünden, Nahrung zubereiten und nach einer Niederlage dein verlorenes Gepäck bergen.": "Towns and your home are safe zones. In the wild you can light a campfire, cook food and recover your belongings after a defeat.",
+  "Ortschaften und dein Haus sind Schutzzonen. In der Wildnis kannst du ein Lagerfeuer entzünden, Nahrung zubereiten und nach einer Niederlage dein verlorenes Gepäck bergen. Öffne draußen auf trockenem Boden die Einstellungen und wähle unter „Spiel & Figur“ den Knopf „Lagerfeuer entzünden“. Jeder Versuch kostet zwei Holz. Brennt dein Feuer, kannst du bis zu drei Meter entfernt „Schlafen & Figur wechseln“ wählen. Damit verlässt du die Spielwelt sicher.": "Towns and your home are safe zones. In the wild you can light a campfire, cook food and recover your belongings after a defeat. Stand outside on dry ground, open Settings and choose “Light campfire” under “Game & character”. Each attempt costs two pieces of wood. Once your fire is lit, select “Sleep and switch character” within three metres of it to leave the game world safely.",
   "6. Handwerk, Eigenheim &amp; Gefährten": "6. Crafting, homes &amp; companions",
   "Handwerk &amp; Handel:": "Crafting and trading.",
   "Verarbeite Holz, Erz, Leder, Fisch und Kräuter in Schmiede, Bäckerei und Alchemie (": "Use wood, ore, leather, fish and herbs in smithing, baking and alchemy (",

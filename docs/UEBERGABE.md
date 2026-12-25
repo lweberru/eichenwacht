@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Lagerfeuer und Spieloberfläche · 1.3.20
+
+In `client/records.js` liegen Feuerstatus und Schlafaktion in getrennten Spalten. Vorher wanderte „Figur wechseln“ beim Entzünden an die Tippstelle des Feuerknopfs. `client/ui.js` zeigt Holzmangel und Rückfragen beim unsicheren Trennen in einem Spielerdialog. Die letzte Fehlermeldung zum Feuer liegt zehn Sekunden in der Serversitzung und wird weder gespeichert noch an andere Figuren verteilt.
+
+`client/style.css` lässt Hauptaufträge in der linken Liste umbrechen. `client/windows.js` berücksichtigt die Favoritenleiste samt Griff bei der Platzierung von Karte und Kameratasten und prüft das Layout bei Rückkehr zum Spiel. Gespeicherte Positionen bleiben unverändert. Zurücksetzen unter Einstellungen → Grafik & Kamera.
+
 ## Startpfad und Sitzplätze · 1.3.19
 
 `Game.guiding(p)` in `server/game.js` setzt pro Figur das Feld `guided` im Weltzustand. Die aktive Übung erhält Vorrang in HUD, Auftragsbuch, Karte und NPC-Gesprächen. Der Server sperrt währenddessen Auftragsannahme und Abgabe, auch per Sprache. Vorhandene Aufträge bleiben gespeichert. Nach der letzten Übung oder bei Abbruch stehen die Aufträge wieder zur Verfügung, auch wenn noch Prämien abholbar sind. Für Tests normaler Aufträge zuerst den Startpfad beenden. `tests/onboarding_memory.test.js` prüft Wechsel, Wiederanmeldung und Auftragsfortschritt.

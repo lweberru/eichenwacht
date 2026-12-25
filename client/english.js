@@ -1,5 +1,11 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Du brauchst 2 Holz für das Lagerfeuer. Fälle einen Baum mit mehreren Hieben.": "You need 2 pieces of wood for a campfire. Hit a tree several times to fell it.",
+  "Holz im Gepäck": "wood in your backpack",
+  "Feuer brennt": "Fire lit",
+  "Im Spiel bleiben": "Stay in game",
+  "Trotzdem trennen": "Disconnect anyway",
+  "Jeder Versuch kostet 2 Holz. Das Feuer brennt 3 Minuten.": "Each attempt costs 2 wood. The fire burns for 3 minutes.",
   "Figur oder Konto löschen": "Delete a character or account",
   "Figur löschen": "Delete character",
   "Konto löschen": "Delete account",

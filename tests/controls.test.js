@@ -1,6 +1,6 @@
 import { fitStick } from '../client/stickPosition.js'
 import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
-import { fitWindow, menuHome, feedLane, questColumn } from '../client/windows.js'
+import { fitWindow, clearRadar, menuHome, feedLane, questColumn } from '../client/windows.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
@@ -651,4 +651,18 @@ test('Saved rack positions stay clear of all attacks, even on a short screen', a
   assert.equal(clearAttacks({ ...rack, left: 700 }, pad).top, 86)
   assert.deepEqual(clearAttacks(rack, { width: 0 }), rack)
   assert.equal(clearAttacks(rack, { ...pad, top: 112 }).left, pad.left - 208)
+})
+
+test('Minimap und Kameratasten bleiben neben gespeicherten Favoriten erreichbar', () => {
+  const box = { x: 1068, y: 29, width: 181, height: 230 }
+  const rack = { left: 1033, top: 6, right: 1273, bottom: 516 }
+  const next = clearRadar(box, rack, 1280, 809)
+  assert.ok(next.x + box.width < rack.left)
+  assert.equal(next.y, box.y)
+  assert.equal(clearRadar({ ...box, ...next }, rack, 1280, 809), undefined)
+  assert.equal(clearRadar(box, { ...rack, top: 270 }, 1280, 809), undefined)
+  const left = clearRadar({ ...box, x: 12 }, { ...rack, left: 6, right: 200 }, 1024, 768)
+  assert.ok(left.x > 200 && left.x + box.width < 1024)
+  const narrow = clearRadar({ ...box, x: 190 }, { ...rack, left: 135, right: 380 }, 390, 844)
+  assert.ok(narrow.y > rack.bottom && narrow.y + box.height < 844)
 })

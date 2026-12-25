@@ -57,8 +57,10 @@ export function lessonGuide(state, step) {
     hint = ONBOARDING_STEPS.find((s) => s.id === id).hint
   }
   if ((id === 'makeTorch' && (!p.bag.wood || !p.bag.resin)) || (id === 'camp' && !(p.bag.wood >= 2))) {
+    hint = id === 'camp'
+      ? 'Du brauchst 2 Holz für das Lagerfeuer. Fälle einen Baum mit mehreren Hieben.'
+      : 'Dir fehlt Material. Fälle mit mehreren Hieben einen Baum für Holz und Glutharz.'
     id = 'wood'
-    hint = 'Dir fehlt Material. Fälle mit mehreren Hieben einen Baum für Holz und Glutharz.'
   }
   if (id === 'makePick' && !p.bag.ore) {
     id = 'ore'

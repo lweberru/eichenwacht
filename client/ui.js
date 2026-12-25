@@ -459,6 +459,20 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const panel = $('#panel'),
     main = $('main')
   const windows = gameWindows(panel, $('#radar'), $('#camera-tools'), $('#menu'))
+  const restMessage = $('#rest-message')
+  const [stay, disconnect] = restMessage.querySelectorAll('button')
+  restMessage.onkeydown = (e) => e.stopPropagation()
+  stay.onclick = () => restMessage.close()
+  function showRestMessage(title, text, op) {
+    setText($('#rest-title'), title)
+    setText($('#rest-text'), text)
+    disconnect.hidden = !op
+    disconnect.onclick = op ? () => {
+      restMessage.close()
+      send({ op })
+    } : null
+    restMessage.showModal()
+  }
   const chooser = $('#slot-picker')
   let slot = 1,
     category = 'Gepäck'
@@ -753,6 +767,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
     trial?.close()
     bookGroup = k === 'magic' && trial && school ? school : 'magic'
+    if (restMessage.open) restMessage.close()
     if (chooser.open) chooser.close()
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
       k = 'venue'
@@ -1168,21 +1183,27 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         side: Number(b.dataset.side),
       })
     if (op === 'team') return send({ op, action: b.dataset.action, id: item })
-    if (op === 'skill' && item === 'firemaking') return open('settings')
+    if (op === 'skill' && item === 'firemaking') {
+      settingsTab = 'game'
+      return open('settings')
+    }
+    if (op === 'camp') {
+      if (!(state.me.bag.wood >= 2))
+        return showRestMessage('Lagerfeuer', 'Du brauchst 2 Holz für das Lagerfeuer. Fälle einen Baum mit mehreren Hieben.')
+      if (state.cool > 0) return notice('Noch nicht bereit.', 'bad')
+      return send({ op })
+    }
     if (
-      (op === 'logout' || op === 'roster') &&
-      state &&
-      !town(state.me) &&
-      !state.me.room?.royal &&
-      !state.me.room?.venue &&
-      !state.me.trip &&
-      !confirm(
+      (op === 'logout' || op === 'roster') && state && !town(state.me) &&
+      !state.me.room?.royal && !state.me.room?.venue && !state.me.trip
+    )
+      return showRestMessage(
+        op === 'logout' ? 'Abmelden' : 'Figur wechseln',
         state.me.room
           ? 'Ohne Schlaf verliert deine Figur weiter Fertigkeiten. Trotzdem trennen?'
           : 'Ohne Schlaf bleibt deine Figur angreifbar und verliert mit der Zeit Fertigkeiten. Trotzdem trennen?',
+        op,
       )
-    )
-      return
     if (op === 'journal' || op === 'stories') return showBook(op === 'stories')
     if (op === 'journey') return send(journeyRequest(b.dataset))
     if (op === 'magnify') {

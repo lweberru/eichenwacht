@@ -315,6 +315,7 @@
 #panel .key-entry button {
   min-width: 78px;
 }
+#rest-message,
 #slot-picker {
   color: #e7e5d7;
   background: var(--panel);
@@ -328,6 +329,25 @@
   max-height: 90dvh;
   overscroll-behavior: contain;
 }
+#rest-message p {
+  line-height: 1.5;
+}
+#rest-message div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#rest-message button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #193d38;
+}
+#rest-message button:last-child {
+  background: #512e26;
+}
+#rest-message::backdrop,
 #slot-picker::backdrop {
   background: #06101599;
 }
