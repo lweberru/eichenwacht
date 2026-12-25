@@ -5,32 +5,8 @@ const walnut = 0x5e341f,
   dark = 0x39211b,
   limestone = 0xb19a81
 
-export function hall({ box, orb, beam, cyl, part, pool, shadow, rnd, lantern }) {
-  // Offset flagstones, warm flanking boards and an inlaid way to the band.
-  box('stone', 0x584337, 0, -0.099, 0, 26.4, 0.15, 20.2)
-  for (let i = 0; i < 32; i++) {
-    const z = (i - 15.5) * 0.625
-    for (let x = -13.6; x < 13.1;) {
-      const w = 0.76 + rnd() * 0.65
-      box(
-        'stone',
-        [0xab9686, 0xc0ad99, 0xb6a99b, 0x9d8c7c][Math.floor(rnd() * 4)],
-        x + w / 2,
-        -0.051 + rnd() * 0.005,
-        z,
-        w - 0.016,
-        0.098,
-        0.612,
-        rnd() * 0.008
-      )
-      x += w
-    }
-  }
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 20; i++)
-      for (const r of [1.32, 1.53])
-        box('stone', r < 1.4 ? 0x756052 : 0xe6bf8c, s * r, 0.005, i - 9.5, r < 1.4 ? 0.235 : 0.1, 0.016, 0.987)
-  }
+export function hall({ box, beam, cyl, part, pool, shadow, lantern }) {
+  box('paving', 0xffffff, 0, -0.075, 0, 26.4, 0.15, 20.2)
   function column(x, z) {
     shadow(x, z, 1.54)
     for (let i = 0; i < 7; i++)
@@ -81,25 +57,7 @@ export function hall({ box, orb, beam, cyl, part, pool, shadow, rnd, lantern }) 
       }
     }
     box('oak', dark, mid, top, z, 0.49, 0.93, 0.6)
-    box('metal', bronze, mid, top - 0.12, z + 0.31, 0.28, 0.28, 0.05, 0, 0, 0.785)
-    for (const s of [-1, 1])
-      for (let i = 0; i < 6; i++) {
-        const t = 0.48 + i * 0.13
-        part(
-          'leaf',
-          'oak',
-          0xc58a44,
-          mid + s * R * cos(t),
-          3.12 + (top - 3.12) * sin(t),
-          z + 0.25,
-          0.098,
-          0.21,
-          0.057,
-          0,
-          0,
-          s * (t - 0.55)
-        )
-      }
+    box('carving', 0xffffff, mid, top, z + 0.31, 0.46, 0.71, 0.04)
   }
   for (const pos of pillars) column(...pos)
   for (const i of [0, 2, 4, 5, 6]) {
@@ -160,7 +118,7 @@ export function hall({ box, orb, beam, cyl, part, pool, shadow, rnd, lantern }) 
       }
       if (side === 1 && !j) continue
       panel('oak', dark, u, 3.04, 0.08, 2.32, 2.95, 0.26)
-      panel('glass', 0x94b8c5, u, 3.08, 0.23, 1.98, 2.45, 0.04)
+      panel('glass', 0xabcbdd, u, 3.08, 0.23, 1.98, 2.45, 0.04)
       for (const s of [-1, 1]) {
         for (let i = -2; i <= 2; i++)
           panel('metal', 0x392b24, u + i * 0.4, 3.06, 0.27, 0.029, 2.55, 0.024, s * 0.284)

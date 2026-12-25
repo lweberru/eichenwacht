@@ -185,13 +185,18 @@ async function visit() {
   }
   new ResizeObserver(resize).observe(canvas)
   resize()
-  const tools = workshop(scene),
+  // Only fixed room geometry contributes. Reuse this depth map during the tour.
+  render.shadowMap.enabled = true
+  render.shadowMap.autoUpdate = false
+  render.shadowMap.type = T.PCFShadowMap
+  render.shadowMap.needsUpdate = true
+  const tools = await workshop(scene),
     air = atmosphere(scene, tools)
   hall(tools)
   furniture(tools)
   const flame = details(scene, tools)
   tools.finish()
-  const [perform] = await Promise.all([company(scene), air.ready])
+  const [perform] = await Promise.all([company(scene, tools.footfalls), air.ready])
   let then = performance.now(),
     since = then,
     frames = 0,

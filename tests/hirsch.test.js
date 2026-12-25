@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { places, troupe, tables, views, pillars, bar, move, clear } from '../client/hirsch/plan.js'
 import { seats, company, availableSeats } from '../client/tavern.js'
+import { finishes } from '../client/hirsch/finishes.js'
+import { landmarks, expression } from '../client/hirsch/expressions.js'
+import { avatarProfile } from '../client/avatarColors.js'
 
 test('Lichtfurt study preserves every player seat, story guest and musician', () => {
   assert.equal(places.length, seats.length)
@@ -64,4 +67,52 @@ test('Movement slides along the stage and cannot cross a counter on a slow frame
   const q = { x: 4, z: 0 }
   move(q, 0.82, -7)
   assert.ok(q.z > -1.65 && q.x > 4.8 && clear(q.x, q.z))
+})
+
+test('Inn textures and copper coordinates are present on the exported model', () => {
+  for (const [material, [w, h]] of Object.entries(finishes)) {
+    assert.equal(w === 0, h === 0)
+    const file = material === 'wax' ? 'cloth' : material
+    const data = readFileSync(new URL('../client/hirsch/' + file + '.webp', import.meta.url))
+    assert.equal(data.toString('ascii', 8, 12), 'WEBP')
+    assert.equal(data.readUInt32LE(4) + 8, data.length)
+  }
+  const bytes = readFileSync(new URL('../client/hirsch/sudkessel.glb', import.meta.url))
+  const model = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)))
+  const copper = model.meshes.flatMap((m) => m.primitives).find((p) => model.materials[p.material].name === 'Kupfer')
+  const uv = model.accessors[copper.attributes.TEXCOORD_0]
+  assert.equal(uv.type, 'VEC2')
+  const data = model.bufferViews[uv.bufferView]
+  const start = 28 + bytes.readUInt32LE(12) + (data.byteOffset || 0) + (uv.byteOffset || 0)
+  assert.ok(
+    Array.from({ length: uv.count }, (_, i) => bytes.readFloatLE(start + i * (data.byteStride || 8))).some(
+      (u) => u >= 4
+    )
+  )
+})
+
+test('Independent eyelids preserve the singer’s mouth animation and the patrons’ face landmarks', () => {
+  assert.deepEqual(landmarks(avatarProfile('elf-mage-f')).toArray(), [21, 86, 18, 125])
+  assert.deepEqual(landmarks(avatarProfile('ranger')).toArray(), [21, 101, 18, 147])
+  assert.deepEqual(landmarks(avatarProfile('orc-mage-f')).toArray(), [21, 90, 26, 131])
+  function face(i) {
+    const material = {
+      name: 'Mat_Face',
+      customProgramCacheKey: () => 'voice',
+      onBeforeCompile: (s) => (s.uniforms.vowel = { value: 0.5 }),
+    }
+    const tick = expression({ traverse: (visit) => visit({ material }) }, { look: { race: 1, gender: 1 } }, i)
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' }
+    material.onBeforeCompile(shader)
+    assert.equal(shader.uniforms.vowel.value, 0.5)
+    return { tick, pose: shader.uniforms.expression.value }
+  }
+  const a = face(0),
+    b = face(1)
+  a.tick(2.686)
+  b.tick(2.686)
+  assert.equal(a.pose.x, 1)
+  assert.equal(b.pose.x, 0)
+  a.tick(2.9)
+  assert.equal(a.pose.x, 0)
 })

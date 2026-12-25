@@ -341,6 +341,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     ['/hirsch.html', 'text/html; charset=utf-8'],
     ['/hirsch/hirsch.glb', 'model/gltf-binary'],
     ['/hirsch/sudkessel.glb', 'model/gltf-binary'],
+    ['/hirsch/paving.webp', 'image/webp'],
     ['/bossMusic/orcChief/crown.mp3', 'audio/mpeg'],
     ['/foley/wing.mp3', 'audio/mpeg'],
     ['/art/vorschau.webm?v=110', 'video/webm'],

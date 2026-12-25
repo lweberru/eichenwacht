@@ -21,7 +21,7 @@ copper = material('Kupfer', (.68,.215,.075),.78,.27)
 gold = material('Messing', (.91,.55,.18),.82,.25)
 iron = material('Eisen', (.09,.048,.027),.57)
 oak = material('Mooreiche', (.105,.041,.018))
-antler = material('Schnitzerei', (.72,.39,.135),.19)
+antler = material('Schnitzerei', (.48,.235,.082),.14)
 cream = material('Elfenbein', (.9,.74,.49))
 parts = {}
 
@@ -49,6 +49,13 @@ def lathe(rows,m,x=0,y=0):
                 faces.append((a,b,b+n,a+n))
     data=bpy.data.meshes.new(m.name)
     data.from_pydata(pts,[],faces)
+    # Per-corner coordinates keep the last quad from stretching over the seam.
+    uv=data.uv_layers.new(name='UVMap')
+    turns=4 if max(r for z,r in rows) > .5 else 1
+    for face in data.polygons:
+        row,j=divmod(face.index,n)
+        for k,(du,dv) in enumerate([(0,0),(1,0),(1,1),(0,1)]):
+            uv.data[face.loop_start+k].uv=((j+du)*turns/n,rows[row+dv][0]*.78)
     obj=bpy.data.objects.new(m.name,data)
     bpy.context.collection.objects.link(obj)
     add(obj,m)
@@ -104,12 +111,13 @@ save('sudkessel.glb')
 # Faceted oak carving in relief. Local centre at the stag's eyes.
 sphere((0,0,-.18),(.6,.11,.73),oak)
 sphere((0,-.15,-.38),(.23,.18,.43),antler)
-sphere((0,-.27,-.04),(.225,.216,.33),antler)
-sphere((0,-.43,-.22),(.15,.193,.18),antler)
-sphere((0,-.575,-.215),(.119,.06,.076),iron)
+sphere((0,-.27,-.04),(.213,.228,.315),antler)
+sphere((0,-.443,-.232),(.129,.203,.203),antler)
+sphere((0,-.603,-.27),(.097,.05,.058),iron)
 for s in [-1,1]:
-    sphere((s*.139,-.44,.016),.036,iron)
+    sphere((s*.131,-.45,.016),.031,iron)
     branch([(s*.135,-.246,.05,.058),(s*.307,-.272,.173,.086),(s*.445,-.228,.246,.004)],antler)
+    branch([(s*.208,-.338,.093,.017),(s*.307,-.344,.173,.044),(s*.41,-.27,.231,.002)],oak)
     for path in [
         [(.103,.14,.065),(.225,.357,.053),(.49,.471,.044),(.764,.666,.032),(.925,.931,.003)],
         [(.226,.355,.043),(.273,.605,.028),(.208,.76,.002)],

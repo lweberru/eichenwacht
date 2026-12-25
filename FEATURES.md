@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.13 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.14 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -8,7 +8,12 @@
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
-## Rundgang in Lichtfurt · 1.3.13
+## Rundgang in Lichtfurt · 1.3.14
+
+- [x] W05b mit strukturierten Materialien, eingearbeiteten Hirschmotiven, Schatten der Einrichtung, bewegten Kontaktschatten und abgestimmtem Fenster- und Kerzenlicht. Die Gäste blinzeln und bewegen Wangen und Mundwinkel. Der Gesang behält seine eigenen Zeitmarken.
+- [x] 1.209 Tests und Handbuchprüfung bestanden. Rundgang, Tageswechsel, Musik, Pause, manueller und automatischer Liedwechsel in WebKit und Chromium geprüft. Gleichzeitige Touchpunkte in Chromium getestet. Die Abnahme auf einem echten iPad Air steht aus.
+
+### Erste begehbare Fassung · 1.3.13
 
 - [x] [W01 bis W05](docs/WIRTSHAEUSER.md) als [begehbare 3D-Vorschau](https://eichenwacht.klue.de/hirsch.html). Eichenbögen, Rundtresen, Braukessel, Herd, fünf Tische, 23 Figuren und die vier Lieder mit Gesang. Wechsel zwischen Tag und Nacht, fünf Blickpunkte, freie Bewegung und Leistungsanzeige.
 - [x] 1.207 Tests einschließlich Handbuchprüfung bestanden. Rundgang, Bildschirmtasten, Musik und Liedwechsel in Chromium und WebKit, Zweifingersteuerung in Chromium geprüft. Die zusätzliche Wegeprüfung bis zum hinteren Fenster ist bestanden.

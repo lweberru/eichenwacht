@@ -1,3 +1,4 @@
+import { expression } from './expressions.js'
 import * as T from '../vendor/three.module.min.js'
 import { instrumentTools } from '../models.js'
 import { preloadAvatar } from '../realisticHero.js'
@@ -7,31 +8,52 @@ import { troupe, tables, friends } from './plan.js'
 
 const { sin, cos, PI } = Math
 const styleNames = ['shop.inn', 'mira', 'bent', 'lene', 'tamo', 'adelheid']
-export async function company(scene) {
+export async function company(scene, footfalls) {
   const tools = instrumentTools()
   const styles = troupe.map(patronStyle).concat(styleNames.map((name) => residents3D[name]))
+  const singer = troupe.findIndex((p) => p.action === 'tambourine')
+  styles[singer].kit.look.cut = 2
   await Promise.all(styles.map(({ kit }) => preloadAvatar('', kit, kit.weapon)))
   const actors = styles.map((style, i) => {
     const actor = residentModel(troupe[i]?.id || styleNames[i - troupe.length], style)
     if (!actor) throw Error('Figur fehlt')
+    actor.traverse((n) => {
+      n.castShadow = false
+    })
     scene.add(actor)
     return actor
   })
-  const voice = sing(actors[16]),
+  const voice = sing(actors[singer]),
+    faces = actors.map((a, i) => expression(a, styles[i].kit, i)),
     roll = dice(scene, tools)
   const band = troupe.map((p, i) => {
     const actor = actors[i]
     actor.position.set(p.x, p.seat == null ? 0.414 : 0.023, p.z)
-    actor.rotation.y = p.a
+    // The players around the empty place turn towards the newcomer.
+    const turn = p.seat === 24 ? 0.37 : p.seat === 26 ? -0.39 : 0
+    actor.rotation.y = p.a + turn
     const play = performanceFor(actor, p, i, tools)
     const right = arm(actor, 'r'),
       left = arm(actor, 'l')
     const prop = actor.children.at(-1)
     return (t, beat, applause) => {
       play(t, beat)
+      if (p.action === 'flute') {
+        prop.position.y -= 0.107
+        right(-0.398, prop.position.y - 0.093, 0.335)
+        left(-0.041, prop.position.y - 0.048, 0.283)
+      }
       if (p.seat != null) {
         const clapping = applause > 0 && i % 3 !== 0
         prop.visible = !clapping
+        if (!clapping && p.action === 'eat') {
+          // Keep the spoon below the nose, even for the orc's longer jaw.
+          const spoon = prop.position
+          const raise = T.MathUtils.smoothstep(spoon.y, 0.95, 1.31)
+          spoon.y -= 0.107 * raise
+          spoon.z += 0.06 * raise
+          right(spoon.x - 0.087, spoon.y - 0.082 * raise, spoon.z - 0.02 + 0.047 * raise)
+        }
         if (clapping) {
           const dx = 0.045 + 0.15 * (1 + sin(17 * t + i)) * 0.5
           left(dx, 1.14, 0.42)
@@ -105,6 +127,7 @@ export async function company(scene) {
     stride = 0
   return (t, beat, applause, eye, dt) => {
     voice(beat?.syllable ?? 0)
+    for (const pose of faces) pose(t)
     roll(t)
     for (const raise of toast) raise(t)
     for (const [i, play] of band.entries()) {
@@ -134,6 +157,8 @@ export async function company(scene) {
     waitress.position.set(0.15 + 1.23 * sin(u), 0.015, 2.38 + 2.94 * cos(u))
     waitress.rotation.y = Math.atan2(1.23 * cos(u), -2.94 * sin(u))
     waitress.visible = distance.subVectors(waitress.position, eye).setY(0).lengthSq() > 0.52
+    footfalls[0].copy(waitress.position)
+    if (!waitress.visible) footfalls[0].x = 100
     waitress.animate(t, 1, 0, 0, 0, 0.84, stride)
     tray.position.set(0, 1.12 + 0.018 * sin(9.7 * t), 0.438)
     serveLeft(0.246, tray.position.y - 0.031, 0.397)
@@ -142,6 +167,7 @@ export async function company(scene) {
     for (const [i, actor] of [dancer, partner].entries()) {
       const q = t * 0.63 + i * PI
       actor.position.set(8.36 + 0.56 * sin(q), 0.028 + 0.028 * cos(2 * a), 5.63 + 0.56 * cos(q))
+      footfalls[i + 1].copy(actor.position)
       actor.rotation.y = q + PI
       actor.strolling = true
       actor.animate(t, 0.5, 0, 0, 0, 0.46, a)

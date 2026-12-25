@@ -924,6 +924,8 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 
 [Begehbare 3D-Vorschau für Lichtfurt](https://eichenwacht.klue.de/hirsch.html) · [Konzept der sieben Schänken](docs/WIRTSHAEUSER.md)
 
+Am **Tresen** siehst du die Maserung des Hirschzeichens und das gehämmerte Kupfer des Braukessels. An **Tisch 5** lassen sich die Gesichter bei Tageslicht und Kerzenschein vergleichen. Auf der **Bühne** tritt die Band vor bestickten Hirschwappen auf.
+
 Laufe mit dem Steuerkreis links unten oder W A S D und ziehe im Bild zum Umsehen. Unten gelangst du direkt zu fünf Orten. Über **♫** spielt die Band ihre vier Lieder, über **☀** wird es Nacht. Die Vorschau läuft ohne Anmeldung und unabhängig vom Spiel. Im Spiel bleibt die bisherige Gaststube mit allen Aktionen erhalten.
 
 ### Ein Abend im stillen Hirsch

@@ -15,6 +15,7 @@ Unter geschnitzten Eichenbögen fällt kühles Tageslicht auf einen kupfernen Br
 - [x] W03 · Skelette und Requisiten der Gäste, Ausschank, Bedienung und Bewegung im Raum.
 - [x] W04 · Fünfköpfige Band, Liedwechsel, Gesangsgeste, Takt, Strophen und Reaktionen.
 - [x] W05 · Unabhängige 3D-Vorschau, freie Bewegung mit Kollision, Tastatur, Maus und Touch, Kameraplätze, Leistungsanzeige und Browserprüfung.
+- [x] W05b · Licht, Materialien und Mimik in Lichtfurt überarbeiten.
 - [ ] W05 Abnahme · Auf echtem iPad Air Licht, Lesbarkeit, Gangbreiten, Klang und Bildzeiten prüfen. Mit der bisherigen [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#shop-inn) vergleichen. Erst danach die weiteren Orte ausarbeiten.
 - [ ] W06 · Sechs eigene Grundrisse samt regionaler Einrichtung, Tageslicht, Außenblick und Bewegung nach der Tabelle unten.
 - [ ] W07 · Gemeinsame Raumdaten für Server, Minikarte und beide 3D-Ansichten einbinden. Spielstände, Interaktionen und Wege in beiden Sprachen an allen Orten prüfen, sichern und veröffentlichen.
@@ -30,13 +31,21 @@ Prüfstand vom 25. Dezember 2026. Lokal Chromium und WebKit mit 3D-Ausgabe, Kame
 - Die fünf Musiker, zwölf Tisch- und Tresengäste, Wirtin, Bedienung, Tanzpaar und zwei anstoßende Gäste ergeben 23 Figuren. Die Würfel auf Tisch fünf sind eine Animation. Echte Würfelrunden, auftragsabhängige Szenen, wechselnde Sitzplätze, Sprachwahl und Kaufaktionen gehören erst in die Spielintegration.
 - Die Bedienung geht auf einem festen Rundweg. Bei unmittelbarer Kameranähe wird sie ausgeblendet. In W07 den Weg auf die tatsächlichen Spieler abstimmen. Noch kein serverseitiger Umbau, keine Konten und kein Speichern im Rundgang.
 
+### W05b · Lichtfurt vor der Abnahme · 1.3.14
+
+- Vom Eingang aus auf die Lichtschächte, die unregelmäßigen Steinplatten und die Schatten der Bedienung achten. Am Tresen in beide Richtungen umsehen. Der Braukessel trägt gehämmertes Kupfer mit eigener UV-Abwicklung, der Hirsch eine Holzmaserung.
+- Auf der Bühne liegen Teppich und Fransen vor dem Leinenvorhang. Die Hirschwappen greifen das Zeichen der Schänke auf. Beim Singen bewegt sich der Mund unabhängig von Wangen und Lidern. An Tisch fünf sind die Gesichter dem freien Platz zugewandt. Der Tageswechsel zeigt den Unterschied zwischen Fensterlicht und den warmen Lichtinseln.
+- [Oberflächen](../client/hirsch/finishes.js) laden acht [KI-Texturen](wirtshaus/Bildvorgaben.md) nur für den Rundgang. Eine Schattenkarte für die feste Einrichtung wird beim Aufbau berechnet. Für die Bedienung und das Tanzpaar laufen weiche Kontaktschatten mit. Statische Schatten der Musiker sind auf die Bühnenpositionen abgestimmt.
+- [Mimik](../client/hirsch/expressions.js) verwendet die vorhandenen Gesichter. Die Bezugspunkte richten sich nach Volk, Modell und Kapuze. Bewegte Mundwinkel, Blinzeln, Lichtreflexe und abgemilderte Spitzlichter sind auf den Rundgang beschränkt. Für eine spätere Änderung der Gesichtsprojektion die Bezugspunkte mit [avatarColors.js](../client/avatarColors.js) abgleichen.
+- Vor W06 an einem echten iPad Air Helligkeit bei Tag und Nacht, erste Ladezeit, Bildzeiten mit Musik und den Rundgang mit zwei Fingern prüfen. Die WebGL-Tests mit Softwaregrafik ersetzen diese Abnahme nicht.
+
 ### Dateien und Reproduktion
 
 | Aufgabe | Einstieg |
 |---|---|
 | Standorte, Sitze und Kollision | [plan.js](../client/hirsch/plan.js) übernimmt Sitz- und Gästeidentitäten aus [tavern.js](../client/tavern.js). Die Raumkoordinaten der Vorschau sind separat. |
 | Halle, Möbel, Hopfen, Kamin | [hall.js](../client/hirsch/hall.js), [furniture.js](../client/hirsch/furniture.js), [details.js](../client/hirsch/details.js) |
-| Licht und Leistung | [workshop.js](../client/hirsch/workshop.js) fasst gleiche Grundkörper als Instanzen zusammen und zeichnet Licht- und Kontaktflächen einmal beim Aufbau. [atmosphere.js](../client/hirsch/atmosphere.js) ergänzt Tageslicht, sieben lokale Lichter, bewegte Laternen, Funken und Dampf. Fernbewegungen werden seltener aktualisiert. |
+| Licht und Leistung | [workshop.js](../client/hirsch/workshop.js) fasst gleiche Grundkörper als Instanzen zusammen und zeichnet Licht- und Kontaktflächen einmal beim Aufbau. [atmosphere.js](../client/hirsch/atmosphere.js) ergänzt Tageslicht, acht lokale Lichter, bewegte Laternen, Funken und Dampf. Fernbewegungen werden seltener aktualisiert. |
 | Figuren und Musik | [company.js](../client/hirsch/company.js) verwendet die Skelette, Instrumente und Armausrichtung des Spiels. [visit.js](../client/hirsch/visit.js) steuert Kamera, Eingaben, Liedwechsel und Diagnose. |
 | Modelle | [brauerei.py](../tools/hirsch/brauerei.py) erzeugt beide GLBs mit Blender 4.5 aus Geometrie und Materialien. Die beiden Konzeptbilder dienen nur der Dokumentation. |
 

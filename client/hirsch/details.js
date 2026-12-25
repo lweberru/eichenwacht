@@ -42,7 +42,7 @@ export function details(scene, { box, orb, beam, cyl, part, pool, shadow, rnd, c
   for (const [x, y, z] of [
     [-9.83, 4.27, -1.52],
     [-2.15, 4.52, -1.5],
-    [1.98, 4.38, -1.97],
+    [1.52, 4.79, -1.97],
     [8.98, 4.56, -1.95],
     [-10.45, 3.65, 8.94],
     [-6.44, 4.85, 4.36],

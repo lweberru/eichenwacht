@@ -8,14 +8,16 @@ const oak = 0x87502b,
   cream = 0xffdca1,
   teal = 0x225251
 
-export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle }) {
+export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle, contact }) {
   function mug(x, y, z) {
+    contact(x, z, 0.17)
     cyl('oak', oak, x, y + 0.118, z, 0.09, 0.226)
     for (const h of [0.035, 0.203]) cyl('metal', pewter, x, y + h, z, 0.096, 0.029)
     orb('cloth', cream, x, y + 0.23, z, 0.09, 0.019, 0.09)
     part('loop', 'metal', pewter, x + 0.095, y + 0.125, z, 0.065, 0.078, 0.072)
   }
   function bottle(x, y, z) {
+    if (y < 1.15) contact(x, z, 0.16)
     const c = [0x47604c, 0x54211d, 0x987032, 0x344c47][Math.floor(rnd() * 4)]
     cyl('metal', c, x, y + 0.15, z, 0.084, 0.3)
     orb('metal', c, x, y + 0.29, z, 0.084, 0.084, 0.084)
@@ -24,12 +26,13 @@ export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle
     cyl('oak', oak, x, y + 0.491, z, 0.026, 0.03)
   }
   function plate(x, z, empty = false) {
-    cyl('stone', cream, x, 0.939, z, 0.207, 0.036)
+    contact(x, z, 0.32)
+    cyl('stone', 0xdbc39a, x, 0.939, z, 0.207, 0.036)
     part('loop', 'metal', gold, x, 0.96, z, 0.182, 0.182, 0.18, 0, PI / 2)
     if (!empty) {
-      orb('cloth', 0xa15120, x, 0.99, z, 0.164, 0.079, 0.105)
+      orb('cloth', 0xc78145, x, 0.99, z, 0.164, 0.079, 0.105)
       for (let j = -1; j <= 1; j++)
-        orb('cloth', 0xe8a056, x + j * 0.069, 1.055 - 0.014 * Math.abs(j), z, 0.016, 0.013, 0.067, 0.32)
+        orb('cloth', 0xffcd86, x + j * 0.069, 1.055 - 0.014 * Math.abs(j), z, 0.018, 0.021, 0.067, 0.32)
     }
     box('metal', pewter, x + 0.239, 0.931, z, 0.023, 0.014, 0.235)
     orb('metal', pewter, x + 0.24, 0.94, z - 0.115, 0.039, 0.013, 0.059)
@@ -104,9 +107,10 @@ export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle
     box('oak', wood, 5.57, 0.097 + i * 0.09, -1.85 - 0.396 * i, 7.16, 0.19 + i * 0.18, 0.403)
     box('metal', gold, 5.57, 0.177 + i * 0.18, -2.05 - 0.396 * i, 7.21, 0.03, 0.044)
   }
-  box('cloth', 0x8e3030, 4.52, 0.42, -4.47, 2.38, 0.026, 4.1)
+  box('rug', 0xffffff, 4.52, 0.42, -4.47, 2.38, 0.026, 4.1)
   for (let side of [-1, 1]) {
-    box('cloth', gold, 4.52 + side * 1.056, 0.437, -4.47, 0.062, 0.015, 4.12)
+    for (let j = 0; j < 11; j++)
+      box('cloth', 0xc59b63, 4.52 + side * (0.05 + j * 0.105), 0.404, -2.405, 0.06, 0.06, 0.078)
     for (let j = 0; j < 3; j++) candle(5.5 + side * (3.25 + j * 0.26), 0.414, -2.77, 0.27 + rnd() * 0.4)
   }
   for (let i = 0; i < 60; i++) {
@@ -117,20 +121,17 @@ export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle
       end ? teal : i % 3 ? 0xffdaa4 : 0xf1cf9d,
       x,
       2.46,
-      -6.8 + 0.036 * cos(i * PI),
-      0.185,
+      -6.8 + 0.046 * cos(i * PI),
+      0.214,
       4.23,
       0.035,
       i % 2 ? 0.54 : -0.54
     )
   }
-  box('oak', wood, 5.6, 4.58, -6.8, 8.48, 0.21, 0.23)
-  for (let i = -1; i <= 1; i++) {
-    const x = 5.56 + i * 1.74
-    box('cloth', teal, x, 3.87, -6.57, 0.76, 1.33, 0.047)
-    box('cloth', teal, x, 3.225, -6.57, 0.536, 0.536, 0.047, 0, 0, 0.785)
-    part('loop', 'metal', gold, x, 3.8, -6.514, 0.238, 0.238, 0.238)
-    part('leaf', 'metal', gold, x, 3.8, -6.496, 0.104, 0.298, 0.05)
+  box('oak', wood, 5.6, 4.58, -6.8, 8.48, 0.21, 0.32)
+  for (const x of [2.4, 5.56, 8.72]) {
+    box('banner', 0xffffff, x, 3.842, -6.57, 1.04, 1.335, 0.023)
+    for (let k = -4; k <= 4; k++) cyl('cloth', gold, x + k * 0.113, 3.142, -6.57, 0.013, 0.102)
   }
   // Tables and places, including one conspicuously empty setting at table five.
   for (const [j, [x, z]] of tables.entries()) {
@@ -141,10 +142,8 @@ export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle
     for (const h of [0.22, 0.68]) cyl('metal', gold, x, h, z, 0.239, 0.05)
     part('round', 'oak', wood, x, 0.827, z, 1.022, 0.135, 1.022)
     part('round', 'metal', dark, x, 0.846, z, 1.029, 0.042, 1.029)
-    for (let i = -5; i <= 5; i++) {
-      const w = 2 * Math.sqrt(1 - i * i * 0.0324)
-      box('oak', i % 2 ? 0xa05f31 : oak, x, 0.893, z + i * 0.18, w, 0.049, 0.177)
-    }
+    part('round', 'oak', 0x94613c, x, 0.889, z, 1.023, 0.058, 1.023, j * 0.71)
+    part('loop', 'metal', 0x906138, x, 0.853, z, 0.975, 0.975, 0.48, 0, PI / 2)
     candle(x - 0.18, 0.92, z - 0.2, 0.28 + rnd() * 0.24)
     bottle(x + 0.115, 0.92, z - 0.23)
     plate(x - 0.27, z + 0.57)

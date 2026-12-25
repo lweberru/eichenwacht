@@ -30,18 +30,26 @@ export function atmosphere(scene, tools) {
   const root = new T.Group()
   scene.add(root)
   scene.background = new T.Color(0x362322)
-  scene.fog = new T.FogExp2(0x634942, 0.031)
-  const sky = new T.HemisphereLight(0xffebd8, 0xd78d70, 1.02)
-  const sun = new T.DirectionalLight(0xffe6c6, 1.12)
-  sun.position.set(6, 9, 3)
+  scene.fog = new T.FogExp2(0x97857f, 0.029)
+  const sky = new T.HemisphereLight(0xe2edff, 0xffc399, 1.02)
+  const sun = new T.DirectionalLight(0xfff3e5, 1.12)
+  sun.position.set(4, 12, 4)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 0.1, far: 32 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.bias = -0.00015
+  sun.shadow.normalBias = 0.016
+  sun.shadow.radius = 2.8
   scene.add(sky, sun)
   const lamps = []
   for (const [x, y, z, c, p, r] of [
-    [-4.1, 3.54, -1, 0xffbb71, 21, 8],
-    [4.63, 3.52, -2.61, 0xffcf90, 21, 8],
+    [-3.85, 3.58, -0.96, 0xffc078, 17, 8],
+    [3.41, 3.97, -1.78, 0xffd095, 15, 8],
+    [7.28, 3.74, -2.91, 0xffc68a, 11, 6],
     [-10.92, 1.12, 0.6, 0xff8539, 10, 6],
-    [0, 6.6, 0.1, 0xaedaff, 17, 11],
-    [-8.75, 2.02, 7.36, 0xffc278, 4.7, 4.6],
+    [-1.2, 6.58, -0.64, 0xabcaff, 34, 11],
+    [-8.49, 1.82, 7.6, 0xffc288, 4.3, 4.6],
     [-3.68, 2.52, 4.27, 0xffaf55, 6, 5],
     [4.12, 2.46, 3.77, 0xffab5d, 6, 5],
   ]) {
@@ -79,6 +87,25 @@ export function atmosphere(scene, tools) {
   }
   const lanterns = []
   const ironwork = new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+  ironwork.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying vec2 casing;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncasing=uv;')
+    shader.fragmentShader =
+      'varying vec2 casing;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+      if(diffuseColor.r>.93){
+        vec2 st=(fract(casing*vec2(8.,1.))-.5)*2.;
+        float rim=smoothstep(.87,.99,abs(st.x));
+        float grille=1.-smoothstep(.0,.085,abs(abs(st.x)+abs(st.y)-1.));
+        diffuseColor.rgb=mix(vec3(1.,.36,.06),vec3(1.,.96,.72),1.-smoothstep(.12,1.,abs(st.y)));
+        diffuseColor.rgb*=1.-max(rim,.52*grille);
+      }else diffuseColor.rgb*=.5+.5*abs(cos(casing.x*6.28));
+    `
+      )
+  }
   const brass = 0xda9748
   tools.lantern = (x, y, z, top) => {
     const group = new T.Group()
@@ -107,10 +134,13 @@ export function atmosphere(scene, tools) {
     lanterns.push(group)
   }
   tools.candle = (x, y, z, h) => {
+    if (y > 0.9 && y < 1.15) tools.contact(x, z, 0.205)
     cyl('metal', 0x94582f, x, y + 0.027, z, 0.127, 0.054)
-    cyl('cloth', 0xfedcaf, x, y + h * 0.5, z, 0.062, h)
-    orb('light', 0xffec94, x, y + h + 0.083, z, 0.043, 0.115, 0.041)
-    shine(x, y + h + 0.08, z, 0.95)
+    cyl('wax', 0xfedcaf, x, y + h * 0.5, z, 0.062, h)
+    orb('light', 0xfff1b3, x, y + h + 0.073, z, 0.028, 0.074, 0.026)
+    cyl('oak', 0x271411, x, y + h + 0.021, z, 0.006, 0.052)
+    shine(x, y + h + 0.071, z, 0.53)
+    shine(x, y + h + 0.08, z, 1.24)
   }
   const steam = [],
     ashes = []
@@ -140,7 +170,22 @@ export function atmosphere(scene, tools) {
       o.position.set(x, y, z)
       o.rotation.y = angle
       o.traverse((child) => {
-        if (child.material) child.material.envMap = env
+        if (!child.material) return
+        child.castShadow = name === 'sudkessel'
+        child.receiveShadow = true
+        const mat = child.material
+        mat.envMap = env
+        if (mat.name === 'Schnitzerei' || mat.name === 'Mooreiche') {
+          mat.map = mat.bumpMap = tools.finishes.oak.map
+          mat.bumpScale = 0.0015
+          mat.roughness = 0.68
+        }
+        if (mat.name === 'Kupfer' || mat.name === 'Messing') {
+          mat.map = mat.bumpMap = tools.finishes.metal.map
+          mat.bumpScale = 0.003
+          mat.roughness = 0.32
+          mat.color.setHex(mat.name === 'Kupfer' ? 0xffb790 : 0xffefb8)
+        }
       })
       root.add(o)
     })
@@ -177,13 +222,13 @@ export function atmosphere(scene, tools) {
     root.add(beam)
   }
   function tick(t, day) {
-    daylight.opacity = 0.16 * day
-    sky.intensity = 0.35 + 0.43 * day
-    sun.intensity = 0.16 + day * 0.65
-    tools.finishes.glass.color.setScalar(0.16 + 0.93 * day)
+    daylight.opacity = 0.254 * day
+    sky.intensity = 0.45 + 0.39 * day
+    sun.intensity = 0.23 + day * 0.89
+    tools.finishes.glass.color.setScalar(0.09 + 1.04 * day)
     glow.opacity = 0.52 + 0.054 * sin(t * 8)
     for (const [i, [l, p]] of lamps.entries())
-      l.intensity = p * (i === 3 ? day : 1 + (i === 2 ? 0.14 : 0.036) * sin(t * 7.7 + i))
+      l.intensity = p * (i === 4 ? day : 1 + (i === 3 ? 0.14 : 0.036) * sin(t * 7.7 + i))
     lanterns.forEach((g, i) => {
       g.rotation.z = 0.034 * sin(1.04 * t + i * 2)
     })
