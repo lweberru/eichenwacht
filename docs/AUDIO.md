@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Bewegungsgeräusche und Leistungsanzeige live mit 1.3.10**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11**
 
 ## Die sieben Schänken · 1.3.6
 

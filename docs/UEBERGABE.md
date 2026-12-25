@@ -72,6 +72,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.11** aus [99c44f1](https://github.com/lweberru/eichenwacht/commit/99c44f11294030d7dde956a2b689febec09d8925) mit sechs neuen Orchesteraufnahmen für Kämpfe live. Alle 1.201 Tests einschließlich Handbuchprüfung bestanden. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) ist der Bereich **Kampf** auf Deutsch und Englisch verfügbar. Der Hörtest auf einem echten iPad Air steht noch aus.
+
+Die Weltsicherung wurde vor dem Neustart mit Prüfsumme geprüft und isoliert geladen. Danach waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `864202e01c8e…`. Alle sechs neuen MP3s und die geänderten Skript- und Stildateien stimmten mit der lokalen Fassung überein. Hörraum, mobile Darstellung und Wiedergabe in Chromium und WebKit geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Bewegungsgeräusche und Leistungsanzeige · 1.3.10
+
 Am **25. Dezember 2026** ging **1.3.10** aus [29ccaae](https://github.com/lweberru/eichenwacht/commit/29ccaae76f4d6acccdc1a76d9ed2cb54bb1c6d7f) mit sanfteren, abschaltbaren Bewegungsgeräuschen und erweiterter Leistungsanzeige live. 1.197 Tests einschließlich Handbuchprüfung bestanden. Die neue Einstellung unter **O → Ton & Stimme → Schritte & Hufe** gilt jeweils für diesen Browser. Die [Geräteprüfung](AUDIO.md) und die Auswertung eines natürlichen Aussetzers mit den neuen Messwerten stehen noch aus.
 
 Die Weltsicherung wurde über die Prüfsumme geprüft und isoliert geladen. Nach dem Neustart waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `ea79f299f70c…`. Deutsche und englische Seiten, Handbuch, Leistungslink, die acht geänderten Skript- und Stildateien und Teilabrufe der Effekte geprüft. Der [Hörraum](https://eichenwacht.klue.de/#hoerraum) lief per Touch in Chromium und WebKit. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
