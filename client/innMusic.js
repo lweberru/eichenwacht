@@ -1,4 +1,4 @@
-import { landscapes, overtures } from './recordings.js'
+import { battles, landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 
 // One streaming element per audio context. The browser handles range requests.
@@ -8,6 +8,9 @@ export function innMusic(ctx, host, output, gain, notify) {
   const cursors = new Map()
   let audio, source, volume, current, playing = false, blocked = false, paused = false
   let generation = 0
+  // Alternate pieces on successive encounters, but keep progressing through
+  // both of them even when an encounter lasts only a few seconds.
+  const battlePositions = new Map()
   // Alternate a regional recording with an entire piece from the resident
   // orchestra. Neither fighting nor stepping out of the region resets its turn.
   const orchestraTurn = new Set()
@@ -41,7 +44,12 @@ export function innMusic(ctx, host, output, gain, notify) {
   function stop() {
     generation++
     if (current && audio) {
-      if (audio.readyState && !audio.ended) current.cursor.time = audio.currentTime
+      if (current.battle) {
+        if (audio.ended || audio.readyState) {
+          const left = audio.duration - audio.currentTime
+          battlePositions.set(current.song, audio.ended || left < 6 ? 0 : audio.currentTime)
+        }
+      } else if (audio.readyState && !audio.ended) current.cursor.time = audio.currentTime
       audio.onended = audio.onplaying = audio.onwaiting = audio.onerror = audio.onloadedmetadata = audio.onpause = null
       audio.pause()
       audio.removeAttribute('src')
@@ -63,20 +71,30 @@ export function innMusic(ctx, host, output, gain, notify) {
     })
   }
   function select(station, lang, skip = false) {
-    if (!skip && current?.station === station && current?.lang === lang) return
+    if (!skip && current?.station === station) {
+      if (current.lang === lang) return
+      if (current.battle) {
+        current.lang = lang
+        notify()
+        return
+      }
+    }
     stop()
-    const list = region ? [landscapes[region]] : station === 'gate' ? overtures : innPrograms[station]
+    const battle = Object.hasOwn(battles, station)
+    const list = battle ? battles[station] : region ? [landscapes[region]] :
+      station === 'gate' ? overtures : innPrograms[station]
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
-    if (skip) {
+    if (!battle && skip) {
       cursor.index = (cursor.index + 1) % list.length
       cursor.time = 0
     }
     const song = list[cursor.index]
+    if (battle) cursor.index = (cursor.index + 1) % list.length
     const entry = {
-      station, lang, song, cursor, level: region === 'market' ? .72 : .85,
-      grace: ctx.currentTime + (region ? .36 : .8),
+      station, lang, song, cursor, battle, level: region === 'market' ? .72 : .85,
+      grace: ctx.currentTime + (battle ? .2 : region ? .36 : .8),
     }
     current = entry
     const path = song.path || './innSongs/' + song.id + lang + '.mp3'
@@ -89,21 +107,26 @@ export function innMusic(ctx, host, output, gain, notify) {
         source.connect(volume)
       }
       audio.onloadedmetadata = () => {
-        if (cursor.time && cursor.time < audio.duration) audio.currentTime = cursor.time
+        if (current !== entry) return
+        const time = battle ? battlePositions.get(song) : cursor.time
+        if (time && time < audio.duration) audio.currentTime = time
       }
       audio.onended = () => { if (entry === current) next() }
-      audio.onplaying = () => { if (!paused && !audio.paused) audible(true) }
+      audio.onplaying = () => { if (current === entry && !paused && !audio.paused) audible(true) }
       audio.onwaiting = () => {
+        if (current !== entry) return
         if (playing) entry.grace = 0
         audible(false)
       }
       audio.onpause = () => {
+        if (current !== entry) return
         if (audio.paused && !paused && !audio.ended) {
           blocked = true
           audible(false)
         }
       }
       audio.onerror = () => {
+        if (current !== entry) return
         entry.failed = true
         audible(false)
       }
@@ -162,6 +185,10 @@ export function innMusic(ctx, host, output, gain, notify) {
       return !!region && orchestraTurn.delete(region)
     },
     schedule(station, lang) {
+      // Crossing the snow line while chasing an enemy must not restart
+      // the stream. Dungeon transitions can still switch immediately.
+      if (current?.battle && current.station !== 'deepFight' &&
+          (station === 'fight' || station === 'frostFight')) station = current.station
       station = border(station)
       if (station == null || orchestraTurn.has(region)) {
         if (current) stop()

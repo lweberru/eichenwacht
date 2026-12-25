@@ -1,4 +1,4 @@
-import { landscapes, overtures } from './recordings.js'
+import { battles, landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 import { rootMusic } from './rootMusic.js'
 
@@ -11,8 +11,8 @@ const title = find('.record h3'), label = find('.record small'), note = find('.c
 const player = find('audio'), stopButton = find('.record button')
 const trailer = document.querySelector('#preview-video')
 const towns = ['Lichtfurt','Frostwacht','Dornhafen','Goldhain','Falkenfels','Weidenbrück','Hochquell']
-const categories = [text('Orchester','Orchestra'),text('Wirtshaus','Tavern'),text('Weltboss','World boss'),text('Geräusche','Sounds')]
-const pictures = ['schlosspark','gefaehrten','gegner','magie']
+const categories = [text('Orchester','Orchestra'),text('Wirtshaus','Tavern'),text('Weltboss','World boss'),text('Geräusche','Sounds'),text('Kampf','Battle')]
+const pictures = ['schlosspark','gefaehrten','gegner','magie','mantikor']
 const effects = [
   ['breath','Drachenatem','Dragon breath'], ['wing','Flügelschlag','Wingbeat'],
   ['roar','Brüllen','Roar'], ['fire','Feuerstoß','Fire blast'],
@@ -153,6 +153,12 @@ function show(index) {
     track(text('Drachenhort · Geräuschszene','Dragon lair · Soundscape'),'./recordings/lair.mp3')
     note.textContent = text('Vom Marktplatz bis zum Eispass. Hör dir die KI-generierten Aufnahmen für Eichenwacht an.',
       'From the market square to the ice pass. Listen to the AI-generated recordings for Eichenwacht.')
+  } else if (mode === 4) {
+    for (const list of Object.values(battles)) {
+      for (const song of list) track(song[text('de','en')], song.path)
+    }
+    note.textContent = text('Je zwei KI-generierte Stücke für das offene Land, den Norden und die Verliese.',
+      'Two AI-generated tracks each for the open country, the north and the dungeons.')
   } else if (mode === 1) {
     select(towns,town,text('Ort','Town'),value=>town=value)
     select(['Deutsch','English'],Number(lang==='en'),text('Gesang','Vocals'),value=>lang=value?'en':'de')

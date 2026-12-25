@@ -214,3 +214,78 @@ test('Regional endings and skips rotate through local arrangements, with a fallb
   assert.equal(music.instrumental.gain.value, 1)
   assert.equal(music.title(), '')
 })
+
+test('Short encounters alternate tracks without losing exploration or either battle position', () => {
+  const { music, instances } = setup()
+  music.schedule('wood', 'de')
+  const a = instances[0]
+  a.currentTime = 31
+  assert.ok(music.schedule('fight', 'de'))
+  assert.match(a.src, /thorn\.mp3$/)
+  a.currentTime = 17
+  music.schedule('frostFight', 'de')
+  assert.match(a.src, /thorn\.mp3$/)
+  music.schedule('fight', 'en')
+  assert.equal(music.title(), 'The Thorn Guard')
+  assert.equal(a.currentTime, 17)
+  music.schedule('wood', 'en')
+  a.onloadedmetadata()
+  assert.equal(a.currentTime, 31)
+  music.schedule('fight', 'en')
+  assert.match(a.src, /ford\.mp3$/)
+  a.currentTime = 21
+  music.schedule('wood', 'en')
+  music.schedule('fight', 'en')
+  a.onloadedmetadata()
+  assert.equal(a.currentTime, 17)
+  music.next()
+  a.onloadedmetadata()
+  assert.equal(a.currentTime, 21)
+  assert.equal(instances.length, 1)
+})
+
+test('Battle changes on ending, skip and dungeon entry. Stale events cannot interrupt a new stream', () => {
+  const { music, instances } = setup()
+  music.schedule('frostFight', 'de')
+  const a = instances[0]
+  assert.match(a.src, /ice\.mp3$/)
+  const late = [a.onwaiting, a.onerror, a.onended, a.onloadedmetadata]
+  a.currentTime = a.duration
+  a.onended()
+  assert.match(a.src, /wolf\.mp3$/)
+  music.next()
+  a.onloadedmetadata()
+  assert.equal(a.currentTime, 0)
+  music.schedule('deepFight', 'de')
+  assert.match(a.src, /vault\.mp3$/)
+  assert.equal(music.finishedPiece(), false)
+  a.currentTime = 7
+  for (const fn of late) fn()
+  assert.equal(music.title(), 'Die Gruftwache')
+  assert.equal(a.currentTime, 7)
+  assert.equal(music.schedule(undefined, 'de'), false)
+  assert.equal(a.src, '')
+  music.schedule('deepFight', 'de')
+  assert.match(a.src, /ember\.mp3$/)
+  music.suspend(true)
+  assert.ok(a.paused)
+  music.suspend(false)
+  assert.equal(music.title(), 'Aschenschwur')
+})
+
+test('A stalled battle stream releases the orchestra and the next encounter can play normally', () => {
+  const { music, instances } = setup()
+  music.schedule('fight', 'de')
+  const a = instances[0]
+  a.onwaiting()
+  assert.equal(music.schedule('fight', 'de'), false)
+  assert.equal(music.instrumental.gain.value, 1)
+  a.onplaying()
+  assert.equal(music.instrumental.gain.value, 0)
+  a.onerror()
+  assert.equal(music.schedule('fight', 'de'), false)
+  music.schedule('coast', 'de')
+  music.schedule('fight', 'de')
+  assert.match(a.src, /ford\.mp3$/)
+  assert.ok(music.title())
+})

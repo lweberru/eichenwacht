@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.10 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.11 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Kampfmusik · 1.3.11
+
+- [x] Sechs KI-generierte Orchesteraufnahmen mit zusammen 8 Minuten und 58 Sekunden Musik. Zwei pro Kampfregion, im [Hörraum](https://eichenwacht.klue.de/#hoerraum) einzeln unter **Kampf** anhörbar.
+- [x] Stückwechsel, Fortsetzung bei kurzen Kämpfen, Vorrang für den Wurzelkönig und Rückkehr zur vorherigen Musik. Bei Ladeproblemen stehen die sechs bisherigen Kampfarrangements zur Verfügung.
+- [x] 1.201 Tests einschließlich Handbuchprüfung bestanden. Touchbedienung, Wiedereinstieg, verspätete Lieferung und fehlende Audiodatei in Chromium und WebKit geprüft.
+- [ ] Auf dem iPad Air Musikwechsel, Lautstärke der Warnungen und Bildzeiten in einer Folge kurzer Kämpfe vergleichen.
 
 ## Bewegungsgeräusche und Aussetzer · 1.3.10
 
@@ -386,7 +393,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Fertigkeiten unterwegs | Flöte für Reichweite, Laute für Wirkung, Gesang ohne Instrument. Verbergen und Schleichen, Dietrichübung am Markt, Kochen am Feuer oder Ofen. Nur Gold, Holz und Eisenerz bei Diebstahl, mit persönlichen Sperrzeiten. | Skills, C, K |
 | Spuren und Kartografie | Leuchtende Pfotenspuren in der Welt und Richtung auf der Karte. Vermessung kann zu einer Truhe führen. Besuchszeiten pro Gebiet, langsame Abdunklung ab 14 bis 56 Tagen je nach Kartografie. Erkundung bleibt gespeichert. | Skills, M |
 | Zauberbereitschaft | Kreisförmige Abklinganzeige auf Zauberbuchaktionen, Spruchleiste, Schnellplätzen und Angriffsrad | B, Leisten |
-| Musik | Sechzehn eigene Stücke für Orte, Tageszeit und Reisen sowie sechs neu arrangierte Kampfstücke. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
+| Musik | Je sechs Orchesteraufnahmen für Erkundung und Kampf. Das lokale Orchester spielt sechzehn Orts- und Reisestücke sowie sechs Kampfarrangements. Melodie, Gegenstimme, Bass, Begleitung und Schlagwerk aus 86 aufgenommenen Tönen in Stereo mit Raumhall. Titelanzeige, Stückwechsel und Fortsetzung nach einem Kampf | [Musik](README.md#musik), O → Lautstärke |
 | Wetter und Tageslicht | Automatisch 65 % Sonne, 15 % Wind, 15 % Regen, 5 % Gewitter. Ein voller Tag umfasst 18 helle Minuten, je eine Minute Dämmerung und vier dunkle Minuten | Uhr unter der Minikarte |
 | Schwimmende Begleiter | Fünf Bodentiere paddeln mit eigener Wasserlage und Wellen. Auf Brücken und Eis laufen sie. Schnee-Eule und Lindwurm bleiben in der Luft. Auf- und Absteigen bleibt auf V | H, V |
 | Klang und Wetter | Schritte auf verschiedenen Böden, Wind, Wasser, Regen, Donner, Magie, Kampf, Handwerk und entfernungsabhängige Kreaturenlaute bis 18 m. Eigene Laute für Angriff, Spezialangriff und Treffer. Gleichzeitige Rufe werden nach Art des Lautes begrenzt. Drei Lautstärkeregler, Tonprobe auf der Startseite, erneute Freigabe nach Unterbrechungen, manueller Neustart und Standardpegel. | Startseite, O → Lautstärke |

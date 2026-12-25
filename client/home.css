@@ -1266,6 +1266,7 @@ kbd {
   .listening { grid-template-columns: minmax(0, 1fr) }
   .record { min-height: 218px }
   .listen-modes { display:grid; grid-template-columns:1fr 1fr }
+  .listen-modes button:last-child:nth-child(odd) { grid-column: 1 / -1 }
   .collection button { padding: 8px; font-size: .875rem }
   .listen-tracks button { gap: 6px }
 }

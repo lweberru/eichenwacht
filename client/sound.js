@@ -9,6 +9,7 @@ import { innMusic } from './innMusic.js'
 import { venues } from './provinces.js'
 import { diagnostics } from './performanceMeter.js'
 import { language } from './i18n.js'
+import { battles } from './recordings.js'
 import { landscapeFor, sceneFor } from './music.js'
 import { species } from './depths.js'
 import { pavingAt } from './streets.js'
@@ -214,7 +215,11 @@ export function soundscape(host = window) {
       concert.schedule(undefined, language())
       return
     }
-    const program = area === 'gate' ? 'gate' : area.startsWith('tavern') ? station : landscapeFor(area)
+    let program = landscapeFor(area)
+    if (area.startsWith('tavern')) program = station
+    else if (area === 'gate') program = area
+    // Avoid starting an extra battle download while the boss layers load.
+    else if (Object.hasOwn(battles, area) && (!rootLevel || roots.failed)) program = area
     const stream = concert.schedule(program, language())
     if (!stream) band.schedule(area, wasPlaying || streaming, concert.finishedPiece)
     streaming = stream

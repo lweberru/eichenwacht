@@ -174,3 +174,20 @@ test('All settlements, wards, ferries and outdoor scenes map to the available re
     assert.ok(statSync(new URL('../client/' + song.path, import.meta.url)).size > 1e6)
   }
 })
+
+test('Each battle region has two distinct bilingual streams and keeps its fallback arrangements', async () => {
+  const { battles } = await import('../client/recordings.js')
+  const { statSync } = await import('node:fs')
+  const paths = new Set()
+  for (const p of [{x:85,z:0}, {x:0,z:-330}, {x:depths[0].x,z:24}]) {
+    const area = sceneFor(p, { combat: 1 })
+    assert.equal(battles[area].length, 2)
+    assert.equal(programs[area].length, 2)
+    for (const song of battles[area]) {
+      assert.ok(song.en && song.de)
+      assert.ok(statSync(new URL('../client/' + song.path, import.meta.url)).size > 1000000)
+      paths.add(song.path)
+    }
+  }
+  assert.equal(paths.size, 6)
+})

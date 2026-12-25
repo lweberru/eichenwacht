@@ -13,3 +13,20 @@ export const landscapes = {
   frost: { path:'./recordings/frost.mp3', de:'Die Wacht am Eispass', en:'Watch at the Ice Pass' },
   mist: { path:'./recordings/mist.mp3', de:'Lichter im Moor', en:'Lights on the Moor' },
 }
+
+// Same keys as the three combat programmes in music.js. Stream only the
+// current recording. The local arrangements remain available offline.
+export const battles = {
+  fight: [
+    { path:'./recordings/thorn.mp3', de:'Die Dornengarde', en:'The Thorn Guard' },
+    { path:'./recordings/ford.mp3', de:'Überfall an der Furt', en:'Ambush at the Ford' },
+  ],
+  frostFight: [
+    { path:'./recordings/ice.mp3', de:'Frostspeere', en:'Frost Spears' },
+    { path:'./recordings/wolf.mp3', de:'Wolfsbanner', en:'Wolf Banner' },
+  ],
+  deepFight: [
+    { path:'./recordings/vault.mp3', de:'Die Gruftwache', en:'The Crypt Guard' },
+    { path:'./recordings/ember.mp3', de:'Aschenschwur', en:'Ashen Oath' },
+  ],
+}

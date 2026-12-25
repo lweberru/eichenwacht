@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Regionale Kampfmusik · 1.3.11
+
+[H06 mit Titeln und Prüfstand](AUDIO.md) · `client/music.js` wählt die Kampfregion. `client/sound.js` gibt dem Wurzelkönig Vorrang und übergibt die Region an `client/innMusic.js`. Die sechs Aufnahmen aus `client/recordings.js` sind im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Kampf** einzeln verfügbar. `client/battle.js` bleibt für die Gebietsauswahl und die sechs bisherigen Arrangements bei Ladeproblemen erforderlich. Tests in `tests/music.test.js` und `tests/innMusic.test.js`. Offen bleiben die Hörabnahme auf dem iPad Air und eigene Musik für weitere Weltbosse.
+
 ## Aussetzer untersuchen · 1.3.10
 
 [Messlink und Lesebeispiele](../README.md#die-grafik-vergleichen) · Ein iPad Air zeigte bei hoher Grafikstufe in 30 Sekunden Höchstwerte von 3.484 ms Bildabstand, 3.486 ms RTT und 3.489 ms Paketabstand bei höchstens 3,5 ms Serverarbeit und 52 ms Takt. Das spricht für eine Pause in der Verarbeitung des Spieltabs. Die alten Spitzen sind unabhängig und belegen keine Ursache. In einer isolierten Welt dauerten 1.200 Kampfschritte mit vier Testfiguren und acht Wölfen jeweils höchstens 6,56 ms einschließlich der Erstellung der Weltupdates. Netzwerk, Datenträger und das echte Tablet waren nicht Teil dieser Messung.

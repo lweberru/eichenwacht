@@ -196,6 +196,21 @@ python3 tools/audio/foley.py client/foley
 
 Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 500 bis 1.000 Effektvarianten und 20 bis 30 Klanglandschaften ist eine Planungshilfe.
 
+## H06 · Regionale Kampfmusik · 1.3.11
+
+| Kampfgebiet | Erstes Stück | Zweites Stück |
+|---|---|---|
+| Offenes Land | Die Dornengarde · 90 s | Überfall an der Furt · 90 s |
+| Eisland | Frostspeere · 88 s | Wolfsbanner · 90 s |
+| Verliese | Die Gruftwache · 90 s | Aschenschwur · 90 s |
+
+- [x] Die [Titelliste](../client/recordings.js) versorgt Spiel und Hörraum auf Deutsch und Englisch. Sechs KI-generierte Instrumentalstücke mit Sound. Die leisen Abschnitte von „Die Dornengarde“ und „Aschenschwur“ wurden angehoben, die Pause in „Frostspeere“ gekürzt und alle Enden ausgeblendet. Stereo mit 48 kHz, MP3 mit variabler Bitrate, 11,76 MiB insgesamt. Gemessen −19,33 bis −18,76 LUFS und höchstens −3,40 dBTP.
+- [x] [Spielton](../client/sound.js) nutzt die bisherigen drei Kampfregionen. [Abspieler](../client/innMusic.js) verwendet ein gemeinsames Medienelement, keine zusätzliche dekodierte Musikbank. Erst bei Kampfbeginn lädt das benötigte Stück. Ein Wechsel über die Schneegrenze innerhalb desselben Kampfes lässt es weiterlaufen. Der Wurzelkönig behält Vorrang. Beim Laden seiner Spuren startet kein zusätzlicher Abruf einer Kampfaufnahme.
+- [x] Automatischer Wechsel am Stückende, beim nächsten Kampf und über „Nächstes Stück“. Getrennte Abspielpositionen pro Titel im Arbeitsspeicher. Weniger als sechs Sekunden Restzeit führen beim nächsten Einsatz zum Neustart. Keine Änderung an Spielständen. Der Rückfall auf die bisherigen Arrangements ist nach 200 ms Ladefrist oder bei einem Fehler möglich.
+- [x] Mit Chromium und WebKit alle sechs Titel einzeln angespielt und den Weg von der Ortsmusik über Kampf, Verlies und Wurzelkönig zurück geprüft. Bei verzögertem Abruf der „Dornengarde“ war „Jagd im Farn“ am Ausgang messbar. Bei HTTP 404 für „Überfall an der Furt“ spielte „Hufschlag“. Der Hörraum lädt beim Öffnen keine MP3s.
+- [ ] Geräteprüfung bei hoher Grafikstufe. Mehrere kurze Gefechte, ein längerer Kampf mit Flächenzaubern und eine Bosswarnung auf Lautsprechern und Kopfhörern. Bei Aussetzern die Leistungsanzeige innerhalb von 30 Sekunden festhalten.
+- [ ] Weitere Weltbosse haben noch keine eigene mehrstufige Musik. Vor der nächsten Produktion das Verhältnis von Kampfmusik und Warnsignalen am Gerät bewerten.
+
 ## Technische Übergabe
 
 Das bestehende System nutzt [music.js](../client/music.js) für die Szenen, [orchestra.js](../client/orchestra.js) für Instrumente, Raum und Taktplanung sowie [sound.js](../client/sound.js) für Effekte, Monster, Mischung und Wiederanlauf. Die 16 Ortsstücke und sechs Kampfstücke bleiben erhalten. Siehe [Quellen](../THIRD_PARTY.md#instrumente-und-musik), [Musiktests](../tests/music.test.js) und [Audiotests](../tests/audio.test.js).
