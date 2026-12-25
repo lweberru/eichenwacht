@@ -1,8 +1,25 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 produziert · Gesang und Klangentscheidungen offen**
+**25. Dezember 2026 · H01 bestätigt · H02 Wirtshauslieder aufgenommen und lokal integriert**
 
-Der nächste Chat beginnt bei H02. Das neue Wirtshauslied hat eine Partitur und eine animierte Band. Für die Freigabe fehlen eine gesungene Aufnahme und der Spieltest. Der letzte Live-Stand ist 1.3.5.
+## Die sieben Schänken · 1.3.6
+
+**Gesang mit CHiAKi (DiffSinger)**. Jeder Ort hat vier eigene Kompositionen mit jeweils vier Strophen, Refrain und Instrumentalteilen. Es gibt je eine singbare deutsche und englische Fassung. Die Sammlung dauert je Sprache 68:48 Minuten. „Der siebte Krug“ erzählt in den neuen Strophen von der Mutter am Fenster und vom Platz für den Heimkehrer. Der Ausgang der Quest bleibt offen.
+
+| Wirtshaus | Dauer | Titel in Spielreihenfolge |
+| --- | ---: | --- |
+| Lichtfurt · Zum stillen Hirsch | 9:16 | Der siebte Krug / The Seventh Mug (2:02)<br>Die Mühle lacht / The Miller's Reel (2:37)<br>Fünf Augen aus Holz / Five Wooden Eyes (2:04)<br>Unter der Brücke / Under the Bridge (2:33) |
+| Frostwacht · Zur weißen Eule | 10:16 | Ruf der weißen Eule / White Owl Calling (2:23)<br>Das Lied der Erzklopfer / Iron in the Wall (2:45)<br>Äpfel im Eis / Apples on Ice (2:07)<br>Nordlicht über Glas / A Ribbon in the Sky (3:01) |
+| Dornhafen · Zum goldenen Anker | 9:20 | Salz auf dem Ärmel / Salt on My Sleeve (2:40)<br>Der König der Möwen / King of the Gulls (2:00)<br>In der Tiefe schlägt die Uhr / The Bell Below (2:28)<br>Das Fass mit den Beinen / A Barrel on the Run (2:12) |
+| Goldhain · Zum Kronenkelch | 10:05 | Der Imker und die Krone / Honey for a Crown (2:06)<br>Rosen vor dem Tor / Roses at the Gate (3:12)<br>Des Bäckers List / The Baker's Bargain (2:06)<br>Wenn die Kerzen kürzer sind / When the Candles Burn Low (2:41) |
+| Falkenfels · Zur Falkenfeder | 9:10 | Feder im Wind / Feather on the Wind (2:11)<br>Hufschlag am Pass / Hooves on the Pass (2:27)<br>Zwei Schatten am Seil / Two on the Rope (2:22)<br>Pfeif auf den Zoll / Whistle at the Toll (2:10) |
+| Weidenbrück · Zum Schilfboot | 9:47 | Der Brückenbauer / Oak and Willow (2:49)<br>Tanz der Frösche / The Frogs' Wedding (2:01)<br>Schilfmeer / The Reed Sea (2:23)<br>Der Wald gibt Antwort / Answer in the Wood (2:34) |
+| Hochquell · Zum letzten Licht | 10:54 | Wo die Quelle singt / Where the Spring Sings (2:22)<br>Der letzte Docht / The Last Wick (3:42)<br>Die Ziege auf dem Dach / The Goat on the Roof (1:58)<br>Bis die Pässe offen sind / Till the Pass Is Clear (2:52) |
+
+- [x] [Vier Titel je Ort](../client/innPrograms.js), [Abspieler](../client/innMusic.js), [Mischungen und Zeitmarken](../client/innSongs/) und [Tests](../tests/innMusic.test.js). Der Client lädt pro aktivem Titel einen Stereomix und die passende kleine Zeitdatei. Pro Sitzung merkt er sich Titel und Position je Schänke. Der Wechsel der Spielsprache behält die Position bei. „Nächstes Stück“ springt zum nächsten Lied. Nach dem vierten beginnt die örtliche Folge erneut.
+- [x] Die Lautstärke bleibt am Musikregler. Dialoge und Spracherkennung senken die Musik wie bisher. Bei Ladeproblemen stehen die bisherigen Instrumentalprogramme einschließlich der Varianten der Hafenquest bereit. Der Bühnentakt folgt der Wiedergabeposition. Die Sängerin reagiert mit Kopf und Schellentrommel auf die Silben, beim Sprechen pausiert die Gesangsgeste.
+- [x] Alle 56 MP3s auf Länge, Pegel, Credits, Zeitmarken, unterschiedliche Melodien und vorhandene Gesangszeilen geprüft. Stichproben angehört. Isolierter Test in Chromium und WebKit mit allen sieben Orten, Sprachwechsel, Rückkehr, Stummschaltung, Titelende und Überspringen. Das private Album liegt als `H02/Wirtshaus/Wirtshaus.html` mit dem Ordner `Lieder` daneben vor. Arbeitsdateien für weitere Fassungen liegen lokal in `work/h02/album/`.
+- [ ] Hörabnahme auf dem iPad Air, insbesondere bei Hintergrundwechsel, Unterbrechungen, Kampfwechsel und Sprachwiedergabe. Die deutsche Aussprache kann einen Akzent haben. Es gibt noch keine Bewegung einzelner Lippenformen. Die Spielwelt läuft weiterhin auf 1.3.5.
 
 ## H01 · So vergleichen wir
 
@@ -74,7 +91,7 @@ Klassisches Fantasy-Orchester bildet die gemeinsame Sprache. Nordische Klangfarb
 | 0:56 | Krug · CUDA | −24,95 LUFS |
 | 0:58 | Krug · Sound | −25,02 LUFS |
 
-### Wirtshauslied „Der siebte Krug“
+### Vorstudie zum Wirtshauslied „Der siebte Krug“
 
 Das Lied knüpft an Elva Sturm und „Ein Licht für die Heimkehr“ an. Ihr Vater ist auf der Morgenstern ausgelaufen. Das silberne Segel und die Laterne über der Bühne verbinden die Verse mit der Geschichte. Der Ausgang der Quest bleibt offen. Die Schänke „Zum stillen Hirsch“ in Lichtfurt ist die erste Spielstätte.
 
@@ -93,9 +110,7 @@ Das Lied knüpft an Elva Sturm und „Ein Licht für die Heimkehr“ an. Ihr Vat
 - [x] **Theresa geprüft.** [Vintage German b.2.2 von zimtroeschen](https://germancvcv.weebly.com/voicebanks.html). Originalarchiv mit 1.198.326.206 Bytes und SHA-256 `19f79db38923e4bbdb17dfae421f0f896ef07c13d9118483e16b85f0cf596208` verifiziert. Maßgeblich ist `ReadMe.txt`, Terms of Use 1–7. Eigene nichtkommerzielle Lieder sind mit Nennung von Theresa erlaubt. Credit „Gesang mit Theresa – Vintage German, Stimme von zimtroeschen“. Vor kommerzieller Verwendung Kontakt aufnehmen und Projekt beschreiben. Bibliothek und geänderte Fassungen nur mit ausdrücklicher Erlaubnis weitergeben. Vor einer offenen Weiterlizenzierung des Mixes in Forks den Umfang klären.
 - [x] **CHiAKi geprüft.** [CHiAKi v1.8.3 und Nutzungsbedingungen](https://chiaki.ch/en/character/chiaki), mitgelieferte `Singers/Chiaki/terms.txt` im [CLI-Paket v1.4.0](https://github.com/chiakich/OpenUtau-chiaki/releases/tag/v1.4.0). Eigene Lieder inklusive Spielmusik und Werbung auch kommerziell kostenfrei. Bei Veröffentlichung die Singstimme nennen, etwa „Gesang mit CHiAKi (DiffSinger)“. Keine eigenständige Weitergabe der Bibliothek. Für das Einbetten des Modells gelten weitere Bedingungen. Für die Schänken ist nur der Mix vorgesehen.
 - [x] **Privater Stimmenvergleich am 25. Dezember 2026.** `H02/Stimmenvergleich.html` bietet vier Refrains mit gleichbleibender Studioband, 24 Gesangsnoten und je 22 s bei −14,9 LUFS. In `work/h02/vocal/theresa` liegen die mit WORLD gerenderten Varianten A (Normal, sing2.py mit leerem TINT) und B (Normal mit Dark bei „hinein“ und „Leitstern“, sing.py). In `work/h02/vocal/chiaki` liegen die angepassten DiffSinger-Projekte `fifth.ustx` und `english.ustx` mit eigenen Lautangaben für Deutsch und einer singbaren englischen Textfassung. WAV und MP3 auf Pegel und Länge geprüft. Wechsel und Zeilensprünge mit Touch in Chromium und WebKit getestet. Originalstimmen, Modelle, Arbeitsdateien und Hörproben bleiben privat.
-- [ ] **Stimme und Sprache abnehmen.** „Ab Gesang“ und Wechsel beim Hören nutzen. Besonders „weit ins Land“, „Heimweg“ und „Leitstern“ prüfen. Erst nach Auswahl die Strophen und den vollständigen Mix produzieren. Die Dialogstimme der Figur bleibt unabhängig.
-- [ ] **Abnahme und Spieltest.** Aufnahme gegen Silben und Atempausen hören. Bei freier Phrasierung die Zeitmarken an die Aufnahme anpassen. Stimme und Ensemble als gemeinsamen Stereomix mit kurzer Hallfahne exportieren. Getrennte Spuren im Studio behalten. Die Spielwelt lädt nach Freigabe nur den komprimierten Mix und die Einsätze der aktuellen Bühne. Beim Laden die laufende Musik bis zum passenden Übergang fortsetzen, Dopplungen vermeiden.
-- [ ] **Bühnensteuerung.** Im isolierten Test die Audioposition in `orchestra.js` auf Takt, Schlag und aktive Silbe abbilden. Für Mund und Atem der Sängerin nur die Intervalle der tatsächlich spielenden Stimme verwenden. Bei Musik aus, Dialog, Titelsprung, Raumwechsel und Fehlern die Gesangsgeste beenden. Im Instrumentalteil spielt sie Schellentrommel. Fehlende Aufnahme überspringt das Lied. Bei einer Rückkehr übernimmt die Audiozeit die Animation. Derzeit gibt es Taktbewegungen und eine separate Textprobe, noch keine Lippensynchronisation.
+- [x] **Auswahl am 25. Dezember 2026.** CHiAKi für beide Sprachen. Die Refrain-Aufnahmen der Hörprobe bleiben in den zwei langen Fassungen erhalten. Die Dialogstimme der Figur bleibt unabhängig. Aktueller Stand im Abschnitt „Die sieben Schänken“.
 
 ### H02 erneut produzieren
 

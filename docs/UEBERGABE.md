@@ -8,7 +8,9 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## In Arbeit · Musik und Sounddesign
 
-[Hörproben und Arbeitsplan](AUDIO.md) · H01 insgesamt bestätigt. H02 enthält den Instrumentenvergleich, ein Siegesmotiv, den Krugvergleich und „Der siebte Krug“. Die fünfköpfige Band ist im Quellcode für alle sieben Schänken vorbereitet. Das Lied hat einen singbaren deutschen Text und eine abgestimmte Partitur. Für die Wirtshausstimme hat der Betreiber Variante B gewählt. Die Produktion soll lokal und kostenlos bleiben, die Stimmbibliothek privat. Der private Vergleich in `H02/Stimmenvergleich.html` enthält den Refrain mit Theresa Vintage in zwei Klangfarben sowie CHiAKi auf Deutsch und Englisch. Die Bedingungen für die Stimmbanken sind in AUDIO.md dokumentiert. Die vier Hörproben liefen in Chromium und WebKit. Nächster Schritt ist die Auswahl von Stimme und Sprache vor der Aufnahme der Strophen. Private Exporte liegen außerhalb von Git. Die Live-Welt bleibt auf 1.3.5. Die nächste Veröffentlichung des Spielclients muss die Versionsnummer anheben.
+[Hörproben und Arbeitsplan](AUDIO.md) · H01 bestätigt. Entwicklungsstand 1.3.6 enthält 28 Wirtshauslieder auf Deutsch und Englisch mit CHiAKi (DiffSinger). Die fünfköpfige Band spielt pro Ort vier exklusive Titel. Die Simulationswelt und Spielstände bleiben unverändert. Einstieg über `client/innPrograms.js`, `client/innMusic.js`, `client/sound.js` und `tests/innMusic.test.js`. Die fertigen Mischungen mit Zeitmarken liegen in `client/innSongs/`. Gesangsbibliotheken, Einzelspuren und Studioprojekte bleiben privat. Der lokale Hörvergleich liegt in `H02/Wirtshaus/Wirtshaus.html`.
+
+Alle 1.176 automatisierten Tests in drei Blöcken bestanden. Das Album und der Spielton wurden unter Chromium und WebKit geprüft. Als Nächstes auf einem echten iPad Air die Verständlichkeit der Strophen, Lautstärke und Wiederaufnahme nach Unterbrechungen beurteilen. Vor dem Live-Update Sicherung und Freigabe berücksichtigen. Live ist weiterhin 1.3.5. Die nächsten Musikarbeiten ab H03 sind davon unabhängig.
 
 ## Ortseingänge und Tablet-Bedienung · 1.3.5
 

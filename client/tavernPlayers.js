@@ -146,11 +146,13 @@ function performanceFor(actor, p, i, tools) {
   const rest = { weight: 1, r: [-0.21, 0.42, 0.36], l: [0.24, 0.48, 0.36] }
   actor.innActivity = rest
   return (t, barPosition) => {
-    const a = seated || barPosition == null ? t * PI * 2 * 0.7 : barPosition * PI * 2
+    const phase = barPosition?.phase ?? barPosition
+    const singing = p.action === 'tambourine' && !actor.speech ? barPosition?.syllable || 0 : 0
+    const a = seated || phase == null ? t * PI * 2 * 0.7 : phase * PI * 2
     const beat = sin(a)
     const u = (t * 0.126 + i * 0.618) % 1,
       raise = actor.speech ? 0 : T.MathUtils.smoothstep(u, 0.23, 0.39) * (1 - T.MathUtils.smoothstep(u, 0.51, 0.69))
-    rest.nod = seated ? 0.104 * cos(u * PI * 4) - 0.25 * raise : beat * 0.16
+    rest.nod = seated ? 0.104 * cos(u * PI * 4) - 0.25 * raise : beat * 0.16 - singing * 0.105
     rest.gaze = 0.36 * sin(t * 0.65 + i) * (1 - raise)
     rest.yaw = seated ? 0.127 * sin(t * 0.85 + i) : 0.092 * cos(a)
     actor.animate(t, 0, 0)
@@ -180,7 +182,7 @@ function performanceFor(actor, p, i, tools) {
       left(0.34, prop.position.y - 0.075, 0.32)
       right(bow.position.x - 0.086, bow.position.y - 0.31, 0.414)
     } else if (p.action === 'tambourine') {
-      const shake = sin(4*a)
+      const shake = sin(4*a) * (1 - 0.6 * singing)
       prop.position.set(0.196 + 0.038*shake, y - 0.482 + 0.055*beat, 0.403)
       prop.rotation.set(0.16, -0.48 + 0.18*shake, 0.24*beat)
       left(prop.position.x + 0.12, prop.position.y - 0.055, 0.45)

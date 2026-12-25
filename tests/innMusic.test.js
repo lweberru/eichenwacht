@@ -1,0 +1,135 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { innMusic } from '../client/innMusic.js'
+import { innPrograms } from '../client/innPrograms.js'
+import { settlements, venues } from '../client/provinces.js'
+import '../client/world.js'
+
+test('Four exclusive bilingual songs per inn, complete media and ordered singer cues', () => {
+  const dir = new URL('../client/innSongs/', import.meta.url)
+  const stations = venues.filter((o) => o.kind === 'inn').map((o) => o.station)
+  assert.equal(innPrograms.length, 7)
+  assert.equal(innPrograms.length, settlements.length)
+  assert.deepEqual(stations, innPrograms.map((_, i) => i))
+  assert.equal(readdirSync(dir).length, 112)
+  const titles = new Set(), hashes = new Set(), ids = new Set()
+  for (const list of innPrograms) {
+    assert.equal(list.length, 4)
+    for (const track of list) {
+      ids.add(track.id)
+      let de
+      for (const lang of ['de', 'en']) {
+        assert.ok(track[lang])
+        titles.add(track[lang])
+        const file = track.id + lang
+        const data = readFileSync(new URL(file + '.mp3', dir))
+        assert.ok(data.length > 1500000)
+        assert.ok(data.subarray(0, 2048).includes('CHiAKi'))
+        hashes.add(createHash('sha256').update(data).digest('hex'))
+        const timing = JSON.parse(readFileSync(new URL(file + '.json', dir)))
+        assert.ok(timing.duration > 115 && timing.bar > 1 && timing.bar < 3)
+        assert.deepEqual([...new Set(timing.lines.map(([, code]) => code))].sort(), ['1','2','3','4','C'])
+        assert.ok(timing.lines.filter(([, code]) => code === 'C').length >= 2)
+        assert.ok(timing.cues.length > 135)
+        let previous = 0
+        for (const [start, end] of timing.cues) {
+          assert.ok(end > previous && start < end && end < timing.duration * 1000)
+          previous = end
+        }
+        if (de) {
+          assert.equal(timing.duration, de.duration)
+          assert.deepEqual(timing.lines, de.lines)
+        } else de = timing
+      }
+    }
+  }
+  assert.equal(ids.size, 28)
+  assert.equal(hashes.size, 56)
+  assert.equal(titles.size, 56)
+})
+
+function setup() {
+  const instances = []
+  class Audio {
+    currentTime = 0
+    readyState = 1
+    duration = 150
+    constructor() { instances.push(this) }
+    play() {
+      if (this.block) return Promise.reject({ name: 'NotAllowedError' })
+      this.paused = false
+      this.onplaying()
+      return Promise.resolve()
+    }
+    load() { this.currentTime = 0 }
+    removeAttribute() { this.src = '' }
+    pause() { this.paused = true }
+  }
+  const gain = () => ({ connect() {}, disconnect() {}, gain: { setTargetAtTime(v) { this.value = v } } })
+  const fetch = async () => ({ok:true, json: () => ({bar:2, cues:[[2000,2400]]})})
+  const music = innMusic({ currentTime: 0, createMediaElementSource: gain }, { Audio, fetch }, {}, gain, () => {})
+  return { instances, music }
+}
+
+test('Room, language, playback, skip, return and mute share one stream and the music bus', async () => {
+  const { instances, music } = setup()
+  music.schedule(undefined,'de')
+  assert.equal(instances.length, 0)
+  assert.ok(music.schedule(0,'de'))
+  const a = instances[0]
+  assert.match(a.src,/01de\.mp3$/)
+  await new Promise(resolve => setImmediate(resolve))
+  a.currentTime = 2.2
+  assert.ok(music.beat().syllable > .99)
+  a.currentTime = 3
+  assert.deepEqual(music.beat(), {phase:.5,syllable:0})
+  music.schedule(0,'en')
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,3)
+  assert.match(music.title(),/Seventh Mug/)
+  for (const id of ['02','03','04','01']) {
+    a.onended()
+    assert.ok(a.src.endsWith(id+'en.mp3'))
+  }
+  music.next()
+  a.currentTime = 45
+  music.schedule(6,'en')
+  assert.match(a.src,/25en\.mp3$/)
+  music.schedule(undefined,'en')
+  assert.equal(a.src,'')
+  music.schedule(0,'en')
+  a.onloadedmetadata()
+  assert.equal(a.currentTime,45)
+  music.suspend(true)
+  assert.ok(a.paused)
+  assert.equal(music.title(),'')
+  music.suspend(false)
+  assert.ok(!a.paused)
+  assert.equal(instances.length,1)
+  music.dispose()
+  assert.equal(a.src,'')
+})
+
+test('Buffering, browser autoplay and load errors leave the instrumental fallback available', async () => {
+  const { music, instances } = setup()
+  music.schedule(1,'en')
+  const a = instances[0]
+  a.onwaiting()
+  assert.equal(music.instrumental.gain.value,1)
+  a.onplaying()
+  assert.equal(music.instrumental.gain.value,0)
+  a.block = true
+  music.next()
+  await Promise.resolve()
+  assert.equal(music.title(),'')
+  a.block = false
+  music.activate()
+  assert.ok(music.title())
+  a.onerror()
+  assert.equal(music.instrumental.gain.value,1)
+  assert.equal(music.schedule(1,'en'),false)
+  music.next()
+  assert.match(a.src,/07en\.mp3$/)
+})

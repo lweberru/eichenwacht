@@ -2,6 +2,9 @@ import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
 import { bar } from './tavern.js'
+import { innMusic } from './innMusic.js'
+import { venues } from './provinces.js'
+import { language } from './i18n.js'
 import { sceneFor } from './music.js'
 import { species } from './depths.js'
 import { pavingAt } from './streets.js'
@@ -16,6 +19,9 @@ export function soundscape(host = window) {
     bus = {},
     area = 'gate',
     band,
+    concert,
+    station,
+    venueId,
     active = false,
     weather = 'sun',
     wind,
@@ -75,7 +81,8 @@ export function soundscape(host = window) {
     if (!ctx) return 'Musik und Effekte'
     if (document.hidden || ctx.state !== 'running') return 'Spielton pausiert · zum Fortsetzen tippen'
     if (!levels.music) return 'Spielton aktiv · Musik aus'
-    return band?.title() ? '♫ ' + band.title() : 'Spielton aktiv'
+    const title = concert?.title() || band?.title()
+    return title ? '♫ ' + title : 'Spielton aktiv'
   }
   function notify() {
     for (const fn of subscribers) fn()
@@ -148,12 +155,15 @@ export function soundscape(host = window) {
     src.stop(t + len + 0.03)
   }
   function score() {
-    if (ctx?.state !== 'running' || document.hidden || !enabled || !levels.music) return
+    const silent = ctx?.state !== 'running' || document.hidden || !enabled || !levels.music
+    concert?.suspend(silent)
+    if (silent) return
     if (!band) {
-      band = orchestra(ctx, host, bus.music, gain, instruments, notify)
+      concert = innMusic(ctx, host, bus.music, gain, notify)
+      band = orchestra(ctx, host, concert.instrumental, gain, instruments, notify)
       band.load()
     }
-    band.schedule(area)
+    if (!concert.schedule(area.startsWith('tavern') ? station : undefined, language())) band.schedule(area)
   }
   function mixLevels() {
     if (!ctx || ctx.state === 'closed') return
@@ -176,6 +186,8 @@ export function soundscape(host = window) {
   }
   function release() {
     host.clearInterval(timer)
+    concert?.dispose()
+    concert = null
     band?.dispose()
     band = null
     if (ctx) {
@@ -208,6 +220,7 @@ export function soundscape(host = window) {
     timer = host.setInterval(score, 120)
   }
   function start() {
+    concert?.activate()
     if (!Context || document.hidden || !enabled || ctx?.state === 'running') return
     failed = false
     try {
@@ -614,6 +627,11 @@ export function soundscape(host = window) {
   function follow(p, sky, mount, state) {
     if (ctx?.state !== 'running') return
     area = sceneFor(p, state)
+    if (p?.room?.venue !== venueId) {
+      venueId = p?.room?.venue
+      station = venueId ? venues.find((v) => v.id === venueId && v.kind === 'inn')?.station : undefined
+    }
+    if (p?.room?.kind === 'inn' && !venueId) station = 0
     const t = ctx.currentTime
     if (area.startsWith('tavern')) taproom(p,t)
     if (p && listener && active) {
@@ -659,7 +677,7 @@ export function soundscape(host = window) {
   }
   return {
     start,
-    innBeat: () => enabled && levels.music ? band?.innBeat() : undefined,
+    innBeat: () => enabled && levels.music ? concert?.beat() ?? band?.innBeat() : undefined,
     async playSpeech(buffer, rate, signal) {
       start()
       const output = ctx
@@ -690,7 +708,7 @@ export function soundscape(host = window) {
       }
     },
     nextSong() {
-      if (enabled && levels.music) band?.skip()
+      if (enabled && levels.music && !concert?.next()) band?.skip()
     },
     setMicDuck(mode) {
       const next = mode === 'talking' ? 'talking' : mode === 'idle' ? 'idle' : 'off'

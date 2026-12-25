@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.5 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.6 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -9,6 +9,11 @@
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
 ## Verfügbar und spielbar
+
+### Die sieben Schänken · 1.3.6
+
+- [x] 25. Dezember 2026 · 28 exklusive Wirtshauslieder in zwei Sprachen mit CHiAKi. Je vier Titel pro Ort und 68:48 Minuten pro Sprache. [Programm und Prüfstand](docs/AUDIO.md).
+- [x] 1.176 automatisierte Tests in drei Blöcken bestanden. Wiedergabe in der isolierten Testwelt mit Chromium und WebKit geprüft. Aktueller Live-Stand bleibt 1.3.5.
 
 ### Ortseingänge und Tablet-Bedienung · 1.3.5
 
@@ -477,8 +482,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Zusätzliche Schlossräume.
 - [x] 25. Dezember 2026 · [Musik und Sounddesign H02](docs/AUDIO.md) im Entwicklungsstand. H01 bestätigt, eigener Hornruf, Siegesfassung, Fiedler und Sängerin mit Schellentrommel auf allen sieben Bühnen. 1.172 Spieltests bestanden. Liedblatt in Chromium und WebKit geprüft. Noch kein Live-Update.
 - [x] 25. Dezember 2026 · Wirtshausgesang, Variante B. Getrennte Gesangsnoten und erster Refrain für eine lokale Stimmprobe vorbereitet. 15 Musik- und Audiotests bestanden. Die drei bisherigen MIDI-Exporte bleiben bytegleich.
-- [x] 25. Dezember 2026 · [Private Gesangsproben](docs/AUDIO.md) für „Der siebte Krug“ mit Theresa Vintage und CHiAKi. Bedingungen für die Singstimmen geprüft. Vier Refrains mit Band auf gleiche Lautheit abgestimmt, Stimmenwechsel und Zeilensprünge in Chromium und WebKit getestet. Auswahl, vollständiges Lied und Spieltest offen. Live bleibt 1.3.5.
-- [ ] „Der siebte Krug“ mit der gewählten Gesangsstimme bewerten. Gesang, Silbenanimation und den fertigen Mix vor einem Release im Spiel und am iPad testen.
+- [x] 25. Dezember 2026 · [Private Gesangsproben](docs/AUDIO.md) für „Der siebte Krug“ mit Theresa Vintage und CHiAKi. Bedingungen für die Singstimmen geprüft. Vier Refrains mit Band auf gleiche Lautheit abgestimmt, Stimmenwechsel und Zeilensprünge in Chromium und WebKit getestet. Auswahl und lange Fassungen sind im Entwicklungsstand 1.3.6 enthalten. Live bleibt 1.3.5.
+- [ ] Die neuen Programme auf dem iPad Air vor dem Live-Update anhören und bei Unterbrechungen prüfen.
 - [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 

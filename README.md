@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.6** · Sieben Wirtshäuser spielen jeweils vier eigene Lieder mit Gesang von CHiAKi (DiffSinger). Die Band singt in der gewählten Spielsprache. [Alle Titel und Spielzeiten](docs/AUDIO.md).
+
 **Neu in 1.3.5** · Am Adlertor in Falkenfels und am Frosttor in Frostwacht führt die Poststraße zwischen den Pfeilern hindurch. In Falkenfels stehen Bäckerei und Wirtshaus auf gegenüberliegenden Straßenseiten.
 
 Auf Tablets liegen die drei Spezialangriffe nebeneinander über Sprung und Hauptangriff. Rechts wirkt ein Tipp auf einen Zauber direkt. Tippe den gewünschten Gegner direkt an. Ohne Ziel wirken Angriffszauber in Blickrichtung. **Skills → Schlafen & Figur wechseln** erscheint, wenn du dort schlafen kannst.
@@ -300,13 +302,13 @@ Der Spielserver spricht die Texte mit [Piper und den Sprachmodellen MLS für Deu
 
 Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
-Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus folgen auf den ersten Tanz „Sieben Fenster, sieben Lichter“ und „Der tanzende Krug“. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
+Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
 
 | Ort | Erstes Stück |
 | --- | --- |
 | Anmeldung | Am Mondbrunnen |
 | Ortschaft und Wohnhaus | Frühmarkt in Lichtfurt |
-| Wirtshaus | Funken auf dem Dielenboden |
+| Zum stillen Hirsch in Lichtfurt | Der siebte Krug |
 | Thronsaal und Haus mit Gildenstein | Die Halle der Eide |
 | Kutsche und offenes Land | Hinter den Hügeln |
 | Küste, Hafen und Schiff | Salz im Wind |
@@ -893,7 +895,7 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 
 [Sieh dich in der Gaststube um und hör der Band zu](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Über **Musik an** hörst du in der Galerie die Stücke aus dem Spiel. Wähle **Tisch**, **Tresen** oder **Bühne**, um näher heranzurücken.
 
-Im Entwicklungsstand spielen auf allen sieben Bühnen fünf Figuren. Ein Fiedler und eine Sängerin mit Schellentrommel ergänzen Laute, Trommel und Flöte. Die Sängerin begleitet den Takt. Ihr Lied [„Der siebte Krug“](docs/AUDIO.md) ist für eine eigene Aufnahme vorbereitet. Der bisherige Spielton bleibt bis zur Abnahme erhalten.
+Laute, Trommel, Flöte, Fiedel und Sängerin mit Schellentrommel spielen im Stillen Hirsch „Der siebte Krug“, „Die Mühle lacht“, „Fünf Augen aus Holz“ und „Unter der Brücke“. Nach einem kurzen Gang nach draußen hörst du in derselben Sitzung an deiner letzten Stelle weiter. Die anderen sechs Schänken haben jeweils vier andere Lieder. Wechselst du die Spielsprache, singt die Band ab derselben Stelle auf Deutsch oder Englisch.
 
 Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen kannst du einfach losgehen. Bei der nächsten Anmeldung stehst du wieder am Eingang.
 

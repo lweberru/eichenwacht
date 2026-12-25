@@ -90,7 +90,10 @@ function viewpoint(id) {
 for (const b of document.querySelectorAll('[data-seat]')) b.onclick = () => viewpoint(b.dataset.seat)
 function concert(on) {
   playing = on
-  if (on) audio ||= soundscape()
+  if (on && !audio) {
+    audio = soundscape()
+    audio.listen()
+  }
   audio?.mute(!on)
   get('listen').textContent = label(on ? 'Musik aus' : 'Musik an')
   get('listen').setAttribute('aria-pressed', String(on))
