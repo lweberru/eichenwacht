@@ -108,6 +108,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.20** aus [4643825](https://github.com/lweberru/eichenwacht/commit/4643825c5563384647b06e98b1443b7ea9b424f0) mit Build `363f5f8ec193…` live. 1.226 Tests und Handbuchprüfung bestanden. Lagerfeuer, Doppeltipp und Schlafen in Chromium (DE und EN) und WebKit (DE) per Touch geprüft. Das lange Ziel im Sanktum der Sterne war auf 1.280, 1.024 und 690 Pixel Breite vollständig lesbar. Die Karte blieb im Hoch- und Querformat mit gespeicherter Leiste erreichbar. In WebKit wurden Fokus, Sichtbarkeit und Seitenrückkehr simuliert. Der Test auf einem echten iPad Air bleibt offen.
+
+Sicherungen vor und nach dem Neustart per Prüfsumme geprüft und den alten Stand isoliert geladen. Die einzige Inventardifferenz im laufenden Spiel passt vollständig zu den geänderten Zauberabklingzeiten und einem weiteren Lebensstrom bei zwei Heilübungen. Spiel, Webserver und Sicherungstimer aktiv. HTTPS und WebSocket melden denselben Build, Handbuch in beiden Sprachen geprüft, abschließender OpenTofu-Plan ohne Änderungen.
+
+### Startpfad und Sitzplätze · 1.3.19
+
 Am **25. Dezember 2026** ging **1.3.19** aus [ece138a](https://github.com/lweberru/eichenwacht/commit/ece138af6ffd7a0b2a59225d0fe957d4ab09b4c6) mit Build `13bf2addc909…` live. Bis zum Abschluss oder Abbruch des Startpfads pausieren die anderen Aufträge. Aufstehen führt vom Sitzplatz in den freien Gang.
 
 1.224 Tests und Handbuchprüfung bestanden. Die Wege aller 105 Spielerplätze wurden für beide Arten des Aufstehens bis zur Tür durchlaufen. Alle 72 Zellentore und der Schutz vor Dietrichverbrauch an der Rettungszelle im Startpfad sind geprüft. Zusatzprüfungen in allen sieben Ratssälen und mit einem Wirtshaushinweis. Chromium mit Touchsimulation auf Deutsch und Englisch für Mira, Karte, Abbruch und Fortsetzung. In Lichtfurt an Tisch fünf per Touch aufgestanden und per Tastatur losgelaufen. Einen echten iPad-Test mit Stick gibt es noch nicht.

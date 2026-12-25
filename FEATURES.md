@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] Der Startpfad zeigt bei Holzmangel einen Baum und nennt die Menge. Beim Antippen erklärt das Spiel den Bedarf. Fehlversuche bleiben zehn Sekunden am Lager sichtbar. Kosten, Wetter und Erfolgschancen bleiben gleich.
 - [x] Nach dem Entzünden erscheint an der Tippstelle der Feuerstatus. Schlafen hat eine eigene Fläche. Beim unsicheren Verlassen fragt das Spiel selbst nach. Die Welt läuft dabei weiter.
 - [x] Lange Ziele der Hauptgeschichte brechen in der Auftragsliste um. Bei Platzkonflikten mit den Favoriten weichen Minikarte und Kameratasten zusammen aus. Nach einem Fensterwechsel wird die Anordnung erneut geprüft.
+- [x] 1.226 Tests und Handbuchprüfung bestanden. Touchabläufe in Chromium und WebKit, Auftragsziel auf drei Breiten und Kartenposition mit gespeicherten Favoriten geprüft. 1.3.20 ist live.
 - [ ] Auf dem iPad Air mit Safari das Entzünden und einen Fensterwechsel mit voller Favoritenleiste nachprüfen.
 
 ## Startpfad im Auftragsbuch und freie Wege im Wirtshaus · 1.3.19
