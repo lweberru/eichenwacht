@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] Getrennte Löschwege unter Figurenauswahl → Figur oder Konto löschen. Namenseingabe, aktuelles Passwort und abschließende Rückfrage. Vor der Kontolöschung sind alle betroffenen Figuren sichtbar.
 - [x] Der Server prüft Besitz, Auswahl und aktive Sitzungen. Fremdes geborgenes Gepäck geht zurück, die Gildentruhe bleibt erhalten. Vorher Gildenleitung abgeben oder Gilde auflösen. Für das erste Adminkonto ist eine explizite Nachfolge nötig.
 - [x] Abbruch, falsche Eingaben und Bestätigung in Chromium mit deutscher Touchbedienung und englischer Mausbedienung in einer isolierten Welt geprüft.
+- [x] 1.220 Tests bestanden. Version 1.3.18 ist live. Sicherungen vor und nach dem Update per Prüfsumme bestätigt, Konten und Figuren nach dem Neustart abgeglichen. Die Löschtests liefen ausschließlich in der Testwelt.
 - [ ] Bedienung auf einem echten iPad Air prüfen.
 
 ## Startpfad · 1.3.17

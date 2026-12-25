@@ -96,6 +96,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.18** aus [c9f4c63](https://github.com/lweberru/eichenwacht/commit/c9f4c6311fb8c58a2763ba768d031ab019dd3c36) mit Build `0dacdb68228f…` live. Die Figurenauswahl bietet getrennte Löschwege für eigene Figuren und das ganze Konto.
+
+1.220 Tests bestanden. In der isolierten Testwelt wurden beide Wege mit Chromium auf Deutsch per Touchsimulation und auf Englisch per Maus geprüft, einschließlich Abbruch, falscher Eingaben und Konten ohne Figuren. Auf einem echten iPad Air steht der Test noch aus.
+
+Die Sicherungen vor und nach dem Neustart wurden per Prüfsumme bestätigt. Der Abgleich von Konten, Figuren und Spielfortschritt war erfolgreich. Spiel, Webserver und Sicherungstimer sind aktiv. HTTPS, WebSocket, die fünf geänderten Clientdateien und die Hinweise in Handbuch und Datenschutz auf Deutsch und Englisch wurden geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen. Keine Löschtests in der Live-Welt.
+
+### Startpfad · 1.3.17
+
 Am **25. Dezember 2026** ging **1.3.17** aus [f388ba8](https://github.com/lweberru/eichenwacht/commit/f388ba8c11e9c1622491e2363c3ded92bb4645dc) mit Build `09be8568e3a7…` live. Der Startpfad umfasst 18 freiwillige Übungen. Auch das normale Auftragsangebot über Miras Sprechtaste zählt. Die Anleitung ist im Auftragsbuch unter Startpfad erreichbar.
 
 1.218 Tests und Handbuchprüfung bestanden. Der zusätzliche Test für die direkte Interaktion mit Mira, Wirtshaus und Poststation lief anschließend in der Startpfad-Suite. Chromium mit Touchsimulation auf Deutsch und Englisch geprüft. Beim schnellen Tippen blieb einmal die Dietrichübung offen. Bei der Wiederholung und im gezielten Test mit 150 ms Abstand wurden beide Rezepte erfolgreich hergestellt. Beim Praxistest auf dem iPad Air auf diesen Wechsel achten.
