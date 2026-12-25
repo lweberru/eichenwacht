@@ -256,3 +256,8 @@ dialog::backdrop {
     text-align: right;
   }
 }
+.crest {pointer-events:auto}
+.crest img {width:42px;border-radius:4px}
+#town {font:600 13px Text,sans-serif;background:#242123;color:var(--gold);border:1px solid #9a7f51;border-radius:5px;padding:4px 8px;cursor:pointer}
+@media (max-width:780px){.crest img{width:32px}.crest{padding:5px 10px}}
+@media (max-width:485px){#song{top:147px}}

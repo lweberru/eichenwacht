@@ -474,7 +474,10 @@ export class Game {
     if (p.room && !p.room.venue) this.housing.wake(p)
     // Inn seats belong to a session. A returning visitor must not sit inside
     // someone else or inside furniture from an earlier floor plan.
-    if (p.room?.venue && p.room.kind === 'inn') Object.assign(p, { x: p.room.x, z: 5.85, a: Math.PI })
+    if (p.room?.venue && p.room.kind === 'inn') {
+      p.room.station = venues.find(v=>v.id===p.room.venue)?.station ?? 0
+      Object.assign(p, { x: p.room.x, z: 5.85, a: Math.PI })
+    }
     if (p.instance && depthAt(p)) this.instances.resume(p)
     if (!p.trip && !p.room && !clear(p, nearby(p, this.db.homes), 0.32, true)) {
       Object.assign(p, streetExit(p, this.db.homes))

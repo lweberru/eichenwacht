@@ -920,13 +920,15 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 - Im Wirtshaus **Zum stillen Hirsch** bei **−15 / 4** kostet ein Eintopf 4 Gold und füllt Leben und Ausdauer auf. Übernachten und zur Figurenauswahl wechseln ist kostenlos.
 - Apotheken verkaufen Tränke, die Zimmerei führt Bögen und Pfeile. In der Edelsteinschleiferei bekommst du auch Zauberstäbe. Der Spielermarkt bleibt am Marktstand. [Alle Fachgeschäfte](HANDBUCH.md#geschäfte-in-den-orten)
 
-### Rundgang durch den neuen Stillen Hirsch
+### Rundgang durch die sieben Schänken
 
-[Begehbare 3D-Vorschau für Lichtfurt](https://eichenwacht.klue.de/hirsch.html) · [Konzept der sieben Schänken](docs/WIRTSHAEUSER.md)
+[Begehbare 3D-Vorschau mit Ortswahl](https://eichenwacht.klue.de/hirsch.html) · [Konzept der sieben Schänken](docs/WIRTSHAEUSER.md)
 
-Am **Tresen** siehst du die Maserung des Hirschzeichens und das gehämmerte Kupfer des Braukessels. An **Tisch 5** lassen sich die Gesichter bei Tageslicht und Kerzenschein vergleichen. Auf der **Bühne** tritt die Band vor bestickten Hirschwappen auf.
+Wähle oben links eine Gaststätte. In Dornhafen schwingt ein Anker über den Fässern, in Frostwacht fällt vor dem Fenster Schnee und in Hochquell fließt die Quelle hinter dem Tresen.
 
-Laufe mit dem Steuerkreis links unten oder W A S D und ziehe im Bild zum Umsehen. Unten gelangst du direkt zu fünf Orten. Über **♫** spielt die Band ihre vier Lieder, über **☀** wird es Nacht. Die Vorschau läuft ohne Anmeldung und unabhängig vom Spiel. Im Spiel bleibt die bisherige Gaststube mit allen Aktionen erhalten.
+In Lichtfurt am **Tresen** siehst du die Maserung des Hirschzeichens und das gehämmerte Kupfer des Braukessels. An **Tisch 5** lassen sich die Gesichter bei Tageslicht und Kerzenschein vergleichen. Auf der **Bühne** tritt die Band vor bestickten Hirschwappen auf.
+
+Laufe mit dem Steuerkreis links unten oder W A S D und ziehe im Bild zum Umsehen. Unten gelangst du direkt zu fünf Orten. Über **♫** spielt die Band ihre vier Lieder, über **☀** wird es Nacht. Die Vorschau läuft ohne Anmeldung und unabhängig vom Spiel. Im Spiel kannst du in denselben Räumen mit den Gästen reden, essen, würfeln und übernachten.
 
 ### Ein Abend im stillen Hirsch
 

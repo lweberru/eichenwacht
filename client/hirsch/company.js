@@ -4,11 +4,10 @@ import { instrumentTools } from '../models.js'
 import { preloadAvatar } from '../realisticHero.js'
 import { residentModel, residents3D } from '../residents3d.js'
 import { arm, patronStyle, performanceFor } from '../tavernPlayers.js'
-import { troupe, tables, friends } from './plan.js'
 
 const { sin, cos, PI } = Math
 const styleNames = ['shop.inn', 'mira', 'bent', 'lene', 'tamo', 'adelheid']
-export async function company(scene, footfalls) {
+export async function company(scene, footfalls, { troupe, tables, friends, dance, sign }, venue) {
   const tools = instrumentTools()
   const styles = troupe.map(patronStyle).concat(styleNames.map((name) => residents3D[name]))
   const singer = troupe.findIndex((p) => p.action === 'tambourine')
@@ -17,15 +16,20 @@ export async function company(scene, footfalls) {
   const actors = styles.map((style, i) => {
     const actor = residentModel(troupe[i]?.id || styleNames[i - troupe.length], style)
     if (!actor) throw Error('Figur fehlt')
+    // Mirror the seating plan while preserving handedness for the arm solver.
+    actor.scale.x *= sign
     actor.traverse((n) => {
       n.castShadow = false
     })
     scene.add(actor)
     return actor
   })
+  scene.patrons = actors
+  for (const [i, p] of troupe.entries()) actors[i].voiceId = venue + '-' + p.id
+  actors[troupe.length].voiceId = 'shop.inn'
   const voice = sing(actors[singer]),
     faces = actors.map((a, i) => expression(a, styles[i].kit, i)),
-    roll = dice(scene, tools)
+    roll = dice(scene, tools, tables)
   const band = troupe.map((p, i) => {
     const actor = actors[i]
     actor.position.set(p.x, p.seat == null ? 0.414 : 0.023, p.z)
@@ -112,6 +116,7 @@ export async function company(scene, footfalls) {
   const cloth = cached('hirsch-cloth', () => oval(0xfaf0c5, 0, 0, 0, 0.115, 0.072, 0.077))
   keeper.add(cloth)
   const pour = new T.Mesh(new T.CylinderGeometry(0.013, 0.017, 1, 8), new T.MeshBasicMaterial({ color: 0xe9a33b }))
+  pour.userData.disposable = true
   keeper.position.set(-4.33, 0.166, -2.61)
   keeper.rotation.y = 0.23
   keeper.add(glass, jug, pour)
@@ -123,9 +128,9 @@ export async function company(scene, footfalls) {
     tip = arm(keeper, 'r')
   const pair = [dancer, partner].map((a) => [arm(a, 'l'), arm(a, 'r')])
   const distance = new T.Vector3()
-  let previous = 0,
+  let previous = -Infinity,
     stride = 0
-  return (t, beat, applause, eye, dt) => {
+  return (t, beat, applause, eye, dt, player) => {
     voice(beat?.syllable ?? 0)
     for (const pose of faces) pose(t)
     roll(t)
@@ -156,7 +161,9 @@ export async function company(scene, footfalls) {
     stride += speed * 5.36 * dt
     waitress.position.set(0.15 + 1.23 * sin(u), 0.015, 2.38 + 2.94 * cos(u))
     waitress.rotation.y = Math.atan2(1.23 * cos(u), -2.94 * sin(u))
-    waitress.visible = distance.subVectors(waitress.position, eye).setY(0).lengthSq() > 0.52
+    waitress.visible =
+      distance.subVectors(waitress.position, eye).setY(0).lengthSq() > 0.52 &&
+      distance.subVectors(waitress.position, player).setY(0).lengthSq() > 0.46
     footfalls[0].copy(waitress.position)
     if (!waitress.visible) footfalls[0].x = 100
     waitress.animate(t, 1, 0, 0, 0, 0.84, stride)
@@ -166,7 +173,7 @@ export async function company(scene, footfalls) {
     const a = beat ? beat.phase * 2 * PI : t * 2
     for (const [i, actor] of [dancer, partner].entries()) {
       const q = t * 0.63 + i * PI
-      actor.position.set(8.36 + 0.56 * sin(q), 0.028 + 0.028 * cos(2 * a), 5.63 + 0.56 * cos(q))
+      actor.position.set(dance[0] + 0.56 * sin(q), 0.028 + 0.028 * cos(2 * a), dance[1] + 0.56 * cos(q))
       footfalls[i + 1].copy(actor.position)
       actor.rotation.y = q + PI
       actor.strolling = true
@@ -212,7 +219,7 @@ function sing(elf) {
   return (strength) => (level.value = strength)
 }
 
-function dice(scene, tools) {
+function dice(scene, tools, tables) {
   const [x, z] = tables[4]
   const pieces = Array.from({ length: 3 }, (_, i) => {
     const die = tools.cached('hirsch-die', () => {

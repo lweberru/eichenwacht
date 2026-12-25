@@ -1,4 +1,4 @@
-import { hall, innRoom, innLayout } from './tavern.js'
+import { hall, innRoom, innLayout, innFor } from './tavern.js'
 
 export const maxHomes = 2
 export const blueprints = [
@@ -47,7 +47,7 @@ export function extension(size, old) {
 }
 export const floorPlan = room => innRoom(room) ? hall : blueprints[room.size]
 export function layout(room) {
-  if (innRoom(room)) return innLayout(room.x)
+  if (innRoom(room)) return innLayout(room.x,room.station)
   const { w, d } = blueprints[room.size],
     item = room.items
   const list = [{ type: 'exit', x: room.x, z: d - 0.45, r: 0.55, title: 'Ins Freie' }]
@@ -136,6 +136,7 @@ export function placementError(room, piece, position, occupants = []) {
 export function walkInside(p, dx, dz) {
   const r = p.room,
     { w, d } = floorPlan(r)
+  if(innRoom(r)){ innFor(r).move(p,dx,dz,r.x); return 0 }
   const parts = layout(r)
   const allowed = (x, z) =>
     Math.abs(x - r.x) < w - 0.46 &&

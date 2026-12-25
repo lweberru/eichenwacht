@@ -507,6 +507,25 @@ export function createView(canvas) {
     extra.rotation.y=Math.atan2(p.x-stage.x,p.z-stage.z)
     extra.animate(t,0,0)
   }
+  function disposeInterior(group) {
+    if (!group) return
+    scene.remove(group)
+    if (group.release) return group.release()
+    if (group.attendant) removeActor(group.attendant)
+    for (const guest of group.patrons || []) removeActor(guest)
+  }
+  async function furnishInn(room, light, placeholder) {
+    const { buildInn } = await import('./hirsch/room.js')
+    if (interior !== placeholder) return
+    const next = await buildInn(room.station ?? 0, room.venue, light)
+    // The player can leave, or even enter the same inn again, while models load.
+    if (interior !== placeholder) return next.release()
+    next.position.x = room.x
+    disposeInterior(placeholder)
+    interior = next
+    scene.add(next)
+    renderer.shadowMap.needsUpdate = true
+  }
   function sync(state, p, t, target, outside, base) {
     const cameraDepth = axes.depth(frame.x - p.x, frame.z - p.z)
     syncBridges()
@@ -515,14 +534,14 @@ export function createView(canvas) {
     const light=room&&state.voyage?.ending===2&&(room.kind==='inn'||state.homes.some(h=>h.id===room.id&&h.owner===state.me.id))
     const key = JSON.stringify([room,light])
     if (key !== roomKey) {
-      if (interior?.attendant) removeActor(interior.attendant)
-      if (interior?.patrons) for (const guest of interior.patrons) removeActor(guest)
-      if (interior) scene.remove(interior)
+      disposeInterior(interior)
       roomKey = key
       interior = room ? houseInterior(light?{...room,keepsake:true}:room) : null
       if (interior) scene.add(interior)
+      if (room?.venue && room.kind === 'inn')
+        furnishInn(room, light, interior).catch(error => console.warn('Gaststube', error))
     }
-    interior?.updateRoom(frame, t, low, state.innBeat)
+    interior?.updateRoom(frame, t, low, state.innBeat, room?.kind === 'inn' ? 1 - darkness(state.now) : 1, 0, p)
     if (interior?.attendant) {
       const clerk = refreshStaff(interior.attendant, interior.staffId)
       interior.attendant = clerk

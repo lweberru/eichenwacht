@@ -3,7 +3,7 @@ import { cues, dragonCalls, floorSound } from './foley.js'
 import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
-import { bar } from './tavern.js'
+import { innFor } from './tavern.js'
 import { bossMusic, bossStage } from './rootMusic.js'
 import { scoreFor } from './bossScores.js'
 import { innMusic } from './innMusic.js'
@@ -78,7 +78,8 @@ export function soundscape(host = window) {
     }
     if (t >= nextCup) {
       nextCup = t + 2.8 + Math.random() * 4.1
-      const near = 0.32 + 0.68 * Math.max(0, 1 - Math.hypot(p.x - (p.room.x || 0) - bar.x, p.z - bar.z) / 13)
+      const {sign,bar} = innFor(p.room)
+      const near = 0.32 + 0.68 * Math.max(0, 1 - Math.hypot(p.x - (p.room.x || 0) - sign*bar.x, p.z - bar.z) / 13)
       const pitch = 940 + Math.random() * 340
       for (const dt of [0, 0.126]) {
         note('world', pitch, t + dt, 0.34, 0.083 * near)
@@ -818,7 +819,12 @@ export function soundscape(host = window) {
     get spatial() { return spatial },
     setSpatial,
     effectStats: () => space?.stats(),
-    innBeat: () => enabled && levels.music ? concert?.beat() ?? band?.innBeat() : undefined,
+    innBeat() {
+      if (!enabled || !levels.music) return
+      const beat = concert?.beat()
+      if (!beat) return band?.innBeat()
+      return { ...beat, track: concert.title() }
+    },
     async playSpeech(buffer, rate, signal) {
       start()
       const output = ctx

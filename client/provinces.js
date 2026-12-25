@@ -39,7 +39,7 @@ export function venueInterior(kind) {
   return { items, size: kind === 'inn' ? 2 : 1 }
 }
 
-const taverns = [
+export const taverns = [
   'Zum stillen Hirsch',
   'Zur weißen Eule',
   'Zum goldenen Anker',

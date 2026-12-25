@@ -467,3 +467,33 @@ test('Both tavern mysteries require each named guest in person, persist clues an
     assert.equal(p.bag.gold, start + tale.gold)
   }
 })
+
+test('Inn entrance, seats, stage conversation and old saves resolve the actual local floor in each town', async () => {
+  const {innLayout} = await import('../client/tavern.js')
+  for (let i=0;i<7;i++) {
+    const {g,p,s,op,visit}=setup()
+    visit(station('inn',i))
+    assert.equal(p.room.station,i)
+    assert.equal(g.snapshot(s).me.room.station,i)
+    const list=innLayout(p.room.x,i)
+    const singer=list.find(o=>o.id==='patron16')
+    Object.assign(p,{x:singer.x,z:-1.16})
+    op('act',{key:0,id:singer.id})
+    assert.equal(s.innChat?.id,singer.id)
+    const chair=list.find(o=>o.type==='stool' && o.place==='Tisch 5')
+    Object.assign(p,{x:chair.x,z:chair.z+.83})
+    op('act',{key:0,id:chair.id})
+    assert.equal(s.innSeat,chair.id)
+    assert.equal(p.x,chair.x)
+    assert.equal(p.z,chair.z)
+    g.leave(s,true)
+    delete p.room.station
+    const after=g.login('one',()=>{})
+    assert.equal(p.room.station,i)
+    assert.equal(p.x,p.room.x)
+    assert.equal(p.z,5.85)
+    g.now+=180
+    g.handle(after,{op:'exit'})
+    assert.ok(!p.room)
+  }
+})

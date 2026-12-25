@@ -1,13 +1,15 @@
 import * as T from '../vendor/three.module.min.js'
 import { grain } from '../surfaces.js'
-import { troupe, tables, friends } from './plan.js'
 
 const { PI, sin, cos } = Math
 const walnut = 0x5d301b,
   iron = 0x382629,
   brass = 0xb17f38
 
-export function details(scene, { box, orb, beam, cyl, part, pool, shadow, rnd, candle }) {
+export function details(
+  scene,
+  { plan: { troupe, tables, friends, station }, box, orb, beam, cyl, part, pool, shadow, rnd, candle }
+) {
   // Ceiling ties, small central arch and festoons of hops.
   for (const [x, z] of [
     [-1.03, -1.92],
@@ -39,39 +41,40 @@ export function details(scene, { box, orb, beam, cyl, part, pool, shadow, rnd, c
       0.35
     )
   }
-  for (const [x, y, z] of [
-    [-9.83, 4.27, -1.52],
-    [-2.15, 4.52, -1.5],
-    [1.52, 4.79, -1.97],
-    [8.98, 4.56, -1.95],
-    [-10.45, 3.65, 8.94],
-    [-6.44, 4.85, 4.36],
-    [6.34, 4.92, 4.34],
-    [-11.52, 3.91, 2.04],
-  ]) {
-    for (let i = -2; i <= 2; i++) {
-      const n = 7 + Math.floor(10 * rnd())
-      for (let j = 0; j < n; j++) {
-        const u = x + i * 0.152 + sin(j * 0.8) * 0.081,
-          v = y - j * 0.119 - 0.21 * Math.abs(i)
-        part(
-          'leaf',
-          'cloth',
-          j % 3 ? 0x49602b : 0x7d8038,
-          u,
-          v,
-          z + rnd() * 0.119,
-          0.112,
-          0.187,
-          0.055,
-          rnd(),
-          -0.25,
-          i + j * 0.86
-        )
-        if (rnd() < 0.48) orb('cloth', 0xa2a13c, u + 0.044, v - 0.068, z + 0.123, 0.067, 0.086, 0.055)
+  if ([0, 3, 5].includes(station))
+    for (const [x, y, z] of [
+      [-9.83, 4.27, -1.52],
+      [-2.15, 4.52, -1.5],
+      [1.52, 4.79, -1.97],
+      [8.98, 4.56, -1.95],
+      [-10.45, 3.65, 8.94],
+      [-6.44, 4.85, 4.36],
+      [6.34, 4.92, 4.34],
+      [-11.52, 3.91, 2.04],
+    ]) {
+      for (let i = -2; i <= 2; i++) {
+        const n = 7 + Math.floor(10 * rnd())
+        for (let j = 0; j < n; j++) {
+          const u = x + i * 0.152 + sin(j * 0.8) * 0.081,
+            v = y - j * 0.119 - 0.21 * Math.abs(i)
+          part(
+            'leaf',
+            'cloth',
+            j % 3 ? 0x49602b : 0x7d8038,
+            u,
+            v,
+            z + rnd() * 0.119,
+            0.112,
+            0.187,
+            0.055,
+            rnd(),
+            -0.25,
+            i + j * 0.86
+          )
+          if (rnd() < 0.48) orb('cloth', 0xa2a13c, u + 0.044, v - 0.068, z + 0.123, 0.067, 0.086, 0.055)
+        }
       }
     }
-  }
   // Ring over the centre aisle, drawn as a single instanced set with the other fixtures.
   for (let j = 0; j < 16; j++) {
     const a = (PI * j) / 8,

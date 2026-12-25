@@ -449,7 +449,7 @@ export function interiorShell(room, tools) {
     for(const s of sides) ring(s===1?peacock:brass,0,s*0.14,0.23,0.092)
   },-1.42,inn?8.86:d-0.64).position.y=2.2
   if (room.venue && kind === 'inn') {
-    taproom(root, { ...tools, batch, ring, candle, bottle, firebox }, back, left, room.venue)
+    taproom(root, { ...tools, batch, ring, candle, bottle, firebox }, room)
     return root
   }
   if (royal) {

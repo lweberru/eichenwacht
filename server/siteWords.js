@@ -695,6 +695,7 @@ export const english = {
   "Nächstes Modell": "Next model",
   "Drehbare Ansicht. Pfeiltasten zum Drehen und Neigen.": "Rotatable view. Use the arrow keys to rotate and tilt.",
   "Das Modell wird geladen …": "Loading model …",
+  "Alle Gaststätten ↗": "All inns ↗",
   "Gaststube": "Taproom",
   "Überblick": "Overview",
   "Tresen": "Bar",

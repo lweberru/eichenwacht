@@ -73,10 +73,10 @@ const scene = new T.Scene()
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
 const inside = new T.PerspectiveCamera(51, 1, 0.012, 42)
 const views = {
-  lounge: [0.78, 2.06, 5.02, 0.44, 1.55, -5.2],
-  bar: [-3.23, 2.01, -2.41, -5.39, 1.68, -7.42],
-  band: [6.68, 1.94, -1.06, 6.68, 1.66, -6.22],
-  guest: [-7.43, 1.74, 2.61, -7.92, 1.18, -0.52],
+  lounge: [0, 1.76, 9.08, 0, 2.62, 0],
+  bar: [-1.68, 1.76, 1.86, -4.33, 2.3, -2.61],
+  band: [4.8, 1.76, 1.18, 5.22, 2.1, -3.48],
+  guest: [-6.64, 1.76, 8.38, -8.75, 1.39, 7.36],
 }
 let focus,
   audio,
@@ -220,6 +220,10 @@ async function preview(key) {
     const items = Object.fromEntries(Object.keys(furniture).map(k => [k, 1]))
     return houseInterior({ size, x: 0, items, stone: size === 2 ? { crest: 2, name: 'Eichenwacht' } : undefined })
   }
+  if (key === 'shop-inn') {
+    const { buildInn } = await import('./hirsch/room.js')
+    return buildInn(0, key)
+  }
   if (key === 'royal' || key.startsWith('shop-')) {
     const royal = key === 'royal'
     const staff = royal ? court : [{ id: 'shop.' + kind, x: 0, z: -2.81 }]
@@ -232,9 +236,8 @@ async function preview(key) {
     for (const { id, x, z } of staff) {
       const actor = residentModel(id)
       if (!actor) continue
-      if (kind === 'inn') actor.position.copy(room.attendant.position)
       room.attendant?.removeFromParent()
-      if (kind !== 'inn') actor.position.set(x - (royal ? palace.x : 0), 0.04, z)
+      actor.position.set(x - (royal ? palace.x : 0), 0.04, z)
       actor.animate(0, 0, 0)
       room.people.push(actor)
       room.add(actor)
@@ -258,6 +261,7 @@ function release(group) {
   if (!group) return
   group.disposeTown?.()
   group.removeFromParent()
+  if (group.release) return group.release()
   group.traverse(part => { part.skeleton?.dispose(); part.disposeTack?.() })
 }
 let current, revision = 0
@@ -290,7 +294,7 @@ async function show() {
   current.lights = []
   current.position.y = key === 'rock' ? 0 : -box.min.y * scale
   current.traverse((part) => {
-    if (part.isMesh && part.name !== 'Kronenbrunnen/Wasser') part.castShadow = part.name !== 'roof'
+    if (!current.release && part.isMesh && part.name !== 'Kronenbrunnen/Wasser') part.castShadow = part.name !== 'roof'
     if (part.isPointLight) {
       part.distance *= scale
       current.lights.push(part)
@@ -386,7 +390,7 @@ renderer.setAnimationLoop((now) => {
     const scale = current.scale.x
     const eye = focus ? inside : camera
     if (playing) audio.follow({x:eye.position.x/scale,z:eye.position.z/scale,room:{kind:'inn',x:0}},'sun')
-    current.updateRoom({ x: eye.position.x / scale, y:(eye.position.y-current.position.y) / scale, z: eye.position.z / scale }, now / 1000, false, playing ? audio.innBeat?.() : undefined)
+    current.updateRoom({ x: eye.position.x / scale, y:(eye.position.y-current.position.y) / scale, z: eye.position.z / scale }, now / 1000, false, playing ? audio.innBeat?.() : undefined, 1 - night)
     for (const light of current.lights) light.intensity *= scale ** light.decay
     for (const actor of current.people || []) actor.animate(now / 1000, 0, 0)
   }

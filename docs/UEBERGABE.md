@@ -6,11 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Wirtshäuser · Rundgang in Lichtfurt
+## Wirtshäuser · Sieben begehbare Schänken
 
-[Konzept und Aufgaben W01–W07](WIRTSHAEUSER.md) · [Vorschau](https://eichenwacht.klue.de/hirsch.html) · `client/hirsch/` und `client/hirsch.html`. Die erste begehbare Fassung nutzt die Instrumente und Skelettposen des Spiels. Eigener Grundriss und Kollision nur im Rundgang. Die Spielfiguren im Server, echte Sitzplätze, Hirschwurf, Aufträge und der bisherige Galerieeintrag bleiben unverändert. Als Nächstes Rückmeldung zur Ansicht und Leistung auf dem echten iPad Air auswerten. Vor der Abnahme keine Ausweitung auf die anderen sechs Orte oder Übernahme in die Spielwelt.
+[Konzept und Prüfwege W01–W07](WIRTSHAEUSER.md) · [Rundgang mit Ortswahl](https://eichenwacht.klue.de/hirsch.html). Die freigegebene Lichtfurter Gestaltung ist auf alle Gaststätten übertragen. Bei Änderungen zuerst `client/hirsch/floor.js` und `client/tavern.js` prüfen. Die Ortsnummer ordnet Raum, Musik, Sitze und Gesprächspartner einander zu. `client/hirsch/room.js` ist der gemeinsame Szenenaufbau. `client/view.js` lädt ihn beim Eintritt und verwendet bis dahin `client/tavernHall.js`.
 
-W05b verfeinert nur Lichtfurt. Siehe [Materialien, Licht, Mimik und Prüfweg](WIRTSHAEUSER.md). Die acht Texturen liegen unter `client/hirsch/`. Die Kesselabwicklung entsteht beim Blender-Export. Nächster Schritt ist die visuelle Abnahme auf dem iPad Air vor W06. Die anderen sechs Häuser bleiben im Entwurfsstadium.
+Nächster Praxistest auf dem iPad Air mit hoher Grafikstufe. Erstes Betreten, Rückkehr, Wechsel der Kamera, Sicht hinter Säulen und Bildzeiten bei laufender Musik prüfen. Aufträge, Plätze und alte Spielstände werden durch `tests/provinces.test.js` abgedeckt. Die zusätzlichen Wegeprüfungen stehen in `tests/hirsch.test.js`.
 
 ## Weltbossmusik · 1.3.12
 

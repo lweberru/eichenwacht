@@ -14,13 +14,13 @@ export const finishes = {
   carving: [0, 0, 0.012, 0x251d16],
 }
 
-export async function surfaces(illum, contacts, footfalls) {
+export async function surfaces(illum, contacts, footfalls, station) {
   const materials = {}
   const loader = new T.TextureLoader()
   const textures = new Map()
   await Promise.all(
     Object.entries(finishes).map(async ([name, [w, h, relief, specular]]) => {
-      const file = name === 'wax' ? 'cloth' : name
+      const file = name === 'wax' ? 'cloth' : name === 'banner' && station ? 'crest-' + station : name
       if (!textures.has(file)) textures.set(file, loader.loadAsync('./hirsch/' + file + '.webp'))
       const map = await textures.get(file)
       // Unconverted samples supply both height and colour. Decode albedo below.
@@ -89,11 +89,11 @@ export async function surfaces(illum, contacts, footfalls) {
             diffuseColor.rgb*=mix(.12+lighting*lighting*.92,vec3(1.),smoothstep(.0,1.15,hallP.y));
             ${name === 'oak' ? 'diffuseColor.rgb*=mix(1.,texture2D(contacts,floorUV).r,smoothstep(.86,.91,hallP.y)*(1.-smoothstep(1.125,1.16,hallP.y)));' : ''}
             ${
-              name === 'paving'
+              ['oak', 'rug', 'paving'].includes(name)
                 ? `
             for(int i=0;i<3;i++){
               vec2 delta=hallP.xz-footfalls[i].xz;
-              diffuseColor.rgb*=.27+.73*smoothstep(.0,.44,dot(delta,delta));
+              diffuseColor.rgb*=.27+.73*smoothstep(.0,.44,dot(delta,delta)+hallP.y);
             }`
                 : ''
             }

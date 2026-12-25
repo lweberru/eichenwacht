@@ -1,4 +1,3 @@
-import { bar, places, tables } from './plan.js'
 const { sin, cos, PI } = Math
 const oak = 0x87502b,
   wood = 0x68351f,
@@ -6,9 +5,11 @@ const oak = 0x87502b,
   gold = 0xc99343,
   pewter = 0xbcb2a2,
   cream = 0xffdca1,
-  teal = 0x225251
+  defaultTeal = 0x225251
 
-export function furniture({ box, cyl, part, beam, orb, shadow, pool, rnd, candle, contact }) {
+export function furniture({ plan, theme, box, cyl, part, beam, orb, shadow, pool, rnd, candle, contact }) {
+  const { bar, places, tables } = plan
+  const teal = theme.accent || defaultTeal
   function mug(x, y, z) {
     contact(x, z, 0.17)
     cyl('oak', oak, x, y + 0.118, z, 0.09, 0.226)

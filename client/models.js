@@ -1,3 +1,4 @@
+import { innFor } from './tavern.js'
 import { doorHeight } from './facades.js'
 import { plantBed } from './undergrowth.js'
 import { mayors } from './council.js'
@@ -3618,7 +3619,7 @@ export function houseInterior(room) {
       }[room.kind],
     )
     clerk.position.set(0, 0.04, -2.81)
-    if (room.kind === 'inn') clerk.position.set(-4.38, 0.17, -7.76)
+    if (room.kind === 'inn') clerk.position.set(-4.33 * innFor(room).sign, 0.166, -2.61)
     root.add(clerk)
     root.attendant = clerk
     root.staffId = room.kind === 'council' ? mayors[room.station ?? 0].id : 'shop.' + room.kind

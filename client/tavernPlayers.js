@@ -1,6 +1,5 @@
 import * as T from './vendor/three.module.min.js'
 import { residents3D, residentModel } from './residents3d.js'
-import { company } from './tavern.js'
 
 const { sin, cos, PI } = Math
 const maple = 0xde9d56,
@@ -215,7 +214,7 @@ export function patronStyle(p, i) {
   return { ...style, kit, hat: p.seat == null ? '' : style.hat }
 }
 
-export function populateInn(root, tools, venue) {
+export function populateInn(root, tools, venue, company) {
   root.patrons = []
   const pending = new Map(),
     actions = []

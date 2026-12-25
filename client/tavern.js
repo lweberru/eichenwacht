@@ -1,44 +1,18 @@
+import { floor } from './hirsch/floor.js'
 // One floor plan for walking, interaction, the minimap and both 3D views.
 // Positions are local metres. The room origin is unique per inn.
 export const hall = { w: 13.1, d: 10 }
 export const innRoom = (room) => !!room?.venue && room.kind === 'inn'
-export const bar = { x: -5.3, z: -6.45, w: 5.62, d: 0.62 }
-export const stage = { x: 6.7, z: -6.86, w: 4.65, d: 2.33 }
-export const tables = [
-  [-7.9, -0.5],
-  [-2.8, 1.53],
-  [3.79, 0.39],
-  [8.91, 4.93],
-  [-9.52, 5.85],
-]
-// Parcels and casks stacked along the walls also block movement.
-export const stores = [
-  [-12.03, -7.74, 0.78, 1.63],
-  [12.04, -6.14, 0.66, 1.71],
-  [12.03, 1.48, 0.82, 1.55],
-  [-5.47, 8.94, 1.72, 0.84],
-  [6.36, 8.97, 1.63, 0.81],
-]
-export const seats = []
-for (let i = 0; i < 7; i++)
-  seats.push({
-    x: bar.x + (i - 3) * 1.51,
-    z: bar.z + 1.18 + 0.12 * Math.sin(i * 1.94),
-    a: Math.PI + 0.18 * Math.sin(i * 2.7),
-    place: 'Tresen',
-  })
-for (const [i, [x, z]] of tables.entries())
+const slots = Array.from({ length: 7 }, () => ({ place: 'Tresen' }))
+for (let i = 0; i < 5; i++)
   for (let j = 0; j < 4; j++) {
     const a = (j * Math.PI) / 2 + [-0.16, 0.65, -0.47, 0.24, 0.91][i] + 0.18 * Math.sin(5.3 * i + 2.23 * j)
-    const r = 1.51 + 0.095 * Math.sin(j + 5 * i)
-    seats.push({
-      x: x + r * Math.sin(a),
-      z: z + r * Math.cos(a),
+    slots.push({
       a: a + Math.PI + 0.115 * Math.sin(j * 3.94 + i),
       place: 'Tisch ' + (i + 1),
     })
   }
-export const company = [
+const cast = [
   {
     seat: 1,
     role: 'Küferin',
@@ -124,51 +98,39 @@ export const company = [
     text: 'Du darfst die Karten mischen. Die Würfel behalt ich. Bei denen weiß ich, was fällt.',
   },
   {
-    x: 3.78,
-    z: -5.82,
-    a: 0.23,
     role: 'Lautenistin',
     action: 'lute',
     style: 'nele',
     text: 'Wenn ich die tiefe Saite anzupfe, tanzen die Krüge auf dem Tresen mit.',
   },
   {
-    x: 6.68,
-    z: -6.26,
-    a: -0.08,
     role: 'Trommler',
     action: 'drum',
     style: 'jorik',
     text: 'Zwei Schläge mit den Fingern, einer mit dem Ballen. Versuch es mal auf der Tischkante.',
   },
   {
-    x: 10.04,
-    z: -5.9,
-    a: -0.42,
     role: 'Flötist',
     action: 'flute',
     style: 'vale',
     text: 'Die letzte Strophe spielen wir nur, wenn die Wirtin mitsingt. Letztes Mal sind zwei Scheiben gesprungen.',
   },
   {
-    x: 5.29,
-    z: -5.71,
-    a: 0.18,
     role: 'Fiedler',
     action: 'fiddle',
     style: 'kuno',
     text: 'Den Bogen streich ich ganz sacht. Sonst hört ihr das Knarren vom Mast der Morgenstern gar nicht.',
   },
   {
-    x: 8.17,
-    z: -5.62,
-    a: -0.22,
     role: 'Sängerin',
     action: 'tambourine',
     style: 'ida',
     text: 'Sechs am Tisch und sieben Krüge. Heb mir den letzten auf, bis ich die Strophe zu Ende hab.',
   },
-].map((p, i) => ({ ...seats[p.seat], ...p, id: 'patron' + i }))
+].map((p, i) => ({ ...p, id: 'patron' + i }))
+export const inns = Array.from({ length: 7 }, (_, i) => floor(i, hall, slots, cast))
+export const { seats, guests: company } = inns[0]
+export const innFor = (room) => inns[room?.station] || inns[0]
 const firstNames = [
   'Hedda',
   'Kalle',
@@ -208,8 +170,10 @@ export function guestName(i, station) {
   const shift = station || 0
   // The singers and fiddlers join after the original story and dice guests.
   if (i === 15 || i === 16) {
-    const names = i === 15 ? ['Eike','Jost','Arnd','Geert','Hinrik','Wulf','Lutz']
-      : ['Alva','Marit','Jorun','Fenna','Edda','Liska','Svea']
+    const names =
+      i === 15
+        ? ['Eike', 'Jost', 'Arnd', 'Geert', 'Hinrik', 'Wulf', 'Lutz']
+        : ['Alva', 'Marit', 'Jorun', 'Fenna', 'Edda', 'Liska', 'Svea']
     return names[shift % names.length] + ' ' + family[(i + shift * 4) % family.length]
   }
   const pool = i % 2 || i === 14 ? [1, 3, 5, 7, 9, 11, 13, 14] : [0, 2, 4, 6, 8, 10, 12]
@@ -219,17 +183,27 @@ export function guestName(i, station) {
 export const availableSeats = seats
   .map((s, i) => ({ ...s, id: 'stool' + i }))
   .filter((_, i) => !company.some((p) => p.seat === i))
-export function innLayout(x) {
+export function innLayout(x, station = 0) {
+  const plan = inns[station] || inns[0]
+  const { sign, boxes, circles, guests } = plan
   const put = (type, o, extra) => ({ type, ...o, x: x + o.x, ...extra })
   return [
     { type: 'exit', x, z: hall.d - 0.45, r: 0.55, title: 'Ins Freie' },
-    put('counter', bar, { r: 1.55, title: 'Zur Schankwirtin' }),
-    put('stage', stage),
-    ...stores.map(([x, z, w, d]) => put('kegs', { x, z, w, d })),
-    ...tables.map(([tx, z]) => put('roundtable', { x: tx, z, w: 1.01, d: 1.01 })),
-    put('stove', { x: -12.25, z: 2.86, w: 0.73, d: 1.7, turn: 3 }),
-    ...availableSeats.map((s) => put('stool', s, { r: 0.2, title: 'Hinsetzen · ' + s.place })),
-    ...company.map((p, i) => put('patron', p, { r: 0.38, title: p.role, index: i })),
+    put('counter', { x: -4.33 * sign, z: -1.45 }, { r: 1.55, title: 'Zur Schankwirtin' }),
+    ...boxes.map(([l, r, n, s], i) =>
+      put(['kegs', 'stage', 'stove'][i] || 'kegs', {
+        x: (sign * (r + l)) / 2,
+        z: (n + s) / 2,
+        w: (r - l) / 2,
+        d: (s - n) / 2,
+      })
+    ),
+    ...circles.filter(([, , r]) => r !== 0.38).map(([u, z, w]) => put('roundtable', { x: sign * u, z, w, d: w })),
+    ...availableSeats.map(({ id }) => {
+      const seat = plan.seats[Number(id.slice(5))]
+      return put('stool', seat, { id, r: 0.2, title: 'Hinsetzen · ' + seat.place })
+    }),
+    ...guests.map((p, i) => put('patron', p, { r: 0.38, title: p.role, index: i })),
   ]
 }
 
@@ -294,5 +268,5 @@ export function nextClue(p, index) {
   const step = p.innTales?.[index] || 0
   if (!story || !Number.isInteger(step) || !story.steps[step]) return
   const [station, guest, text] = story.steps[step]
-  return { ...company[guest], station, guest, text, step, story, name: guestName(guest, station) }
+  return { ...inns[station].guests[guest], station, guest, text, step, story, name: guestName(guest, station) }
 }

@@ -4,7 +4,7 @@ export function innAction(g, s, m, venue) {
   const { p } = s
   const fail = (text) => g.note(p, text, 'bad')
   if (!innRoom(p.room) || venue.kind !== 'inn') return
-  const list = innLayout(p.room.x)
+  const list = innLayout(p.room.x,venue.station)
   const near = (o) => Math.hypot(o.x - p.x, o.z - p.z) < 2.35 + o.r
   if (m.op === 'innTale') {
     if (typeof m.item !== 'string' || !/^\d+[.]\d+$/.test(m.item)) return

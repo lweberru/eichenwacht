@@ -1,12 +1,28 @@
-import { pillars } from './plan.js'
 const { PI, sin, cos } = Math
 const walnut = 0x5e341f,
   bronze = 0xca8439,
   dark = 0x39211b,
   limestone = 0xb19a81
 
-export function hall({ box, beam, cyl, part, pool, shadow, lantern }) {
-  box('paving', 0xffffff, 0, -0.075, 0, 26.4, 0.15, 20.2)
+export function hall({
+  plan: { pillars, station },
+  theme,
+  columnIndex,
+  section,
+  box,
+  beam,
+  cyl,
+  part,
+  pool,
+  shadow,
+  lantern,
+}) {
+  if ([1, 2, 5].includes(station)) {
+    for (let i = 0; i < 64; i++)
+      box('oak', i % 3 ? 0x916547 : 0x805436, 0, -0.074, (i - 31.5) * 0.315, 26.4, 0.148, 0.312)
+  } else box('paving', 0xffffff, 0, -0.075, 0, 26.4, 0.15, 20.2)
+  if ([3, 4, 6].includes(station))
+    for (let i = 0; i < 4; i++) box('rug', 0xffffff, 0, 0.005, 7.53 - i * 3.23, 2.1, 0.009, 3.21)
   function column(x, z) {
     shadow(x, z, 1.54)
     for (let i = 0; i < 7; i++)
@@ -31,7 +47,7 @@ export function hall({ box, beam, cyl, part, pool, shadow, lantern }) {
       mid = x0 + R
     const steps = 26
     for (const [inset, width, depth, mat, c] of [
-      [0, 0.5, 0.5, 'oak', walnut],
+      [0, 0.5, 0.5, [3, 4, 6].includes(station) ? 'stone' : 'oak', station ? theme.plaster : walnut],
       [0.32, 0.145, 0.49, 'oak', dark],
       [0.42, 0.048, 0.5, 'metal', bronze],
     ]) {
@@ -59,28 +75,21 @@ export function hall({ box, beam, cyl, part, pool, shadow, lantern }) {
     box('oak', dark, mid, top, z, 0.49, 0.93, 0.6)
     box('carving', 0xffffff, mid, top, z + 0.31, 0.46, 0.71, 0.04)
   }
-  for (const pos of pillars) column(...pos)
+  for (const [i, pos] of pillars.entries()) {
+    columnIndex(i)
+    column(...pos)
+  }
+  columnIndex(null)
   for (const i of [0, 2, 4, 5, 6]) {
     const [x, z] = pillars[i]
     arch(x, pillars[i + 1][0], z, i === 5 ? 6.24 : i < 4 ? 5.34 : 4.85)
   }
+  section(5)
   // Clerestory with a timber lattice. Light enters behind the first span.
   for (const s of [-1, 1]) {
     for (let i = 0; i < 20; i++) {
       const x = s * (i * 0.46 + 4.4)
-      box(
-        'oak',
-        i % 3 ? walnut : 0x754727,
-        x,
-        6.98 - (Math.abs(x) - 4.17) * 0.262,
-        0,
-        0.47,
-        0.16,
-        20,
-        0,
-        0,
-        -s * 0.256
-      )
+      box('oak', i % 3 ? walnut : 0x754727, x, 6.98 - (Math.abs(x) - 4.17) * 0.262, 0, 0.47, 0.16, 20, 0, 0, -s * 0.256)
     }
     for (let z = -9; z < 11; z += 3.25) beam('oak', dark, s * 4.06, 6.87, z, s * 13.12, 4.45, z, 0.34)
     box('oak', walnut, s * 4.12, 6.88, 0, 0.42, 0.4, 20)
@@ -95,39 +104,46 @@ export function hall({ box, beam, cyl, part, pool, shadow, lantern }) {
   for (let i = -9; i < 11; i += 3) box('oak', dark, 0, 8, i, 8.4, 0.21, 0.22)
   // Windows face into the hall. Walls are full height, including behind the camera.
   for (let side = 0; side < 4; side++) {
+    section(side + 1)
     const a = (side * PI) / 2,
       L = side % 2 ? 10 : 13.1,
       D = side % 2 ? 13.1 : 10
     function panel(m, c, u, y, v, w, h, d, angle = 0) {
       box(m, c, u * cos(a) + (v - D) * sin(a), y, (v - D) * cos(a) - u * sin(a), w, h, d, a, 0, angle)
     }
-    panel('stone', 0xcfa77a, 0, 4, -0.14, L * 2, 8.3, 0.25)
-    for (let j = 0; j < 5; j++)
-      panel('oak', j % 2 ? walnut : 0x66371e, 0, 0.155 + j * 0.31, 0.04, L * 2, 0.295, 0.13)
+    panel('stone', theme.plaster, 0, 4, -0.14, L * 2, 8.3, 0.25)
+    for (let j = 0; j < 5; j++) panel('oak', j % 2 ? walnut : 0x66371e, 0, 0.155 + j * 0.31, 0.04, L * 2, 0.295, 0.13)
     for (const y of [1.55, 4.45, 5.48, 6.88]) panel('oak', dark, 0, y, 0.1, L * 2, 0.19, 0.23)
     for (let j = -2; j <= 2; j++) {
       const u = L * j * 0.399
       for (const s of [-1, 1]) panel('oak', walnut, u + s * L * 0.193, 3.6, 0.15, 0.23, 7.3, 0.27)
       if (!side && (j === -1 || j === 1)) continue
       if (side === 2 && !j) {
-        for (let l = -6; l <= 6; l++)
-          panel('oak', l % 2 ? 0x814222 : walnut, l * 0.18, 1.57, 0.22, 0.174, 3.14, 0.25)
+        for (let l = -6; l <= 6; l++) panel('oak', l % 2 ? 0x814222 : walnut, l * 0.18, 1.57, 0.22, 0.174, 3.14, 0.25)
         for (const y of [0.36, 1.78, 2.89]) panel('metal', dark, 0, y, 0.366, 2.25, 0.13, 0.06)
         panel('metal', bronze, 0.91, 1.41, 0.4, 0.12, 0.19, 0.11)
         continue
       }
       if (side === 1 && !j) continue
+      if (station && !j) {
+        const w = side === 3 && [2, 5].includes(station) ? 8.55 : side === 0 ? 2.45 : 3.64
+        panel('oak', dark, u, 3.08, 0.14, w + 0.28, 3.76, 0.27)
+        panel('vista', 0xffffff, u, 3.08, 0.31, w, 3.42, 0.03)
+        for (const y of [1.32, 4.81]) panel('oak', walnut, u, y, 0.37, w + 0.4, 0.14, 0.23)
+        for (const k of [-1, 1]) panel('oak', walnut, u + k * w * 0.36, 3.08, 0.36, 0.076, 3.44, 0.076)
+        continue
+      }
       panel('oak', dark, u, 3.04, 0.08, 2.32, 2.95, 0.26)
       panel('glass', 0xabcbdd, u, 3.08, 0.23, 1.98, 2.45, 0.04)
       for (const s of [-1, 1]) {
-        for (let i = -2; i <= 2; i++)
-          panel('metal', 0x392b24, u + i * 0.4, 3.06, 0.27, 0.029, 2.55, 0.024, s * 0.284)
+        for (let i = -2; i <= 2; i++) panel('metal', 0x392b24, u + i * 0.4, 3.06, 0.27, 0.029, 2.55, 0.024, s * 0.284)
       }
       for (const i of [-1, 0, 1]) panel('oak', walnut, u + i, 3.04, 0.28, 0.135, 2.73, 0.14)
       for (const y of [1.75, 3.34, 4.31]) panel('oak', walnut, u, y, 0.28, 2.2, 0.12, 0.21)
       panel('stone', limestone, u, 1.6, 0.24, 2.55, 0.2, 0.53)
     }
   }
+  section(0)
   // Flight of iron lanterns, alternating hanging height and size.
   for (const [x, z, h, top] of [
     [-4.1, 4, 3.82, 5.26],

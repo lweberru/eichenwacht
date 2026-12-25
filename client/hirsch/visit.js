@@ -1,14 +1,63 @@
 import * as T from '../vendor/three.module.min.js'
 import { innMusic } from '../innMusic.js'
-import { workshop } from './workshop.js'
-import { atmosphere } from './atmosphere.js'
-import { hall } from './hall.js'
-import { furniture } from './furniture.js'
-import { details } from './details.js'
-import { company } from './company.js'
-import { move, views } from './plan.js'
-
+import { buildInn } from './room.js'
+import { houses } from './houses.js'
+import { inns } from '../tavern.js'
+import { settlements, taverns } from '../provinces.js'
+import { language, t } from '../i18n.js'
+const en = language() === 'en'
+document.documentElement.lang = language()
+const station = Math.max(
+  0,
+  houses.findIndex((h) => h.slug === location.hash.slice(1))
+)
+const { move, views } = inns[station]
 const $ = (q) => document.querySelector(q)
+const select = $('#town')
+for (const [i, town] of settlements.entries()) select.add(new Option(town.name, houses[i].slug))
+select.selectedIndex = station
+select.onchange = () => {
+  location.hash = select.value
+}
+window.onhashchange = () => location.reload()
+if (en) {
+  $('canvas').ariaLabel = 'Walk with W A S D and drag to look around.'
+  select.ariaLabel = 'Change inn'
+  $('nav').ariaLabel = 'Viewpoint'
+  $('#stick').ariaLabel = 'Walk'
+  $('#music span').textContent = 'Music'
+  $('#music').title = 'Music on or off'
+  for (const [id, title] of Object.entries({
+    next: 'Next song',
+    sun: 'Day or night',
+    help: 'Controls',
+    hide: 'Hide controls',
+    restore: 'Show controls',
+  })) {
+    const el = $('#' + id)
+    el.title = title
+    el.ariaLabel = title
+  }
+  $('#loading').textContent = 'Lighting the lanterns …'
+  const paragraphs = document.querySelectorAll('dialog p')
+  paragraphs[0].textContent =
+    'Drag to look around. Walk with the joystick or W A S D. Use the arrow keys to turn, step forward or step back.'
+  paragraphs[1].textContent =
+    'Choose one of five viewpoints to start exploring. Tap ♫ for the four songs of this inn. Vocals by CHiAKi.'
+  paragraphs[2].textContent =
+    'This tour is independent of your character. Take a seat, trade, play Stag’s Dice or follow quests in the game.'
+  $('#perf').textContent = 'Performance'
+  $('#close').textContent = 'Continue'
+}
+$('h1').textContent = t(taverns[station])
+$('h2').textContent = (en ? 'An evening in ' : 'Ein Abend in ') + settlements[station].name
+document.title = t(taverns[station]) + ' · ' + settlements[station].name + ' · Eichenwacht'
+if (station) {
+  const img = new Image()
+  img.src = './hirsch/crest-' + station + '.webp'
+  img.alt = ''
+  $('.crest svg').replaceWith(img)
+}
 const canvas = $('canvas'),
   stick = $('#stick'),
   help = $('dialog'),
@@ -42,11 +91,14 @@ function place(key) {
   eye.position.set(x, 1.76, z)
   yaw = a
   pitch = b
-  for (const node of $('nav').children) node.setAttribute('aria-pressed', String(node.textContent === key))
+  for (const node of $('nav').children) node.setAttribute('aria-pressed', String(node.dataset.view === key))
 }
 for (const key of Object.keys(views)) {
   const node = document.createElement('button')
-  node.textContent = key
+  node.dataset.view = key
+  node.textContent = en
+    ? { Eingang: 'Door', Tresen: 'Bar', Bühne: 'Stage', Kamin: 'Fire', 'Tisch 5': 'Table 5' }[key]
+    : key
   node.onclick = () => place(key)
   $('nav').append(node)
 }
@@ -90,7 +142,7 @@ canvas.onlostpointercapture = (e) => {
   if (look?.pointerId === e.pointerId) look = undefined
 }
 window.onkeydown = (e) => {
-  if (help.open || e.altKey || e.ctrlKey || e.metaKey) return
+  if (e.target === select || help.open || e.altKey || e.ctrlKey || e.metaKey) return
   keys.add(e.code)
   if (e.code === 'Escape') clean(false)
 }
@@ -120,7 +172,7 @@ function label() {
   const title = music?.title()
   if (title && song && title !== song) claps = time + 2.45
   if (title) song = title
-  $('#song').textContent = enabled ? title || 'Die Band stimmt sich ein …' : ''
+  $('#song').textContent = enabled ? title || (en ? 'The band is tuning up …' : 'Die Band stimmt sich ein …') : ''
 }
 async function listen() {
   if (!audio) {
@@ -144,14 +196,14 @@ async function listen() {
   $('#next').hidden = !enabled
   music.suspend(!enabled)
   if (enabled) {
-    music.schedule(0, 'de')
+    music.schedule(station, language())
     music.activate()
   }
   label()
 }
 $('#music').onclick = () =>
   listen().catch(() => {
-    $('#song').textContent = 'Musik konnte nicht starten.'
+    $('#song').textContent = en ? 'Music could not start.' : 'Musik konnte nicht starten.'
   })
 $('#next').onclick = () => music.next()
 document.onvisibilitychange = () => {
@@ -190,13 +242,10 @@ async function visit() {
   render.shadowMap.autoUpdate = false
   render.shadowMap.type = T.PCFShadowMap
   render.shadowMap.needsUpdate = true
-  const tools = await workshop(scene),
-    air = atmosphere(scene, tools)
-  hall(tools)
-  furniture(tools)
-  const flame = details(scene, tools)
-  tools.finish()
-  const [perform] = await Promise.all([company(scene, tools.footfalls), air.ready])
+  scene.background = new T.Color(0x362322)
+  scene.fog = new T.FogExp2(0x97857f, 0.029)
+  const inn = await buildInn(station)
+  scene.add(inn)
   let then = performance.now(),
     since = then,
     frames = 0,
@@ -208,9 +257,7 @@ async function visit() {
     time += dt
     navigate(dt)
     day += (dayTarget - day) * (1 - Math.exp(-dt * 2))
-    air.tick(time, day)
-    flame(time)
-    perform(time, music?.beat(), Math.max(0, (claps - time) / 2.45), eye.position, dt)
+    inn.updateRoom(eye.position, time, false, music?.beat(), day, Math.max(0, (claps - time) / 2.45))
     render.render(scene, eye)
     frames++
     worst = Math.max(worst, ms)
@@ -235,5 +282,7 @@ async function visit() {
 }
 visit().catch((err) => {
   console.error(err)
-  $('#loading').textContent = 'Der Rundgang braucht WebGL 2 und die 3D-Modelle. Bitte lade die Seite erneut.'
+  $('#loading').textContent = en
+    ? 'This tour needs WebGL 2 and the 3D models. Please reload.'
+    : 'Der Rundgang braucht WebGL 2 und die 3D-Modelle. Bitte lade die Seite erneut.'
 })
