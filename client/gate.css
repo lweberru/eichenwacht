@@ -1424,3 +1424,50 @@ main .meet {
 .language-picker select[data-language] { width:auto; min-width:7rem; font-size:14px; padding:4px 8px; color:#ffdf9d; background:#162426; border:1px solid #816943; border-radius:5px }
 #chat details { color:#b0d7d0; overflow-wrap:anywhere }
 #chat summary { color:#e4bb77; cursor:pointer; padding:3px 0; width:fit-content; font-size:.9em }
+
+#load .deletion-menu {
+  border-top: 1px solid #bc9b6344;
+  padding-top: 12px;
+}
+#load .deletion-menu summary {
+  color: #efb59e;
+  padding: 10px 0;
+  font-size: 13px;
+}
+.deletion-menu > div, .deletion-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.deletion-menu > div:last-child {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid #bc9b6344;
+}
+#load .deletion-menu button,
+#load .deletion-actions button {
+  margin-right: 0;
+  min-height: 44px;
+}
+#load .deletion-actions button[type='submit'] {
+  border-color: #db846c;
+  background: #612622;
+  color: #fff3e5;
+}
+.deletion-warning {
+  background: #361c1bd9;
+  border-left: 3px solid #db846c;
+  padding: 12px 15px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+#load .deletion-warning p, .deletion-warning ul {
+  margin: 7px 0 0;
+  font-size: 13px;
+  color: #f6dfd0;
+}
+.deletion-warning ul {
+  padding-left: 20px;
+}

@@ -29,6 +29,13 @@ const roomData = (h) => ({
   name: h.stone ? 'Gildenhaus · ' + h.stone.name : blueprints[h.size].name,
   stone: h.stone,
 })
+// A removed house leaves a gap. Reuse it without moving any occupied rooms.
+function freeCenter(homes) {
+  const used = new Set(homes.map(h => h.center))
+  let center = 2600
+  while (used.has(center)) center += 100
+  return center
+}
 const capacity = (h) => Math.min(h.items.bed || 0, blueprints[h.size].beds)
 const change = (g, p, message) => {
   const s = g.online.get(p.id)
@@ -230,7 +237,7 @@ export class Housing {
           type: 'house',
           style: 0,
           decor: 0,
-          center: 2600 + g.db.homes.length * 100,
+          center: freeCenter(g.db.homes),
           size,
           items: {},
           guests: [],

@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.17 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.18 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Eigene Figuren und Konto löschen · 1.3.18
+
+- [x] Getrennte Löschwege unter Figurenauswahl → Figur oder Konto löschen. Namenseingabe, aktuelles Passwort und abschließende Rückfrage. Vor der Kontolöschung sind alle betroffenen Figuren sichtbar.
+- [x] Der Server prüft Besitz, Auswahl und aktive Sitzungen. Fremdes geborgenes Gepäck geht zurück, die Gildentruhe bleibt erhalten. Vorher Gildenleitung abgeben oder Gilde auflösen. Für das erste Adminkonto ist eine explizite Nachfolge nötig.
+- [x] Abbruch, falsche Eingaben und Bestätigung in Chromium mit deutscher Touchbedienung und englischer Mausbedienung in einer isolierten Welt geprüft.
+- [ ] Bedienung auf einem echten iPad Air prüfen.
 
 ## Startpfad · 1.3.17
 
@@ -348,7 +355,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Todeswahl | Gepäck zehn Minuten fallen lassen oder je 5 % der drei höchsten Fertigkeiten verlieren. Vorschau und gespeicherte Entscheidung bis zur Wiederkehr | Fenster beim Tod |
 | Ressourcen | Bäume kippen in Schlagrichtung, Stümpfe bleiben bis zum Nachwachsen. Gespeicherte Fristen für Bäume, Erz, Kräuter und Truhen | 4, 5, E |
 | Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche und englische Serverstimmen für die Bewohner, den Erzähler und den Tresen. Die Stimme bleibt bei Folgeauftrag und Wiederholung beim Auftraggeber. Bei der Abgabe antwortet die angesprochene Person. Kurze Grüße mit stummem Sprachkontext. Musik und Wetter treten während der Wiedergabe zurück. Versionsabhängiger MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
-| Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, Übernahme alter Browserfiguren | Start, O |
+| Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, eigene Figuren oder Konto löschen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Deutlich langsamerer Aufbau über starke Gegner, Aufträge, Ereignisse und Gepäckrückgabe. Negative Handlungen wie PvP gegen Gute (−100), Wachen töten (−60), Bauern/Vieh/friedliche Wildtiere töten (−45/−24/−18/−6), Diebstahl (−12), fremdes Gepäck plündern (−15), fremde Boote anzünden (−18) und Waldbrand (−4) senken den Ruf. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
 | Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
 | Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |

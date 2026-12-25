@@ -1,3 +1,4 @@
+import { deleteOwned, deletionRoster } from './deletion.js'
 import { gameMaster } from './gm.js'
 import { preferences, validLanguage, localPacket, prepareQuests } from './language.js'
 import { hasCommand, isWhisper } from '../client/commands.js'
@@ -150,6 +151,10 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       if (c.rememberHash === targetHash) c.rememberHash = null
     }
     const offered = new Map()
+    let deletion
+    c.refreshRoster = () => {
+      if (!session && !busy && !c.adminView) roster()
+    }
     function roster(asleep = false, recoveryCode, rememberToken) {
       const a = c.acc
       offered.clear()
@@ -158,8 +163,13 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         const current = controllers.get(game.online.get(id))
         if (current) offered.set(id, current.mark)
       }
+      deletion = { ticket: randomUUID(), roster: deletionRoster(db, a) }
       send({
         roster: true,
+        deletionTicket: deletion.ticket,
+        successors: db.founder === a.id
+          ? list().filter(u => u !== a && u.admin && !u.blocked).map(({ id, name }) => ({ id, name }))
+          : undefined,
         preferences: syncPreferences(),
         asleep: asleep === true || undefined,
         recoveryCode: recoveryCode || undefined,
@@ -203,12 +213,13 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         refresh()
       }
     }
-    function logout(reason) {
+    function logout(reason, deleted = false) {
       c.adminView = false
       leave()
       c.acc = null
       legacy = []
-      send({ logout: true, reason })
+      deletion = undefined
+      send({ logout: true, reason, deleted: deleted || undefined })
     }
     c.logout = logout
     c.stopTest = () => {
@@ -268,6 +279,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       if (typeof proof === 'string' && /^[A-Za-z0-9+/]{86}==$/.test(proof))
         session.transfer = { account: a.id, proof }
       c.adminView = false
+      deletion = undefined
       if (voices) {
         session.voice = voices(session.p, transmit)
         send({ narration: true })
@@ -289,6 +301,41 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       refresh()
       return
     }
+    async function erase(input) {
+      const owner = c.acc
+      const valid = () => owner && c.acc === owner && db.accounts[owner.id] === owner &&
+        !owner.blocked && !session && deletion && input.ticket === deletion.ticket &&
+        deletion.roster === deletionRoster(db, owner)
+      const stale = 'Die Auswahl hat sich geändert. Öffne die Figurenauswahl erneut.'
+      if (!valid()) return fail(stale)
+      if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
+        return fail('Gib dein aktuelles Passwort ein.')
+      const stored = owner.hash
+      jobs++
+      let check
+      try {
+        check = await hash(input.password, owner.salt)
+      } finally {
+        jobs--
+      }
+      // A second device can log in, change a password, or alter the roster during scrypt.
+      if (sock.readyState !== 1) return
+      if (!valid() || owner.hash !== stored) return fail(stale)
+      if (!timingSafeEqual(check, Buffer.from(stored, 'hex'))) return fail('Aktuelles Passwort ungültig.')
+      const problem = deleteOwned(game, owner, input, save)
+      if (problem) return fail(problem)
+      deletion = undefined
+      if (input.op === 'deleteAccount') {
+        handoff.revoke(owner.id)
+        for (const peer of connections)
+          if (peer.acc === owner) peer.logout('Dein Konto wurde gelöscht.', true)
+      } else {
+        handoff.revoke(owner.id, input.id)
+        roster()
+        for (const peer of connections) if (peer !== c && peer.acc === owner) peer.refreshRoster()
+      }
+      refresh()
+    }
     async function secret(m) {
       if (!rate(ip) || jobs >= 2) return fail('Bitte warte einen Moment und versuche es erneut.')
       let input
@@ -307,7 +354,9 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         c.explicit = input.explicitLang === true
       }
       if (c.acc) {
+        if (input.op === 'deleteCharacter' || input.op === 'deleteAccount') return erase(input)
         if (input.op === 'newRecovery') {
+          const owner = c.acc
           const replyErr = (msg) =>
             session ? send({ recoveryResult: { error: msg } }) : fail(msg)
           if (typeof input.password !== 'string' || input.password.length < 12 || input.password.length > 128)
@@ -315,8 +364,9 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           jobs++
           let checkKey, recSalt, recHash, newCode
           try {
-            checkKey = await hash(input.password, c.acc.salt)
-            if (!timingSafeEqual(checkKey, Buffer.from(c.acc.hash, 'hex')))
+            checkKey = await hash(input.password, owner.salt)
+            if (c.acc !== owner || db.accounts[owner.id] !== owner) return
+            if (!timingSafeEqual(checkKey, Buffer.from(owner.hash, 'hex')))
               return replyErr('Aktuelles Passwort ungültig.')
             newCode = generateRecoveryCode()
             recSalt = randomBytes(24).toString('hex')
@@ -324,7 +374,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           } finally {
             jobs--
           }
-          if (sock.readyState !== 1) return
+          if (sock.readyState !== 1 || c.acc !== owner || db.accounts[owner.id] !== owner) return
           c.acc.recoverySalt = recSalt
           c.acc.recoveryHash = recHash
           save()
@@ -399,6 +449,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         )
           return fail('Kontoname, gültiger Wiederherstellungscode und neues Passwort (12–128 Zeichen) erforderlich.')
         const target = list().find((u) => u.name.toLowerCase() === name.toLowerCase())
+        const previousRecovery = target?.recoveryHash
         const recSalt = target?.recoverySalt || randomBytes(24).toString('hex')
         jobs++
         let checkRec, nextSalt, nextHash, nextCode, nextRecSalt, nextRecHash
@@ -416,6 +467,8 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           jobs--
         }
         if (sock.readyState !== 1) return
+        if (db.accounts[target.id] !== target || target.blocked || target.recoveryHash !== previousRecovery)
+          return fail('Konto oder Wiederherstellungscode ungültig.')
         target.salt = nextSalt
         target.hash = nextHash
         target.recoverySalt = nextRecSalt
@@ -476,7 +529,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
         db.accounts[a.id] = a
         noteRegistration(ip)
         save()
-      } else if (op !== 'login' || !a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
+      } else if (op !== 'login' || !a || db.accounts[a.id] !== a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')
       if (a.blocked) return fail('Dieses Konto wurde gesperrt.')
       c.acc = a

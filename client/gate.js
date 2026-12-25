@@ -49,6 +49,7 @@ export function gate(transmit, leave, audio) {
     registration = true,
     online = 0,
     shownRecovery = '',
+    deletion,
     ingameRecovery = { code: '', error: '' },
     ingameRecoveryEl = null
 
@@ -137,6 +138,8 @@ export function gate(transmit, leave, audio) {
   }
   function auth(type = 'login', msg = '') {
     account = null
+    deletion = null
+    ingameRecovery = { code: '', error: '' }
     shownRecovery = ''
     mode = type
     const create = type === 'register'
@@ -166,6 +169,7 @@ export function gate(transmit, leave, audio) {
     if (msg) error(msg)
   }
   function roster() {
+    deletion = null
     mode = 'roster'
     const a = account
     let html =
@@ -224,6 +228,10 @@ export function gate(transmit, leave, audio) {
       '<button type="submit">' +
       (a.hasRecovery ? 'Neuen Code erzeugen' : 'Wiederherstellungscode erstellen') +
       '</button></form></details>'
+    html += '<details class="deletion-menu"><summary>Figur oder Konto löschen</summary>'
+    for (const c of a.chars)
+      html += '<div><b translate="no">' + esc(c.name) + '</b>' + button('Figur löschen', 'removeCharacter', c.id) + '</div>'
+    html += '<div><b translate="no">' + esc(a.account) + '</b>' + button('Konto löschen', 'removeAccount') + '</div></details>'
     if (a.bootstrap)
       html +=
         '<details><summary>Serververwaltung einrichten</summary><p>Nur für den Serverbetreiber. Gib den einmaligen Code aus der Datei world.json.admin-code im Datenordner ein.</p><form id="activate">' +
@@ -231,6 +239,42 @@ export function gate(transmit, leave, audio) {
         '<button type="submit">Admin aktivieren</button></form></details>'
     layout(html)
     root.querySelectorAll('.character .art').forEach((el, i) => portrait(el, a.chars[i]))
+  }
+  function deletionForm(whole, id) {
+    const target = whole ? null : account.chars.find(c => c.id === id)
+    if (!whole && !target) return
+    const name = whole ? account.account : target.name
+    mode = 'deletion'
+    deletion = { name, whole, id: target?.id }
+    const affected = whole ? account.chars : [target]
+    const transfer = whole && account.successors
+    const cancel = button('Abbrechen', 'back')
+    let html = '<h2>' + (whole ? 'Konto löschen' : 'Figur löschen') + '</h2>' +
+      '<div class="deletion-warning"><strong translate="no">' + esc(name) + '</strong><p>' +
+      (whole
+        ? 'Dein Konto und alle zugehörigen Figuren werden endgültig gelöscht. Du wirst auf allen Geräten abgemeldet.'
+        : 'Nur diese Figur wird endgültig gelöscht. Dein Konto und deine anderen Figuren bleiben erhalten.') +
+      '</p>' + (whole && affected.length
+        ? '<ul>' + affected.map(c => '<li translate="no">' + esc(c.name) + '</li>').join('') + '</ul>'
+        : '') + (affected.length ? '<p>Fortschritt, Inventar, Häuser samt Inhalt, Boote und Marktangebote gehen verloren.</p>' : '') +
+      '<p>Auch der Wiederherstellungscode kann das nicht rückgängig machen.</p></div>'
+    const blocked = affected.some(c => c.online)
+      ? 'Wechsle mit allen betroffenen Figuren zuerst zur Figurenauswahl.'
+      : transfer && !transfer.length
+        ? 'Ernenne in der Weltverwaltung zuerst einen weiteren Admin für die Serverleitung.'
+        : ''
+    if (blocked) return layout(html + '<p>' + blocked + '</p>' + cancel)
+    html += '<form id="deletion">' +
+      (transfer ? '<label>Serverleitung übergeben an<select name="successor" required><option value="">Admin wählen</option>' +
+        transfer.map(u => '<option translate="no" value="' + esc(u.id) + '">' + esc(u.name) + '</option>').join('') +
+        '</select></label>' : '') +
+      input('confirmation', whole ? 'Kontonamen genau eingeben' : 'Figurennamen genau eingeben',
+        'autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24"') +
+      input('currentPassword', 'Aktuelles Passwort',
+        'type="password" minlength="12" maxlength="128" autocomplete="current-password"') +
+      '<div class="deletion-actions">' + cancel + '<button type="submit">' +
+      (whole ? 'Konto endgültig löschen' : 'Figur endgültig löschen') + '</button></div></form>'
+    layout(html)
   }
   function create() {
     mode = 'create'
@@ -317,6 +361,25 @@ export function gate(transmit, leave, audio) {
     e.preventDefault()
     const values = Object.fromEntries(new FormData(e.target))
     if (e.target.classList.contains('traveller')) return transmit(agentInput(e.target, values))
+    if (e.target.id === 'deletion' && mode === 'deletion' && deletion) {
+      if (busy) return
+      const { name, whole, id } = deletion
+      if (values.confirmation !== name) return error('Gib den angezeigten Namen genau ein.')
+      const question = whole ? 'Konto und alle Figuren unwiderruflich löschen?' : 'Diese Figur unwiderruflich löschen?'
+      const successor = whole && account.successors?.find(u => u.id === values.successor)
+      const transfer = successor ? '\n' + t('Serverleitung übergeben an') + ' ' + successor.name : ''
+      e.target.elements.currentPassword.value = ''
+      if (!window.confirm(t(question) + '\n' + name + transfer)) return
+      q('#account-error').textContent = ''
+      return secret({
+        op: whole ? 'deleteAccount' : 'deleteCharacter',
+        id,
+        ticket: account.deletionTicket,
+        confirmation: values.confirmation,
+        password: values.currentPassword,
+        successor: values.successor,
+      })
+    }
     if (e.target.id === 'activate') return secret({ op: 'activate', code: values.code.trim() })
     if (e.target.id === 'new-recovery') return secret({ op: 'newRecovery', password: values.currentPassword })
     if (e.target.id === 'rules')
@@ -391,6 +454,8 @@ export function gate(transmit, leave, audio) {
     )
       return
     if (op === 'stopEvent' && !confirm('Weltereignis für alle ohne Abschlussbelohnung beenden?')) return
+    if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
+      return deletionForm(op === 'removeAccount', id)
     if (op === 'new') return create()
     if (op === 'back') return transmit({ op: 'roster' })
     if (op === 'takeover') {
@@ -467,6 +532,8 @@ export function gate(transmit, leave, audio) {
         return true
       }
       if (m.logout) {
+        if (m.deleted) saveRememberToken(null)
+        deletion = null
         leave()
         busy = false
         auth('login', m.reason)
@@ -479,7 +546,9 @@ export function gate(transmit, leave, audio) {
         online = m.online
         if (m.rememberToken) saveRememberToken(m.rememberToken)
         if (m.recoveryCode) shownRecovery = m.recoveryCode
+        const removed = deletion?.id && !m.chars.some(c => c.id === deletion.id)
         roster()
+        if (removed) q('.topline').insertAdjacentHTML('afterend', '<p role="status">Die Figur wurde gelöscht.</p>')
         if (m.asleep && !matchMedia('(prefers-reduced-motion: reduce)').matches)
           root.animate(
             [

@@ -96,6 +96,12 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 
 7. Gehe für deinen ersten Dungeon vom Startpunkt **30 m nach Süden**. Die **Aschengruft** liegt bei **X 0 / Z 30**. Drücke am steinernen Tor **E**. **M** zeigt die Entfernung zu beiden Eingängen. Nimm eine Fackel und einen Dietrich mit. [Beide Wege](#reisen-und-überleben).
 
+### Eigene Figur oder eigenes Konto löschen
+
+Wechsle über **O → Spiel & Figur → Figur wechseln** zur Figurenauswahl. Öffne unten **Figur oder Konto löschen**. Wähle **Figur löschen** neben dem richtigen Namen, um einen Platz freizugeben. **Konto löschen** entfernt das ganze Konto mit allen angezeigten Figuren und meldet alle Geräte ab. Gib den angezeigten Namen exakt und dein aktuelles Passwort ein. Prüfe den Namen in der letzten Rückfrage. Bis dahin kannst du abbrechen.
+
+Fortschritt, Inventar, Häuser samt Inhalt, Boote und Angebote gehen verloren. Der Wiederherstellungscode hilft nur bei vergessenen Passwörtern. Die betroffenen Figuren müssen auf allen Geräten das Spiel verlassen haben. Übergib vorab eine Gildenleitung oder löse die Gilde auf. Bei einer laufenden Würfelrunde oder einem besetzten Boot warte auf das Ende der Runde oder den Ausstieg der Gäste. Die Serverleitung kann ihr Konto erst nach Auswahl eines anderen aktiven Admins als Nachfolge löschen.
+
 ## Die Grafik vergleichen
 
 [Spiel mit Leistungsanzeige öffnen](https://eichenwacht.klue.de/spielen?leistung=1) oder im Spiel unter **Porträt → Einstellungen → Grafik & Kamera → Leistungsanzeige einblenden** einschalten. Das geht auch in der installierten Web-App. Du kannst die Anzeige dort jederzeit wieder ausblenden. Die Wahl gilt für die laufende Seite. Nach einem Neuladen entscheidet wieder der Link.

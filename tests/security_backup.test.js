@@ -1,3 +1,4 @@
+import { deleteOwned } from '../server/deletion.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
@@ -385,4 +386,160 @@ test('Gerätewechsel übernimmt nur die bestätigte eigene Figur und trennt den 
   assert.equal(game.connected(id),true)
   b.sock.emit('close')
   assert.equal(game.connected(id),false)
+})
+
+test('Eigene Figuren und Konto nur nach aktueller Auswahl und Passwort löschen, auch bei mehreren Geräten', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ew-deletion-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const game = new Game(),
+    { db } = game
+  const revoked = []
+  let saved
+  const attach = accounts({
+    game,
+    file: join(dir, 'world.json'),
+    save() {
+      saved = JSON.stringify(db)
+    },
+    release: { build: 'a'.repeat(64) },
+    handoff: {
+      revoke(...args) {
+        revoked.push(args)
+      },
+      take() {},
+    },
+  })
+  const a = makeClient(attach),
+    b = makeClient(attach),
+    other = makeClient(attach)
+  const password = 'NurZumTest12345!'
+  const register = { op: 'register', name: 'Winterstern', password, remember: true }
+  const login = (await a.sendSecret(register)).find((m) => m.roster)
+  const owner = Object.values(db.accounts)[0]
+  const make = (c, name) => c.send({ op: 'create', name }).find((m) => m.roster)
+  const hero = make(a, 'Lara').chars[0]
+  const roster = make(a, 'Sarina')
+  await other.sendSecret({ ...register, name: 'Nachbar' })
+  const foreign = make(other, 'Borin').chars[0]
+  await b.sendSecret({ op: 'remember', token: login.rememberToken })
+  const request = {
+    op: 'deleteCharacter',
+    id: hero.id,
+    confirmation: hero.name,
+    ticket: roster.deletionTicket,
+    password,
+  }
+  const denied = async (data) => assert.ok((await a.sendSecret(data)).some((m) => m.accountError))
+  a.send(request)
+  await denied({ ...request, id: foreign.id, confirmation: foreign.name })
+  await denied({ ...request, confirmation: 'lara' })
+  await denied({ ...request, password: password + 'x' })
+  await denied({ ...request, ticket: 'old' })
+  assert.equal(owner.chars.length, 2)
+  const delayed = a.sendSecret(request)
+  b.send({ op: 'select', id: hero.id })
+  assert.ok((await delayed).some((m) => m.accountError))
+  assert.ok(game.connected(hero.id))
+  b.send({ op: 'roster' })
+  const next = (await a.sendSecret(request)).find((m) => m.roster)
+  assert.deepEqual(
+    next.chars.map((c) => c.name),
+    ['Sarina']
+  )
+  assert.deepEqual(revoked.at(-1), [owner.id, hero.id])
+  assert.equal(game.teams.characters.has(hero.id), false)
+  assert.ok(game.teams.characters.has(foreign.id))
+  assert.ok(a.send({ op: 'select', id: hero.id }).some((m) => m.accountError))
+  assert.equal(Object.keys(JSON.parse(saved).players).length, 2)
+  const erase = { op: 'deleteAccount', confirmation: register.name, password, ticket: next.deletionTicket }
+  await denied({ ...erase, confirmation: 'Sarina' })
+  await denied({ ...erase, password: password + '!' })
+  const stale = a.sendSecret(erase)
+  make(b, 'Lara')
+  assert.ok((await stale).some((m) => m.accountError))
+  assert.equal(owner.chars.length, 2)
+  erase.ticket = a.send({ op: 'roster' }).find((m) => m.roster).deletionTicket
+  const relog = makeClient(attach)
+  const deletion = a.sendSecret(erase)
+  const racing = relog.sendSecret({ op: 'login', name: register.name, password })
+  assert.ok((await deletion).some((m) => m.logout && m.deleted))
+  await racing
+  assert.ok(relog.send({ op: 'roster' }).some((m) => m.accountError))
+  assert.ok(b.inbox.at(-1).deleted)
+  assert.equal(db.accounts[owner.id], undefined)
+  assert.deepEqual(revoked.at(-1), [owner.id])
+  assert.ok((await b.sendSecret({ op: 'remember', token: login.rememberToken })).some((m) => m.rememberInvalid))
+  assert.ok((await b.sendSecret({ op: 'login', password, name: register.name })).some((m) => m.accountError))
+  const restored = new Game(JSON.parse(saved))
+  assert.deepEqual(
+    Object.values(restored.db.players).map((p) => p.id),
+    [foreign.id]
+  )
+  assert.equal(Object.values(restored.db.accounts).length, 1)
+  assert.equal(saved.includes(owner.hash), false)
+})
+
+test('Löschung bewahrt andere Figuren, fremdes Gepäck und Gildentruhen und übersteht Schreibfehler', () => {
+  const game = new Game(),
+    { db } = game
+  const p = game.create('one', 'Mara'),
+    q = game.create('two', 'Kuno')
+  const owner = { id: 'own', name: 'Erstes', chars: ['one'], admin: true }
+  db.accounts = { own: owner, other: { id: 'other', name: 'Zweites', admin: true, chars: ['two'] } }
+  db.founder = owner.id
+  const erase = { op: 'deleteAccount', confirmation: owner.name }
+  const remove = (save) => deleteOwned(game, owner, erase, save)
+  const noop = () => {}
+  assert.match(remove(noop), /Admin/)
+  erase.successor = 'own'
+  assert.match(remove(noop), /Admin/)
+  erase.successor = 'other'
+  Object.assign(p, { guild: 'g', guildRank: 4, team: 't' })
+  const guild = { id: 'g', name: 'Leute', requests: [{ player: p.id }], vault: { gold: 12, items: {} } }
+  db.guilds.push(guild)
+  assert.match(remove(noop), /Gildenleitung/)
+  p.guildRank = 1
+  Object.assign(q, { guild: 'g', guildRank: 4, team: 't', room: { id: 'h' } })
+  db.teams.t = [q.id, p.id]
+  db.homes.push(
+    { owner: p.id, id: 'h', guests: [q.id], sleepers: [q.id], stone: { id: 'g' } },
+    { owner: q.id, id: 'k', guests: [p.id], sleepers: [p.id] }
+  )
+  db.boats.push({ id: 'boat', owner: p.id, crew: [] })
+  db.offers.push({ owner: p.id }, { owner: q.id })
+  db.loot.push({ ownerId: p.id }, { ownerId: q.id })
+  p.rescued = [{ ownerId: q.id, bag: { gold: 13 } }]
+  q.rescued = [{ ownerId: p.id, bag: { gold: 3 } }]
+  game.teams.carriers.add(p)
+  game.teams.carriers.add(q)
+  game.unattended(p)
+  const gold = q.bag.gold
+  for (const name of ['atlases', 'visits', 'dialogues', 'memories', 'testProfiles'])
+    db[name] = { [p.id]: {}, [q.id]: {} }
+  const before = JSON.stringify(db)
+  assert.throws(
+    () =>
+      remove(() => {
+        throw Error('write failed')
+      }),
+    /write failed/
+  )
+  assert.deepEqual(JSON.parse(JSON.stringify(db)), JSON.parse(before))
+  assert.equal(game.teams.characters.get(p.id), p)
+  assert.ok(game.online.has(p.id))
+  assert.equal(remove(noop), undefined)
+  assert.equal(db.founder, 'other')
+  assert.equal(game.online.has(p.id), false)
+  assert.deepEqual(db.teams.t, [q.id])
+  assert.deepEqual(db.homes, [{ owner: q.id, id: 'k', guests: [], sleepers: [] }])
+  assert.equal(q.room, undefined)
+  assert.equal(q.bag.gold, gold + 13)
+  assert.equal(q.rescued, undefined)
+  assert.equal(game.teams.carriers.size, 0)
+  assert.equal(guild.vault.gold, 12)
+  assert.equal(guild.requests.length, 0)
+  assert.equal(db.boats.length, 0)
+  assert.deepEqual(db.offers, [{ owner: q.id }])
+  assert.deepEqual(db.loot, [{ ownerId: q.id }])
+  assert.ok(!JSON.stringify(db).includes(p.id))
 })
