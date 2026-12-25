@@ -912,6 +912,8 @@ h3 {
 }
 
 .page-hero h1 {
+  overflow-wrap: anywhere;
+  hyphens: auto;
   font-size: clamp(1.85rem, 3.5vw, 2.65rem);
 }
 
@@ -974,6 +976,7 @@ h3 {
 }
 
 .doc-section {
+  overflow-wrap: anywhere;
   scroll-margin-top: 88px;
   padding: 24px 26px;
   margin-bottom: 22px;
@@ -1279,4 +1282,33 @@ kbd {
   .listen-modes button:last-child:nth-child(odd) { grid-column: 1 / -1 }
   .collection button { padding: 8px; font-size: .875rem }
   .listen-tracks button { gap: 6px }
+}
+
+#nachschlagen details {
+  border-top: 1px solid #ac92574d;
+  padding: 0.6rem 0;
+  overflow-wrap: anywhere;
+}
+#nachschlagen summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+  color: #edcc8f;
+}
+#nachschlagen input {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+  background: #10191e;
+  color: inherit;
+  font: inherit;
+  padding: 0.75rem;
+  border: 1px solid #ac9257;
+  border-radius: 6px;
+}
+#nachschlagen output {
+  display: block;
+  min-height: 1.8rem;
+}
+#nachschlagen li {
+  padding: 0.4rem 0;
 }

@@ -235,12 +235,27 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     assert.equal(res.status, 200)
     assert.ok((await res.text()).includes('<canvas'))
   }
-  assert.ok(!homeHtml.includes('/vergleich/'))
+  assert.doesNotMatch(homeHtml, /vergleich\/(vorher|nachher)-/)
+  assert.match(homeHtml, /href="\/hirsch.html"/)
+  assert.match(homeHtml, /href="\/handbuch#nachschlagen"/)
+  assert.equal(homeHtml.match(/class="showroom"/g).length, 9)
+  const comparison = await (await fetch(base + '/vergleich.html')).text()
+  assert.doesNotMatch(comparison, /0\.1[24]\.|(vorher|nachher)-/)
+  const scenes = new Set([...comparison.matchAll(/<option value="([a-z0-9]+)">/g)].map(m => m[1]))
+  assert.equal(scenes.size, 10)
+  for (const scene of scenes) {
+    for (const phase of ['tag', 'nacht']) {
+      const file = '/vergleich/' + phase + '-' + scene + '.jpg'
+      const res = await fetch(base + file)
+      assert.ok(res.ok, file)
+      assert.equal(Buffer.from(await res.arrayBuffer()).readUInt16BE(), 0xffd8, file)
+    }
+  }
   const stills = new Set([...homeHtml.matchAll(/(?:src|poster)="(\/home\/[a-z]+\.jpg)"/g)].map((m) => m[1]))
   assert.ok(homeHtml.includes('href="/ortschaften.html#gardens"'))
   assert.ok(homeHtml.includes('href="/ortschaften.html#observatory"'))
   assert.ok(homeHtml.includes('href="/ortschaften.html#shop-inn"'))
-  assert.equal(stills.size, 13)
+  assert.equal(stills.size, 14)
   for (const still of stills) {
     const res = await fetch(base + still)
     assert.equal(res.status, 200, still)
@@ -299,6 +314,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
     assert.ok(html.includes(`rel="canonical" href="https://eichenwacht.klue.de${route}"`), route)
   }
 
+  assert.ok((await fetch(base + '/guide.js')).ok)
   // SEO endpoints
   const robots = await (await fetch(base + '/robots.txt')).text()
   assert.ok(robots.includes('Sitemap: https://eichenwacht.klue.de/sitemap.xml'))
@@ -310,6 +326,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/gegner.html</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/handbuch</loc>'))
   assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/medien</loc>'))
+  assert.ok(sitemap.includes('<loc>https://eichenwacht.klue.de/hirsch.html</loc>'))
   for (const lang of ['de', 'en']) {
     const media = await fetch(base + '/medien/?lang=' + lang)
     assert.equal(media.headers.get('content-language'), lang)

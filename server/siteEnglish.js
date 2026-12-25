@@ -24,7 +24,7 @@ export function englishTemplate(source, missing = () => {}) {
       if (part.startsWith('<style') || part.startsWith('<script') || part.startsWith('<!--')) return part
       const attributes = part.startsWith('<meta') && /(?:description|og:locale|og:title|og:image:alt|twitter:title)"/.test(part)
         ? / (content)="([^"]*)"/g
-        : / (alt|title|aria-label|placeholder)="([^"]*)"/g
+        : / (alt|title|aria-label|label|placeholder)="([^"]*)"/g
       return part.replace(attributes, (_, name, value) => ' ' + name + '="' + text(value) + '"')
     })
 }

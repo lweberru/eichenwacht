@@ -58,7 +58,9 @@ import {
   speedBonus,
   weaponBonus,
 } from '../client/progression.js'
-import { landmarks, spells, recipes, names, skills } from '../client/world.js'
+import { landmarks, spells, skills } from '../client/world.js'
+import { catalog } from '../client/martialEconomy.js'
+const { recipes, names } = catalog(true)
 import { depths, floors, species } from '../client/depths.js'
 
 const out = []
@@ -234,7 +236,7 @@ for (const [group, entries] of Object.entries(groups))
 out.push(
   'Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.',
   '',
-  'Auf dem Bildschirm liegt der große Standardangriff unten rechts. Die fünf Tasten bilden einen lückenlosen Viertelkreis. Links liegt der Sprung, von dort im Uhrzeigersinn folgen die drei Spezialangriffe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.',
+  'Auf dem Bildschirm liegt der große Standardangriff unten rechts. Links daneben liegt der Sprung. Darüber stehen die drei Spezialangriffe in einer Reihe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.',
   '',
   'Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.',
   '',
@@ -276,7 +278,7 @@ out.push(
     weapons.archery.range +
     ' m, Armbrust ' +
     weapons.crossbow.range +
-    ' m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Weltbosse können allein oder im Team bekämpft werden.',
+    ' m. Tippe den gewünschten Gegner direkt an. Weltbosse können allein oder im Team bekämpft werden.',
   '',
   'Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.',
   '',

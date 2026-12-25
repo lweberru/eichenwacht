@@ -2,7 +2,7 @@ import { follow } from './combos.js'
 import { artPvp, arts } from '../client/martial.js'
 import { courses, manualSource, teacherFor } from '../client/academy.js'
 import { catalog } from '../client/martialEconomy.js'
-import { favoriteLimit, schools } from '../client/martialRack.js'
+import { favoriteLimit, schools, schoolIds } from '../client/martialRack.js'
 import { practiceTargets } from '../client/martialGrounds.js'
 import { t } from '../client/i18n.js'
 
@@ -16,25 +16,25 @@ export function martialGuide(lang) {
     const target = practiceTargets.find(o => o.group === group)
     const intro = [schools[group], teacher.name, course.site, target.name].map(label).join(' · ')
     const lesson = course.steps.map(([id]) => label(arts[id].name)).join(' → ')
-    const rows = Object.values(arts).filter(a => a.group === group).map(a => {
+    const rows = schoolIds[group].map(id => arts[id]).map(a => {
       const source = a.learn.gold ? teacher.name + ' · ' + a.learn.gold + ' Gold'
         : a.rank ? manualSource(a) : 'Start'
       const cost = Object.entries(a.cost).map(([key, n]) => n + ' × ' + label(names[key])).join(', ')
       return [label(a.name), label(a.section), a.rank, label(source), a.sp, cost || '–', a.cooldown, label(a.description)]
     })
-    return { intro, lesson, rows }
+    return { group, intro, lesson, rows }
   })
   const title = en ? 'Combat arts in Lichtfurt' : 'Kampfkünste in Lichtfurt'
   const paragraphs = en ? [
-    'B or the book icon opens the Mage, Warrior and Hunter tabs in one window. Close it with ×, Esc or B. Tap an ability on the right to use it. Hunter abilities with a ground target need a second tap in the world. With the book closed, Alt+K uses your last selected learned martial art. Willpower sits above Skills next to the attack wheel. Effects and warnings appear below your profile.',
-    'Outside combat you can arrange up to ' + favoriteLimit + ' learned favorites per book. Mage has three groups and Warrior and Hunter have four each. No group has a separate limit. The right bar has Book and Reorder. Spells cast directly. Without a target, offensive spells fire in the direction you face. By default the slots are shared evenly among chapters with learned abilities. ✓ means learned and ★ marks a favorite on the right. Tap + in an empty group to open its chapter. When all slots are full, use “Replace favorite” in the book to choose which favorite to remove. The side panel follows your weapon. Your three special attacks remain on the wheel.',
-    'Practice the sequence below at each training ground. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
+    'B or the book icon opens the Mage, Warrior and Hunter tabs in one window. Close it with ×, Esc or B. Tap an ability on the right to use it. Hunter abilities with a ground target need a second tap in the world. With the book closed, Alt+K uses your last selected learned martial art. Willpower sits above Skills next to the attack buttons. Effects and warnings appear below your profile.',
+    'Outside combat you can arrange up to ' + favoriteLimit + ' learned favorites per book. Mage has three groups and Warrior and Hunter have four each. No group has a separate limit. The right bar has Book and Reorder. Spells cast directly. Without a target, offensive spells fire in the direction you face. By default the slots are shared evenly among chapters with learned abilities. ✓ means learned and ★ marks a favorite on the right. Tap + in an empty group to open its chapter. When all slots are full, use “Replace favorite” in the book to choose which favorite to remove. The side panel follows your weapon. Your three special attacks stay above the basic attack.',
+    'See the books in chapter 9 for each training sequence. Only your first five hits per target train your weapon and tactics. Your hit count and direct damage stay visible after that.',
     'Your highest weapon rank in the school determines what you can learn. Your equipped weapon determines what you can use. Visit the teacher for paid lessons. Read a manual anywhere. Starter supplies are bound to your character and used first.',
     'Without a target, attacks aim in your viewing direction. An empty swing or shot still costs supplies and stamina and starts the cooldown. Charge and Rescue Leap only move you towards a valid target. Select a point for Hunter traps. Use Willpower to break a stun, root or slow.',
   ] : [
-    'B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.',
-    'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.',
-    'Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
+    'B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben den Angriffstasten. Effekte und Warnungen erscheinen unter deinem Profil.',
+    'Außerhalb des Kampfes kannst du je Buch bis zu ' + favoriteLimit + ' erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe liegen über dem Standardangriff.',
+    'Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.',
     'Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.',
     'Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Jägerfallen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.',
   ]

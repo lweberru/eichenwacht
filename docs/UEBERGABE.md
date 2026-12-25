@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Homepage und Spielton · 1.3.16
+
+[Handbuchsuche](https://eichenwacht.klue.de/handbuch#nachschlagen) aus `server/reference.js`, `server/martialGuide.js` und dem aktiven Rezeptkatalog. Nach geänderten Tabellen auch `npm run handbuch` ausführen. Übersetzungen der öffentlichen Seiten stehen in `server/siteWords.js`. Die per CSS angezeigten Spieltexte der Angriffstasten werden in `client/strikepad.js` übersetzt.
+
+Für neue Tag- und Nachtpaare den lokalen Server starten und mit Playwright `node tools/vergleich.mjs` ausführen. Optional einzelne Szenen wie `gardens` oder `dornhafen` angeben. Die alten Bilder unter `client/vergleich` bleiben für bestehende Direktlinks erhalten. Der 27-Sekunden-Film zeigt 1.1.0. Vor dem nächsten Geräuschpaket die [Spezialangriffe](AUDIO.md) auf dem iPad mit Raumklang prüfen.
+
 ## Wirtshäuser · Sieben begehbare Schänken
 
 [Öffentlicher Bildvergleich mit Direktlinks](wirtshaus/Rundgaenge.md) · [Konzept und Prüfwege W01–W07](WIRTSHAEUSER.md) · [Rundgang mit Ortswahl](https://eichenwacht.klue.de/hirsch.html). Die freigegebene Lichtfurter Gestaltung ist auf alle Gaststätten übertragen. Bei Änderungen zuerst `client/hirsch/floor.js` und `client/tavern.js` prüfen. Die Ortsnummer ordnet Raum, Musik, Sitze und Gesprächspartner einander zu. `client/hirsch/room.js` ist der gemeinsame Szenenaufbau. `client/view.js` lädt ihn beim Eintritt und verwendet bis dahin `client/tavernHall.js`.

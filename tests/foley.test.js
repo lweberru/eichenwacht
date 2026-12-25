@@ -5,7 +5,8 @@ import { floors } from '../client/depths.js'
 import { orientation } from '../client/camera.js'
 import { bindDoors } from '../client/cells.js'
 import { river } from '../client/land.js'
-import { contact, arrowRelease } from '../client/combat.js'
+import { gestureOffset, gestureDuration } from '../client/techniqueIndex.js'
+import { contact, arrowRelease, techniques } from '../client/combat.js'
 import { bankIndex, cues, effectBanks, floorSound, position } from '../client/foley.js'
 import { foleyIndex } from '../client/foleyIndex.js'
 import { acoustics, priority } from '../client/acoustics.js'
@@ -144,9 +145,41 @@ test('Muted footsteps do not preload the field bank. Combat and creature sounds 
   const player = {x: 32, z: 19}
   const state = {entities: [{type:'dragon'}]}
   mix.follow(player, state, undefined, false)
-  assert.deepEqual(requests, ['combat-v1.mp3','dragon-v1.mp3'])
+  assert.deepEqual(requests, ['combat-v1.mp3','techniques-v1.mp3','dragon-v1.mp3'])
   mix.follow(player, state, undefined, true)
   assert.equal(requests.at(-1),'field-v1.mp3')
   mix.dispose()
   await ready()
+})
+
+test('All 24 special attacks have separate gestures at weapon contact or arrow release', async () => {
+  const requests = []
+  const bank = effectBanks({currentTime:0,decodeAudioData:async()=>pilot},{fetch: async url=>{
+    requests.push(url)
+    return {ok:true,arrayBuffer:()=>readFileSync(url)}
+  }})
+  await Promise.all([bank.load('techniques'), bank.load('techniques')])
+  assert.equal(requests.length,1)
+  assert.throws(()=>bankIndex('techniques',{...pilot,duration:28}))
+  const offsets = []
+  for (const [weapon, moves] of Object.entries(techniques)) {
+    const fx = weapon === 'magic' ? 'spark' : ['archery','crossbow'].includes(weapon) ? 'arrow' : 'swing'
+    for (const [slot, { ms }] of moves.entries()) {
+      const key = weapon + slot
+      assert.ok(Object.hasOwn(gestureOffset,key))
+      offsets.push(bank.take(key).offset)
+      const motion = {weapon,slot,ms}
+      const log = []
+      assert.ok(cues(fx,motion,{value:0},(...args)=>log.push(args)))
+      assert.equal(log.filter(([k])=>k===key).length,1)
+      const start = log.find(([k])=>k===key)[1]
+      assert.ok(Math.abs(start+.44+(fx === 'arrow' ? .29 : 0)-contact(motion)/1000)<.00001)
+      assert.ok(!log.some(([k])=>k==='hit'))
+      assert.equal(cues(fx,motion,{value:0},()=>false),false)
+    }
+  }
+  assert.equal(offsets.length,24)
+  offsets.sort((a,b)=>a-b)
+  for(let i=1;i<offsets.length;i++) assert.ok(offsets[i]-offsets[i-1]>gestureDuration)
+  bank.dispose()
 })

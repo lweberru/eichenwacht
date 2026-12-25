@@ -70,6 +70,7 @@ export function acoustics(ctx, host, output, gain, footsteps) {
     }
     if (loadSteps) banks.load('field')
     banks.load('combat')
+    banks.load('techniques')
     if (state?.entities && state.entities !== lastEntities) {
       lastEntities = state.entities
       if (lastEntities.some(o => o.type === 'dragon' || o.type === 'drake' || o.type === 'wyrm'))
@@ -150,6 +151,10 @@ export function acoustics(ctx, host, output, gain, footsteps) {
   }
   return {
     follow, emit, clear,
+    async prepareWeapons() {
+      const ready = await Promise.all([banks.load('combat'),banks.load('techniques')])
+      return ready.every(Boolean)
+    },
     dispose() { clear(); banks.dispose() },
     stats: () => ({ room, voices:voices.size, peak, bytes:banks.bytes() }),
   }

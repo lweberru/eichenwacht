@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="art/eichenwacht-32.png" />
-    <title>Vorher und nachher · Eichenwacht</title>
+    <title>Grafikvergleich bei Tag und Nacht · Eichenwacht</title>
     <style>
       @font-face {
         font-family: Title;
@@ -100,7 +100,7 @@
         margin: auto;
       }
       figure {
-        --split: 43%;
+        --split: 50%;
         width: 100%;
         aspect-ratio: 8/5;
         margin: 0;
@@ -124,7 +124,7 @@
         user-select: none;
         pointer-events: none;
       }
-      #old {
+      #day {
         clip-path: inset(0 calc(100% - var(--split)) 0 0);
       }
       input {
@@ -171,10 +171,10 @@
         border-radius: 4px;
         pointer-events: none;
       }
-      #before {
+      #sun {
         left: 12px;
       }
-      #after {
+      #moon {
         right: 12px;
       }
       footer {
@@ -234,118 +234,86 @@
           text-align: left;
         }
       }
+      select {
+        font: inherit;
+        border: 1px solid #ba965e;
+        border-radius: 6px;
+        background: #142429;
+        color: #ffe4b2;
+        min-height: 44px;
+        padding: 6px 12px;
+        max-width: 100%;
+      }
+      header {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      #note {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      #status {
+        color: #ffd69a;
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
         <h1>Eichenwacht <span>Grafikvergleich</span></h1>
-        <a href="./">Zum Spiel ↗</a>
+        <a href="/#vorschau">Alle Vorschauen</a>
+        <a href="/spielen">Zum Spiel ↗</a>
       </header>
       <nav aria-label="Szene auswählen">
-        <button value="hain" aria-pressed="true">Lichtfurt</button>
-        <button value="licht">Marktplatz</button>
-        <button value="stadt">Schlosstor</button>
-        <button value="wald">Flussufer</button>
-        <button value="figuren">Figuren</button>
-        <button value="gegner">Kreaturen</button>
-        <button value="laub">Unter Bäumen</button>
+        <button id="prev" aria-label="Vorherige Szene">‹</button>
+        <select id="scene" aria-label="Szene auswählen">
+          <optgroup label="Orte">
+            <option value="gardens">Schlosspark von Goldhain</option>
+            <option value="town0">Lichtfurt</option>
+            <option value="observatory">Sternwarte</option>
+          </optgroup>
+          <optgroup label="Gaststätten">
+            <option value="lichtfurt">Lichtfurt</option>
+            <option value="dornhafen">Dornhafen</option>
+            <option value="frostwacht">Frostwacht</option>
+            <option value="goldhain">Goldhain</option>
+            <option value="falkenfels">Falkenfels</option>
+            <option value="weidenbrueck">Weidenbrück</option>
+            <option value="hochquell">Hochquell</option>
+          </optgroup>
+        </select>
+        <button id="next" aria-label="Nächste Szene">›</button>
       </nav>
       <article>
         <figure>
-          <img id="new" src="vergleich/nachher-hain.jpg" alt="Lichtfurt in Version 0.14.0" />
-          <img id="old" src="vergleich/vorher-hain.jpg" alt="Lichtfurt in Version 0.12.0" />
+          <img id="night" src="vergleich/nacht-gardens.jpg" alt="Schlosspark bei Nacht" />
+          <img id="day" src="vergleich/tag-gardens.jpg" alt="Schlosspark bei Tag" />
           <div class="bar" aria-hidden="true"></div>
-          <span class="stamp" id="before">Vorher · 0.12</span>
-          <span class="stamp" id="after">Nachher · 0.14</span>
-          <input aria-label="Anteil der alten Grafik" type="range" min="0" max="100" value="43" />
+          <span class="stamp" id="sun">Tag</span>
+          <span class="stamp" id="moon">Nacht</span>
+          <input aria-label="Anteil des Tageslichts" type="range" min="0" max="100" value="50" />
         </figure>
         <footer>
           <p>Ziehe die Trennlinie mit Maus oder Finger.</p>
           <div class="switch" role="group" aria-label="Ansicht">
-            <button value="100">Vorher</button>
-            <button value="43">Vergleich</button>
-            <button value="0">Nachher</button>
+            <button value="100">Tag</button>
+            <button value="50">Vergleich</button>
+            <button value="0">Nacht</button>
           </div>
         </footer>
-        <p id="note" aria-live="polite"></p>
+        <p id="note" aria-live="polite">
+          <strong id="title">Schlosspark von Goldhain</strong>
+          <a id="open" href="/ortschaften.html#gardens">Szene in 3D öffnen ↗</a>
+        </p>
+        <p id="status" role="status"></p>
         <small
-          >Aufnahmen aus beiden Spielversionen mit gleicher Kamera. Die Weltbilder zeigen einen sonnigen
-          Vormittag ohne Bedienoberfläche. Bewohner, Tiere und Blätter bewegen sich zwischen den
-          Aufnahmen. <a href="angriffe.html">Angriffe in 3D ansehen ↗</a></small
+          >Gleicher Blickwinkel, zwei Lichtstimmungen. Die Aufnahmen stammen aus den 3D-Vorschauen des Spiels.</small
         >
       </article>
     </main>
-    <script>
-      const find = (selector) => document.querySelector(selector)
-      const slider = find('input')
-      const en = document.documentElement.lang === 'en'
-      const notes = en ? {
-        hain: 'At the edge of Lichtfurt, look for round gable windows, curved roof tiles and delicate leaves on the trees.',
-        licht: 'Warm sunlight meets cool shade in the market square. Follow the water at the fountain and the grain of the wood on the market stall.',
-        stadt: 'At the entrance to Castle Abendrot in Goldhain, look at the stone courses, curved arch and ironwork on the wooden doors.',
-        wald: 'The current catches the light in small ripples. Grasses, shrubs and branching conifers line the riverbank.',
-        gegner: 'An orc chieftain, wolf, skeleton and dragon against a neutral background. Notice the skulls, joints and taut skin between the wing bones.',
-        laub: 'The wood elf stands directly behind a tree. The canopy fades to keep her in view, even behind several obstacles.',
-        figuren: 'King Aldren, a wood elf and an archer. Both versions use the same neutral background for this close-up.',
-      } : {
-        hain: 'Am Ortsrand von Lichtfurt fallen die runden Giebelfenster, gewölbten Dachziegel und die feinen Blätter der Bäume auf.',
-        licht:
-          'Auf dem Marktplatz treffen warmes Sonnenlicht und kühle Schatten aufeinander. Achte auf den Wasserlauf am Brunnen und die Maserung des Marktstands.',
-        stadt:
-          'Am Tor von Schloss Abendrot in Goldhain siehst du die Steinlagen, den geschwungenen Torbogen und die Beschläge der Holztüren.',
-        wald: 'Die Strömung bricht das Licht in kleinen Wellen. Am Ufer wachsen Gräser, Stauden und verzweigte Nadelbäume.',
-        gegner:
-          'Orkhäuptling, Wolf, Skelett und Drache vor neutralem Hintergrund. Achte auf die Kontur der Schädel, die Gelenke und die gespannte Haut zwischen den Flügelknochen.',
-        laub: 'Die Waldelfin steht direkt hinter einem Baum. Die Krone gibt den Blick frei, die Figur bleibt selbst hinter mehreren Hindernissen sichtbar.',
-        figuren:
-          'König Aldren, eine Waldelfin und ein Bogenschütze. Für diese Nahaufnahme stehen die drei Spielfiguren in beiden Versionen vor demselben neutralen Hintergrund.',
-      }
-      function split(n) {
-        slider.value = n
-        slider.setAttribute('aria-valuetext', en ? n + '% before, ' + (100 - n) + '% after' : n + ' Prozent vorher, ' + (100 - n) + ' Prozent nachher')
-        find('figure').style.setProperty('--split', n + '%')
-        find('#before').hidden = n < 30
-        find('#after').hidden = n > 70
-        find('.bar').hidden = n === 0 || n === 100
-        document
-          .querySelectorAll('.switch button')
-          .forEach((button) =>
-            button.setAttribute('aria-pressed', +button.value === (n === 0 || n === 100 ? n : 43)),
-          )
-      }
-      slider.oninput = () => split(+slider.value)
-      for (const button of document.querySelectorAll('.switch button'))
-        button.onclick = () => split(+button.value)
-      const tabs = document.querySelectorAll('nav button')
-      let request = 0
-      async function select(tab) {
-        const id = ++request
-        const { value, textContent } = tab
-        const pair = ['vorher', 'nachher'].map((time) => {
-          const image = new Image()
-          image.src = 'vergleich/' + time + '-' + value + '.jpg'
-          return image
-        })
-        try {
-          await Promise.all(pair.map((image) => image.decode()))
-          if (id !== request) return
-          for (const other of tabs) other.setAttribute('aria-pressed', other === tab)
-          find('#old').src = pair[0].src
-          find('#new').src = pair[1].src
-          const version = en ? ' in version ' : ' in Version '
-          find('#old').alt = textContent + version + '0.12.0'
-          find('#new').alt = textContent + version + '0.14.0'
-          find('#note').textContent = notes[value]
-        } catch {
-          if (id === request)
-            find('#note').textContent =
-              en ? 'Could not load the images. Select the scene again.' : 'Bilder konnten nicht geladen werden. Wähle die Szene bitte erneut aus.'
-        }
-      }
-      for (const tab of tabs) tab.onclick = () => select(tab)
-      find('#note').textContent = notes.hain
-      split(+slider.value)
-    </script>
+    <script type="module" src="vergleich.js"></script>
   </body>
 </html>

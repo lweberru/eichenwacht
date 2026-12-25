@@ -3,6 +3,7 @@ import { localObjects } from './world.js'
 import { biome, bridge, iceAt, road, swimming } from './land.js'
 import { pavingAt } from './streets.js'
 import { arrowRelease, contact } from './combat.js'
+import { gestureDuration, gestureOffset } from './techniqueIndex.js'
 import { foleyIndex } from './foleyIndex.js'
 
 export function floorSound(p, ice) {
@@ -47,6 +48,32 @@ export function cues(fx, motion, event, play) {
     play('hit',at,.61)
     return false // retain the jaw snap
   }
+  // The gesture leads into the same release frame as the renderer. The dry
+  // layer varies between takes. Only a confirmed hit adds target noise.
+  if (motion?.slot >= 0 && !motion.art && !motion.work && Object.hasOwn(gestureOffset, motion.weapon + motion.slot)) {
+    const { weapon, slot } = motion
+    const gesture = weapon + slot
+    if (fx === 'spark') {
+      const windup = play('charge', Math.max(0,at-.58),.31)
+      const burst = play(gesture, at-.44,.69)
+      const tail = play(['storm','ice','fire'][slot], at-(slot === 2 ? .22 : .02),slot === 2 ? .43 : .34)
+      return burst || windup || tail
+    }
+    if (fx === 'arrow') {
+      const release = at-.29
+      const string = play('arrow', release-.15,.51)
+      const bow = play(gesture, release-.44,.65)
+      if (weapon==='crossbow') play('armor',release-.25,.25)
+      return bow || string
+    }
+    if (fx === 'swing') {
+      const steel = weapon!=='wrestle' && weapon!=='mace' && play('blade',at-.21,.41,hit?undefined:.20)
+      const movement = play(gesture, at-.44,.67)
+      const gear = weapon!=='wrestle' && play('armor',0,.28)
+      if (hit) play('hit',at,.56)
+      return movement || steel || gear
+    }
+  }
   if (fx === 'swing') {
     const steel = play('blade',hit ? at-.21 : Math.max(0,at-.21),.58,hit ? undefined : .20)
     if (steel) {
@@ -82,25 +109,38 @@ export function bankIndex(group, buffer) {
     if (name === group && buffer.duration < origin + offset + 5*duration + .20)
       throw Error('Incomplete effect bank')
   }
+  if (group === 'techniques' && buffer.duration < origin + Math.max(...Object.values(gestureOffset)) + gestureDuration)
+    throw Error('Incomplete weapon gestures')
   return {buffer, origin}
 }
 
 export function effectBanks(ctx,host) {
-  const loaded = new Map(), pending = new Map(), last = new Map()
+  const loaded = new Map(), pending = new Map(), retry = new Map(), last = new Map()
   const controller = new AbortController()
   function load(group) {
-    if (!host.fetch || loaded.has(group) || controller.signal.aborted ||
-        pending.get(group) > ctx.currentTime) return
-    pending.set(group,Infinity)
+    if (loaded.has(group)) return true
+    if (!host.fetch || controller.signal.aborted || retry.get(group) > ctx.currentTime) return false
+    if (pending.has(group)) return pending.get(group)
     const url = new URL('./foley/'+group+'-v1.mp3', import.meta.url)
-    host.fetch(url,{signal:controller.signal}).then(response => {
+    const task = host.fetch(url,{signal:controller.signal}).then(response => {
       if (!response.ok) throw Error(group)
       return response.arrayBuffer()
     }).then(data => ctx.decodeAudioData(data)).then(buffer => {
       if (!controller.signal.aborted) loaded.set(group,bankIndex(group,buffer))
-    }).catch(() => pending.set(group,ctx.currentTime+30))
+      return loaded.has(group)
+    }).catch(() => {
+      retry.set(group,ctx.currentTime+30)
+      return false
+    }).finally(()=>pending.delete(group))
+    pending.set(group,task)
+    return task
   }
   function take(key) {
+    if (Object.hasOwn(gestureOffset,key)) {
+      const bank=loaded.get('techniques')
+      if (!bank) { load('techniques'); return }
+      return {buffer:bank.buffer,offset:bank.origin+gestureOffset[key],duration:gestureDuration}
+    }
     const [group, offset, duration] = foleyIndex[key]
     const bank = loaded.get(group)
     if (!bank) { load(group); return }

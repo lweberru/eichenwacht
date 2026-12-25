@@ -82,3 +82,29 @@ test('The official listing announces both languages and the gallery translates m
   assert.equal(t('Steppenmantikor', 'en'), 'Steppe Manticore')
   assert.equal(t('Waldwolf', 'de'), 'Waldwolf')
 })
+
+test('Guide uses the active catalog and links every combat entry to its own 3D exercise', async () => {
+  const { catalog } = await import('../client/martialEconomy.js')
+  const { catalog: skills, weapons } = await import('../client/progression.js')
+  const { arts } = await import('../client/martial.js')
+  const { spells } = await import('../client/world.js')
+  const pages = createPages({ root, release, env, martial: true })
+  for (const lang of ['de', 'en']) {
+    const html = pages.render('handbuch', {}, lang).toString()
+    assert.doesNotMatch(html, /<strong>(Ziel|Stopp)<\/strong>|Angriffsrad|attack wheel|undefined|NaN/)
+    const guide = html.split('<section id="nachschlagen"')[1].split('</section>')[0]
+    const links = [...guide.matchAll(/<li><strong>([^<]+)<\/strong>[^<]*(?:<br>[^<]*)? <a href="\/angriffe.html\?lang=(\w+)&amp;([^"]+)"/g)]
+    const entries = new Map(links.map(([,name,code,query]) => {
+      assert.equal(code, lang)
+      return [query, name]
+    }))
+    for (const [id, w] of Object.entries(weapons))
+      for (let slot = 0; slot <= 3; slot++)
+        assert.equal(entries.get('waffe=' + id + '&amp;angriff=' + slot), t(w.name,lang))
+    for (const [id, a] of Object.entries(arts)) assert.equal(entries.get('kunst=' + id), t(a.name,lang))
+    for (const [id, s] of Object.entries(spells)) assert.equal(entries.get('zauber=' + id), t(s.name,lang))
+    assert.equal(guide.match(/<li>/g).length, entries.size + Object.keys(skills).length + Object.keys(catalog(true).recipes).length)
+  }
+  const ordinary = createPages({ root, release, env, martial: false }).render('handbuch').toString()
+  assert.doesNotMatch(ordinary, /&amp;kunst=|× Waffenöl/)
+})

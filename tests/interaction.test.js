@@ -6,7 +6,8 @@ import { pier, swimming } from '../client/land.js'
 import { herbChance, sprintCost } from '../client/progression.js'
 import { objects } from '../client/world.js'
 import { strokes, yieldAmount } from '../client/progression.js'
-import { interactionIcon, primaryButton } from '../client/strikepad.js'
+import { setLanguage, t } from '../client/i18n.js'
+import { interactionIcon, primaryButton, strikepad } from '../client/strikepad.js'
 import { partyPanel } from '../client/cooperation.js'
 
 function world(db = { spawns: [] }) {
@@ -371,4 +372,63 @@ test('A fresh character with 100 stamina can sprint for just over 14 seconds on 
     if (i === 279) assert.ok(Math.abs(a.p.sp - 2) < 1e-6)
   }
   assert.ok(a.p.sp <= 1)
+})
+
+test('Context captions switch languages without changing target, item or action', () => {
+  const b = { dataset: {}, setAttribute() {} }
+  const state = { me: { weapon: 'blade' } }
+  const primary = (label) => primaryButton({ firstElementChild: b }, state, 'tame', 'Rotfuchs', s => s, label)
+  try {
+    primary('Zähmen')
+    assert.equal(b.dataset.caption, 'Zähmen')
+    setLanguage('en')
+    for (const [de, en] of Object.entries({
+      Zähmen: 'Tame', Löschen: 'Extinguish', Aussteigen: 'Get off', Einsteigen: 'Board', Boot: 'Boat',
+      Reden: 'Talk', Aufstehen: 'Stand up', Sitzen: 'Sit', Eintreten: 'Enter', Lesen: 'Read',
+      Auswerfen: 'Cast line', Einholen: 'Reel in', Warten: 'Wait', Pflücken: 'Pick', Prüfen: 'Check',
+      Fällen: 'Chop', Abbauen: 'Mine',
+    })) {
+      primary(de)
+      assert.equal(b.dataset.caption, en)
+      assert.equal(b.dataset.act, '0')
+    }
+    assert.equal(t('Zähmen · Waldwolf'), 'Tame · Forest Wolf')
+    assert.equal(t('Sternkraut prüfen · 63 % Erfolg'), 'Inspect Starwort · 63 % success')
+    assert.equal(t('Sternkraut pflücken'), 'Pick Starwort')
+    assert.equal(t('Gepäck an Stern zurückgeben'), 'Return gear to Stern')
+    assert.equal(t('Gepäck von Mira bergen'), 'Recover gear from Mira')
+    assert.equal(t('Feuer auf Segelkahn löschen'), 'Extinguish fire on Sailboat')
+    assert.equal(t('Küferin ansprechen'), 'Talk to Cooper')
+    primary('Zähmen')
+  } finally {
+    setLanguage('de')
+  }
+  primary('Zähmen')
+  assert.equal(b.dataset.caption, 'Zähmen')
+})
+
+test('Missing resources and restrictions on the three special attacks use the active language', () => {
+  const children = Array.from({length:5},()=>({dataset:{},classList:{toggle(){}},style:{setProperty(){}}}))
+  const root = {dataset:{},classList:{toggle(){}},children,lastElementChild:children[4]}
+  const state = {me:{id:'me',weapon:'magic',bag:{},skills:{magic:50,archery:50,blade:50},sp:0,mp:50},entities:[],now:10}
+  const expect = text => {
+    strikepad(root,state,()=> '')
+    for (const b of children.slice(1,4)) assert.equal(b.dataset.timer,text)
+  }
+  try {
+    setLanguage('en')
+    expect('Herb')
+    state.me.weapon='archery'
+    expect('Arrow')
+    state.me.weapon='blade'
+    expect('Stamina')
+    state.me.boat='boat'
+    expect('Ranged')
+    state.entities.push({id:'me',swimming:true})
+    delete state.me.boat
+    expect('Water')
+  } finally {
+    setLanguage('de')
+  }
+  expect('Wasser')
 })

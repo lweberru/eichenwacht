@@ -46,6 +46,7 @@ if (en) {
     'Choose one of five viewpoints to start exploring. Tap ♫ for the four songs of this inn. Vocals by CHiAKi.'
   paragraphs[2].textContent =
     'This tour is independent of your character. Take a seat, trade, play Stag’s Dice or follow quests in the game.'
+  $('#previews').textContent = 'All previews'
   $('#perf').textContent = 'Performance'
   $('#close').textContent = 'Continue'
 }

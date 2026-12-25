@@ -21,6 +21,7 @@
         box-sizing: border-box;
       }
       select {
+        max-width: 100%;
         appearance: none;
         padding-right: 32px !important;
         background:
@@ -145,17 +146,21 @@
       <header>
         <h1>Waffenübungen</h1>
         <button id="pov" aria-pressed="false">Ich-Perspektive</button>
-        <a href="vergleich.html">Grafikvergleich</a><a href="./">Zum Spiel ↗</a>
+        <a href="/#vorschau">Vorschau</a>
+        <a href="/handbuch#nachschlagen">Handbuch</a>
+        <a href="/spielen">Zum Spiel ↗</a>
       </header>
       <nav aria-label="Übung wählen">
-        <select id="weapon" aria-label="Waffe, Zauber oder Bewegung"></select>
+        <select id="weapon" aria-label="Waffe, Buch oder Bewegung"></select>
         <select id="spell" aria-label="Zauberspruch" hidden></select>
+        <select id="art" aria-label="Kampfkunst" hidden></select>
       </nav>
       <figure>
         <canvas aria-label="Übung in 3D"></canvas>
         <figcaption>Seitlich ziehen zum Drehen</figcaption>
       </figure>
       <footer>
+        <button id="listen" hidden>Mit Ton · 1×</button>
         <button id="play">Pause</button
         ><input id="seek" aria-label="Zeitpunkt" type="range" min="0" max="1000" value="0" />
         <select id="speed" aria-label="Geschwindigkeit">

@@ -120,8 +120,7 @@
               <a class="btn btn-lg" href="#vorschau">Die Welt in 3D erkunden</a>
             </div>
             <div class="live-pill" role="status" aria-live="polite">
-              <span class="dot" aria-hidden="true"></span>
-              <span id="hero-live">__SERVER_NAME__ online · bereit zum Spielen</span>
+              <span id="hero-live">Serverstatus wird abgefragt …</span>
             </div>
             <ul class="hero-facts">
               <li>Ohne Installation sofort im Browser</li>
@@ -156,17 +155,40 @@
           <div class="section-head">
             <h2>Entdecke Eichenwacht in 3D</h2>
             <p>
-              Sieh dir die Figuren, Tiere und Gegner direkt im Browser an.
-              Im Spiel sind die neuen Modelle automatisch aktiv.
+              Öffne eine Szene ohne Anmeldung. Drehe die Kamera, probiere Kampfkünste aus oder erkunde die sieben Gaststätten.
             </p>
           </div>
 
           <div class="showrooms">
+            <a href="/angriffe.html" class="showroom">
+              <img src="/home/uebungen.jpg" width="1200" height="750" alt="Schwertkämpfer beim Klingensturm" loading="lazy" />
+              <div>
+                <h3>Waffen, Zauber &amp; Kampfkünste</h3>
+                <p>Sieh dir Angriffe und Flächenzauber in Zeitlupe an. Höre alle 24 Spezialangriffe oder wechsle zur Bewegungsansicht.</p>
+                <span>Zum Übungsplatz →</span>
+              </div>
+            </a>
+            <a href="/hirsch.html" class="showroom">
+              <img src="/vergleich/tag-dornhafen.jpg" width="1200" height="750" alt="Band und Schanktheke in Dornhafen" loading="lazy" />
+              <div>
+                <h3>Sieben Gaststätten</h3>
+                <p>Spaziere zwischen den Tischen hindurch, stell dich vor die Bühne und höre die vier eigenen Lieder jeder Band.</p>
+                <span>Rundgang starten →</span>
+              </div>
+            </a>
+            <a href="/vergleich.html" class="showroom">
+              <img src="/vergleich/nacht-gardens.jpg" width="1200" height="750" alt="Schlosspark bei Nacht" loading="lazy" />
+              <div>
+                <h3>Tag und Nacht im Vergleich</h3>
+                <p>Ziehe die Trennlinie durch den Schlosspark, die Sternwarte oder eine Schankstube. Wo gehen abends die Lichter an?</p>
+                <span>Licht vergleichen →</span>
+              </div>
+            </a>
             <a href="/voelker.html" class="showroom">
               <img src="/home/voelker.jpg" width="1440" height="900" alt="Flussork, Mensch, Waldelfin und Bergzwerg in Lichtfurt" />
               <div>
                 <h3>Die vier Völker</h3>
-                <p>Vergleiche 24 Figuren, färbe Haare und Kleidung und probiere Waffen und Werkzeuge in Bewegung aus.</p>
+                <p>Vergleiche die vier Völker, färbe Haare und Kleidung und probiere Waffen und Werkzeuge in Bewegung aus.</p>
                 <span>Figuren ausprobieren →</span>
               </div>
             </a>
@@ -212,8 +234,6 @@
             </a>
           </div>
 
-          <p>Schon die Band gehört? <a href="/hirsch.html">Nimm Platz in der Gaststube und schalte die Musik ein →</a></p>
-
           <figure class="video-stage">
             <div class="video-frame">
               <video
@@ -237,7 +257,7 @@
             </div>
             <figcaption class="video-meta">
               <span class="video-note">
-                27 Sekunden aus der Spielwelt. Schalte den Ton für Musik und Effekte ein.
+                27 Sekunden aus Version 1.1.0. Schalte den Ton für Musik und Effekte ein.
               </span>
               <a href="/medien">Alle Trailer &amp; Kurzfilme →</a>
               <a href="/spielen">Selbst in Lichtfurt ausprobieren →</a>
@@ -249,7 +269,7 @@
             <span class="tag">Lebendige KI-Charaktere mit Geschichte</span>
             <span class="tag">47 freie Fertigkeiten</span>
             <span class="tag">Zwei Hauptgeschichten mit eigenen Entscheidungen</span>
-            <span class="tag">Elementare Flächenzauber</span>
+            <span class="tag">Magier, Krieger und Jäger</span>
             <span class="tag">Instanziierte Team-Dungeons</span>
           </div>
         </div>
@@ -281,11 +301,10 @@
       <section id="stimme-ki" class="section section-alt">
         <div class="wrap">
           <div class="section-head">
-            <span class="eyebrow">Einmalig im Browser-Rollenspiel</span>
+            <span class="eyebrow">Optionale Sprachsteuerung</span>
             <h2>Sprich mit der Welt – Stimme &amp; KI in beide Richtungen</h2>
             <p>
-              In Eichenwacht klickst du dich nicht nur durch vorgefertigte Textboxen: Du sprichst einfach drauflos –
-              und die Welt hört zu, versteht dich und antwortet dir mit eigener Stimme.
+              Aktiviere das Mikrofon im Spiel oder schreibe im Chat. Welche Stimmen und freien KI-Gespräche verfügbar sind, hängt vom Server und deinem Browser ab.
             </p>
           </div>
 
@@ -299,8 +318,7 @@
               </div>
               <h3>Zauber &amp; Aktionen auf Zuruf</h3>
               <p>
-                Halte im Kampf beide Hände an Bewegung und Kamera und sprich deine Befehle einfach aus – auf PC, Mac
-                und iPad ganz ohne Taste. Deine Figur reagiert sofort.
+                Mit der Freihand-Erkennung kannst du beim Laufen Befehle geben. Wenn du lieber selbst bestimmst, wann das Mikrofon zuhört, nutze die Sprechtaste.
               </p>
               <div class="quote-pills" aria-label="Beispiele für Sprachbefehle">
                 <span class="quote-pill">„Feuerkugel!“</span>
@@ -318,10 +336,9 @@
                   <path d="M8 10h8M8 14h5" />
                 </svg>
               </div>
-              <h3>Freie Gespräche mit allen Bewohnern</h3>
+              <h3>Gespräche mit Bewohnern</h3>
               <p>
-                In den sieben Orten triffst du 28 Bewohner mit eigenen Geschichten und Stimmen. Sprich sie
-                direkt mit Namen an oder frag nach Gerüchten. In jedem Rathaus warten zwei Aufträge aus dem Ort auf dich.
+                Sprich Bewohner mit Namen an oder frage nach Gerüchten. In jedem der sieben Rathäuser warten zwei örtliche Aufträge.
               </p>
               <div class="quote-pills" aria-label="Beispiele für Gespräche mit Bewohnern">
                 <span class="quote-pill">„Hallo Mira!“</span>
@@ -399,8 +416,7 @@
               <div class="feature-body">
                 <h3>Offene 3D-Welt &amp; Dungeons</h3>
                 <p>
-                  Sieben Ortschaften, dichte Wälder, schiffbare Flüsse, vier Dungeons mit eigenen Team-Instanzen sowie
-                  gefährliche Bastionen und dynamische Weltbosse.
+                  Erkunde vier Dungeons auf neun Ebenen. Öffne Verlieszellen mit Dietrichen, befreie Gefangene und stelle dich mit deinem Team acht Weltbossen.
                 </p>
               </div>
             </article>
@@ -437,10 +453,9 @@
                 />
               </div>
               <div class="feature-body">
-                <h3>Freier Kampf &amp; Elementarmagie</h3>
+                <h3>Drei Bücher für den Kampf</h3>
                 <p>
-                  Acht Waffenarten mit Spezialmanövern, freies Bogenschießen, Feuerwände, Eisflächen, Heilung und
-                  Schutzzauber für Solo-Abenteuer und Gruppen.
+                  Lerne 25 Zauber, 25 Kriegerkünste und 25 Jägerkünste. Deine Waffe bestimmt, welche du einsetzen kannst. Lege für jedes Buch bis zu 16 Favoriten fest.
                 </p>
               </div>
             </article>
@@ -515,7 +530,9 @@
               <a class="btn btn-sm" href="/handbuch">Benutzerhandbuch</a>
               <a class="btn btn-sm" href="#hoerraum">Musik &amp; Geräusche</a>
               <a class="btn btn-sm" href="/vergleich.html">Grafikvergleich</a>
-              <a class="btn btn-sm" href="/angriffe.html?bewegung">Waffen, Zauber &amp; Bewegung</a>
+              <a class="btn btn-sm" href="/angriffe.html?bewegung">Bewegung</a>
+              <a class="btn btn-sm" href="/handbuch#nachschlagen">Nachschlagen und suchen</a>
+              <a class="btn btn-sm" href="/angriffe.html">Waffen, Zauber &amp; Kampfkünste</a>
             </div>
           </div>
         </div>
@@ -533,8 +550,8 @@
 
           <div class="directory-bar">
             <div class="directory-stats">
-              <span class="badge badge-ok"><span class="dot" aria-hidden="true"></span>Live-Verzeichnis</span>
-              <strong id="directory-summary">1 Server online</strong>
+              <span class="badge">Verzeichnis</span>
+              <strong id="directory-summary">Serverstatus wird abgefragt …</strong>
             </div>
             <button type="button" class="btn btn-sm" id="refresh-servers">Status aktualisieren</button>
           </div>
@@ -543,7 +560,6 @@
             <article class="server-card official">
               <div>
                 <div class="server-title">
-                  <span class="badge badge-ok"><span class="dot" aria-hidden="true"></span>Online</span>
                   <h3>__SERVER_NAME__</h3>
                   <span class="badge badge-gold">Offizieller Server</span>
                 </div>
@@ -559,7 +575,6 @@
                 </div>
               </div>
               <div class="server-action">
-                <span class="online-count">Bereit zum Spielen</span>
                 <a class="btn btn-primary btn-sm" href="/spielen">Jetzt spielen →</a>
               </div>
             </article>
@@ -584,7 +599,7 @@
           <div class="section-head">
             <h2>In drei Schritten in dein erstes Abenteuer</h2>
             <p>
-              Vom ersten Klick bis in die Gassen von Lichtfurt dauert es weniger als eine Minute.
+              Deine erste Figur beginnt in Lichtfurt. Für die Vorschauen brauchst du kein Konto.
             </p>
           </div>
 
@@ -647,14 +662,17 @@
             <ul>
               <li><a href="/spielen">Spiel starten &amp; anmelden</a></li>
               <li><a href="#server">Spielserver-Verzeichnis</a></li>
+              <li><a href="/voelker.html">Die vier Völker</a></li>
+              <li><a href="/hirsch.html">Sieben Gaststätten</a></li>
               <li><a href="/vergleich.html">Grafikvergleich</a></li>
               <li><a href="/tiere.html">Pferde und Wildtiere</a></li>
               <li><a href="/gegner.html">Gegner im Kampf</a></li>
               <li><a href="/kreaturen.html">Kreaturen des Reichs</a></li>
-              <li><a href="/ortschaften.html#shop-inn">Wirtshaus mit Musik und Hirschwurf</a></li>
+              <li><a href="/ortschaften.html#shop-inn">Gaststube in der Ortsgalerie</a></li>
               <li><a href="/ortschaften.html#gardens">Schlosspark von Goldhain</a></li>
               <li><a href="/ortschaften.html#observatory">Wahrzeichen</a></li>
-              <li><a href="/angriffe.html?bewegung">Waffen, Zauber &amp; Bewegung</a></li>
+              <li><a href="/angriffe.html?bewegung">Bewegung</a></li>
+              <li><a href="/angriffe.html">Waffen, Zauber &amp; Kampfkünste</a></li>
             </ul>
           </div>
 
@@ -664,6 +682,8 @@
               <li><a href="/handbuch">Handbuch-Übersicht</a></li>
               <li><a href="/handbuch#steuerung">Steuerung &amp; Spracheingabe</a></li>
               <li><a href="/handbuch#fertigkeiten">Grundwerte &amp; Fertigkeiten</a></li>
+              <li><a href="/handbuch#kampf">Kampf und Zauber</a></li>
+              <li><a href="/handbuch#nachschlagen">Nachschlagen und suchen</a></li>
               <li><a href="/handbuch#welt">Orte, Dungeons &amp; Boote</a></li>
             </ul>
           </div>

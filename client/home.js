@@ -86,32 +86,32 @@ function renderServer(s) {
   </article>`
 }
 
+const fallback = listEl?.innerHTML
 let loading = false
 async function refresh() {
   if (loading || !listEl) return
   loading = true
   if (refreshBtn) refreshBtn.disabled = true
   try {
-    const res = await fetch('/api/servers', { cache: 'no-store' })
+    const res = await fetch('/api/servers', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
     if (!res.ok) throw new Error('HTTP ' + res.status)
     const data = await res.json()
     const servers = Array.isArray(data.servers) ? data.servers : []
-    if (servers.length) {
-      listEl.innerHTML = servers.map(renderServer).join('')
-    }
+    listEl.innerHTML = servers.map(renderServer).join('')
     const totalServers = Number(data.totalServers) || servers.length
     const totalOnline = Number(data.totalOnline) || 0
     if (summaryEl) {
       summaryEl.textContent = `${serverLabel(totalServers)} · ${playerLabel(totalOnline)}`
     }
-    const local = servers.find((s) => s.local) || servers[0]
-    if (heroLiveEl && local) {
-      heroLiveEl.textContent = `${local.name} · ${playerLabel(Number(local.online) || 0)}`
-    }
+    const local = servers.find((s) => s.local)
+    if (heroLiveEl) heroLiveEl.textContent = local
+      ? `${local.name} · ${playerLabel(Number(local.online) || 0)}`
+      : serverLabel(totalServers)
   } catch {
-    if (summaryEl && !summaryEl.textContent.trim()) {
-      summaryEl.textContent = en ? 'Loading server status …' : 'Serverstatus wird geladen …'
-    }
+    const unavailable = en ? 'Server status unavailable' : 'Serverstatus derzeit nicht verfügbar'
+    if (summaryEl) summaryEl.textContent = unavailable
+    if (heroLiveEl) heroLiveEl.textContent = unavailable
+    listEl.innerHTML = fallback
   } finally {
     loading = false
     if (refreshBtn) refreshBtn.disabled = false

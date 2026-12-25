@@ -184,7 +184,7 @@ Bäume erneuern sich in 15 Minuten, Erz in 25, Kräuter in sechs und Truhen in z
 
 Mit **WASD** läufst du, mit **Umschalt** sprintest du. **← und →** drehen die Kamera, **↑ und ↓** heben und senken den Blick. Du kannst im Stand und beim Laufen in beiden Perspektiven die Kamera bewegen.
 
-Auf dem Bildschirm liegt der große Standardangriff unten rechts. Die fünf Tasten bilden einen lückenlosen Viertelkreis. Links liegt der Sprung, von dort im Uhrzeigersinn folgen die drei Spezialangriffe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.
+Auf dem Bildschirm liegt der große Standardangriff unten rechts. Links daneben liegt der Sprung. Darüber stehen die drei Spezialangriffe in einer Reihe. Tippe auf eine beliebige Stelle im jeweiligen Feld. Außerhalb des Kampfes kann die große Taste eine passende Aktion in der Nähe anbieten.
 
 Mit **Sprung** links neben dem Angriff oder einem kurzen Druck auf **Shift** (auch **# / Bild ↑**) springst du zu Fuß für 7 Ausdauer. Nach einer Sekunde ist der Sprung wieder bereit. Halte die Richtung beim Absprung am Ufer. An steilen Hängen kletterst du automatisch. Beim Angriff von oben erhöht jeder halbe Meter Geländevorsprung die direkte Trefferchance um einen Prozentpunkt, bis zu fünf Punkte zusätzlich und höchstens 98 % insgesamt.
 
@@ -227,7 +227,7 @@ Direkte Buchzauber profitieren gegen Monster von Magie, Magiekunde und der Quali
 
 Im PvP verursacht jeder direkte Zauber höchstens 35 % des maximalen Lebens vor Abwehr. Direkte Magie einschließlich der Stabangriffe verliert zwischen 5 und 11 m bis zu 9 % Schaden. Nur direkte Buchzauber geben bei einem gültigen Spielertreffer die Hälfte der Manakosten oberhalb von 5 Mana zurück, aufgerundet. Nach einem Spielertreffer ist für 8 Sekunden die eigene Sofortheilung auf 21 plus 12 % des maximalen Lebens begrenzt. Wer in diesem Zeitraum **Heilung** auf sich wirkt, löst 9 statt 4 Sekunden Abklingzeit aus.
 
-Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Die Zieltaste erfasst auch Gegner in Reichweite der Spezialangriffe. Weltbosse können allein oder im Team bekämpft werden.
+Grundreichweiten bei freier Sicht · Zauberstab 20 m, Bogen 22 m, Armbrust 24 m. Tippe den gewünschten Gegner direkt an. Weltbosse können allein oder im Team bekämpft werden.
 
 Pfeile, Bolzen, Stabgeschosse und offensive Geschosszauber wirken beim Einschlag. Kosten und Abklingzeit beginnen beim Auslösen. Getroffene Monster drehen sich zum letzten sichtbaren Angreifer und nehmen ihn bis zu zehn Sekunden bevorzugt ins Visier. Das gilt auch für Champions, Bosse und Ereignisgruppen. Wer von einer Straße aus angreift, muss mit Verfolgung rechnen. Unsichtbarkeit, Schutzgebiete und versperrte Sicht unterbrechen die Verfolgung.
 
@@ -235,11 +235,11 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 ## Kampfkünste in Lichtfurt
 
-B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.
+B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben den Angriffstasten. Effekte und Warnungen erscheinen unter deinem Profil.
 
-Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
+Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe liegen über dem Standardangriff.
 
-Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
+Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
 
@@ -735,6 +735,17 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | 1 | Bärenkraft | Alchemie | 15 | 1 × Blutwurz, 1 × Glutdistel, 1 × Glutharz |
 | 1 | Lebensquell | Alchemie | 20 | 1 × Frostlilie, 1 × Salzrose, 1 × Flusstau |
 | 1 | Sternenelixier | Alchemie | 30 | 1 × Nachtlotus, 1 × Glockentau, 2 × Mondsplitter |
+| 4 | Waffenöl | Alchemie | 0 | 1 × Glutharz, 1 × Eisenerz |
+| 4 | Lederwickel | Schneiderei | 0 | 1 × Leder, 1 × Sternkraut |
+| 2 | Blutessenz | Alchemie | 20 | 1 × Blutwurz, 1 × Totenmoos |
+| 4 | Kraftsalbe | Alchemie | 0 | 1 × Silbernessel, 1 × Sternkraut |
+| 3 | Kampfpulver | Alchemie | 15 | 1 × Glutdistel, 1 × Eisenerz |
+| 2 | Runenstahl | Schmiedekunst | 40 | 1 × Mondsplitter, 1 × Eisenerz |
+| 4 | Brandspitze | Bogenbau | 0 | 1 × Glutharz, 1 × Eisenerz |
+| 3 | Giftessenz | Alchemie | 10 | 1 × Totenmoos, 1 × Nachtlotus |
+| 2 | Schattenpulver | Alchemie | 25 | 1 × Nachtlotus, 1 × Salzrose |
+| 4 | Jagdschnur | Schneiderei | 0 | 1 × Leder, 1 × Silbernessel |
+| 2 | Meisterspitze | Bogenbau | 20 | 1 × Mondsplitter, 1 × Eisenerz |
 
 ## Städte
 

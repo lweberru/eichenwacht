@@ -4,7 +4,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 [Featureliste und offene Punkte](FEATURES.md) · [Fertigkeiten, Zauber, Rezepte und Monster](HANDBUCH.md) · [Bilder und Prompts](client/art/Bildnachweis.md) · [System und Architektur](ARCHITEKTUR.md)
 
-![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
+![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
 **Neu in 1.3.12** · Alle acht Weltbosse haben ein eigenes Orchesterthema mit vier Stufen und einem eigenen Siegesstück. Wähle im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Weltboss** einen Gegner und wechsle beim Hören die Phase.
 
@@ -85,7 +85,7 @@ Beide Seiten können die Übersetzung unter **O → Spiel & Figur → Chat autom
 
 Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem Gerät angemeldet bleiben** auswählen. Nach 30 Tagen ohne Anmeldung läuft die gespeicherte Anmeldung ab. Über **Abmelden** entfernst du sie für dieses Gerät. Lass das Häkchen auf gemeinsam genutzten Geräten frei.
 
-1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Eine Wiederherstellung per E-Mail gibt es bisher nicht.
+1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Verwahre den einmal angezeigten Wiederherstellungscode sicher. Über **Passwort vergessen?** setzt du damit das Passwort zurück und erhältst einen neuen Code. In der Figurenwahl kannst du mit deinem Passwort einen neuen Code erzeugen.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Wenn dieselbe Figur auf einem anderen Gerät online ist, wähle **Übernehmen** und bestätige. Das bisherige Gerät wird abgemeldet. Deine Figur bleibt im Spiel, behält ihr Team und alle laufenden Abklingzeiten. Die Bewegung stoppt beim Wechsel. Kämpfe laufen weiter. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem gewöhnlichen Verbindungsabbruch meldest du dich erneut an.
 4. Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume mit mehreren Hieben. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt bekommst du Material, Bögen, Pfeile und Dietriche. Für Klingen gehst du zur Schmiede, für Brot zur Bäckerei.
@@ -128,7 +128,7 @@ Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeig
 
 Die [Medien- und Presseseite](https://eichenwacht.klue.de/medien) bietet Trailer, Kurzfilme, Bilder, Logo und Kurzbeschreibung auf Deutsch und Englisch. Die Videos sind auch [einzeln auf GitHub](client/presse) verfügbar.
 
-Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.
+Auf der [Homepage](https://eichenwacht.klue.de/#vorschau) kannst du die 3D-Ansichten ohne Anmeldung öffnen. Die 27 Sekunden lange Vorschau aus Version 1.1.0 zeigt einen Ritt durch Lichtfurt, die Band im Wirtshaus, König Aldren und einen Drachenkampf. Starte das Video und aktiviere den Lautsprecher im Videoplayer, um die Musik und Effekte zu hören.
 
 In der [Gegnervorschau](https://eichenwacht.klue.de/gegner.html) kannst du die Angriffe der sieben Gegner einzeln oder in Folge ansehen. Wähle zum Beispiel den [Orkhäuptling](https://eichenwacht.klue.de/gegner.html?art=orcChief) und **Im Trupp**, um ihn zwischen zwei Kriegern zu sehen. Bei der [Dunkelelfen-Magierin](https://eichenwacht.klue.de/gegner.html?art=drowMage) lässt sich das Licht am Stab unter **Mondschein** besonders gut erkennen. Die Vorschau zeigt die Grundwerte der normalen Gegner und verändert deine Grafikeinstellung im Spiel nicht.
 
@@ -136,7 +136,11 @@ In der [Tierwelt](https://eichenwacht.klue.de/tiere.html) wählst du ein Tier un
 
 Unter [Die vier Völker](https://eichenwacht.klue.de/voelker.html) siehst du Mensch, Waldelf, Bergzwerg und Flussork im selben Maßstab. Wähle Ausrüstung und Körpermodell. Ziehe mit der Maus oder einem Finger über die Figuren, um sie zu drehen. Aktiviere **Porträt** für die Gesichter. **Gehen**, **Sprint**, **Springen** und **Umhang** zeigen die Bewegung im direkten Vergleich. Wähle unter den Figuren eine der sieben Waffen oder eines der drei Werkzeuge, dann eine Technik. **Zeigen** spielt die Bewegung ab, **Wiederholen** lässt sie in einer Schleife laufen.
 
-In den [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) kannst du alle 25 Zaubersprüche und alle 32 Waffenaktionen ohne Anmeldung in Zeitlupe betrachten. Wähle **Zauber** und einen Spruch oder eine Waffe und eine Technik. **Ich-Perspektive** wechselt die Kamera. In der Außenansicht kannst du das Bild seitlich drehen.
+In den [Waffenübungen](https://eichenwacht.klue.de/angriffe.html) wählst du eine der acht Waffen, eines der drei Bücher oder eine Bewegung. Die 32 Waffenaktionen und 25 Zauber lassen sich aus beiden Perspektiven betrachten. Die 50 Kampfkünste zeigen in der Außenansicht auch Übungsziele, Sprünge und Flächen. Bei längeren Wirkungen ist die Vorschau verkürzt. Die Adresse übernimmt deine Auswahl.
+
+**Spezialangriffe hören**. Wähle zum Beispiel [Eisblüte](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=2) und tippe auf **Mit Ton**. Der Angriff läuft einmal in Echtzeit. Mit dem Zeitregler kannst du die Animation anschließend stumm untersuchen. Für die neuen Geräusche im Spiel aktiviere unter **O → Ton & Stimme** den **Raumklang**.
+
+Im [Nachschlagewerk](https://eichenwacht.klue.de/handbuch#nachschlagen) kannst du nach Namen, Wirkung oder Material suchen. Die Einträge für Waffen, Zauber und Kampfkünste öffnen die zugehörige Übung. Die Werte kommen aus den Spielregeln.
 
 Das Spiel lädt die neuen 3D-Modelle automatisch. Eine angelegte Körperrüstung wählt das Rittermodell, sonst wählen Stab oder Robe das Magiermodell. Alle übrigen Kombinationen zeigen das Waldläufermodell. „Divers“ verwendet für jedes Volk und jede Ausrüstung eigene Körperproportionen. Die neuen Modelle übernehmen Hautton, Haarfarbe, Kleidung und Akzent über getrennte Farbmasken. Unter **Frisur** wählst du die Grundfrisur des Modells (Kurz), Zopf, Mähne oder Bart. Ein sichtbarer Helm verdeckt Zopf und Mähne. Mit [Farben und Zubehör](https://eichenwacht.klue.de/voelker.html) kannst du die Völker vergleichen. In der [Ortsansicht](https://eichenwacht.klue.de/ortschaften.html) kannst du [die Postkutsche](https://eichenwacht.klue.de/ortschaften.html#coach) und die Gebäude drehen und das Licht zwischen Tag und Nacht ändern.
 
@@ -150,7 +154,7 @@ Unter **H → Heim & Tiere → Bestiarium** siehst du die 46 Arten der Spielwelt
 
 Die [Ortsgalerie](https://eichenwacht.klue.de/ortschaften.html#house0) enthält auch die Postkutsche. Wähle zum Beispiel den [Ortskern von Lichtfurt](https://eichenwacht.klue.de/ortschaften.html#town0), den [Schlosspark](https://eichenwacht.klue.de/ortschaften.html#gardens) oder das Rathaus [von außen](https://eichenwacht.klue.de/ortschaften.html#council) und [von innen](https://eichenwacht.klue.de/ortschaften.html#shop-council). Dazu kommen die [Sternwarte](https://eichenwacht.klue.de/ortschaften.html#observatory), 24 weitere Orte und das [Nachtlager](https://eichenwacht.klue.de/ortschaften.html#bivouac). Vergleiche die drei privaten Häuser von innen und außen, die Geschäfte mit ihrem Personal, den [Kronensaal](https://eichenwacht.klue.de/ortschaften.html#royal) und die [Boote](https://eichenwacht.klue.de/ortschaften.html#boat0). Die Baumenüs verlinken die passenden Modelle. Die Vorschau zeigt eine Beispieleinrichtung. Im Spiel baust und verschiebst du deine eigenen Möbel.
 
-Öffne auf deinem Spielserver **/vergleich.html** ohne Anmeldung. Wähle eine der sieben Szenen und verschiebe die Trennlinie mit Maus, Finger oder den Pfeiltasten. **Vorher** zeigt Version 0.12.0, **Nachher** zeigt 0.14.0. Im heruntergeladenen Projekt kannst du [den Vergleich](client/vergleich.html) auch direkt im Browser öffnen.
+Im [Grafikvergleich](https://eichenwacht.klue.de/vergleich.html) kannst du die Beleuchtung bei Tag und Nacht an zehn Schauplätzen vergleichen. Wähle Lichtfurt, Schlosspark, Sternwarte oder eines der sieben Wirtshäuser. Ziehe die Trennlinie mit Maus, Finger oder Pfeiltasten. **Szene in 3D öffnen** führt dich direkt zum Ort.
 
 Unter [Bewegung](https://eichenwacht.klue.de/angriffe.html?bewegung) kannst du Gehen und Sprinten sowie den Gang eines Orks und eines Wolfs ohne Anmeldung ansehen. Ziehe seitlich, um das Modell zu drehen. Wähle **Halbes Tempo** oder **Vierteltempo** oder halte die Bewegung mit dem Schieberegler an. Auf einem eigenen Server erreichst du die Vorschau über **/angriffe.html?bewegung**.
 
@@ -211,7 +215,7 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
 | Alt + 1, Alt + 2, Alt + 3 | Vorbereitete Nahkampfwaffe, Fernwaffe und Zauberstab ziehen |
 | 4, 5, 6, 7, 8 | Anfangs Heiltrank, Mondtrank für Mana, Verband, Brot und Fackel |
-| I, K, C, B | Rucksack, Fertigkeiten, Handwerk, Zauberbuch |
+| I, K, C, B | Rucksack, Fertigkeiten, Handwerk, Bücher für Magier, Krieger und Jäger |
 | J | Hauptgeschichte, Einzelaufträge, Auftragsreihen, Fortschritt, Weg zu den Kontaktpersonen und Übergabe |
 | H, M, O | Heim und Tiere, Karte, Einstellungen und Kontowechsel |
 | Enter, Esc | Aktiven Chat öffnen oder senden, Fenster schließen oder Ziel lösen |
@@ -623,7 +627,7 @@ Nach drei Sekunden kannst du den Spruch erneut wirken. Auf einem bereits versorg
 
 **Aktive Zauber** erkennst du an der Figur. Mondschutz schimmert je nach Geistkunde 20 bis 38 Sekunden violett. Sternenwall bildet für zwölf Sekunden eine blaue Hülle. Bei Lebensstrom steigen grüne Funken auf. Über deinem Porträt siehst du die verbleibenden Sekunden auch in der Ich-Perspektive. Bei einer ausgewählten Figur steht die Restzeit von Lebensstrom neben dem Kreuz.
 
-Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis zeigt im Zauberbuch **B**, an der Spruchleiste, bei den Schnelltasten und am Angriffsrad, wann du den Spruch wieder wirken kannst. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
+Jeder Spruch hat eine eigene Abklingzeit. Ein im Uhrzeigersinn ablaufender Kreis zeigt im Zauberbuch **B**, an der Spruchleiste, bei den Schnelltasten und an den Angriffstasten, wann du den Spruch wieder wirken kannst. Zum schnellen Wirken kannst du über **0** auch die beiden Teamzauber auf eine Zahlentaste legen. Sie wirken auf dich und aktive Teammitglieder in Sichtweite bis 18 m.
 
 | Spruch | Bei Alrik | Kosten | Wirkung | Abklingzeit |
 | --- | --- | --- | --- | --- |

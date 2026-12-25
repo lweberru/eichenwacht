@@ -2,6 +2,14 @@
 
 **25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse live mit 1.3.12**
 
+## Spezialangriffe · 1.3.16
+
+Pro Waffe haben die drei Spezialangriffe einen eigenen Klang. [Sternlanze](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=1), [Eisblüte](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=2) und [Supernova](https://eichenwacht.klue.de/angriffe.html?waffe=magic&angriff=3) lassen sich über **Mit Ton** in Echtzeit vergleichen. Die Übung spielt einmal am Standort der Figur. Für Fernschüsse meldet erst der Spielserver einen Treffer. Bei deaktiviertem Raumklang bleibt im Spiel der bisherige Klang aktiv.
+
+- `python3 tools/audio/techniques.py` aus dem Projektstamm erzeugt mit NumPy und FFmpeg die 24 trockenen Bewegungsgeräusche und ihren Index. Pro Aufnahme 1,2 s, Hauptimpuls bei 440 ms. Die Bank umfasst 424 kB und belegt nach dem Dekodieren bei 48 kHz etwa 5,8 MB.
+- `client/foley.js` kombiniert sie mit wechselnden Varianten aus der Kampfbank. Bei Schüssen sitzt der Impuls am Abschuss, im Nahkampf am Kontakt. Die Ebenen einer Aktion teilen sich die räumliche Quelle und das bestehende Stimmenlimit. Fehlende Bänke blockieren den Kampf nicht.
+- Chromium und WebKit haben die 24 Mischungen bei 48 kHz gerendert. Auf dem iPad stehen Lautstärke und Unterscheidbarkeit im Kampf noch zur Hörabnahme aus.
+
 ## Die sieben Schänken · 1.3.6
 
 **Gesang mit CHiAKi (DiffSinger)**. Jeder Ort hat vier eigene Kompositionen mit jeweils vier Strophen, Refrain und Instrumentalteilen. Es gibt je eine singbare deutsche und englische Fassung. Die Sammlung dauert je Sprache 68:48 Minuten. „Der siebte Krug“ erzählt in den neuen Strophen von der Mutter am Fenster und vom Platz für den Heimkehrer. Der Ausgang der Quest bleibt offen.

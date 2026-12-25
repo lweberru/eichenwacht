@@ -1,12 +1,21 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.15 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.16 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Homepage, Spezialangriffe und englische Aktionsleiste · 1.3.16
+
+- [x] Neun Vorschaukarten. [Tag und Nacht](https://eichenwacht.klue.de/vergleich.html) an zehn Orten mit Sprung zur 3D-Ansicht. Der historische Film trägt die Versionsangabe. Bei fehlerhafter Serverabfrage verschwinden veraltete Spielerzahlen.
+- [x] [Handbuch](https://eichenwacht.klue.de/handbuch#nachschlagen) auf Deutsch und Englisch mit Suche, 47 Fertigkeiten, 103 Rezepten und 107 direkten Übungslinks. Aktualisierte Bedienung, Wiederherstellungscode, Verliese, Zähmen, Heilung und Schänken. Elf Kampfmittelrezepte auch in [HANDBUCH.md](HANDBUCH.md).
+- [x] [Übungen](https://eichenwacht.klue.de/angriffe.html) mit 50 Kampfkünsten, 25 Zaubern, 32 Waffenaktionen und vier Bewegungen. Die 24 Spezialangriffe haben eigene [Klänge](docs/AUDIO.md) im Raumklang und eine Hörprobe auf Abruf.
+- [x] Hauptaktion, Hinweise und Ressourcen der Spezialangriffe folgen der Sprache. Auch am selben Ziel wechselt die sichtbare Beschriftung zwischen „Zähmen“ und „Tame“.
+- [x] 1.215 Tests und Handbuchprüfung bestanden. Chromium und WebKit haben die öffentlichen Seiten bei 375 und 1.180 Pixeln Breite, den Sprachwechsel am Fuchs und alle 24 Tonmischungen geprüft. In Chromium liefen auch die 3D-Galerien und alle 50 Kampfkunstanimationen.
+- [ ] Hörvergleich und Bedienung auf einem echten iPad Air.
 
 ## Sieben regionale Gaststätten · 1.3.15
 
@@ -305,7 +314,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Berge und Bewegung | Begehbare Gebirgszüge und Hügel, Höhenanzeige, Felsflächen, Steigungen, Sichtlinien und automatische Kletterbewegung. Zu Fuß je drei Höhenmeter eine Übung. Sprung für sieben Ausdauer, eine Sekunde Abklingzeit. Ebener Baugrund wird geprüft. | Sprung links vom Angriff, Shift kurz, # oder Bild ↑ |
 | Landschaft und Licht | Neun Varianten von Bäumen mit bewegten Zweigen und Blattwerk, Stauden, differenzierte Holz- und Steinoberflächen, wärmere Sonne, weiche Bodenschatten in beiden Grafikstufen und animiertes Wasser mit tageszeitabhängiger Helligkeit | O → Grafik |
 | Orte und Figuren | Gewölbte Ziegel, beleuchtete Fenster, Blumentröge, höhere Eingänge, Schlossportal, fließender Kronenbrunnen, Katzen und Hunde auf dem Pflaster. Abgerundete Gesichter, geschwungene Haarsträhnen, bestickte Kleidung, bewegte Umhänge, geschwungener Langbogen und aktualisierte Miniaturen im Bestiarium | Lichtfurt, Goldhain, Figurenerstellung |
-| Grafikvergleich | Fünf Szenen aus der Spielwelt und zwei Nahaufnahmen von Figuren und Kreaturen. Mit Schieberegler, Touch und Tastatur vor und nach dem Update vergleichen. Die Bilder werden nur auf der Vergleichsseite geladen. | [Vergleich](client/vergleich.html) |
+| Grafikvergleich | Tag und Nacht aus demselben Blickwinkel an drei Außenorten und in sieben Gaststätten. Touch, Maus, Pfeiltasten und direkter Übergang zur 3D-Ansicht. | [Vergleich](client/vergleich.html) |
 | Freie Sicht | Außenkamera von 3° bis 80°, Horizont, Dunst und Ansicht auf Augenhöhe mit freier Blickrichtung. Die eigene Figur bleibt in der Außenansicht vor Hindernissen sichtbar. Verdeckende Baumkronen blenden aus. | Auge, F4, O → Kamera |
 | Ich-Perspektive | Bewegliche Hände mit Handschuhen, Ärmeln, Waffen und Schild. Eigene Haltungen für alle 32 Waffenangriffe, gespannte Bogensehne, Licht und Gesten beim Zaubern, Schwimmbewegungen. Zeitlupe und Wechsel der Perspektive in der Vorschau. | Auge, F4, /angriffe.html?blick=ich |
 | Vollbild am Tablet | Zweifingergeste zum Spielzoom, Rückweg aus bereits vergrößerter Browseransicht, Wischschutz auf Spielwelt und Steuerknüppel, dauerhafte Rückkehrtaste nach unerwartetem Ausstieg und Start über den Home-Bildschirm als Web-App | Vollbildsymbol, Safari → Teilen |

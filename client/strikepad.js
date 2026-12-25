@@ -1,5 +1,5 @@
 import { availableSupply } from './martial.js'
-import { language as uiLanguage } from './i18n.js'
+import { language as uiLanguage, t as translate } from './i18n.js'
 import {
   costText,
   thresholdWear,
@@ -136,8 +136,12 @@ export function strikepad(root, state, icon) {
               : p.sp < t.sp
                 ? 'Kraft'
                 : ''
-    b.dataset.timer =
-      level < thresholds[i] ? 'R ' + thresholds[i] : delay ? Math.ceil(delay) + 's' : need
+    const timer = level < thresholds[i] ? 'R ' + thresholds[i] : delay ? Math.ceil(delay) + 's' : need
+    // CSS renders data-timer and data-caption directly, outside the text observer.
+    const display = need && timer === need && uiLanguage() === 'en'
+      ? ({ Kraft: 'Stamina', Schmied: 'Repair' }[need] || translate(need))
+      : timer
+    if (b.dataset.timer !== display) b.dataset.timer = display
     b.disabled = !!b.dataset.timer
     b.classList.toggle('area', !!t.area)
     b.style.setProperty('--ready', Math.max(0, 1 - delay / t.seconds) + 'turn')
@@ -207,8 +211,12 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
     const phase = bite ? 'bite' : 'wait'
     if (b.dataset.line !== phase) b.dataset.line = phase
   } else if (b.dataset.line) delete b.dataset.line
-  if (b.dataset.symbol === (symbol || '') && b.dataset.label === text) return
-  b.dataset.caption = symbol ? caption : ''
+  const lang = uiLanguage()
+  if (b.dataset.symbol === (symbol || '') && b.dataset.label === text &&
+      b.dataset.captionSource === caption && b.dataset.captionLang === lang) return
+  b.dataset.captionSource = caption
+  b.dataset.captionLang = lang
+  b.dataset.caption = !symbol ? '' : lang === 'en' && caption === 'Löschen' ? 'Extinguish' : translate(caption)
   b.dataset.symbol = symbol || ''
   b.dataset.label = text
   b.dataset.act = symbol ? '0' : '1'

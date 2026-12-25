@@ -47,6 +47,17 @@ function translate(text) {
   const key = part[2].replace(/\s+/g, ' ')
   if (rendered.has(key)) return text
   if (key.includes(' · ')) return part[1] + key.split(' · ').map(translate).join(' · ') + part[3]
+  // Context prompts put the verb last in German. Keep character names intact.
+  const gear = key.match(/^Gepäck (?:an (.+) zurückgeben|von (.+) bergen)$/)
+  if (gear) return part[1] + (gear[1] ? 'Return gear to ' + gear[1] : 'Recover gear from ' + gear[2]) + part[3]
+  const fire = key.match(/^Feuer auf (.+) löschen$/)
+  if (fire) return part[1] + 'Extinguish fire on ' + translate(fire[1]) + part[3]
+  const action = key.match(/^(.+) (prüfen|pflücken|ansprechen|betreten|verlassen|angreifen|zähmen)$/)
+  if (action && Object.hasOwn(english, action[1])) {
+    const verb = { prüfen: 'Inspect', pflücken: 'Pick', ansprechen: 'Talk to', betreten: 'Enter',
+      verlassen: 'Leave', angreifen: 'Attack', zähmen: 'Tame' }[action[2]]
+    return part[1] + verb + ' ' + english[action[1]] + part[3]
+  }
   const talk = key.match(/^Mit (.+) (?:reden|sprechen)$/)
   if (talk) return part[1] + 'Talk to ' + talk[1] + part[3]
   const exact = Object.hasOwn(english, key)
