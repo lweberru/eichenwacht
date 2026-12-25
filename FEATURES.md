@@ -477,7 +477,7 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Zusätzliche Schlossräume.
 - [x] 25. Dezember 2026 · [Musik und Sounddesign H02](docs/AUDIO.md) im Entwicklungsstand. H01 bestätigt, eigener Hornruf, Siegesfassung, Fiedler und Sängerin mit Schellentrommel auf allen sieben Bühnen. 1.172 Spieltests bestanden. Liedblatt in Chromium und WebKit geprüft. Noch kein Live-Update.
 - [x] 25. Dezember 2026 · Wirtshausgesang, Variante B. Getrennte Gesangsnoten und erster Refrain für eine lokale Stimmprobe vorbereitet. 15 Musik- und Audiotests bestanden. Die drei bisherigen MIDI-Exporte bleiben bytegleich.
-- [ ] 25. Dezember 2026 · Wirtshauslied mit Theresa Vintage German b.2.2 erproben. Privates Refrainprojekt mit 24 Gesangsnoten und Begleitung vorbereitet, Dateistruktur und Timing geprüft. Stimmbibliothek, Rechteprüfung und gesungene Hörprobe stehen aus.
+- [x] 25. Dezember 2026 · [Private Gesangsproben](docs/AUDIO.md) für „Der siebte Krug“ mit Theresa Vintage und CHiAKi. Bedingungen für die Singstimmen geprüft. Vier Refrains mit Band auf gleiche Lautheit abgestimmt, Stimmenwechsel und Zeilensprünge in Chromium und WebKit getestet. Auswahl, vollständiges Lied und Spieltest offen. Live bleibt 1.3.5.
 - [ ] „Der siebte Krug“ mit der gewählten Gesangsstimme bewerten. Gesang, Silbenanimation und den fertigen Mix vor einem Release im Spiel und am iPad testen.
 - [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
