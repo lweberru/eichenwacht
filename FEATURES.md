@@ -1,12 +1,17 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.7 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.8 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Raumklang · 1.3.8
+
+- [x] 25. Dezember 2026 · [H04](docs/AUDIO.md) mit 80 Geräuschvarianten, fünf Untergründen, räumlichen Angriffen und Hall in Innenräumen. Im Hörraum 16 Geräusche einzeln abspielbar. Tests in Chromium und WebKit, Umschalten per Touch in der isolierten Spielwelt geprüft. A/B-Hörprobe abgenommen. 1.188 automatisierte Tests mit Handbuchprüfung bestanden.
+- [ ] Abnahme auf dem iPad Air mit Lautsprechern und Kopfhörern. Neue Musik für Landschaften und Ortschaften bleibt separat offen.
 
 ## Verfügbar und spielbar
 
@@ -17,7 +22,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] [Hörraum](docs/AUDIO.md) auf der Homepage mit vier Hörproben, allen sieben Schänken in beiden Sprachen, steuerbaren Bossphasen und 40 Geräuschvarianten. Start nur auf Wunsch.
 - [x] Im Spiel folgen vier synchronisierte Spuren dem Wurzelkönig. Eine eigene Tonfolge warnt vor dem Weltenbeben. Die Kampfregeln bleiben unverändert.
 - [x] 1.182 Tests mit npm test und Handbuchprüfung bestanden. Touchvorschau in Chromium und WebKit, Kontoanmeldung und Titelwechsel bis zur Figurenwahl in Chromium geprüft.
-- [ ] Hörabnahme der Geräusche vor ihrer Zuordnung zu den einzelnen Spielfiguren und Messung auf dem iPad Air.
+- [x] Die erste Vorschau der Geräusche wurde für die Testfassung 1.3.8 den Spielaktionen zugeordnet.
 
 ### Die sieben Schänken · 1.3.6
 

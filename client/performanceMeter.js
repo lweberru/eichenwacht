@@ -117,7 +117,10 @@ export function performanceMeter(renderer, enabled = new URLSearchParams(locatio
     if (document.hidden) return
     const text = meter.render(performance.now(), renderer.info.render, language())
     if (text) {
-      label.textContent = text
+      const fx = diagnostics.effects?.()
+      const unit = language() === 'en' ? 'Effects' : 'Effekte'
+      label.textContent = fx ? text + '\n' + unit + ' ' + fx.voices + '/' + fx.peak +
+        ' · ' + (fx.bytes / 1048576).toLocaleString(language(), { maximumFractionDigits: 1 }) + ' MiB' : text
       label.hidden = false
     }
   }

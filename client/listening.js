@@ -17,7 +17,10 @@ const effects = [
   ['breath','Drachenatem','Dragon breath'], ['wing','Flügelschlag','Wingbeat'],
   ['roar','Brüllen','Roar'], ['fire','Feuerstoß','Fire blast'],
   ['blade','Schwert','Sword'], ['arrow','Bogenschuss','Bow shot'],
-  ['hit','Treffer','Impact'], ['stone','Steinboden','Stone steps'],
+  ['hit','Treffer','Impact'], ['armor','Rüstung','Armour'],
+  ['charge','Zauber laden','Spell charge'], ['ice','Eis','Ice'], ['storm','Blitz','Lightning'],
+  ['stone','Steinboden','Stone steps'], ['wood','Holzdielen','Floorboards'], ['snow','Schnee','Snow'],
+  ['grass','Gras','Grass'], ['water','Wasser','Water'],
 ]
 const stages = [
   text('Annäherung','Approach'), text('Kampfbeginn','Engage'),

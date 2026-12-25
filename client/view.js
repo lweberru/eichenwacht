@@ -1430,6 +1430,7 @@ export function createView(canvas) {
     draw,
     local,
     orient,
+    horizontal: (x, z) => axes.horizontal(x, z),
     ground: (x, z) => axes.ground(x, z),
     world,
     actors,

@@ -133,11 +133,13 @@ test('Opt-in hooks the renderer and ignores suspended frames and state packets',
   }
   const renderer = { info: { autoReset: true, render: stats } }
   const draw = ui.performanceMeter(renderer)
+  ui.diagnostics.effects = () => ({ voices: 2, peak: 12, bytes: 5242880 })
   assert.equal(renderer.info.autoReset, false)
   assert.ok(label.hidden)
   draw()
   for (now = 1000; now <= 2000; now += 20) draw()
   assert.match(label.textContent, /50 FPS/)
+  assert.match(label.textContent, /Effekte 2\/12 · 5 MiB/)
   document.hidden = true
   visibility()
   now = 80000

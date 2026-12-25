@@ -1290,6 +1290,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'nextSong') return sound.nextSong()
+    if (op === 'spatial') {
+      sound.setSpatial(!sound.spatial)
+      signature = ''
+      return render()
+    }
     if (['sound', 'testSound', 'resetSound'].includes(op)) {
       if (op === 'sound') sound.mute(sound.enabled)
       if (op === 'testSound') sound.test(true)
@@ -2242,6 +2247,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
             !Object.values(sound.levels).some(Boolean),
           ) +
           button('Standardpegel', 'resetSound') +
+          button(sound.spatial ? 'Raumklang an' : 'Raumklang aus', 'spatial') +
           button('Nächstes Stück', 'nextSong', '', !sound.running || !sound.levels.music) +
           '</div>' +
           Object.entries({ music: 'Musik', world: 'Umgebung', effect: 'Effekte' })

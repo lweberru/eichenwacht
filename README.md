@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.8** · Über **O → Ton & Stimme → Raumklang** wechselst du zwischen dem bisherigen und dem räumlichen Spielton. Die Einstellung bleibt im Browser gespeichert. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du jedes Geräusch mehrmals antippen, um verschiedene Varianten zu hören.
+
 **Neu in 1.3.7** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du Musik und Geräusche ohne Anmeldung ausprobieren. Beim Wurzelkönig wählst du selbst die Kampfphase. Im Spiel verändert sich die Musik mit dem Kampf.
 
 **Neu in 1.3.6** · Sieben Wirtshäuser spielen jeweils vier eigene Lieder mit Gesang von CHiAKi (DiffSinger). Die Band singt in der gewählten Spielsprache. [Alle Titel und Spielzeiten](docs/AUDIO.md).
@@ -325,6 +327,12 @@ Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr se
 Beim Wurzelkönig hörst du zuerst tiefe Streicher und Horn. Sobald der Boss im Nahbereich Schaden nimmt, kommen rhythmische Streicher hinzu. Bei 65 Prozent Leben setzt das Schlagwerk ein, bei 30 Prozent das volle Orchester. Bei einem Weltenbeben hörst du drei kurze Warntöne, auch wenn nur der Effektregler aufgedreht ist. Die Siegesmusik „Heimkehr der Wacht“ erklingt nach dem bestätigten Sieg. Bei fehlender Verbindung zur Musikbibliothek spielt die bisherige regionale Musik weiter.
 
 Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Browser in einer gemeinsamen Datei von rund 2,9 MB. Falls sie nicht verfügbar ist, spielt er die Stimmen mit einfacheren Klängen. **Spielton neu starten & testen** versucht erneut, die Instrumente zu laden.
+
+### Raumklang und Leistungsanzeige
+
+Mit Raumklang hörst du Angriffe aus der Richtung, die du im Bild siehst. Wände und geschlossene Zellentore dämpfen den Klang. Schritte unterscheiden Stein, Holz, Gras, Schnee und Wasser. Die kurze Warnung vor dem Weltenbeben bleibt am Effektregler und behält ihre Lautstärke unabhängig von der Richtung.
+
+In der Leistungsanzeige zeigt **Effekte 3/9 · 6,8 MiB** beispielsweise drei gerade aktive Geräuschgruppen, bisher höchstens neun und 6,8 MiB für die geladenen Effektdaten. Der Höchstwert beginnt nach einem Neustart des Raumklangs wieder bei null. Die Speicherzahl enthält weder Musik noch Grafik.
 
 ## Rasten und Abmelden
 

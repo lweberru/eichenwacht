@@ -481,7 +481,7 @@ export const english = {
   "8. Klang, Grafik &amp; automatische Updates": "8. Sound, graphics &amp; automatic updates",
   "Musik &amp; Stimmen:": "Music and voices.",
   "startest du Hörproben selbst. Bei der Anmeldung und in der Figurenwahl beginnt das Musikprogramm mit „Der Eid unter der Eiche“. Über „Nächstes Stück“ wechselst du den Titel. Unter": "you can start each preview yourself. Login and character selection open with “The Oath Beneath the Oak”. Use “Next track” to skip ahead. Press",
-  "regelst du Musik, Effekte und Stimmen getrennt.": "to adjust music, effects and voices separately.",
+  "regelst du Musik, Effekte und Stimmen getrennt. Unter „Ton &amp; Stimme“ kannst du mit „Raumklang“ zwischen neuen und bisherigen Geräuschen wechseln.": "to adjust music, effects and voices separately. Under “Sound &amp; voice”, toggle “Spatial effects” to compare the new and previous sounds.",
   "Grafikstufen:": "Graphics quality.",
   "Grafik": "Graphics",
   "wechselst du jederzeit zwischen": "to switch between",

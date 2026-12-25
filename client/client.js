@@ -75,6 +75,7 @@ let keys = new Set(),
 const audio = soundscape(),
   sky = skyEffects(audio)
 audio.listen()
+if (diagnostics) diagnostics.effects = audio.effectStats
 function transmit(m) {
   if (aiming?.art && ['weapon', 'equip', 'unequip', 'act', 'art', 'will'].includes(m.op)) cancelAim()
   if (ws?.readyState === 1) ws.send(JSON.stringify(m))
@@ -314,7 +315,10 @@ const ui = setup(
   stt,
   selectMate,
   { controls: (el) => lobby?.recoveryControls(el) },
-  () => view.toggleMeter(),
+  () => {
+    view.toggleMeter()
+    if (diagnostics) diagnostics.effects = audio.effectStats
+  },
 )
 $('#profile')?.addEventListener('click', () => {
   if (teammate(state, focus)) focus = null
@@ -465,7 +469,7 @@ function connect() {
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
-      audio.voice(m.type, m.voice, dist(player, m), m.source)
+      audio.voice(m.type, m.voice, dist(player, m), m.source, m)
     } else if (m.pickup) {
       finds.pickup(m.pickup, m.log)
     } else if (m.discovery) {
@@ -529,9 +533,9 @@ function connect() {
       if (ui.page !== m.panel || ['sign', 'relic', 'chronicle'].includes(m.panel))
         ui.open(m.panel, m.shop)
     } else if (m.pulse && player) {
-      audio.effect('pulse-' + m.pulse, dist(player, m))
+      audio.effect('pulse-' + m.pulse, dist(player, m), undefined, m)
       for (const hit of m.hits) effects.push({ ...hit, fx: m.pulse, t: performance.now() })
-    } else if (m.fx) effect(m)
+    } else if (m.fx && player) effect(m)
   }
 }
 function effect(m) {
@@ -540,25 +544,27 @@ function effect(m) {
     return
   }
   if (m.fx === 'impact') {
+    if (m.value > 0) audio.effect('impact', dist(player, m), m.motion, m)
     if (m.motion?.crit || m.crit) audio.effect('crit', dist(player, m))
     effects.push({ ...m, t: performance.now() })
     return
   }
   const actor = view.actors.get(m.id)
   if (!actor) return
+  const play = () => audio.effect(m.fx, dist(player, actor.position), m.motion, m, actor.position)
   if (m.activity) {
-    audio.effect(m.fx, dist(player, m), m.motion)
+    play()
     if (m.fx === 'taunt') view.magic.cast(m, actor, performance.now() / 1000)
     if (m.value !== undefined) effects.push({ ...m, t: performance.now() })
     return
   }
-  if (m.fx === 'leap') return audio.effect('leap', dist(player, m))
+  if (m.fx === 'leap') return play()
   if (
     m.fx.startsWith('windup-') ||
     m.fx.startsWith('impact-') ||
     ['dodge', 'interrupt', 'counter', 'shield-block', 'burn', 'bleed', 'winded'].includes(m.fx)
   ) {
-    audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+    play()
     if ((actor.isRealisticFoe || actor.isMonsterRig) && (m.fx === 'interrupt' || m.fx.startsWith('windup-')))
       actor.interrupted = m.fx === 'interrupt'
     if (m.fx.startsWith('impact-')) actor.swing = 1
@@ -577,7 +583,7 @@ function effect(m) {
     }
   actor.swing = 1
   if (m.motion?.work) {
-    audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
+    audio.effect(m.fx, dist(player, actor.position), undefined, m, actor.position)
     return
   }
   if ((actor.isRealisticFoe || actor.isMonsterRig) && (m.fx === 'bite' || m.fx === 'bolt')) {
@@ -586,7 +592,7 @@ function effect(m) {
   }
   if ((actor.isRealisticFoe || actor.isMonsterRig) && m.fx === 'bolt' && m.flight) actor.foeShot = { event: m, began }
   else view.magic.cast(m, actor, began)
-  audio.effect(m.fx, Math.hypot(player.x - actor.position.x, player.z - actor.position.z), m.motion)
+  play()
   if (m.motion?.crit) audio.effect('crit', Math.hypot(player.x - actor.position.x, player.z - actor.position.z))
   if (m.flight) return
   const t = performance.now() + contact(m.motion)
@@ -1706,7 +1712,7 @@ function frame(now) {
     )
     overlays(arr, now)
     sky(state)
-    audio.follow(player, state.weather, state.me.mount, state)
+    audio.follow(player, state.weather, state.me.mount, state, view.horizontal)
     load.style.display = 'none'
   }
   requestAnimationFrame(frame)

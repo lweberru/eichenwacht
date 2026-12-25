@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 erste Hörproben**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 im Test · H05 Geräteabnahme offen**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -154,19 +154,21 @@ python3 tools/audio/root_mix.py "$d" "$VSCO" client/rootKing
 python3 tools/audio/foley.py client/foley
 ```
 
-## H04 · Effektbibliothek und Raum
+## H04 · Effektbibliothek und Raum · 1.3.8
 
-- [x] Acht [Geräusche im Hörraum](../tools/audio/foley.py) mit je fünf Varianten. Drachenatem, Flügelschlag, Brüllen, Feuerstoß, Schwert, Bogenschuss, Treffer und Schritte auf Stein. Ein erneuter Druck spielt eine andere Variante ab.
-- [ ] Hörabnahme und Einbau in die jeweiligen Aktionen. Die erste Bibliothek ist nur in der Vorschau aktiv.
+- [x] [16 Klänge](../tools/audio/foley.py) mit je fünf Varianten. Die ersten acht Hörproben bleiben unverändert. Neu sind Rüstung, Zauberaufladung, Eis, Blitz und Schritte auf Holz, Schnee, Gras und Wasser. Im Hörraum lassen sich alle 80 Aufnahmen ohne Anmeldung vergleichen. Wiederholungen eines Geräuschs wählen immer eine andere Variante.
+- [x] [Spielton](../client/foley.js) mit getrennten trockenen Aufnahmen und [Raumantwort](../client/acoustics.js). Wind, Sehne und Flug sind vom Einschlag getrennt. Der Schwertkontakt folgt der Kampfanimation. Erst eine positive Treffermeldung löst bei Geschossen das Treffergeräusch aus. Drachen atmen beim Angriff, brüllen bei Alarm und schlagen in Ruhe mit den Flügeln. Eigene Schritte berücksichtigen fünf Untergründe, Brücken, Stege und zeitweise gefrorene Gewässer. Reiten und Klettern behalten ihren eigenen Klang.
+- [x] Richtung relativ zur Kamera und Entfernung bis 18 m beim Einsatz. Gelände, nahe Gebäude sowie Wände und für das eigene Team verschlossene Zellentore dämpfen Stimmen und Effekte. Eine gemeinsame Hallantwort pro Raum, sechs akustische Profile. Im Freien bleiben Geräusche trocken. Kein Hall auf Dialogen, Musik oder den Warntönen vor dem Weltenbeben.
+- [x] Bis zu 14 räumliche Geräuschgruppen. Jede Gruppe kann mehrere kurze Töne enthalten. Ab zehn Gruppen entfallen entfernte Quellen und Umgebung zuerst. Ausholbewegungen, Treffer an der eigenen Figur, eigene Aktionen und Teammitglieder haben Vorrang. Die Weltenbebenwarnung liegt außerhalb der Begrenzung.
+- [x] [Tests](../tests/foley.test.js) zu Richtungswechsel, abgeschlossenen Zellen, Kontaktzeiten, Untergründen, Varianten, Ladelücken und Prioritäten. In Chromium und WebKit mit 60 Angriffen, Kreaturenrufen und Weltenbeben gleichzeitig maximal 14 Gruppen, nach dem Ausklang wieder null. Aufnahmen aus dem Spielmischer als A/B-Vergleich angehört. Den Schrittpegel gesenkt und das Glockenmotiv des Eiszaubers wieder aufgenommen.
+- [x] A/B-Hörprobe am 25. Dezember abgenommen. Die separate Prüfung auf Lautsprechern und Kopfhörern folgt in H05. Der private [Vergleich](#h05--integration-geräte-und-freigabe) im Arbeitsbereich liegt unter `H04/Klangvergleich.html` und `H04/Vergleich.mp3`. Die MP3 spielt den bisherigen Ton 18 Sekunden, nach einer Sekunde Pause folgt die neue Mischung mit denselben Ereignissen. Die Einzeldateien messen −23,3 und −23,2 LUFS.
 
-- [ ] Weitere Schritte und getrennte Hallfahnen erzeugen. Einen hörbaren Angriff in Vorbereitung, Bewegung, Kontakt und Ausklang aufteilen. Bei häufigen Geräuschen 5 bis 12 Varianten anstreben und direkte Wiederholungen vermeiden.
-- [ ] Krieger über Metall, Gewicht und Rüstung, Jäger über Sehne, Luft und Einschlag, Magier über Aufladung, Element und Nachklang unterscheiden. Schritte nach Stein, Holz, Schnee, Gras und Wasser auswählen. Treffer an bestehende Kontaktzeiten binden.
-- [ ] Entfernung und Richtung relativ zur Kamera abbilden. Wände und geschlossene Tore dämpfen nahe Quellen. Einen gemeinsamen Hall pro Raum erproben. Warnung vor Weltenbeben und eigener Treffer bleiben auch in Gruppen klar hörbar.
-- [ ] Gleichzeitig hörbare Stimmen begrenzen. Priorität für Warnungen, eigene Aktionen, dann Gruppenmitglieder und nahe Gegner, zuletzt Umgebung. Bei hoher Last zuerst entfernte Details reduzieren. Sprache, Mikrofon und aktuelle Lautstärkeregler erhalten.
+**Orts- und Landschaftsmusik ist ein eigener offener Punkt.** „Lichtfurt“ spielt im Hörraum und bei der Figurenwahl. Die Erkundung verwendet weiterhin die Stücke aus [music.js](../client/music.js). Neue regionale Programme und deren Überblendungen sind noch nicht integriert. Die sieben Wirtshäuser haben seit 1.3.6 jeweils vier exklusive Titel.
 
 ## H05 · Integration, Geräte und Freigabe
 
-- [ ] In isolierter Testwelt umschaltbar machen. Lange Musik bedarfsweise streamen, kurze Effekte und aktive synchrone Abschnitte gezielt puffern. Alte Instrumentenbank als Rückfall behalten. Weder KI-Generierung noch große Orchesterbibliotheken im Spielclient.
+- [x] In der isolierten Testwelt unter **O → Ton & Stimme → Raumklang** umschaltbar, Einstellung bleibt im Browser erhalten. Das Abschalten wechselt auf die vorhandenen Effekte und gibt die Effektbibliothek frei. Der bisherige Klang springt auch bei langsamen oder fehlgeschlagenen Abrufen ein. Nach 30 Sekunden darf eine fehlgeschlagene Bank erneut laden. Musik, Mikrofon und Dialoge behalten ihre eigenen Regler.
+- [x] Die drei kompakten Monodateien für Schritte (124 kB), Kampf (324 kB) und Drachen (317 kB) laden erst mit aktiver Figur und hörbaren Effekten. Drachenaufnahmen laden erst in der Nähe entsprechender Kreaturen. Die langen Hörraumproben sind davon unabhängig. Die Effektdiagnose zeigt aktive und maximale Gruppen sowie den dekodierten Speicher der drei Dateien. Mit allen Gruppen in Chromium bei 48 kHz 11,6 MiB, in WebKit bei 44,1 kHz 10,7 MiB. Diese Werte betreffen ausschließlich die Effektdaten. Test der Touchbedienung und der Anzeige mit hoher Grafikstufe im Chromium-Testkonto.
 - [ ] Vorher und nachher auf dem iPad Air in hoher Grafikstufe messen. Startzeit, Datenmenge, dekodierter Speicher, maximale Bildzeit, hörbare Aussetzer, Unterbrechung durch Hintergrundwechsel, Mikrofon und Gespräche mit NPCs prüfen. Bei schwacher Verbindung ohne Tonlücke zur bisherigen Musik zurückkehren.
 - [ ] Hörtest mit mehreren Gegnern, Flächenzaubern und Bosswarnung. Dazu ein ruhiger 30-Minuten-Lauf mit Gebietswechseln, Wirtshausband und Erzählstimme. Ergebnis für Lautsprecher und Kopfhörer getrennt festhalten.
 - [ ] Erst nach Auswertung und Auswahl produktiv integrieren, Regressionstests und Quellenverzeichnis ergänzen. Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 500 bis 1.000 Effektvarianten und 20 bis 30 Klanglandschaften ist eine Planungshilfe.

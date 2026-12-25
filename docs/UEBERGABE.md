@@ -10,7 +10,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 [Hörproben und Arbeitsplan](AUDIO.md) · 1.3.7 ergänzt den Hörraum unter `/#hoerraum`, die gemeinsame Musik von Anmeldung und Figurenwahl sowie den adaptiven Wurzelkönig. Einstieg über `client/listening.js`, `client/innMusic.js`, `client/rootMusic.js` und `client/sound.js`. Die sieben Wirtshäuser spielen je vier eigene Lieder mit CHiAKi (DiffSinger) auf Deutsch und Englisch. Gesangsbibliotheken und Gesangsprojekte bleiben privat.
 
-Nächster Schritt für H04 ist die Hörabnahme der ersten acht Geräusche mit je fünf Varianten und die Anbindung an die Spielaktionen. Das Spiel hat weiterhin seine bisherigen Effektklänge plus die neue Warnung vor Weltenbeben. Für H05 stehen Messungen auf einem echten iPad Air aus. Die Szenen im Hörraum lassen sich auf dem Gerät ohne Anmeldung testen.
+Entwicklungsstand 1.3.8 enthält die räumlichen Effekte. Einstieg über `client/acoustics.js`, `client/foley.js`, `client/sound.js`, `tests/foley.test.js`. Die kurze Variante für das Spiel und der Hörraum entstehen mit `tools/audio/foley.py`. Als Nächstes [H05](AUDIO.md) auf dem iPad Air prüfen. Unter **O → Ton & Stimme → Raumklang** lassen sich die beiden Mischungen vergleichen. Der Leistungsmodus ergänzt die Anzeige um aktive Geräuschgruppen, Höchstwert und dekodierten Speicher der Effektbibliothek. Die Erkundungsmusik für Landschaften und Ortschaften ist separat offen.
 
 ## Ortseingänge und Tablet-Bedienung · 1.3.5
 

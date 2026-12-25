@@ -20,7 +20,7 @@ Die Stücke in [songbook.js](client/songbook.js) und [battle.js](client/battle.j
 
 ### Hörraum und Wurzelkönig
 
-Die vier für Eichenwacht erzeugten Aufnahmen in `client/recordings/` sind KI-generiert. Die interaktive Musik in `client/rootKing/` ist eine separate eigene Komposition mit den oben aufgeführten freien Instrumenten. [Partitur](tools/audio/roots.mjs) und [Mischung](tools/audio/root_mix.py) enthalten auch die Siegesfassung des Eichenwacht-Motivs. Die [Geräusche](tools/audio/foley.py) in `client/foley/` sind synthetisch erzeugte Originaleffekte.
+Die vier für Eichenwacht erzeugten Aufnahmen in `client/recordings/` sind KI-generiert. Die interaktive Musik in `client/rootKing/` ist eine separate eigene Komposition mit den oben aufgeführten freien Instrumenten. [Partitur](tools/audio/roots.mjs) und [Mischung](tools/audio/root_mix.py) enthalten auch die Siegesfassung des Eichenwacht-Motivs. Die [Geräusche](tools/audio/foley.py) in `client/foley/` sind synthetisch erzeugte Originaleffekte. Die dreiteilige Monobibliothek für den Spielclient und die 16 Stereovorschauen entstehen im gleichen Skript. Der Hall im Spiel wird lokal berechnet.
 
 ### Wirtshauslieder
 

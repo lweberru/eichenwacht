@@ -1,3 +1,5 @@
+import { acoustics } from './acoustics.js'
+import { cues, dragonCalls, floorSound } from './foley.js'
 import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
@@ -34,6 +36,23 @@ export function soundscape(host = window) {
     enabled = true,
     micDuck = 'off'
   const instruments = library(host)
+  let spatial = true, space, route
+  try { spatial = host.localStorage.getItem('ew-spatial') !== 'off' } catch {}
+  function setSpatial(on) {
+    spatial = on
+    if (!on) { space?.dispose(); space = undefined }
+    try { host.localStorage.setItem('ew-spatial', on ? 'on' : 'off') } catch {}
+    notify()
+  }
+  // Old synthesized effects and decoded samples share an emitter. Never
+  // redirect speech, music, weather or the immediate Worldquake warning.
+  function routed(emitter, render) {
+    route = emitter
+    try { render() } finally { route = undefined }
+  }
+  function destination(out) {
+    return out === 'effect' && route ? route.input : bus[out]
+  }
 
   let nextCup = 0,
     nextVoice = 0
@@ -108,7 +127,8 @@ export function soundscape(host = window) {
   }
   function note(out, frequency, t, len, volume, kind = 'sine', end = frequency, attack = 0.012) {
     const osc = ctx.createOscillator(),
-      amp = gain(bus[out], 0)
+      amp = gain(destination(out), 0)
+    route?.track(osc)
     osc.type = kind
     osc.frequency.setValueAtTime(frequency, t)
     osc.frequency.exponentialRampToValueAtTime(end, t + len)
@@ -122,7 +142,8 @@ export function soundscape(host = window) {
   function noiseBand(out, freq, vol, len = 0, q = 0.65) {
     const src = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter(),
-      amp = gain(bus[out], len ? vol : 0)
+      amp = gain(destination(out), len ? vol : 0)
+    route?.track(src)
     src.buffer = noise
     src.loop = true
     filter.type = 'bandpass'
@@ -141,7 +162,8 @@ export function soundscape(host = window) {
     const t = ctx.currentTime + delay,
       src = ctx.createBufferSource(),
       filter = ctx.createBiquadFilter(),
-      amp = gain(bus[out], 0)
+      amp = gain(destination(out), 0)
+    route?.track(src)
     src.buffer = noise
     src.loop = true
     filter.type = 'bandpass'
@@ -184,6 +206,7 @@ export function soundscape(host = window) {
   }
   function update() {
     if (ctx && ctx.state !== 'closed') {
+      if (!enabled || document.hidden || !levels.effect || ctx.state !== 'running') space?.clear()
       mixLevels()
       if (ctx.state === 'running') failed = false
       score()
@@ -192,6 +215,8 @@ export function soundscape(host = window) {
   }
   function release() {
     host.clearInterval(timer)
+    space?.dispose()
+    space = undefined
     roots?.reset()
     roots = null
     concert?.dispose()
@@ -283,7 +308,29 @@ export function soundscape(host = window) {
       )
     notify()
   }
-  function effect(fx, d = 0, motion) {
+  function effect(fx, d = 0, motion, event, point = event) {
+    if (ctx?.state !== 'running' || d > 18 || !enabled || !levels.effect || document.hidden) return
+    if (!space || !point) {
+      if (fx !== 'impact') synth(fx,d,motion)
+      return
+    }
+    space.emit(point, event, emitter => routed(emitter, () => {
+      if (cues(fx,motion,event,emitter.play)) {
+        if (['ice','hail','frostfield','blizzard'].includes(fx)) {
+          const at = ctx.currentTime + Math.max(0, (event.flight || 0)/1000 - .18)
+          for (const [i,n] of [86,91,98].entries())
+            note('effect',hz(n),at+i*.067,.58,.064,'sine',hz(n)*1.004,.003)
+        }
+        return
+      }
+      if (fx === 'impact') {
+        if (event.value > 0) note('effect',142,ctx.currentTime,.16,.13,'sine',52)
+        return
+      }
+      synth(fx,0,motion)
+    }))
+  }
+  function synth(fx, d, motion) {
     if (ctx?.state !== 'running' || d > 18) return
     const v = Math.max(0.08, 1 - d / 18),
       t = ctx.currentTime
@@ -584,7 +631,7 @@ export function soundscape(host = window) {
     })
   }
   const calls = new Map()
-  function voice(type, action, d, source = type) {
+  function voice(type, action, d, source = type, point) {
     if (ctx?.state !== 'running' || d >= 18 || !active || !enabled || !levels.effect || document.hidden)
       return
     const t = ctx.currentTime
@@ -599,6 +646,15 @@ export function soundscape(host = window) {
     }
     if (simultaneous >= (action === 'idle' ? 1 : action === 'hurt' ? 3 : 6)) return
     calls.set(key, t)
+    if (space && point) {
+      const key = ['dragon','drake','wyrm'].includes(type) && dragonCalls[action]
+      space.emit(point, { id:source, ambient:action==='idle' }, emitter => {
+        if (key && emitter.play(key,0,.92/Math.sqrt(1+simultaneous))) return
+        routed(emitter, () => animal(type,action,0,simultaneous,t))
+      })
+    } else animal(type,action,d,simultaneous,t)
+  }
+  function animal(type,action,d,simultaneous,t) {
     const [pitch, band, beats, quality] =
       species[type]?.voice ||
       {
@@ -637,11 +693,34 @@ export function soundscape(host = window) {
       if (type === 'golem' || type === 'warden') note('effect', p / 2, time, decay, 0.3 * v, 'sine', 37)
     }
   }
-  function follow(p, sky, mount, state) {
+  function footstep(p,sky,mount,state,t) {
+    if (state?.me?.climbing) {
+      noiseBand('effect', 850, 0.16, 0.28)
+      note('effect', 152, t, 0.19, 0.12, 'triangle', 72)
+    } else if (swimming(p, state?.ice)) {
+      noiseBand('effect', 710, 0.16, 0.33)
+      noiseBand('effect', 2450, 0.085, 0.23)
+      note('effect', 155, t, 0.16, 0.06, 'sine', 340)
+    } else if (mount) {
+      for (const d of [0, 0.084]) {
+        note('effect', d ? 175 : 132, t + d, 0.085, 0.18, 'triangle', 58)
+        note('effect', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
+      }
+    } else {
+      const hard = sky === 'cave' || road(p.x, p.z) < 0 || !!pavingAt(p.x, p.z)
+      noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
+      note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
+    }
+  }
+  function follow(p, sky, mount, state, horizontal) {
     area = sceneFor(p, state)
     away = !p || !!(p.room || p.trip || p.instance || state?.me?.death || state?.me?.jail || state?.me?.hp <= 0)
     rootLevel = away ? 0 : rootStage(p, state)
     if (ctx?.state !== 'running') return
+    if (spatial && p && enabled && levels.effect && !document.hidden) {
+      space ??= acoustics(ctx,host,bus.effect,gain)
+      space.follow(p,state,horizontal)
+    } else space?.clear()
     const wave = state?.boss?.quake
     if (!away && wave && wave.until > state.now && warned !== wave.until && enabled && !document.hidden) {
       warned = wave.until
@@ -658,28 +737,17 @@ export function soundscape(host = window) {
     if (p && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance
-      if (steps > (mount ? 2.45 : 1.46)) {
+      if (enabled && levels.effect && !document.hidden && steps > (mount ? 2.45 : 1.46)) {
         steps = 0
-        if (state?.me?.climbing) {
-          noiseBand('effect', 850, 0.16, 0.28)
-          note('effect', 152, t, 0.19, 0.12, 'triangle', 72)
-        } else if (swimming(p, state?.ice)) {
-          noiseBand('effect', 710, 0.16, 0.33)
-          noiseBand('effect', 2450, 0.085, 0.23)
-          note('effect', 155, t, 0.16, 0.06, 'sine', 340)
-        } else if (mount) {
-          for (const d of [0, 0.084]) {
-            note('effect', d ? 175 : 132, t + d, 0.085, 0.18, 'triangle', 58)
-            note('effect', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
-          }
-        } else {
-          const hard = sky === 'cave' || road(p.x, p.z) < 0 || !!pavingAt(p.x, p.z)
-          noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
-          note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
-        }
+        if (space) {
+          space.emit(p, {ambient:true}, emitter => {
+            if (!mount && !state?.me?.climbing && emitter.play(floorSound(p,state?.ice),0,.19)) return
+            routed(emitter, () => footstep(p,sky,mount,state,t))
+          })
+        } else footstep(p,sky,mount,state,t)
       }
     }
-    if (!p) calls.clear()
+    if (!p) { calls.clear(); steps = 0 }
     active = !!p
     weather = sky
     listener = p ? { x: p.x, z: p.z } : null
@@ -698,6 +766,9 @@ export function soundscape(host = window) {
   }
   return {
     start,
+    get spatial() { return spatial },
+    setSpatial,
+    effectStats: () => space?.stats(),
     innBeat: () => enabled && levels.music ? concert?.beat() ?? band?.innBeat() : undefined,
     async playSpeech(buffer, rate, signal) {
       start()
