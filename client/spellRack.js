@@ -4,7 +4,6 @@ import { hasSource } from './i18n.js'
 import { arts } from './martial.js'
 import { spells, names } from './world.js'
 import { spellText } from './vitalText.js'
-import { fieldMagic } from './elements.js'
 import { activeEnchants, spellMana } from './enchanting.js'
 import { castBufferMs, remaining, recoverySeconds, cooldownDial } from './combat.js'
 import { shortcut } from './bindings.js'
@@ -41,7 +40,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     sort = get('sort'),
     reset = get('reset'),
     book = get('book'),
-    ground = get('field'),
     info = get('info')
   const group = () => school || 'magic'
   let school, state,
@@ -50,7 +48,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     open = true,
     selecting = false,
     selected,
-    terrain = false,
     focus,
     total = 0
 
@@ -70,9 +67,14 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     if (!open) return
     // Measure after category or font changes. Keep large touch targets and
     // use an extra column before requiring vertical scrolling.
-    const options = [[2, 48], [2, 44], [3, 48], [3, 44], [3, 40], [3, 36]]
+    const options = [[2, 48], [2, 44], [3, 48], [3, 44], [3, 40]]
+    // Four favorites per chapter fit a single row on a short tablet.
+    if (!selecting && innerWidth >= 621 && document.body.classList.contains('touch'))
+      options.push([4, 40], [4, 36])
+    else options.push([3, 36])
     body.style.maxHeight = Math.floor(available) + 'px'
     for (const [columns, cell] of options) {
+      panel.classList.toggle('four-columns', columns === 4)
       panel.style.setProperty('--cols', columns)
       panel.style.setProperty('--cell', cell + 'px')
       if (list.scrollHeight <= list.clientHeight + 1) break
@@ -117,8 +119,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     reset.hidden = !selecting
     reset.disabled = inCombat()
     book.hidden = selecting
-    ground.hidden = !!school || selecting
-    ground.setAttribute('aria-pressed', terrain)
     paint()
     position.layout()
   }
@@ -126,7 +126,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
   toggle.onclick = () => {
     open = !open
     if (!open) {
-      terrain = selecting = false
+      selecting = false
       selected = null
     }
     controls()
@@ -135,7 +135,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     if (inCombat()) return locked()
     selecting = !selecting
     selected = null
-    terrain = false
     controls()
   }
   reset.onclick = () => {
@@ -143,15 +142,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     selected = null
     send({ op: 'favorites', action: 'reset', group: group() })
   }
-  book.onclick = () => {
-    terrain = false
-    controls()
-    openBook(group())
-  }
-  ground.onclick = () => {
-    terrain = !terrain
-    controls()
-  }
+  book.onclick = () => openBook(group())
 
   function label() {
     const key = selected || focus
@@ -168,7 +159,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
               : catalog()[key].name + ' · ' + (school ? currentArt(state, key, getTarget()).sp + ' AU' : st.mana + ' MP')
           })()
         : (info.classList.remove('warn'),
-          terrain ? 'Ziel am Boden wählen' : total + '/' + favoriteLimit + ' Favoriten')
+          total + '/' + favoriteLimit + ' Favoriten')
     if (info.textContent !== text && !hasSource(info, text)) info.textContent = text
   }
 
@@ -204,7 +195,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       const chapter = schoolIds[group()].filter(id => chapterOf(id) === cat)
       const pinned = Object.values(layoutFor(state.me)).flat()
       const first = chapter.find(id => learnedIn(state.me, group()).includes(id) && !pinned.includes(id)) || chapter[0]
-      terrain = false
       collapsed.delete(cat)
       selecting = false
       layout = ''
@@ -221,12 +211,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     }
     const reason = status(key).reason
     if (reason) return notice(catalog()[key].name + ' · ' + reason, 'bad')
-    if (terrain && !fieldMagic[key]) return notice('Dieser Spruch braucht kein Bodenziel.')
-    cast(key, terrain)
-    if (terrain) {
-      terrain = false
-      controls()
-    }
+    cast(key)
   }
 
   function paint() {
@@ -290,25 +275,16 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     }
     for (const b of list.querySelectorAll('button[data-rune]')) {
       const k = b.dataset.rune,
-        s = school ? currentArt(state, k, getTarget()) : spells[k],
-        field = terrain && !!fieldMagic[k]
+        s = school ? currentArt(state, k, getTarget()) : spells[k]
       const { reason, wait, badge, missingId, mana } = status(k, enchants)
       if (school) comboBadge(b, k, state, getTarget())
-      const mode = selecting
-        ? 'sort'
-        : terrain && !field
-          ? 'direct'
-          : wait
-            ? 'wait'
-            : reason
-              ? 'spent'
-              : 'ready'
+      const mode = selecting ? 'sort' : wait ? 'wait' : reason ? 'spent' : 'ready'
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
       const desc = school ? s.description : spellText(p, k, s, state.now)
-      const sig = [mode, selected === k, field, reason, badge, missingId, mana, s.sp, desc].join('/')
+      const sig = [mode, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
-      b.dataset.drag = field ? 'field.' + k : k
+      b.dataset.drag = k
       b.dataset.state = mode
       b.classList.toggle('rack-selected', selected === k)
       const title = [s.name, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
@@ -321,7 +297,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       if (mode === 'spent' && missingId) tag.innerHTML = art(missingId)
       else
         tag.textContent =
-          mode === 'wait' ? '' : mode === 'spent' ? badge || '!' : field ? '◎' : ''
+          mode === 'wait' ? '' : mode === 'spent' ? badge || '!' : ''
     }
     label()
   }
@@ -337,7 +313,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       player = p.id
       open = true
       selected = focus = null
-      terrain = selecting = false
+      selecting = false
       panel.hidden = hidden
       controls()
     } else {

@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Tablet-Bedienung · 1.3.5
+
+`client/skillMenu.js` prüft die verfügbaren Schlafplätze aus dem aktuellen Spielzustand und sendet die bestehende Schlafaktion. Der Server entscheidet weiterhin über die Abmeldung. `client/skills.css` ordnet das Angriffsfeld auf Touchgeräten ab 621 CSS-Pixeln Breite in zwei Reihen an. `client/rackPosition.js` hält das tatsächlich gemessene Angriffsfeld auch bei gespeicherten Positionen frei, ohne die gespeicherte Präferenz zu überschreiben. `client/spellRack.js` wählt bei Bedarf vier Spalten. Die direkte Zielwahl für Magier bleibt im Buch, auf Schnellplätzen und per Umschalt im Stand erhalten. Tests in `tests/activities.test.js` und `tests/controls.test.js`.
+
 ## Gemeinsames Buch · 1.3.4
 
 Alle Schulen verwenden die Auswahl und Bedienung in `client/martialTrial.js`, die Favoriten in `client/martialRack.js` und die Seitenleiste in `client/spellRack.js`. Die spezifischen Daten für Zauberdetails und Alriks Unterricht liefert `client/grimoire.js`. Der Server prüft auch für Magie die Aktion `favorites`. Ältere Befehle in `client/bindings.js` nutzen dieselbe Prüfung.

@@ -444,7 +444,7 @@ Nur die erste und letzte Gruppenaktion erhalten eine zusätzliche Wirkung.
 
 ## Bedienung
 
-- [x] Seit 1.3.4 nutzen alle drei Schulen dieselbe Buchansicht und Favoritenlogik. Drei Magiegruppen, je vier Gruppen für Krieger und Jäger. Bis zu 16 erlernte Fähigkeiten je Schule ohne Obergrenze pro Gruppe. Gelände bleibt beim Stab rechts und am geeigneten Zauber im Buch erreichbar.
+- [x] Seit 1.3.4 nutzen alle drei Schulen dieselbe Buchansicht und Favoritenlogik. Drei Magiegruppen, je vier Gruppen für Krieger und Jäger. Bis zu 16 erlernte Fähigkeiten je Schule ohne Obergrenze pro Gruppe. Seit 1.3.5 wirkt ein Tipp rechts direkt. Die genaue Platzierung bleibt über den passenden Spruch im Buch und belegte Schnellplätze erreichbar.
 
 - [x] Willenskraft ist seit 1.3.2 für alle drei Schulen direkt über Skills neben dem Angriffsrad erreichbar. Bei Betäubung oder Fesselung leuchtet die Taste auf. Warnungen und laufende Effekte stehen links unter dem Profil.
 

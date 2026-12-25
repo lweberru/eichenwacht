@@ -11,8 +11,20 @@ export function rackGap(height, width, blockers) {
   return gap
 }
 
+// A saved position is a preference, not permission to cover an attack.
+// All inputs are in screen pixels. Leave space for the folding tab as well.
+export function clearAttacks(rect, pad) {
+  if (!pad.width || rect.left + rect.width <= pad.left - 8 || rect.top + rect.height <= pad.top - 8)
+    return rect
+  const space = pad.top - 14
+  if (space < 150 && pad.left >= rect.width + 14)
+    return { ...rect, left: pad.left - rect.width - 8 }
+  return { ...rect, top: Math.max(6, Math.min(rect.top, pad.top - rect.height - 8)), height: Math.max(1, Math.min(rect.height, space)) }
+}
+
 export function rackPosition(panel, scaleContent) {
   const hud = panel.parentElement, grip = panel.querySelector('#rack-grip')
+  const pad = hud.querySelector('#strikepad')
   const blockers = [...hud.querySelectorAll('#radar,#camera-tools,#menu,#strikepad')]
   const key = () => 'eichenwacht.rack.' + (innerWidth > innerHeight ? 'wide' : 'tall')
   const ratio = () => hud.getBoundingClientRect().width / hud.offsetWidth || 1
@@ -45,13 +57,16 @@ export function rackPosition(panel, scaleContent) {
     let gap = saved ? { top: 6 / scale, height: height - 12 / scale } : rackGap(height, width, boxes)
     if (gap.height < 172) gap = { top: 8, height: height - 16 }
     scaleContent(gap.height)
-    const w = panel.offsetWidth, h = panel.offsetHeight
-    if (saved) {
-      place(6 + saved[0] * (innerWidth - (w + 43) * scale - 12) + 43 * scale,
-        6 + saved[1] * (innerHeight - h * scale - 12))
-    } else {
-      place((width - w - 10) * scale, (gap.top + Math.max(0, gap.height - h) / 2) * scale)
+    const w = (panel.offsetWidth + 43) * scale, h = panel.offsetHeight * scale
+    const left = saved ? 6 + saved[0] * (innerWidth - w - 12) : (width - 10) * scale - w
+    const top = saved ? 6 + saved[1] * (innerHeight - h - 12) : gap.top * scale + (gap.height * scale - h) / 2
+    const rect = clearAttacks({ left, top, width: w, height: h }, pad.getBoundingClientRect())
+    if (rect.height < h) {
+      // Changing the number of columns may also change the drawer width.
+      scaleContent(Math.floor(rect.height / scale))
+      rect.left += w - (panel.offsetWidth + 43) * scale
     }
+    place(rect.left + 43 * scale, rect.top)
   }
   const schedule = () => {
     if (!pending) pending = requestAnimationFrame(() => { pending = null; layout() })

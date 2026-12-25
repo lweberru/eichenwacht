@@ -10,6 +10,10 @@
   pointer-events: auto;
   z-index: 3;
 }
+#spell-rack.four-columns {
+  --rack-width: calc(4 * var(--cell) + 41px);
+}
+#spell-rack.four-columns .rack-grid { gap: 3px; }
 #spell-rack[hidden],
 #rack-body[hidden],
 .rack-tools button[hidden] {
@@ -185,10 +189,6 @@
   height: 100%;
   border: 0;
 }
-#rack-list [data-state='direct'] .art {
-  opacity: 0.46;
-  filter: saturate(0.58);
-}
 #rack-list [data-state='spent'] .art,
 #rack-list [data-state='wait'] .art {
   opacity: 0.67;
@@ -275,7 +275,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#rack-field { grid-column: 1 / -1; }
 .rack-tools [aria-pressed='true'] {
   border-color: #80ffe8;
   background: #13514e;

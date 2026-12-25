@@ -76,7 +76,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
           <button data-bind-art>Belegen</button>
         </div>
         <button data-staff hidden>Zauberstab anlegen</button>
-        <button data-field hidden>Gelände</button>
+        <button data-field hidden>Ziel am Boden wählen</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select data-art-team aria-label="Teammitglied wählen" hidden></select>
       </div>

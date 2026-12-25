@@ -6,12 +6,25 @@ import { restProblem, atFire, combatTime } from './survival.js'
 import { remaining, cooldownDial, taunt } from './combat.js'
 import { fishing } from './land.js'
 
+// Mirror the sleep destinations accepted by the server, including guest beds.
+// Being able to cook at a nearby fire does not grant permission to sleep there.
+export function canSleep({ me: p, now, homes, duel, combat }) {
+  if (p.trip || p.death || p.jail || duel) return false
+  if (p.room?.royal || p.room?.venue) return true
+  if (p.room) {
+    const home = homes?.find(h => h.id === p.room.id)
+    return !!(home?.key && home.wear !== 4 && home.items?.stove && home.free > 0)
+  }
+  return !!town(p) || (atFire(p, now) && !combat && !restProblem(p, now))
+}
+
 export function opportunities(s) {
   const p = s.me,
     now = s.now,
     items = []
   const add = (name, image, op, item, id) => items.push({ name, image, op, item, id })
   if (p.trip || p.death || p.jail) return items
+  if (canSleep(s)) add('Schlafen & Figur wechseln', 'moon', 'sleep')
   if (s.canCook && p.bag.grain >= 2) add('Landbrot backen', 'loaf', 'craft', 'loaf')
   if (s.canCook && p.bag.meat && p.bag.herb) add('Braten zubereiten', 'roast', 'craft', 'roast')
   if (s.canCook && p.bag.fish && p.bag.herb) add('Brot backen', 'bread', 'craft', 'bread')
@@ -105,7 +118,13 @@ export function skillMenu(send, act, open, art, icon) {
     const rect = pad.getBoundingClientRect(),
       base = hud.getBoundingClientRect(),
       scale = base.width / hud.offsetWidth
-    if (!rect.width || !scale) return
+    if (!scale) return
+    if (!rect.width) {
+      root.style.right = '16px'
+      root.style.bottom = '24px'
+      list.style.maxHeight = Math.max(150, hud.clientHeight - 106) + 'px'
+      return
+    }
     const ratio = rect.width / 228 / scale
     const right =
       innerWidth <= 620 && innerWidth < innerHeight && document.body.classList.contains('touch')
@@ -118,8 +137,11 @@ export function skillMenu(send, act, open, art, icon) {
     )
     root.style.right = right + 'px'
     root.style.bottom = bottom + 'px'
-    list.style.maxHeight = Math.max(160, (rect.bottom - base.top) / scale - 86) + 'px'
+    list.style.maxHeight = Math.max(150, hud.clientHeight - bottom - 82) + 'px'
   }
+  const moon = '<svg class="art sleep-icon" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<path fill="#ffe5a2" d="M21 27A13 13 0 0 1 11 3a12 12 0 0 0 15 20 13 13 0 0 1-5 4Z"/>' +
+    '<path fill="#cfefff" d="m22 3 1.4 4.6L28 9l-4.6 1.4L22 15l-1.4-4.6L16 9l4.6-1.4Z"/></svg>'
   function paint() {
     const choices = opportunities(state)
     if (who && !choices.some((i) => i.id === who && i.op === 'theft')) who = null
@@ -144,7 +166,7 @@ export function skillMenu(send, act, open, art, icon) {
           (v, i) =>
             '<button data-local="' + i + '"' +
             (v.item === 'tactics' ? ' data-taunt title="8 m · 15 Ausdauer · 24 s Abklingzeit"' : '') +
-            (v.disabled ? ' disabled' : '') + '>' + art(v.image) + '<span>' + v.name + '</span></button>',
+            (v.disabled ? ' disabled' : '') + '>' + (v.op === 'sleep' ? moon : art(v.image)) + '<span>' + v.name + '</span></button>',
         )
         .join('') +
       (rows.length > 5
@@ -191,6 +213,7 @@ export function skillMenu(send, act, open, art, icon) {
       return paint()
     }
     close()
+    if (op === 'sleep') return send({ op })
     if (op === 'act') return act(item, id)
     if (op === 'pet') return send({ op, index: item })
     if (op === 'skill') return send({ op, skill: item })
@@ -219,7 +242,7 @@ export function skillMenu(send, act, open, art, icon) {
         will.lastElementChild.textContent = seconds ? seconds + ' s' : 'Willenskraft'
       }
     }
-    const nextLayout = [innerWidth, innerHeight, p.room?.id, document.body.className].join('/')
+    const nextLayout = [innerWidth, innerHeight, p.room?.id, pad.hidden, document.body.className].join('/')
     if (layout !== nextLayout) {
       layout = nextLayout
       place()

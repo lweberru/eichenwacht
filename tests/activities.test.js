@@ -614,3 +614,35 @@ test('A failed ignition still strikes tinder, but does not permit baking', () =>
   assert.equal(a.activity.start, g.now)
   assert.equal(g.canCook(a.p), true)
 })
+
+test('Sleep is on the first skills page at an own fire, in towns and inns and only with a usable guest bed', () => {
+  const game = new Game({ spawns: [] })
+  const p = game.create('a', 'Alva')
+  const s = game.login('a', () => {})
+  const now = game.now
+  Object.assign(p, { x: 0, z: -25, lastHit: 0, lastAttack: 0, engagedUntil: 0 })
+  Object.assign(p.bag, { meat: 5, herb: 5, grain: 5, fish: 5, wood: 5 })
+  const shown = (extra = {}) => opportunities({ ...game.snapshot(s), canCook: true, ...extra })
+    .slice(0, 5).some(row => row.op === 'sleep')
+  assert.equal(shown(), false)
+  p.fire = { x: 3, z: -25, until: now + 5000 }
+  assert.equal(shown(), true)
+  assert.equal(shown({ duel: {} }), false)
+  assert.equal(shown({ combat: 1 }), false)
+  p.fire.x += 0.1
+  assert.equal(shown(), false)
+  p.fire.x = p.x
+  p.fire.until = now
+  assert.equal(shown(), false)
+  Object.assign(p, { x: 0, z: 0 })
+  assert.equal(shown(), true)
+  const room = (room, home) => shown({ me: { ...p, room }, homes: [home] })
+  assert.equal(room({ royal: true }), true)
+  assert.equal(room({ venue: 'inn' }), true)
+  const home = { id: 'guest', key: true, wear: 0, items: { stove: 1 }, free: 1 }
+  assert.equal(room({ id: home.id }, home), true)
+  for (const change of [{ key: false }, { wear: 4 }, { free: 0 }, { items: {} }, { id: 'other' }])
+    assert.equal(room({ id: home.id }, { ...home, ...change }), false)
+  for (const blocked of ['death', 'trip', 'jail'])
+    assert.equal(shown({ me: { ...p, [blocked]: {} } }), false)
+})

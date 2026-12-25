@@ -201,7 +201,9 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
     const ratio = bite
       ? (line.until - state.now) / (line.until - line.biteAt)
       : (state.now - line.castAt) / (line.biteAt - line.castAt)
-    b.style.setProperty('--line-time', Math.max(0, Math.min(1, ratio)) + 'turn')
+    const progress = Math.max(0, Math.min(1, ratio))
+    b.style.setProperty('--line-time', progress + 'turn')
+    b.style.setProperty('--line-fill', progress)
     const phase = bite ? 'bite' : 'wait'
     if (b.dataset.line !== phase) b.dataset.line = phase
   } else if (b.dataset.line) delete b.dataset.line

@@ -639,3 +639,16 @@ test('Vorgemerkte Zauber achten auf Reichweite, Pausen und die tatsächlich ausg
     assert.equal(p.bag.herb, 5)
   }
 })
+
+test('Saved rack positions stay clear of all attacks, even on a short screen', async () => {
+  const { clearAttacks } = await import('../client/rackPosition.js')
+  const pad = { width: 210, left: 1050, top: 650 }
+  const rack = { width: 200, left: 1074, top: 86, height: 610 }
+  assert.equal(clearAttacks(rack, pad).top, 32)
+  const tall = clearAttacks({ ...rack, height: 740 }, pad)
+  assert.equal(tall.top + tall.height, pad.top - 8)
+  assert.equal(tall.top, 6)
+  assert.equal(clearAttacks({ ...rack, left: 700 }, pad).top, 86)
+  assert.deepEqual(clearAttacks(rack, { width: 0 }), rack)
+  assert.equal(clearAttacks(rack, { ...pad, top: 112 }).left, pad.left - 208)
+})
