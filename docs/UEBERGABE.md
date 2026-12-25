@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## In Arbeit · Musik und Sounddesign
+
+[Hörprobe und Arbeitsplan](AUDIO.md) · Variante D ist entschieden. Die vier KI-Entwürfe mit Spielvergleich und Offline-Hörraum liegen privat beim Betreiber im Arbeitsbereich. Nächster Schritt ist H01, die Bewertung jeder Szene eintragen. Danach den gewählten Produktionsweg in H02 prüfen. Die Bossphasen der Hörprobe sind fest arrangiert. Im Spiel ist weiterhin der Ton aus 1.3.5 aktiv. Die Werkzeuge unter `tools/audio-*` gehören zur Vorproduktion.
+
 ## Ortseingänge und Tablet-Bedienung · 1.3.5
 
 In `client/streets.js` setzt `townEntrances` die alten Grundstücke nach der Weltgenerierung zurück und richtet Adlertor und Frosttor an der Poststraße aus. Die Torobjekte behalten ihre IDs als Questziele mit Radius null. Die vier kollidierenden Pfeiler werden in `client/world.js` erst nach den Zellen angehängt. Die 124 zusätzlichen Laternen vor den Dungeontruhen sind für die bisherigen IDs relevant. `tests/streets.test.js` prüft Straßenabstände, beide Fahrtrichtungen und stabile Kennungen, `tests/landmarks.test.js` den Lichtraum in beiden Modellvarianten. Nach Ortsänderungen `npm run handbuch` ausführen.
