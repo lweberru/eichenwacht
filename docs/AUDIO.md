@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse in Prüfung**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -209,7 +209,39 @@ Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 
 - [x] Automatischer Wechsel am Stückende, beim nächsten Kampf und über „Nächstes Stück“. Getrennte Abspielpositionen pro Titel im Arbeitsspeicher. Weniger als sechs Sekunden Restzeit führen beim nächsten Einsatz zum Neustart. Keine Änderung an Spielständen. Der Rückfall auf die bisherigen Arrangements ist nach 200 ms Ladefrist oder bei einem Fehler möglich.
 - [x] Mit Chromium und WebKit alle sechs Titel einzeln angespielt und den Weg von der Ortsmusik über Kampf, Verlies und Wurzelkönig zurück geprüft. Bei verzögertem Abruf der „Dornengarde“ war „Jagd im Farn“ am Ausgang messbar. Bei HTTP 404 für „Überfall an der Furt“ spielte „Hufschlag“. Der Hörraum lädt beim Öffnen keine MP3s.
 - [ ] Geräteprüfung bei hoher Grafikstufe. Mehrere kurze Gefechte, ein längerer Kampf mit Flächenzaubern und eine Bosswarnung auf Lautsprechern und Kopfhörern. Bei Aussetzern die Leistungsanzeige innerhalb von 30 Sekunden festhalten.
-- [ ] Weitere Weltbosse haben noch keine eigene mehrstufige Musik. Vor der nächsten Produktion das Verhältnis von Kampfmusik und Warnsignalen am Gerät bewerten.
+- [x] Mehrstufige Musik für die sieben übrigen Gegner in H07.
+
+## H07 · Acht Weltboss-Partituren · 1.3.12
+
+Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Weltboss** den Gegner und dann die gewünschte Phase wählen. Die Taktangaben verwenden Viertel pro Minute. Die vier Stimmen jedes Gegners laufen mit identischem Schleifenanfang und gleicher Länge.
+
+| Gegner | Kennzeichen | Takt · Tempo | Schleife | Siegesstück |
+|---|---|---|---|---|
+| Der Wurzelkönig | Tiefe Streicher, Hornruf | 4/4 · 120 | 48 s | Heimkehr der Wacht |
+| Rauchnarbe | Galoppierende Streicher und Hörner | 6/8 · 144 | 40 s | Glut über dem Grat |
+| Der Eisenschmied | Glocken, Doppelschläge und Gong | 4/4 · 100 | 48 s | Der letzte Hammerschlag |
+| Der Torbrecher | Schwerer Marsch mit Cello | 5/4 · 120 | 45 s | Das Tor hält stand |
+| Nachtzahn | Flöte, Harfe und gezupfte Streicher | 6/8 · 90 | 48 s | Ende der Finsternis |
+| Grimmfaust | Gebrochener Hornruf und kleine Trommel | 7/8 · 126 | 40 s | Das gefallene Banner |
+| Frostklaue | Hohe Streicher, Glocken und Harfe | 3/4 · 120 | 48 s | Sonne auf dem Firn |
+| Graurücken | Tiefer Celloruf und breite Hornmelodie | 4/4 · 96 | 40 s | Frieden im Tal |
+
+- [x] [Zuordnung](../client/bossScores.js) über den deutschen Bossnamen aus dem Serverzustand. Beim Annähern bis 48 m beginnt das Motiv. Bis 38 m folgen bei Schaden die Begleitung, bei höchstens 65 Prozent Leben das Schlagwerk und bei höchstens 30 Prozent die volle Besetzung. Im Kampf mit anderen Gegnern hat deren Kampfmusik Vorrang vor der reinen Annäherung.
+- [x] [Abspieler](../client/rootMusic.js) wechselt am nächsten Takt und startet das Siegesstück nur bei der passenden Weltmeldung. Danach kehrt die Musik der aktuellen Szene zurück. Raumwechsel, Tod und Stummschalten brechen die Wiedergabe ab. Fehler lassen die bisherige Musik verfügbar. Die Warnung vor Weltenbeben bleibt unabhängig.
+- [x] Die 35 neuen MP3s belegen rund 21,1 MiB. Bei 48 kHz umfassen die fünf dekodierten Spuren eines Gegners etwa 50 bis 59 MiB. Gemessen nach MP3-Dekodierung mit miniaudio über die vier summierten Stimmen liegen die Spitzen unter 0,56 und der Unterschied der beiden Schnittpunkte pro Spur unter 0,007 bei Vollaussteuerung 1. In der letzten Stufe liegt der Mittelwert (RMS) je Boss zwischen −21,4 und −20,7 dBFS.
+- [x] [Tests](../tests/rootMusic.test.js) mit vier Figuren pro Gegner, Taktwechseln, Phasensprüngen, vertauschten Siegesmeldungen und Abbruch beim Laden. In Chromium und WebKit alle acht Begegnungen mit simulierten Bosszuständen und den ausgelieferten MP3s durchgespielt. Beim letzten Sieg die vollständige Rückkehr zur Ortsmusik geprüft. Im Hörraum alle fünf Stufen pro Gegner, englische Anzeige und Touchbedienung bis 375 px Breite geprüft.
+- [ ] Auf dem iPad Air einen längeren Kampf mit mehreren Figuren testen. Auf die Warnung vor dem Weltenbeben, Übergänge und mögliche Aussetzer beim Annähern achten.
+
+### Export der sieben neuen Partituren
+
+Mit der freien H02-Instrumentenbibliothek, Python mit NumPy und miniaudio, Node und FFmpeg mit libmp3lame im Repository arbeiten. `VSCO` zeigt auf das lokale Instrumentenverzeichnis. Für den Export ein frisches Arbeitsverzeichnis verwenden. Nur die fertigen MP3s liegen im Client.
+
+```sh
+node tools/audio/bosses.mjs .private/audio/h07
+python3 tools/audio/root_mix.py .private/audio/h07 "$VSCO" client/bossMusic
+```
+
+Der [Export](../tools/audio/root_mix.py) passt den Pegel an die H03-Referenz an, legt den Hall über den Schleifenschnitt und setzt die unhörbar übersprungene Zeitmarke vor den Einstieg. Der Einzelordner-Export des [Wurzelkönigs](../tools/audio/roots.mjs) behält die ursprüngliche Mischung. Für Hörproben die Wiedergabe im Hörraum nutzen, da beim direkten Öffnen einer einzelnen Spur die Zeitmarke hörbar ist.
 
 ## Technische Übergabe
 

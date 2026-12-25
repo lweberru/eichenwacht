@@ -6,9 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Weltbossmusik · 1.3.12
+
+[H07 mit Taktarten und Export](AUDIO.md) · `client/bossScores.js` ordnet jedem Titel aus `client/finds.js` eine Partitur zu. Spiel und Hörraum nutzen `client/rootMusic.js`. Die vier Schleifen laufen gemeinsam ab derselben Audiouhr. Der bestätigte Sieg aus `server/hunts.js` startet den passenden Abschluss. Bei neuen Bossen die Zuordnung, fünf Aufnahmen und `tests/rootMusic.test.js` mitpflegen. Das separate Wurzelkönig-Stück in der Anmeldung bleibt unverändert. Geräteprüfung mit Flächenzaubern und Weltenbeben auf dem iPad Air offen.
+
 ## Regionale Kampfmusik · 1.3.11
 
-[H06 mit Titeln und Prüfstand](AUDIO.md) · `client/music.js` wählt die Kampfregion. `client/sound.js` gibt dem Wurzelkönig Vorrang und übergibt die Region an `client/innMusic.js`. Die sechs Aufnahmen aus `client/recordings.js` sind im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Kampf** einzeln verfügbar. `client/battle.js` bleibt für die Gebietsauswahl und die sechs bisherigen Arrangements bei Ladeproblemen erforderlich. Tests in `tests/music.test.js` und `tests/innMusic.test.js`. Offen bleiben die Hörabnahme auf dem iPad Air und eigene Musik für weitere Weltbosse.
+[H06 mit Titeln und Prüfstand](AUDIO.md) · `client/music.js` wählt die Kampfregion. `client/sound.js` gibt dem Wurzelkönig Vorrang und übergibt die Region an `client/innMusic.js`. Die sechs Aufnahmen aus `client/recordings.js` sind im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Kampf** einzeln verfügbar. `client/battle.js` bleibt für die Gebietsauswahl und die sechs bisherigen Arrangements bei Ladeproblemen erforderlich. Tests in `tests/music.test.js` und `tests/innMusic.test.js`. Die Hörabnahme auf dem iPad Air steht aus.
 
 ## Aussetzer untersuchen · 1.3.10
 

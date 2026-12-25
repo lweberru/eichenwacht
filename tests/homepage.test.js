@@ -338,6 +338,7 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   for (const [asset, expectedType] of [
     ['/recordings/oath.mp3', 'audio/mpeg'],
     ['/rootKing/crown.mp3', 'audio/mpeg'],
+    ['/bossMusic/orcChief/crown.mp3', 'audio/mpeg'],
     ['/foley/wing.mp3', 'audio/mpeg'],
     ['/art/vorschau.webm?v=110', 'video/webm'],
     ['/art/vorschau.mp4?v=110', 'video/mp4'],

@@ -4,7 +4,8 @@ import { leap } from './relief.js'
 import { contact } from './combat.js'
 import { library, orchestra } from './orchestra.js'
 import { bar } from './tavern.js'
-import { rootMusic, rootStage } from './rootMusic.js'
+import { bossMusic, bossStage } from './rootMusic.js'
+import { scoreFor } from './bossScores.js'
 import { innMusic } from './innMusic.js'
 import { venues } from './provinces.js'
 import { diagnostics } from './performanceMeter.js'
@@ -26,7 +27,7 @@ export function soundscape(host = window) {
     band,
     concert,
     streaming = false,
-    roots, rootLevel = 0, away = true, warned,
+    bossPlayer, bossTheme, bossLevel = 0, away = true, warned,
     station,
     venueId,
     active = false,
@@ -113,7 +114,7 @@ export function soundscape(host = window) {
     if (!ctx) return 'Musik und Effekte'
     if (document.hidden || ctx.state !== 'running') return 'Spielton pausiert · zum Fortsetzen tippen'
     if (!levels.music) return 'Spielton aktiv · Musik aus'
-    const title = roots?.title() || concert?.title() || band?.title()
+    const title = bossPlayer?.title(language()) || concert?.title() || band?.title()
     return title ? '♫ ' + title : 'Spielton aktiv'
   }
   function notify() {
@@ -203,15 +204,15 @@ export function soundscape(host = window) {
   function score() {
     const silent = ctx?.state !== 'running' || document.hidden || !enabled || !levels.music
     concert?.suspend(silent)
-    if (silent) { roots?.reset(); return }
+    if (silent) { bossPlayer?.reset(); return }
     if (!band) {
-      roots = rootMusic(ctx, host, bus.music, gain, notify)
-      concert = innMusic(ctx, host, roots.regional, gain, notify)
+      bossPlayer = bossMusic(ctx, host, bus.music, gain, notify)
+      concert = innMusic(ctx, host, bossPlayer.regional, gain, notify)
       band = orchestra(ctx, host, concert.instrumental, gain, instruments, notify)
       band.load()
     }
-    const wasPlaying = roots.active
-    if (roots.schedule(rootLevel, away)) {
+    const wasPlaying = bossPlayer.active
+    if (bossPlayer.schedule(bossTheme, bossLevel, away)) {
       concert.schedule(undefined, language())
       return
     }
@@ -219,7 +220,7 @@ export function soundscape(host = window) {
     if (area.startsWith('tavern')) program = station
     else if (area === 'gate') program = area
     // Avoid starting an extra battle download while the boss layers load.
-    else if (Object.hasOwn(battles, area) && (!rootLevel || roots.failed)) program = area
+    else if (Object.hasOwn(battles, area) && (!bossLevel || bossPlayer.failed)) program = area
     const stream = concert.schedule(program, language())
     if (!stream) band.schedule(area, wasPlaying || streaming, concert.finishedPiece)
     streaming = stream
@@ -248,8 +249,8 @@ export function soundscape(host = window) {
     host.clearInterval(timer)
     space?.dispose()
     space = undefined
-    roots?.reset()
-    roots = null
+    bossPlayer?.reset()
+    bossPlayer = null
     concert?.dispose()
     concert = null
     streaming = false
@@ -656,8 +657,8 @@ export function soundscape(host = window) {
   function signal(phase, message) {
     if (ctx?.state !== 'running') return
     if (phase === 'victory' && message?.kind === 'boss' &&
-        message.title === 'Weltboss · Der Wurzelkönig' && rootLevel && roots?.win()) {
-      rootLevel = 0
+        bossLevel && message.title === 'Weltboss · ' + bossTheme.title && bossPlayer?.win(bossTheme)) {
+      bossLevel = 0
       return
     }
     const notes =
@@ -760,7 +761,8 @@ export function soundscape(host = window) {
   function follow(p, sky, mount, state, horizontal) {
     area = sceneFor(p, state)
     away = !p || !!(p.room || p.trip || p.instance || state?.me?.death || state?.me?.jail || state?.me?.hp <= 0)
-    rootLevel = away ? 0 : rootStage(p, state)
+    bossLevel = away ? 0 : bossStage(p, state)
+    bossTheme = bossLevel ? scoreFor(state.boss.title) : undefined
     if (ctx?.state !== 'running') return
     if (spatial && p && enabled && levels.effect && !document.hidden) {
       space ??= acoustics(ctx, host, bus.effect, gain, { input: bus.stepFilter, level: bus.steps })
@@ -847,7 +849,7 @@ export function soundscape(host = window) {
       }
     },
     nextSong() {
-      if (!enabled || !levels.music || roots?.active) return
+      if (!enabled || !levels.music || bossPlayer?.active) return
       score()
       if (!concert?.next()) band?.skip()
     },

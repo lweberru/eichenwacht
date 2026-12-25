@@ -1257,6 +1257,16 @@ kbd {
   cursor: pointer;
   border-radius: 8px;
 }
+.listen-options select {
+  appearance: none;
+  color-scheme: dark;
+  padding-right: 36px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%),
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%);
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
 .collection button[aria-pressed=true], .collection button:hover { color: var(--gold-bright); border-color: var(--gold); background: #423725 }
 .listen-modes button { flex: 1 1 auto; font-weight: bold }
 .listen-tracks button { display: flex; align-items:center; text-align:left; gap: 12px }

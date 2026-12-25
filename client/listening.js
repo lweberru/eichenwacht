@@ -1,6 +1,7 @@
 import { battles, landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
-import { rootMusic } from './rootMusic.js'
+import { bossScores } from './bossScores.js'
+import { bossMusic } from './rootMusic.js'
 
 const en = document.documentElement.lang === 'en'
 const text = (de, english) => en ? english : de
@@ -25,10 +26,9 @@ const effects = [
 const stages = [
   text('Annäherung','Approach'), text('Kampfbeginn','Engage'),
   text('65 % · Schlagwerk','65% · Drums'), text('30 % · Volles Orchester','30% · Full orchestra'),
-  text('Sieg · Heimkehr der Wacht','Victory · Return of the Watch'),
 ]
 const error = text('Wiedergabe fehlgeschlagen. Noch einmal antippen.', 'Playback failed. Tap to retry.')
-let mode, town = 0, lang = text('de','en'), generation = 0, context, boss, timer, source
+let mode, bossIndex = 0, town = 0, lang = text('de','en'), generation = 0, context, boss, timer, source
 const lastVariant = new Map(), clips = new Map()
 function button(parent, caption, fn) {
   const b = document.createElement('button')
@@ -95,18 +95,19 @@ async function live(index, caption) {
     await context.resume()
     if (generation !== id) return
     if (mode === 2) {
-      boss ??= rootMusic(context, window, context.destination, gain, () => {})
+      const score = bossScores[bossIndex]
+      boss ??= bossMusic(context, window, context.destination, gain, () => {})
       clearInterval(timer)
-      if (boss.failed || boss.title() === 'Heimkehr der Wacht') boss.reset()
+      if (boss.failed || boss.celebrating) boss.reset()
       let won = false
       function tick() {
         if (boss.failed) { stop(); label.textContent = error; return }
-        if (!boss.schedule(Math.min(4,index+1))) {
+        if (!boss.schedule(score, Math.min(4,index+1))) {
           if (won) stop()
           return
         }
-        if (index === 4 && !won) won = boss.win()
-        label.textContent = text('Der Wurzelkönig','The Root King')
+        if (index === 4 && !won) won = boss.win(score)
+        label.textContent = text(score.title, score.en)
       }
       timer = setInterval(tick,100)
       tick()
@@ -166,10 +167,15 @@ function show(index) {
     note.textContent = text('Vier eigene Lieder pro Ort. Gesang mit CHiAKi (DiffSinger).',
       'Four original songs per town. Vocals with CHiAKi (DiffSinger).')
   } else {
-    const list = mode === 2 ? stages : effects.map(e=>e[en?2:1])
+    let list
+    if (mode === 2) {
+      select(bossScores.map(s=>text(s.title,s.en)), bossIndex, text('Weltboss','World boss'), value=>bossIndex=value)
+      const score = bossScores[bossIndex]
+      list = [...stages, text('Sieg · '+score.victory,'Victory · '+score.victoryEn)]
+    } else list = effects.map(e=>e[en?2:1])
     list.forEach((s,i)=>button(tracks,s,()=>live(i,s)))
-    note.textContent = mode === 2 ? text('Wechsle die Kampfphase. Neue Instrumente setzen zum nächsten Takt ein.',
-      'Change battle phases. Instruments join on the next bar.') :
+    note.textContent = mode === 2 ? text('Wähle einen Boss und seine Kampfphase. Neue Instrumente setzen zum nächsten Takt ein.',
+      'Choose a boss and a battle phase. Instruments join on the next bar.') :
       text('Tippe dasselbe Geräusch erneut an, um eine andere Variante zu hören.',
         'Tap a sound again to hear a different take.')
   }

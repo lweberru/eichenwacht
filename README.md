@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.12** · Alle acht Weltbosse haben ein eigenes Orchesterthema mit vier Stufen und einem eigenen Siegesstück. Wähle im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter **Weltboss** einen Gegner und wechsle beim Hören die Phase.
+
 **Neu in 1.3.11** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du unter **Kampf** alle sechs neuen Orchesteraufnahmen hören. Im Spiel wechseln sich je zwei Stücke im offenen Land, im Norden und in den Verliesen ab.
 
 **Neu in 1.3.10** · Unter **O → Ton & Stimme → Schritte & Hufe** kannst du deine Bewegungsgeräusche abschalten. Der Regler beginnt bei 25 % des bisherigen Pegels. Beim Einschalten kommt dein letzter Wert zurück. Der Effektregler bleibt übergeordnet. Die [Leistungsanzeige](#die-grafik-vergleichen) hält Details zu kurzen Aussetzern für 30 Sekunden fest.
@@ -341,7 +343,7 @@ Beim Erkunden wechseln die sechs Aufnahmen mit dem bisherigen Orchesterprogramm.
 
 Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr wechselt die Musik direkt zum Kampf. Im offenen Land hörst du „Die Dornengarde“ und „Überfall an der Furt“, im Eisland „Frostspeere“ und „Wolfsbanner“, im Verlies „Die Gruftwache“ und „Aschenschwur“. Beim nächsten Kampf der Region ist das andere Stück an der Reihe. Jedes merkt sich seine Stelle für die laufende Sitzung. Sind weniger als sechs Sekunden übrig, startet es beim nächsten Mal von vorn. Über **Nächstes Stück** wechselst du auch während eines Gefechts. Kehrst du in dieselbe Region zurück, läuft die Aufnahme an der unterbrochenen Stelle weiter. Bei einer schwachen Verbindung übernimmt das Orchester. Ein Neustart des Spieltons setzt die Stückfolge zurück.
 
-Beim Wurzelkönig hörst du zuerst tiefe Streicher und Horn. Sobald der Boss im Nahbereich Schaden nimmt, kommen rhythmische Streicher hinzu. Bei 65 Prozent Leben setzt das Schlagwerk ein, bei 30 Prozent das volle Orchester. Bei einem Weltenbeben hörst du drei kurze Warntöne, auch wenn nur der Effektregler aufgedreht ist. Die Siegesmusik „Heimkehr der Wacht“ erklingt nach dem bestätigten Sieg. Bei fehlender Verbindung zur Musikbibliothek spielt die bisherige regionale Musik weiter.
+Jeder Weltboss hat ein eigenes Erkennungsmotiv. Beim Eisenschmied hörst du schon von Weitem Glockenschläge, bei Nachtzahn eine Flöte über Harfenklängen. Im Nahbereich setzt mit dem ersten Schaden am Boss die rhythmische Begleitung ein. Bei 65 Prozent Leben kommt das Schlagwerk dazu, bei 30 Prozent spielt das volle Orchester. Die Musik wechselt zum nächsten Takt. Die drei Warntöne vor dem Weltenbeben hörst du sofort über den Effektregler. Auf den bestätigten Sieg folgt das Siegesstück des jeweiligen Gegners. Bei Ladeproblemen bleibt die regionale Musik verfügbar.
 
 Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Browser in einer gemeinsamen Datei von rund 2,9 MB. Falls sie nicht verfügbar ist, spielt er die Stimmen mit einfacheren Klängen. **Spielton neu starten & testen** versucht erneut, die Instrumente zu laden.
 

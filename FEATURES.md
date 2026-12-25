@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.11 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.12 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Musik der acht Weltbosse · 1.3.12
+
+- [x] Sieben neue [Partituren](docs/AUDIO.md) ergänzen den Wurzelkönig. Pro Gegner vier synchron laufende Stufen und ein eigener Siegesabschluss. Auswahl von Gegner und Phase im deutschen und englischen [Hörraum](https://eichenwacht.klue.de/#hoerraum).
+- [x] Das Spiel lädt nur die fünf Spuren der aktuellen Begegnung. Warnsignale bleiben von der Musik getrennt. Unveränderte Kampfregeln, Belohnungen und Spielstände.
+- [x] 1.204 Tests einschließlich Handbuchprüfung bestanden. Alle acht Begegnungen und der Hörraum in Chromium und WebKit mit Touchbedienung geprüft.
+- [ ] Auf dem iPad Air im längeren Gruppenkampf Übergänge, Warnsignale und Bildzeiten prüfen.
 
 ## Kampfmusik · 1.3.11
 

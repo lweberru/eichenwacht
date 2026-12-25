@@ -1,20 +1,20 @@
-// D dorian, 120 bpm, 24 bars. Decode only within earshot of the Root King.
-// The same player runs in the public listening room and in the world.
-const bar = 2, length = 24 * bar
+// Shared by the game and the listening room. Only one boss is loaded at a time.
+import { scoreFor } from './bossScores.js'
+
 const parts = ['grove', 'pulse', 'drums', 'crown', 'return']
 
-export function rootStage(p, state) {
+export function bossStage(p, state) {
   const boss = state?.boss
   if (!p || !boss || p.room || p.trip || p.instance || state.me?.jail || state.me?.death || state.me?.hp <= 0 ||
-      boss?.title !== 'Der Wurzelkönig' || !(boss.hp > 0 && boss.max > 0) || boss.until <= state.now) return 0
+      !scoreFor(boss.title) || !(boss.hp > 0 && boss.max > 0) || boss.until <= state.now) return 0
   const distance = Math.hypot(p.x - boss.x, p.z - boss.z)
   if (!(distance <= 48)) return 0
   if (distance > 38 || boss.hp >= boss.max) return state.combat ? 0 : 1
   return boss.hp <= boss.max * .30 ? 4 : boss.hp <= boss.max * .65 ? 3 : 2
 }
 
-async function decode(host, ctx, name, signal) {
-  const url = new URL('./rootKing/' + name + '.mp3', import.meta.url)
+async function decode(host, ctx, score, name, signal) {
+  const url = new URL('./' + score.folder + '/' + name + '.mp3', import.meta.url)
   const response = await host.fetch(url, { signal })
   if (!response.ok) throw Error(name)
   const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
@@ -22,17 +22,18 @@ async function decode(host, ctx, name, signal) {
   let i = 0
   while (i < rate * .16 && Math.abs(samples[i]) < .35) i++
   const start = i / rate + .30
-  if (i >= rate * .16 || buffer.duration < start + (name === 'return' ? 13 : length))
+  if (i >= rate * .16 || buffer.duration < start + (name === 'return' ? score.ending * score.bar : score.length))
     throw Error('Incomplete recording')
   return { buffer, start }
 }
 
-export function rootMusic(ctx, host, output, gain, notify) {
+export function bossMusic(ctx, host, output, gain, notify) {
   const regional = gain(output, 1)
-  let request, buffers, failed = false, voices, coda, epoch, stage = 0, finish = 0
-  function load() {
+  let selected, request, buffers, failed = false, voices, coda, epoch, stage = 0, finish = 0
+  function load(score) {
+    selected = score
     const controller = request = new AbortController()
-    Promise.all(parts.map(name => decode(host, ctx, name, controller.signal))).then(data => {
+    Promise.all(parts.map(name => decode(host, ctx, score, name, controller.signal))).then(data => {
       if (request === controller) buffers = data
     }).catch(() => {
       if (request !== controller) return
@@ -47,7 +48,7 @@ export function rootMusic(ctx, host, output, gain, notify) {
     source.loop = loop
     if (loop) {
       source.loopStart = start
-      source.loopEnd = start + length
+      source.loopEnd = start + selected.length
     }
     source.connect(channel)
     source.onended = () => { source.disconnect(); channel.disconnect() }
@@ -61,7 +62,7 @@ export function rootMusic(ctx, host, output, gain, notify) {
   }
   function reset() {
     request?.abort()
-    request = buffers = undefined
+    request = buffers = selected = undefined
     failed = false
     if (!voices && !coda) return
     const now = ctx.currentTime
@@ -72,24 +73,25 @@ export function rootMusic(ctx, host, output, gain, notify) {
     regional.gain.setTargetAtTime(1, now, .095)
     notify()
   }
-  function win() {
-    if (!voices) return false
+  function win(score) {
+    if (!voices || coda || selected !== score) return false
+    const {bar, ending} = score
     const at = epoch + Math.max(0, Math.ceil((ctx.currentTime + .04 - epoch) / bar)) * bar
     voices.forEach(v => fade(v, at))
-    voices = undefined
     coda = play(buffers[4], at, 1, false)
-    finish = at + 6 * bar
+    finish = at + ending * bar
     notify()
     return true
   }
-  function schedule(next, cancel = false) {
+  function schedule(score, next, cancel = false) {
     const now = ctx.currentTime
-    if (cancel || (coda ? now >= finish : !next)) {
+    if (next && selected && selected !== score) reset()
+    if (cancel || (coda ? now >= finish : !next || !score)) {
       reset()
       return false
     }
     if (coda) return true
-    if (!request) load()
+    if (!request) load(score)
     if (!buffers) return false
     if (!voices) {
       epoch = now + .06
@@ -98,6 +100,7 @@ export function rootMusic(ctx, host, output, gain, notify) {
     } else if (stage !== next) {
       // All layers already run on one clock. Replace pending changes if
       // several thresholds are crossed between two packets.
+      const {bar} = score
       const at = epoch + Math.max(0, Math.ceil((now + .025 - epoch) / bar)) * bar
       voices.forEach(({volume}, i) => {
         volume.cancelScheduledValues(now)
@@ -111,6 +114,10 @@ export function rootMusic(ctx, host, output, gain, notify) {
     regional, schedule, win, reset,
     get failed() { return failed },
     get active() { return !!(voices || coda) },
-    title: () => coda ? 'Heimkehr der Wacht' : voices ? 'Der Wurzelkönig' : '',
+    get celebrating() { return !!coda },
+    title: (lang = 'de') => {
+      if (coda) return lang === 'en' ? selected.victoryEn : selected.victory
+      return voices ? (lang === 'en' ? selected.en : selected.title) : ''
+    },
   }
 }
