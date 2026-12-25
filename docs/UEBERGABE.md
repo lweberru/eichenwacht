@@ -80,6 +80,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.13** aus [129fbad](https://github.com/lweberru/eichenwacht/commit/129fbad34713caad2ae01010e7f5b15fc538adb9) mit dem eigenständigen [Rundgang durch den Stillen Hirsch](https://eichenwacht.klue.de/hirsch.html) live. Die bisherige Gaststube im Spiel ist weiterhin aktiv. Alle 1.207 Tests einschließlich Handbuchprüfung bestanden. W01 bis W05 sind im [Konzept](WIRTSHAEUSER.md) dokumentiert. Die Geräteabnahme auf dem iPad Air steht aus.
+
+Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Danach waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `d8ee4471030a…`. Alle 14 geänderten Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Weltbossmusik · 1.3.12
+
 Am **25. Dezember 2026** ging **1.3.12** aus [ef887bf](https://github.com/lweberru/eichenwacht/commit/ef887bff6a6be6e84bd4f018b520710950a52708) mit eigener vierstufiger Musik und Siegesstücken für alle acht Weltbosse live. Alle 1.204 Tests einschließlich Handbuchprüfung bestanden. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) ist die Auswahl unter **Weltboss** auf Deutsch und Englisch verfügbar. Der Hörtest auf einem echten iPad Air steht noch aus.
 
 Die Weltsicherung wurde vor dem Neustart mit Prüfsumme geprüft und isoliert geladen. Danach waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `d1aa62b78c4c…`. Alle 35 neuen MP3s und die geänderten Skript- und Stildateien stimmten mit der lokalen Fassung überein. Hörraum, mobile Darstellung und Wiedergabe in Chromium und WebKit geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.

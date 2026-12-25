@@ -19,7 +19,9 @@ Unter geschnitzten Eichenbögen fällt kühles Tageslicht auf einen kupfernen Br
 - [ ] W06 · Sechs eigene Grundrisse samt regionaler Einrichtung, Tageslicht, Außenblick und Bewegung nach der Tabelle unten.
 - [ ] W07 · Gemeinsame Raumdaten für Server, Minikarte und beide 3D-Ansichten einbinden. Spielstände, Interaktionen und Wege in beiden Sprachen an allen Orten prüfen, sichern und veröffentlichen.
 
-## Rundgang W05
+## Rundgang W05 · verfügbar seit 1.3.13
+
+Prüfstand vom 25. Dezember 2026. Lokal Chromium und WebKit mit 3D-Ausgabe, Kamera, Tastatur, Musikstart, Liedwechsel, Pause und Fortsetzen, dazu parallele Touchpunkte in Chromium. Den öffentlichen Rundgang mit Chromium einschließlich Musik geprüft. Die Renderzeiten des automatischen Tests mit Softwaregrafik lassen keine Aussage zur tatsächlichen Leistung auf dem iPad zu.
 
 [Zum stillen Hirsch öffnen](https://eichenwacht.klue.de/hirsch.html) · [Frühere Gaststube vergleichen](https://eichenwacht.klue.de/ortschaften.html#shop-inn)
 
