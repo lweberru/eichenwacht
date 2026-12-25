@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Zum stillen Hirsch · Lichtfurt · Eichenwacht</title>
+    <link rel="stylesheet" href="hirsch/view.css" />
+  </head>
+  <body>
+    <canvas tabindex="0" aria-label="Gaststube. Laufen mit W A S D, umsehen durch Ziehen."></canvas>
+    <header>
+      <div class="crest">
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M22 22 Q14 21 9 14 L4 5 M10 15 L3 13 M16 20 Q12 10 15 3 M26 22 Q34 21 39 14 L44 5 M38 15 L45 13 M32 20 Q36 10 33 3 M19 25 L12 23 L18 30 L21 41 L27 41 L30 30 L36 23 L29 25 L24 23 Z M22 36 L26 36"
+          />
+        </svg>
+        <div>
+          <small>Lichtfurt · 3D-Vorschau</small>
+          <h1>Zum stillen Hirsch</h1>
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="music" aria-pressed="false" title="Musik an oder aus"><b>♫</b> <span>Musik</span></button>
+        <button id="next" hidden aria-label="Nächstes Lied" title="Nächstes Lied">▶Ⅰ</button>
+        <button id="sun" aria-label="Tag oder Nacht" title="Tag oder Nacht">☀</button>
+        <button id="help" aria-label="Steuerung" title="Steuerung">?</button>
+        <button id="hide" aria-label="Bedienung ausblenden" title="Bedienung ausblenden">◇</button>
+      </div>
+    </header>
+    <div id="song"></div>
+    <div id="stick" aria-label="Laufsteuerung"><div></div></div>
+    <nav aria-label="Standort wechseln"></nav>
+    <output hidden></output>
+    <button id="restore" hidden aria-label="Bedienung einblenden">◇</button>
+    <div id="loading" role="status">Die Laternen werden angezündet …</div>
+    <dialog>
+      <h2>Ein Abend in Lichtfurt</h2>
+      <p>
+        Ziehe im Bild, um dich umzusehen. Mit dem Steuerkreis links unten oder W A S D gehst du durch die Stube. Die
+        Pfeiltasten drehen den Blick oder bewegen dich vor und zurück.
+      </p>
+      <p>
+        Die fünf Stationen setzen dich an einen neuen Ausgangspunkt. Mit ♫ hörst du die vier Lieder des Hauses.
+        Gesang mit CHiAKi.
+      </p>
+      <p>
+        Dieser Rundgang ist unabhängig von deiner Spielfigur. Sitzen, Handeln, Hirschwurf und Aufträge bleiben im
+        Spiel.
+      </p>
+      <button id="perf" aria-pressed="false">Leistungsanzeige</button> <button id="close">Weiter</button>
+    </dialog>
+    <script type="module" src="hirsch/visit.js"></script>
+  </body>
+</html>

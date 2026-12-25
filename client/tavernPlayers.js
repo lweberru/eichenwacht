@@ -90,7 +90,7 @@ function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
 // Rotate each arm around the actual shoulder and elbow in the loaded rig.
 // Targets are actor-local, so dwarfs, elves and orcs can share the songs.
 const v = () => new T.Vector3()
-function arm(actor, side) {
+export function arm(actor, side) {
   const upper = actor.getObjectByName('upperarm_' + side),
     fore = actor.getObjectByName('lowerarm_' + side),
     hand = actor.getObjectByName('hand_' + side)
@@ -133,7 +133,7 @@ function arm(actor, side) {
     swing(fore, joint, palm, goal)
   }
 }
-function performanceFor(actor, p, i, tools) {
+export function performanceFor(actor, p, i, tools) {
   const prop = equipment(p.action, tools)
   actor.add(prop)
   const bow = p.action === 'fiddle' && equipment('bow', tools)
@@ -201,22 +201,26 @@ function performanceFor(actor, p, i, tools) {
   }
 }
 
+export function patronStyle(p, i) {
+  const style = residents3D[p.style]
+  const kit = {
+    ...style.kit,
+    weapon: 'wrestle',
+    innSeat: p.seat != null,
+    shieldTier: undefined,
+    armorTier: undefined,
+    accessories: '',
+  }
+  kit.look = { ...kit.look, race: [3, 5, 9, 10, 13].includes(i) ? 3 : kit.look.race }
+  return { ...style, kit, hat: p.seat == null ? '' : style.hat }
+}
+
 export function populateInn(root, tools, venue) {
   root.patrons = []
   const pending = new Map(),
     actions = []
   for (const [i, p] of company.entries()) {
-    const style = residents3D[p.style]
-    const kit = {
-      ...style.kit,
-      weapon: 'wrestle',
-      innSeat: p.seat != null,
-      shieldTier: undefined,
-      armorTier: undefined,
-      accessories: '',
-    }
-    kit.look = { ...kit.look, race: [3, 5, 9, 10, 13].includes(i) ? 3 : kit.look.race }
-    pending.set(i, { ...style, kit, hat: p.seat == null ? '' : style.hat })
+    pending.set(i, patronStyle(p, i))
   }
   return (t, barPosition) => {
     for (const [i, style] of pending) {

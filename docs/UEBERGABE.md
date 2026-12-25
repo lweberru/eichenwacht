@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Wirtshäuser · Rundgang in Lichtfurt
+
+[Konzept und Aufgaben W01–W07](WIRTSHAEUSER.md) · [Vorschau](https://eichenwacht.klue.de/hirsch.html) · `client/hirsch/` und `client/hirsch.html`. Die erste begehbare Fassung nutzt die Instrumente und Skelettposen des Spiels. Eigener Grundriss und Kollision nur im Rundgang. Die Spielfiguren im Server, echte Sitzplätze, Hirschwurf, Aufträge und der bisherige Galerieeintrag bleiben unverändert. Als Nächstes Rückmeldung zur Ansicht und Leistung auf dem echten iPad Air auswerten. Vor der Abnahme keine Ausweitung auf die anderen sechs Orte oder Übernahme in die Spielwelt.
+
 ## Weltbossmusik · 1.3.12
 
 [H07 mit Taktarten und Export](AUDIO.md) · `client/bossScores.js` ordnet jedem Titel aus `client/finds.js` eine Partitur zu. Spiel und Hörraum nutzen `client/rootMusic.js`. Die vier Schleifen laufen gemeinsam ab derselben Audiouhr. Der bestätigte Sieg aus `server/hunts.js` startet den passenden Abschluss. Bei neuen Bossen die Zuordnung, fünf Aufnahmen und `tests/rootMusic.test.js` mitpflegen. Das separate Wurzelkönig-Stück in der Anmeldung bleibt unverändert. Geräteprüfung mit Flächenzaubern und Weltenbeben auf dem iPad Air offen.

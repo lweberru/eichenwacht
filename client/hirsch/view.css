@@ -1,0 +1,258 @@
+@font-face {
+  font-family: Title;
+  src: url(../vendor/cinzel.woff2);
+}
+@font-face {
+  font-family: Text;
+  src: url(../vendor/inter.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #fff3db;
+  background: #191511;
+  font:
+    14px Text,
+    sans-serif;
+  --gold: #ffda8b;
+  --panel: rgba(20, 23, 24, 0.92);
+  --edge: 1px solid #cfa660a1;
+  --pad: max(14px, env(safe-area-inset-left));
+  --bottom: max(15px, env(safe-area-inset-bottom));
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  cursor: grab;
+  outline: none;
+}
+canvas:active {
+  cursor: grabbing;
+}
+header,
+.buttons,
+nav,
+.crest {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+header {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) var(--pad) auto;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+button,
+nav,
+.crest,
+dialog,
+output,
+#loading,
+#song {
+  border: var(--edge);
+  background: var(--panel);
+  color: inherit;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px #10060255;
+}
+.crest {
+  padding: 9px 16px 9px 10px;
+  gap: 11px;
+}
+svg {
+  color: var(--gold);
+  width: 38px;
+}
+small {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+h1,
+h2 {
+  font:
+    600 19px Title,
+    serif;
+  margin: 1px 0 0;
+}
+button {
+  pointer-events: auto;
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.buttons button,
+#restore {
+  font-size: 21px;
+  padding: 4px 10px;
+  color: var(--gold);
+}
+.buttons span {
+  font-size: 14px;
+  vertical-align: 2px;
+  color: #ffefcd;
+}
+button:hover,
+button[aria-pressed='true'] {
+  color: #ffe1a3;
+  background: #573e24;
+  border-color: #f5c070;
+}
+nav {
+  position: fixed;
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 2px;
+  white-space: nowrap;
+  max-width: 96vw;
+}
+nav button {
+  background: none;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+#stick {
+  position: fixed;
+  bottom: var(--bottom);
+  left: var(--pad);
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: var(--edge);
+  background: #100e0b73;
+  box-shadow:
+    inset 0 0 0 6px #15131066,
+    inset 0 0 0 7px #fbbd5e57;
+  display: grid;
+  place-items: center;
+}
+#stick div {
+  width: 47%;
+  height: 47%;
+  border-radius: 50%;
+  border: var(--edge);
+  background: radial-gradient(#926539db, #261b13eb);
+  box-shadow: 0 3px 9px #0f050389;
+}
+output,
+#song {
+  position: fixed;
+  right: var(--pad);
+  top: max(70px, calc(env(safe-area-inset-top) + 56px));
+  padding: 8px 12px;
+  pointer-events: none;
+  font-size: 12px;
+}
+#song:empty {
+  display: none;
+}
+output {
+  top: auto;
+  bottom: calc(var(--bottom) + 65px);
+  font: 12px monospace;
+}
+#loading,
+dialog {
+  padding: 20px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(91vw, 450px);
+  line-height: 1.55;
+}
+#loading {
+  height: fit-content;
+  text-align: center;
+  color: var(--gold);
+  font:
+    18px Title,
+    serif;
+}
+dialog {
+  touch-action: pan-y;
+}
+dialog::backdrop {
+  background: #10080080;
+}
+#restore {
+  position: fixed;
+  right: var(--pad);
+  bottom: var(--bottom);
+  opacity: 0.45;
+}
+[hidden],
+.clean header,
+.clean nav,
+.clean #song,
+.clean output,
+.clean #stick {
+  display: none;
+}
+@media (max-width: 780px) {
+  nav button {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  #stick {
+    width: 92px;
+    height: 92px;
+    bottom: calc(var(--bottom) + 64px);
+  }
+  svg,
+  .buttons span {
+    display: none;
+  }
+  .buttons {
+    gap: 4px;
+  }
+  .crest {
+    padding: 8px;
+  }
+  h1 {
+    font-size: 14px;
+  }
+  small {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
+@media (max-width: 485px) {
+  header {
+    flex-direction: column;
+    align-items: center;
+  }
+  #song {
+    top: 132px;
+  }
+  nav button {
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+  nav {
+    white-space: normal;
+  }
+  output {
+    font-size: 11px;
+    width: max-content;
+    max-width: calc(100vw - 130px);
+    line-height: 1.55;
+    text-align: right;
+  }
+}

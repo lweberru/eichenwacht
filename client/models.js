@@ -3591,6 +3591,12 @@ export function storyProp(prop) {
     }
   })
 }
+// The separate inn walkthrough shares the instrument meshes with the live band.
+export function instrumentTools() {
+  const ring = (c, x, y, z, r) =>
+    shape('room-ring', () => new T.TorusGeometry(1, .075, 6, 32), c, x, y, z, r, r, r)
+  return { cached, box, cyl, beam, oval, ring }
+}
 export function houseInterior(room) {
   const root = interiorShell(room, { cached, box, shape, oval, cyl, beam, lamp, profile, livery, wares, barrel })
   if (room.venue) {
