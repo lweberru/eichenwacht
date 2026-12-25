@@ -6,9 +6,11 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
-## Tablet-Bedienung · 1.3.5
+## Ortseingänge und Tablet-Bedienung · 1.3.5
 
-`client/skillMenu.js` prüft die verfügbaren Schlafplätze aus dem aktuellen Spielzustand und sendet die bestehende Schlafaktion. Der Server entscheidet weiterhin über die Abmeldung. `client/skills.css` ordnet das Angriffsfeld auf Touchgeräten ab 621 CSS-Pixeln Breite in zwei Reihen an. `client/rackPosition.js` hält das tatsächlich gemessene Angriffsfeld auch bei gespeicherten Positionen frei, ohne die gespeicherte Präferenz zu überschreiben. `client/spellRack.js` wählt bei Bedarf vier Spalten. Die direkte Zielwahl für Magier bleibt im Buch, auf Schnellplätzen und per Umschalt im Stand erhalten. Tests in `tests/activities.test.js` und `tests/controls.test.js`.
+In `client/streets.js` setzt `townEntrances` die alten Grundstücke nach der Weltgenerierung zurück und richtet Adlertor und Frosttor an der Poststraße aus. Die Torobjekte behalten ihre IDs als Questziele mit Radius null. Die vier kollidierenden Pfeiler werden in `client/world.js` erst nach den Zellen angehängt. Die 124 zusätzlichen Laternen vor den Dungeontruhen sind für die bisherigen IDs relevant. `tests/streets.test.js` prüft Straßenabstände, beide Fahrtrichtungen und stabile Kennungen, `tests/landmarks.test.js` den Lichtraum in beiden Modellvarianten. Nach Ortsänderungen `npm run handbuch` ausführen.
+
+`client/skillMenu.js` prüft die verfügbaren Schlafplätze aus dem aktuellen Spielzustand und sendet die bestehende Schlafaktion. Der Server entscheidet weiterhin über die Abmeldung. `client/skills.css` ordnet das Angriffsfeld auf Touchgeräten ab 621 CSS-Pixeln Breite in zwei Reihen an. `client/rackPosition.js` hält das tatsächlich gemessene Angriffsfeld auch bei gespeicherten Positionen frei, ohne die gespeicherte Präferenz zu überschreiben. `client/spellRack.js` wählt bei Bedarf vier Spalten. Die Touchknöpfe für Zielwechsel und Stopp sowie die manuelle Geländewahl für Magier entfallen. `client/bindings.js` liest alte `field.*`-Plätze als direkte Zauber. Tests in `tests/activities.test.js`, `tests/controls.test.js`, `tests/frontier.test.js` und `tests/touchplay.test.js`.
 
 ## Gemeinsames Buch · 1.3.4
 

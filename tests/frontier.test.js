@@ -210,7 +210,7 @@ test('Hotkeys persist per character. Reserved spells and equipment still require
   )
 })
 
-test('All spells, target modes, items, techniques and recipes can be assigned without using them', () => {
+test('All spells, items, techniques and recipes can be assigned without using them', () => {
   const g = new Game({ spawns: [] })
   const p = g.create('one', 'Marlis')
   const before = structuredClone(p.bag)
@@ -219,7 +219,6 @@ test('All spells, target modes, items, techniques and recipes can be assigned wi
   assert.doesNotMatch(options, /undefined|NaN/)
   const expected = [
     ...Object.keys(spells),
-    ...Object.keys(fieldMagic).map((k) => 'field.' + k),
     ...Object.keys(names).map((k) => (k === 'potion' ? 'act8' : k)),
     ...Object.keys(recipes).map((k) => 'craft.' + k),
     ...Object.entries(techniques).flatMap(([k, list]) => list.map((_, i) => 'tech.' + k + '.' + i)),
@@ -236,16 +235,23 @@ test('All spells, target modes, items, techniques and recipes can be assigned wi
   for (const k of Object.keys(names)) assert.match(art(k), /background-image/, k)
   assert.equal(new Set(Object.keys(spells).map(art)).size, Object.keys(spells).length)
 })
-test('Direct and ground spell bindings display the same cooldown and keep their targeting mode', () => {
+test('Legacy terrain slots cast directly with the regular cooldown and cannot be assigned again', () => {
   const p = new Game({ spawns: [] }).create('one', 'Marlis')
-  assign(p, 1, 'field.fire')
+  for (const key of Object.keys(fieldMagic)) {
+    const saved = 'field.' + key
+    p.quick = { 1: saved }
+    assert.equal(binding(p, 1), key)
+    assert.equal(assign(p, 1, saved), false)
+    assert.doesNotMatch(picker(p, key, () => ''), /field\.|Gelände/)
+  }
+  p.quick = { 1: 'field.fire' }
   assign(p, 2, 'fire')
   const buttons = defaults.map(() => ({ dataset: {}, setAttribute() {}, classList: { toggle() {} } }))
   p.cooldowns = { fire: 3800 }
   refreshBar({ children: buttons }, p, () => '', 1000)
   assert.equal(buttons[0].dataset.timer, '3s')
   assert.equal(buttons[1].dataset.timer, buttons[0].dataset.timer)
-  assert.match(buttons[0].innerHTML, /action-badge/)
+  assert.doesNotMatch(buttons[0].innerHTML, /action-badge/)
   assert.doesNotMatch(buttons[1].innerHTML, /action-badge/)
   refreshBar({ children: buttons }, p, () => '', 4000)
   assert.equal(buttons[0].dataset.timer, '')
@@ -279,7 +285,7 @@ test('Default shortcuts draw equipment and use stock without triggering an attac
   p.quick = { 2: 'heal', 5: 'act1', 7: 'field.fire' }
   assert.equal(binding(p, 2), 'heal')
   assert.equal(binding(p, 5), 'act1')
-  assert.equal(binding(p, 7), 'field.fire')
+  assert.equal(binding(p, 7), 'fire')
   assert.equal(binding(p, 8), 'torch')
 })
 
@@ -306,11 +312,11 @@ test('Toolbar swaps and spell reordering persist independently per hero and excl
   assert.ok(!p.spellRack && !p.quick)
   const bag = structuredClone(p.bag),
     mana = p.mp
-  g.handle(s, { op: 'bind', slot: 1, item: 'field.fire' })
+  p.quick = { 1: 'field.fire' }
   g.handle(s, { op: 'swapKeys', from: 1, to: 8 })
   g.handle(s, { op: 'moveSpell', from: 'firewall', to: 'fire' })
   const r = new Game(structuredClone(g.db)).db.players.one
-  assert.equal(binding(r, 8), 'field.fire')
+  assert.equal(binding(r, 8), 'fire')
   assert.equal(binding(r, 1), 'torch')
   assert.deepEqual(orderedSpells(r), ['firewall', ...before.filter((k) => k !== 'firewall')])
   assert.deepEqual(orderedSpells(q), ['fire', 'heal'])

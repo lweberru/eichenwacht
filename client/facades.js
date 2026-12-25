@@ -33,6 +33,7 @@ const outposts = {
   'harbor-beacon': [0.37, 1.47, 1.90, 0, 0.28, 0.30],
   observatory: [0.03, 1.36, 1.66, 0, 0.34, 0.27],
   'eagle-gate': [0.01, 2.25, 0.73],
+  'frost-gate': [0.01, 2.25, 0],
   'solar-arch': [0.01, 2.10, 0.71, 0, 0.55, 0.16],
 }
 
@@ -47,6 +48,7 @@ export function raiseGroundFloor(part, key, scale) {
   if (!local && !Object.hasOwn(entrances, key)) return
   const [sill, lintel] = local || entrances[key]
   const [, , lift, centre, half, widen] = local || []
+  const gate = key === 'eagle-gate' || key === 'frost-gate'
   const lodge = key === 'orc-lodge'
   const taper = lodge ? 1.85 : 0.74
   // The lodge's earth base extends onto walkable ground. Sink it to boot level.
@@ -66,6 +68,15 @@ export function raiseGroundFloor(part, key, scale) {
       ? step + (y - sill) * rise / (lintel - sill)
       : step + rise + (y - lintel) * upper
     let x = original.getX(i)
+    if (gate) {
+      // Widen the opening while retaining the proportions of the masonry
+      // and the eagle above the keystone. Work in metres after GLB scaling.
+      const wx = (x * part.scale.x + part.position.x) * sx
+      const opening = Math.min(1, Math.abs(wx) / 0.78)
+      const crest = T.MathUtils.smoothstep(Math.abs(wx), 0.43, 1.44)
+      const spread = T.MathUtils.lerp(opening, crest, T.MathUtils.smoothstep(h, 3.25, 4.16))
+      x += (0.32 * wx + 1.44 * Math.sign(wx) * spread) / (part.scale.x * sx)
+    }
     if (widen && y < lintel + 0.83) {
       const z = original.getZ(i) * part.scale.z + part.position.z
       const dx = (x * part.scale.x + part.position.x) * sx - centre

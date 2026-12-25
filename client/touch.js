@@ -94,7 +94,7 @@ export function movingButtons(root, controlling) {
 
 // Treat two fingers on the scene as one camera gesture. The movement stick
 // uses independent capture, so the other hand can still cast or attack.
-export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, clear }) {
+export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
   const pad = document.querySelector('#stick'),
     knob = pad.querySelector('i')
   const axis = { x: 0, z: 0, run: false }
@@ -168,8 +168,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop, cycle, 
       (e) => {
         if (owner === e.pointerId) resetStick()
       }
-  document.querySelector('#cycle').onclick = cycle
-  document.querySelector('#untarget').onclick = clear
   function start(e) {
     show()
     e.preventDefault()

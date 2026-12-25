@@ -1,6 +1,5 @@
 import { accuracy, recoverySeconds, critChance } from './combat.js'
 import { spellText } from './vitalText.js'
-import { fieldMagic } from './elements.js'
 import { art } from './itemArt.js'
 import { spellKeys } from './shortcuts.js'
 import { spellStatus } from './spellRack.js'
@@ -47,6 +46,6 @@ export function spellEntry(state, id, touch = false) {
     supplies, source: known ? '' : 'Alriks Unterricht · ' + price,
     action: known ? 'Wirken · ' + spell.name + (touch ? '' : spellKeys(p, id)) : 'Lernen · ' + spell.name,
     hint: lock || (known ? mana + ' MP' : price),
-    disabled: !!lock, field: known && !!fieldMagic[id],
+    disabled: !!lock,
   }
 }

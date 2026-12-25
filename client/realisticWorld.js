@@ -196,6 +196,10 @@ export function realisticProp(key, o) {
     const radius = o.r || 2.1
     model.scale.set(0.61, 1, radius / 4.05)
   }
+  if (key === 'eagle-gate' || key === 'frost-gate') {
+    model.scale.y *= 1.5
+    model.scale.z *= 1.4
+  }
   if (o.type === 'watch') model.scale.set(0.87, 1, 0.83)
   fitEntrance(group, model, key, o, doorway)
   if (o.type === 'hall') {
@@ -227,7 +231,7 @@ export function realisticProp(key, o) {
     group.add(bulb)
     group.lampBulb = bulb
   }
-  if (upperFloorLift(key) || ['district', 'venue', 'inn', 'house', 'hall', 'palace', 'barn', 'farm', 'tailor'].includes(o.type))
+  if (o.type === 'arch' || upperFloorLift(key) || ['district', 'venue', 'inn', 'house', 'hall', 'palace', 'barn', 'farm', 'tailor'].includes(o.type))
     group.structureHeight = new T.Box3().setFromObject(group).max.y
   group.isRealistic3d = true
   return group

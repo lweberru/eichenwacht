@@ -4,7 +4,6 @@ import { Game } from '../server/game.js'
 import { actionsForPlayer, playerCard, partyPanel, partyKey } from '../client/cooperation.js'
 import { actionMenu, pageKeys } from '../client/actions.js'
 import { spellEntry } from '../client/grimoire.js'
-import { fieldMagic } from '../client/elements.js'
 import { spells } from '../client/world.js'
 
 function setup(count = 3) {
@@ -160,7 +159,7 @@ test('Every keyboard panel, basic action and learned spell remains reachable wit
   for (const key of p.book) {
     const entry = spellEntry(state, key, true)
     assert.equal(entry.action, 'Wirken · ' + spells[key].name)
-    assert.equal(entry.field, !!fieldMagic[key])
+    assert.equal(Object.hasOwn(entry, 'field'), false)
     assert.ok(entry.description)
     assert.ok(entry.title.endsWith('Rang ' + spells[key].level))
   }

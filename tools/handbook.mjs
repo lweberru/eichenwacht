@@ -171,7 +171,7 @@ out.push(
   '',
   'Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.',
   '',
-  '**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
+  '**Auf dem Touchscreen** findest du unten mittig die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.',
   '',
   'Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.',
   '',
@@ -179,7 +179,7 @@ out.push(
   '',
   'Alle ' +
     Object.keys(spells).length +
-    ' Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.',
+    ' Sprüche lassen sich vormerken. Alle Schnellplätze wirken Zauber direkt. Das gilt auch für früher gespeicherte Geländevarianten. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.',
   '',
   'Wische auf freier Spielfläche nach oben oder unten, um die Kamera zu neigen, und nach links oder rechts, um sie zu drehen. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.',
   '',
@@ -805,7 +805,7 @@ table(
 out.push(
   'Auf freiem Boden wirken Feuerwand, Eisfläche, Windwirbel, Sprengfalle, Eisregen und Meteoritenschauer. Die Felder bleiben am gewählten Punkt und prüfen jede Sekunde, welche Feinde im Bereich stehen. Die Sprengfalle reagiert bereits beim Betreten. Sie zerfällt nach zehn Sekunden ungenutzt. Nur die direkt anvisierte fremde Figur ist ein mögliches PvP-Ziel. Der erste Treffer gibt pro Feld eine Übung. Für den Bonusschaden zählen Magie und die Hälfte der Magiekunde zusammen. Je 42 Punkte kommt ein Schaden pro Impuls hinzu, bei einer Falle ein Schaden je sechs Punkte.',
   '',
-  'Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.',
+  'Wähle ein Ziel oder schau in die gewünschte Richtung und löse den Zauber aus. Feuer und Frost wirken am Einschlagort. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.',
   '',
 )
 table(

@@ -126,16 +126,14 @@ function cancelAim() {
   return active
 }
 $('#aim').onclick = cancelAim
-function startAim(action, name, target, range) {
-  ui.open('')
-  aiming = action
-  $('#aim').textContent = name + ' · ' + target + ' wählen · ' + range + ' m   ×'
-  $('#aim').hidden = false
-  canvas.classList.add('aiming')
-}
 function aimArt(art) {
   const range = art === 'F03' ? 18 : arts[art].range
-  startAim({ art, range, weapon: state.me.weapon }, arts[art].name, art === 'F03' ? 'Baum zum Entzünden' : 'Boden', range)
+  const target = art === 'F03' ? 'Baum zum Entzünden' : 'Boden'
+  ui.open('')
+  aiming = { art, range, weapon: state.me.weapon }
+  $('#aim').textContent = arts[art].name + ' · ' + target + ' wählen · ' + range + ' m   ×'
+  $('#aim').hidden = false
+  canvas.classList.add('aiming')
 }
 function aim(id, range) {
   const target = id && state.entities.find((o) => o.id === id && !o.pet)
@@ -150,7 +148,7 @@ function aim(id, range) {
 function steering() {
   return !!(touch.axis.x || touch.axis.z) || keys.size > (keys.has('shift') ? 1 : 0)
 }
-function cast(spell, field = false) {
+function cast(spell) {
   if (trial && Object.hasOwn(arts, spell)) return trial.activate(spell)
   if (state?.me.weapon !== 'magic') {
     return notice('Lege zuerst deinen Zauberstab an.')
@@ -159,13 +157,6 @@ function cast(spell, field = false) {
   const isMate = teammate(state, focus)
   const ally = friendly(state, focus)
   const terrain = fieldMagic[spell]
-  // Shift is the sprint modifier while travelling. Explicit field casting
-  // from the spellbook remains available on the move.
-  if (terrain && (field || (keys.has('shift') && !steering() && !goal))) {
-    if (aiming === spell) return cancelAim()
-    const location = terrain.duration ? 'Boden' : terrain.heat ? 'Baum oder Eis' : 'Wasser oder Brand'
-    return startAim(spell, spells[spell].name, location, spells[spell].range)
-  }
   cancelAim()
   const singleSupport = spell === 'heal' || spell === 'lifeflow' || spell === 'ward'
   const offensive = !!(spells[spell].power || terrain?.duration)
@@ -227,7 +218,7 @@ function quick(i) {
     v = shortcut(p, binding(p, i), state.now)
   if (v.locked && !v.art) return notice(v.title + ' · ' + v.reason, 'bad')
   if (v.art) trial?.activate(v.art)
-  else if (v.spell) cast(v.spell, v.field)
+  else if (v.spell) cast(v.spell)
   else if (v.special !== undefined) act(1, undefined, v.special)
   else if (v.skill) send({ op: 'skill', skill: v.skill })
   else if (v.craft) send({ op: 'craft', item: v.craft })
@@ -946,21 +937,6 @@ const touch = touchControls(canvas, {
     focus = o.id
     notice(species[o.type]?.dmg || o.hostile ? targetText(o) : (o.name || label[o.type]) + ' anvisiert')
   },
-  cycle: () => {
-    const reach = Math.max(22, weaponReach[state.me.weapon])
-    const targets = state.entities
-      .filter((o) => (species[o.type]?.dmg || o.hostile) && !o.pet && dist(player, o) <= reach)
-      .sort((a, b) => dist(player, a) - dist(player, b))
-    const o = targets[(targets.findIndex((o) => o.id === focus) + 1) % targets.length]
-    focus = o?.id
-    goal = null
-    notice(o ? targetText(o) : 'Keine Gegner in der Nähe.')
-  },
-  clear: () => {
-    release()
-    focus = null
-    hover = null
-  },
 })
 const stickEditor = stickPosition($('#stick'), release)
 document.addEventListener('click', (e) => {
@@ -990,17 +966,6 @@ function choose(e) {
     if (!point) return notice('Ziele auf den sichtbaren Boden.')
     if (dist(state.me, point) > range) return notice('Zu weit entfernt · ' + range + ' m')
     send({ op: 'art', art, id: focus || undefined, point: { x: point.x, z: point.z } })
-    focus = null
-    return
-  }
-  if (aiming) {
-    const point =
-      !fieldMagic[aiming].duration && o?.type === 'tree' && (fieldMagic[aiming].heat || o.burning)
-        ? { x: o.x, z: o.z }
-        : view.world(e.clientX, e.clientY)
-    if (!point) return notice('Ziele auf den sichtbaren Boden.')
-    send({ op: 'cast', spell: aiming, point })
-    cancelAim()
     focus = null
     return
   }

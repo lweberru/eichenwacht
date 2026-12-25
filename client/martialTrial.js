@@ -56,7 +56,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
         <strong></strong><p></p>
         <select aria-label="Unterricht auswählen"></select>
         <details class="ui-fold"><summary>Regeln · Treffer, Gelände & Zutaten</summary>
-          <p>Grundangriff mit Stab kostet 5 Mana. Gelände-Zauber auf Boden, Wasser oder Bäume anwenden (Feuer schmilzt Eis & entzündet Bäume, Frost löscht & friert Wasser).</p>
+          <p>Grundangriff mit Stab kostet 5 Mana. Angriffszauber wirken auf das Ziel oder in Blickrichtung. Feuer schmilzt Eis und entzündet Bäume. Frost löscht Brände und friert Wasser.</p>
           <p>Bäume liefern Glutharz, Eisenadern Mondsplitter, Angeln Flusstau.</p>
           ${herbList()}
         </details>
@@ -76,7 +76,6 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
           <button data-bind-art>Belegen</button>
         </div>
         <button data-staff hidden>Zauberstab anlegen</button>
-        <button data-field hidden>Ziel am Boden wählen</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
         <select data-art-team aria-label="Teammitglied wählen" hidden></select>
       </div>
@@ -106,7 +105,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const speech = find('.lesson p'), guide = find('.lesson strong'), stats = find('.lesson small')
   let current, selected, visiting, membersKey, lastFocus
   const alrik = find('[data-alrik]'), lessons = find('[data-alrik] select')
-  const field = find('[data-field]'), staff = find('[data-staff]')
+  const staff = find('[data-staff]')
   const magicSkills = schoolIds.magic
   lessons.add(new Option('Alriks Unterricht', ''))
   for (const id of magicSkills) lessons.add(new Option('', id))
@@ -116,10 +115,6 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     use.scrollIntoView({ block: 'nearest' })
   }
   staff.onclick = () => send({ op: 'weapon', item: 'magic', group: 'magic' })
-  field.onclick = () => {
-    openPage('')
-    cast(selected, true)
-  }
   const steps = [0, 1, 2].map(n => {
     const b = document.createElement('button')
     b.onclick = () => select(courses[visiting].steps[n][0])
@@ -338,8 +333,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     text(source, entry.source)
     staff.hidden = p.weapon === 'magic'
     staff.disabled = !!state.combat
-    field.hidden = !entry.field
-    field.disabled = use.disabled = entry.disabled
+    use.disabled = entry.disabled
     if (use.dataset.art !== selected) use.dataset.art = selected
     use.classList.remove('aiming')
     if (use.dataset.combo) use.dataset.combo = ''
@@ -355,7 +349,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     const school = schoolOf(selected)
     updateBook(state, school)
     if (school === 'magic') return showSpell(state)
-    alrik.hidden = field.hidden = staff.hidden = true
+    alrik.hidden = staff.hidden = true
     const group = weapons[p.weapon]?.group
     const art = currentArt(state, selected, getTarget()), learned = p.arts.includes(selected)
     const ranged = art.group === 'ranged'

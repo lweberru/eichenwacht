@@ -43,8 +43,6 @@ for (const spell of spellOrder) {
   const s = spells[spell]
   const hint = spellHint(s, s.mana)
   add(spell, 'Zauber', s.name, spell, { spell, hint })
-  if (Object.hasOwn(fieldMagic, spell))
-    add('field.' + spell, 'Zauber', s.name + ' · Gelände', spell, { spell, field: true, hint })
 }
 for (const [n, image] of Object.entries([
   'target',
@@ -195,6 +193,9 @@ const canBind = (p, k) => choices.has(k) ||
   (typeof k === 'string' && p.arts?.includes(k) && arts[k]?.group === activeSchool(p))
 export function binding(p, i) {
   const saved = (p.artQuick?.[activeSchool(p)] || p.quick)?.[i]
+  // Legacy terrain slots now cast the same spell directly, including on inactive weapon bars.
+  if (typeof saved === 'string' && saved.startsWith('field.') && Object.hasOwn(fieldMagic, saved.slice(6)))
+    return saved.slice(6)
   return canBind(p, saved) ? saved : defaults[i - 1]
 }
 export function assign(p, i, k) {

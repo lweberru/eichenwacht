@@ -12,6 +12,7 @@ import { accuracy, techniques, thresholds, recoverySeconds } from '../client/com
 import { outfits, options } from '../client/appearance.js'
 import { armament, slots } from '../client/equipment.js'
 import { houseInterior, model, hero } from '../client/models.js'
+import { settlements, wards } from '../client/provinces.js'
 import { depths } from '../client/depths.js'
 import {
   objects,
@@ -118,7 +119,16 @@ test('A new character has a minimal pack. Tailors enforce stock, distance, owner
 test('Distinct town sizes, free entrances, palace courtyard and interactive points reachable on foot', () => {
   assert.deepEqual(
     towns.map((t) => objects.filter((o) => o.type === 'district' && dist(t, o) < t.r).length),
-    [0, 5, 15, 25, 0],
+    [0, 4, 15, 24, 0],
+  )
+  // Clearing road edges moves some homes across the core boundary.
+  // The number of homes in each settlement including its wards is unchanged.
+  assert.deepEqual(
+    settlements.map((t, i) => {
+      const districts = [t, ...wards.filter(w => w.i === i)]
+      return objects.filter(o => o.type === 'district' && districts.some(q => dist(q, o) < q.r)).length
+    }),
+    [16, 21, 27, 57, 18, 13, 8],
   )
   assert.equal(new Set(towns.map((t) => t.r)).size, 5)
   for (const o of objects.filter((o) => ['piazza', 'district', 'tailor', 'palace'].includes(o.type)))

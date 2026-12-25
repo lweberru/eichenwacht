@@ -350,25 +350,6 @@
   height: 44px;
   width: 44px;
 }
-#slot-picker .options {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 18px;
-}
-#slot-picker .options button {
-  min-height: 42px;
-  padding: 7px;
-  font-size: 13px;
-  border-radius: 5px;
-  flex: 1;
-  background: #111e23;
-  border: 1px solid #957d5a;
-}
-#slot-picker .options button.on {
-  background: #624724;
-  color: #ffe4a4;
-  border-color: #ffc873;
-}
 @media (max-width: 470px) {
   #slot-picker .key-slots {
     grid-template-columns: repeat(4, 1fr);

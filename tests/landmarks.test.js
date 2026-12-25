@@ -5,6 +5,8 @@ import * as T from '../client/vendor/three.module.min.js'
 import { GLTFLoader } from '../client/vendor/GLTFLoader.js'
 import { objects, landmarks } from '../client/world.js'
 import { sights } from '../client/provinces.js'
+import { lines } from '../client/routes.js'
+import { model } from '../client/models.js'
 import { sites } from '../client/landmarkModels.js'
 import { buildingKeyFor, preloadBuilding, realisticProp, realisticPropKey } from '../client/realisticWorld.js'
 
@@ -64,10 +66,47 @@ test('Painted landmarks fit their world positions and use the same models as the
       assert.ok(Math.abs(new T.Box3().setFromObject(dial, true).min.y) < 0.03)
     }
   }
+  await t.test('Coach wheels clear the visible corners of buildings along the route', async () => {
+    const road = lines.filter(l => l.kind === 'post' && l.from < l.to).flatMap(l => l.path)
+    // Probe the side facing each building from roof height to just above
+    // the paving. A rotated plinth can protrude past its collision circle.
+    const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 3.2)
+    for (const o of objects) {
+      if (!['venue', 'inn', 'district', 'hall', 'tailor', 'well', 'stall', 'palace'].includes(o.type)) continue
+      const near = road.filter(p => Math.abs(p.x - o.x) < o.r + 3 && Math.abs(p.z - o.z) < o.r + 3)
+      if (!near.length) continue
+      const key = buildingKeyFor(o)
+      await preloadBuilding(key)
+      const group = realisticProp(key, o)
+      group.updateMatrixWorld(true)
+      for (const p of near) {
+        const dx = o.x - p.x, dz = o.z - p.z, k = 1.12 / Math.hypot(dx, dz)
+        ray.ray.origin.set(p.x + dx * k, 3.35, p.z + dz * k)
+        assert.equal(ray.intersectObject(group, true).length, 0, o.id + ' ' + key)
+      }
+    }
+  })
+  await t.test('Town gates leave a four metre high and wide passage in both meshes', () => {
+    for (const o of landmarks.filter(o => o.type === 'arch')) {
+      const local = { ...o, x: 0, z: 0, a: 0 }
+      for (const arch of [model(local), realisticProp(buildingKeyFor(o), local)]) {
+        arch.updateMatrixWorld(true)
+        const ray = new T.Raycaster()
+        for (const y of [0.18, 1.2, 2.4, 3.2, 4]) {
+          for (let x = -2; x <= 2; x += 0.25) {
+            ray.set(new T.Vector3(x, y, 4), new T.Vector3(0, 0, -1))
+            assert.equal(ray.intersectObject(arch, true).length, 0, o.title + ' ' + x + '/' + y)
+          }
+        }
+        ray.set(new T.Vector3(3.4, 1, 4), new T.Vector3(0, 0, -1))
+        assert.ok(ray.intersectObject(arch, true).length, o.title)
+      }
+    }
+  })
   await t.test('Taller landmarks keep their upper fittings and ground contact', () => {
     for (const [key, height] of [
       ['rafters-house', 5.38], ['sunken-chapel', 5.34], ['south-beacon', 12.11],
-      ['harbor-beacon', 11.30], ['observatory', 7.35], ['eagle-gate', 5.78], ['solar-arch', 5.41],
+      ['harbor-beacon', 11.30], ['observatory', 7.35], ['eagle-gate', 8.67], ['solar-arch', 5.41],
     ]) {
       const group = realisticProp(key, { x: 0, z: 0 })
       const box = new T.Box3().setFromObject(group, true)

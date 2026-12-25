@@ -1235,11 +1235,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'learn') return send({ op, spell: item })
-    if (op === 'field') {
-      open('')
-      cast(item, true)
-      return
-    }
     if (op === 'cast') {
       if (page === 'magic') open('')
       cast(item)

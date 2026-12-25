@@ -1651,7 +1651,7 @@ main .tabs {
 }
 #martial-book .chapters button { color: #d3b882; }
 #martial-book button[data-tree] { justify-content: center; }
-#martial-book .entry :is([data-staff], [data-field]) { width: 100%; margin-top: 6px; justify-content: center; }
+#martial-book .entry [data-staff] { width: 100%; margin-top: 6px; justify-content: center; }
 #martial-book [data-alrik] details { margin-top: 8px; }
 #martial-book .chapters:has([data-section="Kampf"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #martial-book .techniques button span { overflow-wrap: anywhere; }

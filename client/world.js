@@ -616,7 +616,7 @@ for (const o of objects) {
     }
   }
 }
-buildStreets(objects, add)
+const gatePiers = buildStreets(objects, add)
 skirtDungeonGates()
 // Append after all legacy scenery so spent chests and harvested trees keep their IDs.
 for (const d of floors)
@@ -626,6 +626,8 @@ for (const d of floors)
 for (const gate of portals.filter(o => o.x < 400))
   for (const sign of [-1, 1]) add('abutment', gate.x + sign * 2.75, gate.z, 1.65)
 for (const d of floors) buildCells(d, add)
+// Keep all existing cell, chest and resource IDs stable.
+for (const { x, z, r } of gatePiers) add('abutment', x, z, r)
 export const solid = objects.filter((o) => o.r && o.type !== 'peak')
 export const markets = objects.filter((o) => o.type === 'stall')
 const cells = new Map()

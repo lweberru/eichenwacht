@@ -8,7 +8,8 @@ import { visit, service } from '../server/visits.js'
 import { objects, markets, castle, nearby, localObjects, clear, dist, town } from '../client/world.js'
 import { settlements, zones, ports, venues } from '../client/provinces.js'
 import { road } from '../client/land.js'
-import { pavingAt, plazas, lanes, park } from '../client/streets.js'
+import { lines } from '../client/routes.js'
+import { pavingAt, plazas, lanes, park, margin } from '../client/streets.js'
 import { traders } from '../client/quests.js'
 
 test('All seven councils, working markets and the palace garden have visible, walkable squares', () => {
@@ -64,6 +65,39 @@ test('All neighbourhoods have verge lanterns, clear respawns and unobstructed st
   }
   for (const o of objects.filter((o) => ['tree', 'rock', 'cache', 'herb', 'fence'].includes(o.type)))
     assert.ok(!pavingAt(o.x, o.z), o.id)
+})
+
+test('Post roads and lanes clear the frontages in every settlement', () => {
+  const paths = lanes.filter(s => s.kind !== 'door')
+  for (const o of objects.filter(o => ['venue', 'inn', 'hall', 'district', 'tailor', 'stall', 'well'].includes(o.type))) {
+    for (const s of paths) assert.ok(margin(s, o.x, o.z) >= o.r, o.id + ' ' + s.kind)
+  }
+  assert.equal(objects[18592].type, 'cache')
+  assert.equal(objects[18785].type, 'rescueOrder')
+})
+
+test('Both coach routes run under the gate, with solid piers on either side', () => {
+  for (const [title, a, b] of [['Adlertor', 4, 3], ['Frosttor', 1, 0]]) {
+    const gate = objects.find(o => o.title === title)
+    const dx = Math.sin(gate.a), dz = Math.cos(gate.a)
+    const at = (u, v) => ({ x: gate.x + u * dz + v * dx, z: gate.z - u * dx + v * dz })
+    assert.equal(pavingAt(gate.x, gate.z).kind, 'road')
+    for (const sign of [-1, 1]) {
+      const pier = at(sign * 3.4, 0)
+      assert.ok(!clear(pier, nearby(pier)), title)
+      const edge = at(sign * 1.9, 0)
+      assert.ok(clear(edge, nearby(edge)), title)
+    }
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const { path } = lines.find(l => l.id === 'post-' + from + '-' + to)
+      const crossing = path.filter(p => dist(p, gate) < 3)
+      assert.ok(crossing.length > 10 && crossing.some(p => dist(p, gate) < 0.25), title)
+      for (const p of crossing) {
+        assert.ok(clear(p, nearby(p), 1.23), title)
+        assert.ok(Math.abs((p.x - gate.x) * dz - (p.z - gate.z) * dx) < 0.5, title)
+      }
+    }
+  }
 })
 
 // Flood-fill only the surfaced network, never crossing a garden or a house.

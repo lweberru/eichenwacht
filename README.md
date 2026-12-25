@@ -6,11 +6,13 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
-**Neu in 1.3.5** · Auf Tablets liegen die drei Spezialangriffe nebeneinander über Sprung und Hauptangriff. Rechts wirkt ein Tipp auf einen Zauber direkt. **Ziel** wechselt zwischen Gegnern in der Nähe. **Stopp** beendet das Laufen, löst die Auswahl und bricht eine laufende Zielwahl ab. **Skills → Schlafen & Figur wechseln** erscheint, wenn du dort schlafen kannst.
+**Neu in 1.3.5** · Am Adlertor in Falkenfels und am Frosttor in Frostwacht führt die Poststraße zwischen den Pfeilern hindurch. In Falkenfels stehen Bäckerei und Wirtshaus auf gegenüberliegenden Straßenseiten.
+
+Auf Tablets liegen die drei Spezialangriffe nebeneinander über Sprung und Hauptangriff. Rechts wirkt ein Tipp auf einen Zauber direkt. Tippe den gewünschten Gegner direkt an. Ohne Ziel wirken Angriffszauber in Blickrichtung. **Skills → Schlafen & Figur wechseln** erscheint, wenn du dort schlafen kannst.
 
 **Seit 1.3.4** · Magier, Krieger und Jäger haben dieselbe Buchansicht. Die 16 Favoritenplätze je Buch verteilen sich in der Standardbelegung gleichmäßig auf die Gruppen mit erlernten Fähigkeiten. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Über **Ordnen** kannst du die Plätze frei auf die Gruppen verteilen. **✓** bedeutet erlernt. **★** kennzeichnet die Favoriten rechts. Tippe in einer leeren Gruppe auf **+**. Wähle im Buch eine erlernte Fähigkeit und tippe auf **☆ Favorit**. Bei voller Leiste wählst du unter **Favorit ersetzen** den bisherigen Favoriten aus. Ändere die Belegung außerhalb des Kampfes. **Ordnen → ↺** setzt die eigene Sortierung des aktiven Buchs zurück.
 
-**Seit 1.3.2** · Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. **B** oder das Buchsymbol öffnet ein gemeinsames Fenster für Magier, Krieger und Jäger. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt über **Skills** neben dem Angriffsrad. Aktive Effekte und Warnungen siehst du links unter dem Figurenprofil.
+**Seit 1.3.2** · Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. **B** oder das Buchsymbol öffnet ein gemeinsames Fenster für Magier, Krieger und Jäger. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt über **Skills** neben dem Angriffsrad. Aktive Effekte und Warnungen siehst du links unter dem Figurenprofil.
 
 **Seit 1.3.1** · Auf jeder Ebene warten acht [Verlieszellen](HANDBUCH.md#verlieszellen). Lies den Aushang im Vorraum, öffne ein Gitter mit **E** oder der Aktionstaste und einem Dietrich und erkunde die Zelle. Schätze, Hinterhalte und neun persönliche Rettungsaufträge warten auf dich.
 
@@ -172,7 +174,6 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | F1 oder Porträt | Charakter und Ausrüstung |
 | O | Rasten, Sprachausgabe, Kamera und Einstellungen |
 | E oder Objekt anklicken | Interagieren, plündern, Kräuter ernten, Portal benutzen |
-| B → Spruch → Ziel am Boden wählen oder im Stand Umschalt + Feuer- oder Frostzauber | Baum, Brand, Wasser, Eis oder für die sechs anhaltenden Zauber einen Bodenpunkt antippen. Esc oder × bricht ab. |
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | Leertaste | Mit der gewählten Waffe angreifen |
 | 1, 2, 3 oder Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
@@ -193,7 +194,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 ## Auf dem Tablet spielen
 
-**Aktionen** findest du unten neben **Ziel** und **Stopp**. Das Menü zeigt Namen und Symbole. Die acht Schnellplätze kannst du unabhängig davon belegen.
+**Aktionen** findest du unten in der Mitte. Das Menü zeigt Namen und Symbole. Die acht Schnellplätze kannst du unabhängig davon belegen.
 
 ![Geöffnetes Aktionsmenü auf einem Tablet in Lichtfurt](docs/Aktionen.jpg)
 
@@ -204,25 +205,25 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
 | Weltchat, Gilden, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
 | Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
-| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder über die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** oder **Gelände** wählen. |
+| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder über die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** wählen. |
 | Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder **Porträt → Einstellungen** antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
 | Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
 | PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
-| Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Geländewahl. **Stopp** hält an und löst das Ziel. |
+| Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Zielwahl einer Jagdkunst. |
 
 **Bewegung.** Ziehe den Steuerknüppel links unten zum Gehen und bis zum Rand zum Sprinten. Lass ihn zum Anhalten los. Ein Fingertipp auf den Boden löst keinen Lauf aus. So kannst du die Kamera mit kurzen Wischbewegungen korrigieren, ohne dabei den Standort zu ändern.
 
 **Steuerkreis anpassen.** Öffne auf dem Touchscreen das Zahnrad und tippe auf **Steuerkreis verschieben**. Ziehe den Kreis mit dem Finger an die gewünschte Stelle und bestätige mit **Fertig**. **Standard → Fertig** stellt die ursprüngliche Position wieder her. Dein Browser merkt sich Hoch- und Querformat getrennt.
 
-**Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Über **Ziel** kannst du auch Gegner in Reichweite deiner Spezialangriffe auswählen. Reicht der normale Angriff zu kurz, nennt dir die Anzeige ein passendes Manöver, sofern du den nötigen Rang hast. Du kannst auch mit dem Steuerknüppel näher herangehen. Wenn du im Zauberbuch **Ziel am Boden wählen** angetippt hast, bestimmt der Tipp den Zielpunkt. Mausklicks behalten auf demselben Gerät ihre Funktion.
+**Ziele.** Tippe Personen, Gegenstände und Monster in Reichweite an, um mit ihnen zu sprechen, sie zu benutzen oder anzugreifen. Bei einem entfernten Ziel bleibt deine Figur stehen. Halte den Finger kurz auf einem Gegner, um ihn anzuvisieren. Reicht der normale Angriff zu kurz, nennt dir die Anzeige ein passendes Manöver, sofern du den nötigen Rang hast. Du kannst auch mit dem Steuerknüppel näher herangehen. Mausklicks behalten auf demselben Gerät ihre Funktion.
 
 **Im Laufen kämpfen und nachsehen.** Halte den Steuerknüppel mit dem linken Daumen und tippe mit dem anderen auf Angriff, Spezialmanöver, Schnelltaste oder direkt auf ein Monster. Deine Laufrichtung bleibt erhalten. Tippe auf die Minikarte für die Weltkarte und auf **×** zum Schließen. Auch Rucksack und Zauberbuch lassen sich unterwegs öffnen. Die Spielwelt läuft währenddessen weiter. Die Karte lässt den Steuerknüppel und die Angriffstasten frei.
 
-Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten kannst du mit angelegtem Zauberstab rechts die Feuerkugel antippen. Für eine genaue Platzierung öffne **Buch**, wähle den Spruch, tippe auf **Ziel am Boden wählen** und dann auf die Stelle in der Welt.
+Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **M** die Karte öffnest. **Esc** schließt das Fenster. Beim Sprinten kannst du mit angelegtem Zauberstab rechts die Feuerkugel antippen.
 
 **Blick und Laufrichtung.** Wische mit dem rechten Daumen waagerecht über die freie Spielfläche. Halte dabei den linken Steuerknüppel nach vorne, um eine Kurve zu laufen. Wische nach oben, um flacher zu schauen, und nach unten für mehr Draufsicht. Dasselbe gilt in der Ich-Perspektive. Die Minikarte dreht mit der Kamera. Oben ist vor dir, der helle Pfeil zeigt beim Laufen die Bewegungsrichtung. Das N wandert am Rand mit. Auf der großen Karte bleibt Norden oben.
 
-Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um die Kamera gleichzeitig zu drehen und zu neigen. Zwei Finger auf der Spielfläche ändern ausschließlich den Zoom. Ein Finger am Steuerknüppel zählt dabei nicht mit. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Kurzes Gedrückthalten wählt ein Ziel, **Ziel** schaltet die nahen Gegner durch. **Stopp** unterbricht einen Lauf und löst die Zielauswahl.
+Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um die Kamera gleichzeitig zu drehen und zu neigen. Zwei Finger auf der Spielfläche ändern ausschließlich den Zoom. Ein Finger am Steuerknüppel zählt dabei nicht mit. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Lass den Steuerknüppel los, um stehen zu bleiben.
 
 **Hinweise im Spiel.** Die goldene Zeile unter dem Ortsnamen öffnet dein Questziel. Angriffswarnungen, Zielhinweise und Ankündigungen siehst du direkt über dem Chat, auch wenn er eingeklappt ist. Dort stehen höchstens zwei kurze Hinweise. Wiederholungen erneuern eine vorhandene Meldung. Auf flachen Touch-Bildschirmen erscheint die neueste Nachricht bei offenem Chat in seinen oberen Zeilen. Unter **System** kannst du die Servermeldungen nachlesen.
 
@@ -451,7 +452,7 @@ Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede �
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
-**Zauberleiste.** Mit einem aktiven Stab öffnet sich die Leiste mit bis zu 16 Sprüchen. Der seitliche Pfeil klappt die Leiste ein oder aus, der Name einer Kategorie nur diese Gruppe. Ziehe die Leiste am Griff **⠿** frei über den Bildschirm. Die Position bleibt je Gerät für Hoch- und Querformat getrennt gespeichert. Doppelklick auf den Griff oder **Fenster, Menü & Minimap zurücksetzen** stellt die automatische Platzierung wieder her. Schiebe die Minikarte nach links, um den Platz darüber freizugeben. Die Leiste nutzt je nach Platz zwei bis vier Spalten. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Die Leiste zeigt nur erlernte Sprüche. Das Buch zeigt bei noch unbekannten Sprüchen den nötigen Rang, etwa **R25**. Über **Alrik** erreichst du die Unterrichtsauswahl, Hinweise zum Gelände und die Kräuterliste. Ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken. Für ein Bodenziel nutze das Buch oder einen dafür belegten Schnellplatz.
+**Zauberleiste.** Mit einem aktiven Stab öffnet sich die Leiste mit bis zu 16 Sprüchen. Der seitliche Pfeil klappt die Leiste ein oder aus, der Name einer Kategorie nur diese Gruppe. Ziehe die Leiste am Griff **⠿** frei über den Bildschirm. Die Position bleibt je Gerät für Hoch- und Querformat getrennt gespeichert. Doppelklick auf den Griff oder **Fenster, Menü & Minimap zurücksetzen** stellt die automatische Platzierung wieder her. Schiebe die Minikarte nach links, um den Platz darüber freizugeben. Die Leiste nutzt je nach Platz zwei bis vier Spalten. Auf kleinen Bildschirmen kannst du durch die Sprüche scrollen. Die Leiste zeigt nur erlernte Sprüche. Das Buch zeigt bei noch unbekannten Sprüchen den nötigen Rang, etwa **R25**. Über **Alrik** erreichst du die Unterrichtsauswahl, Hinweise zum Gelände und die Kräuterliste. Ein Ausrufezeichen weist auf fehlende Voraussetzungen hin. Ein Tipp erklärt den Grund. Die verbleibende Abklingzeit steht auf dem Symbol. Tippe auf einen bereiten Spruch zum Wirken.
 
 Ein goldener Balken am Spruch zeigt die gemeinsame Aktionspause an. In der letzten Viertelsekunde merkt sich das Spiel den zuletzt gewählten bereiten Spruch. Wenn die Pause endet, prüft es Ziel, Reichweite, Mana und Zutaten erneut. Jeder Spruch hat weiterhin seine eigene Abklingzeit.
 
@@ -461,7 +462,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 Öffne **Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
-- **Zauber** zeigt alle 25 Sprüche. Für elf davon kannst du zusätzlich **Gelände** wählen. Dann bestimmt der nächste Tipp in die Welt die Stelle. Beide Varianten teilen sich die Abklingzeit. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
+- **Zauber** zeigt alle 25 Sprüche. Frühere Geländeplätze wirken den jeweiligen Spruch direkt. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
 - **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.
 - **Gepäck** bietet unter anderem Tränke, Brot, Verbände und die Fackel. Eine Schriftrolle führt zum Spruch im Zauberbuch. **Material** zeigt Vorrat und Verwendung. Über **Handwerk** kannst du ein bestimmtes Rezept direkt ausführen. **Aktionen** und **Fenster** enthalten beispielsweise Aufsteigen, Springen und die Weltkarte.
 - Farbige Ränder und römische Ziffern unterscheiden die höheren Güten einer Waffen- oder Rüstungsart. Eine Schriftrolle trägt das Bild ihres Spruchs. Ein rötlicher Punkt auf einem abgedunkelten Platz zeigt eine Sperre. Tippe darauf, um den Grund zu erfahren.
@@ -560,11 +561,11 @@ Orks und einige Tiere brüllen und rauben Ausdauer. Frostangriffe verlangsamen, 
 
 ## Freie Angriffe und Treffsicherheit
 
-Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche. Für gezielte Geländemagie bleibt **B → Gelände** verfügbar.
+Drücke **Leertaste** oder den Angriffsknopf, auch wenn kein Gegner da ist. In der Außenansicht greifst du ohne gewähltes Ziel das nächste erreichbare Monster an. Auf Augenhöhe zählt bei der automatischen Auswahl nur der Bereich vor dir. Ist dort kein Gegner, schlägst oder schießt du in Blickrichtung. Dasselbe gilt für Spezialangriffe und offensive Sprüche.
 
 Auch ein Angriff ins Leere oder ein Fehlschlag kostet den vollen Einsatz der jeweiligen Aktion. Die Abklingzeit läuft wie bei einem Treffer. Schläge ins Leere bringen keine Übung. Ein verfehlter Angriff verursacht keinen Schaden, entzieht kein Leben und verlangsamt niemanden. Die Schutzwirkung der eigenen Deckung bleibt erhalten.
 
-Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang bis zu 17 Prozentpunkte, die Waffenfertigkeit oder Magie bis zu fünf weitere. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung, Schutz und bewusst gewählte Geländeziele benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
+Mit 25 Geschick und Rang 0 triffst du zu 80 %. Geschick gibt mit steigendem Rang bis zu 17 Prozentpunkte, die Waffenfertigkeit oder Magie bis zu fünf weitere. Das Spiel rundet auf ganze Prozent und begrenzt die Chance auf 98 %. Die Grundchance steht unter **I → Angriffe** und im Zauberbuch. Bei direkten Angriffen bringt jeder halbe Meter Geländevorsprung einen Prozentpunkt dazu, bis zu fünf zusätzliche Punkte. Die Obergrenze von 98 % bleibt bestehen. Reittier und Sprung zählen nicht zur Höhe. Ein Bergrücken kann die Sichtlinie versperren. Ein Flächenmanöver der Waffe würfelt einmal für den Haupttreffer. Heilung und Schutz benötigen keine Trefferprobe. Ihre übrigen Voraussetzungen gelten weiter.
 
 ## Mit dem Bogen kämpfen
 
@@ -607,7 +608,7 @@ Prüfe und pflücke farbige Pflanzen mit der Blumentaste oder zweimal **E**. Die
 
 ## Anhaltende Flächenzauber
 
-Lege den Zauberstab an. Wähle **B → Spruch → Ziel am Boden wählen** und tippe auf den Boden, auch wenn dort noch niemand steht. Mit **Wirken** oder einer direkt belegten Schnelltaste wählst du ein Ziel wie beim normalen Angriff. Eine mit **Gelände** belegte Taste öffnet die Bodenauswahl. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
+Lege den Zauberstab an und wirke den Spruch über das Buch, die Favoriten oder einen Schnellplatz. Ohne Ziel entsteht die Feuerwand 3,2 Meter vor dir, andere Flächenzauber bis zu 3,8 Meter vor dir. Das Feld bleibt am Einschlagort. Wirke eine Feuerwand quer über einen Weg, lege eine Sprengfalle in einen Engpass oder schiebe eine Gruppe mit dem Windwirbel von einem verletzten Teammitglied weg.
 
 | Zauber | Magie | Bei Alrik | Grundwirkung ohne Boni | Pause |
 | --- | --- | --- | --- | --- |
@@ -620,7 +621,7 @@ Lege den Zauberstab an. Wähle **B → Spruch → Ziel am Boden wählen** und ti
 
 Der erste Impuls erfolgt beim Wirken, danach prüft der Server jede Sekunde die aktuelle Position der Gegner. Eine Falle löst auch zwischen den Sekunden aus. Mana und Zutaten zahlst du einmal. Der erste Treffer trainiert Magie und Magiekunde einmal pro Feld. Beide Fertigkeiten erhöhen den Schaden. Champions und Bosse widerstehen einem Teil des Rückstoßes und der Verlangsamung.
 
-Bodenziele treffen feindliche Kreaturen. Im PvP kann ein Feld nur die beim Wirken direkt ausgewählte fremde Figur treffen. Team, Gilde, Unsichtbarkeit und Schutzzonen werden bei jedem Impuls neu geprüft. Die Felder verschwinden beim Tod, Abmelden, Betreten eines Hauses, einer Fahrt, einem Ebenenwechsel oder bei mehr als 42 m Abstand.
+Flächenzauber treffen feindliche Kreaturen. Im PvP kann ein Feld nur die beim Wirken direkt ausgewählte fremde Figur treffen. Team, Gilde, Unsichtbarkeit und Schutzzonen werden bei jedem Impuls neu geprüft. Die Felder verschwinden beim Tod, Abmelden, Betreten eines Hauses, einer Fahrt, einem Ebenenwechsel oder bei mehr als 42 m Abstand.
 
 Feuerwand, Meteoritenschauer und die Explosion der Falle verbrennen Kräuter, entzünden Bäume und schmelzen Eis. Wind reißt Kräuter aus. Sie wachsen nach sechs Minuten nach. Eisfläche und Eisregen löschen Brände und lassen Wasser nach dem letzten Kältestoß noch 35 bzw. 50 Sekunden gefroren. Die Effekte hörst du in bis zu 18 m Entfernung.
 
@@ -628,7 +629,7 @@ Feuerwand, Meteoritenschauer und die Explosion der Falle verbrennen Kräuter, en
 
 ## Feuer und Frost in der Landschaft
 
-Wähle im Zauberbuch **B → Spruch → Ziel am Boden wählen** oder halte im Stand **Umschalt** beim Auslösen des Spruchs. Tippe auf die Stelle in der Welt. **Esc** oder **×** bricht ab. Ohne Gegner fliegt der normale Angriffszauber geradeaus. Auch bei einem freien Schuss oder einem Treffer prüft das Spiel die Geländewirkung am Einschlagort.
+Tippe den gewünschten Gegner an oder richte deine Figur vor dem Zaubern aus. Ohne Gegner fliegt der normale Angriffszauber geradeaus. Auch bei einem freien Schuss oder einem Treffer prüft das Spiel die Geländewirkung am Einschlagort.
 
 - **Feuerkugel, Feuerring und Sternenfall** setzen Bäume im Umkreis von 1,9, 3,5 bzw. 5 Metern in Brand. Wer einen Baum mit **E** für acht Ausdauer oder mit Frost löscht, rettet ihn. Nach 45 Sekunden, bei Regen und Sturm nach 25 Sekunden, bleibt ein Stumpf. Erst dann beginnen die 15 Minuten bis zum Nachwachsen.
 - **Frostlanze** lässt Wasser für 60 Sekunden in einem Radius von 4,7 Metern gefrieren. **Eissturm** schafft 6,5 Meter für 90 Sekunden. Alle Figuren können das Eis überqueren, auch im Sattel. Das Eis bekommt kurz vor dem Tauen größere Risse. Ein Feuerzauber auf das Eis schmilzt die Fläche sofort. Wer dann im Wasser steht, schwimmt automatisch weiter.

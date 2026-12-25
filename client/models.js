@@ -1639,6 +1639,7 @@ export function model(o) {
     m.scale.z *= 1.24
   }
   // Keep the temporary buildings tall enough while their detailed models load.
+  if (t === 'arch') m.scale.set(2.42, 1.3, 1.52)
   if (t === 'lodge') m.scale.y = 1.8
   if (t === 'drowHouse' || t === 'tower') m.scale.y = 1.45
   if (t === 'keep') m.scale.y = 1.25

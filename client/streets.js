@@ -189,6 +189,47 @@ export function marketWalk(t, slot) {
   return { x: t.x + x, z: t.z + z, radius: 1.25 }
 }
 
+// Original market plots predate the paved post roads. Adjust them only after
+// seeding, before laying out the neighbouring plots, entrances and lanterns.
+// World metres: old x/z, new x/z, optionally the new direction of the door.
+const frontages = [
+  [-4.4, -3.3, -4.9, -4], [6.6, -4.9, 6.3, -4.7],
+  [3.3, -14, 4.7, -14.2], [-15, 4, -14.6, 5],
+  [-62, -276, -60.9, -278.5, -0.75], [-73, -252, -72.9, -251.5],
+  [218, 79, 218.3, 77.9, -0.28], [222, 98, 220.8, 97.5], [232, 98, 232.8, 98],
+  [-119, 200, -119.6, 196.1, -1.05], [-118, 215, -117.7, 216.3],
+  // Falkenfels: the bakery and inn face the approach on opposite sides.
+  [-248, -59, -247.3, -62.6, -1.32], [-260, -60, -259.6, -58.7, 2.45],
+  [-248, -73, -242.1, -66], [-260, -69, -260.5, -69.9],
+  [10, 6, 9.7, 6.7], [-83, -262, -83.7, -261.1], [-320, -505, -320.7, -505.6],
+]
+
+function townEntrances(fixed) {
+  for (const [u, v, x, z, a] of frontages) {
+    const plot = fixed.find(o => o.x === u && o.z === v)
+    Object.assign(plot, { x, z, a: a ?? plot.a })
+  }
+  const piers = []
+  for (const gate of fixed.filter(o => o.type === 'arch')) {
+    // Select the southern approach, then centre and rotate on its actual tangent.
+    const [city, x, z] = gate.title === 'Adlertor' ? [4, -250, -54.4] : [1, -64, -249]
+    const roads = lanes.filter(l => l.city === city && l.kind === 'road')
+    const s = roads.reduce((a, b) => margin(a, x, z) < margin(b, x, z) ? a : b)
+    const d = Math.max(0, Math.min(s.length, (x - s.x) * s.dx + (z - s.z) * s.dz))
+    const sign = Math.sign(s.dz)
+    Object.assign(gate, {
+      x: s.x + d * s.dx, z: s.z + d * s.dz, a: Math.atan2(sign * s.dx, sign * s.dz), r: 0,
+    })
+    for (const side of [-1, 1]) piers.push({
+      x: gate.x + side * 3.4 * Math.cos(gate.a),
+      z: gate.z - side * 3.4 * Math.sin(gate.a),
+      r: 1.13,
+    })
+  }
+  fixed.push(...piers)
+  return piers
+}
+
 // Preserve all original object IDs, especially those used by room saves,
 // story objectives, vendors and harvest timers. Do this after world seeding.
 export function buildStreets(objects, add) {
@@ -222,6 +263,7 @@ export function buildStreets(objects, add) {
       build('well', t.x + (city === 5 ? 5 : -5), t.z + (city === 5 ? 4 : 3), 1.96)
     }
   }
+  const piers = townEntrances(fixed)
   // Formal rose parterres flank the approach. Keep the centre of each walk
   // open, also at the split around the fountain.
   build('fountain', park.x, park.z, 1.63).title = 'Kronenbrunnen'
@@ -261,7 +303,7 @@ export function buildStreets(objects, add) {
                 continue
               if (road(x, z) < r - 0.2 || bank(x, z) < r + 0.75) continue
               if (
-                streets.some((s) => margin(s, x, z) < r - (pass ? 0.45 : 0.04)) ||
+                streets.some((s) => margin(s, x, z) < r) ||
                 plazas.some((s) => margin(s, x, z) < r - 0.65)
               )
                 continue
@@ -329,9 +371,13 @@ export function buildStreets(objects, add) {
   }
 
   // A lantern stands on the verge, its bracket hanging over the street.
+  // Preserve the 124 generated lantern slots before the dungeon chests.
   const placed = []
+  const lanternSlots = lamps.length + 124
   function lantern(p, a, spacing) {
     if (
+      placed.length >= lanternSlots ||
+      piers.some(q => distance(q, p) < 2.4) ||
       placed.some((q) => distance(q, p) < spacing) ||
       !space(p, 0.26, 0.55) ||
       road(p.x, p.z) < 0.02 ||
@@ -378,4 +424,5 @@ export function buildStreets(objects, add) {
     }
     fixed.push(o)
   }
+  return piers
 }

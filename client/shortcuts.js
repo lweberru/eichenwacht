@@ -8,7 +8,6 @@ import { spells, names, skills } from './world.js'
 import { gear, craftingQuantity, equipped } from './equipment.js'
 import { rank, weapons } from './progression.js'
 import { art } from './itemArt.js'
-import { fieldMagic } from './elements.js'
 import { binding, categories, entries, shortcut } from './bindings.js'
 import { signs } from './strikepad.js'
 
@@ -24,7 +23,7 @@ export function spellKeys(p, k) {
 
 export function pin(p, key) {
   const k = key === 'potion' ? 'act8' : key
-  const used = slots.filter((i) => [k, 'field.' + k].includes(binding(p, i)))
+  const used = assigned(p, k)
   return (
     '<button class="pin" data-pin="' +
     k +
@@ -55,7 +54,7 @@ function symbol(v, icon, p) {
   }
   if (v.page && !v.image)
     return '<span class="art command">' + icon(v.page === 'chronicle' ? 'quests' : v.page) + '</span>'
-  const badge = v.field ? '◎' : v.craft ? '⚒' : v.action === 1 ? '⚔' : ''
+  const badge = v.craft ? '⚒' : v.action === 1 ? '⚔' : ''
   return art(v.image, itemRune(p, v)) + (badge ? '<i class="action-badge">' + badge + '</i>' : '')
 }
 
@@ -96,22 +95,6 @@ export function picker(p, key, icon) {
     '<div><small>Schnelltaste wählen</small><h3 id="pick-title">' +
     v.title +
     '</h3></div><button data-dismiss aria-label="Abbrechen">×</button></div>' +
-    (v.spell && fieldMagic[v.spell]
-      ? '<div class="options">' +
-        [v.spell, 'field.' + v.spell]
-          .map(
-            (k) =>
-              '<button data-pin="' +
-              k +
-              '" class="' +
-              (k === key ? 'on' : '') +
-              '">' +
-              (k === v.spell ? 'Direkt wirken' : 'Gelände wählen') +
-              '</button>',
-          )
-          .join('') +
-        '</div>'
-      : '') +
     slotButtons(p, icon, 0, key) +
     '<p>' +
     (v.reason ? v.reason + ' · ' : '') +
@@ -144,7 +127,7 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
       .join('') +
     '</div></div>'
   const options = category === 'Kampfkünste' ? (p.arts || []).filter(key => arts[key]?.group === activeSchool(p)).map(key => ({ key }))
-    : entries(category).filter((v) => !v.field)
+    : entries(category)
   const priority = (v) => (v.spell ? p.book.includes(v.spell) : !!p.bag[v.key])
   if (['Zauber', 'Ausrüstung', 'Gepäck', 'Material'].includes(category))
     options.sort((a, b) => +priority(b) - priority(a))
@@ -177,7 +160,6 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
           (v.reason ? ' · <em>' + v.reason + '</em>' : '') +
           '</small></div><span class="key-options">' +
           choose(key, current.key === key ? '✓ ' + slot : 'Belegen') +
-          (v.spell && fieldMagic[key] ? choose('field.' + key, 'Gelände') : '') +
           '</span></div>'
         )
       })

@@ -72,13 +72,13 @@ Am Markt, bei Auftraggebern und am Hof erscheinen persönliche Zurufe in einer S
 
 Mit eigenem Pferd erscheint die Pferdetaste zum Auf- und Absteigen. Alternativ drücke **V**. Der Wechsel dauert 1,2 Sekunden. Im Sattel kannst du kämpfen und erhältst Monsterbeute. Für Rohstoffe, Angeln, Truhen und manuelle Beute steigst du ab.
 
-**Auf dem Touchscreen** findest du neben Ziel und Stopp die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
+**Auf dem Touchscreen** findest du unten mittig die Schaltfläche **Aktionen**. Dort erreichst du die Fenster aus der Tastaturbelegung, den Weltchat und Befehle wie Fackel, Aufsteigen, Zähmen und Heiltrank. Unter **Schnelltasten** (Tastatur **0**) wählst du Platz und Kategorie. Auch **Belegen** direkt am Gegenstand, Rezept, Spruch oder der aktiven Fertigkeit führt zu den acht Plätzen.
 
 Im Rucksack **I** kannst du Namen und Wirkungen suchen und nach Kategorie, Seltenheit oder Menge filtern und sortieren. Ziehe ein Bild auf die untere Leiste. Ziehe zwei Plätze aufeinander, um sie zu tauschen. Ab Werk belegen Nahkampf, Fernkampf, Zauberstab, Heiltrank, Mondtrank, Verband, Brot und Fackel die acht Plätze.
 
 Der Zauberstab öffnet die Leiste rechts. Ein Tipp wirkt den Spruch. Ziehe die Symbole zum Umsortieren oder verwende **Ordnen** und tippe nacheinander den Spruch und den neuen Platz an. Über **↺** stellst du die ursprüngliche Reihenfolge her. Der Server speichert die Anordnung für jede Figur.
 
-Alle 25 Sprüche lassen sich vormerken. Für elf gibt es zusätzlich **Gelände** zur freien Zielwahl am Boden. Beide Varianten teilen sich die Abklingzeit. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
+Alle 25 Sprüche lassen sich vormerken. Alle Schnellplätze wirken Zauber direkt. Das gilt auch für früher gespeicherte Geländevarianten. Zum Wirken musst du den Spruch gelernt und den nötigen Rang erreicht haben. Trage den Zauberstab und achte auf Mana und Zutaten. Eine Materialtaste zeigt den Vorrat und passende Rezepte oder Zauber.
 
 Wische auf freier Spielfläche nach oben oder unten, um die Kamera zu neigen, und nach links oder rechts, um sie zu drehen. Wechsle die Richtung ohne Absetzen oder wische diagonal für beides zugleich. Zwei Finger auf der Spielwelt zoomen. Der Steuerknüppel zählt dabei separat.
 
@@ -235,15 +235,15 @@ Die Werte beziehen sich auf den normalen Treffer gegen ein Monster. Gegen andere
 
 ## Kampfkünste in Lichtfurt
 
-B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei einem Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.
+B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und Jäger. Schließe es mit ×, Esc oder B. Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. Alt+K nutzt bei geschlossenem Buch die zuletzt gewählte erlernte Kampfkunst. Willenskraft liegt über Skills neben dem Angriffsrad. Effekte und Warnungen erscheinen unter deinem Profil.
 
-Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Ein Tipp wirkt den Zauber direkt. Für eine genaue Entfernung nutze „Ziel am Boden wählen“ im jeweiligen Bucheintrag. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
+Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe bleiben am Rad.
 
 Übe an jedem Platz die unten gezeigte Folge. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.
 
-Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Bodenflächen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
+Ohne ausgewähltes Ziel greifst du in Blickrichtung an. Auch Schläge und Schüsse ins Leere kosten Material und Ausdauer und lösen die Abklingzeit aus. Ansturm und Rettungssprung bewegen dich nur zu einem gültigen Ziel. Für Jägerfallen wählst du einen Punkt. Willenskraft löst Betäubung, Fesselung und Verlangsamung.
 
 Gegen Spieler gehen Nahkampftreffer aus dem Buch mit 94 % ihres Grundschadens in die Berechnung ein, gegen Bogen oder Armbrust mit 72 %. Für Schüsse aus dem Jägerbuch gelten 112 %. Die Schadensgrenzen bleiben bestehen.
 
@@ -752,11 +752,11 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 
 | Ort | Marktplatz | Marktstand | Rathausplatz |
 | --- | --- | --- | --- |
-| Lichtfurt | 0,0 / 0,0 | 6,6 / -4,9 | -7,0 / 9,0 |
+| Lichtfurt | 0,0 / 0,0 | 6,3 / -4,7 | -7,0 / 9,0 |
 | Frostwacht | -64,0 / -263,0 | -58,0 / -258,0 | -76,0 / -263,0 |
 | Dornhafen | 229,0 / 86,0 | 236,0 / 82,0 | 239,0 / 100,0 |
 | Goldhain | -122,0 / 212,0 | -128,0 / 208,0 | -122,0 / 229,0 |
-| Falkenfels | -253,0 / -70,0 | -260,0 / -69,0 | -253,0 / -79,0 |
+| Falkenfels | -253,0 / -70,0 | -260,5 / -69,9 | -253,0 / -79,0 |
 | Weidenbrück | -492,0 / -44,0 | -498,0 / -48,0 | -504,0 / -39,0 |
 | Hochquell | -315,0 / -508,0 | -319,0 / -513,0 | -305,0 / -514,0 |
 
@@ -765,7 +765,7 @@ Das erste Pferd setzt keine Reitpraxis voraus. Nähere dich mit dem Futter und w
 | Ort | Rathaus bei X / Z | Am Ratstisch | Erster Auftrag | Zweiter Auftrag |
 | --- | --- | --- | --- | --- |
 | Lichtfurt | -14,0 / 12,0 | Adelheid | Das erste Brot | Ein Dach über dem Ofen |
-| Frostwacht | -83,0 / -262,0 | Torben | Sprödes Eisen | Die nächste Frostnacht |
+| Frostwacht | -83,7 / -261,1 | Torben | Sprödes Eisen | Die nächste Frostnacht |
 | Dornhafen | 246,0 / 100,0 | Jette | Die Flutmarke | Suppe für die Lotsen |
 | Goldhain | -122,0 / 237,0 | Eckart | Die stumme Krone | Ein Siegel für den Rat |
 | Falkenfels | -253,0 / -85,0 | Ragna | Der letzte Wagen | Haken für den Steig |
@@ -780,7 +780,7 @@ Mit **E** oder per Antippen eintreten. Nimm den Auftrag am Ratstisch an. Gehe dr
 | --- | --- | --- |
 | Post · Lichtfurt | -10,9 / -8,5 | Frostwacht, Dornhafen, Goldhain, Falkenfels |
 | Post · Frostwacht | -75,0 / -271,0 | Lichtfurt, Hochquell |
-| Post · Dornhafen | 218,0 / 79,0 | Lichtfurt, Goldhain |
+| Post · Dornhafen | 218,3 / 77,9 | Lichtfurt, Goldhain |
 | Post · Goldhain | -142,3 / 230,0 | Lichtfurt, Dornhafen, Falkenfels |
 | Post · Falkenfels | -262,0 / -80,0 | Lichtfurt, Goldhain, Weidenbrück |
 | Post · Weidenbrück | -489,3 / -31,1 | Falkenfels, Hochquell |
@@ -813,13 +813,13 @@ Am Schalter zeigt die Linienkarte deinen Standort in Türkis. Tippe auf ein dire
 
 | Ort | Bäckerei | Fischhandel | Schmiede | Wirtshaus |
 | --- | --- | --- | --- | --- |
-| Lichtfurt | 3,3 / -14,0 | -49,5 / 12,1 | 32,6 / -14,6 | -15,0 / 4,0 |
-| Frostwacht | -62,0 / -276,0 | -81,0 / -282,8 | -73,0 / -252,0 | -52,0 / -268,0 |
-| Dornhafen | 225,0 / 73,0 | 206,1 / 45,0 | 232,0 / 98,0 | 222,0 / 98,0 |
-| Goldhain | -119,0 / 200,0 | -86,0 / 235,7 | -168,6 / 207,3 | -111,0 / 220,0 |
-| Falkenfels | -248,0 / -59,0 | -293,8 / -58,9 | -242,0 / -79,0 | -260,0 / -60,0 |
+| Lichtfurt | 4,7 / -14,2 | -49,5 / 12,1 | 32,6 / -14,6 | -14,6 / 5,0 |
+| Frostwacht | -60,9 / -278,5 | -81,0 / -282,8 | -72,9 / -251,5 | -52,0 / -268,0 |
+| Dornhafen | 225,0 / 73,0 | 206,1 / 45,0 | 232,8 / 98,0 | 220,8 / 97,5 |
+| Goldhain | -119,6 / 196,1 | -86,0 / 235,7 | -168,6 / 207,3 | -111,0 / 220,0 |
+| Falkenfels | -247,3 / -62,6 | -293,8 / -58,9 | -242,0 / -79,0 | -259,6 / -58,7 |
 | Weidenbrück | -504,3 / -49,4 | -483,8 / -66,7 | -498,8 / -61,1 | -470,6 / -50,7 |
-| Hochquell | -326,3 / -502,8 | -315,6 / -488,4 | -339,2 / -508,6 | -333,0 / -517,4 |
+| Hochquell | -327,0 / -502,9 | -315,6 / -488,4 | -339,2 / -508,6 | -333,0 / -517,4 |
 
 ## Sortiment der Fachgeschäfte
 
@@ -1051,8 +1051,8 @@ Nach Kapitel eins wählst du eine der beiden Varianten von Kapitel zwei. Helle R
 | Goldmühle | -105 | 203 |
 | Feuer von Dornhafen | 245 | 81 |
 | Südwacht | 212 | 288 |
-| Adlertor | -244 | -56 |
-| Frosttor | -54 | -249 |
+| Adlertor | -250.14555291002375 | -54.289107246976485 |
+| Frosttor | -64.02322471008449 | -249.0006451308357 |
 | Sonnenhof | -78 | 178 |
 | Steinkreis von Silberhang | -120 | -132 |
 | Sonnenuhr der Steppe | 132 | 18 |
@@ -1136,7 +1136,7 @@ Nimm einen Dietrich für die Truhe mit. Auf der Oberfläche beginnt mittlere Gef
 
 Auf freiem Boden wirken Feuerwand, Eisfläche, Windwirbel, Sprengfalle, Eisregen und Meteoritenschauer. Die Felder bleiben am gewählten Punkt und prüfen jede Sekunde, welche Feinde im Bereich stehen. Die Sprengfalle reagiert bereits beim Betreten. Sie zerfällt nach zehn Sekunden ungenutzt. Nur die direkt anvisierte fremde Figur ist ein mögliches PvP-Ziel. Der erste Treffer gibt pro Feld eine Übung. Für den Bonusschaden zählen Magie und die Hälfte der Magiekunde zusammen. Je 42 Punkte kommt ein Schaden pro Impuls hinzu, bei einer Falle ein Schaden je sechs Punkte.
 
-Wähle **B → Gelände** oder **Umschalt + Zaubertaste** und tippe das Ziel an. Auch Treffer im Kampf verändern das Gelände. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.
+Wähle ein Ziel oder schau in die gewünschte Richtung und löse den Zauber aus. Feuer und Frost wirken am Einschlagort. **E** kostet beim Löschen acht Ausdauer. Bäume brennen 45 Sekunden, bei Regen oder Sturm 25 Sekunden. Ungelöschte Bäume wachsen erst 15 Minuten danach nach.
 
 ## Weltereignisse
 
