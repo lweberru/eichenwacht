@@ -475,7 +475,8 @@ Die folgenden Punkte sind mögliche Erweiterungen. Es gibt dafür noch keine fes
 - [ ] Private Direktnachrichten und direkter Tausch zwischen Spielern.
 - [ ] Ideen für den weiteren Gildenausbau prüfen. Werkstattprojekte, eine Gildenkasse mit Buchungsprotokoll und eine Nachfolgeregelung bei langer Abwesenheit der Leitung.
 - [ ] Zusätzliche Schlossräume.
-- [ ] [Musik und Sounddesign · Hörprobe 01](docs/AUDIO.md) vom 25. Dezember 2026 bewerten. Variante D ist gewählt. Vier Entwürfe mit privatem Hörraum und A/B-Vergleich liegen vor. Der Spielton bleibt bis zur Auswertung unverändert.
+- [x] 25. Dezember 2026 · [Musik und Sounddesign H02](docs/AUDIO.md) im Entwicklungsstand. H01 bestätigt, eigener Hornruf, Siegesfassung, Fiedler und Sängerin mit Schellentrommel auf allen sieben Bühnen. 1.172 Spieltests bestanden. Liedblatt in Chromium und WebKit geprüft. Noch kein Live-Update.
+- [ ] Hörvergleich H02 bewerten und „Der siebte Krug“ aufnehmen. Gesang, Silbenanimation und den fertigen Mix vor einem Release im Spiel und am iPad testen.
 - [ ] Die Musik bei langen Spielrunden und im Zusammenspiel mit den Sprecherstimmen auf unterschiedlichen Lautsprechern und Kopfhörern beurteilen.
 - [ ] Größere Serververbünde, Datenbankbetrieb und umfassendere Maßnahmen gegen Missbrauch.
 

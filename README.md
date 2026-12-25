@@ -893,6 +893,8 @@ In jedem der sieben Orte gibt es Post, Bäckerei, Fischhandel, Schmiede und ein 
 
 [Sieh dich in der Gaststube um und hör der Band zu](https://eichenwacht.klue.de/ortschaften.html#shop-inn). Über **Musik an** hörst du in der Galerie die Stücke aus dem Spiel. Wähle **Tisch**, **Tresen** oder **Bühne**, um näher heranzurücken.
 
+Im Entwicklungsstand spielen auf allen sieben Bühnen fünf Figuren. Ein Fiedler und eine Sängerin mit Schellentrommel ergänzen Laute, Trommel und Flöte. Die Sängerin begleitet den Takt. Ihr Lied [„Der siebte Krug“](docs/AUDIO.md) ist für eine eigene Aufnahme vorbereitet. Der bisherige Spielton bleibt bis zur Abnahme erhalten.
+
 Im Spiel findest du den **Stillen Hirsch** in Lichtfurt bei **−15 / 4**. Geh an einen freien Platz und drücke **E**, klicke den Stuhl an oder tippe ihn in Reichweite an. Vier Plätze am Tresen und elf an den fünf Tischen sind für Spieler frei. Zum Aufstehen kannst du einfach losgehen. Bei der nächsten Anmeldung stehst du wieder am Eingang.
 
 **Ein Teller mehr** beginnt bei Mira. Für den Startpfad genügt es, das Wirtshaus in Lichtfurt zu betreten. An Tisch fünf kannst du die kurze Szene in **J** öffnen. Du kannst die gesamte Geschichte abschließen, ohne einmal um Gold zu spielen.

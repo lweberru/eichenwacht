@@ -124,7 +124,7 @@ export const company = [
     text: 'Du darfst die Karten mischen. Die Würfel behalt ich. Bei denen weiß ich, was fällt.',
   },
   {
-    x: 4.15,
+    x: 3.78,
     z: -5.82,
     a: 0.23,
     role: 'Lautenistin',
@@ -134,7 +134,7 @@ export const company = [
   },
   {
     x: 6.68,
-    z: -6.45,
+    z: -6.26,
     a: -0.08,
     role: 'Trommler',
     action: 'drum',
@@ -142,13 +142,31 @@ export const company = [
     text: 'Zwei Schläge mit den Fingern, einer mit dem Ballen. Versuch es mal auf der Tischkante.',
   },
   {
-    x: 9.12,
+    x: 10.04,
     z: -5.9,
     a: -0.42,
     role: 'Flötist',
     action: 'flute',
     style: 'vale',
     text: 'Die letzte Strophe spielen wir nur, wenn die Wirtin mitsingt. Letztes Mal sind zwei Scheiben gesprungen.',
+  },
+  {
+    x: 5.29,
+    z: -5.71,
+    a: 0.18,
+    role: 'Fiedler',
+    action: 'fiddle',
+    style: 'kuno',
+    text: 'Den Bogen streich ich ganz sacht. Sonst hört ihr das Knarren vom Mast der Morgenstern gar nicht.',
+  },
+  {
+    x: 8.17,
+    z: -5.62,
+    a: -0.22,
+    role: 'Sängerin',
+    action: 'tambourine',
+    style: 'ida',
+    text: 'Sechs am Tisch und sieben Krüge. Heb mir den letzten auf, bis ich die Strophe zu Ende hab.',
   },
 ].map((p, i) => ({ ...seats[p.seat], ...p, id: 'patron' + i }))
 const firstNames = [
@@ -188,6 +206,12 @@ const family = [
 export function guestName(i, station) {
   // A different local company performs in each village.
   const shift = station || 0
+  // The singers and fiddlers join after the original story and dice guests.
+  if (i === 15 || i === 16) {
+    const names = i === 15 ? ['Eike','Jost','Arnd','Geert','Hinrik','Wulf','Lutz']
+      : ['Alva','Marit','Jorun','Fenna','Edda','Liska','Svea']
+    return names[shift % names.length] + ' ' + family[(i + shift * 4) % family.length]
+  }
   const pool = i % 2 || i === 14 ? [1, 3, 5, 7, 9, 11, 13, 14] : [0, 2, 4, 6, 8, 10, 12]
   const index = i === 14 ? 7 : Math.floor(i / 2)
   return firstNames[pool[(index + shift) % pool.length]] + ' ' + family[(i + shift * 4) % family.length]

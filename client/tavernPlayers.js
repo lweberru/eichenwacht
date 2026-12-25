@@ -25,6 +25,34 @@ function equipment(kind, { cached, cyl, oval, box, beam, ring }) {
       cyl(maple, 0, 0, 0, 0.026, 0.69, 0.68, 16, 0, 0, PI / 2)
       for (let i = 0; i < 6; i++) oval(ebony, -0.16 + i * 0.058, 0.019, 0.009, 0.009, 0.006, 0.006)
       for (const x of [-0.335, -0.308, 0.26, 0.334]) cyl(brass, x, 0, 0, 0.028, 0.011, 1, 16, 0, 0, PI / 2)
+    } else if (kind === 'fiddle') {
+      // Twin bouts, waist, fingerboard and bridge in instrument-local space.
+      for (const [x, r] of [[-0.108, 0.118], [0.049, 0.099]]) {
+        oval(leather, x, 0, 0, r, r, 0.046)
+        oval(spruce, x, 0, 0.022, r * 0.98, r * 0.98, 0.034)
+      }
+      box(spruce, 0.223, 0, 0, 0.338, 0.038, 0.042)
+      box(ebony, 0.206, 0, 0.046, 0.34, 0.04, 0.016)
+      box(maple, -0.032, 0, 0.066, 0.012, 0.077, 0.042)
+      oval(maple, 0.393, 0, 0.01, 0.028, 0.032, 0.03)
+      for (const side of [-1, 1]) {
+        beam(ebony, -0.084, side * 0.064, 0.051, 0.018, side * 0.052, 0.048, 0.006)
+        for (const i of [1, 2]) {
+          beam(cream, -0.167, side * i * 0.013, 0.076, 0.365, side * i * 0.006, 0.066, 0.0016)
+          cyl(ebony, 0.275 + i * 0.036, side * 0.03, 0, 0.008, 0.05)
+        }
+      }
+    } else if (kind === 'bow') {
+      beam(leather, 0, -0.36, 0.03, 0, 0.36, 0.03, 0.008)
+      beam(cream, 0, -0.35, 0, 0, 0.35, 0, 0.005)
+      for (const y of [-0.35, 0.35]) box(ebony, 0, y, 0.015, 0.019, 0.023, 0.036)
+    } else if (kind === 'tambourine') {
+      cyl(cream, 0, 0, 0, 0.169, 0.032, 1, 24, PI/2)
+      for (const z of [-0.028, 0.028]) ring(spruce, 0, 0, z, 0.17)
+      for (let j = 0; j < 10; j++) {
+        const a = PI * j / 5
+        for (const z of [-0.01, 0.01]) oval(brass, 0.178*cos(a), 0.178*sin(a), z, 0.035, 0.035, 0.009)
+      }
     } else if (kind === 'drum') {
       cyl(0x9d2b3b, 0, 0, 0, 0.311, 0.435, 1, 28, 0)
       for (const y of [-0.209, 0.209]) cyl(brass, 0, y, 0, 0.33, 0.045, 1, 28)
@@ -108,6 +136,8 @@ function arm(actor, side) {
 function performanceFor(actor, p, i, tools) {
   const prop = equipment(p.action, tools)
   actor.add(prop)
+  const bow = p.action === 'fiddle' && equipment('bow', tools)
+  if (bow) actor.add(bow)
   const right = arm(actor, 'r'),
     left = arm(actor, 'l')
   const head = actor.getObjectByName('head'),
@@ -140,11 +170,26 @@ function performanceFor(actor, p, i, tools) {
       prop.rotation.z = 0.312 + 0.022 * beat
       right(-0.219, prop.position.y - 0.113 + 0.112 * sin(2 * a), 0.508)
       left(0.337 + 0.068 * sin(a), prop.position.y + 0.013, 0.435)
+    } else if (bow) {
+      // Keep the horsehair on the bridge throughout both strokes.
+      const stroke = 0.154 * sin(2 * a)
+      prop.position.set(0.084, y - 0.36 + 0.018 * beat, 0.302)
+      prop.rotation.z = -0.27
+      bow.rotation.z = -0.27
+      bow.position.set(0.054 + 0.267*stroke, prop.position.y + 0.008 + 0.964*stroke, 0.393)
+      left(0.34, prop.position.y - 0.075, 0.32)
+      right(bow.position.x - 0.086, bow.position.y - 0.31, 0.414)
+    } else if (p.action === 'tambourine') {
+      const shake = sin(4*a)
+      prop.position.set(0.196 + 0.038*shake, y - 0.482 + 0.055*beat, 0.403)
+      prop.rotation.set(0.16, -0.48 + 0.18*shake, 0.24*beat)
+      left(prop.position.x + 0.12, prop.position.y - 0.055, 0.45)
+      right(-0.109 + 0.126*cos(2*a), prop.position.y - 0.05, 0.388)
     } else if (p.action === 'flute') {
-      prop.position.set(-0.225, y, 0.29)
+      prop.position.set(-0.225, y - 0.085, 0.29)
       prop.rotation.set(0, 0.28, 0.12)
-      right(-0.398, y - 0.093 + beat * 0.013, 0.335)
-      left(-0.041, y - 0.043 - 0.012 * beat, 0.283)
+      right(-0.398, y - 0.178 + beat * 0.013, 0.335)
+      left(-0.041, y - 0.128 - 0.012 * beat, 0.283)
     } else {
       prop.position.set(0, y - 0.717, 0.487)
       prop.rotation.x = 0.162

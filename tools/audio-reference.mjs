@@ -1,5 +1,5 @@
 // Render only the game's own scores and effects. No server, account or game save.
-import { mkdir, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -7,6 +7,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const out = process.argv[2]
 if (!out) throw Error('Ausgabeordner fehlt')
 await mkdir(out, { recursive: true })
+// For a controlled A/B test, substitute just the score in the offline page.
+const score = process.argv[3] === 'score' ? JSON.parse(await readFile(process.argv[4], 'utf8')) : null
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
@@ -15,13 +17,28 @@ try {
     if (origin !== 'https://probe.invalid') return route.abort()
     if (pathname === '/') return route.fulfill({ contentType: 'text/html', body: '<title>Tonprobe</title>' })
     if (!/^\/[\w.-]+\.(js|mp3)$/.test(pathname)) return route.abort()
+    if (score && pathname === '/music.js') return route.fulfill({
+      contentType: 'text/javascript',
+      body: `
+        export const programs = {gate:[${JSON.stringify(score)}]}
+        export function sceneFor() { return 'gate' }
+        export function measure(song,bar,play) {
+          const step = 30/song.bpm
+          for (const e of song.events) {
+            const offset = e.start-bar*song.meter
+            if (offset >= 0 && offset < song.meter && e.voice !== 'vocal')
+              play(e.voice,e.midi,offset*step,e.length*step,e.velocity/255)
+          }
+          return step*song.meter
+        }`,
+    })
     return route.fulfill({ path: fileURLToPath(new URL('../client' + pathname, import.meta.url)) })
   })
   await page.goto('https://probe.invalid/')
   for (const [i, area] of ['gate', 'town', 'fight', 'cave'].entries()) {
-    if (process.argv[3] && area !== process.argv[3]) continue
-    const duration = [90, 60, 90, 60][i]
-    const title = await page.evaluate(async ({ area, duration }) => {
+    if (score ? i > 0 : process.argv[3] && area !== process.argv[3]) continue
+    const duration = score ? Math.ceil(score.bars * score.meter * 30/score.bpm) + 2 : [90, 60, 90, 60][i]
+    const title = await page.evaluate(async ({ area, duration, controlled }) => {
       const { library, orchestra } = await import('/orchestra.js')
       const { soundscape } = await import('/sound.js')
       const rate = 48000
@@ -55,9 +72,11 @@ try {
         const bank = library(window)
         if (!await bank.load(ctx)) throw Error('Instrumentenbank fehlt')
         const band = orchestra(ctx, window, gain(compressor, 0.43), gain, bank, () => {})
+        if (controlled) Math.random = () => .5 // zero timing and velocity jitter
         band.load()
         await Promise.resolve()
         for (time = 0; time < duration; time += 0.12) {
+          if (controlled && time >= controlled.bars*controlled.meter*30/controlled.bpm - 0.5) break
           band.schedule(area)
           if (time === 0) title = band.title()
         }
@@ -101,7 +120,7 @@ try {
       }
       window.pcm = new Uint8Array(pcm.buffer)
       return title
-    }, { area, duration })
+    }, { area, duration, controlled: score })
     const chunks = []
     for (let n = 0; n < duration * 192000; n += 524288) {
       const data = await page.evaluate(start => {

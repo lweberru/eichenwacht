@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der siebte Krug · Eichenwacht</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9dfcd;background:#121b1c;font:16px/1.45 system-ui}
+main{width:min(980px,95vw);margin:2vh auto}header{background:#251b19;border:1px solid #7d613d;border-radius:12px;overflow:hidden}
+img{display:block;width:100%}section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font:clamp(34px,6vw,58px) Georgia,serif;color:#f8dfaf}
+h2,small{font:600 13px/1.5 system-ui;letter-spacing:.13em;color:#e5b675;text-transform:uppercase}
+h2{margin-bottom:10px}article{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:18px 0}
+div{padding:18px}aside{padding:16px;background:#1a2829;border-top:2px solid #ab7941}
+p{font:20px/1.65 Georgia,serif}button,label{background:#563720;color:#fff4db;border:1px solid #c39661;border-radius:7px;cursor:pointer;padding:10px 14px;font:inherit}
+input[type=range]{accent-color:#ffc779;flex:1;min-width:120px;height:40px}
+input[type=file]{width:100%;margin:12px 0}output{font-variant-numeric:tabular-nums}
+footer{color:#d2be9e}#line{font:clamp(24px,4vw,36px) Georgia,serif;text-align:center;min-height:84px;display:grid;place-items:center}
+mark{color:#ffd47d;background:none;border-bottom:2px solid}strong{color:#fed8a3}
+@media print{body,main,aside,header{background:white!important;color:#221c18!important;margin:0}h1,h2,small,footer{color:#673c18}article{grid-template-columns:repeat(3,1fr);gap:4px}aside{padding:8px}p{font-size:15px}#controls,details{display:none}}
+</style>
+<main>
+<header>
+<img alt="Die fünf Musiker im Stillen Hirsch" src="data:image/jpeg;base64,STAGE_IMAGE">
+<div><small>Eichenwacht · Zum stillen Hirsch · Lichtfurt</small><h1>Der siebte Krug</h1>
+Elvas Lied für die Mannschaft der Morgenstern</div>
+</header>
+<div id="controls">
+<div id="line" aria-live="off"></div>
+<section><button id="go">Textprobe starten</button><input id="pos" type="range" min="0" max="60" step=".01" value="0" aria-label="Sekunden"><output></output></section>
+</div>
+<article><!--LYRICS--></article>
+<footer>
+<strong>Gesang von C4 bis C5 · 6/8 · 72 punktierte Viertel pro Minute</strong><br>
+Vier Takte Vorspiel. Erste Strophe ab 0:06,67, Refrain ab 0:20, zweite Strophe ab 0:33,33 und Refrain ab 0:46,67.
+<details><summary>Gesangsaufnahme mit der Band proben</summary>
+Die Textprobe läuft stumm. Für eine gemeinsame Probe hier eine eigene trockene Gesangsspur auswählen.
+Die WAV-Datei muss 60 Sekunden lang sein und das leise Vorspiel enthalten. Alle Daten bleiben im Browser.
+<input aria-label="Gesangsspur" type="file" accept=".wav,audio/wav" id="take">
+<span id="status" role="status"></span></details>
+</footer></main>
+<script>
+const cues = /*CUES*/[]
+const $ = s=>document.querySelector(s)
+const go=$('#go'), pos=$('#pos'), info=$('#status')
+let ctx, voice, band, start, frame, sources=[]
+const clock = () => voice ? ctx.currentTime : performance.now()/1000
+function show() {
+  const t = +pos.value
+  $('output').textContent = t.toFixed(1)+' s · Takt '+Math.min(36,1+Math.floor(t*.6))
+  const line = $('#line')
+  line.replaceChildren()
+  if(t < 20/3 || t>=60) {line.textContent=t>=60?'Ausklang':'Vorspiel · '+(20/3-t).toFixed(1)+' s';return}
+  const text = document.createElement('span')
+  for(const [a,b,word] of cues[Math.floor((t*.6-4)/2)]) {
+    const s = document.createElement(t>=a && t<b?'mark':'span')
+    s.textContent = word.replace(/-$/,'')
+    text.append(s)
+    if(!word.endsWith('-')) text.append(' ')
+  }
+  line.append(text)
+}
+function stop() {
+  cancelAnimationFrame(frame)
+  frame=undefined
+  for (const source of sources) source.stop()
+  sources=[]
+  go.textContent=voice?'Gemeinsam proben':'Textprobe starten'
+}
+function tick() {
+  pos.value = Math.max(0, clock()-start)
+  show()
+  if (+pos.value>=60) stop()
+  else frame=requestAnimationFrame(tick)
+}
+pos.oninput=()=>{stop();show()}
+go.onclick=async()=>{
+  if(frame!=null) return stop()
+  if(+pos.value>=60)pos.value=0
+  if(voice) await ctx.resume()
+  start = clock()+.04-(+pos.value)
+  if(voice) for(const [audio,level] of [[band,.42],[voice,.66]]) {
+    const source=ctx.createBufferSource(), gain=ctx.createGain()
+    gain.gain.value=level
+    source.buffer=audio
+    source.connect(gain).connect(ctx.destination)
+    source.start(start+(+pos.value),+pos.value)
+    sources.push(source)
+  }
+  go.textContent='Pause'
+  tick()
+}
+$('#take').onchange=async e=>{
+  voice=null
+  stop()
+  const file=e.target.files[0]
+  if(!file) return
+  e.target.disabled=go.disabled=true
+  try {
+    if(file.size>48000000) throw Error()
+    ctx ||= new AudioContext()
+    const audio=await ctx.decodeAudioData(await file.arrayBuffer())
+    if(Math.abs(audio.duration-60)>.015)throw Error()
+    const x=audio.getChannelData(0)
+    for(let i=0;i<16;i++){
+      const a=Math.round(audio.sampleRate*(20+10*i)/3)
+      if(!x.subarray(a,a+audio.sampleRate*3).some(v=>Math.abs(v)>.001))throw Error()
+    }
+    band ||= await ctx.decodeAudioData(Uint8Array.from(atob('BAND_AUDIO'), c=>c.charCodeAt(0)).buffer)
+    voice=audio
+    info.textContent='Aufnahme geladen. Bitte das Zusammenspiel nach Gehör prüfen.'
+    pos.value=0
+  } catch { info.textContent='Bitte eine vollständige 60-Sekunden-Aufnahme mit beiden Strophen und Refrains wählen.' }
+  e.target.disabled=go.disabled=false
+  stop()
+  show()
+}
+show()
+</script>
+</html>

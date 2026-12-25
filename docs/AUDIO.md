@@ -1,13 +1,13 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · Hörprobe 01 · Variante D entschieden · Bewertung offen**
+**25. Dezember 2026 · H01 bestätigt · H02 produziert · Gesang und Klangentscheidungen offen**
 
-Für den nächsten Chat reichen dieser Abschnitt, die vier Bewertungen und der nächste offene Arbeitsschritt. Im Spiel läuft weiterhin der Ton aus 1.3.5. Die vier KI-Entwürfe sind private Hörproben. Vor einer Übernahme entscheidet der Betreiber pro Szene über die Richtung. Der nächste Schritt ist die Auswertung, danach folgt ein isolierter Spieltest.
+Der nächste Chat beginnt bei H02. Das neue Wirtshauslied hat eine Partitur und eine animierte Band. Für die Freigabe fehlen eine gesungene Aufnahme und der Spieltest. Der letzte Live-Stand ist 1.3.5.
 
 ## H01 · So vergleichen wir
 
 1. Für einen schnellen Eindruck `Direktvergleich.mp3` abspielen. Pro Block zuerst zehn Sekunden **A** aus Eichenwacht 1.3.5, anschließend zehn Sekunden **B** aus der neuen Produktion. Die Ausschnitte sind separat auf gleiche Lautheit gebracht.
-2. In `Hoerraum.html` eine Szene wählen, abspielen und mit A und B an derselben Zeitposition wechseln. Die Sprungmarken beschreiben den Ablauf von B. Der Hörraum ist eine eigenständige lokale Datei mit acht eingebetteten MP3s. Die beiden Fassungen haben unterschiedliche Kompositionen und Abläufe. Der Vergleich bewertet das Gesamtergebnis. Einen reinen Instrumentenvergleich mit identischer Partitur planen wir in H02.
+2. In `Hoerraum.html` eine Szene wählen, abspielen und mit A und B an derselben Zeitposition wechseln. Die Sprungmarken beschreiben den Ablauf von B. Der Hörraum ist eine eigenständige lokale Datei mit acht eingebetteten MP3s. Die beiden Fassungen haben unterschiedliche Kompositionen und Abläufe. Der Vergleich bewertet das Gesamtergebnis. Einen reinen Instrumentenvergleich mit identischer Partitur enthält H02.
 3. Am iPad mit normalen Lautsprechern und anschließend mit Kopfhörern hören. In jedem Paar die Lautstärke unverändert lassen. Je Szene A, B, Mischung oder Offen auswählen und eine kurze Notiz hinterlassen. „Feedback anzeigen“ stellt den Text zum Kopieren bereit. Notizen bleiben lokal, soweit der Browser lokalen Speicher zulässt. Nichts wird verschickt.
 4. Bei einer Dateivorschau ohne JavaScript die MP3s nutzen. Für die endgültige Klangbeurteilung gibt es auch die ursprünglichen Stereo-WAVs ohne Lautheitsanpassung.
 
@@ -24,10 +24,10 @@ Die vier B-Fassungen entstanden mit Sound. Die Musik ist instrumental, mit orche
 
 | Szene | Wahl | Unbedingt behalten | Ändern | Gerät |
 |---|---|---|---|---|
-| Hauptthema | offen | | | |
-| Lichtfurt | offen | | | |
-| Wurzelkönig | offen | | | |
-| Drachenhort | offen | | | |
+| Hauptthema | B | Klangrichtung | keine Vorgabe | unbekannt |
+| Lichtfurt | B | Klangrichtung | keine Vorgabe | unbekannt |
+| Wurzelkönig | B | Klangrichtung | keine Vorgabe | unbekannt |
+| Drachenhort | B | Klangrichtung | keine Vorgabe | unbekannt |
 
 - [x] D als musikalische Richtung bestätigt.
 - [x] Vier Entwürfe mit zusammen fünf Minuten Spielzeit erstellt und durchgehört.
@@ -35,12 +35,12 @@ Die vier B-Fassungen entstanden mit Sound. Die Musik ist instrumental, mit orche
 - [x] Lautheitsabgleich, Sprungmarken, lokales Feedback, Kurzvergleich und Einzeldateien.
 - [x] Alle vier Paare in Chromium und WebKit mit simulierten Touch-Eingaben an gleicher Zeitposition umgeschaltet und Notizen nach dem Neuladen geprüft. Alle 13 Musik- und Audiotests bestanden. Die exportierten WAV-Originale stimmen bytegenau mit den Quellen überein.
 - [ ] Auf einem physischen iPad Air prüfen, ob Wiedergabe, Umschalten und Notizen in der gewählten Dateiansicht funktionieren.
-- [ ] Bewertungen oben eintragen. Besonders die Phase ab 0:56 beim Wurzelkönig und die Verständlichkeit der Geräusche auf kleinen Lautsprechern beurteilen.
-- [ ] Pro Szene festhalten, ob ein überarbeiteter Entwurf, ein Produktionsversuch oder die bisherige Fassung gewünscht ist.
+- [x] Gesamtfreigabe der vier Entwürfe als Produktionsrichtung eingetragen. Keine getrennten Gerätebewertungen gemeldet.
+- [x] Der Betreiber wünscht die Produktion nach Variante D für alle vier Szenen.
 
 ## Klangbild D
 
-Klassisches Fantasy-Orchester bildet die gemeinsame Sprache. Nordische Klangfarben prägen den Norden. Bei großen Kämpfen steigern wir Rhythmus und Besetzung bis zum cineastischen Höhepunkt. Ruhe und hörbare Umgebung geben diesem Höhepunkt Gewicht. Ein eigenes, wiederkehrendes Eichenwacht-Motiv verbindet Anmeldung, Schloss und Sieg. In H02 wird es als eigene bearbeitbare Partitur festgelegt.
+Klassisches Fantasy-Orchester bildet die gemeinsame Sprache. Nordische Klangfarben prägen den Norden. Bei großen Kämpfen steigern wir Rhythmus und Besetzung bis zum cineastischen Höhepunkt. Ruhe und hörbare Umgebung geben diesem Höhepunkt Gewicht. Ein eigenes, wiederkehrendes Eichenwacht-Motiv verbindet Anmeldung, Schloss und Sieg. H02 enthält die bearbeitbare Partitur.
 
 | Schauplatz | Klang und Instrumente |
 |---|---|
@@ -53,13 +53,64 @@ Klassisches Fantasy-Orchester bildet die gemeinsame Sprache. Nordische Klangfarb
 | Verliese | Je Verlies eigene Akustik. Urnenhalle mit Steinreflexionen, Eistiefen mit Rissen im Eis, Drachenhort mit Lava und langen Echos. |
 | Weltbosse | Eigene Erkennung je Boss. Rhythmus, Register und Gegenstimmen entwickeln sich mit dem Kampf. |
 
-## H02 · Produktion nach der Hörentscheidung
+## H02 · Produktion und Wirtshaus
 
-- [ ] Einen kurzen Ausschnitt mit identischen Noten, Tempo und Dynamik über die aktuelle Instrumentenbank und ein virtuelles Orchester rendern. Mit derselben Lautheit vergleichen. Eigene Kompositionen, Quellen und Bearbeitungsrechte dokumentieren.
-- [ ] MIDI-Partitur, Instrumentenzuordnung und Mischprojekt versionieren. SFZ-Sampler und lokale Orchesterbibliothek erproben. REAPER als mögliche Produktionsumgebung prüfen. Für die erste Probe sind weder ein Kauf noch eine zusätzliche kostenpflichtige API nötig gewesen.
-- [ ] Die verfügbare lokale GPU gegenüber einer externen Produktion an einem kurzen Effekt prüfen. Lokale Rechenleistung verursacht laut Betreiber keine Zusatzkosten. Bei Modellen und Samples Herkunft, Lizenz, kommerzielle Nutzung und Kennzeichnung vor der Übernahme klären. Keine bezahlten Dienste automatisch zuschalten.
-- [ ] Pro Quelle Kennung, Revision, Modell oder Bibliothek, Bearbeitung, Rechte, Prüfsumme und Hörentscheidung festhalten. Master privat in 48 kHz Stereo archivieren. Effekte für Punktquellen auch mono liefern. In Spielpakete kommen nur freigegebene, komprimierte Exporte.
-- [ ] Prüfen, ob ein ausdrücklicherer Chor gewünscht ist. Für das Hauptthema und die Siegesfassung dieselbe freigegebene Melodie in unterschiedlichen Besetzungen ausarbeiten.
+**Stand 25. Dezember 2026.** Der Betreiber hat das Klangbild aller vier H01-Entwürfe bestätigt. Das Hauptthema bleibt orchestral, ein stärkerer Chor ist vorerst keine Vorgabe. Die H01-Aufnahmen sind die Referenz für die Produktion. Das kompakte Studioarrangement in H02 ist ein Technikversuch. Die Spielwelt hat weiterhin den Stand 1.3.5.
+
+- [x] Den Hornruf aus dem eigenen H01-Entwurf als bearbeitbare Phrase in D-Dorisch arrangiert. Für „Heimkehr der Wacht“ dieselben Melodienoten mit Flöte, Pauken, Glocken und kurzen Streicherakzenten bei höherem Tempo verwendet.
+- [x] A und B mit identischer Partitur, 80 Vierteln pro Minute und denselben Anschlagstärken gerendert. Zufällige Abweichungen im Spiel für diese Messung abgeschaltet. Beide Fassungen nutzen die VSCO-CE-Instrumente aus [dem Quellenverzeichnis](../THIRD_PARTY.md#instrumente-und-musik), Revision `440300901dfe9275fd84e0b7763af1f8443ae62e`, CC0. A nutzt die komprimierte Monobank mit Spielhall, B die lokalen Ausgangsdateien mit eigenen Hüllkurven, Panorama und Stereohall. Der Vergleich umfasst die gesamte Wiedergabekette. Die Spielbank ließ sich bytegleich neu bauen.
+- [x] [Partitur](../tools/audio/score.mjs), [MIDI-Dateien](../tools/audio/midi), Instrumentenkarte und [Mischung](../tools/audio/mix.json) versioniert. Die vier Mixwerte sind Pegel in dB, Panorama, Anschwell- und Ausklangzeit in Sekunden. [Offline-Sampler](../tools/audio/render.py) liest die benötigten SFZ-Regionen der eigenen Exporte. REAPER ist auf dem Arbeitsrechner nicht installiert. Als optionale Schnittstelle dienen MIDI und WAV. Ein Import in REAPER wurde nicht praktisch geprüft.
+- [x] Einen Zinnkrug auf Holz lokal auf der A100 mit dem [CUDA-Modell](../tools/audio/tankard.cu) und separat mit Sound produziert. Die GPU erzeugt reproduzierbare Varianten mit einstellbaren Resonanzen. Der externe Versuch klingt kürzer und holziger. Für einen einzelnen Schlag genügt eine Offline-Berechnung. Im Browser wird keine GPU-Synthese benötigt.
+- [x] Produktionsdaten mit SHA-256 privat im Arbeitsbereich abgelegt. Die eigenen Noten, Text und Programme gehören zum Projekt. H01 und der externe Effekt sind KI-Entwürfe. Die Verwendungsbedingungen für Veröffentlichungen und eine spätere Gesangsaufnahme vor dem Spieleinsatz prüfen. Keine Aufnahme, Stimmkopie, private Studioadresse oder Zugangsdaten ins Repo.
+- [ ] H02-Klangvergleich besprechen. Vor der Übernahme Pegel auf kleinen Lautsprechern, reale Stimmaufnahme und gewünschte Chorintensität klären. Der Gerätetest auf dem iPad Air ist offen.
+
+### Hörvergleich H02
+
+| Zeit | Fassung | Messung im Vergleich |
+|---|---|---|
+| 0:00 | A · Spielbank | −20,00 LUFS |
+| 0:20 | B · lokales Orchester | −19,99 LUFS |
+| 0:40 | Siegesfassung | −20,00 LUFS |
+| 0:56 | Krug · CUDA | −24,95 LUFS |
+| 0:58 | Krug · Sound | −25,02 LUFS |
+
+### Wirtshauslied „Der siebte Krug“
+
+Das Lied knüpft an Elva Sturm und „Ein Licht für die Heimkehr“ an. Ihr Vater ist auf der Morgenstern ausgelaufen. Das silberne Segel und die Laterne über der Bühne verbinden die Verse mit der Geschichte. Der Ausgang der Quest bleibt offen. Die Schänke „Zum stillen Hirsch“ in Lichtfurt ist die erste Spielstätte.
+
+| Strophe 1 | Refrain | Strophe 2 |
+|---|---|---|
+| Silbern war der Segelsaum, | Leuchte, kleines Fensterlicht, | Sechs am Tisch im Stillen Hirsch, |
+| blau die offne See. | weit ins Land hinein. | sieben Krüge voll. |
+| Hoch am Mast ein grüner Zweig, | Findet er den Heimweg nicht, | Frag mich nicht, für wen der Krug |
+| hier im Tal schon Schnee. | sollst du Leitstern sein. | drüben warten soll. |
+
+- [x] Alle sieben Bühnen von drei auf fünf Musiker erweitert. Laute, Trommel und Flöte erhalten Gesellschaft von Fiedler und Sängerin mit Schellentrommel. Neue Dialoge und Armbewegungen am bestehenden Musiktakt. Originale Gastkennungen, Hinweisgeber, Sprecher und 15 freie Plätze je Haus bleiben erhalten. Die Sängerin begleitet derzeit rhythmisch. In der Spielwelt läuft weiterhin die bisherige Titelauswahl.
+- [x] 36 Takte in 6/8 mit 72 punktierten Vierteln pro Minute. Vier Takte Vorspiel, dann Strophe 1, Refrain, Strophe 2, Refrain zu je acht Takten. Die Gesangsstimme umfasst C4 bis C5. Eine Silbe je Note. Aus der Partitur entstehen MIDI mit separater Gesangsspur, MusicXML zum Ausdrucken und eine Tabelle mit 96 Silben und Zeitmarken. Harfe und Conga dienen in der Arbeitsmischung als Platzhalter für Laute und Handtrommel.
+- [x] Offline-Liedblatt mit stummer Silbenprobe, Sprung zu jeder Zeit und gemeinsamer Wiedergabe einer lokalen Gesangsaufnahme mit der Band. Eine einzige Web-Audio-Uhr steuert Start, Pause, Wiedereinstieg und Text. Das Blatt lädt keine Daten hoch.
+- [ ] **Aufnahme.** Eine Sängerin singt die geschriebene Melodie in einer warmen, erzählenden Stimme. Vorab Zustimmung zu Aufnahme, Schnitt, Einsatz im Spiel und gegebenenfalls Trailern festhalten. Trockene WAV-Spur ab Takt eins liefern, vorzugsweise 48 kHz mono. Genau 60 Sekunden inklusive 6,67 Sekunden Vorspiel. Das MIDI-Instrument der Spur `vocal` ist eine Orientierung für die Probe und bleibt im Mix stumm. Der bisherige Dialogsprecher und die Gesangsstimme bleiben unabhängig. Kein gesungener Take vorhanden.
+- [ ] **Abnahme und Spieltest.** Aufnahme gegen Silben und Atempausen hören. Bei freier Phrasierung die Zeitmarken an die Aufnahme anpassen. Stimme und Ensemble als gemeinsamen Stereomix mit kurzer Hallfahne exportieren. Getrennte Spuren im Studio behalten. Die Spielwelt lädt nach Freigabe nur den komprimierten Mix und die Einsätze der aktuellen Bühne. Beim Laden die laufende Musik bis zum passenden Übergang fortsetzen, Dopplungen vermeiden.
+- [ ] **Bühnensteuerung.** Im isolierten Test die Audioposition in `orchestra.js` auf Takt, Schlag und aktive Silbe abbilden. Für Mund und Atem der Sängerin nur die Intervalle der tatsächlich spielenden Stimme verwenden. Bei Musik aus, Dialog, Titelsprung, Raumwechsel und Fehlern die Gesangsgeste beenden. Im Instrumentalteil spielt sie Schellentrommel. Fehlende Aufnahme überspringt das Lied. Bei einer Rückkehr übernimmt die Audiozeit die Animation. Derzeit gibt es Taktbewegungen und eine separate Textprobe, noch keine Lippensynchronisation.
+
+### H02 erneut produzieren
+
+Im Arbeitsbereich liegen die privaten Ergebnisse unter `H02/` und `work/h02/takes/`. Die Prüfsummen der Instrumente stehen in den jeweiligen `sources.json`, die der Hörprobe in `H02.json`. Für die Reproduktion Node 22, Playwright mit Chromium, Python mit NumPy und Miniaudio wie in `tools/orchestra.py`, FFmpeg und den lokalen VSCO-Bestand verwenden. Neue leere Ausgabeordner wählen. Die MIDI-Exporte nach Partituränderungen mit `tools/audio/midi/` abgleichen.
+
+```sh
+d=.private/audio/h02
+node tools/audio/export.mjs "$d"
+node tools/audio-reference.mjs "$d" score "$d/eid.json"
+for part in eid sieg krug
+do
+  python3 tools/audio/render.py "$d/$part.json" "$VSCO"
+done
+node tools/audio/rehearsal.mjs "$BUEHNENFOTO" "$d/krug.studio/backing.wav" "$d/Liedblatt.html"
+python3 tools/audio/compare.py "$d" "$KRUG_CUDA" "$KRUG_SOUND" "$d/vergleich"
+# Erst nach der Gesangsaufnahme
+python3 tools/audio/render.py "$d/krug.json" "$VSCO" --vocal "$GESANG"
+```
+
+Der kurze GPU-Effekt entsteht gemäß Kommentar in `tankard.cu` als Mono-Rohdaten. Mit `ffmpeg -f s16le -ar 48000 -ac 1 -i knock.s16le krug.wav` in WAV umwandeln. Für die Quellen der Vergleichsaufnahme dieselben privaten Takes behalten. Technische Abnahme mit 1.172 Spieltests einschließlich Handbuchprüfung, isolierter 3D-Ansicht und Liedblatt in Chromium und WebKit. Impulse dienten ausschließlich zum Test des Imports. Die Mischsoftware verwirft Stille, fehlende Zeilen, falsche Länge, übersteuerte Spitzen und lauten Einsatz im Vorspiel. Tonhöhe, Text und Interpretation müssen nach Gehör bewertet werden.
 
 ## H03 · Spielbarer Wurzelkönig
 

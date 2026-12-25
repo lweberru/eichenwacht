@@ -1,5 +1,9 @@
 // English display strings, keyed by their German source. Never use these labels as game IDs.
 export const english = {
+  "Fiedler": "Fiddler",
+  "Sängerin": "Singer",
+  "Den Bogen streich ich ganz sacht. Sonst hört ihr das Knarren vom Mast der Morgenstern gar nicht": "I draw the bow softly. Otherwise you’ll never hear the creak of the Morgenstern’s mast",
+  "Sechs am Tisch und sieben Krüge. Heb mir den letzten auf, bis ich die Strophe zu Ende hab": "Six at the table and seven tankards. Save the last for me until I finish the verse",
   "% Basiszeit": "% base time",
   "% Erfolg": "% chance",
   "% Grundchance (von oben +5 %)": "% base chance to hit (+5% from higher ground)",

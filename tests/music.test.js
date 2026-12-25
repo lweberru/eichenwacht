@@ -116,3 +116,26 @@ test('A failed download falls back and a restart reuses the successful decode', 
   assert.equal(fetches, 2)
   assert.equal(decodes, 1)
 })
+
+test('H02 shares a horn call and keeps a separate, singable tavern score', async () => {
+  const { oath, lantern, seconds } = await import('../tools/audio/score.mjs')
+  const call = (score) => score.events.filter(e => e.voice === 'horn')
+  assert.deepEqual(call(oath()), call(oath(true)))
+  const song = lantern()
+  assert.equal(seconds(song, song.meter * song.bars), 60)
+  const lyrics = song.events.filter(e => e.voice === 'vocal')
+  assert.equal(lyrics.length, 96)
+  assert.equal(lyrics[0].start, 4 * song.meter)
+  assert.deepEqual(lyrics.slice(24,48).map(e => e.text), lyrics.slice(72).map(e => e.text))
+  for (const [i,e] of lyrics.entries()) {
+    assert.ok(e.text && e.midi >= 60 && e.midi <= 72)
+    assert.ok(e.start + e.length <= (lyrics[i+1]?.start ?? 216))
+  }
+  for (const s of [oath(),oath(true),song]) {
+    for (const e of s.events) {
+      assert.ok(e.length > 0 && e.start >= 0 && e.start + e.length <= s.meter*s.bars)
+      assert.ok(e.velocity > 0 && e.velocity <= 127)
+      assert.ok(e.voice === 'vocal' || samples[e.voice])
+    }
+  }
+})

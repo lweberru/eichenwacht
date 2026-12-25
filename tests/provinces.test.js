@@ -311,12 +311,15 @@ test('Bigger inns have reachable chairs, guests, all exits and a stage across al
     await import('../client/tavern.js')
   const { floorPlan, blueprints, layout, walkInside } = await import('../client/estate.js')
   assert.equal(seats.length, 27)
-  assert.equal(company.length, 15)
+  assert.equal(company.length, 17)
+  assert.deepEqual(company.slice(12).map(p => p.action), ['lute','drum','flute','fiddle','tambourine'])
+  assert.equal(guestName(12, 0), 'Elva Sturm')
+  assert.equal(company[13].id, 'patron13')
   assert.equal(availableSeats.length, 15)
   assert.equal(
     new Set(venues.filter((o) => o.kind === 'inn').flatMap((v) => company.map((_, i) => guestName(i, v.station))))
       .size,
-    105
+    119
   )
   assert.equal(venues.filter((o) => o.kind === 'inn').length, 7)
   assert.ok(hall.d * hall.w > blueprints[2].w * blueprints[2].d * 1.8)

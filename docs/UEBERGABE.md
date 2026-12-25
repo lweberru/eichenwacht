@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## In Arbeit · Musik und Sounddesign
 
-[Hörprobe und Arbeitsplan](AUDIO.md) · Variante D ist entschieden. Die vier KI-Entwürfe mit Spielvergleich und Offline-Hörraum liegen privat beim Betreiber im Arbeitsbereich. Nächster Schritt ist H01, die Bewertung jeder Szene eintragen. Danach den gewählten Produktionsweg in H02 prüfen. Die Bossphasen der Hörprobe sind fest arrangiert. Im Spiel ist weiterhin der Ton aus 1.3.5 aktiv. Die Werkzeuge unter `tools/audio-*` gehören zur Vorproduktion.
+[Hörproben und Arbeitsplan](AUDIO.md) · H01 insgesamt bestätigt. H02 enthält den Instrumentenvergleich, ein Siegesmotiv, den Krugvergleich und „Der siebte Krug“. Die fünfköpfige Band ist im Quellcode für alle sieben Schänken vorbereitet. Das Lied hat einen singbaren deutschen Text und eine abgestimmte Partitur. Die Aufnahme der Gesangsspur ist offen. Nächster Schritt ist die Bewertung von H02 und die Entscheidung über die Aufnahme. Keine Sprachsynthese für die Singstimme einsetzen. Private Exporte liegen außerhalb von Git. Die Live-Welt bleibt auf 1.3.5. Die nächste Veröffentlichung des Spielclients muss die Versionsnummer anheben.
 
 ## Ortseingänge und Tablet-Bedienung · 1.3.5
 

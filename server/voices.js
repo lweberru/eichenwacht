@@ -129,7 +129,11 @@ for (const v of venues) register(v.id, trades[v.kind][1])
 for (const v of venues.filter((v) => v.kind === 'inn')) {
   for (const [i, guest] of company.entries()) {
     const id = v.id + '-' + guest.id
-    roles[id] = localVoice(['inn', v.station, guest.id].join('/'))
+    // Preserve all previous allocations. The new dialogue roles use known
+    // spoken presets, independent of the recorded song.
+    roles[id] = guest.action === 'tambourine' ? ownVoiceById.f1.speaker
+      : guest.action === 'fiddle' ? ownVoiceById.m1.speaker
+      : localVoice(['inn', v.station, guest.id].join('/'))
     register(id, guest.text)
     for (const tale of innStories)
       for (const [station, person, line] of tale.steps)
