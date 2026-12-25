@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 spielbar · H04 erste Hörproben**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 erste Hörproben**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -135,6 +135,8 @@ python3 tools/audio/render.py "$d/krug.json" "$VSCO" --vocal "$GESANG"
 Der kurze GPU-Effekt entsteht gemäß Kommentar in `tankard.cu` als Mono-Rohdaten. Mit `ffmpeg -f s16le -ar 48000 -ac 1 -i knock.s16le krug.wav` in WAV umwandeln. Für die Quellen der Vergleichsaufnahme dieselben privaten Takes behalten. Technische Abnahme mit 1.172 Spieltests einschließlich Handbuchprüfung, isolierter 3D-Ansicht und Liedblatt in Chromium und WebKit. Impulse dienten ausschließlich zum Test des Imports. Die Mischsoftware verwirft Stille, fehlende Zeilen, falsche Länge, übersteuerte Spitzen und lauten Einsatz im Vorspiel. Tonhöhe, Text und Interpretation müssen nach Gehör bewertet werden.
 
 ## H03 · Spielbarer Wurzelkönig und Hörraum
+
+[Hörraum öffnen](https://eichenwacht.klue.de/#hoerraum) · [English](https://eichenwacht.klue.de/?lang=en#hoerraum). Beide Sprachfassungen am 25. Dezember nach dem Update in Chromium und WebKit geprüft.
 
 - [x] [Anmeldung](../client/gate.js) und [Figurenwahl](../client/innMusic.js) teilen einen Stream. Die H01-Aufnahmen „Der Eid unter der Eiche“ (90 s), „Lichtfurt“ (60 s) und „Der Wurzelkönig“ (90 s) wechseln automatisch oder per Knopf. Die bisherige Instrumentenbank bleibt bei fehlendem Stream verfügbar.
 - [x] [Hörraum](../client/listening.js) unter `/#hoerraum` auf Deutsch und Englisch, mit zusätzlicher Drachenhort-Szene. Alle 28 Wirtshauslieder stehen in beiden Sprachen zur Verfügung. Beim Wechsel der Rubrik oder Start des Trailers stoppt der Player. Kein Audioladen beim Seitenaufruf.

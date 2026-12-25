@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 ### Hörraum und Wurzelkönig · 1.3.7
 
+- [x] [Live seit 25. Dezember 2026](https://eichenwacht.klue.de/#hoerraum). Sicherung und Spielstandsvergleich erfolgreich. Hörraum in beiden Sprachen nach dem Update geprüft.
 - [x] Anmeldung und Figurenwahl teilen sich „Der Eid unter der Eiche“, „Lichtfurt“ und „Der Wurzelkönig“. „Nächstes Stück“ wechselt den Titel.
 - [x] [Hörraum](docs/AUDIO.md) auf der Homepage mit vier Hörproben, allen sieben Schänken in beiden Sprachen, steuerbaren Bossphasen und 40 Geräuschvarianten. Start nur auf Wunsch.
 - [x] Im Spiel folgen vier synchronisierte Spuren dem Wurzelkönig. Eine eigene Tonfolge warnt vor dem Weltenbeben. Die Kampfregeln bleiben unverändert.

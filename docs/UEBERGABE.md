@@ -58,6 +58,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.7** aus [be34280](https://github.com/lweberru/eichenwacht/commit/be342801b31160167a249b79bea67ac92feb88ee) live. [Hörraum](https://eichenwacht.klue.de/#hoerraum), Titelmusik mit Weiterschalten und dynamische Bossmusik für den Wurzelkönig. 1.182 Tests im regulären Projektlauf bestanden. Die neue Geräuschbibliothek ist zunächst eine Hörprobe.
+
+Private Sicherung samt Prüfsumme und isoliertem Laden geprüft. Nach dem Neustart stimmten die geprüften Figuren, Rollen, Ausrüstung, Fähigkeiten, Favoriten und Aufträge überein. Alle vorher bekannten Kartenfelder blieben erhalten. Während der Übertragung wurden zusätzliche Felder erkundet. HTTPS und WebSocket bestätigten Build `ea06b1e9e1a3…`. 29 Clientdateien, deutsche und englische Homepage, Handbuch, Diagnose und MP3-Teilabruf geprüft. Touchtest des veröffentlichten Hörraums in Chromium und WebKit bestanden. Dienste aktiv, abschließender OpenTofu-Plan ohne Änderungen.
+
+### Die sieben Schänken · 1.3.6
+
 Am **25. Dezember 2026** ging **1.3.6** aus [96970b7](https://github.com/lweberru/eichenwacht/commit/96970b7419eb2b3cacb2a228a8daa1865263bb42) live. Vier exklusive Lieder pro Wirtshaus mit CHiAKi, 68:48 Minuten je Sprache. 1.176 automatisierte Tests bestanden. Private Sicherung mit Prüfsumme und isoliertem Laden geprüft. Spielstände nach dem Neustart verglichen. 119 Dateien einschließlich aller 56 Aufnahmen und ihrer Zeitmarken stimmten bytegenau überein. HTTPS und WebSocket bestätigten Build `1bf9fadecfad…`, Dienste aktiv, abschließender OpenTofu-Plan ohne Änderungen.
 
 ### Ortseingänge und Tablet-Bedienung · 1.3.5
