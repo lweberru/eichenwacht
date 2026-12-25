@@ -88,6 +88,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.16** aus [d8ae6b0](https://github.com/lweberru/eichenwacht/commit/d8ae6b0ee7cd24c41c5d203845a3e2193d85bf46) mit überarbeiteter Homepage, durchsuchbarem Handbuch, neuen Übungsansichten, Klang für 24 Spezialangriffe und englischen Aktionsbeschriftungen live. HTTPS und WebSocket bestätigten Build `e4113abf67a9…`.
+
+1.215 Tests und Handbuchprüfung bestanden. Weltsicherung mit Prüfsumme geprüft und isoliert geladen. Die einzige Inventardifferenz entsprach vollständig den Kosten eines inzwischen abgeschlossenen Questschritts. Die übrigen geprüften Felder und Karten blieben erhalten. Mount, Dienste und Sicherungszeitplan aktiv. Abschließender OpenTofu-Plan ohne Änderungen. 40 Clientressourcen, beide Sprachfassungen und Audiostreaming geprüft. Öffentlicher Touchtest in Chromium von der Handbuchsuche zur Hörprobe der Eisblüte sowie vom Vergleich zum Rundgang durch Dornhafen bestanden.
+
+### Sieben Gaststätten · 1.3.15
+
 Am **25. Dezember 2026** ging **1.3.15** aus [147904c](https://github.com/lweberru/eichenwacht/commit/147904c9c60dc6848d778bf523feded43f764445) mit allen sieben Gaststätten im Spiel und im [Rundgang](https://eichenwacht.klue.de/hirsch.html) live. Die Ortschaft ist oben links wählbar. Das [Konzept](WIRTSHAEUSER.md) hält W06 und W07 fest.
 
 1.211 Tests und Handbuchprüfung bestanden. Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Nach dem Neustart wurden die Spielstände und erkundeten Felder verglichen. HTTPS und WebSocket meldeten Build `641ca3bbdcf3`. Spiel, Webserver und Sicherungstimer waren aktiv. Die Kontrolle per OpenTofu ergab keine offenen Änderungen.

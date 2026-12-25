@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Entwicklungsstand 1.3.16 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.16 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -15,6 +15,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] [Übungen](https://eichenwacht.klue.de/angriffe.html) mit 50 Kampfkünsten, 25 Zaubern, 32 Waffenaktionen und vier Bewegungen. Die 24 Spezialangriffe haben eigene [Klänge](docs/AUDIO.md) im Raumklang und eine Hörprobe auf Abruf.
 - [x] Hauptaktion, Hinweise und Ressourcen der Spezialangriffe folgen der Sprache. Auch am selben Ziel wechselt die sichtbare Beschriftung zwischen „Zähmen“ und „Tame“.
 - [x] 1.215 Tests und Handbuchprüfung bestanden. Chromium und WebKit haben die öffentlichen Seiten bei 375 und 1.180 Pixeln Breite, den Sprachwechsel am Fuchs und alle 24 Tonmischungen geprüft. In Chromium liefen auch die 3D-Galerien und alle 50 Kampfkunstanimationen.
+- [x] Live-Prüfung mit Build `e4113abf67a9…` über HTTPS und WebSocket. In Chromium von der Handbuchsuche zur Eisblüte mit Ton und vom Bildvergleich in die begehbare Gaststätte von Dornhafen gewechselt.
 - [ ] Hörvergleich und Bedienung auf einem echten iPad Air.
 
 ## Sieben regionale Gaststätten · 1.3.15
