@@ -1,4 +1,4 @@
-import { overtures } from './recordings.js'
+import { landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 
 // One streaming element per audio context. The browser handles range requests.
@@ -8,12 +8,34 @@ export function innMusic(ctx, host, output, gain, notify) {
   const cursors = new Map()
   let audio, source, volume, current, playing = false, blocked = false, paused = false
   let generation = 0
+  // Alternate a regional recording with an entire piece from the resident
+  // orchestra. Neither fighting nor stepping out of the region resets its turn.
+  const orchestraTurn = new Set()
+  let region, target, since, fading = false
+  function border(station) {
+    const now = ctx.currentTime
+    const next = Object.hasOwn(landscapes, station) ? station : undefined
+    if (next !== target) {
+      target = next
+      since = now
+      if (fading && playing) volume.gain.setTargetAtTime(current.level, now, .15)
+      fading = false
+    }
+    if (!region || !next || now - since >= 2.4) {
+      region = next
+      fading = false
+    } else if (target !== region && playing && !fading && now - since >= 1.6) {
+      volume.gain.setTargetAtTime(0, now, .16)
+      fading = true
+    }
+    return region ?? station
+  }
 
   function audible(on) {
     if (playing === on) return
     playing = on
     instrumental.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.075)
-    volume.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, 0.075)
+    volume.gain.setTargetAtTime(on ? current.level : 0, ctx.currentTime, on && region ? .23 : .075)
     notify()
   }
   function stop() {
@@ -43,7 +65,7 @@ export function innMusic(ctx, host, output, gain, notify) {
   function select(station, lang, skip = false) {
     if (!skip && current?.station === station && current?.lang === lang) return
     stop()
-    const list = station === 'gate' ? overtures : innPrograms[station]
+    const list = region ? [landscapes[region]] : station === 'gate' ? overtures : innPrograms[station]
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
@@ -52,7 +74,10 @@ export function innMusic(ctx, host, output, gain, notify) {
       cursor.time = 0
     }
     const song = list[cursor.index]
-    const entry = { station, lang, song, cursor, grace: ctx.currentTime + 0.8 }
+    const entry = {
+      station, lang, song, cursor, level: region === 'market' ? .72 : .85,
+      grace: ctx.currentTime + (region ? .36 : .8),
+    }
     current = entry
     const path = song.path || './innSongs/' + song.id + lang + '.mp3'
     try {
@@ -66,7 +91,7 @@ export function innMusic(ctx, host, output, gain, notify) {
       audio.onloadedmetadata = () => {
         if (cursor.time && cursor.time < audio.duration) audio.currentTime = cursor.time
       }
-      audio.onended = next
+      audio.onended = () => { if (entry === current) next() }
       audio.onplaying = () => { if (!paused && !audio.paused) audible(true) }
       audio.onwaiting = () => {
         if (playing) entry.grace = 0
@@ -94,6 +119,16 @@ export function innMusic(ctx, host, output, gain, notify) {
     }
   }
   function next() {
+    if (region) {
+      if (current) {
+        const { cursor } = current
+        stop()
+        cursor.time = 0
+        orchestraTurn.add(region)
+        return true
+      }
+      return orchestraTurn.delete(region)
+    }
     if (!current) return false
     select(current.station, current.lang, true)
     return true
@@ -123,8 +158,12 @@ export function innMusic(ctx, host, output, gain, notify) {
   }
   return {
     instrumental, next, suspend, beat,
+    finishedPiece() {
+      return !!region && orchestraTurn.delete(region)
+    },
     schedule(station, lang) {
-      if (station == null) {
+      station = border(station)
+      if (station == null || orchestraTurn.has(region)) {
         if (current) stop()
       } else select(station, lang)
       // Avoid a stray instrumental downbeat on a fast stream or a track change.

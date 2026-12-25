@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 im Test · H05 Geräteabnahme offen**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · Ortsmusik im Test**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -163,7 +163,21 @@ python3 tools/audio/foley.py client/foley
 - [x] [Tests](../tests/foley.test.js) zu Richtungswechsel, abgeschlossenen Zellen, Kontaktzeiten, Untergründen, Varianten, Ladelücken und Prioritäten. In Chromium und WebKit mit 60 Angriffen, Kreaturenrufen und Weltenbeben gleichzeitig maximal 14 Gruppen, nach dem Ausklang wieder null. Aufnahmen aus dem Spielmischer als A/B-Vergleich angehört. Den Schrittpegel gesenkt und das Glockenmotiv des Eiszaubers wieder aufgenommen.
 - [x] A/B-Hörprobe am 25. Dezember abgenommen. Die separate Prüfung auf Lautsprechern und Kopfhörern folgt in H05. Der private [Vergleich](#h05--integration-geräte-und-freigabe) im Arbeitsbereich liegt unter `H04/Klangvergleich.html` und `H04/Vergleich.mp3`. Die MP3 spielt den bisherigen Ton 18 Sekunden, nach einer Sekunde Pause folgt die neue Mischung mit denselben Ereignissen. Die Einzeldateien messen −23,3 und −23,2 LUFS.
 
-**Orts- und Landschaftsmusik ist ein eigener offener Punkt.** „Lichtfurt“ spielt im Hörraum und bei der Figurenwahl. Die Erkundung verwendet weiterhin die Stücke aus [music.js](../client/music.js). Neue regionale Programme und deren Überblendungen sind noch nicht integriert. Die sieben Wirtshäuser haben seit 1.3.6 jeweils vier exklusive Titel.
+## Orts- und Landschaftsmusik · 1.3.9
+
+| Aufnahme | Dauer | Einsatz |
+|---|---|---|
+| Lichtfurt | 60 s | Lichtfurt, Falkenfels und weiterhin im Titelmenü |
+| Die Tore von Goldhain | 90 s | Goldhain und große Hallen |
+| Unter den alten Eichen | 90 s | Weidenbrück, Wald, offenes Land und Kutsche |
+| Segel vor Dornhafen | 90 s | Dornhafen, Hafenanlagen, Küsten und Seereisen |
+| Die Wacht am Eispass | 90 s | Frostwacht, Hochquell und Eisland |
+| Lichter im Moor | 90 s | Moor sowie Wald und offenes Land bei Nacht |
+
+- [x] Fünf neue instrumentale Aufnahmen in [der Titelliste](../client/recordings.js) mit deutschen und englischen Namen. In der Reihenfolge der Tabelle nach Lichtfurt gelten feste Pegelkorrekturen von +3, +2,9, +2,5, +4,2 und +12,3 dB. Die letzten fünf Sekunden klingen aus. Im MP3-Export −18,4 bis −19,1 LUFS, im ruhigeren Moor −21,9 LUFS. Der höchste gemessene Spitzenpegel liegt bei −1,9 dBTP.
+- [x] [Ortsauswahl](../client/music.js) für alle sieben Orte samt Vierteln. [Abspieler](../client/innMusic.js) mit einem gemeinsamen Medienelement für Anmeldung, Ortsmusik und Schänken. Beim Wechsel zwischen zwei Themen wartet das Spiel 1,6 Sekunden, blendet dann aus und wechselt ab 2,4 Sekunden. Bei einer Rückkehr nimmt es die gespeicherte Position wieder auf. Kampf, Wirtshaus und Verlies warten nicht auf diese Frist.
+- [x] Aufnahme und [arrangiertes Stück](../client/orchestra.js) wechseln sich ab. Bei Ladeproblemen übernimmt das lokale Programm. Wirtshäuser, Boss und Verlies behalten eigene Musik. Der Hörraum lädt beim Öffnen noch keine Aufnahmen.
+- [ ] Für die Geräteprüfung in Lichtfurt beginnen, die Stadtgrenze kurz queren und wieder umdrehen. Danach in Wald und Moor reisen. Kampf beginnen, zurückkehren, Titel wechseln, Wirtshaus besuchen, Sprache wechseln. Dabei besonders auf Lautstärke und Aussetzer achten.
 
 ## H05 · Integration, Geräte und Freigabe
 

@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Entwicklungsstand 1.3.8 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.9 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -8,10 +8,16 @@
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
+## Musik für Orte und Landschaften · 1.3.9
+
+- [x] Sechs Themen für sieben Orte und ihre Umgebung. „Lichtfurt“ spielt jetzt auch beim Erkunden. Fünf neue Aufnahmen von je 90 Sekunden stehen im [Hörraum](https://eichenwacht.klue.de/#hoerraum) unter Orchester bereit.
+- [x] Aufnahmen wechseln sich mit den regionalen Arrangements ab. Die Wiedergabeposition bleibt nach einem Kampf erhalten. Ein einziger Abspieler versorgt auch das Titelmenü und die sieben Schänken.
+- [ ] Hörtest auf dem iPad Air mit Hintergrundwechsel, Mikrofon und längerer Reise.
+
 ## Raumklang · 1.3.8
 
 - [x] 25. Dezember 2026 · [H04](docs/AUDIO.md) mit 80 Geräuschvarianten, fünf Untergründen, räumlichen Angriffen und Hall in Innenräumen. Im Hörraum 16 Geräusche einzeln abspielbar. Tests in Chromium und WebKit, Umschalten per Touch in der isolierten Spielwelt geprüft. A/B-Hörprobe abgenommen. 1.188 automatisierte Tests mit Handbuchprüfung bestanden.
-- [ ] Abnahme auf dem iPad Air mit Lautsprechern und Kopfhörern. Neue Musik für Landschaften und Ortschaften bleibt separat offen.
+- [ ] Abnahme auf dem iPad Air mit Lautsprechern und Kopfhörern.
 
 ## Verfügbar und spielbar
 

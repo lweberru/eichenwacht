@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { programs, sceneFor, measure } from '../client/music.js'
+import { programs, sceneFor, measure, landscapeFor } from '../client/music.js'
 import { songs } from '../client/songbook.js'
 import { samples } from '../client/samples.js'
 import { indexBank, library } from '../client/orchestra.js'
@@ -151,4 +151,26 @@ test('Wirtshaus · Die Gesangsprobe behält Silben und Einsätze des ersten Refr
     song.events.filter(e => e.voice === 'vocal').slice(24, 48))
   assert.ok(clip.events.some(e => e.voice === 'frame' && e.start === 0))
   assert.ok(clip.events.every(e => e.start >= 0 && e.start < clip.bars*clip.meter))
+})
+
+test('All settlements, wards, ferries and outdoor scenes map to the available regional recordings', async () => {
+  const { settlements, wards, ports } = await import('../client/provinces.js')
+  const { landscapes } = await import('../client/recordings.js')
+  const { statSync } = await import('node:fs')
+  const region = p => landscapeFor(sceneFor(p))
+  assert.deepEqual(settlements.map(region), ['market', 'frost', 'coast', 'crown', 'market', 'wood', 'frost'])
+  assert.deepEqual(settlements.map(p => sceneFor(p)), ['town', 'cold', 'sea', 'hall', 'town', 'forest', 'cold'])
+  for (const w of wards) assert.equal(region(w), region(settlements[w.i]))
+  for (const port of ports) assert.equal(region(port), 'coast')
+  for (const area of ['forest', 'journey', 'sea', 'cold', 'dark', 'bog', 'hall']) {
+    assert.ok(landscapes[landscapeFor(area)])
+  }
+  for (const area of ['gate', 'tavern', 'fight', 'deepFight', 'frostFight', 'depths']) {
+    assert.equal(landscapeFor(area), undefined)
+  }
+  assert.equal(new Set(Object.values(landscapes).map(s => s.path)).size, 6)
+  for (const song of Object.values(landscapes)) {
+    assert.ok(song.en && song.de)
+    assert.ok(statSync(new URL('../client/' + song.path, import.meta.url)).size > 1e6)
+  }
 })

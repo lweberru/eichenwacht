@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.9** · Sechs Themen begleiten dich durch Stadt und Wildnis. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du unter **Orchester** alle Stücke einzeln abspielen.
+
 **Neu in 1.3.8** · Über **O → Ton & Stimme → Raumklang** wechselst du zwischen dem bisherigen und dem räumlichen Spielton. Die Einstellung bleibt im Browser gespeichert. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du jedes Geräusch mehrmals antippen, um verschiedene Varianten zu hören.
 
 **Neu in 1.3.7** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du Musik und Geräusche ohne Anmeldung ausprobieren. Beim Wurzelkönig wählst du selbst die Kampfphase. Im Spiel verändert sich die Musik mit dem Kampf.
@@ -306,23 +308,21 @@ Der Spielserver spricht die Texte mit [Piper und den Sprachmodellen MLS für Deu
 
 Tippe bei der Anmeldung auf **Spielton starten** oder ins Anmeldefeld. Das Programm beginnt mit „Der Eid unter der Eiche“. Über **Nächstes Stück** wechselst du zu „Lichtfurt“ und „Der Wurzelkönig“. Wenn du zur Figurenwahl wechselst, läuft der Titel weiter. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
-Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
+Beim Erkunden wechseln die sechs Aufnahmen mit dem bisherigen Orchesterprogramm. So beginnt nach dem letzten Ton in Dornhafen „Salz im Wind“. Die sechzehn arrangierten Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
 
 | Ort | Erstes Stück |
 | --- | --- |
-| Anmeldung | Am Mondbrunnen |
-| Ortschaft und Wohnhaus | Frühmarkt in Lichtfurt |
+| Anmeldung | Der Eid unter der Eiche |
+| Lichtfurt und Falkenfels | Lichtfurt |
 | Zum stillen Hirsch in Lichtfurt | Der siebte Krug |
-| Thronsaal und Haus mit Gildenstein | Die Halle der Eide |
-| Kutsche und offenes Land | Hinter den Hügeln |
-| Küste, Hafen und Schiff | Salz im Wind |
-| Wald | Wo der Farn sich lichtet |
-| Nacht im Wald und auf offenem Land | Die siebte Laterne |
-| Eisland | Glas über dem Fjord |
-| Moor | Lichter im Schilf |
+| Goldhain, Thronsaal und Haus mit Gildenstein | Die Tore von Goldhain |
+| Weidenbrück, Wald, Kutsche und offenes Land | Unter den alten Eichen |
+| Dornhafen, Küste, Hafen und Schiff | Segel vor Dornhafen |
+| Frostwacht, Hochquell und Eisland | Die Wacht am Eispass |
+| Moor, nachts auch Wald und offenes Land | Lichter im Moor |
 | Verlies | Asche unter Stein, danach Ruf aus der Tiefe |
 
-Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr setzen die sechs regionalen Kampfstücke sofort ein. Wenn du im selben Gebiet bleibst, setzt die Erkundungsmusik anschließend beim nächsten Takt fort. Ein Neustart des Spieltons setzt die Stückfolge zurück.
+Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr setzen die sechs regionalen Kampfstücke sofort ein. Kehrst du in dieselbe Region zurück, läuft die Aufnahme an der unterbrochenen Stelle weiter. Bei einer schwachen Verbindung übernimmt das Orchester. Ein Neustart des Spieltons setzt die Stückfolge zurück.
 
 Beim Wurzelkönig hörst du zuerst tiefe Streicher und Horn. Sobald der Boss im Nahbereich Schaden nimmt, kommen rhythmische Streicher hinzu. Bei 65 Prozent Leben setzt das Schlagwerk ein, bei 30 Prozent das volle Orchester. Bei einem Weltenbeben hörst du drei kurze Warntöne, auch wenn nur der Effektregler aufgedreht ist. Die Siegesmusik „Heimkehr der Wacht“ erklingt nach dem bestätigten Sieg. Bei fehlender Verbindung zur Musikbibliothek spielt die bisherige regionale Musik weiter.
 

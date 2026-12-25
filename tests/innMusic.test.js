@@ -50,7 +50,7 @@ test('Four exclusive bilingual songs per inn, complete media and ordered singer 
   assert.equal(titles.size, 56)
 })
 
-function setup() {
+function setup(clock = { currentTime: 0 }) {
   const instances = []
   class Audio {
     currentTime = 0
@@ -69,7 +69,7 @@ function setup() {
   }
   const gain = () => ({ connect() {}, disconnect() {}, gain: { setTargetAtTime(v) { this.value = v } } })
   const fetch = async () => ({ok:true, json: () => ({bar:2, cues:[[2000,2400]]})})
-  const music = innMusic({ currentTime: 0, createMediaElementSource: gain }, { Audio, fetch }, {}, gain, () => {})
+  const music = innMusic(Object.assign(clock, { createMediaElementSource: gain }), { Audio, fetch }, {}, gain, () => {})
   return { instances, music }
 }
 
@@ -158,4 +158,59 @@ test('Login and roster retain playback and can skip or advance without changing 
   a.onended()
   assert.match(a.src,/oath.mp3$/)
   assert.equal(instances.length,1)
+})
+
+test('Regional streams ignore short border crossings, fade, resume after combat and yield to inns', () => {
+  const clock = { currentTime: 1 }
+  const { music, instances } = setup(clock)
+  music.schedule('wood', 'de')
+  const a = instances[0]
+  assert.match(a.src, /wood.mp3$/)
+  a.currentTime = 27
+  music.schedule('frost', 'de')
+  clock.currentTime += 1.8
+  music.schedule('frost', 'de')
+  assert.match(a.src, /wood.mp3$/)
+  music.schedule('wood', 'de')
+  assert.equal(a.currentTime, 27)
+  music.schedule('frost', 'de')
+  clock.currentTime += 2.5
+  music.schedule('frost', 'de')
+  assert.match(a.src, /frost.mp3$/)
+  const lateEnd = a.onended
+  assert.equal(music.schedule(undefined, 'de'), false)
+  assert.equal(a.src, '')
+  music.schedule('wood', 'de')
+  a.onloadedmetadata()
+  lateEnd()
+  assert.equal(a.currentTime, 27)
+  music.schedule(0, 'en')
+  assert.match(a.src, /01en.mp3$/)
+  assert.equal(instances.length, 1)
+})
+
+test('Regional endings and skips rotate through local arrangements, with a fallback on network loss', () => {
+  const { music, instances } = setup()
+  music.schedule('coast', 'en')
+  const a = instances[0]
+  assert.match(music.title(), /Dornhafen/)
+  a.currentTime = 90
+  a.onended()
+  assert.equal(music.schedule('coast', 'en'), false)
+  assert.equal(a.src, '')
+  music.schedule(undefined, 'en')
+  assert.equal(music.finishedPiece(), false)
+  assert.equal(music.schedule('coast', 'en'), false)
+  assert.ok(music.finishedPiece())
+  assert.ok(music.schedule('coast', 'en'))
+  a.onloadedmetadata()
+  assert.equal(a.currentTime, 0)
+  assert.ok(music.next())
+  assert.equal(music.schedule('coast', 'en'), false)
+  assert.ok(music.next())
+  music.schedule('coast', 'en')
+  a.onerror()
+  assert.equal(music.schedule('coast', 'en'), false)
+  assert.equal(music.instrumental.gain.value, 1)
+  assert.equal(music.title(), '')
 })

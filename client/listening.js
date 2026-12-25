@@ -1,4 +1,4 @@
-import { overtures } from './recordings.js'
+import { landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 import { rootMusic } from './rootMusic.js'
 
@@ -144,12 +144,15 @@ function show(index) {
   find('.record').style.setProperty('--cover','url(/home/'+pictures[mode]+'.jpg)')
   options.replaceChildren()
   tracks.replaceChildren()
-  tracks.classList.toggle('compact', mode >= 2)
+  tracks.classList.toggle('compact', mode !== 1)
   if (mode === 0) {
     for (const song of overtures) track(song[text('de','en')], song.path)
+    for (const song of Object.values(landscapes)) {
+      if (!overtures.includes(song)) track(song[text('de','en')], song.path)
+    }
     track(text('Drachenhort · Geräuschszene','Dragon lair · Soundscape'),'./recordings/lair.mp3')
-    note.textContent = text('Das Hauptthema eröffnet die Anmeldung. Diese vier Hörproben entstanden mit KI.',
-      'The main theme opens the login screen. These four previews were created with AI.')
+    note.textContent = text('Vom Marktplatz bis zum Eispass. Hör dir die KI-generierten Aufnahmen für Eichenwacht an.',
+      'From the market square to the ice pass. Listen to the AI-generated recordings for Eichenwacht.')
   } else if (mode === 1) {
     select(towns,town,text('Ort','Town'),value=>town=value)
     select(['Deutsch','English'],Number(lang==='en'),text('Gesang','Vocals'),value=>lang=value?'en':'de')

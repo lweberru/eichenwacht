@@ -25,6 +25,20 @@ export const programs = {
   deepFight: [themes[4], themes[5]],
 }
 
+// Use the same local programme for a settlement and each of its quarters.
+// This also keeps the live arrangements in character between recordings.
+const townAreas = {
+  Lichtfurt: 'town', Frostwacht: 'cold', Dornhafen: 'sea', Goldhain: 'hall',
+  Falkenfels: 'town', Weidenbrück: 'forest', Hochquell: 'cold',
+}
+const fieldThemes = {
+  town: 'market', hall: 'crown', forest: 'wood', journey: 'wood', sea: 'coast',
+  cold: 'frost', bog: 'mist', dark: 'mist',
+}
+export function landscapeFor(area) {
+  return fieldThemes[area]
+}
+
 export function sceneFor(p, state) {
   if (!p) return 'gate'
   if (state?.combat) return ['fight', 'frostFight', 'deepFight'][region(p)]
@@ -33,11 +47,11 @@ export function sceneFor(p, state) {
     const ending = state?.voyage?.ending
     return ending === 1 ? 'tavernKeys' : ending === 3 ? 'tavernShore' : 'tavern'
   }
-  if (p.room) return p.room.kind === 'port' ? 'sea' : 'town'
+  if (p.room) return p.room.kind === 'port' ? 'sea' : townAreas[town(p)?.name] ?? 'town'
   if (p.trip) return p.trip.kind === 'port' ? 'sea' : 'journey'
   if (depthAt(p)) return 'depths'
   const place = town(p)
-  if (place) return place.role === 'Hafen' ? 'sea' : 'town'
+  if (place) return place.role === 'Hafen' ? 'sea' : townAreas[place.name] ?? 'town'
   const land = biome(p.x, p.z)
   if (land === 'frost') return 'cold'
   if (land === 'bog') return 'bog'

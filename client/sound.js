@@ -8,7 +8,7 @@ import { rootMusic, rootStage } from './rootMusic.js'
 import { innMusic } from './innMusic.js'
 import { venues } from './provinces.js'
 import { language } from './i18n.js'
-import { sceneFor } from './music.js'
+import { landscapeFor, sceneFor } from './music.js'
 import { species } from './depths.js'
 import { pavingAt } from './streets.js'
 import { road, bank, swimming } from './land.js'
@@ -23,6 +23,7 @@ export function soundscape(host = window) {
     area = 'gate',
     band,
     concert,
+    streaming = false,
     roots, rootLevel = 0, away = true, warned,
     station,
     venueId,
@@ -188,10 +189,15 @@ export function soundscape(host = window) {
       band = orchestra(ctx, host, concert.instrumental, gain, instruments, notify)
       band.load()
     }
-    const stream = concert.schedule(area === 'gate' ? 'gate' : area.startsWith('tavern') ? station : undefined, language())
     const wasPlaying = roots.active
-    if (roots.schedule(rootLevel, away)) return
-    if (!stream) band.schedule(area, wasPlaying)
+    if (roots.schedule(rootLevel, away)) {
+      concert.schedule(undefined, language())
+      return
+    }
+    const program = area === 'gate' ? 'gate' : area.startsWith('tavern') ? station : landscapeFor(area)
+    const stream = concert.schedule(program, language())
+    if (!stream) band.schedule(area, wasPlaying || streaming, concert.finishedPiece)
+    streaming = stream
   }
   function mixLevels() {
     if (!ctx || ctx.state === 'closed') return
@@ -221,6 +227,7 @@ export function soundscape(host = window) {
     roots = null
     concert?.dispose()
     concert = null
+    streaming = false
     band?.dispose()
     band = null
     if (ctx) {

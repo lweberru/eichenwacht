@@ -186,7 +186,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       since = ctx.currentTime
     }
   }
-  function schedule(area, resume = false) {
+  function schedule(area, resume = false, onEnd) {
     follow(area)
     const now = ctx.currentTime
     if (disposed || now < waitUntil) return
@@ -202,6 +202,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       current.bar = 0
       current.track = (current.track + 1) % list.length
       notify()
+      if (scene === area && onEnd?.()) return
     }
     const length = measure(list[current.track], current.bar++, play)
     if (scene?.startsWith('tavern')) {
