@@ -46,6 +46,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.4** aus [f610b26](https://github.com/lweberru/eichenwacht/commit/f610b260a32fbabd4ac71c2352990b49abf918aa) mit gemeinsamer Buchansicht und 16 frei verteilbaren Favoriten pro Schule live. Alle 1.165 Tests bestanden. Chromium mit Touch-Eingaben prüfte auf Deutsch und Englisch die drei Bücher, den Tausch bei voller Leiste, sieben Kampfzauber, freie Gruppierung, Waffenwechsel und die Bodenzielwahl. Zusätzlich wurden Goldzahlung, Schriftrollen, Kriegerlehrbuch und Unterricht geprüft. Ein Test auf einem echten iPad steht noch aus.
+
+Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten unter anderem die geprüften Figuren, erlernten Fähigkeiten, gespeicherten Favoriten, Schnellplätze, Gegenstände und Aufträge überein. Vor und nach dem Neustart enthielten die Leisten der Spielerfiguren nur erlernte Fähigkeiten der jeweiligen Schule und höchstens 16 Einträge. HTTPS und WebSocket meldeten Build `4814dbeefa2d…`. 13 Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
+
+### Favoriten · 1.3.3
+
 Am **24. Dezember 2026** ging **1.3.3** aus [e5900ed](https://github.com/lweberru/eichenwacht/commit/e5900ed59106b73f502003a3ab9a42cde06d6baa) mit gleichmäßig verteilten Favoriten und direktem Tausch im Buch live. Alle 1.163 Tests bestanden. Chromium mit Touch-Eingaben prüfte für beide Schulen den Tausch bei voller Leiste, das Wiederbefüllen einer leeren Gruppe über + und das Zurücksetzen. Die Prüfung auf einem echten iPad steht noch aus.
 
 Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten unter anderem die geprüften Figuren, erlernten Fähigkeiten, gespeicherten Favoriten, Schnellplätze, Gegenstände und Aufträge überein. HTTPS und WebSocket meldeten Build `6c575abf066a…`. Sechs Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
