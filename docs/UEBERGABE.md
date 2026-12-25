@@ -52,6 +52,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.5** aus [83d67dd](https://github.com/lweberru/eichenwacht/commit/83d67dd30a488160dc6441f955680f2035434c5b) live. Die Poststraße führt in Falkenfels und Frostwacht durch die Tore. Bäckerei und Wirtshaus in Falkenfels säumen die Zufahrt. Alle 18.938 bisherigen Weltobjekte behielten ihre Kennungen. Beide Fahrtrichtungen und die freie Durchfahrt in beiden Modellvarianten sind getestet. Der Vergleich der Ortskerne mit ihren Außenvierteln zeigt unverändert viele Wohnhäuser je Ort.
+
+Alle 1.171 Tests bestanden. Chromium prüfte beide Einfahrten in 3D und mit simulierten Touch-Eingaben 18 Tablet-Konfigurationen, die Feuerwand in Blickrichtung bei gehaltener Umschalttaste und Schlafen am eigenen Feuer bis zur Figurenauswahl. Auf dem echten iPad stehen diese Tests noch aus.
+
+Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten die geprüften Spielstände einschließlich Fähigkeiten, Favoriten, Schnellplätzen und Aufträgen überein. HTTPS und WebSocket meldeten Build `358bd3675419…`. 22 Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch geprüft. Der abschließende OpenTofu-Plan zeigte keine weiteren Änderungen.
+
+### Gemeinsames Buch · 1.3.4
+
 Am **25. Dezember 2026** ging **1.3.4** aus [f610b26](https://github.com/lweberru/eichenwacht/commit/f610b260a32fbabd4ac71c2352990b49abf918aa) mit gemeinsamer Buchansicht und 16 frei verteilbaren Favoriten pro Schule live. Alle 1.165 Tests bestanden. Chromium mit Touch-Eingaben prüfte auf Deutsch und Englisch die drei Bücher, den Tausch bei voller Leiste, sieben Kampfzauber, freie Gruppierung, Waffenwechsel und die Bodenzielwahl. Zusätzlich wurden Goldzahlung, Schriftrollen, Kriegerlehrbuch und Unterricht geprüft. Ein Test auf einem echten iPad steht noch aus.
 
 Die private Sicherung wurde per Prüfsumme geprüft und isoliert geladen. Beim Neustart stimmten unter anderem die geprüften Figuren, erlernten Fähigkeiten, gespeicherten Favoriten, Schnellplätze, Gegenstände und Aufträge überein. Vor und nach dem Neustart enthielten die Leisten der Spielerfiguren nur erlernte Fähigkeiten der jeweiligen Schule und höchstens 16 Einträge. HTTPS und WebSocket meldeten Build `4814dbeefa2d…`. 13 Clientdateien, Spielseite mit Diagnose und Handbuch auf Deutsch und Englisch wurden live geprüft. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
