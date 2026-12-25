@@ -92,6 +92,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.17** aus [f388ba8](https://github.com/lweberru/eichenwacht/commit/f388ba8c11e9c1622491e2363c3ded92bb4645dc) mit Build `09be8568e3a7…` live. Der Startpfad umfasst 18 freiwillige Übungen. Auch das normale Auftragsangebot über Miras Sprechtaste zählt. Die Anleitung ist im Auftragsbuch unter Startpfad erreichbar.
+
+1.218 Tests und Handbuchprüfung bestanden. Der zusätzliche Test für die direkte Interaktion mit Mira, Wirtshaus und Poststation lief anschließend in der Startpfad-Suite. Chromium mit Touchsimulation auf Deutsch und Englisch geprüft. Beim schnellen Tippen blieb einmal die Dietrichübung offen. Bei der Wiederholung und im gezielten Test mit 150 ms Abstand wurden beide Rezepte erfolgreich hergestellt. Beim Praxistest auf dem iPad Air auf diesen Wechsel achten.
+
+Sicherungen vor und nach dem Update mit Prüfsumme geprüft. Der bestehende Spielstand wurde isoliert geladen und nach Neustart einschließlich Einführungsfortschritt verglichen. Dienste, HTTPS, WebSocket, acht geänderte Clientdateien und beide Handbücher geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Homepage und Spielton · 1.3.16
+
 Am **25. Dezember 2026** ging **1.3.16** aus [d8ae6b0](https://github.com/lweberru/eichenwacht/commit/d8ae6b0ee7cd24c41c5d203845a3e2193d85bf46) mit überarbeiteter Homepage, durchsuchbarem Handbuch, neuen Übungsansichten, Klang für 24 Spezialangriffe und englischen Aktionsbeschriftungen live. HTTPS und WebSocket bestätigten Build `e4113abf67a9…`.
 
 1.215 Tests und Handbuchprüfung bestanden. Weltsicherung mit Prüfsumme geprüft und isoliert geladen. Die einzige Inventardifferenz entsprach vollständig den Kosten eines inzwischen abgeschlossenen Questschritts. Die übrigen geprüften Felder und Karten blieben erhalten. Mount, Dienste und Sicherungszeitplan aktiv. Abschließender OpenTofu-Plan ohne Änderungen. 40 Clientressourcen, beide Sprachfassungen und Audiostreaming geprüft. Öffentlicher Touchtest in Chromium von der Handbuchsuche zur Hörprobe der Eisblüte sowie vom Vergleich zum Rundgang durch Dornhafen bestanden.

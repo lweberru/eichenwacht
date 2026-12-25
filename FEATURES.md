@@ -12,7 +12,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] Mira, Wirtshaus und Fahrplan, Kraut, Baum, Erz, Fackeln und Dietriche herstellen, Angeln, Mondbrunnen, Standardangriff, Sonderangriff, Sieg, erster Zauber, Licht, Dungeon, Lagerfeuer und Schlaf. Der Besuch der Poststation kostet nichts. Das Schlafen beendet die Sitzung.
 - [x] Türkise Zielmarkierung in Spielwelt und Karten sowie Tastenhilfe für Touch und Maus. Die goldene Geschichte bleibt unabhängig. Eigener Fortschritt je Figur mit Überspringen und Nachholen im Auftragsbuch. Die bisherigen sechs Belohnungen bleiben einmalig.
-- [ ] Praxistest auf dem iPad Air mit einer neuen Figur.
+- [x] 1.218 Tests und Handbuchprüfung bestanden. Zusätzlich direkte Interaktion mit Mira und den Gebäuden getestet. Touchsimulation in Chromium auf Deutsch und Englisch. [Spiel](https://eichenwacht.klue.de/spielen) und [Handbuch](https://eichenwacht.klue.de/handbuch) mit Build `09be8568e3a7…` live geprüft.
+- [ ] Praxistest auf dem iPad Air mit einer neuen Figur, besonders beim raschen Wechsel von Fackel zu Dietrich. Einmal blieb die zweite Übung im Touchtest offen, weitere Versuche einschließlich eines Abstands von 150 ms funktionierten.
 
 ## Homepage, Spezialangriffe und englische Aktionsleiste · 1.3.16
 
