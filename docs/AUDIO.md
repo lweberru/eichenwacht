@@ -1,6 +1,6 @@
 # Eichenwacht · Musik und Sounddesign
 
-**25. Dezember 2026 · H01 bestätigt · H02 Wirtshauslieder aufgenommen und lokal integriert**
+**25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 spielbar · H04 erste Hörproben**
 
 ## Die sieben Schänken · 1.3.6
 
@@ -19,7 +19,7 @@
 - [x] [Vier Titel je Ort](../client/innPrograms.js), [Abspieler](../client/innMusic.js), [Mischungen und Zeitmarken](../client/innSongs/) und [Tests](../tests/innMusic.test.js). Der Client lädt pro aktivem Titel einen Stereomix und die passende kleine Zeitdatei. Pro Sitzung merkt er sich Titel und Position je Schänke. Der Wechsel der Spielsprache behält die Position bei. „Nächstes Stück“ springt zum nächsten Lied. Nach dem vierten beginnt die örtliche Folge erneut.
 - [x] Die Lautstärke bleibt am Musikregler. Dialoge und Spracherkennung senken die Musik wie bisher. Bei Ladeproblemen stehen die bisherigen Instrumentalprogramme einschließlich der Varianten der Hafenquest bereit. Der Bühnentakt folgt der Wiedergabeposition. Die Sängerin reagiert mit Kopf und Schellentrommel auf die Silben, beim Sprechen pausiert die Gesangsgeste.
 - [x] Alle 56 MP3s auf Länge, Pegel, Credits, Zeitmarken, unterschiedliche Melodien und vorhandene Gesangszeilen geprüft. Stichproben angehört. Isolierter Test in Chromium und WebKit mit allen sieben Orten, Sprachwechsel, Rückkehr, Stummschaltung, Titelende und Überspringen. Das private Album liegt als `H02/Wirtshaus/Wirtshaus.html` mit dem Ordner `Lieder` daneben vor. Arbeitsdateien für weitere Fassungen liegen lokal in `work/h02/album/`.
-- [ ] Hörabnahme auf dem iPad Air, insbesondere bei Hintergrundwechsel, Unterbrechungen, Kampfwechsel und Sprachwiedergabe. Die deutsche Aussprache kann einen Akzent haben. Es gibt noch keine Bewegung einzelner Lippenformen. Die Spielwelt läuft weiterhin auf 1.3.5.
+- [ ] Hörabnahme auf dem iPad Air, insbesondere bei Hintergrundwechsel, Unterbrechungen, Kampfwechsel und Sprachwiedergabe. Die deutsche Aussprache kann einen Akzent haben. Es gibt noch keine Bewegung einzelner Lippenformen.
 
 ## H01 · So vergleichen wir
 
@@ -72,13 +72,13 @@ Klassisches Fantasy-Orchester bildet die gemeinsame Sprache. Nordische Klangfarb
 
 ## H02 · Produktion und Wirtshaus
 
-**Stand 25. Dezember 2026.** Der Betreiber hat das Klangbild aller vier H01-Entwürfe bestätigt. Das Hauptthema bleibt orchestral, ein stärkerer Chor ist vorerst keine Vorgabe. Die H01-Aufnahmen sind die Referenz für die Produktion. Das kompakte Studioarrangement in H02 ist ein Technikversuch. Die Spielwelt hat weiterhin den Stand 1.3.5.
+**Stand 25. Dezember 2026.** Der Betreiber hat das Klangbild aller vier H01-Entwürfe bestätigt. Das Hauptthema bleibt orchestral, ein stärkerer Chor ist vorerst keine Vorgabe. Die H01-Aufnahmen sind die Referenz für die Produktion. Das kompakte Studioarrangement in H02 ist ein Technikversuch.
 
 - [x] Den Hornruf aus dem eigenen H01-Entwurf als bearbeitbare Phrase in D-Dorisch arrangiert. Für „Heimkehr der Wacht“ dieselben Melodienoten mit Flöte, Pauken, Glocken und kurzen Streicherakzenten bei höherem Tempo verwendet.
 - [x] A und B mit identischer Partitur, 80 Vierteln pro Minute und denselben Anschlagstärken gerendert. Zufällige Abweichungen im Spiel für diese Messung abgeschaltet. Beide Fassungen nutzen die VSCO-CE-Instrumente aus [dem Quellenverzeichnis](../THIRD_PARTY.md#instrumente-und-musik), Revision `440300901dfe9275fd84e0b7763af1f8443ae62e`, CC0. A nutzt die komprimierte Monobank mit Spielhall, B die lokalen Ausgangsdateien mit eigenen Hüllkurven, Panorama und Stereohall. Der Vergleich umfasst die gesamte Wiedergabekette. Die Spielbank ließ sich bytegleich neu bauen.
 - [x] [Partitur](../tools/audio/score.mjs), [MIDI-Dateien](../tools/audio/midi), Instrumentenkarte und [Mischung](../tools/audio/mix.json) versioniert. Die vier Mixwerte sind Pegel in dB, Panorama, Anschwell- und Ausklangzeit in Sekunden. [Offline-Sampler](../tools/audio/render.py) liest die benötigten SFZ-Regionen der eigenen Exporte. REAPER ist auf dem Arbeitsrechner nicht installiert. Als optionale Schnittstelle dienen MIDI und WAV. Ein Import in REAPER wurde nicht praktisch geprüft.
 - [x] Einen Zinnkrug auf Holz lokal auf der A100 mit dem [CUDA-Modell](../tools/audio/tankard.cu) und separat mit Sound produziert. Die GPU erzeugt reproduzierbare Varianten mit einstellbaren Resonanzen. Der externe Versuch klingt kürzer und holziger. Für einen einzelnen Schlag genügt eine Offline-Berechnung. Im Browser wird keine GPU-Synthese benötigt.
-- [x] Produktionsdaten mit SHA-256 privat im Arbeitsbereich abgelegt. Die eigenen Noten, Text und Programme gehören zum Projekt. H01 und der externe Effekt sind KI-Entwürfe. Die Verwendungsbedingungen für Veröffentlichungen und eine spätere Gesangsaufnahme vor dem Spieleinsatz prüfen. Keine Aufnahme, Stimmkopie, private Studioadresse oder Zugangsdaten ins Repo.
+- [x] Produktionsdaten mit SHA-256 privat im Arbeitsbereich abgelegt. Die eigenen Noten, Text und Programme gehören zum Projekt. H01 und der externe Effekt sind KI-Entwürfe. Die vier ausgewählten H01-Mischungen und die Herkunft der Gesangsstimme sind im Quellenverzeichnis erfasst. Keine Aufnahme, Stimmkopie, private Studioadresse oder Zugangsdaten ins Repo.
 - [ ] H02-Klangvergleich besprechen. Vor der Übernahme Pegel auf kleinen Lautsprechern, Gesangsspur und gewünschte Chorintensität klären. Der Gerätetest auf dem iPad Air ist offen.
 
 ### Hörvergleich H02
@@ -134,16 +134,30 @@ python3 tools/audio/render.py "$d/krug.json" "$VSCO" --vocal "$GESANG"
 
 Der kurze GPU-Effekt entsteht gemäß Kommentar in `tankard.cu` als Mono-Rohdaten. Mit `ffmpeg -f s16le -ar 48000 -ac 1 -i knock.s16le krug.wav` in WAV umwandeln. Für die Quellen der Vergleichsaufnahme dieselben privaten Takes behalten. Technische Abnahme mit 1.172 Spieltests einschließlich Handbuchprüfung, isolierter 3D-Ansicht und Liedblatt in Chromium und WebKit. Impulse dienten ausschließlich zum Test des Imports. Die Mischsoftware verwirft Stille, fehlende Zeilen, falsche Länge, übersteuerte Spitzen und lauten Einsatz im Vorspiel. Tonhöhe, Text und Interpretation müssen nach Gehör bewertet werden.
 
-## H03 · Spielbarer Wurzelkönig
+## H03 · Spielbarer Wurzelkönig und Hörraum
 
-- [ ] Gemeinsames Raster aus Tempo, Takt, Tonart und markierten Übergängen definieren. Getrennte, gleich lange Spuren aus derselben Partitur für Grundstimmung, Puls, Schlagwerk und Orchesterhöhepunkt exportieren. Schleifen an den Nähten und Ausklänge separat prüfen.
-- [ ] Bestehende Bosswerte in [server/worldboss.js](../server/worldboss.js) verwenden. Annäherung mit tiefer Textur, Kampfbeginn mit Streichern, bei höchstens 65 % stärkeres Schlagwerk, bei höchstens 30 % volle Besetzung. Im Hörstück sind dies feste Zeitpunkte, im Spiel löst der Zustand die Übergänge aus.
-- [ ] Spuren im Web-Audio-Zeitplan synchron einblenden. Bei übersprungenen Phasen direkt zum gültigen Zustand wechseln. Warnungen sofort auslösen. Sieg nur bei bestätigtem Tod des Bosses. Bei Flucht, eigener Niederlage, Gebietswechsel oder Verbindungsabbruch kontrolliert ausblenden.
-- [ ] Zehn-Minuten-Kampf, sehr schneller Sieg, Wiedereinstieg und Gruppen mit vier Figuren testen. Rückkehr zum regionalen Stück am nächsten passenden Takt. Keine Änderungen an Schaden, Kampfregeln oder Bosszeiten.
+- [x] [Anmeldung](../client/gate.js) und [Figurenwahl](../client/innMusic.js) teilen einen Stream. Die H01-Aufnahmen „Der Eid unter der Eiche“ (90 s), „Lichtfurt“ (60 s) und „Der Wurzelkönig“ (90 s) wechseln automatisch oder per Knopf. Die bisherige Instrumentenbank bleibt bei fehlendem Stream verfügbar.
+- [x] [Hörraum](../client/listening.js) unter `/#hoerraum` auf Deutsch und Englisch, mit zusätzlicher Drachenhort-Szene. Alle 28 Wirtshauslieder stehen in beiden Sprachen zur Verfügung. Beim Wechsel der Rubrik oder Start des Trailers stoppt der Player. Kein Audioladen beim Seitenaufruf.
+- [x] [Partitur](../tools/audio/roots.mjs) und [Export](../tools/audio/root_mix.py) in D-Dorisch, 120 Viertel pro Minute, 4/4-Takt, 24 Takte pro Schleife. Eine Viertelsekunde Überhang und eine gemeinsame Zeitmarke vor dem Einstieg gleichen MP3-Vorlauf aus. Der Nachhall am Schleifenende ist in den Anfang eingemischt. Alle vier Schleifen sind exakt 48 Sekunden lang. Die größte Sprungweite am Schnitt der dekodierten Spuren lag unter 0,003 bei Vollaussteuerung 1.
+- [x] [Abspieler](../client/rootMusic.js) für Spiel und Hörraum. Bis 48 m ist die Grundstimmung hörbar. Bis 38 m kommen bei angeschlagenem Boss die Streicher dazu, ab 65 und 30 Prozent Schlagwerk und volle Besetzung. Die Übergänge nutzen die nächste Taktgrenze. Der Sieg folgt der bestätigten Weltbossmeldung. Die zwölf Sekunden lange „Heimkehr der Wacht“ greift den Hornruf wieder auf. Die zusätzliche Warnung vor dem Weltenbeben aller Weltbosse liegt am Effektregler und erklingt sofort. Keine Änderungen an der Simulation.
+- [x] [Tests](../tests/rootMusic.test.js) mit vier Figuren und ihren Serverzuständen, zehn Minuten simulierter Audiouhr, Phasensprung, Abbruch, Wiedereinstieg, schneller Sieg und Ladefehler. Hörraum mit simuliertem Touch in Chromium und WebKit, Anmeldung bis zur Figurenwahl mit lokalem Testkonto in Chromium geprüft.
+- [ ] Zehn Minuten auf dem echten iPad gegen den Boss spielen. Insbesondere Lautstärke der Warnung, Rückkehr zur Gebietsmusik und Speicher prüfen. Die fünf Aufnahmen laden gemeinsam rund 3,3 MiB. Bei 48 kHz sind es rechnerisch rund 59 MiB dekodierter Audiodaten. Die Daten werden beim Verlassen freigegeben.
+
+Für einen neuen lokalen Export einen leeren Ausgabeordner und die H02-Bibliothek verwenden. Die Skripte benötigen FFmpeg, NumPy und miniaudio.
+
+```sh
+mkdir -p "$d"
+node tools/audio/roots.mjs "$d"
+python3 tools/audio/root_mix.py "$d" "$VSCO" client/rootKing
+python3 tools/audio/foley.py client/foley
+```
 
 ## H04 · Effektbibliothek und Raum
 
-- [ ] Zuerst Drachenatem, Flügelschlag, Brüllen, Feuerstoß, Schwert, Treffer, Schritte und Hallfahnen einzeln aufnehmen oder erzeugen. Einen hörbaren Angriff in Vorbereitung, Bewegung, Kontakt und Ausklang aufteilen. Bei häufigen Geräuschen 5 bis 12 Varianten anstreben und direkte Wiederholungen vermeiden.
+- [x] Acht [Geräusche im Hörraum](../tools/audio/foley.py) mit je fünf Varianten. Drachenatem, Flügelschlag, Brüllen, Feuerstoß, Schwert, Bogenschuss, Treffer und Schritte auf Stein. Ein erneuter Druck spielt eine andere Variante ab.
+- [ ] Hörabnahme und Einbau in die jeweiligen Aktionen. Die erste Bibliothek ist nur in der Vorschau aktiv.
+
+- [ ] Weitere Schritte und getrennte Hallfahnen erzeugen. Einen hörbaren Angriff in Vorbereitung, Bewegung, Kontakt und Ausklang aufteilen. Bei häufigen Geräuschen 5 bis 12 Varianten anstreben und direkte Wiederholungen vermeiden.
 - [ ] Krieger über Metall, Gewicht und Rüstung, Jäger über Sehne, Luft und Einschlag, Magier über Aufladung, Element und Nachklang unterscheiden. Schritte nach Stein, Holz, Schnee, Gras und Wasser auswählen. Treffer an bestehende Kontaktzeiten binden.
 - [ ] Entfernung und Richtung relativ zur Kamera abbilden. Wände und geschlossene Tore dämpfen nahe Quellen. Einen gemeinsamen Hall pro Raum erproben. Warnung vor Weltenbeben und eigener Treffer bleiben auch in Gruppen klar hörbar.
 - [ ] Gleichzeitig hörbare Stimmen begrenzen. Priorität für Warnungen, eigene Aktionen, dann Gruppenmitglieder und nahe Gegner, zuletzt Umgebung. Bei hoher Last zuerst entfernte Details reduzieren. Sprache, Mikrofon und aktuelle Lautstärkeregler erhalten.

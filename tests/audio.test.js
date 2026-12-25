@@ -337,3 +337,20 @@ test('Tactical combat telegraphs, impacts, dodge, interrupt, counter, shield-blo
   audio.effect('swing', 2, { weapon: 'blade', slot: 1, ms: 1080 })
   assert.ok(ctx.notes >= beforeGuard + 6, 'Klingenwall should add metallic shield resonance')
 })
+
+test('Worldquake warns immediately once per cast with music off, including other world bosses', () => {
+  const { audio, contexts } = player()
+  audio.volume('music',0)
+  audio.start()
+  const ctx = contexts[0]
+  const p = {x:1,z:0}
+  const state = {me:p,now:111,boss:{quake:{until:2111}}}
+  const n = ctx.notes
+  audio.follow(p,'sun',false,state)
+  assert.equal(ctx.notes,n+3)
+  audio.follow(p,'sun',false,state)
+  assert.equal(ctx.notes,n+3)
+  state.boss.quake.until += 5000
+  audio.follow(p,'sun',false,state)
+  assert.equal(ctx.notes,n+6)
+})

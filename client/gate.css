@@ -172,6 +172,7 @@
   background: #101a21e0;
   border-radius: 9px;
 }
+#load .sound-strip #gate-sound { flex-basis: 100% }
 #load .sound-strip button {
   min-height: 44px;
   margin: 0;

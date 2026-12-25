@@ -18,6 +18,10 @@ Die Stücke in [songbook.js](client/songbook.js) und [battle.js](client/battle.j
 
 [tools/orchestra.py](tools/orchestra.py) enthält die Auswahl und die Originalpfade. Das Skript kürzt die Töne, gleicht Pegel und Stimmung an und erstellt aus dem lokalen Quellbestand die MP3 mit dem zugehörigen Verzeichnis `client/samples.js`. Zum Spielen ist kein Download bei einem Dritten nötig. Für eine neue Instrumentenbank die Versionsnummer in der Adresse der MP3 in [orchestra.js](client/orchestra.js) erhöhen.
 
+### Hörraum und Wurzelkönig
+
+Die vier für Eichenwacht erzeugten Aufnahmen in `client/recordings/` sind KI-generiert. Die interaktive Musik in `client/rootKing/` ist eine separate eigene Komposition mit den oben aufgeführten freien Instrumenten. [Partitur](tools/audio/roots.mjs) und [Mischung](tools/audio/root_mix.py) enthalten auch die Siegesfassung des Eichenwacht-Motivs. Die [Geräusche](tools/audio/foley.py) in `client/foley/` sind synthetisch erzeugte Originaleffekte.
+
 ### Wirtshauslieder
 
 **Gesang mit CHiAKi (DiffSinger)**, Stimme von Suzukaze Chiaki. Die 28 eigenen Lieder in [client/innSongs](client/innSongs/) liegen als deutsche und englische Stereomischungen mit Begleitung aus den oben genannten Instrumenten vor. Bei Weitergabe die Nennung der Singstimme beibehalten, etwa im Abspann, in der Beschreibung oder auf einer zugehörigen Seite. Es gelten die [Bedingungen für CHiAKi](https://chiaki.ch/en/character/chiaki) der verwendeten Version 1.8.3. Die Stimmbibliothek ist nicht Bestandteil des Spiels.

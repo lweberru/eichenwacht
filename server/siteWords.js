@@ -52,6 +52,11 @@ export const english = {
   "Musik und Stimmen": "Music and voices",
 
   // Homepage
+  "Im": "In the",
+  "Hörraum": "Listening room",
+  "Musik &amp; Geräusche": "Music &amp; sounds",
+  "So klingt Eichenwacht": "The sound of Eichenwacht",
+  "Hör die Titelmusik, besuche die sieben Schänken oder bestimme selbst, wann im Kampf die Trommeln einsetzen.": "Hear the main theme, visit the seven inns or choose when the drums come in during battle.",
   "Eichenwacht – Kostenloses 3D-Browser-Rollenspiel auf Deutsch und Englisch": "Eichenwacht – Free 3D browser RPG in English and German",
   "Spiele Eichenwacht kostenlos direkt im Browser auf PC, Mac und iPad: offene 3D-Fantasywelt auf Deutsch und Englisch mit freier Spracheingabe für Zauber und echte Gespräche mit KI-Charakteren &amp; Bewohnern mit eigener Stimme, 47 Fertigkeiten, Dungeons, Häusern und Booten.": "Play Eichenwacht for free in your browser on PC, Mac or iPad. Cast spells by voice, talk to townsfolk and AI adventurers, master 47 skills, explore dungeons and build homes and boats.",
   "de_DE": "en_US",
@@ -475,7 +480,7 @@ export const english = {
   "In der Welt triffst du auf eigenständige KI-Abenteurer mit eigenen Stimmen und Lebensgeschichten. Sprich sie im lokalen Chat oder per Stimme an – sie reagieren frei auf deine Fragen und Bitten.": "Meet independent AI adventurers with their own voices and life stories. Ask a question or make a request in local chat or by voice.",
   "8. Klang, Grafik &amp; automatische Updates": "8. Sound, graphics &amp; automatic updates",
   "Musik &amp; Stimmen:": "Music and voices.",
-  "Eichenwacht besitzt eigene Orchesterkompositionen und Sprachausgabe. Ton und Musik starten erst auf der Spielseite – niemals unerwartet auf der Startseite. Unter": "Eichenwacht has an original orchestral score and spoken dialogue. Sound and music start when you open the game. The homepage stays silent. Press",
+  "startest du Hörproben selbst. Bei der Anmeldung und in der Figurenwahl beginnt das Musikprogramm mit „Der Eid unter der Eiche“. Über „Nächstes Stück“ wechselst du den Titel. Unter": "you can start each preview yourself. Login and character selection open with “The Oath Beneath the Oak”. Use “Next track” to skip ahead. Press",
   "regelst du Musik, Effekte und Stimmen getrennt.": "to adjust music, effects and voices separately.",
   "Grafikstufen:": "Graphics quality.",
   "Grafik": "Graphics",

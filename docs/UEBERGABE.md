@@ -8,9 +8,9 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## In Arbeit · Musik und Sounddesign
 
-[Hörproben und Arbeitsplan](AUDIO.md) · H01 bestätigt. Entwicklungsstand 1.3.6 enthält 28 Wirtshauslieder auf Deutsch und Englisch mit CHiAKi (DiffSinger). Die fünfköpfige Band spielt pro Ort vier exklusive Titel. Die Simulationswelt und Spielstände bleiben unverändert. Einstieg über `client/innPrograms.js`, `client/innMusic.js`, `client/sound.js` und `tests/innMusic.test.js`. Die fertigen Mischungen mit Zeitmarken liegen in `client/innSongs/`. Gesangsbibliotheken, Einzelspuren und Studioprojekte bleiben privat. Der lokale Hörvergleich liegt in `H02/Wirtshaus/Wirtshaus.html`.
+[Hörproben und Arbeitsplan](AUDIO.md) · 1.3.7 ergänzt den Hörraum unter `/#hoerraum`, die gemeinsame Musik von Anmeldung und Figurenwahl sowie den adaptiven Wurzelkönig. Einstieg über `client/listening.js`, `client/innMusic.js`, `client/rootMusic.js` und `client/sound.js`. Die sieben Wirtshäuser spielen je vier eigene Lieder mit CHiAKi (DiffSinger) auf Deutsch und Englisch. Gesangsbibliotheken und Gesangsprojekte bleiben privat.
 
-Alle 1.176 automatisierten Tests in drei Blöcken bestanden. Das Album und der Spielton wurden unter Chromium und WebKit geprüft. Als Nächstes auf einem echten iPad Air die Verständlichkeit der Strophen, Lautstärke und Wiederaufnahme nach Unterbrechungen beurteilen. Vor dem Live-Update Sicherung und Freigabe berücksichtigen. Live ist weiterhin 1.3.5. Die nächsten Musikarbeiten ab H03 sind davon unabhängig.
+Nächster Schritt für H04 ist die Hörabnahme der ersten acht Geräusche mit je fünf Varianten und die Anbindung an die Spielaktionen. Das Spiel hat weiterhin seine bisherigen Effektklänge plus die neue Warnung vor Weltenbeben. Für H05 stehen Messungen auf einem echten iPad Air aus. Die Szenen im Hörraum lassen sich auf dem Gerät ohne Anmeldung testen.
 
 ## Ortseingänge und Tablet-Bedienung · 1.3.5
 
@@ -57,6 +57,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **25. Dezember 2026** ging **1.3.6** aus [96970b7](https://github.com/lweberru/eichenwacht/commit/96970b7419eb2b3cacb2a228a8daa1865263bb42) live. Vier exklusive Lieder pro Wirtshaus mit CHiAKi, 68:48 Minuten je Sprache. 1.176 automatisierte Tests bestanden. Private Sicherung mit Prüfsumme und isoliertem Laden geprüft. Spielstände nach dem Neustart verglichen. 119 Dateien einschließlich aller 56 Aufnahmen und ihrer Zeitmarken stimmten bytegenau überein. HTTPS und WebSocket bestätigten Build `1bf9fadecfad…`, Dienste aktiv, abschließender OpenTofu-Plan ohne Änderungen.
+
+### Ortseingänge und Tablet-Bedienung · 1.3.5
 
 Am **25. Dezember 2026** ging **1.3.5** aus [83d67dd](https://github.com/lweberru/eichenwacht/commit/83d67dd30a488160dc6441f955680f2035434c5b) live. Die Poststraße führt in Falkenfels und Frostwacht durch die Tore. Bäckerei und Wirtshaus in Falkenfels säumen die Zufahrt. Alle 18.938 bisherigen Weltobjekte behielten ihre Kennungen. Beide Fahrtrichtungen und die freie Durchfahrt in beiden Modellvarianten sind getestet. Der Vergleich der Ortskerne mit ihren Außenvierteln zeigt unverändert viele Wohnhäuser je Ort.
 

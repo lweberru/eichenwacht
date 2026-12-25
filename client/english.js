@@ -2798,6 +2798,8 @@ export const english = {
   "Nutze /verbrauch an oder /verbrauch aus": "Use /costs on or /costs off",
   "Nutze an einer Eisenader die Spitzhacke, bis das Erz im Gepäck ist": "Use the pickaxe at an iron vein until the ore is in your backpack",
   "Nächster Hinweis": "Next clue",
+  "Heimkehr der Wacht": "Return of the Watch",
+  "Der Eid unter der Eiche": "The Oath Beneath the Oak",
   "Nächstes Stück": "Next track",
   "Nächstes Ziel benutzen": "Interact with nearest target",
   "O → Spracheingabe": "O → Voice input",

@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.7** · Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du Musik und Geräusche ohne Anmeldung ausprobieren. Beim Wurzelkönig wählst du selbst die Kampfphase. Im Spiel verändert sich die Musik mit dem Kampf.
+
 **Neu in 1.3.6** · Sieben Wirtshäuser spielen jeweils vier eigene Lieder mit Gesang von CHiAKi (DiffSinger). Die Band singt in der gewählten Spielsprache. [Alle Titel und Spielzeiten](docs/AUDIO.md).
 
 **Neu in 1.3.5** · Am Adlertor in Falkenfels und am Frosttor in Frostwacht führt die Poststraße zwischen den Pfeilern hindurch. In Falkenfels stehen Bäckerei und Wirtshaus auf gegenüberliegenden Straßenseiten.
@@ -300,7 +302,7 @@ Der Spielserver spricht die Texte mit [Piper und den Sprachmodellen MLS für Deu
 
 ## Musik
 
-Tippe auf der Startseite auf **Spielton starten** oder ins Anmeldefeld. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
+Tippe bei der Anmeldung auf **Spielton starten** oder ins Anmeldefeld. Das Programm beginnt mit „Der Eid unter der Eiche“. Über **Nächstes Stück** wechselst du zu „Lichtfurt“ und „Der Wurzelkönig“. Wenn du zur Figurenwahl wechselst, läuft der Titel weiter. Neben dem Notensymbol steht der aktuelle Titel. Im Spiel öffnest du über **Porträt → Einstellungen** oder **O** den Abschnitt **Lautstärke**. Dort wechselt **Nächstes Stück** innerhalb der Auswahl für deinen Aufenthaltsort. Mit dem Regler **Musik** kannst du die Begleitung unabhängig von Stimmen, Wetter und Effekten leiser stellen.
 
 Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie und Gegenstimme wechseln zwischen den Instrumenten. Im letzten Abschnitt kehrt das erste Motiv in einer anderen Besetzung zurück. Im Wirtshaus spielt eine fünfköpfige Band ihr eigenes Programm. Unter **O** regelt Musik die Band, die Umgebungslautstärke das Stimmengewirr und die klirrenden Krüge.
 
@@ -319,6 +321,8 @@ Die sechzehn Stücke für Erkundung und Aufenthalt haben je 32 Takte. Melodie un
 | Verlies | Asche unter Stein, danach Ruf aus der Tiefe |
 
 Kurze Wege über eine Gebietsgrenze unterbrechen das Stück nicht. Bei Gefahr setzen die sechs regionalen Kampfstücke sofort ein. Wenn du im selben Gebiet bleibst, setzt die Erkundungsmusik anschließend beim nächsten Takt fort. Ein Neustart des Spieltons setzt die Stückfolge zurück.
+
+Beim Wurzelkönig hörst du zuerst tiefe Streicher und Horn. Sobald der Boss im Nahbereich Schaden nimmt, kommen rhythmische Streicher hinzu. Bei 65 Prozent Leben setzt das Schlagwerk ein, bei 30 Prozent das volle Orchester. Bei einem Weltenbeben hörst du drei kurze Warntöne, auch wenn nur der Effektregler aufgedreht ist. Die Siegesmusik „Heimkehr der Wacht“ erklingt nach dem bestätigten Sieg. Bei fehlender Verbindung zur Musikbibliothek spielt die bisherige regionale Musik weiter.
 
 Die [Instrumentenaufnahmen](THIRD_PARTY.md#instrumente-und-musik) lädt der Browser in einer gemeinsamen Datei von rund 2,9 MB. Falls sie nicht verfügbar ist, spielt er die Stimmen mit einfacheren Klängen. **Spielton neu starten & testen** versucht erneut, die Instrumente zu laden.
 

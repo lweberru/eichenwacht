@@ -1,3 +1,4 @@
+import { overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 
 // One streaming element per audio context. The browser handles range requests.
@@ -42,7 +43,7 @@ export function innMusic(ctx, host, output, gain, notify) {
   function select(station, lang, skip = false) {
     if (!skip && current?.station === station && current?.lang === lang) return
     stop()
-    const list = innPrograms[station]
+    const list = station === 'gate' ? overtures : innPrograms[station]
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
@@ -53,7 +54,7 @@ export function innMusic(ctx, host, output, gain, notify) {
     const song = list[cursor.index]
     const entry = { station, lang, song, cursor, grace: ctx.currentTime + 0.8 }
     current = entry
-    const path = './innSongs/' + song.id + lang
+    const path = song.path || './innSongs/' + song.id + lang + '.mp3'
     try {
       if (!source) {
         audio = new host.Audio()
@@ -81,9 +82,9 @@ export function innMusic(ctx, host, output, gain, notify) {
         entry.failed = true
         audible(false)
       }
-      audio.src = new URL(path + '.mp3', import.meta.url).href
+      audio.src = new URL(path, import.meta.url).href
       play()
-      host.fetch?.(new URL(path + '.json', import.meta.url))
+      if (!song.path) host.fetch?.(new URL(path.replace(/mp3$/, 'json'), import.meta.url))
         .then((r) => r.ok ? r.json() : null)
         .then((data) => { if (entry === current) entry.timing = data })
         .catch(() => {}) // Missing animation data must never stop the music.
@@ -130,7 +131,7 @@ export function innMusic(ctx, host, output, gain, notify) {
       return playing || !!(current && !current.failed && !blocked && ctx.currentTime < current.grace)
     },
     activate() { if (blocked) play() },
-    title: () => playing ? current.song[current.lang] + ' · CHiAKi' : '',
+    title: () => playing ? current.song[current.lang] + (current.song.path ? '' : ' · CHiAKi') : '',
     dispose() {
       stop()
       source?.disconnect()

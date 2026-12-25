@@ -254,6 +254,10 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
   assert.match(preview, /\bcontrols\b/)
   assert.doesNotMatch(preview, /\bautoplay\b/)
   assert.match(homeHtml, /"duration": "PT27S"/)
+  // The listening room has no autoplay or eager downloads.
+  assert.match(homeHtml, /href="#hoerraum"/)
+  assert.match(homeHtml, /<audio preload="none" controls hidden><\/audio>/)
+  assert.ok(!homeHtml.includes('.mp3'))
   // Homepage must NOT load the game engine or audio scripts.
   assert.ok(!homeHtml.includes('client.js'))
   assert.ok(!homeHtml.includes('sound.js'))
@@ -332,6 +336,9 @@ test('HTTP server serves player homepage, /spielen, manual, legal pages, SEO, Ra
 
   // Video Range streaming (206 Partial Content for Safari/iPad compatibility)
   for (const [asset, expectedType] of [
+    ['/recordings/oath.mp3', 'audio/mpeg'],
+    ['/rootKing/crown.mp3', 'audio/mpeg'],
+    ['/foley/wing.mp3', 'audio/mpeg'],
     ['/art/vorschau.webm?v=110', 'video/webm'],
     ['/art/vorschau.mp4?v=110', 'video/mp4'],
   ]) {

@@ -1144,7 +1144,7 @@ kbd {
   }
 }
 
-@media (min-width: 641px) and (max-width: 900px) {
+@media (min-width: 641px) and (max-width: 1100px) {
   .topbar-inner {
     flex-wrap: wrap;
     padding-block: 10px;
@@ -1213,4 +1213,59 @@ kbd {
   .hero h1 {
     font-size: clamp(1.7rem, 9.1vw, 2.15rem);
   }
+}
+
+/* The listening room works independently of the 3D client. */
+#hoerraum { padding-top: 12px; scroll-margin-top: 90px }
+.listening {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.listening [hidden] { display: none }
+.record {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 340px;
+  padding: clamp(18px, 3vw, 36px);
+  background: linear-gradient(transparent, #071014bf 54%, #071014f5), var(--cover, url(/home/schlosspark.jpg)) center/cover;
+}
+.record audio { width: 100%; color-scheme: dark }
+.record h3 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 2rem); text-shadow: 0 2px 6px black }
+.record small { background: #0c151ac9; padding: 3px 9px; color: var(--gold-bright); letter-spacing: .07em }
+.collection { padding: clamp(15px, 2.4vw, 32px); min-width: 0 }
+.collection p { margin: 16px 0 0; color: var(--ink-muted); font-size: .9rem }
+.listen-modes, .listen-options { display:flex; flex-wrap:wrap; gap: 6px }
+.listen-options:not(:empty) { margin-top: 12px }
+.listen-tracks { margin-top:16px; display:grid; gap: 6px }
+.listen-tracks.compact { grid-template-columns: repeat(2, 1fr) }
+.collection button, .collection select {
+  color: var(--ink);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  padding: 9px 12px;
+  min-height: 44px;
+  font: inherit;
+  font-size: .94rem;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.collection button[aria-pressed=true], .collection button:hover { color: var(--gold-bright); border-color: var(--gold); background: #423725 }
+.listen-modes button { flex: 1 1 auto; font-weight: bold }
+.listen-tracks button { display: flex; align-items:center; text-align:left; gap: 12px }
+.listen-tracks button::before { content:'▶'; color: var(--gold); font-size: .75rem }
+.listen-tracks button[aria-pressed=true]::before { content:'♫' }
+@media (max-width: 840px) {
+  .listening { grid-template-columns: minmax(0, 1fr) }
+  .record { min-height: 218px }
+  .listen-modes { display:grid; grid-template-columns:1fr 1fr }
+  .collection button { padding: 8px; font-size: .875rem }
+  .listen-tracks button { gap: 6px }
 }

@@ -186,7 +186,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       since = ctx.currentTime
     }
   }
-  function schedule(area) {
+  function schedule(area, resume = false) {
     follow(area)
     const now = ctx.currentTime
     if (disposed || now < waitUntil) return
@@ -194,7 +194,7 @@ export function orchestra(ctx, host, output, gain, library, notify) {
       scene?.startsWith('tavern') || wanted?.startsWith('tavern')
     // Ignore brief border crossings. Change landscape at a bar line, but
     // answer combat on the next scheduler tick even in a slow movement.
-    if (scene !== wanted && (immediate || (now - since >= 2.4 && next <= now + 0.48))) change(wanted)
+    if (resume || (scene !== wanted && (immediate || (now - since >= 2.4 && next <= now + 0.48)))) change(wanted)
     if (next < now) next = now + 0.035
     if (next > now + 0.48) return
     const list = programs[scene]

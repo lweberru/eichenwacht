@@ -124,7 +124,7 @@ export function gate(transmit, leave, audio) {
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${languagePicker()}${inner}<div id="account-error" role="alert"></div></div>
- <div class="sound-strip">${button('Spielton starten', 'playSound')}<span role="status" id="gate-sound"></span></div>
+ <div class="sound-strip">${button('Spielton starten', 'playSound')}${button('Nächstes Stück', 'nextMusic')}<span role="status" id="gate-sound"></span></div>
  <div class="world-status"><i></i>Lichtfurt &nbsp; · &nbsp; <span data-online>${online}</span> online</div><div class="legal"><a href="/">Startseite</a> · <a href="/handbuch">Handbuch</a> · <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Lizenz</a> · <a href="https://github.com/lweberru/eichenwacht/blob/main/THIRD_PARTY.md" target="_blank" rel="noopener noreferrer">Drittanbieter</a></div></div>`
     soundButton()
     root.scrollTop = 0
@@ -360,6 +360,11 @@ export function gate(transmit, leave, audio) {
     if (op === 'admin' && mode === 'admin' && q('.traveller[data-edited]')) {
       if (!confirm('Ungespeicherte Eingaben zu KI-Figuren verwerfen und neu laden?')) return
       for (const form of root.querySelectorAll('.traveller')) delete form.dataset.edited
+    }
+    if (op === 'nextMusic') {
+      if (!audio.levels.music) audio.volume('music', 0.43)
+      audio.start()
+      return audio.nextSong()
     }
     if (op === 'playSound') {
       if (!Object.values(audio.levels).some(Boolean)) audio.reset()

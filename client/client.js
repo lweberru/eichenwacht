@@ -472,7 +472,7 @@ function connect() {
       finds.discovery(m.discovery)
     } else if (m.worldMessage) {
       announce(m.worldMessage)
-      audio.signal(m.worldMessage.phase)
+      audio.signal(m.worldMessage.phase, m.worldMessage)
     } else if (m.folio) {
       ui.folio(m.folio)
     } else if (m.log) {

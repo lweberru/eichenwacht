@@ -123,3 +123,5 @@ refresh()
 setInterval(() => {
   if (!document.hidden) refresh()
 }, 30_000)
+
+if (document.querySelector('#hoerraum')) import('./listening.js')
