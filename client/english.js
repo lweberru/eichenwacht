@@ -2800,6 +2800,7 @@ export const english = {
   "Nächster Hinweis": "Next clue",
   "Heimkehr der Wacht": "Return of the Watch",
   "Der Eid unter der Eiche": "The Oath Beneath the Oak",
+  "Schritte & Hufe": "Footsteps & hooves",
   "Raumklang an": "Spatial effects on",
   "Raumklang aus": "Spatial effects off",
   "Nächstes Stück": "Next track",

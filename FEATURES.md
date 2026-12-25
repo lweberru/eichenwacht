@@ -1,12 +1,20 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.9 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Entwicklungsstand 1.3.10 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Bewegungsgeräusche und Aussetzer · 1.3.10
+
+- [x] Schritte auf allen Untergründen, Schwimmen, Klettern und Hufe klingen sanfter. Ein eigener Regler mit Schalter speichert die Wahl im Browser. Kampf und Warnungen bleiben unabhängig davon hörbar.
+- [x] Die [Leistungsanzeige](README.md#die-grafik-vergleichen) zeigt beim langsamsten Bild die Zeitanteile, die längste Timerpause und die Anzahl der verarbeiteten Weltupdates. Empfang und Weltzeit sind paarweise vergleichbar. Die größte Positionskorrektur steht in Metern daneben.
+- [x] Die Umgebungssuche läuft bei der Zusammenstellung der sichtbaren Aktionen im Freien nur einmal pro Bild. Grafikstufen und Sichtweiten bleiben gleich.
+- [x] 1.197 Tests einschließlich Handbuchprüfung bestanden. Verzögerte Paketzustellung, pausierte Bildausgabe und blockierte JavaScript-Ausführung in Chromium getrennt nachgestellt.
+- [ ] Auf dem iPad Air den nächsten Aussetzer bei hoher Grafikstufe erfassen und die auffällige Phase gezielt nachstellen.
 
 ## Musik für Orte und Landschaften · 1.3.9
 

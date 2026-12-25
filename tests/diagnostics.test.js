@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { measurements, performanceMeter } from '../client/performanceMeter.js'
+import { hitchMeter, measurements, performanceMeter } from '../client/performanceMeter.js'
 import { stepMeter } from '../server/diagnostics.js'
 
 test('Server samples only on request, bounds echo frequency and keeps separate peaks', () => {
@@ -161,4 +161,63 @@ test('Opt-in hooks the renderer and ignores suspended frames and state packets',
   assert.equal(typeof ui.performanceMeter(renderer, true), 'function')
   assert.ok(label.hidden)
   ui.performanceMeter(renderer, false)
+})
+
+test('A slow frame retains its own timings, including the gap before the next callback', () => {
+  const meter = hitchMeter()
+  meter.begin(0, false)
+  meter.begin(1000, true)
+  meter.phase('scene', 1023, true)
+  meter.phase('gl', 1065)
+  meter.phase('hud', 1070)
+  meter.phase('sound', 1071)
+  meter.packetWork(7)
+  meter.begin(1160, false)
+  meter.phase('scene', 1220)
+  meter.begin(1240, false)
+  const report = meter.summary(4160, 'de')
+  assert.match(report, /Kampf 160 ms · vor 3 s · WS 7 · Rest 82/)
+  assert.match(report, /Szene 23 · GL 42 · HUD 5 · Ton 1/)
+  assert.match(report, /Timer 160 ms · Pakete 0 · Schatten/)
+  assert.match(meter.summary(31161, 'en'), /Frame 80 ms/)
+  assert.equal(meter.summary(31240, 'en'), '')
+})
+
+test('Paired arrival and game clocks reveal delayed packets even with regular frames', () => {
+  const meter = hitchMeter()
+  meter.begin(0)
+  meter.packet(900, 0)
+  meter.begin(1000)
+  meter.packet(1005, 40000)
+  meter.packet(1145, 40050)
+  meter.packet(1150, 40100)
+  meter.correction(1148, .26)
+  meter.correction(1151, .02)
+  assert.match(meter.summary(1200, 'de'), /Empfang\/Welt 140\/50 · Korr 0,26 m/)
+  meter.packet(1350, 40300)
+  assert.match(meter.summary(1400, 'en'), /Receive\/world 200\/200 · Corr 0.26 m/)
+  meter.reset()
+  meter.begin(90000)
+  meter.begin(91000)
+  meter.packet(91002, 130000)
+  assert.equal(meter.summary(91005, 'de'), '')
+  meter.correction(91006, .48)
+  assert.match(meter.summary(91010, 'de'), /Korr 0,48 m/)
+  assert.equal(meter.summary(121006, 'de'), '')
+})
+
+test('A blocked browser timer and missed display frames have different signatures at the same FPS', () => {
+  const meter = hitchMeter()
+  meter.begin(0)
+  meter.begin(1000, true)
+  meter.musicWork(5)
+  meter.timer(1024)
+  meter.timer(4486)
+  meter.packet(4487, 1000)
+  meter.begin(4490)
+  for (let t = 4500; t < 4690; t += 24) meter.timer(t)
+  for (let t = 4500; t < 4690; t += 50) meter.packet(t, t)
+  meter.begin(4690)
+  assert.match(meter.summary(4800, 'de'), /Ton 5\nTimer 3462 ms · Pakete 1/)
+  assert.match(meter.summary(34500, 'en'), /Timer 24 ms · Updates 4/)
 })

@@ -31,16 +31,22 @@ export function priority(p, party, event, d) {
   return d < 8 ? 2 : 1
 }
 
-export function acoustics(ctx, host, output, gain) {
+export function acoustics(ctx, host, output, gain, footsteps) {
   const banks = effectBanks(ctx,host)
   const voices = new Set()
   let player, party, horizontal, hall, room, lastScene, lastEntities, peak = 0
+  function disconnectHall() {
+    if (!hall) return
+    footsteps?.level.disconnect(hall)
+    hall.disconnect()
+    hall = undefined
+  }
   function clear() {
     for (const voice of voices) voice.stop()
-    hall?.disconnect()
-    hall = room = player = lastScene = lastEntities = party = undefined
+    disconnectHall()
+    room = player = lastScene = lastEntities = party = undefined
   }
-  function follow(p,state,axis) {
+  function follow(p,state,axis,loadSteps = true) {
     if (!p) { if (player) clear(); return }
     player = p
     party = state?.party
@@ -52,17 +58,17 @@ export function acoustics(ctx, host, output, gain) {
       const next = p.room ? (p.room.stone || p.room.royal ? 'hall' : 'timber') : scene?.theme
       if (next !== room) {
         room = next
-        hall?.disconnect()
-        hall = undefined
+        disconnectHall()
         if (rooms[room] && ctx.createConvolver) {
           hall = ctx.createConvolver()
+          footsteps?.level.connect(hall)
           hall.normalize = false
           hall.buffer = response(ctx,rooms[room])
           hall.connect(gain(output,rooms[room][2]))
         }
       }
     }
-    banks.load('field')
+    if (loadSteps) banks.load('field')
     banks.load('combat')
     if (state?.entities && state.entities !== lastEntities) {
       lastEntities = state.entities
@@ -87,8 +93,9 @@ export function acoustics(ctx, host, output, gain) {
       lowest.stop()
     }
     const {gain:level,blocked,pan} = position(player,q,horizontal)
-    const channel = gain(output,level)
-    if (hall) channel.connect(hall)
+    const step = event?.footstep && footsteps
+    const channel = gain(step ? step.input : output, level)
+    if (hall && !step) channel.connect(hall)
     let input = channel
     if (pan && ctx.createStereoPanner) {
       input = ctx.createStereoPanner()

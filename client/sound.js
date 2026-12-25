@@ -7,6 +7,7 @@ import { bar } from './tavern.js'
 import { rootMusic, rootStage } from './rootMusic.js'
 import { innMusic } from './innMusic.js'
 import { venues } from './provinces.js'
+import { diagnostics } from './performanceMeter.js'
 import { language } from './i18n.js'
 import { landscapeFor, sceneFor } from './music.js'
 import { species } from './depths.js'
@@ -52,7 +53,8 @@ export function soundscape(host = window) {
     try { render() } finally { route = undefined }
   }
   function destination(out) {
-    return out === 'effect' && route ? route.input : bus[out]
+    if (route && (out === 'effect' || out === 'steps')) return route.input
+    return out === 'steps' ? bus.stepFilter : bus[out]
   }
 
   let nextCup = 0,
@@ -84,13 +86,20 @@ export function soundscape(host = window) {
     }
   }
   const defaults = { music: 0.43, world: 0.48, effect: 0.62 }
-  const levels = { ...defaults }
-  for (const k in levels) {
+  // Footsteps are relative to Effects. A muted master must stay muted even
+  // when this browser has no saved preference for the new slider yet.
+  const defaultSteps = .25
+  function savedLevel(key, fallback) {
     try {
-      const v = host.localStorage.getItem('ew-level-' + k)
-      if (v?.trim() && Number.isFinite(+v)) levels[k] = Math.max(0, Math.min(1, +v))
+      const v = host.localStorage.getItem('ew-level-' + key)
+      if (v?.trim() && Number.isFinite(+v)) return Math.max(0, Math.min(1, +v))
     } catch {}
+    return fallback
   }
+  let stepLevel = savedLevel('steps', defaultSteps)
+  let lastSteps = stepLevel || savedLevel('steps-previous', defaultSteps) || defaultSteps
+  const levels = { ...defaults }
+  for (const k in levels) levels[k] = savedLevel(k, defaults[k])
   const subscribers = new Set()
   const Context = host.AudioContext || host.webkitAudioContext
   let timer,
@@ -110,15 +119,26 @@ export function soundscape(host = window) {
     for (const fn of subscribers) fn()
   }
   function volume(k, v) {
-    if (!Object.hasOwn(defaults, k) || !Number.isFinite(v)) return
-    levels[k] = Math.max(0, Math.min(1, v))
+    if (!Number.isFinite(v)) return
+    const value = Math.max(0, Math.min(1, v))
+    if (k === 'steps') {
+      if (value) lastSteps = value
+      else if (stepLevel) {
+        try { host.localStorage.setItem('ew-level-steps-previous', lastSteps) } catch {}
+      }
+      stepLevel = value
+      bus.steps?.gain.setTargetAtTime(value, ctx.currentTime, .012)
+      if (!value) steps = 0
+    } else if (Object.hasOwn(defaults, k)) levels[k] = value
+    else return
     try {
-      host.localStorage.setItem('ew-level-' + k, levels[k])
+      host.localStorage.setItem('ew-level-' + k, value)
     } catch {}
     update()
   }
   function reset() {
     for (const k in defaults) volume(k, defaults[k])
+    volume('steps', defaultSteps)
   }
   function gain(dest, value) {
     const g = ctx.createGain()
@@ -250,6 +270,14 @@ export function soundscape(host = window) {
     const mix = ctx.createDynamicsCompressor()
     mix.connect(ctx.destination)
     for (const k in levels) bus[k] = gain(mix, 0)
+    // One filter and fader for recorded and synthesized movement, including
+    // hoofbeats. The room send taps the filtered signal after this fader.
+    bus.steps = gain(bus.effect, stepLevel)
+    bus.stepFilter = ctx.createBiquadFilter()
+    bus.stepFilter.type = 'lowpass'
+    bus.stepFilter.frequency.value = 3200
+    bus.stepFilter.Q.value = -3
+    bus.stepFilter.connect(bus.steps)
     noise = ctx.createBuffer(1, ctx.sampleRate * 6, ctx.sampleRate)
     const a = noise.getChannelData(0)
     for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1
@@ -257,7 +285,12 @@ export function soundscape(host = window) {
     rain = noiseBand('world', 4200, 0)
     water = noiseBand('world', 1350, 0)
     ctx.onstatechange = update
-    timer = host.setInterval(score, 120)
+    timer = host.setInterval(() => {
+      if (!diagnostics) return score()
+      const now = performance.now()
+      score()
+      diagnostics.hitches.musicWork(performance.now() - now)
+    }, 120)
   }
   function start() {
     concert?.activate()
@@ -702,21 +735,21 @@ export function soundscape(host = window) {
   }
   function footstep(p,sky,mount,state,t) {
     if (state?.me?.climbing) {
-      noiseBand('effect', 850, 0.16, 0.28)
-      note('effect', 152, t, 0.19, 0.12, 'triangle', 72)
+      noiseBand('steps', 850, 0.16, 0.28)
+      note('steps', 152, t, 0.19, 0.12, 'triangle', 72)
     } else if (swimming(p, state?.ice)) {
-      noiseBand('effect', 710, 0.16, 0.33)
-      noiseBand('effect', 2450, 0.085, 0.23)
-      note('effect', 155, t, 0.16, 0.06, 'sine', 340)
+      noiseBand('steps', 710, 0.16, 0.33)
+      noiseBand('steps', 2450, 0.085, 0.23)
+      note('steps', 155, t, 0.16, 0.06, 'sine', 340)
     } else if (mount) {
       for (const d of [0, 0.084]) {
-        note('effect', d ? 175 : 132, t + d, 0.085, 0.18, 'triangle', 58)
-        note('effect', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
+        note('steps', d ? 175 : 132, t + d, 0.085, 0.18, 'triangle', 58)
+        note('steps', d ? 532 : 430, t + d, 0.044, 0.048, 'sine', 177)
       }
     } else {
       const hard = sky === 'cave' || road(p.x, p.z) < 0 || !!pavingAt(p.x, p.z)
-      noiseBand('effect', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
-      note('effect', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
+      noiseBand('steps', hard ? 1190 : 2900, 0.113, hard ? 0.128 : 0.23)
+      note('steps', hard ? 145 : 92, t, 0.117, 0.123, 'sine', 60)
     }
   }
   function follow(p, sky, mount, state, horizontal) {
@@ -725,8 +758,8 @@ export function soundscape(host = window) {
     rootLevel = away ? 0 : rootStage(p, state)
     if (ctx?.state !== 'running') return
     if (spatial && p && enabled && levels.effect && !document.hidden) {
-      space ??= acoustics(ctx,host,bus.effect,gain)
-      space.follow(p,state,horizontal)
+      space ??= acoustics(ctx, host, bus.effect, gain, { input: bus.stepFilter, level: bus.steps })
+      space.follow(p, state, horizontal, stepLevel > 0)
     } else space?.clear()
     const wave = state?.boss?.quake
     if (!away && wave && wave.until > state.now && warned !== wave.until && enabled && !document.hidden) {
@@ -741,20 +774,22 @@ export function soundscape(host = window) {
     if (p?.room?.kind === 'inn' && !venueId) station = 0
     const t = ctx.currentTime
     if (area.startsWith('tavern')) taproom(p,t)
-    if (p && listener && active) {
+    const canStep = p && enabled && levels.effect && stepLevel && !document.hidden
+    if (canStep && listener && active) {
       const distance = Math.hypot(p.x - listener.x, p.z - listener.z)
       if (distance < 3 && !leap(state?.me || {}, state?.now)) steps += distance
-      if (enabled && levels.effect && !document.hidden && steps > (mount ? 2.45 : 1.46)) {
+      if (steps > (mount ? 2.45 : 1.46)) {
         steps = 0
         if (space) {
-          space.emit(p, {ambient:true}, emitter => {
+          space.emit(p, { ambient: true, footstep: true }, emitter => {
             if (!mount && !state?.me?.climbing && emitter.play(floorSound(p,state?.ice),0,.19)) return
             routed(emitter, () => footstep(p,sky,mount,state,t))
           })
         } else footstep(p,sky,mount,state,t)
       }
     }
-    if (!p) { calls.clear(); steps = 0 }
+    if (!p) calls.clear()
+    if (!canStep) steps = 0
     active = !!p
     weather = sky
     listener = p ? { x: p.x, z: p.z } : null
@@ -822,6 +857,8 @@ export function soundscape(host = window) {
     effect,
     voice,
     levels,
+    get stepLevel() { return stepLevel },
+    enableSteps(on) { volume('steps', on ? lastSteps : 0) },
     listen,
     status,
     test,

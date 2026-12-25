@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt mit Fachwerkhäusern, Mühle und herbstlichen Baumkronen](client/vergleich/nachher-hain.jpg)
 
+**Neu in 1.3.10** · Unter **O → Ton & Stimme → Schritte & Hufe** kannst du deine Bewegungsgeräusche abschalten. Der Regler beginnt bei 25 % des bisherigen Pegels. Beim Einschalten kommt dein letzter Wert zurück. Der Effektregler bleibt übergeordnet. Die [Leistungsanzeige](#die-grafik-vergleichen) hält Details zu kurzen Aussetzern für 30 Sekunden fest.
+
 **Neu in 1.3.9** · Sechs Themen begleiten dich durch Stadt und Wildnis. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du unter **Orchester** alle Stücke einzeln abspielen.
 
 **Neu in 1.3.8** · Über **O → Ton & Stimme → Raumklang** wechselst du zwischen dem bisherigen und dem räumlichen Spielton. Die Einstellung bleibt im Browser gespeichert. Im [Hörraum](https://eichenwacht.klue.de/#hoerraum) kannst du jedes Geräusch mehrmals antippen, um verschiedene Varianten zu hören.
@@ -104,6 +106,19 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 | Takt | Zeit zwischen zwei Spielschritten auf dem Server. Normal sind rund 50 ms. |
 
 Ein hoher Wert bei **Bild** und ein gleichmäßiger **Takt** sprechen für eine Pause auf dem Gerät. Wenn nur **RTT** und **Pakete** steigen, lohnt sich ein Blick auf die Verbindung. Auch ein blockierter Browser kann diese Werte erhöhen. Ein hoher **Takt** weist auf eine Pause auf dem Server hin. Die Spitzen können aus verschiedenen Momenten stammen.
+
+Ab 75 ms erscheint der langsamste Bildwechsel der letzten 30 Sekunden mit seinem Alter. **Kampf** bedeutet, dass die Figur am Anfang dieses Bildes im Kampf war. Die Zusatzwerte gehören zu diesem Bildwechsel.
+
+| Anzeige | Was in dieser Zeit gemessen wurde |
+|---|---|
+| Szene · GL | Bewegung, Spielwelt und Vorbereitung der Szene, dann Zeit in den WebGL-Aufrufen. Die Grafikkarte kann danach weiterarbeiten. „Schatten“ markiert eine angeforderte Aktualisierung der Schattenkarte. |
+| HUD · Ton | Anzeigen nach dem Zeichnen sowie der synchrone Aufwand für die Klangumgebung und die regelmäßige Musikplanung. |
+| WS · Rest | Verarbeitung der Weltupdates und übrige Zeit. Im Rest stecken etwa das Warten auf das nächste Bild, andere Browseraufgaben und Speicherbereinigung. |
+| Timer · Pakete | Längster Abschnitt ohne Aufruf des 24-ms-Bewegungstimers und Zahl der verarbeiteten Weltupdates während genau dieses Bildwechsels. |
+
+**Beispiel.** Vergehen 850 ms zwischen Bildern und läuft der Timer weiter mit rund 24 ms Abstand, konnte der Browser währenddessen noch Eingaben und Pakete bearbeiten. Bleibt auch der Timer fast die gesamte Zeit stehen, war die Verarbeitung im Spieltab unterbrochen. Der konkrete Auslöser kann in verschiedenen Bereichen liegen.
+
+Die letzte Zeile hat eigene Höchstwerte über 30 Sekunden. **Empfang/Welt** vergleicht die längste Empfangspause mit dem Abstand derselben beiden Weltstände auf dem Server. **Korr** zeigt den größten einzelnen Positionsabgleich in Metern. Auch absichtliche Ortswechsel können den Wert beeinflussen. Die Zeile erscheint ebenfalls bei mindestens 100 ms Empfangspause oder 10 cm Korrektur.
 
 Die Messung verwendet die bestehende Spielverbindung. Bei eingeschalteter Anzeige fragt der Browser etwa alle zwei Sekunden kurz nach den Serverzeiten. Die Gerätewerte bleiben im Browser. Das Spiel speichert keine Messprotokolle.
 

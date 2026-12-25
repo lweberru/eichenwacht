@@ -5,7 +5,7 @@ import { eliteScale } from './combat.js'
 import { fellTree, obscuresPlayer } from './treeGrowth.js'
 import { streetLife } from './streetLife.js'
 import { resourceInstances } from './resourceInstances.js'
-import { performanceMeter } from './performanceMeter.js'
+import { diagnostics, performanceMeter } from './performanceMeter.js'
 import { meadowLod } from './meadowLod.js'
 import { creatureView, applyDetail, animateCreature, refreshShadows } from './creatureDetail.js'
 import { lowQuality } from './quality.js'
@@ -1405,6 +1405,7 @@ export function createView(canvas) {
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)
     if (state.artActions?.length) martial ??= martialFX(scene, actors, glowTex, camera)
     martial?.(state.artActions, clock)
+    diagnostics?.hitches.phase('scene', performance.now(), !low && renderer.shadowMap.needsUpdate)
     renderer.render(scene, camera)
     if (axes.eyes && kit && !state.me.death) {
       const actor = actors.get(p.id)
@@ -1424,6 +1425,7 @@ export function createView(canvas) {
       )
       hands.render(renderer)
     }
+    diagnostics?.hitches.phase('gl', performance.now())
     meter?.()
   }
   return {

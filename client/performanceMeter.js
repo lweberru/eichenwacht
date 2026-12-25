@@ -86,6 +86,91 @@ export function measurements() {
   }
 }
 
+// Measure from one animation callback to the next. WebGL time covers calls
+// made by JS, not asynchronous GPU work. Unattributed time includes waiting
+// for the browser, display, GC and any tasks outside the marked sections.
+export function hitchMeter() {
+  let start, mark, warm, previous, stamp, combat, work, lastTimer
+  const frames = [], gaps = [], moves = []
+  function record(queue, at, value, details) {
+    while (queue.length && queue.at(-1).value <= value) queue.pop()
+    queue.push({ at, value, details })
+  }
+  function peak(queue, now) {
+    while (queue.length && now - queue[0].at >= 30000) queue.shift()
+    return queue[0]
+  }
+  function reset() {
+    start = mark = warm = previous = stamp = work = undefined
+    frames.length = gaps.length = moves.length = 0
+  }
+  function begin(now, fighting) {
+    warm ??= now
+    if (now - warm < 1000) return
+    if (work && now - start >= 75) {
+      timer(now)
+      record(frames, now, now - start, { ...work, combat })
+    }
+    lastTimer = start = mark = now
+    combat = fighting
+    work ??= {}
+    work.scene = work.gl = work.hud = work.sound = work.packets = work.timer = work.updates = 0
+    work.shadows = false
+  }
+  // The existing 24 ms movement timer runs even between animation frames.
+  // Clip its longest silent stretch to the exact frame being reported.
+  function timer(now) {
+    if (!work) return
+    work.timer = Math.max(work.timer, now - lastTimer)
+    lastTimer = now
+  }
+  function phase(key, now, shadows = false) {
+    if (!work) return
+    if (shadows) work.shadows = true
+    work[key] += now - mark
+    mark = now
+  }
+  function packet(now, serverTime) {
+    if (!work) return
+    work.updates++
+    if (previous != null && Number.isFinite(stamp) && Number.isFinite(serverTime) && serverTime >= stamp) {
+      record(gaps, now, now - previous, serverTime - stamp)
+    }
+    previous = now
+    stamp = serverTime
+  }
+  function correction(now, distance) {
+    if (work && distance > .005) record(moves, now, distance)
+  }
+  function summary(now, lang) {
+    const frame = peak(frames, now), gap = peak(gaps, now), move = peak(moves, now)
+    if (!frame && !(gap?.value >= 100) && !(move?.value >= .1)) return ''
+    const en = lang === 'en'
+    let text = ''
+    const ms = Math.round
+    if (frame) {
+      const { scene, gl, hud, sound, packets, timer, updates, combat, shadows } = frame.details
+      const rest = Math.max(0, frame.value - scene - gl - hud - sound - packets)
+      const mode = combat ? (en ? 'Combat' : 'Kampf') : (en ? 'Frame' : 'Bild')
+      text += '\n' + mode + ' ' + ms(frame.value) + ' ms · ' +
+        (en ? Math.floor((now - frame.at) / 1000) + ' s ago' : 'vor ' + Math.floor((now - frame.at) / 1000) + ' s') +
+        ' · WS ' + ms(packets) + (en ? ' · Other ' : ' · Rest ') + ms(rest) +
+        (en ? '\nScene ' : '\nSzene ') + ms(scene) + ' · GL ' + ms(gl) + ' · HUD ' + ms(hud) + (en ? ' · Sound ' : ' · Ton ') + ms(sound) +
+        '\nTimer ' + ms(timer) + (en ? ' ms · Updates ' : ' ms · Pakete ') + updates +
+        (shadows ? (en ? ' · Shadows' : ' · Schatten') : '')
+    }
+    const distance = (move?.value || 0).toLocaleString(lang, { maximumFractionDigits: 2 })
+    return text + (en ? '\nReceive/world ' : '\nEmpfang/Welt ') +
+      (gap ? ms(gap.value) + '/' + ms(gap.details) : '–/–') + (en ? ' · Corr ' : ' · Korr ') + distance + ' m'
+  }
+  return {
+    begin, phase, packet, timer, correction, summary, reset,
+    get frameAt() { return start },
+    musicWork(ms) { if (work) work.sound += ms },
+    packetWork(ms) { if (work) work.packets += ms },
+  }
+}
+
 export function performanceMeter(renderer, enabled = new URLSearchParams(location.search).get('leistung') === '1') {
   diagnostics?.stop()
   if (!enabled) return
@@ -98,7 +183,9 @@ export function performanceMeter(renderer, enabled = new URLSearchParams(locatio
   const autoReset = renderer.info.autoReset
   renderer.info.autoReset = false
   const meter = measurements()
+  const hitches = hitchMeter()
   diagnostics = {
+    hitches,
     stop() {
       document.removeEventListener('visibilitychange', diagnostics.reset)
       label.remove()
@@ -108,6 +195,7 @@ export function performanceMeter(renderer, enabled = new URLSearchParams(locatio
     world: meter.world,
     echo: meter.echo,
     reset() {
+      hitches.reset()
       meter.reset()
       label.hidden = true
     },
@@ -115,12 +203,14 @@ export function performanceMeter(renderer, enabled = new URLSearchParams(locatio
   document.addEventListener('visibilitychange', diagnostics.reset)
   return () => {
     if (document.hidden) return
-    const text = meter.render(performance.now(), renderer.info.render, language())
+    const now = hitches.frameAt ?? performance.now()
+    const text = meter.render(now, renderer.info.render, language())
     if (text) {
       const fx = diagnostics.effects?.()
       const unit = language() === 'en' ? 'Effects' : 'Effekte'
-      label.textContent = fx ? text + '\n' + unit + ' ' + fx.voices + '/' + fx.peak +
+      const line = fx ? text + '\n' + unit + ' ' + fx.voices + '/' + fx.peak +
         ' · ' + (fx.bytes / 1048576).toLocaleString(language(), { maximumFractionDigits: 1 }) + ' MiB' : text
+      label.textContent = line + hitches.summary(now, language())
       label.hidden = false
     }
   }

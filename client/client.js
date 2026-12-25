@@ -377,6 +377,7 @@ function connect() {
     setTimeout(connect, 1800)
   }
   ws.onmessage = (e) => {
+    const received = diagnostics ? performance.now() : 0
     const m = JSON.parse(e.data)
     if (m.probe !== undefined) return diagnostics?.echo(performance.now(), m)
     if (m.preferences) {
@@ -402,7 +403,8 @@ function connect() {
     if (Object.hasOwn(m, 'tradeState') || Object.hasOwn(m, 'tradeInvite')) return ui.tradeUpdate(m)
     if (m.whisper) return ui.whisperUpdate(m)
     if (m.state) {
-      diagnostics?.world(performance.now(), transmit)
+      diagnostics?.world(received, transmit)
+      diagnostics?.hitches.packet(received, m.now)
       if (!ready) {
         speech.identify(m.me.id)
         stt.setPlaying(true)
@@ -430,6 +432,9 @@ function connect() {
       if (!ready || state?.innSeat !== m.innSeat || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
         interactable = null
         motion.clear()
+        if (ready && player && !state.me.death && !m.me.death && !state.me.trip && !m.me.trip &&
+            state.innSeat === m.innSeat && state.me.room?.id === m.me.room?.id && state.me.instance === m.me.instance)
+          diagnostics?.hitches.correction(received, dist(player, m.me))
         player = { ...m.me }
         goal = null
         ready = true
@@ -466,6 +471,7 @@ function connect() {
       ui.update(m)
       group.update(m, focus)
       jail(m)
+      diagnostics?.hitches.packetWork(performance.now() - received)
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
@@ -808,8 +814,9 @@ function all() {
       ...state.entities.filter((o) => o.id !== player.id),
     ]
   const site = chapters[state.me.crown?.stage || 0]?.site
+  const local = localObjects(player, 50)
   return [
-    ...localObjects(player, 50)
+    ...local
       .filter((o) => site && o.title === site)
       .map((o) => ({ ...o, type: 'evidence' })),
     ...state.loot,
@@ -820,7 +827,7 @@ function all() {
       r: 1.45,
       burning: b.burning > state.now ? b.burning : 0,
     })),
-    ...localObjects(player, 50).filter((o) => verbs[o.type] && cellVisible(state, o)),
+    ...local.filter((o) => verbs[o.type] && cellVisible(state, o)),
     ...state.blazes.map((b) => ({ ...b, type: 'tree', burning: true, title: 'Feuer löschen', r: 0.49 })),
     ...state.entities.filter((o) => o.id !== player.id && !o.pet),
   ]
@@ -1204,7 +1211,11 @@ function walk(dt, now, arr) {
   const factor = 1 - Math.exp(-dt * (dx || dz ? 5 : 20))
   const cx = state.me.x + dx * speed * age - p.x,
     cz = state.me.z + dz * speed * age - p.z
-  if (Math.hypot(cx, cz) > 0.007) move(p, cx * factor, cz * factor, obstacles, state.ice)
+  if (Math.hypot(cx, cz) > 0.007) {
+    const x = p.x, z = p.z
+    move(p, cx * factor, cz * factor, obstacles, state.ice)
+    diagnostics?.hitches.correction(performance.now(), Math.hypot(p.x - x, p.z - z))
+  }
 }
 function overlays(arr, now) {
   let keep = new Set()
@@ -1687,12 +1698,16 @@ function simulate(now, arr) {
   lastSim = now
 }
 setInterval(() => {
-  if (ready && performance.now() - lastSim > 22) simulate(performance.now(), goal?.id ? all() : [])
+  if (!ready) return
+  const now = performance.now()
+  diagnostics?.hitches.timer(now)
+  if (now - lastSim > 22) simulate(now, goal?.id ? all() : [])
 }, 24)
 function frame(now) {
   const dt = Math.max(0.001, Math.min(0.09, (now - last) * 0.001))
   last = now
   if (ready) {
+    diagnostics?.hitches.begin(performance.now(), !!state.combat)
     const arr = all()
     simulate(now, arr)
     const resource = updateAction(arr)
@@ -1712,7 +1727,9 @@ function frame(now) {
     )
     overlays(arr, now)
     sky(state)
+    diagnostics?.hitches.phase('hud', performance.now())
     audio.follow(player, state.weather, state.me.mount, state, view.horizontal)
+    diagnostics?.hitches.phase('sound', performance.now())
     load.style.display = 'none'
   }
   requestAnimationFrame(frame)

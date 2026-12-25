@@ -354,3 +354,69 @@ test('Worldquake warns immediately once per cast with music off, including other
   audio.follow(p,'sun',false,state)
   assert.equal(ctx.notes,n+6)
 })
+
+test('Footsteps default to a quarter of the old gain. Mute, restore and reset keep effects independent', () => {
+  const saved = {}
+  const { audio, contexts } = player(saved)
+  assert.equal(audio.stepLevel, .25)
+  audio.start()
+  const ctx = contexts[0]
+  assert.equal(ctx.gains[3].gain.value, .25)
+  audio.volume('steps', .12)
+  audio.enableSteps(false)
+  assert.equal(ctx.gains[3].gain.value, 0)
+  assert.equal(audio.levels.effect, .62)
+  assert.equal(saved['ew-level-steps'], '0')
+  const after = player(saved).audio
+  assert.equal(after.stepLevel, 0)
+  after.enableSteps(true)
+  assert.equal(after.stepLevel, .12)
+  after.volume('steps', NaN)
+  assert.equal(after.stepLevel, .12)
+  after.volume('steps', 5)
+  assert.equal(after.stepLevel, 1)
+  after.reset()
+  assert.equal(after.stepLevel, .25)
+  assert.equal(player(saved).audio.stepLevel, .25)
+  assert.equal(player({ 'ew-level-steps': 'n/a' }).audio.stepLevel, .25)
+})
+
+test('Silent movement creates no steps, hoofbeats or climbing sounds and preserves quake and combat cues', () => {
+  for (const spatial of [true, false]) {
+    const { audio, contexts } = player()
+    audio.setSpatial(spatial)
+    audio.start()
+    const ctx = contexts[0]
+    const me = { id: 'hero', x: 0, z: 0, hp: 51 }
+    const state = { me, now: 0 }
+    const walk = (mount = false) => {
+      me.x = me.x === 0 ? 2.6 : 0
+      audio.follow(me, 'sun', mount, state)
+    }
+    walk()
+    audio.volume('steps', 0)
+    const start = ctx.notes
+    walk()
+    walk(true)
+    me.climbing = true
+    walk()
+    me.climbing = false
+    assert.equal(ctx.notes, start)
+    state.boss = { quake: { until: 1000 } }
+    walk()
+    assert.equal(ctx.notes, start + 3)
+    audio.effect('windup-cast', 2, { delay: 1200 })
+    assert.ok(ctx.notes > start + 3)
+    audio.enableSteps(true)
+    audio.volume('effect', 0)
+    const muted = ctx.notes
+    walk()
+    walk(true)
+    assert.equal(ctx.notes, muted)
+    audio.volume('effect', .6)
+    walk(true)
+    assert.equal(ctx.notes, muted + 4)
+    walk()
+    assert.ok(ctx.notes > muted + 4)
+  }
+})

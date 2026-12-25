@@ -1327,6 +1327,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     send(b.dataset.house ? { op, item, house: b.dataset.house } : { op, item })
   })
   main.onchange = (e) => {
+    if (e.target.id === 'step-toggle') {
+      sound.enableSteps(e.target.checked)
+      $('[data-volume="steps"]').value = Math.round(sound.stepLevel * 100)
+      return
+    }
     if (e.target.id === 'kit-filter') return selectGear(e.target.value)
     if (e.target.id === 'pack-sort') {
       pack.sort = e.target.value
@@ -1341,7 +1346,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return refreshPack(true)
     }
     if (page === 'wardrobe') preview(main, state.me.outfit)
-    if (e.target.dataset.volume) sound.volume(e.target.dataset.volume, e.target.value / 100)
+    if (e.target.dataset.volume) {
+      sound.volume(e.target.dataset.volume, e.target.value / 100)
+      if (e.target.dataset.volume === 'steps') $('#step-toggle').checked = sound.stepLevel > 0
+    }
   }
   function startMate(id) {
     if (!state.party?.members.some((q) => q.id === id)) return
@@ -2262,6 +2270,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                 '"></label>',
             )
             .join('') +
+          '<div class="row step-volume"><label><input id="step-toggle" type="checkbox"' +
+          (sound.stepLevel ? ' checked' : '') +
+          '><span id="step-label">Schritte &amp; Hufe</span></label>' +
+          '<input type="range" min="0" max="100" aria-labelledby="step-label" data-volume="steps" value="' +
+          Math.round(sound.stepLevel * 100) + '"></div>' +
           '<p role="status" id="sound-note">' +
           sound.status() +
           '</p><h3>Sprachausgabe</h3><div id="speech"></div><h3>Spracheingabe (Mikrofon)</h3><div id="stt"></div>'

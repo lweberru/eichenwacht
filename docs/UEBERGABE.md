@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Aussetzer untersuchen · 1.3.10
+
+[Messlink und Lesebeispiele](../README.md#die-grafik-vergleichen) · Ein iPad Air zeigte bei hoher Grafikstufe in 30 Sekunden Höchstwerte von 3.484 ms Bildabstand, 3.486 ms RTT und 3.489 ms Paketabstand bei höchstens 3,5 ms Serverarbeit und 52 ms Takt. Das spricht für eine Pause in der Verarbeitung des Spieltabs. Die alten Spitzen sind unabhängig und belegen keine Ursache. In einer isolierten Welt dauerten 1.200 Kampfschritte mit vier Testfiguren und acht Wölfen jeweils höchstens 6,56 ms einschließlich der Erstellung der Weltupdates. Netzwerk, Datenträger und das echte Tablet waren nicht Teil dieser Messung.
+
+`client/performanceMeter.js`, `client/client.js`, `client/view.js` und `client/sound.js` trennen den Aufwand bei langen Bildwechseln. In Chromium mit ausgespartem WebGL-Zeichnen wurden drei Störungen einzeln erzeugt. Verzögerte Zustellung ergab 687 ms Paketabstand bei höchstens 18 ms Bildabstand. Bei 854 ms ausbleibendem Bild liefen der Timer mit 26 ms maximaler Lücke und 17 Weltupdates weiter. Bei absichtlich blockierter JavaScript-Ausführung lagen Bild und Timer bei je 3.490 ms, der Paketabstand bei 3.527 ms und der zugehörige Abstand der Weltstände bei 50 ms.
+
+Nächster Schritt ist ein Bildschirmfoto mit den Zusatzzeilen innerhalb von 30 Sekunden nach einem natürlichen Aussetzer. Bei hohem GL-Wert auch auf den Schattenhinweis achten. GL misst nur die Dauer der Aufrufe im Browser. Rest lässt keine direkte Aussage über die GPU zu. Die Grafikqualität wurde nicht verändert.
+
 ## In Arbeit · Musik und Sounddesign
 
 [Hörproben und Arbeitsplan](AUDIO.md) · 1.3.7 ergänzt den Hörraum unter `/#hoerraum`, die gemeinsame Musik von Anmeldung und Figurenwahl sowie den adaptiven Wurzelkönig. Einstieg über `client/listening.js`, `client/innMusic.js`, `client/rootMusic.js` und `client/sound.js`. Die sieben Wirtshäuser spielen je vier eigene Lieder mit CHiAKi (DiffSinger) auf Deutsch und Englisch. Gesangsbibliotheken und Gesangsprojekte bleiben privat.

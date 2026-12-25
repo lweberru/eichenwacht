@@ -134,3 +134,19 @@ test('Shared room, limited emitters and priority for warnings, self, team, then 
   assert.equal(stopped,16)
   assert.equal(mix.stats().voices,0)
 })
+
+test('Muted footsteps do not preload the field bank. Combat and creature sounds still load.', async () => {
+  const requests = []
+  const mix = acoustics({ currentTime: 0 }, { fetch: async url => {
+    requests.push(url.pathname.split('/').pop())
+    return {ok:false}
+  }}, null, () => {})
+  const player = {x: 32, z: 19}
+  const state = {entities: [{type:'dragon'}]}
+  mix.follow(player, state, undefined, false)
+  assert.deepEqual(requests, ['combat-v1.mp3','dragon-v1.mp3'])
+  mix.follow(player, state, undefined, true)
+  assert.equal(requests.at(-1),'field-v1.mp3')
+  mix.dispose()
+  await ready()
+})

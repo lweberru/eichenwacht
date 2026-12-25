@@ -395,6 +395,19 @@
   );
   box-shadow: none;
 }
+main .step-volume label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+}
+main #step-toggle {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #e5bf74;
+}
 main input[type='range'] {
   accent-color: #e5bf74;
   max-width: 65%;
