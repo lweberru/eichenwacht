@@ -33,6 +33,8 @@ Prüfstand vom 25. Dezember 2026. Lokal Chromium und WebKit mit 3D-Ausgabe, Kame
 
 ### W05b · Lichtfurt vor der Abnahme · 1.3.14
 
+Seit 25. Dezember 2026 [online](https://eichenwacht.klue.de/hirsch.html). Die lokale Browserprüfung in Chromium und WebKit umfasste Bewegung, Tag und Nacht, Bedienung und die Musiksteuerung. Die öffentliche Fassung wurde in Chromium an Eingang, Tresen, Bühne und Tisch fünf geprüft.
+
 - Vom Eingang aus auf die Lichtschächte, die unregelmäßigen Steinplatten und die Schatten der Bedienung achten. Am Tresen in beide Richtungen umsehen. Der Braukessel trägt gehämmertes Kupfer mit eigener UV-Abwicklung, der Hirsch eine Holzmaserung.
 - Auf der Bühne liegen Teppich und Fransen vor dem Leinenvorhang. Die Hirschwappen greifen das Zeichen der Schänke auf. Beim Singen bewegt sich der Mund unabhängig von Wangen und Lidern. An Tisch fünf sind die Gesichter dem freien Platz zugewandt. Der Tageswechsel zeigt den Unterschied zwischen Fensterlicht und den warmen Lichtinseln.
 - [Oberflächen](../client/hirsch/finishes.js) laden acht [KI-Texturen](wirtshaus/Bildvorgaben.md) nur für den Rundgang. Eine Schattenkarte für die feste Einrichtung wird beim Aufbau berechnet. Für die Bedienung und das Tanzpaar laufen weiche Kontaktschatten mit. Statische Schatten der Musiker sind auf die Bühnenpositionen abgestimmt.

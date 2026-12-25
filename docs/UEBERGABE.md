@@ -82,6 +82,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **25. Dezember 2026** ging **1.3.14** aus [362a3ce](https://github.com/lweberru/eichenwacht/commit/362a3ce49839c715d550461a309fd2c858320f4a) mit W05b für den [Stillen Hirsch](https://eichenwacht.klue.de/hirsch.html) live. Geändert wurden Materialien, Licht, Schatten, Mimik und einzelne Posen im Rundgang. Die Abnahme auf dem iPad Air steht vor dem Ausbau weiterer Orte an. Die Gaststuben im Spiel sind unverändert.
+
+Alle 1.209 Tests und die Handbuchprüfung bestanden. Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Die anschließende Kontrolle der Spielstände und erkundeten Felder war erfolgreich. HTTPS und WebSocket bestätigten Build `018c396dd572…`. Alle 20 geänderten Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan zeigte keine Änderungen. Die öffentliche Vorschau wurde mit Musik in Chromium geprüft.
+
+### Erste begehbare Vorschau · 1.3.13
+
 Am **25. Dezember 2026** ging **1.3.13** aus [129fbad](https://github.com/lweberru/eichenwacht/commit/129fbad34713caad2ae01010e7f5b15fc538adb9) mit dem eigenständigen [Rundgang durch den Stillen Hirsch](https://eichenwacht.klue.de/hirsch.html) live. Die bisherige Gaststube im Spiel ist weiterhin aktiv. Alle 1.207 Tests einschließlich Handbuchprüfung bestanden. W01 bis W05 sind im [Konzept](WIRTSHAEUSER.md) dokumentiert. Die Geräteabnahme auf dem iPad Air steht aus.
 
 Die Weltsicherung vor dem Neustart wurde per Prüfsumme geprüft und isoliert geladen. Danach waren die geprüften Spielstände und erkundeten Felder erhalten. HTTPS und WebSocket bestätigten Build `d8ee4471030a…`. Alle 14 geänderten Clientdateien entsprachen dem lokalen Stand. Der abschließende OpenTofu-Plan zeigte keine Änderungen.
