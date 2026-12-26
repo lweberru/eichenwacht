@@ -192,6 +192,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.33** aus [1b02e37](https://github.com/lweberru/eichenwacht/commit/1b02e376d0c7ca8a445d7b7ac9e50720ccdbe0c2) mit Build `e6f9633da9fb…` live. Alle 1.327 Tests einschließlich Handbuchprüfung bestanden. Die isolierte Spielwelt prüfte unter anderem die Verfolgung über 27 Meter, Freigang nach Haft, Schleichen und Aufdeckung, den Verbrauch von Zauberzutaten und Schattenstaub, zwei Bachquerungen mit unterschiedlicher Wegwahl, Landungen mit Fackel und die Festnahme durch den Bauern. Der persönliche Spieltest mit negativem Karma steht noch aus.
+
+Die Bereinigung entfernte vor der Übertragung 23 alte Installationen und nach erfolgreichem Start eine weitere. Die Build-Kennungen aller drei verbliebenen Versionen (1.3.33, 1.3.32, 1.3.31) wurden auf dem Server aus den Dateien neu berechnet und stimmten überein. Freier Platz auf der Systemplatte von rund 4.387 auf 11.283 MiB gestiegen, Belegung von 77 auf 40 Prozent gesunken. Bei einem fehlgeschlagenen Wechsel erfolgt keine automatische Rücksetzung der Welt. Die Fehlerfälle wurden in isolierten Testverzeichnissen geprüft.
+
+Spielstand vor und nach dem Neustart separat gesichert, Prüfsummen verglichen, Ladeprobe und Vergleich der geprüften Felder bestanden. Dienste, Datenträger, HTTPS, WebSocket, fünf Clientdateien, deutsche und englische Anleitung einschließlich Wachhinweisen und Audioabruf geprüft. Abschließender OpenTofu-Plan leer.
+
+### Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32
+
 Am **26. Dezember 2026** ging **1.3.32** aus [3f74197](https://github.com/lweberru/eichenwacht/commit/3f74197305c6a7184a90d80fb3f6aaccb50c01aa) mit Build `b3419dab9b5e…` live. 1.312 Tests bestanden. Chromium und WebKit zeigten alle drei R07-Prototypen und die Einzelansicht. Im Test mit 32 Effekten liefen dank Zeitversatz in 24 Stichproben höchstens acht gleichzeitig. Die Abnahme auf einem echten iPad steht aus.
 
 **Teamchat.** In der isolierten Testwelt mit einem KI-Mitglied kamen die Zeilen vorher bis zu 209 Pixel unterhalb des sichtbaren Verlaufs an. Nach der Korrektur zeigten Chromium und WebKit beim Senden von fünf Teamnachrichten jeweils den neuesten Eintrag, einschließlich der Antwort. Freie Antworten wurden mit einem simulierten Gesprächsmodell getestet. Die Kurzfragen beantwortet der Spielserver selbst.

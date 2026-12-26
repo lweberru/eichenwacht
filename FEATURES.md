@@ -14,6 +14,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - Geächtete können sich vor Entdeckung zu Fuß verbergen. Wachen erkennen Schleichende auf zwei Meter. Rote KI-Figuren versuchen gelegentlich zu schleichen oder mit den regulären Kosten Unsichtbarkeit oder Schattenmantel zu nutzen.
 - Die Fackel bleibt bei knapper Landung am Ufer an. KI-Figuren springen gelegentlich über schmale Bäche, wenn ein sicherer Landeplatz erreichbar ist. Bauern haben 1.000 Leben bei unverändertem Schaden.
 - Der [Releasewechsel](infra/README.md) hält nach erfolgreichem Start zwei vorherige Versionen für die Wiederherstellung vor. Vor dem Entpacken wird Speicher freigegeben und eine Reserve von 1 GiB eingeplant. Spielstände, Sicherungen und Sprachmodelle sind ausgenommen.
+- Live mit Build `e6f9633da9fb…`. 1.327 Tests bestanden. 24 alte Installationen entfernt, Prüfsummen aller drei verbliebenen Versionen bestätigt, rund 11 GiB frei. Spielstandvergleich, Dienste, HTTPS und WebSocket geprüft. Persönlicher Test mit einer geächteten Figur noch offen.
 
 ## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32 · 26. Dezember 2026
 
