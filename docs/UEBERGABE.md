@@ -6,9 +6,13 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Natürlicher Teamchat · 1.3.60
+
+`server/teamAddress.js` gleicht Namen mit dem ganzen Team ab. Mehrdeutige Anreden lösen eine private Rückfrage aus. In `server/agentTeamPlans.js` erlaubt `silent` eine freiwillige Pause ohne Stimme, Beitrag oder Jagd. Die aktuelle freie Teamnachricht kann auch ohne Anrede an den Dialogdienst gehen. Erkannte offene Planungsfragen bleiben auf Absicht und Spielsituation begrenzt. Direkte Anreden an Menschen überspringen den KI-Dialog. `client/hudChat.js` zeigt die KI-Präsenz an und schickt Diktate ohne zusätzliche Anrede. Auf dem iPad noch mit realen Namen und Stimmen erproben.
+
 ## Teamgespräche und Direkttasten · 1.3.59
 
-[KI-Spieler K05](KI-SPIELER.md) beschreibt Auslöser und Grenzen. In `server/agentChat.js` verzweigt der Teamkanal nach `server/agentTeamPlans.js`. Die Erkennung ermittelt das Anliegen. Das Modell entscheidet je Figur und darf bei der Anschlussrunde umdenken. Der Server validiert den Vorschlag und die Ziele. `server/decisions.js` verwendet den normalen Kampfweg. Keine eigene Endlosschleife für KI-Chat und keine Migration von Figuren. `client/hudChat.js` bietet @Team neben den einzelnen Namen an. Gesprochene Kanäle verarbeitet dieselbe Datei. Beim Diktieren sichert `client/stt.js` den Empfängerkreis. KI-Antworten mit `agent:`-Stimmkennung laufen über die private Sprachausgabe in `client/speech.js`.
+[KI-Spieler K05](KI-SPIELER.md) beschreibt Auslöser und Grenzen. In `server/agentChat.js` verzweigt der Teamkanal nach `server/agentTeamPlans.js`. Die Erkennung ermittelt das Anliegen. Das Modell entscheidet je Figur und darf bei der Anschlussrunde umdenken. Der Server validiert den Vorschlag und die Ziele. `server/decisions.js` verwendet den normalen Kampfweg. Keine eigene Endlosschleife für KI-Chat und keine Migration von Figuren. Gesprochene Kanäle verarbeitet `client/hudChat.js`. Beim Diktieren sichert `client/stt.js` den Empfängerkreis. KI-Antworten mit `agent:`-Stimmkennung laufen über die private Sprachausgabe in `client/speech.js`.
 
 `client/abilityKeys.js` verwaltet die lokalen Tasten pro Figur und Schule. Buch, Favoritenleiste und Tastatur nutzen dieselbe Belegung. Die acht serverseitigen Schnellplätze bleiben unabhängig. Regressionstests in `tests/agents.test.js` und `tests/martialRack.test.js`.
 
@@ -168,7 +172,7 @@ Die [automatische Speicherbereinigung](../infra/README.md#speicher-bei-versionsw
 
 ## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32
 
-Der Verlauf in `client/hudChat.js` folgt Größenänderungen auch nach einem zunächst ausgeblendeten HUD. Bei manuellem Hochscrollen pausiert das Nachführen bis zum eigenen Senden oder bis zur Rückkehr ans Ende. `server/teams.js` markiert KI-Teammitglieder für die Namensschaltflächen. `server/agentChat.js` beantwortet kurze Teamfragen lokal. Nur explizite Anreden starten freie Gespräche. Getestet mit `tests/translation.test.js`, `tests/agents.test.js` und in isolierten Touch-Sitzungen mit simuliertem Modelldienst.
+Der Verlauf in `client/hudChat.js` folgt Größenänderungen auch nach einem zunächst ausgeblendeten HUD. Bei manuellem Hochscrollen pausiert das Nachführen bis zum eigenen Senden oder bis zur Rückkehr ans Ende. `server/teams.js` markiert KI-Teammitglieder für den Hinweis im Eingabefeld. `server/agentChat.js` beantwortet kurze Teamfragen lokal. Ab 1.3.60 sind auch freie Teamgespräche ohne Anrede möglich. Getestet mit `tests/translation.test.js`, `tests/agents.test.js` und in isolierten Touch-Sitzungen mit simuliertem Modelldienst.
 
 R07 ist für Glut, Frost und Sturm umgesetzt. `client/runeEffects.js` animiert gemeinsame Geometrien am lokalen Waffenmodell. `client/view.js` setzt Entfernung und Grafikstufe, `client/itemViewer.js` spielt die kurze Vorschau ab. `client/runeViewer.js` nutzt dieselben Geometrien auf der Homepage. Reduzierte Bewegung respektieren, pro Träger nur die Phase setzen und den geteilten Puffer beim Wechsel der Ichperspektive erhalten. Tests in `tests/runeEffects.test.js` und `tests/weaponGrades.test.js`. Die Kampfwerte und die Speicherstruktur bleiben unverändert.
 
@@ -224,7 +228,7 @@ Bei `dummy` hält `client/strikepad.js` den Grundangriff frei. In `client/client
 
 ## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23
 
-`server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. Nur direkte Anreden am Anfang einer Nachricht erreichen das Gesprächsmodell. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
+`server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. In Region und Gilde erreichen nur direkte Anreden am Anfang einer Nachricht das Gesprächsmodell. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
 
 `server/teams.js` sendet den Portalanker nur ans Team auf derselben Ebene und in derselben Instanz im Umkreis von 60 m. `client/sorcery.js` verwendet die vorhandenen Instanzen für Linse, Rand und Sterne. `client/cooperation.js` aktualisiert die feste Taste und prüft das Tor über seine ID. Im Dungeon begleitet die KI Verbündete und sucht ohne menschliche Gruppe den regulären Ausgang.
 

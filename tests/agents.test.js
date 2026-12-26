@@ -1113,7 +1113,7 @@ test('Drei KI-Mitglieder urteilen unabhängig. Nur die Minderheit darf nach der 
     g.agents.tick()
     assert.equal(caller.messages.some(m => m.name === 'Jan' && m.chat === 'Na gut, euch zuliebe.'),change)
     g.now += 3500
-    say('@Jan Was machen wir jetzt?')
+    say('Was machen wir jetzt, Jan?')
     await settle()
     assert.equal(calls.length,5)
     assert.equal(calls[4].name,'Jan')
@@ -1133,26 +1133,26 @@ test('Überreden im Team mit kurzer Erinnerung und erneuter Prüfung der Lage, o
   await settle()
   assert.ok(!r.sideHunt)
   g.now += 3400
-  say('@Team Ich heile euch, kommt schon!')
+  say('Ich heile euch, kommt schon!')
   await settle()
-  assert.equal(turns[1].anrede,'@Team Ich heile euch, kommt schon!')
+  assert.equal(turns[1].teamnachricht,undefined)
   assert.equal(turns[1].nachfrage,'Heilung angeboten')
   assert.match(turns[1].bisher[0].aussage,/Risiko/)
   assert.ok(r.sideHunt)
   assert.match(caller.messages.at(-1).chat,/traue ich mich/)
   assert.ok(!JSON.stringify(r.discussion).includes('Ich heile euch'))
   g.now += 91000
-  say('@Team Aber was sagt ihr dazu?')
+  say('Aber was sagt ihr dazu?')
   await settle()
   assert.equal(turns[2].bisher,undefined)
   assert.deepEqual(turns[2].erlaubt,['none'])
 })
 
-test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält nur direkte freie Fragen', async () => {
+test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält auch offene freie Fragen', async () => {
   const { g, p, caller, other, say } = calledParty()
   const questions = []
   g.agents.converse = async (messages) => {
-    questions.push(JSON.parse(messages[1].content).anrede)
+    questions.push(JSON.parse(messages[1].content).teamnachricht)
     return 'Ich jage am Fluss.'
   }
   assert.ok(g.teams.snapshot(caller).members.find(q => q.id === p.id).automated)
@@ -1172,15 +1172,96 @@ test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält nur direkte 
     g.now += 850
   }
   say('Wie war die Jagd?')
-  assert.equal(caller.messages.at(-1).channel, 'team')
-  assert.match(caller.messages.at(-1).chat, /@Merle Bach/)
-  assert.deepEqual(questions, [])
-  g.now += 850
-  say('@Merle Bach wie war die Jagd?')
   await settle()
-  assert.deepEqual(questions, ['@Merle Bach wie war die Jagd?'])
+  assert.equal(caller.messages.at(-1).channel, 'team')
+  assert.equal(caller.messages.at(-1).chat, 'Ich jage am Fluss.')
+  g.now += 3000
+  say('Wie war die Jagd, Merle Bach?')
+  await settle()
+  assert.deepEqual(questions, ['Wie war die Jagd?', 'Wie war die Jagd, Merle Bach?'])
   assert.equal(caller.messages.at(-1).chat, 'Ich jage am Fluss.')
   assert.ok(!other.messages.some(m => m.chat || m.guildChat))
+})
+
+test('Gespräch und Jagdzusage bleiben getrennt, auch bei einer unzulässigen Modellantwort', async () => {
+  const { g, r, say } = bearParty()
+  const prompts = []
+  g.agents.teamDecision = async messages => {
+    prompts.push(messages[0].content)
+    return '{"action":"hunt","say":"Ich jage mit."}'
+  }
+  say('Was machen wir jetzt Merle')
+  await settle()
+  assert.ok(!r.sideHunt)
+  assert.doesNotMatch(prompts[0],/"action":"hunt"/)
+  g.now += 3500
+  say('Sollen wir die Bären erlegen?')
+  await settle()
+  assert.match(prompts[1],/"action":"hunt"/)
+  assert.ok(r.sideHunt)
+})
+
+test('Freie Teambeiträge, Anrede und Erwähnung lassen jede Figur auch schweigen', async () => {
+  const { g, r, caller, say, other } = bearParty()
+  g.now += 1800
+  assert.equal(g.agents.manage({...profile,name:'Ivo'}),undefined)
+  const id = g.agents.report().find(p => p.name === 'Ivo').id
+  g.agents.manage({action:'agentOn',id})
+  const ally = g.agents.active.get(id)
+  Object.assign(ally.s.p,{x:79,z:-17})
+  g.handle(caller,{op:'team',action:'invite',id})
+  g.handle(ally.s,{op:'team',action:'accept',id:ally.s.invite.id})
+  const calls = []
+  g.agents.teamDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    calls.push(c)
+    return c.name === 'Merle Bach' && !c.nurErwaehnt && !c.jagdvorschlag ?
+      '{"action":"none","say":"Ich würde angeln gehen."}' : '{"action":"silent","say":"Nicht vorlesen."}'
+  }
+  async function send(line) {
+    calls.length = caller.messages.length = 0
+    g.now += 3500
+    say(line)
+    await settle()
+    return caller.messages.filter(m => m.channel === 'team' && m.id !== caller.p.id)
+  }
+  const lines = await send('Ich hätte Lust auf frischen Fisch.')
+  assert.equal(calls.length,2)
+  assert.deepEqual(lines.map(m=>m.voiceId),['agent:'+r.s.p.id])
+  assert.deepEqual(await send('Merle kommt mit zum Boss.'),[])
+  assert.ok(calls.length === 2 && calls.every(c => c.nurErwaehnt && !c.direktAngesprochen))
+  assert.ok(!r.mission && !ally.mission)
+  for (const msg of ['Hey Merle, wie findest du das?', 'Was meinst du Merle', 'Wie war die Jagd Merle', 'Merle was denkst du',
+    'Kannst du Merle bitte warten?', 'What do you think, Merle Bach?']) {
+    await send(msg)
+    assert.deepEqual(calls.map(c=>[c.name,c.direktAngesprochen]),[['Merle Bach',true]],msg)
+  }
+  assert.deepEqual(await send('Sollen wir die Bären erlegen?'),[])
+  assert.ok(!r.sideHunt && !ally.sideHunt)
+  assert.match(caller.messages.at(-1).log,/nichts zu sagen/)
+  await send('Ivo, warte hier!')
+  assert.equal(ally.mission.kind,'wait')
+  assert.ok(!r.mission)
+  g.now += 1800
+  Object.assign(other.p,{x:79,z:-17})
+  g.handle(caller,{op:'team',action:'invite',id:other.p.id})
+  g.handle(other,{op:'team',action:'accept',id:other.invite.id})
+  for (const msg of ['Wie findest du das, Janne?', 'Janne komm mit']) {
+    assert.deepEqual(await send(msg),[])
+    assert.equal(calls.length,0)
+    assert.ok(!r.mission)
+    assert.equal(ally.mission.kind,'wait')
+  }
+})
+
+test('Gleiche Vornamen erfordern einen eindeutigen Namen, auch bei Sprachtext ohne Kommas', async () => {
+  const { teamAddress } = await import('../server/teamAddress.js')
+  const roster = [{name:'Merle Bach',id:1},{name:'Merle West',id:2},{name:'Jörg',id:3}]
+  assert.ok(teamAddress('Merle warte',roster).ambiguous)
+  assert.deepEqual([...teamAddress('Warte bitte Merle West',roster).ids],[2])
+  assert.deepEqual([...teamAddress('Merle Bach und Jorg, wartet hier',roster).ids],[1,3])
+  for (const line of ['Merle ist hier','Wo ist Merle?','Ich war mit Merle unterwegs','Wie geht es Jörg?', 'Kannst du Jörg bitte helfen?', 'Kennst du Jörg?', 'Merle Bach und Jörg kommen mit'])
+    assert.equal(teamAddress(line,roster).ids.size,0,line)
 })
 
 test('Teamchat meldet Wartezeiten privat und verwirft eine verspätete Antwort nach Austritt', async () => {

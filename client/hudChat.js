@@ -32,7 +32,7 @@ export function spokenChat(text) {
   // Keep the existing spell and menu vocabulary intact.
   if (/^team portal(?: öffnen)?[.!?]?$/i.test(text) || /^gilde öffnen[.!?]?$/i.test(text)) return
   if (!message) return { channel, switchOnly:true }
-  return { channel, text:(ai ? '@Team ' : '') + message }
+  return { channel, text:message }
 }
 
 export function chatPacket(channel, text, player) {
@@ -254,10 +254,9 @@ export function setupChat($, send, notice, icon, history) {
   function choose(next) {
     drafts.set(channel, input.value)
     channel = next
-    showAddresses()
     input.value = drafts.get(channel) || ''
     if (channel === 'admin' && !input.value) input.value = '/'
-    input.placeholder = t(placeholders[channel])
+    showAudience()
     for (const b of tabs) {
       const active = b.dataset.channel === channel
       b.classList.toggle('on', active)
@@ -265,32 +264,10 @@ export function setupChat($, send, notice, icon, history) {
     }
     previewCommands()
   }
-  // The address stays visible and editable. Never forward a whole team
-  // conversation to the dialogue service implicitly.
-  const addresses = $('#team-addresses')
-  let members, listed
-  function showAddresses() {
-    const list = channel === 'team' && members ? members.filter(q => q.automated && q.online && !q.away).map(q => q.name) : []
-    const key = list.join('|')
-    if (key === listed) return
-    listed = key
-    addresses.hidden = !list.length
-    addresses.replaceChildren()
-    if (list.length) list.unshift('Team')
-    for (const name of list) {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = '@' + name
-      button.onclick = () => {
-        if (hasCommand(input.value)) return
-        const previous = list.find(n => input.value.startsWith('@' + n + ' '))
-        const draft = previous ? input.value.slice(previous.length + 2) : input.value
-        input.value = '@' + name + ' ' + draft
-        input.focus({ preventScroll: true })
-        previewCommands()
-      }
-      addresses.append(button)
-    }
+  let hasAI = false
+  function showAudience() {
+    input.placeholder = t(channel === 'team' && hasAI ? 'Team · KI hört mit' : placeholders[channel])
+    input.title = channel === 'team' && hasAI ? t('KI-Mitglieder können deine Nachricht mit dem Modelldienst beantworten') : ''
   }
   function sync(me, party) {
     const changed = player?.id !== me?.id
@@ -314,8 +291,11 @@ export function setupChat($, send, notice, icon, history) {
       panel.querySelector('[data-channel=' + key + ']').hidden = !me?.[key]
     }
     player = me
-    members = party?.members
-    if (!panel.hidden) showAddresses()
+    const active = !!party?.members?.some(q => q.automated && q.online && !q.away)
+    if (active !== hasAI) {
+      hasAI = active
+      showAudience()
+    }
   }
   function chat(next = channel, recipient, focus = true) {
     if (!player) return

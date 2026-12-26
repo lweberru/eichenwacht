@@ -1,10 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.59 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.60 vom 27. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Natürlicher Teamchat · 1.3.60
+
+- [x] Schreiben und Diktieren im gewählten Teamkanal ohne zusätzliche Empfängerauswahl. Eindeutige Vor- und vollständige Namen, Rückfrage bei Namensgleichheit.
+- [x] Freie KI-Beiträge einschließlich Schweigen. Nur tatsächliche Antworten laufen über die NPC-Stimmen. Bei eindeutig an Menschen gerichteten Nachrichten bleibt die KI außen vor.
+- [x] Hinweis bei aktiven KI-Mitgliedern sowie Handbuch und Datenschutzhinweise auf Deutsch und Englisch.
+- [x] 1.436 Tests bestanden. Chromium mit Touch auf Deutsch und Englisch, einschließlich simulierter Diktate. Isolierte Modellprobe mit zwei erfundenen Figuren, Erwähnung, gezielter Frage und unterschiedlicher Entscheidung über dieselbe Jagd.
+- [ ] Auf dem iPad echte diktierte Figurennamen und den Gesprächsfluss in gemischten Teams prüfen.
 
 ## Teamgespräche und Direkttasten · 1.3.59
 
-- [x] Nach dem Kampf nach dem nächsten Ziel fragen oder zwischen Wellen eine kurze Jagd vorschlagen. KI-Mitglieder entscheiden einzeln, begründen ihren Standpunkt und können sich gegenseitig oder von Menschen überzeugen lassen. Mit @Team alle oder mit @Name eine Figur ansprechen.
+- [x] Nach dem Kampf nach dem nächsten Ziel fragen oder zwischen Wellen eine kurze Jagd vorschlagen. KI-Mitglieder entscheiden einzeln, begründen ihren Standpunkt und können sich gegenseitig oder von Menschen überzeugen lassen.
 - [x] KI-Antworten im Team werden mit den NPC-Stimmen vorgelesen. Per Sprache eine Nachricht an Team, Region, Gilde oder Welt richten oder den Kanal wechseln.
 - [x] Kurze Rückfragen für 90 Sekunden im selben Team. Erneute Prüfung der erreichbaren Ziele vor einer Jagd, Vorrang für Gefahren und bestehende Einsätze. Rückmeldung auch bei ausgefallenem Dialogdienst.
 - [x] Eigene Direkttasten für alle 25 Zauber und 50 Kampfkünste. Auswahl im Buch und Anzeige rechts. Pro Figur, Kampfschule und Browser gespeichert.
