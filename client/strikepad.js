@@ -71,12 +71,14 @@ export function strikepad(root, state, icon) {
   root.classList.toggle('indoors', !!p.room)
   if (
     root.dataset.mode !== mode ||
+    root.dataset.will !== String(!!state.artActions) ||
     root.dataset.layout !== String(classic) ||
     root.dataset.free !== String(!!p.freeCombat)
   ) {
     root.dataset.layout = String(classic)
     root.dataset.free = String(!!p.freeCombat)
     root.dataset.mode = mode
+    root.dataset.will = String(!!state.artActions)
     root.innerHTML =
       '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
       standardInfo(mode) +
@@ -105,9 +107,22 @@ export function strikepad(root, state, icon) {
       (classic ? '' : 'Shift antippen / ') +
       '# / Bild ↑ · 7 Ausdauer"><svg viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="M4 20h5M3 16h3M5 12l5-5 5 2 6-5M13 9l-3 5-6 2M10 14l6-1-1 6"/></svg><kbd>' +
       (classic ? '#' : 'Shift') +
-      '</kbd><span>Sprung</span></button>'
+      '</kbd><span>Sprung</span></button>' +
+      (state.artActions
+        ? '<button data-op="will" aria-label="Willenskraft" title="Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.">' +
+          '<svg viewBox="0 0 24 24"><path d="M12 2 3 6V12Q4 19 12 22Q20 19 21 12V6Z M14 5L8 13H12L10 19L16 10H12Z"/></svg><span>Willenskraft</span></button>'
+        : '')
   }
-  const jump = root.lastElementChild,
+  if (state.artActions) {
+    const will = root.children[5]
+    const lock = remaining(p, 'will', state.now)
+    will.disabled = lock > 0
+    const timer = lock > 0 ? Math.ceil(lock) + 's' : ''
+    if (will.dataset.timer !== timer) will.dataset.timer = timer
+    will.style.setProperty('--ready', Math.max(0, 1 - lock / 90) + 'turn')
+    will.classList.toggle('needed', [p.stunnedUntil, p.rootUntil, p.slow, p.fearUntil].some(t => t > state.now))
+  }
+  const jump = root.children[4],
     wait = remaining(p, 'leap', state.now)
   const meEntity = state.entities.find((o) => o.id === p.id)
   const inWater = !p.boat && !!meEntity?.swimming

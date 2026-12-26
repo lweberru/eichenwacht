@@ -108,8 +108,6 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
   const show = () => {
     if (document.body.classList.contains('touch')) return
     document.body.classList.add('touch')
-    document.querySelector('#chat').classList.add('folded')
-    document.querySelector('#line').placeholder = 'Nachricht schreiben'
     document.querySelector('#scene').setAttribute('aria-label', 'Spielwelt, zum Auswählen antippen')
   }
   if (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) show()

@@ -26,7 +26,7 @@ Auf Tablets liegen die drei Spezialangriffe nebeneinander über Sprung und Haupt
 
 **Seit 1.3.4** · Magier, Krieger und Jäger haben dieselbe Buchansicht. Die 16 Favoritenplätze je Buch verteilen sich in der Standardbelegung gleichmäßig auf die Gruppen mit erlernten Fähigkeiten. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Über **Ordnen** kannst du die Plätze frei auf die Gruppen verteilen. **✓** bedeutet erlernt. **★** kennzeichnet die Favoriten rechts. Tippe in einer leeren Gruppe auf **+**. Wähle im Buch eine erlernte Fähigkeit und tippe auf **☆ Favorit**. Bei voller Leiste wählst du unter **Favorit ersetzen** den bisherigen Favoriten aus. Ändere die Belegung außerhalb des Kampfes. **Ordnen → ↺** setzt die eigene Sortierung des aktiven Buchs zurück.
 
-**Seit 1.3.2** · Tippe eine Fähigkeit rechts an, um sie auszuführen. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. **B** oder das Buchsymbol öffnet ein gemeinsames Fenster für Magier, Krieger und Jäger. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt über **Skills** neben dem Angriffsrad. Aktive Effekte und Warnungen siehst du links unter dem Figurenprofil.
+**Kampfleiste** · Rechts löst du deine Favoriten aus. Bei Jagdkünsten mit Bodenziel tippe anschließend in die Welt. **B** oder der Stern an der Minikarte öffnet das Buch deiner Kampfschule. Mit **×**, **Esc** oder **B** schließt du es. **Willenskraft** liegt zwischen Sprung und Standardangriff und leuchtet bei Kontrolleffekten auf. Die verbleibende Wartezeit siehst du auf der Taste.
 
 **Seit 1.3.1** · Auf jeder Ebene warten acht [Verlieszellen](HANDBUCH.md#verlieszellen). Lies den Aushang im Vorraum, öffne ein Gitter mit **E** oder der Aktionstaste und einem Dietrich und erkunde die Zelle. Schätze, Hinterhalte und neun persönliche Rettungsaufträge warten auf dich.
 
@@ -73,7 +73,7 @@ Alles zur technischen Grundlage, Mitarbeit, Kampfbalance, eigenem Serverbetrieb,
 
 **Sprache wechseln.** Wähle Deutsch oder English bei der Anmeldung, in der Figurenauswahl oder im Spiel unter **O → Spiel & Figur**. Beim ersten Besuch richtet sich das Spiel nach der Sprache deines Browsers. Deine Wahl wird im Konto gespeichert. Du behältst deine Figuren, Aufträge und Mitspieler.
 
-**Zusammen spielen.** Die automatische Übersetzung ist in Weltchat, Gildenchat und beim Flüstern voreingestellt. Unter der Übersetzung öffnest du mit **Original** die ursprüngliche Nachricht. Für eine private Nachricht funktionieren etwa `/w Mirael Wo bist du?` oder `/whisper Mirael Where are you?`. Mit `/r` oder `/reply` antwortest du. Bei Namen mit Leerzeichen setzt du den Namen in Anführungszeichen.
+**Zusammen spielen.** Die automatische Übersetzung ist für Welt, Region, Team, Gilde und Flüstern voreingestellt. Unter der Übersetzung öffnest du mit **Original** die ursprüngliche Nachricht. Für eine private Nachricht funktionieren etwa `/w Mirael Wo bist du?` oder `/whisper Mirael Where are you?`. Mit `/r` oder `/reply` antwortest du. Bei Namen mit Leerzeichen setzt du den Namen in Anführungszeichen.
 
 Beide Seiten können die Übersetzung unter **O → Spiel & Figur → Chat automatisch übersetzen** ausschalten. Dann werden ihre aus- und eingehenden Nachrichten im Original zugestellt. Häufige Zurufe wie „Ich brauche Hilfe!“ erkennt der Server lokal. Für andere Nachrichten zwischen den Sprachen nutzt er den konfigurierten KI-Dienst. Bitte gib keine privaten Daten ein. Falls der Dienst ausfällt oder die Antwort unbrauchbar ist, kommt der Originaltext an. Weitere Hinweise stehen im [Datenschutz](https://eichenwacht.klue.de/datenschutz).
 
@@ -88,7 +88,7 @@ Auf deinem eigenen Gerät kannst du beim Anmelden oder Registrieren **Auf diesem
 1. Wähle **Registrieren**. Dein Kontoname braucht 3–24 Zeichen und beginnt mit einem Buchstaben oder einer Ziffer. Das Passwort braucht 12–128 Zeichen. Später verwendest du **Anmelden**. Verwahre den einmal angezeigten Wiederherstellungscode sicher. Über **Passwort vergessen?** setzt du damit das Passwort zurück und erhältst einen neuen Code. In der Figurenwahl kannst du mit deinem Passwort einen neuen Code erzeugen.
 2. **Alte Figur behalten**. Benutze dasselbe Browserprofil und dieselbe Adresse einschließlich Protokoll und Port wie früher. Wähle nach der Anmeldung **Übernehmen** neben der alten Figur. Das funktioniert, solange der Browser ihren bisherigen Schlüssel noch besitzt. Eine übernommene Figur ist fest diesem Konto zugeordnet. Lösche die Websitedaten vorher nicht.
 3. Über **Neue Figur** wählst du einen Namen, Geschlecht, Volk, Hautton, Haarfarbe, Frisur und Akzentfarbe in einer 3D-Vorschau. Jedes Konto hat sechs Plätze. **Spielen** öffnet die Welt. Wenn dieselbe Figur auf einem anderen Gerät online ist, wähle **Übernehmen** und bestätige. Das bisherige Gerät wird abgemeldet. Deine Figur bleibt im Spiel, behält ihr Team und alle laufenden Abklingzeiten. Die Bewegung stoppt beim Wechsel. Kämpfe laufen weiter. Über **O** wechselst du Figuren oder meldest dich ab. Nach einem gewöhnlichen Verbindungsabbruch meldest du dich erneut an.
-4. Der **Startpfad** führt dich in 18 kurzen Übungen von Mira über Wirtshaus und Poststation bis zum sicheren Rasten. Im Auftragsbuch und bei Mira steht deine aktuelle Übung offen an erster Stelle. **Weiter im Spiel** schließt das Buch. **Alle Übungen** zeigt die Übersicht. Folge dem türkisen Ziel in der Welt und auf der Karte. Die nächste Taste leuchtet türkis. Während der Einführung pausieren die übrigen Aufträge. **Überspringen** lässt nur eine Übung ohne Belohnung aus. Nach der letzten Übung oder sofort mit **Startpfad beenden** oder **×** siehst du die Aufträge und die goldene Wegweisung wieder. Unter **Aufträge (J) → Startpfad** kannst du sie fortsetzen und übersprungene Aufgaben nachholen. Das geht auch mit älteren Figuren. **Abholen** sammelt verdiente Prämien einmal pro Figur ein. Am Ende führt Schlafen zur Figurenauswahl. Wer weiterspielen will, überspringt diesen Schritt.
+4. Der **Startpfad** führt dich in 18 kurzen Übungen von Mira über Wirtshaus und Poststation bis zum sicheren Rasten. Im Auftragsbuch und bei Mira steht deine aktuelle Übung offen an erster Stelle. **Weiter im Spiel** schließt das Buch. **Alle Übungen** zeigt die Übersicht. Folge dem türkisen Ziel in der Welt und auf der Karte. Die nächste Taste leuchtet türkis. Während der Einführung pausieren die übrigen Aufträge. **Überspringen** lässt nur eine Übung ohne Belohnung aus. Nach der letzten Übung oder sofort mit **Startpfad beenden** siehst du die Aufträge wieder. Tippe auf die türkise Zeile links, um die Anleitung zu öffnen. Unter **Aufträge (J) → Startpfad** kannst du sie fortsetzen und übersprungene Aufgaben nachholen. Das geht auch mit älteren Figuren. **Abholen** sammelt verdiente Prämien einmal pro Figur ein. Am Ende führt Schlafen zur Figurenauswahl. Wer weiterspielen will, überspringt diesen Schritt.
 
    Spiele die ersten Minuten in Lichtfurt. Sammle violette Blüten, gewinne Erz und fälle Bäume mit mehreren Hieben. Gefällte Bäume hinterlassen einen Stumpf und wachsen nach 15 Minuten nach. Erzadern brauchen 25 Minuten, Kräuter sechs und Truhen zwölf. Alle teilen sich die Vorkommen. Der Mondbrunnen füllt Leben, Mana und Ausdauer auf. Am Markt bekommst du Material, Bögen, Pfeile und Dietriche. Für Klingen gehst du zur Schmiede, für Brot zur Bäckerei.
 5. Öffne **K** für die Grundwerte und Fertigkeiten. Für jede Fertigkeit steht dort, wie du sie übst und was sich dadurch verbessert. Wähle zum Zaubern **B → Zauberstab anlegen**. Unter **B** zeigt das Zauberbuch die vorhandenen und benötigten Zutaten an. Eine neue Figur hat einen kleinen Vorrat für erste Zauber.
@@ -233,20 +233,21 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 ## Auf dem Tablet spielen
 
-**Aktionen** findest du unten in der Mitte. Das Menü zeigt Namen und Symbole. Die acht Schnellplätze kannst du unabhängig davon belegen.
+**Unten rechts** liegen Chat, Skills und die Kampftasten. Auf schmalen Geräten im Hochformat steht Chat über Skills. **Einstellungen → Steuerung & Konto → Alle Aktionen** zeigt auf Touchgeräten die vollständige Liste. Die acht Schnellplätze kannst du unabhängig davon belegen.
 
-![Geöffnetes Aktionsmenü auf einem Tablet in Lichtfurt](docs/Aktionen.jpg)
+**Chat** öffnet die Eingabe nach oben. Wähle den Kanal vor dem Senden. Welt- und Systemtexte erscheinen hell, Region hellblau, Team grün und Gilde violett. **Welt** erreicht alle, **Region** nur Figuren innerhalb von 40 Metern im selben Bereich, Raum oder derselben Verliesinstanz. **Team** und **Gilde** erreichen die jeweiligen Mitglieder. Persönliche Systemhinweise bleiben privat. Über den Verlauf unter den Aufträgen kannst du zurückscrollen.
 
 | Das möchtest du tun | So geht es per Touch |
 | --- | --- |
 | Einladen | Figur oder Namen antippen und **Ins Team einladen** wählen. Über **Team → In der Nähe** geht es auch ohne genaues Zielen. |
 | Einladung beantworten | **Annehmen** oder **Ablehnen** direkt im Spiel. Ist ein Fenster offen, schließe es oder öffne **Team**. |
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
-| Weltchat, Gilden, Rangliste und Teamverwaltung | **Aktionen** öffnen und den Eintrag oben wählen. Nachrichten über den Pfeil senden. |
-| Aufsteigen, Fackel, Sammeln, Angeln, Zähmen und Heiltrank | **Aktionen → Unterwegs**. Bei einer brennenden Fackel oder im Sattel wechselt der Befehl zu **Fackel aus** oder **Absteigen**. |
-| Waffe, Zauber, Handwerk und aktive Fertigkeiten | **Aktionen → Figur & Welt** oder über die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** wählen. |
-| Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte oder **Porträt → Einstellungen** antippen. Unter **Aktionen** gibt es dafür ebenfalls beschriftete Schaltflächen. |
-| Schnelltasten belegen | **Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
+| Chat, Gilden, Rangliste und Teamverwaltung | **Chat** bei den Skills antippen. Gilden und Rangliste findest du unter **Team**. |
+| Reiten und Begleiter | Unter dem Porträt schaltet das Pferd direkt zwischen Aufsteigen und Absteigen um. Mit der Pfote daneben rufst du deinen Begleiter oder stallst ihn ein. |
+| Fackel, Sammeln, Angeln, Zähmen und Heiltrank | Nutze die passende Aktion in der Nähe, den Rucksack oder **Alle Aktionen → Unterwegs**. |
+| Waffe, Zauber, Handwerk und aktive Fertigkeiten | Nutze **Skills** oder die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** wählen. |
+| Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte, Zahnrad oder das Haus an der Minikarte antippen. |
+| Schnelltasten belegen | **Alle Aktionen → Schnelltasten** öffnen, Platz und Kategorie wählen. Oder direkt am Spruch, Gegenstand, Rezept oder der aktiven Fertigkeit **Belegen** antippen. |
 | PvP und Diebstahl | Fremde Figur außerhalb der Schutzzone auswählen, **PvP** antippen und bewusst **Angriff** oder in direkter Nähe **Stehlen** wählen. Der Angriff ist auch über die Waffenleiste möglich. |
 | Schließen oder abbrechen | **×** schließt Fenster, löst die Figurenauswahl oder beendet die Zielwahl einer Jagdkunst. |
 
@@ -264,7 +265,7 @@ Mit **WASD** kannst du ebenfalls weiterlaufen, während du angreifst oder mit **
 
 Du kannst die Richtung wechseln, ohne den Finger abzuheben. Wische diagonal, um die Kamera gleichzeitig zu drehen und zu neigen. Zwei Finger auf der Spielfläche ändern ausschließlich den Zoom. Ein Finger am Steuerknüppel zählt dabei nicht mit. Unter **O → Kamera** gibt es dafür auch Regler. Die Blickrichtung wird auf dem Gerät gespeichert. WASD und Steuerknüppel folgen der Ansicht. Lass den Steuerknüppel los, um stehen zu bleiben.
 
-**Hinweise im Spiel.** Die goldene Zeile unter dem Ortsnamen öffnet dein Questziel. Angriffswarnungen, Zielhinweise und Ankündigungen siehst du direkt über dem Chat, auch wenn er eingeklappt ist. Dort stehen höchstens zwei kurze Hinweise. Wiederholungen erneuern eine vorhandene Meldung. Auf flachen Touch-Bildschirmen erscheint die neueste Nachricht bei offenem Chat in seinen oberen Zeilen. Unter **System** kannst du die Servermeldungen nachlesen.
+**Hinweise im Spiel.** Links stehen Weltereignis und Weltboss. Darunter zeigt jede Auftragszeile Richtung und Entfernung, sofern es ein Ziel gibt. Türkis steht für den Einstieg, Gold für die Hauptgeschichte, Violett für Reihen und Hellblau für Einzelaufträge. Erledigte Aufträge werden grün. Tippe auf eine Zeile für den vollständigen Auftrag. Ein selbst gesetztes Ziel oder eine laufende Reise bleibt oben in der Mitte sichtbar.
 
 **Flacher schauen.** Stelle unter **Kamera** die Neigung zwischen 3° und 80° ein. Unter 30° geht die Draufsicht in eine perspektivische Ansicht mit Horizont über. Baumkronen vor deiner Figur weichen aus dem Bild. Über das Auge unter der Karte oder **F4** wechselst du auf Augenhöhe. Du siehst deine Hände, Ärmel und die angelegte Waffe. Beim Schießen spannst du die Sehne, beim Zaubern öffnet sich die Hand und ein leuchtendes Zeichen erscheint. Beim Schwimmen bleiben die Hände frei. Ziehe jetzt mit einem Finger auf der Spielwelt oder mit der rechten Maustaste, um dich umzusehen. Tippe wieder aufs Auge, um zur bisherigen Ansicht zurückzukehren. Der Kompass setzt die Kamera zurück.
 
@@ -505,7 +506,7 @@ Ziehe einen Spruch auf seine neue Position. Alternativ wähle **Ordnen**, tippe 
 
 ![Geöffnete Zauberleiste und die sechs Menüsymbole links neben der Minimap](docs/Zauberleiste.jpg)
 
-Öffne **Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
+Öffne **Alle Aktionen → Schnelltasten** oder drücke **0**. Wähle oben einen der acht Plätze und darunter eine Kategorie. Tippe beim gewünschten Eintrag auf **Belegen**. Noch schneller geht es im **Zauberbuch**, im **Rucksack**, bei aktiven **Fertigkeiten** und im **Handwerk**. Wähle direkt am Eintrag **Belegen** oder die bisherige Tastennummer und dann den Platz **1–8**. Die Auswahl ersetzt die bisherige Belegung, ohne etwas zu verbrauchen. Der Server speichert die Leiste je Figur. **Alle zurücksetzen** stellt die acht ursprünglichen Tasten wieder her.
 
 - **Zauber** zeigt alle 25 Sprüche. Frühere Geländeplätze wirken den jeweiligen Spruch direkt. Du kannst einen Spruch vor dem Lernen vormerken. Zum Wirken brauchst du den angelegten Zauberstab, den gelernten Spruch, genügend Magie, Mana und Zutaten.
 - **Kampf** enthält die Manöver aller Waffenarten. Wähle beispielsweise den Bogen aus **Ausrüstung** für Platz 5 und einen Spezialschuss für Platz 6. Die Waffentaste legt den Bogen an. Zum Schießen nutze anschließend die Manövertaste oder den normalen Angriff. Fehlende Ausrüstung bleibt vorgemerkt.
@@ -540,7 +541,7 @@ Am Markt und in den Fachgeschäften gibt es gewöhnliche Stücke. Höhere Güten
 
 ### Beute und Königsgabe
 
-**Was habe ich erhalten?** Über dem Chat erscheinen kurz die Bilder und Mengen deiner automatisch eingesammelten Beute. Im Systemchat kannst du die Funde nachlesen. Bei epischen, legendären und mythischen Funden sehen alle im Spiel ein laufendes Banner mit Figur, Gegenstand und Quelle. Bei einem Monster steht dort sein Name, bei einer Aufgabe der Auftrag. Deine übrige Beute bleibt privat.
+**Was habe ich erhalten?** Unter dem Chat erscheinen kurz die Bilder und Mengen deiner automatisch eingesammelten Beute. Im Verlauf kannst du die Funde nachlesen. Bei epischen, legendären und mythischen Funden sehen alle im Spiel ein laufendes Banner mit Figur, Gegenstand und Quelle. Bei einem Monster steht dort sein Name, bei einer Aufgabe der Auftrag. Deine übrige Beute bleibt privat.
 
 ![Ein epischer Fund mit Weltbanner und persönlicher Beute über dem Chat](docs/Beutefund.jpg)
 
@@ -685,7 +686,7 @@ Tippe den gewünschten Gegner an oder richte deine Figur vor dem Zaubern aus. Oh
 
 ## Karma und Stadtwachen
 
-Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Spielständen. Am Porträt siehst du deinen eigenen Wert. In der Rangliste unter **F2** oder **Aktionen → Rangliste** steht das Karma neben dem Namen. Die Platzierung richtet sich weiterhin nach Fertigkeiten, Ausrüstung und Sprüchen.
+Jede Figur beginnt mit **+10 Karma**. Das gilt auch für Figuren aus älteren Spielständen. Am Porträt siehst du deinen eigenen Wert. In der Rangliste unter **F2** oder **Team → Rangliste** steht das Karma neben dem Namen. Die Platzierung richtet sich weiterhin nach Fertigkeiten, Ausrüstung und Sprüchen.
 
 | Handlung | Karma |
 | --- | ---: |
@@ -747,7 +748,7 @@ Nur dein Team erhält diese Markierungen. Unsichtbare, versteckte, abwesende, in
 
 ## Gilden
 
-**Aktionen → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
+**Team → Gilden** oder **F3** öffnet das Gildenverzeichnis. Auch über **Rangliste → Gildenverzeichnis** kommst du dorthin. Die Liste zeigt alle Gilden nach Mitgliederzahl mit Wappen, Gildenstufe und Leitung. Jedes Mitglied ist eine Spielfigur. Verschiedene Figuren desselben Kontos können verschiedenen Gilden angehören.
 
 - **Beitreten.** Wähle im Verzeichnis **Bewerben**. Ein Vogt oder der Gildenmeister entscheidet über die Aufnahme. Eine Bewerbung kannst du zurückziehen.
 - **Einladen.** Als Vogt oder Gildenmeister kannst du eine Figur antippen oder unter **Meine Gilde → Einladen** einen Teil ihres Namens eingeben. Du siehst bis zu fünf passende Figuren, auch wenn sie offline sind. Für Jörg genügt beispielsweise `joer`. Tippe auf den Namen oder wähle ihn mit **↑ / ↓** und **Enter**. Erst **Einladen** sendet die Einladung ab. Die eingeladene Figur muss im Verzeichnis **Annehmen** wählen. Anfragen bleiben sieben Tage offen. Beim Beitritt enden alle anderen Anfragen dieser Figur.
@@ -764,7 +765,7 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 | 3 · Vogt | Einladen, über Bewerbungen entscheiden und Gildenaufträge starten |
 | 4 · Gildenmeister | Gildenauftrag abbrechen, Ränge ändern, Mitglieder ausschließen, Stein versetzen, Leitung übertragen oder Gilde auflösen |
 
-**Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für Welt und Gilde und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
+**Gildenchat.** Wähle den Reiter **Gilde** im Chat oder **Meine Gilde → Gildenchat**. Nur verbundene Mitglieder erhalten diese Nachrichten. Sie erscheinen weder über den Figuren noch im Weltchat und werden nicht vorgelesen. Der Server speichert keinen Chatverlauf. Der Browser trennt Entwürfe für jeden Kanal und entfernt den Gildenverlauf beim Austritt oder Figurenwechsel. Für langfristige Absprachen gibt es das gespeicherte Anschlagbrett.
 
 **Unterwegs.** Mitglieder können sich weder angreifen noch bestehlen. Wähle ein Mitglied an und wirke **Heilung** oder **Lebensstrom** mit Sichtkontakt bis 10 m. [Gepäck retten und zurückgeben](#teams-und-heilung) geht auch ohne gemeinsames Team. Gruppenzauber erreichen auch nahe Gildenmitglieder. Beute und Gold richten sich nach dem Kampfbeitrag. Weltbosse könnt ihr einzeln oder gemeinsam angreifen.
 
@@ -774,7 +775,7 @@ Unter **Meine Gilde** findest du das Anschlagbrett, die Mitglieder, ihre Ränge 
 
 ### Gildenaufträge und Stufen
 
-Ein Vogt oder der Gildenmeister wählt unter **Aktionen → Gilden → Aufträge** oder **F3 → Aufträge** einen Auftrag für die ganze Gilde. Alle Mitglieder können dazu beitragen, auch zu unterschiedlichen Zeiten und ohne Team. Der Server zählt nur neu erarbeitete Fortschritte. Einkäufe und Vorräte im Rucksack zählen nicht. Ihr behaltet die Erzeugnisse.
+Ein Vogt oder der Gildenmeister wählt unter **Team → Gilden → Aufträge** oder **F3 → Aufträge** einen Auftrag für die ganze Gilde. Alle Mitglieder können dazu beitragen, auch zu unterschiedlichen Zeiten und ohne Team. Der Server zählt nur neu erarbeitete Fortschritte. Einkäufe und Vorräte im Rucksack zählen nicht. Ihr behaltet die Erzeugnisse.
 
 **Die Nacht der Laternen** ist ein guter Einstieg. Stellt im Handwerk zwölf Fackeln und acht Verbände her. Wenn eine Figur alle Fackeln fertigt und eine andere die Verbände, erhält jede 30 Gold. Die Gilde bekommt 60 Ruhm. Schafft eine Figur alles alleine, erhält sie 60 Gold und die Gilde 48 Ruhm.
 
@@ -819,7 +820,7 @@ Die Bewegungen starten automatisch. In der Ich-Perspektive siehst du die eigenen
 
 ### Tiere zähmen und üben
 
-1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Aktionen → Tier zähmen**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
+1. Gehe mit dem Lieblingsfutter dicht an ein Tier heran. Bei einem friedlichen Tier erscheint die **Pfotentaste**. Alternativ nutze **Alle Aktionen → Tier zähmen**. Bei mehreren Zielen kannst du das Tier direkt auswählen. Schwäche aggressive Tiere vor dem Versuch. Das Bestiarium zeigt deine Chance je Art.
 2. Beim Start verbrauchst du eine Futterportion. Bleib **fünf Sekunden** in Sichtweite und höchstens **vier Meter** vom Tier entfernt. Ein Balken zeigt die verbleibende Zeit. Entfernst du dich, beginnst eine andere Tätigkeit oder wird das Tier verletzt, bricht der Versuch ab. Das Futter ist dann verbraucht.
 3. Ein abgeschlossener Versuch bringt **zwei Übungen in Tierzähmung**, auch bei einem Fehlschlag oder mit sechs Begleitern. Ein Rotfuchs braucht eine Forelle und vertraut dir auf Rang 0 in 38 % der Fälle, auf Rang 100 in 90 %. Nach einem Versuch vergehen 2,5 Sekunden bis zum nächsten. Fehlendes Futter oder ein zu niedriger Rang kosten dich nichts und geben keine Übung.
 4. Scheitert der Versuch, flieht das Tier meistens. In der Wildnis greift es bei einem Fünftel der Fehlschläge bis zu acht Sekunden lang an. In Schutzzonen flieht es immer. Je höher deine Fertigkeit, desto seltener scheitert ein Versuch.
@@ -835,7 +836,7 @@ Eine Forelle sättigt das aktive Tier eine Minute und bringt je nach Tierpflege 
 
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** über der Aktionsleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** unter dem Porträt. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
 | Pferd | Gebiet | Tierzähmung | Reiten | Futter |
 | --- | --- | --- | --- | --- |
@@ -872,7 +873,7 @@ Die goldenen Punkte auf der Karte markieren sechs Höfe. Lindenacker liegt bei *
 
 Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp Sonnenhof` führt weiter zum alten Ereignisziel.
 
-* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
+* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Alle Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
 * **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
 * **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
 * **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
@@ -1212,7 +1213,7 @@ Alle Fertigkeiten und Grundwerte steigen mindestens auf den Zielrang. Die Figur 
 
 **Die Welt bleibt aktiv.** Inventar, Handel, Karma, Quests und andere Auswirkungen im Spiel bleiben bestehen. `/paket` ergänzt dauerhaft drei legendäre Waffen, Rüstung, Schild, Pfeile, Verbände und Zutaten. Mit `/ausrüsten Erstes Licht` wählst du den Stab, sofern du den nötigen Magierang hast. Nutze zum Ausprobieren am besten eine eigene Testfigur.
 
-**Befehle im Chat.** Drücke **Enter**, tippe den Befehl und sende mit **Enter**. In Welt- und Gildenchat bleiben Eingaben mit führendem Schrägstrich privat, auch bei Tippfehlern. `/hilfe` zeigt die [Befehlsliste](HANDBUCH.md#adminbefehle). Ohne Ziel bearbeitest du die eigene aktive Figur. Mit `/für Ada von See /skill Magie 80` setzt du gezielt den Magierang von Ada von See, auch offline. Rangänderungen beginnen jeweils bei null Teilfortschritt. Reguläre Änderungen speichert der Server sofort und führt die letzten 100 Verwaltungseingriffe im internen Protokoll. Onlinefiguren erhalten bei Eingriffen an ihrer Figur einen Hinweis.
+**Befehle im Chat.** Öffne als Admin **Chat → / Befehle** oder drücke **/**. Sende mit **Enter**. In Welt- und Gildenchat bleiben Eingaben mit führendem Schrägstrich privat, auch bei Tippfehlern. `/hilfe` zeigt die [Befehlsliste](HANDBUCH.md#adminbefehle). Ohne Ziel bearbeitest du die eigene aktive Figur. Mit `/für Ada von See /skill Magie 80` setzt du gezielt den Magierang von Ada von See, auch offline. Rangänderungen beginnen jeweils bei null Teilfortschritt. Reguläre Änderungen speichert der Server sofort und führt die letzten 100 Verwaltungseingriffe im internen Protokoll. Onlinefiguren erhalten bei Eingriffen an ihrer Figur einen Hinweis.
 
 **Mehrere Befehle einfügen.** Kopiere bis zu 24 Zeilen in den Chat, jeweils einen Befehl pro Zeile mit höchstens 160 Zeichen. Prüfe die Vorschau und drücke einmal **Enter** oder tippe auf **↵**. Mit **Umschalt + Enter** fügst du eine Zeile ein. Leere Zeilen werden übersprungen. Text zwischen Befehlen blockiert die ganze Liste. Scheitert ein Befehl, bleiben vorherige Änderungen wirksam. Die fehlerhafte Zeile und alle folgenden stehen zur Korrektur wieder im Chat.
 
@@ -1250,7 +1251,7 @@ Die goldenen Punkte auf der Karte markieren sechs Höfe. Lindenacker liegt bei *
 
 Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp Sonnenhof` führt weiter zum alten Ereignisziel.
 
-* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
+* **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Alle Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
 * **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
 * **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
 * **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.

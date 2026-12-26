@@ -195,6 +195,18 @@ export function collectTrackedQuests(state, limit = TRACKER_LIMIT) {
   }
 }
 
+// Keep bearing and distance outside the truncatable objective on short screens.
+export function trackerBearing(nav = '') {
+  return nav.match(/[↑↗→↘↓↙←↖◎] (?:[NSOW]+ · \d+ m|In der Nähe)/u)?.[0] || nav
+}
+const shortGoals = new Map([
+  ['Zweite Ebene entsiegeln und das Rad auf Halt stellen', 'Ebene 2 · Rad auf Halt'],
+  ['Zweite Ebene entsiegeln und das Zählwerk prüfen', 'Ebene 2 · Zählwerk prüfen'],
+  ['Zweite Ebene entsiegeln und die Fäden prüfen', 'Ebene 2 · Fäden prüfen'],
+  ['Unseal the second level and set the wheel to Stop', 'Level 2 · Stop the wheel'],
+  ['Unseal the second level and check the counter', 'Level 2 · Check the counter'],
+  ['Unseal the second level and inspect the threads', 'Level 2 · Inspect the threads'],
+])
 export function renderTrackerHtml(view, collapsed = false) {
   if (!view.total) return ''
   const badge = view.readyCount ? `<span class="qt-ready-pill">✓ ${view.readyCount} fertig</span>` : ''
@@ -214,29 +226,15 @@ export function renderTrackerHtml(view, collapsed = false) {
   if (!collapsed) {
     html += '<ul>'
     for (const item of view.items) {
-      if (item.kind === 'main') {
-        html +=
-          '<li class="qt-main"><button class="qt-story" type="button" data-go="' +
-          item.page +
-          '">' +
-          '<span class="qt-head">⚜ <strong>' +
-          escape(item.title) +
-          '</strong></span>' +
-          '<span class="qt-meta">' +
-          escape(item.detail) +
-          '</span>' +
-          '<span class="qt-nav">' +
-          escape(item.nav) +
-          '</span></button></li>'
-        continue
-      }
-      html +=
-        `<li class="${item.ready ? 'ready' : ''}" data-go="quests" role="button" tabindex="0">` +
-        `<div class="qt-head"><span class="qt-mark">${item.ready ? '✓' : item.kind === 'series' ? '◆' : '!'}</span>` +
-        `<strong>${escape(item.title)}</strong></div>` +
-        `<div class="qt-meta"><span>${escape(item.detail)}</span></div>` +
-        `<div class="qt-nav">${escape(item.nav)}</div>` +
-        `</li>`
+      const main = item.kind === 'main'
+      const mark = item.ready ? '✓' : main ? '⚜ ' + (item.page === 'voyage' ? 'II' : 'I') : item.kind === 'series' ? '◆' : '!'
+      const bearing = trackerBearing(item.nav)
+      const title = [item.title, item.detail, item.nav].filter(Boolean).join(' · ')
+      const task = main ? (shortGoals.get(item.detail) || item.detail) : item.title
+      html += '<li><button type="button" class="quest-line qt-' + item.kind + (item.ready ? ' ready' : '') +
+        '" data-go="' + (main ? item.page : 'quests') + '" title="' + escape(title).replaceAll('"', '&quot;') +
+        '"><b>' + mark + '</b><span class="qt-task">' + escape(task) + '</span>' +
+        '<span class="qt-nav">' + escape(bearing) + '</span></button></li>'
     }
     html += '</ul>'
     if (view.hiddenCount > 0) {

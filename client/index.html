@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="loot.css" />
     <link rel="stylesheet" href="skills.css" />
     <link rel="stylesheet" href="tales.css" />
+    <link rel="stylesheet" href="hud.css" />
     <script src="vendor/nacl.js"></script>
   </head>
   <body>
@@ -49,21 +50,38 @@
           <span class="jewel"></span>
         </div>
       </button>
+      <div id="quick-nav">
       <button id="journal" data-go="quests" title="Auftragsbuch · J"></button>
+      <button id="team-toggle" data-go="team" title="Team · 9">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21"/></svg>
+        <span>Team</span><b>9</b>
+      </button>
+        <div id="animals" role="group" aria-label="Reittier und Begleiter">
+          <button id="saddle" data-op="ride" aria-keyshortcuts="V" hidden></button>
+          <button id="companion" data-item="0" hidden></button>
+        </div>
+      </div>
+      <div id="quest-column" data-scroll>
       <button id="world-event" data-go="map" title="Weltereignis auf der Karte anzeigen · M" hidden>
         <span class="pennant"></span>
         <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
         <time></time>
       </button>
-      <button id="team-toggle" data-go="team" title="Team · 9">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="4"/><path d="M2 21V18Q2 14 9 14T16 18V21M15 5A4 4 0 0 1 15 12M18 14Q22 15 22 18V21"/></svg>
-        <span>Team</span><b>9</b>
-      </button>
-      <div id="quest-column" data-scroll>
+        <button id="boss-event" data-go="map" hidden>
+          <span class="pennant">♛</span>
+          <span><small>Weltboss</small><strong></strong><span id="boss-progress"></span></span>
+          <time></time>
+        </button>
         <div id="boons"></div>
         <div data-scroll id="crew"></div>
         <aside data-scroll id="onboarding" hidden aria-label="Startpfad für neue Abenteurer"></aside>
         <aside data-scroll id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
+        <div id="history" role="log" aria-label="Chat und Spielmeldungen" data-scroll></div>
+        <div id="bulletins">
+          <div id="find-pocket"><div id="pickup" hidden role="status"></div></div>
+          <div id="herald" role="status" hidden><strong></strong><span></span></div>
+          <div id="notices" role="log" aria-label="Spielmeldungen"></div>
+        </div>
       </div>
       <div id="invitation" class="player-actions" aria-label="Teameinladung" role="group" hidden></div>
       <div id="trade-invite" class="player-actions" aria-label="Handelsanfrage" role="group" hidden></div>
@@ -88,30 +106,24 @@
           <div id="climate"></div>
           <div id="peril" hidden></div>
         </div>
-        <div id="journey-label" hidden><span></span><button class="crown-guide" data-go="chronicle" hidden></button><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
+        <div id="journey-label" hidden><span></span><button data-op="endRoute" aria-label="Wegmarkierung entfernen">×</button></div>
         <button id="cup-action" data-go="cups" hidden></button>
-        <button id="quest-done" data-go="quests" role="status" hidden></button>
-        <button id="boss-event" data-go="map" hidden></button>
       </div>
       <button id="radar" data-go="map" title="Weltkarte · M">
         <canvas width="380" height="380" id="mini"></canvas><b class="dir-n">N</b><b class="dir-e">O</b><b class="dir-s">S</b><b class="dir-w">W</b><svg id="needle" viewBox="0 0 34 40" aria-hidden="true"><path fill="#fff1ba" stroke="#132533" stroke-width="3" d="M17 3 31 35 17 29 3 35Z"/></svg>
         <div id="clock"></div>
       </button>
-      <aside id="chat">
-        <div id="bulletins">
-          <div id="find-pocket"><div id="pickup" hidden role="status"></div></div>
-          <div id="herald" role="status" hidden><strong></strong><span></span></div>
-          <div id="notices" role="log" aria-label="Spielmeldungen"></div>
-        </div>
+      <button id="chat-toggle" aria-expanded="false" aria-controls="chat" aria-label="Chat"></button>
+      <aside id="chat" hidden>
         <div id="channels">
-          <button data-channel="world" class="on">Welt</button>
-          <button data-channel="sys">System</button>
+          <button data-channel="world">Welt</button>
+          <button data-channel="region">Region</button>
+          <button data-channel="team" hidden>Team</button>
           <button data-channel="guild" hidden>Gilde</button>
+          <button data-channel="admin" hidden>/ Befehle</button>
           <button id="admin-chat" data-gm-open title="Figuren verwalten · /admin" hidden>Admin</button>
-          <button id="fold" title="Chat ein- oder ausblenden">⌄</button>
+          <button id="fold" aria-label="Schließen">×</button>
         </div>
-        <div id="history"></div>
-        <div id="guild-history" hidden data-scroll role="log" aria-label="Gildenchat"></div>
         <div id="command-note" role="status" hidden></div>
         <div id="talk-banner" role="status" hidden><span></span><button type="button" id="talk-end" title="Gespräch beenden" aria-label="Gespräch beenden">×</button></div>
         <div id="stt-preview" role="status" hidden></div>
@@ -132,10 +144,6 @@
       <div id="use"></div>
       <button id="aim" hidden></button>
       <div id="stick" aria-label="Steuerknüppel zum Laufen und Sprinten"><i></i></div>
-      <div id="touch-tools">
-        <button id="saddle" data-op="ride" aria-keyshortcuts="V" hidden></button>
-        <button id="actions" data-go="actions">Aktionen</button>
-      </div>
       <div id="bar"></div>
       <div id="local-skills" hidden><button type="button" aria-expanded="false" aria-controls="skills-here" aria-label="Fertigkeiten in der Nähe"></button><div id="skills-here" hidden></div></div>
       <div id="strikepad" role="group" aria-label="Waffenangriffe"></div>
@@ -146,7 +154,6 @@
         <div id="rack-body">
           <div class="rack-tools">
             <button type="button" id="rack-grip" title="Zauberleiste verschieben · Doppelklick für Automatik" aria-label="Zauberleiste verschieben, mit Pfeiltasten bewegen oder mit Eingabe zurücksetzen">⠿</button>
-            <button id="rack-book" type="button">Buch</button>
             <button id="rack-sort" aria-pressed="false">Ordnen</button>
             <button id="rack-reset" title="Favoriten zurücksetzen" aria-label="Favoriten zurücksetzen" hidden>↺</button>
           </div>

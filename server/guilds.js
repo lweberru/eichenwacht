@@ -81,9 +81,9 @@ export class Guilds {
   remind(p) {
     this.prune()
     if (this.groups.some((g) => g.requests.some((r) => r.by && r.player === p.id)))
-      this.game.note(p, 'Eine Gildeneinladung wartet unter Aktionen → Gilden.')
+      this.game.note(p, 'Eine Gildeneinladung wartet unter Team → Gilden.')
     if (p.guildRank >= 3 && this.find(p.guild)?.requests.some((r) => !r.by))
-      this.game.note(p, 'Offene Bewerbungen unter Aktionen → Gilden.')
+      this.game.note(p, 'Offene Bewerbungen unter Team → Gilden.')
   }
   // Only send the directory on demand. No rosters or correspondence in public snapshots.
   book(p) {
@@ -254,7 +254,7 @@ export class Guilds {
         until: game.now + week,
       })
       if (invite)
-        game.note(target, p.name + ' lädt dich zu „' + g.name + '“ ein. Öffne Aktionen → Gilden.')
+        game.note(target, p.name + ' lädt dich zu „' + g.name + '“ ein. Öffne Team → Gilden.')
       else for (const q of this.officers(g)) game.note(q, p.name + ' bewirbt sich bei deiner Gilde.')
       game.note(
         p,

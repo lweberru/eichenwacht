@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { compassArrow, collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from '../client/questTracker.js'
+import { trackerBearing, compassArrow, collectTrackedQuests, renderTrackerHtml, TRACKER_LIMIT } from '../client/questTracker.js'
 import { patrons } from '../client/quests.js'
 
 test('compassArrow maps all 8 cardinal/intercardinal directions and arrival accurately', () => {
@@ -131,5 +131,21 @@ test('Hauptgeschichte II hat nach beiden Ausgängen einen Platz und zählt nie a
     assert.equal(list().items[0].nav, 'Andenken wählen')
     state.voyage.gift = 'ring'
     assert.equal(list().total, 1)
+  }
+})
+
+test('one-line tracker preserves the bearing separately and keeps full goals in the title', () => {
+  assert.equal(trackerBearing('3/5 · ↖ NW · 207 m · Lichtfurt'), '↖ NW · 207 m')
+  assert.equal(trackerBearing('◎ In der Nähe · Mira'), '◎ In der Nähe')
+  assert.equal(trackerBearing('Zur Oberfläche'), 'Zur Oberfläche')
+  for (const [detail, short] of [
+    ['Zweite Ebene entsiegeln und das Rad auf Halt stellen', 'Ebene 2 · Rad auf Halt'],
+    ['Unseal the second level and set the wheel to Stop', 'Level 2 · Stop the wheel'],
+  ]) {
+    const item = { kind: 'main', page: 'voyage', title: '"<Tor>"', detail, nav: '↓ S · 10 m · Sanktum' }
+    const html = renderTrackerHtml({ total: 1, items: [item] })
+    assert.ok(html.includes('title="&quot;&lt;Tor&gt;&quot; · ' + detail))
+    assert.ok(html.includes('class="qt-task">' + short + '</span>'))
+    assert.ok(html.includes('class="qt-nav">↓ S · 10 m</span>'))
   }
 })

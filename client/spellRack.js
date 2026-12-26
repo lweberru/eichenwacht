@@ -39,7 +39,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     toggle = get('toggle'),
     sort = get('sort'),
     reset = get('reset'),
-    book = get('book'),
     info = get('info')
   const group = () => school || 'magic'
   let school, state,
@@ -118,7 +117,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     sort.setAttribute('aria-pressed', selecting)
     reset.hidden = !selecting
     reset.disabled = inCombat()
-    book.hidden = selecting
     paint()
     position.layout()
   }
@@ -142,7 +140,6 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
     selected = null
     send({ op: 'favorites', action: 'reset', group: group() })
   }
-  book.onclick = () => openBook(group())
 
   function label() {
     const key = selected || focus

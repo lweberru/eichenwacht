@@ -1,6 +1,6 @@
 import { ownVoiceById } from '../client/voicePresets.js'
 import { sendChat } from './translation.js'
-import { replyPrefix, whisperPrefix } from '../client/commands.js'
+import { hasCommand, replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
 import { endTest, freeCombat } from './testProfile.js'
 import { Projectiles } from './projectiles.js'
@@ -414,6 +414,28 @@ export class Game {
       this.note(p, 'Startpfad-Belohnung eingesammelt.', 'gold')
       this.finishOnboarding(p)
     }
+  }
+  scopedChat(s, { channel, text, team }) {
+    if (typeof text !== 'string' || hasCommand(text) || this.now < s.chatAt) return
+    const msg = text.trim().slice(0, 160)
+    if (!msg) return
+    const p = s.p
+    // Recheck the audience when a delayed translation arrives, including team changes.
+    const allowed = channel === 'team'
+      ? (reader) => !!team && team === p.team && reader.p.team === team
+      : (reader) => {
+          const q = reader.p
+          return reader === s || (!p.trip && !q.trip && !reader.match && !q.jail &&
+            !!p.room === !!q.room && p.room?.id === q.room?.id && p.room?.venue === q.room?.venue &&
+            p.room?.royal === q.room?.royal && samePlane(p, q) && dist(p, q) <= 40)
+        }
+    if (!allowed(s)) return this.note(p, 'Du bist nicht in diesem Team.', 'bad')
+    if (channel === 'region' && p.trip) return this.note(p, 'Regionschat erst nach der Ankunft.', 'bad')
+    s.chatAt = this.now + 650
+    if (!this.checkChat(s, msg, { duplicate: channel !== 'team' })) return
+    sendChat(this, s, this.online.values(), {
+      chat: msg, name: p.name, id: p.id, channel, team: channel === 'team' ? team : undefined,
+    }, allowed)
   }
   whisper(s, rawTarget, rawText) {
     const { p } = s,
@@ -958,7 +980,9 @@ export class Game {
       return
     }
     if (m.op === 'chat') {
-      if (m.guild !== undefined || (m.channel !== undefined && m.channel !== 'world')) return
+      if (m.guild !== undefined) return
+      if (m.channel === 'team' || m.channel === 'region') return this.scopedChat(s, m)
+      if ((m.channel !== undefined && m.channel !== 'world') || m.team !== undefined) return
       if (typeof m.text !== 'string' || now < s.chatAt) return
       const msg = m.text.trim().slice(0, 160)
       if (whisperPrefix.test(msg)) {

@@ -2,7 +2,7 @@
 #spell-rack {
   --cell: 42px;
   --cols: 2;
-  --rack-width: max(176px, calc((var(--cell) + 5px) * var(--cols) + 38px));
+  --rack-width: max(124px, calc((var(--cell) + 4px) * var(--cols) + 9px));
   position: absolute;
   right: max(10px, env(safe-area-inset-right));
   top: 10px;
@@ -11,7 +11,7 @@
   z-index: 3;
 }
 #spell-rack.four-columns {
-  --rack-width: calc(4 * var(--cell) + 41px);
+  --rack-width: calc(4 * var(--cell) + 22px);
 }
 #spell-rack.four-columns .rack-grid { gap: 3px; }
 #spell-rack[hidden],
@@ -29,11 +29,11 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 8px 8px 6px;
-  border: 1px solid #d5b579;
+  padding: 4px;
+  border: 1px solid #d5b57988;
   border-radius: 12px;
   box-shadow: var(--trim);
-  background: radial-gradient(ellipse at 30% 0%, #353656ee, transparent 70%), var(--panel);
+  background: linear-gradient(90deg, #0d16259c, #111a28bb);
   animation: unfold-spells 0.18s ease-out;
 }
 @keyframes unfold-spells {
@@ -79,7 +79,7 @@
 #rack-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -89,25 +89,22 @@
 }
 .rack-group {
   flex-shrink: 0;
-  background: #0f162499;
-  border: 1px solid #7f6b4a7a;
-  border-radius: 8px;
-  padding: 0 5px 5px;
 }
 .rack-group .rack-caption {
   width: 100%;
   min-height: 28px;
   background: none;
   border: none;
-  padding: 0 3px;
+  padding: 0 2px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 4px;
   margin-bottom: 0;
   font-size: 11px;
-  letter-spacing: 0.02em;
-  color: #e9d29f;
+  letter-spacing: 0;
+  text-shadow: 0 1px 3px #000;
+  color: #ffe8ba;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
@@ -125,7 +122,7 @@
 .rack-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--cell));
-  gap: 5px;
+  gap: 4px;
   justify-content: center;
 }
 #rack-list .rack-empty {
@@ -258,15 +255,18 @@
 #rack-grip:active { cursor: grabbing }
 .rack-tools {
   display: grid;
-  grid-template-columns: 35px repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  margin-bottom: 6px;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 3px;
+  margin-bottom: 1px;
+}
+.rack-tools:has(#rack-reset:not([hidden])) {
+  grid-template-columns: 31px minmax(0, 1fr) 31px;
 }
 .rack-tools button {
   min-width: 0;
   padding: 3px 4px;
-  background: #121b2bbd;
-  border: 1px solid #998268;
+  background: #121b2b66;
+  border: 0;
   border-radius: 6px;
   min-height: 30px;
   color: #f0dfc0;

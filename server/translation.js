@@ -223,7 +223,7 @@ export function sendChat(game, sender, readers, packet, allowed = () => true) {
     if (eligible(s)) {
       translation ??= phrase
         ? phrase.text + punctuation
-        : game.translate?.(masked, from, field === 'chat' && !packet.local) ?? false
+        : game.translate?.(masked, from, field === 'chat' && !packet.local && !packet.channel) ?? false
       result = translation
     }
     deliver(queues[field], s, result, (text) => {

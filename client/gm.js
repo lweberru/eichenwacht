@@ -262,6 +262,7 @@ export function gmPanel(send, release, feedback) {
     role(value) {
       allowed = !!value
       shortcut.hidden = !allowed
+      document.querySelector('[data-channel=admin]').hidden = !allowed
       if (!allowed) shortcut.textContent = 'Admin'
       document.body.classList.toggle('gm-access', allowed)
       if (!allowed) reset()

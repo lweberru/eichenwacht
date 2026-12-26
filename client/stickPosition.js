@@ -36,7 +36,7 @@ export function stickPosition(pad, release) {
     const style = getComputedStyle(modal)
     inset = parseFloat(style.paddingLeft) || 6
     bottom = parseFloat(style.paddingBottom) || 6
-    obstacles = ['#bar', '#touch-tools'].map((id) => document.querySelector(id).getBoundingClientRect())
+    obstacles = ['#bar', '#chat-toggle'].map((id) => document.querySelector(id).getBoundingClientRect())
     let saved
     try {
       saved = JSON.parse(localStorage.getItem(key()))
@@ -93,7 +93,6 @@ export function stickPosition(pad, release) {
   return {
     open() {
       release()
-      document.querySelector('#chat').classList.add('folded')
       modal.showModal()
       restore()
     },

@@ -8,7 +8,7 @@ import { characterSheet, equipmentAction, showFigure } from './character.js'
 import { kitDrag } from './kitDrag.js'
 import { memberLink, updateLinks, paintParty } from './partyMap.js'
 import { gameWindows } from './windows.js'
-import { hasCommand, linesOf, listError } from './commands.js'
+import { setupChat } from './hudChat.js'
 import { classic, useClassic } from './keyboard.js'
 import { altitude, leap } from './relief.js'
 import { guildPanel, guildRequest, bindGuildInvite, previewCrest, paintGuild } from './guilds.js'
@@ -211,14 +211,16 @@ const tags = {
 }
 export function log(text, tone = '', packet) {
   const e = document.createElement('div')
-  if (packet) chatLine(e,text,packet)
-  else e.textContent = text
+  if (packet) {
+    const badge = { world: 'Welt', team: 'Team', region: 'Region', guild: 'Gilde' }[tone]
+    chatLine(e, badge ? t(badge) + ' · ' + text : text, packet)
+  } else e.textContent = text
   e.className = tone
   const box = $('#history')
+  const following = box.scrollHeight - box.clientHeight - box.scrollTop < 3
   box.append(e)
-  if (box.children.length > 70) box.firstChild.remove()
-  if (tone === 'world' && $('#channels button').className !== 'on') e.hidden = true
-  box.scrollTop = box.scrollHeight
+  if (box.children.length > 100) box.firstChild.remove()
+  if (following) box.scrollTop = box.scrollHeight
 }
 let heraldTimer
 export function announce({ kind, area, message, phase, title: custom }) {
@@ -341,14 +343,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const localSkills = skillMenu(send, act, open, art, icon)
   let board, guildBook, guildPane, showGuildMatches, selection, lastDepartureTick, activeTrade, tradeInvite
   const renderStart = startTrail(send, setText)
-  const qtEl = $('#quest-tracker'),
-    qdEl = $('#quest-done')
+  const qtEl = $('#quest-tracker')
   let qtCollapsed = false,
     lastQtHtml = '',
     qtOwner = '',
-    qtKnownReady = new Set(),
-    qtBannerKey = '',
-    qtBannerTimer = 0
+    qtKnownReady = new Set()
   try {
     qtCollapsed = localStorage.getItem('ew-qt-collapsed') === '1'
   } catch {}
@@ -362,28 +361,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       renderQuestTracker()
       return
     }
-    // Native buttons are handled by the shared document click listener.
-    if (e.target.closest('li[data-go="quests"]')) open('quests')
   })
-  qdEl?.addEventListener('click', () => {
-    qdEl.hidden = true
-    open('quests')
-  })
-  function showQuestDoneBanner(item) {
-    if (!qdEl || !item) return
-    clearTimeout(qtBannerTimer)
-    qtBannerKey = item.key
-    const esc = (s) => String(s || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    qdEl.innerHTML =
-      `<strong>✓ Auftrag erfüllt · ${esc(item.title)}</strong>` +
-      `<span>${esc(item.detail)}${item.nav ? ' · ' + esc(item.nav) : ''}</span>`
-    qdEl.hidden = false
-    sound.effect('quest-ready', 0)
-    qtBannerTimer = setTimeout(() => {
-      qtBannerKey = ''
-      if (qdEl) qdEl.hidden = true
-    }, 6500)
-  }
   function renderQuestTracker() {
     if (!state) return
     const p = state.me
@@ -407,17 +385,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (state.guided || qtOwner !== p.id) {
       qtOwner = state.guided ? null : p.id
       qtKnownReady = new Set(view.readyList.map((o) => o.key))
-      qtBannerKey = ''
-      if (qdEl) qdEl.hidden = true
     } else {
       const currentReady = new Set(view.readyList.map((o) => o.key))
-      if (qtBannerKey && !currentReady.has(qtBannerKey)) {
-        qtBannerKey = ''
-        if (qdEl) qdEl.hidden = true
-      }
       const newlyReady = view.readyList.find((o) => !qtKnownReady.has(o.key))
       qtKnownReady = currentReady
-      if (newlyReady) showQuestDoneBanner(newlyReady)
+      if (newlyReady) {
+        log('✓ Auftrag erfüllt · ' + newlyReady.title, 'team-ready')
+        sound.effect('quest-ready', 0)
+      }
     }
     if (!qtEl) return
     if (!view.total || state.duel) {
@@ -444,7 +419,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     signature = '',
     shop = '',
     lite = lowQuality(),
-    channel = 'world',
     lastMap = 0,
     zoneName = ''
   sound.subscribe(() => {
@@ -554,10 +528,10 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '</kbd></button>',
       )
   $('#journal').innerHTML = icon('quests') + '<span>Aufträge</span><b>J</b>'
-  $('#actions').innerHTML = icon('actions') + 'Aktionen'
   const taming = $('#taming')
   const tamingBar = taming.querySelector('progress')
-  const saddle = $('#saddle')
+  const saddle = $('#saddle'), companion = $('#companion')
+  companion.innerHTML = icon('tame') + '<span></span>'
   const boons = $('#boons')
   let boonKey = ''
   function showEffects(state) {
@@ -580,92 +554,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
   }
   saddle.innerHTML = icon('ride') + '<span></span>'
-  const guildTab = $('[data-channel=guild]')
-  const drafts = { world: '', guild: '', sys: '' }
-  const input = $('#line'),
-    hint = $('#command-note')
-  function previewCommands() {
-    const lines = hasCommand(input.value) ? linesOf(input.value) : []
-    const error = lines.length
-      ? listError(lines)
-      : input.value.length > 160
-        ? 'Höchstens 160 Zeichen pro Nachricht.'
-        : ''
-    input.rows = Math.min(7, input.value.split('\n').length)
-    hint.hidden = !error && lines.length < 2
-    hint.classList.toggle('bad', !!error)
-    hint.textContent = error || lines.length + ' Befehle · Privat · ↵ Ausführen'
-    return error
-  }
-  input.oninput = previewCommands
-  input.onpaste = (e) => {
-    const pasted = e.clipboardData?.getData('text/plain')
-    if (!pasted) return
-    // The / shortcut already inserts the first slash.
-    if (input.value === '/' && pasted.trimStart().startsWith('/')) input.select()
-    if (!/[\r\n\u2028\u2029]/.test(pasted)) return
-    e.preventDefault()
-    const text = linesOf(pasted).join(hasCommand(pasted) || hasCommand(input.value) ? '\n' : ' ')
-    input.setRangeText(text, input.selectionStart, input.selectionEnd, 'end')
-    previewCommands()
-    input.scrollTop = 0
-  }
-  input.onkeydown = (e) => {
-    if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return
-    e.preventDefault()
-    if (!e.repeat) $('#send').requestSubmit()
-  }
-  function chooseChannel(next) {
-    if (next === 'guild' && guildTab.hidden) return
-    drafts[channel] = input.value
-    channel = next
-    input.value = drafts[channel]
-    previewCommands()
-    input.disabled = channel === 'sys'
-    input.placeholder =
-      channel === 'guild'
-        ? 'Nur an die Gilde'
-        : channel === 'sys'
-          ? 'Systemmeldungen'
-          : 'Nachricht an die Welt'
-    for (const b of document.querySelectorAll('#channels [data-channel]'))
-      b.classList.toggle('on', b.dataset.channel === channel)
-    $('#history').hidden = channel === 'guild'
-    $('#guild-history').hidden = channel !== 'guild'
-    for (const e of document.querySelectorAll('#history .world')) e.hidden = channel !== 'world'
-    if (channel === 'guild') guildTab.classList.remove('unread')
-    const box = channel === 'guild' ? $('#guild-history') : $('#history')
-    box.scrollTop = box.scrollHeight
-  }
-  function resetGuildChat(id) {
-    if (channel === 'guild') $('#line').blur()
-    $('#guild-history').replaceChildren()
-    guildTab.classList.remove('unread')
-    guildTab.hidden = !id
-    $('#line').value = ''
-    drafts.world = drafts.sys = drafts.guild = ''
-    chooseChannel('world')
+  const messaging = setupChat($, send, notice, icon)
+  const { chat, whisper } = messaging
+  function resetGuildChat() {
+    messaging.sync()
     guildBook = null
     if (page === 'guilds') main.replaceChildren()
-  }
-  function chat(next = channel === 'guild' ? 'guild' : 'world', recipient) {
-    $('#chat').classList.remove('folded')
-    chooseChannel(next)
-    if (recipient) {
-      if (!input.value.trim()) input.value = '@' + recipient + ' '
-      else if (!input.value.startsWith('@' + recipient + ' '))
-        notice('Dein Entwurf ist noch offen. Leere die Chatzeile für das KI-Gespräch.', 'sys')
-    }
-    input.focus()
-  }
-  function whisper(recipient) {
-    $('#chat').classList.remove('folded')
-    chooseChannel('world')
-    if (recipient) {
-      const target = /\s/.test(recipient) ? '"' + recipient + '"' : recipient
-      input.value = '/w ' + target + ' '
-    }
-    input.focus()
   }
   function renderTradeInvite() {
     const box = $('#trade-invite')
@@ -688,32 +582,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     tradeInvite = null
     renderTradeInvite()
   })
-  $('#send span').innerHTML = icon('chat')
-  $('#send').onsubmit = (e) => {
-    e.preventDefault()
-    if (previewCommands()) return input.focus()
-    if (input.value.trim()) {
-      const text = hasCommand(input.value)
-        ? linesOf(input.value).join('\n')
-        : input.value.replace(/[\r\n]+/g, ' ')
-      const packet =
-        channel === 'guild' ? { op: 'guildChat', guild: state?.me.guild, text } : { op: 'chat', text }
-      if (new TextEncoder().encode(JSON.stringify(packet)).length > 8192)
-        return notice('Befehlsliste zu groß. Bitte in zwei Teilen senden.', 'bad')
-      if (channel !== 'sys') send(packet)
-    }
-    drafts[channel] = input.value = ''
-    previewCommands()
-    input.blur()
-  }
-  $('#fold').onclick = () => {
-    if (!$('#chat').classList.toggle('folded')) chooseChannel(channel)
-  }
-  for (const b of document.querySelectorAll('#channels [data-channel]'))
-    b.onclick = () => {
-      $('#chat').classList.remove('folded')
-      chooseChannel(b.dataset.channel)
-    }
   const tip = $('#tip')
   for (const el of document.querySelectorAll('[data-act],.shortcut')) {
     el.onmouseenter = () => {
@@ -767,6 +635,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const switching = k === 'magic' && trial && school && (school !== bookGroup || instructor || lesson)
     trial?.close()
     bookGroup = k === 'magic' && trial && school ? school : 'magic'
+    messaging.close()
     if (restMessage.open) restMessage.close()
     if (chooser.open) chooser.close()
     if (['home', 'map'].includes(k) && state?.me.room?.venue) {
@@ -812,7 +681,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     if(page==='voyage'){
       folio=null
-      hideStory=false
       send({op:'voyage',action:'read'})
     }
     if (page === 'ranking') send({ op: 'ranking' })
@@ -1126,7 +994,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (op === 'guideBoat') return startBoat(item)
     if (op === 'endRoute') {
       if (route) follow()
-      else hideStory = true
       return
     }
     if (op === 'leap') return send({ op })
@@ -1167,7 +1034,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (op === 'chapter') {
-      hideStory = false
       main.scrollTop = 0
       return send({ op, stage: +b.dataset.step, choice: +item })
     }
@@ -2561,16 +2427,15 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     }
     main.scrollTop = pos
   }
-  let hideStory = false
   function update(data) {
     if (state?.me.id !== data.me.id) {
       follow()
-      hideStory = false
       pick={stake:0,mask:0,to:'house'}
       folio=null
       category = 'Gepäck'
       slot = 1
     }
+    messaging.sync(data.me)
     const attempt = data.taming
     taming.hidden = !attempt
     if (attempt) {
@@ -2601,7 +2466,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       state?.me.guild !== data.me.guild ||
       state?.me.guildRank !== data.me.guildRank
     ) {
-      if (state?.me.id !== data.me.id || state?.me.guild !== data.me.guild) resetGuildChat(data.me.guild)
+      guildBook = null
+      if (page === 'guilds') main.replaceChildren()
       guildPane = ''
       if (page === 'guilds') send({ op: 'guild', action: 'list' })
     }
@@ -2645,28 +2511,22 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (page === 'venue' && !p.room?.venue) open('')
     const banner = $('#journey-label')
     const caption = state.duel ? '' : journeyLabel(p, state.now, state.party)
-    const guide = banner.querySelector('.crown-guide'),
-      span = banner.querySelector('span')
-    const second=state.voyage&&!state.voyage.ending&&state.voyage
-    const story = !state.guided && !state.duel && !caption && !hideStory && !p.death && !p.jail && (second||chapterFor(p))
-    guide.dataset.go=second?'voyage':'chronicle'
-    banner.hidden = !caption && !story
-    span.hidden = !caption
-    guide.hidden = !story
-    if (caption) setText(span, caption)
-    if (story) {
-      const o = second||objective(p, state.entities)
-      const name = o.ready
-        ? '⚜ ' + story.title + ' · Öffnen'
-        : ['◆ ' + o.label, o.progress, o.point && direction(p, o.point, false)]
-            .filter(Boolean)
-            .join(' · ')
-      setText(guide, name)
-    }
+    banner.hidden = !caption
+    if (caption) setText(banner.querySelector('span'), caption)
     banner.querySelector('[data-op=endRoute]').hidden = !!p.trip
     document.body.classList.toggle('passenger', !!p.trip)
     showEffects(state)
-    saddle.hidden = !p.steeds.length || !!(p.room || p.death || p.jail || depthAt(p))
+    const unavailable = !!(p.room || p.death || p.jail || p.trip || state.duel)
+    companion.hidden = !p.pets.length || unavailable
+    if (!companion.hidden) {
+      const action = p.stabled ? 'Begleiter rufen' : 'Begleiter einstallen'
+      companion.dataset.op = p.stabled ? 'pet' : 'stable'
+      companion.disabled = data.cool > 0
+      companion.title = t(action)
+      companion.setAttribute('aria-label', t(action))
+      setText(companion.lastChild, p.stabled ? 'Rufen' : 'Einstallen')
+    }
+    saddle.hidden = !p.steeds.length || unavailable || !!depthAt(p)
     if (!saddle.hidden) {
       const down = !!p.mount
       const caption = state.saddle
@@ -2733,6 +2593,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       b = state.boss
     const cue = quakeCue(state, language())
     boss.hidden = !b || (state.guided && !cue && dist(b, p) > 40)
+    if (cue && !boss.dataset.quake) $('#quest-column').scrollTop = 0
     if (cue) {
       boss.dataset.quake = cue.outside ? 'outside' : 'inside'
       boss.style.setProperty('--quake-left', cue.remaining)
@@ -2740,24 +2601,13 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       delete boss.dataset.quake
       boss.style.removeProperty('--quake-left')
     }
-    if (cue) setText(boss, cue.text)
-    else if (b)
-      setText(
-        boss,
-        '♛ ' +
-          b.title +
-          ' · ' +
-          b.hp +
-          '/' +
-          b.max +
-          ' · ' +
-          b.x +
-          ' / ' +
-          b.z +
-          ' · ' +
-          Math.ceil((b.until - state.now) / 60000) +
-          ' min',
-      )
+    if (b) {
+      setText(boss.querySelector('strong'), b.title)
+      setText(boss.querySelector('time'), Math.ceil((b.until - state.now) / 60000) + ' min')
+      setText(boss.querySelector('#boss-progress'), cue?.text ||
+        b.hp + '/' + b.max + ' · ' + (p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, b, false)))
+      boss.title = b.title + ' · ' + b.x + ' / ' + b.z
+    }
     ;['hp', 'mp', 'sp'].forEach((k, i) => {
       const b = $('#plate').children[i + 1],
         n = Math.ceil(p[k]),
@@ -2901,29 +2751,12 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       if (Object.hasOwn(spells, key)) book('magic', key)
     },
     resetGuildChat,
-    restoreCommands({ remaining, channel: origin }) {
-      if (!remaining || !state || (origin === 'guild' && guildTab.hidden)) return
-      if (origin !== channel) {
-        drafts[origin] = [remaining, drafts[origin]].filter(Boolean).join('\n')
-        return
-      }
-      input.value = [remaining, input.value].filter(Boolean).join('\n')
-      previewCommands()
-      input.focus()
-      input.setSelectionRange(0, remaining.split('\n')[0].length)
-      input.scrollTop = 0
-    },
+    restoreCommands: messaging.restoreCommands,
+    transcript: messaging.transcript,
     guildUpdate(m) {
       if (m.guildChat) {
         if (!state?.me.guild || m.guild !== state.me.guild) return
-        const box = $('#guild-history')
-        const line = document.createElement('div')
-        chatLine(line,m.name + ' · ' + m.guildChat,m)
-        box.append(line)
-        if (box.children.length > 70) box.firstChild.remove()
-        if (channel !== 'guild' || $('#chat').classList.contains('folded'))
-          guildTab.classList.add('unread')
-        box.scrollTop = box.scrollHeight
+        log(m.name + ' · ' + m.guildChat, 'guild', m)
         return
       }
       if (page !== 'guilds') return
@@ -2955,8 +2788,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     whisperUpdate(m) {
       const prefix = m.dir === 'out' ? (language()==='en'?'To ':'An ') + m.to : (language()==='en'?'Whisper from ':'Flüstern von ') + m.from
       log(prefix + ' · ' + m.whisper, 'whisper',m)
-      if (m.dir === 'in' && $('#chat').classList.contains('folded'))
-        notice(prefix + ': ' + m.whisper, 'whisper')
     },
     leaders(rows) {
       board = rows

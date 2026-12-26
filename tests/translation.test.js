@@ -254,3 +254,81 @@ test('Alle kopierbaren Befehle der englischen Hilfe sind ausführbar.', () => {
     assert.equal(gm.error, undefined, text + ' · ' + gm.error)
   }
 })
+
+test('Region grenzt den Umkreis bei 40 m ein und trennt Räume und Instanzen', () => {
+  const { game, de, en, other, say } = setup()
+  const region = { channel: 'region' }
+  Object.assign(de.p, { x: 0, z: 0 })
+  Object.assign(en.p, { x: 40, z: 0 })
+  Object.assign(other.p, { x: 40.1, z: 0 })
+  say(de, 'Hallo', region)
+  assert.equal(en.inbox[0].channel, 'region')
+  assert.equal(other.inbox.length, 0)
+  assert.equal(de.inbox[0].channel, 'region')
+  de.p.room = { venue: 'inn' }
+  other.p.room = { venue: 'post' }
+  other.p.x = 0
+  say(de, 'Ein Tisch ist frei', region)
+  assert.equal(en.inbox.length, 1)
+  assert.equal(other.inbox.length, 0)
+  en.p.room = { venue: 'inn' }
+  say(de, 'Noch ein Platz', region)
+  assert.equal(en.inbox.length, 2)
+  for (const { p } of [de, en, other]) {
+    delete p.room
+    Object.assign(p, { x: 520, z: 12, instance: 'a' })
+  }
+  en.p.instance = 'b'
+  say(de, 'Hinter dem Tor', region)
+  assert.equal(en.inbox.length, 2)
+  assert.equal(other.inbox.length, 1)
+  assert.equal(game.db.players.Hanna.team, undefined)
+})
+
+test('Team reicht über die Region hinaus und sendet bei Wechsel oder fehlendem Ziel niemals öffentlich', () => {
+  const { de, en, other, say } = setup()
+  const scoped = { channel: 'team', team: 'old' }
+  de.p.team = en.p.team = 'old'
+  en.p.x += 300
+  say(de, 'Hallo', scoped)
+  assert.equal(en.inbox[0].channel, 'team')
+  assert.equal(en.inbox[0].team, 'old')
+  assert.equal(other.inbox.length, 0)
+  de.p.team = 'new'
+  say(de, 'Privat', scoped)
+  say(de, 'Privat', { channel: 'team' })
+  say(de, 'Privat', { channel: 'unknown' })
+  say(de, 'Privat', { team: 'old' })
+  say(de, '/test 100', { channel: 'region' })
+  assert.deepEqual([de,en,other].map(s => s.inbox.length), [1,1,0])
+})
+
+test('Team und Region prüfen den Empfängerkreis erneut nach einer verzögerten Übersetzung', async () => {
+  for (const channel of ['team', 'region']) {
+    const pending = Promise.withResolvers()
+    const { de, en, other, say } = setup(() => pending.promise)
+    de.p.team = en.p.team = 'blue'
+    other.p.x += 300
+    say(de, 'Um Mitternacht greifen wir an.', { channel, team: 'blue' })
+    en.p.team = 'red'
+    en.p.x += 300
+    other.p.team = 'blue'
+    other.p.x = de.p.x
+    pending.resolve(answer('We attack at midnight.'))
+    await settle()
+    assert.equal(en.inbox.length + other.inbox.length, 0)
+  }
+})
+
+test('Die Chat-Eingabe trennt Welt, Region, Team, Gilde und private Befehle', async () => {
+  const { chatPacket } = await import('../client/hudChat.js')
+  const me = { guild: 'red', team: 'blue' }
+  assert.deepEqual(chatPacket('world','Hi',me), { op:'chat', text:'Hi' })
+  assert.deepEqual(chatPacket('region','Hi',me), { op:'chat', channel:'region', text:'Hi' })
+  assert.deepEqual(chatPacket('team','Hi',me), { op:'chat', channel:'team', team:'blue', text:'Hi' })
+  assert.deepEqual(chatPacket('guild','Hi',me), { op:'guildChat', guild:'red', text:'Hi' })
+  assert.equal(chatPacket('admin','Hi',me), undefined)
+  assert.equal(chatPacket('team','Hi',{}), undefined)
+  assert.equal(chatPacket('guild','Hi',{}), undefined)
+  assert.deepEqual(chatPacket('admin','/admin',me), { op:'chat', text:'/admin' })
+})

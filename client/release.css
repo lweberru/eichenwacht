@@ -489,7 +489,7 @@
   font-size: 19px;
   color: #ffe8b1;
 }
-.passenger #hud :is(#stick, #strikepad, #saddle, #bar, #use, #touch-tools) {
+.passenger #hud :is(#stick, #strikepad, #animals, #bar, #use) {
   display: none !important;
 }
 .passenger #journey-label:not([hidden]) {
@@ -679,31 +679,9 @@
   }
 }
 
-/* On short screens the open chat already shows the server log. Float
-   new messages over its upper lines instead of over the portrait. */
 @media (max-height: 600px) {
-  .touch #chat:not(.folded) #bulletins {
-    bottom: auto;
-    top: 45px;
-    z-index: 1;
-  }
-  .touch #chat #notices div:not(:last-child),
-  .touch #herald:not([hidden]):has(+ #notices:not(:empty)) {
-    display: none;
-  }
-  .touch #chat #bulletins > #herald,
-  .touch #chat #notices div {
-    -webkit-line-clamp: 2;
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .touch #hud:has(.friend) #chat.folded #bulletins {
-    left: auto;
-    right: 0;
-    width: 215px;
-    bottom: auto;
-    top: calc(100% + 5px);
-  }
+  .touch #herald:not([hidden]):has(+ #notices:not(:empty)) { display: none; }
+  .touch #herald, .touch #notices div { -webkit-line-clamp: 2; }
 }
 
 #panel.venue:has(.timetable) {

@@ -1,4 +1,3 @@
-#local-skills [data-will] .on-cooldown::before,
 #skills-here .on-cooldown::before,
 #bar .on-cooldown::before,
 #rack-list .on-cooldown::before,
@@ -88,7 +87,6 @@
   min-width: 32px;
   margin: 0;
 }
-#local-skills [data-will] .on-cooldown::before,
 #skills-here .on-cooldown::before { inset: 0; }
 #skills-here button:disabled { opacity: 0.65; }
 #skills-here [data-all],
@@ -125,41 +123,10 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-@media (max-width: 620px) and (orientation: portrait) {
-  .touch #hud #touch-tools {
-    bottom: 184px;
-    gap: 4px;
-  }
-  .touch #hud #touch-tools button {
-    min-height: 40px;
-    padding-block: 4px;
-  }
-}
 .tunes [aria-pressed='true'] {
   background: #205250;
   color: #b1ffed;
   border-color: #94f9da;
-}
-
-/* Anchor the escape skill to the same scaled control as the attack fan. */
-#local-skills > [data-will] {
-  position: absolute;
-  bottom: calc(100% + 9px);
-  min-width: 70px;
-  right: 0;
-  background: radial-gradient(ellipse at top, #594873, #1d1834);
-  padding: 2px;
-  border-radius: 16px;
-}
-#local-skills > [data-will][hidden],
-#local-skills:has(#skills-here:not([hidden])) > [data-will] { display: none; }
-#local-skills > [data-will] .art { width: 31px; height: 31px; }
-#local-skills > [data-will] small { font-size: 9px; }
-#local-skills > [data-will]:disabled { filter: grayscale(0.65); }
-#local-skills > [data-will].needed:enabled {
-  background: #8c3717;
-  border-color: #ffe0a6;
-  box-shadow: 0 0 12px #ffae46;
 }
 
 #skills-here .sleep-icon {
@@ -174,67 +141,76 @@
   #skills-here:not([hidden]) { left: auto; right: 0; transform: none; }
 }
 
-/* Tablet: three adjacent techniques above jump and the primary action.
+/* Three techniques above jump, willpower and the primary action.
    The button boxes themselves are the touch targets, including the corners. */
-@media (min-width: 621px) {
-  .touch #strikepad:not([hidden]):not(.indoors) {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: 68px 74px;
-    height: 146px;
-    padding: 2px;
-    background: #261b12;
-    border-radius: 16px;
-  }
-  .touch #strikepad:not(.indoors)::before { content: none; }
-  .touch #strikepad:not(.indoors)::after {
-    box-shadow: inset 0 0 0 1px #211508, inset 0 0 0 3px #e4c384;
-  }
-  .touch #strikepad:not(.indoors) button {
-    position: relative;
-    inset: auto;
-    clip-path: none;
-    width: auto;
-    height: auto;
-    border-radius: 0;
-    box-shadow: inset 0 0 0 1px #947344, inset 0 0 0 2px #151b21;
-    --x: 50%;
-    --y: 24px;
-  }
-  .touch #strikepad:not(.indoors) button:first-child {
-    grid-area: 2 / 2 / 3 / 4;
-    --y: 50%;
-  }
-  .touch #strikepad:not(.indoors) button[data-op='leap'] {
-    grid-area: 2 / 1;
-    --y: 27px;
-  }
-  .touch #strikepad:not(.indoors) button span {
-    top: auto;
-    bottom: 5px;
-    left: 50%;
-    translate: -50% 0;
-    width: 100%;
-    font-size: 10px;
-    line-height: 11px;
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .touch #strikepad:not(.indoors) button:first-child svg { width: 46px; height: 46px; }
-  .touch #strikepad:not(.indoors) button[data-caption]:not([data-caption='']) svg {
-    top: 26px;
-    width: 37px;
-    height: 37px;
-  }
-  .touch #strikepad:not(.indoors) button[data-caption]:not([data-caption=''])::after { bottom: 7px; }
-  .touch #strikepad:not(.indoors) button[data-line]::before {
-    background: #93fff1;
-    transform: scaleX(var(--line-fill));
-    transform-origin: left;
-    mask: none;
-    inset: auto 5px 3px;
-    height: 4px;
-  }
-  .touch #strikepad:not(.indoors) button[data-line='bite']::before { background: #ffe49b; }
+#hud #strikepad:not([hidden]):not(.indoors) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 68px 74px;
+  height: 146px;
+  padding: 2px;
+  background: #261b12;
+  border-radius: 16px;
 }
+#hud #strikepad:not(.indoors)::before { content: none; }
+#hud #strikepad:not(.indoors)::after {
+  box-shadow: inset 0 0 0 1px #211508, inset 0 0 0 3px #e4c384;
+}
+#hud #strikepad:not(.indoors) button {
+  position: relative;
+  inset: auto;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #947344, inset 0 0 0 2px #151b21;
+  --x: 50%;
+  --y: 24px;
+}
+#hud #strikepad:not(.indoors) button:first-child {
+  grid-area: 2 / 2 / 3 / 4;
+  --y: 50%;
+}
+#hud #strikepad:not(.indoors) button[data-op='leap'] {
+  grid-area: 2 / 1;
+  --y: 27px;
+}
+#hud #strikepad:not(.indoors) button span {
+  top: auto;
+  bottom: 5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 100%;
+  font-size: 10px;
+  line-height: 11px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#hud #strikepad:not(.indoors) button:first-child svg { width: 46px; height: 46px; }
+#hud #strikepad:not(.indoors) button[data-caption]:not([data-caption='']) svg {
+  top: 26px;
+  width: 37px;
+  height: 37px;
+}
+#hud #strikepad:not(.indoors) button[data-caption]:not([data-caption=''])::after { bottom: 7px; }
+#hud #strikepad:not(.indoors) button[data-line]::before {
+  background: #93fff1;
+  transform: scaleX(var(--line-fill));
+  transform-origin: left;
+  mask: none;
+  inset: auto 5px 3px;
+  height: 4px;
+}
+#hud #strikepad:not(.indoors) button[data-line='bite']::before { background: #ffe49b; }
+#hud #strikepad[data-will=true]:not(.indoors) button:first-child { grid-column: 3; }
+#hud #strikepad:not(.indoors) button[data-op=will] {
+  grid-area: 2 / 2;
+  background: radial-gradient(ellipse at top,#614979,#211c3e);
+  --y: 27px;
+}
+#hud #strikepad:not(.indoors) button[data-op=will].needed:enabled {
+  background: radial-gradient(ellipse at top,#dd7730,#76210f);
+  color: #fff1af;
+}
+#hud #strikepad:not(.indoors) kbd { left: 13px; top: 12px; font-size: 9px; }

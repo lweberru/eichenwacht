@@ -153,7 +153,7 @@ function focusFor({ id, point }, page, p) {
       find('#rack-toggle[aria-expanded=false]') ||
       heal?.closest('.collapsed')?.querySelector('[data-rack-fold]') ||
       heal ||
-      find('#rack-book')
+      find('#menu [data-go=magic]')
     )
   }
   if (id === 'magic' || id === 'light') {
@@ -240,14 +240,10 @@ export function startTrail(send, setText) {
       card.hidden = !view
       card.innerHTML = !view
         ? ''
-        : '<header><strong>' +
-          lessonTitle(view) +
-          '</strong><button data-guide="dismiss" aria-label="Startpfad beenden" title="Startpfad beenden">×</button></header>' +
-          '<b>' +
-          (step?.title || 'Belohnung abholen') +
-          '</b><p></p><div class="start-route"></div><footer>' +
-          lessonActions(view) +
-          '</footer>'
+        : '<button data-go="quests" class="quest-line"><b>✦ ' +
+          (step ? view.steps.indexOf(step) + 1 + '/' + view.total : '✓') +
+          '</b><span class="qt-task">' + (step?.title || 'Belohnung abholen') +
+          '</span><span class="start-route"></span></button>'
     }
     if (view) {
       const hint = guide.hint || step?.hint || 'Deine Belohnungen warten auf dich.'
@@ -256,9 +252,22 @@ export function startTrail(send, setText) {
         .join(' · ')
       // Keep the visible instructions live without replacing controls during a tap.
       const current = page === 'quests' && find('#panel .start-current')
-      const target = current || card
-      setText(target.querySelector('p'), hint)
-      setText(target.querySelector('.start-route'), line ? '◆ ' + line : '')
+      const bearing = guide.point && direction(s.me, guide.point, false)
+      setText(card.querySelector('.start-route'), [bearing, guide.progress].filter(Boolean).join(' · '))
+      const goal = guide.id === 'dismount' ? 'Steige zuerst ab'
+        : guide.id === 'wood' && step?.id === 'camp' ? '2 Holz fürs Feuer sammeln'
+        : guide.id !== step?.id && guide.point ? guide.point.name : step?.title
+      setText(card.querySelector('.qt-task'), goal || step?.title || 'Belohnung abholen')
+      const row = card.querySelector('button')
+      const detail = [lessonTitle(view), step?.title, hint, line].filter(Boolean).join(' · ')
+      if (row.dataset.tip !== detail) {
+        row.dataset.tip = detail
+        row.title = row.ariaLabel = detail
+      }
+      if (current) {
+        setText(current.querySelector('p'), hint)
+        setText(current.querySelector('.start-route'), line ? '◆ ' + line : '')
+      }
     }
     const inPanel =
       step &&

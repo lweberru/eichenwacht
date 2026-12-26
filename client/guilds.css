@@ -183,25 +183,6 @@
 #channels button[data-channel] {
   padding-inline: 10px;
 }
-#channels .unread {
-  color: #79f4cf;
-}
-#channels .unread::after {
-  content: ' •';
-}
-#guild-history {
-  overflow-y: auto;
-  overflow-wrap: anywhere;
-  padding: 7px 10px;
-  color: #a0f2d9;
-  user-select: text;
-  max-height: 23vh;
-  height: 112px;
-  line-height: 1.55;
-}
-#chat.folded #guild-history,
-#history[hidden],
-#guild-history[hidden],
 #channels [hidden] {
   display: none;
 }
@@ -228,9 +209,6 @@
   .herald-choice .arms {
     width: 27px;
   }
-}
-.touch #chat.folded #channels button[data-channel] {
-  padding-inline: 7px;
 }
 .herald-choice span {
   pointer-events: none;

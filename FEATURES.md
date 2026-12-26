@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.20 vom 25. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.21 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Kompakte Spieloberfläche und Chat · 1.3.21
+
+- [x] Links stehen Weltereignis und Weltboss als Karten. Farbige Zeilen zeigen Einstieg und Aufträge mit eigener Richtungsangabe. Ein Tipp öffnet die Details. Oben bleiben manuelle Ziele und Reisen.
+- [x] Der transparente Verlauf unter den Aufträgen zeigt farbige Nachrichten. Über Chat bei den Skills öffnet sich die Eingabe mit eigenen Entwürfen für Welt, Region, Team, Gilde und private Adminbefehle. Region reicht 40 Meter und respektiert Räume und Instanzen. Auch vor der Zustellung einer Übersetzung prüft der Server die Empfänger.
+- [x] Tiersteuerung direkt unter dem Porträt, Willenskraft im Kampfblock, kompakte Favoriten für alle drei Kampfschulen. Der Stern öffnet das Buch. Die vollständige Aktionsliste ist auf Touchgeräten in den Einstellungen erreichbar.
+- [ ] Auf dem physischen iPad das Zusammenspiel von Bildschirmtastatur, Chat, Bewegung und laufendem Kampf prüfen.
 
 ## Lagerfeuer, Auftragsanzeige und Minikarte · 1.3.20
 

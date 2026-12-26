@@ -218,7 +218,7 @@ const topics = [
   {
     id: 'guilds',
     keys: ['guild', 'crest', 'vault', 'gilde', 'gilden', 'gildenstein', 'gildentruhe', 'gildenkasse', 'truhe', 'kasse', 'wappen', 'vogt', 'bewerb'],
-    text: 'Gilden, Truhe & Kasse: Unter F3 (Aktionen → Gilden) kannst du Gilden durchsuchen, dich bewerben oder eine gründen. Ein Gildenstein mit Wappen kostet 30 Eisenerz, 8 Mondsplitter und 200 Gold und wird im eigenen Haus aufgestellt. Im Gildenhaus gibt es unter F3 → Gilden → Truhe & Kasse eine gemeinsame 40-Fächer-Gildentruhe und Gildenkasse (Einlagern ab Rang 1, Entnehmen ab Rang 2, mit 30-Einträge-Protokoll). Gildenmitglieder können einander nicht angreifen oder bestehlen.',
+    text: 'Gilden, Truhe & Kasse: Unter F3 (Team → Gilden) kannst du Gilden durchsuchen, dich bewerben oder eine gründen. Ein Gildenstein mit Wappen kostet 30 Eisenerz, 8 Mondsplitter und 200 Gold und wird im eigenen Haus aufgestellt. Im Gildenhaus gibt es unter F3 → Gilden → Truhe & Kasse eine gemeinsame 40-Fächer-Gildentruhe und Gildenkasse (Einlagern ab Rang 1, Entnehmen ab Rang 2, mit 30-Einträge-Protokoll). Gildenmitglieder können einander nicht angreifen oder bestehlen.',
   },
   {
     id: 'housing',

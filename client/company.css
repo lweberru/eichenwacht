@@ -608,34 +608,8 @@ body:has(#panel:not([hidden])) .player-actions {
     max-width: 100%;
     overflow-wrap: anywhere;
   }
-  .touch #chat.folded {
-    width: min(216px, calc(52vw / var(--ui)));
-  }
-  .touch #hud:has(#chat:not(.folded)) #use {
+  .touch #hud:has(#chat:not([hidden])) #use {
     display: none;
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .touch #hud:has(.friend) #chat.folded {
-    top: 104px;
-    bottom: auto;
-    left: 257px;
-    width: 65px;
-  }
-  .touch #hud:has(.friend) #chat.folded #channels > button:not(#fold) {
-    display: none;
-  }
-  .touch #hud:has(.friend) #chat.folded #fold {
-    transform: none;
-    font-size: 0;
-    padding: 0;
-    width: 100%;
-    min-height: 44px;
-  }
-  .touch #hud:has(.friend) #chat.folded #fold:before {
-    content: 'Chat';
-    font-size: 15px;
-    color: #ffdf9a;
   }
 }
 #identity {

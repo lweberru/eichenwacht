@@ -17,8 +17,7 @@ html {
   border-radius: 8px;
   z-index: 4;
 }
-#stick,
-#touch-tools {
+#stick {
   display: none;
 }
 .touch #hud,
@@ -79,16 +78,6 @@ html {
   border-color: #9cffe4;
   box-shadow: inset 0 0 26px #58f3a978;
 }
-.touch #touch-tools {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  position: absolute;
-  bottom: 116px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-.touch #touch-tools button,
 .touch #use button {
   min-height: 44px;
   min-width: 68px;
@@ -127,9 +116,6 @@ html {
   left: 22px;
   width: 290px;
   z-index: 2;
-}
-.touch #chat.folded {
-  width: 216px;
 }
 .touch #channels,
 .touch #journal,
@@ -275,10 +261,6 @@ html {
   .touch #menu {
     bottom: 118px;
   }
-  .touch #touch-tools {
-    bottom: 118px;
-    flex-direction: column;
-  }
   .touch #use {
     bottom: 326px;
   }
@@ -294,17 +276,9 @@ html {
   .touch #chat {
     left: 16px;
   }
-  .touch #chat.folded {
-    left: 16px;
-    bottom: calc(var(--stick-base) + var(--stick-size) + 10px);
-  }
   .touch #use {
     bottom: 100px;
     left: 65%;
-  }
-  .touch #touch-tools {
-    bottom: 100px;
-    left: 40%;
   }
   .touch #world-event:not([hidden]) {
     top: 158px;
@@ -316,9 +290,6 @@ html {
   .touch #stick {
     left: 8px;
   }
-  .touch #touch-tools {
-    left: calc(50% - 9px);
-  }
   .touch #hud #strikepad:not([hidden]) {
     transform: scale(0.84);
     right: 6px;
@@ -328,13 +299,6 @@ html {
   .touch #hud #strikepad:not([hidden]) {
     transform: scale(0.75);
     right: 6px;
-  }
-  .touch #touch-tools button {
-    min-width: 62px;
-    padding-inline: 5px;
-  }
-  .touch #chat.folded {
-    width: 190px;
   }
 }
 @media (max-width: 350px) and (orientation: portrait) {
@@ -404,21 +368,6 @@ html {
 }
 
 /* Named commands stay available when all eight slots have been reassigned. */
-#actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.touch #touch-tools #actions {
-  color: #fff1c8;
-  border-color: #eed799;
-  background: linear-gradient(125deg, #215353fa, #142d33fc);
-}
-#actions svg {
-  width: 19px;
-  height: 19px;
-}
 .action-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -467,76 +416,13 @@ main .action-grid button:is(:hover, :active) {
 .touch #panel main select {
   min-height: 44px;
 }
-@media (max-width: 620px) {
-  #actions svg {
-    display: none;
-  }
-  .touch #touch-tools #actions {
-    padding-inline: 6px;
-  }
-}
 @media (max-height: 500px) and (orientation: landscape) {
-  .touch #touch-tools {
-    left: 50%;
-  }
   .touch #use {
     left: 50%;
     bottom: 154px;
   }
   .touch #hud #menu {
     bottom: 212px;
-  }
-}
-
-#hud #saddle:not([hidden]) {
-  display: flex;
-  position: relative;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 44px;
-  min-width: 132px;
-  background:
-    linear-gradient(to right, #976021 var(--seat, 0%), transparent var(--seat, 0%)),
-    linear-gradient(130deg, #45352a, #221c17);
-  color: #ffe8b7;
-  border: 1px solid #deb577;
-  border-radius: 10px;
-  box-shadow: var(--trim);
-  padding: 6px 9px;
-  touch-action: none;
-}
-#saddle svg {
-  width: 23px;
-  height: 23px;
-}
-#hud #saddle.mounted {
-  border-color: #ffe596;
-  color: #fff4c8;
-}
-#hud #saddle:disabled {
-  opacity: 0.85;
-}
-body:not(.touch) #touch-tools:has(#saddle:not([hidden])) {
-  display: block;
-  position: absolute;
-  bottom: 122px;
-  left: calc(50% + 176px);
-}
-body:not(.touch) #touch-tools > :not(#saddle) {
-  display: none;
-}
-@media (max-width: 900px) {
-  #hud #saddle:not([hidden]) {
-    min-width: 76px;
-    flex-direction: column;
-    gap: 0;
-    padding: 2px 6px;
-    font-size: 12px;
-  }
-  body:not(.touch) #touch-tools:has(#saddle:not([hidden])) {
-    left: 15%;
-    bottom: 125px;
   }
 }
 
@@ -547,7 +433,7 @@ html.game-input body {
   overscroll-behavior: none;
   touch-action: pan-y;
 }
-.game-input :is(#scene, #stick, #strikepad, #bar, #camera-tools, #touch-tools, .player-actions),
+.game-input :is(#scene, #stick, #strikepad, #bar, #camera-tools, #animals, .player-actions),
 .game-input #hud button {
   touch-action: none;
 }

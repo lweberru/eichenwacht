@@ -97,10 +97,10 @@ export function gameWindows(panel, radar, tools, menu) {
   const toggle = hud.querySelector('#rack-toggle')
   const feed = hud.querySelector('#hud-feed')
   const column = hud.querySelector('#quest-column')
-  const anchors = ['#journal', '#team-toggle', '#world-event'].map((id) => hud.querySelector(id))
-  const lower = ['#chat', '#stick'].map((id) => hud.querySelector(id))
+  const anchors = ['#journal', '#team-toggle', '#quick-nav'].map((id) => hud.querySelector(id))
+  const lower = ['#bar', '#stick'].map((id) => hud.querySelector(id))
   const blockers = hud.querySelectorAll(
-    '#profile, #journal, #team-toggle, #quest-column, .player-actions, #world-event, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
+    '#profile, #quick-nav, #quest-column, .player-actions, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
   )
   let pending
   function scheduleFeed() {

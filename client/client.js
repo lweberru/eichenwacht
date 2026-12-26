@@ -261,7 +261,7 @@ const stt = speechInput(window, {
   onTranscript({ text, command }) {
     if (!ready || !state || state.me.death || state.me.jail) return
     const msg = text.trim().slice(0, 160)
-    if (msg) transmit({ op: 'chat', text: msg })
+    if (msg) ui.transcript(msg, !!activeTalkNpc)
     if (!command) return
     if (activeTalkNpc && command.type !== 'stop') return
     if (state.combat && (command.type === 'weapon' || (command.type === 'cast' && state.me.weapon !== 'magic')))
@@ -411,10 +411,10 @@ function connect() {
         gestures.setPlaying(true)
         log('Willkommen in Eichenwacht!', 'gold')
         if (!m.guided && !m.me.crown?.stage)
-          log('Einladung des Königs · Tippe auf die goldene Weganzeige für den Weg zu Aldren.', 'gold')
+          log('Einladung des Königs · Tippe links auf die goldene Auftragszeile.', 'gold')
         log(
           document.body.classList.contains('touch')
-            ? 'Tippe auf eine Figur zum Einladen. Unter Aktionen findest du deine Befehle.'
+            ? 'Tippe auf eine Figur zum Einladen. Chat und Skills findest du rechts unten.'
             : 'WASD · Laufen   Pfeiltasten · Kamera   E · Interagieren   B · Zauberbuch   J · Auftragsbuch   K · Fertigkeiten   M · Weltkarte',
         )
       }
@@ -490,7 +490,7 @@ function connect() {
       if (m.tone === 'bad') editor.error(m.log)
       if (m.bite) audio.effect('nibble')
       log(m.log, m.tone)
-      if (m.tone !== 'sys') notice(m.log, m.tone)
+      if (m.tone !== 'sys' && !$('#panel').hidden) notice(m.log, m.tone)
       if (m.reset) {
         release()
         ui.open('')
@@ -507,6 +507,10 @@ function connect() {
       speech.speak('npc', m.words, m.greet)
       effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })
     } else if (m.chat) {
+      if (m.channel === 'team') {
+        if (m.team && m.team === state?.me.team) log(m.name + ' · ' + m.chat, 'team', m)
+        return
+      }
       if (m.id === state?.me.id) speech.speak('own', m.chat)
       else if (m.voiceId) {
         view.speak(m.id, m.chat.length)
@@ -516,9 +520,9 @@ function connect() {
         (m.local ? (m.id === state?.me.id ? t('Du an KI') : t('KI in der Nähe') + ' · @' + m.name) : m.name) +
           ' · ' +
           m.chat,
-        'world', m,
+        m.channel === 'region' || m.local ? 'region' : 'world', m,
       )
-      effects.push({ x: 0, z: 0, to: m.id, chat: m.chat.slice(0, 65), t: performance.now() })
+      effects.push({ x: 0, z: 0, to: m.id, region: m.channel === 'region' || m.local, chat: m.chat.slice(0, 65), t: performance.now() })
     } else if (m.journeyChanged) {
       if (ui.page === 'quests') ui.showBook(true, m.journeyChanged)
     } else if (m.dialogue) {
@@ -666,7 +670,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === '/' && gm.allowed && !steering()) {
     e.preventDefault()
     release()
-    ui.chat('world')
+    ui.chat('admin')
     const line = $('#line')
     if (!line.value) line.value = '/'
     else line.select()
@@ -1256,7 +1260,7 @@ function overlays(arr, now) {
       text = '◆ ' + text
     }
     const textNode = el.querySelector('span')
-    if ((String(id).startsWith('chat') && !style) || ['outlaw','other','deliver'].includes(style) && bar)
+    if ((String(id).startsWith('chat') && style !== 'greeting') || ['outlaw','other','deliver'].includes(style) && bar)
       textNode.translate = false
     setText(textNode, text)
     if (bar && bar.max > 0) {
@@ -1526,7 +1530,7 @@ function overlays(arr, now) {
       const mayor = state.me.room?.kind === 'council' && mayors[state.me.room.station]
       const m = mayor && mayor.id === o.to ? {position: mayor} : view.actor(o.to)
       if (t > (o.greeting ? 5.5 : 4) || !m) return false
-      tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat, o.greeting ? 'greeting' : '')
+      tag('chat' + o.t, m.position.x, m.position.z, 3.8, o.chat, o.greeting ? 'greeting' : o.region ? 'chat-bubble region' : 'chat-bubble')
       return true
     }
     if (
@@ -1749,7 +1753,6 @@ function frame(now) {
   }
   requestAnimationFrame(frame)
 }
-log('Willkommen in Eichenwacht!', 'gold')
 log(
   document.body.classList.contains('touch')
     ? 'Links mit dem Steuerknüppel laufen. Waagerecht wischen zum Drehen, senkrecht zum Neigen. Minikarte antippen für die Weltkarte.'

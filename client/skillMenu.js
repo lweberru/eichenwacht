@@ -72,11 +72,8 @@ export function opportunities(s) {
     add('Vermessen', 'rune', 'skill', 'map')
     if (!town(p) && !restProblem(p, now) && !atFire(p, now) && p.bag.wood >= 2)
       add('Feuer machen', 'torch', 'camp')
-    if (p.pets.length) {
-      if (p.stabled) add('Begleiter rufen', 'tame', 'pet', 0)
-      else if (p.bag.fish && !(p.petProgress?.[0]?.until > now))
-        add('Begleiter füttern', 'fish', 'skill', 'vet')
-    }
+    if (p.pets.length && !p.stabled && p.bag.fish && !(p.petProgress?.[0]?.until > now))
+      add('Begleiter füttern', 'fish', 'skill', 'vet')
   }
   if (!p.room && p.mp < maxima(p).mp) add('Meditieren', 'mana', 'skill', 'meditation')
   if (!p.room && !(p.songUntil > now))
@@ -94,13 +91,6 @@ export function skillMenu(send, act, open, art, icon) {
     list = root.lastElementChild
   const pad = document.querySelector('#strikepad'),
     hud = root.parentElement
-  const will = document.createElement('button')
-  will.dataset.will = ''
-  will.title = 'Willenskraft · Betäubung, Fesselung und Verlangsamung lösen. 2 s Schutz, 90 s Pause.'
-  will.setAttribute('aria-label', 'Willenskraft')
-  will.innerHTML = art('will') + '<small>Willenskraft</small>'
-  will.hidden = true
-  root.insertBefore(will, list)
   toggle.innerHTML = icon('skills') + '<span>Skills</span>'
   let state,
     page = 0,
@@ -120,6 +110,8 @@ export function skillMenu(send, act, open, art, icon) {
       scale = base.width / hud.offsetWidth
     if (!scale) return
     if (!rect.width) {
+      hud.style.setProperty('--skills-right', '16px')
+      hud.style.setProperty('--skills-bottom', '24px')
       root.style.right = '16px'
       root.style.bottom = '24px'
       list.style.maxHeight = Math.max(150, hud.clientHeight - 106) + 'px'
@@ -133,8 +125,10 @@ export function skillMenu(send, act, open, art, icon) {
     const bar = document.querySelector('#bar').getBoundingClientRect()
     const bottom = Math.max(
       (base.bottom - rect.bottom) / scale + 7 * ratio,
-      bar.right > rect.left - 78 * scale ? (base.bottom - bar.top) / scale + 8 : 0,
+      bar.right > rect.left - 132 * scale ? (base.bottom - bar.top) / scale + 8 : 0,
     )
+    hud.style.setProperty('--skills-right', right + 'px')
+    hud.style.setProperty('--skills-bottom', bottom + 'px')
     root.style.right = right + 'px'
     root.style.bottom = bottom + 'px'
     list.style.maxHeight = Math.max(150, hud.clientHeight - bottom - 82) + 'px'
@@ -184,7 +178,6 @@ export function skillMenu(send, act, open, art, icon) {
     const b = e.target.closest('button')
     if (!b || !state) return
     e.stopPropagation()
-    if (b === will) return send({ op: 'will' })
     if (b === toggle) {
       if (!list.hidden) return close()
       paint()
@@ -215,7 +208,6 @@ export function skillMenu(send, act, open, art, icon) {
     close()
     if (op === 'sleep') return send({ op })
     if (op === 'act') return act(item, id)
-    if (op === 'pet') return send({ op, index: item })
     if (op === 'skill') return send({ op, skill: item })
     send({ op, item, id })
   })
@@ -230,18 +222,6 @@ export function skillMenu(send, act, open, art, icon) {
     state = next
     const p = state.me
     root.hidden = !!(p.jail || p.death || p.trip)
-    will.hidden = !state.artActions || !!p.room
-    if (!will.hidden) {
-      const wait = remaining(p, 'will', state.now)
-      will.disabled = wait > 0
-      will.classList.toggle('needed', [p.stunnedUntil, p.rootUntil, p.slow, p.fearUntil].some(t => t > state.now))
-      cooldownDial(will.firstElementChild, p, 'will', state.now, 90, wait)
-      const seconds = Math.ceil(wait)
-      if (will.dataset.wait !== String(seconds)) {
-        will.dataset.wait = seconds
-        will.lastElementChild.textContent = seconds ? seconds + ' s' : 'Willenskraft'
-      }
-    }
     const nextLayout = [innerWidth, innerHeight, p.room?.id, pad.hidden, document.body.className].join('/')
     if (layout !== nextLayout) {
       layout = nextLayout

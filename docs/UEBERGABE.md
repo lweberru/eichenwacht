@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Spieloberfläche und Chat · 1.3.21
+
+`client/hud.css` ordnet die linke Spalte und die Chattaste an. `client/windows.js` reserviert Platz zwischen der Leiste unterm Porträt und dem Steuerkreis. `client/skillMenu.js` berechnet die Position für Skills und Chat gemeinsam. Die Willenskraft ist Teil des Kampfblocks in `client/strikepad.js`. Die rechte Favoritenleiste öffnet kein zweites Buch mehr. Den Stern an der Minikarte und **B** beibehalten.
+
+`client/hudChat.js` verwaltet Entwürfe und Kanalwechsel. In `server/game.js` prüft `scopedChat` bei Region 40 Meter, Raum und Instanz und bei Team die mitgesendete Teamkennung. `sendChat` prüft die Berechtigung vor der Auslieferung erneut. Gilde und Flüstern behalten eigene Wege. Die Kanaltests liegen in `tests/translation.test.js`. Im Browser bei der nächsten Touchprüfung auch mit Bildschirmtastatur testen.
+
 ## Lagerfeuer und Spieloberfläche · 1.3.20
 
 In `client/records.js` liegen Feuerstatus und Schlafaktion in getrennten Spalten. Vorher wanderte „Figur wechseln“ beim Entzünden an die Tippstelle des Feuerknopfs. `client/ui.js` zeigt Holzmangel und Rückfragen beim unsicheren Trennen in einem Spielerdialog. Die letzte Fehlermeldung zum Feuer liegt zehn Sekunden in der Serversitzung und wird weder gespeichert noch an andere Figuren verteilt.
