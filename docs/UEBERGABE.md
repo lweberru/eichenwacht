@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Turmwache · Planfreigabe vom 26. Dezember 2026
+
+[Stufe 5](../turmwache/README.md) ergänzt die Diagnose. `turmwache/plans.mjs` prüft und speichert Vorschläge. Freigaben sind an Fall, Fassung und einzelne Anfrage gebunden. Die Tabelle `plans` ist vom Backup-Helfer getrennt. MCP 1.5.0 zeigt die Fassung nach Admin-Anmeldung und übermittelt `planentscheidung` über den DOT-Kanal. Die Umsetzung bleibt manuell. Spiel, Sensor und Backup-Helfer sind unverändert.
+
+Getestet mit isoliertem Modellzugriff, signierter Testzustellung, Journal, beiden MCP-Rollen und Chromium. Commit `bbf6c97` auf main veröffentlicht. Live geprüft sind MCP 1.5.0, die aktivierte Planung mit `AI_PLANS=1`, das bestehende DOT-Abo für Freigaben, der Schutz vor anonymem Zugriff und die Journalsicherung. Der Spielprozess lief durch. Eine tatsächliche Plananzeige in DOT wurde ohne echten Vorfall noch nicht bestätigt.
+
 ## Turmwache · Selbstständige Diagnose vom 26. Dezember 2026
 
 [Anleitung und Grenzen](../turmwache/README.md) · `turmwache/agent.mjs` führt die Werkzeugschleife aus. `evidence.mjs` begrenzt die Daten, `investigations.mjs` verwaltet Untersuchungen getrennt von Reparaturen. `log-summary.mjs` zählt lokal Fehlerklassen. Die Kompatibilität des konfigurierten STACKIT-Modells wurde mit nativen Aufrufen und synthetischen Ergebnissen geprüft. In den Proben konnte das Modell Ursachen überinterpretieren. Bei ungeklärten Backup-Ergebnissen, gestoppten Versuchen und enger zeitlicher Zuordnung von Starts zu Versionswechseln erhält DOT deshalb vorgegebene Befunde mit einem KI-Prüfvorschlag. Diagnose und Freigabe bleiben getrennt. Für neue Fehlerbilder die Messwerte und die Wirkung der Vorschläge fachlich prüfen.

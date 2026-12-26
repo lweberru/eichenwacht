@@ -2,6 +2,12 @@
 
 **Version 1.3.58 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Turmwache · Planfreigabe · MCP 1.5.0 · 26. Dezember 2026
+
+- [x] [Stufe 5](turmwache/README.md) erstellt fallbezogene Reparaturpläne für manuelle Umsetzung und legt sie dem Betreiber über DOT vor. Eigene Fassungen und Entscheidungen im Journal, keine zusätzlichen Ausführungsrechte.
+- [x] Live aktiviert. 28 Turmwache-Tests, zwei MCP-Rollentests, 1.422 Spieltests auf Basis 1.3.58, Browserprüfung des Admin-Ablaufs sowie isolierte Modellproben mit unbekanntem Fehlerbild und unklarem Backup.
+- [ ] Qualität der Vorschläge bei realen Störungen und Darstellung der ersten Plananfrage im privaten DOT-Chat prüfen.
+
 ## Turmwache · Diagnoseagent · 26. Dezember 2026
 
 - [x] [Stufe 4](turmwache/README.md) mit neun begrenzten Werkzeugen, zusätzlicher Fehlerzählung, Diagnose bei Rückfall, ausbleibender Erholung und unklarem oder gestopptem Reparaturversuch. Verlauf und gekennzeichnete KI-Einschätzung über die gebundene DOT-Verbindung.
