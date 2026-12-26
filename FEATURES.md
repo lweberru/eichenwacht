@@ -7,7 +7,7 @@
 - [x] Nahe KI-Gefährten wägen offene und namentliche Rufe individuell ab. Bis zu vier gleichzeitig, mit Sprachausgabe im Regionschat und erneuter Prüfung der Reichweite.
 - [x] Ein gemeinsames Orklager, getrennt von der Orkbande. Nach einer Zusage begleitet die Figur den Rufer, wartet bei Bedarf und kämpft vor Ort. Eine Nachfrage bei Absage ist innerhalb von 90 Sekunden möglich.
 - [x] Belegte Figuren behalten ihre Aufgabe. Bereits gebildete Teams bleiben bestehen. Ohne gültige Zusage entsteht kein Auftrag.
-- [x] 1.440 Tests bestanden. Isolierte Modellprobe mit Zusage und Absage, Laufprobe bis zum Orklager und Touch-Browsertest mit simulierter Spracheingabe in DE und EN.
+- [x] Live mit den Teamänderungen aus 1.3.60. HTTPS und WebSocket bestätigt. 1.440 Tests bestanden. Isolierte Modellprobe mit Zusage und Absage, Laufprobe bis zum Orklager und Touch-Browsertest mit simulierter Spracheingabe in DE und EN.
 - [ ] Im Spiel mit mehreren Menschen die Lautstärke der Regionsgespräche und den gemeinsamen Weg zum Lager prüfen.
 
 ## Natürlicher Teamchat · 1.3.60
