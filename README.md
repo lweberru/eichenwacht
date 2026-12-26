@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.42** · Im Teamchat verstehen KI-Spieler „Warte hier 2 Minuten“, „Treffpunkt hier“, „Heile mich bitte“, „Bereit?“ und „Abbrechen“. Bei einem Treffpunkt zählt deine Position beim Absenden. Vorangestellte Namen sprechen einzelne Mitglieder an.
+
 **Neu in 1.3.41** · KI-Mitglieder schützen bedrängte Magier und Schützen, helfen bei der Heilung und ziehen sich bei Gefahr hinter die Front zurück.
 
 **Neu in 1.3.40** · KI-Gruppen gehen auf freier Fläche versetzt und warten kurz auf Nachzügler. In allen sieben Wirtshäusern können dir reisende KI-Abenteurer auf einer Rast begegnen.

@@ -1132,3 +1132,57 @@ test('Gruppenplätze liegen versetzt, Engstellen und Wasser haben Vorrang', asyn
   g.now+=9000
   assert.equal(regroup(g,r,p,[p,caller.p]),false)
 })
+
+test('Warten und Treffpunkt sind befristet, bleiben im Team und folgen keinem bewegten Ziel', () => {
+  const {g,r,p,caller,other,say,step}=calledParty()
+  for (const q of [p,caller.p]) Object.assign(q,{x:79,z:-17})
+  say('Merle, warte hier 2 Minuten!')
+  assert.equal(r.mission.until,g.now+120000)
+  caller.p.x+=20
+  step()
+  assert.match(r.task,/Wartet auf das Team/)
+  assert.ok(!r.s.goal)
+  say('Treffpunkt hier')
+  const here={x:caller.p.x,z:caller.p.z}
+  caller.p.x+=20
+  step()
+  assert.deepEqual(r.dest,here)
+  say('Abbrechen')
+  assert.ok(!r.mission)
+  step()
+  caller.lang='en'
+  say('Wait here 10 seconds')
+  assert.equal(r.mission.until,g.now+10000)
+  step(10100)
+  assert.ok(!r.mission)
+  assert.ok(caller.messages.some(m=>m.channel==='team' && m.chat.includes('agreed time')))
+  assert.ok(!other.messages.some(m=>m.chat))
+})
+test('Team bittet um Heilung – erst bestätigen, wenn wirklich Leben angekommen ist', () => {
+  const {g,r,p,caller,say}=calledParty()
+  p.weapon='magic'
+  p.bag.herb=2
+  p.mp=75
+  caller.p.hp=40
+  say('Heile mich bitte')
+  assert.ok(caller.p.hp>40)
+  assert.equal(p.bag.herb,1)
+  g.now+=1000
+  caller.p.x+=40
+  say('Merle, heil mich')
+  assert.match(caller.messages.at(-1).chat,/nicht heilen/)
+  assert.equal(p.bag.herb,1)
+})
+
+test('Ein Hilferuf im Team bei kritischem Leben, keine Schleife', async () => {
+  const {callForAid}=await import('../server/agentChat.js')
+  const {g,r,p,caller,other}=calledParty()
+  const appeal = hp => {
+    p.hp=hp
+    callForAid(g,r,g.teams.members(p))
+    g.now+=5000
+  }
+  for(const hp of [20,10,80,10]) appeal(hp)
+  assert.equal(caller.messages.filter(m=>m.id===p.id && m.channel==='team' && m.chat.includes('verwundet')).length,1)
+  assert.ok(!other.messages.some(m=>m.chat))
+})

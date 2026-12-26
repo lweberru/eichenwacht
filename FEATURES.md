@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.41 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.42 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Absprachen · 1.3.42
+
+[K05](docs/KI-SPIELER.md). Im Teamchat verstehen KI-Spieler „Warte hier 2 Minuten“, „Treffpunkt hier“, „Heile mich bitte“, „Bereit?“ und „Abbrechen“. Bei einem Treffpunkt zählt deine Position beim Absenden. Vorangestellte Namen sprechen einzelne Mitglieder an. 1.360 Tests bestanden.
 
 ## Gruppenkampf · 1.3.41
 

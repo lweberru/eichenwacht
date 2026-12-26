@@ -27,7 +27,7 @@ import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
 import { samePlane } from './instances.js'
-import { mission, occasion } from './agentChat.js'
+import { mission, occasion, callForAid } from './agentChat.js'
 import { nearbyPlayer, recruit, pause } from './agentSocial.js'
 import { combatTime } from '../client/survival.js'
 import { study, martialAttack, avoidWatch } from './agentMartial.js'
@@ -92,7 +92,7 @@ export function decide(controller, r, a) {
   }
   if (r.crossingUntil > now) return
   const portal = g.teams.portalFor(p)
-  if (portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
+  if (!r.mission?.place && r.mission?.kind !== 'wait' && portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
       !s.art && !s.taming && !a.retrieval && !combatTime(p, now) && !(p.stunnedUntil > now)) {
     const atGate = () => samePlane(p, portal) && dist(p, portal) <= 5
     if (!atGate()) {
@@ -258,6 +258,7 @@ export function decide(controller, r, a) {
   }
   if (threat) {
     r.restUntil = 0
+    callForAid(g,r,party)
     r.afterFight = now + 25000
     r.visit = null
     if (g.martial && (fieldSupport(g,r,party,threat) || fallBack(g,r,party,threat))) return
@@ -296,6 +297,16 @@ export function decide(controller, r, a) {
     if (a.retrieval.escort || r.guarded)
       recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
     if (retrieve(g, r, a, r.escorted)) return
+  }
+  if (order && (order.place || r.mission.kind === 'wait')) {
+    r.onMission = true
+    if (order.place && dist(p,order.place)>2.5) {
+      r.task = 'Unterwegs zum Treffpunkt'
+      approach(g,r,order.place,2)
+      return
+    }
+    r.task = 'Wartet auf das Team · ' + Math.ceil((r.mission.until-now)/1000) + ' s'
+    return halt(g,r)
   }
   if (!order) recruit(controller, r, call, party)
   // A teammate's map position stays known behind a hill during a detour.

@@ -1,7 +1,8 @@
 import { greeting } from './agentBonds.js'
 import { parseReply } from './agentReply.js'
 import { maxima } from '../client/progression.js'
-import { dist, zone } from '../client/world.js'
+import { spellMana, activeEnchants } from '../client/enchanting.js'
+import { dist, zone, spells } from '../client/world.js'
 import { depthAt } from '../client/depths.js'
 import { events } from '../client/events.js'
 import { bosses } from '../client/finds.js'
@@ -45,6 +46,13 @@ const namedGoals = [
 function request(text) {
   if (/\b(nicht|kein\w*|nie|ohne|not|don t|dont|never|no)\b/.test(text)) return
   if (/^(abbrechen|abbruch|zuruck|cancel|stand down)$/.test(text)) return { kind: 'cancel' }
+  const wait = /^(?:bitte )?(?:warte[t]?|wait|please wait)(?: bitte)?(?: hier| here| auf mich| for me)?(?: (\d{1,3}) (minuten?|min|minutes?|sekunden?|s|seconds?))?$/.exec(text)
+  if (wait) {
+    const seconds = wait[1] ? Number(wait[1]) * (wait[2].startsWith('m') ? 60 : 1) : 60
+    return { kind:'wait', seconds: Math.max(5,Math.min(600,seconds)) }
+  }
+  if (/^(?:treffen wir uns hier|sammelt euch hier|treffpunkt hier|meet here|regroup here|meet me here)$/.test(text))
+    return { kind:'meet', seconds:180 }
   const goal = namedGoals.find(({ names }) => names.some((n) => (' ' + text + ' ').includes(' ' + n + ' ')))
   const kind = goal?.kind || (/\b(weltboss|world boss|boss)\b/.test(text) ? 'boss'
     : /\b(weltereignis|ereignis|event)\b/.test(text) ? 'event' : null)
@@ -61,11 +69,17 @@ export function mission(g, r) {
   const m = r.mission
   if (!m) return
   const caller = g.online.get(m.caller)
-  const call = m.kind === 'follow' ? null : occasion(g, m.kind)
+  const call = m.target ? occasion(g, m.kind) : null
   if (m.until > g.now && outside(caller) && outside(r.s) && call?.id === m.target &&
       (!m.team || caller.p.team === m.team) && r.s.p.team === m.team &&
       (!m.guild || (caller.p.guild === m.guild && r.s.p.guild === m.guild)))
-    return { caller: caller.p, call }
+    return { caller: caller.p, call, place: m.place }
+  if (m.speaker && caller && !caller.away && m.team && caller.p.team === m.team && r.s.p.team === m.team &&
+      m.channel === 'team' && outside(r.s) && outside(caller) && !concealed(g,r.s.p)) {
+    const line = m.target ? (m.en?'Our mission has ended.':'Der Einsatz ist beendet.') :
+      (m.en?'Our agreed time is up.':'Unsere Verabredung ist abgelaufen.')
+    speak(g,r,'team',line,m.en?'en':'de',()=>caller.p.team===m.team && r.s.p.team===m.team)
+  }
   delete r.mission
 }
 
@@ -126,10 +140,25 @@ export async function hearChannel(g, sender, channel, text) {
   const reply = (r, line) => {
     if (!speak(g, r, channel, line, en ? 'en' : 'de', () => current(r))) busy(r)
   }
-  const order = request(input)
+  const name = named && normalize(named.s.p.name)
+  const addressed = named ? address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
+  const order = request(addressed) || request(input)
+  if (channel === 'team' && /^(?:bitte )?(?:heil[e]? mich|heilt mich|heal me|please heal me)(?: bitte| please)?$/.test(addressed)) {
+    const healer = candidates.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
+      !s.p.mount && s.p.weapon === 'magic' && s.p.book.includes('heal') && !(s.p.cooldowns?.heal > g.now) &&
+      s.p.bag.herb && s.p.mp >= spellMana(spells.heal, activeEnchants(s.p)) && dist(s.p,sender.p) <= 10 && !concealed(g,sender.p))
+    if (healer && sender.p.hp < maxima(sender.p).hp) {
+      const hp = sender.p.hp
+      g.handle(healer.s, {op:'cast',spell:'heal',id:sender.p.id})
+      if (sender.p.hp>hp) return reply(healer,en?'That should help.':'Das sollte helfen.')
+    }
+    return reply(healer || candidates[0],en?'I cannot heal you right now.':'Ich kann dich gerade nicht heilen.')
+  }
   if (order) {
     const call = order.kind === 'event' || order.kind === 'boss' ? occasion(g, order.kind) : null
-    if (order.kind !== 'cancel' && order.kind !== 'follow' &&
+    if (order.seconds && channel !== 'team')
+      return reply(candidates[0],en ? 'Please arrange that in team chat.' : 'Das können wir im Teamchat verabreden.')
+    if (['boss','event'].includes(order.kind) &&
         (!call || (order.title && order.title !== (call.boss ? call.goal.title : call.name))))
       return reply(candidates[0], en ? 'That target is not active.' : 'Dieses Ziel ist gerade nicht aktiv.')
     const available = candidates.filter((r) => outside(r.s) && outside(sender) && !r.profile.retrieval &&
@@ -137,6 +166,7 @@ export async function hearChannel(g, sender, channel, text) {
       (!r.mission || r.mission.caller === sender.p.id || channel === 'team'))
     const ready = channel === 'team' ? available : available.slice(0, 1)
     if (!ready.length) return reply(candidates[0], en ? 'I cannot join you right now.' : 'Ich kann gerade nicht mitkommen.')
+    const speaker = ready.find((q) => !(q.s.chatAt > g.now)) || ready[0]
     for (const r of ready) {
       r.revision++
       r.restUntil = 0
@@ -144,12 +174,17 @@ export async function hearChannel(g, sender, channel, text) {
       r.next = g.now
       r.mission = order.kind === 'cancel' ? null : {
         caller: sender.p.id, team: r.s.p.team, guild: channel === 'guild' ? sender.p.guild : undefined,
-        target: call?.id, kind: order.kind, until: g.now + 300000,
+        target: call?.id, kind: order.kind, until: g.now + (order.seconds || 300) * 1000,
+        speaker: r === speaker, channel, en,
+        place: order.kind === 'meet' ? {x:sender.p.x,z:sender.p.z} : undefined,
       }
     }
     const title = call && (call.boss ? call.goal.title : call.name)
     const who = ready.length > 1 ? (en ? 'We are coming' : 'Wir kommen mit') : (en ? 'I am coming' : 'Ich komme mit')
-    const speaker = ready.find((q) => !(q.s.chatAt > g.now)) || ready[0]
+    if (order.kind === 'wait') return reply(speaker,en ? 'Waiting here for ' + order.seconds + ' seconds.' :
+      'Wir warten hier für ' + order.seconds + ' Sekunden.')
+    if (order.kind === 'meet') return reply(speaker,en ? 'Meeting at your current position for three minutes.' :
+      'Treffpunkt ist deine jetzige Position. Wir bleiben bis zu drei Minuten.')
     return reply(speaker, order.kind === 'cancel' ? (en ? 'Understood, standing down.' : 'Verstanden, wir brechen ab.')
       : who + (title ? ' · ' + (en ? english[title] || title : title) : '') + '!')
   }
@@ -174,7 +209,16 @@ export async function hearChannel(g, sender, channel, text) {
     sender.nextAgentTalk = g.now + 6000
   }
   if (where) return reply(r, (en ? 'I am in ' : 'Ich bin in ') + zone(r.s.p) + '.')
-  if (ready) return reply(r, en ? 'I am here!' : 'Ich bin da!')
+  if (ready) {
+    const p = r.s.p
+    if (r.mission && ['wait','meet'].includes(r.mission.kind) && r.mission.until > g.now)
+      return reply(r, (en ? 'Our plan lasts another ' : 'Unsere Verabredung gilt noch ') +
+        Math.ceil((r.mission.until-g.now)/1000) + ' s.')
+    if (p.hp < maxima(p).hp*0.4) return reply(r,en?'I need healing first.':'Ich brauche zuerst Heilung.')
+    if (p.weapon==='magic' && p.mp<10) return reply(r,en?'I need mana first.':'Ich brauche zuerst Mana.')
+    if (p.sp<8) return reply(r,en?'Let me catch my breath.':'Ich muss erst Luft holen.')
+    return reply(r, en ? 'I am here!' : 'Ich bin da!')
+  }
   if (well) return reply(r, r.s.p.hp < maxima(r.s.p).hp * .4
     ? en ? 'I am hurt. Can you heal me?' : 'Ich bin verwundet. Kannst du mich heilen?'
     : en ? 'I am well, thank you. And you?' : 'Mir geht es gut, danke. Und dir?')
@@ -201,4 +245,20 @@ export async function hearChannel(g, sender, channel, text) {
   }
   if (revision === r.revision && !r.s.p.death)
     reply(r, line || (en ? 'Let me think about that.' : 'Darüber muss ich nachdenken.'))
+}
+
+// One appeal per group per minute, on entering critical health. Never echo AI lines.
+export function callForAid(g,r,party) {
+  const {s} = r, {p} = s
+  if (!p.team || party.length < 2 || !outside(s) || concealed(g,p)) return
+  const ratio = p.hp/maxima(p).hp
+  if (ratio > 0.6) r.askedForAid = false
+  if (ratio >= 0.28 || r.askedForAid || r.mission?.kind === 'wait') return
+  r.askedForAid = true
+  const readers = party.filter(q=>!q.automated && !q.death && dist(q,p)<25 && g.connected(q.id))
+    .map(q=>g.online.get(q.id))
+  if (!readers.length || readers.some(q=>q.aidAppealAt>g.now)) return
+  const en = readers.every(q=>q.lang==='en')
+  if (speak(g,r,'team',en?'I am badly hurt. Can anyone heal me?':'Ich bin schwer verwundet. Kann mich jemand heilen?',en?'en':'de'))
+    for(const q of readers) q.aidAppealAt = g.now+60000
 }
