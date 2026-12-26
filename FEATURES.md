@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] [Passform A04](docs/AUSRUESTUNG_3D.md) für 24 Vorlagen und zwölf abgeleitete Körperformen. Griffe, Umhang, Helm, Ring, Kette und Runen folgen den gemessenen Stellen am Körper. Sechs Rüstungsbereiche verwenden die gemeinsame animierte Oberfläche. Der linke Handschuh der Bergzwerg-Magierin ist vom Gürtel getrennt.
 - [x] [Fünf Sets in der Vorschau](https://eichenwacht.klue.de/voelker.html?set=5) in beiden Sprachen. Rollen, Körperformen, Wechsel und Zurücksetzen in Chromium und WebKit geprüft.
 - [x] Zehn Figuren im lokalen Rendervergleich. 43 registrierte Geometrien auch nach 40 Wechseln, vorher 337. Bildzeiten und Zeichenaufrufe vergleichbar. Einzelwerte stehen im Konzept.
+- [x] 1.3.37 mit Build `0bb3ed56dbbd…` live. Alle 1.346 Tests bestanden. Sicherungen, Spielstände, Dienste, Clientdateien, beide Sprachfassungen und Spielverbindung geprüft. Abschließender OpenTofu-Plan leer.
 - [ ] Auf dem iPad Air längere Kämpfe mit Reittieren und aktiven Runen messen.
 
 ## Mythische Runen · 1.3.36 · 26. Dezember 2026

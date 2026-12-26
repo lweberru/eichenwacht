@@ -224,6 +224,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.37** aus [8ec0ae8](https://github.com/lweberru/eichenwacht/commit/8ec0ae879d65ed6f87627d72da7a7ca851336e52) mit Build `0bb3ed56dbbd…` live. [Passform A04](AUSRUESTUNG_3D.md) für 24 Körpervorlagen und zwölf abgeleitete Formen, neuer [Setvergleich](https://eichenwacht.klue.de/voelker.html?set=5), korrigierter Handschuh und Umhang beim Reiten. Alle 1.346 Tests bestanden. Bei zehn Figuren blieben die Bildzeiten im lokalen Rendervergleich ähnlich. Nach 40 Wechseln blieben 43 Geometrien registriert. Die Messung auf dem iPad Air steht aus.
+
+Prüfsummen der beiden Sicherungen vor und nach dem Update bestätigt. Isolierte Ladeprobe, Vergleich der geprüften Spielstandfelder, Dienste, HTTPS und WebSocket, Clientdateien, Setvergleich und Handbuch auf Deutsch und Englisch erfolgreich geprüft. Live in WebKit Set V und Bogenschuss auf der Völkerseite geprüft. Die Prüfsummen der aktiven Version und ihrer zwei Vorgänger stimmen. Abschließender OpenTofu-Plan leer.
+
+### Vorherige Veröffentlichung 1.3.36
+
 Am **26. Dezember 2026** ging **1.3.36** aus [8cc7495](https://github.com/lweberru/eichenwacht/commit/8cc749554a967f7beb4f1460342c74f0c731e92e) mit Build `755900d5fdbf…` live. [Runenkunst R08–R12](RUNENKUNST.md) umfasst acht mythische Runen, Bossfragmente, Werkstattanimation, eigene Grafikoption und Werkstattaufträge der KI. Alle 1.343 Tests bestanden. 128 simulierte Bosskämpfe und 576 Duelle sind dokumentiert. Auf Rang 50 den Bogen gegen Magie in menschlichen Duellen nachprüfen. Die Klassen- und Bosswerte blieben unverändert.
 
 Spielstände vor und nach dem Update mit Prüfsummen gesichert. Isolierte Ladeprobe, Vergleich der geprüften Spielstandfelder, Dienste, HTTPS und WebSocket, Clientdateien, 3D-Vergleich und Handbuch auf Deutsch und Englisch erfolgreich geprüft. Die Prüfsummen des aktiven Pakets und der zwei Vorgänger stimmen. Auf dem Systemlaufwerk sind rund 10,9 GiB frei. Abschließender OpenTofu-Plan leer. Ausstehend sind der Test am iPad Air, menschliche Gruppen und die tatsächliche Zeit bis zur ersten mythischen Rune.
