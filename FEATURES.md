@@ -15,6 +15,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [R07](docs/RUNENKUNST.md) gibt Glut, Frost und Sturm eigene Bewegungen auf Schwert, Bogen, Stab, Axt, Streitkolben, Rapier und Armbrust. Sie sind an der Figur, aus der Ichperspektive, beim Anprobieren und in der Werkstattvorschau sichtbar. Die Homepage zeigt drei Beispielwaffen.
 - Die Güte des Steins bestimmt die Darstellung. Auf niedriger Grafik oder ab zwölf Metern bleibt ein vereinfachtes Leuchten, ab 25 Metern die Gravur. Die Leuchtfolge beeinflusst weder Treffer noch Kampfboni.
+- Live mit Build `b3419dab9b5e…`. 1.312 Tests bestanden. Chromium und WebKit prüften die Vorschau, 32 parallele Runeneffekte und den Teamchat mit einer KI-Figur.
 - Die persönliche Sichtprüfung auf dem iPad, der Lasttest mit vielen Trägern und die übrigen Runenarten stehen noch aus.
 
 ## Homepage-Statistik · 1.3.31 · 26. Dezember 2026

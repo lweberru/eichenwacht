@@ -184,6 +184,16 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.32** aus [3f74197](https://github.com/lweberru/eichenwacht/commit/3f74197305c6a7184a90d80fb3f6aaccb50c01aa) mit Build `b3419dab9b5e…` live. 1.312 Tests bestanden. Chromium und WebKit zeigten alle drei R07-Prototypen und die Einzelansicht. Im Test mit 32 Effekten liefen dank Zeitversatz in 24 Stichproben höchstens acht gleichzeitig. Die Abnahme auf einem echten iPad steht aus.
+
+**Teamchat.** In der isolierten Testwelt mit einem KI-Mitglied kamen die Zeilen vorher bis zu 209 Pixel unterhalb des sichtbaren Verlaufs an. Nach der Korrektur zeigten Chromium und WebKit beim Senden von fünf Teamnachrichten jeweils den neuesten Eintrag, einschließlich der Antwort. Freie Antworten wurden mit einem simulierten Gesprächsmodell getestet. Die Kurzfragen beantwortet der Spielserver selbst.
+
+**Betrieb.** Sicherungen mit Prüfsummen, Ladeprobe, Vergleich der geprüften Spielstandsfelder, HTTPS und WebSocket, 13 Clientressourcen, zweisprachiges Handbuch und drei Dienste geprüft. Der abschließende OpenTofu-Plan war leer. Bytegleiche Medien älterer inaktiver Releases bis 1.3.26 teilen sich bei übereinstimmenden Rechten und Zeitstempeln Hardlinks. Medien weiterhin nur als neue Dateien ausrollen. Nach dem Update waren 4.387 MiB auf der Systemplatte frei.
+
+**Deutsche Stimmen.** In der Hörprobe für NPCs und Aufträge wurde Variante C bevorzugt. Für Chronist und Tharion verwendete C lokal Piper de_DE-thorsten-high mit Sprechdauer 1,03 und den Rauschparametern 0,55 und 0,56. Bei Mira war es die MLS-Stimme 26 mit 1,08 und den Parametern 0,49 und 0,4 sowie 275 ms Satzpause. A und B blieben unter der gewünschten Qualität. Beide C-Profile sind jetzt aktiv. Sechs Modellprüfungen und 19 Tests zu Sprache und Zuordnung bestanden. Die Sprechtexte des Chronisten, von Tharion und Mira wurden lokal und auf dem Spielserver erzeugt, einschließlich Rückwechsel aus dem Englischen und erneutem Abruf aus dem Cache. Die ersten vier Erzähltexte und Tharions fünf Lektionen liegen im normalen Cache. Ihr gemeinsamer erneuter Abruf auf dem Server dauerte 3 ms ohne Netzwerk und Wiedergabe. Andere Rollen behalten ihre bisherige Zuordnung.
+
+### Homepage-Statistik · 1.3.31
+
 Am **26. Dezember 2026** ging **1.3.31** aus [47d43a4](https://github.com/lweberru/eichenwacht/commit/47d43a4be8214908eac6fbdb69491ac4aeab3db5) mit Build `b20ff0f9d566…` live. Die Statistik ist jetzt ausschließlich über die [Homepage-Statistik](https://eichenwacht.klue.de/statistik) erreichbar. Alle 1.304 Tests bestanden. Chromium prüfte Anmeldung, Zeitraumwechsel und Abmeldung lokal und den Fußlink bis zur aktiven Anmeldemaske live. Der Live-Server lehnte anonymen Datenabruf ab.
 
 Vorher- und Nachher-Sicherungen mit Prüfsummen, Ladeprobe, Spielstandvergleich und Erhalt der bisherigen Tageszähler geprüft. Beide Sprachfassungen, sieben Clientdateien, Kampagnenlink, WebSocket und Dienste geprüft. Der abschließende OpenTofu-Plan war leer. Nach dem Update waren 5,4 GiB auf dem Systemlaufwerk frei.
