@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Regionsrufe · 1.3.61
+
+`server/agentRegionPlans.js` erkennt Einladungen, wählt ein gemeinsames Ziel und prüft die Lage beim Antworten erneut. Die KI entscheidet je Figur mit eigenem Modellbudget. Nur ein ausgesprochenes `join` löst die Verabredung aus. `server/decisions.js` führt zum Lager, wartet auf den Rufer und prüft erreichbare Orks. Bei Fragen zu Reichweite, Überreden oder Grenzen siehe [KI-Spieler K05](KI-SPIELER.md). Kein Umbau des Spielstands.
+
 ## Natürlicher Teamchat · 1.3.60
 
 `server/teamAddress.js` gleicht Namen mit dem ganzen Team ab. Mehrdeutige Anreden lösen eine private Rückfrage aus. In `server/agentTeamPlans.js` erlaubt `silent` eine freiwillige Pause ohne Stimme, Beitrag oder Jagd. Die aktuelle freie Teamnachricht kann auch ohne Anrede an den Dialogdienst gehen. Erkannte offene Planungsfragen bleiben auf Absicht und Spielsituation begrenzt. Direkte Anreden an Menschen überspringen den KI-Dialog. `client/hudChat.js` zeigt die KI-Präsenz an und schickt Diktate ohne zusätzliche Anrede. Auf dem iPad noch mit realen Namen und Stimmen erproben.
@@ -228,7 +232,7 @@ Bei `dummy` hält `client/strikepad.js` den Grundangriff frei. In `client/client
 
 ## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23
 
-`server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. In Region und Gilde erreichen nur direkte Anreden am Anfang einer Nachricht das Gesprächsmodell. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
+`server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. In der Region kommen seit 1.3.61 auch strukturierte Rufe und Anreden am Satzende beim Modell an. In der Gilde bleibt es bei der Anrede am Anfang. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
 
 `server/teams.js` sendet den Portalanker nur ans Team auf derselben Ebene und in derselben Instanz im Umkreis von 60 m. `client/sorcery.js` verwendet die vorhandenen Instanzen für Linse, Rand und Sterne. `client/cooperation.js` aktualisiert die feste Taste und prüft das Tor über seine ID. Im Dungeon begleitet die KI Verbündete und sucht ohne menschliche Gruppe den regulären Ausgang.
 

@@ -68,8 +68,10 @@ game.agents.planner = completion(process.env, fetch, {
   limit: 64,
   temperature: 0.65,
 })
-// A party can contain four automated companions. Give their parallel votes
-// a separate budget so a discussion never blocks direct conversations.
+// Separate public invitations, party deliberation and direct conversations.
+game.agents.regionDecision = completion(process.env, fetch, {
+  budget: 120, timeout: 5000, limit: 110, temperature: 0.72, parallel: 4,
+})
 game.agents.teamDecision = completion(process.env, fetch, {
   budget: 120, timeout: 5000, limit: 110, temperature: 0.72, parallel: 4,
 })

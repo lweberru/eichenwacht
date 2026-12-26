@@ -1,3 +1,4 @@
+import { campCall, regionPlan, discussRegion } from './agentRegionPlans.js'
 import { normalize, teamAddress } from './teamAddress.js'
 import { teamQuestion, discussTeamPlan, recentDiscussion } from './agentTeamPlans.js'
 import { halt } from './navigation.js'
@@ -67,7 +68,7 @@ export function mission(g, r) {
   const m = r.mission
   if (!m) return
   const caller = g.online.get(m.caller)
-  const call = m.target ? occasion(g, m.kind) : null
+  const call = m.kind === 'camp' ? campCall(m.target) : m.target ? occasion(g, m.kind) : null
   if (m.until > g.now && outside(caller) && outside(r.s) && call?.id === m.target &&
       (!m.team || caller.p.team === m.team) && r.s.p.team === m.team &&
       (!m.guild || (caller.p.guild === m.guild && r.s.p.guild === m.guild)))
@@ -88,7 +89,7 @@ function speak(g, r, channel, text, lang, valid = () => true) {
   s.chatAt = g.now + 650
   const packet = channel === 'guild' ? { guildChat: text, guild: p.guild, name: p.name }
     : { chat: text, channel, team: channel === 'team' ? p.team : undefined, name: p.name, id: p.id }
-  if (channel === 'team') packet.voiceId = 'agent:' + p.id
+  if (channel === 'team' || channel === 'region') packet.voiceId = 'agent:' + p.id
   sendChat(g, { p, lang }, g.online.values(), packet, (reader) =>
     g.online.get(p.id) === s && !s.away && valid() && allowed(reader))
   return true
@@ -188,15 +189,18 @@ export async function hearChannel(g, sender, channel, text) {
       return first.length >= 3 && line.startsWith(first + ' ')
     })
   const team = channel === 'team'
-  const roster = team && g.teams.members(sender.p)
+  const region = channel === 'region'
+  const roster = team ? g.teams.members(sender.p) : region ?
+    [...g.online.values()].filter(s => allowed(s) && !s.away && !concealed(g,s.p)).map(s => s.p) : null
   const mixed = team && roster.some(p => p !== sender.p && !p.automated)
-  const target = team ? teamAddress(text,roster) : null
+  const target = roster ? teamAddress(text,roster) : null
   if (target?.ambiguous) {
+    if (region) return g.note(sender.p,'Bitte nenne den vollständigen Namen.','sys')
     g.note(sender.p, 'Mehrere Teammitglieder heißen so. Bitte nenne den vollständigen Namen.', 'sys')
     return
   }
   const directed = !!target?.ids.size
-  const named = team ? null : findName(address)
+  const named = roster ? null : findName(address)
   if (!directed && !named && text.startsWith('@')) return
   const candidates = directed ? agents.filter(r => target.ids.has(r.s.p.id)) :
     named ? [named] : agents.sort((a,b) => dist(sender.p,a.s.p) - dist(sender.p,b.s.p))
@@ -219,13 +223,15 @@ export async function hearChannel(g, sender, channel, text) {
         return
       }
     }
-    if (!speak(g, r, channel, line, en ? 'en' : 'de', () => current(r))) busy(r)
+    const sent = speak(g, r, channel, line, en ? 'en' : 'de', () => current(r))
+    if (!sent) busy(r)
+    return sent
   }
   const name = named && normalize(named.s.p.name)
-  const addressed = team ? target.body : named ?
+  const addressed = target ? target.body : named ?
     address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
   const teammate = team && candidates.find(r => !r.s.p.death)
-  const mentioned = team && target.mentioned && !directed
+  const mentioned = target?.mentioned && !directed
   if (directed && candidates.length === 1 && teammate) {
     const answer = letter(g,teammate,sender,addressed,en)
     if (answer) return reply(teammate,answer)
@@ -233,7 +239,16 @@ export async function hearChannel(g, sender, channel, text) {
   const second = named && findName(addressed.replace(/^(und|and) /,'') + ' ')
   const warned = second && second !== named ? [named,second] : candidates
   if (!mentioned && warnOfBoss(g,sender,addressed,warned,en,reply)) return
-  const order = !mentioned && (request(addressed) || (!team && request(input)))
+  if (region && !mentioned) {
+    const plan = regionPlan(g,sender,addressed,namedGoals,occasion)
+    if (plan) {
+      if (plan.skip || !outside(sender) || concealed(g,sender.p)) return
+      const nearby = r => current(r) && outside(sender) && outside(r.s) && !concealed(g,sender.p)
+      const validGoal = () => !plan.id || plan.camp || occasion(g,plan.kind)?.id === plan.id
+      return discussRegion(g,sender,candidates,plan,directed,nearby,reply,validGoal)
+    }
+  }
+  const order = !mentioned && (request(addressed) || (!roster && request(input)))
   const discuss = (question, line) => discussTeamPlan(g,sender,candidates.filter(r => !r.s.p.death),
     { ...question, direct:directed, mixed },en,line,current,reply)
   if (teammate && !mentioned && (!order || order.kind === 'event' || order.kind === 'boss')) {
@@ -299,7 +314,7 @@ export async function hearChannel(g, sender, channel, text) {
     const question = text.includes('?') || /^(wer|wie|wo|was|wann|warum|kannst|hast|willst|wollen|sollen|who|how|where|what|when|why|can you|shall we)\b/.test(addressed)
     return discuss({ conversation:true, question, mentioned, previous:recentDiscussion(g,sender,teammate) }, text)
   }
-  if (!named && !local) return
+  if (!named && !directed && !local) return
   const r = candidates.find(r => !r.speaking && !r.s.p.death && !(r.s.chatAt > g.now)) || (local && teammate)
   if (!r) return busy(candidates[0])
   // Simple team questions already share the normal chat rate limit. Do not

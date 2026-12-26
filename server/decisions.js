@@ -417,6 +417,18 @@ export function decide(controller, r, a) {
   }
   // Travel together on a specific call. Regroup before engaging.
   if (call) {
+    if (call.camp) {
+      r.onMission = true
+      r.reason = 'Regionsruf'
+      r.task = 'Unterwegs · ' + call.name
+      if (dist(leader,call.goal) >= 25) return approach(g,r,call.goal,22)
+      const enemy = distance(p,foes,m => (m.type === 'orc' || m.type === 'orcChief') &&
+        dist(m,call.goal) <= 18 && !m.pet && !m.tamer && !m.owner && eligible(m))
+      if (enemy) return fight(enemy)
+      if (dist(p,call.goal) > 10) return approach(g,r,call.goal,8)
+      r.task = 'Sichert das Lager · ' + call.goal.name
+      return halt(g,r)
+    }
     const target = call.boss ? call.goal : distance(p, g.events.targets(call.event)) || call.goal
     if (order && dist(leader, target) >= 25) {
       r.task = 'Unterwegs · ' + call.name

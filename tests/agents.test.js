@@ -786,6 +786,135 @@ test('Region uses 40 m, rechecks pending replies and keeps private dialogue out'
   assert.ok(!r.mission)
 })
 
+test('Regionsruf zum Orklager führt zu unabhängigen Antworten, Anreise und Kampf am gemeinsamen Ziel', async () => {
+  const { g, r, p, join, step } = setup()
+  const caller = join('Stina'), far = join('Janne')
+  Object.assign(p,{x:79,z:-17})
+  Object.assign(caller.p,{x:79,z:-15})
+  Object.assign(far.p,{x:180,z:-15})
+  assert.equal(g.agents.manage({...profile,name:'Ivo'}),undefined)
+  const id = g.agents.report().find(p => p.name === 'Ivo').id
+  g.agents.manage({action:'agentOn',id})
+  const ally = g.agents.active.get(id)
+  Object.assign(ally.s.p,{x:79,z:-55})
+  const calls = []
+  g.agents.regionDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    calls.push(c)
+    return c.name === 'Ivo' ? '{"action":"none","say":"Ich bleibe am Tor."}' :
+      '{"action":"join","say":"Ich komme mit zur Dornenwacht!"}'
+  }
+  g.handle(caller,{op:'chat',channel:'region',text:'Wer mag mit zum Orc Lager? Privattext'})
+  await settle()
+  assert.equal(calls.length,2)
+  assert.ok(calls.every(c => c.ziel.includes('Dornenwacht') && c.kanal === 'region' && c.persönlichkeit))
+  assert.ok(!JSON.stringify(calls).includes('Privattext'))
+  const heard = s => s.messages.filter(m=>m.channel === 'region' && m.voiceId)
+  assert.equal(heard(caller).length,2)
+  assert.equal(heard(far).length,0)
+  assert.equal(r.mission.target,'camp:thorn')
+  assert.equal(r.mission.caller,caller.p.id)
+  assert.ok(!ally.mission && !p.team)
+  step(600)
+  assert.match(r.task,/Dornenwacht/)
+  assert.ok(r.s.dx || r.s.dz)
+  for (const q of [p,caller.p]) Object.assign(q,{x:24,z:115})
+  const orc = { id:'orc1', type:'orc', hp:132, max:132, x:25, z:116, base:{x:25,z:116}, a:0, track:[] }
+  g.mobs.push(orc)
+  step(1800)
+  assert.equal(r.reason,'Regionsruf')
+  assert.match(r.task,/Kampf/)
+  r.mission.until = g.now
+  step(1500)
+  assert.ok(!r.mission)
+})
+
+test('Regionsruf gilt nur für die aktuelle Nähe, sichtbare Figuren, freie Gefährten und gültige Ziele', async () => {
+  for (const mode of ['weit','Raum','später','verborgen','Abreise','belegt','erschöpft','verspätet','abgesagt','stumm','Ausfall','anderes Team']) {
+    const {g,r,p,join} = mode === 'anderes Team' ? calledParty() : setup()
+    const caller = join('Kuno')
+    Object.assign(caller.p,{x:p.x,z:p.z})
+    if (mode === 'weit') caller.p.x += 40.1
+    if (mode === 'Raum') caller.p.room = {id:'inn',kind:'inn'}
+    if (mode === 'verborgen') p.invisibleUntil = g.now+5000
+    if (mode === 'belegt') r.mission = {kind:'wait',caller:caller.p.id,until:g.now+30000}
+    if (mode === 'erschöpft') p.hp = 5
+    let calls = 0
+    g.agents.regionDecision = async messages => {
+      calls++
+      if (mode === 'Abreise') caller.p.x += 50
+      if (mode === 'verspätet') r.revision++
+      if (mode === 'stumm') return '{"action":"silent"}'
+      if (mode === 'Ausfall') throw new Error('offline')
+      return '{"action":"join","say":"Bin dabei!"}'
+    }
+    const text = mode === 'später' ? 'Wer mag morgen mit zum Orklager?' :
+      mode === 'abgesagt' ? 'Wer kommt nicht mit zum Orklager?' : 'Who wants to join me at the orc camp?'
+    g.handle(caller,{op:'chat',channel:'region',text})
+    await settle()
+    assert.equal(calls,['weit','Raum','verborgen','später','abgesagt'].includes(mode)?0:1,mode)
+    assert.equal(r.mission?.kind,mode === 'belegt'?'wait':undefined,mode)
+    assert.ok(!caller.messages.some(m=>m.id === p.id && m.chat),mode)
+    if (mode === 'stumm') assert.match(caller.messages.at(-1).log,/niemand/)
+  }
+})
+
+test('Regionsruf erlaubt eine erneute Abwägung nur für die vorher angesprochenen Figuren', async () => {
+  const {g,r,p,join} = setup()
+  const caller = join('Kuno'), other = join('Janne')
+  for (const q of [caller.p,other.p]) Object.assign(q,{x:p.x,z:p.z})
+  const calls = []
+  g.agents.regionDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    calls.push(c)
+    return c.nachfrage ? '{"action":"join","say":"Mit Heilung bin ich dabei."}' :
+      '{"action":"none","say":"Zu gefährlich."}'
+  }
+  const say = async (s,text) => {
+    g.now += 1800
+    g.handle(s,{op:'chat',channel:'region',text})
+    await settle()
+  }
+  await say(caller,'Wer hat Lust auf das Orklager Aschenzähne?')
+  assert.ok(!r.mission)
+  await say(other,'Ich heile euch')
+  assert.equal(calls.length,1)
+  await say(caller,'Ich heile euch, kommt schon!')
+  assert.equal(calls[1].nachfrage,'Heilung angeboten')
+  assert.equal(r.mission.target,'camp:ash')
+  await say(caller,'Kommt schon!')
+  assert.equal(calls.length,2)
+})
+
+test('Namentlicher Regionsruf, festes Lager und laufende Orkbande sind verschiedene Ziele', async () => {
+  const {g,r,p,join} = setup()
+  const caller = join('Kuno'), other = join('Janne')
+  for (const q of [caller.p,other.p]) Object.assign(q,{x:p.x,z:p.z})
+  const calls = []
+  g.agents.regionDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    calls.push(c)
+    return '{"action":"join","say":"Ich begleite dich!"}'
+  }
+  async function send(text) {
+    g.now += 7500
+    g.handle(caller,{op:'chat',channel:'region',text})
+    await settle()
+  }
+  await send('Wer kann mit einem Bogen schießen?')
+  await send('Wer kommt aus dem Orklager?')
+  await send('Janne, kommst du mit zum Orklager?')
+  assert.equal(calls.length,0)
+  await send('Merle kommst du mit zum Orklager Frostbrecher')
+  assert.equal(calls[0].direktAngesprochen,true)
+  assert.equal(r.mission.target,'camp:winter')
+  delete r.mission
+  g.events.start('orcs')
+  await send('Wer kommt mit zur Orkbande?')
+  assert.equal(r.mission.kind,'event')
+  assert.equal(r.mission.target,g.events.data.active.id)
+})
+
 test('Gildenrufe bleiben intern, auch bei Austritt während der Antwort', async () => {
   const { g, p, caller, other, r } = calledParty()
   caller.p.x += 80

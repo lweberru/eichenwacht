@@ -662,6 +662,7 @@ test('Spoken chat distinguishes one message from switching, including German and
     assert.deepEqual(spokenChat(phrase), {invalid:true})
   assert.deepEqual(spokenChat('Kanal, Gilden.'),{channel:'guild',switchOnly:true})
   assert.deepEqual(spokenChat('Switch to team chat.'),{channel:'team',switchOnly:true})
+  assert.deepEqual(spokenChat('Region, wer mag mit zum Orc Lager?'),{channel:'region',text:'wer mag mit zum Orc Lager?'})
   assert.deepEqual(spokenChat('Team, was meinst du Merle?'),{channel:'team',text:'was meinst du Merle?'})
   assert.deepEqual(spokenChat('KI-Team, ich heile euch!'),{channel:'team',text:'ich heile euch!'})
   for (const phrase of ['Teamportal','Team Portal öffnen','Team portal.','Gilde öffnen','Weltkarte öffnen','Feuerkugel'])

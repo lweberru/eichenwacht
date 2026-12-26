@@ -138,9 +138,11 @@ function participant(g, caller, r, type, en, address) {
   return { r, revision:r.revision, event:e?.id, situation, targets }
 }
 
-async function ask(model, situation) {
+export async function askCompanion(model, situation) {
   try {
-    const choices = situation.erlaubt.includes('hunt')
+    const choices = situation.erlaubt.includes('join')
+      ? 'Öffentlicher Regionsruf. Entscheide eigenständig. Bei Zusage {"action":"join","say":"…"}, bei Absage {"action":"none","say":"…"}, bei Schweigen {"action":"silent"}. Nenne möglichst das Ziel. Keine privaten Informationen.'
+      : situation.erlaubt.includes('hunt')
       ? 'Für eine Zusage zur angebotenen Jagd wähle {"action":"hunt","say":"…"}, bei Ablehnung {"action":"none","say":"…"}, bei Enthaltung {"action":"silent"}.'
       : 'Du kannst nur reden oder schweigen. Keine Aktion zusagen. Für einen Beitrag, auch für Vorschläge, wähle {"action":"none","say":"…"}, sonst {"action":"silent"}.'
     const raw = await model([
@@ -153,8 +155,10 @@ async function ask(model, situation) {
     try {
       const { action, beteiligen } = JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''))
       if (action === 'silent' || beteiligen === false) return { silent:true }
+      if (action === 'join' && !situation.erlaubt.includes(action)) return
       if (situation.erlaubt.includes(action)) vote = action
     } catch {}
+    if (situation.kanal === 'region' && !vote) return
     if (!result.say || hasCommand(result.say) || result.action === 'hunt' && !situation.erlaubt.includes('hunt')) return
     return { say:result.say, vote }
   } catch {
@@ -203,7 +207,7 @@ export async function discussTeamPlan(g, caller, members, question, en, address,
   }
   try {
     await Promise.all(group.map(async entry => {
-      entry.result = await ask(model, entry.situation)
+      entry.result = await askCompanion(model, entry.situation)
       if (!present(entry)) return
       if (entry.result?.silent) {
         entry.silent = true
@@ -236,7 +240,7 @@ export async function discussTeamPlan(g, caller, members, question, en, address,
     if (heard.length > 1 && (!conversation || question.question) && group.every(present)) {
       const firstRound = lines.slice()
       await Promise.all(speakers.map(async entry => {
-        const second = await ask(model, {
+        const second = await askCompanion(model, {
           ...entry.situation, ersteWahl:entry.result.vote, mehrheit:majority || undefined,
           stimmen:votes.filter(v => v.result.vote === majority).length, gruppengroesse:members.length,
           diskussion:firstRound,

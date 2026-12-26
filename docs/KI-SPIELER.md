@@ -58,6 +58,12 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - **Probe** Ein Spieler mit schwacher Verteidigung wird von einem Monster angegriffen. Eine gesunde KI an der Front kann mit Verspotten eingreifen. Ein bedrängter Schütze oder Magier sucht auf freiem Weg kurz Deckung hinter einem gesunden Nahkämpfer. Der erste verfügbare KI-Heiler versorgt Verletzte, ein weiterer übernimmt bei fehlenden Kräutern oder Mana. Der Kampf gegen den Torbrecher behält die bewährte eigene Wahl des Bossheilers, Banner und Gruppenschutz.
 - **Grenzen** Keine zusätzlichen Werte, keine Kenntnis unbemerkter Gegner. Sichtbare Angreifer von verwundeten Teammitgliedern und der hinteren Reihe haben Vorrang. Der Rückzug ist kurz, respektiert Fesseln und startet nur bei freier Strecke. Die ersten Tests simulieren Monster und eine Vierergruppe. Beobachtung mit echten Spielern am Torbrecher bleibt Teil von K11.
 
+### K05 · Freiwillige Regionsrufe · 1.3.61
+
+- **Probe** Im Regionschat „Wer mag mit zum Orc Lager?“ schreiben oder mit „Region“ voran diktieren. Für ein konkretes Ziel Dornenwacht, Aschenzähne oder Frostbrecher nennen. Nach einer Absage „Ich heile euch!“ versuchen.
+- **Entscheidung** Die vier nächsten ansprechbaren KI-Figuren im selben Außenbereich bis 40 m erhalten einzeln den erkannten Vorschlag und ihre Lage. Das Modell entscheidet anhand der Figur über Zusage, Absage oder Schweigen. Der eigene Regionszugang erlaubt vier parallele Anfragen und 120 pro Stunde. Sechs Sekunden Pause pro Rufer. Auf eine Lagerabsage kann der Rufer binnen 90 Sekunden einmal eingehen.
+- **Spielwirkung** Eine bestätigte Zusage bindet die Figur für höchstens fünf Minuten an den Ruf. Der Server wählt das nächstgelegene Lager vom Rufer aus, sofern kein bestimmtes genannt ist. Sichtbare Orks am Ziel werden erst gemeinsam angegriffen. Eine Bitte um Begleitung sowie Rufe zu aktiven Ereignissen und Weltbossen nutzen die vorhandenen Wege. Teambeitritte erfordern weiter die übliche Zustimmung. Außerhalb der Reichweite, bei Teamwechsel während der Antwort oder bei anderweitigem Einsatz entstehen keine neuen Zusagen.
+
 ### K05 · Diskussion und Überzeugung · 1.3.60
 
 - **Probe** Zwei oder mehr KI-Figuren im Team. Zwischen Wellen „Sollen wir die Bären so lange erlegen?“ schreiben, dann „Ich heile euch, kommt schon!“. Nach dem Kampf „Was machen wir jetzt?“ fragen. Mit „Was meinst du, Merle?“ gezielt nachhaken. Auch diktiert ohne Komma testen.
