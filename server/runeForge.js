@@ -1,3 +1,6 @@
+import { socketPlan } from '../client/runeSockets.js'
+import { gear } from '../client/gear.js'
+import { clampGearEffects, transferDetails, updateLoadout } from './gearTransfer.js'
 import { smiths, forgePlan, runeItems, runeNames, stoneId, favoredRunes } from '../client/runeLore.js'
 import { dist } from '../client/world.js'
 import { sight } from '../client/depths.js'
@@ -63,6 +66,20 @@ export function forge(g, s, m) {
   const fail = (text) => g.note(p, text, 'bad')
   if (g.arena || !g.runecraft || p.hp <= 0 || p.death || s.match || p.trip || p.jail) return
   if (m.revision !== (p.forgeRevision || 0)) return fail('Prüfe deine Runenauswahl.')
+  if (m.action === 'trial') {
+    // Only the admin's temporary profile can override a slot. No bag entries.
+    if (!g.db.testProfiles?.[p.id] || !p.runeTrial || typeof m.stone !== 'string') return
+    if (combatTime(p, g.now) || g.trading.sessions.has(p.id)) return fail('Prüfe deine Runenauswahl.')
+    const r = runeItems[m.stone]
+    if (m.stone === '') p.runeTrial = {}
+    else if (!r) return
+    else if (p.runeTrial[r.slot] === r.id) delete p.runeTrial[r.slot]
+    else p.runeTrial[r.slot] = r.id
+    p.forgeRevision = m.revision + 1
+    clampGearEffects(p)
+    g.rankedAt = 0
+    return
+  }
   if (m.action === 'lock') {
     const id = m.item
     if (typeof id !== 'string' || !runeItems[id] || !p.bag[id]) return
@@ -85,6 +102,38 @@ export function forge(g, s, m) {
   )
     return fail('Besuche die Runenwerkstatt außerhalb des Kampfes.')
   if (g.trading.sessions.has(p.id)) return fail('Beende zuerst den Handel.')
+  if (['gift', 'beta', 'insert', 'extract'].includes(m.action)) {
+    if (m.action === 'beta' && g.db.testProfiles?.[p.id]) return fail('Beende zuerst das Testprofil.')
+    const plan = socketPlan(p, shop, m.action, m.item, m.stone)
+    if (!plan?.affordable || m.confirmed !== true || plan.gold !== m.gold || plan.dust !== m.dust)
+      return fail('Prüfe deine Runenauswahl.')
+    if (plan.gold) plan.bag.gold -= plan.gold
+    p.bag = plan.bag
+    p.runeDust = (p.runeDust || 0) - plan.dust
+    p.forgeRevision = m.revision + 1
+    if (m.action === 'beta') {
+      p.betaRuneClaims ??= {}
+      p.betaRuneClaims[runeItems[m.stone].slot] = p.betaLevel
+      p.bag.gold = (p.bag.gold || 0) + plan.credit.gold
+      p.runeDust += plan.credit.dust
+    } else if (m.action === 'gift') {
+      p.runeGift.rare = false
+      p.runeGift.choice = m.stone
+    } else {
+      const { from, to } = plan
+      if (plan.free) p.runeGift.freeInsert = false
+      transferDetails(p, p, from, 1, to, true)
+      const place = gear[from].place
+      if (p.equipment[place] === from) p.equipment[place] = to
+      for (const bar of [p.quick, ...Object.values(p.artQuick || {})]) {
+        for (const [slot, id] of Object.entries(bar || {})) if (id === from) bar[slot] = to
+      }
+      updateLoadout(p)
+      g.rankedAt = 0
+    }
+    perform(g, p, 'inscription')
+    return g.note(p, (plan.to ? gear[plan.to].name : runeNames[m.stone]) + ' · +1', 'gold')
+  }
   const plan = forgePlan(p, shop, m.action, m.inputs, m.output)
   if (!plan || !plan.affordable || m.confirmed !== true || plan.gold !== m.gold || plan.dust !== m.dust)
     return fail('Prüfe deine Runenauswahl.')

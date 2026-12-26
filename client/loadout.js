@@ -73,13 +73,13 @@ export function contents(p, now, { group = 'Alle', search = '', sort = 'Gruppe' 
   const keys = Object.keys(p.bag).filter((k) => names[k] && p.bag[k] > 0)
   if ((p.torchLeft || burning(p, now)) && !keys.includes('torch')) keys.push('torch')
   const result = keys.filter((k) => {
-    if (group !== 'Alle' && section(k) !== group) return false
+    if (group !== 'Alle' && section(k) !== group && !(group === 'Runen' && gear[k]?.stone)) return false
     const text = fold(
       [
         names[k],
         section(k),
         tags[k],
-        runeItems[k]?.effect,
+        runeItems[gear[k]?.stone || k]?.effect,
         elixirs[k]?.desc,
         gear[k] && properties(gear[k]),
         gear[k] && weapons[gear[k].slot]?.name,
@@ -112,7 +112,7 @@ function description(p, now, k, { button, tags }) {
   const runeTag = activeRune ? ' · ✦ ' + activeRune.name : ''
   const fittingRunes = v ? Object.values(runes).filter((r) => runeFits(k, r.id)) : []
   const enchantBox =
-    v && fittingRunes.length
+    v && !p.runeVersion && fittingRunes.length
       ? '<details class="enchant-box"><summary>Rune gravieren' +
         (activeRune ? ' (' + activeRune.name + ')' : '') +
         '</summary>' +
@@ -179,11 +179,15 @@ function description(p, now, k, { button, tags }) {
                   : k === 'chest'
                     ? '<button data-go="home">Hausbau</button>'
                     : '<button data-use="' + k + '">Verwendung</button>'
+  if (v?.stone) {
+    detail += ' · ' + runeItems[v.stone].effect + (p.runeMakers?.[k] ? ' · ✦ ' + p.runeMakers[k] : '')
+    use += '<button data-go="runeForge">Runenwerkstatt</button>'
+  }
   const id = manuals[k]
   const lesson = arts[id]
   if (runeItems[k]) {
     const r = runeItems[k]
-    detail = sockets[r.slot] + ' · Vorschau · ' + r.effect
+    detail = sockets[r.slot] + ' · ' + r.effect
     use = '<button data-go="runeForge" data-stone="' + k + '">Runenwerkstatt</button>'
   } else if (lesson) {
     const studied = p.arts?.includes(id)
@@ -312,7 +316,7 @@ export function inventory(p, now, filters) {
     ' s je Angriff</summary><p>' +
     [set.armor?.name || 'Ohne Rüstung', set.shield?.name || 'Ohne Schild'].join(' · ') +
     '<br>Standard · ' +
-    costText(mode) +
+    costText(mode, undefined, p.freeCombat, p) +
     '<br>' +
     usage +
     '</p>' +

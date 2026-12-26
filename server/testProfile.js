@@ -1,3 +1,4 @@
+import { clampGearEffects } from './gearTransfer.js'
 import { skills, spells } from '../client/world.js'
 import { attributes, maxima } from '../client/progression.js'
 import { mounts, ridingLimit } from '../client/mounts.js'
@@ -11,6 +12,7 @@ export function testProfile(g, p, level) {
   const originals = (g.db.testProfiles ??= {})
   originals[p.id] ??= structuredClone(Object.fromEntries(fields.map((k) => [k, p[k]])))
   originals[p.id].freeCombat ??= true
+  if (g.runecraft) p.runeTrial ??= {}
   p.skills = Object.fromEntries(Object.keys(skills).map((k) => [k, level]))
   p.stats = Object.fromEntries(Object.keys(attributes).map((k) => [k, level]))
   p.practice = {}
@@ -34,6 +36,8 @@ export function endTest(g, p) {
     else p[key] = original[key]
   }
   delete g.db.testProfiles[p.id]
+  delete p.runeTrial
+  clampGearEffects(p)
   normalizeCharacter(p)
   g.rankedAt = 0
   return true

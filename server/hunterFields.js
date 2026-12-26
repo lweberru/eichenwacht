@@ -1,3 +1,4 @@
+import { attackFactor } from './runeCombat.js'
 import { arts } from '../client/martial.js'
 import { species, sight } from '../client/depths.js'
 import { maxima } from '../client/progression.js'
@@ -143,7 +144,7 @@ export class HunterFields {
     f.last = pulse // Missed seconds never deal catch-up damage after a server stall.
     const art = arts[id], count = id === 'F18' ? art.hits : art.duration / 1000
     for (const m of targets) {
-      let total = f.normal * (id === 'F18' ? 1.75 : id === 'F21' ? 2.4 : 4.2)
+      let total = f.normal * attackFactor(f.owner,m) * (id === 'F18' ? 1.75 : id === 'F21' ? 2.4 : 4.2)
       if (m.name) {
         const cap = id === 'F18' ? 0.35 : 0.12
         const lock = (id === 'F18' ? art.duration : art.windup) + art.recovery

@@ -1,3 +1,5 @@
+import { attackFactor } from './runeCombat.js'
+import { activeStone, artCost } from '../client/gear.js'
 import { inClass, teacherFor, manualSource } from '../client/academy.js'
 import { practiceTarget, recordPractice, practiceStance, paySupplies } from './academy.js'
 import { artPvp, arts, martialItems, schoolRank, availableSupply } from '../client/martial.js'
@@ -120,7 +122,7 @@ export function requestArt(g, s, m, pay, buffer) {
   if (m.id !== undefined && (typeof m.id !== 'string' || !m.id)) return
   reconcile(p)
   const fail = text => g.note(p, text, 'bad')
-  const error = unavailable(g, s, id, art, id !== 'N03')
+  const error = unavailable(g, s, id, artCost(p,art), id !== 'N03')
   if (error) return fail(error)
   if (s.next - g.now > buffer) return fail('Noch nicht bereit.')
   const tree = id === 'F03' && m.point !== undefined
@@ -148,7 +150,7 @@ export function requestArt(g, s, m, pay, buffer) {
   const empty = !target && m.id === undefined
   if (empty) target = freePoint({ x: p.x, z: p.z }, heading, range)
   const selected = g.war.combos.select(p, id, target)
-  art = g.war.combos.adjusted(art, selected)
+  art = artCost(p,g.war.combos.adjusted(art, selected))
   if (id === 'N03' && p.sp < art.sp) return fail('Du brauchst ' + art.sp + ' Ausdauer.')
   if (!empty && (!target || (!tree && !valid(g, p, target, art)) || dist(p, target) < (art.min || 0)))
     return fail('Kein gültiges Ziel in Reichweite.')
@@ -290,7 +292,8 @@ function strike(g, s, a, target) {
   const direct = normal * g.war.power(p, pvp, ranged ? target : null, a.opening && ranged && a.count === 1, bonus)
   normal *= g.war.power(p, pvp)
   const shield = id === 'N07' && hasShield(p) ? 1.25 : 1
-  const rolled = rollDamage(direct * factor * shield, p, mode, {
+  const stone = art.target === 'area' ? undefined : activeStone(p,0)
+  const rolled = rollDamage(direct * factor * shield * attackFactor(p,target), p, mode, {
     critBonus: (art.critBonus || 0) + (ranged && p.falconUntil > g.now ? 0.15 : 0),
     pvp, varianceRoll: pvp ? 0.5 : g.damageRoll?.() ?? 0.5,
     critRoll: art.noCrit || execute ? 1 : g.critRoll?.() ?? 1,
@@ -308,20 +311,20 @@ function strike(g, s, a, target) {
   const contact = id === 'N06' ? { step: a.count } : execute ? { execute: true } : undefined
   const apply = m => {
     const before = m.hp
-    const value = pvp ? g.duelDamage(m, d, false, ranged) : g.mobDamage(m, d)
+    const value = pvp ? g.duelDamage(m, d, false, ranged,p) : g.mobDamage(m, d)
     g.event(p, ranged ? 'impact' : fx, m, value, ranged ? undefined : motion)
     if (m.type === 'dummy') {
       recordPractice(g, p, m, mode, d, rolled.crit, id)
       g.war.flash(id, p, m, false, contact)
       return
     }
-    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode)
+    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id)
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
       practice(a, p)
       if (id === 'F23') a.streak++
       if (art.splash) for (const other of areaTargets(g, p, id, a.focus, a.victims, m)) {
-        const splash = Math.min(Math.round(normal * art.splash), other.name ? Math.floor(maxima(other).hp * 0.35) : Infinity)
+        const splash = Math.min(Math.round(normal * art.splash * attackFactor(p,other)), other.name ? Math.floor(maxima(other).hp * 0.35) : Infinity)
         g.event(p, 'splash', other, other.name ? g.duelDamage(other, splash, false, true) : g.mobDamage(other, splash))
         g.hit(p, other, splash, false, true, !!other.name, mode)
       }

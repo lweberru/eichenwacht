@@ -29,7 +29,7 @@ export const smiths = [
   },
 ].map((o) => ({ ...o, type: 'npc', runeSmith: true }))
 
-// Nominal strength for the combat preview. Thresholds, durations and cooldowns
+// Shared percentages for the combat engine and the preview. Thresholds, durations and cooldowns
 // are intentionally independent of the quality multiplier.
 const entries = [
   ['ember', 'Glutrune', 'Ember', 'ᚲ', '+% Angriffsschaden', '+% attack damage', 6],
@@ -201,9 +201,16 @@ for (const [i, [kind, name, en, glyph, deEffect, enEffect, max]] of entries.entr
     runeNames[id] = name + ' · ' + grades[tier]
     runeEnglish[runeNames[id]] = spec.en + ' · ' + gradeEN[tier]
     runeEnglish[effect] = effectEN
+    runeEnglish[sockets[spec.slot] + ' · ' + effect] = socketEN[spec.slot] + ' · ' + effectEN
     runeEnglish[sockets[spec.slot] + ' · Vorschau · ' + effect] =
       socketEN[spec.slot] + ' · Preview · ' + effectEN
   }
+}
+
+export function runeScript(stone) {
+  if (!stone) return
+  const hue = ['#e4dfcb','#8cde96','#77ccff','#d7a1ff','#ffbe59'][stone.tier]
+  return [stone.glyph+' ᚱ '+stone.glyph,hue,'#fff6dc']
 }
 
 export const words = [
@@ -404,8 +411,6 @@ Object.assign(runeEnglish, {
   'Wähle einen Weg zur Werkstatt. Dort kannst du auch ohne eigene Runen üben':
     'Choose a route to a workshop. You can practise there even without your own runes',
   'Runen finden': 'Find runes',
-  'Einsetzen und Entnehmen sind Vorschauen. Deine bisherigen Gravuren wirken weiter':
-    'Inserting and extracting runes are previews. Existing engravings still work',
   'Noch keine losen Runen': 'No loose runes yet',
   'Eine Rune kannst du zu Staub zerlegen. Drei gleiche ergeben eine stärkere. Drei vom selben Platz und derselben Güte kannst du umformen':
     'Salvage one rune for dust. Fuse three identical runes into a stronger one. Transmute three runes of the same slot and grade',
@@ -424,8 +429,6 @@ Object.assign(runeEnglish, {
   'Prüfe deine Runenauswahl': 'Check your rune selection',
   'Besuche die Runenwerkstatt außerhalb des Kampfes': 'Visit a runesmith outside combat',
   'Beende zuerst den Handel': 'Finish trading first',
-  'Du kannst Runen sammeln, tauschen und veredeln. Die Kampfeffekte sind eine Vorschau. Deine bisherigen Gravuren wirken weiter':
-    'Collect, trade and refine runes. Combat effects are a preview. Your existing engravings still work',
   'Besiege Monster oder öffne den Kronenschatz. Im Bestiarium findest du die bevorzugten Runen':
     'Defeat monsters or open the crown treasure. Check the bestiary for favoured runes',
   'Dieser Stapel ist gegen Verarbeitung gesperrt': 'This stack is locked for processing',

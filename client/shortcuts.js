@@ -128,6 +128,8 @@ export function editor(p, slot = 1, category = 'Gepäck', icon = () => '') {
     '</div></div>'
   const options = category === 'Kampfkünste' ? (p.arts || []).filter(key => arts[key]?.group === activeSchool(p)).map(key => ({ key }))
     : entries(category)
+  if (category === 'Ausrüstung')
+    for (const key of Object.keys(p.bag)) if (p.bag[key] > 0 && gear[key]?.stone) options.push({ key })
   const priority = (v) => (v.spell ? p.book.includes(v.spell) : !!p.bag[v.key])
   if (['Zauber', 'Ausrüstung', 'Gepäck', 'Material'].includes(category))
     options.sort((a, b) => +priority(b) - priority(a))

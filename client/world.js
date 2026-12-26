@@ -1,3 +1,4 @@
+import { registerSockets, runePower } from './gear.js'
 import { seedFarms, farms, onFarm } from './farms.js'
 import { shapeLand, levelPlot, leap, ground } from './relief.js'
 import { provinces, zones } from './provinces.js'
@@ -672,7 +673,9 @@ export function travelSpeed(p, inWater, run, now, grade = 0) {
   if (p.stunnedUntil > now || p.rootUntil > now) return 0
   const movement = p.fortressUntil > now ? 0.4 : p.slow > now ? 0.45 : p.aimUntil > now ? 0.62 : 1
   const duel = p.duelUntil > now || p.arenaSpeed
-  const boost = (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
+  const wind = !inWater && !p.mount && !duel && !(p.engagedUntil > now || p.watchUntil > now ||
+    p.lastHit + 12000 > now || p.lastAttack + 12000 > now) ? runePower(p, 'wind') : 0
+  const boost = wind + (p.avatarUntil > now ? 0.2 : 0) + (p.windUntil > now ? (duel ? 0.22 : 0.35) : 0)
     + (p.falconUntil > now ? 0.15 : 0)
   const slow = p.caltropsUntil > now || p.volleyUntil > now ? 0.5 : 1
   return pace * Math.min(movement, slow) * (1 + Math.min(duel ? 0.25 : 0.5, boost))
@@ -887,4 +890,5 @@ Object.assign(recipes, {
   rune: { single: true, level: 25, cost: { shard: 3, herb: 2, resin: 2 }, skill: 'inscription' },
 })
 addEquipment(names, recipes, price)
+registerSockets(names)
 registerMagic(spells, names, recipes)

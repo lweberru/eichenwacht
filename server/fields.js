@@ -1,3 +1,4 @@
+import { attackFactor, hinder } from './runeCombat.js'
 import { zonesOfMagic, insideField, maxIceCuts } from '../client/elements.js'
 import { species, sight, depthAt, floorAt } from '../client/depths.js'
 import { outside, swimming } from '../client/land.js'
@@ -181,7 +182,7 @@ export class Fields {
         f.trained = true
       }
       const elem = spellElement[o.key] || null
-      const baseRaw = fieldDamage(p, def, g.now, !!m.name)
+      const baseRaw = Math.round(fieldDamage(p, def, g.now, !!m.name) * attackFactor(p,m))
       const raw = !m.name && elem ? Math.max(1, Math.round(baseRaw * elementMultiplier(m.type, elem, false))) : baseRaw
       const damage = m.name ? versusPlayer(raw, 0, true) : raw
       const value = m.name ? g.duelDamage(m, damage, true) : g.mobDamage(m, damage)
@@ -189,7 +190,7 @@ export class Fields {
       if (def.slow && !(m.willUntil > g.now))
         m.slow = Math.max(
           m.slow || 0,
-          g.now + (m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),
+          g.now + hinder(m,m.name || m.elite ? Math.round(def.slow * 0.6) : def.slow),
         )
       if (def.wind) this.push(o, m)
       g.hit(p, m, damage, true, false, true, 'magic')

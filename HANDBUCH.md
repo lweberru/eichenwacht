@@ -249,7 +249,9 @@ Zerlege eine Rune für 5, 15, 45, 135 oder 405 persönlichen Runenstaub. Verschm
 
 Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monster haben 0,5 %, 2 % oder 4 % Chance. Für Elitegegner gelten 8 %, für Dungeonmonster 5 %, für Champions 25 %, für Dungeonwächter 50 % und für den Kronenschatz 35 %. Bei vollem Weltbossbeitrag erhältst du fünf Staub und eine persönliche Rune, zu 75 % selten, 23 % episch oder 2 % legendär. Bei geringerem Beitrag sinkt die Fundchance.
 
-Kampfboni, Einsetzen und Runenwörter sind eine Vorschau. Die bisherigen Gravuren wirken weiter. Reiserunen bleiben eigenständig.
+Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes beliebige reguläre Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
+
+Wähle eine lose Rune, öffne „Rune einsetzen“ und tippe beim passenden Gegenstand auf „Einsetzen“. Prüfe Gold und Staub und bestätige den Auftrag. Unter „Rune entnehmen“ erhältst du beide Teile unversehrt zurück. Es wirken die aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Die Rune darf höchstens eine Güte über dem Stück liegen. Pro alter Gravur erhältst du 50 Staub. Über Tharions Brief in der Werkstatt wählst du einmal eine seltene Rune und lässt sie einmal gratis einsetzen. Reiserunen bleiben eigenständig. Runenwörter sind noch eine Vorschau.
 
 Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
@@ -277,17 +279,17 @@ Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfs
 
 ## Runenwerkstatt · Grundpreise vor Fertigkeitsrabatten
 
-| Güte | Zerlegen in Staub | Verschmelzen in Gold + Staub | Umformen in Gold + Staub |
-| --- | --- | --- | --- |
-| Gewöhnlich | 5 | 25 + 5 | 10 + 2 |
-| Ungewöhnlich | 15 | 75 + 15 | 25 + 5 |
-| Selten | 45 | 250 + 50 | 75 + 15 |
-| Episch | 135 | 750 + 150 | 200 + 40 |
-| Legendär | 405 | – | 500 + 100 |
+| Güte | Zerlegen in Staub | Verschmelzen in Gold + Staub | Umformen in Gold + Staub | Einsetzen in Gold + Staub | Entnehmen in Gold + Staub |
+| --- | --- | --- | --- | --- | --- |
+| Gewöhnlich | 5 | 25 + 5 | 10 + 2 | 10 + 2 | 5 + 1 |
+| Ungewöhnlich | 15 | 75 + 15 | 25 + 5 | 25 + 5 | 15 + 3 |
+| Selten | 45 | 250 + 50 | 75 + 15 | 75 + 15 | 40 + 8 |
+| Episch | 135 | 750 + 150 | 200 + 40 | 200 + 40 | 100 + 20 |
+| Legendär | 405 | – | 500 + 100 | 500 + 100 | 250 + 50 |
 
-## Vorschau · Runen auf legendärer Stufe
+## Runen auf legendärer Stufe
 
-| Platz | Rune | Geplante Wirkung |
+| Platz | Rune | Wirkung |
 | --- | --- | --- |
 | Waffe | Glutrune | +6 % Angriffsschaden · 20 % Brandchance |
 | Waffe | Frostrune | +4 % Angriffsschaden · 20 % Chance auf Verlangsamung für 1,5 s |

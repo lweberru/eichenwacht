@@ -1,3 +1,4 @@
+import { runeItems, runeScript } from './runeLore.js'
 import { innFor } from './tavern.js'
 import { doorHeight } from './facades.js'
 import { plantBed } from './undergrowth.js'
@@ -97,7 +98,7 @@ const runeScripts = {
 }
 const runeMaterials = new Map()
 function runePlate(runeId, w, h) {
-  const spec = runeScripts[runeId]
+  const spec = runeScripts[runeId] || runeScript(runeItems[runeId])
   if (!spec) return null
   if (!runeMaterials.has(runeId)) {
     let tex = null

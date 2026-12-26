@@ -1,4 +1,4 @@
-import { gear } from './gear.js'
+import { gear, runePower } from './gear.js'
 
 export const ENCHANT_SKILL = 15
 
@@ -64,7 +64,7 @@ export function runeFits(itemKey, runeId) {
   return false
 }
 
-export const spellMana = (spell, enchants) => Math.max(1, spell.mana - enchants.manaSave)
+export const spellMana = (spell, enchants) => Math.max(1, Math.round((spell.mana - enchants.manaSave) * (1 - (enchants.focus || 0)) * 100) / 100)
 
 export function activeEnchants(p) {
   const out = {
@@ -76,8 +76,9 @@ export function activeEnchants(p) {
     mitigation: 0,
     spellMult: 1,
     manaSave: 0,
+    focus: runePower(p, 'focus'),
   }
-  if (!p?.enchants || !p?.equipment) return out
+  if (p?.runeVersion || !p?.enchants || !p?.equipment) return out
   const seen = new Set()
   for (const itemKey of Object.values(p.equipment)) {
     if (!itemKey || seen.has(itemKey)) continue

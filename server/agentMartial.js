@@ -1,3 +1,4 @@
+import { artCost } from '../client/gear.js'
 import { arts, availableSupply, schoolRank } from '../client/martial.js'
 import { catalog, manuals } from '../client/martialEconomy.js'
 import { artCooldown } from '../client/martialRack.js'
@@ -156,14 +157,14 @@ export function martialAttack(g, r, enemy, party) {
     if (chosen || !ready(id) || (a.target === 'ally' && !victim)) return
     if ((a.target === 'enemy' || a.target === 'ground') && d > ((enemy.name && a.pvpRange) || a.range || weapon.range)) return
     const charge = combo && id === 'N03'
-    if (d < (charge ? 2 : a.min || 0) || p.sp < a.sp - (charge ? 5 : 0)) return
+    if (d < (charge ? 2 : a.min || 0) || p.sp < artCost(p,{ sp: a.sp - (charge ? 5 : 0) }).sp) return
     if (id === 'N12' && health < 0.55 || id === 'N20' && health > 0.9 ||
       id === 'F12' && d < 8 || id === 'N23' && enemyHealth > (combo ? (enemy.name ? 0.27 : 0.3) : 0.25)) return
     chosen = id
   }
   function pair(first, next) {
     const a = arts[first], b = arts[next]
-    if (chosen || !ready(next) || p.sp < a.sp + b.sp) return
+    if (chosen || !ready(next) || p.sp < artCost(p,a).sp + artCost(p,b).sp) return
     if (Object.entries(a.cost).every(([k, n]) => availableSupply(p, k) >= n + (b.cost[k] || 0))) offer(first)
   }
 

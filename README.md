@@ -6,6 +6,10 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.28** · Bei Sivra und Tharion kannst du Runen einsetzen und unversehrt entnehmen. Wähle im Rucksack die **Runenwerkstatt**. Nur angelegte Stücke und die gezogene Waffe geben Boni. Für alte Gravuren gibt es je 50 Staub und pro betroffener Figur einmal eine seltene Wahlrune samt kostenlosem Einsetzen. Den Brief findest du in der Werkstatt.
+
+**Runen testen** · Im eigenen Adminprofil öffnest du nach `/test 100` im Rucksack die **Runenwerkstatt → Test-Runen**. Die Auswahl ist vorübergehend. Mit dem dauerhaften Beta-Start 50 oder 75 erhältst du in der Werkstatt je Platz eine echte Rune deiner Wahl samt Gold und Staub für einmal Einsetzen und Entnehmen. Für die epische Auswahl auf 75 gehst du zu Tharion in Goldhain.
+
 **Neu in 1.3.27** · Öffne die **Runenwerkstatt** im Rucksack und wähle den Weg zu Sivra oder Tharion. Vor Ort öffnet ein Tipp auf den Namen oder **Runen** die Werkstatt. Unter **Mit Leihsteinen üben** kannst du jede der 25 Runenarten kostenlos verschmelzen und in 3D ansehen.
 
 **Neu in 1.3.26** · Vergleiche die Formen der Ausrüstung von I bis V und wähle in der 3D-Ansicht **Anprobieren**. Die Runenwerkstatt zeigt dir unter **Sockelvorschau** passende Stücke samt Kosten. Nach einem KI-Angriff kannst du zwölf Sekunden lang ohne Zielwahl zurückschlagen. Mit ausgewähltem Gegner heilst du dich selbst.

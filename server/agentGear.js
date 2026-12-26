@@ -1,16 +1,16 @@
 import { arts, availableSupply } from '../client/martial.js'
 import { weapons, rank } from '../client/progression.js'
-import { gear, usable, worn, matching } from '../client/gear.js'
-import { thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
+import { gear, usable, worn, matching, setCount } from '../client/gear.js'
+import { attackCost, thresholdWear, repairCost, weaponKey, wears, thresholds, techniques } from '../client/combat.js'
 import { recipes, spells } from '../client/world.js'
 import { combatTime } from '../client/survival.js'
 
 // Only recommend items owned and usable by this character. All actual changes
 // still go through equip/weapon, including the three separate weapon slots.
 function score(p, a, v) {
-  if (v.damage) return v.damage + a.weights[v.slot] * 2 + rank(p, v.slot) * 0.16
-  const set = v.set?.ids.filter((id) => p.equipment?.[gear[id].place] === id).length || 0
-  return v.tier * 4 + v.value + set * 0.6
+  if (v.damage) return v.damage + (v.stone ? 1 : 0) + a.weights[v.slot] * 2 + rank(p, v.slot) * 0.16
+  const set = v.set ? setCount(p,v.set) : 0
+  return v.tier * 4 + v.value + set * 0.6 + (v.stone ? 1 : 0)
 }
 export function outfit(g, s, a) {
   const { p } = s,
@@ -32,7 +32,7 @@ export function chooseWeapon(g, s, a, intent, distance) {
     if (mode !== p.weapon && combatTime(p, g.now)) continue
     const v = worn(p, w.group)
     if (v ? v.slot !== mode : w.item) continue
-    if (mode === 'magic' ? p.mp < 5 : p.sp < 5) continue
+    if (mode === 'magic' ? p.mp < attackCost(p,mode) : p.sp < 5) continue
     const charge = g.martial && w.group === 'melee' && distance >= arts.N03.min && distance <= arts.N03.range &&
       p.arts?.includes('N03') && rank(p, mode) >= arts.N03.rank && !(p.cooldowns?.N03 > g.now) &&
       p.sp >= arts.N03.sp && availableSupply(p, 'powerBalm') > 0
@@ -66,7 +66,7 @@ export function maneuver(p, now) {
     (i) =>
       rank(p, mode) >= thresholds[i] &&
       !(p.cooldowns?.['maneuver' + i] > now) &&
-      (mode === 'magic' ? p.mp : p.sp) >= (techniques[mode][i].sp || 5),
+      (mode === 'magic' ? p.mp : p.sp) >= attackCost(p,mode,techniques[mode][i]),
   )
 }
 export function missing(p, item, amount = 1) {

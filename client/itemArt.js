@@ -151,6 +151,7 @@ export function art(id, runeId) {
       '"/></svg><b>' + ['I','II','III','IV','V'][stone.tier] + '</b></span>'
   }
   const piece = gear[id]
+  if (piece?.plain) id = piece.plain
   const scroll = id.startsWith('scroll_') && id.slice(7)
   const fallbackTierKey = piece?.base && piece.tier >= 4 ? piece.base + '4' : piece?.base
   const key = artwork.has(id)
@@ -162,7 +163,8 @@ export function art(id, runeId) {
   if (!style) return ''
   const rank = piece && piece.tier
   const tierClass = piece ? ' tier-' + (rank || 0) : ''
-  const etched = runeId && runes[runeId]
+  const socket = runeItems[piece?.stone]
+  const etched = socket ? {...socket, color: qualities[socket.tier].color} : runeId && runes[runeId]
   const badge = scroll
     ? '<i style="' + artwork.get(scroll) + '"></i>'
     : rank
@@ -177,8 +179,8 @@ export function art(id, runeId) {
       etched.id +
       '" title="' +
       etched.name +
-      '"><svg viewBox="0 0 16 16"><path d="' +
-      runePaths[etched.id] +
+      (socket ? '"><svg viewBox="0 0 12 20"><path d="' : '"><svg viewBox="0 0 16 16"><path d="') +
+      (socket ? socket.path : runePaths[etched.id]) +
       '"/></svg></em>'
     : ''
   const tierSpark =

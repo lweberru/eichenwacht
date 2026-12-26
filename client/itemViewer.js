@@ -16,14 +16,14 @@ export function fitting(p, v) {
   if (v.damage) {
     kit.weapon = v.slot
     kit.weaponTier = v.tier
-    kit.weaponRune = p.enchants?.[v.id]
+    kit.weaponRune = v.stone || p.enchants?.[v.id]
   } else if (v.place === 'armor' || v.place === 'shield') {
     kit[v.place + 'Tier'] = v.tier
-    kit[v.place + 'Rune'] = p.enchants?.[v.id]
+    kit[v.place + 'Rune'] = v.stone || p.enchants?.[v.id]
     if (v.place === 'armor') kit.armor = true
   } else {
     const ids = kit.accessories?.split(',').filter((id) => gear[id]?.place !== v.place) || []
-    kit.accessories = [...ids, v.id].join(',')
+    kit.accessories = [...ids, v.plain || v.id].join(',')
   }
   return kit
 }
@@ -97,8 +97,9 @@ export function inspectItem(id, owner, previewStone) {
   light(0xffc686, 1.1, 3, -2, 2)
   let activeKey = id
   const toggle = get('.view-fit')
-  const stone = runeItems[previewStone]
-  const canTry = owner && gear[id] && !stone
+  const bound = gear[id]?.stone
+  const stone = runeItems[bound || previewStone]
+  const canTry = owner && gear[id] && (!stone || bound)
   let wearing = false
   if (canTry) {
     toggle.hidden = false
@@ -181,7 +182,7 @@ export function inspectItem(id, owner, previewStone) {
     get('h2').textContent = t(v?.name || r?.name || catalog(true).names[key])
     get('small').textContent = [
       level != null ? (en ? gradeEN[level] : qualities[level].name) : '3D',
-      stone
+      stone && !bound
         ? en
           ? 'Preview · ' + stone.en
           : 'Vorschau · ' + stone.name
@@ -217,7 +218,7 @@ export function inspectItem(id, owner, previewStone) {
         if (!v) release(next)
         return
       }
-      if (stone && v) next = socketModel(next, v, stone)
+      if (stone && v && !wearing) next = socketModel(next, v, stone)
       if (unique) release(object)
       pivot.clear()
       object = next

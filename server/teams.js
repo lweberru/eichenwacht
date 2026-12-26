@@ -1,3 +1,4 @@
+import { transferDetails } from './gearTransfer.js'
 import { runeDrop, dustReward } from './runeForge.js'
 import { combatEffects } from '../client/martialRack.js'
 import { perform } from './performance.js'
@@ -364,6 +365,7 @@ export class Teams {
       ownerId: owner.id,
       name: owner.name,
       bag: loot.bag,
+      wear: loot.wear, makers: loot.makers, runeMakers: loot.runeMakers, gearCopies: loot.gearCopies,
       until: this.game.now + 600000,
     })
     this.carriers.add(p)
@@ -399,6 +401,7 @@ export class Teams {
       delete p.rescued
     }
     deposit(owner, pack.bag)
+    for (const [key,n] of Object.entries(pack.bag)) transferDetails(pack,owner,key,n)
     perform(this.game, p, 'handover')
     this.game.note(p, 'Gepäck an ' + owner.name + ' zurückgegeben.')
     this.game.note(owner, 'Dein Gepäck von ' + p.name + ' ist wieder im Rucksack.')

@@ -189,7 +189,8 @@ export function resetBar(p) {
   if (group) p.artQuick[group] = {}
   else delete p.quick
 }
-const canBind = (p, k) => choices.has(k) ||
+const socketed = k => typeof k === 'string' && gear[k]?.stone
+const canBind = (p, k) => choices.has(k) || socketed(k) ||
   (typeof k === 'string' && p.arts?.includes(k) && arts[k]?.group === activeSchool(p))
 export function binding(p, i) {
   const saved = (p.artQuick?.[activeSchool(p)] || p.quick)?.[i]
@@ -212,7 +213,9 @@ export function shortcut(p, k, now = 0, technique) {
     const reason = now ? artStatus(p, k, now, technique).reason : ''
     return { key: k, art: k, title: a.name, image: k, hint: a.description, reason, locked: !!reason }
   }
-  const v = choices.get(k)
+  // Derive only requested combinations. Keep thousands of unused variants out of the catalogue.
+  const piece = socketed(k) && gear[k]
+  const v = piece ? { ...choices.get(piece.plain), key: k, image: k, title: piece.name, item: k } : choices.get(k)
   if (!v) return
   const lockedWeapon = now && combatTime(p, now) ? 'Waffenwechsel erst nach Kampfende' : ''
   let reason = '',
@@ -238,7 +241,7 @@ export function shortcut(p, k, now = 0, technique) {
       title: 'Angriff · ' + (weapon?.name || weapons[p.weapon].name),
       image: weapon?.id || weaponArt(p.weapon),
       mode: p.weapon,
-      hint: weapons[p.weapon].range + ' m · ' + costText(p.weapon),
+      hint: weapons[p.weapon].range + ' m · ' + costText(p.weapon, undefined, p.freeCombat, p),
     }
   } else if (v.special !== undefined) {
     if (p.weapon !== v.mode) reason = weapons[v.mode].name + ' anlegen'
@@ -266,10 +269,10 @@ export function shortcut(p, k, now = 0, technique) {
     if (!count && !v.page && !(k === 'torch' && (active || p.torchLeft))) reason = 'Vorrat aufgebraucht'
   }
   const hint =
-    v.spell && p.enchants
+    v.spell && (p.enchants || p.runeVersion)
       ? spellHint(spells[v.spell], spellMana(spells[v.spell], activeEnchants(p)))
       : v.special !== undefined
-      ? v.details + costText(v.mode, techniques[v.mode][v.special], p.freeCombat)
+      ? v.details + costText(v.mode, techniques[v.mode][v.special], p.freeCombat, p)
       : v.action === 8 || v.op === 'drink'
         ? potionText(p, v.action === 8 ? 'potion' : k)
         : v.hint

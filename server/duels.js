@@ -126,6 +126,7 @@ export class Duels {
     const g = this.g
     const arena = new g.constructor({ spawns: [] }, { martial: g.martial })
     arena.now = g.now
+    arena.critRoll = g.critRoll
     arena.arena = true
     arena.mobs = []
     arena.db.spawns = []
@@ -165,7 +166,7 @@ export class Duels {
         'leap',
         'mount',
         'petProgress',
-        'duelUntil',
+        'duelUntil', 'guardianUntil', 'guardianHP',
       ])
         delete p[key]
       if (arena.martial) p.arenaSpeed = true

@@ -1,8 +1,8 @@
+import { transferDetails, updateLoadout } from './gearTransfer.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
 import { catalog } from '../client/martialEconomy.js'
 import { sight } from '../client/depths.js'
-import { reconcile } from '../client/equipment.js'
 import { combatTime } from '../client/survival.js'
 import { isTradeable } from '../client/tradeRules.js'
 
@@ -255,10 +255,7 @@ export class Trading {
         from.bag[k] -= n
         if (from.bag[k] <= 0) delete from.bag[k]
         to.bag[k] = (to.bag[k] || 0) + n
-        if (from.makers?.[k] && !to.makers?.[k]) {
-          to.makers ??= {}
-          to.makers[k] = from.makers[k]
-        }
+        transferDetails(from, to, k, n)
         if (from.enchants?.[k] && !to.enchants?.[k]) {
           to.enchants ??= {}
           to.enchants[k] = from.enchants[k]
@@ -267,8 +264,8 @@ export class Trading {
     }
     move(pa, pb, trade.a)
     move(pb, pa, trade.b)
-    reconcile(pa)
-    reconcile(pb)
+    updateLoadout(pa)
+    updateLoadout(pb)
 
     this.sessions.delete(pa.id)
     this.sessions.delete(pb.id)

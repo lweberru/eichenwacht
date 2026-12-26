@@ -1,11 +1,11 @@
-import { bonuses, worn, relicOf } from './gear.js'
+import { runePower, bonuses, worn, relicOf } from './gear.js'
 import { growth, maxima, rank } from './progression.js'
 
 // Recovery has a flat part plus a share of the capacity above the initial 100.
 // Rates stay fractional. Only one-off effects are rounded to whole points.
 export function regeneration(p, max = maxima(p)) {
   const ring = relicOf(p)
-  return {
+  const rates = {
     hp: 1.6 + (ring === 'bear' ? 0.25 : 0) + (max.hp - 100) * 0.012,
     mp:
       (2.7 + rank(p, 'meditation') * 0.018 + (max.mp - 100) * 0.008) *
@@ -14,6 +14,9 @@ export function regeneration(p, max = maxima(p)) {
     sp: 6 + (ring === 'golem' ? 0.4 : 0) + rank(p, 'focus') / 18 + (max.sp - 100) * 0.02,
     floating: 3 + (max.sp - 100) * 0.01,
   }
+  const rate = runePower(p, 'renewal')
+  if (rate) for (const key in rates) rates[key] *= 1 + rate
+  return rates
 }
 
 export function potionPower(p, key, max) {
@@ -56,6 +59,11 @@ export const potionSeconds = (p) => 45 + rank(p, 'alchemy') * 0.45
 // Life capacity always belongs to the patient. A group can contain targets
 // of very different levels even when they receive the very same spell.
 export function healingPower(caster, key, patient = caster) {
+  const base = baseHealing(caster, key, patient)
+  const power = runePower(caster, 'healing')
+  return power ? Math.round(base * (1 + power) * 100) / 100 : base
+}
+function baseHealing(caster, key, patient) {
   const extra = maxima(patient).hp - 100
   const magic = rank(caster, 'magic')
   const bonus = Math.round(10 * growth(caster.stats.int))

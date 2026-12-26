@@ -6,15 +6,15 @@ Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanl
 
 Auch nach Waffenrang 100 bleiben Jagd, Handel und gemeinsame Bosskämpfe wertvoll. Tharion, Hüter der alten Zeichen, verbindet gefundene Artefakte. Spieler entscheiden zwischen einer starken einzelnen Rune, einem Runenwort und dem nächsten Qualitätssprung. Jede bezahlte Arbeit gelingt garantiert. Keine zufällige Zerstörung, kein Würfeln auf Eigenschaften innerhalb einer Stufe und kein Kauf gegen echtes Geld.
 
-Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdiensten, Wirkungen in Solo-, Team- und PvP-Tests prüfen. Abgehakte Pakete sind vollständig. Teilstände und der nächste Schritt stehen am Ende. Bis zur gemeinsamen Umstellung von Werkstatt und Kampf bleiben vorhandene Gravuren wirksam.
+Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdiensten, Wirkungen in Solo-, Team- und PvP-Tests prüfen. Abgehakte Pakete sind vollständig. Teilstände und der nächste Schritt stehen am Ende. Mit 1.3.28 ersetzt die Runenwerkstatt das frühere Gravieren in der Spielwelt.
 
 ## Arbeitspakete
 
 - [ ] R01 · Gegenstandsschlüssel, sechs Qualitäten, fünf Plätze, getrennte Exemplare und einmalige Migration mit Probe auf einer Kopie.
-- [ ] R02 · Stapel, Staub, Handel, Hauslager, Beutel, Sperren, Suche und Figurenansicht.
+- [x] R02 · Stapel, Staub, Handel, Hauslager, Beutel, Sperren, Suche und Figurenansicht.
 - [x] R03 · Eigener Beutewurf, Vorlieben, Quellen im Bestiarium und persönliche Bossbelohnung.
-- [ ] R04 · Tharion, Lehrling, Werkstatt, Vorschau, Preise und sichere Bestätigung aller Arbeiten.
-- [ ] R05 · 25 Runen mit PvE- und PvP-Regeln, Kosten, Abklingzeiten und Waffenwechsel.
+- [x] R04 · Tharion, Lehrling, Werkstatt, Vorschau, Preise und sichere Bestätigung aller Arbeiten.
+- [x] R05 · 25 Runen mit PvE- und PvP-Regeln, Kosten, Abklingzeiten und Waffenwechsel.
 - [ ] R06 · Zwölf Runenwörter, dauerhafte Entdeckungen, Hinweise und Wahl bei mehreren Treffern.
 - [ ] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
 - [ ] R08 · Alle 3D-Effekte, Werkstattanimation, Symbole, Qualitätsregler und Entfernungsstufen.
@@ -135,6 +135,22 @@ Weiß graviert, Grün glimmt, Blau pulsiert alle 10–15 s, Violett wandert mit 
 ## Wechsel und Betrieb
 
 Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindestens einer solchen Gravur erhält außerdem eine seltene Wahlrune mit einmaligem kostenlosem Einsetzen und einen Brief Tharions mit dem Betrag. Alte Boni entfernen. Reiserunen, Runenstahl, Meisterstücke und Signaturen erhalten. Keine Umwandlung von Reiserunen. Fortsetzbare, versionsgesicherte Migration vor Freischaltung auf Kopie prüfen, einschließlich Todesbeutel, Handel, zweitem Laden und Rollen. Sicherung vor Live-Wechsel. Keine Spielstände im Repository.
+
+## Aktiver Stand 1.3.28 · 26. Dezember 2026
+
+**Werkstatt.** Bei Sivra bis Selten und bei Tharion bis Legendär. „Rune wählen“ zeigt bei mehreren Stapeln die Auswahl. „Rune einsetzen“ listet die passenden Stücke mit angelegten zuerst. „Rune entnehmen“ zeigt alle gebundenen Runen, auch bei leerem Vorrat an losen Steinen. Die Vorschau in 3D bleibt kostenlos. Vor der Bestätigung sind beide Teile und der konkrete Preis sichtbar. Das Entfernen gibt beide unversehrt zurück. Die Sperre schützt lose Steine vor Verbrauch in der Werkstatt.
+
+**Admin-Test.** Mit `/test 100` unter Rucksack → Runenwerkstatt → Test-Runen außerhalb eines Kampfes die Plätze einzeln belegen. Das funktioniert auch unterwegs ohne eigene Ausrüstung. Erneutes Antippen entfernt eine Test-Rune, „Alle Test-Runen entfernen“ setzt die fünf Plätze zurück. Jeder Testplatz ersetzt den regulären Bonus, solange er belegt ist. Es entstehen keine handelbaren Steine. Abmeldung, Tod, Serverneustart oder `/test aus` beenden den Test. Normale Aufträge in der Werkstatt verändern weiterhin den echten Besitz.
+
+**Beta-Start.** Für bereits aktive und neue Figuren gilt die aktuelle Beta-Stufe. Mit 50 gibt es pro Platz eine seltene Rune bei Sivra oder Tharion, mit 75 pro Platz eine epische bei Tharion. Jede Wahl ist einzeln zu bestätigen und bringt die regulären Kosten für einen Ein- und Ausbau mit den aktuellen Rabatten. Bei Inschriftenrang 50 sind das 108 Gold und 23 Staub je Rune, bei 75 sind es 260 Gold und 56 Staub. Danach gelten normale Preise und Spielregeln. Das Upgrade auf 75 eröffnet die epische Auswahl auch bei zuvor genutztem Rang 50. Offene seltene Ansprüche verfallen beim Upgrade.
+
+**R01 und R10.** Der Umstieg erfolgt pro Figur mit Versionsmarke. Der persönliche Brief ist bis zur Nutzung des kostenlosen Einsetzens in der Werkstatt zu lesen. Die Wahl ist einmalig und die Ermäßigung an Art und Güte des gewählten Steins gebunden. Wer ihn vorher tauscht oder verbraucht, kann später eine gleichartige seltene Rune kostenlos einsetzen. R01 ist für alle regulären Steine umgesetzt. Die sechste Güte kommt mit R09. Die KI kann bestückte Stücke regulär ausrüsten. Eigenständige Aufträge der KI beim Schmied sind offen.
+
+**Aufbewahrung.** Der Schlüssel verbindet die ID des Ausrüstungsstücks und die Runen-ID mit einer Tilde. Gleiche Kombinationen stapeln. Das erste Exemplar wird angelegt, bearbeitet oder übertragen. Weitere Exemplare mit abweichenden Metadaten liegen in `gearCopies`. Die Signatur der Herstellung und die der Runenkunst sind getrennt. Der Hauszustand bleibt unabhängig vom Zustand eingelagerter Waffen.
+
+**Kampf.** Werte und Chancen je Güte stehen in `client/runeLore.js`. Lebensentzug bezieht sich auf den tatsächlich verlorenen Lebensanteil des Hauptziels. Flächen, Übungsziele, Rückwürfe und Folgetreffer erzeugen keine Ketten. Gegen Monster ohne Rüstungswert bringt Spaltung die halbe Durchdringung als Prozentbonus. Glut verwendet den viersekündigen Brand, Frost bremst für 1,5 Sekunden, bei Elite halb so lange. Weltbosse und Dungeonbosse sind vor der Runenbremse geschützt. Sturm trifft ein weiteres gültiges Ziel im Umkreis von fünf Metern mit 40 % des wirksamen Schadens vor Elementanpassung. Die drei Auslösepausen von 4, 3 und 2 Sekunden bleiben beim Waffenwechsel an der Figur. Der Wächter schützt nach einem überlebten Treffer unter 25 % Leben bis zu acht Sekunden lang, danach gilt der Rest der 90 Sekunden Pause.
+
+**PvP.** Direkte prozentuale Schadensboni, Rüstungsdurchdringung, zusätzliche kritische Chance, Minderung, Schildstärke, Lebensentzug, Rückwurf, Verkürzung von Fesseln und elementare Auslösechancen sind gegen Spieler halbiert. Glut verursacht bei Auslösung bis zu vier Punkte vor Abwehr. Frost bremst höchstens 0,75 Sekunden. Sturm springt zwischen Spielern nur in der Arena über. Die bisherigen Schadensgrenzen für den Haupttreffer bleiben bestehen. Die Rollenbalance und die Auswirkungen der abgelösten Schutzgravuren bleiben unter R11 zu prüfen.
 
 ## Zwischenstand 1.3.25 · 26. Dezember 2026
 

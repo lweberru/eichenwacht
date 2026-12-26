@@ -1,5 +1,7 @@
+import { activeStone } from '../client/gear.js'
+import { attackFactor, boostDuration, hinder } from './runeCombat.js'
 import {
-  accuracy,
+  accuracy, attackCost, maneuverSeconds,
   impactTime,
   techniqueRange,
   timing,
@@ -151,7 +153,7 @@ export function weaponAttack(g, s, msg, pay) {
   if (!target) target = others.shift()
   const magic = mode === 'magic',
     bow = w.group === 'ranged',
-    cost = t?.sp || 5
+    cost = attackCost(p, mode, t)
   if ((magic ? p.mp : p.sp) < cost)
     return fail('Du brauchst ' + cost + (magic ? ' Mana.' : ' Ausdauer.'))
   if (t && !freeCombat(g, p)) {
@@ -168,7 +170,7 @@ export function weaponAttack(g, s, msg, pay) {
     }
   }
   if (t) {
-    recharge(p, key, now, t.seconds)
+    recharge(p, key, now, maneuverSeconds(p, t))
     if (['guard', 'riposte'].includes(t.effect)) {
       p.brace = now + 4000
       if (t.effect === 'guard' && p.slow > now) p.slow = 0
@@ -227,7 +229,8 @@ export function weaponAttack(g, s, msg, pay) {
   const kind = t?.effect
   if (kind === 'riposte') p.sp += 9
   const ench = activeEnchants(p)
-  const weaponRune = p.enchants?.[p.equipment?.[mode]]
+  const stone = activeStone(p,0)
+  const weaponRune = stone?.kind || p.enchants?.[p.equipment?.[mode]]
   const elem = weaponAttackElement(mode, kind, weaponRune)
   const darkAtk = g.darkState ? g.darkState(p).attackMult : 1
   const hits = [target, ...others].map((m) => {
@@ -238,7 +241,7 @@ export function weaponAttack(g, s, msg, pay) {
       const exposed = m.exposedUntil > g.now ? (t ? 1.35 : 1.25) : 1
       const affMult = elementMultiplier(m.type, elem.element, elem.weaponBonus)
       const burn = !magic && ench.burnChance > 0 && g.attackRoll() < ench.burnChance ? ench.burnDamage : 0
-      const baseDmg = damage * factor * exposed * affMult * darkAtk * boost
+      const baseDmg = damage * factor * exposed * affMult * darkAtk * boost * attackFactor(p,m)
       const rolled = rollDamage(baseDmg, p, mode, {
         pvp: false,
         varianceRoll: g.damageRoll ? g.damageRoll() : 0.5,
@@ -260,7 +263,7 @@ export function weaponAttack(g, s, msg, pay) {
     const power = magic ? (0.96 + 0.09 * (rank(p, mode) / 100) ** 4) * duelRange(p, m) : aim
     // Projectile attacks lose most of their equipment bonus at the PvP rate cap.
     const focus = bow ? extra.attack * (steady ? 2 : 0.5) : 0
-    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * boost, p, mode, {
+    const rolled = rollDamage(base * power * spread * (1 + focus / 100) * boost * attackFactor(p,m), p, mode, {
       spread: 0,
       pvp: true,
       varianceRoll: 0.5,
@@ -279,19 +282,19 @@ export function weaponAttack(g, s, msg, pay) {
     return bow ? g.projectiles.launch(p, fx, target, motion, impact) : impact(target)
   }
   const rangedHit = bow || magic
-  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit) : g.mobDamage(m, d))
+  const value = (m, d) => (m.name ? g.duelDamage(m, d, magic, rangedHit,p) : g.mobDamage(m, d))
   function apply(m, d) {
     if (['snare', 'quake', 'freeze'].includes(kind) && !(m.willUntil > g.now)) {
       const baseSlow = m.name ? 1300 : m.elite ? 1500 : kind === 'snare' ? 4000 : 3000
       const dur = m.name && m.brace > g.now ? Math.round(baseSlow * 0.5) : baseSlow
-      m.slow = Math.max(m.slow || 0, g.now + dur)
+      m.slow = Math.max(m.slow || 0, g.now + hinder(m,dur))
     }
     if (!m.name && !magic && ench.slowMs > 0) m.slow = Math.max(m.slow || 0, g.now + ench.slowMs)
     if (!m.name && ['lunge', 'heavy', 'quake', 'break', 'snare', 'freeze', 'wave', 'cleave'].includes(kind))
       interruptWindUp(g, m, p)
     if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
-    g.hit(p, m, d, magic, rangedHit, false, mode)
-    if (!m.name && m.hp > 0 && elem.element) {
+    g.hit(p, m, d, magic, rangedHit, false, mode, m === target ? stone?.id : undefined)
+    if (!m.name && m.hp > 0 && elem.element && !['ember','frost'].includes(stone?.kind)) {
       const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
       if (status && status !== 'ice') g.event(m, status, m)
     }
@@ -363,9 +366,9 @@ export function groupSpell(g, p, key, group) {
       g.event(p, key, q, Math.ceil(amount) || undefined)
     } else {
       g.support(p, q, 1)
-      q.aegis = g.now + 12000
+      q.aegis = g.now + boostDuration(p,q,12000)
       g.event(p, key, q)
     }
-    g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · Gruppenschutz für 12 s')
+    g.note(q, key === 'chorus' ? 'Chor des Lebens · Gruppenheilung' : 'Sternenwall · ' + (q.aegis - g.now) / 1000 + ' s')
   }
 }

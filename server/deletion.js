@@ -1,3 +1,4 @@
+import { transferDetails } from './gearTransfer.js'
 // Never use a caller-supplied player key. A roster belongs to one authenticated
 // connection and records exactly which figures the account confirmation covered.
 export function deletionRoster(db, account) {
@@ -75,7 +76,14 @@ export function deleteOwned(game, account, input, save) {
       for (const pack of p.rescued || []) {
         const owner = teams.characters.get(pack.ownerId)
         if (!owner || gone(owner.id)) continue
-        for (const [k, n] of Object.entries(pack.bag)) set(owner.bag, k, (owner.bag[k] || 0) + n)
+        const restored = {bag: owner.bag}
+        for (const field of ['wear','makers','runeMakers','gearCopies']) restored[field] = structuredClone(owner[field])
+        const copy = structuredClone(pack)
+        for (const [k, n] of Object.entries(pack.bag)) {
+          set(owner.bag, k, (owner.bag[k] || 0) + n)
+          transferDetails(copy, restored, k, n)
+        }
+        for (const field of ['wear','makers','runeMakers','gearCopies']) set(owner,field,restored[field])
       }
       for (const map of [db.atlases, db.visits, db.dialogues, db.memories, db.testProfiles]) if (map) set(map, p.id)
     }

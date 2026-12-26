@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Aktive Runen · 1.3.28
+
+Im Spiel mit aktivierter Runenkunst stellt `server/runeMigration.js` jede Figur beim Laden einmalig auf `runeVersion: 1` um. Niemals die alte Datenbank nach einer erfolgreichen Umstellung importieren. Das alte Gravieren bleibt nur für getrennte Welten mit altem Regelsatz verfügbar. Vor und nach Änderungen den Besitz auf einer Kopie einschließlich eines zweiten Ladevorgangs vergleichen.
+
+`client/gear.js` registriert gültige Kombinationen außerhalb der aufzählbaren Grundgegenstände. Bei Auflistungen den tatsächlichen Besitz durchlaufen. `client/runeSockets.js` und `server/runeForge.js` teilen sich das Angebot, der Server entscheidet beim Bestätigen. `server/gearTransfer.js` hält Zusatzdaten pro Exemplar. `client/skillCatalog.js` trennt die Stammdaten von den angepassten Höchstwerten. Kampffälle in `server/runeCombat.js` und `tests/runeLive.test.js`. Nächste Schritte und Zahlen in [Runenkunst](RUNENKUNST.md).
+
+Für Tests im eigenen Adminprofil `/test 100` verwenden. `p.runeTrial` überschreibt ausschließlich die ausgewählten Plätze und wird mit dem Profil verworfen. Bei `/beta 50` und `/beta 75` regelt `p.betaRuneClaims` die einmalige Wahl je Platz und erreichter Stufe. Die regulären Aufträge bleiben kostenpflichtig. Die Vergabe erfolgt erst nach der Wahl beim Schmied.
+
 ## Werkstattzugang · 1.3.27
 
 Tharion und Sivra können mit leerem Rucksack helfen. In `client/runeWorkshop.js` arbeitet die Übung mit einem isolierten Rezept und ausgeliehenen Steinen. Für Besitzänderungen gilt ausschließlich `server/runeForge.js`. Die Werkstatt lässt sich während der Aktionspause öffnen, ohne diese zu verkürzen. `client/visits.js` und `client/ui.js` zeigen die Route und übernehmen die konkrete Auswahl aus dem Rucksack. Die weiteren Schritte zur Einzelstückzuordnung und zur gemeinsamen Umstellung stehen in [Runenkunst](RUNENKUNST.md).

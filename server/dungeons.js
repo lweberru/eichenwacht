@@ -1,3 +1,4 @@
+import { hinder } from './runeCombat.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
 import { sight, depthAt, species } from '../client/depths.js'
 import { activated, complete } from '../client/labyrinth.js'
@@ -168,7 +169,7 @@ export class Hazards {
           seen.add(p)
           if (attacker.chase?.id === p.id) attacker.chase.shots = 0
           if (z.counter === 'roots' && !(p.willUntil > now))
-            p.rootUntil = Math.max(p.rootUntil || 0, now + 850)
+            p.rootUntil = Math.max(p.rootUntil || 0, now + hinder(p,850,false))
         }
         hits++
         if (z.tech === 'roar') p.sp = Math.max(0, p.sp - 16)
@@ -184,7 +185,7 @@ export class Hazards {
           p,
           game.damage(p, z.damage, true, 0.5),
         )
-        if (z.ice && !(p.willUntil > now)) p.slow = now + 1700
+        if (z.ice && !(p.willUntil > now)) p.slow = now + hinder(p,1700,false)
         game.hurt(p, z.damage, source, true, 0.5)
       }
       if (attacker) {

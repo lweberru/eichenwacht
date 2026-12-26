@@ -1,3 +1,4 @@
+import { runeItems } from './runeLore.js'
 import { language, t as displayName } from './i18n.js'
 import {
   armament,
@@ -121,6 +122,10 @@ function stockButton(p, k, selected) {
   )
 }
 function setInfo(p, set) {
+  const has = (id) => {
+    const key = current(p, placeOf(id))
+    return (gear[key]?.plain || key) === id
+  }
   const count = setCount(p, set),
     ready = count === set.ids.length
   return (
@@ -140,9 +145,9 @@ function setInfo(p, set) {
       .map(
         (id) =>
           '<span class="' +
-          (current(p, placeOf(id)) === id ? 'owned' : '') +
+          (has(id) ? 'owned' : '') +
           '">' +
-          (current(p, placeOf(id)) === id ? '✓ ' : '') +
+          (has(id) ? '✓ ' : '') +
           gear[id].name +
           '</span>',
       )
@@ -252,6 +257,7 @@ function detail(p, k, now) {
         '</div>'
     }
   }
+  if (v.stone) html += '<div>✦ ' + runeItems[v.stone].effect + '</div>'
   if (v.guard && v.guard < 1) html += '<div>Der gesamte Schutz wird auf ganze Punkte gerundet.</div>'
   if (place === 'shield')
     html += '<div>Zusätzlich +' + Math.floor(rank(p, 'parry') / 15) + ' Schutz durch Parieren</div>'

@@ -1,3 +1,7 @@
+import { activeStone, runePower } from '../client/gear.js'
+import { absorb, attackFactor, boostDuration, hinder, onStrike, reflect } from './runeCombat.js'
+import { convertEngravings } from './runeMigration.js'
+import { clampGearEffects, transferDetails, updateLoadout } from './gearTransfer.js'
 import { forge, runeDrop } from './runeForge.js'
 import { smiths } from '../client/runeLore.js'
 import { ownVoiceById } from '../client/voicePresets.js'
@@ -243,8 +247,10 @@ export class Game {
       delete p.fed
       migrateTraining(p)
       endTest(this, p)
+      delete p.runeTrial
       migrateVitals(p)
       migrateGear(p)
+      if (this.runecraft) convertEngravings(p)
       if (!Array.isArray(p.visitedTowns)) {
         const found = new Set(['Lichtfurt'])
         const here = town(p)
@@ -495,6 +501,7 @@ export class Game {
     })
     initialize(p)
     if (this.martial) startBook(p)
+    if (this.runecraft) convertEngravings(p)
     if (this.trialKit) {
       trialEquipment(p)
       prepare(p, gear.bow)
@@ -738,13 +745,13 @@ export class Game {
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
     const factor = this.war ? this.war.mitigation(p, protection, false) : protection
-    d = Math.ceil(d * factor * shieldRanged * darkDef * (1 - ench.mitigation))
+    d = Math.ceil(d * factor * shieldRanged * darkDef * (1 - ench.mitigation) * (1 - runePower(p, magic ? 'mirror' : 'iron')))
     const guard = kit.guard + ench.armorBonus + (p.ward > this.now ? 8 : 0) +
       (magic ? Math.floor(rank(p, 'resist') / 10) : 0)
     const defense = this.war?.defense(p) ?? 1
     return Math.max(1, Math.ceil(d * pierce), d - (defense === 1 ? guard : Math.floor(guard * defense)))
   }
-  duelDamage(p, damage, magic, ranged = false) {
+  duelDamage(p, damage, magic, ranged = false, attacker) {
     const kit = armament(p, this.now)
     const ench = activeEnchants(p)
     const guard =
@@ -752,8 +759,8 @@ export class Game {
     const protection = p.aegis > this.now ? 0.65 : p.brace > this.now ? 0.82 : 1
     const shieldRanged = ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee' ? 0.96 : 1
     const factor = this.war ? this.war.mitigation(p, protection, true) : protection
-    return Math.max(1, Math.round((damage * factor * shieldRanged * (1 - ench.mitigation) * 42) /
-      (42 + guard * (this.war?.defense(p) ?? 1))))
+    return Math.max(1, Math.round((damage * factor * shieldRanged * (1 - ench.mitigation) * (1 - runePower(p, magic ? 'mirror' : 'iron') / 2) * 42) /
+      (42 + guard * (this.war?.defense(p) ?? 1) * (1 - runePower(attacker,'split') / 2))))
   }
   engage(p) {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
@@ -824,10 +831,14 @@ export class Game {
     for (const key of defense) train(p, key)
     p.hidden = 0
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
-    const damage = killer?.name ? this.duelDamage(p, d, magic, ranged) : this.damage(p, d, magic, pierce, ranged)
-    this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
+    const damage = killer?.name ? this.duelDamage(p, d, magic, ranged, killer) : this.damage(p, d, magic, pierce, ranged)
+    const dealt = this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
+    if (!magic && !ranged && !area) reflect(this, p, killer, dealt)
+    return dealt
   }
   receive(p, damage, killer, defense) {
+    damage = absorb(this, p, damage, killer)
+    const dealt = Math.max(0, Math.min(p.hp, damage))
     if (damage > 0 && this.martial) reveal(this, p)
     p.lastHit = this.now
     if (killer?.name) p.duelUntil = this.now + 8000
@@ -835,12 +846,13 @@ export class Game {
     this.teams.contributions.hurt(p, monster, Math.min(p.hp, damage), defense)
     p.hp -= damage
     if (p.hp <= 0 && !this.war?.survive(p)) this.die(p, killer)
+    return dealt
   }
   cry(m, voice) {
     for (const s of this.online.values())
       if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
-  hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon) {
+  hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon, directStone) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || !this.hunts.canHit(p, m)) return
     if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
@@ -849,7 +861,8 @@ export class Game {
     if (m.type === 'guard') return this.watch.hit(p, m, d + (m.weak > this.now ? m.extra : 0))
     p.lastAttack = this.now
     if (m.name) {
-      this.hurt(m, d, p, magic, 0, ranged, periodic)
+      const dealt = this.hurt(m, d, p, magic, 0, ranged, periodic)
+      if (directStone) onStrike(this, p, m, dealt, directStone)
       return
     }
     if (m.hp <= 0) return
@@ -862,7 +875,9 @@ export class Game {
     this.teams.contributions.hit(m, p, Math.min(m.hp, damage) - bardDamage, skill)
     if (bardDamage) this.teams.contributions.hit(m, { id: m.weakBy }, bardDamage)
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
+    const dealt = Math.min(m.hp, damage)
     m.hp -= damage
+    if (directStone) onStrike(this, p, m, dealt, directStone)
     m.peace = 0
     retaliate(this, m, p, periodic)
     // Area spells and party attacks can hit one creature several times per tick.
@@ -1200,6 +1215,7 @@ export class Game {
       if (v.damage && combatTime(p, now)) return weaponLocked()
       if (m.place !== undefined && v.place !== m.place) return err('Dieser Gegenstand passt hier nicht.')
       if (!prepare(p, v, m.activate === true)) return err(requirements(v, p) + ' benötigt.')
+      clampGearEffects(p)
       if (this.martial) changedWeapon(this, s)
       perform(this, p, m.activate ? 'draw' : 'dress')
       this.rankedAt = 0
@@ -1212,7 +1228,7 @@ export class Game {
       if (gear[m.item]?.damage && combatTime(p, now)) return weaponLocked()
       perform(this, p, 'dress')
       delete p.equipment[place]
-      reconcile(p)
+      updateLoadout(p)
       if (this.martial) changedWeapon(this, s)
       this.rankedAt = 0
       return
@@ -1431,6 +1447,7 @@ export class Game {
       return
     }
     if (m.op === 'enchant') {
+      if (this.runecraft || p.runeVersion) return err('Besuche die Runenwerkstatt.')
       const item = m.item
       const runeId = m.rune
       const rune = runes[runeId]
@@ -1484,6 +1501,7 @@ export class Game {
         }
         this.db.offers.splice(idx, 1)
         add(p, o.item, 1)
+        transferDetails(o, p, o.item)
         perform(this, p, 'trade')
         this.note(p, names[o.item] + ' erhalten.')
         return
@@ -1508,6 +1526,8 @@ export class Game {
         const owned = p.bag[k] || 0
         if (owned < qty) return err(qty > 1 ? 'Nicht genügend Stück im Rucksack.' : 'Gegenstand fehlt.')
         if (!pay(p, { [k]: qty })) return err('Gegenstand fehlt.')
+        transferDetails(p, {}, k, qty)
+        if (gear[k]) updateLoadout(p)
         const unit = sellPrice(p, k)
         const total = unit * qty
         const reps = Math.min(qty, 5)
@@ -1521,7 +1541,10 @@ export class Game {
         if (this.db.offers.filter((o) => o.owner === p.id).length >= 8)
           return err('Maximal acht Angebote.')
         if (!pay(p, { [k]: 1 })) return err('Gegenstand fehlt.')
-        this.db.offers.push({ owner: p.id, item: k, id: uid(), gold: m.gold, name: p.name })
+        const offer = { owner: p.id, item: k, id: uid(), gold: m.gold, name: p.name }
+        transferDetails(p, offer, k)
+        this.db.offers.push(offer)
+        if (gear[k]) updateLoadout(p)
         this.note(p, 'Angebot am Markt veröffentlicht.')
       }
       perform(this, p, m.op === 'offer' ? 'inscription' : 'trade')
@@ -1558,6 +1581,14 @@ export class Game {
         n = k === 'gold' ? Math.min(10, amount(a, k)) : 1
       if (n && pay(a, { [k]: n })) {
         add(b, k, n)
+        if (gear[k]) {
+          // A house's own wear is a number. Keep item records in its separate store.
+          const storage = { ...home.stockDetails, bag: home.bag }
+          transferDetails(m.out ? storage : p, m.out ? p : storage, k, n)
+          delete storage.bag
+          home.stockDetails = storage
+        }
+        if (gear[k] && a === p) updateLoadout(p)
         perform(this, p, m.out ? 'loot' : 'handover')
       }
       return
@@ -1796,7 +1827,10 @@ export class Game {
             Object.values(o.bag || {}).some((n) => n > 0)
           )
             changeKarma(this, p, -15, 'Fremdes Gepäck geplündert')
-          for (const [k, n] of Object.entries(o.bag)) add(p, k, n)
+          for (const [k, n] of Object.entries(o.bag)) {
+            add(p, k, n)
+            transferDetails(o, p, k, n)
+          }
           if (o.eventId) {
             this.events.contribute(p, o)
             this.event(p, 'craft', p, undefined, { activity: 'loot' })
@@ -2026,8 +2060,10 @@ export class Game {
       const elem = spellElement[key] || null
       const affMult = !foe.name && elem ? elementMultiplier(foe.type, elem, false) : 1
       const darkAtk = !foe.name ? this.darkState(p, now).attackMult : 1
+      const stone = activeStone(p,0)?.id
+      const factor = attackFactor(p,foe)
       const basePvE = spellDamage(p, spell, now, tier) * ench.spellMult * exposed * affMult * darkAtk
-      const pveRoll = rollDamage(basePvE, p, 'magic', {
+      const pveRoll = rollDamage(basePvE * factor, p, 'magic', {
         pvp: false,
         varianceRoll: this.damageRoll(),
         critRoll: this.critRoll(),
@@ -2036,7 +2072,7 @@ export class Game {
       let damage = raw
       let crit = pveRoll.crit
       if (foe.name) {
-        const pvpRoll = rollDamage(spellDamage(p, spell, now, tier, true) * duelRange(p, foe), p, 'magic', {
+        const pvpRoll = rollDamage(spellDamage(p, spell, now, tier, true) * duelRange(p, foe) * factor, p, 'magic', {
           pvp: true,
           varianceRoll: this.damageRoll(),
           critRoll: this.critRoll(),
@@ -2052,7 +2088,7 @@ export class Game {
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
-        this.spellImpact(p, key, foe, damage, raw, crit)
+        this.spellImpact(p, key, foe, damage, raw, crit, stone, factor)
         if (!foe.name && foe.hp > 0 && elem) {
           const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())
           if (status && status !== 'ice') this.event(foe, status, foe)
@@ -2071,7 +2107,7 @@ export class Game {
         caster: p.id,
         power: healingPower(p, key, patient),
         next: now + 1000,
-        until: now + spell.duration * 1000,
+        until: now + boostDuration(p,patient,spell.duration * 1000),
       }
       this.support(p, patient, 1)
       this.event(p, key, patient)
@@ -2102,7 +2138,7 @@ export class Game {
       this.event(p, key)
       this.note(p, spell.name + (key === 'disguise' ? ' · 90 Sekunden' : ' · 12 Sekunden'))
     } else if (key === 'ward') {
-      patient.ward = now + 20000 + rank(p, 'spirit') * 180
+      patient.ward = now + boostDuration(p,patient,20000 + rank(p, 'spirit') * 180)
       this.support(p, patient, 1)
       this.event(p, key, patient)
       if (patient !== p) this.note(patient, p.name + ' wirkt Mondschutz auf dich.')
@@ -2140,22 +2176,22 @@ export class Game {
       }
     }
   }
-  spellImpact(p, key, foe, damage, raw, crit = false) {
+  spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1) {
     const now = this.now,
       spell = spells[key]
-    if (key === 'ice' && !(foe.willUntil > now)) foe.slow = now + (foe.name || foe.elite ? 1500 : 4500)
+    if (key === 'ice' && !(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name || foe.elite ? 1500 : 4500)
     const rangedSpell = ['fire', 'ice', 'bolt', 'chain'].includes(key)
     this.event(
       p,
       'impact',
       foe,
-      foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : this.mobDamage(foe, damage),
+      foe.name ? this.duelDamage(foe, damage, true, rangedSpell,p) : this.mobDamage(foe, damage),
       crit ? { crit: true } : undefined,
     )
     const center = { x: foe.x, z: foe.z }
     if (key === 'blizzard') {
       const baseSlow = foe.name || foe.elite ? 2000 : 6000
-      if (!(foe.willUntil > now)) foe.slow = now + (foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
+      if (!(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name && foe.brace > now ? Math.round(baseSlow * 0.5) : baseSlow)
     }
     if (key === 'drain')
       p.hp = Math.min(
@@ -2165,11 +2201,11 @@ export class Game {
             Math.min(
               2 * drainLimit(p),
               foe.hp,
-              foe.name ? this.duelDamage(foe, damage, true, rangedSpell) : damage,
+              foe.name ? this.duelDamage(foe, damage, true, rangedSpell,p) : damage,
             ) / 2,
           )),
       )
-    this.hit(p, foe, damage, true, rangedSpell)
+    this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone)
     if (spell.radius) {
       const extra = (this.arena ? this.players : this.mobs)
         .filter(
@@ -2187,13 +2223,15 @@ export class Game {
         .sort((a, b) => dist(center, a) - dist(center, b))
         .slice(0, key === 'chain' ? 3 : 8)
       for (const m of extra) {
-        const sRoll = rollDamage(Math.floor((m.name ? damage : raw) * 0.75), p, 'magic', {
+        // Re-evaluate the execution bonus for each enemy without rerolling the primary hit.
+        const splashBase = m.name ? damage : raw * (attackFactor(p, m) / factor)
+        const sRoll = rollDamage(Math.floor(splashBase * 0.75), p, 'magic', {
           pvp: !!m.name,
           varianceRoll: this.damageRoll(),
           critRoll: this.critRoll(),
         })
         const splash = m.name ? Math.min(maxima(m).hp * 0.35, sRoll.damage) : sRoll.damage
-        if (key === 'blizzard' && !(m.willUntil > now)) m.slow = now + (m.elite ? 2000 : 6000)
+        if (key === 'blizzard' && !(m.willUntil > now)) m.slow = now + hinder(m,m.elite ? 2000 : 6000)
         if (key === 'chain') {
           this.projectiles.launch(
             p,
@@ -2475,6 +2513,7 @@ export class Game {
         if (now >= s.greetAt) this.dialogue.greet(s)
       }
     const players = this.players.filter((p) => !invisible(p, now))
+    const visionScale = players.map(p => 1 - runePower(p, 'shadow'))
     for (const m of this.mobs) {
       if (m.eventId && m.eventId !== this.events.data.active?.id) continue
       if (m.hp <= 0) {
@@ -2563,14 +2602,14 @@ export class Game {
       // Changing focus must not extend a boss's chase after the party withdraws.
       const vision = m.eventId ? 28 : m.elite ? 19 : 13
       const visible = players.filter(
-        (p) =>
+        (p, index) =>
           !p.death &&
           samePlane(p, m) &&
           !(p.hidden > now) &&
           // A moving archer may already be beyond weapon range when the shot lands.
           dist(p, m) < (m.chase?.id === p.id
             ? longestShot + 10
-            : m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision) &&
+            : m.elite !== 'boss' && retaliating(m, p, now) ? longestShot + 3 : vision * visionScale[index]) &&
           sight(m, p),
       )
       if (!(m.callAt > now)) {
@@ -2663,7 +2702,7 @@ export class Game {
         const attack = () => {
           if (kind.range && m.smokeUntil > this.now && this.attackRoll() < 0.40) return
           if (this.war?.dodge(q, !!kind.range, false)) return
-          if (kind.slow && !(q.willUntil > this.now)) q.slow = this.now + kind.slow
+          if (kind.slow && !(q.willUntil > this.now)) q.slow = this.now + hinder(q,kind.slow,false)
           if (m.type === 'dragon') {
             this.elements.plan('fire', q)?.(m)
             if (q.boat) this.boats.ignite(this.boats.find(q.boat), m)

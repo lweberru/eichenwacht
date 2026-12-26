@@ -1,3 +1,4 @@
+import { boostDuration, hinder } from './runeCombat.js'
 import { ArtCombos } from './combos.js'
 import { arts, martialItems, starterSupplies } from '../client/martial.js'
 import { equipped } from '../client/equipment.js'
@@ -225,7 +226,7 @@ export class WarriorEffects {
         s.goal = null
       }
     }
-    return this.add(id, p, m, ms)
+    return this.add(id, p, m, hinder(m,ms))
   }
   stun(id, p, m, ms) {
     const g = this.g
@@ -276,7 +277,7 @@ export class WarriorEffects {
       case 'N13':
         for (const ally of g.players) {
           if (!living(ally) || !joined(g, p, ally) || !within(p, ally, art.radius)) continue
-          if (this.add(id, p, ally)) g.support(p, ally, 1)
+          if (this.add(id, p, ally, boostDuration(p,ally,art.duration))) g.support(p, ally, 1)
         }
         break
       case 'N24':
@@ -285,7 +286,7 @@ export class WarriorEffects {
       default: {
         const base = { N02: 0.30, N08: 0.35, N15: 0.35, N18: 0.65, N25: 0.25 }[id] || 0
         const bonus = shield && ['N02', 'N08', 'N15', 'N18'].includes(id) ? 0.05 : 0
-        const applied = this.add(id, p, q, art.duration, {
+        const applied = this.add(id, p, q, boostDuration(p,q,art.duration), {
           strength: Math.round((base + bonus) * 100) / 100, shield: bonus > 0, braced: combo.N02,
         })
         if (applied && id === 'N02') this.combos.open(p, id)
@@ -355,7 +356,7 @@ export class WarriorEffects {
       case 'N03':
         if (dealt > 0 && !m.name && ordinary(m)) this.combos.open(p, id, m, a.book)
         this.flash(id, p, m)
-        if (!(m.willUntil > g.now)) m.slow = Math.max(m.slow || 0, g.now + art.slow * (m.brace > g.now ? 0.5 : 1))
+        if (!(m.willUntil > g.now)) m.slow = Math.max(m.slow || 0, g.now + hinder(m, art.slow * (m.brace > g.now ? 0.5 : 1)))
         break
       case 'F11':
       case 'N05':
@@ -381,7 +382,7 @@ export class WarriorEffects {
       case 'N19':
         if (m.name) {
           if (m.willUntil > g.now) return false
-          m.slow = Math.max(m.slow || 0, g.now + 2000)
+          m.slow = Math.max(m.slow || 0, g.now + hinder(m,2000))
           this.add(id, p, m, 2000)
         } else {
           interruptWindUp(g, m, p)

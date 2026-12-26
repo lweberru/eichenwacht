@@ -61,6 +61,7 @@ function contents(data, page) {
       (data.self === p.id
         ? `<article><b>${p.testing ? 'Testprofil aktiv' : 'Hochstufige Figur ausprobieren'}</b>
   <p>${p.testing ? 'Beim Beenden werden Fertigkeiten, Grundwerte und Zauber zurückgesetzt.' : 'Alle Fertigkeiten und Grundwerte auf 100, alle Sprüche gelernt. Endet bei Abmeldung, Tod oder mit /test aus.'} Gepäck, Quests und die Welt bleiben echt.</p>
+  <p>${language() === 'en' ? 'Pack → Rune workshop → Test runes. Try all 125 variants without spending items.' : 'Rucksack → Runenwerkstatt → Test-Runen. Alle 125 Varianten ohne Materialkosten ausprobieren.'}</p>
   <p><b>Karte ohne Nebel</b> · Während des Tests bleibt dein Erkundungsstand unverändert.</p>
   <p><b>${!p.testing || p.freeCombat ? 'Ohne Verbrauch' : 'Mit Verbrauch'}</b> · Zutaten, Pfeile und Waffenverschleiß im Kampf. Mana, Ausdauer und Abklingzeiten gelten immer.</p>
   ${p.testing ? button(p.freeCombat ? 'Verbrauch einschalten' : 'Verbrauch ausschalten', p.freeCombat ? '/verbrauch an' : '/verbrauch aus') + ' ' + button('Test beenden', '/test aus') : button('Rang 100 testen', '/test 100')}</article>`
@@ -69,6 +70,7 @@ function contents(data, page) {
         ? `<article><b>Dauerhafter Beta-Start</b>
           <p>Alle Grundwerte und Fertigkeiten mindestens auf Zielrang, alle Zauber und Kampfkünste bis dahin. Höhere Werte bleiben erhalten. Normale Kosten und Fortschritt.</p>
           <p>Seltene Ausrüstung auf Rang 50, epische auf Rang 75. Dazu Zutaten, Kampfmittel, Pfeile, Tränke und Verbände.</p>
+          <p>${language() === 'en' ? 'Claim five runes, gold and dust at the workshop. Visit Tharion for epic runes.' : 'Fünf Wahlrunen samt Gold und Staub in der Werkstatt abholen. Epische Runen gibt es bei Tharion.'}</p>
           ${p.betaLevel ? '<p>Bereits vergeben · Beta ' + p.betaLevel + '</p>' : ''}
           ${p.betaLevel < 50 ? button('Beta 50', '/beta 50') : ''}
           ${p.betaLevel < 75 ? button('Beta 75', '/beta 75') : ''}</article>`

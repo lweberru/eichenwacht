@@ -2,7 +2,7 @@ import { t as translate } from './language.js'
 import { spells } from '../client/world.js'
 import { techniques, effectText, techniqueRange, thresholds } from '../client/combat.js'
 import { weapons } from '../client/progression.js'
-import { runes } from '../client/enchanting.js'
+import { runeItems, sockets } from '../client/runeLore.js'
 import { species } from '../client/depths.js'
 import { regions } from '../client/bestiary.js'
 import { residents } from '../client/quests.js'
@@ -208,7 +208,7 @@ const topics = [
   {
     id: 'crafting',
     keys: ['craft', 'smith', 'alchemy', 'inscription', 'handwerk', 'herstell', 'craft', 'schmied', 'alchemie', 'inschriften', 'schreiner', 'schneider', 'feinwerk', 'trank', 'tranke', 'meisterstuck', 'rune', 'runen', 'gravier', 'verzauber', 'glutrune', 'frostrune', 'schutzrune', 'fokusrune'],
-    text: 'Handwerk, Meisterstücke & Runen: Öffne das Handwerk mit C (Schmiedekunst, Schreinerei, Alchemie, Inschriftenkunde, Schneiderei, Feinwerk). Wer ab Handwerksrang 25 Ausrüstung fertigt, signiert sie automatisch als Meisterstück. Ab Inschriftenkunde 15 oder Alchemie 15 lassen sich im Rucksack (I → Rune gravieren) vier Elementar-Runen eingravieren: Glutrune (Waffen: +6 % Schaden & Feuerschlag), Frostrune (Waffen: +4 % Schaden & Monster-Slow), Schutzrune (Rüstung/Schild: +2 Schutz & −3 % Schaden), Fokusrune (Stäbe/Ringe: +6 % Zauber/Heilung & −1 Mana).',
+    text: 'Handwerk, Meisterstücke & Runen: Öffne das Handwerk mit C (Schmiedekunst, Schreinerei, Alchemie, Inschriftenkunde, Schneiderei, Feinwerk). Wer ab Handwerksrang 25 Ausrüstung fertigt, signiert sie automatisch als Meisterstück. Sivra in Lichtfurt und Tharion in Goldhain setzen gefundene Runen ein und entnehmen sie gegen Gold und Runenstaub. Öffne im Rucksack die Runenwerkstatt. Ab Inschriftenkunde 25 kostet das Einsetzen weniger Gold. Je eine Rune wirkt auf aktiver Waffe, Brustschutz, Armschienen, Stiefeln und Amulett.',
   },
   {
     id: 'trade',
@@ -276,9 +276,10 @@ function specificFacts(q, viewerId) {
       }
     }
   }
-  for (const r of Object.values(runes)) {
+  for (const r of Object.values(runeItems)) {
+    if (r.tier !== 4) continue
     if (q.includes(fold(r.name)) || q.includes(fold(translate(r.name,'en')))) {
-      out.push(`Rune ${r.name}: ab Inschriftenkunde/Alchemie ${r.level}, ${r.desc}`)
+      out.push(`Rune ${r.name}: ${sockets[r.slot]} · Legendär · ${r.effect}`)
     }
   }
   return out.slice(0, 4)

@@ -1,6 +1,6 @@
 import { language as uiLanguage } from './i18n.js'
 import { growth, weapons } from './progression.js'
-import { equipped } from './equipment.js'
+import { equipped, runePower } from './equipment.js'
 // Special skills in the same slot share a timer even after swapping a weapon.
 export const recoverySeconds = {
   firewall: 16,
@@ -160,10 +160,17 @@ export const wears = (mode) => weapons[mode].group === 'melee' && mode !== 'wres
 export function weaponKey(p) {
   return equipped(p, p.weapon)?.id || 'starter'
 }
-export function costText(mode, t, freeCombat = false) {
+export function attackCost(p, mode, t) {
+  const base = t?.sp || 5
+  return mode === 'magic' ? Math.round(base * (1 - runePower(p, 'focus')) * 100) / 100 : base
+}
+export function maneuverSeconds(p, t) {
+  return Math.round(t.seconds * (1 - runePower(p, 'skill')) * 1000) / 1000
+}
+export function costText(mode, t, freeCombat = false, p) {
   const magic = mode === 'magic'
   return (
-    (t?.sp || 5) +
+    attackCost(p, mode, t) +
     (magic ? ' Mana' : ' Ausdauer') +
     (!t || freeCombat
       ? ''
@@ -192,7 +199,7 @@ export function damageRange(base, spread = DAMAGE_SPREAD) {
     max: Math.max(1, Math.round(b * (1 + spread))),
   }
 }
-export function critChance(p, mode = p?.weapon || 'blade') {
+export function critChance(p, mode = p?.weapon || 'blade', pvp = false) {
   const magic = mode === 'magic'
   const stat = magic ? (p?.stats?.int ?? 25) : (p?.stats?.dex ?? 25)
   const skill = magic ? (p?.skills?.evaluate || 0) : (p?.skills?.anatomy || 0)
@@ -200,19 +207,19 @@ export function critChance(p, mode = p?.weapon || 'blade') {
     mode === 'fencing' || mode === 'archery' ? 0.04 : mode === 'crossbow' || mode === 'blade' ? 0.02 : 0
   const tier = p ? equipped(p, mode)?.tier || 0 : 0
   const chance = 0.05 + Math.max(0, stat - 25) * 0.001 + skill * 0.001 + styleBonus + tier * 0.01
-  return Math.min(0.35, Math.max(0.05, Math.round(chance * 1000) / 1000))
+  return Math.min(0.35, Math.max(0.05, Math.round(chance * 1000) / 1000)) + runePower(p, 'precision') * (pvp ? 0.5 : 1)
 }
 export const critMultiplier = (pvp = false) => (pvp ? 1.35 : 1.6)
 export function rollDamage(base, p, mode, { spread = DAMAGE_SPREAD, pvp = false, varianceRoll = 0.5, critRoll = 1, critBonus = 0 } = {}) {
   const factor = 1 + (Math.max(0, Math.min(1, varianceRoll)) * 2 - 1) * spread
-  const crit = critRoll < Math.min(pvp ? 0.40 : 0.60, critChance(p, mode) + critBonus)
+  const crit = critRoll < Math.min(pvp ? 0.40 : 0.60, critChance(p, mode, pvp) + critBonus)
   const mult = crit ? critMultiplier(pvp) : 1
   return { damage: Math.max(1, Math.round(base * factor * mult)), crit }
 }
 export const keys = ['1', '2', '3']
 export const eliteScale = { champion: 1.32, boss: 1.65 }
 export const remaining = (p, key, now) => Math.max(0, ((p.cooldowns?.[key] || 0) - now) / 1000)
-export function techniqueInfo(mode, i, freeCombat = false) {
+export function techniqueInfo(mode, i, freeCombat = false, p) {
   const t = techniques[mode][i]
   return [
     t.name,
@@ -221,8 +228,8 @@ export function techniqueInfo(mode, i, freeCombat = false) {
     shapeText(t),
     techniqueRange(mode, t).toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m',
     effectText[t.effect],
-    costText(mode, t, freeCombat),
-    'Pause ' + t.seconds + ' s',
+    costText(mode, t, freeCombat, p),
+    'Pause ' + maneuverSeconds(p, t) + ' s',
   ].join(' · ')
 }
 

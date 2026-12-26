@@ -1,3 +1,4 @@
+import { registerSockets } from './gear.js'
 import { runeNames } from './runeLore.js'
 import { names, price, recipes, sellPrice } from './world.js'
 import { arts, martialItems } from './martial.js'
@@ -11,6 +12,7 @@ const trial = {
   recipes: { ...recipes },
   sellPrice: (p, key) => sellPrice(p, key, resale),
 }
+registerSockets(trial.names)
 const resale = { ...trial.price }
 function supply(key, skill, level, qty, gold, first, second) {
   trial.recipes[key] = { skill, level, qty, cost: { [first]: 1, [second]: 1 }, martial: true }

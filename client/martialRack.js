@@ -1,3 +1,4 @@
+import { artCost } from './gear.js'
 import { arts, availableSupply, martialItems } from './martial.js'
 import { rank, weapons } from './progression.js'
 import { remaining } from './combat.js'
@@ -7,10 +8,10 @@ import { names, spells } from './world.js'
 // focus must never suggest a bonus against a different enemy.
 export function currentArt(state, id, focus) {
   const base = arts[id]
-  if (id !== 'N03' && id !== 'F12') return base
+  if (id !== 'N03' && id !== 'F12') return artCost(state.me, base)
   const match = state.artCombos?.find(c => c.id === id && c.until > state.now &&
     (!c.to || c.to === focus) && (c.sp != null || c.windup != null))
-  return match ? { ...base, min: match.min ?? base.min, sp: match.sp ?? base.sp, windup: match.windup ?? base.windup } : base
+  return artCost(state.me,match ? { ...base, min: match.min ?? base.min, sp: match.sp ?? base.sp, windup: match.windup ?? base.windup } : base)
 }
 
 export function comboBadge(button, id, state, focus) {
@@ -30,11 +31,11 @@ const labels = {
   stun: 'Betäubt', root: 'Gefesselt', silence: 'Verstummt', slow: 'Verlangsamt',
   aim: 'Im Visier! Deckung', brace: 'Klingenwall', will: 'Willenskraft',
   hidden: 'Getarnt', stunImmune: 'Schutz vor Betäubung', rootImmune: 'Schutz vor Fesselung',
-  aiming: 'Zielen',
+  aiming: 'Zielen', guardian: 'Wächterrune',
 }
 const harmful = new Set(['stun', 'root', 'silence', 'slow', 'aim', 'aiming', 'F17', 'F18', 'F21', 'F22', 'N19'])
 const timers = {
-  ward: 'ward', aegis: 'aegis', will: 'willUntil', brace: 'brace',
+  guardian: 'guardianUntil', ward: 'ward', aegis: 'aegis', will: 'willUntil', brace: 'brace',
   F19: 'cloakUntil', F15: 'scoutUntil', F25: 'falconUntil', N18: 'fortressUntil',
   F02: 'windUntil', N25: 'avatarUntil', N19: 'fearUntil', F10: 'volleyUntil',
   F17: 'smokeUntil', F18: 'suppressedUntil', F21: 'cloudUntil', F22: 'caltropsUntil',

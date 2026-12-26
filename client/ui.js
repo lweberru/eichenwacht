@@ -748,9 +748,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       forge.click(b.dataset.forge, item, state.me, send)
       signature = ''
       render()
-      if (['select','lesson','practice','back','commit'].includes(b.dataset.forge)) main.scrollTop = 0
+      if (['select','lesson','practice','back','commit','insert','extract','gift','beta','trialOpen','trialClose','accept'].includes(b.dataset.forge)) main.scrollTop = 0
       if (['review','result'].includes(b.dataset.forge))
-        main.querySelector('.rune-bill')?.scrollIntoView({block:'nearest'})
+        main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
     }
     if (b.dataset.guide === 'resume' && page === 'quests') main.scrollTop = 0
@@ -1281,7 +1281,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'runeForge' ? [p.bag, p.runeDust, p.forgeRevision, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
+      page === 'runeForge' ? [p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
       page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
@@ -1702,8 +1702,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       html = residence(state, home, button, row)
       if (near) {
         html += '<h3>Lager</h3>'
-        for (const k of Object.keys(names))
-          if (p.bag[k] || home.bag[k])
+        for (const k of new Set([...Object.keys(p.bag), ...Object.keys(home.bag)]))
+          if (Object.hasOwn(names,k) && (p.bag[k] || home.bag[k]))
             html += row(
               k,
               names[k] +

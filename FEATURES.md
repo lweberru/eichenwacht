@@ -1,12 +1,20 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.27 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.28 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Einsetzen, Entnehmen und Kampfboni · 1.3.28
+
+- Die [Runenwerkstatt](docs/RUNENKUNST.md) bearbeitet ein Stück pro bestätigtem Auftrag. Rune, Zustand und Signatur folgen dem Stück durch Handel, Hauslager, Beutel und Bergung. Das angelegte Stück bleibt bei der Bearbeitung angelegt. Schnelltasten folgen dem Stück beim Einsetzen und Entnehmen.
+- Alle 25 regulären Runen wirken in fünf Güten. Waffe, Brust, Armschienen, Stiefel und Amulett haben je einen aktiven Platz. Nur die gezogene Waffe zählt. Direkte Treffer, Folgeschaden und Flächen haben getrennte Regeln.
+- 50 Staub pro gültiger Gravur, einmalige Wahl einer seltenen Rune und einmaliges gratis Einsetzen dieser Rune pro betroffener Figur. Tharions Brief steht in beiden Werkstätten. Alte Gravuren geben keinen Bonus mehr.
+- Im Admin-Testprofil sind 125 Varianten in fünf Plätzen frei kombinierbar. Beta 50 und 75 erhalten je Stufe und Platz eine echte Wahlrune mit Werkstattkosten, auch bei bereits vergebenem Beta-Start.
+- Offen bleiben Runenwörter, mythische Steine, individuelle Animationen und Balanceprüfungen in längeren Kämpfen auf echten Geräten.
 
 ## Einstieg in die Runenwerkstatt · 1.3.27
 
@@ -30,7 +38,8 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] [Runenkunst](docs/RUNENKUNST.md) mit 25 Zeichen in fünf regulären Güten, persönlicher Beute, Handel, Runenstaub, Schutz vor Verarbeitung und bestätigten Aufträgen bei Sivra und Tharion. Die [Homepage](https://eichenwacht.klue.de/#runen) zeigt Glut, Frost, Sturm und die geplanten Runenwörter. Anleitung und Tabellen unterscheiden Vorschau und Spiel.
 - [x] [Ausrüstung in 3D](docs/AUSRUESTUNG_3D.md) für alle 306 Gegenstände. Im Rucksack oder Charakterfenster über **3D** drehen, zoomen und reguläre Güten vergleichen. Neue Inventarbilder, gestufte Waffen und Schilde, sichtbare Rüstungsbereiche auf der Figur.
-- [ ] Neue Runen einzeln einsetzen und entfernen, Kampfwirkungen, Runenwörter und mythische Beute freischalten. Alte Gravuren bleiben bis dahin erhalten.
+- [x] Reguläre Runen einsetzen und entnehmen, Kampfboni anwenden und die früheren Gravuren ablösen.
+- [ ] Runenwörter und mythische Beute freischalten.
 - [ ] Sichtprüfung und Bildzeitvergleich auf dem iPad im Mehrspielerkampf. Detaillierte Platten bisher in der Einzelansicht, am Körper vereinfachte Formen und Verzierungen.
 
 ## Übungsziele, Weltverwaltung, Teamstatus und Musik · 1.3.24

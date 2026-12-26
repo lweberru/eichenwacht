@@ -1,5 +1,6 @@
+import { runeItems, runeNames, runeKinds } from './runeLore.js'
 import { relics, relicId } from './finds.js'
-import { catalog, rank, weapons } from './progression.js'
+import { catalog, rank, weapons } from './skillCatalog.js'
 
 export const qualities = [
   { name: 'Gewöhnlich', color: '#e4dfcb', rank: 0 },
@@ -22,11 +23,7 @@ const families = [
     'armor',
     ['Kettenhemd', 'Schuppenpanzer', 'Frostwacht-Harnisch', 'Gewand der Asche', 'Kronenpanzer'],
   ],
-  [
-    'shield',
-    'shield',
-    ['Rundschild', 'Eichenwehr', 'Flutschild', 'Spiegelwall', 'Siegel des Fährbunds'],
-  ],
+  ['shield', 'shield', ['Rundschild', 'Eichenwehr', 'Flutschild', 'Spiegelwall', 'Siegel des Fährbunds']],
   ['helm', 'helm', ['Eisenkappe', 'Helm der Wache', 'Frostwacht-Helm', 'Aschenvisier', 'Kronenhelm']],
   [
     'legs',
@@ -48,22 +45,10 @@ const families = [
     'gorget',
     ['Lederkragen', 'Ringkragen', 'Frostwacht-Kragen', 'Kehlwehr der Asche', 'Kronenkragen'],
   ],
-  [
-    'cloak',
-    'cloak',
-    ['Wollumhang', 'Nebelumhang', 'Gezeitenmantel', 'Mantel der Nacht', 'Sternenschleier'],
-  ],
+  ['cloak', 'cloak', ['Wollumhang', 'Nebelumhang', 'Gezeitenmantel', 'Mantel der Nacht', 'Sternenschleier']],
   ['ring', 'ring', ['Kupferring', 'Jagdring', 'Klippenring', 'Sturmring', 'Falkenauge']],
-  [
-    'amulet',
-    'amulet',
-    ['Bernsteinkette', 'Nebelkette', 'Gezeitenkette', 'Kette der Nacht', 'Sternenherz'],
-  ],
-  [
-    'bracers',
-    'bracers',
-    ['Armschienen', 'Jägerschienen', 'Klippenschienen', 'Sturmschienen', 'Adlerklauen'],
-  ],
+  ['amulet', 'amulet', ['Bernsteinkette', 'Nebelkette', 'Gezeitenkette', 'Kette der Nacht', 'Sternenherz']],
+  ['bracers', 'bracers', ['Armschienen', 'Jägerschienen', 'Klippenschienen', 'Sturmschienen', 'Adlerklauen']],
 ]
 export const places = {
   helm: 'Helm',
@@ -96,8 +81,7 @@ export const effectNames = {
   regen: '% Manaregeneration',
 }
 export const numberText = (n) => String(n).replace('.', ',')
-export const bonusText = (key, n) =>
-  '+' + numberText(n) + (key !== 'guard' ? '' : ' ') + effectNames[key]
+export const bonusText = (key, n) => '+' + numberText(n) + (key !== 'guard' ? '' : ' ') + effectNames[key]
 export const statText = (v) =>
   v.damage ? v.damage + ' Grundschaden' : bonusText(v.effect, v.value) + (v.power ? ' · ' + v.power : '')
 export const sets = []
@@ -122,9 +106,7 @@ for (const [family, members, stat, value] of [
     2,
   ],
 ]) {
-  family.forEach((name, tier) =>
-    sets.push({ name, ids: members.map((k) => k + (tier || '')), stat, value }),
-  )
+  family.forEach((name, tier) => sets.push({ name, ids: members.map((k) => k + (tier || '')), stat, value }))
 }
 for (const [base, slot, titles] of families) {
   slots[slot] = titles.map((name, tier) => {
@@ -166,6 +148,44 @@ for (const [boss, [name, power, glow]] of Object.entries(relics)) {
   const id = relicId(boss)
   gear[id] = { ...gear.ring4, id, name, tier: 5, boss, power, glow, set: undefined }
 }
+// Valid combined keys are available to direct lookups only. Iterating gear
+// must never turn socketed pieces into drops, recipes or shop stock.
+export const socketSlots = ['weapon', 'armor', 'bracers', 'boots', 'amulet']
+export const socketNames = Object.create(null)
+for (const v of Object.values(gear)) {
+  const slot = v.damage ? 0 : socketSlots.indexOf(v.place)
+  if (slot < 0) continue
+  for (const r of Object.values(runeItems)) {
+    if (r.slot !== slot || r.tier > v.tier + 1) continue
+    const id = v.id + '~' + r.id
+    const name = v.name + ' · ' + runeNames[r.id]
+    Object.defineProperty(gear, id, { value: { ...v, id, name, plain: v.id, stone: r.id } })
+    socketNames[id] = name
+  }
+}
+export function registerSockets(names) {
+  for (const [id, value] of Object.entries(socketNames)) Object.defineProperty(names, id, { value })
+}
+
+export function activeStone(p, slot) {
+  const trial = runeItems[p?.runeTrial?.[slot]]
+  if (trial && trial.slot === slot) return trial
+  if (!p?.equipment || !p.bag) return
+  const place = slot === 0 ? weapons[p.weapon]?.group : socketSlots[slot]
+  const stone = gear[p.equipment[place]]?.stone
+  if (!stone) return
+  const piece = worn(p, place)
+  if (piece && (slot || piece.slot === p.weapon)) return runeItems[stone]
+}
+export function runePower(p, kind) {
+  const r = activeStone(p, runeKinds[kind].slot)
+  return r?.kind === kind ? r.power / 100 : 0
+}
+export function artCost(p, art) {
+  const discount = runePower(p, 'power')
+  return discount && art?.sp ? { ...art, sp: Math.round(art.sp * (1 - discount) * 100) / 100 } : art
+}
+
 export const required = (v) => [0, 10, 25, 45, 70, 85][v.tier]
 const combatKeys = Object.keys(weapons)
 export const levelFor = (p, key) =>
@@ -173,12 +193,9 @@ export const levelFor = (p, key) =>
 export const skillTitle = (k) => (k === 'combat' ? 'Höchste Waffenfertigkeit' : catalog[k][0])
 export function requirements(v, p) {
   if (!required(v)) return 'Ab Rang 0'
-  return v.needs
-    .map((k) => skillTitle(k) + ' ' + (p ? levelFor(p, k) + '/' : '') + required(v))
-    .join(' · ')
+  return v.needs.map((k) => skillTitle(k) + ' ' + (p ? levelFor(p, k) + '/' : '') + required(v)).join(' · ')
 }
-export const usable = (p, v) =>
-  !!v && (!required(v) || v.needs.every((k) => levelFor(p, k) >= required(v)))
+export const usable = (p, v) => !!v && (!required(v) || v.needs.every((k) => levelFor(p, k) >= required(v)))
 // Slots reference stacks. Re-check quantity, slot and current rank even before the next game tick.
 export function worn(p, place) {
   const v = gear[p.equipment?.[place]]
@@ -204,7 +221,13 @@ export function reconcile(p) {
 }
 export function matching(p, slot) {
   const id = slots[slot]?.findLast((k) => p.bag[k] > 0 && usable(p, gear[k]))
-  return gear[id]
+  let best = gear[id]
+  for (const key of Object.keys(p.bag)) {
+    const v = gear[key]
+    if (v?.stone && v.slot === slot && p.bag[key] > 0 && usable(p, v) && (!best || v.tier >= best.tier))
+      best = v
+  }
+  return best
 }
 export function migrateGear(p) {
   if (p.loadoutVersion >= 1) return
@@ -218,9 +241,7 @@ export function migrateGear(p) {
   for (const mode of candidates) {
     const choice = gear[previous[mode]]
     const v =
-      choice?.slot === mode && user.bag[choice.id] > 0 && usable(user, choice)
-        ? choice
-        : matching(user, mode)
+      choice?.slot === mode && user.bag[choice.id] > 0 && usable(user, choice) ? choice : matching(user, mode)
     if (!v) continue
     const old = gear[saved[v.place]]
     if (!old || mode === p.weapon || (old.slot !== p.weapon && v.tier > old.tier)) saved[v.place] = v.id
@@ -231,7 +252,10 @@ export function migrateGear(p) {
   if (!p.death) reconcile(p)
 }
 export function setCount(p, set) {
-  return set.ids.filter((id) => worn(p, gear[id].place)?.id === id).length
+  return set.ids.filter((id) => {
+    const v = worn(p, gear[id].place)
+    return (v?.plain || v?.id) === id
+  }).length
 }
 export function bonuses(p) {
   const total = { guard: 0, regen: 0, attack: 0, spell: 0, sets: [] }
@@ -258,7 +282,7 @@ export function accessories(p) {
         !(p.hideHelmet && place === 'helm') &&
         worn(p, place),
     )
-    .map(([, id]) => id)
+    .map(([, id]) => gear[id].plain || id)
     .sort()
     .join(',')
 }
@@ -273,9 +297,9 @@ export function equipmentView(p) {
     armorTier: armor?.tier,
     shieldTier: shield?.tier,
     weaponTier: weapon?.tier || 0,
-    armorRune: armor && p.enchants?.[armor.id],
+    armorRune: p.runeTrial?.[1] || armor?.stone || (armor && p.enchants?.[armor.id]),
     shieldRune: shield && p.enchants?.[shield.id],
-    weaponRune: weapon && p.enchants?.[weapon.id],
+    weaponRune: p.runeTrial?.[0] || weapon?.stone || (weapon && p.enchants?.[weapon.id]),
     accessories: accessories(p) || undefined,
   }
 }

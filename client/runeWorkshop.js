@@ -1,59 +1,211 @@
 import { gear } from './gear.js'
-import { socketKey, simulateSocket } from './runeSockets.js'
+import { betaTier, socketKey, socketPlan } from './runeSockets.js'
 import { language } from './i18n.js'
 import { art } from './itemArt.js'
 import { dist } from './world.js'
-import { fee, forgePlan, smiths, runeKinds, runeItems, runeNames, stoneId, sockets } from './runeLore.js'
+import {
+  fee,
+  forgePlan,
+  smiths,
+  runeKinds,
+  runeItems,
+  runeNames,
+  stoneId,
+  sockets,
+  socketEN,
+  grades,
+  gradeEN,
+} from './runeLore.js'
 
 export function smithNear(p) {
   return !p.room && !p.instance && !p.boat && smiths.find((o) => dist(o, p) <= 2.45)
 }
 
-function socketPreview(p, stone) {
+function socketOptions(p, shop, selected, button, lock) {
   const en = language() === 'en'
-  const matches = Object.keys(p.bag).filter(
-    (id) => Number.isSafeInteger(p.bag[id]) && p.bag[id] > 0 && socketKey(id, stone),
-  )
-  const heading = en ? 'Socket preview' : 'Sockelvorschau'
-  const label = en
-    ? 'Only a preview. No items or currency are spent.'
-    : 'Nur Vorschau. Gegenstände und Guthaben bleiben erhalten.'
-  let body = en
-    ? 'No matching equipment. The rune can be at most one grade higher.'
-    : 'Keine passende Ausrüstung. Die Rune darf höchstens eine Stufe höher sein.'
-  if (matches.length) {
-    const plan = simulateSocket(p, matches[0], stone)
-    const [gold, dust] = fee('extract', runeItems[stone].tier, p.skills)
-    const costs = (g, d) => g + ' Gold + ' + d + (en ? ' dust' : ' Staub')
-    body =
-      '<p>' +
-      label +
-      '</p><small>' +
-      (en ? 'Insert' : 'Einsetzen') +
-      ' · ' +
-      costs(plan.gold, plan.dust) +
-      '<br>' +
-      (en ? 'Extract' : 'Entnehmen') +
-      ' · ' +
-      costs(gold, dust) +
-      '</small><div class="rune-list">' +
-      matches
-        .map(
-          (id) =>
-            '<button data-look="' +
-            id +
-            '" data-stone="' +
-            stone +
-            '">' +
-            art(id) +
-            '<span>' +
-            gear[id].name +
-            ' · 3D</span></button>',
-        )
-        .join('') +
+  const owned = Object.keys(p.bag).filter((k) => p.bag[k] > 0)
+  const equipped = (id) => (p.equipment?.[gear[id].place] === id ? (en ? ' · Equipped' : ' · Angelegt') : '')
+  const row = (id, stone, action, label) => {
+    const piece = gear[id],
+      gem = runeItems[stone]
+    const tooHigh = shop && gem.tier > shop.limit
+    return (
+      '<div class="rune-summary">' +
+      art(id) +
+      '<div><strong>' +
+      piece.name +
+      equipped(id) +
+      '</strong><small>' +
+      (tooHigh ? 'Tharion · Goldhain' : action === 'extract' ? gem.effect : '') +
+      '</small></div><button data-look="' +
+      id +
+      '" data-stone="' +
+      stone +
+      '">3D</button>' +
+      button(action, id, label, !shop || tooHigh || (action === 'insert' && lock(stone))) +
       '</div>'
+    )
   }
-  return '<details><summary>' + heading + ' (' + matches.length + ')</summary>' + body + '</details>'
+  let html = ''
+  const bound = owned.filter((id) => gear[id]?.stone)
+  if (bound.length)
+    html +=
+      '<details class="socket-stock"' +
+      (selected ? '' : ' open') +
+      '><summary>' +
+      (en ? 'Extract rune' : 'Rune entnehmen') +
+      ' (' +
+      bound.length +
+      ')</summary>' +
+      bound.map((id) => row(id, gear[id].stone, 'extract', en ? 'Extract' : 'Entnehmen')).join('') +
+      '</details>'
+  if (selected) {
+    const matches = owned
+      .filter((id) => socketKey(id, selected))
+      .sort((a, b) => Number(!!equipped(b)) - Number(!!equipped(a)))
+    html +=
+      '<details class="socket-targets"' +
+      (matches.length <= 4 ? ' open' : '') +
+      '><summary>' +
+      (en ? 'Insert rune' : 'Rune einsetzen') +
+      ' (' +
+      matches.length +
+      ')</summary>'
+    html += matches.length
+      ? matches.map((id) => row(id, selected, 'insert', en ? 'Insert' : 'Einsetzen')).join('')
+      : '<p>' +
+        (en
+          ? 'No matching empty socket. The rune can be at most one grade higher.'
+          : 'Kein passender freier Platz. Die Rune darf höchstens eine Stufe höher sein.') +
+        '</p>'
+    html += '</details>'
+  }
+  return html
+}
+
+function choices(op, tier, slot, button, disabled, current) {
+  return (
+    '<div class="rune-list rune-effects">' +
+    lessons
+      .filter((id) => slot == null || runeItems[id].slot === slot)
+      .map((id) => {
+        const key = stoneId(runeItems[id].kind, tier)
+        return button(
+          op,
+          key,
+          art(key) +
+            '<span>' +
+            (key === current ? '✓ ' : '') +
+            runeNames[key] +
+            '<small>' +
+            runeItems[key].effect +
+            '</small></span>',
+          disabled,
+          key === current,
+        )
+      })
+      .join('') +
+    '</div>'
+  )
+}
+
+function betaPanel(p, shop, button) {
+  const tier = betaTier(p)
+  if (tier == null) return ''
+  const en = language() === 'en'
+  const available = sockets
+    .map((_, slot) => slot)
+    .filter((slot) => (p.betaRuneClaims?.[slot] || 0) < p.betaLevel)
+  if (!available.length) return ''
+  const title = 'Beta ' + p.betaLevel + ' · ' + (en ? gradeEN : grades)[tier]
+  return (
+    '<div class="rune-bill rune-letter"><h3>' +
+    title +
+    '</h3><p>' +
+    (en
+      ? 'Choose one rune per slot. Each comes with gold and dust for one insertion and extraction.'
+      : 'Wähle pro Platz eine Rune. Dazu bekommst du Gold und Staub für einmal Einsetzen und Entnehmen.') +
+    '</p>' +
+    (!shop || shop.limit < tier
+      ? '<strong>' + (tier === 2 ? 'Sivra · Lichtfurt / ' : '') + 'Tharion · Goldhain</strong>'
+      : available
+          .map(
+            (slot) =>
+              '<details><summary>' +
+              (en ? socketEN : sockets)[slot] +
+              '</summary>' +
+              choices('beta', tier, slot, button, false) +
+              '</details>',
+          )
+          .join('')) +
+    '</div>'
+  )
+}
+
+function trialPanel(p, tier, slot, fighting, button) {
+  const en = language() === 'en'
+  const tabs = (op, labels, selected) =>
+    '<div class="options">' +
+    labels.map((label, i) => button(op, i, label, false, i === selected)).join('') +
+    '</div>'
+  return (
+    '<div class="rune-shop"><h3>' +
+    (en ? 'Test runes' : 'Test-Runen') +
+    '</h3><p>' +
+    (en
+      ? 'A test rune temporarily replaces the bonus in its slot. Tap again to remove it. Your items stay intact.'
+      : 'Eine Test-Rune ersetzt vorübergehend den Bonus ihres Platzes. Erneut antippen zum Entfernen. Deine Gegenstände bleiben erhalten.') +
+    '</p>' +
+    (fighting ? '<p>Besuche die Runenwerkstatt außerhalb des Kampfes.</p>' : '') +
+    tabs(
+      'trialSlot',
+      (en ? socketEN : sockets).map((name, i) => (p.runeTrial[i] ? '✓ ' : '') + name),
+      slot,
+    ) +
+    tabs('trialTier', (en ? gradeEN : grades).slice(0, 5), tier) +
+    choices('trial', tier, slot, button, fighting, p.runeTrial[slot]) +
+    '<p>' +
+    Object.values(p.runeTrial)
+      .map((id) => runeNames[id])
+      .join('<br>') +
+    '</p>' +
+    button(
+      'trial',
+      '',
+      en ? 'Clear all test runes' : 'Alle Test-Runen entfernen',
+      fighting || !Object.keys(p.runeTrial).length,
+    ) +
+    button('trialClose', '', 'Zur Werkstatt') +
+    '</div>'
+  )
+}
+
+function letter(p, shop, button) {
+  const gift = p.runeGift
+  if (!gift?.freeInsert) return ''
+  const en = language() === 'en'
+  const amount = gift.letterDust
+  return (
+    '<div class="rune-bill rune-letter"><h3>' +
+    (en ? 'Letter from Tharion' : 'Brief von Tharion') +
+    '</h3><p>' +
+    (en
+      ? 'I have credited you ' +
+        amount +
+        ' dust for your old engravings. Choose one rare rune. I will set it once for free.'
+      : 'Für deine alten Gravuren habe ich dir ' +
+        amount +
+        ' Staub gutgeschrieben. Wähle eine seltene Rune. Ich setze sie dir einmal kostenlos ein.') +
+    '</p>' +
+    (gift.rare
+      ? '<details><summary>' +
+        (en ? 'Choose your rune' : 'Wahlrune auswählen') +
+        '</summary>' +
+        choices('gift', 2, null, button, !shop) +
+        '</details>'
+      : '<strong>' + runeNames[gift.choice] + '</strong>') +
+    '</div>'
+  )
 }
 
 // A practice order borrows three stones from the workshop. Its recipe is
@@ -108,6 +260,10 @@ function lessonView(p, shop, loan, finished, button) {
 }
 
 export function workshop() {
+  let trialOpen = false,
+    trialTier = 4,
+    trialSlot = 0,
+    pending
   let selected,
     action = 'merge',
     inputs = [],
@@ -115,15 +271,26 @@ export function workshop() {
     loan,
     teacher,
     finished,
+    order,
     confirm
   function reset() {
-    loan = teacher = finished = selected = output = confirm = undefined
+    trialOpen = false
+    pending = undefined
+    order = loan = teacher = finished = selected = output = confirm = undefined
     action = 'merge'
     inputs = []
   }
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (p.runeTrial && op.startsWith('trial')) {
+      if (op === 'trialOpen') trialOpen = true
+      if (op === 'trialClose') trialOpen = false
+      if (op === 'trialTier') trialTier = +item
+      if (op === 'trialSlot') trialSlot = +item
+      if (op === 'trial') send({ op: 'forge', action: 'trial', stone: item, revision })
+      return
+    }
     if (op === 'lesson' && shop) {
       confirm = undefined
       loan = lessons.includes(item) ? item : lessons[0]
@@ -134,6 +301,43 @@ export function workshop() {
     if (loan) {
       if (op === 'practice') finished = true
       if (op === 'back') loan = undefined
+      return
+    }
+    if (op === 'cancel') order = undefined
+    if (shop && ['gift', 'beta', 'insert', 'extract'].includes(op)) {
+      const stone = op === 'gift' || op === 'beta' ? item : op === 'extract' ? gear[item]?.stone : selected
+      const base = op === 'extract' ? gear[item]?.plain : op === 'insert' ? item : undefined
+      const quote = socketPlan(p, shop, op, base, stone)
+      confirm = undefined
+      if (quote)
+        order = {
+          op: 'forge',
+          action: op,
+          item: base,
+          stone,
+          shop: shop.id,
+          revision,
+          gold: quote.gold,
+          dust: quote.dust,
+        }
+      return
+    }
+    if (op === 'accept' && order) {
+      const plan = shop && socketPlan(p, shop, order.action, order.item, order.stone)
+      if (
+        plan?.affordable &&
+        order.shop === shop.id &&
+        order.revision === revision &&
+        order.gold === plan.gold &&
+        order.dust === plan.dust
+      ) {
+        const next = order.action === 'insert' ? null : order.stone
+        send({ ...order, confirmed: true })
+        reset()
+        if (next) pending = { id: next, revision }
+        return
+      }
+      reset()
       return
     }
     const plan = shop && forgePlan(p, shop, action, inputs, output)
@@ -188,17 +392,27 @@ export function workshop() {
     const shop = smithNear(p)
     if (teacher !== shop?.id) loan = undefined
     if (!shop || fighting || confirm?.shop !== shop.id) confirm = undefined
-    if (!keys.includes(selected) && !loan) {
+    if (order && (order.revision !== (p.forgeRevision || 0) || order.shop !== shop?.id || fighting))
+      order = undefined
+    if (pending && pending.revision !== (p.forgeRevision || 0)) {
+      if (keys.includes(pending.id)) click('select', pending.id, p)
+      pending = undefined
+    }
+    if (!p.runeTrial) trialOpen = false
+    if (!trialOpen && !keys.includes(selected) && !loan && !order) {
+      const queued = pending
       reset()
       const ready = keys.find((id) => forgePlan(p, shop || smiths[0], 'merge', [id, id, id])?.affordable)
       if (keys.length)
         click(
           'select',
-          ready ||
+          (keys.includes(p.runeGift?.choice) && p.runeGift.freeInsert && p.runeGift.choice) ||
+            ready ||
             keys.find((id) => !p.lockedRunes?.includes(id) && runeItems[id].tier <= (shop?.limit ?? 4)) ||
             keys[0],
           p,
         )
+      pending = queued
     }
     const current = runeItems[selected]
     const lock = (id) => p.lockedRunes?.includes(id)
@@ -246,6 +460,73 @@ export function workshop() {
       ' Gold · ' +
       (p.runeDust || 0) +
       ' Runenstaub</p>'
+    if (order) {
+      const { action, item, stone, gold, dust } = order
+      const plan = socketPlan(p, shop, action, item, stone)
+      const en = language() === 'en'
+      if (plan && plan.gold === gold && plan.dust === dust) {
+        const product =
+          action === 'gift' || action === 'beta'
+            ? runeNames[stone]
+            : action === 'insert'
+              ? gear[plan.to].name
+              : gear[item].name + ' + ' + runeNames[stone]
+        const title =
+          action === 'gift' || action === 'beta'
+            ? en
+              ? 'Claim once'
+              : 'Einmalig wählen'
+            : action === 'insert'
+              ? en
+                ? 'Insert rune'
+                : 'Rune einsetzen'
+              : en
+                ? 'Extract rune'
+                : 'Rune entnehmen'
+        return (
+          html +
+          '<div class="rune-bill"><h3>' +
+          title +
+          '</h3>' +
+          (plan.from ? gear[plan.from].name + (action === 'insert' ? ' + ' + runeNames[stone] : '') : '') +
+          '<h3>→ ' +
+          product +
+          '</h3><p>' +
+          runeItems[stone].effect +
+          '</p><strong>' +
+          (plan.credit ? '+' + plan.credit.gold : gold) +
+          ' Gold · ' +
+          (plan.credit ? '+' + plan.credit.dust : dust) +
+          ' Runenstaub</strong>' +
+          (plan.affordable
+            ? ''
+            : '<p>' +
+              (en ? 'Missing ' : 'Es fehlen ') +
+              [
+                [gold - (p.bag.gold || 0), 'Gold'],
+                [dust - (p.runeDust || 0), en ? 'dust' : 'Runenstaub'],
+              ]
+                .filter(([n]) => n > 0)
+                .map(([n, k]) => n + ' ' + k)
+                .join(' · ') +
+              '</p>') +
+          '<div class="options">' +
+          button('cancel', '', 'Abbrechen') +
+          button('accept', '', 'Verbindlich bestätigen', !plan.affordable) +
+          '</div></div></div>'
+        )
+      }
+      order = undefined
+    }
+    if (p.runeTrial) {
+      if (trialOpen) return trialPanel(p, trialTier, trialSlot, fighting, button)
+      html += button(
+        'trialOpen',
+        '',
+        (language() === 'en' ? 'Test runes' : 'Test-Runen') + ' · ' + Object.keys(p.runeTrial).length + '/5',
+      )
+    } else html += betaPanel(p, fighting ? null : shop, button)
+    html += letter(p, shop, button)
     if (shop) {
       html += button('lesson', '', 'Mit Leihsteinen üben')
       if (fighting) html += '<p>Besuche die Runenwerkstatt außerhalb des Kampfes.</p>'
@@ -256,14 +537,24 @@ export function workshop() {
       '<p>Besiege Monster oder öffne den Kronenschatz. Im Bestiarium findest du die bevorzugten Runen.</p>' +
       '<button data-go="guidebook">Bestiarium</button></details>' +
       (shop ? guides : '') +
-      '<small>Einsetzen und Entnehmen sind Vorschauen. Deine bisherigen Gravuren wirken weiter.</small></div>'
+      '</div>'
     if (!current)
       return (
         html +
+        socketOptions(p, fighting ? null : shop, null, button, lock) +
         '<h3>Noch keine losen Runen</h3><p>Eine Rune kannst du zu Staub zerlegen. Drei gleiche ergeben eine stärkere. Drei vom selben Platz und derselben Güte kannst du umformen.</p>' +
         '<p>Reiserunen und Gravuren zählen hier nicht.</p><button data-loot-guide="true">Beutechancen ›</button>' +
         footer
       )
+    if (keys.length > 1)
+      html +=
+        '<details class="socket-choices"><summary>' +
+        (language() === 'en' ? 'Choose rune' : 'Rune wählen') +
+        ' (' +
+        keys.length +
+        ')</summary><div class="rune-list">' +
+        keys.map((id) => tile('select', id, p.bag[id])).join('') +
+        '</div></details>'
     const siblings = Object.values(runeKinds)
       .filter((k) => k.slot === current.slot)
       .map((k) => stoneId(k.kind, current.tier))
@@ -277,12 +568,12 @@ export function workshop() {
       '</strong>' +
       '<small>' +
       sockets[current.slot] +
-      ' · Vorschau · ' +
+      ' · ' +
       current.effect +
       '</small></div>' +
       button('lock', selected, lock(selected) ? 'Freigeben' : 'Sperren') +
       '</div>' +
-      socketPreview(p, selected)
+      socketOptions(p, fighting ? null : shop, selected, button, lock)
     if (lock(selected)) html += '<p>Dieser Stapel ist gegen Verarbeitung gesperrt.</p>'
     else {
       html +=
@@ -367,13 +658,7 @@ export function workshop() {
           '</small>'
       }
     }
-    return (
-      html +
-      '<h3>Runen</h3><div class="rune-list">' +
-      keys.map((id) => tile('select', id, p.bag[id])).join('') +
-      '</div>' +
-      footer
-    )
+    return html + footer
   }
   return { render, click, reset }
 }

@@ -1,3 +1,4 @@
+import { transferDetails } from './gearTransfer.js'
 import { endTest } from './testProfile.js'
 import { changeKarma } from './karma.js'
 import { randomUUID } from 'node:crypto'
@@ -34,6 +35,8 @@ export function fall(game, p, killer) {
   delete p.exposed
   delete p.fire
   delete p.lifeflow
+  delete p.guardianHP
+  delete p.guardianUntil
   delete p.duelUntil
   const by = killerLabel(killer)
   if (killer?.name) {
@@ -58,6 +61,7 @@ export function fall(game, p, killer) {
     bag: p.bag,
     instance: p.instance || null,
   }
+  for (const [id,n] of Object.entries(p.bag)) transferDetails(p, p.death, id, n)
   // Only AI needs the category for future decisions, never a player's identity.
   if (p.automated)
     p.death.cause = {
@@ -115,6 +119,7 @@ export function revive(game, s, { id, choice }) {
         id: dropId,
         type: 'loot',
         bag: d.bag,
+        wear: d.wear, makers: d.makers, runeMakers: d.runeMakers, gearCopies: d.gearCopies,
         until: game.now + 600000,
         name: p.name,
         ownerId: p.id,
@@ -125,6 +130,7 @@ export function revive(game, s, { id, choice }) {
   } else {
     for (const { key, points } of d.losses) loseRanks(p, key, points)
     for (const [k, n] of Object.entries(d.bag)) p.bag[k] = (p.bag[k] || 0) + n
+    for (const [key,n] of Object.entries(d.bag)) transferDetails(d,p,key,n)
     reconcile(p)
   }
   const { x, z, name } = revivalPoint(d)

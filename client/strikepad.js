@@ -1,3 +1,4 @@
+import { attackCost, maneuverSeconds } from './combat.js'
 import { availableSupply } from './martial.js'
 import { language as uiLanguage, t as translate } from './i18n.js'
 import {
@@ -39,7 +40,7 @@ Object.assign(signs, {
   pierce: signs.reach,
   wave: signs.quake,
 })
-const standardInfo = (mode) => weapons[mode].range.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m · ' + costText(mode)
+const standardInfo = (mode, p) => weapons[mode].range.toLocaleString(uiLanguage() === 'en' ? 'en-US' : 'de-DE') + ' m · ' + costText(mode, undefined, p.freeCombat, p)
 export function attackDetails(p) {
   return (
     '<details><summary>Angriffe · ' +
@@ -51,7 +52,7 @@ export function attackDetails(p) {
           '<p><kbd class="key-hint">' +
           specialKey(i) +
           '</kbd> ' +
-          techniqueInfo(p.weapon, i, p.freeCombat) +
+          techniqueInfo(p.weapon, i, p.freeCombat, p) +
           '</p>',
       )
       .join('') +
@@ -59,7 +60,7 @@ export function attackDetails(p) {
     accuracy(p) +
     ' %. Geschick und Waffentalent erhöhen die Chance. Von oben erhältst du je halbem Meter Höhe einen weiteren Prozentpunkt bis maximal +5. Ohne Gegner schlägst oder schießt du in Blickrichtung. Auch dabei bezahlst du den angezeigten Einsatz.</p>' +
     '<p>Die Schadensprozente gelten gegen Monster. Flächenangriffe treffen weitere Monster in Sichtweite. Im PvP zählt die Angriffsdauer. Ein Waffentreffer kostet vor der Abwehr höchstens 35 % des maximalen Lebens. Die drei Plätze behalten ihre Abklingzeit beim Waffenwechsel. Standardangriff<span class="key-hint"> mit Leertaste</span> · ' +
-    standardInfo(p.weapon) +
+    standardInfo(p.weapon, p) +
     '.</p></details>'
   )
 }
@@ -71,6 +72,8 @@ export function strikepad(root, state, icon) {
   root.classList.toggle('indoors', !!p.room)
   if (
     root.dataset.mode !== mode ||
+    root.dataset.cost !== String(attackCost(p, mode)) ||
+    root.dataset.pause !== String(maneuverSeconds(p, techniques[mode][0])) ||
     root.dataset.will !== String(!!state.artActions) ||
     root.dataset.layout !== String(classic) ||
     root.dataset.free !== String(!!p.freeCombat)
@@ -78,10 +81,12 @@ export function strikepad(root, state, icon) {
     root.dataset.layout = String(classic)
     root.dataset.free = String(!!p.freeCombat)
     root.dataset.mode = mode
+    root.dataset.cost = String(attackCost(p, mode))
+    root.dataset.pause = String(maneuverSeconds(p, techniques[mode][0]))
     root.dataset.will = String(!!state.artActions)
     root.innerHTML =
       '<button data-act="1" aria-label="Standardangriff" title="Standardangriff · Leertaste · ' +
-      standardInfo(mode) +
+      standardInfo(mode, state.me) +
       '">' +
       icon(weaponArt[mode] || 'bad') +
       '</button>' +
@@ -91,7 +96,7 @@ export function strikepad(root, state, icon) {
             '<button data-op="strike" data-item="' +
             i +
             '" title="' +
-            techniqueInfo(mode, i, p.freeCombat) +
+            techniqueInfo(mode, i, p.freeCombat, p) +
             '" aria-label="' +
             t.name +
             '"><svg viewBox="0 0 24 24"><path d="' +
@@ -141,7 +146,7 @@ export function strikepad(root, state, icon) {
         : mode === 'magic'
           ? !p.freeCombat && !p.bag.herb
             ? 'Kraut'
-            : p.mp < t.sp
+            : p.mp < attackCost(p, mode, t)
               ? 'Mana'
               : ''
           : !p.freeCombat && weapons[mode].group === 'ranged' && !availableSupply(p, 'arrow')
@@ -159,7 +164,7 @@ export function strikepad(root, state, icon) {
     if (b.dataset.timer !== display) b.dataset.timer = display
     b.disabled = !!b.dataset.timer
     b.classList.toggle('area', !!t.area)
-    b.style.setProperty('--ready', Math.max(0, 1 - delay / t.seconds) + 'turn')
+    b.style.setProperty('--ready', Math.max(0, 1 - delay / maneuverSeconds(p, t)) + 'turn')
   }
   root.children[0].classList.toggle('busy', state.cool > 80 || inWater || meleeBlocked)
 }
@@ -238,7 +243,7 @@ export function primaryButton(root, state, symbol, text, icon, caption = '') {
   b.dataset.symbol = symbol || ''
   b.dataset.label = text
   b.dataset.act = symbol ? '0' : '1'
-  b.title = symbol ? text : 'Standardangriff · Leertaste · ' + standardInfo(mode)
+  b.title = symbol ? text : 'Standardangriff · Leertaste · ' + standardInfo(mode, state.me)
   b.setAttribute('aria-label', symbol ? text : 'Standardangriff')
   const art = symbol || weaponArt[mode] || 'bad'
   if (art !== b.dataset.art || b.dataset.hintKey !== (symbol ? 'E' : 'Leertaste')) {

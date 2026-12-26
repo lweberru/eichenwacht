@@ -1,3 +1,4 @@
+import { runeItems, runeScript } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
 import { combatModels, gradedWeapon } from './weaponGrades.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
@@ -471,7 +472,7 @@ function hexStr(n) {
 }
 
 function runePlate(runeId, w, h) {
-  const spec = RUNE_SCRIPTS[runeId]
+  const spec = RUNE_SCRIPTS[runeId] || runeScript(runeItems[runeId])
   if (!spec) return null
   if (!runeMatCache.has(runeId)) {
     let tex = null
