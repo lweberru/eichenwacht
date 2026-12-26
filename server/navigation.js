@@ -1,4 +1,5 @@
-import { clear, dist, localObjects, nearby } from '../client/world.js'
+import { airTime, mountAirTime, slope } from '../client/relief.js'
+import { clear, dist, localObjects, nearby, travelSpeed } from '../client/world.js'
 import { swimming, fishing, lakeEdge, bank, faceWater } from '../client/land.js'
 
 // A short search handles trees, rocks and houses. Only if a lake cuts
@@ -60,10 +61,39 @@ export function route(g, p, target, radius, avoid = [], coarse = false, allowLak
   for (let n = best; n.parent; n = n.parent) points.unshift({ x: n.x, z: n.z })
   return points
 }
+// Skip the wet waypoints only when one normal jump can reach a clear, dry bank.
+function jumpStream(g, r, goal) {
+  const { s } = r, { p } = s, { now } = g, ice = g.elements.ice
+  if (r.allowLake || r.crossingCheck > now || p.boat || p.room || s.saddle || s.art ||
+      p.sp < 14 || p.cooldowns?.leap > now || p.rootUntil > now || p.stunnedUntil > now ||
+      !swimming(goal, ice) || swimming(p, ice) || lakeEdge(goal.x, goal.z) < 0) return false
+  r.crossingCheck = now + 2500
+  const landing = r.path.find(q => !swimming(q, ice))
+  if (!landing) return false
+  const dx = landing.x - p.x, dz = landing.z - p.z, distance = dist(p, landing)
+  const duration = p.mount ? mountAirTime : airTime
+  const run = !(p.hidden > now || p.cloakUntil > now)
+  if (distance > (duration - 80) * travelSpeed(p, false, run, now) / 1000) return false
+  const obstacles = nearby(p, g.db.homes, Math.max(6, distance))
+  for (let d = 0; d < distance; d += 0.3) {
+    const q = { x: p.x + dx * d / distance, z: p.z + dz * d / distance }
+    if (!clear(q, obstacles, 0.36, true) || slope(q, dx, dz) > 0.7 || lakeEdge(q.x, q.z) < 0) return false
+  }
+  if (g.crossingRoll() >= (p.litUntil > now ? 0.9 : 0.65)) return false
+  g.handle(s, { op: 'leap' })
+  if (!(p.cooldowns?.leap > now)) return false
+  g.handle(s, { op: 'move', dx, dz, x: landing.x, z: landing.z, stop: 0, run })
+  r.crossingUntil = now + duration
+  r.path = null
+  r.check = null
+  return true
+}
+
 export function approach(g, r, target, stop = 1.84) {
   const s = r.s,
     p = s.p,
     now = g.now
+  if (r.crossingUntil > now) return false
   if (dist(p, target) <= stop) {
     halt(g, r)
     return true
@@ -120,6 +150,7 @@ export function approach(g, r, target, stop = 1.84) {
   }
   // Don't fall back to a straight swim if the local search had no dry step.
   if (!allowLake && !r.path.length && acrossLake(p, goal, g.elements.ice)) return false
+  if (jumpStream(g, r, goal)) return false
   g.handle(s, {
     op: 'move',
     dx: goal.x - p.x,
@@ -127,7 +158,7 @@ export function approach(g, r, target, stop = 1.84) {
     x: goal.x,
     z: goal.z,
     stop: goal === target ? stop * 0.8 : 0.01,
-    run: dist(target, p) > 12 && p.sp > 58,
+    run: dist(target, p) > 12 && p.sp > 58 && !(p.hidden > now || p.cloakUntil > now),
   })
   return false
 }

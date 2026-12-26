@@ -25,7 +25,7 @@ import { samePlane } from './instances.js'
 import { mission, occasion } from './agentChat.js'
 import { nearbyPlayer, recruit, pause } from './agentSocial.js'
 import { combatTime } from '../client/survival.js'
-import { study, martialAttack } from './agentMartial.js'
+import { study, martialAttack, avoidWatch } from './agentMartial.js'
 import { taunted } from './pursuit.js'
 
 const scraps = { wood: 'tree', ore: 'rock', resin: 'tree', shard: 'rock', herb: 'herb' }
@@ -84,6 +84,7 @@ export function decide(controller, r, a) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
   }
+  if (r.crossingUntil > now) return
   const portal = g.teams.portalFor(p)
   if (portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
       !s.art && !s.taming && !a.retrieval && !combatTime(p, now) && !(p.stunnedUntil > now)) {
@@ -136,6 +137,7 @@ export function decide(controller, r, a) {
   if (s.taming) return halt(g, r)
   if (r.detour > now) return
   if (now < s.next) return
+  if (p.karma < 0 && avoidWatch(g, r)) return
   if (r.blocked.size > 0) for (const [id, t] of r.blocked) if (t <= now) r.blocked.delete(id)
   r.onMission = false
   const full = maxima(p)

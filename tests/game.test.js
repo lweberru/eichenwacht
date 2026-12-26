@@ -306,9 +306,6 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
   p.book.push('ward')
   p.skills.magic = 8
   doIt({ op: 'cast', spell: 'ward' })
-  Object.assign(p, { x: 0, z: 30 })
-  Object.assign(b.p, { x: 1, z: 30 })
-  doIt({ op: 'steal', id: b.p.id })
   Object.assign(p, { x: 6, z: -2 })
   doIt({ op: 'sell', item: 'wood' })
   Object.assign(p, { x: river(0) - 3, z: 0, sp: 100 })
@@ -331,6 +328,10 @@ test('All 47 skills train through play. Attributes and derived values rise.', ()
     g.handle(a, { op: 'move', dx: 0, dz: 1 })
     g.tick(0.05, g.now + 50)
   }
+  // Train theft last: the watch now arrests outlaws riding through the market square.
+  Object.assign(p, { x: 0, z: 30 })
+  Object.assign(b.p, { x: 1, z: 30 })
+  doIt({ op: 'steal', id: b.p.id })
   assert.deepEqual(
     Object.keys(catalog).filter((k) => p.practice[k] === undefined),
     [],

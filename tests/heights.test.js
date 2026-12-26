@@ -340,3 +340,20 @@ test('Mounted riders can jump over rivers without dismounting, get a higher leap
   for (let i = 1; i <= 22; i++) g.tick(0.05, g.now + 50)
   assert.equal(p.mount, null)
 })
+
+test('A wet final step onto the bank keeps the flame, a short landing in the water saves only the remaining fuel', () => {
+  for (const reachedBank of [true, false]) {
+    const { g, a, p } = realm()
+    const until = g.now + 60000
+    Object.assign(p, { x: river(0) - 2.7, z: 0, litUntil: until })
+    g.handle(a, { op: 'leap' })
+    g.handle(a, { op: 'move', dx: 1, dz: 0 })
+    p.x = river(0) + (reachedBank ? 2.23 : 0)
+    assert.ok(swimming(p))
+    g.tick(0.05, g.now + 750)
+    assert.equal(swimming(p), !reachedBank)
+    g.tick(0.05, g.now + 150)
+    assert.equal(p.litUntil, reachedBank ? until : 0)
+    if (!reachedBank) assert.equal(p.torchLeft, until - g.now)
+  }
+})

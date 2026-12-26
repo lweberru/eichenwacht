@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Game } from '../server/game.js'
 import { monsterKarma } from '../server/karma.js'
+import { opportunities } from '../client/skillMenu.js'
 import { zones } from '../client/provinces.js'
 import { town, dist, nearby, clear } from '../client/world.js'
 
@@ -190,9 +191,13 @@ test('Invisible travellers evade the watch until a hostile action reveals them',
   assert.equal(watch.target, a.p.id)
   assert.ok(!a.p.invisibleUntil)
 })
-test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws can avoid or defeat them.', () => {
+test('Watchmen patrol fifteen walkable routes and spare lawful visitors. Outlaws can avoid or defeat them.', () => {
   const { g, a, b, tick, watch, guard } = setUp()
-  assert.equal(g.watch.posts.length, 8)
+  assert.equal(g.watch.posts.length, 15)
+  for (const m of g.watch.posts) {
+    assert.ok(m.max >= 2800 && m.max <= 4725)
+    assert.ok(g.watch.posts.filter(o => o.town === m.town).length >= 2)
+  }
   assert.equal(new Set(g.watch.posts.map((m) => m.town.name)).size, 7)
   for (const m of g.watch.posts) {
     for (let i = 0; i <= 20; i++) {
@@ -205,7 +210,7 @@ test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws c
     }
   }
   Object.assign(b.p, watch.start)
-  Object.assign(a.p, { x: 0, z: 0, karma: -55 })
+  Object.assign(a.p, { x: 0, z: 0, karma: 0 })
   for (let i = 0; i < 100; i++) tick()
   assert.ok(!watch.target && dist(watch, watch.start) > 1)
   guard()
@@ -214,7 +219,7 @@ test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws c
   g.handle(a, { op: 'act', key: 1, id: watch.id })
   finishFlights(g)
   assert.ok(watch.hp < watch.max)
-  g.hit(a.p, watch, 800)
+  g.hit(a.p, watch, watch.max)
   assert.ok(watch.hp <= 0)
   assert.equal(a.p.karma, -61)
   const due = g.now + 180000
@@ -237,6 +242,40 @@ test('Watchmen patrol eight walkable routes and spare lawful visitors. Outlaws c
   tick()
   assert.equal(watch.target, a.p.id)
 })
+test('Each town centre has a champion-strength guard who recognizes negative karma and honours safe conduct', () => {
+  const { g, a } = setUp()
+  const towns = new Set(g.watch.posts.map(m => m.town))
+  for (const town of towns) {
+    Object.assign(a.p, { x: town.x, z: town.z, karma: -1, pardonUntil: g.now + 1000 })
+    g.watch.tick(0.05)
+    assert.ok(!g.watch.posts.some(m => m.target === a.p.id))
+    g.now += 1100
+    g.watch.tick(0.05)
+    assert.ok(g.watch.posts.some(m => m.town === town && m.target === a.p.id), town.name)
+  }
+})
+
+test('A chase continues far from the original beat, then ends on escape or at the boundary', () => {
+  const { g, a, b } = setUp()
+  const m = g.watch.posts[3] // Goldhain
+  Object.assign(a.p, m.start, { karma: -5 })
+  g.watch.tick(0.05)
+  assert.equal(m.target, a.p.id)
+  Object.assign(m, { x: -122, z: 224 })
+  Object.assign(a.p, { x: -122, z: 197 })
+  Object.assign(b.p, { x: -122, z: 225, karma: -10 })
+  assert.ok(dist(a.p, m.base) > 26 && dist(a.p, m) === 27)
+  g.watch.tick(0.05)
+  assert.equal(m.target, a.p.id)
+  a.p.z = 190
+  g.watch.tick(0.05)
+  assert.equal(m.target, b.p.id)
+  Object.assign(m, { x: -122, z: 250 })
+  Object.assign(b.p, { x: -122, z: 253 })
+  g.watch.tick(0.05)
+  assert.equal(m.target, null)
+})
+
 test('Arrest replaces death, locks gameplay across reload and charges bail only once. Safe conduct expires.', () => {
   const { g, a, b, guard, watch, tick } = setUp()
   guard()
@@ -288,7 +327,7 @@ test('A prisoner without enough gold waits three minutes including offline time,
 test('Town protection works both ways for outlaws across all settlements, districts and ports even with a dead guard', () => {
   const { g, a, b, act, guard, watch } = setUp()
   guard()
-  g.hit(a.p, watch, 800)
+  g.hit(a.p, watch, watch.max)
   assert.equal(watch.hp, 0)
   const deny = (s, v) => {
     const before = [v.p.hp, v.p.bag.gold, v.p.karma, s.p.karma, s.p.mp, s.p.sp]
@@ -328,4 +367,29 @@ test('Town protection works both ways for outlaws across all settlements, distri
   act(b, { op: 'cast', spell: 'fire', id: a.p.id })
   finishFlights(g)
   assert.ok(a.p.hp < 100)
+})
+
+test('Outlaws can sneak past a post, but proximity, sprinting and active pursuit prevent hiding', () => {
+  const { g, a, act, tick, watch } = setUp()
+  const p = a.p
+  Object.assign(p, { x: 4, z: 11, karma: -5 })
+  const hide = () => act(a, { op: 'skill', skill: 'hide' })
+  const offered = () => opportunities(g.snapshot(a)).some(entry => entry.item === 'hide')
+  assert.ok(offered())
+  hide()
+  tick()
+  assert.ok(p.hidden > g.now && !watch.target)
+  Object.assign(p, watch.start)
+  tick()
+  assert.ok(!p.hidden && watch.target === p.id && !offered())
+  g.now += 1300
+  hide()
+  assert.ok(!p.hidden)
+  const other = setUp()
+  Object.assign(other.a.p, { x: 1, z: 0, karma: -1 })
+  other.act(other.a, { op: 'skill', skill: 'hide' })
+  assert.ok(other.a.p.hidden > other.g.now)
+  other.act(other.a, { op: 'move', dx: 1, dz: 0, run: true })
+  other.tick()
+  assert.ok(!other.a.p.hidden && other.g.watch.posts.some(m => m.target === other.a.p.id))
 })

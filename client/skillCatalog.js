@@ -182,7 +182,7 @@ export const groups = {
     hide: [
       'Verbergen',
       'dex',
-      'In der Wildnis verstecken. Gewöhnliche Monster verlieren deine Spur 10 bis 35 Sekunden. Andere Spieler sehen dich.',
+      'Verbirg dich 10 bis 35 Sekunden vor Monstern. Mit negativem Karma kannst du vor der Entdeckung im Ort zu Fuß schleichen. Halte mehr als 2 m Abstand zur Wache.',
       'Verstecken',
     ],
     stealth: [

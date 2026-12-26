@@ -730,7 +730,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 
 **Schutz in Orten.** Für einen Angriff oder Diebstahl zwischen Spielern müssen beide außerhalb von Schutzzonen sein und PvP muss aktiviert sein. Das gilt auch bei negativem Karma und an unbesetzten Wachposten. An der Ortsgrenze kannst du weder hinein- noch hinausschießen.
 
-**Patrouillen.** In jedem Ort geht eine Wache Streife, in Goldhain eine zweite am Schloss. Bei negativem Karma kannst du einen Bogen um sie machen. Eine Wache bemerkt dich auf etwa sechs Meter und warnt dich vor dem ersten Schlag. Du kannst fliehen oder dich gegen deinen Verfolger wehren. Wachen haben 560 Leben. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
+**Patrouillen.** In jedem der sieben Orte gehen zwei Wachen Streife, in Goldhain kommt die Schlosswache hinzu. Bei negativem Karma erkennt dich eine Wache innerhalb von zwölf Metern im selben Ort und warnt dich vor dem ersten Schlag. Sie sprintet kurz auf dich zu. Du kannst dich wehren, auf mehr als 30 Meter Abstand kommen oder den Ort verlassen. Für KI-Figuren gelten dieselben Regeln. Jede Wache hat 3.600 Leben und 48 Grundschaden. Nach einem Sieg bleibt der Posten drei Minuten frei, dann kehrt die Wache mit vollem Leben zurück. Die Frist überdauert einen Serverneustart.
 
 ![Stadtwache von Lichtfurt mit vollen Lebenspunkten nach ihrer Rückkehr](docs/Stadtwache.jpg)
 
@@ -829,7 +829,7 @@ Die Bewegungen starten automatisch. In der Ich-Perspektive siehst du die eigenen
 ![Spur und verfügbare Aktionen im Gelände](docs/Fertigkeiten.jpg)
 
 - **Spuren suchen** legt eine sichtbare Pfotenspur zum gefundenen Ziel. Die Spur folgt ihm je nach Rang 45 bis 90 Sekunden. **Vermessen** kann dich eine Minute zu einer Truhe führen. Die gepunktete Linie auf der Karte zeigt ebenfalls die Richtung. Um Felsen und Gebäude musst du selbst herumgehen.
-- **Verbergen & schleichen** verbirgt dich in der Wildnis vor gewöhnlichen Monstern. Gehe ohne Sprint weiter. Alle zwei Meter übst du Schleichen. Sprinten bricht das Verbergen ab.
+- **Verbergen & schleichen** verbirgt dich in der Wildnis vor gewöhnlichen Monstern. Mit negativem Karma kannst du dich auch im Ort zu Fuß verbergen, solange dich keine Wache verfolgt. Halte mehr als zwei Meter Abstand zur Wache. Gehe ohne Sprint weiter. Alle zwei Meter übst du Schleichen. Sprinten bricht das Verbergen ab.
 - **Runen schreiben** geht mit einem Mondsplitter aus dem Bergbau und einem Sternkraut über **Skills → Rune schreiben**, **K → Inschriftenkunde** oder **C → Reiserune**. In einer Schutzzone kannst du über **M** mit der Rune zu einem anderen geschützten Ort reisen.
 - **Kochen** braucht ein brennendes Lagerfeuer in höchstens drei Metern Entfernung oder Zugang zu einem Hausofen. Am Markt kannst du für einen Dietrich ein **Übungsschloss** öffnen. Dafür erhältst du Übung, jedoch kein Gold.
 - **Stehlen** erscheint bei aktivem PvP in der Wildnis neben einer sichtbaren fremden Onlinefigur in höchstens 2,3 m Abstand. Wähle **Skills → Stehlen** und Gold, Holz oder Eisenerz. Mit **T** versuchst du Gold zu nehmen. Je nach Rang sind es höchstens 3 bis 8 Gold oder ein bis zwei Rohstoffe. Ein Erfolg bringt 10 Kopfgeld und löst Kampf aus. Danach musst du 30 Sekunden warten. Das Opfer ist zwei Minuten vor weiterem Diebstahl geschützt. Team, Gilde, Ausrüstung und alle anderen Gegenstände sind ausgeschlossen.
@@ -894,7 +894,7 @@ Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp So
 * **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Alle Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
 * **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
 * **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
-* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
+* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er hat 1.000 Leben und verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
 
 ## Weltereignisse
 
@@ -1003,6 +1003,8 @@ Reguläre Gegner leben in Gruppen. Im Nachtforst streifen Wölfe und Bären, im 
 Der Browser merkt sich zusätzlich die aufgedeckten Felder der jeweiligen Figur und Ebene im lokalen Speicher. Beim Wiedereinstieg erscheint die bekannte Karte schon während des Abgleichs. Der Server liefert sie auch bei leerem oder gesperrtem Browserspeicher. Bis zum ersten Empfang steht dann „Karte wird geladen …“. Der Dunst am Horizont und die kürzere Sicht bei Nacht ändern den gespeicherten Erkundungsstand nicht.
 
 Ein voller Tag dauert 24 Minuten. Von 03 bis 21 Uhr ist es hell, von 22 bis 02 Uhr dunkel. Morgen- und Abenddämmerung dauern je eine echte Minute. Die Wetterautomatik prüft alle zwei Minuten das Wetter. In 40 Minuten gibt es 26 Minuten Sonne, je sechs Minuten Wind und Regen sowie zwei Minuten Gewitter. Die manuelle Wetterwahl durch Admins hat Vorrang.
+
+Landest du nach einem Sprung über einen Bach am Ufer, bleibt die Fackel an. Beim Schwimmen erlischt sie. Die restliche Brenndauer bleibt erhalten. KI-Figuren springen gelegentlich über schmale Bäche und schwimmen über breitere Abschnitte.
 
 Nachts sinkt der Erkundungsradius von 19 auf 9 m. Im Dungeon beträgt er 6 m. **L** oder **I → Fackel → Anzünden** gibt dir 10 m zusätzliche Reichweite an der Oberfläche, unter Tage 9 m. Kartografie erhöht den Radius weiter. Eine Fackel brennt sechs Minuten. Beim Löschen oder Schwimmen bleibt die Restzeit erhalten. Im Handwerk ergeben ein Holz und ein Glutharz mindestens zwei Fackeln. Am Markt kostet eine Fackel 7 Gold.
 
@@ -1288,7 +1290,7 @@ Admins können zum Beispiel mit `/tp Hof Lindenacker` in den Hof reisen. `/tp So
 * **Ernte**. Steig ab und benutze zweimal nacheinander dasselbe Feldstück. Dafür gibt es **E**, die Aktionstaste oder **Alle Aktionen → Getreide ernten**. Jeder Griff kostet 4 Ausdauer. Der zweite bringt je nach Kräuterkunde 2 bis 4 Getreide und kostet **12 Karma**. Nach 15 Minuten ist das Stück wieder reif.
 * **Weide**. Wähle eine Kuh oder ein Schwein gezielt an und bestätige mit einem zweiten Klick, einem zweiten Tippen oder der Angriffstaste. Eine Kuh bringt 3 Rohfleisch und kostet **24 Karma**, ein Schwein bringt 2 Rohfleisch und kostet **18 Karma**. Tiere kehren nach 10 Minuten zurück. Ohne Zielwahl treffen normale Angriffe und Flächenschaden das Vieh nicht.
 * **Kochen**. Am brennenden Lagerfeuer oder Hausofen werden 2 Getreide zu Landbrot, 1 Rohfleisch und 1 Sternkraut zu Braten. Beide Gerichte füllen die Ausdauer und heilen 18 bzw. 24 Leben zuzüglich Kochbonus.
-* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
+* **Erwischt**. Der Bauer bemerkt eine Ernte oder einen Treffer aus bis zu 16 m, wenn er freie Sicht hat. Er hat 1.000 Leben und verfolgt dich im Umkreis des Hofs. Bei einer Niederlage kommst du wie bei der Wache in Haft, behältst dein Gepäck und kannst warten oder dich freikaufen. Den Bauern zu töten kostet 45 Karma. Er kehrt nach 3 Minuten zurück. Den Rufverlust gibt es auch ohne Zeugen. Erfolgreicher Taschendiebstahl kostet ebenfalls 12 Karma.
 
 ## Weltereignisse verwalten
 

@@ -1,5 +1,5 @@
 import { rank } from './progression.js'
-import { town, dist } from './world.js'
+import { town, dist, safe } from './world.js'
 import { swimming } from './land.js'
 import { depthAt } from './depths.js'
 
@@ -16,6 +16,12 @@ export const campChance = (p, weather) =>
     { sun: 85, wind: 65, rain: 40, storm: 15 }[weather] + Math.floor(rank(p, 'firemaking') * 0.65),
   )
 export const atFire = (p, now) => p.fire?.until > now && dist(p, p.fire) <= 3
+export function canHide(p, now) {
+  if (p.hidden > now || p.invisibleUntil > now || p.cloakUntil > now ||
+      p.hideBlockedUntil > now || now - (p.lastHit || 0) < 6000) return false
+  return !safe(p) || (p.karma < 0 && !p.mount && !p.boat && !p.room && !p.trip &&
+    !(p.watchUntil > now) && !!town(p))
+}
 export function combatTime(p, now) {
   if (p.death || p.jail) return 0
   if (town(p)) return Math.max(0, (p.watchUntil || 0) - now)

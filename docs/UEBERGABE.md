@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Stadtwachen und Speicherverwaltung · 1.3.33
+
+`server/watch.js` belässt die acht alten Posten an ihren Indizes, damit gespeicherte Rückkehrzeiten stimmen. Sieben Marktstreifen kommen hinzu. Erkennung bis zwölf Meter, Verfolgung bis 30 Meter innerhalb derselben Ortszone, 2,5 Sekunden Antritt, 3.600 Leben und 48 Grundschaden. Die Regeln gelten auch für KI-Figuren. Tests in `tests/justice.test.js` und `tests/agents.test.js`. Beim persönlichen Test auf freies Geleit nach einer Haft achten.
+
+Die Wache entdeckt Schleichende auf zwei Meter. `canHide` in `client/survival.js` gilt für Menü und Server. `avoidWatch` in `server/agentMartial.js` lässt einen Versuch pro Minute zu, mit 50 % vor und 25 % nach Entdeckung. `jumpStream` in `server/navigation.js` nutzt die normale Sprungaktion mit 65 % Chance, bei Licht 90 %. `server/game.js` lässt der Fackel beim Landen 150 ms für den Schritt ans Ufer. Bauern haben 1.000 Leben und regenerieren nach Kampfpause entsprechend schneller.
+
+Die [automatische Speicherbereinigung](../infra/README.md#speicher-bei-versionswechseln) verwendet `infra/release-store.mjs`, den privaten OpenTofu-Ablauf und `infra/activate.sh`. Das Modul muss vor dem Empfang installiert und die erwartete Kennung auch an die Aktivierung übergeben werden. `tests/releaseStore.test.js` prüft die Auswahl und Abbrüche in temporären Ordnern. Historische Platzangaben unten beziehen sich auf die damaligen Installationen.
+
 ## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32
 
 Der Verlauf in `client/hudChat.js` folgt Größenänderungen auch nach einem zunächst ausgeblendeten HUD. Bei manuellem Hochscrollen pausiert das Nachführen bis zum eigenen Senden oder bis zur Rückkehr ans Ende. `server/teams.js` markiert KI-Teammitglieder für die Namensschaltflächen. `server/agentChat.js` beantwortet kurze Teamfragen lokal. Nur explizite Anreden starten freie Gespräche. Getestet mit `tests/translation.test.js`, `tests/agents.test.js` und in isolierten Touch-Sitzungen mit simuliertem Modelldienst.
@@ -204,7 +212,7 @@ Am **26. Dezember 2026** ging **1.3.30** aus [c00e9e5](https://github.com/lweber
 
 Sicherungen mit Prüfsummen vor und nach dem Neustart sowie Ladeprobe bestanden. Die verglichenen Rollen, Fertigkeiten, Ausrüstungs- und Kartendaten blieben erhalten. Ein Rucksack wich bei gleichzeitiger Spielaktivität ab. Beide Stände blieben erhalten.
 
-**Vor dem nächsten Update freien Platz prüfen.** Beim ersten Entpacken war die Systemplatte voll. Die unvollständige Kopie wurde entfernt. Identische Pressemedien in den sechs ältesten inaktiven Releases teilen sich nun Hardlinks. Alle Medienprüfsummen blieben gleich. Alte Mediendateien nur durch neue Dateien ersetzen, nie direkt überschreiben. Nach dem Update waren noch rund 961 MiB frei.
+**Früherer Speicherengpass.** Beim ersten Entpacken war die Systemplatte voll. Die unvollständige Kopie wurde entfernt. Identische Pressemedien in den sechs ältesten inaktiven Releases teilen sich nun Hardlinks. Alle Medienprüfsummen blieben gleich. Alte Mediendateien nur durch neue Dateien ersetzen, nie direkt überschreiben. Nach dem Update waren noch rund 961 MiB frei.
 
 ### Runenwörter und Einführung · 1.3.29
 

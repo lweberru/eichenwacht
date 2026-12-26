@@ -29,7 +29,7 @@ export class Farmsteads {
           i,
         })
       }
-      spawn('farmer', 'Bauer ' + f.owner, -1, -2, 225, 0)
+      spawn('farmer', 'Bauer ' + f.owner, -1, -2, 1000, 0)
       spawn('cow', 'Kuh', 4, -2, 85, 1)
       spawn('cow', 'Kuh', 8, 2, 85, 2)
       spawn('pig', 'Schwein', 4, 2, 47, 3)
@@ -132,7 +132,7 @@ export class Farmsteads {
         Object.assign(m, m.home, { hp: m.max })
       }
       if (m.stunnedUntil > g.now) continue
-      if (m.hp < m.max && !m.target && g.now - m.hit > 12000) m.hp = Math.min(m.max, m.hp + g.healing(m, dt * 4))
+      if (m.hp < m.max && !m.target && g.now - m.hit > 12000) m.hp = Math.min(m.max, m.hp + g.healing(m, dt * (m.type === 'farmer' ? 18 : 4)))
       let q = m.target && g.online.get(m.target)?.p
       if (m.target && (!this.sees(m, q) || g.now > m.until)) {
         delete m.target

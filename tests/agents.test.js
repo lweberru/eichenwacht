@@ -4,7 +4,8 @@ import { depths, depthAt } from '../client/depths.js'
 import { Game } from '../server/game.js'
 import { biases, storyLimit } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
-import { markets, price, recipes, dist } from '../client/world.js'
+import { approach } from '../server/navigation.js'
+import { river, markets, price, recipes, dist } from '../client/world.js'
 import { lakeEdge, swimming, bank } from '../client/land.js'
 import { biographer, parseBiography } from '../server/biography.js'
 import { chooseWeapon, outfit, nextProject, maneuver, shortages } from '../server/agentGear.js'
@@ -45,6 +46,26 @@ function setup(spawns = [], rules) {
   }
   return { g, r, s, p, join, step }
 }
+test('A red AI sprinting past the watch is intercepted, just like a human player', () => {
+  const { g, p, join } = setup([], { martial: true })
+  const visitor = join('Vera').p
+  for (const actor of [p, visitor]) {
+    const guard = g.watch.posts[0]
+    Object.assign(guard, guard.start, { target: null, attackAt: 0 })
+    Object.assign(actor, { x: 2.5, z: 18, karma: -1, hp: 100 })
+    for (let i = 0; i < 32 && actor.hp === 100; i++) {
+      g.now += 50
+      actor.z -= 0.44
+      g.watch.tick(0.05)
+    }
+    assert.equal(guard.target, actor.id)
+    assert.ok(actor.hp < 100)
+    Object.assign(actor, { x: 0, z: 23 })
+    g.watch.tick(0.05)
+    assert.equal(guard.target, null)
+  }
+})
+
 const model = {
   OPENAI_API_KEY: 'fake',
   OPENAI_MODEL: 'test',
@@ -917,4 +938,56 @@ test('Teamchat meldet Wartezeiten privat und verwirft eine verspätete Antwort n
   await settle()
   assert.ok(!caller.messages.some(m => m.chat === 'Ja, dort lebe ich.'))
   assert.ok(!other.messages.some(m => m.chat || m.log?.includes('beschäftigt')))
+})
+
+test('Agents sometimes hide before entering a patrol and cannot retry a failed choice every tick', () => {
+  for (const roll of [0, 0.99]) {
+    const { g, r, p, step } = setup([], { martial: true })
+    Object.assign(p, { x: 0, z: -16, karma: -1 })
+    p.skills.stealth = 30
+    let attempts = 0
+    g.watchRoll = () => { attempts++; return roll }
+    step(350)
+    assert.equal(attempts, 1)
+    assert.equal(p.hidden > g.now, roll === 0)
+    if (roll === 0) assert.ok(!r.s.run)
+    step(350)
+    assert.equal(attempts, 1)
+  }
+})
+
+test('AI invisibility during pursuit requires a learned spell and pays the real costs', () => {
+  for (const lily of [0, 1]) {
+    const { g, p, step } = setup([], { martial: true })
+    Object.assign(p, { x: 0, z: 11, karma: -1, weapon: 'magic', mp: 100, book: ['invisible'] })
+    p.skills.magic = 100
+    Object.assign(p.bag, { lily, dew: 1 })
+    g.watchRoll = () => 0
+    g.watch.tick(0.05)
+    assert.ok(p.watchUntil > g.now)
+    step(350)
+    g.watch.tick(0.05)
+    assert.equal(p.invisibleUntil > g.now, !!lily)
+    assert.equal(g.watch.posts.some(m => m.target === p.id), !lily)
+    if (lily) {
+      assert.equal(p.mp, 68)
+      assert.ok(!p.bag.lily && !p.bag.dew && p.cooldowns.invisible > g.now)
+    }
+  }
+})
+
+test('An AI can jump or swim at the same stream and saves its jump when the crossing is too wide', () => {
+  for (const [z, offset, roll, jump] of [[12, 2.67, 0, true], [12, 2.67, 0.99, false], [-193, 3.38, 0, false]]) {
+    const { g, p, r } = setup()
+    const x = river(z)
+    Object.assign(p, { x: x - offset, z, sp: 100, litUntil: g.now + 60000 })
+    g.crossingRoll = () => roll
+    r.next = g.now + 300 // Normal decision interval before the next task can change course.
+    approach(g, r, { x: x + offset + 5, z }, 1)
+    assert.equal(r.crossingUntil > g.now, jump)
+    for (let i = 0; i < 17; i++) g.tick(0.05, g.now + 50)
+    assert.equal(p.litUntil > g.now, jump)
+    if (jump) assert.ok(!swimming(p) && p.x > x && !p.swimMeters && p.cooldowns.leap > g.now)
+    else assert.ok(p.swimMeters > 0)
+  }
 })

@@ -4,7 +4,7 @@ import { maxima } from '../client/progression.js'
 import { invisible, shownKarma, changeKarma } from './karma.js'
 import { pursue } from './pursuit.js'
 
-// One short beat per settlement, plus a second at the royal castle.
+// Keep old indices stable: persisted respawn times refer to watch-0 through watch-7.
 // Both endpoints and the intervening path must be walkable.
 const beats = [
   [0, 11, 0, 18],
@@ -15,8 +15,17 @@ const beats = [
   [-253, -56, -253, -61],
   [-492, -53, -500, -53],
   [-315, -517, -307, -517],
+  // Market streets in settlement order. Goldhain also keeps the castle post.
+  [-3, -2, 5, -2],
+  [-64, -267, -64, -259],
+  [225, 86, 233, 86],
+  [-122, 207, -122, 215],
+  [-257, -70, -249, -70],
+  [-496, -44, -488, -44],
+  [-315, -512, -315, -504],
 ]
-const health = 560,
+const health = 3600,
+  strike = 48,
   respawnTime = 180000
 const stop = (s) =>
   Object.assign(s, {
@@ -63,9 +72,9 @@ export class Watch {
       !p.room &&
       shownKarma(p, now) < 0 &&
       !invisible(p, now) &&
+      (!(p.hidden > now) || p.mount || dist(p, m) <= 2) &&
       !(p.pardonUntil > now) &&
-      town(p) === m.town &&
-      dist(p, m.base) <= 13
+      town(p) === m.town
     )
   }
   target(p, m) {
@@ -159,26 +168,34 @@ export class Watch {
         continue
       }
       if (m.stunnedUntil > now) continue
-      const q = wanted
-        .filter((p) => this.wanted(p, m) && dist(p, m) < (p.id === m.target ? 10 : 6))
-        .sort((a, b) => dist(a, m) - dist(b, m))[0]
+      // Stick with a pursuit. Two outlaws crossing must not keep restarting the warning.
+      const current = wanted.find(p => p.id === m.target)
+      const q = current && this.wanted(current, m) && dist(current, m) <= 30
+        ? current
+        : wanted.filter(p => this.wanted(p, m) && dist(p, m) <= 12)
+          .sort((a, b) => dist(a, m) - dist(b, m))[0]
       if (q) {
         if (m.target !== q.id) {
-          m.attackAt = now + 1200
+          m.attackAt = Math.max(m.attackAt || 0, now + 350)
+          m.chargeUntil = now + 2500
           g.note(q, 'Halt! Die Stadtwache verfolgt dich. Flieh aus ihrem Sichtbereich!', 'bad')
         }
+        q.hidden = 0
         m.target = q.id
         q.watchUntil = now + 3000
         if (dist(m, q) <= 2.05) {
           m.a = Math.atan2(q.x - m.x, q.z - m.z)
           if (now >= m.attackAt) {
-            const damage = g.damage(q, 29, false, 0.55)
+            const damage = g.damage(q, strike, false, 0.55)
             m.attackAt = now + 1450
             if (g.war?.dodge(q, false, false)) continue
             g.event(m, 'swing', q, Math.min(damage, q.hp), { weapon: 'blade', slot: 0, ms: 1020 })
-            g.hurt(q, 29, m, false, 0.55)
+            g.hurt(q, strike, m, false, 0.55)
           }
-        } else pursue(g, m, q, q, dt * 4.8 * (m.slow > now ? 0.45 : 1))
+        } else {
+          const speed = now < m.chargeUntil ? 10.2 : 7.2
+          pursue(g, m, q, q, dt * speed * (m.slow > now ? 0.45 : 1))
+        }
       } else {
         m.target = null
         if (m.hp < health && now - m.hurtAt > 12000) m.hp = Math.min(health, m.hp + g.healing(m, dt * 28))

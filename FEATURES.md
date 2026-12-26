@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.32 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.33 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Stadtwachen und automatische Bereinigung · 1.3.33 · 26. Dezember 2026
+
+- Alle sieben Ortszentren erhalten eine weitere Patrouille. Die 15 Wachen haben je 3.600 Leben und 48 Grundschaden. Sie erkennen Geächtete bis zwölf Meter im selben Ort, sprinten kurz und behalten das Ziel bis 30 Meter Abstand. Verkleidung, Unsichtbarkeit und freies Geleit bleiben wirksam.
+- Geächtete können sich vor Entdeckung zu Fuß verbergen. Wachen erkennen Schleichende auf zwei Meter. Rote KI-Figuren versuchen gelegentlich zu schleichen oder mit den regulären Kosten Unsichtbarkeit oder Schattenmantel zu nutzen.
+- Die Fackel bleibt bei knapper Landung am Ufer an. KI-Figuren springen gelegentlich über schmale Bäche, wenn ein sicherer Landeplatz erreichbar ist. Bauern haben 1.000 Leben bei unverändertem Schaden.
+- Der [Releasewechsel](infra/README.md) hält nach erfolgreichem Start zwei vorherige Versionen für die Wiederherstellung vor. Vor dem Entpacken wird Speicher freigegeben und eine Reserve von 1 GiB eingeplant. Spielstände, Sicherungen und Sprachmodelle sind ausgenommen.
 
 ## Waffenrunen, Teamchat und deutsche Stimmen · 1.3.32 · 26. Dezember 2026
 
@@ -471,7 +478,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Sprachausgabe | Standardmäßig aktiv für NPCs und eigene Texte. Feste deutsche und englische Serverstimmen für die Bewohner, den Erzähler und den Tresen. Die Stimme bleibt bei Folgeauftrag und Wiederholung beim Auftraggeber. Bei der Abgabe antwortet die angesprochene Person. Kurze Grüße mit stummem Sprachkontext. Musik und Wetter treten während der Wiedergabe zurück. Versionsabhängiger MP3-Cache, Tempo und Wiederholung. Vorlesen am Hof, im freien Gespräch, bei Aufträgen, beim Öffnen des aktuellen Hauptziels und am Tresen. Frühere Kapitel und Gesprächszeilen erneut anhören | [Sprachausgabe](README.md#sprachausgabe), Porträt, O |
 | Konten | Registrieren, Anmelden, Abmelden, bis zu sechs getrennte Figuren je Konto, fünf Akzentfarben, Figurenwechsel, Umbenennen, eigene Figuren oder Konto löschen, Übernahme alter Browserfiguren | Start, O |
 | Karma | Start bei +10. Deutlich langsamerer Aufbau über starke Gegner, Aufträge, Ereignisse und Gepäckrückgabe. Negative Handlungen wie PvP gegen Gute (−100), Wachen töten (−60), Bauern/Vieh/friedliche Wildtiere töten (−45/−24/−18/−6), Diebstahl (−12), fremdes Gepäck plündern (−15), fremde Boote anzünden (−18) und Waldbrand (−4) senken den Ruf. Unter null sind Figur, Name und Kartenmarkierung für andere rot. | [Karma und Stadtwachen](README.md#karma-und-stadtwachen), F2 |
-| Stadtwachen | Acht Patrouillen in sieben Orten. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
+| Stadtwachen | Zwei Patrouillen pro Ort und die Schlosswache in Goldhain. Wachen verfolgen Geächtete und kehren drei Minuten nach ihrem Tod zurück. In allen Orten bleiben alle Figuren vor PvP und Diebstahl geschützt, auch über die Ortsgrenze und bei unbesetztem Posten. | Siedlungen |
 | Haft | Festnahme ohne Tod und Verlust. Drei Minuten einschließlich Offlinezeit oder 60 Gold. Anschließend zwei Minuten Schutz vor Wachen. Haft und Rückkehrzeiten überdauern Neustarts. | Kerker, Freikaufen |
 | Tarnzauber | Unsichtbarkeit für zwölf Sekunden gegenüber Spielern, Wachen und Monstern. Verkleidung täuscht Wachen und Mitspieler 90 Sekunden lang, auch in der Rangliste. | Alrik, B, 0 |
 | Gemeinsames Spiel | Echtzeitbewegung, Weltchat, gemeinsame Ressourcen, Handel und Monster, gegenseitige Heilung, Schutzgebiete, optionales PvP, Diebstahl und Kopfgeld | Enter, E, T, B |

@@ -4,11 +4,11 @@ import { catalog, manuals } from '../client/martialEconomy.js'
 import { artCooldown } from '../client/martialRack.js'
 import { inClass, teacherFor } from '../client/academy.js'
 import { maxima, rank, weapons } from '../client/progression.js'
-import { combatTime } from '../client/survival.js'
+import { combatTime, canHide } from '../client/survival.js'
 import { remaining, taunt } from '../client/combat.js'
 import { activeEnchants, spellMana } from '../client/enchanting.js'
-import { dist, markets, spells } from '../client/world.js'
-import { invisible } from './karma.js'
+import { dist, markets, spells, town } from '../client/world.js'
+import { invisible, shownKarma } from './karma.js'
 import { approach, halt } from './navigation.js'
 import { teamTarget } from './warrior.js'
 
@@ -86,13 +86,45 @@ export function study(g, r, unblocked) {
   return false
 }
 
+const learned = (q, key) => q.book.includes(key) && rank(q, 'magic') >= spells[key].level
+const stocked = (q, key) => q.mp >= spellMana(spells[key], activeEnchants(q)) &&
+  Object.entries(spells[key].cost).every(([k, n]) => q.bag[k] >= n)
+
+// Roll once on approach, never on every AI tick. Use the same paid actions as a human.
+export function avoidWatch(g, r) {
+  const { s } = r, { p } = s, { now } = g
+  if (r.watchDecision > now || p.mount || p.boat || p.pardonUntil > now || p.hidden > now ||
+      invisible(p, now) || shownKarma(p, now) >= 0 || p.silencedUntil > now) return false
+  const place = town(p)
+  if (!place || !g.watch.posts.some(m => m.town === place && m.hp > 0 && dist(p, m) <= 16)) return false
+  r.watchDecision = now + 60000
+  const seen = p.watchUntil > now
+  if (g.watchRoll() >= (seen ? 0.25 : 0.5)) return false
+  if (!seen && canHide(p, now) && (rank(p, 'stealth') >= 25 || p.weapon !== 'magic')) {
+    g.handle(s, { op: 'skill', skill: 'hide' })
+    if (p.hidden > now) {
+      if (s.run) g.handle(s, { op: 'move', dx: s.dx, dz: s.dz, ...s.goal, run: false })
+      r.task = 'Schleicht an der Wache vorbei'
+      return true
+    }
+  }
+  if (p.weapon === 'magic' && learned(p, 'invisible') && stocked(p, 'invisible') && !remaining(p, 'invisible', now)) {
+    g.handle(s, { op: 'cast', spell: 'invisible' })
+  } else if (g.martial && p.arts?.includes('F19') && weapons[p.weapon].group === arts.F19.group &&
+             !artCooldown(p, 'F19', now) && rank(p, p.weapon) >= arts.F19.rank &&
+             p.sp >= artCost(p, arts.F19).sp &&
+             Object.entries(arts.F19.cost).every(([k, n]) => availableSupply(p, k) >= n)) {
+    g.handle(s, { op: 'art', art: 'F19' })
+  } else return false
+  if (!invisible(p, now) && !s.art) return false
+  r.task = 'Verbirgt sich vor der Wache'
+  return true
+}
+
 // Elect from the team roster in stable order, independent of which agent is
 // deciding. A cooldown alone must not turn a second mage into a healer.
 function bossHealing(g, r, boss, party) {
   const { s } = r, { p } = s, { now } = g
-  const learned = (q, key) => q.book.includes(key) && rank(q, 'magic') >= spells[key].level
-  const stocked = (q, key) => q.mp >= spellMana(spells[key], activeEnchants(q)) &&
-    Object.entries(spells[key].cost).every(([k, n]) => q.bag[k] >= n)
   let healer, best = 0
   for (const q of party) {
     const other = g.online.get(q.id)
@@ -214,7 +246,7 @@ export function martialAttack(g, r, enemy, party) {
     if (enemy.elite) offer('F25')
     if (d > 12) {
       pair('F05', 'F12')
-      if (!(p.cooldowns?.invisible > now)) pair('F19', 'F12')
+      if (enemy.type !== 'guard' && !(p.cooldowns?.invisible > now)) pair('F19', 'F12')
     }
     if (!(enemy.rootUntil > now)) pair('F08', 'F03')
     pair('F07', 'F10')

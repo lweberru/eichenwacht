@@ -193,6 +193,17 @@ test('Livestock requires targeting, grants meat only once, returns after a resta
   assert.ok(pig.hp > 0)
 })
 
+test('A farmer survives a heavy first hit and can arrest the attacker', () => {
+  const { g, p, farmer } = visitors()
+  Object.assign(p, { x: farmer.x, z: farmer.z, hp: 1 })
+  g.farms.alert(farmer.holding.id, p)
+  assert.equal(farmer.target, p.id)
+  g.hit(p, farmer, 400)
+  assert.equal(farmer.hp, 600)
+  g.farms.tick(0.05)
+  assert.ok(p.jail && !p.death)
+})
+
 test('A staff shot hits the selected pig only on impact. Leaving the farm ends the chase', () => {
   const { g, s, p, pig, farmer } = visitors()
   p.weapon = 'magic'

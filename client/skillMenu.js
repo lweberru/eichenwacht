@@ -2,7 +2,7 @@ import { dist, safe, town, localObjects, names, markets } from './world.js'
 import { species, sight } from './depths.js'
 import { maxima, weapons } from './progression.js'
 import { actionsForPlayer } from './cooperation.js'
-import { restProblem, atFire, combatTime } from './survival.js'
+import { restProblem, atFire, combatTime, canHide } from './survival.js'
 import { remaining, cooldownDial, taunt } from './combat.js'
 import { fishing } from './land.js'
 
@@ -66,7 +66,7 @@ export function opportunities(s) {
       if (audible.some((o) => !(o.tauntedUntil > now))) add('Besänftigen', 'spring', 'skill', 'peace')
       if (audible.length) add('Missklang', 'chain', 'skill', 'discord')
     }
-    if (!safe(p) && now - (p.lastHit || 0) >= 6000 && !(p.hidden > now))
+    if (canHide(p, now))
       add('Verbergen & schleichen', 'invisible', 'skill', 'hide')
     if (s.canTrack) add('Spuren suchen', 'tame', 'skill', 'track')
     add('Vermessen', 'rune', 'skill', 'map')

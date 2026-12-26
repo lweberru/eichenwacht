@@ -243,3 +243,21 @@ test('F12 · vor dem Zielen auch ein Wegziel ohne aktuelle Bewegung löschen', (
   assert.ok(!s.goal)
   assert.equal(s.art?.id, 'F12')
 })
+
+test('Geächteter KI-Jäger entkommt der Wache nur mit gelerntem Schattenmantel und Schattenstaub', () => {
+  for (const stock of [0, 2]) {
+    const { g, p, s, decide, resolve } = setup('archery')
+    Object.assign(p, { x: 0, z: 11, karma: -5 })
+    p.skills.archery = 30
+    p.arts.push('F19')
+    p.artSupplies.shadowDust = stock
+    g.watchRoll = () => 0
+    g.watch.tick(0.05)
+    decide()
+    assert.equal(s.art?.id === 'F19', stock > 0)
+    resolve(150)
+    assert.equal(p.cloakUntil > g.now, stock > 0)
+    assert.ok(!p.artSupplies.shadowDust)
+    assert.equal(g.watch.posts.some(m => m.target === p.id), !stock)
+  }
+})

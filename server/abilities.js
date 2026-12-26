@@ -5,7 +5,7 @@ import { mounts } from '../client/mounts.js'
 import { species, sight, depthAt } from '../client/depths.js'
 import { dist, localObjects, safe } from '../client/world.js'
 import { rank, maxima, train, decimal, skillValue, weapons } from '../client/progression.js'
-import { combatTime } from '../client/survival.js'
+import { canHide, combatTime } from '../client/survival.js'
 import { remaining, taunt } from '../client/combat.js'
 import { recharge } from './combat.js'
 import { samePlane } from './instances.js'
@@ -79,6 +79,10 @@ export function ability(game, s, k, pay) {
     .sort((a, b) => dist(p, a) - dist(p, b))
   if (k === 'tactics') return challenge(game, s, nearby, err)
   if (!['meditation', 'vet', 'track', 'map', 'hide', 'music', 'peace', 'discord', 'steal'].includes(k)) return
+  if (k === 'hide' && !canHide(p, now)) {
+    if (p.invisibleUntil > now || p.hideBlockedUntil > now) return err('Nach der Aufdeckung 8 s warten.')
+    return err('Verbergen nur unentdeckt und 6 s nach dem letzten Treffer. Im Ort nur zu Fuß mit negativem Karma.')
+  }
   const bonus = rank(p, k)
   p.hidden = 0
   if (k === 'meditation') {
@@ -142,14 +146,11 @@ export function ability(game, s, k, pay) {
     p.explored.push(tile)
     if (p.explored.length > 32) p.explored = p.explored.slice(-32)
   } else if (k === 'hide') {
-    if (game.martial && (p.invisibleUntil > now || p.hideBlockedUntil > now)) return err('Nach der Aufdeckung 8 s warten.')
-    if (safe(p) || now - (p.lastHit || 0) < 6000)
-      return err('Nur in der Wildnis, 6 s nach dem letzten Treffer.')
     p.hidden = now + 10000 + bonus * 250
     p.sneak = 0
     game.note(
       p,
-      'Verborgen vor Monstern · Schleiche bis zu ' +
+      'Verborgen · Schleiche bis zu ' +
         Math.floor(4 + rank(p, 'stealth') * 0.23) +
         ' m ohne zu sprinten.',
     )

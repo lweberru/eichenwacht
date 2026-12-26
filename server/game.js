@@ -195,6 +195,8 @@ export class Game {
   attackRoll = Math.random
   damageRoll = () => 0.5
   critRoll = () => 1
+  watchRoll = Math.random
+  crossingRoll = Math.random
   gatherRoll = Math.random
   lootRoll = Math.random
   constructor(data = {}, rules = {}, generate = null, reply = null, command = null) {
@@ -1014,6 +1016,8 @@ export class Game {
       p.sp -= 7
       recharge(p, 'leap', now, p.mount ? mountLeapCooldown / 1000 : 1)
       s.exertedUntil = Math.max(s.exertedUntil || 0, now + (p.mount ? mountAirTime : airTime))
+      // A landing tick can include the last submerged midpoint and finish on dry ground.
+      s.torchLandingUntil = s.exertedUntil + 150
       this.event(p, 'leap')
       return
     }
@@ -2445,7 +2449,8 @@ export class Game {
         if (p.litUntil <= now) {
           p.litUntil = 0
           this.note(p, 'Deine Fackel ist abgebrannt.')
-        } else if (!vessel && (distanceInWater > 0 || (!airborne && swimming(p, this.elements.ice)))) {
+        } else if (!vessel && !airborne && !(s.torchLandingUntil > now) &&
+          (distanceInWater > 0 || swimming(p, this.elements.ice))) {
           const fromSpell = p.lightSpellUntil > now && p.litUntil <= p.lightSpellUntil
           if (!fromSpell) p.torchLeft = Math.max(0, p.litUntil - now)
           p.litUntil = 0

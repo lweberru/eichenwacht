@@ -533,7 +533,7 @@ export const english = {
   "Gilden:": "Guilds.",
   "Gründe eine Gilde mit eigenem Wappen, Rangsystem, gemeinsamem Gildenchat, Gildenaufträgen und einem Gildenhaus.": "Found a guild with its own crest, ranks, chat, quests and guild hall.",
   "Karma &amp; Stadtwachen:": "Karma and town guards.",
-  "Gute Taten heben deinen Ruf. Wer friedliche Tiere tötet, Brände legt, fremde Beute plündert oder Stadtwachen angreift, sammelt negatives Karma und muss sich in Ortschaften vor den Wachen in Acht nehmen.": "Good deeds improve your reputation. Killing peaceful animals, starting fires, taking someone else’s loot or attacking guards lowers your karma. With negative karma, watch out for the guards in town.",
+  "Gute Taten heben deinen Ruf. Wer friedliche Tiere tötet, Brände legt, fremde Beute plündert oder Stadtwachen angreift, sammelt negatives Karma und muss sich in Ortschaften vor den Wachen in Acht nehmen. Zwei Wachen pro Ort erkennen Geächtete auf zwölf Meter und sprinten auf sie zu. In Goldhain gibt es zusätzlich die Schlosswache.": "Good deeds improve your reputation. Killing peaceful animals, starting fires, taking someone else’s loot or attacking guards lowers your karma. With negative karma, watch out for the guards in town. Two guards per town spot outlaws within twelve metres and sprint towards them. Goldhain also has a castle guard.",
   "KI-Abenteurer:": "AI adventurers.",
   "8. Klang, Grafik &amp; automatische Updates": "8. Sound, graphics &amp; automatic updates",
   "Musik &amp; Stimmen:": "Music and voices.",
