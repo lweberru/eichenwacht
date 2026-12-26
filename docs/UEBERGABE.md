@@ -12,6 +12,12 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 `client/abilityKeys.js` verwaltet die lokalen Tasten pro Figur und Schule. Buch, Favoritenleiste und Tastatur nutzen dieselbe Belegung. Die acht serverseitigen Schnellplätze bleiben unabhängig. Regressionstests in `tests/agents.test.js` und `tests/martialRack.test.js`.
 
+## Turmwache · Befehlspläne vom 26. Dezember 2026
+
+[Stufe 6](../turmwache/README.md) verwendet `turmwache/commands.mjs` als gemeinsamen Katalog. Änderungen an den Befehlen immer zusammen mit dem Ausführungsdienst, der Polkit-Regel und dem Admin-Ablauf prüfen. MCP 1.6.0 signiert nur nach Admin-Anmeldung und Bestätigung. Bei geänderten Befehlen, Zeitablauf oder unbekanntem Ergebnis nie automatisch wiederholen. Die Backuplogik bleibt getrennt.
+
+Die Modellproben liefen mit synthetischen Daten. Im isolierten Chromium-Test waren alle sechs Befehle in der DOT-Antwort, im Admin-Formular und beim simulierten Ausführungsdienst identisch. Keine Freigabe für einen echten Eingriff im Rahmen der Tests.
+
 ## Turmwache · Planfreigabe vom 26. Dezember 2026
 
 [Stufe 5](../turmwache/README.md) ergänzt die Diagnose. `turmwache/plans.mjs` prüft und speichert Vorschläge. Freigaben sind an Fall, Fassung und einzelne Anfrage gebunden. Die Tabelle `plans` ist vom Backup-Helfer getrennt. MCP 1.5.0 zeigt die Fassung nach Admin-Anmeldung und übermittelt `planentscheidung` über den DOT-Kanal. Die Umsetzung bleibt manuell. Spiel, Sensor und Backup-Helfer sind unverändert.

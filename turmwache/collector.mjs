@@ -114,6 +114,7 @@ function sample() {
     'eichenwacht.service',
     'eichenwacht-mcp.service',
     'nginx.service',
+    'eichenwacht-cert.timer',
     'eichenwacht-backup.timer',
   )
     .split(/\n\n/)
@@ -163,6 +164,7 @@ function sample() {
     readonly: !!mount?.at(-1).split(',').includes('ro'),
     game: game.ActiveState === 'active',
     nginx: unit('nginx.service').ActiveState === 'active',
+    certTimer: unit('eichenwacht-cert.timer')?.ActiveState === 'active',
     timer: unit('eichenwacht-backup.timer').ActiveState === 'active',
     mcp: mcp.ActiveState === 'active',
     autoRestarts: game.NRestarts ? Number(game.NRestarts) : null,

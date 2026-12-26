@@ -1,0 +1,36 @@
+[Unit]
+Description=Eichenwacht signierte Befehlspläne
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ew-plan
+Group=ew-plan
+SupplementaryGroups=turmwache
+StateDirectory=turmwache-executor
+StateDirectoryMode=0700
+EnvironmentFile=/etc/turmwache/host.env
+LoadCredential=ca:/etc/turmwache/ca.crt
+LoadCredential=key:/etc/turmwache/executor.key
+LoadCredential=cert:/etc/turmwache/executor.crt
+LoadCredential=plan-public:/etc/turmwache/plan-public.pem
+ExecStart=/opt/eichenwacht/node /opt/turmwache/executor.mjs
+Restart=on-failure
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+InaccessiblePaths=-/etc/eichenwacht -/run/eichenwacht-info -/var/lib/eichenwacht
+MemoryMax=128M
+TasksMax=24
+[Install]
+WantedBy=multi-user.target

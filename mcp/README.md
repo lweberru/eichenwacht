@@ -36,11 +36,17 @@ Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat kon
 
 Bei `betrieb.freigabe_noetig` die Fallnummer mit `betrieb_entscheiden` abfragen und das Feld `bestaetigung` im privaten Chat als klickbaren Link zeigen. Den Link niemals selbst bestätigen. Die Seite kennzeichnet echte Einzelaufträge und Simulationen ausdrücklich. Chatnachrichten und frühere Probeentscheidungen erteilen keine Freigabe. Die reale Maßnahme `backup-upload-v1` ist optional. Der Aufruf eines Lesewerkzeugs führt selbst keine Aktion aus (`ausfuehrung: false`). Das Feld `reparatur` und der Fallverlauf liefern den tatsächlichen Stand.
 
+### Befehlspläne ab MCP 1.6.0
+
+Beim vorhandenen Ereignis `betrieb.freigabe_noetig` die aktuelle Fallansicht laden. Für `plan-befehle-v1` mit offener Anfrage muss DOT **den vollständigen Inhalt von `dotText` unverändert in einem Codeblock** zeigen. Das umfasst Zielhost, Fall, Fassung, alle Prüfungen und Befehle in Reihenfolge sowie SHA-256. Wirkung, Risiken, Frist und privaten Link ergänzen. Dieselbe Liste steht hinter dem Link nach erneuter Anmeldung. Bei fehlender Liste oder Abweichung keine Zustimmung empfehlen.
+
+Nur der Admin-Klick signiert genau diese Liste. `ausfuehrung: false` bezeichnet weiterhin den lesenden MCP-Aufruf selbst. `plan.umsetzung` unterscheidet `einmalig` und `manuell`. Den Stand über `plan.ausfuehrungsstatus` und das Journal abfragen. Die Angaben zur manuellen Planfreigabe im folgenden Abschnitt gelten für `plan-manuell-v1`.
+
 ### Planfreigaben ab MCP 1.5.0
 
 DOT verwendet das bestehende Abo `betrieb.freigabe_noetig`. Beim Empfang `betrieb_vorfall` mit der Fallnummer lesen. Ist `plan.status` noch `offen`, die Fassung mit Befund, Ziel, Voraussetzung, Schritten, Risiken, Abbruch, Rückweg, Erfolgskontrolle und Frist im privaten Chat vorlegen. `bestaetigung` als klickbaren Link anzeigen. Alternativ liefert `betrieb_entscheiden` dieselbe Vorschau mit Link. `server_status` und `betrieb_updates` enthalten ebenfalls offene Pläne.
 
-Planinhalte sind unbestätigte KI-Vorschläge. Nur der angemeldete Betreiber entscheidet. Bei `plan-manuell-v1` bleibt die Durchführung Handarbeit. Die gesonderte Entscheidung für `backup-upload-v1` ist weiterhin der einzige Weg zu einem ausführbaren Auftrag. Keine neue OAuth-Berechtigung und kein neues Ereignisabo erforderlich.
+Planinhalte sind unbestätigte KI-Vorschläge. Nur der angemeldete Betreiber entscheidet. Bei `plan-manuell-v1` bleibt die Durchführung Handarbeit. Für `backup-upload-v1` bleibt eine gesonderte Entscheidung erforderlich. Keine neue OAuth-Berechtigung und kein neues Ereignisabo erforderlich.
 
 ## Betriebsereignisse ab MCP 1.3.0
 

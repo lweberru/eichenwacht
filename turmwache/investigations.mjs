@@ -10,7 +10,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
   const pending = `SELECT e.seq,e.t,e.kind,i.id,i.topic,i.stable,r.phase,
     a.t AS tried,a.attempts,a.state
     FROM incidents i JOIN events e ON e.seq=(SELECT max(seq) FROM events
-      WHERE incident=i.id AND kind IN ('Erkannt','Rückfall','Reparatur · unklar','Reparatur · gestoppt','Reparatur · geprüft'))
+      WHERE incident=i.id AND kind IN ('Erkannt','Rückfall','Reparatur · unklar','Reparatur · gestoppt','Reparatur · geprüft','Befehlsplan · ausgeführt','Befehlsplan · unklar','Befehlsplan · gestoppt'))
     LEFT JOIN repairs r ON r.incident=i.id LEFT JOIN investigations a ON a.seq=e.seq
     WHERE i.closed IS NULL AND (i.stable IS NULL OR e.kind IN ('Reparatur · unklar','Reparatur · gestoppt'))`
   const current = (item) => {
@@ -36,7 +36,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
     const item = rows(pending + " ORDER BY (e.kind LIKE 'Reparatur%') DESC,e.seq").find(
       (x) =>
         (!x.state || (x.state === 'Fehler' && x.attempts < 2 && now - x.tried >= 120000)) &&
-        (x.kind !== 'Reparatur · geprüft' || now - x.t >= 120000),
+        (!['Reparatur · geprüft', 'Befehlsplan · ausgeführt'].includes(x.kind) || now - x.t >= 120000),
     )
     if (!item) return
     run(
@@ -58,10 +58,12 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
       signal: item.stable ? 'stabilisiert' : 'auffällig',
       reparatur: phase(item.phase),
     }
-    const publishPlan = planner.prepare(item)
+    // After an attempt, collect fresh evidence without soliciting a repeat.
+    const publishPlan = !item.kind.startsWith('Befehlsplan') && planner.prepare(item)
     return {
       input,
       publishPlan: !!publishPlan,
+      choices: publishPlan ? planner.choices(item.topic) : [],
       current: () => current(item),
       request: (kind) => event(item.id, 'KI-Modellanfrage', kind),
       observed: (detail) => {
@@ -76,7 +78,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
         )
         return result
       },
-      finish: (result, error, plan) =>
+      finish: (result, error, plan, ids) =>
         atomic(() => {
           const state = !current(item) ? 'überholt' : result ? 'fertig' : 'Fehler'
           const text =
@@ -92,7 +94,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic, plann
             item.seq,
           )
           event(item.id, 'KI-Diagnose · ' + state, text)
-          if (state === 'fertig') publishPlan?.(plan)
+          if (state === 'fertig') publishPlan?.(plan, ids)
           return state
         }),
     }

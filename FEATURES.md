@@ -11,6 +11,12 @@
 - [x] 1.433 Tests bestanden. Live über HTTPS und WebSocket bestätigt. Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
 - [ ] Gesprächslänge und Spieltempo mit echten Gruppen beobachten. Physische Mac- und iPad-Tastaturen im Spiel prüfen.
 
+## Turmwache · Befehlspläne · MCP 1.6.0 · 26. Dezember 2026
+
+- [x] [Stufe 6](turmwache/README.md) mit einzeln signierten Befehlslisten, separatem Ausführungsdienst und Protokoll je Schritt. KI-Auswahl für TLS-Zeitgeber, Zertifikatserneuerung, nginx und MCP. Andere Eingriffe bleiben manuell.
+- [x] 35 Turmwache-Tests, zwei MCP-Rollentests, Modellproben und Browserprüfung mit sechs simulierten Befehlen.
+- [ ] Erste echte Plananzeige und Wirkung nach ausdrücklicher Admin-Freigabe in DOT prüfen.
+
 ## Turmwache · Planfreigabe · MCP 1.5.0 · 26. Dezember 2026
 
 - [x] [Stufe 5](turmwache/README.md) erstellt fallbezogene Reparaturpläne für manuelle Umsetzung und legt sie dem Betreiber über DOT vor. Eigene Fassungen und Entscheidungen im Journal, keine zusätzlichen Ausführungsrechte.

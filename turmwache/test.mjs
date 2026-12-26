@@ -815,3 +815,191 @@ test('Erfundener Alarmgrenzwert wird verworfen, die OS-Erfolgskontrolle stammt a
     /fünf Minuten liegen weniger als fünf OS-Fehler/,
   )
 })
+
+import { generateKeyPairSync, sign } from 'node:crypto'
+import { execute } from './executor.mjs'
+import { digest, exactSteps } from './commands.mjs'
+async function commandsFixture(t, selected = ['web_reload', 'mcp_restart'], topic = 'MCP extern') {
+  let now = Date.now()
+  const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+  const clock = () => now
+  const j = journal(':memory:', clock, true, true, publicKey)
+  t.after(() => j.close())
+  const h = {
+    time: now,
+    game: true,
+    mcp: true,
+    nginx: true,
+    certTimer: false,
+    version: '1.2.3',
+    mounted: true,
+    readonly: false,
+    kernel: 0,
+    tickAge: 1,
+    saveAge: 1,
+    pulse: { started: 1, feedOK: true },
+  }
+  j.sample('host', h)
+  j.sample('extern', { mcp: false, https: true, websocket: true, buildPasst: true, tlsTage: 80 })
+  const fall = j.check(topic, true, 'Test')
+  const ai = async (_, payload) =>
+    payload.max_tokens === 110 ? { content: JSON.stringify({ aktionen: selected }) } : modelPlan()(_, payload)
+  assert.equal(await analyse(j.claimDiagnosis, {}, ai), 'fertig')
+  const info = () => j.access('vorfall', { fall })
+  const item = info()
+  const p = item.plan
+  const order = p.auftrag
+  const args = {
+    ...planVote(item),
+    pruefsumme: p.pruefsumme,
+    signatur: order
+      ? sign(null, Buffer.from(JSON.stringify(order)), privateKey).toString('base64url')
+      : undefined,
+  }
+  const executed = []
+  const call = (op, args) => j.commandWorker(op, args)
+  call('plan-abholen', {})
+  const opts = {
+    call,
+    clock,
+    key: publicKey,
+    consume: () => {},
+    ready: () => true,
+    log: () => {},
+    run: (a) => {
+      executed.push(a.join(' '))
+      return 0
+    },
+  }
+  return {
+    j,
+    h,
+    info,
+    opts,
+    executed,
+    order,
+    advance(ms) {
+      now += ms
+    },
+    approve: (extra = {}) => j.access('planentscheidung', { ...args, ...extra }).angenommen,
+    claim: () => call('plan-abholen', {}),
+  }
+}
+test('Einmalauftrag bindet alle Argumente und deren Reihenfolge, Ergebnis wird protokolliert', async (t) => {
+  const d = await commandsFixture(t)
+  assert.deepEqual(d.claim(), {})
+  assert.equal(d.approve({ signatur: 'falsch' }), false)
+  assert.equal(d.approve({ pruefsumme: '123' }), false)
+  assert.equal(d.approve({ aktion: 'plan-manuell-v1' }), false)
+  assert.equal(d.approve(), true)
+  assert.equal(d.approve(), false)
+  const job = d.claim()
+  assert.deepEqual(d.claim(), {})
+  assert.equal(d.opts.call('plan-schritt', { ...job, index: 1 }).ok, false)
+  await execute(job, d.opts)
+  assert.deepEqual(d.executed, d.order.befehle)
+  assert.equal(d.executed.length, 6)
+  assert.equal(d.info().plan.ausfuehrungsstatus, 'ausgeführt')
+  assert.equal(d.info().verlauf.filter((e) => e.art === 'Befehl · Ergebnis').length, 6)
+  assert.equal(d.info().status, 'offen')
+  assert.deepEqual(d.claim(), {})
+  await assert.rejects(execute(job, d.opts))
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  d.advance(120001)
+  const followup = d.j.claimDiagnosis()
+  assert.equal(followup.publishPlan, false)
+  assert.deepEqual(followup.choices, [])
+  assert.equal(d.executed.length, 6)
+})
+test('Geänderte Listen, fremde Signaturen und fremde Programme sind wirkungslos', async (t) => {
+  const d = await commandsFixture(t)
+  assert.ok(d.approve())
+  const job = d.claim()
+  for (const field of [
+    { fall: 5 },
+    { spielstart: 2 },
+    { ziel: 'anderer Server' },
+    { befehle: [...d.order.befehle].reverse() },
+    { befehle: ['/bin/false'] },
+  ]) {
+    const auftrag = { ...job.auftrag, ...field }
+    await execute({ ...job, auftrag, pruefsumme: digest(auftrag) }, d.opts)
+  }
+  assert.throws(() => exactSteps({ ...job.auftrag, befehle: ['/bin/false'] }))
+  await execute({ ...job, signatur: 'falsch' }, d.opts)
+  assert.deepEqual(d.executed, [])
+  d.advance(91000)
+  assert.equal(d.info().plan.ausfuehrungsstatus, 'unklar')
+  assert.deepEqual(d.claim(), {})
+})
+test('Fehler, lokale Sperre und Erholung verhindern Folgekommandos einschließlich Rücknahme', async (t) => {
+  for (const condition of ['error', 'paused', 'recovered', 'timeout', 'duplicate']) {
+    const d = await commandsFixture(t)
+    assert.ok(d.approve())
+    const job = d.claim()
+    const codes = []
+    await execute(job, {
+      ...d.opts,
+      ready: () => condition !== 'paused',
+      consume: () => {
+        if (condition === 'duplicate') throw Error()
+      },
+      run: (args) => {
+        codes.push(args)
+        if (condition === 'recovered') d.j.check('MCP extern', false)
+        return condition === 'error' ? 7 : condition === 'timeout' ? -1 : 0
+      },
+    })
+    assert.equal(codes.length, ['paused', 'duplicate'].includes(condition) ? 0 : 1)
+    assert.equal(d.info().plan.ausfuehrungsstatus, condition === 'timeout' ? 'unklar' : 'gestoppt')
+    assert.deepEqual(d.claim(), {})
+  }
+})
+test('Unautorisierte Auswahl bleibt manuell, gültige Auswahl kann abgelehnt werden', async (t) => {
+  for (const selection of [['tls_timer'], ['web_reload', 'web_reload'], ['mcp_restart; reboot'], []]) {
+    const d = await commandsFixture(t, selection)
+    assert.equal(d.info().plan.umsetzung, 'manuell')
+    assert.ok(d.approve())
+    assert.deepEqual(d.claim(), {})
+  }
+  const d = await commandsFixture(t, ['tls_timer'], 'TLS-Zeitgeber')
+  assert.equal(d.order.befehle.length, 3)
+  assert.ok(d.approve({ wahl: 'nein' }))
+  assert.deepEqual(d.claim(), {})
+})
+test('Freigabe verfällt bei neuer Spielinstanz, neuer Betriebslage oder verspäteter Abholung', async (t) => {
+  for (const reason of ['start', 'late', 'extern', 'version']) {
+    const d = await commandsFixture(t)
+    assert.ok(d.approve())
+    if (reason === 'start') d.j.sample('host', { ...d.h, pulse: { started: 2, feedOK: true } })
+    if (reason === 'version') d.j.invalidate('Versionswechsel')
+    if (reason === 'late') {
+      d.advance(46000)
+      d.j.sample('host', { ...d.h, time: d.opts.clock() })
+    }
+    if (reason === 'extern')
+      d.j.sample('extern', { mcp: true, https: true, websocket: true, buildPasst: true })
+    assert.deepEqual(d.claim(), {})
+    assert.equal(d.info().plan.ausfuehrungsstatus, 'verfallen')
+  }
+})
+test('Ohne aktuelle Rückmeldung des getrennten Diensts wird keine Ausführung freigegeben', async (t) => {
+  const d = await commandsFixture(t)
+  d.advance(21000)
+  assert.equal(d.info().befehlsdienst, false)
+  assert.equal(d.approve(), false)
+  assert.deepEqual(d.claim(), {})
+  assert.equal(d.info().befehlsdienst, true)
+  assert.equal(d.approve(), true)
+})
+
+test('Auch eine unbekannte Kategorie kann bei belegtem externem Fehler nur passende Befehle erhalten', async (t) => {
+  const d = await commandsFixture(t, ['web_reload'], 'Neue Fehlerklasse')
+  assert.equal(d.info().plan.umsetzung, 'einmalig')
+  assert.ok(d.approve())
+  const job = d.claim()
+  d.j.invalidate('Lage geändert')
+  await execute(job, d.opts)
+  assert.deepEqual(d.executed, [])
+  assert.equal(d.info().plan.ausfuehrungsstatus, 'gestoppt')
+})

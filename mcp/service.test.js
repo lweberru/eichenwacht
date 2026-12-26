@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import http from 'node:http'
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, generateKeyPairSync, verify } from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -61,6 +61,8 @@ for (const role of ['mcp_player', 'mcp_reader'])
     })
     let votes = 0
     let manual = false
+    const keys = generateKeyPairSync('ed25519')
+    let executable
     let decision
     const deadline = new Date(Date.now() + 900000).toISOString()
     const plan = {
@@ -79,8 +81,10 @@ for (const role of ['mcp_player', 'mcp_reader'])
       },
     }
     const details = () =>
-      manual ? { aktion: 'plan-manuell-v1', anfrage: 'request-plan', frist: deadline, plan } : {}
+      executable ??
+      (manual ? { aktion: 'plan-manuell-v1', anfrage: 'request-plan', frist: deadline, plan } : {})
     const operator = {
+      signingKey: keys.privateKey,
       reader: 'secretReader',
       client: 'unbound',
       query: async (op, args) => {
@@ -427,6 +431,75 @@ for (const role of ['mcp_player', 'mcp_reader'])
       assert.equal((await postPlan(confirm)).status, 403)
       assert.equal(votes, 1)
       manual = false
+      const order = {
+        typ: 'plan-befehle-v1',
+        fall: 42,
+        revision: 4,
+        frist: deadline,
+        ziel: 'Spielserver',
+        befehle: [
+          '/usr/bin/systemctl is-active --quiet nginx.service',
+          '/usr/bin/systemctl --no-ask-password --job-mode=fail reload nginx.service',
+          '/usr/bin/systemctl is-active --quiet nginx.service',
+        ],
+      }
+      const hash = sha(JSON.stringify(order)).digest('hex')
+      executable = {
+        aktion: order.typ,
+        anfrage: 'request-job',
+        frist: deadline,
+        plan: {
+          ...plan,
+          revision: 4,
+          umsetzung: 'einmalig',
+          auftrag: order,
+          ausfuehrungsstatus: 'offen',
+          pruefsumme: hash,
+        },
+      }
+      const job = (await call('betrieb_entscheiden', { fall: 42 })).structuredContent
+      assert.equal(job.dotText.split('\n').slice(1, -1).join('\n'), order.befehle.join('\n'))
+      assert.ok(job.dotText.includes(hash))
+      assert.equal((await call('server_status')).structuredContent.turmwache.offen[0].dotText, job.dotText)
+      assert.equal((await call('betrieb_vorfall', { fall: 42 })).structuredContent.dotText, job.dotText)
+      const secretPage = await fetch(job.bestaetigung)
+      const jobCookie = secretPage.headers.get('set-cookie').split(';')[0]
+      const locked = await secretPage.text()
+      assert.doesNotMatch(locked, /systemctl|nginx|EW-42/)
+      const jobChallenge = locked.match(/"([\w-]{43})",sealAccountRequest/)[1]
+      data.grants[0].operator = {
+        hash: sha(jobChallenge + '.' + code).digest('hex'),
+        until: Date.now() + 60000,
+      }
+      save()
+      const postJob = (body) =>
+        fetch(origin + '/mcp-consent/turmwache', {
+          method: 'POST',
+          headers: { origin, cookie: jobCookie },
+          body: new URLSearchParams(body),
+        })
+      const content = await (await postJob({ code })).text()
+      assert.ok(content.includes(job.dotText))
+      assert.match(content, /Genau diese Befehle einmal ausführen/)
+      const proofJob = content.match(/name="proof" value="([^"]+)"/)[1]
+      assert.equal(decision.signatur, undefined)
+      assert.equal(
+        (await postJob({ proof: proofJob, wahl: 'ja', befehle: 'fremd', pruefsumme: 'falsch' })).status,
+        200,
+      )
+      assert.equal(decision.pruefsumme, hash)
+      assert.ok(
+        verify(
+          null,
+          Buffer.from(JSON.stringify(order)),
+          keys.publicKey,
+          Buffer.from(decision.signatur, 'base64url'),
+        ),
+      )
+      assert.equal((await postJob({ proof: proofJob, wahl: 'ja' })).status, 403)
+      executable.plan.pruefsumme = 'falsch'
+      assert.ok((await call('betrieb_entscheiden', { fall: 42 })).isError)
+      executable = undefined
       preview = await link()
       operator.reader = 'someoneElse'
       assert.equal((await client.listTools()).tools.length, 8)

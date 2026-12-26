@@ -28,6 +28,7 @@ const topics = new Set([
   'Erreichbarkeit',
   'MCP extern',
   'Zertifikat',
+  'TLS-Zeitgeber',
   'TLS kritisch',
   'Turmwache Speicher',
   'Turmwache RAM',
@@ -179,7 +180,7 @@ export function evidence({ get, rows, clock }, id, name) {
       }
     case 'get_service_status':
       return {
-        ...pick(host, 'alterSek game nginx mcp timer failed starts autoRestarts exportAge'),
+        ...pick(host, 'alterSek game nginx mcp timer certTimer failed starts autoRestarts exportAge'),
         version: version(host.version),
       }
     case 'get_disk_usage':

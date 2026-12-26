@@ -75,6 +75,8 @@ export function host(j, h) {
     !h.timer || !h.backup || h.backupAge > 26 * 3600 || h.backupFailed,
     'Timer, Job oder letzter bestätigter Upload auffällig',
   )
+  if (typeof h.certTimer === 'boolean')
+    j.check('TLS-Zeitgeber', !h.certTimer, 'Zeitgeber für die Zertifikatserneuerung inaktiv', 30000)
   j.check('nginx', !h.nginx, 'Webserver inaktiv', 30000)
   j.check('MCP', !h.mcp, 'MCP-Dienst inaktiv', 60000)
   if (h.pulse)

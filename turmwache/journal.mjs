@@ -14,7 +14,7 @@ export const playbooks = {
 }
 const iso = (n) => new Date(n).toISOString()
 const day = 86400000
-export function journal(path, clock = Date.now, enabled = false, planning = false) {
+export function journal(path, clock = Date.now, enabled = false, planning = false, verificationKey) {
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA journal_mode=WAL;
@@ -56,7 +56,8 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
     return row && { at: iso(row.t), ...JSON.parse(row.data) }
   }
   const active = (topic) => get('SELECT * FROM incidents WHERE topic=? AND closed IS NULL', topic)
-  const planner = plans(db, { get, rows, run, event, clock, last, planning })
+  const publicKey = planning && verificationKey
+  const planner = plans(db, { get, rows, run, event, clock, last, planning, publicKey })
   const agent = investigations(db, { get, rows, run, event, clock, atomic, planner })
   const repair = repairs({ get, run, rows, event, last, clock, enabled })
   function expire() {
@@ -185,6 +186,8 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
       expire()
       const base = {
         planfreigabe: planning,
+        befehlsfreigabe: !!publicKey,
+        befehlsdienst: planner.online(),
         modus: enabled ? 'Einzelfreigabe' : mode,
         zeit: iso(clock()),
         ausfuehrung: false,
@@ -286,6 +289,7 @@ export function journal(path, clock = Date.now, enabled = false, planning = fals
   }
   return {
     claimDiagnosis: agent.claim,
+    commandWorker: (op, args) => atomic(() => planner.worker(op, args)),
     revalidate: () => repair.expire(),
     worker: (op, args) => atomic(() => repair.worker(op, args)),
     pushHead: () => get('SELECT max(seq) n FROM events').n || 0,

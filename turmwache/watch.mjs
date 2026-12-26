@@ -8,7 +8,14 @@ import { github } from './triage.mjs'
 const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
 const enabled = process.env.BACKUP_RETRY === '1'
 const planning = process.env.AI_PLANS === '1' && process.env.AI_DIAGNOSIS !== '0'
-const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite', Date.now, enabled, planning)
+const verificationKey = process.env.AI_COMMANDS === '1' ? read('plan-public') : null
+const j = journal(
+  process.env.STATE_DIRECTORY + '/betrieb.sqlite',
+  Date.now,
+  enabled,
+  planning,
+  verificationKey,
+)
 let push
 try {
   push = subscriptions(process.env.STATE_DIRECTORY + '/push.sqlite', j)
@@ -36,6 +43,7 @@ const app = createServer(
         req.method !== 'POST' ||
         !(
           (peer === 'collector' && op === 'host') ||
+          (peer === 'executor' && ['plan-abholen', 'plan-schritt', 'plan-ergebnis'].includes(op)) ||
           (peer === 'repair' && ['abholen', 'ergebnis'].includes(op)) ||
           (peer === 'dot' &&
             (pushOps.has(op) ||
@@ -51,7 +59,8 @@ const app = createServer(
       }
       const args = JSON.parse(body)
       let reply
-      if (peer === 'repair') reply = j.worker(op, args)
+      if (peer === 'executor') reply = j.commandWorker(op, args)
+      else if (peer === 'repair') reply = j.worker(op, args)
       else if (op === 'host') {
         j.atomic(() => {
           host(j, args)
@@ -78,7 +87,14 @@ const app = createServer(
 )
 app.listen(8844, process.env.WATCH_IP)
 j.event(null, 'Turmwache gestartet', enabled ? 'Backup-Upload mit Adminfreigabe aktiviert.' : 'Beobachtung.')
-if (planning) j.event(null, 'KI-Planung aktiviert', 'Manuelle Umsetzung mit separater Planfreigabe.')
+if (planning)
+  j.event(
+    null,
+    'KI-Planung aktiviert',
+    verificationKey
+      ? 'Signierte Befehlspläne mit Einzelfreigabe.'
+      : 'Manuelle Umsetzung mit separater Planfreigabe.',
+  )
 function loop(label, seconds, fn) {
   async function cycle() {
     const t = Date.now()

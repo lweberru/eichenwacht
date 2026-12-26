@@ -1,3 +1,5 @@
+import { topic as category } from './evidence.mjs'
+import { jobs, commandAction } from './commands.mjs'
 import { randomUUID } from 'node:crypto'
 
 // Model output is inert text. Routing, expiry, version and execution scope
@@ -123,7 +125,8 @@ export async function design(task, facts, context, diagnosis, send) {
 }
 
 const iso = (t) => new Date(t).toISOString()
-export function plans(db, { get, rows, run, event, clock, last, planning }) {
+export function plans(db, { get, rows, run, event, clock, last, planning, publicKey }) {
+  const commands = jobs(db, { clock, get, run, rows, event, last, publicKey, category })
   db.exec(`CREATE TABLE IF NOT EXISTS plans(
     incident INTEGER, revision INTEGER, trigger INTEGER UNIQUE, created INTEGER, deadline INTEGER,
     request TEXT UNIQUE, body TEXT, state TEXT, changed INTEGER, notice INTEGER UNIQUE,
@@ -153,19 +156,25 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
     event(p.incident, 'Reparaturplan · ' + state, 'Fassung ' + p.revision + ' · ' + detail)
   }
   function expire(reason, id) {
+    commands.expire(reason, id)
     if (reason && !id) generation++
     for (const p of rows("SELECT * FROM plans WHERE state='offen'")) {
       if (id && p.incident !== id) continue
       if (p.deadline <= clock()) change(p, 'abgelaufen', 'Keine Freigabe.')
-      else if (reason || !planning || !fresh())
+      else if (reason || !planning || !fresh() || commands.find(p.request)?.state === 'verfallen')
         change(p, 'verfallen', reason || 'Planung inaktiv oder Messwerte veraltet.')
     }
   }
   function prepare(item) {
     if (!eligible(item)) return
     const epoch = generation
-    return (body) => {
-      if (epoch !== generation || !fresh() || !eligible(item)) {
+    return (body, ids) => {
+      if (
+        (ids && !ids.every((id) => commands.choices(item.topic).some((x) => x.id === id))) ||
+        epoch !== generation ||
+        !fresh() ||
+        !eligible(item)
+      ) {
         event(item.id, 'Reparaturplan · verworfen', 'Betriebslage geändert oder Messwerte veraltet.')
         return
       }
@@ -175,10 +184,11 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
       }
       expire('Neuere Diagnose', item.id)
       const revision = get('SELECT coalesce(max(revision),0)+1 n FROM plans WHERE incident=?', item.id).n
+      const request = randomUUID()
       const notice = event(
         item.id,
         'Reparaturplan angefragt',
-        'Fassung ' + revision + ' · Nur manuelle Umsetzung.',
+        'Fassung ' + revision + (ids ? ' · Einmalige Befehlsausführung.' : ' · Nur manuelle Umsetzung.'),
       ).lastInsertRowid
       const now = clock()
       run(
@@ -188,13 +198,16 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
         item.seq,
         now,
         now + 900000,
-        randomUUID(),
+        request,
         JSON.stringify(body),
         notice,
       )
+      if (ids)
+        commands.create({ request, revision, incident: item.id, deadline: now + 900000 }, ids, item.topic)
     }
   }
   function view(p) {
+    const job = commands.find(p.request)
     return {
       revision: p.revision,
       anlass: p.trigger,
@@ -202,7 +215,7 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
       frist: iso(p.deadline),
       status: p.state,
       geaendert: p.changed ? iso(p.changed) : null,
-      umsetzung: 'manuell',
+      ...(job ? { umsetzung: 'einmalig', ...commands.view(job) } : { umsetzung: 'manuell' }),
       inhalt: JSON.parse(p.body),
     }
   }
@@ -214,20 +227,26 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
       plan,
       ...(p.state === 'offen'
         ? {
-            aktion: planAction,
+            aktion: plan.auftrag ? commandAction : planAction,
             anfrage: p.request,
             frist: plan.frist,
-            vorschlag: topic === 'Backup' ? readonly : manual,
+            vorschlag: plan.auftrag
+              ? 'Einmal auf dem Spielserver ausführen. Nur diese Befehle in dieser Reihenfolge, bei Fehler sofort stoppen.'
+              : topic === 'Backup'
+                ? readonly
+                : manual,
           }
         : {}),
     }
   }
-  function decide({ fall, anfrage, aktion, revision, wahl }) {
+  function decide(args) {
+    const { fall, anfrage, aktion, revision, wahl } = args
     const p = get(
       `SELECT p.* FROM plans p JOIN incidents i ON i.id=p.incident
       WHERE p.incident=? AND p.state='offen' AND i.stable IS NULL AND i.closed IS NULL`,
       fall,
     )
+    const job = p && commands.find(p.request)
     if (
       !p ||
       !planning ||
@@ -235,25 +254,34 @@ export function plans(db, { get, rows, run, event, clock, last, planning }) {
       p.deadline <= clock() ||
       p.request !== anfrage ||
       p.revision !== revision ||
-      aktion !== planAction ||
+      (job ? !commands.canApprove(job, args) : aktion !== planAction) ||
       !['ja', 'nein'].includes(wahl)
     ) {
       event(p?.incident ?? null, 'Planentscheidung abgewiesen', 'Ungültige oder erledigte Anfrage.')
       return { angenommen: false }
     }
+    if (job) commands.approve(job, args)
     change(
       p,
       wahl === 'ja' ? 'freigegeben' : 'abgelehnt',
-      'Admin über DOT. Manuelle Umsetzung. Keine Ausführung.',
+      job
+        ? 'Admin über DOT. Befehlsliste ' + job.hash
+        : 'Admin über DOT. Manuelle Umsetzung. Keine Ausführung.',
     )
     return { angenommen: true, fall, revision, wahl }
   }
   return {
     prepare,
+    worker: commands.worker,
+    online: commands.online,
+    choices: commands.choices,
     expire,
     describe,
     decide,
     history: (id) => rows('SELECT * FROM plans WHERE incident=? ORDER BY revision', id).map(view),
-    clean: () => run('DELETE FROM plans WHERE incident NOT IN (SELECT id FROM incidents)'),
+    clean: () => {
+      commands.clean()
+      run('DELETE FROM plans WHERE incident NOT IN (SELECT id FROM incidents)')
+    },
   }
 }

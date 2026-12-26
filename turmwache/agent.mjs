@@ -1,3 +1,4 @@
+import { selectCommands, commandPlan } from './commands.mjs'
 import { design } from './plans.mjs'
 import { tools } from './evidence.mjs'
 
@@ -66,6 +67,20 @@ function releaseEvidence(facts) {
 // These statements come from the observations and policy, never from the model.
 function baseline(input, facts) {
   const summary = []
+  if (input.dienst === 'TLS-Zeitgeber' && facts.get_service_status?.certTimer === false)
+    summary.push(
+      'Zentraler Befund: Der Zeitgeber der automatischen Zertifikatserneuerung ist inaktiv. Eine absichtliche Pause ist nicht ausgeschlossen. Erkläre ausschließlich den gestoppten Zeitgeber. Keine Befehle oder Dateinamen nennen.',
+    )
+  if (input.dienst === 'MCP extern' && facts.get_external_checks?.mcp === false)
+    summary.push(
+      'Zentraler Befund: Externe MCP-Metadaten fehlen trotz aktivem internem Dienst. Nur mögliche Ursachen zwischen Webserver und MCP sowie Gegenprobe beurteilen. Keine CPU-Bewertung.',
+    )
+  if (['Zertifikat', 'TLS kritisch'].includes(input.dienst) && facts.get_external_checks?.tlsTage != null)
+    summary.push(
+      'Zentraler Befund: Zertifikat nur noch ' +
+        facts.get_external_checks.tlsTage +
+        ' Tage gültig. Erkläre ausschließlich die ausbleibende Erneuerung.',
+    )
   const os = facts.read_service_logs?.fenster300s
   const services = facts.get_service_status
   const changes = facts.get_release_history?.letzte24h.filter((e) => e.art === 'Version' && e.vorSek <= 600)
@@ -271,6 +286,7 @@ export async function analyse(claim, config, ask = complete) {
           : ['OS-Fehler', 'Unbekannte Störung', 'Kernel'].includes(task.input.dienst)
             ? ['read_service_logs', 'get_server_health']
             : ['get_server_health']
+    if (task.choices?.length) required.push('get_service_status', 'get_external_checks')
     for (const name of required) facts[name] ??= task.read(name, true)
     const context = baseline(task.input, facts)
     task.observed(context)
@@ -282,15 +298,25 @@ export async function analyse(claim, config, ask = complete) {
     failure = 'Ungültige Modellantwort'
     const text = !result.tool_calls?.length && report(result.content, facts, task.input)
     if (!text) throw Error()
-    let plan
+    let plan, selection
     if (task.publishPlan) {
       const limit = AbortSignal.timeout(38000)
-      plan = await design(task, facts, context, text, (payload) => {
-        task.request('Reparaturplan')
-        return ask(config, payload, AbortSignal.any([limit, AbortSignal.timeout(18000)]))
-      })
+      selection = await selectCommands(
+        task,
+        { hypothese: text, dienste: facts.get_service_status, extern: facts.get_external_checks },
+        (payload) => {
+          task.request('Befehlsauswahl')
+          return ask(config, payload, AbortSignal.any([limit, AbortSignal.timeout(12000)]))
+        },
+      )
+      plan = selection
+        ? commandPlan(selection)
+        : await design(task, facts, context, text, (payload) => {
+            task.request('Reparaturplan')
+            return ask(config, payload, AbortSignal.any([limit, AbortSignal.timeout(18000)]))
+          })
     }
-    return task.finish(text, null, plan)
+    return task.finish(text, null, plan, selection)
   } catch {
     return task.finish(null, failure)
   }

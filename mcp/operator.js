@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { request } from 'node:https'
-import { createHash, randomBytes } from 'node:crypto'
+import { createHash, randomBytes, sign } from 'node:crypto'
 import { z } from 'zod'
 import express from 'express'
 
@@ -51,7 +51,8 @@ export function configuredOperator() {
       req.on('error', fail).end(JSON.stringify(args))
     })
   }
-  return { reader, client, query }
+  const signingKey = process.env.SIGN_COMMANDS === '1' ? read('plan-signing') : null
+  return { reader, client, query, signingKey }
 }
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const nonce = () => randomBytes(32).toString('base64url')
@@ -115,6 +116,35 @@ function login(challenge, seal) {
   window.onpagehide = () => ws.close()
 }
 
+const commandAction = 'plan-befehle-v1'
+const commandHash = (order) => createHash('sha256').update(JSON.stringify(order)).digest('hex')
+function commandText(i) {
+  const p = i.plan,
+    order = p?.auftrag
+  if (
+    !order ||
+    order.typ !== commandAction ||
+    order.fall !== i.fall ||
+    order.revision !== p.revision ||
+    order.ziel !== 'Spielserver' ||
+    order.frist !== i.frist ||
+    commandHash(order) !== p.pruefsumme ||
+    p.umsetzung !== 'einmalig' ||
+    p.status !== 'offen' ||
+    p.ausfuehrungsstatus !== 'offen' ||
+    !Array.isArray(order.befehle) ||
+    ![3, 6].includes(order.befehle.length) ||
+    !order.befehle.every(
+      (s) => typeof s === 'string' && /^\/usr\/bin\/systemctl [a-z0-9. =-]{1,140}$/.test(s),
+    )
+  )
+    throw Error()
+  return [
+    'EW-' + i.fall + ' · Fassung ' + p.revision + ' · Spielserver · einmalig',
+    ...order.befehle,
+    'SHA-256 ' + p.pruefsumme,
+  ].join('\n')
+}
 const planAction = 'plan-manuell-v1'
 function renderPlan(plan) {
   const p = plan.inhalt
@@ -210,13 +240,16 @@ export function observer(app, origin, opts, valid, admin) {
       if (!admin(t.grant, s.hash)) return denied(res)
       s.proof = nonce()
       const real = t.aktion === 'backup-upload-v1'
+      const automatic = t.aktion === commandAction
       const manual = t.aktion === planAction
-      if (t.aktion && !real && !manual) return denied(res)
-      const title = manual
-        ? 'KI-Reparaturplan · Manuelle Umsetzung'
-        : real
-          ? 'Echte Reparatur · Einmalige Freigabe'
-          : 'Probeentscheidung · Keine Ausführung'
+      if (t.aktion && !real && !manual && !automatic) return denied(res)
+      const title = automatic
+        ? 'Befehlsplan · Einmalige Ausführung'
+        : manual
+          ? 'KI-Reparaturplan · Manuelle Umsetzung'
+          : real
+            ? 'Echte Reparatur · Einmalige Freigabe'
+            : 'Probeentscheidung · Keine Ausführung'
       return res.send(
         header +
           '<strong>' +
@@ -230,8 +263,13 @@ export function observer(app, origin, opts, valid, admin) {
           '</p><p>' +
           esc(t.vorschlag) +
           '</p>' +
-          (manual
+          (automatic || manual
             ? (t.diagnose?.hinweis ? '<p>' + esc(t.diagnose.hinweis) + '</p>' : '') + renderPlan(t.plan)
+            : '') +
+          (automatic
+            ? '<h3>Exakte Befehle in Ausführungsreihenfolge</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+              esc(t.dotText) +
+              '</pre><p>Mit DOT abgleichen. Auch bei unklarer Rückmeldung erfolgt kein zweiter Versuch.</p>'
             : '') +
           '<p>Fallfrist ' +
           esc(new Date(t.frist).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })) +
@@ -241,11 +279,13 @@ export function observer(app, origin, opts, valid, admin) {
           s.proof +
           '">' +
           '<button name="wahl" value="ja">' +
-          (manual
-            ? 'Plan zur manuellen Umsetzung freigeben'
-            : real
-              ? 'Backup einmal hochladen'
-              : 'Probeweise zustimmen') +
+          (automatic
+            ? 'Genau diese Befehle einmal ausführen'
+            : manual
+              ? 'Plan zur manuellen Umsetzung freigeben'
+              : real
+                ? 'Backup einmal hochladen'
+                : 'Probeweise zustimmen') +
           '</button><button name="wahl" value="nein">Ablehnen</button></form>',
       )
     }
@@ -257,12 +297,30 @@ export function observer(app, origin, opts, valid, admin) {
     res.clearCookie(cookie, { secure: true, path: '/' })
     try {
       const result = await opts.query(
-        t.aktion === planAction ? 'planentscheidung' : t.aktion ? 'freigabe' : 'entscheidung',
+        t.aktion === commandAction || t.aktion === planAction
+          ? 'planentscheidung'
+          : t.aktion
+            ? 'freigabe'
+            : 'entscheidung',
         {
           fall: t.fall,
           anfrage: t.anfrage,
           aktion: t.aktion,
-          ...(t.aktion === planAction ? { revision: t.plan.revision } : {}),
+          ...(t.aktion === planAction || t.aktion === commandAction ? { revision: t.plan.revision } : {}),
+          ...(t.aktion === commandAction
+            ? {
+                pruefsumme: t.plan.pruefsumme,
+                ...(wahl === 'ja'
+                  ? {
+                      signatur: sign(
+                        null,
+                        Buffer.from(JSON.stringify(t.plan.auftrag)),
+                        opts.signingKey,
+                      ).toString('base64url'),
+                    }
+                  : {}),
+              }
+            : {}),
           wahl,
         },
       )
@@ -275,13 +333,15 @@ export function observer(app, origin, opts, valid, admin) {
           ' · ' +
           (wahl === 'nein'
             ? 'Abgelehnt.'
-            : t.aktion === planAction
-              ? 'Planfassung ' +
-                esc(t.plan.revision) +
-                ' freigegeben. Die Umsetzung erfolgt manuell. Es wurde kein Auftrag gestartet.'
-              : t.aktion
-                ? 'Einmal freigegeben. Die Turmwache prüft die Lage erneut. Ergebnis in DOT abrufen.'
-                : 'Probeweise zugestimmt. Keine Ausführung.') +
+            : t.aktion === commandAction
+              ? 'Exakte Befehlsliste einmal freigegeben. Ergebnis und Wirkung in DOT prüfen.'
+              : t.aktion === planAction
+                ? 'Planfassung ' +
+                  esc(t.plan.revision) +
+                  ' freigegeben. Die Umsetzung erfolgt manuell. Es wurde kein Auftrag gestartet.'
+                : t.aktion
+                  ? 'Einmal freigegeben. Die Turmwache prüft die Lage erneut. Ergebnis in DOT abrufen.'
+                  : 'Probeweise zugestimmt. Keine Ausführung.') +
           ' Im Betriebsjournal vermerkt.',
       )
     } catch {
@@ -323,15 +383,26 @@ export function observer(app, origin, opts, valid, admin) {
           !Array.isArray(i.plan.inhalt?.schritte))
       )
         throw Error()
+      if (i.aktion === commandAction) {
+        if (!opts.signingKey) throw Error()
+        i.dotText = commandText(i)
+      }
       let key
       for (const [k, v] of tickets) {
         if (v.expires <= Date.now()) tickets.delete(k)
-        else if (v.anfrage === i.anfrage && v.fall === i.fall && v.grant.family === grant.family) key = k
+        else if (
+          v.anfrage === i.anfrage &&
+          v.fall === i.fall &&
+          v.grant.family === grant.family &&
+          v.aktion === i.aktion &&
+          v.dotText === i.dotText
+        )
+          key = k
       }
       if (!key) {
         if (tickets.size >= 128) throw Error()
         key = nonce()
-        tickets.set(key, { ...i, grant, expires: Date.parse(i.frist), proof: nonce() })
+        tickets.set(key, { ...structuredClone(i), grant, expires: Date.parse(i.frist), proof: nonce() })
       }
       return origin + route + '?ticket=' + key
     }
@@ -347,12 +418,14 @@ export function observer(app, origin, opts, valid, admin) {
         vorschlag: i.vorschlag,
         frist: i.frist,
         bestaetigung: ticket(i),
+        dotText: i.dotText,
       }
     }
     return {
       query: async (op, args) => {
         const data = await query(op, args)
-        if (op === 'vorfall' && data.anfrage && data.aktion === planAction) data.bestaetigung = ticket(data)
+        if (op === 'vorfall' && data.anfrage && [planAction, commandAction].includes(data.aktion))
+          data.bestaetigung = ticket(data)
         delete data.anfrage
         return data
       },
@@ -389,7 +462,7 @@ export function registerObserver(mcp, ops, annotations) {
   )
   add(
     'betrieb_vorfall',
-    'Befund, Verlauf und frühere Fälle eines Dienstes. Offenen KI-Plan samt Risiken, manueller Umsetzung und privatem Bestätigungslink dem Betreiber vorlegen.',
+    'Befund, Verlauf und frühere Fälle eines Dienstes. Plan mit Wirkung und privatem Link vorlegen. Bei Befehlsplänen dotText vollständig und unverändert als Codeblock zeigen, einschließlich aller Prüfungen.',
     { fall: num },
     (a) => ops.query('vorfall', a),
   )
@@ -401,7 +474,7 @@ export function registerObserver(mcp, ops, annotations) {
   )
   add(
     'betrieb_entscheiden',
-    'Vorschlag und privaten Bestätigungslink abrufen. KI-Pläne sind manuell umzusetzen. Als klickbaren Link im privaten Chat anzeigen. Anmeldung und Entscheidung ausschließlich durch den Admin.',
+    'Vorschlag und privaten Bestätigungslink abrufen. Bei Befehlsplänen dotText vollständig und unverändert als Codeblock zeigen. Keine Befehle ergänzen oder auslassen. Als klickbaren Link im privaten Chat anzeigen. Anmeldung und Entscheidung ausschließlich durch den Admin.',
     { fall: num },
     ops.preview,
   )

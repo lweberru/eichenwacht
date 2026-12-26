@@ -16,6 +16,31 @@ Auf der Turmwache `repair.mjs` mit dem Journal installieren. Auf dem Spielserver
 
 Erst nach Aktualisierung von Spiel, Messdienst und MCP 1.4.0 mit gültiger DOT-Bindung auf der Turmwache `BACKUP_RETRY=1` setzen und den Beobachter neu starten. Zum Abschalten die Variable entfernen und den Beobachter neu starten. Bereits reservierte Aufträge im Journal prüfen. Vor einem Rückbau zuerst die Freigaben deaktivieren und den Helfer auslaufen lassen.
 
+## Stufe 6 · Signierte Befehlspläne
+
+Bei passendem Messbefund wählt die KI bis zu zwei unterschiedliche Maßnahmen in der gewünschten Reihenfolge. Die Turmwache ergänzt für jede Maßnahme eine feste Prüfung davor und danach. Alle drei oder sechs Befehle erscheinen vor der Freigabe. Die KI kann keine Programmtexte oder Argumente einschleusen. Außerhalb des Katalogs bleibt der Vorschlag manuell. Der Backup-Upload hat weiterhin einen separaten Freigabeweg.
+
+| Messbefund | Möglicher Eingriff auf dem Spielserver | Wirkung |
+| --- | --- | --- |
+| TLS-Zeitgeber inaktiv | Bereits aktivierten Timer starten | Kann einen verpassten Erneuerungslauf nachholen |
+| Zertifikat unter 21 Tagen Restlaufzeit | Zertifikatsdienst starten oder nginx neu laden | Certbot kann Zertifikate ersetzen und nginx über seinen Deploy-Hook neu laden |
+| Auffälliger externer Diensttest, auch bei unbekannter Störung | nginx neu laden | Übernimmt die vorhandene Konfiguration |
+| Externe MCP-Metadaten fehlen trotz laufendem Dienst | MCP neu starten | Kurze Unterbrechung, aktuelle Links und Anmeldungen können verfallen |
+
+Die Befehlsliste enthält alle direkten Programmaufrufe des Ausführungsdienstes. Bei systemd-Diensten gelten die beschriebenen Folgewirkungen. Spielneustart, Spielstandänderungen, freie Shell, Paketinstallation, Löschen und selbstständige Rücknahme gehören nicht zum Katalog.
+
+1. DOT soll `dotText` unverändert mit allen Prüfungen und SHA-256 anzeigen. Mit der Liste auf der Admin-Seite abgleichen. Nur dort über **Genau diese Befehle einmal ausführen** bestätigen. Bei Abweichungen ablehnen. Eine Chat-Nachricht allein erteilt keine Freigabe.
+2. Erst nach Admin-Anmeldung und Klick signiert der MCP den gespeicherten Auftrag einschließlich Ziel, Kennung, Fall, Fassung, Spielversion, Start, Frist, Reihenfolge und Befehlen. Keine Befehle aus Formulardaten. Eine andere Liste braucht eine neue Freigabe.
+3. Der Ausführungsdienst muss sich in den vergangenen 20 Sekunden gemeldet haben. Das Journal vergibt den Auftrag innerhalb von 45 Sekunden höchstens einmal. Der Dienst prüft Signatur und Katalog unabhängig und legt eine lokale Sperrdatei für die Prüfsumme an. Vor jedem Befehl überprüft er Spielinstanz, aktuelle Statusdatei, Pausensignal und eine neue Schrittfreigabe. Er startet direkt die festen Argumentlisten ohne Shell.
+4. Bei Fehler, abgelaufener Frist oder geänderter Lage stoppt die Folge. Ein bereits gestarteter systemd-Auftrag kann nach einem Timeout weiterlaufen. Nach 90 Sekunden ohne Rückmeldung gilt der Versuch als unklar. Keine Wiederholung. Bei unklarem oder gestopptem Versuch oder nach zwei Minuten weiterhin auffälligem Signal folgt eine lesende Diagnose. Rückgabecode 0 belegt keine Erholung.
+5. `betrieb_vorfall` zeigt den Plan, die persönliche Entscheidung, `plan.ausfuehrungsstatus`, Befehle und gemeldete Rückgabecodes. Nach einer unterbrochenen Verbindung zusätzlich das lokale Journal von `turmwache-executor` prüfen.
+
+### Einrichtung und Abschalten
+
+Auf dem Spielserver benötigt der MCP ab 1.6.0 `SIGN_COMMANDS=1` und das Credential `plan-signing` mit einem eigenen Ed25519-Schlüssel. Nur den öffentlichen Schlüssel als `plan-public` auf der Turmwache und beim Ausführungsdienst hinterlegen. Eigenes mTLS-Zertifikat mit CN `executor` ausstellen. Auf dem Spielserver das Systemkonto `ew-plan`, die Polkit-Regel `60-ew-plan.rules`, die Unit `turmwache-executor.service`, `commands.mjs` und `executor.mjs` installieren. Sensor mit `collector.mjs` und `monitor.mjs` aktualisieren. Vor dem Versionswechsel das Betriebsjournal sichern. Turmwache mit allen Modulen derselben Version, aktiver Planung und `AI_COMMANDS=1` starten. Danach den Ausführungsdienst starten. In DOT `befehlsfreigabe` und `befehlsdienst` prüfen.
+
+Die Datei `/run/turmwache-pause` blockiert neue Schritte und den gesonderten Backup-Helfer. Zum Abschalten von Stufe 6 den Ausführungsdienst stoppen und auf der Turmwache `AI_COMMANDS=0` setzen und neu starten. Gespeicherte Entscheidungen und Einmalsperren erhalten.
+
 ## Stufe 5 · Reparaturpläne für DOT
 
 Nach einer erfolgreichen Diagnose kann die KI für eine noch aktive Störung einen individuellen Plan vorlegen. Das gilt auch bei unbekannter Kategorie, einem Rückfall oder einem gestoppten, unklaren oder wirkungslosen Backup-Versuch. Bei einem regulären Backup-Auftrag bleibt dessen separate Entscheidung maßgeblich. Eine Ablehnung oder ein Fristablauf startet keine neue Freigaberunde. GitHub-Texte lösen keine Planfreigabe aus.
@@ -24,7 +49,7 @@ Nach einer erfolgreichen Diagnose kann die KI für eine noch aktive Störung ein
 2. Die Planung hat höchstens zwei zusätzliche Modellaufrufe und 38 Sekunden. Ein Filter prüft Format, Länge und auffällige Inhalte. Fachliche Richtigkeit muss der Betreiber prüfen. Ohne gültigen Plan, bei fehlenden frischen Hostdaten oder bei einem Lagewechsel gibt es keine neue Freigabe. Die Diagnose und der Grund stehen im Journal.
 3. Das bestehende Ereignis `betrieb.freigabe_noetig` meldet nur Fallnummer und Status. DOT ruft `betrieb_vorfall` ab und zeigt die konkrete Fassung mit privatem Link. Das Feld `plan.status` beschreibt die Planentscheidung. `entscheidung` und `reparatur` betreffen weiterhin den früheren Einzelauftrag oder die Probe.
 4. Über den Link mit dem ausstellenden Admin-Konto anmelden. Den Plan prüfen und **Plan zur manuellen Umsetzung freigeben** oder **Ablehnen** wählen. Der Link gilt höchstens 15 Minuten ab Erstellung. Erholung, Wechsel von Spielstart, Version oder Mount und veraltete Messwerte machen eine offene Anfrage ungültig.
-5. Die Entscheidung für `plan-manuell-v1` dokumentiert ausschließlich die Zustimmung zu dieser Fassung. Der Betreiber setzt sie manuell um. Nur `backup-upload-v1` kann einen Auftrag erzeugen. Das Journal enthält unter `planverlauf` die Fassungen samt Anlass, Inhalt, Zeit und Status. Die Turmwache beobachtet das Signal weiter. Weder Zustimmung noch Erholung belegen, dass die Maßnahme ausgeführt wurde.
+5. Die Entscheidung für `plan-manuell-v1` dokumentiert ausschließlich die Zustimmung zu dieser Fassung. Der Betreiber setzt sie manuell um. Ohne Stufe 6 kann nur `backup-upload-v1` einen Auftrag erzeugen. Das Journal enthält unter `planverlauf` die Fassungen samt Anlass, Inhalt, Zeit und Status. Die Turmwache beobachtet das Signal weiter. Weder Zustimmung noch Erholung belegen, dass die Maßnahme ausgeführt wurde.
 
 ### Aktivierung
 
