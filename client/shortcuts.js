@@ -1,3 +1,4 @@
+import { abilityKey } from './abilityKeys.js'
 import { activeSchool, artCooldown, currentArt } from './martialRack.js'
 import { slotKey } from './keyboard.js'
 import { remaining, techniques, cooldownDial } from './combat.js'
@@ -16,7 +17,8 @@ const slots = [1, 2, 3, 4, 5, 6, 7, 8]
 const assigned = (p, k) => slots.filter((i) => binding(p, i) === k)
 export function spellKeys(p, k) {
   const keys = []
-  if (/^[A-Z]$/.test(spells[k].shortcut)) keys.push(spells[k].shortcut)
+  const direct = abilityKey(p,k)
+  if (direct) keys.push(direct)
   keys.push(...assigned(p, k).map(slotKey))
   return keys.length ? ' · ' + keys.join(' / ') : ''
 }

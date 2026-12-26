@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Teamgespräche und Direkttasten · 1.3.59
+
+[KI-Spieler K05](KI-SPIELER.md) beschreibt Auslöser und Grenzen. In `server/agentChat.js` verzweigt der Teamkanal nach `server/agentTeamPlans.js`. Die Erkennung ermittelt das Anliegen. Das Modell entscheidet je Figur und darf bei der Anschlussrunde umdenken. Der Server validiert den Vorschlag und die Ziele. `server/decisions.js` verwendet den normalen Kampfweg. Keine eigene Endlosschleife für KI-Chat und keine Migration von Figuren. `client/hudChat.js` bietet @Team neben den einzelnen Namen an. Gesprochene Kanäle verarbeitet dieselbe Datei. Beim Diktieren sichert `client/stt.js` den Empfängerkreis. KI-Antworten mit `agent:`-Stimmkennung laufen über die private Sprachausgabe in `client/speech.js`.
+
+`client/abilityKeys.js` verwaltet die lokalen Tasten pro Figur und Schule. Buch, Favoritenleiste und Tastatur nutzen dieselbe Belegung. Die acht serverseitigen Schnellplätze bleiben unabhängig. Regressionstests in `tests/agents.test.js` und `tests/martialRack.test.js`.
+
 ## Turmwache · Planfreigabe vom 26. Dezember 2026
 
 [Stufe 5](../turmwache/README.md) ergänzt die Diagnose. `turmwache/plans.mjs` prüft und speichert Vorschläge. Freigaben sind an Fall, Fassung und einzelne Anfrage gebunden. Die Tabelle `plans` ist vom Backup-Helfer getrennt. MCP 1.5.0 zeigt die Fassung nach Admin-Anmeldung und übermittelt `planentscheidung` über den DOT-Kanal. Die Umsetzung bleibt manuell. Spiel, Sensor und Backup-Helfer sind unverändert.

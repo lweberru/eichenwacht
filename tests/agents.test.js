@@ -886,6 +886,268 @@ test('Teamleiste enthält aktiven Blutungsschaden und echte Bannerreichweite ohn
   assert.ok(!g.teams.effects(p).some(([id]) => id === 'N24'))
 })
 
+function bearParty() {
+  const group = calledParty({ martial:true })
+  const { g, p, caller } = group
+  for (const q of [p, caller.p]) Object.assign(q, { x:79, z:-17 })
+  const bear = { id:'bear1', type:'bear', hp:132, max:132, x:81, z:-17, base:{x:81,z:-17}, a:0, track:[] }
+  g.mobs.push(bear)
+  // The stub chooses an action from the same constrained context as the live model.
+  g.agents.converse = async messages => {
+    const c = JSON.parse(messages[1].content)
+    if (c.erlaubt.includes('hunt')) return JSON.stringify({ action:'hunt', say:c.sprache === 'English'
+      ? 'Let’s hunt the bears!' : 'Bin dabei! Die Bären vor der Welle.' })
+    if (c.sprache === 'English') return 'I see bears nearby.'
+    if (c.ich.lebenProzent < 10) return 'Ich muss mich erholen.'
+    if (c.sekundenBisWelle != null) return c.sekundenBisWelle < 20 ? 'Die Welle kommt gleich.' :
+      'Nächste Welle in ' + c.sekundenBisWelle + ' s.'
+    if (c.welle) return 'Bleiben wir bei Welle ' + c.welle
+    return c.jagdvorschlag ? 'Ich sehe kein passendes Wild.' : 'Ich würde Vorräte kaufen.'
+  }
+  return { ...group, bear }
+}
+
+test('Bären in der Wellenpause gemeinsam jagen, dann den Einsatz fortsetzen und den nächsten Schritt vorschlagen', async () => {
+  const { g, r, p, caller, other, say, step, bear } = bearParty()
+  g.events.start('orcs')
+  const e = g.events.data.active
+  Object.assign(e,{ x:79,z:-17 })
+  say('Kommt zur Orkbande!')
+  await settle()
+  const order = r.mission
+  assert.equal(order.target,e.id)
+  for (const m of e.members) m.hp = 0
+  g.events.check(e)
+  g.now += 800
+  say('Sollen wir die Bären so lange erlegen?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/Bin dabei.*Bären.*Welle/)
+  assert.equal(caller.messages.at(-1).voiceId,'agent:'+p.id)
+  assert.equal(caller.messages.at(-1).id,p.id)
+  assert.equal(caller.messages.at(-1).channel,'team')
+  assert.deepEqual(r.sideHunt.ids,[bear.id])
+  step(350)
+  assert.equal(r.reason,"Gemeinsame Jagd")
+  assert.match(r.task,/Kampf · /)
+  assert.equal(r.mission,order)
+  for (let i=0;i<10;i++) g.tick(.05,g.now+50)
+  assert.ok(bear.hp < 132)
+  g.mobs = g.mobs.filter(m => m !== bear)
+  step(2000)
+  say('Was sollen wir nun machen?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/Nächste Welle in 87 s/)
+  assert.equal(r.sideHunt,undefined)
+  assert.equal(r.mission,order)
+  g.events.finish('victory')
+  step(3000)
+  say('Und was machen wir jetzt?')
+  await settle()
+  step(800)
+  assert.match(caller.messages.at(-1).chat,/Vorräte/)
+  assert.ok(!other.messages.some(m => m.chat))
+})
+
+test('Teamjagd prüft Nähe, Wild, Team und Absicht erneut und startet keine Bossjagd', async () => {
+  const { g, r, caller, say, step, bear } = bearParty()
+  for (const [i,extra] of [{elite:'boss'},{elite:'champion'},{pet:true},{eventId:'other'},{x:120},{tamer:'other'}].entries())
+    g.mobs.push({...bear,id:'other'+i,...extra})
+  say('Wo sind die Bären?')
+  await settle()
+  assert.ok(!r.sideHunt)
+  g.now += 800
+  say('Lasst uns die Bären nicht erlegen!')
+  await settle()
+  assert.ok(!r.sideHunt)
+  g.now += 800
+  say('Wollen wir solange die Zottelbären jagen?')
+  await settle()
+  assert.deepEqual(r.sideHunt.ids,[bear.id])
+  g.now += 800
+  say('Abbrechen')
+  await settle()
+  assert.ok(!r.sideHunt)
+  caller.lang = 'en'
+  g.now += 3000
+  say('Shall we hunt the bears while we wait?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/hunt the bears/)
+  assert.deepEqual(r.sideHunt.ids,[bear.id])
+  g.handle(caller, {op:'team',action:'leave'})
+  step(350)
+  assert.ok(!r.sideHunt)
+})
+
+test('Vorschläge beachten Sicht, Erholung und die Anrede. Regionschat löst keine Teamjagd aus', async () => {
+  const { g, r, p, caller, say, bear } = bearParty()
+  const hunt = 'Sollen wir die Bären erlegen?'
+  g.handle(caller, { op:'chat', channel:'region', text:hunt })
+  assert.ok(!r.sideHunt)
+  g.now += 800
+  say('@Janne ' + hunt)
+  await settle()
+  assert.ok(!r.sideHunt)
+  g.now += 800
+  g.viewRange = () => 12
+  bear.x = p.x + 14
+  say(hunt)
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/kein passendes Wild/)
+  assert.ok(!r.sideHunt)
+  g.now += 3000
+  bear.x = p.x + 2
+  p.hp = 5
+  say('Merle, was machen wir als nächstes?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/erholen/)
+  assert.ok(!r.sideHunt)
+  g.now += 800
+  p.hp = 100
+  say('Wollen wir die Bären oder die Wölfe jagen?')
+  await settle()
+  assert.ok(!r.sideHunt)
+  g.now += 13000
+  say('Hey Merle, sollen wir bis zur nächsten Welle der Orkbande die Bären erlegen?')
+  await settle()
+  assert.deepEqual(r.sideHunt.ids,[bear.id])
+})
+
+test('Keine neue Jagd kurz vor oder während der nächsten Welle', async () => {
+  const { g, caller, r, say, step } = bearParty()
+  g.events.start('orcs')
+  const e = g.events.data.active
+  Object.assign(e,{ x:79,z:-17 })
+  say('Wollen wir die Bären jagen?')
+  await settle()
+  assert.match(caller.messages.at(-1).chat,/Welle 1/)
+  assert.ok(!r.sideHunt)
+  for (const m of e.members) m.hp = 0
+  g.events.check(e)
+  e.arrival = g.now + 24000
+  g.now += 3000
+  say('Lasst uns die Baeren erlegen')
+  await settle()
+  assert.equal(r.sideHunt.until,e.arrival - 10000)
+  step(14000)
+  assert.ok(!r.sideHunt)
+  say('Sollen wir die Bären erlegen?')
+  await settle()
+  step(700)
+  assert.match(caller.messages.at(-1).chat,/Welle kommt gleich/)
+  assert.ok(!r.sideHunt)
+})
+
+test('Kurze Sprechpause verschluckt keine Teamfrage und ein Teamwechsel verwirft die Antwort', async () => {
+  for (const leave of [true,false]) {
+    const { g, s, caller, p, say, step } = bearParty()
+    caller.lang = 'en'
+    s.chatAt = g.now + 450
+    say('What shall we do now?')
+    await settle()
+    assert.equal(caller.messages.at(-1).id,caller.p.id)
+    if (leave) g.handle(caller, {op:'team',action:'leave'})
+    step(750)
+    assert.equal(caller.messages.filter(m => m.id === p.id && m.chat?.includes('bears nearby')).length,leave ? 0 : 1)
+  }
+})
+
+test('Die KI entscheidet selbst über dieselbe Jagd. Ohne Anrede gehen nur Spieldaten ins Modell', async () => {
+  for (const decision of ['none','hunt','ausfall','verspätet']) {
+    const { r, g, caller, say, bear } = bearParty()
+    let context
+    g.agents.converse = async messages => {
+      context = JSON.parse(messages[1].content)
+      if (decision === 'ausfall') throw new Error('offline')
+      if (decision === 'verspätet') bear.hp = 0
+      return JSON.stringify({action:decision === 'none' ? 'none' : 'hunt',
+        say:decision === 'none' ? 'Ich spare meine Kräfte.' : 'Ich übernehme die Jagd.'})
+    }
+    say('Sollen wir die Bären so lange erlegen? Privattext')
+    await settle()
+    assert.deepEqual(context.persönlichkeit,r.profile.traits)
+    assert.equal(context.jagdvorschlag,'Zottelbär')
+    assert.ok(!JSON.stringify(context).includes('Privattext'))
+    assert.equal(!!r.sideHunt,decision === 'hunt')
+    assert.equal(caller.messages.at(-1).id,r.s.p.id)
+    assert.match(caller.messages.at(-1).chat, {none:/Kräfte/,hunt:/übernehme/,ausfall:/Entscheide/,verspätet:/geändert/}[decision])
+  }
+})
+
+test('Drei KI-Mitglieder urteilen unabhängig. Nur die Minderheit darf nach der Mehrheit neu entscheiden', async () => {
+  for (const change of [true,false]) {
+    const { r, g, caller, say } = bearParty()
+    const friends = [r]
+    for (const name of ['Rike','Jan']) {
+      g.now += 1800
+      assert.equal(g.agents.manage({...profile,name}),undefined)
+      const id = g.agents.report().find(p => p.name === name).id
+      g.agents.manage({action:'agentOn',id})
+      const ally = g.agents.active.get(id)
+      Object.assign(ally.s.p,{x:79,z:-17})
+      g.handle(caller,{op:'team',action:'invite',id})
+      g.handle(ally.s,{op:'team',action:'accept',id:ally.s.invite.id})
+      assert.equal(ally.s.p.team,caller.p.team)
+      friends.push(ally)
+    }
+    const calls = []
+    g.agents.teamDecision = async messages => {
+      const c = JSON.parse(messages[1].content)
+      calls.push(c)
+      if (c.name !== 'Jan') return '{"action":"hunt","say":"Ich bin dabei."}'
+      if (change && c.mehrheit) return '{"action":"hunt","say":"Na gut, euch zuliebe."}'
+      return '{"action":"none","say":"Ich halte lieber Wache."}'
+    }
+    say('Sollen wir die Bären erlegen?')
+    await settle()
+    assert.equal(calls.length,4)
+    assert.equal(calls[3].name,'Jan')
+    assert.equal(calls[3].ersteWahl,'none')
+    assert.equal(calls[3].mehrheit,'hunt')
+    assert.equal(calls[3].stimmen,2)
+    assert.deepEqual(friends.map(f => !!f.sideHunt),[true,true,change])
+    const lines = caller.messages.filter(m => m.channel === 'team' && m.id !== caller.p.id)
+    assert.equal(lines.length,3)
+    assert.equal(lines.find(m => m.name === 'Jan').chat,'Ich halte lieber Wache.')
+    assert.ok(calls[3].diskussion.some(a => a.name === 'Rike' && a.aussage === 'Ich bin dabei.'))
+    g.now += 750
+    g.agents.tick()
+    assert.equal(caller.messages.some(m => m.name === 'Jan' && m.chat === 'Na gut, euch zuliebe.'),change)
+    g.now += 3500
+    say('@Jan Was machen wir jetzt?')
+    await settle()
+    assert.equal(calls.length,5)
+    assert.equal(calls[4].name,'Jan')
+  }
+})
+
+test('Überreden im Team mit kurzer Erinnerung und erneuter Prüfung der Lage, ohne Chatarchiv', async () => {
+  const { g, r, caller, say } = bearParty()
+  const turns = []
+  g.agents.teamDecision = async messages => {
+    const c = JSON.parse(messages[1].content)
+    turns.push(c)
+    return c.nachfrage ? '{"action":"hunt","say":"Mit deiner Heilung traue ich mich."}' :
+      '{"action":"none","say":"Ich will kein Risiko eingehen."}'
+  }
+  say('Wollen wir die Bären erlegen?')
+  await settle()
+  assert.ok(!r.sideHunt)
+  g.now += 3400
+  say('@Team Ich heile euch, kommt schon!')
+  await settle()
+  assert.equal(turns[1].anrede,'@Team Ich heile euch, kommt schon!')
+  assert.equal(turns[1].nachfrage,'Heilung angeboten')
+  assert.match(turns[1].bisher[0].aussage,/Risiko/)
+  assert.ok(r.sideHunt)
+  assert.match(caller.messages.at(-1).chat,/traue ich mich/)
+  assert.ok(!JSON.stringify(r.discussion).includes('Ich heile euch'))
+  g.now += 91000
+  say('@Team Aber was sagt ihr dazu?')
+  await settle()
+  assert.equal(turns[2].bisher,undefined)
+  assert.deepEqual(turns[2].erlaubt,['none'])
+})
+
 test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält nur direkte freie Fragen', async () => {
   const { g, p, caller, other, say } = calledParty()
   const questions = []
@@ -910,7 +1172,8 @@ test('Ein KI-Teammitglied beantwortet kurze Folgefragen und erhält nur direkte 
     g.now += 850
   }
   say('Wie war die Jagd?')
-  assert.match(caller.messages.at(-1).log, /@/)
+  assert.equal(caller.messages.at(-1).channel, 'team')
+  assert.match(caller.messages.at(-1).chat, /@Merle Bach/)
   assert.deepEqual(questions, [])
   g.now += 850
   say('@Merle Bach wie war die Jagd?')

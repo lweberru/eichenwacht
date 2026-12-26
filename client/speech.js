@@ -281,6 +281,17 @@ export function narrator(host) {
       saveOptions()
     },
     speak,
+    isSpeaking: () => active.size > 0 || !!engine?.speaking,
+    teamLine(packet) {
+      if (!enabled('npc') || packet.channel !== 'team' || !packet.chat ||
+          !packet.id || packet.voiceId !== 'agent:' + packet.id) return
+      if (remote) return remote.enqueue(packet.voiceId, packet.chat, Number(options.rate), 'team')
+      // Private team speech may only fall back to a voice on this device.
+      return onDevice(packet.voiceId, packet.chat, new AbortController().signal)
+    },
+    leaveTeam() {
+      if (remote ? remote.hasGroup('team') : engine?.speaking || engine?.pending) stop()
+    },
     stop,
     controls,
     options,

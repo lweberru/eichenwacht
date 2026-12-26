@@ -53,7 +53,7 @@ export function pcmToBase64(pcm) {
   return btoa(bin)
 }
 
-export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuck }) {
+export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuck, voiceRoute, isSpeaking }) {
   const hasMedia = !!host.navigator?.mediaDevices?.getUserMedia
   const AudioCtx = host.AudioContext || host.webkitAudioContext
   const browserSupported = hasMedia && !!AudioCtx
@@ -103,7 +103,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
   let speaking = false
   let speechStartAt = 0
   let lastVoiceAt = 0
-  let pendingId = 0
+  let pendingId = 0, captureRoute, pendingRoute
   let requestSeq = 0
   let currentLevel = 0
   let statusText = ''
@@ -238,6 +238,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
     }
     const id = ++requestSeq
     pendingId = id
+    pendingRoute = captureRoute
     setStatus('🎙 Erkenne …')
     sendPacket({ op: 'stt', id, pcm: pcmToBase64(pcm), cache: !isTalking?.() })
     // Failsafe in case a packet is dropped on reconnect
@@ -264,6 +265,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
         return
       }
       if (!speaking && !pendingId) {
+        captureRoute = voiceRoute?.()
         speaking = true
         speechStartAt = now
         lastVoiceAt = now
@@ -281,7 +283,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
       }
       return
     }
-    if (now < blockedUntil) {
+    if (now < blockedUntil || isSpeaking?.()) {
       if (speaking) {
         resetCapture()
         if (statusText === '🎙 Hört zu …') setStatus('')
@@ -298,6 +300,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
       const maxPre = Math.ceil((sampleRate * PRE_ROLL_MS) / 1000)
       while (preRollSamples > maxPre && preRoll.length > 1) preRollSamples -= preRoll.shift().length
       if (level >= trig && !pendingId) {
+        captureRoute = voiceRoute?.()
         speaking = true
         speechStartAt = now
         lastVoiceAt = now
@@ -561,6 +564,10 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
   function receive(msg) {
     if (!msg || (msg.id && msg.id !== pendingId)) return
     pendingId = 0
+    if (msg.id && pendingRoute !== voiceRoute?.()) {
+      setStatus('🎙 ' + t('Chat gewechselt. Bitte wiederholen.'), 3000)
+      return
+    }
     if (msg.error) {
       setStatus('🎙 ' + t(msg.error), 4500)
       return
@@ -658,6 +665,7 @@ export function speechInput(host, { onTranscript, getWeapon, isTalking, onMicDuc
       '<label><input type="checkbox" data-stt="speakerGuard"> Lautsprecher-Schutz (Spielton bei aktivem Mikrofon absenken – für Kopfhörer aus)</label>' +
       '<label><input type="checkbox" data-stt="ptt"> Push-to-Talk (Taste X oder 🎙 gedrückt halten – ideal ohne Kopfhörer)</label>' +
       '</div>' +
+      '<p>„Team, hallo!“ sendet eine Nachricht. „Kanal Team“ wechselt den Chat. Auch Region, Gilde und Welt sind möglich.</p>' +
       '<label class="row stt-thresh"><span>Sprachschwelle (<b id="stt-thresh-val">' +
       options.threshold +
       ' %</b>)</span><input type="range" min="5" max="60" value="' +

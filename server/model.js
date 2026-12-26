@@ -1,5 +1,5 @@
 // Separate budgets for contracts and conversations so chat cannot starve the quest system.
-export function completion(env, request, { budget, timeout, limit, temperature }) {
+export function completion(env, request, { budget, timeout, limit, temperature, parallel = 3 }) {
   const { OPENAI_API_KEY: key, OPENAI_MODEL: model, OPENAI_BASE_URL: base } = env
   if (!key || !model || !base) return null
   let inFlight = 0,
@@ -8,7 +8,7 @@ export function completion(env, request, { budget, timeout, limit, temperature }
   return async (messages) => {
     const now = Date.now()
     while (calls.length && calls[0] <= now - 3600000) calls.shift()
-    if (now < backoff || inFlight >= 3 || calls.length >= budget) return null
+    if (now < backoff || inFlight >= parallel || calls.length >= budget) return null
     calls.push(now)
     inFlight++
     try {

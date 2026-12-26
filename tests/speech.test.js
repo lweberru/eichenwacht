@@ -650,3 +650,44 @@ test('STT worker runs real Whisper without stale acoustic DTW cache, keeps torch
   assert.equal(matchVoiceCommand('Fackel an')?.op, 'torch')
   assert.equal(matchVoiceCommand('Fackel aus')?.op, 'torch')
 })
+
+test('Spoken chat distinguishes one message from switching, including German and English channels', async () => {
+  const { spokenChat } = await import('../client/hudChat.js')
+  for (const [prefix,channel] of [['Team','team'],['Region','region'],['Gilde','guild'],['Welt','world'],
+      ['Regionschat','region'],['Gildenchat','guild'],['Team chat','team'],['Guild','guild'],['World','world']]) {
+    assert.deepEqual(spokenChat(prefix+', Feuerkugel!'),{channel,text:'Feuerkugel!'})
+    assert.deepEqual(spokenChat('Kanal '+prefix+'.'),{channel,switchOnly:true})
+  }
+  for (const phrase of ['Kanal Timo.', 'Tima, was jetzt?', 'Weltcharte Hallo', 'C-Team. Ich heile euch.'])
+    assert.deepEqual(spokenChat(phrase), {invalid:true})
+  assert.deepEqual(spokenChat('Kanal, Gilden.'),{channel:'guild',switchOnly:true})
+  assert.deepEqual(spokenChat('Switch to team chat.'),{channel:'team',switchOnly:true})
+  assert.deepEqual(spokenChat('KI-Team, ich heile euch!'),{channel:'team',text:'@Team ich heile euch!'})
+  for (const phrase of ['Teamportal','Team Portal öffnen','Team portal.','Gilde öffnen','Weltkarte öffnen','Feuerkugel'])
+    assert.equal(spokenChat(phrase),undefined)
+})
+
+test('AI team speech uses the private NPC queue, drops late clips after leaving and respects mute', async () => {
+  const { synth } = audio()
+  const sent = [], played = []
+  synth.connect(m => sent.push(m), async bytes => played.push(bytes.byteLength))
+  const line = { channel:'team', id:'merle', voiceId:'agent:merle', chat:'Sammeln wir uns hier.' }
+  synth.teamLine({...line,voiceId:undefined})
+  synth.teamLine({...line,id:'someone-else'})
+  assert.equal(sent.length,0)
+  synth.teamLine(line)
+  assert.equal(sent[0].id,line.voiceId)
+  assert.equal(sent[0].text,line.chat)
+  await synth.receive({clip:sent[0].clip,bytes:'T0s='})
+  assert.deepEqual(played,[2])
+  synth.teamLine(line)
+  synth.leaveTeam()
+  await synth.receive({clip:sent[1].clip,bytes:'T0s='})
+  synth.options.npc = false
+  synth.teamLine(line)
+  assert.equal(sent.length,2)
+  assert.deepEqual(played,[2])
+  const device = audio({},[voice('external',false)])
+  device.synth.teamLine(line)
+  assert.equal(device.lines.length,0)
+})

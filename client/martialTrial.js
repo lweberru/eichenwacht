@@ -1,3 +1,4 @@
+import { abilityKey, bindAbility, freeKeys } from './abilityKeys.js'
 import { runeNames } from './runeLore.js'
 import {
   chapterOf, schoolOf, schoolIds, learnedIn, rackCategories, comboBadge, currentArt,
@@ -75,6 +76,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
           <button data-favorite></button>
           <select data-replace-favorite hidden aria-label="Favorit ersetzen"></select>
           <button data-bind-art>Belegen</button>
+          <select data-ability-key aria-label="Direkttaste" title="Direkttaste"></select>
         </div>
         <button data-staff hidden>Zauberstab anlegen</button>
         <button data-tree hidden>Baum entzünden · Karmaverlust</button>
@@ -89,6 +91,25 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
   const supplies = find('.supplies'), team = find('[data-art-team]'), tree = find('[data-tree]')
   const tabs = {}, choices = {}, remembered = { magic: 'fire', melee: 'N01', ranged: 'F01' }
   const favorite = find('[data-favorite]'), bind = find('[data-bind-art]')
+  const direct = find('[data-ability-key]')
+  direct.onchange = () => {
+    if (!bindAbility(current.me,selected,direct.value))
+      notice('Taste konnte nicht dauerhaft gespeichert werden.', 'bad')
+    direct.blur()
+    update(current)
+  }
+  function showKeys(p, learned) {
+    direct.hidden = !learned
+    if (!learned) return
+    const key = abilityKey(p,selected)
+    const free = freeKeys(p,selected)
+    const signature = [selected,key,...free].join('|')
+    if (direct.dataset.options === signature) return
+    direct.dataset.options = signature
+    direct.replaceChildren(new Option(key ? 'Taste entfernen' : 'Taste wählen', ''))
+    for (const k of free) direct.add(new Option(k === key ? 'Taste · ' + k : k,k))
+    direct.value = key
+  }
   const replace = find('[data-replace-favorite]')
   replace.onchange = () => {
     const to = replace.value
@@ -285,6 +306,7 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
     favorite.setAttribute('aria-pressed', String(pinned))
     text(favorite, pinned ? '★ Favorit' : '☆ Favorit')
     favorite.title = pinned ? 'Aus Favoriten entfernen' : 'Als Favorit hinzufügen'
+    showKeys(p,learned)
     bind.hidden = !learned || !equipped
     if (bind.hidden) delete bind.dataset.pin
     else bind.dataset.pin = selected
@@ -304,7 +326,8 @@ export function trialPanel(send, getTarget, aimArt, cancelAim, openPage, notice,
       if (known && equipped) b.dataset.drag = id
       else delete b.dataset.drag
       const marker = !known ? 'R' + (entries[id].rank ?? entries[id].level) : favorites.includes(id) ? '★' : '✓'
-      text(b.lastElementChild, known && wait ? timer(wait * 1000) : marker)
+      const key = known && abilityKey(p,id)
+      text(b.lastElementChild, known && wait ? timer(wait * 1000) : key ? marker + ' ' + key : marker)
     }
   }
 

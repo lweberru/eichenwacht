@@ -246,11 +246,18 @@ export class Autonomy {
       const r = this.active.get(p.id)
       if (!r || g.now < r.next) continue
       r.next = g.now + 300
+      if (r.discussion && (r.discussion.until <= g.now || r.discussion.team !== p.team || p.death))
+        delete r.discussion
       if (r.warningReply && !(r.s.chatAt > g.now)) {
         const pending = r.warningReply
         delete r.warningReply
         if (pending.until > g.now && pending.id === r.bossWarning &&
             pending.id === g.hunts.boss?.id && !p.death) pending.send()
+      }
+      if (r.teamReply && !(r.s.chatAt > g.now)) {
+        const pending = r.teamReply
+        delete r.teamReply
+        if (pending.until > g.now && !p.death) pending.send()
       }
       const callId = (!bossConcern(g,p) && g.hunts.boss?.id) || g.events.data.active?.id
       if (callId && callId !== r.lastCall) r.planAt = Math.min(r.planAt, g.now + randomInt(12000))

@@ -1,3 +1,4 @@
+import { teamQuestion, discussTeamPlan } from './agentTeamPlans.js'
 import { halt } from './navigation.js'
 import { letter } from './agentFriends.js'
 import { greeting } from './agentBonds.js'
@@ -87,6 +88,7 @@ function speak(g, r, channel, text, lang, valid = () => true) {
   s.chatAt = g.now + 650
   const packet = channel === 'guild' ? { guildChat: text, guild: p.guild, name: p.name }
     : { chat: text, channel, team: channel === 'team' ? p.team : undefined, name: p.name, id: p.id }
+  if (channel === 'team') packet.voiceId = 'agent:' + p.id
   sendChat(g, { p, lang }, g.online.values(), packet, (reader) =>
     g.online.get(p.id) === s && !s.away && valid() && allowed(reader))
   return true
@@ -185,8 +187,9 @@ export async function hearChannel(g, sender, channel, text) {
       const first = normalize(s.p.name).split(' ')[0]
       return first.length >= 3 && line.startsWith(first + ' ')
     })
-  const named = findName(address)
-  if (!named && text.startsWith('@')) return
+  const all = channel === 'team' && /^@team(?:\s|[,:])/i.test(text)
+  const named = !all && findName(address)
+  if (!all && !named && text.startsWith('@')) return
   const candidates = named ? [named] : agents.sort((a, b) => dist(sender.p, a.s.p) - dist(sender.p, b.s.p))
   const en = sender.lang === 'en'
   const current = (r) => g.online.get(sender.p.id) === sender && !sender.away && eligible(r)
@@ -195,10 +198,21 @@ export async function hearChannel(g, sender, channel, text) {
       g.note(sender.p, 'Dein KI-Teammitglied ist gerade beschäftigt. Versuche es gleich noch einmal.', 'sys')
   }
   const reply = (r, line) => {
+    if (channel === 'team') {
+      // A rally or mission ending can coincide with the player's question.
+      // Keep at most the latest reply and check the original team on delivery.
+      delete r.teamReply
+      if (r.s.chatAt > g.now) {
+        r.teamReply = { until:g.now+2500, send:() => {
+          if (current(r)) reply(r,line)
+        }}
+        return
+      }
+    }
     if (!speak(g, r, channel, line, en ? 'en' : 'de', () => current(r))) busy(r)
   }
   const name = named && normalize(named.s.p.name)
-  const addressed = named ? address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
+  const addressed = all ? input.slice(4).trim() : named ? address.slice((address.startsWith(name+' ') ? name : name.split(' ')[0]).length).trim() : input
   if (channel==='team' && named) {
     const answer=letter(g,named,sender,addressed,en)
     if (answer) return reply(named,answer)
@@ -206,7 +220,14 @@ export async function hearChannel(g, sender, channel, text) {
   const second = named && findName(addressed.replace(/^(und|and) /,'') + ' ')
   const warned = second && second !== named ? [named,second] : candidates
   if (warnOfBoss(g,sender,addressed,warned,en,reply)) return
+  const team = channel === 'team'
+  const teammate = team && candidates.find(r => !r.s.p.death)
   const order = request(addressed) || request(input)
+  if (teammate && (!order || order.kind === 'event' || order.kind === 'boss')) {
+    const question = teamQuestion(g,sender,teammate,addressed,!!named || all,all)
+    if (question) return discussTeamPlan(g,sender,candidates.filter(r => !r.s.p.death),question,en,
+      named || all ? text : undefined,current,reply)
+  }
   if (channel === 'team' && /^(?:bitte )?(?:heil[e]? mich|heilt mich|heal me|please heal me)(?: bitte| please)?$/.test(addressed)) {
     const healer = candidates.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
       !s.p.mount && s.p.weapon === 'magic' && s.p.book.includes('heal') && !(s.p.cooldowns?.heal > g.now) &&
@@ -235,6 +256,8 @@ export async function hearChannel(g, sender, channel, text) {
       if (call?.boss) r.bossWarning = null
       r.revision++
       r.restUntil = 0
+      delete r.discussion
+      delete r.sideHunt
       r.companion = null
       r.next = g.now
       r.mission = order.kind === 'cancel' ? null : {
@@ -253,7 +276,6 @@ export async function hearChannel(g, sender, channel, text) {
     return reply(speaker, order.kind === 'cancel' ? (en ? 'Understood, standing down.' : 'Verstanden, wir brechen ab.')
       : who + (title ? ' · ' + (en ? english[title] || title : title) : '') + '!')
   }
-  const team = channel === 'team'
   const where = /\b(wo (bist du|seid ihr|steckst du|steckt ihr)|where are you)\b/.test(input)
   const hello = /^(hallo|hi|hey|grusse|gruss dich|moin|servus|hello|greetings)\b/.test(input)
   const ready = /\b(bereit|ready|jemand da|bist du da|seid ihr da|horst du mich|hort ihr mich|kannst du mich (horen|lesen)|anyone there|are you there|can you (hear|read) me)\b/.test(input)
@@ -261,11 +283,13 @@ export async function hearChannel(g, sender, channel, text) {
   const local = where || ready || well || (hello && (!named || !text.includes('?')))
   if (!named && !local) {
     // No implicit model calls, even in a two-person party.
-    if (team && text.includes('?') && g.teams.members(sender.p).every(q => q === sender.p || q.automated))
-      g.note(sender.p, 'Tippe im Teamchat auf den Namen mit @, um deiner KI eine freie Frage zu stellen.', 'sys')
+    if (teammate && (text.includes('?') || /^(wer|wie|wo|was|wann|warum|kannst|hast|willst|wollen|sollen|who|how|where|what|when|why|can you|shall we)\b/.test(input)) &&
+        g.teams.members(sender.p).every(q => q === sender.p || q.automated))
+      return reply(teammate, en ? 'Could you ask me directly? Tap @' + teammate.s.p.name + ' in team chat.' :
+        'Frag mich bitte direkt. Tippe dafür im Teamchat auf @' + teammate.s.p.name + '.')
     return
   }
-  const r = candidates.find(r => !r.speaking && !r.s.p.death && !(r.s.chatAt > g.now))
+  const r = candidates.find(r => !r.speaking && !r.s.p.death && !(r.s.chatAt > g.now)) || (local && teammate)
   if (!r) return busy(candidates[0])
   // Simple team questions already share the normal chat rate limit. Do not
   // consume the separate model budget or block a follow-up after a greeting.

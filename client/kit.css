@@ -133,6 +133,14 @@
   display: grid;
   place-items: center;
 }
+#rack-list .rack-grid kbd {
+  top: -2px;
+  left: -2px;
+  font-size: 10px;
+  line-height: 13px;
+  z-index: 2;
+  pointer-events: none;
+}
 #rack-list .rack-remove {
   position: absolute;
   top: -4px;

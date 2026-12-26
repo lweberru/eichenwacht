@@ -1,3 +1,4 @@
+import { teamQuarry } from './agentTeamPlans.js'
 import { seekTeam } from './agentTeams.js'
 import { bossConcern, sameDefeat } from './agentHunts.js'
 import { ingredient, sellSurplus } from './agentMarket.js'
@@ -93,6 +94,7 @@ export function decide(controller, r, a) {
   // Transient admin diagnosis only. Never copy a chat message or a target name.
   r.reason = ''
   if (p.death) {
+    delete r.sideHunt
     r.reason = 'Niederlage'
     if (reviveAgent(g, r, a)) finish()
     return
@@ -338,6 +340,11 @@ export function decide(controller, r, a) {
     }
     r.task = 'Wartet auf das Team · ' + Math.ceil((r.mission.until-now)/1000) + ' s'
     return halt(g,r)
+  }
+  const hunted = teamQuarry(g,r,foes,eligible)
+  if (hunted) {
+    r.reason = 'Gemeinsame Jagd'
+    return fight(hunted)
   }
   if (seekTeam(g, r, call, order)) return
   if (!order) recruit(controller, r, call, party)

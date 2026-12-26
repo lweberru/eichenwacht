@@ -34,7 +34,8 @@ PROMPT = (
     "Brot backen, Landbrot, Braten kochen, Dietrich herstellen, Bausatz, Fackel an, Fackel aus, Fackel anzünden, Verband, Pfeile schnitzen, "
     "Stahlklinge schmieden, Pergament, Reiserune, Hirtenflöte, Reiselaute. "
     "Fertigkeiten: Holz fällen, Erz abbauen, Kräuter sammeln, Angeln, Zähmen, Meditation, Spurensuche, Verbergen, Vermessen, "
-    "Musizieren, Taschenspielertrick, Lagerfeuer, Aufsteigen, Absteigen, Schlafen, Rasten, Abmelden, Stopp."
+    "Musizieren, Taschenspielertrick, Lagerfeuer, Aufsteigen, Absteigen, Schlafen, Rasten, Abmelden, Stopp. "
+    "Kanal Team, Kanal Region, Kanal Gilde, Kanal Welt. Teamchat, Regionschat, Gildenchat, Weltchat. Team, KI-Team."
 )
 
 PROMPT_EN = (
@@ -45,7 +46,8 @@ PROMPT_EN = (
     "Hail, Explosive Trap, Invisibility, Disguise, Lantern Light, Team Portal. "
     "Brew a healing potion, drink a mana potion, bake bread, craft a lockpick, make arrows, "
     "chop wood, mine ore, gather herbs, fish, tame, meditate, track, sneak, survey, play music, "
-    "mount, dismount, campfire, torch, sleep, log out, stop. I accept. Goodbye."
+    "mount, dismount, campfire, torch, sleep, log out, stop. I accept. Goodbye. "
+    "Channel team, region, guild, world. Team chat, region chat, guild chat, world chat, AI team."
 )
 
 HALLUCINATIONS = re.compile(

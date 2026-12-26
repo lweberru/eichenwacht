@@ -1,6 +1,15 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.58 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.59 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Teamgespräche und Direkttasten · 1.3.59
+
+- [x] Nach dem Kampf nach dem nächsten Ziel fragen oder zwischen Wellen eine kurze Jagd vorschlagen. KI-Mitglieder entscheiden einzeln, begründen ihren Standpunkt und können sich gegenseitig oder von Menschen überzeugen lassen. Mit @Team alle oder mit @Name eine Figur ansprechen.
+- [x] KI-Antworten im Team werden mit den NPC-Stimmen vorgelesen. Per Sprache eine Nachricht an Team, Region, Gilde oder Welt richten oder den Kanal wechseln.
+- [x] Kurze Rückfragen für 90 Sekunden im selben Team. Erneute Prüfung der erreichbaren Ziele vor einer Jagd, Vorrang für Gefahren und bestehende Einsätze. Rückmeldung auch bei ausgefallenem Dialogdienst.
+- [x] Eigene Direkttasten für alle 25 Zauber und 50 Kampfkünste. Auswahl im Buch und Anzeige rechts. Pro Figur, Kampfschule und Browser gespeichert.
+- [x] Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
+- [ ] Gesprächslänge und Spieltempo mit echten Gruppen beobachten. Physische Mac- und iPad-Tastaturen im Spiel prüfen.
 
 ## Turmwache · Planfreigabe · MCP 1.5.0 · 26. Dezember 2026
 

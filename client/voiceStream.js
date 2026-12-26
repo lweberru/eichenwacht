@@ -81,9 +81,10 @@ export function voiceStream(send, play, message, retryLocal) {
   }
 
   return {
-    enqueue(id, text, rate) {
+    hasGroup: group => queue.some(line => line.group === group),
+    enqueue(id, text, rate, group) {
       if (queue.length >= 21) return
-      queue.push({ id, text, rate, controller: new AbortController() })
+      queue.push({ id, text, rate, group, controller: new AbortController() })
       advance()
     },
     receive,

@@ -1,3 +1,4 @@
+import { pressedAbility, reserveSpeechKey } from './abilityKeys.js'
 import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
@@ -271,11 +272,13 @@ $('#talk-end')?.addEventListener('click', () => {
 const stt = speechInput(window, {
   getWeapon: () => state?.me?.weapon,
   isTalking: () => !!activeTalkNpc,
+  voiceRoute: () => ui.voiceRoute() + ':' + (activeTalkNpc || ''),
+  isSpeaking: () => speech.isSpeaking(),
   onMicDuck: (mode) => audio.setMicDuck(mode),
   onTranscript({ text, command }) {
     if (!ready || !state || state.me.death || state.me.jail) return
     const msg = text.trim().slice(0, 160)
-    if (msg) ui.transcript(msg, !!activeTalkNpc)
+    if (msg && ui.transcript(msg, !!activeTalkNpc)) return
     if (!command) return
     if (activeTalkNpc && command.type !== 'stop') return
     if (state.combat && (command.type === 'weapon' || (command.type === 'cast' && state.me.weapon !== 'magic')))
@@ -490,11 +493,13 @@ function connect() {
       if (aiming?.art && (aiming.weapon !== m.me.weapon || !m.artActions || m.me.death || m.me.trip ||
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
       if (m.me.death || m.me.jail) document.getElementById('gear-viewer')?.close()
+      if (state?.me.team && state.me.team !== m.me.team) speech.leaveTeam()
       state = m
       if (!trial) {
         trial = trialPanel(send, () => focus || undefined, aimArt, cancelAim, ui.open, notice, aim, cast, !!m.artActions)
         ui.setTrial(trial)
       }
+      reserveSpeechKey(stt.ptt && stt.enabled)
       trial.update(m)
       editor.update(m)
       anchor = performance.now()
@@ -541,7 +546,10 @@ function connect() {
       effects.push({ to: m.greet, chat: m.words, greeting: true, t: performance.now() })
     } else if (m.chat) {
       if (m.channel === 'team') {
-        if (m.team && m.team === state?.me.team) log(m.name + ' · ' + m.chat, 'team', m)
+        if (m.team && m.team === state?.me.team) {
+          log(m.name + ' · ' + m.chat, 'team', m)
+          speech.teamLine(m)
+        }
         return
       }
       if (m.id === state?.me.id) speech.speak('own', m.chat)
@@ -770,6 +778,11 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat) stt.setPttHeld(true)
     return
   }
+  const ability = pressedAbility(state?.me,e)
+  if (ability) {
+    e.preventDefault()
+    return cast(ability)
+  }
   if (k === 'l') send({ op: 'torch' })
   else if (k === 'v') send({ op: 'ride' })
   else if (k === 'e') act(0)
@@ -777,9 +790,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault()
     if (number.special !== undefined) act(1, undefined, number.special)
     else ui.chooseSlot(number.slot)
-  } else if (['f', 'q', 'r', 'g', 'z', 'x', 'y', 'n', 'u', 'p'].includes(k))
-    cast(Object.keys(spells).find((i) => spells[i].shortcut === k.toUpperCase()))
-  else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })
+  } else if (k === 't' && !friendly(state, focus)) send({ op: 'steal', id: focus })
   else if (k === ' ') {
     e.preventDefault()
     act(1)

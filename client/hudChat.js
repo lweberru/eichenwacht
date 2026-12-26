@@ -11,6 +11,30 @@ const placeholders = {
 }
 
 // Explicit scope for every private destination. Never fall back to a public message.
+// A spoken prefix addresses one message. Only an explicit channel switch
+// changes the destination of subsequent dictation.
+const voiceChannels = {
+  team:'team', gruppe:'team', party:'team', gilde:'guild', gilden:'guild', guild:'guild',
+  region:'region', regions:'region', regional:'region', welt:'world', world:'world',
+}
+export function spokenChat(text) {
+  const match = /^(?:(?:kanal|channel|wechsel zu|switch to|an das|an die|an den|an|in den)[\s,:]+)?((?:ki|ai)[ -]?team|team|gruppe|party|gilden?|guild|region(?:s|al)?|welt|world)(?:[ -]?chat)?(?=$|[\s,.:;!?–—-])([\s,.:;!?–—-]*)(.*)$/iu.exec(text.trim())
+  if (!match) {
+    // Ambiguous channel names heard by Whisper must not fall through to
+    // the previously selected audience, especially when that is World.
+    if (/^(?:kanal|channel|switch to|wechsel zu|[a-z]-team|tima|welse|weltchar\w*)(?:[\s,.:;!?]|$)/i.test(text.trim()))
+      return { invalid:true }
+    return
+  }
+  const key = match[1].toLowerCase(), message = match[3].trim()
+  const ai = /^(ki|ai)/.test(key)
+  const channel = ai ? 'team' : voiceChannels[key]
+  // Keep the existing spell and menu vocabulary intact.
+  if (/^team portal(?: öffnen)?[.!?]?$/i.test(text) || /^gilde öffnen[.!?]?$/i.test(text)) return
+  if (!message) return { channel, switchOnly:true }
+  return { channel, text:(ai ? '@Team ' : '') + message }
+}
+
 export function chatPacket(channel, text, player) {
   if (channel === 'guild' && player?.guild) return { op: 'guildChat', guild: player.guild, text }
   if (channel === 'team' && player?.team) return { op: 'chat', channel, team: player.team, text }
@@ -252,6 +276,7 @@ export function setupChat($, send, notice, icon, history) {
     listed = key
     addresses.hidden = !list.length
     addresses.replaceChildren()
+    if (list.length) list.unshift('Team')
     for (const name of list) {
       const button = document.createElement('button')
       button.type = 'button'
@@ -354,11 +379,30 @@ export function setupChat($, send, notice, icon, history) {
     close()
   }
   function transcript(text, talking) {
-    const packet = chatPacket(talking ? 'world' : channel, text, player)
+    const route = spokenChat(text)
+    if (route?.invalid) {
+      notice('Kanal unklar. Bitte wiederholen.', 'bad')
+      return true
+    }
+    const target = route?.channel || (talking ? 'world' : channel)
+    if (route && (target === 'team' || target === 'guild') && !player?.[target]) {
+      notice('Dieser Chatkanal ist gerade nicht verfügbar.', 'bad')
+      return true
+    }
+    if (route?.switchOnly) {
+      choose(target)
+      notice(t('Sprachkanal') + ' · ' + t({ team:'Team', guild:'Gilde', region:'Region', world:'Welt' }[target]))
+      return true
+    }
+    const message = route?.text || text
+    if (hasCommand(message) || target === 'admin') return true
+    const packet = chatPacket(target, message, player)
     if (packet) {
       history.sent()
       send(packet)
     }
+    return !!route
   }
-  return { chat, whisper, sync, restoreCommands, commandRoster, forgetRoster, transcript, close }
+  const voiceRoute = () => JSON.stringify([player?.id,channel,player?.team,player?.guild])
+  return { voiceRoute, chat, whisper, sync, restoreCommands, commandRoster, forgetRoster, transcript, close }
 }

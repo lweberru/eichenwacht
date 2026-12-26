@@ -229,3 +229,46 @@ test('Legacy mage order is read without filling locked slots or rewriting its sa
   p.book.push('ice')
   assert.deepEqual(orderedSpells(p), ['ice', 'fire', 'ward', 'heal'])
 })
+
+test('Direct keys cover every spell and art per character and school, without hijacking reserved keys', async () => {
+  const { abilityKey, bindAbility, freeKeys, pressedAbility, reserveSpeechKey } = await import('../client/abilityKeys.js')
+  const { schoolIds } = await import('../client/martialRack.js')
+  const p = { ...player(), id:'keys-test', book:schoolIds.magic, weapon:'magic' }
+  const old = globalThis.localStorage
+  const saved = new Map()
+  globalThis.localStorage = { getItem:k => saved.get(k), setItem:(k,v) => saved.set(k,v) }
+  try {
+    assert.equal(abilityKey(p,'ice'),'F')
+    assert.ok(!freeKeys(p,'fire').includes('F'))
+    assert.ok(!bindAbility(p,'fire','W'))
+    assert.ok(!bindAbility(p,'fire','F'))
+    assert.ok(bindAbility(p,'ice',''))
+    assert.ok(bindAbility(p,'fire','F'))
+    assert.equal(pressedAbility(p,{key:'f'}),'fire')
+    assert.equal(pressedAbility({...p,book:[]},{key:'f'}),undefined)
+    assert.equal(abilityKey({...p,id:'other'},'ice'),'F')
+    for (const flag of ['ctrlKey','metaKey','altKey','repeat','isComposing'])
+      assert.equal(pressedAbility(p,{key:'f',[flag]:true}),undefined)
+    reserveSpeechKey(true)
+    assert.equal(pressedAbility(p,{key:'x'}),undefined)
+    assert.equal(abilityKey(p,'burst'),'')
+    reserveSpeechKey(false)
+    for (const [school,weapon] of [['magic','magic'],['melee','blade'],['ranged','archery']]) {
+      p.weapon = weapon
+      for (const id of schoolIds[school]) assert.ok(bindAbility(p,id,''))
+      for (const id of schoolIds[school]) {
+        const key = freeKeys(p,id)[0]
+        assert.ok(key && bindAbility(p,id,key))
+        assert.equal(pressedAbility(p,{key:key.at(-1),shiftKey:key.startsWith('⇧')}),id)
+      }
+    }
+    assert.equal(saved.size,3)
+    const reload = await import('../client/abilityKeys.js?reload')
+    assert.equal(reload.abilityKey(p,'fire'),abilityKey(p,'fire'))
+    assert.equal(reload.abilityKey(p,'N01'),abilityKey(p,'N01'))
+  } finally {
+    reserveSpeechKey(false)
+    if (old === undefined) delete globalThis.localStorage
+    else globalThis.localStorage = old
+  }
+})

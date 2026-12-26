@@ -1,3 +1,4 @@
+import { abilityKey } from './abilityKeys.js'
 import { comboBadge, currentArt, activeSchool, artCategories, artLayout, artStatus, artCooldown,
   chapterOf, learnedIn, schoolIds, schoolOf, favoriteLimit } from './martialRack.js'
 import { hasSource } from './i18n.js'
@@ -244,7 +245,7 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
                   k +
                   '" title="Entfernen" aria-label="Entfernen">×</i>'
                 : '') +
-              '<span></span></button>',
+              '<kbd></kbd><span></span></button>',
           )
           if (selecting || !items.length)
             cells.push('<button class="rack-empty" data-rack-drop="' + cat +
@@ -278,13 +279,17 @@ export function spellRack(send, cast, notice, icon, openBook, getTarget) {
       const mode = selecting ? 'sort' : wait ? 'wait' : reason ? 'spent' : 'ready'
       cooldownDial(b, p, k, state.now, s.cooldown, school ? artCooldown(p, k, state.now) : undefined)
       const desc = school ? s.description : spellText(p, k, s, state.now)
-      const sig = [mode, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')
+      const key = abilityKey(p,k)
+      const sig = [mode, key, selected === k, reason, badge, missingId, mana, s.sp, desc].join('/')
       if (b.dataset.sig === sig) continue
       b.dataset.sig = sig
       b.dataset.drag = k
       b.dataset.state = mode
       b.classList.toggle('rack-selected', selected === k)
-      const title = [s.name, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
+      const badgeKey = b.querySelector('kbd')
+      badgeKey.textContent = key
+      badgeKey.hidden = !key
+      const title = [s.name, key, school ? s.sp + ' AU' : mana + ' Mana', (school ? s.cooldown : recoverySeconds[k]) + ' s Pause', desc, reason]
         .filter(Boolean)
         .join(' · ')
       b.title = title

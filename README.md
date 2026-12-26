@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.59** · Frag im Team „Was machen wir jetzt?“ oder „Sollen wir die Bären erlegen?“. Die KI-Gefährten können sich beraten und auch widersprechen. Über **@Team** kannst du frei mit der ganzen KI-Gruppe diskutieren. In jedem Buch findest du bei erlernten Fähigkeiten **Taste wählen**.
+
 **Neu in 1.3.58** · Besiegte Monster fallen zu Boden und zerfallen nach wenigen Sekunden in Funken. Champions und Weltbosse hinterlassen letzte Worte. Die Beute erhältst du sofort. Die Geräusche steuerst du über die Lautstärke für Effekte.
 
 Unter **Team** findest du freie Figuren und Teams im Umkreis des Regionschats. Bei Tharion und Sivra kannst du die **magische Übungspuppe** antippen oder **Runen ausprobieren** wählen. Wähle zum Beispiel **Winterjäger** und dann **Probekampf**. Neben den Grundwerten siehst du die Ausdauer, die ein kritischer Treffer auf das verlangsamte Ziel zurückgibt. Mit **Leeren** startest du deine eigene Kombination. Die Leihsteine bleiben in der Werkstatt.
@@ -276,8 +278,8 @@ Die Tabelle zeigt die Standardbelegung. Zum Sprinten halte beim Laufen **Umschal
 | Umschalt + Klick auf Kreatur | Ziel aus der Entfernung wählen |
 | Leertaste | Mit der gewählten Waffe angreifen |
 | 1, 2, 3 oder Komma, Punkt, Minus | Drei Spezialangriffe der gewählten Waffe ab Rang 0, 10 und 25 |
-| F, Q, R, G, Z | Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
-| X, Y, N, U, P | Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
+| F, Q, R, G, Z | Vorbelegt mit Frostlanze, Mondschutz, Donnerkeil, Quellsegen, Heimkehr |
+| X, Y, N, U, P | Vorbelegt mit Feuerring, Blutpakt, Kettenblitz, Eissturm, Sternenfall |
 | Alt + 1 bis Alt + 3, dann 4 bis 8 | Acht frei belegbare Plätze der Aktionsleiste. Auf dem Mac ist Alt die Taste ⌥ Option. |
 | 0 | Schnelltasten 1–8 für die aktuelle Figur belegen |
 | L, V | Fackel entzünden oder löschen, aufsteigen oder absteigen |
@@ -378,6 +380,8 @@ Unten rechts liegt die große Taste für Standardangriff und Interaktion. Auf Ta
 ![Angriffe und seltene Gegner in einer vorbereiteten Tablet-Testwelt](docs/Tablet.jpg)
 
 ## Sprachausgabe
+
+**Im Team sprechen.** Sag „Team, was machen wir jetzt?“ für eine einzelne Nachricht oder „Kanal Team“ für die folgenden Sätze. Auch Region, Gilde und Welt sind möglich. „KI-Team, ich heile euch!“ spricht alle KI-Mitglieder direkt an. Ihre Antworten hörst du mit eingeschalteten NPC-Stimmen. Für private Nachrichten zuerst „Kanal Team“ oder „Kanal Gilde“ sagen und die eingeblendete Bestätigung prüfen. Die Spracherkennung kann sich beim Empfänger irren. Die Spielbefehle „Teamportal“ und „Gilde öffnen“ bleiben erhalten. Nach einem Wechsel des Teams oder Kanals während der Erkennung musst du den Satz wiederholen.
 
 **NPCs und die eigene Figur sprechen standardmäßig.** Unter **O → Sprachausgabe** kannst du beide getrennt abschalten. Bereits gespeicherte Einstellungen bleiben erhalten. Bei ausgeschaltetem Spielton schweigen auch die Stimmen.
 
@@ -556,6 +560,8 @@ Nach jeweils acht Stunden ohne Übung sinkt die Fertigkeit um einen Rang. Jede �
 **Rucksack (I).** Oben gelangst du zu **Charakter & Ausrüstung**. Darunter kannst du nach Namen oder Wirkung suchen, eine Kategorie auswählen und nach Name, Menge oder Seltenheit sortieren. Ein Häkchen kennzeichnet angelegte Stücke. Tippe auf einen Gegenstand, um seine Werte und Aktionen zu sehen. Bei Rohstoffen führt **Verwendung** zu passenden Rezepten und Sprüchen.
 
 ![Rucksack mit Zugang zur Ausrüstung, Suche, Filtern und Gegenstandsdetails](docs/Rucksack.jpg)
+
+**Direkttasten auf PC und Mac.** Öffne mit **B** das Buch und wähle einen erlernten Zauber oder eine Kampfkunst. Unter **Taste wählen** findest du die noch freien Tasten. **⇧** bedeutet Umschalt. **Taste entfernen** gibt eine Belegung wieder frei. Die Taste steht im Buch und auf dem Favoritensymbol rechts. Sie funktioniert auch ohne Favoritenplatz. Beim Waffenwechsel gilt die Belegung der jeweiligen Schule. Die Einstellungen liegen pro Figur in diesem Browser. Die acht Schnellplätze unten bleiben getrennt. Bei aktivem Push-to-Talk ist X für Sprache reserviert.
 
 **Ziehen und Ablegen.** Ziehe ein Symbol aus Rucksack, Zauberbuch, Zauberleiste oder Belegungsfenster auf einen Platz unten. Auf dem Touchscreen ziehst du am Bild, zum Scrollen wischst du über die Beschriftung. Zwei belegte Plätze kannst du durch Ziehen tauschen. Das Verschieben kostet nichts und führt keine Aktion aus.
 
@@ -1262,6 +1268,10 @@ Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Te
 **Am Wasser.** KI-Figuren suchen einen Weg um Seen. Schwimmst du als Teamleitung hinaus, kann eine Begleitfigur am Ufer warten. Bei kurzen Querungen schwimmt sie weiter. Greift ein Seemonster im Wasser an, hat der Weg an Land Vorrang. Auch ein Heiltrank garantiert dabei kein Überleben.
 
 **Teamsuche.** Bei einem passenden Weltereignis oder einer aussichtsreichen Weltbossjagd prüft eine freie KI oder Teamleitung gleich zu Beginn und dann alle neun Sekunden, wer im Umkreis des Regionschats von 40 m mitkommen kann. Menschliche Mitspieler haben Vorrang. Die Einladung nennt den Anlass. Nach einer Einladung erhält dieselbe Person 15 Minuten lang keine weitere von KI-Figuren, solange der Server läuft. Es gelten fünf Plätze pro Team. Weltbosse sind auf vier Spieler ausgelegt. Auch Einzelspieler können sie angreifen. Führst du die Gruppe, folgt dir die KI und hilft am Ziel.
+
+**Teampläne.** Mit **@Team** richtest du eine freie Nachricht an die KI-Mitglieder. Ohne Anrede erkennt das Spiel beispielsweise „Was machen wir jetzt?“ und „Wollen wir solange die Bären jagen?“. Wer mitjagt, entscheidet jede Figur selbst. In einer zweiten Runde kann sie auf andere reagieren. Innerhalb von 90 Sekunden kannst du nachhaken, etwa „@Team Ich heile euch, kommt schon!“. Nur angesprochene KI-Figuren beraten sich. Der Wortlaut einer freien Anrede geht an den Dialogdienst. Ohne Anrede erhält dieser bei Planungsfragen nur das erkannte Spielanliegen und die Situation.
+
+Die kurze Jagd beschränkt sich auf bereits sichtbare, gewöhnliche Gegner in höchstens 18 m Entfernung von euch beiden. Die KI beginnt sie nur bei mindestens 20 Sekunden bis zur nächsten Welle. Die Verfolgung als Teamauftrag endet nach 45 Sekunden oder zehn Sekunden vor der Welle. Selbstverteidigung hat weiter Vorrang. Mit „Abbrechen“ kannst du die Absprache beenden.
 
 **Teamchat.** Beim Senden zeigt der Verlauf wieder die neueste Nachricht, auch nach dem Umbruch auf dem Tablet. Zum Nachlesen kannst du hochscrollen. Bei freien Fragen tippst du im Teamkanal auf **@Name** über der Eingabe. Die Anrede erscheint vor deinem Entwurf. Die Antwort sieht das ganze Team. Für „Hallo“, „Wo bist du?“ oder „Wie geht es dir?“ reicht die Frage ohne Namen.
 

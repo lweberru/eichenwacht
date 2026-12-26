@@ -2822,6 +2822,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     commandRoster: messaging.commandRoster,
     forgetRoster: messaging.forgetRoster,
     transcript: messaging.transcript,
+    voiceRoute: messaging.voiceRoute,
     guildUpdate(m) {
       if (m.guildChat) {
         if (!state?.me.guild || m.guild !== state.me.guild) return
