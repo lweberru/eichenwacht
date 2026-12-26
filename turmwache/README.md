@@ -16,6 +16,20 @@ Auf der Turmwache `repair.mjs` mit dem Journal installieren. Auf dem Spielserver
 
 Erst nach Aktualisierung von Spiel, Messdienst und MCP 1.4.0 mit gültiger DOT-Bindung auf der Turmwache `BACKUP_RETRY=1` setzen und den Beobachter neu starten. Zum Abschalten die Variable entfernen und den Beobachter neu starten. Bereits reservierte Aufträge im Journal prüfen. Vor einem Rückbau zuerst die Freigaben deaktivieren und den Helfer auslaufen lassen.
 
+## Stufe 5 · Reparaturpläne für DOT
+
+Nach einer erfolgreichen Diagnose kann die KI für eine noch aktive Störung einen individuellen Plan vorlegen. Das gilt auch bei unbekannter Kategorie, einem Rückfall oder einem gestoppten, unklaren oder wirkungslosen Backup-Versuch. Bei einem regulären Backup-Auftrag bleibt dessen separate Entscheidung maßgeblich. Eine Ablehnung oder ein Fristablauf startet keine neue Freigaberunde. GitHub-Texte lösen keine Planfreigabe aus.
+
+1. Das Modell erhält die eingegrenzten Befunde aus Stufe 4 und die geprüfte Diagnose. Es formuliert Ziel, Voraussetzungen, zwei bis vier Schritte, Risiko, Abbruchkriterium, Rückweg und Erfolgskontrolle. Bei unsicherer Ursache zuerst die Gegenprobe bewerten. Bei Backup-Fällen gilt die Planfreigabe ausschließlich für lesende Prüfungen.
+2. Die Planung hat höchstens zwei zusätzliche Modellaufrufe und 38 Sekunden. Ein Filter prüft Format, Länge und auffällige Inhalte. Fachliche Richtigkeit muss der Betreiber prüfen. Ohne gültigen Plan, bei fehlenden frischen Hostdaten oder bei einem Lagewechsel gibt es keine neue Freigabe. Die Diagnose und der Grund stehen im Journal.
+3. Das bestehende Ereignis `betrieb.freigabe_noetig` meldet nur Fallnummer und Status. DOT ruft `betrieb_vorfall` ab und zeigt die konkrete Fassung mit privatem Link. Das Feld `plan.status` beschreibt die Planentscheidung. `entscheidung` und `reparatur` betreffen weiterhin den früheren Einzelauftrag oder die Probe.
+4. Über den Link mit dem ausstellenden Admin-Konto anmelden. Den Plan prüfen und **Plan zur manuellen Umsetzung freigeben** oder **Ablehnen** wählen. Der Link gilt höchstens 15 Minuten ab Erstellung. Erholung, Wechsel von Spielstart, Version oder Mount und veraltete Messwerte machen eine offene Anfrage ungültig.
+5. Die Entscheidung für `plan-manuell-v1` dokumentiert ausschließlich die Zustimmung zu dieser Fassung. Der Betreiber setzt sie manuell um. Nur `backup-upload-v1` kann einen Auftrag erzeugen. Das Journal enthält unter `planverlauf` die Fassungen samt Anlass, Inhalt, Zeit und Status. Die Turmwache beobachtet das Signal weiter. Weder Zustimmung noch Erholung belegen, dass die Maßnahme ausgeführt wurde.
+
+### Aktivierung
+
+Zuerst den kompatiblen MCP ab 1.5.0 installieren. Das Journal sichern und die Module der Turmwache einschließlich `plans.mjs` und `push.mjs` gemeinsam aktualisieren. Mit `AI_PLANS=1` und aktiver Diagnose den Dienst neu starten. `server_status` meldet für DOT `turmwache.planfreigabe`. Bei aktiver Planung entfallen die sonstigen Probeentscheidungen für neue Fälle. Mit `AI_PLANS=0` und Neustart verfällt die offene Planfreigabe. Bereits dokumentierte Entscheidungen bleiben erhalten.
+
 ## Stufe 4 · Selbstständige Diagnose
 
 Alle 15 Sekunden sucht die Turmwache einen offenen Anlass. Neue Vorfälle und Rückfälle zählen getrennt. Der Agent prüft auch einen lokal gestoppten Versuch und ein unklares Reparaturergebnis, einschließlich einer fehlenden Rückmeldung. Nach einem bestätigten Upload untersucht er ein nach 120 Sekunden weiter auffälliges Signal erneut. Ein nicht bestätigter Upload erlaubt keine Aussage über den Objektbestand. Zuerst Objekt, Zeitpunkt und Größe manuell abgleichen. Die Diagnose verbraucht und erteilt keine Freigabe.

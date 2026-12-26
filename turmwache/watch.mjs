@@ -7,7 +7,8 @@ import { analyse } from './agent.mjs'
 import { github } from './triage.mjs'
 const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
 const enabled = process.env.BACKUP_RETRY === '1'
-const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite', Date.now, enabled)
+const planning = process.env.AI_PLANS === '1' && process.env.AI_DIAGNOSIS !== '0'
+const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite', Date.now, enabled, planning)
 let push
 try {
   push = subscriptions(process.env.STATE_DIRECTORY + '/push.sqlite', j)
@@ -37,7 +38,8 @@ const app = createServer(
           (peer === 'collector' && op === 'host') ||
           (peer === 'repair' && ['abholen', 'ergebnis'].includes(op)) ||
           (peer === 'dot' &&
-            (pushOps.has(op) || ['updates', 'vorfall', 'verlauf', 'entscheidung', 'freigabe'].includes(op)))
+            (pushOps.has(op) ||
+              ['updates', 'vorfall', 'verlauf', 'entscheidung', 'freigabe', 'planentscheidung'].includes(op)))
         )
       )
         throw Error()
@@ -76,6 +78,7 @@ const app = createServer(
 )
 app.listen(8844, process.env.WATCH_IP)
 j.event(null, 'Turmwache gestartet', enabled ? 'Backup-Upload mit Adminfreigabe aktiviert.' : 'Beobachtung.')
+if (planning) j.event(null, 'KI-Planung aktiviert', 'Manuelle Umsetzung mit separater Planfreigabe.')
 function loop(label, seconds, fn) {
   async function cycle() {
     const t = Date.now()

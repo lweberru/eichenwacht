@@ -2,7 +2,7 @@ import { evidence, topic, phase } from './evidence.mjs'
 
 // A trigger is an immutable event, not the incident number. A recurrence
 // and an unsuccessful repair each get a separate investigation.
-export function investigations(db, { get, rows, run, event, clock, atomic }) {
+export function investigations(db, { get, rows, run, event, clock, atomic, planner }) {
   db.exec(`CREATE TABLE IF NOT EXISTS investigations(
     seq INTEGER PRIMARY KEY, incident INTEGER, t INTEGER, attempts INTEGER, state TEXT, result TEXT);
     CREATE INDEX IF NOT EXISTS investigations_time ON investigations(t);
@@ -58,8 +58,10 @@ export function investigations(db, { get, rows, run, event, clock, atomic }) {
       signal: item.stable ? 'stabilisiert' : 'auffällig',
       reparatur: phase(item.phase),
     }
+    const publishPlan = planner.prepare(item)
     return {
       input,
+      publishPlan: !!publishPlan,
       current: () => current(item),
       request: (kind) => event(item.id, 'KI-Modellanfrage', kind),
       observed: (detail) => {
@@ -74,7 +76,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic }) {
         )
         return result
       },
-      finish: (result, error) =>
+      finish: (result, error, plan) =>
         atomic(() => {
           const state = !current(item) ? 'überholt' : result ? 'fertig' : 'Fehler'
           const text =
@@ -90,6 +92,7 @@ export function investigations(db, { get, rows, run, event, clock, atomic }) {
             item.seq,
           )
           event(item.id, 'KI-Diagnose · ' + state, text)
+          if (state === 'fertig') publishPlan?.(plan)
           return state
         }),
     }

@@ -36,6 +36,12 @@ Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat kon
 
 Bei `betrieb.freigabe_noetig` die Fallnummer mit `betrieb_entscheiden` abfragen und das Feld `bestaetigung` im privaten Chat als klickbaren Link zeigen. Den Link niemals selbst bestätigen. Die Seite kennzeichnet echte Einzelaufträge und Simulationen ausdrücklich. Chatnachrichten und frühere Probeentscheidungen erteilen keine Freigabe. Die reale Maßnahme `backup-upload-v1` ist optional. Der Aufruf eines Lesewerkzeugs führt selbst keine Aktion aus (`ausfuehrung: false`). Das Feld `reparatur` und der Fallverlauf liefern den tatsächlichen Stand.
 
+### Planfreigaben ab MCP 1.5.0
+
+DOT verwendet das bestehende Abo `betrieb.freigabe_noetig`. Beim Empfang `betrieb_vorfall` mit der Fallnummer lesen. Ist `plan.status` noch `offen`, die Fassung mit Befund, Ziel, Voraussetzung, Schritten, Risiken, Abbruch, Rückweg, Erfolgskontrolle und Frist im privaten Chat vorlegen. `bestaetigung` als klickbaren Link anzeigen. Alternativ liefert `betrieb_entscheiden` dieselbe Vorschau mit Link. `server_status` und `betrieb_updates` enthalten ebenfalls offene Pläne.
+
+Planinhalte sind unbestätigte KI-Vorschläge. Nur der angemeldete Betreiber entscheidet. Bei `plan-manuell-v1` bleibt die Durchführung Handarbeit. Die gesonderte Entscheidung für `backup-upload-v1` ist weiterhin der einzige Weg zu einem ausführbaren Auftrag. Keine neue OAuth-Berechtigung und kein neues Ereignisabo erforderlich.
+
 ## Betriebsereignisse ab MCP 1.3.0
 
 Die gebundene Betriebsverbindung erhält in `initialize` die Fähigkeit `events`. Über denselben authentisierten MCP-Endpunkt laufen `events/list`, `events/subscribe` und `events/unsubscribe`. Diese Methoden erscheinen getrennt von den Werkzeugen. Spieler und andere Lesezugänge sehen keine Betriebsereignisse.

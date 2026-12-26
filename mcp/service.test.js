@@ -60,11 +60,35 @@ for (const role of ['mcp_player', 'mcp_reader'])
       watch.close()
     })
     let votes = 0
+    let manual = false
+    let decision
+    const deadline = new Date(Date.now() + 900000).toISOString()
+    const plan = {
+      revision: 3,
+      status: 'offen',
+      umsetzung: 'manuell',
+      frist: deadline,
+      inhalt: {
+        ziel: '<script>privat</script>',
+        voraussetzung: 'Beleg',
+        schritte: ['Erste Prüfung', 'Bedingte Korrektur'],
+        risiko: 'Folgeschaden',
+        abbruch: 'Bei Abweichung',
+        rueckweg: 'Sicherung',
+        erfolg: 'Zehn Minuten stabil',
+      },
+    }
+    const details = () =>
+      manual ? { aktion: 'plan-manuell-v1', anfrage: 'request-plan', frist: deadline, plan } : {}
     const operator = {
       reader: 'secretReader',
       client: 'unbound',
       query: async (op, args) => {
         if (op.startsWith('push-')) return push.handle(op, args)
+        if (op === 'planentscheidung') {
+          decision = args
+          return { angenommen: true }
+        }
         if (op === 'entscheidung') {
           votes++
           return { angenommen: true }
@@ -81,6 +105,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
               befund: '<script>test</script>',
               vorschlag: 'MCP starten',
               frist: new Date(Date.now() + 900000).toISOString(),
+              ...details(),
             },
           ],
           ereignisse: [],
@@ -90,6 +115,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
           befund: '<script>test</script>',
           vorschlag: 'MCP starten',
           frist: new Date(Date.now() + 900000).toISOString(),
+          ...details(),
         }
       },
     }
@@ -353,6 +379,54 @@ for (const role of ['mcp_player', 'mcp_reader'])
       assert.equal((await submit(origin)).status, 200)
       assert.equal((await submit(origin)).status, 403)
       assert.equal(votes, 1)
+      manual = true
+      const p = (await call('betrieb_entscheiden', { fall: 42 })).structuredContent
+      assert.deepEqual(p.plan, plan)
+      const incident = (await call('betrieb_vorfall', { fall: 42 })).structuredContent
+      assert.equal(incident.anfrage, undefined)
+      assert.equal(incident.bestaetigung, p.bestaetigung)
+      assert.equal(
+        (await call('server_status')).structuredContent.turmwache.offen[0].bestaetigung,
+        p.bestaetigung,
+      )
+      const ask = await fetch(p.bestaetigung)
+      const planCookie = ask.headers.get('set-cookie').split(';')[0]
+      const first = await ask.text()
+      assert.doesNotMatch(first, /Erste Prüfung|Folgeschaden|EW-42/)
+      const token = first.match(/"([\w-]{43})",sealAccountRequest/)[1]
+      data.grants[0].operator = { hash: sha(token + '.' + code).digest('hex'), until: Date.now() + 60000 }
+      save()
+      const postPlan = (body) =>
+        fetch(origin + '/mcp-consent/turmwache', {
+          method: 'POST',
+          headers: { origin, cookie: planCookie },
+          body: new URLSearchParams(body),
+        })
+      const view = await (await postPlan({ code })).text()
+      assert.match(view, /Fassung 3/)
+      assert.match(
+        view,
+        /Erste Prüfung.*Bedingte Korrektur.*Folgeschaden.*Bei Abweichung.*Sicherung.*Zehn Minuten stabil/,
+      )
+      assert.doesNotMatch(view, /<script>|Backup einmal hochladen|Probeweise zustimmen/)
+      assert.equal(decision, undefined)
+      const confirm = {
+        proof: view.match(/name="proof" value="([^"]+)"/)[1],
+        wahl: 'ja',
+        revision: 4,
+        aktion: 'backup-upload-v1',
+      }
+      assert.match(await (await postPlan(confirm)).text(), /Planfassung 3 freigegeben/)
+      assert.deepEqual(decision, {
+        fall: 42,
+        anfrage: 'request-plan',
+        aktion: 'plan-manuell-v1',
+        revision: 3,
+        wahl: 'ja',
+      })
+      assert.equal((await postPlan(confirm)).status, 403)
+      assert.equal(votes, 1)
+      manual = false
       preview = await link()
       operator.reader = 'someoneElse'
       assert.equal((await client.listTools()).tools.length, 8)

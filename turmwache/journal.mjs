@@ -1,3 +1,4 @@
+import { plans } from './plans.mjs'
 import { investigations } from './investigations.mjs'
 import { repairs, action, proposal } from './repair.mjs'
 import { DatabaseSync } from 'node:sqlite'
@@ -13,7 +14,7 @@ export const playbooks = {
 }
 const iso = (n) => new Date(n).toISOString()
 const day = 86400000
-export function journal(path, clock = Date.now, enabled = false) {
+export function journal(path, clock = Date.now, enabled = false, planning = false) {
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA journal_mode=WAL;
@@ -55,7 +56,8 @@ export function journal(path, clock = Date.now, enabled = false) {
     return row && { at: iso(row.t), ...JSON.parse(row.data) }
   }
   const active = (topic) => get('SELECT * FROM incidents WHERE topic=? AND closed IS NULL', topic)
-  const agent = investigations(db, { get, rows, run, event, clock, atomic })
+  const planner = plans(db, { get, rows, run, event, clock, last, planning })
+  const agent = investigations(db, { get, rows, run, event, clock, atomic, planner })
   const repair = repairs({ get, run, rows, event, last, clock, enabled })
   function expire() {
     const data = last('host')
@@ -65,6 +67,7 @@ export function journal(path, clock = Date.now, enabled = false) {
       event(i.id, 'Frist abgelaufen', 'Keine Ausführung')
     }
     repair.expire()
+    planner.expire()
   }
   function check(topic, failure, reason, delay = 0, context = '') {
     const t = clock(),
@@ -79,6 +82,7 @@ export function journal(path, clock = Date.now, enabled = false) {
           t,
           i.id,
         )
+        planner.expire('Erholung', i.id)
         event(i.id, 'Erholung', 'Signal wieder normal. Maßnahmen siehe Verlauf.')
       } else if (t - i.stable >= 600000) {
         run('UPDATE incidents SET closed=? WHERE id=?', t, i.id)
@@ -113,8 +117,10 @@ export function journal(path, clock = Date.now, enabled = false) {
     event(id, 'Erkannt', reason)
     if (context) event(id, 'Kontext', context)
     if (recent) event(id, 'Eskalation', 'Wiederholung von EW-' + recent.id + ' binnen 24 h. Manuell prüfen.')
-    if (request && !(topic === 'Backup' && repair.propose(id)))
-      event(id, 'Probeentscheidung angefragt', playbooks[topic])
+    if (request && !(topic === 'Backup' && repair.propose(id))) {
+      if (planning) run('UPDATE incidents SET request=NULL,until=NULL WHERE id=?', id)
+      else event(id, 'Probeentscheidung angefragt', playbooks[topic])
+    }
     return id
   }
   function describe(i) {
@@ -122,6 +128,7 @@ export function journal(path, clock = Date.now, enabled = false) {
     const r = repair.find(i.id)
     return {
       ...(r ? { aktion: action, reparatur: r.phase } : {}),
+      ...planner.describe(i.id, i.topic),
       diagnose: agent.latest(i.id),
       fall: i.id,
       dienst: i.topic,
@@ -136,6 +143,7 @@ export function journal(path, clock = Date.now, enabled = false) {
     }
   }
   function invalidate(reason) {
+    planner.expire(reason)
     repair.expire(reason)
     for (const i of rows('SELECT id FROM incidents WHERE request IS NOT NULL AND vote IS NULL')) {
       run("UPDATE incidents SET vote='verfallen' WHERE id=?", i.id)
@@ -175,8 +183,14 @@ export function journal(path, clock = Date.now, enabled = false) {
   function access(op, args = {}) {
     return atomic(() => {
       expire()
-      const base = { modus: enabled ? 'Einzelfreigabe' : mode, zeit: iso(clock()), ausfuehrung: false }
+      const base = {
+        planfreigabe: planning,
+        modus: enabled ? 'Einzelfreigabe' : mode,
+        zeit: iso(clock()),
+        ausfuehrung: false,
+      }
       const { fall, anfrage, wahl } = args
+      if (op === 'planentscheidung') return { ...base, ...planner.decide(args) }
       if (op === 'entscheidung' || op === 'freigabe') {
         const i = get('SELECT * FROM incidents WHERE request=? AND id=?', anfrage, fall)
         const r = i && repair.find(i.id)
@@ -218,6 +232,7 @@ export function journal(path, clock = Date.now, enabled = false) {
         return {
           ...base,
           ...describe(i),
+          planverlauf: planner.history(i.id),
           verlauf: history('incident=? ORDER BY seq', [fall]),
           frueher: rows(
             'SELECT * FROM incidents WHERE topic=? AND id<? ORDER BY id DESC LIMIT 5',
@@ -266,6 +281,7 @@ export function journal(path, clock = Date.now, enabled = false) {
       )
       run('DELETE FROM incidents WHERE closed<?', clock() - 180 * day)
       agent.clean()
+      planner.clean()
     })
   }
   return {
@@ -276,13 +292,16 @@ export function journal(path, clock = Date.now, enabled = false) {
     pushNext: (seq, kind) =>
       get(
         `SELECT e.seq,e.t,e.incident FROM events e
-      JOIN incidents i ON i.id=e.incident WHERE e.seq>? AND (e.kind=? OR (?='Probeentscheidung angefragt' AND e.kind='Freigabe angefragt'))
+      JOIN incidents i ON i.id=e.incident WHERE e.seq>? AND (e.kind=? OR (?='Probeentscheidung angefragt' AND e.kind IN ('Freigabe angefragt','Reparaturplan angefragt')))
+      AND (e.kind!='Reparaturplan angefragt' OR (i.stable IS NULL AND i.closed IS NULL AND EXISTS
+        (SELECT 1 FROM plans p WHERE p.notice=e.seq AND p.state='offen' AND p.deadline>?)))
       AND (e.kind NOT IN ('Probeentscheidung angefragt','Freigabe angefragt') OR
         (i.request IS NOT NULL AND i.vote IS NULL AND i.until>? AND i.stable IS NULL AND i.closed IS NULL))
       ORDER BY e.seq LIMIT 1`,
         seq,
         kind,
         kind,
+        clock(),
         clock(),
       ),
     atomic,

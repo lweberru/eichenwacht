@@ -1,3 +1,4 @@
+import { design } from './plans.mjs'
 import { tools } from './evidence.mjs'
 
 const endpoint = 'https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1/chat/completions'
@@ -281,7 +282,15 @@ export async function analyse(claim, config, ask = complete) {
     failure = 'Ungültige Modellantwort'
     const text = !result.tool_calls?.length && report(result.content, facts, task.input)
     if (!text) throw Error()
-    return task.finish(text)
+    let plan
+    if (task.publishPlan) {
+      const limit = AbortSignal.timeout(38000)
+      plan = await design(task, facts, context, text, (payload) => {
+        task.request('Reparaturplan')
+        return ask(config, payload, AbortSignal.any([limit, AbortSignal.timeout(18000)]))
+      })
+    }
+    return task.finish(text, null, plan)
   } catch {
     return task.finish(null, failure)
   }

@@ -115,6 +115,26 @@ function login(challenge, seal) {
   window.onpagehide = () => ws.close()
 }
 
+const planAction = 'plan-manuell-v1'
+function renderPlan(plan) {
+  const p = plan.inhalt
+  const part = (title, text) => '<h3>' + title + '</h3><p>' + esc(text) + '</p>'
+  return (
+    '<h3>Fassung ' +
+    esc(plan.revision) +
+    '</h3>' +
+    part('Ziel', p.ziel) +
+    part('Voraussetzung', p.voraussetzung) +
+    '<h3>Schritte</h3><ol>' +
+    p.schritte.map((step) => '<li>' + esc(step) + '</li>').join('') +
+    '</ol>' +
+    part('Risiko', p.risiko) +
+    part('Abbruchkriterium', p.abbruch) +
+    part('Rückweg', p.rueckweg) +
+    part('Erfolgskontrolle', p.erfolg)
+  )
+}
+
 export function observer(app, origin, opts, valid, admin) {
   if (!opts) return () => null
   const tickets = new Map()
@@ -190,8 +210,13 @@ export function observer(app, origin, opts, valid, admin) {
       if (!admin(t.grant, s.hash)) return denied(res)
       s.proof = nonce()
       const real = t.aktion === 'backup-upload-v1'
-      if (t.aktion && !real) return denied(res)
-      const title = real ? 'Echte Reparatur · Einmalige Freigabe' : 'Probeentscheidung · Keine Ausführung'
+      const manual = t.aktion === planAction
+      if (t.aktion && !real && !manual) return denied(res)
+      const title = manual
+        ? 'KI-Reparaturplan · Manuelle Umsetzung'
+        : real
+          ? 'Echte Reparatur · Einmalige Freigabe'
+          : 'Probeentscheidung · Keine Ausführung'
       return res.send(
         header +
           '<strong>' +
@@ -204,7 +229,11 @@ export function observer(app, origin, opts, valid, admin) {
           esc(t.befund) +
           '</p><p>' +
           esc(t.vorschlag) +
-          '</p><p>Fallfrist ' +
+          '</p>' +
+          (manual
+            ? (t.diagnose?.hinweis ? '<p>' + esc(t.diagnose.hinweis) + '</p>' : '') + renderPlan(t.plan)
+            : '') +
+          '<p>Fallfrist ' +
           esc(new Date(t.frist).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })) +
           ' Uhr (Berlin). Anmeldung für zwei Minuten gültig.</p><form method="post" action="' +
           route +
@@ -212,7 +241,11 @@ export function observer(app, origin, opts, valid, admin) {
           s.proof +
           '">' +
           '<button name="wahl" value="ja">' +
-          (real ? 'Backup einmal hochladen' : 'Probeweise zustimmen') +
+          (manual
+            ? 'Plan zur manuellen Umsetzung freigeben'
+            : real
+              ? 'Backup einmal hochladen'
+              : 'Probeweise zustimmen') +
           '</button><button name="wahl" value="nein">Ablehnen</button></form>',
       )
     }
@@ -223,12 +256,16 @@ export function observer(app, origin, opts, valid, admin) {
     tickets.delete(s.key)
     res.clearCookie(cookie, { secure: true, path: '/' })
     try {
-      const result = await opts.query(t.aktion ? 'freigabe' : 'entscheidung', {
-        fall: t.fall,
-        anfrage: t.anfrage,
-        aktion: t.aktion,
-        wahl,
-      })
+      const result = await opts.query(
+        t.aktion === planAction ? 'planentscheidung' : t.aktion ? 'freigabe' : 'entscheidung',
+        {
+          fall: t.fall,
+          anfrage: t.anfrage,
+          aktion: t.aktion,
+          ...(t.aktion === planAction ? { revision: t.plan.revision } : {}),
+          wahl,
+        },
+      )
       if (!result.angenommen)
         return res.status(409).send(header + 'Die Anfrage ist bereits erledigt oder ungültig.')
       res.send(
@@ -238,9 +275,13 @@ export function observer(app, origin, opts, valid, admin) {
           ' · ' +
           (wahl === 'nein'
             ? 'Abgelehnt.'
-            : t.aktion
-              ? 'Einmal freigegeben. Die Turmwache prüft die Lage erneut. Ergebnis in DOT abrufen.'
-              : 'Probeweise zugestimmt. Keine Ausführung.') +
+            : t.aktion === planAction
+              ? 'Planfassung ' +
+                esc(t.plan.revision) +
+                ' freigegeben. Die Umsetzung erfolgt manuell. Es wurde kein Auftrag gestartet.'
+              : t.aktion
+                ? 'Einmal freigegeben. Die Turmwache prüft die Lage erneut. Ergebnis in DOT abrufen.'
+                : 'Probeweise zugestimmt. Keine Ausführung.') +
           ' Im Betriebsjournal vermerkt.',
       )
     } catch {
@@ -273,6 +314,15 @@ export function observer(app, origin, opts, valid, admin) {
     function ticket(i) {
       if (!i.anfrage || !Number.isFinite(Date.parse(i.frist)) || Date.parse(i.frist) <= Date.now())
         throw Error()
+      if (
+        i.aktion === planAction &&
+        (i.plan?.status !== 'offen' ||
+          i.plan.umsetzung !== 'manuell' ||
+          !Number.isSafeInteger(i.plan.revision) ||
+          i.plan.frist !== i.frist ||
+          !Array.isArray(i.plan.inhalt?.schritte))
+      )
+        throw Error()
       let key
       for (const [k, v] of tickets) {
         if (v.expires <= Date.now()) tickets.delete(k)
@@ -293,6 +343,7 @@ export function observer(app, origin, opts, valid, admin) {
         modus: i.modus,
         ausfuehrung: false,
         aktion: i.aktion,
+        plan: i.plan,
         vorschlag: i.vorschlag,
         frist: i.frist,
         bestaetigung: ticket(i),
@@ -301,6 +352,7 @@ export function observer(app, origin, opts, valid, admin) {
     return {
       query: async (op, args) => {
         const data = await query(op, args)
+        if (op === 'vorfall' && data.anfrage && data.aktion === planAction) data.bestaetigung = ticket(data)
         delete data.anfrage
         return data
       },
@@ -335,8 +387,11 @@ export function registerObserver(mcp, ops, annotations) {
     { seit: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional() },
     (a) => ops.query('updates', a),
   )
-  add('betrieb_vorfall', 'Befund, Verlauf und frühere Fälle eines Dienstes.', { fall: num }, (a) =>
-    ops.query('vorfall', a),
+  add(
+    'betrieb_vorfall',
+    'Befund, Verlauf und frühere Fälle eines Dienstes. Offenen KI-Plan samt Risiken, manueller Umsetzung und privatem Bestätigungslink dem Betreiber vorlegen.',
+    { fall: num },
+    (a) => ops.query('vorfall', a),
   )
   add(
     'betrieb_verlauf',
@@ -346,7 +401,7 @@ export function registerObserver(mcp, ops, annotations) {
   )
   add(
     'betrieb_entscheiden',
-    'Nur einen privaten Bestätigungslink für den Betreiber abrufen. Als klickbaren Link im privaten Chat anzeigen. Anmeldung und Entscheidung ausschließlich durch den Admin.',
+    'Vorschlag und privaten Bestätigungslink abrufen. KI-Pläne sind manuell umzusetzen. Als klickbaren Link im privaten Chat anzeigen. Anmeldung und Entscheidung ausschließlich durch den Admin.',
     { fall: num },
     ops.preview,
   )

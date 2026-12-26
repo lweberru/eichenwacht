@@ -99,11 +99,11 @@ import { createHmac } from 'node:crypto'
 import { subscriptions } from './push.mjs'
 import { destination, publicAddress } from './webhook.mjs'
 
-function receiver(t) {
+function receiver(t, planning = false) {
   const dir = mkdtempSync(tmpdir() + '/receiver-')
   let now = Date.now()
   const clock = () => now
-  const j = journal(':memory:', clock)
+  const j = journal(':memory:', clock, false, planning)
   const owner = 'a'.repeat(64)
   const key = Buffer.alloc(32, 42)
   const delivery = {
@@ -281,10 +281,10 @@ test('Zielprüfung, Challenge und Fehler ohne Wiederholung', async (t) => {
   assert.equal(r.messages.length, 2)
 })
 
-function drill(t, enabled = true) {
+function drill(t, enabled = true, planning = false) {
   let now = Date.now()
   const path = mkdtempSync(tmpdir() + '/watch-repair-')
-  const open = () => journal(path + '/db', () => now, enabled)
+  const open = () => journal(path + '/db', () => now, enabled, planning)
   let j = open()
   t.after(() => {
     j.close()
@@ -627,4 +627,191 @@ test('Zeitnahe Versionswechsel und Spielstarts bleiben gegenüber unbelegter KI-
   const message = j.access('vorfall', { fall }).diagnose.hinweis
   assert.match(message, /3 Starts/)
   assert.doesNotMatch(message, /Netzfehler/)
+})
+
+const draft = {
+  ziel: 'Den zeitlichen Konflikt der Berichte vermeiden.',
+  voraussetzung: 'Die Laufzeiten beider Berichte liegen vor.',
+  schritte: [
+    'Zeitfenster der Berichte mit den Lastspitzen vergleichen.',
+    'Nur bei belegtem Konflikt die zweite Startzeit sichern und um fünf Minuten verschieben.',
+  ],
+  risiko: 'Der zweite Bericht könnte verspätet eintreffen.',
+  abbruch: 'Abbrechen, wenn der nächste Termin gefährdet ist.',
+  rueckweg: 'Die gesicherte Startzeit wieder eintragen.',
+  erfolg: 'Die nächsten zwei Läufe erzeugen keine weitere Lastspitze.',
+}
+const backupDraft = {
+  ...draft,
+  ziel: 'Den Zustand der Sicherung lesend klären.',
+  schritte: [
+    'Den Objektnamen mit dem Versuchszeitpunkt abgleichen.',
+    'Die Größe des Objekts mit dem lokalen Protokoll vergleichen.',
+  ],
+}
+const modelPlan =
+  (callback = () => ({ content: JSON.stringify(backupDraft) })) =>
+  async (_, payload) =>
+    payload.max_tokens ? callback(payload) : stopOrReport(_, payload)
+const planVote = (i) => ({
+  fall: i.fall,
+  anfrage: i.anfrage,
+  aktion: i.aktion,
+  revision: i.plan.revision,
+  wahl: 'ja',
+})
+
+test('Unbekannter Fall liefert einen signierten DOT-Hinweis und einen getrennten manuellen Plan', async (t) => {
+  const r = receiver(t, true)
+  const { j } = r
+  await r.sync()
+  const { result } = await r.sub('freigabe_noetig')
+  r.messages.shift()
+  j.sample('host', { time: Date.now(), retryJob: 'privat' })
+  const fall = j.check('privat', true, 'privat')
+  await analyse(
+    j.claimDiagnosis,
+    {},
+    modelPlan((payload) => {
+      assert.doesNotMatch(JSON.stringify(payload), /privat/)
+      assert.equal(payload.tools, undefined)
+      assert.match(JSON.stringify(payload), /Unbekannte Störung/)
+      return { content: JSON.stringify(draft) }
+    }),
+  )
+  const i = j.access('vorfall', { fall })
+  assert.deepEqual(i.plan.inhalt, draft)
+  assert.equal(i.plan.status, 'offen')
+  assert.equal(i.aktion, 'plan-manuell-v1')
+  await r.tick()
+  await r.tick()
+  assert.equal(r.messages.length, 1)
+  assert.deepEqual(r.verify(r.messages[0], result.id).data, { fall, status: 'freigabe_noetig' })
+  const a = planVote(i)
+  for (const change of [
+    { fall: 87 },
+    { anfrage: 'falsch' },
+    { revision: 2 },
+    { aktion: 'backup-upload-v1' },
+    { wahl: 'ok' },
+  ])
+    assert.equal(j.access('planentscheidung', { ...a, ...change }).angenommen, false)
+  for (const op of ['entscheidung', 'freigabe']) assert.equal(j.access(op, a).angenommen, false)
+  assert.equal(j.access('planentscheidung', a).angenommen, true)
+  assert.equal(j.access('planentscheidung', a).angenommen, false)
+  assert.equal(j.access('vorfall', { fall }).plan.status, 'freigegeben')
+  assert.equal(j.access('vorfall', { fall }).status, 'offen')
+  assert.equal(j.access('vorfall', { fall }).anfrage, undefined)
+  assert.deepEqual(j.worker('abholen', { job: 'privat' }), {})
+  assert.equal(j.claimDiagnosis(), undefined)
+})
+test('Erholung sperrt den Link, Rückfall bekommt eine eigene Fassung, Ablehnung bleibt bestehen', async (t) => {
+  const d = drill(t, false, true)
+  const { fall } = d.args
+  assert.equal(d.args.anfrage, undefined)
+  await analyse(d.j.claimDiagnosis, {}, modelPlan())
+  const old = planVote(d.j.access('vorfall', { fall }))
+  d.j.check('Backup', false)
+  assert.equal(d.j.pushNext(0, 'Probeentscheidung angefragt'), undefined)
+  d.j.check('Backup', true, 'Rückfall')
+  await analyse(d.j.claimDiagnosis, {}, modelPlan())
+  d.restart()
+  const next = planVote(d.j.access('vorfall', { fall }))
+  assert.equal(next.revision, 2)
+  assert.notEqual(next.anfrage, old.anfrage)
+  assert.equal(d.j.access('planentscheidung', old).angenommen, false)
+  assert.equal(d.j.access('planentscheidung', { ...next, wahl: 'nein' }).angenommen, true)
+  assert.deepEqual(
+    d.j.access('vorfall', { fall }).planverlauf.map((x) => x.status),
+    ['verfallen', 'abgelehnt'],
+  )
+  assert.equal(d.j.claimDiagnosis(), undefined)
+})
+test('Freigabe eines Plans nach unklarem Backup wiederholt keinen Upload', async (t) => {
+  const d = drill(t, true, true)
+  await analyse(d.j.claimDiagnosis, {}, modelPlan())
+  assert.equal(d.j.access('vorfall', d.args).plan, undefined)
+  assert.ok(d.approve())
+  const r = d.claim()
+  d.j.worker('ergebnis', { ...r, status: 'unklar' })
+  await analyse(d.j.claimDiagnosis, {}, modelPlan())
+  const i = d.j.access('vorfall', d.args)
+  assert.equal(i.reparatur, 'unklar')
+  assert.equal(i.aktion, 'plan-manuell-v1')
+  assert.equal(d.j.access('planentscheidung', planVote(i)).angenommen, true)
+  assert.deepEqual(d.claim(), {})
+  assert.equal(d.j.access('vorfall', d.args).reparatur, 'unklar')
+})
+test('Zeitablauf, veraltete Messung und Lagewechsel während oder nach der Planung sperren Zustimmung', async (t) => {
+  for (const reason of ['Frist', 'Messung', 'Wechsel', 'Während']) {
+    const d = drill(t, false, true)
+    await analyse(
+      d.j.claimDiagnosis,
+      {},
+      modelPlan(() => {
+        if (reason === 'Während') d.j.invalidate('Geändert')
+        return { content: JSON.stringify(backupDraft) }
+      }),
+    )
+    const i = d.j.access('vorfall', d.args)
+    if (reason === 'Während') {
+      assert.equal(i.plan, undefined)
+      continue
+    }
+    if (reason === 'Frist') {
+      d.advance(900001)
+      d.sample({})
+    }
+    if (reason === 'Messung') d.advance(36000)
+    if (reason === 'Wechsel') d.j.invalidate('Geändert')
+    assert.equal(d.j.access('planentscheidung', planVote(i)).angenommen, false)
+    assert.equal(d.j.access('vorfall', i).plan.status, reason === 'Frist' ? 'abgelaufen' : 'verfallen')
+  }
+})
+test('Defekte und aktive Modellinhalte erzeugen auch beim zweiten Versuch keine Freigabe', async (t) => {
+  for (const bad of [
+    { schritte: draft.schritte },
+    { aktion: 'backup-upload-v1' },
+    { ziel: 'sudo systemctl restart nginx' },
+    { schritte: ['<script>alert(1)</script>'] },
+    { risiko: 'https://example.org' },
+  ]) {
+    const d = drill(t, false, true)
+    let count = 0
+    await analyse(
+      d.j.claimDiagnosis,
+      {},
+      modelPlan(() => {
+        count++
+        return { content: JSON.stringify({ ...draft, ...bad }) }
+      }),
+    )
+    const i = d.j.access('vorfall', d.args)
+    assert.equal(count, 2)
+    assert.equal(i.diagnose.status, 'fertig')
+    assert.equal(i.plan, undefined)
+    assert.equal(i.verlauf.at(-1).art, 'Reparaturplan · Fehler')
+    assert.equal(d.j.pushNext(0, 'Probeentscheidung angefragt'), undefined)
+  }
+})
+
+test('Erfundener Alarmgrenzwert wird verworfen, die OS-Erfolgskontrolle stammt aus der Überwachung', async (t) => {
+  const r = receiver(t, true)
+  r.j.sample('host', { time: Date.now() })
+  const fall = r.j.check('OS-Fehler', true, 'OS')
+  let calls = 0
+  await analyse(
+    r.j.claimDiagnosis,
+    {},
+    modelPlan(() => ({
+      content: JSON.stringify(
+        ++calls === 1 ? { ...draft, ziel: 'Weniger als fünf Fehler pro Minute erreichen.' } : draft,
+      ),
+    })),
+  )
+  assert.equal(calls, 2)
+  assert.match(
+    r.j.access('vorfall', { fall }).plan.inhalt.erfolg,
+    /fünf Minuten liegen weniger als fünf OS-Fehler/,
+  )
 })
