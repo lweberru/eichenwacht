@@ -174,6 +174,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.31** aus [47d43a4](https://github.com/lweberru/eichenwacht/commit/47d43a4be8214908eac6fbdb69491ac4aeab3db5) mit Build `b20ff0f9d566…` live. Die Statistik ist jetzt ausschließlich über die [Homepage-Statistik](https://eichenwacht.klue.de/statistik) erreichbar. Alle 1.304 Tests bestanden. Chromium prüfte Anmeldung, Zeitraumwechsel und Abmeldung lokal und den Fußlink bis zur aktiven Anmeldemaske live. Der Live-Server lehnte anonymen Datenabruf ab.
+
+Vorher- und Nachher-Sicherungen mit Prüfsummen, Ladeprobe, Spielstandvergleich und Erhalt der bisherigen Tageszähler geprüft. Beide Sprachfassungen, sieben Clientdateien, Kampagnenlink, WebSocket und Dienste geprüft. Der abschließende OpenTofu-Plan war leer. Nach dem Update waren 5,4 GiB auf dem Systemlaufwerk frei.
+
+### Statistik & Marketing · 1.3.30
+
 Am **26. Dezember 2026** ging **1.3.30** aus [c00e9e5](https://github.com/lweberru/eichenwacht/commit/c00e9e5d78006e9e8903ed053c76475af89ddf47) mit Build `70c5b6e88385…` live. HTTPS, vier Clientdateien, deutsche und englische Datenschutzhinweise, Kampagnenweiterleitung, WebSocket und die Ablehnung der anonymen Statistikanfrage wurden geprüft. Alle drei Dienste aktiv, abschließender OpenTofu-Plan leer.
 
 Sicherungen mit Prüfsummen vor und nach dem Neustart sowie Ladeprobe bestanden. Die verglichenen Rollen, Fertigkeiten, Ausrüstungs- und Kartendaten blieben erhalten. Ein Rucksack wich bei gleichzeitiger Spielaktivität ab. Beide Stände blieben erhalten.
