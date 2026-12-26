@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] [Spielwissen für angemeldete Konten](mcp/README.md), OAuth mit Einmalcode und Widerruf. Eigene Freigabe für Admin-Auswertungen über die Statistikseite. Ausschließlich Lesezugriff.
 - [x] Spielerzahlen alle fünf Sekunden, Tageshöchststände, Mittelwert und maximal 60 Tage Verlauf. Eigener Dienst mit separatem Release.
 - [x] Beide Rollen lokal mit dem MCP-Client geprüft, einschließlich verbotener Direktaufrufe. Beide Freigaben im Browser erstellt und widerrufen.
+- [x] 1.333 Spieltests und Handbuchprüfung bestanden. Beide Dienste live, Export und anonyme Ablehnung geprüft. Das Spielwissen umfasst 306 Gegenstände und 976 Einträge.
 - [ ] Verbindung im persönlichen Dot-Client prüfen. Spielwissen bei neuen Regeln mit dem nächsten MCP-Release aktualisieren.
 
 ## Alle regulären Runen in 3D · 1.3.34 · 26. Dezember 2026

@@ -202,6 +202,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** gingen **1.3.35** mit Build `cf2756dd6635…` und der unabhängige MCP-Dienst **1.1.0** aus [8163932](https://github.com/lweberru/eichenwacht/commit/8163932252d5478b5c4de1c33b2e8ef0ab1b9deb) live. Der Stand enthält die Runeneffekte aus 1.3.34. Alle 1.333 Spieltests und die Handbuchprüfung bestanden. Beide OAuth-Rollen lokal mit dem SDK einschließlich Widerruf, Tokenwechsel und direkter Ablehnung aller fünf erweiterten Werkzeuge für Spieler geprüft. Browserprobe mit isolierter Welt für persönliche und benannte Freigabe. Der Wissensstand enthält 306 Gegenstände und 976 Einträge.
+
+Spielstand vor und nach dem Wechsel gesichert, Prüfsummen, Ladeprobe, geprüfte Konten- und Figurenfelder sowie bisherige Statistikzähler erfolgreich verglichen. Live geprüft wurden Dienste, Datenträger, WebSocket, Webseiten, MCP-Link in beiden Sprachen, OAuth-Metadaten, Ablehnung anonymer Anfragen sowie der aktuelle schreibgeschützte Export. Der MCP-Systembenutzer hat keinen Lesezugriff auf die Weltdatei. Abschließender OpenTofu-Plan leer. Ein persönlicher OAuth-Durchlauf mit Dot steht aus. [Anleitung](../mcp/README.md)
+
+### Vorherige Veröffentlichung 1.3.34
+
 Am **26. Dezember 2026** ging **1.3.34** aus [363ecdd](https://github.com/lweberru/eichenwacht/commit/363ecdddc3a6dda8562e18106bc69e417f61e033) mit Build `deb2ac2a78e8…` live. 1.330 von 1.331 Tests bestanden im Gesamtlauf. Der Netzwerk- und Neustarttest erreichte bei paralleler Last sein Zeitlimit und bestand im separaten Lauf ohne Änderung. Chromium und WebKit zeigten alle 25 legendären Effekte. Anprobe, Einzelansicht, bewegliche Figur sowie die Touch-Bedienung bei reduzierter Bewegung wurden lokal geprüft. Die isolierte Messung der Effektkosten steht in [RUNENKUNST.md](RUNENKUNST.md).
 
 Spielstand vor und nach dem Wechsel gesichert und Prüfsummen verglichen. Ladeprobe und Vergleich der geprüften Felder bestanden. Dienste, Datenträger, 16 Clientdateien, HTTP über TLS, WebSocket, deutscher und englischer Runenvergleich und die Anleitungen geprüft. Alle drei aufbewahrten Builds bestätigt. Abschließender OpenTofu-Plan leer.
