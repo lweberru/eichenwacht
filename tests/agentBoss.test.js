@@ -91,3 +91,59 @@ test('Nahkämpfer zieht den Boss vom Magier und bereitet bei Warnung das erlernt
   assert.ok(act(tank))
   assert.equal(g.online.get(tank.id).art.id, 'N24')
 })
+
+test('Feldheiler versorgt ein verwundetes Teammitglied und rechnet die echten Kosten ab', async () => {
+  const { fieldSupport } = await import('../server/agentTactics.js')
+  const {g,tank,mage,human,dps,boss} = setup()
+  delete boss.elite
+  const party = [tank,human,mage,dps]
+  const support = q => fieldSupport(g,{s:g.online.get(q.id),style:{heal:0.7}},party,boss)
+  human.hp = 25
+  const herbs = mage.bag.herb
+  assert.equal(support(dps),false)
+  assert.ok(support(mage))
+  assert.ok(human.hp > 25)
+  assert.equal(mage.bag.herb,herbs-1)
+  assert.equal(support(dps),false)
+  g.now+=5500
+  mage.bag.herb = 0
+  human.hp=20
+  assert.ok(support(dps))
+  assert.equal(dps.bag.herb,4)
+})
+
+test('Angriff auf die hintere Reihe hat Vorrang, unbeteiligte Monster bleiben unbehelligt', async () => {
+  const {partyThreat,fieldSupport} = await import('../server/agentTactics.js')
+  const {g,tank,mage,human,dps,boss} = setup()
+  delete boss.elite
+  const party = [tank,human,mage,dps]
+  const wolf = {...boss,id:'wolf',type:'wolf',target:mage.id}
+  const stray = {...wolf,id:'stray',hp:1,target:null}
+  g.mobs.push(wolf,stray)
+  assert.equal(partyThreat(g,tank,party,[boss,wolf,stray],()=>true,boss),wolf)
+  assert.equal(partyThreat(g,tank,party,[boss,wolf,stray],q=>q!==wolf,boss),boss)
+  const before = tank.sp
+  assert.ok(fieldSupport(g,{s:g.online.get(tank.id)},party,wolf))
+  assert.equal(wolf.target,tank.id)
+  assert.equal(tank.sp,before-taunt.cost)
+})
+
+test('Fernkämpfer sucht hinter dem Tank Deckung, respektiert Fesseln und Hindernisse', async () => {
+  const {fallBack}=await import('../server/agentTactics.js')
+  const {g,tank,mage,boss}=setup()
+  delete boss.elite
+  Object.assign(tank,{x:70,z:-17})
+  Object.assign(mage,{x:69,z:-17})
+  Object.assign(boss,{x:67,z:-17,target:mage.id})
+  const r={s:g.online.get(mage.id),style:{drink:0.5}}
+  const move=()=>fallBack(g,r,[tank,mage],boss)
+  mage.rootUntil=g.now+1500
+  assert.equal(move(),false)
+  g.now+=1600
+  g.db.homes.push({x:71,z:-17,r:1})
+  assert.equal(move(),false)
+  g.db.homes.pop()
+  assert.ok(move())
+  assert.ok(r.s.goal.x>tank.x)
+  assert.equal(move(),false)
+})

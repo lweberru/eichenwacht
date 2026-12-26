@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.40 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.41 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Gruppenkampf · 1.3.41
+
+[K04](docs/KI-SPIELER.md). KI-Mitglieder schützen bedrängte Magier und Schützen, helfen bei der Heilung und ziehen sich bei Gefahr hinter die Front zurück. 1.357 Tests bestanden.
 
 ## Unterwegs · 1.3.40
 

@@ -1,3 +1,4 @@
+import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
 import { regroup, tavernBreak } from './agentDaily.js'
 import { relationship } from './agentBonds.js'
 import { motivation } from './personality.js'
@@ -178,6 +179,7 @@ export function decide(controller, r, a) {
       dist(m, p) < 18 &&
       reachable(m),
   )
+  if (g.martial) threat = partyThreat(g,p,party,foes,reachable,threat)
   if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
   if (
     !threat &&
@@ -258,6 +260,7 @@ export function decide(controller, r, a) {
     r.restUntil = 0
     r.afterFight = now + 25000
     r.visit = null
+    if (g.martial && (fieldSupport(g,r,party,threat) || fallBack(g,r,party,threat))) return
     const song = p.hp < full.hp * 0.35 ? 'peace' : 'discord'
     if (
       canSingAt(threat, song) &&
