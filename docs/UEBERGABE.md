@@ -12,6 +12,10 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 Am iPad das Ritual anhand der kostenlosen Übung und im Adminprofil die mythischen Kräfte prüfen. Die Beta-Startstufen bleiben bei seltenen und epischen Steinen. Für den Langzeittest fehlen reale Erwerbszeiten, menschliche Bossgruppen und die Bildzeiten auf dem Gerät. Die Werkstatt zeigt die Verschmelzung am Steintisch, eine zusätzliche Inszenierung direkt am NPC bleibt ein möglicher Ausbau.
 
+## MCP 1.1.3 · 26. Dezember 2026
+
+[5242f1a](https://github.com/lweberru/eichenwacht/commit/5242f1a179eb2b6f5323a7251d7636824e1a1632) separat live ohne Spielneustart. Bei zwei Freigaben im gleichen Browserprofil ergab die erste unter 1.1.2 reproduzierbar 403. Unter 1.1.3 in Chromium mit beiden Rollen lokal 303. Live mit Testregistrierung das zweite Formular abgebrochen, Rückleitung geprüft und im ersten mit absichtlich ungültigem Code MCP-05 erreicht. Keine echte Dot-Verbindung geprüft. Bei weiteren Problemen nur Fehlerkennung erfragen. Spielwissen aus 1.3.36 mit 314 Gegenständen und 986 Einträgen.
+
 ## MCP 1.1.2 · 26. Dezember 2026
 
 [44d6156](https://github.com/lweberru/eichenwacht/commit/44d6156703cc1fd2d3fa3bdd2fd94d036a024b0a) separat live ohne Spielneustart. In Chromium setzte no-referrer beim Formularversand Origin auf null. Nur die Freigabeseite verwendet jetzt strict-origin. Mit beiden Rollen lokal vor dem Update 403 und danach 303 geprüft. Tests für ungültige Herkunft und fehlendes Cookie bestanden. Live erreichte Chromium die Prüfung eines absichtlich ungültigen Codes. Für Dot die OAuth-Anmeldung neu beginnen.

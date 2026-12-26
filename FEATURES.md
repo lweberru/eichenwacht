@@ -15,6 +15,12 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] 1.3.36 mit Build `755900d5fdbf…` live. Alle 1.343 Tests bestanden. Lokale Vorschau in Chromium und WebKit, Sicherungen und Spielstandvergleich, Dienste, HTTPS, WebSocket, Clientdateien und beide Sprachfassungen geprüft. Abschließender OpenTofu-Plan leer.
 - [ ] Wirkung und Bildzeiten auf dem iPad Air prüfen. Bei Duellen auf Rang 50 mit menschlichen Spielern besonders Bogen gegen Magie beobachten.
 
+## MCP 1.1.3 · 26. Dezember 2026
+
+- [x] Getrennte Sitzungscookies für parallele Freigaben. Fehlerkennungen MCP-01 bis MCP-06 für abgelaufene Formulare, Herkunft, Cookies, Eingabe, Codewahl und erneute Einlösung.
+- [x] Beide Rollen lokal mit einem und zwei Formularen geprüft. Live blieb nach Abbruch im zweiten Fenster das erste gültig.
+- [ ] Persönliche Dot-Freigabe bestätigen.
+
 ## MCP 1.1.2 · 26. Dezember 2026
 
 - [x] OAuth-Freigabe in Chromium korrigiert. Beide Rollen lokal geprüft, öffentlicher Formularversand mit ungültigem Testcode bis zur Codeprüfung bestätigt.
