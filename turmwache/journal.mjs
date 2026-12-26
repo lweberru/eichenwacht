@@ -1,3 +1,4 @@
+import { investigations } from './investigations.mjs'
 import { repairs, action, proposal } from './repair.mjs'
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
@@ -54,6 +55,7 @@ export function journal(path, clock = Date.now, enabled = false) {
     return row && { at: iso(row.t), ...JSON.parse(row.data) }
   }
   const active = (topic) => get('SELECT * FROM incidents WHERE topic=? AND closed IS NULL', topic)
+  const agent = investigations(db, { get, rows, run, event, clock, atomic })
   const repair = repairs({ get, run, rows, event, last, clock, enabled })
   function expire() {
     const data = last('host')
@@ -120,6 +122,7 @@ export function journal(path, clock = Date.now, enabled = false) {
     const r = repair.find(i.id)
     return {
       ...(r ? { aktion: action, reparatur: r.phase } : {}),
+      diagnose: agent.latest(i.id),
       fall: i.id,
       dienst: i.topic,
       seit: iso(i.opened),
@@ -262,9 +265,11 @@ export function journal(path, clock = Date.now, enabled = false) {
         clock() - 180 * day,
       )
       run('DELETE FROM incidents WHERE closed<?', clock() - 180 * day)
+      agent.clean()
     })
   }
   return {
+    claimDiagnosis: agent.claim,
     revalidate: () => repair.expire(),
     worker: (op, args) => atomic(() => repair.worker(op, args)),
     pushHead: () => get('SELECT max(seq) n FROM events').n || 0,

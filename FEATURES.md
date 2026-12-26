@@ -2,6 +2,12 @@
 
 **Version 1.3.58 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
+## Turmwache · Diagnoseagent · 26. Dezember 2026
+
+- [x] [Stufe 4](turmwache/README.md) mit neun begrenzten Werkzeugen, zusätzlicher Fehlerzählung, Diagnose bei Rückfall, ausbleibender Erholung und unklarem oder gestopptem Reparaturversuch. Verlauf und gekennzeichnete KI-Einschätzung über die gebundene DOT-Verbindung.
+- [x] Native Werkzeugaufrufe und Antworten mit dem konfigurierten Llama 3.3 70B in isolierten Fällen geprüft. 22 Turmwache-Tests, zwei MCP-Rollentests und 1.422 Spieltests bestanden. Keine Änderung der Spielversion oder Reparaturrechte.
+- [ ] Trefferqualität und die Schwelle für OS-Fehler bei echten Vorfällen prüfen.
+
 ## Monster, Teams im Regionschat und magische Übungspuppen · 1.3.58
 
 - [x] Besiegte Monster kippen um und zerfallen. Räumlicher Todesschrei und Aufprall, kurze Texte für Champions und acht individuelle letzte Botschaften für Weltbosse. Beute und Zielwechsel bleiben sofort verfügbar.

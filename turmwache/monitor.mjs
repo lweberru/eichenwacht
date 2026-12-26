@@ -64,6 +64,11 @@ export function host(j, h) {
   j.check('RAM', h.ramFrei < 10, 'Unter 10 % RAM verfügbar', 300000)
   j.check('Eingabe/Ausgabe', h.ioWait > 30, 'Hohe I/O-Wartezeit', 120000)
   j.check('Kernel', h.kernel > 0, 'Kernel-Fehler, OOM oder I/O-Fehler in den letzten fünf Minuten')
+  if (h.logTime) {
+    j.check('Journalmessung', !h.os, 'Fehlerzählung im Systemjournal nicht verfügbar', 90000)
+    if (h.os)
+      j.check('OS-Fehler', h.os.gesamt >= 5, 'Mindestens fünf Fehler im Systemjournal in fünf Minuten')
+  }
   j.check('Systemdienste', h.failed > 0, h.failed + ' fehlgeschlagene Units', 30000)
   j.check(
     'Backup',

@@ -1,3 +1,4 @@
+import { summarize } from './log-summary.mjs'
 import { backupState } from './backup-state.mjs'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -40,6 +41,26 @@ const logs = (since, pattern, ...args) => {
 let cached,
   last = 0
 function slow() {
+  let os = null
+  try {
+    const data = cmd(
+      'journalctl',
+      '--no-pager',
+      '-q',
+      '--since',
+      '5 min ago',
+      '-p',
+      'err',
+      '-n',
+      '201',
+      '-o',
+      'json',
+      '--output-fields=MESSAGE',
+    )
+    os = summarize(data ? data.split('\n') : [])
+  } catch {
+    // Degraded journal access must not break the existing host telemetry.
+  }
   const state = backupState()
   const b = logs('3 days ago', 'Backup hochgeladen:', '-u', 'eichenwacht-backup.service', '-n', '1')
   const repaired = logs(
@@ -57,6 +78,8 @@ function slow() {
     .split('\n')
     .filter(Boolean)
   return {
+    os,
+    logTime: Date.now(),
     backup: uploaded ? new Date(uploaded * 1000).toISOString() : null,
     backupFailed: state.failed && !resolved,
     retryJob:
@@ -87,7 +110,7 @@ function sample() {
     'systemctl',
     'show',
     '-p',
-    'Id,ActiveState,ActiveEnterTimestamp',
+    'Id,ActiveState,ActiveEnterTimestamp,NRestarts',
     'eichenwacht.service',
     'eichenwacht-mcp.service',
     'nginx.service',
@@ -142,6 +165,7 @@ function sample() {
     nginx: unit('nginx.service').ActiveState === 'active',
     timer: unit('eichenwacht-backup.timer').ActiveState === 'active',
     mcp: mcp.ActiveState === 'active',
+    autoRestarts: game.NRestarts ? Number(game.NRestarts) : null,
     start: game.ActiveEnterTimestamp,
     mcpStart: mcp.ActiveEnterTimestamp,
     backupAge: age(Date.parse(cached.backup)),

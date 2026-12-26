@@ -1,3 +1,5 @@
+import { summarize } from './log-summary.mjs'
+import { analyse } from './agent.mjs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -397,4 +399,232 @@ test('Bei verlorenem Ergebnis bleibt der Versuch gesperrt und wird als unklar pr
   assert.equal(d.j.access('vorfall', d.args).reparatur, 'unklar')
   assert.equal(d.j.report().reparaturen, 0)
   assert.deepEqual(d.claim(), {})
+})
+
+const callTool = (name, args = '{}') => ({
+  tool_calls: [{ id: 'tool_' + name, type: 'function', function: { name, arguments: args } }],
+})
+const reportText = (hypothese = 'Ein Neustart könnte mit einer Versionsänderung zusammenhängen.') => ({
+  content: JSON.stringify({
+    hypothese,
+    unsicherheit: 'Ein Absturz ist durch diese Werte allein nicht belegt.',
+    pruefung: 'Dienststarts zeitlich mit den beobachteten Versionswechseln vergleichen.',
+  }),
+})
+const stopOrReport = async (_, payload) => (payload.tools ? { content: 'STOP' } : reportText())
+
+test('Native Werkzeugfolge, feste Projektionen, getrennte Auswertung und Journal für DOT', async (t) => {
+  const j = journal(':memory:')
+  t.after(() => j.close())
+  const secret = 'niemals-weitergeben'
+  j.sample('host', {
+    time: Date.now(),
+    starts: 3,
+    game: true,
+    version: '1.2.3',
+    retryJob: secret,
+    cpu: 31,
+    ramFrei: 60,
+    autoRestarts: 0,
+    log: secret,
+    pulse: { name: secret },
+    os: { gesamt: 0, raw: secret },
+  })
+  j.sample('extern', { version: secret, https: true })
+  j.event(null, 'Spielversion beobachtet', 'version 1.2.3')
+  j.event(null, 'Dienststart beobachtet', 'start ' + secret)
+  j.event(null, 'GitHub #1', secret)
+  const fall = j.check('Neustarts', true, secret)
+  const requests = []
+  const run = await analyse(j.claimDiagnosis, {}, async (_, payload) => {
+    requests.push(structuredClone(payload))
+    if (requests.length === 1) return callTool('get_service_status')
+    if (requests.length === 2) return callTool('get_release_history')
+    if (requests.length === 3) return callTool('read_service_logs')
+    return reportText()
+  })
+  assert.equal(run, 'fertig')
+  assert.equal(JSON.parse(requests[1].messages.at(-1).content).starts, 3)
+  assert.equal(requests[1].messages.at(-1).tool_call_id, 'tool_get_service_status')
+  assert.equal(requests[3].tools, undefined)
+  assert.ok(!JSON.stringify(requests).includes(secret))
+  assert.equal(j.claimDiagnosis(), undefined)
+  const i = j.access('vorfall', { fall })
+  assert.equal(i.verlauf.filter((e) => e.art === 'KI-Leseabfrage').length, 3)
+  assert.match(i.diagnose.hinweis, /Unbestätigte KI/)
+  assert.equal(j.access('updates').offen[0].diagnose.hinweis, i.diagnose.hinweis)
+  assert.equal(i.entscheidung, null)
+})
+test('Unbekannter Fall, fehlende oder alte Messdaten und fremde Texte bleiben abgegrenzt', async (t) => {
+  let time = Date.now()
+  const j = journal(':memory:', () => time)
+  t.after(() => j.close())
+  j.sample('host', { game: true, backupFailed: false, os: { raw: 'privat' } })
+  time += 36000
+  j.check('privat', true, 'privat')
+  const task = j.claimDiagnosis()
+  assert.equal(task.input.dienst, 'Unbekannte Störung')
+  assert.equal(task.read('get_server_health').zustand, 'unbekannt')
+  assert.equal(task.read('get_backup_status').messung.zustand, 'unbekannt')
+  assert.equal(task.read('get_external_checks').zustand, 'unbekannt')
+  const seen = []
+  await analyse(
+    () => task,
+    {},
+    async (_, p) => {
+      seen.push(JSON.stringify(p))
+      return stopOrReport(_, p)
+    },
+  )
+  assert.ok(!seen.join('').includes('privat'))
+  assert.match(seen.at(-1), /Frische Hostdaten fehlen/)
+})
+test('Unklare oder gestoppte Reparatur löst eine neue Diagnose aus, nie einen neuen Versuch', async (t) => {
+  for (const status of ['unklar', 'gestoppt']) {
+    const d = drill(t)
+    await analyse(d.j.claimDiagnosis, {}, stopOrReport)
+    assert.ok(d.approve())
+    const r = d.claim()
+    d.j.worker('ergebnis', { ...r, status })
+    d.restart()
+    const task = d.j.claimDiagnosis()
+    assert.equal(task.input.reparatur, status)
+    const result = await analyse(
+      () => task,
+      {},
+      async (_, p) =>
+        p.tools ? { content: 'STOP' } : reportText('Das Objekt wurde sicher nicht hochgeladen.'),
+    )
+    assert.equal(result, 'fertig')
+    const i = d.j.access('vorfall', d.args)
+    assert.doesNotMatch(i.diagnose.hinweis, /sicher nicht/)
+    assert.equal(i.reparatur, status)
+    assert.deepEqual(d.claim(), {})
+    assert.equal(d.j.claimDiagnosis(), undefined)
+  }
+})
+test('Geprüfter Upload mit anhaltendem Alarm wird nach 120 s erneut untersucht', (t) => {
+  const d = drill(t)
+  d.approve()
+  d.j.worker('ergebnis', { ...d.claim(), status: 'geprüft', bytes: 150 })
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  d.advance(120001)
+  d.sample({})
+  assert.match(d.j.claimDiagnosis().input.anlass, /weiter auffällig/)
+  assert.deepEqual(d.claim(), {})
+})
+test('Agent verwirft veraltete Antworten und reagiert auf Rückfälle', async (t) => {
+  const j = journal(':memory:')
+  t.after(() => j.close())
+  j.check('Spiel', true, 'down')
+  assert.equal(
+    await analyse(j.claimDiagnosis, {}, async () => {
+      j.check('Spiel', false)
+      return callTool('get_disk_usage')
+    }),
+    'überholt',
+  )
+  assert.equal(j.claimDiagnosis(), undefined)
+  j.check('Spiel', true, 'down')
+  assert.equal(j.claimDiagnosis().input.anlass, 'Rückfall')
+})
+test('Verbotene und wiederholte Werkzeuge, Argumente und ungültige Ausgaben werden verworfen', async (t) => {
+  for (const answer of [
+    callTool('freigabe'),
+    callTool('get_server_health', '{"cmd":"privat"}'),
+    callTool('get_backup_status'),
+    { content: 'kein JSON' },
+    reportText('sudo systemctl restart Dienst'),
+    reportText('Eine hohe CPU-Last ist wahrscheinlich.'),
+  ]) {
+    const d = drill(t)
+    d.sample({ cpu: 25 })
+    let n = 0
+    const result = await analyse(d.j.claimDiagnosis, {}, async (_, p) => {
+      n++
+      if (n === 1) return callTool('get_backup_status')
+      if (n === 2 && !answer.tool_calls) return callTool('get_server_health')
+      if (p.tools && !answer.tool_calls) return { content: 'STOP' }
+      return answer
+    })
+    assert.equal(result, 'Fehler')
+    const i = d.j.access('vorfall', d.args)
+    assert.equal(i.entscheidung, null)
+    assert.equal(i.diagnose.hinweis, null)
+    assert.doesNotMatch(JSON.stringify(i.verlauf), /privat|sudo systemctl/)
+    assert.deepEqual(d.claim(), {})
+  }
+})
+test('Bei Modellausfall bleibt die Überwachung aktiv, höchstens eine Wiederholung nach Neustart', async (t) => {
+  const d = drill(t)
+  const fail = async () => {
+    throw Error('privat')
+  }
+  assert.equal(await analyse(d.j.claimDiagnosis, {}, fail), 'Fehler')
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  d.advance(121000)
+  d.restart()
+  assert.equal(await analyse(d.j.claimDiagnosis, {}, fail), 'Fehler')
+  d.advance(121000)
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  assert.ok(d.j.active('Backup'))
+  assert.doesNotMatch(JSON.stringify(d.j.access('vorfall', d.args).verlauf), /privat/)
+})
+test('Lokale Fehlerklassen sind begrenzt und enthalten keine Journaltexte', () => {
+  const text = ['oom-kill', 'I/O error', 'Connection refused', 'Failed to start', 'privat']
+  const result = summarize(text.map((MESSAGE) => JSON.stringify({ MESSAGE })))
+  assert.deepEqual(result, {
+    gesamt: 5,
+    speicher: 1,
+    io: 1,
+    netz: 1,
+    dienst: 1,
+    sonstige: 1,
+    begrenzt: false,
+  })
+  assert.equal(summarize(Array(201).fill('{}')).begrenzt, true)
+})
+test('Fünf OS-Fehler öffnen einen Fall, Messlücken gelten nicht als Entwarnung', (t) => {
+  const d = drill(t, false)
+  const h = d.j.last('host')
+  h.backupFailed = false
+  h.backup = 'ok'
+  h.logTime = Date.now()
+  host(d.j, { ...h, os: { gesamt: 4 } })
+  assert.equal(d.j.active('OS-Fehler'), undefined)
+  host(d.j, { ...h, os: { gesamt: 5 } })
+  assert.ok(d.j.active('OS-Fehler'))
+  host(d.j, { ...h, os: null })
+  assert.equal(d.j.active('OS-Fehler').stable, null)
+  host(d.j, { ...h, os: { gesamt: 0 } })
+  assert.ok(d.j.active('OS-Fehler').stable)
+})
+test('Kostenlimit und abgebrochene Diagnose überleben Neustarts', async (t) => {
+  const d = drill(t)
+  assert.ok(d.j.claimDiagnosis())
+  d.restart()
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  d.advance(120001)
+  assert.equal(await analyse(d.j.claimDiagnosis, {}, stopOrReport), 'fertig')
+  for (let n = 0; n < 11; n++) d.j.check('Symptom ' + n, true, 'unbekannt')
+  for (let n = 0; n < 10; n++) assert.equal(await analyse(d.j.claimDiagnosis, {}, stopOrReport), 'fertig')
+  assert.equal(d.j.claimDiagnosis(), undefined)
+  d.advance(3600001)
+  assert.ok(d.j.claimDiagnosis())
+})
+test('Zeitnahe Versionswechsel und Spielstarts bleiben gegenüber unbelegter KI-Ursache sichtbar', async (t) => {
+  const j = journal(':memory:')
+  t.after(() => j.close())
+  for (const v of ['1.0.2', '1.0.3', '1.0.4']) {
+    j.event(null, 'Spielversion beobachtet', 'version ' + v)
+    j.event(null, 'Dienststart beobachtet', 'start mock')
+  }
+  j.sample('host', { starts: 3, autoRestarts: 0, game: true })
+  const fall = j.check('Neustarts', true, 'Startfolge')
+  await analyse(j.claimDiagnosis, {}, async (_, p) =>
+    p.tools ? { content: 'STOP' } : reportText('Ein Netzfehler verursachte alle Neustarts.'),
+  )
+  const message = j.access('vorfall', { fall }).diagnose.hinweis
+  assert.match(message, /3 Starts/)
+  assert.doesNotMatch(message, /Netzfehler/)
 })

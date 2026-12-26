@@ -3,7 +3,8 @@ import { createServer } from 'node:https'
 import { readFileSync } from 'node:fs'
 import { journal } from './journal.mjs'
 import { external, host, self } from './monitor.mjs'
-import { github, analyse } from './triage.mjs'
+import { analyse } from './agent.mjs'
+import { github } from './triage.mjs'
 const read = (k) => readFileSync(process.env.CREDENTIALS_DIRECTORY + '/' + k)
 const enabled = process.env.BACKUP_RETRY === '1'
 const j = journal(process.env.STATE_DIRECTORY + '/betrieb.sqlite', Date.now, enabled)
@@ -90,7 +91,7 @@ function loop(label, seconds, fn) {
 loop('Selbstprüfung', 10, () => j.atomic(() => self(j)))
 loop('Extern', 30, () => external(j))
 loop('GitHub', 120, () => github(j))
-loop('Analyse', 60, () => analyse(j, ai.token, ai.model))
+if (process.env.AI_DIAGNOSIS !== '0') loop('Analyse', 15, () => analyse(j.claimDiagnosis, ai))
 loop('Journal', 3600, () => {
   j.clean()
   j.report()

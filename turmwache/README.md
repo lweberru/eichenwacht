@@ -16,12 +16,42 @@ Auf der Turmwache `repair.mjs` mit dem Journal installieren. Auf dem Spielserver
 
 Erst nach Aktualisierung von Spiel, Messdienst und MCP 1.4.0 mit gültiger DOT-Bindung auf der Turmwache `BACKUP_RETRY=1` setzen und den Beobachter neu starten. Zum Abschalten die Variable entfernen und den Beobachter neu starten. Bereits reservierte Aufträge im Journal prüfen. Vor einem Rückbau zuerst die Freigaben deaktivieren und den Helfer auslaufen lassen.
 
+## Stufe 4 · Selbstständige Diagnose
+
+Alle 15 Sekunden sucht die Turmwache einen offenen Anlass. Neue Vorfälle und Rückfälle zählen getrennt. Der Agent prüft auch einen lokal gestoppten Versuch und ein unklares Reparaturergebnis, einschließlich einer fehlenden Rückmeldung. Nach einem bestätigten Upload untersucht er ein nach 120 Sekunden weiter auffälliges Signal erneut. Ein nicht bestätigter Upload erlaubt keine Aussage über den Objektbestand. Zuerst Objekt, Zeitpunkt und Größe manuell abgleichen. Die Diagnose verbraucht und erteilt keine Freigabe.
+
+Der Messdienst zählt einmal pro Minute bis zu 200 Fehlermeldungen ab Schweregrad „err“ aus fünf Minuten. Er unterscheidet Speicher, Ein-/Ausgabe, Netzwerk, Dienste und sonstige Fehler anhand lokaler Textmuster. Einträge darüber kennzeichnet er als begrenzt. Die Zeilen verlassen die Spiel-VM nicht. Ab fünf Meldungen entsteht ein Fall „OS-Fehler“. Eine fehlgeschlagene Zählung bedeutet unbekannt. Ab 90 Sekunden meldet die Turmwache die Lücke. Die Kategorien sind Indizien. Einzelne Meldungen können mehrere Ursachen haben.
+
+### Wie eine Diagnose entsteht
+
+Das eingerichtete Modell wählt über native Werkzeugaufrufe selbst die nächste Abfrage. Dafür erhält es die Fallkategorie, den Anlass, dessen Alter, den Signalzustand und die Reparaturphase. Bei unbekannter Kategorie bleiben Freitexte lokal. Jedes Werkzeug hat feste SQL-Abfragen und eine Positivliste der übermittelbaren Felder. Weder Shell noch freie Abfragen, Internetrecherche, Zugangsdaten, Anfragenummern oder Spielstände stehen dem Modell zur Verfügung.
+
+| Werkzeug | Daten |
+| --- | --- |
+| `get_server_health` | Spielschritte, Speichern, Fehler und Auslastung einschließlich Spitzen aus 15 Minuten |
+| `get_service_status` | Dienste, Timer, Exportalter, Starts und automatischer Neustartzähler |
+| `read_service_logs` | Aggregierte Fehlerklassen, Kernel- und Sprachdienstmeldungen |
+| `get_disk_usage` | Mount, Schreibschutz, Platz und Inodes |
+| `get_backup_status` | Alter der letzten Bestätigung, Fehlerstatus und Reparaturphase |
+| `get_release_history` | Bis zu zehn beobachtete Versionen und Starts aus 24 Stunden |
+| `get_incident_history` | Bis zu fünf frühere gleichartige Fälle mit Ergebnis und parallele Kategorien |
+| `get_external_checks` | HTTPS, WebSocket, TLS, Versionsabgleich und MCP-Metadaten |
+| `get_observer_health` | Zustand der Turmwache und Alter ihrer Quellen |
+
+Höchstens drei Auswahlrunden und fünf verschiedene Modellabfragen pro Untersuchung. Der Dienst ergänzt je nach Fall bis zu zwei fehlende Pflichtabfragen. Ein getrennter Modellaufruf wertet ausschließlich den projizierten Befund aus. Gesamtdauer höchstens 60 Sekunden. Höchstens 12 Untersuchungen pro Stunde und 48 pro 24 Stunden einschließlich Wiederholungen. Bei einem Fehler ist nach zwei Minuten eine weitere Diagnose möglich. Datenbank und Protokoll überstehen einen Neustart.
+
+DOT erhält die letzte Einschätzung im Feld `diagnose` des Falls. Unter `betrieb_vorfall` stehen die Modellanfragen, abgefragten Werte, Pflichtprüfungen und Ergebnisse im Verlauf. Eine Einschätzung ist eine unbestätigte Hypothese, keine Handlungsanweisung. Bei unklarem oder gestopptem Versuch wird nur der KI-Prüfvorschlag übernommen. Entsprechendes gilt, wenn der automatische Neustartzähler null ist und mindestens zwei Spielstarts innerhalb von jeweils 30 Sekunden zu verschiedenen Versionsänderungen passen. Diese zeitliche Zuordnung ist kein Ursachenbeweis. Die tatsächliche Reparaturphase stammt aus dem Journal. Eine geänderte Falllage während der Untersuchung verwirft die Antwort. Zeitablauf, fehlerhafte Ausgaben und gesperrte Werkzeuge lassen die Regelüberwachung weiterlaufen. Die Diagnose erstellt keine neuen Ereignisabos.
+
+### Betrieb
+
+Auf der Turmwache `agent.mjs`, `evidence.mjs` und `investigations.mjs` mit `watch.mjs`, `journal.mjs`, `triage.mjs` und `monitor.mjs` aus demselben Stand ausliefern. Auf der Spiel-VM `collector.mjs`, `log-summary.mjs` und `monitor.mjs` gemeinsam installieren. Vor dem Wechsel das Betriebsjournal sichern. Nur die beiden Turmwache-Dienste neu starten. Mit `AI_DIAGNOSIS=0` und einem Neustart der Turmwache lassen sich die Modellaufrufe abschalten. Die Freigaberegeln und die Überwachung bleiben bestehen.
+
 ## Datenfluss
 
 - Der Spielprozess schreibt nach dem regulären Speichern alle fünf Sekunden mit `OPS_PULSE` einen getrennten, atomar ersetzten Bericht. Tickabstände, Spitzenzeit, abgeschlossene Speichervorgänge, technische Anmeldefehler, Abbrüche und Anzahl der Zustandsbilder sind aggregiert. Der Bericht enthält weder Freigaben noch Namen. Ohne konfigurierte Ausgabedatei bleibt das Spiel unabhängig.
 - Der Messdienst auf der Spiel-VM prüft alle zehn Sekunden System, Dienste, Speicher und Statusbericht. Er zählt im Journal passende Fehlermeldungen und sucht nach der letzten Bestätigung des Backup-Uploads. Das ersetzt keine Wiederherstellungsprobe. Der Systembenutzer braucht Lesezugriff aufs Journal. Die Weltdatei liest er nicht.
 - Der zweite Server prüft alle 30 Sekunden HTTPS, Zertifikat, die erste Nachricht auf /welt und die MCP-Metadaten. Eine Anmeldung am Spiel ist dafür unnötig. Er liest öffentliche Issues und Kommentare alle zwei Minuten. Meldungstexte werden nur lokal kategorisiert. Ein GitHub-Hinweis reicht nie für eine Probeentscheidung.
-- Die KI wählt bei einem neuen Vorfall anhand fester Befunde einen Diagnosehinweis aus einem Katalog. Sie erhält keine Texte von GitHub, Rohlogs, Spielerdaten oder Werkzeuge. Das Modell hat einen eigenen befristeten Zugang. Die Regeln laufen bei Modellfehlern weiter.
+- Die KI nutzt den begrenzten Diagnosezugang mit neun Leseabfragen. Die Regelüberwachung arbeitet unabhängig weiter.
 - Messwerte liegen 30 Tage in SQLite, abgeschlossene Vorfälle und Ereignisse 180 Tage. Die Turmwache erkennt Dienststarts und neue Spielversionen. Sie kann den Anlass eines manuellen Starts nicht aus dem Prozesszustand ableiten.
 
 ## DOT
@@ -35,7 +65,7 @@ Nur die Kombination aus explizit eingerichtetem Admin-Lesezugang und gebundenem 
 
 ## Ereignisse ab MCP 1.3.0
 
-Die Turmwache versendet direkt von ihrer eigenen Maschine. `betrieb.stoerung` meldet einen neuen Fall, `betrieb.freigabe_noetig` eine noch offene Probeentscheidung. `betrieb.erholt` meldet ein normales Signal, `betrieb.rueckfall` das Wiederauftreten und `betrieb.abgeschlossen` den Abschluss nach zehn stabilen Minuten. Die Ereignisdaten enthalten ausschließlich die numerische Fallnummer und den Status. Entscheidungen bleiben beim Menschen.
+Die Turmwache versendet direkt von ihrer eigenen Maschine. `betrieb.stoerung` meldet einen neuen Fall, `betrieb.freigabe_noetig` eine noch offene Entscheidung. `betrieb.erholt` meldet ein normales Signal, `betrieb.rueckfall` das Wiederauftreten und `betrieb.abgeschlossen` den Abschluss nach zehn stabilen Minuten. Die Ereignisdaten enthalten ausschließlich die numerische Fallnummer und den Status. Entscheidungen bleiben beim Menschen.
 
 - Pro OAuth-Familie, Ziel und Ereignis wird ein Abo erneuert. Es beginnt beim aktuellen Journalstand, ohne historischen Abruf. Höchstdauer 24 Stunden, höchstens 32 Abos. Callback und Schlüssel bleiben in der geschützten Datei `push.sqlite` außerhalb der Journalsicherung. Bei Verlust müssen die Abos neu angelegt werden.
 - Nur HTTPS auf Port 443 für chatgpt.com und openai.com samt Subdomains mit öffentlicher IPv4-Adresse. Die Verbindung verwendet die geprüfte Adresse mit TLS-Namensprüfung und folgt keinen Weiterleitungen. Vor der ersten Zustellung muss der Empfänger eine signierte Zufallsanfrage korrekt beantworten. Eine andere Callback-Domain erfordert vorab eine Prüfung.
