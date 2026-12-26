@@ -1,3 +1,4 @@
+import { opsPulse } from './opsPulse.js'
 import { infoFeed } from './infoFeed.js'
 import { requestLanguage, languageQuery } from './language.js'
 import { chatTranslator, questTranslator } from './translation.js'
@@ -301,7 +302,8 @@ const voices =
   createVoices({ home: process.env.TTS_HOME, dir: path.join(path.dirname(file), 'voices') })
 const stt = process.env.STT_HOME && createSTT({ home: process.env.STT_HOME })
 const feed = process.env.MCP_EXPORT ? infoFeed({ file, directory, stats, game, output: process.env.MCP_EXPORT }) : null
-const attach = accounts({ feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
+const pulse = opsPulse(process.env.OPS_PULSE, release.version)
+const attach = accounts({ pulse, feed, stats, file, game, save, voices, stt, release, handoff, author: biographer(process.env) })
 const ws = new WebSocketServer({
   server: app,
   path: '/welt',
@@ -321,10 +323,11 @@ ws.on('connection', (sock, req) => {
   let count = 0,
     at = 0
   sock.alive = true
+  sock.on('close',code=>{ if(code===1006 && Number.isFinite(worldAt)) pulse?.add('disconnected') })
   sock.on('pong', () => (sock.alive = true))
   const send = (m) => {
     if (sock.readyState !== 1 || sock.bufferedAmount >= 262144) return false
-    if (m.state) worldAt = last
+    if (m.state) { worldAt = last; pulse?.snapshot() }
     sock.send(JSON.stringify(m))
     return true
   }
@@ -359,20 +362,24 @@ function save() {
   stats.flush()
   fs.writeFileSync(file + '.tmp', JSON.stringify(game.db), { mode: 0o600 })
   fs.renameSync(file + '.tmp', file)
+  pulse?.saved()
 }
 let last = Date.now()
 setInterval(() => {
   const start = meter.begin()
   const now = Date.now()
+  const gap = now - last
   game.tick(Math.min(0.1, (now - last) / 1000), now)
   last = now
   for (const s of game.online.values()) if (!s.away && !s.p.automated) game.sendSnapshot(s)
   meter.finish(start)
+  pulse?.step(gap,Date.now()-now)
 }, 50)
 let presence = 0
 setInterval(() => {
-  if (feed) feed.sample(attach.population())
+  const feedOK = feed?.sample(attach.population())
   save()
+  pulse?.publish(game, feedOK)
   if (presence !== game.presence) {
     presence = game.presence
     const packet = JSON.stringify({ population: game.onlineCount })

@@ -30,7 +30,7 @@ export function generateRecoveryCode() {
   for (let i = 0; i < 16; i++) raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length]
   return 'EW-' + raw.match(/.{4}/g).join('-')
 }
-export function accounts({ feed, stats, game, file, save, voices, stt, release, handoff, author }) {
+export function accounts({ pulse, feed, stats, game, file, save, voices, stt, release, handoff, author }) {
   const drafting = new Set()
   const db = game.db
   db.accounts ??= {}
@@ -342,7 +342,7 @@ export function accounts({ feed, stats, game, file, save, voices, stt, release, 
       }
       refresh()
     }
-    async function secret(m) {
+    async function secret(m, attempt) {
       if (!rate(ip) || jobs >= 2) return fail('Bitte warte einen Moment und versuche es erneut.')
       let input
       try {
@@ -355,6 +355,7 @@ export function accounts({ feed, stats, game, file, save, voices, stt, release, 
         issue()
       }
       if (!input || typeof input !== 'object') return fail('Ungültige Eingabe.')
+      if (!c.acc && input.op === 'login') { attempt.login = true; pulse?.add('logins') }
       if (!c.acc && validLanguage(input.lang)) {
         c.browserLang = input.lang
         c.explicit = input.explicitLang === true
@@ -731,7 +732,11 @@ export function accounts({ feed, stats, game, file, save, voices, stt, release, 
         }
         if (m.op === 'secret') {
           busy = true
-          await secret(m)
+          const attempt = {}
+          try { await secret(m, attempt) } catch (e) {
+            if (attempt.login) pulse?.add('errors')
+            throw e
+          }
           return
         }
         const a = c.acc

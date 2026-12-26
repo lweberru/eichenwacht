@@ -240,3 +240,34 @@ test('Auch ohne Leistungsanzeige bleibt ein Hänger nach Tod und Tabwechsel able
   meter.fault(65000, 'frame')
   assert.match(meter.summary('de', 66000), /Bildfehler/)
 })
+
+import { opsPulse } from '../server/opsPulse.js'
+import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { setTimeout as tickWait } from 'node:timers/promises'
+
+test('Betriebsdaten bleiben vom Spielstand und vom MCP-Lesezugang getrennt',async()=>{
+  const dir=mkdtempSync(tmpdir()+'/ops-')
+  try {
+    let now=1000
+    const p=opsPulse(dir+'/p','1.2.3',()=>now)
+    p.step(101,14)
+    p.snapshot()
+    p.saved()
+    p.add('logins')
+    now+=25
+    const game={events:{snapshot:()=>({secret:'private'})}}
+    p.publish(game,false)
+    for(let i=0;i<80 && !existsSync(dir+'/p');i++) await tickWait(10)
+    const result=JSON.parse(readFileSync(dir+'/p'))
+    assert.equal(result.saved,1000)
+    assert.equal(result.at,1025)
+    assert.equal(result.slow,100)
+    assert.equal(result.logins,1)
+    assert.equal(result.feedOK,false)
+    assert.equal(result.snapshots,1)
+    assert.ok(!JSON.stringify(result).includes('private'))
+    opsPulse(dir+'/bad/p','1').publish(game,true)
+    assert.equal(opsPulse(undefined),undefined)
+  } finally { rmSync(dir,{recursive:true,force:true}) }
+})

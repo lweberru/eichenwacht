@@ -158,7 +158,7 @@ export function oauth(path, resource, read) {
         scopes: [scope],
         expiresAt: row.until,
         resource,
-        extra: { role },
+        extra: { role, reader: row.reader },
       }
     },
     revokeToken(client, request) {
@@ -168,32 +168,56 @@ export function oauth(path, resource, read) {
   }
   function consent(req, res) {
     const fail = (id, message, status = 403) =>
-      res.status(status).type('text').send(`Eichenwacht · ${id}\n\n${message}\n\nBei Rückfragen reicht die Fehlerkennung. Bitte keine Codes oder Links weitergeben.`)
+      res
+        .status(status)
+        .type('text')
+        .send(
+          `Eichenwacht · ${id}\n\n${message}\n\nBei Rückfragen reicht die Fehlerkennung. Bitte keine Codes oder Links weitergeben.`,
+        )
     const grant = pending.get(req.body?.request)
     if (!grant || grant.until <= now())
-      return fail('MCP-01', 'Diese Freigabe ist abgelaufen oder bereits abgeschlossen. Starte die Verbindung in deiner KI neu. Das Formular gilt zehn Minuten.')
+      return fail(
+        'MCP-01',
+        'Diese Freigabe ist abgelaufen oder bereits abgeschlossen. Starte die Verbindung in deiner KI neu. Das Formular gilt zehn Minuten.',
+      )
     if (req.get('origin') !== resource.origin)
-      return fail('MCP-02', 'Die Herkunft des Formulars konnte nicht bestätigt werden. Öffne die Freigabe direkt in einem normalen Browserfenster auf eichenwacht.klue.de und starte die Verbindung neu.')
+      return fail(
+        'MCP-02',
+        'Die Herkunft des Formulars konnte nicht bestätigt werden. Öffne die Freigabe direkt in einem normalen Browserfenster auf eichenwacht.klue.de und starte die Verbindung neu.',
+      )
     const name = cookieName(req.body.request)
     if (!req.headers.cookie?.split(/; */).includes(name + '=' + grant.cookie))
-      return fail('MCP-03', 'Das Sitzungscookie fehlt oder passt nicht. Erlaube Cookies für eichenwacht.klue.de und starte die Verbindung neu. Bleibe bis zur Bestätigung im selben Browserfenster.')
+      return fail(
+        'MCP-03',
+        'Das Sitzungscookie fehlt oder passt nicht. Erlaube Cookies für eichenwacht.klue.de und starte die Verbindung neu. Bleibe bis zur Bestätigung im selben Browserfenster.',
+      )
     const target = new URL(grant.redirectUri)
     if (grant.state) target.searchParams.set('state', grant.state)
     if (req.body.choice === 'deny') target.searchParams.set('error', 'access_denied')
     else {
       const raw = req.body.pair
       if (req.body.choice !== 'allow' || typeof raw !== 'string' || raw.length !== 24)
-        return fail('MCP-04', 'Der Einmalcode muss 24 Zeichen lang sein. Gehe zurück und kopiere den vollständigen Code.', 400)
+        return fail(
+          'MCP-04',
+          'Der Einmalcode muss 24 Zeichen lang sein. Gehe zurück und kopiere den vollständigen Code.',
+          400,
+        )
       const role = req.body.extended === 'yes' ? 'mcp_reader' : 'mcp_player'
       const reader = read().grants.find(
         (g) => g.role === role && g.until > Date.now() && g.hash === digest(raw),
       )
       if (!reader)
-        return fail('MCP-05', role === 'mcp_reader'
-          ? 'Für den erweiterten Zugang brauchst du einen aktuellen Code aus der Homepage-Statistik. Gehe zurück und verwende den neuesten Code für diesen Zugang.'
-          : 'Prüfe den Code und die Zugangsart. Bei einem Code aus der Homepage-Statistik musst du unter „Erweiterter Lesezugang für Admins“ das Kästchen aktivieren. Für reines Spielwissen nutze den Code aus der Figurenwahl.')
+        return fail(
+          'MCP-05',
+          role === 'mcp_reader'
+            ? 'Für den erweiterten Zugang brauchst du einen aktuellen Code aus der Homepage-Statistik. Gehe zurück und verwende den neuesten Code für diesen Zugang.'
+            : 'Prüfe den Code und die Zugangsart. Bei einem Code aus der Homepage-Statistik musst du unter „Erweiterter Lesezugang für Admins“ das Kästchen aktivieren. Für reines Spielwissen nutze den Code aus der Figurenwahl.',
+        )
       if (!db.prepare('INSERT OR IGNORE INTO used VALUES(?,?)').run(reader.id, now() + 1200).changes)
-        return fail('MCP-06', 'Dieser Code wurde schon eingelöst. Für eine neue Verbindung erstelle einen neuen Einmalcode.')
+        return fail(
+          'MCP-06',
+          'Dieser Code wurde schon eingelöst. Für eine neue Verbindung erstelle einen neuen Einmalcode.',
+        )
       const code = token()
       codes.set(digest(code), { ...grant, reader: reader.id, until: now() + 90 })
       target.searchParams.set('code', code)
@@ -204,6 +228,14 @@ export function oauth(path, resource, read) {
   }
   return {
     provider,
+    activeReader({ reader, client }) {
+      return (
+        allowed(reader) === 'mcp_reader' &&
+        !!db
+          .prepare("SELECT 1 FROM tokens WHERE reader=? AND client=? AND kind='refresh' AND until>?")
+          .get(reader, client, now())
+      )
+    },
     consent,
     close() {
       clearInterval(timer)

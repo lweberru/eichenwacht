@@ -1,0 +1,32 @@
+[Unit]
+Description=Eichenwacht Turmwache (Messdienst)
+After=network-online.target systemd-tmpfiles-setup.service
+Wants=network-online.target
+[Service]
+User=turmwache
+Group=turmwache
+SupplementaryGroups=systemd-journal
+EnvironmentFile=/etc/turmwache/host.env
+LoadCredential=ca:/etc/turmwache/ca.crt
+LoadCredential=key:/etc/turmwache/collector.key
+LoadCredential=cert:/etc/turmwache/collector.crt
+ExecStart=/opt/eichenwacht/node /opt/turmwache/collector.mjs
+Restart=on-failure
+RestartSec=8
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_UNIX
+InaccessiblePaths=-/etc/eichenwacht -/run/eichenwacht-info
+MemoryMax=160M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

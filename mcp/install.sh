@@ -22,7 +22,7 @@ Environment=MCP_EXPORT=/run/eichenwacht-info/summary.json
 ReadWritePaths=/run/eichenwacht-info
 UNIT
 install -d -m755 "$target"
-cp -R knowledge.json knowledge.js main.js oauth.js service.js package.json package-lock.json node_modules nginx.conf eichenwacht-mcp.service "$target/"
+cp -R knowledge.json knowledge.js main.js oauth.js operator.js service.js package.json package-lock.json node_modules nginx.conf eichenwacht-mcp.service "$target/"
 chmod -R u=rwX,go=rX "$target"
 previous=$(readlink "$base/current" || true)
 activate() {

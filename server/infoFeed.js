@@ -62,7 +62,7 @@ export function infoFeed({ file, directory, stats, game, output, clock = Date.no
   function sample(players) {
     latest = players
     stats.sample(players)
-    try { publish() } catch { console.warn('MCP-Export derzeit nicht verfügbar.') }
+    try { publish(); return true } catch { console.warn('MCP-Export derzeit nicht verfügbar.'); return false }
   }
   function change(owner, action, name, role = 'mcp_reader') {
     const personal = role === 'mcp_player'

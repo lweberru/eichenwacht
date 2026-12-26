@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Betrieb ab 1.3.49** · Die optionale [Turmwache](turmwache/README.md) beobachtet den Spielbetrieb. Für Spieler ändern sich weder Rechte noch Bedienung.
+
 **Neu in 1.3.48** · Unter **Welt verwalten → KI-Abenteurer → Aktualisieren** siehst du die aktuelle Aufgabe, die Bewaffnung als Kampfrolle und je nach Situation den Grund für die Entscheidung. Freie Abenteurer bringen Überschüsse auch gezielt zum nahen Markt.
 
 **Neu in 1.3.47** · KI-Figuren können am Markt überschüssige Waren aus ihrem Beruf anbieten und fehlende Zutaten für die eigene Herstellung von Menschen kaufen. Jede Figur bezahlt mit ihrem eigenen Gold.

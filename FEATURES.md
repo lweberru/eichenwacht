@@ -1,6 +1,11 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.48 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.49 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Turmwache · 1.3.49 und MCP 1.2.0
+
+- [x] Optionaler Betriebsbericht getrennt von Freigaben und Spielstand. [Turmwache](turmwache/README.md) mit Betriebsjournal, DOT-Lesezugang und Probeentscheidungen ohne Reparaturfunktion. 1.375 Spieltests sowie getrennte MCP- und Operator-Tests bestanden.
+- [ ] Schwellen im Probebetrieb prüfen, zweiten Alarmweg und unabhängigen Zugang einrichten.
 
 ## KI-Verhalten nachvollziehen · 1.3.48
 

@@ -29,3 +29,7 @@ Der Spielprozess erstellt mit `MCP_EXPORT` eine atomar ersetzte Übersicht im La
 Für lokale Tests Node 22.13 oder neuer verwenden. Im Verzeichnis mcp erst `npm ci --ignore-scripts`, dann `npm test` ausführen. Der Test erzeugt das Wissen aus den versionierten Spieldateien und nutzt eine isolierte OAuth-Umgebung.
 
 Auf dem bestehenden Zielsystem einmalig den Dienst installieren und dann die Spielversion mit Export und Nginx-Include nach Weltsicherung über OpenTofu aktivieren. Für spätere MCP-Releases Version in package.json und package-lock.json im Unterverzeichnis mcp erhöhen, testen, committen und vom konfigurierten Betreiber-Checkout aus `bash mcp/deploy.sh` aufrufen. Das Skript baut aus HEAD, installiert unter /opt/eichenwacht-mcp und startet nur den MCP-Dienst neu. Bei Fehlern während der Aktivierung versucht es die vorige Version wieder zu aktivieren. Danach OAuth-Metadaten, anonyme Ablehnung und Exportalter prüfen. Bei Änderungen des Exportformats beide Versionen auf Kompatibilität prüfen.
+
+## Optionale Betriebsansicht ab 1.2.0
+
+Die [Turmwache](../turmwache/README.md) erweitert ausschließlich die privat konfigurierte Kombination aus Lesezugang und OAuth-Client. Der Client muss gegebenenfalls seine Werkzeugliste aktualisieren. Bei widerrufener Freigabe bleibt auch der Bestätigungslink gesperrt. Die Betriebsansicht bietet keine Reparaturfunktion.

@@ -42,7 +42,31 @@ for (const role of ['mcp_player', 'mcp_reader'])
     await once(server, 'listening')
     const origin = 'http://127.0.0.1:' + server.address().port
     const resource = origin + '/mcp'
-    const instance = service({ origin, file, db: path.join(dir, 'state.sqlite') })
+    let votes = 0
+    const operator = {
+      reader: 'secretReader',
+      client: 'unbound',
+      query: async (op, args) => {
+        if (op === 'entscheidung') {
+          votes++
+          return { angenommen: true }
+        }
+        return {
+          fall: 42,
+          modus: 'Beobachtung',
+          ausfuehrung: false,
+          offen: [],
+          ereignisse: [],
+          stand: 5,
+          anfrage: 'request',
+          dienst: 'Test',
+          befund: '<script>test</script>',
+          vorschlag: 'MCP starten',
+          frist: new Date(Date.now() + 900000).toISOString(),
+        }
+      },
+    }
+    const instance = service({ origin, file, operator, db: path.join(dir, 'state.sqlite') })
     server.on('request', instance.app)
     t.after(() => {
       server.close()
@@ -116,8 +140,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
       await denied(await approve(cookie, validRole, origin, 'stale'), 'MCP-01')
       for (const source of ['null', 'https://other.example'])
         await denied(await approve(cookie, validRole, source), 'MCP-02')
-      for (const missing of ['', other])
-        await denied(await approve(missing, validRole), 'MCP-03')
+      for (const missing of ['', other]) await denied(await approve(missing, validRole), 'MCP-03')
       await denied(await approve(cookie, validRole, origin, request, 'short'), 'MCP-04', 400)
       await denied(await approve(cookie, role === 'mcp_reader' ? 'no' : 'yes'), 'MCP-05')
       const result = await approve(other + '; ' + cookie, validRole)
@@ -156,11 +179,14 @@ for (const role of ['mcp_player', 'mcp_reader'])
     assert.equal(info.title, 'Eichenwacht')
     assert.equal(info.websiteUrl, 'https://eichenwacht.klue.de')
     assert.match(info.description, /Spielwissen.*Admin-Freigabe/)
-    assert.deepEqual(info.icons, [192, 32, 48, 180, 512].map((size) => ({
-      src: `${info.websiteUrl}/art/eichenwacht-${size}.png`,
-      mimeType: 'image/png',
-      sizes: [`${size}x${size}`],
-    })))
+    assert.deepEqual(
+      info.icons,
+      [192, 32, 48, 180, 512].map((size) => ({
+        src: `${info.websiteUrl}/art/eichenwacht-${size}.png`,
+        mimeType: 'image/png',
+        sizes: [`${size}x${size}`],
+      })),
+    )
     const { tools } = await client.listTools()
     assert.equal(tools.length, role === 'mcp_reader' ? 8 : 3)
     if (role === 'mcp_player') {
@@ -194,6 +220,39 @@ for (const role of ['mcp_player', 'mcp_reader'])
     }
     if (role === 'mcp_reader')
       assert.ok((await client.callTool({ name: 'spieler_verlauf', arguments: { days: 61 } })).isError)
+    let preview
+    operator.client = client_id
+    const expanded = (await client.listTools()).tools
+    assert.equal(expanded.length, role === 'mcp_reader' ? 12 : 3)
+    const call = (name, args = {}) =>
+      client.callTool({ name, arguments: args }).catch(() => ({ isError: true }))
+    if (role === 'mcp_reader') {
+      assert.equal((await call('server_status')).structuredContent.turmwache.stand, 5)
+      assert.equal((await call('betrieb_updates', { seit: 0 })).structuredContent.ausfuehrung, false)
+      assert.ok((await call('betrieb_vorfall', { fall: -1 })).isError)
+      const link = async () =>
+        (await call('betrieb_entscheiden', { fall: 42 })).structuredContent.bestaetigung
+      const url = await link()
+      const html = await (await fetch(url)).text()
+      assert.doesNotMatch(html, /<script>/)
+      const proof = html.match(/name="proof" value="([^"]+)"/)[1]
+      const submit = (src) =>
+        fetch(origin + '/mcp-consent/turmwache', {
+          method: 'POST',
+          headers: { origin: src },
+          body: new URLSearchParams({ wahl: 'ja', proof }),
+        })
+      assert.equal((await submit('https://example.com')).status, 403)
+      assert.equal(votes, 0)
+      assert.equal((await submit(origin)).status, 200)
+      assert.equal((await submit(origin)).status, 403)
+      assert.equal(votes, 1)
+      preview = await link()
+      operator.reader = 'someoneElse'
+      assert.equal((await client.listTools()).tools.length, 8)
+      assert.ok((await call('betrieb_updates')).isError)
+      operator.reader = 'secretReader'
+    } else assert.ok((await call('betrieb_updates')).isError)
     await client.close()
     const refresh = { grant_type: 'refresh_token', refresh_token: tokens.refresh_token }
     const renewed = await (await exchange(refresh)).json()
@@ -206,6 +265,7 @@ for (const role of ['mcp_player', 'mcp_reader'])
     data.grants = []
     save()
     assert.equal((await fetch(resource, { headers })).status, 401)
+    if (preview) assert.equal((await fetch(preview)).status, 403)
     data.grants = grants
     save()
     assert.equal((await exchange(refresh)).status, 400)

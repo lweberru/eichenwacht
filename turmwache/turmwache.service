@@ -1,0 +1,33 @@
+[Unit]
+Description=Eichenwacht Turmwache (Beobachtungsmodus)
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=turmwache
+Group=turmwache
+StateDirectory=turmwache
+StateDirectoryMode=0700
+EnvironmentFile=/etc/turmwache/host.env
+LoadCredential=ca:/etc/turmwache/ca.crt
+LoadCredential=key:/etc/turmwache/watch.key
+LoadCredential=cert:/etc/turmwache/watch.crt
+LoadCredential=model:/etc/turmwache/model.json
+ExecStart=/opt/turmwache/node /opt/turmwache/watch.mjs
+Restart=on-failure
+RestartSec=8
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=300M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

@@ -44,6 +44,7 @@ test(
           HOST: '127.0.0.1',
           SAVE_FILE: file,
           MCP_EXPORT: file + '.summary',
+          OPS_PULSE: file + '.pulse',
         },
       })
       child.stderr.pipe(process.stderr)

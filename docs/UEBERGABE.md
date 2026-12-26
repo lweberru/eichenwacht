@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Turmwache · 1.3.49 und MCP 1.2.0
+
+[Betrieb und Grenzen](../turmwache/README.md). Beobachtung ohne Schreibzugriff auf Spiel oder GitHub. Eine Probeentscheidung ist niemals eine Freigabe für eine spätere Reparatur. Spieltests, MCP-Rollen und Journal gesondert prüfen. Auch den Widerruf, Erholung, Fristablauf und Doppelzustellung testen.
+
 ## KI-Verhalten nachvollziehen · 1.3.48
 
 [K11](KI-SPIELER.md). Diagnose nur zur Laufzeit. Isolierter Test mit zwölf Figuren im Weltbetrieb über `node tools/ki-probe.mjs --welt --ausfall`. Messungen und offene Praxisprüfungen im Konzept.

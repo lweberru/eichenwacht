@@ -1,3 +1,4 @@
+import { observer, registerObserver } from './operator.js'
 import { knowledge } from './knowledge.js'
 import express from 'express'
 import { readFileSync } from 'node:fs'
@@ -18,7 +19,8 @@ const serverInfo = {
   title: 'Eichenwacht',
   version,
   websiteUrl,
-  description: 'Spielwissen und Gegenstände für alle angemeldeten Spieler. Spielwelt und Statistiken mit zusätzlicher Admin-Freigabe.',
+  description:
+    'Spielwissen und Gegenstände für alle angemeldeten Spieler. Spielwelt und Statistiken mit zusätzlicher Admin-Freigabe.',
   icons: [192, 32, 48, 180, 512].map((size) => ({
     src: `${websiteUrl}/art/eichenwacht-${size}.png`,
     mimeType: 'image/png',
@@ -42,7 +44,7 @@ function series(data, days, fn) {
     return { date, values: row ? fn(row) : null }
   })
 }
-export function tools(read, role) {
+export function tools(read, role, ops) {
   const mcp = new McpServer(serverInfo)
   const annotations = {
     readOnlyHint: true,
@@ -52,10 +54,26 @@ export function tools(read, role) {
   }
   knowledge(mcp, annotations)
   if (role !== 'mcp_reader') return mcp
+  if (ops) registerObserver(mcp, ops, annotations)
   function register(name, description, inputSchema, render) {
-    mcp.registerTool(name, { description, inputSchema, annotations }, (args) => {
+    mcp.registerTool(name, { description, inputSchema, annotations }, async (args) => {
       const data = read()
       const result = { asOf: new Date(data.at).toISOString(), ...render(data, args) }
+      if (ops && name === 'server_status') {
+        try {
+          const info = await ops.query('updates', {})
+          result.turmwache = {
+            modus: info.modus,
+            zeit: info.zeit,
+            stand: info.stand,
+            offen: info.offen,
+            ereignisse: info.ereignisse,
+            ausfuehrung: false,
+          }
+        } catch {
+          result.turmwache = { status: 'unbekannt' }
+        }
+      }
       return { structuredContent: result, content: [{ type: 'text', text: JSON.stringify(result) }] }
     })
   }
@@ -124,7 +142,7 @@ export function tools(read, role) {
   return mcp
 }
 
-export function service({ origin, db, file }) {
+export function service({ origin, db, file, operator }) {
   const app = express()
   const issuerUrl = new URL(origin),
     resource = new URL('/mcp', issuerUrl)
@@ -149,6 +167,7 @@ export function service({ origin, db, file }) {
     if (req.get('host') !== issuerUrl.host) return res.sendStatus(403)
     next()
   })
+  const forOperator = observer(app, origin, operator, auth.activeReader)
   app.get('/.well-known/oauth-protected-resource', (req, res) =>
     res.json({
       resource: resource.href,
@@ -185,7 +204,7 @@ export function service({ origin, db, file }) {
     express.json({ limit: '64kb', inflate: false }),
     async (req, res) => {
       if (req.method !== 'POST') return res.set('Allow', 'POST').sendStatus(405)
-      const server = tools(read, req.auth.extra.role)
+      const server = tools(read, req.auth.extra.role, forOperator(req.auth))
       const transport = new StreamableHTTPServerTransport({
         sessionIdGenerator: undefined,
         enableJsonResponse: true,
