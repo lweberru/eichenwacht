@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## Statistik & Marketing · 1.3.30
 
-Lokal geprüft mit 1.304 Tests, Handbuchprüfung und Chromium. Veröffentlichung und Live-Prüfung stehen aus. Der zuletzt bestätigte Live-Stand ist 1.3.29.
+Live seit 26. Dezember 2026. Lokal geprüft mit 1.304 Tests, Handbuchprüfung und Chromium.
 
 Die Zähler in `server/traffic.js` sind von der Spielwelt getrennt. Nur die Adminaktion `traffic` in `server/accounts.js` liefert die Übersicht. Kein öffentlicher Leseendpunkt. Der Startseitenklick nutzt ein leeres Beacon an `/api/home-play`. Quellen und Kampagnen werden nur beim Startseitenaufruf gruppiert. Die Vorperiode braucht vollständige Tage. Nach einer Änderung der festen Kategorien auch die Kurzanleitung im README prüfen. Tests in `tests/traffic.test.js` und `tests/network.test.js`. Die vorhandene Sicherung der Spielwelt enthält die getrennten Zähler nicht.
 
@@ -169,6 +169,14 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **26. Dezember 2026** ging **1.3.30** aus [c00e9e5](https://github.com/lweberru/eichenwacht/commit/c00e9e5d78006e9e8903ed053c76475af89ddf47) mit Build `70c5b6e88385…` live. HTTPS, vier Clientdateien, deutsche und englische Datenschutzhinweise, Kampagnenweiterleitung, WebSocket und die Ablehnung der anonymen Statistikanfrage wurden geprüft. Alle drei Dienste aktiv, abschließender OpenTofu-Plan leer.
+
+Sicherungen mit Prüfsummen vor und nach dem Neustart sowie Ladeprobe bestanden. Die verglichenen Rollen, Fertigkeiten, Ausrüstungs- und Kartendaten blieben erhalten. Ein Rucksack wich bei gleichzeitiger Spielaktivität ab. Beide Stände blieben erhalten.
+
+**Vor dem nächsten Update freien Platz prüfen.** Beim ersten Entpacken war die Systemplatte voll. Die unvollständige Kopie wurde entfernt. Identische Pressemedien in den sechs ältesten inaktiven Releases teilen sich nun Hardlinks. Alle Medienprüfsummen blieben gleich. Alte Mediendateien nur durch neue Dateien ersetzen, nie direkt überschreiben. Nach dem Update waren noch rund 961 MiB frei.
+
+### Runenwörter und Einführung · 1.3.29
 
 Am **26. Dezember 2026** ging **1.3.29** aus [baa8204](https://github.com/lweberru/eichenwacht/commit/baa82048c374baf3ada5f14e75a93937b68f45cd) mit Build `f4d92ea770a1…` live. Alle 1.303 Tests bestanden. In einer isolierten Welt führte Tharion in Chromium durch alle fünf Abschnitte und das Runenbuch aktivierte probeweise Winterjäger in epischer Güte. Die Darstellung der Werkstatt wurde mit Chromium und WebKit bei 310 und 400 Pixel Fensterbreite geprüft. Piper erzeugte alle zehn Lehrtexte auf Deutsch und Englisch. Die Abnahme auf einem echten iPad und längere Balancetests sind offen.
 
