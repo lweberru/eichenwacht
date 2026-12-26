@@ -336,6 +336,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.59** aus [816b899](https://github.com/lweberru/eichenwacht/commit/816b89908f91da09ca252194c64ed70e6bdfa53c) mit Build `25d3ed27b3d3…` live. Alle 1.433 Tests bestanden. Chromium prüfte den Teamchat mit Touch, die Sprachkanäle und die Direkttasten aller drei Bücher in DE/EN. Im isolierten Modelltest reagierten zwei erfundene Figuren unterschiedlich auf einen Jagdvorschlag und nahmen aufeinander Bezug. Die synthetische Sprachprobe erkannte alle vier Wechsel mit „Kanal …“. Bei kurzen Vorsätzen kamen Verwechslungen vor. Physische Geräte und echte Gruppengespräche bleiben für die Spielprobe offen.
+
+OpenTofu ersetzte nur Release und Aktivierung. Mount, Dienste, Prüfsummen und beide Ladeproben waren in Ordnung. Unterschiede unter den geprüften Feldern gab es nur bei KI-Gepäck, KI-Fertigkeiten und KI-Aufträgen. Konten und Karten blieben erhalten. HTTPS, Handbuch in beiden Sprachen, fünf Clientdateien und WebSocket-Build wurden bestätigt. Der abschließende Plan war leer.
+
+## Vorherige Veröffentlichung 1.3.58
+
 Am **26. Dezember 2026** ging **1.3.58** aus [fd16800](https://github.com/lweberru/eichenwacht/commit/fd16800380c3bab52faf50b3b778e7ef175bf955) mit Build `1580c26d8680…` live. 1.422 Tests bestanden. Chromium mit Touch-Eingabe für Teamgründung, Anfrage und Annahme bei 40 m Abstand und 12 m Sichtweite. [Runenprobe](RUNENKUNST.md) auf Deutsch und Englisch bei 390 und 1180 Pixeln Breite. Acht Fallbewegungen, Aufprallzeiten und die Freigabe des Modells nach einem echten Treffer in einer isolierten Spielwelt geprüft. Der Test am physischen iPad steht aus.
 
 OpenTofu ersetzte nur Release und Aktivierung. Die Sicherungen vor und nach dem Update bestanden Prüfsummen und Ladeproben. Unterschiede unter den geprüften Feldern gab es nur bei KI-Gepäck und KI-Aufträgen. Konten, Karten und geprüfte menschliche Spielfelder blieben erhalten. Dienste, HTTPS und WebSocket bestätigt. Neun ausgelieferte JavaScript-Dateien stimmen mit dem Release überein. Folgeplan ohne Änderungen.

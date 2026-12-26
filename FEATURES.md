@@ -8,7 +8,7 @@
 - [x] KI-Antworten im Team werden mit den NPC-Stimmen vorgelesen. Per Sprache eine Nachricht an Team, Region, Gilde oder Welt richten oder den Kanal wechseln.
 - [x] Kurze Rückfragen für 90 Sekunden im selben Team. Erneute Prüfung der erreichbaren Ziele vor einer Jagd, Vorrang für Gefahren und bestehende Einsätze. Rückmeldung auch bei ausgefallenem Dialogdienst.
 - [x] Eigene Direkttasten für alle 25 Zauber und 50 Kampfkünste. Auswahl im Buch und Anzeige rechts. Pro Figur, Kampfschule und Browser gespeichert.
-- [x] Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
+- [x] 1.433 Tests bestanden. Live über HTTPS und WebSocket bestätigt. Isolierte Tests mit Zustimmung, Ablehnung, Mehrheitswechsel und Ausfall. Modellprobe mit zwei erfundenen Figuren und gegensätzlichen Entscheidungen. Browserprobe mit Touch im Teamchat und DE/EN in allen drei Büchern.
 - [ ] Gesprächslänge und Spieltempo mit echten Gruppen beobachten. Physische Mac- und iPad-Tastaturen im Spiel prüfen.
 
 ## Turmwache · Planfreigabe · MCP 1.5.0 · 26. Dezember 2026
