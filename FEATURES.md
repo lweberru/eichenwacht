@@ -14,7 +14,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - Die **Sockelvorschau** zeigt geeignete Kombinationen und geplante Preise für Einsetzen und Entnahme. Das eigentliche Binden und die Umstellung alter Gravuren bleiben offen.
 - Zwölf Sekunden nach einem KI-Angriff kann man ohne eigenes Ziel den nächsten erreichbaren Angreifer bekämpfen. Reichweite, Sicht und Schutzregeln gelten weiterhin. Bei einem ausgewählten Gegner wirken Heilung, Lebensstrom und Mondschutz auf die eigene Figur. Ein gewähltes Teammitglied bleibt Empfänger.
 - KI-Figuren suchen auch in Angriffspausen einen Ausweg aus gefährlichen Zauber- und Jägerflächen. Fesseln und Betäubung gelten weiterhin. Sie kennen keine versteckten Fallen im Voraus.
-- Geräteabnahme und Messung der Bildrate auf dem iPad stehen aus.
+- Live mit Build `d460656ceb0b…`. 1.276 Tests bestanden. Drehung, Anprobe, Sockelvorschau und Zielwahl in Chromium und WebKit geprüft. Geräteabnahme und Messung der Bildrate auf dem iPad stehen aus.
 
 ## Runenwerkstatt und Ausrüstung in 3D · 1.3.25
 

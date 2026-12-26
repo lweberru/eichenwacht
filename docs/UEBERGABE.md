@@ -146,6 +146,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.26** aus [2460ed5](https://github.com/lweberru/eichenwacht/commit/2460ed5fe6905c4f81b20f1758092108e0c80c37) mit Build `d460656ceb0b…` live. Alle 1.276 Tests bestanden. Chromium und WebKit zeigten nach 34 Drehbewegungen und Zurücksetzen wieder dieselbe belegte Bildfläche. Anprobe, Sockelvorschau und Zielwahl bei Heilung, Lebensstrom, Mondschutz und anschließendem Feuerzauber wurden in einer isolierten Welt geprüft. Die Abnahme am iPad steht aus.
+
+Vor und nach dem Neustart wurden Sicherungen mit SHA-256 abgeglichen. Der Spielstandvergleich, die Ladeprobe und die wiederholte Gravurumstellung auf Kopien bestanden. Die alten Gravuren gelten weiter. HTTPS, WebSocket, 20 Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Runenwerkstatt und Ausrüstung · 1.3.25
+
 Am **26. Dezember 2026** ging **1.3.25** aus [c32379e](https://github.com/lweberru/eichenwacht/commit/c32379e28f3e22a24b01bdfe36f1859b16dbe2f0) mit Build `14fe10868686…` live. Alle 1.263 Tests bestanden. Chromium und WebKit zeigten die Werkstatt und die drehbare Ansicht in einer isolierten Spielwelt. Die alte Gravur bleibt aktiv. Die spätere Staubumstellung wurde auf Kopien mit wiederholtem Aufruf geprüft.
 
 Sicherungen mit Prüfsummen vor und nach dem Neustart, Spielstandvergleich, Dienste, HTTPS und WebSocket, 36 geänderte Clientdateien, deutsche und englische Homepage und Anleitung sowie der abschließende leere OpenTofu-Plan sind bestätigt. Auf dem iPad sind die Bildzeiten noch zu vergleichen.
