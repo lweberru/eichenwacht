@@ -14,6 +14,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] Gemeinsame Weltverwaltung in Figurenwahl und Spiel. Admins starten und beenden Ereignisse, ohne die Figur abzumelden. Vorschläge für Befehle, Gegenstände und Namen per Tab, Pfeiltasten oder Antippen.
 - [x] Persönliche Effekte rechts am Porträt und am jeweiligen Teambalken mit Restzeit. Schwächungen tragen ein rotes Minus.
 - [x] Sanfter Musikwechsel zwischen Regionen und vor und nach Gefechten. Kurze Kampfpausen lassen das Stück weiterlaufen.
+- [x] 1.251 Tests bestanden. Chromium und WebKit lokal geprüft, Bogen und Armbrust neben Elara in Chromium. Live-Build `ed303957acd3…`, Sicherungen, Dienste, WebSocket und öffentliche Seiten bestätigt.
 - [ ] Auf einem echten iPad das Klangbild und die Erreichbarkeit von Zielscheibe und Teamzeilen prüfen.
 
 ## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23

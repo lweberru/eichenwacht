@@ -136,6 +136,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.24** aus [79ee5c1](https://github.com/lweberru/eichenwacht/commit/79ee5c151c0670517641e46e94482ca0106f7533) mit Build `ed303957acd3…` live. Alle 1.251 Tests bestanden. Chromium und WebKit prüften in einer lokalen Welt Musikwechsel, Effekte, Vorschläge und Ereignisstart mit aktiver Figur. In Chromium neben Elara die Zielauswahl simuliert und drei registrierte Treffer mit Bogen und Armbrust geprüft. Hör- und Touchprüfung am physischen iPad bleiben offen.
+
+Sicherungen vor und nach dem Neustart per Prüfsumme bestätigt, vorherigen Spielstand isoliert geladen und geprüfte Felder verglichen. Dienste, HTTPS und WebSocket, 22 Clientressourcen, Handbücher auf Deutsch und Englisch samt Trainingsanleitung, 107 Übungslinks, zehn Szenen und Audiostreaming geprüft. Abschließender OpenTofu-Plan leer.
+
+### KI und Teamportal · 1.3.23
+
 Am **26. Dezember 2026** ging **1.3.23** aus [bc04283](https://github.com/lweberru/eichenwacht/commit/bc042834a4b800bf67555d83d4a50263d3a3dfec) mit Build `86a126e97e35…` live. 1.244 Tests bestanden. Sicherungen vor und nach dem Neustart per Prüfsumme bestätigt, vorherigen Spielstand isoliert geladen und geprüfte Felder verglichen. Dienste, geänderte Dateien, HTTPS, WebSocket, beide Sprachen, Handbücher und Startseiten geprüft. Abschließender OpenTofu-Plan leer.
 
 ### Tiersteuerung und Chat · 1.3.22
