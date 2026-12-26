@@ -1,4 +1,4 @@
-import { weaponEffect } from './runeEffects.js'
+import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import * as T from './vendor/three.module.min.js'
 import { contours } from './sculpt.js'
 import { grain } from './surfaces.js'
@@ -493,11 +493,12 @@ export function equipment() {
   let key, handle, other, weapon, shield, bow
   function change(kit) {
     const { look, weapon: mode, armorTier, weaponTier, shieldTier, outfit } = kit
-    const next = [mode, look?.skin, armorTier, weaponTier, shieldTier, outfit, kit.bracerTier, kit.weaponRune].join('/')
+    const next = [mode, look?.skin, armorTier, weaponTier, shieldTier, outfit, kit.bracerTier, kit.weaponRune, kit.bracersRune].join('/')
     if (next === key) return
     key = next
     // Detach the shared rune buffers before disposing the previous hands.
-    root.runeEffect?.mesh.removeFromParent()
+    if (root.runeEffect?.detach) root.runeEffect.detach()
+    else root.runeEffect?.mesh.removeFromParent()
     root.traverse((o) => o.geometry?.dispose())
     left.clear()
     right.clear()
@@ -509,6 +510,8 @@ export function equipment() {
     bow = mode === 'archery'
     weapon = mode === 'wrestle' || mode === 'gather' ? null : weaponModel(mat, mode, edge, weaponTier || 0)
     root.runeEffect = weaponEffect(weapon, mode, kit.weaponRune, 'hands')
+    if (kit.bracersRune)
+      combineEffects(root, [handle, other].map(h => socketEffect(h.arm, kit.bracersRune, 2, .19, [0,.16,.066])))
     if (weapon) (bow ? other : handle).palm.add(weapon)
     shield = null
     if (!bow && mode !== 'crossbow' && shieldTier !== undefined) {

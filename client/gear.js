@@ -300,6 +300,9 @@ export function equipmentView(p) {
     armorRune: p.runeTrial?.[1] || armor?.stone || (armor && p.enchants?.[armor.id]),
     shieldRune: shield && p.enchants?.[shield.id],
     weaponRune: p.runeTrial?.[0] || weapon?.stone || (weapon && p.enchants?.[weapon.id]),
+    bracersRune: activeStone(p, 2)?.id,
+    bootsRune: activeStone(p, 3)?.id,
+    amuletRune: activeStone(p, 4)?.id,
     accessories: accessories(p) || undefined,
   }
 }

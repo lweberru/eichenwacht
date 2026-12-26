@@ -6,7 +6,7 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.32** · [Glut, Frost und Sturm in 3D vergleichen](https://eichenwacht.klue.de/#runen). Wähle **Legendär** und tippe auf **Leuchten auslösen**. Im Spiel zählt die Güte der eingesetzten Rune. Ab Selten pulsiert sie etwa alle zwölf Sekunden, ab Episch wandern Funken über die Waffe. Auf Legendär wachsen Eiskristalle, Glut zieht bis zur Spitze oder ein Blitz springt von einem Bogenende zum anderen. In der 3D-Ansicht der Waffe spielt **Ansicht zurücksetzen** den Effekt erneut ab.
+**Neu in 1.3.34** · [Alle 25 Runen in 3D vergleichen](https://eichenwacht.klue.de/#runen). Wähle eine Waffe, Brustschutz, Armschienen, Stiefel oder ein Amulett. Pro Platz stehen fünf Runen zur Auswahl. Wähle **Legendär** und tippe auf **Leuchten auslösen**. Die Blutrune pulsiert zum Griff, die Wächterrune zeichnet einen Schild und die Windrune umspielt die Knöchel. Im Spiel bestimmt die Güte der eingesetzten Rune den Effekt. In der 3D-Ansicht wiederholt **Ansicht zurücksetzen** die Animation.
 
 **Neu in 1.3.29** · Beim Runenmeister in Goldhain öffnet **„Tharion, erklär mir die Runen“** eine freiwillige Einführung mit fünf kurzen Abschnitten und Sprachausgabe. Unter **Figur → Runenbuch** oder **Rucksack → Runenwerkstatt → Runenbuch** siehst du alle zwölf [Runenwörter](HANDBUCH.md#runenwörter-ab-seltener-güte). Drei passende angelegte Runen ab Selten aktivieren ein Wort. Im Adminprofil kannst du die Kombinationen direkt im Buch testen.
 

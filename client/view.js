@@ -1097,6 +1097,9 @@ export function createView(canvas) {
               remote.shieldTier,
               remote.weaponTier,
               remote.armorRune,
+              remote.bracersRune,
+              remote.bootsRune,
+              remote.amuletRune,
               remote.shieldRune,
               remote.weaponRune,
             ].join(':')

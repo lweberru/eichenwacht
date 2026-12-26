@@ -1,3 +1,5 @@
+import { inspectionEffect } from './runeMount.js'
+import { runeTints } from './runeMotifs.js'
 import { runeDuration, weaponEffect } from './runeEffects.js'
 import { stoneId } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
@@ -40,14 +42,20 @@ export function runeViewer(canvas, fail) {
     grade
   const files = ['sword-knight', 'bow-ranger', 'staff-mage']
   async function load(i) {
-    const { scene: model } = await loader.loadAsync('/art/weapons/' + files[i] + '.glb')
+    let model
+    if (i < 3) model = (await loader.loadAsync('/art/weapons/' + files[i] + '.glb')).scene
+    else {
+      const [{ regaliaItem }, { gear }] = await Promise.all([import('./regaliaItem.js'), import('./gear.js')])
+      model = await regaliaItem(gear[['armor4', 'bracers4', 'boots4', 'amulet4'][i - 3]])
+    }
     const bounds = new T.Box3().setFromObject(model)
     const center = bounds.getCenter(new T.Vector3())
     const size = bounds.getSize(new T.Vector3())
     const pivot = new T.Group()
     model.position.sub(center)
     pivot.add(model)
-    pivot.scale.setScalar(2 / size.y)
+    pivot.scale.setScalar(i < 3 ? 2 / size.y : 1.44 / Math.max(size.x, size.y))
+    if (i >= 3) return pivot
     model.traverse((o) => {
       if (!o.isMesh) return
       o.geometry.computeBoundingBox()
@@ -70,7 +78,7 @@ export function runeViewer(canvas, fail) {
             `#include <emissivemap_fragment>
           vec2 uvR=runep.xy;
           float y=uvR.y;
-          float sweep=runeMode==1.?1.-phase:phase;
+          float sweep=(runeMode==1. || runeMode==3.)?1.-phase:phase;
           float flash=sin(phase*3.14159265);
           float wave=runeGrade>=3.?exp(-120.*pow(abs(y-sweep),2.))*flash:flash*.45;
           float grain=sin(y*65.+sin(uvR.x*12.))*sin(uvR.x*39.+y*49.);
@@ -102,7 +110,7 @@ export function runeViewer(canvas, fail) {
       half = Math.max(0.94, 0.94 / ratio)
     Object.assign(camera, { top: half, bottom: -half, left: -half * ratio, right: half * ratio })
     camera.updateProjectionMatrix()
-    stand.rotation.z = ratio > 1.16 ? -0.92 : -0.61
+    stand.rotation.z = shown?.userData.wearable ? 0 : ratio > 1.16 ? -0.92 : -0.61
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(w, h, false)
     draw()
@@ -118,10 +126,13 @@ export function runeViewer(canvas, fail) {
     if (now - last < 33) return draw()
     last = now
     const elapsed = Math.max(0, (now - start) * 0.001)
-    const phase = grade < 2 || (reduced.matches && elapsed > runeDuration) ? 0 : Math.min(1, (elapsed % 12) / runeDuration)
+    const phase =
+      grade < 2 || (reduced.matches && elapsed > runeDuration)
+        ? 0
+        : Math.min(1, (elapsed % 12) / runeDuration)
     params.phase.value = phase
     turn.rotation.y = angle + (reduced.matches ? 0 : 0.19 * Math.sin(now * 0.00078))
-    effect?.show(phase)
+    effect?.show?.(phase)
     renderer.render(scene, camera)
     if (!reduced.matches || (grade >= 2 && elapsed < runeDuration)) draw()
   }
@@ -136,15 +147,21 @@ export function runeViewer(canvas, fail) {
       const next = await (cache[i] ??= load(i))
       if (seq !== request) return
       grade = tier
-      const mode = ['ember', 'frost', 'storm'].indexOf(key)
-      params.runeColor.value.set([0xff6826, 0x52deff, 0x9b79ff][mode])
+      const mode = ['ember', 'frost', 'storm', 'blood', 'split'].indexOf(key)
+      params.runeColor.value.set(runeTints[key])
       params.runeMode.value = mode
       params.runeGrade.value = tier
-      effect?.mesh.removeFromParent()
+      if (effect?.detach) effect.detach()
+      else effect?.mesh.removeFromParent()
       if (shown) turn.remove(shown)
-      effect = weaponEffect(next.children[0], ['blade', 'archery', 'magic'][i], stoneId(key, tier))
+      next.userData.wearable = i >= 3
+      effect =
+        i < 3
+          ? weaponEffect(next.children[0], ['blade', 'archery', 'magic'][i], stoneId(key, tier))
+          : inspectionEffect(next.children[0], stoneId(key, tier))
       turn.add(next)
       shown = next
+      stand.rotation.z = i >= 3 ? 0 : camera.right / camera.top > 1.16 ? -0.92 : -0.61
       if (reduced.matches) {
         start = performance.now() - 3000
         last = -100

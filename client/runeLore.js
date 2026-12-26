@@ -175,6 +175,28 @@ const strokes = [
   'M1 19V1L11 8',
   'M1 1 11 14 6 19 1 14 11 1',
 ]
+// Absolute straight strokes shared by the raised gem and avatar engravings.
+export function runeLines(path) {
+  const segments = path.match(/[MLHVZ]|\d+/g)
+  const lines = []
+  let mode, x, y, start
+  for (let i = 0; i < segments.length;) {
+    if (/[MLHVZ]/.test(segments[i])) mode = segments[i++]
+    const [u, v] =
+      mode === 'Z'
+        ? start
+        : [mode === 'V' ? x : Number(segments[i++]), mode === 'H' ? y : Number(segments[i++])]
+    if (mode === 'M') {
+      start = [u, v]
+      lines.push([start])
+      mode = 'L'
+    } else lines[lines.length - 1].push([u, v])
+    x = u
+    y = v
+  }
+  return lines
+}
+
 export const runeKinds = Object.create(null)
 export const runeItems = Object.create(null)
 export const runeNames = Object.create(null)

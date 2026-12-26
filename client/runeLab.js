@@ -1,4 +1,15 @@
-import { runeItems, stoneId, grades, gradeEN, words, wordDetail, wordMatches, runeKinds, fee } from './runeLore.js'
+import { runeTints } from './runeMotifs.js'
+import {
+  runeItems,
+  stoneId,
+  grades,
+  gradeEN,
+  words,
+  wordDetail,
+  wordMatches,
+  runeKinds,
+  fee,
+} from './runeLore.js'
 
 export function runeLab(root, en) {
   const stage = root.querySelector('.rune-stage')
@@ -21,13 +32,15 @@ export function runeLab(root, en) {
       )
       .join('') +
     '</select></label>'
-  const stones = ['ember', 'frost', 'storm']
+  const stones = Object.values(runeKinds)
   box.innerHTML =
     '<div class="pair">' +
     select(
-      text('Waffe', 'Weapon'),
+      text('Ausrüstung', 'Equipment'),
       'rune-weapon',
-      en ? ['Sword', 'Bow', 'Staff'] : ['Schwert', 'Bogen', 'Zauberstab'],
+      en
+        ? ['Sword', 'Bow', 'Staff', 'Chest', 'Bracers', 'Boots', 'Amulet']
+        : ['Schwert', 'Bogen', 'Zauberstab', 'Brustschutz', 'Armschienen', 'Stiefel', 'Amulett'],
     ) +
     select(text('Güte', 'Quality'), 'rune-grade', names.slice(0, 5), 4) +
     '</div>' +
@@ -36,7 +49,7 @@ export function runeLab(root, en) {
     '</h3>' +
     stones
       .map(
-        (id) =>
+        ({ kind: id }) =>
           '<button type="button" class="btn btn-sm" data-stone="' +
           id +
           '">' +
@@ -73,7 +86,7 @@ export function runeLab(root, en) {
       '</strong><p>' +
       (combo.tier < 2
         ? text('Alle drei Runen müssen mindestens selten sein.', 'All three runes must be rare or better.')
-        : wordDetail(entry,tier,en)) +
+        : wordDetail(entry, tier, en)) +
       '</p>'
     stage.querySelector('span').innerHTML =
       '<svg width="20" height="25" viewBox="-3 -2 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' +
@@ -82,18 +95,31 @@ export function runeLab(root, en) {
       label(stone) +
       ' · ' +
       names[tier]
-    stage.style.setProperty('--ember', { ember: '#ad4c2047', frost: '#48bff044', storm: '#8663fe52' }[kind])
+    stage.style.setProperty('--ember', '#' + runeTints[kind].toString(16).padStart(6, '0') + '42')
     pulse.disabled = tier < 2 || !viewer
     viewer?.show(+weapon.value, kind, tier)
   }
   for (const b of buttons)
     b.onclick = () => {
       kind = b.dataset.stone
-      word.value = { ember: 5, frost: 2, storm: 3 }[kind]
+      selectWord()
       display()
     }
-  box.onchange = display
-  display()
+  function selectWord() {
+    const index = words.findIndex((entry) => entry.kinds.includes(kind))
+    if (index >= 0) word.value = index
+  }
+  function changeItem() {
+    const slot = Math.max(0, +weapon.value - 2)
+    for (const b of buttons) b.hidden = runeKinds[b.dataset.stone].slot !== slot
+    if (runeKinds[kind].slot !== slot) {
+      kind = stones.find((stone) => stone.slot === slot).kind
+      selectWord()
+    }
+    display()
+  }
+  box.onchange = (e) => (e.target === weapon ? changeItem() : display())
+  changeItem()
   const fail = () => {
     pulse.hidden = true
     stage.querySelector('span').textContent = text('3D-Vorschau nicht verfügbar', '3D preview unavailable')

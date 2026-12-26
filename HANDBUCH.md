@@ -249,7 +249,7 @@ Zerlege eine Rune für 5, 15, 45, 135 oder 405 persönlichen Runenstaub. Verschm
 
 Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monster haben 0,5 %, 2 % oder 4 % Chance. Für Elitegegner gelten 8 %, für Dungeonmonster 5 %, für Champions 25 %, für Dungeonwächter 50 % und für den Kronenschatz 35 %. Bei vollem Weltbossbeitrag erhältst du fünf Staub und eine persönliche Rune, zu 75 % selten, 23 % episch oder 2 % legendär. Bei geringerem Beitrag sinkt die Fundchance.
 
-Waffenrunen · Glut, Frost und Sturm glimmen ab Ungewöhnlich, pulsieren ab Selten und ziehen ab Episch Funken mit sich. Auf Legendär wandert Glut zur Spitze, Eiskristalle wachsen oder ein Blitz springt zwischen den Bogenenden. „Ansicht zurücksetzen“ wiederholt den Effekt in 3D. Bei niedriger Grafik bleibt ein einfaches Leuchten. Das Licht zeigt keinen Treffer an.
+Waffenrunen und Ausrüstung · Alle 25 Runen glimmen ab Ungewöhnlich, pulsieren ab Selten und ziehen ab Episch Funken mit sich. Ab Legendär hat jede Rune ihre eigene Bewegung. Blut fließt zur Hand zurück, ein Schild zeichnet sich auf dem Brustschutz ab und Wind umspielt die Stiefel. „Ansicht zurücksetzen“ wiederholt den Effekt in 3D. Bei niedriger Grafik bleibt ein einfaches Leuchten. Das Licht zeigt keinen Treffer an.
 
 Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes beliebige reguläre Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
 
@@ -290,6 +290,8 @@ Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfs
 | Selten | 45 | 250 + 50 | 75 + 15 | 75 + 15 | 40 + 8 |
 | Episch | 135 | 750 + 150 | 200 + 40 | 200 + 40 | 100 + 20 |
 | Legendär | 405 | – | 500 + 100 | 500 + 100 | 250 + 50 |
+
+Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) kannst du alle 25 Runen ohne Anmeldung vergleichen. Wähle zuerst ein Ausrüstungsteil und dann eine der fünf passenden Runen. Mit „Leuchten auslösen“ wiederholst du die Animation ab der Güte Selten.
 
 ## Runen auf legendärer Stufe
 

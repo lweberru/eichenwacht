@@ -1,4 +1,5 @@
-import { runeDuration, weaponEffect } from './runeEffects.js'
+import { inspectionEffect } from './runeMount.js'
+import { runeDuration, weaponEffect, socketEffect } from './runeEffects.js'
 import { preloadAvatar, realisticHero } from './realisticHero.js'
 import { hero } from './models.js'
 import * as T from './vendor/three.module.min.js'
@@ -23,6 +24,7 @@ export function fitting(p, v) {
     kit[v.place + 'Rune'] = v.stone || p.enchants?.[v.id]
     if (v.place === 'armor') kit.armor = true
   } else {
+    if (['boots','bracers','amulet'].includes(v.place)) kit[v.place + 'Rune'] = v.stone
     const ids = kit.accessories?.split(',').filter((id) => gear[id]?.place !== v.place) || []
     kit.accessories = [...ids, v.plain || v.id].join(',')
   }
@@ -135,6 +137,7 @@ export function inspectItem(id, owner, previewStone) {
     }
     const assets = new Set()
     model?.traverse((o) => {
+      if (o.name === 'runeEffect') return
       if (o.geometry) assets.add(o.geometry)
       if (o.material) for (const m of [o.material].flat()) assets.add(m)
     })
@@ -224,11 +227,11 @@ export function inspectItem(id, owner, previewStone) {
         if (!v) release(next)
         return
       }
-      if (stone && v && !wearing) next = socketModel(next, v, stone)
+      if (stone && v?.damage && !wearing) next = socketModel(next, v, stone)
       if (unique) release(object)
       pivot.clear()
       object = next
-      unique = !v || wearing || !!stone
+      unique = !v || wearing || !!(stone && v.damage)
       const box = new T.Box3().setFromObject(next, true)
       const size = box.getSize(new T.Vector3()).length()
       if (!size || !Number.isFinite(size)) throw Error('bounds')
@@ -238,7 +241,12 @@ export function inspectItem(id, owner, previewStone) {
       )
       // Measure the solid model first. Only the short demonstration needs
       // continuous frames. Reset replays it without rebuilding the model.
-      const effect = wearing ? next.runeEffect : v?.damage && stone && weaponEffect(next.children[0], v.slot, stone.id)
+      let effect
+      if (wearing) effect = next.runeEffect
+      else if (r) effect = socketEffect(next, r.id, r.slot, 2.45, [0,0,.25])
+      else if (stone && v) effect = v.damage
+        ? weaponEffect(next.children[0], v.slot, stone.id)
+        : inspectionEffect(next, stone.id)
       preview = effect?.tier >= 2 ? effect : undefined
       started = matchMedia('(prefers-reduced-motion: reduce)').matches ? -Infinity : performance.now()
       pivot.add(next)

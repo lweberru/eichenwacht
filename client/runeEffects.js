@@ -1,9 +1,10 @@
+import { runeTints as colors, motif } from './runeMotifs.js'
 import * as T from './vendor/three.module.min.js'
 import { runeItems } from './runeLore.js'
 
 export const runeDuration = 2.6
 const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
-const colors = { ember: 0xff6122, frost: 0x59dfff, storm: 0x9b79ff }
+
 // Metres in the artist's prop space, before mounting in either hand. A bow
 // lights from the grip outwards. Lightning takes a shortcut between nocks.
 const paths = {
@@ -125,7 +126,7 @@ const profiles = {
 }
 const cache = new Map()
 const { PI, sin, cos } = Math
-function create(path, kind, full, horizontal) {
+function create(path, kind, full, horizontal, emblem = false) {
   const pos = [],
     offsets = [],
     uv = [],
@@ -148,12 +149,35 @@ function create(path, kind, full, horizontal) {
     quad(pos.length / 3)
     for (const y of [-1, 1]) for (const x of [-1, 1]) vertex(p, d, x, y, t, type, seed)
   }
+  // Emblems sit in front of the metal, with a different depth for each strand.
+  if (emblem && full) {
+    motif(kind, (points, turn, width = 0.032) => {
+      for (let i = 0; i < points.length; i++) {
+        const [x, y, z = 0] = points[i]
+        const a = points[Math.max(0, i - 1)],
+          b = points[Math.min(i + 1, points.length - 1)]
+        const dx = b[0] - a[0],
+          dy = b[1] - a[1]
+        const w = width / (Math.hypot(dx, dy) || 1)
+        if (i < points.length - 1) quad(pos.length / 3)
+        for (const side of [-1, 1])
+          vertex([x, y, z], [-dy * w, dx * w, 0], side, 0, i / (points.length - 1), 5, turn)
+      }
+    })
+  }
   // A row of soft lights hugs the model. This is the entire distant mesh.
   for (let i = 0; i <= 12; i++) sprite(i / 12, 0, i)
   if (full) {
     for (let i = 0; i < 32; i++) {
       const a = i * 2.4
-      sprite((i + 0.5) / 32, 1, i, along(cos(a) * 0.11, 0.1 + sin(i) * 0.07, sin(a) * 0.11))
+      sprite(
+        (i + 0.5) / 32,
+        1,
+        i,
+        emblem
+          ? [cos(a) * 0.37, sin(a) * 0.39, 0.07 + 0.12 * cos(i)]
+          : along(cos(a) * 0.11, 0.1 + sin(i) * 0.07, sin(a) * 0.11),
+      )
     }
     if (kind === 'frost') {
       // Six-sided spears with distinct lit faces. Grow around the base,
@@ -189,6 +213,15 @@ function create(path, kind, full, horizontal) {
           const t = i / 48
           if (i < 48) quad(pos.length / 3)
           for (const x of [-1, 1]) vertex(curve.getPoint(t), along(1, 0, 0), x, 0, t, 3, j)
+        }
+    } else if (kind === 'blood' || kind === 'split') {
+      // Paired pulses return to the grip. Sundering opens into two jagged edges.
+      for (const side of [-1, 1])
+        for (let i = 0; i <= 48; i++) {
+          const t = i / 48
+          if (i < 48) quad(pos.length / 3)
+          for (const x of [-1, 1])
+            vertex(curve.getPoint(t), along(1, 0, 0), x, 0, t, kind === 'blood' ? 6 : 7, side)
         }
     } else if (kind === 'storm') {
       const arc = (t) => curve.getPoint(0).lerp(curve.getPoint(1), t)
@@ -228,7 +261,8 @@ const uniforms = {
   phase: { value: 0 },
   grade: { value: 0 },
   fork: { value: 0 },
-  ice: { value: 0 },
+  reverse: { value: 0 },
+  emblem: { value: 0 },
 }
 const material = new T.ShaderMaterial({
   uniforms,
@@ -237,7 +271,7 @@ const material = new T.ShaderMaterial({
   side: T.DoubleSide,
   vertexShader: `
  attribute vec3 offset,info;
- uniform float phase, grade, fork, ice;
+ uniform float phase, grade, fork, reverse, emblem;
  varying vec2 coord;
  varying float feature, power;
  void main(){
@@ -245,7 +279,7 @@ const material = new T.ShaderMaterial({
    feature=info.y;
    coord=uv;
    float u=mix(t,abs(2.*t-1.),fork);
-   u=mix(u,1.-u,ice);
+   u=mix(u,1.-u,reverse);
    float sweep=phase*1.46-.23;
    float diff=sweep-u;
    float wave=exp(-19.*diff*diff);
@@ -255,12 +289,12 @@ const material = new T.ShaderMaterial({
    vec2 screen=vec2(0.);
    if(feature==0.){
      power=.54*k;
-     screen=uv*(.055+.065*k);
+     screen=uv*(.055+.065*k)*(1.+emblem*.95);
    }else if(feature==1.){
      float age=clamp((diff+.1)*2.65,0.,1.);
      p+=offset*(.13+age*1.24);
      power=sin(age*3.14159)*(.73+.26*cos(seed*23.+phase*31.));
-     screen=uv*(.007+.015*power);
+     screen=uv*(.007+.015*power)*(1.+emblem*1.35);
    }else if(feature==2.){
      float growth=smoothstep(-.1,.08,diff)*(1.-smoothstep(.22,.62,diff));
      p+=offset*growth;
@@ -271,6 +305,25 @@ const material = new T.ShaderMaterial({
      p+=radial*(.023+.045*k+.014*sin(25.*t+phase*19.+seed));
      screen=uv.x*vec2(offset.xy)*(.005+.035*k);
      power=k;
+   }else if(feature==5.){
+     float a=seed*(phase-.5);
+     float grow=smoothstep(.02,.38,phase)*(1.-smoothstep(.72,1.,phase));
+     vec2 q=(p.xy+uv.x*offset.xy)*(.6+.4*grow+.04*sin(phase*19.));
+     p.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*q;
+     p.z+=.055+.065*grow+.035*sin(6.283*t+phase*8.);
+     power=grow*(.6+.4*wave);
+   }else if(feature==6.){
+     float beat=exp(-92.*diff*diff)+.65*exp(-140.*(diff-.18)*(diff-.18));
+     float a=phase*8.-u*5.;
+     p+=seed*(offset*cos(a)+vec3(0.,0.,sin(a)))*(.038+.036*beat);
+     screen=uv.x*offset.xy*(.008+.035*beat);
+     power=beat;
+   }else if(feature==7.){
+     float edge=abs(fract(t*8.)-.5);
+     p+=offset*seed*(.016+wave*(.044+.16*edge));
+     p.z+=.04*seed*sin(t*16.+phase*6.);
+     screen=uv.x*offset.xy*(.005+wave*.024);
+     power=wave;
    }else{
      float branch=step(.5,seed);
      float shape=sin(t*3.14159);
@@ -287,7 +340,7 @@ const material = new T.ShaderMaterial({
    vec4 mv=modelViewMatrix*vec4(p,1.);
    // Project width in view space even when a blade turns edge-on.
    vec2 width=screen;
-   if(feature>=3.){
+   if(feature>=3. && feature!=5.){
      vec2 axis=(modelViewMatrix*vec4(offset.y,offset.x,0.,0.)).xy;
      width=vec2(axis.y,-axis.x)*length(screen)*sign(uv.x)/max(.0001,length(axis));
    }
@@ -307,7 +360,9 @@ const material = new T.ShaderMaterial({
      alpha*=core*core;
      if(feature>.5){
        c=mix(tint,vec3(1.,.95,.75),core);
-       alpha=power*core;
+       float star=pow(max(0.,1.-min(abs(coord.x),abs(coord.y))*9.),2.);
+       alpha=power*core*(1.+star);
+       c=mix(c,vec3(1.),star*core);
      }
    }else if(feature<2.5){
      c=mix(vec3(.018,.11,.44),tint,coord.y);
@@ -327,21 +382,9 @@ material.forceSinglePass = true
 
 export function weaponEffect(host, mode, id, profile = 'prop') {
   const rune = runeItems[id]
-  if (!host || !Object.hasOwn(paths, mode) || !rune || !Object.hasOwn(colors, rune.kind) || !rune.tier) return
-  const { kind, tier } = rune
-  const bow = mode === 'archery' || mode === 'crossbow'
-  const path = profiles[profile]?.[mode] || paths[mode]
-  function meshData(level) {
-    const key = mode + '/' + profile + '/' + level
-    if (!cache.has(key)) cache.set(key, create(path, level, level !== 'glow', mode === 'crossbow'))
-    return cache.get(key)
-  }
-  const glow = meshData('glow')
-  const near = tier < 3 ? glow : meshData(tier === 3 ? 'sparks' : kind)
-  const mesh = new T.Mesh(near, material)
-  mesh.name = 'runeEffect'
-  mesh.visible = false
-  mesh.raycast = () => {}
+  if (!host || !Object.hasOwn(paths, mode) || rune?.slot !== 0 || !rune.tier) return
+  const effect = makeEffect(host, mode, rune, profile)
+  const { mesh } = effect
   if (profile === 'hands') {
     if (mode === 'archery') mesh.rotation.y = Math.PI / 2
     if (mode === 'crossbow') {
@@ -359,6 +402,41 @@ export function weaponEffect(host, mode, id, profile = 'prop') {
     mesh.rotation.x = Math.PI / 2
     mesh.position.y = 0.1
   }
+  return effect
+}
+
+// One unit spans the motif. The host can be a rig joint, a first-person cuff,
+// a loose stone or the actual surface of an inspected piece.
+export function socketEffect(host, id, slot, scale = 1, offset = [0, 0, 0]) {
+  const rune = runeItems[id]
+  if (!host || !rune?.tier || rune.slot !== slot) return
+  const effect = makeEffect(host, 'socket', rune, 'socket')
+  effect.mesh.scale.setScalar(scale)
+  effect.mesh.position.set(...offset)
+  return effect
+}
+
+function makeEffect(host, mode, rune, profile) {
+  const { kind, tier } = rune
+  const emblem = mode === 'socket'
+  const bow = mode === 'archery' || mode === 'crossbow'
+  const path = emblem
+    ? [
+        [0, -0.18],
+        [0, 0.18],
+      ]
+    : profiles[profile]?.[mode] || paths[mode]
+  function meshData(level) {
+    const key = mode + '/' + profile + '/' + level
+    if (!cache.has(key)) cache.set(key, create(path, level, level !== 'glow', mode === 'crossbow', emblem))
+    return cache.get(key)
+  }
+  const glow = meshData('glow')
+  const near = tier < 3 ? glow : meshData(tier === 3 ? 'sparks' : kind)
+  const mesh = new T.Mesh(near, material)
+  mesh.name = 'runeEffect'
+  mesh.visible = false
+  mesh.raycast = () => {}
   host.add(mesh)
   let phase = 0
   mesh.onBeforeRender = () => {
@@ -366,7 +444,8 @@ export function weaponEffect(host, mode, id, profile = 'prop') {
     uniforms.phase.value = phase
     uniforms.grade.value = tier
     uniforms.fork.value = Number(bow)
-    uniforms.ice.value = Number(kind === 'frost')
+    uniforms.reverse.value = Number(kind === 'frost' || kind === 'blood')
+    uniforms.emblem.value = Number(emblem)
     material.uniformsNeedUpdate = true
   }
   function show(value, distance = 0, low = false) {
@@ -379,5 +458,31 @@ export function weaponEffect(host, mode, id, profile = 'prop') {
     show(reduced?.matches ? 0 : ((seconds + offset) % 12) / runeDuration, distance, low)
   }
   show(0)
-  return { show, update, mesh, tier }
+  return { show, update, mesh, tier, slot: rune.slot }
+}
+
+// Spread five slots over a twelve-second cycle. Paired cuffs and boots move
+// together. At distance only one copy of each pair needs to glow.
+export function combineEffects(root, additions) {
+  const effects = [root.runeEffect, ...additions].filter(Boolean)
+  if (!effects.length) return
+  const start = ((root.id * 0.61803398875) % 1) * 12
+  const paired = effects.map((e, i) => effects.findIndex((f) => f.slot === e.slot) !== i)
+  root.runeEffect = {
+    mesh: effects[0].mesh,
+    tier: Math.max(...effects.map((e) => e.tier)),
+    show(phase) {
+      for (const fx of effects) fx.show(phase)
+    },
+    update(seconds, distance = 0, low = false) {
+      for (let i = 0; i < effects.length; i++) {
+        const fx = effects[i]
+        const phase = reduced?.matches ? 0 : ((seconds + start + fx.slot * 2.4) % 12) / runeDuration
+        fx.show(phase, paired[i] && (low || distance >= 12) ? 25 : distance, low)
+      }
+    },
+    detach() {
+      for (const fx of effects) fx.mesh.removeFromParent()
+    },
+  }
 }

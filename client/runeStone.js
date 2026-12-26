@@ -1,3 +1,4 @@
+import { runeLines } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
 import { qualities } from './gear.js'
 
@@ -33,18 +34,10 @@ export function runeStone({ tier, path }) {
       ink,
     )
   }
-  const segments = path.match(/[MLHVZ]|\d+/g)
-  let mode, x, y, start
-  for (let i = 0; i < segments.length;) {
-    if (/[MLHVZ]/.test(segments[i])) mode = segments[i++]
-    const [u, v] =
-      mode === 'Z'
-        ? start
-        : [mode === 'V' ? x : Number(segments[i++]), mode === 'H' ? y : Number(segments[i++])]
-    if (mode === 'M') {
-      start = [u, v]
-      mode = 'L'
-    } else
+  for (const points of runeLines(path)) {
+    for (let i = 1; i < points.length; i++) {
+      const [x, y] = points[i - 1],
+        [u, v] = points[i]
       for (const side of [-1, 1]) {
         const from = new T.Vector3((x - 6) * side * 0.086, (10 - y) * 0.086, 0.226 * side)
         const to = new T.Vector3((u - 6) * side * 0.086, (10 - v) * 0.086, 0.226 * side)
@@ -52,8 +45,7 @@ export function runeStone({ tier, path }) {
         add(new T.TubeGeometry(line, 1, 0.066, 8), ink)
         for (const p of [from, to]) add(new T.IcosahedronGeometry(0.067, 1).translate(...p.toArray()), ink)
       }
-    x = u
-    y = v
+    }
   }
   return group
 }

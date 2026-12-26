@@ -1,4 +1,4 @@
-import { weaponEffect } from './runeEffects.js'
+import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
 import * as T from './vendor/three.module.min.js'
 import { combatModels, gradedWeapon } from './weaponGrades.js'
@@ -1081,6 +1081,25 @@ export function realisticHero(variant = 'hero', tint = 0, weapon = 'blade', pers
     hat: kit.hat, cut: look.cut, hood: heroKey === 'ranger',
     inscription: hasArmor && kit.armorRune && runePlate(kit.armorRune, 0.24, 0.095),
   })
+  if (kit.armorRune || kit.amuletRune || kit.bracersRune || kit.bootsRune) {
+    // Bind once in the neutral pose. Subsequent animation is inherited from the skeleton.
+    const sockets = []
+    function bind(id, slot, bone, delta, size) {
+      if (!runeItems[id]?.tier || !bones.has(bone)) return
+      const anchor = attachWorld(bones.get(bone), new T.Group(), ...delta.toArray())
+      sockets.push(socketEffect(anchor, id, slot, size))
+    }
+    for (const side of ['r', 'l']) {
+      if (kit.bracersRune) bind(kit.bracersRune, 2, 'lowerarm_'+side,
+        joint('hand_'+side).sub(joint('lowerarm_'+side)).multiplyScalar(.62).add(new T.Vector3(0,0,.088)), .25)
+      if (kit.bootsRune) bind(kit.bootsRune, 3, 'calf_'+side,
+        joint('foot_'+side).sub(joint('calf_'+side)).multiplyScalar(.82).add(new T.Vector3(0,0,.115)), .28)
+    }
+    const chest = model.getObjectByName('armorRune'), pendant = model.getObjectByName('amulet')
+    bind(kit.armorRune, 1, 'spine_03', chest?.position || new T.Vector3(0,-.1,.22), .51)
+    bind(kit.amuletRune, 4, 'spine_03', pendant?.position || new T.Vector3(0,.06,.24), .255)
+    combineEffects(root, sockets)
+  }
   const hairpiece = model.getObjectByName('hairpiece')
   root.setDyes = (skin, hair, cloth, accent) => {
     dyes(skin, hair, cloth, accent)

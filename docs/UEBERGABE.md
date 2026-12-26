@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Alle regulären Runeneffekte · 1.3.34
+
+[Runenkunst R08](RUNENKUNST.md) umfasst nun 25 animierbare Runenarten. Die Platznummern aus `client/runeLore.js` verbinden Ausrüstungsansicht, Werkstatt und Homepage. `client/runeMotifs.js` definiert die Formen, `client/runeEffects.js` die gemeinsamen Geometrien und den Shader. `client/runeMount.js` setzt Steine in der Einzelansicht ein. Die Befestigung an der Figur liegt in `realisticHero.js`, `models.js` und `gauntlets.js`. Die Tests für den Wechsel, die Beschriftung und die Entfernung stehen in `tests/runeEffects.test.js`.
+
+Beim nächsten iPad-Test mehrere Plätze auf Legendär tragen, laufen und kämpfen, dann auf niedrige Grafik wechseln. Besonders auf Armschienen in der Ichperspektive und alte Effekte nach dem Ablegen achten. Die Werkstattanimation und ein separater Regler bleiben offen. Die geplanten mythischen Runen gehören zu R09.
+
 ## Stadtwachen und Speicherverwaltung · 1.3.33
 
 `server/watch.js` belässt die acht alten Posten an ihren Indizes, damit gespeicherte Rückkehrzeiten stimmen. Sieben Marktstreifen kommen hinzu. Erkennung bis zwölf Meter, Verfolgung bis 30 Meter innerhalb derselben Ortszone, 2,5 Sekunden Antritt, 3.600 Leben und 48 Grundschaden. Die Regeln gelten auch für KI-Figuren. Tests in `tests/justice.test.js` und `tests/agents.test.js`. Beim persönlichen Test auf freies Geleit nach einer Haft achten.
@@ -20,7 +26,7 @@ Der Verlauf in `client/hudChat.js` folgt Größenänderungen auch nach einem zun
 
 R07 ist für Glut, Frost und Sturm umgesetzt. `client/runeEffects.js` animiert gemeinsame Geometrien am lokalen Waffenmodell. `client/view.js` setzt Entfernung und Grafikstufe, `client/itemViewer.js` spielt die kurze Vorschau ab. `client/runeViewer.js` nutzt dieselben Geometrien auf der Homepage. Reduzierte Bewegung respektieren, pro Träger nur die Phase setzen und den geteilten Puffer beim Wechsel der Ichperspektive erhalten. Tests in `tests/runeEffects.test.js` und `tests/weaponGrades.test.js`. Die Kampfwerte und die Speicherstruktur bleiben unverändert.
 
-Nächster Schritt ist der [Gerätevergleich](RUNENKUNST.md) vor R08. Für die Vollansicht die Güte der Rune auf Legendär setzen. Auf dem iPad besonders die vielen gleichzeitig sichtbaren Waffen sowie den Wechsel zwischen nah, zwölf und 25 Metern prüfen.
+Der [Gerätevergleich](RUNENKUNST.md) gilt jetzt für alle fünf Plätze. Für die Vollansicht die Güte der Rune auf Legendär setzen. Auf dem iPad besonders die vielen gleichzeitig sichtbaren Waffen sowie den Wechsel zwischen nah, zwölf und 25 Metern prüfen.
 
 **Sprechprobe C.** `server/voices.js` wählt das Profil nur für serverseitig zugelassene Rollen. Im Deutschen erhalten Chronist und Tharion Piper Thorsten High, Mira erhält MLS 26 mit eigener Abstimmung. Bestehende Sprecherplätze für Alrik, Ida, eigene Figuren und sämtliche englischen Rollen beibehalten. `server/voice/install.sh` prüft die heruntergeladenen Dateien, `worker.py` lädt die zusätzlichen Modelle bei Bedarf. Der Cache unterscheidet Sprache, Stimme und Profil. Bei Änderungen `tests/voices.test.js`, `tests/voice_english.test.js` und die echten CPU-Modelle mit `check.py` prüfen.
 

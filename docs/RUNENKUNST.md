@@ -17,7 +17,8 @@ Die Zahlen sind die vereinbarte Ausgangsbalance. Preise mit realen Goldverdienst
 - [x] R05 · 25 Runen mit PvE- und PvP-Regeln, Kosten, Abklingzeiten und Waffenwechsel.
 - [x] R06 · Zwölf Runenwörter, dauerhafte Entdeckungen, Hinweise und Wahl bei mehreren Treffern.
 - [x] R07 · Beurteilbare 3D-Prototypen Glut, Frost und Sturm zur visuellen Abnahme.
-- [ ] R08 · Alle 3D-Effekte, Werkstattanimation, Symbole, Qualitätsregler und Entfernungsstufen.
+- [x] R08 · 25 reguläre 3D-Effekte, Zeichen, Vorschau, Anprobe und Entfernungsstufen.
+- [ ] R08 · Werkstattanimation, separater Qualitätsregler und Praxistest auf dem iPad.
 - [ ] R09 · Acht mythische Runen, Fragmente, Pechschutz und Taron.
 - [ ] R10 · KI mit denselben Kosten und Regeln, freiwillige Einführung, Brief und Umstellung der Bestandsfiguren.
 - [ ] R11 · Simulationen auf 50/75/100, Vierergruppen, Solo-Magier, PvP, iPad und Spielstandvergleich.
@@ -136,11 +137,27 @@ Weiß graviert, Grün glimmt, Blau pulsiert alle 10–15 s, Violett wandert mit 
 
 Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindestens einer solchen Gravur erhält außerdem eine seltene Wahlrune mit einmaligem kostenlosem Einsetzen und einen Brief Tharions mit dem Betrag. Alte Boni entfernen. Reiserunen, Runenstahl, Meisterstücke und Signaturen erhalten. Keine Umwandlung von Reiserunen. Fortsetzbare, versionsgesicherte Migration vor Freischaltung auf Kopie prüfen, einschließlich Todesbeutel, Handel, zweitem Laden und Rollen. Sicherung vor Live-Wechsel. Keine Spielstände im Repository.
 
+## Alle regulären 3D-Effekte · 1.3.34 · 26. Dezember 2026
+
+**R08.** Im [Vergleich](https://eichenwacht.klue.de/#runen) zuerst das Ausrüstungsteil wählen. Die fünf zugehörigen Steine lassen sich in allen regulären Güten vergleichen. Gewöhnlich bleibt statisch, Ungewöhnlich glimmt, Selten pulsiert, Episch zeigt zusätzlich Funken. Erst Legendär zeigt die individuelle Form.
+
+| Platz | Motive auf Legendär |
+| --- | --- |
+| Waffe | Glutspirale, wachsende Eiskristalle, Sturmblitze, roter Doppelpuls zur Hand, gezackte Spaltwellen |
+| Brustschutz | Eiserne Sechsecke, Spiegelrauten, Herz, Dornen, Wächterschild |
+| Armschienen | Fadenkreuz, Berserkerkrallen, Geschicksschleife, Kraftwinkel, Geweih |
+| Stiefel | Windwirbel, Flügel, Ausdauerbögen, Kompass, Schattenmond |
+| Amulett | Fokusbahn, Heilstrahlen, Geistspirale, Blüte, drei verbundene Ringe |
+
+Alle fünf Plätze beginnen zeitversetzt im Abstand von 2,4 Sekunden. Ein Puls dauert 2,6 Sekunden und wiederholt sich nach zwölf Sekunden. Arme und Beine einer Seite bewegen die Zeichen mit dem jeweiligen Gelenk. Ab zwölf Metern und bei niedriger Grafik leuchtet nur noch eine Seite jedes Paars mit vereinfachter Geometrie. Ab 25 Metern entfallen alle Effektaufrufe. Reduzierte Bewegung unterdrückt die automatischen Pulse. In der Vorschau lassen sie sich von Hand starten.
+
+Isolierte WebKit-Messung mit 32 Trägern, je fünf legendären Runen, gemischten Motiven und 24 Stichproben über zwölf Sekunden. Maximal 52 zusätzliche Zeichenaufrufe und 10.666 Dreiecke in der Nähe, 36 und 936 bei niedriger Grafik oder zwölf Metern, null bei 25 Metern. Die Messung erfasst nur die Runen. Die Bildrate im Spiel auf dem iPad bleibt zu prüfen.
+
 ## Runenwörter und Lehre · 1.3.29 · 26. Dezember 2026
 
 **R07 · 1.3.32.** Die drei Waffenprototypen sind bereit für die Sichtprüfung. Unter [Runen in 3D](https://eichenwacht.klue.de/#runen) jeweils Legendär und „Leuchten auslösen“ wählen. Schwert mit Glut drehen und den Weg vom Griff bis zur Spitze verfolgen. Beim Stab mit Frost auf die wachsenden Kristalle achten. Beim Bogen mit Sturm müssen die Blitze beide Enden verbinden. In der Werkstatt und beim Betrachten eingesetzter Steine startet „Ansicht zurücksetzen“ den Effekt erneut. Bei reduzierter Bewegung erfolgt die Wiedergabe nur auf Abruf. Im Adminprofil über `/test 100` jeden Stein auf allen regulären Stufen durchgehen. Die Wahlsteine aus Beta 50 und 75 zeigen die seltene und epische Stufe.
 
-`client/runeEffects.js` enthält die Pfade in lokalen Waffenkoordinaten, die gemeinsam genutzten Geometrien und einen Shader. Ein Durchlauf dauert 2,6 Sekunden und startet alle zwölf Sekunden, zeitversetzt je Träger. Pro sichtbarem Effekt höchstens ein zusätzlicher Zeichenaufruf ohne Lichtquelle oder Schatten. Ab zwölf Metern und bei niedriger Grafik nur 26 Dreiecke, ab 25 Metern keine Effektzeichnung. Gewöhnliche Steine, andere Runenarten und bisherige Gravuren bleiben statisch. Im isolierten Browserlauf ergaben 32 gleichzeitig ausgelöste legendäre Effekte 32 Zeichenaufrufe und 10.512 Dreiecke, vereinfacht 832 Dreiecke. Bei normalem Zeitversatz waren in 24 Stichproben höchstens acht sichtbar. Die visuelle Abnahme und der Lastvergleich im Spiel auf dem iPad bleiben offen. R08 baut auf diesen drei Mustern auf.
+`client/runeEffects.js` enthält die Pfade in lokalen Waffenkoordinaten, die gemeinsam genutzten Geometrien und einen Shader. Ein Durchlauf dauert 2,6 Sekunden und startet alle zwölf Sekunden, zeitversetzt je Träger. Pro sichtbarem Effekt höchstens ein zusätzlicher Zeichenaufruf ohne Lichtquelle oder Schatten. Ab zwölf Metern und bei niedriger Grafik nur 26 Dreiecke, ab 25 Metern keine Effektzeichnung. In R07 blieben gewöhnliche Steine, die übrigen Runenarten und bisherige Gravuren statisch. Im isolierten Browserlauf ergaben 32 gleichzeitig ausgelöste legendäre Effekte 32 Zeichenaufrufe und 10.512 Dreiecke, vereinfacht 832 Dreiecke. Bei normalem Zeitversatz waren in 24 Stichproben höchstens acht sichtbar. Die visuelle Abnahme und der Lastvergleich im Spiel auf dem iPad bleiben offen. R08 baut auf diesen drei Mustern auf.
 
 **R06.** Alle zwölf Wörter wirken mit den im [Handbuch](../HANDBUCH.md#runenwörter-ab-seltener-güte) aufgeführten Startwerten. Drei angelegte Steine ab Selten reichen aus. Weder ein Hinweis noch ein Besuch der Werkstatt sind dafür nötig. Die schwächste Rune bestimmt die Güte. Bei zwei vollständigen Wörtern hat die letzte noch passende Wahl Vorrang. Sonst gewinnt das stärkere, bei gleicher Güte die Reihenfolge der Tabelle. Eine Wahl lässt sich außerhalb des Kampfes kostenlos ändern. Die Entdeckungen bleiben nach Ablegen, Tod und erneuter Anmeldung erhalten.
 
@@ -172,7 +189,7 @@ Je gültiger alter Ausrüstungsgravur einmalig 50 Staub. Eine Figur mit mindeste
 
 R01–R04 umfassen bisher 125 lose Runen, Handel und Markt, eine persönliche Staubmenge, Sperren gegen Bearbeitung, eigene Beutewürfe und die Werkstätten. Sivra in Lichtfurt arbeitet bis Blau. Tharion in Goldhain beherrscht alle fünf regulären Stufen. Das Umformen kostet wie das geplante Einsetzen. Bei vollem Beitrag bringen Weltbosse zusätzlich fünf Staub, Champions und Wächter mit 50 % drei Staub, andere zugelassene Quellen mit 5 % einen Staub. Spieler prüfen das Ergebnis mit den Kosten vor der Bestätigung. Der Server prüft erneut und verwirft veraltete Aufträge.
 
-R07 und R12 bieten eine zweisprachige Vorschau unter [Runen in 3D](https://eichenwacht.klue.de/#runen). Alle losen Steine haben eine drehbare [Einzelansicht](AUSRUESTUNG_3D.md). Die Prüfung von Glut, Frost und Sturm am Gerät steht aus. Die Auswahl der Wörter und die Effekte auf der Homepage dienen der Vorschau.
+R07, R08 und R12 bieten eine zweisprachige Vorschau unter [Runen in 3D](https://eichenwacht.klue.de/#runen). Alle losen Steine haben eine drehbare [Einzelansicht](AUSRUESTUNG_3D.md). Die Prüfung aller fünf Plätze am Gerät steht aus. Die Auswahl der Wörter und die Effekte auf der Homepage dienen der Vorschau.
 
 Weiter mit der durchgängigen Einzelstückzuordnung aus R01/R02, auch in Hauslager, Beutel, Handel und Ausrüstung, dann R04/R05 gemeinsam prüfen. Die Proberoutinen in `server/runeMigration.js` greifen im laufenden Spiel nicht ein. Bestehende Gravuren behalten ihre Wirkung. Vor der echten Umstellung Kampfwerte, Entnahme, Brief, Wahlrune und Wiederanmeldung gemeinsam prüfen.
 

@@ -1,3 +1,4 @@
+import { runeKinds, runeLines } from './runeLore.js'
 import { plates } from './plates.js'
 import * as T from './vendor/three.module.min.js'
 import { hairpiece } from './portrait.js'
@@ -274,21 +275,17 @@ export function attachRegalia({ model, race, female, tiers, relicGlow, bones, jo
 
 // Draw the rune strokes directly. A missing Runic font otherwise produces
 // an empty texture on some devices, even with working canvas support.
-const paths = {
-  ᚲ: [[12, -22, -13, 0, 12, 22]],
-  ᚱ: [[-12, 22, -12, -22, 12, -9, -12, 2, 12, 22]],
-  ᛁ: [[0, -22, 0, 22]],
-  ᛇ: [[15, -10, 0, -22, 0, 22, -15, 10]],
-  ᛉ: [[0, -22, 0, 22], [-16, -16, 0, 0, 16, -16]],
-  ᛟ: [[-15, 22, 15, -5, 0, -22, -15, -5, 15, 22]],
-  ᚨ: [[-13, 22, -13, -22, 13, -8], [-13, -5, 13, 9]],
-  ᛜ: [[0, -22, 17, 0, 0, 22, -17, 0, 0, -22]],
-}
+const paths = Object.fromEntries(
+  Object.values(runeKinds).map(({ glyph, path }) => [
+    glyph,
+    runeLines(path).map(line => line.flatMap(([x, y]) => [(x - 6) * 2.65, (y - 10) * 2.5])),
+  ]),
+)
 export function drawInscription(ctx, [text, glow, ink]) {
   ctx.beginPath()
   for (const [index, rune] of text.split(' ').entries()) {
     const x = 128 + (index - 1) * 62
-    for (const path of paths[rune]) {
+    for (const path of paths[rune] || []) {
       ctx.moveTo(x + path[0], 48 + path[1])
       for (let k = 2; k < path.length; k += 2) ctx.lineTo(x + path[k], 48 + path[k + 1])
     }

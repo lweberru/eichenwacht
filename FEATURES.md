@@ -1,12 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.33 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.34 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Alle regulären Runen in 3D · 1.3.34 · 26. Dezember 2026
+
+- [R08](docs/RUNENKUNST.md) ergänzt Blut und Spalt auf allen sieben Waffen sowie 20 Motive auf Brustschutz, Armschienen, Stiefeln und Amuletten. Auch die Anprobe, die Hände in der Ichperspektive und der [öffentliche Vergleich](https://eichenwacht.klue.de/#runen) zeigen die jeweils sichtbaren Plätze. Die Kampfwerte bleiben gleich.
+- Erhabene Zeichen auf den Steinen und Gravuren am Avatar teilen sich alle 25 Konturen. Die Animation folgt den Gelenken. Fünf Plätze starten versetzt im Abstand von 2,4 Sekunden.
+- Lokal in Chromium und WebKit geprüft. Im isolierten WebKit-Test mit 32 vollständig bestückten Figuren und 24 Stichproben blieben bei niedriger Grafik maximal 936 zusätzliche Dreiecke pro Bild. Die Sichtprüfung und eine Messung im laufenden Spiel auf dem iPad stehen aus.
 
 ## Stadtwachen und automatische Bereinigung · 1.3.33 · 26. Dezember 2026
 
@@ -24,7 +30,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [R07](docs/RUNENKUNST.md) gibt Glut, Frost und Sturm eigene Bewegungen auf Schwert, Bogen, Stab, Axt, Streitkolben, Rapier und Armbrust. Sie sind an der Figur, aus der Ichperspektive, beim Anprobieren und in der Werkstattvorschau sichtbar. Die Homepage zeigt drei Beispielwaffen.
 - Die Güte des Steins bestimmt die Darstellung. Auf niedriger Grafik oder ab zwölf Metern bleibt ein vereinfachtes Leuchten, ab 25 Metern die Gravur. Die Leuchtfolge beeinflusst weder Treffer noch Kampfboni.
 - Live mit Build `b3419dab9b5e…`. 1.312 Tests bestanden. Chromium und WebKit prüften die Vorschau, 32 parallele Runeneffekte und den Teamchat mit einer KI-Figur.
-- Die persönliche Sichtprüfung auf dem iPad, der Lasttest mit vielen Trägern und die übrigen Runenarten stehen noch aus.
+- Die übrigen regulären Runenarten folgten mit 1.3.34. Der Lasttest auf dem iPad bleibt offen.
 
 ## Homepage-Statistik · 1.3.31 · 26. Dezember 2026
 

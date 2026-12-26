@@ -1330,6 +1330,7 @@ kbd {
 .rune-controls p { color:var(--ink-muted); font-size:.93rem }
 .rune-controls .inscription { border-top:1px solid var(--line); padding-top:14px }
 .rune-controls .inscription button { margin:6px 6px 0 0; min-height:42px }
+.rune-controls .inscription button[hidden] { display:none }
 .rune-controls .inscription button[aria-pressed=true] { border-color:var(--gold); color:var(--gold-bright); background:#72553364 }
 @media (max-width:760px) {
   #rune-lab { grid-template-columns:1fr }

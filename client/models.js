@@ -1,4 +1,5 @@
-import { weaponEffect } from './runeEffects.js'
+import { drawInscription } from './avatarRegalia.js'
+import { weaponEffect, socketEffect, combineEffects } from './runeEffects.js'
 import { runeItems, runeScript } from './runeLore.js'
 import { innFor } from './tavern.js'
 import { doorHeight } from './facades.js'
@@ -109,16 +110,7 @@ function runePlate(runeId, w, h) {
       c.height = 96
       const g = c.getContext('2d')
       g.clearRect(0, 0, c.width, c.height)
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.font = 'bold 58px Georgia, serif'
-      g.shadowColor = spec[1]
-      g.shadowBlur = 18
-      g.fillStyle = spec[1]
-      g.fillText(spec[0], 128, 50)
-      g.shadowBlur = 6
-      g.fillStyle = spec[2]
-      g.fillText(spec[0], 128, 50)
+      drawInscription(g, spec)
       tex = new T.CanvasTexture(c)
       tex.needsUpdate = true
     }
@@ -2546,7 +2538,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     })
   }
   head.scale.set(0.485, 0.531, 0.545)
-  const fingers = []
+  const fingers = [], cuffs = []
   for (const j of [-1, 1]) {
     const lt = pieceTiers.legs || 0
     const thigh = part(body, j * 0.127, 1.16, 0, 'thigh' + pieces.legs + 't' + lt, () => {
@@ -2721,6 +2713,7 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
       oval(skin, 0, -0.39, 0.071, 0.058, 0.094, 0.067, -0.13)
       oval(skin, -j * 0.055, -0.381, 0.111, 0.031, 0.058, 0.024, -0.42)
     })
+    cuffs.push(forearm)
     fingers.push(
       part(forearm, -j * 0.027, -0.415, 0.065, key + 'fingers' + j, () => {
         for (let k = 0; k < 4; k++)
@@ -3141,6 +3134,13 @@ export function hero(variant = 'hero', tint = 0, weapon = 'blade', persona = '',
     torso.add(part)
   }
   body.add(torso)
+  if (kit.armorRune || kit.amuletRune || kit.bracersRune || kit.bootsRune)
+    combineEffects(root, [
+      socketEffect(torso, kit.armorRune, 1, 0.52, [0, 0.35, 0.27]),
+      socketEffect(torso, kit.amuletRune, 4, 0.26, [0, 0.56, 0.34]),
+      ...cuffs.map(c => socketEffect(c, kit.bracersRune, 2, .25, [0,-.22,.13])),
+      ...boots.map(b => socketEffect(b, kit.bootsRune, 3, .26, [0,.09,.13])),
+    ])
   const perform = activityRig(body, torso, head, parts, knees, boots, cloak, !!(rider || vehicle || boating))
   const pose = attackRig(body, torso, head, cloak, parts, knees, hand, bow, !!rider)
   // A local conversation uses a short nod and one open-handed gesture.
