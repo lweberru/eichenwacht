@@ -55,6 +55,8 @@ for (const role of ['mcp_player', 'mcp_reader'])
     const md = await (await fetch(origin + '/.well-known/oauth-authorization-server')).json()
     const prm = await (await fetch(origin + '/.well-known/oauth-protected-resource/mcp')).json()
     assert.equal(prm.resource, resource)
+    assert.equal(prm.resource_name, 'Eichenwacht')
+    assert.equal(prm.resource_documentation, 'https://eichenwacht.klue.de/#mcp')
     const redirect_uri = 'https://client.example/callback'
     const register = (uri) =>
       fetch(md.registration_endpoint, {
@@ -129,6 +131,16 @@ for (const role of ['mcp_player', 'mcp_reader'])
     )
     const client = new Client({ name: 'test', version: '1' })
     await client.connect(new StreamableHTTPClientTransport(new URL(resource), { requestInit: { headers } }))
+    const info = client.getServerVersion()
+    assert.equal(info.name, 'eichenwacht-info')
+    assert.equal(info.title, 'Eichenwacht')
+    assert.equal(info.websiteUrl, 'https://eichenwacht.klue.de')
+    assert.match(info.description, /Spielwissen.*Admin-Freigabe/)
+    assert.deepEqual(info.icons, [192, 32, 48, 180, 512].map((size) => ({
+      src: `${info.websiteUrl}/art/eichenwacht-${size}.png`,
+      mimeType: 'image/png',
+      sizes: [`${size}x${size}`],
+    })))
     const { tools } = await client.listTools()
     assert.equal(tools.length, role === 'mcp_reader' ? 8 : 3)
     if (role === 'mcp_player') {

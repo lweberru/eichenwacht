@@ -12,6 +12,19 @@ import { requireBearerAuth } from '@modelcontextprotocol/sdk/server/auth/middlew
 import { oauth, scope } from './oauth.js'
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url)))
+const websiteUrl = 'https://eichenwacht.klue.de'
+const serverInfo = {
+  name: 'eichenwacht-info',
+  title: 'Eichenwacht',
+  version,
+  websiteUrl,
+  description: 'Spielwissen und Gegenstände für alle angemeldeten Spieler. Spielwelt und Statistiken mit zusätzlicher Admin-Freigabe.',
+  icons: [192, 32, 48, 180, 512].map((size) => ({
+    src: `${websiteUrl}/art/eichenwacht-${size}.png`,
+    mimeType: 'image/png',
+    sizes: [`${size}x${size}`],
+  })),
+}
 const range = {
   days: z
     .number()
@@ -30,7 +43,7 @@ function series(data, days, fn) {
   })
 }
 export function tools(read, role) {
-  const mcp = new McpServer({ name: 'eichenwacht-info', version })
+  const mcp = new McpServer(serverInfo)
   const annotations = {
     readOnlyHint: true,
     destructiveHint: false,
@@ -139,6 +152,8 @@ export function service({ origin, db, file }) {
   app.get('/.well-known/oauth-protected-resource', (req, res) =>
     res.json({
       resource: resource.href,
+      resource_name: serverInfo.title,
+      resource_documentation: websiteUrl + '/#mcp',
       authorization_servers: [issuerUrl.href],
       scopes_supported: [scope],
     }),
@@ -148,7 +163,8 @@ export function service({ origin, db, file }) {
       provider: auth.provider,
       issuerUrl,
       resourceServerUrl: resource,
-      resourceName: 'Eichenwacht',
+      resourceName: serverInfo.title,
+      serviceDocumentationUrl: new URL('/#mcp', websiteUrl),
       scopesSupported: [scope],
       clientRegistrationOptions: { clientSecretExpirySeconds: 90 * 86400 },
     }),

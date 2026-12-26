@@ -1,5 +1,7 @@
 # Eichenwacht für KI-Assistenten
 
+Ab MCP 1.1.1 erhalten Clients bei der Verbindung den Anzeigenamen Eichenwacht, eine Beschreibung, den Homepage-Link und das offizielle Icon in fünf PNG-Größen. Der technische Name bleibt `eichenwacht-info`. Ob und wann das Icon erscheint, entscheidet der Client.
+
 ## Verbinden
 
 1. Im KI-Client einen entfernten MCP-Server mit Streamable HTTP und OAuth unter `https://eichenwacht.klue.de/mcp` hinzufügen. Der Client muss die dynamische Registrierung und PKCE mit S256 unterstützen. Rücksprungadressen dürfen HTTPS oder lokales HTTP auf der Loopback-Adresse verwenden.
