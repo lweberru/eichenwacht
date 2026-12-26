@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { musicTransition } from '../client/music.js'
 import { innMusic } from '../client/innMusic.js'
 import { innPrograms } from '../client/innPrograms.js'
 import { settlements, venues } from '../client/provinces.js'
@@ -67,10 +68,14 @@ function setup(clock = { currentTime: 0 }) {
     removeAttribute() { this.src = '' }
     pause() { this.paused = true }
   }
-  const gain = () => ({ connect() {}, disconnect() {}, gain: { setTargetAtTime(v) { this.value = v } } })
+  const ramps = []
+  const gain = () => ({ connect() {}, disconnect() {}, gain: {
+    setTargetAtTime(v, at, speed) { this.value = v; ramps.push([v, at, speed]) },
+    setValueAtTime(v) { this.value = v },
+  } })
   const fetch = async () => ({ok:true, json: () => ({bar:2, cues:[[2000,2400]]})})
   const music = innMusic(Object.assign(clock, { createMediaElementSource: gain }), { Audio, fetch }, {}, gain, () => {})
-  return { instances, music }
+  return { instances, music, ramps }
 }
 
 test('Room, language, playback, skip, return and mute share one stream and the music bus', async () => {
@@ -176,8 +181,10 @@ test('Regional streams ignore short border crossings, fade, resume after combat 
   music.schedule('frost', 'de')
   clock.currentTime += 2.5
   music.schedule('frost', 'de')
-  assert.match(a.src, /frost.mp3$/)
-  const lateEnd = a.onended
+  const b = instances[1]
+  assert.match(b.src, /frost.mp3$/)
+  assert.ok(!a.paused)
+  const lateEnd = b.onended
   assert.equal(music.schedule(undefined, 'de'), false)
   assert.equal(a.src, '')
   music.schedule('wood', 'de')
@@ -186,7 +193,7 @@ test('Regional streams ignore short border crossings, fade, resume after combat 
   assert.equal(a.currentTime, 27)
   music.schedule(0, 'en')
   assert.match(a.src, /01en.mp3$/)
-  assert.equal(instances.length, 1)
+  assert.equal(instances.length, 2)
 })
 
 test('Regional endings and skips rotate through local arrangements, with a fallback on network loss', () => {
@@ -221,27 +228,28 @@ test('Short encounters alternate tracks without losing exploration or either bat
   const a = instances[0]
   a.currentTime = 31
   assert.ok(music.schedule('fight', 'de'))
-  assert.match(a.src, /thorn\.mp3$/)
-  a.currentTime = 17
+  const battle = instances[1]
+  assert.match(battle.src, /thorn\.mp3$/)
+  battle.currentTime = 17
   music.schedule('frostFight', 'de')
-  assert.match(a.src, /thorn\.mp3$/)
+  assert.match(battle.src, /thorn\.mp3$/)
   music.schedule('fight', 'en')
   assert.equal(music.title(), 'The Thorn Guard')
-  assert.equal(a.currentTime, 17)
+  assert.equal(battle.currentTime, 17)
   music.schedule('wood', 'en')
   a.onloadedmetadata()
   assert.equal(a.currentTime, 31)
   music.schedule('fight', 'en')
-  assert.match(a.src, /ford\.mp3$/)
-  a.currentTime = 21
+  assert.match(battle.src, /ford\.mp3$/)
+  battle.currentTime = 21
   music.schedule('wood', 'en')
   music.schedule('fight', 'en')
-  a.onloadedmetadata()
-  assert.equal(a.currentTime, 17)
+  battle.onloadedmetadata()
+  assert.equal(battle.currentTime, 17)
   music.next()
-  a.onloadedmetadata()
-  assert.equal(a.currentTime, 21)
-  assert.equal(instances.length, 1)
+  battle.onloadedmetadata()
+  assert.equal(battle.currentTime, 21)
+  assert.equal(instances.length, 2)
 })
 
 test('Battle changes on ending, skip and dungeon entry. Stale events cannot interrupt a new stream', () => {
@@ -257,18 +265,19 @@ test('Battle changes on ending, skip and dungeon entry. Stale events cannot inte
   a.onloadedmetadata()
   assert.equal(a.currentTime, 0)
   music.schedule('deepFight', 'de')
-  assert.match(a.src, /vault\.mp3$/)
+  const dungeon = instances[1]
+  assert.match(dungeon.src, /vault\.mp3$/)
   assert.equal(music.finishedPiece(), false)
-  a.currentTime = 7
+  dungeon.currentTime = 7
   for (const fn of late) fn()
   assert.equal(music.title(), 'Die Gruftwache')
-  assert.equal(a.currentTime, 7)
+  assert.equal(dungeon.currentTime, 7)
   assert.equal(music.schedule(undefined, 'de'), false)
   assert.equal(a.src, '')
   music.schedule('deepFight', 'de')
   assert.match(a.src, /ember\.mp3$/)
   music.suspend(true)
-  assert.ok(a.paused)
+  assert.ok(a.paused && dungeon.paused)
   music.suspend(false)
   assert.equal(music.title(), 'Aschenschwur')
 })
@@ -286,6 +295,49 @@ test('A stalled battle stream releases the orchestra and the next encounter can 
   assert.equal(music.schedule('fight', 'de'), false)
   music.schedule('coast', 'de')
   music.schedule('fight', 'de')
-  assert.match(a.src, /ford\.mp3$/)
+  assert.match(instances[1].src, /ford\.mp3$/)
   assert.ok(music.title())
+})
+
+test('An der Grenze bleibt der alte Stream bis zum hörbaren Nachfolger und wird danach freigegeben', () => {
+  const clock = { currentTime: 0 }
+  const { music, instances, ramps } = setup(clock)
+  music.schedule('wood', 'de')
+  const old = instances[0]
+  const prototype = Object.getPrototypeOf(old)
+  prototype.play = function () { this.paused = false; return Promise.resolve() }
+  music.schedule('coast', 'de')
+  clock.currentTime = 2.45
+  const n = ramps.length
+  assert.ok(music.schedule('coast', 'de'))
+  assert.ok(!old.paused)
+  assert.equal(ramps.length, n)
+  clock.currentTime = 3.2
+  instances[1].onplaying()
+  assert.deepEqual(ramps.slice(-3), [[0, 3.2, .95], [0, 3.2, .95], [.85, 3.2, .95]])
+  clock.currentTime = 9
+  music.schedule('coast', 'de')
+  assert.equal(old.src, '')
+  assert.ok(old.paused)
+  music.schedule('fight', 'de')
+  assert.equal(instances.length, 2)
+  clock.currentTime = 11
+  assert.equal(music.schedule('fight', 'de'), false)
+  assert.equal(music.instrumental.gain.value, 1)
+  music.dispose()
+  assert.ok(instances.every(a => a.paused && !a.src))
+})
+
+test('Kurze Kampfpausen setzen die Musik nicht zurück, Wirtshaus und Menü bleiben direkt erreichbar', () => {
+  const choose = musicTransition()
+  assert.equal(choose('fight', 1), 'fight')
+  assert.equal(choose('forest', 3), 'fight')
+  assert.equal(choose('fight', 3.2), 'fight')
+  assert.equal(choose('cold', 5.71), 'cold')
+  assert.equal(choose('deepFight', 6), 'deepFight')
+  assert.equal(choose('depths', 7), 'deepFight')
+  assert.equal(choose('depths', 9), 'depths')
+  assert.equal(choose('fight', 10), 'fight')
+  assert.equal(choose('tavern', 10.1), 'tavern')
+  assert.equal(choose('gate', 10.2), 'gate')
 })

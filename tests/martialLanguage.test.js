@@ -53,6 +53,8 @@ test('Lehrer, Übungsfolgen und Trainingsstand beider Schulen haben englische Te
   }
   assert.equal(en('Zielscheibe · 4/6 Treffer · 2 kritisch · 324 Schaden direkt. Nur die ersten 5 Treffer zählen fürs Training.'),
     'Archery target · 4/6 Hits · 2 critical · 324 direct damage. Only the first 5 hits count toward training.')
+  assert.equal(en('Zielscheibe · Erneut antippen oder Grundangriff nutzen.'),
+    'Archery target · Tap again or use a basic attack.')
   assert.equal(en('Übungspuppe anvisiert · Grundangriff oder Übung im Buch wählen.'),
     'Training dummy targeted · Use a basic attack or select a practice move in the book.')
 })

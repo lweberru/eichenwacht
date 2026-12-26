@@ -32,6 +32,30 @@ function saveRememberToken(token) {
 export function gate(transmit, leave, audio) {
   const updates = watchRelease()
   const drafts = draftControls(transmit)
+  const world = document.querySelector('#world-admin')
+  let playing = false
+  // Use the same forms, confirmations and draft handlers in both contexts.
+  function openWorld() {
+    if (!playing || !account?.admin || world.open) return
+    world.append(root)
+    layout('<p>Weltverwaltung</p>' + button('Schließen', 'back'), true)
+    world.showModal()
+    transmit({ op: 'admin', action: 'list' })
+  }
+  function closeWorld(notify = true) {
+    if (!world.open) return
+    world.close()
+    root.style.display = 'none'
+    root.replaceChildren()
+    world.before(root)
+    drafts.reset()
+    mode = 'play'
+    if (notify) transmit({ op: 'admin', action: 'close' })
+  }
+  world.oncancel = (e) => {
+    e.preventDefault()
+    closeWorld()
+  }
   function soundButton() {
     const b = q('[data-do="playSound"]')
     if (!b) return
@@ -122,6 +146,12 @@ export function gate(transmit, leave, audio) {
   function layout(inner, wide = false) {
     drafts.reset()
     root.dataset.stage = mode
+    if (world.open) {
+      root.style.display = 'block'
+      root.innerHTML = '<div class="pane">' + inner + '<div id="account-error" role="alert"></div></div>'
+      root.scrollTop = 0
+      return
+    }
     root.style.display = 'flex'
     root.innerHTML = `<div class="entry ${wide ? 'wide' : ''}"><div class="brand">${crest}<h1>Eichenwacht</h1></div>
  <div class="pane">${languagePicker()}${inner}<div id="account-error" role="alert"></div></div>
@@ -291,7 +321,7 @@ export function gate(transmit, leave, audio) {
     const r = m.rules,
       check = (v) => (v ? 'checked' : '')
     layout(
-      `<div class="topline"><h2>Weltverwaltung</h2>${button('Zurück', 'back')}</div>
+      `<div class="topline"><h2>Weltverwaltung</h2>${button(world.open ? 'Schließen' : 'Zurück', 'back')}</div>
  <button type="button" data-gm-open>Figuren bearbeiten</button>
  ${button('Spawnpunkte bearbeiten', 'spawns')}
  <form id="rules"><div class="options">
@@ -457,7 +487,7 @@ export function gate(transmit, leave, audio) {
     if (mode === 'roster' && (op === 'removeCharacter' || op === 'removeAccount'))
       return deletionForm(op === 'removeAccount', id)
     if (op === 'new') return create()
-    if (op === 'back') return transmit({ op: 'roster' })
+    if (op === 'back') return world.open ? closeWorld() : transmit({ op: 'roster' })
     if (op === 'takeover') {
       const current = account?.chars.find((c) => c.id === id && c.online)
       if (!current || !confirm(current.name + ' hier weiterspielen? Das andere Gerät wird abgemeldet.')) return
@@ -482,7 +512,11 @@ export function gate(transmit, leave, audio) {
     transmit({ op: 'admin', action: op === 'admin' ? 'list' : op, id, ...(op === 'mute' ? { minutes: 60 } : {}) })
   }
   return {
+    openWorld, closeWorld,
+    get managing() { return world.open },
     disconnect() {
+      closeWorld(false)
+      playing = false
       connected = false
       busy = false
       account = null
@@ -492,6 +526,12 @@ export function gate(transmit, leave, audio) {
     },
     handle(m) {
       updates.observe(m)
+      if (m.state) playing = true
+      if (m.logout || m.roster) {
+        closeWorld(false)
+        playing = false
+      }
+      if (playing && !world.open && (m.adminState || m.adminOK || m.spawnState || m.agentDraft)) return true
       if (Number.isInteger(m.population)) {
         online = m.population
         const n = root.querySelector('[data-online]')
@@ -562,6 +602,7 @@ export function gate(transmit, leave, audio) {
       if (Object.hasOwn(m, 'role')) {
         if (account) {
           account.admin = m.role
+          if (!m.role) closeWorld(false)
           account.bootstrap = false
           if (root.style.display === 'none') return true
           if (mode === 'roster' || (!m.role && ['admin', 'spawns'].includes(mode))) roster()

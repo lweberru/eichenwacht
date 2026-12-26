@@ -123,9 +123,12 @@ export class WarriorEffects {
         ...e.contact, tick: tick || undefined, radius: arts[id].radius, x: point?.x, z: point?.z })
     }
   }
+  covers(e, p) {
+    return e.id === 'N24' && e.until > this.g.now && joined(this.g, p, e.source) &&
+      within(e.point, p, arts.N24.radius)
+  }
   banner(p) {
-    return this.list.some(e => e.id === 'N24' && e.until > this.g.now && joined(this.g, p, e.source) &&
-      within(e.point, p, arts.N24.radius))
+    return this.list.some(e => this.covers(e, p))
   }
   marked(p, m) {
     return this.list.some(e => e.id === 'F05' && e.source === p && e.target === m && e.until > this.g.now)

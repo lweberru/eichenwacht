@@ -1,5 +1,6 @@
 import { hasCommand, linesOf, listError } from './commands.js'
-import { t } from './i18n.js'
+import { completions } from './completion.js'
+import { t, language } from './i18n.js'
 
 const placeholders = {
   world: 'Nachricht an die Welt',
@@ -68,7 +69,67 @@ export function setupChat($, send, notice, icon) {
   panel.addEventListener('mousedown', e => {
     if (document.activeElement === input && e.target.closest('button')) e.preventDefault()
   })
+  const suggestions = $('#command-choices')
+  const admin = panel.querySelector('[data-channel=admin]')
+  let roster, matches = [], selected = 0, requestedAt = -Infinity
+  function forgetRoster() {
+    roster = undefined
+    requestedAt = -Infinity
+    matches = []
+    drawChoices()
+    drafts.delete('admin')
+    if (channel === 'admin') {
+      close()
+      input.value = ''
+      choose('world')
+    }
+  }
+  function commandRoster(data) {
+    if (admin.hidden || data.self !== player?.id) return
+    roster = data
+    if (!panel.hidden) suggest()
+  }
+  function drawChoices() {
+    suggestions.replaceChildren()
+    suggestions.hidden = !matches.length
+    if (!matches.length) return
+    const hint = document.createElement('span')
+    hint.textContent = 'Tab ⇥'
+    suggestions.append(hint)
+    for (let i = selected; i < Math.min(matches.length, selected + 4); i++) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = matches[i].value
+      button.onclick = () => accept(i)
+      suggestions.append(button)
+    }
+  }
+  function suggest() {
+    matches = []
+    selected = 0
+    if (!admin.hidden && player && input.selectionStart === input.selectionEnd &&
+        (channel === 'admin' || (channel === 'world' && hasCommand(input.value)))) {
+      if (performance.now() - requestedAt > 15000) {
+        requestedAt = performance.now()
+        send({ op: 'gm', complete: true })
+      }
+      matches = completions(input.value, input.selectionStart, roster, language())
+    }
+    drawChoices()
+  }
+  function accept(index) {
+    const choice = matches[index]
+    if (!choice || admin.hidden) return
+    input.setRangeText(choice.insert, choice.start, choice.end, 'end')
+    input.focus({ preventScroll: true })
+    previewCommands()
+  }
+  input.addEventListener('click', suggest)
+  input.addEventListener('keyup', e => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) suggest()
+  })
   function previewCommands() {
+    suggest()
     const lines = hasCommand(input.value) ? linesOf(input.value) : []
     const error = channel === 'admin' && input.value.trim() && !lines.length
       ? 'Beginne jeden Befehl mit /.'
@@ -97,6 +158,19 @@ export function setupChat($, send, notice, icon) {
     input.scrollTop = 0
   }
   input.onkeydown = (e) => {
+    if (!e.isComposing && !admin.hidden && matches.length && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (e.key === 'Tab' && !e.shiftKey) {
+        e.preventDefault()
+        if (!e.repeat) accept(selected)
+        return
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        selected = (selected + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length
+        drawChoices()
+        return
+      }
+    }
     if (e.key === 'Escape') {
       e.stopPropagation()
       return close()
@@ -109,6 +183,8 @@ export function setupChat($, send, notice, icon) {
   function close() {
     input.blur()
     panel.hidden = true
+    matches = []
+    drawChoices()
     clearTimeout(settled)
     panel.removeAttribute('data-raised')
     toggle.setAttribute('aria-expanded', 'false')
@@ -130,6 +206,8 @@ export function setupChat($, send, notice, icon) {
     const changed = player?.id !== me?.id
     if (changed || !me) {
       close()
+      roster = undefined
+      requestedAt = -Infinity
       drafts.clear()
       input.value = ''
       channel = 'world'
@@ -211,5 +289,5 @@ export function setupChat($, send, notice, icon) {
     const packet = chatPacket(talking ? 'world' : channel, text, player)
     if (packet) send(packet)
   }
-  return { chat, whisper, sync, restoreCommands, transcript, close }
+  return { chat, whisper, sync, restoreCommands, commandRoster, forgetRoster, transcript, close }
 }

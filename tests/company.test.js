@@ -40,6 +40,7 @@ test('A group protects members from friendly fire and theft, validates healing a
   invite()
   assert.deepEqual(Object.keys(g.snapshot(a).party.members[1]).sort(), [
     'away',
+    'effects',
     'hp',
     'id',
     'max',

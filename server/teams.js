@@ -1,3 +1,4 @@
+import { combatEffects } from '../client/martialRack.js'
 import { perform } from './performance.js'
 import { monsterName, treasure, grant } from './rewards.js'
 import { bossProgress } from './bossProgress.js'
@@ -129,6 +130,24 @@ export class Teams {
     }
     return point(q)
   }
+  effects(p) {
+    const g = this.game
+    if (p.death || p.hp <= 0) return
+    const actions = []
+    if (g.martial) {
+      for (const e of g.war.list) {
+        if (e.flash || e.until <= g.now) continue
+        if (e.id === 'N24' ? !g.war.covers(e, p) : e.target !== p) continue
+        actions.push({ id: e.id, until: e.until, to: p.id, active: true })
+      }
+      for (const { p: actor, art } of g.online.values()) {
+        if (art && (actor === p || (art.id === 'F12' && art.target === p)))
+          actions.push({ id: art.id, from: actor.id, to: art.target?.id, until: art.finish })
+      }
+    }
+    const list = combatEffects({ me: p, now: g.now, artActions: actions })
+    if (list.length) return list.map(({ id, until, warning }) => warning ? [id, until, 1] : [id, until])
+  }
   snapshot(s) {
     const { p } = s
     if (s.invite?.until <= this.game.now) delete s.invite
@@ -152,6 +171,7 @@ export class Teams {
         id: q.id,
         name: q.name,
         online: this.game.connected(q.id),
+        effects: q !== p && this.game.connected(q.id) && !this.game.online.get(q.id)?.match ? this.effects(q) : undefined,
         away: !!this.game.online.get(q.id)?.away,
         hp: Math.ceil(q.hp),
         max: maxima(q).hp,

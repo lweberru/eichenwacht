@@ -159,6 +159,15 @@ export function gameMaster(g, account, s, m, save) {
   const bad = (error) => ({ gm: { error } })
   if (!account?.admin || account.blocked) return bad('Nur für Administratoren.')
   if (s && (s.away || g.online.get(s.p.id) !== s)) return bad('Bitte melde deine Figur neu an.')
+  if (m.op === 'gm' && m.complete === true) {
+    if (!s) return bad('Bitte zuerst eine Figur auswählen.')
+    return { gm: { completions: {
+      self: s.p.id,
+      names: Object.values(g.db.players).map(q => q.name),
+      online: [...g.online.values()].filter(q => q !== s && !q.away && !q.p.death && !q.p.trip && !q.p.jail).map(q => q.p.name),
+      places: destinations(g).map(([name]) => name),
+    } } }
+  }
   if (s && ['chat', 'guildChat'].includes(m.op) && typeof m.text === 'string') {
     const lines = linesOf(m.text)
     if (lines.length > 1) {

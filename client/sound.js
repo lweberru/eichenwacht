@@ -11,7 +11,7 @@ import { venues } from './provinces.js'
 import { diagnostics } from './performanceMeter.js'
 import { language } from './i18n.js'
 import { battles } from './recordings.js'
-import { landscapeFor, sceneFor } from './music.js'
+import { landscapeFor, sceneFor, musicTransition } from './music.js'
 import { species } from './depths.js'
 import { pavingAt } from './streets.js'
 import { road, bank, swimming } from './land.js'
@@ -202,10 +202,12 @@ export function soundscape(host = window) {
     src.start(t, Math.random() * 4)
     src.stop(t + len + 0.03)
   }
+  const transition = musicTransition()
   function score() {
     const silent = ctx?.state !== 'running' || document.hidden || !enabled || !levels.music
     concert?.suspend(silent)
-    if (silent) { bossPlayer?.reset(); return }
+    if (silent) { transition('gate', 0, true); bossPlayer?.reset(); return }
+    const scene = transition(area, ctx.currentTime, !!bossLevel || area === 'gate' || (away && area !== 'depths' && area !== 'deepFight'))
     if (!band) {
       bossPlayer = bossMusic(ctx, host, bus.music, gain, notify)
       concert = innMusic(ctx, host, bossPlayer.regional, gain, notify)
@@ -217,13 +219,13 @@ export function soundscape(host = window) {
       concert.schedule(undefined, language())
       return
     }
-    let program = landscapeFor(area)
-    if (area.startsWith('tavern')) program = station
-    else if (area === 'gate') program = area
+    let program = landscapeFor(scene)
+    if (scene.startsWith('tavern')) program = station
+    else if (scene === 'gate') program = scene
     // Avoid starting an extra battle download while the boss layers load.
-    else if (Object.hasOwn(battles, area) && (!bossLevel || bossPlayer.failed)) program = area
+    else if (Object.hasOwn(battles, scene) && (!bossLevel || bossPlayer.failed)) program = scene
     const stream = concert.schedule(program, language())
-    if (!stream) band.schedule(area, wasPlaying || streaming, concert.finishedPiece)
+    if (!stream) band.schedule(scene, wasPlaying || streaming, concert.finishedPiece)
     streaming = stream
   }
   function mixLevels() {
@@ -255,6 +257,7 @@ export function soundscape(host = window) {
     concert?.dispose()
     concert = null
     streaming = false
+    transition('gate', 0, true)
     band?.dispose()
     band = null
     if (ctx) {

@@ -26,9 +26,9 @@
   display: grid;
   gap: 5px;
   width: min(232px, 100%);
-  flex: 0 0.7 auto;
+  flex: none;
   min-height: 46px;
-  overflow-y: auto;
+  overflow: visible;
   pointer-events: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -41,6 +41,7 @@
   gap: 4px;
 }
 .friend button {
+  align-self: center;
   border-radius: 6px;
   background: linear-gradient(112deg, #222934f5, #111923ec);
   border: 1px solid #947950;
@@ -48,10 +49,20 @@
   color: #ffe8b9;
   height: 44px;
 }
+#hud #quest-column:has(.ally-effects:not(:empty)) { width: min(358px, 44%); }
+#hud #crew:has(.ally-effects:not(:empty)) {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ally-effects { width: min(39%, 137px); align-self: center; }
+#hud .ally-effects:has(:nth-child(5)) [data-boon] { width: 25px; height: 25px; }
+#hud .ally-effects:has(:nth-child(5)) [data-boon] b { padding: 0 2px; font: bold 11px/12px Inter, sans-serif; }
 .friend [data-member] {
+  min-width: 0;
+  max-width: 232px;
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-content: center;
   align-items: center;
   gap: 4px;
@@ -65,7 +76,7 @@
   text-align: left;
   white-space: nowrap;
 }
-.friend span {
+.friend button span {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: #ffefe0;

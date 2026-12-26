@@ -239,6 +239,8 @@ B oder das Buchsymbol öffnet ein Fenster mit den Reitern Magier, Krieger und J�
 
 Außerhalb des Kampfes kannst du je Buch bis zu 16 erlernte Fähigkeiten als Favoriten ordnen. Magier haben drei Gruppen, Krieger und Jäger jeweils vier. Es gibt keine eigene Obergrenze pro Gruppe. Rechts findest du Buch und Ordnen. Zauber wirken direkt. Ohne Ziel wirken Angriffszauber in Blickrichtung. Die Plätze verteilen sich automatisch auf die Gruppen mit erlernten Fähigkeiten. ✓ bedeutet erlernt und ★ markiert einen Favoriten in der rechten Leiste. Tippe in einer leeren Gruppe auf +, um das Kapitel zu öffnen. Bei voller Leiste wählst du im Buch unter „Favorit ersetzen“ den bisherigen Favoriten aus. Die Seitenleiste folgt der Waffe. Die drei Spezialangriffe liegen über dem Standardangriff.
 
+Am Schießstand bei Elara in Lichtfurt wählst du einen Bogen oder eine Armbrust. Tippe die Zielscheibe an und nutze den Standardangriff oder tippe sie erneut an. An Garriks Übungspuppe geht das mit einer Nahkampfwaffe. Die Trefferanzeige gehört dir allein.
+
 Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
 Zum Lernen zählt dein höchster Waffenrang der Schule, zum Einsatz die aktive Waffe. Für Unterricht gegen Gold besuchst du den Lehrer. Ein Lehrbuch kannst du überall lesen. Der Startvorrat ist an deine Figur gebunden und wird zuerst verbraucht.

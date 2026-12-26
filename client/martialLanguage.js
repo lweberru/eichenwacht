@@ -56,6 +56,7 @@ const translations = {
 }
 
 export const martialEnglish = {
+  'Schutz vor Betäubung': 'Stun immunity', 'Schutz vor Fesselung': 'Root immunity', Zielen: 'Aiming',
   Kampfkunst: 'Martial arts', Verteidigung: 'Defense', Beherrschung: 'Control', Kriegskunst: 'Warfare',
   Schießkunst: 'Marksmanship', Spezialmunition: 'Special ammo', Jagdtechnik: 'Trapping', Waldläufer: 'Ranger',
   Leder: 'Leather', Waffenöl: 'Weapon oil', Lederwickel: 'Leather wrap', Kraftsalbe: 'Power balm',
@@ -147,6 +148,9 @@ export const martialEnglish = {
   'Während der Vorbereitung nicht möglich': 'Unavailable while preparing an ability',
   'Baum zum Entzünden wählen': 'Select a tree to ignite', 'Boden wählen': 'Select ground',
   'Wähle einen Baum zum Entzünden': 'Select a tree to ignite',
+  'Erneut antippen oder Grundangriff nutzen': 'Tap again or use a basic attack',
+  'Rüste einen Bogen oder eine Armbrust aus': 'Equip a bow or crossbow',
+  'Wähle eine Nahkampfwaffe': 'Select a melee weapon',
   'Übungsziel wählen': 'Select practice target', Übungsziel: 'Practice target',
   'Grundangriff oder Übung im Buch wählen': 'Use a basic attack or select a practice move in the book',
   'Ab Handwerksrang 25, 60 und 90 erhältst du ein, zwei oder drei Stück zusätzlich. Leder findest du bei Wildtieren oder am Markt. Pfeile behalten die übliche Ausbeute':

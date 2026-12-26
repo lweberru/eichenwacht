@@ -1,3 +1,4 @@
+import { showBadges } from './effectBadges.js'
 import { duelKey } from './duels.js'
 import { memberLink } from './partyMap.js'
 import { dist, revivalPoint, safe, skills } from './world.js'
@@ -366,7 +367,7 @@ export function cooperation(send, select, action) {
               (mates(state).indexOf(q) + 1) +
               ' · ' +
               q.name +
-              '</strong><span></span><i></i></button></div>',
+              '</strong><span></span><i></i></button><div class="ally-effects"></div></div>',
           )
           .join('')
     }
@@ -376,6 +377,7 @@ export function cooperation(send, select, action) {
         btn = row?.firstElementChild
       if (!btn) return
       const active = q.online && q.hp > 0
+      showBadges(row.lastElementChild, active ? q.effects : undefined, state.now)
       const aimed = focus === q.id
       btn.disabled = !active
       btn.classList.toggle('aimed', aimed)

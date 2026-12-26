@@ -24,32 +24,52 @@ export function comboBadge(button, id, state, focus) {
   return time
 }
 
-// Only the local player's effects, wind-ups and incoming control warnings
-// belong beside the health bars. Effects can arrive both on the player and
-// in the action list, so each icon keeps its latest expiry.
+// The server sends only effect keys and deadlines to teammates, never the source,
+// inventory, position or combat target. Every label is resolved on the client.
+const labels = {
+  stun: 'Betäubt', root: 'Gefesselt', silence: 'Verstummt', slow: 'Verlangsamt',
+  aim: 'Im Visier! Deckung', brace: 'Klingenwall', will: 'Willenskraft',
+  hidden: 'Getarnt', stunImmune: 'Schutz vor Betäubung', rootImmune: 'Schutz vor Fesselung',
+  aiming: 'Zielen',
+}
+const harmful = new Set(['stun', 'root', 'silence', 'slow', 'aim', 'aiming', 'F17', 'F18', 'F21', 'F22', 'N19'])
+const timers = {
+  ward: 'ward', aegis: 'aegis', will: 'willUntil', brace: 'brace',
+  F19: 'cloakUntil', F15: 'scoutUntil', F25: 'falconUntil', N18: 'fortressUntil',
+  F02: 'windUntil', N25: 'avatarUntil', N19: 'fearUntil', F10: 'volleyUntil',
+  F17: 'smokeUntil', F18: 'suppressedUntil', F21: 'cloudUntil', F22: 'caltropsUntil',
+  invisible: 'invisibleUntil', disguise: 'disguiseUntil', light: 'lightSpellUntil', hidden: 'hidden',
+  rootImmune: 'rootImmune', stunImmune: 'stunImmune', aiming: 'aimUntil',
+  swiftness: 'swiftness', renewal: 'renewal', might: 'might', ironhide: 'ironhide', insight: 'insight',
+}
+export function effectName(id) {
+  return labels[id] || spells[id]?.name || arts[id]?.name || names[id] || id
+}
 export function combatEffects({ me: p, now, artActions = [] }) {
   const effects = new Map()
-  function add(id, until, name, warning = false) {
-    if (until > now && !(effects.get(id)?.until >= until)) effects.set(id, { id, until, name, warning })
+  function add(id, until, warning = harmful.has(id)) {
+    if (until > now && !(effects.get(id)?.until >= until)) effects.set(id, { id, until, name: effectName(id), warning })
   }
-  add('stun', p.stunnedUntil, 'Betäubt', true)
-  add('root', p.rootUntil, 'Gefesselt', true)
-  add('silence', p.silencedUntil, 'Verstummt', true)
-  add('slow', p.slow, 'Verlangsamt', true)
+  add('stun', p.stunnedUntil)
+  add('root', p.rootUntil)
+  add('silence', p.silencedUntil)
+  add('slow', p.slow)
   for (const a of artActions) {
-    if (a.to === p.id && a.id === 'F12' && !a.active)
-      add('aim', a.until, 'Im Visier! Deckung', true)
+    if (a.to === p.id && a.id === 'F12' && !a.active) add('aim', a.until)
   }
-  add('ward', p.ward, spells.ward.name)
-  add('aegis', p.aegis, spells.aegis.name)
-  add('lifeflow', p.lifeflow?.until, spells.lifeflow.name)
-  add('will', p.willUntil, 'Willenskraft')
-  add('F19', p.cloakUntil, arts.F19.name)
-  add('F15', p.scoutUntil, arts.F15.name)
-  add('F25', p.falconUntil, arts.F25.name)
-  add('N18', p.fortressUntil, arts.N18.name)
+  add('lifeflow', p.lifeflow?.until)
+  for (const id in timers) {
+    if (id === 'stunImmune' && p.stunnedUntil > now) continue
+    add(id, p[timers[id]])
+  }
   for (const a of artActions) {
-    if (arts[a.id] && (a.active ? a.to === p.id : a.from === p.id)) add(a.id, a.until, arts[a.id].name)
+    if (!arts[a.id] || a.flash || a.tick) continue
+    if (!a.active && a.from === p.id) add(a.id, a.until, false)
+    if (!a.active || a.to !== p.id) continue
+    if ((['F04', 'F08'].includes(a.id) && effects.has('root')) ||
+        (['N10', 'N22'].includes(a.id) && effects.has('stun')) ||
+        (a.id === 'F14' && effects.has('silence'))) continue
+    add(a.id, a.until, harmful.has(a.id) || arts[a.id].target === 'enemy')
   }
   return [...effects.values()]
 }

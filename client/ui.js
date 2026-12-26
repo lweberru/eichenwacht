@@ -60,7 +60,8 @@ import { activated } from './labyrinth.js'
 import { floorStatus, dungeonGuide, leaderboard, restKey, restPanel } from './records.js'
 import { editor, refreshBar, pin, picker, material } from './shortcuts.js'
 import { binding, pages } from './bindings.js'
-import { comboBadge, activeSchool, schools, combatEffects } from './martialRack.js'
+import { showBadges } from './effectBadges.js'
+import { comboBadge, activeSchool, schools } from './martialRack.js'
 import { art } from './itemArt.js'
 import { danger, frontier, camps, bastions } from './frontier.js'
 import { inventory, fillPack, stables, gearName, properties, duration } from './loadout.js'
@@ -534,26 +535,6 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   const saddle = $('#saddle'), companion = $('#companion')
   companion.innerHTML = icon('tame') + '<span></span>'
   const boons = $('#boons')
-  let boonKey = ''
-  function showEffects(state) {
-    const effects = combatEffects(state)
-    const key = effects.map(e => e.id).join(',')
-    if (key !== boonKey) {
-      boonKey = key
-      boons.innerHTML = effects.map(e =>
-        '<span data-boon="' + e.id + '" class="' + (e.warning ? 'warning' : '') + '" title="' + e.name + '">' +
-        (e.warning ? e.name : art(e.id)) + '<b></b></span>'
-      ).join('')
-    }
-    for (const [i, effect] of effects.entries()) {
-      const badge = boons.children[i]
-      const left = Math.ceil((effect.until - state.now) / 1000) + ' s'
-      if (badge.lastElementChild.textContent !== left) {
-        setText(badge.lastElementChild, left)
-        badge.setAttribute('aria-label', effect.name + ' · ' + left)
-      }
-    }
-  }
   saddle.innerHTML = icon('ride') + '<span></span>'
   const messaging = setupChat($, send, notice, icon)
   const { chat, whisper } = messaging
@@ -2107,7 +2088,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           '</div><div class="options">' +
           '<button data-go="armory">Charakter & Ausrüstung</button>' +
           '<button data-go="wardrobe">Aussehen & Kleidung</button>' +
-          '<button data-gm-open>Figuren · /admin</button>' +
+          '<button data-world-admin>Welt verwalten</button>' +
           '</div>' +
           reputation(p) +
           restPanel(state, button) +
@@ -2518,7 +2499,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (caption) setText(banner.querySelector('span'), caption)
     banner.querySelector('[data-op=endRoute]').hidden = !!p.trip
     document.body.classList.toggle('passenger', !!p.trip)
-    showEffects(state)
+    showBadges(boons, state.effects, state.now)
     const unavailable = !!(p.room || p.death || p.jail || p.trip || state.duel)
     companion.hidden = !p.pets.length || unavailable
     if (!companion.hidden) {
@@ -2755,6 +2736,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     },
     resetGuildChat,
     restoreCommands: messaging.restoreCommands,
+    closeChat: messaging.close,
+    commandRoster: messaging.commandRoster,
+    forgetRoster: messaging.forgetRoster,
     transcript: messaging.transcript,
     guildUpdate(m) {
       if (m.guildChat) {

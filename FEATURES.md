@@ -1,6 +1,6 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.23 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.24 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
@@ -8,11 +8,20 @@
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
+## Übungsziele, Weltverwaltung, Teamstatus und Musik · 1.3.24
+
+- [x] In Lichtfurt schießt der große Angriffsknopf auf die gewählte Zielscheibe, auch direkt bei Elara. Erneutes Antippen greift ebenfalls an. Die Übungspuppe bei Garrik funktioniert genauso. Hinweise erklären Waffenwahl, Reichweite und Absitzen.
+- [x] Gemeinsame Weltverwaltung in Figurenwahl und Spiel. Admins starten und beenden Ereignisse, ohne die Figur abzumelden. Vorschläge für Befehle, Gegenstände und Namen per Tab, Pfeiltasten oder Antippen.
+- [x] Persönliche Effekte rechts am Porträt und am jeweiligen Teambalken mit Restzeit. Schwächungen tragen ein rotes Minus.
+- [x] Sanfter Musikwechsel zwischen Regionen und vor und nach Gefechten. Kurze Kampfpausen lassen das Stück weiterlaufen.
+- [ ] Auf einem echten iPad das Klangbild und die Erreichbarkeit von Zielscheibe und Teamzeilen prüfen.
+
 ## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23
 
 - [x] KI-Gefährten antworten in Team, Gilde oder Region. Ein ausdrücklicher Ruf zur Orkbande hat Vorrang vor der automatischen Bosswahl. Gemeinsame Rufe bekommen eine Rückmeldung. Für neue Aufrufe wählt die KI den passenden Kanal mit menschlichen Zuhörern.
 - [x] Das Teamportal bleibt 90 Sekunden am Zauberort sichtbar. Die Reisetaste zeigt die Restzeit. KI-Mitglieder nutzen jedes Tor einmal, warten den Kampf ab und kommen auch in die passende Dungeoninstanz.
 - [x] Die Ereigniskarte hält Richtung und Meterzahl zusammen. Der Steuerkreis erfasst auch den Rand, gleichzeitige Zaubertipps vertragen leichtes Verrutschen. Grafik & Kamera zeigt den letzten langen Aussetzer auch bei ausgeblendeter Leistungsanzeige.
+- [x] 1.244 Tests bestanden. Live-Build `86a126e97e35…`, Sicherungen, Dienste, WebSocket und öffentliche Seiten geprüft.
 - [ ] Auf einem echten iPad am Torbrecher prüfen. Die Ursache des einmaligen vollständigen Hängers ist offen.
 
 ## Tiersteuerung und Chat über der Bildschirmtastatur · 1.3.22

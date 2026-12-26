@@ -22,8 +22,8 @@ const profile = {
   sleep: 15,
   weights: { ...biases('hunter'), steal: 1 },
 }
-function setup(spawns = []) {
-  const g = new Game({ spawns })
+function setup(spawns = [], rules) {
+  const g = new Game({ spawns }, rules)
   g.events.data.enabled = false
   g.attackRoll = () => 0
   g.gatherRoll = () => 0
@@ -677,8 +677,8 @@ test('Schwimmtraining bleibt ufernah und wird bei Gefahr sofort abgebrochen, auc
   assert.doesNotMatch(r.task, /Kampf/)
 })
 
-function calledParty() {
-  const t = setup()
+function calledParty(rules) {
+  const t = setup([], rules)
   const { g, p, s, join } = t
   const caller = join('Stina'), other = join('Janne')
   g.handle(caller, { op: 'team', action: 'invite', id: p.id })
@@ -853,4 +853,17 @@ test('Teamportal führt die KI in dieselbe Dungeoninstanz, anschließend nutzt s
   assert.ok(!depthAt(p) && !p.instance)
   step()
   assert.ok(!depthAt(p))
+})
+
+test('Teamleiste enthält aktiven Blutungsschaden und echte Bannerreichweite ohne Trefferblitze', () => {
+  const { g, caller, p } = calledParty({ martial: true })
+  g.war.add('N24', caller.p, caller.p, 10000, { point: { x: p.x, z: p.z } })
+  g.war.add('N01', caller.p, p, 5000, { total: 14 })
+  g.war.flash('N07', caller.p, p)
+  const list = g.teams.effects(p)
+  assert.ok(list.some(([id, , bad]) => id === 'N01' && bad))
+  assert.ok(list.some(([id]) => id === 'N24'))
+  assert.ok(!list.some(([id]) => id === 'N07'))
+  p.x += 50
+  assert.ok(!g.teams.effects(p).some(([id]) => id === 'N24'))
 })

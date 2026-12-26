@@ -158,16 +158,16 @@ export function orchestra(ctx, host, output, gain, library, notify) {
   }
   function change(area, skip = false) {
     const now = ctx.currentTime
-    const fast = combat(area) || combat(scene)
+    const fast = combat(area)
     if (bus) {
       const old = bus
       old.gain.cancelScheduledValues(now)
-      old.gain.setTargetAtTime(0, now, fast ? 0.084 : 0.31)
-      host.setTimeout(() => old.disconnect(), fast ? 800 : 2700)
+      old.gain.setTargetAtTime(0, now, fast ? 0.32 : 0.78)
+      host.setTimeout(() => old.disconnect(), fast ? 2200 : 5000)
     }
     bus = gain(room, 0)
     seatsByVoice = {}
-    bus.gain.setTargetAtTime(1, now, fast || !scene ? 0.055 : 0.24)
+    bus.gain.setTargetAtTime(1, now, !scene ? 0.055 : fast ? 0.32 : 0.78)
     next = now + 0.035
     scene = area
     pubBars.length = 0

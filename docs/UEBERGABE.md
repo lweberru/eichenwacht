@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Übungsziele, Weltverwaltung, Teamstatus und Musik · 1.3.24
+
+Bei `dummy` hält `client/strikepad.js` den Grundangriff frei. In `client/client.js` wählt der erste Tipp das Ziel, ein weiterer greift an. Andere Interaktionen bleiben über E oder direktes Antippen möglich. Serverregeln, Übungsfortschritt und Kosten bleiben unverändert.
+
+`client/gate.js` verwendet dieselben Formulare in der Figurenwahl und im Dialog `#world-admin`. Der Dialog lässt die Sitzung aktiv. `server/accounts.js` prüft die Rolle bei jeder Aktion. Die Figurenliste zur Vervollständigung liefert `server/gm.js` ausschließlich an Admins. `client/completion.js` wertet die Eingabe lokal aus. Erst Enter oder die Sendetaste führt den Befehl aus.
+
+`server/teams.js` begrenzt die Effektliste auf die eigene Figur und verbundene Teammitglieder. `client/effectBadges.js` aktualisiert die Restzeiten ohne Austausch der Zielknöpfe. Für die Musikwechsel siehe [Audio](AUDIO.md) und `tests/innMusic.test.js`.
+
 ## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23
 
 `server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. Nur direkte Anreden am Anfang einer Nachricht erreichen das Gesprächsmodell. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
@@ -127,6 +135,10 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **26. Dezember 2026** ging **1.3.23** aus [bc04283](https://github.com/lweberru/eichenwacht/commit/bc042834a4b800bf67555d83d4a50263d3a3dfec) mit Build `86a126e97e35…` live. 1.244 Tests bestanden. Sicherungen vor und nach dem Neustart per Prüfsumme bestätigt, vorherigen Spielstand isoliert geladen und geprüfte Felder verglichen. Dienste, geänderte Dateien, HTTPS, WebSocket, beide Sprachen, Handbücher und Startseiten geprüft. Abschließender OpenTofu-Plan leer.
+
+### Tiersteuerung und Chat · 1.3.22
 
 Am **26. Dezember 2026** ging **1.3.22** aus [564b366](https://github.com/lweberru/eichenwacht/commit/564b366fd714b7c0e9548d52b5ac5c1dc2a2e0db) mit Build `f50b669f48b2…` live. 1.234 Tests bestanden. In WebKit und Chromium mit simuliertem Tastaturbereich und verschobenem Bildausschnitt Kanalauswahl, Entwürfe und Versand geprüft. Im gemeldeten Querformat endete das Fenster bei 348 von 358 sichtbaren Pixeln. In der Testwelt auch mit versetztem Steuerkreis geritten und den Begleiter gerufen und eingestallt. Die Prüfung mit echter iPad-Bildschirmtastatur bleibt offen.
 

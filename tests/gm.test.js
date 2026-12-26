@@ -396,3 +396,41 @@ test('Command lists keep line breaks, repeat the normal permission checks and st
   assert.equal(p.bag.wood, 44)
   assert.equal(saves(), 2)
 })
+
+test('Tab suggestions expose only names and destinations to an active admin, without executing commands', () => {
+  const { g, account, s, saves } = setup()
+  const packet = { op: 'gm', complete: true, text: '/item Holz 50' }
+  assert.ok(gameMaster(g, {}, s, packet).gm.error)
+  assert.ok(gameMaster(g, { ...account, blocked: true }, s, packet).gm.error)
+  assert.ok(gameMaster(g, account, null, packet).gm.error)
+  const { completions } = gameMaster(g, account, s, packet).gm
+  assert.deepEqual(Object.keys(completions).sort(), ['names', 'online', 'places', 'self'])
+  assert.deepEqual(completions.names, ['Arin', 'Ada von See'])
+  assert.deepEqual(completions.online, [])
+  assert.ok(completions.places.includes('Dornhafen'))
+  assert.equal(saves(), 0)
+})
+
+test('Tab completes commands and arguments in place, including nested commands and multiword names', async () => {
+  const { completions } = await import('../client/completion.js')
+  const roster = { names: ['Ada von See'], online: ['Saline'], places: ['Dornhafen'] }
+  const complete = (text, cursor = text.length, lang = 'de') => {
+    const [option] = completions(text, cursor, roster, lang)
+    return option && text.slice(0, option.start) + option.insert + text.slice(option.end)
+  }
+  assert.equal(complete('/it'), '/item ')
+  assert.equal(complete('/item Ho'), '/item Holz ')
+  assert.equal(complete('/item Woo', 9, 'en'), '/item Wood ')
+  assert.equal(complete('/tp @sa'), '/tp @Saline ')
+  assert.equal(complete('/tp Dor'), '/tp Dornhafen ')
+  assert.equal(complete('/admin Ada v'), '/admin Ada von See ')
+  assert.equal(complete('/für Ada'), '/für Ada von See /')
+  assert.equal(complete('/for Ada von See /it'), '/for Ada von See /item ')
+  assert.equal(complete('/hilfe\n/für Ada von See /item Gluth'), '/hilfe\n/für Ada von See /item Glutharz ')
+  assert.equal(complete('/item Ho 30\n/hilfe', 8), '/item Holz 30\n/hilfe')
+  assert.equal(complete('/zauber Feuerwand au'), '/zauber Feuerwand aus ')
+  assert.equal(complete('/look Volk Wald'), '/look Volk Waldelf ')
+  assert.equal(complete('/item Holz 3'), undefined)
+  assert.equal(complete('Text /it'), undefined)
+  assert.equal(complete('/item Holz', 8), undefined)
+})

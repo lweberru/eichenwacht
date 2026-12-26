@@ -182,6 +182,14 @@ function cast(spell) {
 function send(data) {
   if (ready) transmit(data)
 }
+function practiceHint(o) {
+  const { weapon, mount, boat } = state.me
+  if (mount || boat) return 'Nur zu Fuß auf festem Boden möglich.'
+  if (weapons[weapon].group !== o.group)
+    return o.group === 'ranged' ? 'Rüste einen Bogen oder eine Armbrust aus.' : 'Wähle eine Nahkampfwaffe.'
+  if (dist(player, o) > weapons[weapon].range) return 'Geh näher heran. · ' + weapons[weapon].range + ' m'
+  if (!sight(player, o)) return 'Der Weg ist versperrt.'
+}
 function act(key, id, special) {
   if (!state) return
   const isMate = teammate(state, focus)
@@ -204,6 +212,11 @@ function act(key, id, special) {
   if (!key && id && state.entities.some(o => o.id === id && o.type === 'dummy')) {
     focus = id
     return act(1, id)
+  }
+  if (key === 1 && target?.type === 'dummy' && id === target.id) {
+    const hint = practiceHint(target)
+    if (hint) return notice(hint, 'bad')
+    if (special !== undefined) return notice('Grundangriff oder Übung im Buch wählen.')
   }
   const weapon = state.me.weapon
   const shot =
@@ -371,6 +384,13 @@ const gm = gmPanel(transmit, release, (text, tone) => {
 })
 initLanguages(transmit)
 const lobby = gate(transmit, leave, audio)
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-world-admin]') || !ready || !gm.allowed) return
+  release()
+  ui.open('')
+  ui.closeChat()
+  lobby.openWorld()
+})
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/welt')
   ws.onclose = () => {
@@ -393,10 +413,17 @@ function connect() {
     if (m.talkEnd) return setTalkNpc(null)
     if (lobby.handle(m)) {
       if (m.roster) gm.role(m.admin)
-      if (Object.hasOwn(m, 'role')) gm.role(m.role)
+      if (Object.hasOwn(m, 'role')) {
+        gm.role(m.role)
+        if (!m.role) ui.forgetRoster()
+      }
       return
     }
     if (m.gm) {
+      if (m.gm.completions) {
+        if (gm.allowed) ui.commandRoster(m.gm.completions)
+        return
+      }
       if (m.gm.remaining && gm.allowed) ui.restoreCommands(m.gm)
       return gm.receive(m.gm)
     }
@@ -429,6 +456,7 @@ function connect() {
         ui.open('')
         focus = null
         gm.close()
+        lobby.closeWorld()
         speech.stop()
       }
       if (!ready || state?.innSeat !== m.innSeat || (state?.me.death && !m.me.death) || dist(player, m.me) > 3) {
@@ -456,7 +484,7 @@ function connect() {
         admin.title = m.testing
           ? 'Test · Karte ohne Nebel · ' +
             (m.me.freeCombat ? 'Ohne Materialverbrauch im Kampf' : 'Normale Kampfkosten')
-          : 'Figuren verwalten · /admin'
+          : 'Welt verwalten'
       }
       if (aiming?.art && (aiming.weapon !== m.me.weapon || !m.artActions || m.me.death || m.me.trip ||
         m.me.jail || m.me.stunnedUntil > m.now || m.me.silencedUntil > m.now)) cancelAim()
@@ -645,7 +673,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || gm.open || editor.active || state?.me.death || state?.me.jail) return
+  if (e.defaultPrevented || lobby.managing || gm.open || editor.active || state?.me.death || state?.me.jail) return
   if (e.target.matches('input,select,textarea') || e.target.isContentEditable) {
     if (e.key === 'Escape') e.target.blur()
     if (e.key === 'Enter' && e.target.id === 'rename') $('[data-op=name]').click()
@@ -676,7 +704,7 @@ window.addEventListener('keydown', (e) => {
     ui.chat('admin')
     const line = $('#line')
     if (!line.value) line.value = '/'
-    else line.select()
+    else if (line.value !== '/') line.select()
     return
   }
   if (k === 'enter' && ui.page === 'dialogue') {
@@ -992,8 +1020,9 @@ function choose(e) {
   }
   if (o?.type === 'dummy') {
     goal = null
+    if (focus === o.id) return act(1, o.id)
     focus = o.id
-    return notice(o.name + ' anvisiert · Grundangriff oder Übung im Buch wählen.')
+    return notice(o.name + ' · ' + (practiceHint(o) || 'Erneut antippen oder Grundangriff nutzen.'))
   }
   if (o?.type === 'cow' || o?.type === 'pig' || o?.type === 'farmer') {
     if (o.type === 'farmer' && !o.hostile) return notice(o.title + ' bewacht das Vieh und die Ernte.')
@@ -1683,15 +1712,9 @@ function updateAction(arr) {
         ' Ausdauer je Hieb'
     }
   }
-  const hostile =
-    focus &&
-    state.entities.some(
-      (q) =>
-        q.id === focus &&
-        (['cow', 'pig'].includes(q.type) || species[q.type]?.dmg || q.hostile) &&
-        !q.pet,
-    )
-  const symbol = interactionIcon(state, o, hostile)
+  const selected = focus && state.entities.find(q => q.id === focus && !q.pet)
+  const hostile = selected && (['cow', 'pig'].includes(selected.type) || species[selected.type]?.dmg || selected.hostile)
+  const symbol = interactionIcon(state, o, hostile, selected)
   const pad = $('#strikepad')
   primaryButton(pad, state, symbol, msg, icon, caption)
   if (state.startPoint && pad.firstElementChild) {
@@ -1771,7 +1794,7 @@ function drawFrame(now) {
     diagnostics?.hitches.phase('hud', performance.now())
     audio.follow(player, state.weather, state.me.mount, state, view.horizontal)
     diagnostics?.hitches.phase('sound', performance.now())
-    load.style.display = 'none'
+    if (!lobby.managing) load.style.display = 'none'
   }
 }
 log(

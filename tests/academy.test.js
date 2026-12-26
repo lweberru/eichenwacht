@@ -226,3 +226,29 @@ test('Battle cries work with a dull blade. Practising an attack does not add wea
   g.handle(s, { op: 'art', art: 'N19', id: 'bear' })
   assert.equal(s.art?.id, 'N19')
 })
+
+test('At Elara’s side the selected bullseye keeps the attack button, and both weapons record impacts', async () => {
+  const { interactionIcon, primaryButton } = await import('../client/strikepad.js')
+  const { p, s, g, send, tick, teacher, target } = setup('ranged')
+  Object.assign(p, { x: teacher.x + 1.4, z: teacher.z + 0.5 })
+  p.skills.crossbow = 40
+  p.bag.crossbow = 1
+  const b = { dataset: {}, setAttribute() {} }
+  for (const [i, mode] of ['archery', 'crossbow'].entries()) {
+    send('weapon', { item: mode })
+    tick(1500)
+    const state = g.snapshot(s)
+    assert.equal(state.me.weapon, mode)
+    const selected = state.entities.find(o => o.id === target.id)
+    assert.equal(interactionIcon(state, teacher), 'chat')
+    const icon = interactionIcon(state, teacher, false, selected)
+    primaryButton({ firstElementChild: b }, state, icon, teacher.name, k => k)
+    assert.equal(b.dataset.act, '1')
+    send('act', { key: +b.dataset.act, id: selected.id })
+    assert.equal(p.artPractice?.[target.id]?.hits || 0, i)
+    const shot = g.projectiles.pending.find(q => q.at > g.now)
+    assert.ok(shot)
+    tick(shot.at - g.now)
+    assert.equal(p.artPractice[target.id].hits, i + 1)
+  }
+})

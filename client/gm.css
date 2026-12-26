@@ -1,3 +1,4 @@
+body:not(.gm-access) [data-world-admin],
 body:not(.gm-access) [data-gm-open],
 #gm [hidden] {
   display: none !important;

@@ -39,6 +39,21 @@ export function landscapeFor(area) {
   return fieldThemes[area]
 }
 
+// Let the previous battle phrase breathe between groups of enemies.
+// Menu, inn and death transitions should still take immediate priority.
+export function musicTransition() {
+  let battle, until
+  return (area, now, reset = false) => {
+    if (!reset && programs[area]?.[0].drums) {
+      battle = area
+      until = now + 2.5
+    } else if (!reset && battle && now < until && (landscapeFor(area) || area === 'depths')) {
+      return battle
+    } else battle = undefined
+    return area
+  }
+}
+
 export function sceneFor(p, state) {
   if (!p) return 'gate'
   if (state?.combat) return ['fight', 'frostFight', 'deepFight'][region(p)]

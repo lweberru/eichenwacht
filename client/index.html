@@ -45,6 +45,7 @@
           <div class="meter blue"><i></i><b>100 / 100</b></div>
           <div class="meter green"><i></i><b>100 / 100</b></div>
         </div>
+        <div id="boons"></div>
         <div id="portrait">
           <div class="art"></div>
           <span class="jewel"></span>
@@ -73,7 +74,6 @@
           <time></time>
           <span class="event-stats"><span id="boss-progress"></span><span id="boss-route"></span></span>
         </button>
-        <div id="boons"></div>
         <div data-scroll id="crew"></div>
         <aside data-scroll id="onboarding" hidden aria-label="Startpfad für neue Abenteurer"></aside>
         <aside data-scroll id="quest-tracker" hidden aria-label="Aktive Aufträge"></aside>
@@ -122,9 +122,10 @@
           <button data-channel="team" hidden>Team</button>
           <button data-channel="guild" hidden>Gilde</button>
           <button data-channel="admin" hidden>/ Befehle</button>
-          <button id="admin-chat" data-gm-open title="Figuren verwalten · /admin" hidden>Admin</button>
+          <button id="admin-chat" data-world-admin title="Welt verwalten" hidden>Admin</button>
           <button id="fold" aria-label="Schließen">×</button>
         </div>
+        <div id="command-choices" hidden></div>
         <div id="command-note" role="status" hidden></div>
         <div id="talk-banner" role="status" hidden><span></span><button type="button" id="talk-end" title="Gespräch beenden" aria-label="Gespräch beenden">×</button></div>
         <div id="stt-preview" role="status" hidden></div>
@@ -211,6 +212,7 @@
       <label><input id="start-full" type="checkbox" /> Beim Spielen im Vollbild starten</label>
       <button id="gate-full" type="button" aria-keyshortcuts="Alt+Enter" title="Vollbild · Alt + Enter">Vollbild</button>
     </div>
+    <dialog id="world-admin" aria-label="Weltverwaltung"></dialog>
     <dialog id="gm" aria-labelledby="gm-title"></dialog>
     <dialog id="stt-intro" aria-labelledby="stt-intro-title">
       <div class="stt-intro-card">

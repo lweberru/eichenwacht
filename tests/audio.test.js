@@ -213,6 +213,10 @@ test('After combat the local piece continues at its next bar. Subsequent encount
   move(location, true)
   assert.match(audio.status(), /Hufschlag/)
   move(location)
+  assert.match(audio.status(), /Hufschlag/)
+  ctx.currentTime += 3
+  tick()
+  assert.match(audio.status(), /Mondbrunnen/)
   // Two bars were already scheduled before the last interruption.
   for (let i = 1; i <= 29; i++) {
     ctx.currentTime += 3

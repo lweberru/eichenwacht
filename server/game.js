@@ -2815,6 +2815,7 @@ export class Game {
       wolfGround: p.onboarding?.active && !p.onboarding.done && !p.onboarding.dismissed ? this.wolfGround : undefined,
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
+      effects: this.teams.effects(p),
       warnings: this.hazards.zones.filter(
         (o) => samePlane(p, o) && (near(o) || dist(p, o) <= Math.max(o.r || 0, o.length || 0) + (o.counter ? 10 : 0)),
       ),

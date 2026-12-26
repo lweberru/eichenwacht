@@ -205,6 +205,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
     }
     function leave(rest = false, disconnected = false) {
       if (session) {
+        c.adminView = false
         session.voice?.close()
         session.stt?.close()
         game.leave(session, rest, disconnected)
@@ -545,7 +546,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
       refresh()
     }
     async function draft(m) {
-      const owner = c.acc,
+      const owner = c.acc, active = session,
         request = m.request
       if (!Number.isSafeInteger(request)) return fail('Ungültige Entwurfsanfrage.')
       const answer = (data) => {
@@ -555,7 +556,7 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
           owner.admin &&
           !owner.blocked &&
           c.adminView &&
-          !session
+          session === active
         )
           send({ agentDraft: { request, ...data } })
       }
@@ -573,7 +574,12 @@ export function accounts({ game, file, save, voices, stt, release, handoff, auth
     }
     function admin(m) {
       if (!c.acc?.admin) return fail('Verwaltung nur für Administratoren.')
-      if (session) return fail('Wechsle zuerst in die Figurenauswahl.')
+      if (m.action === 'close') {
+        c.adminView = false
+        return
+      }
+      if (session && (session.match || session.away || game.online.get(session.p.id) !== session))
+        return fail('Verwaltung gerade nicht verfügbar.')
       c.adminView = !['spawns', 'spawn', 'removeSpawn'].includes(m.action)
       const target =
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null

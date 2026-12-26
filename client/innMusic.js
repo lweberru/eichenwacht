@@ -1,7 +1,7 @@
 import { battles, landscapes, overtures } from './recordings.js'
 import { innPrograms } from './innPrograms.js'
 
-// One streaming element per audio context. The browser handles range requests.
+// Reuse at most two streaming elements. Only overlap them during a transition.
 // Keep only a song index and playback time for each room we have visited.
 export function innMusic(ctx, host, output, gain, notify) {
   const instrumental = gain(output, 1)
@@ -14,34 +14,45 @@ export function innMusic(ctx, host, output, gain, notify) {
   // Alternate a regional recording with an entire piece from the resident
   // orchestra. Neither fighting nor stepping out of the region resets its turn.
   const orchestraTurn = new Set()
-  let region, target, since, fading = false
+  let region, target, since, tail, spare
   function border(station) {
-    const now = ctx.currentTime
     const next = Object.hasOwn(landscapes, station) ? station : undefined
     if (next !== target) {
       target = next
-      since = now
-      if (fading && playing) volume.gain.setTargetAtTime(current.level, now, .15)
-      fading = false
+      since = ctx.currentTime
     }
-    if (!region || !next || now - since >= 2.4) {
-      region = next
-      fading = false
-    } else if (target !== region && playing && !fading && now - since >= 1.6) {
-      volume.gain.setTargetAtTime(0, now, .16)
-      fading = true
-    }
+    if (!region || !next || ctx.currentTime - since >= 2.4) region = next
     return region ?? station
   }
 
+  function unload(player) {
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
+  function finishTail() {
+    if (!tail) return
+    unload(tail.audio)
+    spare = tail
+    tail = undefined
+  }
+  // Start both envelopes on the same audio clock, only after the new
+  // stream can play. A slow or blocked stream yields to the orchestra.
+  function fadeTail(seconds) {
+    if (!tail || tail.until != null) return
+    tail.volume.gain.setTargetAtTime(0, ctx.currentTime, seconds)
+    tail.until = ctx.currentTime + 6 * seconds
+  }
   function audible(on) {
-    if (playing === on) return
+    if (playing === on && !(tail && tail.until == null)) return
     playing = on
-    instrumental.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, 0.075)
-    volume.gain.setTargetAtTime(on ? current.level : 0, ctx.currentTime, on && region ? .23 : .075)
+    const seconds = current?.blend || (on && region ? .23 : .12)
+    fadeTail(seconds)
+    instrumental.gain.setTargetAtTime(on ? 0 : 1, ctx.currentTime, seconds)
+    volume?.gain.setTargetAtTime(on ? current.level : 0, ctx.currentTime, seconds)
     notify()
   }
-  function stop() {
+  function stop(blend = 0) {
     generation++
     if (current && audio) {
       if (current.battle) {
@@ -51,13 +62,22 @@ export function innMusic(ctx, host, output, gain, notify) {
         }
       } else if (audio.readyState && !audio.ended) current.cursor.time = audio.currentTime
       audio.onended = audio.onplaying = audio.onwaiting = audio.onerror = audio.onloadedmetadata = audio.onpause = null
-      audio.pause()
-      audio.removeAttribute('src')
-      audio.load()
+      if (blend && playing && !audio.ended && !audio.paused) {
+        finishTail()
+        tail = { audio, source, volume }
+        audio = spare?.audio
+        source = spare?.source
+        volume = spare?.volume
+        spare = undefined
+        volume?.gain.setValueAtTime(0, ctx.currentTime)
+        playing = false
+      } else {
+        unload(audio)
+        audible(false)
+      }
     }
     current = undefined
     blocked = false
-    audible(false)
   }
   function play() {
     if (!current || paused || current.failed) return
@@ -79,8 +99,10 @@ export function innMusic(ctx, host, output, gain, notify) {
         return
       }
     }
-    stop()
     const battle = Object.hasOwn(battles, station)
+    const blend = !skip && current && current.station !== station && (battle || region) &&
+      (current.battle || current.landscape) ? (battle ? .38 : .95) : 0
+    stop(blend)
     const list = battle ? battles[station] : region ? [landscapes[region]] :
       station === 'gate' ? overtures : innPrograms[station]
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
@@ -93,8 +115,8 @@ export function innMusic(ctx, host, output, gain, notify) {
     const song = list[cursor.index]
     if (battle) cursor.index = (cursor.index + 1) % list.length
     const entry = {
-      station, lang, song, cursor, battle, level: region === 'market' ? .72 : .85,
-      grace: ctx.currentTime + (battle ? .2 : region ? .36 : .8),
+      station, lang, song, cursor, battle, blend, landscape: !!region, level: region === 'market' ? .72 : .85,
+      grace: ctx.currentTime + (tail && !tail.until ? 1.8 : battle ? .2 : region ? .36 : .8),
     }
     current = entry
     const path = song.path || './innSongs/' + song.id + lang + '.mp3'
@@ -115,6 +137,7 @@ export function innMusic(ctx, host, output, gain, notify) {
       audio.onplaying = () => { if (current === entry && !paused && !audio.paused) audible(true) }
       audio.onwaiting = () => {
         if (current !== entry) return
+        if (!playing && ctx.currentTime < entry.grace) return
         if (playing) entry.grace = 0
         audible(false)
       }
@@ -160,6 +183,7 @@ export function innMusic(ctx, host, output, gain, notify) {
     if (paused === value) return
     paused = value
     if (paused) {
+      finishTail()
       audio?.pause()
       audible(false)
     } else play()
@@ -185,14 +209,23 @@ export function innMusic(ctx, host, output, gain, notify) {
       return !!region && orchestraTurn.delete(region)
     },
     schedule(station, lang) {
+      if (tail?.until <= ctx.currentTime) finishTail()
       // Crossing the snow line while chasing an enemy must not restart
       // the stream. Dungeon transitions can still switch immediately.
       if (current?.battle && current.station !== 'deepFight' &&
           (station === 'fight' || station === 'frostFight')) station = current.station
       station = border(station)
       if (station == null || orchestraTurn.has(region)) {
-        if (current) stop()
+        if (current) {
+          const blend = current.battle || current.landscape ? .85 : 0
+          stop(blend)
+          if (tail) {
+            fadeTail(blend || .2)
+            instrumental.gain.setTargetAtTime(1, ctx.currentTime, blend || .2)
+          }
+        }
       } else select(station, lang)
+      if (tail && tail.until == null && !playing && current && ctx.currentTime >= current.grace) audible(false)
       // Avoid a stray instrumental downbeat on a fast stream or a track change.
       return playing || !!(current && !current.failed && !blocked && ctx.currentTime < current.grace)
     },
@@ -200,6 +233,9 @@ export function innMusic(ctx, host, output, gain, notify) {
     title: () => playing ? current.song[current.lang] + (current.song.path ? '' : ' · CHiAKi') : '',
     dispose() {
       stop()
+      finishTail()
+      spare?.source.disconnect()
+      spare?.volume.disconnect()
       source?.disconnect()
       volume?.disconnect()
       instrumental.disconnect()

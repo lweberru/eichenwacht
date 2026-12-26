@@ -297,3 +297,24 @@ test('Addressing nearby NPCs by voice opens a private conversation, accepts/turn
   g.dialogue.checkTalk(s)
   assert.equal(s.talkNpc, null)
 })
+
+test('Zeitboni und Schwächungen erreichen nur Teammitglieder ohne private Kampfdaten', () => {
+  const { g, a, b, c } = setup()
+  g.handle(a.s, { op: 'team', action: 'invite', id: b.p.id })
+  if (b.s.invite) g.handle(b.s, { op: 'team', action: 'accept', id: b.s.invite.id })
+  const end = g.now + 12345
+  Object.assign(b.p, { x: 120, ward: end, lifeflow: { until: end, source: 'private' }, ironhide: end,
+    suppressedUntil: end, rootUntil: end, stunnedUntil: g.now - 1 })
+  const member = () => g.teams.snapshot(a.s).members.find(q => q.id === b.p.id)
+  const own = g.snapshot(b.s).effects
+  assert.deepEqual(member().effects, own)
+  assert.ok(own.some(([id]) => id === 'ward'))
+  assert.ok(own.some(([id]) => id === 'lifeflow'))
+  assert.ok(own.some(([id]) => id === 'ironhide'))
+  assert.ok(own.some(([id, until, bad]) => id === 'F18' && until === end && bad))
+  assert.ok(!own.some(([id]) => id === 'stun'))
+  assert.ok(!JSON.stringify(own).includes('private'))
+  assert.ok(!g.teams.snapshot(c.s)?.members.some(q => q.id === b.p.id))
+  g.now = end
+  assert.equal(member().effects, undefined)
+})

@@ -289,3 +289,24 @@
   text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
 #labels .tag.chat-bubble.region { color: #93ebff; }
+
+#command-choices:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 3px 0;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+}
+#command-choices > * { flex: none; white-space: nowrap; }
+#command-choices span { color: #dec692; font-size: 12px; }
+#command-choices button {
+  min-height: 36px;
+  padding: 4px 8px;
+  background: #19232d;
+  border: 1px solid #6d593b;
+  border-radius: 6px;
+  color: #f0dfc0;
+}
+#command-choices button:first-of-type { background: #194945; border-color: #92dec8; color: white; }

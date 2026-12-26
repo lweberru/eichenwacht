@@ -171,6 +171,13 @@ python3 tools/audio/foley.py client/foley
 - [x] [Tests](../tests/foley.test.js) zu Richtungswechsel, abgeschlossenen Zellen, Kontaktzeiten, Untergründen, Varianten, Ladelücken und Prioritäten. In Chromium und WebKit mit 60 Angriffen, Kreaturenrufen und Weltenbeben gleichzeitig maximal 14 Gruppen, nach dem Ausklang wieder null. Aufnahmen aus dem Spielmischer als A/B-Vergleich angehört. Den Schrittpegel gesenkt und das Glockenmotiv des Eiszaubers wieder aufgenommen.
 - [x] A/B-Hörprobe am 25. Dezember abgenommen. Die separate Prüfung auf Lautsprechern und Kopfhörern folgt in H05. Der private [Vergleich](#h05--integration-geräte-und-freigabe) im Arbeitsbereich liegt unter `H04/Klangvergleich.html` und `H04/Vergleich.mp3`. Die MP3 spielt den bisherigen Ton 18 Sekunden, nach einer Sekunde Pause folgt die neue Mischung mit denselben Ereignissen. Die Einzeldateien messen −23,3 und −23,2 LUFS.
 
+## Übergänge zwischen Regionen und Kämpfen · 1.3.24
+
+- [x] Kurze Gebietswechsel unter 2,4 Sekunden bleiben ohne Wechsel des regionalen Stücks. Nach Gefechten hält `musicTransition` die Kampfmusik noch bis zu 2,5 Sekunden.
+- [x] `client/innMusic.js` verwendet höchstens zwei Medienelemente für die Überblendung. Das bisherige Stück läuft während des Ladens weiter. Beim Start des neuen Stücks blenden beide auf derselben Audiouhr. Dauert das Laden beim Wechsel länger als 1,8 Sekunden, übernimmt vorübergehend das Orchester.
+- [x] Chromium und WebKit mit echten Aufnahmen auf überlappende Wiedergabe geprüft. Zusätzlich Tests für langsames Laden, schnelle Wechsel und Freigabe des alten Streams.
+- [ ] Hörprüfung auf dem iPad bei Gebietswechsel und mehreren Gegnergruppen.
+
 ## Orts- und Landschaftsmusik · 1.3.9
 
 | Aufnahme | Dauer | Einsatz |
@@ -183,7 +190,7 @@ python3 tools/audio/foley.py client/foley
 | Lichter im Moor | 90 s | Moor sowie Wald und offenes Land bei Nacht |
 
 - [x] Fünf neue instrumentale Aufnahmen in [der Titelliste](../client/recordings.js) mit deutschen und englischen Namen. In der Reihenfolge der Tabelle nach Lichtfurt gelten feste Pegelkorrekturen von +3, +2,9, +2,5, +4,2 und +12,3 dB. Die letzten fünf Sekunden klingen aus. Im MP3-Export −18,4 bis −19,1 LUFS, im ruhigeren Moor −21,9 LUFS. Der höchste gemessene Spitzenpegel liegt bei −1,9 dBTP.
-- [x] [Ortsauswahl](../client/music.js) für alle sieben Orte samt Vierteln. [Abspieler](../client/innMusic.js) mit einem gemeinsamen Medienelement für Anmeldung, Ortsmusik und Schänken. Beim Wechsel zwischen zwei Themen wartet das Spiel 1,6 Sekunden, blendet dann aus und wechselt ab 2,4 Sekunden. Bei einer Rückkehr nimmt es die gespeicherte Position wieder auf. Kampf, Wirtshaus und Verlies warten nicht auf diese Frist.
+- [x] [Ortsauswahl](../client/music.js) für alle sieben Orte samt Vierteln. [Abspieler](../client/innMusic.js) damals mit einem gemeinsamen Medienelement für Anmeldung, Ortsmusik und Schänken. Beim Wechsel zwischen zwei Themen wartet das Spiel 1,6 Sekunden, blendet dann aus und wechselt ab 2,4 Sekunden. Bei einer Rückkehr nimmt es die gespeicherte Position wieder auf. Kampf, Wirtshaus und Verlies warten nicht auf diese Frist.
 - [x] Aufnahme und [arrangiertes Stück](../client/orchestra.js) wechseln sich ab. Bei Ladeproblemen übernimmt das lokale Programm. Wirtshäuser, Boss und Verlies behalten eigene Musik. Der Hörraum lädt beim Öffnen noch keine Aufnahmen.
 - [ ] Für die Geräteprüfung in Lichtfurt beginnen, die Stadtgrenze kurz queren und wieder umdrehen. Danach in Wald und Moor reisen. Kampf beginnen, zurückkehren, Titel wechseln, Wirtshaus besuchen, Sprache wechseln. Dabei besonders auf Lautstärke und Aussetzer achten.
 
@@ -213,7 +220,7 @@ Die langfristige Größenordnung von 40 bis 60 Stücken, 2 bis 3 Stunden Musik, 
 | Verliese | Die Gruftwache · 90 s | Aschenschwur · 90 s |
 
 - [x] Die [Titelliste](../client/recordings.js) versorgt Spiel und Hörraum auf Deutsch und Englisch. Sechs KI-generierte Instrumentalstücke mit Sound. Die leisen Abschnitte von „Die Dornengarde“ und „Aschenschwur“ wurden angehoben, die Pause in „Frostspeere“ gekürzt und alle Enden ausgeblendet. Stereo mit 48 kHz, MP3 mit variabler Bitrate, 11,76 MiB insgesamt. Gemessen −19,33 bis −18,76 LUFS und höchstens −3,40 dBTP.
-- [x] [Spielton](../client/sound.js) nutzt die bisherigen drei Kampfregionen. [Abspieler](../client/innMusic.js) verwendet ein gemeinsames Medienelement, keine zusätzliche dekodierte Musikbank. Erst bei Kampfbeginn lädt das benötigte Stück. Ein Wechsel über die Schneegrenze innerhalb desselben Kampfes lässt es weiterlaufen. Der Wurzelkönig behält Vorrang. Beim Laden seiner Spuren startet kein zusätzlicher Abruf einer Kampfaufnahme.
+- [x] [Spielton](../client/sound.js) nutzt die bisherigen drei Kampfregionen. [Abspieler](../client/innMusic.js) verwendete damals ein gemeinsames Medienelement, keine zusätzliche dekodierte Musikbank. Erst bei Kampfbeginn lädt das benötigte Stück. Ein Wechsel über die Schneegrenze innerhalb desselben Kampfes lässt es weiterlaufen. Der Wurzelkönig behält Vorrang. Beim Laden seiner Spuren startet kein zusätzlicher Abruf einer Kampfaufnahme.
 - [x] Automatischer Wechsel am Stückende, beim nächsten Kampf und über „Nächstes Stück“. Getrennte Abspielpositionen pro Titel im Arbeitsspeicher. Weniger als sechs Sekunden Restzeit führen beim nächsten Einsatz zum Neustart. Keine Änderung an Spielständen. Der Rückfall auf die bisherigen Arrangements ist nach 200 ms Ladefrist oder bei einem Fehler möglich.
 - [x] Mit Chromium und WebKit alle sechs Titel einzeln angespielt und den Weg von der Ortsmusik über Kampf, Verlies und Wurzelkönig zurück geprüft. Bei verzögertem Abruf der „Dornengarde“ war „Jagd im Farn“ am Ausgang messbar. Bei HTTP 404 für „Überfall an der Furt“ spielte „Hufschlag“. Der Hörraum lädt beim Öffnen keine MP3s.
 - [ ] Geräteprüfung bei hoher Grafikstufe. Mehrere kurze Gefechte, ein längerer Kampf mit Flächenzaubern und eine Bosswarnung auf Lautsprechern und Kopfhörern. Bei Aussetzern die Leistungsanzeige innerhalb von 30 Sekunden festhalten.

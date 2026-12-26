@@ -14,8 +14,8 @@ export const landscapes = {
   mist: { path:'./recordings/mist.mp3', de:'Lichter im Moor', en:'Lights on the Moor' },
 }
 
-// Same keys as the three combat programmes in music.js. Stream only the
-// current recording. The local arrangements remain available offline.
+// The three combat programmes in music.js also supply the offline fallback.
+// Only a transition overlaps two recordings.
 export const battles = {
   fight: [
     { path:'./recordings/thorn.mp3', de:'Die Dornengarde', en:'The Thorn Guard' },
