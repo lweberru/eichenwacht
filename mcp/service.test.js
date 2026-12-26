@@ -97,19 +97,35 @@ for (const role of ['mcp_player', 'mcp_reader'])
       assert.equal(page.headers.get('referrer-policy'), 'strict-origin')
       const cookie = page.headers.get('set-cookie').split(';')[0]
       const request = (await page.text()).match(/name="request" value="([^"]+)"/)[1]
-      const approve = (cookie, extended, source = origin) =>
+      const other = (await authorize()).headers.get('set-cookie').split(';')[0]
+      assert.notEqual(cookie.split('=')[0], other.split('=')[0])
+      const approve = (cookie, extended, source = origin, form = request, code = pair) =>
         fetch(origin + '/mcp-consent', {
           method: 'POST',
           headers: { cookie, origin: source },
-          body: new URLSearchParams({ pair, request, choice: 'allow', extended }),
+          body: new URLSearchParams({ pair: code, request: form, choice: 'allow', extended }),
           redirect: 'manual',
         })
       const validRole = role === 'mcp_reader' ? 'yes' : 'no'
-      assert.equal((await approve('', validRole)).status, 403)
+      async function denied(response, id, status = 403) {
+        assert.equal(response.status, status)
+        const message = await response.text()
+        assert.ok(message.includes(id))
+        for (const secret of [pair, request, cookie]) assert.ok(!message.includes(secret))
+      }
+      await denied(await approve(cookie, validRole, origin, 'stale'), 'MCP-01')
       for (const source of ['null', 'https://other.example'])
-        assert.equal((await approve(cookie, validRole, source)).status, 403)
-      assert.equal((await approve(cookie, role === 'mcp_reader' ? 'no' : 'yes')).status, 403)
-      return approve(cookie, validRole)
+        await denied(await approve(cookie, validRole, source), 'MCP-02')
+      for (const missing of ['', other])
+        await denied(await approve(missing, validRole), 'MCP-03')
+      await denied(await approve(cookie, validRole, origin, request, 'short'), 'MCP-04', 400)
+      await denied(await approve(cookie, role === 'mcp_reader' ? 'no' : 'yes'), 'MCP-05')
+      const result = await approve(other + '; ' + cookie, validRole)
+      if (result.status === 303) {
+        assert.ok(result.headers.get('set-cookie').startsWith(cookie.split('=')[0] + '=;'))
+        await denied(await approve(cookie, validRole), 'MCP-01')
+      } else await denied(result, 'MCP-06')
+      return result
     }
     const redirect = await consent()
     assert.equal(redirect.status, 303)

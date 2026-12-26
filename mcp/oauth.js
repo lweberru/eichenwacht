@@ -7,6 +7,8 @@ import {
   InvalidClientMetadataError,
 } from '@modelcontextprotocol/sdk/server/auth/errors.js'
 
+// Each authorization must survive another tab starting a separate flow.
+const cookieName = (id) => '__Host-ewgrant-' + id
 const token = () => randomBytes(32).toString('base64url')
 const digest = (value) => createHash('sha256').update(value).digest('hex')
 const now = () => Math.floor(Date.now() / 1000)
@@ -96,7 +98,7 @@ export function oauth(path, resource, read) {
       const id = token(),
         cookie = token()
       pending.set(id, { ...params, client: client.client_id, cookie, until: now() + 600 })
-      res.cookie('__Host-ewgrant', cookie, {
+      res.cookie(cookieName(id), cookie, {
         httpOnly: true,
         secure: true,
         sameSite: 'lax',
@@ -114,7 +116,7 @@ export function oauth(path, resource, read) {
         <h1>Eichenwacht</h1><h2>Lesezugriff erlauben?</h2>
         <p>Empfänger der Freigabe<br><strong>${escape(params.redirectUri)}</strong></p>
         <p>Nur bei einem selbst gestarteten Verbindungsversuch bestätigen. Deine KI kann Spielregeln, Gegenstände und Rezepte nachschlagen. Sie kann keine Spielaktionen ausführen.</p>
-        <p>Erstelle unter <a href="/spielen" target="_blank" rel="noopener noreferrer">Anmelden → Figurenwahl → KI verbinden · MCP</a> einen Einmalcode. Niemals das Spielpasswort hier eingeben.</p>
+        <p>Für Spielwissen erstelle unter <a href="/spielen" target="_blank" rel="noopener noreferrer">Anmelden → Figurenwahl → KI verbinden · MCP</a> einen Einmalcode. Bei einem Code aus der Homepage-Statistik aktiviere unten den erweiterten Lesezugang. Das Formular gilt zehn Minuten. Niemals das Spielpasswort hier eingeben.</p>
         <form method="post" action="/mcp-consent"><input type="hidden" name="request" value="${id}">
         <label>Einmalcode<input name="pair" autocomplete="one-time-code" maxlength="24" required></label>
         <details><summary>Erweiterter Lesezugang für Admins</summary>
@@ -165,36 +167,39 @@ export function oauth(path, resource, read) {
     },
   }
   function consent(req, res) {
+    const fail = (id, message, status = 403) =>
+      res.status(status).type('text').send(`Eichenwacht · ${id}\n\n${message}\n\nBei Rückfragen reicht die Fehlerkennung. Bitte keine Codes oder Links weitergeben.`)
     const grant = pending.get(req.body?.request)
-    if (
-      !grant ||
-      grant.until <= now() ||
-      req.get('origin') !== resource.origin ||
-      !req.headers.cookie?.split(/; */).includes('__Host-ewgrant=' + grant.cookie)
-    )
-      return res.sendStatus(403)
+    if (!grant || grant.until <= now())
+      return fail('MCP-01', 'Diese Freigabe ist abgelaufen oder bereits abgeschlossen. Starte die Verbindung in deiner KI neu. Das Formular gilt zehn Minuten.')
+    if (req.get('origin') !== resource.origin)
+      return fail('MCP-02', 'Die Herkunft des Formulars konnte nicht bestätigt werden. Öffne die Freigabe direkt in einem normalen Browserfenster auf eichenwacht.klue.de und starte die Verbindung neu.')
+    const name = cookieName(req.body.request)
+    if (!req.headers.cookie?.split(/; */).includes(name + '=' + grant.cookie))
+      return fail('MCP-03', 'Das Sitzungscookie fehlt oder passt nicht. Erlaube Cookies für eichenwacht.klue.de und starte die Verbindung neu. Bleibe bis zur Bestätigung im selben Browserfenster.')
     const target = new URL(grant.redirectUri)
     if (grant.state) target.searchParams.set('state', grant.state)
     if (req.body.choice === 'deny') target.searchParams.set('error', 'access_denied')
     else {
       const raw = req.body.pair
       if (req.body.choice !== 'allow' || typeof raw !== 'string' || raw.length !== 24)
-        return res.sendStatus(400)
+        return fail('MCP-04', 'Der Einmalcode muss 24 Zeichen lang sein. Gehe zurück und kopiere den vollständigen Code.', 400)
       const role = req.body.extended === 'yes' ? 'mcp_reader' : 'mcp_player'
       const reader = read().grants.find(
         (g) => g.role === role && g.until > Date.now() && g.hash === digest(raw),
       )
-      if (
-        !reader ||
-        !db.prepare('INSERT OR IGNORE INTO used VALUES(?,?)').run(reader.id, now() + 1200).changes
-      )
-        return res.status(403).send('Einmalcode ungültig oder abgelaufen. Bitte erneut verbinden.')
+      if (!reader)
+        return fail('MCP-05', role === 'mcp_reader'
+          ? 'Für den erweiterten Zugang brauchst du einen aktuellen Code aus der Homepage-Statistik. Gehe zurück und verwende den neuesten Code für diesen Zugang.'
+          : 'Prüfe den Code und die Zugangsart. Bei einem Code aus der Homepage-Statistik musst du unter „Erweiterter Lesezugang für Admins“ das Kästchen aktivieren. Für reines Spielwissen nutze den Code aus der Figurenwahl.')
+      if (!db.prepare('INSERT OR IGNORE INTO used VALUES(?,?)').run(reader.id, now() + 1200).changes)
+        return fail('MCP-06', 'Dieser Code wurde schon eingelöst. Für eine neue Verbindung erstelle einen neuen Einmalcode.')
       const code = token()
       codes.set(digest(code), { ...grant, reader: reader.id, until: now() + 90 })
       target.searchParams.set('code', code)
     }
     pending.delete(req.body.request)
-    res.clearCookie('__Host-ewgrant', { secure: true, path: '/' })
+    res.clearCookie(cookieName(req.body.request), { secure: true, path: '/' })
     res.redirect(303, target.href)
   }
   return {
