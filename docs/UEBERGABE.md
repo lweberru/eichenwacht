@@ -216,6 +216,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.36** aus [8cc7495](https://github.com/lweberru/eichenwacht/commit/8cc749554a967f7beb4f1460342c74f0c731e92e) mit Build `755900d5fdbf…` live. [Runenkunst R08–R12](RUNENKUNST.md) umfasst acht mythische Runen, Bossfragmente, Werkstattanimation, eigene Grafikoption und Werkstattaufträge der KI. Alle 1.343 Tests bestanden. 128 simulierte Bosskämpfe und 576 Duelle sind dokumentiert. Auf Rang 50 den Bogen gegen Magie in menschlichen Duellen nachprüfen. Die Klassen- und Bosswerte blieben unverändert.
+
+Spielstände vor und nach dem Update mit Prüfsummen gesichert. Isolierte Ladeprobe, Vergleich der geprüften Spielstandfelder, Dienste, HTTPS und WebSocket, Clientdateien, 3D-Vergleich und Handbuch auf Deutsch und Englisch erfolgreich geprüft. Die Prüfsummen des aktiven Pakets und der zwei Vorgänger stimmen. Auf dem Systemlaufwerk sind rund 10,9 GiB frei. Abschließender OpenTofu-Plan leer. Ausstehend sind der Test am iPad Air, menschliche Gruppen und die tatsächliche Zeit bis zur ersten mythischen Rune.
+
+### Vorherige Veröffentlichung 1.3.35
+
 Am **26. Dezember 2026** gingen **1.3.35** mit Build `cf2756dd6635…` und der unabhängige MCP-Dienst **1.1.0** aus [8163932](https://github.com/lweberru/eichenwacht/commit/8163932252d5478b5c4de1c33b2e8ef0ab1b9deb) live. Der Stand enthält die Runeneffekte aus 1.3.34. Alle 1.333 Spieltests und die Handbuchprüfung bestanden. Beide OAuth-Rollen lokal mit dem SDK einschließlich Widerruf, Tokenwechsel und direkter Ablehnung aller fünf erweiterten Werkzeuge für Spieler geprüft. Browserprobe mit isolierter Welt für persönliche und benannte Freigabe. Der Wissensstand enthält 306 Gegenstände und 976 Einträge.
 
 Spielstand vor und nach dem Wechsel gesichert, Prüfsummen, Ladeprobe, geprüfte Konten- und Figurenfelder sowie bisherige Statistikzähler erfolgreich verglichen. Live geprüft wurden Dienste, Datenträger, WebSocket, Webseiten, MCP-Link in beiden Sprachen, OAuth-Metadaten, Ablehnung anonymer Anfragen sowie der aktuelle schreibgeschützte Export. Der MCP-Systembenutzer hat keinen Lesezugriff auf die Weltdatei. Abschließender OpenTofu-Plan leer. Ein persönlicher OAuth-Durchlauf mit Dot steht aus. [Anleitung](../mcp/README.md)

@@ -12,6 +12,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 
 - [x] [Runenkunst R08–R12](docs/RUNENKUNST.md) mit acht Bosskräften, sechs Güten, Fragmenten pro Figur, Pechschutz, Taron, Ritual bei Tharion, Adminvorschau und KI-Werkstattbesuchen. Die Wurfchancen für Ringe bleiben gleich.
 - [x] [3D-Vergleich](https://eichenwacht.klue.de/#runen), einstellbare Leuchteffekte, überspringbare Verschmelzung und zweisprachige Erklärung. 128 simulierte Bosskämpfe und 576 Duelle. Die Vergleichstabelle steht im Konzept.
+- [x] 1.3.36 mit Build `755900d5fdbf…` live. Alle 1.343 Tests bestanden. Lokale Vorschau in Chromium und WebKit, Sicherungen und Spielstandvergleich, Dienste, HTTPS, WebSocket, Clientdateien und beide Sprachfassungen geprüft. Abschließender OpenTofu-Plan leer.
 - [ ] Wirkung und Bildzeiten auf dem iPad Air prüfen. Bei Duellen auf Rang 50 mit menschlichen Spielern besonders Bogen gegen Magie beobachten.
 
 ## MCP 1.1.2 · 26. Dezember 2026
