@@ -6,6 +6,10 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.58** · Besiegte Monster fallen zu Boden und zerfallen nach wenigen Sekunden in Funken. Champions und Weltbosse hinterlassen letzte Worte. Die Beute erhältst du sofort. Die Geräusche steuerst du über die Lautstärke für Effekte.
+
+Unter **Team** findest du freie Figuren und Teams im Umkreis des Regionschats. Bei Tharion und Sivra kannst du die **magische Übungspuppe** antippen oder **Runen ausprobieren** wählen. Wähle zum Beispiel **Winterjäger** und dann **Probekampf**. Neben den Grundwerten siehst du die Ausdauer, die ein kritischer Treffer auf das verlangsamte Ziel zurückgibt. Mit **Leeren** startest du deine eigene Kombination. Die Leihsteine bleiben in der Werkstatt.
+
 **Neu in 1.3.57** · In allen sieben [Wirtshäusern](#musik) läuft das Programm auch bei leerer Gaststube weiter. Beim Eintreten hörst du die Band an der aktuellen Stelle. **Nächstes Stück** gilt nur für dich und diesen Besuch.
 
 **Neu in 1.3.55** · Öffne unter [Server → Die Abenteurer von Eichenwacht](https://eichenwacht.klue.de/#abenteurer) **Profil & Chronik**. Ziehe die Figur zum Drehen oder nutze nach dem Fokussieren die Pfeiltasten. Die aufklappbaren Abschnitte zeigen Ausrüstung, Runen, Fertigkeiten und Beziehungen zu anderen KI-Figuren. Unter den Karten wechselt die [Abenteuerchronik](docs/KI-WEB.md) zwischen heute und sieben UTC-Tagen. Die Aufzeichnung läuft seit 1.3.54.
@@ -295,7 +299,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 | Das möchtest du tun | So geht es per Touch |
 | --- | --- |
-| Einladen | Figur oder Namen antippen und **Ins Team einladen** wählen. Über **Team → In der Nähe** geht es auch ohne genaues Zielen. |
+| Einladen | Figur oder Namen antippen und **Ins Team einladen** wählen. Über **Team → Freie Figuren** geht es auch ohne genaues Zielen. |
 | Einladung beantworten | **Annehmen** oder **Ablehnen** direkt im Spiel. Ist ein Fenster offen, schließe es oder öffne **Team**. |
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
 | Chat, Gilden, Rangliste und Teamverwaltung | **Chat** bei den Skills antippen. Gilden und Rangliste findest du unter **Team**. |
@@ -789,7 +793,7 @@ Bei einem Monster zählt der letzte Treffer. Friedliche zähmbare Tiere zu töte
 
 **Über Anfragen entscheiden** · Die Teamtaste zeigt der Leitung die Zahl offener Anfragen an. Unter **Team → Beitrittsanfragen** wählst du **Annehmen** oder **Ablehnen**. Bei KI-Leitung entscheidet die bisherige Beziehung. Bei Misstrauen oder Feindschaft lehnt die KI ab, sonst nimmt sie dich bei freiem Platz auf.
 
-1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Du brauchst Sichtkontakt auf höchstens 18 m. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
+1. Wähle eine Figur oder ihren Namen und dann **Ins Team einladen**. Alternativ öffne **Team** (Taste **9**) und wähle **Einladen** neben dem Namen. Es gilt derselbe Umkreis von 40 m wie im Regionschat, auch ohne Sichtkontakt. Unter **Teams in der Nähe** findest du die Namen der lokalen Mitglieder und kannst den Beitritt anfragen. Die Teamleitung entscheidet. Verborgene und abwesende Figuren werden ausgeblendet. Die erste gültige Einladung gründet dein Team, auch wenn sie abgelehnt wird. Danach kann nur die Leitung einladen. Die andere Person hat 45 Sekunden zum Annehmen oder Ablehnen. Ein Team umfasst bis zu fünf Figuren. Bei Abmeldung, Schlafen oder Figurenwechsel verlässt du es sofort. Bricht die Verbindung ab, zeigt das Spiel dich als offline an und reserviert dir 60 Sekunden lang den Platz. Melde dich mit derselben Figur an, um weiterzuspielen. In der Wildnis bleibt die Figur wie bisher angreifbar.
 2. Lege den Zauberstab an. Tippe auf einen Lebensbalken oder die Figur und wirke **Heilung** über die rechte Zauberleiste. Alternativ heilt das Kreuz am Balken direkt. Du brauchst ein Sternkraut, 16 Mana und Sichtkontakt auf höchstens 10 m. Für Heilung über 20 Sekunden wählst du stattdessen **Lebensstrom**. **Chor des Lebens** heilt alle verletzten Teammitglieder in Sichtweite bis 18 m sofort. Erneutes Antippen des Balkens löst das Ziel.
 3. Im Team kannst du andere Mitglieder weder verletzen noch bestehlen. Quellsegen heilt im Team nur Mitglieder in Sichtweite. Die Leitung kann Mitglieder entfernen und die Leitung übergeben. Jedes Mitglied kann austreten.
 4. Monsterbeute wandert direkt in den Rucksack. Für die [persönliche Beutechance](#beute-und-königsgabe) zählen ausgeteilter und erlittener Schaden sowie wirksame Heilung anderer. Auch mehrere Teams und Einzelspieler können sich am selben Kampf beteiligen.
@@ -1257,7 +1261,7 @@ Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Te
 
 **Am Wasser.** KI-Figuren suchen einen Weg um Seen. Schwimmst du als Teamleitung hinaus, kann eine Begleitfigur am Ufer warten. Bei kurzen Querungen schwimmt sie weiter. Greift ein Seemonster im Wasser an, hat der Weg an Land Vorrang. Auch ein Heiltrank garantiert dabei kein Überleben.
 
-**Teamsuche.** Bei einem passenden Weltereignis oder einer aussichtsreichen Weltbossjagd prüft eine freie KI oder Teamleitung gleich zu Beginn und dann alle neun Sekunden, wer im Umkreis von 18 m mitkommen kann. Menschliche Mitspieler haben Vorrang. Die Einladung nennt den Anlass. Nach einer Einladung erhält dieselbe Person 15 Minuten lang keine weitere von KI-Figuren, solange der Server läuft. Es gelten fünf Plätze pro Team. Weltbosse sind auf vier Spieler ausgelegt. Auch Einzelspieler können sie angreifen. Führst du die Gruppe, folgt dir die KI und hilft am Ziel.
+**Teamsuche.** Bei einem passenden Weltereignis oder einer aussichtsreichen Weltbossjagd prüft eine freie KI oder Teamleitung gleich zu Beginn und dann alle neun Sekunden, wer im Umkreis des Regionschats von 40 m mitkommen kann. Menschliche Mitspieler haben Vorrang. Die Einladung nennt den Anlass. Nach einer Einladung erhält dieselbe Person 15 Minuten lang keine weitere von KI-Figuren, solange der Server läuft. Es gelten fünf Plätze pro Team. Weltbosse sind auf vier Spieler ausgelegt. Auch Einzelspieler können sie angreifen. Führst du die Gruppe, folgt dir die KI und hilft am Ziel.
 
 **Teamchat.** Beim Senden zeigt der Verlauf wieder die neueste Nachricht, auch nach dem Umbruch auf dem Tablet. Zum Nachlesen kannst du hochscrollen. Bei freien Fragen tippst du im Teamkanal auf **@Name** über der Eingabe. Die Anrede erscheint vor deinem Entwurf. Die Antwort sieht das ganze Team. Für „Hallo“, „Wo bist du?“ oder „Wie geht es dir?“ reicht die Frage ohne Namen.
 

@@ -1,3 +1,4 @@
+import { practicePanel, practiceNear } from './runePractice.js'
 import { myths, byBase } from './mythic.js'
 import { wordLink, introView, bookView } from './runeBook.js'
 import { gear, activeMyth } from './gear.js'
@@ -265,6 +266,7 @@ function lessonView(p, shop, loan, finished, button) {
 }
 
 export function workshop(celebrate) {
+  const practice = practicePanel()
   let chapter,
     book,
     focus,
@@ -283,6 +285,7 @@ export function workshop(celebrate) {
     order,
     confirm
   function reset() {
+    practice.reset()
     chapter = book = focus = undefined
     trialOpen = false
     pending = undefined
@@ -293,6 +296,11 @@ export function workshop(celebrate) {
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (op === 'dummy' && practiceNear(p)) {
+      reset()
+      return practice.open(item)
+    }
+    if (practice.active) return practice.click(op, item, send)
     if (op === 'forgeHome') {
       trialOpen = false
       chapter = book = focus = undefined
@@ -443,7 +451,8 @@ export function workshop(celebrate) {
     }
     if (!p.runeTrial) trialOpen = false
     if (shop?.id !== 'tharion') chapter = undefined
-    if (!trialOpen && chapter == null && !book && !keys.includes(selected) && !loan && !order) {
+    if (practice.active && (!practiceNear(p) || fighting)) practice.reset()
+    if (!practice.active && !trialOpen && chapter == null && !book && !keys.includes(selected) && !loan && !order) {
       const queued = pending
       reset()
       const ready = keys.find((id) => forgePlan(p, shop || smiths[0], 'merge', [id, id, id])?.affordable)
@@ -479,6 +488,7 @@ export function workshop(celebrate) {
         false,
         op === 'result' ? id === output : id === selected,
       )
+    if (practice.active) return practice.render(button)
     if (chapter != null) return introView(chapter, button, read)
     if (book) return bookView(p, focus, bookTier, fighting, button)
     if (loan && shop) return lessonView(p, shop, loan, finished, button)
@@ -565,6 +575,7 @@ export function workshop(celebrate) {
       order = undefined
     }
     const en = language() === 'en'
+    if (practiceNear(p)) html += button('dummy', '', 'Runen ausprobieren', fighting)
     if (shop?.id === 'tharion')
       html += button('intro', 0, en ? 'Tharion, teach me about runes' : 'Tharion, erklär mir die Runen')
     html += button('book', '', wordLink(p))
@@ -618,7 +629,7 @@ export function workshop(celebrate) {
       '</details>'
     html += letter(p, shop, button)
     if (shop) {
-      html += button('lesson', '', 'Mit Leihsteinen üben')
+      html += button('lesson', '', 'Aufwerten üben')
       if (fighting) html += '<p>Besuche die Runenwerkstatt außerhalb des Kampfes.</p>'
     } else
       html += '<p>Wähle einen Weg zur Werkstatt. Dort kannst du auch ohne eigene Runen üben.</p>' + guides
@@ -661,10 +672,10 @@ export function workshop(celebrate) {
       ' · ' +
       current.effect +
       '</small></div>' +
-      button('lock', selected, lock(selected) ? 'Freigeben' : 'Sperren') +
+      button('lock', selected, lock(selected) ? 'Schutz aufheben' : 'Vor Verarbeitung schützen') +
       '</div>' +
       socketOptions(p, fighting ? null : shop, selected, button, lock)
-    if (lock(selected)) html += '<p>Dieser Stapel ist gegen Verarbeitung gesperrt.</p>'
+    if (lock(selected)) html += '<p>Der ganze Stapel ist vor Einsetzen und Verarbeitung geschützt. Bei Tod und Handel gilt der Schutz nicht.</p>'
     else if (current.boss)
       html +=
         '<p>' +
@@ -679,10 +690,10 @@ export function workshop(celebrate) {
           ...(byBase.has(selected)
             ? [['ritual', 'Ritual']]
             : current.tier < 4
-              ? [['merge', 'Verschmelzen']]
+              ? [['merge', 'Qualität verbessern']]
               : []),
-          ['reshape', 'Umformen'],
-          ['grind', 'Zerlegen · +' + -fee('grind', current.tier, p.skills)[1] + ' Runenstaub'],
+          ['reshape', 'Runenart wechseln'],
+          ['grind', 'Runenstaub gewinnen · +' + -fee('grind', current.tier, p.skills)[1]],
         ]
           .map(([key, title]) => button('mode', key, title, false, key === action))
           .join('') +
@@ -712,7 +723,7 @@ export function workshop(celebrate) {
           '</p>'
       if (action === 'reshape') {
         html +=
-          '<p>Wähle drei Runen desselben Platzes und derselben Güte.</p>' +
+          '<p>Wähle drei Runen desselben Platzes und derselben Güte. Du erhältst eine andere Runenart deiner Wahl in gleicher Güte.</p>' +
           '<div class="options">' +
           inputs.map((id) => art(id)).join('') +
           button('undo', '', 'Zurücksetzen') +
@@ -788,5 +799,5 @@ export function workshop(celebrate) {
     }
     return html + footer
   }
-  return { render, click, reset, teaching: () => chapter != null }
+  return { render, click, reset, result: practice.result, teaching: () => chapter != null }
 }

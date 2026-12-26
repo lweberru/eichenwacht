@@ -1,3 +1,4 @@
+import { fallProfile } from './lastWords.js'
 import { acoustics } from './acoustics.js'
 import { cues, dragonCalls, floorSound } from './foley.js'
 import { leap } from './relief.js'
@@ -703,10 +704,22 @@ export function soundscape(host = window, worldTime = Date.now) {
     if (space && point) {
       const key = ['dragon','drake','wyrm'].includes(type) && dragonCalls[action]
       space.emit(point, { id:source, ambient:action==='idle' }, emitter => {
+        if (action === 'death') routed(emitter, () => fallSound(type,point.elite,t,1/Math.sqrt(1+simultaneous)))
         if (key && emitter.play(key,0,.92/Math.sqrt(1+simultaneous))) return
         routed(emitter, () => animal(type,action,0,simultaneous,t))
       })
-    } else animal(type,action,d,simultaneous,t)
+    } else {
+      if (action === 'death') fallSound(type,point?.elite,t,(1-d/18)**1.25/Math.sqrt(1+simultaneous))
+      animal(type,action,d,simultaneous,t)
+    }
+  }
+  function fallSound(type,elite,t,v) {
+    const {impact,heavy,spirit,low} = fallProfile(type,elite)
+    if (spirit) return noiseSweep('effect',1650,180,.15*v,1.05,1.7,.12,.19)
+    const wet = species[type]?.aquatic
+    noiseSweep('effect', wet ? 3200 : 930, wet ? 410 : 110, (heavy ? .38 : .23)*v, heavy ? .68 : .39, .78, impact, .018)
+    note('effect', low ? 174 : heavy ? 87 : 125, t+impact, heavy ? .45 : .24, (heavy ? .24 : .15)*v, 'sine', heavy ? 32 : 52, .009)
+    if (elite) noiseSweep('effect',180,49,.19*v,.91,1.1,impact+.08,.024)
   }
   function animal(type,action,d,simultaneous,t) {
     const [pitch, band, beats, quality] =

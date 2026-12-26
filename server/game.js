@@ -8,7 +8,8 @@ import { absorb, attackFactor, boostDuration, hinder, onStrike, reflect } from '
 import { convertEngravings } from './runeMigration.js'
 import { clampGearEffects, transferDetails, updateLoadout } from './gearTransfer.js'
 import { forge, runeDrop } from './runeForge.js'
-import { smiths } from '../client/runeLore.js'
+import { runeStations } from '../client/runeLore.js'
+import { practice } from './runePractice.js'
 import { ownVoiceById } from '../client/voicePresets.js'
 import { channelAudience, hearChannel } from './agentChat.js'
 import { sendChat } from './translation.js'
@@ -871,8 +872,16 @@ export class Game {
     return dealt
   }
   cry(m, voice) {
-    for (const s of this.online.values())
-      if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
+    const death = voice === 'death'
+    for (const s of this.online.values()) {
+      if (s.match || s.p.room || s.p.trip || !samePlane(s.p, m)) continue
+      // The final cry also confirms a kill to distant observers. The mixer
+      // still applies its own 18 m limit, independently of the visual range.
+      const distance = dist(s.p, m)
+      if (distance >= 18 && (!death || distance >= this.viewRange(s.p))) continue
+      if (death && depthAt(m) && !sight(s.p, m)) continue
+      s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z, elite: death ? m.elite : undefined })
+    }
   }
   hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon, directStone, contact) {
     if (this.online.get(p.id)?.match) return
@@ -952,6 +961,7 @@ export class Game {
     const err = (log) => this.note(p, log, 'bad')
     if (!m || typeof m !== 'object') return
     if (s.away || this.online.get(p.id) !== s) return
+    if (m.op === 'forge' && m.action === 'practice') return practice(this, s, m)
     if (m.op === 'gearVisibility') {
       const key = m.item === 'helm' ? 'hideHelmet' : m.item === 'shield' ? 'hideMageShield' : null
       if (!key || typeof m.hidden !== 'boolean') return
@@ -1293,8 +1303,8 @@ export class Game {
     // Opening the workshop is read-only. A preceding attack must not swallow a tap.
     if (this.runecraft && !this.arena && !p.room && !p.instance && m.op === 'act' && m.key === 0) {
       const smith = m.id
-        ? smiths.find(o => o.id === m.id)
-        : smiths.find(o => reach(p, o, tradeRange) && sight(p, o))
+        ? runeStations.find(o => o.id === m.id)
+        : runeStations.find(o => reach(p, o, tradeRange) && sight(p, o))
       if (smith) {
         if (!reach(p, smith, tradeRange) || !sight(p, smith)) return err('Geh näher heran.')
         if (!s.art) p.a = Math.atan2(smith.x - p.x, smith.z - p.z)
@@ -2829,7 +2839,10 @@ export class Game {
       .filter(near)
       .map(({ phase, ...n }) => n)
     if (this.martial && !this.arena && !p.room && !p.instance) {
-      if (this.runecraft) for (const smith of smiths) if (near(smith)) entities.push({ ...smith })
+      if (this.runecraft) for (const station of runeStations) if (near(station)) {
+        const lastHit = s.runeHit?.id === station.id && this.now - s.runeHit.at < 1000 ? s.runeHit.at : undefined
+        entities.push({ ...station, lastHit })
+      }
       if (near(markTrader)) entities.push({ ...markTrader })
       for (const teacher of instructors) if (near(teacher)) entities.push({ ...teacher, instructor: true })
       for (const target of practiceTargets) if (near(target))
@@ -2952,6 +2965,7 @@ export class Game {
       wolfGround: p.onboarding?.active && !p.onboarding.done && !p.onboarding.dismissed ? this.wolfGround : undefined,
       work: s.work?.until > this.now && !(this.spent[s.work.id] > this.now) ? s.work : undefined,
       party: this.teams.snapshot(s),
+      nearbyPlayers: this.teams.nearbyPlayers(s),
       nearbyTeams: this.teams.nearbyTeams(s),
       effects: this.teams.effects(p),
       warnings: this.hazards.zones.filter(

@@ -82,7 +82,25 @@ function armory({ add, box, barrel, disc, orb }) {
   orb(steel, 2.2, 0.63, 0.27, 0.145, 0.145, 0.09)
 }
 
-function dummy({ add, box, barrel, disc, orb }) {
+function pedestal({add,barrel}) {
+  barrel(iron, 0, .08, 0, .55, .63, .16, 16)
+  barrel(brass, 0, .17, 0, .53, .56, .04, 16)
+  barrel(teal, 0, .21, 0, .42, .51, .06, 16)
+  for (let i=0; i<8; i++) {
+    const a = i*PI/4
+    add(0x70ffde, new T.OctahedronGeometry(.065).scale(1,1.8,1), .47*cos(a), .25, .47*sin(a))
+  }
+}
+
+function dummy({ add, box, barrel, disc, orb }, magic = false) {
+  const paint = magic ? teal : red
+  if (magic) {
+    for (const sign of [-1,1]) {
+      box(brass, sign*.19, 2.08, 0, .048, .32, .06, -sign*.54)
+      add(0x7affef, new T.OctahedronGeometry(.085).scale(1,2,1), sign*.82, 1.24, 0)
+    }
+    add(brass, new T.TorusGeometry(.23,.023,6,24),0,1.225,.345)
+  }
   barrel(wood, 0, 0.72, 0, 0.095, 0.12, 1.42)
   box(wood, 0, 1.43, 0, 1.7, 0.12, 0.14)
   for (const sign of [-1, 1]) {
@@ -94,10 +112,10 @@ function dummy({ add, box, barrel, disc, orb }) {
   for (const y of [0.86, 0.93, 1.48]) {
     add(dark, new T.TorusGeometry(0.255 + (y - 0.86) * 0.126, 0.025, 6, 18).rotateX(PI / 2), 0, y, 0)
   }
-  disc(red, 0, 1.225, 0.297, 0.212, 0.08)
+  disc(paint, 0, 1.225, 0.297, 0.212, 0.08)
   disc(linen, 0, 1.225, 0.342, 0.143, 0.02)
-  disc(red, 0, 1.225, 0.358, 0.067, 0.02)
-  barrel(red, 0, 1.593, 0, 0.245, 0.262, 0.118)
+  disc(magic ? 0x37ffe4 : paint, 0, 1.225, 0.358, 0.067, 0.02)
+  barrel(paint, 0, 1.593, 0, 0.245, 0.262, 0.118)
   orb(linen, 0, 1.815, 0, 0.218, 0.244, 0.207)
   box(dark, 0, 1.817, 0.196, 0.23, 0.039, 0.029)
   orb(iron, 0, 1.924, 0, 0.25, 0.19, 0.23)
@@ -135,20 +153,30 @@ function bullseye({ add, disc }) {
   }
 }
 
+const crystal = new T.OctahedronGeometry(.13).scale(.82,1.55,.82)
+const glow = new T.MeshBasicMaterial({color:0x74ffec})
 export function practiceModel(o) {
   const ranged = o.group === 'ranged'
   const root = new T.Group()
-  const target = build(o.id, ranged ? bullseye : dummy)
+  const key = o.runeDummy ? 'rune' : o.id
+  const target = build(key, ranged ? bullseye : parts => dummy(parts, o.runeDummy))
   const pivot = ranged ? 1.34 : 0.3
   const joint = new T.Group()
   joint.position.y = pivot
   target.position.y = -pivot
   joint.add(target)
-  root.add(build(o.id + '-stand', ranged ? bowStand : armory), joint)
+  root.add(build(key + '-stand', o.runeDummy ? pedestal : ranged ? bowStand : armory), joint)
+  const gem = o.runeDummy && new T.Mesh(crystal,glow)
+  if (gem) joint.add(gem)
   root.rotation.y = o.a
   root.markHeight = 2.4
-  root.kick = age => {
+  root.kick = (age, clock = 0) => {
     const decay = age > 0 && age < 0.72 ? sin(age * 19) * Math.exp(-5 * age) : 0
+    if (gem) {
+      gem.position.y = 2.4 - pivot + sin(clock * .003)*.052
+      gem.rotation.y = clock*.002
+      gem.scale.setScalar(1+Math.abs(decay)*.85)
+    }
     joint.rotation.x = decay * (ranged ? -0.25 : -0.13)
   }
   return root

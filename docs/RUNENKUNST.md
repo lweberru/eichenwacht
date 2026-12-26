@@ -2,6 +2,13 @@
 
 Beschluss vom 26. Dezember 2026 · [Funktionsstand](../FEATURES.md) · [Spielanleitung](../HANDBUCH.md)
 
+## Magische Übungspuppe · 1.3.58
+
+- [x] Tharion und Sivra bieten **Runen ausprobieren** an. Ein Tipp auf die Puppe öffnet dieselbe Ansicht. **Winterjäger** ist voreingestellt. **Leeren** beginnt eine freie Probe. Die fünf Plätze nehmen je einen Stein auf, dazu ist eine Bosskraft pro Probe möglich. Wortvorlagen füllen drei Plätze ab Selten. Die getrennte Rezeptübung zeigt das Aufwerten.
+- [x] **Vor Verarbeitung schützen** gilt für den ganzen Stapel einschließlich Einsetzen. Handel und Verlust bei Tod bleiben möglich. **Qualität verbessern** verbraucht drei identische Steine für die nächste Güte. **Runenart wechseln** nimmt drei Steine desselben Platzes und derselben Güte für eine andere Art gleicher Güte. **Runenstaub gewinnen** verbraucht einen Stein.
+- [x] `server/runePractice.js` vergleicht unabhängige PvE-Proben mit und ohne Leihsteine über die Kampf-, Wort- und Bossfunktionen. Der Angreifer hat 30 Leben, das Ziel 20 % Leben, der Grundtreffer beträgt 100. Zufallseffekte lösen zu Anschauungszwecken sicher aus. Alle zwölf Wörter und acht Bosskräfte haben eigene Auslöser. Die Messwerte zeigen einen Vergleich unter festen Bedingungen. Sie sind keine persönliche Schadensprognose.
+- [x] Nur die eigene Sitzung sieht den Treffer. Die Probe ändert weder Ausrüstung noch Kosten, Abklingzeiten, Buch, Fertigkeiten oder Beute. Die regulären Übungsziele, Admin-Testprofile und Beta-Geschenke bleiben getrennt.
+
 ## Ziel und Einstieg für die Weiterarbeit
 
 Auch nach Waffenrang 100 bleiben Jagd, Handel und gemeinsame Bosskämpfe wertvoll. Tharion, Hüter der alten Zeichen, verbindet gefundene Artefakte. Spieler entscheiden zwischen einer starken einzelnen Rune, einem Runenwort und dem nächsten Qualitätssprung. Jede bezahlte Arbeit gelingt garantiert. Keine zufällige Zerstörung, kein Würfeln auf Eigenschaften innerhalb einer Stufe und kein Kauf gegen echtes Geld.

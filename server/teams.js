@@ -43,17 +43,30 @@ export class Teams {
     return s && this.game.online.get(s.p.id) === s && !this.game.arena && !s.away && !s.match &&
       !s.p.death && s.p.hp > 0 && !s.p.jail && !s.p.trip && !(s.p.hidden > this.game.now) && !invisible(s.p, this.game.now)
   }
+  canInvite(s, other) {
+    return other !== s && this.available(other) && !other.p.team && this.available(s) && sameRegion(s, other)
+  }
+  nearbyPlayers(s) {
+    const { p } = s, ids = this.groups[p.team]
+    if (p.automated || !this.available(s) || (ids && (ids[0] !== p.id || ids.length >= teamLimit))) return
+    const rows = []
+    // Chat range can exceed sight at night. Never send positions or reveal hidden characters.
+    for (const other of this.game.online.values()) {
+      if (!this.canInvite(s, other)) continue
+      const { id, name, automated } = other.p, offer = other.invite
+      const invited = offer?.owner === p.id && offer.team === p.team && offer.until > this.game.now
+      rows.push({ id, name, automated: automated || undefined, invited: invited || undefined })
+    }
+    return rows.length ? rows : undefined
+  }
   contact(s, team) {
     const ids = this.groups[team]
     if (!Array.isArray(ids) || !ids.length || ids.length >= teamLimit || s.p.team || !this.available(s)) return
     const leader = this.game.online.get(ids[0])
     if (!this.available(leader) || leader.p.team !== team) return
-    // Prefer the leader, otherwise display only the name of a local member.
-    for (const id of ids) {
-      const member = this.game.online.get(id)
-      if (this.available(member) && member.p.team === team && sameRegion(s, member))
-        return { leader, member }
-    }
+    const local = ids.map(id => this.game.online.get(id)).filter(member =>
+      this.available(member) && member.p.team === team && sameRegion(s, member))
+    if (local.length) return { leader, member: local[0], local }
   }
   *localTeams(s) {
     if (s.p.team || !this.available(s)) return
@@ -69,9 +82,10 @@ export class Teams {
     if (s.p.team || s.p.automated) return
     const rows = []
     const pending = this.applications.get(s.p.id)
-    for (const { team, member, leader, size } of this.localTeams(s)) {
+    for (const { team, member, leader, size, local } of this.localTeams(s)) {
       rows.push({
         id: team, name: member.p.name, size,
+        local: local.map(({ p }) => ({ id: p.id, name: p.name, automated: p.automated || undefined })),
         leader: member === leader, automated: member.p.automated || undefined,
         pending: pending?.team === team && this.validRequest(pending) ? pending.id : undefined,
       })
@@ -353,18 +367,7 @@ export class Teams {
       if (ids && !lead) return fail('Nur die Teamleitung kann einladen.')
       if (ids?.length >= teamLimit) return fail('Dein Team ist voll.')
       const other = g.online.get(id)
-      if (
-        !other ||
-        other === s ||
-        other.away ||
-        other.match ||
-        other.p.team ||
-        other.p.death ||
-        other.p.jail ||
-        invisible(other.p, g.now) ||
-        dist(p, other.p) > 18 ||
-        !sight(p, other.p)
-      )
+      if (!this.canInvite(s, other))
         return fail('Diese Figur ist nicht verfügbar oder zu weit entfernt.')
       if (other.invite?.until > g.now) return fail('Bei dieser Figur ist noch eine Einladung offen.')
       if (s.invitedAt > g.now) return fail('Warte kurz vor der nächsten Einladung.')

@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.57 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.58 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Monster, Teams im Regionschat und magische Übungspuppen · 1.3.58
+
+- [x] Besiegte Monster kippen um und zerfallen. Räumlicher Todesschrei und Aufprall, kurze Texte für Champions und acht individuelle letzte Botschaften für Weltbosse. Beute und Zielwechsel bleiben sofort verfügbar.
+
+- [x] Einladungen und Beitrittsanfragen bis 40 m in derselben Region, auch bei Dunkelheit. Lokale Mitglieder machen die Gruppe erkennbar. Verborgene Figuren bleiben geschützt.
+- [x] [Runenkunst](docs/RUNENKUNST.md) mit verständlicheren Aktionen und animierten Übungspuppen bei Tharion und Sivra. Kostenloser Vergleich aller 133 Steine und zwölf Wörter auf Deutsch und Englisch.
+- [x] 1.422 Tests bestanden. In Chromium geprüft wurden Touch-Einladungen und Beitritte bei 12 m Sichtweite, Runenproben in beiden Sprachen, Fallbewegungen von acht 3D-Modellen und das Timing der Aufprallgeräusche. Praxistest auf dem physischen iPad offen.
 
 ## Durchlaufende Wirtshausmusik · 1.3.57
 
@@ -613,7 +621,7 @@ Geprüft sind 642 Tests einschließlich der HTTP-Bereichsanfragen für beide For
 | Tastatur | WASD zum Laufen, Shift kurz zum Springen und halten zum Sprinten. 1–3 für Spezialangriffe, Alt + 1–3 und 4–8 für die Aktionsleiste. Klassische Belegung wählbar. Pfeiltasten drehen und neigen die Kamera in beiden Perspektiven, auch beim Laufen. Im Chat, in Eingabefeldern und an Reglern bleiben sie zur Bedienung frei. | [Steuerung](README.md) und Hilfe im Spiel |
 | Touchbedienung | Gehen und Sprinten mit dem Steuerknüppel. Der Steuerkreis lässt sich unter Einstellungen verschieben und für Hoch- und Querformat getrennt speichern. Fingertipps starten keinen Lauf, auch bei entfernten Zielen. Mausklicks können weiterhin Laufziele setzen. Waagerechtes Wischen dreht Sicht und Laufrichtung, senkrechtes Wischen neigt die Kamera. Die Minikarte folgt der Ansicht, die Weltkarte bleibt nach Norden ausgerichtet. Tippen zum Angreifen, langes Drücken zum Anvisieren. Freier Richtungswechsel ohne Absetzen, diagonales Wischen für beide Achsen zugleich, zwei Finger nur zum Zoomen | [Tablet](README.md#auf-dem-tablet-spielen) |
 | Aktionsmenü | Alle zwölf Tastaturfenster, Weltchat, Gildenchat für Mitglieder und neun direkte Aktionen. Bleibt unabhängig von den acht Schnellplätzen nutzbar. | Touch → Aktionen unten mittig |
-| Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung bis 18 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
+| Figurenauswahl | Figuren und sichtbare Namen antippen, direkte Einladung im Regionschat-Radius von 40 m, Gründung bei erster gültiger Einladung, 45 Sekunden zum Antworten. Heilung und Gepäckrückgabe bei Teammitgliedern. Angriff und Diebstahl in eigener PvP-Auswahl. | Name oder Figur, Team → In der Nähe |
 | Aktionen im Laufen | Mit Steuerknüppel oder Bewegungstasten weiterlaufen, angreifen, Zauber wirken, ein Teammitglied auswählen und Karte oder Menüs öffnen. Die Weltkarte lässt den Steuerknüppel und die Angriffstasten frei. | Zweiter Finger oder Tastatur, M |
 | Heimweg und Teamkarte | Türkises Haussymbol, farbige Nummern für das Team auf Welt- und Minikarte und am Lebensbalken. Entfernung und Richtung folgen dem Ziel, auch mit Hinweisen für Gebäude und Dungeons. Bei Ankunft oder Abbruch kehrt die Auftragsanzeige zurück. | M, H → Heimweg anzeigen, 9 → Finden |
 | Anwesenheit | Verbundene Spielende zählen für Onlinezahlen und Listen. Bei Abbruch offline, 60 Sekunden Rückkehrfrist für den Teamplatz, in der Wildnis bleibt die Figur angreifbar. Abmelden, Schlaf und Figurenwechsel lösen den Platz sofort. | Team, Rangliste, Gilde, Verwaltung |

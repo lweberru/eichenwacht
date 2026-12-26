@@ -159,7 +159,8 @@ test('Weltereignis startet sofortige, wiederholte Einladungen mit Anlass und Zus
   const first = join('Heike'),
     second = join('Peter')
   first.p.x = 1
-  second.p.x = 15
+  second.p.x = p.x + 35
+  second.p.z = p.z
   assert.equal(g.events.start('orcs'), undefined)
   step()
   assert.equal(first.invite.reason, 'Orkbande')

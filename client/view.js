@@ -1,3 +1,4 @@
+import { monsterFalls } from './monsterFalls.js'
 import { cellVisible } from './cells.js'
 import { martialFX } from './martialFX.js'
 import { arts } from './martial.js'
@@ -302,6 +303,7 @@ export function createView(canvas) {
   const props = new Map(),
     actors = new Map(),
     chunks = new Map()
+  const falls = monsterFalls(scene, glowTex, removeActor)
   function removeActor(m) {
     m.removeFromParent()
     // Skinning textures belong to one instance, geometry and maps to the template.
@@ -1014,7 +1016,7 @@ export function createView(canvas) {
     }
     for (const entity of state.entities) {
       const time = entity.id === p.id ? clock : remoteClock
-      if (entity.type === 'dummy') {
+      if (entity.type === 'dummy' || entity.runeDummy) {
         let model = actors.get(entity.id)
         if (!model) {
           model = practiceModel(entity)
@@ -1022,7 +1024,7 @@ export function createView(canvas) {
           actors.set(entity.id, model)
           scene.add(model)
         }
-        model.kick((clock - entity.lastHit) / 1000)
+        model.kick((clock - entity.lastHit) / 1000, clock)
         continue
       }
       const current = actors.get(entity.id)?.motion
@@ -1418,9 +1420,10 @@ export function createView(canvas) {
     }
     for (const [k, m] of actors)
       if (!state.entities.some((o) => o.id === k)) {
-        removeActor(m)
         actors.delete(k)
+        if (!falls.retire(k, m, state.me, t, low)) removeActor(m)
       }
+    falls.update(state.me, t, low, actors)
     const region = p.room?.id || underground || outside
     if (!low && refreshShadows(t - shadowTime, streamedTerrain || modelUploads, region !== shadowRegion)) {
       shadowRegion = region
@@ -1465,6 +1468,7 @@ export function createView(canvas) {
     ground: (x, z) => axes.ground(x, z),
     world,
     actors,
+    falls,
     magic,
     actor(id) {
       return (extra?.name==='resident-'+id?extra:null) || shopkeepers.get(id) || actors.get(id)

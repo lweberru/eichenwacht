@@ -1069,3 +1069,30 @@
 }
 @keyframes forgeFade {0%,100%{opacity:0} 10%,87%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.rune-fusion{display:none}}
+
+#panel .rune-shop [data-forge="dummy"], #panel .rune-echo [data-forge="echoHit"] {
+  background:linear-gradient(130deg,#225854,#153a40);border-color:#85c1ad;color:#fff4ce
+}
+.rune-echo .echo-head {display:flex;align-items:center;gap:12px;background:radial-gradient(circle at 13% 48%,#30646499,transparent 36%)}
+.rune-echo .echo-head canvas {width:80px;height:100px}
+.rune-echo .echo-head h3 {margin:0 0 5px}
+.rune-echo .echo-slots,.rune-echo .echo-tabs,.rune-echo .echo-actions {display:flex;gap:4px;margin:9px 0}
+.rune-echo .echo-tabs {flex-wrap:wrap}
+#panel .rune-echo .echo-tabs button {flex:1 1 auto;padding:6px;font-size:12px;min-height:40px}
+#panel .rune-echo .echo-slots button {min-width:0;flex:1;padding:5px 1px;display:grid;place-items:center;gap:3px}
+#panel .rune-echo .echo-slots small {font-size:10px;overflow-wrap:anywhere;min-width:0}
+#panel .rune-echo [data-forge="echoHit"] {flex:1;min-height:44px}
+.rune-echo table {width:100%;font-size:13px;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:10px 0}
+.rune-echo :is(td,th) {text-align:right;padding:5px;border-bottom:1px solid #d6b87935}
+.rune-echo :is(td,th):first-child {text-align:left}
+.rune-echo td strong {color:#8fe8c7}
+#panel .rune-shop .rune-summary [data-forge="lock"] {max-width:38%;white-space:normal;overflow-wrap:anywhere}
+
+#labels .tag.chat-bubble.farewell {
+  pointer-events:none; font-style:italic; color:#ffe2a6; font-weight:600;
+  max-width:min(290px,60vw); white-space:normal; text-align:center;
+  text-shadow:0 1px 3px #000,0 0 6px #160e00,0 0 10px #000;
+  animation:farewell-in .3s ease-out both;
+}
+#labels .tag.chat-bubble.final-boss {color:#cef2ff;font-size:16px}
+@keyframes farewell-in {from {opacity:0} to {opacity:1}}

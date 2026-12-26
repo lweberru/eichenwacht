@@ -8,7 +8,7 @@ import { spells } from '../client/world.js'
 
 function setup(count = 3) {
   const g = new Game()
-  // Keep the 18 m invitation and 25 m town protection fixtures visible even during real-time night.
+  // Keep the 40 m invitation and 25 m town protection fixtures visible even during real-time night.
   g.now = Math.floor(g.now / 1440000) * 1440000 + 720000
   const sessions = Array.from({ length: count }, (_, i) => {
     const key = 'Spieler' + i
@@ -56,10 +56,10 @@ test('Invalid, duplicate and out-of-range direct invitations never create a team
   const { g, a, b, c, team, scene } = setup()
   team(a, 'invite', a.p.id)
   team(a, 'invite', 'unknown')
-  b.p.x = a.p.x + 18.1
+  b.p.x = a.p.x + 40.1
   assert.doesNotMatch(scene().card, /data-action="invite"/)
   team(a, 'invite', b.p.id)
-  b.p.x = a.p.x + 18
+  b.p.x = a.p.x + 40
   b.away = true
   team(a, 'invite', b.p.id)
   b.away = false
@@ -343,4 +343,32 @@ test('Zwei Anfragen für den letzten Platz überfüllen das Team auch beim erneu
   team(one, 'leave')
   team(a, 'approveJoin', s.id)
   assert.ok(!two.p.team)
+})
+
+test('Regionschat, Einladungen und Gruppensuche teilen die 40-m-Grenze auch bei Nacht', () => {
+  const { g, a, b, c, team, scene } = setup()
+  b.p.x = a.p.x + 40
+  assert.match(scene().card, /data-action="invite"/)
+  g.viewRange = () => 13
+  assert.equal(scene().q, undefined)
+  const find = () => g.snapshot(a).nearbyPlayers?.find(o => o.id === b.p.id)
+  assert.equal(find().name, b.p.name)
+  assert.ok(!('x' in find()))
+  for (const patch of [{hidden:g.now+1000}, {room:{id:'other'}}, {trip:{}}, {jail:{}}, {hp:0}]) {
+    const key = Object.keys(patch)[0], old = b.p[key]
+    Object.assign(b.p, patch)
+    assert.ok(!find())
+    team(a,'invite',b.p.id)
+    assert.ok(!a.p.team)
+    b.p[key] = old
+  }
+  team(a, 'invite', b.p.id)
+  assert.equal(find().invited, true)
+  team(b, 'accept', b.invite.id)
+  assert.ok(!find())
+  assert.match(partyPanel(g.snapshot(c)), /Spieler1/)
+  assert.match(scene(c,a).card, /requestJoin/)
+  team(c, 'requestJoin', a.p.team)
+  team(a, 'approveJoin', g.snapshot(a).party.requests[0].id)
+  assert.equal(c.p.team, b.p.team)
 })

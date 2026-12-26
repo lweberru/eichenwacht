@@ -41,7 +41,7 @@ export function introView(step, button, read) {
       ? button('book', 'winter', en ? 'Show me Winter hunter' : 'Zeig mir Winterjäger')
       : button('intro', step + 1, en ? 'Next' : 'Weiter', false, true)) +
     '</div>' +
-    (last ? button('lesson', stoneId('frost', 0), 'Mit Leihsteinen üben') : '') +
+    (last ? button('dummy', 'winter', 'Runen ausprobieren') : '') +
     button('forgeHome', '', 'Zur Werkstatt') +
     '</div>'
   )

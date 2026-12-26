@@ -31,6 +31,7 @@ export function dressElite(m, rank, type) {
   )
   halo.rotation.x = -Math.PI / 2
   halo.position.y = 0.12
+  m.eliteRing = halo
   m.add(halo)
   colors.set(halo, halo.material)
 }

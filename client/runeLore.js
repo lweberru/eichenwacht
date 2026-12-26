@@ -30,6 +30,13 @@ export const smiths = [
   },
 ].map((o) => ({ ...o, type: 'npc', runeSmith: true }))
 
+export const runeDummies = smiths.map(s => ({
+  id: 'echo-' + s.id, master: s.id, type:'npc', runeSmith:true, runeDummy:true,
+  name:'Magische Übungspuppe', a:s.a,
+  x:s.x + (s.id === 'sivra' ? 1.5 : 0), z:s.z + (s.id === 'sivra' ? 1.5 : -2),
+}))
+export const runeStations = [...smiths, ...runeDummies]
+
 // Shared percentages for the combat engine and the preview. Thresholds, durations and cooldowns
 // are intentionally independent of the quality multiplier.
 const entries = [
@@ -546,7 +553,16 @@ export function forgePlan(p, shop, action, inputs, output) {
 
 Object.assign(runeEnglish, {
   Fragmente: 'Fragments',
-  'Mit Leihsteinen üben': 'Practice with borrowed runes',
+  'Runen ausprobieren': 'Try runes',
+  'Magische Übungspuppe': 'Magic training dummy',
+  'Aufwerten üben': 'Practise upgrading',
+  'Vor Verarbeitung schützen': 'Protect from processing',
+  'Schutz aufheben': 'Remove protection',
+  'Der ganze Stapel ist vor Einsetzen und Verarbeitung geschützt. Bei Tod und Handel gilt der Schutz nicht': 'The entire stack is protected from socketing and processing. This protection does not apply to death or trade',
+  'Qualität verbessern': 'Upgrade quality',
+  'Runenart wechseln': 'Change rune type',
+  'Runenstaub gewinnen': 'Salvage for rune dust',
+  'Wähle drei Runen desselben Platzes und derselben Güte. Du erhältst eine andere Runenart deiner Wahl in gleicher Güte': 'Choose three runes of the same slot and grade. You get a different rune of your choice at that grade',
   'Die Steine sind geliehen. Dein Gold, dein Staub und deine Runen bleiben erhalten':
     'These stones are on loan. You keep all your gold, dust and runes',
   'Geschafft! Die drei Steine ergeben eine stärkere Rune. Die Leihgabe bleibt in der Werkstatt':
@@ -622,15 +638,15 @@ export const tharionLessons = [
     'Was aus drei Steinen wird',
     'What three stones can become',
     'frost frost frost',
-    'Eine überzählige Rune zerlege ich zu Staub. Drei gleiche Steine derselben Güte verschmelze ich zu einem stärkeren. Drei verschiedene derselben Güte für denselben Platz kann ich umformen. Bei meiner Schülerin Sivra in Lichtfurt geht das bis zur seltenen Güte.',
-    'I can salvage a spare rune for dust or fuse three identical stones of the same grade into a stronger one. I can reshape three different runes of the same grade for the same slot. My apprentice Sivra in Lichtfurt works up to rare grade.',
+    'Eine überzählige Rune zerlege ich zu Staub. Drei gleiche Steine derselben Güte verschmelze ich zu einem stärkeren. Mit drei Steinen derselben Güte für denselben Platz kannst du die Runenart wechseln. Die Güte bleibt gleich. Bei meiner Schülerin Sivra in Lichtfurt geht das bis zur seltenen Güte.',
+    'I can salvage a spare rune for dust or fuse three identical stones of the same grade into a stronger one. Trade three runes of the same slot and grade for a different type at the same grade. My apprentice Sivra in Lichtfurt works up to rare grade.',
   ],
   [
     'Das Wort Winterjäger',
     'The word Winter hunter',
     'frost precision wind',
-    'Lass diese drei getrennt. Frost auf die Waffe, Präzision auf die Armschienen und Wind in die Stiefel. Ab seltener Güte bilden sie das Wort Winterjäger. Triffst du ein verlangsamtes Monster kritisch, gewinnst du Ausdauer. Dein Runenbuch merkt sich den Fund.',
-    'Keep these three separate. Frost on your weapon, precision on your bracers and wind in your boots. At rare grade or better they spell Winter hunter. Land a critical hit on a slowed monster to regain stamina. Your rune book remembers the discovery.',
+    'Lass diese drei getrennt. Frost auf die Waffe, Präzision auf die Armschienen und Wind in die Stiefel. Ab seltener Güte bilden sie das Wort Winterjäger. Triffst du ein verlangsamtes Monster kritisch, gewinnst du Ausdauer. Dein Runenbuch merkt sich den Fund. An der magischen Übungspuppe kannst du das Wort kostenlos mit Leihsteinen ausprobieren.',
+    'Keep these three separate. Frost on your weapon, precision on your bracers and wind in your boots. At rare grade or better they spell Winter hunter. Land a critical hit on a slowed monster to regain stamina. Your rune book remembers the discovery. Try the word for free with borrowed runes at the magic training dummy.',
   ],
 ].map(([title, titleEN, keys, de, en]) => {
   runeEnglish[de] = en

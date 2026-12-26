@@ -1,8 +1,9 @@
+import { lastWords } from './lastWords.js'
 import { bindDoors, cellVisible } from './cells.js'
 import { arts } from './martial.js'
 import { trialPanel } from './martialTrial.js'
 let trial
-import { initLanguages, receivePreferences, t } from './i18n.js'
+import { initLanguages, receivePreferences, t, language } from './i18n.js'
 import { mayors } from './council.js'
 import { tavernTarget } from './visits.js'
 import { lootFeed } from './loot.js'
@@ -506,6 +507,7 @@ function connect() {
     } else if (m.ranking) {
       ui.leaders(m.ranking)
     } else if (m.voice && player) {
+      if (m.voice === 'death' && state) view.falls.mark(m, state.me, received * .001)
       audio.voice(m.type, m.voice, dist(player, m), m.source, m)
     } else if (m.pickup) {
       finds.pickup(m.pickup, m.log)
@@ -571,6 +573,8 @@ function connect() {
       }
     } else if (m.instructor && trial) {
       trial.teach(m.instructor)
+    } else if (m.runePractice) {
+      ui.runeResult(m.runePractice)
     } else if (m.fusion) {
       ui.fused(m.fusion)
     } else if (m.panel) {
@@ -1429,6 +1433,8 @@ function overlays(arr, now) {
     } else if (o.type === 'dummy') {
       const stats = o.tries ? ' · ' + o.damage + ' Schaden · ' + o.hits + '/' + o.tries + ' Treffer' : ' · Übungsziel'
       tag(o.id, o.x, o.z, 2.85, (o.id === focus ? '◆ ' : '') + o.name + stats, o.id === focus ? 'deliver' : 'patron')
+    } else if (o.runeDummy) {
+      tag(o.id, o.x, o.z, 3.35, t(o.name) + useHint, 'patron')
     } else if (o.instructor || o.markTrader || o.runeSmith) {
       tag(o.id, o.x, o.z, 2.77, o.name + ' · ' + o.job + useHint, 'deliver')
     } else if (o.type === 'npc') {
@@ -1556,6 +1562,12 @@ function overlays(arr, now) {
     const pos = view.actors.get(guide.id)?.position || guide
     tag('start-marker', pos.x, pos.z, guide.height, '◆ ' + t(guide.name) + ' ↓', 'start-guide')
   }
+  for (const [id, e] of view.falls.bodies) {
+    if (!e.elite || now * .001 - e.at > e.profile.decay + .34) continue
+    const line = lastWords(e.type, e.elite, id, language() === 'en')
+    tag('chat-last-' + id, e.origin.x, e.origin.z, e.elite === 'boss' ? 3.2 : 2.45,
+      line, 'chat-bubble farewell ' + (e.elite === 'boss' ? 'final-boss' : ''))
+  }
   effects = effects.filter((o, i) => {
     let t = (now - o.t) * 0.001
     if (o.chat) {
@@ -1642,7 +1654,7 @@ function updateAction(arr) {
     }
     if (o.type === 'npc') msg = 'Mit ' + o.name + ' sprechen'
     if (o.runeSmith) {
-      msg = o.name + ' · Runenwerkstatt'
+      msg = o.runeDummy ? 'Runen ausprobieren' : o.name + ' · Runenwerkstatt'
       caption = 'Runen'
     }
     if (o.type === 'patron') {

@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Monster, Teamreichweite und Runenprobe · 1.3.58
+
+Nur das bestätigte Todessignal aus `server/game.js` übergibt das bisherige Modell an `client/monsterFalls.js`. Die normale Sichtweite kann über die Hörweite hinausgehen. Instanzen bleiben getrennt. Das Modell verlässt sofort die Zielliste. Maximal zehn Modelle, bei reduzierter Grafik fünf, teilen einen Partikelpuffer. `client/lastWords.js` liefert die Texte und den gemeinsamen Zeitpunkt für den Aufprall in `client/sound.js`. Keine Änderung am Spielstand. Tests in `tests/monsterFalls.test.js`.
+
+`server/teams.js` nutzt für die Liste freier Figuren und die Einladung dieselbe Funktion `sameRegion` wie Chat und Beitrittsanfragen. Gruppen zeigen alle verfügbaren lokalen Namen. Über die Sichtweite hinaus liefert die Liste keine Standorte. Die Grenze bleibt bei 40 m im selben Raum und derselben Instanz. Reichweiten für Duelle, Zauber und Beute sind unverändert.
+
+[Runenprobe](RUNENKUNST.md) bei Sivra und Tharion über `client/runePractice.js`, `client/runePreview.js` und `server/runePractice.js`. Die Puppe ist ein interaktives Werkstattmodell. Der Server prüft Reichweite und berechnet die isolierten Proben vor jeder Änderung am Spielcharakter. Tests in `tests/runePractice.test.js` und `tests/touchplay.test.js`.
+
 ## Durchlaufende Wirtshausmusik · 1.3.57
 
 [Audio](AUDIO.md) · `client/client.js` übergibt die fortgeschriebene Serverzeit an `soundscape`. `client/innPrograms.js` enthält die zweisprachig identischen Laufzeiten. `client/innMusic.js` ermittelt die laufende Passage beim Eintritt und nach Unterbrechungen. Manuelles Weiterschalten gilt bis zum Verlassen nur lokal. Keine neuen Audiodateien, Spielstandfelder oder Netzwerkpakete. Tests in `tests/innMusic.test.js`.

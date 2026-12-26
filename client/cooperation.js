@@ -11,17 +11,7 @@ export const friendly = (state, id) =>
   (mates(state).some((q) => q.id === id) || !!state.entities?.some((q) => q.id === id && q.guildmate))
 const teamButton = (text, action, id = '') =>
   '<button data-op="team" data-action="' + action + '" data-item="' + id + '">' + text + '</button>'
-const nearby = (state) =>
-  state.entities.filter(
-    (o) =>
-      o.type === 'player' &&
-      !o.away &&
-      !o.grouped &&
-      o.id !== state.me.id &&
-      !mates(state).some((q) => q.id === o.id) &&
-      dist(state.me, o) <= 18 &&
-      sight(state.me, o),
-  )
+const nearby = state => state.nearbyPlayers || []
 function canReturn(state, pack) {
   const q = state.entities.find((o) => o.id === pack.ownerId)
   return !!q && !q.away && dist(q, state.me) <= 3 && sight(state.me, q)
@@ -56,7 +46,8 @@ function joinPanel(state, lead) {
     teams.map(q => {
       const action = q.pending ? teamButton('Zurückziehen', 'withdrawJoin', q.pending)
         : waiting ? '' : teamButton('Beitritt anfragen', 'requestJoin', q.id)
-      return '<div class="row"><div><strong>' + name(q) + '</strong><small>' +
+      return '<div class="row"><div><strong>' + name(q) + '</strong>' +
+        (q.local?.length > 1 ? '<small>' + q.local.slice(1).map(name).join(', ') + '</small>' : '') + '<small>' +
         (q.leader ? 'Leitung' : 'Mitglied') + ' · ' + q.size + ' / 5' +
         (q.pending ? ' · Anfrage offen' : '') + '</small></div>' + action + '</div>'
     }).join('') + '<p>Die Teamleitung entscheidet. Bleibe bis zur Antwort in der Nähe. Nach 45 Sekunden endet die Anfrage.</p></section>'
@@ -109,7 +100,7 @@ export function partyPanel(state) {
   }
   if (!team.length)
     html +=
-      '<p>Wähle eine Figur in Sichtweite bis 18 m. Deine erste Einladung gründet ein Team für bis zu fünf Personen.</p>'
+      '<p>Wähle eine Figur im Umkreis des Regionschats (40 m). Deine erste Einladung gründet ein Team für bis zu fünf Personen.</p>'
   else {
     html += '<h3>Dein Team · ' + team.length + ' / 5</h3>' + team.map(memberLink).join('')
     for (const [i, q] of team.entries()) {
@@ -131,17 +122,17 @@ export function partyPanel(state) {
   if ((!team.length || lead) && team.length < 5) {
     const people = nearby(state)
     html +=
-      '<h3>In der Nähe</h3>' +
+      '<h3>Freie Figuren · 40 m</h3>' +
       (people
         .map(
           (q) =>
             '<div class="row"><div>' +
-            q.name +
+            q.name + (q.automated ? ' (KI)' : '') +
             '</div>' +
             (q.invited ? '<small>Eingeladen</small>' : button('Einladen', 'invite', q.id)) +
             '</div>',
         )
-        .join('') || '<p>Keine freien Figuren in Sichtweite.</p>')
+        .join('') || '<p>Keine freien Figuren in der Region.</p>')
   }
   html +=
     '<p>' + (team.length ? button('Team verlassen', 'leave') : button('Team gründen', 'create')) + '</p>'
@@ -166,7 +157,7 @@ export function actionsForPlayer(state, q) {
   else if (q.grouped) reason = 'In einem Team'
   else if (members.length && members[0].id !== state.me.id) reason = 'Nur die Leitung lädt ein'
   else if (members.length >= 5) reason = 'Team voll'
-  else if (d > 18 || !canSee) reason = 'Bis 18 m in Sichtweite'
+  else if (!nearby(state).some(o => o.id === q.id)) reason = 'Außerhalb der Region oder nicht verfügbar'
   return {
     reason,
     mate,
@@ -198,7 +189,10 @@ export function playerCard(state, q, risk = false) {
       (canSteal ? button('Stehlen', 'steal', 'danger') : '') +
       button('Zurück', 'back')
   else {
+    const localTeam = state.nearbyTeams?.find(t => t.local?.some(m => m.id === q.id))
     if (!reason) options = teamButton('Ins Team einladen', 'invite', q.id)
+    else if (localTeam && !state.nearbyTeams.some(t => t.pending))
+      options = teamButton('Beitritt anfragen', 'requestJoin', localTeam.id)
     if (state.me.guildRank >= 3 && !q.guilded && !q.away)
       options += '<button data-guild="invite" data-item="' + q.id + '">In Gilde einladen</button>'
     if (pack) options = teamButton('Zurückgeben', 'returnPack', pack.id)
