@@ -8,7 +8,7 @@ Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs`
 
 ## KI-Verhalten nachvollziehen · 1.3.48
 
-[K11](KI-SPIELER.md). Diagnose nur zur Laufzeit. Isolierter Test mit zwölf Figuren im Weltbetrieb über node tools/ki-probe.mjs --welt --ausfall. Messungen und offene Praxisprüfungen im Konzept.
+[K11](KI-SPIELER.md). Diagnose nur zur Laufzeit. Isolierter Test mit zwölf Figuren im Weltbetrieb über `node tools/ki-probe.mjs --welt --ausfall`. Messungen und offene Praxisprüfungen im Konzept.
 
 ## Berufe und Spielerhandel · 1.3.47
 
@@ -268,25 +268,31 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
-Am **26. Dezember 2026** ging **1.3.47** aus [7118e25](https://github.com/lweberru/eichenwacht/commit/7118e25) mit Build `b3b88522f3b7…` live. K10, 1.372 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Ein KI-Rucksack änderte sich. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.48** aus [f0d1e93](https://github.com/lweberru/eichenwacht/commit/f0d1e93777b6ce6741fb40bd03d27bf05890d38d) mit Build `afbdb2e7f784…` live. K01 bis K11 sind in [KI-Spieler](https://github.com/lweberru/eichenwacht/blob/main/docs/KI-SPIELER.md) beschrieben. 1.374 Tests bestanden. Vor und nach Aktivierung Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert, Konten erhalten. Je eine Änderung bei KI-Fertigkeiten und KI-Inventar. Datenträger, Dienste, HTTPS, WebSocket und geänderte Clientdatei bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.46** aus [099ae64](https://github.com/lweberru/eichenwacht/commit/099ae64) mit Build `6bb69927a7fb…` live. K09, 1.369 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Erste Übertragung vor Aktivierung unterbrochen, neu geplant und erfolgreich wiederholt. Ein KI-Rucksack änderte sich. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Nächste Beobachtungen im gemischten Team am Torbrecher und im Dungeon, bei PvP und auf dem iPad. Marktentwicklung über mehrere Tage prüfen. Diagnose unter **Welt verwalten → KI-Abenteurer → Aktualisieren**.
 
-Am **26. Dezember 2026** ging **1.3.45** aus [612156c](https://github.com/lweberru/eichenwacht/commit/612156c) mit Build `0a2010edc4cb…` live. K08, 1.367 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Bei zwei KI-Figuren änderte sich der Rucksack. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+## Frühere Veröffentlichungen
 
-Am **26. Dezember 2026** ging **1.3.44** aus [56608be](https://github.com/lweberru/eichenwacht/commit/56608be) mit Build `c0041ba9dd7b…` live. K07, 1.364 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.47** aus [7118e25](https://github.com/lweberru/eichenwacht/commit/7118e251f617749a159663f66ecb4e191bb7c125) mit Build `b3b88522f3b7…` live. K10, 1.372 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Ein KI-Rucksack änderte sich. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.43** aus [681b7bc](https://github.com/lweberru/eichenwacht/commit/681b7bc) mit Build `e708535491da…` live. K06, 1.362 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.46** aus [099ae64](https://github.com/lweberru/eichenwacht/commit/099ae64cf2be21412945c1d136231b5b275c833d) mit Build `6bb69927a7fb…` live. K09, 1.369 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Erste Übertragung vor Aktivierung unterbrochen, neu geplant und erfolgreich wiederholt. Ein KI-Rucksack änderte sich. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.42** aus [802b6ec](https://github.com/lweberru/eichenwacht/commit/802b6ec) mit Build `aa3b74252a87…` live. K05, 1.360 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.45** aus [612156c](https://github.com/lweberru/eichenwacht/commit/612156cf625bb45d8f618ab645c93e02933c0c88) mit Build `0a2010edc4cb…` live. K08, 1.367 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Bei zwei KI-Figuren änderte sich der Rucksack. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.41** aus [6601697](https://github.com/lweberru/eichenwacht/commit/6601697) mit Build `07c90a2dc0d2…` live. K04, 1.357 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen an KI-Inventar und KI-Aufträgen. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.44** aus [56608be](https://github.com/lweberru/eichenwacht/commit/56608be729f206a461908628a5dfcd0af0cb910f) mit Build `c0041ba9dd7b…` live. K07, 1.364 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.40** aus [1680d35](https://github.com/lweberru/eichenwacht/commit/1680d35) mit Build `98254e903c78…` live. K03, 1.354 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Änderungen an Inventar und Fertigkeiten der KI. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.43** aus [681b7bc](https://github.com/lweberru/eichenwacht/commit/681b7bce252162405cfee44d3d569f3ee9d7c5b3) mit Build `e708535491da…` live. K06, 1.362 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.39** aus [01ec758](https://github.com/lweberru/eichenwacht/commit/01ec758) mit Build `33b149591639…` live. K02, 1.352 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte Figurenfelder und Atlanten bis auf Inventaränderungen bei zwei KI-Figuren unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.42** aus [802b6ec](https://github.com/lweberru/eichenwacht/commit/802b6ecccb26e446d1a46492b2f1ef265a75f934) mit Build `aa3b74252a87…` live. K05, 1.360 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
-Am **26. Dezember 2026** ging **1.3.38** aus [3a3c187](https://github.com/lweberru/eichenwacht/commit/3a3c187) mit Build `267d9a9cd432…` live. K01, 1.349 Tests, Touch-Formular in Chromium. Sicherung samt Prüfsumme und Ladeprobe vor und nach dem Update. Alle geprüften Felder der menschlichen Figuren und die Atlanten unverändert. Eine bewegte KI verbrauchte Munition und erhielt Beute. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+Am **26. Dezember 2026** ging **1.3.41** aus [6601697](https://github.com/lweberru/eichenwacht/commit/6601697da47251bdeaa48b1519516d7015acab4f) mit Build `07c90a2dc0d2…` live. K04, 1.357 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen an KI-Inventar und KI-Aufträgen. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+
+Am **26. Dezember 2026** ging **1.3.40** aus [1680d35](https://github.com/lweberru/eichenwacht/commit/1680d35bdc0c21c0999ed6a1214a2cbb32053569) mit Build `98254e903c78…` live. K03, 1.354 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Änderungen an Inventar und Fertigkeiten der KI. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+
+Am **26. Dezember 2026** ging **1.3.39** aus [01ec758](https://github.com/lweberru/eichenwacht/commit/01ec75892573869bdb7f28d0c62c44a82886bed3) mit Build `33b149591639…` live. K02, 1.352 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte Figurenfelder und Atlanten bis auf Inventaränderungen bei zwei KI-Figuren unverändert. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
+
+Am **26. Dezember 2026** ging **1.3.38** aus [3a3c187](https://github.com/lweberru/eichenwacht/commit/3a3c187a3c124bb9ac5d6c788c7effd1a095b346) mit Build `267d9a9cd432…` live. K01, 1.349 Tests, Touch-Formular in Chromium. Sicherung samt Prüfsumme und Ladeprobe vor und nach dem Update. Alle geprüften Felder der menschlichen Figuren und die Atlanten unverändert. Eine bewegte KI verbrauchte Munition und erhielt Beute. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
 Am **26. Dezember 2026** ging **1.3.37** aus [8ec0ae8](https://github.com/lweberru/eichenwacht/commit/8ec0ae879d65ed6f87627d72da7a7ca851336e52) mit Build `0bb3ed56dbbd…` live. [Passform A04](AUSRUESTUNG_3D.md) für 24 Körpervorlagen und zwölf abgeleitete Formen, neuer [Setvergleich](https://eichenwacht.klue.de/voelker.html?set=5), korrigierter Handschuh und Umhang beim Reiten. Alle 1.346 Tests bestanden. Bei zehn Figuren blieben die Bildzeiten im lokalen Rendervergleich ähnlich. Nach 40 Wechseln blieben 43 Geometrien registriert. Die Messung auf dem iPad Air steht aus.
 

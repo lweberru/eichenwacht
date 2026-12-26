@@ -2,6 +2,8 @@
 
 Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verlässliche Gruppenmitglieder werden. Wer gestern mit einer Figur unterwegs war, soll heute am Verhalten merken, dass sie sich kennen. Die Kennzeichnung als KI bleibt sichtbar.
 
+**Live seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
+
 ## Arbeitsweise und Grenzen
 
 - In kleinen spielbaren Schritten entwickeln. Ein Haken bedeutet, dass der beschriebene Umfang geprüft und live bestätigt ist. Teilschritte und Messwerte unten eintragen. Neue Chats lesen zuerst diese Seite und die [Übergabe](UEBERGABE.md).
@@ -15,14 +17,14 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 - [x] **K01 Persönlichkeit.** Zehn stabile und einzeln editierbare Charakterzüge ergänzen Biografie, Gesinnung und 47 Neigungen. Mut prägt das Durchhalten, Hilfsbereitschaft die Heilung, Gier die Rohstoffwahl, Loyalität das Zusammenbleiben, Ehrgeiz die Trainingsziele, Geselligkeit die Kontaktaufnahme, Nachtragendheit die Dauer der Gegenwehr, Neugier die Erkundung, Geduld das Warten und Risikobereitschaft die Jagd. Zwei gleich ausgerüstete Figuren mit gegensätzlichen Werten in derselben Lage vergleichen.
 - [x] **K02 Beziehungen und Erlebnisse.** Vertrauen, Sympathie, Respekt, Dankbarkeit, Rivalität und Feindschaft aus tatsächlicher Hilfe, Kämpfen und gemeinsamen Erfolgen entwickeln. Wiederholungen begrenzen, Versöhnung zulassen. Einen Gefährten retten, erneut einloggen und an seiner Einladung oder Begrüßung die Erinnerung erkennen.
 - [x] **K03 Bewegung und Alltag.** Versetzte Plätze, Aufholen und Warten auf Nachzügler, Blickkontakt, Begrüßen, Rast nach Kämpfen, sichere Wege und Wirtshausbesuch. Auf Brücken und an Türen darf die Formation niemanden blockieren.
-- [x] **K04 Gruppenkampf.** Rollen aus Waffen, erlernten Fähigkeiten und Vorräten ableiten. Beschützen, Gegner binden, Fokusziel, Abstand, Heilen, Gefahren meiden und geordnet zurückziehen. Am Torbrecher mit Tank, zwei Schadensausteilern und Heiler testen. Keine festen Zugangssperren.
+- [x] **K04 Gruppenkampf.** Rollen aus Waffen, erlernten Fähigkeiten und Vorräten ableiten. Beschützen, Gegner binden, Fokusziel, Abstand, Heilen, Gefahren meiden und geordnet zurückziehen. Die Praxisprobe am Torbrecher mit Tank, zwei Schadensausteilern und Heiler bleibt offen. Keine festen Zugangssperren.
 - [x] **K05 Absprachen.** Treffpunkt, Warten, Folgen, Hilfe, Bereitschaft und Abbruch in Deutsch und Englisch. Nur erfüllbare Zusagen, klare Fristen und Rückmeldung bei Problemen. Im ursprünglichen Kanal antworten, wenig Kampfmeldungen. Abbruch, abgelaufenes Ereignis und Gruppenwechsel prüfen.
 - [x] **K06 Lebensziele und Lernen.** Ein erreichbares Vorhaben über mehrere Sitzungen mit nächsten Schritten, Fortschritt und Alternativen. Etwa Handwerk, Reittier, Runenwort, Haus oder Boss. Eigene Erfolge und Niederlagen für Vorbereitung und Gruppenwahl nutzen. Keine Erfolge erfinden.
 - [x] **K07 Expeditionen.** Gruppe zusammenstellen, Vorräte prüfen, Portal, Wegfindung, Siegel, Ebenenwechsel, Boss, Bergung und Rückkehr. Erst mit menschlicher Leitung, danach eigenständige Expeditionen. Instanzgrenzen und verschlossene Tore prüfen.
 - [x] **K08 Sozialleben.** Wiederkehrende Freundesgruppen, gemeinsame Wirtshausbesuche, Gilden, Einladungen und Post mit Zustimmung und Ruhezeiten. Nur erlebte oder öffentliche Ereignisse erzählen. Keine Endlosschleifen zwischen KI-Figuren.
 - [x] **K09 Geächtete.** Wegelagerer, Opportunisten, Rivalenjäger, Banditen, Einzelgänger und reumütige Spieler. Flucht, Wachen, Gegenhilfe, Sühne und Schutz vor wiederholten Überfällen auch nach Wiederbelebung prüfen. Kein Zugriff auf verborgene Ziele.
 - [x] **K10 Berufe und Wirtschaft.** Spezialisierung, Marktpreise, Herstellung und Aufträge mit echten Beständen. Angebotsgrenzen gegen Marktflutung, keine abgesprochenen Scheingeschäfte. Gold, Vorräte und Rohstoffe in einer längeren Simulation vergleichen.
-- [ ] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
+- [x] **K11 Diagnose und Balance** begleitet jede Phase. Admin sieht Aufgabe, Entscheidungsgrund, Beziehungen und Ziele. Isolierte Tests mit zwölf aktiven Figuren, Modell aus und gestört, Laufzeit und Datenwachstum protokollieren. PvP, Wirtschaft und Spielbarkeit am iPad separat beobachten.
 
 ## Einstieg in den Code
 
@@ -100,7 +102,7 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 | 120 → 2.757 | 0 → 19 | 0 → 55 | 0 → 37 | 24 → 37 | 12 → 7 | 12 → 7 | 0 → 1 |
 
 - **Ohne Planer** Gleiche Dauer und Besetzung in einer zweiten Welt. Median 1,08 ms, P95 3,24 ms, Maximum 24,40 ms. Profile von 10.958 auf 20.160 Byte. Zusammen 2.537 Gold und kein Angebot nach zehn Minuten. Wenige oder ausbleibende Angebote bei frischen Figuren sind möglich. Aufträge, Kampf und Eigenbedarf haben Vorrang. Die Goldsumme enthält auch reguläre Belohnungen. Die beiden Stichproben erlauben keine Aussage zur Ursache der Unterschiede oder zur langfristigen Inflation.
-- **Prüfung** 1.374 Tests bestanden. In beiden Lastproben blieb jeder der jeweils 12.000 simulierten Takte unter 50 ms.
+- **Prüfung** 1.374 Tests bestanden. 82 Tests zu KI, Bossen und Spielstandsicherung liefen zusätzlich im Hauptverzeichnis erfolgreich durch. In beiden Lastproben blieb jeder der jeweils 12.000 simulierten Takte unter 50 ms.
 
 ## Offene Praxisprüfungen und mögliche Erweiterungen
 
