@@ -1,0 +1,25 @@
+body { min-height: 100vh; background: radial-gradient(ellipse at top, #1a373b, #0b151c 72%); }
+main { max-width: 1080px; margin: auto; padding: 1.5rem 5%; }
+header, header a, .options { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+header { justify-content: space-between; padding-bottom: 1.3rem; border-bottom: 1px solid var(--line); }
+header a { font: 1.3rem Title, serif; color: var(--gold); }
+section { margin: 2rem auto; }
+section:has(form:not([hidden])) { max-width: 470px; background: var(--surface); padding: clamp(1.25rem,4vw,2.4rem); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+h1 { font: 700 clamp(1.25rem,5vw,2.1rem) Title,serif; color: var(--gold-bright); overflow-wrap: anywhere; }
+p { color: var(--ink-muted); margin: .85rem 0; font-size: .94rem; }
+label { display: block; margin: 1.25rem 0; }
+input, button { font: inherit; padding: .65rem .85rem; border: 1px solid var(--line-strong); border-radius: .55rem; background: var(--bg); color: var(--ink); }
+input, #login { width: 100%; margin-top: .3rem; }
+button { cursor: pointer; }
+button:hover, button[aria-pressed=true], #login { color: var(--bg); background: var(--gold); font-weight: bold; }
+button:disabled { opacity: .6; }
+#status { color: var(--gold); }
+#status:empty { display: none; }
+#traffic { margin-top: 1.5rem; }
+#traffic h4 { margin: 1.7rem 0 .7rem; color: var(--gold); }
+.traffic-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: .65rem; }
+.traffic-cards div { background: var(--surface-strong); padding: .95rem; border-radius: .7rem; font-size: .9rem; }
+.traffic-cards strong { display: block; font-size: 1.9rem; color: var(--gold-bright); }
+.traffic-row { display: grid; grid-template-columns: min(40%,14rem) 1fr auto; align-items: center; gap: .85em; overflow-wrap: anywhere; }
+.traffic-row meter { width: 100%; min-width: 0; }
+@media (max-width: 760px) { .traffic-cards { grid-template-columns: repeat(2, minmax(0,1fr)); overflow-wrap: anywhere; } }

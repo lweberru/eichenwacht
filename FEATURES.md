@@ -1,12 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.30 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.31 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Homepage-Statistik · 1.3.31 · 26. Dezember 2026
+
+- [x] Eigene Seite unter `/statistik`, verlinkt im Fußbereich der deutschen und englischen Homepage. Die Weltverwaltung enthält keine Statistik mehr.
+- [x] Der Zugang benötigt ein aktives Admin-Konto und liefert ausschließlich die Tageswerte. Die Statistikverbindung kann weder Figuren auswählen noch die Welt verwalten. Die bisherigen Zähler und Kampagnenlinks bleiben erhalten.
+- [x] Alle 1.304 Tests und die Handbuchprüfung bestanden. Chromium prüfte den Link, die Adminanmeldung, den Zeitraumwechsel und das Abmelden mit Testdaten. Kein seitlicher Überlauf bei 390 Pixel Breite.
 
 ## Statistik & Marketing · 1.3.30 · 26. Dezember 2026
 

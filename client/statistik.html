@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Homepage-Statistik · Eichenwacht</title>
+  <link rel="icon" href="/art/eichenwacht-48.png">
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/statistik.css">
+  <script src="/vendor/nacl.js" defer></script>
+  <script type="module" src="/statistik.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/"><img src="/art/eichenwacht-48.png" width="40" height="40" alt=""> Eichenwacht</a>
+      <button id="logout" hidden>Abmelden</button>
+    </header>
+    <section>
+      <h1>Homepage-Statistik</h1>
+      <form method="post" autocomplete="on">
+        <p id="hint">Melde dich mit deinem Eichenwacht-Admin-Konto an.</p>
+        <label><span>Kontoname</span><input id="user" autocomplete="username" required minlength="3" maxlength="24"></label>
+        <label><span>Passwort</span><input id="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+        <button id="login" disabled>Anmelden</button>
+      </form>
+      <p role="status" id="status"></p>
+      <div id="traffic" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

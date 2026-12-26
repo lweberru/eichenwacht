@@ -30,6 +30,7 @@ fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
 const release = releaseInfo(path.dirname(path.resolve(root)))
 const stats = traffic(file + '.traffic.json')
 const handoff = transfers(file, release.build)
+const dashboard = fs.readFileSync(path.join(root, 'statistik.html'), 'utf8')
 const index = Buffer.from(
   fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__BUILD__', release.build),
 )
@@ -211,6 +212,13 @@ app.on('request', async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD' })
     return res.end()
+  }
+  if (['/statistik', '/statistik/', '/statistik.html'].includes(name)) {
+    const lang = requestLanguage(req)
+    const html = dashboard.replace('<html lang="de">', '<html lang="' + lang + '">')
+    return sendBuffer(req, res, 200, 'text/html; charset=utf-8', Buffer.from(html), {
+      'Cache-Control': 'no-store', 'Content-Language': lang, 'X-Robots-Tag': 'noindex',
+    })
   }
   if (name === '/spielen/' || name === '/medien/' || name === '/handbuch/' || name === '/impressum/' || name === '/datenschutz/') {
     const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''

@@ -157,7 +157,12 @@ test(
       state = (m) => m.state
     await a.secret({ op: 'resume', token: randomBytes(32).toString('base64') }, deny)
     await a.request({ op: 'select', id: old.id }, deny)
-    const trafficRequest = { op: 'admin', action: 'traffic' }
+    const trafficRequest = { op: 'traffic' }
+    const dashboard = await fetch(url + '/statistik')
+    assert.equal(dashboard.headers.get('cache-control'), 'no-store')
+    assert.match(await dashboard.text(), /statistik.js/)
+    const reader = await client()
+    const dashboardAccess = { op: 'login', dashboard: true, name: 'Heiler', password }
     await a.request(trafficRequest, deny)
     const first = await a.secret({ op: 'register', name, password, legacy: [legacy] })
     assert.equal(first.admin, false)
@@ -172,10 +177,14 @@ test(
     const second = await a.request({ op: 'create', name: 'Jarla', color: 2 }, roster)
     assert.equal(second.chars.length, 2)
     const other = await b.secret({ op: 'register', name: 'Heiler', password, legacy: [legacy] })
-    await b.request(trafficRequest, deny)
+    await reader.secret(dashboardAccess, deny)
+    const founderReader = await client()
     const redirect = await fetch(url + '/insta/welt')
     assert.equal(redirect.status, 200)
-    const report = (await a.request(trafficRequest, m => m.traffic)).traffic
+    const report = (await founderReader.secret({ ...dashboardAccess, name }, m => m.traffic)).traffic
+    await founderReader.request({ op: 'admin', action: 'list' }, deny)
+    await a.request({ op: 'admin', action: 'traffic' }, deny)
+    founderReader.close()
     const today = report.days[report.today]
     assert.equal(today.registrations, 2)
     assert.equal(today.src_instagram, 1)
@@ -230,7 +239,8 @@ test(
     assert.equal((await b.wait((m) => m.role)).role, true)
     const role = await manage(b, 'list', '', (m) => m.adminState)
     assert.equal(role.canPromote, false)
-    assert.ok((await b.request(trafficRequest, m => m.traffic)).traffic)
+    assert.ok((await reader.secret(dashboardAccess, m => m.traffic)).traffic)
+    assert.ok((await reader.request(trafficRequest, m => m.traffic)).traffic)
     await manage(b, 'demote', stats.founder, deny)
     await manage(b, 'demote', target.id, deny)
     const point = {
@@ -266,7 +276,8 @@ test(
     assert.equal(activeTest.survey, undefined)
     await manage(a, 'demote', target.id)
     await b.wait((m) => m.role === false)
-    await b.request(trafficRequest, deny)
+    await reader.request(trafficRequest, deny)
+    reader.close()
     await b.request({ op: 'admin', action: 'list' }, deny)
     assert.ok((await b.request({ op: 'gm', complete: true }, gm)).gm.error)
     await b.request(point, deny)

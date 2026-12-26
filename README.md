@@ -1155,6 +1155,16 @@ Der Server speichert alle fünf Sekunden und beim regulären Beenden. Er behält
 - Die gemeinsame Geografie liegt in `client/land.js`. Alle Texturen sind im Paket enthalten. Die [Entwicklungsanleitung](CONTRIBUTING.md) erklärt die optionale Neuberechnung mit `npm run landschaft`.
 - Three.js, die Schriften Cinzel und Inter, TweetNaCl und ws sind mit ihren Lizenzdateien unter `client/vendor` und `server/vendor` enthalten. Die [Bildherkunft](client/art/Bildnachweis.md) umfasst auch das Titelbild.
 
+## Homepage-Statistik
+
+Öffne unten auf der Homepage **Homepage-Statistik · Admins** oder direkt [/statistik](https://eichenwacht.klue.de/statistik). Melde dich mit Kontoname und Passwort deines Admin-Kontos an. Du kannst die Auswertung ohne Spielstart oder Figurenwahl nutzen. Die Anmeldung auf der Statistikseite ist von einer laufenden Spielpartie unabhängig. Über **Abmelden** schließt du die Statistik und löschst die Ansicht.
+
+Die Übersicht zeigt die Tageswerte für heute, sieben oder 30 Tage einschließlich heute. Eine Zeitraumtaste lädt die Werte neu. Die Vorperiode erscheint erst, wenn der vorherige Zeitraum vollständig vorliegt. Kalendertage richten sich nach Berlin.
+
+Gezählt werden Aufrufe der aufgeführten Seiten, Klicks auf die Spielverweise der Startseite, erfolgreiche Registrierungen und Eintritte mit einer Figur. Wiederholte Aufrufe und Eintritte zählen erneut. Automatische Abrufe können die Zahlen beeinflussen. Die Kategorien für Herkunft und Kampagnen beziehen sich nur auf die Startseite. Sie liefern keine Zuordnung einzelner Konten. Fehlt der Herkunftshinweis, erscheint „Direkt / unbekannt“.
+
+Für geteilte Links gibt es die Weiterleitungen `/insta`, `/youtube`, `/reddit` und `/insta/welt`. Beispiel für einen markierten Beitrag ist `/?utm_source=instagram&utm_medium=social&utm_campaign=vorstellung`. Nur die festen Quellen und Kampagnennamen in `server/traffic.js` werden als solche angezeigt. Die Statistik führt ausschließlich Tagessummen der letzten 60 Kalendertage in einer eigenen Datei neben dem Spielstand (`SAVE_FILE` mit Zusatz `.traffic.json`). Die Welt bleibt auch ohne diese Datei spielbar.
+
 ## Ersten Admin einrichten
 
 Bei einer neuen Welt hat zunächst niemand Verwaltungsrechte. Die erste Registrierung erhält keine Sonderrechte. Der Server erzeugt einen einmaligen Code neben dem Spielstand. Auf dem Server kannst du ihn aus dem Projektordner lesen.
@@ -1166,14 +1176,6 @@ cat data/world.json.admin-code
 Melde dich mit deinem eigenen Konto an. Öffne in der Figurenwahl **Serververwaltung einrichten**, gib den Code ein und bestätige **Admin aktivieren**. Der Server löscht den Code nach der Einrichtung. Nur dieses erste Konto kann über **Welt verwalten** weitere aktive Konten **zum Admin ernennen** und ihnen die Rolle entziehen. Die erste Adminrolle ist gegen Abberufung und Sperre geschützt. Der Code gehört weder in den Chat noch in ein Downloadpaket.
 
 Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Weltmeldungen senden, Registrierungen und PvP steuern, den Ertrag für Holz, Erz und Fisch ändern, Wetter setzen und eine Sicherung anlegen. Die gemeinsame Verwaltung öffnest du in der Figurenwahl über **Welt verwalten** und im Spiel über **Chat → Admin** oder **O → Spiel & Figur → Welt verwalten**. Unter **Weltereignisse** kannst du zum Beispiel die Orkbande starten. Deine Figur bleibt in der laufenden Welt und kann weiterhin angegriffen werden.
-
-### Statistik & Marketing
-
-Alle aktiven Admins können in **Welt verwalten → Statistik & Marketing** die Tageswerte für heute, sieben oder 30 Tage einschließlich heute abrufen. Eine Zeitraumtaste lädt die Werte neu. Die Vorperiode erscheint erst, wenn der vorherige Zeitraum vollständig vorliegt. Kalendertage richten sich nach Berlin.
-
-Gezählt werden Aufrufe der aufgeführten Seiten, Klicks auf die Spielverweise der Startseite, erfolgreiche Registrierungen und Eintritte mit einer Figur. Wiederholte Aufrufe und Eintritte zählen erneut. Automatische Abrufe können die Zahlen beeinflussen. Die Kategorien für Herkunft und Kampagnen beziehen sich nur auf die Startseite. Sie liefern keine Zuordnung einzelner Konten. Fehlt der Herkunftshinweis, erscheint „Direkt / unbekannt“.
-
-Für geteilte Links gibt es die Weiterleitungen `/insta`, `/youtube`, `/reddit` und `/insta/welt`. Beispiel für einen markierten Beitrag ist `/?utm_source=instagram&utm_medium=social&utm_campaign=vorstellung`. Nur die festen Quellen und Kampagnennamen in `server/traffic.js` werden als solche angezeigt. Die Statistik führt ausschließlich Tagessummen der letzten 60 Kalendertage in einer eigenen Datei neben dem Spielstand (`SAVE_FILE` mit Zusatz `.traffic.json`). Die Welt bleibt auch ohne diese Datei spielbar.
 
 ### KI-Abenteurer verwalten
 

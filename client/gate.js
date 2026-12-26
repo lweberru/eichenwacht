@@ -1,5 +1,5 @@
-import { trafficPanel } from './traffic.js'
-import { language, languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
+import { sealAccountRequest } from './accountRequest.js'
+import { languagePicker, loginLanguage, t, confirmText as confirm } from './i18n.js'
 import { agentPanel, agentInput, biases, draftControls } from './agents.js'
 import { watchRelease } from './updates.js'
 import { atelier, readLook, preview, portrait } from './wardrobe.js'
@@ -8,7 +8,6 @@ import { editor } from './editor.js'
 import { colors, weatherNames } from './world.js'
 const root = document.querySelector('#load')
 const q = (s) => root.querySelector(s)
-const enc = (data) => btoa(String.fromCharCode(...data))
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
 const crest = '<img src="art/eichenwacht-192.png" alt="">'
 const button = (text, action, id = '') =>
@@ -316,7 +315,6 @@ export function gate(transmit, leave, audio) {
     preview(root)
     q('#character').focus()
   }
-  let period = 7
   function admin(m) {
     mode = 'admin'
     const active = m.worldEvent
@@ -324,8 +322,6 @@ export function gate(transmit, leave, audio) {
       check = (v) => (v ? 'checked' : '')
     layout(
       `<div class="topline"><h2>Weltverwaltung</h2>${button(world.open ? 'Schließen' : 'Zurück', 'back')}</div>
- <details id="traffic"><summary>${language() === 'en' ? 'Statistics &amp; marketing' : 'Statistik &amp; Marketing'}</summary>
- <div aria-live="polite"></div></details>
  <button type="button" data-gm-open>Figuren bearbeiten</button>
  ${button('Spawnpunkte bearbeiten', 'spawns')}
  <form id="rules"><div class="options">
@@ -371,21 +367,13 @@ export function gate(transmit, leave, audio) {
    .join('')}`,
       true,
     )
-    const panel = q('#traffic')
-    panel.ontoggle = () => {
-      if (panel.open) transmit({ op: 'admin', action: 'traffic' })
-    }
   }
   function secret(payload) {
     if (busy || !key) return
-    const pair = nacl.box.keyPair(),
-      nonce = nacl.randomBytes(nacl.box.nonceLength)
-    const raw = new TextEncoder().encode(JSON.stringify({...payload,...loginLanguage()}))
-    const box = nacl.box(raw, nonce, key, pair.secretKey)
     busy = true
     const btn = q('button[type=submit]')
     if (btn) btn.disabled = true
-    transmit({ op: 'secret', box: enc(box), nonce: enc(nonce), pub: enc(pair.publicKey) })
+    transmit(sealAccountRequest({ ...payload, ...loginLanguage() }, key))
   }
   root.oninput = (e) => {
     if (e.target.form?.classList.contains('traveller')) e.target.form.dataset.edited = 'true'
@@ -454,7 +442,6 @@ export function gate(transmit, leave, audio) {
     const b = e.target.closest('button[data-do]')
     if (!b || busy) return
     const { do: op, id } = b.dataset
-    if (op === 'traffic') period = Number(id)
     if (['agentDraft', 'applyDraft', 'discardDraft'].includes(op)) {
       q('#account-error').textContent = ''
       return drafts.click(b)
@@ -642,16 +629,10 @@ export function gate(transmit, leave, audio) {
         renderIngameRecovery()
         return true
       }
-      if (m.traffic) {
-        const panel = q('#traffic')
-        if (mode === 'admin' && account?.admin && panel?.open)
-          panel.querySelector('div').innerHTML = trafficPanel(m.traffic, period, language() === 'en')
-        return true
-      }
       if (m.adminState) {
         if (
           mode === 'admin' &&
-          (q('#traffic[open]') || q('form:focus-within') || q('.traveller[data-edited]')) &&
+          (q('form:focus-within') || q('.traveller[data-edited]')) &&
           q('#account-error')?.textContent !== 'Gespeichert.'
         )
           return true

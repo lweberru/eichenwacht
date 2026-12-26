@@ -153,7 +153,7 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
     const offered = new Map()
     let deletion
     c.refreshRoster = () => {
-      if (!session && !busy && !c.adminView) roster()
+      if (!session && !busy && !c.adminView && !c.dashboard) roster()
     }
     function roster(asleep = false, recoveryCode, rememberToken) {
       const a = c.acc
@@ -535,6 +535,12 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       } else if (op !== 'login' || !a || db.accounts[a.id] !== a || !timingSafeEqual(key, Buffer.from(a.hash, 'hex')))
         return fail('Konto oder Passwort ungültig.')
       if (a.blocked) return fail('Dieses Konto wurde gesperrt.')
+      if (input.dashboard === true && op === 'login') {
+        if (!a.admin) return fail('Nur für Administratoren.')
+        c.dashboard = true
+        c.acc = a
+        return send({ traffic: stats.report() })
+      }
       c.acc = a
       if (Array.isArray(input.legacy))
         legacy = [
@@ -582,7 +588,6 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
       }
       if (session && (session.match || session.away || game.online.get(session.p.id) !== session))
         return fail('Verwaltung gerade nicht verfügbar.')
-      if (m.action === 'traffic') return send({ traffic: stats.report() })
       c.adminView = !['spawns', 'spawn', 'removeSpawn'].includes(m.action)
       const target =
         typeof m.id === 'string' && Object.hasOwn(db.accounts, m.id) ? db.accounts[m.id] : null
@@ -709,6 +714,12 @@ export function accounts({ stats, game, file, save, voices, stt, release, handof
     return async (m) => {
       if (!m || typeof m !== 'object' || busy) return
       try {
+        // A dashboard connection may only refresh aggregates, never enter or manage the game.
+        if (c.dashboard) {
+          if (m.op !== 'traffic' || !c.acc?.admin || c.acc.blocked || db.accounts[c.acc.id] !== c.acc)
+            return fail('Nur für Administratoren.')
+          return send({ traffic: stats.report() })
+        }
         if (m.op === 'secret') {
           busy = true
           await secret(m)

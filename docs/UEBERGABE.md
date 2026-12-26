@@ -6,11 +6,15 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Homepage-Statistik · 1.3.31
+
+Die Homepage verlinkt `/statistik` im Fußbereich. `client/statistik.js` verwendet dieselbe Anmeldung wie das Spiel über `client/accountRequest.js`. Die Sitzung mit `dashboard: true` liefert bei erfolgreicher Adminanmeldung die Statistik und akzeptiert danach nur noch `op: 'traffic'` mit erneuter Rollenprüfung. Die bisherige Adminaktion ist entfernt. Bei Änderungen der Anmeldung den Dialog im Spiel sowie die eigenständige Statistikseite prüfen.
+
 ## Statistik & Marketing · 1.3.30
 
 Live seit 26. Dezember 2026. Lokal geprüft mit 1.304 Tests, Handbuchprüfung und Chromium.
 
-Die Zähler in `server/traffic.js` sind von der Spielwelt getrennt. Nur die Adminaktion `traffic` in `server/accounts.js` liefert die Übersicht. Kein öffentlicher Leseendpunkt. Der Startseitenklick nutzt ein leeres Beacon an `/api/home-play`. Quellen und Kampagnen werden nur beim Startseitenaufruf gruppiert. Die Vorperiode braucht vollständige Tage. Nach einer Änderung der festen Kategorien auch die Kurzanleitung im README prüfen. Tests in `tests/traffic.test.js` und `tests/network.test.js`. Die vorhandene Sicherung der Spielwelt enthält die getrennten Zähler nicht.
+Die Zähler in `server/traffic.js` sind von der Spielwelt getrennt. Seit 1.3.31 erfolgt der Abruf über eine eigene Statistiksitzung. Kein öffentlicher Leseendpunkt. Der Startseitenklick nutzt ein leeres Beacon an `/api/home-play`. Quellen und Kampagnen werden nur beim Startseitenaufruf gruppiert. Die Vorperiode braucht vollständige Tage. Nach einer Änderung der festen Kategorien auch die Kurzanleitung im README prüfen. Tests in `tests/traffic.test.js` und `tests/network.test.js`. Die vorhandene Sicherung der Spielwelt enthält die getrennten Zähler nicht.
 
 ## Runenwörter und Einführung · 1.3.29
 
