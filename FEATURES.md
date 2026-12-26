@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - [x] Pferd und Pfote sind beim linken Steuerkreis mit je einem Tipp erreichbar. Die Position berücksichtigt verschobene Steuerkreise, Hochformat und Schnellleiste.
 
 - [x] Auf Touchgeräten öffnet Chat zuerst die Auswahl. Ein Tipp auf Kanal oder Textfeld aktiviert die Eingabe. Das Fenster berücksichtigt die sichtbare Höhe, die Verschiebung des Bildausschnitts und die Skalierung der Oberfläche.
+- [x] 1.234 Tests bestanden. In WebKit und Chromium mit simulierter Bildschirmtastatur den Kanalwechsel und den Versand geprüft. Beide Tiertasten auch nach Verschieben des Steuerkreises bedient. Spielstände, Dienste, HTTPS und WebSocket nach dem Neustart geprüft.
 - [ ] Auf dem iPad in Safari mit eingeblendeter Bildschirmtastatur im Querformat zwischen Welt und Region wechseln, schreiben und senden.
 
 ## Kompakte Spieloberfläche und Chat · 1.3.21

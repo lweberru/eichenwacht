@@ -120,6 +120,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.22** aus [564b366](https://github.com/lweberru/eichenwacht/commit/564b366fd714b7c0e9548d52b5ac5c1dc2a2e0db) mit Build `f50b669f48b2…` live. 1.234 Tests bestanden. In WebKit und Chromium mit simuliertem Tastaturbereich und verschobenem Bildausschnitt Kanalauswahl, Entwürfe und Versand geprüft. Im gemeldeten Querformat endete das Fenster bei 348 von 358 sichtbaren Pixeln. In der Testwelt auch mit versetztem Steuerkreis geritten und den Begleiter gerufen und eingestallt. Die Prüfung mit echter iPad-Bildschirmtastatur bleibt offen.
+
+Sicherungen vor und nach dem Neustart per Prüfsumme bestätigt und den vorherigen Spielstand isoliert geladen. Der Vergleich der geprüften Spielstandsfelder einschließlich Rollen, Inventar, Fähigkeiten, Favoriten und Karten nach dem Neustart war erfolgreich. Dienste, HTTPS, WebSocket, geänderte Clientdateien und Hilfetexte auf Deutsch und Englisch geprüft. Anschließender OpenTofu-Plan ohne Änderungen.
+
+### Kompakte Oberfläche und Chat · 1.3.21
+
 Am **26. Dezember 2026** ging **1.3.21** aus [a30a59c](https://github.com/lweberru/eichenwacht/commit/a30a59c976862e21974caf1b267951abd79bf162) mit Build `e7e785a064ca…` live. Alle 1.231 Tests bestanden. In isolierten Welten die Bedienung mit Touch in Chromium und WebKit bei fünf Fenstergrößen geprüft, außerdem Maus und Tastatur in Chromium. Die Bildschirmtastatur am echten iPad und das Verhalten bei Mehrfingergesten im Kampf sind noch offen.
 
 Sicherungen vor und nach dem Neustart per Prüfsumme geprüft und den vorherigen Spielstand isoliert geladen. Der Vergleich der geprüften Spielstandsfelder einschließlich Rollen, Inventar, Fähigkeiten, Favoriten und Karten nach dem Neustart war erfolgreich. Die Dienste, HTTPS, WebSocket, geänderten Clientdateien und die deutschen und englischen Hilfetexte sind geprüft. Der abschließende OpenTofu-Plan war leer.
