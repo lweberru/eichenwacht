@@ -1,3 +1,4 @@
+import { clearWord } from './runeWords.js'
 import { transferDetails } from './gearTransfer.js'
 import { endTest } from './testProfile.js'
 import { changeKarma } from './karma.js'
@@ -35,6 +36,9 @@ export function fall(game, p, killer) {
   delete p.exposed
   delete p.fire
   delete p.lifeflow
+  clearWord(p)
+  delete p.hopeHP
+  delete p.hopeUntil
   delete p.guardianHP
   delete p.guardianUntil
   delete p.duelUntil

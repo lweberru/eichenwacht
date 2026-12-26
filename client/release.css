@@ -1025,3 +1025,19 @@
 .rune-shop details {margin:8px 0 14px}
 .rune-shop summary {color:#ebcc89;cursor:pointer;padding:9px 0}
 .rune-shop details .rune-list {margin-top:8px}
+
+#panel .rune-book article {
+  padding:12px 14px; margin:10px 0; border:1px solid #aa875b94;
+  border-radius:8px; background:linear-gradient(115deg,#51382a63,#172934c9);
+}
+#panel .rune-book article p {line-height:1.55;color:#f5e8cf}
+#panel .rune-book article h3 {margin:.45em 0;overflow-wrap:anywhere}
+#panel .rune-book .word-glyphs {display:flex;gap:6px;flex-wrap:wrap}
+#panel .rune-book .word-part {display:flex;gap:10px;align-items:center;margin-block:6px}
+#panel .rune-book .word-part > div {min-width:0;overflow-wrap:anywhere}
+#panel .rune-book .complete b, #panel .rune-book .word-active {color:#96ecd1}
+#panel .rune-book > button[data-forge=book] {width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+#panel .rune-book [data-forge=book] span:last-child {white-space:nowrap;color:#e5c28c}
+#panel .rune-shop [data-forge] {white-space:normal;overflow-wrap:anywhere}
+#panel .rune-book .options {flex-wrap:wrap}
+#panel .rune-book button {min-height:44px}

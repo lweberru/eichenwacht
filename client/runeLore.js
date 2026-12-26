@@ -209,12 +209,16 @@ for (const [i, [kind, name, en, glyph, deEffect, enEffect, max]] of entries.entr
 
 export function runeScript(stone) {
   if (!stone) return
-  const hue = ['#e4dfcb','#8cde96','#77ccff','#d7a1ff','#ffbe59'][stone.tier]
-  return [stone.glyph+' ᚱ '+stone.glyph,hue,'#fff6dc']
+  const hue = ['#e4dfcb', '#8cde96', '#77ccff', '#d7a1ff', '#ffbe59'][stone.tier]
+  return [stone.glyph + ' ᚱ ' + stone.glyph, hue, '#fff6dc']
 }
 
 export const words = [
   [
+    'unyielding',
+    [45, 36, 27],
+    'Unter 35 % Leben löst du Fesseln und Verlangsamungen. Alle # s.',
+    'Below 35% health, break roots and slows once every # s.',
     'Unbeugsam',
     'Unyielding',
     'iron power freedom',
@@ -222,6 +226,10 @@ export const words = [
     'Break movement impairments at low health',
   ],
   [
+    'moon',
+    [2, 3, 4],
+    'Unter 40 % Leben erhältst du zusätzlich # % Lebensentzug.',
+    'Below 40% health, gain an extra #% life steal.',
     'Blutmond',
     'Blood moon',
     'blood rage life',
@@ -229,6 +237,10 @@ export const words = [
     'More life steal at low health',
   ],
   [
+    'winter',
+    [3, 5, 7],
+    'Ein kritischer Treffer gegen ein verlangsamtes Monster gibt # Ausdauer. Alle 3 s.',
+    'A critical hit on a slowed monster restores # stamina. Once every 3 s.',
     'Winterjäger',
     'Winter hunter',
     'frost precision wind',
@@ -236,6 +248,10 @@ export const words = [
     'Critical hits on slowed monsters restore stamina',
   ],
   [
+    'tempest',
+    [20, 30, 40],
+    'Jedes fünfte erfolgreiche Waffenmanöver ruft einen Blitz mit # % des Treffers.',
+    'Every fifth successful weapon manoeuvre calls down lightning for #% of the hit.',
     'Sturmbringer',
     'Stormbringer',
     'storm skill stamina',
@@ -243,6 +259,10 @@ export const words = [
     'Every fifth successful weapon technique calls down lightning',
   ],
   [
+    'hope',
+    [5, 8, 11],
+    'Heile einen Verbündeten unter 35 % Leben. Ein Schild schützt ihn 5 s für # % seiner maximalen Lebenspunkte. Alle 18 s.',
+    'Heal an ally below 35% health to shield them for #% of their maximum health for 5 s. Once every 18 s.',
     'Licht der Hoffnung',
     'Light of hope',
     'healing life freedom',
@@ -250,6 +270,10 @@ export const words = [
     'Healing a badly wounded ally grants a shield',
   ],
   [
+    'ashes',
+    [3, 5, 7],
+    'Fällt ein brennendes Monster, springt die Glut einmal bis 5 m weit. Vier Sekunden lang je # Schaden. Alle 4 s.',
+    'When a burning monster falls, embers leap once within 5 m for # damage each second for 4 s. Once every 4 s.',
     'Asche und Glut',
     'Ash and embers',
     'ember hunt focus',
@@ -257,6 +281,10 @@ export const words = [
     'When a burning monster dies, embers leap to a nearby target once',
   ],
   [
+    'night',
+    [5, 8, 11],
+    'Der erste Treffer aus der Tarnung gibt # Ausdauer. Alle 10 s.',
+    'Your first hit from stealth restores # stamina. Once every 10 s.',
     'Nachtwanderer',
     'Nightwalker',
     'blood shadow precision',
@@ -264,6 +292,10 @@ export const words = [
     'The first attack from stealth restores stamina',
   ],
   [
+    'oak',
+    [4, 6, 8],
+    'Hilfe für Verbündete senkt deinen erlittenen Schaden 5 s lang um # %. Alle 12 s.',
+    'Helping an ally reduces damage you take by #% for 5 s. Once every 12 s.',
     'Segen der Eiche',
     'Oak’s blessing',
     'community stamina iron',
@@ -271,6 +303,10 @@ export const words = [
     'Supporting allies briefly improves your defence',
   ],
   [
+    'dawn',
+    [2, 3, 4],
+    'Wenn du magischen Schaden abmilderst, erhältst du # Mana. Alle 4 s.',
+    'When you mitigate magic damage, regain # mana. Once every 4 s.',
     'Morgenwacht',
     'Dawn watch',
     'mirror mind skill',
@@ -278,6 +314,10 @@ export const words = [
     'Blocking magic restores mana',
   ],
   [
+    'path',
+    [5, 8, 11],
+    'Nach 4 m Sprint zu Fuß erleidest du 4 s lang # % weniger Nahkampfschaden. Alle 10 s.',
+    'After sprinting 4 m on foot, take #% less melee damage for 4 s. Once every 10 s.',
     'Dornenpfad',
     'Path of thorns',
     'thorns travel power',
@@ -285,6 +325,10 @@ export const words = [
     'Brief melee protection after a sprint',
   ],
   [
+    'bastion',
+    [3, 5, 7],
+    'Wenn der Wächter erlischt, regenerierst du über 5 s insgesamt # % deines maximalen Lebens.',
+    'When Guardian expires, recover #% of your maximum health over 5 s.',
     'Letzte Bastion',
     'Last bastion',
     'guardian renewal stamina',
@@ -292,13 +336,54 @@ export const words = [
     'Regenerate briefly after your shield fades',
   ],
   [
+    'rock',
+    [10, 15, 20],
+    'Nach einem kritischen Treffer gegen ein gepanzertes Monster trifft der nächste direkte Angriff auf dasselbe Ziel innerhalb von 6 s um # % stärker.',
+    'After a critical hit on an armoured monster, deal #% more damage with your next direct hit on that target within 6 s.',
     'Felsenbruch',
     'Rockbreaker',
     'split precision freedom',
     'Ein kritischer Treffer verstärkt den nächsten Hieb gegen gepanzerte Monster',
     'A critical hit empowers the next strike against armoured monsters',
   ],
-].map(([name, en, keys, effect, effectEN]) => ({ name, en, kinds: keys.split(' '), effect, effectEN }))
+].map(([id, values, detail, detailEN, name, en, keys, effect, effectEN]) => {
+  runeEnglish[name] = en
+  runeEnglish[
+    'Runenwort · ' +
+      name +
+      ' · ' +
+      keys
+        .split(' ')
+        .map((k) => runeKinds[k].name)
+        .join(' + ')
+  ] =
+    'Rune word · ' +
+    en +
+    ' · ' +
+    keys
+      .split(' ')
+      .map((k) => runeKinds[k].en)
+      .join(' + ')
+  return { id, values, detail, detailEN, name, en, kinds: keys.split(' '), effect, effectEN }
+})
+
+export function wordDetail(word, tier, en = false) {
+  return (en ? word.detailEN : word.detail).replace(
+    '#',
+    tier == null ? word.values.join(' / ') : word.values[tier - 2],
+  )
+}
+
+export function wordClue(key) {
+  const w = wordHint(key)
+  const de = 'Runenwort · ' + w.name + ' · ' + w.kinds.map((k) => runeKinds[k].name).join(' + ')
+  return { de, en: runeEnglish[de] }
+}
+
+function wordHint(key) {
+  const index = [...String(key)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % words.length, 0)
+  return words[index]
+}
 
 export function wordMatches(ids) {
   const stones = ids.map((id) => runeItems[id]).filter(Boolean)
@@ -444,4 +529,46 @@ Object.assign(runeEnglish, {
   Umformen: 'Transmute',
   Zerlegen: 'Salvage',
   Vorschau: 'Preview',
+})
+
+// Authored speech lines are shared with the server's speaker allowlist.
+export const tharionLessons = [
+  [
+    'Die erste Rune',
+    'Your first rune',
+    'frost',
+    'Komm näher. Ich bin Tharion. Siehst du den blauen Stein hier? Eine Frostrune. Solche Steine findest du bei Monstern und in Schätzen. Die großen Bestien hüten die besten Stücke.',
+    'Come closer. I am Tharion. See this blue stone? A frost rune. You can find stones like this on monsters and in treasure. The greatest beasts guard the finest stones.',
+  ],
+  [
+    'Fünf Plätze',
+    'Five slots',
+    'frost iron precision wind focus',
+    'Zeig mir deine Waffe. Die Frostrune passt hier hinein. Für Brustschutz, Armschienen, Stiefel und Amulett gibt es eigene Runen. Lege das Stück an, damit die Rune wirkt. Bei Waffen zählt die, die du gerade führst.',
+    'Show me your weapon. The frost rune fits right here. Your chest armour, bracers, boots and amulet each take their own runes. Wear the item to gain its power. Only the weapon in your hand counts.',
+  ],
+  [
+    'Einsetzen und Entnehmen',
+    'Setting and removing runes',
+    'frost',
+    'Wähle die Rune und dann ein passendes Stück. Die Rune darf eine Stufe höher sein als das Stück. Ich zeige dir den Preis in Gold und Runenstaub, bevor du zustimmst. Soll ich sie wieder herauslösen, bekommst du beides heil zurück.',
+    'Choose a rune, then a matching item. The rune can be up to one grade higher than the item. I will show you the price in gold and rune dust before you agree. If you ask me to remove it, both come back intact.',
+  ],
+  [
+    'Was aus drei Steinen wird',
+    'What three stones can become',
+    'frost frost frost',
+    'Eine überzählige Rune zerlege ich zu Staub. Drei gleiche Steine derselben Güte verschmelze ich zu einem stärkeren. Drei verschiedene derselben Güte für denselben Platz kann ich umformen. Bei meiner Schülerin Sivra in Lichtfurt geht das bis zur seltenen Güte.',
+    'I can salvage a spare rune for dust or fuse three identical stones of the same grade into a stronger one. I can reshape three different runes of the same grade for the same slot. My apprentice Sivra in Lichtfurt works up to rare grade.',
+  ],
+  [
+    'Das Wort Winterjäger',
+    'The word Winter hunter',
+    'frost precision wind',
+    'Lass diese drei getrennt. Frost auf die Waffe, Präzision auf die Armschienen und Wind in die Stiefel. Ab seltener Güte bilden sie das Wort Winterjäger. Triffst du ein verlangsamtes Monster kritisch, gewinnst du Ausdauer. Dein Runenbuch merkt sich den Fund.',
+    'Keep these three separate. Frost on your weapon, precision on your bracers and wind in your boots. At rare grade or better they spell Winter hunter. Land a critical hit on a slowed monster to regain stamina. Your rune book remembers the discovery.',
+  ],
+].map(([title, titleEN, keys, de, en]) => {
+  runeEnglish[de] = en
+  return { title, titleEN, kinds: keys.split(' '), de, en }
 })

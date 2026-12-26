@@ -645,6 +645,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     panel.hidden = !page
     if (page === 'runeForge') {
       forge.reset()
+      if (shopID === 'wordBook') forge.click('book', '', state.me)
       if (shopID && state.me.bag[shopID] > 0) forge.click('select', shopID, state.me, send)
     }
     if (page === 'bag') pack = freshPack()
@@ -745,10 +746,11 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
       return
     }
     if (page === 'runeForge' && b.dataset.forge) {
+      if (['intro','book','forgeHome','lesson'].includes(b.dataset.forge)) reading.close()
       forge.click(b.dataset.forge, item, state.me, send)
       signature = ''
       render()
-      if (['select','lesson','practice','back','commit','insert','extract','gift','beta','trialOpen','trialClose','accept'].includes(b.dataset.forge)) main.scrollTop = 0
+      if (['select','lesson','practice','back','commit','insert','extract','gift','beta','trialOpen','trialClose','accept','intro','book','word','forgeHome'].includes(b.dataset.forge)) main.scrollTop = 0
       if (['review','result'].includes(b.dataset.forge))
         main.querySelector('.rune-bill:not(.rune-letter)')?.scrollIntoView({block:'nearest'})
       return
@@ -1281,7 +1283,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     const owner = state.homes.find((h) => h.id === shop)?.owner
     const story = !state.guided && ['quests', 'chronicle', 'venue', 'voyage'].includes(page) ? storyKey(state.voyage, page) : ''
     const sig = JSON.stringify(
-      page === 'runeForge' ? [p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
+      page === 'runeForge' ? [p.bag, p.equipment, p.runeGift, p.runeDust, p.forgeRevision, p.runeTrial, p.knownWords, p.wordState?.count, p.weapon, p.betaLevel, p.betaRuneClaims, !!state.combat, p.skills.inscription, p.skills.alchemy, smithNear(p)?.id] :
       page === 'bossShop' ? [p.bossMarks, p.bag, p.arts, tab, dist(p, markTrader) <= tradeRange, !!p.room] :
       page==='voyage'?[story,folio?.turn,folio?.back]:
       page==='cups'?[state.cup,p.bag.gold,state.voyage?.ending]:
@@ -1387,7 +1389,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
                       tab,
                       p.bounty,
                       p.quick, p.artQuick,
-                      page === 'armory' && state.combat > 0,
+                      page === 'armory' && [state.combat > 0,p.forgeRevision,p.knownWords],
                       p.book,
                       p.freeCombat,
                       Object.keys(elixirs).map((k) => p[k] > state.now),
@@ -1745,7 +1747,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '<p>Bei Erfolg hast du 20 Sekunden für Aufnehmen oder Freilassen. Bleib bis dahin nahe beim Tier.</p>'
       html += companionList(p, state.now, row, button)
     }
-    if (page === 'runeForge') html = forge.render(p, !!state.combat)
+    if (page === 'runeForge') html = forge.render(p, !!state.combat,reading.line)
     if (page === 'bossShop') {
       const shelf = markShelves.find(s => s.title === tab) || markShelves[0]
       const here = !p.room && dist(p, markTrader) <= tradeRange
@@ -2238,7 +2240,7 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         '</div>' +
         html
     if (page !== 'voyage' && story) html = story + html
-    if (!state.guided && ['chronicle', 'quests','voyage'].includes(page) && !speech.enabled('npc')) {
+    if (!state.guided && (['chronicle', 'quests','voyage'].includes(page) || (page === 'runeForge' && forge.teaching())) && !speech.enabled('npc')) {
       html =
         '<button data-op="enableNarration">' +
         (sound.enabled ? 'NPC-Stimmen einschalten' : 'Spielton und NPC-Stimmen einschalten') +

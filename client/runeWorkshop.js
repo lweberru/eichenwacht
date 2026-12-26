@@ -1,3 +1,4 @@
+import { wordLink, introView, bookView } from './runeBook.js'
 import { gear } from './gear.js'
 import { betaTier, socketKey, socketPlan } from './runeSockets.js'
 import { language } from './i18n.js'
@@ -157,6 +158,7 @@ function trialPanel(p, tier, slot, fighting, button) {
       : 'Eine Test-Rune ersetzt vorübergehend den Bonus ihres Platzes. Erneut antippen zum Entfernen. Deine Gegenstände bleiben erhalten.') +
     '</p>' +
     (fighting ? '<p>Besuche die Runenwerkstatt außerhalb des Kampfes.</p>' : '') +
+    button('book', '', en ? 'Test rune words' : 'Runenwörter testen') +
     tabs(
       'trialSlot',
       (en ? socketEN : sockets).map((name, i) => (p.runeTrial[i] ? '✓ ' : '') + name),
@@ -260,6 +262,10 @@ function lessonView(p, shop, loan, finished, button) {
 }
 
 export function workshop() {
+  let chapter,
+    book,
+    focus,
+    bookTier = 4
   let trialOpen = false,
     trialTier = 4,
     trialSlot = 0,
@@ -274,6 +280,7 @@ export function workshop() {
     order,
     confirm
   function reset() {
+    chapter = book = focus = undefined
     trialOpen = false
     pending = undefined
     order = loan = teacher = finished = selected = output = confirm = undefined
@@ -283,6 +290,30 @@ export function workshop() {
   function click(op, item, p, send) {
     const revision = p.forgeRevision || 0
     const shop = smithNear(p)
+    if (op === 'forgeHome') {
+      trialOpen = false
+      chapter = book = focus = undefined
+      return
+    }
+    if (op === 'intro' && shop?.id === 'tharion') {
+      chapter = +item
+      return
+    }
+    if (op === 'book') {
+      chapter = undefined
+      book = true
+      focus = item
+      return
+    }
+    if (op === 'bookTier') {
+      bookTier = +item
+      return
+    }
+    if (op === 'word' || op === 'tryWord') {
+      focus = item
+      send({ op: 'forge', action: op, word: item, tier: bookTier, revision })
+      return
+    }
     if (p.runeTrial && op.startsWith('trial')) {
       if (op === 'trialOpen') trialOpen = true
       if (op === 'trialClose') trialOpen = false
@@ -292,6 +323,7 @@ export function workshop() {
       return
     }
     if (op === 'lesson' && shop) {
+      chapter = undefined
       confirm = undefined
       loan = lessons.includes(item) ? item : lessons[0]
       teacher = shop.id
@@ -385,7 +417,7 @@ export function workshop() {
         ? { revision, shop: shop.id, gold: plan.gold, dust: plan.dust }
         : undefined
   }
-  function render(p, fighting = false) {
+  function render(p, fighting = false, read = () => '') {
     const keys = Object.keys(p.bag)
       .filter((k) => runeItems[k] && p.bag[k] > 0)
       .sort((a, b) => runeItems[b].tier - runeItems[a].tier)
@@ -399,7 +431,8 @@ export function workshop() {
       pending = undefined
     }
     if (!p.runeTrial) trialOpen = false
-    if (!trialOpen && !keys.includes(selected) && !loan && !order) {
+    if (shop?.id !== 'tharion') chapter = undefined
+    if (!trialOpen && chapter == null && !book && !keys.includes(selected) && !loan && !order) {
       const queued = pending
       reset()
       const ready = keys.find((id) => forgePlan(p, shop || smiths[0], 'merge', [id, id, id])?.affordable)
@@ -435,6 +468,8 @@ export function workshop() {
         false,
         op === 'result' ? id === output : id === selected,
       )
+    if (chapter != null) return introView(chapter, button, read)
+    if (book) return bookView(p, focus, bookTier, fighting, button)
     if (loan && shop) return lessonView(p, shop, loan, finished, button)
     const guides = smiths
       .filter((s) => s !== shop)
@@ -518,6 +553,10 @@ export function workshop() {
       }
       order = undefined
     }
+    const en = language() === 'en'
+    if (shop?.id === 'tharion')
+      html += button('intro', 0, en ? 'Tharion, teach me about runes' : 'Tharion, erklär mir die Runen')
+    html += button('book', '', wordLink(p))
     if (p.runeTrial) {
       if (trialOpen) return trialPanel(p, trialTier, trialSlot, fighting, button)
       html += button(
@@ -660,5 +699,5 @@ export function workshop() {
     }
     return html + footer
   }
-  return { render, click, reset }
+  return { render, click, reset, teaching: () => chapter != null }
 }

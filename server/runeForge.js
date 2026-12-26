@@ -1,7 +1,8 @@
+import { runeWords } from '../client/runeWords.js'
 import { socketPlan } from '../client/runeSockets.js'
 import { gear } from '../client/gear.js'
 import { clampGearEffects, transferDetails, updateLoadout } from './gearTransfer.js'
-import { smiths, forgePlan, runeItems, runeNames, stoneId, favoredRunes } from '../client/runeLore.js'
+import { smiths, words, forgePlan, runeItems, runeNames, stoneId, favoredRunes } from '../client/runeLore.js'
 import { dist } from '../client/world.js'
 import { sight } from '../client/depths.js'
 import { weapons } from '../client/progression.js'
@@ -66,13 +67,33 @@ export function forge(g, s, m) {
   const fail = (text) => g.note(p, text, 'bad')
   if (g.arena || !g.runecraft || p.hp <= 0 || p.death || s.match || p.trip || p.jail) return
   if (m.revision !== (p.forgeRevision || 0)) return fail('Prüfe deine Runenauswahl.')
+  if (m.action === 'word' || m.action === 'tryWord') {
+    if (combatTime(p, g.now) || g.trading.sessions.has(p.id)) return fail('Prüfe deine Runenauswahl.')
+    const word = words.find((w) => w.id === m.word)
+    if (!word) return
+    if (m.action === 'tryWord') {
+      if (!g.db.testProfiles?.[p.id] || !p.runeTrial || ![2, 3, 4].includes(m.tier)) return
+      p.runeTrial = {}
+      for (const kind of word.kinds) {
+        const id = stoneId(kind, m.tier)
+        p.runeTrial[runeItems[id].slot] = id
+      }
+    } else if (!runeWords(p).ready.some((w) => w.id === word.id)) return fail('Prüfe deine Runenauswahl.')
+    if (p.runeTrial) p.trialWord = word.id
+    else p.preferredWord = word.id
+    p.forgeRevision = m.revision + 1
+    clampGearEffects(p)
+    return
+  }
   if (m.action === 'trial') {
     // Only the admin's temporary profile can override a slot. No bag entries.
     if (!g.db.testProfiles?.[p.id] || !p.runeTrial || typeof m.stone !== 'string') return
     if (combatTime(p, g.now) || g.trading.sessions.has(p.id)) return fail('Prüfe deine Runenauswahl.')
     const r = runeItems[m.stone]
-    if (m.stone === '') p.runeTrial = {}
-    else if (!r) return
+    if (m.stone === '') {
+      p.runeTrial = {}
+      delete p.trialWord
+    } else if (!r) return
     else if (p.runeTrial[r.slot] === r.id) delete p.runeTrial[r.slot]
     else p.runeTrial[r.slot] = r.id
     p.forgeRevision = m.revision + 1

@@ -6,7 +6,9 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
-**Neu in 1.3.28** · Bei Sivra und Tharion kannst du Runen einsetzen und unversehrt entnehmen. Wähle im Rucksack die **Runenwerkstatt**. Nur angelegte Stücke und die gezogene Waffe geben Boni. Für alte Gravuren gibt es je 50 Staub und pro betroffener Figur einmal eine seltene Wahlrune samt kostenlosem Einsetzen. Den Brief findest du in der Werkstatt.
+**Neu in 1.3.29** · Beim Runenmeister in Goldhain öffnet **„Tharion, erklär mir die Runen“** eine freiwillige Einführung mit fünf kurzen Abschnitten und Sprachausgabe. Unter **Figur → Runenbuch** oder **Rucksack → Runenwerkstatt → Runenbuch** siehst du alle zwölf [Runenwörter](HANDBUCH.md#runenwörter-ab-seltener-güte). Drei passende angelegte Runen ab Selten aktivieren ein Wort. Im Adminprofil kannst du die Kombinationen direkt im Buch testen.
+
+**Runen einsetzen** · Bei Sivra und Tharion kannst du Runen einsetzen und unversehrt entnehmen. Wähle im Rucksack die **Runenwerkstatt**. Nur angelegte Stücke und die gezogene Waffe geben Boni. Für alte Gravuren gibt es je 50 Staub und pro betroffener Figur einmal eine seltene Wahlrune samt kostenlosem Einsetzen. Den Brief findest du in der Werkstatt.
 
 **Runen testen** · Im eigenen Adminprofil öffnest du nach `/test 100` im Rucksack die **Runenwerkstatt → Test-Runen**. Die Auswahl ist vorübergehend. Mit dem dauerhaften Beta-Start 50 oder 75 erhältst du in der Werkstatt je Platz eine echte Rune deiner Wahl samt Gold und Staub für einmal Einsetzen und Entnehmen. Für die epische Auswahl auf 75 gehst du zu Tharion in Goldhain.
 

@@ -1,3 +1,4 @@
+import { tharionLessons } from '../client/runeLore.js'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -19,7 +20,7 @@ import { lore } from './lore.js'
 // Speaker indices belong to the pinned German MLS model, independent of OS and voice lists.
 const roles = {
   adelheid: 1, torben: 2, jette: 3, eckart: 4, ragna: 9, wilm: 11, selma: 15,
-  aldren: 7,
+  aldren: 7, tharion: 21,
   siva: 19,
   ruen: 13,
   mira: 28,
@@ -92,6 +93,7 @@ function register(id, text) {
   shared.set(pair(id, text), translated)
   sharedEnglish.add(pair(id, translated))
 }
+for(const lesson of tharionLessons) register('tharion',lesson.de)
 for (const text of Object.values(extraLines)) register('chronist', text)
 for (const [id, steps] of Object.entries(stops))
   for (const i of steps.keys())

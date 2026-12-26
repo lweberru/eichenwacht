@@ -1,3 +1,4 @@
+import { wordTimers } from './runeWords.js'
 import { randomUUID } from 'node:crypto'
 import { dist } from '../client/world.js'
 import { depthAt, sight } from '../client/depths.js'
@@ -166,7 +167,7 @@ export class Duels {
         'leap',
         'mount',
         'petProgress',
-        'duelUntil', 'guardianUntil', 'guardianHP',
+        'duelUntil', 'guardianUntil', 'guardianHP', 'hopeUntil', 'hopeHP', 'wordState', ...wordTimers,
       ])
         delete p[key]
       if (arena.martial) p.arenaSpeed = true

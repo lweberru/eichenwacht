@@ -31,10 +31,12 @@ const labels = {
   stun: 'Betäubt', root: 'Gefesselt', silence: 'Verstummt', slow: 'Verlangsamt',
   aim: 'Im Visier! Deckung', brace: 'Klingenwall', will: 'Willenskraft',
   hidden: 'Getarnt', stunImmune: 'Schutz vor Betäubung', rootImmune: 'Schutz vor Fesselung',
+  hope: 'Licht der Hoffnung', oak: 'Segen der Eiche', path: 'Dornenpfad', bastion: 'Letzte Bastion', rock: 'Felsenbruch',
   aiming: 'Zielen', guardian: 'Wächterrune',
 }
 const harmful = new Set(['stun', 'root', 'silence', 'slow', 'aim', 'aiming', 'F17', 'F18', 'F21', 'F22', 'N19'])
 const timers = {
+  hope:'hopeUntil', oak:'oakUntil', path:'pathUntil', bastion:'bastionUntil', rock:'rockUntil',
   guardian: 'guardianUntil', ward: 'ward', aegis: 'aegis', will: 'willUntil', brace: 'brace',
   F19: 'cloakUntil', F15: 'scoutUntil', F25: 'falconUntil', N18: 'fortressUntil',
   F02: 'windUntil', N25: 'avatarUntil', N19: 'fearUntil', F10: 'volleyUntil',

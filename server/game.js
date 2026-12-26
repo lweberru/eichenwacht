@@ -1,3 +1,4 @@
+import { syncWords, mitigatedMagic, wordDefense, assistWord, spreadEmbers, wordTick, wordSprint, rockDamage } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
 import { absorb, attackFactor, boostDuration, hinder, onStrike, reflect } from './runeCombat.js'
 import { convertEngravings } from './runeMigration.js'
@@ -248,9 +249,13 @@ export class Game {
       migrateTraining(p)
       endTest(this, p)
       delete p.runeTrial
+      delete p.trialWord
       migrateVitals(p)
       migrateGear(p)
-      if (this.runecraft) convertEngravings(p)
+      if (this.runecraft) {
+        convertEngravings(p)
+        syncWords(p)
+      }
       if (!Array.isArray(p.visitedTowns)) {
         const found = new Set(['Lichtfurt'])
         const here = town(p)
@@ -766,6 +771,7 @@ export class Game {
     if (p && !p.death && !town(p)) p.engagedUntil = this.now + 12000
   }
   support(p, q, n, healing = false) {
+    if (n > 0 && p !== q && (this.arena ? allied(p,q) : friends(p,q))) assistWord(this,p,q,healing)
     if (healing && n > 0) this.teams.contributions.heal(q, p, n)
     if (q === p || n <= 0 || !combatTime(q, this.now)) return
     this.engage(p)
@@ -831,7 +837,9 @@ export class Game {
     for (const key of defense) train(p, key)
     p.hidden = 0
     if (ranged && equipped(p, 'shield') && weapons[p.weapon]?.group === 'melee') this.event(p, 'shield-block', p)
-    const damage = killer?.name ? this.duelDamage(p, d, magic, ranged, killer) : this.damage(p, d, magic, pierce, ranged)
+    let damage = killer?.name ? this.duelDamage(p, d, magic, ranged, killer) : this.damage(p, d, magic, pierce, ranged)
+    if (magic && d > damage && !area && killer) mitigatedMagic(this,p,!!killer.name)
+    damage = wordDefense(this,p,damage,killer,magic,ranged,area)
     const dealt = this.receive(p, this.war ? this.war.share(p, killer, damage) : damage, killer, defense)
     if (!magic && !ranged && !area) reflect(this, p, killer, dealt)
     return dealt
@@ -852,7 +860,7 @@ export class Game {
     for (const s of this.online.values())
       if (dist(s.p, m) < 18) s.send({ voice, source: m.id, type: m.type, x: m.x, z: m.z })
   }
-  hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon, directStone) {
+  hit(p, m, d, magic = false, ranged = false, periodic = false, skill = periodic ? null : magic ? 'magic' : p.weapon, directStone, contact) {
     if (this.online.get(p.id)?.match) return
     if (m.jail || !this.hunts.canHit(p, m)) return
     if (concealed(this, m) && !(this.martial && periodic) && !detects(this, p, m)) return
@@ -862,13 +870,14 @@ export class Game {
     p.lastAttack = this.now
     if (m.name) {
       const dealt = this.hurt(m, d, p, magic, 0, ranged, periodic)
-      if (directStone) onStrike(this, p, m, dealt, directStone)
+      if (directStone) onStrike(this, p, m, dealt, directStone, contact)
       return
     }
     if (m.hp <= 0) return
     if (m.elite || m.eventId) m.hurtAt = this.now
     delete m.trust
     delete m.flight
+    if (directStone && activeStone(p,0)?.id===directStone) d=rockDamage(this,p,m,d)
     const damage = this.mobDamage(m, d, periodic && this.martial && !magic)
     const extra = m.weak > this.now && damage > d ? m.extra : 0
     const bardDamage = m.weakBy && extra ? Math.min(extra, Math.max(0, m.hp - d)) : 0
@@ -877,7 +886,6 @@ export class Game {
     if (damage > 0 && m.tamer) interruptTaming(this, this.online.get(m.tamer))
     const dealt = Math.min(m.hp, damage)
     m.hp -= damage
-    if (directStone) onStrike(this, p, m, dealt, directStone)
     m.peace = 0
     retaliate(this, m, p, periodic)
     // Area spells and party attacks can hit one creature several times per tick.
@@ -886,6 +894,7 @@ export class Game {
       m.gruntAt = this.now + 650
     }
     if (m.hp <= 0) {
+      if (m.burn) spreadEmbers(this,p,m)
       record(this, p, 'victory', m)
       victories(this, p, m)
       voyageWin(this, p, m)
@@ -916,6 +925,7 @@ export class Game {
       this.teams.reward(m, bag, source)
     }
     if (m.eventId) this.events.contribute(p, m)
+    if (directStone) onStrike(this,p,m,dealt,directStone,contact)
   }
   handle(s, m) {
     const { names, recipes, price, sellPrice } = catalog(this.martial)
@@ -1251,6 +1261,7 @@ export class Game {
       }
       if (p.weapon !== k) perform(this, p, 'draw')
       p.weapon = k
+      syncWords(p)
       if (this.martial) changedWeapon(this, s)
       return
     }
@@ -1420,6 +1431,7 @@ export class Game {
       this.event(p, 'recall')
       return
     }
+    const hiddenAttack = concealed(this,p)
     p.hidden = 0
     const shop = this.db.homes.find((h) => h.id === m.shop && reach(p, h))
     const atHome = shop && shop === home
@@ -1639,7 +1651,7 @@ export class Game {
       return
     }
     if (m.op === 'cast') {
-      this.cast(s, m.spell, m.id, m.point, m.heading)
+      this.cast(s, m.spell, m.id, m.point, m.heading, hiddenAttack)
       return
     }
     if (m.op !== 'act' || !Number.isInteger(m.key)) return
@@ -1851,11 +1863,11 @@ export class Game {
       }
     }
     if (key === 2 || key === 3) {
-      this.cast(s, key === 2 ? 'fire' : 'heal', m.id, undefined, m.heading)
+      this.cast(s, key === 2 ? 'fire' : 'heal', m.id, undefined, m.heading, hiddenAttack)
       return
     }
     if (key === 1 && p.fortressUntil > now) return err('In der Schildfestung sind keine Angriffe möglich.')
-    if (key === 1) return weaponAttack(this, s, m, pay)
+    if (key === 1) return weaponAttack(this, s, m, pay, hiddenAttack)
     if (key === 8) {
       if (!ready(this, p, 'potion')) return
       if (p.hp >= max.hp) return err('Du bist bereits vollständig geheilt.')
@@ -1970,7 +1982,7 @@ export class Game {
       })
       .sort((a, b) => dist(p, a) - dist(p, b))[0]
   }
-  cast(s, key, id, point, heading) {
+  cast(s, key, id, point, heading, hidden = concealed(this,s.p)) {
     const { p } = s,
       now = this.now
     const err = (text) => this.note(p, text, 'bad')
@@ -2088,7 +2100,7 @@ export class Game {
         if (foe.name && foe.boat && ['fire', 'ring'].includes(key))
           this.boats.ignite(this.boats.find(foe.boat), p)
         if (foe.name) p.mp = Math.min(maxima(p).mp, p.mp + duelRefund(spell))
-        this.spellImpact(p, key, foe, damage, raw, crit, stone, factor)
+        this.spellImpact(p, key, foe, damage, raw, crit, stone, factor, hidden)
         if (!foe.name && foe.hp > 0 && elem) {
           const status = applyElementStatus(this, p, foe, elem, raw, this.statusRoll ? this.statusRoll() : Math.random())
           if (status && status !== 'ice') this.event(foe, status, foe)
@@ -2176,7 +2188,7 @@ export class Game {
       }
     }
   }
-  spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1) {
+  spellImpact(p, key, foe, damage, raw, crit = false, stone, factor = 1, hidden = false) {
     const now = this.now,
       spell = spells[key]
     if (key === 'ice' && !(foe.willUntil > now)) foe.slow = now + hinder(foe,foe.name || foe.elite ? 1500 : 4500)
@@ -2205,7 +2217,7 @@ export class Game {
             ) / 2,
           )),
       )
-    this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone)
+    this.hit(p, foe, damage, true, rangedSpell, false, 'magic', stone, {crit,hidden})
     if (spell.radius) {
       const extra = (this.arena ? this.players : this.mobs)
         .filter(
@@ -2291,6 +2303,7 @@ export class Game {
           s.next !== pending.at || now - pending.at > castBufferMs))
         delete s.pendingCast
       if (p.death || s.match || (this.arena && p.hp <= 0)) continue
+      if (p.wordState || (this.runecraft && this.tickCount % 20 === 0)) wordTick(this, p)
       if (p.lifeflow) pulseLife(this, p)
       if (s.pendingCast && now >= pending.at) {
         delete s.pendingCast
@@ -2327,6 +2340,7 @@ export class Game {
       const sprint = active && !inWater && (!vessel || vessel.helm === p.id) && s.run && p.sp > 1
       if (sprint && p.cloakUntil > now) reveal(this, p)
       s.sprinting = sprint
+      if (p.wordState?.id==='path' && (!sprint || vessel || p.mount)) wordSprint(this,p,0)
       let distanceInWater = 0
       reconcile(p)
       if (vessel) {
@@ -2397,6 +2411,7 @@ export class Game {
             }
           }
           if (sprint && !distanceInWater && length > 0) {
+            if (!p.mount && p.wordState?.id==='path') wordSprint(this,p,length)
             s.ran = (s.ran || 0) + length
             if (s.ran >= 24) {
               s.ran = 0

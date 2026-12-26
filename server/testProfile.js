@@ -37,6 +37,7 @@ export function endTest(g, p) {
   }
   delete g.db.testProfiles[p.id]
   delete p.runeTrial
+  delete p.trialWord
   clampGearEffects(p)
   normalizeCharacter(p)
   g.rankedAt = 0

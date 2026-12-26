@@ -1,3 +1,4 @@
+import { wordClue } from '../client/runeLore.js'
 import { hinder } from './runeCombat.js'
 import { dist, safe, clear, nearby } from '../client/world.js'
 import { sight, depthAt, species } from '../client/depths.js'
@@ -90,6 +91,7 @@ export function readInscription(game, p, o) {
   }
   perform(game, p, 'study', o)
   game.note(p, o.title + ' · ' + o.lore + (first ? ' (+18 Gold · Entdeckung)' : ''))
+  if(game.runecraft) game.note(p,wordClue(o.id).de,'gold')
 }
 
 // Fixed pressure plates and targeted boss attacks use the same timed preview.

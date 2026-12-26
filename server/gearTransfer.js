@@ -1,3 +1,4 @@
+import { syncWords } from './runeWords.js'
 import { gear, reconcile, runePower } from '../client/gear.js'
 import { maxima } from '../client/progression.js'
 
@@ -48,6 +49,7 @@ export function updateLoadout(p) {
 }
 
 export function clampGearEffects(p) {
+  syncWords(p)
   if (p.guardianUntil && !runePower(p, 'guardian')) {
     delete p.guardianUntil
     delete p.guardianHP

@@ -1,3 +1,4 @@
+import { wordLink } from './runeBook.js'
 import { runeItems } from './runeLore.js'
 import { language, t as displayName } from './i18n.js'
 import {
@@ -390,6 +391,7 @@ export function characterSheet(p, now, view) {
       '<span>Kein passendes Stück im Vorrat.</span>') +
     '</div>' +
     '<div class="stock-tip">Auf einen Platz ziehen oder antippen und anlegen.</div>' +
+    (p.runeVersion ? '<button data-go="runeForge" data-stone="wordBook">'+wordLink(p)+'</button>' : '')+
     (k ? detail(p, k, now) : emptyDetail(p, view.filter, now)) +
     '<div class="kit-nav"><button data-go="wardrobe">Garderobe</button><button data-go="skills">Fertigkeiten</button><button data-go="settings">Einstellungen</button></div></section></div>'
   )

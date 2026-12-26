@@ -1,3 +1,4 @@
+import { words, runeKinds, wordDetail } from '../client/runeLore.js'
 import { t } from '../client/i18n.js'
 import { spells } from '../client/world.js'
 import { attributes, catalog as skills, weapons } from '../client/progression.js'
@@ -83,6 +84,10 @@ export function reference(lang, guide, esc) {
       ]
     })
   )
+  if (guide) section('runenwoerter', en ? 'Rune words' : 'Runenwörter',
+    words.map(w=>[en ? w.en : w.name, w.kinds.map(k=>en?runeKinds[k].en:runeKinds[k].name),
+      wordDetail(w,undefined,en)]),
+    en ? 'Effects in order of grade, rare / epic / legendary.' : 'Werte in der Reihenfolge Selten / Episch / Legendär.')
   if (guide)
     for (const { group, intro, lesson, rows } of guide.books) {
       const headers = guide.headers

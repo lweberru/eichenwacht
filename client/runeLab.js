@@ -1,4 +1,4 @@
-import { runeItems, stoneId, grades, gradeEN, words, wordMatches, runeKinds, fee } from './runeLore.js'
+import { runeItems, stoneId, grades, gradeEN, words, wordDetail, wordMatches, runeKinds, fee } from './runeLore.js'
 
 export function runeLab(root, en) {
   const stage = root.querySelector('.rune-stage')
@@ -73,7 +73,7 @@ export function runeLab(root, en) {
       '</strong><p>' +
       (combo.tier < 2
         ? text('Alle drei Runen müssen mindestens selten sein.', 'All three runes must be rare or better.')
-        : effect(entry)) +
+        : wordDetail(entry,tier,en)) +
       '</p>'
     stage.querySelector('span').innerHTML =
       '<svg width="20" height="25" viewBox="-3 -2 18 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="' +

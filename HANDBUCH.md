@@ -251,7 +251,9 @@ Runen fallen zusätzlich zur bisherigen Beute. Kleine, mittlere und große Monst
 
 Beta 50 und 75 · Wähle in der Werkstatt eine Rune je Platz, selten auf 50 und episch auf 75. Jede bringt Gold und Staub für einmal Einsetzen und Entnehmen mit. Im Admin-Testprofil wählst du in der Werkstatt unter „Test-Runen“ außerhalb des Kampfes beliebige reguläre Boni. Erneutes Antippen entfernt die Rune. Test-Runen verfallen mit dem Profil.
 
-Wähle eine lose Rune, öffne „Rune einsetzen“ und tippe beim passenden Gegenstand auf „Einsetzen“. Prüfe Gold und Staub und bestätige den Auftrag. Unter „Rune entnehmen“ erhältst du beide Teile unversehrt zurück. Es wirken die aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Die Rune darf höchstens eine Güte über dem Stück liegen. Pro alter Gravur erhältst du 50 Staub. Über Tharions Brief in der Werkstatt wählst du einmal eine seltene Rune und lässt sie einmal gratis einsetzen. Reiserunen bleiben eigenständig. Runenwörter sind noch eine Vorschau.
+Wähle eine lose Rune, öffne „Rune einsetzen“ und tippe beim passenden Gegenstand auf „Einsetzen“. Prüfe Gold und Staub und bestätige den Auftrag. Unter „Rune entnehmen“ erhältst du beide Teile unversehrt zurück. Es wirken die aktive Waffe, Brustschutz, Armschienen, Stiefel und Amulett. Die Rune darf höchstens eine Güte über dem Stück liegen. Pro alter Gravur erhältst du 50 Staub. Über Tharions Brief in der Werkstatt wählst du einmal eine seltene Rune und lässt sie einmal gratis einsetzen. Reiserunen bleiben eigenständig.
+
+Runenbuch · Wähle bei Tharion in Goldhain „Tharion, erklär mir die Runen“. In fünf kurzen Abschnitten zeigt er dir ein Beispiel und den Weg zur kostenlosen Übung. Mit eingeschalteten NPC-Stimmen kannst du ihm zuhören. Das Runenbuch öffnest du über die Figur oder die Werkstatt. Drei passende angelegte Runen ab Selten bilden ein Wort. Die schwächste bestimmt seine Güte. Entdeckte Wörter bleiben im Buch. Passen mehrere Wörter, wählst du außerhalb des Kampfes eines aus. Bis dahin wirkt das stärkste. Im Admin-Testprofil kannst du jedes Wort ohne dauerhafte Freischaltung ausprobieren.
 
 Die Übungsfolgen für beide Plätze findest du in Kapitel 9 bei den Büchern. Nur deine ersten fünf Treffer je Ziel trainieren die Waffe und Taktik. Die Anzeige für Treffer und direkten Schaden bleibt erhalten.
 
@@ -317,22 +319,22 @@ Die Hälfte der seltenen bis legendären Funde passt zum hauptsächlichen Kampfs
 | Amulett | Erneuerungsrune | +12 % natürliche Regeneration |
 | Amulett | Gemeinschaftsrune | +10 % Wirkungsdauer von Stärkungen für das Team |
 
-## Vorschau · Runenwörter ab seltener Güte
+## Runenwörter ab seltener Güte
 
-| Wort | Kombination | Geplante Wirkung |
+| Wort | Kombination | Wirkung für Selten / Episch / Legendär |
 | --- | --- | --- |
-| Unbeugsam | Eisenrune · Kraftrune · Freiheitsrune | Bei wenig Leben Bewegungshemmnisse lösen |
-| Blutmond | Blutrune · Berserkerrune · Lebensrune | Bei wenig Leben mehr Lebensentzug |
-| Winterjäger | Frostrune · Präzisionsrune · Windrune | Kritische Treffer gegen verlangsamte Monster geben Ausdauer |
-| Sturmbringer | Sturmrune · Geschickrune · Ausdauerrune | Jede fünfte erfolgreiche Waffentechnik ruft einen Blitz |
-| Licht der Hoffnung | Heilrune · Lebensrune · Freiheitsrune | Heilung schwer verletzter Verbündeter gewährt einen Schild |
-| Asche und Glut | Glutrune · Jagdrune · Fokusrune | Beim Tod eines brennenden Monsters springt die Glut einmal über |
-| Nachtwanderer | Blutrune · Schattenrune · Präzisionsrune | Der erste Angriff aus der Tarnung gibt Ausdauer |
-| Segen der Eiche | Gemeinschaftsrune · Ausdauerrune · Eisenrune | Hilfe für Verbündete stärkt die eigene Abwehr |
-| Morgenwacht | Spiegelrune · Geistrune · Geschickrune | Abgewehrte Magie gibt Mana zurück |
-| Dornenpfad | Dornenrune · Wanderrune · Kraftrune | Nach einem Sprint kurz weniger Nahkampfschaden |
-| Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Schild erlischt, beginnt kurz eine Regeneration |
-| Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Ein kritischer Treffer verstärkt den nächsten Hieb gegen gepanzerte Monster |
+| Unbeugsam | Eisenrune · Kraftrune · Freiheitsrune | Unter 35 % Leben löst du Fesseln und Verlangsamungen. Alle 45 / 36 / 27 s. |
+| Blutmond | Blutrune · Berserkerrune · Lebensrune | Unter 40 % Leben erhältst du zusätzlich 2 / 3 / 4 % Lebensentzug. |
+| Winterjäger | Frostrune · Präzisionsrune · Windrune | Ein kritischer Treffer gegen ein verlangsamtes Monster gibt 3 / 5 / 7 Ausdauer. Alle 3 s. |
+| Sturmbringer | Sturmrune · Geschickrune · Ausdauerrune | Jedes fünfte erfolgreiche Waffenmanöver ruft einen Blitz mit 20 / 30 / 40 % des Treffers. |
+| Licht der Hoffnung | Heilrune · Lebensrune · Freiheitsrune | Heile einen Verbündeten unter 35 % Leben. Ein Schild schützt ihn 5 s für 5 / 8 / 11 % seiner maximalen Lebenspunkte. Alle 18 s. |
+| Asche und Glut | Glutrune · Jagdrune · Fokusrune | Fällt ein brennendes Monster, springt die Glut einmal bis 5 m weit. Vier Sekunden lang je 3 / 5 / 7 Schaden. Alle 4 s. |
+| Nachtwanderer | Blutrune · Schattenrune · Präzisionsrune | Der erste Treffer aus der Tarnung gibt 5 / 8 / 11 Ausdauer. Alle 10 s. |
+| Segen der Eiche | Gemeinschaftsrune · Ausdauerrune · Eisenrune | Hilfe für Verbündete senkt deinen erlittenen Schaden 5 s lang um 4 / 6 / 8 %. Alle 12 s. |
+| Morgenwacht | Spiegelrune · Geistrune · Geschickrune | Wenn du magischen Schaden abmilderst, erhältst du 2 / 3 / 4 Mana. Alle 4 s. |
+| Dornenpfad | Dornenrune · Wanderrune · Kraftrune | Nach 4 m Sprint zu Fuß erleidest du 4 s lang 5 / 8 / 11 % weniger Nahkampfschaden. Alle 10 s. |
+| Letzte Bastion | Wächterrune · Erneuerungsrune · Ausdauerrune | Wenn der Wächter erlischt, regenerierst du über 5 s insgesamt 3 / 5 / 7 % deines maximalen Lebens. |
+| Felsenbruch | Spaltrune · Präzisionsrune · Freiheitsrune | Nach einem kritischen Treffer gegen ein gepanzertes Monster trifft der nächste direkte Angriff auf dasselbe Ziel innerhalb von 6 s um 10 / 15 / 20 % stärker. |
 
 ## Kriegerbuch · Garrik · Schmiede · Übungspuppe
 

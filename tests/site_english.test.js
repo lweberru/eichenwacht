@@ -1,3 +1,4 @@
+import { words, wordDetail } from '../client/runeLore.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -103,8 +104,15 @@ test('Guide uses the active catalog and links every combat entry to its own 3D e
         assert.equal(entries.get('waffe=' + id + '&amp;angriff=' + slot), t(w.name,lang))
     for (const [id, a] of Object.entries(arts)) assert.equal(entries.get('kunst=' + id), t(a.name,lang))
     for (const [id, s] of Object.entries(spells)) assert.equal(entries.get('zauber=' + id), t(s.name,lang))
-    assert.equal(guide.match(/<li>/g).length, entries.size + Object.keys(skills).length + Object.keys(catalog(true).recipes).length)
+    const book = guide.split('<details id="runenwoerter">')[1].split('</details>')[0]
+    assert.equal(book.match(/<li>/g).length, words.length)
+    for (const w of words) {
+      const row = book.split('<strong>' + (lang === 'en' ? w.en : w.name) + '</strong>')[1]?.split('</li>')[0]
+      assert.ok(row?.includes(wordDetail(w, undefined, lang === 'en')), w.id + ' ' + lang)
+    }
+    assert.equal(guide.match(/<li>/g).length, entries.size + words.length +
+      Object.keys(skills).length + Object.keys(catalog(true).recipes).length)
   }
   const ordinary = createPages({ root, release, env, martial: false }).render('handbuch').toString()
-  assert.doesNotMatch(ordinary, /&amp;kunst=|× Waffenöl/)
+  assert.doesNotMatch(ordinary, /&amp;kunst=|× Waffenöl|runenwoerter/)
 })

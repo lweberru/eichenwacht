@@ -175,6 +175,7 @@ export function requestArt(g, s, m, pay, buffer) {
   delete s.innSeat
   const book = g.war.combos.current(p, true)
   const combo = g.war.combos.consume(book, selected)
+  const hidden = concealed(g,p)
   const opening = reveal(g, p)
   if (point) p.a = Math.atan2(point.x - p.x, point.z - p.z)
   if (target !== p) p.a = Math.atan2(target.x - p.x, target.z - p.z)
@@ -184,7 +185,7 @@ export function requestArt(g, s, m, pay, buffer) {
   const speed = p.falconUntil > g.now && art.group === 'ranged' ? 1.3 : 1
   const recovery = Math.round(art.recovery / speed * (1 - Math.min(0.2, speedBonus(p.stats.dex))))
   s.art = { id, art, target, mode: p.weapon, key: weaponKey(p), start, end, at: g.now, release, finish,
-    opening, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
+    opening, hidden, book, combo, tree, point, empty, heading, streak: 0, focus: m.id, count: 0, victims: new Set(), pvpDamage: new Map() }
   lock(s, finish + recovery)
   if (!art.windup) advanceArt(g, s, pay)
 }
@@ -318,7 +319,7 @@ function strike(g, s, a, target) {
       g.war.flash(id, p, m, false, contact)
       return
     }
-    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id)
+    g.hit(p, m, d, false, ranged, art.target === 'area' && !!m.name, mode, stone?.id, {crit:rolled.crit, hidden:a.hidden && a.count===1})
     const dealt = Math.max(0, Math.min(before, before - m.hp))
     if (dealt > 0) {
       practice(a, p)

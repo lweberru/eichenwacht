@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.28 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.29 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Runenwörter und Tharions Einführung · 1.3.29
+
+- [Alle zwölf Wörter](docs/RUNENKUNST.md) wirken ab drei passenden angelegten Runen mindestens seltener Güte. Die schwächste legt die Stärke fest. Das Buch merkt sich Entdeckungen pro Figur. Bei mehreren Treffern ist genau ein Wort aktiv. Wechsel außerhalb des Kampfes.
+- Die Figur und die Werkstatt führen zum Runenbuch. Es zeigt passende und fehlende Runen, deren Plätze und die Wirkung. Inschriften, Schriftrollen und Gespräche geben Hinweise. Im Adminprofil sind drei Testgüten für jedes Wort verfügbar. Der Test lässt das echte Buch und Gepäck unverändert.
+- Tharion erklärt in fünf freiwilligen Abschnitten das Sammeln, die Plätze, die Kosten, das Verschmelzen und Winterjäger. Die Einführung lässt sich auf Deutsch und Englisch lesen und anhören. Das letzte Blatt führt zum Buch oder zum Üben mit Leihsteinen.
+- Offen bleiben der Vergleich der Rollen in längeren PvE- und PvP-Kämpfen, die Abnahme auf dem iPad sowie eigene 3D-Effekte und mythische Steine.
 
 ## Einsetzen, Entnehmen und Kampfboni · 1.3.28
 

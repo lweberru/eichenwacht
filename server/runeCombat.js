@@ -1,3 +1,4 @@
+import { syncWords, wordStrike } from './runeWords.js'
 import { activeStone, runePower } from '../client/gear.js'
 import { maxima } from '../client/progression.js'
 import { dist, safe } from '../client/world.js'
@@ -31,13 +32,17 @@ function trigger(g, p, key, ms) {
 
 // Only the primary impact of a direct attack calls this. Secondary damage
 // uses the normal permission and kill paths without re-entering the proc.
-export function onStrike(g, p, m, dealt, weaponId) {
+export function onStrike(g, p, m, dealt, weaponId, contact) {
   if (!(dealt > 0) || p.hp <= 0 || p.death || m.type === 'dummy') return
   const stone = activeStone(p, 0)
   if (!stone || weaponId !== stone.id) return
   const pvp = !!m.name
+  const extra = wordStrike(g, p, m, dealt, contact)
   if (stone.kind === 'blood') {
-    const heal = Math.min(maxima(p).hp - p.hp, g.healing(p, (dealt * stone.power) / (pvp ? 200 : 100)))
+    const heal = Math.min(
+      maxima(p).hp - p.hp,
+      g.healing(p, (dealt * (stone.power + extra)) / (pvp ? 200 : 100)),
+    )
     if (heal > 0) {
       p.hp += heal
       g.event(p, 'heal', p, Math.ceil(heal))
@@ -82,6 +87,12 @@ export function onStrike(g, p, m, dealt, weaponId) {
 }
 
 export function absorb(g, p, damage, killer) {
+  if (p.hopeUntil > g.now && p.hopeHP > 0) {
+    const blocked = Math.min(damage, p.hopeHP)
+    damage -= blocked
+    p.hopeHP -= blocked
+    if (!p.hopeHP) delete p.hopeUntil
+  }
   if (p.guardianUntil > g.now && p.guardianHP > 0 && runePower(p, 'guardian')) {
     const blocked = Math.min(damage, p.guardianHP)
     damage -= blocked
@@ -98,6 +109,11 @@ export function absorb(g, p, damage, killer) {
   ) {
     p.guardianHP = Math.ceil(maxima(p).hp * power * (killer?.name ? 0.5 : 1))
     p.guardianUntil = g.now + 8000
+    const w = syncWords(p)
+    if (w?.id === 'bastion') {
+      w.shield = p.guardianUntil
+      w.pvp = !!killer?.name
+    }
     g.event(p, 'aegis', p)
   }
   return damage

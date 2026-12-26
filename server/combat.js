@@ -27,7 +27,7 @@ import { activeEnchants } from '../client/enchanting.js'
 import { weaponAttackElement, elementMultiplier, applyElementStatus } from '../client/affinity.js'
 import { darknessCombat } from '../client/exploration.js'
 import { paySupplies, practiceTarget, recordPractice } from './academy.js'
-import { reveal } from './karma.js'
+import { reveal, concealed } from './karma.js'
 import { interruptWindUp } from './techniques.js'
 
 export function recharge(p, key, now, seconds) {
@@ -126,7 +126,7 @@ function areaTargets(g, p, t, range, main, heading) {
     .sort((m, n) => dist(p, m) - dist(p, n))
     .slice(0, a.limit - (main ? 1 : 0))
 }
-export function weaponAttack(g, s, msg, pay) {
+export function weaponAttack(g, s, msg, pay, hidden = concealed(g,s.p)) {
   const { p } = s,
     now = g.now,
     fail = (text) => g.note(p, text, 'bad')
@@ -293,7 +293,8 @@ export function weaponAttack(g, s, msg, pay) {
     if (!m.name && ['lunge', 'heavy', 'quake', 'break', 'snare', 'freeze', 'wave', 'cleave'].includes(kind))
       interruptWindUp(g, m, p)
     if (!m.name && m.exposedUntil > g.now) g.event(p, 'counter', m)
-    g.hit(p, m, d, magic, rangedHit, false, mode, m === target ? stone?.id : undefined)
+    g.hit(p, m, d, magic, rangedHit, false, mode, m === target ? stone?.id : undefined,
+      m === target && stone ? {crit:hits[0].crit,hidden,technique:!!t} : undefined)
     if (!m.name && m.hp > 0 && elem.element && !['ember','frost'].includes(stone?.kind)) {
       const status = applyElementStatus(g, p, m, elem.element, d, g.statusRoll ? g.statusRoll() : Math.random())
       if (status && status !== 'ice') g.event(m, status, m)

@@ -1,4 +1,4 @@
-import { runeItems, runeNames, sockets } from './runeLore.js'
+import { wordClue, runeItems, runeNames, sockets } from './runeLore.js'
 import { language, t } from './i18n.js'
 import { art } from './itemArt.js'
 import { potionText } from './vitalText.js'
@@ -179,6 +179,7 @@ function description(p, now, k, { button, tags }) {
                   : k === 'chest'
                     ? '<button data-go="home">Hausbau</button>'
                     : '<button data-use="' + k + '">Verwendung</button>'
+  if (p.runeVersion && k.startsWith('scroll_')) detail += '<br>' + t(wordClue(k).de)
   if (v?.stone) {
     detail += ' · ' + runeItems[v.stone].effect + (p.runeMakers?.[k] ? ' · ✦ ' + p.runeMakers[k] : '')
     use += '<button data-go="runeForge">Runenwerkstatt</button>'

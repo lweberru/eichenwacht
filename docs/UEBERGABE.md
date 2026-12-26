@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Runenwörter und Einführung · 1.3.29
+
+R06 ist umgesetzt. `client/runeLore.js` enthält die stabilen Wortkennungen, Werte und Dialoge für beide Sprachen. `client/runeWords.js` bestimmt die aktiven Kombinationen anhand der getragenen Ausrüstung. `server/runeWords.js` verwaltet Entdeckungen, Zeitfenster und Auslösepausen. `knownWords` und `preferredWord` gehören zur Figur. `trialWord` ist nur für das Adminprofil. Bei Änderungen an den Ausrüstungsplätzen auch Ablegen, Waffenwechsel, Tod und Testende prüfen.
+
+`client/runeBook.js` enthält Buch und Einführung. Die fünf Sprechertexte sind für Tharion in `server/voices.js` freigegeben. Unter `/test 100` im Runenbuch Wort und Güte antippen, dann „Dieses Wort testen“. Regressionen in `tests/runeWords.test.js` und `tests/voices.test.js`. Weiter mit R07 und anschließendem Gerätevergleich gemäß [Runenkunst](RUNENKUNST.md).
+
 ## Aktive Runen · 1.3.28
 
 Im Spiel mit aktivierter Runenkunst stellt `server/runeMigration.js` jede Figur beim Laden einmalig auf `runeVersion: 1` um. Niemals die alte Datenbank nach einer erfolgreichen Umstellung importieren. Das alte Gravieren bleibt nur für getrennte Welten mit altem Regelsatz verfügbar. Vor und nach Änderungen den Besitz auf einer Kopie einschließlich eines zweiten Ladevorgangs vergleichen.

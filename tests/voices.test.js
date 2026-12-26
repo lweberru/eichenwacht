@@ -312,3 +312,17 @@ test('Die erzählten Seiten der zweiten Reihe behalten ihre zugewiesenen Stimmen
     assert.ok(out[i]?.bytes, line.voice+' / '+i)
   }
 })
+
+test('Tharion narrates only the authored workshop lessons in both languages', async t => {
+  const { tharionLessons } = await import('../client/runeLore.js')
+  const { open, calls } = await fixture(t)
+  const session = open()
+  for (const [i,row] of tharionLessons.entries()) {
+    await session.read({id:'tharion',clip:2*i,text:row.de},'de')
+    assert.equal(calls.at(-1).text,row.de)
+    await session.read({id:'tharion',clip:2*i+1,text:row.de},'en')
+    assert.equal(calls.at(-1).text,row.en)
+  }
+  await session.read({id:'tharion',clip:20,text:'fremder Text'},'de')
+  assert.equal(calls.length,2*tharionLessons.length)
+})
