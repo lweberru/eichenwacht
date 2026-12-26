@@ -1,3 +1,4 @@
+import { bossConcern, sameDefeat } from './agentHunts.js'
 import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
@@ -101,8 +102,12 @@ export function decide(controller, r, a) {
     return
   }
   if (r.crossingUntil > now) return
+  const boss = g.hunts.boss
+  const refused = !underground && boss?.hp > 0 && boss.until > now &&
+    (r.bossWarning === boss.id || (!order && sameDefeat(g,p,boss)))
   const portal = g.teams.portalFor(p)
-  if (!r.mission?.place && r.mission?.kind !== 'wait' && portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
+  if (!(refused && portal && dist(portal,boss) < 45) &&
+      !r.mission?.place && r.mission?.kind !== 'wait' && portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
       !s.art && !s.taming && !a.retrieval && !combatTime(p, now) && !(p.stunnedUntil > now)) {
     const atGate = () => samePlane(p, portal) && dist(p, portal) <= 5
     if (!atGate()) {
@@ -163,10 +168,16 @@ export function decide(controller, r, a) {
   const food = ['roast', 'loaf', 'bread'].find((k) => p.bag[k])
   const party = g.teams.members(p),
     leader = order?.caller || party[0],
-    call = underground ? null : order ? order.call : occasion(g)
+    skipBoss = !underground && (!order || refused) && bossConcern(g,p,party),
+    call = underground ? null : order ? order.call : occasion(g,skipBoss ? 'event' : undefined)
+  // After a wipe neither a portal nor following the same leader should
+  // silently restart the encounter. A fresh request can override this.
+  const avoidBoss = refused || (skipBoss && party.every(q => q.automated))
+  r.avoidBoss = avoidBoss ? boss : null
   const close = (q, radius) => nearbyPlayer(g, p, q, radius)
   r.escorted = party.some((q) => close(q, 18))
   const unblocked = (o) =>
+    (!avoidBoss || dist(o,boss) > 26) &&
     !(r.blocked.get(o.id) > now) && (r.escorted || (!species[o.type] && safe(o)) || !danger(a, o, now))
   if (!(r.equipAt > now)) {
     outfit(g, s, a)
@@ -229,6 +240,12 @@ export function decide(controller, r, a) {
     if (food && (!g.martial || !threat && !combatTime(p, now))) return send('eat', { item: food })
     r.reason = ''
   }
+  if (avoidBoss && dist(p,boss) < (boss.target === p.id || refused ? 38 : 23)) {
+    const angle = Math.atan2(p.x-boss.x,p.z-boss.z)
+    r.task = 'Weicht dem Weltboss aus'
+    r.reason = skipBoss
+    return approach(g,r,{x:p.x+14*Math.sin(angle),z:p.z+14*Math.cos(angle)},1)
+  }
   if (s.bond?.trust?.until > now) {
     const token = s.bond.trust.token
     send('adopt', { item: token })
@@ -247,7 +264,9 @@ export function decide(controller, r, a) {
       if (party.length > 1 && d > 17) return approach(g, r, m, 16)
       return halt(g, r)
     }
-    if (!chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
+    // Keep the roles that qualified the party, even on a long approach.
+    if (!(m.elite === 'boss' && !order && !skipBoss) &&
+        !chooseWeapon(g, s, a, r.intent, d)) return halt(g, r)
     const wet = swimming(m, g.elements.ice)
     if (wet && !reachable(m)) return finish()
     const range = weapons[p.weapon].range * (wet ? 1 : 0.87)
@@ -318,6 +337,11 @@ export function decide(controller, r, a) {
   if (!order) recruit(controller, r, call, party)
   // A teammate's map position stays known behind a hill during a detour.
   const following = nearbyPlayer(g, p, leader, order ? Infinity : 1000, false)
+  if (following && avoidBoss && dist(leader,boss) <= 38) {
+    r.task = 'Wartet außerhalb des Bosskampfs'
+    r.reason = skipBoss
+    return halt(g,r)
+  }
   if (following && !order) r.reason = 'Gemeinsamer Weg mit der Teamleitung'
   if (order && !following) return halt(g, r)
   if (following) {
@@ -389,7 +413,7 @@ export function decide(controller, r, a) {
     const partner = order || party.find((q) => close(q, 30))
     // After losing to this event, regroup before setting off again.
     const risky = danger(a, { ...target, eventId: call.event?.id }, now)
-    if (risky && !following && party.filter((q) => close(q, 18)).length < (call.boss ? 2 : 1)) {
+    if (!call.boss && risky && !following && !party.some(q => close(q, 18))) {
       r.task = 'Sucht mehr Verstärkung · ' + call.name
       return halt(g, r)
     }

@@ -1,3 +1,4 @@
+import { halt } from './navigation.js'
 import { letter } from './agentFriends.js'
 import { greeting } from './agentBonds.js'
 import { parseReply } from './agentReply.js'
@@ -116,6 +117,65 @@ export function rally(g, r, call) {
   }
 }
 
+// Treat a warning as an action, before the general request parser rejects
+// negatives. Without a boss name require a clear local encounter.
+function warnOfBoss(g, sender, input, candidates, en, reply) {
+  const danger = /\b(zu (?:stark|schwer|gefahrlich|machtig)|keine chance|too strong|too dangerous|no chance)\b/
+  const withdraw = /\b(zieht euch zuruck|zieh dich zuruck|ruckzug|flieht|haut ab|bleibt weg|haltet euch fern|haltet abstand|in ruhe|finger weg|lasst? die finger|retreat|back off|leave .* alone)\b/
+  const negative = /\b(nicht|aufhoren|hort auf|hor auf|abbrechen|don t|dont|do not|stop)\b/
+  const combat = /\b(an(?:zu)?greif\w*|greif\w*|attack\w*|bekampf\w*|kampf\w*|kill\w*|schaff\w*|besieg\w*|umhau\w*|tote\w*|fight\w*|hau(?:t)?|rennt|lauft|geht|geh)\b/
+  if (!danger.test(input) && !withdraw.test(input) && !(negative.test(input) && combat.test(input))) return false
+  if (/\b(nicht zu (?:stark|schwer|gefahrlich|machtig)|not too strong|nicht aufhoren|nicht zuruckziehen|don t stop|do not stop|warum|wieso|weshalb|why)\b/.test(input)) return false
+  const plain = ' ' + input.replaceAll('grauruecken','graurucken') + ' '
+  const goal = namedGoals.find(o=>o.names.some(n=>plain.includes(' '+n+' ')))
+  if (goal?.kind === 'event' || /\b(ereignis|weltereignis|event)\b/.test(input)) return false
+  const call = occasion(g,'boss')
+  const explicit = goal || /\b(weltboss|boss)\b/.test(input)
+  if (!call || (goal && goal.title !== call.goal.title)) {
+    if (!explicit) return false
+    reply(candidates[0],en?'That boss is not here.':'Dieser Weltboss ist gerade nicht da.')
+    return true
+  }
+  const boss = call.goal
+  const relevant = candidates.filter(r => outside(r.s) && outside(sender) &&
+    (explicit || r.mission?.target === boss.id || r.occasion === boss.id ||
+      dist(r.s.p,boss) <= 38))
+  if (!relevant.length) return false
+  // Bystanders cannot call off another human player's party or assignment.
+  const listeners = relevant.filter(r => {
+    const p = r.s.p
+    if (p.team && p.team === sender.p.team) return true
+    if (r.mission && r.mission.caller !== sender.p.id) return false
+    return !g.teams.members(p).some(q=>!q.automated)
+  })
+  const speakers = listeners.length ? listeners : relevant
+  const speaker = speakers.find(r=>!(r.s.chatAt>g.now)) || speakers[0]
+  if (!listeners.length) {
+    reply(speaker,en?'My team will decide.':'Das entscheidet mein Team.')
+    return true
+  }
+  for (const r of listeners) {
+    r.bossWarning = boss.id
+    if (r.mission?.target === boss.id) r.mission = null
+    if (r.occasion === boss.id || dist(r.s.p,boss) <= 38) {
+      r.revision++
+      r.next = g.now
+      r.restUntil = r.detour = 0
+      r.searchUntil = 0
+      halt(g,r)
+    }
+  }
+  const title = en ? english[boss.title] || boss.title : boss.title
+  const line = en ? (listeners.length > 1 ? 'We will stay away from ' : 'I will stay away from ') + title + '.'
+    : (listeners.length > 1 ? 'Wir halten Abstand' : 'Ich halte Abstand') + ' · ' + title + '.'
+  if (speaker.s.chatAt > g.now) {
+    // Defer a single acknowledgement past the normal chat cooldown.
+    // reply() checks the channel and both people again before sending.
+    speaker.warningReply = {id:boss.id,until:g.now+2500,send:()=>reply(speaker,line)}
+  } else reply(speaker,line)
+  return true
+}
+
 export async function hearChannel(g, sender, channel, text) {
   if (g.arena || sender.p.automated || hasCommand(text) || sender.away) return
   const allowed = channelAudience(sender, channel)
@@ -125,11 +185,12 @@ export async function hearChannel(g, sender, channel, text) {
   if (!agents.length) return
   const input = normalize(text)
   const address = input.replace(/^(hallo|hey|hi|hello|liebe|lieber) /, '') + ' '
-  const named = agents.find(({ s }) => address.startsWith(normalize(s.p.name) + ' ')) ||
+  const findName = line => agents.find(({ s }) => line.startsWith(normalize(s.p.name) + ' ')) ||
     agents.find(({ s }) => {
       const first = normalize(s.p.name).split(' ')[0]
-      return first.length >= 3 && address.startsWith(first + ' ')
+      return first.length >= 3 && line.startsWith(first + ' ')
     })
+  const named = findName(address)
   if (!named && text.startsWith('@')) return
   const candidates = named ? [named] : agents.sort((a, b) => dist(sender.p, a.s.p) - dist(sender.p, b.s.p))
   const en = sender.lang === 'en'
@@ -147,6 +208,9 @@ export async function hearChannel(g, sender, channel, text) {
     const answer=letter(g,named,sender,addressed,en)
     if (answer) return reply(named,answer)
   }
+  const second = named && findName(addressed.replace(/^(und|and) /,'') + ' ')
+  const warned = second && second !== named ? [named,second] : candidates
+  if (warnOfBoss(g,sender,addressed,warned,en,reply)) return
   const order = request(addressed) || request(input)
   if (channel === 'team' && /^(?:bitte )?(?:heil[e]? mich|heilt mich|heal me|please heal me)(?: bitte| please)?$/.test(addressed)) {
     const healer = candidates.find(({s}) => outside(s) && outside(sender) && !s.art && !(s.next > g.now) &&
@@ -173,6 +237,7 @@ export async function hearChannel(g, sender, channel, text) {
     if (!ready.length) return reply(candidates[0], en ? 'I cannot join you right now.' : 'Ich kann gerade nicht mitkommen.')
     const speaker = ready.find((q) => !(q.s.chatAt > g.now)) || ready[0]
     for (const r of ready) {
+      if (call?.boss) r.bossWarning = null
       r.revision++
       r.restUntil = 0
       r.companion = null

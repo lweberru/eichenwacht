@@ -59,6 +59,7 @@ export function rememberWin(g,p,m,weight,partySize) {
   if (!p.automated || g.arena || weight < 0.2 || !m.type) return
   const a = g.agents.active.get(p.id)?.profile
   if (!a) return
+  if (m.elite === 'boss' && a.bossLosses) delete a.bossLosses[m.type]
   const win = {type:m.type, team:partySize>1, at:g.now}
   a.wins = [win,...(a.wins || []).filter(w=>w.type!==m.type)].slice(0,6)
 }

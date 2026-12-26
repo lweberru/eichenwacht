@@ -1,3 +1,4 @@
+import { bossConcern } from './agentHunts.js'
 import { outlaw } from './agentOutlaws.js'
 import { planGoal, goalSummary } from './agentGoals.js'
 import { bondReport } from './agentBonds.js'
@@ -37,12 +38,13 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
-      const { lessons, retrieval, bonds, wins, ...profile } = a
+      const { lessons, retrieval, bonds, wins, bossLosses, ...profile } = a
       const style = disposition(a)
       const weapon = weapons[p.weapon]?.group
       const role = weapon === 'magic' ? (p.book?.includes('heal') ? 'Magie und Heilung' : 'Magie') :
         weapon === 'ranged' ? 'Fernkampf' : 'Nahkampf'
-      const context = r ? [role,r.reason].filter(Boolean).join(' · ') + ' · ' : ''
+      const skip = r && !r.mission && bossConcern(g,p)
+      const context = r ? [role,r.reason,skip && 'Weltboss ausgelassen · ' + skip].filter(Boolean).join(' · ') + ' · ' : ''
       return {
         ...profile,
         relationships: bondReport(g, a),
@@ -235,7 +237,13 @@ export class Autonomy {
       const r = this.active.get(p.id)
       if (!r || g.now < r.next) continue
       r.next = g.now + 300
-      const callId = g.hunts.boss?.id || g.events.data.active?.id
+      if (r.warningReply && !(r.s.chatAt > g.now)) {
+        const pending = r.warningReply
+        delete r.warningReply
+        if (pending.until > g.now && pending.id === r.bossWarning &&
+            pending.id === g.hunts.boss?.id && !p.death) pending.send()
+      }
+      const callId = (!bossConcern(g,p) && g.hunts.boss?.id) || g.events.data.active?.id
       if (callId && callId !== r.lastCall) r.planAt = Math.min(r.planAt, g.now + randomInt(12000))
       r.lastCall = callId
       if (this.planner && g.now >= r.planAt && !p.death && !p.jail) void this.steer(r, a)

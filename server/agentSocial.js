@@ -1,3 +1,4 @@
+import { bossConcern } from './agentHunts.js'
 import { goalSummary } from './agentGoals.js'
 import { relationship } from './agentBonds.js'
 import { dist, safe, zone, weatherNames, names } from '../client/world.js'
@@ -44,7 +45,7 @@ export function situation(g, r, a) {
   const project = r.project || nextProject(p, a)
   const party = g.teams.members(p)
   const event = g.events.data.active,
-    boss = g.hunts.boss
+    boss = bossConcern(g,p,party) ? null : g.hunts.boss
   const near = g.players.filter((q) => nearbyPlayer(g, p, q, 18))
   const inventory = Object.entries(p.bag).filter(([, n]) => n > 0)
   return {
@@ -69,7 +70,7 @@ export function situation(g, r, a) {
       size: party.length,
       leader: party[0] === p,
       nearby: near.filter((q) => p.team && q.team === p.team).length,
-      recruiting: !!occasion(g) && (!party.length || (party[0] === p && party.length < teamLimit)),
+      recruiting: !!occasion(g, boss ? undefined : 'event') && (!party.length || (party[0] === p && party.length < teamLimit)),
     },
     nearbyPlayers: near.length,
     event: event && {
@@ -120,7 +121,7 @@ export function recruit(controller, r, call, party) {
     r.occasion = call?.id
     r.restUntil = 0
     if (call) {
-      if (call.id === occasion(g)?.id) rally(g, r, call)
+      if (call.boss || call.event) rally(g, r, call)
       r.inviteAt = now
       r.searchUntil = now + r.style.wait
     }
@@ -172,7 +173,7 @@ function calm(g, p) {
 }
 function localLine(g, r, a, question) {
   const p = r.s.p,
-    call = occasion(g)
+    call = occasion(g, bossConcern(g,p) ? 'event' : undefined)
   if (call && (!p.team || (g.teams.members(p)[0] === p && g.teams.members(p).length < teamLimit)))
     return 'Ich suche Verstärkung für ' + call.name + '. Kommst du mit?'
   const need = Object.keys(shortages(p, r.project || nextProject(p, a)))[0]

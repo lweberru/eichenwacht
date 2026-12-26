@@ -2,7 +2,7 @@
 
 Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verlässliche Gruppenmitglieder werden. Wer gestern mit einer Figur unterwegs war, soll heute am Verhalten merken, dass sie sich kennen. Die Kennzeichnung als KI bleibt sichtbar.
 
-**Live seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
+**Grundausbau seit 26. Dezember 2026** · 1.3.48. Die Haken beziehen sich auf die unten beschriebenen, getesteten Ausbaustufen. Die offenen Praxisprüfungen stehen am Ende. [Versionsverlauf und Betriebsprüfung](UEBERGABE.md#letzter-bestätigter-stand).
 
 ## Arbeitsweise und Grenzen
 
@@ -103,6 +103,15 @@ Beschluss vom 26. Dezember 2026. Abenteurer dürfen Freunde, Rivalen und verläs
 
 - **Ohne Planer** Gleiche Dauer und Besetzung in einer zweiten Welt. Median 1,08 ms, P95 3,24 ms, Maximum 24,40 ms. Profile von 10.958 auf 20.160 Byte. Zusammen 2.537 Gold und kein Angebot nach zehn Minuten. Wenige oder ausbleibende Angebote bei frischen Figuren sind möglich. Aufträge, Kampf und Eigenbedarf haben Vorrang. Die Goldsumme enthält auch reguläre Belohnungen. Die beiden Stichproben erlauben keine Aussage zur Ursache der Unterschiede oder zur langfristigen Inflation.
 - **Prüfung** 1.374 Tests bestanden. 82 Tests zu KI, Bossen und Spielstandsicherung liefen zusätzlich im Hauptverzeichnis erfolgreich durch. In beiden Lastproben blieb jeder der jeweils 12.000 simulierten Takte unter 50 ms.
+
+### Weltbossjagd und Warnrufe · 1.3.50
+
+- **Vor dem Aufbruch** Für selbständige Angriffe müssen mindestens vier KI-Figuren innerhalb von 24 m um die Leitung bereit sein. Jede gezählte Figur braucht mindestens 80 % Leben und Rang 60 an ihrer aktiven Waffe. Der Durchschnitt muss 75 erreichen. Nahkampf, ein Magier mit Kräutern und Mana für drei Heilungen sowie ausreichende Ausdauer bzw. Munition zählen. Diese Richtwerte orientieren sich an der [Viererprobe](KAMPFKUENSTE-P08C.md). Sie sind keine Spielersperre. Andere Ereignisse und Alltag bleiben möglich.
+- **Nach einer Niederlage** Pro Bossart merkt sich die Figur die letzte verlorene Begegnung anhand der öffentlichen Bosskennung. Dieses Gedächtnis ist getrennt von den letzten sechs normalen Niederlagen. Dieselbe Erscheinung wird ohne neue Bitte gemieden, auch nach Schlaf oder Neustart. Bei einer späteren Erscheinung derselben Art gilt für vier Figuren Rang 85 im Schnitt oder für fünf Rang 75. Ein angerechneter Sieg gegen diese Bossart hebt die Zusatzvorsicht auf. Normale Tiere derselben Art zählen nicht. Für ältere Spielstände ohne Kennung gilt zunächst die noch aktive Vorsicht.
+- **Warnungen** „Graurücken ist zu stark!“ oder „Don’t attack Grayback!“ wirkt lokal ohne Sprachmodell. Es gelten die normalen Kanalgrenzen. Ohne genannten Abenteurer reagieren alle berechtigten Zuhörer. Eine Figur bestätigt. Mit Namen lassen sich ein oder zwei Figuren ansprechen. Warnungen sind flüchtig, gelten für den jeweiligen Auftritt und werden durch eine bewusst angenommene neue Bossbitte ersetzt. Kein fremder Zuschauer kann die Mission eines anderen menschlichen Teams abbrechen.
+- **Zehn-Minuten-Probe** Vier frische KI-Figuren vor Grimmfaust mit 20.000 Leben in einer isolierten Welt. Vor der Korrektur 16 Angriffsstarts aus vollem Bossleben, 64 Niederlagen und maximal 450 abgezogene Lebenspunkte. Danach kein Versuch und keine Niederlage. Eine vorbereitete Rang-75-Gruppe versuchte es einmal und brach nach Verlusten ab. Die Proben sind Einzelbeobachtungen mit zufälligem Kampfverlauf.
+
+- **Regionsprobe** Zwei Figuren neun Meter vor Graurücken. „Greift Graurücken nicht an!“ löste eine Bestätigung aus. Nach zehn Sekunden betrug ihr Abstand 39 und 43 m. Nach 30 Sekunden war die Gruppe mit der Erzsuche beschäftigt. Dazu prüfen die automatisierten Tests 40 m Hörweite, gezielte Namensansprache, Chatpause, Teamzuständigkeit und englische Warnungen.
 
 ## Offene Praxisprüfungen und mögliche Erweiterungen
 

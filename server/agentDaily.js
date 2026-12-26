@@ -92,7 +92,7 @@ export function tavernBreak(g,r) {
     const together=leader && p.team && leader.team===p.team && leader.room?.venue===p.room.venue &&
       g.connected(leader.id)
     if (!r.visit || r.visit.until <= g.now || ((p.team || r.visit.leader) && !together) || s.invite ||
-        (!together && (g.hunts.boss || g.events.data.active))) {
+        (!together && g.events.data.active)) {
       g.handle(s,{op:'exit'})
       r.visit = null
       r.task = 'Kehrt auf die Straße zurück'

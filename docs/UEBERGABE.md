@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Weltboss-Entscheidungen und Warnrufe · 1.3.50
+
+[KI-Abenteurer](KI-SPIELER.md) · `server/agentHunts.js` bewertet die KI-Gruppe und merkt sich je Bossart den letzten gescheiterten Auftritt. 1.384 Tests bestanden. `server/agentChat.js` verarbeitet Warnungen vor den positiven Bitten. Ein erneuter ausdrücklicher Ruf kann eine KI zum Mitkommen bewegen. In der Verwaltung ist der Grund für eine ausgelassene Jagd zu sehen. Bei Tests bitte neben der selbständigen Bosswahl auch auf den Rückweg bei gemischten Teams achten.
+
 ## Turmwache · 1.3.49 und MCP 1.2.0
 
 [Betrieb und Grenzen](../turmwache/README.md). Beobachtung ohne Schreibzugriff auf Spiel oder GitHub. Eine Probeentscheidung ist niemals eine Freigabe für eine spätere Reparatur. Spieltests, MCP-Rollen und Journal gesondert prüfen. Auch den Widerruf, Erholung, Fristablauf und Doppelzustellung testen.

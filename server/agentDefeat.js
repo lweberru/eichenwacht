@@ -67,6 +67,7 @@ export function reviveAgent(g, r, a) {
     type,
     eventId,
     elite,
+    bossId: d.cause?.bossId,
     cause,
     place,
     choice,

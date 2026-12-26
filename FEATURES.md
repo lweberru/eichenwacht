@@ -1,6 +1,14 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.49 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.50 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Weltboss-Entscheidungen und Warnrufe · 1.3.50
+
+- [x] 1.384 Tests bestanden, einschließlich Regionsreichweite, Rückzug, gezielter Ansprache und Bossgedächtnis nach Neustart.
+
+- [x] [KI-Abenteurer](docs/KI-SPIELER.md) wägen vor einem Weltbosszug Besetzung, Vorräte und frühere Niederlagen ab. Ein ungeeigneter Boss verdrängt andere Weltereignisse nicht mehr. Die Verwaltung zeigt den Grund.
+- [x] „Greift Graurücken nicht an!“ im Regionschat, Team oder in der Gilde veranlasst den Rückzug bei den angesprochenen Figuren. Eine antwortet im selben Kanal. Eine fremde Gruppe mit menschlichen Spielern behält die Entscheidung.
+- [ ] In der Live-Welt die Häufigkeit erfolgreicher KI-Expeditionen und das Ausweichen im Gelände beobachten.
 
 ## Turmwache · 1.3.49 und MCP 1.2.0
 

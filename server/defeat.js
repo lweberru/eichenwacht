@@ -1,3 +1,4 @@
+import { lostHunt } from './agentHunts.js'
 import { clearMyth } from './mythicCombat.js'
 import { clearWord } from './runeWords.js'
 import { transferDetails } from './gearTransfer.js'
@@ -44,6 +45,7 @@ export function fall(game, p, killer) {
   delete p.guardianHP
   delete p.guardianUntil
   delete p.duelUntil
+  lostHunt(game, p, killer)
   const by = killerLabel(killer)
   if (killer?.name) {
     if (killer !== p && p.karma > 0)
@@ -73,6 +75,7 @@ export function fall(game, p, killer) {
     p.death.cause = {
       type: killer?.name ? 'pvp' : killer?.type,
       elite: killer?.elite,
+      bossId: killer?.elite === 'boss' ? killer.id : undefined,
       eventId: killer?.eventId,
     }
   for (const id of Object.keys(elixirs)) delete p[id]

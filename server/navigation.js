@@ -51,7 +51,7 @@ export function route(g, p, target, radius, avoid = [], coarse = false, allowLak
         if (forbidden(mid) || !clear(mid, blocks, 0.33, true)) continue
         seen.add(key)
         // Prefer a detour around remembered danger, but keep narrow roads passable.
-        const risk = avoid.some((h) => dist(h, { x, z }) < 14) ? 3 : 1
+        const risk = avoid.some((h) => dist(h, { x, z }) < (h.radius || 14)) ? 3 : 1
         const wet = swimming(end, ice) || (coarse && swimming(mid, ice))
         const paved = !coarse && !wet && !allowLake && road(x,z) < 0
         const cost = parent.cost + dist(parent, end) * (wet && !allowLake ? 3 : paved ? 0.88 : 1) * risk
@@ -117,7 +117,9 @@ export function approach(g, r, target, stop = 1.84) {
       r.onMission || r.escorted
         ? []
         : r.profile?.lessons?.filter((h) => h.until > now && dist(p, h) < 34 && dist(target, h) > 14)
-    r.path = route(g, p, next || target, next ? 2 : stop, avoid, false, allowLake)
+    const caution = r.avoidBoss && dist(p,r.avoidBoss) < 46
+      ? [...(avoid || []), {x:r.avoidBoss.x,z:r.avoidBoss.z,radius:26}] : avoid
+    r.path = route(g, p, next || target, next ? 2 : stop, caution, false, allowLake)
     r.dest = { x: target.x, z: target.z }
     r.fresh = now + 6500
   }

@@ -176,31 +176,26 @@ test('Weltereignis startet sofortige, wiederholte Einladungen mit Anlass und Zus
   assert.ok(!second.invite)
   assert.equal(g.teams.members(p).length, 2)
 })
-test('Eine Figur lädt Verstärkung zum Weltboss ein, kann aber auch allein kämpfen', () => {
+function addBoss(g,x=80,z=-17) {
+  const boss={x,z,base:{x,z},id:'chief',type:'orcChief',elite:'boss',title:'Grimmfaust',
+    max:20000,hp:20000,until:g.now+2700000,huntVersion:1}
+  g.hunts.data.roster.push(boss)
+  g.mobs.push(boss)
+  return boss
+}
+
+test('Unterlegene KI weicht dem Weltboss aus, ohne andere zum Überfall einzuladen', () => {
   const { g, p, join, step, r } = setup()
   const other = join('Janne')
   for (const q of [p, other.p]) Object.assign(q, { x: 79, z: -17 })
-  const base = { x: 80, z: -17 }
-  const boss = {
-    ...base,
-    base,
-    id: 'chief',
-    type: 'orcChief',
-    elite: 'boss',
-    title: 'Rauchnarbe',
-    max: 1000,
-    hp: 1000,
-    until: g.now + 60000,
-  }
-  g.hunts.data.roster.push(boss)
-  g.mobs.push(boss)
+  const boss=addBoss(g)
   step()
-  assert.match(other.invite.reason, /Weltboss.*Rauchnarbe/)
-  assert.ok(situation(g, r, profile).boss.health <= 1000)
-  g.handle(other, { op: 'team', action: 'accept', id: other.invite.id })
-  other.p.x = 100
-  step()
-  assert.ok(boss.hp < 1000)
+  assert.ok(!other.invite?.reason)
+  assert.ok(!situation(g,r,profile).boss)
+  assert.match(r.task,/Weicht dem Weltboss aus/)
+  assert.ok(r.dest.x<p.x)
+  assert.equal(boss.hp,boss.max)
+  assert.ok(!r.onMission)
 })
 test('Eine Rast unterbricht Bewegung, grüßt nur sichtbare Nachbarn, endet und hat eine Gesprächspause', async () => {
   const { g, p, join, r, s, step } = setup()
@@ -1470,4 +1465,192 @@ test('K11 Freier Sammler bringt echten Überschuss zum Markt und behält Vorrät
   assert.equal(g.db.offers[0]?.item,'wood')
   assert.equal(p.bag.wood,19)
   assert.ok(dist(p,markets[0])<3.8)
+})
+
+import { bossConcern, sameDefeat } from '../server/agentHunts.js'
+import { rememberWin } from '../server/agentGoals.js'
+function raiders(count=4) {
+  const t=setup([], {martial:true}), {g,p}=t
+  for (let i=1;i<count;i++) {
+    g.agents.manage({...profile,name:'Wache '+i})
+    const {id}=g.agents.report().at(-1)
+    g.agents.manage({action:'agentOn',id})
+  }
+  const party=[...g.agents.active.values()].map(r=>r.s.p)
+  assert.equal(party.length,count)
+  g.teams.groups.raid=party.map(q=>q.id)
+  for(const [i,q] of party.entries()) {
+    Object.assign(q,{team:'raid',x:79,z:-17,weapon:i===1?'magic':'blade'})
+    q.skills[q.weapon]=75
+    q.hp=q.sp=q.mp=200
+    q.book=['heal']
+    q.bag.herb=4
+  }
+  const boss=addBoss(g,160,-17)
+  return {...t,party,boss}
+}
+test('Nur eine versammelte, ausgerüstete KI-Gruppe plant von sich aus die Bossjagd',()=>{
+  const {g,p,party,boss,step,r}=raiders()
+  const [,mage,third,q]=party
+  assert.ok(!bossConcern(g,p))
+  for (const [obj,key,value] of [[q,'x',150],[third,'hp',10],[q.skills,'blade',59],
+    [mage.bag,'herb',0],[mage,'mp',5],[mage,'book',[]],[g.online.get(q.id),'away',true]]) {
+    const old=obj[key]
+    obj[key]=value
+    assert.ok(bossConcern(g,p),key)
+    obj[key]=old
+  }
+  step()
+  assert.equal(r.occasion,boss.id)
+  assert.ok(r.dest.x>p.x)
+  for(const q of party) {q.weapon='magic'; q.skills.magic=80}
+  assert.match(bossConcern(g,p),/Front/)
+})
+test('Bossniederlage gilt für denselben Auftritt über Schlaf, Neustart und andere Niederlagen hinweg',()=>{
+  const t=raiders(), {g,p,party,boss,r}=t
+  defeat(t,boss)
+  g.now+=16*60000
+  r.profile.lessons=[]
+  assert.ok(sameDefeat(g,p,boss))
+  assert.match(bossConcern(g,party[1]),/Teammitglied/)
+  assert.ok(!g.agents.report()[0].bossLosses)
+  const restored=new Game(structuredClone(g.db),{martial:true})
+  restored.now=g.now
+  restored.agents.tick()
+  const actor=restored.agents.active.get(p.id)
+  assert.ok(sameDefeat(restored,actor.s.p,restored.hunts.boss))
+  assert.match(restored.agents.report()[0].behavior,/Schon gegen diesen Weltboss/)
+  assert.notEqual(actor.occasion,boss.id)
+  for (const q of party) {q.skills[q.weapon]=75;q.hp=q.mp=q.sp=200;Object.assign(q,{x:79,z:-17})}
+  boss.id='second'
+  assert.match(bossConcern(g,p),/stärkeres Team/)
+  for(const q of party) q.skills[q.weapon]=85
+  assert.ok(!bossConcern(g,p))
+  rememberWin(g,p,{type:boss.type},1,4)
+  assert.ok(r.profile.bossLosses[boss.type])
+  rememberWin(g,p,boss,1,4)
+  assert.ok(!r.profile.bossLosses[boss.type])
+})
+test('Kein Bosszug bei zu schwacher Gruppe, ein Weltereignis bleibt erreichbar',()=>{
+  const {g,p,r,party,step}=raiders()
+  for (const q of party) q.skills[q.weapon]=30
+  g.events.start('orcs')
+  const e=g.events.data.active
+  Object.assign(e,{x:p.x,z:p.z-70})
+  for (const m of e.members) Object.assign(m,{x:e.x,z:e.z})
+  step()
+  assert.equal(r.occasion,e.id)
+  assert.equal(r.dest.z,e.z)
+})
+test('Menschlicher Ruf ermöglicht einen Versuch, der Tod beendet die Zusage und den automatischen Rückweg',()=>{
+  const t=calledParty(), {g,p,caller,step,say,r}=t
+  const boss=addBoss(g)
+  for(const q of [caller.p,p]) Object.assign(q,{x:79,z:-17})
+  step()
+  assert.equal(boss.hp,boss.max)
+  say('Kommt zum Weltboss!')
+  assert.equal(r.mission?.target,boss.id)
+  step()
+  assert.ok(boss.hp<boss.max)
+  defeat(t,boss)
+  step()
+  assert.ok(!r.mission)
+  assert.match(r.task,/Wartet außerhalb/)
+  say('Kommt zum Weltboss!')
+  assert.equal(r.mission?.target,boss.id)
+})
+test('Ein fünfter kampfbereiter Gefährte gleicht eine frühere Niederlage gegen dieselbe Bossart aus',()=>{
+  const {g,p,party,boss,r}=raiders(5)
+  r.profile.bossLosses={[boss.type]:'old'}
+  assert.ok(!bossConcern(g,p))
+  party[4].hp=1
+  assert.match(bossConcern(g,p),/stärkeres Team/)
+  boss.type='dragon'
+  assert.ok(!bossConcern(g,p))
+  boss.type='orcChief'
+  r.profile.bossLosses[boss.type]=boss.id
+  party[4].hp=200
+  assert.ok(bossConcern(g,p))
+  assert.ok(bossConcern(g,party[1]))
+})
+
+test('Graurücken im Regionschat · zwei gewarnte KI ziehen ab, nur eine antwortet im Umkreis',()=>{
+  const {g,party,boss,join,step}=raiders(4)
+  Object.assign(boss,{type:'bear',title:'Graurücken',x:84,z:-17,base:{x:84,z:-17},target:party[0].id})
+  const caller=join('Stina'), far=join('Kuno')
+  Object.assign(caller.p,{x:79,z:-17})
+  Object.assign(far.p,{x:140,z:-17})
+  for(const q of party.slice(2)) q.x=131
+  for(const q of party.slice(0,2)) {
+    const r=g.agents.active.get(q.id)
+    r.mission={kind:'boss',target:boss.id,caller:caller.p.id,until:g.now+300000}
+    r.occasion=boss.id
+  }
+  g.handle(caller,{op:'chat',channel:'region',text:'Ihr beiden, greift Graurücken bitte nicht an!'})
+  const lines=user=>user.messages.filter(m=>m.id!==caller.p.id && m.channel==='region' && m.chat)
+  assert.equal(lines(caller).length,1)
+  assert.match(lines(caller)[0].chat,/Wir halten Abstand · Graurücken/)
+  assert.equal(lines(far).length,0)
+  step()
+  for (const q of party.slice(0,2)) {
+    const r=g.agents.active.get(q.id)
+    assert.equal(r.bossWarning,boss.id)
+    assert.ok(!r.mission)
+    assert.ok(dist(r.dest,boss)>dist(q,boss))
+  }
+  assert.equal(boss.hp,boss.max)
+  for(const q of party.slice(2)) assert.ok(!g.agents.active.get(q.id).bossWarning)
+})
+test('Bosswarnung berücksichtigt Namen, Sprache, Chatpause, Zuschauer und die nächste Erscheinung',()=>{
+  const {g,p,r,step,join}=setup()
+  const caller=join('Stina')
+  caller.lang='en'
+  Object.assign(caller.p,{x:78,z:-17})
+  Object.assign(p,{x:79,z:-17})
+  const boss=addBoss(g,85)
+  const say=text=>g.handle(caller,{op:'chat',channel:'region',text})
+  say('Do not attack Grayback!')
+  assert.ok(!r.bossWarning)
+  g.now+=800
+  Object.assign(boss,{type:'bear',title:'Graurücken'})
+  r.s.chatAt=g.now+500
+  say("Don't attack Grayback!")
+  assert.equal(r.bossWarning,boss.id)
+  step()
+  assert.ok(caller.messages.some(m=>m.id===p.id&&m.channel==='region'&&m.chat.includes('stay away from Grayback')))
+  boss.id='other'
+  assert.doesNotMatch(bossConcern(g,p),/Warnung/)
+  say('Graurücken ist nicht zu stark')
+  assert.notEqual(r.bossWarning,boss.id)
+  g.now+=800
+  say('Hört auf Grauruecken anzugreifen!')
+  assert.equal(r.bossWarning,boss.id)
+})
+test('Fremde können eine menschlich geführte Bossgruppe nicht per Region stoppen, das Team schon',()=>{
+  const {g,p,r,say,caller,other}=calledParty()
+  const boss=addBoss(g,85)
+  for(const q of [p,caller.p,other.p]) Object.assign(q,{x:79,z:-17})
+  say('Kommt zum Weltboss!')
+  g.now+=800
+  g.handle(other,{op:'chat',channel:'region',text:'Lasst Grimmfaust in Ruhe!'})
+  assert.equal(r.mission?.target,boss.id)
+  assert.ok(!r.bossWarning)
+  say('Grimmfaust ist zu stark, zieht euch zurück!')
+  assert.equal(r.bossWarning,boss.id)
+  assert.ok(!r.mission)
+  g.now+=800
+  say('Kommt zum Weltboss!')
+  assert.equal(r.mission?.target,boss.id)
+  assert.ok(!r.bossWarning)
+})
+test('Zwei angesprochene Namen erhalten die Warnung, dritte Figur und andere Ziele bleiben unberührt',()=>{
+  const {g,party,join,boss}=raiders(4)
+  const caller=join('Stina')
+  Object.assign(caller.p,{x:79,z:-17})
+  const say=text=>g.handle(caller,{op:'chat',channel:'region',text})
+  say('Greift die Orkbande nicht an!')
+  assert.ok(party.every(p=>!g.agents.active.get(p.id).bossWarning))
+  g.now+=800
+  say('Merle und Wache 1, ihr habt keine Chance gegen Grimmfaust!')
+  assert.deepEqual(party.map(p=>g.agents.active.get(p.id).bossWarning),[boss.id,boss.id,undefined,undefined])
 })
