@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Bandgespräche · 1.3.63
+
+[Musik und Prüfpfad](AUDIO.md) · `server/band.js` führt freie, private Verhandlungen über den vorhandenen Modelldienst. `server/tavern.js` prüft und verbucht nur bestätigte Angebote. `client/band.js` teilt kurze Schnellbefehle und freie Fragen für Text und Sprache auf. `client/innPrograms.js` und `client/innMusic.js` begrenzen Gastlied und vereinbarte Gesangssprache auf eine Aufführung. Alte Spielstände brauchen keine Migration.
+
 ## Musikwünsche · 1.3.62
 
 [Musik und Prüfpfad](AUDIO.md) · `client/band.js` betreut den zweisprachigen Dialog, `server/tavern.js` die einmalige Bestätigung. Neue Textzeilen je Stimme über dieselbe Liste in `server/voices.js` freigeben. `server/stt.js` leitet ausschließlich die örtlichen Titel als Erkennungshilfe weiter. `db.innShows` ist optional und enthält je Ort nur den letzten Start und Index. Keine Migration und keine neuen Aufnahmen. Auf echten Geräten die Spracheingabe bei laufender Musik prüfen.

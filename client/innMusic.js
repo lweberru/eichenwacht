@@ -1,5 +1,5 @@
 import { battles, landscapes, overtures } from './recordings.js'
-import { innPosition, innPrograms } from './innPrograms.js'
+import { innPosition, innPrograms, guestSong, requestedSong } from './innPrograms.js'
 
 // Reuse at most two streaming elements. Only overlap them during a transition.
 // Standalone previews use wall time. The game supplies its server clock.
@@ -86,7 +86,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     const pos = innPosition(entry.station, worldTime(), entry.show)
     if (pos.index !== entry.cursor.index) {
       // Some decoders signal the end a fraction before the nominal boundary.
-      if (pos.index === entry.previous && entry.list[pos.index].duration - pos.time < .5) return true
+      if (pos.index === entry.previous && (entry.list[pos.index] || guestSong(entry.show)).duration - pos.time < .5) return true
       select(entry.station, entry.lang, 'sync')
       return false
     }
@@ -118,7 +118,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     if (!action && same && !requested) {
       if (current.lang === lang) return
       if (current.battle) {
-        current.lang = lang
+        current.lang = current.singing = lang
         notify()
         return
       }
@@ -135,23 +135,28 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
     if (!list || !host.Audio || !ctx.createMediaElementSource) return
     if (!cursors.has(station)) cursors.set(station, { index: 0, time: 0 })
     const cursor = cursors.get(station)
+    const extra = guestSong(show)
     if (live) {
       const pos = innPosition(station, worldTime(), show)
-      cursor.index = pos.index === previous && list[pos.index].duration - pos.time < .5
-        ? (pos.index + 1) % list.length : pos.index
+      const track = list[pos.index] || extra
+      const nextIndex = track === extra ? show.index : (pos.index + 1) % list.length
+      cursor.index = pos.index === previous && track.duration - pos.time < .5 ? nextIndex : pos.index
     } else if (!battle && skip) {
-      cursor.index = (cursor.index + 1) % list.length
+      cursor.index = extra && cursor.index === list.length ? show.index : (cursor.index + 1) % list.length
       cursor.time = 0
     }
-    const song = list[cursor.index]
+    const song = list[cursor.index] || extra
     if (battle) cursor.index = (cursor.index + 1) % list.length
+    // A negotiated vocal version only overrides the audio of this performance.
+    // Keep lang for subsequent selections, skips and the listener's interface.
+    const singing = live && show?.sing && song===requestedSong(station,worldTime(),show) ? show.sing : lang
     const entry = {
-      station, lang, song, show, cursor, battle, blend, live, previous, list, landscape: !!region, level: region === 'market' ? .72 : .85,
+      station, lang, singing, song, show, cursor, battle, blend, live, previous, list, landscape: !!region, level: region === 'market' ? .72 : .85,
       checkAt: ctx.currentTime + 5,
       grace: ctx.currentTime + (tail && !tail.until ? 1.8 : battle ? .2 : region ? .36 : .8),
     }
     current = entry
-    const path = song.path || './innSongs/' + song.id + lang + '.mp3'
+    const path = song.path || './innSongs/' + song.id + singing + '.mp3'
     try {
       if (!source) {
         audio = new host.Audio()
@@ -278,7 +283,7 @@ export function innMusic(ctx, host, output, gain, notify, worldTime = Date.now) 
       return playing || !!(current && !current.failed && !blocked && ctx.currentTime < current.grace)
     },
     activate() { if (blocked) play() },
-    title: () => playing ? current.song[current.lang] + (current.song.path ? '' : ' · CHiAKi') : '',
+    title: () => playing ? current.song[current.singing] + (current.song.path ? '' : ' · CHiAKi') : '',
     dispose() {
       stop()
       finishTail()

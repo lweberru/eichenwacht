@@ -2,6 +2,13 @@
 
 **25. Dezember 2026 · H01 bestätigt · H02 veröffentlicht · H03 live mit 1.3.7 · H04 abgenommen · H05 Geräteabnahme offen · H06 Kampfmusik live mit 1.3.11 · H07 Weltbosse live mit 1.3.12**
 
+## Verhandeln mit der Band · 1.3.63
+
+- Die Schnellwahl bleibt für die vier örtlichen Titel erhalten. Freie Eingaben gelangen über `bandIntent` und `converse` an das Spielmodell. Nur die fragende Sitzung darf die dynamische Antwort vorlesen. Die letzten vier Runden verfallen nach fünf Minuten Inaktivität, beim Schließen oder Verlassen.
+- Die KI wählt eine der 28 Aufnahmen und kann nachfragen, ablehnen oder ein Angebot machen. Der Server legt Preise, Frist und Gesangssprache fest. Ein auswärtiges Lied kostet fünf Bier oder 25 Gold, ermäßigt zwei Bier oder zehn Gold. Ein Bier entspricht einem Getreide. Ein Geschenk sperrt weitere Geschenke im selben Haus für 15 Minuten.
+- `innShows[station]` speichert neben Start und Index bei Bedarf `guest` als Titelkennung, `sing` als Gesangssprache und `giftUntil` für die Freirunde. Bei einem Gastspiel bezeichnet der Index das folgende lokale Lied. Der Abspieler lädt zu jeder Sprachfassung auch die passenden Mundbewegungen. Die nächste Nummer verwendet wieder die persönliche Sprache.
+- Zum Prüfen in Lichtfurt ein fremdes Lied verhandeln, dann die Sprache wechseln und zwei Gäste mit verschiedenen Spielsprachen vergleichen. Auch verspäteten Eintritt, erneute Anmeldung, den ersten regulären Titel danach und persönlichen Titelsprung prüfen.
+
 ## Musikwünsche · 1.3.62
 
 - Die Band nennt die vier bestehenden Titel. `client/band.js` enthält den geführten Dialog und die deutschen und englischen Sätze, die `server/voices.js` für die jeweiligen Bühnenstimmen zulässt. Während des Gesprächs bleiben Diktate im Dialog. Whisper erhält im Wirtshaus die vier Titel als Erkennungshilfe.

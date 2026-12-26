@@ -449,3 +449,18 @@ test('Die Wirtshausband spricht aus ihrem eigenen zweisprachigen Repertoire',asy
     }
   }
 })
+
+test('Freie Gespräche mit der Band sind nur für den fragenden Gast hörbar und bleiben aus dem Stimmenarchiv',async t=>{
+  const {init,open,dir,out,calls}=await fixture(t)
+  const service=init()
+  const a=open(service), b=open(service)
+  const voice=venues.find(v=>v.kind==='inn').id+'-patron16'
+  const line='Shall we try the tune your grandfather loved?'
+  a.hear({bandResult:{voice,line}})
+  await b.read({id:voice,text:line,clip:1},'en')
+  assert.equal(out.at(-1).bytes,null)
+  await a.read({id:voice,text:line,clip:2},'en')
+  assert.ok(out.at(-1).bytes)
+  assert.equal(calls.at(-1).text,line)
+  assert.deepEqual(await readdir(dir),[])
+})

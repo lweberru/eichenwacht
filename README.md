@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.63** · Unterhalte dich mit den Musikern und verhandle über Lieder aus allen sieben Wirtshäusern. Bitte auch um Gesang auf Deutsch oder Englisch.
+
 **Neu in 1.3.62** · Im Wirtshaus kannst du dir für die ganze Gaststube [ein Lied wünschen](#musikwünsche). Alle fünf Bandmitglieder nehmen Wünsche an, auch per Sprache.
 
 **Neu in 1.3.61** · „Wer mag mit zum Orklager?“ im Regionschat erreicht KI-Figuren im Umkreis von 40 Metern. Sie antworten dort und können dich begleiten. Ohne Ortsnamen gilt das nächste Lager. Mit „Region, wer kommt mit zur Dornenwacht?“ kannst du auch beim Diktieren ein bestimmtes Lager wählen.
@@ -440,7 +442,11 @@ Wähle im Wirtshausmenü oder bei einem Bandmitglied **♫ Musikwunsch**. Mit ei
 3. „Gold“ für fünf Gold oder „Ein Bier für die Band“. Die Wirtin nimmt ein Getreide für den Krug.
 4. Bestätige mit „Ja, spielt los“ oder brich mit „Nein danke“ ab. Erst bei der Bestätigung wird bezahlt.
 
-Das Wunschlied beginnt für alle Gäste und ist bis zum Ende vor weiteren Wünschen geschützt. Anschließend folgt das nächste Stück im örtlichen Programm. Jede Figur hört die eigene Sprachfassung. „Nächstes Stück“ in den Einstellungen bleibt persönlich, bis die Band einen Wunsch spielt oder du das Haus verlässt.
+Das Wunschlied beginnt für alle Gäste und ist bis zum Ende vor weiteren Wünschen geschützt. Anschließend folgt das nächste Stück im örtlichen Programm. Ohne besondere Absprache hört jede Figur die eigene Sprachfassung. „Nächstes Stück“ in den Einstellungen bleibt persönlich, bis die Band einen Wunsch spielt oder du das Haus verlässt.
+
+**Mit der Band verhandeln.** Schreibe ins Gesprächsfeld oder sprich frei, etwa „Band, kennt ihr den Ruf der weißen Eule aus Frostwacht?“ und dann „Könnt ihr das auf Englisch singen?“ Ein ausgehandelter Sprachwunsch gilt für alle im Raum für genau ein Lied. Das Gespräch bleibt privat.
+
+Ein Gastlied kostet gewöhnlich fünf Bier oder 25 Gold. Mach ein Gegenangebot, erzähle, wem du das Lied widmest, oder frag nach der Geschichte der Band. Die Musiker können ablehnen, nachfragen, auf zwei Bier oder zehn Gold heruntergehen oder ein Lied verschenken. Pro Gaststätte ist höchstens alle 15 Minuten eine Freirunde möglich. Maßgeblich ist das Angebot mit Titel und Preis. Es gilt 45 Sekunden. Die örtliche Liedliste bleibt bei einer Pause des KI-Dienstes verfügbar.
 
 ### Raumklang und Leistungsanzeige
 

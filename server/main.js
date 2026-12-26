@@ -57,6 +57,9 @@ const game = new Game(
   commandModel(process.env),
 )
 const publicAgents = directoryCache(game)
+game.bandConverse = completion(process.env, fetch, {
+  budget: 180, timeout: 11500, limit: 170, temperature: 0.67, parallel: 3, json: true,
+})
 game.translate = chatTranslator(process.env)
 game.translateQuest = questTranslator(process.env)
 game.darknessPenalty = true

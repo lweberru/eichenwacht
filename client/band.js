@@ -1,4 +1,4 @@
-import { innPosition, innPrograms, requestedSong, bandFee } from './innPrograms.js'
+import { innPosition, innPrograms, innSongs, requestedSong, bandFee } from './innPrograms.js'
 import { company, guestName } from './tavern.js'
 
 const singer = company.findIndex(p => p.action === 'tambourine')
@@ -15,6 +15,9 @@ export function bandLines(station, lang) {
       'Ein Musikwunsch? Wir haben vier Lieder für dich. '+list+' Sag mir den Titel oder die Nummer.',
     help:en ? 'Tell me the title or number. Say “list” to hear the songs again.' :
       'Nenn mir den Titel oder die Nummer. Mit „Liste“ hörst du alle Lieder noch einmal.',
+    unavailable:en ? 'I lost the thread. Try again, or choose from our four songs.' :
+      'Jetzt habe ich den Faden verloren. Versuch es noch einmal oder wähle eines unserer vier Lieder.',
+    wait:en ? 'One moment, please. Ask again in a moment.' : 'Einen Augenblick bitte. Frag gleich noch einmal.',
     busy:en ? 'We promised to finish this request. Ask us again after the last verse.' :
       'Dieses Lied haben wir jemandem versprochen. Frag uns nach der letzten Strophe noch einmal.',
     playing:en ? 'Listen, we’re playing that one now! Pick another song.' :
@@ -42,7 +45,7 @@ const words = text => text.toLowerCase().replaceAll('ß','ss').normalize('NFD')
 const numbers = ['1|eins|ein|erste|ersten|erstes|one|first','2|zwei|zweite|zweiten|zweites|two|second',
   '3|drei|dritte|dritten|drittes|three|third','4|vier|vierte|vierten|viertes|four|fourth']
   .map(pattern => new RegExp('^(?:'+pattern+')$'))
-const starts = /^(?:(?:hallo|hey|liebe|hello|dear) )?(?:band|musikanten|musiker|sangerin|musikwunsch|song request|musicians)\b/
+const starts = /^(?:(?:hallo|hey|liebe|hello|dear) )?(?:bands?|musikanten|musiker|sangerin|musikwunsch|song request|musicians)\b/
 const list = /\b(was (?:konnt|spielt) ihr|welche (?:lieder|stucke)|repertoire|liste|nochmal|noch einmal|wiederholen|what (?:songs|can you play)|which songs|list|repeat|again)\b/
 export function bandCommand(text, station, active = false) {
   let input = words(text)
@@ -72,13 +75,32 @@ export function bandCommand(text, station, active = false) {
   return 'help'
 }
 
+// Only short, unambiguous choices take the shortcut. "Would you play that
+// one for less gold?" or a title with a dedication belongs to the musician.
+export function bandIntent(text,station,active) {
+  const cmd = bandCommand(text,station,active)
+  if (!cmd || cmd==='confirm' || cmd==='cancel') return cmd
+  const phrase = words(text).replace(starts,'').trim().replace(/^(?:bitte|please) | (?:bitte|please)$/g,'')
+  if (!phrase || /^(liste|nochmal|noch einmal|list|repeat|again|eure liste|was konnt ihr spielen|welche lieder spielt ihr|what songs can you play)$/.test(phrase)) return 'list'
+  if (cmd==='gold' && /^(ich (nehme|zahl|zahle) (mit )?|in |with )?gold$/.test(phrase)) return cmd
+  if (cmd==='grain' && /^(ich spendiere |ich spend hier |ich nehme )?(ein |a )?(bier|beer|getreide|grain)( fur die band| for the band)?$/.test(phrase)) return cmd
+  if (/^song[0-3]$/.test(cmd)) {
+    const song = innPrograms[station][Number(cmd.at(-1))]
+    if ([words(song.de),words(song.en)].includes(phrase) ||
+        /^(?:(?:ich nehme|nummer|lied|das|the|number|song|play|spielt|bitte) )*(?:[1-4]|ein[se]|erste|zwei|zweite|drei|dritte|vier|vierte|one|two|three|four|first|second|third|fourth)(?: lied| song| one)?$/.test(phrase)) return cmd
+  }
+  return 'talk'
+}
+
+const escape = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+
 export function bandDialogue(send, refresh, close) {
-  let stage, member, index, payment, ticket, request = 0, pending
+  let stage, member, index, payment, ticket, request = 0, pending, answer, last, song, chat
   function reset(guest) {
     request++
     member = bandMember(company[guest]) ? guest : singer
     stage = 'intro'
-    index = payment = ticket = pending = undefined
+    index = payment = ticket = pending = answer = last = song = chat = undefined
   }
   function change(next) {
     stage = next
@@ -86,47 +108,64 @@ export function bandDialogue(send, refresh, close) {
     refresh()
   }
   function cancel(state) {
-    if (ticket || pending) send({op:'band',venue:state.me.room?.venue,request,action:'cancel'})
+    if (chat || ticket || pending) send({op:'band',venue:state.me.room?.venue,request,action:'cancel'})
     reset()
   }
-  function choose(action, state) {
+  function choose(action, state, text) {
     const room = state.me.room
     if (action === 'cancel') return close()
     if (pending) return
-    if (stage === 'done' && action !== 'list') return
-    if (ticket && (action === 'list' || /^song[0-3]$/.test(action))) {
-      send({op:'band',venue:room.venue,request,action:'cancel'})
+    function dispatch(action,extra) {
+      pending = ++request
+      send({op:'band',venue:room.venue,request,action,index,payment,ticket,...extra})
     }
-    if (action === 'list') {
-      reset(member)
-      return refresh()
+    if (action === 'talk') {
+      chat = true
+      last = text
+      dispatch('talk',{text,member})
+      ticket = answer = undefined
+      return change('thinking')
     }
-    const now = innPosition(room.station,state.now,state.innShow)
+    if (action === 'list' || /^song[0-3]$/.test(action)) {
+      const guest = member
+      cancel(state)
+      member = guest
+      if (action === 'list') return refresh()
+    }
     if (requestedSong(room.station,state.now,state.innShow)) {
       index = ticket = payment = undefined
       return change('busy')
     }
     if (/^song[0-3]$/.test(action)) {
       index = Number(action.at(-1))
-      ticket = payment = undefined
-      if (now.index === index) {
+      if (innPosition(room.station,state.now,state.innShow).index === index) {
         index = undefined
         return change('playing')
       }
       return change('pay'+index)
     }
-    if (index == null) return change('help')
+    if (action === 'confirm' && ticket) return dispatch('confirm')
     if (action === 'gold' || action === 'grain') {
-      payment = action
-      ticket = undefined
-    } else if (action !== 'confirm' || !ticket) return change(ticket ? payment+index : 'pay'+index)
-    pending = ++request
-    send({op:'band',venue:room.venue,request,action:ticket?'confirm':'offer',index,payment,ticket})
+      if (answer?.prices && ticket) {
+        if (answer.prices.gold) dispatch('switch',{payment:action})
+        return
+      }
+      if (index!=null) {
+        payment = action
+        ticket = undefined
+        return dispatch('offer')
+      }
+      if (text) return choose('talk',state,text)
+    }
+    change(index==null?'help':'pay'+index)
   }
   function result(data, state) {
     if (!pending || data.request !== pending || data.venue !== state.me.room?.venue) return
     pending = undefined
     ticket = data.ticket
+    answer = data.status==='reply' ? data : undefined
+    if (data.song) song = innSongs.find(t=>t.id===data.song)
+    if (answer) payment = data.payment
     if (!['confirm','poor','empty','done'].includes(data.status)) index = undefined
     change(data.status === 'confirm' ? payment+index : data.status)
   }
@@ -136,30 +175,50 @@ export function bandDialogue(send, refresh, close) {
     const current = innPosition(station,state.now,state.innShow).index
     const busy = requestedSong(station,state.now,state.innShow)
     const lines = bandLines(station,lang)
-    if (busy && stage !== 'done' && !pending) {
+    if (busy && stage !== 'done' && !pending && (stage!=='reply' || ticket)) {
       stage = 'busy'
-      index = ticket = payment = undefined
+      index = ticket = payment = answer = undefined
     } else if (!busy && stage === 'busy') stage = 'intro'
-    const line = lines[stage]
-    const button = (op,label,off=false) => '<button data-band="'+op+'" '+(off?'disabled':'')+'>'+label+'</button>'
+    const waiting = stage==='thinking'
+    const line = waiting ? (en?'Thinking…':'Überlegt …') : answer?.line || lines[stage]
+    const button = (op,label,off=false) => '<button type="button" data-band="'+op+'" '+(off?'disabled':'')+'>'+label+'</button>'
     const bag = state.me.bag
     const display = line === lines.intro
       ? en ? 'Which tune would you like? Tell me the title or number.' : 'Was dürfen wir für dich spielen? Nenn mir den Titel oder die Nummer.'
       : line
     let body = '<div class="visit-intro"><small>'+(en?'On stage':'Auf der Bühne')+'</small><h3>'+
-      guestName(member,station)+'</h3><p translate="no">'+display+'</p>'+read(bandVoice(venue,member),line)+'</div>'
-    if (!busy && stage !== 'done') {
-      if (ticket) body += button('confirm',en?'Play it!':'Ja, spielt los!')+' '
-      else if (index != null) {
+      guestName(member,station)+'</h3>'+
+      (last && (waiting||answer) ? '<p class="band-you" translate="no">'+escape(last)+'</p>' : '')+
+      '<p translate="no">'+escape(display)+'</p>'+(waiting?'':read(bandVoice(venue,member),line))+'</div>'
+    if (!waiting && !busy && stage!=='done') {
+      if (ticket) {
+        const prices = answer?.prices || bandFee
+        const enough = (bag[payment]||0)>=prices[payment]
+        body += button('confirm',en?'Play it!':'Ja, spielt los!',!enough)+' '
+        if (!enough) body += '<small>'+(en?'Not enough in your bag.':'Zu wenig im Rucksack.')+'</small> '
+        if (answer && prices.gold) body += payment==='gold' ?
+          button('grain',prices.grain+(en?' beer':' Bier')) : button('gold',prices.gold+' Gold')
+      } else if (index != null) {
         body += button('gold',bandFee.gold+' Gold · '+(bag.gold||0)+' '+(en?'available':'verfügbar'),!(bag.gold>=bandFee.gold))+' '+
           button('grain',(en?'Beer · 1 grain':'Bier · 1 Getreide')+' · '+(bag.grain||0)+' '+(en?'available':'verfügbar'),!(bag.grain>=bandFee.grain))+' '
-      } else {
-        body += '<div class="band-songs" translate="no">'+songs.map((song,i) =>
-          button('song'+i,'<b>'+(i+1)+'</b> '+song[lang]+'<small>'+(i===current?(en?'Playing':'Läuft') :
-            Math.floor(song.duration/60)+':'+String(song.duration%60).padStart(2,'0'))+'</small>',i===current)).join('')+'</div>'
       }
-      if (index != null) body += button('list',en?'All songs':'Alle Lieder')+' '
-    } else body += '<p translate="no">♫ '+songs[stage==='done' ? index : current][lang]+'</p>'
+      if (ticket || index!=null || answer) body += button('list',en?'All songs':'Alle Lieder')
+    } else if (!waiting && (stage==='done'||busy)) {
+      const track = stage==='done' ? song : busy
+      body += '<p translate="no">♫ '+track[state.innShow?.sing||lang]+'</p>'
+    }
+    if (!waiting) {
+      const hint = en?'Talk to the band…':'Mit der Band reden …'
+      body += '<form class="band-chat" translate="no"><input maxlength="260" autocomplete="off" aria-label="'+hint+
+        '" placeholder="'+hint+'"><button type="submit">'+(en?'Say':'Sagen')+'</button></form>'
+      if (stage==='intro'||index!=null||ticket)
+        body += '<small translate="no">'+(en?'Ask for a song from another inn, request a language or negotiate the price.':
+          'Frag nach Liedern aus anderen Orten, wünsche dir eine Sprache oder verhandle den Preis.')+'</small>'
+      if (!ticket && index==null && !answer && !busy && stage!=='done')
+        body += '<div class="band-songs" translate="no">'+songs.map((item,i) =>
+          button('song'+i,'<b>'+(i+1)+'</b> '+item[lang]+'<small>'+(i===current?(en?'Playing':'Läuft') :
+            Math.floor(item.duration/60)+':'+String(item.duration%60).padStart(2,'0'))+'</small>',i===current)).join('')+'</div>'
+    }
     return '<section class="band-talk">'+body+button('cancel',stage==='done'||busy?(en?'Close':'Schließen'):(en?'Cancel':'Abbrechen'))+'</section>'
   }
   function position(state) {

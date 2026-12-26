@@ -1,4 +1,4 @@
-import { bandDialogue, bandCommand } from './band.js'
+import { bandDialogue, bandIntent } from './band.js'
 import { practiceNear } from './runePractice.js'
 import { previewDummy } from './runePreview.js'
 import { myths, ritual } from './mythic.js'
@@ -326,14 +326,14 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
   function bandVoiceInput(text) {
     const room = state?.me.room
     if (room?.kind !== 'inn') return false
-    const action = bandCommand(text,room.station,inBand())
+    const action = bandIntent(text,room.station,inBand())
     if (!action) return false
     if (!inBand()) {
       if (action === 'cancel') return true
       talkToBand()
       if (action === 'list' || action === 'help') return true
     }
-    band.choose(action,state)
+    band.choose(action,state,text)
     return true
   }
   let advanced
@@ -2314,7 +2314,25 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
         ? document.activeElement.selectionStart
         : null
     const expanded = previousGrid ? [...main.querySelectorAll('details')].map((d) => d.open) : []
+    const draft = inBand() && main.querySelector('.band-chat input')
+    const typing = draft && draft===document.activeElement
     main.innerHTML = html
+    const form = inBand() && main.querySelector('.band-chat')
+    if (form) {
+      const field = form.querySelector('input')
+      if (draft) field.value = draft.value
+      if (typing) {
+        field.focus({preventScroll:true})
+        field.setSelectionRange(draft.selectionStart,draft.selectionEnd)
+      }
+      form.onsubmit = event => {
+        event.preventDefault()
+        const text = field.value.trim()
+        if (!text || !inBand()) return
+        field.value = ''
+        bandVoiceInput(text)
+      }
+    }
     if (page === 'runeForge') previewDummy(main.querySelector('.rune-echo canvas'))
     if (keepLessonsOpen) main.querySelector('.start-list').open = true
     if (page === 'guidebook') displayGuide(main.querySelector('.bestiary-grid'))

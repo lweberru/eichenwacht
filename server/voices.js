@@ -282,6 +282,7 @@ export function createVoices({ home, dir, synthesize = worker(home), limit = 256
         heard.clear()
         cache.clear()
       }
+      if (m.bandResult?.voice) remember(m.bandResult.voice, m.bandResult.line, true)
       if (m.greet) remember(m.greet, m.words)
       if (m.conversation) remember(m.conversation, m.quest?.speech, m.quest?.ai)
       if (m.conversation) remember(m.conversation, m.thanks)

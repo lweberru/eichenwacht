@@ -502,3 +502,42 @@ test('Gesprochene Titel, Nummern, Bezahlung und ausdrückliche Bestätigung in D
     ['Ich habe „Spielt los“ gesagt','help'],['Ja','help'],['Hinterher','help'],
   ]) assert.equal(bandCommand(phrase,0,true),action,phrase)
 })
+
+test('Ein Gastlied spielt genau einmal in der ausgehandelten Sprache und kehrt zum örtlichen Programm zurück', () => {
+  for (const lang of ['de','en']) {
+    const clock = {currentTime:0,now:17000}
+    const {music,instances} = setup(clock)
+    const show = {start:5000,guest:'05',index:2,sing:'en'}
+    music.schedule(0,lang,show)
+    const a=instances[0]
+    assert.match(a.src,/05en\.mp3$/)
+    assert.equal(a.currentTime,12)
+    assert.match(music.title(),/White Owl Calling/)
+    clock.now=148000
+    a.onended()
+    assert.ok(a.src.endsWith('03'+lang+'.mp3'))
+    assert.equal(a.currentTime,0)
+    clock.now+=556000
+    assert.deepEqual(innPosition(0,clock.now,show),{index:2,time:0})
+  }
+  const clock={currentTime:0,now:20000}
+  const {music,instances}=setup(clock)
+  music.schedule(0,'en',{start:19000,index:0,sing:'de'})
+  assert.match(instances[0].src,/01de\.mp3$/)
+  clock.now+=122000
+  instances[0].onended()
+  assert.match(instances[0].src,/02en\.mp3$/)
+})
+
+test('Gespräch und Verhandlung haben Vorrang vor Schlagwörtern in längeren Sätzen',async()=>{
+  const {bandIntent}=await import('../client/band.js')
+  for (const text of ['Band, wie habt ihr euch kennengelernt?', 'Band, spielt Die Mühle lacht bitte auf Englisch!',
+    'Band, ich habe kein Gold, könnt ihr eine Ausnahme machen?', 'Band, what songs do you know from Frostwacht?'])
+    assert.equal(bandIntent(text,0,false),'talk')
+  for (const text of ['Meine Schwester hätte das zweite Lied geliebt.', 'Two beers for a song from Frostwacht?',
+    'Auf Deutsch bitte', 'Do you like your music?', 'Ich zahle nicht mit Gold']) assert.equal(bandIntent(text,0,true),'talk')
+  assert.equal(bandIntent('Ich gebe zwei Bier',0,false),undefined)
+  assert.equal(bandIntent('Nummer zwei',0,true),'song1')
+  assert.equal(bandIntent('Ja, spielt los!',0,true),'confirm')
+  assert.equal(bandIntent('Nein danke',0,true),'cancel')
+})

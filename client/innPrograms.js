@@ -49,8 +49,11 @@ export const innPrograms = [
 const periods = innPrograms.map(list => list.reduce((ms,song) => ms + 1000 * song.duration, 0))
 export const bandFee = { gold:5, grain:1 }
 
+export const innSongs = innPrograms.flat()
+export const guestSong = show => show?.guest && innSongs.find(song => song.id === show.guest)
+
 export function requestedSong(station, now, show) {
-  const song = innPrograms[station]?.[show?.index]
+  const song = guestSong(show) || innPrograms[station]?.[show?.index]
   return song && now < show.start + song.duration * 1000 ? song : undefined
 }
 
@@ -60,6 +63,13 @@ export function innPosition(station, now, show) {
   let ms = now % periods[station]
   if (show && list[show.index] && now >= show.start) {
     ms = now - show.start
+    // A guest performance is a single interlude. Index 4 never enters the
+    // local rotation. show.index is the local track due immediately after it.
+    const extra = guestSong(show)
+    if (extra) {
+      if (ms < extra.duration * 1000) return { index:list.length, time:ms / 1000 }
+      ms -= extra.duration * 1000
+    }
     for (let i=0; i<show.index; i++) ms += list[i].duration * 1000
     ms %= periods[station]
   }

@@ -87,9 +87,14 @@ def transcribe_pcm(raw: bytes, lang: str = "de", songs=None):
     short = trimmed.size < int(2.6 * SR)
     prompt = PROMPT_EN if lang == "en" else PROMPT
     if songs:
-        prompt += (" Band, what songs can you play? Number two, please. A beer for the band. Gold. "
-                   if lang == "en" else " Band, was könnt ihr spielen? Das zweite Lied bitte. Ein Bier für die Band. Gold. ")
-        prompt += ", ".join(songs) + "."
+        prompt = ("Lichtfurt, Frostwacht, Dornhafen, Goldhain, Falkenfels, Weidenbrück, Hochquell. "
+                  + ("Band, what songs can you play? Sing in German or English? Number two. A beer for the band. Gold. "
+                     if lang == "en" else "Hallo Band, was könnt ihr spielen? Kennt ihr ein Lied aus Frostwacht? "
+                     "Auf Deutsch oder auf Englisch singen. Das zweite Lied bitte. Ein Bier für die Band. Gold. "
+                     "Zwei Bier, ich singe mit. Mitsingen, vorsingen, verhandeln. ")
+                  + ", ".join(songs) + ". "
+                  + ("Team chat, region chat, world chat, guild chat." if lang == "en" else
+                     "Teamchat, Regionschat, Weltchat, Gildenchat."))
     segments, _ = model.transcribe(
         trimmed,
         language=lang,

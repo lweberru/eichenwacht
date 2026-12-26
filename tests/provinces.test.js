@@ -640,3 +640,96 @@ test('Bier für die Band, abgelaufene Angebote und konkurrierende Gäste in alle
     g.handle(b,{op:'exit'})
   }
 })
+
+function bandTest() {
+  const {g,s,p,visit,op,messages}=setup()
+  const origin=station('inn')
+  visit(origin)
+  g.now=Math.ceil(g.now/556000)*556000+10000
+  p.bag.grain=10
+  let request=0
+  async function ask(data) {
+    messages.length=0
+    g.now+=1100
+    await g.handle(s,{op:'band',venue:origin.id,request:++request,member:16,action:'talk',...data})
+    return messages.find(m=>m.bandResult)?.bandResult
+  }
+  return {g,s,p,op,ask}
+}
+
+test('Die Band verhandelt über mehrere Runden. Titel, Gesangssprache und Preis werden verbindlich bestätigt',async()=>{
+  const {g,s,p,ask}=bandTest()
+  const prompts=[]
+  const decisions=[
+    {song:null,offer:'none',answer:'Was singt ihr in deiner Heimat?'},
+    {song:5,offer:'beer',answer:'Das kennen wir!'},
+    {song:'05 Ruf der weißen Eule',offer:'discount',answer:'Du stimmst die zweite Stimme an?'},
+    {song:5,offer:'beer',answer:'Auf Englisch? Einverstanden.'},
+  ]
+  g.bandConverse=async messages=>{prompts.push(messages);return JSON.stringify(decisions.shift())}
+  const intro=await ask({text:'Ich habe Heimweh.'})
+  assert.equal(intro.ticket,undefined)
+  assert.ok(intro.voice.endsWith('patron16'))
+  const first=await ask({text:'Spielt den Ruf der weißen Eule aus Frostwacht.'})
+  assert.match(first.line,/5 Bier/)
+  assert.match(JSON.stringify(prompts[1]),/Heimweh/)
+  const second=await ask({text:'Ich begleite euch auf der Flöte, zwei Runden?'})
+  assert.equal(second.prices.grain,2)
+  const third=await ask({text:'Könnt ihr es auf Englisch singen?'})
+  assert.equal(third.sing,'en')
+  assert.match(third.line,/Englisch · White Owl Calling – 2 Bier/)
+  const change=await ask({action:'switch',ticket:third.ticket,payment:'gold'})
+  assert.match(change.line,/10 Gold/)
+  assert.equal(change.sing,'en')
+  assert.equal((await ask({action:'confirm',ticket:second.ticket})).status,'expired')
+  assert.ok(!g.db.innShows)
+  const done=await ask({action:'confirm',ticket:change.ticket,sing:'de',payment:'grain',prices:{gold:0},song:'20'})
+  assert.equal(done.status,'done')
+  assert.equal(p.bag.gold,90)
+  assert.equal(p.bag.grain,10)
+  const show=g.snapshot(s).innShow
+  assert.deepEqual(show,{start:g.now,index:1,guest:'05',sing:'en'})
+  assert.equal((await ask({action:'confirm',ticket:change.ticket})).status,'expired')
+  assert.ok(!JSON.stringify(g.db.innShows).includes('Heimweh'))
+})
+
+test('Ein Geschenk hat eine Pause je Gaststätte und die Band plaudert auch während des Wunschlieds',async()=>{
+  const {g,p,ask}=bandTest()
+  g.bandConverse=async()=>JSON.stringify({song:2,offer:'gift',answer:'Für dich!'})
+  const result=await ask({text:'Heute wäre ihr Geburtstag.'})
+  assert.match(result.line,/aufs Haus/)
+  await ask({action:'confirm',ticket:result.ticket})
+  assert.equal(p.bag.gold,100)
+  assert.equal(p.bag.grain,10)
+  const until=g.db.innShows[0].giftUntil
+  assert.equal(until,g.now+900000)
+  assert.equal((await ask({text:'Noch eins?'})).ticket,undefined)
+  g.now+=180000
+  g.bandConverse=async()=>JSON.stringify({song:4,offer:'gift',answer:'Ein Hoch auf dich.'})
+  const next=await ask({text:'Und für mich?'})
+  assert.equal(next.prices.grain,1)
+  await ask({action:'confirm',ticket:next.ticket})
+  assert.equal(p.bag.grain,9)
+  assert.equal(g.db.innShows[0].giftUntil,until)
+})
+
+test('Abbruch, Verlassen, falsche Titel und Modellausfälle erzeugen keinen bezahlbaren KI-Wunsch',async()=>{
+  const {g,s,p,op,ask}=bandTest()
+  assert.equal((await ask({text:'Sing'})).status,'unavailable')
+  for(const raw of ['nichts','{"song":76,"offer":"gift","answer":"Aha"}','{"song":4,"offer":"free","answer":"Aha"}']) {
+    g.bandConverse=async()=>raw
+    assert.equal((await ask({text:'Was singst du?'})).ticket,undefined)
+  }
+  for(const action of ['cancel','exit']) {
+    let finish
+    g.bandConverse=()=>new Promise(resolve=>{finish=resolve})
+    const delayed=ask({text:'Spielt etwas.'})
+    if (action==='exit') op('exit')
+    else await ask({action:'cancel'})
+    finish('{"song":3,"offer":"gift","answer":"Gerne!"}')
+    assert.equal(await delayed,undefined)
+    assert.equal(s.bandQuote,undefined)
+  }
+  assert.equal(g.db.innShows,undefined)
+  assert.equal(p.bag.gold,100)
+})

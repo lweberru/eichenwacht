@@ -107,6 +107,7 @@ export function service(g, s, m, o, pay) {
   if (m.op === 'exit' || (m.op === 'act' && m.key === 0 && (m.id === 'exit' || (!m.id && p.z >= 3)))) {
     const q = p.room.door
     if (p.voyage?.id === 'gast') delete p.voyage
+    delete s.bandChat
     delete s.bandQuote
     delete s.innChat
     delete s.innSeat

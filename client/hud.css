@@ -311,6 +311,12 @@
 }
 #command-choices button:first-of-type { background: #194945; border-color: #92dec8; color: white; }
 
+.band-chat { display: flex; gap: .45rem; margin: .7rem 0 .4rem; }
+.band-chat input { min-width: 0; flex: 1; font-size: 16px; }
+.band-chat button { min-height: 44px; background: #22504f; }
+.band-talk > small { display: block; color: #decba2; margin-bottom: .45rem; }
+.band-talk .band-you { color: #94dcc9; border-left: 2px solid #508b84; padding-left: .55rem; }
+.band-talk p { overflow-wrap: anywhere; }
 .band-talk .band-songs { display: grid; gap: .45rem; margin: .7rem 0; }
 .band-talk .band-songs button {
   display: grid; grid-template-columns: 1.6em 1fr auto; gap: .5em;

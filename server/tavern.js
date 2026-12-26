@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto'
-import { bandFee, innPosition, innPrograms, requestedSong } from './../client/innPrograms.js'
+import { converse, makeOffer, quoteLine } from './band.js'
+import { bandFee, innPosition, innPrograms, requestedSong } from '../client/innPrograms.js'
 import { innFor, innLayout, innRoom, nextClue, innStories } from '../client/tavern.js'
 
 // A seated character is centred inside a solid stool. Step into the aisle
@@ -86,31 +86,50 @@ export function bandAction(g,s,m,venue,pay) {
   const send = (status, data) => s.send({ bandResult:{ venue:id, request:m.request, status, ...data } })
   if (m.action === 'cancel') {
     delete s.bandQuote
+    delete s.bandChat
     return
   }
-  let { index, payment } = m
-  if (m.action === 'confirm') {
-    const offer = s.bandQuote
-    if (!offer || offer.room !== p.room || offer.ticket !== m.ticket || offer.until <= g.now) return send('expired')
-    delete s.bandQuote
-    index = offer.index
-    payment = offer.payment
-  } else if (m.action !== 'offer') return
-  else delete s.bandQuote
-  if (!Number.isInteger(index) || !innPrograms[station]?.[index] ||
-      typeof payment !== 'string' || !Object.hasOwn(bandFee,payment)) return send('expired')
+  if (m.action === 'talk') return converse(g,s,m,venue,send)
+  if (s.bandThinking) return send('wait')
   const show = g.db.innShows?.[station]
-  if (requestedSong(station,g.now,show)) return send('busy')
-  if (innPosition(station,g.now,show).index === index) return send('playing')
-  const amount = bandFee[payment]
-  if (!(p.bag[payment] >= amount)) return send(payment === 'gold' ? 'poor' : 'empty')
+  const songs = innPrograms[station]
   if (m.action === 'offer') {
-    const ticket = randomUUID()
-    s.bandQuote = { room:p.room, index, payment, ticket, until:g.now+45000 }
-    return send('confirm',{ ticket })
+    delete s.bandQuote
+    const {index,payment} = m
+    if (!Number.isInteger(index) || !songs?.[index] ||
+        typeof payment !== 'string' || !Object.hasOwn(bandFee,payment)) return send('expired')
+    if (requestedSong(station,g.now,show)) return send('busy')
+    if (innPosition(station,g.now,show).index === index) return send('playing')
+    if (!(p.bag[payment] >= bandFee[payment])) return send(payment === 'gold' ? 'poor' : 'empty')
+    return send('confirm',{ticket:makeOffer(g,s,songs[index],payment)})
   }
-  if (!pay(p,{ [payment]:amount })) return send('expired')
+  if (!['confirm','switch'].includes(m.action)) return
+  const offer = s.bandQuote
+  if (!offer || offer.room !== p.room || offer.ticket !== m.ticket || offer.until <= g.now) return send('expired')
+  delete s.bandQuote
+  const {song,prices,payment} = offer
+  if (requestedSong(station,g.now,show)) return send('busy')
+  const now = innPosition(station,g.now,show)
+  if (songs[now.index]===song && (!offer.sing || offer.sing===(s.lang==='en'?'en':'de'))) return send('playing')
+  if (m.action==='switch') {
+    if (!offer.voice || !prices.gold || !['gold','grain'].includes(m.payment)) return send('expired')
+    const ticket = makeOffer(g,s,song,m.payment,prices)
+    s.bandQuote.lang = offer.lang
+    s.bandQuote.voice = offer.voice
+    s.bandQuote.sing = offer.sing
+    s.bandQuote.until = offer.until
+    return send('reply',{voice:offer.voice,line:quoteLine(s.bandQuote,s.lang==='en'?'en':'de'),
+      ticket,song:song.id,prices,payment:m.payment,sing:offer.sing})
+  }
+  const amount = prices[payment]
+  if (amount && !pay(p,{ [payment]:amount })) return send(payment === 'gold' ? 'poor' : 'empty')
+  if (!amount && show?.giftUntil>g.now) return send('expired')
+  const index = songs.indexOf(song)
+  const next = index<0 ? {guest:song.id,index:(now.index+1)%songs.length} : {index}
+  if (offer.sing) next.sing = offer.sing
+  if (!amount) next.giftUntil = g.now+15*60000
+  else if (show?.giftUntil>g.now) next.giftUntil = show.giftUntil
   g.db.innShows ??= {}
-  g.db.innShows[station] = { start:g.now, index }
-  send('done')
+  g.db.innShows[station] = { start:g.now, ...next }
+  send('done',{song:song.id})
 }
