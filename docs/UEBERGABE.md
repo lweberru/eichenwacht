@@ -158,6 +158,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.28** aus [628d7ea](https://github.com/lweberru/eichenwacht/commit/628d7eac5bf5947c1cc3fd035edc6c9498aa5e71) mit Build `5aaed1f9d1f6…` live. Alle 1.291 Tests bestanden. Chromium prüfte das Adminprofil mit zwei kombinierten Test-Runen und bei Tharion das Einsetzen und Entnehmen am Bogen. WebKit prüfte bei Sivra per Touch eine seltene Wahlrune aus Beta 50 samt Einsetzen, 3D-Ansicht und Entnahme am Sternenast. Die Browserprüfungen liefen in isolierten Testwelten. Die Darstellung der Auswahl wurde in beiden Browsern bei 310 und 400 Pixel Fensterbreite geprüft. Die Abnahme auf einem echten iPad steht noch aus.
+
+Die Sicherungen vor und nach dem Neustart wurden jeweils mit der Prüfsumme auf dem Server verglichen. Die Gravurumstellung, das erneute Laden und der Vergleich der Spielstände bestanden. HTTPS, WebSocket, 27 Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Werkstattzugang · 1.3.27
+
 Am **26. Dezember 2026** ging **1.3.27** aus [94325a3](https://github.com/lweberru/eichenwacht/commit/94325a3b4d33825771f9ce22536624187c769114) mit Build `1ac577538c09…` live. Alle 1.279 Tests bestanden. In isolierten Welten öffnete Chromium die Werkstatt über Tharions Namen, WebKit über die Aktion bei Sivra ohne eigene Runen. Beide zeigten die Übung mit der Frostrune in 3D. In Chromium wurde eine eigene Glutrune aus drei Steinen verschmolzen und anschließend zu Staub zerlegt.
 
 Vor und nach dem Neustart wurden Sicherungen mit SHA-256 abgeglichen. Der Spielstandvergleich, die Ladeprobe und die wiederholte Gravurumstellung auf Kopien bestanden. HTTPS, WebSocket, zehn Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.

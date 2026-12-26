@@ -14,6 +14,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - Alle 25 regulären Runen wirken in fünf Güten. Waffe, Brust, Armschienen, Stiefel und Amulett haben je einen aktiven Platz. Nur die gezogene Waffe zählt. Direkte Treffer, Folgeschaden und Flächen haben getrennte Regeln.
 - 50 Staub pro gültiger Gravur, einmalige Wahl einer seltenen Rune und einmaliges gratis Einsetzen dieser Rune pro betroffener Figur. Tharions Brief steht in beiden Werkstätten. Alte Gravuren geben keinen Bonus mehr.
 - Im Admin-Testprofil sind 125 Varianten in fünf Plätzen frei kombinierbar. Beta 50 und 75 erhalten je Stufe und Platz eine echte Wahlrune mit Werkstattkosten, auch bei bereits vergebenem Beta-Start.
+- Live mit Build `5aaed1f9d1f6…`. 1.291 Tests bestanden. Adminprofil, Beta-Auswahl und beide Werkstätten in isolierten Testwelten geprüft.
 - Offen bleiben Runenwörter, mythische Steine, individuelle Animationen und Balanceprüfungen in längeren Kämpfen auf echten Geräten.
 
 ## Einstieg in die Runenwerkstatt · 1.3.27
