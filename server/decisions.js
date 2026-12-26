@@ -1,3 +1,4 @@
+import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
 import { regroup, tavernBreak } from './agentDaily.js'
 import { relationship } from './agentBonds.js'
@@ -71,6 +72,8 @@ export function decide(controller, r, a) {
   const act = (key, target, special) => send('act', { key, id: target?.id, special })
   const skill = (k) => send('skill', { skill: k })
   const finish = () => {
+    if (r.attempt && r.intent === r.attempt) planGoal(a,p,true)
+    r.attempt = null
     r.intent = null
     r.project = null
     r.guided = false
@@ -445,7 +448,10 @@ export function decide(controller, r, a) {
     r.project = null
     r.turn++
     r.guided = false
-    r.intent = r.turn === 1 || r.turn % 3 === 0 || (quest && r.turn % 2 === 0) ? 'quest' : interest(a, p)
+    const goal = planGoal(a,p,!!r.attempt && r.intent === r.attempt)
+    const training = r.turn > 1 && r.turn % 3 === 2
+    r.attempt = training ? goal : null
+    r.intent = training ? goal : r.turn === 1 || r.turn % 3 === 0 || (quest && r.turn % 2 === 0) ? 'quest' : interest(a, p)
     r.rethink = now + 70000
     r.path = null
     r.shore = null
@@ -548,6 +554,11 @@ export function decide(controller, r, a) {
         ? 'magic'
         : 'blade'
     if (!h && weapons[mode].item && !matching(p, mode)) return make(weapons[mode].item)
+    if (p.hp < full.hp * 0.8 && needsBackup(g,r,monster)) {
+      r.task = 'Erholt sich vor einer erneuten Jagd'
+      r.restUntil = now + 8000
+      return finish()
+    }
     fight(monster)
   }
   if (intent === 'prepare') {

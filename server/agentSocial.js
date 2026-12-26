@@ -1,3 +1,4 @@
+import { goalSummary } from './agentGoals.js'
 import { relationship } from './agentBonds.js'
 import { dist, safe, zone, weatherNames, names } from '../client/world.js'
 import { events } from '../client/events.js'
@@ -52,6 +53,7 @@ export function situation(g, r, a) {
     ethic: a.ethic,
     profile: a.profile,
     Persönlichkeit: a.traits || r.profile.traits,
+    Vorhaben: goalSummary(a,p),
     Neigungen: a.weights,
     ranks: p.skills,
     health: p.hp,

@@ -1,3 +1,4 @@
+import { planGoal, goalSummary } from './agentGoals.js'
 import { bondReport } from './agentBonds.js'
 import { randomUUID, randomInt } from 'node:crypto'
 import { profiles, storyLimit, ethics } from '../client/agents.js'
@@ -36,12 +37,12 @@ export class Autonomy {
     return Object.entries(this.profiles).map(([key, a]) => {
       const p = g.db.players[key],
         r = this.active.get(p.id)
-      const { lessons, retrieval, bonds, ...profile } = a
+      const { lessons, retrieval, bonds, wins, ...profile } = a
       const style = disposition(a)
       return {
         ...profile,
         relationships: bondReport(g, a),
-        behavior: 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
+        behavior: (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
           Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
         lastDefeat: lastLesson(a, g.now),
         id: p.id,
@@ -115,6 +116,7 @@ export class Autonomy {
       for (const offer of g.db.offers) if (offer.owner === owner.id) offer.name = name
     }
     if (m.traits !== undefined) data.traits = personality(owner.id, data, m.traits)
+    if (data.profile !== a.profile) delete a.goal
     Object.assign(a, data)
     if (a.enabled) {
       a.until = a.since + (a.awake ? a.play : a.sleep) * minutes
@@ -150,6 +152,7 @@ export class Autonomy {
     if (old && !old.away) return
     const s = g.login(key, () => {})
     if (!s) return
+    planGoal(a,p)
     s.greetAt = Infinity
     this.active.set(p.id, {
       s,

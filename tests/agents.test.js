@@ -1186,3 +1186,40 @@ test('Ein Hilferuf im Team bei kritischem Leben, keine Schleife', async () => {
   assert.equal(caller.messages.filter(m=>m.id===p.id && m.channel==='team' && m.chat.includes('verwundet')).length,1)
   assert.ok(!other.messages.some(m=>m.chat))
 })
+
+test('Persönliches Vorhaben überlebt Schlaf, lernt aus Fehlversuchen und zählt nur echte Fortschritte', async () => {
+  const {planGoal,goalSummary}=await import('../server/agentGoals.js')
+  const {g,p,r}=setup()
+  const a=r.profile
+  assert.ok(a.goal && goalSummary(a,p))
+  const initial=structuredClone(a.goal)
+  g.agents.manage({action:'agentOff',id:p.id})
+  g.agents.manage({action:'agentOn',id:p.id})
+  assert.deepEqual(initial,a.goal)
+  const copy=new Game(structuredClone(g.db))
+  assert.deepEqual(copy.agents.report()[0].goal,initial)
+  for(let i=0;i<8;i++) planGoal(a,p,true)
+  assert.notEqual(a.goal.skill,initial.skill)
+  assert.ok(!a.completed)
+  const target=a.goal
+  p.skills[target.skill]=target.target
+  planGoal(a,p)
+  assert.equal(a.completed.skill,target.skill)
+  assert.notEqual(a.goal.skill,target.skill)
+  assert.match(g.agents.report()[0].behavior,/Erreicht/)
+})
+
+test('Ein Gruppensieg hebt die Vorsicht nach einer Niederlage erst mit Unterstützung auf', async () => {
+  const {needsBackup,rememberWin}=await import('../server/agentGoals.js')
+  const {g,p,r}=setup()
+  const m={type:'wolf'}
+  r.profile.lessons=[{type:'wolf',until:g.now-1}]
+  assert.ok(needsBackup(g,r,m))
+  rememberWin(g,p,m,1,3)
+  assert.ok(needsBackup(g,r,m))
+  r.escorted=true
+  assert.ok(!needsBackup(g,r,m))
+  r.escorted=false
+  rememberWin(g,p,m,1,1)
+  assert.ok(!needsBackup(g,r,m))
+})

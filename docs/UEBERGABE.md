@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Persönliche Vorhaben · 1.3.43
+
+[K06](KI-SPIELER.md). Vorhaben und sechs letzte Siege in `server/agentGoals.js`, Auswahl in `server/decisions.js`.
+
 ## Absprachen · 1.3.42
 
 [K05](KI-SPIELER.md). Kurze befristete Aufträge in `server/agentChat.js`, Bewegung und Rückkehr in `server/decisions.js`.
@@ -243,6 +247,8 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 **Vergleichsstand P08c** · [Lokale Kampfprobe](KAMPFKUENSTE.md#lokale-kampfprobe) mit beiden Büchern, Leisten, Unterricht, Handel, Beute und Kombinationen. Für Rang 65 und Ausrüstung `npm run kampfprobe -- --ausstattung` verwenden. 1.080 Tests und Handbuchprüfung bestanden. [P08c](KAMPFKUENSTE-P08C.md) legt die acht Weltbosse mit Weltenbeben und Schutz durch Nahkämpfer auf vier Figuren aus. Jede Gruppengröße bleibt zugelassen. 448 Soloversuche ohne Sieg, 384 Gruppenpaare mit sechs Besetzungen. [P08b](KAMPFKUENSTE-P08B.md) mit Gegenmanövern aller acht Weltbosse. 800 Einzel- und 96 Gruppenpaare gegen P08. Keine schadensfreien Siege auf einfachen Kreisbahnen am Weltboss. [100.224 Duelle](KAMPFKUENSTE-PVP.md) mit neuen Faktoren ausschließlich für PvP-Buchtreffer. [16.128 Monsterkämpfe](KAMPFKUENSTE-PVE.md) in der Hauptmessung. **Weiter in P08** mit einer gespielten Vierergruppe gegen Nachtzahn, Rangunterschieden, fünf zu schnellen Jagdprofilen, Materialkosten und [T08 auf dem iPad Air](KAMPFKUENSTE-LEISTUNG.md). Für den tatsächlichen Live-Stand siehe unten.
 
 ## Letzter bestätigter Stand
+
+Am **26. Dezember 2026** ging **1.3.42** aus [802b6ec](https://github.com/lweberru/eichenwacht/commit/802b6ec) mit Build `aa3b74252a87…` live. K05, 1.360 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen bei KI-Fertigkeiten und Inventar. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 
 Am **26. Dezember 2026** ging **1.3.41** aus [6601697](https://github.com/lweberru/eichenwacht/commit/6601697) mit Build `07c90a2dc0d2…` live. K04, 1.357 Tests. Sicherungen mit Prüfsumme und Ladeprobe. Geprüfte menschliche Figurenfelder und Atlanten unverändert. Änderungen an KI-Inventar und KI-Aufträgen. Dienste, HTTPS und WebSocket bestätigt. Folgeplan leer.
 

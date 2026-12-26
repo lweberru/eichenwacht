@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.42 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.43 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Persönliche Vorhaben · 1.3.43
+
+[K06](docs/KI-SPIELER.md). Unter **KI-Abenteurer** siehst du das aktuelle Vorhaben einer Figur. Sie kann über mehrere Spielphasen auf ein Trainingsziel, Reittier oder einen Begleiter hinarbeiten. 1.362 Tests bestanden.
 
 ## Absprachen · 1.3.42
 

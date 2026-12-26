@@ -1,3 +1,4 @@
+import { rememberWin } from './agentGoals.js'
 import { experience } from './agentBonds.js'
 import { fragmentDrop } from './fragments.js'
 import { transferDetails } from './gearTransfer.js'
@@ -314,7 +315,9 @@ export class Teams {
     const from = monsterName(monster)
     const recipients = this.contributions.finish(monster)
     for (const {p, weight} of recipients) {
-      if (!p.automated || !p.team || weight < 0.2) continue
+      if (!p.automated || weight < 0.2) continue
+      rememberWin(g,p,monster,weight,recipients.length)
+      if (!p.team) continue
       for (const ally of recipients) {
         if (ally.p !== p && ally.weight >= 0.2 && allied(p, ally.p) && dist(p, ally.p) <= 35)
           experience(g, p, ally.p, monster.elite === 'boss' ? 'boss' : 'victory')
