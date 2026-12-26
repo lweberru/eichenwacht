@@ -204,3 +204,29 @@ test('Mit Fokusrune reichen in Leiste, Zauberbuch und Spiel elf Mana für Lebens
   assert.equal(p.mp, 0)
   assert.ok(p.lifeflow)
 })
+
+test('iPad chat clears the software keyboard in a scaled HUD and follows Safari panning', async () => {
+  const { chatViewport } = await import('../client/hudChat.js')
+  const hud = { top: 0, bottom: 809, height: 809 }
+  for (const height of [809, 862, 920, 1011]) {
+    const scale = hud.height / height
+    for (const offsetTop of [0, 90, 280]) {
+      const area = chatViewport(hud, height, { height: 358, offsetTop })
+      const bottom = hud.bottom - area.bottom * scale
+      assert.ok(bottom < offsetTop + 358 && bottom > offsetTop + 340)
+      assert.ok(bottom - area.height * scale >= offsetTop)
+      assert.ok(area.height >= 320)
+    }
+  }
+})
+
+test('chat returns to its normal anchor with a hardware keyboard or resized HUD', async () => {
+  const { chatViewport } = await import('../client/hudChat.js')
+  const hud = { top: 0, bottom: 358, height: 358 }
+  assert.equal(chatViewport(hud, 400, { height: 358, offsetTop: 0 }), null)
+  assert.equal(chatViewport(hud, 400, { height: 809, offsetTop: 0 }), null)
+  assert.equal(chatViewport(hud, 400, { height: 0, offsetTop: 0 }), null)
+  assert.equal(chatViewport(hud, 400, undefined), null)
+  assert.deepEqual(chatViewport({ top: 25, bottom: 825, height: 800 }, 1000, { height: 360, offsetTop: 65 }),
+    { bottom: 510, height: 430 })
+})

@@ -235,7 +235,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 
 **Unten rechts** liegen Chat, Skills und die Kampftasten. Auf schmalen Geräten im Hochformat steht Chat über Skills. **Einstellungen → Steuerung & Konto → Alle Aktionen** zeigt auf Touchgeräten die vollständige Liste. Die acht Schnellplätze kannst du unabhängig davon belegen.
 
-**Chat** öffnet die Eingabe nach oben. Wähle den Kanal vor dem Senden. Welt- und Systemtexte erscheinen hell, Region hellblau, Team grün und Gilde violett. **Welt** erreicht alle, **Region** nur Figuren innerhalb von 40 Metern im selben Bereich, Raum oder derselben Verliesinstanz. **Team** und **Gilde** erreichen die jeweiligen Mitglieder. Persönliche Systemhinweise bleiben privat. Über den Verlauf unter den Aufträgen kannst du zurückscrollen.
+**Chat** öffnet auf Touchgeräten zuerst die Kanalauswahl. Tippe auf einen Kanal oder in das Textfeld, um zu schreiben. Die Eingabe rückt über die Bildschirmtastatur. Mit **Enter** auf einer Hardwaretastatur kannst du direkt schreiben. Welt- und Systemtexte erscheinen hell, Region hellblau, Team grün und Gilde violett. **Welt** erreicht alle, **Region** nur Figuren innerhalb von 40 Metern im selben Bereich, Raum oder derselben Verliesinstanz. **Team** und **Gilde** erreichen die jeweiligen Mitglieder. Persönliche Systemhinweise bleiben privat. Über den Verlauf unter den Aufträgen kannst du zurückscrollen.
 
 | Das möchtest du tun | So geht es per Touch |
 | --- | --- |
@@ -243,7 +243,7 @@ Umschalt ist die **Shift**-Taste. Bei kurzem Antippen bis 240 ms springst du bei
 | Einladung beantworten | **Annehmen** oder **Ablehnen** direkt im Spiel. Ist ein Fenster offen, schließe es oder öffne **Team**. |
 | Heilen und Gepäck zurückgeben | Teammitglied wählen. Bei einer Verletzung erscheint **Heilen**, bei geborgenem Gepäck in der Nähe **Zurückgeben**. Zum Heilen den Zauberstab anlegen. |
 | Chat, Gilden, Rangliste und Teamverwaltung | **Chat** bei den Skills antippen. Gilden und Rangliste findest du unter **Team**. |
-| Reiten und Begleiter | Unter dem Porträt schaltet das Pferd direkt zwischen Aufsteigen und Absteigen um. Mit der Pfote daneben rufst du deinen Begleiter oder stallst ihn ein. |
+| Reiten und Begleiter | Beim linken Steuerkreis schaltet die Pferdetaste direkt zwischen Aufsteigen und Absteigen um. Mit der Pfote daneben rufst du deinen Begleiter oder stallst ihn ein. |
 | Fackel, Sammeln, Angeln, Zähmen und Heiltrank | Nutze die passende Aktion in der Nähe, den Rucksack oder **Alle Aktionen → Unterwegs**. |
 | Waffe, Zauber, Handwerk und aktive Fertigkeiten | Nutze **Skills** oder die sechs verschiebbaren Symbole an der Minimap. Im Zauberbuch bei einem gelernten Spruch **Wirken** wählen. |
 | Aufträge, Karte, Einstellungen und Lager | **Aufträge**, Minikarte, Zahnrad oder das Haus an der Minikarte antippen. |
@@ -836,7 +836,7 @@ Eine Forelle sättigt das aktive Tier eine Minute und bringt je nach Tierpflege 
 
 ### Reittiere
 
-Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** unter dem Porträt. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
+Übe Tierzähmung mit gewöhnlichen Tieren wie Füchsen. Über **K → Fährtenlesen** findest du bevorzugt Pferde, die du noch nicht besitzt. Gehe mit dem passenden Futter dicht heran, tippe auf die Pfotentaste und bestätige bei Erfolg mit **Aufnehmen**. Unter **Heim & Tiere → Reittiere** kannst du ein Pferd auswählen. Mit dem ersten Pferd erscheint die **Pferdetaste** beim linken Steuerkreis oder am Computer links neben der Schnellleiste. Antippen, klicken oder **V** drücken genügt. Die Taste zeigt **Aufsteigen** oder **Absteigen**. Der Wechsel dauert 1,2 Sekunden. Die Figur hält dafür kurz an. Zum Wechseln der Rasse erst absteigen. Im Sattel kannst du kämpfen und bekommst weiterhin automatisch Monsterbeute. Steige zum Holzfällen, Schürfen, Angeln, Kräutersammeln, Öffnen von Truhen und manuellen Aufheben von Beute ab. Aufsteigen beendet angefangene Arbeit. Du brauchst kein Haus. Je 60 m im Sattel trainierst du Reiten. Beim Schwimmen und am Dungeonportal steigst du automatisch ab.
 
 | Pferd | Gebiet | Tierzähmung | Reiten | Futter |
 | --- | --- | --- | --- | --- |

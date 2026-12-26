@@ -1,6 +1,6 @@
 import { fitStick } from '../client/stickPosition.js'
 import { shiftControl, numberKey, useClassic, specialKey, slotKey } from '../client/keyboard.js'
-import { fitWindow, clearRadar, menuHome, feedLane, questColumn } from '../client/windows.js'
+import { animalDock, fitWindow, clearRadar, menuHome, feedLane, questColumn } from '../client/windows.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firstPerson } from '../client/firstPerson.js'
@@ -665,4 +665,20 @@ test('Minimap und Kameratasten bleiben neben gespeicherten Favoriten erreichbar'
   assert.ok(left.x > 200 && left.x + box.width < 1024)
   const narrow = clearRadar({ ...box, x: 190 }, { ...rack, left: 135, right: 380 }, 390, 844)
   assert.ok(narrow.y > rack.bottom && narrow.y + box.height < 844)
+})
+
+test('mount and companion stay within reach without covering the stick or hotbar', () => {
+  const pad = (left, top, size) => ({ left, top, width: size, height: size, right: left + size })
+  const pair = { width: 133, height: 56 }
+  const bar = { left: 389, top: 708, height: 76 }
+  const hud = { width: 1280 }
+  const standard = animalDock(hud, pad(28, 557, 226), bar, pair, 1)
+  assert.equal(standard.left, 264)
+  assert.ok(standard.top + pair.height < bar.top)
+  const moved = animalDock(hud, pad(320, 420, 226), bar, pair, 1)
+  assert.ok(moved.left > 0 && moved.left + pair.width < 320)
+  const phone = animalDock({ width: 390 }, pad(7, 595, 145), { left: 23, top: 768 }, { width: 109, height: 53 }, 0.83)
+  assert.ok(phone.top + 53 < 595 && phone.left >= 7 && phone.left + 109 <= 152)
+  const mouse = animalDock(hud, { width: 0 }, bar, pair, 1)
+  assert.ok(mouse.left + pair.width < bar.left && mouse.top >= bar.top)
 })

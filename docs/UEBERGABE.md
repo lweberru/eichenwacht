@@ -6,6 +6,12 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## Tiersteuerung und Bildschirmtastatur · 1.3.22
+
+`#animals` steht bei `#stick` im HUD. `animalDock` in `client/windows.js` platziert Pferd und Pfote beim linken Steuerkreis und berücksichtigt die Schnellleiste. Bei wenig Platz weicht das Paar nach oben aus. `client/stickPosition.js` meldet Verschiebungen per `stickmove`, damit auch das Ende der linken Auftragsspalte nachgeführt wird. Ohne Steuerkreis liegt die Gruppe links an der Schnellleiste.
+
+Der Chat in `client/hudChat.js` setzt den Fokus auf Touchgeräten erst bei der Kanalwahl oder beim Antippen des Textfelds. Bei der Positionierung das skalierte HUD mit `visualViewport.offsetTop` und `visualViewport.height` schneiden. Nur die Fenstermaße zu ändern simuliert eine iPad-Tastatur unzureichend. Für den gemeldeten Fall im Querformat bleibt das Layout 1.280 × 809 Pixel groß und der sichtbare Bereich schrumpft auf 358 Pixel Höhe. Die Geometrie prüft `tests/touchplay.test.js`.
+
 ## Spieloberfläche und Chat · 1.3.21
 
 `client/hud.css` ordnet die linke Spalte und die Chattaste an. `client/windows.js` reserviert Platz zwischen der Leiste unterm Porträt und dem Steuerkreis. `client/skillMenu.js` berechnet die Position für Skills und Chat gemeinsam. Die Willenskraft ist Teil des Kampfblocks in `client/strikepad.js`. Die rechte Favoritenleiste öffnet kein zweites Buch mehr. Den Stern an der Minikarte und **B** beibehalten.

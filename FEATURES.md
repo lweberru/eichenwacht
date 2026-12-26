@@ -1,12 +1,19 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.21 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.22 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
 
 ## Projekt und Mitarbeit
 
 [GitHub](https://github.com/lweberru/eichenwacht) · [Beiträge einreichen](CONTRIBUTING.md) · [Nichtkommerzielle Lizenz](LICENSE.md) · [Drittbestandteile](THIRD_PARTY.md)
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
+
+## Tiersteuerung und Chat über der Bildschirmtastatur · 1.3.22
+
+- [x] Pferd und Pfote sind beim linken Steuerkreis mit je einem Tipp erreichbar. Die Position berücksichtigt verschobene Steuerkreise, Hochformat und Schnellleiste.
+
+- [x] Auf Touchgeräten öffnet Chat zuerst die Auswahl. Ein Tipp auf Kanal oder Textfeld aktiviert die Eingabe. Das Fenster berücksichtigt die sichtbare Höhe, die Verschiebung des Bildausschnitts und die Skalierung der Oberfläche.
+- [ ] Auf dem iPad in Safari mit eingeblendeter Bildschirmtastatur im Querformat zwischen Welt und Region wechseln, schreiben und senden.
 
 ## Kompakte Spieloberfläche und Chat · 1.3.21
 

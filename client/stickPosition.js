@@ -24,6 +24,7 @@ export function stickPosition(pad, release) {
     offset = fitStick(x, y, box, innerWidth, innerHeight, obstacles, inset, bottom)
     body.style.setProperty('--stick-x', offset.x / scale + 'px')
     body.style.setProperty('--stick-lift', -offset.y / scale + 'px')
+    pad.dispatchEvent(new Event('stickmove', { bubbles: true }))
   }
   function restore() {
     drag = null

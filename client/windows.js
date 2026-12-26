@@ -89,6 +89,27 @@ export function questColumn(hud, journal, team, event, controls, width, scale) {
     maxHeight: Math.max(0, bottom - gap - top) / scale,
   }
 }
+// Position the animal controls in screen pixels like the movable stick. Keep the
+// middle free for nearby actions and the bottom row for the eight quick slots.
+export function animalDock(hud, stick, bar, pair, scale) {
+  const gap = 10 * scale
+  const side = bar.left - pair.width - 2 * gap
+  const aboveBar = bar.top - gap - pair.height
+  if (!stick.width) {
+    return side >= gap
+      ? { left: side, top: bar.top + (bar.height - pair.height) / 2 }
+      : { left: gap, top: aboveBar }
+  }
+  const left = stick.right + gap
+  const top = stick.top + (stick.height - pair.height) / 2
+  if (left + pair.width <= hud.width / 2 - 112 * scale)
+    return { left, top: Math.min(top, aboveBar) }
+  // With the stick moved inwards, its former space is within thumb reach.
+  if (stick.left >= pair.width + 2 * gap)
+    return { left: Math.min(stick.left - pair.width - gap, Math.max(gap, side)), top: Math.min(top, aboveBar) }
+  return { left: Math.max(gap, stick.left + (stick.width - pair.width) / 2), top: stick.top - pair.height - gap }
+}
+
 export function gameWindows(panel, radar, tools, menu) {
   const hud = menu.parentElement
   const menuKey = () => (innerWidth > innerHeight ? 'menu-wide' : 'menu-tall')
@@ -98,9 +119,10 @@ export function gameWindows(panel, radar, tools, menu) {
   const feed = hud.querySelector('#hud-feed')
   const column = hud.querySelector('#quest-column')
   const anchors = ['#journal', '#team-toggle', '#quick-nav'].map((id) => hud.querySelector(id))
-  const lower = ['#bar', '#stick'].map((id) => hud.querySelector(id))
+  const animals = hud.querySelector('#animals')
+  const lower = [hud.querySelector('#bar'), hud.querySelector('#stick'), animals]
   const blockers = hud.querySelectorAll(
-    '#profile, #quick-nav, #quest-column, .player-actions, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
+    '#profile, #quick-nav, #animals, #quest-column, .player-actions, #menu, #radar, #camera-tools, #spell-rack, #rack-toggle',
   )
   let pending
   function scheduleFeed() {
@@ -109,8 +131,15 @@ export function gameWindows(panel, radar, tools, menu) {
       pending = null
       const ratio = scale()
       if (!ratio || !hud.offsetWidth) return
+      const bounds = hud.getBoundingClientRect()
+      if (animals.offsetWidth) {
+        const [bar, stick, pair] = lower.map(el => el.getBoundingClientRect())
+        const dock = animalDock(bounds, stick, bar, pair, ratio)
+        animals.style.left = (dock.left - bounds.left) / ratio + 'px'
+        animals.style.top = (dock.top - bounds.top) / ratio + 'px'
+      }
       const layout = questColumn(
-        hud.getBoundingClientRect(),
+        bounds,
         ...anchors.map((el) => el.getBoundingClientRect()),
         lower.map((el) => el.getBoundingClientRect()),
         column.getBoundingClientRect().width,
@@ -321,7 +350,7 @@ export function gameWindows(panel, radar, tools, menu) {
   const menuObserver = new ResizeObserver(positionMenu)
   for (const el of [menu, radar, hud, rack]) menuObserver.observe(el)
   rack.addEventListener('rackmove', positionMenu)
-  document.querySelector('#stick-position')?.addEventListener('close', scheduleFeed)
+  hud.addEventListener('stickmove', scheduleFeed)
   const feedObserver = new ResizeObserver(scheduleFeed)
   for (const el of [...blockers, ...lower, ...feed.children]) feedObserver.observe(el)
   new MutationObserver(positionMenu).observe(hud, {

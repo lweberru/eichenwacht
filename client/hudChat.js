@@ -17,6 +17,20 @@ export function chatPacket(channel, text, player) {
   if (channel === 'world' || (channel === 'admin' && hasCommand(text))) return { op: 'chat', text }
 }
 
+// Safari shrinks and sometimes pans the visual viewport without resizing the
+// fixed HUD. Convert the visible slice back into the HUD's unscaled CSS pixels.
+export function chatViewport(hud, height, viewport) {
+  if (!height || !hud.height || !viewport?.height) return null
+  const top = Math.max(hud.top, viewport.offsetTop)
+  const bottom = Math.min(hud.bottom, viewport.offsetTop + viewport.height)
+  if (bottom <= top || (hud.bottom - bottom < 2 && top - hud.top < 2)) return null
+  const scale = height / hud.height
+  return {
+    bottom: Math.ceil((hud.bottom - bottom) * scale) + 10,
+    height: Math.max(0, Math.floor((bottom - top) * scale) - 20),
+  }
+}
+
 export function setupChat($, send, notice, icon) {
   const panel = $('#chat'), toggle = $('#chat-toggle')
   const tabs = [...panel.querySelectorAll('[data-channel]')]
@@ -24,6 +38,36 @@ export function setupChat($, send, notice, icon) {
   let player, channel = 'world'
   const input = $('#line'),
     hint = $('#command-note')
+  const hud = $('#hud')
+  const viewport = window.visualViewport
+  let frame, settled
+  function place() {
+    frame = null
+    if (panel.hidden) return
+    const box = chatViewport(hud.getBoundingClientRect(), hud.clientHeight, viewport)
+    panel.toggleAttribute('data-raised', !!box)
+    if (box) {
+      panel.style.setProperty('--chat-inset', box.bottom + 'px')
+      panel.style.setProperty('--chat-height', box.height + 'px')
+    }
+  }
+  function schedule() {
+    if (!panel.hidden && !frame) frame = requestAnimationFrame(place)
+  }
+  // WebKit can finish its keyboard animation after the last resize event.
+  function recheck() {
+    schedule()
+    clearTimeout(settled)
+    settled = setTimeout(schedule, 500)
+  }
+  for (const event of ['resize', 'scroll', 'scrollend']) viewport?.addEventListener(event, schedule)
+  for (const event of ['resize', 'orientationchange', 'pageshow']) window.addEventListener(event, recheck)
+  input.addEventListener('focus', recheck)
+  input.addEventListener('blur', recheck)
+  // Keep the keyboard in place until the channel or send click has fired.
+  panel.addEventListener('mousedown', e => {
+    if (document.activeElement === input && e.target.closest('button')) e.preventDefault()
+  })
   function previewCommands() {
     const lines = hasCommand(input.value) ? linesOf(input.value) : []
     const error = channel === 'admin' && input.value.trim() && !lines.length
@@ -65,6 +109,8 @@ export function setupChat($, send, notice, icon) {
   function close() {
     input.blur()
     panel.hidden = true
+    clearTimeout(settled)
+    panel.removeAttribute('data-raised')
     toggle.setAttribute('aria-expanded', 'false')
   }
   function choose(next) {
@@ -101,7 +147,7 @@ export function setupChat($, send, notice, icon) {
     }
     player = me
   }
-  function chat(next = channel, recipient) {
+  function chat(next = channel, recipient, focus = true) {
     if (!player) return
     const tab = tabs.find(b => b.dataset.channel === next)
     if (!tab || tab.hidden) return
@@ -113,7 +159,8 @@ export function setupChat($, send, notice, icon) {
     }
     panel.hidden = false
     toggle.setAttribute('aria-expanded', 'true')
-    input.focus({ preventScroll: true })
+    schedule()
+    if (focus) input.focus({ preventScroll: true })
   }
   function whisper(recipient) {
     chat('world')
@@ -133,7 +180,11 @@ export function setupChat($, send, notice, icon) {
     input.scrollTop = 0
   }
   toggle.innerHTML = icon('chat') + '<span>Chat</span>'
-  toggle.onclick = () => panel.hidden ? chat() : close()
+  toggle.onclick = () => {
+    if (!panel.hidden) return close()
+    // WebKit can report a synthesized mouse click after a tap. Enter still focuses directly.
+    chat(channel, undefined, !document.body.classList.contains('touch'))
+  }
   $('#fold').onclick = close
   for (const b of tabs) b.onclick = () => chat(b.dataset.channel)
   document.addEventListener('pointerdown', e => {
