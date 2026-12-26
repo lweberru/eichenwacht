@@ -1381,3 +1381,69 @@ test('Eine gute KI schützt nur vor einem beobachteten Überfall, niemals nur we
   g.now+=13000
   assert.ok(!check())
 })
+
+import { ingredient, sellSurplus } from '../server/agentMarket.js'
+test('K10 Echtes Holz vom Spielermarkt wird für den Bogen bezahlt und verbraucht',()=>{
+  const {g,p,r,step,join}=setup()
+  const seller=join('Handel')
+  const {x,z}=markets[0]
+  Object.assign(p,{x,z})
+  Object.assign(seller.p,{x,z})
+  seller.p.bag.wood=1
+  const gold=seller.p.bag.gold
+  g.handle(seller,{op:'offer',item:'wood',gold:4})
+  assert.equal(g.db.offers.length,1)
+  assert.ok(!seller.p.bag.wood)
+  p.bag.wood=3
+  p.bag.gold=4
+  r.supplyAt=g.now
+  step()
+  assert.equal(g.db.offers.length,0)
+  assert.equal(seller.p.bag.gold,gold+4)
+  assert.ok(!p.bag.gold)
+  step()
+  assert.equal(p.bag.bow,1)
+  assert.ok(!p.bag.wood)
+})
+test('K10 Keine Käufe bei KI, Team, Gilde oder über Marktpreis',()=>{
+  const {g,p,join}=setup()
+  const q=join('Verkauf').p
+  const offer={owner:q.id,item:'herb',gold:price.herb+1}
+  p.bag.gold=100
+  g.db.offers.push(offer)
+  assert.equal(ingredient(g,p,'herb'),undefined)
+  offer.gold=5
+  for (const k of ['team','guild']) {
+    p[k]=q[k]='together'
+    assert.equal(ingredient(g,p,'herb'),undefined)
+    delete p[k];delete q[k]
+  }
+  q.automated=true
+  assert.equal(ingredient(g,p,'herb'),undefined)
+})
+test('K10 Vorräte, Handwerk und Grenzen für Angebote am Markt',()=>{
+  const {g,p,r}=setup()
+  const {x,z}=markets[0]
+  Object.assign(p,{x,z})
+  Object.assign(r.profile.weights,{alchemy:5})
+  Object.assign(p.bag,{potion:2,herb:10})
+  p.quests=[{item:'herb',count:5}]
+  assert.equal(sellSurplus(g,r),false)
+  p.quests=[]
+  g.now+=120001
+  assert.ok(sellSurplus(g,r))
+  assert.equal(p.bag.herb,8)
+  assert.ok(p.bag.potion>=3)
+  assert.equal(sellSurplus(g,r),false)
+  g.now+=120001
+  assert.ok(sellSurplus(g,r))
+  assert.equal(g.db.offers[0].item,'potion')
+  assert.ok(p.bag.potion>=2)
+  Object.assign(r.profile.weights,{fish:5,wood:5})
+  Object.assign(p.bag,{fish:20,wood:25})
+  g.now+=120001
+  assert.ok(sellSurplus(g,r))
+  assert.equal(g.db.offers.length,2)
+  g.now+=120001
+  assert.equal(sellSurplus(g,r),false)
+})

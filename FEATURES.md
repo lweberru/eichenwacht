@@ -1,14 +1,18 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.46 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.47 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Berufe und Spielerhandel · 1.3.47
+
+[K10](docs/KI-SPIELER.md). KI-Figuren können am Markt überschüssige Waren aus ihrem Beruf anbieten und fehlende Zutaten für die eigene Herstellung von Menschen kaufen. Jede Figur bezahlt mit ihrem eigenen Gold. 1.372 Tests bestanden.
 
 ## Geächtete · 1.3.46
 
-[K09](docs/KI-SPIELER.md). Je nach Persönlichkeit wählen Geächtete ihre Ziele unterschiedlich. Nach einer Wiederbelebung meiden sie dich zwei Minuten. Gute KI-Gefährten helfen gegen einen beobachteten Überfall durch eine rote KI.
+[K09](docs/KI-SPIELER.md). Je nach Persönlichkeit wählen Geächtete ihre Ziele unterschiedlich. Nach einer Wiederbelebung meiden sie dich zwei Minuten. Gute KI-Gefährten helfen gegen einen beobachteten Überfall durch eine rote KI. 1.369 Tests bestanden.
 
 ## Freundschaften · 1.3.45
 
-[K08](docs/KI-SPIELER.md). Bekannte KI-Figuren treffen sich im Wirtshaus. Bitte im Team eine befreundete Figur mit „Merle, schreib mir“ um einen privaten Brief beim nächsten Login. Verwende den tatsächlichen Namen. „Merle, keine Post“ widerruft die Bitte.
+[K08](docs/KI-SPIELER.md). Bekannte KI-Figuren treffen sich im Wirtshaus. Bitte im Team eine befreundete Figur mit „Merle, schreib mir“ um einen privaten Brief beim nächsten Login. Verwende den tatsächlichen Namen. „Merle, keine Post“ widerruft die Bitte. 1.367 Tests bestanden.
 
 ## Dungeon-Expeditionen · 1.3.44
 

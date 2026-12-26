@@ -1,3 +1,4 @@
+import { ingredient, sellSurplus } from './agentMarket.js'
 import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
@@ -416,6 +417,8 @@ export function decide(controller, r, a) {
     r.task = 'Bleibt bei der Teamleitung'
     return halt(g, r)
   }
+  if (!p.team && !call && !order && !r.guided && now >= a.since + 60000 &&
+      r.intent !== 'trade' && sellSurplus(g,r)) return halt(g,r)
   if (!call && !order && !r.guided && visitSmith(g, r, unblocked)) return
   if (g.martial && !call && !r.guided && study(g, r, unblocked)) return
   const quest = p.quests?.[0]
@@ -492,6 +495,12 @@ export function decide(controller, r, a) {
     if (!recipe) return finish()
     const need = Object.keys(missing(p, item))[0]
     if (need) {
+      const offer = markets.some(m=>dist(m,p)<=3.5) && ingredient(g,p,need)
+      if (offer) {
+        halt(g,r)
+        r.task = 'Kauft ' + names[need] + ' für ' + names[item] + ' am Spielermarkt'
+        return send('take',{id:offer.id,item:need})
+      }
       if (
         price[need] &&
         p.bag.gold >= price[need] &&
@@ -609,8 +618,9 @@ export function decide(controller, r, a) {
     const shop = distance(p, markets, unblocked)
     if (!shop) return finish()
     if (!approach(g, r, shop, 3.5)) return
+    if (sellSurplus(g,r)) return finish()
     if (p.bag.gold >= price.shield && !p.bag.shield) send('buy', { item: 'shield' })
-    else if (p.bag.wood > 3) send('sell', { item: 'wood' })
+    else if (p.bag.wood > 8 && !p.quests?.length) send('sell', { item: 'wood' })
     else if (p.bag.gold >= price.herb) send('buy', { item: 'herb' })
     return finish()
   }
