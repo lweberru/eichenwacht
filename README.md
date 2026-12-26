@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.44** · In der Nähe eines Eingangs kann dir dein KI-Team in dieselbe Dungeoninstanz folgen. Halte an einem Siegel und gehe nach der Freischaltung zur Treppe.
+
 **Neu in 1.3.43** · Unter **KI-Abenteurer** siehst du das aktuelle Vorhaben einer Figur. Sie kann über mehrere Spielphasen auf ein Trainingsziel, Reittier oder einen Begleiter hinarbeiten.
 
 **Neu in 1.3.42** · Im Teamchat verstehen KI-Spieler „Warte hier 2 Minuten“, „Treffpunkt hier“, „Heile mich bitte“, „Bereit?“ und „Abbrechen“. Bei einem Treffpunkt zählt deine Position beim Absenden. Vorangestellte Namen sprechen einzelne Mitglieder an.

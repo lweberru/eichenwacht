@@ -1223,3 +1223,53 @@ test('Ein Gruppensieg hebt die Vorsicht nach einer Niederlage erst mit Unterstü
   rememberWin(g,p,m,1,1)
   assert.ok(!needsBackup(g,r,m))
 })
+
+test('Expedition folgt dem Team ohne Teleport bis zum Siegel und über die Treppe', async () => {
+  const {g,r,p,caller,step}=calledParty()
+  const {portals,localObjects}=await import('../client/world.js')
+  const floor=depths[0]
+  const entrance=portals.find(o=>!depthAt(o) && depthAt(o.dest)===floor)
+  Object.assign(p,{x:entrance.x+2,z:entrance.z})
+  Object.assign(caller.p,entrance.dest)
+  g.instances.enter(caller.p,floor)
+  step()
+  assert.equal(p.instance,caller.p.instance)
+  assert.equal(depthAt(p),floor)
+  const seal=localObjects({x:floor.x,z:0},80).find(o=>o.type==='seal')
+  const next=portals.find(o=>o.down && depthAt(o)===floor)
+  const setGoal=target=>Object.assign(caller.p,{x:target.x+1,z:target.z})
+  setGoal(seal)
+  g.mobs.length=0
+  for(let i=0;i<1200 && !p.seals?.[floor.x];i++) g.tick(0.1,g.now+100)
+  assert.ok(p.seals?.[floor.x],JSON.stringify({task:r.task,x:p.x,z:p.z}))
+  Object.assign(caller.p,next.dest)
+  step()
+  assert.equal(depthAt(p),floor)
+  p.seals[floor.x]=255
+  for(let i=0;i<1200 && depthAt(p)===floor;i++) g.tick(0.1,g.now+100)
+  assert.equal(depthAt(p)?.x,depthAt(caller.p)?.x,JSON.stringify({task:r.task,x:p.x,z:p.z}))
+})
+
+test('Zwei ausgeruhte KI-Mitglieder erkunden gemeinsam eine Ebene, ohne eine Figur zu versetzen', async () => {
+  const {g,s,p,step}=setup()
+  const {portals}=await import('../client/world.js')
+  g.agents.manage({...profile,name:'Hannes'})
+  const id=g.agents.report()[1].id
+  g.agents.manage({action:'agentOn',id})
+  const other=g.online.get(id)
+  g.handle(s,{op:'team',action:'invite',id})
+  g.handle(other,{op:'team',action:'accept',id:other.invite.id})
+  const floor=depths[0]
+  const gate=portals.find(o=>!depthAt(o) && depthAt(o.dest)===floor)
+  for(const q of [p,other.p]) Object.assign(q,{x:gate.x+2,z:gate.z})
+  step()
+  assert.equal(depthAt(p)?.x,floor.x)
+  assert.equal(p.instance,other.p.instance)
+  for(let i=0;i<3500 && depthAt(p)===floor;i++) {
+    g.mobs.length=0
+    g.tick(0.1,g.now+100)
+  }
+  assert.equal(depthAt(p)?.x,floor.next,JSON.stringify(g.agents.report().map(o=>o.task)))
+  assert.equal(p.seals[floor.x],3)
+  assert.equal(other.p.seals[floor.x],3)
+})

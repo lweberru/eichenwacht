@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.43 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.44 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Dungeon-Expeditionen · 1.3.44
+
+[K07](docs/KI-SPIELER.md). In der Nähe eines Eingangs kann dir dein KI-Team in dieselbe Dungeoninstanz folgen. Halte an einem Siegel und gehe nach der Freischaltung zur Treppe. 1.364 Tests bestanden.
 
 ## Persönliche Vorhaben · 1.3.43
 

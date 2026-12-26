@@ -1,3 +1,4 @@
+import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
 import { regroup, tavernBreak } from './agentDaily.js'
@@ -9,7 +10,6 @@ import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
   dist,
   localObjects,
-  portals,
   markets,
   recipes,
   names,
@@ -282,20 +282,8 @@ export function decide(controller, r, a) {
     return halt(g, r)
   }
   // Inside an instance stay with the expedition instead of picking an overworld job.
-  if (underground) {
-    const ally = party.find((q) => q !== p && !q.automated && !q.death && g.connected(q.id) && samePlane(p, q))
-    if (!ally && !party.some((q) => q !== p && !q.automated && samePlane(p, q))) {
-      const exit = portals.find((o) => !o.down && depthAt(o) === underground)
-      if (exit) {
-        r.task = 'Verlässt den Dungeon'
-        if (approach(g, r, exit, 1.65)) act(0, exit)
-        return
-      }
-    }
-    r.task = ally ? 'Begleitet das Team im Dungeon' : 'Wartet im Dungeon'
-    if (ally && dist(p, ally) > 4) return approach(g, r, ally, 2.5)
-    return halt(g, r)
-  }
+  if (underground) return expedition(g,r,underground,party,foes,fight)
+  if (!order && !a.retrieval && (!call || depthAt(party[0] || p)) && joinExpedition(g,r,party)) return
   if (a.retrieval) {
     if (a.retrieval.escort || r.guarded)
       recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
