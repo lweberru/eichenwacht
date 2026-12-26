@@ -108,7 +108,7 @@
   position: relative;
   inset: auto;
   grid-template-columns: 29px minmax(0,1fr) auto;
-  gap: 8px;
+  gap: 0 8px;
   width: min(100%, 286px);
   max-width: 100%;
   flex: none;
@@ -119,6 +119,20 @@
   font-variant-numeric: tabular-nums;
 }
 #quest-column #world-event .pennant { display: grid; }
+#quest-column .pennant { grid-row: 1 / 3; }
+#quest-column .event-stats {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 2px 8px;
+  justify-content: space-between;
+  font-size: 12px;
+}
+#quest-column :is(#event-route, #boss-route) {
+  white-space: nowrap;
+  font-weight: 650;
+}
+#quest-column #world-event strong { white-space: normal; }
 #quest-column #world-event .pennant, #boss-event .pennant { height: 41px; }
 #quest-column #world-event strong, #quest-column #boss-event strong {
   display: block;
@@ -139,8 +153,8 @@
 #quest-column #boss-event time { align-self: start; font-size: 12px; white-space: nowrap; }
 #quest-column #boss-progress { font-size: 12px; }
 #quest-column #boss-event[data-quake] { order: -1; min-width: 0; border-color: var(--pulse); }
-#quest-column #boss-event[data-quake] :is(small,strong,time,.pennant) { display: none; }
-#boss-event[data-quake] span { grid-column: 1 / -1; }
+#quest-column #boss-event[data-quake] :is(.event-title,time,.pennant,#boss-route) { display: none; }
+#quest-column #boss-event[data-quake] .event-stats { grid-column: 1 / -1; }
 #quest-column #boss-event[data-quake] #boss-progress { font-size: 14px; }
 
 /* No panel behind chat. Only the composer opens over the playfield. */
@@ -230,6 +244,7 @@
     margin: 0;
   }
   #hud #quest-column .pennant { display: none; }
+  #quest-column .event-stats { grid-column: 1 / -1; }
   #quest-column #boss-event strong, #quest-column #world-event strong { font-size: 13px; }
   #quest-column .quest-line { font-size: 12px; }
   #quest-column :is(.qt-nav,.start-route) { font-size: 11px; }

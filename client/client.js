@@ -40,7 +40,7 @@ import { soundscape, skyEffects } from './sound.js'
 import { names, spells, localObjects } from './world.js'
 import { dist, move, nearby, label, travelSpeed, safe } from './world.js'
 import { createView } from './view.js'
-import { diagnostics } from './performanceMeter.js'
+import { diagnostics, stalls } from './performanceMeter.js'
 import { announce, setup, log, notice, icon, $, setText } from './ui.js'
 
 const canvas = $('#scene'),
@@ -83,6 +83,7 @@ function transmit(m) {
 const finds = lootFeed(log)
 const motion = playback()
 function leave() {
+  stalls.reset()
   diagnostics?.reset()
   editor.close()
   stickEditor.close()
@@ -377,7 +378,7 @@ function connect() {
     setTimeout(connect, 1800)
   }
   ws.onmessage = (e) => {
-    const received = diagnostics ? performance.now() : 0
+    const received = performance.now()
     const m = JSON.parse(e.data)
     if (m.probe !== undefined) return diagnostics?.echo(performance.now(), m)
     if (m.preferences) {
@@ -403,6 +404,7 @@ function connect() {
     if (Object.hasOwn(m, 'tradeState') || Object.hasOwn(m, 'tradeInvite')) return ui.tradeUpdate(m)
     if (m.whisper) return ui.whisperUpdate(m)
     if (m.state) {
+      if (!document.hidden) stalls.packet(received, m.now)
       diagnostics?.world(received, transmit)
       diagnostics?.hitches.packet(received, m.now)
       if (!ready) {
@@ -639,6 +641,7 @@ function release() {
 window.addEventListener('pointerdown', () => shift.chord(), true)
 window.onblur = release
 document.addEventListener('visibilitychange', () => {
+  stalls.reset()
   if (document.hidden) release()
 })
 window.addEventListener('keydown', (e) => {
@@ -1722,11 +1725,30 @@ setInterval(() => {
   diagnostics?.hitches.timer(now)
   if (now - lastSim > 22) simulate(now, goal?.id ? all() : [])
 }, 24)
+let failedFrame = false
+canvas.addEventListener('webglcontextlost', () => stalls.fault(performance.now(), 'webgl'))
 function frame(now) {
+  try {
+    drawFrame(now)
+    failedFrame = false
+  } catch (error) {
+    if (failedFrame) {
+      setTimeout(() => requestAnimationFrame(frame), 250)
+      return
+    }
+    failedFrame = true
+    stalls.fault(performance.now(), 'frame')
+    console.error(error)
+  }
+  requestAnimationFrame(frame)
+}
+function drawFrame(now) {
   const dt = Math.max(0.001, Math.min(0.09, (now - last) * 0.001))
   last = now
   if (ready) {
-    diagnostics?.hitches.begin(performance.now(), !!state.combat)
+    const start = performance.now()
+    if (!document.hidden) stalls.frame(start, !!state.combat)
+    diagnostics?.hitches.begin(start, !!state.combat)
     const arr = all()
     simulate(now, arr)
     const resource = updateAction(arr)
@@ -1751,7 +1773,6 @@ function frame(now) {
     diagnostics?.hitches.phase('sound', performance.now())
     load.style.display = 'none'
   }
-  requestAnimationFrame(frame)
 }
 log(
   document.body.classList.contains('touch')

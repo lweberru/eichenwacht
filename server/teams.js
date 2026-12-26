@@ -38,6 +38,7 @@ export class Teams {
       ownerName: p.name,
       x: p.x,
       z: p.z,
+      facing: p.a || 0,
       floor: depthAt(p)?.x || 0,
       place,
       instance: p.instance || null,
@@ -142,6 +143,9 @@ export class Teams {
             ownerName: portal.ownerName,
             place: portal.place,
             until: portal.until,
+            anchor: !p.room && !p.trip && samePlane(p, portal) && dist(p, portal) < 60
+              ? { x: portal.x, z: portal.z, facing: portal.facing }
+              : undefined,
           }
         : undefined,
       members: this.members(p).map((q) => ({
@@ -240,7 +244,7 @@ export class Teams {
     if (!ids) return fail('Gründe erst ein Team.')
     if (action === 'portal') {
       const portal = this.portalFor(p)
-      if (!portal) return fail('Es ist derzeit kein Teamportal geöffnet.')
+      if (!portal || (id && id !== portal.id)) return fail('Es ist derzeit kein Teamportal geöffnet.')
       if (p.death || p.jail || p.trip || s.match) return fail('Du kannst das Portal gerade nicht nutzen.')
       if (combatTime(p, g.now) > 0) return fail('Im Kampf kannst du das Teamportal nicht nutzen.')
       if (p.boat) g.boats.leave(p, false, null)

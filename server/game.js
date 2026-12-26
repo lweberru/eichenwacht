@@ -1,4 +1,5 @@
 import { ownVoiceById } from '../client/voicePresets.js'
+import { channelAudience, hearChannel } from './agentChat.js'
 import { sendChat } from './translation.js'
 import { hasCommand, replyPrefix, whisperPrefix } from '../client/commands.js'
 import { perform, visibleAction } from './performance.js'
@@ -421,21 +422,16 @@ export class Game {
     if (!msg) return
     const p = s.p
     // Recheck the audience when a delayed translation arrives, including team changes.
-    const allowed = channel === 'team'
-      ? (reader) => !!team && team === p.team && reader.p.team === team
-      : (reader) => {
-          const q = reader.p
-          return reader === s || (!p.trip && !q.trip && !reader.match && !q.jail &&
-            !!p.room === !!q.room && p.room?.id === q.room?.id && p.room?.venue === q.room?.venue &&
-            p.room?.royal === q.room?.royal && samePlane(p, q) && dist(p, q) <= 40)
-        }
-    if (!allowed(s)) return this.note(p, 'Du bist nicht in diesem Team.', 'bad')
+    const allowed = channelAudience(s, channel)
+    if (!allowed(s) || (channel === 'team' && team !== p.team))
+      return this.note(p, 'Du bist nicht in diesem Team.', 'bad')
     if (channel === 'region' && p.trip) return this.note(p, 'Regionschat erst nach der Ankunft.', 'bad')
     s.chatAt = this.now + 650
     if (!this.checkChat(s, msg, { duplicate: channel !== 'team' })) return
     sendChat(this, s, this.online.values(), {
       chat: msg, name: p.name, id: p.id, channel, team: channel === 'team' ? team : undefined,
     }, allowed)
+    void hearChannel(this, s, channel, msg)
   }
   whisper(s, rawTarget, rawText) {
     const { p } = s,

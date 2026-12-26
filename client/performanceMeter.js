@@ -215,3 +215,49 @@ export function performanceMeter(renderer, enabled = new URLSearchParams(locatio
     }
   }
 }
+
+// A single local incident survives a death even when the optional overlay is off.
+// No probes, persistent storage, messages or identifying data.
+export function stallMonitor() {
+  let first, frame, packet, stamp, combat, last
+  function record(now, key, gap, world) {
+    if (gap < 500 || first == null || now - first < 1000) return
+    if (!last || now - last.at > 500) last = { at: now, combat }
+    if (gap > (last[key] || 0)) {
+      last[key] = Math.round(gap)
+      if (key === 'packet') last.world = Math.round(world)
+    }
+  }
+  return {
+    reset() {
+      first = frame = packet = stamp = combat = undefined
+    },
+    frame(now, fighting) {
+      first ??= now
+      if (frame != null) record(now, 'frame', now - frame)
+      frame = now
+      combat = fighting
+    },
+    packet(now, server) {
+      if (packet != null && server >= stamp) record(now, 'packet', now - packet, server - stamp)
+      packet = now
+      stamp = server
+    },
+    fault(now, reason) {
+      last = { at: now, combat, reason }
+    },
+    summary(lang, now = performance.now()) {
+      if (!last) return ''
+      const en = lang === 'en'
+      const age = Math.max(0, Math.floor((now - last.at) / 1000))
+      const parts = [en ? 'Last stall ' + age + ' s ago' : 'Letzter Aussetzer vor ' + age + ' s']
+      if (last.combat) parts.push(en ? 'Combat' : 'Kampf')
+      if (last.reason === 'webgl') parts.push(en ? 'WebGL context lost' : 'WebGL-Kontext verloren')
+      if (last.reason === 'frame') parts.push(en ? 'Frame error' : 'Bildfehler')
+      if (last.frame) parts.push((en ? 'Frame ' : 'Bild ') + last.frame + ' ms')
+      if (last.packet) parts.push((en ? 'Receive/world ' : 'Empfang/Welt ') + last.packet + '/' + last.world + ' ms')
+      return parts.join(' · ')
+    },
+  }
+}
+export const stalls = stallMonitor()

@@ -881,13 +881,6 @@ main input[type='range'] {
   text-transform: uppercase;
   color: #ffcb83;
 }
-#world-event strong,
-#event-progress {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 #world-event strong {
   font:
     bold 18px Title,

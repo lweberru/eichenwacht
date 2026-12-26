@@ -46,7 +46,9 @@ export function movingButtons(root, controlling) {
       if (!button) return
       handled.delete(button)
       if (e.pointerType !== 'touch' || button.disabled) return
-      const rune = button.dataset?.rune && !button.closest('#rack-list.editing, #rack-list.scroll')
+      // A scrolling rack still needs a second-finger tap. Native scrolling
+      // cancels the pointer, and release must still be over the same rune.
+      const rune = button.dataset?.rune && !button.closest('#rack-list.editing')
       if (!rune && !controlling()) return
       if (rune) handled.add(button)
       // Combat controls react on press. Lists remain scrollable and activate on release.
@@ -100,6 +102,7 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
   const axis = { x: 0, z: 0, run: false }
   const fingers = new Map()
   let owner,
+    fallback = false,
     hold,
     origin,
     pinching = false,
@@ -113,6 +116,7 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
   if (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) show()
   const resetStick = () => {
     owner = null
+    fallback = false
     axis.x = axis.z = 0
     axis.run = false
     knob.style.transform = ''
@@ -131,6 +135,7 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
     if (owner !== e.pointerId) return
     const rect = pad.getBoundingClientRect(),
       r = rect.width * 0.345
+    if (!r) return resetStick()
     const x = (e.clientX - rect.left - rect.width / 2) / r,
       z = (e.clientY - rect.top - rect.height / 2) / r
     const d = Math.hypot(x, z),
@@ -146,20 +151,29 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
       (z / norm) * pad.offsetWidth * 0.32 +
       'px)'
   }
-  pad.onpointerdown = (e) => {
+  function beginStick(e) {
     if (owner != null && !e.isPrimary && pad.hasPointerCapture?.(owner) !== false) return
     resetStick()
     e.preventDefault()
     try {
       pad.setPointerCapture(e.pointerId)
     } catch {
-      return
+      // If WebKit refuses capture, still track this finger until up/cancel.
+      fallback = true
     }
     owner = e.pointerId
     stop()
     steer(e)
   }
+  pad.onpointerdown = beginStick
   pad.onpointermove = steer
+  document.addEventListener('pointermove', e => {
+    if (fallback && e.target !== pad) steer(e)
+  }, true)
+  for (const type of ['pointerup', 'pointercancel'])
+    document.addEventListener(type, e => {
+      if (fallback && owner === e.pointerId) resetStick()
+    }, true)
   pad.onlostpointercapture =
     pad.onpointerup =
     pad.onpointercancel =
@@ -168,6 +182,15 @@ export function touchControls(canvas, { tap, target, zoom, rotate, stop }) {
       }
   function start(e) {
     show()
+    // Only scene starts can enter this margin. Buttons keep their own hit
+    // targets. Never reclassify a swipe after the initial contact.
+    const rect = pad.getBoundingClientRect()
+    if (rect.width && rect.height) {
+      const dx = Math.abs(e.clientX - rect.left - rect.width / 2)
+      const dy = Math.abs(e.clientY - rect.top - rect.height / 2)
+      if ((dx <= rect.width / 2 && dy <= rect.height / 2) ||
+          Math.hypot(dx, dy) <= rect.width / 2 + 14) return beginStick(e)
+    }
     e.preventDefault()
     try {
       canvas.setPointerCapture(e.pointerId)

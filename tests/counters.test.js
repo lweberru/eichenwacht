@@ -210,3 +210,21 @@ test('Nach erfolgloser Verfolgung beginnt ein vollständig erholter Weltboss wie
   assert.equal(m.phase, 1)
   assert.equal(m.counterTurns, 0)
 })
+
+test('Torbrecher lässt Bewegung und Zaubern nach einem Treffer zu', () => {
+  const { g, s, p, start, tick } = field('troll')
+  const health = p.hp, z = start()
+  tick(z.delay)
+  assert.ok(p.hp < health)
+  assert.ok(!p.stunnedUntil && !p.rootUntil && !p.silencedUntil)
+  p.weapon = 'magic'
+  p.skills.magic = 85
+  p.book = ['fire']
+  p.bag.resin = 5
+  g.handle(s, { op: 'move', dx: 0, dz: 1, run: true })
+  g.handle(s, { op: 'cast', spell: 'fire' })
+  const before = p.z
+  tick()
+  assert.notEqual(p.z, before)
+  assert.equal(p.bag.resin, 4)
+})

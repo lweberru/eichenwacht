@@ -386,6 +386,14 @@ test('One finger can switch axes while running and two scene fingers only zoom',
   assert.equal(touch.axis.x, -1)
   pad.onpointercancel(finger(9, 5, 50))
   assert.equal(touch.axis.run, false)
+  touch.start(finger(10, 50, -5))
+  assert.deepEqual(touch.axis, { x: 0, z: -1, run: true })
+  pad.onpointermove(finger(10, 240, 50))
+  touch.move(finger(10, 240, 50))
+  assert.equal(touch.axis.x, 1)
+  assert.equal(turns.length, 6)
+  pad.onpointerup(finger(10, 240, 50))
+  assert.equal(touch.axis.run, false)
 })
 
 test('Shift tap jumps once, holding sprints, command chords and blur do not jump', () => {

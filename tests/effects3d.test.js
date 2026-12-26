@@ -148,3 +148,22 @@ test('Gruppenzauber behalten den eigenen Namen für alle Empfänger', () => {
   ])
   assert.ok(group.every((q) => q.aegis === 17000))
 })
+
+test('Das Teamportal bleibt am Zauberort bis zum Ablauf, auch ohne sichtbaren Zaubernden', () => {
+  const { scene, fx } = setup()
+  const anchor = { x: 7, z: -11, facing: 0.3 }
+  const lens = scene.children.find((m) => m.geometry?.type === 'PortalLens')
+  const paint = (ms, low, point) => fx.paint(ms / 1000, low, [], ms, { x: 1, z: 2 }, [], null, { anchor: point, until: 90000 })
+  paint(2200, false, anchor)
+  assert.equal(lens.count, 1)
+  paint(5000, true)
+  assert.equal(lens.count, 0)
+  paint(89999, true, anchor)
+  assert.equal(lens.count, 1)
+  const matrix = new T.Matrix4()
+  lens.getMatrixAt(0, matrix)
+  assert.equal(matrix.elements[12], anchor.x)
+  assert.equal(matrix.elements[14], anchor.z)
+  paint(90000, true, anchor)
+  assert.equal(lens.count, 0)
+})

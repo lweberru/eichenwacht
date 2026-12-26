@@ -145,10 +145,27 @@ export function sorcery(scene, glowTex, position = () => undefined) {
     const p = id && position(id)
     if (p && Math.hypot(to.x - p.x, to.z - p.z) < 16) to.set(p.x, p.y + 1.03, p.z)
   }
-  function paint(t, low, fields = [], clock, p, entities = [], eyes) {
+  // The travelling spell flashes briefly. The shared gate stays at its cast point.
+  function teamGate(anchor, t, low) {
+    const { x, z, facing } = anchor
+    const center = vec(x, ground(x, z) + 1.43, z)
+    const [violet, blue] = palettes.portal
+    const pulse = 0.8 + 0.12 * Math.sin(t * 2.8)
+    fx.gate(center, violet, pulse, 1.02, 1.5, 0.26, facing)
+    loop(center, blue, pulse, 1.04, 1.52, 1, facing)
+    const count = low ? 6 : 12
+    for (let i = 0; i < count; i++) {
+      const a = i * 2 * Math.PI / count + t * 0.68
+      const dx = Math.cos(a) * 1.05
+      const point = vec(x + dx * Math.cos(facing), center.y + Math.sin(a) * 1.52, z - dx * Math.sin(facing))
+      fx.star(point, i % 2 ? blue : violet, pulse, 0.06, 0.2, 0.06, facing, a)
+    }
+  }
+  function paint(t, low, fields = [], clock, p, entities = [], eyes, portal) {
     fx.begin(t, low, p)
     for (const mesh of batches) mesh.count = 0
     for (const halo of halos) halo.visible = false
+    if (portal?.anchor && portal.until > clock) teamGate(portal.anchor, t, low)
     for (let j = alive.length - 1; j >= 0; j--) {
       const { start, from, to, key, motion } = alive[j]
       if (t < start) continue

@@ -58,15 +58,20 @@
         </button>
       </div>
       <div id="quest-column" data-scroll>
-      <button id="world-event" data-go="map" title="Weltereignis auf der Karte anzeigen · M" hidden>
-        <span class="pennant"></span>
-        <span><small>Weltereignis</small><strong></strong><span id="event-progress"></span></span>
-        <time></time>
-      </button>
+        <button class="team-portal" id="team-portal" title="Durch das Teamportal reisen" hidden>
+          <span>◎ Teamportal</span><span class="portal-place"></span><b></b>
+        </button>
+        <button id="world-event" data-go="map" title="Weltereignis auf der Karte anzeigen · M" hidden>
+          <span class="pennant"></span>
+          <span class="event-title"><small>Weltereignis</small><strong></strong></span>
+          <time></time>
+          <span class="event-stats"><span id="event-progress"></span><span id="event-route"></span></span>
+        </button>
         <button id="boss-event" data-go="map" hidden>
           <span class="pennant">♛</span>
-          <span><small>Weltboss</small><strong></strong><span id="boss-progress"></span></span>
+          <span class="event-title"><small>Weltboss</small><strong></strong></span>
           <time></time>
+          <span class="event-stats"><span id="boss-progress"></span><span id="boss-route"></span></span>
         </button>
         <div id="boons"></div>
         <div data-scroll id="crew"></div>

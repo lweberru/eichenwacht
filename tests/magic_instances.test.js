@@ -186,6 +186,8 @@ test('Instanced team dungeons group teammates into one shared instance while iso
   assert.equal(b.p.instance, undefined)
   g.now += 2000
   g.handle(a.s, { op: 'cast', spell: 'portal' })
+  assert.ok(g.teams.snapshot(a.s).portal.anchor)
+  assert.equal(g.teams.snapshot(b.s).portal.anchor, undefined)
   g.handle(b.s, { op: 'team', action: 'portal' })
   assert.equal(depthAt(b.p), crypt)
   assert.equal(b.p.instance, a.p.instance)

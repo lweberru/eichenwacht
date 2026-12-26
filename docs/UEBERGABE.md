@@ -6,6 +6,14 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## KI-Gruppen, Teamportal und Touchsteuerung · 1.3.23
+
+`server/agentChat.js` behandelt Team, Region und Gilde nach der Chatprüfung. Kanalrechte vor der Zustellung erneut prüfen, auch bei Modell- und Übersetzungsantworten. Nur direkte Anreden am Anfang einer Nachricht erreichen das Gesprächsmodell. Die Rufe selbst funktionieren lokal. `server/decisions.js` priorisiert aktive Aufträge vor der automatischen Auswahl, wahrt Selbstschutz und reist über die normale Teamaktion. Die KI akzeptiert neue Gildeneinladungen aus ihrem eigenen Team als einfaches Mitglied.
+
+`server/teams.js` sendet den Portalanker nur ans Team auf derselben Ebene und in derselben Instanz im Umkreis von 60 m. `client/sorcery.js` verwendet die vorhandenen Instanzen für Linse, Rand und Sterne. `client/cooperation.js` aktualisiert die feste Taste und prüft das Tor über seine ID. Im Dungeon begleitet die KI Verbündete und sucht ohne menschliche Gruppe den regulären Ausgang.
+
+`client/touch.js` prüft den Startpunkt einer Berührung. `client/performanceMeter.js` hält im Tab einen letzten Vorfall ab 500 ms oder einen Bild- bzw. WebGL-Fehler ohne Übertragung fest. Unter Einstellungen → Grafik & Kamera nachsehen. Die detaillierte Leistungsanzeige bleibt optional. Ein einmaliger Bildfehler beendet die Zeichenschleife nicht mehr.
+
 ## Tiersteuerung und Bildschirmtastatur · 1.3.22
 
 `#animals` steht bei `#stick` im HUD. `animalDock` in `client/windows.js` platziert Pferd und Pfote beim linken Steuerkreis und berücksichtigt die Schnellleiste. Bei wenig Platz weicht das Paar nach oben aus. `client/stickPosition.js` meldet Verschiebungen per `stickmove`, damit auch das Ende der linken Auftragsspalte nachgeführt wird. Ohne Steuerkreis liegt die Gruppe links an der Schnellleiste.

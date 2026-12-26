@@ -92,8 +92,16 @@
     inset 0 0 8px #84ffdb33;
   color: #e9fff7;
 }
+.team-portal[hidden] { display: none; }
+.team-portal .portal-place { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.team-portal :is(span:first-child,b) { flex: none; white-space: nowrap; }
 .team-portal {
-  width: 100%;
+  position: sticky;
+  top: 0;
+  order: -2;
+  flex: none;
+  z-index: 1;
+  width: min(100%, 286px);
   min-height: 36px;
   padding: 5px 10px;
   margin-bottom: 4px;
@@ -113,7 +121,7 @@
   font-variant-numeric: tabular-nums;
 }
 .team-portal:disabled {
-  opacity: 0.55;
+  color: #cbbfd9;
 }
 #fallen {
   padding: 25px 28px;

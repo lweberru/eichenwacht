@@ -30,6 +30,7 @@ export function partyKey(state) {
     duelKey(state),
     state.party?.invite,
     state.party?.portal?.id,
+    state.party?.portal && Math.ceil((state.party.portal.until - state.now) / 1000),
     state.me.rescued?.map((pack) => [pack.id, canReturn(state, pack)]),
     mates(state).map(({ id, name, online, away, position }) => [id, name, online, away, !!position]),
     nearby(state).map((o) => [o.id, o.name, o.invited]),
@@ -77,7 +78,7 @@ export function partyPanel(state) {
       ' · noch ' +
       left +
       ' s.</p><div class="options">' +
-      button('Durch Teamportal reisen', 'portal') +
+      button('Durch Teamportal reisen', 'portal', portal.id) +
       '</div></section>'
   }
   if (!team.length)
@@ -213,6 +214,7 @@ export function playerCard(state, q, risk = false) {
 }
 export function cooperation(send, select, action) {
   const dock = document.querySelector('#crew'),
+    gate = document.querySelector('#team-portal'),
     menu = document.querySelector('#team-toggle'),
     card = document.querySelector('#encounter'),
     request = document.querySelector('#invitation'),
@@ -262,11 +264,11 @@ export function cooperation(send, select, action) {
         ? ' · ✚ ' + Math.ceil((q.lifeflowUntil - state.now) / 1000) + ' s'
         : '')
   }
+  gate.onclick = () => send({ op: 'team', action: 'portal', id: gate.dataset.portal })
   dock.onclick = (e) => {
     const button = e.target.closest('button')
     if (!button) return
-    if (button.dataset.portal) send({ op: 'team', action: 'portal' })
-    else if (button.dataset.member) select(button.dataset.member)
+    if (button.dataset.member) select(button.dataset.member)
   }
   modal.oncancel = (e) => e.preventDefault()
   modal.onclick = (e) => {
@@ -340,15 +342,21 @@ export function cooperation(send, select, action) {
             : 'Team'
     const members = mates(state).filter((q) => q.id !== state.me.id)
     const portal = state.party?.portal && state.party.portal.until > state.now ? state.party.portal : null
-    const sig = JSON.stringify([mates(state).map((q) => [q.id, q.name]), portal?.id || ''])
+    gate.hidden = !portal
+    if (portal) {
+      if (gate.dataset.portal !== portal.id) {
+        gate.dataset.portal = portal.id
+        gate.querySelector('.portal-place').textContent = portal.place
+      }
+      const countdown = Math.ceil((portal.until - state.now) / 1000) + ' s'
+      const timer = gate.querySelector('b')
+      if (timer.textContent !== countdown) timer.textContent = countdown
+      gate.disabled = state.combat > 0
+    }
+    const sig = JSON.stringify(mates(state).map((q) => [q.id, q.name]))
     if (sig !== key) {
       key = sig
       dock.innerHTML =
-        (portal
-          ? '<button class="team-portal" data-portal="1" title="Durch das Teamportal reisen">◎ Teamportal · ' +
-            portal.place +
-            ' <b></b></button>'
-          : '') +
         members
           .map(
             (q) =>
@@ -361,14 +369,6 @@ export function cooperation(send, select, action) {
               '</strong><span></span><i></i></button></div>',
           )
           .join('')
-    }
-    if (portal) {
-      const pBtn = dock.querySelector('.team-portal')
-      if (pBtn) {
-        pBtn.querySelector('b').textContent =
-          Math.max(1, Math.ceil((portal.until - state.now) / 1000)) + ' s'
-        pBtn.disabled = state.combat > 0
-      }
     }
     const rows = dock.querySelectorAll('.friend')
     members.forEach((q, i) => {
@@ -394,6 +394,7 @@ export function cooperation(send, select, action) {
     update,
     clear() {
       key = ''
+      gate.hidden = true
       dock.replaceChildren()
       request.hidden = card.hidden = true
       risk = null

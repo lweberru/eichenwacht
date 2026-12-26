@@ -2,6 +2,7 @@ import { catalog, maxima, rank, weapons } from '../client/progression.js'
 import {
   dist,
   localObjects,
+  portals,
   markets,
   recipes,
   names,
@@ -19,7 +20,9 @@ import { approach, halt, shore, swimPractice, swimToLand } from './navigation.js
 import { reviveAgent, danger, retrieve } from './agentDefeat.js'
 import { specialty } from '../client/provinces.js'
 import { outfit, chooseWeapon, maneuver, nextProject, missing } from './agentGear.js'
-import { nearbyPlayer, occasion, recruit, pause } from './agentSocial.js'
+import { samePlane } from './instances.js'
+import { mission, occasion } from './agentChat.js'
+import { nearbyPlayer, recruit, pause } from './agentSocial.js'
 import { combatTime } from '../client/survival.js'
 import { study, martialAttack } from './agentMartial.js'
 import { taunted } from './pursuit.js'
@@ -70,6 +73,8 @@ export function decide(controller, r, a) {
     r.next = now + 1200
     halt(g, r)
   }
+  const underground = depthAt(p)
+  const order = mission(g, r)
   if (p.death) {
     if (reviveAgent(g, r, a)) finish()
     return
@@ -77,6 +82,24 @@ export function decide(controller, r, a) {
   if (p.jail || p.trip || p.room) {
     r.task = p.jail ? 'In Haft' : 'Unterwegs'
     return
+  }
+  const portal = g.teams.portalFor(p)
+  if (portal && portal.owner !== p.id && portal.id !== r.usedPortal && !s.match && !s.away &&
+      !s.art && !s.taming && !a.retrieval && !combatTime(p, now) && !(p.stunnedUntil > now)) {
+    const atGate = () => samePlane(p, portal) && dist(p, portal) <= 5
+    if (!atGate()) {
+      send('team', { action: 'portal', id: portal.id })
+      if (atGate()) {
+        halt(g, r)
+        r.restUntil = r.detour = 0
+        r.escape = r.stroke = null
+        r.task = 'Durch das Teamportal gereist'
+      }
+    }
+    if (atGate()) {
+      r.usedPortal = portal.id
+      return
+    }
   }
   // Swimming prevents attacks. Keep moving even during action cooldowns,
   // exhaustion and evasive manoeuvres, before selecting combat or social tasks.
@@ -117,8 +140,8 @@ export function decide(controller, r, a) {
   const full = maxima(p)
   const food = ['roast', 'loaf', 'bread'].find((k) => p.bag[k])
   const party = g.teams.members(p),
-    leader = party[0],
-    call = occasion(g)
+    leader = order?.caller || party[0],
+    call = underground ? null : order ? order.call : occasion(g)
   const close = (q, radius) => nearbyPlayer(g, p, q, radius)
   r.escorted = party.some((q) => close(q, 18))
   const unblocked = (o) =>
@@ -136,7 +159,7 @@ export function decide(controller, r, a) {
     !species[m.type]?.dungeonBoss &&
     species[m.type]?.dmg &&
     (song === 'peace' ? !taunted(m, now) : !(m.weak > now))
-  const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && !depthAt(m) && sight(p, m))
+  const foes = g.mobs.filter((m) => m.hp > 0 && dist(m, p) < 25 && samePlane(p, m) && sight(p, m))
   let threat = distance(
     p,
     [...g.watch.posts, ...g.farms.actors, ...foes],
@@ -150,6 +173,7 @@ export function decide(controller, r, a) {
   if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
   if (
     !threat &&
+    !order && !underground &&
     !call &&
     !a.retrieval &&
     !(a.lessons?.[0]?.until > now) &&
@@ -238,16 +262,37 @@ export function decide(controller, r, a) {
     r.task = 'Holt Luft'
     return halt(g, r)
   }
+  // Inside an instance stay with the expedition instead of picking an overworld job.
+  if (underground) {
+    const ally = party.find((q) => q !== p && !q.automated && !q.death && g.connected(q.id) && samePlane(p, q))
+    if (!ally && !party.some((q) => q !== p && !q.automated && samePlane(p, q))) {
+      const exit = portals.find((o) => !o.down && depthAt(o) === underground)
+      if (exit) {
+        r.task = 'Verlässt den Dungeon'
+        if (approach(g, r, exit, 1.65)) act(0, exit)
+        return
+      }
+    }
+    r.task = ally ? 'Begleitet das Team im Dungeon' : 'Wartet im Dungeon'
+    if (ally && dist(p, ally) > 4) return approach(g, r, ally, 2.5)
+    return halt(g, r)
+  }
   if (a.retrieval) {
     if (a.retrieval.escort || r.guarded)
       recruit(controller, r, { id: a.retrieval.id, name: 'Gepäck bergen' }, party)
     if (retrieve(g, r, a, r.escorted)) return
   }
-  recruit(controller, r, call, party)
+  if (!order) recruit(controller, r, call, party)
   // A teammate's map position stays known behind a hill during a detour.
-  const following = nearbyPlayer(g, p, leader, 1000, false)
+  const following = nearbyPlayer(g, p, leader, order ? Infinity : 1000, false)
+  if (order && !following) return halt(g, r)
   if (following) {
-    if (dist(p, leader) > 6) {
+    if (order?.call && dist(p, leader) > 14 && dist(leader, call.goal) >= 25 &&
+        dist(p, call.goal) < dist(leader, call.goal)) {
+      r.task = 'Wartet auf das Team · ' + call.name
+      return halt(g, r)
+    }
+    if (dist(p, leader) > (order?.call ? 14 : 6) && !(order?.call && dist(leader, call.goal) < 25)) {
       r.restUntil = 0
       r.onMission = true
       if (
@@ -259,11 +304,11 @@ export function decide(controller, r, a) {
         r.task = 'Wartet am Ufer'
         return halt(g, r)
       }
-      r.task = 'Folgt der Teamleitung'
+      r.task = order ? 'Folgt dem Ruf' : 'Folgt der Teamleitung'
       return approach(g, r, leader, 3)
     }
     if (
-      sight(p, leader) &&
+      dist(p, leader) <= 6 && sight(p, leader) &&
       leader.hp < maxima(leader).hp * (a.ethic === 'good' ? 0.85 : 0.57) &&
       p.mp > 20 &&
       p.book.includes('heal') &&
@@ -276,7 +321,11 @@ export function decide(controller, r, a) {
       return send('cast', { spell: 'heal', id: leader.id })
     }
   }
-  if (r.companion?.until > now) {
+  if (order && !call) {
+    r.task = 'Bleibt beim Rufer'
+    return halt(g, r)
+  }
+  if (!order && r.companion?.until > now) {
     const partner = g.online.get(r.companion.id)?.p
     if (partner && close(partner, 36)) {
       if (dist(p, partner) > 3.6) {
@@ -295,11 +344,15 @@ export function decide(controller, r, a) {
     )
     if (scroll) send('learn', { spell: scroll[0] })
   }
-  // Follow the team leader. Only the leader chooses to travel to the
-  // event. Followers help once the party reaches its destination.
+  // Travel together on a specific call. Regroup before engaging.
   if (call) {
     const target = call.boss ? call.goal : distance(p, g.events.targets(call.event)) || call.goal
-    const partner = party.find((q) => close(q, 30))
+    if (order && dist(leader, target) >= 25) {
+      r.task = 'Unterwegs · ' + call.name
+      r.onMission = true
+      return approach(g, r, target, 22)
+    }
+    const partner = order || party.find((q) => close(q, 30))
     // After losing to this event, regroup before setting off again.
     const risky = danger(a, { ...target, eventId: call.event?.id }, now)
     if (risky && !following && party.filter((q) => close(q, 18)).length < (call.boss ? 2 : 1)) {

@@ -1420,7 +1420,7 @@ export function createView(canvas) {
     }
     resources.flush(frustum, !low && renderer.shadowMap.needsUpdate ? sun : null)
     float(state.work, state.now, actors.get(p.id), axes.eyes)
-    magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined)
+    magic.paint(t, low, state.fields, clock, p, state.entities, axes.eyes ? p.id : undefined, state.party?.portal)
     if (editor?.active) return editor.render(renderer, scene, interior, width, height)
     if (state.artActions?.length) martial ??= martialFX(scene, actors, glowTex, camera)
     martial?.(state.artActions, clock)

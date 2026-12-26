@@ -1,4 +1,4 @@
-import { diagnostics } from './performanceMeter.js'
+import { diagnostics, stalls } from './performanceMeter.js'
 import { chatLine, languagePicker, confirmText as confirm, t, language, hasSource } from './i18n.js'
 import { lowQuality, rememberQuality } from './quality.js'
 import { farms } from './farms.js'
@@ -276,7 +276,8 @@ function updateEvent(state) {
     setText(card.querySelector('strong'), info.title)
   }
   setText(card.querySelector('time'), time)
-  setText($('#event-progress'), count + '  ·  ' + where)
+  setText($('#event-progress'), count)
+  setText($('#event-route'), where)
   const target = $('#event-target')
   if (target)
     setText(
@@ -2157,7 +2158,9 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
           (document.body.classList.contains('touch') && !p.trip
             ? '<button data-stick-position>Steuerkreis verschieben</button>'
             : '') +
-          '</div><h3>Aussehen der Figur</h3><div class="options">' +
+          '</div>' +
+          (stalls.summary(language()) ? '<p translate="no">' + stalls.summary(language()) + '</p>' : '') +
+          '<h3>Aussehen der Figur</h3><div class="options">' +
           visibilityToggle('helm', 'Helm ausblenden', p.hideHelmet) +
           visibilityToggle('shield', 'Schild mit Zauberstab ausblenden', p.hideMageShield) +
           '</div><small class="muted-hint">Gilt für diese Figur und ist für alle sichtbar. Schutz, Runen und Setboni bleiben erhalten.</small>' +
@@ -2604,8 +2607,8 @@ export function setup(send, act, quality, sound, cast, quick, camera, animateSpe
     if (b) {
       setText(boss.querySelector('strong'), b.title)
       setText(boss.querySelector('time'), Math.ceil((b.until - state.now) / 60000) + ' min')
-      setText(boss.querySelector('#boss-progress'), cue?.text ||
-        b.hp + '/' + b.max + ' · ' + (p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, b, false)))
+      setText($('#boss-progress'), cue?.text || b.hp + '/' + b.max)
+      setText($('#boss-route'), cue ? '' : p.room || depthAt(p) ? 'An der Oberfläche' : direction(p, b, false))
       boss.title = b.title + ' · ' + b.x + ' / ' + b.z
     }
     ;['hp', 'mp', 'sp'].forEach((k, i) => {

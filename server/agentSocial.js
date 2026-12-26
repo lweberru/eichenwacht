@@ -14,13 +14,10 @@ import { friends, teamLimit } from './teams.js'
 import { remember, recall, speechFact } from './memories.js'
 import { lookupHandbook } from './handbookKnowledge.js'
 
-export function occasion(g) {
-  const boss = g.hunts.boss
-  if (boss?.hp > 0 && boss.until > g.now)
-    return { id: boss.id, name: 'Weltboss · ' + boss.title, goal: boss, boss: true }
-  const e = g.events.data.active
-  if (e && e.expires > g.now) return { id: e.id, name: events[e.kind].title, goal: e, event: e }
-}
+import { occasion, rally } from './agentChat.js'
+import { parseReply } from './agentReply.js'
+export { parseReply }
+
 export function nearbyPlayer(g, p, q, radius = 12, requireSight = true) {
   const s = q && g.online.get(q.id)
   return (
@@ -119,6 +116,7 @@ export function recruit(controller, r, call, party) {
     r.occasion = call?.id
     r.restUntil = 0
     if (call) {
+      if (call.id === occasion(g)?.id) rally(g, r, call)
       r.inviteAt = now
       r.searchUntil = now + 50000
     }
@@ -174,47 +172,6 @@ function localLine(g, r, a, question) {
   if (need && names[need]) return 'Mir fehlt noch ' + names[need] + '. Wo würdest du danach suchen?'
   if (question) return 'Darüber muss ich erst nachdenken. Was führt dich nach ' + zone(p) + '?'
   return 'Ich verschnaufe gerade. Wie war dein Weg hierher?'
-}
-
-const ALLOWED_ACTIONS = new Set([
-  'none',
-  'follow',
-  'team',
-  'heal',
-  'wood',
-  'ore',
-  'herb',
-  'fish',
-  'quest',
-  'hunt',
-  'prepare',
-  'craft',
-  'cook',
-  'music',
-  'rest',
-])
-
-function cleanSpeech(text) {
-  if (typeof text !== 'string') return ''
-  const clean = text.trim().replace(/^[„"»]|[“"«]$/g, '')
-  if (clean.length < 3 || clean.length > 260 || /[<>\x00-\x1f{}]|https?:|^\//i.test(clean)) return ''
-  return clean
-}
-
-export function parseReply(raw) {
-  if (typeof raw !== 'string') return { say: '', action: 'none' }
-  const trimmed = raw.trim().replace(/^```(?:json)?\s*|\s*```$/gi, '').trim()
-  if (trimmed.startsWith('{')) {
-    try {
-      const parsed = JSON.parse(trimmed)
-      const say = cleanSpeech(parsed.say || parsed.text || parsed.antwort || '')
-      const act = typeof parsed.action === 'string' ? parsed.action.trim().toLowerCase() : 'none'
-      return { say, action: ALLOWED_ACTIONS.has(act) ? act : 'none' }
-    } catch {
-      /* fall through to plain text */
-    }
-  }
-  return { say: cleanSpeech(trimmed), action: 'none' }
 }
 
 function applyAction(controller, r, a, reader, action) {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hitchMeter, measurements, performanceMeter } from '../client/performanceMeter.js'
+import { stallMonitor, hitchMeter, measurements, performanceMeter } from '../client/performanceMeter.js'
 import { stepMeter } from '../server/diagnostics.js'
 
 test('Server samples only on request, bounds echo frequency and keeps separate peaks', () => {
@@ -220,4 +220,23 @@ test('A blocked browser timer and missed display frames have different signature
   meter.begin(4690)
   assert.match(meter.summary(4800, 'de'), /Ton 5\nTimer 3462 ms · Pakete 1/)
   assert.match(meter.summary(34500, 'en'), /Timer 24 ms · Updates 4/)
+})
+
+test('Auch ohne Leistungsanzeige bleibt ein Hänger nach Tod und Tabwechsel ablesbar', () => {
+  const meter = stallMonitor()
+  meter.frame(0, false)
+  meter.frame(850, true)
+  assert.equal(meter.summary('de'), '')
+  meter.packet(1280, 10000)
+  meter.frame(1300, true)
+  meter.packet(2200, 10050)
+  meter.frame(2210, false)
+  meter.reset()
+  meter.frame(56000, false)
+  meter.packet(56010, 62000)
+  assert.match(meter.summary('de', 56020), /Kampf · Bild 910 ms · Empfang\/Welt 920\/50 ms/)
+  meter.fault(64000, 'webgl')
+  assert.match(meter.summary('en', 65000), /WebGL context lost/)
+  meter.fault(65000, 'frame')
+  assert.match(meter.summary('de', 66000), /Bildfehler/)
 })

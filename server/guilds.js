@@ -1,4 +1,5 @@
 import { perform } from './performance.js'
+import { hearChannel } from './agentChat.js'
 import { sendChat } from './translation.js'
 import { guildLevel } from '../client/guildOrders.js'
 import { orderView, manageOrder } from './guildOrders.js'
@@ -177,6 +178,7 @@ export class Guilds {
       { guildChat: text, guild: g.id, name: p.name },
       (other) => other.p.guild === g.id,
     )
+    void hearChannel(this.game, s, 'guild', text)
   }
   join(p, g, rank = 1) {
     p.guild = g.id
@@ -260,6 +262,10 @@ export class Guilds {
         p,
         invite ? 'Einladung an ' + target.name + ' versandt.' : 'Bewerbung an ' + g.name + ' versandt.',
       )
+      // A new invitation from a current teammate uses the normal acceptance checks.
+      const agent = invite && game.agents.active.get(target.id)
+      if (agent && p.team && target.team === p.team)
+        game.handle(agent.s, { op: 'guild', action: 'accept', guild: g.id, id: g.requests.at(-1).id })
       return this.refresh(g, [target])
     }
     if (['accept', 'decline', 'approve', 'reject', 'cancel'].includes(action)) {

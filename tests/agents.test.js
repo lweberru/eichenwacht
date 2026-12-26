@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { depths, depthAt } from '../client/depths.js'
 import { Game } from '../server/game.js'
 import { biases, storyLimit } from '../client/agents.js'
 import { catalog } from '../client/progression.js'
@@ -674,4 +675,182 @@ test('Schwimmtraining bleibt ufernah und wird bei Gefahr sofort abgebrochen, auc
   assert.equal(r.escape, null)
   assert.ok(!s.dx && !s.dz)
   assert.doesNotMatch(r.task, /Kampf/)
+})
+
+function calledParty() {
+  const t = setup()
+  const { g, p, s, join } = t
+  const caller = join('Stina'), other = join('Janne')
+  g.handle(caller, { op: 'team', action: 'invite', id: p.id })
+  g.handle(s, { op: 'team', action: 'accept', id: s.invite.id })
+  assert.ok(p.team)
+  const say = (text, team = p.team) => g.handle(caller, { op: 'chat', channel: 'team', team, text })
+  return { ...t, caller, other, say }
+}
+
+test('Teamruf zur Orkbande steuert den Lauf trotz Torbrecher und endet beim Teamwechsel', () => {
+  const { g, r, p, caller, other, say, step } = calledParty()
+  for (const q of [p, caller.p]) Object.assign(q, { x: 79, z: -17 })
+  g.events.start('orcs')
+  const e = g.events.data.active
+  Object.assign(e, { x: 79, z: -77 })
+  for (const m of e.members) Object.assign(m, { x: 79, z: -77 })
+  g.hunts.data.roster.push({ id: 'troll', title: 'Der Torbrecher', elite: 'boss', hp: 1000, x: -180, z: -17, until: g.now + 60000 })
+  say('Kommt zur Orkbande', 'falsch')
+  say('Kommt nicht zur Orkbande!')
+  g.now += 800
+  say('Die Orkbande steht im Westen.')
+  assert.ok(!r.mission)
+  g.now += 800
+  say('Kommt bitte mit zur Orkbande!')
+  assert.match(caller.messages.at(-1).chat, /komme mit · Orkbande/)
+  assert.equal(caller.messages.at(-1).channel, 'team')
+  assert.ok(!other.messages.some((m) => m.chat || m.guildChat))
+  step()
+  assert.deepEqual(r.dest, { x: e.x, z: e.z })
+  const before = dist(p, e)
+  for (let i = 0; i < 10; i++) g.tick(.05, g.now + 50)
+  assert.ok(dist(p, e) < before)
+  g.handle(caller, { op: 'team', action: 'leave' })
+  step()
+  assert.ok(!r.mission)
+})
+
+test('English calls reject missing goals and expire with the specific wave encounter', () => {
+  const { g, r, caller, say, step } = calledParty()
+  caller.lang = 'en'
+  say('Come with me to the Orc Warband!')
+  assert.match(caller.messages.at(-1).chat, /not active/)
+  assert.ok(!r.mission)
+  g.events.start('orcs')
+  g.now += 800
+  say('Come with me to the Orc Warband!')
+  assert.equal(r.mission.target, g.events.data.active.id)
+  g.events.data.active.id = 'different'
+  step()
+  assert.ok(!r.mission)
+  g.now += 800
+  say('Follow me')
+  assert.equal(r.mission.kind, 'follow')
+})
+
+test('Region uses 40 m, rechecks pending replies and keeps private dialogue out', async () => {
+  const { g, p, join, r } = setup()
+  const caller = join('Stina'), near = join('Kuno'), far = join('Janne')
+  caller.p.x = p.x + 37
+  caller.p.z = near.p.z = far.p.z = p.z
+  near.p.x = p.x + 12
+  far.p.x = p.x + 45
+  const say = (text) => g.handle(caller, { op: 'chat', channel: 'region', text })
+  let resolve, payload
+  g.agents.converse = async (messages) => {
+    payload = JSON.parse(messages[1].content)
+    return new Promise((ok) => { resolve = ok })
+  }
+  r.exchange = { listener: caller.p.id, line: 'Geheim', until: g.now + 60000 }
+  say('Merle, kennst du den Hafen?')
+  assert.equal(payload.kanal, 'region')
+  assert.ok(!JSON.stringify(payload).includes('Geheim'))
+  resolve('Dort liegt mein Boot.')
+  await settle()
+  const bot = (user) => user.messages.filter((m) => m.id === p.id && m.chat)
+  assert.equal(bot(near)[0].channel, 'region')
+  assert.equal(bot(caller)[0].chat, 'Dort liegt mein Boot.')
+  assert.equal(bot(far).length, 0)
+  g.now += 6500
+  say('Merle, wo ist es?')
+  caller.p.x += 8
+  resolve('Am Kai.')
+  await settle()
+  assert.equal(bot(near).length, 1)
+  g.now += 6500
+  say('Komm mit!')
+  assert.ok(!r.mission)
+})
+
+test('Gildenrufe bleiben intern, auch bei Austritt während der Antwort', async () => {
+  const { g, p, caller, other, r } = calledParty()
+  caller.p.x += 80
+  const guild = { id: 'bund', name: 'Bund', requests: [] }
+  g.guilds.groups.push(guild)
+  g.guilds.join(caller.p, guild, 4)
+  g.handle(caller, { op: 'guild', action: 'invite', guild: guild.id, id: p.id })
+  assert.equal(p.guild, guild.id)
+  assert.equal(p.guildRank, 1)
+  const say = (text) => g.handle(caller, { op: 'guildChat', guild: guild.id, text })
+  say('Kommt zu mir!')
+  assert.equal(r.mission.caller, caller.p.id)
+  assert.match(caller.messages.at(-1).guildChat, /komme mit/)
+  assert.ok(!other.messages.some((m) => m.chat || m.guildChat))
+  let resolve
+  g.agents.converse = () => new Promise((ok) => { resolve = ok })
+  g.now += 7000
+  say('Merle, wie geht es dir?')
+  delete caller.p.guild
+  resolve('Sehr gut!')
+  await settle()
+  assert.ok(!caller.messages.some((m) => m.guildChat === 'Sehr gut!'))
+  assert.ok(!caller.messages.some((m) => m.chat))
+})
+
+test('Eigene Meldungen wählen Team, Gilde oder Region einmalig nach Zuhörern', () => {
+  for (const channel of ['team', 'guild', 'region']) {
+    const { g, p, step, join, caller } = channel === 'team' ? calledParty() : setup()
+    const listener = caller || join('Stina')
+    if (channel === 'guild') {
+      p.guild = listener.p.guild = 'bund'
+      listener.p.x += 200
+    }
+    g.events.start('orcs')
+    step()
+    step()
+    const lines = listener.messages.filter((m) => m.name === p.name && (m.chat || m.guildChat))
+    assert.equal(lines.length, 1)
+    if (channel === 'guild') assert.match(lines[0].guildChat, /Orkbande/)
+    else assert.equal(lines[0].channel, channel)
+  }
+})
+
+test('KI nutzt jedes Teamportal einmal, wartet den Kampf ab und ignoriert abgelaufene Tore', () => {
+  const { g, r, p, caller, s, step, other } = calledParty()
+  Object.assign(p, { x: 80, z: -17, engagedUntil: g.now + 4000 })
+  const gate = g.teams.openPortal(caller.p, 'Lichtfurt', 90)
+  assert.equal(g.teams.snapshot(other)?.portal, undefined)
+  assert.equal(g.teams.snapshot(s).portal.anchor, undefined)
+  step()
+  assert.equal(p.x, 80)
+  step(4100)
+  assert.equal(p.x, gate.x)
+  assert.equal(p.z, gate.z)
+  assert.equal(r.usedPortal, gate.id)
+  assert.equal(g.teams.snapshot(s).portal.anchor.x, gate.x)
+  p.x = 80
+  step()
+  assert.equal(p.x, 80)
+  g.teams.openPortal(caller.p, 'Lichtfurt', 1)
+  g.handle(s, { op: 'team', action: 'portal', id: gate.id })
+  assert.equal(p.x, 80)
+  step()
+  assert.equal(g.teams.snapshot(s).portal, undefined)
+  assert.equal(p.x, 80)
+})
+
+test('Teamportal führt die KI in dieselbe Dungeoninstanz, anschließend nutzt sie den Ausgang', () => {
+  const { g, p, caller, s, step } = calledParty()
+  const floor = depths[0]
+  Object.assign(caller.p, { x: floor.x, z: 24 })
+  g.instances.enter(caller.p, floor)
+  g.teams.openPortal(caller.p, floor.name, 90)
+  assert.equal(g.teams.snapshot(s).portal.anchor, undefined)
+  step()
+  assert.equal(depthAt(p), floor)
+  assert.equal(p.instance, caller.p.instance)
+  assert.equal(g.teams.snapshot(s).portal.anchor.x, floor.x)
+  g.instances.leave(caller.p)
+  Object.assign(caller.p, { x: 0, z: 0 })
+  p.z = 25.5
+  step()
+  assert.ok(!depthAt(p) && !p.instance)
+  step()
+  assert.ok(!depthAt(p))
 })
