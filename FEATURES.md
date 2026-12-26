@@ -8,6 +8,11 @@
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
+## MCP 1.1.1 · 26. Dezember 2026
+
+- [x] Anzeigename, Beschreibung, Homepage und fünf PNG-Größen beim Verbindungsaufbau. Mit beiden Rollen im SDK getestet und Bilddateien live verglichen.
+- [ ] Darstellung im persönlichen Dot-Client prüfen.
+
 ## KI über MCP · Spiel 1.3.35 und MCP 1.1.0 · 26. Dezember 2026
 
 - [x] [Spielwissen für angemeldete Konten](mcp/README.md), OAuth mit Einmalcode und Widerruf. Eigene Freigabe für Admin-Auswertungen über die Statistikseite. Ausschließlich Lesezugriff.

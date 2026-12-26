@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## MCP 1.1.1 · 26. Dezember 2026
+
+[7c378dd](https://github.com/lweberru/eichenwacht/commit/7c378dd46e703067ea245b91daca1eed9c441ed3) separat live ohne Neustart des Spiels. Technischer Name bleibt eichenwacht-info. Titel, Beschreibung, Homepage und fünf Icon-Größen in serverInfo mit beiden Rollen im SDK geprüft. Öffentliche PNGs und installierte service.js stimmen mit dem Checkout überein. Beide Discovery-Pfade und anonyme Ablehnung live geprüft. Anzeige im persönlichen Dot-Client offen.
+
 ## MCP 1.1.0 und Spiel 1.3.35
 
 [Anleitung und Betrieb](../mcp/README.md). Der separate Dienst liest einen Export aus server/infoFeed.js. Spieler erhalten ausschließlich statisches Wissen aus mcp/build.js. Nur die zusätzliche Freigabe über /statistik erlaubt Auswertungen. Bei Änderungen an Rollen beide OAuth-Tests in mcp und die Netzwerk- und Exporttests des Spiels wiederholen. Kein persönlicher Dot-Zugang im Repository.
