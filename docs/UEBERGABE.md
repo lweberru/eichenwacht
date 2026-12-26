@@ -150,6 +150,12 @@ Die Atlasgröße beträgt 160 × 160. Alte Entdeckungen und Besuchsblöcke werde
 
 ## Letzter bestätigter Stand
 
+Am **26. Dezember 2026** ging **1.3.27** aus [94325a3](https://github.com/lweberru/eichenwacht/commit/94325a3b4d33825771f9ce22536624187c769114) mit Build `1ac577538c09…` live. Alle 1.279 Tests bestanden. In isolierten Welten öffnete Chromium die Werkstatt über Tharions Namen, WebKit über die Aktion bei Sivra ohne eigene Runen. Beide zeigten die Übung mit der Frostrune in 3D. In Chromium wurde eine eigene Glutrune aus drei Steinen verschmolzen und anschließend zu Staub zerlegt.
+
+Vor und nach dem Neustart wurden Sicherungen mit SHA-256 abgeglichen. Der Spielstandvergleich, die Ladeprobe und die wiederholte Gravurumstellung auf Kopien bestanden. HTTPS, WebSocket, zehn Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.
+
+### Anprobe und KI-Kampf · 1.3.26
+
 Am **26. Dezember 2026** ging **1.3.26** aus [2460ed5](https://github.com/lweberru/eichenwacht/commit/2460ed5fe6905c4f81b20f1758092108e0c80c37) mit Build `d460656ceb0b…` live. Alle 1.276 Tests bestanden. Chromium und WebKit zeigten nach 34 Drehbewegungen und Zurücksetzen wieder dieselbe belegte Bildfläche. Anprobe, Sockelvorschau und Zielwahl bei Heilung, Lebensstrom, Mondschutz und anschließendem Feuerzauber wurden in einer isolierten Welt geprüft. Die Abnahme am iPad steht aus.
 
 Vor und nach dem Neustart wurden Sicherungen mit SHA-256 abgeglichen. Der Spielstandvergleich, die Ladeprobe und die wiederholte Gravurumstellung auf Kopien bestanden. Die alten Gravuren gelten weiter. HTTPS, WebSocket, 20 Clientressourcen, Anleitungen in beiden Sprachen und alle drei Dienste wurden geprüft. Der abschließende OpenTofu-Plan war leer.

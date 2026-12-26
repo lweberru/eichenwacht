@@ -13,6 +13,7 @@ Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue
 - Tharion und Sivra öffnen die Werkstatt per Namensschild, Aktionstaste oder E auch während der kurzen Pause nach einer Aktion. Erst die Arbeit mit eigenen Runen erfordert Kampfende. Die Werkstatt im Rucksack kann beide Wege auf der Karte markieren.
 - Eine freiwillige Übung zeigt die Verschmelzung aller 25 Arten mit Leihsteinen und drehbarem Ergebnis. Sie verbraucht und verschenkt nichts. Reiserunen und Gravuren werden separat erklärt.
 - Für echte Aufträge öffnet der Rucksack die gewählte Rune. Ohne Auswahl schlägt die Werkstatt eine bezahlbare Verschmelzung vor, sofern eine möglich ist. Fehlende Beträge, Staubertrag und die zweite Bestätigung sind sichtbar.
+- Live mit Build `1ac577538c09…`. 1.279 Tests bestanden. Beide Werkstätten mit Chromium und WebKit in getrennten Testwelten geprüft.
 - Das Einsetzen und Entnehmen bleibt eine Vorschau. Die alten Gravuren gelten bis zur gemeinsamen Umstellung weiter. Gerätetest am iPad offen.
 
 ## 3D-Anprobe, Gegenwehr und Ausweichen · 1.3.26
