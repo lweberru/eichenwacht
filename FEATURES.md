@@ -8,6 +8,11 @@
 
 Seit dem 19. Dezember 2026 führt die [Projektübergabe](docs/UEBERGABE.md) neue Mitwirkende und Agenten zum letzten bestätigten Live-Stand, den zuständigen Modulen und den nächsten Prüfungen. Die folgenden Abschnitte bleiben die vollständige Übersicht über Spielumfang, Grenzen und offene Aufgaben.
 
+## MCP 1.1.2 · 26. Dezember 2026
+
+- [x] OAuth-Freigabe in Chromium korrigiert. Beide Rollen lokal geprüft, öffentlicher Formularversand mit ungültigem Testcode bis zur Codeprüfung bestätigt.
+- [ ] Persönliche Dot-Verbindung nach neuem Anmeldestart bestätigen.
+
 ## MCP 1.1.1 · 26. Dezember 2026
 
 - [x] Anzeigename, Beschreibung, Homepage und fünf PNG-Größen beim Verbindungsaufbau. Mit beiden Rollen im SDK getestet und Bilddateien live verglichen.

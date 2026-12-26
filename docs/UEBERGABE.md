@@ -6,6 +6,10 @@ Für einen neuen Chat reicht zum Einstieg dieser Auftrag, ergänzt um die gewün
 
 Ohne GitHub-Zugriff kann ein neuer Chat die Ausgabe von `node tools/kontext.mjs` als Briefing verwenden. Zum Bearbeiten braucht er zusätzlich Zugriff auf den Quellcode. Das Werkzeug liest die Übergabe, Paketversion und Featureliste. In einem Checkout vergleicht es die versionierten Spiel- und Betriebsdateien mit dem zuletzt bestätigten Commit. Es stellt keine Verbindung zur Spielwelt her.
 
+## MCP 1.1.2 · 26. Dezember 2026
+
+[44d6156](https://github.com/lweberru/eichenwacht/commit/44d6156703cc1fd2d3fa3bdd2fd94d036a024b0a) separat live ohne Spielneustart. In Chromium setzte no-referrer beim Formularversand Origin auf null. Nur die Freigabeseite verwendet jetzt strict-origin. Mit beiden Rollen lokal vor dem Update 403 und danach 303 geprüft. Tests für ungültige Herkunft und fehlendes Cookie bestanden. Live erreichte Chromium die Prüfung eines absichtlich ungültigen Codes. Für Dot die OAuth-Anmeldung neu beginnen.
+
 ## MCP 1.1.1 · 26. Dezember 2026
 
 [7c378dd](https://github.com/lweberru/eichenwacht/commit/7c378dd46e703067ea245b91daca1eed9c441ed3) separat live ohne Neustart des Spiels. Technischer Name bleibt eichenwacht-info. Titel, Beschreibung, Homepage und fünf Icon-Größen in serverInfo mit beiden Rollen im SDK geprüft. Öffentliche PNGs und installierte service.js stimmen mit dem Checkout überein. Beide Discovery-Pfade und anonyme Ablehnung live geprüft. Anzeige im persönlichen Dot-Client offen.
