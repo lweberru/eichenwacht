@@ -1,3 +1,4 @@
+import { outlaw } from './agentOutlaws.js'
 import { planGoal, goalSummary } from './agentGoals.js'
 import { bondReport } from './agentBonds.js'
 import { randomUUID, randomInt } from 'node:crypto'
@@ -23,7 +24,6 @@ export class Autonomy {
       a.traits ??= personality(g.db.players[key].id, a)
     this.active = new Map()
     this.invited = new Map()
-    this.ambushed = new Map()
     this.greeted = new Map()
   }
   address(s, text) {
@@ -42,7 +42,7 @@ export class Autonomy {
       return {
         ...profile,
         relationships: bondReport(g, a),
-        behavior: (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
+        behavior: (outlaw(a,p) ? outlaw(a,p) + ' · ' : '') + (a.goal ? 'Vorhaben · ' + goalSummary(a,p) + ' · ' : '') + 'Trank unter ' + Math.round(style.drink * 100) + ' % Leben · Teamheilung unter ' +
           Math.round(style.heal * 100) + ' % · Teamsuche ' + style.wait / 1000 + ' s',
         lastDefeat: lastLesson(a, g.now),
         id: p.id,
@@ -213,7 +213,7 @@ export class Autonomy {
   }
   tick() {
     const { g } = this
-    for (const cooldown of [this.invited, this.ambushed, this.greeted])
+    for (const cooldown of [this.invited, this.greeted])
       for (const [id, until] of cooldown) if (until <= g.now) cooldown.delete(id)
     for (const [key, a] of Object.entries(this.profiles)) {
       if (!a.enabled) continue

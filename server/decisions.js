@@ -2,7 +2,7 @@ import { joinExpedition, expedition } from './agentDepths.js'
 import { planGoal, needsBackup } from './agentGoals.js'
 import { fieldSupport, fallBack, partyThreat } from './agentTactics.js'
 import { regroup, tavernBreak, followToInn } from './agentDaily.js'
-import { relationship } from './agentBonds.js'
+import { quarry, outlaw, protectFriend } from './agentOutlaws.js'
 import { motivation } from './personality.js'
 import { visitSmith } from './agentRunes.js'
 import { evade, skirt } from './agentEvasion.js'
@@ -183,7 +183,8 @@ export function decide(controller, r, a) {
       reachable(m),
   )
   if (g.martial) threat = partyThreat(g,p,party,foes,reachable,threat)
-  if (r.revenge?.until > now && combatant(r.revenge.player)) threat = r.revenge.player
+  if (r.revenge?.until > now && !(r.revenge.player.aiGrace > now) && combatant(r.revenge.player)) threat = r.revenge.player
+  if (!threat && !underground) threat = protectFriend(g,r,party,combatant)
   if (
     !threat &&
     !order && !underground &&
@@ -191,23 +192,18 @@ export function decide(controller, r, a) {
     !a.retrieval &&
     !(a.lessons?.[0]?.until > now) &&
     !(r.restUntil > now) &&
-    a.ethic === 'evil' &&
+    a.ethic === 'evil' && outlaw(a,p)!=='Reumütig' &&
     !safe(p) &&
     g.rules.pvp
   ) {
-    if (r.rival?.until > now && combatant(r.rival.player)) threat = r.rival.player
+    if (r.rival?.until > now && !(r.rival.player.aiGrace>now) && combatant(r.rival.player)) threat = r.rival.player
     else if (!(r.prowl > now) && p.hp > full.hp * 0.68) {
       r.prowl = now + 5000
-      const victim = distance(
-        p,
-        g.players,
-        (q) => combatant(q) && dist(p, q) < 10 && !(controller.ambushed.get(q.id) > now) &&
-          !(relationship(a, q.id, now)?.value > 0),
-      )
+      const victim = quarry(g,r,combatant)
       if (victim) {
         r.prowl = now + 90000
         r.rival = { player: victim, until: now + 20000 }
-        controller.ambushed.set(victim.id, now + 600000)
+        victim.aiAmbush = now + 600000
         if (a.weights.steal >= 4 && dist(p, victim) <= 2.3)
           return send('steal', { id: victim.id, item: 'gold' })
         threat = victim
@@ -589,6 +585,7 @@ export function decide(controller, r, a) {
     }
     return finish()
   }
+  if (intent === 'steal' && outlaw(a,p)==='Reumütig') return hunt()
   if (intent === 'steal' && a.ethic === 'evil') {
     const f = distance(p, farms)
     const animal = distance(p, g.farms.actors, (m) => m.holding === f && m.type !== 'farmer' && m.hp)

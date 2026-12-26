@@ -141,6 +141,7 @@ export function revive(game, s, { id, choice }) {
   }
   const { x, z, name } = revivalPoint(d)
   delete p.death
+  p.aiGrace = game.now + 120000
   Object.assign(p, { ...maxima(p), x, z })
   if (!depthAt(p)) delete p.instance
   else if (d.instance) {

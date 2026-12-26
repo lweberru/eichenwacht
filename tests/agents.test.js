@@ -1338,3 +1338,46 @@ test('Teammitglied kommt mit in die Gaststube und geht nach der Teamleitung wied
   step()
   assert.ok(!p.room && !r.s.innSeat)
 })
+
+test('Geächtete unterscheiden sich in der Zielwahl und achten Schutzzeiten auch nach Neustart', async () => {
+  const {quarry,outlaw}=await import('../server/agentOutlaws.js')
+  const {g,r,p,join}=setup([],{pvp:true})
+  const near=join('Lutz').p, far=join('Fiona').p
+  for(const q of [p,near,far]) Object.assign(q,{x:79,z:-17})
+  far.x+=5
+  far.hp=15
+  const a=r.profile
+  a.ethic='evil'
+  Object.assign(a.traits,{greed:5,social:2,grudge:2})
+  assert.equal(outlaw(a,p),'Opportunist')
+  assert.equal(quarry(g,r,q=>g.canPvP(p,q)),far)
+  far.aiGrace=g.now+120000
+  assert.equal(quarry(g,r,q=>g.canPvP(p,q)),near)
+  g.agents.tick()
+  assert.equal(near.aiAmbush,g.now+600000)
+  const copy=new Game(structuredClone(g.db))
+  assert.equal(copy.teams.characters.get(near.id).aiAmbush,near.aiAmbush)
+  assert.ok(!quarry(g,r,q=>g.canPvP(p,q)))
+  p.karma=-10
+  Object.assign(a.traits,{greed:1,helpful:5})
+  assert.equal(outlaw(a,p),'Reumütig')
+  g.now+=601000
+  assert.ok(!quarry(g,r,q=>g.canPvP(p,q)))
+})
+
+test('Eine gute KI schützt nur vor einem beobachteten Überfall, niemals nur wegen roter Farbe', async () => {
+  const {protectFriend}=await import('../server/agentOutlaws.js')
+  const {g,r,p,caller}=calledParty({pvp:true})
+  g.agents.manage({...profile,name:'Raban',ethic:'evil'})
+  const id=g.agents.report()[1].id
+  g.agents.manage({action:'agentOn',id})
+  const attacker=g.online.get(id).p
+  for(const q of [attacker,p,caller.p]) Object.assign(q,{x:79,z:-17})
+  attacker.karma=-50
+  const check=()=>protectFriend(g,r,[p,caller.p],q=>g.canPvP(p,q))
+  assert.ok(!check())
+  g.incoming(attacker,caller.p)
+  assert.equal(check(),attacker)
+  g.now+=13000
+  assert.ok(!check())
+})

@@ -1,6 +1,10 @@
 # Eichenwacht · Funktionsstand
 
-**Version 1.3.45 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+**Version 1.3.46 vom 26. Dezember 2026** · [Einstieg und Verwaltung](README.md) · [Alle Fertigkeiten und Spielwerte](HANDBUCH.md)
+
+## Geächtete · 1.3.46
+
+[K09](docs/KI-SPIELER.md). Je nach Persönlichkeit wählen Geächtete ihre Ziele unterschiedlich. Nach einer Wiederbelebung meiden sie dich zwei Minuten. Gute KI-Gefährten helfen gegen einen beobachteten Überfall durch eine rote KI.
 
 ## Freundschaften · 1.3.45
 

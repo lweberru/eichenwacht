@@ -6,6 +6,8 @@ Eigenständiges 3D-Sandboxrollenspiel für kleine Gruppen. Deutsch und Englisch 
 
 ![Lichtfurt bei Tag](client/vergleich/tag-town0.jpg)
 
+**Neu in 1.3.46** · Je nach Persönlichkeit wählen Geächtete ihre Ziele unterschiedlich. Nach einer Wiederbelebung meiden sie dich zwei Minuten. Gute KI-Gefährten helfen gegen einen beobachteten Überfall durch eine rote KI.
+
 **Neu in 1.3.45** · Bekannte KI-Figuren treffen sich im Wirtshaus. Bitte im Team eine befreundete Figur mit „Merle, schreib mir“ um einen privaten Brief beim nächsten Login. Verwende den tatsächlichen Namen. „Merle, keine Post“ widerruft die Bitte.
 
 **Neu in 1.3.44** · In der Nähe eines Eingangs kann dir dein KI-Team in dieselbe Dungeoninstanz folgen. Halte an einem Siegel und gehe nach der Freischaltung zur Treppe.
@@ -1216,7 +1218,7 @@ Alle Admins können Konten ohne Adminrechte trennen, sperren oder freigeben, Wel
 
 Bis zu zwölf Zeitpläne können gleichzeitig aktiv sein. Die Figuren tragen die Kennzeichnung **KI** in der Welt und Rangliste. Sie erhalten die übliche Startausrüstung und entwickeln sich durch echte Aktionen. Sie erledigen Nebenaufträge, sammeln, fertigen Gegenstände, handeln, kämpfen, zähmen Tiere, nehmen Einladungen an und laden andere zur Gruppe ein. Erst wenn du eine Einladung annimmst, trittst du dem Team bei. Eine eingeladene KI folgt der Teamleitung an der Oberfläche und unterstützt sie. KI-Figuren bauen keine Häuser und gründen keine Gilden.
 
-Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Teamleitung schon bei leichteren Verletzungen. **Böse Figuren dürfen selbst angreifen** und fremdes Eigentum stehlen. Für Angriffe auf Spieler muss PvP aktiv sein. Beide Seiten müssen sich außerhalb von Schutzzonen befinden. Team- und Gildenschutz gelten weiterhin. Eine KI sucht sich keine abgemeldeten Figuren als Opfer. Nach einem begonnenen Überfall bleibt das Ziel zehn Minuten vor neuen KI-Überfällen geschützt, solange der Server läuft.
+Gute und neutrale Figuren wehren sich gegen Angriffe. Gute Figuren heilen die Teamleitung schon bei leichteren Verletzungen. **Böse Figuren dürfen selbst angreifen** und fremdes Eigentum stehlen. Für Angriffe auf Spieler muss PvP aktiv sein. Beide Seiten müssen sich außerhalb von Schutzzonen befinden. Team- und Gildenschutz gelten weiterhin. Eine KI sucht sich keine abgemeldeten Figuren als Opfer. Nach einem begonnenen Überfall bleibt das Ziel zehn Minuten vor neuen KI-Überfällen geschützt, auch über eine Abmeldung oder einen Neustart hinweg.
 
 ### Mit KI-Abenteurern unterwegs
 
